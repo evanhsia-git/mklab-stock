@@ -420,6 +420,16 @@ def audit(mode="full"):
                 "tw-etf-fees", "tw-etf-nav-freshness", "tw-stocks-field:price", "tw-stocks-field:pe")
         coverage = [e for e in coverage if e["dataset"] in keep]
     print(f"[{mode}] coverage.json: {len(coverage)} 條目｜gaps.json: {len(gaps)} 條目（audit_cutoff={AUDIT_CUTOFF}）")
+    # 容量預警（Phase 10.2）：stocks.json 既有 1,300KB 品質限制（Bytes 口徑）——
+    # 85% 預警 / 95% 警告 / 100% 滿。利用既有稽核輸出，不新增監控腳本。
+    # 變數用 _cap_* 前綴，避免與本函式上方既有 _pct 本地變數衝突（Python 函式級作用域）。
+    _cap_bytes = os.path.getsize(os.path.join(DATA, "stocks.json"))
+    _cap_limit = 1300 * 1024
+    _cap_pct = _cap_bytes * 100 // _cap_limit
+    _cap_level = ("100% 滿（超限，必須瘦身）" if _cap_bytes >= _cap_limit else
+                  "95% 警告（接近上限）" if _cap_bytes >= _cap_limit * 95 // 100 else
+                  "85% 預警" if _cap_bytes >= _cap_limit * 85 // 100 else "正常")
+    print(f"[{mode}] stocks.json 容量: {_cap_bytes:,}B / {_cap_limit:,}B（{_cap_pct}%）——{_cap_level}")
     return cov_doc, gaps_doc
 
 
