@@ -138,26 +138,42 @@ class GuardsAndFallback(unittest.TestCase):
         json.dump(doc, open(fme.OUT_PATH, "w", encoding="utf-8"), ensure_ascii=False)
         return doc
 
-    def test_all_sources_fail_does_not_overwrite(self):
-        """兩邊都抓不到、也沒有可用備援 → 中止且不覆寫既有檔。"""
+    def test_all_sources_fail_falls_back_to_previous(self):
+        """官方與人工 CSV 皆失敗 → 沿用上次結果（e0397e11 引入的三層 fallback）。
+
+        Phase 10.2 對齊現行語意：來源全掛時管線不中斷（rc=0），但 etfs 內容必須
+        完全沿用上次結果（資料不丟），且 provenance 必須誠實標記 previous。
+        （原版期望 rc=2 中止——該行為已被「沿用上次結果」分支取代。）
+        """
         prev = self._write_prev(100, 100)
         fme.http_get = lambda *a, **k: (_ for _ in ()).throw(OSError("boom"))
-        fme.pem.parse_tpex = lambda: []  # 也沒有 TPEx 的「上次結果」以外的備援
+        fme.pem.parse_tpex = lambda: []  # 人工 CSV 也無效（setUp 已將 CSV 路徑指到空 tmp）
         rc = fme.main()
-        self.assertEqual(rc, 2)
-        self.assertEqual(json.load(open(fme.OUT_PATH, encoding="utf-8")), prev, "不得覆寫既有檔")
+        self.assertEqual(rc, 0, "沿用上次結果時管線不中斷")
+        doc = json.load(open(fme.OUT_PATH, encoding="utf-8"))
+        # 沿用紀錄會補齊 schema 欄位（如 management_fee=None）→ 以標的集合＋market 驗證「資料不丟」
+        self.assertEqual(sorted(e["sym"] for e in doc["etfs"]),
+                         sorted(e["sym"] for e in prev["etfs"]), "沿用上次結果：標的集合不得變")
+        old_by_sym = {e["sym"]: e["market"] for e in prev["etfs"]}
+        for e in doc["etfs"]:
+            self.assertEqual(e.get("market"), old_by_sym.get(e["sym"]), f"{e['sym']} market 不得變")
+        self.assertEqual(doc["meta"]["provenance"]["TWSE"], "previous")
+        self.assertEqual(doc["meta"]["provenance"]["TPEx"], "previous")
 
     def test_per_market_guard_catches_one_sided_failure(self):
-        """逐市場護欄：TWSE 全掛但 TPEx 正常時，不可寫出 TWSE 空掉的檔。
+        """逐市場護欄：來源全掛時，不可寫出 TWSE 空掉的檔（沿用上次而非空檔）。
 
         這是第一版的漏洞——只看總數的話，「TWSE 0 檔 + TPEx 118 檔」會通過，
-        前端會整批少掉上市 ETF。
+        前端會整批少掉上市 ETF。現行為：TWSE 失敗 → 沿用上次 100 檔（不為空）。
         """
         prev = self._write_prev(100, 100)
         fme.http_get = lambda *a, **k: (_ for _ in ()).throw(OSError("twse only down"))
         rc = fme.main()
-        self.assertEqual(rc, 2, "TWSE 0 檔 vs 上次 100 檔應被擋下")
-        self.assertEqual(json.load(open(fme.OUT_PATH, encoding="utf-8")), prev)
+        self.assertEqual(rc, 0)
+        doc = json.load(open(fme.OUT_PATH, encoding="utf-8"))
+        twse = [e for e in doc["etfs"] if e.get("market") == "TWSE"]
+        self.assertEqual(len(twse), 100, "TWSE 必須沿用上次 100 檔，不得寫出空檔")
+        self.assertEqual([e["sym"] for e in twse], [e["sym"] for e in prev["etfs"] if e.get("market") == "TWSE"])
 
     def test_tpex_falls_back_to_previous_result(self):
         """TPEx 掛掉但上次結果可用 → 沿用上次（provenance=previous），TWSE 正常 → 可寫入。"""
