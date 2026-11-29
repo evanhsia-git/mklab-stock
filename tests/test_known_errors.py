@@ -1411,6 +1411,240 @@ finally:
     _shu.rmtree(_tmp6, ignore_errors=True)
 
 
+# ── Phase 9 Commit B：歷史回歸測試併入（原 test_fake_data_regression.py ＋
+#    test_etf_preservation_2026_11_15.py）。兩檔原本未被任何排程/閘門執行（手動跑才有效），
+#    納入後成為正式 QA 流程的一部分；全部測試行為與歷史錯誤樣本原封保留。──
+import glob as _glob
+
+# (1) 偽造補值列偵測（原 fake_data_regression 的 4 項，邏輯原封）
+_snaps = {}
+for _fp in sorted(_glob.glob("data/history/*.json")):
+    _d = json.load(open(_fp, encoding="utf-8"))
+    for _r in _d.get("stocks", []):
+        _snaps.setdefault(str(_r.get("stock_id")), []).append((os.path.basename(_fp), _r))
+_hpad = []
+for _sym, _items in _snaps.items():
+    _items.sort(key=lambda x: x[0])
+    if len(_items) < 3:
+        continue
+    _c0, _v0 = _items[0][1].get("close"), _items[0][1].get("volume")
+    _n = 0
+    for _, _r in _items:
+        if (_r.get("open") == _r.get("high") == _r.get("low") == _r.get("close") == _c0
+                and _r.get("volume") == _v0):
+            _n += 1
+        else:
+            break
+    if _n >= 3:
+        _hpad.append((_sym, _n))
+check("歷史回歸：History 無前導同價同量補值列", not _hpad, f"{len(_hpad)} 檔: {_hpad[:3]}")
+
+_kpad = []
+for _fp in sorted(_glob.glob("data/kline/*.json")):
+    _rows = json.load(open(_fp, encoding="utf-8")).get("rows", [])
+    if len(_rows) < 3:
+        continue
+    _c0 = _rows[0][4]
+    _n = 0
+    for _r in _rows:
+        if _r[1] == _r[2] == _r[3] == _r[4] == _c0:
+            _n += 1
+        else:
+            break
+    if _n >= 3:
+        _kpad.append((os.path.basename(_fp)[:-5], _n))
+check("歷史回歸：Kline 無前導同價補值列", not _kpad, f"{len(_kpad)} 檔: {_kpad[:3]}")
+
+_faked = [f for f in sorted(_glob.glob("data/history/*.json"))
+          if "20250714" <= os.path.basename(f)[:8] <= "20250731"]
+check("歷史回歸：無 2025-07-14~07-31 全假快照檔", len(_faked) == 0, f"殘留 {len(_faked)} 檔")
+try:
+    _d98 = json.load(open("data/kline/009816.json", encoding="utf-8"))
+    _f0 = _d98["rows"][0]
+    check("歷史回歸：009816 kline 首列 2026-02-03 close=10.27",
+          _f0[0] == "2026-02-03" and abs(_f0[4] - 10.27) < 0.01, f"實際 {_f0[:5]}")
+except FileNotFoundError:
+    check("歷史回歸：009816 kline 檔存在", False, "data/kline/009816.json 不存在")
+
+# (2) ETF 保留／停牌分割／市值股本口徑（原 etf_preservation 的 unittest 類原封搬入）
+import unittest as _u
+import importlib.util as _ilu
+
+def _phase9_load(name):
+    _spec = _ilu.spec_from_file_location(name, os.path.join(ROOT, "skills", "data", name + ".py"))
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    return _mod
+
+_dr9 = _phase9_load("data_rules")
+_ss9 = _phase9_load("sanitize_snapshot")
+
+class _P9SanitizeRules(_u.TestCase):
+    """原 SanitizeRules：null price 清市值／ETF 資本 0→null／股票 0 不動（冪等）。"""
+    def test_price_null_clears_market_cap(self):
+        rec = {"sym": "00625K", "price": None, "market_cap": 3_800_000_000}
+        notes = _dr9.sanitize_stock_record(rec)
+        self.assertIsNone(rec["market_cap"])
+        self.assertTrue(any("market_cap" in n for n in notes))
+        self.assertEqual(_dr9.sanitize_stock_record(rec), [])
+
+    def test_valid_price_keeps_market_cap(self):
+        rec = {"sym": "2330", "price": 2350.0, "market_cap": 60_000_000_000_000}
+        _dr9.sanitize_stock_record(rec)
+        self.assertEqual(rec["market_cap"], 60_000_000_000_000)
+
+    def test_etf_capital_stock_zero_becomes_null(self):
+        rec = {"sym": "0050", "security_type": "etf", "capital_stock": 0}
+        notes = _dr9.sanitize_stock_record(rec)
+        self.assertIsNone(rec["capital_stock"])
+        self.assertTrue(any("ETF" in n for n in notes))
+
+    def test_stock_capital_stock_zero_untouched(self):
+        rec = {"sym": "1234", "security_type": "stock", "capital_stock": 0}
+        _dr9.sanitize_stock_record(rec)
+        self.assertEqual(rec["capital_stock"], 0)
+
+    def test_etf_with_real_capital_stock_untouched(self):
+        rec = {"sym": "0050", "security_type": "etf", "capital_stock": 1_000_000}
+        _dr9.sanitize_stock_record(rec)
+        self.assertEqual(rec["capital_stock"], 1_000_000)
+
+class _P9RestoreAndCorporateActions(_u.TestCase):
+    """原 RestoreAndCorporateActions：恢復停牌 ETF 身分／公司行為豁免／不冒充現價。"""
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="etfpres_")
+        self._saved = (_ss9.ETf_CLASSIFIED, _ss9.ETF_META, _ss9.CORPORATE_ACTIONS, _ss9.KLINE_DIR)
+        _ss9.ETf_CLASSIFIED = os.path.join(self.tmp, "etf-classified.json")
+        _ss9.ETF_META = os.path.join(self.tmp, "etf-meta.json")
+        _ss9.CORPORATE_ACTIONS = os.path.join(self.tmp, "corporate-actions.json")
+        _ss9.KLINE_DIR = os.path.join(self.tmp, "kline")
+        os.makedirs(_ss9.KLINE_DIR, exist_ok=True)
+        self._json(_ss9.ETf_CLASSIFIED, {"etfs": [{"sym": "00662", "name": "富邦NASDAQ", "market": "TWSE"},
+                                                   {"sym": "0050", "name": "元大台灣50", "market": "TWSE"}]})
+        self._json(_ss9.ETF_META, {"etfs": [{"sym": "00662", "name": "富邦NASDAQ", "market": "TWSE",
+                                             "listing_date": "2016-06-17"},
+                                            {"sym": "0050", "name": "元大台灣50", "market": "TWSE",
+                                             "listing_date": "2003-06-25"}]})
+        self._json(os.path.join(_ss9.KLINE_DIR, "00662.json"),
+                   {"sym": "00662", "fields": ["date", "open", "high", "low", "close"],
+                    "rows": [["2026-11-09", 114.0, 114.65, 113.05, 114.4],
+                             ["2026-11-10", 117.6, 118.0, 117.25, 117.8]]})
+
+    def tearDown(self):
+        (_ss9.ETf_CLASSIFIED, _ss9.ETF_META, _ss9.CORPORATE_ACTIONS, _ss9.KLINE_DIR) = self._saved
+        _shu.rmtree(self.tmp, ignore_errors=True)
+
+    @staticmethod
+    def _json(path, obj):
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False)
+
+    def test_restore_missing_etf_keeps_identity_and_last_close(self):
+        doc = {"stocks": [{"sym": "0050", "security_type": "etf"}]}
+        notes = []
+        added = _ss9.restore_missing_etfs(doc, notes)
+        self.assertEqual(added, ["00662 富邦NASDAQ（最後成交 2026-11-10 收 117.8）"])
+        rec = doc["stocks"][-1]
+        self.assertEqual(rec["security_type"], "etf")
+        self.assertTrue(rec["is_etf"])
+        self.assertIsNone(rec["price"])          # 不冒充現價
+        self.assertEqual(rec["last_close"], 117.8)
+        self.assertEqual(rec["trading_status"], "suspended")
+
+    def test_restore_is_idempotent(self):
+        doc = {"stocks": [{"sym": "0050"}]}
+        _ss9.restore_missing_etfs(doc, [])
+        n = len(doc["stocks"])
+        self.assertEqual(_ss9.restore_missing_etfs(doc, []), [])
+        self.assertEqual(len(doc["stocks"]), n)
+
+    def test_restore_without_kline_does_not_invent_price(self):
+        os.remove(os.path.join(_ss9.KLINE_DIR, "00662.json"))
+        doc = {"stocks": []}
+        _ss9.restore_missing_etfs(doc, [])
+        self.assertIsNone(doc["stocks"][0]["price"])
+        self.assertIsNone(doc["stocks"][0]["last_close"])
+
+    def test_corporate_action_marks_suspended_and_clears_price(self):
+        self._json(_ss9.CORPORATE_ACTIONS, {"actions": [
+            {"sym": "00662", "type": "split", "ratio": 5.0, "halt_from": "2026-11-11",
+             "resume_date": "2026-11-17", "status": "pending", "source": "test"}]})
+        doc = {"stocks": [{"sym": "00662", "price": 117.8, "chg": -0.2, "market_cap": 1}]}
+        touched = _ss9.apply_corporate_actions(doc, [], today="2026-11-15")
+        rec = doc["stocks"][0]
+        self.assertEqual(len(touched), 1)
+        self.assertEqual(rec["trading_status"], "suspended")
+        self.assertEqual(rec["corporate_action"]["ratio"], 5.0)
+        for k in ("price", "chg", "market_cap"):
+            self.assertIsNone(rec[k], k)
+
+    def test_corporate_action_not_applied_before_halt_date(self):
+        self._json(_ss9.CORPORATE_ACTIONS, {"actions": [
+            {"sym": "00662", "type": "split", "ratio": 5.0, "halt_from": "2026-12-01",
+             "resume_date": "2026-12-08", "status": "pending", "source": "test"}]})
+        doc = {"stocks": [{"sym": "00662", "price": 117.8, "trading_status": "active"}]}
+        _ss9.apply_corporate_actions(doc, [], today="2026-11-15")
+        self.assertEqual(doc["stocks"][0]["trading_status"], "active")
+
+    def test_done_actions_are_labeled_but_never_suspended(self):
+        self._json(_ss9.CORPORATE_ACTIONS, {"actions": [
+            {"sym": "0052", "type": "split", "ratio": 7.0, "halt_from": "2025-11-19",
+             "resume_date": "2025-11-26", "status": "done", "source": "test"}]})
+        doc = {"stocks": [{"sym": "0052", "price": 44.1, "chg": 0.5, "market_cap": 1}]}
+        _ss9.apply_corporate_actions(doc, [], today="2026-11-15")
+        self.assertEqual(doc["stocks"][0]["corporate_action"]["status"], "done")
+        self.assertNotIn("suspended_reason", doc["stocks"][0])
+        self.assertEqual(doc["stocks"][0]["price"], 44.1)
+
+    def test_detected_action_is_not_applied(self):
+        self._json(_ss9.CORPORATE_ACTIONS, {"actions": [
+            {"sym": "00662", "type": "split", "ratio": 5.0, "resume_date": "2026-11-17",
+             "status": "detected", "source": "auto:price_discontinuity"}]})
+        doc = {"stocks": [{"sym": "00662", "price": 23.5}]}
+        _ss9.apply_corporate_actions(doc, [], today="2026-11-20")
+        self.assertNotIn("corporate_action", doc["stocks"][0])
+
+    def test_missing_file_is_noop(self):
+        doc = {"stocks": [{"sym": "0050"}]}
+        self.assertEqual(_ss9.apply_corporate_actions(doc, [], today="2026-11-15"), [])
+        self.assertNotIn("corporate_action", doc["stocks"][0])
+
+class _P9MetaRecompute(_u.TestCase):
+    """原 MetaRecompute：meta 統計重算（count/sources/price_asof_counts）。"""
+    def test_recompute(self):
+        doc = {"meta": {"count": 999, "sources": {"X": 1}, "price_asof_counts": {"1999-01-01": 9}},
+               "stocks": [{"sym": "a", "source": "TWSE", "price_asof": "2026-11-13"},
+                          {"sym": "b", "source": "TPEX", "price_asof": "2026-11-13"},
+                          {"sym": "c", "source": "TWSE", "price_asof": "2026-11-10"}]}
+        _ss9.recompute_meta(doc)
+        self.assertEqual(doc["meta"]["count"], 3)
+        self.assertEqual(doc["meta"]["sources"], {"TWSE": 2, "TPEX": 1})
+        self.assertEqual(doc["meta"]["price_asof_counts"], {"2026-11-13": 2, "2026-11-10": 1})
+
+class _P9QaExemption(_u.TestCase):
+    """原 QaExemption：公司行為豁免需已量化（ratio）且 done/pending；未量化預告走 planned_list。"""
+    def test_qa_gate_exempts_corporate_action(self):
+        src = open(os.path.join(ROOT, "skills", "qa-gate", "qa_gate.py"), encoding="utf-8").read()
+        self.assertIn("公司行為", src)
+        self.assertIn('quantified = bool(ca.get("ratio"))', src)
+        self.assertIn('ca.get("status") in ("done", "pending")', src)
+        self.assertIn("planned_list", src)
+
+    def test_data_rules_carry_etf_ref(self):
+        src = open(os.path.join(ROOT, "skills", "data", "fetch_data.py"), encoding="utf-8").read()
+        self.assertIn("_listed = set(capital_stock_map.keys()) | set(etf_ref or ())", src)
+
+import io as _io
+_p9_suite = _u.TestSuite()
+for _cls in (_P9SanitizeRules, _P9RestoreAndCorporateActions, _P9MetaRecompute, _P9QaExemption):
+    _p9_suite.addTests(_u.defaultTestLoader.loadTestsFromTestCase(_cls))
+_p9_runner = _u.TextTestRunner(verbosity=0, stream=_io.StringIO())
+_p9_res = _p9_runner.run(_p9_suite)
+check("歷史回歸：ETF 保留/停牌/公司行為 unittest 組（原 etf_preservation 全 16 子項）",
+      _p9_res.wasSuccessful(),
+      f"通過 {_p9_res.testsRun - len(_p9_res.failures) - len(_p9_res.errors)}/{_p9_res.testsRun}")
+
+
 # 輸出
 w = max(len(n) for n, _, _ in results)
 for n, st, d in results:
