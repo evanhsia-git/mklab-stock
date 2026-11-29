@@ -391,7 +391,7 @@ def audit(mode="full"):
                      "verification_status": "candidate", "priority": "P1",
                      "source": "國泰投信官網持股頁原始對照", "status": "open",
                      "retry_count": 0, "last_attempt": None, "resolved_at": None,
-                     "note": "權重合計 1700%，前 5 筆合理，後段欄位語意待官方確認"})
+                     "note": "已定案（2026-11-29，ETFINFO+MoneyDJ 交叉驗證）：第 33 列 TX（臺指期貨）的 1602.0 為期貨曝險單位非百分比；前 32 筆股票權重合計 98.01% 正常（前 15 大與 ETFINFO 2026-11-27 完全一致）。期貨列欄位語意＝曝險金額，合計時應排除——非資料錯誤"})
 
     # ── 輸出 ──
     cov_doc = {"schema_version": SCHEMA, "audited_at": NOW, "audit_cutoff": AUDIT_CUTOFF,

@@ -18,6 +18,7 @@ import sys
 import datetime as dt
 from pathlib import Path
 
+import re
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -94,6 +95,73 @@ def upsert_history(records):
             w.writerow(COLS)
             w.writerows(rows)
         written.append(f"{path.name}（{len(rows)} 列）")
+    return written
+
+
+def fetch_moneydj_30d(sym):
+    """MoneyDJ basic0003 近 30 日 NAV 備援（第三方來源，不得標記為官方驗證）。
+    兆豐 9 檔（00690/00911/00913/00921/00932/00943/00957B/00982T/00996A）的
+    MIS 來源缺口用此補齊。回 rows=[{date,nav,close,premium_pct}]；'N/A' 欄位→None
+    （海外 ETF 淨值公告延遲如 00911 的 11-25，如實記錄 record_date，不以 11-25 冒充 11-27）。"""
+    url = f"https://www.moneydj.com/etf/x/basic/basic0003.xdjhtm?etfid={sym.lower()}.tw"
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=30)
+        if r.status_code != 200:
+            return []
+        html = r.text
+    except Exception:  # noqa: BLE001
+        return []
+    rows_out = []
+    for t in re.findall(r"<table[^>]*>(.*?)</table>", html, re.S):
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+            cells = [re.sub(r"<[^>]+>", "", c).strip()
+                     for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+            if len(cells) < 4 or not re.match(r"\d{4}/\d{2}/\d{2}", cells[0]):
+                continue
+            def _f(v):
+                try:
+                    return float(v)
+                except (ValueError, TypeError):
+                    return None  # 'N/A' 等無效值如實為 null
+            rows_out.append({
+                "date": cells[0].replace("/", "-"),
+                "nav": _f(cells[1]), "close": _f(cells[2]), "premium_pct": _f(cells[3]),
+            })
+    return rows_out
+
+
+def upsert_moneydj(sym, rows):
+    """MoneyDJ 近 30 日 NAV → 歷史月檔（僅填補缺失鍵，不覆蓋 MIS 官方既有資料）。"""
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    by_month = {}
+    for row in rows:
+        if row["nav"] is None:
+            continue
+        by_month.setdefault(row["date"][:7], []).append(
+            [row["date"], sym, row["nav"], row["close"], row["premium_pct"], None])
+    written = []
+    for month, new_rows in sorted(by_month.items()):
+        path = HISTORY_DIR / f"{month}.csv"
+        existing = {}
+        if path.exists():
+            with open(path, newline="", encoding="utf-8-sig") as f:
+                for row in csv.DictReader(f):
+                    existing[(row["record_date"], row["etf_code"])] = [
+                        row["record_date"], row["etf_code"], _num(row.get("nav")),
+                        _num(row.get("close")), _num(row.get("premium_discount_pct")),
+                        _num(row.get("prev_nav"))]
+        added = 0
+        for row in new_rows:
+            key = (row[0], row[1])
+            if key not in existing:
+                existing[key] = row
+                added += 1
+        rows_sorted = sorted(existing.values(), key=lambda x: (x[0], x[1]))
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(COLS)
+            w.writerows(rows_sorted)
+        written.append(f"{path.name}（+{added}）")
     return written
 
 
