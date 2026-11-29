@@ -82,7 +82,7 @@ ci_qa_verdict.py v2.1   契約真值比對（不信任報告自報）／統計�
 ```
 
 - 手動執行：`bash scripts/ci_qa_gate.sh`（qa-gate / etf-qa / sec-edgar 等所有 job 推送前自動執行）
-- 檢查項契約與事件驅動檢查問題庫：`QA_CHECK_COVERAGE.md`
+- 檢查項契約與事件驅動檢查問題庫：見 [`docs/ARCHIVE.md` §2](docs/ARCHIVE.md#2-qa-檢查覆蓋率)
 - 回歸測試：`tests/`（已知錯誤回歸、公司行為、Piotroski、SEC EDGAR、資料規則等 24 個測試檔）
 - 已知限制：GitHub Actions 未啟動、平台故障或強制取消時，通知可能無法送達
 
@@ -152,7 +152,7 @@ mklab-stock/
 ├── skills/                       # Skills First — 每個 Skill 自包含（qa-gate/data/…）
 ├── tests/                        # 回歸測試（24 個檔案：資料/程式/通知）
 ├── docs/                         # 文檔（TELEGRAM_NOTIFICATION.md、DATA_FIELDS.md、schema 等）
-├── QA_CHECK_COVERAGE.md          # 69 項 QA 檢查契約＋事件驅動檢查問題庫
+├── docs/ARCHIVE.md               # 歷史審計與架構文件（封存，含 QA 檢查覆蓋率）
 ├── vendor/                       # 第三方 JS（echarts.min.js）
 └── .github/workflows/
     ├── daily-update.yml          # 10 個資料 job（見排程表）

@@ -3,7 +3,7 @@
 ## 資料補強計畫（依優先級排序）
 
 ### 第一階段：資料修正（已完成）
-- [x] 報告產出：`ETF_DATABASE_AUDIT.md` ✅
+- [x] 報告產出：`docs/ARCHIVE.md` §4（ETF 資料庫稽核）✅
 - [x] 資料完整性清單：`ETF_DATA_COMPLETENESS.csv` ✅
 - [x] 來源登錄表：`ETF_SOURCE_REGISTRY.md` ✅
 - [x] 問題清單：`ETF_DATA_ISSUES.csv` ✅
