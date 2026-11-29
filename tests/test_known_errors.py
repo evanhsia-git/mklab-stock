@@ -1656,6 +1656,36 @@ check("歷史回歸：資料品質修正 unittest 組（原 test_data_rules_2026
       _dr13_res.wasSuccessful(),
       f"通過 {_dr13_res.testsRun - len(_dr13_res.failures) - len(_dr13_res.errors)}/{_dr13_res.testsRun}")
 
+# (4) Phase 10.2：其餘 7 份手動測試正式化（Phase 10 第一階段盤點發現，全部實測有效）。
+#     unittest 型用 TestLoader；check 型（sys.exit 風格）用 subprocess 以退出碼判定。
+for _name, _kind in (("test_etf_meta_2026_11_15", "unittest"),
+                     ("test_corporate_actions_2026_11_15", "unittest"),
+                     ("test_market_extras_2026_11_14", "unittest"),
+                     ("test_split_schedule_2026_11_15", "unittest"),
+                     ("test_us_returns", "unittest"),
+                     ("test_us_valuation_fields", "unittest"),
+                     ("test_official_piotroski_2026_11_24", "check"),
+                     ("test_sec_edgar_2026_11_24", "check")):
+    _fp = os.path.join(ROOT, "tests", _name + ".py")
+    if not os.path.exists(_fp):
+        check(f"歷史回歸：{_name}", False, "檔案不存在")
+        continue
+    if _kind == "unittest":
+        _s9 = _ilu.spec_from_file_location(_name, _fp)
+        _m9 = _ilu.module_from_spec(_s9)
+        _s9.loader.exec_module(_m9)
+        _r9 = _u.TextTestRunner(verbosity=0, stream=_io.StringIO()).run(
+            _u.defaultTestLoader.loadTestsFromModule(_m9))
+        _ok9 = _r9.wasSuccessful()
+        _n9 = _r9.testsRun
+        _d9 = f"通過 {_n9 - len(_r9.failures) - len(_r9.errors)}/{_n9}"
+    else:
+        _p9 = subprocess.run([sys.executable, _fp], capture_output=True, text=True,
+                             cwd=ROOT, timeout=240)
+        _ok9 = _p9.returncode == 0
+        _n9, _d9 = "?", f"exit={_p9.returncode}"
+    check(f"歷史回歸：{_name}（Phase 10.2 正式化）", _ok9, _d9)
+
 
 # 輸出
 w = max(len(n) for n, _, _ in results)
