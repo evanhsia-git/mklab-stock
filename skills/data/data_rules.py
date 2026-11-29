@@ -755,29 +755,6 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
         miss_iss = sum(1 for s in etfs if not s.get("issuer"))
         if miss_iss:
             add("WARNING", "ETF_ISSUER_MISSING", f"{miss_iss} 筆 ETF 缺少發行商名稱")
-        # 9-9 成份股代碼重複（資料源=etf-holdings.json）
-        # 語意精修（Phase 9）：債券型 ETF 同發行人多券種（PERP）會自然重複 ticker——
-        # 「重複且名稱相同」＝真重複（ERROR）；「重複但名稱不同」＝多券種/多市場（WARNING，可見不掩蓋）。
-        if etf_holdings_doc:
-            dup_same, dup_diff = [], []
-            for sym, info in (etf_holdings_doc.get("holdings") or {}).items():
-                its = (info or {}).get("items") or []
-                seen = {}
-                for h in its:
-                    c = h[0] if isinstance(h, list) else h.get("code")
-                    nm = (h[1] if isinstance(h, list) else h.get("name")) or ""
-                    if not c:
-                        continue
-                    if c in seen and seen[c][0] != nm:
-                        dup_diff.append(f"{sym}:{c}")
-                    elif c in seen:
-                        dup_same.append(f"{sym}:{c}")
-                    seen[c] = (nm, h)
-            if dup_same:
-                add("ERROR", "ETF_HOLDING_DUP", f"成份股代碼＋名稱完全重複：{len(dup_same)} 處，例 {dup_same[:5]}")
-            if dup_diff:
-                add("WARNING", "ETF_HOLDING_DUP_MULTI",
-                    f"代碼重複但名稱不同（債券多券種/多市場）：{len(dup_diff)} 處，例 {dup_diff[:5]}")
         # 9-10 數值欄位型別合規
         type_bad = []
         for s in etfs:
@@ -788,4 +765,29 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
                     type_bad.append(f"{s['sym']}.{f}")
         if type_bad:
             add("ERROR", "ETF_FIELD_TYPE", f"數值欄位型別錯誤：{len(type_bad)} 處，例 {type_bad[:5]}")
+
+    # 9-9 成份股代碼重複（資料源=etf-holdings.json）——獨立於 stocks 的 ETF 清單（持股檔有資料即檢查）。
+    # 語意精修（Phase 9）：債券型 ETF 同發行人多券種（PERP）會自然重複 ticker——
+    # 「重複且名稱相同」＝真重複（ERROR，一般股票 ETF 與債券 ETF 一體適用）；
+    # 「重複但名稱不同」＝不同券種/不同市場（WARNING，可見不掩蓋——ISIN 未提供前以券種名為唯一識別）。
+    if etf_holdings_doc:
+        dup_same, dup_diff = [], []
+        for sym, info in (etf_holdings_doc.get("holdings") or {}).items():
+            its = (info or {}).get("items") or []
+            seen = {}
+            for h in its:
+                c = h[0] if isinstance(h, list) else h.get("code")
+                nm = (h[1] if isinstance(h, list) else h.get("name")) or ""
+                if not c:
+                    continue
+                if c in seen and seen[c][0] != nm:
+                    dup_diff.append(f"{sym}:{c}")
+                elif c in seen:
+                    dup_same.append(f"{sym}:{c}")
+                seen[c] = (nm, h)
+        if dup_same:
+            add("ERROR", "ETF_HOLDING_DUP", f"成份股代碼＋名稱完全重複：{len(dup_same)} 處，例 {dup_same[:5]}")
+        if dup_diff:
+            add("WARNING", "ETF_HOLDING_DUP_MULTI",
+                f"代碼重複但名稱不同（債券多券種/多市場）：{len(dup_diff)} 處，例 {dup_diff[:5]}")
     return issues

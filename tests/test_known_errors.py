@@ -1644,6 +1644,18 @@ check("歷史回歸：ETF 保留/停牌/公司行為 unittest 組（原 etf_pres
       _p9_res.wasSuccessful(),
       f"通過 {_p9_res.testsRun - len(_p9_res.failures) - len(_p9_res.errors)}/{_p9_res.testsRun}")
 
+# (3) 資料品質修正回歸（原 tests/test_data_rules_2026_11_13.py——Phase 9 驗收發現的第 3 份
+#     未被排程執行的手動測試；檔案保留，以 unittest runner 正式納入 QA 流程）
+_dr13_spec = _ilu.spec_from_file_location(
+    "test_data_rules_2026_11_13", os.path.join(ROOT, "tests", "test_data_rules_2026_11_13.py"))
+_dr13 = _ilu.module_from_spec(_dr13_spec)
+_dr13_spec.loader.exec_module(_dr13)
+_dr13_suite = _u.defaultTestLoader.loadTestsFromModule(_dr13)
+_dr13_res = _u.TextTestRunner(verbosity=0, stream=_io.StringIO()).run(_dr13_suite)
+check("歷史回歸：資料品質修正 unittest 組（原 test_data_rules_2026_11_13，全部子項）",
+      _dr13_res.wasSuccessful(),
+      f"通過 {_dr13_res.testsRun - len(_dr13_res.failures) - len(_dr13_res.errors)}/{_dr13_res.testsRun}")
+
 
 # 輸出
 w = max(len(n) for n, _, _ in results)

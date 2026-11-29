@@ -322,7 +322,14 @@ class EtfHoldingsCountSemantics(unittest.TestCase):
     def test_truncated_count_is_warning_not_error(self):
         st = {"stocks": [{"sym": "2330", "security_type": "stock", "price": 1, "shares": 1,
                           "capital_stock": 1, "market_cap": 1}]}
-        hold = {"holdings": {"0050": {"n": 10, "items": [["2330", "台積電", 1.0]] * 10}}}
+        # Phase 9：原樣本同一列複製 10 次（[["2330",...]]*10）會被新加入的
+        # ETF_HOLDING_DUP（成份股同名重複）判為 ERROR——改為 10 檔不同代碼，
+        # 測試行為（truncation→WARNING）不變。
+        _top10 = [["2330", "台積電", 40.0], ["2317", "鴻海", 5.5], ["2454", "聯發科", 4.8],
+                  ["2308", "台達電", 3.2], ["2382", "廣達", 2.9], ["2891", "中信金", 2.5],
+                  ["2882", "國泰金", 2.4], ["1216", "統一", 2.0], ["3131", "懿德", 1.8],
+                  ["006208", "富邦台50", 1.7]]
+        hold = {"holdings": {"0050": {"n": 10, "items": _top10}}}
         issues = dr.validate_snapshot(st, None, None, hold)
         codes = self._codes(issues)
         self.assertIn("ETF_HOLDINGS_TRUNCATED", codes)
