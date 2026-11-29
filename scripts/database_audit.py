@@ -94,13 +94,121 @@ def audit(mode="full"):
                          "source": "TWSE STOCK_DAY 逐檔月表（實測可行）", "status": "open",
                          "retry_count": 0, "last_attempt": None, "resolved_at": None})
 
+    # ── 1b. 快照標的完整率（P0-3，Phase 8B）：日期覆蓋≠標的完整 ──
+    # 逐日使用「當時應有母體」：TWSE 上市個股（官方 listing-dates）、ETF（etf-meta 官方日）、
+    # 其餘（上櫃等）＝UNKNOWN_MARKET（官方日不可得 → 以快照全集近似，分母 PARTIALLY_VERIFIED）。
+    # 歷史下市/停牌母體無法完整重建 → 覆蓋率最高標 PARTIALLY_VERIFIED，不得標 VERIFIED。
+    stocks = (_load("stocks.json") or {}).get("stocks", [])  # 1b 先行使用（K 線段亦複用）
+    sym_meta = {s.get("sym"): s for s in stocks}
+    stock_universe = {k for k, v in sym_meta.items() if v.get("security_type") != "etf"}
+    etf_universe = {k for k, v in sym_meta.items() if v.get("security_type") == "etf"}
+    twse_ld = {k: (v or {}).get("listing_date") for k, v in listing.items() if isinstance(v, dict)}
+    etf_ld = {e.get("sym"): e.get("listing_date")
+              for e in (_load("etf-meta.json") or {}).get("etfs", []) if e.get("listing_date")}
+    snap_ids = {}
+    snap_close = {}  # P0-2（Phase 8B）：K 緿缺日的官方成交證據（快照 close 非 null＝當日有成交）
+    for p in snaps:
+        d_iso = dt.datetime.strptime(os.path.basename(p)[:8], "%Y%m%d").date().isoformat()
+        doc = _load(os.path.relpath(p, DATA)) or {}
+        rows = [r for r in doc.get("stocks", []) if isinstance(r, dict)]
+        snap_ids[d_iso] = {r.get("stock_id") for r in rows}
+        snap_close[d_iso] = {r.get("stock_id"): r.get("close") for r in rows}
+    universe_seen = set().union(*snap_ids.values()) if snap_ids else set()
+    unknown_market = universe_seen - set(twse_ld) - set(etf_ld)
+    exp_stk = exp_etf = set()
+    stats = {"all": [], "stock": [], "etf": []}
+    incomplete = []   # (date, 應有, 實際, 完整率, 缺分類)
+    for d_iso in snap_dates:  # snap_dates 已排序（升冪）
+        ids = snap_ids[d_iso]
+        exp_stk |= {k for k, ld in twse_ld.items() if ld and d_iso >= ld} & stock_universe
+        exp_etf |= {k for k, ld in etf_ld.items() if ld and d_iso >= ld} & etf_universe
+        p_stk = _pct(len(exp_stk & ids), len(exp_stk))
+        p_etf = _pct(len(exp_etf & ids), len(exp_etf))
+        p_all = _pct(len((exp_stk | exp_etf | unknown_market) & ids),
+                     len(exp_stk | exp_etf | unknown_market))
+        for k, v in (("stock", p_stk), ("etf", p_etf), ("all", p_all)):
+            if v is not None:
+                stats[k].append(v)
+        if p_all is not None and p_all < 99.0:
+            missing_syms = (exp_stk | exp_etf | unknown_market) - ids
+            # 分類單一依據 security_type（TWSE listing 清單含 ETF，集合交集會重複計數）
+            _cc = Counter(sym_meta.get(s, {}).get("security_type") or "UNKNOWN_MARKET" for s in missing_syms)
+            incomplete.append({"date": d_iso, "expected": len(exp_stk | exp_etf | unknown_market),
+                               "actual": len(ids), "coverage_pct": p_all,
+                               "missing_stock": _cc.get("stock", 0), "missing_etf": _cc.get("etf", 0),
+                               "missing_unknown_market": _cc.get("UNKNOWN_MARKET", 0),
+                               "total_missing": len(missing_syms)})
+    def _avg(xs):
+        return round(sum(xs) / len(xs), 2) if xs else None
+    if snap_dates:
+        last_d = snap_dates[-1]
+        coverage.append(_entry(
+            "tw-snapshot-symbol-coverage", "TW", "快照標的完整率（逐日當時母體，322 日平均）",
+            snap_dates[0], last_d, len(snap_dates), len(snap_dates), len(snap_dates), 0,
+            denom_source="listing-dates（TWSE 官方）＋etf-meta（官方）＋UNKNOWN_MARKET 近似",
+            vstatus="PARTIALLY_VERIFIED",
+            extra={"avg_symbol_coverage_pct": _avg(stats["all"]), "min_days_below_99": len(incomplete),
+                   "incomplete_days": incomplete[-5:], "unknown_market_count": len(unknown_market)}))
+        coverage.append(_entry(
+            "tw-snapshot-stock-coverage", "TW", "快照個股完整率（TWSE 官方母體逐日）",
+            snap_dates[0], last_d, len(snap_dates), len(snap_dates), len(snap_dates), 0,
+            denom_source="listing-dates-twse（官方）", vstatus="VERIFIED",
+            extra={"avg_stock_coverage_pct": _avg(stats["stock"])}))
+        coverage.append(_entry(
+            "tw-snapshot-etf-coverage", "TW", "快照 ETF 完整率（etf-meta 官方母體逐日）",
+            snap_dates[0], last_d, len(snap_dates), len(snap_dates), len(snap_dates), 0,
+            denom_source="etf-meta.json listing_date", vstatus="VERIFIED",
+            extra={"avg_etf_coverage_pct": _avg(stats["etf"])}))
+        # 最新快照欄位完整率（快照紀錄內欄位非 null 比例）
+        last_rows = [r for r in (_load(os.path.relpath(snaps[-1], DATA)) or {}).get("stocks", []) if isinstance(r, dict)]
+        n = len(last_rows)
+        fstats = {c: sum(1 for r in last_rows if r.get(c) is not None)
+                  for c in ("price", "open", "high", "low", "close", "volume")}
+        coverage.append(_entry(
+            "tw-snapshot-field-coverage", "TW", "最新快照欄位完整率（行情欄位）",
+            last_d, last_d, n * len(fstats), n * len(fstats), sum(fstats.values()),
+            n * len(fstats) - sum(fstats.values()),
+            denom_source="最新快照 rows", vstatus="VERIFIED", extra={"fields": fstats}))
+        # complete_snapshot_rate：標的完整率 ≥99% 的天數比例（母體含 UNKNOWN_MARKET 近似 → 閾值制）
+        cdays = sum(1 for d in snap_dates if d not in {x["date"] for x in incomplete})
+        coverage.append(_entry(
+            "tw-snapshot-complete-rate", "TW", "完整快照天數比例（標的完整率 ≥99%）",
+            snap_dates[0], last_d, len(snap_dates), len(snap_dates), cdays, len(snap_dates) - cdays,
+            denom_source="同 tw-snapshot-symbol-coverage", vstatus="PARTIALLY_VERIFIED",
+            extra={"complete_days": cdays, "incomplete_days_total": len(incomplete)}))
+        # 最新快照母體差額分類（P0-3 特查：11-27 的 118 檔性質）
+        ids_last = snap_ids[last_d]
+        miss_last = (exp_stk | exp_etf | unknown_market) - ids_last
+        # 分類用 security_type 單一依據（TWSE listing 清單含 ETF，集合交集會重複計數）
+        cat_cnt = Counter(sym_meta.get(s, {}).get("security_type") or "UNKNOWN_MARKET" for s in miss_last)
+        miss_breakdown = {
+            "stock_twse_listed": cat_cnt.get("stock", 0),
+            "etf": cat_cnt.get("etf", 0),
+            "unknown_market_otc_etc": cat_cnt.get("UNKNOWN_MARKET", 0),
+            "total": len(miss_last),
+        }
+        coverage[-1]["extra"] = {**(coverage[-1].get("extra") or {}),
+                                 "latest_snapshot_gap_breakdown": miss_breakdown}
+        if miss_breakdown["etf"] > 0 or miss_breakdown["stock_twse_listed"] > 0:
+            gaps.append({"dataset": "tw-snapshot", "market": "TW", "symbol": None,
+                         "missing_date": last_d, "field": "snapshot_symbols",
+                         "gap_type": "PARTIAL_SNAPSHOT", "verification_status": "candidate",
+                         "priority": "P1",
+                         "source": "最新快照缺標的——stock/etf 分類見 breakdown；需比對發行商官網確認該日應有行情（TWSE feed 缺列僅為候選根因）",
+                         "status": "pending_verification",
+                         "retry_count": 0, "last_attempt": None, "resolved_at": None,
+                         "affected_symbols": miss_breakdown["total"],
+                         "breakdown": miss_breakdown})
+
     # ── 2. 台股 K 線（四類缺口；上市日＝官方 listing-dates 或 etf-meta；無者 UNKNOWN）──
     etf_meta = _load("etf-meta.json") or {}
     etf_listing = {e.get("sym"): e.get("listing_date") for e in etf_meta.get("etfs", []) if e.get("listing_date")}
     stocks_doc = _load("stocks.json") or {}
     stocks = stocks_doc.get("stocks", [])
     suspended = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
-    kstat = {"HEAD": 0, "MIDDLE": 0, "TAIL": 0, "FULL_MISSING": 0}
+    kstat = {"HEAD": 0, "MIDDLE": 0, "TAIL": 0, "FULL_MISSING": 0, "UNTRADED": 0}
+    # P0-2（Phase 8B）：逐類收集受影響標的與缺日明細（gaps 不得只報數量）
+    ksyms = {"HEAD": {}, "MIDDLE": {}, "TAIL": {}, "FULL_MISSING": {}, "UNTRADED": {}}  # cat → sym → [dates]
     kfiles = sorted(glob.glob(os.path.join(DATA, "kline", "*.json")))
     expected_total = actual_total = missing_total = 0
     unknown_listing = 0
@@ -132,7 +240,15 @@ def audit(mode="full"):
         first, last = min(dates), max(dates)
         for m in miss:
             cat = "HEAD" if m < first else ("MIDDLE" if m <= last else "TAIL")
-            kstat[cat] += 1
+            # P0-2（Phase 8B）官方成交證據分離：例行情快照無行或 close=null＝官方未成交日
+            #（MI_INDEX 不列無成交者）——非抓取失敗，不得列為真缺口。
+            c = snap_close.get(m, {}).get(sym, "__missing__")
+            if c is None or c == "__missing__":
+                kstat["UNTRADED"] += 1
+                ksyms["UNTRADED"].setdefault(sym, []).append(m)
+            else:
+                kstat[cat] += 1
+                ksyms[cat].setdefault(sym, []).append(m)
             if per_dataset_first is None:
                 per_dataset_first = first
         # 停牌分離：目前 suspended 標的的缺日屬「無成交候選」——
@@ -152,7 +268,11 @@ def audit(mode="full"):
                          "priority": {"HEAD": "P3", "MIDDLE": "P0", "TAIL": "P0"}[cat],
                          "source": "TWSE STOCK_DAY 逐檔月表", "status": "open" if cat != "HEAD" else "deferred",
                          "retry_count": 0, "last_attempt": None, "resolved_at": None,
-                         "missing_records": kstat[cat], "note": key})
+                         "missing_records": kstat[cat],
+                         "affected_symbols": len(ksyms[cat]),
+                         "symbols": {s: len(ds) if len(ds) > 8 else ds
+                                     for s, ds in sorted(ksyms[cat].items())},
+                         "note": key})
     coverage.append(_entry(
         "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL 分類，valid 只數目標區間內）",
         BUILD_START, AUDIT_CUTOFF, expected_total, actual_total, actual_total,
@@ -289,11 +409,14 @@ def audit(mode="full"):
     # 模式過濾（Phase 8 稽核自動化）：daily=快照＋欄位＋NAV 新鮮度（增量抽查）；
     # weekly=daily＋K 線＋ETF 資料集；monthly=full＋來源核對。掃描一律完整執行（1,450 檔 IO 僅數秒）。
     if mode == "daily":
-        keep = ("tw-snapshot-days", "tw-etf-nav-freshness")
+        keep = ("tw-snapshot-days", "tw-snapshot-symbol-coverage", "tw-snapshot-complete-rate",
+                "tw-etf-nav-freshness")
         coverage = [e for e in coverage if e["dataset"] in keep or e["dataset"].startswith("tw-stocks-field")]
         gaps = [g for g in gaps if g["dataset"] in ("tw-snapshot", "etf-holdings") or g.get("priority") == "P0"]
     elif mode == "weekly":
-        keep = ("tw-snapshot-days", "tw-kline", "tw-etf-meta", "tw-etf-holdings", "tw-etf-nav",
+        keep = ("tw-snapshot-days", "tw-snapshot-symbol-coverage", "tw-snapshot-stock-coverage",
+                "tw-snapshot-etf-coverage", "tw-snapshot-field-coverage", "tw-snapshot-complete-rate",
+                "tw-kline", "tw-etf-meta", "tw-etf-holdings", "tw-etf-nav",
                 "tw-etf-fees", "tw-etf-nav-freshness", "tw-stocks-field:price", "tw-stocks-field:pe")
         coverage = [e for e in coverage if e["dataset"] in keep]
     print(f"[{mode}] coverage.json: {len(coverage)} 條目｜gaps.json: {len(gaps)} 條目（audit_cutoff={AUDIT_CUTOFF}）")

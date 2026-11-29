@@ -67,9 +67,12 @@ def _roc_row_to_record(row, trade_date_iso):
 
 
 def fetch_month(sym, ym):
-    """抓單檔單月官方月表 → {iso_date: record}。stat 非 OK 或查無資料 → 空 dict（保留失敗證據）。"""
+    """抓單檔單月官方月表 → {iso_date: record}。stat 非 OK 或查無資料 → 空 dict（保留失敗證據）。
+    Phase 8B 修正：date 參數必須 8 碼（YYYYMM01）——6 碼（YYYYMM）TWSE 會回「最近月」
+    而非指定月（回補 2025-08 時拿到 2026-11 行，幸而資料日期正確無污染，但任務錯置）。"""
+    ym8 = f"{ym}01" if len(ym) == 6 else ym
     url = (f"https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY"
-           f"?date={ym}&stockNo={sym}&response=json")
+           f"?date={ym8}&stockNo={sym}&response=json")
     try:
         j = _get(url)
     except Exception as e:  # noqa: BLE001

@@ -521,6 +521,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # ── 每日統一稽核（Phase 8B P0-5）：五個資料 job 併發 push 完成後，在資料合併後的
+      #    main 上跑 database_audit.py（唯讀掃描）→ 產生/推送 coverage.json＋gaps.json。
+      #    只在此 job 產生稽核輸出，其他資料 job 的 data/ 白名單 checkout 到最新 main 後
+      #    對這兩檔無變更 → 不會並行覆蓋。模式：每日常态 daily、週末班 weekly、每月首日 full。
+      - name: 每日統一稽核（資料合併後 coverage＋gaps）
+        if: github.ref_name == 'main' && github.event.inputs.mode != 'dry-run'
+        run: |
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          git checkout -B main refs/remotes/origin/main
+          echo "HEAD=$(git rev-parse --short HEAD)｜origin/main=$(git rev-parse --short origin/main)"
+          DW=$(TZ=Asia/Taipei date +%u); DOM=$(TZ=Asia/Taipei date +%d)
+          MODE=daily
+          if [ "$DW" = "6" ] || [ "$DW" = "7" ]; then MODE=weekly; fi
+          if [ "$DOM" = "01" ]; then MODE=full; fi
+          echo "稽核模式: $MODE（台北週$DW／日$DOM）"
+          python3 scripts/database_audit.py --mode "$MODE"
+          if git diff --quiet -- data/coverage.json data/gaps.json; then
+            echo "稽核結果無變更，不推送"
+          else
+            git add data/coverage.json data/gaps.json
+            git commit -m "audit: 統一稽核 ${MODE} $(TZ=Asia/Taipei date +%F)"
+            git pull --rebase -q origin main || { echo "::error::rebase 衝突，稽核推送中止"; exit 1; }
+            git push
+            echo "稽核結果已推送（coverage＋gaps，audit_cutoff 一致）"
+          fi
       - name: 判定失敗並決定是否自動重試
         env:
           GH_TOKEN: ${{ github.token }}
