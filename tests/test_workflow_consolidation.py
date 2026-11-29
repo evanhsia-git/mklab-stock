@@ -240,7 +240,7 @@ _check_scripts = {
                         "verify_pcf_nav.py"],
     "tw-etf-meta": ["fetch_etf_meta.py", "classify_etf.py", "compute_indicators.py",
                     "integrate_etf_extras.py"],
-    "tw-etf-qa": ["qa_phase4.py"],
+    "tw-etf-qa": ["data_rules.py"],
     "us-stock-daily": ["fetch_us_data.py stocks", "fetch_us_returns.py", "fetch_sec_edgar.py"],
     "us-etf-daily": ["fetch_us_data.py etfs"],
     "us-etf-holdings": ["fetch_index_holdings.py"],

@@ -19,6 +19,7 @@ fetch_data.py / fetch_us_data.py / sanitize_snapshot.py / qa_gate.py 共用，
 """
 import math
 import os
+from collections import Counter
 from typing import Any, Dict, List, Optional
 
 # ---------- 單位 ----------
@@ -701,4 +702,90 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
         _miss = sum(1 for r in _rows if r.get("chg_1m") is None)
         if _rows and _miss / len(_rows) > 0.3:
             add("WARNING", "US_RETURNS_MISSING", f"{_name}月漲跌缺漏 {_miss}/{len(_rows)} 檔（yfinance 歷史價未取得）")
+
+    # ── 9. ETF 品質規則（Phase 9 Commit A：qa_phase4.py 的 10 項檢查全數遷移，2026-11-29）──
+    # 適用範圍＝security_type=etf 子集（與原 qa_phase4 的 is_etf 池一致）。
+    # 分級：ERROR＝資料造假/邏輯錯誤（阻擋發布）；WARNING＝來源不明/提醒。
+    etfs = [s for s in stocks if s.get("security_type") == "etf" or s.get("is_etf")]
+    if etfs:
+        # 9-1 空值填 0（close/price/high/low/open/listing_date == 0）
+        z0 = [(s["sym"], f) for s in etfs for f in ("close", "price", "high", "low", "open", "listing_date")
+              if s.get(f) == 0]
+        if z0:
+            add("ERROR", "ETF_NULL_ZERO",
+                f"空值被填為 0：{len(z0)} 處，例 {z0[:5]}")
+        # 9-2 費率標 official 但來源非 official
+        bad_off = [s["sym"] for s in etfs
+                   if s.get("fee_verified") == "official" and s.get("fee_source") != "official"]
+        if bad_off:
+            add("ERROR", "ETF_FEE_OFFICIAL_MISMATCH",
+                f"fee_verified=official 但 fee_source 非 official：{len(bad_off)} 檔，例 {bad_off[:5]}")
+        # 9-3 未知 fee_source（允許：aum_tier/official/manual/moneydj/moneydj_aum_tier/MONEYDJ）
+        unknown_src = [s["sym"] for s in etfs
+                       if (s.get("fee_source") or s.get("fee_src")) and
+                       str(s.get("fee_source") or s.get("fee_src")).upper() not in
+                       ("AUM_TIER", "OFFICIAL", "MANUAL", "MONEYDJ", "MONEYDJ_AUM_TIER")]
+        if unknown_src:
+            add("WARNING", "ETF_FEE_SOURCE_UNKNOWN",
+                f"未知 fee_source：{len(unknown_src)} 檔，例 {unknown_src[:5]}")
+        # 9-4 費用內部一致性（mgmt+cust=total，容差 0.001）
+        fee_bad = [s["sym"] for s in etfs
+                   if all(_is_num(s.get(k)) for k in ("management_fee", "custody_fee", "total_fee"))
+                   and abs(s["management_fee"] + s["custody_fee"] - s["total_fee"]) > 0.001]
+        if fee_bad:
+            add("ERROR", "ETF_FEE_SUM_MISMATCH",
+                f"管理費＋保管費 ≠ 總費率：{len(fee_bad)} 檔，例 {fee_bad[:5]}")
+        # 9-5 OHLC 一致性（high≥max(o,c)、low≤min(o,c)）
+        ohlc_bad = [s["sym"] for s in etfs
+                    if all(_is_num(s.get(k)) for k in ("open", "high", "low", "close"))
+                    and (s["high"] < max(s["open"], s["close"]) or s["low"] > min(s["open"], s["close"]))]
+        if ohlc_bad:
+            add("ERROR", "ETF_OHLC_INCONSISTENT", f"OHLC 邏輯錯誤：{len(ohlc_bad)} 檔，例 {ohlc_bad[:5]}")
+        # 9-6 價格區間合理性（0.01~100000）
+        pr_bad = [s["sym"] for s in etfs
+                  if _is_num(s.get("price")) and (s["price"] > 100000 or s["price"] < 0.01)]
+        if pr_bad:
+            add("ERROR", "ETF_PRICE_RANGE", f"價格異常：{len(pr_bad)} 檔，例 {[(s, [x for x in etfs if x['sym']==s][0]['price']) for s in pr_bad[:3]]}")
+        # 9-7 listing_date 格式（YYYY-MM-DD 三段）
+        ld_bad = [s["sym"] for s in etfs
+                  if s.get("listing_date") and len(str(s["listing_date"]).split("-")) != 3]
+        if ld_bad:
+            add("ERROR", "ETF_LISTING_DATE_FORMAT", f"listing_date 格式錯誤：{len(ld_bad)} 檔，例 {ld_bad[:5]}")
+        # 9-8 缺發行商名稱
+        miss_iss = sum(1 for s in etfs if not s.get("issuer"))
+        if miss_iss:
+            add("WARNING", "ETF_ISSUER_MISSING", f"{miss_iss} 筆 ETF 缺少發行商名稱")
+        # 9-9 成份股代碼重複（資料源=etf-holdings.json）
+        # 語意精修（Phase 9）：債券型 ETF 同發行人多券種（PERP）會自然重複 ticker——
+        # 「重複且名稱相同」＝真重複（ERROR）；「重複但名稱不同」＝多券種/多市場（WARNING，可見不掩蓋）。
+        if etf_holdings_doc:
+            dup_same, dup_diff = [], []
+            for sym, info in (etf_holdings_doc.get("holdings") or {}).items():
+                its = (info or {}).get("items") or []
+                seen = {}
+                for h in its:
+                    c = h[0] if isinstance(h, list) else h.get("code")
+                    nm = (h[1] if isinstance(h, list) else h.get("name")) or ""
+                    if not c:
+                        continue
+                    if c in seen and seen[c][0] != nm:
+                        dup_diff.append(f"{sym}:{c}")
+                    elif c in seen:
+                        dup_same.append(f"{sym}:{c}")
+                    seen[c] = (nm, h)
+            if dup_same:
+                add("ERROR", "ETF_HOLDING_DUP", f"成份股代碼＋名稱完全重複：{len(dup_same)} 處，例 {dup_same[:5]}")
+            if dup_diff:
+                add("WARNING", "ETF_HOLDING_DUP_MULTI",
+                    f"代碼重複但名稱不同（債券多券種/多市場）：{len(dup_diff)} 處，例 {dup_diff[:5]}")
+        # 9-10 數值欄位型別合規
+        type_bad = []
+        for s in etfs:
+            for f in ("close", "price", "management_fee", "custody_fee", "total_fee",
+                      "return_5y", "dividend_yield_ttm", "last_distribution_amount"):
+                v = s.get(f)
+                if v is not None and not isinstance(v, (int, float)):
+                    type_bad.append(f"{s['sym']}.{f}")
+        if type_bad:
+            add("ERROR", "ETF_FIELD_TYPE", f"數值欄位型別錯誤：{len(type_bad)} 處，例 {type_bad[:5]}")
     return issues
