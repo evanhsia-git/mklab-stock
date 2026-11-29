@@ -331,6 +331,11 @@ jobs:
           python skills/data/fetch_us_returns.py
           python skills/data/fetch_sec_edgar.py
           python scripts/update_state.py record us-stock-daily --status succeeded
+      # ── 美股一年 K 緿（Phase 8B P2）：651 檔增量更新（as_of 達最近美東完成交易日即跳過），
+      #    Adj Close 分離第 7 欄；失敗不擋主流程（K 緿為歷史擴充，非當日發布必需）。
+      - name: 美股一年 K 緿（增量）
+        if: contains(env.RAN_TASKS, 'us-stock-daily')
+        run: python skills/data/fetch_us_kline.py || echo "::warning::美股 K 緿更新失敗（不阻擋主流程）"
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         if: env.RAN_TASKS != ''
         run: python skills/qa-gate/qa_gate.py --gate

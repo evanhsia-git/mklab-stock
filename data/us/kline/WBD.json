@@ -1,0 +1,1 @@
+{"sym":"WBD","name":"Warner Bros. Discovery, Inc. - ","schema_version":"1.0.0","as_of":"2026-10-05","rows_count":1,"rows":[["2026-10-05",0.0,30.989999771118164,30.940000534057617,30.950000762939453,40.0,30.950000762939453]],"source":"yfinance(auto_adjust=False)——AdjClose 第7欄分離，未調整口徑","note":"美股交易日（美東），新上市標的自上市日起"}
