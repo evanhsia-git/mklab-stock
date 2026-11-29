@@ -223,7 +223,8 @@ class RealSnapshotRegression(unittest.TestCase):
 
     def test_sanitize_cannot_fix_capital_zero(self):
         # 快照確定性修正「不可能」修好股本（需要重抓官方資料）→ 修正後仍必須 ERROR，
-        # 避免有人以為跑一下 sanitize_snapshot.py 就沒事。
+        # 避免有人以為跑一下 sanitize_snapshot.py（或任何快照後處理）就沒事——
+        # 該檔 2026-11-29 Phase 3 評估後決定保留獨立（不合併入 data_rules.py）。
         st = copy.deepcopy(self.PRE_FIX_TW)
         for r in st["stocks"]:
             dr.sanitize_stock_record(r)

@@ -434,3 +434,7 @@ job 的 if 條件（手動）：`inputs.group == 'all' || inputs.group == '<組�
 ### 9.10 結論
 
 **P0-1～P0-4 全部通過**（其中 P0-1、P0-2、P0-3、P0-4 各發現並修正一項實際缺陷）；**P1-5 部分完成**（active 內部 per-投信對接未做，風險已聲明——stale carry 保護＋QA 兜底）；**P1-6 完成**。**等待 Ivan 最終批准後 push main**；上線後觀察 7 天並統計實際數據。
+
+---
+
+> **檢視註記（2026-11-29，Phase 3）**：本文的管線描述（第 95 行等）與 `.github/workflows/daily-update.yml` 現況核對一致。`sanitize_snapshot.py` 經 Phase 3 評估**保留獨立**（不合併入 data_rules.py），管線中該步驟照舊執行。
