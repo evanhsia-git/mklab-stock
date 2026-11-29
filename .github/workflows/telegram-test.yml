@@ -44,7 +44,7 @@ jobs:
           python-version: "3.11"
 
       - name: 單元測試（mock，不碰真 API）
-        run: python -m unittest tests.test_telegram_notify -v
+        run: python -m unittest tests.test_telegram -v
 
       - name: 準備訊息（test＝固定測試訊息；db-status＝實讀資料庫）
         run: |

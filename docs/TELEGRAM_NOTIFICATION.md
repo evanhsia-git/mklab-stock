@@ -18,7 +18,7 @@
 ```
 
 - 核心模組 `scripts/telegram_notify.py`：純 Python 標準庫，零第三方套件
-- 測試 `tests/test_telegram_notify.py`：unittest＋mock，**不呼叫真實 API**
+- 測試 `tests/test_telegram.py`（合併通知與報告分派測試）：unittest＋mock，**不呼叫真實 API**
 - 獨立測試 `.github/workflows/telegram-test.yml`：workflow_dispatch 手動觸發
 - 訊息預設**純文字**（不送 parse_mode），避免 Markdown/HTML 特殊字元解析失敗
 - 已知限制：GitHub Actions 未啟動、平台故障、或 workflow 被強制取消時，
@@ -123,7 +123,7 @@ SKIPPED 並安全跳過。想要通知時，僅需設定上面兩個 Secrets。
 ## 11. 回退及移除方式
 
 - 模組為**新增檔案**，不影響任何既有檔案：刪除
-  `scripts/telegram_notify.py`、`tests/test_telegram_notify.py`、
+  `scripts/telegram_notify.py`、`tests/test_telegram.py`、
   `.github/workflows/telegram-test.yml`、`docs/TELEGRAM_NOTIFICATION.md`
   即完全回退（git rm 後 commit）
 - 正式整合（v1.1）時，每個通知 step 皆為獨立 step，逐一刪除即可回退，
