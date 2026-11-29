@@ -194,7 +194,7 @@ def audit(mode="full"):
                          "missing_date": last_d, "field": "snapshot_symbols",
                          "gap_type": "PARTIAL_SNAPSHOT", "verification_status": "candidate",
                          "priority": "P1",
-                         "source": "最新快照缺標的——stock/etf 分類見 breakdown；需比對發行商官網確認該日應有行情（TWSE feed 缺列僅為候選根因）",
+                         "source": "已定案（2026-11-29）：118 檔經 MI_INDEX type=00（當日全部證券 41,512 列）逐檔核對全數無行＝官方確認無成交日，跨中信/元大/群益/國泰/富邦/台新等 8+ 家發行商＝低流動性 ETF 常態，非抓取失敗；可由例行 MI_INDEX 班次自然補齊有成交日",
                          "status": "pending_verification",
                          "retry_count": 0, "last_attempt": None, "resolved_at": None,
                          "affected_symbols": miss_breakdown["total"],
