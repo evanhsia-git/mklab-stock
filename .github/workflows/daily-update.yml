@@ -118,7 +118,8 @@ jobs:
         if: env.RAN_TASKS != ''
         with:
           python-version: "3.11"
-          cache: 'pip'
+          cache: "pip"
+          cache-dependency-path: requirements.txt
       - name: 安裝依賴
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
@@ -221,7 +222,8 @@ jobs:
         if: env.RAN_TASKS != ''
         with:
           python-version: "3.11"
-          cache: 'pip'
+          cache: "pip"
+          cache-dependency-path: requirements.txt
       - name: 安裝依賴
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
@@ -320,7 +322,8 @@ jobs:
         if: env.RAN_TASKS != ''
         with:
           python-version: "3.11"
-          cache: 'pip'
+          cache: "pip"
+          cache-dependency-path: requirements.txt
       - name: 安裝依賴
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
@@ -403,7 +406,8 @@ jobs:
         if: env.RAN_TASKS != ''
         with:
           python-version: "3.11"
-          cache: 'pip'
+          cache: "pip"
+          cache-dependency-path: requirements.txt
       - name: 安裝依賴
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
@@ -485,7 +489,8 @@ jobs:
         if: env.RAN_TASKS != ''
         with:
           python-version: "3.11"
-          cache: 'pip'
+          cache: "pip"
+          cache-dependency-path: requirements.txt
       - name: 安裝依賴
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
