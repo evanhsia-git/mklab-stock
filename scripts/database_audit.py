@@ -2,7 +2,7 @@
 """資料庫覆蓋率稽核（Phase 7C，2026-11-28）——唯讀掃描，產出 data/coverage.json 與 data/gaps.json。
 
 口徑鐵律（Ivan 規範＋skill mklab-stock-db-audit）：
-- 交易日分母＝資料集建置範圍內應有交易日（reference/trade-calendar-2025-2026.json）；
+- 交易日分母＝資料集建置範圍內應有交易日（reference/trade-calendar.json）；
 - 欄位完整率：PE/PB/ROE/殖利率以個股總數為分母（ETF 無這些數值不計入）；price/market_cap 全檔；
 - K 線缺口分類（無任意門檻，依應有交易日集合）：
   HEAD＝應有起始日至第一筆有效紀錄之前；MIDDLE＝首尾之間；TAIL＝最後一筆至最新應有日；FULL_MISSING＝整段無資料；
@@ -65,7 +65,7 @@ def audit(mode="full"):
     coverage, gaps = [], []
 
     # ── 基準：交易日曆（官方代理＋交叉驗證）──
-    cal_doc = _load("reference/trade-calendar-2025-2026.json") or {}
+    cal_doc = _load("reference/trade-calendar.json") or {}
     cal = (cal_doc.get("tw") or {}).get("trading_days") or []
     cal_us = (cal_doc.get("us") or {}).get("trading_days") or []
     calendar_status = (cal_doc.get("tw") or {}).get("verification_status", "UNKNOWN")
@@ -395,7 +395,7 @@ def audit(mode="full"):
 
     # ── 輸出 ──
     cov_doc = {"schema_version": SCHEMA, "audited_at": NOW, "audit_cutoff": AUDIT_CUTOFF,
-               "calendar_source": f"reference/trade-calendar-2025-2026.json（{calendar_status}）",
+               "calendar_source": f"reference/trade-calendar.json（{calendar_status}）",
                "coverage": coverage}
     gaps_doc = {"schema_version": SCHEMA, "generated_at": NOW, "audit_cutoff": AUDIT_CUTOFF,
                 "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
