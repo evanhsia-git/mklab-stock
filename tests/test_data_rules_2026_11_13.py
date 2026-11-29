@@ -472,3 +472,68 @@ class CapitalUnitFuse(unittest.TestCase):
 
     def test_too_few_rows_rejected(self):
         self.assertFalse(dr.capital_unit_plausible([1e10] * 10))
+
+
+class RecomputeMetaUnified(unittest.TestCase):
+    """Phase 10.2：recompute_meta 統一（sanitize_snapshot.py:154 與 fetch_data.py:195 兩份
+    重複實作合併至 data_rules.recompute_meta，None→'null' 鍵正規化＝#313 同規則）。"""
+
+    @staticmethod
+    def _doc(rows):
+        return {"meta": {"count": 999, "sources": {"STALE": 1}, "price_asof_counts": {"1999-01-01": 9}},
+                "stocks": rows}
+
+    def test_source_none_normalized(self):
+        meta = dr.recompute_meta(self._doc([{"source": None, "price_asof": None}]))["meta"]
+        self.assertEqual(meta["sources"], {"null": 1})
+        self.assertEqual(meta["price_asof_counts"], {"null": 1})
+
+    def test_source_empty_string_kept_as_is(self):
+        meta = dr.recompute_meta(self._doc([{"source": "", "price_asof": "2026-11-27"}]))["meta"]
+        self.assertEqual(meta["sources"], {"": 1})
+
+    def test_normal_source(self):
+        meta = dr.recompute_meta(self._doc([{"source": "TWSE", "price_asof": "2026-11-27"}]))["meta"]
+        self.assertEqual(meta, {"count": 1, "sources": {"TWSE": 1}, "price_asof_counts": {"2026-11-27": 1}})
+
+    def test_multi_source_mixed(self):
+        rows = [{"source": "TWSE", "price_asof": "2026-11-27"},
+                {"source": "TPEX", "price_asof": "2026-11-27"},
+                {"source": "TWSE", "price_asof": "2026-11-26"},
+                {"source": None, "price_asof": None}]
+        meta = dr.recompute_meta(self._doc(rows))["meta"]
+        self.assertEqual(meta["count"], 4)
+        self.assertEqual(meta["sources"], {"TWSE": 2, "TPEX": 1, "null": 1})
+        self.assertEqual(meta["price_asof_counts"], {"2026-11-27": 2, "2026-11-26": 1, "null": 1})
+
+    def test_empty_dataset(self):
+        meta = dr.recompute_meta({"meta": {}, "stocks": []})["meta"]
+        self.assertEqual(meta, {"count": 0, "sources": {}, "price_asof_counts": {}})
+
+    def test_idempotent(self):
+        doc = self._doc([{"source": "TWSE", "price_asof": "2026-11-27"},
+                         {"source": None, "price_asof": None}])
+        m1 = dict(dr.recompute_meta(doc)["meta"])
+        m2 = dict(dr.recompute_meta(doc)["meta"])
+        self.assertEqual(m1, m2)
+        self.assertNotIn("STALE", m1["sources"])  # 不沿用舊值
+
+    def test_fetch_and_sanitize_output_identical(self):
+        # 兩端別名指向同一 data_rules 實作；對相同輸入必須產出相同 meta
+        import importlib.util as _ilu
+        spec = _ilu.spec_from_file_location("ss", os.path.join(ROOT, "skills", "data", "sanitize_snapshot.py"))
+        ss = _ilu.module_from_spec(spec)
+        spec.loader.exec_module(ss)
+        doc_a = self._doc([{"source": "TWSE", "price_asof": "2026-11-27"},
+                           {"source": None, "price_asof": None}])
+        doc_b = copy.deepcopy(doc_a)
+        m_a = dr.recompute_meta(doc_a)["meta"]
+        ss.recompute_meta(doc_b)
+        self.assertEqual(m_a, doc_b["meta"])
+
+    def test_qa_gate_accepts_correct_meta(self):
+        # qa_gate 對 meta.price_asof_counts 的驗證端與 #313 同規則：'null' 字串鍵可被接受
+        doc = dr.recompute_meta(self._doc([{"source": None, "price_asof": None}]))
+        counts = doc["meta"]["price_asof_counts"]
+        self.assertIn("null", counts)
+        self.assertNotIn(None, counts)

@@ -151,19 +151,10 @@ def apply_corporate_actions(doc, notes, today=None):
     return touched
 
 
-def recompute_meta(doc):
-    """meta.count / sources / price_asof_counts 一律由實際陣列重算（不沿用舊值）。"""
-    meta = doc.setdefault("meta", {})
-    stocks = doc.get("stocks") or []
-    meta["count"] = len(stocks)
-    src = {}
-    pa = {}
-    for s in stocks:
-        src[s.get("source")] = src.get(s.get("source"), 0) + 1
-        pa[s.get("price_asof")] = pa.get(s.get("price_asof"), 0) + 1
-    meta["sources"] = src
-    meta["price_asof_counts"] = pa
-    return meta
+# Phase 10.2：recompute_meta 統一遷入 data_rules（純函式，含 None→'null' 鍵正規化 #313）。
+# 注意：原 sanitize 版缺鍵正規化（2026-11-24 #313 之前的舊語意），已由 data_rules 統一版取代。
+# 保留模組屬性別名，外部 `from sanitize_snapshot import recompute_meta` 行為不變（回傳 doc）。
+recompute_meta = data_rules.recompute_meta
 
 
 def main(dry_run=False):

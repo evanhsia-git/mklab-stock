@@ -25,6 +25,27 @@ from typing import Any, Dict, List, Optional
 # ---------- 單位 ----------
 # 資產負債表「股本」單位為新台幣「仟元」（台積電 259,303,804 仟元 = 2,593 億元）
 BALANCE_CAPITAL_UNIT_TWD = 1000
+
+
+def recompute_meta(doc):
+    """meta.count / meta.sources / meta.price_asof_counts 一律由實際陣列重算（不沿用舊值）。
+
+    Phase 10.2：由 fetch_data.py:195 與 sanitize_snapshot.py:154 的兩份重複實作統一而來。
+    鍵正規化：None → 'null'（與 JSON 序列化語意一致；qa_gate 驗證端同規則，2026-11-24 #313）。
+    純函式：不讀檔、不寫檔；回傳 doc 本身。
+    """
+    stocks = doc.get("stocks", []) or []
+    meta = doc.setdefault("meta", {})
+    src, pa = {}, {}
+    for s in stocks:
+        k_src = "null" if s.get("source") is None else s.get("source")
+        k_pa = "null" if s.get("price_asof") is None else s.get("price_asof")
+        src[k_src] = src.get(k_src, 0) + 1
+        pa[k_pa] = pa.get(k_pa, 0) + 1
+    meta["count"] = len(stocks)
+    meta["sources"] = src
+    meta["price_asof_counts"] = pa
+    return doc
 # 台股面值 10 元
 PAR_VALUE_TWD = 10
 

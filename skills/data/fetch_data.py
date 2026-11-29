@@ -192,21 +192,8 @@ def classify_security(sid, etf_ref):
     return "other"
 
 
-def recompute_meta(doc):
-    """依實際陣列重算 meta.count / meta.sources / meta.price_asof_counts（任何寫入 stocks.json 的地方都要呼叫）。"""
-    stocks = doc.get("stocks", [])
-    meta = doc.setdefault("meta", {})
-    src, pa = {}, {}
-    for s in stocks:
-        # 鍵正規化：None → 'null'（與 JSON 序列化語意一致；qa_gate 驗證端同規則，2026-11-24 #313）
-        k_src = "null" if s.get("source") is None else s.get("source")
-        k_pa = "null" if s.get("price_asof") is None else s.get("price_asof")
-        src[k_src] = src.get(k_src, 0) + 1
-        pa[k_pa] = pa.get(k_pa, 0) + 1
-    meta["count"] = len(stocks)
-    meta["sources"] = src
-    meta["price_asof_counts"] = pa
-    return doc
+# Phase 10.2：recompute_meta 統一遷入 data_rules（純函式，含 None→'null' 鍵正規化 #313）
+recompute_meta = data_rules.recompute_meta
 
 
 def load_codes():
