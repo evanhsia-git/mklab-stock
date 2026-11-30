@@ -321,6 +321,7 @@ def run(json_path=None):
         "skills/data/fetch_us_universe.py",
         "skills/data/build_digest.py",
         "skills/data/data_rules.py",
+        "skills/data/append_prices.py",
         "skills/data/sanitize_snapshot.py",
         "skills/data/compute_indicators.py",
         "skills/html-health/check_html_health.py",
@@ -433,6 +434,40 @@ def run(json_path=None):
             add(_c)
     except Exception as _e:
         add(Check("Data", "資料品質規則").error(f"規則檢查失敗: {_e}", "修復 data_rules.py", "skills/data/data_rules.py"))
+
+    # ============================================================
+    # Phase 3B-0 補強：Manifest 資料集統計規則（records fail-closed）
+    # 每個 entry 的資料集必須已有明確統計規則（STATS_RULES）；
+    # status=valid 而 records=null → ERROR（不得以 null 掩蓋計算失敗）。
+    # ============================================================
+    _c = Check("Data", "Manifest 資料集統計規則（records fail-closed）")
+    try:
+        import importlib.util as _ilu_sv
+        _spec_sv = _ilu_sv.spec_from_file_location(
+            "_schema_validator_qa", os.path.join(ROOT, "skills", "data", "schema_validator.py"))
+        assert _spec_sv is not None and _spec_sv.loader is not None, "schema_validator.py spec 載入失敗"
+        _sv_qa = _ilu_sv.module_from_spec(_spec_sv)
+        _spec_sv.loader.exec_module(_sv_qa)
+        _mpath = os.path.join(ROOT, "data", "manifest.json")
+        if not os.path.exists(_mpath):
+            _c.ok("manifest 尚未建立（遷移未開始）")
+        else:
+            with open(_mpath, encoding="utf-8") as _mf:
+                _m = json.load(_mf)
+            _probs = _sv_qa.audit_manifest_stats_rules(_m)
+            # Phase 3B-2A 缺陷修復 D2：QA Gate 必須實際驗證磁碟資料與 Manifest 一致
+            # （重用既有 check_manifest：SHA256/size/records/symbols/日期範圍/未登錄檔案；
+            #   provisional 不豁免——資料完整性檢查與 status 分離）。
+            _ck_errs = _sv_qa.check_manifest(manifest_path=_mpath, root="data")
+            _n_entries = sum(len(_files) for _mk in _m.get("markets", {}).values() for _files in _mk.values())
+            if _probs or _ck_errs:
+                _msg = "; ".join((_probs + _ck_errs)[:3])
+                _c.error(_msg, "補 STATS_RULES 統計規則；records=null 不得標 valid；Manifest 與磁碟不一致時重算或重建 entry", "data/manifest.json")
+            else:
+                _c.ok(f"{_n_entries} 個 entry 全符（資料集有規則；valid 者 records 已定義；SHA/size/records/dates 與磁碟一致、無未登錄）" if _n_entries else "空骨架（無 entry）")
+    except Exception as _e_sv:
+        _c.error(f"檢查執行失敗: {_e_sv}", "檢查 skills/data/schema_validator.py", "skills/qa-gate/qa_gate.py")
+    add(_c)
 
     # P0-6：以下檢查使用 stocks.json 實際欄位（sym / price / open / high / low / volume / market_cap），
     # 舊版誤用 code / close，導致 OHLC 檢查在所有資料上都被跳過（永遠不會回報錯誤）。

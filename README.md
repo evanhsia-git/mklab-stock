@@ -48,23 +48,24 @@
 | 產業分類 | **臺證所 33 類對照表** | 依「上市公司產業類別劃分暨調整要點」 |
 | 指數替代 ETF 持股 | **發行人官網**（SSGA／Vanguard／Invesco）＋ TickerInside 備援 | iShares 對資料中心 IP 403，改人工放入＋45 天期限 |
 
-## 資料更新排程（GitHub Actions，`daily-update.yml` 共 10 個 job）
+## 資料更新排程（GitHub Actions，`daily-update.yml` 共 6 個 job，子任務由 due-gate 到期分流）
 
 **併發控制**：workflow 層 `group: data-update`；job 層 `group: mklab-git-push` + `queue: max` 序列化推送。所有推送統一經過 **`scripts/ci_commit_push.sh` v2.1**：路徑白名單外有變更即拒絕（fail closed）、合併衝突**中止不靜默挑版本**、QA 閘門固定不可繞過。
 
-| Job | 功能 | 更新頻率（台灣時間） | 資料來源 |
+| 子任務 | 功能 | 觸發班次（台灣時間） | 資料來源 |
 |---|---|---|---|
-| `daily` | 每日收盤行情、PE、殖利率；技術指標、K 線、產業統計、官方公司資訊整合；摘要與 RSS | 週一至週五 17:00（**21:00 有當日重試 cron**） | TWSE／TPEx OpenAPI |
-| `weekly-roe` | 補沒有官方財報的一般股票 ROE／ROA | 週六 18:00 | yfinance |
-| `indices` | 全球指數、全球 ETF、總經指標、`^TWII` K 線 | 週一至週五 17:30 | yfinance |
-| `us-market` | 美股市值前 30 大個股、ETF 規模前 30 大 | 週一至週五 06:00（隔日） | yfinance |
-| `sec-edgar` | 美股財報基本資料（Company Facts）更新 `us-stocks.json` | 每週五 06:15（隔日） | SEC EDGAR |
-| `global-history` | 美股指數、全球指數與情緒的每日收盤（月檔累積） | 週一至週五 06:30（隔日） | yfinance |
-| `index-holdings` | 四大指數替代 ETF（DIA/QQQ/SOXX/VOO）持股與權重 | 每月 2 日 06:45（隔日） | 發行人官網＋備援 |
-| `official-fundamentals` | TWSE 官方財報、股利、基金與公司基本資料 | 每月 20 日 18:00 | TWSE OpenAPI＋MOPS |
-| `etf-meta` | ETF 規模／受益人數＋官方清單分類 | 週日 18:00 | TWSE OpenAPI |
-| `etf-qa` | Phase 4 QA Automation＋完整 QA 閘門 | 週一 17:00 | 本地計算 |
-| —（投信持股） | 國泰／聯邦／大華銀 PCF＋富蘭克林華美月報＋13 家投信破解 | **每月 1/16 日**（耗時 98% 是等投信網站回應，15 天制） | 各投信官網 |
+| `tw-stock-daily` | 每日收盤行情、PE、殖利率；技術指標、K 線、產業統計、官方公司資訊整合；摘要與 RSS | 週一至週五 **17:30**（tw-stock job） | TWSE／TPEx OpenAPI |
+| `tw-etf-nav`／`tw-etf-holdings` | ETF 每日淨值與折溢價；投信持股半月制補跑 | 週一至週五 17:30（tw-etf job，與台股晚班同時） | TWSE MIS／各投信官網 |
+| `tw-etf-qa` | Phase 4 ETF QA 稽核＋QA 閘門 | 週一 17:30 | 本地計算 |
+| `tw-stock-roe` | 補沒有官方財報的一般股票 ROE／ROA | 週六 **18:30**（週末班） | yfinance |
+| `tw-etf-meta` | ETF 規模／受益人數＋官方清單分類 | 週日 **18:30**（週末班） | TWSE OpenAPI |
+| `us-stock-daily` | 美股市值前 30 大個股、ETF 規模前 30 大；SEC EDGAR Company Facts；全球指數與情緒日收盤（月檔累積） | 週二至週六 **06:30**（隔日；SEC EDGAR 隨班） | yfinance／SEC EDGAR |
+| `tw-stock-fundamentals` | TWSE 官方財報、股利、基金與公司基本資料 | 每月 20 日起到期，由 **21:00 補跑班**執行 | TWSE OpenAPI＋MOPS |
+| —（投信持股月報） | 富蘭克林華美月報＋13 家投信破解 | **每月 1/16 日**（耗時 98% 是等投信網站回應，15 天制；由 17:30 班投信步驟到期判斷） | 各投信官網 |
+
+**班次總表（cron）**：台股晚班＋ETF 淨值 週一~五 **17:30**；美股早班 週二~六 06:30；週末班（ROE 週六／ETF Meta 週日）18:30；**每日 21:00 到期補跑班**（只補「資料日期落後最近交易日／本期未完成／上次失敗」的子任務，非全量重試）。
+
+> 註：GitHub Actions 的 schedule 不保證準點（可能延遲或偶爾跳過）；若 17:30 班未觸發，21:00 補跑班會自癒，也可在 Actions UI 手動 Run workflow（`daily-update` → 選 group）。
 
 ## 品質門禁（QA Gate，Data Protection v2.1）
 
@@ -155,7 +156,7 @@ mklab-stock/
 ├── docs/ARCHIVE.md               # 歷史審計與架構文件（封存，含 QA 檢查覆蓋率）
 ├── vendor/                       # 第三方 JS（echarts.min.js）
 └── .github/workflows/
-    ├── daily-update.yml          # 10 個資料 job（見排程表）
+    ├── daily-update.yml          # 6 個 job：tw-stock／tw-etf／us-stock／us-etf／global-market／retry-or-report（見排程表）
     ├── qa-gate.yml               # 品質門禁（push/PR）
     ├── telegram-test.yml         # 通知手動測試
     └── telegram-notify.yml       # 通知監聽器（workflow_run）

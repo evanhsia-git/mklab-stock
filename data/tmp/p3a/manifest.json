@@ -1,0 +1,67 @@
+{
+ "manifest_version": "1.0",
+ "schema_version": "1.0.0",
+ "updated_at": "2026-11-29T16:14:16+00:00",
+ "markets": {
+  "tw": {
+   "2025.json": {
+    "2025.json": {
+     "path": "data/prices/tw/2025.json",
+     "size_bytes": 26796,
+     "sha256": "30700e8c2cfd45ab2c66f12bde7069f3a3b0d8af1f0bc186c42b8a026efec49d",
+     "records": 520,
+     "symbols": 5,
+     "status": "provisional",
+     "last_updated": "2026-11-29",
+     "date_from": "2025-08-01",
+     "date_to": "2025-12-31",
+     "year": 2025
+    }
+   },
+   "2026.json": {
+    "2026.json": {
+     "path": "data/prices/tw/2026.json",
+     "size_bytes": 56470,
+     "sha256": "97954ae26c0950aadccd35faef917b52fb7c81859db25454bd3261ab1569fa04",
+     "records": 1090,
+     "symbols": 5,
+     "status": "provisional",
+     "last_updated": "2026-11-29",
+     "date_from": "2026-01-02",
+     "date_to": "2026-11-27",
+     "year": 2026
+    }
+   }
+  },
+  "us": {
+   "2025.json": {
+    "2025.json": {
+     "path": "data/prices/us/2025.json",
+     "size_bytes": 13442,
+     "sha256": "b0ab83a5b36b270959f33d8584396a5a46a8c497c2a4d8a00424c436bc3485fb",
+     "records": 115,
+     "symbols": 5,
+     "status": "provisional",
+     "last_updated": "2026-11-29",
+     "date_from": "2025-11-28",
+     "date_to": "2025-12-31",
+     "year": 2025
+    }
+   },
+   "2026.json": {
+    "2026.json": {
+     "path": "data/prices/us/2026.json",
+     "size_bytes": 129171,
+     "sha256": "8d4c7cf633a7905d26fd360f225fc39cad307aad9e8d8dc3b16918ff11d32ce7",
+     "records": 1140,
+     "symbols": 5,
+     "status": "provisional",
+     "last_updated": "2026-11-29",
+     "date_from": "2026-01-02",
+     "date_to": "2026-11-27",
+     "year": 2026
+    }
+   }
+  }
+ }
+}
