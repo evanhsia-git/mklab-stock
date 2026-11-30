@@ -799,9 +799,13 @@ check("CI：job 級 concurrency 每個 group 都必須有 queue: max（否則 si
       _group_ct == _job_ct and _queue_ct == _job_ct, f"jobs={_job_ct} group={_group_ct} queue:max={_queue_ct}")
 
 # 推送腳本會 git merge 遠端分岔歷史 → 淺層 checkout（預設 depth=1）合併必定失敗，必須 fetch-depth: 0
+# 2026-11-30 修正：原斷言「fetch-depth:0 次數 == concurrency 數」在 retry-or-report 補 checkout 後誤報
+# （該 job 無 job 級 concurrency 但也需要完整歷史）——改為「每個 actions/checkout 都配 fetch-depth: 0，
+#   且資料 job（有 concurrency 者）至少各一個 checkout」。
+_co_ct = len(re.findall(r'uses:\s*actions/checkout@', wf2))
 _fd_ct = len(re.findall(r'^\s+fetch-depth:\s*0\s*$', wf2, re.M))
-check("CI：每個 job 的 checkout 都要 fetch-depth: 0（淺層歷史無法 merge 遠端分岔，推送會失敗）",
-      _fd_ct == _job_ct, f"jobs={_job_ct} fetch-depth:0={_fd_ct}")
+check("CI：每個 actions/checkout 都要 fetch-depth: 0（淺層歷史無法 merge 遠端分岔，推送會失敗）",
+      _co_ct == _fd_ct and _fd_ct >= _job_ct, f"jobs={_job_ct} checkout={_co_ct} fetch-depth:0={_fd_ct}")
 
 # 推送邏輯單一實作：8 個 job 共用 scripts/ci_commit_push.sh，且不得再用會被舊 checkout 覆蓋新資料的 -X ours
 _ci_push_raw = open('scripts/ci_commit_push.sh', encoding='utf-8').read()
