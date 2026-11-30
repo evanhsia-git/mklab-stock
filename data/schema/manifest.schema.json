@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "manifest.schema.json",
+ "title": "MKLAB-STOCK 資料庫 Manifest",
+ "type": "object",
+ "required": ["manifest_version", "schema_version", "updated_at", "markets"],
+ "properties": {
+  "manifest_version": {"type": "string", "pattern": "^\\d+\\.\\d+$"},
+  "schema_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+  "updated_at": {"$ref": "#/$defs/iso8601"},
+  "markets": {"type": "object", "additionalProperties": {"$ref": "#/$defs/marketEntry"}}
+ },
+ "$defs": {
+  "iso8601": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\+\\d{2}:\\d{2}|Z)$"},
+  "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+  "marketEntry": {"type": "object", "additionalProperties": {"$ref": "#/$defs/datasetEntry"}},
+  "datasetEntry": {"type": "object", "additionalProperties": {"$ref": "#/$defs/fileEntry"}},
+  "fileEntry": {
+   "type": "object",
+   "required": ["path", "size_bytes", "sha256", "status", "last_updated", "records", "symbols"],
+   "properties": {
+    "path": {"type": "string", "pattern": "^data/.+\\.json$"},
+    "records": {"type": ["integer", "null"], "minimum": 0,
+     "description": "JSON 中的資料列總數（Phase 3B-0 定案：列級語意，非 sym 數）；無法判定時 null，不得填造"},
+    "symbols": {"type": ["integer", "null"], "minimum": 0,
+     "description": "不重複股票代碼數量；無法判定時 null"},
+    "date_from": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "最早資料日期（YYYY-MM-DD）；資料集不適用時省略或 null"},
+    "date_to": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "最晚資料日期（YYYY-MM-DD）；資料集不適用時省略或 null"},
+    "size_bytes": {"type": "integer", "minimum": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "status": {"enum": ["valid", "partial", "provisional"]},
+    "last_updated": {"$ref": "#/$defs/date"},
+    "year": {"type": "integer", "minimum": 1990, "maximum": 2100},
+    "coverage": {"type": "object", "properties": {"start": {"$ref": "#/$defs/date"}, "end": {"$ref": "#/$defs/date"}, "note": {"type": "string"}}},
+    "source": {"type": "string"}
+   }
+  }
+ },
+ "x-notes": {
+  "records_semantics": "Phase 3B-0 定案：records=資料列總數、symbols=不重複代碼數、date_from/date_to=資料日期範圍；checker 自磁碟重算並比對，缺漏或語意不明（如舊版 records=sym 數）一律報錯，不得判定為有效",
+  "whitelist": "正式 root=data 僅索引 DB_PREFIXES 白名單目錄（master/prices/fundamentals/valuations/etf/indicators/events/metadata）；舊 history/kline/us/ 與 data 頂層檔案一律不索引",
+  "status": "builder 一律產生 provisional；valid 僅能由 QA Gate 後流程晉升，不得在失敗時自動標 valid"
+ }
+}

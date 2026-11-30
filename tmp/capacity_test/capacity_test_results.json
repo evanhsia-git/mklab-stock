@@ -1,0 +1,20 @@
+{
+ "init_time_s": 0.05,
+ "daily_append_time_s": 0.025,
+ "json_sizes_bytes": {
+  "prices/tw/2025": 124463,
+  "prices/tw/2026": 124419,
+  "prices/tw/2027": 125626,
+  "prices/us/2025": 29374,
+  "prices/us/2026": 29386,
+  "prices/us/2027": 29654
+ },
+ "parse_all_time_s": 0.013,
+ "single_file_mem_mb": 0.75,
+ "query_single_1000_us": 3388.1,
+ "query_multi_1000_us": 7304.7,
+ "stocks_tw": 20,
+ "stocks_us": 5,
+ "years": 3,
+ "trading_days_per_year": 100
+}

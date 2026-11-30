@@ -37,3 +37,7 @@ qa-result.json
 secrets.*
 
 data/qa-report.md
+
+# Phase 2 容量測試暫存資料集（可從 tmp/capacity_test.py 重現）
+tmp/capacity_test/db/
+tmp/schema_smoke_test.py

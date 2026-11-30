@@ -1,0 +1,15 @@
+{
+ "tw_sources": 322,
+ "us_sources": 5,
+ "fallback": [
+  {
+   "source_file": "data/history/20261123.json",
+   "raw_value": null,
+   "normalized": "2026-11-23",
+   "reason": "非試遷移標的日期（完整來源稽核）"
+  }
+ ],
+ "conflicts": [],
+ "traceability_checked": 10,
+ "traceability_failed": []
+}

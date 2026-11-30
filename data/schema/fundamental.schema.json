@@ -1,0 +1,31 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "fundamental.schema.json",
+ "title": "季度/年度財務資料（報表數值：EPS/ROE/股本等）",
+ "type": "object",
+ "required": ["schema_version", "updated_at", "period_type", "fundamentals"],
+ "properties": {
+  "schema_version": {"const": "1.0.0"},
+  "updated_at": {"$ref": "#/$defs/iso8601"},
+  "period_type": {"enum": ["quarterly", "annual"]},
+  "fundamentals": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object",
+   "required": ["period", "source"],
+   "properties": {
+    "period": {"type": "string", "pattern": "^\\d{4}(-Q[1-4])?$"},
+    "eps": {"$ref": "#/$defs/nullable"},
+    "roe": {"$ref": "#/$defs/nullable"},
+    "roa": {"$ref": "#/$defs/nullable"},
+    "capital_stock": {"type": ["number", "null"]},
+    "revenue": {"type": ["number", "null"]},
+    "unit": {"enum": ["TWD", "TWD_thousand", "TWD_million", "USD", "USD_million"]},
+    "source": {"type": "string"},
+    "cumulative": {"type": "boolean"},
+    "as_reported": {"type": "boolean"}
+   }}}}
+ },
+ "$defs": {
+  "iso8601": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\+\\d{2}:\\d{2}|Z)$"},
+  "nullable": {"type": ["number", "null"]}
+ },
+ "x-notes": {"unit": "MOPS 資產負債表股本單位為仟元（TWD_thousand）；不同來源單位禁止混合；缺失=null 不得以 0 偽裝；cumulative=true 為 MOPS 累計值（年化前）"}
+}

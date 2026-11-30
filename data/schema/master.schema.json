@@ -1,0 +1,31 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "master.schema.json",
+ "title": "股票/ETF 基本資料主檔",
+ "type": "object",
+ "required": ["schema_version", "updated_at", "stocks"],
+ "properties": {
+  "schema_version": {"const": "1.0.0"},
+  "updated_at": {"$ref": "#/$defs/iso8601"},
+  "stocks": {"type": "array", "items": {"type": "object",
+   "required": ["sym", "name", "market"],
+   "properties": {
+    "sym": {"$ref": "#/$defs/sym"},
+    "name": {"type": "string", "minLength": 1},
+    "market": {"enum": ["TWSE", "TPEx", "NASDAQ", "NYSE", "AMEX"]},
+    "security_type": {"enum": ["stock", "etf", "bond_etf", "leveraged_etf", "active_etf", "beneficiary_cert", "unknown"]},
+    "listing_date": {"$ref": "#/$defs/date"},
+    "industry": {"type": ["string", "null"]},
+    "sector": {"type": ["string", "null"]},
+    "currency": {"enum": ["TWD", "USD"]},
+    "issuer": {"type": ["string", "null"]},
+    "is_etf": {"type": "boolean"}
+   }}}
+ },
+ "$defs": {
+  "iso8601": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\+\\d{2}:\\d{2}|Z)$"},
+  "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+  "sym": {"type": "string", "pattern": "^[0-9A-Z][0-9A-Z.]{0,9}$"}
+ },
+ "x-notes": {"sym": "台股保留前導零字串（0050 非 50）；美股 ticker 大寫；B 尾債券 ETF（00957B）同規則"}
+}

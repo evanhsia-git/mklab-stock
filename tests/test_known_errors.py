@@ -683,33 +683,34 @@ def _v(report_bytes):
                        capture_output=True, text=True, timeout=120)
     return r.returncode
 
-check("一致性：69 項全 PASS → verdict ALLOW", _v(json.dumps(_mk_report(69)).encode()) == 0, "ALLOW")
+_E = _verdict.EXPECTED_CHECKS_TOTAL  # 契約單一真相源（2026-11-29 起不再硬編碼，防契約調整時測試過時）
+check(f"一致性：{_E} 項全 PASS → verdict ALLOW", _v(json.dumps(_mk_report(_E)).encode()) == 0, "ALLOW")
 check("一致性：WARNING-only → verdict ALLOW（allow_deploy 不誤擋）",
-      _v(json.dumps(_mk_report(69, statuses=["WARNING"])).encode()) == 0, "ALLOW")
+      _v(json.dumps(_mk_report(_E, statuses=["WARNING"])).encode()) == 0, "ALLOW")
 check("一致性：含 MANUAL 項 → verdict ALLOW（合法狀態不誤擋）",
-      _v(json.dumps(_mk_report(69, statuses=["PASS", "MANUAL"])).encode()) == 0, "ALLOW")
+      _v(json.dumps(_mk_report(_E, statuses=["PASS", "MANUAL"])).encode()) == 0, "ALLOW")
 check("一致性：ERROR 報告 → verdict BLOCK（fail closed）",
-      _v(json.dumps(_mk_report(69, statuses=["ERROR"])).encode()) == 1, "BLOCK")
+      _v(json.dumps(_mk_report(_E, statuses=["ERROR"])).encode()) == 1, "BLOCK")
 check("一致性：偽造縮減 required_checks → 拒（契約真值比對）",
-      _v(json.dumps(_mk_report(69, required=_verdict.REQUIRED_CHECKS[:3])).encode()) == 1, "拒")
-check("一致性：偽造 expected_checks（自報 60 實 69）→ 拒（統計交叉重算）",
-      _v(json.dumps(_mk_report(69, expected=60)).encode()) == 1, "拒")
+      _v(json.dumps(_mk_report(_E, required=_verdict.REQUIRED_CHECKS[:3])).encode()) == 1, "拒")
+check("一致性：偽造 expected_checks（自報 60 實總）→ 拒（統計交叉重算）",
+      _v(json.dumps(_mk_report(_E, expected=60)).encode()) == 1, "拒")
 check("一致性：重複檢查名 → 拒（湊數）",
-      _v(json.dumps(_mk_report(69, names=[f"n{i % 5}" for i in range(69)])).encode()) == 1, "拒")
+      _v(json.dumps(_mk_report(_E, names=[f"n{i % 5}" for i in range(_E)])).encode()) == 1, "拒")
 check("一致性：統計不一致（errors 欄 0 但含 ERROR）→ 拒",
-      _v(json.dumps(_mk_report(69, statuses=["ERROR"], errors=0)).encode()) == 1, "拒")
+      _v(json.dumps(_mk_report(_E, statuses=["ERROR"], errors=0)).encode()) == 1, "拒")
 check("一致性：allow_deploy 與 ERROR 不一致 → 拒",
-      _v(json.dumps(_mk_report(69, statuses=["ERROR"], allow=True)).encode()) == 1, "拒")
+      _v(json.dumps(_mk_report(_E, statuses=["ERROR"], allow=True)).encode()) == 1, "拒")
 check("一致性：錯誤 schema_version → 拒",
-      _v(json.dumps(_mk_report(69, schema="9.9")).encode()) == 1, "拒")
+      _v(json.dumps(_mk_report(_E, schema="9.9")).encode()) == 1, "拒")
 check("一致性：未知 status 字串 → 拒",
-      _v(json.dumps(_mk_report(69, statuses=["OK!"])).encode()) == 1, "拒")
-check("一致性：67 項（低於契約下限 66? 否）→ 依下限判定",
-      _v(json.dumps(_mk_report(67)).encode()) == 0, "≥66 過")
-check("一致性：65 項（低於下限 69-3=66）→ 拒（漏跑防護）",
-      _v(json.dumps(_mk_report(65)).encode()) == 1, "拒")
-check("一致性：71 項（條件式項合法增加，上限不設）→ ALLOW",
-      _v(json.dumps(_mk_report(71)).encode()) == 0, "ALLOW")
+      _v(json.dumps(_mk_report(_E, statuses=["OK!"])).encode()) == 1, "拒")
+check(f"一致性：{_E - 2} 項（高於契約下限 {_E}-3={_E - 3}）→ 依下限判定",
+      _v(json.dumps(_mk_report(_E - 2)).encode()) == 0, f"≥{_E - 3} 過")
+check(f"一致性：{_E - 4} 項（低於下限 {_E}-3={_E - 3}）→ 拒（漏跑防護）",
+      _v(json.dumps(_mk_report(_E - 4)).encode()) == 1, "拒")
+check(f"一致性：{_E + 2} 項（條件式項合法增加，上限不設）→ ALLOW",
+      _v(json.dumps(_mk_report(_E + 2)).encode()) == 0, "ALLOW")
 check("一致性：報告損壞（非法 JSON）→ 拒", _v(b"{broken") == 1, "拒")
 check("一致性：重複 JSON key → 拒", _v(b'{"a":1,"a":2}') == 1, "拒")
 check("一致性：NaN 常數 → 拒", _v(b'{"schema_version":"2.0","x":NaN}') == 1, "拒")
@@ -1341,6 +1342,32 @@ _tmp5 = tempfile.mkdtemp(prefix="qa_v22_stale_", dir="/tmp")
 try:
     _as_root = hasattr(os, "geteuid") and os.geteuid() == 0
     _drop = (lambda: (os.setgid(65534), os.setuid(65534))) if _as_root else None
+    # 降權後的 nobody（65534）必須能「穿越」直譯器的整條路徑——Hermes 環境的
+    # sys.executable 位於 /root/.hermes（mode 700）下，nobody 不可達，會以
+    # PermissionError EACCES 崩潰（2026-11-29 觀察 cron 實測）。此時改用
+    # 任何人皆可執行的直譯器（quant venv → 系統 python），被測行為不變。
+    def _nobody_ok(p):
+        try:
+            st = os.stat(p)
+        except OSError:
+            return False
+        if (st.st_mode & 0o0005) != 0o0005:  # 檔案本身需 o+rx
+            return False
+        d = os.path.dirname(os.path.abspath(p))
+        while True:
+            try:
+                dst = os.stat(d)
+            except OSError:
+                return False
+            if not (dst.st_mode & 0o0001):  # 每層目錄需 o+x 才可穿越
+                return False
+            parent = os.path.dirname(d)
+            if parent == d:
+                return True
+            d = parent
+    _nobody_py = sys.executable if _nobody_ok(sys.executable) else next(
+        (c for c in ("/root/venvs/quant/bin/python3", "/usr/bin/python3")
+         if _nobody_ok(c)), sys.executable)
     _dst5 = os.path.join(_tmp5, "repo")
     _copy_repo(_dst5)
     os.chmod(_tmp5, 0o755)  # 讓降權後的行程可穿越暫存目錄
@@ -1352,7 +1379,7 @@ try:
     else:
         open(os.path.join(_dst5, "data", "stocks.json"), "w", encoding="utf-8").write('{"meta":{"as_of":')
         os.chmod(_dst5, 0o555)  # 目錄不可寫 → 無法刪除舊報告；掃描器也寫不進 data/
-        _r5 = subprocess.run([sys.executable, os.path.join(_dst5, "skills", "qa-gate", "qa_gate.py"), "--gate"],
+        _r5 = subprocess.run([_nobody_py, os.path.join(_dst5, "skills", "qa-gate", "qa_gate.py"), "--gate"],
                              cwd=_dst5, capture_output=True, text=True, timeout=900, preexec_fn=_drop)
         check("v2.2 舊報告不可刪除時 --gate 拒絕（不得以舊報告放行）",
               _r5.returncode != 0 and "cannot remove stale QA report" in _r5.stdout + _r5.stderr,
@@ -1690,6 +1717,256 @@ for _name, _kind in (("test_etf_meta_2026_11_15", "unittest"),
         _n9, _d9 = "?", f"exit={_p9.returncode}"
     check(f"歷史回歸：{_name}（Phase 10.2 正式化）", _ok9, _d9)
 
+
+# ── Phase 3B-0：JSON-only 資料庫工具回歸（Manifest 目錄白名單、records 語意、日期正規化 provenance）──
+_du_spec = _ilu.spec_from_file_location("date_utils", os.path.join(ROOT, "skills", "data", "date_utils.py"))
+_du = _ilu.module_from_spec(_du_spec)
+_du_spec.loader.exec_module(_du)
+_sv_spec = _ilu.spec_from_file_location("schema_validator_mod", os.path.join(ROOT, "skills", "data", "schema_validator.py"))
+_sv = _ilu.module_from_spec(_sv_spec)
+_sv_spec.loader.exec_module(_sv)
+
+# (a) 日期正規化：兩種合法格式
+check("3B-0 日期：YYYYMMDD 與 YYYY-MM-DD 皆正規化為 YYYY-MM-DD",
+      _du.normalize_date("20250801") == "2025-08-01" and _du.normalize_date("2025-08-01") == "2025-08-01")
+_n3b0 = False
+try:
+    _du.normalize_date("2025/08/01")
+except _du.InvalidDateError:
+    _n3b0 = True
+check("3B-0 日期：非法格式 fail-loud（InvalidDateError）", _n3b0)
+_n3b0 = False
+try:
+    _du.normalize_date("2025-13-40")
+except _du.InvalidDateError:
+    _n3b0 = True
+check("3B-0 日期：月日超出範圍 fail-loud", _n3b0)
+
+# (b) provenance：正常路徑 / 檔名 fallback / 衝突 fail-loud
+_d3b0, _pv3b0 = _du.derive_row_date("20250801", "20250801")
+check("3B-0 日期：trade_date 與檔名一致 → normalized_source_field",
+      _d3b0 == "2025-08-01" and _pv3b0["mode"] == "normalized_source_field"
+      and _pv3b0["source_field"] == "trade_date" and _pv3b0["raw_value"] == "20250801")
+_d3b0, _pv3b0 = _du.derive_row_date("20250801", None)
+check("3B-0 日期：缺 trade_date → filename_fallback 且明確記錄推導（不偽裝原始來源）",
+      _d3b0 == "2025-08-01" and _pv3b0["mode"] == "filename_fallback"
+      and _pv3b0["source_field"] == "filename" and "fallback" in _pv3b0["note"])
+_n3b0 = False
+try:
+    _du.derive_row_date("20250801", "2025-09-02")
+except _du.InvalidDateError:
+    _n3b0 = True
+check("3B-0 日期：trade_date 與檔名衝突 → fail-loud（不得靜默擇一）", _n3b0)
+
+# (c1) Manifest 目錄白名單——獨立 mock fixture（/tmp mock repo，不依賴正式資料）
+def _b0_mock_repo(root_dir):  # noqa: E302
+    _mk = os.path.join(root_dir, "data")
+    os.makedirs(os.path.join(_mk, "prices", "tw"), exist_ok=True)
+    os.makedirs(os.path.join(_mk, "history"), exist_ok=True)
+    os.makedirs(os.path.join(_mk, "kline"), exist_ok=True)
+    json.dump({"schema_version": "1.0.0", "market": "TW", "year": 2025,
+               "updated_at": "2025-12-31T12:00:00+00:00", "currency": "TWD", "price_basis": "raw",
+               "columns": ["date", "open", "high", "low", "close", "volume"],
+               "stocks": {"2330": [["2025-12-30", 1.0, 2.0, 0.9, 1.5, 100.0],
+                                   ["2025-12-31", 1.5, 2.5, 1.4, 2.0, 200.0]]}},
+              open(os.path.join(_mk, "prices", "tw", "2025.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    json.dump({"trade_date": None, "stocks": [{"stock_id": "2330"}]},
+              open(os.path.join(_mk, "history", "20261123.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    json.dump({"rows": [["2025-12-31", 1.5, 2.0, 1.4, 1.8, 150.0]]},
+              open(os.path.join(_mk, "kline", "2330.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    json.dump({"stocks": []}, open(os.path.join(_mk, "stocks.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+
+_mock_repo = tempfile.mkdtemp(prefix="p3b0_mock_", dir="/tmp")
+_b0_mock_repo(_mock_repo)
+_m3b0_mock = os.path.join(_mock_repo, "manifest.json")
+_sv.build_manifest(root="data", out_path=_m3b0_mock, base=_mock_repo)
+_mm_mock = json.load(open(_m3b0_mock, encoding="utf-8"))
+_mock_paths = [e["path"] for _dsv in _mm_mock["markets"].values() for _mk2 in _dsv.values() for e in _mk2.values()]
+check("3B-0 Manifest 白名單（mock fixture）：只索引 data/prices，history/kline/stocks.json 不入",
+      _mock_paths == ["data/prices/tw/2025.json"], str(_mock_paths))
+_e_mock = _sv.check_manifest(manifest_path=_m3b0_mock, root="data", base=_mock_repo)
+check("3B-0 Manifest 白名單（mock fixture）：check 全綠（SHA/size/records/未登錄）", not _e_mock, str(_e_mock[:2]))
+_shu.rmtree(_mock_repo, ignore_errors=True)
+
+# (c2) 正式 repo 實測（必要資料目錄不存在 → FAIL，不得以 SKIP 隱藏結構錯誤）
+if os.path.isdir(os.path.join(ROOT, "data", "prices")):
+    _m3b0_dir = tempfile.mkdtemp(prefix="p3b0_m_", dir="/tmp")
+    _m3b0 = os.path.join(_m3b0_dir, "manifest.json")
+    _sv.build_manifest(root="data", out_path=_m3b0)
+    _mm3b0 = json.load(open(_m3b0, encoding="utf-8"))
+    _paths3b0 = [e["path"] for _dsv in _mm3b0["markets"].values()
+                 for _mk in _dsv.values() for e in _mk.values()]
+    _old3b0 = [p for p in _paths3b0 if p.startswith(("data/history/", "data/kline/", "data/us/"))
+               or p == "data/stocks.json"]
+    check("3B-0 Manifest：白名單——舊 history/kline/us 與 data/stocks.json 不被索引",
+          len(_paths3b0) > 0 and not _old3b0, f"索引 {len(_paths3b0)} 檔，舊結構混入 {len(_old3b0)}")
+    # records 列級語意：與獨立重算的列數一致，且 records != sym 數（除非巧合）、日期範圍格式正確
+    _sem_ok, _sem_detail = True, ""
+    for _p in _paths3b0:
+        _doc = json.load(open(os.path.join(ROOT, _p), encoding="utf-8"))
+        # 直接由 path 取 entry（next + 產生器，避免巢狀 break 只跳內層）
+        _e3b0 = next(e for _dsv in _mm3b0["markets"].values() for _mk in _dsv.values()
+                     for e in _mk.values() if e["path"] == _p)
+        _real_rows = sum(len(v) for v in _doc.get("stocks", {}).values()) if isinstance(_doc.get("stocks"), dict) else None
+        if _real_rows is not None and _e3b0["records"] != _real_rows:
+            _sem_ok, _sem_detail = False, f"{_p}: records {_e3b0['records']} != 實際列數 {_real_rows}"
+        if _e3b0.get("symbols") != len(_doc.get("stocks", {})):
+            _sem_ok, _sem_detail = False, f"{_p}: symbols 語意錯"
+        import re as _re3b0
+        if not (_re3b0.match(r"^\d{4}-\d{2}-\d{2}$", _e3b0.get("date_from", ""))
+                and _re3b0.match(r"^\d{4}-\d{2}-\d{2}$", _e3b0.get("date_to", ""))
+                and _e3b0["date_from"] <= _e3b0["date_to"]):
+            _sem_ok, _sem_detail = False, f"{_p}: 日期範圍語意錯"
+    check("3B-0 Manifest：records=列級總數、symbols=代碼數、date_from/to 語意正確（獨立重算比對）",
+          _sem_ok, _sem_detail or f"{len(_paths3b0)} 檔全符")
+    # (d) 未登錄檔案與路徑不存在偵測（隔離 fixture：repo 內 data/tmp/，pattern 合規）
+    _fx = os.path.join(ROOT, "data", "tmp", "p3b0_t", "prices", "tw")
+    os.makedirs(_fx, exist_ok=True)
+    _fxdoc = {"schema_version": "1.0.0", "market": "TW", "year": 2025,
+              "updated_at": "2025-12-31T12:00:00+00:00", "currency": "TWD", "price_basis": "raw",
+              "columns": ["date", "open", "high", "low", "close", "volume"],
+              "stocks": {"2330": [["2025-12-30", 1.0, 2.0, 0.9, 1.5, 100.0],
+                                  ["2025-12-31", 1.5, 2.5, 1.4, 2.0, 200.0]]}}
+    _fxfile = os.path.join(_fx, "2025.json")
+    json.dump(_fxdoc, open(_fxfile, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    _fxml = os.path.join(ROOT, "data", "tmp", "p3b0_t", "manifest.json")
+    _sv.build_manifest(root="data/tmp/p3b0_t/prices", out_path=_fxml)
+    _e_u = _sv.check_manifest(manifest_path=_fxml, root="data/tmp/p3b0_t/prices")
+    check("3B-0 Manifest：fixture 基線（records=2、symbols=1、日期範圍）通過", not _e_u,
+          str(_e_u[:2]))
+    # records 重算比對：竄改 records → 偵測
+    _fxml_doc = json.load(open(_fxml, encoding="utf-8"))
+    for _dsv in _fxml_doc["markets"].values():
+        for _mk in _dsv.values():
+            for e in _mk.values():
+                e["records"] = 999
+    json.dump(_fxml_doc, open(_fxml, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    _e_r = _sv.check_manifest(manifest_path=_fxml, root="data/tmp/p3b0_t/prices")
+    check("3B-0 Manifest：records 與磁碟重算不符 → 偵測（records 也要驗證）",
+          any("records mismatch" in x for x in _e_r), str(_e_r[:1]))
+    _sv.build_manifest(root="data/tmp/p3b0_t/prices", out_path=_fxml)
+    # 未登錄：加入新 JSON 不重建 manifest
+    json.dump(_fxdoc, open(os.path.join(_fx, "2099.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+    _e_u2 = _sv.check_manifest(manifest_path=_fxml, root="data/tmp/p3b0_t/prices")
+    check("3B-0 Manifest：新增未登錄 JSON → 偵測（Unregistered）",
+          any("Unregistered" in x for x in _e_u2), str(_e_u2[:1]))
+    os.remove(os.path.join(_fx, "2099.json"))
+    # 路徑不存在：刪除已登錄檔
+    os.remove(_fxfile)
+    _e_m = _sv.check_manifest(manifest_path=_fxml, root="data/tmp/p3b0_t/prices")
+    check("3B-0 Manifest：登錄路徑不存在 → 偵測（Path does not exist）",
+          any("does not exist" in x for x in _e_m), str(_e_m[:1]))
+    _shu.rmtree(os.path.join(ROOT, "data", "tmp", "p3b0_t"), ignore_errors=True)
+    _shu.rmtree(_m3b0_dir, ignore_errors=True)
+else:
+    check("3B-0 正式 repo：必要資料目錄 data/prices 不存在（正式資料結構錯誤）", False,
+          "data/prices 缺失——正式資料結構錯誤，不得 SKIP 隱藏")
+
+# (e) 舊語意 manifest（缺 symbols）不得判定為有效
+_sv_schema = _sv.load_schema("manifest.schema.json")
+_old_entry = {"path": "data/prices/tw/2026.json", "size_bytes": 100, "sha256": "a" * 64,
+              "status": "valid", "last_updated": "2026-11-29", "records": 5}
+_old_doc = {"manifest_version": "1.0", "schema_version": "1.0.0",
+            "updated_at": "2026-11-29T00:00:00+00:00",
+            "markets": {"prices": {"tw": {"2026.json": _old_entry}}}}
+_e_old = _sv.validate(_old_doc, _sv_schema)
+check("3B-0 Manifest：舊語意（缺 symbols）驗證失敗——不得判定為有效", bool(_e_old),
+      str(_e_old[:1]))
+
+# (f) 五資料集 records 統計規則（Phase 3B-0 補強：fail-closed）
+_fx2 = tempfile.mkdtemp(prefix="p3b0_rules_", dir="/tmp")
+_master_doc = {"schema_version": "1.0.0", "updated_at": "2026-11-29T00:00:00+00:00",
+               "stocks": [{"sym": "2330", "name": "台積電", "market": "TWSE"},
+                          {"sym": "2317", "name": "鴻海", "market": "TWSE"}]}
+_fund_doc = {"schema_version": "1.0.0", "updated_at": "2026-11-29T00:00:00+00:00",
+             "period_type": "quarterly",
+             "fundamentals": {"2330": [{"period": "2026Q3", "source": "MOPS", "eps": 5.1},
+                                       {"period": "2026Q4", "source": "MOPS", "eps": None}]}}
+_val_doc = {"schema_version": "1.0.0", "updated_at": "2026-11-29T00:00:00+00:00", "year": 2026,
+            "valuations": {"2330": [["2026-11-25", 15.2, 2.1, 3.4],
+                                    ["2026-11-26", 15.8, 2.2, 3.5]]}}
+_etf_doc = {"schema_version": "1.0.0", "updated_at": "2026-11-29T00:00:00+00:00",
+            "etfs": {"0050": {"sym": "0050", "market": "TWSE", "asof": "2026-11-27", "n": 2,
+                              "items": [["0050", "元大台灣50", 100.0, 100000.0],
+                                        ["0051", "元大中型100", 0.0, None]],
+                              "fees": {}, "distributions": []}}}
+_bad_prices = {"schema_version": "1.0.0", "market": "TW", "year": 2025,
+               "stocks": [{"sym": "2330", "rows": 2}]}  # stocks 應為 dict-of-rows，給 list of dict → 形態不符
+for _nm, _doc in (("master.json", _master_doc), ("fundamental.json", _fund_doc),
+                  ("valuation.json", _val_doc), ("etf.json", _etf_doc), ("bad_price.json", _bad_prices)):
+    json.dump(_doc, open(os.path.join(_fx2, _nm), "w", encoding="utf-8"), ensure_ascii=False)
+
+_st = _sv._dataset_stats(os.path.join(_fx2, "master.json"), dataset="master")
+check("3B-0 補強 records 規則：master＝主檔列數（records=2、symbols=2、dates null）",
+      _st["records"] == 2 and _st["symbols"] == 2 and _st["date_from"] is None, str(_st))
+_st = _sv._dataset_stats(os.path.join(_fx2, "fundamental.json"), dataset="fundamentals")
+check("3B-0 補強 records 規則：fundamentals＝期別列總數（records=2、symbols=1、dates null）",
+      _st["records"] == 2 and _st["symbols"] == 1 and _st["date_from"] is None, str(_st))
+_st = _sv._dataset_stats(os.path.join(_fx2, "valuation.json"), dataset="valuations")
+check("3B-0 補強 records 規則：valuations＝估值列總數＋日期範圍（records=2、symbols=1、2026-11-25~26）",
+      _st["records"] == 2 and _st["symbols"] == 1 and _st["date_from"] == "2026-11-25"
+      and _st["date_to"] == "2026-11-26", str(_st))
+_st = _sv._dataset_stats(os.path.join(_fx2, "etf.json"), dataset="etf")
+check("3B-0 補強 records 規則：etf＝持股列總數＋asof 範圍（records=2、symbols=1、2026-11-27）",
+      _st["records"] == 2 and _st["symbols"] == 1 and _st["date_from"] == "2026-11-27", str(_st))
+_r3b0 = False
+try:
+    _sv._dataset_stats(os.path.join(_fx2, "bad_price.json"), dataset="prices")
+except ValueError:
+    _r3b0 = True
+check("3B-0 補強 records 規則：prices 形態不符 → raise（不以 null 掩蓋）", _r3b0)
+_r3b0 = False
+try:
+    _sv._dataset_stats(os.path.join(_fx2, "master.json"), dataset="indicators")
+except ValueError:
+    _r3b0 = True
+check("3B-0 補強 records 規則：未定義規則的資料集（indicators）→ raise（fail-closed）", _r3b0)
+_r3b0 = False
+try:
+    _sv._dataset_stats(os.path.join(_fx2, "master.json"), dataset="unknown_ds")
+except ValueError:
+    _r3b0 = True
+check("3B-0 補強 records 規則：未登錄資料集 → raise", _r3b0)
+# records=null + status=valid → 拒絕（audit + check_manifest 雙路徑）
+_null_valid = {"manifest_version": "1.0", "schema_version": "1.0.0",
+               "updated_at": "2026-11-29T00:00:00+00:00",
+               "markets": {"valuations": {"tw": {"2026.json": {
+                   "path": "data/valuations/tw/2026.json", "size_bytes": 100, "sha256": "b" * 64,
+                   "status": "valid", "last_updated": "2026-11-29", "records": None, "symbols": 3}}}}}
+_p3b0 = _sv.audit_manifest_stats_rules(_null_valid)
+check("3B-0 補強 fail-closed：records=null 卻 valid → audit 偵測（QA Gate 契約）",
+      any("records=null" in x for x in _p3b0), str(_p3b0[:1]))
+_shu.rmtree(_fx2, ignore_errors=True)
+
+# (g) 日期 provenance 持久化（ProvenanceLog：寫入/讀回/追溯/損壞 fail-loud）
+_pl_path = os.path.join(tempfile.mkdtemp(prefix="p3b0_prov_", dir="/tmp"), "provenance.jsonl")
+_pl = _du.ProvenanceLog(_pl_path)
+_d3b0, _pv3b0 = _du.derive_row_date("20261123", None)
+_pl.append(_pv3b0, "data/history/20261123.json", reason="Phase 3A 試遷移：該日 trade_date=null")
+_d3b0, _pv3b0n = _du.derive_row_date("20250801", "20250801")
+_pl.append(_pv3b0n, "data/history/20250801.json")
+_recs = _pl.load()
+_hit = _pl.query(source_file="data/history/20261123.json")
+check("3B-0 補強 provenance：filename_fallback 紀錄可追溯（20261123 案例）",
+      len(_recs) == 2 and len(_hit) == 1 and _hit[0]["mode"] == "filename_fallback"
+      and _hit[0]["raw_value"] is None and _hit[0]["normalized"] == "2026-11-23"
+      and _hit[0]["source_file"] == "data/history/20261123.json", str(_hit[:1]))
+_hit2 = _pl.query(mode="normalized_source_field")
+check("3B-0 補強 provenance：normalized_source_field 紀錄不遺失（欄位齊全）",
+      len(_hit2) == 1 and all(k in _hit2[0] for k in _du.ProvenanceLog.FIELDS), str(_hit2[:1]))
+with open(_pl_path, "a", encoding="utf-8") as _pf:
+    _pf.write("{corrupted json\n")
+_r3b0 = False
+try:
+    _pl.load()
+except _du.InvalidDateError:
+    _r3b0 = True
+check("3B-0 補強 provenance：稽核檔損壞行 → fail-loud（不容靜默）", _r3b0)
 
 # 輸出
 w = max(len(n) for n, _, _ in results)
