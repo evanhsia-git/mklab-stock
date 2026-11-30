@@ -14,7 +14,8 @@
   "columns": {"type": "array", "minItems": 6, "items": {"type": "string"},
    "description": "固定順序 date,open,high,low,close,volume[,adj_close]；新增欄位只能 append，不得改變既有位置"},
   "stocks": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "array",
-   "items": [{"$ref": "#/$defs/date"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}],
+   "prefixItems": [{"$ref": "#/$defs/date"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}, {"$ref": "#/$defs/num"}],
+   "items": false,
    "minItems": 6, "maxItems": 7}}}
  },
  "$defs": {

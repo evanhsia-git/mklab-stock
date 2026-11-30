@@ -39,11 +39,11 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SUPPORTED_KEYWORDS = {
     "type", "required", "properties", "additionalProperties", "enum", "const",
     "pattern", "minimum", "maximum", "minItems", "maxItems", "minLength",
-    "maxLength", "items", "$ref",
+    "maxLength", "items", "prefixItems", "$ref",
 }
 UNSUPPORTED_KEYWORDS = (
     "oneOf", "anyOf", "allOf", "not", "if", "then", "else", "dependencies",
-    "dependentRequired", "dependentSchemas", "prefixItems", "contains",
+    "dependentRequired", "dependentSchemas", "contains",
     "propertyNames", "unevaluatedItems", "unevaluatedProperties", "multipleOf",
     "uniqueItems",
 )
@@ -125,8 +125,19 @@ def validate(instance, schema, root=None, path="$"):
             errs.append(f"{path}: {len(instance)} items < minItems {schema['minItems']}")
         if "maxItems" in schema and len(instance) > schema["maxItems"]:
             errs.append(f"{path}: {len(instance)} items > maxItems {schema['maxItems']}")
+        prefix = schema.get("prefixItems")  # Draft 2020-12：位置 Tuple（P1 修正；舊 items 陣列語法升級）
+        if isinstance(prefix, list):
+            for i, v in enumerate(instance):
+                if i < len(prefix):
+                    errs.extend(validate(v, prefix[i], root, f"{path}[{i}]"))
         item_schema = schema.get("items")
-        if isinstance(item_schema, list):
+        if item_schema is False:
+            # items:false：prefixItems 之外的位置一律非法（列寬超出 Tuple 定義）
+            start = len(prefix) if isinstance(prefix, list) else 0
+            for i in range(start, len(instance)):
+                errs.append(f"{path}[{i}]: extra item beyond prefixItems/{start} columns")
+        elif isinstance(item_schema, list):
+            # 舊版（Draft 07 風格）items 陣列 Tuple 語意——保留以相容既有測試 fixture
             for i, v in enumerate(instance):
                 if i < len(item_schema):
                     errs.extend(validate(v, item_schema[i], root, f"{path}[{i}]"))

@@ -79,18 +79,26 @@ def source_dir(market):
 def expected_syms(market):
     """D4：預期標的池（與覆蓋率稽核同一來源）。TW=stocks.json 全部 sym；
     US=us-stocks.json ∪ us-etfs.json（股票池與 ETF 清單聯集，分類不重複計數）。
-    清單檔缺失或空 → 回 None（健全性檢查標記 unavailable，視為異常）。"""
+    P1 修正：US 任一清單檔缺失、JSON 損壞、欄位不存在或清單為空 → 回 None
+    （unavailable，使結果降級為部分失敗）——不得把不完整標的池當成 100% coverage，
+    也不得把缺少清單解釋成標的已退市或刪除。"""
     try:
         if market == "tw":
             d = json.load(open(os.path.join(BASE, "data", "stocks.json"), encoding="utf-8"))
-            pool = {str(s["sym"]) for s in d["stocks"]}
-        else:
-            pool = set()
-            for fn, key in (("us-stocks.json", "stocks"), ("us-etfs.json", "etfs")):
-                p = os.path.join(BASE, "data", "us", fn)
-                if os.path.exists(p):
-                    d = json.load(open(p, encoding="utf-8"))
-                    pool |= {str(s["sym"]) for s in d[key]}
+            items = d.get("stocks")
+            if not items:
+                return None
+            return {str(s["sym"]) for s in items}
+        pool = set()
+        for fn, key in (("us-stocks.json", "stocks"), ("us-etfs.json", "etfs")):
+            p = os.path.join(BASE, "data", "us", fn)
+            if not os.path.exists(p):
+                return None  # 清單檔缺失 → unavailable（不視為退市）
+            d = json.load(open(p, encoding="utf-8"))  # 損壞 → exception → unavailable
+            items = d.get(key)
+            if items is None or not items:
+                return None  # 欄位不存在或清單為空 → unavailable
+            pool |= {str(s["sym"]) for s in items}
         return pool or None
     except Exception:
         return None
@@ -335,7 +343,11 @@ def run(market, only_date=None, dry_run=False):
         R["check_errors"] = check_manifest(manifest_path=MANIFEST, root=MANIFEST_ROOT, base=BASE)[:5]
 
     # ── 8) D5：結果分級（complete / partial / failed）──
-    all_failed = bool(src_files) and len(R["skipped_syms"]) >= len(src_files) and R["added"] + R["updated"] == 0
+    # all_failed＝「有來源檔但沒有任何一個來源 sym 成功載入」（排除 (integrity) 佔位條目）；
+    # 不得用 added+updated 判斷——全部是新年度檔時 added 會被扣除歸零而誤判（P1 期間發現）
+    bad_syms = {s["sym"] for s in R["skipped_syms"] if not str(s["sym"]).startswith("(")}
+    loaded_ok = len(found_syms - bad_syms)
+    all_failed = bool(src_files) and loaded_ok == 0
     if (R["schema_failures"] or R["check_errors"] or not src_files or all_failed
             or (coverage is not None and coverage < COVERAGE_CRITICAL)):
         R["outcome"] = "failed"

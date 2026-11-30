@@ -19,7 +19,7 @@ provenance 欄位（可序列化 dict）：
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone  # P2：date 用於真實日曆驗證
 
 _COMPACT_RE = re.compile(r"^\d{8}$")
 _ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -107,7 +107,13 @@ def _valid_iso(s):
     if not _ISO_RE.match(s):
         return False
     y, m, d = int(s[0:4]), int(s[5:7]), int(s[8:10])
-    return 1 <= m <= 12 and 1 <= d <= 31 and 1900 <= y <= 2100
+    if not 1900 <= y <= 2100:
+        return False
+    try:
+        date(y, m, d)  # P2：標準日曆驗證（閏年、月日長度）——02-30、04-31 等不存在日期一律 False
+        return True
+    except ValueError:
+        return False
 
 
 def normalize_date(value):
