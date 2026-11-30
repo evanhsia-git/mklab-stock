@@ -580,6 +580,16 @@ def run_daily():
     # 6) 處理 TWSE 資料
     trade_date = parse_date(twse_raw[0]["Date"])
     LOG.info(f"trade_date={trade_date}, TWSE={len(twse_raw)}")
+    # ── stale gate（2026-11-30 教訓）：跨午夜/來源輪換時 OpenAPI 可能回舊交易日殘缺快照
+    #    （凌晨 00:40 STOCK_DAY_ALL 回 11-27），不得讓下游重建（digest/RSS/指標）被污染──
+    _hist_dir = os.path.join(OUT, "history")
+    _hist_dates = sorted((f[:-5] for f in os.listdir(_hist_dir) if f.endswith(".json"))) if os.path.isdir(_hist_dir) else []
+    _latest_hist = _hist_dates[-1] if _hist_dates else None
+    if _latest_hist and trade_date <= _latest_hist:
+        LOG.warn(f"stale gate：快照 {trade_date} 未新於既有最新 history {_latest_hist}（來源輪換/休市夜抓取），中止 downstream 重建")
+        LOG.stats["skipped"] = True
+        LOG.finish(False, error=f"stale gate：快照 {trade_date} 未新於 {_latest_hist}，待來源更新後重跑")
+        return
 
     # 載入 ETF 發行張數，用於補算 ETF market_cap
     etf_shares_path = os.path.join(OUT, "etf-shares.json")

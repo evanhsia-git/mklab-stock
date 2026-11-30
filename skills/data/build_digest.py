@@ -168,6 +168,8 @@ def build_rss():
     for fp in files:
         with open(fp, encoding='utf-8') as f:
             d = json.load(f)
+        if not d.get('date') or not d.get('generated_at'):
+            continue  # 殘缺 digest（如跨午夜來源輪換期重建）不進 RSS，避免 KeyError 中斷整個 build（2026-11-30）
         title = f"mklab-stock 每日摘要 {d['date']}"
         desc = digest_to_text(d).replace('\n', ' / ')
         link = f"{SITE_URL}mklab-stock-digest.html?date={d['date'].replace('-', '')}"

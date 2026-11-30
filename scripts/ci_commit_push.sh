@@ -68,7 +68,11 @@ fetch_main() {
 git add -- "${paths[@]}"
 if ! git diff --cached --quiet; then
     # 與本次候選無關的未暫存修改會讓 QA 檢查的對象不明確，拒絕。
-    git diff --quiet || die 'Unstaged tracked changes remain; refusing ambiguous candidate'
+    if ! git diff --quiet; then
+        echo '[ci-push] 以下 tracked 檔案有未 staged 變更（推送清單外）：' >&2
+        git status --short | grep -v '^??' | head -20 >&2
+        die 'Unstaged tracked changes remain; refusing ambiguous candidate'
+    fi
     git commit -m "$MSG"
 fi
 
