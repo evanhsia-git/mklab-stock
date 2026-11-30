@@ -149,11 +149,18 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         continue-on-error: true
         run: |
+          set +e                       # 關閉 errexit：Python 失敗也要完成 Summary 再 exit
           python skills/data/append_prices.py --market tw --dry-run | tee /tmp/append_tw.log
-          echo "### TW append_prices dry-run（3B-2B-1 影子）" >> $GITHUB_STEP_SUMMARY
-          echo '```json' >> $GITHUB_STEP_SUMMARY
-          cat tmp/append_prices_tw_result.json >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          rc=${PIPESTATUS[0]}          # 保存 Python 原始 exit code（tee 不吞）
+          echo "### TW append_prices dry-run（3B-2B-1 影子）exit=$rc" >> $GITHUB_STEP_SUMMARY
+          if [ -f tmp/append_prices_tw_result.json ]; then
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            cat tmp/append_prices_tw_result.json >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          else
+            echo "（result JSON 未產生——Python 失敗，完整錯誤見上方 log）" >> $GITHUB_STEP_SUMMARY
+          fi
+          exit $rc                     # 最後回傳 Python 原始 exit code
       - name: ROE/ROA 補充（yfinance，每檔間隔 3 秒）
         if: contains(env.RAN_TASKS, 'tw-stock-roe')
         run: |
@@ -359,11 +366,18 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-stock-daily')
         continue-on-error: true
         run: |
+          set +e                       # 關閉 errexit：Python 失敗也要完成 Summary 再 exit
           python skills/data/append_prices.py --market us --dry-run | tee /tmp/append_us.log
-          echo "### US append_prices dry-run（3B-2B-1 影子）" >> $GITHUB_STEP_SUMMARY
-          echo '```json' >> $GITHUB_STEP_SUMMARY
-          cat tmp/append_prices_us_result.json >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          rc=${PIPESTATUS[0]}          # 保存 Python 原始 exit code（tee 不吞）
+          echo "### US append_prices dry-run（3B-2B-1 影子）exit=$rc" >> $GITHUB_STEP_SUMMARY
+          if [ -f tmp/append_prices_us_result.json ]; then
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            cat tmp/append_prices_us_result.json >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          else
+            echo "（result JSON 未產生——Python 失敗，完整錯誤見上方 log）" >> $GITHUB_STEP_SUMMARY
+          fi
+          exit $rc                     # 最後回傳 Python 原始 exit code
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         if: env.RAN_TASKS != ''
         run: python skills/qa-gate/qa_gate.py --gate
