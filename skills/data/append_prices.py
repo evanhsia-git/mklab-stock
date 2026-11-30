@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""append_prices.py - Phase 3B-2A：data/prices（A 方案年度 JSON）每日行情增量更新。
+
+定位：掛在既有 kline 產生器之後（build_kline.py / fetch_us_kline.py 更新 kline 檔），
+把 kline 來源增量合併進 data/prices/{tw,us}/YYYY.json。只做本地檔案合併，不抓 API。
+
+規則（Phase 3B-2A 任務書第三節 ＋ 最終複核 D1～D6 修復）：
+1. 只重寫受影響的年度檔（.tmp → Schema 驗證 → os.replace，未受影響年度零觸碰）。
+2. 新交易日只新增缺少的行情；相同 symbol/date 重複執行冪等（無變更不寫檔，SHA 不變）。
+3. 歷史行情修正：kline 為準更新對應資料列，並寫入持久化 JSONL 稽核（D3，append-only：
+   market/sym/date/欄位/新舊值/時間戳/來源檔；沿用 date_utils.ProvenanceLog，中斷後仍可追溯）。
+4. 跨年度：新年度檔建立時一次掃全部來源 sym 的該年 rows；Manifest 同步新增 entry（D6，
+   不產生 Unregistered、不重複建立、不刪除既有 entry）。
+5. null 不補 0；不自行補造缺失行情；adj_close 等原有欄位保留（按來源欄數映射）。
+6. 日期統一 YYYY-MM-DD（normalize_date fail-loud）。
+7. 更新後重算受影響 entry 的 records/symbols/date_from/date_to/SHA/size，Manifest 整份原子寫入。
+8. status 永遠維持 provisional（不得晉升 valid；QA 核准是未來的獨立流程）。
+9. 來源失敗（檔缺失/壞 JSON/非法日期）→ 跳過該 sym 並記錄，絕不用空資料覆蓋既有年度檔。
+10. Schema/驗證失敗 → 該年度檔不寫入（保留原檔），Manifest 不更新。
+11. （D5）結果分級：complete（完整成功，exit 0）／partial（部分成功，exit 2）／
+    failed（完全失敗，exit 3）——skipped>0、覆蓋率不足、Schema 失敗一律不得回報 complete；
+    空來源／全部來源失敗 → failed（fail-closed）。
+12. （D1）每次執行先對目標市場既有 Manifest entry 做磁碟一致性比對（records/symbols/
+    dates/SHA/size），不一致時即使無新增也自動重算修復；entry 指向不存在的檔案 → 保留
+    check_errors fail-closed，不刪除 entry。
+13. （D4）來源數量健全性：以 stocks.json（TW）／us-stocks+us-etfs（US）為預期標的池，
+    覆蓋率低於 COVERAGE_MIN → 部分失敗、低於 COVERAGE_CRITICAL → 完全失敗（不更新）；
+    門檻集中定義於模組常數；缺失標的只降級，絕不當正常刪除。
+
+用法：
+  python3 skills/data/append_prices.py --market tw [--date YYYY-MM-DD] [--dry-run]
+退出碼：0=完整成功（含無變更）；2=部分成功（有 skipped/覆蓋率不足）；3=完全失敗
+"""
+import argparse
+import bisect
+import glob
+import json
+import os
+import sys
+from datetime import datetime, timezone
+
+BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(BASE, "skills", "data"))
+from schema_validator import validate, load_schema, sha256_file, check_manifest  # noqa: E402
+from date_utils import normalize_date, ProvenanceLog  # noqa: E402
+
+TW_COLS = ["date", "open", "high", "low", "close", "volume"]
+US_COLS = ["date", "open", "high", "low", "close", "volume", "adj_close"]
+PRICES = os.path.join(BASE, "data", "prices")
+MANIFEST = os.path.join(BASE, "data", "manifest.json")
+MANIFEST_ROOT = "data"  # check-manifest 的 root 語意（正式=data；測試 fixture 可改）
+
+# ── D4：來源覆蓋率門檻（集中定義；覆蓋率 = 成功載入來源的 sym 數 / 預期標的池 sym 數）──
+COVERAGE_MIN = 0.95       # 低於此 → partial（部分失敗，exit 2）
+COVERAGE_CRITICAL = 0.50  # 低於此 → failed（完全失敗，exit 3；不得以殘缺來源更新）
+
+
+def atomic_write(path, doc):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(path + ".tmp", path)
+
+
+def kline_to_row(cols, r):
+    """kline rows → prices row（按來源欄數映射；5 欄列 volume=None；不足欄位補 None 不補 0）。"""
+    row = [None] * len(cols)
+    row[0] = normalize_date(r[0])  # 非法日期 fail-loud
+    for i in range(1, len(cols)):
+        if i < len(r):
+            row[i] = r[i]
+    return row
+
+
+def source_dir(market):
+    return os.path.join(BASE, "data", "kline") if market == "tw" else os.path.join(BASE, "data", "us", "kline")
+
+
+def expected_syms(market):
+    """D4：預期標的池（與覆蓋率稽核同一來源）。TW=stocks.json 全部 sym；
+    US=us-stocks.json ∪ us-etfs.json（股票池與 ETF 清單聯集，分類不重複計數）。
+    P1 修正：US 任一清單檔缺失、JSON 損壞、欄位不存在或清單為空 → 回 None
+    （unavailable，使結果降級為部分失敗）——不得把不完整標的池當成 100% coverage，
+    也不得把缺少清單解釋成標的已退市或刪除。"""
+    try:
+        if market == "tw":
+            d = json.load(open(os.path.join(BASE, "data", "stocks.json"), encoding="utf-8"))
+            items = d.get("stocks")
+            if not items:
+                return None
+            return {str(s["sym"]) for s in items}
+        pool = set()
+        for fn, key in (("us-stocks.json", "stocks"), ("us-etfs.json", "etfs")):
+            p = os.path.join(BASE, "data", "us", fn)
+            if not os.path.exists(p):
+                return None  # 清單檔缺失 → unavailable（不視為退市）
+            d = json.load(open(p, encoding="utf-8"))  # 損壞 → exception → unavailable
+            items = d.get(key)
+            if items is None or not items:
+                return None  # 欄位不存在或清單為空 → unavailable
+            pool |= {str(s["sym"]) for s in items}
+        return pool or None
+    except Exception:
+        return None
+
+
+def corr_log_path(market):
+    """D3：歷史修正持久化稽核（JSONL append-only；沿用 date_utils.ProvenanceLog 檔案管理）。"""
+    return os.path.join(BASE, "data", "tmp", "prices_audit", f"corrections_{market}.jsonl")
+
+
+def run(market, only_date=None, dry_run=False):
+    cols = TW_COLS if market == "tw" else US_COLS
+    schema = load_schema("price.schema.json")
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    R = {"market": market, "date_filter": only_date, "dry_run": dry_run,
+         "added": 0, "updated": 0, "same": 0, "skipped_syms": [], "corrections": [],
+         "corrections_logged": 0, "touched_years": set(), "new_year_files": [],
+         "schema_failures": [], "manifest_updated": False, "manifest_selfheal": [],
+         "new_manifest_entries": [], "check_errors": [], "integrity": {}}
+
+    # ── 0) D4：來源數量健全性（預期池 vs 實際來源檔）──
+    exp = expected_syms(market)
+    src_files = sorted(glob.glob(os.path.join(source_dir(market), "*.json")))
+    found_syms = {os.path.basename(f)[:-5] for f in src_files}
+    coverage = None
+    if exp is None:
+        R["integrity"] = {"expected": None, "found": len(found_syms), "coverage": None,
+                          "verdict": "partial",
+                          "note": "D4：預期標的清單檔缺失（stocks.json/us 池），無法驗證來源完整性——降級為部分失敗"}
+        R["skipped_syms"].append({"sym": "(integrity)", "reason": "D4：預期標的清單檔缺失，無法驗證來源完整性"})
+    else:
+        coverage = (len(found_syms & exp) / len(exp)) if exp else 0.0
+        R["integrity"] = {"expected": len(exp), "found": len(found_syms),
+                          "missing_expected": sorted(exp - found_syms)[:5],
+                          "found_not_expected": sorted(found_syms - exp)[:5],
+                          "coverage": round(coverage, 4)}
+        if coverage < COVERAGE_CRITICAL:
+            R["integrity"]["verdict"] = "failed"
+            R["integrity"]["note"] = (f"來源覆蓋率 {coverage:.2%} < COVERAGE_CRITICAL={COVERAGE_CRITICAL}："
+                                      "大面積來源缺失，不得以殘缺來源更新（fail-closed，不寫入）")
+        elif coverage < COVERAGE_MIN:
+            R["integrity"]["verdict"] = "partial"
+            R["integrity"]["note"] = (f"來源覆蓋率 {coverage:.2%} < COVERAGE_MIN={COVERAGE_MIN}："
+                                      "部分來源缺失，降級為部分失敗")
+        else:
+            R["integrity"]["verdict"] = "ok"
+    if R["integrity"].get("verdict") == "failed":
+        R["outcome"] = "failed"
+        R["ok"] = False
+        R["touched_years"] = []
+        return R  # fail-closed：不讀不寫任何年度檔（殘缺來源不得更新）
+
+    # ── 1) 讀現有年度檔（只讀；寫入在驗證後）──
+    prices = {}   # year -> doc
+    for fp in sorted(glob.glob(os.path.join(PRICES, market, "*.json"))):
+        doc = json.load(open(fp, encoding="utf-8"))
+        prices[doc["year"]] = doc
+
+    # ── 2) D1：Manifest 自癒掃描（既有 entry 與磁碟比對；磁碟有檔無 entry → D6 插入）──
+    selfheal = {}        # rel -> info
+    selfheal_insert = set()
+    if os.path.exists(MANIFEST):
+        man = json.load(open(MANIFEST, encoding="utf-8"))
+        seen_paths = {}
+        for ds in man.get("markets", {}).values():
+            for mkts in ds.values():
+                for _fn, e in mkts.items():
+                    seen_paths[e["path"]] = e
+        for year, doc in sorted(prices.items()):
+            rel = f"data/prices/{market}/{year}.json"
+            full = os.path.join(BASE, rel)
+            info = {"path": rel, "records": sum(len(v) for v in doc["stocks"].values()),
+                    "symbols": len(doc["stocks"]),
+                    "date_from": min((v[0][0] for v in doc["stocks"].values() if v), default=None),
+                    "date_to": max((v[-1][0] for v in doc["stocks"].values() if v), default=None),
+                    "size_bytes": os.path.getsize(full), "sha256": sha256_file(full),
+                    "year": year}
+            if rel not in seen_paths:
+                selfheal[rel] = info          # D6：磁碟有檔、manifest 無 entry → 插入
+                selfheal_insert.add(rel)
+            elif (seen_paths[rel].get("sha256") != info["sha256"]
+                    or seen_paths[rel].get("records") != info["records"]
+                    or seen_paths[rel].get("symbols") != info["symbols"]
+                    or seen_paths[rel].get("date_from") != info["date_from"]
+                    or seen_paths[rel].get("date_to") != info["date_to"]
+                    or seen_paths[rel].get("size_bytes") != info["size_bytes"]):
+                selfheal[rel] = info          # D1：不一致 → 自動重算修復
+
+    # ── 3) 掃來源 kline，分類 ADD/UPDATE/SAME ──
+    pending = {}  # year -> {sym: {date: row}}（受影響變更）
+    for fp in src_files:
+        sym = os.path.basename(fp)[:-5]
+        try:
+            rows = json.load(open(fp, encoding="utf-8")).get("rows", [])
+        except json.JSONDecodeError as ex:
+            R["skipped_syms"].append({"sym": sym, "reason": f"來源 JSON 損壞: {ex}"})
+            continue
+        if not rows:
+            continue
+        for r in rows:
+            try:
+                date = normalize_date(r[0])
+            except Exception as ex:
+                R["skipped_syms"].append({"sym": sym, "reason": f"非法日期 {r[0]!r}: {ex}"})
+                continue
+            year = int(date[:4])
+            if only_date and date != only_date:
+                continue
+            doc = prices.get(year)
+            new_row = kline_to_row(cols, r)
+            if doc is None:
+                pending.setdefault(year, {}).setdefault(sym, {})[date] = new_row  # 新年度檔
+            elif sym not in doc["stocks"]:
+                pending.setdefault(year, {}).setdefault(sym, {})[date] = new_row
+            else:
+                got_map = {g[0]: g for g in doc["stocks"][sym]}
+                g = got_map.get(date)
+                if g is None:
+                    pending.setdefault(year, {}).setdefault(sym, {})[date] = new_row
+                elif g != new_row:
+                    diff_cols = [cols[i] for i in range(len(cols)) if g[i] != new_row[i]]
+                    R["corrections"].append({"sym": sym, "date": date, "cols": diff_cols,
+                                             "old": g, "new": new_row})
+                    pending.setdefault(year, {}).setdefault(sym, {})[date] = new_row
+                else:
+                    R["same"] += 1
+
+    # ── 4) 套用變更（記憶體中）並計數 ──
+    for year, syms in sorted(pending.items()):
+        doc = prices.get(year)
+        if doc is None:
+            # 跨年度：新年度檔建立時掃全部來源 sym 的該年 rows（一次到位）
+            stocks = {}
+            for fp in sorted(glob.glob(os.path.join(source_dir(market), "*.json"))):
+                sym = os.path.basename(fp)[:-5]
+                try:
+                    rows = json.load(open(fp, encoding="utf-8")).get("rows", [])
+                except json.JSONDecodeError:
+                    continue
+                yr_rows = sorted((kline_to_row(cols, r) for r in rows
+                                  if r[0] and normalize_date(r[0]).startswith(str(year))),
+                                 key=lambda x: x[0])
+                if yr_rows:
+                    stocks[sym] = yr_rows
+            doc = {"schema_version": "1.0.0", "market": market.upper(), "year": year,
+                   "updated_at": now, "currency": "TWD" if market == "tw" else "USD",
+                   "price_basis": "raw", "columns": cols, "stocks": stocks}
+            prices[year] = doc
+            R["new_year_files"].append(year)
+            R["touched_years"].add(year)
+            R["added"] += sum(len(v) for v in stocks.values())
+            for s, v in syms.items():
+                R["added"] -= len(v)  # 新年度檔的 pending 已含在 stocks，避免重複計數
+        else:
+            doc["updated_at"] = now
+            for sym, dates in syms.items():
+                got = doc["stocks"].setdefault(sym, [])
+                got_map = {g[0]: i for i, g in enumerate(got)}
+                for date, new_row in dates.items():
+                    if date in got_map:
+                        got[got_map[date]] = new_row
+                        R["updated"] += 1
+                    else:
+                        idx = bisect.bisect_left([g[0] for g in got], date)
+                        got.insert(idx, new_row)
+                        R["added"] += 1
+            R["touched_years"].add(year)
+
+    # ── 5) 寫入（dry-run 跳過）：Schema 驗證 → .tmp → replace ──
+    touched_files = {}
+    for year in sorted(R["touched_years"]):
+        doc = prices[year]
+        errs = validate(doc, schema)
+        if errs:
+            R["schema_failures"].append({"year": year, "errors": errs[:3]})
+            continue  # 該年度檔不寫入（保留原檔）
+        if dry_run:
+            continue
+        p = os.path.join(PRICES, market, f"{year}.json")
+        atomic_write(p, doc)
+        rel = os.path.relpath(p, BASE).replace(os.sep, "/")
+        touched_files[rel] = {"path": rel, "records": sum(len(v) for v in doc["stocks"].values()),
+                              "symbols": len(doc["stocks"]),
+                              "date_from": min((v[0][0] for v in doc["stocks"].values() if v), default=None),
+                              "date_to": max((v[-1][0] for v in doc["stocks"].values() if v), default=None),
+                              "size_bytes": os.path.getsize(p), "sha256": sha256_file(p),
+                              "year": year}
+
+    # ── 6) D3：corrections 持久化稽核（JSONL append-only；沿用 ProvenanceLog）──
+    if R["corrections"] and not dry_run:
+        pl = ProvenanceLog(corr_log_path(market))
+        for c in R["corrections"]:
+            pl.append_record({"recorded_at": now, "market": market, "sym": c["sym"],
+                              "date": c["date"], "cols": c["cols"],
+                              "old": c["old"], "new": c["new"],
+                              "source_file": f"data/{'kline' if market == 'tw' else 'us/kline'}/{c['sym']}.json",
+                              "mode": "history_correction"},
+                             required=("recorded_at", "market", "sym", "date", "cols",
+                                       "old", "new", "source_file"))
+        R["corrections_logged"] = len(R["corrections"])
+
+    # ── 7) Manifest 更新（D6 新 entry 插入 ＋ D1 自癒 ＋ touched 更新；整份原子寫入）──
+    final_info = dict(selfheal)   # D1 自癒 + D6 插入
+    for rel, info in touched_files.items():  # 本次實際寫入的檔（覆蓋 self-heal 舊算值）
+        final_info[rel] = info
+    if final_info and not dry_run and os.path.exists(MANIFEST):
+        man = json.load(open(MANIFEST, encoding="utf-8"))
+        for rel, info in final_info.items():
+            target = None
+            for ds in man.get("markets", {}).values():
+                for mkts in ds.values():
+                    for _fn, e in mkts.items():
+                        if e["path"] == rel:
+                            target = e
+            if target is not None:  # 既有 entry → 更新（不重複建立）
+                target.update({"records": info["records"], "symbols": info["symbols"],
+                               "date_from": info["date_from"], "date_to": info["date_to"],
+                               "size_bytes": info["size_bytes"], "sha256": info["sha256"],
+                               "last_updated": now[:10]})
+                # status 維持 provisional（不得晉升 valid）
+            else:  # D6：新 entry 插入（provisional；同名保護防重複）
+                mk = man.setdefault("markets", {}).setdefault("prices", {}).setdefault(market, {})
+                fn = os.path.basename(rel)
+                if fn in mk:
+                    mk[fn].update({"path": rel, "records": info["records"], "symbols": info["symbols"],
+                                   "date_from": info["date_from"], "date_to": info["date_to"],
+                                   "size_bytes": info["size_bytes"], "sha256": info["sha256"],
+                                   "last_updated": now[:10]})
+                else:
+                    mk[fn] = {"path": rel, "size_bytes": info["size_bytes"],
+                              "sha256": info["sha256"], "records": info["records"],
+                              "symbols": info["symbols"], "date_from": info["date_from"],
+                              "date_to": info["date_to"], "status": "provisional",
+                              "last_updated": now[:10], "year": info.get("year")}
+                    R["new_manifest_entries"].append(rel)
+        tmp = MANIFEST + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(man, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, MANIFEST)
+        R["manifest_updated"] = True
+        R["manifest_selfheal"] = sorted(selfheal.keys())
+        R["check_errors"] = check_manifest(manifest_path=MANIFEST, root=MANIFEST_ROOT, base=BASE)[:5]
+
+    # ── 8) D5：結果分級（complete / partial / failed）──
+    # all_failed＝「有來源檔但沒有任何一個來源 sym 成功載入」（排除 (integrity) 佔位條目）；
+    # 不得用 added+updated 判斷——全部是新年度檔時 added 會被扣除歸零而誤判（P1 期間發現）
+    bad_syms = {s["sym"] for s in R["skipped_syms"] if not str(s["sym"]).startswith("(")}
+    loaded_ok = len(found_syms - bad_syms)
+    all_failed = bool(src_files) and loaded_ok == 0
+    if (R["schema_failures"] or R["check_errors"] or not src_files or all_failed
+            or (coverage is not None and coverage < COVERAGE_CRITICAL)):
+        R["outcome"] = "failed"
+    elif R["skipped_syms"] or (coverage is not None and coverage < COVERAGE_MIN):
+        R["outcome"] = "partial"
+    else:
+        R["outcome"] = "complete"  # 無 skipped、覆蓋率達標（含無變更／僅 manifest 自癒）
+    R["ok"] = R["outcome"] == "complete"
+    R["touched_years"] = sorted(R["touched_years"])
+    return R
+
+
+def main():
+    ap = argparse.ArgumentParser(description="data/prices 每日行情增量更新（kline → 年度 JSON）")
+    ap.add_argument("--market", required=True, choices=["tw", "us"])
+    ap.add_argument("--date", default=None, help="只處理指定交易日（YYYY-MM-DD）；預設全部缺漏與修正")
+    ap.add_argument("--dry-run", action="store_true", help="只報告不寫入")
+    a = ap.parse_args()
+    R = run(a.market, only_date=a.date, dry_run=a.dry_run)
+    out = os.path.join(BASE, "tmp", f"append_prices_{a.market}_result.json")
+    # Phase 3B-2B-1 修正 B：runner checkout 無 tmp/ 目錄（git 不追蹤空目錄）——寫入前自動建立（TW/US 皆涵蓋）
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    json.dump(R, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1, default=str)
+    print(json.dumps({k: v for k, v in R.items() if k not in ("corrections",)},
+                     ensure_ascii=False, default=str)[:1600])
+    if R["corrections"]:
+        print("corrections 樣本:", json.dumps(R["corrections"][:3], ensure_ascii=False))
+    tag = {"complete": "APPEND_COMPLETE_OK", "partial": "APPEND_PARTIAL_SUCCESS",
+           "failed": "APPEND_FAILED"}[R["outcome"]]
+    print(f"{tag}（exit={'0' if R['outcome'] == 'complete' else '2' if R['outcome'] == 'partial' else '3'}）")
+    sys.exit({"complete": 0, "partial": 2, "failed": 3}[R["outcome"]])
+
+
+if __name__ == "__main__":
+    main()
