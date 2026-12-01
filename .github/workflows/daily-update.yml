@@ -594,9 +594,21 @@ jobs:
           if git diff --quiet -- data/coverage.json data/gaps.json; then
             echo "稽核結果無變更，不推送"
           else
-            git add data/coverage.json data/gaps.json
-            git commit -m "audit: 統一稽核 ${MODE} $(TZ=Asia/Taipei date +%F)"
-            git pull --rebase -q origin main || { echo "::error::rebase 衝突，稽核推送中止"; exit 1; }
+            ok=0
+            for attempt in 1 2; do
+              git add data/coverage.json data/gaps.json
+              git commit -m "audit: 統一稽核 ${MODE} $(TZ=Asia/Taipei date +%F)" || { echo "無變更可 commit（已同步），不推送"; ok=1; break; }
+              if git pull --rebase -q origin main; then ok=1; break; fi
+              echo "::warning::rebase 衝突（第 ${attempt} 次），abort 後重抓 origin/main 重新生成稽核再試"
+              git rebase --abort || true
+              git checkout -B main refs/remotes/origin/main
+              python3 scripts/database_audit.py --mode "$MODE"
+              if git diff --quiet -- data/coverage.json data/gaps.json; then
+                echo "重生成後無變更（其他 job 已涵蓋），不推送"; ok=1; break
+              fi
+            done
+            if [ "$ok" = "1" ]; then git push; else echo "::error::稽核推送兩次衝突，中止"; exit 1; fi
+          fi
             git push
             echo "稽核結果已推送（coverage＋gaps，audit_cutoff 一致）"
           fi

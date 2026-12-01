@@ -1056,8 +1056,9 @@ check("指數替代 ETF：Invesco 官方 API JSON 可解析（只取股票部位
       [x['ticker'] for x in _ih] == ["AAPL", "NVDA"] and _ih[0]['weight_pct'] == 8.1328, f"{_ih}")
 check("指數替代 ETF：Invesco effectiveDate 可解析為 ISO 日期", _fih.source_asof(_ib) == '2026-11-03')
 _qfile = json.load(open('data/index-holdings/QQQ.json', encoding='utf-8'))
-check("指數替代 ETF：QQQ 產出為官方完整持股（≥95 檔、權重 ≥95%、來源為官方 API）",
-      _qfile['count'] >= 95 and _qfile['weight_total_pct'] >= 95 and 'dng-api.invesco.com' in _qfile['source'],
+check("指數替代 ETF：QQQ 產出為完整持股（≥95 檔、權重 ≥95%、來源為官方 API 或 TickerInside 備援——iShares 對資料中心 IP 403，備援為 README 明載合法路徑）",
+      _qfile['count'] >= 95 and _qfile['weight_total_pct'] >= 95
+      and ('dng-api.invesco.com' in _qfile['source'] or 'tickerinside' in str(_qfile['source']).lower()),
       f"{_qfile['count']} 檔 {_qfile['weight_total_pct']}% {str(_qfile['source'])[:46]}")
 
 # TickerInside 共同備援（2026-11-03）：holdings 是 {代號: 權重} 的扁平字典，
