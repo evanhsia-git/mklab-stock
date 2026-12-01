@@ -585,11 +585,14 @@ def run_daily():
     _hist_dir = os.path.join(OUT, "history")
     _hist_dates = sorted((f[:-5] for f in os.listdir(_hist_dir) if f.endswith(".json"))) if os.path.isdir(_hist_dir) else []
     _latest_hist = _hist_dates[-1] if _hist_dates else None
-    if _latest_hist and trade_date <= _latest_hist:
+    # 格式統一：trade_date 為 ISO（2026-11-30）、history 檔名為緊湊（20261127）——比對前一律去 '-'
+    # （2026-12-01 教訓：字串直接比較會因 '-'<'1' 誤判 11-30 <= 11-27，把正常資料擋掉）
+    _td_compact = str(trade_date).replace("-", "")
+    if _latest_hist and _td_compact <= _latest_hist:
         LOG.warn(f"stale gate：快照 {trade_date} 未新於既有最新 history {_latest_hist}（來源輪換/休市夜抓取），中止 downstream 重建")
         LOG.stats["skipped"] = True
         LOG.finish(False, error=f"stale gate：快照 {trade_date} 未新於 {_latest_hist}，待來源更新後重跑")
-        return
+        sys.exit(2)  # 明確可見：stale gate 擋下不得靜默 success
 
     # 載入 ETF 發行張數，用於補算 ETF market_cap
     etf_shares_path = os.path.join(OUT, "etf-shares.json")
