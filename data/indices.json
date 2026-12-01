@@ -14,11 +14,11 @@
       "name": "加權股價指數 (TAIEX)",
       "yf": "^TWII",
       "desc": "台灣大盤",
-      "close": 39308.08,
-      "prev_close": 39151.81,
-      "chg_pct": 0.4,
-      "chg_20d": -13.06,
-      "as_of": "2026-11-27"
+      "close": 41593.02,
+      "prev_close": 41119.55,
+      "chg_pct": 1.15,
+      "chg_20d": -3.96,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -89,55 +89,55 @@
       "name": "上海證券綜合指數",
       "yf": "000001.SS",
       "desc": "上證綜指",
-      "close": 3606.49,
-      "prev_close": 3476.88,
-      "chg_pct": 3.73,
-      "chg_20d": 0.21,
-      "as_of": "2026-11-27"
+      "close": 3650.62,
+      "prev_close": 3674.49,
+      "chg_pct": -0.65,
+      "chg_20d": 1.18,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
       "name": "滬深300",
       "yf": "000300.SS",
       "desc": "滬深300指數",
-      "close": 4114.32,
-      "prev_close": 4114.32,
+      "close": 4082.74,
+      "prev_close": 4082.74,
       "chg_pct": 0.0,
       "chg_20d": null,
-      "as_of": "2026-11-30"
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
       "name": "深證成指",
       "yf": "399001.SZ",
       "desc": "深證成份指數",
-      "close": 10814.02,
-      "prev_close": 10084.04,
-      "chg_pct": 7.24,
-      "chg_20d": -0.18,
-      "as_of": "2026-11-27"
+      "close": 11063.77,
+      "prev_close": 11153.74,
+      "chg_pct": -0.81,
+      "chg_20d": 1.72,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
       "name": "創業板指",
       "yf": "399006.SZ",
       "desc": "創業板指數",
-      "close": 2542.18,
-      "prev_close": 2542.18,
+      "close": 2506.82,
+      "prev_close": 2506.82,
       "chg_pct": 0.0,
       "chg_20d": null,
-      "as_of": "2026-11-30"
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
       "name": "恆生指數",
       "yf": "^HSI",
       "desc": "香港恆生指數",
-      "close": 22694.77,
-      "prev_close": 22226.88,
-      "chg_pct": 2.11,
-      "chg_20d": -2.57,
-      "as_of": "2026-11-27"
+      "close": 22678.5,
+      "prev_close": 22902.43,
+      "chg_pct": -0.98,
+      "chg_20d": -3.6,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -164,11 +164,11 @@
       "name": "Nikkei 225",
       "yf": "^N225",
       "desc": "日本最重要指數",
-      "close": 58711.11,
-      "prev_close": 57499.16,
-      "chg_pct": 2.11,
+      "close": 59992.26,
+      "prev_close": 60070.75,
+      "chg_pct": -0.13,
       "chg_20d": null,
-      "as_of": "2026-11-27"
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -185,11 +185,11 @@
       "name": "KOSPI",
       "yf": "^KS11",
       "desc": "韓國綜合股價指數",
-      "close": 4915.68,
-      "prev_close": 4711.21,
-      "chg_pct": 4.34,
-      "chg_20d": -14.22,
-      "as_of": "2026-11-27"
+      "close": 5277.18,
+      "prev_close": 5221.17,
+      "chg_pct": 1.07,
+      "chg_20d": -6.58,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -229,7 +229,7 @@
       "name": "FTSE 100 (英國)",
       "yf": "^FTSE",
       "desc": "英國倫敦藍籌",
-      "close": 10695.16,
+      "close": 10695.2,
       "prev_close": 10698.8,
       "chg_pct": -0.03,
       "chg_20d": -0.61,
@@ -243,11 +243,11 @@
       "yf": "0050.TW",
       "tracks": "TW50",
       "since": 2003,
-      "close": 96.9,
-      "prev_close": 92.4,
-      "chg_pct": 4.87,
-      "chg_20d": -6.92,
-      "as_of": "2026-11-30"
+      "close": 97.75,
+      "prev_close": 96.9,
+      "chg_pct": 0.88,
+      "chg_20d": -2.83,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -255,11 +255,11 @@
       "yf": "006208.TW",
       "tracks": "TW50",
       "since": 2017,
-      "close": 208.0,
-      "prev_close": 208.75,
-      "chg_pct": -0.36,
-      "chg_20d": -12.06,
-      "as_of": "2026-11-27"
+      "close": 220.0,
+      "prev_close": 208.0,
+      "chg_pct": 5.77,
+      "chg_20d": -6.17,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -267,11 +267,11 @@
       "yf": "0056.TW",
       "tracks": "高股息",
       "since": 2008,
-      "close": 46.97,
-      "prev_close": 47.49,
-      "chg_pct": -1.09,
-      "chg_20d": -15.9,
-      "as_of": "2026-11-27"
+      "close": 48.98,
+      "prev_close": 46.97,
+      "chg_pct": 4.28,
+      "chg_20d": -12.14,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -375,10 +375,10 @@
       "tracks": "CSI300",
       "since": 2012,
       "close": 4.16,
-      "prev_close": 3.96,
-      "chg_pct": 5.13,
-      "chg_20d": 2.39,
-      "as_of": "2026-11-27"
+      "prev_close": 4.16,
+      "chg_pct": -0.12,
+      "chg_20d": 1.76,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -386,11 +386,11 @@
       "yf": "159915.SZ",
       "tracks": "創業板",
       "since": 2015,
-      "close": 2.47,
-      "prev_close": 2.22,
-      "chg_pct": 11.46,
-      "chg_20d": 1.48,
-      "as_of": "2026-11-27"
+      "close": 2.52,
+      "prev_close": 2.47,
+      "chg_pct": 2.02,
+      "chg_20d": 1.94,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -398,11 +398,11 @@
       "yf": "2800.HK",
       "tracks": "HSI",
       "since": 1999,
-      "close": 22.84,
-      "prev_close": 22.4,
-      "chg_pct": 1.96,
-      "chg_20d": -2.48,
-      "as_of": "2026-11-27"
+      "close": 22.8,
+      "prev_close": 22.84,
+      "chg_pct": -0.18,
+      "chg_20d": -2.9,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -410,11 +410,11 @@
       "yf": "3188.HK",
       "tracks": "CSI300",
       "since": 2012,
-      "close": 42.75,
-      "prev_close": 49.58,
-      "chg_pct": -13.78,
-      "chg_20d": -13.47,
-      "as_of": "2026-11-30"
+      "close": 49.92,
+      "prev_close": 42.75,
+      "chg_pct": 16.78,
+      "chg_20d": 1.63,
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -422,11 +422,11 @@
       "yf": "1321.T",
       "tracks": "Nikkei225",
       "since": 2008,
-      "close": 624.7,
-      "prev_close": 611.3,
-      "chg_pct": 2.19,
+      "close": 625.0,
+      "prev_close": 624.7,
+      "chg_pct": 0.05,
       "chg_20d": null,
-      "as_of": "2026-11-30"
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -434,11 +434,11 @@
       "yf": "1348.T",
       "tracks": "TOPIX",
       "since": 2006,
-      "close": 4067.0,
-      "prev_close": 3987.0,
-      "chg_pct": 2.01,
+      "close": 4064.0,
+      "prev_close": 4067.0,
+      "chg_pct": -0.07,
       "chg_20d": null,
-      "as_of": "2026-11-30"
+      "as_of": "2026-12-01"
     },
     {
       "market": null,
@@ -446,11 +446,11 @@
       "yf": "EUN2.DE",
       "tracks": "EURO STOXX 50",
       "since": 2010,
-      "close": 62.22,
-      "prev_close": 62.11,
-      "chg_pct": 0.18,
-      "chg_20d": -0.99,
-      "as_of": "2026-11-30"
+      "close": 62.11,
+      "prev_close": 61.38,
+      "chg_pct": 1.19,
+      "chg_20d": -0.36,
+      "as_of": "2026-11-27"
     },
     {
       "market": null,
@@ -478,19 +478,19 @@
     "usd_twd": {
       "label": "USD/TWD",
       "unit": "",
-      "value": 32.88,
-      "prev_value": 32.92,
-      "chg_pct": -0.13,
-      "as_of": "2026-11-30",
+      "value": 32.86,
+      "prev_value": 32.99,
+      "chg_pct": -0.39,
+      "as_of": "2026-12-01",
       "yf": "USDTWD=X",
       "desc": "美元兌台幣即期匯率"
     },
     "gold": {
       "label": "黃金",
       "unit": "USD/oz",
-      "value": 3653.2,
+      "value": 3634.0,
       "prev_value": 3639.6,
-      "chg_pct": 0.37,
+      "chg_pct": -0.15,
       "as_of": "2026-11-30",
       "yf": "GC=F",
       "desc": "COMEX 黃金期貨近月合約"
@@ -498,9 +498,9 @@
     "oil": {
       "label": "原油 WTI",
       "unit": "USD/bbl",
-      "value": 82.51,
+      "value": 82.56,
       "prev_value": 83.08,
-      "chg_pct": -0.69,
+      "chg_pct": -0.63,
       "as_of": "2026-11-30",
       "yf": "CL=F",
       "desc": "NYMEX WTI 原油期貨近月合約"
@@ -508,19 +508,19 @@
     "btc": {
       "label": "比特幣",
       "unit": "USD",
-      "value": 58935.73,
+      "value": 59276.11,
       "prev_value": 59959.48,
-      "chg_pct": -1.71,
-      "as_of": "2026-11-30",
+      "chg_pct": -1.14,
+      "as_of": "2026-12-01",
       "yf": "BTC-USD",
       "desc": "比特幣兌美元現貨價格"
     },
     "copper": {
       "label": "銅期貨",
       "unit": "USD/lb",
-      "value": 5.55,
+      "value": 5.54,
       "prev_value": 5.52,
-      "chg_pct": 0.53,
+      "chg_pct": 0.4,
       "as_of": "2026-11-30",
       "yf": "HG=F",
       "desc": "COMEX 銅期貨近月合約 (領先經濟指標)"
@@ -538,9 +538,9 @@
     "dxy": {
       "label": "美元指數",
       "unit": "",
-      "value": 104.43,
+      "value": 104.39,
       "prev_value": 104.01,
-      "chg_pct": 0.4,
+      "chg_pct": 0.36,
       "as_of": "2026-11-30",
       "yf": "DX-Y.NYB",
       "desc": "ICE 美元指數 (DXY)"
