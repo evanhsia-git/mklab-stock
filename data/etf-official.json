@@ -2,20 +2,20 @@
   "meta": {
     "source": "TWSE OpenAPI／MOPS opendata 官方檔案（由 fetch_official_fundamentals.py 下載）",
     "files": {
-      "mops-t163sb05_prevyear.csv": "2026-12-01 08:44:32 UTC+08:00",
-      "t187ap03_L_latest.csv": "2026-12-01 08:45:35 UTC+08:00",
-      "t187ap07_L_latest.csv": "2026-12-01 08:45:37 UTC+08:00",
-      "mops-t163sb20_latest.csv": "2026-12-01 08:44:32 UTC+08:00",
-      "t187ap06_L_latest.csv": "2026-12-01 08:45:36 UTC+08:00",
-      "t187ap45_latest.json": "2026-12-01 08:45:37 UTC+08:00",
-      "mops-t163sb04_prevyear.csv": "2026-12-01 08:44:32 UTC+08:00",
-      "VOO_holdings.csv": "2026-12-01 08:44:32 UTC+08:00",
-      "SOXX_holdings.xls": "2026-12-01 08:44:32 UTC+08:00",
-      "mops-t163sb20_prevyear.csv": "2026-12-01 08:45:45 UTC+08:00",
-      "_fetch_log.json": "2026-12-01 08:45:37 UTC+08:00",
-      "t187ap47_latest.json": "2026-12-01 08:45:37 UTC+08:00"
+      "VOO_holdings.csv": "2026-12-01 18:29:35 UTC+08:00",
+      "t187ap03_L_latest.csv": "2026-12-01 18:38:11 UTC+08:00",
+      "mops-t163sb05_prevyear.csv": "2026-12-01 18:29:35 UTC+08:00",
+      "mops-t163sb20_latest.csv": "2026-12-01 18:29:35 UTC+08:00",
+      "t187ap07_L_latest.csv": "2026-12-01 18:38:20 UTC+08:00",
+      "t187ap47_latest.json": "2026-12-01 18:38:23 UTC+08:00",
+      "t187ap45_latest.json": "2026-12-01 18:38:22 UTC+08:00",
+      "t187ap06_L_latest.csv": "2026-12-01 18:38:16 UTC+08:00",
+      "_fetch_log.json": "2026-12-01 18:38:23 UTC+08:00",
+      "SOXX_holdings.xls": "2026-12-01 18:29:35 UTC+08:00",
+      "mops-t163sb04_prevyear.csv": "2026-12-01 18:29:35 UTC+08:00",
+      "mops-t163sb20_prevyear.csv": "2026-12-01 18:39:22 UTC+08:00"
     },
-    "imported_at": "2026-12-01 08:45:45 UTC+08:00",
+    "imported_at": "2026-12-01 18:39:22 UTC+08:00",
     "financial_period": "2026Q3",
     "financial_periods": {
       "2026Q3": 1088
