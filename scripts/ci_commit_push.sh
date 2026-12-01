@@ -72,7 +72,8 @@ if ! git diff --cached --quiet; then
     # 仍誤報非零、且 diff --stat/status 皆空——git 內部 stat cache 怪癖。status --porcelain 的判斷
     # 穩定且足以達成本防線本意「與候選無關的未暫存修改不得混入」）
     git update-index -q --refresh >/dev/null 2>&1 || true
-    _unstaged=$(git status --porcelain | grep -v '^??' | head -20 || true)
+    # 只取「工作樹 vs index 有差異」的行（第二碼非空格）；staged 候選（M  file）不算
+    _unstaged=$(git status --porcelain | grep -E '^.([MDARCU])' | head -20 || true)
     if [ -n "$_unstaged" ]; then
         echo '[ci-push] 以下 tracked 檔案有未 staged 變更（推送清單外）：' >&2
         printf '%s\n' "$_unstaged" >&2

@@ -588,11 +588,17 @@ def run_daily():
     # 格式統一：trade_date 為 ISO（2026-11-30）、history 檔名為緊湊（20261127）——比對前一律去 '-'
     # （2026-12-01 教訓：字串直接比較會因 '-'<'1' 誤判 11-30 <= 11-27，把正常資料擋掉）
     _td_compact = str(trade_date).replace("-", "")
-    if _latest_hist and _td_compact <= _latest_hist:
-        LOG.warn(f"stale gate：快照 {trade_date} 未新於既有最新 history {_latest_hist}（來源輪換/休市夜抓取），中止 downstream 重建")
+    if _latest_hist and _td_compact < _latest_hist:
+        LOG.warn(f"stale gate：快照 {trade_date} 舊於既有最新 history {_latest_hist}（來源輪換/殘缺快照），中止 downstream 重建")
         LOG.stats["skipped"] = True
-        LOG.finish(False, error=f"stale gate：快照 {trade_date} 未新於 {_latest_hist}，待來源更新後重跑")
-        sys.exit(2)  # 明確可見：stale gate 擋下不得靜默 success
+        LOG.finish(False, error=f"stale gate：快照 {trade_date} 舊於 {_latest_hist}，待來源更新後重跑")
+        sys.exit(2)  # 明確可見：真舊快照擋下不得靜默 success
+    if _latest_hist and _td_compact == _latest_hist:
+        # 同日重複 run（如 force/manual 重跑、17:30 與 21:00 補跑同日）：正常跳過，非錯誤
+        LOG.info(f"快照 {trade_date} 與既有最新 history {_latest_hist} 相同（同日已抓取），跳過 downstream 重建")
+        LOG.stats["skipped"] = True
+        LOG.finish(True)
+        return
 
     # 載入 ETF 發行張數，用於補算 ETF market_cap
     etf_shares_path = os.path.join(OUT, "etf-shares.json")
