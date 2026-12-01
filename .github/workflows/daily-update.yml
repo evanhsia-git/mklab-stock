@@ -372,7 +372,7 @@ jobs:
           echo "### US append_prices dry-run（3B-2B-1 影子）exit=$rc" >> $GITHUB_STEP_SUMMARY
           if [ -f tmp/append_prices_us_result.json ]; then
             echo '```json' >> $GITHUB_STEP_SUMMARY
-            cat tmp/append_prices_us_result.json >> $GITHUB_STEP_SUMMARY
+            head -c 200000 tmp/append_prices_us_result.json >> $GITHUB_STEP_SUMMARY
             echo '```' >> $GITHUB_STEP_SUMMARY
           else
             echo "（result JSON 未產生——Python 失敗，完整錯誤見上方 log）" >> $GITHUB_STEP_SUMMARY
@@ -607,10 +607,13 @@ jobs:
                 echo "重生成後無變更（其他 job 已涵蓋），不推送"; ok=1; break
               fi
             done
-            if [ "$ok" = "1" ]; then git push; else echo "::error::稽核推送兩次衝突，中止"; exit 1; fi
-          fi
-            git push
-            echo "稽核結果已推送（coverage＋gaps，audit_cutoff 一致）"
+            if [ "$ok" = "1" ]; then
+              git push
+              echo "稽核結果已推送（coverage＋gaps，audit_cutoff 一致）"
+            else
+              echo "::error::稽核推送兩次衝突，中止"
+              exit 1
+            fi
           fi
       - name: 判定失敗並決定是否自動重試
         env:

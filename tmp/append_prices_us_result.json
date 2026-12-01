@@ -1,0 +1,28 @@
+{
+ "market": "us",
+ "date_filter": null,
+ "dry_run": true,
+ "added": 0,
+ "updated": 0,
+ "same": 162034,
+ "skipped_syms": [],
+ "corrections": [],
+ "corrections_logged": 0,
+ "touched_years": [],
+ "new_year_files": [],
+ "schema_failures": [],
+ "manifest_updated": false,
+ "manifest_selfheal": [],
+ "new_manifest_entries": [],
+ "check_errors": [],
+ "integrity": {
+  "expected": 651,
+  "found": 651,
+  "missing_expected": [],
+  "found_not_expected": [],
+  "coverage": 1.0,
+  "verdict": "ok"
+ },
+ "outcome": "complete",
+ "ok": true
+}
