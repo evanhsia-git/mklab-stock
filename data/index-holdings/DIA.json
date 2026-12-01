@@ -4,158 +4,158 @@
  "issuer": "State Street (SSGA)",
  "count": 30,
  "source": "https://www.ssga.com/us/en/intermediary/etfs/library-content/products/fund-data/etfs/us/holdings-daily-us-en-dia.xlsx",
- "fetched_at": "2026-11-04T00:35:44.144348+08:00",
- "weight_total_pct": 99.95,
+ "fetched_at": "2026-12-01T09:51:16.307465+08:00",
+ "weight_total_pct": 99.93,
  "holdings": [
   {
    "ticker": "GS",
    "name": "GOLDMAN SACHS GROUP INC",
-   "weight_pct": 10.270071
+   "weight_pct": 9.508525
   },
   {
    "ticker": "CAT",
    "name": "CATERPILLAR INC",
-   "weight_pct": 7.012108
+   "weight_pct": 6.570939
   },
   {
    "ticker": "MSFT",
    "name": "MICROSOFT CORP",
-   "weight_pct": 5.795085
+   "weight_pct": 5.7651
   },
   {
    "ticker": "AMGN",
    "name": "AMGEN INC",
-   "weight_pct": 5.318903
+   "weight_pct": 5.545538
   },
   {
    "ticker": "V",
    "name": "VISA INC CLASS A SHARES",
-   "weight_pct": 4.862491
-  },
-  {
-   "ticker": "UNH",
-   "name": "UNITEDHEALTH GROUP INC",
-   "weight_pct": 4.576005
+   "weight_pct": 5.024767
   },
   {
    "ticker": "TRV",
    "name": "TRAVELERS COS INC/THE",
-   "weight_pct": 4.557264
+   "weight_pct": 4.764264
   },
   {
    "ticker": "SHW",
    "name": "SHERWIN WILLIAMS CO/THE",
-   "weight_pct": 4.026688
+   "weight_pct": 4.24899
   },
   {
    "ticker": "HD",
    "name": "HOME DEPOT INC",
-   "weight_pct": 3.898472
-  },
-  {
-   "ticker": "JPM",
-   "name": "JPMORGAN CHASE + CO",
-   "weight_pct": 3.891958
+   "weight_pct": 4.23624
   },
   {
    "ticker": "AAPL",
    "name": "APPLE INC",
-   "weight_pct": 3.866132
+   "weight_pct": 4.194012
+  },
+  {
+   "ticker": "UNH",
+   "name": "UNITEDHEALTH GROUP INC",
+   "weight_pct": 4.110609
+  },
+  {
+   "ticker": "JPM",
+   "name": "JPMORGAN CHASE + CO",
+   "weight_pct": 3.777816
   },
   {
    "ticker": "AXP",
    "name": "AMERICAN EXPRESS CO",
-   "weight_pct": 3.747973
-  },
-  {
-   "ticker": "GOOGL",
-   "name": "ALPHABET INC CL A",
-   "weight_pct": 3.188142
-  },
-  {
-   "ticker": "JNJ",
-   "name": "JOHNSON + JOHNSON",
-   "weight_pct": 3.091809
+   "weight_pct": 3.70108
   },
   {
    "ticker": "MCD",
    "name": "MCDONALD S CORP",
-   "weight_pct": 3.035586
+   "weight_pct": 3.30594
   },
   {
-   "ticker": "IBM",
-   "name": "INTL BUSINESS MACHINES CORP",
-   "weight_pct": 2.885544
+   "ticker": "JNJ",
+   "name": "JOHNSON + JOHNSON",
+   "weight_pct": 3.222771
+  },
+  {
+   "ticker": "GOOGL",
+   "name": "ALPHABET INC CL A",
+   "weight_pct": 3.216337
   },
   {
    "ticker": "AMZN",
    "name": "AMAZON.COM INC",
-   "weight_pct": 2.806923
+   "weight_pct": 2.972562
   },
   {
-   "ticker": "CVX",
-   "name": "CHEVRON CORP",
-   "weight_pct": 2.602829
-  },
-  {
-   "ticker": "CRM",
-   "name": "SALESFORCE INC",
-   "weight_pct": 2.584659
+   "ticker": "IBM",
+   "name": "INTL BUSINESS MACHINES CORP",
+   "weight_pct": 2.901909
   },
   {
    "ticker": "HON",
    "name": "HONEYWELL INTERNATIONAL INC",
-   "weight_pct": 2.557119
+   "weight_pct": 2.672639
   },
   {
-   "ticker": "NVDA",
-   "name": "NVIDIA CORP",
-   "weight_pct": 2.309029
+   "ticker": "CVX",
+   "name": "CHEVRON CORP",
+   "weight_pct": 2.485128
+  },
+  {
+   "ticker": "CRM",
+   "name": "SALESFORCE INC",
+   "weight_pct": 2.318556
   },
   {
    "ticker": "MMM",
    "name": "3M CO",
-   "weight_pct": 2.038199
-  },
-  {
-   "ticker": "BA",
-   "name": "BOEING CO/THE",
-   "weight_pct": 2.004373
+   "weight_pct": 2.236908
   },
   {
    "ticker": "PG",
    "name": "PROCTER + GAMBLE CO/THE",
-   "weight_pct": 1.869073
+   "weight_pct": 2.022025
+  },
+  {
+   "ticker": "BA",
+   "name": "BOEING CO/THE",
+   "weight_pct": 1.956285
+  },
+  {
+   "ticker": "NVDA",
+   "name": "NVIDIA CORP",
+   "weight_pct": 1.760353
   },
   {
    "ticker": "MRK",
    "name": "MERCK + CO. INC.",
-   "weight_pct": 1.695375
+   "weight_pct": 1.653087
   },
   {
    "ticker": "WMT",
    "name": "WALMART INC",
-   "weight_pct": 1.45917
+   "weight_pct": 1.557285
   },
   {
    "ticker": "DIS",
    "name": "WALT DISNEY CO/THE",
-   "weight_pct": 1.292558
-  },
-  {
-   "ticker": "CSCO",
-   "name": "CISCO SYSTEMS INC",
-   "weight_pct": 1.161142
+   "weight_pct": 1.488386
   },
   {
    "ticker": "KO",
    "name": "COCA COLA CO/THE",
-   "weight_pct": 1.095092
+   "weight_pct": 1.139334
+  },
+  {
+   "ticker": "CSCO",
+   "name": "CISCO SYSTEMS INC",
+   "weight_pct": 1.135123
   },
   {
    "ticker": "NKE",
    "name": "NIKE INC  CL B",
-   "weight_pct": 0.447042
+   "weight_pct": 0.43655
   }
  ]
 }
