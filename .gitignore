@@ -41,3 +41,8 @@ data/qa-report.md
 # Phase 2 容量測試暫存資料集（可從 tmp/capacity_test.py 重現）
 tmp/capacity_test/db/
 tmp/schema_smoke_test.py
+
+# 執行產物（2026-12-01 #337/#340 教訓：進度檔與 result JSON 每次執行都變，tracked 會讓 us-stock 推送必炸）
+data/digest/us-kline-progress.json
+tmp/append_prices_tw_result.json
+tmp/append_prices_us_result.json
