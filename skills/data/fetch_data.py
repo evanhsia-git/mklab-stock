@@ -1266,6 +1266,9 @@ def run_indices():
                 "value": rec.get("close"),
                 "prev_value": rec.get("prev_close"),
                 "chg_pct": rec.get("chg_pct"),
+                # 2026-12-02（Ivan 指示）：帶入 20D 月漲跌（fetch_one 已從 1mo history 計算，
+                # macro 構建時漏帶 → 前端 20D 永遠 '-'）
+                "chg_20d": rec.get("chg_20d"),
                 "as_of": rec.get("as_of"),
                 "yf": item.get("yf"),
                 "desc": item.get("desc")
@@ -1297,6 +1300,23 @@ def run_indices():
     }
     with open(os.path.join(OUT, "indices.json"), "w", encoding="utf-8") as f:
         json.dump(_sanitize_nan({"meta": meta, "indices": indices, "etfs": etfs, "macro": macro}), f, ensure_ascii=False, indent=2)
+
+    # 歷史快照（2026-12-02 Ivan 指示：要有記錄數據的功能，可比對歷史）——
+    # 每日一份 data/indices-history/<date>.json（indices+etfs+macro 全量），
+    # 供前端/分析比對過去任一天的全球股市、情緒與原物料數值。
+    _ih_dir = os.path.join(OUT, "indices-history")
+    try:
+        os.makedirs(_ih_dir, exist_ok=True)
+        _ih_path = os.path.join(_ih_dir, f"{stamp.replace('-', '')}.json")
+        if os.path.exists(_ih_path):
+            LOG.info(f"indices 歷史快照 {_ih_path} 已存在，不覆蓋")
+        else:
+            with open(_ih_path, "w", encoding="utf-8") as f:
+                json.dump(_sanitize_nan({"meta": meta, "indices": indices, "etfs": etfs, "macro": macro}),
+                          f, ensure_ascii=False, indent=2)
+            LOG.info(f"indices 歷史快照寫入 {_ih_path}")
+    except OSError as e:
+        LOG.warn(f"indices 歷史快照寫入失敗（不影響主檔）：{e}")
 
     LOG.stats["details"]["index_count"] = len(indices)
     LOG.stats["details"]["etf_count"] = len(etfs)

@@ -510,7 +510,8 @@
     }
     // 成份股與費用率是選用欄位：勾選時才加入欄位並附上文字（預設不顯示；其他頁面完全沒有此欄位）
     // 2026-11-22：移除 custody_fee 欄——MoneyDJ 無保管費資料，etf-meta 的 AUM 階梯推算值不對外顯示（口徑：不誤導）
-    const baseCols = ['sym','name','price','chg','div','net_assets_100m','premium_discount','management_fee','total_fee','listing_date'];
+    // 2026-12-02（Ivan 指示）：殖利率% 欄隱藏（資料未完整未驗證）；保管費回歸顯示（AUM 階梯口徑）
+    const baseCols = ['sym','name','price','chg','net_assets_100m','premium_discount','management_fee','custody_fee','total_fee','listing_date'];
     const cols = etfShowHoldings ? baseCols.concat(['holdings10']) : baseCols;
     if (etfShowHoldings) rows = rows.map(r => Object.assign({}, r, { holdings10: holdingsText(r.sym) }));
     const countEl = document.getElementById('etfScrCount');
@@ -548,14 +549,15 @@
         .map(m => {
           const live = priceMap[m.sym] || {};
           const navRow = (navDoc && navDoc.navs) ? navDoc.navs[m.sym] : null;
-          // 2026-11-22 費用權威階梯：發行商公告（official）＞ MoneyDJ 實抓（stocks.json，fee_verified=pending）
-          // ＞ AUM 階梯推算（僅內部參考）。畫面費用一律吃 stocks.json；custody_fee 明確歸 null（無可靠來源不顯示）。
+          // 費用權威階梯：發行商公告（official）＞ MoneyDJ 實抓（stocks.json，fee_verified=pending）
+          // ＞ AUM 階梯推算（etf-meta.json）。2026-12-02（Ivan 指示）：經理費/保管費回歸顯示——
+          // stocks.json 實抓值優先，缺值退回 etf-meta 的 AUM 階梯推算值（不再硬性歸 null 導致欄位全空）。
           return Object.assign({}, m, {
-            price: live.price, chg: live.chg, div: live.div,
+            price: live.price, chg: live.chg,
             premium_discount_pct: navRow ? navRow.premium_discount_pct : null,
-            management_fee: live.management_fee != null ? live.management_fee : null,
-            total_fee: live.total_fee != null ? live.total_fee : null,
-            custody_fee: null,
+            management_fee: live.management_fee != null ? live.management_fee : (m.management_fee != null ? m.management_fee : null),
+            custody_fee: live.custody_fee != null ? live.custody_fee : (m.custody_fee != null ? m.custody_fee : null),
+            total_fee: live.total_fee != null ? live.total_fee : (m.total_fee != null ? m.total_fee : null),
             fee_verified: live.fee_verified || null,
             categories: catMap[m.sym]
           });

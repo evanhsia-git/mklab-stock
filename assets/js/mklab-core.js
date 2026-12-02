@@ -1086,7 +1086,8 @@
 
   // 台股 ETF 匯出專屬欄集（Ivan 2026-11-28 需求 1/3：ETF 無 PB/ROE/ROA 數據、移除發行人欄）——
   // 從 TW_IDS 排除 pe/pb/roe/roa（ETF 列全為 '-'），不動個股匯出與表格欄位。
-  const TW_ETF_IDS = TW_IDS.filter(id => !['pe', 'pb', 'roe', 'roa'].includes(id));
+  // 2026-12-02（Ivan 指示）：ETF 匯出移除 ind（產業）——ETF 無產業分類
+  const TW_ETF_IDS = TW_IDS.filter(id => !['pe', 'pb', 'roe', 'roa', 'ind'].includes(id));
   // 費率欄 CSV 專屬 fmt：有值填入（etf-meta 官方公告口徑），缺值顯示「待確認」（需求 2）
   const _feeFmt = key => r => {
     if (r.security_type === 'etf' || r.management_fee != null || r.custody_fee != null || r.total_fee != null)
@@ -1145,7 +1146,8 @@
     });
     exportSections([
       { title: `ETF（${etfRows.length} 檔）`, rows: etfRows,
-        cols: colsFrom(TW_ETF_IDS).concat(TW_ETF_FEE_COLS).concat(colsFrom(['holdings10']))
+        // 2026-12-02（Ivan 指示）：移除 holdings10（前10大成份股彙總欄）——已有 h1~h10 個別欄位
+        cols: colsFrom(TW_ETF_IDS).concat(TW_ETF_FEE_COLS)
           .concat([{ id: 'official_url', label: '官方網頁網址' }, { id: 'hold_total', label: '成份股總數' }])
           .concat(TW_ETF_HOLD_COLS)
           .concat([{ id: 'holdings_src', label: '成份股資料來源' }, { id: 'hold_asof', label: '持股資料日' }]) },

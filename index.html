@@ -140,9 +140,9 @@
             const chgEl = document.getElementById(`idx-chg-${key}`);
             if (el && v.close != null) {
               el.textContent = Number(v.close).toLocaleString();
-              // P1-3：漲跌幅缺失顯示 "-"，不當成 0.00%；只有真實漲跌幅才上色
+              // 2026-12-02（Ivan 指示）：主要數值固定白色（不上色）；漲跌變色只給下方 1D/20D 行
               const hasPct = typeof v.chg_pct === 'number' && !Number.isNaN(v.chg_pct);
-              el.className = 'card-val' + (hasPct ? (v.chg_pct >= 0 ? ' up' : ' down') : '');
+              el.className = 'card-val';
               if (chgEl) {
                 // 1D（日漲跌）＋20D（月漲跌，20 個交易日）——缺值顯示 '-' 不補 0
                 const has20 = typeof v.chg_20d === 'number' && !Number.isNaN(v.chg_20d);
@@ -332,7 +332,8 @@
       const countEl = document.getElementById('etfCatCount');
       if (countEl) countEl.textContent = `符合：${rows.length} / ${etfAllRows.length} 檔`;
       if (!etf10Table) {
-        etf10Table = MKLAB.DataTable('etf10', { cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_1y', 'pos52', 'div', 'net_assets_100m', 'listing_date'], rows, pageSize: 10, pagerId: 'etf10Pager', defaultSort: 'net_assets_100m', fieldMap: { pos52: 'pos52w_level' } });
+        // 2026-12-02（Ivan 指示）：殖利率% 欄隱藏——來源資料尚未完整且未驗證，準備好再開放
+        etf10Table = MKLAB.DataTable('etf10', { cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_1y', 'pos52', 'net_assets_100m', 'listing_date'], rows, pageSize: 10, pagerId: 'etf10Pager', defaultSort: 'net_assets_100m', fieldMap: { pos52: 'pos52w_level' } });
       } else {
         etf10Table.setRows(rows);
       }
