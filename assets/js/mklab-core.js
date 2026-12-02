@@ -438,6 +438,14 @@
       MKLAB._exportActions.forEach((a, i) => {
         h += `<div class="row"><a href="#" onclick="MKLAB._runExport(${i});return false;">${a.label}</a></div>`;
       });
+      // 2026-12-02 匯出標準化（Ivan 需求）：原 CSV 前置說明列已移除（第一列即欄位標題），
+      // 資料來源與更新時間改放 JSON 版 meta 欄位；Excel 匯入注意事項如下。
+      h += '<div class="row" style="font-size:12px;opacity:.75;line-height:1.5;margin-top:6px">'
+        + '※ CSV 第一列即欄位標題（無說明列）；資料來源與資料庫更新時間見同名 JSON 的 meta 區。'
+        + 'Excel 建議用「資料 → 從文字/CSV」匯入並將股票代號欄設為文字，'
+        + '直接雙擊開啟可能因自動型別辨識遺失代號前導零（如 0050→50）、並以科學記號顯示大數（資料本身完整）。'
+        + 'Excel 數值儲存格僅保留 15 位有效數字，超過部分會歸零——台股市值約 13 位內不受影響。'
+        + '</div>';
     }
     h += '<h4>資料來源</h4>';
     h += `<div class="row"><a href="${c.help.sources}">台股官方資料來源與 API 整理 ↗</a></div>`;
@@ -937,79 +945,80 @@
   global.MKLAB.DataTable = create;
   global.MKLAB.cellPct = cellPct;
   global.MKLAB.drawerHTML = drawerHTML;
-  // 全站共用的 CSV 匯出：rows=資料陣列，colIds=要匯出的欄位(對應 COLUMNS 的 id)，
-  // opts 可帶 filename / source(資料來源文字) / sourceUrl / method(產生方式說明) /
-  // totalCount / stockCount / etfCount，這些資訊會寫成 CSV 開頭的註解行（# 開頭），
-  // 讓使用者下載後打開就能看到這份資料庫目前的規模與來源，不用額外去查。
+  // 全站共用的 CSV 匯出（screener 篩選結果／DCF 分頁使用）：rows=資料陣列，colIds=欄位 id。
+  // 2026-12-02 匯出標準化：移除前置 # 說明列（第一列直接是欄位標題），內部轉調共用
+  // buildCSVSection/downloadText——與抽屜四組匯出同一套轉換邏輯，不得有第二套。
   function exportCSV(rows, colIds, opts){
     opts = opts || {};
-    const cols = colIds.map(id => Object.assign({id:id}, COLUMNS[id] || {label:id, fmt:r=>r[id]}));
-    const esc = v => {
-      v = (v==null) ? '' : String(v);
-      return /[,"\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
-    };
-    const header = cols.map(c => esc(c.label)).join(',');
-    const lines = rows.map(r => cols.map(c => esc(c.fmt ? c.fmt(r) : r[c.id])).join(','));
-
-    const note = [
-      '# mklab-stock 資料庫匯出',
-      '# 資料庫更新日期時間：' + (opts.dbUpdated || '未知'),
-      '# 資料庫總筆數：' + (opts.dbTotalCount != null ? opts.dbTotalCount : '-') +
-        '（一般個股 ' + (opts.dbStockCount != null ? opts.dbStockCount : '-') +
-        ' 檔，ETF ' + (opts.dbEtfCount != null ? opts.dbEtfCount : '-') + ' 檔；已排除 U 尾期貨型）',
-      '# 本檔匯出筆數：' + rows.length +
-        '（一般個股 ' + (opts.exportedStockCount != null ? opts.exportedStockCount : '-') +
-        ' 檔，ETF ' + (opts.exportedEtfCount != null ? opts.exportedEtfCount : '-') + ' 檔）',
-    ];
-    if (opts.source) note.push('# 資料來源：' + opts.source);
-    if (opts.sourceUrl) note.push('# 來源網址：' + opts.sourceUrl);
-    if (opts.method) note.push('# 產生方式：' + opts.method);
-    note.push('# 僅供研究與教育參考，不構成任何投資建議');
-
-    // 開頭加 UTF-8 BOM，避免 Excel 開啟中文 CSV 變亂碼
-    const csv = '\uFEFF' + note.join('\n') + '\n#\n' + header + '\n' + lines.join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = (opts.filename || 'mklab-stock-export') + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadText('\uFEFF' + buildCSVSection({ rows: rows, ids: colIds }),
+      'text/csv;charset=utf-8;', (opts.filename || 'mklab-stock-export') + '.csv');
   }
   global.MKLAB.exportCSV = exportCSV;
 
-  // 分區塊 CSV：同一檔內依序輸出多個區塊（每區塊有自己的標題列與欄位列）
-  function exportSections(sections, opts){
-    opts = opts || {};
-    const esc = v => { v = (v==null) ? '' : String(v); return /[,"\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
-    const note = [
-      '# mklab-stock 資料庫匯出（' + (opts.market || '') + '）',
-      '# 資料庫更新日期時間：' + (opts.dbUpdated || '未知'),
-      '# 匯出時間：' + new Date().toLocaleString('zh-TW', { hour12: false }),
-    ];
-    if (opts.source) note.push('# 資料來源：' + opts.source);
-    if (opts.sourceUrl) note.push('# 來源網址：' + opts.sourceUrl);
-    if (opts.method) note.push('# 產生方式：' + opts.method);
-    note.push('# 僅供研究與教育參考，不構成任何投資建議');
-    const lines = [...note];
-    sections.forEach(s => {
-      const cols = s.cols ? s.cols : s.ids.map(id => Object.assign({id:id}, COLUMNS[id] || {label:id, fmt:r=>r[id]}));
-      lines.push('');
-      lines.push('# 區塊：' + s.title + '（' + s.rows.length + ' 檔）');
-      lines.push(cols.map(c => esc(c.label)).join(','));
-      s.rows.forEach(r => lines.push(cols.map(c => esc(c.fmt ? c.fmt(r) : r[c.id])).join(',')));
+  // ============ 匯出核心（2026-12-02 CSV/JSON 匯出標準化，Ivan 需求）============
+  // 設計：CSV 與 JSON 共用同一份資料（同一 section：rows＋cols），不得有兩套資料轉換邏輯。
+  // - CSV：標準格式——第一列直接是欄位標題，無任何說明行/區塊標題（原前置 # 說明列已移除，
+  //   資料來源與更新時間改放 JSON meta 與抽屜「資料匯出」說明區）；UTF-8 with BOM（Excel 中文）。
+  // - JSON：rows 鍵=欄位 id、值=原始值（數值保持 number、null 保留 null、代號保持字串），
+  //   不經 fmt（fmt 是 CSV 顯示格式，如「待確認」/億單位——JSON 存原始資料），
+  //   meta 帶 db_updated/exported_at/source 等 metadata；無 BOM（標準 JSON）。
+  function exportCols(section){
+    return section.cols ? section.cols : section.ids.map(id => Object.assign({id:id}, COLUMNS[id] || {label:id, fmt:r=>r[id]}));
+  }
+  const csvEscape = v => { v = (v==null) ? '' : String(v); return /[,"\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+  function buildCSVSection(section){
+    const cols = exportCols(section);
+    const lines = [cols.map(c => csvEscape(c.label)).join(',')];
+    section.rows.forEach(r => lines.push(cols.map(c => csvEscape(c.fmt ? c.fmt(r) : r[c.id])).join(',')));
+    return lines.join('\n') + '\n';
+  }
+  function buildJSONSection(section, meta){
+    const cols = exportCols(section);
+    const rows = section.rows.map(r => {
+      const o = {};
+      cols.forEach(c => {
+        let v = r[c.id];
+        if (v === undefined) v = null;                      // undefined → null（JSON 合法）
+        else if (typeof v === 'number' && !isFinite(v)) v = null; // NaN/Infinity → null（禁非標準值）
+        o[c.id] = v;
+      });
+      return o;
     });
-    const csv = '\uFEFF' + lines.join('\n') + '\n';
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    return JSON.stringify({
+      meta: Object.assign({ row_count: section.rows.length, exported_at: new Date().toISOString(), disclaimer: '僅供研究與教育參考，不構成任何投資建議' }, meta),
+      columns: cols.map(c => ({ id: c.id, label: c.label })),
+      rows: rows,
+    });
+  }
+  // 共用下載：MIME 正確、Blob URL 用畢即釋放、不保留資料副本
+  function downloadText(text, mime, filename){
+    const blob = new Blob([text], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = (opts.filename || 'mklab-stock') + '.csv';
+    a.href = url; a.download = filename;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
+  function exportOne(section, opts, kind){
+    opts = opts || {};
+    const base = opts.filename || 'mklab-stock';
+    if (kind === 'json') {
+      downloadText(buildJSONSection(section, opts.meta || {}),
+        'application/json;charset=utf-8;', base + '.json');
+    } else {
+      downloadText('\uFEFF' + buildCSVSection(section), 'text/csv;charset=utf-8;', base + '.csv');
+    }
+  }
+  // 舊 API 相容：多區塊依序輸出（現行四按鈕皆單區塊 → 輸出純表格，第一列=欄位標題）
+  function exportSections(sections, opts){
+    opts = opts || {};
+    const base = opts.filename || 'mklab-stock';
+    downloadText('\uFEFF' + sections.map(s => buildCSVSection(s)).join(''), 'text/csv;charset=utf-8;', base + '.csv');
+  }
   global.MKLAB.exportSections = exportSections;
+  global.MKLAB.exportOne = exportOne;
+  global.MKLAB.buildCSVSection = buildCSVSection;
+  global.MKLAB.buildJSONSection = buildJSONSection;
 
 
   // 頁面可以註冊「匯出動作」，會自動出現在設定抽屜的「資料匯出」區塊裡
@@ -1049,11 +1058,20 @@
     const em = await MKLAB.data.json('etf-meta').catch(() => null);
     const feeMap = {};
     ((em && em.etfs) || []).forEach(m => { feeMap[m.sym] = m; });
+    // 2026-12-02：ETF 殖利率在 etf-yield.json（yfinance trailing 12m，與 mark/screener 表格同源）
+    // ——stocks.json 的 div 欄對 ETF 一律 null（BWIBBU 不含 ETF），匯出與表格顯示保持一致。
+    let yieldMap = {};
+    try {
+      const yd = await MKLAB.data.json('etf-yield');
+      yieldMap = (yd && yd.yields) || {};
+    } catch (e) { /* 殖利率檔不存在時保持 null，不誤補 */ }
     return {
       stock: rows.filter(r => !isEtf(r)),
       etf: rows.filter(isEtf).map(r => {
         const f = feeMap[r.sym] || {};
+        const y = yieldMap[r.sym] || {};
         return Object.assign({}, r, {
+          div: y.dividend_yield_pct != null ? y.dividend_yield_pct : r.div,
           management_fee: f.management_fee != null ? f.management_fee : null,
           custody_fee: f.custody_fee != null ? f.custody_fee : null,
           total_fee: f.total_fee != null ? f.total_fee : null,
@@ -1063,25 +1081,44 @@
       total: rows.length,
     };
   }
+  // 匯出 meta（JSON 版 metadata；CSV 已無說明行——來源/更新時間改放 JSON meta 與抽屜說明區）
   function twOpts(kind, count, t, extra){
     return {
-      market: '台股 ' + kind,
       filename: 'mklab-stock-TW-' + kind + '-' + TODAY(),
-      dbUpdated: t.asof,
-      dbTotalCount: t.total,
-      dbStockCount: t.stock.length,
-      dbEtfCount: t.etf.length,
-      source: TW_SRC,
-      sourceUrl: TW_SRC_URL,
-      method: kind + ' ' + count + ' 檔；已排除 U 尾期貨型與認購權證' + (extra || ''),
+      meta: {
+        market: '台股 ' + kind,
+        db_updated: t.asof,
+        db_total_count: t.total,
+        db_stock_count: t.stock.length,
+        db_etf_count: t.etf.length,
+        source: TW_SRC,
+        source_url: TW_SRC_URL,
+        method: kind + ' ' + count + ' 檔；已排除 U 尾期貨型與認購權證' + (extra || ''),
+      },
+    };
+  }
+  function usOpts(kind, count, doc){
+    return {
+      filename: 'mklab-stock-US-' + kind + '-' + TODAY(),
+      meta: {
+        market: '美股 ' + kind,
+        db_updated: (doc && doc.meta && doc.meta.as_of) || '未知',
+        source: 'Yahoo Finance（yfinance）；非官方交易所資料；候選池取自 Wikipedia 四大指數成分股',
+        source_url: 'https://finance.yahoo.com/',
+        method: kind + ' ' + count + ' 檔（市值／規模排序取前 30）',
+      },
     };
   }
 
   MKLAB.registerExport('下載台股 CSV（個股）', async function(){
     const t = await twLoad();
-    exportSections([
-      { title: '個股', rows: t.stock, ids: TW_IDS },
-    ], twOpts('個股', t.stock.length, t));
+    exportOne({ title: '個股', rows: t.stock, ids: TW_IDS }, twOpts('個股', t.stock.length, t), 'csv');
+  });
+
+  // CSV 與 JSON 共用同一份 rows 建構（補充條件 1：不得各自 fetch 或建立第二套轉換邏輯）
+  MKLAB.registerExport('下載台股 JSON（個股）', async function(){
+    const t = await twLoad();
+    exportOne({ title: '個股', rows: t.stock, ids: TW_IDS }, twOpts('個股', t.stock.length, t), 'json');
   });
 
   // 台股 ETF 匯出專屬欄集（Ivan 2026-11-28 需求 1/3：ETF 無 PB/ROE/ROA 數據、移除發行人欄）——
@@ -1119,7 +1156,8 @@
     return c;
   })();
 
-  MKLAB.registerExport('下載台股 CSV（ETF）', async function(){
+  // 台股 ETF 匯出列建構（CSV/JSON 按鈕共用同一份 rows——補充條件 1）
+  async function twEtfSection(){
     const t = await twLoad();
     const hold = await MKLAB.data.json('etf-holdings').catch(() => null);
     const H = (hold && hold.holdings) || {};
@@ -1127,9 +1165,7 @@
       const h = H[e.sym];
       const items = (h && h.items) || [];
       const bond = isBondEtf(e.sym);
-      const summary = bond ? '' : items.slice(0, 10).map(it => it[0] + ' ' + it[1] + '(' + (it[2] == null ? '-' : it[2]) + '%)').join('；');
       const row = Object.assign({}, e, {
-        holdings10: bond ? '' : (summary || '-'),
         holdings_src: bond ? '' : (h ? (h.src || '') : ''),
         hold_asof: bond ? '' : (h ? (h.asof || '') : ''),
         hold_total: (h && h.n != null) ? h.n : '',
@@ -1137,51 +1173,57 @@
       });
       for (let i = 0; i < TW_ETF_HOLD_N; i++) {
         const it = (!bond && items[i]) || null;
-        row[`h${i + 1}_rank`] = it ? (i + 1) : '';
-        row[`h${i + 1}_code`] = it ? it[0] : '';
-        row[`h${i + 1}_name`] = it ? it[1] : '';
-        row[`h${i + 1}_w`] = it ? (it[2] == null ? '' : it[2]) : '';
+        row[`h${i + 1}_rank`] = it ? (i + 1) : null;
+        row[`h${i + 1}_code`] = it ? it[0] : null;
+        row[`h${i + 1}_name`] = it ? it[1] : null;
+        row[`h${i + 1}_w`] = it ? (it[2] == null ? null : it[2]) : null;
       }
       return row;
     });
-    exportSections([
-      { title: `ETF（${etfRows.length} 檔）`, rows: etfRows,
-        // 2026-12-02（Ivan 指示）：移除 holdings10（前10大成份股彙總欄）——已有 h1~h10 個別欄位
-        cols: colsFrom(TW_ETF_IDS).concat(TW_ETF_FEE_COLS)
-          .concat([{ id: 'official_url', label: '官方網頁網址' }, { id: 'hold_total', label: '成份股總數' }])
-          .concat(TW_ETF_HOLD_COLS)
-          .concat([{ id: 'holdings_src', label: '成份股資料來源' }, { id: 'hold_asof', label: '持股資料日' }]) },
-    ], twOpts('ETF', etfRows.length, t,
-      `；B 尾債券 ETF 保留基本資料及原始成份股總數，成份股明細留白；其他 ETF 最多保留前${TW_ETF_HOLD_N}筆成份股`));
+    // 2026-12-02（Ivan 指示）：移除 holdings10（前10大成份股彙總欄）——已有 h1~h30 個別欄位
+    const cols = colsFrom(TW_ETF_IDS).concat(TW_ETF_FEE_COLS)
+      .concat([{ id: 'official_url', label: '官方網頁網址' }, { id: 'hold_total', label: '成份股總數' }])
+      .concat(TW_ETF_HOLD_COLS)
+      .concat([{ id: 'holdings_src', label: '成份股資料來源' }, { id: 'hold_asof', label: '持股資料日' }]);
+    return {
+      t: t,
+      section: { title: `ETF（${etfRows.length} 檔）`, rows: etfRows, cols: cols },
+      opts: twOpts('ETF', etfRows.length, t,
+        `；B 尾債券 ETF 保留基本資料及原始成份股總數，成份股明細留白；其他 ETF 最多保留前${TW_ETF_HOLD_N}筆成份股`),
+    };
+  }
+
+  MKLAB.registerExport('下載台股 CSV（ETF）', async function(){
+    const s = await twEtfSection();
+    exportOne(s.section, s.opts, 'csv');
+  });
+  MKLAB.registerExport('下載台股 JSON（ETF）', async function(){
+    const s = await twEtfSection();
+    exportOne(s.section, s.opts, 'json');
   });
 
-  // 美股：個股與 ETF 各自獨立匯出
+  // 美股：個股與 ETF 各自獨立匯出（CSV/JSON 共用同一 rows 與欄集）
   MKLAB.registerExport('下載美股 CSV（個股）', async function(){
     const us = await MKLAB.data.json('us/us-stocks').catch(() => null);
     const rows = (us && us.stocks) || [];
-    exportSections([
-      { title: '個股（市值前30大）', rows: rows, ids: US_STOCK_IDS },
-    ], usOpts('個股', rows.length, us, 'us-stocks'));
+    exportOne({ title: '個股（市值前30大）', rows: rows, ids: US_STOCK_IDS }, usOpts('個股', rows.length, us), 'csv');
+  });
+  MKLAB.registerExport('下載美股 JSON（個股）', async function(){
+    const us = await MKLAB.data.json('us/us-stocks').catch(() => null);
+    const rows = (us && us.stocks) || [];
+    exportOne({ title: '個股（市值前30大）', rows: rows, ids: US_STOCK_IDS }, usOpts('個股', rows.length, us), 'json');
   });
 
   MKLAB.registerExport('下載美股 CSV（ETF）', async function(){
     const ue = await MKLAB.data.json('us/us-etfs').catch(() => null);
     const rows = (ue && ue.etfs) || [];
-    exportSections([
-      { title: 'ETF（規模前30大）', rows: rows, ids: US_ETF_IDS },
-    ], usOpts('ETF', rows.length, ue, 'us-etfs'));
+    exportOne({ title: 'ETF（規模前30大）', rows: rows, ids: US_ETF_IDS }, usOpts('ETF', rows.length, ue), 'csv');
   });
-
-  function usOpts(kind, count, doc){
-    return {
-      market: '美股 ' + kind,
-      filename: 'mklab-stock-US-' + kind + '-' + TODAY(),
-      dbUpdated: (doc && doc.meta && doc.meta.as_of) || '未知',
-      source: 'Yahoo Finance（yfinance）；非官方交易所資料；候選池取自 Wikipedia 四大指數成分股',
-      sourceUrl: 'https://finance.yahoo.com/',
-      method: kind + ' ' + count + ' 檔（市值／規模排序取前 30）',
-    };
-  }
+  MKLAB.registerExport('下載美股 JSON（ETF）', async function(){
+    const ue = await MKLAB.data.json('us/us-etfs').catch(() => null);
+    const rows = (ue && ue.etfs) || [];
+    exportOne({ title: 'ETF（規模前30大）', rows: rows, ids: US_ETF_IDS }, usOpts('ETF', rows.length, ue), 'json');
+  });
 
   global.MKLAB.Drawer = Drawer;
   global.MKLAB.Watch = Watch;
