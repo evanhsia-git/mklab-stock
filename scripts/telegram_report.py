@@ -321,11 +321,10 @@ def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
         if conclusion in ("failure", "cancelled"):
             return True, build_failure_summary(run, token)
         if conclusion == "success":
-            jobs = _get(f"{API}/actions/runs/{run.get('id')}/jobs", token)
-            daily = next((j for j in jobs.get("jobs", [])
-                          if j.get("name") == "daily"), None)
-            if daily and daily.get("conclusion") == "success":
-                return True, build_daily_report(run, token)
+            # 五組整合後 job 名為 tw-stock/tw-etf/us-stock/us-etf/global-market/retry-or-report
+            # （2026-12-02 修復：舊邏輯找名為 "daily" 的 job——五組整合後不存在，成功永遠靜默）
+            # run conclusion=success 即六個 job 全部成功，直接發每日報告
+            return True, build_daily_report(run, token)
         return False, ""
     if key == "qa-gate":
         if conclusion in ("failure", "cancelled"):
