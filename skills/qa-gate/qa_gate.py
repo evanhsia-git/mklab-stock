@@ -333,17 +333,21 @@ def scan_prices_ohlc(root):
                         continue  # OHLC 全 0＝無成交（來源語意），單獨統計不判錯
                     if any(v == 0 for v in (o, h, l, cl)):
                         single_zero += 1  # 單欄 0（如 WBD open=0）——統計，並續走下方邏輯檢查不漏報
-                    dev = 0.0
+                    # 3B-2B-3 P3 修正（Ivan 批准）：五項違反**各自獨立計算**偏差後取 max——
+                    # 原 elif 短路會讓同列較嚴重違反被較輕微者掩蓋（實證：cl<l 0.9% 遮蔽 o>h 50%）。
+                    # 同列仍只計一次（單一最終嚴重度），除零防護保留（基準為 0 → dev=100%）。
+                    devs = []
                     if h < l:
-                        dev = 100.0  # High < Low：結構級邏輯違反
-                    elif cl < l:
-                        dev = (l - cl) / l * 100 if l else 100.0
-                    elif cl > h:
-                        dev = (cl - h) / h * 100 if h else 100.0
-                    elif o < l:
-                        dev = (l - o) / l * 100 if l else 100.0
-                    elif o > h:
-                        dev = (o - h) / h * 100 if h else 100.0
+                        devs.append(100.0)  # High < Low：結構級邏輯違反
+                    if cl < l:
+                        devs.append((l - cl) / l * 100 if l else 100.0)
+                    if cl > h:
+                        devs.append((cl - h) / h * 100 if h else 100.0)
+                    if o < l:
+                        devs.append((l - o) / l * 100 if l else 100.0)
+                    if o > h:
+                        devs.append((o - h) / h * 100 if h else 100.0)
+                    dev = max(devs) if devs else 0.0
                     if dev > 0:
                         rec = {"market": mkt, "symbol": sym, "date": row[0],
                                "open": o, "high": h, "low": l, "close": cl,
