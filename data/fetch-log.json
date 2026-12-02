@@ -1,1 +1,159 @@
-{"mode":"daily","success":true,"error":null,"fetched":1395,"written":0,"skipped":true,"details":{},"end":"2026-12-01 22:40:51","duration_sec":8.9,"start":"2026-12-01 22:40:43","log_lines":["[INFO] Actions 基準日 2026-12-01","[INFO] 公司基本資料取得 1098 檔（股本＋已發行股數，單位：元／股）","[INFO] 資產負債表取得 1088 檔股本（失敗端點 0/6）","[INFO] 股本合併：公司基本資料 1098 ＋ 資產負債表 1088 → 1098 檔","[INFO] trade_date=2026-11-30, TWSE=1395","[INFO] 快照 2026-11-30 與既有最新 history 20261130 相同（同日已抓取），跳過 downstream 重建"],"update_state":{"us-stock-daily":{"last_attempt":"2026-11-28T12:52:56+08:00","status":"succeeded","last_success":"2026-11-28T12:52:56+08:00","period":"2026-11-daily","data_as_of":"2026-11-28"},"global-history":{"last_attempt":"2026-12-01T18:41:13+08:00","status":"succeeded","last_success":"2026-12-01T18:41:13+08:00","period":"2026-12-daily"},"tw-etf-nav":{"last_attempt":"2026-12-01T18:42:33+08:00","status":"succeeded","last_success":"2026-12-01T18:42:33+08:00","period":"2026-12-daily","data_as_of":"2026-12-01"},"tw-etf-holdings":{"period":"2026-12-H1","sources":{"cathay":{"period":"2026-12-H1","status":"succeeded","last_attempt":"2026-12-01T18:44:25+08:00"},"usitc":{"period":"2026-12-H1","status":"succeeded","last_attempt":"2026-12-01T18:44:29+08:00"},"uobam":{"period":"2026-12-H1","status":"succeeded","last_attempt":"2026-12-01T18:44:38+08:00"},"ftft":{"period":"2026-12-H1","status":"succeeded","last_attempt":"2026-12-01T18:45:28+08:00"},"active":{"period":"2026-12-H1","status":"succeeded","last_attempt":"2026-12-01T18:48:15+08:00"}},"status":"succeeded","last_attempt":"2026-12-01T18:48:15+08:00","last_success":"2026-12-01T18:48:15+08:00","data_as_of":"2026-11-05"},"tw-stock-daily":{"last_attempt":"2026-12-01T22:41:36+08:00","status":"stale","last_success":"2026-11-28T03:16:48+08:00","period":"2026-11-daily","data_as_of":"2026-11-30","stale_reason":"資料日期 2026-11-30 < 應有交易日 2026-12-01（行情來源未提供該日資料；舊資料不得冒充新資料）"},"global-indices":{"last_attempt":"2026-12-01T18:41:12+08:00","status":"succeeded","last_success":"2026-12-01T18:41:12+08:00","period":"2026-12-daily","data_as_of":"2026-12-01"},"tw-stock-roe":{"last_attempt":"2026-12-01T18:38:09+08:00","status":"succeeded","last_success":"2026-12-01T18:38:09+08:00","period":"2026-12-W49"},"tw-stock-fundamentals":{"last_attempt":"2026-12-01T18:39:22+08:00","status":"succeeded","last_success":"2026-12-01T18:39:22+08:00","period":"2026-12-monthly"},"tw-etf-meta":{"last_attempt":"2026-12-01T18:48:31+08:00","status":"succeeded","last_success":"2026-12-01T18:48:31+08:00","period":"2026-12-W49","data_as_of":"2026-12-01"},"tw-etf-qa":{"last_attempt":"2026-12-01T18:48:31+08:00","status":"succeeded","last_success":"2026-12-01T18:48:31+08:00","period":"2026-12-W49"},"us-etf-daily":{"last_attempt":"2026-12-01T18:28:21+08:00","status":"succeeded","last_success":"2026-12-01T18:28:21+08:00","period":"2026-12-daily","data_as_of":"2026-12-01"},"us-etf-holdings":{"last_attempt":"2026-12-01T18:28:21+08:00","status":"succeeded","last_success":"2026-12-01T18:28:21+08:00","period":"2026-12-monthly","data_as_of":"2026-11"}}}
+{
+  "mode": "daily",
+  "success": true,
+  "error": null,
+  "fetched": 1397,
+  "written": 1452,
+  "skipped": false,
+  "details": {
+    "excluded_other": 57,
+    "snapshot_categories": {
+      "上市個股": 1088,
+      "上市ETF": 246,
+      "上櫃ETF": 118,
+      "上櫃個股": 0
+    },
+    "snapshot_verification": "PARTIAL",
+    "schema_version": "1.0.0",
+    "trade_date": "2026-12-01",
+    "history_file": "20261201.json",
+    "sources": {
+      "TWSE": 1334,
+      "TPEX": 118
+    }
+  },
+  "end": "2026-12-02 12:15:11",
+  "duration_sec": 139.5,
+  "start": "2026-12-02 12:12:52",
+  "log_lines": [
+    "[INFO] Actions 基準日 2026-12-02",
+    "[INFO] 公司基本資料取得 1098 檔（股本＋已發行股數，單位：元／股）",
+    "[INFO] 資產負債表取得 1088 檔股本（失敗端點 0/6）",
+    "[INFO] 股本合併：公司基本資料 1098 ＋ 資產負債表 1088 → 1098 檔",
+    "[INFO] trade_date=2026-12-01, TWSE=1397",
+    "[INFO] ETF 發行張數載入 396 檔",
+    "[INFO] ETF 官方淨資產載入 370 檔",
+    "[WARN] 下載失敗（第 1/5 次）https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes?l=zh-tw: <urlopen error [Errno 104] Connection reset by peer>",
+    "[INFO] TPEX 每日收盤取得 13704 筆原始資料",
+    "[INFO] TPEX 候選筆數（僅 ETF，原始 13704 筆）: 118",
+    "[WARN] 下載失敗（第 1/5 次）https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_pe_ratio?l=zh-tw: Expecting value: line 1 column 1 (char 0)",
+    "[WARN] 下載失敗（第 2/5 次）https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_pe_ratio?l=zh-tw: Expecting value: line 1 column 1 (char 0)",
+    "[WARN] 下載失敗（第 3/5 次）https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_pe_ratio?l=zh-tw: Expecting value: line 1 column 1 (char 0)",
+    "[WARN] 下載失敗（第 4/5 次）https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_pe_ratio?l=zh-tw: Expecting value: line 1 column 1 (char 0)",
+    "[WARN] 下載失敗（第 5/5 次）https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_pe_ratio?l=zh-tw: Expecting value: line 1 column 1 (char 0)",
+    "[WARN] TPEX BWIBBU 抓取失敗（沿用前次 PE/PB/殖利率，不中斷）：Expecting value: line 1 column 1 (char 0)",
+    "[INFO] 排除其他證券（特別股／DR／受益證券／ETN／權證等）: 57 筆",
+    "[WARN] 2026-12-01 快照警告：較前日新增 120 檔（例 ['00411A', '006201', '00679B', '00687B', '00687C']）——新上市或母體擴充",
+    "[INFO] 完成 → data/ (stocks=1452, history=2026-12-01, TWSE=1334)"
+  ],
+  "update_state": {
+    "us-stock-daily": {
+      "last_attempt": "2026-11-28T12:52:56+08:00",
+      "status": "succeeded",
+      "last_success": "2026-11-28T12:52:56+08:00",
+      "period": "2026-11-daily",
+      "data_as_of": "2026-11-28"
+    },
+    "global-history": {
+      "last_attempt": "2026-12-01T18:41:13+08:00",
+      "status": "succeeded",
+      "last_success": "2026-12-01T18:41:13+08:00",
+      "period": "2026-12-daily"
+    },
+    "tw-etf-nav": {
+      "last_attempt": "2026-12-01T18:42:33+08:00",
+      "status": "succeeded",
+      "last_success": "2026-12-01T18:42:33+08:00",
+      "period": "2026-12-daily",
+      "data_as_of": "2026-12-01"
+    },
+    "tw-etf-holdings": {
+      "period": "2026-12-H1",
+      "sources": {
+        "cathay": {
+          "period": "2026-12-H1",
+          "status": "succeeded",
+          "last_attempt": "2026-12-01T18:44:25+08:00"
+        },
+        "usitc": {
+          "period": "2026-12-H1",
+          "status": "succeeded",
+          "last_attempt": "2026-12-01T18:44:29+08:00"
+        },
+        "uobam": {
+          "period": "2026-12-H1",
+          "status": "succeeded",
+          "last_attempt": "2026-12-01T18:44:38+08:00"
+        },
+        "ftft": {
+          "period": "2026-12-H1",
+          "status": "succeeded",
+          "last_attempt": "2026-12-01T18:45:28+08:00"
+        },
+        "active": {
+          "period": "2026-12-H1",
+          "status": "succeeded",
+          "last_attempt": "2026-12-01T18:48:15+08:00"
+        }
+      },
+      "status": "succeeded",
+      "last_attempt": "2026-12-01T18:48:15+08:00",
+      "last_success": "2026-12-01T18:48:15+08:00",
+      "data_as_of": "2026-11-05"
+    },
+    "tw-stock-daily": {
+      "last_attempt": "2026-12-01T22:41:36+08:00",
+      "status": "stale",
+      "last_success": "2026-11-28T03:16:48+08:00",
+      "period": "2026-11-daily",
+      "data_as_of": "2026-11-30",
+      "stale_reason": "資料日期 2026-11-30 < 應有交易日 2026-12-01（行情來源未提供該日資料；舊資料不得冒充新資料）"
+    },
+    "global-indices": {
+      "last_attempt": "2026-12-01T18:41:12+08:00",
+      "status": "succeeded",
+      "last_success": "2026-12-01T18:41:12+08:00",
+      "period": "2026-12-daily",
+      "data_as_of": "2026-12-01"
+    },
+    "tw-stock-roe": {
+      "last_attempt": "2026-12-01T18:38:09+08:00",
+      "status": "succeeded",
+      "last_success": "2026-12-01T18:38:09+08:00",
+      "period": "2026-12-W49"
+    },
+    "tw-stock-fundamentals": {
+      "last_attempt": "2026-12-01T18:39:22+08:00",
+      "status": "succeeded",
+      "last_success": "2026-12-01T18:39:22+08:00",
+      "period": "2026-12-monthly"
+    },
+    "tw-etf-meta": {
+      "last_attempt": "2026-12-01T18:48:31+08:00",
+      "status": "succeeded",
+      "last_success": "2026-12-01T18:48:31+08:00",
+      "period": "2026-12-W49",
+      "data_as_of": "2026-12-01"
+    },
+    "tw-etf-qa": {
+      "last_attempt": "2026-12-01T18:48:31+08:00",
+      "status": "succeeded",
+      "last_success": "2026-12-01T18:48:31+08:00",
+      "period": "2026-12-W49"
+    },
+    "us-etf-daily": {
+      "last_attempt": "2026-12-01T18:28:21+08:00",
+      "status": "succeeded",
+      "last_success": "2026-12-01T18:28:21+08:00",
+      "period": "2026-12-daily",
+      "data_as_of": "2026-12-01"
+    },
+    "us-etf-holdings": {
+      "last_attempt": "2026-12-01T18:28:21+08:00",
+      "status": "succeeded",
+      "last_success": "2026-12-01T18:28:21+08:00",
+      "period": "2026-12-monthly",
+      "data_as_of": "2026-11"
+    }
+  }
+}

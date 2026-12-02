@@ -1004,6 +1004,12 @@ def run_daily():
     # 排除 U 尾代號（期貨型 ETF 與認購權證 7xxxxU），依使用者要求，資料庫與 CSV 都不納入
     stocks = [s for s in stocks if not str(s.get("sym", "")).endswith("U")]
     meta["count"] = len(stocks)
+    # U 尾排除後重算 sources（2026-12-01 教訓：sources 統計自排除前的 all_stocks，
+    # 排除 6 檔 U 尾後 meta.sources 與實際陣列不一致 → QA「meta 統計與實際一致」ERROR）
+    sources = {"TWSE": 0, "TPEX": 0}
+    for s in stocks:
+        sources[s.get("source")] = sources.get(s.get("source"), 0) + 1
+    meta["sources"] = sources
     meta["note"] = meta["note"] + "；已排除 U 尾代號（期貨型 ETF / 認購權證）"
 
     # 揭露各 price_asof 的筆數：一眼看出有沒有把別天的價格混進這個快照
