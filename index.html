@@ -372,11 +372,22 @@
         } catch (e) {
           console.warn('[Market] etf-classified 載入失敗（不影響 ETF 排行，分類篩選暫不可用）:', e);
         }
+        // 2026-12-02（Ivan 批准）：殖利率欄解鎖——資料源 data/etf-yield.json（yfinance trailing 12m，
+        // 由 tw-etf 每日班更新；槓桿/反向 ETF 不配息，缺值顯示 '-'）
+        let yieldMap = {};
+        try {
+          const yDoc = await MKLAB.data.json('etf-yield');
+          yieldMap = (yDoc && yDoc.yields) || {};
+        } catch (e) {
+          console.warn('[Market] etf-yield 載入失敗（殖利率欄暫顯示 -）:', e);
+        }
 
         etfAllRows = metaList.map(m => {
           const live = priceMap[m.sym] || {};
+          const y = yieldMap[m.sym] || {};
           return Object.assign({}, m, {
-            price: live.price, chg: live.chg, chg_1m: live.chg_1m, chg_1y: live.chg_1y, pos52w_level: live.pos52w_level, div: live.div,
+            price: live.price, chg: live.chg, chg_1m: live.chg_1m, chg_1y: live.chg_1y, pos52w_level: live.pos52w_level,
+            div: y.dividend_yield_pct != null ? y.dividend_yield_pct : null,
             categories: catMap[m.sym] || [],
           });
         });

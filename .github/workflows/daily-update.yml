@@ -253,6 +253,7 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-etf-nav')
         run: |
           python skills/data/fetch_etf_nav.py
+          python skills/data/fetch_etf_yield.py
           python scripts/update_state.py record tw-etf-nav --status succeeded
       - name: 投信持股半月制（本期已成功來源跳過；只補失敗與未跑；全部失敗才擋 job）
         if: contains(env.RAN_TASKS, 'tw-etf-holdings')
