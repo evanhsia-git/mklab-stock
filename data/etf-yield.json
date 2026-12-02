@@ -3,8 +3,8 @@
     "as_of": "2026-12-02",
     "source": "yfinance dividendYield (trailing 12m 口徑)",
     "count": 364,
-    "covered": 296,
-    "coverage_pct": 81.3,
+    "covered": 301,
+    "coverage_pct": 82.7,
     "note": "台股 ETF 近 12 個月配息率（trailing），由 yfinance 逐檔抓取；抓不到的檔不補 0。"
   },
   "yields": {
@@ -64,6 +64,10 @@
       "dividend_yield_pct": 3.42,
       "as_of": "2026-12-02"
     },
+    "00625K": {
+      "dividend_yield_pct": 0.0,
+      "as_of": "2026-12-02"
+    },
     "00631L": {
       "dividend_yield_pct": 0.0,
       "as_of": "2026-12-02"
@@ -81,6 +85,10 @@
       "as_of": "2026-12-02"
     },
     "00636": {
+      "dividend_yield_pct": 0.0,
+      "as_of": "2026-12-02"
+    },
+    "00636K": {
       "dividend_yield_pct": 0.0,
       "as_of": "2026-12-02"
     },
@@ -105,6 +113,10 @@
       "as_of": "2026-12-02"
     },
     "00643": {
+      "dividend_yield_pct": 0.0,
+      "as_of": "2026-12-02"
+    },
+    "00643K": {
       "dividend_yield_pct": 0.0,
       "as_of": "2026-12-02"
     },
@@ -156,6 +168,10 @@
       "dividend_yield_pct": 0.0,
       "as_of": "2026-12-02"
     },
+    "00657K": {
+      "dividend_yield_pct": 0.0,
+      "as_of": "2026-12-02"
+    },
     "00660": {
       "dividend_yield_pct": 0.0,
       "as_of": "2026-12-02"
@@ -185,6 +201,10 @@
       "as_of": "2026-12-02"
     },
     "00668": {
+      "dividend_yield_pct": 0.0,
+      "as_of": "2026-12-02"
+    },
+    "00668K": {
       "dividend_yield_pct": 0.0,
       "as_of": "2026-12-02"
     },
@@ -681,7 +701,7 @@
       "as_of": "2026-12-02"
     },
     "00972": {
-      "dividend_yield_pct": 2.15,
+      "dividend_yield_pct": 4.33,
       "as_of": "2026-12-02"
     },
     "009800": {
