@@ -38,7 +38,7 @@ def main():
             hold = json.load(f).get("holdings", {})
     fees = load_fees()
 
-    n_custody = n_hdate = n_hcount = 0
+    n_custody = n_mgmt = n_total = n_hdate = n_hcount = 0
     for r in stocks:
         if r.get("security_type") != "etf":
             continue
@@ -54,6 +54,21 @@ def main():
                 r["custody_fee"] = cust
                 r["custody_fee_src"] = fr.get("note", "moneydj") or "moneydj"
                 n_custody += 1
+        # 1b) 經理費（MoneyDJ 實抓 moneydj_mgmt；2026-12-02 Ivan 確認採用）——
+        # 11-24 瘦身斷鏈後管線缺補回邏輯，screener 退回 AUM 階梯推算值（舊模型）。已有值不覆蓋。
+        if fr and r.get("management_fee") is None:
+            try:
+                mgmt = float(fr.get("moneydj_mgmt") or "") if fr.get("moneydj_mgmt") not in ("", None) else None
+            except ValueError:
+                mgmt = None
+            if mgmt is not None:
+                r["management_fee"] = mgmt
+                r["management_fee_src"] = "moneydj"
+                n_mgmt += 1
+        # 1c) 合計費率＝經理費＋保管費（兩者皆有值且 total 缺值時重算；定義明確、不沿用含「其他費用」的 moneydj_total）
+        if r.get("total_fee") is None and r.get("management_fee") is not None and r.get("custody_fee") is not None:
+            r["total_fee"] = round(r["management_fee"] + r["custody_fee"], 4)
+            n_total += 1
         # 2/3) 持股基準日與總數（每日隨 etf-holdings 更新——直接覆寫為最新值）
         # 誠實語義：holdings_total_count 只認官方完整清單的 n。CMoney/YFinance 來源的
         # n 是「前 10 大樣本數」（例 0050 n=10 但實際持股上百檔），填進 total_count 會誤導。
@@ -78,7 +93,7 @@ def main():
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, STOCKS)
-    print(f"[integrate_etf_extras] 保管費 +{n_custody}、holdings_date 更新 {n_hdate}、holdings_total_count 更新 {n_hcount}")
+    print(f"[integrate_etf_extras] 經理費 +{n_mgmt}、保管費 +{n_custody}、合計費率 +{n_total}、holdings_date 更新 {n_hdate}、holdings_total_count 更新 {n_hcount}")
     return 0
 
 

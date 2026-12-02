@@ -75,9 +75,10 @@ const twEtfRows = all.filter(isEtf).map(e => {
   const y = yieldMap[e.sym] || {};
   const row = Object.assign({}, e, {
     div: y.dividend_yield_pct != null ? y.dividend_yield_pct : e.div,
-    management_fee: f.management_fee != null ? f.management_fee : null,
-    custody_fee: f.custody_fee != null ? f.custody_fee : null,
-    total_fee: f.total_fee != null ? f.total_fee : null,
+    // 費用權威階梯：stocks.json（MoneyDJ 實抓）優先，缺值退回 etf-meta 階梯推算
+    management_fee: e.management_fee != null ? e.management_fee : (f.management_fee != null ? f.management_fee : null),
+    custody_fee: e.custody_fee != null ? e.custody_fee : (f.custody_fee != null ? f.custody_fee : null),
+    total_fee: e.total_fee != null ? e.total_fee : (f.total_fee != null ? f.total_fee : null),
     holdings_src: bond ? '' : (h.src || ''),
     hold_asof: bond ? '' : (h.asof || ''),
     hold_total: (h.n != null) ? h.n : '',

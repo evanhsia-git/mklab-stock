@@ -1070,11 +1070,13 @@
       etf: rows.filter(isEtf).map(r => {
         const f = feeMap[r.sym] || {};
         const y = yieldMap[r.sym] || {};
+        // 費用權威階梯：stocks.json（MoneyDJ 實抓，integrate_etf_extras 每日回填）優先，
+        // 缺值退回 etf-meta 的 AUM 階梯推算值（2026-12-02 經理費斷鏈修復後 stocks 已有值）
         return Object.assign({}, r, {
           div: y.dividend_yield_pct != null ? y.dividend_yield_pct : r.div,
-          management_fee: f.management_fee != null ? f.management_fee : null,
-          custody_fee: f.custody_fee != null ? f.custody_fee : null,
-          total_fee: f.total_fee != null ? f.total_fee : null,
+          management_fee: r.management_fee != null ? r.management_fee : (f.management_fee != null ? f.management_fee : null),
+          custody_fee: r.custody_fee != null ? r.custody_fee : (f.custody_fee != null ? f.custody_fee : null),
+          total_fee: r.total_fee != null ? r.total_fee : (f.total_fee != null ? f.total_fee : null),
         });
       }),
       asof: (meta && meta.meta && meta.meta.as_of) || '未知',
