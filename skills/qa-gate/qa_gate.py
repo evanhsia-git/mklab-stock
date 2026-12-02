@@ -293,6 +293,69 @@ def _ca_explains_move(ca, chg):
     return abs(factor * ratio - 1.0) <= 0.10
 
 
+def scan_prices_ohlc(root):
+    """Phase 3B-2B-3：掃描 data/prices/{tw,us}/*.json 的 OHLC 邏輯（純唯讀、可單元測試）。
+
+    檢查：High>=Low、Low<=Close<=High、Low<=Open<=High（四項完整，不只 Close）。
+    分類語意（不得把異常改成 0/null，也不得把 0 改成 null）：
+    - OHLC 全 0＝「無成交（來源語意）」→ 單獨統計（allzero），不判定為錯誤也不判停牌
+    - 單一欄位為 0 → 統計（single_zero），且**續走邏輯檢查不漏報**（如 WBD open=0 < low）
+    - 含 null 的列＝停牌/未交易（合法）→ 跳過；null 不得轉 0
+    - 非數字/列結構不足/檔案解析失敗 → structural（結構錯誤，交由 Schema 層）
+    - 邏輯違反偏差 <1% → micro 計數（INFO）；>=1% → macro 明細（WARNING）
+    回傳 dict：total, macro(list of dict), structural(list of str), micro, allzero, single_zero
+    """
+    def _num(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and v not in (float("inf"), float("-inf"))
+
+    macro, structural = [], []
+    micro = allzero = single_zero = total = 0
+    for mkt in ("tw", "us"):
+        for fp in sorted(glob.glob(os.path.join(root, "data", "prices", mkt, "*.json"))):
+            try:
+                doc = json.load(open(fp, encoding="utf-8"))
+            except (OSError, ValueError) as e:
+                structural.append(f"{mkt}/{os.path.basename(fp)}: 解析失敗 {e}")
+                continue
+            for sym, rows in (doc.get("stocks") or {}).items():
+                for row in rows:
+                    total += 1
+                    if not isinstance(row, list) or len(row) < 5:
+                        structural.append(f"{mkt}/{sym}@{row[0] if isinstance(row, list) and row else '?'}: 列結構不足")
+                        continue
+                    o, h, l, cl = row[1], row[2], row[3], row[4]
+                    if not all(_num(v) for v in (o, h, l, cl)):
+                        if any(v is not None and not _num(v) for v in (o, h, l, cl)):
+                            structural.append(f"{mkt}/{sym}@{row[0]}: 非數字值 {(o, h, l, cl)}")
+                        continue  # 含 null 的列＝停牌/未交易，屬合法狀態
+                    if o == 0 and h == 0 and l == 0 and cl == 0:
+                        allzero += 1
+                        continue  # OHLC 全 0＝無成交（來源語意），單獨統計不判錯
+                    if any(v == 0 for v in (o, h, l, cl)):
+                        single_zero += 1  # 單欄 0（如 WBD open=0）——統計，並續走下方邏輯檢查不漏報
+                    dev = 0.0
+                    if h < l:
+                        dev = 100.0  # High < Low：結構級邏輯違反
+                    elif cl < l:
+                        dev = (l - cl) / l * 100 if l else 100.0
+                    elif cl > h:
+                        dev = (cl - h) / h * 100 if h else 100.0
+                    elif o < l:
+                        dev = (l - o) / l * 100 if l else 100.0
+                    elif o > h:
+                        dev = (o - h) / h * 100 if h else 100.0
+                    if dev > 0:
+                        rec = {"market": mkt, "symbol": sym, "date": row[0],
+                               "open": o, "high": h, "low": l, "close": cl,
+                               "dev_pct": round(dev, 2)}
+                        if dev >= 1.0:
+                            macro.append(rec)
+                        else:
+                            micro += 1
+    return {"total": total, "macro": macro, "structural": structural,
+            "micro": micro, "allzero": allzero, "single_zero": single_zero}
+
+
 def add(c: Check):
     global errors, warnings
     # 重複 name 視為湊數（報告完整性契約）：立即失敗，不產出報告。
@@ -496,6 +559,32 @@ def run(json_path=None):
             c.ok(f"{checked} 檔有效 OHLC 全部合理")
     except Exception as e:
         c.error(f"檢查失敗: {e}", "", stocks_path)
+    add(c)
+
+    # Phase 3B-2B-3：年度價格 JSON OHLC 邏輯檢查（data/prices/）——
+    # 3B-2B-2 稽核實證 67 筆異常全數通過現行 Gate（Schema 只驗型別不驗邏輯，
+    # 舊 OHLC 檢查只掃 stocks.json 當日快照）。分級：偏差 ≥1% → WARNING（列出明細、
+    # 不阻擋——009828 實證大幅違反也可能是合法的快照/定稿差異）；<1% → 統計於 PASS
+    # detail（INFO 語意）；OHLC 全 0＝「無成交（來源語意）」單獨統計不判錯；null 列
+    # 合法跳過；非數字/列結構不足屬結構錯誤 → ERROR（交由 Schema 層修復）。
+    # 本檢查為唯讀統計，不得補值、不得改寫資料。
+    c = Check("Data", "年度 JSON OHLC 邏輯（prices/，≥1% 偏差 WARNING）")
+    try:
+        res = scan_prices_ohlc(ROOT)
+        if res["structural"]:
+            c.error(f"結構錯誤 {len(res['structural'])} 處: {res['structural'][:5]}",
+                    "依 Schema 與既有 QA 規則修復來源資料", "data/prices/")
+        elif res["macro"]:
+            det = "; ".join(f"{r['market']}/{r['symbol']}@{r['date']} C={r['close']} L={r['low']} H={r['high']} O={r['open']} ({r['dev_pct']}%)"
+                            for r in res["macro"][:8])
+            c.warn(f"OHLC 邏輯違反 ≥1% 共 {len(res['macro'])} 筆（另有微小超界 {res['micro']} 筆 <1%、全 0 {res['allzero']} 列＝無成交語意、"
+                   f"單欄 0 {res['single_zero']} 列；共掃 {res['total']} 列）: {det}",
+                   "逐筆以來源定稿檔對照；修復須人工授權（定稿對照＋記錄），不得自行補值", "data/prices/")
+        else:
+            c.ok(f"{res['total']} 列 OHLC 邏輯全合理（微小超界 {res['micro']} 筆 <1% 保留統計、全 0 {res['allzero']} 列＝無成交、"
+                 f"單欄 0 {res['single_zero']} 列）")
+    except Exception as e:
+        c.error(f"檢查失敗: {e}", "檢查 qa_gate.py", "skills/qa-gate/qa_gate.py")
     add(c)
 
     # P0-6：真正的異常漲跌檢查（舊版直接回報「無異常波動」，未做任何計算）。
