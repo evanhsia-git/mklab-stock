@@ -1,17 +1,10 @@
 {
   "meta": {
-    "as_of": "2026-12-01",
+    "as_of": "2026-12-02",
     "rules_version": "4.0.0",
     "count": 364,
-    "excluded_count": 6,
-    "excluded_syms": [
-      "00635U",
-      "00642U",
-      "00682U",
-      "00693U",
-      "00738U",
-      "00763U"
-    ],
+    "excluded_count": 0,
+    "excluded_syms": [],
     "category_counts": {
       "active": 39,
       "dividend_high": 33,
