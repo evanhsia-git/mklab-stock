@@ -1029,7 +1029,8 @@ def run_daily():
     else:
         with open(os.path.join(OUT, "stocks.json"), "w", encoding="utf-8") as f:
             json.dump({"meta": _sanitize_nan(meta),
-                       "stocks": _strip_row_nulls(_sanitize_nan(stocks))}, f, ensure_ascii=False)
+                       "stocks": _strip_row_nulls(_sanitize_nan(stocks))}, f,
+                      ensure_ascii=False, separators=(",", ":"))
 
     # 當日 history 切片（收盤價 + PE/PB/殖利率）
     # 只納入價格日期等於快照日期的記錄：一份 dated snapshot 不可以混進別天的價格。
@@ -1075,7 +1076,8 @@ def run_daily():
         else:
             with open(hpath, "w", encoding="utf-8") as f:
                 json.dump(_sanitize_nan({"trade_date": trade_date, "schema_version": SCHEMA_VERSION,
-                           "count": len(hist), "stocks": hist}), f, ensure_ascii=False)
+                           "count": len(hist), "stocks": hist}), f,
+                          ensure_ascii=False, separators=(",", ":"))
 
     # industry.json：若已有則保留（不覆寫，避免每天清空）
     ind_path = os.path.join(OUT, "industry.json")
@@ -1083,7 +1085,7 @@ def run_daily():
         ind_out = [{"nm": nm, "chg": 0.0, "cnt": 0, "top": 0.0} for nm in codes.values()]
         with open(ind_path, "w", encoding="utf-8") as f:
             json.dump({"meta": {**meta, "count": len(ind_out)},
-                       "industry": ind_out}, f, ensure_ascii=False)
+                       "industry": ind_out}, f, ensure_ascii=False, separators=(",", ":"))
 
     LOG.stats["details"]["schema_version"] = SCHEMA_VERSION
 
@@ -1133,7 +1135,7 @@ def run_weekly():
     data["meta"]["roe_source"] = "yfinance (免 key, 每週六更新, 備用)"
     recompute_meta(data)  # 寫入前重算 meta，避免 sources / count 與陣列不一致
     with open(p, "w", encoding="utf-8") as f:
-        json.dump({"meta": _sanitize_nan(data.get("meta") or {}), "stocks": _strip_row_nulls(_sanitize_nan(data.get("stocks") or []))}, f, ensure_ascii=False)
+        json.dump({"meta": _sanitize_nan(data.get("meta") or {}), "stocks": _strip_row_nulls(_sanitize_nan(data.get("stocks") or []))}, f, ensure_ascii=False, separators=(",", ":"))
     LOG.stats["written"] = len(roe_map)
     LOG.stats["details"]["roe_updated"] = len(roe_map)
     LOG.info(f"ROE/ROA 補齊 {len(roe_map)} 檔（備用來源）")
