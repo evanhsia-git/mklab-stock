@@ -215,7 +215,9 @@ def main():
         print("兩邊都沒有資料，中止不覆寫", file=sys.stderr)
         return 2
 
-    etfs = twse + tpex
+    # U 尾排除（2026-12-02 Ivan 指示）：00635U/00642U/00682U/00693U/00738U/00763U 為期貨型 ETF，
+    # 與 fetch_data.py 的 U 尾排除一致——本站不收，官方清單雖含亦不入 etf-meta.json
+    etfs = [r for r in (twse + tpex) if not str(r.get("sym", "")).endswith("U")]
     # 2026-11-17：依 AUM 階梯計算經理費/保管費/合計費率
     for r in etfs:
         mgmt, cust, total = compute_etf_fees(r.get("net_assets_100m"))

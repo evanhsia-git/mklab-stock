@@ -812,3 +812,27 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
             add("WARNING", "ETF_HOLDING_DUP_MULTI",
                 f"代碼重複但名稱不同（債券多券種/多市場）：{len(dup_diff)} 處，例 {dup_diff[:5]}")
     return issues
+
+# 2026-12-02（Ivan 指示）：新掛牌標的的資料寬限期。
+# 掛牌日起 3 天內，快照/kline/報酬等來源尚未涵蓋屬正常（分類建檔/首根K棒/官方收錄都有延遲），
+# 覆蓋率類檢查應豁免；滿 3 天仍缺才視為異常報錯，避免新掛牌當日讓 Actions 紅燈。
+LISTING_GRACE_DAYS = 3
+
+
+def listing_date_eligible(listing_date, today=None, grace_days=LISTING_GRACE_DAYS):
+    """回傳 True=該標的已過寬限期，資料檢查應要求其資料存在。
+    listing_date 為 None/未知 → 視為已過寬限（要求資料，保守）。
+    today 可傳 date 或 ISO 字串（呼叫端如 tests 傳 date.today().isoformat()）。"""
+    import datetime as _dt
+    try:
+        ld = _dt.date.fromisoformat(str(listing_date)[:10])
+    except (TypeError, ValueError):
+        return True
+    if today is None:
+        today = _dt.date.today()
+    elif isinstance(today, str):
+        try:
+            today = _dt.date.fromisoformat(today[:10])
+        except (TypeError, ValueError):
+            today = _dt.date.today()
+    return (today - ld).days >= grace_days

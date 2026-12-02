@@ -723,10 +723,12 @@ import os as _os
 # 收緊為「昨天以前掛牌才要求」；當天掛牌的明天 kline 班自然納入
 import datetime as _dt_mod
 _today = _dt_mod.date.today().isoformat()
-kl_missing=[x['sym'] for x in S
-            if str(x.get('listing_date') or '9999-99-99')[:10] < _today
-            and not _os.path.exists(f"data/kline/{x['sym']}.json")]
-check("個股 K 線檔覆蓋所有已上市股票（未上市豁免）", len(kl_missing)==0, f"缺 {len(kl_missing)} 檔")
+# 2026-12-02（Ivan 指示）：掛牌日起 3 天寬限期（data_rules.LISTING_GRACE_DAYS）——
+# 新掛牌標的的快照/kline/官方收錄都有延遲，3 天內不應讓 Actions 紅燈；滿 3 天仍缺才報錯。
+_kl_eligible = [x for x in S if _dr.listing_date_eligible(x.get('listing_date'), _today)]
+kl_missing = [x['sym'] for x in _kl_eligible
+              if not _os.path.exists(f"data/kline/{x['sym']}.json")]
+check("個股 K 線檔覆蓋所有已上市股票（未上市＋掛牌 3 天內豁免）", len(kl_missing)==0, f"缺 {len(kl_missing)} 檔")
 bad_last=[]
 for x in S[:200]:
     pth=f"data/kline/{x['sym']}.json"
