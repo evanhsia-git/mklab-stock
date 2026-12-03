@@ -8,7 +8,7 @@
 - 只對已登錄個別基金規則的 ETF 計算；不得把 0050 規則套用到其他 ETF。
 - 級距採邊際累進計算，各級距金額分別乘上該級距費率後加總。
 - 未登錄規則、缺少 AUM，一律回傳 null，不以預設費率補值。
-- 0050 規則依使用者提供內容建檔，fee_verified 保持 pending，直到完成官方文件逐項核對。
+- 僅登錄已由官方來源確認的個別規則；新增 ETF 前必須保存可追溯來源。
 """
 from decimal import Decimal, InvalidOperation
 
