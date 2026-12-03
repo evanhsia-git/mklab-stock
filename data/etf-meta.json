@@ -25,7 +25,7 @@
       "TWSE ETF 官方 CSV 自動抓取 246 檔",
       "TPEx ETF 官方 API 自動抓取 118 檔"
     ],
-    "official_product_url_source": "364/364 檔均有官方網址：TWSE 243 檔證交所個別商品頁、3 檔投信個別商品頁、TPEx 118 檔櫃買中心官方 API issuerLink 投信官網入口。"
+    "official_product_url_source": "364/364 檔均有官方網址：TWSE 241 檔證交所個別商品頁、5 檔投信個別商品頁、TPEx 118 檔櫃買中心官方 API issuerLink 投信官網入口。"
   },
   "etfs": [
     {
