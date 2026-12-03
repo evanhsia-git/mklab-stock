@@ -175,6 +175,33 @@ class ValidateSnapshotRules(unittest.TestCase):
         self.assertIn("US_DIV_UNIT", self._codes(dr.validate_snapshot({"stocks": []}, us, None)))
 
 
+class EtfIssuerMetadataSource(unittest.TestCase):
+    """ETF 發行商欄位以 etf-meta.json 為權威來源，不要求重複寫入 stocks.json。"""
+
+    @staticmethod
+    def _codes(issues):
+        return {i["code"] for i in issues}
+
+    def test_stock_snapshot_without_issuer_uses_etf_meta(self):
+        stocks = {"stocks": [{"sym": "0050", "security_type": "etf"}]}
+        meta = {"etfs": [{"sym": "0050", "issuer": "元大投信"}]}
+        issues = dr.validate_snapshot(stocks, etf_meta_doc=meta)
+        self.assertNotIn("ETF_ISSUER_MISSING", self._codes(issues))
+        self.assertNotIn("ETF_META_UNAVAILABLE", self._codes(issues))
+
+    def test_missing_issuer_in_authoritative_etf_meta_is_warning(self):
+        stocks = {"stocks": [{"sym": "0050", "security_type": "etf"}]}
+        meta = {"etfs": [{"sym": "0050", "issuer": ""}]}
+        issues = dr.validate_snapshot(stocks, etf_meta_doc=meta)
+        self.assertIn("ETF_ISSUER_MISSING", self._codes(issues))
+        self.assertNotIn("ERROR", {i["level"] for i in issues})
+
+    def test_missing_etf_meta_is_explicit_warning(self):
+        stocks = {"stocks": [{"sym": "0050", "security_type": "etf"}]}
+        issues = dr.validate_snapshot(stocks)
+        self.assertIn("ETF_META_UNAVAILABLE", self._codes(issues))
+
+
 class RealSnapshotRegression(unittest.TestCase):
     """用 repo 內真實快照驗證：修正前一定有錯；套用確定性修正後，美股單位錯誤必須消失。
 
