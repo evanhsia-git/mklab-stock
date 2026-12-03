@@ -41,8 +41,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00401A",
@@ -58,8 +57,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00402A",
@@ -75,8 +73,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00403A",
@@ -92,8 +89,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00404A",
@@ -109,8 +105,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00405A",
@@ -126,8 +121,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00406A",
@@ -143,8 +137,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00407A",
@@ -160,8 +153,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00408A",
@@ -177,8 +169,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00409A",
@@ -194,8 +185,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00410A",
@@ -211,8 +201,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00412A",
@@ -228,8 +217,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00413A",
@@ -245,8 +233,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00415A",
@@ -262,8 +249,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00416A",
@@ -279,8 +265,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00418A",
@@ -296,8 +281,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00419A",
@@ -313,8 +297,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00420A",
@@ -330,8 +313,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "0050",
@@ -407,8 +389,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "0052",
@@ -424,8 +405,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "0053",
@@ -441,8 +421,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "0055",
@@ -458,8 +437,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "0056",
@@ -475,8 +453,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "0057",
@@ -492,8 +469,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "0061",
@@ -509,8 +485,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "006203",
@@ -526,8 +501,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "006204",
@@ -543,8 +517,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "006205",
@@ -560,8 +533,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "006206",
@@ -577,8 +549,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "006207",
@@ -594,8 +565,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "006208",
@@ -611,8 +581,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00625K",
@@ -628,8 +597,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00631L",
@@ -645,8 +613,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00632R",
@@ -662,8 +629,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00633L",
@@ -679,8 +645,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00634R",
@@ -696,8 +661,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00636",
@@ -713,8 +677,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00636K",
@@ -730,8 +693,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00637L",
@@ -747,8 +709,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00638R",
@@ -764,8 +725,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00639",
@@ -781,8 +741,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00640L",
@@ -798,8 +757,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00641R",
@@ -815,8 +773,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00643",
@@ -832,8 +789,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00643K",
@@ -849,8 +805,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00645",
@@ -866,8 +821,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00646",
@@ -883,8 +837,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00647L",
@@ -900,8 +853,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00648R",
@@ -917,8 +869,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00650L",
@@ -934,8 +885,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00651R",
@@ -951,8 +901,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00652",
@@ -968,8 +917,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00653L",
@@ -985,8 +933,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00654R",
@@ -1002,8 +949,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00655L",
@@ -1019,8 +965,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00656R",
@@ -1036,8 +981,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00657",
@@ -1053,8 +997,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00657K",
@@ -1070,8 +1013,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00660",
@@ -1087,8 +1029,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00661",
@@ -1104,8 +1045,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00662",
@@ -1121,8 +1061,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00663L",
@@ -1138,8 +1077,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00664R",
@@ -1155,8 +1093,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00665L",
@@ -1172,8 +1109,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00666R",
@@ -1189,8 +1125,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00668",
@@ -1206,8 +1141,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00668K",
@@ -1223,8 +1157,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00669R",
@@ -1240,8 +1173,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00670L",
@@ -1257,8 +1189,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00671R",
@@ -1274,8 +1205,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00673R",
@@ -1291,8 +1221,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00674R",
@@ -1308,8 +1237,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00675L",
@@ -1325,8 +1253,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00676R",
@@ -1342,8 +1269,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00678",
@@ -1359,8 +1285,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00680L",
@@ -1376,8 +1301,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00681R",
@@ -1393,8 +1317,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00683L",
@@ -1410,8 +1333,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00684R",
@@ -1427,8 +1349,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00685L",
@@ -1444,8 +1365,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00686R",
@@ -1461,8 +1381,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00688L",
@@ -1478,8 +1397,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00689R",
@@ -1495,8 +1413,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00690",
@@ -1512,8 +1429,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00692",
@@ -1529,8 +1445,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00700",
@@ -1546,8 +1461,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00701",
@@ -1563,8 +1477,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00702",
@@ -1580,8 +1493,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00703",
@@ -1597,8 +1509,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00706L",
@@ -1614,8 +1525,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00707R",
@@ -1631,8 +1541,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00708L",
@@ -1648,8 +1557,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00709",
@@ -1665,8 +1573,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00710B",
@@ -1682,8 +1589,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00711B",
@@ -1699,8 +1605,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00712",
@@ -1716,8 +1621,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00713",
@@ -1733,8 +1637,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00714",
@@ -1750,8 +1653,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00715L",
@@ -1767,8 +1669,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00717",
@@ -1784,8 +1685,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00728",
@@ -1801,8 +1701,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00730",
@@ -1818,8 +1717,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00731",
@@ -1835,8 +1733,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00733",
@@ -1852,8 +1749,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00735",
@@ -1869,8 +1765,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00736",
@@ -1886,8 +1781,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00737",
@@ -1903,8 +1797,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00739",
@@ -1920,8 +1813,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00752",
@@ -1937,8 +1829,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00753L",
@@ -1954,8 +1845,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00757",
@@ -1971,8 +1861,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00762",
@@ -1988,8 +1877,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00770",
@@ -2005,8 +1893,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00771",
@@ -2022,8 +1909,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00775B",
@@ -2039,8 +1925,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00783",
@@ -2056,8 +1941,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00830",
@@ -2073,8 +1957,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00850",
@@ -2090,8 +1973,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00851",
@@ -2107,8 +1989,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00852L",
@@ -2124,8 +2005,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00861",
@@ -2141,8 +2021,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00865B",
@@ -2158,8 +2037,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00875",
@@ -2175,8 +2053,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00876",
@@ -2192,8 +2069,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00878",
@@ -2209,8 +2085,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00881",
@@ -2226,8 +2101,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00882",
@@ -2243,8 +2117,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00885",
@@ -2260,8 +2133,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00891",
@@ -2277,8 +2149,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00892",
@@ -2294,8 +2165,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00893",
@@ -2311,8 +2181,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00894",
@@ -2328,8 +2197,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00895",
@@ -2345,8 +2213,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00896",
@@ -2362,8 +2229,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00897",
@@ -2379,8 +2245,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00898",
@@ -2396,8 +2261,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00899",
@@ -2413,8 +2277,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00900",
@@ -2430,8 +2293,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00901",
@@ -2447,8 +2309,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00902",
@@ -2464,8 +2325,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00903",
@@ -2481,8 +2341,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00904",
@@ -2498,8 +2357,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00905",
@@ -2515,8 +2373,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00907",
@@ -2532,8 +2389,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00908",
@@ -2549,8 +2405,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00909",
@@ -2566,8 +2421,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00910",
@@ -2583,8 +2437,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00911",
@@ -2600,8 +2453,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00912",
@@ -2617,8 +2469,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00913",
@@ -2634,8 +2485,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00915",
@@ -2651,8 +2501,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00916",
@@ -2668,8 +2517,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00917",
@@ -2685,8 +2533,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00918",
@@ -2702,8 +2549,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00919",
@@ -2719,8 +2565,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00920",
@@ -2736,8 +2581,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00921",
@@ -2753,8 +2597,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00922",
@@ -2770,8 +2613,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00923",
@@ -2787,8 +2629,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00924",
@@ -2804,8 +2645,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00926",
@@ -2821,8 +2661,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00927",
@@ -2838,8 +2677,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00929",
@@ -2855,8 +2693,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00930",
@@ -2872,8 +2709,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00932",
@@ -2889,8 +2725,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00934",
@@ -2906,8 +2741,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00935",
@@ -2923,8 +2757,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00936",
@@ -2940,8 +2773,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00938",
@@ -2957,8 +2789,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00939",
@@ -2974,8 +2805,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00940",
@@ -2991,8 +2821,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00941",
@@ -3008,8 +2837,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00943",
@@ -3025,8 +2853,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00944",
@@ -3042,8 +2869,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00945B",
@@ -3059,8 +2885,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00946",
@@ -3076,8 +2901,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00947",
@@ -3093,8 +2917,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00949",
@@ -3110,8 +2933,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00951",
@@ -3127,8 +2949,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00952",
@@ -3144,8 +2965,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00953B",
@@ -3161,8 +2981,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00954",
@@ -3178,8 +2997,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00956",
@@ -3195,8 +3013,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00960",
@@ -3212,8 +3029,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00961",
@@ -3229,8 +3045,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00962",
@@ -3246,8 +3061,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00963",
@@ -3263,8 +3077,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00964",
@@ -3280,8 +3093,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00965",
@@ -3297,8 +3109,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00971",
@@ -3314,8 +3125,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00972",
@@ -3331,8 +3141,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009800",
@@ -3348,8 +3157,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009801",
@@ -3365,8 +3173,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009802",
@@ -3382,8 +3189,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009803",
@@ -3399,8 +3205,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009804",
@@ -3416,8 +3221,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009805",
@@ -3433,8 +3237,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009808",
@@ -3450,8 +3253,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009809",
@@ -3467,8 +3269,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00980A",
@@ -3484,8 +3285,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009810",
@@ -3501,8 +3301,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009811",
@@ -3518,8 +3317,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009812",
@@ -3535,8 +3333,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009813",
@@ -3552,8 +3349,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009816",
@@ -3569,8 +3365,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009817",
@@ -3586,8 +3381,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009818",
@@ -3603,8 +3397,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009819",
@@ -3620,8 +3413,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00981A",
@@ -3637,8 +3429,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00981T",
@@ -3654,8 +3445,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009820",
@@ -3671,8 +3461,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009821",
@@ -3688,8 +3477,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009824",
@@ -3705,8 +3493,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009826",
@@ -3722,8 +3509,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009827",
@@ -3739,8 +3525,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009828",
@@ -3756,8 +3541,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009829",
@@ -3773,8 +3557,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00982A",
@@ -3790,8 +3573,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00982D",
@@ -3807,8 +3589,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00982T",
@@ -3824,8 +3605,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009831",
@@ -3841,8 +3621,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009832",
@@ -3858,8 +3637,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009833",
@@ -3875,8 +3653,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009834",
@@ -3892,8 +3669,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009835",
@@ -3909,8 +3685,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00983A",
@@ -3926,8 +3701,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00983D",
@@ -3943,8 +3717,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00984A",
@@ -3960,8 +3733,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00984D",
@@ -3977,8 +3749,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00985A",
@@ -3994,8 +3765,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00985B",
@@ -4011,8 +3781,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00986A",
@@ -4028,8 +3797,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00987A",
@@ -4045,8 +3813,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00988A",
@@ -4062,8 +3829,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00989A",
@@ -4079,8 +3845,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00990A",
@@ -4096,8 +3861,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00991A",
@@ -4113,8 +3877,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00991B",
@@ -4130,8 +3893,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00992A",
@@ -4147,8 +3909,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00993A",
@@ -4164,8 +3925,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00994A",
@@ -4181,8 +3941,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00995A",
@@ -4198,8 +3957,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00996A",
@@ -4215,8 +3973,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00997A",
@@ -4232,8 +3989,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00999A",
@@ -4249,8 +4005,7 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00411A",
@@ -4267,8 +4022,7 @@
       "source_url": "https://www.ezmoney.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "006201",
@@ -4285,8 +4039,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00679B",
@@ -4303,8 +4056,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00687B",
@@ -4321,8 +4073,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00687C",
@@ -4339,8 +4090,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00694B",
@@ -4357,8 +4107,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00695B",
@@ -4375,8 +4124,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00696B",
@@ -4393,8 +4141,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00697B",
@@ -4411,8 +4158,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00719B",
@@ -4429,8 +4175,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00720B",
@@ -4447,8 +4192,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00722B",
@@ -4465,8 +4209,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00723B",
@@ -4483,8 +4226,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00724B",
@@ -4501,8 +4243,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00725B",
@@ -4519,8 +4260,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00726B",
@@ -4537,8 +4277,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00727B",
@@ -4555,8 +4294,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00734B",
@@ -4573,8 +4311,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00740B",
@@ -4591,8 +4328,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00741B",
@@ -4609,8 +4345,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00746B",
@@ -4627,8 +4362,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00749B",
@@ -4645,8 +4379,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00750B",
@@ -4663,8 +4396,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00751B",
@@ -4681,8 +4413,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00754B",
@@ -4699,8 +4430,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00755B",
@@ -4717,8 +4447,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00756B",
@@ -4735,8 +4464,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00758B",
@@ -4753,8 +4481,7 @@
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00759B",
@@ -4771,8 +4498,7 @@
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00760B",
@@ -4789,8 +4515,7 @@
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00761B",
@@ -4807,8 +4532,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00764B",
@@ -4825,8 +4549,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00768B",
@@ -4843,8 +4566,7 @@
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00772B",
@@ -4861,8 +4583,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00773B",
@@ -4879,8 +4600,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00777B",
@@ -4897,8 +4617,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00778B",
@@ -4915,8 +4634,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00779B",
@@ -4933,8 +4651,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00780B",
@@ -4951,8 +4668,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00781B",
@@ -4969,8 +4685,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00782B",
@@ -4987,8 +4702,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00785B",
@@ -5005,8 +4719,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00786B",
@@ -5023,8 +4736,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00787B",
@@ -5041,8 +4753,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00788B",
@@ -5059,8 +4770,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00789B",
@@ -5077,8 +4787,7 @@
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00791B",
@@ -5095,8 +4804,7 @@
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00792B",
@@ -5113,8 +4821,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00795B",
@@ -5131,8 +4838,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00799B",
@@ -5149,8 +4855,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00834B",
@@ -5167,8 +4872,7 @@
       "source_url": "https://www.fsitc.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00836B",
@@ -5185,8 +4889,7 @@
       "source_url": "https://sitc.sinopac.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00840B",
@@ -5203,8 +4906,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00841B",
@@ -5221,8 +4923,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00842B",
@@ -5239,8 +4940,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00844B",
@@ -5257,8 +4957,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00845B",
@@ -5275,8 +4974,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00846B",
@@ -5293,8 +4991,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00848B",
@@ -5311,8 +5008,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00849B",
@@ -5329,8 +5025,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00853B",
@@ -5347,8 +5042,7 @@
       "source_url": "https://www.ezmoney.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00856B",
@@ -5365,8 +5059,7 @@
       "source_url": "https://sitc.sinopac.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00857B",
@@ -5383,8 +5076,7 @@
       "source_url": "https://sitc.sinopac.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00858",
@@ -5401,8 +5093,7 @@
       "source_url": "https://sitc.sinopac.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00859B",
@@ -5419,8 +5110,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00860B",
@@ -5437,8 +5127,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00862B",
@@ -5455,8 +5144,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00863B",
@@ -5473,8 +5161,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00864B",
@@ -5491,8 +5178,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00867B",
@@ -5509,8 +5195,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00870B",
@@ -5527,8 +5212,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00877",
@@ -5545,8 +5229,7 @@
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00884B",
@@ -5563,8 +5246,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00886",
@@ -5581,8 +5263,7 @@
       "source_url": "https://sitc.sinopac.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00887",
@@ -5599,8 +5280,7 @@
       "source_url": "https://sitc.sinopac.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00888",
@@ -5617,8 +5297,7 @@
       "source_url": "https://sitc.sinopac.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00890B",
@@ -5635,8 +5314,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00928",
@@ -5653,8 +5331,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00931B",
@@ -5671,8 +5348,7 @@
       "source_url": "https://www.ezmoney.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00933B",
@@ -5689,8 +5365,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00937B",
@@ -5707,8 +5382,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00942B",
@@ -5725,8 +5399,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00948B",
@@ -5743,8 +5416,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00950B",
@@ -5761,8 +5433,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00955",
@@ -5779,8 +5450,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00957B",
@@ -5797,8 +5467,7 @@
       "source_url": "https://www.megafunds.com.tw/MEGA/etf/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00958B",
@@ -5815,8 +5484,7 @@
       "source_url": "https://sitc.sinopac.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00959B",
@@ -5833,8 +5501,7 @@
       "source_url": "https://www.uobam.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00966B",
@@ -5851,8 +5518,7 @@
       "source_url": "https://www.ezmoney.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00967B",
@@ -5869,8 +5535,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00968B",
@@ -5887,8 +5552,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00969B",
@@ -5905,8 +5569,7 @@
       "source_url": "http://www.yuantaetfs.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00970B",
@@ -5923,8 +5586,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009806",
@@ -5941,8 +5603,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009807",
@@ -5959,8 +5620,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00980B",
@@ -5977,8 +5637,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00980D",
@@ -5995,8 +5654,7 @@
       "source_url": "https://www.abfunds.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00980T",
@@ -6013,8 +5671,7 @@
       "source_url": "https://www.kgifund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009814",
@@ -6031,8 +5688,7 @@
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009815",
@@ -6049,8 +5705,7 @@
       "source_url": "https://www.uobam.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00981B",
@@ -6067,8 +5722,7 @@
       "source_url": "https://www.fsitc.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00981D",
@@ -6085,8 +5739,7 @@
       "source_url": "http://www.ctbcinvestments.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009822",
@@ -6103,8 +5756,7 @@
       "source_url": "https://www.hnfunds.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009823",
@@ -6121,8 +5773,7 @@
       "source_url": "https://www.capitalfund.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "009825",
@@ -6139,8 +5790,7 @@
       "source_url": "https://www.usitc.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00982B",
@@ -6157,8 +5807,7 @@
       "source_url": "https://www.ftft.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00983B",
@@ -6175,8 +5824,7 @@
       "source_url": "https://www.uobam.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00984B",
@@ -6193,8 +5841,7 @@
       "source_url": "https://www.uobam.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00985D",
@@ -6211,8 +5858,7 @@
       "source_url": "https://www.blackrock.com/tw",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00986B",
@@ -6229,8 +5875,7 @@
       "source_url": "https://www.ftft.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00986D",
@@ -6247,8 +5892,7 @@
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00987B",
@@ -6265,8 +5909,7 @@
       "source_url": "https://www.nomurafunds.com.tw",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00987D",
@@ -6283,8 +5926,7 @@
       "source_url": "https://www.ezmoney.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00988B",
@@ -6301,8 +5943,7 @@
       "source_url": "https://www.esunam.com",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00989B",
@@ -6319,8 +5960,7 @@
       "source_url": "http://www.tsit.com.tw/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00990B",
@@ -6337,8 +5977,7 @@
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00992B",
@@ -6355,8 +5994,7 @@
       "source_url": "http://www.jkoam.com/",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     },
     {
       "sym": "00998A",
@@ -6373,8 +6011,7 @@
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "fee_type": "unknown"
+      "total_fee": null
     }
   ]
 }
