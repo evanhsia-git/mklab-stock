@@ -205,6 +205,7 @@ def main():
         official_url = pem.official_product_url(r)
         if official_url:
             r["official_url"] = official_url
+            r["official_url_type"] = "exchange_product" if r.get("market") == "TWSE" else "issuer_site"
         # 沿用上次資料時，不能把舊 AUM 假標成今天；保留原基準日，沒有舊日期就留 null。
         market_source = provenance.get(r.get("market"))
         fee_asof = fetched_fee_date if market_source in ("auto", "manual") else r.get("fee_asof")
