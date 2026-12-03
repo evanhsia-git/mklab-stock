@@ -105,7 +105,7 @@ def build_digest():
     market_summary = None
     if indices_data and isinstance(indices_data.get('indices'), list):
         twii = next((i for i in indices_data['indices'] if i.get('yf') == '^TWII'), None)
-        if twii:
+        if twii and str(twii.get('as_of') or '') == str(as_of):
             market_summary = {
                 'name': twii.get('name'),
                 'close': twii.get('close'),

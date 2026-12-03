@@ -5,7 +5,8 @@
     "source": "TWSE ETF投資篩選器（官方 CSV）＋ TPEx ETF投資篩選器（官方 api/etfFilter）；自動化優先、失敗由人工 CSV 備援",
     "provenance": {
       "TWSE": "auto",
-      "TPEx": "auto"
+      "TPEx": "auto",
+      "manual_ivan": "2026-12-03 CSV；僅補入 main 原本空白欄位，既有值衝突者保留 main"
     },
     "count": 364,
     "counts": {
@@ -24,8 +25,10 @@
     "log": [
       "TWSE 官方 CSV 自動抓取 252 檔",
       "TPEx 官方 API 自動抓取 118 檔",
-      "SITCA 官方配息政策 319 檔，與本站 ETF 清單匹配並補入 307 檔（資料基準 2026-05）"
-    ]
+      "SITCA 官方配息政策 319 檔，與本站 ETF 清單匹配並補入 307 檔（資料基準 2026-05）",
+      "2026-12-03 手動補充：新增欄位僅填補空值；既有官方連結/欄位不覆蓋"
+    ],
+    "manual_data_at": "2026-12-03"
   },
   "etfs": [
     {
@@ -136,7 +139,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "季配"
     },
     {
       "sym": "00404A",
@@ -190,7 +194,8 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "月配"
     },
     {
       "sym": "00407A",
@@ -504,7 +509,10 @@
       "fee_asof": "2026-12-03",
       "fee_source": "元大投信官方 ETF 商品頁；費率級距經官方資料核對",
       "fee_source_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
-      "fee_verified": true
+      "fee_verified": true,
+      "dividend_freq": "半年配",
+      "dividend_months": "1.7",
+      "custodian": "中國信託"
     },
     {
       "sym": "0051",
@@ -548,7 +556,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "年配息"
     },
     {
       "sym": "0053",
@@ -650,7 +659,10 @@
       "fee_asof": "2026-12-03",
       "fee_source": "元大投信官方 0056 月報（2025-10-31）；管理費級距、保管費與保管銀行",
       "fee_source_url": "https://www.yuantafunds.com/fund/download/1084%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
-      "fee_verified": true
+      "fee_verified": true,
+      "dividend_freq": "季配",
+      "dividend_months": "1.4.7.10",
+      "custodian": "中國信託"
     },
     {
       "sym": "0057",
@@ -852,7 +864,10 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "半年配",
+      "dividend_months": "6.10",
+      "custodian": "第一商業銀行"
     },
     {
       "sym": "00625K",
@@ -892,7 +907,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "不配息"
     },
     {
       "sym": "00632R",
@@ -1192,7 +1208,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "年配息"
     },
     {
       "sym": "00647L",
@@ -1894,7 +1911,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "不配息"
     },
     {
       "sym": "00686R",
@@ -2004,7 +2022,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00700",
@@ -2234,7 +2253,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "季配",
+      "dividend_months": "2.5.8.11"
     },
     {
       "sym": "00713",
@@ -2292,7 +2313,8 @@
       "fee_asof": "2026-12-03",
       "fee_source": "元大投信官方 00713 月報（2026-04-30）；管理費級距、保管費與保管銀行",
       "fee_source_url": "https://www.yuantafunds.com/fund/download/1164%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E4%BD%8E%E6%B3%A2%E5%8B%95ETF%E8%AD%89%E5%88%B8%E6%8A%95%E8%B3%87%E4%BF%A1%E8%A8%97%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
-      "fee_verified": true
+      "fee_verified": true,
+      "dividend_freq": "季配"
     },
     {
       "sym": "00714",
@@ -2596,7 +2618,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "不配息",
+      "custodian": "玉山商業銀行"
     },
     {
       "sym": "00762",
@@ -2728,7 +2752,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "年配息"
     },
     {
       "sym": "00850",
@@ -2750,7 +2775,10 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "季配",
+      "dividend_months": "2.5.8.11",
+      "custodian": "永豐商業銀行"
     },
     {
       "sym": "00851",
@@ -2935,7 +2963,10 @@
       "fee_asof": "2026-12-03",
       "fee_source": "國泰投信官方 00878 ETF 商品頁（費率級距、保管費、保管銀行）",
       "fee_source_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
-      "fee_verified": true
+      "fee_verified": true,
+      "dividend_freq": "季配",
+      "dividend_months": "2.5.8.11",
+      "custodian": "台新國際商業銀行"
     },
     {
       "sym": "00881",
@@ -2957,7 +2988,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00882",
@@ -3023,7 +3055,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "季配"
     },
     {
       "sym": "00892",
@@ -3573,7 +3606,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "季配"
     },
     {
       "sym": "00919",
@@ -3621,7 +3655,10 @@
       "fee_asof": "2026-12-03",
       "fee_source": "群益投信官方 00919 基本資料及簡式公開說明書",
       "fee_source_url": "https://www.capitalfund.com.tw/ECStorge/fund/ec/event/00919Prospectus/SimpleProspectus.pdf#page=2",
-      "fee_verified": true
+      "fee_verified": true,
+      "dividend_freq": "季配",
+      "dividend_months": "3.6.9.12",
+      "custodian": "中國信託"
     },
     {
       "sym": "00920",
@@ -3687,7 +3724,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00923",
@@ -3709,7 +3747,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00924",
@@ -3775,7 +3814,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "季配"
     },
     {
       "sym": "00929",
@@ -3797,7 +3837,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "月配"
     },
     {
       "sym": "00930",
@@ -3885,7 +3926,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00936",
@@ -3973,7 +4015,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "月配"
     },
     {
       "sym": "00941",
@@ -4193,7 +4236,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "月配",
+      "custodian": "中國信託"
     },
     {
       "sym": "00954",
@@ -4761,7 +4806,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "不配息"
     },
     {
       "sym": "009817",
@@ -4873,7 +4919,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "季配"
     },
     {
       "sym": "00981T",
@@ -5047,7 +5094,10 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "季配",
+      "dividend_months": "1.4.7.10",
+      "custodian": "中國信託"
     },
     {
       "sym": "00982D",
@@ -5490,7 +5540,10 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "年配息",
+      "dividend_months": "10",
+      "custodian": "元大銀行"
     },
     {
       "sym": "00989A",
@@ -5556,7 +5609,8 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00991B",
@@ -5596,7 +5650,10 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "dividend_freq": "季配",
+      "dividend_months": "3.6.9.12",
+      "custodian": "第一商業銀行"
     },
     {
       "sym": "00993A",
