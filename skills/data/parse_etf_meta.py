@@ -47,8 +47,14 @@ TPEX_SOURCE_URL = "https://info.tpex.org.tw/ETF/zh/filter.html"
 
 
 def official_product_url(record):
-    """回傳交易所官方 ETF 商品頁；TPEx 商品頁需先判定 domestic/foreign 類型。"""
-    if not isinstance(record, dict) or record.get("market") != "TWSE":
+    """回傳官方 ETF 網址；TWSE 用個別商品頁，TPEx 使用官方 API issuerLink。"""
+    if not isinstance(record, dict):
+        return None
+    market = record.get("market")
+    if market == "TPEx":
+        link = str(record.get("source_url") or "").strip()
+        return link if link.startswith(("https://", "http://")) else None
+    if market != "TWSE":
         return None
     sym = str(record.get("sym") or "").strip().upper()
     if not _is_code(sym):
@@ -174,6 +180,7 @@ def main():
         official_url = official_product_url(r)
         if official_url:
             r["official_url"] = official_url
+            r["official_url_type"] = "exchange_product" if r.get("market") == "TWSE" else "issuer_site"
         # 清除可能殘留的舊規則 metadata，再套用目前已登錄的個別規則。
         for key in ("fee_type", "management_fee_method", "custody_fee_method", "fee_tiers",
                     "fee_calculation_basis_aum_100m", "fee_asof", "fee_source",
