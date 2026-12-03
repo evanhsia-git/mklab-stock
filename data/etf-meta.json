@@ -89,7 +89,10 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 43,
-      "official_url_type": "issuer_product"
+      "official_url_type": "issuer_product",
+      "distribution_frequency_source_url": "https://am.jpmorgan.com/tw/zh/asset-management/twetf/funds/jpmorgan-tw-equity-high-income-etf/",
+      "distribution_frequency_asof": "2026-03-31",
+      "distribution_policy_raw": "月配息（摩根投信官方產品頁）"
     },
     {
       "sym": "00402A",
@@ -442,7 +445,10 @@
       "distribution_frequency": "半年配息",
       "distribution_months": "1,7",
       "custodian_bank": "中國信託商業銀行",
-      "official_url_type": "issuer_product"
+      "official_url_type": "issuer_product",
+      "distribution_frequency_source_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
+      "distribution_frequency_asof": "2026-12-03",
+      "distribution_policy_raw": "不分級別/分配(半年配)"
     },
     {
       "sym": "0051",
@@ -631,7 +637,10 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 3,
-      "official_url_type": "issuer_product"
+      "official_url_type": "issuer_product",
+      "distribution_frequency_source_url": "https://sitc.sinopac.com/upload/sinopac/sitcReport/upload/file/E/37.pdf",
+      "distribution_frequency_asof": "2026-10-31",
+      "distribution_policy_raw": "不分級別/分配(年配)"
     },
     {
       "sym": "006205",
@@ -3751,7 +3760,10 @@
       "fee_source": "臺灣證券交易所 ETF e添富 009808 商品資料（發行投信提供、證交所審閱）",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
       "fee_verified": true,
-      "official_url_type": "exchange_product"
+      "official_url_type": "exchange_product",
+      "distribution_frequency_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
+      "distribution_frequency_asof": "2026-09-11",
+      "distribution_policy_raw": "不分級別/分配(季配)"
     },
     {
       "sym": "009809",
@@ -3940,7 +3952,10 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 8,
-      "official_url_type": "exchange_product"
+      "official_url_type": "exchange_product",
+      "distribution_frequency_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
+      "distribution_frequency_asof": "2026-12-03",
+      "distribution_policy_raw": "不分級別/不分配"
     },
     {
       "sym": "009819",
@@ -4195,7 +4210,10 @@
         "custody_fee": []
       },
       "fee_calculation_basis_aum_100m": 2,
-      "official_url_type": "exchange_product"
+      "official_url_type": "exchange_product",
+      "distribution_frequency_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
+      "distribution_frequency_asof": "2026-12-03",
+      "distribution_policy_raw": "不分級別/分配(半年配)"
     },
     {
       "sym": "009831",
