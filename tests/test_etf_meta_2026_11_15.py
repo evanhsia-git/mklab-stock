@@ -130,6 +130,9 @@ class TypeHelpers(unittest.TestCase):
             "distribution_frequency": "半年配息",
             "distribution_months": "1,7",
             "custodian_bank": "中國信託商業銀行",
+            "distribution_policy_raw": "不分級別/分配(半年配)",
+            "distribution_frequency_source_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
+            "distribution_frequency_asof": "2026-12-03",
         }
         pem.merge_existing_metadata(record, previous)
         self.assertEqual(record["official_url"], previous["official_url"])
@@ -137,6 +140,9 @@ class TypeHelpers(unittest.TestCase):
         self.assertEqual(record["distribution_frequency"], "半年配息")
         self.assertEqual(record["distribution_months"], "1,7")
         self.assertEqual(record["custodian_bank"], "中國信託商業銀行")
+        self.assertEqual(record["distribution_policy_raw"], "不分級別/分配(半年配)")
+        self.assertEqual(record["distribution_frequency_source_url"], previous["distribution_frequency_source_url"])
+        self.assertEqual(record["distribution_frequency_asof"], "2026-12-03")
 
     def test_merge_existing_metadata_uses_latest_tpex_issuer_link(self):
         record = {
