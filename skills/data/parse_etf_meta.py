@@ -46,6 +46,39 @@ TWSE_SOURCE_URL = "https://wwwc.twse.com.tw/zh/ETFortune/products"
 TPEX_SOURCE_URL = "https://info.tpex.org.tw/ETF/zh/filter.html"
 
 
+def official_product_url(record):
+    """回傳官方 ETF 網址；TWSE 用個別商品頁，TPEx 使用官方 API issuerLink。"""
+    if not isinstance(record, dict):
+        return None
+    market = record.get("market")
+    if market == "TPEx":
+        link = str(record.get("source_url") or "").strip()
+        return link if link.startswith(("https://", "http://")) else None
+    if market != "TWSE":
+        return None
+    sym = str(record.get("sym") or "").strip().upper()
+    if not _is_code(sym):
+        return None
+    return f"https://www.twse.com.tw/zh/ETFortune/etfInfo/{sym}"
+
+
+def merge_existing_metadata(record, previous):
+    """保留已人工核實的官方網址、配息與保管銀行，避免重抓 ETF 清單時遺失。"""
+    if not isinstance(record, dict) or not isinstance(previous, dict):
+        return record
+    if previous.get("official_url_type") == "issuer_product" and previous.get("official_url"):
+        record["official_url"] = previous["official_url"]
+        record["official_url_type"] = "issuer_product"
+    elif not (record.get("market") == "TPEx" and record.get("source_url")):
+        for key in ("official_url", "official_url_type"):
+            if record.get(key) in (None, "") and previous.get(key) not in (None, ""):
+                record[key] = previous[key]
+    for key in ("distribution_frequency", "distribution_months", "custodian_bank"):
+        if record.get(key) in (None, "") and previous.get(key) not in (None, ""):
+            record[key] = previous[key]
+    return record
+
+
 def _clean_sym(raw):
     # CSV 裡代號是 Excel 防止前導零被吃掉的寫法：="00400A"
     return raw.strip().lstrip("=").strip('"')
@@ -158,9 +191,20 @@ def main():
         print("[parse_etf_meta] ❌ 兩邊都沒有可解析的 CSV，未寫入任何檔案")
         return
 
-    # 費率只套用已登錄的個別 ETF 規則；未知 ETF 不得套用 0050 級距。
+    # 手動 CSV 重建時，保留已核實的官方網址、配息與保管銀行 metadata。
+    try:
+        previous_doc = json.load(open(OUT_PATH, encoding="utf-8"))
+        previous_by_sym = {x.get("sym"): x for x in previous_doc.get("etfs", [])}
+    except (OSError, ValueError, TypeError):
+        previous_by_sym = {}
     fee_asof = dt.datetime.now().strftime("%Y-%m-%d")
     for r in etfs:
+        merge_existing_metadata(r, previous_by_sym.get(r.get("sym")))
+        official_url = official_product_url(r)
+        if official_url and not r.get("official_url"):
+            r["official_url"] = official_url
+        if r.get("official_url") and not r.get("official_url_type"):
+            r["official_url_type"] = "exchange_product" if r.get("market") == "TWSE" else "issuer_site"
         # 清除可能殘留的舊規則 metadata，再套用目前已登錄的個別規則。
         for key in ("fee_type", "management_fee_method", "custody_fee_method", "fee_tiers",
                     "fee_calculation_basis_aum_100m", "fee_asof", "fee_source",
@@ -177,8 +221,7 @@ def main():
             "count": len(etfs),
             "note": "上市/上櫃日期、發行人為低頻變動欄位；資產規模、受益人數為 CSV 匯出當下的快照值，"
                     "並非即時資料，更新方式見本腳本檔頭說明。費率只依 data/etf_fee_rules.py 登錄的個別規則計算；"
-                    "未知 ETF 不套用通用級距，費率欄位保留 null。0050 規則目前 fee_verified=pending，"
-                    "尚待官方文件逐項核對。",
+                    "未知 ETF 不套用通用級距，費率欄位保留 null。已登錄個別規則均有官方來源。",
         },
         "etfs": etfs,
     }

@@ -1192,6 +1192,21 @@
     return c;
   })();
 
+  // 僅接受已保存官方來源網址的 metadata；第三方參考值不得混入「官方」CSV 欄位。
+  const _isOfficialEtfSourceUrl = value => {
+    const url = String(value || '').trim().toLowerCase();
+    const host = (url.startsWith('https://') ? url.slice(8) :
+      url.startsWith('http://') ? url.slice(7) : '').split('/')[0].split(':')[0];
+    return [
+      'twse.com.tw', 'tpex.org.tw', 'yuantafunds.com', 'yuantaetfs.com',
+      'sinopac.com', 'jpmorgan.com', 'ctbcinvestments.com', 'cathaysite.com.tw',
+      'capitalfund.com.tw', 'fsit.com.tw', 'tsit.com.tw', 'kgifund.com.tw',
+      'fhtrust.com.tw', 'ezmoney.com.tw', 'uobam.com.tw', 'fsitc.com.tw',
+      'ftft.com.tw', 'megafunds.com.tw', 'abfunds.com.tw', 'hnfunds.com.tw',
+      'usitc.com.tw', 'blackrock.com', 'nomurafunds.com.tw', 'esunam.com', 'jkoam.com'
+    ].some(domain => host === domain || host.endsWith('.' + domain));
+  };
+
   // 台股 ETF 匯出列建構（CSV/JSON 按鈕共用同一份 rows——補充條件 1）
   async function twEtfSection(){
     const t = await twLoad();
@@ -1201,15 +1216,19 @@
       const h = H[e.sym];
       const items = (h && h.items) || [];
       const bond = isBondEtf(e.sym);
-      const feeMeta = (h && h.fees_official) || {};
+      const rawFeeMeta = (h && h.fees_official) || {};
+      const feeMetaUrl = rawFeeMeta.source_url || rawFeeMeta.official_url || '';
+      const feeMeta = _isOfficialEtfSourceUrl(feeMetaUrl) ? rawFeeMeta : {};
+      const officialUrlCandidate = (h && h.official_url) || feeMeta.official_url || e.official_url || '';
+      const officialUrl = _isOfficialEtfSourceUrl(officialUrlCandidate) ? officialUrlCandidate : '';
       const row = Object.assign({}, e, {
         holdings_src: bond ? '' : (h ? (h.src || '') : ''),
         hold_asof: bond ? '' : (h ? (h.asof || '') : ''),
         hold_total: (h && h.n != null) ? h.n : '',
-        official_url: (h && (h.official_url || feeMeta.official_url)) || e.fee_source_url || '',
-        distribution_frequency: feeMeta.distribution_frequency || feeMeta.distribution || (h && h.distribution) || '',
-        distribution_months: feeMeta.distribution_months || feeMeta.pay_months || (h && (h.distribution_months || h.pay_months)) || '',
-        custodian_bank: feeMeta.custodian || (h && h.custodian) || '',
+        official_url: officialUrl,
+        distribution_frequency: feeMeta.distribution_frequency || feeMeta.distribution || e.distribution_frequency || '',
+        distribution_months: feeMeta.distribution_months || feeMeta.pay_months || e.distribution_months || '',
+        custodian_bank: feeMeta.custodian || e.custodian_bank || '',
         fee_source: e.fee_source || feeMeta.fee_source || feeMeta.source || '',
         fee_source_url: e.fee_source_url || feeMeta.source_url || feeMeta.official_url || '',
         fee_type: e.fee_type && e.fee_type !== 'unknown' ? e.fee_type :
@@ -1246,6 +1265,7 @@
     const cols = baseEtfCols.concat(TW_ETF_FEE_COLS)
       .concat([
         { id: 'official_url', label: '官方網頁網址' },
+        { id: 'official_url_type', label: '官方網址類型', fmt: r => r.official_url_type === 'exchange_product' ? '證交所商品頁' : r.official_url_type === 'issuer_product' ? '投信個別商品頁' : r.official_url_type === 'issuer_site' ? '投信官網入口' : '' },
         { id: 'distribution_frequency', label: '配息頻率' },
         { id: 'distribution_months', label: '配息月份' },
         { id: 'custodian_bank', label: '保管銀行' },

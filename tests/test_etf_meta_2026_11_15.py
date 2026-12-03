@@ -98,6 +98,62 @@ class IndividualFeeRules(unittest.TestCase):
 
 
 class TypeHelpers(unittest.TestCase):
+    def test_official_product_url_only_for_twse(self):
+        self.assertEqual(
+            pem.official_product_url({"market": "TWSE", "sym": "0050"}),
+            "https://www.twse.com.tw/zh/ETFortune/etfInfo/0050",
+        )
+        self.assertIsNone(
+            pem.official_product_url({"market": "TPEx", "sym": "00888"})
+        )
+        self.assertEqual(
+            pem.official_product_url({
+                "market": "TPEx", "sym": "00888",
+                "source_url": "https://www.ezmoney.com.tw/",
+            }),
+            "https://www.ezmoney.com.tw/",
+        )
+        self.assertIsNone(
+            pem.official_product_url({"market": "TWSE", "sym": "bad"})
+        )
+
+    def test_merge_existing_metadata_preserves_verified_fields(self):
+        record = {
+            "sym": "0050",
+            "market": "TWSE",
+            "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0050",
+            "official_url_type": "exchange_product",
+        }
+        previous = {
+            "official_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
+            "official_url_type": "issuer_product",
+            "distribution_frequency": "半年配息",
+            "distribution_months": "1,7",
+            "custodian_bank": "中國信託商業銀行",
+        }
+        pem.merge_existing_metadata(record, previous)
+        self.assertEqual(record["official_url"], previous["official_url"])
+        self.assertEqual(record["official_url_type"], "issuer_product")
+        self.assertEqual(record["distribution_frequency"], "半年配息")
+        self.assertEqual(record["distribution_months"], "1,7")
+        self.assertEqual(record["custodian_bank"], "中國信託商業銀行")
+
+    def test_merge_existing_metadata_uses_latest_tpex_issuer_link(self):
+        record = {
+            "sym": "00888",
+            "market": "TPEx",
+            "source_url": "https://www.sinopac.com/etf",
+        }
+        previous = {
+            "official_url": "https://old-issuer.example/",
+            "official_url_type": "issuer_site",
+        }
+        pem.merge_existing_metadata(record, previous)
+        self.assertNotIn("official_url", record)
+        self.assertEqual(
+            pem.official_product_url(record), "https://www.sinopac.com/etf"
+        )
+
     def test_num_safe(self):
         self.assertEqual(fme._n("1,234.5"), 1234.5)
         self.assertEqual(fme._n(7), 7)

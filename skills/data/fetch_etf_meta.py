@@ -199,9 +199,20 @@ def main():
     # U 尾排除（2026-12-02 Ivan 指示）：00635U/00642U/00682U/00693U/00738U/00763U 為期貨型 ETF，
     # 與 fetch_data.py 的 U 尾排除一致——本站不收，官方清單雖含亦不入 etf-meta.json
     etfs = [r for r in (twse + tpex) if not str(r.get("sym", "")).endswith("U")]
-    # 費率只套用已登錄的個別 ETF 規則；未查證的 ETF 不再套用 0050 級距。
+    # 保留上次人工核實的配息、保管銀行與投信個別商品頁；TPEx 優先採用官方 API 最新 issuerLink。
+    prev_by_sym = {x.get("sym"): x for x in prev_etfs if x.get("sym")}
     fetched_fee_date = dt.datetime.now(TZ).strftime("%Y-%m-%d")
     for r in etfs:
+        pem.merge_existing_metadata(r, prev_by_sym.get(r.get("sym")))
+        official_url = pem.official_product_url(r)
+        if official_url and not r.get("official_url"):
+            r["official_url"] = official_url
+        if r.get("official_url") and not r.get("official_url_type"):
+            if r.get("market") == "TPEx":
+                r["official_url_type"] = "issuer_site"
+            else:
+                host = r["official_url"].lower().split("://", 1)[-1].split("/", 1)[0]
+                r["official_url_type"] = "exchange_product" if host.endswith("twse.com.tw") else "issuer_product"
         # 沿用上次資料時，不能把舊 AUM 假標成今天；保留原基準日，沒有舊日期就留 null。
         market_source = provenance.get(r.get("market"))
         fee_asof = fetched_fee_date if market_source in ("auto", "manual") else r.get("fee_asof")
@@ -242,7 +253,7 @@ def main():
                     "上市/上櫃日期、發行人為低頻變動欄位。人工備援方式見 parse_etf_meta.py 檔頭。"
                     "費率僅依 data/etf_fee_rules.py 已登錄的個別 ETF 規則計算；級距採邊際累進，"
                     "未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的費率。"
-                    "0050 規則目前依使用者提供內容建檔，fee_verified=pending，尚待官方文件逐項核對。",
+                    "目前已登錄的個別費率規則均有官方來源；未知 ETF 費率欄位保留 null。",
             "log": notes,
         },
         "etfs": etfs,
