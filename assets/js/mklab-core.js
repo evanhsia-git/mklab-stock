@@ -1194,8 +1194,9 @@
 
   // 僅接受已保存官方來源網址的 metadata；第三方參考值不得混入「官方」CSV 欄位。
   const _isOfficialEtfSourceUrl = value => {
-    const host = String(value || '').trim().toLowerCase()
-      .replace(/^https?:\\/\\//, '').split('/')[0].split(':')[0];
+    const url = String(value || '').trim().toLowerCase();
+    const host = (url.startsWith('https://') ? url.slice(8) :
+      url.startsWith('http://') ? url.slice(7) : '').split('/')[0].split(':')[0];
     return ['twse.com.tw', 'tpex.org.tw', 'yuantafunds.com', 'yuantaetfs.com',
       'sinopac.com', 'jpmorgan.com'].some(domain => host === domain || host.endsWith('.' + domain));
   };
