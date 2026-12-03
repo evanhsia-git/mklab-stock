@@ -20,7 +20,7 @@
       "TWSE": "https://wwwc.twse.com.tw/zh/ETFortune/products",
       "TPEx": "https://info.tpex.org.tw/ETF/zh/filter.html"
     },
-    "note": "資產規模、受益人數為抓取當下的快照值（非即時）。費率僅依 data/etf_fee_rules.py 登錄的個別 ETF 官方規則計算；級距採邊際累進。未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的級距。已核實 0050、00401A、006204、009808、009818、00982T 共 6 檔；00982T 保管費尚未取得官方數值，維持 null。",
+    "note": "資產規模、受益人數為抓取當下的快照值（非即時）。官方商品網址依 TWSE 個別商品頁或 TPEx API issuerLink 登錄。配息頻率優先採 SITCA 官方 ETF 月資料（資料基準 2026-05），僅補入原本空白欄位；distribution_months 不由頻率推算，需另以官方除息公告核實。費率僅依 data/etf_fee_rules.py 登錄的個別 ETF 官方規則計算；未登錄個別規則者費率欄位為 null。已核實 0050、00401A、006204、009808、009818、00982T 共 6 檔；00982T 保管費尚未取得官方數值，維持 null。",
     "log": [
       "TWSE ETF 官方 CSV 自動抓取 246 檔",
       "TPEx ETF 官方 API 自動抓取 118 檔"
