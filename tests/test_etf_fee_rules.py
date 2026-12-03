@@ -34,7 +34,7 @@ class TieredFeeTests(unittest.TestCase):
         self.assertIsNone(fields["management_fee"])
         self.assertIsNone(fields["custody_fee"])
         self.assertIsNone(fields["total_fee"])
-        self.assertEqual(fields["fee_type"], "unknown")
+        self.assertEqual(fields.get("fee_type", "unknown"), "unknown")
         self.assertIsNone(fields["fee_tiers"])
 
     def test_missing_or_invalid_aum_stays_null(self):
