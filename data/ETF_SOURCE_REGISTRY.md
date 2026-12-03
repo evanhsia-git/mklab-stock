@@ -7,7 +7,7 @@
 | **TWSE ETF 基本面** | TWSE 投資篩選器 CSV (CP950) | https://wwwc.twse.com.tw/zh/ETFortune/etfExcel?rangeTotalAv=1&... | 2026-11-03 | 自動抓取 | ⭐⭐⭐ | 需驗證 |
 | **TPEx ETF 基本面** | TPEx API (JSON) | https://info.tpex.org.tw/api/etfFilter | 2026-11-03 | 自動抓取 | ⭐⭐ | 缺 close |
 | **ETF 成份股** | 投信官方持股頁 (HTML/JS) | https://www.fsit.com.tw/FubonETF/Fund/Assets.aspx?stkId=<code> | 手動下載 | 2026-11-15 | ⭐⭐⭐ | 前 10 大僅 |
-| **ETF 費用** | AUM 階梯試算 (內部算法) | data/stocks.json | 2026-11-17 | 自動產出 | ⭐ | ❌ 未驗證 |
+| **ETF 費用** | 個別 ETF 費率規則；級距採邊際累進，未登錄者留 null | skills/data/etf_fee_rules.py + 各投信官方公開說明書 | 2026-12-03 | 自動計算／逐檔人工核對 | ⭐⭐ | 0050 使用者提供規則（pending）；其他檔待補 |
 | **ETF 價格** | TWSE/TPEx 即時報價 | TWSE: https://iftp.twse.com.tw/... ; MoneyDJ: https://www.moneydj.com/ETF/X/Basic/... | 當日 | 當日 | ⭐⭐⭐ | 需驗證 |
 | **發行商** | 各投信官方網站 | 見 `references/issuer-sources.md` | 手動登錄 | 手動 | ⭐⭐⭐ | 需統一別名 |
 
@@ -31,6 +31,15 @@
 | 國泰投信 | `united.com.tw/ETFlandingpage` | 需瀏覽器 |
 
 ---
+
+## ETF 費率資料口徑（2026-12-03 更新）
+
+- 不得把單一 ETF（例如 0050）的費率級距套用至其他 ETF。
+- `skills/data/etf_fee_rules.py` 是費率規則與累進計算的唯一程式來源。
+- 階梯費率按每一級距實際金額分段計算，再除以基金規模得到加權平均費率。
+- 0050 級距依使用者提供內容登錄，`fee_verified=pending`，完成官方公開說明書逐項核對前不得標記已驗證。
+- 未登錄個別規則者，`management_fee`、`custody_fee`、`total_fee` 保留 null；MoneyDJ 值僅作第三方交叉參考，不得冒充官方保管費。
+- 費率欄位需同時保留類型、計算方式、級距、AUM 基準、基準日、來源及驗證狀態。
 
 ## 統一發行商別名對照表
 

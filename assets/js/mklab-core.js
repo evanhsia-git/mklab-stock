@@ -95,15 +95,16 @@
     div_cash: { label:'最近現金股利(元)', type:'num', sortable:true, defDir:-1, fmt:r=>r.div_cash_latest!=null?Number(r.div_cash_latest).toFixed(2):'-' },
     rsi14: { label:'RSI(14)', type:'num', sortable:true, fmt:r=>r.rsi14!=null?r.rsi14:'-' },
     pos52w_level: { label:'52週位階(1-5)', type:'num', sortable:true, fmt:r=>r.pos52w_level!=null?r.pos52w_level:'-' },
-    // 2026-11-17：ETF 經理費 / 保管費 / 合計費率（依 AUM 階梯試算，非即時）
+    // ETF 經理費／保管費：依個別基金規則或第三方參考資料；來源與驗證狀態由 fee_verified 標示。
     management_fee: { label:'經理費%', type:'num', sortable:true, fmt:r=>r.management_fee!=null?Number(r.management_fee).toFixed(2)+'%':'-' },
     custody_fee:    { label:'保管費%', type:'num', sortable:true, fmt:r=>r.custody_fee!=null?Number(r.custody_fee).toFixed(2)+'%':'-' },
-    // 合計費率附來源徽章（2026-11-22）：fee_verified='official'→（官方）；其他有值狀態→（估算·待核實）。
-    // 無 fee_verified 的表格（其他頁）tag 為空字串，顯示不受影響。
+    // 合計費率來源徽章：true/'official'=官方已驗證；false=未通過；pending=待核實。
+    // 無 fee_verified 的其他表格仍不顯示來源標籤。
     total_fee:      { label:'合計費率%', type:'num', sortable:true, defDir:-1, fmt:r=>{
                         if (r.total_fee==null) return '-';
-                        const tag = r.fee_verified==='official' ? '（官方）'
-                                  : (r.fee_verified ? '（估算·待核實）' : '');
+                        const tag = (r.fee_verified === true || r.fee_verified === 'official') ? '（官方）'
+                                  : r.fee_verified === false ? '（未通過）'
+                                  : (r.fee_verified === 'pending' || r.fee_verified) ? '（估算·待核實）' : '';
                         return Number(r.total_fee).toFixed(2)+'%'+tag;
                       }},
     market_cap: { label:'市值(元)', type:'num', sortable:true, fmt:r=>r.market_cap!=null?r.market_cap:'-' },
@@ -1053,8 +1054,7 @@
     const etfSet = new Set(((cls && cls.etfs) || []).map(e => e.sym));
     const meta = await MKLAB.data.json('stocks').catch(() => null);
     const isEtf = r => r.security_type ? r.security_type === 'etf' : etfSet.has(String(r.sym));
-    // ETF 費率（經理費/保管費/合計）在 etf-meta.json（官方公告口徑），stocks.json 為守住
-    // 單檔體積預算未收錄 → CSV 匯出時在此 merge（Ivan 2026-11-28 需求：依現況填入）。
+    // ETF 費率由個別規則（etf-meta.json）或 stocks.json 第三方參考值提供；未知規則不套用通用級距。
     const em = await MKLAB.data.json('etf-meta').catch(() => null);
     const feeMap = {};
     ((em && em.etfs) || []).forEach(m => { feeMap[m.sym] = m; });
@@ -1070,13 +1070,23 @@
       etf: rows.filter(isEtf).map(r => {
         const f = feeMap[r.sym] || {};
         const y = yieldMap[r.sym] || {};
-        // 費用權威階梯：stocks.json（MoneyDJ 實抓，integrate_etf_extras 每日回填）優先，
-        // 缺值退回 etf-meta 的 AUM 階梯推算值（2026-12-02 經理費斷鏈修復後 stocks 已有值）
+        // 個別階梯規則優先於 MoneyDJ 值；其他 ETF 保留 MoneyDJ 值作交叉參考，並標示待核對。
+        const useTieredRule = f.fee_type === 'tiered';
         return Object.assign({}, r, {
           div: y.dividend_yield_pct != null ? y.dividend_yield_pct : r.div,
-          management_fee: r.management_fee != null ? r.management_fee : (f.management_fee != null ? f.management_fee : null),
-          custody_fee: r.custody_fee != null ? r.custody_fee : (f.custody_fee != null ? f.custody_fee : null),
-          total_fee: r.total_fee != null ? r.total_fee : (f.total_fee != null ? f.total_fee : null),
+          // 已登錄的個別階梯規則優先；其他 ETF 保留 MoneyDJ 原值供交叉參考，不再套用 0050 規則。
+          management_fee: useTieredRule ? f.management_fee : (r.management_fee != null ? r.management_fee : (f.management_fee != null ? f.management_fee : null)),
+          custody_fee: useTieredRule ? f.custody_fee : (r.custody_fee != null ? r.custody_fee : (f.custody_fee != null ? f.custody_fee : null)),
+          total_fee: useTieredRule ? f.total_fee : (r.total_fee != null ? r.total_fee : (f.total_fee != null ? f.total_fee : null)),
+          fee_type: f.fee_type || 'unknown',
+          management_fee_method: f.management_fee_method || null,
+          custody_fee_method: f.custody_fee_method || null,
+          fee_tiers: f.fee_tiers || null,
+          fee_calculation_basis_aum_100m: f.fee_calculation_basis_aum_100m != null ? f.fee_calculation_basis_aum_100m : null,
+          fee_asof: f.fee_asof || null,
+          fee_source: f.fee_source || r.management_fee_src || r.custody_fee_src || null,
+          fee_source_url: f.fee_source_url || null,
+          fee_verified: f.fee_verified || r.fee_verified || 'pending',
         });
       }),
       asof: (meta && meta.meta && meta.meta.as_of) || '未知',
@@ -1130,13 +1140,37 @@
   // 費率欄 CSV 專屬 fmt：有值填入（etf-meta 官方公告口徑），缺值顯示「待確認」（需求 2）
   const _feeFmt = key => r => {
     if (r.security_type === 'etf' || r.management_fee != null || r.custody_fee != null || r.total_fee != null)
-      return r[key] != null ? Number(r[key]).toFixed(2) + '%' : '待確認';
+      return r[key] != null ? Number(r[key]).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '%' : '待確認';
     return '-';
+  };
+  const _feeMethodFmt = key => r => {
+    const v = r[key];
+    if (v === 'marginal_cumulative') return '依規模分段累進';
+    if (v === 'fixed') return '固定費率';
+    return v || '待確認';
+  };
+  const _feeTierFmt = (key, rawKey) => r => {
+    const tiers = r.fee_tiers && r.fee_tiers[key];
+    const raw = r[rawKey];
+    return Array.isArray(tiers) && tiers.length ? JSON.stringify(tiers) :
+      (raw ? JSON.stringify(raw) : '');
   };
   const TW_ETF_FEE_COLS = [
     { id: 'management_fee', label: '經理費%', fmt: _feeFmt('management_fee') },
     { id: 'custody_fee', label: '保管費%', fmt: _feeFmt('custody_fee') },
     { id: 'total_fee', label: '合計費率%', fmt: _feeFmt('total_fee') },
+    { id: 'fee_type', label: '費率類型', fmt: r => r.fee_type === 'tiered' ? '階梯式' : r.fee_type === 'fixed' ? '固定式' : r.fee_type === 'range' ? '區間式' : r.fee_type === 'reported' ? '已取得費率(待核對)' : '待確認' },
+    { id: 'management_fee_method', label: '經理費計算方式', fmt: _feeMethodFmt('management_fee_method') },
+    { id: 'custody_fee_method', label: '保管費計算方式', fmt: _feeMethodFmt('custody_fee_method') },
+    { id: 'management_fee_range', label: '經理費率範圍' },
+    { id: 'management_fee_tiers', label: '經理費級距規則(JSON)', fmt: _feeTierFmt('management_fee', 'management_fee_tiers_raw') },
+    { id: 'custody_fee_range', label: '保管費率範圍' },
+    { id: 'custody_fee_tiers', label: '保管費級距規則(JSON)', fmt: _feeTierFmt('custody_fee', 'custody_fee_tiers_raw') },
+    { id: 'fee_calculation_basis_aum_100m', label: '費率計算基準規模(億元)' },
+    { id: 'fee_asof', label: '費率計算基準日' },
+    { id: 'fee_source', label: '費率資料來源' },
+    { id: 'fee_source_url', label: '費率來源網址' },
+    { id: 'fee_verified', label: '費率驗證狀態', fmt: r => r.fee_verified === true ? '已驗證' : r.fee_verified === false ? '未通過' : '待確認' },
   ];
 
   // 台股 ETF 匯出——Ivan 2026-11-28 簡化版格式（以其手動簡化檔為原則）：
@@ -1167,11 +1201,34 @@
       const h = H[e.sym];
       const items = (h && h.items) || [];
       const bond = isBondEtf(e.sym);
+      const feeMeta = (h && h.fees_official) || {};
       const row = Object.assign({}, e, {
         holdings_src: bond ? '' : (h ? (h.src || '') : ''),
         hold_asof: bond ? '' : (h ? (h.asof || '') : ''),
         hold_total: (h && h.n != null) ? h.n : '',
-        official_url: (h && h.official_url) || '',
+        official_url: (h && (h.official_url || feeMeta.official_url)) || e.fee_source_url || '',
+        distribution_frequency: feeMeta.distribution_frequency || feeMeta.distribution || (h && h.distribution) || '',
+        distribution_months: feeMeta.distribution_months || feeMeta.pay_months || (h && (h.distribution_months || h.pay_months)) || '',
+        custodian_bank: feeMeta.custodian || (h && h.custodian) || '',
+        fee_source: e.fee_source || feeMeta.fee_source || feeMeta.source || '',
+        fee_source_url: e.fee_source_url || feeMeta.source_url || feeMeta.official_url || '',
+        fee_type: e.fee_type && e.fee_type !== 'unknown' ? e.fee_type :
+          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' ? 'tiered' :
+            (feeMeta.mgmt_range || feeMeta.cust_range ? 'range' :
+              (typeof feeMeta.management_fee === 'number' || typeof feeMeta.custody_fee === 'number' ? 'reported' : 'unknown'))),
+        fee_verified: e.fee_verified || feeMeta.fee_verified || 'pending',
+        management_fee: typeof feeMeta.management_fee === 'number' ? feeMeta.management_fee :
+          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' || feeMeta.mgmt_range ? null : e.management_fee),
+        custody_fee: typeof feeMeta.custody_fee === 'number' ? feeMeta.custody_fee :
+          (feeMeta.cust_fee_schedule || feeMeta.cust_range ? null : e.custody_fee),
+        total_fee: typeof feeMeta.management_fee === 'number' && typeof feeMeta.custody_fee === 'number' ?
+          Number((feeMeta.management_fee + feeMeta.custody_fee).toFixed(6)) :
+          (feeMeta.mgmt_fee_schedule || feeMeta.cust_fee_schedule || feeMeta.management_fee === 'TIERED' || feeMeta.mgmt_range || feeMeta.cust_range ? null : e.total_fee),
+        fee_tiers: e.fee_tiers || null,
+        management_fee_range: feeMeta.mgmt_range || '',
+        custody_fee_range: feeMeta.cust_range || '',
+        management_fee_tiers_raw: feeMeta.mgmt_fee_schedule || null,
+        custody_fee_tiers_raw: feeMeta.cust_fee_schedule || null,
       });
       for (let i = 0; i < TW_ETF_HOLD_N; i++) {
         const it = (!bond && items[i]) || null;
@@ -1183,8 +1240,17 @@
       return row;
     });
     // 2026-12-02（Ivan 指示）：移除 holdings10（前10大成份股彙總欄）——已有 h1~h30 個別欄位
-    const cols = colsFrom(TW_ETF_IDS).concat(TW_ETF_FEE_COLS)
-      .concat([{ id: 'official_url', label: '官方網頁網址' }, { id: 'hold_total', label: '成份股總數' }])
+    const baseEtfCols = colsFrom(TW_ETF_IDS).map(col =>
+      col.id === 'sym' ? Object.assign({}, col, { fmt: r => '="' + String(r.sym || '') + '"' }) : col
+    );
+    const cols = baseEtfCols.concat(TW_ETF_FEE_COLS)
+      .concat([
+        { id: 'official_url', label: '官方網頁網址' },
+        { id: 'distribution_frequency', label: '配息頻率' },
+        { id: 'distribution_months', label: '配息月份' },
+        { id: 'custodian_bank', label: '保管銀行' },
+        { id: 'hold_total', label: '成份股總數' },
+      ])
       .concat(TW_ETF_HOLD_COLS)
       .concat([{ id: 'holdings_src', label: '成份股資料來源' }, { id: 'hold_asof', label: '持股資料日' }]);
     return {

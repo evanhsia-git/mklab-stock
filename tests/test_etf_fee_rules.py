@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""ETF 個別費率規則與邊際累進計算測試。"""
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+
+from etf_fee_rules import calculate_effective_fee, compute_fee_fields
+
+
+class TieredFeeTests(unittest.TestCase):
+    def test_0050_cumulative_rate_at_current_aum(self):
+        # 試算規模 24,361.001 億元；每級距分別計算後除以基金總規模。
+        fields = compute_fee_fields("0050", 24361.001, "2026-12-03")
+        self.assertEqual(fields["management_fee"], 0.068472)
+        self.assertEqual(fields["custody_fee"], 0.027052)
+        self.assertEqual(fields["total_fee"], 0.095524)
+        self.assertEqual(fields["fee_type"], "tiered")
+        self.assertEqual(fields["fee_verified"], "pending")
+        self.assertEqual(fields["fee_calculation_basis_aum_100m"], 24361.001)
+
+    def test_0050_thresholds_are_marginal(self):
+        mgmt = compute_fee_fields("0050", 1000)["management_fee"]
+        self.assertEqual(mgmt, 0.15)
+        mgmt_above = compute_fee_fields("0050", 5000)["management_fee"]
+        self.assertEqual(mgmt_above, 0.11)
+        mgmt_10000 = compute_fee_fields("0050", 10000)["management_fee"]
+        self.assertEqual(mgmt_10000, 0.095)
+
+    def test_unknown_etf_does_not_inherit_0050_rule(self):
+        fields = compute_fee_fields("0056", 24361.001)
+        self.assertIsNone(fields["management_fee"])
+        self.assertIsNone(fields["custody_fee"])
+        self.assertIsNone(fields["total_fee"])
+        self.assertEqual(fields.get("fee_type", "unknown"), "unknown")
+        self.assertIsNone(fields.get("fee_tiers"))
+
+    def test_missing_or_invalid_aum_stays_null(self):
+        for aum in (None, 0, -1, "not-a-number"):
+            fields = compute_fee_fields("0050", aum)
+            self.assertIsNone(fields["management_fee"])
+            self.assertIsNone(fields["custody_fee"])
+            self.assertIsNone(fields["total_fee"])
+
+    def test_empty_tiers_stay_null(self):
+        self.assertIsNone(calculate_effective_fee(1000, []))
+
+
+if __name__ == "__main__":
+    unittest.main()

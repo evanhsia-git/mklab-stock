@@ -28,6 +28,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parse_etf_meta as pem  # noqa: E402  重用既有 CSV 解析器（單一解析來源）
+from etf_fee_rules import compute_fee_fields  # noqa: E402  個別 ETF 規則；禁止套用通用級距
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
@@ -128,30 +129,10 @@ def load_prev():
         return {}
 
 
-def compute_etf_fees(net_assets_100m):
-    """依 AUM 階梯計算經理費/保管費（2026-11-17）。
-
-    經理費：0億含以上 0.15% / 1000億不含以上 0.10% / 5000億不含以上 0.08% / 10000億不含以上 0.05%
-    保管費：0億含以上 0.03% / 10000億不含以上 0.025%
-    回傳 (management_fee, custody_fee, total_fee)；AUM 為 None 時三者皆 None。
-    """
-    mgmt = None
-    cust = None
-    if net_assets_100m is not None:
-        if net_assets_100m >= 10000:
-            mgmt = 0.05
-            cust = 0.025
-        elif net_assets_100m >= 5000:
-            mgmt = 0.08
-            cust = 0.03
-        elif net_assets_100m >= 1000:
-            mgmt = 0.10
-            cust = 0.03
-        else:
-            mgmt = 0.15
-            cust = 0.03
-    total = (mgmt + cust) if (mgmt is not None and cust is not None) else None
-    return mgmt, cust, total
+def compute_etf_fees(net_assets_100m, sym=None):
+    """相容舊呼叫介面；只依 sym 對應的個別規則計算，未知 ETF 不套用預設費率。"""
+    fields = compute_fee_fields(sym, net_assets_100m)
+    return fields["management_fee"], fields["custody_fee"], fields["total_fee"]
 
 
 def main():
@@ -218,12 +199,18 @@ def main():
     # U 尾排除（2026-12-02 Ivan 指示）：00635U/00642U/00682U/00693U/00738U/00763U 為期貨型 ETF，
     # 與 fetch_data.py 的 U 尾排除一致——本站不收，官方清單雖含亦不入 etf-meta.json
     etfs = [r for r in (twse + tpex) if not str(r.get("sym", "")).endswith("U")]
-    # 2026-11-17：依 AUM 階梯計算經理費/保管費/合計費率
+    # 費率只套用已登錄的個別 ETF 規則；未查證的 ETF 不再套用 0050 級距。
+    fetched_fee_date = dt.datetime.now(TZ).strftime("%Y-%m-%d")
     for r in etfs:
-        mgmt, cust, total = compute_etf_fees(r.get("net_assets_100m"))
-        r["management_fee"] = mgmt
-        r["custody_fee"] = cust
-        r["total_fee"] = total
+        # 沿用上次資料時，不能把舊 AUM 假標成今天；保留原基準日，沒有舊日期就留 null。
+        market_source = provenance.get(r.get("market"))
+        fee_asof = fetched_fee_date if market_source in ("auto", "manual") else r.get("fee_asof")
+        # 清除可能殘留的舊規則 metadata，再套用目前已登錄的個別規則。
+        for key in ("fee_type", "management_fee_method", "custody_fee_method", "fee_tiers",
+                    "fee_calculation_basis_aum_100m", "fee_asof", "fee_source",
+                    "fee_source_url", "fee_verified"):
+            r.pop(key, None)
+        r.update(compute_fee_fields(r.get("sym"), r.get("net_assets_100m"), fee_asof))
     # 2026-11-22：一律不寫 close（TPEx 早已如此；見 parse_tpex_json 的設計註解
     # 「本站另有每日價量，不重複存」）。TWSE CSV 雖帶收盤欄，但週更會讓它過期
     # （實例：0050 停在分割前 180.0）。全站無任何頁面顯示 etf-meta 的 close，
@@ -253,9 +240,9 @@ def main():
             "manual_source_urls": {"TWSE": pem.TWSE_SOURCE_URL, "TPEx": pem.TPEX_SOURCE_URL},
             "note": "資產規模、受益人數為抓取當下的快照值（非即時）。"
                     "上市/上櫃日期、發行人為低頻變動欄位。人工備援方式見 parse_etf_meta.py 檔頭。"
-                    "經理費/保管費係依 AUM 階梯試算（0億含以上0.15%、1000億不含以上0.10%、"
-                    "5000億不含以上0.08%、10000億不含以上0.05%；保管費0億含以上0.03%、"
-                    "10000億不含以上0.025%），實際費率請以各發行機構官方披露為準。",
+                    "費率僅依 data/etf_fee_rules.py 已登錄的個別 ETF 規則計算；級距採邊際累進，"
+                    "未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的費率。"
+                    "0050 規則目前依使用者提供內容建檔，fee_verified=pending，尚待官方文件逐項核對。",
             "log": notes,
         },
         "etfs": etfs,

@@ -509,9 +509,8 @@
       );
     }
     // 成份股與費用率是選用欄位：勾選時才加入欄位並附上文字（預設不顯示；其他頁面完全沒有此欄位）
-    // 2026-11-22：移除 custody_fee 欄——MoneyDJ 無保管費資料，etf-meta 的 AUM 階梯推算值不對外顯示（口徑：不誤導）
-    // 2026-12-02（Ivan 批准）：殖利率% 欄解鎖——資料源 data/etf-yield.json（yfinance trailing 12m），
-    // 缺值（槓桿/反向 ETF 不配息）顯示 '-'；保管費顯示（AUM 階梯口徑）
+    // 費率來源：個別 ETF 級距規則優先；未登錄規則者不套用通用 AUM 級距，MoneyDJ 值僅作待核對參考。
+    // 殖利率資料源 data/etf-yield.json（yfinance trailing 12m），缺值顯示 '-'。
     const baseCols = ['sym','name','price','chg','div','net_assets_100m','premium_discount','management_fee','custody_fee','total_fee','listing_date'];
     const cols = etfShowHoldings ? baseCols.concat(['holdings10']) : baseCols;
     if (etfShowHoldings) rows = rows.map(r => Object.assign({}, r, { holdings10: holdingsText(r.sym) }));
@@ -552,18 +551,23 @@
         .map(m => {
           const live = priceMap[m.sym] || {};
           const navRow = (navDoc && navDoc.navs) ? navDoc.navs[m.sym] : null;
-          // 費用權威階梯：發行商公告（official）＞ MoneyDJ 實抓（stocks.json，fee_verified=pending）
-          // ＞ AUM 階梯推算（etf-meta.json）。2026-12-02（Ivan 指示）：經理費/保管費回歸顯示——
-          // stocks.json 實抓值優先，缺值退回 etf-meta 的 AUM 階梯推算值（不再硬性歸 null 導致欄位全空）。
+          // 個別登錄的階梯規則（目前 0050）優先，使用其累進加權平均費率；
+          // 其他 ETF 不套用 0050 規則，缺少個別規則時才顯示 stocks.json 的 MoneyDJ 參考值。
           const y = yieldMap[m.sym] || {};
+          const useTieredRule = m.fee_type === 'tiered';
           return Object.assign({}, m, {
             price: live.price, chg: live.chg,
             div: y.dividend_yield_pct != null ? y.dividend_yield_pct : null,
             premium_discount_pct: navRow ? navRow.premium_discount_pct : null,
-            management_fee: live.management_fee != null ? live.management_fee : (m.management_fee != null ? m.management_fee : null),
-            custody_fee: live.custody_fee != null ? live.custody_fee : (m.custody_fee != null ? m.custody_fee : null),
-            total_fee: live.total_fee != null ? live.total_fee : (m.total_fee != null ? m.total_fee : null),
-            fee_verified: live.fee_verified || null,
+            management_fee: useTieredRule ? m.management_fee : (live.management_fee != null ? live.management_fee : (m.management_fee != null ? m.management_fee : null)),
+            custody_fee: useTieredRule ? m.custody_fee : (live.custody_fee != null ? live.custody_fee : (m.custody_fee != null ? m.custody_fee : null)),
+            total_fee: useTieredRule ? m.total_fee : (live.total_fee != null ? live.total_fee : (m.total_fee != null ? m.total_fee : null)),
+            fee_verified: m.fee_verified || live.fee_verified || 'pending',
+            fee_type: m.fee_type || 'unknown',
+            fee_tiers: m.fee_tiers || null,
+            fee_asof: m.fee_asof || null,
+            fee_source: m.fee_source || null,
+            fee_source_url: m.fee_source_url || null,
             categories: catMap[m.sym]
           });
         });

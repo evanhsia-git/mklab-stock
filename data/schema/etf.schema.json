@@ -23,8 +23,21 @@
      "management_fee": {"$ref": "#/$defs/fee"},
      "custody_fee": {"$ref": "#/$defs/fee"},
      "total_fee": {"$ref": "#/$defs/fee"},
+     "fee_type": {"enum": ["fixed", "tiered", "range", "reported", "unknown"]},
+     "management_fee_method": {"type": ["string", "null"]},
+     "custody_fee_method": {"type": ["string", "null"]},
+     "fee_tiers": {"type": ["object", "null"], "properties": {
+      "management_fee": {"type": "array", "items": {"$ref": "#/$defs/feeTier"}},
+      "custody_fee": {"type": "array", "items": {"$ref": "#/$defs/feeTier"}}}},
+     "fee_calculation_basis_aum_100m": {"type": ["number", "null"]},
+     "fee_asof": {"type": ["string", "null"], "format": "date"},
      "fee_source": {"type": ["string", "null"]},
+     "fee_source_url": {"type": ["string", "null"], "format": "uri"},
      "fee_verified": {"enum": [true, false, "pending"]}}},
+    "official_url": {"type": ["string", "null"], "format": "uri"},
+    "distribution_frequency": {"type": ["string", "null"]},
+    "distribution_months": {"type": ["string", "null"]},
+    "custodian_bank": {"type": ["string", "null"]},
     "distributions": {"type": "array", "items": {"type": "object", "properties": {
      "ex_date": {"$ref": "#/$defs/date"}, "amount": {"$ref": "#/$defs/fee"}, "source": {"type": "string"}}}}
    }}}
@@ -35,7 +48,13 @@
   "sym": {"type": "string", "pattern": "^[0-9A-Z][0-9A-Z.]{0,9}$"},
   "market": {"enum": ["TWSE", "TPEx", "NASDAQ", "NYSE", "AMEX"]},
   "num": {"type": ["number", "null"]},
-  "fee": {"type": ["number", "null"]}
+  "fee": {"type": ["number", "null"]},
+  "feeTier": {"type": "object", "required": ["min_aum_100m", "rate_pct"],
+   "properties": {
+    "min_aum_100m": {"type": "number", "minimum": 0},
+    "max_aum_100m": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "rate_pct": {"type": "number", "minimum": 0}
+   }, "additionalProperties": false}
  },
  "x-notes": {
   "weight": "百分比數值（12.46＝12.46%）",

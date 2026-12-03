@@ -20,7 +20,7 @@
       "TWSE": "https://wwwc.twse.com.tw/zh/ETFortune/products",
       "TPEx": "https://info.tpex.org.tw/ETF/zh/filter.html"
     },
-    "note": "資產規模、受益人數為抓取當下的快照值（非即時）。上市/上櫃日期、發行人為低頻變動欄位。人工備援方式見 parse_etf_meta.py 檔頭。經理費/保管費係依 AUM 階梯試算（0億含以上0.15%、1000億不含以上0.10%、5000億不含以上0.08%、10000億不含以上0.05%；保管費0億含以上0.03%、10000億不含以上0.025%），實際費率請以各發行機構官方披露為準。",
+    "note": "資產規模、受益人數為抓取當下的快照值（非即時）。費率僅依 data/etf_fee_rules.py 登錄的個別 ETF 規則計算；級距採邊際累進。未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的級距。0050 規則依使用者提供內容建檔，fee_verified=pending，尚待官方文件逐項核對。",
     "log": [
       "TWSE 官方 CSV 自動抓取 252 檔",
       "TPEx 官方 API 自動抓取 118 檔"
@@ -39,9 +39,9 @@
       "beneficiaries": 149570,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00401A",
@@ -55,9 +55,9 @@
       "beneficiaries": 22195,
       "issuer": "摩根證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00402A",
@@ -71,9 +71,9 @@
       "beneficiaries": 37529,
       "issuer": "安聯證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00403A",
@@ -87,9 +87,9 @@
       "beneficiaries": 809537,
       "issuer": "統一證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00404A",
@@ -103,9 +103,9 @@
       "beneficiaries": 28402,
       "issuer": "聯博證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00405A",
@@ -119,9 +119,9 @@
       "beneficiaries": 129340,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00406A",
@@ -135,9 +135,9 @@
       "beneficiaries": 676825,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00407A",
@@ -151,9 +151,9 @@
       "beneficiaries": 114487,
       "issuer": "凱基證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00408A",
@@ -167,9 +167,9 @@
       "beneficiaries": 9286,
       "issuer": "第一金證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00409A",
@@ -183,9 +183,9 @@
       "beneficiaries": 54286,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00410A",
@@ -199,9 +199,9 @@
       "beneficiaries": 14603,
       "issuer": "永豐證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00412A",
@@ -215,9 +215,9 @@
       "beneficiaries": 38732,
       "issuer": "安聯證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00413A",
@@ -231,9 +231,9 @@
       "beneficiaries": 6886,
       "issuer": "玉山證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00415A",
@@ -247,9 +247,9 @@
       "beneficiaries": 61079,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00416A",
@@ -263,9 +263,9 @@
       "beneficiaries": 27480,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00418A",
@@ -279,9 +279,9 @@
       "beneficiaries": 28459,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00419A",
@@ -295,9 +295,9 @@
       "beneficiaries": 760,
       "issuer": "施羅德證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00420A",
@@ -311,9 +311,9 @@
       "beneficiaries": 2874,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "0050",
@@ -327,9 +327,53 @@
       "beneficiaries": 4121503,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.05,
-      "custody_fee": 0.025,
-      "total_fee": 0.07500000000000001
+      "management_fee": 0.067358,
+      "custody_fee": 0.026929,
+      "total_fee": 0.094287,
+      "fee_type": "tiered",
+      "management_fee_method": "marginal_cumulative",
+      "custody_fee_method": "marginal_cumulative",
+      "fee_tiers": {
+        "management_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": 1000,
+            "rate_pct": 0.15
+          },
+          {
+            "min_aum_100m": 1000,
+            "max_aum_100m": 5000,
+            "rate_pct": 0.1
+          },
+          {
+            "min_aum_100m": 5000,
+            "max_aum_100m": 10000,
+            "rate_pct": 0.08
+          },
+          {
+            "min_aum_100m": 10000,
+            "max_aum_100m": null,
+            "rate_pct": 0.05
+          }
+        ],
+        "custody_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": 10000,
+            "rate_pct": 0.03
+          },
+          {
+            "min_aum_100m": 10000,
+            "max_aum_100m": null,
+            "rate_pct": 0.025
+          }
+        ]
+      },
+      "fee_calculation_basis_aum_100m": 25925,
+      "fee_asof": "2026-12-03",
+      "fee_source": "使用者提供之 0050 級距規則；待官方公開說明書逐項核對",
+      "fee_source_url": "https://www.yuantaetfs.com/product/detail/0050/Basic_information",
+      "fee_verified": "pending"
     },
     {
       "sym": "0051",
@@ -343,9 +387,9 @@
       "beneficiaries": 12831,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "0052",
@@ -359,9 +403,9 @@
       "beneficiaries": 472418,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "0053",
@@ -375,9 +419,9 @@
       "beneficiaries": 14727,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "0055",
@@ -391,9 +435,9 @@
       "beneficiaries": 22462,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "0056",
@@ -407,9 +451,9 @@
       "beneficiaries": 1835357,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.08,
-      "custody_fee": 0.03,
-      "total_fee": 0.11
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "0057",
@@ -423,9 +467,9 @@
       "beneficiaries": 2860,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "0061",
@@ -439,9 +483,9 @@
       "beneficiaries": 5890,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "006203",
@@ -455,9 +499,9 @@
       "beneficiaries": 3077,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "006204",
@@ -471,9 +515,9 @@
       "beneficiaries": 1178,
       "issuer": "永豐證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "006205",
@@ -487,9 +531,9 @@
       "beneficiaries": 8699,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "006206",
@@ -503,9 +547,9 @@
       "beneficiaries": 2979,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "006207",
@@ -519,9 +563,9 @@
       "beneficiaries": 1614,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "006208",
@@ -535,9 +579,9 @@
       "beneficiaries": 761130,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00625K",
@@ -551,9 +595,9 @@
       "beneficiaries": 12,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00631L",
@@ -567,9 +611,9 @@
       "beneficiaries": 432062,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00632R",
@@ -583,9 +627,9 @@
       "beneficiaries": 51222,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00633L",
@@ -599,9 +643,9 @@
       "beneficiaries": 3833,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00634R",
@@ -615,9 +659,9 @@
       "beneficiaries": 716,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00636",
@@ -631,9 +675,9 @@
       "beneficiaries": 8015,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00636K",
@@ -647,9 +691,9 @@
       "beneficiaries": 8,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00637L",
@@ -663,9 +707,9 @@
       "beneficiaries": 12499,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00638R",
@@ -679,9 +723,9 @@
       "beneficiaries": 426,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00639",
@@ -695,9 +739,9 @@
       "beneficiaries": 5646,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00640L",
@@ -711,9 +755,9 @@
       "beneficiaries": 1226,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00641R",
@@ -727,9 +771,9 @@
       "beneficiaries": 1172,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00643",
@@ -743,9 +787,9 @@
       "beneficiaries": 3184,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00643K",
@@ -759,9 +803,9 @@
       "beneficiaries": 5,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00645",
@@ -775,9 +819,9 @@
       "beneficiaries": 9436,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00646",
@@ -791,9 +835,9 @@
       "beneficiaries": 120181,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00647L",
@@ -807,9 +851,9 @@
       "beneficiaries": 1524,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00648R",
@@ -823,9 +867,9 @@
       "beneficiaries": 2122,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00650L",
@@ -839,9 +883,9 @@
       "beneficiaries": 2229,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00651R",
@@ -855,9 +899,9 @@
       "beneficiaries": 333,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00652",
@@ -871,9 +915,9 @@
       "beneficiaries": 8273,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00653L",
@@ -887,9 +931,9 @@
       "beneficiaries": 1016,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00654R",
@@ -903,9 +947,9 @@
       "beneficiaries": 426,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00655L",
@@ -919,9 +963,9 @@
       "beneficiaries": 2281,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00656R",
@@ -935,9 +979,9 @@
       "beneficiaries": 273,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00657",
@@ -951,9 +995,9 @@
       "beneficiaries": 1577,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00657K",
@@ -967,9 +1011,9 @@
       "beneficiaries": 4,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00660",
@@ -983,9 +1027,9 @@
       "beneficiaries": 1013,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00661",
@@ -999,9 +1043,9 @@
       "beneficiaries": 7042,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00662",
@@ -1015,9 +1059,9 @@
       "beneficiaries": 136827,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00663L",
@@ -1031,9 +1075,9 @@
       "beneficiaries": 16400,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00664R",
@@ -1047,9 +1091,9 @@
       "beneficiaries": 7059,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00665L",
@@ -1063,9 +1107,9 @@
       "beneficiaries": 4752,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00666R",
@@ -1079,9 +1123,9 @@
       "beneficiaries": 96,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00668",
@@ -1095,9 +1139,9 @@
       "beneficiaries": 2020,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00668K",
@@ -1111,9 +1155,9 @@
       "beneficiaries": 4,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00669R",
@@ -1127,9 +1171,9 @@
       "beneficiaries": 2805,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00670L",
@@ -1143,9 +1187,9 @@
       "beneficiaries": 13868,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00671R",
@@ -1159,9 +1203,9 @@
       "beneficiaries": 3262,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00673R",
@@ -1175,9 +1219,9 @@
       "beneficiaries": 11610,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00674R",
@@ -1191,9 +1235,9 @@
       "beneficiaries": 1146,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00675L",
@@ -1207,9 +1251,9 @@
       "beneficiaries": 20034,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00676R",
@@ -1223,9 +1267,9 @@
       "beneficiaries": 3776,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00678",
@@ -1239,9 +1283,9 @@
       "beneficiaries": 4832,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00680L",
@@ -1255,9 +1299,9 @@
       "beneficiaries": 16792,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00681R",
@@ -1271,9 +1315,9 @@
       "beneficiaries": 93,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00683L",
@@ -1287,9 +1331,9 @@
       "beneficiaries": 270,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00684R",
@@ -1303,9 +1347,9 @@
       "beneficiaries": 169,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00685L",
@@ -1319,9 +1363,9 @@
       "beneficiaries": 258158,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00686R",
@@ -1335,9 +1379,9 @@
       "beneficiaries": 1854,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00688L",
@@ -1351,9 +1395,9 @@
       "beneficiaries": 7830,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00689R",
@@ -1367,9 +1411,9 @@
       "beneficiaries": 50,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00690",
@@ -1383,9 +1427,9 @@
       "beneficiaries": 18757,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00692",
@@ -1399,9 +1443,9 @@
       "beneficiaries": 90563,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00700",
@@ -1415,9 +1459,9 @@
       "beneficiaries": 2440,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00701",
@@ -1431,9 +1475,9 @@
       "beneficiaries": 40922,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00702",
@@ -1447,9 +1491,9 @@
       "beneficiaries": 2010,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00703",
@@ -1463,9 +1507,9 @@
       "beneficiaries": 999,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00706L",
@@ -1479,9 +1523,9 @@
       "beneficiaries": 5451,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00707R",
@@ -1495,9 +1539,9 @@
       "beneficiaries": 21,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00708L",
@@ -1511,9 +1555,9 @@
       "beneficiaries": 18321,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00709",
@@ -1527,9 +1571,9 @@
       "beneficiaries": 2110,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00710B",
@@ -1543,9 +1587,9 @@
       "beneficiaries": 3583,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00711B",
@@ -1559,9 +1603,9 @@
       "beneficiaries": 771,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00712",
@@ -1575,9 +1619,9 @@
       "beneficiaries": 146905,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00713",
@@ -1591,9 +1635,9 @@
       "beneficiaries": 270247,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00714",
@@ -1607,9 +1651,9 @@
       "beneficiaries": 2243,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00715L",
@@ -1623,9 +1667,9 @@
       "beneficiaries": 3485,
       "issuer": "街口證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00717",
@@ -1639,9 +1683,9 @@
       "beneficiaries": 7377,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00728",
@@ -1655,9 +1699,9 @@
       "beneficiaries": 12781,
       "issuer": "第一金證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00730",
@@ -1671,9 +1715,9 @@
       "beneficiaries": 12741,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00731",
@@ -1687,9 +1731,9 @@
       "beneficiaries": 11213,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00733",
@@ -1703,9 +1747,9 @@
       "beneficiaries": 20316,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00735",
@@ -1719,9 +1763,9 @@
       "beneficiaries": 31376,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00736",
@@ -1735,9 +1779,9 @@
       "beneficiaries": 477,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00737",
@@ -1751,9 +1795,9 @@
       "beneficiaries": 5306,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00739",
@@ -1767,9 +1811,9 @@
       "beneficiaries": 1939,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00752",
@@ -1783,9 +1827,9 @@
       "beneficiaries": 16331,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00753L",
@@ -1799,9 +1843,9 @@
       "beneficiaries": 12319,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00757",
@@ -1815,9 +1859,9 @@
       "beneficiaries": 68933,
       "issuer": "統一證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00762",
@@ -1831,9 +1875,9 @@
       "beneficiaries": 22327,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00770",
@@ -1847,9 +1891,9 @@
       "beneficiaries": 21921,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00771",
@@ -1863,9 +1907,9 @@
       "beneficiaries": 2036,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00775B",
@@ -1879,9 +1923,9 @@
       "beneficiaries": 178,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00783",
@@ -1895,9 +1939,9 @@
       "beneficiaries": 786,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00830",
@@ -1911,9 +1955,9 @@
       "beneficiaries": 209783,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00850",
@@ -1927,9 +1971,9 @@
       "beneficiaries": 80633,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00851",
@@ -1943,9 +1987,9 @@
       "beneficiaries": 2158,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00852L",
@@ -1959,9 +2003,9 @@
       "beneficiaries": 576,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00861",
@@ -1975,9 +2019,9 @@
       "beneficiaries": 17201,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00865B",
@@ -1991,9 +2035,9 @@
       "beneficiaries": 10510,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00875",
@@ -2007,9 +2051,9 @@
       "beneficiaries": 9356,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00876",
@@ -2023,9 +2067,9 @@
       "beneficiaries": 20579,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00878",
@@ -2039,9 +2083,9 @@
       "beneficiaries": 1821957,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.08,
-      "custody_fee": 0.03,
-      "total_fee": 0.11
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00881",
@@ -2055,9 +2099,9 @@
       "beneficiaries": 416713,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00882",
@@ -2071,9 +2115,9 @@
       "beneficiaries": 76742,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00885",
@@ -2087,9 +2131,9 @@
       "beneficiaries": 45684,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00891",
@@ -2103,9 +2147,9 @@
       "beneficiaries": 225408,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00892",
@@ -2119,9 +2163,9 @@
       "beneficiaries": 66616,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00893",
@@ -2135,9 +2179,9 @@
       "beneficiaries": 54891,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00894",
@@ -2151,9 +2195,9 @@
       "beneficiaries": 29173,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00895",
@@ -2167,9 +2211,9 @@
       "beneficiaries": 28239,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00896",
@@ -2183,9 +2227,9 @@
       "beneficiaries": 63256,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00897",
@@ -2199,9 +2243,9 @@
       "beneficiaries": 12593,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00898",
@@ -2215,9 +2259,9 @@
       "beneficiaries": 11606,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00899",
@@ -2231,9 +2275,9 @@
       "beneficiaries": 3366,
       "issuer": "富蘭克林華美證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00900",
@@ -2247,9 +2291,9 @@
       "beneficiaries": 122759,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00901",
@@ -2263,9 +2307,9 @@
       "beneficiaries": 19128,
       "issuer": "永豐證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00902",
@@ -2279,9 +2323,9 @@
       "beneficiaries": 17578,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00903",
@@ -2295,9 +2339,9 @@
       "beneficiaries": 6797,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00904",
@@ -2311,9 +2355,9 @@
       "beneficiaries": 31684,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00905",
@@ -2327,9 +2371,9 @@
       "beneficiaries": 43823,
       "issuer": "富蘭克林華美證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00907",
@@ -2343,9 +2387,9 @@
       "beneficiaries": 20201,
       "issuer": "永豐證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00908",
@@ -2359,9 +2403,9 @@
       "beneficiaries": 2609,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00909",
@@ -2375,9 +2419,9 @@
       "beneficiaries": 27607,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00910",
@@ -2391,9 +2435,9 @@
       "beneficiaries": 35157,
       "issuer": "第一金證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00911",
@@ -2407,9 +2451,9 @@
       "beneficiaries": 11249,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00912",
@@ -2423,9 +2467,9 @@
       "beneficiaries": 11819,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00913",
@@ -2439,9 +2483,9 @@
       "beneficiaries": 18162,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00915",
@@ -2455,9 +2499,9 @@
       "beneficiaries": 69242,
       "issuer": "凱基證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00916",
@@ -2471,9 +2515,9 @@
       "beneficiaries": 16157,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00917",
@@ -2487,9 +2531,9 @@
       "beneficiaries": 12953,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00918",
@@ -2503,9 +2547,9 @@
       "beneficiaries": 398884,
       "issuer": "大華銀證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00919",
@@ -2519,9 +2563,9 @@
       "beneficiaries": 1552435,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.08,
-      "custody_fee": 0.03,
-      "total_fee": 0.11
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00920",
@@ -2535,9 +2579,9 @@
       "beneficiaries": 5835,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00921",
@@ -2551,9 +2595,9 @@
       "beneficiaries": 10055,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00922",
@@ -2567,9 +2611,9 @@
       "beneficiaries": 203271,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00923",
@@ -2583,9 +2627,9 @@
       "beneficiaries": 121835,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00924",
@@ -2599,9 +2643,9 @@
       "beneficiaries": 54236,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00926",
@@ -2615,9 +2659,9 @@
       "beneficiaries": 9000,
       "issuer": "凱基證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00927",
@@ -2631,9 +2675,9 @@
       "beneficiaries": 249503,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00929",
@@ -2647,9 +2691,9 @@
       "beneficiaries": 516583,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00930",
@@ -2663,9 +2707,9 @@
       "beneficiaries": 23644,
       "issuer": "永豐證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00932",
@@ -2679,9 +2723,9 @@
       "beneficiaries": 12418,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00934",
@@ -2695,9 +2739,9 @@
       "beneficiaries": 60704,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00935",
@@ -2711,9 +2755,9 @@
       "beneficiaries": 137503,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00936",
@@ -2727,9 +2771,9 @@
       "beneficiaries": 21807,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00938",
@@ -2743,9 +2787,9 @@
       "beneficiaries": 9984,
       "issuer": "凱基證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00939",
@@ -2759,9 +2803,9 @@
       "beneficiaries": 108220,
       "issuer": "統一證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00940",
@@ -2775,9 +2819,9 @@
       "beneficiaries": 304845,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00941",
@@ -2791,9 +2835,9 @@
       "beneficiaries": 44818,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00943",
@@ -2807,9 +2851,9 @@
       "beneficiaries": 7684,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00944",
@@ -2823,9 +2867,9 @@
       "beneficiaries": 7782,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00945B",
@@ -2839,9 +2883,9 @@
       "beneficiaries": 17115,
       "issuer": "凱基證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00946",
@@ -2855,9 +2899,9 @@
       "beneficiaries": 34236,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00947",
@@ -2871,9 +2915,9 @@
       "beneficiaries": 57513,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00949",
@@ -2887,9 +2931,9 @@
       "beneficiaries": 22565,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00951",
@@ -2903,9 +2947,9 @@
       "beneficiaries": 18976,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00952",
@@ -2919,9 +2963,9 @@
       "beneficiaries": 22945,
       "issuer": "凱基證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00953B",
@@ -2935,9 +2979,9 @@
       "beneficiaries": 48607,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00954",
@@ -2951,9 +2995,9 @@
       "beneficiaries": 12495,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00956",
@@ -2967,9 +3011,9 @@
       "beneficiaries": 5220,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00960",
@@ -2983,9 +3027,9 @@
       "beneficiaries": 14155,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00961",
@@ -2999,9 +3043,9 @@
       "beneficiaries": 50453,
       "issuer": "富蘭克林華美證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00962",
@@ -3015,9 +3059,9 @@
       "beneficiaries": 16301,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00963",
@@ -3031,9 +3075,9 @@
       "beneficiaries": 5637,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00964",
@@ -3047,9 +3091,9 @@
       "beneficiaries": 5863,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00965",
@@ -3063,9 +3107,9 @@
       "beneficiaries": 32188,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00971",
@@ -3079,9 +3123,9 @@
       "beneficiaries": 6374,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00972",
@@ -3095,9 +3139,9 @@
       "beneficiaries": 4001,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009800",
@@ -3111,9 +3155,9 @@
       "beneficiaries": 19453,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009801",
@@ -3127,9 +3171,9 @@
       "beneficiaries": 8463,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009802",
@@ -3143,9 +3187,9 @@
       "beneficiaries": 39651,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009803",
@@ -3159,9 +3203,9 @@
       "beneficiaries": 35727,
       "issuer": "玉山證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009804",
@@ -3175,9 +3219,9 @@
       "beneficiaries": 17920,
       "issuer": "聯邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009805",
@@ -3191,9 +3235,9 @@
       "beneficiaries": 51383,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009808",
@@ -3207,9 +3251,9 @@
       "beneficiaries": 4378,
       "issuer": "華南永昌證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009809",
@@ -3223,9 +3267,9 @@
       "beneficiaries": 2540,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00980A",
@@ -3239,9 +3283,9 @@
       "beneficiaries": 74763,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009810",
@@ -3255,9 +3299,9 @@
       "beneficiaries": 1828,
       "issuer": "玉山證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009811",
@@ -3271,9 +3315,9 @@
       "beneficiaries": 21533,
       "issuer": "統一證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009812",
@@ -3287,9 +3331,9 @@
       "beneficiaries": 5612,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009813",
@@ -3303,9 +3347,9 @@
       "beneficiaries": 21637,
       "issuer": "貝萊德證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009816",
@@ -3319,9 +3363,9 @@
       "beneficiaries": 1019904,
       "issuer": "凱基證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009817",
@@ -3335,9 +3379,9 @@
       "beneficiaries": 9475,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009818",
@@ -3351,9 +3395,9 @@
       "beneficiaries": 4537,
       "issuer": "華南永昌證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009819",
@@ -3367,9 +3411,9 @@
       "beneficiaries": 47875,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00981A",
@@ -3383,9 +3427,9 @@
       "beneficiaries": 1038004,
       "issuer": "統一證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00981T",
@@ -3399,9 +3443,9 @@
       "beneficiaries": 8418,
       "issuer": "凱基證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009820",
@@ -3415,9 +3459,9 @@
       "beneficiaries": 32362,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009821",
@@ -3431,9 +3475,9 @@
       "beneficiaries": 53638,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009824",
@@ -3447,9 +3491,9 @@
       "beneficiaries": 41679,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009826",
@@ -3463,9 +3507,9 @@
       "beneficiaries": 60655,
       "issuer": "貝萊德證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009827",
@@ -3479,9 +3523,9 @@
       "beneficiaries": 17902,
       "issuer": "玉山證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009828",
@@ -3495,9 +3539,9 @@
       "beneficiaries": 91772,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009829",
@@ -3511,9 +3555,9 @@
       "beneficiaries": 19576,
       "issuer": "大華銀證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00982A",
@@ -3527,9 +3571,9 @@
       "beneficiaries": 182923,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00982D",
@@ -3543,9 +3587,9 @@
       "beneficiaries": 2587,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00982T",
@@ -3559,9 +3603,9 @@
       "beneficiaries": 1828,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009831",
@@ -3575,9 +3619,9 @@
       "beneficiaries": 11392,
       "issuer": "富蘭克林華美證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009832",
@@ -3591,9 +3635,9 @@
       "beneficiaries": 6044,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009833",
@@ -3607,9 +3651,9 @@
       "beneficiaries": 1338,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009834",
@@ -3623,9 +3667,9 @@
       "beneficiaries": 1,
       "issuer": "貝萊德證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009835",
@@ -3639,9 +3683,9 @@
       "beneficiaries": 1,
       "issuer": "貝萊德證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00983A",
@@ -3655,9 +3699,9 @@
       "beneficiaries": 8055,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00983D",
@@ -3671,9 +3715,9 @@
       "beneficiaries": 3593,
       "issuer": "富邦證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00984A",
@@ -3687,9 +3731,9 @@
       "beneficiaries": 68267,
       "issuer": "安聯證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00984D",
@@ -3703,9 +3747,9 @@
       "beneficiaries": 15082,
       "issuer": "聯博證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00985A",
@@ -3719,9 +3763,9 @@
       "beneficiaries": 153892,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00985B",
@@ -3735,9 +3779,9 @@
       "beneficiaries": 8477,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00986A",
@@ -3751,9 +3795,9 @@
       "beneficiaries": 4474,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00987A",
@@ -3767,9 +3811,9 @@
       "beneficiaries": 15875,
       "issuer": "台新證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00988A",
@@ -3783,9 +3827,9 @@
       "beneficiaries": 210144,
       "issuer": "統一證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00989A",
@@ -3799,9 +3843,9 @@
       "beneficiaries": 6144,
       "issuer": "摩根證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00990A",
@@ -3815,9 +3859,9 @@
       "beneficiaries": 112354,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00991A",
@@ -3831,9 +3875,9 @@
       "beneficiaries": 322133,
       "issuer": "復華證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00991B",
@@ -3847,9 +3891,9 @@
       "beneficiaries": 454,
       "issuer": "貝萊德證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00992A",
@@ -3863,9 +3907,9 @@
       "beneficiaries": 206334,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00993A",
@@ -3879,9 +3923,9 @@
       "beneficiaries": 44150,
       "issuer": "安聯證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00994A",
@@ -3895,9 +3939,9 @@
       "beneficiaries": 24928,
       "issuer": "第一金證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00995A",
@@ -3911,9 +3955,9 @@
       "beneficiaries": 23406,
       "issuer": "中國信託證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00996A",
@@ -3927,9 +3971,9 @@
       "beneficiaries": 32819,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00997A",
@@ -3943,9 +3987,9 @@
       "beneficiaries": 60417,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00999A",
@@ -3959,9 +4003,9 @@
       "beneficiaries": 83246,
       "issuer": "野村證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00411A",
@@ -3976,9 +4020,9 @@
       "issuer": "統一投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.ezmoney.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "006201",
@@ -3993,9 +4037,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": 24.29,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00679B",
@@ -4010,9 +4054,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -4.41,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00687B",
@@ -4027,9 +4071,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -3.36,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00687C",
@@ -4044,9 +4088,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -4.99,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00694B",
@@ -4061,9 +4105,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": 3.19,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00695B",
@@ -4078,9 +4122,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": -1.48,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00696B",
@@ -4095,9 +4139,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": -4.35,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00697B",
@@ -4112,9 +4156,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -0.36,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00719B",
@@ -4129,9 +4173,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": 2.92,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00720B",
@@ -4146,9 +4190,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -5.64,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00722B",
@@ -4163,9 +4207,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": -8.56,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00723B",
@@ -4180,9 +4224,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": -9.52,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00724B",
@@ -4197,9 +4241,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": -5.66,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00725B",
@@ -4214,9 +4258,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -5.65,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00726B",
@@ -4231,9 +4275,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -4.98,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00727B",
@@ -4248,9 +4292,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -1.5,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00734B",
@@ -4265,9 +4309,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": -2.58,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00740B",
@@ -4282,9 +4326,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": -5.84,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00741B",
@@ -4299,9 +4343,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": -1.01,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00746B",
@@ -4316,9 +4360,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": -4.84,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00749B",
@@ -4333,9 +4377,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": -5.54,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00750B",
@@ -4350,9 +4394,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": -7.78,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00751B",
@@ -4367,9 +4411,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -5.23,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00754B",
@@ -4384,9 +4428,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": -8.41,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00755B",
@@ -4401,9 +4445,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": -4.83,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00756B",
@@ -4418,9 +4462,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": -7.99,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00758B",
@@ -4435,9 +4479,9 @@
       "issuer": "復華投信",
       "ytd_return_pct": -2.81,
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00759B",
@@ -4452,9 +4496,9 @@
       "issuer": "復華投信",
       "ytd_return_pct": -3.97,
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00760B",
@@ -4469,9 +4513,9 @@
       "issuer": "復華投信",
       "ytd_return_pct": -7.31,
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00761B",
@@ -4486,9 +4530,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -5.49,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00764B",
@@ -4503,9 +4547,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": -3.46,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00768B",
@@ -4520,9 +4564,9 @@
       "issuer": "復華投信",
       "ytd_return_pct": -6.94,
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00772B",
@@ -4537,9 +4581,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": -4.79,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00773B",
@@ -4554,9 +4598,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": -5.04,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00777B",
@@ -4571,9 +4615,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": -5.68,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00778B",
@@ -4588,9 +4632,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": -6.2,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00779B",
@@ -4605,9 +4649,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": -3.91,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00780B",
@@ -4622,9 +4666,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -3.52,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00781B",
@@ -4639,9 +4683,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -7.91,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00782B",
@@ -4656,9 +4700,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -6.07,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00785B",
@@ -4673,9 +4717,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": -4.89,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00786B",
@@ -4690,9 +4734,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -4.58,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00787B",
@@ -4707,9 +4751,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -2.43,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00788B",
@@ -4724,9 +4768,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -3.97,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00789B",
@@ -4741,9 +4785,9 @@
       "issuer": "復華投信",
       "ytd_return_pct": -6.48,
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00791B",
@@ -4758,9 +4802,9 @@
       "issuer": "復華投信",
       "ytd_return_pct": 1.67,
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00792B",
@@ -4775,9 +4819,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": -4.2,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00795B",
@@ -4792,9 +4836,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": -4.7,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00799B",
@@ -4809,9 +4853,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -5.75,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00834B",
@@ -4826,9 +4870,9 @@
       "issuer": "第一金投信",
       "ytd_return_pct": -5.35,
       "source_url": "https://www.fsitc.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00836B",
@@ -4843,9 +4887,9 @@
       "issuer": "永豐投信",
       "ytd_return_pct": -4.25,
       "source_url": "https://sitc.sinopac.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00840B",
@@ -4860,9 +4904,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": -5.59,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00841B",
@@ -4877,9 +4921,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": -7.76,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00842B",
@@ -4894,9 +4938,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": -10.04,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00844B",
@@ -4911,9 +4955,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": -6.23,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00845B",
@@ -4928,9 +4972,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": -4.15,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00846B",
@@ -4945,9 +4989,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": -3.63,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00848B",
@@ -4962,9 +5006,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": -5.31,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00849B",
@@ -4979,9 +5023,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": 3,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00853B",
@@ -4996,9 +5040,9 @@
       "issuer": "統一投信",
       "ytd_return_pct": -4.09,
       "source_url": "https://www.ezmoney.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00856B",
@@ -5013,9 +5057,9 @@
       "issuer": "永豐投信",
       "ytd_return_pct": 3.44,
       "source_url": "https://sitc.sinopac.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00857B",
@@ -5030,9 +5074,9 @@
       "issuer": "永豐投信",
       "ytd_return_pct": -3.44,
       "source_url": "https://sitc.sinopac.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00858",
@@ -5047,9 +5091,9 @@
       "issuer": "永豐投信",
       "ytd_return_pct": 4.3,
       "source_url": "https://sitc.sinopac.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00859B",
@@ -5064,9 +5108,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": 3.66,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00860B",
@@ -5081,9 +5125,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": 1.81,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00862B",
@@ -5098,9 +5142,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": -4.81,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00863B",
@@ -5115,9 +5159,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": -5.96,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00864B",
@@ -5132,9 +5176,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": 3.03,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00867B",
@@ -5149,9 +5193,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": 0,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00870B",
@@ -5166,9 +5210,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -7.53,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00877",
@@ -5183,9 +5227,9 @@
       "issuer": "復華投信",
       "ytd_return_pct": 2.76,
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00884B",
@@ -5200,9 +5244,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": -7.36,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00886",
@@ -5217,9 +5261,9 @@
       "issuer": "永豐投信",
       "ytd_return_pct": 24.2,
       "source_url": "https://sitc.sinopac.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00887",
@@ -5234,9 +5278,9 @@
       "issuer": "永豐投信",
       "ytd_return_pct": 12.6,
       "source_url": "https://sitc.sinopac.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00888",
@@ -5251,9 +5295,9 @@
       "issuer": "永豐投信",
       "ytd_return_pct": 36.81,
       "source_url": "https://sitc.sinopac.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00890B",
@@ -5268,9 +5312,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": -5.67,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00928",
@@ -5285,9 +5329,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": 18.43,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00931B",
@@ -5302,9 +5346,9 @@
       "issuer": "統一投信",
       "ytd_return_pct": -4.5,
       "source_url": "https://www.ezmoney.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00933B",
@@ -5319,9 +5363,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": -4.93,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00937B",
@@ -5336,9 +5380,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": -6.17,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.1,
-      "custody_fee": 0.03,
-      "total_fee": 0.13
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00942B",
@@ -5353,9 +5397,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": -5.02,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00948B",
@@ -5370,9 +5414,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": -4.9,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00950B",
@@ -5387,9 +5431,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": -4.53,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00955",
@@ -5404,9 +5448,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": 22.4,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00957B",
@@ -5421,9 +5465,9 @@
       "issuer": "兆豐投信",
       "ytd_return_pct": -6.03,
       "source_url": "https://www.megafunds.com.tw/MEGA/etf/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00958B",
@@ -5438,9 +5482,9 @@
       "issuer": "永豐投信",
       "ytd_return_pct": -4.97,
       "source_url": "https://sitc.sinopac.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00959B",
@@ -5455,9 +5499,9 @@
       "issuer": "大華銀投信",
       "ytd_return_pct": -5.75,
       "source_url": "https://www.uobam.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00966B",
@@ -5472,9 +5516,9 @@
       "issuer": "統一投信",
       "ytd_return_pct": -5.71,
       "source_url": "https://www.ezmoney.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00967B",
@@ -5489,9 +5533,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -3.12,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00968B",
@@ -5506,9 +5550,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -4.57,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00969B",
@@ -5523,9 +5567,9 @@
       "issuer": "元大投信",
       "ytd_return_pct": -4.72,
       "source_url": "http://www.yuantaetfs.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00970B",
@@ -5540,9 +5584,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": -5.48,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009806",
@@ -5557,9 +5601,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": 8.67,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009807",
@@ -5574,9 +5618,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": 13.78,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00980B",
@@ -5591,9 +5635,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": -5.31,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00980D",
@@ -5608,9 +5652,9 @@
       "issuer": "聯博投信",
       "ytd_return_pct": -6.85,
       "source_url": "https://www.abfunds.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00980T",
@@ -5625,9 +5669,9 @@
       "issuer": "凱基投信",
       "ytd_return_pct": 6.59,
       "source_url": "https://www.kgifund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009814",
@@ -5642,9 +5686,9 @@
       "issuer": "富邦投信",
       "ytd_return_pct": 12,
       "source_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009815",
@@ -5659,9 +5703,9 @@
       "issuer": "大華銀投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.uobam.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00981B",
@@ -5676,9 +5720,9 @@
       "issuer": "第一金投信",
       "ytd_return_pct": -4.5,
       "source_url": "https://www.fsitc.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00981D",
@@ -5693,9 +5737,9 @@
       "issuer": "中信投信",
       "ytd_return_pct": -4.09,
       "source_url": "http://www.ctbcinvestments.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009822",
@@ -5710,9 +5754,9 @@
       "issuer": "華南永昌投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.hnfunds.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009823",
@@ -5727,9 +5771,9 @@
       "issuer": "群益投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.capitalfund.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "009825",
@@ -5744,9 +5788,9 @@
       "issuer": "聯邦投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.usitc.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00982B",
@@ -5761,9 +5805,9 @@
       "issuer": "富蘭克林華美",
       "ytd_return_pct": -6.69,
       "source_url": "https://www.ftft.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00983B",
@@ -5778,9 +5822,9 @@
       "issuer": "大華銀投信",
       "ytd_return_pct": -5.44,
       "source_url": "https://www.uobam.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00984B",
@@ -5795,9 +5839,9 @@
       "issuer": "大華銀投信",
       "ytd_return_pct": -6.33,
       "source_url": "https://www.uobam.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00985D",
@@ -5812,9 +5856,9 @@
       "issuer": "貝萊德投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.blackrock.com/tw",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00986B",
@@ -5829,9 +5873,9 @@
       "issuer": "富蘭克林華美",
       "ytd_return_pct": -6.4,
       "source_url": "https://www.ftft.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00986D",
@@ -5846,9 +5890,9 @@
       "issuer": "復華投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00987B",
@@ -5863,9 +5907,9 @@
       "issuer": "野村投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.nomurafunds.com.tw",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00987D",
@@ -5880,9 +5924,9 @@
       "issuer": "統一投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.ezmoney.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00988B",
@@ -5897,9 +5941,9 @@
       "issuer": "玉山投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.esunam.com",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00989B",
@@ -5914,9 +5958,9 @@
       "issuer": "台新投信",
       "ytd_return_pct": 0,
       "source_url": "http://www.tsit.com.tw/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00990B",
@@ -5931,9 +5975,9 @@
       "issuer": "國泰投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00992B",
@@ -5948,9 +5992,9 @@
       "issuer": "街口投信",
       "ytd_return_pct": 0,
       "source_url": "http://www.jkoam.com/",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     },
     {
       "sym": "00998A",
@@ -5965,9 +6009,9 @@
       "issuer": "復華投信",
       "ytd_return_pct": 0,
       "source_url": "https://www.fhtrust.com.tw/ETF/index",
-      "management_fee": 0.15,
-      "custody_fee": 0.03,
-      "total_fee": 0.18
+      "management_fee": null,
+      "custody_fee": null,
+      "total_fee": null
     }
   ]
 }
