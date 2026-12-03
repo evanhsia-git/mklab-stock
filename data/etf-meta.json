@@ -24,7 +24,8 @@
     "log": [
       "TWSE 官方 CSV 自動抓取 252 檔",
       "TPEx 官方 API 自動抓取 118 檔"
-    ]
+    ],
+    "official_product_url_source": "TWSE ETF e添富 個別商品頁（TWSE 上市 ETF）；TPEx 商品頁需依國內/國外分類另行映射"
   },
   "etfs": [
     {
@@ -41,7 +42,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00400A"
     },
     {
       "sym": "00401A",
@@ -82,7 +84,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00402A"
     },
     {
       "sym": "00403A",
@@ -98,7 +101,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00403A"
     },
     {
       "sym": "00404A",
@@ -114,7 +118,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00404A"
     },
     {
       "sym": "00405A",
@@ -130,7 +135,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00405A"
     },
     {
       "sym": "00406A",
@@ -146,7 +152,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00406A"
     },
     {
       "sym": "00407A",
@@ -162,7 +169,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00407A"
     },
     {
       "sym": "00408A",
@@ -178,7 +186,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00408A"
     },
     {
       "sym": "00409A",
@@ -194,7 +203,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00409A"
     },
     {
       "sym": "00410A",
@@ -210,7 +220,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00410A"
     },
     {
       "sym": "00412A",
@@ -226,7 +237,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00412A"
     },
     {
       "sym": "00413A",
@@ -242,7 +254,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00413A"
     },
     {
       "sym": "00415A",
@@ -258,7 +271,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00415A"
     },
     {
       "sym": "00416A",
@@ -274,7 +288,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00416A"
     },
     {
       "sym": "00418A",
@@ -290,7 +305,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00418A"
     },
     {
       "sym": "00419A",
@@ -306,7 +322,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00419A"
     },
     {
       "sym": "00420A",
@@ -322,7 +339,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00420A"
     },
     {
       "sym": "0050",
@@ -402,7 +420,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0051"
     },
     {
       "sym": "0052",
@@ -418,7 +437,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0052"
     },
     {
       "sym": "0053",
@@ -434,7 +454,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0053"
     },
     {
       "sym": "0055",
@@ -450,7 +471,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0055"
     },
     {
       "sym": "0056",
@@ -466,7 +488,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0056"
     },
     {
       "sym": "0057",
@@ -482,7 +505,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0057"
     },
     {
       "sym": "0061",
@@ -498,7 +522,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0061"
     },
     {
       "sym": "006203",
@@ -514,7 +539,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/006203"
     },
     {
       "sym": "006204",
@@ -555,7 +581,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/006205"
     },
     {
       "sym": "006206",
@@ -571,7 +598,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/006206"
     },
     {
       "sym": "006207",
@@ -587,7 +615,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/006207"
     },
     {
       "sym": "006208",
@@ -603,7 +632,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/006208"
     },
     {
       "sym": "00625K",
@@ -619,7 +649,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00625K"
     },
     {
       "sym": "00631L",
@@ -635,7 +666,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00631L"
     },
     {
       "sym": "00632R",
@@ -651,7 +683,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00632R"
     },
     {
       "sym": "00633L",
@@ -667,7 +700,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00633L"
     },
     {
       "sym": "00634R",
@@ -683,7 +717,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00634R"
     },
     {
       "sym": "00636",
@@ -699,7 +734,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00636"
     },
     {
       "sym": "00636K",
@@ -715,7 +751,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00636K"
     },
     {
       "sym": "00637L",
@@ -731,7 +768,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00637L"
     },
     {
       "sym": "00638R",
@@ -747,7 +785,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00638R"
     },
     {
       "sym": "00639",
@@ -763,7 +802,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00639"
     },
     {
       "sym": "00640L",
@@ -779,7 +819,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00640L"
     },
     {
       "sym": "00641R",
@@ -795,7 +836,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00641R"
     },
     {
       "sym": "00643",
@@ -811,7 +853,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00643"
     },
     {
       "sym": "00643K",
@@ -827,7 +870,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00643K"
     },
     {
       "sym": "00645",
@@ -843,7 +887,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00645"
     },
     {
       "sym": "00646",
@@ -859,7 +904,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00646"
     },
     {
       "sym": "00647L",
@@ -875,7 +921,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00647L"
     },
     {
       "sym": "00648R",
@@ -891,7 +938,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00648R"
     },
     {
       "sym": "00650L",
@@ -907,7 +955,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00650L"
     },
     {
       "sym": "00651R",
@@ -923,7 +972,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00651R"
     },
     {
       "sym": "00652",
@@ -939,7 +989,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00652"
     },
     {
       "sym": "00653L",
@@ -955,7 +1006,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00653L"
     },
     {
       "sym": "00654R",
@@ -971,7 +1023,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00654R"
     },
     {
       "sym": "00655L",
@@ -987,7 +1040,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00655L"
     },
     {
       "sym": "00656R",
@@ -1003,7 +1057,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00656R"
     },
     {
       "sym": "00657",
@@ -1019,7 +1074,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00657"
     },
     {
       "sym": "00657K",
@@ -1035,7 +1091,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00657K"
     },
     {
       "sym": "00660",
@@ -1051,7 +1108,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00660"
     },
     {
       "sym": "00661",
@@ -1067,7 +1125,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00661"
     },
     {
       "sym": "00662",
@@ -1083,7 +1142,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00662"
     },
     {
       "sym": "00663L",
@@ -1099,7 +1159,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00663L"
     },
     {
       "sym": "00664R",
@@ -1115,7 +1176,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00664R"
     },
     {
       "sym": "00665L",
@@ -1131,7 +1193,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00665L"
     },
     {
       "sym": "00666R",
@@ -1147,7 +1210,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00666R"
     },
     {
       "sym": "00668",
@@ -1163,7 +1227,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00668"
     },
     {
       "sym": "00668K",
@@ -1179,7 +1244,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00668K"
     },
     {
       "sym": "00669R",
@@ -1195,7 +1261,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00669R"
     },
     {
       "sym": "00670L",
@@ -1211,7 +1278,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00670L"
     },
     {
       "sym": "00671R",
@@ -1227,7 +1295,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00671R"
     },
     {
       "sym": "00673R",
@@ -1243,7 +1312,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00673R"
     },
     {
       "sym": "00674R",
@@ -1259,7 +1329,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00674R"
     },
     {
       "sym": "00675L",
@@ -1275,7 +1346,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00675L"
     },
     {
       "sym": "00676R",
@@ -1291,7 +1363,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00676R"
     },
     {
       "sym": "00678",
@@ -1307,7 +1380,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00678"
     },
     {
       "sym": "00680L",
@@ -1323,7 +1397,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00680L"
     },
     {
       "sym": "00681R",
@@ -1339,7 +1414,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00681R"
     },
     {
       "sym": "00683L",
@@ -1355,7 +1431,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00683L"
     },
     {
       "sym": "00684R",
@@ -1371,7 +1448,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00684R"
     },
     {
       "sym": "00685L",
@@ -1387,7 +1465,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00685L"
     },
     {
       "sym": "00686R",
@@ -1403,7 +1482,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00686R"
     },
     {
       "sym": "00688L",
@@ -1419,7 +1499,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00688L"
     },
     {
       "sym": "00689R",
@@ -1435,7 +1516,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00689R"
     },
     {
       "sym": "00690",
@@ -1451,7 +1533,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00690"
     },
     {
       "sym": "00692",
@@ -1467,7 +1550,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00692"
     },
     {
       "sym": "00700",
@@ -1483,7 +1567,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00700"
     },
     {
       "sym": "00701",
@@ -1499,7 +1584,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00701"
     },
     {
       "sym": "00702",
@@ -1515,7 +1601,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00702"
     },
     {
       "sym": "00703",
@@ -1531,7 +1618,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00703"
     },
     {
       "sym": "00706L",
@@ -1547,7 +1635,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00706L"
     },
     {
       "sym": "00707R",
@@ -1563,7 +1652,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00707R"
     },
     {
       "sym": "00708L",
@@ -1579,7 +1669,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00708L"
     },
     {
       "sym": "00709",
@@ -1595,7 +1686,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00709"
     },
     {
       "sym": "00710B",
@@ -1611,7 +1703,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00710B"
     },
     {
       "sym": "00711B",
@@ -1627,7 +1720,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00711B"
     },
     {
       "sym": "00712",
@@ -1643,7 +1737,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00712"
     },
     {
       "sym": "00713",
@@ -1659,7 +1754,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00713"
     },
     {
       "sym": "00714",
@@ -1675,7 +1771,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00714"
     },
     {
       "sym": "00715L",
@@ -1691,7 +1788,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00715L"
     },
     {
       "sym": "00717",
@@ -1707,7 +1805,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00717"
     },
     {
       "sym": "00728",
@@ -1723,7 +1822,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00728"
     },
     {
       "sym": "00730",
@@ -1739,7 +1839,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00730"
     },
     {
       "sym": "00731",
@@ -1755,7 +1856,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00731"
     },
     {
       "sym": "00733",
@@ -1771,7 +1873,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00733"
     },
     {
       "sym": "00735",
@@ -1787,7 +1890,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00735"
     },
     {
       "sym": "00736",
@@ -1803,7 +1907,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00736"
     },
     {
       "sym": "00737",
@@ -1819,7 +1924,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00737"
     },
     {
       "sym": "00739",
@@ -1835,7 +1941,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00739"
     },
     {
       "sym": "00752",
@@ -1851,7 +1958,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00752"
     },
     {
       "sym": "00753L",
@@ -1867,7 +1975,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00753L"
     },
     {
       "sym": "00757",
@@ -1883,7 +1992,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00757"
     },
     {
       "sym": "00762",
@@ -1899,7 +2009,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00762"
     },
     {
       "sym": "00770",
@@ -1915,7 +2026,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00770"
     },
     {
       "sym": "00771",
@@ -1931,7 +2043,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00771"
     },
     {
       "sym": "00775B",
@@ -1947,7 +2060,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00775B"
     },
     {
       "sym": "00783",
@@ -1963,7 +2077,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00783"
     },
     {
       "sym": "00830",
@@ -1979,7 +2094,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00830"
     },
     {
       "sym": "00850",
@@ -1995,7 +2111,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00850"
     },
     {
       "sym": "00851",
@@ -2011,7 +2128,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00851"
     },
     {
       "sym": "00852L",
@@ -2027,7 +2145,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00852L"
     },
     {
       "sym": "00861",
@@ -2043,7 +2162,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00861"
     },
     {
       "sym": "00865B",
@@ -2059,7 +2179,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00865B"
     },
     {
       "sym": "00875",
@@ -2075,7 +2196,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00875"
     },
     {
       "sym": "00876",
@@ -2091,7 +2213,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00876"
     },
     {
       "sym": "00878",
@@ -2107,7 +2230,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00878"
     },
     {
       "sym": "00881",
@@ -2123,7 +2247,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00881"
     },
     {
       "sym": "00882",
@@ -2139,7 +2264,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00882"
     },
     {
       "sym": "00885",
@@ -2155,7 +2281,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00885"
     },
     {
       "sym": "00891",
@@ -2171,7 +2298,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00891"
     },
     {
       "sym": "00892",
@@ -2187,7 +2315,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00892"
     },
     {
       "sym": "00893",
@@ -2203,7 +2332,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00893"
     },
     {
       "sym": "00894",
@@ -2219,7 +2349,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00894"
     },
     {
       "sym": "00895",
@@ -2235,7 +2366,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00895"
     },
     {
       "sym": "00896",
@@ -2251,7 +2383,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00896"
     },
     {
       "sym": "00897",
@@ -2267,7 +2400,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00897"
     },
     {
       "sym": "00898",
@@ -2283,7 +2417,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00898"
     },
     {
       "sym": "00899",
@@ -2299,7 +2434,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00899"
     },
     {
       "sym": "00900",
@@ -2315,7 +2451,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00900"
     },
     {
       "sym": "00901",
@@ -2331,7 +2468,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00901"
     },
     {
       "sym": "00902",
@@ -2347,7 +2485,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00902"
     },
     {
       "sym": "00903",
@@ -2363,7 +2502,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00903"
     },
     {
       "sym": "00904",
@@ -2379,7 +2519,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00904"
     },
     {
       "sym": "00905",
@@ -2395,7 +2536,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00905"
     },
     {
       "sym": "00907",
@@ -2411,7 +2553,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00907"
     },
     {
       "sym": "00908",
@@ -2427,7 +2570,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00908"
     },
     {
       "sym": "00909",
@@ -2443,7 +2587,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00909"
     },
     {
       "sym": "00910",
@@ -2459,7 +2604,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00910"
     },
     {
       "sym": "00911",
@@ -2475,7 +2621,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00911"
     },
     {
       "sym": "00912",
@@ -2491,7 +2638,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00912"
     },
     {
       "sym": "00913",
@@ -2507,7 +2655,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00913"
     },
     {
       "sym": "00915",
@@ -2523,7 +2672,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00915"
     },
     {
       "sym": "00916",
@@ -2539,7 +2689,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00916"
     },
     {
       "sym": "00917",
@@ -2555,7 +2706,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00917"
     },
     {
       "sym": "00918",
@@ -2571,7 +2723,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00918"
     },
     {
       "sym": "00919",
@@ -2587,7 +2740,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00919"
     },
     {
       "sym": "00920",
@@ -2603,7 +2757,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00920"
     },
     {
       "sym": "00921",
@@ -2619,7 +2774,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00921"
     },
     {
       "sym": "00922",
@@ -2635,7 +2791,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00922"
     },
     {
       "sym": "00923",
@@ -2651,7 +2808,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00923"
     },
     {
       "sym": "00924",
@@ -2667,7 +2825,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00924"
     },
     {
       "sym": "00926",
@@ -2683,7 +2842,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00926"
     },
     {
       "sym": "00927",
@@ -2699,7 +2859,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00927"
     },
     {
       "sym": "00929",
@@ -2715,7 +2876,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00929"
     },
     {
       "sym": "00930",
@@ -2731,7 +2893,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00930"
     },
     {
       "sym": "00932",
@@ -2747,7 +2910,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00932"
     },
     {
       "sym": "00934",
@@ -2763,7 +2927,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00934"
     },
     {
       "sym": "00935",
@@ -2779,7 +2944,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00935"
     },
     {
       "sym": "00936",
@@ -2795,7 +2961,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00936"
     },
     {
       "sym": "00938",
@@ -2811,7 +2978,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00938"
     },
     {
       "sym": "00939",
@@ -2827,7 +2995,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00939"
     },
     {
       "sym": "00940",
@@ -2843,7 +3012,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00940"
     },
     {
       "sym": "00941",
@@ -2859,7 +3029,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00941"
     },
     {
       "sym": "00943",
@@ -2875,7 +3046,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00943"
     },
     {
       "sym": "00944",
@@ -2891,7 +3063,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00944"
     },
     {
       "sym": "00945B",
@@ -2907,7 +3080,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00945B"
     },
     {
       "sym": "00946",
@@ -2923,7 +3097,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00946"
     },
     {
       "sym": "00947",
@@ -2939,7 +3114,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00947"
     },
     {
       "sym": "00949",
@@ -2955,7 +3131,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00949"
     },
     {
       "sym": "00951",
@@ -2971,7 +3148,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00951"
     },
     {
       "sym": "00952",
@@ -2987,7 +3165,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00952"
     },
     {
       "sym": "00953B",
@@ -3003,7 +3182,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00953B"
     },
     {
       "sym": "00954",
@@ -3019,7 +3199,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00954"
     },
     {
       "sym": "00956",
@@ -3035,7 +3216,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00956"
     },
     {
       "sym": "00960",
@@ -3051,7 +3233,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00960"
     },
     {
       "sym": "00961",
@@ -3067,7 +3250,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00961"
     },
     {
       "sym": "00962",
@@ -3083,7 +3267,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00962"
     },
     {
       "sym": "00963",
@@ -3099,7 +3284,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00963"
     },
     {
       "sym": "00964",
@@ -3115,7 +3301,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00964"
     },
     {
       "sym": "00965",
@@ -3131,7 +3318,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00965"
     },
     {
       "sym": "00971",
@@ -3147,7 +3335,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00971"
     },
     {
       "sym": "00972",
@@ -3163,7 +3352,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00972"
     },
     {
       "sym": "009800",
@@ -3179,7 +3369,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009800"
     },
     {
       "sym": "009801",
@@ -3195,7 +3386,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009801"
     },
     {
       "sym": "009802",
@@ -3211,7 +3403,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009802"
     },
     {
       "sym": "009803",
@@ -3227,7 +3420,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009803"
     },
     {
       "sym": "009804",
@@ -3243,7 +3437,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009804"
     },
     {
       "sym": "009805",
@@ -3259,7 +3454,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009805"
     },
     {
       "sym": "009808",
@@ -3334,7 +3530,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009809"
     },
     {
       "sym": "00980A",
@@ -3350,7 +3547,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00980A"
     },
     {
       "sym": "009810",
@@ -3366,7 +3564,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009810"
     },
     {
       "sym": "009811",
@@ -3382,7 +3581,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009811"
     },
     {
       "sym": "009812",
@@ -3398,7 +3598,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009812"
     },
     {
       "sym": "009813",
@@ -3414,7 +3615,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009813"
     },
     {
       "sym": "009816",
@@ -3430,7 +3632,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009816"
     },
     {
       "sym": "009817",
@@ -3446,7 +3649,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009817"
     },
     {
       "sym": "009818",
@@ -3487,7 +3691,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009819"
     },
     {
       "sym": "00981A",
@@ -3503,7 +3708,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00981A"
     },
     {
       "sym": "00981T",
@@ -3519,7 +3725,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00981T"
     },
     {
       "sym": "009820",
@@ -3535,7 +3742,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009820"
     },
     {
       "sym": "009821",
@@ -3551,7 +3759,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009821"
     },
     {
       "sym": "009824",
@@ -3567,7 +3776,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009824"
     },
     {
       "sym": "009826",
@@ -3583,7 +3793,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009826"
     },
     {
       "sym": "009827",
@@ -3599,7 +3810,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009827"
     },
     {
       "sym": "009828",
@@ -3615,7 +3827,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009828"
     },
     {
       "sym": "009829",
@@ -3631,7 +3844,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009829"
     },
     {
       "sym": "00982A",
@@ -3647,7 +3861,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00982A"
     },
     {
       "sym": "00982D",
@@ -3663,7 +3878,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00982D"
     },
     {
       "sym": "00982T",
@@ -3704,7 +3920,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009831"
     },
     {
       "sym": "009832",
@@ -3720,7 +3937,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009832"
     },
     {
       "sym": "009833",
@@ -3736,7 +3954,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009833"
     },
     {
       "sym": "009834",
@@ -3752,7 +3971,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009834"
     },
     {
       "sym": "009835",
@@ -3768,7 +3988,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009835"
     },
     {
       "sym": "00983A",
@@ -3784,7 +4005,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00983A"
     },
     {
       "sym": "00983D",
@@ -3800,7 +4022,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00983D"
     },
     {
       "sym": "00984A",
@@ -3816,7 +4039,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00984A"
     },
     {
       "sym": "00984D",
@@ -3832,7 +4056,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00984D"
     },
     {
       "sym": "00985A",
@@ -3848,7 +4073,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00985A"
     },
     {
       "sym": "00985B",
@@ -3864,7 +4090,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00985B"
     },
     {
       "sym": "00986A",
@@ -3880,7 +4107,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00986A"
     },
     {
       "sym": "00987A",
@@ -3896,7 +4124,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00987A"
     },
     {
       "sym": "00988A",
@@ -3912,7 +4141,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00988A"
     },
     {
       "sym": "00989A",
@@ -3928,7 +4158,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00989A"
     },
     {
       "sym": "00990A",
@@ -3944,7 +4175,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00990A"
     },
     {
       "sym": "00991A",
@@ -3960,7 +4192,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00991A"
     },
     {
       "sym": "00991B",
@@ -3976,7 +4209,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00991B"
     },
     {
       "sym": "00992A",
@@ -3992,7 +4226,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00992A"
     },
     {
       "sym": "00993A",
@@ -4008,7 +4243,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00993A"
     },
     {
       "sym": "00994A",
@@ -4024,7 +4260,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00994A"
     },
     {
       "sym": "00995A",
@@ -4040,7 +4277,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00995A"
     },
     {
       "sym": "00996A",
@@ -4056,7 +4294,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00996A"
     },
     {
       "sym": "00997A",
@@ -4072,7 +4311,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00997A"
     },
     {
       "sym": "00999A",
@@ -4088,7 +4328,8 @@
       "ytd_return_pct": null,
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00999A"
     },
     {
       "sym": "00411A",
