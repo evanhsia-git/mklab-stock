@@ -69,7 +69,7 @@ def merge_existing_metadata(record, previous):
     if previous.get("official_url_type") == "issuer_product" and previous.get("official_url"):
         record["official_url"] = previous["official_url"]
         record["official_url_type"] = "issuer_product"
-    else:
+    elif not (record.get("market") == "TPEx" and record.get("source_url")):
         for key in ("official_url", "official_url_type"):
             if record.get(key) in (None, "") and previous.get(key) not in (None, ""):
                 record[key] = previous[key]
