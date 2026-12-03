@@ -2,6 +2,8 @@ name: qa-gate
 
 on:
   push:
+    branches:
+      - main
     paths:
       - '**.py'
       - '**.html'
@@ -14,6 +16,8 @@ on:
       - '**.css'
       - '.github/workflows/**'
   pull_request:
+    branches:
+      - main
     paths:
       - '**.py'
       - '**.html'
@@ -24,6 +28,10 @@ on:
       - '**.json'
       - '**.js'
       - '**.css'
+
+concurrency:
+  group: qa-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

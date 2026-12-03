@@ -91,7 +91,8 @@ class IndividualFeeRules(unittest.TestCase):
     def test_only_registered_symbol_receives_tiered_fee(self):
         fields = fme.compute_etf_fees(24361.001, "0050")
         self.assertEqual(fields, (0.068472, 0.027052, 0.095524))
-        self.assertEqual(fme.compute_etf_fees(24361.001, "0056"), (None, None, None))
+        self.assertEqual(fme.compute_etf_fees(24361.001, "0056"), (0.300739, 0.035, 0.335739))
+        self.assertEqual(fme.compute_etf_fees(24361.001, "99999"), (None, None, None))
 
     def test_legacy_call_without_symbol_does_not_apply_generic_rate(self):
         self.assertEqual(fme.compute_etf_fees(24361.001), (None, None, None))

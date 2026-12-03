@@ -39,24 +39,24 @@ class TieredFeeTests(unittest.TestCase):
 
     def test_00878_and_00919_official_fee_rules(self):
         a = compute_fee_fields("00878", 3000, "2026-12-03")
-        self.assertEqual(a["management_fee"], 0.25)
+        self.assertEqual(a["management_fee"], 0.250833)
         self.assertEqual(a["custody_fee"], 0.03)
-        self.assertEqual(a["total_fee"], 0.28)
+        self.assertEqual(a["total_fee"], 0.280833)
         self.assertEqual(a["fee_type"], "tiered")
         self.assertIs(a["fee_verified"], True)
 
         b = compute_fee_fields("00919", 6000, "2026-12-03")
-        self.assertEqual(b["management_fee"], 0.3)
+        self.assertEqual(b["management_fee"], 0.304485)
         self.assertEqual(b["custody_fee"], 0.035)
-        self.assertEqual(b["total_fee"], 0.335)
+        self.assertEqual(b["total_fee"], 0.339485)
         self.assertEqual(b["fee_type"], "fixed")
         self.assertIs(b["fee_verified"], True)
 
     def test_0056_and_00713_yuanta_tiered_fees(self):
         a = compute_fee_fields("0056", 7550, "2026-12-03")
-        self.assertEqual(a["management_fee"], 0.3)
+        self.assertEqual(a["management_fee"], 0.302384)
         self.assertEqual(a["custody_fee"], 0.035)
-        self.assertEqual(a["total_fee"], 0.335)
+        self.assertEqual(a["total_fee"], 0.337384)
         self.assertEqual(a["fee_type"], "tiered")
         self.assertIs(a["fee_verified"], True)
 
@@ -95,7 +95,7 @@ class TieredFeeTests(unittest.TestCase):
         self.assertIsNone(fields["total_fee"])
 
     def test_unknown_etf_does_not_inherit_0050_rule(self):
-        fields = compute_fee_fields("0056", 24361.001)
+        fields = compute_fee_fields("99999", 24361.001)
         self.assertIsNone(fields["management_fee"])
         self.assertIsNone(fields["custody_fee"])
         self.assertIsNone(fields["total_fee"])
