@@ -5,7 +5,8 @@
     "source": "TWSE ETF投資篩選器（官方 CSV）＋ TPEx ETF投資篩選器（官方 api/etfFilter）；自動化優先、失敗由人工 CSV 備援",
     "provenance": {
       "TWSE": "auto",
-      "TPEx": "auto"
+      "TPEx": "auto",
+      "manual_ivan": "2026-12-03 CSV（Ivan 手動查詢：官方網頁/配息頻率/配息月份/保管銀行；有值才寫欄位）"
     },
     "count": 364,
     "counts": {
@@ -24,7 +25,8 @@
     "log": [
       "TWSE 官方 CSV 自動抓取 252 檔",
       "TPEx 官方 API 自動抓取 118 檔"
-    ]
+    ],
+    "manual_data_at": "2026-12-03"
   },
   "etfs": [
     {
@@ -89,7 +91,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=63YTW#basic",
+      "dividend_freq": "季配"
     },
     {
       "sym": "00404A",
@@ -137,7 +141,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.ctbcinvestments.com.tw/Etf/00682450/Info",
+      "dividend_freq": "月配"
     },
     {
       "sym": "00407A",
@@ -329,7 +335,11 @@
       "ytd_return_pct": null,
       "management_fee": 0.05,
       "custody_fee": 0.025,
-      "total_fee": 0.07500000000000001
+      "total_fee": 0.07500000000000001,
+      "official_url": "https://www.yuantaetfs.com/product/detail/0050/Basic_information",
+      "dividend_freq": "半年配",
+      "dividend_months": "1.7",
+      "custodian": "中國信託"
     },
     {
       "sym": "0051",
@@ -361,7 +371,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=0052",
+      "dividend_freq": "年配息"
     },
     {
       "sym": "0053",
@@ -409,7 +421,11 @@
       "ytd_return_pct": null,
       "management_fee": 0.08,
       "custody_fee": 0.03,
-      "total_fee": 0.11
+      "total_fee": 0.11,
+      "official_url": "https://www.yuantaetfs.com/product/detail/0056/Basic_information",
+      "dividend_freq": "季配",
+      "dividend_months": "1.4.7.10",
+      "custodian": "中國信託"
     },
     {
       "sym": "0057",
@@ -537,7 +553,11 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=006208",
+      "dividend_freq": "半年配",
+      "dividend_months": "6.10",
+      "custodian": "第一商業銀行"
     },
     {
       "sym": "00625K",
@@ -569,7 +589,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.yuantaetfs.com/product/detail/00631L/Basic_information",
+      "dividend_freq": "不配息"
     },
     {
       "sym": "00632R",
@@ -793,7 +815,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.yuantaetfs.com/product/detail/00646/Basic_information",
+      "dividend_freq": "年配息"
     },
     {
       "sym": "00647L",
@@ -1321,7 +1345,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.capitalfund.com.tw/etf/product/detail/094",
+      "dividend_freq": "不配息"
     },
     {
       "sym": "00686R",
@@ -1401,7 +1427,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00692",
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00700",
@@ -1577,7 +1605,10 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF07",
+      "dividend_freq": "季配",
+      "dividend_months": "2.5.8.11"
     },
     {
       "sym": "00713",
@@ -1593,7 +1624,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.yuantaetfs.com/product/detail/00713/Basic_information",
+      "dividend_freq": "季配"
     },
     {
       "sym": "00714",
@@ -1817,7 +1850,10 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=36YTW#basic",
+      "dividend_freq": "不配息",
+      "custodian": "玉山商業銀行"
     },
     {
       "sym": "00762",
@@ -1913,7 +1949,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.cathaysite.com.tw/ETF/detail/EBO",
+      "dividend_freq": "年配息"
     },
     {
       "sym": "00850",
@@ -1929,7 +1967,11 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.yuantaetfs.com/product/detail/00850/Basic_information",
+      "dividend_freq": "季配",
+      "dividend_months": "2.5.8.11",
+      "custodian": "永豐商業銀行"
     },
     {
       "sym": "00851",
@@ -2041,7 +2083,11 @@
       "ytd_return_pct": null,
       "management_fee": 0.08,
       "custody_fee": 0.03,
-      "total_fee": 0.11
+      "total_fee": 0.11,
+      "official_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
+      "dividend_freq": "季配",
+      "dividend_months": "2.5.8.11",
+      "custodian": "台新國際商業銀行"
     },
     {
       "sym": "00881",
@@ -2057,7 +2103,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.cathaysite.com.tw/ETF/detail/ECR",
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00882",
@@ -2105,7 +2153,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.ctbcinvestments.com.tw/Etf/88182265/Info",
+      "dividend_freq": "季配"
     },
     {
       "sym": "00892",
@@ -2505,7 +2555,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.uobam.com.tw/fund/etf/88329556",
+      "dividend_freq": "季配"
     },
     {
       "sym": "00919",
@@ -2521,7 +2573,11 @@
       "ytd_return_pct": null,
       "management_fee": 0.08,
       "custody_fee": 0.03,
-      "total_fee": 0.11
+      "total_fee": 0.11,
+      "official_url": "https://www.capitalfund.com.tw/etf/product/detail/195",
+      "dividend_freq": "季配",
+      "dividend_months": "3.6.9.12",
+      "custodian": "中國信託"
     },
     {
       "sym": "00920",
@@ -2569,7 +2625,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.cathaysite.com.tw/ETF/detail/EDO",
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00923",
@@ -2585,7 +2643,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.capitalfund.com.tw/etf/product/detail/365",
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00924",
@@ -2633,7 +2693,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.capitalfund.com.tw/etf/product/detail/366",
+      "dividend_freq": "季配"
     },
     {
       "sym": "00929",
@@ -2649,7 +2711,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF21",
+      "dividend_freq": "月配"
     },
     {
       "sym": "00930",
@@ -2713,7 +2777,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00935&tab=basic",
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00936",
@@ -2777,7 +2843,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.yuantaetfs.com/product/detail/00940/Basic_information",
+      "dividend_freq": "月配"
     },
     {
       "sym": "00941",
@@ -2937,7 +3005,10 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.capitalfund.com.tw/etf/product/detail/389",
+      "dividend_freq": "月配",
+      "custodian": "中國信託"
     },
     {
       "sym": "00954",
@@ -3321,7 +3392,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J023",
+      "dividend_freq": "不配息"
     },
     {
       "sym": "009817",
@@ -3385,7 +3458,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.1,
       "custody_fee": 0.03,
-      "total_fee": 0.13
+      "total_fee": 0.13,
+      "official_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=49YTW#basic",
+      "dividend_freq": "季配"
     },
     {
       "sym": "00981T",
@@ -3529,7 +3604,11 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.capitalfund.com.tw/etf/product/detail/399",
+      "dividend_freq": "季配",
+      "dividend_months": "1.4.7.10",
+      "custodian": "中國信託"
     },
     {
       "sym": "00982D",
@@ -3785,7 +3864,11 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=61YTW",
+      "dividend_freq": "年配息",
+      "dividend_months": "10",
+      "custodian": "元大銀行"
     },
     {
       "sym": "00989A",
@@ -3833,7 +3916,9 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF23",
+      "dividend_freq": "半年配"
     },
     {
       "sym": "00991B",
@@ -3865,7 +3950,11 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.capitalfund.com.tw/etf/product/detail/500",
+      "dividend_freq": "季配",
+      "dividend_months": "3.6.9.12",
+      "custodian": "第一商業銀行"
     },
     {
       "sym": "00993A",
@@ -3929,7 +4018,8 @@
       "ytd_return_pct": null,
       "management_fee": 0.15,
       "custody_fee": 0.03,
-      "total_fee": 0.18
+      "total_fee": 0.18,
+      "official_url": "https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=23"
     },
     {
       "sym": "00997A",
