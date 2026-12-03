@@ -42,15 +42,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00401A",
@@ -67,15 +59,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00402A",
@@ -92,15 +76,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00403A",
@@ -117,15 +93,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00404A",
@@ -142,15 +110,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00405A",
@@ -167,15 +127,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00406A",
@@ -192,15 +144,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00407A",
@@ -217,15 +161,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00408A",
@@ -242,15 +178,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00409A",
@@ -267,15 +195,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00410A",
@@ -292,15 +212,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00412A",
@@ -317,15 +229,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00413A",
@@ -342,15 +246,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00415A",
@@ -367,15 +263,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00416A",
@@ -392,15 +280,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00418A",
@@ -417,15 +297,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00419A",
@@ -442,15 +314,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00420A",
@@ -467,15 +331,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "0050",
@@ -552,15 +408,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "0052",
@@ -577,15 +425,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "0053",
@@ -602,15 +442,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "0055",
@@ -627,15 +459,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "0056",
@@ -652,15 +476,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "0057",
@@ -677,15 +493,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "0061",
@@ -702,15 +510,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "006203",
@@ -727,15 +527,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "006204",
@@ -752,15 +544,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "006205",
@@ -777,15 +561,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "006206",
@@ -802,15 +578,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "006207",
@@ -827,15 +595,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "006208",
@@ -852,15 +612,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00625K",
@@ -877,15 +629,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00631L",
@@ -902,15 +646,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00632R",
@@ -927,15 +663,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00633L",
@@ -952,15 +680,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00634R",
@@ -977,15 +697,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00636",
@@ -1002,15 +714,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00636K",
@@ -1027,15 +731,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00637L",
@@ -1052,15 +748,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00638R",
@@ -1077,15 +765,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00639",
@@ -1102,15 +782,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00640L",
@@ -1127,15 +799,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00641R",
@@ -1152,15 +816,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00643",
@@ -1177,15 +833,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00643K",
@@ -1202,15 +850,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00645",
@@ -1227,15 +867,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00646",
@@ -1252,15 +884,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00647L",
@@ -1277,15 +901,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00648R",
@@ -1302,15 +918,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00650L",
@@ -1327,15 +935,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00651R",
@@ -1352,15 +952,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00652",
@@ -1377,15 +969,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00653L",
@@ -1402,15 +986,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00654R",
@@ -1427,15 +1003,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00655L",
@@ -1452,15 +1020,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00656R",
@@ -1477,15 +1037,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00657",
@@ -1502,15 +1054,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00657K",
@@ -1527,15 +1071,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00660",
@@ -1552,15 +1088,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00661",
@@ -1577,15 +1105,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00662",
@@ -1602,15 +1122,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00663L",
@@ -1627,15 +1139,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00664R",
@@ -1652,15 +1156,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00665L",
@@ -1677,15 +1173,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00666R",
@@ -1702,15 +1190,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00668",
@@ -1727,15 +1207,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00668K",
@@ -1752,15 +1224,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00669R",
@@ -1777,15 +1241,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00670L",
@@ -1802,15 +1258,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00671R",
@@ -1827,15 +1275,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00673R",
@@ -1852,15 +1292,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00674R",
@@ -1877,15 +1309,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00675L",
@@ -1902,15 +1326,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00676R",
@@ -1927,15 +1343,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00678",
@@ -1952,15 +1360,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00680L",
@@ -1977,15 +1377,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00681R",
@@ -2002,15 +1394,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00683L",
@@ -2027,15 +1411,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00684R",
@@ -2052,15 +1428,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00685L",
@@ -2077,15 +1445,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00686R",
@@ -2102,15 +1462,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00688L",
@@ -2127,15 +1479,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00689R",
@@ -2152,15 +1496,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00690",
@@ -2177,15 +1513,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00692",
@@ -2202,15 +1530,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00700",
@@ -2227,15 +1547,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00701",
@@ -2252,15 +1564,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00702",
@@ -2277,15 +1581,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00703",
@@ -2302,15 +1598,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00706L",
@@ -2327,15 +1615,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00707R",
@@ -2352,15 +1632,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00708L",
@@ -2377,15 +1649,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00709",
@@ -2402,15 +1666,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00710B",
@@ -2427,15 +1683,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00711B",
@@ -2452,15 +1700,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00712",
@@ -2477,15 +1717,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00713",
@@ -2502,15 +1734,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00714",
@@ -2527,15 +1751,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00715L",
@@ -2552,15 +1768,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00717",
@@ -2577,15 +1785,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00728",
@@ -2602,15 +1802,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00730",
@@ -2627,15 +1819,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00731",
@@ -2652,15 +1836,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00733",
@@ -2677,15 +1853,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00735",
@@ -2702,15 +1870,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00736",
@@ -2727,15 +1887,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00737",
@@ -2752,15 +1904,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00739",
@@ -2777,15 +1921,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00752",
@@ -2802,15 +1938,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00753L",
@@ -2827,15 +1955,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00757",
@@ -2852,15 +1972,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00762",
@@ -2877,15 +1989,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00770",
@@ -2902,15 +2006,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00771",
@@ -2927,15 +2023,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00775B",
@@ -2952,15 +2040,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00783",
@@ -2977,15 +2057,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00830",
@@ -3002,15 +2074,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00850",
@@ -3027,15 +2091,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00851",
@@ -3052,15 +2108,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00852L",
@@ -3077,15 +2125,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00861",
@@ -3102,15 +2142,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00865B",
@@ -3127,15 +2159,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00875",
@@ -3152,15 +2176,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00876",
@@ -3177,15 +2193,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00878",
@@ -3202,15 +2210,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00881",
@@ -3227,15 +2227,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00882",
@@ -3252,15 +2244,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00885",
@@ -3277,15 +2261,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00891",
@@ -3302,15 +2278,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00892",
@@ -3327,15 +2295,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00893",
@@ -3352,15 +2312,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00894",
@@ -3377,15 +2329,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00895",
@@ -3402,15 +2346,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00896",
@@ -3427,15 +2363,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00897",
@@ -3452,15 +2380,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00898",
@@ -3477,15 +2397,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00899",
@@ -3502,15 +2414,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00900",
@@ -3527,15 +2431,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00901",
@@ -3552,15 +2448,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00902",
@@ -3577,15 +2465,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00903",
@@ -3602,15 +2482,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00904",
@@ -3627,15 +2499,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00905",
@@ -3652,15 +2516,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00907",
@@ -3677,15 +2533,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00908",
@@ -3702,15 +2550,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00909",
@@ -3727,15 +2567,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00910",
@@ -3752,15 +2584,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00911",
@@ -3777,15 +2601,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00912",
@@ -3802,15 +2618,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00913",
@@ -3827,15 +2635,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00915",
@@ -3852,15 +2652,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00916",
@@ -3877,15 +2669,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00917",
@@ -3902,15 +2686,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00918",
@@ -3927,15 +2703,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00919",
@@ -3952,15 +2720,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00920",
@@ -3977,15 +2737,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00921",
@@ -4002,15 +2754,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00922",
@@ -4027,15 +2771,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00923",
@@ -4052,15 +2788,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00924",
@@ -4077,15 +2805,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00926",
@@ -4102,15 +2822,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00927",
@@ -4127,15 +2839,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00929",
@@ -4152,15 +2856,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00930",
@@ -4177,15 +2873,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00932",
@@ -4202,15 +2890,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00934",
@@ -4227,15 +2907,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00935",
@@ -4252,15 +2924,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00936",
@@ -4277,15 +2941,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00938",
@@ -4302,15 +2958,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00939",
@@ -4327,15 +2975,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00940",
@@ -4352,15 +2992,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00941",
@@ -4377,15 +3009,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00943",
@@ -4402,15 +3026,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00944",
@@ -4427,15 +3043,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00945B",
@@ -4452,15 +3060,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00946",
@@ -4477,15 +3077,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00947",
@@ -4502,15 +3094,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00949",
@@ -4527,15 +3111,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00951",
@@ -4552,15 +3128,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00952",
@@ -4577,15 +3145,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00953B",
@@ -4602,15 +3162,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00954",
@@ -4627,15 +3179,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00956",
@@ -4652,15 +3196,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00960",
@@ -4677,15 +3213,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00961",
@@ -4702,15 +3230,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00962",
@@ -4727,15 +3247,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00963",
@@ -4752,15 +3264,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00964",
@@ -4777,15 +3281,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00965",
@@ -4802,15 +3298,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00971",
@@ -4827,15 +3315,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00972",
@@ -4852,15 +3332,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009800",
@@ -4877,15 +3349,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009801",
@@ -4902,15 +3366,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009802",
@@ -4927,15 +3383,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009803",
@@ -4952,15 +3400,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009804",
@@ -4977,15 +3417,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009805",
@@ -5002,15 +3434,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009808",
@@ -5027,15 +3451,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009809",
@@ -5052,15 +3468,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00980A",
@@ -5077,15 +3485,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009810",
@@ -5102,15 +3502,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009811",
@@ -5127,15 +3519,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009812",
@@ -5152,15 +3536,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009813",
@@ -5177,15 +3553,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009816",
@@ -5202,15 +3570,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009817",
@@ -5227,15 +3587,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009818",
@@ -5252,15 +3604,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009819",
@@ -5277,15 +3621,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00981A",
@@ -5302,15 +3638,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00981T",
@@ -5327,15 +3655,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009820",
@@ -5352,15 +3672,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009821",
@@ -5377,15 +3689,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009824",
@@ -5402,15 +3706,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009826",
@@ -5427,15 +3723,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009827",
@@ -5452,15 +3740,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009828",
@@ -5477,15 +3757,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009829",
@@ -5502,15 +3774,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00982A",
@@ -5527,15 +3791,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00982D",
@@ -5552,15 +3808,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00982T",
@@ -5577,15 +3825,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009831",
@@ -5602,15 +3842,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009832",
@@ -5627,15 +3859,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009833",
@@ -5652,15 +3876,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009834",
@@ -5677,15 +3893,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009835",
@@ -5702,15 +3910,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00983A",
@@ -5727,15 +3927,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00983D",
@@ -5752,15 +3944,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00984A",
@@ -5777,15 +3961,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00984D",
@@ -5802,15 +3978,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00985A",
@@ -5827,15 +3995,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00985B",
@@ -5852,15 +4012,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00986A",
@@ -5877,15 +4029,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00987A",
@@ -5902,15 +4046,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00988A",
@@ -5927,15 +4063,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00989A",
@@ -5952,15 +4080,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00990A",
@@ -5977,15 +4097,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00991A",
@@ -6002,15 +4114,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00991B",
@@ -6027,15 +4131,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00992A",
@@ -6052,15 +4148,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00993A",
@@ -6077,15 +4165,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00994A",
@@ -6102,15 +4182,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00995A",
@@ -6127,15 +4199,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00996A",
@@ -6152,15 +4216,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00997A",
@@ -6177,15 +4233,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00999A",
@@ -6202,15 +4250,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00411A",
@@ -6228,15 +4268,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "006201",
@@ -6254,15 +4286,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00679B",
@@ -6280,15 +4304,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00687B",
@@ -6306,15 +4322,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00687C",
@@ -6332,15 +4340,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00694B",
@@ -6358,15 +4358,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00695B",
@@ -6384,15 +4376,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00696B",
@@ -6410,15 +4394,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00697B",
@@ -6436,15 +4412,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00719B",
@@ -6462,15 +4430,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00720B",
@@ -6488,15 +4448,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00722B",
@@ -6514,15 +4466,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00723B",
@@ -6540,15 +4484,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00724B",
@@ -6566,15 +4502,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00725B",
@@ -6592,15 +4520,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00726B",
@@ -6618,15 +4538,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00727B",
@@ -6644,15 +4556,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00734B",
@@ -6670,15 +4574,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00740B",
@@ -6696,15 +4592,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00741B",
@@ -6722,15 +4610,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00746B",
@@ -6748,15 +4628,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00749B",
@@ -6774,15 +4646,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00750B",
@@ -6800,15 +4664,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00751B",
@@ -6826,15 +4682,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00754B",
@@ -6852,15 +4700,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00755B",
@@ -6878,15 +4718,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00756B",
@@ -6904,15 +4736,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00758B",
@@ -6930,15 +4754,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00759B",
@@ -6956,15 +4772,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00760B",
@@ -6982,15 +4790,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00761B",
@@ -7008,15 +4808,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00764B",
@@ -7034,15 +4826,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00768B",
@@ -7060,15 +4844,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00772B",
@@ -7086,15 +4862,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00773B",
@@ -7112,15 +4880,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00777B",
@@ -7138,15 +4898,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00778B",
@@ -7164,15 +4916,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00779B",
@@ -7190,15 +4934,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00780B",
@@ -7216,15 +4952,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00781B",
@@ -7242,15 +4970,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00782B",
@@ -7268,15 +4988,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00785B",
@@ -7294,15 +5006,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00786B",
@@ -7320,15 +5024,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00787B",
@@ -7346,15 +5042,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00788B",
@@ -7372,15 +5060,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00789B",
@@ -7398,15 +5078,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00791B",
@@ -7424,15 +5096,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00792B",
@@ -7450,15 +5114,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00795B",
@@ -7476,15 +5132,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00799B",
@@ -7502,15 +5150,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00834B",
@@ -7528,15 +5168,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00836B",
@@ -7554,15 +5186,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00840B",
@@ -7580,15 +5204,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00841B",
@@ -7606,15 +5222,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00842B",
@@ -7632,15 +5240,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00844B",
@@ -7658,15 +5258,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00845B",
@@ -7684,15 +5276,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00846B",
@@ -7710,15 +5294,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00848B",
@@ -7736,15 +5312,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00849B",
@@ -7762,15 +5330,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00853B",
@@ -7788,15 +5348,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00856B",
@@ -7814,15 +5366,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00857B",
@@ -7840,15 +5384,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00858",
@@ -7866,15 +5402,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00859B",
@@ -7892,15 +5420,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00860B",
@@ -7918,15 +5438,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00862B",
@@ -7944,15 +5456,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00863B",
@@ -7970,15 +5474,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00864B",
@@ -7996,15 +5492,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00867B",
@@ -8022,15 +5510,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00870B",
@@ -8048,15 +5528,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00877",
@@ -8074,15 +5546,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00884B",
@@ -8100,15 +5564,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00886",
@@ -8126,15 +5582,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00887",
@@ -8152,15 +5600,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00888",
@@ -8178,15 +5618,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00890B",
@@ -8204,15 +5636,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00928",
@@ -8230,15 +5654,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00931B",
@@ -8256,15 +5672,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00933B",
@@ -8282,15 +5690,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00937B",
@@ -8308,15 +5708,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00942B",
@@ -8334,15 +5726,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00948B",
@@ -8360,15 +5744,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00950B",
@@ -8386,15 +5762,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00955",
@@ -8412,15 +5780,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00957B",
@@ -8438,15 +5798,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00958B",
@@ -8464,15 +5816,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00959B",
@@ -8490,15 +5834,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00966B",
@@ -8516,15 +5852,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00967B",
@@ -8542,15 +5870,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00968B",
@@ -8568,15 +5888,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00969B",
@@ -8594,15 +5906,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00970B",
@@ -8620,15 +5924,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009806",
@@ -8646,15 +5942,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009807",
@@ -8672,15 +5960,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00980B",
@@ -8698,15 +5978,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00980D",
@@ -8724,15 +5996,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00980T",
@@ -8750,15 +6014,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009814",
@@ -8776,15 +6032,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009815",
@@ -8802,15 +6050,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00981B",
@@ -8828,15 +6068,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00981D",
@@ -8854,15 +6086,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009822",
@@ -8880,15 +6104,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009823",
@@ -8906,15 +6122,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "009825",
@@ -8932,15 +6140,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00982B",
@@ -8958,15 +6158,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00983B",
@@ -8984,15 +6176,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00984B",
@@ -9010,15 +6194,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00985D",
@@ -9036,15 +6212,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00986B",
@@ -9062,15 +6230,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00986D",
@@ -9088,15 +6248,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00987B",
@@ -9114,15 +6266,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00987D",
@@ -9140,15 +6284,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00988B",
@@ -9166,15 +6302,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00989B",
@@ -9192,15 +6320,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00990B",
@@ -9218,15 +6338,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00992B",
@@ -9244,15 +6356,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     },
     {
       "sym": "00998A",
@@ -9270,15 +6374,7 @@
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null,
-      "fee_type": "unknown",
-      "management_fee_method": null,
-      "custody_fee_method": null,
-      "fee_tiers": null,
-      "fee_calculation_basis_aum_100m": null,
-      "fee_asof": null,
-      "fee_source": null,
-      "fee_source_url": null,
-      "fee_verified": "pending"
+      "fee_type": "unknown"
     }
   ]
 }
