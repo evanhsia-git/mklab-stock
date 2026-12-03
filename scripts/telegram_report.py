@@ -32,6 +32,7 @@ import io
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -50,6 +51,10 @@ MONITORED = {
 }
 
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
+
+# 失敗告警的寬限期（秒）：retry-or-report 的 dispatch 與 run completed 之間有秒級 race，
+# 寬限後複查一次再決定是否告警（Ivan 2026-12-03 反映失敗訊息比重試結果早到）。
+RETRY_GRACE_SECONDS = 45
 
 
 def _get(url: str, token: str | None = None, timeout: int = 25):
@@ -314,11 +319,45 @@ def build_pages_alert(run, token: str | None) -> str:
 
 # -------------------------------------------------------------- 分派 ----
 
+def _has_pending_retry(run: dict, token: str | None) -> bool:
+    """重試感知：retry-or-report 偵測到資料 job 失敗時會 dispatch 同 workflow 的新 run
+    （gh workflow run daily-update.yml -f retry=1）。若已存在「啟動時間晚於本次 run 結束、
+    仍在跑」的同 workflow run，本次失敗靜默——重試 run 結束時會再觸發 workflow_run 事件：
+    成功發每日報告；最終失敗（retry=1 不再重試）時照常告警。
+
+    不限 head_sha（dispatch 與查詢之間 main 可能被其他班推進）。
+    查詢失敗回 False（保守：不吞警報，寧可誤報也不漏報）。"""
+    try:
+        runs = _get(f"{API}/actions/workflows/daily-update.yml/runs?per_page=15", token)
+        this_end = run.get("updated_at") or ""
+        for r in runs.get("workflow_runs", []):
+            if r.get("id") == run.get("id"):
+                continue
+            started = r.get("run_started_at") or ""
+            if (this_end and started > this_end
+                    and r.get("status") in ("queued", "in_progress", "waiting")):
+                return True
+    except Exception as exc:
+        print(f"[warn] pending-retry 查詢失敗（保守照常發）: {mask_secret(str(exc))[:60]}",
+              file=sys.stderr)
+    return False
+
+
 def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
     """回傳 (要通知?, 訊息)。success 的 qa-gate/pages 靜默（防濫發）。"""
     key = MONITORED.get(name)
     if key == "daily-update":
         if conclusion in ("failure", "cancelled"):
+            # 兩段式重試感知（2026-12-03，Ivan 反映「actions 還沒全跑完成就先收到失敗訊息」）：
+            # retry-or-report 的 dispatch 與 run completed 之間有秒級 race——先查一次，
+            # 無 pending 再等寬限後複查一次，仍無才發失敗告警。
+            if _has_pending_retry(run, token):
+                print("[skip] 偵測到重試 run 進行中——本次失敗靜默，等重試結果")
+                return False, ""
+            time.sleep(RETRY_GRACE_SECONDS)
+            if _has_pending_retry(run, token):
+                print("[skip] 寬限期內偵測到重試 run——本次失敗靜默，等重試結果")
+                return False, ""
             return True, build_failure_summary(run, token)
         if conclusion == "success":
             # 五組整合後 job 名為 tw-stock/tw-etf/us-stock/us-etf/global-market/retry-or-report
