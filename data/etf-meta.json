@@ -55,9 +55,18 @@
       "beneficiaries": 22195,
       "issuer": "摩根證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": null,
-      "custody_fee": null,
-      "total_fee": null
+      "management_fee": 0.6,
+      "custody_fee": 0.045,
+      "total_fee": 0.645,
+      "fee_type": "fixed",
+      "official_url": "https://am.jpmorgan.com/tw/zh/asset-management/twetf/funds/jpmorgan-tw-equity-high-income-etf/",
+      "distribution_frequency": "月配息",
+      "distribution_months": "每月（實際除息日依公告）",
+      "custodian_bank": "國泰世華商業銀行",
+      "fee_source": "摩根投信官方 00401A 基金資料表（2026-03-31）",
+      "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/literature/fact-sheet/tw00000401a1.pdf",
+      "fee_verified": true,
+      "fee_asof": "2026-03-31"
     },
     {
       "sym": "00402A",
@@ -3264,9 +3273,52 @@
       "beneficiaries": 4378,
       "issuer": "華南永昌證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": null,
-      "custody_fee": null,
-      "total_fee": null
+      "management_fee": 0.15,
+      "custody_fee": 0.035,
+      "total_fee": 0.185,
+      "fee_type": "tiered",
+      "management_fee_method": "marginal_cumulative",
+      "custody_fee_method": "fixed",
+      "fee_tiers": {
+        "management_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": 1000,
+            "rate_pct": 0.15
+          },
+          {
+            "min_aum_100m": 1000,
+            "max_aum_100m": 5000,
+            "rate_pct": 0.1
+          },
+          {
+            "min_aum_100m": 5000,
+            "max_aum_100m": 10000,
+            "rate_pct": 0.08
+          },
+          {
+            "min_aum_100m": 10000,
+            "max_aum_100m": null,
+            "rate_pct": 0.05
+          }
+        ],
+        "custody_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": null,
+            "rate_pct": 0.035
+          }
+        ]
+      },
+      "fee_calculation_basis_aum_100m": 10,
+      "fee_asof": "2026-12-03",
+      "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
+      "distribution_frequency": "季配息",
+      "distribution_months": "2,5,8,11",
+      "custodian_bank": null,
+      "fee_source": "臺灣證券交易所 ETF e添富 009808 商品資料（發行投信提供、證交所審閱）",
+      "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
+      "fee_verified": true
     },
     {
       "sym": "009809",
@@ -3408,9 +3460,18 @@
       "beneficiaries": 4537,
       "issuer": "華南永昌證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": null,
-      "custody_fee": null,
-      "total_fee": null
+      "management_fee": 0.3,
+      "custody_fee": 0.17,
+      "total_fee": 0.47,
+      "fee_type": "fixed",
+      "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
+      "distribution_frequency": "不配息",
+      "distribution_months": null,
+      "custodian_bank": null,
+      "fee_source": "臺灣證券交易所 ETF e添富 009818 商品資料（發行投信提供、證交所審閱）",
+      "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
+      "fee_verified": true,
+      "fee_asof": "2026-12-03"
     },
     {
       "sym": "009819",
@@ -3616,9 +3677,18 @@
       "beneficiaries": 1828,
       "issuer": "兆豐國際證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": null,
+      "management_fee": 0.8,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "fee_type": "fixed",
+      "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
+      "distribution_frequency": "半年配息",
+      "distribution_months": "3,9",
+      "custodian_bank": null,
+      "fee_source": "臺灣證券交易所 ETF e添富 00982T 新上市 ETF 公告（發行投信提供、證交所審閱）",
+      "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
+      "fee_verified": true,
+      "fee_asof": "2026-12-03"
     },
     {
       "sym": "009831",
