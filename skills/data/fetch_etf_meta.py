@@ -141,7 +141,10 @@ def fetch_sitca_distribution():
         referer="https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement.aspx",
         timeout=60,
     )
-    html_text = body.decode("utf-8-sig", "replace")
+    try:
+        html_text = body.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        html_text = body.decode("cp950", "replace")
     result = parse_sitca_distribution_html(html_text)
     if len(result) < 250:
         raise ValueError(f"SITCA ETF 配息政策筆數異常：{len(result)}")
