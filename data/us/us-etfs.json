@@ -1,13 +1,10 @@
 {
   "meta": {
-    "as_of": "2026-12-03 01:52:11 UTC",
+    "as_of": "2026-12-03 03:19:06 UTC",
     "source": "Yahoo Finance (yfinance)",
     "note": "候選池=規模前 130 大美國 ETF 清單（含債券/商品/國際型），抓 net_assets 後本機排序取前 120 大；非官方交易所資料，僅供研究參考，非投資建議。",
     "candidate_pool_size": 135,
-    "count": 120,
-    "returns_as_of": "2026-12-03",
-    "returns_source": "yfinance history(auto_adjust=True)",
-    "returns_failed": []
+    "count": 120
   },
   "etfs": [
     {
@@ -127,9 +124,9 @@
     {
       "sym": "BND",
       "name": "Vanguard Total Bond Market ETF",
-      "price": 70.66999816894531,
+      "price": 70.63999938964844,
       "nav": 70.64,
-      "chg": -0.0,
+      "chg": -0.04,
       "net_assets": 400606691328,
       "expense_ratio": 0.03,
       "yield": 4.11,
