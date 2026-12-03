@@ -98,6 +98,18 @@ class IndividualFeeRules(unittest.TestCase):
 
 
 class TypeHelpers(unittest.TestCase):
+    def test_official_product_url_only_for_twse(self):
+        self.assertEqual(
+            pem.official_product_url({"market": "TWSE", "sym": "0050"}),
+            "https://www.twse.com.tw/zh/ETFortune/etfInfo/0050",
+        )
+        self.assertIsNone(
+            pem.official_product_url({"market": "TPEx", "sym": "00888"})
+        )
+        self.assertIsNone(
+            pem.official_product_url({"market": "TWSE", "sym": "bad"})
+        )
+
     def test_num_safe(self):
         self.assertEqual(fme._n("1,234.5"), 1234.5)
         self.assertEqual(fme._n(7), 7)
