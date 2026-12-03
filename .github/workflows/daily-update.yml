@@ -591,10 +591,13 @@ jobs:
           fetch-depth: 0
       - name: 每日統一稽核（資料合併後 coverage＋gaps）
         if: github.ref_name == 'main' && github.event.inputs.mode != 'dry-run'
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
-          # 明確設定 Actions commit 身分，避免 Git 作者資訊缺失導致 commit 失敗。
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 透過環境變數設定 Actions commit 身分，不在 workflow 內另寫 git config/push 實作。
 
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           git checkout -B main refs/remotes/origin/main
