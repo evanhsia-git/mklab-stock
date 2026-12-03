@@ -371,9 +371,13 @@
       },
       "fee_calculation_basis_aum_100m": 25925,
       "fee_asof": "2026-12-03",
-      "fee_source": "使用者提供之 0050 級距規則；待官方公開說明書逐項核對",
-      "fee_source_url": "https://www.yuantaetfs.com/product/detail/0050/Basic_information",
-      "fee_verified": "pending"
+      "fee_source": "元大投信官方 ETF 商品頁；費率依 2026-12-03 ETF 規模試算",
+      "fee_source_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
+      "fee_verified": true,
+      "official_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
+      "distribution_frequency": "半年配息",
+      "distribution_months": "1,7",
+      "custodian_bank": "中國信託商業銀行"
     },
     {
       "sym": "0051",
@@ -515,9 +519,18 @@
       "beneficiaries": 1178,
       "issuer": "永豐證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": null,
-      "custody_fee": null,
-      "total_fee": null
+      "management_fee": 0.32,
+      "custody_fee": 0.035,
+      "total_fee": 0.355,
+      "fee_type": "fixed",
+      "official_url": "https://sitc.sinopac.com/SinopacEtfs/Etfs/SinglePcf/006204",
+      "distribution_frequency": "年配",
+      "distribution_months": "10",
+      "custodian_bank": "國泰世華銀行",
+      "fee_source": "永豐投信官方 2026 年 10 月 ETF 系列基金月報",
+      "fee_source_url": "https://sitc.sinopac.com/upload/sinopac/sitcReport/upload/file/E/37.pdf",
+      "fee_verified": true,
+      "fee_asof": "2026-10-31"
     },
     {
       "sym": "006205",
