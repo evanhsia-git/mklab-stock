@@ -534,11 +534,51 @@
       "beneficiaries": 1835357,
       "issuer": "元大證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": null,
-      "custody_fee": null,
-      "total_fee": null,
-      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0056",
-      "official_url_type": "exchange_product"
+      "management_fee": 0.3,
+      "custody_fee": 0.035,
+      "total_fee": 0.335,
+      "official_url": "https://www.yuantafunds.com/myfund/information/1084",
+      "official_url_type": "issuer_product",
+      "fee_type": "tiered",
+      "management_fee_method": "marginal_cumulative",
+      "custody_fee_method": "fixed",
+      "fee_tiers": {
+        "management_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": 100,
+            "rate_pct": 0.4
+          },
+          {
+            "min_aum_100m": 100,
+            "max_aum_100m": 300,
+            "rate_pct": 0.34
+          },
+          {
+            "min_aum_100m": 300,
+            "max_aum_100m": null,
+            "rate_pct": 0.3
+          }
+        ],
+        "custody_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": null,
+            "rate_pct": 0.035
+          }
+        ]
+      },
+      "fee_calculation_basis_aum_100m": 7550,
+      "fee_asof": "2026-12-03",
+      "distribution_frequency": "季配息",
+      "distribution_months": "1,4,7,10",
+      "distribution_frequency_source_url": "https://www.yuantafunds.com/myfund/information/1084?tab=3",
+      "distribution_frequency_asof": "2026-07",
+      "distribution_policy_raw": "自112年7月18日起，由年度收益分配變更為每季收益分配",
+      "custodian_bank": "中國信託商業銀行",
+      "fee_source": "元大投信官方 0056 月報（2025-10-31）；管理費級距、保管費與保管銀行",
+      "fee_source_url": "https://www.yuantafunds.com/fund/download/1084%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
+      "fee_verified": true
     },
     {
       "sym": "0057",
