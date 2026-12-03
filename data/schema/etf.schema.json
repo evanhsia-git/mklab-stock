@@ -1,368 +1,80 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "etf.schema.json",
-  "title": "ETF 持股/費率/配息",
-  "type": "object",
-  "required": [
-    "schema_version",
-    "updated_at",
-    "etfs"
-  ],
-  "properties": {
-    "schema_version": {
-      "const": "1.0.0"
-    },
-    "updated_at": {
-      "$ref": "#/$defs/iso8601"
-    },
-    "etfs": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "required": [
-          "sym",
-          "market",
-          "asof"
-        ],
-        "properties": {
-          "sym": {
-            "$ref": "#/$defs/sym"
-          },
-          "market": {
-            "$ref": "#/$defs/market"
-          },
-          "asof": {
-            "$ref": "#/$defs/date"
-          },
-          "n": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "array",
-              "items": [
-                {
-                  "$ref": "#/$defs/sym"
-                },
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/$defs/num"
-                },
-                {
-                  "type": [
-                    "integer",
-                    "null",
-                    "number"
-                  ]
-                }
-              ],
-              "minItems": 3,
-              "maxItems": 4,
-              "description": "固定順序 [code, name, weight_pct, shares]"
-            }
-          },
-          "bond_etf_note": {
-            "type": "string"
-          },
-          "fees": {
-            "type": "object",
-            "properties": {
-              "management_fee": {
-                "$ref": "#/$defs/fee"
-              },
-              "custody_fee": {
-                "$ref": "#/$defs/fee"
-              },
-              "total_fee": {
-                "$ref": "#/$defs/fee"
-              },
-              "fee_type": {
-                "enum": [
-                  "fixed",
-                  "tiered",
-                  "range",
-                  "reported",
-                  "unknown"
-                ]
-              },
-              "management_fee_method": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "custody_fee_method": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "fee_tiers": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "properties": {
-                  "management_fee": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/$defs/feeTier"
-                    }
-                  },
-                  "custody_fee": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/$defs/feeTier"
-                    }
-                  }
-                }
-              },
-              "fee_calculation_basis_aum_100m": {
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "fee_asof": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "date"
-              },
-              "fee_source": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "fee_source_url": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "uri"
-              },
-              "fee_verified": {
-                "enum": [
-                  true,
-                  false,
-                  "pending"
-                ]
-              }
-            }
-          },
-          "official_url": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uri"
-          },
-          "distribution_frequency": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "distribution_months": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "custodian_bank": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "distributions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "ex_date": {
-                  "$ref": "#/$defs/date"
-                },
-                "amount": {
-                  "$ref": "#/$defs/fee"
-                },
-                "source": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "fees_official": {
-            "type": "object",
-            "properties": {
-              "management_fee": {
-                "type": [
-                  "number",
-                  "string",
-                  "null"
-                ]
-              },
-              "custody_fee": {
-                "type": [
-                  "number",
-                  "string",
-                  "null"
-                ]
-              },
-              "fee_type": {
-                "enum": [
-                  "fixed",
-                  "tiered",
-                  "range",
-                  "reported",
-                  "unknown"
-                ]
-              },
-              "fee_verified": {
-                "enum": [
-                  true,
-                  false,
-                  "pending"
-                ]
-              },
-              "fee_asof": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "date"
-              },
-              "custodian": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "distribution": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "distribution_frequency": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "distribution_months": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "official_url": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "uri"
-              },
-              "source_url": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "uri"
-              },
-              "distribution_source_url": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "uri"
-              },
-              "source": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "additionalProperties": true
-          }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "iso8601": {
-      "type": "string",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\+\\d{2}:\\d{2}|Z)$"
-    },
-    "date": {
-      "type": "string",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    },
-    "sym": {
-      "type": "string",
-      "pattern": "^[0-9A-Z][0-9A-Z.]{0,9}$"
-    },
-    "market": {
-      "enum": [
-        "TWSE",
-        "TPEx",
-        "NASDAQ",
-        "NYSE",
-        "AMEX"
-      ]
-    },
-    "num": {
-      "type": [
-        "number",
-        "null"
-      ]
-    },
-    "fee": {
-      "type": [
-        "number",
-        "null"
-      ]
-    },
-    "feeTier": {
-      "type": "object",
-      "required": [
-        "min_aum_100m",
-        "rate_pct"
-      ],
-      "properties": {
-        "min_aum_100m": {
-          "type": "number",
-          "minimum": 0
-        },
-        "max_aum_100m": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "exclusiveMinimum": 0
-        },
-        "rate_pct": {
-          "type": "number",
-          "minimum": 0
-        }
-      },
-      "additionalProperties": false
-    }
-  },
-  "x-notes": {
-    "weight": "百分比數值（12.46＝12.46%）",
-    "fees": "百分比數值（0.32＝0.32%）；fee_source=null＝未標記；禁止以總費用率減管理費推算保管費",
-    "bond_etf": "債券型 ETF 同發行人多券種（PERP）重複 ticker 為合法結構；同名重複才為 ERROR",
-    "n": "成份股總數未知時 null，不得以 0 冒充",
-    "fees_official": "官方費率／配息／保管銀行 metadata；每個欄位需以官方來源佐證，source_url 與 official_url 分開記錄；未取得欄位留空，不得從其他 ETF 推定。"
-  }
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "etf.schema.json",
+ "title": "ETF 持股/費率/配息",
+ "type": "object",
+ "required": ["schema_version", "updated_at", "etfs"],
+ "properties": {
+  "schema_version": {"const": "1.0.0"},
+  "updated_at": {"$ref": "#/$defs/iso8601"},
+  "etfs": {"type": "object", "additionalProperties": {"type": "object",
+   "required": ["sym", "market", "asof"],
+   "properties": {
+    "sym": {"$ref": "#/$defs/sym"},
+    "market": {"$ref": "#/$defs/market"},
+    "asof": {"$ref": "#/$defs/date"},
+    "n": {"type": ["integer", "null"]},
+    "items": {"type": "array", "items": {"type": "array",
+     "items": [{"$ref": "#/$defs/sym"}, {"type": "string"}, {"$ref": "#/$defs/num"}, {"type": ["integer", "null", "number"]}],
+     "minItems": 3, "maxItems": 4,
+     "description": "固定順序 [code, name, weight_pct, shares]"}},
+    "bond_etf_note": {"type": "string"},
+    "fees": {"type": "object", "properties": {
+     "management_fee": {"$ref": "#/$defs/fee"},
+     "custody_fee": {"$ref": "#/$defs/fee"},
+     "total_fee": {"$ref": "#/$defs/fee"},
+     "fee_type": {"enum": ["fixed", "tiered", "range", "reported", "unknown"]},
+     "management_fee_method": {"type": ["string", "null"]},
+     "custody_fee_method": {"type": ["string", "null"]},
+     "fee_tiers": {"type": ["object", "null"], "properties": {
+      "management_fee": {"type": "array", "items": {"$ref": "#/$defs/feeTier"}},
+      "custody_fee": {"type": "array", "items": {"$ref": "#/$defs/feeTier"}}}},
+     "fee_calculation_basis_aum_100m": {"type": ["number", "null"]},
+     "fee_asof": {"type": ["string", "null"], "format": "date"},
+     "fee_source": {"type": ["string", "null"]},
+     "fee_source_url": {"type": ["string", "null"], "format": "uri"},
+     "fee_verified": {"enum": [true, false, "pending"]}}},
+    "fees_official": {"type": "object", "properties": {
+     "management_fee": {"type": ["number", "string", "null"]},
+     "custody_fee": {"type": ["number", "string", "null"]},
+     "fee_type": {"enum": ["fixed", "tiered", "range", "reported", "unknown"]},
+     "fee_verified": {"enum": [true, false, "pending"]},
+     "fee_asof": {"type": ["string", "null"], "format": "date"},
+     "custodian": {"type": ["string", "null"]},
+     "distribution": {"type": ["string", "null"]},
+     "distribution_frequency": {"type": ["string", "null"]},
+     "distribution_months": {"type": ["string", "null"]},
+     "official_url": {"type": ["string", "null"], "format": "uri"},
+     "source_url": {"type": ["string", "null"], "format": "uri"},
+     "distribution_source_url": {"type": ["string", "null"], "format": "uri"},
+     "source": {"type": ["string", "null"]}
+    }, "additionalProperties": true},
+    "official_url": {"type": ["string", "null"], "format": "uri"},
+    "distribution_frequency": {"type": ["string", "null"]},
+    "distribution_months": {"type": ["string", "null"]},
+    "custodian_bank": {"type": ["string", "null"]},
+    "distributions": {"type": "array", "items": {"type": "object", "properties": {
+     "ex_date": {"$ref": "#/$defs/date"}, "amount": {"$ref": "#/$defs/fee"}, "source": {"type": "string"}}}}
+   }}}
+ },
+ "$defs": {
+  "iso8601": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\+\\d{2}:\\d{2}|Z)$"},
+  "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+  "sym": {"type": "string", "pattern": "^[0-9A-Z][0-9A-Z.]{0,9}$"},
+  "market": {"enum": ["TWSE", "TPEx", "NASDAQ", "NYSE", "AMEX"]},
+  "num": {"type": ["number", "null"]},
+  "fee": {"type": ["number", "null"]},
+  "feeTier": {"type": "object", "required": ["min_aum_100m", "rate_pct"],
+   "properties": {
+    "min_aum_100m": {"type": "number", "minimum": 0},
+    "max_aum_100m": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "rate_pct": {"type": "number", "minimum": 0}
+   }, "additionalProperties": false}
+ },
+ "x-notes": {
+  "weight": "百分比數值（12.46＝12.46%）",
+  "fees": "百分比數值（0.32＝0.32%）；fee_source=null＝未標記；禁止以總費用率減管理費推算保管費",
+  "bond_etf": "債券型 ETF 同發行人多券種（PERP）重複 ticker 為合法結構；同名重複才為 ERROR",
+  "n": "成份股總數未知時 null，不得以 0 冒充"
+ }
 }
