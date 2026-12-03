@@ -73,7 +73,9 @@ def merge_existing_metadata(record, previous):
         for key in ("official_url", "official_url_type"):
             if record.get(key) in (None, "") and previous.get(key) not in (None, ""):
                 record[key] = previous[key]
-    for key in ("distribution_frequency", "distribution_months", "custodian_bank"):
+    for key in ("distribution_frequency", "distribution_months", "custodian_bank",
+                "distribution_policy_raw", "distribution_frequency_source_url",
+                "distribution_frequency_asof"):
         if record.get(key) in (None, "") and previous.get(key) not in (None, ""):
             record[key] = previous[key]
     return record
