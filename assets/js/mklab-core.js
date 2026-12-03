@@ -1265,7 +1265,7 @@
     const cols = baseEtfCols.concat(TW_ETF_FEE_COLS)
       .concat([
         { id: 'official_url', label: '官方網頁網址' },
-        { id: 'official_url_type', label: '官方網址類型', fmt: r => r.official_url_type === 'exchange_product' ? '證交所商品頁' : r.official_url_type === 'issuer_site' ? '投信官網入口' : '' },
+        { id: 'official_url_type', label: '官方網址類型', fmt: r => r.official_url_type === 'exchange_product' ? '證交所商品頁' : r.official_url_type === 'issuer_product' ? '投信個別商品頁' : r.official_url_type === 'issuer_site' ? '投信官網入口' : '' },
         { id: 'distribution_frequency', label: '配息頻率' },
         { id: 'distribution_months', label: '配息月份' },
         { id: 'custodian_bank', label: '保管銀行' },
