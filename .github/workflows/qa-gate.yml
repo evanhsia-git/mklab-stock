@@ -52,13 +52,18 @@ jobs:
         run: python skills/qa-gate/qa_gate.py --json qa-result.json
       - name: 已知錯誤測試（資料與程式，P0-6：納入自動測試）
         run: python3 tests/test_known_errors.py
-      - name: ETF 費率級距與資料回退測試
+      - name: Database audit 覆蓋率回歸測試
+        run: python3 tests/test_database_audit.py
+      - name: ETF 費率與 NAV 資料回退測試
         run: |
           python3 tests/test_etf_fee_rules.py
+          python3 tests/test_etf_nav.py
           python3 tests/test_etf_meta_2026_11_15.py
           python3 -m json.tool data/schema/etf.schema.json > /dev/null
-      - name: 持股單位與估值測試（P0-4）
-        run: node tests/test_portfolio_units.js
+      - name: ETF 持股來源解析與持股單位/估值測試
+        run: |
+          python3 tests/test_etf_holdings_active.py
+          node tests/test_portfolio_units.js
       - name: 市場寬度測試（P0-5）
         run: node tests/test_breadth.js
       - name: Screener 欄位勾選器測試

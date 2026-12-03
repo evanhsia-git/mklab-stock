@@ -57,6 +57,43 @@ def _entry(dataset, market, scope, start, end, expected, actual, valid, missing,
     return e
 
 
+def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
+                             stock_universe, etf_universe, unknown_market, sym_meta):
+    """逐日計算個股/ETF/未知市場覆蓋率；各市場分母獨立，未知市場自首次出現日起納入。"""
+    unknown_first_seen = {}
+    for day in snap_dates:
+        for sym in (snap_ids.get(day) or set()) & unknown_market:
+            unknown_first_seen.setdefault(sym, day)
+
+    exp_stk, exp_etf = set(), set()
+    stats = {"all": [], "stock": [], "etf": []}
+    incomplete = []
+    for day in snap_dates:
+        ids = snap_ids.get(day) or set()
+        exp_stk.update({k for k, ld in twse_ld.items() if ld and day >= ld} & stock_universe)
+        exp_etf.update({k for k, ld in etf_ld.items() if ld and day >= ld} & etf_universe)
+        exp_unknown = {s for s, first in unknown_first_seen.items() if first and day >= first}
+        expected_all = exp_stk | exp_etf | exp_unknown
+        p_stk = _pct(len(exp_stk & ids), len(exp_stk))
+        p_etf = _pct(len(exp_etf & ids), len(exp_etf))
+        p_all = _pct(len(expected_all & ids), len(expected_all))
+        for key, value in (("stock", p_stk), ("etf", p_etf), ("all", p_all)):
+            if value is not None:
+                stats[key].append(value)
+        if p_all is not None and p_all < 99.0:
+            missing_syms = expected_all - ids
+            counts = Counter((sym_meta.get(s) or {}).get("security_type") or "UNKNOWN_MARKET"
+                             for s in missing_syms)
+            incomplete.append({
+                "date": day, "expected": len(expected_all), "actual": len(ids),
+                "coverage_pct": p_all, "missing_stock": counts.get("stock", 0),
+                "missing_etf": counts.get("etf", 0),
+                "missing_unknown_market": counts.get("UNKNOWN_MARKET", 0),
+                "total_missing": len(missing_syms),
+            })
+    return stats, incomplete, exp_stk, exp_etf, unknown_first_seen
+
+
 def audit(mode="full"):
     """稽核模式（Phase 8 稽核自動化）：
     daily   = 最新交易日快照＋欄位＋NAV 新鮮度（增量抽查，跳過 1,450 檔 K 線掃描）
@@ -115,29 +152,9 @@ def audit(mode="full"):
         snap_close[d_iso] = {r.get("stock_id"): r.get("close") for r in rows}
     universe_seen = set().union(*snap_ids.values()) if snap_ids else set()
     unknown_market = universe_seen - set(twse_ld) - set(etf_ld)
-    exp_stk = exp_etf = set()
-    stats = {"all": [], "stock": [], "etf": []}
-    incomplete = []   # (date, 應有, 實際, 完整率, 缺分類)
-    for d_iso in snap_dates:  # snap_dates 已排序（升冪）
-        ids = snap_ids[d_iso]
-        exp_stk |= {k for k, ld in twse_ld.items() if ld and d_iso >= ld} & stock_universe
-        exp_etf |= {k for k, ld in etf_ld.items() if ld and d_iso >= ld} & etf_universe
-        p_stk = _pct(len(exp_stk & ids), len(exp_stk))
-        p_etf = _pct(len(exp_etf & ids), len(exp_etf))
-        p_all = _pct(len((exp_stk | exp_etf | unknown_market) & ids),
-                     len(exp_stk | exp_etf | unknown_market))
-        for k, v in (("stock", p_stk), ("etf", p_etf), ("all", p_all)):
-            if v is not None:
-                stats[k].append(v)
-        if p_all is not None and p_all < 99.0:
-            missing_syms = (exp_stk | exp_etf | unknown_market) - ids
-            # 分類單一依據 security_type（TWSE listing 清單含 ETF，集合交集會重複計數）
-            _cc = Counter(sym_meta.get(s, {}).get("security_type") or "UNKNOWN_MARKET" for s in missing_syms)
-            incomplete.append({"date": d_iso, "expected": len(exp_stk | exp_etf | unknown_market),
-                               "actual": len(ids), "coverage_pct": p_all,
-                               "missing_stock": _cc.get("stock", 0), "missing_etf": _cc.get("etf", 0),
-                               "missing_unknown_market": _cc.get("UNKNOWN_MARKET", 0),
-                               "total_missing": len(missing_syms)})
+    # 個股與 ETF 使用獨立分母；UNKNOWN_MARKET 只從首次在快照出現日起納入。
+    stats, incomplete, exp_stk, exp_etf, unknown_first_seen = _snapshot_symbol_coverage(
+        snap_dates, snap_ids, twse_ld, etf_ld, stock_universe, etf_universe, unknown_market, sym_meta)
     def _avg(xs):
         return round(sum(xs) / len(xs), 2) if xs else None
     if snap_dates:
@@ -178,7 +195,8 @@ def audit(mode="full"):
             extra={"complete_days": cdays, "incomplete_days_total": len(incomplete)}))
         # 最新快照母體差額分類（P0-3 特查：11-27 的 118 檔性質）
         ids_last = snap_ids[last_d]
-        miss_last = (exp_stk | exp_etf | unknown_market) - ids_last
+        unknown_latest = {s for s, first in unknown_first_seen.items() if first and last_d >= first}
+        miss_last = (exp_stk | exp_etf | unknown_latest) - ids_last
         # 分類用 security_type 單一依據（TWSE listing 清單含 ETF，集合交集會重複計數）
         cat_cnt = Counter(sym_meta.get(s, {}).get("security_type") or "UNKNOWN_MARKET" for s in miss_last)
         miss_breakdown = {
@@ -383,15 +401,6 @@ def audit(mode="full"):
                      "verification_status": "confirmed", "priority": "P2",
                      "source": "TWSE BFIAMU（台股類指數✓實測）/恒生官網/JPX 官網", "status": "open",
                      "retry_count": 0, "last_attempt": None, "resolved_at": None})
-
-    # ── 7. 已知異常待查（00878 權重）──
-    for sym in ("00878",):
-        gaps.append({"dataset": "etf-holdings", "market": "TW", "symbol": sym, "missing_date": None,
-                     "field": "items_weight", "gap_type": "ANOMALY",
-                     "verification_status": "candidate", "priority": "P1",
-                     "source": "國泰投信官網持股頁原始對照", "status": "open",
-                     "retry_count": 0, "last_attempt": None, "resolved_at": None,
-                     "note": "已定案（2026-11-29，ETFINFO+MoneyDJ 交叉驗證）：第 33 列 TX（臺指期貨）的 1602.0 為期貨曝險單位非百分比；前 32 筆股票權重合計 98.01% 正常（前 15 大與 ETFINFO 2026-11-27 完全一致）。期貨列欄位語意＝曝險金額，合計時應排除——非資料錯誤"})
 
     # ── 輸出 ──
     cov_doc = {"schema_version": SCHEMA, "audited_at": NOW, "audit_cutoff": AUDIT_CUTOFF,

@@ -157,6 +157,68 @@ FEE_RULES = {
         "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
         "fee_verified": True,
     },
+    "00419A": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.80}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.04}],
+        "fee_source": "施羅德投信官方 00419A 商品頁（2026-10）：經理費 0.80%、保管費 0.04%",
+        "fee_source_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
+        "fee_verified": True,
+    },
+    "00420A": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.99}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
+        "fee_source": "野村投信官方 00420A 商品頁：經理費 0.99%、保管費 0.15%",
+        "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
+        "fee_verified": True,
+    },
+    "009833": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.60}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
+        "fee_source": "野村投信官方 009833 簡式公開說明書：經理費 0.60%、保管費 0.15%",
+        "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
+        "fee_verified": True,
+    },
+    "009834": {
+        "fee_type": "tiered",
+        "management_fee_method": "aum_threshold",
+        "custody_fee_method": "aum_threshold",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.78},
+            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.68},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.12},
+            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.10},
+        ],
+        "fee_source": "貝萊德官方 009834 簡式公開說明書：經理費、保管費採總規模門檻；另列指數授權費 0.04%，不計入管理費＋保管費",
+        "fee_source_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
+        "fee_verified": True,
+    },
+    "009835": {
+        "fee_type": "tiered",
+        "management_fee_method": "aum_threshold",
+        "custody_fee_method": "aum_threshold",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.78},
+            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.68},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.12},
+            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.10},
+        ],
+        "fee_source": "貝萊德官方 009835 商品頁：經理費、保管費依基金淨資產規模門檻計算",
+        "fee_source_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
+        "fee_verified": True,
+    },
     "00982T": {
         "fee_type": "fixed",
         "management_fee_method": "fixed",
@@ -195,6 +257,35 @@ def calculate_effective_fee(aum_100m, tiers):
     return float((fee_amount / aum).quantize(Decimal("0.000001")))
 
 
+def calculate_threshold_fee(aum_100m, tiers):
+    """依基金總規模選擇單一適用費率；max_aum_100m 在此模式為含上限。
+
+    與 calculate_effective_fee 的邊際累進不同，契約若寫明「淨資產價值於 X 以下/以上時」
+    採不同費率，則依整體 AUM 所在級距選率，不把基金規模切片累進計算。
+    """
+    if aum_100m is None or not tiers:
+        return None
+    try:
+        aum = Decimal(str(aum_100m))
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+    if not aum.is_finite() or aum <= 0:
+        return None
+    for tier in tiers:
+        lower = Decimal(str(tier["min_aum_100m"]))
+        upper_raw = tier.get("max_aum_100m")
+        upper = None if upper_raw is None else Decimal(str(upper_raw))
+        if aum >= lower and (upper is None or aum <= upper):
+            return float(Decimal(str(tier["rate_pct"])))
+    return None
+
+
+def _calculate_rule_fee(aum_100m, tiers, method):
+    if method == "aum_threshold":
+        return calculate_threshold_fee(aum_100m, tiers)
+    return calculate_effective_fee(aum_100m, tiers)
+
+
 def compute_fee_fields(sym, aum_100m, fee_asof=None):
     """回傳可直接合併至 etf-meta 記錄的費率欄位。"""
     rule = FEE_RULES.get(str(sym or "").strip().upper())
@@ -206,11 +297,11 @@ def compute_fee_fields(sym, aum_100m, fee_asof=None):
             "total_fee": None,
         }
 
-    management_fee = calculate_effective_fee(
-        aum_100m, rule["management_fee_tiers"]
+    management_fee = _calculate_rule_fee(
+        aum_100m, rule["management_fee_tiers"], rule["management_fee_method"]
     )
-    custody_fee = calculate_effective_fee(
-        aum_100m, rule["custody_fee_tiers"]
+    custody_fee = _calculate_rule_fee(
+        aum_100m, rule["custody_fee_tiers"], rule["custody_fee_method"]
     )
     total_fee = (
         round(management_fee + custody_fee, 6)

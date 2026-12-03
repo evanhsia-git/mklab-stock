@@ -526,9 +526,43 @@ def sanitize_etf_holdings_doc(doc: Dict[str, Any]) -> List[str]:
 
 
 # ---------- 快照驗證（供 qa_gate 與測試共用） ----------
+def select_etf_holding_targets(stocks_doc, holdings_doc, etf_meta_doc,
+                                active_code_re, issuer_to_src, supported_sources, only=None):
+    """選出主動式 ETF 與缺少持股資料、且有已支援發行商 adapter 的 ETF。
+
+    issuer 以 etf-meta.json 為權威來源；stocks.json 是行情快照，不要求重複儲存 issuer。
+    非 A 尾 ETF 僅在 holdings entry 缺失時納入，避免每天重抓所有被動 ETF。
+    """
+    holdings = (holdings_doc or {}).get("holdings") or {}
+    meta_rows = (etf_meta_doc or {}).get("etfs") or []
+    meta_by_sym = {e.get("sym"): e for e in meta_rows if isinstance(e, dict) and e.get("sym")}
+    targets, unsupported = [], []
+    for row in (stocks_doc or {}).get("stocks") or []:
+        sym = row.get("sym") or ""
+        if not row.get("is_etf"):
+            continue
+        missing_entry = sym not in holdings
+        if not (active_code_re.match(sym) or missing_entry):
+            continue
+        if only and sym not in only:
+            continue
+        meta = meta_by_sym.get(sym) or {}
+        existing = holdings.get(sym) or {}
+        issuer = (meta.get("issuer") or row.get("issuer") or existing.get("issuer") or "").strip()
+        source = next((src for keyword, src in issuer_to_src if keyword in issuer), None)
+        if source and source in supported_sources:
+            name = row.get("name") or meta.get("name") or sym
+            targets.append((sym, source, name, issuer))
+        elif missing_entry:
+            unsupported.append(sym)
+    targets.sort()
+    return targets, sorted(unsupported)
+
+
 def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[str, Any]] = None,
                       us_etfs_doc: Optional[Dict[str, Any]] = None,
-                      etf_holdings_doc: Optional[Dict[str, Any]] = None) -> List[Dict[str, str]]:
+                      etf_holdings_doc: Optional[Dict[str, Any]] = None,
+                      etf_meta_doc: Optional[Dict[str, Any]] = None) -> List[Dict[str, str]]:
     """回傳 issues：[{level: ERROR|WARNING, code, msg}]。
     ERROR 會阻擋發布（qa_gate），WARNING 只提醒。"""
     issues: List[Dict[str, str]] = []
@@ -779,10 +813,18 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
                   if s.get("listing_date") and len(str(s["listing_date"]).split("-")) != 3]
         if ld_bad:
             add("ERROR", "ETF_LISTING_DATE_FORMAT", f"listing_date 格式錯誤：{len(ld_bad)} 檔，例 {ld_bad[:5]}")
-        # 9-8 缺發行商名稱
-        miss_iss = sum(1 for s in etfs if not s.get("issuer"))
-        if miss_iss:
-            add("WARNING", "ETF_ISSUER_MISSING", f"{miss_iss} 筆 ETF 缺少發行商名稱")
+        # 9-8 缺發行商名稱：issuer 的權威欄位位於 etf-meta.json，
+        # stocks.json 是行情快照正規化資料，不要求重複儲存 issuer。
+        if not isinstance(etf_meta_doc, dict) or not isinstance(etf_meta_doc.get("etfs"), list):
+            add("WARNING", "ETF_META_UNAVAILABLE", "無法讀取 etf-meta.json，略過 ETF 發行商完整性檢查")
+        else:
+            etf_symbols = {s.get("sym") for s in etfs}
+            etf_meta_rows = [e for e in etf_meta_doc["etfs"]
+                             if isinstance(e, dict) and e.get("sym") in etf_symbols]
+            miss_iss = [e.get("sym") for e in etf_meta_rows if not str(e.get("issuer") or "").strip()]
+            if miss_iss:
+                add("WARNING", "ETF_ISSUER_MISSING",
+                    f"{len(miss_iss)} 筆 ETF 缺少發行商名稱，例 {miss_iss[:5]}")
         # 9-10 數值欄位型別合規
         type_bad = []
         for s in etfs:

@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import corporate_actions as ca  # noqa: E402
+import detect_corporate_actions as detect_ca  # noqa: E402
 
 
 def _mk(root, actions):
@@ -388,5 +389,55 @@ class TestRealData(unittest.TestCase):
             self.assertTrue(str(a.get("source") or "").strip(), f"{a.get('sym')} 缺來源")
 
 
+
+class TestReviewedNonActionCandidates(unittest.TestCase):
+    def test_only_exact_reviewed_gap_window_is_suppressed(self):
+        reviewed = [
+            {"sym": "006201", "before_date": "20261113", "after_date": "20261123"},
+            {"sym": "00928", "before_date": "20261113", "after_date": "20261123"},
+        ]
+        hits = [
+            {"sym": "006201", "before_date": "20261113", "after_date": "20261123",
+             "missing_trading_days": 5, "drop_pct": -26.11, "before_close": 36.88,
+             "after_close": 27.25, "implied_ratio": 0.7389},
+            {"sym": "00928", "before_date": "20261113", "after_date": "20261123",
+             "missing_trading_days": 5, "drop_pct": -24.76, "before_close": 26.86,
+             "after_close": 20.21, "implied_ratio": 0.7524},
+            {"sym": "006201", "before_date": "20261123", "after_date": "20261203",
+             "missing_trading_days": 0, "drop_pct": -20.0, "before_close": 27.25,
+             "after_close": 21.8, "implied_ratio": 0.8},
+        ]
+        candidates = detect_ca.build_candidates(hits, [], reviewed_non_actions=reviewed)
+        self.assertEqual([(x["sym"], x["resume_date"]) for x in candidates],
+                         [("006201", "20261203")])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestOfficialRegistryEvents(unittest.TestCase):
+    def test_fucai_3714_cash_reduction_uses_official_ratio_and_refund(self):
+        actions = ca.load_actions(root=ROOT)
+        hits = [a for a in actions if a.get("sym") == "3714"]
+        self.assertEqual(len(hits), 1)
+        action = hits[0]
+        self.assertEqual(action["type"], "capital_reduction")
+        self.assertAlmostEqual(action["ratio"], 0.5420491512, places=10)
+        self.assertAlmostEqual(action["cash_refund"], 4.579508488, places=9)
+        self.assertEqual(action["halt_from"], "2026-11-05")
+        self.assertEqual(action["resume_date"], "2026-11-16")
+        self.assertEqual(action["status"], "done")
+        self.assertIn("542.0491512", action["source_note"])
+
+        rows = [
+            ("20261104", 56.7, 57.0, 55.8, 56.7),
+            ("20261116", 87.4, 89.0, 86.0, 87.4),
+        ]
+        adjusted, applied = ca.adjust_rows("3714", rows, actions)
+        expected = round((56.7 - 4.579508488) / 0.5420491512, 4)
+        self.assertEqual(adjusted[0][4], expected)
+        self.assertEqual(adjusted[1][4], 87.4)
+        self.assertEqual(applied[0]["ratio"], 0.5420491512)
+        self.assertEqual(applied[0]["cash_refund"], 4.579508488)
+

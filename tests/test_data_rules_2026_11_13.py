@@ -6,6 +6,7 @@
 import copy
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -17,6 +18,34 @@ import data_rules as dr  # noqa: E402
 def _load(rel):
     with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
         return json.load(f)
+
+
+class EtfHoldingsTargetSelection(unittest.TestCase):
+    def test_metadata_issuer_selects_supported_missing_etfs_only(self):
+        stocks = {"stocks": [
+            {"sym": "00420A", "name": "主動野村亞洲科技", "is_etf": True},
+            {"sym": "009833", "name": "野村韓國科技30", "is_etf": True},
+            {"sym": "0050", "name": "元大台灣50", "is_etf": True},
+            {"sym": "00419A", "name": "主動施羅德AI台股", "is_etf": True},
+            {"sym": "009834", "name": "貝萊德世界黃金", "is_etf": True},
+            {"sym": "009835", "name": "貝萊德世界礦業", "is_etf": True},
+        ]}
+        holdings = {"holdings": {"0050": {"issuer": "元大投信"}}}
+        meta = {"etfs": [
+            {"sym": "00420A", "issuer": "野村證券投資信託股份有限公司"},
+            {"sym": "009833", "issuer": "野村證券投資信託股份有限公司"},
+            {"sym": "00419A", "issuer": "施羅德證券投資信託股份有限公司"},
+            {"sym": "009834", "issuer": "貝萊德證券投資信託股份有限公司"},
+            {"sym": "009835", "issuer": "貝萊德證券投資信託股份有限公司"},
+        ]}
+        issuer_map = [("野村", "NOMURA"), ("施羅德", "MONEYDJ_TOP10"), ("貝萊德", "BLACKROCK")]
+        supported = {"NOMURA", "MONEYDJ_TOP10", "BLACKROCK"}
+        targets, unsupported = dr.select_etf_holding_targets(
+            stocks, holdings, meta, re.compile(r"^00[0-9]{3}A$"), issuer_map, supported)
+        self.assertEqual({t[0] for t in targets}, {"00420A", "009833", "00419A", "009834", "009835"})
+        self.assertEqual({t[1] for t in targets},
+                         {"NOMURA", "MONEYDJ_TOP10", "BLACKROCK"})
+        self.assertEqual(unsupported, [])
 
 
 class TaiwanCapitalAndMarketCap(unittest.TestCase):
@@ -173,6 +202,33 @@ class ValidateSnapshotRules(unittest.TestCase):
         us = {"stocks": [{"sym": s, "div": v} for s, v in
                          [("KO", 217.0), ("PG", 260.0), ("JNJ", 191.0), ("AAPL", 30.0), ("MSFT", 75.0)]]}
         self.assertIn("US_DIV_UNIT", self._codes(dr.validate_snapshot({"stocks": []}, us, None)))
+
+
+class EtfIssuerMetadataSource(unittest.TestCase):
+    """ETF 發行商欄位以 etf-meta.json 為權威來源，不要求重複寫入 stocks.json。"""
+
+    @staticmethod
+    def _codes(issues):
+        return {i["code"] for i in issues}
+
+    def test_stock_snapshot_without_issuer_uses_etf_meta(self):
+        stocks = {"stocks": [{"sym": "0050", "security_type": "etf"}]}
+        meta = {"etfs": [{"sym": "0050", "issuer": "元大投信"}]}
+        issues = dr.validate_snapshot(stocks, etf_meta_doc=meta)
+        self.assertNotIn("ETF_ISSUER_MISSING", self._codes(issues))
+        self.assertNotIn("ETF_META_UNAVAILABLE", self._codes(issues))
+
+    def test_missing_issuer_in_authoritative_etf_meta_is_warning(self):
+        stocks = {"stocks": [{"sym": "0050", "security_type": "etf"}]}
+        meta = {"etfs": [{"sym": "0050", "issuer": ""}]}
+        issues = dr.validate_snapshot(stocks, etf_meta_doc=meta)
+        self.assertIn("ETF_ISSUER_MISSING", self._codes(issues))
+        self.assertNotIn("ERROR", {i["level"] for i in issues})
+
+    def test_missing_etf_meta_is_explicit_warning(self):
+        stocks = {"stocks": [{"sym": "0050", "security_type": "etf"}]}
+        issues = dr.validate_snapshot(stocks)
+        self.assertIn("ETF_META_UNAVAILABLE", self._codes(issues))
 
 
 class RealSnapshotRegression(unittest.TestCase):

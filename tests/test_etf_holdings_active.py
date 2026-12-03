@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""回歸測試：BlackRock 官方完整 holdings CSV 與 MoneyDJ 前十大部分持股。"""
+import importlib.util
+import os
+import sys
+import types
+import unittest
+from unittest.mock import patch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+try:
+    import requests as _requests  # noqa: F401
+except ImportError:
+    class _SessionStub:
+        def request(self, *args, **kwargs):
+            raise AssertionError("測試不應發出網路請求")
+    sys.modules["requests"] = types.SimpleNamespace(Session=_SessionStub, RequestException=Exception)
+
+spec = importlib.util.spec_from_file_location(
+    "fetch_etf_holdings_active_test", os.path.join(ROOT, "skills", "data", "fetch_etf_holdings_active.py"))
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+
+class TestBlackRockOfficialCSV(unittest.TestCase):
+    def test_full_csv_must_match_official_count_and_date(self):
+        page = """<html><div>投資標的數</div><div>截至 2026年12月2日</div><div>2</div></html>"""
+        csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares
+AAA US,Alpha Corp,Materials,Equity,100,30.0,1000
+BBB US,Beta Corp,Materials,Equity,80,25.0,2000
+"""
+        with patch.object(mod, "_get", side_effect=[
+            types.SimpleNamespace(text=page),
+            types.SimpleNamespace(text=csv_text),
+        ]):
+            asof, items, extra = mod.fetch_blackrock("009834", "貝萊德世界黃金")
+        self.assertEqual(asof, "2026-12-02")
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0], ["AAA US", "Alpha Corp", 30.0, 1000])
+        self.assertEqual(extra["n"], 2)
+        self.assertIn("官方", extra["source_note"])
+
+    def test_blackrock_count_mismatch_fails_closed(self):
+        page = """<div>投資標的數 截至 2026年12月2日 3</div>"""
+        csv_text = """Ticker,Name,Weight (%),Shares
+AAA US,Alpha Corp,30,100
+BBB US,Beta Corp,25,200
+"""
+        with patch.object(mod, "_get", side_effect=[
+            types.SimpleNamespace(text=page),
+            types.SimpleNamespace(text=csv_text),
+        ]):
+            with self.assertRaises(mod.AdapterError):
+                mod.fetch_blackrock("009835", "貝萊德世界礦業")
+
+
+class TestMoneyDJTopTen(unittest.TestCase):
+    def test_top_ten_keeps_unknown_total_count_null(self):
+        rows = [
+            ("奇鋐", "3017", 6.12, "6,000.00"),
+            ("台光電", "2383", 5.84, "4,000.00"),
+            ("欣興", "3037", 5.77, "21,000.00"),
+            ("健策", "3653", 5.60, "3,000.00"),
+            ("台燿", "6274", 4.92, "17,000.00"),
+            ("台積電", "2330", 4.81, "6,000.00"),
+            ("金像電", "2368", 4.52, "13,000.00"),
+            ("聯發科", "2454", 4.39, "3,000.00"),
+            ("創意", "3443", 4.33, "2,000.00"),
+            ("信驊", "5274", 3.94, "1,000.00"),
+        ]
+        trs = "".join(
+            f"<tr><td><a>{name}({code}.TW)</a></td><td>{weight}</td><td>{shares}</td></tr>"
+            for name, code, weight, shares in rows)
+        page = f"<div>資料日期：2026/12/01</div><table>{trs}</table>"
+        with patch.object(mod, "_get", return_value=types.SimpleNamespace(text=page)):
+            asof, items, extra = mod.fetch_moneydj_top10("00419A", "主動施羅德AI台股")
+        self.assertEqual(asof, "2026-12-01")
+        self.assertEqual(len(items), 10)
+        self.assertEqual(items[0], ["3017", "奇鋐", 6.12, 6000])
+        self.assertIsNone(extra["n"])
+        self.assertIn("前十大", extra["source_note"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
