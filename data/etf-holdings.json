@@ -450,9 +450,16 @@
         "nav_official": "11.18 新台幣",
         "aum_twd": 42.67977755,
         "semantics": "top10（頁面僅列前十大，合計 43.79%，非完整清單）",
-        "source": "JPMORGAN 官網頁（用戶瀏覽器 2026-11-25 採集）",
-        "nav_asof": "2026-11-24"
-      }
+        "source": "摩根投信官方 00401A 基金資料表（2026-03-31）",
+        "nav_asof": "2026-11-24",
+        "official_url": "https://am.jpmorgan.com/tw/zh/asset-management/twetf/funds/jpmorgan-tw-equity-high-income-etf/",
+        "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/literature/fact-sheet/tw00000401a1.pdf",
+        "fee_verified": true,
+        "distribution": "月配息",
+        "distribution_frequency": "月配息",
+        "distribution_months": "每月（實際除息日依公告）"
+      },
+      "official_url": "https://am.jpmorgan.com/tw/zh/asset-management/twetf/funds/jpmorgan-tw-equity-high-income-etf/"
     },
     "00402A": {
       "name": "主動安聯美國科技",
@@ -53146,35 +53153,49 @@
       ],
       "n_listed": 6,
       "fees_official": {
-        "management_fee": "TIERED",
+        "management_fee": 0.15,
         "custody_fee": 0.035,
         "establish_date": "2025/05/06",
         "listing_date": "2025/05/16",
-        "custodian": "元大商業銀行",
         "isin": "TW0000098086",
-        "distribution": "季配",
+        "distribution": "季配息",
         "type": "國內股票ETF",
         "aum_twd": 10.58829767,
-        "source": "HUA NAN 官網頁（用戶瀏覽器 2026-11-25 採集）",
+        "source": "臺灣證券交易所 ETF e添富 009808 商品資料（發行投信提供、證交所審閱）",
         "mgmt_fee_schedule": [
           {
-            "max_yi": 1000,
-            "rate": 0.15
+            "min_aum_100m": 0,
+            "max_aum_100m": 1000,
+            "rate_pct": 0.15
           },
           {
-            "min_yi": 1000,
-            "max_yi": 5000,
-            "rate": 0.1
+            "min_aum_100m": 1000,
+            "max_aum_100m": 5000,
+            "rate_pct": 0.1
           },
           {
-            "min_yi": 5000,
-            "rate": 0.05
+            "min_aum_100m": 5000,
+            "max_aum_100m": 10000,
+            "rate_pct": 0.08
+          },
+          {
+            "min_aum_100m": 10000,
+            "max_aum_100m": null,
+            "rate_pct": 0.05
           }
         ],
         "mgmt_fee_current": 0.15,
         "fee_basis": "依基金規模級距（淨資產 10.6 億元）",
-        "semantics": "top10 部分揭露（列 6 筆合計 57.62%，非完整清單）"
-      }
+        "semantics": "top10 部分揭露（列 6 筆合計 57.62%，非完整清單）",
+        "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
+        "source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
+        "fee_verified": true,
+        "fee_type": "tiered",
+        "distribution_frequency": "季配息",
+        "distribution_months": "2,5,8,11",
+        "custodian_candidate": "元大商業銀行（舊手動擷取，來源 URL 未保存，待官方複核）"
+      },
+      "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808"
     },
     "009809": {
       "name": "富邦淨零ESG50",
@@ -54048,15 +54069,20 @@
         "custody_fee": 0.17,
         "establish_date": "2026/03/11",
         "listing_date": "2026/03/23",
-        "custodian": "彰化商業銀行",
         "isin": "TW0000098185",
         "distribution": "不配息",
         "type": "海外股票ETF",
         "aum_twd": 7.89367277,
-        "source": "HUA NAN 官網頁（用戶瀏覽器 2026-11-25 採集）",
+        "source": "臺灣證券交易所 ETF e添富 009818 商品資料（發行投信提供、證交所審閱）",
         "semantics": "top10 部分揭露（列 6 筆合計 62.58%，非完整清單）",
-        "note": "頁面含兩份比重卡片（同持股不同計算基準/日期），取第一份；待人工核對"
-      }
+        "note": "頁面含兩份比重卡片（同持股不同計算基準/日期），取第一份；待人工核對",
+        "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
+        "source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
+        "fee_verified": true,
+        "distribution_frequency": "不配息",
+        "custodian_candidate": "彰化商業銀行（舊手動擷取，來源 URL 未保存，待官方複核）"
+      },
+      "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818"
     },
     "009819": {
       "name": "中信數據及電力",
@@ -56074,13 +56100,19 @@
         "mgmt_range": null,
         "cust_range": "0.14~0.18%",
         "establish_date": "2025-12-16",
-        "custodian": "元大銀行",
         "fund_manager": "詹佳峰",
         "bloomberg": "00982T TT Equity",
         "distribution": "半年配息",
         "type": "平衡式ETF",
-        "source": "megafunds.com.tw 產品頁（用戶瀏覽器 2026-11-25 採集）"
-      }
+        "source": "臺灣證券交易所 ETF e添富 00982T 新上市 ETF 公告（發行投信提供、證交所審閱）",
+        "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
+        "source_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
+        "fee_verified": true,
+        "distribution_frequency": "半年配息",
+        "distribution_months": "3,9",
+        "custodian_candidate": "元大銀行（舊第三方資料，未列為官方驗證）"
+      },
+      "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c"
     },
     "009831": {
       "name": "FT核心AI電力算力",
