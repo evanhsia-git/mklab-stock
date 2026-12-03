@@ -200,6 +200,25 @@ class TestRepairHistoryDeadRuns(unittest.TestCase):
         self.assertNotIn(("20251119", "2330"), marked)
 
 
+class TestOfficialCorporateActions(unittest.TestCase):
+    def test_3714_official_cash_reduction_registry(self):
+        """富采 2026 現金減資：使用官方換發比率與每股退款額還原歷史價格。"""
+        action = next((a for a in ca.load_actions(root=ROOT) if a.get("sym") == "3714"), None)
+        self.assertIsNotNone(action)
+        self.assertEqual(action["ratio"], 0.5420491512)
+        self.assertEqual(action["cash_refund"], 4.579508488)
+        self.assertEqual(action["halt_from"], "2026-11-05")
+        self.assertEqual(action["resume_date"], "2026-11-16")
+        rows = [("20261104", 56.7, 56.7, 56.7, 56.7),
+                ("20261116", 87.4, 87.4, 87.4, 87.4)]
+        adjusted, applied = ca.adjust_rows("3714", rows, [action])
+        expected = (56.7 - 4.579508488) / 0.5420491512
+        self.assertAlmostEqual(adjusted[0][4], expected, places=4)
+        self.assertEqual(adjusted[1][4], 87.4)
+        self.assertEqual(applied[0]["ratio"], 0.5420491512)
+        self.assertAlmostEqual(applied[0]["cash_refund"], 4.579508488, places=8)
+
+
 class TestDetector(unittest.TestCase):
     def test_scan_series_finds_jump(self):
         rows = [("20260102", 100, 101, 99, 100), ("20260105", 20, 20.5, 19.5, 20)]
