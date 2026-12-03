@@ -72,7 +72,6 @@ def compute_fee_fields(sym, aum_100m, fee_asof=None):
             "management_fee": None,
             "custody_fee": None,
             "total_fee": None,
-            "fee_type": "unknown",
         }
 
     management_fee = calculate_effective_fee(
