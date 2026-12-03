@@ -162,7 +162,7 @@ def main():
     fee_asof = dt.datetime.now().strftime("%Y-%m-%d")
     for r in etfs:
         # 清除可能殘留的舊規則 metadata，再套用目前已登錄的個別規則。
-        for key in ("management_fee_method", "custody_fee_method", "fee_tiers",
+        for key in ("fee_type", "management_fee_method", "custody_fee_method", "fee_tiers",
                     "fee_calculation_basis_aum_100m", "fee_asof", "fee_source",
                     "fee_source_url", "fee_verified"):
             r.pop(key, None)
