@@ -205,6 +205,11 @@ def main():
         # 沿用上次資料時，不能把舊 AUM 假標成今天；保留原基準日，沒有舊日期就留 null。
         market_source = provenance.get(r.get("market"))
         fee_asof = fetched_fee_date if market_source in ("auto", "manual") else r.get("fee_asof")
+        # 清除可能殘留的舊規則 metadata，再套用目前已登錄的個別規則。
+        for key in ("management_fee_method", "custody_fee_method", "fee_tiers",
+                    "fee_calculation_basis_aum_100m", "fee_asof", "fee_source",
+                    "fee_source_url", "fee_verified"):
+            r.pop(key, None)
         r.update(compute_fee_fields(r.get("sym"), r.get("net_assets_100m"), fee_asof))
     # 2026-11-22：一律不寫 close（TPEx 早已如此；見 parse_tpex_json 的設計註解
     # 「本站另有每日價量，不重複存」）。TWSE CSV 雖帶收盤欄，但週更會讓它過期
