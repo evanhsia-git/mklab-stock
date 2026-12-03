@@ -9,7 +9,7 @@
     },
     "count": 364,
     "counts": {
-      "TWSE": 252,
+      "TWSE": 246,
       "TPEx": 118
     },
     "endpoints": {
@@ -22,8 +22,8 @@
     },
     "note": "資產規模、受益人數為抓取當下的快照值（非即時）。費率僅依 data/etf_fee_rules.py 登錄的個別 ETF 官方規則計算；級距採邊際累進。未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的級距。已核實 0050、00401A、006204、009808、009818、00982T 共 6 檔；00982T 保管費尚未取得官方數值，維持 null。",
     "log": [
-      "TWSE 官方 CSV 自動抓取 252 檔",
-      "TPEx 官方 API 自動抓取 118 檔"
+      "TWSE ETF 官方 CSV 自動抓取 246 檔",
+      "TPEx ETF 官方 API 自動抓取 118 檔"
     ],
     "official_product_url_source": "TWSE ETF e添富 個別商品頁（TWSE 上市 ETF）；TPEx 商品頁需依國內/國外分類另行映射"
   },
