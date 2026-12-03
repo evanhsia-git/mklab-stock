@@ -94,6 +94,36 @@ class TieredFeeTests(unittest.TestCase):
         self.assertIsNone(fields["custody_fee"])
         self.assertIsNone(fields["total_fee"])
 
+    def test_new_official_fixed_fee_rules(self):
+        expected = {
+            "00419A": (0.80, 0.04, 0.84),
+            "00420A": (0.99, 0.15, 1.14),
+            "009833": (0.60, 0.15, 0.75),
+        }
+        for sym, values in expected.items():
+            fields = compute_fee_fields(sym, 5, "2026-12-03")
+            self.assertEqual(
+                (fields["management_fee"], fields["custody_fee"], fields["total_fee"]),
+                values)
+            self.assertIs(fields["fee_verified"], True)
+            self.assertTrue(fields["fee_source_url"].startswith("https://"))
+
+    def test_blackrock_aum_threshold_is_not_marginal_cumulative(self):
+        for sym in ("009834", "009835"):
+            small = compute_fee_fields(sym, 5, "2026-12-03")
+            self.assertEqual(
+                (small["management_fee"], small["custody_fee"], small["total_fee"]),
+                (0.78, 0.12, 0.90))
+            self.assertEqual(small["management_fee_method"], "aum_threshold")
+            self.assertEqual(small["custody_fee_method"], "aum_threshold")
+            large = compute_fee_fields(sym, 150, "2026-12-03")
+            self.assertEqual(
+                (large["management_fee"], large["custody_fee"], large["total_fee"]),
+                (0.68, 0.10, 0.78))
+
+        self.assertEqual(compute_fee_fields("009834", 100)["management_fee"], 0.78)
+        self.assertEqual(compute_fee_fields("009834", 100.001)["management_fee"], 0.68)
+
     def test_unknown_etf_does_not_inherit_0050_rule(self):
         fields = compute_fee_fields("99999", 24361.001)
         self.assertIsNone(fields["management_fee"])

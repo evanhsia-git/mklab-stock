@@ -357,7 +357,7 @@ def main():
             "manual_source_urls": {"TWSE": pem.TWSE_SOURCE_URL, "TPEx": pem.TPEX_SOURCE_URL},
             "note": "資產規模、受益人數為抓取當下的快照值（非即時）。"
                     "上市/上櫃日期、發行人為低頻變動欄位。人工備援方式見 parse_etf_meta.py 檔頭。"
-                    "費率僅依 data/etf_fee_rules.py 已登錄的個別 ETF 規則計算；級距採邊際累進，"
+                    "費率僅依 data/etf_fee_rules.py 已登錄的個別 ETF 規則計算；級距依官方契約採邊際累進或總規模門檻率，"
                     "未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的費率。"
                     "目前已登錄的個別費率規則均有官方來源；未知 ETF 費率欄位保留 null。",
             "log": notes,

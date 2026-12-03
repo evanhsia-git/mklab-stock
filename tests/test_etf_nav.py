@@ -5,6 +5,13 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
+import types
+
+# QA runner 不一定安裝 requests；以可替換的 stub 測試 parser，不新增依賴。
+try:
+    import requests as _requests  # noqa: F401
+except ImportError:
+    sys.modules["requests"] = types.SimpleNamespace(get=None)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
