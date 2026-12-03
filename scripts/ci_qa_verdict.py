@@ -46,7 +46,7 @@ def reject_constant(value):
 # 報告自報的 required_checks 僅資訊性，且必須與此契約一致（防縮減宣告）。
 _CONTRACT = {
     "schema_version": "2.0",
-    "expected_checks_total": 74,  # 3B-0 補強 +1（Manifest 統計規則）＋3B-2A +1（append_prices.py 語法+import 兩項）＋3B-2B-3 +1（年度 JSON OHLC 邏輯）＋3B-2B-4 P0 +1（美股 ETF NAV-only 可見性）
+    "expected_checks_total": 70,  # 固定檢查 67 項＋3 個條件式項；Data [CODE] 動態警告以一個檢查群組計數
     "conditional_check_slack": 3,
     "required_checks": [
         "股票代號唯一",
@@ -83,6 +83,23 @@ EXPECTED_CHECKS_FLOOR = EXPECTED_CHECKS_TOTAL - CONDITIONAL_CHECK_SLACK
 REQUIRED_CHECKS = tuple(_CONTRACT["required_checks"])
 
 
+def effective_check_count(checks):
+    """資料品質動態警告以一個群組計數，避免修好警告反而觸發掃描不足。
+
+    qa_gate 有資料問題時會把 Data [CODE] 拆成多列；無問題時則輸出一列聚合 PASS。
+    完整性契約應計算固定檢查＋一個資料規則群組，而不是把每個警告都當成固定項。
+    """
+    dynamic_count = sum(
+        1 for item in checks
+        if isinstance(item, dict)
+        and item.get("cat") == "Data"
+        and isinstance(item.get("name"), str)
+        and item["name"].startswith("[")
+        and "]" in item["name"]
+    )
+    return len(checks) - max(0, dynamic_count - 1)
+
+
 # 2026-11-25 整合 ChatGPT v2.1：status 枚舉常數化（產生端 qa_gate.py 的四值對應）
 STATUSES = ("PASS", "WARNING", "ERROR", "MANUAL")
 
@@ -104,10 +121,12 @@ def validate(report):
         raise ValueError("checks 必須為非空 list")
     if report["expected_checks"] != len(checks):
         raise ValueError(f"expected_checks({report['expected_checks']}) != len(checks)({len(checks)})")
-    # 條件式項（TWSE_T_MINUS_1／US_RETURNS_MISSING／品質規則動態名）讓執行數合法浮動：
-    # 只驗下限（防漏跑 fail closed），上限不設（資料問題拆多條動態名屬合法，交由 allow_deploy 判定）
-    if len(checks) < EXPECTED_CHECKS_FLOOR:
-        raise ValueError(f"檢查總數 {len(checks)} < 契約下限 {EXPECTED_CHECKS_FLOOR}（漏跑）")
+    # Data [CODE] 動態警告先正規化為一個品質規則群組，再驗固定檢查下限。
+    # 修好資料問題使 WARNING 減少時，不應被誤判為掃描漏跑。
+    effective_count = effective_check_count(checks)
+    if effective_count < EXPECTED_CHECKS_FLOOR:
+        raise ValueError(
+            f"有效檢查數 {effective_count}（原始 {len(checks)}）< 契約下限 {EXPECTED_CHECKS_FLOOR}（漏跑）")
     names = [c.get("name") if isinstance(c, dict) else None for c in checks]
     if len(names) != len(set(names)):
         raise ValueError("存在重複檢查名稱（湊數）")

@@ -69,7 +69,8 @@ from ci_qa_verdict import (_CONTRACT as _QA_CONTRACT,        # noqa: E402
                            EXPECTED_CHECKS_TOTAL,             # noqa: E402
                            EXPECTED_CHECKS_FLOOR,             # noqa: E402
                            REQUIRED_CHECKS,                   # noqa: E402
-                           CONDITIONAL_CHECK_SLACK)           # noqa: E402
+                           CONDITIONAL_CHECK_SLACK,            # noqa: E402
+                           effective_check_count)             # noqa: E402
 
 
 # ============================================================
@@ -1277,17 +1278,15 @@ def run(json_path=None):
         missing_required = [n for n in REQUIRED_CHECKS if n not in executed_names]
         if missing_required:
             raise RuntimeError(f"required checks missing: {missing_required}")
-        # 2026-11-26：精確總數改為範圍契約——TWSE_T_MINUS_1／US_RETURNS_MISSING 等
-        # 條件式檢查只在特定資料條件出現，executed 會在 [TOTAL-N, TOTAL] 浮動；
-        # 精確等號會誤攔正常資料差異（2026-11-25 daily 班 67!=69 實證）。
-        # 防漏跑保護：低於 TOTAL-COND_SLACK 視同漏跑（fail closed），高於 TOTAL 視同湊數。
+        # 固定檢查完整性：Data [CODE] 動態警告以一個群組計數，與 verdict 使用同一 helper。
+        # 這樣動態警告增加/減少只改變報告內容，不會誤觸掃描完整性門檻。
         _COND_SLACK = _QA_CONTRACT.get("conditional_check_slack", 3)
-        # 上限不設：資料品質規則「有問題時」聚合名拆成多條 [CODE] 動態名，executed
-        # 合法地增加（那是資料問題，應交由 verdict 判 BLOCK，不是 scanner 拒產報告）
-        if len(executed_names) < EXPECTED_CHECKS_TOTAL - _COND_SLACK:
-            # 下限對照（漏跑→不產出報告，fail closed）
+        _effective = effective_check_count([{"cat": x.cat, "name": x.name} for x in checks])
+        if _effective < EXPECTED_CHECKS_TOTAL - _COND_SLACK:
             raise RuntimeError(
-                f"executed {len(executed_names)} < floor {EXPECTED_CHECKS_TOTAL - _COND_SLACK} (expected_checks_total {EXPECTED_CHECKS_TOTAL})")
+                f"executed {len(executed_names)} (effective {_effective}) < "
+                f"floor {EXPECTED_CHECKS_TOTAL - _COND_SLACK} "
+                f"(expected_checks_total {EXPECTED_CHECKS_TOTAL})")
         with open(jp, "w", encoding="utf-8") as fh:
             json.dump({"schema_version": SCHEMA_VERSION,
                        "allow_deploy": not block, "errors": errors, "warnings": warnings,
