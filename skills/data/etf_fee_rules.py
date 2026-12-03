@@ -19,6 +19,35 @@ YUANTA_0050_URL = (
 # min_aum_100m 含下限；max_aum_100m 為不含上限；None 代表無上限。
 # 例如 1,000 億含以下 = [0, 1,000)，逾 1,000 億至 5,000 億含 = [1,000, 5,000]。
 FEE_RULES = {
+    "00878": {
+        "fee_type": "tiered",
+        "management_fee_method": "marginal_cumulative",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 50, "rate_pct": 0.30},
+            {"min_aum_100m": 50, "max_aum_100m": None, "rate_pct": 0.25},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.03},
+        ],
+        "fee_source": "國泰投信官方 00878 ETF 商品頁（費率級距、保管費、保管銀行）",
+        "fee_source_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
+        "fee_verified": True,
+    },
+    "00919": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.30},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
+        ],
+        "fee_source": "群益投信官方 00919 基本資料及簡式公開說明書",
+        "fee_source_url": "https://www.capitalfund.com.tw/ECStorge/fund/ec/event/00919Prospectus/SimpleProspectus.pdf#page=2",
+        "fee_verified": True,
+    },
     "0056": {
         "fee_type": "tiered",
         "management_fee_method": "marginal_cumulative",
