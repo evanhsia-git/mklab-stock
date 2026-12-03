@@ -42,6 +42,16 @@
 - 費率欄位需同時保留類型、計算方式、級距、AUM 基準、基準日、來源及驗證狀態。
 
 
+## 官方 ETF 資料入口（已實測）
+
+| 發行商／來源 | 官方網址樣式 | 可支援欄位 | 備註 |
+|---|---|---|---|
+| 臺灣證券交易所 ETF e添富 | `https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/<代號>` | 商品資料、費率、配息頻率、預計除息月份 | 部分頁面註明資料由發行投信提供、證交所審閱；目前已用於 009808、009818 |
+| 元大投信 | `https://www.yuantafunds.com/active/ETF0050/index.html` | 費率級距、保管銀行、配息頻率 | 0050 官方商品頁 |
+| 元大投信配息歷史 | `https://www.yuantafunds.com/myfund/dividend/history?fundid=1066` | 實際除息日期、配息金額 | 0050 歷史配息紀錄 |
+| 摩根投信 | `https://am.jpmorgan.com/tw/zh/asset-management/twetf/funds/jpmorgan-tw-equity-high-income-etf/` | 商品資料、配息政策 | 00401A 官方產品頁；費率另引用官方基金資料表 PDF |
+| 永豐投信 | `https://sitc.sinopac.com/SinopacEtfs/Etfs/SinglePcf/006204` | ETF 商品與持股頁 | 006204；費率及除息月份引用官方月報 |
+
 ## 2026-12-03 官方 ETF 基本資料補齊進度
 
 官方資料採逐檔登錄，不以同投信其他 ETF 的條件推定：
@@ -58,7 +68,7 @@
 - `distribution_months`：以投信明示除息月份或官方歷史除息資料為準；以逗號分隔月份。
 - `custodian_bank`：公開說明書／投信官方產品資料中的基金保管機構。
 - `fee_verified=true` 僅用於已由官方來源支持的費率規則或費率數字；第三方來源不得標為 official。
-- 目前已核實 2/364 檔；其餘欄位維持 null，持續逐檔補證。
+- 目前已核實 6/364 檔（0050、006204、00401A、009808、009818、00982T）；其餘欄位維持 null，持續逐檔補證。
 
 ## 統一發行商別名對照表
 
