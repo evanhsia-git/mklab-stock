@@ -1971,34 +1971,6 @@ except _du.InvalidDateError:
     _r3b0 = True
 check("3B-0 補強 provenance：稽核檔損壞行 → fail-loud（不容靜默）", _r3b0)
 
-# ETF holdings issuer source：新 ETF issuer 從 etf-meta.json 解析，非 A 尾缺資料亦可補抓。
-_active_spec = _ilu.spec_from_file_location(
-    "fetch_etf_holdings_active_test", os.path.join(ROOT, "skills", "data", "fetch_etf_holdings_active.py"))
-_active_mod = _ilu.module_from_spec(_active_spec)
-_active_spec.loader.exec_module(_active_mod)
-_active_targets, _active_unsupported = _active_mod.select_targets(
-    {"stocks": [
-        {"sym": "00420A", "name": "主動野村亞洲科技", "is_etf": True},
-        {"sym": "009833", "name": "野村韓國科技30", "is_etf": True},
-        {"sym": "0050", "name": "元大台灣50", "is_etf": True},
-        {"sym": "00419A", "name": "主動施羅德AI台股", "is_etf": True},
-    ]},
-    {"holdings": {"0050": {"issuer": "元大投信"}}},
-    {"etfs": [
-        {"sym": "00420A", "issuer": "野村證券投資信託股份有限公司"},
-        {"sym": "009833", "issuer": "野村證券投資信託股份有限公司"},
-        {"sym": "00419A", "issuer": "施羅德證券投資信託股份有限公司"},
-    ]})
-check("ETF holdings：issuer 從 etf-meta 解析並選取新 A 尾 ETF",
-      any(t[0] == "00420A" and t[1] == "NOMURA" for t in _active_targets),
-      str(_active_targets))
-check("ETF holdings：缺資料的非 A 尾 ETF 可走已支援 adapter",
-      any(t[0] == "009833" and t[1] == "NOMURA" for t in _active_targets),
-      str(_active_targets))
-check("ETF holdings：既有非 A 尾 ETF 不重複抓取且未支援來源明確列出",
-      not any(t[0] == "0050" for t in _active_targets) and _active_unsupported == ["00419A"],
-      f"targets={_active_targets}, unsupported={_active_unsupported}")
-
 # 輸出
 w = max(len(n) for n, _, _ in results)
 for n, st, d in results:

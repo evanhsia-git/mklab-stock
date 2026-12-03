@@ -31,6 +31,8 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "skills" / "data"))
+import data_rules as _dr  # noqa: E402
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 IDS_CACHE = ROOT / "data" / "raw" / "firstsec-fundids.json"
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36")
@@ -730,38 +732,6 @@ ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT
 ACTIVE_CODE_RE = re.compile(r"^00\d{3}A$")
 
 
-def select_targets(stocks_doc, holdings_doc, etf_meta_doc=None, only=None):
-    """選出主動式 ETF 與缺少持股資料、且有已支援發行商 adapter 的 ETF。
-
-    issuer 以 etf-meta.json 為權威來源；stocks.json 是行情快照，不要求重複儲存 issuer。
-    非 A 尾 ETF 僅在 holdings entry 缺失時納入，避免每天重抓所有被動 ETF。
-    """
-    holdings = (holdings_doc or {}).get("holdings") or {}
-    meta_rows = (etf_meta_doc or {}).get("etfs") or []
-    meta_by_sym = {e.get("sym"): e for e in meta_rows if isinstance(e, dict) and e.get("sym")}
-    targets, unsupported = [], []
-    for r in (stocks_doc or {}).get("stocks") or []:
-        sym = r.get("sym") or ""
-        if not r.get("is_etf"):
-            continue
-        missing_entry = sym not in holdings
-        if not (ACTIVE_CODE_RE.match(sym) or missing_entry):
-            continue
-        if only and sym not in only:
-            continue
-        meta = meta_by_sym.get(sym) or {}
-        existing = holdings.get(sym) or {}
-        issuer = (meta.get("issuer") or r.get("issuer") or existing.get("issuer") or "").strip()
-        src = next((source for keyword, source in ISSUER_TO_SRC if keyword in issuer), None)
-        if src and src in FETCHERS:
-            name = r.get("name") or meta.get("name") or sym
-            targets.append((sym, src, name, issuer))
-        elif missing_entry:
-            unsupported.append(sym)
-    targets.sort()
-    return targets, sorted(unsupported)
-
-
 def main():
     argv = sys.argv[1:]
     dry = "--dry-run" in argv
@@ -771,7 +741,8 @@ def main():
     doc = json.loads(HOLDINGS_PATH.read_text(encoding="utf-8"))
     sdoc = json.loads((ROOT / "data" / "stocks.json").read_text(encoding="utf-8"))
     mdoc = json.loads((ROOT / "data" / "etf-meta.json").read_text(encoding="utf-8"))
-    targets, unsupported = select_targets(sdoc, doc, mdoc, only)
+    targets, unsupported = _dr.select_etf_holding_targets(
+        sdoc, doc, mdoc, ACTIVE_CODE_RE, ISSUER_TO_SRC, set(FETCHERS), only)
     print(f"[active-etf] 目標 {len(targets)} 檔：{[s for s, _, _, _ in targets]}")
     if unsupported:
         print(f"[active-etf] 缺持股且尚無支援 adapter 的 ETF：{unsupported}")

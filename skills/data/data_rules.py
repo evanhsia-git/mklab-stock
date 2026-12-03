@@ -19,6 +19,7 @@ fetch_data.py / fetch_us_data.py / sanitize_snapshot.py / qa_gate.py 共用，
 """
 import math
 import os
+import re
 from collections import Counter
 from typing import Any, Dict, List, Optional
 
@@ -526,6 +527,39 @@ def sanitize_etf_holdings_doc(doc: Dict[str, Any]) -> List[str]:
 
 
 # ---------- 快照驗證（供 qa_gate 與測試共用） ----------
+def select_etf_holding_targets(stocks_doc, holdings_doc, etf_meta_doc,
+                                active_code_re, issuer_to_src, supported_sources, only=None):
+    """選出主動式 ETF 與缺少持股資料、且有已支援發行商 adapter 的 ETF。
+
+    issuer 以 etf-meta.json 為權威來源；stocks.json 是行情快照，不要求重複儲存 issuer。
+    非 A 尾 ETF 僅在 holdings entry 缺失時納入，避免每天重抓所有被動 ETF。
+    """
+    holdings = (holdings_doc or {}).get("holdings") or {}
+    meta_rows = (etf_meta_doc or {}).get("etfs") or []
+    meta_by_sym = {e.get("sym"): e for e in meta_rows if isinstance(e, dict) and e.get("sym")}
+    targets, unsupported = [], []
+    for row in (stocks_doc or {}).get("stocks") or []:
+        sym = row.get("sym") or ""
+        if not row.get("is_etf"):
+            continue
+        missing_entry = sym not in holdings
+        if not (active_code_re.match(sym) or missing_entry):
+            continue
+        if only and sym not in only:
+            continue
+        meta = meta_by_sym.get(sym) or {}
+        existing = holdings.get(sym) or {}
+        issuer = (meta.get("issuer") or row.get("issuer") or existing.get("issuer") or "").strip()
+        source = next((src for keyword, src in issuer_to_src if keyword in issuer), None)
+        if source and source in supported_sources:
+            name = row.get("name") or meta.get("name") or sym
+            targets.append((sym, source, name, issuer))
+        elif missing_entry:
+            unsupported.append(sym)
+    targets.sort()
+    return targets, sorted(unsupported)
+
+
 def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[str, Any]] = None,
                       us_etfs_doc: Optional[Dict[str, Any]] = None,
                       etf_holdings_doc: Optional[Dict[str, Any]] = None,

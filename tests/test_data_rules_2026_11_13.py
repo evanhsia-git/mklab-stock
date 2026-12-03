@@ -6,6 +6,7 @@
 import copy
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -17,6 +18,28 @@ import data_rules as dr  # noqa: E402
 def _load(rel):
     with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
         return json.load(f)
+
+
+class EtfHoldingsTargetSelection(unittest.TestCase):
+    def test_metadata_issuer_selects_supported_missing_etfs_only(self):
+        stocks = {"stocks": [
+            {"sym": "00420A", "name": "主動野村亞洲科技", "is_etf": True},
+            {"sym": "009833", "name": "野村韓國科技30", "is_etf": True},
+            {"sym": "0050", "name": "元大台灣50", "is_etf": True},
+            {"sym": "00419A", "name": "主動施羅德AI台股", "is_etf": True},
+        ]}
+        holdings = {"holdings": {"0050": {"issuer": "元大投信"}}}
+        meta = {"etfs": [
+            {"sym": "00420A", "issuer": "野村證券投資信託股份有限公司"},
+            {"sym": "009833", "issuer": "野村證券投資信託股份有限公司"},
+            {"sym": "00419A", "issuer": "施羅德證券投資信託股份有限公司"},
+        ]}
+        targets, unsupported = dr.select_etf_holding_targets(
+            stocks, holdings, meta, re.compile(r"^00\\d{3}A$"),
+            [("野村", "NOMURA")], {"NOMURA"})
+        self.assertEqual({t[0] for t in targets}, {"00420A", "009833"})
+        self.assertTrue(all(t[1] == "NOMURA" for t in targets))
+        self.assertEqual(unsupported, ["00419A"])
 
 
 class TaiwanCapitalAndMarketCap(unittest.TestCase):
