@@ -67,19 +67,12 @@ def compute_fee_fields(sym, aum_100m, fee_asof=None):
     """回傳可直接合併至 etf-meta 記錄的費率欄位。"""
     rule = FEE_RULES.get(str(sym or "").strip().upper())
     if not rule:
+        # 保留既有三個費率欄位以清除舊估算值；其餘未知 metadata 不寫入，避免 364 檔大量 null 膨脹。
         return {
             "management_fee": None,
             "custody_fee": None,
             "total_fee": None,
             "fee_type": "unknown",
-            "management_fee_method": None,
-            "custody_fee_method": None,
-            "fee_tiers": None,
-            "fee_calculation_basis_aum_100m": None,
-            "fee_asof": None,
-            "fee_source": None,
-            "fee_source_url": None,
-            "fee_verified": "pending",
         }
 
     management_fee = calculate_effective_fee(
