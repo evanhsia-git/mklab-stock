@@ -13,7 +13,7 @@
 from decimal import Decimal, InvalidOperation
 
 YUANTA_0050_URL = (
-    "https://www.yuantaetfs.com/product/detail/0050/Basic_information"
+    "https://www.yuantafunds.com/active/ETF0050/index.html"
 )
 
 # min_aum_100m 含下限；max_aum_100m 為不含上限；None 代表無上限。
@@ -33,9 +33,26 @@ FEE_RULES = {
             {"min_aum_100m": 0, "max_aum_100m": 10000, "rate_pct": 0.03},
             {"min_aum_100m": 10000, "max_aum_100m": None, "rate_pct": 0.025},
         ],
-        "fee_source": "使用者提供之 0050 級距規則；待官方公開說明書逐項核對",
+        "fee_source": "元大投信官方 ETF 商品頁；費率級距經官方資料核對",
         "fee_source_url": YUANTA_0050_URL,
-        "fee_verified": "pending",
+        "fee_verified": True,
+    },
+    "009808": {
+        "fee_type": "tiered",
+        "management_fee_method": "marginal_cumulative",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 1000, "rate_pct": 0.15},
+            {"min_aum_100m": 1000, "max_aum_100m": 5000, "rate_pct": 0.10},
+            {"min_aum_100m": 5000, "max_aum_100m": 10000, "rate_pct": 0.08},
+            {"min_aum_100m": 10000, "max_aum_100m": None, "rate_pct": 0.05},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
+        ],
+        "fee_source": "臺灣證券交易所 ETF e添富 009808 商品資料（發行投信提供、證交所審閱）",
+        "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
+        "fee_verified": True,
     }
 }
 
