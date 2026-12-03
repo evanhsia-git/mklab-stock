@@ -91,7 +91,8 @@ class IndividualFeeRules(unittest.TestCase):
     def test_only_registered_symbol_receives_tiered_fee(self):
         fields = fme.compute_etf_fees(24361.001, "0050")
         self.assertEqual(fields, (0.068472, 0.027052, 0.095524))
-        self.assertEqual(fme.compute_etf_fees(24361.001, "0056"), (None, None, None))
+        self.assertEqual(fme.compute_etf_fees(24361.001, "0056"), (0.300739, 0.035, 0.335739))
+        self.assertEqual(fme.compute_etf_fees(24361.001, "99999"), (None, None, None))
 
     def test_legacy_call_without_symbol_does_not_apply_generic_rate(self):
         self.assertEqual(fme.compute_etf_fees(24361.001), (None, None, None))
@@ -130,6 +131,9 @@ class TypeHelpers(unittest.TestCase):
             "distribution_frequency": "半年配息",
             "distribution_months": "1,7",
             "custodian_bank": "中國信託商業銀行",
+            "distribution_policy_raw": "不分級別/分配(半年配)",
+            "distribution_frequency_source_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
+            "distribution_frequency_asof": "2026-12-03",
         }
         pem.merge_existing_metadata(record, previous)
         self.assertEqual(record["official_url"], previous["official_url"])
@@ -137,6 +141,9 @@ class TypeHelpers(unittest.TestCase):
         self.assertEqual(record["distribution_frequency"], "半年配息")
         self.assertEqual(record["distribution_months"], "1,7")
         self.assertEqual(record["custodian_bank"], "中國信託商業銀行")
+        self.assertEqual(record["distribution_policy_raw"], "不分級別/分配(半年配)")
+        self.assertEqual(record["distribution_frequency_source_url"], previous["distribution_frequency_source_url"])
+        self.assertEqual(record["distribution_frequency_asof"], "2026-12-03")
 
     def test_merge_existing_metadata_uses_latest_tpex_issuer_link(self):
         record = {
@@ -153,6 +160,30 @@ class TypeHelpers(unittest.TestCase):
         self.assertEqual(
             pem.official_product_url(record), "https://www.sinopac.com/etf"
         )
+
+    def test_sitca_distribution_policy_parser(self):
+        html = """
+        <table>
+          <tr><td>1</td><td>AH11</td><td>0050</td><td>元大台灣50</td>
+              <td>98764389</td><td>元大台灣卓越50基金</td>
+              <td>不分級別/分配(半年配)</td></tr>
+          <tr><td>2</td><td>AH21</td><td>006205</td><td>富邦上証</td>
+              <td>26334740</td><td>富邦上証180基金</td>
+              <td>不分級別/不分配</td></tr>
+          <tr><td>3</td><td>AH11</td><td>009804</td><td>聯邦台精彩50</td>
+              <td>00572518</td><td>聯邦台灣精彩50ETF基金</td>
+              <td>不分級別/分配(一年兩次配息)</td></tr>
+        </table>
+        """
+        result = fme.parse_sitca_distribution_html(html)
+        self.assertEqual(result["0050"]["distribution_frequency"], "半年配息")
+        self.assertEqual(result["006205"]["distribution_frequency"], "不配息")
+        self.assertEqual(result["009804"]["distribution_frequency"], "半年配息")
+        self.assertEqual(result["0050"]["distribution_frequency_asof"], "2026-05")
+        self.assertEqual(fme._normalize_sitca_distribution("不分級別/分配(月配)"), "月配息")
+        self.assertEqual(fme._normalize_sitca_distribution("不分級別/分配(季配)"), "季配息")
+        self.assertEqual(fme._normalize_sitca_distribution("不分級別/分配(年配)"), "年配息")
+        self.assertEqual(fme._normalize_sitca_distribution("不分級別/分配(其他)"), "其他（官方未分類）")
 
     def test_num_safe(self):
         self.assertEqual(fme._n("1,234.5"), 1234.5)
