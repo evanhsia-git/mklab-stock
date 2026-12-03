@@ -25,7 +25,7 @@
       "TWSE ETF 官方 CSV 自動抓取 246 檔",
       "TPEx ETF 官方 API 自動抓取 118 檔"
     ],
-    "official_product_url_source": "TWSE 246 檔使用 ETF e添富個別商品頁；TPEx 118 檔使用櫃買中心官方 API issuerLink（投信官網入口，部分非個別產品頁）"
+    "official_product_url_source": "364/364 檔均有官方網址：TWSE 243 檔證交所個別商品頁、3 檔投信個別商品頁、TPEx 118 檔櫃買中心官方 API issuerLink 投信官網入口。"
   },
   "etfs": [
     {
@@ -89,7 +89,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 43,
-      "official_url_type": "exchange_product"
+      "official_url_type": "issuer_product"
     },
     {
       "sym": "00402A",
@@ -442,7 +442,7 @@
       "distribution_frequency": "半年配息",
       "distribution_months": "1,7",
       "custodian_bank": "中國信託商業銀行",
-      "official_url_type": "exchange_product"
+      "official_url_type": "issuer_product"
     },
     {
       "sym": "0051",
@@ -631,7 +631,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 3,
-      "official_url_type": "exchange_product"
+      "official_url_type": "issuer_product"
     },
     {
       "sym": "006205",
