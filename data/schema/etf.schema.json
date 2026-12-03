@@ -44,7 +44,6 @@
      "distribution": {"type": ["string", "null"]},
      "distribution_frequency": {"type": ["string", "null"]},
      "distribution_months": {"type": ["string", "null"]},
-     "official_url_type": {"enum": ["exchange_product", "issuer_product", "issuer_site", null]},
     "official_url": {"type": ["string", "null"], "format": "uri"},
      "source_url": {"type": ["string", "null"], "format": "uri"},
      "distribution_source_url": {"type": ["string", "null"], "format": "uri"},
