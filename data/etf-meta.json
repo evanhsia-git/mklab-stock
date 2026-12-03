@@ -2480,11 +2480,46 @@
       "beneficiaries": 1821957,
       "issuer": "國泰證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": null,
-      "custody_fee": null,
-      "total_fee": null,
-      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00878",
-      "official_url_type": "exchange_product"
+      "management_fee": 0.25,
+      "custody_fee": 0.03,
+      "total_fee": 0.28,
+      "official_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
+      "official_url_type": "issuer_product",
+      "fee_type": "tiered",
+      "management_fee_method": "marginal_cumulative",
+      "custody_fee_method": "fixed",
+      "fee_tiers": {
+        "management_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": 50,
+            "rate_pct": 0.3
+          },
+          {
+            "min_aum_100m": 50,
+            "max_aum_100m": null,
+            "rate_pct": 0.25
+          }
+        ],
+        "custody_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": null,
+            "rate_pct": 0.03
+          }
+        ]
+      },
+      "fee_calculation_basis_aum_100m": 6012,
+      "fee_asof": "2026-12-03",
+      "distribution_frequency": "季配息",
+      "distribution_months": "2,5,8,11",
+      "distribution_frequency_source_url": "https://www.cathaysite.com.tw/proj/SPOCathayETF/00878/",
+      "distribution_frequency_asof": "2026-09",
+      "distribution_policy_raw": "季配息；預計除息月份為2、5、8、11月",
+      "custodian_bank": "台新國際商業銀行",
+      "fee_source": "國泰投信官方 00878 ETF 商品頁（經理費級距、保管費及保管銀行）",
+      "fee_source_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
+      "fee_verified": true
     },
     {
       "sym": "00881",
@@ -3020,11 +3055,41 @@
       "beneficiaries": 1552435,
       "issuer": "群益證券投資信託股份有限公司",
       "ytd_return_pct": null,
-      "management_fee": null,
-      "custody_fee": null,
-      "total_fee": null,
-      "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00919",
-      "official_url_type": "exchange_product"
+      "management_fee": 0.3,
+      "custody_fee": 0.035,
+      "total_fee": 0.335,
+      "official_url": "https://www.capitalfund.com.tw/etf/product/detail/195/basic",
+      "official_url_type": "issuer_product",
+      "fee_type": "fixed",
+      "management_fee_method": "fixed",
+      "custody_fee_method": "fixed",
+      "fee_tiers": {
+        "management_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": null,
+            "rate_pct": 0.3
+          }
+        ],
+        "custody_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": null,
+            "rate_pct": 0.035
+          }
+        ]
+      },
+      "fee_calculation_basis_aum_100m": 5813,
+      "fee_asof": "2026-12-03",
+      "distribution_frequency": "季配息",
+      "distribution_months": "2,5,8,11",
+      "distribution_frequency_source_url": "https://www.capitalfund.com.tw/etf/product/detail/195/interest",
+      "distribution_frequency_asof": "2026-06",
+      "distribution_policy_raw": "季配息；預計除息月份為2、5、8、11月",
+      "custodian_bank": "中國信託商業銀行",
+      "fee_source": "群益投信官方 00919 基本資料及簡式公開說明書",
+      "fee_source_url": "https://www.capitalfund.com.tw/ECStorge/fund/ec/event/00919Prospectus/SimpleProspectus.pdf#page=2",
+      "fee_verified": true
     },
     {
       "sym": "00920",
