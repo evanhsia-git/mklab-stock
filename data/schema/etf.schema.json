@@ -23,7 +23,7 @@
      "management_fee": {"$ref": "#/$defs/fee"},
      "custody_fee": {"$ref": "#/$defs/fee"},
      "total_fee": {"$ref": "#/$defs/fee"},
-     "fee_type": {"enum": ["fixed", "tiered", "unknown"]},
+     "fee_type": {"enum": ["fixed", "tiered", "range", "reported", "unknown"]},
      "management_fee_method": {"type": ["string", "null"]},
      "custody_fee_method": {"type": ["string", "null"]},
      "fee_tiers": {"type": ["object", "null"], "properties": {
