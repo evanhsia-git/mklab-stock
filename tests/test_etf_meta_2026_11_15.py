@@ -179,6 +179,10 @@ class TypeHelpers(unittest.TestCase):
         self.assertEqual(result["006205"]["distribution_frequency"], "不配息")
         self.assertEqual(result["009804"]["distribution_frequency"], "半年配息")
         self.assertEqual(result["0050"]["distribution_frequency_asof"], "2026-05")
+        self.assertEqual(fme._normalize_sitca_distribution("不分級別/分配(月配)"), "月配息")
+        self.assertEqual(fme._normalize_sitca_distribution("不分級別/分配(季配)"), "季配息")
+        self.assertEqual(fme._normalize_sitca_distribution("不分級別/分配(年配)"), "年配息")
+        self.assertEqual(fme._normalize_sitca_distribution("不分級別/分配(其他)"), "其他（官方未分類）")
 
     def test_num_safe(self):
         self.assertEqual(fme._n("1,234.5"), 1234.5)
