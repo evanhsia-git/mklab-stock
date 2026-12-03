@@ -95,15 +95,16 @@
     div_cash: { label:'最近現金股利(元)', type:'num', sortable:true, defDir:-1, fmt:r=>r.div_cash_latest!=null?Number(r.div_cash_latest).toFixed(2):'-' },
     rsi14: { label:'RSI(14)', type:'num', sortable:true, fmt:r=>r.rsi14!=null?r.rsi14:'-' },
     pos52w_level: { label:'52週位階(1-5)', type:'num', sortable:true, fmt:r=>r.pos52w_level!=null?r.pos52w_level:'-' },
-    // 2026-11-17：ETF 經理費 / 保管費 / 合計費率（依 AUM 階梯試算，非即時）
+    // ETF 經理費／保管費：依個別基金規則或第三方參考資料；來源與驗證狀態由 fee_verified 標示。
     management_fee: { label:'經理費%', type:'num', sortable:true, fmt:r=>r.management_fee!=null?Number(r.management_fee).toFixed(2)+'%':'-' },
     custody_fee:    { label:'保管費%', type:'num', sortable:true, fmt:r=>r.custody_fee!=null?Number(r.custody_fee).toFixed(2)+'%':'-' },
-    // 合計費率附來源徽章（2026-11-22）：fee_verified='official'→（官方）；其他有值狀態→（估算·待核實）。
-    // 無 fee_verified 的表格（其他頁）tag 為空字串，顯示不受影響。
+    // 合計費率來源徽章：true/'official'=官方已驗證；false=未通過；pending=待核實。
+    // 無 fee_verified 的其他表格仍不顯示來源標籤。
     total_fee:      { label:'合計費率%', type:'num', sortable:true, defDir:-1, fmt:r=>{
                         if (r.total_fee==null) return '-';
-                        const tag = r.fee_verified==='official' ? '（官方）'
-                                  : (r.fee_verified ? '（估算·待核實）' : '');
+                        const tag = (r.fee_verified === true || r.fee_verified === 'official') ? '（官方）'
+                                  : r.fee_verified === false ? '（未通過）'
+                                  : (r.fee_verified === 'pending' || r.fee_verified) ? '（估算·待核實）' : '';
                         return Number(r.total_fee).toFixed(2)+'%'+tag;
                       }},
     market_cap: { label:'市值(元)', type:'num', sortable:true, fmt:r=>r.market_cap!=null?r.market_cap:'-' },
