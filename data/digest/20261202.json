@@ -1,11 +1,7 @@
 {
   "date": "2026-12-02",
-  "generated_at": "2026-12-03T13:19:26.514677+00:00",
-  "market": {
-    "name": "加權股價指數 (TAIEX)",
-    "close": 42043.09,
-    "chg_pct": 1.92
-  },
+  "generated_at": "2026-12-03T15:41:29.797628+00:00",
+  "market": null,
   "top_gainers": [
     {
       "sym": "3518",
