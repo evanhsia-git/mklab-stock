@@ -37,6 +37,14 @@ class TieredFeeTests(unittest.TestCase):
         self.assertEqual(fields["fee_type"], "tiered")
         self.assertIs(fields["fee_verified"], True)
 
+    def test_006204_sinopac_fixed_fees(self):
+        fields = compute_fee_fields("006204", 3, "2026-12-03")
+        self.assertEqual(fields["management_fee"], 0.32)
+        self.assertEqual(fields["custody_fee"], 0.035)
+        self.assertEqual(fields["total_fee"], 0.355)
+        self.assertEqual(fields["fee_type"], "fixed")
+        self.assertIs(fields["fee_verified"], True)
+
     def test_00401a_and_009818_fixed_fees(self):
         a = compute_fee_fields("00401A", 43, "2026-12-03")
         self.assertEqual(a["management_fee"], 0.6)
