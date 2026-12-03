@@ -292,6 +292,8 @@ def main():
     etfs = [r for r in (twse + tpex) if not str(r.get("sym", "")).endswith("U")]
     # 保留上次人工核實的配息、保管銀行與投信個別商品頁；TPEx 優先採用官方 API 最新 issuerLink。
     prev_by_sym = {x.get("sym"): x for x in prev_etfs if x.get("sym")}
+    for r in etfs:
+        pem.merge_existing_metadata(r, prev_by_sym.get(r.get("sym")))
     try:
         sitca_distribution = fetch_sitca_distribution()
         sitca_matched = 0
@@ -305,7 +307,6 @@ def main():
         notes.append(f"SITCA 配息政策來源暫不可用，沿用既有 metadata（{e}）")
     fetched_fee_date = dt.datetime.now(TZ).strftime("%Y-%m-%d")
     for r in etfs:
-        pem.merge_existing_metadata(r, prev_by_sym.get(r.get("sym")))
         official_url = pem.official_product_url(r)
         if official_url and not r.get("official_url"):
             r["official_url"] = official_url
