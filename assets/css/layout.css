@@ -97,7 +97,7 @@
   grid-template-columns: 1fr 340px;
   gap: 16px;
   margin-bottom: 24px;
-}.perf{ padding: 0; display: flex; flex-direction: column; }.perf .cards{ flex: 1; grid-auto-rows: 1fr; margin-bottom: 0; }.nav{
+}.perf{ padding: 0; display: flex; flex-direction: column; }.perf .cards{ flex: 1; grid-auto-rows: 1fr; margin-bottom: 0; }#perfTable .card{ padding: 10px 12px; }#perfTable .card-title{ font-size: 13px; margin-bottom: 6px; }#perfTable .card-val{ font-size: 18px; }.nav{
   display: flex;
   align-items: center;
   gap: 4px;
