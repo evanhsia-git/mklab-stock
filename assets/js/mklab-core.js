@@ -1197,8 +1197,14 @@
     const url = String(value || '').trim().toLowerCase();
     const host = (url.startsWith('https://') ? url.slice(8) :
       url.startsWith('http://') ? url.slice(7) : '').split('/')[0].split(':')[0];
-    return ['twse.com.tw', 'tpex.org.tw', 'yuantafunds.com', 'yuantaetfs.com',
-      'sinopac.com', 'jpmorgan.com'].some(domain => host === domain || host.endsWith('.' + domain));
+    return [
+      'twse.com.tw', 'tpex.org.tw', 'yuantafunds.com', 'yuantaetfs.com',
+      'sinopac.com', 'jpmorgan.com', 'ctbcinvestments.com', 'cathaysite.com.tw',
+      'capitalfund.com.tw', 'fsit.com.tw', 'tsit.com.tw', 'kgifund.com.tw',
+      'fhtrust.com.tw', 'ezmoney.com.tw', 'uobam.com.tw', 'fsitc.com.tw',
+      'ftft.com.tw', 'megafunds.com.tw', 'abfunds.com.tw', 'hnfunds.com.tw',
+      'usitc.com.tw', 'blackrock.com', 'nomurafunds.com.tw', 'esunam.com', 'jkoam.com'
+    ].some(domain => host === domain || host.endsWith('.' + domain));
   };
 
   // 台股 ETF 匯出列建構（CSV/JSON 按鈕共用同一份 rows——補充條件 1）
@@ -1259,6 +1265,7 @@
     const cols = baseEtfCols.concat(TW_ETF_FEE_COLS)
       .concat([
         { id: 'official_url', label: '官方網頁網址' },
+        { id: 'official_url_type', label: '官方網址類型', fmt: r => r.official_url_type === 'exchange_product' ? '證交所商品頁' : r.official_url_type === 'issuer_site' ? '投信官網入口' : '' },
         { id: 'distribution_frequency', label: '配息頻率' },
         { id: 'distribution_months', label: '配息月份' },
         { id: 'custodian_bank', label: '保管銀行' },
