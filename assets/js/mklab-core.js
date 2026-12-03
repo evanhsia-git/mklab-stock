@@ -1130,13 +1130,33 @@
   // 費率欄 CSV 專屬 fmt：有值填入（etf-meta 官方公告口徑），缺值顯示「待確認」（需求 2）
   const _feeFmt = key => r => {
     if (r.security_type === 'etf' || r.management_fee != null || r.custody_fee != null || r.total_fee != null)
-      return r[key] != null ? Number(r[key]).toFixed(2) + '%' : '待確認';
+      return r[key] != null ? Number(r[key]).toFixed(4).replace(/0+$/, '').replace(/\\.$/, '') + '%' : '待確認';
     return '-';
+  };
+  const _feeMethodFmt = key => r => {
+    const v = r[key];
+    if (v === 'marginal_cumulative') return '依規模分段累進';
+    if (v === 'fixed') return '固定費率';
+    return v || '待確認';
+  };
+  const _feeTierFmt = key => r => {
+    const tiers = r.fee_tiers && r.fee_tiers[key];
+    return Array.isArray(tiers) && tiers.length ? JSON.stringify(tiers) : '';
   };
   const TW_ETF_FEE_COLS = [
     { id: 'management_fee', label: '經理費%', fmt: _feeFmt('management_fee') },
     { id: 'custody_fee', label: '保管費%', fmt: _feeFmt('custody_fee') },
     { id: 'total_fee', label: '合計費率%', fmt: _feeFmt('total_fee') },
+    { id: 'fee_type', label: '費率類型', fmt: r => r.fee_type === 'tiered' ? '階梯式' : r.fee_type === 'fixed' ? '固定式' : '待確認' },
+    { id: 'management_fee_method', label: '經理費計算方式', fmt: _feeMethodFmt('management_fee_method') },
+    { id: 'custody_fee_method', label: '保管費計算方式', fmt: _feeMethodFmt('custody_fee_method') },
+    { id: 'management_fee_tiers', label: '經理費級距規則(JSON)', fmt: _feeTierFmt('management_fee') },
+    { id: 'custody_fee_tiers', label: '保管費級距規則(JSON)', fmt: _feeTierFmt('custody_fee') },
+    { id: 'fee_calculation_basis_aum_100m', label: '費率計算基準規模(億元)' },
+    { id: 'fee_asof', label: '費率計算基準日' },
+    { id: 'fee_source', label: '費率資料來源' },
+    { id: 'fee_source_url', label: '費率來源網址' },
+    { id: 'fee_verified', label: '費率驗證狀態', fmt: r => r.fee_verified === true ? '已驗證' : r.fee_verified === false ? '未通過' : '待確認' },
   ];
 
   // 台股 ETF 匯出——Ivan 2026-11-28 簡化版格式（以其手動簡化檔為原則）：
@@ -1167,11 +1187,23 @@
       const h = H[e.sym];
       const items = (h && h.items) || [];
       const bond = isBondEtf(e.sym);
+      const feeMeta = (h && h.fees_official) || {};
       const row = Object.assign({}, e, {
         holdings_src: bond ? '' : (h ? (h.src || '') : ''),
         hold_asof: bond ? '' : (h ? (h.asof || '') : ''),
         hold_total: (h && h.n != null) ? h.n : '',
-        official_url: (h && h.official_url) || '',
+        official_url: (h && (h.official_url || feeMeta.official_url)) || '',
+        distribution_frequency: feeMeta.distribution_frequency || feeMeta.distribution || (h && h.distribution) || '',
+        distribution_months: feeMeta.distribution_months || feeMeta.pay_months || (h && (h.distribution_months || h.pay_months)) || '',
+        custodian_bank: feeMeta.custodian || (h && h.custodian) || '',
+        fee_source: e.fee_source || feeMeta.fee_source || feeMeta.source || '',
+        fee_source_url: e.fee_source_url || feeMeta.source_url || feeMeta.official_url || '',
+        fee_type: e.fee_type || (feeMeta.mgmt_fee_schedule ? 'tiered' : (feeMeta.management_fee != null ? 'fixed' : 'unknown')),
+        fee_verified: e.fee_verified || feeMeta.fee_verified || 'pending',
+        fee_tiers: e.fee_tiers || (feeMeta.mgmt_fee_schedule || feeMeta.cust_fee_schedule ? {
+          management_fee: feeMeta.mgmt_fee_schedule || null,
+          custody_fee: feeMeta.cust_fee_schedule || null,
+        } : null),
       });
       for (let i = 0; i < TW_ETF_HOLD_N; i++) {
         const it = (!bond && items[i]) || null;
@@ -1184,7 +1216,13 @@
     });
     // 2026-12-02（Ivan 指示）：移除 holdings10（前10大成份股彙總欄）——已有 h1~h30 個別欄位
     const cols = colsFrom(TW_ETF_IDS).concat(TW_ETF_FEE_COLS)
-      .concat([{ id: 'official_url', label: '官方網頁網址' }, { id: 'hold_total', label: '成份股總數' }])
+      .concat([
+        { id: 'official_url', label: '官方網頁網址' },
+        { id: 'distribution_frequency', label: '配息頻率' },
+        { id: 'distribution_months', label: '配息月份' },
+        { id: 'custodian_bank', label: '保管銀行' },
+        { id: 'hold_total', label: '成份股總數' },
+      ])
       .concat(TW_ETF_HOLD_COLS)
       .concat([{ id: 'holdings_src', label: '成份股資料來源' }, { id: 'hold_asof', label: '持股資料日' }]);
     return {
