@@ -1139,7 +1139,7 @@
   // 費率欄 CSV 專屬 fmt：有值填入（etf-meta 官方公告口徑），缺值顯示「待確認」（需求 2）
   const _feeFmt = key => r => {
     if (r.security_type === 'etf' || r.management_fee != null || r.custody_fee != null || r.total_fee != null)
-      return r[key] != null ? Number(r[key]).toFixed(4).replace(/0+$/, '').replace(/\\.$/, '') + '%' : '待確認';
+      return r[key] != null ? Number(r[key]).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '%' : '待確認';
     return '-';
   };
   const _feeMethodFmt = key => r => {
