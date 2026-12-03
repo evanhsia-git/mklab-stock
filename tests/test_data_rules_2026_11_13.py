@@ -35,7 +35,7 @@ class EtfHoldingsTargetSelection(unittest.TestCase):
             {"sym": "00419A", "issuer": "施羅德證券投資信託股份有限公司"},
         ]}
         targets, unsupported = dr.select_etf_holding_targets(
-            stocks, holdings, meta, re.compile(r"^00\\d{3}A$"),
+            stocks, holdings, meta, re.compile(r"^00[0-9]{3}A$"),
             [("野村", "NOMURA")], {"NOMURA"})
         self.assertEqual({t[0] for t in targets}, {"00420A", "009833"})
         self.assertTrue(all(t[1] == "NOMURA" for t in targets))

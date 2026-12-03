@@ -19,7 +19,6 @@ fetch_data.py / fetch_us_data.py / sanitize_snapshot.py / qa_gate.py 共用，
 """
 import math
 import os
-import re
 from collections import Counter
 from typing import Any, Dict, List, Optional
 
