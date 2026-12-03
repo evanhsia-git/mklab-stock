@@ -106,6 +106,13 @@ class TypeHelpers(unittest.TestCase):
         self.assertIsNone(
             pem.official_product_url({"market": "TPEx", "sym": "00888"})
         )
+        self.assertEqual(
+            pem.official_product_url({
+                "market": "TPEx", "sym": "00888",
+                "source_url": "https://www.ezmoney.com.tw/",
+            }),
+            "https://www.ezmoney.com.tw/",
+        )
         self.assertIsNone(
             pem.official_product_url({"market": "TWSE", "sym": "bad"})
         )
