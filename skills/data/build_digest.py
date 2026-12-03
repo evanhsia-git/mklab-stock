@@ -102,10 +102,15 @@ def build_digest():
     top_score = sorted(scored, key=lambda s: s['score'], reverse=True)[:10]
 
     # 大盤摘要（indices.json 的 indices 陣列，找台股加權 ^TWII）
+    # P1 修復（2026-12-03，Ivan 發現）：indices.json 是「當下快照」，digest 的 date 是
+    # stocks.json 的 as_of——stocks 落後時（例：12-02 班跑、TWSE 未提供當日、as_of=12-01），
+    # 生成的「12-01 檔」會裝進 12-02 的收盤指數，歷史日 digest 被新值污染（12-01 實裝了
+    # 41252.01/-0.69%，正確值應為 41540.04/+1.02%）。防污染：指數快照的 as_of 必須與
+    # digest 日期一致才寫入；不一致時 market=None（寧缺勿錯，前端顯示「—」）。
     market_summary = None
     if indices_data and isinstance(indices_data.get('indices'), list):
         twii = next((i for i in indices_data['indices'] if i.get('yf') == '^TWII'), None)
-        if twii:
+        if twii and str(twii.get('as_of') or '') == str(as_of):
             market_summary = {
                 'name': twii.get('name'),
                 'close': twii.get('close'),
