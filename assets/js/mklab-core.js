@@ -1217,11 +1217,12 @@
               (typeof feeMeta.management_fee === 'number' || typeof feeMeta.custody_fee === 'number' ? 'reported' : 'unknown'))),
         fee_verified: e.fee_verified || feeMeta.fee_verified || 'pending',
         management_fee: typeof feeMeta.management_fee === 'number' ? feeMeta.management_fee :
-          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' ? null : e.management_fee),
+          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' || feeMeta.mgmt_range ? null : e.management_fee),
         custody_fee: typeof feeMeta.custody_fee === 'number' ? feeMeta.custody_fee :
-          (feeMeta.cust_fee_schedule ? null : e.custody_fee),
+          (feeMeta.cust_fee_schedule || feeMeta.cust_range ? null : e.custody_fee),
         total_fee: typeof feeMeta.management_fee === 'number' && typeof feeMeta.custody_fee === 'number' ?
-          Number((feeMeta.management_fee + feeMeta.custody_fee).toFixed(6)) : e.total_fee,
+          Number((feeMeta.management_fee + feeMeta.custody_fee).toFixed(6)) :
+          (feeMeta.mgmt_fee_schedule || feeMeta.cust_fee_schedule || feeMeta.management_fee === 'TIERED' || feeMeta.mgmt_range || feeMeta.cust_range ? null : e.total_fee),
         fee_tiers: e.fee_tiers || null,
         management_fee_range: feeMeta.mgmt_range || '',
         custody_fee_range: feeMeta.cust_range || '',
