@@ -12,7 +12,7 @@ from etf_fee_rules import calculate_effective_fee, compute_fee_fields
 
 class TieredFeeTests(unittest.TestCase):
     def test_0050_cumulative_rate_at_current_aum(self):
-        # 24,361.001 億元；每級距分別計算後除以基金總規模。
+        # 試算規模 24,361.001 億元；每級距分別計算後除以基金總規模。
         fields = compute_fee_fields("0050", 24361.001, "2026-12-03")
         self.assertEqual(fields["management_fee"], 0.068472)
         self.assertEqual(fields["custody_fee"], 0.027052)
