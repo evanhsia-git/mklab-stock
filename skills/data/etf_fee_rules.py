@@ -54,6 +54,20 @@ FEE_RULES = {
         "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
         "fee_verified": True,
     },
+    "006204": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.32},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
+        ],
+        "fee_source": "永豐投信官方 2026 年 10 月 ETF 系列基金月報",
+        "fee_source_url": "https://sitc.sinopac.com/upload/sinopac/sitcReport/upload/file/E/37.pdf",
+        "fee_verified": True,
+    },
     "00401A": {
         "fee_type": "fixed",
         "management_fee_method": "fixed",
