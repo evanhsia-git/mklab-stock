@@ -37,7 +37,7 @@
   .panel { padding: 12px; }
   .mh-layout { grid-template-columns: 1fr; }
   .tv-box { min-height: 280px; }
-  .perf h3 { font-size: 13px; }
+  .mh-perf-title { font-size: 13px; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
   .card-title { font-size: 14px; }
   .alert { padding: 10px 12px; font-size: 12px; }
@@ -73,6 +73,7 @@
   .wrap { max-width: 960px; padding: 16px 20px; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   .mh-layout { grid-template-columns: 1fr 300px; }
+  .mh-headers { grid-template-columns: 1fr 300px; }
   .layout { grid-template-columns: 260px 1fr; }
   .drawer { width: 300px; }
 }
@@ -81,12 +82,14 @@
 @media (min-width: 1025px) and (max-width: 1440px) {
   .wrap { max-width: 1200px; padding: 20px 24px; }
   .mh-layout { grid-template-columns: 1fr 340px; }
+  .mh-headers { grid-template-columns: 1fr 340px; }
 }
 
 /* ===== Large Desktop (>= 1441px) ===== */
 @media (min-width: 1441px) {
   .wrap { max-width: 1400px; padding: 24px 32px; }
   .mh-layout { grid-template-columns: 1fr 380px; }
+  .mh-headers { grid-template-columns: 1fr 380px; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 }
 

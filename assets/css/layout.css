@@ -87,12 +87,17 @@
   background: var(--accent);
   color: #fff;
   border-color: var(--accent);
-}.kline-toolbar button:hover{ background: var(--row-hover); }.mh-layout{
+}.kline-toolbar button:hover{ background: var(--row-hover); }.mh-headers{
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px;
+  align-items: end;
+}.mh-perf-title{ font-size: 14px; font-weight: 700; color: var(--muted); }.mh-layout{
   display: grid;
   grid-template-columns: 1fr 340px;
   gap: 16px;
   margin-bottom: 24px;
-}.nav{
+}.perf{ padding: 0; display: flex; flex-direction: column; }.perf .cards{ flex: 1; grid-auto-rows: 1fr; margin-bottom: 0; }.nav{
   display: flex;
   align-items: center;
   gap: 4px;
@@ -114,7 +119,7 @@
   color: var(--ink);
   font-size: 13px;
   transition: background var(--transition-fast), border-color var(--transition-fast);
-}.pager button:disabled{ opacity: 0.5; cursor: not-allowed; }.perf{ padding: 4px; }.perf h3{ font-size: 14px; color: var(--muted); margin-bottom: 8px; }.row-input{
+}.pager button:disabled{ opacity: 0.5; cursor: not-allowed; }.perf h3{ font-size: 14px; color: var(--muted); margin-bottom: 8px; }.row-input{
   display: flex;
   gap: 8px;
   align-items: center;
@@ -176,7 +181,10 @@
 }@media (max-width: 640px) {
   .cards{ grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 }@media (max-width: 960px) {
+  .mh-headers{ grid-template-columns: 1fr; }
+  .mh-perf-title{ display: none; }
   .mh-layout{ grid-template-columns: 1fr; }
+  .perf::before{ content: '績效表現（台灣加權指數 ^TWII）'; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 8px; display: block; }
 }[data-theme="light"] tbody tr:nth-child(even):not(:hover){ background: rgba(0,0,0,.025); }table{ width: 100%; border-collapse: collapse; }tbody tr{ transition: background var(--transition-fast); }tbody tr:hover{ background: var(--row-hover); }tbody tr:nth-child(even):not(:hover){ background: rgba(255,255,255,.02); }th{
   font-size: 12px;
   color: var(--muted);
