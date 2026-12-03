@@ -1192,6 +1192,14 @@
     return c;
   })();
 
+  // 僅接受已保存官方來源網址的 metadata；第三方參考值不得混入「官方」CSV 欄位。
+  const _isOfficialEtfSourceUrl = value => {
+    const host = String(value || '').trim().toLowerCase()
+      .replace(/^https?:\\/\\//, '').split('/')[0].split(':')[0];
+    return ['twse.com.tw', 'tpex.org.tw', 'yuantafunds.com', 'yuantaetfs.com',
+      'sinopac.com', 'jpmorgan.com'].some(domain => host === domain || host.endsWith('.' + domain));
+  };
+
   // 台股 ETF 匯出列建構（CSV/JSON 按鈕共用同一份 rows——補充條件 1）
   async function twEtfSection(){
     const t = await twLoad();
@@ -1201,21 +1209,22 @@
       const h = H[e.sym];
       const items = (h && h.items) || [];
       const bond = isBondEtf(e.sym);
-      const feeMeta = (h && h.fees_official) || {};
+      const rawFeeMeta = (h && h.fees_official) || {};
+      const feeMetaUrl = rawFeeMeta.source_url || rawFeeMeta.official_url || '';
+      const feeMeta = _isOfficialEtfSourceUrl(feeMetaUrl) ? rawFeeMeta : {};
+      const officialUrlCandidate = (h && h.official_url) || feeMeta.official_url || e.official_url || '';
+      const officialUrl = _isOfficialEtfSourceUrl(officialUrlCandidate) ? officialUrlCandidate : '';
       const row = Object.assign({}, e, {
         holdings_src: bond ? '' : (h ? (h.src || '') : ''),
         hold_asof: bond ? '' : (h ? (h.asof || '') : ''),
         hold_total: (h && h.n != null) ? h.n : '',
-        official_url: (h && (h.official_url || feeMeta.official_url)) || e.fee_source_url || '',
-        distribution_frequency: feeMeta.distribution_frequency || feeMeta.distribution || (h && h.distribution) || '',
-        distribution_months: feeMeta.distribution_months || feeMeta.pay_months || (h && (h.distribution_months || h.pay_months)) || '',
-        custodian_bank: feeMeta.custodian || (h && h.custodian) || '',
+        official_url: officialUrl,
+        distribution_frequency: feeMeta.distribution_frequency || feeMeta.distribution || e.distribution_frequency || '',
+        distribution_months: feeMeta.distribution_months || feeMeta.pay_months || e.distribution_months || '',
+        custodian_bank: feeMeta.custodian || e.custodian_bank || '',
         fee_source: e.fee_source || feeMeta.fee_source || feeMeta.source || '',
         fee_source_url: e.fee_source_url || feeMeta.source_url || feeMeta.official_url || '',
         fee_type: e.fee_type && e.fee_type !== 'unknown' ? e.fee_type :
-          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' ? 'tiered' :
-            (feeMeta.mgmt_range || feeMeta.cust_range ? 'range' :
-              (typeof feeMeta.management_fee === 'number' || typeof feeMeta.custody_fee === 'number' ? 'reported' : 'unknown'))),
         fee_verified: e.fee_verified || feeMeta.fee_verified || 'pending',
         management_fee: typeof feeMeta.management_fee === 'number' ? feeMeta.management_fee :
           (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' || feeMeta.mgmt_range ? null : e.management_fee),
