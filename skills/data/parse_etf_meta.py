@@ -31,6 +31,9 @@ import re
 import datetime as dt
 import json
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from etf_fee_rules import compute_fee_fields  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAW_DIR = os.path.join(ROOT, "data", "raw")
@@ -140,30 +143,10 @@ def parse_tpex():
     return out
 
 
-def compute_etf_fees(net_assets_100m):
-    """依 AUM 階梯計算經理費/保管費（2026-11-17）。
-
-    經理費：0億含以上 0.15% / 1000億不含以上 0.10% / 5000億不含以上 0.08% / 10000億不含以上 0.05%
-    保管費：0億含以上 0.03% / 10000億不含以上 0.025%
-    回傳 (management_fee, custody_fee, total_fee)；AUM 為 None 時三者皆 None。
-    """
-    mgmt = None
-    cust = None
-    if net_assets_100m is not None:
-        if net_assets_100m >= 10000:
-            mgmt = 0.05
-            cust = 0.025
-        elif net_assets_100m >= 5000:
-            mgmt = 0.08
-            cust = 0.03
-        elif net_assets_100m >= 1000:
-            mgmt = 0.10
-            cust = 0.03
-        else:
-            mgmt = 0.15
-            cust = 0.03
-    total = (mgmt + cust) if (mgmt is not None and cust is not None) else None
-    return mgmt, cust, total
+def compute_etf_fees(net_assets_100m, sym=None):
+    """相容舊呼叫介面；只依 sym 對應的個別規則計算，未知 ETF 不套用預設費率。"""
+    fields = compute_fee_fields(sym, net_assets_100m)
+    return fields["management_fee"], fields["custody_fee"], fields["total_fee"]
 
 
 def main():
@@ -175,11 +158,10 @@ def main():
         print("[parse_etf_meta] ❌ 兩邊都沒有可解析的 CSV，未寫入任何檔案")
         return
 
+    # 費率只套用已登錄的個別 ETF 規則；未知 ETF 不得套用 0050 級距。
+    fee_asof = dt.datetime.now().strftime("%Y-%m-%d")
     for r in etfs:
-        mgmt, cust, total = compute_etf_fees(r.get("net_assets_100m"))
-        r["management_fee"] = mgmt
-        r["custody_fee"] = cust
-        r["total_fee"] = total
+        r.update(compute_fee_fields(r.get("sym"), r.get("net_assets_100m"), fee_asof))
 
     doc = {
         "meta": {
@@ -189,9 +171,9 @@ def main():
             "tpex_source_url": TPEX_SOURCE_URL,
             "count": len(etfs),
             "note": "上市/上櫃日期、發行人為低頻變動欄位；資產規模、受益人數為 CSV 匯出當下的快照值，"
-                    "並非即時資料，更新方式見本腳本檔頭說明。經理費/保管費係依 AUM 階梯試算"
-                    "（0億含以上0.15%、1000億不含以上0.10%、5000億不含以上0.08%、10000億不含以上0.05%；"
-                    "保管費0億含以上0.03%、10000億不含以上0.025%），實際費率請以各發行機構官方披露為準。",
+                    "並非即時資料，更新方式見本腳本檔頭說明。費率只依 data/etf_fee_rules.py 登錄的個別規則計算；"
+                    "未知 ETF 不套用通用級距，費率欄位保留 null。0050 規則目前 fee_verified=pending，"
+                    "尚待官方文件逐項核對。",
         },
         "etfs": etfs,
     }
