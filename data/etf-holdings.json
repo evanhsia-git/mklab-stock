@@ -4221,7 +4221,19 @@
           ]
         ]
       },
-      "official_url": "https://www.yuantafunds.com/active/ETF0050/index.html"
+      "official_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
+      "distributions": [
+        {
+          "ex_date": "2026-07-21",
+          "amount": 0.6,
+          "source": "https://www.yuantafunds.com/myfund/dividend/history?fundid=1066"
+        },
+        {
+          "ex_date": "2026-01-22",
+          "amount": 1,
+          "source": "https://www.yuantafunds.com/myfund/dividend/history?fundid=1066"
+        }
+      ]
     },
     "0051": {
       "name": "元大中型100",
@@ -8939,63 +8951,27 @@
     "006204": {
       "name": "永豐臺灣加權",
       "market": "TWSE",
-      "issuer": "永豐證券投資信託股份有限",
+      "issuer": "永豐證券投資信託股份有限公司",
       "n": null,
-      "src": "CMONEY",
-      "asof": "",
-      "items": [
-        [
-          "2330",
-          "台積電",
-          39.93
-        ],
-        [
-          "2454",
-          "聯發科",
-          4.28
-        ],
-        [
-          "2317",
-          "鴻海",
-          2.39
-        ],
-        [
-          "2308",
-          "台達電",
-          2.2
-        ],
-        [
-          "2881",
-          "富邦金",
-          1.95
-        ],
-        [
-          "3711",
-          "日月光投控",
-          1.95
-        ],
-        [
-          "2882",
-          "國泰金",
-          1.56
-        ],
-        [
-          "1303",
-          "南亞",
-          1.54
-        ],
-        [
-          "2891",
-          "中信金",
-          1.54
-        ],
-        [
-          "2412",
-          "中華電",
-          1.42
-        ]
-      ],
-      "n_listed": 10
+      "src": "SINOPAC_OFFICIAL",
+      "asof": "2026-10-31",
+      "items": [],
+      "official_url": "https://sitc.sinopac.com/SinopacEtfs/Etfs/SinglePcf/006204",
+      "fees_official": {
+        "management_fee": 0.32,
+        "custody_fee": 0.035,
+        "fee_type": "fixed",
+        "fee_verified": true,
+        "fee_asof": "2026-10-31",
+        "custodian": "國泰世華銀行",
+        "distribution": "年配",
+        "distribution_frequency": "年配",
+        "distribution_months": "10",
+        "source": "永豐投信官方 ETF 系列基金月報（2026-10）",
+        "source_url": "https://sitc.sinopac.com/upload/sinopac/sitcReport/upload/file/E/37.pdf",
+        "official_url": "https://sitc.sinopac.com/SinopacEtfs/Etfs/SinglePcf/006204"
+      },
+      "distributions": []
     },
     "006205": {
       "name": "富邦上証(新臺幣)",
