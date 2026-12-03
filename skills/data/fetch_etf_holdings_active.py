@@ -730,6 +730,38 @@ ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT
 ACTIVE_CODE_RE = re.compile(r"^00\d{3}A$")
 
 
+def select_targets(stocks_doc, holdings_doc, etf_meta_doc=None, only=None):
+    """選出主動式 ETF 與缺少持股資料、且有已支援發行商 adapter 的 ETF。
+
+    issuer 以 etf-meta.json 為權威來源；stocks.json 是行情快照，不要求重複儲存 issuer。
+    非 A 尾 ETF 僅在 holdings entry 缺失時納入，避免每天重抓所有被動 ETF。
+    """
+    holdings = (holdings_doc or {}).get("holdings") or {}
+    meta_rows = (etf_meta_doc or {}).get("etfs") or []
+    meta_by_sym = {e.get("sym"): e for e in meta_rows if isinstance(e, dict) and e.get("sym")}
+    targets, unsupported = [], []
+    for r in (stocks_doc or {}).get("stocks") or []:
+        sym = r.get("sym") or ""
+        if not r.get("is_etf"):
+            continue
+        missing_entry = sym not in holdings
+        if not (ACTIVE_CODE_RE.match(sym) or missing_entry):
+            continue
+        if only and sym not in only:
+            continue
+        meta = meta_by_sym.get(sym) or {}
+        existing = holdings.get(sym) or {}
+        issuer = (meta.get("issuer") or r.get("issuer") or existing.get("issuer") or "").strip()
+        src = next((source for keyword, source in ISSUER_TO_SRC if keyword in issuer), None)
+        if src and src in FETCHERS:
+            name = r.get("name") or meta.get("name") or sym
+            targets.append((sym, src, name, issuer))
+        elif missing_entry:
+            unsupported.append(sym)
+    targets.sort()
+    return targets, sorted(unsupported)
+
+
 def main():
     argv = sys.argv[1:]
     dry = "--dry-run" in argv
@@ -737,22 +769,12 @@ def main():
     if "--only" in argv:
         only = set(argv[argv.index("--only") + 1].split(","))
     doc = json.loads(HOLDINGS_PATH.read_text(encoding="utf-8"))
-    holdings = doc.get("holdings") or {}
     sdoc = json.loads((ROOT / "data" / "stocks.json").read_text(encoding="utf-8"))
-    # A 尾清單以 stocks.json 為準（含完全無持股 entry 的新檔）；issuer 決定 fetcher
-    targets = []
-    for r in sdoc.get("stocks") or []:
-        sym = r.get("sym") or ""
-        if not (r.get("is_etf") and ACTIVE_CODE_RE.match(sym)):
-            continue
-        if only and sym not in only:
-            continue
-        issuer = r.get("issuer") or (holdings.get(sym) or {}).get("issuer") or ""
-        src = next((s for kw, s in ISSUER_TO_SRC if kw in issuer), None)
-        if src and src in FETCHERS:
-            targets.append((sym, src, r.get("name") or sym, issuer))
-    targets.sort()
+    mdoc = json.loads((ROOT / "data" / "etf-meta.json").read_text(encoding="utf-8"))
+    targets, unsupported = select_targets(sdoc, doc, mdoc, only)
     print(f"[active-etf] 目標 {len(targets)} 檔：{[s for s, _, _, _ in targets]}")
+    if unsupported:
+        print(f"[active-etf] 缺持股且尚無支援 adapter 的 ETF：{unsupported}")
 
     ok, fail = [], []
     for i, (sym, src, name, issuer) in enumerate(targets, 1):
