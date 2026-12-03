@@ -592,6 +592,10 @@ jobs:
       - name: 每日統一稽核（資料合併後 coverage＋gaps）
         if: github.ref_name == 'main' && github.event.inputs.mode != 'dry-run'
         run: |
+          # 明確設定 Actions commit 身分，避免 Git 作者資訊缺失導致 commit 失敗。
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           git checkout -B main refs/remotes/origin/main
           echo "HEAD=$(git rev-parse --short HEAD)｜origin/main=$(git rev-parse --short origin/main)"
@@ -601,29 +605,59 @@ jobs:
           if [ "$DOM" = "01" ]; then MODE=full; fi
           echo "稽核模式: $MODE（台北週$DW／日$DOM）"
           python3 scripts/database_audit.py --mode "$MODE"
-          if git diff --quiet -- data/coverage.json data/gaps.json; then
-            echo "稽核結果無變更，不推送"
-          else
-            ok=0
-            for attempt in 1 2; do
-              git add data/coverage.json data/gaps.json
-              git commit -m "audit: 統一稽核 ${MODE} $(TZ=Asia/Taipei date +%F)" || { echo "無變更可 commit（已同步），不推送"; ok=1; break; }
-              if git pull --rebase -q origin main; then ok=1; break; fi
-              echo "::warning::rebase 衝突（第 ${attempt} 次），abort 後重抓 origin/main 重新生成稽核再試"
-              git rebase --abort || true
-              git checkout -B main refs/remotes/origin/main
-              python3 scripts/database_audit.py --mode "$MODE"
-              if git diff --quiet -- data/coverage.json data/gaps.json; then
-                echo "重生成後無變更（其他 job 已涵蓋），不推送"; ok=1; break
-              fi
-            done
-            if [ "$ok" = "1" ]; then
-              git push
-              echo "稽核結果已推送（coverage＋gaps，audit_cutoff 一致）"
-            else
-              echo "::error::稽核推送兩次衝突，中止"
+
+          ok=0
+          changed=0
+          for attempt in 1 2; do
+            git add data/coverage.json data/gaps.json
+
+            # 先檢查 staged diff；只有確定無變更才可視為正常 no-op。
+            if git diff --cached --quiet; then
+              echo "稽核結果無變更（staged diff 為空），不需要 commit/push"
+              ok=1
+              changed=0
+              break
+            fi
+
+            # commit 失敗不是「無變更」；必須立即讓 Job 失敗，禁止假成功。
+            if ! git commit -m "audit: 統一稽核 ${MODE} $(TZ=Asia/Taipei date +%F)"; then
+              echo "::error::database audit commit 失敗；不得當成無變更或回報成功"
               exit 1
             fi
+
+            if git pull --rebase -q origin main; then
+              ok=1
+              changed=1
+              break
+            fi
+
+            echo "::warning::rebase 衝突（第 ${attempt} 次），abort 後重抓 origin/main 重新生成稽核再試"
+            git rebase --abort || true
+            if [ "$attempt" -eq 2 ]; then
+              echo "::error::稽核 rebase 連續兩次失敗，中止"
+              exit 1
+            fi
+            git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+            git checkout -B main refs/remotes/origin/main
+            python3 scripts/database_audit.py --mode "$MODE"
+          done
+
+          if [ "$ok" != "1" ]; then
+            echo "::error::稽核未完成，不得回報成功"
+            exit 1
+          fi
+
+          if [ "$changed" = "1" ]; then
+            git push
+            LOCAL_SHA=$(git rev-parse HEAD)
+            git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+            if ! git merge-base --is-ancestor "$LOCAL_SHA" refs/remotes/origin/main; then
+              echo "::error::push 後遠端 main 未包含本次稽核 commit（local=$LOCAL_SHA remote=$(git rev-parse refs/remotes/origin/main)）"
+              exit 1
+            fi
+            echo "稽核結果已推送並驗證遠端包含本次 commit（coverage＋gaps）"
+          else
+            echo "稽核結果無變更；已確認無 staged diff，無需推送"
           fi
       - name: 判定失敗並決定是否自動重試
         env:
