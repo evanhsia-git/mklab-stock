@@ -4195,7 +4195,17 @@
         "baseunit": 500000,
         "source": "元大 PCF/Daily API（官方 FundWeights.StockWeights——完整持股＋權重＋股數）",
         "official_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
-        "source_url": "https://www.yuantafunds.com/active/ETF0050/index.html"
+        "source_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
+        "management_fee": 0.067358,
+        "custody_fee": 0.026929,
+        "fee_type": "tiered",
+        "fee_verified": true,
+        "fee_asof": "2026-12-03",
+        "custodian": "中國信託商業銀行",
+        "distribution": "半年配息",
+        "distribution_frequency": "半年配息",
+        "distribution_months": "1,7",
+        "distribution_source_url": "https://www.yuantafunds.com/myfund/dividend/history?fundid=1066"
       },
       "extra": {
         "futures": [
