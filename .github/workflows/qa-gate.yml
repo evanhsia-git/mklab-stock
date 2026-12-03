@@ -52,6 +52,8 @@ jobs:
         run: python skills/qa-gate/qa_gate.py --json qa-result.json
       - name: 已知錯誤測試（資料與程式，P0-6：納入自動測試）
         run: python3 tests/test_known_errors.py
+      - name: 資料規則回歸測試
+        run: python3 -m unittest tests/test_data_rules_2026_11_13.py -v
       - name: ETF 費率級距與資料回退測試
         run: |
           python3 tests/test_etf_fee_rules.py
