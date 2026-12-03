@@ -83,12 +83,30 @@ def classify_hit(hit):
     return "split" if r > 1 else "reverse_split"
 
 
-def build_candidates(hits, confirmed, names=None):
-    """把跳空清單轉成候選（排除已登記事件的標的）。"""
+def load_reviewed_non_actions(root=ROOT):
+    """讀取已核對為非公司行為的精確日期區間；不屏蔽該標的其他日期的未來事件。"""
+    path = os.path.join(root, "data", "corporate-actions.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        return doc.get("reviewed_non_actions") or []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def build_candidates(hits, confirmed, names=None, reviewed_non_actions=None):
+    """把跳空清單轉成候選，排除已登記事件及精確日期區間已確認無公司行為者。"""
     have = {str(a.get("sym")) for a in confirmed}
+    reviewed = {
+        (str(x.get("sym")), str(x.get("before_date")), str(x.get("after_date")))
+        for x in (reviewed_non_actions or [])
+    }
     out = []
     for h in hits:
         if str(h["sym"]) in have:
+            continue
+        key = (str(h["sym"]), str(h.get("before_date")), str(h.get("after_date")))
+        if key in reviewed:
             continue
         gap_txt = (f"，期間缺 {h['missing_trading_days']} 個交易日（停牌跡象）"
                    if h.get("missing_trading_days") else "")
@@ -123,13 +141,15 @@ def main(as_json=False):
     except (OSError, json.JSONDecodeError, KeyError):
         pass
     hits = scan_kline_dir()
-    cands = build_candidates(hits, confirmed, names)
+    reviewed = load_reviewed_non_actions(ROOT)
+    cands = build_candidates(hits, confirmed, names, reviewed_non_actions=reviewed)
     doc = {
         "meta": {
             "note": ("自動偵測的公司行為候選（未確認）。**不套用**到指標或快照；"
                      "確認後把該筆 status 改 pending/done 並補上 ratio 與來源即可。"),
             "threshold": THRESHOLD,
             "generated_from": "data/kline/*.json",
+            "reviewed_non_action_count": len(reviewed),
         },
         "candidates": cands,
     }
@@ -141,6 +161,7 @@ def main(as_json=False):
         return 0
     print(f"[detect_corporate_actions] 掃到跳空 {len(hits)} 筆、已知事件 "
           f"{len({h['sym'] for h in hits} & {str(a.get('sym')) for a in confirmed})} 檔已登記")
+    print(f"[detect_corporate_actions] 已排除精確區間人工確認無公司行為 {len(reviewed)} 筆")
     print(f"[detect_corporate_actions] 待確認候選 {len(cands)} 檔 → {os.path.relpath(OUT, ROOT)}")
     for c in cands[:15]:
         print(f"   {c['sym']:<8}{(c['name'] or '')[:10]:<12}{c['type']:<14}"

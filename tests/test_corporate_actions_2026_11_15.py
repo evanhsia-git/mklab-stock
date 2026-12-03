@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import corporate_actions as ca  # noqa: E402
+import detect_corporate_actions as detect_ca  # noqa: E402
 
 
 def _mk(root, actions):
@@ -386,6 +387,29 @@ class TestRealData(unittest.TestCase):
         reg = json.load(open(os.path.join(ROOT, "data", "corporate-actions.json"), encoding="utf-8"))
         for a in reg["actions"]:
             self.assertTrue(str(a.get("source") or "").strip(), f"{a.get('sym')} 缺來源")
+
+
+
+class TestReviewedNonActionCandidates(unittest.TestCase):
+    def test_only_exact_reviewed_gap_window_is_suppressed(self):
+        reviewed = [
+            {"sym": "006201", "before_date": "20261113", "after_date": "20261123"},
+            {"sym": "00928", "before_date": "20261113", "after_date": "20261123"},
+        ]
+        hits = [
+            {"sym": "006201", "before_date": "20261113", "after_date": "20261123",
+             "missing_trading_days": 5, "drop_pct": -26.11, "before_close": 36.88,
+             "after_close": 27.25, "implied_ratio": 0.7389},
+            {"sym": "00928", "before_date": "20261113", "after_date": "20261123",
+             "missing_trading_days": 5, "drop_pct": -24.76, "before_close": 26.86,
+             "after_close": 20.21, "implied_ratio": 0.7524},
+            {"sym": "006201", "before_date": "20261123", "after_date": "20261203",
+             "missing_trading_days": 0, "drop_pct": -20.0, "before_close": 27.25,
+             "after_close": 21.8, "implied_ratio": 0.8},
+        ]
+        candidates = detect_ca.build_candidates(hits, [], reviewed_non_actions=reviewed)
+        self.assertEqual([(x["sym"], x["resume_date"]) for x in candidates],
+                         [("006201", "20261203")])
 
 
 if __name__ == "__main__":
