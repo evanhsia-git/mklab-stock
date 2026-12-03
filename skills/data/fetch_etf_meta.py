@@ -200,8 +200,11 @@ def main():
     # 與 fetch_data.py 的 U 尾排除一致——本站不收，官方清單雖含亦不入 etf-meta.json
     etfs = [r for r in (twse + tpex) if not str(r.get("sym", "")).endswith("U")]
     # 費率只套用已登錄的個別 ETF 規則；未查證的 ETF 不再套用 0050 級距。
-    fee_asof = dt.datetime.now(TZ).strftime("%Y-%m-%d")
+    fetched_fee_date = dt.datetime.now(TZ).strftime("%Y-%m-%d")
     for r in etfs:
+        # 沿用上次資料時，不能把舊 AUM 假標成今天；保留原基準日，沒有舊日期就留 null。
+        market_source = provenance.get(r.get("market"))
+        fee_asof = fetched_fee_date if market_source in ("auto", "manual") else r.get("fee_asof")
         r.update(compute_fee_fields(r.get("sym"), r.get("net_assets_100m"), fee_asof))
     # 2026-11-22：一律不寫 close（TPEx 早已如此；見 parse_tpex_json 的設計註解
     # 「本站另有每日價量，不重複存」）。TWSE CSV 雖帶收盤欄，但週更會讓它過期
