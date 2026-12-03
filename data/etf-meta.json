@@ -20,7 +20,7 @@
       "TWSE": "https://wwwc.twse.com.tw/zh/ETFortune/products",
       "TPEx": "https://info.tpex.org.tw/ETF/zh/filter.html"
     },
-    "note": "資產規模、受益人數為抓取當下的快照值（非即時）。費率僅依 data/etf_fee_rules.py 登錄的個別 ETF 規則計算；級距採邊際累進。未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的級距。0050 規則依使用者提供內容建檔，fee_verified=pending，尚待官方文件逐項核對。",
+    "note": "資產規模、受益人數為抓取當下的快照值（非即時）。費率僅依 data/etf_fee_rules.py 登錄的個別 ETF 官方規則計算；級距採邊際累進。未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的級距。已核實 0050、00401A、006204、009808、009818、00982T 共 6 檔；00982T 保管費尚未取得官方數值，維持 null。",
     "log": [
       "TWSE 官方 CSV 自動抓取 252 檔",
       "TPEx 官方 API 自動抓取 118 檔"
