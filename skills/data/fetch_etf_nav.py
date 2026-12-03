@@ -16,6 +16,7 @@ import csv
 import json
 import sys
 import datetime as dt
+import math
 from pathlib import Path
 
 import re
@@ -34,9 +35,10 @@ COLS = ["record_date", "etf_code", "nav", "close", "premium_discount_pct", "prev
 
 def _num(v):
     try:
-        return float(v)
+        value = float(v)
     except (ValueError, TypeError):
         return None
+    return value if math.isfinite(value) else None
 
 
 def fetch_all():
@@ -57,7 +59,12 @@ def fetch_all():
             try:
                 rec = dt.datetime.strptime(raw_date, "%Y%m%d").date().isoformat()
             except ValueError:
-                rec = dt.date.today().isoformat()
+                print(f"[etf-nav] MIS INVALID_RECORD_DATE sym={sym} raw={raw_date!r}; row skipped",
+                      file=sys.stderr)
+                continue
+            if nav <= 0:
+                print(f"[etf-nav] MIS INVALID_NAV sym={sym} value={nav!r}; row skipped", file=sys.stderr)
+                continue
             out[sym] = {
                 "nav": nav,
                 "close": _num(it.get("e")),
@@ -99,18 +106,23 @@ def upsert_history(records):
     return written
 
 
-def fetch_moneydj_30d(sym):
+def fetch_moneydj_30d(sym, diagnostics=None):
     """MoneyDJ basic0003 近 30 日 NAV 備援（第三方來源，不得標記為官方驗證）。
     兆豐 9 檔（00690/00911/00913/00921/00932/00943/00957B/00982T/00996A）的
     MIS 來源缺口用此補齊。回 rows=[{date,nav,close,premium_pct}]；'N/A' 欄位→None
     （海外 ETF 淨值公告延遲如 00911 的 11-25，如實記錄 record_date，不以 11-25 冒充 11-27）。"""
     url = f"https://www.moneydj.com/etf/x/basic/basic0003.xdjhtm?etfid={sym.lower()}.tw"
+    diagnostics = diagnostics if diagnostics is not None else {}
     try:
         r = requests.get(url, headers=HEADERS, timeout=30)
         if r.status_code != 200:
+            diagnostics[sym] = {"status": "HTTP_ERROR", "http_status": r.status_code}
+            print(f"[etf-nav] MoneyDJ {sym} HTTP_ERROR status={r.status_code}", file=sys.stderr)
             return []
         html = r.text
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        diagnostics[sym] = {"status": "REQUEST_ERROR", "error": f"{type(exc).__name__}: {exc}"}
+        print(f"[etf-nav] MoneyDJ {sym} REQUEST_ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
         return []
     rows_out = []
     for t in re.findall(r"<table[^>]*>(.*?)</table>", html, re.S):
@@ -128,6 +140,12 @@ def fetch_moneydj_30d(sym):
                 "date": cells[0].replace("/", "-"),
                 "nav": _f(cells[1]), "close": _f(cells[2]), "premium_pct": _f(cells[3]),
             })
+    if not rows_out:
+        diagnostics[sym] = {"status": "PARSE_EMPTY", "parsed_rows": 0}
+        print(f"[etf-nav] MoneyDJ {sym} PARSE_EMPTY: no dated NAV rows parsed", file=sys.stderr)
+    else:
+        diagnostics[sym] = {"status": "PARSED", "parsed_rows": len(rows_out)}
+        print(f"[etf-nav] MoneyDJ {sym} PARSED rows={len(rows_out)}", file=sys.stderr)
     return rows_out
 
 
@@ -166,13 +184,15 @@ def upsert_moneydj(sym, rows):
     return written
 
 
-def build_moneydj_fallback(official_records, etf_meta_doc, fetcher=None, max_age_days=7):
+def build_moneydj_fallback(official_records, etf_meta_doc, fetcher=None, max_age_days=7, diagnostics=None):
     """只為 MIS 缺漏的兆豐 ETF 補 MoneyDJ 最新有效 NAV，保留實際資料日期與來源。
 
     MoneyDJ 是第三方備援，不覆蓋 MIS 官方資料；N/A NAV 不補值；超過 max_age_days
     或晚於 MIS 基準日的資料不採用。回傳 (snapshot_records, history_rows_by_sym)。
     """
+    use_default_fetcher = fetcher is None
     fetcher = fetcher or fetch_moneydj_30d
+    diagnostics = diagnostics if diagnostics is not None else {}
     dates = [str(r.get("record_date"))[:10] for r in official_records.values()
              if r.get("record_date")]
     if not dates:
@@ -185,9 +205,10 @@ def build_moneydj_fallback(official_records, etf_meta_doc, fetcher=None, max_age
         if not sym or "兆豐" not in issuer or sym in official_records:
             continue
         try:
-            rows = fetcher(sym) or []
+            rows = (fetcher(sym, diagnostics) if use_default_fetcher else fetcher(sym)) or []
         except Exception as exc:  # noqa: BLE001
-            print(f"[etf-nav] MoneyDJ {sym} fallback failed: {exc}", file=sys.stderr)
+            diagnostics[sym] = {"status": "FETCH_ERROR", "error": f"{type(exc).__name__}: {exc}"}
+            print(f"[etf-nav] MoneyDJ {sym} FETCH_ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
             continue
         valid = []
         for row in rows:
@@ -199,8 +220,35 @@ def build_moneydj_fallback(official_records, etf_meta_doc, fetcher=None, max_age
             if value > 0 and day <= target_date and (target_date - day).days <= max_age_days:
                 valid.append((day, row))
         if not valid:
+            valid_nav_rows = []
+            for row in rows:
+                try:
+                    day = dt.date.fromisoformat(str(row.get("date"))[:10])
+                    value = float(row.get("nav"))
+                    if math.isfinite(value) and value > 0:
+                        valid_nav_rows.append(day)
+                except (TypeError, ValueError):
+                    continue
+            if valid_nav_rows:
+                diagnostics[sym] = {
+                    "status": "STALE_OR_FUTURE",
+                    "parsed_rows": len(rows),
+                    "latest_valid_date": max(valid_nav_rows).isoformat(),
+                    "target_date": target_date.isoformat(),
+                }
+            elif rows:
+                diagnostics[sym] = {"status": "NAV_NOT_PUBLISHED", "parsed_rows": len(rows)}
+            elif sym not in diagnostics:
+                diagnostics[sym] = {"status": "EMPTY_RESPONSE", "parsed_rows": 0}
+            print(f"[etf-nav] MoneyDJ {sym} {diagnostics[sym]['status']}", file=sys.stderr)
             continue
         day, latest = max(valid, key=lambda item: item[0])
+        diagnostics[sym] = {
+            "status": "FALLBACK_ACCEPTED",
+            "record_date": day.isoformat(),
+            "target_date": target_date.isoformat(),
+            "age_days": (target_date - day).days,
+        }
         url = f"https://www.moneydj.com/etf/x/basic/basic0003.xdjhtm?etfid={sym.lower()}.tw"
         fallback[sym] = {
             "nav": float(latest["nav"]),
@@ -225,7 +273,9 @@ def main():
         etf_meta_doc = json.loads((ROOT / "data" / "etf-meta.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         etf_meta_doc = {"etfs": []}
-    fallback_records, fallback_rows = build_moneydj_fallback(official_records, etf_meta_doc)
+    fallback_diagnostics = {}
+    fallback_records, fallback_rows = build_moneydj_fallback(
+        official_records, etf_meta_doc, diagnostics=fallback_diagnostics)
     records = {**official_records, **fallback_records}
     dates = sorted({r["record_date"] for r in records.values()})
     print(f"[etf-nav] MIS {len(official_records)} 檔 + MoneyDJ fallback {len(fallback_records)} 檔，record_date={dates}")
@@ -250,6 +300,7 @@ def main():
                 "MONEYDJ": len(fallback_records),
             },
             "fallback_symbols": sorted(fallback_records),
+            "fallback_diagnostics": fallback_diagnostics,
             "source_note": "TWSE MIS 為主要官方來源；MIS 缺漏時僅對兆豐 ETF 使用 MoneyDJ 近 30 日資料備援。"
                            "每筆 navs 記錄均標示 source，MoneyDJ 的 record_date 保留原始公告日，不冒充 MIS 或當日資料；"
                            "歷史由每日盤後排程累積於 data/etf-nav-history/。",
