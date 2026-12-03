@@ -46,6 +46,16 @@ TWSE_SOURCE_URL = "https://wwwc.twse.com.tw/zh/ETFortune/products"
 TPEX_SOURCE_URL = "https://info.tpex.org.tw/ETF/zh/filter.html"
 
 
+def official_product_url(record):
+    """回傳交易所官方 ETF 商品頁；TPEx 商品頁需先判定 domestic/foreign 類型。"""
+    if not isinstance(record, dict) or record.get("market") != "TWSE":
+        return None
+    sym = str(record.get("sym") or "").strip().upper()
+    if not _is_code(sym):
+        return None
+    return f"https://www.twse.com.tw/zh/ETFortune/etfInfo/{sym}"
+
+
 def _clean_sym(raw):
     # CSV 裡代號是 Excel 防止前導零被吃掉的寫法：="00400A"
     return raw.strip().lstrip("=").strip('"')
@@ -161,6 +171,9 @@ def main():
     # 費率只套用已登錄的個別 ETF 規則；未知 ETF 不得套用 0050 級距。
     fee_asof = dt.datetime.now().strftime("%Y-%m-%d")
     for r in etfs:
+        official_url = official_product_url(r)
+        if official_url:
+            r["official_url"] = official_url
         # 清除可能殘留的舊規則 metadata，再套用目前已登錄的個別規則。
         for key in ("fee_type", "management_fee_method", "custody_fee_method", "fee_tiers",
                     "fee_calculation_basis_aum_100m", "fee_asof", "fee_source",
