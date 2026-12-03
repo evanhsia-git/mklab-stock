@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""ETF NAV：官方 MIS 優先、MoneyDJ 缺漏備援與來源日期標記。"""
+import os
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+import fetch_etf_nav as nav  # noqa: E402
+
+
+class TestMoneyDJParser(unittest.TestCase):
+    @patch.object(nav.requests, "get")
+    def test_parse_na_row_and_valid_rows_without_fabricating_nav(self, get):
+        response = Mock(status_code=200, text="""<html><table>
+          <tr><th>日期</th><th>淨值</th><th>市價</th><th>折溢價(%)</th></tr>
+          <tr><td>2026/12/02</td><td>N/A</td><td>64.45</td><td>N/A</td></tr>
+          <tr><td>2026/12/01</td><td>66.04</td><td>65.90</td><td>-0.21</td></tr>
+        </table></html>""")
+        get.return_value = response
+        rows = nav.fetch_moneydj_30d("00690")
+        self.assertEqual(len(rows), 2)
+        self.assertIsNone(rows[0]["nav"])
+        self.assertEqual(rows[1]["nav"], 66.04)
+        self.assertEqual(rows[1]["date"], "2026-12-01")
+
+
+class TestFallbackSelection(unittest.TestCase):
+    def test_only_missing_mega_symbols_and_latest_valid_non_stale_nav(self):
+        official = {
+            "0050": {"record_date": "2026-12-03", "nav": 100, "source": "TWSE_MIS"},
+            "00690": {"record_date": "2026-12-03", "nav": 60, "source": "TWSE_MIS"},
+        }
+        meta = {"etfs": [
+            {"sym": "00690", "issuer": "兆豐國際證券投資信託股份有限公司"},
+            {"sym": "00911", "issuer": "兆豐國際證券投資信託股份有限公司"},
+            {"sym": "00420A", "issuer": "野村證券投資信託股份有限公司"},
+        ]}
+        calls = []
+        def fake_fetch(sym):
+            calls.append(sym)
+            if sym == "00911":
+                return [
+                    {"date": "2026-12-02", "nav": None, "close": 44.07, "premium_pct": None},
+                    {"date": "2026-12-01", "nav": 45.34, "close": 43.32, "premium_pct": -4.46},
+                ]
+            return []
+        records, history = nav.build_moneydj_fallback(official, meta, fetcher=fake_fetch)
+        self.assertEqual(calls, ["00911"])
+        self.assertEqual(records["00911"]["nav"], 45.34)
+        self.assertEqual(records["00911"]["record_date"], "2026-12-01")
+        self.assertEqual(records["00911"]["source"], "MONEYDJ")
+        self.assertEqual(records["00911"]["source_url"],
+                         "https://www.moneydj.com/etf/x/basic/basic0003.xdjhtm?etfid=00911.tw")
+        self.assertIn("00911", history)
+
+    def test_reject_future_or_stale_rows_and_preserve_mis_precedence(self):
+        official = {"00690": {"record_date": "2026-12-03", "nav": 60}}
+        meta = {"etfs": [{"sym": "00911", "issuer": "兆豐投信"}]}
+        records, _ = nav.build_moneydj_fallback(
+            official, meta,
+            fetcher=lambda _: [
+                {"date": "2026-12-04", "nav": 70, "close": 70, "premium_pct": 0},
+                {"date": "2026-11-20", "nav": 65, "close": 65, "premium_pct": 0},
+            ],
+            max_age_days=7)
+        self.assertEqual(records, {})
+
+    def test_no_official_baseline_does_not_infer_fallback_freshness(self):
+        records, history = nav.build_moneydj_fallback(
+            {}, {"etfs": [{"sym": "00911", "issuer": "兆豐投信"}]},
+            fetcher=lambda _: [{"date": "2026-12-03", "nav": 45, "close": 45, "premium_pct": 0}])
+        self.assertEqual(records, {})
+        self.assertEqual(history, {})
+
+
+class TestHistoryProvenance(unittest.TestCase):
+    def test_moneydj_upsert_keeps_source_and_does_not_overwrite_existing_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old_dir = nav.HISTORY_DIR
+            nav.HISTORY_DIR = __import__("pathlib").Path(tmp)
+            try:
+                nav.HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+                p = nav.HISTORY_DIR / "2026-12.csv"
+                p.write_text("record_date,etf_code,nav,close,premium_discount_pct,prev_nav,source\n"
+                             "2026-12-01,00911,44,43,0,43.5,TWSE_MIS\n", encoding="utf-8")
+                written = nav.upsert_moneydj("00911", [
+                    {"date": "2026-12-01", "nav": 45, "close": 44, "premium_pct": 0.1},
+                    {"date": "2026-12-02", "nav": 46, "close": 45, "premium_pct": 0.2},
+                ])
+                rows = p.read_text(encoding="utf-8").splitlines()
+                self.assertEqual(rows[1].split(",")[-1], "TWSE_MIS")
+                self.assertEqual(rows[2].split(",")[-1], "MONEYDJ")
+                self.assertIn("+1", written[0])
+            finally:
+                nav.HISTORY_DIR = old_dir
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

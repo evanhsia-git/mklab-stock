@@ -29,7 +29,7 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
     "Referer": "https://mis.twse.com.tw/stock/etf_nav.jsp",
 }
-COLS = ["record_date", "etf_code", "nav", "close", "premium_discount_pct", "prev_nav"]
+COLS = ["record_date", "etf_code", "nav", "close", "premium_discount_pct", "prev_nav", "source"]
 
 
 def _num(v):
@@ -64,6 +64,7 @@ def fetch_all():
                 "premium_discount_pct": _num(it.get("g")),
                 "prev_nav": _num(it.get("h")),
                 "record_date": rec,
+                "source": "TWSE_MIS",
             }
     return out
 
@@ -75,7 +76,7 @@ def upsert_history(records):
     for sym, r in records.items():
         month = r["record_date"][:7]
         by_month.setdefault(month, []).append([r["record_date"], sym, r["nav"], r["close"],
-                                               r["premium_discount_pct"], r["prev_nav"]])
+                                               r["premium_discount_pct"], r["prev_nav"], r.get("source") or "TWSE_MIS"])
     written = []
     for month, new_rows in sorted(by_month.items()):
         path = HISTORY_DIR / f"{month}.csv"
@@ -86,7 +87,7 @@ def upsert_history(records):
                     existing[(row["record_date"], row["etf_code"])] = [
                         row["record_date"], row["etf_code"],
                         _num(row.get("nav")), _num(row.get("close")),
-                        _num(row.get("premium_discount_pct")), _num(row.get("prev_nav"))]
+                        _num(row.get("premium_discount_pct")), _num(row.get("prev_nav")), row.get("source") or ""]
         for row in new_rows:
             existing[(row[0], row[1])] = row  # 新資料覆蓋同鍵舊值
         rows = sorted(existing.values(), key=lambda x: (x[0], x[1]))
@@ -138,7 +139,7 @@ def upsert_moneydj(sym, rows):
         if row["nav"] is None:
             continue
         by_month.setdefault(row["date"][:7], []).append(
-            [row["date"], sym, row["nav"], row["close"], row["premium_pct"], None])
+            [row["date"], sym, row["nav"], row["close"], row["premium_pct"], None, "MONEYDJ"])
     written = []
     for month, new_rows in sorted(by_month.items()):
         path = HISTORY_DIR / f"{month}.csv"
@@ -149,7 +150,7 @@ def upsert_moneydj(sym, rows):
                     existing[(row["record_date"], row["etf_code"])] = [
                         row["record_date"], row["etf_code"], _num(row.get("nav")),
                         _num(row.get("close")), _num(row.get("premium_discount_pct")),
-                        _num(row.get("prev_nav"))]
+                        _num(row.get("prev_nav")), row.get("source") or ""]
         added = 0
         for row in new_rows:
             key = (row[0], row[1])
@@ -165,14 +166,71 @@ def upsert_moneydj(sym, rows):
     return written
 
 
+def build_moneydj_fallback(official_records, etf_meta_doc, fetcher=None, max_age_days=7):
+    """只為 MIS 缺漏的兆豐 ETF 補 MoneyDJ 最新有效 NAV，保留實際資料日期與來源。
+
+    MoneyDJ 是第三方備援，不覆蓋 MIS 官方資料；N/A NAV 不補值；超過 max_age_days
+    或晚於 MIS 基準日的資料不採用。回傳 (snapshot_records, history_rows_by_sym)。
+    """
+    fetcher = fetcher or fetch_moneydj_30d
+    dates = [str(r.get("record_date"))[:10] for r in official_records.values()
+             if r.get("record_date")]
+    if not dates:
+        return {}, {}
+    target_date = dt.date.fromisoformat(max(dates))
+    fallback, history_rows = {}, {}
+    for etf in (etf_meta_doc or {}).get("etfs", []):
+        sym = str(etf.get("sym") or "").strip().upper()
+        issuer = str(etf.get("issuer") or "")
+        if not sym or "兆豐" not in issuer or sym in official_records:
+            continue
+        try:
+            rows = fetcher(sym) or []
+        except Exception as exc:  # noqa: BLE001
+            print(f"[etf-nav] MoneyDJ {sym} fallback failed: {exc}", file=sys.stderr)
+            continue
+        valid = []
+        for row in rows:
+            try:
+                day = dt.date.fromisoformat(str(row.get("date"))[:10])
+                value = float(row.get("nav"))
+            except (TypeError, ValueError):
+                continue
+            if value > 0 and day <= target_date and (target_date - day).days <= max_age_days:
+                valid.append((day, row))
+        if not valid:
+            continue
+        day, latest = max(valid, key=lambda item: item[0])
+        url = f"https://www.moneydj.com/etf/x/basic/basic0003.xdjhtm?etfid={sym.lower()}.tw"
+        fallback[sym] = {
+            "nav": float(latest["nav"]),
+            "close": _num(latest.get("close")),
+            "premium_discount_pct": _num(latest.get("premium_pct")),
+            "prev_nav": None,
+            "record_date": day.isoformat(),
+            "source": "MONEYDJ",
+            "source_url": url,
+        }
+        history_rows[sym] = rows
+    return fallback, history_rows
+
+
 def main():
     dry = "--dry-run" in sys.argv
-    records = fetch_all()
-    if not records:
-        print("[etf-nav] ❌ 未取得資料")
+    official_records = fetch_all()
+    if not official_records:
+        print("[etf-nav] ❌ 未取得 MIS 官方資料")
         return 1
+    try:
+        etf_meta_doc = json.loads((ROOT / "data" / "etf-meta.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        etf_meta_doc = {"etfs": []}
+    fallback_records, fallback_rows = build_moneydj_fallback(official_records, etf_meta_doc)
+    records = {**official_records, **fallback_records}
     dates = sorted({r["record_date"] for r in records.values()})
-    print(f"[etf-nav] 取得 {len(records)} 檔，record_date={dates}")
+    print(f"[etf-nav] MIS {len(official_records)} 檔 + MoneyDJ fallback {len(fallback_records)} 檔，record_date={dates}")
+    if fallback_records:
+        print(f"[etf-nav] MoneyDJ fallback symbols: {sorted(fallback_records)}")
 
     if dry:
         s = records.get("0050")
@@ -187,8 +245,14 @@ def main():
             "record_dates": dates,
             "count": len(records),
             "source": URL,
-            "source_note": "TWSE MIS 反向 API（Referer: mis.twse.com.tw/stock/etf_nav.jsp）；"
-                           "最新一筆，歷史由每日盤後排程累積於 data/etf-nav-history/。",
+            "source_counts": {
+                "TWSE_MIS": len(official_records),
+                "MONEYDJ": len(fallback_records),
+            },
+            "fallback_symbols": sorted(fallback_records),
+            "source_note": "TWSE MIS 為主要官方來源；MIS 缺漏時僅對兆豐 ETF 使用 MoneyDJ 近 30 日資料備援。"
+                           "每筆 navs 記錄均標示 source，MoneyDJ 的 record_date 保留原始公告日，不冒充 MIS 或當日資料；"
+                           "歷史由每日盤後排程累積於 data/etf-nav-history/。",
             "premium_discount_note": "折溢價%＝(市價−淨值)/淨值；正值溢價、負值折價。",
         },
         "navs": records,
@@ -196,7 +260,9 @@ def main():
     NAV_JSON.write_bytes(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
     # 2) 歷史月檔累積
-    written = upsert_history(records)
+    written = upsert_history(official_records)
+    for sym, rows in fallback_rows.items():
+        written.extend(upsert_moneydj(sym, rows))
     size = NAV_JSON.stat().st_size
     print(f"[etf-nav] ✅ {NAV_JSON.name}（{size/1024:.0f} KB）＋ 歷史 {', '.join(written)}")
     return 0

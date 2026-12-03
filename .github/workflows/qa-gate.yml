@@ -54,9 +54,10 @@ jobs:
         run: python3 tests/test_known_errors.py
       - name: Database audit 覆蓋率回歸測試
         run: python3 tests/test_database_audit.py
-      - name: ETF 費率級距與資料回退測試
+      - name: ETF 費率與 NAV 資料回退測試
         run: |
           python3 tests/test_etf_fee_rules.py
+          python3 tests/test_etf_nav.py
           python3 tests/test_etf_meta_2026_11_15.py
           python3 -m json.tool data/schema/etf.schema.json > /dev/null
       - name: 持股單位與估值測試（P0-4）
