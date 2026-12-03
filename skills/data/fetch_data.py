@@ -239,6 +239,59 @@ def parse_date(roc_str):
     return f"{y}-{md[:2]}-{md[2:]}"
 
 
+# ===== 快照滯後備援（2026-12-04，Ivan 反映 12-03 資料落後一整天）=====
+# 根因：STOCK_DAY_ALL 是「最新交易日」快照，但 TWSE OpenAPI 的快照重灌可能滯後
+# （實測 12-03 收盤後 12+ 小時仍回 12-02；同一時間 MI_INDEX 指定日期查詢卻已有
+#   12-03 完整行情——1395 筆個股 OHLC＋停牌記錄）。12-03 的 4 個班全部只抓到 12-02。
+MI_INDEX_URL = "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={d}&type=ALLBUT0999"
+_SIGN_RE = re.compile(r">(X|\+|-)<")
+
+
+def _mi_num(v):
+    if v in (None, "", "-", "--"):
+        return None
+    try:
+        return float(str(v).replace(",", ""))
+    except (ValueError, TypeError):
+        return None
+
+
+def _mi_index_rows(d_iso):
+    """抓 TWSE MI_INDEX 指定日行情（type=ALLBUT0999 的個股表，千筆級），
+    轉成 STOCK_DAY_ALL 同構 dict 供主流程沿用；無資料（休市/尚未公告）回 None。"""
+    raw = fetch_json(MI_INDEX_URL.format(d=d_iso.replace("-", "")), timeout=90, attempts=2)
+    if not isinstance(raw, dict) or raw.get("stat") != "OK":
+        return None
+    rows = None
+    for t in (raw.get("tables") or []):
+        data = t.get("data") or []
+        if len(data) > 500:  # 個股表（約 1,400 筆）；指數/統計表皆 < 200 筆
+            rows = data
+    if not rows:
+        return None
+    out = []
+    for r in rows:
+        code = str(r[0]).strip()
+        if not keep_record(code):
+            continue
+        m = _SIGN_RE.search(str(r[9])) if len(r) > 9 else None
+        sign = m.group(1) if m else ""
+        diff = _mi_num(r[10]) if len(r) > 10 else None
+        if sign == "-":
+            diff = -diff if diff is not None else None
+        elif sign in ("X", "") or diff is None:
+            diff = None  # X=無漲跌（認購權證發行首日等）
+        out.append({
+            "Code": code, "Name": str(r[1]).strip(),
+            "TradeVolume": _mi_num(r[2]), "TradeValue": _mi_num(r[4]),
+            "OpeningPrice": _mi_num(r[5]), "HighestPrice": _mi_num(r[6]),
+            "LowestPrice": _mi_num(r[7]), "ClosingPrice": _mi_num(r[8]),
+            "Change": diff,
+            "Date": d_iso.replace("-", ""),
+        })
+    return out or None
+
+
 def load_existing_stocks():
     """讀現有 stocks.json（保留 ROE/ROA/EPS/market_cap 等不直接抓的欄位）"""
     p = os.path.join(OUT, "stocks.json")
@@ -587,6 +640,27 @@ def run_daily():
     _latest_hist = _hist_dates[-1] if _hist_dates else None
     # 格式統一：trade_date 為 ISO（2026-11-30）、history 檔名為緊湊（20261127）——比對前一律去 '-'
     # （2026-12-01 教訓：字串直接比較會因 '-'<'1' 誤判 11-30 <= 11-27，把正常資料擋掉）
+    # ── 快照滯後備援：STOCK_DAY_ALL 停在舊交易日時，改抓 MI_INDEX 指定日行情 ──
+    # （實測 12-04 02:30 快照仍回 12-02，MI_INDEX date=20261203 卻已有完整行情；
+    #   不補上會讓 12-03 全天缺資料。往回最多找 3 個歷日，休市日 MI_INDEX 自然無資料 → None。）
+    _snap_d = dt.date.fromisoformat(trade_date)
+    _today_d = dt.date.today()
+    if (_today_d - _snap_d).days >= 1:
+        for _off in range(1, min((_today_d - _snap_d).days, 3) + 1):
+            _d = _snap_d + dt.timedelta(days=_off)
+            if _d > _today_d:
+                break
+            try:
+                _mi = _mi_index_rows(_d.isoformat())
+            except Exception as e:
+                LOG.warn(f"MI_INDEX {_d.isoformat()} 備援查詢失敗：{e}")
+                continue
+            if _mi:
+                LOG.warn(f"快照滯後備援：STOCK_DAY_ALL 停在 {trade_date}，改用 MI_INDEX {_d.isoformat()}（{len(_mi)} 筆）")
+                LOG.stats["details"]["snapshot_fallback"] = {"from": trade_date, "to": _d.isoformat(), "rows": len(_mi)}
+                trade_date = _d.isoformat()
+                twse_raw = _mi
+                break
     _td_compact = str(trade_date).replace("-", "")
     if _latest_hist and _td_compact < _latest_hist:
         LOG.warn(f"stale gate：快照 {trade_date} 舊於既有最新 history {_latest_hist}（來源輪換/殘缺快照），中止 downstream 重建")
