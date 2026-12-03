@@ -1158,7 +1158,7 @@
     { id: 'management_fee', label: '經理費%', fmt: _feeFmt('management_fee') },
     { id: 'custody_fee', label: '保管費%', fmt: _feeFmt('custody_fee') },
     { id: 'total_fee', label: '合計費率%', fmt: _feeFmt('total_fee') },
-    { id: 'fee_type', label: '費率類型', fmt: r => r.fee_type === 'tiered' ? '階梯式' : r.fee_type === 'fixed' ? '固定式' : '待確認' },
+    { id: 'fee_type', label: '費率類型', fmt: r => r.fee_type === 'tiered' ? '階梯式' : r.fee_type === 'fixed' ? '固定式' : r.fee_type === 'range' ? '區間式' : r.fee_type === 'reported' ? '已取得費率(待核對)' : '待確認' },
     { id: 'management_fee_method', label: '經理費計算方式', fmt: _feeMethodFmt('management_fee_method') },
     { id: 'custody_fee_method', label: '保管費計算方式', fmt: _feeMethodFmt('custody_fee_method') },
     { id: 'management_fee_range', label: '經理費率範圍' },
@@ -1211,8 +1211,17 @@
         custodian_bank: feeMeta.custodian || (h && h.custodian) || '',
         fee_source: e.fee_source || feeMeta.fee_source || feeMeta.source || '',
         fee_source_url: e.fee_source_url || feeMeta.source_url || feeMeta.official_url || '',
-        fee_type: e.fee_type || (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' ? 'tiered' : (feeMeta.management_fee != null ? 'fixed' : 'unknown')),
+        fee_type: e.fee_type && e.fee_type !== 'unknown' ? e.fee_type :
+          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' ? 'tiered' :
+            (feeMeta.mgmt_range || feeMeta.cust_range ? 'range' :
+              (typeof feeMeta.management_fee === 'number' || typeof feeMeta.custody_fee === 'number' ? 'reported' : 'unknown'))),
         fee_verified: e.fee_verified || feeMeta.fee_verified || 'pending',
+        management_fee: typeof feeMeta.management_fee === 'number' ? feeMeta.management_fee :
+          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' ? null : e.management_fee),
+        custody_fee: typeof feeMeta.custody_fee === 'number' ? feeMeta.custody_fee :
+          (feeMeta.cust_fee_schedule ? null : e.custody_fee),
+        total_fee: typeof feeMeta.management_fee === 'number' && typeof feeMeta.custody_fee === 'number' ?
+          Number((feeMeta.management_fee + feeMeta.custody_fee).toFixed(6)) : e.total_fee,
         fee_tiers: e.fee_tiers || null,
         management_fee_range: feeMeta.mgmt_range || '',
         custody_fee_range: feeMeta.cust_range || '',
