@@ -46,9 +46,9 @@ class TieredFeeTests(unittest.TestCase):
         self.assertIs(a["fee_verified"], True)
 
         b = compute_fee_fields("00919", 6000, "2026-12-03")
-        self.assertEqual(b["management_fee"], 0.304485)
+        self.assertEqual(b["management_fee"], 0.3)
         self.assertEqual(b["custody_fee"], 0.035)
-        self.assertEqual(b["total_fee"], 0.339485)
+        self.assertEqual(b["total_fee"], 0.335)
         self.assertEqual(b["fee_type"], "fixed")
         self.assertIs(b["fee_verified"], True)
 
@@ -61,9 +61,9 @@ class TieredFeeTests(unittest.TestCase):
         self.assertIs(a["fee_verified"], True)
 
         b = compute_fee_fields("00713", 1003.38, "2026-12-03")
-        self.assertEqual(b["management_fee"], 0.3)
+        self.assertEqual(b["management_fee"], 0.304485)
         self.assertEqual(b["custody_fee"], 0.035)
-        self.assertEqual(b["total_fee"], 0.335)
+        self.assertEqual(b["total_fee"], 0.339485)
         self.assertEqual(b["fee_type"], "tiered")
         self.assertIs(b["fee_verified"], True)
 
