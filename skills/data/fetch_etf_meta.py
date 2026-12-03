@@ -202,6 +202,9 @@ def main():
     # 費率只套用已登錄的個別 ETF 規則；未查證的 ETF 不再套用 0050 級距。
     fetched_fee_date = dt.datetime.now(TZ).strftime("%Y-%m-%d")
     for r in etfs:
+        official_url = pem.official_product_url(r)
+        if official_url:
+            r["official_url"] = official_url
         # 沿用上次資料時，不能把舊 AUM 假標成今天；保留原基準日，沒有舊日期就留 null。
         market_source = provenance.get(r.get("market"))
         fee_asof = fetched_fee_date if market_source in ("auto", "manual") else r.get("fee_asof")
