@@ -42,6 +42,30 @@ def run():
     check("coverage_pct: 分母 None → null", da._pct(100, None) is None)
     check("coverage_pct: 分母 0 → null（不得顯示 0% 或 100%）", da._pct(0, 0) is None)
 
+    # ── 1b. database_audit 逐日母體分離與未知市場首次出現日 ──
+    days = ["2026-01-02", "2026-01-05"]
+    snap_ids = {
+        days[0]: {"S1", "S2", "E1", "E2"},
+        days[1]: {"S1", "S2", "E1", "U1"},
+    }
+    sym_meta = {
+        "S1": {"security_type": "stock"}, "S2": {"security_type": "stock"},
+        "E1": {"security_type": "etf"}, "E2": {"security_type": "etf"},
+        "U1": {"security_type": "UNKNOWN_MARKET"},
+    }
+    stats, incomplete, exp_stk, exp_etf, first_seen = da._snapshot_symbol_coverage(
+        days, snap_ids,
+        {"S1": days[0], "S2": days[0]},
+        {"E1": days[0], "E2": days[0]},
+        {"S1", "S2"}, {"E1", "E2"}, {"U1"}, sym_meta)
+    check("快照覆蓋率：個股與 ETF 分母必須獨立",
+          stats["stock"] == [100.0, 100.0] and stats["etf"] == [100.0, 50.0])
+    check("快照覆蓋率：UNKNOWN_MARKET 不得回溯計入首次出現前日期",
+          stats["all"] == [100.0, 80.0] and first_seen == {"U1": days[1]})
+    check("快照覆蓋率：缺口分類按當日有效母體計算",
+          len(incomplete) == 1 and incomplete[0]["date"] == days[1]
+          and incomplete[0]["expected"] == 5 and incomplete[0]["missing_etf"] == 1)
+
     # ── 2. 快照七情境 ──
     r = snapshot_completeness([mk("2330", "台積電")], "2026-11-27")
     check("情境1: 上市ETF=0 → 整類缺失拒寫", r["blocked"] == ["上市ETF"])
