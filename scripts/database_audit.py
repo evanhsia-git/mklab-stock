@@ -402,15 +402,6 @@ def audit(mode="full"):
                      "source": "TWSE BFIAMU（台股類指數✓實測）/恒生官網/JPX 官網", "status": "open",
                      "retry_count": 0, "last_attempt": None, "resolved_at": None})
 
-    # ── 7. 已知異常待查（00878 權重）──
-    for sym in ("00878",):
-        gaps.append({"dataset": "etf-holdings", "market": "TW", "symbol": sym, "missing_date": None,
-                     "field": "items_weight", "gap_type": "ANOMALY",
-                     "verification_status": "candidate", "priority": "P1",
-                     "source": "國泰投信官網持股頁原始對照", "status": "open",
-                     "retry_count": 0, "last_attempt": None, "resolved_at": None,
-                     "note": "已定案（2026-11-29，ETFINFO+MoneyDJ 交叉驗證）：第 33 列 TX（臺指期貨）的 1602.0 為期貨曝險單位非百分比；前 32 筆股票權重合計 98.01% 正常（前 15 大與 ETFINFO 2026-11-27 完全一致）。期貨列欄位語意＝曝險金額，合計時應排除——非資料錯誤"})
-
     # ── 輸出 ──
     cov_doc = {"schema_version": SCHEMA, "audited_at": NOW, "audit_cutoff": AUDIT_CUTOFF,
                "calendar_source": f"reference/trade-calendar.json（{calendar_status}）",

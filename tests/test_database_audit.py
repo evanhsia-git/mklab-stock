@@ -37,6 +37,10 @@ def run():
     # ── 1. coverage_pct ≤100% 防護 ──
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
     import database_audit as da
+    audit_source = open(os.path.join(ROOT, "scripts", "database_audit.py"), encoding="utf-8").read()
+    check("00878 已確認非異常，不得每次重建 P1 gap",
+          'for sym in ("00878",):' not in audit_source
+          and "已定案（2026-11-29，ETFINFO+MoneyDJ 交叉驗證）" not in audit_source)
     check("coverage_pct: valid>expected 不得超過 100%", da._pct(500, 400) == 100.0)
     check("coverage_pct: 正常比例", da._pct(320, 321) == 99.69)
     check("coverage_pct: 分母 None → null", da._pct(100, None) is None)

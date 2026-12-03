@@ -390,3 +390,30 @@ class TestRealData(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestOfficialRegistryEvents(unittest.TestCase):
+    def test_fucai_3714_cash_reduction_uses_official_ratio_and_refund(self):
+        actions = ca.load_actions(root=ROOT)
+        hits = [a for a in actions if a.get("sym") == "3714"]
+        self.assertEqual(len(hits), 1)
+        action = hits[0]
+        self.assertEqual(action["type"], "capital_reduction")
+        self.assertAlmostEqual(action["ratio"], 0.5420491512, places=10)
+        self.assertAlmostEqual(action["cash_refund"], 4.579508488, places=9)
+        self.assertEqual(action["halt_from"], "2026-11-05")
+        self.assertEqual(action["resume_date"], "2026-11-16")
+        self.assertEqual(action["status"], "done")
+        self.assertIn("542.0491512", action["source_note"])
+
+        rows = [
+            ("20261104", 56.7, 57.0, 55.8, 56.7),
+            ("20261116", 87.4, 89.0, 86.0, 87.4),
+        ]
+        adjusted, applied = ca.adjust_rows("3714", rows, actions)
+        expected = round((56.7 - 4.579508488) / 0.5420491512, 4)
+        self.assertEqual(adjusted[0][4], expected)
+        self.assertEqual(adjusted[1][4], 87.4)
+        self.assertEqual(applied[0]["ratio"], 0.5420491512)
+        self.assertEqual(applied[0]["cash_refund"], 4.579508488)
+
