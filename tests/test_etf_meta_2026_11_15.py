@@ -154,6 +154,26 @@ class TypeHelpers(unittest.TestCase):
             pem.official_product_url(record), "https://www.sinopac.com/etf"
         )
 
+    def test_sitca_distribution_policy_parser(self):
+        html = """
+        <table>
+          <tr><td>1</td><td>AH11</td><td>0050</td><td>元大台灣50</td>
+              <td>98764389</td><td>元大台灣卓越50基金</td>
+              <td>不分級別/分配(半年配)</td></tr>
+          <tr><td>2</td><td>AH21</td><td>006205</td><td>富邦上証</td>
+              <td>26334740</td><td>富邦上証180基金</td>
+              <td>不分級別/不分配</td></tr>
+          <tr><td>3</td><td>AH11</td><td>009804</td><td>聯邦台精彩50</td>
+              <td>00572518</td><td>聯邦台灣精彩50ETF基金</td>
+              <td>不分級別/分配(一年兩次配息)</td></tr>
+        </table>
+        """
+        result = fme.parse_sitca_distribution_html(html)
+        self.assertEqual(result["0050"]["distribution_frequency"], "半年配息")
+        self.assertEqual(result["006205"]["distribution_frequency"], "不配息")
+        self.assertEqual(result["009804"]["distribution_frequency"], "半年配息")
+        self.assertEqual(result["0050"]["distribution_frequency_asof"], "2026-05")
+
     def test_num_safe(self):
         self.assertEqual(fme._n("1,234.5"), 1234.5)
         self.assertEqual(fme._n(7), 7)
