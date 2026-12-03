@@ -53,6 +53,46 @@ FEE_RULES = {
         "fee_source": "臺灣證券交易所 ETF e添富 009808 商品資料（發行投信提供、證交所審閱）",
         "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
         "fee_verified": True,
+    },
+    "00401A": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.60},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.045},
+        ],
+        "fee_source": "摩根投信官方 00401A 基金資料表（2026-03-31）",
+        "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/literature/fact-sheet/tw00000401a1.pdf",
+        "fee_verified": True,
+    },
+    "009818": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.30},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.17},
+        ],
+        "fee_source": "臺灣證券交易所 ETF e添富 009818 商品資料（發行投信提供、證交所審閱）",
+        "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
+        "fee_verified": True,
+    },
+    "00982T": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "unknown",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.80},
+        ],
+        "custody_fee_tiers": [],
+        "fee_source": "臺灣證券交易所 ETF e添富 00982T 新上市 ETF 公告（發行投信提供、證交所審閱）",
+        "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
+        "fee_verified": True,
     }
 }
 
