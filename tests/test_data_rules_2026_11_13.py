@@ -175,6 +175,37 @@ class ValidateSnapshotRules(unittest.TestCase):
         self.assertIn("US_DIV_UNIT", self._codes(dr.validate_snapshot({"stocks": []}, us, None)))
 
 
+class ValidationFalsePositiveRegressions(unittest.TestCase):
+    def _codes(self, issues):
+        return {i["code"] for i in issues}
+
+    def test_official_pe_is_not_compared_with_different_eps_basis(self):
+        st = {"stocks": [{
+            "sym": "3138", "security_type": "stock", "price": 80.3,
+            "eps": 0.01, "pe": 77.96, "pe_src": "official"
+        }]}
+        self.assertNotIn("PE_EPS_MISMATCH", self._codes(dr.validate_snapshot(st)))
+
+    def test_computed_pe_mismatch_remains_visible(self):
+        st = {"stocks": [{
+            "sym": "3024", "security_type": "stock", "price": 11.7,
+            "eps": 0.1, "pe": 195, "pe_src": "computed"
+        }]}
+        self.assertIn("PE_EPS_MISMATCH", self._codes(dr.validate_snapshot(st)))
+
+    def test_etf_issuer_uses_authoritative_etf_meta(self):
+        st = {"stocks": [{
+            "sym": "00878", "security_type": "etf", "is_etf": True
+        }]}
+        meta = {"etfs": [{"sym": "00878", "issuer": "國泰證券投資信託股份有限公司"}]}
+        self.assertNotIn("ETF_ISSUER_MISSING",
+                         self._codes(dr.validate_snapshot(st, None, None, None, meta)))
+
+    def test_etf_issuer_still_warns_when_all_sources_missing(self):
+        st = {"stocks": [{"sym": "00878", "security_type": "etf", "is_etf": True}]}
+        self.assertIn("ETF_ISSUER_MISSING", self._codes(dr.validate_snapshot(st)))
+
+
 class RealSnapshotRegression(unittest.TestCase):
     """用 repo 內真實快照驗證：修正前一定有錯；套用確定性修正後，美股單位錯誤必須消失。
 

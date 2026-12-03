@@ -286,7 +286,7 @@ jobs:
       - name: ETF QA 稽核（Phase 4，唯讀不改資料）
         if: contains(env.RAN_TASKS, 'tw-etf-qa')
         run: |
-          python -c "import json,sys; sys.path.insert(0,'skills/data'); from data_rules import validate_snapshot; iss=[i for i in validate_snapshot(json.load(open('data/stocks.json',encoding='utf-8')),None,None,json.load(open('data/etf-holdings.json',encoding='utf-8'))) if i['code'].startswith('ETF_')]; print(f'ETF 品質規則 issues: {len(iss)}'); sys.exit(1 if any(i['level']=='ERROR' for i in iss) else 0)"
+          python -c "import json,sys; sys.path.insert(0,'skills/data'); from data_rules import validate_snapshot; iss=[i for i in validate_snapshot(json.load(open('data/stocks.json',encoding='utf-8')),None,None,json.load(open('data/etf-holdings.json',encoding='utf-8')),json.load(open('data/etf-meta.json',encoding='utf-8'))) if i['code'].startswith('ETF_')]; print(f'ETF 品質規則 issues: {len(iss)}'); sys.exit(1 if any(i['level']=='ERROR' for i in iss) else 0)"
           python scripts/update_state.py record tw-etf-qa --status succeeded
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         if: env.RAN_TASKS != ''

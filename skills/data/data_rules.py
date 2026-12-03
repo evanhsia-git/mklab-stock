@@ -528,7 +528,8 @@ def sanitize_etf_holdings_doc(doc: Dict[str, Any]) -> List[str]:
 # ---------- 快照驗證（供 qa_gate 與測試共用） ----------
 def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[str, Any]] = None,
                       us_etfs_doc: Optional[Dict[str, Any]] = None,
-                      etf_holdings_doc: Optional[Dict[str, Any]] = None) -> List[Dict[str, str]]:
+                      etf_holdings_doc: Optional[Dict[str, Any]] = None,
+                      etf_meta_doc: Optional[Dict[str, Any]] = None) -> List[Dict[str, str]]:
     """回傳 issues：[{level: ERROR|WARNING, code, msg}]。
     ERROR 會阻擋發布（qa_gate），WARNING 只提醒。"""
     issues: List[Dict[str, str]] = []
@@ -552,7 +553,9 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
         add("ERROR", "NEG_EPS_PE", f"EPS≤0 卻有 PE：{len(neg_pe)} 檔，例 {neg_pe[:5]}")
 
     # 3. PE 與 價/EPS 不一致（僅提醒，因 PE 與 EPS 期間基準可能不同）
-    mism = [s["sym"] for s in stocks if pe_eps_mismatch(s.get("pe"), s.get("price"), s.get("eps"))]
+    mism = [s["sym"] for s in stocks
+            if s.get("pe_src") != "official"
+            and pe_eps_mismatch(s.get("pe"), s.get("price"), s.get("eps"))]
     if mism:
         add("WARNING", "PE_EPS_MISMATCH",
             f"PE 與 價/EPS 偏差超過 {int(PE_EPS_TOLERANCE*100)}%：{len(mism)} 檔，需確認期間基準")
@@ -779,10 +782,15 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
                   if s.get("listing_date") and len(str(s["listing_date"]).split("-")) != 3]
         if ld_bad:
             add("ERROR", "ETF_LISTING_DATE_FORMAT", f"listing_date 格式錯誤：{len(ld_bad)} 檔，例 {ld_bad[:5]}")
-        # 9-8 缺發行商名稱
-        miss_iss = sum(1 for s in etfs if not s.get("issuer"))
+        # 9-8 缺發行商名稱：issuer 權威欄位在 etf-meta.json；stocks.json 不重複存放。
+        meta_issuer = {
+            e.get("sym"): e.get("issuer")
+            for e in ((etf_meta_doc or {}).get("etfs") or [])
+            if isinstance(e, dict) and e.get("sym") and e.get("issuer")
+        }
+        miss_iss = sum(1 for s in etfs if not (s.get("issuer") or meta_issuer.get(s.get("sym"))))
         if miss_iss:
-            add("WARNING", "ETF_ISSUER_MISSING", f"{miss_iss} 筆 ETF 缺少發行商名稱")
+            add("WARNING", "ETF_ISSUER_MISSING", f"{miss_iss} 筆 ETF 缺少發行商名稱（stocks.json＋etf-meta.json）")
         # 9-10 數值欄位型別合規
         type_bad = []
         for s in etfs:
