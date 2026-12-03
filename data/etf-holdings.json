@@ -56098,7 +56098,6 @@
         "management_fee": 0.8,
         "custody_fee": null,
         "mgmt_range": null,
-        "cust_range": "0.14~0.18%",
         "establish_date": "2025-12-16",
         "fund_manager": "詹佳峰",
         "bloomberg": "00982T TT Equity",
