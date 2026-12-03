@@ -73,7 +73,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-stock'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *'))
+      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '30 22 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -105,6 +105,12 @@ jobs:
             add tw-stock-daily
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
             [[ "$DOW" == "6" ]] && add tw-stock-roe
+          elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
+            # 跨市場自癒（2026-12-02 事故）：台股晚班抓不到（TWSE 當日資料延遲提供）＋
+            # 21:00 自癒班遭 GitHub schedule 靜默時，台股缺口要等次日 17:30 才補（空窗 24h）。
+            # 美股班（台北 06:30）due-gate 補檢台股：資料落後才補抓（休市日不誤觸），
+            # 把台股缺口最遲補齊時間從次日 17:30 提前到 06:30。QA 照跑、stale 防護照舊。
+            ckd tw-stock-daily; ckd tw-stock-roe; ckd tw-stock-fundamentals
           elif [[ "$SCHED" == "0 13 * * *" ]]; then
             ckd tw-stock-daily; ckd tw-stock-roe; ckd tw-stock-fundamentals
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
@@ -199,7 +205,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-etf'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *'))
+      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '30 22 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -231,6 +237,9 @@ jobs:
             [[ "$DOW" == "1" ]] && add tw-etf-qa
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
             [[ "$DOW" == "7" ]] && add tw-etf-meta
+          elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
+            # 跨市場自癒（2026-12-02 事故）：同 tw-stock——美股班補檢台股 ETF 每日淨值。
+            ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
           elif [[ "$SCHED" == "0 13 * * *" ]]; then
             ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
