@@ -93,6 +93,14 @@ def compute_fee_fields(sym, aum_100m, fee_asof=None):
         if management_fee is not None and custody_fee is not None
         else None
     )
+    basis_aum = None
+    if aum_100m is not None:
+        try:
+            basis_value = Decimal(str(aum_100m))
+            if basis_value.is_finite() and basis_value > 0:
+                basis_aum = float(basis_value)
+        except (InvalidOperation, TypeError, ValueError):
+            pass
     return {
         "management_fee": management_fee,
         "custody_fee": custody_fee,
@@ -104,9 +112,7 @@ def compute_fee_fields(sym, aum_100m, fee_asof=None):
             "management_fee": rule["management_fee_tiers"],
             "custody_fee": rule["custody_fee_tiers"],
         },
-        "fee_calculation_basis_aum_100m": (
-            float(aum_100m) if aum_100m is not None else None
-        ),
+        "fee_calculation_basis_aum_100m": basis_aum,
         "fee_asof": fee_asof,
         "fee_source": rule["fee_source"],
         "fee_source_url": rule["fee_source_url"],
