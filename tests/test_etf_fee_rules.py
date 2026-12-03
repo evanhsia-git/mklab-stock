@@ -18,7 +18,7 @@ class TieredFeeTests(unittest.TestCase):
         self.assertEqual(fields["custody_fee"], 0.027052)
         self.assertEqual(fields["total_fee"], 0.095524)
         self.assertEqual(fields["fee_type"], "tiered")
-        self.assertEqual(fields["fee_verified"], "pending")
+        self.assertIs(fields["fee_verified"], True)
         self.assertEqual(fields["fee_calculation_basis_aum_100m"], 24361.001)
 
     def test_0050_thresholds_are_marginal(self):
@@ -28,6 +28,14 @@ class TieredFeeTests(unittest.TestCase):
         self.assertEqual(mgmt_above, 0.11)
         mgmt_10000 = compute_fee_fields("0050", 10000)["management_fee"]
         self.assertEqual(mgmt_10000, 0.095)
+
+    def test_009808_official_tiered_rule(self):
+        fields = compute_fee_fields("009808", 10, "2026-12-03")
+        self.assertEqual(fields["management_fee"], 0.15)
+        self.assertEqual(fields["custody_fee"], 0.035)
+        self.assertEqual(fields["total_fee"], 0.185)
+        self.assertEqual(fields["fee_type"], "tiered")
+        self.assertIs(fields["fee_verified"], True)
 
     def test_unknown_etf_does_not_inherit_0050_rule(self):
         fields = compute_fee_fields("0056", 24361.001)
