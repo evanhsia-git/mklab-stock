@@ -19,6 +19,38 @@ YUANTA_0050_URL = (
 # min_aum_100m 含下限；max_aum_100m 為不含上限；None 代表無上限。
 # 例如 1,000 億含以下 = [0, 1,000)，逾 1,000 億至 5,000 億含 = [1,000, 5,000]。
 FEE_RULES = {
+    "0056": {
+        "fee_type": "tiered",
+        "management_fee_method": "marginal_cumulative",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.40},
+            {"min_aum_100m": 100, "max_aum_100m": 300, "rate_pct": 0.34},
+            {"min_aum_100m": 300, "max_aum_100m": None, "rate_pct": 0.30},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
+        ],
+        "fee_source": "元大投信官方 0056 月報（2025-10-31）；管理費級距、保管費與保管銀行",
+        "fee_source_url": "https://www.yuantafunds.com/fund/download/1084%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
+        "fee_verified": True,
+    },
+    "00713": {
+        "fee_type": "tiered",
+        "management_fee_method": "marginal_cumulative",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 20, "rate_pct": 0.45},
+            {"min_aum_100m": 20, "max_aum_100m": 50, "rate_pct": 0.35},
+            {"min_aum_100m": 50, "max_aum_100m": None, "rate_pct": 0.30},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
+        ],
+        "fee_source": "元大投信官方 00713 月報（2026-04-30）；管理費級距、保管費與保管銀行",
+        "fee_source_url": "https://www.yuantafunds.com/fund/download/1164%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E4%BD%8E%E6%B3%A2%E5%8B%95ETF%E8%AD%89%E5%88%B8%E6%8A%95%E8%B3%87%E4%BF%A1%E8%A8%97%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
+        "fee_verified": True,
+    },
     "0050": {
         "fee_type": "tiered",
         "management_fee_method": "marginal_cumulative",
