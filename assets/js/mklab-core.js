@@ -1226,6 +1226,9 @@
         fee_source: e.fee_source || feeMeta.fee_source || feeMeta.source || '',
         fee_source_url: e.fee_source_url || feeMeta.source_url || feeMeta.official_url || '',
         fee_type: e.fee_type && e.fee_type !== 'unknown' ? e.fee_type :
+          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' ? 'tiered' :
+            (feeMeta.mgmt_range || feeMeta.cust_range ? 'range' :
+              (typeof feeMeta.management_fee === 'number' || typeof feeMeta.custody_fee === 'number' ? 'reported' : 'unknown'))),
         fee_verified: e.fee_verified || feeMeta.fee_verified || 'pending',
         management_fee: typeof feeMeta.management_fee === 'number' ? feeMeta.management_fee :
           (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' || feeMeta.mgmt_range ? null : e.management_fee),
