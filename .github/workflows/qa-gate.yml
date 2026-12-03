@@ -28,6 +28,7 @@ on:
       - '**.json'
       - '**.js'
       - '**.css'
+      - '.github/workflows/**'
 
 concurrency:
   group: qa-gate-${{ github.event.pull_request.number || github.ref }}
