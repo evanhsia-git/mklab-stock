@@ -44,11 +44,15 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
                     raise mod.AdapterError("fixture failure")
                 return "2026-12-03", [["2330", "台積電", 60.0, 100]], {"n": 1}
             out = io.StringIO()
-            with patch.object(mod, "ROOT", root), patch.object(mod, "HOLDINGS_PATH", hp), \\
-                 patch.object(mod._dr, "select_etf_holding_targets", return_value=(targets, [])), \\
-                 patch.dict(mod.FETCHERS, {"MONEYDJ_TOP10": fake_fetch, "NOMURA": fake_fetch}), \\
-                 patch.object(mod.time, "sleep"), patch.object(sys, "argv", ["fetch_etf_holdings_active.py"]), \\
-                 patch("sys.stdout", out):
+            with (
+                patch.object(mod, "ROOT", root),
+                patch.object(mod, "HOLDINGS_PATH", hp),
+                patch.object(mod._dr, "select_etf_holding_targets", return_value=(targets, [])),
+                patch.dict(mod.FETCHERS, {"MONEYDJ_TOP10": fake_fetch, "NOMURA": fake_fetch}),
+                patch.object(mod.time, "sleep"),
+                patch.object(sys, "argv", ["fetch_etf_holdings_active.py"]),
+                patch("sys.stdout", out),
+            ):
                 rc = mod.main()
             line = next(x[len("RESULT_JSON="):] for x in out.getvalue().splitlines()
                         if x.startswith("RESULT_JSON="))
