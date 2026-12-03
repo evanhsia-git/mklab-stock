@@ -183,6 +183,16 @@ def _fetch_one_etf(yf, sym):
                         _log(f"ℹ️ {sym} info 價格等於淨值，改用日 K 收盤 {price}")
             except Exception as e:
                 _log(f"⚠️ {sym} 日 K 收盤備援失敗：{e}")
+        # 2026-12-03 第三層（daily-update run 46934548123 P0）：VGSH 等債券 ETF 在盤中／
+        # iNAV 換算時段，連 5 日日 K 的 Close 也與 navPrice 位元級相同（Yahoo 對低流動性
+        # 債券 ETF 的歷史價即 NAV；且盤中日「最後收盤」與最新 NAV 天然同值）→ 日 K 備援
+        # 無效。此時所有可得的價格欄位都是淨值，沒有有效市價 → price=None（資料誠信：
+        # 不得用淨值冒充市價；缺值就讓它缺，前端顯示「—」），nav 欄保留供參考。
+        # QA 端由 data_rules.validate_snapshot 的 US_ETF_NO_PRICE（WARNING）提供可見性。
+        if price is not None and info.get("navPrice") is not None \
+                and abs(float(price) - float(info["navPrice"])) < 1e-9:
+            _log(f"⚠️ {sym} 日 K 收盤亦等於淨值（來源無有效市價），price 改為 None")
+            price = None
         chg = None
         if price is not None and prev_close:
             chg = round((price - prev_close) / prev_close * 100, 2)

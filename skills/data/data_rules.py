@@ -685,6 +685,13 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
         if nav_eq:
             add("ERROR", "US_ETF_PRICE_IS_NAV",
                 f"美股 ETF 的 price 等於淨值（取到 navPrice 而非市價）：{len(nav_eq)} 檔，例 {nav_eq[:5]}")
+        # 2026-12-03（run 46934548123 P0）：fetch 端第三層防護會把「所有價格欄位皆為 NAV」
+        # 的標的 price 設為 None（資料誠信：不得用淨值冒充市價）→ 必須可見，否則標的無聲消失。
+        nav_only = [e["sym"] for e in ue
+                    if not _is_num(e.get("price")) and _is_num(e.get("nav"))]
+        if nav_only:
+            add("WARNING", "US_ETF_NO_PRICE",
+                f"美股 ETF 無有效市價（來源僅 NAV，price=null 保留 nav 供參考）：{len(nav_only)} 檔，例 {nav_only[:5]}")
 
     # 8. 市值與「收盤 × 已發行股數」不一致（2026-11-13 事故：用 股本÷10 推股數，
     #    對面額非 10 元／無面額的 32 檔算錯，最嚴重差 20 倍）。只在兩邊都有值時判斷。

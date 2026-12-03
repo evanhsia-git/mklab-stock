@@ -46,7 +46,7 @@ def reject_constant(value):
 # 報告自報的 required_checks 僅資訊性，且必須與此契約一致（防縮減宣告）。
 _CONTRACT = {
     "schema_version": "2.0",
-    "expected_checks_total": 73,  # 3B-0 補強 +1（Manifest 統計規則）＋3B-2A +1（append_prices.py 語法+import 兩項）＋3B-2B-3 +1（年度 JSON OHLC 邏輯）
+    "expected_checks_total": 74,  # 3B-0 補強 +1（Manifest 統計規則）＋3B-2A +1（append_prices.py 語法+import 兩項）＋3B-2B-3 +1（年度 JSON OHLC 邏輯）＋3B-2B-4 P0 +1（美股 ETF NAV-only 可見性）
     "conditional_check_slack": 3,
     "required_checks": [
         "股票代號唯一",
