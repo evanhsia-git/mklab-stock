@@ -19,8 +19,10 @@
 
 用法：/root/venvs/quant/bin/python3 skills/data/fetch_etf_holdings_active.py [--only SYM,SYM] [--dry-run]
 """
+import csv
 import datetime as dt
 import html
+import io
 import json
 import math
 import re
@@ -717,18 +719,111 @@ def fetch_megafunds(code, name):
     return data_date, validate_holdings(holdings, code), {}
 
 
+BLACKROCK_PRODUCTS = {
+    "009834": ("354408", "貝萊德iShares安碩世界黃金ETF"),
+    "009835": ("354409", "貝萊德iShares安碩世界礦業ETF"),
+}
+
+
+def fetch_blackrock(code, name):
+    """貝萊德官方產品頁 + 官方 holdings CSV；頁面投資標的數/日期用來驗證 CSV 完整性。"""
+    product_id, _ = BLACKROCK_PRODUCTS[code]
+    slug = "world-gold-etf" if code == "009834" else "world-mining-etf"
+    page_url = f"https://www.blackrock.com/tw/products/{product_id}/blackrock-ishares-{slug}"
+    page = html.unescape(_get(page_url).text)
+    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+    marker = plain.find("投資標的數")
+    if marker < 0:
+        raise AdapterError(f"blackrock {code}: 產品頁找不到投資標的數")
+    segment = plain[marker:marker + 500]
+    date_match = re.search(r"截至\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日", segment)
+    count_match = re.search(r"投資標的數\s*截至\s*\d{4}年\s*\d{1,2}月\s*\d{1,2}日\s*(\d+)", segment)
+    if not date_match or not count_match:
+        raise AdapterError(f"blackrock {code}: 無法確認持股基準日或總檔數")
+    data_date = f"{date_match.group(1)}-{int(date_match.group(2)):02d}-{int(date_match.group(3)):02d}"
+    expected_count = int(count_match.group(1))
+
+    csv_url = (f"https://www.blackrock.com/tw/products/{product_id}/fund/"
+               f"1480664180144.ajax?dataType=fund&fileName={code}_holdings&fileType=csv")
+    response = _get(csv_url, headers={"Referer": page_url})
+    raw = response.text.lstrip("\ufeff")
+    lines = raw.splitlines()
+    header_index = next((i for i, line in enumerate(lines)
+                         if "ticker" in line.lower() and "weight" in line.lower()), None)
+    if header_index is None:
+        raise AdapterError(f"blackrock {code}: CSV 找不到 Ticker/Weight 標頭")
+    reader = csv.DictReader(io.StringIO("\n".join(lines[header_index:])))
+    holdings = []
+    for row in reader:
+        if not row:
+            continue
+        ticker = next((str(v or "").strip() for k, v in row.items()
+                       if k and "ticker" in k.lower()), "")
+        holding_name = next((str(v or "").strip() for k, v in row.items()
+                             if k and k.strip().lower() in ("name", "holding name")), "")
+        weight_raw = next((v for k, v in row.items() if k and "weight" in k.lower()), None)
+        shares_raw = next((v for k, v in row.items() if k and "shares" in k.lower()), None)
+        weight = to_num(str(weight_raw or "").replace("%", ""))
+        shares = to_num(shares_raw)
+        if not ticker or weight is None:
+            continue
+        holdings.append((ticker, holding_name or ticker, weight,
+                         None if shares is None else int(shares)))
+    if len(holdings) != expected_count:
+        raise AdapterError(
+            f"blackrock {code}: CSV {len(holdings)} 檔，產品頁標示 {expected_count} 檔；拒絕寫入不完整資料")
+    return data_date, validate_holdings(holdings, code), {
+        "n": expected_count,
+        "source_note": "貝萊德官方產品頁 holdings CSV；完整檔數與基準日已對照產品頁",
+    }
+
+
+def fetch_moneydj_top10(code, name):
+    """MoneyDJ 第三方前十大持股；不推定完整持股數，n 必須保留 null。"""
+    url = f"https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid={code.lower()}.tw&topc="
+    page = html.unescape(_get(url).text)
+    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+    date_match = re.search(r"資料日期\s*[：:]\s*(\d{4})/(\d{1,2})/(\d{1,2})", plain)
+    if not date_match:
+        raise AdapterError(f"moneydj {code}: 找不到持股資料日期")
+    data_date = f"{date_match.group(1)}-{int(date_match.group(2)):02d}-{int(date_match.group(3)):02d}"
+    holdings = []
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", page, flags=re.I | re.S):
+        cells = [html.unescape(re.sub(r"<[^>]+>", "", c)).strip()
+                 for c in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr, flags=re.I | re.S)]
+        if len(cells) < 3:
+            continue
+        code_match = re.search(r"\(([0-9A-Z.]+)\)", cells[0], flags=re.I)
+        weight = to_num(cells[1].replace("%", ""))
+        shares = to_num(cells[2])
+        if not code_match or weight is None:
+            continue
+        ticker = code_match.group(1).upper().split(".")[0]
+        holding_name = re.sub(r"\([^)]*\)", "", cells[0]).strip()
+        holdings.append((ticker, holding_name or ticker, weight,
+                         None if shares is None else int(shares)))
+    if not holdings:
+        raise AdapterError(f"moneydj {code}: 前十大持股解析為空")
+    return data_date, validate_holdings(holdings, code), {
+        "n": None,
+        "source_note": "MoneyDJ 第三方來源僅揭露前十大；完整持股總數未知，n 保留 null",
+    }
+
+
 FETCHERS = {
     "ESUN": fetch_esun, "FUHHWA": fetch_fuhhwa, "PRESIDENT": fetch_president,
     "CAPITAL": fetch_capital, "ALLIANZ": fetch_allianz, "CTBC": fetch_ctbc,
     "NOMURA": fetch_nomura, "TAISHIN": fetch_taishin, "KGI": fetch_kgi,
     "SINOPAC": fetch_sinopac, "AB": fetch_ab, "FIRSTSEC": fetch_firstsec,
     "JPMORGAN": fetch_jpmorgan, "MEGAFUNDS": fetch_megafunds, "FUBON": fetch_fubon,
+    "BLACKROCK": fetch_blackrock, "MONEYDJ_TOP10": fetch_moneydj_top10,
 }
 # 主動式 ETF 發行商 → fetcher（issuer 名正規化後的前綴）
 ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT"), ("群益", "CAPITAL"),
                  ("安聯", "ALLIANZ"), ("中信", "CTBC"), ("野村", "NOMURA"), ("台新", "TAISHIN"),
                  ("凱基", "KGI"), ("永豐", "SINOPAC"), ("聯博", "AB"), ("第一金", "FIRSTSEC"),
-                 ("摩根", "JPMORGAN"), ("兆豐", "MEGAFUNDS"), ("富邦", "FUBON")]
+                 ("摩根", "JPMORGAN"), ("兆豐", "MEGAFUNDS"), ("富邦", "FUBON"),
+                  ("貝萊德", "BLACKROCK"), ("施羅德", "MONEYDJ_TOP10")]
 ACTIVE_CODE_RE = re.compile(r"^00\d{3}A$")
 
 
@@ -758,8 +853,12 @@ def main():
                 raise AdapterError(f"來源基準日 {data_date} 較現有 {prev_asof} 舊，不覆蓋")
             if not dry:
                 new_e = dict(e)
-                new_e.update({"n": len(items), "src": src, "asof": data_date,
+                new_e.update({"n": meta.get("n", len(items)), "src": src, "asof": data_date,
                               "items": items, "n_listed": len(items), "issuer": e.get("issuer")})
+                if meta.get("source_note"):
+                    new_e["source_note"] = meta["source_note"]
+                else:
+                    new_e.pop("source_note", None)
                 for k in ("scale", "units", "nav_per_unit", "holders"):
                     if meta.get(k) is not None:
                         new_e[k] = meta[k]

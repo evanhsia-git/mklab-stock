@@ -60,8 +60,10 @@ jobs:
           python3 tests/test_etf_nav.py
           python3 tests/test_etf_meta_2026_11_15.py
           python3 -m json.tool data/schema/etf.schema.json > /dev/null
-      - name: 持股單位與估值測試（P0-4）
-        run: node tests/test_portfolio_units.js
+      - name: ETF 持股來源解析與持股單位/估值測試
+        run: |
+          python3 tests/test_etf_holdings_active.py
+          node tests/test_portfolio_units.js
       - name: 市場寬度測試（P0-5）
         run: node tests/test_breadth.js
       - name: Screener 欄位勾選器測試
