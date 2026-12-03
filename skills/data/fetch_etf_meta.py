@@ -23,8 +23,10 @@
 import datetime as dt
 import json
 import os
+import re
 import sys
 import urllib.request
+from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parse_etf_meta as pem  # noqa: E402  重用既有 CSV 解析器（單一解析來源）
@@ -43,6 +45,9 @@ UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/1
 TWSE_CSV_URL = "https://wwwc.twse.com.tw/zh/ETFortune/etfExcel"
 TPEX_API_URL = "https://info.tpex.org.tw/api/etfFilter"
 TPEX_API_REFERER = "https://info.tpex.org.tw/ETF/zh/filter.html"
+# SITCA 官方 ETF 月資料，包含「不分配／月配／季配／半年配／年配」政策欄位。
+SITCA_ETF_STATEMENT_URL = "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605"
+SITCA_ETF_STATEMENT_ASOF = "2026-05"
 
 MIN_KEEP_RATIO = 0.8  # 新結果 < 上次 80% → 視為異常
 
@@ -55,6 +60,93 @@ def http_get(url, referer=None, timeout=60):
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as f:
         return f.read()
+
+
+class _SITCATableParser(HTMLParser):
+    """抽取 SITCA ETF statement HTML table 的 td/th 文字。"""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows = []
+        self._row = None
+        self._cell = None
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        if tag == "tr":
+            self._row = []
+        elif tag in ("td", "th") and self._row is not None:
+            self._cell = []
+
+    def handle_data(self, data):
+        if self._cell is not None:
+            self._cell.append(data)
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag in ("td", "th") and self._cell is not None and self._row is not None:
+            self._row.append(" ".join("".join(self._cell).split()))
+            self._cell = None
+        elif tag == "tr" and self._row is not None:
+            if self._row:
+                self.rows.append(self._row)
+            self._row = None
+            self._cell = None
+
+
+def _normalize_sitca_distribution(policy):
+    raw = " ".join(str(policy or "").split())
+    if "不分配" in raw:
+        return "不配息"
+    if "半年配" in raw or "一年兩次配息" in raw:
+        return "半年配息"
+    if "月配" in raw:
+        return "月配息"
+    if "季配" in raw:
+        return "季配息"
+    if "年配" in raw:
+        return "年配息"
+    if "其他" in raw:
+        return "其他（官方未分類）"
+    return None
+
+
+def parse_sitca_distribution_html(html_text):
+    """SITCA 官方月資料 HTML → {ETF代號: 配息政策 metadata}。"""
+    parser = _SITCATableParser()
+    parser.feed(str(html_text or ""))
+    out = {}
+    for row in parser.rows:
+        if len(row) < 7 or not row[0].isdigit():
+            continue
+        sym = str(row[2] or "").strip().upper()
+        if not pem._is_code(sym):
+            continue
+        policy = row[6]
+        frequency = _normalize_sitca_distribution(policy)
+        if frequency is None:
+            continue
+        out[sym] = {
+            "distribution_frequency": frequency,
+            "distribution_policy_raw": policy,
+            "distribution_frequency_source_url": SITCA_ETF_STATEMENT_URL,
+            "distribution_frequency_asof": SITCA_ETF_STATEMENT_ASOF,
+        }
+    return out
+
+
+def fetch_sitca_distribution():
+    """抓取 SITCA 官方 ETF 配息政策；資料量異常時 fail-open 由呼叫端保留舊資料。"""
+    body = http_get(
+        SITCA_ETF_STATEMENT_URL,
+        referer="https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement.aspx",
+        timeout=60,
+    )
+    html_text = body.decode("utf-8-sig", "replace")
+    result = parse_sitca_distribution_html(html_text)
+    if len(result) < 250:
+        raise ValueError(f"SITCA ETF 配息政策筆數異常：{len(result)}")
+    return result
 
 
 def _n(v):
@@ -201,6 +293,17 @@ def main():
     etfs = [r for r in (twse + tpex) if not str(r.get("sym", "")).endswith("U")]
     # 保留上次人工核實的配息、保管銀行與投信個別商品頁；TPEx 優先採用官方 API 最新 issuerLink。
     prev_by_sym = {x.get("sym"): x for x in prev_etfs if x.get("sym")}
+    try:
+        sitca_distribution = fetch_sitca_distribution()
+        sitca_matched = 0
+        for r in etfs:
+            official_policy = sitca_distribution.get(r.get("sym"))
+            if official_policy and not r.get("distribution_frequency"):
+                r.update(official_policy)
+                sitca_matched += 1
+        notes.append(f"SITCA 官方配息政策 {len(sitca_distribution)} 檔，與本站 ETF 清單匹配並補入 {sitca_matched} 檔（資料基準 {SITCA_ETF_STATEMENT_ASOF}）")
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"SITCA 配息政策來源暫不可用，沿用既有 metadata（{e}）")
     fetched_fee_date = dt.datetime.now(TZ).strftime("%Y-%m-%d")
     for r in etfs:
         pem.merge_existing_metadata(r, prev_by_sym.get(r.get("sym")))
