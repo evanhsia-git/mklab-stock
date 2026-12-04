@@ -759,15 +759,6 @@
       "shares_stock": 170833683,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
-    "00677U": {
-      "name": "期富邦VIX",
-      "full_name": "富邦標普500波動率短期期貨ER指數股票型期貨信託基金",
-      "market": "TWSE",
-      "shares": 1486708,
-      "unit": "張",
-      "shares_stock": 1486708000,
-      "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
-    },
     "00678": {
       "name": "群益那斯達克生技",
       "full_name": "群益那斯達克生技證券投資信託基金",

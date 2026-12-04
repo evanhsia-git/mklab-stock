@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import data_rules  # noqa: E402
+import scope_rules  # noqa: E402
 
 TARGETS = {
     "stocks": os.path.join(ROOT, "data", "stocks.json"),
@@ -31,6 +32,7 @@ TARGETS = {
 DATA = os.path.join(ROOT, "data")
 ETf_CLASSIFIED = os.path.join(DATA, "etf-classified.json")
 ETF_META = os.path.join(DATA, "etf-meta.json")
+ETF_SUPPLEMENT = os.path.join(DATA, "etf-supplement.json")
 CORPORATE_ACTIONS = os.path.join(DATA, "corporate-actions.json")
 KLINE_DIR = os.path.join(DATA, "kline")
 
@@ -70,11 +72,20 @@ def restore_missing_etfs(doc, notes):
     stocks = doc.get("stocks") or []
     have = {s.get("sym") for s in stocks}
     cls = _load(ETf_CLASSIFIED, {}) or {}
-    meta = {e["sym"]: e for e in (_load(ETF_META, {}) or {}).get("etfs", [])}
+    official = _load(ETF_META, {}) or {}
+    supplement = _load(ETF_SUPPLEMENT, {}) or {}
+    cls_entries = cls.get("etfs", []) if isinstance(cls, dict) else []
+    meta_entries = official.get("etfs", []) if isinstance(official, dict) else []
+    supplement_entries = supplement.get("etfs", []) if isinstance(supplement, dict) else []
+    # 只從 supplement 額外恢復本次明確核准的六檔期貨 ETF；其他補充標的維持既有流程。
+    futures_entries = [e for e in supplement_entries
+                       if e.get("sym") in scope_rules.FUTURES_ETF_SYMBOLS]
+    entries = {e["sym"]: e for e in cls_entries + futures_entries if e.get("sym")}
+    meta = {e["sym"]: e for e in meta_entries + futures_entries if e.get("sym")}
     added = []
-    for e in cls.get("etfs", []):
+    for e in entries.values():
         sym = e.get("sym")
-        if not sym or sym in have:
+        if not sym or sym in have or not scope_rules.in_scope(sym):
             continue
         m = meta.get(sym) or {}
         last_date, last_close = _last_bar(sym)
@@ -173,6 +184,12 @@ def main(dry_run=False):
             restore_missing_etfs(doc, doc_notes)
             apply_corporate_actions(doc, doc_notes)
             notes = []
+            before_scope = len(doc.get("stocks", []))
+            doc["stocks"] = [rec for rec in doc.get("stocks", [])
+                             if scope_rules.in_scope(rec.get("sym"))]
+            removed_scope = before_scope - len(doc["stocks"])
+            if removed_scope:
+                doc_notes.append(f"移除範圍外證券 {removed_scope} 檔（依 scope_rules.in_scope）")
             for rec in doc.get("stocks", []):
                 n = data_rules.sanitize_stock_record(rec)
                 if n:

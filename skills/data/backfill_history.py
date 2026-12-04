@@ -28,6 +28,8 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, HERE)
+import scope_rules  # noqa: E402
 UA = {"User-Agent": "mklab-stock/1.0 (backfill)"}
 
 
@@ -99,6 +101,30 @@ def load_json(path, default):
         return default
 
 
+def build_symbol_universe(stocks_doc, supplement_doc=None):
+    """建立回補母體：站內有效標的 + 明確核實的六檔期貨 ETF。
+
+    六檔不可依賴 stocks.json 先有資料才可回補，否則形成「沒有現值就不能回補、
+    沒有回補就永遠沒有現值」的循環依賴。
+    """
+    symbols_meta = {}
+    for rec in (stocks_doc or {}).get("stocks", []):
+        sym = str(rec.get("sym") or "").strip().upper()
+        if sym and scope_rules.in_scope(sym):
+            symbols_meta[sym] = rec
+    if supplement_doc is None:
+        supplement_doc = load_json(os.path.join(DATA, "etf-supplement.json"), {}) or {}
+    entries = supplement_doc.get("etfs", []) if isinstance(supplement_doc, dict) else []
+    for rec in entries:
+        sym = str(rec.get("sym") or "").strip().upper()
+        if sym in scope_rules.FUTURES_ETF_SYMBOLS:
+            symbols_meta.setdefault(sym, {
+                "sym": sym, "name": rec.get("name"), "market": rec.get("market", "TWSE"),
+                "source": "TWSE", "ind": None,
+            })
+    return symbols_meta
+
+
 def atomic_write(path, doc):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -115,6 +141,8 @@ def merge_snapshot(target_date, records, symbols_meta):
         existing = {r.get("stock_id"): r for r in doc["stocks"] if r.get("stock_id")}
     added, kept, skipped_suspended = 0, 0, 0
     for sym, rec in records.items():
+        if not scope_rules.in_scope(sym):
+            continue
         if sym in existing:
             kept += 1
             continue  # 既有有效紀錄不覆蓋（idempotent）
@@ -197,7 +225,7 @@ def main(argv=None):
     target = args.date
     ym = target.replace("-", "")[:6]
     stocks_doc = load_json(os.path.join(DATA, "stocks.json"), {}) or {}
-    symbols_meta = {s.get("sym"): s for s in stocks_doc.get("stocks", [])}
+    symbols_meta = build_symbol_universe(stocks_doc)
     universe = sorted(symbols_meta.keys())
     if args.symbols:
         want = {x.strip() for x in args.symbols.split(",") if x.strip()}

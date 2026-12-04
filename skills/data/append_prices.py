@@ -43,6 +43,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(BASE, "skills", "data"))
 from schema_validator import validate, load_schema, sha256_file, check_manifest  # noqa: E402
 from date_utils import normalize_date, ProvenanceLog  # noqa: E402
+import scope_rules  # noqa: E402
 
 TW_COLS = ["date", "open", "high", "low", "close", "volume"]
 US_COLS = ["date", "open", "high", "low", "close", "volume", "adj_close"]
@@ -76,6 +77,11 @@ def source_dir(market):
     return os.path.join(BASE, "data", "kline") if market == "tw" else os.path.join(BASE, "data", "us", "kline")
 
 
+def allowed_source_symbol(market, sym):
+    """TW 僅接受站內範圍代碼；US 代碼沿用原本獨立母體。"""
+    return market != "tw" or scope_rules.in_scope(sym)
+
+
 def expected_syms(market):
     """D4：預期標的池（與覆蓋率稽核同一來源）。TW=stocks.json 全部 sym；
     US=us-stocks.json ∪ us-etfs.json（股票池與 ETF 清單聯集，分類不重複計數）。
@@ -88,7 +94,8 @@ def expected_syms(market):
             items = d.get("stocks")
             if not items:
                 return None
-            return {str(s["sym"]) for s in items}
+            return {str(s["sym"]) for s in items
+                    if allowed_source_symbol("tw", str(s.get("sym") or ""))}
         pool = set()
         for fn, key in (("us-stocks.json", "stocks"), ("us-etfs.json", "etfs")):
             p = os.path.join(BASE, "data", "us", fn)
@@ -121,7 +128,8 @@ def run(market, only_date=None, dry_run=False):
 
     # ── 0) D4：來源數量健全性（預期池 vs 實際來源檔）──
     exp = expected_syms(market)
-    src_files = sorted(glob.glob(os.path.join(source_dir(market), "*.json")))
+    src_files = sorted(fp for fp in glob.glob(os.path.join(source_dir(market), "*.json"))
+                       if allowed_source_symbol(market, os.path.basename(fp)[:-5]))
     found_syms = {os.path.basename(f)[:-5] for f in src_files}
     coverage = None
     if exp is None:
@@ -234,6 +242,8 @@ def run(market, only_date=None, dry_run=False):
             stocks = {}
             for fp in sorted(glob.glob(os.path.join(source_dir(market), "*.json"))):
                 sym = os.path.basename(fp)[:-5]
+                if not allowed_source_symbol(market, sym):
+                    continue
                 try:
                     rows = json.load(open(fp, encoding="utf-8")).get("rows", [])
                 except json.JSONDecodeError:

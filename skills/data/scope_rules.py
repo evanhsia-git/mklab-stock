@@ -36,8 +36,8 @@ def in_scope(sym):
     >>> in_scope("2881A"), in_scope("9103"), in_scope("01001T"), in_scope("02001L")
     (False, False, False, False)
     """
-    s = str(sym or "").strip()
-    if not s:
+    s = str(sym or "").strip().upper()
+    if not s or is_excluded_u(s):
         return False
     if s.startswith("00"):          # ETF（含 00631L／00981A 這類字母尾碼）
         return True
@@ -57,7 +57,8 @@ def classify_security(sym, etf_symbols):
         return "other"
     if is_excluded_u(s):
         return "other"
-    if s in (etf_symbols or ()):
+    # 六檔已由官方資料核實的期貨 ETF，即使呼叫端未載入 supplement 也必須分類為 ETF。
+    if s in FUTURES_ETF_SYMBOLS or s in (etf_symbols or ()):
         return "etf"
     if s.startswith("00"):
         return "unverified"
