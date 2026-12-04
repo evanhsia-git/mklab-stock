@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-04T14:07:53+08:00",
+ "generated_at": "2026-12-04T20:01:41+08:00",
  "audit_cutoff": "2026-11-27",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
@@ -27,94 +27,27 @@
    }
   },
   {
-   "dataset": "etf-meta",
+   "dataset": "tw-kline",
    "market": "TW",
-   "symbol": "00635U",
+   "symbol": null,
    "missing_date": null,
-   "field": "etf-meta",
-   "gap_type": "MISSING_DATASET_ENTRY",
+   "field": "kline_gap_MIDDLE",
+   "gap_type": "MIDDLE",
    "verification_status": "confirmed",
-   "priority": "P2",
-   "source": "官方發行商或既有管線重跑",
+   "priority": "P0",
+   "source": "TWSE STOCK_DAY 逐檔月表",
    "status": "open",
    "retry_count": 0,
    "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "etf-meta",
-   "market": "TW",
-   "symbol": "00642U",
-   "missing_date": null,
-   "field": "etf-meta",
-   "gap_type": "MISSING_DATASET_ENTRY",
-   "verification_status": "confirmed",
-   "priority": "P2",
-   "source": "官方發行商或既有管線重跑",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "etf-meta",
-   "market": "TW",
-   "symbol": "00682U",
-   "missing_date": null,
-   "field": "etf-meta",
-   "gap_type": "MISSING_DATASET_ENTRY",
-   "verification_status": "confirmed",
-   "priority": "P2",
-   "source": "官方發行商或既有管線重跑",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "etf-meta",
-   "market": "TW",
-   "symbol": "00693U",
-   "missing_date": null,
-   "field": "etf-meta",
-   "gap_type": "MISSING_DATASET_ENTRY",
-   "verification_status": "confirmed",
-   "priority": "P2",
-   "source": "官方發行商或既有管線重跑",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "etf-meta",
-   "market": "TW",
-   "symbol": "00738U",
-   "missing_date": null,
-   "field": "etf-meta",
-   "gap_type": "MISSING_DATASET_ENTRY",
-   "verification_status": "confirmed",
-   "priority": "P2",
-   "source": "官方發行商或既有管線重跑",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "etf-meta",
-   "market": "TW",
-   "symbol": "00763U",
-   "missing_date": null,
-   "field": "etf-meta",
-   "gap_type": "MISSING_DATASET_ENTRY",
-   "verification_status": "confirmed",
-   "priority": "P2",
-   "source": "官方發行商或既有管線重跑",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
+   "resolved_at": null,
+   "missing_records": 1,
+   "affected_symbols": 1,
+   "symbols": {
+    "00682U": [
+     "2026-07-13"
+    ]
+   },
+   "note": null
   },
   {
    "dataset": "etf-holdings",
