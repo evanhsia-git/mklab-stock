@@ -124,7 +124,8 @@ def run(market, only_date=None, dry_run=False):
          "added": 0, "updated": 0, "same": 0, "skipped_syms": [], "corrections": [],
          "corrections_logged": 0, "touched_years": set(), "new_year_files": [],
          "schema_failures": [], "manifest_updated": False, "manifest_selfheal": [],
-         "new_manifest_entries": [], "check_errors": [], "integrity": {}}
+         "new_manifest_entries": [], "check_errors": [], "integrity": {},
+         "adj_close_diffs": [], "adj_close_diffs_logged": 0, "adj_close_diffs_skipped": 0}
 
     # ── 0) D4：來源數量健全性（預期池 vs 實際來源檔）──
     exp = expected_syms(market)
@@ -234,7 +235,21 @@ def run(market, only_date=None, dry_run=False):
                     for i in range(len(cols)):
                         if merged[i] is None and g[i] is not None:
                             merged[i] = g[i]
-                    diff_cols = [cols[i] for i in range(len(cols)) if g[i] != merged[i]]
+                    # US adj_close 保護（2026-12-04 P0，Ivan 授權）：fetch_us_kline 用 yfinance
+                    # auto_adjust，每次 fetch 會歷史回溯重算 adj_close——與 prices 快照的差異屬
+                    # 正常調整漂移，非行情修正。US 路徑 adj_close 一律保留既有年度檔值（不覆寫、
+                    # 不清空、不複製 close），差異記入 ProvenanceLog（corrections_us.jsonl）供
+                    # 未來 adj_close 策略另案處理；OHLCV（前六欄）照常更新。
+                    if market == "us" and len(merged) == 7 and merged[6] != g[6]:
+                        R["adj_close_diffs"].append({
+                            "sym": sym, "date": date, "field": "adj_close",
+                            "existing_value": g[6], "source_value": new_row[6],
+                            "source_file": "data/us/kline/%s.json" % sym,
+                            "reason": "yfinance auto_adjust 歷史回溯重算漂移；本次 OHLCV-only 更新，adj_close 保留既有值",
+                            "batch": now})
+                        merged[6] = g[6]
+                    diff_cols = [cols[i] for i in range(len(cols) if market == "tw" else 6)
+                                 if g[i] != merged[i]]
                     if not diff_cols:
                         R["same"] += 1
                         continue
@@ -319,6 +334,41 @@ def run(market, only_date=None, dry_run=False):
                              required=("recorded_at", "market", "sym", "date", "cols",
                                        "old", "new", "source_file"))
         R["corrections_logged"] = len(R["corrections"])
+
+    # ── 6b) US adj_close 漂移稽核（Ivan 授權 2026-12-04）：adj_close 差異只記錄不覆寫 ──
+    # 格式沿用既有 corrections JSONL（recorded_at/market/sym/date/cols/old/new/source_file/mode），
+    # 另附 existing_value/source_value/reason/batch 供 adj_close 策略另案比對。
+    # 去重：同 (sym, date, existing_value, source_value) 已存在於 corrections_us.jsonl → 跳過
+    # （同一漂移狀態不得逐班重複寫入，避免稽核檔膨脹）。
+    if R["adj_close_diffs"] and market == "us" and not dry_run:
+        corr_path = corr_log_path(market)
+        seen = set()
+        if os.path.exists(corr_path):
+            try:
+                for rec in ProvenanceLog(corr_path).load():
+                    seen.add((rec.get("sym"), rec.get("date"),
+                              rec.get("existing_value"), rec.get("source_value")))
+            except Exception:
+                seen = set()  # 稽核檔損壞時不阻斷行情寫入（D3 主體仍照常 append）
+        pl = ProvenanceLog(corr_path)
+        for d in R["adj_close_diffs"]:
+            key = (d["sym"], d["date"], d["existing_value"], d["source_value"])
+            if key in seen:
+                R["adj_close_diffs_skipped"] += 1
+                continue
+            seen.add(key)
+            pl.append_record({"recorded_at": now, "market": market,
+                              "sym": d["sym"], "date": d["date"], "field": d["field"],
+                              "cols": ["adj_close"],
+                              "existing_value": d["existing_value"],
+                              "source_value": d["source_value"],
+                              "source": d["source_file"], "source_file": d["source_file"],
+                              "reason": d["reason"], "batch": d["batch"],
+                              "mode": "adj_close_drift"},
+                             required=("recorded_at", "market", "sym", "date", "field",
+                                       "existing_value", "source_value", "source_file",
+                                       "reason", "mode"))
+            R["adj_close_diffs_logged"] += 1
 
     # ── 7) Manifest 更新（D6 新 entry 插入 ＋ D1 自癒 ＋ touched 更新；整份原子寫入）──
     final_info = dict(selfheal)   # D1 自癒 + D6 插入
