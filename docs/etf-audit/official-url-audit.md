@@ -117,3 +117,87 @@
 ## 尚未涵蓋的工作
 
 本稽核只處理官方網址與頁面層級，不等同費率稽核。經理費、保管費、級距、配息政策、持股及 NAV 應另設欄位與官方來源日期，不能因商品頁存在就標為已驗證。
+
+## 6. 剩餘批次第一輪官方來源查證（2026-12-05）
+
+> 本節只記錄目前可由官方來源搜尋結果支持的證據。搜尋引擎索引到頁面不等於已完成即時 HTTP 重測；總覽頁不等於單檔商品頁。
+
+| 投信 | 目前可支持的結果 | 官方來源 | 證據層級 |
+|---|---|---|---|
+| 台新投信 | 10/10 代碼可在官方 ETF 商品總覽中核對 | https://www.tsit.com.tw/ETF/Home/ETFSeries | 官方總覽 |
+| 凱基投信 | 5/10（00749B、00777B、00778B、00779B、00950B）可在官方 ETF 頁核對；另 5 檔仍待確認 | https://www.kgifund.com.tw/Home/ETF | 官方總覽 |
+| 復華投信 | 9/9 代碼可在官方 ETF 總覽核對 | https://www.fhtrust.com.tw/ETF/etf_list | 官方總覽 |
+| 統一投信 | 0/5 找到可核對本批代碼的投信官方頁 | https://www.ezmoney.com.tw/ | 未確認 |
+| 永豐投信 | 8/8 代碼可在官方 ETF 基金總覽核對 | https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo | 官方總覽 |
+| 第一金投信 | 00834B 有官方單檔頁；00981B 尚待確認 | https://www.fsitc.com.tw/FundDetail.aspx?ID=101 | 單檔商品頁／未確認 |
+| 大華銀投信 | 4/4 代碼可在官方 ETF 總覽核對 | https://www.uobam.com.tw/fund/etf/ | 官方總覽 |
+| 富蘭克林華美 | 00982B、00986B 均有官方單檔商品頁 | https://www.ftft.com.tw/etf/product/details/?id=173 、 https://www.ftft.com.tw/etf/product/details/?id=176&tab=profile | 單檔商品頁 |
+| 兆豐投信 | 00957B 有官方單檔商品頁 | https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=21 | 單檔商品頁 |
+| 聯博投信 | 00980D 有官方單檔商品頁 | https://www.abfunds.com.tw/zh-tw/etf/active/fixed-income/abitl-ig-corp-income-active-etf.-.tw00000980d8.html | 單檔商品頁 |
+| 華南永昌投信 | TPEx 公告可核對 009822 與經理公司；投信官網商品頁仍待確認 | https://www.tpex.org.tw/storage/eb_data/11505/11500034311.html | 交易所官方文件 |
+| 聯邦投信 | 009825 有官方單檔基金頁 | https://www.usitc.com.tw/Fund/FundPage?FundNo=00684464 | 單檔商品頁 |
+| 貝萊德投信 | 00985D 有官方單檔商品頁 | https://www.blackrock.com/tw/products/349339/fund | 單檔商品頁 |
+| 野村投信 | 00987B 有官方單檔商品頁 | https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00987B&tab=basic | 單檔商品頁 |
+| 玉山投信 | 00988B 有官方上櫃前公告 PDF，明確列出代碼與名稱 | https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC告稿_final_20260324094247168992.pdf | 官方文件 |
+| 街口投信 | 00992B 尚未找到可核對商品代碼的投信官方頁 | https://www.jkoam.com/ | 未確認 |
+
+### 第一輪結論
+
+- 剩餘 58 檔中，已有 **43 檔**取得至少一項可記錄的官方證據（單檔商品頁、官方總覽或官方文件）；此數字不代表 43 檔全部有單檔商品頁。
+- 仍有 **15 檔**未取得足夠的官方逐檔證據：凱基 5 檔、統一 5 檔、第一金 00981B、街口 00992B，以及需進一步核對的其他項目。
+- 對 009822，TPEx 官方公告證明其代碼、名稱與經理公司，但仍需補找華南永昌投信自家商品頁。
+- 本輪沒有進行 URL 即時 HTTP 狀態測試，需在後續 QA 階段補做。
+
+
+## 剩餘 58 檔逐檔初步紀錄
+
+| 代碼 | ETF 名稱 | 投信 | 狀態 | 頁面層級 | 官方證據 |
+|---|---|---|---|---|---|
+| 00734B | 台新JPM新興債 | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 00842B | 台新美元銀行債 | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 00844B | 台新15年IG金融債 | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 00867B | 台新A-BBB電信債 | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 00942B | 台新美A公司債20+ | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 00970B | 台新BBB投等債20+ | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 009806 | 台新標普500 | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 009807 | 台新標普科技精選 | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 00980B | 台新特選IG債10+ | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 00989B | 台新美國非投等債 | 台新投信 | partial | issuer_overview | https://www.tsit.com.tw/ETF/Home/ETFSeries |
+| 00749B | 凱基新興債10+ | 凱基投信 | partial | issuer_overview | https://www.kgifund.com.tw/Home/ETF |
+| 00777B | 凱基AAA至A公司債 | 凱基投信 | partial | issuer_overview | https://www.kgifund.com.tw/Home/ETF |
+| 00778B | 凱基金融債20+ | 凱基投信 | partial | issuer_overview | https://www.kgifund.com.tw/Home/ETF |
+| 00779B | 凱基美債25+ | 凱基投信 | partial | issuer_overview | https://www.kgifund.com.tw/Home/ETF |
+| 00950B | 凱基A級公司債 | 凱基投信 | partial | issuer_overview | https://www.kgifund.com.tw/Home/ETF |
+| 00758B | 復華能源債 | 復華投信 | partial | issuer_overview | https://www.fhtrust.com.tw/ETF/etf_list |
+| 00759B | 復華製藥債 | 復華投信 | partial | issuer_overview | https://www.fhtrust.com.tw/ETF/etf_list |
+| 00760B | 復華新興企業債 | 復華投信 | partial | issuer_overview | https://www.fhtrust.com.tw/ETF/etf_list |
+| 00768B | 復華20年美債 | 復華投信 | partial | issuer_overview | https://www.fhtrust.com.tw/ETF/etf_list |
+| 00789B | 復華公司債A3 | 復華投信 | partial | issuer_overview | https://www.fhtrust.com.tw/ETF/etf_list |
+| 00791B | 復華信用債1-5Y | 復華投信 | partial | issuer_overview | https://www.fhtrust.com.tw/ETF/etf_list |
+| 00877 | 復華中國5G | 復華投信 | partial | issuer_overview | https://www.fhtrust.com.tw/ETF/etf_list |
+| 00986D | 主動復華金融債息 | 復華投信 | partial | issuer_overview | https://www.fhtrust.com.tw/ETF/etf_list |
+| 00998A | 主動復華金融股息 | 復華投信 | partial | issuer_overview | https://www.fhtrust.com.tw/ETF/etf_list |
+| 00836B | 永豐10年A公司債 | 永豐投信 | partial | issuer_overview | https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo |
+| 00856B | 永豐1-3年美公債 | 永豐投信 | partial | issuer_overview | https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo |
+| 00857B | 永豐20年美公債 | 永豐投信 | partial | issuer_overview | https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo |
+| 00858 | 永豐美國500大 | 永豐投信 | partial | issuer_overview | https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo |
+| 00886 | 永豐美國科技 | 永豐投信 | partial | issuer_overview | https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo |
+| 00887 | 永豐中國科技50大 | 永豐投信 | partial | issuer_overview | https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo |
+| 00888 | 永豐台灣ESG | 永豐投信 | partial | issuer_overview | https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo |
+| 00958B | 永豐ESG銀行債15+ | 永豐投信 | partial | issuer_overview | https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo |
+| 00834B | 第一金金融債10+ | 第一金投信 | verified | issuer_product | https://www.fsitc.com.tw/FundDetail.aspx?ID=101 |
+| 00959B | 大華投等美債15Y+ | 大華銀投信 | partial | issuer_overview | https://www.uobam.com.tw/fund/etf/ |
+| 009815 | 大華美國MAG7+ | 大華銀投信 | partial | issuer_overview | https://www.uobam.com.tw/fund/etf/ |
+| 00983B | 大華優利美公債20 | 大華銀投信 | partial | issuer_overview | https://www.uobam.com.tw/fund/etf/ |
+| 00984B | 大華優利美A債15 | 大華銀投信 | partial | issuer_overview | https://www.uobam.com.tw/fund/etf/ |
+| 00982B | FT投資級債20+ | 富蘭克林華美 | verified | issuer_product | https://www.ftft.com.tw/etf/product/details/?id=173 |
+| 00986B | FT金融債10+ | 富蘭克林華美 | verified | issuer_product | https://www.ftft.com.tw/etf/product/details/?id=173 |
+| 00957B | 兆豐US優選投等債 | 兆豐投信 | verified | issuer_product | https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=21 |
+| 00980D | 主動聯博投等入息 | 聯博投信 | verified | issuer_product | https://www.abfunds.com.tw/zh-tw/etf/active/fixed-income/abitl-ig-corp-income-active-etf.-.tw00000980d8.html |
+| 009822 | 華南永昌未來金融 | 華南永昌投信 | partial | issuer_document | https://www.tpex.org.tw/storage/eb_data/11505/11500034311.html |
+| 009825 | 聯邦美國金融創新 | 聯邦投信 | verified | issuer_product | https://www.usitc.com.tw/Fund/FundPage?FundNo=00684464 |
+| 00985D | 主動貝萊德優投等 | 貝萊德投信 | verified | issuer_product | https://www.blackrock.com/tw/products/349339/fund |
+| 00987B | 野村10+澳洲公債 | 野村投信 | verified | issuer_product | https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00987B&tab=basic |
+| 00988B | 玉山嚴選非投債 | 玉山投信 | partial | issuer_document | https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E告稿_final_20260324094247168992.pdf |
+
+未列於上表的項目均保留 `unverified`，詳見同目錄 JSON 的 `review_records`。
