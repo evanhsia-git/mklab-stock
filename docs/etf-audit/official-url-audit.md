@@ -82,9 +82,9 @@
 
 逐檔 URL 需將代碼代入並確認頁面內商品代碼／名稱一致。00694B 頁面曾確認列有經理費及保管費級距；這不代表其餘 9 檔費率已查證。本批未完成 10 檔費率稽核。
 
-## 待查批次（58 檔）
+## 原剩餘 58 檔（現已建立逐檔紀錄）
 
-以下僅是依目前 ETF 清單整理的待查範圍，不代表已確認其官方頁面存在。每檔都必須以投信官網頁面或官方文件核實代碼與名稱。
+以下是本稽核第二階段原先處理的 58 檔清單；目前已建立逐檔 review_records。表格保留原始批次分組，不能視為所有網址均已核實。
 
 | 投信 | 待查代碼 | 數量 |
 |---|---|---:|
@@ -149,7 +149,7 @@
 - 本輪沒有進行 URL 即時 HTTP 狀態測試，需在後續 QA 階段補做。
 
 
-## 剩餘 58 檔逐檔初步紀錄
+## 原剩餘 58 檔逐檔初步紀錄
 
 | 代碼 | ETF 名稱 | 投信 | 狀態 | 頁面層級 | 官方證據 |
 |---|---|---|---|---|---|
@@ -316,3 +316,11 @@
 | 00845B | 富邦新興投等債 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
 | 00846B | 富邦歐洲銀行債 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
 | 009814 | 富邦標普500 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+
+
+## 第五輪進度總結（2026-12-05）
+
+- 118 檔均已建立逐檔 `review_records`，與 main 基準清單完全一致。
+- 結構性比對：118 筆／118 唯一；代碼、名稱、issuer 比對 0 mismatch；必填欄位及 enum 合法。
+- 狀態統計：verified 8、partial 110。頁面層級：issuer_product 38、issuer_overview 74、issuer_document 3、issuer_project 3。
+- 尚未完成 118 檔即時 HTTP／redirect、HTTPS 與頁面內容驗證；因此此階段只完成逐檔建檔與結構性 QA，並非整體稽核完成。
