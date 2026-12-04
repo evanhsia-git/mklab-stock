@@ -1,21 +1,30 @@
 #!/usr/bin/env python3
-"""append_prices 正式寫入 QA contract（P0 修復，2026-12-04 Ivan 指示）。
+"""append_prices 正式寫入 QA contract（P0 修復，2026-12-04 Ivan 指示；已納入 qa-gate.yml）。
 
 背景：daily-update 的 append_prices 曾長期只有 --dry-run 影子測試，prices 年度檔
 無正式寫入 step，導致 2026-12-04 的 1,452 檔行情缺漏（kline/master/manifest 已
-更新但 prices 停在前一交易日）。本測試固化作為正式寫入的品質契約：
+更新但 prices 停在前一交易日）。本測試固化作為正式寫入的品質契約。
 
+本檔的檢查分兩類，明確區分：
+
+【實際驗證】——本測試對正式資料真實執行的檢查（資料層）：
   1. 逐檔一致性：每檔 kline 最新有效交易日 == prices 對應檔最新交易日
      （未成交/停牌保留舊日期，但兩邊必須一致——kline 停 12-03 則 prices 也 12-03）。
-  2. Manifest 一致性：tw/us 年度檔 records/SHA 與 manifest entry 逐項一致
-     （D1 磁碟一致性契約的測試化）。
-  3. 冪等：append_prices --market tw --dry-run 連續兩次，第二次不得有新增
-     （added=0、updated=0；dry-run 唯讀，不產生副作用）。
-  4. Schema 失敗不寫入：年度檔須通過 price.schema.json 驗證（schema 失敗時
-     append_prices 不寫檔不更新 manifest——行為由 p3b2a mock 測試覆蓋，此處
-     驗證正式資料本身 schema 乾淨）。
-  5. 不補 0 / 不合成：prices rows 的 volume 允許 null（未成交），OHLC 不得為
-     0 或負值（台股無 0 元成交）。
+  2. Manifest 一致性：tw/us 年度檔 records/SHA 與 manifest entry 逐項實算比對。
+  3. 同步性（冪等的資料面）：append_prices --market tw --dry-run 判定 added=0
+     ＝prices 已與 kline 同步、無待補（dry-run 唯讀，不產生副作用）。
+  4. Schema 乾淨：正式年度檔逐一通過 price.schema.json 驗證。
+  5. 不補 0 / 不合成：OHLC=0 僅允許 TWSE 全日未成交表示法（0+volume=null，
+     kline 同源同值）；OHLC=0 且 volume>0 判為異常。
+
+【既有程式保護】——由既有測試或程式內建機制覆蓋，本測試不重複驗證：
+  - 冪等寫入行為（同 sym/date 重跑不寫檔、SHA 不變）：append_prices.py 規則 2
+    ＋ tmp/p3b2a mock 測試（正式寫入兩次行為驗證）。
+  - Schema 失敗時不寫年度檔、不更新 manifest：append_prices.py 規則 10
+    ＋ tmp/p3b2a mock 測試（本測試僅驗證正式資料本身 schema 乾淨，見上 4）。
+  - 覆蓋率門檻 fail-closed（<95% partial、<50% failed）：append_prices.py 規則 D4。
+  - 歷史修正 ProvenanceLog append-only 稽核：append_prices.py 規則 3（D3）。
+  - dry-run 不冒充正式寫入：workflow 轉正後 dry-run step 已不存在（結構性消除）。
 """
 import glob
 import json
