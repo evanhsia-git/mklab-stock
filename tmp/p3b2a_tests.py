@@ -28,12 +28,19 @@ def git(*a):
     return subprocess.run(["git", *a], cwd=MOCK, capture_output=True, text=True)
 
 # ── 建置 mock repo（kline 兩 sym × 數日）──
+# 日期固定化（2026-12-04 Ivan 指示）：BASE 只唯讀；複製進 MOCK 前將 rows 截斷至
+# date <= 2026-09-30（固定歷史截止日）。真實 kline 隨每日班成長後，測試新增的
+# 2026-11-30/2026-12-01/2027-01-04 仍永遠是「新交易日」，不會變成同日更新。
+# 保留 JSON 其他欄位與原有資料結構（只截 rows，不動 symbol/name/meta）。
+MOCK_CUTOFF = "2026-09-30"
 if os.path.exists(MOCK):
     shutil.rmtree(MOCK)
 os.makedirs(os.path.join(MOCK, "data", "kline"))
 os.makedirs(os.path.join(MOCK, "data", "prices", "tw"))
 K = json.load(open(os.path.join(BASE, "data", "kline", "2330.json"), encoding="utf-8"))
 K2 = json.load(open(os.path.join(BASE, "data", "kline", "2317.json"), encoding="utf-8"))
+for Kd in (K, K2):
+    Kd["rows"] = [r for r in Kd["rows"] if r[0] <= MOCK_CUTOFF]
 for s, Kd in (("2330", K), ("2317", K2)):
     json.dump(Kd, open(os.path.join(MOCK, "data", "kline", f"{s}.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
@@ -206,6 +213,8 @@ check("11) 回退後 checksum 一致（git checkout 回初次 commit）",
 
 print("\n".join(RES["details"]))
 print(f"合計 {RES['passed'] + RES['failed']} 項，PASS {RES['passed']}，FAIL {RES['failed']}")
-json.dump(RES, open(os.path.join(BASE, "tmp", "p3b2a_tests_result.json"), "w", encoding="utf-8"),
+# 結果檔完全隔離（2026-12-04 Ivan 指示）：寫 MOCK 而非正式 repo 的 tmp/——
+# 驗收結果以 stdout 為準（每項 PASS/FAIL 皆印出），MOCK 檔隨下輪 rmtree 重建。
+json.dump(RES, open(os.path.join(MOCK, "p3b2a_tests_result.json"), "w", encoding="utf-8"),
           ensure_ascii=False, indent=1)
 sys.exit(0 if RES["failed"] == 0 else 1)
