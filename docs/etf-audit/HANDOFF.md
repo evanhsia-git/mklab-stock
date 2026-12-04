@@ -67,7 +67,7 @@ Base：`main`
 - main 基準目標：118 檔；review_records：118 筆；唯一代碼：118。
 - 代碼、名稱、issuer 與 main 基準逐筆比對：0 mismatch。
 - 必填欄位、page_type enum、status enum：全部通過。
-- 狀態統計：verified 42、partial 76；頁面層級：issuer_product 61、issuer_overview 51、issuer_document 3、issuer_project 3。元大 12 檔、群益 12 檔及富邦 10 檔官方單檔頁已實際開啟，頁面代碼與名稱一致。
+- 狀態統計：verified 42、partial 76；頁面層級：issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。元大 12 檔、群益 12 檔及富邦 10 檔官方單檔頁已實際開啟，頁面代碼與名稱一致。
 - 尚未通過／尚未執行：118 檔即時 HTTP／redirect、HTTPS 及頁面內代碼／名稱驗證；因此不可轉 Ready for review。
 
 
@@ -88,7 +88,7 @@ Base：`main`
 
 - 元大投信 13 檔均已記錄單檔商品頁 URL；006201、00679B、00697B、00719B、00720B、00751B、00786B、00787B、00788B、00967B、00968B、00969B 共 12 檔頁面可讀取且代碼／名稱相符，更新為 verified。
 - 00870B 官方單檔頁直接開啟時導向 maintenance 頁，搜尋索引雖可見商品資訊，但不以索引取代即時頁面核驗，保留 partial。
-- 更新後狀態：verified 42、partial 76；頁面層級 issuer_product 61、issuer_overview 51、issuer_document 3、issuer_project 3。
+- 更新後狀態：verified 42、partial 76；頁面層級 issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。
 
 
 ## 第九輪補充（2026-12-05）
