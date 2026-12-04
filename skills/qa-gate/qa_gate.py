@@ -538,6 +538,84 @@ def run(json_path=None):
         _c.error(f"檢查執行失敗: {_e_sv}", "檢查 skills/data/schema_validator.py", "skills/qa-gate/qa_gate.py")
     add(_c)
 
+    # ============================================================
+    # P0（2026-12-04）：prices 年度檔品質（kline 一致性＋schema＋OHLC 0 例外）
+    # 背景：daily-update 的 append_prices 曾長期只有 --dry-run 影子測試，
+    # 2026-12-04 的 1,452 檔行情只進了 kline/master/manifest、prices 停在前日
+    # （kline↔prices 斷鏈，回歸與 QA Gate 均未察覺）。整合原為
+    # tests/test_append_prices_qa.py 的檢查（工程規範：不新增永久驗收檔案）。
+    # 【實際驗證】本 check 對正式資料真實執行：
+    #   1. 逐檔 kline 最新交易日 == prices 該檔最新交易日
+    #      （未成交/停牌保留舊日期，但兩邊必須一致——同源即同日）。
+    #   2. 年度檔逐一通過 data/schema/price.schema.json。
+    #   3. OHLC=0 僅允許 TWSE 全日未成交表示法（0+volume=null；kline 同源同值
+    #      00625K/00684R/00707R 實證）；OHLC=0 且 volume>0 判為異常（不得補 0/合成）。
+    # 【既有程式保護】本 check 不重複驗證：
+    #   - manifest records/SHA 與磁碟一致 → 上方「Manifest 資料集統計規則」的
+    #     check_manifest（SHA256/size/records/symbols/dates/未登錄）。
+    #   - OHLC 邏輯（High>=Low 等）與 allzero 分類 → scan_prices_ohlc。
+    #   - 冪等寫入/schema 失敗不寫檔/覆蓋率 fail-closed → append_prices.py
+    #     規則 2/10/D4 ＋ tmp/p3b2a mock 測試。
+    #   - dry-run 冒充 → daily-update 已轉正（無 dry-run step，結構性消除）。
+    # ============================================================
+    _c = Check("Data", "prices 年度檔品質（kline↔prices 一致＋schema＋OHLC 0 例外）")
+    try:
+        # 1) 逐檔 kline↔prices 最新交易日（prices 大檔——載入一次建 {sym: 最後日期} 快取）
+        tw_last = {}
+        for _p in glob.glob(os.path.join(ROOT, "data", "prices", "tw", "*.json")):
+            for _sym, _rows in (json.load(open(_p, encoding="utf-8")).get("stocks") or {}).items():
+                if _rows:
+                    _cur = tw_last.get(_sym)
+                    if _cur is None or _rows[-1][0] > _cur:
+                        tw_last[_sym] = _rows[-1][0]
+        _mismatch, _miss = [], []
+        _n = 0
+        for _p in glob.glob(os.path.join(ROOT, "data", "kline", "*.json")):
+            _sym = os.path.basename(_p)[:-5]
+            _rows = (json.load(open(_p, encoding="utf-8")).get("rows") or [])
+            if not _rows:
+                continue
+            _n += 1
+            _k_last = _rows[-1][0]
+            _p_last = tw_last.get(_sym)
+            if _p_last is None:
+                _miss.append((_sym, _k_last))
+            elif _p_last != _k_last:
+                _mismatch.append((_sym, _k_last, _p_last))
+        # 2) 年度檔 schema + 3) OHLC=0 且 volume>0 異常
+        import importlib.util as _ilu
+        _spec = _ilu.spec_from_file_location("_sv_price", os.path.join(ROOT, "skills", "data", "schema_validator.py"))
+        _sv = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_sv)
+        _pschema = _sv.load_schema("price.schema.json")
+        _schema_bad, _zero_vol = [], []
+        for _mkt in ("tw", "us"):
+            for _p in sorted(glob.glob(os.path.join(ROOT, "data", "prices", _mkt, "*.json"))):
+                _doc = json.load(open(_p, encoding="utf-8"))
+                _errs = _sv.validate(_doc, _pschema)
+                if _errs:
+                    _schema_bad.append((os.path.basename(_p), str(_errs[:1])[:80]))
+                for _sym, _rows in (_doc.get("stocks") or {}).items():
+                    for _r in _rows:
+                        if (len(_r) >= 5 and all(_r[i] == 0 for i in range(1, 5) if _r[i] is not None)
+                                and any(_r[i] == 0 for i in range(1, 5)) and _r[5]):
+                            _zero_vol.append((_mkt, _sym, _r[0]))
+        _probs = []
+        if _mismatch:
+            _probs.append(f"kline↔prices 最新日不一致 {len(_mismatch)} 檔 {_mismatch[:3]}")
+        if _miss:
+            _probs.append(f"kline 有但 prices 無 {len(_miss)} 檔 {_miss[:3]}")
+        if _schema_bad:
+            _probs.append(f"schema 驗證失敗 {len(_schema_bad)} 檔 {_schema_bad[:2]}")
+        if _zero_vol:
+            _probs.append(f"OHLC=0 且 volume>0（不得補 0/合成）{len(_zero_vol)} 筆 {_zero_vol[:3]}")
+        if _probs:
+            _c.error("; ".join(_probs), "跑 python skills/data/append_prices.py --market tw 補齊；查 daily-update 是否漏跑正式寫入", "data/prices/")
+        else:
+            _c.ok(f"{_n} 檔 kline↔prices 最新交易日一致；tw+us 年度檔 schema 全過；無 OHLC=0+volume>0 異常")
+    except Exception as _e:
+        _c.error(f"檢查執行失敗: {_e}", "檢查 qa_gate.py prices 品質段", "skills/qa-gate/qa_gate.py")
+    add(_c)
+
     # P0-6：以下檢查使用 stocks.json 實際欄位（sym / price / open / high / low / volume / market_cap），
     # 舊版誤用 code / close，導致 OHLC 檢查在所有資料上都被跳過（永遠不會回報錯誤）。
     def _num(v):
