@@ -30,7 +30,7 @@ Base：`main`
 ## 尚未完成
 
 1. 統一投信四檔（00411A、00987D、00853B、00931B）已補入官方單檔頁 URL；外部讀取端回報 Site is not available，頁面內代碼／名稱、HTTP 狀態與 redirect 尚未獨立驗證。
-2. 前五批中群益 12 檔及富邦 10 檔已完成頁面代碼／名稱核驗；其餘 38 檔尚未逐檔完成頁面內容及重新導向核驗。
+2. 前五批中元大 12 檔、群益 12 檔及富邦 10 檔已完成頁面代碼／名稱核驗；元大 00870B 導向 maintenance 頁，仍為 partial；中信 13 檔尚未完成單檔頁核驗。
 3. 目前仍未完成 118 檔 URL 即時 HTTP／redirect／HTTPS 與頁面內容一致性測試。
 4. 前五批 60 檔已補成逐檔紀錄，但其頁面層級與內容仍待重驗；目前 JSON 共 118 筆 review_records。
 5. 尚未進行費率、配息政策、持股、NAV 稽核；本 PR 範圍僅為官方網址。
@@ -59,7 +59,7 @@ Base：`main`
 
 ## 第五輪補充（2026-12-05）
 
-前五批 60 檔已展開為逐檔 `review_records`，與原 58 筆合計 118 筆唯一代碼，與 main 基準 118 檔一致。這次只將既有官方來源線索結構化；未做 60 檔 HTTP／redirect 即時重測，故全部保留 partial。群益 12 檔及富邦 10 檔已記錄各自單檔 URL，且頁面代碼與名稱核驗通過；元大／中信／富邦大多為總覽線索，國泰多數有單檔 URL，00687C 與 00990B 仍需補強。
+前五批 60 檔已展開為逐檔 `review_records`，與原 58 筆合計 118 筆唯一代碼，與 main 基準 118 檔一致。這次只將既有官方來源線索結構化；未做 60 檔 HTTP／redirect 即時重測，故全部保留 partial。元大 12 檔、群益 12 檔及富邦 10 檔已記錄各自單檔 URL，且頁面代碼與名稱核驗通過；元大／中信／富邦大多為總覽線索，國泰多數有單檔 URL，00687C 與 00990B 仍需補強。
 
 
 ### 結構性 QA 結果
@@ -67,7 +67,7 @@ Base：`main`
 - main 基準目標：118 檔；review_records：118 筆；唯一代碼：118。
 - 代碼、名稱、issuer 與 main 基準逐筆比對：0 mismatch。
 - 必填欄位、page_type enum、status enum：全部通過。
-- 狀態統計：verified 30、partial 88；頁面層級：issuer_product 48、issuer_overview 64、issuer_document 3、issuer_project 3。群益 12 檔及富邦 10 檔官方單檔頁已實際開啟，頁面代碼與名稱一致。
+- 狀態統計：verified 42、partial 76；頁面層級：issuer_product 61、issuer_overview 51、issuer_document 3、issuer_project 3。元大 12 檔、群益 12 檔及富邦 10 檔官方單檔頁已實際開啟，頁面代碼與名稱一致。
 - 尚未通過／尚未執行：118 檔即時 HTTP／redirect、HTTPS 及頁面內代碼／名稱驗證；因此不可轉 Ready for review。
 
 
@@ -82,3 +82,10 @@ Base：`main`
 
 - 富邦投信 10 檔（00694B、00695B、00696B、00740B、00741B、00746B、00785B、00845B、00846B、009814）官方單檔基金頁均可讀取，頁面列出代碼與基金名稱，JSON 狀態更新為 verified。
 - 更新後狀態：verified 30、partial 88；頁面層級 issuer_product 48、issuer_overview 64、issuer_document 3、issuer_project 3。
+
+
+## 第八輪補充（2026-12-05）
+
+- 元大投信 13 檔均已記錄單檔商品頁 URL；006201、00679B、00697B、00719B、00720B、00751B、00786B、00787B、00788B、00967B、00968B、00969B 共 12 檔頁面可讀取且代碼／名稱相符，更新為 verified。
+- 00870B 官方單檔頁直接開啟時導向 maintenance 頁，搜尋索引雖可見商品資訊，但不以索引取代即時頁面核驗，保留 partial。
+- 更新後狀態：verified 42、partial 76；頁面層級 issuer_product 61、issuer_overview 51、issuer_document 3、issuer_project 3。
