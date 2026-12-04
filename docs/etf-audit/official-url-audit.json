@@ -1143,9 +1143,9 @@
       "name": "玉山嚴選非投債",
       "issuer": "玉山投信",
       "original_url": "https://www.esunam.com",
-      "verified_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E告稿_final_20260324094247168992.pdf",
+      "verified_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E5%91%8A%E7%A8%BF_final_20260324094247168992.pdf",
       "page_type": "issuer_document",
-      "evidence_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E告稿_final_20260324094247168992.pdf",
+      "evidence_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E5%91%8A%E7%A8%BF_final_20260324094247168992.pdf",
       "evidence_note": "官方公告 PDF 明確列示 00988B 與基金名稱；屬官方文件，非商品詳情頁。",
       "checked_at": "2026-12-05",
       "availability": "search_indexed_not_http_retested",
@@ -1311,7 +1311,7 @@
     },
     {
       "issuer": "玉山投信",
-      "url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC告稿_final_20260324094247168992.pdf",
+      "url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E5%91%8A%E7%A8%BF_final_20260324094247168992.pdf",
       "symbols": [
         "00988B"
       ],
