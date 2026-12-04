@@ -12,7 +12,7 @@
     "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
     "updated_at": "2026-12-05",
     "record_count": 58,
-    "review_note": "前五批60檔已從批次級紀錄展開為逐檔結構化紀錄。除既有單檔頁候選URL外，其他記錄明確標示為投信總覽線索；全部暫列partial，待逐頁HTTP、redirect及代碼／名稱核驗。"
+    "review_note": "群益投信前五批 12 檔單檔商品頁已實際開啟，頁面標題均明確列出相符 ETF 代碼與基金名稱，狀態由 partial 升為 verified；其他紀錄狀態不變。"
   },
   "batches": [
     {
@@ -1650,10 +1650,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/103/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/103/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00722B 群益15年期以上電信業公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00723B",
@@ -1663,10 +1663,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/104/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/104/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00723B 群益15年期以上科技業公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00724B",
@@ -1676,10 +1676,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/105/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/105/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00724B 群益10年期以上金融債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00754B",
@@ -1689,10 +1689,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/171/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/171/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00754B 群益15年期以上高評等公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00755B",
@@ -1702,10 +1702,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/172/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/172/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00755B 群益15年期以上公用事業公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00756B",
@@ -1715,10 +1715,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/173/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/173/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00756B 群益15年期以上新興市場主權債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00764B",
@@ -1728,10 +1728,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/175/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/175/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00764B 群益25年期以上美國政府債券ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00792B",
@@ -1741,10 +1741,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/189/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/189/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00792B 群益15年期以上A級美元公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00859B",
@@ -1754,10 +1754,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/192/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/192/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00859B 群益0-1年期美國政府債券ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00860B",
@@ -1767,10 +1767,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/193/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/193/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00860B 群益1-5年期投資等級公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00937B",
@@ -1780,10 +1780,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/378/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/378/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00937B 群益ESG投等債20+」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "009823",
@@ -1793,10 +1793,10 @@
       "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/501/basic",
       "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/501/basic",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「009823 群益標普500ETF」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
     },
     {
       "symbol": "00694B",
