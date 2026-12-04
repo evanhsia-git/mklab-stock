@@ -33,6 +33,19 @@ class TestMoneyDJParser(unittest.TestCase):
         self.assertEqual(rows[1]["nav"], 66.04)
         self.assertEqual(rows[1]["date"], "2026-12-01")
 
+    @patch.object(nav.requests, "get")
+    def test_parser_rejects_non_finite_nav_values(self, get):
+        response = Mock(status_code=200, text="""<html><table>
+          <tr><td>2026/12/03</td><td>NaN</td><td>64.45</td><td>0</td></tr>
+          <tr><td>2026/12/02</td><td>Infinity</td><td>64.45</td><td>0</td></tr>
+          <tr><td>2026/12/01</td><td>-Infinity</td><td>64.45</td><td>0</td></tr>
+        </table></html>""")
+        get.return_value = response
+        rows = nav.fetch_moneydj_30d("00911")
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(all(row["nav"] is None for row in rows))
+
+
 
 
 
@@ -124,6 +137,46 @@ class TestFallbackSelection(unittest.TestCase):
             fetcher=lambda _: [{"date": "2026-12-03", "nav": 45, "close": 45, "premium_pct": 0}])
         self.assertEqual(records, {})
         self.assertEqual(history, {})
+
+
+class TestMoneyDJNonFiniteFallback(unittest.TestCase):
+    def test_non_finite_nav_values_are_not_accepted_as_snapshot(self):
+        diagnostics = {}
+        records, history = nav.build_moneydj_fallback(
+            {"0050": {"record_date": "2026-12-03", "nav": 100}},
+            {"etfs": [{"sym": "00911", "issuer": "兆豐投信"}]},
+            fetcher=lambda _: [
+                {"date": "2026-12-03", "nav": float("nan")},
+                {"date": "2026-12-02", "nav": float("inf")},
+                {"date": "2026-12-01", "nav": float("-inf")},
+            ],
+            diagnostics=diagnostics,
+        )
+        self.assertEqual(records, {})
+        self.assertEqual(history, {})
+        self.assertEqual(diagnostics["00911"]["status"], "NAV_NOT_PUBLISHED")
+
+    def test_history_upsert_skips_non_finite_and_non_positive_nav(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old_dir = nav.HISTORY_DIR
+            nav.HISTORY_DIR = __import__("pathlib").Path(tmp)
+            try:
+                written = nav.upsert_moneydj("00911", [
+                    {"date": "2026-12-03", "nav": float("nan")},
+                    {"date": "2026-12-02", "nav": float("inf")},
+                    {"date": "2026-12-01", "nav": float("-inf")},
+                    {"date": "2026-11-30", "nav": 0},
+                    {"date": "2026-11-29", "nav": -1},
+                    {"date": "2026-11-28", "nav": 45.6, "close": 45.0, "premium_pct": -1.3},
+                ])
+                self.assertEqual(len(written), 1)
+                csv_path = nav.HISTORY_DIR / "2026-11.csv"
+                rows = csv_path.read_text(encoding="utf-8").splitlines()
+                self.assertEqual(len(rows), 2)
+                self.assertIn("45.6", rows[1])
+                self.assertIn("MONEYDJ", rows[1])
+            finally:
+                nav.HISTORY_DIR = old_dir
 
 
 class TestHistoryProvenance(unittest.TestCase):

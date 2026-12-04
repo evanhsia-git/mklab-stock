@@ -132,10 +132,7 @@ def fetch_moneydj_30d(sym, diagnostics=None):
             if len(cells) < 4 or not re.match(r"\d{4}/\d{2}/\d{2}", cells[0]):
                 continue
             def _f(v):
-                try:
-                    return float(v)
-                except (ValueError, TypeError):
-                    return None  # 'N/A' 等無效值如實為 null
+                return _num(v)  # 'N/A'、NaN、Infinity 等無效值如實為 null
             rows_out.append({
                 "date": cells[0].replace("/", "-"),
                 "nav": _f(cells[1]), "close": _f(cells[2]), "premium_pct": _f(cells[3]),
@@ -154,10 +151,11 @@ def upsert_moneydj(sym, rows):
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
     by_month = {}
     for row in rows:
-        if row["nav"] is None:
+        value = _num(row.get("nav"))
+        if value is None or value <= 0:
             continue
         by_month.setdefault(row["date"][:7], []).append(
-            [row["date"], sym, row["nav"], row["close"], row["premium_pct"], None, "MONEYDJ"])
+            [row["date"], sym, value, _num(row.get("close")), _num(row.get("premium_pct")), None, "MONEYDJ"])
     written = []
     for month, new_rows in sorted(by_month.items()):
         path = HISTORY_DIR / f"{month}.csv"
@@ -214,10 +212,10 @@ def build_moneydj_fallback(official_records, etf_meta_doc, fetcher=None, max_age
         for row in rows:
             try:
                 day = dt.date.fromisoformat(str(row.get("date"))[:10])
-                value = float(row.get("nav"))
+                value = _num(row.get("nav"))
             except (TypeError, ValueError):
                 continue
-            if value > 0 and day <= target_date and (target_date - day).days <= max_age_days:
+            if value is not None and value > 0 and day <= target_date and (target_date - day).days <= max_age_days:
                 valid.append((day, row))
         if not valid:
             valid_nav_rows = []
@@ -308,7 +306,8 @@ def main():
         },
         "navs": records,
     }
-    NAV_JSON.write_bytes(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    NAV_JSON.write_bytes(json.dumps(doc, ensure_ascii=False, allow_nan=False,
+                                    separators=(",", ":")).encode("utf-8"))
 
     # 2) 歷史月檔累積
     written = upsert_history(official_records)
