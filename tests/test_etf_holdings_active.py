@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """回歸測試：BlackRock 官方完整 holdings CSV 與 MoneyDJ 前十大部分持股。"""
 import importlib.util
+import io
+import json
 import os
 import sys
+import tempfile
 import types
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +24,52 @@ spec = importlib.util.spec_from_file_location(
     "fetch_etf_holdings_active_test", os.path.join(ROOT, "skills", "data", "fetch_etf_holdings_active.py"))
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
+
+
+
+
+class TestActiveMainFailurePropagation(unittest.TestCase):
+    def _run_main(self, fail_symbols=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            hp = root / "data" / "etf-holdings.json"
+            hp.write_text(json.dumps({"meta": {}, "holdings": {}}), encoding="utf-8")
+            (root / "data" / "stocks.json").write_text('{"stocks":[]}', encoding="utf-8")
+            (root / "data" / "etf-meta.json").write_text('{"etfs":[]}', encoding="utf-8")
+            targets = [("00419A", "MONEYDJ_TOP10", "施羅德AI台股", "施羅德投信"),
+                       ("00420A", "NOMURA", "野村亞洲科技", "野村投信")]
+            def fake_fetch(sym, name):
+                if sym in fail_symbols:
+                    raise mod.AdapterError("fixture failure")
+                return "2026-12-03", [["2330", "台積電", 60.0, 100]], {"n": 1}
+            out = io.StringIO()
+            with (
+                patch.object(mod, "ROOT", root),
+                patch.object(mod, "HOLDINGS_PATH", hp),
+                patch.object(mod._dr, "select_etf_holding_targets", return_value=(targets, [])),
+                patch.dict(mod.FETCHERS, {"MONEYDJ_TOP10": fake_fetch, "NOMURA": fake_fetch}),
+                patch.object(mod.time, "sleep"),
+                patch.object(sys, "argv", ["fetch_etf_holdings_active.py"]),
+                patch("sys.stdout", out),
+            ):
+                rc = mod.main()
+            line = next(x[len("RESULT_JSON="):] for x in out.getvalue().splitlines()
+                        if x.startswith("RESULT_JSON="))
+            return rc, json.loads(line), json.loads(hp.read_text(encoding="utf-8"))
+
+    def test_partial_failure_is_nonzero_and_symbol_is_reported(self):
+        rc, result, doc = self._run_main({"00419A"})
+        self.assertEqual(rc, 1)
+        self.assertEqual(result["failed_symbols"], ["00419A"])
+        self.assertEqual(result["succeeded_symbols"], ["00420A"])
+        self.assertIn("00420A", doc["holdings"])
+
+    def test_all_success_is_zero_and_versioned(self):
+        rc, result, _ = self._run_main()
+        self.assertEqual(rc, 0)
+        self.assertEqual(result["schema_version"], 1)
+        self.assertEqual(result["failed_symbols"], [])
 
 
 class TestBlackRockOfficialCSV(unittest.TestCase):
