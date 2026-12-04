@@ -78,6 +78,8 @@ jobs:
         run: node tests/test_breadth.js
       - name: Screener 欄位勾選器測試
         run: node tests/test_screener_cols.js
+      - name: Telegram 通知狀態與誤報回歸測試
+        run: python3 -m unittest tests.test_telegram -v
       - name: 判定結果
         run: python3 scripts/ci_qa_verdict.py qa-result.json
       - name: 上傳報告
