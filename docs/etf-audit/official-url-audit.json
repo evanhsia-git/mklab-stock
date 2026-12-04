@@ -12,7 +12,7 @@
     "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
     "updated_at": "2026-12-05",
     "record_count": 58,
-    "review_note": "第一金00981B與街口00992B官方專案頁已直接讀取，均可核對代碼與基金名稱，狀態更新為verified（issuer_project）。"
+    "review_note": "統一00966B及玉山00988B官方PDF已直接讀取並核對代碼與名稱，更新為verified，證據層級issuer_document。"
   },
   "batches": [
     {
@@ -818,10 +818,10 @@
       "verified_url": "https://www.ezmoney.com.tw/docupload/file/20260127/20260127170823_9012.pdf",
       "page_type": "issuer_document",
       "evidence_url": "https://www.ezmoney.com.tw/docupload/file/20260127/20260127170823_9012.pdf",
-      "evidence_note": "統一投信 ESG 基金資訊揭露 PDF 明確列出 00966B 與基金名稱。",
+      "evidence_note": "統一投信官方 ESG 基金資訊揭露 PDF 可讀取，文件明確列出「00966B 統一全球15年以上BBB優選ESG公司債ETF基金」，代碼與名稱核對一致。 頁面層級維持 issuer_document，不冒稱單檔商品詳情頁。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00987D",
@@ -1130,10 +1130,10 @@
       "verified_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E5%91%8A%E7%A8%BF_final_20260324094247168992.pdf",
       "page_type": "issuer_document",
       "evidence_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E5%91%8A%E7%A8%BF_final_20260324094247168992.pdf",
-      "evidence_note": "官方公告 PDF 明確列示 00988B 與基金名稱；屬官方文件，非商品詳情頁。",
+      "evidence_note": "玉山投信官方上櫃公告 PDF 可讀取，文件明確列出基金名稱「玉山美元嚴選非投資等級債券ETF基金」、證券簡稱「玉山嚴選非投資」及代碼「00988B」，代碼與名稱核對一致。 頁面層級維持 issuer_document，不冒稱單檔商品詳情頁。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00992B",
