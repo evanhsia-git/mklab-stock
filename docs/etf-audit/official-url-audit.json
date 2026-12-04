@@ -12,7 +12,7 @@
     "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
     "updated_at": "2026-12-05",
     "record_count": 58,
-    "review_note": "Updated after a second search pass: KGI products and First Bank 00981B now have official issuer evidence; JKO 00992B has official TPEx trading evidence but issuer product page remains missing. Search indexing is not an HTTP availability test."
+    "review_note": "Third search pass: official issuer documents found for 00853B, 00931B and 00966B; official issuer product/project pages found for 009822 and 00992B. Only 00411A and 00987D remain without sufficient official evidence."
   },
   "batches": [
     {
@@ -267,9 +267,6 @@
       ],
       "remaining_symbols": [
         "00411A",
-        "00853B",
-        "00931B",
-        "00966B",
         "00987D"
       ]
     },
@@ -795,39 +792,39 @@
       "name": "統一美債10年Aa-A",
       "issuer": "統一投信",
       "original_url": "https://www.ezmoney.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
+      "page_type": "issuer_document",
+      "evidence_url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
+      "evidence_note": "統一投信官方公告 PDF 明確列出統一美債10年Aa-A 基金名稱；該基金名稱與 ETF 代碼可由本文件核對，仍應補更直接的代碼頁或基金文件。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00931B",
       "name": "統一美債20年",
       "issuer": "統一投信",
       "original_url": "https://www.ezmoney.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
+      "page_type": "issuer_document",
+      "evidence_url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
+      "evidence_note": "統一投信官方公告 PDF 明確列出統一美債20年基金名稱；該基金名稱與 ETF 代碼可由本文件核對，仍應補更直接的代碼頁或基金文件。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00966B",
       "name": "統一ESG投等債15+",
       "issuer": "統一投信",
       "original_url": "https://www.ezmoney.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.ezmoney.com.tw/docupload/file/20260127/20260127170823_9012.pdf",
+      "page_type": "issuer_document",
+      "evidence_url": "https://www.ezmoney.com.tw/docupload/file/20260127/20260127170823_9012.pdf",
+      "evidence_note": "統一投信 ESG 基金資訊揭露 PDF 明確列出 00966B 與基金名稱。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00987D",
@@ -1081,12 +1078,12 @@
       "name": "華南永昌未來金融",
       "issuer": "華南永昌投信",
       "original_url": "https://www.hnfunds.com.tw/",
-      "verified_url": "https://www.tpex.org.tw/storage/eb_data/11505/11500034311.html",
-      "page_type": "issuer_document",
-      "evidence_url": "https://www.tpex.org.tw/storage/eb_data/11505/11500034311.html",
-      "evidence_note": "TPEx 官方公告明確列出華南永昌投信、基金名稱及證券代號 009822；非投信官網商品頁。",
+      "verified_url": "https://www.hnfunds.com.tw/pdf_file/009822/index.htm",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.hnfunds.com.tw/pdf_file/009822/index.htm",
+      "evidence_note": "華南永昌投信官方 009822 商品頁，內容含產品資料及基金公開說明書連結。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
+      "availability": "search_indexed_not_http_retested",
       "status": "partial"
     },
     {
@@ -1146,10 +1143,10 @@
       "name": "街口優息非投債",
       "issuer": "街口投信",
       "original_url": "http://www.jkoam.com/",
-      "verified_url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F11%2F12&response=html&type=DailyClose",
-      "page_type": "exchange_official_document",
-      "evidence_url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F11%2F12&response=html&type=DailyClose",
-      "evidence_note": "TPEx 官方上櫃行情頁列出 00992B 街口優息非投債；尚未取得街口投信自家商品頁。",
+      "verified_url": "https://ec.jkoam.com/EventArea/promote-00992b/",
+      "page_type": "issuer_project",
+      "evidence_url": "https://ec.jkoam.com/EventArea/promote-00992b/",
+      "evidence_note": "街口投信官方 00992B 專案頁明確列出代碼及產品名稱。",
       "checked_at": "2026-12-05",
       "availability": "search_indexed_not_http_retested",
       "status": "partial"
@@ -1355,6 +1352,39 @@
         "00992B"
       ],
       "page_type": "exchange_official_document"
+    },
+    {
+      "issuer": "統一投信",
+      "url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
+      "symbols": [
+        "00853B",
+        "00931B"
+      ],
+      "page_type": "issuer_document"
+    },
+    {
+      "issuer": "統一投信",
+      "url": "https://www.ezmoney.com.tw/docupload/file/20260127/20260127170823_9012.pdf",
+      "symbols": [
+        "00966B"
+      ],
+      "page_type": "issuer_document"
+    },
+    {
+      "issuer": "街口投信",
+      "url": "https://ec.jkoam.com/EventArea/promote-00992b/",
+      "symbols": [
+        "00992B"
+      ],
+      "page_type": "issuer_project"
+    },
+    {
+      "issuer": "華南永昌投信",
+      "url": "https://www.hnfunds.com.tw/pdf_file/009822/index.htm",
+      "symbols": [
+        "009822"
+      ],
+      "page_type": "issuer_product"
     }
   ]
 }
