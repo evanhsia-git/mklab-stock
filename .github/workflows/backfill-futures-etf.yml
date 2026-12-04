@@ -1,0 +1,77 @@
+name: backfill-futures-etf
+
+# 六檔 U 尾期貨 ETF 官方歷史行情回補（TWSE STOCK_DAY 月表）
+# 專用工具：skills/data/backfill_futures_etf_history.py（白名單硬編碼六檔，不可擴充）
+#  - 預設 dry-run：完全唯讀，結果只輸出 console
+#  - 正式寫入：input mode 必須明確設為 write（人工授權），且 CLI 仍需 --write 雙重確認
+#  - 不與 daily-update 共用任何排程（本 workflow 純 workflow_dispatch，無 cron）
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "回補起始日（不得早於 2025-08-01）"
+        required: false
+        default: "2025-08-01"
+      end_date:
+        description: "回補結束日（預設今天）"
+        required: false
+        default: ""
+      mode:
+        description: "dry-run（唯讀）或 write（正式寫入，需人工明確授權）"
+        required: true
+        default: "dry-run"
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 語法自檢（py_compile）
+        run: |
+          python -m py_compile skills/data/backfill_futures_etf_history.py
+          python -m py_compile skills/data/backfill_futures_etf_write.py
+          python -m py_compile skills/data/append_prices.py
+          python -m py_compile skills/data/date_utils.py
+
+      - name: Dry-run（完全唯讀，結果輸出 console）
+        if: ${{ inputs.mode != 'write' }}
+        run: |
+          set -o pipefail
+          EXTRA=""
+          if [ -n "${{ inputs.end_date }}" ]; then EXTRA="--end ${{ inputs.end_date }}"; fi
+          python skills/data/backfill_futures_etf_history.py \
+            --start "${{ inputs.start_date }}" $EXTRA 2>&1 | tee /dev/stderr
+          rc=${PIPESTATUS[0]}
+          echo "backfill dry-run exit=$rc" >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: 正式寫入（人工授權模式）
+        if: ${{ inputs.mode == 'write' }}
+        run: |
+          set -o pipefail
+          EXTRA=""
+          if [ -n "${{ inputs.end_date }}" ]; then EXTRA="--end ${{ inputs.end_date }}"; fi
+          python skills/data/backfill_futures_etf_history.py \
+            --start "${{ inputs.start_date }}" $EXTRA --write 2>&1 | tee /dev/stderr
+          rc=${PIPESTATUS[0]}
+          echo "backfill WRITE exit=$rc" >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: 既有資料庫 QA（write 模式後）
+        if: ${{ inputs.mode == 'write' }}
+        run: |
+          python tests/test_known_errors.py 2>&1 | tail -2
+          rc=${PIPESTATUS[0]}
+          echo "回歸 exit=$rc" >> "$GITHUB_STEP_SUMMARY"
+          # 不得用 || true 吞掉錯誤——QA 失敗即讓 workflow 紅燈
+          exit $rc
