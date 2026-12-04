@@ -82,7 +82,7 @@ def selfheal():
 def health_summary():
     """P2：當下資料源健康度——fetch_data 錯誤＋持股 stale 檔（實測 schema：
     fetch-log.json 為單次物件；etf-holdings.json 的 holdings[sym].stale）。
-    已知限制（摩根家用 IP 限定 3 檔）不視為新問題，僅列數量供對照。"""
+    所有持股 stale 均列為新問題，不對特定發行商或代碼提供未經證實的 IP 限制豁免。"""
     parts = []
     try:
         log = json.load(open(f"{REPO}/data/fetch-log.json", encoding="utf-8"))
@@ -90,24 +90,17 @@ def health_summary():
             parts.append(f"fetch_data: {str(log['error'])[:80]}")
     except Exception:
         pass
-    known_limit = 0
     new_stale = []
     try:
         h = json.load(open(f"{REPO}/data/etf-holdings.json", encoding="utf-8"))
         for sym, v in (h.get("holdings") or {}).items():
             if not (isinstance(v, dict) and v.get("stale")):
                 continue
-            # 已知限制：摩根 IP 限定 3 檔（00401A/00989A/00996A）
-            if sym in ("00401A", "00989A", "00996A"):
-                known_limit += 1
-            else:
-                new_stale.append(sym)
+            new_stale.append(sym)
     except Exception:
         pass
     if new_stale:
         parts.append(f"新 stale 檔 {len(new_stale)}: {new_stale[:6]}")
-    if parts:
-        parts.append(f"已知限制 stale {known_limit} 檔（摩根 IP 限定，不告警）")
     return f"（{'; '.join(parts)}）" if parts else ""
 
 
