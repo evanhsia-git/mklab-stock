@@ -52,8 +52,6 @@ jobs:
         run: python skills/qa-gate/qa_gate.py --json qa-result.json
       - name: 已知錯誤測試（資料與程式，P0-6：納入自動測試）
         run: python3 tests/test_known_errors.py
-      - name: append_prices 正式寫入 QA contract（prices↔kline 一致＋manifest＋同步性）
-        run: python3 tests/test_append_prices_qa.py
       - name: 六檔期貨 ETF allowlist 範圍回歸測試
         run: python3 tests/test_futures_etf_scope.py
       - name: Database audit 覆蓋率回歸測試

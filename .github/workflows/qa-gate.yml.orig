@@ -1,0 +1,92 @@
+name: qa-gate
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.py'
+      - '**.html'
+      - 'data/**'
+      - 'skills/**'
+      - 'assets/js/**'
+      - 'assets/css/**'
+      - '**.json'
+      - '**.js'
+      - '**.css'
+      - '.github/workflows/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**.py'
+      - '**.html'
+      - 'data/**'
+      - 'skills/**'
+      - 'assets/js/**'
+      - 'assets/css/**'
+      - '**.json'
+      - '**.js'
+      - '**.css'
+      - '.github/workflows/**'
+
+concurrency:
+  group: qa-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  qa-gate:
+    runs-on: ubuntu-latest
+    # 此 job 即 status check「qa-gate / qa-gate」。
+    # 若要讓它真正「阻擋不合規的 push/merge」，請在分支保護規則加入此 status check：
+    #   Settings → Branches → main → Require status checks to pass before merging → 勾選 "qa-gate / qa-gate"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Quality Gate
+        run: python skills/qa-gate/qa_gate.py --json qa-result.json
+      - name: 已知錯誤測試（資料與程式，P0-6：納入自動測試）
+        run: python3 tests/test_known_errors.py
+      - name: append_prices 正式寫入 QA contract（prices↔kline 一致＋manifest＋同步性）
+        run: python3 tests/test_append_prices_qa.py
+      - name: 六檔期貨 ETF allowlist 範圍回歸測試
+        run: python3 tests/test_futures_etf_scope.py
+      - name: Database audit 覆蓋率回歸測試
+        run: python3 tests/test_database_audit.py
+      - name: 006201 歷史收盤與 manifest 完整性
+        run: python3 tests/test_historical_prices_006201.py
+      - name: 資料規則與公司行為回歸測試
+        run: |
+          python3 -m unittest tests/test_data_rules_2026_11_13.py -v
+          python3 -m unittest tests/test_corporate_actions_2026_11_15.py -v
+      - name: ETF 費率與 NAV 資料回退測試
+        run: |
+          python3 tests/test_etf_fee_rules.py
+          python3 tests/test_etf_nav.py
+          python3 tests/test_etf_meta_2026_11_15.py
+          python3 -m json.tool data/schema/etf.schema.json > /dev/null
+      - name: ETF 持股來源解析與持股單位/估值測試
+        run: |
+          python3 tests/test_etf_holdings_active.py
+          node tests/test_portfolio_units.js
+      - name: ETF 持股更新狀態與失敗重試測試
+        run: python3 tests/test_update_state_holdings.py
+      - name: 市場寬度測試（P0-5）
+        run: node tests/test_breadth.js
+      - name: Screener 欄位勾選器測試
+        run: node tests/test_screener_cols.js
+      - name: 判定結果
+        run: python3 scripts/ci_qa_verdict.py qa-result.json
+      - name: 上傳報告
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: qa-report
+          path: |
+            data/qa-report.md
+            qa-result.json
