@@ -318,14 +318,21 @@ class 分派規則(unittest.TestCase):
         self.assertTrue(notify)
         self.assertIn("每日更新失敗", msg)
 
-    def test_02_daily_success發每日報告(self):
-        with mock.patch.object(tr, "_get", return_value=jobs_payload("daily", "success")):
+    def test_02_daily_success有資料群組成功才發每日報告(self):
+        payload = {"jobs": [{"name": "tw-stock", "conclusion": "success"}]}
+        with mock.patch.object(tr, "_get", return_value=payload):
             notify, msg = tr.decide_and_build("daily-update", "success", dict(RUN), self.token)
         self.assertTrue(notify)
         self.assertIn("每日系統報告", msg)
 
     def test_03_其他班次run靜默(self):
-        with mock.patch.object(tr, "_get", return_value=jobs_payload("daily", "skipped")):
+        # 手動執行其他群組時，其餘資料群組可能全部 skipped；
+        # retry-or-report 成功不代表有資料更新，不應發每日更新報告。
+        payload = {"jobs": [
+            {"name": name, "conclusion": "skipped"}
+            for name in ("tw-stock", "tw-etf", "us-stock", "us-etf", "global-market")
+        ] + [{"name": "retry-or-report", "conclusion": "success"}]}
+        with mock.patch.object(tr, "_get", return_value=payload):
             notify, _ = tr.decide_and_build("daily-update", "success", dict(RUN), self.token)
         self.assertFalse(notify)
 
