@@ -606,7 +606,8 @@ JPM_ROW = re.compile(r"<row[^>]*>(.*?)</row>", re.S)
 
 def fetch_jpmorgan(code, name):
     """摩根 am.jpmorgan：唯一只給 Excel 的投信。locale 與 date 必填（缺任一回 500/404 樣貌）。
-    date=公告日由今日往前試；sheet1「基金資產 - 股票 (YYYY-MM-DD)」為持股。"""
+    date=公告日由今日往前試；sheet1「基金資產 - 股票 (YYYY-MM-DD)」為持股；
+    權重百分比字串需去除 %；基準日從表頭前的工作表標題列擷取，缺日期即 fail closed。"""
     try:
         import io
         import pandas as pd
@@ -646,14 +647,30 @@ def fetch_jpmorgan(code, name):
             if c in ("", "nan"):
                 continue
             sh = to_num(row[colmap["shares"]]) if colmap["shares"] < len(row) else None
-            w = to_num(row[colmap["weight"]]) if colmap["weight"] < len(row) else None
+            w_raw = row[colmap["weight"]] if colmap["weight"] < len(row) else None
+            # JPMorgan Excel 將權重回傳為「4.41%」字串；只在此 adapter 去除百分號，
+            # 保留共用 to_num() 的既有語意，並讓 4.41 仍代表 4.41 個百分點。
+            if isinstance(w_raw, str):
+                w_raw = w_raw.strip()
+                if w_raw.endswith("%"):
+                    w_raw = w_raw[:-1].strip()
+            w = to_num(w_raw)
             if sh is None or w is None:
                 continue
             holdings.append((c, str(row[colmap["name"]]).strip(), w, int(sh)))
         if not holdings:
             continue
-        mdate = re.search(r"\((\d{4}-\d{2}-\d{2})\)", " ".join(cells[hdr - 1] if hdr else []))
-        data_date = mdate.group(1) if mdate else day.strftime("%Y-%m-%d")
+        # 資料日期位於工作表標題（通常是 row 0），不可只檢查表頭前一列。
+        title_rows = cells[:hdr]
+        title_text = " ".join(str(value).strip() for row in title_rows
+                              for value in row if value and value != "nan")
+        mdate = re.search(r"(\d{4}-\d{2}-\d{2})", title_text)
+        if not mdate:
+            raise AdapterError(f"{code}: JPMorgan Excel 工作表標題缺少可驗證的資料日期")
+        try:
+            data_date = dt.date.fromisoformat(mdate.group(1)).isoformat()
+        except ValueError:
+            raise AdapterError(f"{code}: JPMorgan Excel 工作表日期格式無效 {mdate.group(1)}")
         return data_date, validate_holdings(holdings, code), {}
     raise AdapterError(f"jpmorgan: {code} 連續 8 日無資料")
 
