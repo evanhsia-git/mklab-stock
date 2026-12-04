@@ -36,9 +36,17 @@ os.makedirs(os.path.join(MOCK, "data", "kline"))
 os.makedirs(os.path.join(MOCK, "data", "us", "kline"))
 os.makedirs(os.path.join(MOCK, "data", "prices", "tw"))
 os.makedirs(os.path.join(MOCK, "data", "prices", "us"))
+# 台股三檔：BASE 只唯讀；寫入 MOCK 前截斷 rows 至 date <= 2026-09-30
+# （固定歷史截止日，2026-12-04 Ivan 指示）——真實 kline 隨每日班成長後，
+# 測試新增的 2026-11-30/2026-12-01/2027-01-05 仍永遠是「新交易日」。
+# 美股 AAPL/MSFT fixture 不需修改（本測試不對 US 新增交易日）。
+MOCK_CUTOFF = "2026-09-30"
 for s in ("2330", "2317", "0050"):
-    shutil.copy(os.path.join(BASE, "data", "kline", f"{s}.json"),
-                os.path.join(MOCK, "data", "kline", f"{s}.json"))
+    Kd = json.load(open(os.path.join(BASE, "data", "kline", f"{s}.json"), encoding="utf-8"))
+    Kd = dict(Kd)
+    Kd["rows"] = [r for r in Kd["rows"] if r[0] <= MOCK_CUTOFF]
+    json.dump(Kd, open(os.path.join(MOCK, "data", "kline", f"{s}.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
 for s in ("AAPL", "MSFT"):
     shutil.copy(os.path.join(BASE, "data", "us", "kline", f"{s}.json"),
                 os.path.join(MOCK, "data", "us", "kline", f"{s}.json"))
@@ -222,7 +230,9 @@ check("j) dry-run 前後正式資料 checksum 完全一致（真實 data/prices�
 
 fail = sum(1 for _, s, _ in RES if s == "FAIL")
 print(f"\n合計 {len(RES)} 項，PASS {len(RES) - fail}，FAIL {fail}")
+# 結果檔完全隔離（2026-12-04 Ivan 指示）：寫 MOCK 而非正式 repo 的 tmp/——
+# 每項 PASS/FAIL 已印至 stdout，報告用途不滅。
 json.dump([{"name": n, "status": s, "detail": d} for n, s, d in RES],
-          open(os.path.join(BASE, "tmp", "p3b2a_review_tests_result.json"), "w", encoding="utf-8"),
+          open(os.path.join(MOCK, "p3b2a_review_tests_result.json"), "w", encoding="utf-8"),
           ensure_ascii=False, indent=1)
 sys.exit(0 if fail == 0 else 2)
