@@ -387,3 +387,8 @@
 | 00969B | 元大零息超長期美國政府債券ETF基金 | verified |
 
 此項只確認官方單檔頁及代碼／基金名稱，不延伸為費率、配息、NAV 或持股已核實。
+
+## 第九輪：中信投信 13 檔官方來源補強（2026-12-05）
+
+- 12 檔（00772B、00773B、00795B、00848B、00849B、00862B、00863B、00864B、00884B、00928、00948B、00955）已補入中國信託投信官方基金總覽 URL：`https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27`。官方搜尋索引可見各檔代碼及基金名稱，但直接開啟頁面僅回傳 JavaScript 提示，因此均保留 partial，頁面層級為 issuer_overview。
+- 00981D 已補入官方配息專區 URL：`https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=31`。搜尋索引列出代碼及名稱；該頁為配息資料，不是標準單檔商品頁，且直接頁面受 JavaScript 限制，保留 partial。
