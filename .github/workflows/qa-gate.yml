@@ -70,6 +70,8 @@ jobs:
         run: |
           python3 tests/test_etf_holdings_active.py
           node tests/test_portfolio_units.js
+      - name: ETF 持股更新狀態與失敗重試測試
+        run: python3 tests/test_update_state_holdings.py
       - name: 市場寬度測試（P0-5）
         run: node tests/test_breadth.js
       - name: Screener 欄位勾選器測試

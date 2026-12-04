@@ -300,18 +300,56 @@ def cmd_holdings_run(args):
     ran = []
     for name, script in HOLDINGS_SOURCES:
         prev = sources.get(name) or {}
-        if prev.get("period") == period and prev.get("status") == "succeeded" and not args.force:
+        verified_active_success = (name != "active" or
+                                   (prev.get("result_schema_version") == 1 and not prev.get("failed_symbols")))
+        if (prev.get("period") == period and prev.get("status") == "succeeded"
+                and verified_active_success and not args.force):
             print(f"[holdings] {name}: 本期已成功，跳過")
             continue
         if dry:
             print(f"[holdings] {name}: dry-run 待執行（{script}）")
             ran.append(name)
             continue
-        print(f"[holdings] {name}: 執行 {script}")
-        p = subprocess.run([sys.executable, os.path.join(ROOT, script)])
-        ok = p.returncode == 0
-        sources[name] = {"period": period, "status": "succeeded" if ok else "failed",
+        command = [sys.executable, os.path.join(ROOT, script)]
+        failed_symbols = None
+        result_schema_version = None
+        if name == "active":
+            retry_symbols = prev.get("failed_symbols") or []
+            if prev.get("result_schema_version") == 1 and retry_symbols:
+                command.extend(["--only", ",".join(retry_symbols)])
+            print(f"[holdings] {name}: 執行 {script}" +
+                  (f"（僅重試 {retry_symbols}）" if retry_symbols else ""))
+            p = subprocess.run(command, capture_output=True, text=True)
+            if p.stdout:
+                print(p.stdout, end="" if p.stdout.endswith("\n") else "\n")
+            if p.stderr:
+                print(p.stderr, file=sys.stderr, end="" if p.stderr.endswith("\n") else "\n")
+            result_line = next((line[len("RESULT_JSON="):] for line in reversed((p.stdout or "").splitlines())
+                                if line.startswith("RESULT_JSON=")), None)
+            result = None
+            if result_line:
+                try:
+                    result = json.loads(result_line)
+                except ValueError:
+                    result = None
+            if isinstance(result, dict) and result.get("schema_version") == 1:
+                result_schema_version = 1
+                failed_symbols = sorted(set(result.get("failed_symbols") or []))
+            ok = p.returncode == 0 and result_schema_version == 1 and not failed_symbols
+        else:
+            print(f"[holdings] {name}: 執行 {script}")
+            p = subprocess.run(command)
+            ok = p.returncode == 0
+        source_record = {"period": period, "status": "succeeded" if ok else "failed",
                          "last_attempt": _now().isoformat(timespec="seconds")}
+        if name == "active":
+            if result_schema_version is not None:
+                source_record["result_schema_version"] = result_schema_version
+            if failed_symbols is not None:
+                source_record["failed_symbols"] = failed_symbols
+            elif not ok:
+                source_record["failed_symbols"] = []
+        sources[name] = source_record
         ran.append(name)
         if not ok:
             failures.append(name)

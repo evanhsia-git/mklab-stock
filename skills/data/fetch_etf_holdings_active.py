@@ -834,6 +834,7 @@ def main():
     if "--only" in argv:
         only = set(argv[argv.index("--only") + 1].split(","))
     doc = json.loads(HOLDINGS_PATH.read_text(encoding="utf-8"))
+    holdings = doc.setdefault("holdings", {})
     sdoc = json.loads((ROOT / "data" / "stocks.json").read_text(encoding="utf-8"))
     mdoc = json.loads((ROOT / "data" / "etf-meta.json").read_text(encoding="utf-8"))
     targets, unsupported = _dr.select_etf_holding_targets(
@@ -867,19 +868,21 @@ def main():
             ok.append(sym)
             extra = "；受益人數 " + str(meta.get("holders")) if meta.get("holders") else ""
             print(f"  [{i}/{len(targets)}] {sym}（{src}）✅ {len(items)} 檔持股, asof={data_date}{extra}")
-        except AdapterError as ex:
+        except Exception as ex:  # 單檔例外必須轉成可重試的失敗，不得中止後回報成功
             fail.append(sym)
-            if not dry:
-                if sym in holdings:
-                    holdings[sym]["stale"] = True
-            print(f"  [{i}/{len(targets)}] {sym}（{src}）❌ {ex}")
+            if not dry and sym in holdings:
+                holdings[sym]["stale"] = True
+            print(f"  [{i}/{len(targets)}] {sym}（{src}）❌ {type(ex).__name__}: {ex}")
         time.sleep(0.6)
 
     print(f"\n[active-etf] 成功 {len(ok)}／失敗 {len(fail)}；失敗清單 {fail}")
+    result = {"schema_version": 1, "requested_symbols": [sym for sym, _, _, _ in targets],
+              "succeeded_symbols": ok, "failed_symbols": fail, "unsupported_symbols": unsupported}
+    print("RESULT_JSON=" + json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     if dry:
         print("[active-etf] --dry-run：未寫入")
-        return 0
-    if ok:
+        return 1 if fail else 0
+    if ok or fail:
         from collections import Counter
         doc["holdings"] = holdings
         src_count = Counter((v or {}).get("src") for v in holdings.values())
@@ -887,7 +890,7 @@ def main():
         out = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         HOLDINGS_PATH.write_bytes(out)
         print(f"[active-etf] ✅ 已寫入 {HOLDINGS_PATH}（{len(out)/1024:.0f} KB）src_counts={dict(src_count)}")
-    return 0
+    return 1 if fail else 0
 
 
 if __name__ == "__main__":

@@ -34,6 +34,49 @@ class TestMoneyDJParser(unittest.TestCase):
         self.assertEqual(rows[1]["date"], "2026-12-01")
 
 
+
+
+class TestMoneyDJDiagnostics(unittest.TestCase):
+    @patch.object(nav.requests, "get")
+    def test_http_error_is_reported_not_silently_discarded(self, get):
+        get.return_value = Mock(status_code=403, text="")
+        diagnostics = {}
+        rows = nav.fetch_moneydj_30d("00913", diagnostics)
+        self.assertEqual(rows, [])
+        self.assertEqual(diagnostics["00913"]["status"], "HTTP_ERROR")
+        self.assertEqual(diagnostics["00913"]["http_status"], 403)
+
+    def test_stale_nav_is_classified_without_fabricating_snapshot(self):
+        diagnostics = {}
+        records, _ = nav.build_moneydj_fallback(
+            {"0050": {"record_date": "2026-12-03", "nav": 100}},
+            {"etfs": [{"sym": "00911", "issuer": "兆豐投信"}]},
+            fetcher=lambda _: [{"date": "2026-11-17", "nav": 45.0, "close": 44.0, "premium_pct": None}],
+            diagnostics=diagnostics,
+        )
+        self.assertEqual(records, {})
+        self.assertEqual(diagnostics["00911"]["status"], "STALE_OR_FUTURE")
+        self.assertEqual(diagnostics["00911"]["latest_valid_date"], "2026-11-17")
+
+    def test_nav_not_published_is_distinct_from_request_error(self):
+        diagnostics = {}
+        records, _ = nav.build_moneydj_fallback(
+            {"0050": {"record_date": "2026-12-03", "nav": 100}},
+            {"etfs": [{"sym": "00957B", "issuer": "兆豐投信"}]},
+            fetcher=lambda _: [{"date": "2026-12-03", "nav": None, "close": 12.9, "premium_pct": None}],
+            diagnostics=diagnostics,
+        )
+        self.assertEqual(records, {})
+        self.assertEqual(diagnostics["00957B"]["status"], "NAV_NOT_PUBLISHED")
+
+    @patch.object(nav.requests, "get")
+    def test_http_200_with_unparseable_page_is_classified(self, get):
+        get.return_value = Mock(status_code=200, text="<html>changed layout</html>")
+        diagnostics = {}
+        self.assertEqual(nav.fetch_moneydj_30d("00913", diagnostics), [])
+        self.assertEqual(diagnostics["00913"]["status"], "PARSE_EMPTY")
+
+
 class TestFallbackSelection(unittest.TestCase):
     def test_only_missing_mega_symbols_and_latest_valid_non_stale_nav(self):
         official = {
