@@ -324,3 +324,25 @@
 - 結構性比對：118 筆／118 唯一；代碼、名稱、issuer 比對 0 mismatch；必填欄位及 enum 合法。
 - 狀態統計：verified 8、partial 110。頁面層級：issuer_product 38、issuer_overview 74、issuer_document 3、issuer_project 3。
 - 尚未完成 118 檔即時 HTTP／redirect、HTTPS 與頁面內容驗證；因此此階段只完成逐檔建檔與結構性 QA，並非整體稽核完成。
+
+
+## 第六輪：群益投信 12 檔單檔頁實際核驗（2026-12-05）
+
+12 個群益投信官方商品頁均可讀取，頁面標題明確列出與資料清單一致的 ETF 代碼；這 12 筆已由 partial 升為 verified。此結果只確認官方單檔頁與代碼／名稱對應，不延伸至費率、配息、NAV 或持股。
+
+| 代碼 | 官方商品頁標題 | 核驗結果 |
+|---|---|---|
+| 00722B | 群益15年期以上電信業公司債ETF基金 | verified |
+| 00723B | 群益15年期以上科技業公司債ETF基金 | verified |
+| 00724B | 群益10年期以上金融債ETF基金 | verified |
+| 00754B | 群益15年期以上高評等公司債ETF基金 | verified |
+| 00755B | 群益15年期以上公用事業公司債ETF基金 | verified |
+| 00756B | 群益15年期以上新興市場主權債ETF基金 | verified |
+| 00764B | 群益25年期以上美國政府債券ETF基金 | verified |
+| 00792B | 群益15年期以上A級美元公司債ETF基金 | verified |
+| 00859B | 群益0-1年期美國政府債券ETF基金 | verified |
+| 00860B | 群益1-5年期投資等級公司債ETF基金 | verified |
+| 00937B | 群益ESG投等債20+ | verified |
+| 009823 | 群益標普500ETF | verified |
+
+國泰投信 10 個單檔網址在本次讀取時皆未提供可讀取的頁面文字（0 readable lines），因此不判定為網址失效或驗證通過，仍保留 partial，待替代方式核驗頁面內容。
