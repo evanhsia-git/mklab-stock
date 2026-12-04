@@ -138,7 +138,7 @@
 | 聯邦投信 | 009825 有官方單檔基金頁 | https://www.usitc.com.tw/Fund/FundPage?FundNo=00684464 | 單檔商品頁 |
 | 貝萊德投信 | 00985D 有官方單檔商品頁 | https://www.blackrock.com/tw/products/349339/fund | 單檔商品頁 |
 | 野村投信 | 00987B 有官方單檔商品頁 | https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00987B&tab=basic | 單檔商品頁 |
-| 玉山投信 | 00988B 有官方上櫃前公告 PDF，明確列出代碼與名稱 | https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC告稿_final_20260324094247168992.pdf | 官方文件 |
+| 玉山投信 | 00988B 有官方上櫃前公告 PDF，明確列出代碼與名稱 | https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E5%91%8A%E7%A8%BF_final_20260324094247168992.pdf | 官方文件 |
 | 街口投信 | 00992B 尚未找到可核對商品代碼的投信官方頁 | https://www.jkoam.com/ | 未確認 |
 
 ### 第一輪結論
@@ -211,3 +211,15 @@
 - 玉山 00988B 的官方公告 PDF URL 已修正為正確編碼。
 - 第二輪後，剩餘 58 檔中 **53 檔已有官方證據**（包含投信總覽、單檔商品頁、官方文件、專案頁或交易所資料），**5 檔仍未取得足夠官方證據**，均為統一投信：00411A、00853B、00931B、00966B、00987D。
 - 以上仍未做 URL 即時 HTTP 測試；搜尋引擎索引結果不是可用性測試。
+
+
+### 第二輪補充：新增逐檔證據 URL
+
+| 代碼 | 官方證據 | 頁面層級 |
+|---|---|---|
+| 00750B | https://www.kgifund.com.tw/Fund/Detail?fundID=J003 | 單檔商品頁 |
+| 00840B | https://www.kgifund.com.tw/Upload/Files/ManageFileUploadMonths/J007.pdf | 官方基金文件 |
+| 00841B、00890B | https://line2.kgifund.com.tw/ | 官方行事曆／總覽線索 |
+| 00980T | https://www.kgifund.com.tw/Fund/Detail?fundID=J021 | 單檔商品頁 |
+| 00981B | https://www.fsitc.com.tw/act/202501_981BETF/index.html | 官方專案頁 |
+| 00992B | https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F11%2F12&response=html&type=DailyClose | 交易所行情資料，非投信商品頁 |
