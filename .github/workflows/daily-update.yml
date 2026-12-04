@@ -145,20 +145,17 @@ jobs:
           python skills/data/compute_industry.py
           python skills/data/build_digest.py
           python scripts/update_state.py record tw-stock-daily --status succeeded
-      # ── Phase 3B-2B-1 影子測試（dry-run 影子：只觀察不寫入正式資料）──
-      # - 掛在 build_kline.py 之後（kline 產生後立即比對）
-      # - exit 2（partial）/exit 3（failed）不被吞掉：continue-on-error 讓步驟在 Actions UI
-      #   顯示為失敗（可見、可追蹤），但不阻斷正式資料發布（影子測試期間只觀察）；
-      #   影子期結束轉正式寫入時移除 --dry-run 與 continue-on-error。
-      # - 結果寫入 $GITHUB_STEP_SUMMARY（TW/US 分開記錄）。
-      - name: Phase 3B-2B-1 影子測試：append_prices dry-run（TW，exit 2/3 可見不阻斷）
+      # ── append_prices 正式寫入（3B-2B-1 影子期結束轉正，2026-12-04 Ivan 授權）──
+      # - 掛在 build_kline.py 之後（kline 產生後立即合併進 prices 年度檔）
+      # - 正式寫入：無 --dry-run、無 continue-on-error——exit 2（partial）/exit 3（failed）
+      #   直接讓 step 失敗 → errexit 中止 job → 不走到 QA/推送（fail-closed，壞資料不出門）
+      # - manifest 由 append_prices 內部在年度檔寫入成功後原子更新（prices 先、manifest 後）
+      # - 結果仍寫入 $GITHUB_STEP_SUMMARY 供稽核
+      - name: append_prices 正式寫入（TW：prices 年度檔＋manifest）
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
-        continue-on-error: true
         run: |
-          set +e                       # 關閉 errexit：Python 失敗也要完成 Summary 再 exit
-          python skills/data/append_prices.py --market tw --dry-run | tee /tmp/append_tw.log
-          rc=${PIPESTATUS[0]}          # 保存 Python 原始 exit code（tee 不吞）
-          echo "### TW append_prices dry-run（3B-2B-1 影子）exit=$rc" >> $GITHUB_STEP_SUMMARY
+          python skills/data/append_prices.py --market tw | tee /tmp/append_tw.log
+          echo "### TW append_prices 正式寫入 exit=$?" >> $GITHUB_STEP_SUMMARY
           if [ -f tmp/append_prices_tw_result.json ]; then
             echo '```json' >> $GITHUB_STEP_SUMMARY
             cat tmp/append_prices_tw_result.json >> $GITHUB_STEP_SUMMARY
@@ -166,7 +163,6 @@ jobs:
           else
             echo "（result JSON 未產生——Python 失敗，完整錯誤見上方 log）" >> $GITHUB_STEP_SUMMARY
           fi
-          exit $rc                     # 最後回傳 Python 原始 exit code
       - name: ROE/ROA 補充（yfinance，每檔間隔 3 秒）
         if: contains(env.RAN_TASKS, 'tw-stock-roe')
         run: |
