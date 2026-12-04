@@ -9,7 +9,10 @@
     "target_count": 118,
     "etf_universe_count": 370,
     "status": "draft_in_progress",
-    "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page."
+    "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
+    "updated_at": "2026-12-05",
+    "record_count": 58,
+    "review_note": "First evidence pass for the remaining 58 symbols. Evidence is recorded at the granularity actually supported: issuer product, issuer overview, issuer document, or unverified. Search indexing is not an HTTP availability test."
   },
   "batches": [
     {
@@ -219,7 +222,8 @@
         "009807",
         "00980B",
         "00989B"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "凱基投信",
@@ -233,6 +237,13 @@
         "00841B",
         "00890B",
         "00950B",
+        "00980T"
+      ],
+      "remaining_symbols": [
+        "00750B",
+        "00840B",
+        "00841B",
+        "00890B",
         "00980T"
       ]
     },
@@ -248,11 +259,19 @@
         "00877",
         "00986D",
         "00998A"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "統一投信",
       "symbols": [
+        "00411A",
+        "00853B",
+        "00931B",
+        "00966B",
+        "00987D"
+      ],
+      "remaining_symbols": [
         "00411A",
         "00853B",
         "00931B",
@@ -271,12 +290,16 @@
         "00887",
         "00888",
         "00958B"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "第一金投信",
       "symbols": [
         "00834B",
+        "00981B"
+      ],
+      "remaining_symbols": [
         "00981B"
       ]
     },
@@ -287,60 +310,72 @@
         "009815",
         "00983B",
         "00984B"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "富蘭克林華美",
       "symbols": [
         "00982B",
         "00986B"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "兆豐投信",
       "symbols": [
         "00957B"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "聯博投信",
       "symbols": [
         "00980D"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "華南永昌投信",
       "symbols": [
         "009822"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "聯邦投信",
       "symbols": [
         "009825"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "貝萊德投信",
       "symbols": [
         "00985D"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "野村投信",
       "symbols": [
         "00987B"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "玉山投信",
       "symbols": [
         "00988B"
-      ]
+      ],
+      "remaining_symbols": []
     },
     {
       "issuer": "街口投信",
       "symbols": [
+        "00992B"
+      ],
+      "remaining_symbols": [
         "00992B"
       ]
     }
@@ -373,5 +408,914 @@
       "unverified",
       "unavailable"
     ]
-  }
+  },
+  "review_records": [
+    {
+      "symbol": "00734B",
+      "name": "台新JPM新興債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00842B",
+      "name": "台新美元銀行債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00844B",
+      "name": "台新15年IG金融債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00867B",
+      "name": "台新A-BBB電信債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00942B",
+      "name": "台新美A公司債20+",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00970B",
+      "name": "台新BBB投等債20+",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "009806",
+      "name": "台新標普500",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "009807",
+      "name": "台新標普科技精選",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00980B",
+      "name": "台新特選IG債10+",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00989B",
+      "name": "台新美國非投等債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00749B",
+      "name": "凱基新興債10+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00750B",
+      "name": "凱基科技債10+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00777B",
+      "name": "凱基AAA至A公司債",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00778B",
+      "name": "凱基金融債20+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00779B",
+      "name": "凱基美債25+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00840B",
+      "name": "凱基IG精選15+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00841B",
+      "name": "凱基AAA-AA公司債",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00890B",
+      "name": "凱基ESG BBB債15+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00950B",
+      "name": "凱基A級公司債",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00980T",
+      "name": "平衡凱基美國TOP",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00758B",
+      "name": "復華能源債",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00759B",
+      "name": "復華製藥債",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00760B",
+      "name": "復華新興企業債",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00768B",
+      "name": "復華20年美債",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00789B",
+      "name": "復華公司債A3",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00791B",
+      "name": "復華信用債1-5Y",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00877",
+      "name": "復華中國5G",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00986D",
+      "name": "主動復華金融債息",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00998A",
+      "name": "主動復華金融股息",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00411A",
+      "name": "主動統一前沿科技",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00853B",
+      "name": "統一美債10年Aa-A",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00931B",
+      "name": "統一美債20年",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00966B",
+      "name": "統一ESG投等債15+",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00987D",
+      "name": "主動統一美債量化",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00836B",
+      "name": "永豐10年A公司債",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00856B",
+      "name": "永豐1-3年美公債",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00857B",
+      "name": "永豐20年美公債",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00858",
+      "name": "永豐美國500大",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00886",
+      "name": "永豐美國科技",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00887",
+      "name": "永豐中國科技50大",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00888",
+      "name": "永豐台灣ESG",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00958B",
+      "name": "永豐ESG銀行債15+",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00834B",
+      "name": "第一金金融債10+",
+      "issuer": "第一金投信",
+      "original_url": "https://www.fsitc.com.tw/",
+      "verified_url": "https://www.fsitc.com.tw/FundDetail.aspx?ID=101",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.fsitc.com.tw/FundDetail.aspx?ID=101",
+      "evidence_note": "00834B 官方單檔基金頁直接列示代碼及名稱；00981B 尚未找到可核實的投信單檔頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00981B",
+      "name": "第一金優選非投債",
+      "issuer": "第一金投信",
+      "original_url": "https://www.fsitc.com.tw/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    },
+    {
+      "symbol": "00959B",
+      "name": "大華投等美債15Y+",
+      "issuer": "大華銀投信",
+      "original_url": "https://www.uobam.com.tw/",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/",
+      "evidence_note": "官方 ETF 總覽列出四檔代碼與名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "009815",
+      "name": "大華美國MAG7+",
+      "issuer": "大華銀投信",
+      "original_url": "https://www.uobam.com.tw/",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/",
+      "evidence_note": "官方 ETF 總覽列出四檔代碼與名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00983B",
+      "name": "大華優利美公債20",
+      "issuer": "大華銀投信",
+      "original_url": "https://www.uobam.com.tw/",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/",
+      "evidence_note": "官方 ETF 總覽列出四檔代碼與名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00984B",
+      "name": "大華優利美A債15",
+      "issuer": "大華銀投信",
+      "original_url": "https://www.uobam.com.tw/",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/",
+      "evidence_note": "官方 ETF 總覽列出四檔代碼與名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00982B",
+      "name": "FT投資級債20+",
+      "issuer": "富蘭克林華美",
+      "original_url": "https://www.ftft.com.tw/",
+      "verified_url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "evidence_note": "兩檔均有官方單檔商品頁；00982B id=173，00986B id=176。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00986B",
+      "name": "FT金融債10+",
+      "issuer": "富蘭克林華美",
+      "original_url": "https://www.ftft.com.tw/",
+      "verified_url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "evidence_note": "兩檔均有官方單檔商品頁；00982B id=173，00986B id=176。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00957B",
+      "name": "兆豐US優選投等債",
+      "issuer": "兆豐投信",
+      "original_url": "https://www.megafunds.com.tw/MEGA/etf/",
+      "verified_url": "https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=21",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=21",
+      "evidence_note": "官方單檔頁列出基金名稱與代碼 00957B。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00980D",
+      "name": "主動聯博投等入息",
+      "issuer": "聯博投信",
+      "original_url": "https://www.abfunds.com.tw/",
+      "verified_url": "https://www.abfunds.com.tw/zh-tw/etf/active/fixed-income/abitl-ig-corp-income-active-etf.-.tw00000980d8.html",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.abfunds.com.tw/zh-tw/etf/active/fixed-income/abitl-ig-corp-income-active-etf.-.tw00000980d8.html",
+      "evidence_note": "官方單檔頁列出基金代碼 00980D 與產品基本資料。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "009822",
+      "name": "華南永昌未來金融",
+      "issuer": "華南永昌投信",
+      "original_url": "https://www.hnfunds.com.tw/",
+      "verified_url": "https://www.tpex.org.tw/storage/eb_data/11505/11500034311.html",
+      "page_type": "issuer_document",
+      "evidence_url": "https://www.tpex.org.tw/storage/eb_data/11505/11500034311.html",
+      "evidence_note": "TPEx 官方公告明確列出華南永昌投信、基金名稱及證券代號 009822；非投信官網商品頁。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "partial"
+    },
+    {
+      "symbol": "009825",
+      "name": "聯邦美國金融創新",
+      "issuer": "聯邦投信",
+      "original_url": "https://www.usitc.com.tw/",
+      "verified_url": "https://www.usitc.com.tw/Fund/FundPage?FundNo=00684464",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.usitc.com.tw/Fund/FundPage?FundNo=00684464",
+      "evidence_note": "官方基金頁標示聯邦美國金融創新 ETF（009825）。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00985D",
+      "name": "主動貝萊德優投等",
+      "issuer": "貝萊德投信",
+      "original_url": "https://www.blackrock.com/tw",
+      "verified_url": "https://www.blackrock.com/tw/products/349339/fund",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.blackrock.com/tw/products/349339/fund",
+      "evidence_note": "官方單檔頁標示 ETF 代號 00985D。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00987B",
+      "name": "野村10+澳洲公債",
+      "issuer": "野村投信",
+      "original_url": "https://www.nomurafunds.com.tw",
+      "verified_url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00987B&tab=basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00987B&tab=basic",
+      "evidence_note": "官方單檔頁標示 00987B 及基金名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00988B",
+      "name": "玉山嚴選非投債",
+      "issuer": "玉山投信",
+      "original_url": "https://www.esunam.com",
+      "verified_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E告稿_final_20260324094247168992.pdf",
+      "page_type": "issuer_document",
+      "evidence_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E告稿_final_20260324094247168992.pdf",
+      "evidence_note": "官方公告 PDF 明確列示 00988B 與基金名稱；屬官方文件，非商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00992B",
+      "name": "街口優息非投債",
+      "issuer": "街口投信",
+      "original_url": "http://www.jkoam.com/",
+      "verified_url": "",
+      "page_type": "unverified",
+      "evidence_url": "",
+      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "checked_at": "2026-12-05",
+      "availability": "not_verified",
+      "status": "unverified"
+    }
+  ],
+  "evidence_sources": [
+    {
+      "issuer": "台新投信",
+      "url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "symbols": [
+        "00734B",
+        "00842B",
+        "00844B",
+        "00867B",
+        "00942B",
+        "00970B",
+        "009806",
+        "009807",
+        "00980B",
+        "00989B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://www.kgifund.com.tw/Home/ETF",
+      "symbols": [
+        "00749B",
+        "00777B",
+        "00778B",
+        "00779B",
+        "00950B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "復華投信",
+      "url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "symbols": [
+        "00758B",
+        "00759B",
+        "00760B",
+        "00768B",
+        "00789B",
+        "00791B",
+        "00877",
+        "00986D",
+        "00998A"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "永豐投信",
+      "url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "symbols": [
+        "00836B",
+        "00856B",
+        "00857B",
+        "00858",
+        "00886",
+        "00887",
+        "00888",
+        "00958B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "大華銀投信",
+      "url": "https://www.uobam.com.tw/fund/etf/",
+      "symbols": [
+        "00959B",
+        "009815",
+        "00983B",
+        "00984B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "富蘭克林華美",
+      "url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "symbols": [
+        "00982B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "富蘭克林華美",
+      "url": "https://www.ftft.com.tw/etf/product/details/?id=176&tab=profile",
+      "symbols": [
+        "00986B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "第一金投信",
+      "url": "https://www.fsitc.com.tw/FundDetail.aspx?ID=101",
+      "symbols": [
+        "00834B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "兆豐投信",
+      "url": "https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=21",
+      "symbols": [
+        "00957B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "聯博投信",
+      "url": "https://www.abfunds.com.tw/zh-tw/etf/active/fixed-income/abitl-ig-corp-income-active-etf.-.tw00000980d8.html",
+      "symbols": [
+        "00980D"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "華南永昌投信",
+      "url": "https://www.tpex.org.tw/storage/eb_data/11505/11500034311.html",
+      "symbols": [
+        "009822"
+      ],
+      "page_type": "exchange_official_document"
+    },
+    {
+      "issuer": "聯邦投信",
+      "url": "https://www.usitc.com.tw/Fund/FundPage?FundNo=00684464",
+      "symbols": [
+        "009825"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "貝萊德投信",
+      "url": "https://www.blackrock.com/tw/products/349339/fund",
+      "symbols": [
+        "00985D"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "野村投信",
+      "url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00987B&tab=basic",
+      "symbols": [
+        "00987B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "玉山投信",
+      "url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC告稿_final_20260324094247168992.pdf",
+      "symbols": [
+        "00988B"
+      ],
+      "page_type": "issuer_document"
+    }
+  ]
 }
