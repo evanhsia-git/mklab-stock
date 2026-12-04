@@ -232,3 +232,19 @@
 - 街口 00992B：找到街口投信官方專案頁，頁面明確列出 00992B 與產品名稱。
 - 華南永昌 009822：找到華南永昌投信官方產品頁，頁面提供產品資料與公開說明書。
 - 剩餘 58 檔中，**56 檔已有至少一項官方證據，2 檔仍未取得足夠官方證據**：00411A、00987D（統一投信）。
+
+
+## 第四輪補充查證（2026-12-05）
+
+使用者提供統一投信四檔官方 ETF 基金資訊單檔頁：
+
+| 代碼 | ETF 名稱 | 官方單檔頁 | 頁面參數 |
+|---|---|---|---|
+| 00411A | 主動統一前沿科技 | https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=64YTW#basic | 64YTW |
+| 00987D | 主動統一美債量化 | https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=65YTW#basic | 65YTW |
+| 00853B | 統一美債10年Aa-A | https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=37YTW#basic | 37YTW |
+| 00931B | 統一美債20年 | https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=44YTW#basic | 44YTW |
+
+四筆均已登錄為 `issuer_product`，但狀態暫列 `partial`：本次外部讀取端對四個網址均回報 Site is not available，尚未獨立驗證 HTTP 狀態、重新導向及頁面內代碼／名稱。使用者提供的官方網址可作為查證線索，不將其誤記為已完成即時驗證。
+
+**更新後結論：** 58 檔均已有可追溯官方來源線索；其中仍有多筆為總覽／文件／專案頁或尚待 HTTP 重測，不能解讀為 58 檔全部已完成單檔商品頁驗證。統一投信四檔已補上單檔頁 URL，無待查代碼；仍需完成頁面內容及 HTTP／redirect 重測。
