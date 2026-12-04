@@ -25,7 +25,7 @@ Base：`main`
 
 ## 118 檔證據分布
 
-以 JSON 最新紀錄為準；118 筆均有逐檔結構化紀錄，但目前尚未全部完成驗證，且多筆仍為總覽層級或待補單檔 URL。搜尋索引不等於即時 HTTP 可用性測試。
+以 JSON 最新紀錄為準：118 筆逐檔紀錄中，verified 8、partial 110；頁面層級為 issuer_product 38、issuer_overview 74、issuer_document 3、issuer_project 3。這是證據分類，不代表所有網址已通過 HTTP／redirect 測試。
 
 ## 尚未完成
 
@@ -34,7 +34,7 @@ Base：`main`
 3. 目前仍未完成 118 檔 URL 即時 HTTP／redirect／HTTPS 與頁面內容一致性測試。
 4. 前五批 60 檔已補成逐檔紀錄，但其頁面層級與內容仍待重驗；目前 JSON 共 118 筆 review_records。
 5. 尚未進行費率、配息政策、持股、NAV 稽核；本 PR 範圍僅為官方網址。
-6. PR 對應的 qa-gate 尚需針對最新 HEAD 確認最終結果。
+6. 結構性 QA 已完成：118/118 代碼唯一、名稱及 issuer 與 main 基準一致，必填欄位及 enum 合法；URL 可用性與頁面內容 QA 尚未完成。PR 最新 HEAD 的 Actions 尚待確認。
 
 ## 下一步
 
@@ -60,3 +60,12 @@ Base：`main`
 ## 第五輪補充（2026-12-05）
 
 前五批 60 檔已展開為逐檔 `review_records`，與原 58 筆合計 118 筆唯一代碼，與 main 基準 118 檔一致。這次只將既有官方來源線索結構化；未做 60 檔 HTTP／redirect 即時重測，故全部保留 partial。群益 12 檔已記錄各自單檔 URL，但仍待頁面內容驗證；元大／中信／富邦大多為總覽線索，國泰多數有單檔 URL，00687C 與 00990B 仍需補強。
+
+
+### 結構性 QA 結果
+
+- main 基準目標：118 檔；review_records：118 筆；唯一代碼：118。
+- 代碼、名稱、issuer 與 main 基準逐筆比對：0 mismatch。
+- 必填欄位、page_type enum、status enum：全部通過。
+- 狀態統計：verified 8、partial 110；頁面層級：issuer_product 38、issuer_overview 74、issuer_document 3、issuer_project 3。
+- 尚未通過／尚未執行：118 檔即時 HTTP／redirect、HTTPS 及頁面內代碼／名稱驗證；因此不可轉 Ready for review。
