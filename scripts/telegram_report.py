@@ -297,8 +297,7 @@ def build_qa_alert(run, token: str | None) -> str:
     if len(errors) > 10:
         lines.append(f"  …另有 {len(errors) - 10} 項，見 artifact")
     lines.extend(["", f"是否阻擋發布：{block_reason}"])
-    return "
-".join(lines)
+    return "\n".join(lines)
 
 # ------------------------------------------------------------ 失敗彙整 ----
 
