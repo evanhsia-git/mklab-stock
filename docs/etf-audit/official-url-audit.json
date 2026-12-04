@@ -12,7 +12,7 @@
     "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
     "updated_at": "2026-12-05",
     "record_count": 58,
-    "review_note": "凱基00841B、00890B官方單檔商品頁已直接讀取並核對代碼與名稱，更新為verified。"
+    "review_note": "118檔已全部建立逐檔紀錄並完成結構性QA；83 verified、35 partial。partial原因及逐檔代碼見HANDOFF.md。仍未完成全118檔即時HTTP/redirect/HTTPS與頁面內容核驗，PR維持Draft，不合併。"
   },
   "batches": [
     {
