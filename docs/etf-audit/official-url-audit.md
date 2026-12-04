@@ -6,9 +6,9 @@
 ## 總進度
 
 - 目標：118 檔。
-- 已完成批次級初步查證：前五家投信，共 60 檔。
-- 待逐檔查證：其餘 58 檔。
-- 注意：60 檔是「已完成初步查證批次」而非「60 檔均已取得單檔商品頁」。各檔的證據類型仍須逐一落實到結構化紀錄。
+- 前五家投信 60 檔已展開為逐檔結構化紀錄；目前均為 partial，尚待逐頁 HTTP／redirect 及頁面代碼名稱核驗。
+- 其餘 58 檔已有逐檔結構化紀錄；部分仍需補更直接的單檔頁或完成 HTTP 驗證。
+- 注意：已建立 118 筆逐檔紀錄不代表 118 檔均已通過驗證。總覽、專案、文件及單檔商品頁依實際證據層級分開記錄。
 - 尚未修改 `data/etf-meta.json`，沒有改動正式 ETF 資料或程式。
 
 ## 已查證批次
@@ -248,3 +248,71 @@
 四筆均已登錄為 `issuer_product`，但狀態暫列 `partial`：本次外部讀取端對四個網址均回報 Site is not available，尚未獨立驗證 HTTP 狀態、重新導向及頁面內代碼／名稱。使用者提供的官方網址可作為查證線索，不將其誤記為已完成即時驗證。
 
 **更新後結論：** 58 檔均已有可追溯官方來源線索；其中仍有多筆為總覽／文件／專案頁或尚待 HTTP 重測，不能解讀為 58 檔全部已完成單檔商品頁驗證。統一投信四檔已補上單檔頁 URL，無待查代碼；仍需完成頁面內容及 HTTP／redirect 重測。
+
+
+## 前五批 60 檔逐檔結構化紀錄（2026-12-05）
+
+前五批已從批次級資料展開為逐檔紀錄，以下表格列出每檔目前保存的證據層級及 URL。**所有 60 筆均暫列 partial**：這代表已有官方頁面線索，但尚未完成即時 HTTP／redirect 與頁面內代碼、名稱核驗；總覽頁不可視為單檔商品頁。
+
+| 代碼 | ETF 名稱 | 投信 | 頁面層級 | 目前保存 URL |
+|---|---|---|---|---|
+| 006201 | 元大富櫃50 | 元大投信 | issuer_product | https://www.yuantaetfs.com/product/detail/006201/Basic_information |
+| 00679B | 元大美債20年 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00697B | 元大美債7-10 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00719B | 元大美債1-3 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00720B | 元大投資級公司債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00751B | 元大AAA至A公司債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00786B | 元大10年IG銀行債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00787B | 元大10年IG醫療債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00788B | 元大10年IG電能債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00870B | 元大15年EM主權債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00967B | 元大優息美債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00968B | 元大優息投等債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00969B | 元大零息超長美債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00772B | 中信高評級公司債 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00773B | 中信優先金融債 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00795B | 中信美國公債20年 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00848B | 中信新興亞洲債 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00849B | 中信EM主權債0-5 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00862B | 中信投資級公司債 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00863B | 中信全球電信債 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00864B | 中信美國公債0-1 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00884B | 中信低碳新興債 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00928 | 中信上櫃ESG30 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00948B | 中信優息投資級債 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00955 | 中信日本商社 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00981D | 主動中信非投等債 | 中信投信 | issuer_overview | https://www.ctbcinvestments.com.tw/ |
+| 00687B | 國泰20年美債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EA8 |
+| 00687C | 國泰20年美債+櫃U(美元) | 國泰投信 | issuer_overview | https://www.cathaysite.com.tw/funds/etf/index.aspx |
+| 00725B | 國泰投資級公司債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EAJ |
+| 00726B | 國泰新興投等債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EAK |
+| 00727B | 國泰優選非投等債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EAL |
+| 00761B | 國泰A級公司債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EBE |
+| 00780B | 國泰A級金融債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EBI |
+| 00781B | 國泰A級科技債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EBJ |
+| 00782B | 國泰A級公用債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EBK |
+| 00799B | 國泰A級醫療債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EBQ |
+| 00933B | 國泰10Y+金融債 | 國泰投信 | issuer_product | https://www.cathaysite.com.tw/fund-details/EDT |
+| 00990B | 國泰收益非投等債 | 國泰投信 | issuer_project | https://www.cathaysite.com.tw/funds/etf/index.aspx |
+| 00722B | 群益投資級電信債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/103/basic |
+| 00723B | 群益投資級科技債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/104/basic |
+| 00724B | 群益投資級金融債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/105/basic |
+| 00754B | 群益AAA-AA公司債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/171/basic |
+| 00755B | 群益投資級公用債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/172/basic |
+| 00756B | 群益投等新興公債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/173/basic |
+| 00764B | 群益25年美債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/175/basic |
+| 00792B | 群益A級公司債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/189/basic |
+| 00859B | 群益0-1年美債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/192/basic |
+| 00860B | 群益1-5Y投資級債 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/193/basic |
+| 00937B | 群益ESG投等債20+ | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/378/basic |
+| 009823 | 群益 S&P500 | 群益投信 | issuer_product | https://www.capitalfund.com.tw/etf/product/detail/501/basic |
+| 00694B | 富邦美債1-3 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+| 00695B | 富邦美債7-10 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+| 00696B | 富邦美債20年 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+| 00740B | 富邦全球投等債 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+| 00741B | 富邦全球非投等債 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+| 00746B | 富邦A級公司債 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+| 00785B | 富邦金融投等債 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+| 00845B | 富邦新興投等債 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+| 00846B | 富邦歐洲銀行債 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
+| 009814 | 富邦標普500 | 富邦投信 | issuer_overview | https://websys.fsit.com.tw/FubonETF/index.aspx |
