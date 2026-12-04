@@ -30,7 +30,7 @@ Base：`main`
 ## 尚未完成
 
 1. 統一投信四檔（00411A、00987D、00853B、00931B）已補入官方單檔頁 URL；外部讀取端回報 Site is not available，頁面內代碼／名稱、HTTP 狀態與 redirect 尚未獨立驗證。
-2. 前五批中元大 12 檔、群益 12 檔及富邦 10 檔已完成頁面代碼／名稱核驗；元大 00870B 導向 maintenance 頁，仍為 partial；中信 12 檔已補精確官方基金總覽 URL、00981D 已補官方配息頁 URL；搜尋索引有代碼／名稱線索，但直接讀取受 JavaScript 限制，全部保留 partial。
+2. 前五批已完成核驗：元大 12 檔、群益 12 檔、富邦 10 檔、台新 10 檔、永豐 8 檔、復華 9 檔、凱基 8 檔。元大 00870B 導向 maintenance 頁，仍為 partial；中信 13 檔有官方總覽／配息頁線索，但直接讀取受 JavaScript 限制，全部保留 partial。
 3. 目前仍未完成 118 檔 URL 即時 HTTP／redirect／HTTPS 與頁面內容一致性測試。
 4. 前五批 60 檔已補成逐檔紀錄，但其頁面層級與內容仍待重驗；目前 JSON 共 118 筆 review_records。
 5. 尚未進行費率、配息政策、持股、NAV 稽核；本 PR 範圍僅為官方網址。
@@ -67,7 +67,7 @@ Base：`main`
 - main 基準目標：118 檔；review_records：118 筆；唯一代碼：118。
 - 代碼、名稱、issuer 與 main 基準逐筆比對：0 mismatch。
 - 必填欄位、page_type enum、status enum：全部通過。
-- 狀態統計：verified 42、partial 76；頁面層級：issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。元大 12 檔、群益 12 檔及富邦 10 檔官方單檔頁已實際開啟，頁面代碼與名稱一致。
+- 狀態統計：verified 77、partial 41；頁面層級：issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。元大 12 檔、群益 12 檔及富邦 10 檔官方單檔頁已實際開啟，頁面代碼與名稱一致；台新 10 檔、永豐 8 檔、復華 9 檔官方總覽已直接列出代碼／名稱；凱基另有 8 檔完成官方來源核驗。
 - 尚未通過／尚未執行：118 檔即時 HTTP／redirect、HTTPS 及頁面內代碼／名稱驗證；因此不可轉 Ready for review。
 
 
@@ -88,9 +88,15 @@ Base：`main`
 
 - 元大投信 13 檔均已記錄單檔商品頁 URL；006201、00679B、00697B、00719B、00720B、00751B、00786B、00787B、00788B、00967B、00968B、00969B 共 12 檔頁面可讀取且代碼／名稱相符，更新為 verified。
 - 00870B 官方單檔頁直接開啟時導向 maintenance 頁，搜尋索引雖可見商品資訊，但不以索引取代即時頁面核驗，保留 partial。
-- 更新後狀態：verified 42、partial 76；頁面層級 issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。
+- 更新後狀態：verified 77、partial 41；頁面層級 issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。
 
 
 ## 第九輪補充（2026-12-05）
 
 中信投信 13 檔已補上更精確官方來源 URL：12 檔為官方基金總覽，00981D 為官方配息專區。搜尋索引可見代碼／名稱，但直接開啟頁面受 JavaScript 限制，因此不升級為 verified，維持 partial。
+
+## 第十輪補充（2026-12-05）
+
+- 台新 10 檔、永豐 8 檔、復華 9 檔官方總覽可讀取且列出目標代碼與名稱，均更新為 verified（issuer_overview）。
+- 凱基 8 檔完成核驗：00749B、00777B、00778B、00779B、00950B（官方 ETF 首頁）；00750B、00980T（官方單檔頁）；00840B（官方月報 PDF）。00841B、00890B 尚待補直接可核對來源。
+- 更新後狀態：verified 77、partial 41。
