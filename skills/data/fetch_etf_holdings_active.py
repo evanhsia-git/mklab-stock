@@ -664,7 +664,7 @@ def fetch_jpmorgan(code, name):
         title_rows = cells[:hdr]
         title_text = " ".join(str(value).strip() for row in title_rows
                               for value in row if value and value != "nan")
-        mdate = re.search(r"(?<!\\d)(\\d{4}-\\d{2}-\\d{2})(?!\\d)", title_text)
+        mdate = re.search(r"(\d{4}-\d{2}-\d{2})", title_text)
         if not mdate:
             raise AdapterError(f"{code}: JPMorgan Excel 工作表標題缺少可驗證的資料日期")
         try:
