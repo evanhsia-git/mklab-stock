@@ -77,10 +77,11 @@ def restore_missing_etfs(doc, notes):
     cls_entries = cls.get("etfs", []) if isinstance(cls, dict) else []
     meta_entries = official.get("etfs", []) if isinstance(official, dict) else []
     supplement_entries = supplement.get("etfs", []) if isinstance(supplement, dict) else []
-    # 補充清單中的標的（含六檔期貨 ETF）也是行情範圍的一部分；
-    # 不能只讀 etf-classified，否則 stocks.json 缺檔時永遠無法自動恢復。
-    entries = {e["sym"]: e for e in cls_entries + supplement_entries if e.get("sym")}
-    meta = {e["sym"]: e for e in meta_entries + supplement_entries if e.get("sym")}
+    # 只從 supplement 額外恢復本次明確核准的六檔期貨 ETF；其他補充標的維持既有流程。
+    futures_entries = [e for e in supplement_entries
+                       if e.get("sym") in scope_rules.FUTURES_ETF_SYMBOLS]
+    entries = {e["sym"]: e for e in cls_entries + futures_entries if e.get("sym")}
+    meta = {e["sym"]: e for e in meta_entries + futures_entries if e.get("sym")}
     added = []
     for e in entries.values():
         sym = e.get("sym")

@@ -1562,14 +1562,17 @@ class _P9RestoreAndCorporateActions(_u.TestCase):
     """原 RestoreAndCorporateActions：恢復停牌 ETF 身分／公司行為豁免／不冒充現價。"""
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="etfpres_")
-        self._saved = (_ss9.ETf_CLASSIFIED, _ss9.ETF_META, _ss9.CORPORATE_ACTIONS, _ss9.KLINE_DIR)
+        self._saved = (_ss9.ETf_CLASSIFIED, _ss9.ETF_META, _ss9.ETF_SUPPLEMENT,
+                       _ss9.CORPORATE_ACTIONS, _ss9.KLINE_DIR)
         _ss9.ETf_CLASSIFIED = os.path.join(self.tmp, "etf-classified.json")
         _ss9.ETF_META = os.path.join(self.tmp, "etf-meta.json")
+        _ss9.ETF_SUPPLEMENT = os.path.join(self.tmp, "etf-supplement.json")
         _ss9.CORPORATE_ACTIONS = os.path.join(self.tmp, "corporate-actions.json")
         _ss9.KLINE_DIR = os.path.join(self.tmp, "kline")
         os.makedirs(_ss9.KLINE_DIR, exist_ok=True)
         self._json(_ss9.ETf_CLASSIFIED, {"etfs": [{"sym": "00662", "name": "富邦NASDAQ", "market": "TWSE"},
                                                    {"sym": "0050", "name": "元大台灣50", "market": "TWSE"}]})
+        self._json(_ss9.ETF_SUPPLEMENT, {"etfs": []})
         self._json(_ss9.ETF_META, {"etfs": [{"sym": "00662", "name": "富邦NASDAQ", "market": "TWSE",
                                              "listing_date": "2016-06-17"},
                                             {"sym": "0050", "name": "元大台灣50", "market": "TWSE",
@@ -1580,7 +1583,8 @@ class _P9RestoreAndCorporateActions(_u.TestCase):
                              ["2026-11-10", 117.6, 118.0, 117.25, 117.8]]})
 
     def tearDown(self):
-        (_ss9.ETf_CLASSIFIED, _ss9.ETF_META, _ss9.CORPORATE_ACTIONS, _ss9.KLINE_DIR) = self._saved
+        (_ss9.ETf_CLASSIFIED, _ss9.ETF_META, _ss9.ETF_SUPPLEMENT,
+         _ss9.CORPORATE_ACTIONS, _ss9.KLINE_DIR) = self._saved
         _shu.rmtree(self.tmp, ignore_errors=True)
 
     @staticmethod
