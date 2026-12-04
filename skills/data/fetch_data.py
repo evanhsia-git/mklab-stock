@@ -651,11 +651,33 @@ def run_daily():
         LOG.finish(False, error=f"stale gate：快照 {trade_date} 舊於 {_latest_hist}，待來源更新後重跑")
         sys.exit(2)  # 明確可見：真舊快照擋下不得靜默 success
     if _latest_hist and _td_compact == _latest_hist:
-        # 同日重複 run（如 force/manual 重跑、17:30 與 21:00 補跑同日）：正常跳過，非錯誤
-        LOG.info(f"快照 {trade_date} 與既有最新 history {_latest_hist} 相同（同日已抓取），跳過 downstream 重建")
-        LOG.stats["skipped"] = True
-        LOG.finish(True)
-        return
+        # 同日重複 run 原則上跳過；但 PR #29 合併前可能已有同日快照，
+        # 其中沒有六檔期貨 ETF。若 stocks/history 任一端缺少 allowlist，
+        # 必須允許一次補齊，否則「同日已抓取」會永久阻斷新納入標的。
+        _stock_doc = {}
+        _history_doc = {}
+        try:
+            with open(os.path.join(OUT, "stocks.json"), encoding="utf-8") as _f:
+                _stock_doc = json.load(_f)
+        except (OSError, json.JSONDecodeError):
+            pass
+        try:
+            with open(os.path.join(_hist_dir, f"{_latest_hist}.json"), encoding="utf-8") as _f:
+                _history_doc = json.load(_f)
+        except (OSError, json.JSONDecodeError):
+            pass
+        _stock_syms = {str(x.get("sym") or "").strip().upper()
+                       for x in _stock_doc.get("stocks", [])}
+        _history_syms = {str(x.get("stock_id") or "").strip().upper()
+                         for x in _history_doc.get("stocks", [])}
+        _missing_futures = ((scope_rules.FUTURES_ETF_SYMBOLS - _stock_syms)
+                            | (scope_rules.FUTURES_ETF_SYMBOLS - _history_syms))
+        if not _missing_futures:
+            LOG.info(f"快照 {trade_date} 與既有最新 history {_latest_hist} 相同（同日已完整），跳過 downstream 重建")
+            LOG.stats["skipped"] = True
+            LOG.finish(True)
+            return
+        LOG.warn(f"同日快照已存在，但六檔期貨 ETF 尚未完整納入（缺少 {sorted(_missing_futures)}），繼續補齊流程")
 
     # 載入 ETF 發行張數，用於補算 ETF market_cap
     etf_shares_path = os.path.join(OUT, "etf-shares.json")
@@ -1129,7 +1151,30 @@ def run_daily():
     else:
         hpath = os.path.join(OUT, "history", f"{trade_date.replace('-', '')}.json")
         if os.path.exists(hpath):
-            LOG.warn(f"{trade_date} 歷史快照已存在，不覆蓋（防止重複寫入或舊資料覆蓋）")
+            # 不覆蓋既有歷史列；只把本次官方來源取得、且屬於 allowlist 的缺列補入。
+            _old_hist = {}
+            try:
+                with open(hpath, encoding="utf-8") as _f:
+                    _old_hist = json.load(_f)
+            except (OSError, json.JSONDecodeError):
+                _old_hist = {}
+            _old_rows = _old_hist.get("stocks", []) if isinstance(_old_hist, dict) else []
+            _old_ids = {str(x.get("stock_id") or "").strip().upper() for x in _old_rows}
+            _add_rows = [x for x in hist
+                         if str(x.get("stock_id") or "").strip().upper() in scope_rules.FUTURES_ETF_SYMBOLS
+                         and str(x.get("stock_id") or "").strip().upper() not in _old_ids]
+            if _add_rows:
+                _old_rows.extend(_add_rows)
+                _old_rows.sort(key=lambda x: str(x.get("stock_id") or ""))
+                _old_hist["stocks"] = _old_rows
+                _old_hist["count"] = len(_old_rows)
+                _tmp_hist = hpath + ".tmp"
+                with open(_tmp_hist, "w", encoding="utf-8") as _f:
+                    json.dump(_sanitize_nan(_old_hist), _f, ensure_ascii=False, separators=(",", ":"))
+                os.replace(_tmp_hist, hpath)
+                LOG.info(f"{trade_date} 歷史快照僅補入六檔 allowlist 缺列 {len(_add_rows)} 筆；既有列未覆蓋")
+            else:
+                LOG.warn(f"{trade_date} 歷史快照已存在，沒有可新增的 allowlist 官方行情列")
         else:
             with open(hpath, "w", encoding="utf-8") as f:
                 json.dump(_sanitize_nan({"trade_date": trade_date, "schema_version": SCHEMA_VERSION,
