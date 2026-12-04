@@ -340,6 +340,25 @@ def build_pages_alert(run, token: str | None) -> str:
 
 # -------------------------------------------------------------- 分派 ----
 
+def _has_successful_data_job(run: dict, token: str | None) -> bool:
+    """成功的 daily-update 只有在至少一個資料群組 job 成功時才發每日報告。
+
+    workflow_dispatch 的非執行群組可能全部 skipped，但 workflow 整體仍為 success；
+    retry-or-report 成功也不代表有資料群組執行，因此不列入判斷。
+    """
+    data_jobs = {"tw-stock", "tw-etf", "us-stock", "us-etf", "global-market"}
+    try:
+        payload = _get(f"{API}/actions/runs/{run.get('id')}/jobs?per_page=100", token)
+        jobs = payload.get("jobs", []) if isinstance(payload, dict) else []
+        return any(j.get("name") in data_jobs and j.get("conclusion") == "success"
+                   for j in jobs)
+    except Exception as exc:
+        # 無法確認是否有資料群組實際完成時，靜默而非發出可能誤導的每日更新報告。
+        print(f"[skip] 無法確認 daily-update 資料群組 job 結果：{mask_secret(str(exc))[:80]}",
+              file=sys.stderr)
+        return False
+
+
 def _has_pending_retry(run: dict, token: str | None) -> bool:
     """重試感知：retry-or-report 偵測到資料 job 失敗時會 dispatch 同 workflow 的新 run
     （gh workflow run daily-update.yml -f retry=1）。若已存在「啟動時間晚於本次 run 結束、
@@ -381,9 +400,11 @@ def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
                 return False, ""
             return True, build_failure_summary(run, token)
         if conclusion == "success":
-            # 五組整合後 job 名為 tw-stock/tw-etf/us-stock/us-etf/global-market/retry-or-report
-            # （2026-12-02 修復：舊邏輯找名為 "daily" 的 job——五組整合後不存在，成功永遠靜默）
-            # run conclusion=success 即六個 job 全部成功，直接發每日報告
+            # workflow_dispatch 的非執行群組會 skipped；workflow 整體仍可能 success。
+            # 只有至少一個真正的資料群組 job 成功，才發每日系統報告。
+            if not _has_successful_data_job(run, token):
+                print("[skip] daily-update 成功但沒有資料群組 job 成功——其他班次／空跑，靜默")
+                return False, ""
             return True, build_daily_report(run, token)
         return False, ""
     if key == "qa-gate":
