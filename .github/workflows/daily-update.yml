@@ -377,8 +377,10 @@ jobs:
       - name: append_prices 正式寫入（US：prices 年度檔＋manifest）
         if: contains(env.RAN_TASKS, 'us-stock-daily')
         run: |
+          set +e                       # 暫關 errexit：保存 Python 原始 exit code 供 Summary；最後顯式 exit 還原 fail-closed
           python skills/data/append_prices.py --market us | tee /tmp/append_us.log
-          echo "### US append_prices 正式寫入 exit=$?" >> $GITHUB_STEP_SUMMARY
+          rc=${PIPESTATUS[0]}          # 保存 Python 原始 exit code（tee 不吞；exit 0=成功、2=partial、3=failed）
+          echo "### US append_prices 正式寫入 exit=$rc" >> $GITHUB_STEP_SUMMARY
           if [ -f tmp/append_prices_us_result.json ]; then
             echo '```json' >> $GITHUB_STEP_SUMMARY
             head -c 200000 tmp/append_prices_us_result.json >> $GITHUB_STEP_SUMMARY
@@ -386,6 +388,7 @@ jobs:
           else
             echo "（result JSON 未產生——Python 失敗，完整錯誤見上方 log）" >> $GITHUB_STEP_SUMMARY
           fi
+          exit $rc                     # exit 2/3 → step 失敗 → job 中止（不推送）
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         if: env.RAN_TASKS != ''
         run: python skills/qa-gate/qa_gate.py --gate

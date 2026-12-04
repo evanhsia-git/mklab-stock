@@ -302,6 +302,26 @@ def run(market, only_date=None, dry_run=False):
                         R["added"] += 1
             R["touched_years"].add(year)
 
+    # ── 4b) US adj_close 稽核檔預載（fail-closed，2026-12-04 Ivan P0-2）：
+    # corrections_us.jsonl 無法解析（損壞）時，必須在任何年度檔/manifest 寫入之前
+    # 中止整個 run——不得將損壞稽核檔視為空紀錄（會產生重複記錄），也不得在
+    # 稽核失敗時仍讓本次寫入成功。此處僅讀檔，零落盤，中止即零半套。──
+    adj_corr_seen = set()
+    if market == "us" and R["adj_close_diffs"] and not dry_run:
+        corr_path = corr_log_path(market)
+        if os.path.exists(corr_path):
+            try:
+                for rec in ProvenanceLog(corr_path).load():
+                    adj_corr_seen.add((rec.get("sym"), rec.get("date"),
+                                       rec.get("existing_value"), rec.get("source_value")))
+            except Exception as ex:
+                R["outcome"] = "failed"
+                R["ok"] = False
+                R["touched_years"] = []
+                R["check_errors"].append(
+                    f"corrections_us.jsonl 稽核檔無法解析（fail-closed，不得視為空紀錄）: {ex}")
+                return R   # 任何寫入前中止——不寫年度檔、不更新 manifest
+
     # ── 5) 寫入（dry-run 跳過）：Schema 驗證 → .tmp → replace ──
     touched_files = {}
     for year in sorted(R["touched_years"]):
@@ -340,16 +360,10 @@ def run(market, only_date=None, dry_run=False):
     # 另附 existing_value/source_value/reason/batch 供 adj_close 策略另案比對。
     # 去重：同 (sym, date, existing_value, source_value) 已存在於 corrections_us.jsonl → 跳過
     # （同一漂移狀態不得逐班重複寫入，避免稽核檔膨脹）。
+    # 稽核檔損壞已於 4b 段 fail-closed 中止（不會走到這裡）。
     if R["adj_close_diffs"] and market == "us" and not dry_run:
         corr_path = corr_log_path(market)
-        seen = set()
-        if os.path.exists(corr_path):
-            try:
-                for rec in ProvenanceLog(corr_path).load():
-                    seen.add((rec.get("sym"), rec.get("date"),
-                              rec.get("existing_value"), rec.get("source_value")))
-            except Exception:
-                seen = set()  # 稽核檔損壞時不阻斷行情寫入（D3 主體仍照常 append）
+        seen = adj_corr_seen
         pl = ProvenanceLog(corr_path)
         for d in R["adj_close_diffs"]:
             key = (d["sym"], d["date"], d["existing_value"], d["source_value"])
