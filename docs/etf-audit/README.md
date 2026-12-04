@@ -10,8 +10,8 @@
 
 ## 文件
 
-- [官方網址稽核紀錄](official-url-audit.md)：已查批次、證據分級及待查名單。
-- [結構化稽核資料](official-url-audit.json)：可供後續程式化 QA 與分批更新。
+- [官方網址稽核紀錄](official-url-audit.md)：118 檔逐檔紀錄、證據分級及待查項目。
+- [結構化稽核資料](official-url-audit.json)：118 筆逐檔結構化紀錄，可供後續程式化 QA 與分批更新。
 - [HANDOFF](HANDOFF.md)：目前進度、限制及下一步。
 - [QA 檢查表](QA-CHECKLIST.md)：完成前必須通過的檢查。
 
