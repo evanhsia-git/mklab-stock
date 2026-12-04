@@ -227,10 +227,20 @@ def run(market, only_date=None, dry_run=False):
                 if g is None:
                     pending.setdefault(year, {}).setdefault(sym, {})[date] = new_row
                 elif g != new_row:
-                    diff_cols = [cols[i] for i in range(len(cols)) if g[i] != new_row[i]]
+                    # 空值保護（2026-12-04 教訓）：kline 欄位缺漏（如 5 欄 kline 無 volume）產生的
+                    # None 不得清空既有年度檔的非空值（實際發生：2656 筆 volume 有值被清成 null、
+                    # 006201/009828 的定稿修正被回滾）——None 遇既有非空值一律保留既有值。
+                    merged = list(new_row)
+                    for i in range(len(cols)):
+                        if merged[i] is None and g[i] is not None:
+                            merged[i] = g[i]
+                    diff_cols = [cols[i] for i in range(len(cols)) if g[i] != merged[i]]
+                    if not diff_cols:
+                        R["same"] += 1
+                        continue
                     R["corrections"].append({"sym": sym, "date": date, "cols": diff_cols,
-                                             "old": g, "new": new_row})
-                    pending.setdefault(year, {}).setdefault(sym, {})[date] = new_row
+                                             "old": g, "new": merged})
+                    pending.setdefault(year, {}).setdefault(sym, {})[date] = merged
                 else:
                     R["same"] += 1
 
