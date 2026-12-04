@@ -12,7 +12,7 @@
     "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
     "updated_at": "2026-12-05",
     "record_count": 58,
-    "review_note": "First evidence pass for the remaining 58 symbols. Evidence is recorded at the granularity actually supported: issuer product, issuer overview, issuer document, or unverified. Search indexing is not an HTTP availability test."
+    "review_note": "Updated after a second search pass: KGI products and First Bank 00981B now have official issuer evidence; JKO 00992B has official TPEx trading evidence but issuer product page remains missing. Search indexing is not an HTTP availability test."
   },
   "batches": [
     {
@@ -239,13 +239,7 @@
         "00950B",
         "00980T"
       ],
-      "remaining_symbols": [
-        "00750B",
-        "00840B",
-        "00841B",
-        "00890B",
-        "00980T"
-      ]
+      "remaining_symbols": []
     },
     {
       "issuer": "復華投信",
@@ -299,9 +293,7 @@
         "00834B",
         "00981B"
       ],
-      "remaining_symbols": [
-        "00981B"
-      ]
+      "remaining_symbols": []
     },
     {
       "issuer": "大華銀投信",
@@ -375,9 +367,7 @@
       "symbols": [
         "00992B"
       ],
-      "remaining_symbols": [
-        "00992B"
-      ]
+      "remaining_symbols": []
     }
   ],
   "verification_schema": {
@@ -558,13 +548,13 @@
       "name": "凱基科技債10+",
       "issuer": "凱基投信",
       "original_url": "https://www.kgifund.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J003",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J003",
+      "evidence_note": "凱基官方單檔頁明確列出 00750B 與基金名稱。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00777B",
@@ -610,39 +600,39 @@
       "name": "凱基IG精選15+",
       "issuer": "凱基投信",
       "original_url": "https://www.kgifund.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.kgifund.com.tw/Upload/Files/ManageFileUploadMonths/J007.pdf",
+      "page_type": "issuer_document",
+      "evidence_url": "https://www.kgifund.com.tw/Upload/Files/ManageFileUploadMonths/J007.pdf",
+      "evidence_note": "凱基官方基金月報 PDF 標題及內容列出 00840B 與基金名稱。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00841B",
       "name": "凱基AAA-AA公司債",
       "issuer": "凱基投信",
       "original_url": "https://www.kgifund.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://line2.kgifund.com.tw/",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://line2.kgifund.com.tw/",
+      "evidence_note": "凱基官方基金行事曆列出 00841B 與基金簡稱；仍應補單檔詳情頁。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00890B",
       "name": "凱基ESG BBB債15+",
       "issuer": "凱基投信",
       "original_url": "https://www.kgifund.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://line2.kgifund.com.tw/",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://line2.kgifund.com.tw/",
+      "evidence_note": "凱基官方基金行事曆列出 00890B 與基金簡稱；仍應補單檔詳情頁。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00950B",
@@ -662,13 +652,13 @@
       "name": "平衡凱基美國TOP",
       "issuer": "凱基投信",
       "original_url": "https://www.kgifund.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J021",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J021",
+      "evidence_note": "凱基官方單檔頁明確列出 00980T 與基金名稱。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00758B",
@@ -974,13 +964,13 @@
       "name": "第一金優選非投債",
       "issuer": "第一金投信",
       "original_url": "https://www.fsitc.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.fsitc.com.tw/act/202501_981BETF/index.html",
+      "page_type": "issuer_project",
+      "evidence_url": "https://www.fsitc.com.tw/act/202501_981BETF/index.html",
+      "evidence_note": "第一金投信官方 00981B 專案頁；可確認產品與代碼，頁面類型為專案介紹，不是標準基金詳情頁。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00959B",
@@ -1156,13 +1146,13 @@
       "name": "街口優息非投債",
       "issuer": "街口投信",
       "original_url": "http://www.jkoam.com/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F11%2F12&response=html&type=DailyClose",
+      "page_type": "exchange_official_document",
+      "evidence_url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F11%2F12&response=html&type=DailyClose",
+      "evidence_note": "TPEx 官方上櫃行情頁列出 00992B 街口優息非投債；尚未取得街口投信自家商品頁。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "search_indexed_not_http_retested",
+      "status": "partial"
     }
   ],
   "evidence_sources": [
@@ -1316,6 +1306,55 @@
         "00988B"
       ],
       "page_type": "issuer_document"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J003",
+      "symbols": [
+        "00750B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://www.kgifund.com.tw/Upload/Files/ManageFileUploadMonths/J007.pdf",
+      "symbols": [
+        "00840B"
+      ],
+      "page_type": "issuer_document"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://line2.kgifund.com.tw/",
+      "symbols": [
+        "00841B",
+        "00890B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J021",
+      "symbols": [
+        "00980T"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "第一金投信",
+      "url": "https://www.fsitc.com.tw/act/202501_981BETF/index.html",
+      "symbols": [
+        "00981B"
+      ],
+      "page_type": "issuer_project"
+    },
+    {
+      "issuer": "街口投信",
+      "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F11%2F12&response=html&type=DailyClose",
+      "symbols": [
+        "00992B"
+      ],
+      "page_type": "exchange_official_document"
     }
   ]
 }
