@@ -1,7 +1,7 @@
 {
   "month": "2026-12",
   "source": "yfinance（非官方備援）",
-  "updated_at": "2026-12-04T05:45:26.178550+08:00",
+  "updated_at": "2026-12-04T20:00:13.682079+08:00",
   "rows": [
     {
       "date": "2026-12-01",
@@ -102,52 +102,42 @@
       "close": {
         "^TWII": {
           "name": "台股加權",
-          "close": null
+          "close": 40963.4609375
         },
         "^HSI": {
           "name": "恆生",
-          "close": null
+          "close": 22272.51953125
         },
         "^N225": {
           "name": "日經225",
-          "close": null
+          "close": 59944.73046875
         },
         "^KS11": {
           "name": "韓國KOSPI",
-          "close": null
+          "close": 5241.5498046875
         },
         "^VIX": {
           "name": "VIX恐慌指數",
-          "close": null
+          "close": 20.040000915527344
         },
         "TWD=X": {
           "name": "美元兌台幣",
-          "close": null
+          "close": 33.01300048828125
         },
         "GC=F": {
           "name": "黃金",
-          "close": null
+          "close": 3678.300048828125
         },
         "CL=F": {
           "name": "WTI原油",
-          "close": null
+          "close": 82.30000305175781
         },
         "BTC-USD": {
           "name": "比特幣",
-          "close": null
+          "close": 51041.109375
         }
       },
-      "missing": [
-        "^TWII",
-        "^HSI",
-        "^N225",
-        "^KS11",
-        "^VIX",
-        "TWD=X",
-        "GC=F",
-        "CL=F",
-        "BTC-USD"
-      ]
+      "missing": []
     }
   ]
 }
