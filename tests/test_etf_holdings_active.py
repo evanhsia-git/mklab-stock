@@ -72,6 +72,63 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
         self.assertEqual(result["failed_symbols"], [])
 
 
+class _FakeExcelValues:
+    def __init__(self, rows):
+        self._rows = rows
+
+    def tolist(self):
+        return self._rows
+
+
+class _FakeExcel:
+    def __init__(self, rows):
+        self.values = _FakeExcelValues(rows)
+
+    def astype(self, _dtype):
+        return self
+
+
+class TestJPMorganExcelParser(unittest.TestCase):
+    def _fetch(self, code, rows):
+        fake_pandas = types.SimpleNamespace(
+            read_excel=lambda *_args, **_kwargs: _FakeExcel(rows))
+        response = types.SimpleNamespace(content=b"x" * 2500)
+        with (
+            patch.dict(sys.modules, {"pandas": fake_pandas}),
+            patch.object(mod, "_get", return_value=response),
+            patch.object(mod, "_backoff_days",
+                         return_value=[types.SimpleNamespace(strftime=lambda _fmt: "2026-12-04")]),
+            patch.object(mod, "isin_for", return_value="TW0000000000"),
+        ):
+            return mod.fetch_jpmorgan(code, "摩根 ETF 測試")
+
+    def _rows(self, include_title_date=True):
+        title = "基金資產 - 股票 (2026-11-30)" if include_title_date else "基金資產 - 股票"
+        return [
+            [title, "", "", ""],
+            ["", "", "", ""],
+            ["股票代碼", "股票名稱", "股數", "權重(%)"],
+            ["2330", "台積電", "1,000", "4.41%"],
+            ["2454", "聯發科", "2,000", "55.59"],
+        ]
+
+    def test_00989a_percent_weight_and_row_zero_date(self):
+        asof, items, _ = self._fetch("00989A", self._rows())
+        self.assertEqual(asof, "2026-11-30")
+        self.assertEqual(items[0], ["2330", "台積電", 4.41, 1000])
+        self.assertEqual(sum(item[2] for item in items), 60.0)
+
+    def test_00401a_percent_weight_and_row_zero_date(self):
+        asof, items, _ = self._fetch("00401A", self._rows())
+        self.assertEqual(asof, "2026-11-30")
+        self.assertEqual(items[0][2], 4.41)
+        self.assertEqual(len(items), 2)
+
+    def test_missing_sheet_date_fails_closed_instead_of_using_request_date(self):
+        with self.assertRaisesRegex(mod.AdapterError, "缺少可驗證的資料日期"):
+            self._fetch("00989A", self._rows(include_title_date=False))
+
+
 class TestBlackRockOfficialCSV(unittest.TestCase):
     def test_full_csv_must_match_official_count_and_date(self):
         page = """<html><div>投資標的數</div><div>截至 2026年12月2日</div><div>2</div></html>"""
