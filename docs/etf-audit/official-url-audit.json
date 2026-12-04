@@ -12,7 +12,7 @@
     "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
     "updated_at": "2026-12-05",
     "record_count": 58,
-    "review_note": "Third search pass: official issuer documents found for 00853B, 00931B and 00966B; official issuer product/project pages found for 009822 and 00992B. Only 00411A and 00987D remain without sufficient official evidence."
+    "review_note": "第四輪：統一投信四檔（00411A、00987D、00853B、00931B）補入使用者提供的官方單檔基金資訊頁 URL；頁面讀取端不可用，保留 partial，待 HTTP／頁面內容重測。剩餘 58 檔均已有可追溯官方來源線索，但不代表均已完成頁面驗證。"
   },
   "batches": [
     {
@@ -265,10 +265,7 @@
         "00966B",
         "00987D"
       ],
-      "remaining_symbols": [
-        "00411A",
-        "00987D"
-      ]
+      "remaining_symbols": []
     },
     {
       "issuer": "永豐投信",
@@ -779,25 +776,25 @@
       "name": "主動統一前沿科技",
       "issuer": "統一投信",
       "original_url": "https://www.ezmoney.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=64YTW#basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=64YTW#basic",
+      "evidence_note": "統一投信官方 ETF 基金資訊單檔頁 URL，由使用者提供；fundCode 對應參數已記錄。Web 讀取端回報 Site is not available，因此頁面內代碼／名稱、HTTP 狀態及 redirect 尚未獨立重測；先列部分確認，不冒稱已完成頁面驗證。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "issuer_url_user_supplied_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00853B",
       "name": "統一美債10年Aa-A",
       "issuer": "統一投信",
       "original_url": "https://www.ezmoney.com.tw/",
-      "verified_url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
-      "page_type": "issuer_document",
-      "evidence_url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
-      "evidence_note": "統一投信官方公告 PDF 明確列出統一美債10年Aa-A 基金名稱；該基金名稱與 ETF 代碼可由本文件核對，仍應補更直接的代碼頁或基金文件。",
+      "verified_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=37YTW#basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=37YTW#basic",
+      "evidence_note": "統一投信官方 ETF 基金資訊單檔頁 URL，由使用者提供；fundCode 對應參數已記錄。Web 讀取端回報 Site is not available，因此頁面內代碼／名稱、HTTP 狀態及 redirect 尚未獨立重測；先列部分確認，不冒稱已完成頁面驗證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
+      "availability": "issuer_url_user_supplied_not_http_retested",
       "status": "partial"
     },
     {
@@ -805,12 +802,12 @@
       "name": "統一美債20年",
       "issuer": "統一投信",
       "original_url": "https://www.ezmoney.com.tw/",
-      "verified_url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
-      "page_type": "issuer_document",
-      "evidence_url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
-      "evidence_note": "統一投信官方公告 PDF 明確列出統一美債20年基金名稱；該基金名稱與 ETF 代碼可由本文件核對，仍應補更直接的代碼頁或基金文件。",
+      "verified_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=44YTW#basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=44YTW#basic",
+      "evidence_note": "統一投信官方 ETF 基金資訊單檔頁 URL，由使用者提供；fundCode 對應參數已記錄。Web 讀取端回報 Site is not available，因此頁面內代碼／名稱、HTTP 狀態及 redirect 尚未獨立重測；先列部分確認，不冒稱已完成頁面驗證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
+      "availability": "issuer_url_user_supplied_not_http_retested",
       "status": "partial"
     },
     {
@@ -831,13 +828,13 @@
       "name": "主動統一美債量化",
       "issuer": "統一投信",
       "original_url": "https://www.ezmoney.com.tw/",
-      "verified_url": "",
-      "page_type": "unverified",
-      "evidence_url": "",
-      "evidence_note": "本輪未取得足以逐檔核對代碼與名稱的官方投信證據。",
+      "verified_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=65YTW#basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=65YTW#basic",
+      "evidence_note": "統一投信官方 ETF 基金資訊單檔頁 URL，由使用者提供；fundCode 對應參數已記錄。Web 讀取端回報 Site is not available，因此頁面內代碼／名稱、HTTP 狀態及 redirect 尚未獨立重測；先列部分確認，不冒稱已完成頁面驗證。",
       "checked_at": "2026-12-05",
-      "availability": "not_verified",
-      "status": "unverified"
+      "availability": "issuer_url_user_supplied_not_http_retested",
+      "status": "partial"
     },
     {
       "symbol": "00836B",
