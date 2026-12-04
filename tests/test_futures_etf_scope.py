@@ -30,6 +30,18 @@ class FuturesEtfScopeTests(unittest.TestCase):
             with self.subTest(sym=sym):
                 self.assertFalse(scope_rules.is_excluded_u(sym))
 
+    def test_shared_classifier_blocks_unlisted_u_before_etf_shape(self):
+        official = set(scope_rules.FUTURES_ETF_SYMBOLS)
+        for sym in official:
+            with self.subTest(sym=sym):
+                self.assertEqual(scope_rules.classify_security(sym, official), "etf")
+        for sym in ("00700U", "7xxxxU", "00677U"):
+            with self.subTest(sym=sym):
+                self.assertEqual(scope_rules.classify_security(sym, official), "other")
+        self.assertEqual(scope_rules.classify_security("0050", official), "etf")
+        self.assertEqual(scope_rules.classify_security("2330", official), "stock")
+        self.assertEqual(scope_rules.classify_security("00631L", official), "unverified")
+
 
 if __name__ == "__main__":
     unittest.main()
