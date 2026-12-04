@@ -55,7 +55,7 @@ def load_series(limit: "int | None" = LOOKBACK_DAYS):
             continue
         for row in d.get("stocks", []):
             sym = row.get("stock_id")
-            if sym is None or str(sym).endswith("U"):  # 排除 U 尾（期貨 ETF / 認購權證）
+            if sym is None or scope_rules.is_excluded_u(sym):  # 僅排除未列入 allowlist 的 U 尾證券
                 continue
             close = row.get("close")
             if sym is None or close is None:

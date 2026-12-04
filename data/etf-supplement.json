@@ -1,6 +1,6 @@
 {
   "meta": {
-    "note": "使用者提供、官方 CSV 尚未收錄的 ETF（上市日較新）。待更新官方清單後可移除。"
+    "note": "使用者提供及經官方資料核實、但未納入一般 ETF 篩選器母體的補充標的；包含六檔上市期貨 ETF。供行情分類使用，不代表具備一般股票 ETF 成分股持股資料。"
   },
   "etfs": [
     {
@@ -18,6 +18,72 @@
       "listing_date": null,
       "issuer": "安聯投信",
       "source": "使用者提供"
+    },
+    {
+      "sym": "00635U",
+      "name": "期元大S&P黃金",
+      "market": "TWSE",
+      "listing_date": null,
+      "issuer": "元大證券投資信託股份有限公司",
+      "product_type": "futures_etf",
+      "asset_class": "商品期貨",
+      "source": "TWSE 2021-02-25 期貨 ETF 更名公告；S&P DJI 台灣上市 ETF 官方清單",
+      "source_url": "https://www.spglobal.com/spdji/tc/documents/ticker-info-sheets/spdji-fa-taiwan-listed-etfs-tc.pdf"
+    },
+    {
+      "sym": "00642U",
+      "name": "期元大S&P石油",
+      "market": "TWSE",
+      "listing_date": null,
+      "issuer": "元大證券投資信託股份有限公司",
+      "product_type": "futures_etf",
+      "asset_class": "商品期貨",
+      "source": "TWSE 2021-02-25 期貨 ETF 更名公告；S&P DJI 台灣上市 ETF 官方清單",
+      "source_url": "https://www.spglobal.com/spdji/tc/documents/ticker-info-sheets/spdji-fa-taiwan-listed-etfs-tc.pdf"
+    },
+    {
+      "sym": "00682U",
+      "name": "期元大美元指數",
+      "market": "TWSE",
+      "listing_date": null,
+      "issuer": "元大證券投資信託股份有限公司",
+      "product_type": "futures_etf",
+      "asset_class": "貨幣期貨",
+      "source": "TWSE 2021-02-25 期貨 ETF 更名公告；S&P DJI 台灣上市 ETF 官方清單",
+      "source_url": "https://www.spglobal.com/spdji/tc/documents/ticker-info-sheets/spdji-fa-taiwan-listed-etfs-tc.pdf"
+    },
+    {
+      "sym": "00693U",
+      "name": "期街口S&P黃豆",
+      "market": "TWSE",
+      "listing_date": null,
+      "issuer": "街口證券投資信託股份有限公司",
+      "product_type": "futures_etf",
+      "asset_class": "商品期貨",
+      "source": "TWSE 2021-02-25 期貨 ETF 更名公告；S&P DJI 台灣上市 ETF 官方清單",
+      "source_url": "https://www.spglobal.com/spdji/tc/documents/ticker-info-sheets/spdji-fa-taiwan-listed-etfs-tc.pdf"
+    },
+    {
+      "sym": "00738U",
+      "name": "期元大道瓊白銀",
+      "market": "TWSE",
+      "listing_date": null,
+      "issuer": "元大證券投資信託股份有限公司",
+      "product_type": "futures_etf",
+      "asset_class": "商品期貨",
+      "source": "TWSE 2021-02-25 期貨 ETF 更名公告；S&P DJI 台灣上市 ETF 官方清單",
+      "source_url": "https://www.spglobal.com/spdji/tc/documents/ticker-info-sheets/spdji-fa-taiwan-listed-etfs-tc.pdf"
+    },
+    {
+      "sym": "00763U",
+      "name": "期街口道瓊銅",
+      "market": "TWSE",
+      "listing_date": null,
+      "issuer": "街口證券投資信託股份有限公司",
+      "product_type": "futures_etf",
+      "asset_class": "商品期貨",
+      "source": "TWSE 2021-02-25 期貨 ETF 更名公告；S&P DJI 台灣上市 ETF 官方清單",
+      "source_url": "https://www.spglobal.com/spdji/tc/documents/ticker-info-sheets/spdji-fa-taiwan-listed-etfs-tc.pdf"
     }
   ]
 }
