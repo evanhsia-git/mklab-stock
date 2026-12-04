@@ -12,7 +12,7 @@
     "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
     "updated_at": "2026-12-05",
     "record_count": 58,
-    "review_note": "新增實際讀取驗證：台新10檔、永豐8檔、復華9檔、凱基8檔（5檔官方總覽、2檔單檔商品頁、1檔官方月報），均已核對代碼／名稱。"
+    "review_note": "第一金00981B與街口00992B官方專案頁已直接讀取，均可核對代碼與基金名稱，狀態更新為verified（issuer_project）。"
   },
   "batches": [
     {
@@ -961,10 +961,10 @@
       "verified_url": "https://www.fsitc.com.tw/act/202501_981BETF/index.html",
       "page_type": "issuer_project",
       "evidence_url": "https://www.fsitc.com.tw/act/202501_981BETF/index.html",
-      "evidence_note": "第一金投信官方 00981B 專案頁；可確認產品與代碼，頁面類型為專案介紹，不是標準基金詳情頁。",
+      "evidence_note": "第一金投信官方 ETF 專案頁可讀取，頁面圖片替代文字明確列出「00981B 第一金美元優選收益非投資等級債券ETF」，已核對代碼與基金名稱。頁面層級為 issuer_project，非標準單檔商品頁。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_project_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00959B",
@@ -1143,10 +1143,10 @@
       "verified_url": "https://ec.jkoam.com/EventArea/promote-00992b/",
       "page_type": "issuer_project",
       "evidence_url": "https://ec.jkoam.com/EventArea/promote-00992b/",
-      "evidence_note": "街口投信官方 00992B 專案頁明確列出代碼及產品名稱。",
+      "evidence_note": "街口投信官方 ETF 專案頁可讀取，頁面標題及內文直接列出「00992B 街口特選優息非投資等級債券ETF」，已核對代碼與基金名稱。頁面層級為 issuer_project，非標準單檔商品頁。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_project_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "006201",
