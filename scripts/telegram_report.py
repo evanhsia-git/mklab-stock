@@ -52,9 +52,11 @@ MONITORED = {
 
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
 
-# 失敗告警的寬限期（秒）：retry-or-report 的 dispatch 與 run completed 之間有秒級 race，
-# 寬限後複查一次再決定是否告警（Ivan 2026-12-03 反映失敗訊息比重試結果早到）。
+# daily-update 失敗告警的寬限期（秒）：等待 retry-or-report 啟動重試。
 RETRY_GRACE_SECONDS = 45
+# QA artifact 上傳可能短暫延遲；只在 workflow 已 completed 且 conclusion=failure 時重試。
+QA_ARTIFACT_ATTEMPTS = 3
+QA_ARTIFACT_RETRY_SECONDS = 2
 
 
 def _get(url: str, token: str | None = None, timeout: int = 25):
@@ -213,52 +215,73 @@ def build_daily_report(run, token: str | None) -> str:
 # ------------------------------------------------------------ QA 異常 ----
 
 def build_qa_alert(run, token: str | None) -> str:
-    """Phase 6：QA 異常告警——qa-result.json 從 qa-report artifact 取得。"""
+    """QA failure 分類：有明確 ERROR 才是 P0；報告缺失/無 ERROR 是執行故障 P1。"""
     run_id = run.get("id")
-    errors: list[dict] = []
-    summary = "UNKNOWN"
-    try:
-        arts = _get(f"{API}/actions/runs/{run_id}/artifacts", token)
-        qa_art = next((a for a in arts.get("artifacts", []) if a.get("name") == "qa-report"), None)
-        if not qa_art:
-            summary = "找不到 qa-report artifact"
-        else:
-            # 兩段式下載：GitHub 對 archive_download_url 回 302 → 簽名的 Azure Blob URL；
-            # 若自動跟隨 redirect 時把 Authorization 帶過去，Azure 會回 401。
-            # 第一段只取 Location（不跟 redirect），第二段用乾淨請求（無 Auth）下載。
-            class _NoRedirect(urllib.request.HTTPRedirectHandler):
-                def redirect_request(self, req, fp, code, msg, headers, newurl):
-                    return None
+    report = None
+    artifact_problem = "找不到 qa-report artifact"
+    for attempt in range(1, QA_ARTIFACT_ATTEMPTS + 1):
+        try:
+            arts = _get(f"{API}/actions/runs/{run_id}/artifacts", token)
+            qa_art = next((a for a in arts.get("artifacts", [])
+                           if a.get("name") == "qa-report"), None)
+            if not qa_art:
+                artifact_problem = "找不到 qa-report artifact"
+            else:
+                # GitHub archive_download_url 先回 302；簽名 Blob URL 不帶 GitHub Authorization。
+                class _NoRedirect(urllib.request.HTTPRedirectHandler):
+                    def redirect_request(self, req, fp, code, msg, headers, newurl):
+                        return None
 
-            first = urllib.request.Request(qa_art["archive_download_url"], headers={
-                "User-Agent": "mklab-notify/1.1",
-                "Authorization": f"Bearer {token}",
-            })
-            opener = urllib.request.build_opener(_NoRedirect)
-            try:
-                opener.open(first, timeout=40)
-                raise ValueError("預期 302 redirect，但直接拿到 200")
-            except urllib.error.HTTPError as e:
-                if e.status not in (301, 302, 303, 307, 308):
-                    raise
-                location = e.headers.get("Location")
-            if not location:
-                raise ValueError("302 回應缺少 Location")
-            with urllib.request.urlopen(location, timeout=60) as r2:
-                zf = zipfile.ZipFile(io.BytesIO(r2.read()))
-                name = next(n for n in zf.namelist() if n.endswith("qa-result.json"))
-                report = json.loads(zf.read(name).decode("utf-8"))
-            errors = [c for c in report.get("checks", []) if c.get("status") == "ERROR"]
-            summary = (f"{len(errors)} 項 Critical ERROR／"
-                       f"{report.get('warnings', '?')} 項 WARNING／"
-                       f"allow_deploy={report.get('allow_deploy')}")
-    except Exception as exc:
-        summary = f"無法取得 QA 報告（{mask_secret(str(exc))[:80]}）"
+                first = urllib.request.Request(qa_art["archive_download_url"], headers={
+                    "User-Agent": "mklab-notify/1.1",
+                    "Authorization": f"Bearer {token}",
+                })
+                opener = urllib.request.build_opener(_NoRedirect)
+                try:
+                    opener.open(first, timeout=40)
+                    raise ValueError("預期 302 redirect，但直接拿到 200")
+                except urllib.error.HTTPError as exc:
+                    if exc.code not in (301, 302, 303, 307, 308):
+                        raise
+                    location = exc.headers.get("Location")
+                if not location:
+                    raise ValueError("302 回應缺少 Location")
+                with urllib.request.urlopen(location, timeout=60) as response:
+                    with zipfile.ZipFile(io.BytesIO(response.read())) as zf:
+                        name = next((n for n in zf.namelist()
+                                     if n.endswith("qa-result.json")), None)
+                        if not name:
+                            raise ValueError("qa-result.json 不在 qa-report artifact")
+                        report = json.loads(zf.read(name).decode("utf-8"))
+                break
+        except Exception as exc:
+            artifact_problem = mask_secret(str(exc))[:100]
+        if attempt < QA_ARTIFACT_ATTEMPTS:
+            time.sleep(QA_ARTIFACT_RETRY_SECONDS)
+
+    errors = ([c for c in report.get("checks", []) if c.get("status") == "ERROR"]
+              if isinstance(report, dict) else [])
+    confirmed_quality_failure = bool(errors) and report.get("allow_deploy") is False
+    if confirmed_quality_failure:
+        severity = "P0 Critical"
+        summary = (f"{len(errors)} 項 QA ERROR／"
+                   f"{report.get('warnings', '?')} 項 WARNING／allow_deploy=False")
+        block_reason = "是（已確認 QA ERROR，fail closed）"
+    elif report is None:
+        severity = "P1 QA 執行故障"
+        summary = f"無法取得有效 QA 報告：{artifact_problem}"
+        block_reason = "是（QA 結果未知，fail closed；不是已確認的品質錯誤）"
+    else:
+        severity = "P1 QA 執行故障"
+        summary = (f"workflow failure，但報告未確認品質 ERROR；"
+                   f"allow_deploy={report.get('allow_deploy')}／"
+                   f"ERROR={len(errors)}")
+        block_reason = "是（QA 未成功完成，fail closed；請檢查 Actions 日誌）"
 
     lines = [
-        "🚨 MKLAB-STOCK QA 異常警告",
+        "🚨 MKLAB-STOCK QA 異常通知",
         "",
-        f"嚴重程度：P0 Critical",
+        f"嚴重程度：{severity}",
         f"發生時間：{_fmt_dt(run.get('run_started_at'))}",
         f"Workflow 名稱：{run.get('name')}",
         f"Git commit：{str(run.get('head_sha'))[:8]}",
@@ -266,17 +289,15 @@ def build_qa_alert(run, token: str | None) -> str:
         "",
         f"總結：{summary}",
     ]
-    for c in errors[:10]:
+    for check in errors[:10]:
         lines.append("")
-        lines.append(f"• 規則：[{c.get('cat', 'N/A')}] {c.get('name', 'N/A')}")
-        detail = str(c.get("detail") or "")[:220]
+        lines.append(f"• 規則：[{check.get('cat', 'N/A')}] {check.get('name', 'N/A')}")
+        detail = str(check.get("detail") or "")[:220]
         lines.append(f"  明細：{detail if detail else 'N/A'}")
     if len(errors) > 10:
         lines.append(f"  …另有 {len(errors) - 10} 項，見 artifact")
-    lines.append("")
-    lines.append("是否阻擋發布：是（fail closed）——請確認後手動處理")
+    lines.extend(["", f"是否阻擋發布：{block_reason}"])
     return "\n".join(lines)
-
 
 # ------------------------------------------------------------ 失敗彙整 ----
 
@@ -319,6 +340,25 @@ def build_pages_alert(run, token: str | None) -> str:
 
 # -------------------------------------------------------------- 分派 ----
 
+def _has_successful_data_job(run: dict, token: str | None) -> bool:
+    """成功的 daily-update 只有在至少一個資料群組 job 成功時才發每日報告。
+
+    workflow_dispatch 的非執行群組可能全部 skipped，但 workflow 整體仍為 success；
+    retry-or-report 成功也不代表有資料群組執行，因此不列入判斷。
+    """
+    data_jobs = {"tw-stock", "tw-etf", "us-stock", "us-etf", "global-market"}
+    try:
+        payload = _get(f"{API}/actions/runs/{run.get('id')}/jobs?per_page=100", token)
+        jobs = payload.get("jobs", []) if isinstance(payload, dict) else []
+        return any(j.get("name") in data_jobs and j.get("conclusion") == "success"
+                   for j in jobs)
+    except Exception as exc:
+        # 無法確認是否有資料群組實際完成時，靜默而非發出可能誤導的每日更新報告。
+        print(f"[skip] 無法確認 daily-update 資料群組 job 結果：{mask_secret(str(exc))[:80]}",
+              file=sys.stderr)
+        return False
+
+
 def _has_pending_retry(run: dict, token: str | None) -> bool:
     """重試感知：retry-or-report 偵測到資料 job 失敗時會 dispatch 同 workflow 的新 run
     （gh workflow run daily-update.yml -f retry=1）。若已存在「啟動時間晚於本次 run 結束、
@@ -360,14 +400,22 @@ def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
                 return False, ""
             return True, build_failure_summary(run, token)
         if conclusion == "success":
-            # 五組整合後 job 名為 tw-stock/tw-etf/us-stock/us-etf/global-market/retry-or-report
-            # （2026-12-02 修復：舊邏輯找名為 "daily" 的 job——五組整合後不存在，成功永遠靜默）
-            # run conclusion=success 即六個 job 全部成功，直接發每日報告
+            # workflow_dispatch 的非執行群組會 skipped；workflow 整體仍可能 success。
+            # 只有至少一個真正的資料群組 job 成功，才發每日系統報告。
+            if not _has_successful_data_job(run, token):
+                print("[skip] daily-update 成功但沒有資料群組 job 成功——其他班次／空跑，靜默")
+                return False, ""
             return True, build_daily_report(run, token)
         return False, ""
     if key == "qa-gate":
-        if conclusion in ("failure", "cancelled"):
+        # cancelled 通常是同 PR 新 commit 觸發 cancel-in-progress=true 的正常淘汰，
+        # 不代表 QA 測試失敗；不得發送 P0，也不得把它視為 PASS。
+        if conclusion == "cancelled":
+            print("[skip] qa-gate cancelled——舊執行被取代或人工取消，不發正式品質警報")
+            return False, ""
+        if conclusion in ("failure", "timed_out", "startup_failure", "action_required"):
             return True, build_qa_alert(run, token)
+        # success / skipped / neutral 等狀態靜默；非 success 仍由 branch protection 擋住。
         return False, ""
     if key == "pages":
         if conclusion == "failure":

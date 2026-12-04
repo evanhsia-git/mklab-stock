@@ -318,22 +318,33 @@ class 分派規則(unittest.TestCase):
         self.assertTrue(notify)
         self.assertIn("每日更新失敗", msg)
 
-    def test_02_daily_success發每日報告(self):
-        with mock.patch.object(tr, "_get", return_value=jobs_payload("daily", "success")):
+    def test_02_daily_success有資料群組成功才發每日報告(self):
+        payload = {"jobs": [{"name": "tw-stock", "conclusion": "success"}]}
+        with mock.patch.object(tr, "_get", return_value=payload):
             notify, msg = tr.decide_and_build("daily-update", "success", dict(RUN), self.token)
         self.assertTrue(notify)
         self.assertIn("每日系統報告", msg)
 
     def test_03_其他班次run靜默(self):
-        with mock.patch.object(tr, "_get", return_value=jobs_payload("daily", "skipped")):
+        # 手動執行其他群組時，其餘資料群組可能全部 skipped；
+        # retry-or-report 成功不代表有資料更新，不應發每日更新報告。
+        payload = {"jobs": [
+            {"name": name, "conclusion": "skipped"}
+            for name in ("tw-stock", "tw-etf", "us-stock", "us-etf", "global-market")
+        ] + [{"name": "retry-or-report", "conclusion": "success"}]}
+        with mock.patch.object(tr, "_get", return_value=payload):
             notify, _ = tr.decide_and_build("daily-update", "success", dict(RUN), self.token)
         self.assertFalse(notify)
 
-    def test_04_qa_gate_failure告警(self):
-        with mock.patch.object(tr, "_get", return_value={"artifacts": []}):
+    def test_04_qa_gate_failure缺少artifact降級為P1執行故障(self):
+        with mock.patch.object(tr, "_get", return_value={"artifacts": []}), \
+             mock.patch.object(tr.time, "sleep"):
             notify, msg = tr.decide_and_build("qa-gate", "failure", dict(RUN), self.token)
         self.assertTrue(notify)
-        self.assertIn("QA 異常", msg)
+        self.assertIn("P1 QA 執行故障", msg)
+        self.assertIn("找不到 qa-report artifact", msg)
+        self.assertNotIn("P0 Critical", msg)
+        self.assertIn("fail closed", msg)
 
     def test_05_qa_gate_success靜默(self):
         notify, _ = tr.decide_and_build("qa-gate", "success", dict(RUN), self.token)
@@ -350,15 +361,29 @@ class 分派規則(unittest.TestCase):
         notify, _ = tr.decide_and_build("some-other", "failure", dict(RUN), self.token)
         self.assertFalse(notify)
 
-    def test_08_cancelled不是PASS(self):
-        # cancelled 視為需告警的非正常結束，絕不當成功
-        with mock.patch.object(tr, "_get", return_value=jobs_payload("daily", "cancelled")):
-            notify, _ = tr.decide_and_build("daily-update", "cancelled", dict(RUN), self.token)
+    def test_08_daily_cancelled不是PASS且仍告警(self):
+        # daily-update 的 cancelled 不當 PASS；保留既有重試感知及最終故障告警。
+        with mock.patch.object(tr, "_has_pending_retry", return_value=False), \
+             mock.patch.object(tr.time, "sleep"), \
+             mock.patch.object(tr, "build_failure_summary", return_value="每日更新失敗"):
+            notify, msg = tr.decide_and_build("daily-update", "cancelled", dict(RUN), self.token)
         self.assertTrue(notify)
+        self.assertIn("每日更新失敗", msg)
+
+    def test_09_qa_cancelled靜默且不讀artifact(self):
+        with mock.patch.object(tr, "_get", side_effect=AssertionError("cancelled 不應查 artifact")):
+            notify, msg = tr.decide_and_build("qa-gate", "cancelled", dict(RUN), self.token)
+        self.assertFalse(notify)
+        self.assertEqual(msg, "")
+
+    def test_10_qa_skipped靜默(self):
+        notify, msg = tr.decide_and_build("qa-gate", "skipped", dict(RUN), self.token)
+        self.assertFalse(notify)
+        self.assertEqual(msg, "")
 
 
 class 資料誠信(unittest.TestCase):
-    def test_09_線上資料取不到時標NA而非猜測(self):
+    def test_11_線上資料取不到時標NA而非猜測(self):
         with mock.patch.object(tr, "_fetch_json_or_none", return_value=None), \
              mock.patch.object(tr, "_get", return_value={"workflow_runs": []}):
             msg = tr.build_daily_report(dict(RUN), None)
@@ -366,7 +391,7 @@ class 資料誠信(unittest.TestCase):
         self.assertIn("UNKNOWN", msg)
         self.assertIn("LKG 狀態：未啟用", msg)  # 不得宣稱 LKG 可用
 
-    def test_10_錯誤訊息遮蔽token(self):
+    def test_12_錯誤訊息遮蔽token(self):
         masked = tr.mask_secret("artifact 下載失敗 Bearer github_pat_ABCDEF1234567890xyz")
         self.assertNotIn("github_pat_ABCDEF1234567890xyz", masked)
 
