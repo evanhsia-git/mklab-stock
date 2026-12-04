@@ -287,19 +287,10 @@ def main():
     except (OSError, json.JSONDecodeError):
         pass
     for row in stocks_doc.get("stocks", []):
-        sym = str(row.get("sym", ""))
-        if sym in etf_official:
-            row["security_type"], row["is_etf"] = "etf", True
-        elif sym.startswith("00"):
-            row["security_type"], row["is_etf"] = "unverified", False
-        elif not scope_rules.in_scope(sym):
-            # 非普通股代碼（特別股、DR、受益證券、ETN、權證等）：本站不收，標 other 後下方整批移除
-            # 2026-11-10 修：DR 是 4 碼純數字（91xx），舊條件會把它判成 stock 而逃過 other 移除。
-            # TWSE 產業別 91 = 存託憑證 → 4 碼 91 開頭一律 other。
-            # ⚠️ 必須與 fetch_data.py 的 classify_security() 同步（tests 有一致性檢查）。
-            row["security_type"], row["is_etf"] = "other", False
-        else:
-            row["security_type"], row["is_etf"] = "stock", False
+        sym = str(row.get("sym", "")).strip().upper()
+        sec = scope_rules.classify_security(sym, etf_official)
+        row["security_type"] = sec
+        row["is_etf"] = sec == "etf"
 
     # 規矩：只留 上市一般股票 / 上市 ETF / 上櫃 ETF；特別股、DR、受益證券、ETN、權證等（other）一律不收
     _before = len(stocks_doc.get("stocks", []))
