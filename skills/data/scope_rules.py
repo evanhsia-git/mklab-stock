@@ -48,3 +48,19 @@ def in_scope(sym):
 def is_etf_shaped(sym):
     """只判斷『長得像 ETF』（00 開頭）；是否為真 ETF 仍以官方清單為準。"""
     return str(sym or "").startswith("00")
+
+
+def classify_security(sym, etf_symbols):
+    """統一證券分類；未授權 U 尾必須先於 00 ETF 形狀判斷而排除。"""
+    s = str(sym or "").strip().upper()
+    if not s:
+        return "other"
+    if is_excluded_u(s):
+        return "other"
+    if s in (etf_symbols or ()):
+        return "etf"
+    if s.startswith("00"):
+        return "unverified"
+    if in_scope(s):
+        return "stock"
+    return "other"
