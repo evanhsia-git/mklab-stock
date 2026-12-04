@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-12-04",
+    "as_of": "2026-12-05",
     "rules_version": "4.0.0",
     "count": 370,
     "excluded_count": 0,
@@ -4777,7 +4777,7 @@
     },
     {
       "sym": "00635U",
-      "name": "期元大S&P黃金(原名：元大S&P黃金)",
+      "name": "期元大S&P黃金",
       "market": "TWSE",
       "categories": [
         "market_cap"
@@ -4789,7 +4789,7 @@
     },
     {
       "sym": "00642U",
-      "name": "期元大S&P石油(原名：元大S&P石油)",
+      "name": "期元大S&P石油",
       "market": "TWSE",
       "categories": [
         "market_cap"
@@ -4801,7 +4801,7 @@
     },
     {
       "sym": "00682U",
-      "name": "期元大美元指數(原名：元大美元指數)",
+      "name": "期元大美元指數",
       "market": "TWSE",
       "categories": [
         "market_cap"
@@ -4825,7 +4825,7 @@
     },
     {
       "sym": "00738U",
-      "name": "期元大道瓊白銀(原名：元大道瓊白銀)",
+      "name": "期元大道瓊白銀",
       "market": "TWSE",
       "categories": [
         "global",
