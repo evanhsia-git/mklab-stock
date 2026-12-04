@@ -1075,16 +1075,8 @@ def run_daily():
         "note": "收盤/漲跌每日更新；ROE/ROA/EPS 由官方財報累計年化同步（import_official_fundamentals.py），股本取自資產負債表；範圍：上市一般股票 + 上市/上櫃 ETF（上櫃一般股票、特別股、DR、受益證券、ETN、權證皆不收）；ETF 依官方清單判定；上限 3000 檔",
     }
 
-    # 排除 U 尾代號（期貨型 ETF 與認購權證 7xxxxU），依使用者要求，資料庫與 CSV 都不納入
-    stocks = [s for s in stocks if not str(s.get("sym", "")).endswith("U")]
-    meta["count"] = len(stocks)
-    # U 尾排除後重算 sources（2026-12-01 教訓：sources 統計自排除前的 all_stocks，
-    # 排除 6 檔 U 尾後 meta.sources 與實際陣列不一致 → QA「meta 統計與實際一致」ERROR）
-    sources = {"TWSE": 0, "TPEX": 0}
-    for s in stocks:
-        sources[s.get("source")] = sources.get(s.get("source"), 0) + 1
-    meta["sources"] = sources
-    meta["note"] = meta["note"] + "；已排除 U 尾代號（期貨型 ETF / 認購權證）"
+    # U 尾排除已移除（2026-12-04，Ivan 指示）：00 開頭 U 尾（期貨型 ETF，如 00635U）正式收錄。
+    # 認購權證 7xxxxU 由 classify_security 的權證判定擋下，不依賴尾碼規則。
 
     # 揭露各 price_asof 的筆數：一眼看出有沒有把別天的價格混進這個快照
     _pa = {}
