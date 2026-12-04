@@ -12,7 +12,7 @@
     "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
     "updated_at": "2026-12-05",
     "record_count": 58,
-    "review_note": "統一00966B及玉山00988B官方PDF已直接讀取並核對代碼與名稱，更新為verified，證據層級issuer_document。"
+    "review_note": "凱基00841B、00890B官方單檔商品頁已直接讀取並核對代碼與名稱，更新為verified。"
   },
   "batches": [
     {
@@ -607,26 +607,26 @@
       "name": "凱基AAA-AA公司債",
       "issuer": "凱基投信",
       "original_url": "https://www.kgifund.com.tw/",
-      "verified_url": "https://line2.kgifund.com.tw/",
-      "page_type": "issuer_overview",
-      "evidence_url": "https://line2.kgifund.com.tw/",
-      "evidence_note": "凱基官方基金行事曆列出 00841B 與基金簡稱；仍應補單檔詳情頁。",
+      "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J009",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J009",
+      "evidence_note": "凱基投信官方單檔 ETF 商品頁可讀取；頁面標題及基本資料明確列出 00841B「凱基AAA-AA公司債」，代碼與基金名稱核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00890B",
       "name": "凱基ESG BBB債15+",
       "issuer": "凱基投信",
       "original_url": "https://www.kgifund.com.tw/",
-      "verified_url": "https://line2.kgifund.com.tw/",
-      "page_type": "issuer_overview",
-      "evidence_url": "https://line2.kgifund.com.tw/",
-      "evidence_note": "凱基官方基金行事曆列出 00890B 與基金簡稱；仍應補單檔詳情頁。",
+      "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J014",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J014",
+      "evidence_note": "凱基投信官方單檔 ETF 商品頁可讀取；頁面標題及基本資料明確列出 00890B「凱基ESG BBB債15+」，代碼與基金名稱核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00950B",
