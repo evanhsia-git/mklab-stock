@@ -128,6 +128,12 @@ class TestJPMorganExcelParser(unittest.TestCase):
         with self.assertRaisesRegex(mod.AdapterError, "缺少可驗證的資料日期"):
             self._fetch("00989A", self._rows(include_title_date=False))
 
+    def test_invalid_sheet_date_fails_closed(self):
+        rows = self._rows()
+        rows[0][0] = "基金資產 - 股票 (2026-02-30)"
+        with self.assertRaisesRegex(mod.AdapterError, "工作表日期格式無效"):
+            self._fetch("00989A", rows)
+
 
 class TestBlackRockOfficialCSV(unittest.TestCase):
     def test_full_csv_must_match_official_count_and_date(self):
