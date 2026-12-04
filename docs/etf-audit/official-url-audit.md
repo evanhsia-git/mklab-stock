@@ -414,3 +414,10 @@
 - 00966B：統一投信 ESG 基金資訊揭露 PDF 可讀取，文件明確列出 ETF 代碼及基金名稱，更新為 verified，頁面層級 issuer_document。
 - 00988B：玉山投信上櫃公告 PDF 可讀取，文件明確列出基金名稱、證券簡稱及代碼 00988B，更新為 verified，頁面層級 issuer_document。
 - 兩筆均是官方文件證據，不標成單檔商品頁。
+
+
+## 第十三輪：凱基 00841B、00890B 單檔商品頁核驗（2026-12-05）
+
+- 00841B：凱基投信官方單檔頁 `https://www.kgifund.com.tw/Fund/Detail?fundID=J009` 可讀取，頁面標題及基本資料列出 00841B 與「凱基AAA-AA公司債」。
+- 00890B：凱基投信官方單檔頁 `https://www.kgifund.com.tw/Fund/Detail?fundID=J014` 可讀取，頁面標題及基本資料列出 00890B 與「凱基ESG BBB債15+」。
+- 兩筆均由 partial 更新為 verified，頁面層級 issuer_product。
