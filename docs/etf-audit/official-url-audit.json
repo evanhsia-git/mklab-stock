@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "title": "ETF issuer official URL audit",
+    "created_at": "2026-12-05",
+    "source_file": "data/etf-meta.json",
+    "source_ref": "main",
+    "source_sha": "6983099c9068cf00d9b01359fec785fddb28ecad",
+    "source_as_of": "2026-12-04",
+    "target_count": 118,
+    "etf_universe_count": 370,
+    "status": "draft_in_progress",
+    "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page."
+  },
+  "batches": [
+    {
+      "issuer": "元大投信",
+      "count": 13,
+      "symbols": [
+        "006201",
+        "00679B",
+        "00697B",
+        "00719B",
+        "00720B",
+        "00751B",
+        "00786B",
+        "00787B",
+        "00788B",
+        "00870B",
+        "00967B",
+        "00968B",
+        "00969B"
+      ],
+      "status": "partial_batch_review",
+      "evidence_level": "issuer_overview",
+      "individual_product_verified": [
+        "006201"
+      ],
+      "official_urls": [
+        "https://www.yuantaetfs.com/",
+        "https://www.yuantaetfs.com/product/detail/006201/Basic_information"
+      ],
+      "notes": "其餘 12 檔僅有分類頁／總覽層級線索；費率未逐檔稽核。"
+    },
+    {
+      "issuer": "中信投信",
+      "count": 13,
+      "symbols": [
+        "00772B",
+        "00773B",
+        "00795B",
+        "00848B",
+        "00849B",
+        "00862B",
+        "00863B",
+        "00864B",
+        "00884B",
+        "00928",
+        "00948B",
+        "00955",
+        "00981D"
+      ],
+      "status": "partial_batch_review",
+      "evidence_level": "issuer_overview",
+      "individual_product_verified": [
+        "00928"
+      ],
+      "other_official_page_verified": [
+        "00981D"
+      ],
+      "official_urls": [
+        "https://www.ctbcinvestments.com/",
+        "https://www.ctbcinvestments.com.tw/"
+      ],
+      "notes": "官方總覽／基金清單可核對該批收錄；00981D 為配息頁，不是標準單檔商品頁。"
+    },
+    {
+      "issuer": "國泰投信",
+      "count": 12,
+      "symbols": [
+        "00687B",
+        "00687C",
+        "00725B",
+        "00726B",
+        "00727B",
+        "00761B",
+        "00780B",
+        "00781B",
+        "00782B",
+        "00799B",
+        "00933B",
+        "00990B"
+      ],
+      "status": "partial_batch_review",
+      "evidence_level": "mixed",
+      "individual_product_verified": [
+        "00687B",
+        "00725B",
+        "00726B",
+        "00727B",
+        "00761B",
+        "00780B",
+        "00781B",
+        "00782B",
+        "00799B",
+        "00933B"
+      ],
+      "official_project_page": [
+        "00990B"
+      ],
+      "unresolved_standard_product_page": [
+        "00687C"
+      ],
+      "notes": "00687C 有總覽／預估淨值線索；00990B 有專案介紹頁。"
+    },
+    {
+      "issuer": "群益投信",
+      "count": 12,
+      "symbols": [
+        "00722B",
+        "00723B",
+        "00724B",
+        "00754B",
+        "00755B",
+        "00756B",
+        "00764B",
+        "00792B",
+        "00859B",
+        "00860B",
+        "00937B",
+        "009823"
+      ],
+      "status": "initial_product_page_candidates",
+      "evidence_level": "issuer_product_urls_found_pending_revalidation",
+      "product_url_pattern": "https://www.capitalfund.com.tw/etf/product/detail/{id}/basic",
+      "notes": "已整理對應 ID 與頁面 URL；需逐頁重新確認頁面內代碼／名稱及可用性。",
+      "product_urls": [
+        {
+          "symbol": "00722B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/103/basic"
+        },
+        {
+          "symbol": "00723B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/104/basic"
+        },
+        {
+          "symbol": "00724B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/105/basic"
+        },
+        {
+          "symbol": "00754B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/171/basic"
+        },
+        {
+          "symbol": "00755B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/172/basic"
+        },
+        {
+          "symbol": "00756B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/173/basic"
+        },
+        {
+          "symbol": "00764B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/175/basic"
+        },
+        {
+          "symbol": "00792B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/189/basic"
+        },
+        {
+          "symbol": "00859B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/192/basic"
+        },
+        {
+          "symbol": "00860B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/193/basic"
+        },
+        {
+          "symbol": "00937B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/378/basic"
+        },
+        {
+          "symbol": "009823",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/501/basic"
+        }
+      ]
+    },
+    {
+      "issuer": "富邦投信",
+      "count": 10,
+      "symbols": [
+        "00694B",
+        "00695B",
+        "00696B",
+        "00740B",
+        "00741B",
+        "00746B",
+        "00785B",
+        "00845B",
+        "00846B",
+        "009814"
+      ],
+      "status": "initial_product_page_candidates",
+      "evidence_level": "issuer_product_url_pattern_pending_revalidation",
+      "product_url_pattern": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId={symbol}",
+      "notes": "00694B 頁面曾確認費率級距；其餘費率未逐檔稽核。逐檔頁面需重驗。"
+    }
+  ],
+  "pending_batches": [
+    {
+      "issuer": "台新投信",
+      "symbols": [
+        "00734B",
+        "00842B",
+        "00844B",
+        "00867B",
+        "00942B",
+        "00970B",
+        "009806",
+        "009807",
+        "00980B",
+        "00989B"
+      ]
+    },
+    {
+      "issuer": "凱基投信",
+      "symbols": [
+        "00749B",
+        "00750B",
+        "00777B",
+        "00778B",
+        "00779B",
+        "00840B",
+        "00841B",
+        "00890B",
+        "00950B",
+        "00980T"
+      ]
+    },
+    {
+      "issuer": "復華投信",
+      "symbols": [
+        "00758B",
+        "00759B",
+        "00760B",
+        "00768B",
+        "00789B",
+        "00791B",
+        "00877",
+        "00986D",
+        "00998A"
+      ]
+    },
+    {
+      "issuer": "統一投信",
+      "symbols": [
+        "00411A",
+        "00853B",
+        "00931B",
+        "00966B",
+        "00987D"
+      ]
+    },
+    {
+      "issuer": "永豐投信",
+      "symbols": [
+        "00836B",
+        "00856B",
+        "00857B",
+        "00858",
+        "00886",
+        "00887",
+        "00888",
+        "00958B"
+      ]
+    },
+    {
+      "issuer": "第一金投信",
+      "symbols": [
+        "00834B",
+        "00981B"
+      ]
+    },
+    {
+      "issuer": "大華銀投信",
+      "symbols": [
+        "00959B",
+        "009815",
+        "00983B",
+        "00984B"
+      ]
+    },
+    {
+      "issuer": "富蘭克林華美",
+      "symbols": [
+        "00982B",
+        "00986B"
+      ]
+    },
+    {
+      "issuer": "兆豐投信",
+      "symbols": [
+        "00957B"
+      ]
+    },
+    {
+      "issuer": "聯博投信",
+      "symbols": [
+        "00980D"
+      ]
+    },
+    {
+      "issuer": "華南永昌投信",
+      "symbols": [
+        "009822"
+      ]
+    },
+    {
+      "issuer": "聯邦投信",
+      "symbols": [
+        "009825"
+      ]
+    },
+    {
+      "issuer": "貝萊德投信",
+      "symbols": [
+        "00985D"
+      ]
+    },
+    {
+      "issuer": "野村投信",
+      "symbols": [
+        "00987B"
+      ]
+    },
+    {
+      "issuer": "玉山投信",
+      "symbols": [
+        "00988B"
+      ]
+    },
+    {
+      "issuer": "街口投信",
+      "symbols": [
+        "00992B"
+      ]
+    }
+  ],
+  "verification_schema": {
+    "required_fields": [
+      "symbol",
+      "name",
+      "issuer",
+      "original_url",
+      "verified_url",
+      "page_type",
+      "evidence_url",
+      "evidence_note",
+      "checked_at",
+      "availability",
+      "status"
+    ],
+    "page_type_enum": [
+      "issuer_product",
+      "issuer_overview",
+      "issuer_project",
+      "issuer_document",
+      "unverified",
+      "unavailable"
+    ],
+    "status_enum": [
+      "verified",
+      "partial",
+      "unverified",
+      "unavailable"
+    ]
+  }
+}
