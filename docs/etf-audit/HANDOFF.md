@@ -67,7 +67,7 @@ Base：`main`
 - main 基準目標：118 檔；review_records：118 筆；唯一代碼：118。
 - 代碼、名稱、issuer 與 main 基準逐筆比對：0 mismatch。
 - 必填欄位、page_type enum、status enum：全部通過。
-- 狀態統計：verified 77、partial 41；頁面層級：issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。元大 12 檔、群益 12 檔及富邦 10 檔官方單檔頁已實際開啟，頁面代碼與名稱一致；台新 10 檔、永豐 8 檔、復華 9 檔官方總覽已直接列出代碼／名稱；凱基另有 8 檔完成官方來源核驗。
+- 狀態統計：verified 79、partial 39；頁面層級：issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。元大 12 檔、群益 12 檔及富邦 10 檔官方單檔頁已實際開啟，頁面代碼與名稱一致；台新 10 檔、永豐 8 檔、復華 9 檔官方總覽已直接列出代碼／名稱；凱基另有 8 檔完成官方來源核驗。
 - 尚未通過／尚未執行：118 檔即時 HTTP／redirect、HTTPS 及頁面內代碼／名稱驗證；因此不可轉 Ready for review。
 
 
@@ -99,4 +99,10 @@ Base：`main`
 
 - 台新 10 檔、永豐 8 檔、復華 9 檔官方總覽可讀取且列出目標代碼與名稱，均更新為 verified（issuer_overview）。
 - 凱基 8 檔完成核驗：00749B、00777B、00778B、00779B、00950B（官方 ETF 首頁）；00750B、00980T（官方單檔頁）；00840B（官方月報 PDF）。00841B、00890B 尚待補直接可核對來源。
-- 更新後狀態：verified 77、partial 41。
+- 更新後狀態：verified 79、partial 39。
+
+
+## 第十一輪補充（2026-12-05）
+
+- 第一金 00981B 與街口 00992B 官方專案頁已直接讀取，頁面內容可核對 ETF 代碼及基金名稱，更新為 verified；頁面層級維持 issuer_project，不冒稱標準單檔商品頁。
+- 更新後狀態：verified 79、partial 39。
