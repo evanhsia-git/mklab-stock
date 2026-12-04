@@ -12,7 +12,7 @@
     "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
     "updated_at": "2026-12-05",
     "record_count": 58,
-    "review_note": "中信投信13檔已補上精確官方來源URL：12檔為官方基金總覽、00981D為官方配息專區；搜尋索引顯示代碼與名稱，但直接頁面受JavaScript限制，全部保留partial。"
+    "review_note": "新增實際讀取驗證：台新10檔、永豐8檔、復華9檔、凱基8檔（5檔官方總覽、2檔單檔商品頁、1檔官方月報），均已核對代碼／名稱。"
   },
   "batches": [
     {
@@ -402,10 +402,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新JPM新興債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00842B",
@@ -415,10 +415,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新美元銀行債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00844B",
@@ -428,10 +428,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新15年IG金融債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00867B",
@@ -441,10 +441,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新A-BBB電信債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00942B",
@@ -454,10 +454,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新美A公司債20+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00970B",
@@ -467,10 +467,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新BBB投等債20+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "009806",
@@ -480,10 +480,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新標普500 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "009807",
@@ -493,10 +493,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新標普科技精選 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00980B",
@@ -506,10 +506,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新特選IG債10+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00989B",
@@ -519,10 +519,10 @@
       "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
-      "evidence_note": "官方 ETF 商品總覽可逐項看到本批代碼及名稱；未逐檔確認獨立商品詳情頁。",
+      "evidence_note": "台新美國非投等債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00749B",
@@ -532,10 +532,10 @@
       "verified_url": "https://www.kgifund.com.tw/Home/ETF",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
-      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "evidence_note": "凱基新興債10+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00750B",
@@ -545,10 +545,10 @@
       "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J003",
       "page_type": "issuer_product",
       "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J003",
-      "evidence_note": "凱基官方單檔頁明確列出 00750B 與基金名稱。",
+      "evidence_note": "凱基投信官方單檔商品頁可讀取，頁面明確列出 00750B 凱基科技債10+ 及正式基金名稱。 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00777B",
@@ -558,10 +558,10 @@
       "verified_url": "https://www.kgifund.com.tw/Home/ETF",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
-      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "evidence_note": "凱基AAA至A公司債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00778B",
@@ -571,10 +571,10 @@
       "verified_url": "https://www.kgifund.com.tw/Home/ETF",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
-      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "evidence_note": "凱基金融債20+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00779B",
@@ -584,10 +584,10 @@
       "verified_url": "https://www.kgifund.com.tw/Home/ETF",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
-      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "evidence_note": "凱基美債25+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00840B",
@@ -597,10 +597,10 @@
       "verified_url": "https://www.kgifund.com.tw/Upload/Files/ManageFileUploadMonths/J007.pdf",
       "page_type": "issuer_document",
       "evidence_url": "https://www.kgifund.com.tw/Upload/Files/ManageFileUploadMonths/J007.pdf",
-      "evidence_note": "凱基官方基金月報 PDF 標題及內容列出 00840B 與基金名稱。",
+      "evidence_note": "凱基投信官方基金月報 PDF 可讀取，文件明確列出 00840B 凱基15年期以上美元投資等級精選公司債券ETF基金。 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00841B",
@@ -636,10 +636,10 @@
       "verified_url": "https://www.kgifund.com.tw/Home/ETF",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
-      "evidence_note": "官方 ETF 頁面可見此五檔；00750B、00840B、00841B、00890B、00980T 尚未在本次官方頁面結果中核實。",
+      "evidence_note": "凱基A級公司債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00980T",
@@ -649,10 +649,10 @@
       "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J021",
       "page_type": "issuer_product",
       "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J021",
-      "evidence_note": "凱基官方單檔頁明確列出 00980T 與基金名稱。",
+      "evidence_note": "凱基投信官方單檔商品頁可讀取，頁面明確列出 00980T 平衡凱基美國TOP 及正式基金名稱。 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00758B",
@@ -662,10 +662,10 @@
       "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
-      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "evidence_note": "復華15年期以上能源業債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00759B",
@@ -675,10 +675,10 @@
       "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
-      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "evidence_note": "復華15年期以上製藥業債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00760B",
@@ -688,10 +688,10 @@
       "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
-      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "evidence_note": "復華新興市場企業債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00768B",
@@ -701,10 +701,10 @@
       "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
-      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "evidence_note": "復華美國20年期以上公債ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00789B",
@@ -714,10 +714,10 @@
       "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
-      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "evidence_note": "復華20年期以上A3級以上公司債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00791B",
@@ -727,10 +727,10 @@
       "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
-      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "evidence_note": "復華1至5年期美元特選信用債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00877",
@@ -740,10 +740,10 @@
       "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
-      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "evidence_note": "復華中國5G通信ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00986D",
@@ -753,10 +753,10 @@
       "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
-      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "evidence_note": "復華全球金融債券入息主動式ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00998A",
@@ -766,10 +766,10 @@
       "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
-      "evidence_note": "官方 ETF 總覽可見本批全部九檔及名稱；另有配息頁輔助佐證，未逐檔重驗獨立商品詳情頁。",
+      "evidence_note": "復華全球金融股票入息主動式ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00411A",
@@ -844,10 +844,10 @@
       "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
       "page_type": "issuer_overview",
       "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
-      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "evidence_note": "永豐10年A公司債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00856B",
@@ -857,10 +857,10 @@
       "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
       "page_type": "issuer_overview",
       "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
-      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "evidence_note": "永豐1-3年美公債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00857B",
@@ -870,10 +870,10 @@
       "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
       "page_type": "issuer_overview",
       "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
-      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "evidence_note": "永豐20年美公債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00858",
@@ -883,10 +883,10 @@
       "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
       "page_type": "issuer_overview",
       "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
-      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "evidence_note": "永豐美國500大 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00886",
@@ -896,10 +896,10 @@
       "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
       "page_type": "issuer_overview",
       "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
-      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "evidence_note": "永豐美國科技 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00887",
@@ -909,10 +909,10 @@
       "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
       "page_type": "issuer_overview",
       "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
-      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "evidence_note": "永豐中國科技50大 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00888",
@@ -922,10 +922,10 @@
       "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
       "page_type": "issuer_overview",
       "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
-      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "evidence_note": "永豐台灣ESG 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00958B",
@@ -935,10 +935,10 @@
       "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
       "page_type": "issuer_overview",
       "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
-      "evidence_note": "官方 ETF 基金總覽可見本批全部八檔及名稱。",
+      "evidence_note": "永豐ESG銀行債15+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00834B",
