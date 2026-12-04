@@ -171,25 +171,8 @@ def load_etf_reference():
 
 
 def classify_security(sid, etf_ref):
-    """證券分類，規則與 compute_indicators.py 一致：
-    官方 ETF 清單 → etf；00 開頭但不在清單 → unverified；
-    4 碼純數字且非 91xx → stock；其餘（特別股、DR、受益證券、ETN 等）→ other；
-    other 在 run_daily 會整批排除，不寫入 stocks.json。
-
-    2026-11-10 修（根因）：DR 代號 9103／9105／9110／9136 是「4 碼純數字」，
-    舊版先命中 len(sid)==4 and sid.isdigit() → "stock" 就直接回傳，永遠到不了 other 分支
-    → 註解寫的「DR → other」從未生效，4 檔 TDR 長期被當成一般股票收進 stocks.json
-    （總檔數虛胖、industry 多一類「存託憑證」、digest 還把它列進 top_gainers）。
-    TWSE 產業別代碼 91 = 存託憑證，故 4 碼 91 開頭一律視為 other。
-    ⚠️ 改這裡務必同步 compute_indicators.py 的同一段分類（tests 有一致性檢查）。"""
-    sid = str(sid or "")
-    if sid in etf_ref:
-        return "etf"
-    if sid.startswith("00"):
-        return "unverified"
-    if scope_rules.in_scope(sid):
-        return "stock"
-    return "other"
+    """使用 scope_rules 單一分類規則；非 allowlist U 尾在任何 ETF 形狀判斷前排除。"""
+    return scope_rules.classify_security(sid, etf_ref)
 
 
 # Phase 10.2：recompute_meta 統一遷入 data_rules（純函式，含 None→'null' 鍵正規化 #313）
@@ -1075,8 +1058,8 @@ def run_daily():
         "note": "收盤/漲跌每日更新；ROE/ROA/EPS 由官方財報累計年化同步（import_official_fundamentals.py），股本取自資產負債表；範圍：上市一般股票 + 上市/上櫃 ETF（上櫃一般股票、特別股、DR、受益證券、ETN、權證皆不收）；ETF 依官方清單判定；上限 3000 檔",
     }
 
-    # 排除 U 尾代號（期貨型 ETF 與認購權證 7xxxxU），依使用者要求，資料庫與 CSV 都不納入
-    stocks = [s for s in stocks if not str(s.get("sym", "")).endswith("U")]
+    # U 尾證券採明確 allowlist：恢復六檔上市期貨 ETF；其他 U 尾代號（如 7xxxxU 權證）仍排除。
+    stocks = [s for s in stocks if not scope_rules.is_excluded_u(s.get("sym"))]
     meta["count"] = len(stocks)
     # U 尾排除後重算 sources（2026-12-01 教訓：sources 統計自排除前的 all_stocks，
     # 排除 6 檔 U 尾後 meta.sources 與實際陣列不一致 → QA「meta 統計與實際一致」ERROR）
@@ -1084,7 +1067,7 @@ def run_daily():
     for s in stocks:
         sources[s.get("source")] = sources.get(s.get("source"), 0) + 1
     meta["sources"] = sources
-    meta["note"] = meta["note"] + "；已排除 U 尾代號（期貨型 ETF / 認購權證）"
+    meta["note"] = meta["note"] + "；U 尾證券採 allowlist：收錄六檔已核實期貨 ETF，其餘 U 尾代號排除"
 
     # 揭露各 price_asof 的筆數：一眼看出有沒有把別天的價格混進這個快照
     _pa = {}

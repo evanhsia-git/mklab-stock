@@ -15,6 +15,18 @@ compute_indicators、purge_out_of_scope_data），結果 2026-11-10 發現 DR（
     沒有過濾就會每次 CI 都種回 28 個特別股死鍵）。
 """
 
+# 使用者指定恢復的六檔上市期貨 ETF（代碼以 U 結尾）。
+# 只允許這六檔進入本站；其他 U 尾證券（尤其 7xxxxU 權證）仍排除。
+FUTURES_ETF_SYMBOLS = frozenset({
+    "00635U", "00642U", "00682U", "00693U", "00738U", "00763U",
+})
+
+
+def is_excluded_u(sym):
+    """U 尾證券預設排除；僅放行已核實的六檔期貨 ETF。"""
+    s = str(sym or "").strip().upper()
+    return s.endswith("U") and s not in FUTURES_ETF_SYMBOLS
+
 
 def in_scope(sym):
     """回傳該代號是否屬於本站收錄範圍。
@@ -36,3 +48,19 @@ def in_scope(sym):
 def is_etf_shaped(sym):
     """只判斷『長得像 ETF』（00 開頭）；是否為真 ETF 仍以官方清單為準。"""
     return str(sym or "").startswith("00")
+
+
+def classify_security(sym, etf_symbols):
+    """統一證券分類；未授權 U 尾必須先於 00 ETF 形狀判斷而排除。"""
+    s = str(sym or "").strip().upper()
+    if not s:
+        return "other"
+    if is_excluded_u(s):
+        return "other"
+    if s in (etf_symbols or ()):
+        return "etf"
+    if s.startswith("00"):
+        return "unverified"
+    if in_scope(s):
+        return "stock"
+    return "other"
