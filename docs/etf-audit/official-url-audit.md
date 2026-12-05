@@ -3,7 +3,7 @@
 最後整理：2026-12-05  
 資料基準：`data/etf-meta.json`，main，SHA `6983099c9068cf00d9b01359fec785fddb28ecad`，`as_of=2026-12-04`，370 檔 ETF。目標 118 檔（`official_url_type=issuer_site`）。
 
-## 最新進度（2026-12-05；PR #38 HEAD 6bd656f）
+## 最新進度（2026-12-05；PR #38 HEAD 367d618；QA #673 success）
 
 前五批已從批次級資料展開為逐檔紀錄，以下表格列出每檔目前保存的證據層級及 URL。**所有 60 筆均暫列 partial**：這代表已有官方頁面線索，但尚未完成即時 HTTP／redirect 與頁面內代碼、名稱核驗；總覽頁不可視為單檔商品頁。
 
@@ -194,3 +194,12 @@
 - **國泰 10 檔單檔頁**：官方搜尋索引可見 00687B、00725B、00726B、00727B、00761B、00780B、00781B、00782B、00799B、00933B 的代碼與名稱；直接開啟多數仍為 0 readable lines，維持 partial。
 - **國泰另外 2 檔**：官方預估淨值頁可見 00687C；官方配息資訊頁可見 00990B。兩者為總覽／配息頁，不冒稱單檔商品頁，維持 partial。
 - 本輪只更新稽核文件，不改正式 ETF 資料／程式，不觸發 daily-update 或歷史回補；verified／partial 數量不變。
+
+
+## 第十六輪：中信 00955、國泰 00990B 官方證據完成（2026-12-05；QA #673 success）
+
+- **中信 00955**：取得中國信託投信官方 DM PDF `https://www.ctbcinvestments.com/fund/pdf/ETF_eDM/00955_DM.pdf`，直接讀取第 2 頁明列「00955 中信日本商社 ETF」，基金小檔案亦列證券簡稱「中信日本商社」與證券代碼「00955」。更新為 `issuer_document`／`verified`。中信官方單檔商品頁索引亦有相符代碼名稱，但直接開啟仍受 JavaScript 限制；升級依據是可讀取官方 PDF。
+- **國泰 00990B**：國泰投信官方專案頁 `https://www.cathaysite.com.tw/proj/gdiubond/index.html` 可直接讀取，明確說明「國泰收益非投等債」為國泰全球收益非投資等級債券 ETF 基金之證券簡稱，並列出證券代碼 00990B。更新為 `issuer_project`／`verified`。
+- 兩筆只確認發行商官方文件／專案頁與代碼名稱對應，不代表費率、NAV、配息、持股等其他資料已核驗。
+- 最新數量：**85 verified、33 partial**（118 檔）。其餘 partial 不因第三方來源或搜尋索引單獨升級。
+- QA #673：run ID 47466400789，驗收 HEAD `367d618a14afd125d2e48d99edd6ce2c47458019`，全部步驟 success。此 commit 之後的變更仍需等待新 QA。

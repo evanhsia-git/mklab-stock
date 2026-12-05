@@ -12,7 +12,7 @@
     "note": "逐檔 review_records 為官方網址查證紀錄；batches 僅為批次背景摘要，不代表每筆均為單檔商品頁。",
     "updated_at": "2026-12-05",
     "record_count": 118,
-    "review_note": "118檔逐檔 review_records 完成結構性QA；83 verified、35 partial。PR #38 最新 QA #672 success（run 47458641761，HEAD 6bd656f）。本輪補強中信官方配息頁、國泰官方單檔／總覽頁、大華銀 ETF 總覽及元大 00870B 官方商品頁搜尋索引；直接頁面讀取仍有 JavaScript／Internal Error／0 readable lines 限制，未將搜尋索引冒充即時頁面驗證，狀態維持 83/35。"
+    "review_note": "118檔逐檔 review_records 完成結構性QA；85 verified、33 partial。PR #38 QA #673 success（run 47466400789，驗收 HEAD 367d618）。本輪中信 00955 由官方發行商 DM PDF 明確核對代碼／名稱；國泰 00990B 由官方專案頁明確核對代碼／名稱，兩筆升級 verified。其餘部分仍遵守直接頁面內容／官方文件證據標準。"
   },
   "batches": [
     {
@@ -1465,13 +1465,13 @@
       "name": "中信日本商社",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00955」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 追加搜尋未找到可直接核對 00955「中信日本商社」的中信官方單檔或配息頁索引；原官方基金清單網址保留，仍待直接頁面或官方文件證據。",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/ETF_eDM/00955_DM.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/ETF_eDM/00955_DM.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 ETF DM PDF 可直接讀取，明確列出「00955 中信日本商社 ETF」及基金小檔案中的證券簡稱「中信日本商社」、證券代碼「00955」（PDF 第 2 頁）；更新為 issuer_document／verified。官方單檔商品頁 https://www.ctbcinvestments.com/Etf/00512646 亦有官方搜尋索引列出代碼及名稱，但直接開啟僅回 JavaScript 提示。此筆 verified 的依據是可讀取的官方發行商 PDF，不是第三方 ETF 頁面。",
       "checked_at": "2026-12-05",
-      "availability": "official_search_indexed_direct_page_js_limited",
-      "status": "partial"
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00981D",
@@ -1634,13 +1634,13 @@
       "name": "國泰收益非投等債",
       "issuer": "國泰投信",
       "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "verified_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "evidence_url": "https://www.cathaysite.com.tw/ETF/product?t=05&tab=dividend",
+      "verified_url": "https://www.cathaysite.com.tw/proj/gdiubond/index.html",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/gdiubond/index.html",
       "page_type": "issuer_project",
-      "evidence_note": "既有稽核紀錄指出此檔有國泰投信官方專案頁，但尚未取得可直接記錄的專案 URL；此處只保存投信官方 ETF 總覽作為線索，專案頁待補，暫列 partial。 2026-12-05 國泰官方 ETF 配息資訊頁搜尋索引可見 00990B「國泰收益非投等債」及配息資訊；此為配息總覽而非單檔商品詳情頁，故維持 partial。",
+      "evidence_note": "國泰投信官方專案頁可直接讀取，頁面明確說明「國泰收益非投等債」為國泰全球收益非投資等級債券 ETF 基金之證券簡稱，並明列證券代碼 00990B；更新為 issuer_project／verified。此筆只確認官方專案頁與代碼／名稱對應，不代表費率、NAV、配息或持股已驗證。",
       "checked_at": "2026-12-05",
-      "availability": "official_overview_search_indexed_live_open_unavailable",
-      "status": "partial"
+      "availability": "accessible_official_project_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00722B",
