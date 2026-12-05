@@ -3,9 +3,9 @@
 最後整理：2026-12-05  
 資料基準：`data/etf-meta.json`，main，SHA `6983099c9068cf00d9b01359fec785fddb28ecad`，`as_of=2026-12-04`，370 檔 ETF。目標 118 檔（`official_url_type=issuer_site`）。
 
-## 最新進度（2026-12-05；PR #38 HEAD 367d618；QA #673 success）
+## 最新進度（2026-12-05；PR #38 HEAD 4a61665；QA #674 success）
 
-前五批已從批次級資料展開為逐檔紀錄，以下表格列出每檔目前保存的證據層級及 URL。**所有 60 筆均暫列 partial**：這代表已有官方頁面線索，但尚未完成即時 HTTP／redirect 與頁面內代碼、名稱核驗；總覽頁不可視為單檔商品頁。
+以下表格保留早期前五批的基準快照（當時 60 筆均暫列 partial）；後續各輪已逐步補入官方文件與頁面證據，最新 verified／partial 數量以本節後續輪次及 JSON 為準。
 
 | 代碼 | ETF 名稱 | 投信 | 頁面層級 | 目前保存 URL |
 |---|---|---|---|---|
@@ -203,3 +203,12 @@
 - 兩筆只確認發行商官方文件／專案頁與代碼名稱對應，不代表費率、NAV、配息、持股等其他資料已核驗。
 - 最新數量：**85 verified、33 partial**（118 檔）。其餘 partial 不因第三方來源或搜尋索引單獨升級。
 - QA #673：run ID 47466400789，驗收 HEAD `367d618a14afd125d2e48d99edd6ce2c47458019`，全部步驟 success。此 commit 之後的變更仍需等待新 QA。
+
+
+## 第十七輪：國泰 10 檔、中信 9 檔官方文件核驗（2026-12-05；QA #674 success）
+
+- **國泰投信 10 檔**：同一份國泰投信官方 ETF 配息行事曆 PDF 第 5 頁，直接列出證券代碼與證券簡稱，涵蓋 00687B、00725B、00726B、00727B、00761B、00780B、00781B、00782B、00799B、00933B。10 筆由 partial 更新為 `issuer_document`／`verified`。官方文件：`https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf`。
+- **中信投信 9 檔**：官方風險揭露 PDF 直接列出 00772B、00773B、00848B、00849B、00862B、00884B、00928；官方配息公告 PDF 直接列出 00948B、00981D。9 筆由 partial 更新為 `issuer_document`／`verified`。
+- 中信官方文件：`https://www.ctbcinvestments.com/fund/pdf/index_risk/00772B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00773B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00848B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00849B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00862B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00884B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00928.pdf`、`https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00948B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00981D.pdf`。
+- 最新統計：**102 verified、16 partial**（118 檔）。這些升級只確認官方文件與代碼／名稱對應，不代表費率、NAV、配息、持股等其他欄位已驗證。
+- QA #674：run ID 47466928166，驗收 HEAD `4a61665008f09b7862c53ce9a481c183971f9bd5`，全部步驟 success。本輪文件變更仍需等待新 QA。

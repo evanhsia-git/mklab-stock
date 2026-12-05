@@ -5,9 +5,14 @@ PR：#38（Draft）
 分支：`agent-chatgpt-etf-official-url-audit-20261205`  
 Base：`main`
 
-## 最新狀態摘要（2026-12-05；PR #38 HEAD 6bd656f），未取得即時頁面核驗，維持 partial。
-- 統一投信四檔：另找到第三方 ETF 資料頁及交易所 ISIN 搜尋索引可作交叉參考，但不是投信官方頁面，不足以升級官方網址稽核狀態；四筆維持 partial。
-- 本輪不將搜尋索引等同即時 HTTP／頁面驗證，不調整 verified／partial 數量；仍為 83 verified、35 partial。未修改正式 ETF 資料、程式或觸發 daily-update／歷史回補。
+## 最新狀態摘要（2026-12-05；PR #38 HEAD 4a61665；QA #674 success）
+
+- 目標 118 檔，與 main 基準代碼／名稱／issuer 逐筆比對無 mismatch；正式 ETF 資料與程式未修改。
+- 最新已驗證數量：85 verified、33 partial（截至 commit 4a61665）。
+- QA #674：run ID 47466928166，驗收 HEAD 4a61665008f09b7862c53ce9a481c183971f9bd5，qa-gate 全部步驟 success。
+- PR #38 保持 Draft、未合併；變更範圍仍為 5 份稽核文件。
+- 本輪新增國泰 10 檔及中信 9 檔官方 PDF 直接代碼／名稱證據，預計集中寫入單一 commit；完成後狀態將更新為 102 verified、16 partial，並等待該 commit 的新 QA。
+- 不將第三方資料或單純搜尋摘要當作官方頁面直接驗證；不觸發 daily-update、歷史回補或正式資料寫入。
 
 
 ## 第十五輪補充（2026-12-05；QA #672 success）
@@ -28,3 +33,12 @@ Base：`main`
 - **00990B 國泰收益非投等債**：國泰投信官方專案頁直接可讀，明列證券代碼 00990B 及對應基金名稱；已由 partial 更新為 verified，頁面層級 issuer_project。官方頁：`https://www.cathaysite.com.tw/proj/gdiubond/index.html`。
 - 最新狀態：85 verified、33 partial。僅確認官方來源與代碼／名稱對應，不延伸為 NAV、費率、配息、持股等資料驗證。
 - 本輪只更新 ETF 官方網址稽核文件；正式 ETF 資料、行情、NAV、持股及抓取程式均未修改，不觸發 daily-update 或歷史回補。PR #38 保持 Draft，不合併。
+
+
+## 第十七輪補充（2026-12-05；QA #674 success）
+
+- QA #674（run ID 47466928166）已完成，qa-gate 全部步驟 success，驗收 HEAD 為 4a61665008f09b7862c53ce9a481c183971f9bd5。
+- **國泰投信 10 檔**：00687B、00725B、00726B、00727B、00761B、00780B、00781B、00782B、00799B、00933B。國泰官方 ETF 配息行事曆 PDF 第 5 頁直接列出證券代碼及證券簡稱，已更新為 issuer_document／verified。官方 PDF：`https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf`。
+- **中信投信 9 檔**：00772B、00773B、00848B、00849B、00862B、00884B、00928 由官方風險揭露 PDF 直接核對；00948B、00981D 由官方配息公告 PDF 直接核對。9 筆已更新為 issuer_document／verified。
+- 最新狀態：102 verified、16 partial。只確認官方文件與代碼／名稱對應，不延伸為費率、NAV、配息或持股等欄位驗證。
+- 本輪僅更新 ETF 官方網址稽核文件，不修改正式 ETF 資料、行情、NAV、持股或抓取程式；不觸發 daily-update／歷史回補。PR #38 保持 Draft，不合併。
