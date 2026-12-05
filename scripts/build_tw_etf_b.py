@@ -32,14 +32,34 @@ TODAY = dt.date.today().isoformat()
 NON_OFFICIAL_SRC = {"CMONEY", "YFINANCE"}
 
 
+def _pairs_hook(pairs):
+    """object_pairs_hook：每一層 JSON object 逐 key 檢查重複（Python json.load 預設
+    靜默保留最後一個值——必須在解析層攔截）。發現重複立即拒絕。"""
+    out = {}
+    dups = []
+    for k, v in pairs:
+        if k in out:
+            dups.append(k)
+        out[k] = v
+    if dups:
+        raise ValueError(f"JSON 重複 key: {sorted(set(dups))[:5]}")
+    return out
+
+
 def _j(path):
-    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
-        return json.load(f)
+    """嚴格 JSON 載入（Phase A2 DUP_KEY）：safe_publish 所有來源（etf-meta/stocks/
+    etf-nav/etf-holdings/gaps/tw-etf-fees）皆經此路徑；錯誤訊息含檔案路徑。"""
+    p = path if os.path.isabs(path) else os.path.join(ROOT, path)
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f, object_pairs_hook=_pairs_hook)
+    except ValueError as e:
+        raise ValueError(f"{p}: {e}") from e
 
 
 def _load(path):
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        return json.load(f, object_pairs_hook=_pairs_hook)
 
 
 def atomic_write_json(path, doc, validate=None):

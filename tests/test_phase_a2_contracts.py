@@ -276,6 +276,49 @@ class SafePublishTests(unittest.TestCase):
         self.assertIn("②Schema", str(ctx.exception))
         self.assertFalse(os.path.exists(os.path.join(self.out, "tw-etf-meta.json")))
 
+    def test_11_dup_key_sources_rejected(self):
+        # DUP_KEY：各來源檔重複 key → 解析層立即拒絕（含路徑），未進入寫入階段
+        def poison(fname, text):
+            open(os.path.join(self.src, fname), "w", encoding="utf-8").write(text)
+        # 舊 etf-meta：etf 內重複 key（含重複 sym 語義）
+        poison("etf-meta.json", '{"etfs":[{"sym":"0050","name":"A","sym":"0056"}],"meta":{}}')
+        with self.assertRaises(ValueError) as cm:
+            self._sp()
+        self.assertIn("etf-meta.json", str(cm.exception))
+        self.assertIn("重複 key", str(cm.exception))
+        # stocks / nav / holdings / gaps
+        for fn, text in (("stocks.json", '{"stocks":[],"stocks":[]}'),
+                         ("etf-nav.json", '{"navs":{},"navs":{}}'),
+                         ("etf-holdings.json", '{"holdings":{"0050":{"asof":null,"asof":"x"}}}'),
+                         ("gaps.json", '{"gaps":[],"gaps":[]}')):
+            self.setUp()  # 重置 fixture
+            poison(fn, text)
+            with self.assertRaises(ValueError) as cm2:
+                self._sp()
+            self.assertIn(fn, str(cm2.exception))
+        # tw-etf-fees（SSOT）重複 key
+        self.setUp()
+        bad_ssot = os.path.join(self.src, "bad-fees.json")
+        open(bad_ssot, "w", encoding="utf-8").write('{"funds":{"0050":{},"0050":{}}}')
+        with self.assertRaises(ValueError) as cm3:
+            B.safe_publish(old_dir=self.src, ssot_path=bad_ssot, out_dir=self.out)
+        self.assertIn("重複 key", str(cm3.exception))
+        # 巢狀 object 重複 key
+        self.setUp()
+        poison("etf-nav.json", '{"navs":{"0050":{"nav":1,"nav":2}}}')
+        with self.assertRaises(ValueError):
+            self._sp()
+        # 全程未進入寫入階段：正式輸出不應存在
+        for f in ("tw-etf-meta.json", "tw-etf-data-status.json"):
+            self.assertFalse(os.path.exists(os.path.join(self.out, f)))
+
+    def test_12_dup_key_normal_json_ok(self):
+        # 正常 JSON（含巢狀）不受影響：嚴格解析＝標準解析結果
+        d = B._j(os.path.join(DATA, "etf-meta.json"))
+        self.assertEqual(d["etfs"][0]["sym"], "00400A")
+        self.assertEqual(len(d["etfs"]), 370)
+        self.assertEqual(B._load(os.path.join(DATA, "tw-etf-fees.json"))["doc_type"], "fees")
+
     def test_06_no_unauthorized_write_data(self):
         src = open(os.path.join(ROOT, "scripts", "build_tw_etf_b.py"), encoding="utf-8").read()
         self.assertIn("if args.write_data:", src)
