@@ -42,11 +42,14 @@ SUPPORTED_KEYWORDS = {
     "maxLength", "items", "prefixItems", "$ref",
 }
 UNSUPPORTED_KEYWORDS = (
-    "oneOf", "anyOf", "allOf", "not", "if", "then", "else", "dependencies",
+    "not", "dependencies",
     "dependentRequired", "dependentSchemas", "contains",
-    "propertyNames", "unevaluatedItems", "unevaluatedProperties", "multipleOf",
+    "unevaluatedItems", "unevaluatedProperties", "multipleOf",
     "uniqueItems",
 )
+# 2026-12-05 最小擴充（ETF B 方案統一 Schema 需求，證據見報告 §Validator 擴充）：
+# oneOf/anyOf/allOf/if/then/else/propertyNames/exclusiveMinimum 由支援集移入實作；
+# not/dependencies/dependent*/contains/unevaluated*/multipleOf/uniqueItems 維持 fail-closed。
 
 
 class SchemaUnsupportedKeywordError(ValueError):
@@ -71,6 +74,31 @@ def validate(instance, schema, root=None, path="$"):
             raise SchemaUnsupportedKeywordError(f"{path}: unsupported keyword: {k}")
     if "$ref" in schema:
         return validate(instance, _resolve(schema["$ref"], root), root, path)
+    # ── 2026-12-05 最小擴充：組合式關鍵字（純增量；見 UNSUPPORTED_KEYWORDS 上方註記）──
+    if "allOf" in schema:
+        for sub in schema["allOf"]:
+            errs.extend(validate(instance, sub, root, path))
+    if "anyOf" in schema:
+        if not any(not validate(instance, sub, root, path) for sub in schema["anyOf"]):
+            errs.append(f"{path}: anyOf 無一分支通過")
+    if "oneOf" in schema:
+        passed = sum(1 for sub in schema["oneOf"] if not validate(instance, sub, root, path))
+        if passed != 1:
+            errs.append(f"{path}: oneOf 應恰好命中 1 個分支，實際 {passed}")
+    if "if" in schema:
+        cond_ok = not validate(instance, schema["if"], root, path)
+        if cond_ok and "then" in schema:
+            errs.extend(validate(instance, schema["then"], root, path))
+        if not cond_ok and "else" in schema:
+            errs.extend(validate(instance, schema["else"], root, path))
+    if isinstance(instance, (int, float)) and not isinstance(instance, bool):
+        if "exclusiveMinimum" in schema and instance <= schema["exclusiveMinimum"]:
+            errs.append(f"{path}: {instance} <= exclusiveMinimum {schema['exclusiveMinimum']}")
+        if "exclusiveMaximum" in schema and instance >= schema["exclusiveMaximum"]:
+            errs.append(f"{path}: {instance} >= exclusiveMaximum {schema['exclusiveMaximum']}")
+    if isinstance(instance, dict) and "propertyNames" in schema:
+        for key in instance:
+            errs.extend(validate(key, schema["propertyNames"], root, f"{path}:key:{key}"))
     t = schema.get("type")
     if t:
         types = t if isinstance(t, list) else [t]
