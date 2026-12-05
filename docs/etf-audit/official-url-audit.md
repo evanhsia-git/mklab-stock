@@ -3,21 +3,14 @@
 最後整理：2026-12-05  
 資料基準：`data/etf-meta.json`，main，SHA `6983099c9068cf00d9b01359fec785fddb28ecad`，`as_of=2026-12-04`，370 檔 ETF。目標 118 檔（`official_url_type=issuer_site`）。
 
-## 總進度
+## 最新進度（2026-12-05；PR #38 HEAD ae7d14f）
 
-- 目標：118 檔；目前 `review_records` 118 筆、118 個唯一代碼。
-- 狀態：83 verified、35 partial；頁面層級：issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。
-- GitHub Actions QA #665 已通過（run ID：47384649096）；PR #38 維持 Draft、未合併。
-- 35 筆 partial 仍需補強即時 HTTP／redirect／HTTPS 或頁面內容證據；QA 通過不等於所有官方網址已完成驗證。
-- 未修改 `data/etf-meta.json`、正式 ETF 資料或程式；未觸發 daily-update 或歷史回補。
-- 注意：總覽、專案、文件及單檔商品頁依實際證據層級分開記錄；不得把總覽／搜尋索引冒稱為單檔商品頁已即時驗證。
+- QA #671：**success**（run ID：47454145271）。
+- 118 筆 review_records；83 verified、35 partial。
+- 本輪補強大華銀 4 檔及元大 00870B 官方來源搜尋索引，但官方頁直接開啟仍受限，因此狀態未變。
+- PR #38 維持 Draft、未合併；未修改正式 ETF 資料／程式，未觸發 daily-update 或歷史回補。
+- 搜尋索引、總覽線索不等於 HTTP／redirect 與即時頁面內容驗證；不可因此升級狀態。
 
-
-- 目標：118 檔。
-- 前五家投信 60 檔已展開為逐檔結構化紀錄；目前均為 partial，尚待逐頁 HTTP／redirect 及頁面代碼名稱核驗。
-- 其餘 58 檔已有逐檔結構化紀錄；部分仍需補更直接的單檔頁或完成 HTTP 驗證。
-- 注意：已建立 118 筆逐檔紀錄不代表 118 檔均已通過驗證。總覽、專案、文件及單檔商品頁依實際證據層級分開記錄。
-- 尚未修改 `data/etf-meta.json`，沒有改動正式 ETF 資料或程式。
 
 ## 已查證批次
 
@@ -429,3 +422,12 @@
 - 00841B：凱基投信官方單檔頁 `https://www.kgifund.com.tw/Fund/Detail?fundID=J009` 可讀取，頁面標題及基本資料列出 00841B 與「凱基AAA-AA公司債」。
 - 00890B：凱基投信官方單檔頁 `https://www.kgifund.com.tw/Fund/Detail?fundID=J014` 可讀取，頁面標題及基本資料列出 00890B 與「凱基ESG BBB債15+」。
 - 兩筆均由 partial 更新為 verified，頁面層級 issuer_product。
+
+
+## 第十四輪補充（2026-12-05）
+
+- PR #38 最新 QA #671 已通過（run ID：47454145271；驗收 commit：ae7d14f62602c42da9115416da7127111d3cac3d）。
+- 大華銀投信官方 ETF 總覽搜尋索引可逐筆看到 00959B、009815、00983B、00984B 的證券代碼及基金名稱；官方網址為 https://www.uobam.com.tw/fund/etf/。但直接開啟該網址仍回 Internal Error，尚未完成 HTTP／redirect／頁面即時內容核驗，四筆維持 partial。
+- 元大 00870B 官方單檔商品頁搜尋索引可看到代碼及基金簡稱；直接開啟本輪仍回 Internal Error（先前曾導向 maintenance），未取得即時頁面核驗，維持 partial。
+- 統一投信四檔：另找到第三方 ETF 資料頁及交易所 ISIN 搜尋索引可作交叉參考，但不是投信官方頁面，不足以升級官方網址稽核狀態；四筆維持 partial。
+- 本輪不將搜尋索引等同即時 HTTP／頁面驗證，不調整 verified／partial 數量；仍為 83 verified、35 partial。未修改正式 ETF 資料、程式或觸發 daily-update／歷史回補。

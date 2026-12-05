@@ -12,7 +12,7 @@
     "note": "逐檔 review_records 為官方網址查證紀錄；batches 僅為批次背景摘要，不代表每筆均為單檔商品頁。",
     "updated_at": "2026-12-05",
     "record_count": 118,
-    "review_note": "118檔逐檔紀錄完成結構性QA；83 verified、35 partial。QA #665 success。即時HTTP/redirect/HTTPS與頁面內容核驗尚未全數完成，PR維持Draft。"
+    "review_note": "118檔逐檔紀錄完成結構性QA；83 verified、35 partial。PR #38 最新 QA #671 success（run 47454145271，commit ae7d14f）。本輪補強大華銀4檔官方ETF總覽與元大00870B官方單檔頁的搜尋索引證據，但直接頁面讀取仍受限，狀態不變。即時HTTP/redirect/HTTPS與頁面內容核驗尚未全數完成，PR維持Draft。"
   },
   "batches": [
     {
@@ -974,9 +974,9 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "官方 ETF 總覽列出四檔代碼與名稱。",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
+      "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -987,9 +987,9 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "官方 ETF 總覽列出四檔代碼與名稱。",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
+      "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1000,9 +1000,9 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "官方 ETF 總覽列出四檔代碼與名稱。",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
+      "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1013,9 +1013,9 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "官方 ETF 總覽列出四檔代碼與名稱。",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
+      "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1273,9 +1273,9 @@
       "verified_url": "https://www.yuantaetfs.com/product/detail/00870B/Basic_information",
       "evidence_url": "https://www.yuantaetfs.com/product/detail/00870B/Basic_information",
       "page_type": "issuer_product",
-      "evidence_note": "元大投信官方單檔頁 URL 已取得，搜尋索引可見代碼「00870B」及基金簡稱「元大15年期以上新興市場主權債ETF基金」；但本次直接開啟導向網站 maintenance 頁，無法完成即時頁面核驗，暫列 partial，不判定為失效。",
+      "evidence_note": "元大投信官方單檔商品頁搜尋索引已列出 00870B 及基金簡稱「元大15年期以上新興市場主權債ETF基金」；本輪直接開啟仍回 Internal Error（先前曾導向 maintenance 頁），尚未取得即時 HTTP／redirect 與頁面內容核驗，故維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "redirected_to_maintenance_on_live_open",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {

@@ -43,7 +43,7 @@ Base：`main`
 3. 目前仍未完成 118 檔 URL 即時 HTTP／redirect／HTTPS 與頁面內容一致性測試。
 4. 目前 JSON 共 118 筆 review_records；逐檔狀態以最新狀態摘要及 JSON 為準。
 5. 尚未進行費率、配息政策、持股、NAV 稽核；本 PR 範圍僅為官方網址。
-6. 結構性 QA 已完成：118/118 代碼唯一、名稱及 issuer 與 main 基準一致，必填欄位及 enum 合法；URL 可用性與頁面內容 QA 尚未完成。PR 最新 HEAD 的 Actions 尚待確認。
+6. 結構性 QA 已完成：118/118 代碼唯一、名稱及 issuer 與 main 基準一致，必填欄位及 enum 合法；URL 可用性與頁面內容 QA 尚未完成。PR 最新 HEAD 的 Actions 結果請以本文最新輪次摘要為準。
 
 ## 下一步
 
@@ -140,3 +140,12 @@ Base：`main`
 ## 第十三輪補充（2026-12-05）
 
 凱基 00841B、00890B 官方單檔商品頁均可直接讀取，頁面標題及基本資料列出代碼與基金名稱，更新為 verified。凱基未完成項目已清零。更新後狀態：verified 83、partial 35。
+
+
+## 第十四輪補充（2026-12-05）
+
+- PR #38 最新 QA #671 已通過（run ID：47454145271；驗收 commit：ae7d14f62602c42da9115416da7127111d3cac3d）。
+- 大華銀投信官方 ETF 總覽搜尋索引可逐筆看到 00959B、009815、00983B、00984B 的證券代碼及基金名稱；官方網址為 https://www.uobam.com.tw/fund/etf/。但直接開啟該網址仍回 Internal Error，尚未完成 HTTP／redirect／頁面即時內容核驗，四筆維持 partial。
+- 元大 00870B 官方單檔商品頁搜尋索引可看到代碼及基金簡稱；直接開啟本輪仍回 Internal Error（先前曾導向 maintenance），未取得即時頁面核驗，維持 partial。
+- 統一投信四檔：另找到第三方 ETF 資料頁及交易所 ISIN 搜尋索引可作交叉參考，但不是投信官方頁面，不足以升級官方網址稽核狀態；四筆維持 partial。
+- 本輪不將搜尋索引等同即時 HTTP／頁面驗證，不調整 verified／partial 數量；仍為 83 verified、35 partial。未修改正式 ETF 資料、程式或觸發 daily-update／歷史回補。
