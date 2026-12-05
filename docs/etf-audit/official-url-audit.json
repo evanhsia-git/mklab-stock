@@ -12,7 +12,7 @@
     "note": "逐檔 review_records 為官方網址查證紀錄；batches 僅為批次背景摘要，不代表每筆均為單檔商品頁。",
     "updated_at": "2026-12-05",
     "record_count": 118,
-    "review_note": "118檔逐檔紀錄完成結構性QA；83 verified、35 partial。PR #38 最新 QA #671 success（run 47454145271，commit ae7d14f）。本輪補強大華銀4檔官方ETF總覽與元大00870B官方單檔頁的搜尋索引證據，但直接頁面讀取仍受限，狀態不變。即時HTTP/redirect/HTTPS與頁面內容核驗尚未全數完成，PR維持Draft。"
+    "review_note": "118檔逐檔 review_records 完成結構性QA；83 verified、35 partial。PR #38 最新 QA #672 success（run 47458641761，HEAD 6bd656f）。本輪補強中信官方配息頁、國泰官方單檔／總覽頁、大華銀 ETF 總覽及元大 00870B 官方商品頁搜尋索引；直接頁面讀取仍有 JavaScript／Internal Error／0 readable lines 限制，未將搜尋索引冒充即時頁面驗證，狀態維持 83/35。"
   },
   "batches": [
     {
@@ -974,7 +974,7 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 00959B 與基金名稱「大華投等美債15Y+」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
@@ -987,7 +987,7 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 009815 與基金名稱「大華美國MAG7+」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
@@ -1000,7 +1000,7 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 00983B 與基金名稱「大華優利美公債20」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
@@ -1013,7 +1013,7 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/",
       "page_type": "issuer_overview",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 00984B 與基金名稱「大華優利美A債15」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
@@ -1273,7 +1273,7 @@
       "verified_url": "https://www.yuantaetfs.com/product/detail/00870B/Basic_information",
       "evidence_url": "https://www.yuantaetfs.com/product/detail/00870B/Basic_information",
       "page_type": "issuer_product",
-      "evidence_note": "元大投信官方單檔商品頁搜尋索引已列出 00870B 及基金簡稱「元大15年期以上新興市場主權債ETF基金」；本輪直接開啟仍回 Internal Error（先前曾導向 maintenance 頁），尚未取得即時 HTTP／redirect 與頁面內容核驗，故維持 partial。",
+      "evidence_note": "元大投信官方單檔商品頁搜尋索引已列出 00870B 及基金簡稱「元大15年期以上新興市場主權債ETF基金」；本輪直接開啟仍回 Internal Error（先前曾導向 maintenance 頁），尚未取得即時 HTTP／redirect 與頁面內容核驗，故維持 partial。 2026-12-05 元大官方單檔商品頁搜尋索引可讀到 00870B 與基金簡稱「元大15年期以上新興市場主權債ETF基金」及基金基本資料；直接開啟該官方 URL 仍不可讀，故維持 partial，未將搜尋索引視為即時頁面驗證。",
       "checked_at": "2026-12-05",
       "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
@@ -1322,10 +1322,10 @@
       "name": "中信高評級公司債",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00772B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00772B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00772B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1335,10 +1335,10 @@
       "name": "中信優先金融債",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00773B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00773B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00773B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1348,10 +1348,10 @@
       "name": "中信美國公債20年",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00795B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00795B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00795B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1361,10 +1361,10 @@
       "name": "中信新興亞洲債",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00848B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00848B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00848B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1374,10 +1374,10 @@
       "name": "中信EM主權債0-5",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00849B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00849B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00849B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1387,10 +1387,10 @@
       "name": "中信投資級公司債",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00862B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00862B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00862B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1400,10 +1400,10 @@
       "name": "中信全球電信債",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00863B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00863B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00863B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1413,10 +1413,10 @@
       "name": "中信美國公債0-1",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00864B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00864B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00864B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1426,10 +1426,10 @@
       "name": "中信低碳新興債",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00884B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00884B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00884B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1439,10 +1439,10 @@
       "name": "中信上櫃ESG30",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=3",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=3",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00928」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00928」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00928 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=3）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1452,10 +1452,10 @@
       "name": "中信優息投資級債",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=3",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=3",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00948B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00948B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00948B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=3）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1468,7 +1468,7 @@
       "verified_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
       "evidence_url": "https://www.ctbcinvestments.com.tw/Product/List?Kind=1&ProductEtfNo=27",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00955」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00955」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 追加搜尋未找到可直接核對 00955「中信日本商社」的中信官方單檔或配息頁索引；原官方基金清單網址保留，仍待直接頁面或官方文件證據。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1481,7 +1481,7 @@
       "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=31",
       "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=31",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方配息專區搜尋索引列出 00981D 主動中信非投等債及其配息資料；此為配息專區而非標準單檔商品頁，直接開啟網站內容受 JavaScript 限制，保留 partial。",
+      "evidence_note": "中國信託投信官方配息專區搜尋索引列出 00981D 主動中信非投等債及其配息資料；此為配息專區而非標準單檔商品頁，直接開啟網站內容受 JavaScript 限制，保留 partial。 2026-12-05 中信投信官方配息專區搜尋索引可見 00981D 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=31）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_yield_page_js_limited",
       "status": "partial"
@@ -1494,9 +1494,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EA8",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EA8",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00687B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1505,11 +1505,11 @@
       "issuer": "國泰投信",
       "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "verified_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "evidence_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "evidence_url": "https://www.cathaysite.com.tw/ETF/estimate?fc=AA",
       "page_type": "issuer_overview",
-      "evidence_note": "依既有批次查證紀錄取得投信官方 ETF 總覽／入口頁；僅作為官方收錄線索，不等同單檔商品頁，尚未完成頁面內代碼／名稱及 HTTP 核驗。",
+      "evidence_note": "依既有批次查證紀錄取得投信官方 ETF 總覽／入口頁；僅作為官方收錄線索，不等同單檔商品頁，尚未完成頁面內代碼／名稱及 HTTP 核驗。 2026-12-05 國泰官方 ETF 預估淨值頁搜尋索引可見 00687C「國泰20年美債+櫃U」；此為 ETF 總覽／預估淨值頁而非單檔商品頁，故維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1520,9 +1520,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EAJ",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EAJ",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00725B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1533,9 +1533,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EAK",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EAK",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00726B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1546,9 +1546,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EAL",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EAL",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00727B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1559,9 +1559,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EBE",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EBE",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00761B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1572,9 +1572,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EBI",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EBI",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00780B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1585,9 +1585,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EBJ",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EBJ",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00781B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1598,9 +1598,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EBK",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EBK",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00782B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1611,9 +1611,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EBQ",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EBQ",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00799B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1624,9 +1624,9 @@
       "verified_url": "https://www.cathaysite.com.tw/fund-details/EDT",
       "evidence_url": "https://www.cathaysite.com.tw/fund-details/EDT",
       "page_type": "issuer_product",
-      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。",
+      "evidence_note": "既有稽核文件列有此投信官方單檔頁 URL；本輪將其結構化保存，但尚未重新核驗 HTTP 狀態、redirect 與頁面內代碼／名稱，故暫列 partial。 2026-12-05 國泰投信官方單檔頁搜尋索引可見 00933B 與相符基金名稱；本輪直接開啟多數頁面仍回 0 readable lines，未取得可讀即時頁面內容，故保留 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1635,11 +1635,11 @@
       "issuer": "國泰投信",
       "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
       "verified_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "evidence_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "evidence_url": "https://www.cathaysite.com.tw/ETF/product?t=05&tab=dividend",
       "page_type": "issuer_project",
-      "evidence_note": "既有稽核紀錄指出此檔有國泰投信官方專案頁，但尚未取得可直接記錄的專案 URL；此處只保存投信官方 ETF 總覽作為線索，專案頁待補，暫列 partial。",
+      "evidence_note": "既有稽核紀錄指出此檔有國泰投信官方專案頁，但尚未取得可直接記錄的專案 URL；此處只保存投信官方 ETF 總覽作為線索，專案頁待補，暫列 partial。 2026-12-05 國泰官方 ETF 配息資訊頁搜尋索引可見 00990B「國泰收益非投等債」及配息資訊；此為配息總覽而非單檔商品詳情頁，故維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "not_http_retested",
+      "availability": "official_overview_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
