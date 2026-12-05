@@ -8,10 +8,13 @@
 - main 起始 commit：`9c5b544a`
 - worktree：/tmp/etf-p2（隔離；主工作目錄其他 Agent 未提交檔案未觸碰）
 - branch：`agent-hermes-etf-phase2-20261205`
-- 最終 commit：單一 commit（本分支 git log 首筆）
-- PR：**PAT 無 createPullRequest 權限（403）**——請由 main 帳號開 Draft PR：
-  https://github.com/evanhsia-git/mklab-stock/compare/main...agent-hermes-etf-phase2-20261205
-- Actions：僅 push 觸發之 qa-gate；未重跑 daily-update、未 dispatch、未重跑六檔 U 尾回補
+- **GitHub HEAD＝`67bdb5ed`**（＝本分支單一修復 commit；先前口頭回報「7b931bf5」為 amend 前誤值，已勘正）
+- **同步 main（2026-12-05）**：origin/main 前進 3 筆（`74c88e7b`＋`a418dab1` 統一稽核 weekly、`2bfb8bdb` us-stock 推送白名單 CI 修正）→ 以 `git merge origin/main` 同步（**非 rebase、無 force push**）：
+  - coverage.json／gaps.json 衝突（雙方皆為機器產生的稽核輸出）→ 以**分支側（修復後）**為基礎，並在合併工作樹**重跑 database_audit.py** 重算——重算結果涵蓋 main 稽核的快照統計（如 2026-11-20 快照日明細），無遺漏
+  - 最終 merge commit：**`af3c4d4b`**（GitHub HEAD 亦為此）
+- PR：**PAT 無 createPullRequest 權限（403）**——請由 main 帳號開 Draft PR（#40 已由使用者建立並轉 Draft）：
+  https://github.com/evanhsia-git/mklab-stock/pull/40
+- Actions：分支 push 不觸發 qa-gate（僅 push main 觸發，屬既定設計）；未重跑 daily-update、未 dispatch、未重跑六檔 U 尾回補
 
 ## B. 資料完整度（母體＝stocks.json is_etf 370 檔）
 
@@ -56,7 +59,7 @@
 6. **00682U K 線 242 根**：上市日 2017-03-14 三源核實（e添富＋MOPS＋STOCK_DAY 首日 106/03/14）；建置窗口內 242 vs 同窗其他五檔 327 根——可能為低流動性無成交日或母庫缺失，已登錄 **PARTIAL_KLINE_CANDIDATE** gap（P3，待 MI_INDEX type=00 逐日核實）；**本階段禁止重寫行情，未回補**
 7. **coverage audit_cutoff=2026-11-27**：kline/快照歷史比對窗口未前移（政策決策，維持現狀）；ETF 集合比對為即時母體，不受影響
 
-## F. QA 結果（實際執行）
+## F. QA 結果（實際執行；合併 main 後全數重跑，結果相同）
 
 | 檢查 | 結果 |
 |---|---|
