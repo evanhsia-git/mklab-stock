@@ -12,7 +12,7 @@
     "note": "逐檔 review_records 為官方網址查證紀錄；batches 僅為批次背景摘要，不代表每筆均為單檔商品頁。",
     "updated_at": "2026-12-05",
     "record_count": 118,
-    "review_note": "118檔逐檔 review_records 完成結構性QA；102 verified、16 partial。PR #38 QA #674 success（run 47466928166，驗收 HEAD 4a61665）。本輪新增國泰投信官方 PDF 10 檔及中信投信官方 PDF 9 檔，文件直接列出代碼／名稱，升級為 issuer_document／verified。其餘 partial 不以第三方來源或單純搜尋索引升級。"
+    "review_note": "118檔逐檔 review_records 完成結構性QA；106 verified、12 partial。PR #38 QA #675 success（run 47467270173，驗收 HEAD 4354740）。本輪華南永昌009822以可讀官方產品專案頁及TPEx公告交叉確認；國泰00687C由國泰官方PDF明列代碼／名稱，升級 verified。大華銀009815、00983B、00984B補入官方單檔產品URL，但直接開啟仍 Internal Error，保留 partial。"
   },
   "batches": [
     {
@@ -984,12 +984,12 @@
       "name": "大華美國MAG7+",
       "issuer": "大華銀投信",
       "original_url": "https://www.uobam.com.tw/",
-      "verified_url": "https://www.uobam.com.tw/fund/etf/",
-      "page_type": "issuer_overview",
-      "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 009815 與基金名稱「大華美國MAG7+」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/00648622",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/00648622",
+      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 009815「大華美國MAG7+」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "official_overview_search_indexed_live_open_unavailable",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -997,12 +997,12 @@
       "name": "大華優利美公債20",
       "issuer": "大華銀投信",
       "original_url": "https://www.uobam.com.tw/",
-      "verified_url": "https://www.uobam.com.tw/fund/etf/",
-      "page_type": "issuer_overview",
-      "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 00983B 與基金名稱「大華優利美公債20」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/00580860",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/00580860",
+      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 00983B「大華優利美公債20」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "official_overview_search_indexed_live_open_unavailable",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1010,12 +1010,12 @@
       "name": "大華優利美A債15",
       "issuer": "大華銀投信",
       "original_url": "https://www.uobam.com.tw/",
-      "verified_url": "https://www.uobam.com.tw/fund/etf/",
-      "page_type": "issuer_overview",
-      "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 00984B 與基金名稱「大華優利美A債15」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/00580854",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/00580854",
+      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 00984B「大華優利美A債15」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "official_overview_search_indexed_live_open_unavailable",
+      "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -1076,12 +1076,12 @@
       "issuer": "華南永昌投信",
       "original_url": "https://www.hnfunds.com.tw/",
       "verified_url": "https://www.hnfunds.com.tw/pdf_file/009822/index.htm",
-      "page_type": "issuer_product",
+      "page_type": "issuer_project",
       "evidence_url": "https://www.hnfunds.com.tw/pdf_file/009822/index.htm",
-      "evidence_note": "華南永昌投信官方 009822 商品頁，內容含產品資料及基金公開說明書連結。",
+      "evidence_note": "華南永昌投信官方產品專案頁已可直接讀取，頁面標題為「華南永昌全球未來金融優選30 ETF」，頁面位於含代碼 009822 的官方產品專屬路徑；櫃買中心官方公告另明列證券代號 009822、簡稱「華南永昌未來金融」及基金名稱，交叉確認產品對應。更新為 issuer_project／verified。官方頁：https://www.hnfunds.com.tw/pdf_file/009822/index.htm；TPEx公告：https://www.tpex.org.tw/storage/eb_data/11401/11400000051.html。",
       "checked_at": "2026-12-05",
-      "availability": "search_indexed_not_http_retested",
-      "status": "partial"
+      "availability": "accessible_official_project_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "009825",
@@ -1504,13 +1504,13 @@
       "name": "國泰20年美債+櫃U(美元)",
       "issuer": "國泰投信",
       "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "verified_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
-      "evidence_url": "https://www.cathaysite.com.tw/ETF/estimate?fc=AA",
-      "page_type": "issuer_overview",
-      "evidence_note": "依既有批次查證紀錄取得投信官方 ETF 總覽／入口頁；僅作為官方收錄線索，不等同單檔商品頁，尚未完成頁面內代碼／名稱及 HTTP 核驗。 2026-12-05 國泰官方 ETF 預估淨值頁搜尋索引可見 00687C「國泰20年美債+櫃U」；此為 ETF 總覽／預估淨值頁而非單檔商品頁，故維持 partial。",
+      "verified_url": "https://www.cathaysite.com.tw/uploads/202501.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/uploads/202501.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方《櫃檯買賣加掛ETF制度說明》PDF 第 9 頁（PDF內頁碼 8）直接列出美元級別證券簡稱「國泰20年美債+櫃U」及股票代號 00687C；第 8 頁註解亦明列代碼與簡稱。更新為 issuer_document／verified。官方 PDF：https://www.cathaysite.com.tw/uploads/202501.pdf。",
       "checked_at": "2026-12-05",
-      "availability": "official_overview_search_indexed_live_open_unavailable",
-      "status": "partial"
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
     },
     {
       "symbol": "00725B",

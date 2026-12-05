@@ -3,7 +3,7 @@
 最後整理：2026-12-05  
 資料基準：`data/etf-meta.json`，main，SHA `6983099c9068cf00d9b01359fec785fddb28ecad`，`as_of=2026-12-04`，370 檔 ETF。目標 118 檔（`official_url_type=issuer_site`）。
 
-## 最新進度（2026-12-05；PR #38 HEAD 4a61665；QA #674 success）
+## 最新進度（2026-12-05；PR #38 HEAD 4354740；QA #675 success）
 
 以下表格保留早期前五批的基準快照（當時 60 筆均暫列 partial）；後續各輪已逐步補入官方文件與頁面證據，最新 verified／partial 數量以本節後續輪次及 JSON 為準。
 
@@ -212,3 +212,13 @@
 - 中信官方文件：`https://www.ctbcinvestments.com/fund/pdf/index_risk/00772B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00773B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00848B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00849B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00862B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00884B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/index_risk/00928.pdf`、`https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00948B.pdf`、`https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00981D.pdf`。
 - 最新統計：**102 verified、16 partial**（118 檔）。這些升級只確認官方文件與代碼／名稱對應，不代表費率、NAV、配息、持股等其他欄位已驗證。
 - QA #674：run ID 47466928166，驗收 HEAD `4a61665008f09b7862c53ce9a481c183971f9bd5`，全部步驟 success。本輪文件變更仍需等待新 QA。
+
+
+## 第十八輪：華南永昌 009822、國泰 00687C 完成核驗（2026-12-05；QA #675 success）
+
+- **華南永昌 009822**：官方產品專案頁 `https://www.hnfunds.com.tw/pdf_file/009822/index.htm` 已可直接讀取，頁面標題及內容對應「華南永昌全球未來金融優選30 ETF」；TPEx 官方公告 `https://www.tpex.org.tw/storage/eb_data/11401/11400000051.html` 明列代碼 009822、簡稱「華南永昌未來金融」及完整基金名稱。兩個官方來源交叉確認，更新為 `issuer_project`／`verified`。
+- **國泰 00687C**：國泰投信官方 PDF `https://www.cathaysite.com.tw/uploads/202501.pdf` 第 9 頁直接列出證券簡稱「國泰20年美債+櫃U」及股票代號 00687C，更新為 `issuer_document`／`verified`。
+- **大華銀 3 檔**：補入 009815、00983B、00984B 各自的官方單檔商品 URL；搜尋索引可對應代碼與名稱，但直接開啟均仍 Internal Error，保留 partial。
+- 第十七輪文字摘要的統計誤植已修正：JSON 逐筆計算為 104 verified、14 partial（非 102／16）。
+- 最新統計：**106 verified、12 partial**（118 檔）。僅確認官方頁／文件與代碼名稱對應，不延伸為 NAV、費率、配息、持股等欄位驗證。
+- QA #675：run ID 47467270173，驗收 HEAD `4354740904318703c45e8664e1536b5bd433d2e8`，qa-gate success。本輪文件更新仍需等待新 QA。

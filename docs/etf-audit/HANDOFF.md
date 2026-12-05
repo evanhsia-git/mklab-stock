@@ -5,13 +5,12 @@ PR：#38（Draft）
 分支：`agent-chatgpt-etf-official-url-audit-20261205`  
 Base：`main`
 
-## 最新狀態摘要（2026-12-05；PR #38 HEAD 4a61665；QA #674 success）
+## 最新狀態摘要（2026-12-05；PR #38 HEAD 4354740；QA #675 success）
 
 - 目標 118 檔，與 main 基準代碼／名稱／issuer 逐筆比對無 mismatch；正式 ETF 資料與程式未修改。
-- 最新已驗證數量：85 verified、33 partial（截至 commit 4a61665）。
-- QA #674：run ID 47466928166，驗收 HEAD 4a61665008f09b7862c53ce9a481c183971f9bd5，qa-gate 全部步驟 success。
+- 截至驗收 HEAD 4354740，最新狀態為 **104 verified、14 partial**；本輪新增兩筆可核驗官方來源，預計更新為 106 verified、12 partial。
+- QA #675：run ID 47467270173，驗收 HEAD 4354740904318703c45e8664e1536b5bd433d2e8，qa-gate success。
 - PR #38 保持 Draft、未合併；變更範圍仍為 5 份稽核文件。
-- 本輪新增國泰 10 檔及中信 9 檔官方 PDF 直接代碼／名稱證據，預計集中寫入單一 commit；完成後狀態將更新為 102 verified、16 partial，並等待該 commit 的新 QA。
 - 不將第三方資料或單純搜尋摘要當作官方頁面直接驗證；不觸發 daily-update、歷史回補或正式資料寫入。
 
 
@@ -42,3 +41,13 @@ Base：`main`
 - **中信投信 9 檔**：00772B、00773B、00848B、00849B、00862B、00884B、00928 由官方風險揭露 PDF 直接核對；00948B、00981D 由官方配息公告 PDF 直接核對。9 筆已更新為 issuer_document／verified。
 - 最新狀態：102 verified、16 partial。只確認官方文件與代碼／名稱對應，不延伸為費率、NAV、配息或持股等欄位驗證。
 - 本輪僅更新 ETF 官方網址稽核文件，不修改正式 ETF 資料、行情、NAV、持股或抓取程式；不觸發 daily-update／歷史回補。PR #38 保持 Draft，不合併。
+
+
+## 第十八輪補充（2026-12-05；QA #675 success）
+
+- QA #675（run ID 47467270173）已完成，qa-gate success，驗收 HEAD 為 4354740904318703c45e8664e1536b5bd433d2e8。
+- **009822 華南永昌未來金融**：華南永昌官方產品專案頁已可直接讀取；TPEx 官方公告明列代碼 009822、簡稱及完整基金名稱，兩個官方來源交叉確認，已更新為 issuer_project／verified。官方頁：`https://www.hnfunds.com.tw/pdf_file/009822/index.htm`；TPEx公告：`https://www.tpex.org.tw/storage/eb_data/11401/11400000051.html`。
+- **00687C 國泰20年美債+櫃U**：國泰投信官方 PDF 第 9 頁直接列出證券簡稱及代碼，已更新為 issuer_document／verified。官方 PDF：`https://www.cathaysite.com.tw/uploads/202501.pdf`。
+- **大華銀 009815、00983B、00984B**：補入各自官方單檔商品 URL，但直接開啟仍 Internal Error，保留 partial。
+- 第十七輪摘要的數字誤植已更正；逐筆 JSON 統計在上一版為 104 verified、14 partial，本輪後為 **106 verified、12 partial**。
+- 本輪只更新 ETF 官方網址稽核文件，不修改正式 ETF 資料、行情、NAV、持股或抓取程式；不觸發 daily-update／歷史回補。PR #38 保持 Draft，不合併。
