@@ -395,7 +395,7 @@ jobs:
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
-        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/fetch-log.json'
+        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/corrections_us.jsonl'
       - name: 記錄成功狀態
         if: steps.push.outcome == 'success' && env.RAN_TASKS != ''
         run: |
