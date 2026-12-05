@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""ETF B 方案統一 Schema 測試（2026-12-05 準備階段草稿）。
+
+涵蓋：正常資料、必要欄位缺失、錯誤型別、日期格式、空值/未查證語義、
+代碼格式與重複、階梯費率、NAV/行情狀態、成份股完整性、舊新資料比對。
+"""
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import schema_validator as sv  # noqa: E402
+from build_tw_etf_b import build_meta, build_status, _load_fee_ssot, _j  # noqa: E402
+from etf_fee_rules import FEE_RULES  # noqa: E402
+
+SCHEMA = sv.load_schema("tw-etf-b.schema.json")
+ROOT_S = SCHEMA
+META_DEF = SCHEMA["$defs"]["twEtfMeta"]
+STAT_DEF = SCHEMA["$defs"]["twEtfDataStatus"]
+
+
+def _v(instance, sub, root=ROOT_S):
+    return sv.validate(instance, sub, root)
+
+
+class TwEtfBSchemaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.meta_doc = _j(os.path.join(ROOT, "data", "etf-meta.json"))
+        cls.stocks_doc = _j(os.path.join(ROOT, "data", "stocks.json"))
+        cls.nav_doc = _j(os.path.join(ROOT, "data", "etf-nav.json"))
+        cls.hold_doc = _j(os.path.join(ROOT, "data", "etf-holdings.json"))
+        cls.gaps_doc = _j(os.path.join(ROOT, "data", "gaps.json"))
+        cls.meta, cls.unmapped = build_meta(cls.meta_doc, _load_fee_ssot())
+        cls.status = build_status(cls.stocks_doc, cls.nav_doc, cls.hold_doc, cls.gaps_doc)
+
+    # 1. 正常資料
+    def test_01_real_generated_docs_pass_schema(self):
+        self.assertEqual(_v(self.meta, META_DEF), [])
+        self.assertEqual(_v(self.status, STAT_DEF), [])
+
+    # 2. 必要欄位缺失
+    def test_02_missing_required_rejected(self):
+        bad = {k: v for k, v in self.meta.items() if k != "doc_type"}
+        errs = _v(bad, META_DEF)
+        self.assertTrue(any("doc_type" in e or "const" in e for e in errs), errs[:3])
+        bad_fund = {s: f for s, f in list(self.meta["funds"].items())[:1]}
+        for sym, f in bad_fund.items():
+            for key in ("identification", "management_fee", "custody_fee"):
+                broken = dict(f)
+                broken.pop(key)
+                errs = _v({**self.meta, "funds": {sym: broken}}, META_DEF)
+                self.assertTrue(errs, f"缺 {key} 應被拒")
+
+    # 3. 錯誤型別
+    def test_03_wrong_types_rejected(self):
+        errs = _v({**self.status, "funds": []}, STAT_DEF)
+        self.assertTrue(any("type" in e for e in errs))
+        fund = dict(self.meta["funds"]["00635U"])
+        fund["fee_verified"] = "true"  # 字串而非布林
+        errs = _v({**self.meta, "funds": {"00635U": fund}}, META_DEF)
+        self.assertTrue(errs, "fee_verified 字串應被拒")
+
+    # 4. 日期格式
+    def test_04_bad_date_format_rejected(self):
+        fund = dict(self.meta["funds"]["00635U"])
+        fund["identification"] = {**fund["identification"], "listing_date": "2025/01/02"}
+        errs = _v({**self.meta, "funds": {"00635U": fund}}, META_DEF)
+        self.assertTrue(any("pattern" in e or "listing_date" in e for e in errs))
+
+    # 5. 空值與未查證語義
+    def test_05_null_ok_empty_string_rejected(self):
+        # null＝未知（合法）；空字串＝髒值（拒絕）——這是空字串正規化存在的理由
+        stat_fund = dict(self.status["funds"]["0050"])
+        stat_fund["holdings"] = {**stat_fund["holdings"], "asof": ""}
+        errs = _v({**self.status, "funds": {"0050": stat_fund}}, STAT_DEF)
+        self.assertTrue(any("pattern" in e for e in errs))
+        stat_fund["holdings"] = {**stat_fund["holdings"], "asof": None}
+        self.assertEqual(_v({**self.status, "funds": {"0050": stat_fund}}, STAT_DEF), [])
+
+    def test_05b_unverified_fee_must_not_claim_source(self):
+        # 無契約標的：method=unknown、rate=null、不得帶 verified 來源
+        fund = self.meta["funds"]["00400A"]
+        self.assertEqual(fund["management_fee"]["method"], "unknown")
+        self.assertIsNone(fund["management_fee"]["rate_pct"])
+        self.assertNotEqual(fund["management_fee"]["verification_status"], "verified")
+
+    # 6. ETF 代碼格式與重複
+    def test_06_sym_format_and_duplicates(self):
+        fund = dict(self.meta["funds"]["00635U"])
+        fund["sym"] = "635"  # 不合 4-6 位數字格式
+        errs = _v({**self.meta, "funds": {"635": fund}}, META_DEF)
+        self.assertTrue(errs, "不合格式代碼應被 propertyNames/pattern 拒絕")
+        syms = [f["sym"] for f in self.meta["funds"].values()]
+        self.assertEqual(len(syms), len(set(syms)), "產生器不得產生重複代碼")
+
+    # 7. 階梯費率
+    def test_07_tier_structure(self):
+        f50 = self.meta["funds"]["0050"]["management_fee"]
+        self.assertEqual(f50["method"], "marginal_cumulative")
+        self.assertGreaterEqual(len(f50["tiers"]), 2)
+        prev_max = None
+        for t in f50["tiers"]:
+            if prev_max is not None:
+                self.assertEqual(t["min_aum_100m"], prev_max, "級距邊界不得重疊或缺漏")
+            prev_max = t.get("max_aum_100m")
+        f35 = self.meta["funds"]["00635U"]["management_fee"]
+        self.assertEqual((f35["method"], f35["rate_pct"]), ("fixed", 1.00))
+
+    # 8. NAV 與行情狀態
+    def test_08_nav_and_price_status(self):
+        s50 = self.status["funds"]["0050"]
+        self.assertIsNotNone(s50["nav"]["nav"])
+        self.assertIsNotNone(s50["price"]["price_asof"])
+        # 全體：不得出現 0 冒充 NAV（缺值必為 null）
+        for sym, f in self.status["funds"].items():
+            if f["nav"]["nav"] is not None:
+                self.assertGreater(f["nav"]["nav"], 0, sym)
+
+    # 9. 成份股完整性（證據化判定：true=全證據通過／false=確認缺漏／null=證據不足）
+    def test_09_holdings_completeness(self):
+        from build_tw_etf_b import holdings_complete, NON_OFFICIAL_SRC
+        s50 = self.status["funds"]["0050"]["holdings"]
+        self.assertEqual(int(s50["n"]), 50)
+        self.assertTrue(s50["complete"])  # 元大 PCF 官方完整清單：日期有效＋代碼唯一＋數量一致
+        # 00989A：JPMorgan 63 筆（PR #40 入庫）
+        s89 = self.status["funds"]["00989A"]["holdings"]
+        self.assertEqual(int(s89["n"]), 63)
+        # 證據化規則逐一驗證
+        base = {"items": [{"code": "2330"}, {"code": "0056"}], "asof": "2026-11-24",
+                "n": 2, "n_listed": 2, "src": "YUANTA_PCF"}
+        self.assertTrue(holdings_complete(base))
+        self.assertFalse(holdings_complete({**base, "items": [{"code": "2330"}, {"code": "2330"}]}))  # 重複
+        self.assertFalse(holdings_complete({**base, "n": 3}))  # 數量不一致
+        self.assertFalse(holdings_complete({**base, "asof": ""}))  # 日期無效
+        self.assertFalse(holdings_complete({**base, "src": "CMONEY"}))  # 第三方
+        self.assertIsNone(holdings_complete({**base, "n": None}))  # 證據不足
+        self.assertIsNone(holdings_complete({**base, "src": ""}))  # 來源未知
+        self.assertFalse(holdings_complete({**base, "items": [{"name": "x"}, {"name": "y"}]}))  # 無代碼
+
+    # 9b. 費率查證狀態：SSOT 吸收後 verified 需來源＋真實日期（有）；FEE_RULES fallback 缺日期 → partial
+    def test_09b_verified_requires_date(self):
+        from build_tw_etf_b import fee_component_from_rule
+        f50 = self.meta["funds"]["0050"]["management_fee"]
+        self.assertEqual(f50["verification_status"], "verified", "SSOT 吸收：帶真實日期與來源")
+        self.assertTrue(f50["source_url"] and f50["verified_at"], "verified 必備來源＋日期")
+        self.assertEqual(len(f50["tiers"]), 4, "0050 四段階梯完整")
+        # FEE_RULES fallback 路徑（無 SSOT 組件時）：有來源無日期 → partial，不得標 verified
+        rule = {"management_fee_method": "fixed",
+                "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.32}],
+                "fee_verified": True, "fee_source_url": "https://www.yuantafunds.com/x"}
+        c = fee_component_from_rule(rule, "management")
+        self.assertEqual(c["verification_status"], "partial")
+        # schema 拒絕 verified+null 日期（跨欄強制不變）
+        bad = {"method": "fixed", "rate_pct": 0.32, "tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.32}],
+               "verification_status": "verified", "source_url": "https://x", "source_date": None,
+               "verified_at": None, "notes": None}
+        self.assertTrue(_v(bad, SCHEMA["$defs"]["fee_component"]))
+
+    # 10. 舊新資料比對
+    def test_10_old_new_consistency(self):
+        old = {e["sym"]: e for e in self.meta_doc["etfs"]}
+        self.assertEqual(set(self.meta["funds"]), set(old), "母體必須 1:1")
+        for sym, f in self.meta["funds"].items():
+            self.assertEqual(f["identification"]["name"], old[sym]["name"], sym)
+            self.assertEqual(f["identification"]["issuer"], old[sym]["issuer"], sym)
+        # verified fixed 檔：新費率＝登錄規則費率（權威不漂移）
+        for sym in ("00635U", "00682U"):
+            rule = FEE_RULES[sym]
+            f = self.meta["funds"][sym]["management_fee"]
+            self.assertEqual(f["rate_pct"], rule["management_fee_tiers"][0]["rate_pct"], sym)
+
+    # 11. 品質評級與 gaps 一致
+    def test_11_quality_grade_alignment(self):
+        c_funds = [s for s, f in self.status["funds"].items() if f["quality_grade"] == "C"]
+        for sym in c_funds:
+            self.assertTrue(self.status["funds"][sym]["gaps"], f"{sym} 評級 C 但無 gaps 依據")
+        self.assertIn("0050", [s for s, f in self.status["funds"].items()
+                               if f["quality_grade"] in ("A", "B")])
+
+
+if __name__ == "__main__":
+    unittest.main()

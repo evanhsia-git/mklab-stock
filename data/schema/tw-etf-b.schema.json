@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tw-etf-b.schema.json",
+  "title": "MKLAB-STOCK 台灣 ETF B 方案——統一 Schema（靜態主資料 + 動態狀態）",
+  "description": "單一 Schema 檔，以 $defs 管理共用欄位與兩種資料結構：twEtfMeta（靜態主資料，人工/排程低頻更新）與 twEtfDataStatus（動態狀態，每日更新）。頂層以 oneOf + doc_type 判別。空值語義：null＝未知/未取得，禁止以 0 或預設值填補。",
+  "$defs": {
+    "sym": { "type": "string", "pattern": "^[0-9]{4,6}[A-Za-z]?$", "description": "台灣 ETF 代碼：4-6 位數字＋可選字母尾碼（0050、00635U、00919…）" },
+    "iso_date": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "ISO 日期；null＝未知（不得以 1970-01-01 等假日期填補）" },
+    "tier": {
+      "type": "object",
+      "required": ["min_aum_100m", "rate_pct"],
+      "properties": {
+        "min_aum_100m": { "type": "number", "minimum": 0, "description": "級距下限（億元，含）" },
+        "max_aum_100m": { "type": ["number", "null"], "minimum": 0, "description": "級距上限（億元，含）；null＝無上限（僅末段允許）" },
+        "rate_pct": { "type": "number", "exclusiveMinimum": 0, "description": "該級距費率%" }
+      },
+      "additionalProperties": false
+    },
+    "fee_component": {
+      "type": "object",
+      "required": ["method", "verification_status"],
+      "properties": {
+        "method": { "enum": ["fixed", "marginal_cumulative", "aum_threshold", "unknown", "not_applicable"] },
+        "rate_pct": { "type": ["number", "null"], "exclusiveMinimum": 0, "description": "固定費率%（契約）；unknown/unverified 且無可靠值時為 null" },
+        "tiers": { "type": "array", "items": { "$ref": "#/$defs/tier" }, "description": "級距（marginal_cumulative/aum_threshold 必備且有序；fixed 為單一 0→null 級距）" },
+        "verification_status": { "enum": ["verified", "unverified", "unknown", "partial", "not_applicable"] },
+        "source_url": { "type": ["string", "null"], "description": "官方來源（verified 必備且 https）" },
+        "source_date": { "$ref": "#/$defs/iso_date" },
+        "verified_at": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "notes": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "verification_status": { "const": "verified" } } },
+          "then": {
+            "required": ["source_url", "verified_at", "tiers"],
+            "properties": {
+              "source_url": { "type": "string", "pattern": "^https://", "description": "官方來源必為非空 https" },
+              "verified_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "查證日期必為真實非 null 值（2026-12-05 驗收②：僅鍵存在不夠，值必須非 null）" },
+              "tiers": { "type": "array", "minItems": 1, "description": "verified 必備完整契約：fixed 為單一級距、級距型為完整階梯（rate_pct 由 tiers 推導，級距型允許 null）" }
+            }
+          }
+        }
+      ]
+    },
+    "identification": {
+      "type": "object",
+      "required": ["sym", "name", "market", "listing_date", "issuer"],
+      "properties": {
+        "sym": { "$ref": "#/$defs/sym" },
+        "name": { "type": "string", "minLength": 1 },
+        "market": { "enum": ["TWSE", "TPEx"] },
+        "listing_date": { "$ref": "#/$defs/iso_date" },
+        "issuer": { "type": "string", "minLength": 1 },
+        "category": { "type": ["string", "null"] },
+        "tracking_index": { "type": ["string", "null"] },
+        "beneficiaries": { "type": ["number", "null"], "minimum": 0 },
+        "official_url": { "type": ["string", "null"] },
+        "official_url_type": { "enum": ["issuer_product", "issuer_site", "exchange_product", "third_party", null] }
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "properties": {
+        "frequency": { "type": ["string", "null"], "description": "例：季配/月配；null＝未知" },
+        "months": { "type": ["array", "null"], "items": { "type": "integer", "minimum": 1, "maximum": 12 }, "description": "配息月份；null＝未知" },
+        "policy_raw": { "type": ["string", "null"] },
+        "source_url": { "type": ["string", "null"] },
+        "asof": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$", "description": "月或日精度（官方來源常僅至月）" }
+      },
+      "additionalProperties": false
+    },
+    "fund_meta": {
+      "type": "object",
+      "required": ["sym", "identification", "management_fee", "custody_fee", "fee_verified"],
+      "properties": {
+        "sym": { "$ref": "#/$defs/sym" },
+        "identification": { "$ref": "#/$defs/identification" },
+        "management_fee": { "$ref": "#/$defs/fee_component" },
+        "custody_fee": { "$ref": "#/$defs/fee_component" },
+        "fee_verified": { "type": "boolean", "description": "整體驗證＝經理費與保管費「兩者皆」verified；單邊 verified 時為 false" },
+        "aum": {
+          "type": "object",
+          "properties": {
+            "net_assets_100m": { "type": ["number", "null"], "description": "null＝未知（不得補 0）" },
+            "as_of": { "$ref": "#/$defs/iso_date" },
+            "source": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "distribution": { "$ref": "#/$defs/distribution" },
+        "meta_scope": { "type": ["string", "null"], "description": "來源標記（例 previous_preserved＝端點結構性不含、由舊檔保留）" },
+        "legacy": { "type": "object", "description": "遷移留痕（舊欄位原值），僅稽核用，不得作為權威" }
+      },
+      "additionalProperties": false
+    },
+    "nav_status": {
+      "type": "object",
+      "properties": {
+        "nav": { "type": ["number", "null"], "exclusiveMinimum": 0, "description": "null＝當日無資料（不得補 0）" },
+        "record_date": { "$ref": "#/$defs/iso_date" },
+        "prev_nav": { "type": ["number", "null"] },
+        "premium_discount_pct": { "type": ["number", "null"] },
+        "source": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "price_status": {
+      "type": "object",
+      "properties": {
+        "close": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "price_asof": { "$ref": "#/$defs/iso_date" },
+        "trading_status": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "holdings_status": {
+      "type": "object",
+      "properties": {
+        "asof": { "$ref": "#/$defs/iso_date" },
+        "n": { "type": ["integer", "null"], "minimum": 0, "description": "可證實持股總數；null＝未知" },
+        "n_listed": { "type": ["integer", "null"], "minimum": 0 },
+        "src": { "type": ["string", "null"] },
+        "items_count": { "type": ["integer", "null"], "minimum": 0 },
+        "complete": { "type": ["boolean", "null"], "description": "清單完整性（官方完整清單=true；樣本=false；未知=null）" }
+      },
+      "additionalProperties": false
+    },
+    "gap_item": {
+      "type": "object",
+      "required": ["dataset", "status"],
+      "properties": {
+        "dataset": { "type": "string" },
+        "symbol": { "type": ["string", "null"] },
+        "gap_type": { "type": ["string", "null"] },
+        "status": { "type": "string", "enum": ["open", "pending_verification", "suspended", "resolved"] },
+        "priority": { "type": ["string", "null"] },
+        "detail": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "fund_status": {
+      "type": "object",
+      "required": ["sym"],
+      "properties": {
+        "sym": { "$ref": "#/$defs/sym" },
+        "nav": { "$ref": "#/$defs/nav_status" },
+        "price": { "$ref": "#/$defs/price_status" },
+        "holdings": { "$ref": "#/$defs/holdings_status" },
+        "gaps": { "type": "array", "items": { "$ref": "#/$defs/gap_item" } },
+        "quality_grade": { "enum": ["A", "B", "C", "unknown"], "description": "品質評級：A=全綠、B=有 WARNING 缺漏、C=關鍵缺漏/異常、unknown=剛掛牌/無基準" },
+        "qa_status": {
+          "type": "object",
+          "properties": {
+            "last_gate_allow_deploy": { "type": ["boolean", "null"] },
+            "last_gate_at": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9:]+(\\+[0-9:]+)?)?$" }
+          },
+          "additionalProperties": false
+        },
+        "last_updated": { "$ref": "#/$defs/iso_date" }
+      },
+      "additionalProperties": false
+    },
+    "doc_common": {
+      "type": "object",
+      "required": ["schema_version", "doc_type", "market", "currency", "funds"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "market": { "const": "TW" },
+        "currency": { "const": "TWD" },
+        "funds": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/sym" } }
+      }
+    },
+    "twEtfMeta": {
+      "allOf": [
+        { "$ref": "#/$defs/doc_common" },
+        {
+          "type": "object",
+          "required": ["doc_type", "updated_at"],
+          "properties": {
+            "doc_type": { "const": "meta" },
+            "updated_at": { "$ref": "#/$defs/iso_date" },
+            "authority": { "type": "string" },
+            "meta": { "type": "object", "description": "產生統計（count/來源/遷移紀錄）" },
+            "funds": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/fund_meta" }
+            }
+          },
+          "description": "共用欄位由 doc_common 規範（allOf 疊加；本分支不設 additionalProperties:false 以免與 doc_common 互斥）"
+        }
+      ]
+    },
+    "twEtfDataStatus": {
+      "allOf": [
+        { "$ref": "#/$defs/doc_common" },
+        {
+          "type": "object",
+          "required": ["doc_type", "generated_at"],
+          "properties": {
+            "doc_type": { "const": "data_status" },
+            "generated_at": { "$ref": "#/$defs/iso_date" },
+            "sources": { "type": "object", "description": "各來源檔案與 audit_cutoff" },
+            "funds": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/fund_status" }
+            }
+          },
+          "description": "同上：allOf 疊加，共享欄位由 doc_common 規範"
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/twEtfMeta" },
+    { "$ref": "#/$defs/twEtfDataStatus" }
+  ]
+}
