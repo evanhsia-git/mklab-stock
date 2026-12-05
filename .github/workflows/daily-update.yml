@@ -279,6 +279,9 @@ jobs:
           python skills/data/compute_indicators.py
           python skills/data/integrate_etf_extras.py
           python scripts/update_state.py record tw-etf-meta --status succeeded
+      - name: ETF B 雙寫（隔離草稿→驗證→MUST_ZERO=0→原子寫入→寫後重驗；Phase A2）
+        if: contains(env.RAN_TASKS, 'tw-etf-meta')
+        run: python scripts/build_tw_etf_b.py --safe-write
       - name: ETF QA 稽核（Phase 4，唯讀不改資料）
         if: contains(env.RAN_TASKS, 'tw-etf-qa')
         run: |
