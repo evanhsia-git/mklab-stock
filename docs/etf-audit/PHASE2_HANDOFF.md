@@ -49,6 +49,29 @@
 | 00682U | 0.50 | 0.15 | 0.65 | 傘型公開說明書（元大美元 ER 子基金） | true |
 | 00693U/00763U | 1.00 | 0.15 | 1.15 | 街口官網產品頁＋公開說明書 | true |
 
+### D-1. 費率計算修復（2026-12-05 第二輪，Ivan 實查發現）
+
+**問題**：`_calculate_rule_fee()` 的 `fixed` 方法落入 `calculate_effective_fee`（依賴 AUM），U 尾六檔 `net_assets_100m=null` → **meta/CSV 費率三欄實際全空**，但 fee_verified=true（矛盾狀態）。coverage 顯示 370/370 掩蓋了此問題——Ivan 逐檔實查發現。
+
+**修復**（唯一規則來源 etf_fee_rules.py）：
+- `fixed` 方法新增分支：單一「0 至無上限」級距時直接回傳 `rate_pct`，不依賴 AUM；`aum_threshold` 與邊際累進邏輯不變（測試鎖定）
+- 六檔 meta `management_fee/custody_fee/total_fee` 與 CSV `current_*` 由 `compute_fee_fields()` 重產（非手填）
+
+**修復前→後（六檔實際欄位）**：
+
+| 代碼 | 前（meta/CSV） | 後（meta/CSV） |
+|---|---|---|
+| 00635U | null / 空白 | **1.00 / 0.15 / 1.15** |
+| 00642U | null / 空白 | **1.00 / 0.15 / 1.15** |
+| 00682U | null / 空白 | **0.50 / 0.15 / 0.65** |
+| 00693U | null / 空白 | **1.00 / 0.15 / 1.15** |
+| 00738U | null / 空白 | **1.00 / 0.15 / 1.15** |
+| 00763U | null / 空白 | **1.00 / 0.15 / 1.15** |
+
+**附帶發現（同類第五處）**：`00982T` fee_verified=true 但 total_fee=null（規則 custody_fee_method=unknown、custody tiers 空）——e添富新上市公告（已實抓核實）僅載管理費 0.8%，保管費未載且兆豐官網 403。依「無官方證據維持 false」原則：**00982T fee_verified 降級 false**（meta＋規則同步）、CSV 改 status=official_partial（current_mgmt=0.8 官方值、保管/合計清空原 AUM 猜測值 0.03/0.18）——待家用 IP 補保管費後方可整體 verified。新增測試 `fee_verified=true 必須有登錄規則＋來源 URL＋非 null total`（本修正由該測試自己抓出）。
+
+**新增測試**（tests/test_etf_fee_rules.py，8 項）：fixed 於 AUM=null 正確回傳、fixed 不受 AUM 影響、aum_threshold/邊際累進原有 AUM 依賴不變、U6 meta↔CSV↔rule 三方一致回歸防護、fee_verified 不變量。
+
 ## E. 未完成事項（代碼／問題／原因／已嘗試／下一步）
 
 1. **00420A、009833（持股）**：野村 API 502（暫態；02:13 Actions 班曾成功）——已試 3 次本地重試；下一步：例行班自然補上
