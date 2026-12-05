@@ -227,10 +227,72 @@ FEE_RULES = {
             {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.80},
         ],
         "custody_fee_tiers": [],
-        "fee_source": "臺灣證券交易所 ETF e添富 00982T 新上市 ETF 公告（發行投信提供、證交所審閱）",
+        "fee_source": "臺灣證券交易所 ETF e添富 00982T 新上市 ETF 公告（發行投信提供、證交所審閱）："
+                       "管理費 0.8% 已由公告確認；保管費未見於公告（custody_fee_method=unknown）——"
+                       "2026-12-05 依『無官方證據維持 false』原則整體降級，待兆豐官網（家用 IP）補保管費",
         "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
+        "fee_verified": False,
+    },
+    "00635U": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
+        "fee_source": "元大投信官方 00635U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
+        "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
         "fee_verified": True,
-    }
+    },
+    "00642U": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
+        "fee_source": "元大投信官方 00642U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
+        "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+        "fee_verified": True,
+    },
+    "00682U": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.5}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
+        "fee_source": "元大投信官方 00682U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 0.50%、保管費 0.15%（單一費率無級距）",
+        "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+        "fee_verified": True,
+    },
+    "00693U": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
+        "fee_source": "街口投信官方 00693U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
+        "fee_source_url": "https://www.jkoam.com/etf/etf-info/34",
+        "fee_verified": True,
+    },
+    "00738U": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
+        "fee_source": "元大投信官方 00738U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
+        "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+        "fee_verified": True,
+    },
+    "00763U": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
+        "fee_source": "街口投信官方 00763U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
+        "fee_source_url": "https://www.jkoam.com/etf/etf-info/51",
+        "fee_verified": True,
+    },
 }
 
 
@@ -283,6 +345,17 @@ def calculate_threshold_fee(aum_100m, tiers):
 def _calculate_rule_fee(aum_100m, tiers, method):
     if method == "aum_threshold":
         return calculate_threshold_fee(aum_100m, tiers)
+    if method == "fixed":
+        # 2026-12-05：單一固定費率不依賴 AUM——規則僅一個「0 至無上限」級距時，
+        # 任何規模的有效費率即為該 rate_pct；AUM 暫時未知不得使已驗證固定費率
+        # 消失（U 尾六檔 00635U 等實證：net_assets_100m=None 曾使費率三欄全 null）。
+        if len(tiers) == 1 and tiers[0].get("min_aum_100m") == 0 \
+                and tiers[0].get("max_aum_100m") is None:
+            try:
+                return float(Decimal(str(tiers[0]["rate_pct"])))
+            except (InvalidOperation, TypeError, ValueError):
+                return None
+        return calculate_effective_fee(aum_100m, tiers)
     return calculate_effective_fee(aum_100m, tiers)
 
 

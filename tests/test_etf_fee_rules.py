@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """ETF 個別費率規則與邊際累進計算測試。"""
+import csv
+import json
 import os
 import sys
 import unittest
@@ -7,7 +9,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
-from etf_fee_rules import calculate_effective_fee, compute_fee_fields
+from etf_fee_rules import FEE_RULES, calculate_effective_fee, compute_fee_fields
 
 
 class TieredFeeTests(unittest.TestCase):
@@ -141,6 +143,82 @@ class TieredFeeTests(unittest.TestCase):
 
     def test_empty_tiers_stay_null(self):
         self.assertIsNone(calculate_effective_fee(1000, []))
+
+
+class FixedFeeNoAumTests(unittest.TestCase):
+    """2026-12-05：fixed 單一固定費率不依賴 AUM（U 尾六檔實證修復）。
+
+    修復前：_calculate_rule_fee 的 fixed 落入 calculate_effective_fee，AUM=None
+    使已驗證固定費率三欄全 null（fee_verified=true 卻無費率的矛盾狀態）。
+    """
+
+    U6_EXPECTED = {
+        "00635U": (1.00, 0.15, 1.15),
+        "00642U": (1.00, 0.15, 1.15),
+        "00682U": (0.50, 0.15, 0.65),
+        "00693U": (1.00, 0.15, 1.15),
+        "00738U": (1.00, 0.15, 1.15),
+        "00763U": (1.00, 0.15, 1.15),
+    }
+
+    def test_fixed_fee_works_without_aum(self):
+        for sym, values in self.U6_EXPECTED.items():
+            fields = compute_fee_fields(sym, None)
+            self.assertEqual(
+                (fields["management_fee"], fields["custody_fee"], fields["total_fee"]),
+                values, sym)
+
+    def test_fixed_fee_independent_of_aum(self):
+        for sym, values in self.U6_EXPECTED.items():
+            for aum in (1, 100, 99999.5):
+                fields = compute_fee_fields(sym, aum)
+                self.assertEqual(
+                    (fields["management_fee"], fields["custody_fee"], fields["total_fee"]),
+                    values, f"{sym} aum={aum}")
+
+    def test_aum_threshold_still_requires_aum(self):
+        # aum_threshold 原有邏輯不變：無 AUM 無法選級距 → null（不得跟著 fixed 一起放寬）
+        for sym in ("009834", "009835"):
+            fields = compute_fee_fields(sym, None)
+            self.assertIsNone(fields["management_fee"])
+            self.assertIsNone(fields["custody_fee"])
+            self.assertIsNone(fields["total_fee"])
+
+    def test_marginal_cumulative_still_requires_aum(self):
+        # 邊際累進原有邏輯不變
+        fields = compute_fee_fields("0050", None)
+        self.assertIsNone(fields["management_fee"])
+        self.assertIsNone(fields["total_fee"])
+
+    def test_u6_meta_and_csv_fee_fields_consistent(self):
+        # 資料檔回歸防護：六檔 Meta 與 CSV 費率欄位須一致、非空、且等於登錄規則
+        meta = {e["sym"]: e for e in json.load(open(
+            os.path.join(ROOT, "data", "etf-meta.json"), encoding="utf-8"))["etfs"]}
+        with open(os.path.join(ROOT, "data", "etf-fees.csv"), encoding="utf-8-sig") as f:
+            rows = {r["sym"]: r for r in csv.DictReader(f)}
+        for sym, values in self.U6_EXPECTED.items():
+            m, r = meta[sym], rows[sym]
+            self.assertEqual(
+                (m["management_fee"], m["custody_fee"], m["total_fee"]), values, sym)
+            self.assertEqual(
+                (float(r["current_mgmt"]), float(r["current_cust"]), float(r["current_total"])),
+                values, sym)
+            self.assertTrue(m.get("fee_verified"), sym)
+            self.assertTrue(str(m.get("fee_verified_url", "")).startswith("https://"), sym)
+
+    def test_fee_verified_requires_registered_rule_and_source(self):
+        # fee_verified=true 必須有登錄規則、來源 URL 與非 null 費率（不可空頭驗證）
+        etfs = json.load(open(
+            os.path.join(ROOT, "data", "etf-meta.json"), encoding="utf-8"))["etfs"]
+        checked = 0
+        for e in etfs:
+            if e.get("fee_verified"):
+                sym = e["sym"]
+                self.assertIn(sym, FEE_RULES, f"{sym} fee_verified=true 但無登錄規則")
+                self.assertTrue(FEE_RULES[sym].get("fee_source_url"), f"{sym} 規則缺來源 URL")
+                self.assertIsNotNone(e.get("total_fee"), f"{sym} fee_verified=true 但 total_fee=null")
+                checked += 1
+        self.assertGreaterEqual(checked, 20)  # 既有 15−00982T（custody 未確認降級）＋U6 6
 
 
 if __name__ == "__main__":
