@@ -96,7 +96,15 @@ def _old_fee_vs_new(sym, old_e, comp, d):
 
 def compare(old_meta, old_stocks, old_nav, old_holdings, new_meta, new_status, ssot=None):
     d, nc = [], []
-    om = {e["sym"]: e for e in old_meta.get("etfs", [])}
+    # ── 舊側 etfs「陣列」重複 sym 偵測（dict 化前；object_pairs_hook 只攔 object key，
+    #    攔不到陣列內兩筆同 sym——2026-12-05 審查補強）──
+    om_list = old_meta.get("etfs", [])
+    from collections import Counter
+    for s, n in Counter(e.get("sym") for e in om_list).items():
+        if n > 1:
+            d.append(f"舊檔重複代碼: {s}（{n} 筆，不得靜默覆蓋）")
+    om = {e["sym"]: e for e in om_list}
+    # 新側 funds 為 object：重複 key 由 load_strict(object_pairs_hook) 攔（sym 即 key）
     nm = (new_meta or {}).get("funds", {})
     st = (new_status or {}).get("funds", {})
     ssot = ssot or {}

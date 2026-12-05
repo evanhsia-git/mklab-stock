@@ -82,6 +82,19 @@ class CompareEtfBTests(unittest.TestCase):
         finally:
             os.remove(p)
 
+    def test_03b_real_array_duplicate_sym(self):
+        # 真正 fixture：etfs 陣列兩筆同 sym——dict 化靜默覆蓋必須被抓，且非一般缺漏
+        old_dup = {"etfs": [{"sym": "0050", "name": "A"}, {"sym": "0050", "name": "B"}],
+                   "meta": {}}
+        nm = {"funds": {"0050": _fund()}}
+        diffs, _, _ = cb.compare(old_dup, self.old_stocks, self.old_nav, self.old_h, nm, {}, self.ssot)
+        self.assertTrue(any("舊檔重複代碼: 0050" in d and "2 筆" in d for d in diffs), diffs[:3])
+        self.assertFalse(any("代碼缺漏" in d and "0050" in d for d in diffs),
+                         "重複 0050 不得只報成缺漏")
+        # 正常唯一代碼仍通過（無重複項）
+        diffs2, _, _ = self._compare(nm, {})
+        self.assertFalse(any("舊檔重複代碼" in d for d in diffs2))
+
     def test_04_name_diff(self):
         nm = {"funds": {"0050": _fund(name="錯誤名稱")}}
         diffs, _, _ = self._compare(nm, {"funds": {}})
