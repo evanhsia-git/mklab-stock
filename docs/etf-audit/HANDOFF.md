@@ -5,11 +5,11 @@ PR：#38（Draft）
 分支：`agent-chatgpt-etf-official-url-audit-20261205`  
 Base：`main`
 
-## 最新狀態摘要（2026-12-05；PR #38 HEAD 4354740；QA #675 success）
+## 最新狀態摘要（2026-12-05；PR #38 HEAD 6aaf99f；QA #676 success）
 
 - 目標 118 檔，與 main 基準代碼／名稱／issuer 逐筆比對無 mismatch；正式 ETF 資料與程式未修改。
-- 截至驗收 HEAD 4354740，最新狀態為 **104 verified、14 partial**；本輪新增兩筆可核驗官方來源，預計更新為 106 verified、12 partial。
-- QA #675：run ID 47467270173，驗收 HEAD 4354740904318703c45e8664e1536b5bd433d2e8，qa-gate success。
+- 截至 QA #676 驗收 HEAD 6aaf99f，最新逐筆統計為 **107 verified、11 partial**。第十九輪新增元大 00870B 官方可讀單檔分頁，升級 verified。
+- QA #676：run ID 47467576083，驗收 HEAD 6aaf99f8488ab6e31ed2f716d48795c50479d2a2，qa-gate success；本輪新增文件變更需等待下一次 QA。
 - PR #38 保持 Draft、未合併；變更範圍仍為 5 份稽核文件。
 - 不將第三方資料或單純搜尋摘要當作官方頁面直接驗證；不觸發 daily-update、歷史回補或正式資料寫入。
 
@@ -51,3 +51,14 @@ Base：`main`
 - **大華銀 009815、00983B、00984B**：補入各自官方單檔商品 URL，但直接開啟仍 Internal Error，保留 partial。
 - 第十七輪摘要的數字誤植已更正；逐筆 JSON 統計在上一版為 104 verified、14 partial，本輪後為 **106 verified、12 partial**。
 - 本輪只更新 ETF 官方網址稽核文件，不修改正式 ETF 資料、行情、NAV、持股或抓取程式；不觸發 daily-update／歷史回補。PR #38 保持 Draft，不合併。
+
+
+## 第十九輪補充（2026-12-05；QA #676 success）
+
+- QA #676（run ID 47467576083）已完成，qa-gate success，驗收 HEAD 為 `6aaf99f8488ab6e31ed2f716d48795c50479d2a2`。
+- **元大 00870B**：原 `Basic_information` 頁仍導向 maintenance；同一檔官方持股比重分頁 `https://www.yuantaetfs.com/product/detail/00870B/ratio` 可直接讀取，頁面標題與第 42–44 行明列代碼 00870B 及基金簡稱，已改用此可讀官方單檔 URL，升級 `issuer_product`／`verified`。
+- **統一 00411A、00853B、00931B、00987D**：補充 SITCA 官方 ETF 專區代碼／簡稱登錄證據；統一投信單檔 URL 仍不可直接讀取，4 筆維持 partial。
+- **中信 00795B、00863B、00864B**：補充中國信託銀行官方 ETF 文件與 SITCA 官方 ETF 專區交叉資料；中信投信頁仍受 JavaScript 限制，3 筆維持 partial。
+- 大華銀 00959B、009815、00983B、00984B 官方網址直接開啟仍 Internal Error，維持 partial。
+- 最新統計：**107 verified、11 partial**（118 檔）。只確認官方網址／文件與代碼名稱對應，不延伸為 NAV、費率、配息、持股等欄位驗證。
+- 本輪僅更新稽核文件，不修改正式 ETF 資料、行情、NAV、持股或抓取程式；不觸發 daily-update／歷史回補。PR #38 保持 Draft，不合併。

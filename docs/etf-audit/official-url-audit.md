@@ -3,9 +3,9 @@
 最後整理：2026-12-05  
 資料基準：`data/etf-meta.json`，main，SHA `6983099c9068cf00d9b01359fec785fddb28ecad`，`as_of=2026-12-04`，370 檔 ETF。目標 118 檔（`official_url_type=issuer_site`）。
 
-## 最新進度（2026-12-05；PR #38 HEAD 4354740；QA #675 success）
+## 最新進度（2026-12-05；PR #38 HEAD 6aaf99f；QA #676 success）
 
-以下表格保留早期前五批的基準快照（當時 60 筆均暫列 partial）；後續各輪已逐步補入官方文件與頁面證據，最新 verified／partial 數量以本節後續輪次及 JSON 為準。
+以下表格保留早期前五批的基準快照（當時 60 筆均暫列 partial）；後續各輪已逐步補入官方文件與頁面證據，最新狀態：**107 verified、11 partial**（118 檔），以 JSON 逐筆統計為準。
 
 | 代碼 | ETF 名稱 | 投信 | 頁面層級 | 目前保存 URL |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 00786B | 元大10年IG銀行債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
 | 00787B | 元大10年IG醫療債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
 | 00788B | 元大10年IG電能債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
-| 00870B | 元大15年EM主權債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
+| 00870B | 元大15年EM主權債 | 元大投信 | issuer_product | https://www.yuantaetfs.com/product/detail/00870B/ratio |
 | 00967B | 元大優息美債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
 | 00968B | 元大優息投等債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
 | 00969B | 元大零息超長美債 | 元大投信 | issuer_overview | https://www.yuantaetfs.com/ |
@@ -222,3 +222,14 @@
 - 第十七輪文字摘要的統計誤植已修正：JSON 逐筆計算為 104 verified、14 partial（非 102／16）。
 - 最新統計：**106 verified、12 partial**（118 檔）。僅確認官方頁／文件與代碼名稱對應，不延伸為 NAV、費率、配息、持股等欄位驗證。
 - QA #675：run ID 47467270173，驗收 HEAD `4354740904318703c45e8664e1536b5bd433d2e8`，qa-gate success。本輪文件更新仍需等待新 QA。
+
+
+## 第十九輪：元大 00870B 官方單檔頁替代分頁完成核驗（2026-12-05；QA #676 success）
+
+- **QA #676**：run ID 47467576083，qa-gate job success，驗收 HEAD `6aaf99f8488ab6e31ed2f716d48795c50479d2a2`。此結果只涵蓋該 HEAD；本輪新增文件變更仍需等待下一次 QA。
+- **元大 00870B**：原官方基本資訊頁 `https://www.yuantaetfs.com/product/detail/00870B/Basic_information` 本次仍導向 maintenance；改查同一檔 ETF 的官方持股比重分頁 `https://www.yuantaetfs.com/product/detail/00870B/ratio`，該頁可直接讀取，頁面標題及第 42–44 行明列 00870B 與基金簡稱「元大15年期以上新興市場主權債ETF基金」。因此改用可讀的官方單檔頁 URL，更新為 `issuer_product`／`verified`。
+- **統一投信 4 檔**：SITCA 官方 ETF 專區可直接列出 00411A、00853B、00931B、00987D 的證券代碼與簡稱；補充作為公會登錄交叉資料。統一投信官方單檔 URL 仍回 Site is not available，故 4 筆維持 partial。
+- **中信投信 3 檔**：中國信託銀行官方 ETF 文件列出 00795B、00863B、00864B 及相符基金名稱；SITCA 官方 ETF 專區亦可直接核對證券代碼與簡稱。兩者皆屬發行商以外的官方交叉資料，中信投信產品／總覽頁直接開啟仍受 JavaScript 限制，故 3 筆維持 partial。
+- **大華銀 4 檔**：官方 ETF 總覽與部分單檔頁搜尋索引可見代碼／名稱，但直接開啟仍 Internal Error，維持 partial。
+- 最新統計：**107 verified、11 partial**（118 檔）。僅確認官方頁／文件與代碼名稱對應，不延伸為 NAV、費率、配息、持股等欄位驗證。
+- 本輪只更新稽核文件；正式 ETF 資料、行情、NAV、持股及抓取程式均未修改，不觸發 daily-update 或歷史回補。PR #38 保持 Draft，不合併。
