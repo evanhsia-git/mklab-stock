@@ -1,0 +1,2167 @@
+{
+  "meta": {
+    "title": "ETF issuer official URL audit",
+    "created_at": "2026-12-05",
+    "source_file": "data/etf-meta.json",
+    "source_ref": "main",
+    "source_sha": "6983099c9068cf00d9b01359fec785fddb28ecad",
+    "source_as_of": "2026-12-04",
+    "target_count": 118,
+    "etf_universe_count": 370,
+    "status": "draft_in_progress",
+    "note": "逐檔 review_records 為官方網址查證紀錄；batches 僅為批次背景摘要，不代表每筆均為單檔商品頁。",
+    "updated_at": "2026-12-05",
+    "record_count": 118,
+    "review_note": "118檔 review_records 已完成結構性QA；目前 107 verified、11 partial。2026-12-05 將第十五至第二十輪後續查證線索集中封存：統一4檔保留官方 fundCode 與 SITCA 交叉資料但官方頁不可讀；大華4檔補入官方產品／專案入口、00983B/00984B官方DM及009815非發行商網域簡式說明書副本線索；中信3檔補入官方ETF總覽、配息頁、SITCA及集團文件交叉資料。所有未取得可直接核實發行商頁／文件者維持 partial。這是官方網址稽核，不代表 NAV、費率、配息、持股或其他基金欄位已完成驗證。"
+  },
+  "batches": [
+    {
+      "issuer": "元大投信",
+      "count": 13,
+      "symbols": [
+        "006201",
+        "00679B",
+        "00697B",
+        "00719B",
+        "00720B",
+        "00751B",
+        "00786B",
+        "00787B",
+        "00788B",
+        "00870B",
+        "00967B",
+        "00968B",
+        "00969B"
+      ],
+      "status": "partial_batch_review",
+      "evidence_level": "issuer_overview",
+      "individual_product_verified": [
+        "006201"
+      ],
+      "official_urls": [
+        "https://www.yuantaetfs.com/",
+        "https://www.yuantaetfs.com/product/detail/006201/Basic_information"
+      ],
+      "notes": "其餘 12 檔僅有分類頁／總覽層級線索；費率未逐檔稽核。"
+    },
+    {
+      "issuer": "中信投信",
+      "count": 13,
+      "symbols": [
+        "00772B",
+        "00773B",
+        "00795B",
+        "00848B",
+        "00849B",
+        "00862B",
+        "00863B",
+        "00864B",
+        "00884B",
+        "00928",
+        "00948B",
+        "00955",
+        "00981D"
+      ],
+      "status": "partial_batch_review",
+      "evidence_level": "issuer_overview",
+      "individual_product_verified": [
+        "00928"
+      ],
+      "other_official_page_verified": [
+        "00981D"
+      ],
+      "official_urls": [
+        "https://www.ctbcinvestments.com/",
+        "https://www.ctbcinvestments.com.tw/"
+      ],
+      "notes": "官方總覽／基金清單可核對該批收錄；00981D 為配息頁，不是標準單檔商品頁。"
+    },
+    {
+      "issuer": "國泰投信",
+      "count": 12,
+      "symbols": [
+        "00687B",
+        "00687C",
+        "00725B",
+        "00726B",
+        "00727B",
+        "00761B",
+        "00780B",
+        "00781B",
+        "00782B",
+        "00799B",
+        "00933B",
+        "00990B"
+      ],
+      "status": "partial_batch_review",
+      "evidence_level": "mixed",
+      "individual_product_verified": [
+        "00687B",
+        "00725B",
+        "00726B",
+        "00727B",
+        "00761B",
+        "00780B",
+        "00781B",
+        "00782B",
+        "00799B",
+        "00933B"
+      ],
+      "official_project_page": [
+        "00990B"
+      ],
+      "unresolved_standard_product_page": [
+        "00687C"
+      ],
+      "notes": "00687C 有總覽／預估淨值線索；00990B 有專案介紹頁。"
+    },
+    {
+      "issuer": "群益投信",
+      "count": 12,
+      "symbols": [
+        "00722B",
+        "00723B",
+        "00724B",
+        "00754B",
+        "00755B",
+        "00756B",
+        "00764B",
+        "00792B",
+        "00859B",
+        "00860B",
+        "00937B",
+        "009823"
+      ],
+      "status": "initial_product_page_candidates",
+      "evidence_level": "issuer_product_urls_found_pending_revalidation",
+      "product_url_pattern": "https://www.capitalfund.com.tw/etf/product/detail/{id}/basic",
+      "notes": "已整理對應 ID 與頁面 URL；需逐頁重新確認頁面內代碼／名稱及可用性。",
+      "product_urls": [
+        {
+          "symbol": "00722B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/103/basic"
+        },
+        {
+          "symbol": "00723B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/104/basic"
+        },
+        {
+          "symbol": "00724B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/105/basic"
+        },
+        {
+          "symbol": "00754B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/171/basic"
+        },
+        {
+          "symbol": "00755B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/172/basic"
+        },
+        {
+          "symbol": "00756B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/173/basic"
+        },
+        {
+          "symbol": "00764B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/175/basic"
+        },
+        {
+          "symbol": "00792B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/189/basic"
+        },
+        {
+          "symbol": "00859B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/192/basic"
+        },
+        {
+          "symbol": "00860B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/193/basic"
+        },
+        {
+          "symbol": "00937B",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/378/basic"
+        },
+        {
+          "symbol": "009823",
+          "url": "https://www.capitalfund.com.tw/etf/product/detail/501/basic"
+        }
+      ]
+    },
+    {
+      "issuer": "富邦投信",
+      "count": 10,
+      "symbols": [
+        "00694B",
+        "00695B",
+        "00696B",
+        "00740B",
+        "00741B",
+        "00746B",
+        "00785B",
+        "00845B",
+        "00846B",
+        "009814"
+      ],
+      "status": "initial_product_page_candidates",
+      "evidence_level": "issuer_product_url_pattern_pending_revalidation",
+      "product_url_pattern": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId={symbol}",
+      "notes": "00694B 頁面曾確認費率級距；其餘費率未逐檔稽核。逐檔頁面需重驗。"
+    }
+  ],
+  "pending_batches": [
+    {
+      "issuer": "台新投信",
+      "symbols": [
+        "00734B",
+        "00842B",
+        "00844B",
+        "00867B",
+        "00942B",
+        "00970B",
+        "009806",
+        "009807",
+        "00980B",
+        "00989B"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "凱基投信",
+      "symbols": [
+        "00749B",
+        "00750B",
+        "00777B",
+        "00778B",
+        "00779B",
+        "00840B",
+        "00841B",
+        "00890B",
+        "00950B",
+        "00980T"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "復華投信",
+      "symbols": [
+        "00758B",
+        "00759B",
+        "00760B",
+        "00768B",
+        "00789B",
+        "00791B",
+        "00877",
+        "00986D",
+        "00998A"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "統一投信",
+      "symbols": [
+        "00411A",
+        "00853B",
+        "00931B",
+        "00966B",
+        "00987D"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "永豐投信",
+      "symbols": [
+        "00836B",
+        "00856B",
+        "00857B",
+        "00858",
+        "00886",
+        "00887",
+        "00888",
+        "00958B"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "第一金投信",
+      "symbols": [
+        "00834B",
+        "00981B"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "大華銀投信",
+      "symbols": [
+        "00959B",
+        "009815",
+        "00983B",
+        "00984B"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "富蘭克林華美",
+      "symbols": [
+        "00982B",
+        "00986B"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "兆豐投信",
+      "symbols": [
+        "00957B"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "聯博投信",
+      "symbols": [
+        "00980D"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "華南永昌投信",
+      "symbols": [
+        "009822"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "聯邦投信",
+      "symbols": [
+        "009825"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "貝萊德投信",
+      "symbols": [
+        "00985D"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "野村投信",
+      "symbols": [
+        "00987B"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "玉山投信",
+      "symbols": [
+        "00988B"
+      ],
+      "remaining_symbols": []
+    },
+    {
+      "issuer": "街口投信",
+      "symbols": [
+        "00992B"
+      ],
+      "remaining_symbols": []
+    }
+  ],
+  "verification_schema": {
+    "required_fields": [
+      "symbol",
+      "name",
+      "issuer",
+      "original_url",
+      "verified_url",
+      "page_type",
+      "evidence_url",
+      "evidence_note",
+      "checked_at",
+      "availability",
+      "status"
+    ],
+    "page_type_enum": [
+      "issuer_product",
+      "issuer_overview",
+      "issuer_project",
+      "issuer_document",
+      "unverified",
+      "unavailable"
+    ],
+    "status_enum": [
+      "verified",
+      "partial",
+      "unverified",
+      "unavailable"
+    ]
+  },
+  "review_records": [
+    {
+      "symbol": "00734B",
+      "name": "台新JPM新興債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新JPM新興債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00842B",
+      "name": "台新美元銀行債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新美元銀行債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00844B",
+      "name": "台新15年IG金融債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新15年IG金融債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00867B",
+      "name": "台新A-BBB電信債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新A-BBB電信債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00942B",
+      "name": "台新美A公司債20+",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新美A公司債20+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00970B",
+      "name": "台新BBB投等債20+",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新BBB投等債20+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "009806",
+      "name": "台新標普500",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新標普500 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "009807",
+      "name": "台新標普科技精選",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新標普科技精選 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00980B",
+      "name": "台新特選IG債10+",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新特選IG債10+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00989B",
+      "name": "台新美國非投等債",
+      "issuer": "台新投信",
+      "original_url": "http://www.tsit.com.tw/",
+      "verified_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "evidence_note": "台新美國非投等債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00749B",
+      "name": "凱基新興債10+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "凱基新興債10+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00750B",
+      "name": "凱基科技債10+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J003",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J003",
+      "evidence_note": "凱基投信官方單檔商品頁可讀取，頁面明確列出 00750B 凱基科技債10+ 及正式基金名稱。 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00777B",
+      "name": "凱基AAA至A公司債",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "凱基AAA至A公司債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00778B",
+      "name": "凱基金融債20+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "凱基金融債20+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00779B",
+      "name": "凱基美債25+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "凱基美債25+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00840B",
+      "name": "凱基IG精選15+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Upload/Files/ManageFileUploadMonths/J007.pdf",
+      "page_type": "issuer_document",
+      "evidence_url": "https://www.kgifund.com.tw/Upload/Files/ManageFileUploadMonths/J007.pdf",
+      "evidence_note": "凱基投信官方基金月報 PDF 可讀取，文件明確列出 00840B 凱基15年期以上美元投資等級精選公司債券ETF基金。 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00841B",
+      "name": "凱基AAA-AA公司債",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J009",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J009",
+      "evidence_note": "凱基投信官方單檔 ETF 商品頁可讀取；頁面標題及基本資料明確列出 00841B「凱基AAA-AA公司債」，代碼與基金名稱核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00890B",
+      "name": "凱基ESG BBB債15+",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J014",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J014",
+      "evidence_note": "凱基投信官方單檔 ETF 商品頁可讀取；頁面標題及基本資料明確列出 00890B「凱基ESG BBB債15+」，代碼與基金名稱核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00950B",
+      "name": "凱基A級公司債",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Home/ETF",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.kgifund.com.tw/Home/ETF",
+      "evidence_note": "凱基A級公司債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00980T",
+      "name": "平衡凱基美國TOP",
+      "issuer": "凱基投信",
+      "original_url": "https://www.kgifund.com.tw/",
+      "verified_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J021",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J021",
+      "evidence_note": "凱基投信官方單檔商品頁可讀取，頁面明確列出 00980T 平衡凱基美國TOP 及正式基金名稱。 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00758B",
+      "name": "復華能源債",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "復華15年期以上能源業債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00759B",
+      "name": "復華製藥債",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "復華15年期以上製藥業債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00760B",
+      "name": "復華新興企業債",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "復華新興市場企業債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00768B",
+      "name": "復華20年美債",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "復華美國20年期以上公債ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00789B",
+      "name": "復華公司債A3",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "復華20年期以上A3級以上公司債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00791B",
+      "name": "復華信用債1-5Y",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "復華1至5年期美元特選信用債券ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00877",
+      "name": "復華中國5G",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "復華中國5G通信ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00986D",
+      "name": "主動復華金融債息",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "復華全球金融債券入息主動式ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00998A",
+      "name": "主動復華金融股息",
+      "issuer": "復華投信",
+      "original_url": "https://www.fhtrust.com.tw/ETF/index",
+      "verified_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "evidence_note": "復華全球金融股票入息主動式ETF基金 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00411A",
+      "name": "主動統一前沿科技",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=64YTW#basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=64YTW#basic",
+      "evidence_note": "統一投信官方 ETF 基金資訊單檔頁 URL，由使用者提供；fundCode 對應參數已記錄。Web 讀取端回報 Site is not available，因此頁面內代碼／名稱、HTTP 狀態及 redirect 尚未獨立重測；先列部分確認，不冒稱已完成頁面驗證。 補充交叉參考：SITCA 官方 ETF 專區可直接讀到證券代碼與簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；此為公會登錄資料，不能取代統一投信單檔頁的即時可讀性驗證，故仍維持 partial。 2026-12-05 封存補充：官方單檔頁 fundCode=64YTW；讀取端仍回 Site is not available，未能直接核對頁面內容及 HTTP／redirect。SITCA 官方 ETF 專區（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）可交叉核對證券代碼與簡稱；屬投信投顧公會資料，不取代發行商單檔頁直接驗證。 維持 partial，待未來取得可讀取的統一投信官方頁或官方文件。",
+      "checked_at": "2026-12-05",
+      "availability": "issuer_url_user_supplied_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00853B",
+      "name": "統一美債10年Aa-A",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=37YTW#basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=37YTW#basic",
+      "evidence_note": "統一投信官方 ETF 基金資訊單檔頁 URL，由使用者提供；fundCode 對應參數已記錄。Web 讀取端回報 Site is not available，因此頁面內代碼／名稱、HTTP 狀態及 redirect 尚未獨立重測；先列部分確認，不冒稱已完成頁面驗證。 補充交叉參考：SITCA 官方 ETF 專區可直接讀到證券代碼與簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；此為公會登錄資料，不能取代統一投信單檔頁的即時可讀性驗證，故仍維持 partial。 2026-12-05 封存補充：官方單檔頁 fundCode=37YTW；讀取端仍回 Site is not available，未能直接核對頁面內容及 HTTP／redirect。SITCA 官方 ETF 專區（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）可交叉核對證券代碼與簡稱；屬投信投顧公會資料，不取代發行商單檔頁直接驗證。 維持 partial，待未來取得可讀取的統一投信官方頁或官方文件。",
+      "checked_at": "2026-12-05",
+      "availability": "issuer_url_user_supplied_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00931B",
+      "name": "統一美債20年",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=44YTW#basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=44YTW#basic",
+      "evidence_note": "統一投信官方 ETF 基金資訊單檔頁 URL，由使用者提供；fundCode 對應參數已記錄。Web 讀取端回報 Site is not available，因此頁面內代碼／名稱、HTTP 狀態及 redirect 尚未獨立重測；先列部分確認，不冒稱已完成頁面驗證。 補充交叉參考：SITCA 官方 ETF 專區可直接讀到證券代碼與簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；此為公會登錄資料，不能取代統一投信單檔頁的即時可讀性驗證，故仍維持 partial。 2026-12-05 封存補充：官方單檔頁 fundCode=44YTW；讀取端仍回 Site is not available，未能直接核對頁面內容及 HTTP／redirect。SITCA 官方 ETF 專區（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）可交叉核對證券代碼與簡稱；屬投信投顧公會資料，不取代發行商單檔頁直接驗證。 維持 partial，待未來取得可讀取的統一投信官方頁或官方文件。",
+      "checked_at": "2026-12-05",
+      "availability": "issuer_url_user_supplied_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00966B",
+      "name": "統一ESG投等債15+",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "https://www.ezmoney.com.tw/docupload/file/20260127/20260127170823_9012.pdf",
+      "page_type": "issuer_document",
+      "evidence_url": "https://www.ezmoney.com.tw/docupload/file/20260127/20260127170823_9012.pdf",
+      "evidence_note": "統一投信官方 ESG 基金資訊揭露 PDF 可讀取，文件明確列出「00966B 統一全球15年以上BBB優選ESG公司債ETF基金」，代碼與名稱核對一致。 頁面層級維持 issuer_document，不冒稱單檔商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00987D",
+      "name": "主動統一美債量化",
+      "issuer": "統一投信",
+      "original_url": "https://www.ezmoney.com.tw/",
+      "verified_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=65YTW#basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=65YTW#basic",
+      "evidence_note": "統一投信官方 ETF 基金資訊單檔頁 URL，由使用者提供；fundCode 對應參數已記錄。Web 讀取端回報 Site is not available，因此頁面內代碼／名稱、HTTP 狀態及 redirect 尚未獨立重測；先列部分確認，不冒稱已完成頁面驗證。 補充交叉參考：SITCA 官方 ETF 專區可直接讀到證券代碼與簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；此為公會登錄資料，不能取代統一投信單檔頁的即時可讀性驗證，故仍維持 partial。 2026-12-05 封存補充：官方單檔頁 fundCode=65YTW；讀取端仍回 Site is not available，未能直接核對頁面內容及 HTTP／redirect。SITCA 官方 ETF 專區（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）可交叉核對證券代碼與簡稱；屬投信投顧公會資料，不取代發行商單檔頁直接驗證。 維持 partial，待未來取得可讀取的統一投信官方頁或官方文件。",
+      "checked_at": "2026-12-05",
+      "availability": "issuer_url_user_supplied_not_http_retested",
+      "status": "partial"
+    },
+    {
+      "symbol": "00836B",
+      "name": "永豐10年A公司債",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "永豐10年A公司債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00856B",
+      "name": "永豐1-3年美公債",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "永豐1-3年美公債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00857B",
+      "name": "永豐20年美公債",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "永豐20年美公債 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00858",
+      "name": "永豐美國500大",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "永豐美國500大 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00886",
+      "name": "永豐美國科技",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "永豐美國科技 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00887",
+      "name": "永豐中國科技50大",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "永豐中國科技50大 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00888",
+      "name": "永豐台灣ESG",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "永豐台灣ESG 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00958B",
+      "name": "永豐ESG銀行債15+",
+      "issuer": "永豐投信",
+      "original_url": "https://sitc.sinopac.com/",
+      "verified_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "page_type": "issuer_overview",
+      "evidence_url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "evidence_note": "永豐ESG銀行債15+ 此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00834B",
+      "name": "第一金金融債10+",
+      "issuer": "第一金投信",
+      "original_url": "https://www.fsitc.com.tw/",
+      "verified_url": "https://www.fsitc.com.tw/FundDetail.aspx?ID=101",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.fsitc.com.tw/FundDetail.aspx?ID=101",
+      "evidence_note": "00834B 官方單檔基金頁直接列示代碼及名稱；00981B 尚未找到可核實的投信單檔頁。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00981B",
+      "name": "第一金優選非投債",
+      "issuer": "第一金投信",
+      "original_url": "https://www.fsitc.com.tw/",
+      "verified_url": "https://www.fsitc.com.tw/act/202501_981BETF/index.html",
+      "page_type": "issuer_project",
+      "evidence_url": "https://www.fsitc.com.tw/act/202501_981BETF/index.html",
+      "evidence_note": "第一金投信官方 ETF 專案頁可讀取，頁面圖片替代文字明確列出「00981B 第一金美元優選收益非投資等級債券ETF」，已核對代碼與基金名稱。頁面層級為 issuer_project，非標準單檔商品頁。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_project_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00959B",
+      "name": "大華投等美債15Y+",
+      "issuer": "大華銀投信",
+      "original_url": "https://www.uobam.com.tw/",
+      "verified_url": "https://www.uobam.com.tw/Events/00959B/",
+      "page_type": "issuer_project",
+      "evidence_url": "https://www.uobam.com.tw/Events/00959B/",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 00959B 與基金名稱「大華投等美債15Y+」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。 2026-12-05 補查大華銀官方單檔 ETF 專案頁搜尋結果，頁面標題及內文明列 00959B 與「大華投等美債15Y+」／完整基金名稱；改以專屬官方專案頁 URL 取代總覽 URL。直接開啟仍回 Internal Error，尚未取得即時 HTTP／redirect 與頁面可讀性確認，維持 partial。 2026-12-05 封存補充：大華銀官方單檔專案頁 https://www.uobam.com.tw/Events/00959B/ 及產品頁 https://www.uobam.com.tw/fund/etf/00515073 均有公開說明書／簡式公開說明書入口；直接頁讀取仍 Internal Error，尚未取得可讀的官方 PDF 直連。MoneyDJ 僅作文件入口導航，不列為官方證據。維持 partial。",
+      "checked_at": "2026-12-05",
+      "availability": "official_project_search_indexed_live_open_unavailable",
+      "status": "partial"
+    },
+    {
+      "symbol": "009815",
+      "name": "大華美國MAG7+",
+      "issuer": "大華銀投信",
+      "original_url": "https://www.uobam.com.tw/",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/00648622",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/00648622",
+      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 009815「大華美國MAG7+」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。 2026-12-05 再次查得大華銀官方單檔商品頁搜尋結果，明列股票代號 009815、股票簡稱「大華美國MAG7+」及基金基本資料；直接開啟仍回 Internal Error，未取得即時 HTTP／redirect 驗證，維持 partial。 2026-12-05 封存補充：大華銀官方產品頁 https://www.uobam.com.tw/fund/etf/00648622 列有公開說明書與簡式公開說明書入口，但直接頁讀取仍 Internal Error。另找到 4 頁簡式公開說明書副本 https://etf.esunsec.com.tw/api/Contract/GetPdf?Inline=1&commodityCode=009815&contractType=Prospectus，文件內容可辨識基金名稱及大華銀經理公司；但檔案由玉山證券網域提供，非大華銀官方網域，只列補充線索，不作 issuer_document 官方驗證。維持 partial。",
+      "checked_at": "2026-12-05",
+      "availability": "official_product_search_indexed_live_open_unavailable",
+      "status": "partial"
+    },
+    {
+      "symbol": "00983B",
+      "name": "大華優利美公債20",
+      "issuer": "大華銀投信",
+      "original_url": "https://www.uobam.com.tw/",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/00580860",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/00580860",
+      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 00983B「大華優利美公債20」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。 2026-12-05 再次查得大華銀官方單檔商品頁搜尋結果，明列股票代號 00983B、股票簡稱「大華優利美公債20」及基金基本資料；直接開啟仍回 Internal Error，未取得即時 HTTP／redirect 驗證，維持 partial。 2026-12-05 封存補充：已取得大華銀官方 DM PDF https://etrade.entrust.com.tw/etf_mops_file/00983BDM.pdf，文件同時列出 00983B 大華優利美公債20 與 00984B 大華優利美A債15，並提供產品基本資料。此文件是官方 DM，不是完整公開說明書；官方單檔頁直接讀取仍 Internal Error，故保留 partial。",
+      "checked_at": "2026-12-05",
+      "availability": "official_product_search_indexed_live_open_unavailable",
+      "status": "partial"
+    },
+    {
+      "symbol": "00984B",
+      "name": "大華優利美A債15",
+      "issuer": "大華銀投信",
+      "original_url": "https://www.uobam.com.tw/",
+      "verified_url": "https://www.uobam.com.tw/fund/etf/00580854",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.uobam.com.tw/fund/etf/00580854",
+      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 00984B「大華優利美A債15」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。 2026-12-05 再次查得大華銀官方單檔商品頁搜尋結果，明列股票代號 00984B、股票簡稱「大華優利美A債15」及基金基本資料；直接開啟仍回 Internal Error，未取得即時 HTTP／redirect 驗證，維持 partial。 2026-12-05 封存補充：已取得大華銀官方 DM PDF https://etrade.entrust.com.tw/etf_mops_file/00983BDM.pdf，文件同時列出 00983B 大華優利美公債20 與 00984B 大華優利美A債15，並提供產品基本資料。此文件是官方 DM，不是完整公開說明書；官方單檔頁直接讀取仍 Internal Error，故保留 partial。",
+      "checked_at": "2026-12-05",
+      "availability": "official_product_search_indexed_live_open_unavailable",
+      "status": "partial"
+    },
+    {
+      "symbol": "00982B",
+      "name": "FT投資級債20+",
+      "issuer": "富蘭克林華美",
+      "original_url": "https://www.ftft.com.tw/",
+      "verified_url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "evidence_note": "兩檔均有官方單檔商品頁；00982B id=173，00986B id=176。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00986B",
+      "name": "FT金融債10+",
+      "issuer": "富蘭克林華美",
+      "original_url": "https://www.ftft.com.tw/",
+      "verified_url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "evidence_note": "兩檔均有官方單檔商品頁；00982B id=173，00986B id=176。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00957B",
+      "name": "兆豐US優選投等債",
+      "issuer": "兆豐投信",
+      "original_url": "https://www.megafunds.com.tw/MEGA/etf/",
+      "verified_url": "https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=21",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=21",
+      "evidence_note": "官方單檔頁列出基金名稱與代碼 00957B。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00980D",
+      "name": "主動聯博投等入息",
+      "issuer": "聯博投信",
+      "original_url": "https://www.abfunds.com.tw/",
+      "verified_url": "https://www.abfunds.com.tw/zh-tw/etf/active/fixed-income/abitl-ig-corp-income-active-etf.-.tw00000980d8.html",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.abfunds.com.tw/zh-tw/etf/active/fixed-income/abitl-ig-corp-income-active-etf.-.tw00000980d8.html",
+      "evidence_note": "官方單檔頁列出基金代碼 00980D 與產品基本資料。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "009822",
+      "name": "華南永昌未來金融",
+      "issuer": "華南永昌投信",
+      "original_url": "https://www.hnfunds.com.tw/",
+      "verified_url": "https://www.hnfunds.com.tw/pdf_file/009822/index.htm",
+      "page_type": "issuer_project",
+      "evidence_url": "https://www.hnfunds.com.tw/pdf_file/009822/index.htm",
+      "evidence_note": "華南永昌投信官方產品專案頁已可直接讀取，頁面標題為「華南永昌全球未來金融優選30 ETF」，頁面位於含代碼 009822 的官方產品專屬路徑；櫃買中心官方公告另明列證券代號 009822、簡稱「華南永昌未來金融」及基金名稱，交叉確認產品對應。更新為 issuer_project／verified。官方頁：https://www.hnfunds.com.tw/pdf_file/009822/index.htm；TPEx公告：https://www.tpex.org.tw/storage/eb_data/11401/11400000051.html。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_project_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "009825",
+      "name": "聯邦美國金融創新",
+      "issuer": "聯邦投信",
+      "original_url": "https://www.usitc.com.tw/",
+      "verified_url": "https://www.usitc.com.tw/Fund/FundPage?FundNo=00684464",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.usitc.com.tw/Fund/FundPage?FundNo=00684464",
+      "evidence_note": "官方基金頁標示聯邦美國金融創新 ETF（009825）。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00985D",
+      "name": "主動貝萊德優投等",
+      "issuer": "貝萊德投信",
+      "original_url": "https://www.blackrock.com/tw",
+      "verified_url": "https://www.blackrock.com/tw/products/349339/fund",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.blackrock.com/tw/products/349339/fund",
+      "evidence_note": "官方單檔頁標示 ETF 代號 00985D。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00987B",
+      "name": "野村10+澳洲公債",
+      "issuer": "野村投信",
+      "original_url": "https://www.nomurafunds.com.tw",
+      "verified_url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00987B&tab=basic",
+      "page_type": "issuer_product",
+      "evidence_url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00987B&tab=basic",
+      "evidence_note": "官方單檔頁標示 00987B 及基金名稱。",
+      "checked_at": "2026-12-05",
+      "availability": "search_indexed_not_http_retested",
+      "status": "verified"
+    },
+    {
+      "symbol": "00988B",
+      "name": "玉山嚴選非投債",
+      "issuer": "玉山投信",
+      "original_url": "https://www.esunam.com",
+      "verified_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E5%91%8A%E7%A8%BF_final_20260324094247168992.pdf",
+      "page_type": "issuer_document",
+      "evidence_url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E5%91%8A%E7%A8%BF_final_20260324094247168992.pdf",
+      "evidence_note": "玉山投信官方上櫃公告 PDF 可讀取，文件明確列出基金名稱「玉山美元嚴選非投資等級債券ETF基金」、證券簡稱「玉山嚴選非投資」及代碼「00988B」，代碼與名稱核對一致。 頁面層級維持 issuer_document，不冒稱單檔商品詳情頁。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00992B",
+      "name": "街口優息非投債",
+      "issuer": "街口投信",
+      "original_url": "http://www.jkoam.com/",
+      "verified_url": "https://ec.jkoam.com/EventArea/promote-00992b/",
+      "page_type": "issuer_project",
+      "evidence_url": "https://ec.jkoam.com/EventArea/promote-00992b/",
+      "evidence_note": "街口投信官方 ETF 專案頁可讀取，頁面標題及內文直接列出「00992B 街口特選優息非投資等級債券ETF」，已核對代碼與基金名稱。頁面層級為 issuer_project，非標準單檔商品頁。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_project_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "006201",
+      "name": "元大富櫃50",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/006201/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/006201/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「006201」及基金簡稱「元大富櫃50基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00679B",
+      "name": "元大美債20年",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00679B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00679B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00679B」及基金簡稱「元大美國政府20年期(以上)債券基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00697B",
+      "name": "元大美債7-10",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00697B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00697B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00697B」及基金簡稱「元大美國政府7至10年期債券基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00719B",
+      "name": "元大美債1-3",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00719B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00719B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00719B」及基金簡稱「元大美國政府1至3年期債券ETF基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00720B",
+      "name": "元大投資級公司債",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00720B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00720B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00720B」及基金簡稱「元大20年期以上BBB級美元公司債券ETF基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00751B",
+      "name": "元大AAA至A公司債",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00751B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00751B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00751B」及基金簡稱「元大20年期以上AAA至A級美元公司債券ETF基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00786B",
+      "name": "元大10年IG銀行債",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00786B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00786B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00786B」及基金簡稱「元大10年期以上美元投資級銀行債券ETF基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00787B",
+      "name": "元大10年IG醫療債",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00787B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00787B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00787B」及基金簡稱「元大10年期以上美元投資級醫療保健債券ETF基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00788B",
+      "name": "元大10年IG電能債",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00788B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00788B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00788B」及基金簡稱「元大10年期以上美元投資級公共事業電能債券ETF基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00870B",
+      "name": "元大15年EM主權債",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00870B/ratio",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00870B/ratio",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 持股比重頁可直接讀取，頁面標題及內容明列 00870B 與基金簡稱「元大15年期以上新興市場主權債ETF基金」（頁面第 42–44 行）；原 Basic_information 頁本次仍導向 maintenance，因此改採同一官方單檔商品的可讀 ratio 分頁作為 verified_url。此項只確認官方來源與代碼／名稱，不代表費率、配息、持股或 NAV 等欄位已完成稽核。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_page_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00967B",
+      "name": "元大優息美債",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00967B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00967B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00967B」及基金簡稱「元大優息10年期以上美國政府債券ETF基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00968B",
+      "name": "元大優息投等債",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00968B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00968B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00968B」及基金簡稱「元大優息10年期以上已開發市場投資級美元公司債券ETF基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00969B",
+      "name": "元大零息超長美債",
+      "issuer": "元大投信",
+      "original_url": "http://www.yuantaetfs.com/",
+      "verified_url": "https://www.yuantaetfs.com/product/detail/00969B/Basic_information",
+      "evidence_url": "https://www.yuantaetfs.com/product/detail/00969B/Basic_information",
+      "page_type": "issuer_product",
+      "evidence_note": "元大投信官方單檔 ETF 基金資訊頁可讀取；頁面列出代碼「00969B」及基金簡稱「元大零息超長期美國政府債券ETF基金」，代碼與商品身分核對一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00772B",
+      "name": "中信高評級公司債",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00772B.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00772B.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 PDF 可直接讀取，文件標題／正文直接列出 00772B 與相符基金名稱「中信高評級公司債」；官方文件 URL https://www.ctbcinvestments.com/fund/pdf/index_risk/00772B.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00773B",
+      "name": "中信優先金融債",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00773B.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00773B.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 PDF 可直接讀取，文件標題／正文直接列出 00773B 與相符基金名稱「中信優先金融債」；官方文件 URL https://www.ctbcinvestments.com/fund/pdf/index_risk/00773B.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00795B",
+      "name": "中信美國公債20年",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
+      "page_type": "issuer_overview",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00795B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00795B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。 補充交叉參考：中國信託銀行官方 ETF 文件列出相符代碼／名稱（https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf），SITCA 官方 ETF 專區亦列出相符證券代碼／簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；但前者屬中信銀行集團文件、後者屬投信投顧公會資料，均不取代中國信託投信單檔頁面驗證，故仍維持 partial。 2026-12-05 再次查得中國信託投信官方 ETF 基金總覽搜尋結果，頁面清單逐筆列出 00795B 及相符基金簡稱；改用此 ETF 總覽網址。直接開啟僅回傳需啟用 JavaScript 提示，仍無法取得頁面即時內容，故維持 partial。 2026-12-05 封存補充：中信投信官方 ETF 基金總覽 https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26 的搜尋索引逐筆列出本檔代碼及相符名稱；官方配息頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=19 亦有相關基金資料。直接開啟仍受 JavaScript 限制，故不視為已讀取完整官方頁。SITCA 公會資料及中國信託銀行集團文件 https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf 僅作交叉線索；2019 年商品資料中的費率不得當成現行費率。維持 partial。",
+      "checked_at": "2026-12-05",
+      "availability": "official_search_indexed_direct_page_js_limited",
+      "status": "partial"
+    },
+    {
+      "symbol": "00848B",
+      "name": "中信新興亞洲債",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00848B.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00848B.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 PDF 可直接讀取，文件標題／正文直接列出 00848B 與相符基金名稱「中信新興亞洲債」；官方文件 URL https://www.ctbcinvestments.com/fund/pdf/index_risk/00848B.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00849B",
+      "name": "中信EM主權債0-5",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00849B.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00849B.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 PDF 可直接讀取，文件標題／正文直接列出 00849B 與相符基金名稱「中信EM主權債0-5」；官方文件 URL https://www.ctbcinvestments.com/fund/pdf/index_risk/00849B.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00862B",
+      "name": "中信投資級公司債",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00862B.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00862B.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 PDF 可直接讀取，文件標題／正文直接列出 00862B 與相符基金名稱「中信投資級公司債」；官方文件 URL https://www.ctbcinvestments.com/fund/pdf/index_risk/00862B.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00863B",
+      "name": "中信全球電信債",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
+      "page_type": "issuer_overview",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00863B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00863B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。 補充交叉參考：中國信託銀行官方 ETF 文件列出相符代碼／名稱（https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf），SITCA 官方 ETF 專區亦列出相符證券代碼／簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；但前者屬中信銀行集團文件、後者屬投信投顧公會資料，均不取代中國信託投信單檔頁面驗證，故仍維持 partial。 2026-12-05 再次查得中國信託投信官方 ETF 基金總覽搜尋結果，頁面清單逐筆列出 00863B 及相符基金簡稱；改用此 ETF 總覽網址。直接開啟僅回傳需啟用 JavaScript 提示，仍無法取得頁面即時內容，故維持 partial。 2026-12-05 封存補充：中信投信官方 ETF 基金總覽 https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26 的搜尋索引逐筆列出本檔代碼及相符名稱；官方配息頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=19 亦有相關基金資料。直接開啟仍受 JavaScript 限制，故不視為已讀取完整官方頁。SITCA 公會資料及中國信託銀行集團文件 https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf 僅作交叉線索；2019 年商品資料中的費率不得當成現行費率。維持 partial。",
+      "checked_at": "2026-12-05",
+      "availability": "official_search_indexed_direct_page_js_limited",
+      "status": "partial"
+    },
+    {
+      "symbol": "00864B",
+      "name": "中信美國公債0-1",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
+      "page_type": "issuer_overview",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00864B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00864B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。 補充交叉參考：中國信託銀行官方 ETF 文件列出相符代碼／名稱（https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf），SITCA 官方 ETF 專區亦列出相符證券代碼／簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；但前者屬中信銀行集團文件、後者屬投信投顧公會資料，均不取代中國信託投信單檔頁面驗證，故仍維持 partial。 2026-12-05 再次查得中國信託投信官方 ETF 基金總覽搜尋結果，頁面清單逐筆列出 00864B 及相符基金簡稱；改用此 ETF 總覽網址。直接開啟僅回傳需啟用 JavaScript 提示，仍無法取得頁面即時內容，故維持 partial。 2026-12-05 封存補充：中信投信官方 ETF 基金總覽 https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26 的搜尋索引逐筆列出本檔代碼及相符名稱；官方配息頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=19 亦有相關基金資料。直接開啟仍受 JavaScript 限制，故不視為已讀取完整官方頁。SITCA 公會資料及中國信託銀行集團文件 https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf 僅作交叉線索；2019 年商品資料中的費率不得當成現行費率。維持 partial。",
+      "checked_at": "2026-12-05",
+      "availability": "official_search_indexed_direct_page_js_limited",
+      "status": "partial"
+    },
+    {
+      "symbol": "00884B",
+      "name": "中信低碳新興債",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00884B.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00884B.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 PDF 可直接讀取，文件標題／正文直接列出 00884B 與相符基金名稱「中信低碳新興債」；官方文件 URL https://www.ctbcinvestments.com/fund/pdf/index_risk/00884B.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00928",
+      "name": "中信上櫃ESG30",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00928.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/index_risk/00928.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 PDF 可直接讀取，文件標題／正文直接列出 00928 與相符基金名稱「中信上櫃ESG30」；官方文件 URL https://www.ctbcinvestments.com/fund/pdf/index_risk/00928.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00948B",
+      "name": "中信優息投資級債",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00948B.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00948B.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 PDF 可直接讀取，文件標題／正文直接列出 00948B 與相符基金名稱「中信優息投資級債」；官方文件 URL https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00948B.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00955",
+      "name": "中信日本商社",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/ETF_eDM/00955_DM.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/ETF_eDM/00955_DM.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 ETF DM PDF 可直接讀取，明確列出「00955 中信日本商社 ETF」及基金小檔案中的證券簡稱「中信日本商社」、證券代碼「00955」（PDF 第 2 頁）；更新為 issuer_document／verified。官方單檔商品頁 https://www.ctbcinvestments.com/Etf/00512646 亦有官方搜尋索引列出代碼及名稱，但直接開啟僅回 JavaScript 提示。此筆 verified 的依據是可讀取的官方發行商 PDF，不是第三方 ETF 頁面。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00981D",
+      "name": "主動中信非投等債",
+      "issuer": "中信投信",
+      "original_url": "http://www.ctbcinvestments.com/",
+      "verified_url": "https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00981D.pdf",
+      "evidence_url": "https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00981D.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "中國信託投信官方 PDF 可直接讀取，文件標題／正文直接列出 00981D 與相符基金名稱「主動中信非投等債」；官方文件 URL https://www.ctbcinvestments.com/fund/pdf/ETFLatestDividend/00981D.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00687B",
+      "name": "國泰20年美債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00687B 與證券簡稱「國泰20年美債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00687C",
+      "name": "國泰20年美債+櫃U(美元)",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/uploads/202501.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/uploads/202501.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方《櫃檯買賣加掛ETF制度說明》PDF 第 9 頁（PDF內頁碼 8）直接列出美元級別證券簡稱「國泰20年美債+櫃U」及股票代號 00687C；第 8 頁註解亦明列代碼與簡稱。更新為 issuer_document／verified。官方 PDF：https://www.cathaysite.com.tw/uploads/202501.pdf。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00725B",
+      "name": "國泰投資級公司債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00725B 與證券簡稱「國泰投資級公司債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00726B",
+      "name": "國泰新興投等債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00726B 與證券簡稱「國泰新興投等債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00727B",
+      "name": "國泰優選非投等債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00727B 與證券簡稱「國泰優選非投等債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00761B",
+      "name": "國泰A級公司債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00761B 與證券簡稱「國泰A級公司債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00780B",
+      "name": "國泰A級金融債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00780B 與證券簡稱「國泰A級金融債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00781B",
+      "name": "國泰A級科技債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00781B 與證券簡稱「國泰A級科技債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00782B",
+      "name": "國泰A級公用債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00782B 與證券簡稱「國泰A級公用債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00799B",
+      "name": "國泰A級醫療債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00799B 與證券簡稱「國泰A級醫療債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00933B",
+      "name": "國泰10Y+金融債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf",
+      "page_type": "issuer_document",
+      "evidence_note": "國泰投信官方 ETF 配息行事曆 PDF 可直接讀取，第 5 頁表格及說明逐筆列出證券代碼 00933B 與證券簡稱「國泰10Y+金融債」；官方文件 URL https://www.cathaysite.com.tw/proj/202201dividends/etf/api/Media/Get?f=73b8dbc2-5cec-446d-bb2c-efc37956f13e.pdf。更新為 issuer_document／verified。此筆只確認官方文件與代碼／名稱對應，不延伸為 NAV、費率、配息或持股資料驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_document_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00990B",
+      "name": "國泰收益非投等債",
+      "issuer": "國泰投信",
+      "original_url": "https://www.cathaysite.com.tw/funds/etf/index.aspx",
+      "verified_url": "https://www.cathaysite.com.tw/proj/gdiubond/index.html",
+      "evidence_url": "https://www.cathaysite.com.tw/proj/gdiubond/index.html",
+      "page_type": "issuer_project",
+      "evidence_note": "國泰投信官方專案頁可直接讀取，頁面明確說明「國泰收益非投等債」為國泰全球收益非投資等級債券 ETF 基金之證券簡稱，並明列證券代碼 00990B；更新為 issuer_project／verified。此筆只確認官方專案頁與代碼／名稱對應，不代表費率、NAV、配息或持股已驗證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_official_project_code_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00722B",
+      "name": "群益投資級電信債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/103/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/103/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00722B 群益15年期以上電信業公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00723B",
+      "name": "群益投資級科技債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/104/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/104/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00723B 群益15年期以上科技業公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00724B",
+      "name": "群益投資級金融債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/105/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/105/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00724B 群益10年期以上金融債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00754B",
+      "name": "群益AAA-AA公司債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/171/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/171/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00754B 群益15年期以上高評等公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00755B",
+      "name": "群益投資級公用債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/172/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/172/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00755B 群益15年期以上公用事業公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00756B",
+      "name": "群益投等新興公債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/173/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/173/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00756B 群益15年期以上新興市場主權債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00764B",
+      "name": "群益25年美債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/175/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/175/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00764B 群益25年期以上美國政府債券ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00792B",
+      "name": "群益A級公司債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/189/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/189/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00792B 群益15年期以上A級美元公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00859B",
+      "name": "群益0-1年美債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/192/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/192/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00859B 群益0-1年期美國政府債券ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00860B",
+      "name": "群益1-5Y投資級債",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/193/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/193/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00860B 群益1-5年期投資等級公司債ETF基金」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00937B",
+      "name": "群益ESG投等債20+",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/378/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/378/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「00937B 群益ESG投等債20+」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "009823",
+      "name": "群益 S&P500",
+      "issuer": "群益投信",
+      "original_url": "https://www.capitalfund.com.tw/",
+      "verified_url": "https://www.capitalfund.com.tw/etf/product/detail/501/basic",
+      "evidence_url": "https://www.capitalfund.com.tw/etf/product/detail/501/basic",
+      "page_type": "issuer_product",
+      "evidence_note": "群益投信官方單檔 ETF 商品頁可讀取；頁面標題明確列出代碼與基金名稱：「009823 群益標普500ETF」。已核對代碼與正式商品頁標題一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_title_symbol_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00694B",
+      "name": "富邦美債1-3",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00694B",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00694B",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「00694B / 富邦美債1-3」及正式基金名稱「美國政府債券1-3年期基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00695B",
+      "name": "富邦美債7-10",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00695B",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00695B",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「00695B / 富邦美債7-10」及正式基金名稱「美國政府債券7-10年期基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00696B",
+      "name": "富邦美債20年",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00696B",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00696B",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「00696B / 富邦美債20年」及正式基金名稱「美國政府債券20年期以上基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00740B",
+      "name": "富邦全球投等債",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00740B",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00740B",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「00740B / 富邦全球投等債」及正式基金名稱「彭博10年期(以上)BBB美元息收公司債券ETF基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00741B",
+      "name": "富邦全球非投等債",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00741B",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00741B",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「00741B / 富邦全球非投等債」及正式基金名稱「彭博優選1-5年非投資等級債券ETF基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00746B",
+      "name": "富邦A級公司債",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00746B",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00746B",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「00746B / 富邦A級公司債」及正式基金名稱「彭博9-35年A級美元息收公司債券ETF基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00785B",
+      "name": "富邦金融投等債",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00785B",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00785B",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「00785B / 富邦金融投等債」及正式基金名稱「全球金融業10年以上美元投等債券ETF基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00845B",
+      "name": "富邦新興投等債",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00845B",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00845B",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「00845B / 富邦新興投等債」及正式基金名稱「中國以外新興市場美元5年以上投資等級債券ETF基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "00846B",
+      "name": "富邦歐洲銀行債",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00846B",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00846B",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「00846B / 富邦歐洲銀行債」及正式基金名稱「彭博歐洲區美元7-15年期銀行債ETF基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    },
+    {
+      "symbol": "009814",
+      "name": "富邦標普500",
+      "issuer": "富邦投信",
+      "original_url": "https://websys.fsit.com.tw/FubonETF/index.aspx",
+      "verified_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=009814",
+      "evidence_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=009814",
+      "page_type": "issuer_product",
+      "evidence_note": "富邦投信官方單檔 ETF 基金頁可讀取；頁面明確列出「009814 / 富邦標普500」及正式基金名稱「標普500 ETF基金」，代碼與名稱均與 main 基準一致。此項只確認官方商品頁與代碼名稱，不代表費率、配息、持股或 NAV 已查證。",
+      "checked_at": "2026-12-05",
+      "availability": "accessible_page_symbol_name_match",
+      "status": "verified"
+    }
+  ],
+  "evidence_sources": [
+    {
+      "issuer": "台新投信",
+      "url": "https://www.tsit.com.tw/ETF/Home/ETFSeries",
+      "symbols": [
+        "00734B",
+        "00842B",
+        "00844B",
+        "00867B",
+        "00942B",
+        "00970B",
+        "009806",
+        "009807",
+        "00980B",
+        "00989B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://www.kgifund.com.tw/Home/ETF",
+      "symbols": [
+        "00749B",
+        "00777B",
+        "00778B",
+        "00779B",
+        "00950B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "復華投信",
+      "url": "https://www.fhtrust.com.tw/ETF/etf_list",
+      "symbols": [
+        "00758B",
+        "00759B",
+        "00760B",
+        "00768B",
+        "00789B",
+        "00791B",
+        "00877",
+        "00986D",
+        "00998A"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "永豐投信",
+      "url": "https://sitc.sinopac.com/SinopacEtfs/Funds/FundInfo",
+      "symbols": [
+        "00836B",
+        "00856B",
+        "00857B",
+        "00858",
+        "00886",
+        "00887",
+        "00888",
+        "00958B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "大華銀投信",
+      "url": "https://www.uobam.com.tw/fund/etf/",
+      "symbols": [
+        "00959B",
+        "009815",
+        "00983B",
+        "00984B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "富蘭克林華美",
+      "url": "https://www.ftft.com.tw/etf/product/details/?id=173",
+      "symbols": [
+        "00982B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "富蘭克林華美",
+      "url": "https://www.ftft.com.tw/etf/product/details/?id=176&tab=profile",
+      "symbols": [
+        "00986B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "第一金投信",
+      "url": "https://www.fsitc.com.tw/FundDetail.aspx?ID=101",
+      "symbols": [
+        "00834B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "兆豐投信",
+      "url": "https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=21",
+      "symbols": [
+        "00957B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "聯博投信",
+      "url": "https://www.abfunds.com.tw/zh-tw/etf/active/fixed-income/abitl-ig-corp-income-active-etf.-.tw00000980d8.html",
+      "symbols": [
+        "00980D"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "華南永昌投信",
+      "url": "https://www.tpex.org.tw/storage/eb_data/11505/11500034311.html",
+      "symbols": [
+        "009822"
+      ],
+      "page_type": "exchange_official_document"
+    },
+    {
+      "issuer": "聯邦投信",
+      "url": "https://www.usitc.com.tw/Fund/FundPage?FundNo=00684464",
+      "symbols": [
+        "009825"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "貝萊德投信",
+      "url": "https://www.blackrock.com/tw/products/349339/fund",
+      "symbols": [
+        "00985D"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "野村投信",
+      "url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00987B&tab=basic",
+      "symbols": [
+        "00987B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "玉山投信",
+      "url": "https://www.esunam.com/UploadFiles/ManageUnitContentType1/00988B%E4%B8%8A%E6%AB%83%E5%89%8D%E5%85%AC%E5%91%8A%E7%A8%BF_final_20260324094247168992.pdf",
+      "symbols": [
+        "00988B"
+      ],
+      "page_type": "issuer_document"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J003",
+      "symbols": [
+        "00750B"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://www.kgifund.com.tw/Upload/Files/ManageFileUploadMonths/J007.pdf",
+      "symbols": [
+        "00840B"
+      ],
+      "page_type": "issuer_document"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://line2.kgifund.com.tw/",
+      "symbols": [
+        "00841B",
+        "00890B"
+      ],
+      "page_type": "issuer_overview"
+    },
+    {
+      "issuer": "凱基投信",
+      "url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J021",
+      "symbols": [
+        "00980T"
+      ],
+      "page_type": "issuer_product"
+    },
+    {
+      "issuer": "第一金投信",
+      "url": "https://www.fsitc.com.tw/act/202501_981BETF/index.html",
+      "symbols": [
+        "00981B"
+      ],
+      "page_type": "issuer_project"
+    },
+    {
+      "issuer": "街口投信",
+      "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F11%2F12&response=html&type=DailyClose",
+      "symbols": [
+        "00992B"
+      ],
+      "page_type": "exchange_official_document"
+    },
+    {
+      "issuer": "統一投信",
+      "url": "https://www.ezmoney.com.tw/docupload/file/20250102/20250102153417_5502.pdf",
+      "symbols": [
+        "00853B",
+        "00931B"
+      ],
+      "page_type": "issuer_document"
+    },
+    {
+      "issuer": "統一投信",
+      "url": "https://www.ezmoney.com.tw/docupload/file/20260127/20260127170823_9012.pdf",
+      "symbols": [
+        "00966B"
+      ],
+      "page_type": "issuer_document"
+    },
+    {
+      "issuer": "街口投信",
+      "url": "https://ec.jkoam.com/EventArea/promote-00992b/",
+      "symbols": [
+        "00992B"
+      ],
+      "page_type": "issuer_project"
+    },
+    {
+      "issuer": "華南永昌投信",
+      "url": "https://www.hnfunds.com.tw/pdf_file/009822/index.htm",
+      "symbols": [
+        "009822"
+      ],
+      "page_type": "issuer_product"
+    }
+  ]
+}
