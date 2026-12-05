@@ -18,282 +18,51 @@ YUANTA_0050_URL = (
 
 # min_aum_100m 含下限；max_aum_100m 為不含上限；None 代表無上限。
 # 例如 1,000 億含以下 = [0, 1,000)，逾 1,000 億至 5,000 億含 = [1,000, 5,000]。
-FEE_RULES = {
-    "00878": {
-        "fee_type": "tiered",
-        "management_fee_method": "marginal_cumulative",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 50, "rate_pct": 0.30},
-            {"min_aum_100m": 50, "max_aum_100m": None, "rate_pct": 0.25},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.03},
-        ],
-        "fee_source": "國泰投信官方 00878 ETF 商品頁（費率級距、保管費、保管銀行）",
-        "fee_source_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
-        "fee_verified": True,
-    },
-    "00919": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.30},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
-        ],
-        "fee_source": "群益投信官方 00919 基本資料及簡式公開說明書",
-        "fee_source_url": "https://www.capitalfund.com.tw/ECStorge/fund/ec/event/00919Prospectus/SimpleProspectus.pdf#page=2",
-        "fee_verified": True,
-    },
-    "0056": {
-        "fee_type": "tiered",
-        "management_fee_method": "marginal_cumulative",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.40},
-            {"min_aum_100m": 100, "max_aum_100m": 300, "rate_pct": 0.34},
-            {"min_aum_100m": 300, "max_aum_100m": None, "rate_pct": 0.30},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
-        ],
-        "fee_source": "元大投信官方 0056 月報（2025-10-31）；管理費級距、保管費與保管銀行",
-        "fee_source_url": "https://www.yuantafunds.com/fund/download/1084%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
-        "fee_verified": True,
-    },
-    "00713": {
-        "fee_type": "tiered",
-        "management_fee_method": "marginal_cumulative",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 20, "rate_pct": 0.45},
-            {"min_aum_100m": 20, "max_aum_100m": 50, "rate_pct": 0.35},
-            {"min_aum_100m": 50, "max_aum_100m": None, "rate_pct": 0.30},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
-        ],
-        "fee_source": "元大投信官方 00713 月報（2026-04-30）；管理費級距、保管費與保管銀行",
-        "fee_source_url": "https://www.yuantafunds.com/fund/download/1164%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E4%BD%8E%E6%B3%A2%E5%8B%95ETF%E8%AD%89%E5%88%B8%E6%8A%95%E8%B3%87%E4%BF%A1%E8%A8%97%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
-        "fee_verified": True,
-    },
-    "0050": {
-        "fee_type": "tiered",
-        "management_fee_method": "marginal_cumulative",
-        "custody_fee_method": "marginal_cumulative",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 1000, "rate_pct": 0.15},
-            {"min_aum_100m": 1000, "max_aum_100m": 5000, "rate_pct": 0.10},
-            {"min_aum_100m": 5000, "max_aum_100m": 10000, "rate_pct": 0.08},
-            {"min_aum_100m": 10000, "max_aum_100m": None, "rate_pct": 0.05},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 10000, "rate_pct": 0.03},
-            {"min_aum_100m": 10000, "max_aum_100m": None, "rate_pct": 0.025},
-        ],
-        "fee_source": "元大投信官方 ETF 商品頁；費率級距經官方資料核對",
-        "fee_source_url": YUANTA_0050_URL,
-        "fee_verified": True,
-    },
-    "009808": {
-        "fee_type": "tiered",
-        "management_fee_method": "marginal_cumulative",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 1000, "rate_pct": 0.15},
-            {"min_aum_100m": 1000, "max_aum_100m": 5000, "rate_pct": 0.10},
-            {"min_aum_100m": 5000, "max_aum_100m": 10000, "rate_pct": 0.08},
-            {"min_aum_100m": 10000, "max_aum_100m": None, "rate_pct": 0.05},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
-        ],
-        "fee_source": "臺灣證券交易所 ETF e添富 009808 商品資料（發行投信提供、證交所審閱）",
-        "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
-        "fee_verified": True,
-    },
-    "006204": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.32},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
-        ],
-        "fee_source": "永豐投信官方 2026 年 10 月 ETF 系列基金月報",
-        "fee_source_url": "https://sitc.sinopac.com/upload/sinopac/sitcReport/upload/file/E/37.pdf",
-        "fee_verified": True,
-    },
-    "00401A": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.60},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.045},
-        ],
-        "fee_source": "摩根投信官方 00401A 基金資料表（2026-03-31）",
-        "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/literature/fact-sheet/tw00000401a1.pdf",
-        "fee_verified": True,
-    },
-    "009818": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.30},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.17},
-        ],
-        "fee_source": "臺灣證券交易所 ETF e添富 009818 商品資料（發行投信提供、證交所審閱）",
-        "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
-        "fee_verified": True,
-    },
-    "00419A": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.80}],
-        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.04}],
-        "fee_source": "施羅德投信官方 00419A 商品頁（2026-10）：經理費 0.80%、保管費 0.04%",
-        "fee_source_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
-        "fee_verified": True,
-    },
-    "00420A": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.99}],
-        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
-        "fee_source": "野村投信官方 00420A 商品頁：經理費 0.99%、保管費 0.15%",
-        "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
-        "fee_verified": True,
-    },
-    "009833": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.60}],
-        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
-        "fee_source": "野村投信官方 009833 簡式公開說明書：經理費 0.60%、保管費 0.15%",
-        "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
-        "fee_verified": True,
-    },
-    "009834": {
-        "fee_type": "tiered",
-        "management_fee_method": "aum_threshold",
-        "custody_fee_method": "aum_threshold",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.78},
-            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.68},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.12},
-            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.10},
-        ],
-        "fee_source": "貝萊德官方 009834 簡式公開說明書：經理費、保管費採總規模門檻；另列指數授權費 0.04%，不計入管理費＋保管費",
-        "fee_source_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
-        "fee_verified": True,
-    },
-    "009835": {
-        "fee_type": "tiered",
-        "management_fee_method": "aum_threshold",
-        "custody_fee_method": "aum_threshold",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.78},
-            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.68},
-        ],
-        "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.12},
-            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.10},
-        ],
-        "fee_source": "貝萊德官方 009835 商品頁：經理費、保管費依基金淨資產規模門檻計算",
-        "fee_source_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
-        "fee_verified": True,
-    },
-    "00982T": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "unknown",
-        "management_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.80},
-        ],
-        "custody_fee_tiers": [],
-        "fee_source": "臺灣證券交易所 ETF e添富 00982T 新上市 ETF 公告（發行投信提供、證交所審閱）："
-                       "管理費 0.8% 已由公告確認；保管費未見於公告（custody_fee_method=unknown）——"
-                       "2026-12-05 依『無官方證據維持 false』原則整體降級，待兆豐官網（家用 IP）補保管費",
-        "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
-        "fee_verified": False,
-    },
-    "00635U": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
-        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
-        "fee_source": "元大投信官方 00635U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
-        "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
-        "fee_verified": True,
-    },
-    "00642U": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
-        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
-        "fee_source": "元大投信官方 00642U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
-        "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
-        "fee_verified": True,
-    },
-    "00682U": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.5}],
-        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
-        "fee_source": "元大投信官方 00682U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 0.50%、保管費 0.15%（單一費率無級距）",
-        "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
-        "fee_verified": True,
-    },
-    "00693U": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
-        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
-        "fee_source": "街口投信官方 00693U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
-        "fee_source_url": "https://www.jkoam.com/etf/etf-info/34",
-        "fee_verified": True,
-    },
-    "00738U": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
-        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
-        "fee_source": "元大投信官方 00738U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
-        "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
-        "fee_verified": True,
-    },
-    "00763U": {
-        "fee_type": "fixed",
-        "management_fee_method": "fixed",
-        "custody_fee_method": "fixed",
-        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
-        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
-        "fee_source": "街口投信官方 00763U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
-        "fee_source_url": "https://www.jkoam.com/etf/etf-info/51",
-        "fee_verified": True,
-    },
-}
+import json
+import os
+
+# ── 2026-12-05 費率集中管理工程：本檔不再是費率資料的存放處 ──
+# 契約費率唯一權威來源＝data/tw-etf-fees.json（Single Source of Truth）。
+# 本檔保留：級距計算函式（marginal_cumulative／aum_threshold／fixed）與
+# compute_fee_fields() API——FEE_RULES 改為從權威 JSON 載入的相容視圖。
+FEES_SSOT = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "data", "tw-etf-fees.json")
+
+
+def _load_fee_rules():
+    """從 data/tw-etf-fees.json 載入契約費率，組成與舊版相容的 FEE_RULES 視圖。
+
+    相容鍵：fee_type／management_fee_method／custody_fee_method／
+    management_fee_tiers／custody_fee_tiers／fee_source／fee_source_url／fee_verified
+    （compute_fee_fields() 與既有呼叫端不需改動。）
+    """
+    try:
+        with open(FEES_SSOT, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    rules = {}
+    for sym, fund in (doc.get("funds") or {}).items():
+        mg = fund.get("management_fee") or {}
+        cu = fund.get("custody_fee") or {}
+        method = mg.get("method") or "unknown"
+        fee_type = ("tiered" if method in ("marginal_cumulative", "aum_threshold")
+                    else "fixed" if method == "fixed" and (mg.get("tiers") or []) else "unknown")
+        rules[sym] = {
+            "fee_type": fee_type,
+            "management_fee_method": method,
+            "custody_fee_method": cu.get("method") or "unknown",
+            "management_fee_tiers": mg.get("tiers") or [],
+            "custody_fee_tiers": cu.get("tiers") or [],
+            "fee_source": mg.get("notes") or cu.get("notes"),
+            "fee_source_url": mg.get("source_url") or cu.get("source_url"),
+            "fee_verified": bool(fund.get("fee_verified")),
+        }
+    return rules
+
+
+FEE_RULES = _load_fee_rules()
 
 
 def calculate_effective_fee(aum_100m, tiers):

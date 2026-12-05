@@ -103,8 +103,8 @@
     total_fee:      { label:'合計費率%', type:'num', sortable:true, defDir:-1, fmt:r=>{
                         if (r.total_fee==null) return '-';
                         const tag = (r.fee_verified === true || r.fee_verified === 'official') ? '（官方）'
-                                  : r.fee_verified === false ? '（未通過）'
-                                  : (r.fee_verified === 'pending' || r.fee_verified) ? '（估算·待核實）' : '';
+                                  : r.fee_verified === false ? '（未核實）'
+                                  : '';
                         return Number(r.total_fee).toFixed(2)+'%'+tag;
                       }},
     market_cap: { label:'市值(元)', type:'num', sortable:true, fmt:r=>r.market_cap!=null?r.market_cap:'-' },
@@ -1054,10 +1054,10 @@
     const etfSet = new Set(((cls && cls.etfs) || []).map(e => e.sym));
     const meta = await MKLAB.data.json('stocks').catch(() => null);
     const isEtf = r => r.security_type ? r.security_type === 'etf' : etfSet.has(String(r.sym));
-    // ETF 費率由個別規則（etf-meta.json）或 stocks.json 第三方參考值提供；未知規則不套用通用級距。
-    const em = await MKLAB.data.json('etf-meta').catch(() => null);
-    const feeMap = {};
-    ((em && em.etfs) || []).forEach(m => { feeMap[m.sym] = m; });
+    // 2026-12-05 費率集中管理：費率唯一權威＝data/tw-etf-fees.json（契約＋當期有效費率＋逐項驗證）。
+    // stocks.json 費率欄位為 MoneyDJ 時代遺留參考值（deprecated），不再作為權威來源。
+    const fd = await MKLAB.data.json('tw-etf-fees').catch(() => null);
+    const feeMap = (fd && fd.funds) || {};
     // 2026-12-02：ETF 殖利率在 etf-yield.json（yfinance trailing 12m，與 mark/screener 表格同源）
     // ——stocks.json 的 div 欄對 ETF 一律 null（BWIBBU 不含 ETF），匯出與表格顯示保持一致。
     let yieldMap = {};
@@ -1068,25 +1068,26 @@
     return {
       stock: rows.filter(r => !isEtf(r)),
       etf: rows.filter(isEtf).map(r => {
-        const f = feeMap[r.sym] || {};
+        const fund = feeMap[r.sym] || {};
         const y = yieldMap[r.sym] || {};
-        // 個別階梯規則優先於 MoneyDJ 值；其他 ETF 保留 MoneyDJ 值作交叉參考，並標示待核對。
-        const useTieredRule = f.fee_type === 'tiered';
+        const mg = fund.management_fee || {};
+        const cu = fund.custody_fee || {};
+        const eff = fund.effective_fee || {};
+        // 當期有效費率優先；無套算（AUM 缺失的級距類）時顯示契約費率；無契約→null（不誤補 0/0.03）。
         return Object.assign({}, r, {
           div: y.dividend_yield_pct != null ? y.dividend_yield_pct : r.div,
-          // 已登錄的個別階梯規則優先；其他 ETF 保留 MoneyDJ 原值供交叉參考，不再套用 0050 規則。
-          management_fee: useTieredRule ? f.management_fee : (r.management_fee != null ? r.management_fee : (f.management_fee != null ? f.management_fee : null)),
-          custody_fee: useTieredRule ? f.custody_fee : (r.custody_fee != null ? r.custody_fee : (f.custody_fee != null ? f.custody_fee : null)),
-          total_fee: useTieredRule ? f.total_fee : (r.total_fee != null ? r.total_fee : (f.total_fee != null ? f.total_fee : null)),
-          fee_type: f.fee_type || 'unknown',
-          management_fee_method: f.management_fee_method || null,
-          custody_fee_method: f.custody_fee_method || null,
-          fee_tiers: f.fee_tiers || null,
-          fee_calculation_basis_aum_100m: f.fee_calculation_basis_aum_100m != null ? f.fee_calculation_basis_aum_100m : null,
-          fee_asof: f.fee_asof || null,
-          fee_source: f.fee_source || r.management_fee_src || r.custody_fee_src || null,
-          fee_source_url: f.fee_source_url || null,
-          fee_verified: f.fee_verified || r.fee_verified || 'pending',
+          management_fee: eff.management_fee_pct != null ? eff.management_fee_pct : (mg.rate_pct != null ? mg.rate_pct : null),
+          custody_fee: eff.custody_fee_pct != null ? eff.custody_fee_pct : (cu.rate_pct != null ? cu.rate_pct : null),
+          total_fee: eff.total_fee_pct != null ? eff.total_fee_pct : null,
+          fee_type: mg.method || 'unknown',
+          management_fee_method: mg.method || null,
+          custody_fee_method: cu.method || null,
+          fee_tiers: mg.tiers || null,
+          fee_calculation_basis_aum_100m: (eff.aum_100m != null ? eff.aum_100m : null),
+          fee_asof: (eff.as_of || null),
+          fee_source: mg.source_url || cu.source_url || null,
+          fee_source_url: mg.source_url || cu.source_url || null,
+          fee_verified: fund.fee_verified === true ? true : (fund.fee_verified === false ? false : null),
         });
       }),
       asof: (meta && meta.meta && meta.meta.as_of) || '未知',

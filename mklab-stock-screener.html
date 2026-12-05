@@ -148,7 +148,7 @@
     <div class="grp" style="margin-top:12px;">
       <div class="lab">說明</div>
       <p class="muted-small-top">同一檔 ETF 可同時屬於多個類型（如 00937B 同時是債券型與…）。代碼：L 槓桿、R 反向、B 債券、C 債券外幣、T 平衡、A 主動式、D 主動債券、市值型、高股息型、主題型。已排除 U 尾期貨型。</p>
-      <p class="muted-small-top">費用率來源：MoneyDJ 逐檔實抓。合計費率標示「（估算·待核實）」＝尚未經發行商公告核實、「（官方）」＝已核實。保管費目前無可靠公開來源，暫不顯示。「—」＝MoneyDJ 亦無該檔資料（多為主動式 ETF）。</p>
+      <p class="muted-small-top">費用率來源：data/tw-etf-fees.json（唯一權威；契約費率＋依規模套算的當期有效費率，逐項標示官方驗證狀態）。「（官方）」＝經理費與保管費均經官方來源核實、「（估算·待核實）」＝第三方參考值未核實、「（未通過）」＝驗證未通過。缺值顯示「—」，不會以 0 或預設值填充。</p>
     </div>
   </div>
   <div>
@@ -529,13 +529,15 @@
 
   async function loadEtfScreener(){
     try {
-      const [meta, cls, stockDoc, holdDoc, navDoc, yieldDoc] = await Promise.all([
+      const [meta, cls, stockDoc, holdDoc, navDoc, yieldDoc, feeDoc] = await Promise.all([
         MKLAB.data.json('etf-meta'),
         MKLAB.data.json('etf-classified'),
         MKLAB.data.json('stocks').catch(()=>null),
         MKLAB.data.json('etf-holdings').catch(()=>null),
         MKLAB.data.json('etf-nav').catch(()=>null),
         MKLAB.data.json('etf-yield').catch(()=>null),
+        // 2026-12-05 費率集中管理：費率唯一權威＝data/tw-etf-fees.json
+        MKLAB.data.json('tw-etf-fees').catch(()=>null),
       ]);
       const yieldMap = (yieldDoc && yieldDoc.yields) || {};
       // 優先採用頁面內嵌的完整資料（自帶、不依賴額外請求）；沒有才用外部 JSON
@@ -551,23 +553,26 @@
         .map(m => {
           const live = priceMap[m.sym] || {};
           const navRow = (navDoc && navDoc.navs) ? navDoc.navs[m.sym] : null;
-          // 個別登錄的階梯規則（目前 0050）優先，使用其累進加權平均費率；
-          // 其他 ETF 不套用 0050 規則，缺少個別規則時才顯示 stocks.json 的 MoneyDJ 參考值。
+          // 2026-12-05 費率集中管理：費率唯一權威＝data/tw-etf-fees.json（契約＋當期有效＋逐項驗證）。
+          // stocks.json 舊費率欄位（MoneyDJ 參考值）不再作為權威來源；缺值顯示 null，不誤補 0/0.03。
           const y = yieldMap[m.sym] || {};
-          const useTieredRule = m.fee_type === 'tiered';
+          const fund = (feeDoc && feeDoc.funds && feeDoc.funds[m.sym]) || {};
+          const mg = fund.management_fee || {};
+          const cu = fund.custody_fee || {};
+          const eff = fund.effective_fee || {};
           return Object.assign({}, m, {
             price: live.price, chg: live.chg,
             div: y.dividend_yield_pct != null ? y.dividend_yield_pct : null,
             premium_discount_pct: navRow ? navRow.premium_discount_pct : null,
-            management_fee: useTieredRule ? m.management_fee : (live.management_fee != null ? live.management_fee : (m.management_fee != null ? m.management_fee : null)),
-            custody_fee: useTieredRule ? m.custody_fee : (live.custody_fee != null ? live.custody_fee : (m.custody_fee != null ? m.custody_fee : null)),
-            total_fee: useTieredRule ? m.total_fee : (live.total_fee != null ? live.total_fee : (m.total_fee != null ? m.total_fee : null)),
-            fee_verified: m.fee_verified || live.fee_verified || 'pending',
-            fee_type: m.fee_type || 'unknown',
-            fee_tiers: m.fee_tiers || null,
-            fee_asof: m.fee_asof || null,
-            fee_source: m.fee_source || null,
-            fee_source_url: m.fee_source_url || null,
+            management_fee: eff.management_fee_pct != null ? eff.management_fee_pct : (mg.rate_pct != null ? mg.rate_pct : null),
+            custody_fee: eff.custody_fee_pct != null ? eff.custody_fee_pct : (cu.rate_pct != null ? cu.rate_pct : null),
+            total_fee: eff.total_fee_pct != null ? eff.total_fee_pct : null,
+            fee_verified: fund.fee_verified === true ? true : (fund.fee_verified === false ? false : null),
+            fee_type: mg.method || 'unknown',
+            fee_tiers: mg.tiers || null,
+            fee_asof: (eff.as_of || null),
+            fee_source: mg.source_url || cu.source_url || null,
+            fee_source_url: mg.source_url || cu.source_url || null,
             categories: catMap[m.sym]
           });
         });

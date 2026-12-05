@@ -82,81 +82,97 @@ def fetch_moneydj(sym):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ETF 經理費/總管理費用全量抓取（MoneyDJ 來源）")
-    parser.add_argument("--data", default=STOCKS_JSON, help="stocks.json 路徑")
+    """2026-12-05 費率集中管理工程改版：本腳本改為「稽核報表產生器」。
+
+    - current_* 欄一律來自唯一權威 data/tw-etf-fees.json（契約/當期有效費率）
+    - MoneyDJ 抓取（fetch_moneydj）降為 --with-moneydj 選用的調查線索，
+      只寫 moneydj_* 欄與 note，永不覆寫 current_*（不得以第三方覆蓋官方費率）
+    """
+    parser = argparse.ArgumentParser(description="ETF 費率稽核報表（權威來源：data/tw-etf-fees.json）")
     parser.add_argument("--out", default=OUT_CSV, help="output CSV 路徑")
+    parser.add_argument("--fees-json", default=None, help="tw-etf-fees.json 路徑（預設 data/tw-etf-fees.json）")
+    parser.add_argument("--with-moneydj", action="store_true",
+                        help="額外抓 MoneyDJ 作調查線索（僅寫 moneydj_* 欄，不影響 current_*）")
     parser.add_argument("--limit", type=int, default=0, help="限制筆數（0=全部，測試用）")
     args = parser.parse_args()
 
-    with open(args.data, "r", encoding="utf-8") as f:
-        data = json.load(f)
+    fees_path = args.fees_json or os.path.join(ROOT, "data", "tw-etf-fees.json")
+    if not os.path.exists(fees_path):
+        raise SystemExit(f"[fetch_etf_fees] 找不到權威費率檔：{fees_path}")
+    with open(fees_path, "r", encoding="utf-8") as f:
+        doc = json.load(f)
+    funds = doc.get("funds") or {}
 
-    etfs = [r for r in data.get("stocks", []) if r.get("is_etf")]
+    stocks = {}
+    try:
+        with open(STOCKS_JSON, "r", encoding="utf-8") as f:
+            stocks = {r["sym"]: r for r in json.load(f).get("stocks", [])}
+    except (OSError, ValueError):
+        pass
+
+    syms = sorted(funds)
     if args.limit > 0:
-        etfs = etfs[:args.limit]
-    print(f"[fetch_etf_fees] 待處理 ETF: {len(etfs)} 筆")
+        syms = syms[:args.limit]
+    print(f"[fetch_etf_fees] 權威費率檔 {fees_path}｜待產生報表: {len(syms)} 筆")
 
     rows = []
-    stats = {"match": 0, "conflict": 0, "pending": 0, "error": 0}
-    for i, r in enumerate(etfs, 1):
-        sym = r["sym"]
-        cur_mgmt = r.get("management_fee")
-        cur_cust = r.get("custody_fee")
-        cur_total = r.get("total_fee")
-        mgmt, total, other, err, mgmt_raw, total_raw = fetch_moneydj(sym)
+    stats = {"official_verified": 0, "official_partial": 0, "unverified": 0, "unknown": 0}
+    for i, sym in enumerate(syms, 1):
+        fund = funds[sym] or {}
+        s = stocks.get(sym, {})
+        mg, cu, eff = fund.get("management_fee") or {}, fund.get("custody_fee") or {}, fund.get("effective_fee") or {}
+        cur_mgmt = eff.get("management_fee_pct")
+        if cur_mgmt is None:
+            cur_mgmt = mg.get("rate_pct")
+        cur_cust = eff.get("custody_fee_pct")
+        if cur_cust is None:
+            cur_cust = cu.get("rate_pct")
+        cur_total = eff.get("total_fee_pct")
 
-        status = "pending"
-        note = ""
-        if err:
-            status = "error"
-            note = err
-        elif mgmt is None and total is None:
-            status = "error"
-            note = "MoneyDJ 無費率資料（格值空/—）"
-        elif mgmt is not None and total is not None and total + 1e-9 < mgmt:
-            status = "error"
-            note = f"MoneyDJ 內部矛盾 total({total})<mgmt({mgmt})，進人工複核"
+        mg_stat, cu_stat = mg.get("verification_status"), cu.get("verification_status")
+        if mg_stat == "verified" and cu_stat == "verified":
+            status = "official_verified"
+        elif mg_stat == "verified" or cu_stat == "verified":
+            status = "official_partial"
+        elif mg_stat == "unverified" or cu_stat == "unverified":
+            status = "unverified"
         else:
-            diffs = []
-            if mgmt is not None and cur_mgmt is not None:
-                diffs.append("mgmt=match" if abs(mgmt - cur_mgmt) <= 0.005
-                             else f"mgmt=DIFF({mgmt}vs{cur_mgmt})")
-            if total is not None and cur_total is not None:
-                diffs.append("total=match" if abs(total - cur_total) <= 0.01
-                             else f"total=DIFF({total}vs{cur_total})")
-            if mgmt is None:
-                diffs.append("mgmt缺(MoneyDJ無資料)")
-            if total is None:
-                diffs.append("total缺(MoneyDJ無資料)")
-            if any("DIFF" in d for d in diffs):
-                status = "conflict"
-            elif any("match" in d for d in diffs):
-                status = "match"
-            else:
-                status = "pending"
-            note = "; ".join(diffs)
-
+            status = "unknown"
         stats[status] = stats.get(status, 0) + 1
+
+        moneydj_mgmt = moneydj_total = other = mgmt_raw = total_raw = None
+        note_parts = []
+        if mg.get("notes"):
+            note_parts.append(str(mg["notes"])[:160])
+        if cu.get("notes") and cu.get("notes") != mg.get("notes"):
+            note_parts.append("保管費：" + str(cu["notes"])[:160])
+        if args.with_moneydj:
+            try:
+                mgmt, total, other, err, mgmt_raw, total_raw = fetch_moneydj(sym)
+                moneydj_mgmt, moneydj_total = mgmt, total
+                note_parts.append(f"MoneyDJ線索：mgmt={mgmt} total={total}" + (f"（{err}）" if err else ""))
+            except Exception as ex:  # noqa: BLE001
+                note_parts.append(f"MoneyDJ線索抓取失敗：{ex}")
+            time.sleep(INTERVAL)
+
         rows.append({
             "sym": sym,
-            "name": r.get("name"),
-            "issuer": r.get("issuer"),
-            "aum_100m": r.get("net_assets_100m"),
+            "name": fund.get("name") or s.get("name"),
+            "issuer": fund.get("issuer") or s.get("issuer"),
+            "aum_100m": (fund.get("aum") or {}).get("net_assets_100m"),
             "current_mgmt": cur_mgmt,
             "current_cust": cur_cust,
             "current_total": cur_total,
-            "moneydj_mgmt": mgmt,
-            "moneydj_total": total,
+            "moneydj_mgmt": moneydj_mgmt,
+            "moneydj_total": moneydj_total,
             "moneydj_other_incl_custody": other,
             "mgmt_raw": mgmt_raw,
             "total_raw": total_raw,
             "status": status,
-            "note": note,
+            "note": "；".join(note_parts),
         })
-
-        if i % 50 == 0 or i == len(etfs):
-            print(f"  [{i}/{len(etfs)}] ...done, stats={stats}")
-        time.sleep(INTERVAL)
+        if i % 50 == 0 or i == len(syms):
+            print(f"  [{i}/{len(syms)}] ...done, stats={stats}")
 
     fieldnames = ["sym", "name", "issuer", "aum_100m", "current_mgmt", "current_cust",
                   "current_total", "moneydj_mgmt", "moneydj_total",
@@ -166,10 +182,9 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
 
-    print(f"\n[fetch_etf_fees] ✅ 輸出 CSV: {args.out}（{len(rows)} 筆）")
-    print(f"  狀態統計: {stats}")
-    return 0
+    print(f"\n[fetch_etf_fees] ✅ 輸出稽核報表 CSV: {args.out}（{len(rows)} 筆；權威來源 tw-etf-fees.json）")
+    print(f"  驗證狀態統計: {stats}")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
