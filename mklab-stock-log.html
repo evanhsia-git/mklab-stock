@@ -35,10 +35,10 @@
   <h2>📋 開發日誌（除錯記憶 × 待辦 × Handoff）</h2>
   <p class="text-muted">只保留未來開發會用到的東西：踩過的坑、必須注意的事件、未完成／待開發清單、接手指引。歷史版本演進紀錄已移除（詳 git log）。</p>
   <div class="kv"><span>專案狀態</span><b>生產部署中（main → GitHub Pages）</b></div>
-  <div class="kv"><span>測試／閘門</span><b>test_known_errors 189 項＋qa_gate（排程 job 內建全套）</b></div>
-  <div class="kv"><span>ETF 官方持股覆蓋</span><b>146/365 檔（40%）官方直出</b></div>
+  <div class="kv"><span>測試／閘門</span><b>test_known_errors 231 項＋qa_gate 契約 70 項（排程 job 內建全套）</b></div>
+  <div class="kv"><span>ETF 官方持股覆蓋</span><b>365/370 檔收錄（98.65%）；官方/PCF 直出 157 檔（43%），CMoney/YFinance 備援 208</b></div>
   <div class="kv"><span>資料同步日</span><b id="logSyncDate">載入中…</b></div>
-  <div class="kv"><span>本頁整理日</span><b>2026-11-28</b></div>
+  <div class="kv"><span>本頁整理日</span><b>2026-12-05</b></div>
 </div>
 
 <div class="card">
@@ -71,11 +71,11 @@
   <div class="table-wrap"><table>
     <thead><tr><th>資料檔</th><th>覆蓋</th><th>說明</th></tr></thead>
     <tbody>
-      <tr><td>etf-meta</td><td>368 檔，費率 368/368（100%）</td><td>經理費/保管費/合計</td></tr>
-      <tr><td>etf-holdings</td><td>365 檔（含 supplement）</td><td>官方/PCF 混合；40% 官方直出</td></tr>
-      <tr><td>etf-nav</td><td>365 檔＋月歷史</td><td>折溢價計算源</td></tr>
+      <tr><td>etf-meta</td><td>370/370（100%）；費率官方驗證 20 檔＋00982T 部分驗證</td><td>經理費/保管費/合計＋provenance</td></tr>
+      <tr><td>etf-holdings</td><td>365/370（98.65%）</td><td>官方/PCF 混合；00989A 63 筆、00401A 55 筆、006204 277 筆官方入庫</td></tr>
+      <tr><td>etf-nav</td><td>369/370（99.73%）＋月歷史</td><td>折溢價計算源（0053 停牌保留）</td></tr>
       <tr><td>holdings 歷史快照</td><td>4 個月度快照</td><td>換股比對用</td></tr>
-      <tr><td>etf-fees.csv</td><td>359 筆費率比較</td><td>fee_verified=pending</td></tr>
+      <tr><td>etf-fees.csv</td><td>370 列（official_verified 20／official_partial 1／unverified 349）</td><td>稽核報表（權威＝tw-etf-fees.json 規劃中）</td></tr>
     </tbody>
   </table></div>
   <h3>美股／全球</h3>
@@ -93,6 +93,27 @@
 </div>
 
 <div class="card">
+  <h2>🧪 Validator/Schema/QA 盤點（2026-12-05，方案 A＋ 定案）</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>檔案（repo 相對路徑）</th><th>用途</th><th>阻擋</th></tr></thead>
+    <tbody>
+      <tr><td>skills/qa-gate/qa_gate.py</td><td>總閘門：執行期約 70 檢查（Data/HTML/CSS/JS/Python/JSON/CI/Visual/Links/Chart）</td><td>★ exit 1 擋推送/合併</td></tr>
+      <tr><td>scripts/ci_qa_verdict.py</td><td>契約註冊表：expected=70／required 12／條件式 3 登記制／floor=67 漏跑即擋</td><td>★</td></tr>
+      <tr><td>skills/data/data_rules.py</td><td>共用規則庫 validate_snapshot()：38 條（21 ERROR/17 WARNING）</td><td>ERROR 阻擋</td></tr>
+      <tr><td>skills/data/schema_validator.py＋data/schema/（6 份）</td><td>自研 JSON Schema 引擎＋stocks/industry/master/manifest/price/valuation</td><td>隨閘門</td></tr>
+      <tr><td>skills/data/sanitize_snapshot.py</td><td>確定性清洗（冪等、不猜測填值）</td><td>✗</td></tr>
+      <tr><td>scripts/database_audit.py</td><td>coverage 23 blocks＋gaps 產生器</td><td>報告性</td></tr>
+      <tr><td>scripts/quality_sentinel.py</td><td>本機看門狗（cron 22:00，執行 ~/.hermes/scripts 副本）</td><td>自癒前強制 QA</td></tr>
+      <tr><td>scripts/verify_pcf_nav.py</td><td>PCF NAV 第二源核對（差異&gt;1% 警示）</td><td>✗（設計如此）</td></tr>
+      <tr><td>scripts/update_state.py</td><td>due-gate 狀態機（check/record）</td><td>分流</td></tr>
+      <tr><td>skills/html-health/check_html_health.py</td><td>部署前 HTML 健康（qa_gate 引用）</td><td>隨閘門</td></tr>
+      <tr><td>scripts/ci_commit_push.sh</td><td>推送防呆（白名單 fail-closed）</td><td>★</td></tr>
+      <tr><td>scripts/lkg_manager.py</td><td>LKG 管理（lkg-promote.yml）</td><td>間接</td></tr>
+    </tbody>
+  </table></div>
+  <p class="text-muted">三層防線：寫入時自檢（fetchers/append_prices→schema_validator）→ 閘門（qa_gate；daily-update 5 處 --gate）→ 獨立第二線（quality_sentinel 22:00＋hermes 看門狗）→ 回歸 tests/ 22 檔。JS 前端零驗證（單向信任後端）。共用清單＝scope_rules（U 尾 allowlist＋新鮮度門檻登記表）。<b>不建統一 Engine</b>；ETF B 方案（tw-etf-meta/data-status）直接重用 data/schema/＋validate_snapshot 模式。</p>
+  <p class="text-muted">A＋ 定點小修（12-05 完成，commit f545426c）：①哨兵副本同步自動化——實錘副本曾落後主檔 10 天，新增 scripts/sync_quality_sentinel.sh＋cronjob 21:55（靜默=正常/失敗告警）②新鮮度門檻常數化（TWSE_T_MINUS_1_GAP_DAYS=1、SENTINEL_ALERT_WORKDAYS=3）＋門檻登記表 ③tmp/p3b2a_*.py 等一次性腳本清理。</p>
+
   <h2>🐞 除錯記憶（踩過的坑，改程式前先看這）</h2>
   <h3>資料來源端</h3>
   <ul>
