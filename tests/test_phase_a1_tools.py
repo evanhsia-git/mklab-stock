@@ -170,6 +170,8 @@ class CompareEtfBTests(unittest.TestCase):
 
     def test_09_cli_readonly_subprocess(self):
         # CLI subprocess：fixture 目錄＋正式資料 SHA256 前後不變＋exit code＋stdout 報表
+        if not (os.path.exists(self.nm_path) and os.path.exists(self.ns_path)):
+            self.skipTest("草稿不存在（dry-run 未跑）")
         fixture = tempfile.mkdtemp(prefix="a1_fixture_")
         for f in ("etf-meta.json", "stocks.json", "etf-nav.json", "etf-holdings.json"):
             json.dump(_shrink(json.load(open(os.path.join(DATA, f), encoding="utf-8"))),

@@ -37,6 +37,11 @@ def _j(path):
         return json.load(f)
 
 
+def _load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def atomic_write_json(path, doc, validate=None):
     """原子寫入 JSON（2026-12-05 Phase A1 安全補強，尚未啟用於正式寫入）：
     1. 同目錄暫存檔（mkstemp，確保與目標同檔案系統→rename 原子性）
@@ -289,12 +294,170 @@ def validate_doc(doc, schema_name="tw-etf-b.schema.json"):
     return sv.validate(doc, schema)
 
 
+U6 = ["00635U", "00642U", "00682U", "00693U", "00738U", "00763U"]
+
+
+def qa_contract_failures(meta, status, old_meta, old_nav, old_h, ssot_funds):
+    """12 項 QA Contracts（Phase A2，條件式登記期：寫入閘門內運行）。"""
+    f = []
+    funds = meta.get("funds") or {}
+    sf = status.get("funds") or {}
+    # TW_B_SET_CONSISTENCY：代碼三集合一致（370）
+    om_syms = {e.get("sym") for e in old_meta.get("etfs", [])}
+    if set(funds) != om_syms:
+        f.append(f"TW_B_SET_CONSISTENCY: meta 集合 {len(funds)}≠舊 {len(om_syms)}")
+    if set(sf) != set(funds):
+        f.append("TW_B_SET_CONSISTENCY: status 集合與 meta 不一致")
+    # TW_B_U6_PRESENT
+    miss = [s for s in U6 if s not in funds]
+    if miss:
+        f.append(f"TW_B_U6_PRESENT: 缺 {miss}")
+    # TW_B_0050_TIERS
+    t = ((funds.get("0050") or {}).get("management_fee") or {}).get("tiers") or []
+    if funds.get("0050") and len(t) < 4:
+        f.append(f"TW_B_0050_TIERS: 0050 階梯僅 {len(t)} 段")
+    # TW_B_FEE_EVIDENCE（schema if/then 等價）：verified⟹https 來源+非 null 日期+tiers
+    for s, fd in funds.items():
+        for w in ("management_fee", "custody_fee"):
+            c = fd.get(w) or {}
+            if c.get("verification_status") == "verified":
+                if not (str(c.get("source_url") or "").startswith("https://")
+                        and c.get("verified_at") and c.get("tiers")):
+                    f.append(f"TW_B_FEE_EVIDENCE: {s}.{w} verified 證據不全")
+    # TW_B_FEE_SEMANTICS：fee_verified⟺雙組件 verified
+    for s, fd in funds.items():
+        both = all((fd.get(w) or {}).get("verification_status") == "verified"
+                   for w in ("management_fee", "custody_fee"))
+        if bool(fd.get("fee_verified")) != both:
+            f.append(f"TW_B_FEE_SEMANTICS: {s} fee_verified 與組件狀態不一致")
+    # TW_B_NO_ZERO_FILL：NAV/費率 0 不得出現（缺值=null）
+    for s, fd in sf.items():
+        nv = (fd.get("nav") or {}).get("nav")
+        if nv == 0:
+            f.append(f"TW_B_NO_ZERO_FILL: {s} NAV=0")
+    for s, fd in funds.items():
+        for w in ("management_fee", "custody_fee"):
+            if (fd.get(w) or {}).get("rate_pct") == 0:
+                f.append(f"TW_B_NO_ZERO_FILL: {s}.{w} rate_pct=0")
+    # TW_B_HOLDINGS_NA：172 檔空值群不得被虛構成有資料/誤判 complete=true
+    holds = old_h.get("holdings") or {}
+    for s, fd in sf.items():
+        oh = holds.get(s) or {}
+        if not oh.get("asof"):
+            h = fd.get("holdings") or {}
+            if h.get("complete") is True or h.get("asof") is not None:
+                f.append(f"TW_B_HOLDINGS_NA: {s} 舊 holdings 無日期卻被標記有資料")
+    # TW_B_JSON_PARSE／TW_B_META_EXISTS／TW_B_STATUS_EXISTS／TW_B_DUP_KEY／TW_B_SCHEMA：
+    #   由 safe_publish 流程（load_strict 解析層＋validate_doc＋原子寫後重讀）承擔
+    return f
+
+
+def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
+    """八步安全發布（Phase A2）：草稿→Schema→契約→compare→MUST_ZERO=0→原子寫→
+    寫後重驗。雙檔一致性：發布前快照原檔 bytes；第二檔失敗→回復第一檔並重驗；
+    回復失敗→立即報錯（禁止 push 由呼叫端 job 失敗保證）。"""
+    od = old_dir or os.path.join(ROOT, "data")
+    out = out_dir or os.path.join(ROOT, "data")
+    report = {"steps": [], "ok": False}
+    # ①草稿（隔離）
+    meta_doc = _j(os.path.join(od, "etf-meta.json"))
+    stocks_doc = _j(os.path.join(od, "stocks.json"))
+    nav_doc = _j(os.path.join(od, "etf-nav.json"))
+    hold_doc = _j(os.path.join(od, "etf-holdings.json"))
+    gaps_doc = _j(os.path.join(od, "gaps.json"))
+    fee_ssot = _load_fee_ssot(ssot_path or "data/tw-etf-fees.json")
+    meta, unmapped = build_meta(meta_doc, fee_ssot)
+    status = build_status(stocks_doc, nav_doc, hold_doc, gaps_doc)
+    report["steps"].append("①草稿完成")
+    # ②Schema
+    for n, doc in (("meta", meta), ("status", status)):
+        errs = validate_doc(doc)
+        if errs:
+            raise SystemExit(f"❌ safe_publish ②Schema 驗證失敗（{n}）: {str(errs[:3])[:300]}")
+    report["steps"].append("②Schema 0 錯")
+    # ③QA Contracts
+    qa = qa_contract_failures(meta, status, meta_doc, nav_doc, hold_doc, fee_ssot)
+    if qa:
+        raise SystemExit(f"❌ safe_publish ③QA Contracts 失敗: {qa}")
+    report["steps"].append("③QA Contracts 12 項通過")
+    # ④⑤compare MUST_ZERO
+    import compare_etf_b as cb
+    diffs, nc, stats = cb.compare(meta_doc, stocks_doc, nav_doc, hold_doc, meta, status,
+                                  ssot=fee_ssot)
+    if diffs:
+        raise SystemExit(f"❌ safe_publish ⑤compare MUST_ZERO≠0（{len(diffs)} 項）: {diffs[:3]}")
+    report["steps"].append(f"④⑤compare MUST_ZERO=0（stats={stats}）")
+    # ⑥原子寫（雙檔一致性：快照→第一檔→第二檔；第二檔失敗→回復第一檔）
+    mp, sp = os.path.join(out, "tw-etf-meta.json"), os.path.join(out, "tw-etf-data-status.json")
+    snap = {}
+    for p in (mp, sp):
+        if os.path.exists(p):
+            with open(p, "rb") as fh:
+                snap[p] = fh.read()
+    import hashlib
+    def _sha_bytes(b):
+        return hashlib.sha256(b).hexdigest()
+    try:
+        atomic_write_json(mp, meta, validate=validate_doc)
+        try:
+            atomic_write_json(sp, status, validate=validate_doc)
+        except BaseException as e2:
+            # 第二檔失敗 → 回復第一檔
+            if mp in snap:
+                with open(mp, "wb") as fh:
+                    fh.write(snap[mp])
+                if _sha_bytes(open(mp, "rb").read()) != _sha_bytes(snap[mp]):
+                    raise SystemExit("❌❌ safe_publish 回復第一檔失敗（SHA 不符）——禁止 push，請人工處理")
+                e3 = validate_doc(_load(os.path.relpath(mp, ROOT)))
+                if e3:
+                    raise SystemExit(f"❌❌ safe_publish 回復後 Schema 驗證失敗——禁止 push: {e3[:2]}")
+            else:
+                os.remove(mp)  # 第一檔本為新增：失敗即移除，回到「不存在」狀態
+            raise SystemExit(f"❌ safe_publish 第二檔（status）發布失敗，第一檔已回復並重驗: {e2}")
+    except SystemExit:
+        raise
+    report["steps"].append("⑥雙檔原子發布完成（含回復保護）")
+    # ⑦寫後重讀重驗
+    m2 = _load(os.path.relpath(mp, ROOT))
+    s2 = _load(os.path.relpath(sp, ROOT))
+    for n, doc in (("meta", m2), ("status", s2)):
+        errs = validate_doc(doc)
+        if errs:
+            raise SystemExit(f"❌ safe_publish ⑦寫後 Schema 驗證失敗（{n}）: {errs[:2]}")
+    if len(m2["funds"]) != 370 or set(m2["funds"]) != set(meta["funds"]):
+        raise SystemExit("❌ safe_publish ⑦寫後集合≠370")
+    miss = [s for s in U6 if s not in m2["funds"]]
+    if miss:
+        raise SystemExit(f"❌ safe_publish ⑦寫後 U6 缺失: {miss}")
+    if len(((m2["funds"]["0050"]).get("management_fee") or {}).get("tiers") or []) < 4:
+        raise SystemExit("❌ safe_publish ⑦寫後 0050 階梯不足")
+    vcount = sum(1 for f in m2["funds"].values() for w in ("management_fee", "custody_fee")
+                 if f[w]["verification_status"] == "verified")
+    if vcount != 41:
+        raise SystemExit(f"❌ safe_publish ⑦寫後 verified 組件 {vcount}≠41")
+    if m2 != meta or s2 != status:
+        raise SystemExit("❌ safe_publish ⑦寫後內容與草稿不一致")
+    report["steps"].append("⑦寫後重驗通過（Schema/370/U6/0050/41 verified/內容==草稿）")
+    report["ok"] = True
+    return report
+
+
 def main():
     ap = argparse.ArgumentParser(description="ETF B 方案建置/ dry-run 草稿")
     ap.add_argument("--dry-run", action="store_true", default=True)
     ap.add_argument("--draft-dir", default=None, help="產出草稿 JSON 目錄")
     ap.add_argument("--write-data", action="store_true", help="正式寫入 data/（未授權前禁用）")
+    ap.add_argument("--safe-write", action="store_true",
+                    help="八步安全發布：草稿→Schema→契約→compare MUST_ZERO=0→原子寫→寫後重驗（Phase A2）")
     args = ap.parse_args()
+    if args.safe_write:
+        rep = safe_publish()
+        print("== safe_publish 報告 ==")
+        for s in rep["steps"]:
+            print("  ✓", s)
+        print("✅ 八步全部通過，正式兩檔已發布")
+        return
+
 
     meta_doc = _j("data/etf-meta.json")
     stocks_doc = _j("data/stocks.json")
