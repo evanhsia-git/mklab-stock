@@ -1,0 +1,12 @@
+{
+ "target": "2026-12-04",
+ "tpex_etf_backfilled": 117,
+ "kline_added": 117,
+ "stocks_updated_tpex": 117,
+ "twse_volume_fixed": 1306,
+ "twse_ohlc_fixed": 0,
+ "no_trade_kept": [
+  "00870B"
+ ],
+ "performed_at": "2026-12-05T10:54:44+08:00"
+}
