@@ -37,6 +37,32 @@ def _j(path):
         return json.load(f)
 
 
+def atomic_write_json(path, doc, validate=None):
+    """原子寫入 JSON（2026-12-05 Phase A1 安全補強，尚未啟用於正式寫入）：
+    1. 同目錄暫存檔（mkstemp，確保與目標同檔案系統→rename 原子性）
+    2. validate(doc) 非空 → 拒絕替換（原檔完整保留，暫存清除）
+    3. os.replace 原子替換（POSIX 同檔案系統原子；Windows os.replace 亦為原子語義）
+    失敗任一點：原檔不動、無殘留暫存。"""
+    d = os.path.dirname(os.path.abspath(path)) or "."
+    os.makedirs(d, exist_ok=True)
+    import tempfile
+    fd, tmp = tempfile.mkstemp(prefix=".tmp_etfb_", suffix=".json", dir=d)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, indent=1)
+            f.flush()
+            os.fsync(f.fileno())
+        if validate is not None:
+            errs = validate(doc)
+            if errs:
+                raise ValueError(f"原子寫入 Schema 驗證未過，拒絕替換: {str(errs[:3])[:300]}")
+        os.replace(tmp, path)  # 原子替換（同檔案系統）
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
 def _clean(v):
     """空值語義正規化：空字串→None（B 方案規範：null＝未知，禁止空字串髒值）。
     這是映射表的「轉換規則」，不改變任何真實值語義。"""
