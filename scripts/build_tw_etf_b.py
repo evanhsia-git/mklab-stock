@@ -352,10 +352,57 @@ def qa_contract_failures(meta, status, old_meta, old_nav, old_h, ssot_funds):
     return f
 
 
+def _atomic_bytes(path, data):
+    """原子還原 bytes（暫存檔+fsync+os.replace；不用普通 open('wb') 覆蓋正式檔）。"""
+    d = os.path.dirname(os.path.abspath(path)) or "."
+    os.makedirs(d, exist_ok=True)
+    import tempfile
+    fd, tmp = tempfile.mkstemp(prefix=".tmp_etfb_r_", dir=d)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
+def _restore_targets(snap):
+    """還原兩份正式檔至發布前狀態（存在→原始 bytes+SHA+Schema 驗證；不存在→移除）。
+    回復失敗→SystemExit 明確報錯（呼叫端 job 失敗→禁止後續 QA/Push）。"""
+    import hashlib
+    errs = []
+    for p, old in snap.items():
+        try:
+            if old["exists"]:
+                _atomic_bytes(p, old["bytes"])
+                got = hashlib.sha256(open(p, "rb").read()).hexdigest()
+                if got != old["sha"]:
+                    errs.append(f"{os.path.basename(p)} SHA 還原不符")
+                doc = json.load(open(p, encoding="utf-8"))
+                se = validate_doc(doc)
+                if se:
+                    errs.append(f"{os.path.basename(p)} Schema 驗證失敗: {str(se[:1])[:120]}")
+            else:
+                if os.path.exists(p):
+                    os.remove(p)
+                if os.path.exists(p):
+                    errs.append(f"{os.path.basename(p)} 移除失敗")
+        except BaseException as e:  # noqa: BLE001
+            errs.append(f"{os.path.basename(p)}: {type(e).__name__}: {e}")
+    if errs:
+        raise SystemExit(f"❌❌ safe_publish 回復程序失敗——禁止後續 QA/Push，請人工處理: {errs}")
+
+
 def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
     """八步安全發布（Phase A2）：草稿→Schema→契約→compare→MUST_ZERO=0→原子寫→
-    寫後重驗。雙檔一致性：發布前快照原檔 bytes；第二檔失敗→回復第一檔並重驗；
-    回復失敗→立即報錯（禁止 push 由呼叫端 job 失敗保證）。"""
+    寫後重驗。雙檔一致性：發布前快照（bytes+SHA+exists）；⑥發布失敗或⑦寫後重驗失敗
+    →還原兩檔至原始狀態（含「原本不存在→不存在」）→還原後重驗 SHA/存在/Schema；
+    還原失敗→明確報錯禁止 QA/Push。程序被強制終止時：Actions fail-closed（step 失敗
+    →job 終止→push step 不執行；runner 工作目錄為一次性，本地半套不持久）——見報告。"""
     od = old_dir or os.path.join(ROOT, "data")
     out = out_dir or os.path.join(ROOT, "data")
     report = {"steps": [], "ok": False}
@@ -387,56 +434,44 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
     if diffs:
         raise SystemExit(f"❌ safe_publish ⑤compare MUST_ZERO≠0（{len(diffs)} 項）: {diffs[:3]}")
     report["steps"].append(f"④⑤compare MUST_ZERO=0（stats={stats}）")
-    # ⑥原子寫（雙檔一致性：快照→第一檔→第二檔；第二檔失敗→回復第一檔）
+    # ⑥原子寫（快照→第一檔→第二檔；任何失敗→還原兩檔至原始狀態）
     mp, sp = os.path.join(out, "tw-etf-meta.json"), os.path.join(out, "tw-etf-data-status.json")
+    import hashlib
     snap = {}
     for p in (mp, sp):
-        if os.path.exists(p):
-            with open(p, "rb") as fh:
-                snap[p] = fh.read()
-    import hashlib
-    def _sha_bytes(b):
-        return hashlib.sha256(b).hexdigest()
+        ex = os.path.exists(p)
+        b = open(p, "rb").read() if ex else None
+        snap[p] = {"exists": ex, "bytes": b,
+                   "sha": hashlib.sha256(b).hexdigest() if ex else None}
     try:
         atomic_write_json(mp, meta, validate=validate_doc)
-        try:
-            atomic_write_json(sp, status, validate=validate_doc)
-        except BaseException as e2:
-            # 第二檔失敗 → 回復第一檔
-            if mp in snap:
-                with open(mp, "wb") as fh:
-                    fh.write(snap[mp])
-                if _sha_bytes(open(mp, "rb").read()) != _sha_bytes(snap[mp]):
-                    raise SystemExit("❌❌ safe_publish 回復第一檔失敗（SHA 不符）——禁止 push，請人工處理")
-                e3 = validate_doc(_load(os.path.relpath(mp, ROOT)))
-                if e3:
-                    raise SystemExit(f"❌❌ safe_publish 回復後 Schema 驗證失敗——禁止 push: {e3[:2]}")
-            else:
-                os.remove(mp)  # 第一檔本為新增：失敗即移除，回到「不存在」狀態
-            raise SystemExit(f"❌ safe_publish 第二檔（status）發布失敗，第一檔已回復並重驗: {e2}")
+        atomic_write_json(sp, status, validate=validate_doc)
+        report["steps"].append("⑥雙檔原子發布完成")
+        # ⑦寫後重讀重驗（從磁碟；任何失敗→還原）
+        m2 = _load(os.path.relpath(mp, ROOT))
+        s2 = _load(os.path.relpath(sp, ROOT))
+        for n, doc in (("meta", m2), ("status", s2)):
+            errs = validate_doc(doc)
+            if errs:
+                raise ValueError(f"⑦寫後 Schema 驗證失敗（{n}）: {str(errs[:2])[:200]}")
+        if len(m2["funds"]) != 370 or set(m2["funds"]) != set(meta["funds"]):
+            raise ValueError("⑦寫後集合≠370")
+        miss = [s for s in U6 if s not in m2["funds"]]
+        if miss:
+            raise ValueError(f"⑦寫後 U6 缺失: {miss}")
+        if len(((m2["funds"]["0050"]).get("management_fee") or {}).get("tiers") or []) < 4:
+            raise ValueError("⑦寫後 0050 階梯不足")
+        vcount = sum(1 for f in m2["funds"].values() for w in ("management_fee", "custody_fee")
+                     if f[w]["verification_status"] == "verified")
+        if vcount != 41:
+            raise ValueError(f"⑦寫後 verified 組件 {vcount}≠41")
+        if m2 != meta or s2 != status:
+            raise ValueError("⑦寫後內容與草稿不一致")
     except SystemExit:
-        raise
-    report["steps"].append("⑥雙檔原子發布完成（含回復保護）")
-    # ⑦寫後重讀重驗
-    m2 = _load(os.path.relpath(mp, ROOT))
-    s2 = _load(os.path.relpath(sp, ROOT))
-    for n, doc in (("meta", m2), ("status", s2)):
-        errs = validate_doc(doc)
-        if errs:
-            raise SystemExit(f"❌ safe_publish ⑦寫後 Schema 驗證失敗（{n}）: {errs[:2]}")
-    if len(m2["funds"]) != 370 or set(m2["funds"]) != set(meta["funds"]):
-        raise SystemExit("❌ safe_publish ⑦寫後集合≠370")
-    miss = [s for s in U6 if s not in m2["funds"]]
-    if miss:
-        raise SystemExit(f"❌ safe_publish ⑦寫後 U6 缺失: {miss}")
-    if len(((m2["funds"]["0050"]).get("management_fee") or {}).get("tiers") or []) < 4:
-        raise SystemExit("❌ safe_publish ⑦寫後 0050 階梯不足")
-    vcount = sum(1 for f in m2["funds"].values() for w in ("management_fee", "custody_fee")
-                 if f[w]["verification_status"] == "verified")
-    if vcount != 41:
-        raise SystemExit(f"❌ safe_publish ⑦寫後 verified 組件 {vcount}≠41")
-    if m2 != meta or s2 != status:
-        raise SystemExit("❌ safe_publish ⑦寫後內容與草稿不一致")
+        raise  # 回復程序失敗已在 _restore_targets 內報錯——最終狀態即失敗
+    except BaseException as e:  # noqa: BLE001  # 發布失敗／寫後重驗失敗／程序例外→完整還原
+        _restore_targets(snap)
+        raise SystemExit(f"❌ safe_publish 失敗，兩檔已還原至發布前狀態（SHA/Schema 已驗）: {e}")
     report["steps"].append("⑦寫後重驗通過（Schema/370/U6/0050/41 verified/內容==草稿）")
     report["ok"] = True
     return report

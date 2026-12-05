@@ -44,16 +44,21 @@ class CompareEtfBTests(unittest.TestCase):
         cls.old_nav = json.load(open(os.path.join(DATA, "etf-nav.json"), encoding="utf-8"))
         cls.old_h = json.load(open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8"))
         cls.ssot = json.load(open(os.path.join(DATA, "tw-etf-fees.json"), encoding="utf-8")).get("funds", {})
-        cls.draft = os.path.join(ROOT, "tmp", "etf_b_draft")
-        cls.nm_path = os.path.join(cls.draft, "tw-etf-meta.json")
-        cls.ns_path = os.path.join(cls.draft, "tw-etf-data-status.json")
+        cls.gaps = json.load(open(os.path.join(DATA, "gaps.json"), encoding="utf-8"))
+        # 草稿自產（測試獨立性）：不依賴工作樹既有 tmp/etf_b_draft
+        import build_tw_etf_b as B2
+        cls._draft_dir = tempfile.mkdtemp(prefix="a1_draft_")
+        meta_b, _ = B2.build_meta(cls.old_meta, B2._load_fee_ssot())
+        status_b = B2.build_status(cls.old_stocks, cls.old_nav, cls.old_h, cls.gaps)
+        cls.nm_path = os.path.join(cls._draft_dir, "tw-etf-meta.json")
+        cls.ns_path = os.path.join(cls._draft_dir, "tw-etf-data-status.json")
+        json.dump(meta_b, open(cls.nm_path, "w", encoding="utf-8"), ensure_ascii=False)
+        json.dump(status_b, open(cls.ns_path, "w", encoding="utf-8"), ensure_ascii=False)
 
     def _compare(self, nm, ns):
         return cb.compare(self.old_meta, self.old_stocks, self.old_nav, self.old_h, nm, ns, self.ssot)
 
     def test_01_real_370_vs_draft(self):
-        if not os.path.exists(self.nm_path):
-            self.skipTest("草稿不存在")
         nm = json.load(open(self.nm_path, encoding="utf-8"))
         ns = json.load(open(self.ns_path, encoding="utf-8"))
         diffs, nc, stats = self._compare(nm, ns)
@@ -170,8 +175,6 @@ class CompareEtfBTests(unittest.TestCase):
 
     def test_09_cli_readonly_subprocess(self):
         # CLI subprocess：fixture 目錄＋正式資料 SHA256 前後不變＋exit code＋stdout 報表
-        if not (os.path.exists(self.nm_path) and os.path.exists(self.ns_path)):
-            self.skipTest("草稿不存在（dry-run 未跑）")
         fixture = tempfile.mkdtemp(prefix="a1_fixture_")
         for f in ("etf-meta.json", "stocks.json", "etf-nav.json", "etf-holdings.json"):
             json.dump(_shrink(json.load(open(os.path.join(DATA, f), encoding="utf-8"))),

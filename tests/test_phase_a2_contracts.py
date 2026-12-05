@@ -114,8 +114,19 @@ class SafePublishTests(unittest.TestCase):
         self.assertEqual(len(s["funds"]), 370)
         self.assertEqual(len(m["funds"]["0050"]["management_fee"]["tiers"]), 4)
 
-    def test_02_second_file_fail_restores_first(self):
-        # 模擬第二檔發布失敗：mock 原子寫——data-status 丟 OSError，meta 正常
+    def _sha(self, p):
+        import hashlib
+        return hashlib.sha256(open(p, "rb").read()).hexdigest()
+
+    def _valid_prior(self):
+        """產生符合 Schema 的有效舊版兩檔（首次成功發布的產物），回傳 (sha_m, sha_s)。"""
+        rep = self._sp()
+        self.assertTrue(rep["ok"])
+        mp, sp = (os.path.join(self.out, f) for f in ("tw-etf-meta.json", "tw-etf-data-status.json"))
+        return self._sha(mp), self._sha(sp)
+
+    def test_02_second_file_fail_restores_both_nonexistent(self):
+        # 原始兩檔均不存在：第二檔發布失敗 → 兩檔恢復「不存在」
         real = B.atomic_write_json
         def flaky(path, doc, validate=None):
             if path.endswith("tw-etf-data-status.json"):
@@ -127,15 +138,13 @@ class SafePublishTests(unittest.TestCase):
                 self._sp()
         finally:
             B.atomic_write_json = real
-        self.assertFalse(os.path.exists(os.path.join(self.out, "tw-etf-meta.json")),
-                         "第一檔須回復（本例原為新增→移除）")
+        for f in ("tw-etf-meta.json", "tw-etf-data-status.json"):
+            self.assertFalse(os.path.exists(os.path.join(self.out, f)), f"{f} 須恢復不存在")
 
-    def test_03_restore_existing_first_file(self):
-        # 第一檔已有舊版 → 第二檔失敗時第一檔應回復為舊版內容
-        old_meta = {"schema_version": 1, "doc_type": "meta", "market": "TW", "currency": "TWD",
-                    "updated_at": "2000-01-01", "funds": {}}
-        mp = os.path.join(self.out, "tw-etf-meta.json")
-        json.dump(old_meta, open(mp, "w", encoding="utf-8"))
+    def test_03_second_file_fail_restores_valid_prior_bytes(self):
+        # 原始兩檔為符合 Schema 的有效舊版：第二檔失敗 → 兩檔恢復原始 bytes（SHA 一致）＋Schema 通過
+        sha_m, sha_s = self._valid_prior()
+        mp, sp = (os.path.join(self.out, f) for f in ("tw-etf-meta.json", "tw-etf-data-status.json"))
         real = B.atomic_write_json
         def flaky(path, doc, validate=None):
             if path.endswith("tw-etf-data-status.json"):
@@ -147,7 +156,99 @@ class SafePublishTests(unittest.TestCase):
                 self._sp()
         finally:
             B.atomic_write_json = real
-        self.assertEqual(json.load(open(mp, encoding="utf-8")), old_meta, "第一檔回復為原始內容")
+        self.assertTrue(os.path.exists(mp) and os.path.exists(sp))
+        self.assertEqual(self._sha(mp), sha_m, "meta 須恢復原始 bytes")
+        self.assertEqual(self._sha(sp), sha_s, "status 須恢復原始 bytes")
+        self.assertEqual(B.validate_doc(json.load(open(mp, encoding="utf-8"))), [])
+        self.assertEqual(B.validate_doc(json.load(open(sp, encoding="utf-8"))), [])
+
+    def test_07_post_validate_meta_fail_restores_both(self):
+        # 兩檔發布成功、第一檔寫後驗證失敗（mock 重讀內容不符）→ 兩檔完整回復
+        sha_m, sha_s = self._valid_prior()
+        mp, sp = (os.path.join(self.out, f) for f in ("tw-etf-meta.json", "tw-etf-data-status.json"))
+        real = B._load
+        calls = {"n": 0}
+        def flaky_load(path):
+            calls["n"] += 1
+            doc = real(path)
+            if calls["n"] == 1:  # 第一次＝meta 重讀 → 給不一致內容
+                doc = dict(doc)
+                doc["funds"] = dict(doc["funds"])
+                doc["funds"]["0050"] = dict(doc["funds"]["0050"])
+                doc["funds"]["0050"]["identification"] = dict(doc["funds"]["0050"]["identification"])
+                doc["funds"]["0050"]["identification"]["name"] = "被竄改"
+            return doc
+        B._load = flaky_load
+        try:
+            with self.assertRaises(SystemExit):
+                self._sp()
+        finally:
+            B._load = real
+        self.assertEqual(self._sha(mp), sha_m)
+        self.assertEqual(self._sha(sp), sha_s)
+
+    def test_08_post_validate_status_fail_restores_both(self):
+        # 兩檔發布成功、第二檔寫後驗證失敗 → 兩檔完整回復
+        sha_m, sha_s = self._valid_prior()
+        mp, sp = (os.path.join(self.out, f) for f in ("tw-etf-meta.json", "tw-etf-data-status.json"))
+        real = B._load
+        calls = {"n": 0}
+        def flaky_load(path):
+            calls["n"] += 1
+            doc = real(path)
+            if calls["n"] == 2:  # 第二次＝status 重讀 → 內容不一致
+                doc = dict(doc)
+                doc["generated_at"] = "1999-01-01"
+            return doc
+        B._load = flaky_load
+        try:
+            with self.assertRaises(SystemExit):
+                self._sp()
+        finally:
+            B._load = real
+        self.assertEqual(self._sha(mp), sha_m)
+        self.assertEqual(self._sha(sp), sha_s)
+
+    def test_09_restore_meta_fail_hard_error(self):
+        # 既有有效舊版＋發布第二檔失敗＋回復第一檔失敗（_atomic_bytes 拋錯）→「回復程序失敗」非零退出
+        self._valid_prior()  # 確保兩檔存在（回復走 _atomic_bytes 路徑）
+        real_w, real_r = B.atomic_write_json, B._atomic_bytes
+        def fail_write(path, doc, validate=None):
+            if path.endswith("tw-etf-data-status.json"):
+                raise OSError("模擬第二檔發布失敗")
+            return real_w(path, doc, validate=validate)
+        def bad_restore(path, data):
+            if path.endswith("tw-etf-meta.json"):
+                raise OSError("模擬回復第一檔失敗")
+            return real_r(path, data)
+        B.atomic_write_json, B._atomic_bytes = fail_write, bad_restore
+        try:
+            with self.assertRaises(SystemExit) as ctx:
+                self._sp()
+        finally:
+            B.atomic_write_json, B._atomic_bytes = real_w, real_r
+        self.assertIn("回復程序失敗", str(ctx.exception))
+        self.assertIn("禁止", str(ctx.exception))
+
+    def test_10_restore_status_fail_hard_error(self):
+        # 既有有效舊版＋發布第二檔失敗＋回復第二檔失敗 →「回復程序失敗」非零退出
+        self._valid_prior()
+        real_w, real_r = B.atomic_write_json, B._atomic_bytes
+        def fail_write(path, doc, validate=None):
+            if path.endswith("tw-etf-data-status.json"):
+                raise OSError("模擬第二檔發布失敗")
+            return real_w(path, doc, validate=validate)
+        def bad_restore(path, data):
+            if path.endswith("tw-etf-data-status.json"):
+                raise OSError("模擬回復第二檔失敗")
+            return real_r(path, data)
+        B.atomic_write_json, B._atomic_bytes = fail_write, bad_restore
+        try:
+            with self.assertRaises(SystemExit) as ctx:
+                self._sp()
+        finally:
+            B.atomic_write_json, B._atomic_bytes = real_w, real_r
+        self.assertIn("回復程序失敗", str(ctx.exception))
 
     def test_04_mustzero_nonzero_aborts_before_write(self):
         # MUST_ZERO 閘：mock compare 回報差異 → ⑤中止，零寫入
