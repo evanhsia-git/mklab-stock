@@ -9,10 +9,10 @@
     "target_count": 118,
     "etf_universe_count": 370,
     "status": "draft_in_progress",
-    "note": "Batch-level evidence summary only. Do not interpret every reviewed_batch record as an individually verified issuer product page.",
+    "note": "逐檔 review_records 為官方網址查證紀錄；batches 僅為批次背景摘要，不代表每筆均為單檔商品頁。",
     "updated_at": "2026-12-05",
-    "record_count": 58,
-    "review_note": "118檔已全部建立逐檔紀錄並完成結構性QA；83 verified、35 partial。partial原因及逐檔代碼見HANDOFF.md。仍未完成全118檔即時HTTP/redirect/HTTPS與頁面內容核驗，PR維持Draft，不合併。"
+    "record_count": 118,
+    "review_note": "118檔逐檔紀錄完成結構性QA；83 verified、35 partial。QA #665 success。即時HTTP/redirect/HTTPS與頁面內容核驗尚未全數完成，PR維持Draft。"
   },
   "batches": [
     {

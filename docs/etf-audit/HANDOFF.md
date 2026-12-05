@@ -5,6 +5,15 @@ PR：#38（Draft）
 分支：`agent-chatgpt-etf-official-url-audit-20261205`  
 Base：`main`
 
+## 最新狀態摘要（2026-12-05；PR #38 HEAD 214c79c）
+
+- GitHub Actions QA #665：**success**（run ID：47384649096）；Quality Gate 與本次列入的回歸測試全部通過。
+- 目標 118 檔，`review_records` 共 118 筆、118 個唯一代碼；與 main 基準代碼／名稱／issuer 比對 0 mismatch。
+- 最新狀態：**83 verified、35 partial**；頁面層級：issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。
+- 35 筆 partial：統一 4、大華銀 4、華南永昌 1、元大 1、中信 13、國泰 12。逐檔原因見本文件「尚餘 35 筆 partial 明細」。
+- PR #38 維持 Draft、未合併；HEAD 與 QA #665 驗收版本一致。未修改正式 ETF 資料、未觸發 daily-update 或歷史回補。
+- QA #665 通過僅代表自動化品質閘門通過；118 檔即時 HTTP／redirect／HTTPS 及所有頁面內容一致性仍未全部完成，因此不可轉 Ready for review。
+
 ## 基準與範圍
 
 - Repository：`evanhsia-git/mklab-stock`
@@ -23,16 +32,16 @@ Base：`main`
 6. 已找到華南永昌 009822 商品頁及街口 00992B 官方專案頁；統一 00966B 有直接列代碼之官方 PDF；統一四檔單檔頁 URL 已補入 JSON 與稽核報告，但外部讀取端無法載入，尚未視為頁面內容驗證完成。
 7. PR 描述更新進度；Draft 保持開啟，未合併。
 
-## 118 檔證據分布
+## 早期階段快照（已被最新狀態摘要取代）
 
-以 JSON 最新紀錄為準：118 筆逐檔紀錄中，verified 8、partial 110；頁面層級為 issuer_product 38、issuer_overview 74、issuer_document 3、issuer_project 3。這是證據分類，不代表所有網址已通過 HTTP／redirect 測試。
+本文件後續第十三輪及上方最新狀態摘要為目前有效統計；早期輪次中的 verified／partial 數字僅供追溯歷程，不得當作目前進度。
 
 ## 尚未完成
 
 1. 統一投信四檔（00411A、00987D、00853B、00931B）已補入官方單檔頁 URL；外部讀取端回報 Site is not available，頁面內代碼／名稱、HTTP 狀態與 redirect 尚未獨立驗證。
-2. 前五批已完成核驗：元大 12 檔、群益 12 檔、富邦 10 檔、台新 10 檔、永豐 8 檔、復華 9 檔、凱基 8 檔。元大 00870B 導向 maintenance 頁，仍為 partial；中信 13 檔有官方總覽／配息頁線索，但直接讀取受 JavaScript 限制，全部保留 partial。
+2. 前五批已完成核驗：元大 12 檔、群益 12 檔、富邦 10 檔、台新 10 檔、永豐 8 檔、復華 9 檔、凱基 10 檔。元大 00870B 導向 maintenance 頁，仍為 partial；中信 13 檔有官方總覽／配息頁線索，但直接讀取受 JavaScript 限制，全部保留 partial。
 3. 目前仍未完成 118 檔 URL 即時 HTTP／redirect／HTTPS 與頁面內容一致性測試。
-4. 前五批 60 檔已補成逐檔紀錄，但其頁面層級與內容仍待重驗；目前 JSON 共 118 筆 review_records。
+4. 目前 JSON 共 118 筆 review_records；逐檔狀態以最新狀態摘要及 JSON 為準。
 5. 尚未進行費率、配息政策、持股、NAV 稽核；本 PR 範圍僅為官方網址。
 6. 結構性 QA 已完成：118/118 代碼唯一、名稱及 issuer 與 main 基準一致，必填欄位及 enum 合法；URL 可用性與頁面內容 QA 尚未完成。PR 最新 HEAD 的 Actions 尚待確認。
 

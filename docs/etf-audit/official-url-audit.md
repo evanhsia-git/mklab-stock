@@ -5,6 +5,14 @@
 
 ## 總進度
 
+- 目標：118 檔；目前 `review_records` 118 筆、118 個唯一代碼。
+- 狀態：83 verified、35 partial；頁面層級：issuer_product 60、issuer_overview 52、issuer_document 3、issuer_project 3。
+- GitHub Actions QA #665 已通過（run ID：47384649096）；PR #38 維持 Draft、未合併。
+- 35 筆 partial 仍需補強即時 HTTP／redirect／HTTPS 或頁面內容證據；QA 通過不等於所有官方網址已完成驗證。
+- 未修改 `data/etf-meta.json`、正式 ETF 資料或程式；未觸發 daily-update 或歷史回補。
+- 注意：總覽、專案、文件及單檔商品頁依實際證據層級分開記錄；不得把總覽／搜尋索引冒稱為單檔商品頁已即時驗證。
+
+
 - 目標：118 檔。
 - 前五家投信 60 檔已展開為逐檔結構化紀錄；目前均為 partial，尚待逐頁 HTTP／redirect 及頁面代碼名稱核驗。
 - 其餘 58 檔已有逐檔結構化紀錄；部分仍需補更直接的單檔頁或完成 HTTP 驗證。
