@@ -326,12 +326,26 @@ def audit(mode="full"):
     meta_set = {e.get("sym") for e in etf_meta.get("etfs", [])}
     for name, ds in (("etf-meta", meta_set), ("etf-holdings", set(H)), ("etf-nav", set(nav)), ("etf-fees", fees)):
         missing_syms = sorted(s for s in (etf_set - ds) if s)
-        coverage.append(_entry(f"tw-{name}", "TW", "ETF 母體 362 檔集合比對",
+        coverage.append(_entry(f"tw-{name}", "TW",
+                               f"ETF 母體 {len(etf_set)} 檔集合比對（本站母體＝stocks.json security_type=etf，動態；"
+                               f"各資料集實收 {len(ds)}；etf-meta 抓取範圍為投資篩選器端點，結構性不含 U 尾期貨 ETF）",
                                None, None, len(etf_set), len(ds), len(etf_set & ds),
                                len(missing_syms), 0, max(0, len(ds) - len(etf_set & ds)),
-                               denom_source="stocks.json security_type=etf", vstatus="VERIFIED",
+                               denom_source="stocks.json security_type=etf（動態母體，2026-12-05 起不再寫死 362/364）",
+                               vstatus="VERIFIED",
                                extra={"missing_codes": missing_syms, "extra_codes": sorted(ds - etf_set)}))
         for sym in missing_syms:
+            if sym in suspended:
+                # 2026-12-05（P0.3）：停牌標的缺 NAV/持股屬「非抓取失敗」——保留缺值、不補造；
+                # 恢復交易後由例行 MIS 管線自然回補（實例 0053：2026-12-01 起停牌、2026-12-08 換發）。
+                gaps.append({"dataset": name, "market": "TW", "symbol": sym, "missing_date": None,
+                             "field": name, "gap_type": "SUSPENDED_NOT_APPLICABLE",
+                             "verification_status": "confirmed", "priority": "P3",
+                             "source": "suspended 標的（trading_status=suspended）；停牌期間官方無行情/淨值，"
+                                       "恢復交易後 MIS 自然回補，不得以市價或推測值填充",
+                             "status": "suspended", "retry_count": 0,
+                             "last_attempt": None, "resolved_at": None})
+                continue
             gaps.append({"dataset": name, "market": "TW", "symbol": sym, "missing_date": None,
                          "field": name, "gap_type": "MISSING_DATASET_ENTRY",
                          "verification_status": "confirmed", "priority": "P2",
@@ -344,6 +358,31 @@ def audit(mode="full"):
                            len(nav) - sum(v for k, v in rds.items() if k >= "2026-11-20"),
                            denom_source="etf-nav.json record_date", vstatus="VERIFIED",
                            extra={"record_date_top": rds.most_common(3)}))
+
+    # ── 4a-2. U 尾期貨 ETF K 線根數一致性（2026-12-05 P2 新增）──
+    # 同建置窗口（BUILD_START 起）六檔根數應相近；異常偏低者可能為低流動性無成交日
+    # （2026-11-29 定案方法論：MI_INDEX type=00 逐日核實）或母庫覆蓋缺失——
+    # 僅登錄 candidate gap，本階段禁止重寫行情（PR #32 驗收結果不得覆寫）。
+    _u6_syms = ("00635U", "00642U", "00682U", "00693U", "00738U", "00763U")
+    _u6_counts = {}
+    for _sym in _u6_syms:
+        _p = os.path.join(DATA, "kline", f"{_sym}.json")
+        if os.path.exists(_p):
+            try:
+                _u6_counts[_sym] = len(json.load(open(_p, encoding="utf-8")).get("rows", []))
+            except (OSError, ValueError):
+                pass
+    if _u6_counts and max(_u6_counts.values()) - min(_u6_counts.values()) >= 20:
+        _lo = min(_u6_counts, key=lambda k: _u6_counts[k])
+        gaps.append({"dataset": "tw-kline", "market": "TW", "symbol": _lo,
+                     "missing_date": None, "field": "kline",
+                     "gap_type": "PARTIAL_KLINE_CANDIDATE",
+                     "verification_status": "candidate", "priority": "P3",
+                     "source": f"六檔 U 尾 K 線根數不一致（{_u6_counts}）；可能為低流動性無成交日"
+                               f"（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；"
+                               f"本階段禁止重寫行情，僅登錄待驗",
+                     "status": "pending_verification", "retry_count": 0,
+                     "last_attempt": None, "resolved_at": None})
 
     # ── 4b. 台股官方財報（financial/dividend 對個股母體）──
     fund = _load("official-fundamentals.json") or {}

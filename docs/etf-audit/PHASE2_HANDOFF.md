@@ -1,0 +1,77 @@
+# ETF 資料庫第二階段修復 HANDOFF（2026-12-05）
+
+分支：`agent-hermes-etf-phase2-20261205`（worktree /tmp/etf-p2，基準 origin/main=`9c5b544a`）
+前置報告：`ETF_PHASE1_AUDIT_REPORT_20261205.md`（唯讀稽核）
+
+## A. Git 狀態
+
+- main 起始 commit：`9c5b544a`
+- worktree：/tmp/etf-p2（隔離；主工作目錄其他 Agent 未提交檔案未觸碰）
+- branch：`agent-hermes-etf-phase2-20261205`
+- 最終 commit：單一 commit（本分支 git log 首筆）
+- PR：**PAT 無 createPullRequest 權限（403）**——請由 main 帳號開 Draft PR：
+  https://github.com/evanhsia-git/mklab-stock/compare/main...agent-hermes-etf-phase2-20261205
+- Actions：僅 push 觸發之 qa-gate；未重跑 daily-update、未 dispatch、未重跑六檔 U 尾回補
+
+## B. 資料完整度（母體＝stocks.json is_etf 370 檔）
+
+| 資料集 | 前 | 後 | 備註 |
+|---|---|---|---|
+| etf-meta | 364（98.38%） | **370（100%）** | +U6 六檔（上市日 TWSE e添富＋MOPS 彙總表交叉核實；費率依公開說明書 115年9月版） |
+| etf-holdings | 365 鍵（006204 空值＋JPM 舊值） | 365 鍵（**全部有效**，5 檔真缺保留 open gap） | 006204 0→277 筆；JPMorgan 55/63 筆入庫；00693U/00763U 標記 CMoney 品質 |
+| etf-nav | 369（99.73%） | 369（99.73%） | 0053 停牌（12-08 換發）——gap 改定性 **SUSPENDED_NOT_APPLICABLE**，資料保持 null |
+| etf-fees | 359（97.03%） | **370（100%）** | +11 檔 official_verified；fee_verified=true 共 21 檔（15＋U6 6），provenance（source/url/at）全數補齊 |
+| kline / prices / history / manifest | 100% | **未動** | 禁區零觸碰（git diff 驗證＝0） |
+| 官方網址 | 107/118 verified | **118/118 verified** | 11 檔 partial 全數以發行商官方頁面核實轉 verified |
+
+## C. 持股修復（逐檔）
+
+| 代碼 | 前 | 後 | 來源 | 官方 | QA |
+|---|---|---|---|---|---|
+| 006204 | n=0／空清單@10-31 | **277 筆@2026-12-04** | SINOPAC（永豐官方） | ✅ | dry-run 驗證後寫入；10-31 空清單為暫態 |
+| 00989A | 10 筆@2025-10-22（舊前十大） | **63 筆@2026-12-03** | JPMORGAN 官方 PCF | ✅ | 正式 parser（PR #36 修復碼）寫入 |
+| 00401A | 10 筆@2026-04-10（舊前十大） | **55 筆@2026-12-04** | JPMORGAN 官方 PCF | ✅ | 同上 |
+| 00693U/00763U | CMoney n=1 asof 空白 | 保留＋source_note 品質標記 | CMoney（第三方） | ❌ | 官方路線（街口 jkoam.com）待導入，已記錄 |
+
+## D. 費率修復（逐檔；CSV status=official_verified、MoneyDJ 欄留空）
+
+| 代碼 | 管理費 | 保管費 | 合計 | 官方證據 | fee_verified |
+|---|---|---|---|---|---|
+| 00419A | 0.80 | 0.04 | 0.84 | 施羅德官方商品頁＋簡式公開說明書（子代理 12-05 獨立複核一致） | true＋provenance 補齊 |
+| 00420A | 0.99 | 0.15 | 1.14 | 野村官方商品頁（wayback 11-17 存檔核實） | 同上 |
+| 009833 | 0.60 | 0.15 | 0.75 | 野村簡式公開說明書（wayback 10-20 存檔核實） | 同上 |
+| 009834 | 0.78/0.68 級距 | 0.12/0.10 級距 | 0.90（現行規模≤100億） | 貝萊德官方頁＋簡式公開說明書（live） | 同上 |
+| 009835 | 同 009834 | 同 | 0.90 | 貝萊德官方頁＋說明書（live） | 同上 |
+| 00635U/00642U/00738U | 1.00 | 0.15 | 1.15 | 公開說明書 115年9月版（MOPS t57sb01_q7） | true（etf_fee_rules 新登錄） |
+| 00682U | 0.50 | 0.15 | 0.65 | 傘型公開說明書（元大美元 ER 子基金） | true |
+| 00693U/00763U | 1.00 | 0.15 | 1.15 | 街口官網產品頁＋公開說明書 | true |
+
+## E. 未完成事項（代碼／問題／原因／已嘗試／下一步）
+
+1. **00420A、009833（持股）**：野村 API 502（暫態；02:13 Actions 班曾成功）——已試 3 次本地重試；下一步：例行班自然補上
+2. **00419A（持股）**：施羅德官網 403（WAF 擋 datacenter IP）；管線以 MoneyDJ_TOP10 備援但無日期——不繞 WAF（資料誠信紅線）；下一步：家用 IP 採集官方持股頁
+3. **009834/009835（持股）**：VPS 403；Actions 能抓但「CSV 72 檔 vs 頁面 61 檔」fail-closed 拒寫（**行為正確，不得降低標準**）——需官方文件確認 CSV 是否含現金/衍生品列；下一步：家用 IP 下載 CSV＋頁面逐列比對後修正解析口徑
+4. **00996A（持股）**：兆豐 trade_pcf.aspx 403（VPS＋Actions 皆然）——下一步：家用 IP 採集或 CMoney 備援（標記第三方）
+5. **JPMorgan 正式排程驗收**：parser 本地驗證通過並已以正式 parser 寫入本 PR（55/63 筆）；**正式排程班入庫**需先解除持股班 4 檔失敗（否則整班 fail-closed 不推送）——上列 2~4 項完成後自然解封
+6. **00682U K 線 242 根**：上市日 2017-03-14 三源核實（e添富＋MOPS＋STOCK_DAY 首日 106/03/14）；建置窗口內 242 vs 同窗其他五檔 327 根——可能為低流動性無成交日或母庫缺失，已登錄 **PARTIAL_KLINE_CANDIDATE** gap（P3，待 MI_INDEX type=00 逐日核實）；**本階段禁止重寫行情，未回補**
+7. **coverage audit_cutoff=2026-11-27**：kline/快照歷史比對窗口未前移（政策決策，維持現狀）；ETF 集合比對為即時母體，不受影響
+
+## F. QA 結果（實際執行）
+
+| 檢查 | 結果 |
+|---|---|
+| `pytest tests/`（排除 7 個腳本型檔） | **271 passed, 14 subtests passed** |
+| `qa_gate.py --gate` | **ALLOW DEPLOY**（Critical 0；warnings 9 為既有項） |
+| `test_known_errors.py` | **231/231 PASS** |
+| `database_audit.py`（full） | coverage 23 區塊／gaps 16 條重算完成 |
+| 母體雙向比對 | meta 370/370、fees 370/370、holdings 365/370（5 檔 open gap）、nav 369/370（0053 suspended） |
+| CSV 驗證 | etf-fees.csv 370 列、sym 全非空、utf-8-sig 欄序不變 |
+| 禁區檢查 | `git diff` 含 prices/kline/history/manifest 者＝**0** |
+| JSON 可解析性 | 5 個修改 JSON 全部通過 |
+
+## G. 結論分類
+
+- **已完成**：P0 全部（稽核文字/邏輯動態化、fee_verified 跨檔一致性、0053 gap 定性、coverage/gaps 重算）；P1 的 006204 修復、JPMorgan 本地入庫、U 尾品質標記；P2 U6 meta 六檔；P3 費率 11 檔；P4 網址 11 檔
+- **部分完成**：P1 持股 5 檔缺漏（00420A/009833 暫態 502 待重試；00419A/009834/009835/00996A 需家用 IP 或口徑確認）
+- **未完成**：JPMorgan 正式排程班入庫（阻於持股班 fail-closed，隨上項解封）
+- **因官方來源限制無法完成**：施羅德/貝萊德/兆豐官網自 datacenter IP 之 403（家用 IP 採集為唯一正道）
