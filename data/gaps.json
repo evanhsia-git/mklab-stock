@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-05T05:24:47+08:00",
+ "generated_at": "2026-12-05T12:45:21+08:00",
  "audit_cutoff": "2026-11-27",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
@@ -18,12 +18,12 @@
    "retry_count": 0,
    "last_attempt": null,
    "resolved_at": null,
-   "affected_symbols": 124,
+   "affected_symbols": 7,
    "breakdown": {
     "stock_twse_listed": 1,
-    "etf": 119,
+    "etf": 2,
     "unknown_market_otc_etc": 4,
-    "total": 124
+    "total": 7
    }
   },
   {
