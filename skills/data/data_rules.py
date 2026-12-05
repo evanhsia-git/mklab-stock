@@ -77,6 +77,10 @@ PB_RANGE = (0.05, 200.0)  # 淨值比合理區間
 US_DIV_MAX_PCT = 30.0     # 美股殖利率超過 30% 幾乎只可能是資料錯誤
 US_YTD_RANGE_PCT = (-100.0, 500.0)
 PE_EPS_TOLERANCE = 0.25   # PE 與 價/EPS 相差超過 25% 視為不一致（PE 與 EPS 期間基準可能不同）
+# 2026-12-05 門檻常數化（A＋ 定點小修）：TWSE 較 TPEX 落後 <=1 個交易日屬預期
+# （STOCK_DAY_ALL 只發 T-1 → WARNING TWSE_T_MINUS_1）；>1 → ERROR TWSE_STALE。
+# 語義登記見 skills/data/scope_rules.py「新鮮度門檻登記表」。
+TWSE_T_MINUS_1_GAP_DAYS = 1
 
 
 def _is_num(v: Any) -> bool:
@@ -671,7 +675,10 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
         # 以快照中出現過的 price_asof 當交易日曆，算 TWSE 實際落後幾個交易日
         cal = sorted({s.get("price_asof") for s in stocks if s.get("price_asof")})
         gap = (cal.index(tp) - cal.index(tw)) if (tw in cal and tp in cal) else 99
-        if gap <= 1:
+        # 2026-12-05 門檻常數化（A＋ 定點小修）：<=TWSE_T_MINUS_1_GAP_DAYS 屬
+        # STOCK_DAY_ALL 只發 T-1 的預期行為（WARNING）；超過 → ERROR TWSE_STALE。
+        # 語義登記見 scope_rules.py「新鮮度門檻登記表」。
+        if gap <= TWSE_T_MINUS_1_GAP_DAYS:
             add("WARNING", "TWSE_T_MINUS_1",
                 f"TWSE 最新日期 {tw} 較 TPEX {tp} 落後 1 個交易日（STOCK_DAY_ALL 只發 T-1，屬預期行為）")
         else:

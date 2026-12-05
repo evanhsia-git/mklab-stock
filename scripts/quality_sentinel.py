@@ -23,6 +23,12 @@ import subprocess
 import sys
 import urllib.request
 
+# 新鮮度告警門檻（2026-12-05 門檻常數化——A＋ 方案定點小修）：
+# 線上 as_of 停更滿「3 個工作日」才告警；<3 靜默（11-20 型事故會在停更滿
+# 2 個交易日後告警＝第 3 天觸發）。語義登記見 skills/data/scope_rules.py
+# 「新鮮度門檻登記表」；repo 主檔改動後務必跑 scripts/sync_quality_sentinel.sh。
+SENTINEL_ALERT_WORKDAYS = 3
+
 REPO = "/root/mklab-stock"
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
 PY = sys.executable  # 哨兵必須以 /root/venvs/quant/bin/python3 執行（排程腳本慣例）
@@ -112,7 +118,7 @@ def main():
         print(f"🔴 哨兵無法讀取線上 stocks.json（Pages 掛了或網路異常）: {exc}")
         return 1
     gap = workday_gap(asof)
-    if gap < 3:
+    if gap < SENTINEL_ALERT_WORKDAYS:
         # P2：資料源健康度只在正常時的週日快照輸出（每週一次，不日日吵）
         if dt.date.today().weekday() == 6:
             hs = health_summary()

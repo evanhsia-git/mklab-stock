@@ -17,6 +17,17 @@ compute_indicators、purge_out_of_scope_data），結果 2026-11-10 發現 DR（
 
 # 使用者指定恢復的六檔上市期貨 ETF（代碼以 U 結尾）。
 # 只允許這六檔進入本站；其他 U 尾證券（尤其 7xxxxU 權證）仍排除。
+# ── 新鮮度門檻登記表（2026-12-05 A＋ 方案定點小修：語義登記，單一文檔入口）──
+# 各層「新鮮度」語義不同，不共用同一常數；本表僅登記位置與值，防門檻漂移：
+#   1. data_rules.py TWSE_STALE／TWSE_T_MINUS_1：相對比較——TWSE 較 TPEX 落後
+#      >1 個交易日 → ERROR（<=1 屬 STOCK_DAY_ALL 只發 T-1 的預期行為）
+#   2. scripts/quality_sentinel.py SENTINEL_ALERT_WORKDAYS=3：本機看門狗，
+#      線上 as_of 停更滿 3 個工作日 → Telegram 告警（與 CI 完全獨立）
+#   3. scripts/update_state.py：due-gate 排程語義（每任務到期規則，Ivan
+#      2026-11-26 審核規範第四節）——非「stale 天數」，不在此統一
+#   4. scripts/database_audit.py：coverage 報告的日期範圍——報告性，不阻擋
+#   5. ~/.hermes/scripts/mklab_staleness_check.py（repo 外）：Hermes 看門狗 v3
+#      分布告警——改動需同步該副本
 FUTURES_ETF_SYMBOLS = frozenset({
     "00635U", "00642U", "00682U", "00693U", "00738U", "00763U",
 })
