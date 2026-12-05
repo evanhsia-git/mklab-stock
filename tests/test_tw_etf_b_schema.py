@@ -120,14 +120,44 @@ class TwEtfBSchemaTests(unittest.TestCase):
             if f["nav"]["nav"] is not None:
                 self.assertGreater(f["nav"]["nav"], 0, sym)
 
-    # 9. 成份股完整性
+    # 9. 成份股完整性（證據化判定：true=全證據通過／false=確認缺漏／null=證據不足）
     def test_09_holdings_completeness(self):
+        from build_tw_etf_b import holdings_complete, NON_OFFICIAL_SRC
         s50 = self.status["funds"]["0050"]["holdings"]
         self.assertEqual(int(s50["n"]), 50)
-        self.assertTrue(s50["complete"])  # 元大 PCF 官方完整清單
+        self.assertTrue(s50["complete"])  # 元大 PCF 官方完整清單：日期有效＋代碼唯一＋數量一致
         # 00989A：JPMorgan 63 筆（PR #40 入庫）
         s89 = self.status["funds"]["00989A"]["holdings"]
         self.assertEqual(int(s89["n"]), 63)
+        # 證據化規則逐一驗證
+        base = {"items": [{"code": "2330"}, {"code": "0056"}], "asof": "2026-11-24",
+                "n": 2, "n_listed": 2, "src": "YUANTA_PCF"}
+        self.assertTrue(holdings_complete(base))
+        self.assertFalse(holdings_complete({**base, "items": [{"code": "2330"}, {"code": "2330"}]}))  # 重複
+        self.assertFalse(holdings_complete({**base, "n": 3}))  # 數量不一致
+        self.assertFalse(holdings_complete({**base, "asof": ""}))  # 日期無效
+        self.assertFalse(holdings_complete({**base, "src": "CMONEY"}))  # 第三方
+        self.assertIsNone(holdings_complete({**base, "n": None}))  # 證據不足
+        self.assertIsNone(holdings_complete({**base, "src": ""}))  # 來源未知
+        self.assertFalse(holdings_complete({**base, "items": [{"name": "x"}, {"name": "y"}]}))  # 無代碼
+
+    # 9b. 費率查證狀態：verified 需來源＋真實日期；缺日期 → partial
+    def test_09b_verified_requires_date(self):
+        from build_tw_etf_b import fee_component_from_rule
+        f50 = self.meta["funds"]["0050"]["management_fee"]
+        self.assertEqual(f50["verification_status"], "partial", "FEE_RULES 無日期 → 不得標 verified")
+        self.assertTrue(f50["source_url"], "partial 仍應保留官方來源")
+        # 模擬帶日期的契約（fees-ssot 吸收後形態）：可升 verified
+        rule = {"management_fee_method": "fixed",
+                "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.32}],
+                "fee_verified": True, "fee_source_url": "https://www.yuantafunds.com/x"}
+        c = fee_component_from_rule(rule, "management")
+        self.assertEqual(c["verification_status"], "partial")
+        # 帶 verified_at 的上層注入由吸收階段處理——schema 拒絕 verified+null 日期
+        bad = {"method": "fixed", "rate_pct": 0.32, "tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.32}],
+               "verification_status": "verified", "source_url": "https://x", "source_date": None,
+               "verified_at": None, "notes": None}
+        self.assertTrue(_v(bad, SCHEMA["$defs"]["fee_component"]))
 
     # 10. 舊新資料比對
     def test_10_old_new_consistency(self):

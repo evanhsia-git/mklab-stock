@@ -66,12 +66,61 @@ def fee_component_from_rule(rule, which):
     if method == "fixed" and len(tiers) == 1:
         comp["rate_pct"] = tiers[0]["rate_pct"]
     if rule and rule.get("fee_verified"):
-        comp["verification_status"] = "verified"
+        # 2026-12-05 驗收②：verified 需「官方來源＋真實查證日期」。FEE_RULES 無日期欄位，
+        # 有來源無日期 → 降級 partial（影響：21 檔規則全部，見報告）；
+        # 未來吸收 fees-ssot tw-etf-fees.json（41 組件含 verified_at）後可回升 verified。
         comp["source_url"] = rule.get("fee_source_url")
-        comp["verified_at"] = None  # 主檔規則未記個別日期——維持 null（待補），不造假
+        comp["verification_status"] = "partial"
+        comp["notes"] = "官方來源已存在但缺查證日期（來源待 fees-ssot 契約吸收後帶入 verified_at）"
     else:
         comp["verification_status"] = "unverified"
     return comp
+
+
+ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+CODE = re.compile(r"^[0-9A-Z][0-9A-Z.\-]{1,11}$")
+
+
+def holdings_complete(hd):
+    """成份股完整性證據化判定（2026-12-05 驗收③）。
+    true＝通過全部證據檢查；false＝任一確認存在缺漏/異常；null＝證據不足無法判定。"""
+    items = hd.get("items")
+    asof = hd.get("asof")
+    n = hd.get("n")
+    n_listed = hd.get("n_listed")
+    src = str(hd.get("src") or "")
+    if not isinstance(items, list) or not items:
+        return False  # 官方持股檔必有 items；缺清單＝確認缺漏
+    if not (isinstance(asof, str) and ISO.match(asof)):
+        return False  # 日期無效＝無法主張完整
+    # items 兩種形狀皆可：dict（code/sym 鍵）或 list-rows（[code, name, weight, …]，PCF 慣例）
+    codes = []
+    for i in items:
+        if isinstance(i, dict):
+            codes.append(str(i.get("code") or i.get("sym") or "").strip())
+        elif isinstance(i, (list, tuple)) and i:
+            codes.append(str(i[0]).strip())
+        else:
+            codes.append("")
+    if len(codes) != len(items) or any(not c for c in codes):
+        return False  # 存在無法識別的持股列
+    if len(codes) != len(set(codes)):
+        return False  # 持股代碼重複
+    if not all(CODE.match(c) for c in codes):
+        return False  # 代碼格式不可識別
+    try:
+        n_i, nl_i = int(float(n)), int(float(n_listed))
+    except (TypeError, ValueError):
+        return None  # 數量未知 → 證據不足
+    if n_i != nl_i:
+        return False  # 清單數與上市成份股數不一致
+    if len(items) != n_i:
+        return False  # items 列數與 n 不一致
+    if src in NON_OFFICIAL_SRC:
+        return False  # 第三方來源不可主張官方完整
+    if not src:
+        return None  # 來源未知 → 無法判定
+    return True
 
 
 def build_meta(meta_doc):
@@ -137,7 +186,7 @@ def build_status(stocks_doc, nav_doc, hold_doc, gaps_doc):
         n = hd.get("n")
         n_listed = hd.get("n_listed")
         src = hd.get("src")
-        complete = None if n is None else (str(src) not in NON_OFFICIAL_SRC and n == n_listed)
+        complete = holdings_complete(hd)
         open_key = [g for g in fund_gaps if g.get("status") == "open"]
         if not nv.get("nav") or (hd and not hd.get("asof")):
             grade = "C" if open_key else "unknown"
