@@ -12,7 +12,7 @@
     "note": "逐檔 review_records 為官方網址查證紀錄；batches 僅為批次背景摘要，不代表每筆均為單檔商品頁。",
     "updated_at": "2026-12-05",
     "record_count": 118,
-    "review_note": "118檔逐檔 review_records 完成結構性QA；107 verified、11 partial。PR #38 QA #676 success（run 47467576083，驗收 HEAD 6aaf99f）。本輪元大00870B改採可直接讀取的官方單檔持股比重分頁（/ratio）核對代碼／名稱，升級 verified；原 Basic_information 分頁仍導向 maintenance。統一4檔補充SITCA官方ETF登錄交叉資料，中信00795B／00863B／00864B補充中信銀行集團官方ETF文件及SITCA登錄資料；因發行商單檔頁仍不可讀，均維持 partial。"
+    "review_note": "118檔逐筆 review_records 完成結構性QA；107 verified、11 partial。PR #38 QA #677 success（run 47469040489，驗收 HEAD 0b44679）。本輪補強大華銀00959B、009815、00983B、00984B官方單檔／專案頁搜尋索引，四筆均可見代碼名稱但直接開啟仍 Internal Error；更新為專屬官方頁 URL並保留 partial。中信00795B、00863B、00864B改用官方 ETF 基金總覽 URL，搜尋索引列出代碼名稱但直接頁受 JavaScript 限制，保留 partial。統一4檔仍缺可直接讀取的投信官方頁。"
   },
   "batches": [
     {
@@ -971,12 +971,12 @@
       "name": "大華投等美債15Y+",
       "issuer": "大華銀投信",
       "original_url": "https://www.uobam.com.tw/",
-      "verified_url": "https://www.uobam.com.tw/fund/etf/",
-      "page_type": "issuer_overview",
-      "evidence_url": "https://www.uobam.com.tw/fund/etf/",
-      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 00959B 與基金名稱「大華投等美債15Y+」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。",
+      "verified_url": "https://www.uobam.com.tw/Events/00959B/",
+      "page_type": "issuer_project",
+      "evidence_url": "https://www.uobam.com.tw/Events/00959B/",
+      "evidence_note": "大華銀投信官方 ETF 總覽搜尋索引已逐筆列出本基金證券代碼與名稱；本輪可讀索引內容與代碼／名稱一致，但直接開啟官方網址仍回 Internal Error，HTTP／redirect 與頁面即時內容尚未獨立驗證，故維持 partial。 2026-12-05 官方 ETF 總覽搜尋索引可見證券代碼 00959B 與基金名稱「大華投等美債15Y+」；直接開啟官方頁仍回 Internal Error，故只補強官方總覽索引證據，維持 partial。 2026-12-05 補查大華銀官方單檔 ETF 專案頁搜尋結果，頁面標題及內文明列 00959B 與「大華投等美債15Y+」／完整基金名稱；改以專屬官方專案頁 URL 取代總覽 URL。直接開啟仍回 Internal Error，尚未取得即時 HTTP／redirect 與頁面可讀性確認，維持 partial。",
       "checked_at": "2026-12-05",
-      "availability": "official_overview_search_indexed_live_open_unavailable",
+      "availability": "official_project_search_indexed_live_open_unavailable",
       "status": "partial"
     },
     {
@@ -987,7 +987,7 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/00648622",
       "page_type": "issuer_product",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/00648622",
-      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 009815「大華美國MAG7+」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。",
+      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 009815「大華美國MAG7+」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。 2026-12-05 再次查得大華銀官方單檔商品頁搜尋結果，明列股票代號 009815、股票簡稱「大華美國MAG7+」及基金基本資料；直接開啟仍回 Internal Error，未取得即時 HTTP／redirect 驗證，維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
@@ -1000,7 +1000,7 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/00580860",
       "page_type": "issuer_product",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/00580860",
-      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 00983B「大華優利美公債20」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。",
+      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 00983B「大華優利美公債20」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。 2026-12-05 再次查得大華銀官方單檔商品頁搜尋結果，明列股票代號 00983B、股票簡稱「大華優利美公債20」及基金基本資料；直接開啟仍回 Internal Error，未取得即時 HTTP／redirect 驗證，維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
@@ -1013,7 +1013,7 @@
       "verified_url": "https://www.uobam.com.tw/fund/etf/00580854",
       "page_type": "issuer_product",
       "evidence_url": "https://www.uobam.com.tw/fund/etf/00580854",
-      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 00984B「大華優利美A債15」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。",
+      "evidence_note": "官方單檔商品頁搜尋索引可直接對應 00984B「大華優利美A債15」，但直接開啟該單檔 URL 回 Internal Error；僅補入專屬產品 URL，維持 partial。 2026-12-05 再次查得大華銀官方單檔商品頁搜尋結果，明列股票代號 00984B、股票簡稱「大華優利美A債15」及基金基本資料；直接開啟仍回 Internal Error，未取得即時 HTTP／redirect 驗證，維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_product_search_indexed_live_open_unavailable",
       "status": "partial"
@@ -1348,10 +1348,10 @@
       "name": "中信美國公債20年",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00795B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00795B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。 補充交叉參考：中國信託銀行官方 ETF 文件列出相符代碼／名稱（https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf），SITCA 官方 ETF 專區亦列出相符證券代碼／簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；但前者屬中信銀行集團文件、後者屬投信投顧公會資料，均不取代中國信託投信單檔頁面驗證，故仍維持 partial。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00795B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00795B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。 補充交叉參考：中國信託銀行官方 ETF 文件列出相符代碼／名稱（https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf），SITCA 官方 ETF 專區亦列出相符證券代碼／簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；但前者屬中信銀行集團文件、後者屬投信投顧公會資料，均不取代中國信託投信單檔頁面驗證，故仍維持 partial。 2026-12-05 再次查得中國信託投信官方 ETF 基金總覽搜尋結果，頁面清單逐筆列出 00795B 及相符基金簡稱；改用此 ETF 總覽網址。直接開啟僅回傳需啟用 JavaScript 提示，仍無法取得頁面即時內容，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1400,10 +1400,10 @@
       "name": "中信全球電信債",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00863B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00863B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。 補充交叉參考：中國信託銀行官方 ETF 文件列出相符代碼／名稱（https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf），SITCA 官方 ETF 專區亦列出相符證券代碼／簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；但前者屬中信銀行集團文件、後者屬投信投顧公會資料，均不取代中國信託投信單檔頁面驗證，故仍維持 partial。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00863B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00863B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。 補充交叉參考：中國信託銀行官方 ETF 文件列出相符代碼／名稱（https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf），SITCA 官方 ETF 專區亦列出相符證券代碼／簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；但前者屬中信銀行集團文件、後者屬投信投顧公會資料，均不取代中國信託投信單檔頁面驗證，故仍維持 partial。 2026-12-05 再次查得中國信託投信官方 ETF 基金總覽搜尋結果，頁面清單逐筆列出 00863B 及相符基金簡稱；改用此 ETF 總覽網址。直接開啟僅回傳需啟用 JavaScript 提示，仍無法取得頁面即時內容，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"
@@ -1413,10 +1413,10 @@
       "name": "中信美國公債0-1",
       "issuer": "中信投信",
       "original_url": "http://www.ctbcinvestments.com/",
-      "verified_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
-      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004",
+      "verified_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
+      "evidence_url": "https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26",
       "page_type": "issuer_overview",
-      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00864B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00864B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。 補充交叉參考：中國信託銀行官方 ETF 文件列出相符代碼／名稱（https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf），SITCA 官方 ETF 專區亦列出相符證券代碼／簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；但前者屬中信銀行集團文件、後者屬投信投顧公會資料，均不取代中國信託投信單檔頁面驗證，故仍維持 partial。",
+      "evidence_note": "中國信託投信官方基金總覽頁搜尋索引內容列出 ETF 代碼「00864B」及相符基金名稱；直接開啟頁面時僅顯示需啟用 JavaScript 的提示，無法從目前讀取結果獨立核對完整頁面內容，因此保留 partial。此為官方總覽，不是單檔商品頁。 2026-12-05 中信投信官方配息專區搜尋索引可見 00864B 與相符基金名稱（官方頁 https://www.ctbcinvestments.com.tw/Product/Yield?AID=CTBC&FID=50004）；直接開啟仍受 JavaScript 限制，該頁屬配息總覽而非標準單檔商品頁，故維持 partial。 補充交叉參考：中國信託銀行官方 ETF 文件列出相符代碼／名稱（https://www.ctbcbank.com/content/dam/twrbo/pdf/investment/20221118_001_ETF.pdf），SITCA 官方 ETF 專區亦列出相符證券代碼／簡稱（https://www.sitca.org.tw/ROC/SITCA_ETF/etf_info.aspx）；但前者屬中信銀行集團文件、後者屬投信投顧公會資料，均不取代中國信託投信單檔頁面驗證，故仍維持 partial。 2026-12-05 再次查得中國信託投信官方 ETF 基金總覽搜尋結果，頁面清單逐筆列出 00864B 及相符基金簡稱；改用此 ETF 總覽網址。直接開啟僅回傳需啟用 JavaScript 提示，仍無法取得頁面即時內容，故維持 partial。",
       "checked_at": "2026-12-05",
       "availability": "official_search_indexed_direct_page_js_limited",
       "status": "partial"

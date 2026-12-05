@@ -3,7 +3,7 @@
 最後整理：2026-12-05  
 資料基準：`data/etf-meta.json`，main，SHA `6983099c9068cf00d9b01359fec785fddb28ecad`，`as_of=2026-12-04`，370 檔 ETF。目標 118 檔（`official_url_type=issuer_site`）。
 
-## 最新進度（2026-12-05；PR #38 HEAD 6aaf99f；QA #676 success）
+## 最新進度（2026-12-05；PR #38 HEAD 0b44679；QA #677 success）
 
 以下表格保留早期前五批的基準快照（當時 60 筆均暫列 partial）；後續各輪已逐步補入官方文件與頁面證據，最新狀態：**107 verified、11 partial**（118 檔），以 JSON 逐筆統計為準。
 
@@ -232,4 +232,19 @@
 - **中信投信 3 檔**：中國信託銀行官方 ETF 文件列出 00795B、00863B、00864B 及相符基金名稱；SITCA 官方 ETF 專區亦可直接核對證券代碼與簡稱。兩者皆屬發行商以外的官方交叉資料，中信投信產品／總覽頁直接開啟仍受 JavaScript 限制，故 3 筆維持 partial。
 - **大華銀 4 檔**：官方 ETF 總覽與部分單檔頁搜尋索引可見代碼／名稱，但直接開啟仍 Internal Error，維持 partial。
 - 最新統計：**107 verified、11 partial**（118 檔）。僅確認官方頁／文件與代碼名稱對應，不延伸為 NAV、費率、配息、持股等欄位驗證。
+- 本輪只更新稽核文件；正式 ETF 資料、行情、NAV、持股及抓取程式均未修改，不觸發 daily-update 或歷史回補。PR #38 保持 Draft，不合併。
+
+
+## 第二十輪：大華銀與中信官方 ETF 單檔／總覽網址補強（2026-12-05；QA #677 success）
+
+- **QA #677**：run ID `47469040489`，qa-gate success，驗收 HEAD `0b44679e6814f1066e809367a9b0ff466f3f7558`。本輪新增文件變更仍需等待下一次 QA。
+- **大華銀 4 檔**：
+  - 00959B 改用官方單檔專案頁 `https://www.uobam.com.tw/Events/00959B/`；搜尋索引明列 00959B 與「大華投等美債15Y+」。
+  - 009815 官方單檔頁 `https://www.uobam.com.tw/fund/etf/00648622` 搜尋索引明列代碼、簡稱及基金基本資料。
+  - 00983B 官方單檔頁 `https://www.uobam.com.tw/fund/etf/00580860` 搜尋索引明列代碼、簡稱及基金基本資料。
+  - 00984B 官方單檔頁 `https://www.uobam.com.tw/fund/etf/00580854` 搜尋索引明列代碼、簡稱及基金基本資料。
+  - 四個官方頁直接開啟本輪仍回 Internal Error；只補強官方搜尋索引證據及精確單檔 URL，不將搜尋索引當作即時頁面驗證，4 筆維持 partial。
+- **中信 3 檔**：00795B、00863B、00864B 改以官方 ETF 基金總覽 `https://www.ctbcinvestments.com.tw/Product/GetPsProductETFOnlineT5/Info?Kind=1&ProductEtfNo=26` 作為 evidence URL。搜尋索引清單逐筆列出代碼及相符簡稱；直接開啟只回傳需啟用 JavaScript 提示，3 筆維持 partial。
+- **統一 4 檔**：SITCA／交易所資料可交叉核對代碼，但統一投信官方單檔頁仍無法由讀取端直接取得；維持 partial。
+- 最新統計仍為 **107 verified、11 partial**（118 檔）。本輪沒有新增 verified，避免把官方搜尋索引誤判為直接頁面驗證。
 - 本輪只更新稽核文件；正式 ETF 資料、行情、NAV、持股及抓取程式均未修改，不觸發 daily-update 或歷史回補。PR #38 保持 Draft，不合併。

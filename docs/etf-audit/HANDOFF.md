@@ -5,7 +5,7 @@ PR：#38（Draft）
 分支：`agent-chatgpt-etf-official-url-audit-20261205`  
 Base：`main`
 
-## 最新狀態摘要（2026-12-05；PR #38 HEAD 6aaf99f；QA #676 success）
+## 最新狀態摘要（2026-12-05；PR #38 HEAD 0b44679；QA #677 success）
 
 - 目標 118 檔，與 main 基準代碼／名稱／issuer 逐筆比對無 mismatch；正式 ETF 資料與程式未修改。
 - 截至 QA #676 驗收 HEAD 6aaf99f，最新逐筆統計為 **107 verified、11 partial**。第十九輪新增元大 00870B 官方可讀單檔分頁，升級 verified。
@@ -62,3 +62,13 @@ Base：`main`
 - 大華銀 00959B、009815、00983B、00984B 官方網址直接開啟仍 Internal Error，維持 partial。
 - 最新統計：**107 verified、11 partial**（118 檔）。只確認官方網址／文件與代碼名稱對應，不延伸為 NAV、費率、配息、持股等欄位驗證。
 - 本輪僅更新稽核文件，不修改正式 ETF 資料、行情、NAV、持股或抓取程式；不觸發 daily-update／歷史回補。PR #38 保持 Draft，不合併。
+
+
+## 第二十輪補充（2026-12-05；QA #677 success）
+
+- QA #677（run ID 47469040489）已完成，qa-gate success，驗收 HEAD 為 `0b44679e6814f1066e809367a9b0ff466f3f7558`。
+- **大華銀 4 檔**：00959B 找到官方單檔專案頁；009815、00983B、00984B 找到官方單檔商品頁。搜尋索引可直接列出代碼與名稱，但本輪直接開啟仍回 Internal Error。已將 00959B 的網址更新為專案頁，另三檔維持專屬產品頁 URL，四筆皆維持 partial。
+- **中信 3 檔**：00795B、00863B、00864B 改用中國信託投信官方 ETF 基金總覽 URL。搜尋索引列出代碼與名稱；直接開啟仍受 JavaScript 限制，維持 partial。
+- **統一 4 檔**：官方單檔頁仍不可直接讀取，維持 partial。
+- 最新統計：**107 verified、11 partial**（118 檔）。本輪不把搜尋索引或第三方／公會交叉資料當成發行商頁面直接驗證。
+- 本輪只更新稽核文件，不修改正式 ETF 資料、行情、NAV、持股或抓取程式；不觸發 daily-update／歷史回補。PR #38 保持 Draft，不合併。
