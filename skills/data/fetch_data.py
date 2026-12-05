@@ -672,12 +672,25 @@ def run_daily():
                          for x in _history_doc.get("stocks", [])}
         _missing_futures = ((scope_rules.FUTURES_ETF_SYMBOLS - _stock_syms)
                             | (scope_rules.FUTURES_ETF_SYMBOLS - _history_syms))
-        if not _missing_futures:
+        # 2026-12-05：同日跳過的一般化防護——某來源群組 price_asof 落後 trade_date 時不得跳過。
+        #   實例（12-04）：早班 14:01 搶跑時 TPEx 尚未發布當日行情 → 118 檔上櫃 ETF 卡 T-1，
+        #   之後所有同日 run 都被 skip 擋住，永遠無法補抓（12-04 缺日，需人手回補收場）。
+        #   成本：來源已定稿時重建結果冪等；來源持續掛掉時每日多一次完整重建（可接受，log 可見）。
+        _tpex_stale = [x.get("sym") for x in _stock_doc.get("stocks", [])
+                       if x.get("source") == "TPEX" and x.get("price_asof")
+                       and str(x.get("price_asof"))[:10] < str(trade_date)[:10]]
+        if not _missing_futures and not _tpex_stale:
             LOG.info(f"快照 {trade_date} 與既有最新 history {_latest_hist} 相同（同日已完整），跳過 downstream 重建")
             LOG.stats["skipped"] = True
             LOG.finish(True)
             return
-        LOG.warn(f"同日快照已存在，但六檔期貨 ETF 尚未完整納入（缺少 {sorted(_missing_futures)}），繼續補齊流程")
+        _reasons = []
+        if _missing_futures:
+            _reasons.append(f"六檔期貨 ETF 尚未完整納入（缺少 {sorted(_missing_futures)}）")
+        if _tpex_stale:
+            _reasons.append(f"TPEX 群組 {len(_tpex_stale)} 檔 price_asof 落後 {trade_date}"
+                            f"（例 {sorted(_tpex_stale)[:5]}；早班搶跑/來源滯後）")
+        LOG.warn("同日快照已存在，但 " + "；".join(_reasons) + " → 繼續補齊流程")
 
     # 載入 ETF 發行張數，用於補算 ETF market_cap
     etf_shares_path = os.path.join(OUT, "etf-shares.json")
