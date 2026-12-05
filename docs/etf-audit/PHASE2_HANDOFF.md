@@ -3,6 +3,14 @@
 分支：`agent-hermes-etf-phase2-20261205`（worktree /tmp/etf-p2，基準 origin/main=`9c5b544a`）
 前置報告：`ETF_PHASE1_AUDIT_REPORT_20261205.md`（唯讀稽核）
 
+## A-1. 合併前驗收修復（2026-12-05 第二輪）
+
+**BLOCK 修復**：驗收發現 `fetch_etf_meta.py` 仍殘留 2026-12-02「U 尾排除」舊規則且重建模式不保留僅存在於舊檔的標的——合併後每日 tw-etf 班（17:30 台北）會洗掉六檔 U6 Meta。修復：
+- 移除過時排除，改用與 `fetch_data.py` **同源 allowlist**（`scope_rules.FUTURES_ETF_SYMBOLS`＋`is_excluded_u`，單一清單）
+- 純函式 `build_etfs()`：端點有回傳 → 官方新資料為準；端點未回傳 → 上次紀錄**完整保留**（費率/來源/驗證狀態全欄位）＋`meta_scope="previous_preserved"` 標記
+- 新增 5 組回歸測試 `tests/test_etf_meta_preservation.py`（端點缺失全保留／端點優先／一般 ETF 不受影響／無重複／連續重建冪等）
+- 驗證：pytest **282 passed**（無退化）｜qa_gate **ALLOW DEPLOY**｜known_errors **231/231**｜覆蓋風險解除
+
 ## A. Git 狀態
 
 - main 起始 commit：`9c5b544a`
