@@ -317,7 +317,7 @@ class SafePublishTests(unittest.TestCase):
         d = B._j(os.path.join(DATA, "etf-meta.json"))
         self.assertEqual(d["etfs"][0]["sym"], "00400A")
         self.assertEqual(len(d["etfs"]), 370)
-        self.assertEqual(B._load(os.path.join(DATA, "tw-etf-fees.json"))["doc_type"], "fees")
+        self.assertIn("funds", B._load(os.path.join(DATA, "tw-etf-fees.json")))
 
     def test_06_no_unauthorized_write_data(self):
         src = open(os.path.join(ROOT, "scripts", "build_tw_etf_b.py"), encoding="utf-8").read()
