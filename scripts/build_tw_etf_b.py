@@ -123,7 +123,36 @@ def holdings_complete(hd):
     return True
 
 
-def build_meta(meta_doc):
+def _load_fee_ssot(path="data/tw-etf-fees.json"):
+    """載入費率 SSOT（2026-12-05 自 fees-ssot 分支單檔吸收）。
+    組件鍵與 fee_component 同構（零映射）；MoneyDJ 參考值不進權威 JSON：
+    verification_status ∈ (unknown, unverified) 且 notes 含 MoneyDJ → 降回 unknown+null
+    （MoneyDJ 資料維持在 etf-fees.csv 稽核流程）。"""
+    p = os.path.join(ROOT, path)
+    if not os.path.exists(p):
+        return {}
+    d = _j(path)
+    out = {}
+    for sym, f in (d.get("funds") or {}).items():
+        comps = {}
+        for which in ("management_fee", "custody_fee"):
+            c = dict(f.get(which) or {})
+            if not c:
+                comps[which] = None
+                continue
+            note = str(c.get("notes") or "")
+            if c.get("verification_status") in ("unknown", "unverified") and "MoneyDJ" in note:
+                comps[which] = {"method": "unknown", "rate_pct": None, "tiers": [],
+                                "verification_status": "unknown", "source_url": None,
+                                "source_date": None, "verified_at": None, "notes": None}
+            else:
+                comps[which] = c
+        out[sym] = comps
+    return out
+
+
+def build_meta(meta_doc, fee_ssot=None):
+    fee_ssot = fee_ssot or {}
     funds = {}
     unmapped = []
     for e in meta_doc.get("etfs", []):
@@ -131,9 +160,10 @@ def build_meta(meta_doc):
         if not sym:
             unmapped.append(("缺 sym", e.get("name")))
             continue
-        rule = FEE_RULES.get(sym)
-        mg = fee_component_from_rule(rule, "management")
-        cu = fee_component_from_rule(rule, "custody")
+        ssot = fee_ssot.get(sym) or {}
+        # SSOT 優先（有效組件直接採用，含真實 verified_at）；FEE_RULES 僅 fallback，不覆蓋
+        mg = ssot.get("management_fee") or fee_component_from_rule(FEE_RULES.get(sym), "management")
+        cu = ssot.get("custody_fee") or fee_component_from_rule(FEE_RULES.get(sym), "custody")
         fund = {
             "sym": sym,
             "identification": {
@@ -245,8 +275,9 @@ def main():
     nav_doc = _j("data/etf-nav.json")
     hold_doc = _j("data/etf-holdings.json")
     gaps_doc = _j("data/gaps.json")
+    fee_ssot = _load_fee_ssot()
 
-    meta, unmapped = build_meta(meta_doc)
+    meta, unmapped = build_meta(meta_doc, fee_ssot)
     status = build_status(stocks_doc, nav_doc, hold_doc, gaps_doc)
 
     err_meta = validate_doc(meta)

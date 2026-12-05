@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import schema_validator as sv  # noqa: E402
-from build_tw_etf_b import build_meta, build_status, _j  # noqa: E402
+from build_tw_etf_b import build_meta, build_status, _load_fee_ssot, _j  # noqa: E402
 from etf_fee_rules import FEE_RULES  # noqa: E402
 
 SCHEMA = sv.load_schema("tw-etf-b.schema.json")
@@ -34,7 +34,7 @@ class TwEtfBSchemaTests(unittest.TestCase):
         cls.nav_doc = _j(os.path.join(ROOT, "data", "etf-nav.json"))
         cls.hold_doc = _j(os.path.join(ROOT, "data", "etf-holdings.json"))
         cls.gaps_doc = _j(os.path.join(ROOT, "data", "gaps.json"))
-        cls.meta, cls.unmapped = build_meta(cls.meta_doc)
+        cls.meta, cls.unmapped = build_meta(cls.meta_doc, _load_fee_ssot())
         cls.status = build_status(cls.stocks_doc, cls.nav_doc, cls.hold_doc, cls.gaps_doc)
 
     # 1. 正常資料
@@ -141,19 +141,20 @@ class TwEtfBSchemaTests(unittest.TestCase):
         self.assertIsNone(holdings_complete({**base, "src": ""}))  # 來源未知
         self.assertFalse(holdings_complete({**base, "items": [{"name": "x"}, {"name": "y"}]}))  # 無代碼
 
-    # 9b. 費率查證狀態：verified 需來源＋真實日期；缺日期 → partial
+    # 9b. 費率查證狀態：SSOT 吸收後 verified 需來源＋真實日期（有）；FEE_RULES fallback 缺日期 → partial
     def test_09b_verified_requires_date(self):
         from build_tw_etf_b import fee_component_from_rule
         f50 = self.meta["funds"]["0050"]["management_fee"]
-        self.assertEqual(f50["verification_status"], "partial", "FEE_RULES 無日期 → 不得標 verified")
-        self.assertTrue(f50["source_url"], "partial 仍應保留官方來源")
-        # 模擬帶日期的契約（fees-ssot 吸收後形態）：可升 verified
+        self.assertEqual(f50["verification_status"], "verified", "SSOT 吸收：帶真實日期與來源")
+        self.assertTrue(f50["source_url"] and f50["verified_at"], "verified 必備來源＋日期")
+        self.assertEqual(len(f50["tiers"]), 4, "0050 四段階梯完整")
+        # FEE_RULES fallback 路徑（無 SSOT 組件時）：有來源無日期 → partial，不得標 verified
         rule = {"management_fee_method": "fixed",
                 "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.32}],
                 "fee_verified": True, "fee_source_url": "https://www.yuantafunds.com/x"}
         c = fee_component_from_rule(rule, "management")
         self.assertEqual(c["verification_status"], "partial")
-        # 帶 verified_at 的上層注入由吸收階段處理——schema 拒絕 verified+null 日期
+        # schema 拒絕 verified+null 日期（跨欄強制不變）
         bad = {"method": "fixed", "rate_pct": 0.32, "tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.32}],
                "verification_status": "verified", "source_url": "https://x", "source_date": None,
                "verified_at": None, "notes": None}
