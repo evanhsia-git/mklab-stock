@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Phase A1 工具測試：compare_etf_b（唯讀）＋ atomic_write_json（安全性）。
+"""Phase A1 工具測試：compare_etf_b（唯讀＋四項審查修正）＋ atomic_write_json。
 Fixture 一律使用 tempfile，不得覆蓋正式資料。"""
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import compare_etf_b as cb  # noqa: E402
+from compare_etf_b import load_strict  # noqa: E402
 from build_tw_etf_b import atomic_write_json  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
@@ -20,7 +22,18 @@ DATA = os.path.join(ROOT, "data")
 def _sha(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:
-        return h.update(f.read()) or h.hexdigest()
+        return h.hexdigest() if False else (h.update(f.read()) or h.hexdigest())
+
+
+def _id(name="元大台灣50", mkt="TWSE", iss="元大", ld="2003-06-30"):
+    return {"name": name, "market": mkt, "issuer": iss, "listing_date": ld}
+
+
+def _fund(mgmt=None, cust=None, fv=False, **idkw):
+    return {"identification": _id(**idkw),
+            "management_fee": mgmt or {"method": "unknown", "rate_pct": None, "tiers": [], "verification_status": "unknown", "source_url": None, "source_date": None, "verified_at": None, "notes": None},
+            "custody_fee": cust or {"method": "unknown", "rate_pct": None, "tiers": [], "verification_status": "unknown", "source_url": None, "source_date": None, "verified_at": None, "notes": None},
+            "fee_verified": fv}
 
 
 class CompareEtfBTests(unittest.TestCase):
@@ -30,78 +43,144 @@ class CompareEtfBTests(unittest.TestCase):
         cls.old_stocks = json.load(open(os.path.join(DATA, "stocks.json"), encoding="utf-8"))
         cls.old_nav = json.load(open(os.path.join(DATA, "etf-nav.json"), encoding="utf-8"))
         cls.old_h = json.load(open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8"))
-        cls.draft = os.path.join(ROOT, "tmp", "etf_b_draft")  # 前輪 dry-run 草稿（若存在）
+        cls.ssot = json.load(open(os.path.join(DATA, "tw-etf-fees.json"), encoding="utf-8")).get("funds", {})
+        cls.draft = os.path.join(ROOT, "tmp", "etf_b_draft")
         cls.nm_path = os.path.join(cls.draft, "tw-etf-meta.json")
         cls.ns_path = os.path.join(cls.draft, "tw-etf-data-status.json")
 
     def _compare(self, nm, ns):
-        return cb.compare(self.old_meta, self.old_stocks, self.old_nav, self.old_h, nm, ns)
+        return cb.compare(self.old_meta, self.old_stocks, self.old_nav, self.old_h, nm, ns, self.ssot)
 
     def test_01_real_370_vs_draft(self):
         if not os.path.exists(self.nm_path):
-            self.skipTest("草稿不存在（dry-run 未跑）")
+            self.skipTest("草稿不存在")
         nm = json.load(open(self.nm_path, encoding="utf-8"))
         ns = json.load(open(self.ns_path, encoding="utf-8"))
-        diffs, stats = self._compare(nm, ns)
+        diffs, nc, stats = self._compare(nm, ns)
         self.assertEqual(stats["old"], 370)
         self.assertEqual(stats["new"], 370)
-        set_diffs = [d for d in diffs if d.startswith(("代碼缺漏", "代碼多出", "重複"))]
-        self.assertEqual(set_diffs, [], set_diffs[:3])
-        name_diffs = [d for d in diffs if ".name " in d]
-        self.assertEqual(name_diffs, [], name_diffs[:3])
+        self.assertEqual([d for d in diffs if d.startswith(("代碼缺漏", "代碼多出", "status", "重複"))], [])
+        self.assertEqual([d for d in diffs if "identification" in d], [])
+        self.assertEqual([d for d in diffs if "SSOT" in d or "經理費" in d or "保管費" in d], [], diffs[:5])
+        self.assertTrue(any("無可比對欄位" in x for x in nc), "NOT_COMPARED 必須誠實標記")
 
     def test_02_missing_and_extra_syms(self):
-        nm = {"funds": {"0050": {"identification": {"name": "元大台灣50", "market": "TWSE", "issuer": "x", "listing_date": "2003-06-30"}, "management_fee": {}, "custody_fee": {}, "fee_verified": False}}}
-        diffs, _ = self._compare(nm, {})
+        nm = {"funds": {"0050": _fund()}}
+        diffs, _, _ = self._compare(nm, {})
         self.assertTrue(any("代碼缺漏" in d for d in diffs))
 
-    def test_03_duplicate_detected(self):
-        nm = {"funds": {}}  # dict 無法重複鍵——以長度不一致模擬偵測路徑
-        diffs, stats = self._compare(nm, {})
-        self.assertTrue(any("代碼缺漏" in d for d in diffs))
+    def test_03_real_duplicate_json_key(self):
+        # 真正含重複 key 的 JSON：json.load 靜默覆蓋、load_strict 必須拒絕
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            f.write('{"etfs": [{"sym": "0050"}], "etfs": [{"sym": "0056"}]}')
+            p = f.name
+        try:
+            with self.assertRaises(ValueError) as ctx:
+                load_strict(p)
+            self.assertIn("重複 key", str(ctx.exception))
+            self.assertEqual(len(json.load(open(p, encoding="utf-8"))["etfs"]), 1)  # 對照：預設靜默
+        finally:
+            os.remove(p)
 
     def test_04_name_diff(self):
-        nm = {"funds": {"0050": {"identification": {"name": "錯誤名稱", "market": "TWSE", "issuer": "x", "listing_date": "2003-06-30"}, "fee_verified": False}}}
-        diffs, _ = self._compare(nm, {})
+        nm = {"funds": {"0050": _fund(name="錯誤名稱")}}
+        diffs, _, _ = self._compare(nm, {"funds": {}})
         self.assertTrue(any("identification.name 差異 0050" in d for d in diffs))
 
-    def test_05_fee_semantics(self):
-        # fee_verified=true 但單組件非 verified → 語義錯誤必須被抓
-        nm = {"funds": {"0050": {"identification": {"name": "元大台灣50", "market": "TWSE", "issuer": "x", "listing_date": "2003-06-30"},
-                                 "management_fee": {"verification_status": "partial"}, "custody_fee": {"verification_status": "verified"},
-                                 "fee_verified": True}}}
-        diffs, _ = self._compare(nm, {})
-        self.assertTrue(any("fee_verified 語義錯誤" in d for d in diffs))
+    def test_05_fee_value_diff_vs_ssot(self):
+        comp = dict(self.ssot["00635U"]["management_fee"])
+        comp["rate_pct"] = 0.9  # SSOT=1.0
+        nm = {"funds": {"00635U": _fund(mgmt=comp)}}
+        diffs, _, _ = self._compare(nm, {})
+        self.assertTrue(any("費率值差異" in d and "00635U" in d for d in diffs), diffs[:3])
+
+    def test_05b_fee_source_and_date_diff(self):
+        comp = dict(self.ssot["00635U"]["management_fee"])
+        comp["source_url"] = "https://wrong.example.com/x"
+        comp["verified_at"] = "1999-01-01"
+        nm = {"funds": {"00635U": _fund(mgmt=comp)}}
+        diffs, _, _ = self._compare(nm, {})
+        self.assertTrue(any("官方來源差異" in d and "00635U" in d for d in diffs))
+        self.assertTrue(any("查證日期差異" in d and "00635U" in d for d in diffs))
+
+    def test_05c_unverified_must_not_pass_as_verified(self):
+        comp = dict(self.ssot["00635U"]["management_fee"])
+        comp["verification_status"] = "unknown"  # SSOT=verified → 降級必須被抓
+        nm = {"funds": {"00635U": _fund(mgmt=comp)}}
+        diffs, _, _ = self._compare(nm, {})
+        self.assertTrue(any("費率降級" in d for d in diffs))
+        sym_unknown = next(s for s, f in self.ssot.items()
+                           if f.get("management_fee", {}).get("verification_status") == "unknown")
+        comp2 = dict(self.ssot[sym_unknown]["management_fee"])
+        comp2["verification_status"] = "verified"  # SSOT=unknown → 升級必須被抓
+        nm2 = {"funds": {sym_unknown: _fund(mgmt=comp2)}}
+        diffs2, _, _ = self._compare(nm2, {})
+        self.assertTrue(any("不得將未驗證當已驗證" in d for d in diffs2))
 
     def test_06_u6_and_0050(self):
-        nm = {"funds": {s: {"identification": {"name": "x", "market": "TWSE", "issuer": "x", "listing_date": "2020-01-01"},
-                            "management_fee": {}, "custody_fee": {}, "fee_verified": False} for s in
-                        ["0050", "00635U", "00642U", "00682U", "00693U", "00738U", "00763U"]}}
-        nm["funds"]["0050"]["management_fee"] = {"method": "marginal_cumulative", "tiers": [1, 2]}
-        diffs, _ = self._compare(nm, {})
+        funds = {s: _fund() for s in ["0050", "00635U", "00642U", "00682U", "00693U", "00738U", "00763U"]}
+        funds["0050"]["management_fee"] = {"method": "marginal_cumulative", "tiers": [1, 2]}
+        diffs, _, _ = self._compare({"funds": funds}, {})
         self.assertTrue(any("0050 階梯不足" in d for d in diffs))
-        self.assertFalse(any("U6 缺失" in d for d in diffs), "U6 全在檔不應報缺失")
+        self.assertFalse(any("U6 缺失" in d for d in diffs))
+
+    def test_06b_0050_four_tiers_from_ssot_pass(self):
+        nm = {"funds": {"0050": _fund(mgmt=self.ssot["0050"]["management_fee"])}}
+        diffs, _, _ = self._compare(nm, {})
+        self.assertFalse(any("0050 階梯不足" in d for d in diffs))
+        self.assertEqual(len(self.ssot["0050"]["management_fee"]["tiers"]), 4)
 
     def test_07_null_vs_zero_distinction(self):
-        # NAV 值 0 與 None 語義不同：缺值（None）不應誤報與舊值差異；0 必須報差異
         st = {"funds": {"0050": {"nav": {"nav": 0, "record_date": None}, "holdings": {}}}}
-        diffs, _ = self._compare(st=st) if False else self._compare(
-            {"funds": {"0050": {"identification": self.old_meta["etfs"][0] and {"name": self.old_meta["etfs"][0]["name"], "market": "TWSE", "issuer": self.old_meta["etfs"][0]["issuer"], "listing_date": self.old_meta["etfs"][0]["listing_date"]}, "fee_verified": False}}}, st)
-        self.assertTrue(any("NAV 值差異 0050" in d for d in diffs), "0 不得冒充 NAV")
+        nm = {"funds": {"0050": _fund()}}
+        diffs, _, _ = self._compare(nm, st)
+        self.assertTrue(any("NAV 值差異 0050" in d for d in diffs), "0 不得冒充 NAV（None≠0）")
 
-    def test_08_tool_is_readonly(self):
-        # 對正式資料執行工具，SHA256 前後不變
-        before = {f: _sha(os.path.join(DATA, f)) for f in ("etf-meta.json", "stocks.json", "etf-nav.json", "etf-holdings.json")}
-        rc = cb.main.__wrapped__() if hasattr(cb.main, "__wrapped__") else None
-        # 直接以 main 流程對正式舊檔＋草稿跑一次（若有草稿）
-        if os.path.exists(self.nm_path):
-            nm = json.load(open(self.nm_path, encoding="utf-8"))
-            ns = json.load(open(self.ns_path, encoding="utf-8"))
-            self._compare(nm, ns)
-        else:
-            self._compare({}, {})
-        after = {f: _sha(os.path.join(DATA, f)) for f in before}
-        self.assertEqual(before, after, "compare 工具不得修改正式資料")
+    def test_08_status_missing_and_extra(self):
+        nm = {"funds": {"0050": _fund(), "0056": _fund()}}
+        st = {"funds": {"0050": {"nav": {}, "holdings": {}}}}
+        diffs, _, _ = self._compare(nm, st)
+        self.assertTrue(any("status 缺少 ETF: 0056" in d for d in diffs))
+
+    def test_08b_status_extra(self):
+        nm = {"funds": {"0050": _fund()}}
+        st = {"funds": {"0050": {"nav": {}, "holdings": {}}, "9999X": {"nav": {}, "holdings": {}}}}
+        diffs, _, _ = self._compare(nm, st)
+        self.assertTrue(any("status 多出 ETF: 9999X" in d for d in diffs))
+
+    def test_08c_holdings_not_applicable_not_flagged(self):
+        # 舊 holdings 無 asof/items（172 檔空值群）＝不適用，不得誤報缺漏
+        nm = {"funds": {"006207": _fund()}}
+        st = {"funds": {"006207": {"nav": {}, "holdings": {"asof": None, "n": None, "src": None}}}}
+        diffs, _, _ = self._compare(nm, st)
+        self.assertEqual([d for d in diffs if "holdings" in d], [], diffs[:3])
+
+    def test_09_cli_readonly_subprocess(self):
+        # CLI subprocess：fixture 目錄＋正式資料 SHA256 前後不變＋exit code＋stdout 報表
+        fixture = tempfile.mkdtemp(prefix="a1_fixture_")
+        for f in ("etf-meta.json", "stocks.json", "etf-nav.json", "etf-holdings.json"):
+            json.dump(_shrink(json.load(open(os.path.join(DATA, f), encoding="utf-8"))),
+                      open(os.path.join(fixture, f), "w", encoding="utf-8"))
+        files = ("etf-meta.json", "stocks.json", "etf-nav.json", "etf-holdings.json", "tw-etf-fees.json")
+        before = {f: _sha(os.path.join(DATA, f)) for f in files}
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "compare_etf_b.py"),
+                            "--old-dir", fixture, "--new-meta", self.nm_path, "--new-status", self.ns_path],
+                           capture_output=True, text=True, timeout=60)
+        after = {f: _sha(os.path.join(DATA, f)) for f in files}
+        self.assertEqual(before, after, "CLI 執行不得修改正式資料")
+        self.assertIn(r.returncode, (0, 1), f"exit 應 0/1，實際 {r.returncode}: {r.stderr[:200]}")
+        self.assertIn("compare_etf_b 唯讀比較", r.stdout)
+        self.assertIn("MUST_ZERO", r.stdout)
+
+
+def _shrink(doc):
+    """fixture 縮小版（保結構）：stocks 取前 5 列、holdings 取 3 檔。"""
+    if isinstance(doc, dict) and "stocks" in doc:
+        return {**doc, "stocks": doc["stocks"][:5]}
+    if isinstance(doc, dict) and "holdings" in doc:
+        keys = list(doc["holdings"])[:3]
+        return {**doc, "holdings": {k: doc["holdings"][k] for k in keys}}
+    return doc
 
 
 class AtomicWriteTests(unittest.TestCase):
@@ -114,21 +193,20 @@ class AtomicWriteTests(unittest.TestCase):
             json.dump({"v": 1}, f)
         atomic_write_json(self.target, {"v": 2})
         self.assertEqual(json.load(open(self.target, encoding="utf-8")), {"v": 2})
-        self.assertEqual([f for f in os.listdir(self.dir) if f.startswith(".tmp_")], [], "無殘留暫存")
+        self.assertEqual([f for f in os.listdir(self.dir) if f.startswith(".tmp_")], [])
 
     def test_02_validation_failure_keeps_original(self):
         with open(self.target, "w", encoding="utf-8") as f:
             json.dump({"v": 1}, f)
         with self.assertRaises(ValueError):
             atomic_write_json(self.target, {"v": 3}, validate=lambda d: ["schema error"])
-        self.assertEqual(json.load(open(self.target, encoding="utf-8")), {"v": 1}, "原檔完整保留")
+        self.assertEqual(json.load(open(self.target, encoding="utf-8")), {"v": 1})
         self.assertEqual([f for f in os.listdir(self.dir) if f.startswith(".tmp_")], [])
 
     def test_03_write_failure_keeps_original(self):
         with open(self.target, "w", encoding="utf-8") as f:
             json.dump({"v": 1}, f)
         before = _sha(self.target)
-        # 不可序列化物件 → 寫入拋錯 → 原檔不動、暫存清除
         with self.assertRaises(TypeError):
             atomic_write_json(self.target, {"bad": object()})
         self.assertEqual(_sha(self.target), before)
@@ -136,8 +214,8 @@ class AtomicWriteTests(unittest.TestCase):
 
     def test_04_write_data_still_forbidden(self):
         src = open(os.path.join(ROOT, "scripts", "build_tw_etf_b.py"), encoding="utf-8").read()
-        self.assertIn("if args.write_data:", src, "--write-data 分支存在")
-        self.assertIn("未經使用者批准不得使用", src, "--write-data 必須維持禁止")
+        self.assertIn("if args.write_data:", src)
+        self.assertIn("未經使用者批准不得使用", src)
         self.assertNotIn("--write-data 解鎖", src)
 
 
