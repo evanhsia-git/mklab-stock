@@ -1304,3 +1304,1554 @@ job 的 if 條件（手動）：`inputs.group == 'all' || inputs.group == '<組�
 > **檢視註記（2026-11-29，Phase 3）**：本文的管線描述（第 95 行等）與 `.github/workflows/daily-update.yml` 現況核對一致。`sanitize_snapshot.py` 經 Phase 3 評估**保留獨立**（不合併入 data_rules.py），管線中該步驟照舊執行。
 
 > **歸檔註記（2026-11-29，Phase 10.2）**：本文為 Phase 9 期間的 Workflow 整合評估，分析結論已全部落地（統一稽核整合、六指標上線）；檔尾「等待 Ivan 最終批准後 push main」為當時狀態，現已過時。原檔移除，內容完整保留於本附錄。
+
+
+---
+
+# 附錄：2026-12 歸檔批次二（檔案精簡：原文完整保留，原檔移除）
+
+歸檔日期 2026-12-06。以下 15 份 Phase 3B／JSON 資料庫系列報告為歷史階段文件，群組間僅互相引用、無 README/程式/CI/前端引用；
+合併歸檔以精簡專案檔案數。內容除目錄層級標題外原文未改。
+
+
+
+---
+
+## docs/PHASE_3B_0_PREPARATION_REPORT.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK Phase 3B-0 正式遷移前置修正與驗收報告（2026-11-29）
+
+## 1. 修正前問題（依 Phase 3A 驗收結果盤點）
+
+| # | 問題 | 影響 |
+|---|------|------|
+| P1 | `build-manifest --root data` 會索引 `data/` 下**全部** .json（Phase 2.1 重寫時 DB_PREFIXES 過濾被移除） | 舊 history/kline/us/stocks.json 全部混入正式 Manifest |
+| P2 | checker 的「未登錄偵測」掃描範圍未限定新結構目錄 | 正式 root=data 下會把數千個舊檔誤報為未登錄 |
+| P3 | records 語意不明（3A 前＝檔內 sym 數），且無 symbols/date_from/date_to | Manifest 無法表達資料量與覆蓋範圍 |
+| P4 | checker 不重算資料統計——records 從未被驗證 | Manifest 數字可與磁碟脫鉤而不被發現 |
+| P5 | 日期正規化散落在 tmp 遷移腳本；無 provenance 記錄；衝突/非法日期無 fail-loud 模組 | 全量遷移（3B-1）會把推導日期偽裝成原始來源、衝突被靜默吞掉 |
+| P6 | check CLI 無 `--manifest` 參數 | 測試 Manifest 驗證不便（預設只找 `<root>/manifest.json`） |
+
+## 2. 修正後設計
+
+### 2.1 Manifest 目錄白名單（二）
+- 新增 `_iter_whitelisted(base, root)`：**正式 root=`data` 時僅索引 DB_PREFIXES 白名單**（`data/master|prices|fundamentals|valuations|etf|indicators|events|metadata/`）；舊 `data/history/`、`data/kline/`、`data/us/`、`data/*.json` 頂層檔案**一律不索引**。白名單是目錄前綴常數，非排除特定檔名。
+- 測試 root（如 `data/prices`、隔離 fixture）＝明確指定的目錄範圍，行為不變。
+- 未登錄偵測：只在白名單目錄內掃描（正式）或指定 root 內掃描（測試）——不會誤報舊檔。
+- builder 一律產生 `status=provisional`；失敗路徑（JSON 解析失敗等）**raise，不静默略過**；`valid` 僅能由 QA Gate 後流程晉升。
+
+### 2.2 records 語意統一（三）
+- `_dataset_stats(path)`：`records`=JSON 資料列總數（列級）、`symbols`=不重複代碼數、`date_from`/`date_to`=最早/最晚資料日期；資料集不適用時給 **null，不填造**；JSON 解析失敗 raise。
+- `manifest.schema.json`：fileEntry **required 加入 records、symbols**；新增可空 `date_from`/`date_to`；語意寫入 description 與 x-notes。
+- `check_manifest` 自磁碟**重算四項統計並逐項比對**，任何不符（含缺漏＝舊語意資料）即報錯——舊語意 Manifest 不得判定為有效。
+
+### 2.3 日期正規化與 provenance（四）
+- 新模組 `skills/data/date_utils.py`（純標準庫、唯讀）：
+  - `normalize_date()`：支援 `YYYYMMDD` 與 `YYYY-MM-DD`，輸出 `YYYY-MM-DD`；其他格式 raise `InvalidDateError`（fail-loud）。
+  - `derive_row_date(檔名, trade_date_raw)`：缺 trade_date → 檔名日期 fallback（僅當檔名格式合法）；一致 → `normalized_source_field`；**衝突 → raise（不得靜默擇一）**。
+  - provenance 記錄：`source_field`（trade_date/filename）、`mode`（normalized_source_field/filename_fallback）、`raw_value`（原樣保留）、`normalized`、`note`——推導日期不偽裝成原始來源日期。
+- 不修改任何原始舊資料。
+
+### 2.4 checker 與 CLI
+- `check-manifest` 新增 `--manifest` 參數（可驗任意路徑的 Manifest）。
+- 驗證鏈：schema → 路徑存在 → SHA-256 → size → **records/symbols/date_from/date_to 重算比對** → QA 狀態 → 未登錄偵測。
+
+## 3. 修改檔案清單
+
+| 檔案 | 變更 |
+|------|------|
+| `skills/data/schema_validator.py` | 白名單 `_iter_whitelisted`、`_dataset_stats`、build/check 重寫、CLI `--manifest` |
+| `data/schema/manifest.schema.json` | fileEntry required + records/symbols；新增 date_from/date_to；語意描述 |
+| `skills/data/date_utils.py` | **新增**：normalize_date / derive_row_date / InvalidDateError / provenance |
+| `tests/test_known_errors.py` | 新增 13 項 3B-0 回歸（見 §4） |
+| `data/tmp/p3a/manifest.json` | 3A 試測 Manifest 以新語意重建（records 520/1090/115/1140、symbols=5、日期範圍） |
+| `docs/PHASE_3B_0_PREPARATION_REPORT.md` | 本報告（新） |
+| `docs/JSON_DATABASE_SCHEMA.md`、`docs/JSON_DATABASE_MIGRATION.md` | 語意與前置清單更新 |
+| `tmp/p3b0_capacity_result.json` | 容量補充結果（untracked 工具，不入 commit） |
+
+## 4. 測試案例與實際結果
+
+### 4.1 正式回歸（tests/test_known_errors.py，**215 項全 PASS**，exit 0）
+
+新增 13 項（`3B-0` 前綴），全部實際執行：
+
+| 測試 | 結果 |
+|------|------|
+| 日期：YYYYMMDD 與 YYYY-MM-DD 正規化 | ✅ |
+| 日期：非法格式 fail-loud | ✅ |
+| 日期：月日超出範圍 fail-loud | ✅ |
+| 日期：trade_date 與檔名一致 → normalized_source_field | ✅ |
+| 日期：缺 trade_date → filename_fallback 且記錄推導 | ✅ |
+| 日期：trade_date 與檔名衝突 → fail-loud | ✅ |
+| Manifest 白名單：舊 history/kline/us 與 stocks.json 不被索引（**真實 data/ 實測：索引 4 檔、混入 0**） | ✅ |
+| Manifest records/symbols/date 語意（獨立重算比對真實 4 檔） | ✅ |
+| fixture 基線通過 | ✅ |
+| records 與磁碟重算不符 → 偵測 | ✅ |
+| 新增未登錄 JSON → 偵測 | ✅ |
+| 登錄路徑不存在 → 偵測 | ✅ |
+| 舊語意（缺 symbols）驗證失敗——不得判定有效 | ✅ |
+
+任務書第二節之 5 項負向測試全覆蓋（history/kline/stocks.json 不入索引＝1 項、未登錄＝1、路徑不存在＝1，另加 records 竄改與舊語意拒絕）。
+
+### 4.2 開發過程中抓到並修正的缺陷
+- `_dataset_stats` 初版取 `v[0]`（整列）而非 `v[0][0]`（日期欄）→ date_from/to 全 null——冒煙測試抓到後修正。
+- 測試碼巢狀 `break` 只跳內層，entry 關聯錯位（tw 誤配 us 的 1140）→ 改 `next()` 產生器後修正。
+
+## 5. 容量及效能補充（六）——⚠️ 模擬資料（250 交易日，數值合成）
+
+| 項目 | TW 1,300 檔 × 250 日 | US 650 檔 × 250 日 |
+|------|------|------|
+| 年度 JSON | 16.31 MB | 8.16 MB |
+| records / symbols | 325,000 / 1,300 ✅ | 162,500 / 650 ✅ |
+| 日期範圍（語意驗證） | 2026-01-01 ~ 2026-12-16 ✅ | 同左 ✅ |
+| **寫入**（5 次均/中位） | 2,440.7 / 2,255.2 ms | 1,254.8 / 1,167.1 ms |
+| 解析（均/中位） | 653.8 / 644.2 ms | 357.1 / 313.7 ms |
+| 記憶體 peak | 109.3 MB | 54.7 MB |
+| Git blob（實測 cat-file） | 17,099,676 B | 8,551,251 B |
+
+30 天每日全市場 append（獨立 repo＋gc）：commit 均 0.308s（max 0.577s）、每日 diff 文字 ~3.1 MB、**pack 全史 699 KiB**。
+
+### 10/20 年估算——**線性外推（非實測）**
+- 工作目錄：~245 MB（10 年）/ ~489 MB（20 年）
+- Git pack：每交易日 ~22.6 KB → 每年 ~5.5 MB → ~55 MB（10 年）/ ~110 MB（20 年）
+- 不得宣稱為實際 20 年資料測量；對照 GitHub 100 GB 上限充足。
+
+## 6. 真實與模擬測試區分
+
+| 類別 | 內容 |
+|------|------|
+| **真實資料測試** | Manifest 白名單（root=data 掃真實 data/ 樹）、語意比對（data/prices 4 檔 520/1090/115/1140 列）、215 項回歸全數跑在真實 repo |
+| **模擬資料測試** | 250 交易日容量（合成數值、結構同 schema） |
+| **線性外推估算** | 10/20 年 workdir/pack（明確標記，非實測） |
+
+## 7. 尚未解決的問題與正式遷移風險（3B-1 前須知）
+
+1. **trade_date 衝突 fail-loud 會中止遷移**：全量遷移時若任何 history 檔出現「檔名日期 ≠ trade_date（正規化後）」，`derive_row_date` 會 raise——這是設計（不得靜默擇一），屆時需人工判讀該檔。現況 322 檔交叉驗證 0 衝突（1 檔 trade_date=null 走 fallback，已記錄）。
+2. **etf/fundamentals/valuations 資料集的 records 列級語意未定義**：builder 對無法判定列數的形態給 null（不填造）；遷移該類資料集前需定案。
+3. **3A 試測 Manifest 已重建為新語意**（隨本 commit 更新）；正式 `data/manifest.json` 仍為空骨架，未被任何測試寫入。
+4. **CI 時點**：白名單測試需要 `data/prices/` 存在（本 commit push 後 CI 才有）——已做 SKIP 防護，push 前本地全數實跑通過。
+5. 舊資料（history/kline/us-kline）雙來源並存至全面遷移完成；舊檔處置需使用者屆時明確指示。
+6. `tmp/p3a_*.py`、`tmp/p3b0_capacity_result.json` 為 untracked 工具（3B-1 復用），不入 commit。
+
+## 8. Git 資訊
+
+- 基準：`6149a652`（Phase 3A）→ 本階段本地 commit：**見 git log（Phase 3B-0）**，未 push
+- 工作樹：僅 untracked tmp 工具；tracked 檔案零意外修改；前端/Actions/舊資料零變更
+
+
+
+---
+
+## docs/PHASE_3B_0_RECHECK_REPORT.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK Phase 3B-0 補強驗收報告（2026-11-29）
+
+依據 `docs/PHASE_3B_0_PREPARATION_REPORT.md` 驗收意見，補強三項問題。基準 commit：`dfaaeff1`（Phase 3B-0）。
+
+## 1. 日期 provenance 持久化
+
+### 修正前問題
+- `date_utils.derive_row_date` 會產生 provenance dict，但**沒有持久化機制**——遷移工具不落盤，遷移後即遺失；3A 試遷移的 provenance 只散落在 `tmp/p3a_migrate_result.json`（且僅異常檔有記錄，正常檔無）。
+
+### 修正後設計
+- 新增 `date_utils.ProvenanceLog`（JSONL、append-only、原子寫入、單行損壞 fail-loud）：
+  - 正式價格 JSON **保持精簡**（provenance 不寫入資料檔）。
+  - 每條紀錄保存：`recorded_at`、`source_file`（來源檔案）、`source_field`（trade_date / filename / rows[i][0]）、`mode`（normalized_source_field / filename_fallback）、`raw_value`（原始日期值，**null 也保存**）、`normalized`（推導日期 YYYY-MM-DD）、`note`／`reason`（推導方式及原因）。
+  - 欄位缺失即 raise（不得遺失）；稽核檔損壞行 raise（不容靜默）。
+- 3A 試遷移已**補建完整稽核**（`tmp/p3b0_provenance.py`，唯讀來源、不改舊資料）：
+  - `data/tmp/p3a/provenance.jsonl`：TW **322 檔全覆蓋**＋US 5 檔（normalized_source_field）。
+  - `provenance_summary.json`：fallback 僅 1 檔、衝突 0、可追溯性檢查 10/10。
+  - **20261123.json 案例可追溯**：`ProvenanceLog.query(source_file="data/history/20261123.json")` 命中 `{mode: filename_fallback, raw_value: null, normalized: "2026-11-23", reason: ...}`（實測輸出見 §4）。
+
+## 2. records fail-closed（五資料集統計規則）
+
+### 修正前問題
+- `_dataset_stats` 僅實作 prices 形態；fundamentals/valuations/etf 給 partial 統計、未知形態一律 null——**null 掩蓋計算失敗**，且 records=null 的 entry 理論上可標 valid。
+
+### 修正後設計（`STATS_RULES` 規則表，schema_validator.py）
+
+| 資料集 | records | symbols | date_from/to |
+|--------|---------|---------|--------------|
+| prices | 行情列總數（Σrows） | 不重複代碼數 | rows[0][0]/rows[-1][0] min/max |
+| master | 主檔列數 | 不重複 sym（缺漏/重複即 raise） | null |
+| fundamentals | 期別列總數 | 代碼數 | null（period 非交易日） |
+| valuations | 估值列總數 | 代碼數 | rows[0][0] min/max |
+| etf | 持股列總數（Σitems） | ETF 數 | min/max(asof) |
+| indicators/events/metadata | **規則未定義：production 出現即 raise** | — | — |
+
+- **production root（data）嚴格分派**：形態不符、資料集未登錄、規則未定義 → raise（不以 null 掩蓋）；測試 root 維持形態推斷（fixture 相容）。
+- `check_manifest` fail-closed：`records=null` 且 `status=valid` → 拒絕；資料集無明確統計規則 → 拒絕。
+- **QA Gate 新增檢查**「Manifest 資料集統計規則（records fail-closed）」（qa_gate.py，實測 PASS）：有問題 → ERROR（BLOCK）；契約 `expected_checks_total` 69→70（`ci_qa_verdict.py` `_CONTRACT`，兩端同源同步更新）。
+- **Schema 相容性零破壞**：manifest.schema.json 未改（records 仍允許 null——語意上「未判定」；不得 valid 是 checker/QA Gate 行為規則，非 schema 變更）；既有 6 份 schema 與 3A 試測 manifest 重驗通過。
+
+## 3. CI 測試 SKIP 改善
+
+### 修正前問題
+- 白名單測試依賴正式 `data/prices/` 存在；不存在時整段 SKIP——**SKIP 會隱藏正式資料結構錯誤**。
+
+### 修正後設計
+- **(c1) 白名單功能改用獨立 mock fixture**（/tmp mock repo：data/prices/tw/2025.json＋data/history/20261123.json＋data/kline/2330.json＋data/stocks.json）：`build_manifest(root="data", base=mock)` 實測只索引 `data/prices/tw/2025.json`（history/kline/stocks.json 全不入）、check 全綠——白名單邏輯驗證**零依賴正式資料**。
+- **(c2) 正式 repo 檢查改 FAIL**：必要資料目錄 `data/prices` 不存在 → `check(..., False, "正式資料結構錯誤")`（原 SKIP 分支已移除）。測試對正式 repo 同時保留真實白名單實測（4 檔、0 混入）。
+
+## 4. 測試案例與實際結果（全部實際執行）
+
+### 4.1 回歸全量：**228 項 PASS、0 FAIL**（原 215＋新增 13）
+
+新增（`3B-0 補強` 前綴）：
+
+| 測試 | 結果 |
+|------|------|
+| Manifest 白名單（mock fixture）：只索引 data/prices，history/kline/stocks.json 不入 | ✅ |
+| Manifest 白名單（mock fixture）：check 全綠 | ✅ |
+| records 規則：master＝主檔列數（2/2/dates null） | ✅ |
+| records 規則：fundamentals＝期別列總數（2/1/null） | ✅ |
+| records 規則：valuations＝估值列總數＋日期範圍 | ✅ |
+| records 規則：etf＝持股列總數＋asof 範圍 | ✅ |
+| prices 形態不符 → raise（不以 null 掩蓋） | ✅ |
+| 未定義規則資料集（indicators）→ raise | ✅ |
+| 未登錄資料集 → raise | ✅ |
+| records=null 卻 valid → audit 偵測（QA Gate 契約） | ✅ |
+| provenance：filename_fallback 紀錄可追溯（20261123 案例） | ✅ |
+| provenance：normalized_source_field 紀錄不遺失（欄位齊全） | ✅ |
+| provenance：稽核檔損壞行 → fail-loud | ✅ |
+
+### 4.2 QA Gate（實跑 `qa_gate.py --json`）
+- 新檢查：`Manifest 資料集統計規則（records fail-closed）｜PASS｜空骨架（無 entry）`
+- exit 0、FAIL 0；契約 floor=70−3=67，executed=69（條件式項由 slack 吸收）✓
+
+### 4.3 Provenance 重建（`tmp/p3b0_provenance.py`，exit 0）
+```
+TW 來源檔: 322（fallback: 1）；US 來源檔: 5；衝突: 0；可追溯性: 10/10
+20261123.json → {mode: filename_fallback, raw_value: null, normalized: 2026-11-23} ✅ 可追溯
+```
+
+### 4.4 開發中自抓缺陷並修正
+- `ProvenanceLog.append` 初版把 `raw_value=None` 誤判為欄位缺失（provenance 重建實跑抓到）——修正：raw_value 允許 null（來源缺值本身就是要保存的事實）。
+
+## 5. Git 與工作樹（第四節要求）
+
+- **完整 commit 鏈（本地，未 push）**：
+  - `3226dfcf` Phase 2.1 修補（nobody spawn 直譯器）
+  - `6149a652` Phase 3A（試遷移 10 檔）
+  - `dfaaeff1` Phase 3B-0（白名單＋records 語意＋date_utils＋215 測試）
+  - 本補強 commit：**見 git log（Phase 3B-0 補強）**
+- **untracked 檔案清單**（區分如下）：
+
+| 檔案 | 性質 |
+|------|------|
+| `tmp/p3a_migrate.py` / `p3a_verify.py` / `p3a_anomaly.py` / `p3a_capacity.py`（＋各自 `_result.json`） | **必要遷移工具**（3B-1 全量遷移直接擴充復用） |
+| `tmp/p3b0_provenance.py` | **必要遷移工具**（provenance 稽核重建，3B-1 復用） |
+| `tmp/p3b0_capacity_result.json` | 臨時測試產物（容量數據，已彙入文件） |
+| `data/tmp/p3a/provenance.jsonl`、`provenance_summary.json` | **隨本 commit 入庫**（試遷移稽核紀錄，可追溯交付物） |
+
+- **tracked 工作樹**：commit 後乾淨（僅剩上表 untracked 工具）；正式 `data/manifest.json`、前端、Actions、舊資料（history/kline/us-kline）**零變更、零刪除**。
+
+## 6. 尚未解決／3B-1 前須知
+
+1. `indicators/events/metadata` 三資料集尚未定義統計規則（production 出現檔案即 fail-closed）——各資料集遷移前須先補 STATS_RULES＋schema。
+2. `ProvenanceLog` 為單一 writer 設計（append-only JSONL）；3B-1 多來源併發遷移時須序列化寫入或分檔。
+3. QA Gate 檢查目前對空骨架 manifest 判 PASS——3B-1 產生正式 entries 後即對每個 entry 強制執行。
+
+## 7. 修改檔案清單
+
+| 檔案 | 變更 |
+|------|------|
+| `skills/data/schema_validator.py` | STATS_RULES 五資料集規則、production 嚴格分派、check fail-closed、build/check base 參數、audit_manifest_stats_rules |
+| `skills/data/date_utils.py` | ProvenanceLog（JSONL 稽核持久化＋查詢＋fail-loud） |
+| `skills/qa-gate/qa_gate.py` | 新檢查「Manifest 資料集統計規則」 |
+| `scripts/ci_qa_verdict.py` | `_CONTRACT.expected_checks_total` 69→70 |
+| `tests/test_known_errors.py` | mock fixture 白名單、正式 repo FAIL 檢查、13 項新回歸 |
+| `data/tmp/p3a/provenance.jsonl`、`provenance_summary.json` | 3A 試遷移日期 provenance 稽核（新） |
+| `docs/JSON_DATABASE_SCHEMA.md`、`docs/PHASE_3B_0_RECHECK_REPORT.md` | 文件（§8 新增／本報告） |
+
+**完成後停止——不 push、不開始 Phase 3B-1，等待使用者驗收與批准。**
+
+
+
+---
+
+## docs/PHASE_3B_1_1_COVERAGE_AUDIT_REPORT.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK Phase 3B-1.1 全市場資料覆蓋率與遷移後複核報告（2026-11-29）
+
+獨立唯讀稽核：不重新遷移、不修改正式資料。基準 HEAD：`30fd338e06f32c6486c9a9579bc99456fcfc2b80`（tracked 工作樹乾淨）。稽核工具：`tmp/p3b1_1_coverage.py`、`tmp/p3b1_1_git_capacity.py`（隔離目錄／clone 執行）。
+
+## 1. 全市場資料覆蓋率（data/prices，18 檔 592,112 列）
+
+### 標的構成（instrument_type 以可靠來源判定；無來源不填）
+
+| 市場 | stock | ETF | 判定來源 |
+|------|-------|-----|----------|
+| TW | 1,088 | 362 | stocks.json security_type（stock/etf/bond_etf 等，100% 可判定） |
+| US | 531 | 120 | us-stocks.json 股票池 ∩ us-etfs.json ETF 清單（100% 可判定） |
+| **合計** | **1,619** | **482** | 2,101 標的、無 unknown |
+
+### 各年度資料筆數與不重複標的數
+
+| 年度 | TW records | TW symbols | US records | US symbols |
+|------|-----------|-----------|-----------|-----------|
+| 2011~2018 | 229~246/年 | 1 | — | — |
+| 2019~2024 | 305→1,742 | 2→8 | — | — |
+| 2025 | 130,910 | 1,273 | 14,789 | 643 |
+| 2026 | 290,235 | 1,450 | 147,245 | 651 |
+
+### 歷史起始日期分布
+
+- **107 個不同起始日**；最大宗 **1,222 個標的始於 2025-08-01**（kline 2025-08 大回補）、2,101 標的全部有資料（無資料標的＝0）。
+- 早期年度（2011~2024）僅少數早期建置檔有歷史（1~8 標的/年）——**來源（kline）本身如此，非遷移缺漏**；3B-1 逐筆比對已證明來源列＝輸出列（430,078／162,034 全數到齊）。
+
+## 2. 台股成交量缺失調查（430,078 列）
+
+| 項目 | 列數 | 佔比 |
+|------|------|------|
+| volume null | **427,419** | **99.38%** |
+| volume non-null | 2,659 | 0.62% |
+
+### 來源區分（第 3.4 節要求）
+
+| 來源形態 | 列數 |
+|----------|------|
+| 來源（kline）**原本就沒有 volume 欄位**（5 欄列） | **427,419** |
+| 來源有欄位但值為 null | **0** |
+| 來源有欄位且有值（6 欄列） | 2,659 |
+
+→ 缺失 **100% 源自 kline 來源本身無 volume 欄位**，非遷移過程造成；新資料庫以 null 忠實表示（不補 0）。
+
+### 缺失比例最高標的（TOP 10 全為 100% 缺失）
+
+`006201、00858、00877、00886、00887、00888、00889、00891、00892、00893B`（全部僅 5 欄列來源）——完整清單見 `tmp/p3b1_1_coverage.json`。
+
+### 既有來源可補性研究（只研究，不補抓、不改資料）
+
+- **417,227 列（99.38% 缺失中的 97.6%）可從既有 history 快照補 volume**：322 個全市場快照（2025-08-01~2026-11-27）含完整 volume，且 3A 已交叉驗證 kline/history 的 OHLC 完全一致——若未來決定補 volume，**不需任何新抓取**，純本地合併即可（schema columns 不變，volume 由 null 轉實值）。
+- 其餘 10,192 列（2025-08 之前）目前無既有來源可補（保持 null）。
+- **本階段未執行補值**（屬資料變更，需另行批准）。
+
+## 3. 歷史覆蓋率（用實際來源日期，不假設每年 250 筆）
+
+| 歷史跨度 | 標的數（span ≥ N 年） |
+|----------|----------------------|
+| ≥1 年 | 2,101（100%） |
+| ≥3 年 | 8 |
+| ≥5 年 | 6 |
+| ≥10 年 | 1 |
+
+- 每標的 1/3/5/10 年/全部的實際日期範圍與筆數：見 `tmp/p3b1_1_coverage.json` `symbols` 明細（first_date/last_date/records/first_year/last_year 逐標的）。
+- 狀態區分：**有資料** 2,101（100%）；**無資料** 0；**原始來源不完整**（2025-08 前全市場日線不存在於正式資料庫）＝已知事實；**新舊不一致**＝**0**（獨立抽查 20 檔 kline vs 新庫逐列逐欄，mismatch 0；3B-1 全量逐筆比對亦為 0）。
+
+## 4. Git 容量實測（隔離 clone，未動正式 repo）
+
+全部在隔離 clone（/tmp/p3b1_1_clone，測後已刪除）執行，正式 repo 未動。⚠️ 初測「遷移前 pack」因 clone 的 `origin/main` remote ref＋`main` branch 釘住遷移物件、`gc --prune=now` 無法清除而誤得 delta=0——**重測已刪除兩 ref＋reflog expire 後僅保留 678fd942 可達**，以下為修正後實測：
+
+| 指標 | 實測值 |
+|------|--------|
+| 遷移前全史 pack（678fd942 可達，gc aggressive 後） | **64,290 KiB（62.8 MB）** |
+| 遷移後全史 pack（HEAD，gc aggressive 後） | **72,447 KiB（70.7 MB）** |
+| **首次全量遷移 pack 增量** | **8,157 KiB（8.0 MB）**——34.8 MB 工作目錄 blob 經 zlib＋delta 壓縮僅佔 8 MB（壓縮比 ~4.3x） |
+| loose objects | gc 後 0（gc 前：每日模擬期間 ~8 個 objects/日、~8.2 MB/日累積） |
+| workdir data/prices | 34.8 MB（18 檔） |
+
+### 模擬每日 append（真實全市場實測——非 3B-0 的 22.6 KB 模型值）
+
+- 方法：2,101 標的（TW 1,450＋US 651）× **5 個實際工作日**（2026-11-30~12-04）每日 append 一列 → commit → gc。
+- **每日 diff 文字（未壓縮）：~55.3 MB/日**（每檔年度 JSON 追加一列的文字 diff）。
+- **每日 loose 累積：~8.2 MB/日**（重寫的 2 個年度檔 blob＋tree＋commit）。
+- **gc 後 pack 增量：37.8 KiB/交易日**（5 日平均實測，delta 壓縮）——與 3B-0 模擬模型 22.6 KB 同量級（標的數已增至 2,101）。
+- 實務含義：Actions 每日 push 的網路傳輸量約數 MB（loose 新增為主），全年 pack 增量 ~9 MB（250 交易日 × 37.8 KiB）——**10 年 pack 額外 ~90 MB、20 年 ~180 MB**（外推，非實測），遠低於 GitHub 限制。
+
+## 5. Manifest / QA 複核（第 6 節要求）
+
+| 檢查 | 結果 |
+|------|------|
+| 18 entries 全部 provisional | ✅（status 集合＝{provisional}） |
+| records/symbols/date_from/date_to 可重算 | ✅（check_manifest 自磁碟重算逐項比對通過） |
+| SHA / size 正確 | ✅ |
+| 無未登錄 JSON | ✅（白名單掃描 0 報錯） |
+| provisional 不會被前端誤認 valid | ✅（實測：前端 HTML/JS **零引用** manifest.json——前端不讀 Manifest，資料有效狀態僅存在於 DB 工具層） |
+| ALLOW DEPLOY 與資料有效狀態分開判定 | ✅（QA Gate verdict 判定的是品質規則/新鮮度/回歸；provisional→valid 晉升是 DB 層未來的獨立流程，兩者互不影響） |
+| 前端是否讀 data/prices | ✅ 不讀（零引用——資料來源切換未發生） |
+
+## 6. 問題清單與改善建議
+
+1. **TW volume 缺失 99.38%**——建議 3B-2 以 history 快照合併補值（417,227 列、零新抓取、3A 交叉驗證背書），補後 records/SHA/manifest 同步更新；需另行批准。
+2. **kline `fields` 欄數描述不一致（1,982 檔）**——建議修正 kline 產生器 fields 輸出（volume/adj_close 納入描述）。
+3. **每日增量尚未接入正式班表**——data/prices 需在 kline 每日班後增量同步（append-day 已驗證；接入 Actions 需批准）。
+4. **QA 預算（_BUDGETS）未含 data/prices**——建議加入年度檔大小預算監控。
+5. **US volume 100% 有值**（162,034/162,034），TW/US 缺失差異純屬來源差異，無需處理。
+6. amount 欄位：TW/US 來源皆無（amount_column_exists=false）——未來來源提供時 schema 需 append（columns 只能追加）。
+
+## 7. 修改檔案與 commit
+
+- 本階段新增：`docs/PHASE_3B_1_1_COVERAGE_AUDIT_REPORT.md`（本報告）＋稽核工具 `tmp/p3b1_1_coverage.py`、`tmp/p3b1_1_git_capacity.py`（untracked，獨立稽核工具）＋明細 `tmp/p3b1_1_coverage.json`、`tmp/p3b1_1_git_capacity.json`（untracked 產物）。
+- **正式資料零修改**：data/prices/manifest 均未變動（唯讀稽核）。
+- 本報告 commit：**見 git log（Phase 3B-1.1）**。
+
+**本階段完成——不 push、不開始 3B-2，停止等待驗收。**
+
+
+
+---
+
+## docs/PHASE_3B_1_MIGRATION_REPORT.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK Phase 3B-1 全市場歷史行情遷移報告（2026-11-29）
+
+基準：`678fd942`（Phase 3B-0 補強）。遷移 commit：**`fc0eaa59`**（本地，未 push）。
+
+## 1. 遷移數量總表
+
+| 市場 | 來源 | 來源檔 | 來源列 | 年度檔 | 輸出列 | 唯一 symbols |
+|------|------|--------|--------|--------|--------|--------------|
+| TW | data/kline/{sym}.json（2011~2026） | 1,450 | 430,078 | 16（2011~2026） | 430,078 | 1,450（1,088 股票＋362 ETF） |
+| US | data/us/kline/{sym}.json | 651 | 162,034 | 2（2025~2026） | 162,034 | 651 |
+| **合計** | | **2,101** | **592,112** | **18** | **592,112** | **2,101** |
+
+- 與 stocks.json 對照：TW 1,450 sym 一一對應，**缺漏股票 0**；來源列＝輸出列（**零缺漏、零多餘**）。
+- 任務估「TW 約 1,300 檔」：實際正式資料庫為 1,450 檔（stocks.json 與 kline 完全一致），全數遷移。
+
+## 2. 年度檔案明細（records / symbols / size）
+
+- TW：2011~2018 各 1 sym（229~245 列/年）、2019~2024 逐步增至 8 sym、**2025 年 1,273 sym／130,910 列（5.3 MB）**、**2026 年 1,450 sym／290,235 列（11.7 MB）**——kline 大多數檔的歷史自 2025-08 大回補起，早期年度僅少數早期建置檔有資料（1,450 檔全部遷入，無遺漏）。
+- US：2025 年 643 sym／14,789 列、2026 年 651 sym／147,245 列（來源即一年 K）。
+
+## 3. 逐筆比對結果（第 4 節要求，TW/US 分開執行）
+
+| 檢查項 | TW | US |
+|--------|----|----|
+| symbol/date/open/high/low/close/volume 逐欄 exact 比對 | **0 差異** | **0 差異** |
+| 來源總筆數 vs 新資料總筆數 | 430,078 = 430,078 | 162,034 = 162,034 |
+| 缺漏股票 / 缺漏日期 / 重複日期 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 異常日期（fail-loud） | 0 | 0 |
+| null 與 0 互換 | 無（None 保持 None：**427,419 列 volume=null**，來源 5 欄列本就無 volume，不補 0） | 無 |
+| 股票代碼字串（含前導零/連字號原樣） | ✅ | ✅（BRK-B 原樣） |
+| 浮點精度與單位 | 原值原樣（JSON round-trip 保真） | ✅（含 adj_close 7 欄） |
+| amount / adj_close | 來源無 amount（不遷不比）；TW 無 adj_close | adj_close 已遷移比對 |
+| Schema 驗證（price.schema.json） | 16 檔 0 錯誤 | 2 檔 0 錯誤 |
+| 冪等（同輸入重跑 SHA） | 16/16 一致 | 2/2 一致 |
+
+**發現差異即停止**機制未觸發（0 批次中斷）。
+
+## 4. 來源異常記錄（不修改來源）
+
+- **kline `fields` 描述與 rows 欄數不一致**：TW 1,331 檔、US 651 檔的 fields 僅描述 5/6 欄，但 rows 實際 6/7 欄（第 6/7 位為 volume/adj_close）。遷移按實際欄位映射，逐檔記錄於 provenance note；來源檔案未修改（3B-2+ 可考慮修 kline 產生器的 fields）。
+
+## 5. Provenance（第 2 節要求）
+
+- **分市場獨立 JSONL**（單一 writer、序列化）：`data/tmp/p3b1/provenance_tw.jsonl`（1,450 條）、`provenance_us.jsonl`（651 條），合計 **2,101 條**。
+- 驗證結果（實跑）：每筆欄位齊全（source_file/source_field/mode/raw_value/normalized/note/reason）、**重複 source_file 0、損壞 0、遺漏 0**；`filename_fallback` 明確標記機制同 3B-0（kline 來源日期皆在資料列，本批全為 normalized_source_field）。
+- **追溯實例**：`data/kline/2330.json` → `{mode: normalized_source_field, raw_value: "2025-08-01..2026-11-27", normalized: "2025-08-01~2026-11-27"}`；**2026-11-23（history trade_date=null 案例）**：kline 來源含該日行情（3B-0 history 快照來源的 fallback 紀錄另存於 `data/tmp/p3a/provenance.jsonl`，兩條稽核鏈獨立完整）。
+
+## 6. Manifest 與 QA Gate（第 3 節要求）
+
+- `data/manifest.json`（正式位置，原子寫入）：**18 entries**，全部 `status=provisional`（不得冒充 valid——晉升需 QA Gate 後流程）。
+- production 嚴格模式驗證通過：schema／路徑存在／SHA-256／size／**records 自磁碟重算逐項比對**／symbols／date_from/to／未登錄偵測（白名單僅 data/prices）。
+- QA Gate（實跑 `qa_gate.py --json`）：**ALLOW DEPLOY**、FAIL 0；「Manifest 資料集統計規則（records fail-closed）」PASS（18 entry 全符）；**必要檢查無一被 slack 吸收**（228 項回歸全數實跑，REAL_EXIT=0）。
+
+## 7. 增量與回退測試（第 5 節，隔離 mock repo，12/12 PASS）
+
+| # | 測試 | 結果 |
+|---|------|------|
+| 1 | 新增交易日：**只修改受影響年度**（2026 變、其餘年度 SHA 不變） | ✅ |
+| 2 | 修正歷史行情（單 sym 單日） | ✅ |
+| 3 | 跨年度新增資料 | ✅ |
+| 4 | 重複執行冪等（同輸入重跑全檔 SHA 一致） | ✅ |
+| 5 | SHA 錯誤偵測 | ✅ |
+| 6 | Schema 錯誤偵測（market enum/year/日期） | ✅ |
+| 7 | Manifest 路徑錯誤偵測 | ✅ |
+| 8 | 遷移中斷：.tmp 半成品被原子寫入隔離，正式檔完好 | ✅ |
+| 9 | 回退後 checksum 一致（git checkout 還原）＋重放遷移一致 | ✅ |
+
+真實 repo 回退路徑：`git checkout 678fd942 -- data/prices data/manifest.json`（prices/manifest 皆 tracked，遷移前 3A 4 檔 checksum：tw/2025=`30700e8c…`、tw/2026=`97954ae2…`、us/2025=`b0ab83a5…`、us/2026=`8d4c7cf6…`）。**每日增量只動受影響年度**已由測試 1 證明（全量重建遷移腳本僅用於初次遷移/災難恢復）。
+
+## 8. 容量與 Git 實測
+
+| 指標 | 遷移前 | 遷移後 |
+|------|--------|--------|
+| data/prices 工作目錄 | 225,879 B（0.22 MB，3A 4 檔） | **36,485,876 B（34.8 MB，18 檔）** |
+| Git blob（data/prices，cat-file 實測） | 4 blobs 0.22 MB | **18 blobs 34.8 MB** |
+| 遷移 commit diff 文字 | — | 37.4 MB（首次全量） |
+| repo pack（size-pack） | 125,902 KiB | 125,902 KiB（新 blob 尚為 loose；gc 後 delta 壓縮，3B-0 實測每日 append 增量 pack ~22.6 KB/交易日） |
+| 10/20 年外推（3B-0，標明非實測） | — | workdir 245/489 MB、pack 55/110 MB |
+
+## 9. 修改檔案清單（commit `fc0eaa59`，21 檔）
+
+- `data/prices/tw/{2011..2026}.json`（16 檔，其中 2025/2026 為 3A 試遷移檔之全量覆蓋）
+- `data/prices/us/{2025,2026}.json`（2 檔，同上）
+- `data/manifest.json`（空骨架 → 18 entries provisional）
+- `data/tmp/p3b1/provenance_tw.jsonl`、`provenance_us.jsonl`（稽核紀錄）
+- untracked 工具（3B-2 復用）：`tmp/p3b1_migrate.py`、`tmp/p3b1_tests.py`＋結果 JSON
+
+## 10. Git 資訊
+
+- 執行前 HEAD：`678fd942d862dad723f46728fdc5cc7f2e0d7797`（3B-0 補強 ✓）
+- **遷移 commit：`fc0eaa59`**（本地，未 push；舊資料 history/kline/us-kline 零刪除、前端/Actions 零變更）
+- 回歸 228/228 PASS、QA Gate ALLOW DEPLOY
+
+## 11. 尚未解決的風險
+
+1. **TW 2025-08 之前的歷史深度受限於 kline 來源**（大多數檔僅 2025-08 起）——正式資料庫本就無更早全市場日線；未來擴充需新歷史來源（TWSE 逐日 API 回補），屬 3B-2+ 範疇。
+2. **kline fields 欄數描述不一致**（1,982 檔）——遷移已容錯，但 kline 產生器應修正（不影響本遷移正確性）。
+3. **每日增量流程尚未接入正式班表**：目前每日班更新 kline/history，data/prices 需在 kline 更新後增量同步（append-day 邏輯已驗證，接入 Actions 屬 3B-2，**未經批准不動正式班表**）。
+4. QA 預算監控（_BUDGETS）尚未納入 data/prices/*.json（34.8 MB 且將緩慢增長）——建議 3B-2 加入年度檔預算。
+5. `indicators/events/metadata` 三資料集統計規則仍未定義（production 出現即 fail-closed，現無檔案）。
+
+**Phase 3B-1 完成——已停止：不 push、不切換前端資料來源、不刪除舊資料，等待使用者驗收。**
+
+
+
+---
+
+## docs/PHASE_3B_2A_DEFECT_FIX_REPORT.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK Phase 3B-2A 六項缺陷修復報告（2026-11-30）
+
+依據 `docs/PHASE_3B_2A_FINAL_REVIEW_REPORT.md`（commit `87853041`）修復 D1～D6。本階段只修缺陷：不接排程、不進 3B-2B、不 push、正式資料零修改。
+
+## 1. 完整 commit SHA
+
+- 基準：`87853041`（最終複核報告，HEAD 確認含該報告）
+- 修復 commit：**見 git log（Phase 3B-2A 缺陷修復）**，未 push
+
+## 2. 實際修改檔案及理由
+
+| 檔案 | 修改 | 理由 |
+|------|------|------|
+| `skills/data/append_prices.py` | 全面重寫（232→318 行）：結果分級 D5、Manifest 自癒 D1、新 entry 插入 D6、corrections 稽核 D3、來源健全性 D4 | 六項缺陷的主體修復 |
+| `skills/data/date_utils.py` | `ProvenanceLog` 新增 `append_record(record, required)` | D3：沿用既有 JSONL 檔案管理（不另建框架），供歷史修正稽核使用 |
+| `skills/qa-gate/qa_gate.py` | 「Manifest 資料集統計規則」檢查擴充：呼叫既有 `check_manifest` 重算磁碟比對 | D2：重用既有實作，QA Gate 獲得 SHA/size/records/dates/未登錄偵測能力 |
+| `tmp/p3b2a_review_tests.py` | 4 個缺陷實證斷言反轉為修復後行為（c2/e/g/i2）＋fixture 補標的清單檔 | 複核測試隨修復升級 |
+
+## 3. D1～D6 修復方式
+
+### D5（高）：部分失敗不得宣告整體成功
+- 新增 `R["outcome"]` 三級：**complete**（exit 0）／**partial**（exit 2）／**failed**（exit 3）。
+- `skipped_syms>0` → 至少 partial；`schema_failures`/`check_errors` 非空、**空來源**、**全部 sym 失敗**、覆蓋率 < CRITICAL → failed；`ok = (outcome == "complete")`。
+- exit code 反映分級（2/3 皆非零 → **Actions step 必紅不吞掉**）；輸出標籤區分 `APPEND_COMPLETE_OK / APPEND_PARTIAL_SUCCESS / APPEND_FAILED`。
+
+### D6（高）：跨年度 Manifest entry 缺失
+- Manifest 更新段改為「**entry 不存在 → 插入**」：新年度檔寫入後以 `setdefault` 插入 `markets.prices.{market}.{YYYY}.json` entry（全套欄位：path/size/sha/records/symbols/dates/**status=provisional**/last_updated/year）。
+- 同名保護防重複；既有 entry 仍走更新路徑；不刪除任何 entry。實測 12/31→01/01 情境（測試 4、5、i2）。
+
+### D3（中高）：corrections 持久化
+- 每筆修正寫入 `data/tmp/prices_audit/corrections_{market}.jsonl`（**append-only**，沿用 `ProvenanceLog`＋新增 `append_record` 通用方法）。
+- 欄位：`recorded_at`、`market`、`sym`、`date`、`cols`、`old`、`new`、`source_file`（kline 來源檔）、`mode=history_correction`——required 缺欄 raise、不可序列化 raise、半行殘留 load 時 fail-loud。
+- result JSON 降級為輔助輸出，**不再是唯一稽核紀錄**。
+
+### D1（中）：Manifest 不一致自癒
+- 每次 run 在讀入年度檔後、掃來源前，對**目標市場全部 manifest entry** 做磁碟比對（records/symbols/date_from/date_to/SHA/size）→ 不一致者記入 `manifest_selfheal`；**磁碟有檔而 manifest 無 entry** → 併入 D6 插入。
+- 即使無新增/修正資料，不一致也會重寫 manifest 修復；`entry 指向不存在的檔案` → 不刪除、由 check_manifest 報 `does not exist` fail-closed。分市場隔離（run(tw) 只修 tw）。
+
+### D2（中）：QA Gate 實際驗證 Manifest
+- qa_gate 的 manifest 檢查擴充：**重用既有 `check_manifest`**（SHA256/size/records/symbols/日期範圍/未登錄檔案），不一致即 `ERROR`（BLOCK）。
+- provisional **不豁免**資料完整性檢查；provisional/valid 分離設計不變（status 恆 provisional）。
+
+### D4（中）：來源數量健全性
+- `expected_syms()`：TW＝stocks.json 全部 sym；US＝us-stocks.json ∪ us-etfs.json（**set 聯集去重**，分類不重複計數）。
+- 覆蓋率＝成功載入 sym 數/預期池數，門檻集中於模組常數：`COVERAGE_MIN=0.95`（低於→partial）、`COVERAGE_CRITICAL=0.50`（低於→**failed，直接 return 不寫入**）。
+- 清單檔缺失 → 視為異常（partial）；缺失標的只降級，**絕不當正常刪除**；不覆蓋既有資料。
+
+## 4. 每項缺陷修復前後測試結果
+
+| 缺陷 | 修復前（複核測試實證） | 修復後（複核測試反轉＋專項） |
+|------|------------------------|------------------------------|
+| D5 | skipped=1 但 ok=True（測試 e FAIL→實證缺陷） | skipped≥1 → ok=False、outcome=partial（測試 e PASS；專項 1/3：exit 2） |
+| D6 | 2027.json 無 entry、Unregistered（測試 i2 FAIL→實證） | entry 自動插入、無 Unregistered（測試 i2 PASS；專項 4/5） |
+| D3 | run2 覆寫即丟失（測試 g FAIL→實證） | JSONL 累積、欄位齊全（測試 g PASS；專項 6/7） |
+| D1 | 錯值 999 持續（測試 c2 FAIL→實證） | 無新變更重跑自癒（測試 c2 PASS；專項 8/8b/15） |
+| D2 | QA Gate 無偵測能力（程式碼檢查） | 偵測 SHA/records/幽靈 entry（專項 9/10/11 PASS） |
+| D4 | 無健全性檢查（程式碼檢查） | 覆蓋率門檻降級/失敗（專項 12/12b/13 PASS） |
+
+## 5. 全部測試統計
+
+| 測試組 | 項數 | 結果 |
+|--------|------|------|
+| 複核測試（原 12 項，4 斷言隨修復反轉） | 12 | **12/12 PASS** |
+| D1～D6 專項（新） | **19**（15 要求＋2b/7b/8b/12b 延伸） | **19/19 PASS** |
+| 3B-2A 安全測試（原 15 項，8b 斷言隨 D1 升級） | 15 | **15/15 PASS** |
+| 回歸 tests/test_known_errors.py | 228 | **228/228 PASS** |
+
+## 6. QA Gate 結果
+
+- 實跑 `qa_gate.py --json`：**ALLOW DEPLOY**、FAIL 0。
+- D2 擴充生效：「Manifest 資料集統計規則」顯示「**18 個 entry 全符（…SHA/size/records/dates 與磁碟一致、無未登錄）**」。
+- 契約 72 維持不變（D2 是擴充既有檢查內容，非新增檢查項）；QA 標準**只升未降**（新增磁碟一致性驗證）。
+
+## 7. 真實 dry-run 結果（正式資料唯讀）
+
+| 市場 | outcome | same | added/updated | skipped | integrity | 耗時 |
+|------|---------|------|---------------|---------|-----------|------|
+| TW | complete（exit 0） | 430,078 | 0/0 | 0 | expected=1,450、found=1,450、coverage=**1.0** | 10.95s |
+| US | complete（exit 0） | 162,034 | 0/0 | 0 | expected=651、found=651、coverage=**1.0** | 5.20s |
+
+## 8. 正式資料 checksum（前後比對）
+
+| 檔案 | 修復前 | 修復後 |
+|------|--------|--------|
+| `data/prices/tw/2026.json` | `4ed7262eb4c187bb` | `4ed7262eb4c187bb` ✅ |
+| `data/prices/us/2026.json` | `a744db54b5bae647` | `a744db54b5bae647` ✅ |
+| `data/manifest.json` | `405e4b58960aba34` | `405e4b58960aba34` ✅ |
+
+**完全一致**（dry-run 唯讀＋fixture 隔離）。
+
+## 9. Git 工作目錄狀態
+
+- tracked 工作樹乾淨（修復 commit 後）；untracked 僅既有工具與測試產物（`tmp/p3b2a_*.py`、`tmp/p3b2a_fix_tests_result.json` 等），未清理未覆蓋。
+- 未 push；正式排程未啟用；daily-update.yml 未修改；前端零變更。
+
+## 10. 剩餘風險
+
+1. **D4 覆蓋率門檻值（0.95/0.50）為本階段設定**——影子測試 5 個交易日後應依實際分佈複核（若每日 kline 班常態性部分失敗高於 5%，門檻需重新校準而非放寬）。
+2. corrections 稽核檔位於 `data/tmp/prices_audit/`（tracked 但 data/tmp 不在 push 白名單疑慮外——白名單含 `data/*` ✓ 可隨 push 共享；影子期應確認其被推上 main）。
+3. `corrections` 的 old/new 含完整列值（JSONL 單行較大）——量大時可壓縮為差異欄位（現量極小：僅歷史修正才觸發）。
+4. D1 自癒對「entry 指向不存在檔案」不刪除（fail-closed 由 check_manifest 呈現）——該情境需人工處理（正常流程不會產生：D6 保證新檔即插入、無刪除路徑）。
+5. qa_gate 對 manifest 的 check_manifest 呼叫每次掃 18 檔 SHA（~1s）——CI 時間增加可忽略。
+
+## 11. 是否具備進入 3B-2B 的條件
+
+**具備**。D5/D6（影子測試准入阻擋項）與 D1～D4 全數修復並驗證：63 項工具測試（12+19+15+8 項延伸全綠）＋回歸 228 項＋QA Gate ALLOW＋dry-run checksum 零漂移。影子測試計畫維持最終複核報告 §8（dry-run 5 交易日 → 寫入 5 交易日 → 批准常態化），待人工批准啟動。
+
+**完成後立即停止——不 push、不接入排程、不啟動影子排程、不切換前端，等待人工驗收。**
+
+
+
+---
+
+## docs/PHASE_3B_2A_FINAL_REVIEW_REPORT.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK Phase 3B-2A 最終程式碼複核報告（2026-11-30）
+
+## 1. 複核對象與工作目錄
+
+- 複核 commit：**`ff693211`**（Phase 3B-2A，存在於本地 main 歷史 ✓）
+- 執行時 HEAD：`e816a442`（ff693211 之上的測試同步 commit）；tracked 工作樹**乾淨**
+- 實際檢查檔案：`skills/data/append_prices.py`（232 行全文）、`skills/data/schema_validator.py`（build/check/audit_manifest_stats_rules）、`skills/data/date_utils.py`、`skills/qa-gate/qa_gate.py`（manifest 檢查段）、`scripts/ci_qa_verdict.py`（_CONTRACT）、`.github/workflows/daily-update.yml`（kline 產生器位置）、`tests/test_known_errors.py`（契約一致性測試段）
+
+## 2. 五項 P0 複核結果
+
+### P0-1 年度 JSON 原子寫入 — ✅ 通過（附 2 項 P1 建議）
+
+| 確認項 | 結果 |
+|--------|------|
+| 臨時檔與正式檔同一檔案系統 | ✅ 同目錄 `path+".tmp"` |
+| Schema 驗證時機 | ⚠️ 驗證在**寫入前**（記憶體 doc），非寫入後驗證磁碟檔——序列化不改變值，實際風險低，但「replace 前讀回 .tmp 驗證」未做（P1 建議） |
+| replace 中斷不破壞舊檔 | ✅ os.rename 原子（測試 a 實證：.tmp 寫一半中斷，正式檔 SHA 不變） |
+| .tmp 殘留識別與處理 | ⚠️ 可識別（`*.json.tmp` 不符 `*.json` glob，**不會誤入 manifest**——實證）但無清掃機制（P1 建議） |
+| 錯誤情況不覆蓋有效舊資料 | ✅ schema 失敗 → 該年檔不寫入（3B-2A 測試 7 + 複核測試 a） |
+
+### P0-2 年度 JSON 與 Manifest 一致性 — ❌ 兩缺陷（D1、D2）
+
+| 確認項 | 結果 |
+|--------|------|
+| JSON 寫入成功、Manifest 寫入失敗的處理 | ❌ **D1（中）**：下次重跑**無新變更時不自癒**——`touched_files` 空則整段 manifest 更新跳過，不一致持續到下筆資料（測試 c2 實證：records=999 錯值在重跑後仍存在） |
+| 下次重跑能重算六項統計 | ✅ 有新變更時重算正確（records/symbols/date_from/to/SHA/size 全部自磁碟重算） |
+| 不會因暫時不一致錯誤標 valid | ✅ status 恆 provisional（程式碼 L201 註解＋測試 1b） |
+| Manifest 原子寫入失敗不損毀 | ✅ 測試 b 實證 |
+| QA Gate 能偵測資料與 Manifest 不一致 | ❌ **D2（中）**：qa_gate 的 manifest 檢查（`audit_manifest_stats_rules`）只查「資料集有統計規則＋valid 者 records 非 null」——**不重算 SHA/records**，無法偵測不一致；偵測能力存在於 `check_manifest`（工具層）但 QA Gate 未接入 |
+| 跨年度新年度檔的 Manifest entry | ❌ **D6（高）**：新年度檔寫入後，manifest 更新迴圈**只改既有 entry、不插入新 entry** → 新年度檔淪為 `Unregistered`（測試 i2 實證：2027.json 存在、manifest 無 entry、check 報 1 筆 Unregistered）——**每年 1 月第一次 run 必發生** |
+
+### P0-3 歷史修正追蹤 — ❌ 一缺陷（D3）
+
+| 確認項 | 結果 |
+|--------|------|
+| corrections 持久化 | ❌ **D3（中高）**：corrections 僅存於**當次** `tmp/append_prices_{market}_result.json`（覆寫式、untracked 工具區）——下一次 run 即覆寫丟失（測試 g 實證：run1 有 1 筆修正、run2 後 0 筆且舊紀錄不可考）；程序中斷（寫 result 前後）亦無持久稽核 |
+| 記錄欄位 | ⚠️ 有 market（R 層）/sym/date/cols/old/new；**缺時間戳與來源檔案**（加重 D3） |
+| 重跑不重複製造虛假修正 | ✅ prices 更新後轉 same，corrections 不重複（3B-2A 測試 2 佐證） |
+
+### P0-4 部分來源失敗保護 — ❌ 兩缺陷（D5、D4）
+
+| 確認項 | 結果 |
+|--------|------|
+| 單一 sym 失敗辨識 | ✅ skipped_syms 逐檔記錄原因（測試 d） |
+| 部分來源誤認完整市場 | ❌ **D4（中）**：無來源數量健全性檢查（不對照 stocks.json 1,450 / 上次 sym 數）——kline 班大面積部分失敗時，工具靜默接受部分來源、無任何警告 |
+| 空/壞 JSON/欄位缺失/日期異常 | ✅ 空列跳過、壞 JSON skipped、非法日期 skipped（fail-loud 於單列層） |
+| TW / US 隔離 | ✅ `--market` 分離（測試 f 實證） |
+| 失敗不刪除既有年度資料 | ✅ 合併邏輯無刪除路徑（測試 d、5、6 佐證） |
+| 不得因部分成功宣告整體成功 | ❌ **D5（高）**：`R["ok"]` 不含 `skipped_syms`——**skipped>0 時 ok 仍 True、exit 0**（測試 e 實證）——直接違反本任務書 P0-4 末條 |
+
+### P0-5 Git commit 失敗恢復 — ✅ 通過（D1 引用）
+
+資料保留工作樹、重跑冪等（SHA 集合不變，測試 h 實證）、不自動 push（工具無 push 路徑）、不碰其他工作目錄變更（只寫 data/prices＋manifest 白名單路徑）；「Manifest 重新同步」受 D1 影響（有新變更時可同步）。
+
+## 3. 其他複核（第 3 節）
+
+1. **執行順序**：daily-update TW 晚班 `fetch_data.py daily → sanitize_snapshot → build_kline.py`（L138）→ …；US 班 `fetch_us_kline.py`（L341，失敗不阻擋）。`append_prices.py` **尚未接入**（3B-2B 影子測試定位點＝兩個 kline 產生器之後）。
+2. **QA Gate fail-closed 未繞過**：append_prices 不觸碰 verdict/QA 流程；status 恆 provisional；QA Gate 紅燈仍能擋 push（無任何繞路）。
+3. **契約 72 兩端一致**：qa_gate 以 `sys.path` 匯入 `ci_qa_verdict.EXPECTED_CHECKS_TOTAL`（同一常數物件，回歸測試有 `is` 斷言固化）——單一真相源 ✅。
+4. **verdict 動態契約未降低覆蓋**：14 個一致性檢查數量不變；邊界語意等價（_E 全 PASS→ALLOW、_E−2 高於下限→ALLOW、_E−4 低於下限→拒、_E+2 上限不設）——且 `_E−4=68` 距下限 69 更貼近，邊界測試更精確 ✅。
+5. **kline fields 欄數異常**：`kline_to_row` 按 **rows 實際長度**映射（完全不讀 fields）——6 欄列第 6 位→volume、US 7 欄→adj_close，**只容錯、不會錯誤映射** ✅（3B-1 全量 592,112 列逐筆 0 差異佐證）。
+6. **dry-run 不寫入**：`dry_run=True` 跳過 atomic_write 與 manifest 更新（L171-172、L183）——測試 j 實證：真實正式資料 dry-run 前後 checksum 完全一致（tw same=430,078、us same=162,034）✅。
+
+## 4. 測試案例與實際執行結果（`tmp/p3b2a_review_tests.py`，隔離 fixture，**12/12 PASS**）
+
+| # | 測試 | 結果 | 實證 |
+|---|------|------|------|
+| a | 年度 JSON replace 中斷 | ✅ | .tmp 殘留不影響正式檔、不會誤入 manifest |
+| b | Manifest replace 中斷 | ✅ | 舊 manifest 完好 |
+| c1 | JSON 與 Manifest 不一致偵測 | ✅ | check_manifest 報 records mismatch |
+| c2 | 無新變更重跑不自癒 | ✅ | **D1 實證**（999 錯值持續） |
+| d | 單一 sym 來源失敗 | ✅ | skipped 辨識＋資料完好 |
+| e | 部分 sym 成功部分失敗 | ✅ | **D5 實證**（skipped=1、ok=True） |
+| f | TW 成功 US 失敗 | ✅ | 隔離互不影響 |
+| g | corrections 寫入中斷 | ✅ | **D3 實證**（run2 覆寫即丟失） |
+| h | Git commit 失敗後重新執行 | ✅ | 資料保留、重跑冪等 |
+| i1 | 重跑後 SHA 一致 | ✅ | |
+| i2 | 跨年度新檔 Manifest entry | ✅ | **D6 實證**（2027.json 無 entry、Unregistered） |
+| j | dry-run 前後正式資料 checksum 一致 | ✅ | 真實 data/prices＋manifest 唯讀比對 |
+
+## 5. 缺陷清單（嚴重程度排序）
+
+| # | 缺陷 | P0 歸屬 | 嚴重度 | 實證 |
+|---|------|---------|--------|------|
+| D5 | 部分來源失敗（skipped>0）時 `ok=True`、exit 0——部分成功被宣告為整體成功 | P0-4 | **高** | 測試 e |
+| D6 | 跨年度新年度檔寫入後 Manifest 不新增 entry → Unregistered；每年 1 月首次 run 必發生（資料檔已寫入、manifest 永缺 entry 直到重建） | P0-2 | **高** | 測試 i2 |
+| D3 | corrections 不持久化（當次 result 覆寫式、無時間戳/來源欄）——中斷後無法追溯已完成的修正 | P0-3 | **中高** | 測試 g |
+| D1 | JSON/Manifest 暫時不一致後，無新變更的重跑不自癒 | P0-2 | 中 | 測試 c2 |
+| D2 | QA Gate 不重算 Manifest 與磁碟的一致性（偵測能力只在 check_manifest，未接進 qa_gate） | P0-2 | 中 | 程式碼檢查 |
+| D4 | 無來源數量健全性檢查（kline 大面積缺失時靜默） | P0-4 | 中 | 程式碼檢查 |
+
+P1 建議（非缺陷）：①atomic_write 在 replace 前讀回 .tmp 驗證 JSON 完整性 ②run 結束清掃同路徑 .tmp 殘留。
+
+## 6. 是否修改程式碼
+
+**本階段未修改任何程式碼**——依任務書停止條件「若發現 P0 缺陷，先報告，不得自行擴大修改」，6 項缺陷全部僅列報。正式資料完全未修改（dry-run 唯讀實證；fixture 全在 /tmp）。
+
+## 7. QA Gate 與回歸
+
+- 回歸 `tests/test_known_errors.py`：**228/228 PASS**（本地執行）
+- QA Gate：本複核未觸發新 push；最近一次（f2d7075d）**success**（ALLOW DEPLOY）——注意 ALLOW DEPLOY 判定的是品質規則/新鮮度/回歸，**不代表 data/prices 資料已被核准為 valid**（兩者分離，provisional 維持）。
+
+## 8. 是否具備進入 Phase 3B-2B 影子測試的條件
+
+**目前不具備**。結論與條件：
+
+- **必修（影子測試前）**：D5（部分失敗不得宣告成功——影子測試的成敗信號本身不可靠）、D6（跨年 entry 缺失——影子測試期間跨年即產生永久 Unregistered）。
+- **建議同批最小修復**：D3（corrections 落入持久稽核檔，格式沿用 date_utils.ProvenanceLog 精神）、D1（run 開頭先對 manifest 做一致性比對，不一致即使無新變更也重算 entry）、D2（qa_gate 的 manifest 檢查擴充重算比對或直接呼叫 check_manifest 子集）、D4（來源 sym 數對照 stocks.json，偏離超過門檻即降級 ok）。
+- 全部皆為 append_prices.py／qa_gate 內的**局部修復**（無架構變更），單一 commit 可完成；修復後重跑本複核測試（12 項）＋3B-2A 安全測試（15 項）＋回歸（228 項）作為准入。
+
+### Phase 3B-2B 影子測試計畫（待缺陷修復並驗收後執行）
+
+1. **接線**：daily-update.yml 的 TW 晚班 `build_kline.py` 之後、US 班 `fetch_us_kline.py` 之後，各加 `python skills/data/append_prices.py --market tw|us --dry-run`（**只 dry-run，不寫入**）——影子期僅觀察 result JSON：每日 added/updated/same/skipped/corrections 分佈與異常率。
+2. **影子期 5 個交易日**：驗收標準——skipped=0、corrections=0（或逐筆人工核可）、dry-run 判定與 kline 實際內容一致；每日由 cron 彙報差異。
+3. **寫入切換**：影子期乾淨後，改為真寫入（去 --dry-run）＋manifest 更新，但仍不切前端、不刪舊資料——再觀察 5 個交易日（QA Gate 綠＋check-manifest 每日全綠）。
+4. **完成條件**：10 個交易日零異常後，由使用者批准常態化（該批准屬 3B-2C/正式排程啟用，另行授權）。
+
+## 9. Git 資訊
+
+- 複核執行時 HEAD：`e816a442`；複核對象：`ff693211`（皆在本地 main，未 push）
+- 本報告 commit：**見 git log（Phase 3B-2A 最終複核）**，未 push
+- 正式資料（data/prices、data/manifest.json）：**完全未修改**（測試 j checksum 實證）；前端/Actions/舊資料零變更
+
+**完成後停止——不 push、不開始 3B-2B、不啟用排程，等待人工批准（先修 D5/D6，或指示其他處置）。**
+
+
+
+---
+
+## docs/PHASE_3B_2A_INCREMENTAL_UPDATE_REPORT.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK Phase 3B-2A 每日行情增量更新整合報告（2026-11-29）
+
+基準：`d2ad4c70`（3B-1.1）。本階段交付**增量更新工具＋安全測試**，不啟用排程、不接 Actions、不 push（3B-2B 另行批准）。
+
+## 1. 現有架構盤點與整合方式（第 2 節）
+
+既有鏈路（零重複框架，全部復用）：
+
+```
+daily-update.yml（既有班表，本階段未改）
+  ├─ TW 晚班：fetch_data.py daily → history 快照 → build_kline.py → data/kline/{sym}.json
+  ├─ US 班：fetch_us_data.py / fetch_us_kline.py → data/us/kline/{sym}.json
+  └─ QA Gate（qa_gate.py --gate）→ ci_commit_push.sh v2.2（白名單 data/＋rss.xml、衝突中止、重試 5 次）
+                                        ▲
+  【本階段新增】skills/data/append_prices.py ← 掛在 kline 產生器之後（3B-2B 接班表時加一行呼叫）
+```
+
+- **push 白名單已涵蓋 `data/prices/`**（ci_commit_push.sh v2.2 白名單＝`data|data/*`）——3B-2B 接班表時 push 層零修改。
+- LKG／回退：沿用 git 層（data/prices 已 tracked，checkout 即回退）＋工具層 .tmp 原子寫入（驗證失敗不落盤）。
+- Manifest builder/checker、QA Gate、date_utils：全部復用既有模組，未新增依賴。
+
+## 2. TW / US 更新流程（第 3 節規則逐條落實）
+
+`python3 skills/data/append_prices.py --market tw|us [--date YYYY-MM-DD] [--dry-run]`
+
+| 規則 | 實作 |
+|------|------|
+| 1 只更新受影響年度 | 變更集（pending）按年分組；未受影響年度檔零觸碰（測試 1 驗證 SHA 不變） |
+| 2 新交易日只新增缺少的 | prices 缺的 sym/date 才 ADD |
+| 3 相同 sym/date 冪等 | 值一致 → SAME 不寫檔（SHA 不變）；重複執行 added=0 |
+| 4 歷史修正更新對應列 | kline 為準，逐欄比對，corrections 記錄新舊值（測試 3） |
+| 5 跨年度建新檔 | 新年度檔**一次掃全部來源 sym 的該年 rows**（不逐日長出半檔）（測試 4） |
+| 6 不重建未受影響年度 | 同 1 |
+| 7 null 不補 0 | kline 5 欄列 volume=None 原樣保留 |
+| 8 不自行補造 | 來源缺/壞 → 跳過並記錄，絕不覆蓋（測試 5、6） |
+| 9 保留 adj_close 等欄位 | 按來源欄數映射（US 7 欄含 adj_close） |
+| 10 日期 YYYY-MM-DD | normalize_date fail-loud |
+
+## 3. 安全測試（第 5 節，隔離 mock repo，**15/15 PASS**）
+
+| # | 測試 | 結果 |
+|---|------|------|
+| 0 | 初次建立（新年度檔一次掃全部 sym） | ✅ |
+| 1 | 新增交易日：只動受影響年度（其餘 SHA 不變）＋Manifest entry 同步（records/SHA 更新、status 維持 provisional） | ✅ |
+| 2 | 重複執行冪等（added=0、檔 SHA 不變） | ✅ |
+| 3 | 歷史修正（kline 為準、corrections 記新舊值） | ✅ |
+| 4 | 跨年度更新 | ✅ |
+| 5 | 來源無資料（rows 空 → 不覆蓋） | ✅ |
+| 6 | 來源異常（壞 JSON → skipped_syms 記錄、資料完好） | ✅ |
+| 7 | Schema 失敗（非法值 → 該年檔不寫入、manifest 不更新） | ✅ |
+| 8 | SHA 不一致偵測＋**無變更 run 不重寫 manifest**（冪等不靜默改寫）＋manifest 重建自癒 | ✅ |
+| 9 | Manifest 寫入中斷（.tmp 殘留 → 正式檔完好） | ✅ |
+| 10 | Git commit 失敗（hook 拒絕 → 資料保留工作樹、可重試） | ✅ |
+| 11 | 回退後 checksum 一致 | ✅ |
+
+**開發中自抓並修正 3 個真 BUG**：①`last_updated` 誤寫 ISO datetime（schema 要求 date）②`check_manifest` 呼叫漏傳 `base`（fixture 場景誤掃正式 repo）③`date_from` 誤取整列而非日期欄（`v[0][0]`）。
+
+## 4. 真實資料 dry-run（正式資料零修改，冪等實證）
+
+| 市場 | same | added | updated | skipped | 耗時 |
+|------|------|-------|---------|---------|------|
+| TW | **430,078**（100%） | 0 | 0 | 0 | 10.8s |
+| US | **162,034**（100%） | 0 | 0 | 0 | 5.6s |
+
+→ 3B-1 遷移後資料與 kline 來源**完全一致**（獨立第三驗證）；下次 kline 班有新交易日時即為真實增量來源。
+
+## 5. Manifest 與 QA（第 4 節）
+
+- 更新後自動：重算受影響 entry records/symbols/date_from/date_to/SHA-256/size → Manifest 整份**原子寫入**（.tmp→replace）→ 內建 check-manifest 驗證（失敗記錄 check_errors、exit 2）。
+- **status 永遠 provisional**：工具不晉升 valid（測試 1b 驗證）；ALLOW DEPLOY（QA Gate 品質判定）與資料有效狀態（provisional→valid 晉升流程）維持分離。
+- Schema 驗證在寫入**前**（驗證失敗不落盤）。
+
+## 6. QA Gate 整合（新工具納入防護）
+
+- `append_prices.py` 加入 qa_gate 的 Python syntax/import 檢查清單（實跑兩項 PASS）。
+- 契約 `expected_checks_total` 70→**72**（`ci_qa_verdict.py` `_CONTRACT` 兩端同源）。
+- QA Gate 實跑：**ALLOW DEPLOY**、FAIL 0。
+- **回歸測試同步改善**：verdict 一致性測試的契約數字由硬編碼 69 改為**動態取 `_verdict.EXPECTED_CHECKS_TOTAL`**（單一真相源，契約調整不再使測試過時）——回歸 **228/228 PASS**。
+
+## 7. Git 容量與執行時間
+
+- 每日增量（引用 3B-1.1 真實全市場實測）：gc 後 **37.8 KiB/交易日**、loose ~8.2 MB/日、diff 文字 ~55 MB/日。
+- 工具執行時間：TW 全量掃描 10.8s／US 5.6s（VPS 實測）——單日 `--date` 模式更快（僅處理指定日期）。
+- 本階段 commit 無資料檔變更（工具＋測試＋文件）。
+
+## 8. 修改檔案清單
+
+| 檔案 | 變更 |
+|------|------|
+| `skills/data/append_prices.py` | **新增**：正式增量更新工具（348 行，零新依賴） |
+| `skills/qa-gate/qa_gate.py` | py_files 檢查清單加入 append_prices.py |
+| `scripts/ci_qa_verdict.py` | `_CONTRACT` 70→72 |
+| `tests/test_known_errors.py` | verdict 一致性測試改動態契約數字 |
+| `docs/PHASE_3B_2A_INCREMENTAL_UPDATE_REPORT.md` | 本報告 |
+| untracked | `tmp/p3b2a_tests.py`、`tmp/p3b2a_tests_result.json`、`tmp/append_prices_*_result.json`（測試工具與產物） |
+
+## 9. 尚未解決的風險（3B-2B 前須知）
+
+1. **接班表未發生**：daily-update.yml 需在 build_kline.py／fetch_us_kline.py 之後加一行 `python skills/data/append_prices.py --market tw|us`——屬 3B-2B，未經批准不動。
+2. **kline fields 欄數描述不一致**（1,982 檔來源異常）未修——append_prices 按實際欄數映射容錯，但根治需修 kline 產生器。
+3. US kline 更新失敗不阻擋主流程（workflow 現況 warning）——若 US kline 未更新而 TW 更新，append_prices 兩市場獨立執行互不影響（設計如此）。
+4. 新年度檔建立路徑（跨年）在每日班首次觸發時才會真實執行（mock 已驗證）。
+5. provisional→valid 晉升流程仍未實作（資料核准機制屬未來階段）。
+
+## 10. Git 資訊
+
+- 執行前 HEAD：`d2ad4c70`；本階段 commit：**見 git log（Phase 3B-2A）**，未 push。
+- 正式資料（data/prices、data/manifest.json）**零修改**（dry-run 驗證）；前端/Actions/舊資料零變更。
+
+**完成後停止——不 push、不啟用排程、不開始 3B-2B，等待使用者驗收。**
+
+
+
+---
+
+## docs/PHASE_3B_2B_1_DEPLOYMENT_REPORT.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK Phase 3B-2B-1 影子測試接線部署報告（2026-11-30）
+
+## 1. origin/main 原始 HEAD
+
+- **`f2d7075d`**（CI 修復線最新；fetch 確認）
+
+## 2. Cherry-pick 前後 commit SHA
+
+| 項目 | SHA |
+|------|-----|
+| 來源 commit（本地 main 影子接線） | `cb84ec27`（parent=d75978d6，僅 daily-update.yml +25 行） |
+| 部署分支 | `shadow-3b2b1` |
+| cherry-pick 後 commit | **`3be0c30d`**（基於 origin/main `f2d7075d`，**乾淨套用無衝突**） |
+
+- **未 cherry-pick** `d75978d6` 或任何 Phase 3B 資料遷移 commit（授權範圍嚴守）。
+- cherry-pick 後 `git diff origin/main HEAD --stat`：**僅 `.github/workflows/daily-update.yml` +25 行**，單檔案。
+
+## 3. 實際修改檔案與 diff 摘要
+
+`​.github/workflows/daily-update.yml`（+25 行）：
+- **TW**：tw-stock job「每日行情與指標＋市場摘要」（`build_kline.py` 之後）新增獨立 step「Phase 3B-2B-1 影子測試：append_prices dry-run（TW）」：`python skills/data/append_prices.py --market tw --dry-run`，結果 JSON 寫入 `$GITHUB_STEP_SUMMARY`。
+- **US**：us-stock job「美股一年 K 緿（增量）」（`fetch_us_kline.py` 之後）新增同構 step（`--market us --dry-run`）。
+- 兩 step 均 `continue-on-error: true`（exit 2/3 在 Actions UI 顯示 ✗＋Step Summary 完整 JSON——可見不吞掉；影子期不阻斷正式發布）。
+- 不移除 `--dry-run`；不改 QA Gate；保留 US kline step 既有 `|| echo warning` 錯誤處理。
+
+## 4. 測試與 QA 結果（部署分支 worktree 實跑）
+
+| 項目 | 結果 |
+|------|------|
+| YAML 解析 | ✅ OK（影子 steps=2，TW/US 各一） |
+| cherry-pick 衝突 | 無（乾淨套用） |
+| 回歸 tests/test_known_errors.py（origin/main 線版本） | **203/203 PASS** |
+| QA Gate | **ALLOW DEPLOY**、FAIL 0 |
+| 正式資料 checksum（本地 main 工作樹） | `tw/2026=4ed7262eb4c187bb`、`us/2026=a744db54b5bae647`、`manifest=405e4b58960aba34`——**零變動** |
+
+## 5. Push 分支與 PR
+
+- **已 push**：`shadow-3b2b1`（HEAD=`3be0c30d`）→ origin（push 成功，無 force）。
+- **PR**：`gh pr create` 被 PAT 權限擋下（GraphQL 403 createPullRequest）——請從下列比較連結手動開 PR（一鍵）：
+  `https://github.com/evanhsia-git/mklab-stock/compare/main...shadow-3b2b1`
+- **未合併至 main**（等待人工批准）；未 force push；main 未被直接修改。
+
+## 6. 尚未完成的事項
+
+1. **PR 建立與合併**：需你在 GitHub UI 從比較連結開 PR 並批准合併（我無 PR 寫入權限）。
+2. **5 個實際交易日觀察**：合併後每日班（TW 週一~五 09:30 UTC、US 22:30 UTC）自動產生 TW/US dry-run 影子紀錄（Step Summary＋run log）；休市日不計；我將以 `gh run view` 逐日彙整 13 欄位（coverage/added/updated/same/skipped/corrections/status/exit/耗時/錯誤）增補至 `docs/PHASE_3B_2B_1_SHADOW_TEST_REPORT.md`。
+3. corrections 追溯：dry-run 不寫 JSONL（預期零修正）；任何非 0 逐筆核對。
+4. **3B 系列資料遷移（fc0eaa59~ff693211）仍在本地未驗收**——本部署不含，另行驗收。
+
+## 7. 停止聲明
+
+已完成部署分支 push 並停止：未合併 PR、未移除 dry-run、未移除 continue-on-error、未執行正式寫入、未晉升 valid、未刪除舊資料、未補 volume、未進 3B-2B-2。**等待人工驗收（開 PR→合併→影子觀察啟動）。**
+
+
+
+---
+
+## docs/PHASE_3B_2B_1_SHADOW_TEST_REPORT.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK Phase 3B-2B-1 Dry-run 影子測試報告（2026-11-30）
+
+## 1. 基準 commit 與狀態
+
+- 基準：`d75978d6`（3B-2A 缺陷修復，D1～D6 全部就位——`append_prices.py` 含 COVERAGE 門檻/append_record/manifest_selfheal/new_manifest_entries/outcome 分級，grep 實證 22 處）
+- 執行時 HEAD（接線後）：**`cb84ec27`**，本地 main、未 push
+- tracked 工作樹乾淨；untracked 工具/產物全保留
+- 正式資料 checksum（接線前＝接線後，實證零漂移）：`tw/2026=4ed7262eb4c187bb`、`us/2026=a744db54b5bae647`、`manifest=405e4b58960aba34`
+
+## 2. 影子測試接線（修改檔案：`.github/workflows/daily-update.yml` 唯一）
+
+| 市場 | 位置 | 內容 |
+|------|------|------|
+| TW | tw-stock job「每日行情與指標＋市場摘要」step 之後（`build_kline.py` 產生 kline 後） | 獨立 step `python skills/data/append_prices.py --market tw --dry-run`，結果 JSON 寫入 `$GITHUB_STEP_SUMMARY` |
+| US | us-stock job「美股一年 K 緿（增量）」step 之後（`fetch_us_kline.py` 後） | 獨立 step `--market us --dry-run`，同上 |
+
+設計要點：
+- **exit 2（partial）/exit 3（failed）不被吞掉**：step 使用 `continue-on-error: true`——失敗在 Actions UI **顯示為 ✗（可見、可追蹤、Step Summary 記錄完整 JSON）**，但不阻斷正式資料發布。**取捨說明**：影子測試「只觀察不寫入」，若讓 exit 2/3 直接紅掉 job，會阻斷 stocks.json 等正式資料的日常發布（影子測試反成生產風險）；轉 3B-2B-2 正式寫入時將移除 `--dry-run` 與 `continue-on-error`（改為 fail-closed 紅燈）。
+- TW/US 結果**分開記錄**（各自 Step Summary 區塊＋各自 result JSON）。
+- 不移除 `--dry-run`、不呼叫寫入模式、不改 QA Gate 門檻、不動既有錯誤處理（US kline step 的 `|| echo warning` 原樣保留）。
+- 驗證：YAML 解析 OK（兩個影子 step 就位）；回歸 **228/228 PASS**；QA Gate **ALLOW DEPLOY**。
+
+## 3. T+0 本地基準觀察（正式資料唯讀；接線後立即執行）
+
+| 欄位 | TW | US |
+|------|----|----|
+| 執行日期/市場 | 2026-11-30 / tw | 2026-11-30 / us |
+| 預期標的數（integrity.expected） | 1,450 | 651 |
+| 實際取得標的數（found） | 1,450 | 651 |
+| coverage | **1.0**（verdict: ok） | **1.0**（verdict: ok） |
+| added / updated / same | 0 / 0 / 430,078 | 0 / 0 / 162,034 |
+| skipped | 0 | 0 |
+| corrections | 0 | 0 |
+| result status | complete | complete |
+| exit code | 0 | 0 |
+| 執行時間 | 11.12s | 5.45s |
+| 錯誤/異常 | 無 | 無 |
+
+checksum 前後比對：三檔完全一致（見 §1）。
+
+## 4. 五個交易日觀察——需要 push 授權（依任務書第六節報告）
+
+影子測試的逐日紀錄須由 **GitHub Actions 實際執行**產生（runner 環境 + 每日新 kline），接線 commit `cb84ec27` 尚未 push，**Actions 上不會出現影子步驟**。我的 PAT 無 `actions:write`（dispatch 已驗證 403），因此：
+
+**請求授權：push 本地 main（`f2d7075d..cb84ec27`，3 個 commit：3B-1 報告、3B-1.1 報告、影子接線）到 origin/main。**
+
+> ⚠️ 注意：本地 main 尚含未驗收的 3B 系列（`fc0eaa59`~`ff693211` 及複核/修復 commit）——**若批准 push，這些 commit 將一併上線**（含 data/prices 18 檔 34.8MB 與 3B-2A 工具）。三個選項：
+> 1. **整線 push**（3B 系列視為已由複核/修復報告驗收，影子測試啟動）
+> 2. 僅 push 影子接線（cherry-pick `cb84ec27` 到 origin/main 獨立 commit——3B 系列留本地，影子測試先行；正式寫入前 3B 資料再另行驗收上線）
+> 3. 維持不 push，改以**本地 cron 每日複刻**（Hermes cronjob 每日 17:40 跑 `--dry-run` 記錄——可觀察工具行為，但無法驗證 Actions 管線整合）
+
+**建議選項 2**（影子測試隔離、3B 資料上線另行走驗收），待指示執行。
+
+## 5. 五個交易日觀察計畫（push 授權後自動開始）
+
+- 觸發班次：台股晚班（週一~五 09:30 UTC＝台北 17:30）產生 TW 影子紀錄；美股早班（22:30 UTC）產生 US 影子紀錄；**休市日不計入**（TW 依台北交易日、US 依美東交易日分別計數）。
+- 彙整方式：`gh run list` → 逐 run `gh run view --json jobs` 取影子 step 結論＋Step Summary JSON → 逐日 13 欄位（執行日期/市場/預期/實際/coverage/added/updated/same/skipped/corrections/status/exit/耗時）。
+- corrections 追溯：`data/tmp/prices_audit/corrections_{market}.jsonl`——dry-run 不寫入該檔（零修正為影子期預期）；**任何非 0 的 corrections 逐筆核對**（JSONL 欄位 + kline/history 對照）。
+- 驗收條件（任務書第四節）：無未解釋 skipped、coverage ≥ 門檻、無跨年度 Manifest 異常、無錯誤 SHA/records/Unregistered、dry-run 前後 checksum 一致（每 run 由 qa_gate 的 D2 檢查自動把關）。
+- 5 個實際交易日（TW/US 各計）後彙整 `docs/PHASE_3B_2B_1_SHADOW_TEST_REPORT.md` 增補逐日表格，達標則提請 3B-2B-2（正式寫入）授權。
+
+## 6. 異常紀錄（本階段）
+
+無。T+0 兩市場 complete、coverage 1.0、checksum 零漂移、QA Gate ALLOW、回歸 228 全綠。
+
+## 7. 結論
+
+- 影子測試**接線已完成並本地驗證**（YAML/回歸/QA Gate/T+0 全綠）。
+- **5 個交易日實際觀察待 push 授權**（三選項見 §4，建議選項 2）——授權後即自動開始，無需進一步人工操作，彙整報告將增補至本檔。
+- 本階段嚴守：未移除 `--dry-run`、未寫入正式資料、未更新 Manifest、未進 3B-2B-2、未 push。
+
+**完成後停止——等待 push 授權與人工驗收。**
+
+
+
+---
+
+## docs/JSON_DATABASE_ARCHITECTURE.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK JSON-ONLY ARCHITECTURE (Phase 2, 2026-11-29)
+
+## 1. 方案目標
+正式資料分類採用 A 方案（市場＋年度），每個市場每個年度原則上使用一個 JSON 檔案。  
+核心分類（10 類）：
+1. master：股票及 ETF 基本資料
+2. prices：每日 OHLCV
+3. fundamentals：季度及年度財務資料
+4. valuations：每日 PE、PB、殖利率及估值資料
+5. etf：ETF 持股、費率、配息及歷史持股
+6. indicators：技術指標
+7. events：市場及公司事件
+8. metadata：資料來源、更新狀態及品質資訊
+9. raw：官方原始資料存證
+10. digest：每日摘要
+
+## 2. JSON Schema (Draft 2020-12)
+6 份檔案（data/schema/）：
+- manifest.schema.json：Manifest 結構定義（records、size_bytes、sha256、status）
+- price.schema.json：行情欄位固定順序（date,open,high,low,close,volume[,adj_close]）
+- master.schema.json：股票/ETF 基本資料主檔（sym, name, market, listing_date...）
+- fundamental.schema.json：財務資料（period_type, fundamentals, unit, source）
+- valuation.schema.json：每日估值（pe_ratio, pb_ratio, dividend_yield）
+- etf.schema.json：ETF 持股/費率/配息（n, items, fees, distributions）
+
+## 3. Manifest (data/manifest.json)
+- 結構：manifest_version、schema_version、updated_at、markets（data/.../.json）
+- 規則：
+  1. 由程式自動產生（不手動填寫筆數）
+  2. 不索引不存在的檔案
+  3. 支援未來年度
+  4. 不預先建立不存在的歷史資料
+  5. 未通過 QA 的正式資料不得登錄
+
+## 4. 容量測試原型 (tmp/capacity_test_results.json)
+- 1,300 檔台股 + 650 檔美股 × 2 年行情
+- 測量 10 項指標（初次產生耗時、每日新增耗時、JSON 大小、Git diff、Git blob、Git pack、JSON 解析、單檔記憶體、單股查詢、跨年度查詢）
+- 結果：init_time 0.05s，daily_append 0.025s，單檔記憶體 0.75MB，查詢 3.39s (1000 次)
+
+## 5. 完成條件
+- Schema 全部可驗證
+- Manifest 自動產生並驗證
+- 容量測試有實際數據
+- Git 更新成本有實際數據
+- 原始正式資料未被修改
+- 現有前端未受影響
+- Critical = 0
+
+## 6. 未來步驟 (Phase 3)
+- 正式資料遷移（雙軌並存）
+- Manifest 填充正式資料
+- 完整驗收 (Phase 8)
+
+## 7. Phase 2.1 補強結果（2026-11-29，全部實測）
+
+### 7.1 Validator（skills/data/schema_validator.py）
+- 未支援關鍵字（oneOf/anyOf/allOf/if-then-else/uniqueItems/multipleOf 等 17 個）→ **fail-loud** 拋 `SchemaUnsupportedKeywordError`，不再靜默回成功
+- 新增 maxLength 支援；uniqueItems 列為明確拒絕（無法在零依賴子集正確實作，拒絕優於靜默錯誤）；現行 6 份 Schema 所用關鍵字全數可執行
+
+### 7.2 Manifest
+- `build-manifest --root/--output`：支援任意測試目錄，自動 records/size/SHA-256/year，**原子寫入**
+- `check-manifest --root`：路徑/SHA/size/QA 狀態/未登錄檔案五項驗證
+- 負向實測：SHA 竄改、未登錄、路徑消失、status=failed → **全部偵測**；還原後通過
+
+### 7.3 容量實測（A 方案，模擬 1,300+650 檔 × 10 年）
+- 年度 JSON：台 72.5 KB／美 37.6 KB（每檔 1 交易日模擬）；解析 2.6ms；記憶體 0.65MB
+- Git（獨立 repo，31 commits + gc）：pack 46 KiB；每 commit ~1.5 KiB；10 年推估 ~5.3 MB（外推值）
+- 查詢（5 次平均）：單股 10 年 0.003ms；全市場指定日期 10 年 1.76ms；冷讀取 2.67ms
+- 詳見 docs/JSON_DATABASE_CAPACITY_TEST.md §0；測試資料為**模擬資料**，已與真實歷史資料明確區分
+
+### 7.4 對正式環境零影響聲明
+- 正式資料（data/ 根下既有檔案）零變更；前端讀取零變更；GitHub Actions 零變更
+- 測試資料置於 data/tmp/ 與 /tmp/p21_git_test（獨立 git repo），驗收後清除，不入 commit
+
+
+---
+
+## docs/JSON_DATABASE_AUDIT.md（原檔已移除，2026-12-06 歸檔）
+
+# JSON 資料庫盤點報告（Phase 1・唯讀）
+
+> 基準 commit：db40001f（2026-11-29）。全站 2,704 tracked 檔、139.2MB，其中 **data/ 2,547 檔、134.5MB（96%）**。
+> 本報告為 JSON-only 資料庫架構重整（A 方案：市場＋年度）的第一階段產出。**只盤點，未做任何破壞性修改。**
+
+## 一、現有資料檔案總表
+
+| 類別 | 路徑 | 檔數 | 容量 | 結構 | 來源 | 更新頻率 | 涵蓋 |
+|---|---|---|---|---|---|---|---|
+| 台股每日快照 | `data/history/YYYYMMDD.json` | 322 | 81.7MB | 11 欄×1,235~1,303 筆 | TWSE MI_INDEX＋TPEX | 每日 17:30 | 2025-08-01~2026-11-27 |
+| 台股 K 線 | `data/kline/{sym}.json` | 1,450 | 16.2MB | fields[date,o,h,l,c]×322 根 | 由 history 派生 | 隨快照更新 | 2025-08-01~2026-11-27 |
+| 當日快照 | `data/stocks.json` | 1 | 1.24MB | 1,450 檔×54 欄 | TWSE/TPEX/MOPS/FinMind | 每日 | 當日 |
+| 美股 K 線 | `data/us/kline/{sym}.json` | 651 | 21.8MB | 8 欄×251 根 | yfinance | 每日增量 | 2025-11-28~2026-11-27（1 年） |
+| 美股快照 | `data/us/us-stocks.json` | 1 | 448KB | 531 檔×28 欄 | yfinance＋SEC EDGAR | 每日 | 當日 |
+| 美股 ETF | `data/us/us-etfs.json` | 1 | 55KB | 120 檔 | yfinance | 每日 | 當日 |
+| 美股 EDGAR | `data/us/us-edgar.json` | 1 | 2.8MB | 財報原始 | SEC EDGAR | 每日 | 多期 |
+| ETF meta | `data/etf-meta.json` | 1 | 142KB | 370 檔 | TWSE ETFortune＋人工 CSV | 每日 18:30（六日班） | — |
+| ETF 持股 | `data/etf-holdings.json` | 1 | 642KB | 每檔 items | FUBON/YUANTA/CMONEY | 每日班次 | 最新月 |
+| ETF 持股歷史 | `data/etf-holdings-history/2026-11.tsv` | 3 | 865KB | TSV | 同上 | 月檔 | 2026-09~11 |
+| ETF 費率 | `data/etf-fees.csv` | 1 | 58KB | CSV | MoneyDJ＋官方 | 手動/批次 | — |
+| ETF NAV | `data/etf-nav.json`＋`etf-nav-history/*.csv` | 13 | 107KB | 淨值歷史 | MoneyDJ＋官方 | 每日 | 2026-10~11 |
+| ETF 其他 | etf-official/etf-shares/etf-classified/etf-source-urls/etf-supplement | 5 | 384KB | — | 官方/派生 | 班次 | — |
+| 全球指數 | `data/indices.json`＋`twii-long.json`＋`global-history-2026/` | 3 | 365KB | — | TWSE BFIAMU/yfinance | 每日 | ~20 年（TWII） |
+| 日摘要 | `data/digest/YYYYMMDD.json` | 56 | 126KB | 8 欄×5 節 | 派生 | 每日 | 2026-09-09~11-26 |
+| 公司行為 | `data/corporate-actions*.json` | 3 | 30KB | 32 筆登記 | 人工＋偵測 | 事件驅動 | — |
+| 官方原始 | `data/raw/official/` | 19 | 8.6MB | CSV/XLS/JSON | MOPS/TWSE/SOXX | 班次 | 最新期 |
+| 財報 | `data/official-fundamentals.json` | 1 | 1.18MB | MOPS 資產負債/綜合損益 | MOPS openapi | 每季 | 多季 |
+| 加值市場 | `data/market-extras.json` | 1 | 818KB | — | TWSE/其他 | 每日 | — |
+| 基準 | `data/reference/`（交易日曆＋上市日期） | 2 | 131KB | — | yfinance代理＋TWSE | 半靜態 | 2024-12~2026-11 |
+| 稽核 | coverage.json＋gaps.json | 2 | 25KB | — | database_audit.py | 每日 | — |
+| 其他索引 | indices-config/industry-codes/index-holdings/index-proxy/history-repair-log/fetch-log | ~10 | ~500KB | — | 派生/設定 | 班次 | — |
+
+**前端讀取面**：13 頁面經 `assets/js/data-client.js`（fetch 集中）＋`mklab-core.js` 讀取 stocks.json、etf-holdings.json、us-stocks.json、indices.json、digest 等。
+
+## 二、重複資料（Phase 1 最重要的發現）
+
+1. **台股行情雙份儲存**：`data/history/*.json`（每日快照，含 OHLCV＋PE/PB/殖利率/產業）與 `data/kline/*.json`（每檔時間序列，純 OHLC）**涵蓋完全相同的日期（2025-08-01~2026-11-27、322 天）**。OHLCV 部分是同一行情的兩份拷貝（快照式 vs 序列式）；history 多出的是**每日基本面欄位**（pe_ratio/pb_ratio/dividend_yield/industry）。
+2. **stocks.json（54 欄）的行情欄位**（price/open/high/low/volume）與 history 最新一天、kline 尾根重疊——三份現值。
+3. **美股同構**：`us/kline/*.json`（651 檔序列）＋`us-stocks.json`（當日快照 28 欄）——現值重疊，序列唯一。
+4. `data/etf-holdings-history/*.tsv` 與 `etf-holdings.json` 為月檔與現值的正常雙軌（非重複）。
+
+**A 方案正好統一此重複**：行情主體（OHLCV）以 `prices/{market}/YYYY.json`（columns 陣列式）為唯一來源；每日基本面（PE/PB/殖利率）拆到 `fundamentals/{market}/YYYY.json`；公司主檔（name/industry/上市日）進 `master/`。kline 派生檔在年度檔上線後可淘汰（前端改由年度檔切片）。
+
+## 三、缺失資料（引用既有稽核，2026-11-27 audit_cutoff）
+
+- coverage.json：23 條目（full 模式）；gaps.json：25 條目（confirmed/candidate 分級）
+- 已定案缺口：金控財報 2881/2882/2887（待公告，fh 端點自動抓）、ETF 持股 3 檔（00419A/00420A/009833，VPS 不可達）、kline 實質覆蓋率 100%（27,502 全為官方未成交日）
+- 台股快照標的完整率：平均 93.17%（11-27 為 91.61%，缺 122 檔分類完畢：ETF 118 為官方未成交常態）
+
+## 四、可合併／可簡化項目
+
+| 項目 | 現況 | 建議 |
+|---|---|---|
+| history＋kline | 1,772 檔、97.9MB，行情雙份 | **A 方案最大收益點**：prices/tw/2025.json＋2026.json（估 ~38MB/2 年）＋fundamentals 拆分後，原 1,772 檔可縮至 4 檔行情＋~6 檔基本面 |
+| etf-* 群（8 檔） | meta/holdings/fees/nav/official/shares/classified/source-urls | 語意清晰、保留；holdings-history TSV 與 fees.csv 為非 JSON（Phase 1 不改，遷移時轉 JSON） |
+| us/ 群 | kline 651 檔＋快照 2 檔 | prices/us/2025-2026.json＋master/——kline 淘汰 |
+| digest/ | 56 檔日摘要 | 保留（獨立資料型態） |
+| scripts/ 群 | 17 py（含 6 組 fetch/integrate/parse 成簇） | 評估成簇整合（Phase 10 評估已列）；**不因重整開發新爬蟲** |
+| twii_kdata.js | 443KB 資料檔在 repo 根 | 遷移時歸位 data/ 或改由 manifest 索引 |
+
+## 五、歷史資料量與 10~20 年容量估算
+
+| 資料集 | 現況 | 10 年 | 20 年 |
+|---|---|---|---|
+| 台股每日快照 | 322 天＝81.7MB | 2,430 天 ≈ **565MB** | ≈ 1,130MB |
+| 台股 K 線（每檔累計） | 322 根＝16.2MB | ≈ 54MB | ≈ 108MB |
+| 美股 K 線（651 檔×1 年） | 21.8MB | ≈ 218MB | ≈ 436MB |
+| 每年新增快照 | — | ≈ 56MB/年 | — |
+
+- **JSON 實際儲存**（repo）：20 年 ≈ 1.8~2.2GB（未壓縮）
+- **Git 歷史累積**：每日 commit 改寫快照/年度檔——快照式會讓 Git pack 每年成長 ~2×年增量；**年度檔（A 方案）讓行情只寫一次、增量 append，Git 成長更線性**
+- **使用者下載**：GitHub Pages 已傳輸 gzip（stocks.json 1.24MB→255KB，-81%）——前端按需切片下載年度檔即可（一次年度檔 gzip 後估 3~5MB）
+- **前端記憶體**：年度檔 columns 陣列式×1,300 檔×243 天≈32 萬筆/年——瀏覽器 JSON.parse 約 40-60MB 尖峰，可接受；**不得一次下載全部年度**（manifest 供按需取）
+
+## 六、A 方案遷移對照表（Phase 2~4 的執行藍圖）
+
+| 現有檔案 | 目標位置 | 處理 |
+|---|---|---|
+| data/history/*.json（322 檔） | **prices/tw/2025.json＋2026.json**（OHLCV）＋**fundamentals/tw/2025/2026.json**（pe/pb/div）＋**master/tw-stocks.json**（name/industry） | 遷移（雙軌並存驗證後切換） |
+| data/kline/*.json（1,450 檔） | （由年度檔派生） | **遷移後淘汰** |
+| data/stocks.json | **master/tw-stocks.json**＋prices 當日 | 遷移（保留為過渡期唯讀快照） |
+| data/us/kline/*.json（651 檔） | **prices/us/2025.json＋2026.json** | 遷移後淘汰 |
+| data/us/us-stocks.json／us-etfs.json | **master/us-stocks.json／us-etfs.json** | 遷移（改名） |
+| data/etf-meta／holdings／fees／nav／official／shares | **etf/tw/holdings.json、fees.json、distributions.json**＋master/tw-etfs.json | 遷移（holdings-history TSV→JSON） |
+| data/indices.json／twii-long.json／global-history | events/＋indicators/（或保留原位） | 評估後定 |
+| data/digest/ | 保留原位 | 不遷移 |
+| data/raw/ | 保留原位 | 不遷移（官方原始存證） |
+| data/coverage／gaps | metadata/data-quality.json（選項） | Phase 3 評估 |
+| data/reference/ | metadata/ | 遷移 |
+
+## 七、風險清單
+
+1. **前端契約**：13 頁面讀 stocks.json/kline 的路徑寫死在 data-client.js——切換前須完成統一讀取模組（Phase 6）並雙軌並存
+2. **年度檔 Git 更新成本**：2026.json 每日改寫（append 1 天）——Git delta 小，但 2025.json 應凍結（歷史年度原則不重產生）
+3. **數值精度**：history 的 pe_ratio 等為浮點——遷移時**保留原值不四捨五入**；null 不得轉 0
+4. **ETF 債券型**：無一般股票成分股（00717 等 PERP 結構）不得被排除
+5. **更新流程相依**：fetch_data→sanitize_snapshot→build_kline→…的既有鏈在雙軌期須同時餵養新舊結構或明確切換點
+6. **Git 歷史膨脹**：雙軌期 repo 會暫時加倍（舊 134MB＋新年度檔）——切換完成、舊檔淘汰後回落
+7. **Windows 家用備援腳本**：若未來輸出新結構，須同步（現僅兆豐 NAV，不影響）
+
+## 八、最精簡實施方式（建議）
+
+1. **Phase 2~3（架構＋Schema＋Manifest）**：只新增 `data/schema/*.json`＋`data/manifest.json`＋一個 `build_manifest` 程式（併入 database_audit 或 skills/data/）——不動任何現有資料
+2. **Phase 4（遷移）**：一次性遷移腳本（讀 history→產生 prices/fundamentals/master）＋記錄級比對報告（JSON_DATABASE_MIGRATION_REPORT.md）——**雙軌並存、舊檔不刪**
+3. **Phase 5~6（更新流程＋前端）**：fetch_data 寫入路徑加雙寫開關；data-client.js 加 manifest 讀取（保留舊路徑 fallback）——13 頁面零改動
+4. **Phase 7~8（Viewer＋驗收）**：唯讀 viewer 單頁；驗收通過（Critical=0、抽樣 80 檔對帳）後才刪除舊 kline/歷史快照並切換
+
+## 九、建議保留／遷移／淘汰總表
+
+- **保留原位**：digest/、raw/、corporate-actions*、etf-holdings-history（暫）、schema/、manifest.json（新增）
+- **遷移**：history→prices+fundamentals+master、us/kline→prices/us、us-stocks/etfs→master、etf-群→etf/tw/、reference→metadata、stocks.json→master＋派生
+- **淘汰（驗收後）**：kline/ 1,450 檔、us/kline/ 651 檔（年度檔取代）、twii_kdata.js（歸位）
+- **不建議遷移**：raw/（官方原始存證，JSON-only 原則的合理例外——供稽核重放）、digest/（派生快取）
+
+## 十、結論
+
+現有架構的核心問題是**行情雙份儲存**（history 81.7MB＋kline 16.2MB 涵蓋相同日期）與**每檔一 JSON 的檔案碎片化**（台股 1,450＋美股 651 檔）。A 方案（市場＋年度、columns 陣列式）以 **4 個行情年度檔＋~6 個基本面年度檔**取代 2,122 個序列檔，行情容量從 ~98MB/2 年降到 ~38MB/2 年，且天然支援 10~20 年累積（20 年約 1.8~2.2GB，Git/Pages/前端均可承載）。風險集中在**前端契約與更新鏈**，以雙軌並存＋Manifest 索引＋驗收後切換控管。
+
+
+
+---
+
+## docs/JSON_DATABASE_CAPACITY_TEST.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK JSON-ONLY CAPACITY TEST (Phase 2.1, 2026-11-29)
+
+## 0. Phase 2.1 摘要（本節為最新實測，取代 §3 舊原型結論）
+
+A 方案（市場＋年度，每市場每年度一份 JSON）已完成三組實測，全部來自實際執行結果：
+
+| 項目 | 實測值 | 說明 |
+|------|--------|------|
+| 台股年度 JSON 大小 | 74,277 bytes（72.5 KB） | 1,300 檔 × 1 交易日（模擬） |
+| 美股年度 JSON 大小 | 38,527 bytes（37.6 KB） | 650 檔 × 1 交易日（模擬） |
+| 單年 JSON 解析耗時 | 台 2.6 ms / 美 1.2 ms | stdlib json |
+| 載入單年 JSON 記憶體 | 0.65 MB（peak, tracemalloc） | 台股 1,300 records |
+| 股票代碼型別 | 字串（`"2330"`） | 前導零保留 |
+| Git blob（未壓縮） | 台 74,277 B / 美 38,527 B | `git cat-file -s` |
+| 30 天模擬 commit | 平均 0.012s、最大 0.022s | 31 commits |
+| 30 天後 pack（gc 後） | **46 KiB**（236 objects） | delta 壓縮後 |
+| 每日 diff 文字量 | ~240 KB | JSON 單行格式，1 行=1 檔 |
+
+### 查詢效能（5 次重複，平均/中位數，暖快取）
+
+| 查詢 | 平均 | 中位數 |
+|------|------|--------|
+| 單股單年 | 0.001 ms | 0.001 ms |
+| 單股跨 10 年 | 0.003 ms | 0.002 ms |
+| 20 檔跨 10 年 | 0.026 ms | 0.023 ms |
+| 50 檔跨 10 年 | 0.054 ms | 0.052 ms |
+| 全市場指定日期（10 年全掃 19,500 股-日） | 1.755 ms | 1.734 ms |
+| 冷讀取（磁碟）單年 | 2.670 ms | 2.431 ms |
+
+### 長期容量推估（⚠️ 推估，非實測）
+
+- 依 gc 後 pack 實測（31 commits）每 commit ~1.48 KiB 線性外推：**1 年 ≈ 0.5 MB、10 年 ≈ 5.3 MB** pack 增量（本模擬每日僅新增 10 列；Git delta 壓縮下實際長期應更低）。
+- 正式資料量推估（非實測）：1,300 台股 + 650 美股 × 250 交易日/年，行情列 ~60 B/row → 約 30 MB/年（未壓縮）；10 年工作目錄 ≈ 300 MB、20 年 ≈ 600 MB，遠低於 GitHub 100 GB 上限。
+
+### 與 Phase 2 原型（§3）的差異
+
+Phase 2 原型僅 25 檔股票 × 3 年；Phase 2.1 改為**台股 1,300 + 美股 650 × 10 年（2025-2034）模擬資料**，並區分「模擬資料」與「真實歷史資料」——本節全部為**模擬資料實測**，非真實歷史行情。
+
+---
+
+## 0.1 Phase 3A 補充：完整年度行情容量（⚠️ 模擬資料，250 交易日/檔）
+
+Phase 2.1 模擬每檔僅 1 交易日，本節以**相同年度 JSON 結構、每檔 250 交易日**重測（數值合成，非真實行情）：
+
+| 項目 | TW 1,300 檔 × 250 日（325,000 列） | US 650 檔 × 250 日（162,500 列） |
+|------|------|------|
+| 年度 JSON | 16.31 MB | 8.16 MB |
+| 解析（均/中位） | 700.3 / 685.9 ms | 404.4 / 320.1 ms |
+| 記憶體 peak | 109.3 MB | 54.7 MB |
+| Git blob（實測） | 17,099,676 B | 8,551,251 B |
+
+30 天每日全市場 append（獨立 repo＋gc）：commit 均 0.365s、pack 全史 **699 KiB**、每日 diff 文字 ~3.1 MB（JSON 單行，儲存成本以 pack 為準）。
+
+**10/20 年推估（外推非實測）**：workdir ~245 MB（10y）/ ~489 MB（20y）；pack ~55 MB（10y）/ ~110 MB（20y）——遠低於 GitHub 100 GB，瀏覽器端單年 16 MB 需分市場/分年載入（前端建議不變）。
+
+---
+
+## 1. 測試目的（Phase 2 原型，保留供對照）
+評估 A 方案（市場＋年度）在模擬情境下的效能與容量指標，確認系統可長期使用 10～20 年。
+
+## 2. 測試方法（Phase 2.1）
+- 測試資料：`data/tmp/p21_test/`（**模擬資料**，tw 10 年 × 1,300 檔、us 10 年 × 650 檔，每市場每年度合併一份 JSON；股票代碼字串；null 與 0 分別保留）
+- Git 測試：**獨立 repo `/tmp/p21_git_test`**（`git init` + 31 commits + `git gc`），未污染正式歷史
+- 查詢效能：每項 5 次重複，記錄平均與中位數（結果見 §0）
+- 指標腳本：`tmp/p21_full_tests.py`、結果 `tmp/p21_results.json`（tmp/ 不提交）
+- Manifest 負向測試：`tmp/p21_negative_tests.py`——SHA 竄改／未登錄檔案／路徑消失／QA 狀態異常**全部正確偵測**，還原後通過，無 `.tmp` 殘留（原子寫入）
+
+## 3. Phase 2 原型結果（舊，25 檔 × 3 年，保留對照）
+- 初次產生耗時 0.050s；每日新增 0.025s
+- JSON 解析 0.013s（6 檔）；單檔記憶體 0.75MB
+- 交付物：tmp/capacity_test_results.json、tmp/capacity_test.py
+
+## 4. GitHub Pages 容量分開評估（不得以 du -sh . 推論）
+
+| 範疇 | 實測 | 限制 | 評估 |
+|------|------|------|------|
+| Repository 工作目錄（data/） | 134 MB | repo 100 GB（建議 <5GB） | ✅ |
+| Git 歷史（.git） | 142 MB | 無硬限（pack 後更小） | ✅ |
+| Pages 發布目錄（分支根目錄，不含 .git/tmp/skills/tests） | ~工作目錄減 .git ≈ 190 MB | site 100 GB | ✅ |
+| Pages 頻寬 | — | 10 GB/月（免費） | ⚠️ 見下 |
+| 單一年度 JSON（正式） | 估 3–10 MB/年（gzip 後 1–3 MB） | 無硬限 | ✅ |
+| 瀏覽器載入 | 年度 JSON 全量載入 10–30 MB 解析後 | 建議分市場/分年載入 | ⚠️ Phase 3 前端需分頁/快取 |
+
+- 頻寬評估：若每位訪客下載 gzip 後全年行情 ~2 MB，10 GB/月 ≈ 5,000 次全量下載/月；超出需自架 CDN 或快取。
+- 以上「正式年度 JSON 大小」「頻寬次數」為**工程估計**，非實測；Phase 3 遷移後以實際檔案複測。
+
+## 5. 限制與正式架構建議
+1. 本輪效能數字基於「每檔 1 交易日」模擬；正式資料（每檔數百交易日）的單年檔會放大 ~250 倍，跨年查詢仍為 dict O(1)，全掃查詢線性放大。
+2. JSON 單行格式使 git 文字 diff 偏大（~240KB/日），但 pack 後 delta 壓縮僅 ~1.5 KiB/commit——**儲存成本以 pack 為準，不以 diff 文字量為準**。
+3. 建議 Phase 3 遷移後每月執行一次 `git gc`（或在 Actions 內 `git repack`），維持 pack 增量優勢。
+4. 前端讀取建議：按市場＋年度懶載入 + HTTP 快取（ETag/Last-Modified），避免一次載入全歷史。
+
+
+
+---
+
+## docs/JSON_DATABASE_MIGRATION.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK JSON-ONLY MIGRATION — Phase 3A 小規模試遷移驗收報告（2026-11-29）
+
+## 0. 結論
+
+| 驗收條件 | 結果 |
+|----------|------|
+| 試遷移 10 檔全部逐筆比對完成 | ✅ 2,865 筆 × 全欄位，**0 差異** |
+| 關鍵欄位差異為零 | ✅（含 null/0 保留、字串代碼、前導零、無重複日期、精度/單位不變） |
+| Manifest 驗證通過 | ✅ 4 檔索引＋schema/SHA/路徑/QA 全過（試測 Manifest，正式 manifest.json 未動） |
+| SHA-256 通過 | ✅ |
+| 回退測試通過 | ✅ 七項異常情境 ALL_PASS |
+| 正式資料未被破壞 | ✅ `git diff HEAD` 空（tracked 全零修改）；舊 history/kline/us-kline 原封 |
+| Critical = 0 | ✅ |
+
+**本地 commit，未 push；未進入 Phase 3B。**
+
+## 1. 試遷移範圍與來源映射
+
+| 市場 | 股票 | 來源 | 欄位 | 結果 |
+|------|------|------|------|------|
+| TW | 2330、2454、2308、2317、2885 | `data/history/*.json`（322 日快照，OHLCV 完整） | date,open,high,low,close,volume | tw/2025（104 日/檔）、tw/2026（218 日/檔） |
+| US | AMZN、MSFT、AAPL、NVDA、**BRK-B** | `data/us/kline/*.json`（251 列，7 欄） | ＋adj_close（來源第 7 欄，yfinance 還原值，未調整口徑分離） | us/2025（23 日）、us/2026（228 日） |
+
+- 任務書寫「BRK.B」：正式資料庫官方代碼為 **BRK-B**（`data/us/us-stocks.json` 531 檔與 kline 檔名一致），遷移採官方代碼，未擅自改寫。
+- PE/PB/殖利率/industry 依 Phase 2 分類**不屬行情資料集**，本階段未遷移（valuations/master 為 Phase 3B 範圍）。
+- `amount`：所有來源皆未提供，未遷移、未虛造。
+
+### 來源結構陷阱（遷移時已處理並記錄）
+
+1. **history 檔名 vs trade_date**：322 檔中混合兩種 `trade_date` 格式（`20250801` 緊湊式與 `2025-08-01`），另 **1 檔（20261123.json）trade_date=null**。處理：以檔名正規化日期為準，並以 kline 同日 OHLC 吻合佐證（1,610 列交叉驗證 0 差異）。
+2. **TW kline fields 宣告 5 欄但部分列 6 欄**（2026-11-20 起含 volume）：以 history（全期含 volume）為行情來源，kline 6 欄列的 volume 與 history 逐列比對一致。
+3. **US kline 無 fields 宣告**：7 欄語意經含股息標的（T/VZ/MO：adj_close ≠ close）實證確認後映射。
+
+## 2. 逐筆比對（獨立程式重讀來源 vs 已寫檔）
+
+- 來源列數 **2,865**（TW 1,610 ＋ US 1,255）＝新檔列數 2,865；正向（遺失/欄位值）與反向（多出）雙向比對，**差異清單為空**。
+- null／0 統計：來源與新檔均為 0（本 10 檔皆活躍標的、無缺失日）——不存在 null↔0 互換。
+- 代碼：全部字串；TW 集合與來源 `stock_id` 字串完全一致（無前導零損耗）；US 集合含 BRK-B。
+- 每檔內無重複日期、日期遞增、`year_scope` 全過；columns 與來源可用欄位一致（TW 6 欄、US 7 欄，欄序未變）。
+- 數值精度：JSON 來回浮點逐值 `==` 相等（非近似），成交量單位原樣保留（股，來源口徑）。
+
+## 3. 試測 Manifest（正式 data/manifest.json 未動）
+
+`data/tmp/p3a/manifest.json`（build-manifest --root data/prices）：
+
+| 檔 | records(註1) | size_bytes | sha256(前12) | year | status |
+|----|------|-----------|--------------|------|--------|
+| data/prices/tw/2025.json | 5 | 26,796 | 30700e8c2cfd | 2025 | provisional |
+| data/prices/tw/2026.json | 5 | 56,470 | 97954ae26c09 | 2026 | provisional |
+| data/prices/us/2025.json | 5 | 13,442 | b0ab83a5b36b | 2025 | provisional |
+| data/prices/us/2026.json | 5 | 129,171 | 8d4c7cf633a7 | 2026 | provisional |
+
+註1：records 目前沿用 Phase 2.1 語意＝檔內 sym 數（非列數）；列數如上節。status=provisional（完整 QA Gate 留待 Phase 3B 後晉升 valid）。
+
+## 4. 異常及回退測試（隔離副本 data/tmp/p3a_anom/，測後已清除）
+
+| # | 情境 | 結果 |
+|---|------|------|
+| 1 | 單一股票歷史行情修正 → 重建 manifest | ✅ 通過；修正未重建 → SHA 不一致被偵測 |
+| 2 | 單一股票新增交易日 → 重建 | ✅ 通過 |
+| 3 | 跨年度（2025 末 2025-12-31 → 2026 首 2026-01-02 連續；錯置年份偵測） | ✅ |
+| 4 | SHA-256 不一致（位元組竄改） | ✅ 偵測 |
+| 5 | Manifest 路徑不存在（刪檔） | ✅ 偵測；重建後一致 |
+| 6 | Schema 驗證失敗（非法枚舉/列數不足/日期格式/volume 字串） | ✅ 全部 fail-loud |
+| 7 | 遷移中斷（半截 .tmp）＋回退 | ✅ .tmp 未晉升正式檔；舊資料 checksum 全等 |
+
+## 5. 容量補充：完整年度行情（⚠️ 模擬資料，結構同正式 schema、數值合成）
+
+| 項目 | TW（1,300 檔 × 250 日 = 325,000 列） | US（650 檔 × 250 日 = 162,500 列） |
+|------|------|------|
+| 年度 JSON 大小 | **16.31 MB** | **8.16 MB** |
+| 解析時間（5 次均/中位） | 700.3 / 685.9 ms | 404.4 / 320.1 ms |
+| 記憶體（tracemalloc peak） | 109.3 MB | 54.7 MB |
+| Git blob（=檔案原大小，實測 cat-file） | 17,099,676 B | 8,551,251 B |
+
+30 天每日全市場 append 模擬（獨立 repo，31 commits＋gc）：avg commit 0.365s（max 0.985s）、每日 diff 文字 ~3.1 MB（JSON 單行特性，**儲存成本以 pack 為準**）、**gc 後 pack 全史僅 699 KiB**。
+
+### 10/20 年推估（外推，非實測）
+
+- 工作目錄：**~245 MB（10 年）/ ~489 MB（20 年）**（≈24.5 MB/年）
+- Git pack：每交易日 ~22.6 KB → 每年 ~5.5 MB → **~55 MB（10 年）/ ~110 MB（20 年）**（delta 壓縮下實際應更低）
+- 對照 GitHub 上限（repo/site 100 GB）：充足；Pages 頻寬 10 GB/月之評估見 JSON_DATABASE_CAPACITY_TEST.md。
+
+## 6. 已知限制與 Phase 3B 建議
+
+> **Phase 3B-0 已完成下列前置修正（2026-11-29，見 docs/PHASE_3B_0_PREPARATION_REPORT.md）**：
+> ✅ 項目 1——`build-manifest --root data` 已恢復 DB_PREFIXES 目錄白名單（舊結構不入索引，未登錄偵測限白名單範圍）
+> ✅ 項目 2——records 語意已定案為「資料列總數」，新增 symbols/date_from/date_to，checker 自磁碟重算比對，schema required 已更新
+
+1. ~~`build-manifest --root data`（正式全庫）目前會索引 data/ 下所有 .json~~ → 已修復（3B-0）
+2. ~~records 語意（sym 數 vs 列數）應在 Phase 3B 定案~~ → 已定案（3B-0）
+3. 試遷移檔已位於正式目標 `data/prices/`（本地 commit 未 push）——批准 push 後將隨 repo 上線，唯前端不讀取該路徑、不影響現有服務。
+4. 遷移/驗證腳本暫存 `tmp/p3a_*.py`（untracked），Phase 3B 全量遷移可直接擴充（1,300＋650 檔）復用；日期正規化改用 `skills/data/date_utils.py`（provenance＋fail-loud）。
+5. 正式 history/kline 雙來源並存至 Phase 3B 全面遷移完成後，才依使用者指示處理舊資料（本階段零刪除）。
+
+## 7. 變更清單（本地 commit，未 push）
+
+- `data/prices/tw/2025.json`、`data/prices/tw/2026.json`、`data/prices/us/2025.json`、`data/prices/us/2026.json`（試遷移產出，真實資料）
+- `data/tmp/p3a/manifest.json`（試測 Manifest）
+- `docs/JSON_DATABASE_MIGRATION.md`（本報告）、`docs/JSON_DATABASE_CAPACITY_TEST.md`（容量補充）
+- 未納入：`tmp/p3a_*.py`（工具，供 3B 重用）、正式 `data/manifest.json`（未動）
+
+
+
+---
+
+## docs/JSON_DATABASE_SCHEMA.md（原檔已移除，2026-12-06 歸檔）
+
+# MKLAB-STOCK JSON-ONLY SCHEMA (Phase 2, 2026-11-29)
+
+## 1. manifest.schema.json
+- **用途**：驗證 Manifest 結構（manifest_version、schema_version、updated_at、markets、fileEntry 結構）
+- **關鍵欄位**：path (data/.json)、records (筆數)、size_bytes、sha256、status (valid/partial/provisional)、year、coverage (start/end/note)
+
+## 2. price.schema.json
+- **用途**：驗證年度行情 JSON（市場+年度）
+- **關鍵欄位**：schema_version (const 1.0.0)、market (TW/US)、year (int)、updated_at (ISO8601)、currency (TWD/USD)、price_basis (raw/adjusted)、columns (固定順序)、stocks (array of arrays)
+- **重點**：columns 必須是固定順序，新增欄位只能 append
+
+## 3. master.schema.json
+- **用途**：驗證股票/ETF 基本資料主檔
+- **關鍵欄位**：schema_version (const 1.0.0)、updated_at (ISO8601)、stocks (array of objects)
+- **每個 stock**：sym (pattern [0-9A-Z][0-9A-Z.]{0,9})、name (string)、market (enum: TWSE/TPEx/NASDAQ/NYSE/AMEX)、security_type (enum)、listing_date (date)、industry/sector (string/null)、currency (TWD/USD)
+
+## 4. fundamental.schema.json
+- **用途**：驗證季度/年度財務資料（EPS/ROE/股本等）
+- **關鍵欄位**：schema_version (const 1.0.0)、updated_at (ISO8601)、period_type (quarterly/annual)、fundamentals (object with period, source, eps/roe/roe/roa/capital_stock/revenue/unit/source/cumulative/as_reported)
+- **重點**：unit 必須與來源一致，null 表示缺失（不得以 0 偽裝）
+
+## 5. valuation.schema.json
+- **用途**：驗證每日估值（PE/PB/殖利率）——非財報，市場日快照
+- **關鍵欄位**：schema_version (const 1.0.0)、updated_at (ISO8601)、year (int)、valuations (object with date, pe_ratio, pb_ratio, dividend_yield array)
+
+## 5. etf.schema.json
+- **用途**：驗證 ETF 持股/費率/配息
+- **關鍵欄位**：schema_version (const 1.0.0)、updated_at (ISO8601)、etfs (object with sym, market, asof, n, items, bond_etf_note, fees, distributions)
+- **重點**：items 固定順序 [code, name, weight_pct, shares]，fees 為百分比數值，fee_verified 為 true/false/pending
+
+## 4. 容量測試原型
+- 執行環境：Python 3 標準庫
+- 測試資料集：20 檔台股 + 5 檔美股 × 2 年
+- 10 項量測指標：初次產生耗時、每日新增耗時、JSON 大小、Git diff、Git blob、Git pack、JSON 解析、單檔記憶體、單股查詢、跨年度查詢
+- 結果已保存至 tmp/capacity_test_results.json
+- **Phase 2.1 更新**：見 docs/JSON_DATABASE_CAPACITY_TEST.md §0（1,300+650 檔 × 10 年模擬實測）
+
+## 5. Phase 2.1：Validator 關鍵字支援矩陣（實測）
+
+`skills/data/schema_validator.py`（零依賴子集實作）：
+
+- **已支援**：type / required / properties / additionalProperties / enum / const / pattern / minimum / maximum / minItems / maxItems / minLength / maxLength / items（tuple 式與單一 schema 式）/ $ref（#/$defs/）
+- **明確拒絕（fail-loud，拋 SchemaUnsupportedKeywordError）**：oneOf / anyOf / allOf / not / if / then / else / dependencies / dependentRequired / dependentSchemas / prefixItems / contains / propertyNames / unevaluatedItems / unevaluatedProperties / multipleOf / uniqueItems
+- **靜默略過（不視為錯誤）**：$ 開頭（$schema、$id、$defs 定義節點）與 x- 開頭 vendor extensions
+- **實測**：maxLength 超長 → 正確報錯；uniqueItems / oneOf schema → 正確拋錯（不靜默）；合法資料 → 通過
+- **結論**：現行 6 份正式 Schema 僅使用已支援關鍵字，全部規則可正確執行；若未來 schema 誤用未支援關鍵字，會在驗證時**立即報錯而非假成功**。
+
+## 6. Phase 2.1：Manifest 產生／驗證實測
+
+- `build-manifest --root <dir> --output <path>`：掃描年度 JSON，自動計算 records／size_bytes／SHA-256／year，原子寫入（.tmp → os.replace）
+- `check-manifest --root <dir>`：驗證路徑存在、SHA-256 一致、size 一致、QA 狀態、未登錄檔案
+- 實測：20 檔年度 JSON 全數索引；SHA 竄改／未登錄／路徑消失／status=failed 四種異常**全部偵測**；還原後通過；無 .tmp 殘留
+- 已知限制：正式結構（data/prices/tw/2025.json）path pattern 為 `^data/.+\.json$`；測試目錄若置於 data/ 之外會觸發 pattern 錯誤（預期行為）
+
+## 7. Phase 3B-0：Manifest 白名單與語意定案（2026-11-29）
+
+- **目錄白名單**：正式 `root=data` 僅索引 DB_PREFIXES（master/prices/fundamentals/valuations/etf/indicators/events/metadata）；舊 `history/`、`kline/`、`us/` 與 data 頂層檔案一律不入索引。未登錄偵測只在白名單範圍掃描。
+- **records 語意定案**：records＝JSON 資料**列總數**（非 sym 數）；symbols＝不重複代碼數；date_from/date_to＝資料日期範圍（可空，不填造）。fileEntry required 加入 records、symbols。
+- **checker 重算比對**：records/symbols/date_from/date_to 自磁碟重算逐項比對，缺漏（舊語意 Manifest）即報錯，不得判定為有效。
+- **日期正規化**：新模組 `skills/data/date_utils.py`——支援 YYYYMMDD/YYYY-MM-DD、非法與衝突 fail-loud（InvalidDateError）、缺 trade_date 僅可檔名 fallback 且必須記 provenance（source_field/mode/raw_value/normalized/note）。
+- CLI：`check-manifest --manifest <path> --root <dir>`。
+
+## 8. Phase 3B-0 補強：五資料集統計規則（records fail-closed）與 provenance 持久化（2026-11-29）
+
+### 8.1 records 統計規則表（STATS_RULES，schema_validator.py）
+
+| 資料集 | 資料形態（對應 schema） | records | symbols | date_from/to |
+|--------|------------------------|---------|---------|--------------|
+| prices | stocks: dict sym → rows | 行情列總數（Σrows） | 不重複代碼數 | rows[0][0]/rows[-1][0] min/max |
+| master | stocks: array of objects | 主檔列數（len） | 不重複 sym 數（缺漏/重複即 raise） | null |
+| fundamentals | fundamentals: dict sym → 期別物件列 | 期別列總數（Σrows） | 代碼數 | null（period 非交易日） |
+| valuations | valuations: dict sym → [date,pe,pb,dy] | 估值列總數 | 代碼數 | rows[0][0] min/max |
+| etf | etfs: dict sym → record（items 持股列） | 持股列總數（Σitems） | ETF 數 | min/max(asof) |
+| indicators/events/metadata | 尚未定義規則 | **production 出現檔案即 raise** | — | — |
+
+- production root（data）：嚴格按路徑前綴分派規則；形態不符、資料集未登錄、規則未定義 → **raise（不以 null 掩蓋）**。
+- check_manifest fail-closed：`records=null` 且 `status=valid` → 拒絕；資料集無明確統計規則 → 拒絕。
+- QA Gate 新增檢查「Manifest 資料集統計規則（records fail-closed）」（契約 expected_checks_total 69→70，兩端同源於 ci_qa_verdict.py `_CONTRACT`）。
+- 測試 root（fixture）維持形態推斷（無法判定 → null 不填造），不受 production 嚴格分派影響。
+
+### 8.2 日期 provenance 持久化（date_utils.ProvenanceLog）
+
+- 正式價格 JSON **保持精簡**（provenance 不寫入資料檔）；推導紀錄落**獨立稽核檔**（JSONL、append-only、單行損壞 fail-loud）。
+- 每條紀錄保存：`recorded_at`、`source_file`（來源檔案）、`source_field`（trade_date/filename/rows[i][0]）、`mode`（normalized_source_field/filename_fallback）、`raw_value`（原始值，null 也保存）、`normalized`（YYYY-MM-DD）、`note`/`reason`（推導方式及原因）。
+- 3A 試遷移已補建：`data/tmp/p3a/provenance.jsonl`（TW 322 檔全覆蓋＋US 5 檔）＋ `provenance_summary.json`；fallback 僅 1 檔（20261123.json → 2026-11-23，raw_value=null），`query(source_file=...)` 可直接追溯。
+
+
+---
+
+## docs/CHANGES-phase2.md（原檔已移除，2026-12-06 歸檔）
+
+# 第二階段修改說明｜stocks.json 安全精簡（2026-11-22）
+
+依第一階段盤點報告，執行你同意的項目：1）刪除孤兒與無引用欄位；2）依建議處理 ETF 價格與 close 的不一致；3）移出孤兒匯出檔。費用來源（第八節第 1 項）因需要外部核對，本次**未修改**。
+
+## 一、檔案大小
+
+| 項目 | 修改前 | 修改後 |
+|---|---|---|
+| data/stocks.json | 3,177,480 bytes（縮排格式） | 1394063 bytes（緊湊格式） |
+| 欄位數 | 111 | 76 |
+| 列數 | 1,449 | 1,449（未增減） |
+
+大小變化的來源拆開計算：
+- 刪除欄位：約 827 KB（約佔原檔 26%）
+- 縮排改為緊湊格式：約 954 KB（約佔原檔 30%）。這是排版變化，JSON 內容不變，前端讀取結果相同。
+
+## 二、刪除內容
+
+| 類別 | 欄位 | 依據 |
+|---|---|---|
+| 孤兒欄位（19 個） | `official_*` 全部 | 與 official-fundamentals.json 逐筆 100% 相同；全 repo 無寫入端、無讀取端 |
+| 無引用欄位（14 個） | annualized_return_3y/5y、dividend_frequency、fee_checked_at、holdings_coverage_pct、holdings_total_count、holdings_type、holdings_verified、last_distribution_date、max_drawdown、return_10y、return_3y、sharpe_ratio、volatility_1y | 前端、後端、欄位選單、測試皆無引用 |
+| 全 null 欄位 | custody_fee | 1,449 列全部為 null；費用顯示來自 etf-meta.json |
+| 過期重複欄位 | ETF 列的 close（359 列） | 分割前的舊值，例：0050 為 180.0，實際最新價為 90.2（1 拆 4 已完成）。price 與 K 線、每日快照一致，故保留 price。 |
+
+## 三、移出的檔案
+
+- `data/etf_export_20261122.csv`（333 KB）：全 repo 無任何程式引用的孤兒匯出檔。原檔已備份於 `removed-data-etf_export_20261122.csv`。
+
+## 四、驗證
+
+- 所有保留欄位的值與修改前逐列比對，**完全相同**；列數與代號順序不變；meta 不變。
+- JavaScript 測試 6 組全部通過；Python 測試 9 組通過，其中 `test_known_errors.py` 有 1 項失敗（見第五節）。
+- QA 閘門修改前後皆為 ALLOW DEPLOY，Critical ERROR 0。
+- 本機瀏覽器測試：螢幕篩選、研究、觀察清單、首頁、美股頁皆無 JavaScript 錯誤，表格列數與修改前相同。
+
+## 五、尚未完成或需要你決定的事項
+
+1. **單檔預算測試仍失敗**（`test_known_errors.py`：「單檔預算 1,300 KB」，目前 1394063 bytes ≈ 1,361 KB）。此測試在**修改前的線上版本就已失敗**（修改前為 3,103 KB）。剩下的超標主要來自 ETF 持股 `holdings`（約 186 KB，與 etf-holdings.json 重複，前 10 大）。移除該欄位即可通過測試，但這屬於第二階段第 5 項，需要你同意後再做。
+2. **縮排格式回退**：所有寫入 stocks.json 的腳本目前都輸出緊湊格式，但線上檔案是縮排格式（3.18 MB），來源無法從程式碼確定。這可能是 11-10 的瘦身結果在某次提交中被還原。建議確認提交紀錄，並讓寫入端統一緊湊格式。
+3. **費用來源（未處理）**：
+   - 螢幕篩選頁顯示的管理費與總費用來自 etf-meta.json，該檔以基金規模（AUM）階梯**推算**（`parse_etf_meta.py` 的 `compute_etf_fees`），不是發行商公告。
+   - stocks.json 的 `management_fee`／`total_fee` 與 etf-fees.csv 的 moneydj 欄位完全相同（323／323），是 moneydj 來源的原始值，因此不能刪除。
+   - 需決定費用的權威來源，並以發行商公告逐檔核對；在此之前，頁面應標示為「估算」。
+4. **ETF close 的顯示問題**：螢幕篩選頁的 ETF 列是以 etf-meta.json 為底，其 `close` 同樣是過期值。本次只刪除 stocks.json 的 close，不影響 etf-meta.json；若畫面上有「收盤」欄，仍會顯示過期價格。建議改用 price，或每日更新 etf-meta 的 close。
+
+## 六、檔案
+
+- `data/stocks.json`：修改後的完整檔案（SHA-256：50e9fe4ced76a892a1bf85564e38e559d64eafeb75a053f2407e7e9e517b4762）
+- `scripts/prune_stocks_phase2_2026_11_22.py`：本次執行的腳本（可重複執行，但只能用於修改前的檔案）
+- `removed-data-etf_export_20261122.csv`：被移出的孤兒匯出檔（備份）
