@@ -397,7 +397,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "施羅德投信官方 00419A 商品頁（2026-10）：經理費 0.80%、保管費 0.04%",
       "fee_source_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
+      "fee_verified_at": "2026-12-03",
+      "fee_verified_source": "施羅德證券投資信託股份有限公司"
     },
     {
       "sym": "00420A",
@@ -439,7 +442,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "野村投信官方 00420A 商品頁：經理費 0.99%、保管費 0.15%",
       "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
+      "fee_verified_at": "2026-12-03",
+      "fee_verified_source": "野村證券投資信託股份有限公司"
     },
     {
       "sym": "0050",
@@ -1005,7 +1011,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "元大投信官方 00635U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+      "fee_verified_at": "2026-12-05",
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00636",
@@ -1197,7 +1206,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "元大投信官方 00642U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+      "fee_verified_at": "2026-12-05",
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00643",
@@ -1967,7 +1979,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "元大投信官方 00682U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 0.50%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+      "fee_verified_at": "2026-12-05",
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00683L",
@@ -2177,7 +2192,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "街口投信官方 00693U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
       "fee_source_url": "https://www.jkoam.com/etf/etf-info/34",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://www.jkoam.com/etf/etf-info/34",
+      "fee_verified_at": "2026-12-05",
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00700",
@@ -2724,7 +2742,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "元大投信官方 00738U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+      "fee_verified_at": "2026-12-05",
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00739",
@@ -2877,7 +2898,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "街口投信官方 00763U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
       "fee_source_url": "https://www.jkoam.com/etf/etf-info/51",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://www.jkoam.com/etf/etf-info/51",
+      "fee_verified_at": "2026-12-05",
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00770",
@@ -5452,7 +5476,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "野村投信官方 009833 簡式公開說明書：經理費 0.60%、保管費 0.15%",
       "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
+      "fee_verified_at": "2026-12-03",
+      "fee_verified_source": "野村證券投資信託股份有限公司"
     },
     {
       "sym": "009834",
@@ -5504,7 +5531,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "貝萊德官方 009834 簡式公開說明書：經理費、保管費採總規模門檻；另列指數授權費 0.04%，不計入管理費＋保管費",
       "fee_source_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
+      "fee_verified_at": "2026-12-03",
+      "fee_verified_source": "貝萊德證券投資信託股份有限公司"
     },
     {
       "sym": "009835",
@@ -5556,7 +5586,10 @@
       "fee_asof": "2026-12-06",
       "fee_source": "貝萊德官方 009835 商品頁：經理費、保管費依基金淨資產規模門檻計算",
       "fee_source_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
-      "fee_verified": true
+      "fee_verified": true,
+      "fee_verified_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
+      "fee_verified_at": "2026-12-03",
+      "fee_verified_source": "貝萊德證券投資信託股份有限公司"
     },
     {
       "sym": "00983A",
