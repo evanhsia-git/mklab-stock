@@ -453,28 +453,33 @@ def check_actions_running():
     return out
 
 
-# ═══════════════ 新上市 ETF 成熟度（核准書三節；僅用現有欄位，不猜測不補值）═══════════════
+# ═══════════════ 新上市（櫃）商品成熟度——股票與 ETF 共用（核准書補充；僅用現有欄位，不猜測不補值）═══════════════
 
-NEW_LISTED_GRACE_DAYS = 5        # 上市後 N 日內無第一筆價＝官方尚未提供（正常）
-NEW_LISTED_WINDOW_DAYS = 60      # 上市後 N 日內屬「新上市觀察窗」
-INDICATOR_GRACE_DAYS = 30        # 上市後 N 日內歷史尚未累積完整（指標待定）
+NEW_LISTED_GRACE_DAYS = 5        # 掛牌後 N 日內無第一筆價＝官方尚未提供（正常）
+NEW_LISTED_WINDOW_DAYS = 60      # 掛牌後 N 日內屬「新掛牌觀察窗」
+INDICATOR_GRACE_DAYS = 30        # 掛牌後 N 日內歷史尚未累積完整（指標待定）
 
 
-def classify_etf_maturity(doc, today=None):
-    """依 stocks.json 現有欄位（listing_date/price/price_asof/trading_status/指標）分類 ETF 成熟度。
+def classify_maturity(doc, today=None):
+    """上市櫃股票＋ETF **共用**成熟度分類（補充修正：擴大至所有提前取得代號的新上市櫃商品）。
 
-    七分類＋NEEDS_REVIEW（核准書三節）。證據不足→NEEDS_REVIEW（不猜測、不補值、null 不當 0）。
-    本分類為**資訊層**：NEW_LISTED_NO_PRICE/PRE_LISTING 豁免整體停更誤判；
-    NEEDS_REVIEW 列人工複查（不豁免也不誤判）；不單獨觸發 DATA_ERROR。
+    依 stocks.json 現有欄位（listing_date/price/price_asof/trading_status/指標/security_type/
+    source）分類；七分類＋SUSPENDED＋NEEDS_REVIEW。證據不足→NEEDS_REVIEW（不猜測、不補值、null 不當 0）。
+    - 市場轉換（上市↔上櫃、興櫃轉上市）：stocks.json 無轉換欄位——listing_date 保留原值（歷史不重置），
+      轉換商品為長齡商品，缺行情歸 NEEDS_REVIEW（不誤判全新）；
+      興櫃/創櫃非本平台收錄範圍——混入時由 analyse() UNKNOWN source（P1-D）攔截為資料錯誤。
+    - 資訊層：NEW_LISTED_NO_PRICE/PRE_LISTING 豁免整體停更誤判；NEEDS_REVIEW 列人工複查；
+      不單獨觸發 DATA_ERROR。
+    - 商品資訊（type/market/listing_date）隨分類輸出，供查證（官方來源：TWSE 上市公司/申請上市/
+      公開申購、TPEX 上櫃公司公告——本函式不自動抓取，NEEDS_REVIEW 時提示人工查證）。
     """
     today = today or dt.date.today()
     counts: dict = {}
     symbols: dict = {}
-    out = {"counts": counts, "symbols": symbols,
+    info: dict = {}
+    out = {"counts": counts, "symbols": symbols, "info": info,
            "missing_fields": {}, "basis": "stocks.json: listing_date/price/price_asof/trading_status/ma5*"}
     for s in (doc.get("stocks") or []):
-        if not s.get("is_etf") and s.get("security_type") != "etf":
-            continue
         sym = s.get("sym")
         ld = s.get("listing_date")
         px, pasof = s.get("price"), s.get("price_asof")
@@ -498,7 +503,7 @@ def classify_etf_maturity(doc, today=None):
             if ld_d is not None:
                 age = (today - ld_d).days
                 if ld_d > today:
-                    c = "PRE_LISTING"
+                    c = "PRE_LISTING"  # 提前取得代號：可列入待上市清單，不要求行情
                 elif status == "suspended":
                     c = "SUSPENDED"  # 停牌——既有豁免路徑（analyse ℹ️），非新上市問題
                 elif px in (None, 0) or not pasof:
@@ -507,9 +512,9 @@ def classify_etf_maturity(doc, today=None):
                     elif age <= NEW_LISTED_WINDOW_DAYS:
                         c = "DATA_FETCH_ERROR"  # 應已有行情（來源正常前提下）——抓取失敗候選
                     else:
-                        c = "NEEDS_REVIEW"  # 上市 >60 天無價（如先扣型 00625K——非新上市問題，人工複查）
+                        c = "NEEDS_REVIEW"  # 掛牌 >60 天無價（如先扣型 00625K——非新上市問題，人工複查）
                         out["missing_fields"].setdefault(sym, []).append(
-                            f"上市 {age} 天仍無 price（先扣型/特殊商品？需人工查證官方來源）")
+                            f"掛牌 {age} 天仍無 price（先扣型/特殊商品？需查 TWSE 上市公司/最近上市或 TPEX 上櫃公告）")
                 elif age <= INDICATOR_GRACE_DAYS and not has_ind:
                     c = "HISTORY_INCOMPLETE"  # 有行情、歷史累積中
                 elif not has_ind:
@@ -518,6 +523,10 @@ def classify_etf_maturity(doc, today=None):
                     c = "PRICE_AVAILABLE"
         counts[c] = counts.get(c, 0) + 1
         symbols.setdefault(c, []).append(sym)
+        # 商品資訊（可取得的既有欄位；「首次取得行情日期」stocks.json 無此欄——不推測，不輸出假值）
+        info[sym] = {"type": s.get("security_type"), "market": s.get("source"),
+                     "listing_date": ld, "latest_price_asof": pasof,
+                     "first_price_date": None}  # 官方無此欄位——UNKNOWN，不猜測
     return out
 
 
@@ -800,13 +809,13 @@ def main():
                                           "lag_days_stale_threshold": MAX_LAG_DAYS}
         # ── 4) 分類（多清單並存）──
         classes, exit_code = classify_incident(errs, mon_warns, mon_fail, stale, False)
-        # ── 5) 新上市 ETF 成熟度（資訊層；缺行情者豁免整體停更誤判，不影響七不變量）──
-        maturity = classify_etf_maturity(doc)
-        payload["checks"]["etf_maturity"] = maturity
+        # ── 5) 新上市（櫃）商品成熟度——股票＋ETF 共用（資訊層；缺行情者豁免整體停更誤判）──
+        maturity = classify_maturity(doc)
+        payload["checks"]["maturity"] = maturity
         pending_n = maturity.get("counts", {}).get("NEW_LISTED_NO_PRICE", 0) + \
             maturity.get("counts", {}).get("PRE_LISTING", 0)
         if pending_n:
-            payload["lines"].append(f"　 ℹ️ 新上市/預上市 ETF {pending_n} 檔尚無行情（成熟度豁免，"
+            payload["lines"].append(f"　 ℹ️ 新上市（櫃）/預上市商品 {pending_n} 檔尚無行情（成熟度豁免，"
                                     f"不計整體停更證據）：{maturity.get('symbols', {}).get('NEW_LISTED_NO_PRICE', [])[:4]}"
                                     f"{maturity.get('symbols', {}).get('PRE_LISTING', [])[:2]}")
         if maturity.get("counts", {}).get("NEEDS_REVIEW"):

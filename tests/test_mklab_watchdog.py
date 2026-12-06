@@ -377,7 +377,7 @@ class ModeIsolationTests(unittest.TestCase):
                 asof = (date(2026, 12, 7) - dt.timedelta(days=gap + int(gap / 5) * 2)).isoformat()
                 # 直接驗證：check 分支程式碼路徑不含 selfheal——以 mock 斷言
                 doc = base_doc(as_of=asof)
-                maturity = g.classify_etf_maturity(doc, today=date(2026, 12, 7))
+                maturity = g.classify_maturity(doc, today=date(2026, 12, 7))
                 self.assertIsInstance(maturity, dict)  # check 仍執行唯讀檢查
                 mh.assert_not_called()
 
@@ -437,7 +437,7 @@ class EtfMaturityTests(unittest.TestCase):
         return s
 
     def _cls(self, *etfs):
-        return g.classify_etf_maturity({"stocks": list(etfs)}, today=self.TODAY)
+        return g.classify_maturity({"stocks": list(etfs)}, today=self.TODAY)
 
     def test_b1_pre_listing(self):
         m = self._cls(self._etf(listing_date="2026-12-15", price=None, price_asof=None))
@@ -491,7 +491,7 @@ class EtfMaturityTests(unittest.TestCase):
         lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
         self.assertEqual(errs, [], "新上市 ETF 無行情不得產生整體資料錯誤")
         self.assertFalse(stale)
-        m = g.classify_etf_maturity(doc, today=self.TODAY)
+        m = g.classify_maturity(doc, today=self.TODAY)
         self.assertEqual(m["counts"].get("NEW_LISTED_NO_PRICE"), 1)
 
 
@@ -637,3 +637,110 @@ class VerifyEnhanceTests(unittest.TestCase):
                 v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
         self.assertFalse(v["ok"])
         self.assertTrue(any("未反映" in i for i in v["issues"]))
+
+
+# ═══════════ 補充修正：股票×ETF 共用成熟度（核准書補充六節）═════════
+
+class SharedMaturityTests(unittest.TestCase):
+    """股票與 ETF 共用同一套成熟度判斷；市場轉換/興櫃不誤判。"""
+
+    TODAY = dt.date(2026, 12, 7)
+
+    def _s(self, sym, stype, **kw):
+        s = {"sym": sym, "name": f"測試{sym}", "security_type": stype, "is_etf": stype == "etf",
+             "source": "TWSE" if stype == "etf" else "TWSE",
+             "listing_date": "2026-12-01", "price": 10.0, "price_asof": "2026-12-04",
+             "trading_status": "active", "ma5": 10.0}
+        s.update(kw)
+        return s
+
+    def _cls(self, *stocks):
+        return g.classify_maturity({"stocks": list(stocks)}, today=self.TODAY)
+
+    def test_s1_twse_stock_pre_listing(self):
+        m = self._cls(self._s("9991", "stock", listing_date="2026-12-15", price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("PRE_LISTING"), 1)
+        self.assertEqual(m["info"]["9991"]["type"], "stock")
+
+    def test_s2_tpex_stock_pre_listing(self):
+        m = self._cls(self._s("9992", "stock", source="TPEX", listing_date="2026-12-20",
+                              price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("PRE_LISTING"), 1)
+        self.assertEqual(m["info"]["9992"]["market"], "TPEX")
+
+    def test_s3_new_listed_stock_no_price(self):
+        m = self._cls(self._s("9993", "stock", listing_date="2026-12-05", price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("NEW_LISTED_NO_PRICE"), 1)
+
+    def test_s4_tpex_new_listed_no_price(self):
+        m = self._cls(self._s("9994", "stock", source="TPEX", listing_date="2026-12-06",
+                              price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("NEW_LISTED_NO_PRICE"), 1)
+
+    def test_s5_new_etf_no_price_unchanged(self):
+        m = self._cls(self._s("00NEW", "etf", listing_date="2026-12-05", price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("NEW_LISTED_NO_PRICE"), 1)
+
+    def test_s6_market_transition_not_new(self):
+        # 上市轉上櫃：listing_date 保留原值（長齡商品）——缺行情歸 NEEDS_REVIEW，不誤判全新
+        m = self._cls(self._s("9995", "stock", source="TPEX", listing_date="2015-03-10",
+                              price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+        self.assertNotIn("NEW_LISTED_NO_PRICE", m["counts"])
+
+    def test_s7_transition_with_history_keeps_price_available(self):
+        # 轉換商品有既有歷史（有價）＝PRICE_AVAILABLE——歷史不因市場改變而清除
+        m = self._cls(self._s("9996", "stock", source="TPEX", listing_date="2015-03-10"))
+        self.assertEqual(m["counts"].get("PRICE_AVAILABLE"), 1)
+
+    def test_s8_emerging_board_not_mixed(self):
+        # 興櫃商品（非 TWSE/TPEX）混入上市櫃資料：analyse UNKNOWN source 攔截為資料錯誤
+        doc = base_doc()
+        doc["stocks"].append({"sym": "EMRG", "source": "EMERGING", "price_asof": "2026-12-04",
+                              "price": 5.0, "is_etf": False, "security_type": "stock"})
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertTrue(any("UNKNOWN source" in e for e in errs), "興櫃不得混入上市櫃行情——P1-D 攔截")
+
+    def test_s9_mature_stock_later_gap_is_error(self):
+        # 成熟股票已有行情後續缺漏：仍列異常（不得因成熟度機制放寬）
+        doc = base_doc()
+        doc["stocks"].append(self._s("MATURE", "stock", listing_date="2010-01-05",
+                                     price_asof="2026-11-20", ma5=10.0))
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertTrue(any("MATURE" in e for e in errs), "成熟商品長期缺漏仍是資料錯誤")
+
+    def test_s10_new_stock_no_indicator_not_whole_stop(self):
+        # 新上市股票無指標：不觸發整體停更
+        doc = base_doc()
+        doc["stocks"].append(self._s("NEW9", "stock", listing_date="2026-12-05",
+                                     ma5=None, rsi14=None, kd_k=None))
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertEqual(errs, [])
+        self.assertFalse(stale)
+        m = g.classify_maturity(doc, today=self.TODAY)
+        self.assertIn(m["info"]["NEW9"]["type"], ("stock",))
+
+    def test_s11_stock_and_etf_coexist(self):
+        # 新上市股票＋ETF 同時存在：整體市場健康判斷正確
+        doc = base_doc()
+        doc["stocks"].append(self._s("NEW8", "stock", listing_date="2026-12-05",
+                                     price=None, price_asof=None))
+        doc["stocks"].append(self._s("00NEW", "etf", listing_date="2026-12-05",
+                                     price=None, price_asof=None))
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertEqual(errs, [])
+        self.assertFalse(stale)
+        m = g.classify_maturity(doc, today=self.TODAY)
+        self.assertEqual(m["counts"].get("NEW_LISTED_NO_PRICE"), 2)
+        self.assertEqual(m["counts"].get("PRICE_AVAILABLE"), 2)  # 原 2330/3045
+
+    def test_s12_info_fields_complete(self):
+        m = self._cls(self._s("9997", "stock"))
+        i = m["info"]["9997"]
+        for k in ("type", "market", "listing_date", "latest_price_asof", "first_price_date"):
+            self.assertIn(k, i)
+        self.assertIsNone(i["first_price_date"], "官方無首次行情日期欄位——UNKNOWN 不猜測")
