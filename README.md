@@ -87,6 +87,26 @@ ci_qa_verdict.py v2.1   契約真值比對（不信任報告自報）／統計�
 - 回歸測試：`tests/`（已知錯誤回歸、公司行為、Piotroski、SEC EDGAR、資料規則等 20 個測試檔）
 - 已知限制：GitHub Actions 未啟動、平台故障或強制取消時，通知可能無法送達
 
+## 資料庫品質檢查（`scripts/mklab_db_quality.py`，雙模式）
+
+一套核心、四種組合（Agent/User × MKLAB/Generic），完全唯讀、純 Python 標準函式庫、零第三方依賴：
+
+```bash
+# Agent Mode（自動化排程；機器可讀 JSON＋狀態去重）
+python scripts/mklab_db_quality.py --mode agent --data-dir data --json
+
+# User Mode（一般使用者；人類可讀報告＋檢查範圍/限制說明）
+python scripts/mklab_db_quality.py --mode user --data-dir "D:\MyStockDB\data"
+
+# Generic Profile（非 MKLAB 格式的 JSON 資料庫；MKLAB 專屬規則明示 SKIPPED）
+python scripts/mklab_db_quality.py --mode user --data-dir /path/to/your/json/db --profile generic
+```
+
+- 結果五級：PASS／WARNING／ERROR／UNVERIFIED（未完整驗證，非通過）／SKIPPED（未檢查，非通過）
+- Exit Code：0＝無確定錯誤｜1＝確定資料錯誤｜2＝必要檢查無法完成
+- User Mode 完全唯讀（不寫狀態檔）；Agent Mode 的去重狀態檔寫在 scripts 同層（可用 `--state-file` 指定）
+- 大型檔案 >64MB 僅驗 JSON 邊界（明示 UNVERIFIED）；K-line↔prices 為抽樣比對（非全量）
+
 ## Telegram 通知（選配）
 
 GitHub Actions 原生通知，零第三方套件、零修改既有 workflow：
@@ -184,6 +204,11 @@ python -m http.server 8000
 
 本網站所有資料與評分僅供研究與教育參考，不構成任何投資建議。使用者應自行判斷並承擔投資風險。
 
-## License
+## License（No License）
 
-MIT
+本專案**未採用任何開源授權**（No License／All Rights Reserved）：
+
+- 依著作權法預設，未授權即代表**不授予**重製、散布、修改或商業使用的權利。
+- Fork 僅表示在 GitHub 平台上保留副本，**不構成授權同意**。
+- 工具（`scripts/mklab_db_quality.py` 等）的程式碼授權範圍**不含**任何金融資料（行情、ETF 持股、NAV、殖利率等）——資料另有其來源與使用條款，使用者應自行確認所取得資料來源（如 TWSE、TPEx、投信官網）之授權與再散布規範。
+- 如需授權，請與維護者聯繫取得書面同意。
