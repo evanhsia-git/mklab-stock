@@ -267,6 +267,37 @@ def compute_etf_fees(net_assets_100m, sym=None):
     return fields["management_fee"], fields["custody_fee"], fields["total_fee"]
 
 
+# P0-4 人工驗證欄位（2026-12-05 補入 data/etf-meta.json；不在 CSV 來源、不在 etf_fee_rules 規則內）。
+# CSV 重建路徑產生全新 dict，這些欄位天然丟失——寫入前自上次檔案逐代碼保留（fee_verified_url 僅接受 https:// 非空值）。
+# 注意：fee_source_url（規則來源，etf_fee_rules 登錄）與 fee_verified_url（人工驗證 URL）語義不同，不可互換。
+# distribution_* 四欄本階段不處理（多為 null，後續待決策）。
+PRESERVE_FIELDS = ("fee_verified_url", "fee_verified_at", "fee_verified_source")
+
+
+def preserve_verified_fields(etfs, prev_etfs):
+    """寫入前保留人工驗證欄位：新值優先；舊值僅在同代碼、新值缺、且通過有效性檢查時補入。"""
+    prev_by_sym = {x.get("sym"): x for x in (prev_etfs or []) if x.get("sym")}
+    preserved = 0
+    for r in etfs:
+        p = prev_by_sym.get(r.get("sym"))
+        if not p:
+            continue
+        for k in PRESERVE_FIELDS:
+            if r.get(k):
+                continue  # 新產生的有效非空值優先，舊值不得覆蓋
+            old = p.get(k)
+            if k == "fee_verified_url":
+                if not (isinstance(old, str) and old.startswith("https://")):
+                    continue  # 空值/None/非 HTTPS 一律不保留（不憑空補造）
+            elif old in (None, ""):
+                continue
+            r[k] = old
+            preserved += 1
+    if preserved:
+        print(f"[preserve] 自上次檔案保留人工驗證欄位 {preserved} 處（{', '.join(PRESERVE_FIELDS)}）")
+    return etfs
+
+
 def main():
     prev = load_prev()
     prev_etfs = prev.get("etfs") or []
@@ -397,7 +428,7 @@ def main():
                     "目前已登錄的個別費率規則均有官方來源；未知 ETF 費率欄位保留 null。",
             "log": notes,
         },
-        "etfs": etfs,
+        "etfs": preserve_verified_fields(etfs, prev_etfs),
     }
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=2)
