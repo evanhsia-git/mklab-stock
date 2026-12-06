@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guardian 回歸測試——核心保證：analyse() 與原 check.py 逐項語義一致（原檔 import 對照）。
+"""Watchdog 回歸測試——核心保證：analyse() 與原 check.py 逐項語義一致（原檔 import 對照）。
 
 涵蓋：七不變量對照／workday_gap／分類多清單／Git Guard／Actions Guard／selfheal guard 分支／
 fetch_online_snapshot 異常分類／verify_recovery／--json Schema。
@@ -13,7 +13,7 @@ import unittest
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GUARD = os.path.join(HERE, "..", "scripts", "mklab_stock_guardian.py")
+GUARD = os.path.join(HERE, "..", "scripts", "mklab_watchdog.py")
 ORIG_CHECK = "/root/.hermes/scripts/mklab_staleness_check.py"
 
 
@@ -24,7 +24,7 @@ def _load(name, path):
     return mod
 
 
-g = _load("guardian", GUARD)
+g = _load("mklab_watchdog", GUARD)
 orig = _load("orig_check", ORIG_CHECK)
 
 

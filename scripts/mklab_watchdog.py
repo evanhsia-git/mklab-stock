@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mklab-stock Guardian — 品質哨兵×看門狗單檔整合主程式（2026-12-06 核准實作）。
+"""mklab-stock Watchdog — 品質哨兵×看門狗單檔整合主程式（2026-12-06 核准實作）。
 
 整合來源（行為逐項保留，判斷不刪減不放寬）：
   - scripts/mklab_staleness_watch.sh（curl→HTTP 檢查→Exit 契約）→ fetch_online_snapshot()
@@ -47,7 +47,7 @@ TPEX_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes
 MI_INDEX_URL = ("https://www.twse.com.tw/exchangeReport/MI_INDEX"
                 "?response=json&date={d}&type=ALLBUT0999")
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
-LOCK_PATH = "/tmp/mklab_stock_guardian.lock"
+LOCK_PATH = "/tmp/mklab_watchdog.lock"
 MAX_LAG_DAYS = 5                       # 看門狗：日曆日 → DATA_ERROR
 SENTINEL_ALERT_WORKDAYS = 3            # 哨兵：工作日 → 自癒觸發門檻
 VERIFY_WAIT_MAX_S = 600                # 修復驗證等待上限（10 分）
@@ -615,7 +615,7 @@ def classify_incident(data_errors, mon_warns, monitoring_failure, stale, snapsho
 
 def build_json(mode, exit_code, classes, payload):
     return json.dumps({
-        "schema": "mklab_stock_guardian/1",
+        "schema": "mklab_watchdog/1",
         "mode": mode,
         "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(),
         "exit_code": exit_code,
