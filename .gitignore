@@ -46,3 +46,6 @@ tmp/schema_smoke_test.py
 data/digest/us-kline-progress.json
 tmp/append_prices_tw_result.json
 tmp/append_prices_us_result.json
+
+# P2-5B: 品質檢查 Agent Mode 執行時狀態檔（不入 repo）
+scripts/db_quality_state.json
