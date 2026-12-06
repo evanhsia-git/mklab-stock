@@ -3,11 +3,11 @@
  "doc_type": "meta",
  "market": "TW",
  "currency": "TWD",
- "updated_at": "2026-12-05",
+ "updated_at": "2026-12-06",
  "authority": "台灣 ETF 靜態主資料（B 方案）；費率契約唯一來源＝etf_fee_rules.FEE_RULES",
  "meta": {
   "count": 370,
-  "migration_date": "2026-12-05",
+  "migration_date": "2026-12-06",
   "sources": [
    "etf-meta.json",
    "etf_fee_rules.FEE_RULES"
@@ -112,7 +112,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 43,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -908,7 +908,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -918,7 +918,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
+    "fee_verified_at": "2026-12-03",
+    "fee_verified_source": "施羅德證券投資信託股份有限公司"
+   }
   },
   "00420A": {
    "sym": "00420A",
@@ -969,7 +974,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 6,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -979,7 +984,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
+    "fee_verified_at": "2026-12-03",
+    "fee_verified_source": "野村證券投資信託股份有限公司"
+   }
   },
   "0050": {
    "sym": "0050",
@@ -1050,7 +1060,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 25631,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1320,7 +1330,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 7557,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1582,7 +1592,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2089,7 +2099,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 140,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2099,7 +2109,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+    "fee_verified_at": "2026-12-05",
+    "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+   }
   },
   "00636": {
    "sym": "00636",
@@ -2493,7 +2508,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 14,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2503,7 +2518,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+    "fee_verified_at": "2026-12-05",
+    "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+   }
   },
   "00643": {
    "sym": "00643",
@@ -4269,7 +4289,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -4279,7 +4299,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+    "fee_verified_at": "2026-12-05",
+    "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+   }
   },
   "00683L": {
    "sym": "00683L",
@@ -4820,7 +4845,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 10,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -4830,7 +4855,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://www.jkoam.com/etf/etf-info/34",
+    "fee_verified_at": "2026-12-05",
+    "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+   }
   },
   "00694B": {
    "sym": "00694B",
@@ -5631,7 +5661,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 1001,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -6628,7 +6658,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 92,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -6638,7 +6668,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+    "fee_verified_at": "2026-12-05",
+    "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+   }
   },
   "00739": {
    "sym": "00739",
@@ -7571,7 +7606,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 11,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -7581,7 +7616,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://www.jkoam.com/etf/etf-info/51",
+    "fee_verified_at": "2026-12-05",
+    "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+   }
   },
   "00764B": {
    "sym": "00764B",
@@ -10239,7 +10279,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5934,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -11971,7 +12011,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5725,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -14992,7 +15032,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 10,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -15695,7 +15735,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 8,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -16637,7 +16677,7 @@
    "fee_verified": false,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -16799,7 +16839,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -16809,7 +16849,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
+    "fee_verified_at": "2026-12-03",
+    "fee_verified_source": "野村證券投資信託股份有限公司"
+   }
   },
   "009834": {
    "sym": "009834",
@@ -16870,7 +16915,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -16880,7 +16925,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
+    "fee_verified_at": "2026-12-03",
+    "fee_verified_source": "貝萊德證券投資信託股份有限公司"
+   }
   },
   "009835": {
    "sym": "009835",
@@ -16941,7 +16991,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-06",
+    "as_of": "2026-12-07",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -16951,7 +17001,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
+    "fee_verified_at": "2026-12-03",
+    "fee_verified_source": "貝萊德證券投資信託股份有限公司"
+   }
   },
   "00983A": {
    "sym": "00983A",
