@@ -351,12 +351,23 @@ def workday_gap(asof_str, today=None):
 
 # ═══════════════ Git Guard（核准書二-1）═══════════════
 
-def check_repo_status():
-    """Git 狀態檢查。回傳 dict：safe(bool)、staged/unstaged/untracked 明細、head、branch、同步。"""
+def check_repo_status(fresh_fetch=True):
+    """Git 狀態檢查（核准書六節）：先 git fetch 更新 origin/main 參照（失敗→safe=False）。
+
+    回傳 dict：safe(bool)、staged/unstaged/untracked 明細、head、branch、同步。
+    """
     out = {"safe": False, "staged": [], "unstaged": [], "untracked": [],
-           "head": None, "origin_main": None, "branch": None, "errors": []}
+           "head": None, "origin_main": None, "branch": None, "errors": [], "fetch_ok": None}
     def _git(*a):
         return subprocess.run(["git", "-C", REPO, *a], capture_output=True, text=True, timeout=60)
+    if fresh_fetch:
+        fr = _git("fetch", "origin", "main")
+        if fr.returncode != 0:
+            out["errors"].append(f"git fetch origin main 失敗（origin/main 參照可能過期，停止自癒）: "
+                                 f"{fr.stderr.strip()[:80]}")
+            out["fetch_ok"] = False
+            return out
+        out["fetch_ok"] = True
     st = _git("status", "--porcelain")
     if st.returncode != 0:
         out["errors"].append(f"git status 失敗: {st.stderr.strip()[:80]}")
@@ -400,12 +411,16 @@ def check_actions_running():
     """檢查 daily-update queued/in_progress＋本機管線 PID。
     回傳 dict：busy(bool)、reason、checked(bool)。gh 查詢失敗→checked=False（停止自癒）。"""
     out = {"busy": False, "checked": False, "reason": "", "runs": []}
-    r = subprocess.run(["gh", "run", "list", "--workflow", "daily-update.yml",
-                        "--status", "in_progress", "--json", "databaseId,createdAt",
-                        "--limit", "5"], capture_output=True, text=True, timeout=60, cwd=REPO)
-    r2 = subprocess.run(["gh", "run", "list", "--workflow", "daily-update.yml",
-                         "--status", "queued", "--json", "databaseId,createdAt",
-                         "--limit", "5"], capture_output=True, text=True, timeout=60, cwd=REPO)
+    try:
+        r = subprocess.run(["gh", "run", "list", "--workflow", "daily-update.yml",
+                            "--status", "in_progress", "--json", "databaseId,createdAt",
+                            "--limit", "5"], capture_output=True, text=True, timeout=20, cwd=REPO)
+        r2 = subprocess.run(["gh", "run", "list", "--workflow", "daily-update.yml",
+                             "--status", "queued", "--json", "databaseId,createdAt",
+                             "--limit", "5"], capture_output=True, text=True, timeout=20, cwd=REPO)
+    except subprocess.TimeoutExpired:
+        out["reason"] = "gh 查詢逾時（20s）——fail-closed，查詢失敗不得當成沒有工作執行"
+        return out
     if r.returncode != 0 or r2.returncode != 0:
         out["reason"] = (f"gh 查詢失敗（in_progress rc={r.returncode}, queued rc={r2.returncode}）"
                          f"{(r.stderr or r2.stderr).strip()[:80]}")
@@ -436,6 +451,80 @@ def check_actions_running():
         out["reason"] = (out["reason"] + "；" if out["reason"] else "") + f"pgrep 失敗（保守視為忙）: {e}"
         out["busy"] = True
     return out
+
+
+# ═══════════════ 新上市 ETF 成熟度（核准書三節；僅用現有欄位，不猜測不補值）═══════════════
+
+NEW_LISTED_GRACE_DAYS = 5        # 上市後 N 日內無第一筆價＝官方尚未提供（正常）
+NEW_LISTED_WINDOW_DAYS = 60      # 上市後 N 日內屬「新上市觀察窗」
+INDICATOR_GRACE_DAYS = 30        # 上市後 N 日內歷史尚未累積完整（指標待定）
+
+
+def classify_etf_maturity(doc, today=None):
+    """依 stocks.json 現有欄位（listing_date/price/price_asof/trading_status/指標）分類 ETF 成熟度。
+
+    七分類＋NEEDS_REVIEW（核准書三節）。證據不足→NEEDS_REVIEW（不猜測、不補值、null 不當 0）。
+    本分類為**資訊層**：NEW_LISTED_NO_PRICE/PRE_LISTING 豁免整體停更誤判；
+    NEEDS_REVIEW 列人工複查（不豁免也不誤判）；不單獨觸發 DATA_ERROR。
+    """
+    today = today or dt.date.today()
+    counts: dict = {}
+    symbols: dict = {}
+    out = {"counts": counts, "symbols": symbols,
+           "missing_fields": {}, "basis": "stocks.json: listing_date/price/price_asof/trading_status/ma5*"}
+    for s in (doc.get("stocks") or []):
+        if not s.get("is_etf") and s.get("security_type") != "etf":
+            continue
+        sym = s.get("sym")
+        ld = s.get("listing_date")
+        px, pasof = s.get("price"), s.get("price_asof")
+        status = s.get("trading_status")
+        has_ind = any(s.get(k) is not None for k in ("ma5", "rsi14", "kd_k"))
+        c = None
+        if not ld:
+            # 現況：8 檔 U 尾/主動 ETF 無 listing_date（欄位缺）——但有價格者仍可判 PRICE_AVAILABLE
+            if px not in (None, 0) and pasof:
+                c = "PRICE_AVAILABLE"
+            else:
+                c = "NEEDS_REVIEW"
+                out["missing_fields"].setdefault(sym, []).append("listing_date")
+        else:
+            try:
+                ld_d = dt.date.fromisoformat(str(ld)[:10])
+            except ValueError:
+                c = "NEEDS_REVIEW"
+                out["missing_fields"].setdefault(sym, []).append(f"listing_date 非法值 {ld!r}")
+                ld_d = None
+            if ld_d is not None:
+                age = (today - ld_d).days
+                if ld_d > today:
+                    c = "PRE_LISTING"
+                elif status == "suspended":
+                    c = "SUSPENDED"  # 停牌——既有豁免路徑（analyse ℹ️），非新上市問題
+                elif px in (None, 0) or not pasof:
+                    if age <= NEW_LISTED_GRACE_DAYS:
+                        c = "NEW_LISTED_NO_PRICE"
+                    elif age <= NEW_LISTED_WINDOW_DAYS:
+                        c = "DATA_FETCH_ERROR"  # 應已有行情（來源正常前提下）——抓取失敗候選
+                    else:
+                        c = "NEEDS_REVIEW"  # 上市 >60 天無價（如先扣型 00625K——非新上市問題，人工複查）
+                        out["missing_fields"].setdefault(sym, []).append(
+                            f"上市 {age} 天仍無 price（先扣型/特殊商品？需人工查證官方來源）")
+                elif age <= INDICATOR_GRACE_DAYS and not has_ind:
+                    c = "HISTORY_INCOMPLETE"  # 有行情、歷史累積中
+                elif not has_ind:
+                    c = "INDICATOR_PENDING"  # 有行情但指標未計（歷史足夠與否待管線確認）
+                else:
+                    c = "PRICE_AVAILABLE"
+        counts[c] = counts.get(c, 0) + 1
+        symbols.setdefault(c, []).append(sym)
+    return out
+
+
+def snapshot_ctx(doc, src_dates, asof):
+    """自癒前的快照上下文（verify_recovery 對照基準）。"""
+    return {"asof": asof, "count": len(doc.get("stocks") or []),
+            "sources": {s: src_dates.get(s) for s in VALID_SOURCES} if src_dates else {}}
 
 
 # ═══════════════ ETF 健康度（哨兵 P2 原樣）═══════════════
@@ -478,12 +567,28 @@ SELFHEAL_STEPS = [
 ]
 
 
-def selfheal(snapshot, git_status, actions, dry_run=False):
-    """自癒：guard 全過→重現每日管線→完整 QA 閘門→白名單推送→verify_recovery。
+def selfheal(snapshot, git_status, actions, maturity=None, dry_run=False):
+    """自癒：Guard 全過＋整體停更證據成立→重現每日管線→完整 QA 閘門→白名單推送→verify_recovery。
 
-    回傳 dict：{triggered, blocked(原因|None), steps:[{cmd,rc}], pushed, verify:{...}, alert}
+    整體停更證據（核准書二-2「整體市場管線停更，非個別 ETF 未成熟」）：
+      來源公告日（TWSE/TPEX 任一）> 線上 as_of → 官方已有新資料而管線未抓＝真停更，可自癒；
+      來源公告日 ≤ 線上 as_of → 上游停供（抓了也沒新資料）＝不自癒，告警等官方。
+    新上市 ETF（PRE_LISTING/NEW_LISTED_NO_PRICE）不構成停更證據，也不阻擋自癒（資訊層分離）。
+    回傳 dict：{triggered, eligible, blocked(原因|None), steps:[{cmd,rc}], pushed, verify:{...}, alert}
     """
-    out = {"triggered": True, "blocked": None, "steps": [], "pushed": False, "verify": {}, "alert": None}
+    out = {"triggered": True, "eligible": False, "blocked": None, "steps": [], "pushed": False,
+           "verify": {}, "alert": None}
+    # ── Guard 0：整體停更證據（3 工作日是「候選」門檻，非直接授權）──
+    src_now = fetch_source_dates(timeout=30)
+    newer = [s for s in VALID_SOURCES
+             if src_now.get(s) and snapshot.get("asof") and str(src_now[s]) > str(snapshot["asof"])]
+    if not newer:
+        out["blocked"] = (
+            "🛑 整體停更證據不足：TWSE/TPEX 官方公告日均未新於線上 as_of"
+            f"（線上={snapshot.get('asof')}，TWSE={src_now.get('TWSE')}，TPEX={src_now.get('TPEX')}）"
+            "——上游停供而非本管線異常，重跑管線無法取得新資料；列告警等官方（個別 ETF 未成熟不影響此判斷）")
+        return out
+    out["eligible"] = True
     # ── Guard 1：Git ──
     if not git_status["safe"]:
         out["blocked"] = ("🛑 Git Guard 未過，不自癒：\n    " + "\n    ".join(git_status["errors"])
@@ -497,9 +602,8 @@ def selfheal(snapshot, git_status, actions, dry_run=False):
     if actions["busy"]:
         out["blocked"] = f"🛑 Actions Guard：{actions['reason']}——停止自癒避免衝突"
         return out
-    # ── Guard 3：來源可用預檢 ──
-    src_pre = fetch_source_dates(timeout=30)
-    ok_n = sum(1 for s in VALID_SOURCES if src_pre.get(s))
+    # ── Guard 3：來源可用預檢（已於 Guard 0 實抓，直接用結果）──
+    ok_n = sum(1 for s in VALID_SOURCES if src_now.get(s))
     if ok_n == 0:
         out["blocked"] = "🛑 來源預檢：TWSE/TPEX 全部不可判定——資料來源不可用，停止自癒（避免空跑覆寫）"
         return out
@@ -544,12 +648,14 @@ def selfheal(snapshot, git_status, actions, dry_run=False):
 
 
 def verify_recovery(snapshot, max_wait_s=VERIFY_WAIT_MAX_S, poll_s=VERIFY_POLL_INTERVAL_S):
-    """修復驗證：不能只比 as_of。驗證遠端 commit＋Pages 反映＋重讀 stocks.json＋結構有效。
+    """修復驗證（核准書五節）：不能只比 as_of/count。
 
-    回傳 {ok, issues[], polls, remote_commit}。單純日期不變≠失敗（同日資料修正合法）：
-    判準＝遠端 main 已推進 且 Pages 可讀且結構有效（meta.count 與實際一致）。
+    驗證四層：①遠端 main == 本地 HEAD ②GitHub Pages **部署證據**（pages/builds/latest 的
+    commit 與 status）③Pages stocks.json 可重讀 ④基本結構有效（meta.count==實際）。
+    單純日期不變≠失敗（同日資料修正合法）；部署證據不足→ok=False＋驗證限制說明（待人工確認）。
+    回傳 {ok, issues[], polls, remote_commit, pages_build}。
     """
-    out = {"ok": False, "issues": [], "polls": 0, "remote_commit": None}
+    out = {"ok": False, "issues": [], "polls": 0, "remote_commit": None, "pages_build": None}
     deadline = dt.datetime.now() + dt.timedelta(seconds=max_wait_s)
     local_head = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"],
                                 capture_output=True, text=True).stdout.strip()
@@ -561,6 +667,20 @@ def verify_recovery(snapshot, max_wait_s=VERIFY_WAIT_MAX_S, poll_s=VERIFY_POLL_I
         out["remote_commit"] = remote[:12]
         if remote != local_head:
             out["issues"].append(f"遠端 main {remote[:12]} != 本地 {local_head[:12]}（可能被其他 push 覆寫）")
+        # Pages 部署證據（核准書五節）：pages/builds/latest 的 commit 與 status
+        pb = subprocess.run(["gh", "api", "repos/evanhsia-git/mklab-stock/pages/builds/latest",
+                             "-q", "'{status: .status, commit: .commit}'"],
+                            capture_output=True, text=True, timeout=30, cwd=REPO)
+        pages_commit = None
+        pages_status = None
+        if pb.returncode == 0:
+            try:
+                pj = json.loads(pb.stdout.replace("'", '"'))
+                pages_commit = (pj.get("commit") or "")[:12]
+                pages_status = pj.get("status")
+            except (json.JSONDecodeError, AttributeError):
+                pass
+        out["pages_build"] = {"status": pages_status, "commit": pages_commit}
         doc, code, _ = fetch_online_snapshot(timeout=40)
         if doc is None:
             # Pages 未更新完（部署延遲）——單純日期不變/暫時 404 不得誤判，繼續輪詢
@@ -569,12 +689,21 @@ def verify_recovery(snapshot, max_wait_s=VERIFY_WAIT_MAX_S, poll_s=VERIFY_POLL_I
             m = doc.get("meta", {}) if isinstance(doc, dict) else {}
             stocks = doc.get("stocks", []) if isinstance(doc, dict) else []
             if isinstance(doc, dict) and stocks and m.get("count") == len(stocks):
-                # 結構有效＋count 一致＝Pages 反映可讀版本（資料日期不變為合法情境）
-                out["ok"] = remote == local_head
-                if not out["ok"]:
-                    pass  # issue 已記，續等到上限
+                # 結構有效＋count 一致＋遠端同步＋部署證據（核准書五節：證據缺失不得宣稱成功）
+                remote_ok = remote == local_head
+                if pages_commit:
+                    deploy_evidence = (pages_commit == local_head[:12])
                 else:
+                    deploy_evidence = None
+                    if "Pages 部署證據不足（build API 無回應 commit）" not in out["issues"]:
+                        out["issues"].append("Pages 部署證據不足（build API 無回應 commit）——驗證受限，待人工確認")
+                if remote_ok and deploy_evidence:
+                    out["ok"] = True
                     return out
+                if not remote_ok:
+                    pass  # issue 已記，續等到上限
+                if deploy_evidence is False:
+                    out["issues"].append(f"Pages 部署 commit {pages_commit} ≠ 預期 {local_head[:12]}")
         if dt.datetime.now() >= deadline:
             break
         import time
@@ -671,28 +800,52 @@ def main():
                                           "lag_days_stale_threshold": MAX_LAG_DAYS}
         # ── 4) 分類（多清單並存）──
         classes, exit_code = classify_incident(errs, mon_warns, mon_fail, stale, False)
-        # ── 5) 模式分支 ──
+        # ── 5) 新上市 ETF 成熟度（資訊層；缺行情者豁免整體停更誤判，不影響七不變量）──
+        maturity = classify_etf_maturity(doc)
+        payload["checks"]["etf_maturity"] = maturity
+        pending_n = maturity.get("counts", {}).get("NEW_LISTED_NO_PRICE", 0) + \
+            maturity.get("counts", {}).get("PRE_LISTING", 0)
+        if pending_n:
+            payload["lines"].append(f"　 ℹ️ 新上市/預上市 ETF {pending_n} 檔尚無行情（成熟度豁免，"
+                                    f"不計整體停更證據）：{maturity.get('symbols', {}).get('NEW_LISTED_NO_PRICE', [])[:4]}"
+                                    f"{maturity.get('symbols', {}).get('PRE_LISTING', [])[:2]}")
+        if maturity.get("counts", {}).get("NEEDS_REVIEW"):
+            payload["lines"].append(f"　 ⚠️ NEEDS_REVIEW {maturity['counts']['NEEDS_REVIEW']} 檔"
+                                    f"（證據不足列人工複查，不豁免也不誤判）: "
+                                    f"{maturity.get('symbols', {}).get('NEEDS_REVIEW', [])[:4]}")
+        # ── 6) Repo/Actions/ETF 健康（三模式皆查——唯讀）──
         git_status = check_repo_status()
         actions = check_actions_running()
         payload["checks"]["repo"] = {k: git_status[k] for k in ("safe", "staged", "unstaged",
-                                                                "untracked", "head", "origin_main", "branch")}
+                                                                "untracked", "head", "origin_main", "branch",
+                                                                "errors")}
         payload["checks"]["actions"] = {k: actions[k] for k in ("busy", "checked", "reason")}
         payload["checks"]["etf_health"] = check_etf_health()
 
+        # ── 模式契約（核准書二節）：check=絕不自癒；selfheal=條件全過才自癒；summary=唯讀摘要 ──
         if args.mode == "summary":
             hs = check_etf_health()
             if hs:
                 payload["lines"].append(f"ℹ️ 每週健康度快照: as_of={asof} {hs}")
             else:
                 payload["lines"].append(f"ℹ️ 每週健康度快照: as_of={asof}（健康）")
-        elif args.mode == "selfheal" or (args.mode == "check" and gap >= SENTINEL_ALERT_WORKDAYS):
-            # 停更滿門檻（check 模式亦觸發——對齊哨兵「22:00 selfheal 內建先 check」語義）
-            if gap < SENTINEL_ALERT_WORKDAYS and args.mode == "selfheal":
-                payload["lines"].append(f"ℹ️ 未達自癒門檻（gap={gap} < {SENTINEL_ALERT_WORKDAYS} 工作日）——僅檢查")
+        elif args.mode == "check":
+            # check 模式：停更門檻只「告警」，絕不 selfheal（P0 修正——原實作 check+gap>=3 會自癒，已移除）
+            if gap >= SENTINEL_ALERT_WORKDAYS:
+                payload["lines"].append(
+                    f"🔴 停更告警（check 模式僅回報）：線上 as_of={asof}，已 {gap} 個工作日未推進"
+                    f"——請以 --mode selfheal 經完整 Guard 評估（本模式不執行任何修復/推送）")
+                exit_code = max(exit_code, 1)
+                classes = sorted(set(classes + ["FRESHNESS"]))
+        elif args.mode == "selfheal":
+            if gap < SENTINEL_ALERT_WORKDAYS:
+                payload["lines"].append(f"ℹ️ 未達自癒門檻（gap={gap} < {SENTINEL_ALERT_WORKDAYS} 工作日）——僅檢查，不自癒")
             else:
                 payload["lines"].append(
-                    f"🔴 資料新鮮度告警：線上 as_of={asof}，已 {gap} 個工作日未推進（今日 {dt.date.today()}）")
-                heal = selfheal(doc, git_status, actions)
+                    f"🔴 資料新鮮度告警：線上 as_of={asof}，已 {gap} 個工作日未推進（今日 {dt.date.today()}）——"
+                    f"進入自癒評估（需全部 Guard 通過）")
+                heal = selfheal(snapshot_ctx(doc, src_dates, asof), git_status, actions,
+                                maturity=maturity)
                 payload["selfheal"] = heal
                 if heal.get("blocked"):
                     payload["lines"].append(heal["blocked"])

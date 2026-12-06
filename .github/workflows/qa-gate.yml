@@ -75,7 +75,9 @@ jobs:
       - name: ETF 持股更新狀態與失敗重試測試
         run: python3 tests/test_update_state_holdings.py
       - name: 市場寬度測試（P0-5）
-        run: node tests/test_breadth.js
+        run: |
+          python3 tests/test_mklab_watchdog.py
+          node tests/test_breadth.js
       - name: Screener 欄位勾選器測試
         run: node tests/test_screener_cols.js
       - name: Telegram 通知狀態與誤報回歸測試

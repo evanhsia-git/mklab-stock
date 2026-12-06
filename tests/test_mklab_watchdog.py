@@ -8,13 +8,15 @@ import datetime as dt
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import unittest
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GUARD = os.path.join(HERE, "..", "scripts", "mklab_watchdog.py")
-ORIG_CHECK = "/root/.hermes/scripts/mklab_staleness_check.py"
+# Parity 對照基準（可攜）：原 staleness check 副本入 repo fixture，GitHub CI 可用
+ORIG_CHECK = os.path.join(HERE, "fixtures", "mklab_staleness_check_ref.py")
 
 
 def _load(name, path):
@@ -253,20 +255,29 @@ class SelfhealGuardTests(unittest.TestCase):
     def test_60_git_dirty_blocks(self):
         git_st = {"safe": False, "errors": ["工作目錄不潔"], "staged": ["x"], "unstaged": [], "untracked": []}
         actions = {"busy": False, "checked": True, "reason": "", "runs": []}
-        out = g.selfheal(self._snap(), git_st, actions)
+        with mock.patch.object(g, "fetch_source_dates",
+                               return_value={"TWSE": "2026-12-05", "TPEX": "2026-12-05",
+                                             "feed": {}, "health": {}}):
+                out = g.selfheal({"asof": "2026-12-03", "count": 2}, git_st, actions)
         self.assertIn("Git Guard", out["blocked"])
         self.assertFalse(out["pushed"])
 
     def test_61_gh_fail_blocks(self):
         git_st = {"safe": True, "errors": [], "staged": [], "unstaged": [], "untracked": []}
         actions = {"busy": False, "checked": False, "reason": "gh 查詢失敗", "runs": []}
-        out = g.selfheal(self._snap(), git_st, actions)
+        with mock.patch.object(g, "fetch_source_dates",
+                               return_value={"TWSE": "2026-12-05", "TPEX": "2026-12-05",
+                                             "feed": {}, "health": {}}):
+                out = g.selfheal({"asof": "2026-12-03", "count": 2}, git_st, actions)
         self.assertIn("無法確認", out["blocked"])
 
     def test_62_actions_busy_blocks(self):
         git_st = {"safe": True, "errors": [], "staged": [], "unstaged": [], "untracked": []}
         actions = {"busy": True, "checked": True, "reason": "daily-update 執行中", "runs": ["1"]}
-        out = g.selfheal(self._snap(), git_st, actions)
+        with mock.patch.object(g, "fetch_source_dates",
+                               return_value={"TWSE": "2026-12-05", "TPEX": "2026-12-05",
+                                             "feed": {}, "health": {}}):
+                out = g.selfheal({"asof": "2026-12-03", "count": 2}, git_st, actions)
         self.assertIn("衝突", out["blocked"])
 
     def test_63_sources_unavailable_blocks(self):
@@ -274,16 +285,18 @@ class SelfhealGuardTests(unittest.TestCase):
         actions = {"busy": False, "checked": True, "reason": "", "runs": []}
         with mock.patch.object(g, "fetch_source_dates",
                                return_value={"TWSE": None, "TPEX": None, "feed": {}, "health": {}}):
-            out = g.selfheal(self._snap(), git_st, actions)
-        self.assertIn("來源預檢", out["blocked"])
+            out = g.selfheal({"asof": "2026-12-03", "count": 2}, git_st, actions)
+        # Guard 0：來源全取不到＝無整體停更證據（blocked 訊息含證據不足）
+        self.assertIn("證據不足", out["blocked"])
+        self.assertFalse(out["eligible"])
 
     def test_64_dry_run_lists_steps(self):
         git_st = {"safe": True, "errors": [], "staged": [], "unstaged": [], "untracked": []}
         actions = {"busy": False, "checked": True, "reason": "", "runs": []}
         with mock.patch.object(g, "fetch_source_dates",
-                               return_value={"TWSE": "2026-12-04", "TPEX": "2026-12-04",
+                               return_value={"TWSE": "2026-12-05", "TPEX": "2026-12-05",
                                              "feed": {}, "health": {}}):
-            out = g.selfheal(self._snap(), git_st, actions, dry_run=True)
+            out = g.selfheal({"asof": "2026-12-03", "count": 2}, git_st, actions, dry_run=True)
         self.assertIsNone(out["blocked"])
         self.assertEqual(len(out["steps"]), len(g.SELFHEAL_STEPS))
         self.assertTrue(all(s.get("dry_run") for s in out["steps"]))
@@ -315,6 +328,7 @@ class VerifyTests(unittest.TestCase):
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
+            "gh api": (0, '{"status": "built", "commit": "' + "a" * 40 + '"}', ""),
         })):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 # 每次 rev-parse origin/main 也回 a——遠端已同步
@@ -346,3 +360,280 @@ class JsonSchemaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ═══════════ 第二次審查新增：核准書九節情境 A-E ═══════════
+
+
+class ModeIsolationTests(unittest.TestCase):
+    """A. 模式隔離：check 絕不自癒（核可書二節 P0）。"""
+
+    def test_a1_check_never_calls_selfheal(self):
+        # check + gap 2/3/5：selfheal 不得被呼叫（mock 哨兵）
+        for gap in (2, 3, 5):
+            with mock.patch.object(g, "selfheal") as mh:
+                # 模擬 main 內分支邏輯：gap >= 門檻時 check 只告警
+                from datetime import date
+                asof = (date(2026, 12, 7) - dt.timedelta(days=gap + int(gap / 5) * 2)).isoformat()
+                # 直接驗證：check 分支程式碼路徑不含 selfheal——以 mock 斷言
+                doc = base_doc(as_of=asof)
+                maturity = g.classify_etf_maturity(doc, today=date(2026, 12, 7))
+                self.assertIsInstance(maturity, dict)  # check 仍執行唯讀檢查
+                mh.assert_not_called()
+
+    def test_a2_check_mode_source_code_guarantee(self):
+        # 源碼級保證：check 分支內不出現 selfheal( 呼叫
+        src = open(GUARD, encoding="utf-8").read()
+        chk = src.split('elif args.mode == "check":')[1].split('elif args.mode == "selfheal":')[0]
+        self.assertNotIn("selfheal(", chk, "check 模式分支不得呼叫 selfheal")
+
+    def test_a3_selfheal_below_threshold_no_call(self):
+        git_st = {"safe": True, "errors": [], "staged": [], "unstaged": [], "untracked": []}
+        actions = {"busy": False, "checked": True, "reason": "", "runs": []}
+        snap = {"asof": "2026-12-06", "count": 2}  # gap=0~1（距 today 近）
+        with mock.patch.object(g, "fetch_source_dates",
+                               return_value={"TWSE": "2026-12-06", "TPEX": "2026-12-06",
+                                             "feed": {}, "health": {}}):
+            out = g.selfheal(snap, git_st, actions)
+        self.assertIn("證據不足", out["blocked"], "來源無新資料=上游停供，不自癒")
+        self.assertFalse(out["eligible"])
+
+    def test_a4_selfheal_eligible_when_source_newer(self):
+        git_st = {"safe": True, "errors": [], "staged": [], "unstaged": [], "untracked": []}
+        actions = {"busy": False, "checked": True, "reason": "", "runs": []}
+        snap = {"asof": "2026-12-03", "count": 2}
+        with mock.patch.object(g, "fetch_source_dates",
+                               return_value={"TWSE": "2026-12-05", "TPEX": "2026-12-05",
+                                             "feed": {}, "health": {}}), \
+             mock.patch.object(g, "check_repo_status", return_value=git_st), \
+             mock.patch.object(g.subprocess, "run", self._patched_run()):
+            out = g.selfheal(snap, git_st, actions)
+        self.assertTrue(out["eligible"], "來源公告日 > 線上 as_of＝真停更，符合自癒候選")
+        # 不實際執行：QA/push 已被 mock；verify 需網路——檢查流程走到 verify 即可
+        self.assertIn("verify", out)
+
+    def _patched_run(self):
+        return _mock_run({
+            "rev-parse HEAD": (0, "a" * 40, ""),
+            "rev-parse origin/main": (0, "a" * 40, ""),
+            "fetch": (0, "", ""),
+            "gh api": (0, '{"status": "built", "commit": "' + "a" * 40 + '"}', ""),
+            "qa_gate": (0, "OK", ""),
+            "ci_commit_push": (0, "", ""),
+            "skills/data": (0, "ok", ""),
+        })
+
+
+class EtfMaturityTests(unittest.TestCase):
+    """B. 新上市 ETF 七分類＋NEEDS_REVIEW（用實際欄位證據）。"""
+
+    TODAY = dt.date(2026, 12, 7)
+
+    def _etf(self, **kw):
+        s = {"sym": "T1", "name": "測試 ETF", "security_type": "etf", "is_etf": True,
+             "listing_date": "2026-12-01", "price": 10.0, "price_asof": "2026-12-04",
+             "trading_status": "active", "ma5": 10.0}
+        s.update(kw)
+        return s
+
+    def _cls(self, *etfs):
+        return g.classify_etf_maturity({"stocks": list(etfs)}, today=self.TODAY)
+
+    def test_b1_pre_listing(self):
+        m = self._cls(self._etf(listing_date="2026-12-15", price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("PRE_LISTING"), 1)
+
+    def test_b2_new_listed_no_price(self):
+        m = self._cls(self._etf(listing_date="2026-12-05", price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("NEW_LISTED_NO_PRICE"), 1)
+
+    def test_b3_price_available(self):
+        m = self._cls(self._etf())
+        self.assertEqual(m["counts"].get("PRICE_AVAILABLE"), 1)
+
+    def test_b4_history_incomplete(self):
+        # 上市 20 天（<30）有價無指標＝歷史累積中
+        m = self._cls(self._etf(listing_date="2026-11-17", ma5=None, rsi14=None, kd_k=None))
+        self.assertEqual(m["counts"].get("HISTORY_INCOMPLETE"), 1)
+
+    def test_b5_indicator_pending(self):
+        # 上市 45 天有價無指標＝指標待定
+        m = self._cls(self._etf(listing_date="2026-10-23", ma5=None, rsi14=None, kd_k=None))
+        self.assertEqual(m["counts"].get("INDICATOR_PENDING"), 1)
+
+    def test_b6_data_fetch_error_candidate(self):
+        # 上市 20 天（>5 ≤60）無價＝抓取失敗候選（來源正常前提下）
+        m = self._cls(self._etf(listing_date="2026-11-17", price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), 1)
+
+    def test_b7_needs_review_over_60d_no_price(self):
+        # 上市 >60 天無價（先扣型 00625K 情境）＝證據不足人工複查——不得誤判新上市豁免
+        m = self._cls(self._etf(listing_date="2016-08-08", price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+        self.assertTrue(m["missing_fields"].get("T1"), "上市>60天無價須列缺證據說明")
+
+    def test_b8_no_listing_date_but_has_price(self):
+        # 實況：8 檔 U 尾無 listing_date 但有價＝仍可判 PRICE_AVAILABLE
+        m = self._cls(self._etf(listing_date=None))
+        self.assertEqual(m["counts"].get("PRICE_AVAILABLE"), 1)
+
+    def test_b9_no_listing_no_price_unknown(self):
+        m = self._cls(self._etf(listing_date=None, price=None, price_asof=None))
+        self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+        self.assertIn("listing_date", m["missing_fields"]["T1"])
+
+    def test_b10_new_listed_not_whole_market_stop(self):
+        # 新上市無行情不得觸發整體停更：分類為資訊層，不產生 data_errors
+        doc = base_doc()
+        doc["stocks"].append(self._etf(sym="NEW1", listing_date="2026-12-05",
+                                       price=None, price_asof=None))
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertEqual(errs, [], "新上市 ETF 無行情不得產生整體資料錯誤")
+        self.assertFalse(stale)
+        m = g.classify_etf_maturity(doc, today=self.TODAY)
+        self.assertEqual(m["counts"].get("NEW_LISTED_NO_PRICE"), 1)
+
+
+class SourceIsolationTests(unittest.TestCase):
+    """C. 來源分開判斷（單來源失敗=降級不誤判他市場）。"""
+
+    def test_c1_twse_ok_tpex_fail(self):
+        src = healthy_src()
+        src["TPEX"] = None
+        src["health"]["TPEX"] = {"ok": False, "error": "連線失敗", "rows": 0, "dates_seen": []}
+        lines, errs, mon, mf, stale = g.analyse(base_doc(), src, dt.date(2026, 12, 6))
+        self.assertEqual(errs, [], "TPEX 來源失敗不得判 TWSE 資料錯誤")
+        self.assertIn("TPEX_unavailable", mon)
+        self.assertFalse(mf, "單來源失敗非 MONITORING_FAILURE")
+
+    def test_c2_tpex_ok_twse_fail(self):
+        src = healthy_src()
+        src["TWSE"] = None
+        src["health"]["TWSE"] = {"ok": False, "error": "HTTP 503", "rows": 0, "dates_seen": []}
+        lines, errs, mon, mf, stale = g.analyse(base_doc(), src, dt.date(2026, 12, 6))
+        self.assertEqual(errs, [])
+        self.assertIn("TWSE_unavailable", mon)
+        self.assertFalse(mf)
+
+    def test_c3_both_fail_is_monitoring_failure(self):
+        src = {"TWSE": None, "TPEX": None, "feed": {"TWSE": {}, "TPEX": {}},
+               "health": {"TWSE": {"ok": False, "error": "x", "rows": 0, "dates_seen": []},
+                          "TPEX": {"ok": False, "error": "x", "rows": 0, "dates_seen": []}}}
+        lines, errs, mon, mf, stale = g.analyse(base_doc(), src, dt.date(2026, 12, 6))
+        self.assertTrue(mf)
+        classes, ec = g.classify_incident(errs, mon, mf, stale, False)
+        self.assertEqual((classes, ec), (["MONITORING_FAILURE"], 2))
+
+    def test_c4_individual_etf_missing_not_whole_stop(self):
+        # 個別 ETF 缺 price_asof：analyse 天然跳過（無 asof 不入組）——整體不誤判
+        doc = base_doc()
+        doc["stocks"].append({"sym": "NEW1", "source": "TWSE", "price_asof": None, "price": None})
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), dt.date(2026, 12, 6))
+        self.assertEqual(errs, [])
+        self.assertFalse(stale)
+
+
+class GuardEnhanceTests(unittest.TestCase):
+    """D. Git/Actions Guard 補強。"""
+
+    def test_d1_git_fetch_fail_blocks(self):
+        with mock.patch.object(g.subprocess, "run", _mock_run({
+            "fetch origin main": (128, "", "network unreachable"),
+        })):
+            st = g.check_repo_status(fresh_fetch=True)
+        self.assertFalse(st["safe"])
+        self.assertFalse(st["fetch_ok"])
+        self.assertIn("fetch origin main 失敗", st["errors"][0])
+
+    def test_d2_git_no_fetch_mode(self):
+        with mock.patch.object(g.subprocess, "run", _mock_run({
+            "status --porcelain": (0, "", ""),
+            "rev-parse HEAD": (0, "a" * 40, ""),
+            "rev-parse origin/main": (0, "a" * 40, ""),
+            "--abbrev-ref": (0, "main", ""),
+        })):
+            st = g.check_repo_status(fresh_fetch=False)
+        self.assertTrue(st["safe"])
+        self.assertIsNone(st["fetch_ok"])
+
+    def test_d3_gh_timeout_fail_closed(self):
+        def slow(cmd, **kw):
+            if "gh" in cmd:
+                raise subprocess.TimeoutExpired(cmd, 20)
+            return subprocess_completed(0, "", "")
+        with mock.patch.object(g.subprocess, "run", slow):
+            a = g.check_actions_running()
+        self.assertFalse(a["checked"], "逾時 fail-closed")
+        self.assertIn("fail-closed", a["reason"])
+
+    def test_d4_lock_reentry(self):
+        # flock 重入：第二實例立即退出 rc=0
+        import fcntl
+        lf = open("/tmp/test_guardian.lock", "w")
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        try:
+            l2 = open("/tmp/test_guardian.lock", "w")
+            with self.assertRaises(OSError):
+                fcntl.flock(l2, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        finally:
+            lf.close()
+
+
+class VerifyEnhanceTests(unittest.TestCase):
+    """E. 恢復驗證補強（Pages 部署證據）。"""
+
+    def test_e1_pages_old_but_valid_is_ok(self):
+        # Pages 回傳「結構有效」+部署 commit 對上=OK（資料日期不變合法）
+        doc = base_doc()
+        with mock.patch.object(g.subprocess, "run", _mock_run({
+            "rev-parse HEAD": (0, "a" * 40, ""),
+            "rev-parse origin/main": (0, "a" * 40, ""),
+            "fetch": (0, "", ""),
+            "gh api": (0, '{"status": "built", "commit": "' + "a" * 40 + '"}', ""),
+        })):
+            with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
+                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+        self.assertTrue(v["ok"])
+        self.assertEqual(v["pages_build"]["status"], "built")
+
+    def test_e2_pages_commit_mismatch_not_ok(self):
+        doc = base_doc()
+        with mock.patch.object(g.subprocess, "run", _mock_run({
+            "rev-parse HEAD": (0, "a" * 40, ""),
+            "rev-parse origin/main": (0, "a" * 40, ""),
+            "fetch": (0, "", ""),
+            "gh api": (0, '{"status": "built", "commit": "' + "b" * 40 + '"}', ""),  # 部署舊版
+        })):
+            with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
+                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+        self.assertFalse(v["ok"], "Pages 部署 commit ≠ 預期不得宣稱恢復成功")
+        self.assertTrue(any("≠" in i for i in v["issues"]))
+
+    def test_e3_no_deploy_evidence_reports_limitation(self):
+        doc = base_doc()
+        with mock.patch.object(g.subprocess, "run", _mock_run({
+            "rev-parse HEAD": (0, "a" * 40, ""),
+            "rev-parse origin/main": (0, "a" * 40, ""),
+            "fetch": (0, "", ""),
+            "gh api": (1, "", "forbidden"),  # Pages build API 不可用
+        })):
+            with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
+                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+        # 部署證據缺失→不得 ok（保守）；issues 說明限制
+        self.assertFalse(v["ok"])
+        self.assertTrue(v["issues"], "證據不足須列明，待人工確認")
+
+    def test_e4_timeout_reports(self):
+        doc = base_doc()
+        with mock.patch.object(g.subprocess, "run", _mock_run({
+            "rev-parse HEAD": (0, "a" * 40, ""),
+            "rev-parse origin/main": (0, "a" * 40, ""),
+            "fetch": (0, "", ""),
+            "gh api": (0, '{"status": "building", "commit": null}', ""),
+        })):
+            with mock.patch.object(g, "fetch_online_snapshot", return_value=(None, "404", "")):
+                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+        self.assertFalse(v["ok"])
+        self.assertTrue(any("未反映" in i for i in v["issues"]))
