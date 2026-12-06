@@ -202,6 +202,27 @@ def _load_fee_ssot(path="data/tw-etf-fees.json"):
     return out
 
 
+def apply_verified_fallback(mg, cu, e):
+    """Phase B：P0-4 人工驗證欄位 fallback（正式共用函式；測試直接呼叫本函式）。
+
+    僅在組件現有 source_url 無有效值（None/非 https）時，從舊檔同代碼
+    fee_verified_url 補（僅接受非空且 https://）；fee_verified_at 忠實映射（ISO 驗證）。
+    不得覆蓋有效的規則來源（SSOT/FEE_RULES 優先序不變）；fee_source_url（規則來源）
+    與 fee_verified_url（人工驗證）語義分離；verification_status 不因補值升級——
+    升級條件待 fees-ssot 吸收（見 fee_component_from_rule 註解）。僅取本 sym 的 e，跨代碼不污染。
+    """
+    for comp in (mg, cu):
+        if not (isinstance(comp.get("source_url"), str) and comp["source_url"].startswith("https://")):
+            vurl = e.get("fee_verified_url")
+            if isinstance(vurl, str) and vurl.startswith("https://"):
+                comp["source_url"] = vurl
+        if comp.get("verified_at") is None:
+            vat = e.get("fee_verified_at")
+            if isinstance(vat, str) and ISO.match(vat):
+                comp["verified_at"] = vat
+    return mg, cu
+
+
 def build_meta(meta_doc, fee_ssot=None):
     fee_ssot = fee_ssot or {}
     funds = {}
@@ -215,6 +236,7 @@ def build_meta(meta_doc, fee_ssot=None):
         # SSOT 優先（有效組件直接採用，含真實 verified_at）；FEE_RULES 僅 fallback，不覆蓋
         mg = ssot.get("management_fee") or fee_component_from_rule(FEE_RULES.get(sym), "management")
         cu = ssot.get("custody_fee") or fee_component_from_rule(FEE_RULES.get(sym), "custody")
+        apply_verified_fallback(mg, cu, e)
         fund = {
             "sym": sym,
             "identification": {
@@ -239,6 +261,12 @@ def build_meta(meta_doc, fee_ssot=None):
             },
             "meta_scope": _clean(e.get("meta_scope")),
         }
+        # 遷移留痕（legacy）：P0-4 人工驗證欄位原值存查（fee_verified_source 無 fee_component 對應欄位；
+        # legacy 定義=「舊欄位原值，僅稽核用，不得作為權威」——語義相符，零 Schema 修改）
+        legacy_trace = {k: e[k] for k in ("fee_verified_url", "fee_verified_at", "fee_verified_source")
+                        if e.get(k)}
+        if legacy_trace:
+            fund["legacy"] = legacy_trace
         funds[sym] = fund
     doc = {
         "schema_version": 1, "doc_type": "meta", "market": "TW", "currency": "TWD",
