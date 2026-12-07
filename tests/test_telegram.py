@@ -437,7 +437,8 @@ class 部署狀態檢查(unittest.TestCase):
     def test_D3_網站404_如實回報不正常(self):
         err = urllib.error.HTTPError("site", 404, "Not Found", {}, io.BytesIO(b""))
         msg = self._build(err, {"status": "built", "commit": "efce0fd8"})
-        self.assertIn("不正常（網站不可達）", msg)
+        self.assertIn("不正常（首頁不可達）", msg)
+        self.assertIn("核心資源：SKIPPED（首頁不可達）", msg)
 
     def test_D4_網路逾時_標UNKNOWN不謊稱正常(self):
         msg = self._build(urllib.error.URLError("timed out"), {"status": "built", "commit": "efce0fd8"})
