@@ -113,6 +113,22 @@ def run():
                                       source_status={"TWSE": True, "TPEX": True})
     check("pre-write：缺 REQUIRED 欄位為 BLOCK", gate["verdict"] == "BLOCK"
           and any(x["code"] == "SNAPSHOT_REQUIRED_MISSING" for x in gate["blocks"]))
+    # 七個欄位逐一驗證存在性；不在本批擴大為數值/非 null 檢查。
+    for required_field in data_rules.SNAPSHOT_REQUIRED_FIELDS:
+        candidate = [dict(good[0])]
+        candidate[0].pop(required_field)
+        field_gate = data_rules.pre_write_check(candidate, "2026-11-27")
+        check(f"pre-write：缺少 {required_field} → BLOCK",
+              field_gate["verdict"] == "BLOCK"
+              and any(x["code"] == "SNAPSHOT_REQUIRED_MISSING" for x in field_gate["blocks"]))
+    nullable_rows = [dict(row) for row in good]
+    for nullable_field in ("price", "open", "high", "low", "volume"):
+        nullable_rows[0][nullable_field] = None
+    nullable_gate = data_rules.pre_write_check(nullable_rows, "2026-11-27",
+                                               source_status={"TWSE": True, "TPEX": True})
+    check("pre-write：REQUIRED 僅檢查欄位存在，不擴大為非 null 值域",
+          nullable_gate["verdict"] == "PASS")
+
     gate = data_rules.pre_write_check({"stocks": good}, "2026-11-27")
     check("pre-write：根節點型別錯誤為 ERROR", gate["verdict"] == "ERROR")
     only_stock = dict(good[0])
