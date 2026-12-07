@@ -100,7 +100,20 @@ jobs:
           DOW="${{ steps.ctx.outputs.dow }}"
           DUE=""
           add(){ DUE="$DUE $1"; }
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && add "$1" || true; }
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              add "$1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                add "$1"
+              fi
+            fi
+          }
           if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             add tw-stock-daily
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
@@ -227,7 +240,20 @@ jobs:
           DOW="${{ steps.ctx.outputs.dow }}"
           DUE=""
           add(){ DUE="$DUE $1"; }
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && add "$1" || true; }
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              add "$1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                add "$1"
+              fi
+            fi
+          }
           if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             add tw-etf-nav; add tw-etf-holdings
             [[ "$DOW" == "1" ]] && add tw-etf-qa
@@ -337,7 +363,20 @@ jobs:
           SCHED="${{ steps.ctx.outputs.sched }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && DUE="$DUE $1" || true; }
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              DUE="$DUE $1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                DUE="$DUE $1"
+              fi
+            fi
+          }
           if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-stock-daily"
           elif [[ "$SCHED" == "0 13 * * *" ]]; then
@@ -442,7 +481,20 @@ jobs:
           SCHED="${{ steps.ctx.outputs.sched }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && DUE="$DUE $1" || true; }
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              DUE="$DUE $1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                DUE="$DUE $1"
+              fi
+            fi
+          }
           if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-etf-daily"
             ckd us-etf-holdings
@@ -524,7 +576,20 @@ jobs:
           SCHED="${{ steps.ctx.outputs.sched }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && DUE="$DUE $1" || true; }
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              DUE="$DUE $1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                DUE="$DUE $1"
+              fi
+            fi
+          }
           if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             DUE="global-indices"
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
