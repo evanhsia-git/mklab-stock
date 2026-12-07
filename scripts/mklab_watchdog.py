@@ -49,7 +49,13 @@ MI_INDEX_URL = ("https://www.twse.com.tw/exchangeReport/MI_INDEX"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 LOCK_PATH = "/tmp/mklab_watchdog.lock"
 MAX_LAG_DAYS = 5                       # 看門狗：日曆日 → DATA_ERROR
-SENTINEL_ALERT_WORKDAYS = 3            # 哨兵：工作日 → 自癒觸發門檻
+SENTINEL_ALERT_WORKDAYS = 3            # 哨兵：工作日 → 停更告警門檻（⚠️ 非自癒授權，見下）
+# ══ 自癒停用保護（核准書 P0：3 工作日只告警，不取得自動修復授權）══
+# 自癒預設關閉：--mode selfheal 必須「同時」帶 --allow-selfheal（明確人工授權）才會執行；
+# Cron/任何排程不得也不需帶此旗標——3 工作日門檻只觸發告警，不觸發寫入。
+# 啟用流程：人工評估 → 明確核准 → 手動執行 --mode selfheal --allow-selfheal。
+SELFHEAL_ENABLED = False               # 預設停用（本階段）；啟用需改此常數並經人工核准
+CLI_ALLOW_SELFHEAL = "--allow-selfheal"  # 人工授權旗標（預設關閉，僅手動帶入）
 VERIFY_WAIT_MAX_S = 600                # 修復驗證等待上限（10 分）
 VERIFY_POLL_INTERVAL_S = 60
 VENV_PY = "/root/venvs/quant/bin/python3"
@@ -241,6 +247,12 @@ def analyse(doc, src_dates=None, today=None):
     lag = (today - asof_d).days if asof_d is not None else None
 
     # ── 逐來源分組（含 UNKNOWN）──
+    # P1 修正（核准書四節）：先對**全部商品**（不論有無 price_asof）檢查 source——
+    # 興櫃/創櫃等非法市場來源不得因缺行情逃過攔截；合法預上市商品照常進成熟度分類。
+    unknown_all = sorted(s["sym"] for s in stocks if source_of(s) == "UNKNOWN")
+    if unknown_all:
+        errs.append(f"❌ UNKNOWN source {len(unknown_all)} 檔（不預設歸 TPEX；興櫃/創櫃不得混入上市櫃資料）: "
+                    f"{unknown_all[:5]}")
     groups: dict = {s: {} for s in VALID_SOURCES}
     groups["UNKNOWN"] = {}
     for s in stocks:
@@ -248,11 +260,6 @@ def analyse(doc, src_dates=None, today=None):
         if not d:
             continue
         groups.setdefault(source_of(s), {}).setdefault(str(d), []).append(s)
-
-    unknown_n = sum(len(v) for v in groups.get("UNKNOWN", {}).values())
-    if unknown_n:
-        syms = sorted({r.get("sym") for recs in groups["UNKNOWN"].values() for r in recs})
-        errs.append(f"❌ UNKNOWN source {unknown_n} 檔（不預設歸 TPEX）: {syms[:5]}")
 
     lines = [f"mklab-stock 資料檢查｜線上 as_of={as_of or '?'}｜{actual} 檔｜落後 {lag if lag is not None else '無法判定'} 天"]
     pa = m.get("price_asof_counts") or {}
@@ -460,11 +467,13 @@ NEW_LISTED_WINDOW_DAYS = 60      # 掛牌後 N 日內屬「新掛牌觀察窗」
 INDICATOR_GRACE_DAYS = 30        # 掛牌後 N 日內歷史尚未累積完整（指標待定）
 
 
-def classify_maturity(doc, today=None):
+def classify_maturity(doc, today=None, source_feed=None):
     """上市櫃股票＋ETF **共用**成熟度分類（補充修正：擴大至所有提前取得代號的新上市櫃商品）。
 
     依 stocks.json 現有欄位（listing_date/price/price_asof/trading_status/指標/security_type/
     source）分類；七分類＋SUSPENDED＋NEEDS_REVIEW。證據不足→NEEDS_REVIEW（不猜測、不補值、null 不當 0）。
+    DATA_FETCH_ERROR 需官方證據（核准書四節）：掛牌 6-60 天無行情**且**官方來源 feed 確實已提供
+    該商品行情（source_feed 中有該代號）才判定；缺任何證據→NEEDS_REVIEW。
     - 市場轉換（上市↔上櫃、興櫃轉上市）：stocks.json 無轉換欄位——listing_date 保留原值（歷史不重置），
       轉換商品為長齡商品，缺行情歸 NEEDS_REVIEW（不誤判全新）；
       興櫃/創櫃非本平台收錄範圍——混入時由 analyse() UNKNOWN source（P1-D）攔截為資料錯誤。
@@ -510,7 +519,12 @@ def classify_maturity(doc, today=None):
                     if age <= NEW_LISTED_GRACE_DAYS:
                         c = "NEW_LISTED_NO_PRICE"
                     elif age <= NEW_LISTED_WINDOW_DAYS:
-                        c = "DATA_FETCH_ERROR"  # 應已有行情（來源正常前提下）——抓取失敗候選
+                        # DATA_FETCH_ERROR 需官方證據：來源 feed 確實已提供該商品行情（核准書四節）
+                        feed = (source_feed or {}).get(s.get("source")) or {}
+                        if sym in feed:
+                            c = "DATA_FETCH_ERROR"  # 官方有行情、平台未取得＝抓取失敗候選
+                        else:
+                            c = "NEEDS_REVIEW"  # 官方 feed 也沒有→證據不足，人工查證（不判定抓取失敗）
                     else:
                         c = "NEEDS_REVIEW"  # 掛牌 >60 天無價（如先扣型 00625K——非新上市問題，人工複查）
                         out["missing_fields"].setdefault(sym, []).append(
@@ -768,10 +782,15 @@ def build_json(mode, exit_code, classes, payload):
 # ═══════════════ 主流程（flock 全生命週期）═══════════════
 
 def main():
-    ap = argparse.ArgumentParser(description="mklab-stock Guardian（哨兵×看門狗單檔整合）")
+    ap = argparse.ArgumentParser(
+        description="mklab-stock 看門狗（哨兵×看門狗單檔整合）\n"
+                    "check/summary：永遠唯讀。selfheal：預設停用，需 --allow-selfheal 人工授權。")
     ap.add_argument("--mode", choices=["check", "selfheal", "summary"], default="check")
     ap.add_argument("--json", action="store_true", help="統一 JSON Schema 輸出（stdout 同時保留人讀摘要）")
+    ap.add_argument("--allow-selfheal", action="store_true",
+                    help="明確人工授權自癒（預設關閉；Cron/排程不得使用）")
     args = ap.parse_args()
+    allow_selfheal = args.allow_selfheal
 
     # ── flock 全生命週期（核准書二-5）──
     lock_f = open(LOCK_PATH, "w")
@@ -810,7 +829,8 @@ def main():
         # ── 4) 分類（多清單並存）──
         classes, exit_code = classify_incident(errs, mon_warns, mon_fail, stale, False)
         # ── 5) 新上市（櫃）商品成熟度——股票＋ETF 共用（資訊層；缺行情者豁免整體停更誤判）──
-        maturity = classify_maturity(doc)
+        # DATA_FETCH_ERROR 判定需官方證據：帶入來源 feed（官方已提供行情的商品代號集合）
+        maturity = classify_maturity(doc, source_feed=(src_dates or {}).get("feed"))
         payload["checks"]["maturity"] = maturity
         pending_n = maturity.get("counts", {}).get("NEW_LISTED_NO_PRICE", 0) + \
             maturity.get("counts", {}).get("PRE_LISTING", 0)
@@ -847,12 +867,24 @@ def main():
                 exit_code = max(exit_code, 1)
                 classes = sorted(set(classes + ["FRESHNESS"]))
         elif args.mode == "selfheal":
-            if gap < SENTINEL_ALERT_WORKDAYS:
-                payload["lines"].append(f"ℹ️ 未達自癒門檻（gap={gap} < {SENTINEL_ALERT_WORKDAYS} 工作日）——僅檢查，不自癒")
+            # ── 自癒停用保護（核准書 P0）：預設停用；需 --allow-selfheal 明確人工授權 ──
+            if not SELFHEAL_ENABLED:
+                msg = ("ℹ️ 自動自癒目前停用（SELFHEAL_ENABLED=False）——3 工作日停更僅告警；"
+                       "修復需人工評估後以 --mode selfheal --allow-selfheal 明確授權執行")
+                payload["lines"].append(msg)
+                payload["alerts"].append(msg)
+            elif not allow_selfheal:
+                msg = ("🛑 selfheal 模式需明確人工授權：請以 --mode selfheal --allow-selfheal 執行"
+                       "（不得只靠模式旗標取得授權；Cron/排程不得繞過）")
+                payload["lines"].append(msg)
+                payload["alerts"].append(msg)
+                exit_code = max(exit_code, 1)
+            elif gap < SENTINEL_ALERT_WORKDAYS:
+                payload["lines"].append(f"ℹ️ 未達告警門檻（gap={gap} < {SENTINEL_ALERT_WORKDAYS} 工作日）——僅檢查，不自癒")
             else:
                 payload["lines"].append(
                     f"🔴 資料新鮮度告警：線上 as_of={asof}，已 {gap} 個工作日未推進（今日 {dt.date.today()}）——"
-                    f"進入自癒評估（需全部 Guard 通過）")
+                    f"人工授權已確認，進入自癒評估（需全部 Guard 通過）")
                 heal = selfheal(snapshot_ctx(doc, src_dates, asof), git_status, actions,
                                 maturity=maturity)
                 payload["selfheal"] = heal

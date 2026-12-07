@@ -74,9 +74,16 @@ class ParityTests(unittest.TestCase):
         self._parity(base_doc(as_of="2026-12-07"), healthy_src())
 
     def test_06_unknown_source_parity(self):
+        # 語義對照：兩版都報 UNKNOWN 錯誤（訊息文字差異＝核准書四節核准的行為變更——新版含興櫃/創櫃說明）
         doc = base_doc()
         doc["stocks"].append({"sym": "XXXX", "source": "NASDAQ", "price_asof": "2026-12-04", "price": 1.0})
-        self._parity(doc, healthy_src())
+        doc["meta"]["count"] = len(doc["stocks"])
+        l1, e1, m1, f1, s1 = orig.analyse(json.loads(json.dumps(doc)), healthy_src(), TODAY)
+        l2, e2, m2, f2, s2 = g.analyse(json.loads(json.dumps(doc)), healthy_src(), TODAY)
+        self.assertEqual(len(e1), len(e2), "錯誤數一致")
+        self.assertTrue(any("XXXX" in e for e in e1) and any("XXXX" in e for e in e2))
+        unk = next(e for e in e2 if "XXXX" in e)
+        self.assertIn("興櫃/創櫃", unk, "新版訊息含核准的興櫃/創櫃說明")
 
     def test_07_newer_than_official_parity(self):
         doc = base_doc()
@@ -431,6 +438,7 @@ class EtfMaturityTests(unittest.TestCase):
 
     def _etf(self, **kw):
         s = {"sym": "T1", "name": "測試 ETF", "security_type": "etf", "is_etf": True,
+             "source": "TWSE",
              "listing_date": "2026-12-01", "price": 10.0, "price_asof": "2026-12-04",
              "trading_status": "active", "ma5": 10.0}
         s.update(kw)
@@ -461,10 +469,14 @@ class EtfMaturityTests(unittest.TestCase):
         m = self._cls(self._etf(listing_date="2026-10-23", ma5=None, rsi14=None, kd_k=None))
         self.assertEqual(m["counts"].get("INDICATOR_PENDING"), 1)
 
-    def test_b6_data_fetch_error_candidate(self):
-        # 上市 20 天（>5 ≤60）無價＝抓取失敗候選（來源正常前提下）
-        m = self._cls(self._etf(listing_date="2026-11-17", price=None, price_asof=None))
-        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), 1)
+    def test_b6_data_fetch_error_needs_official_evidence(self):
+        # 掛牌 20 天（>5 ≤60）無價：官方 feed 有該商品→DATA_FETCH_ERROR；無→NEEDS_REVIEW（核准書四節）
+        with_feed = g.classify_maturity(
+            {"stocks": [self._etf(listing_date="2026-11-17", price=None, price_asof=None)]},
+            today=self.TODAY, source_feed={"TWSE": {"T1": 10.0}})
+        self.assertEqual(with_feed["counts"].get("DATA_FETCH_ERROR"), 1)
+        without_feed = self._cls(self._etf(listing_date="2026-11-17", price=None, price_asof=None))
+        self.assertEqual(without_feed["counts"].get("NEEDS_REVIEW"), 1, "缺官方證據不得判定抓取失敗")
 
     def test_b7_needs_review_over_60d_no_price(self):
         # 上市 >60 天無價（先扣型 00625K 情境）＝證據不足人工複查——不得誤判新上市豁免
@@ -744,3 +756,141 @@ class SharedMaturityTests(unittest.TestCase):
         for k in ("type", "market", "listing_date", "latest_price_asof", "first_price_date"):
             self.assertIn(k, i)
         self.assertIsNone(i["first_price_date"], "官方無首次行情日期欄位——UNKNOWN 不猜測")
+
+
+# ═══════════ 最終安全修正（核准書五節）：selfheal 停用／UNKNOWN 全商品／DATA_FETCH_ERROR 證據 ═══════════
+
+class SelfhealDisabledTests(unittest.TestCase):
+    """P0：3 工作日只告警；selfheal 預設停用＋人工授權旗標機制。"""
+
+    def test_f1_selfheal_disabled_by_default(self):
+        self.assertFalse(g.SELFHEAL_ENABLED, "SELFHEAL_ENABLED 預設 False（本階段禁用）")
+
+    def test_f2_cannot_trigger_writes_via_mode_flag(self):
+        # 程式碼級保證：main() 的 selfheal 分支必須先過 SELFHEAL_ENABLED＋allow_selfheal 兩道閘
+        src = open(GUARD, encoding="utf-8").read()
+        self.assertIn("if not SELFHEAL_ENABLED:", src)
+        self.assertIn('elif not allow_selfheal:', src)
+        # 順序：SELFHEAL_ENABLED 檢查在 selfheal( 呼叫之前
+        self.assertLess(src.find("if not SELFHEAL_ENABLED:"), src.rfind('heal = selfheal('))
+
+    def test_f3_selfheal_function_layer_defense(self):
+        # 函式層：selfheal() 本身受 Guard 0（整體停更證據）保護；main() 層受 SELFHEAL_ENABLED 保護
+        # （雙層防禦——本測試以 dry_run 驗證函式層流程，main 層見 test_f4 源碼級斷言）
+        git_st = {"safe": True, "errors": [], "staged": [], "unstaged": [], "untracked": []}
+        actions = {"busy": False, "checked": True, "reason": "", "runs": []}
+        snap = {"asof": "2026-12-03", "count": 2}
+        with mock.patch.object(g, "fetch_source_dates",
+                               return_value={"TWSE": "2026-12-05", "TPEX": "2026-12-05",
+                                             "feed": {}, "health": {}}):
+            out = g.selfheal(snap, git_st, actions, dry_run=True)
+        self.assertTrue(out["eligible"], "來源有新資料＝自癒候選成立")
+        self.assertIsNone(out["blocked"])
+        self.assertTrue(all(s.get("dry_run") for s in out["steps"]), "dry_run 不執行任何管線/寫入")
+
+    def test_f4_main_guard_order(self):
+        src = open(GUARD, encoding="utf-8").read()
+        # main 中 selfheal 呼叫前必須有 SELFHEAL_ENABLED 檢查
+        main_part = src.split("def main():")[1]
+        call_pos = main_part.find("heal = selfheal(")
+        guard_pos = main_part.find("if not SELFHEAL_ENABLED:")
+        self.assertGreater(call_pos, -1)
+        self.assertGreater(guard_pos, -1)
+        self.assertLess(guard_pos, call_pos, "main() 必須先檢查 SELFHEAL_ENABLED 才可呼叫 selfheal")
+
+    def test_f5_check_and_summary_no_selfheal_in_source(self):
+        src = open(GUARD, encoding="utf-8").read()
+        chk = src.split('elif args.mode == "check":')[1].split('elif args.mode == "selfheal":')[0]
+        self.assertNotIn("selfheal(", chk)
+        smr = src.split('if args.mode == "summary":')[1].split('elif args.mode == "check":')[0]
+        self.assertNotIn("selfheal(", smr)
+
+
+class UnknownSourceAllProductsTests(unittest.TestCase):
+    """P1：UNKNOWN source 檢查全部商品（不論有無 price_asof）。"""
+
+    TODAY = dt.date(2026, 12, 6)
+
+    def test_g1_emerging_with_price_asof_blocked(self):
+        doc = base_doc()
+        doc["stocks"].append({"sym": "EMRG1", "source": "EMERGING", "price_asof": "2026-12-04", "price": 5.0})
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertTrue(any("EMRG1" in e for e in errs), "興櫃有行情也要攔截")
+
+    def test_g2_emerging_without_price_asof_blocked(self):
+        doc = base_doc()
+        doc["stocks"].append({"sym": "EMRG2", "source": "EMERGING", "price_asof": None, "price": None})
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertTrue(any("EMRG2" in e for e in errs), "興櫃無行情不得逃過攔截")
+
+    def test_g3_creative_board_without_price_asof_blocked(self):
+        doc = base_doc()
+        doc["stocks"].append({"sym": "CREA1", "source": "CREATIVE", "price_asof": None, "price": None})
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertTrue(any("CREA1" in e for e in errs), "創櫃無行情仍攔截")
+
+    def test_g4_twse_pre_listing_not_blocked(self):
+        # 合法 TWSE 預上市（無行情）＝不攔截（無 UNKNOWN 錯誤）
+        doc = base_doc()
+        doc["stocks"].append({"sym": "PRE1", "source": "TWSE", "listing_date": "2026-12-20",
+                              "price_asof": None, "price": None, "is_etf": False, "security_type": "stock"})
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertFalse(any("PRE1" in e for e in errs), "合法預上市商品不得攔截")
+        m = g.classify_maturity(doc, today=dt.date(2026, 12, 7))
+        self.assertEqual(m["counts"].get("PRE_LISTING"), 1)
+
+    def test_g5_tpex_pre_listing_not_blocked(self):
+        doc = base_doc()
+        doc["stocks"].append({"sym": "PRE2", "source": "TPEX", "listing_date": "2026-12-25",
+                              "price_asof": None, "price": None, "is_etf": False, "security_type": "stock"})
+        doc["meta"]["count"] = len(doc["stocks"])
+        lines, errs, mon, mf, stale = g.analyse(doc, healthy_src(), self.TODAY)
+        self.assertFalse(any("PRE2" in e for e in errs))
+        m = g.classify_maturity(doc, today=dt.date(2026, 12, 7))
+        self.assertEqual(m["counts"].get("PRE_LISTING"), 1)
+
+
+class DataFetchErrorEvidenceTests(unittest.TestCase):
+    """P1：DATA_FETCH_ERROR 需官方證據（feed 有該商品才判定；否則 NEEDS_REVIEW）。"""
+
+    TODAY = dt.date(2026, 12, 7)
+
+    def test_h1_feed_has_symbol_then_error(self):
+        # 掛牌 20 天無價＋官方 feed 有該商品＝抓取失敗候選
+        doc = {"stocks": [{"sym": "F1", "source": "TWSE", "security_type": "etf", "is_etf": True,
+                           "listing_date": "2026-11-17", "price": None, "price_asof": None,
+                           "trading_status": "active", "ma5": None}]}
+        m = g.classify_maturity(doc, today=self.TODAY,
+                                source_feed={"TWSE": {"F1": 10.0}})
+        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), 1)
+
+    def test_h2_feed_lacks_symbol_then_needs_review(self):
+        doc = {"stocks": [{"sym": "F2", "source": "TWSE", "security_type": "etf", "is_etf": True,
+                           "listing_date": "2026-11-17", "price": None, "price_asof": None,
+                           "trading_status": "active", "ma5": None}]}
+        m = g.classify_maturity(doc, today=self.TODAY,
+                                source_feed={"TWSE": {"2330": 100.0}})
+        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), None, "官方 feed 無此商品＝證據不足")
+        self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+
+    def test_h3_no_feed_arg_conservative(self):
+        # 未提供 feed（舊呼叫）＝保守 NEEDS_REVIEW（不誤判）
+        doc = {"stocks": [{"sym": "F3", "source": "TWSE", "security_type": "etf", "is_etf": True,
+                           "listing_date": "2026-11-17", "price": None, "price_asof": None,
+                           "trading_status": "active", "ma5": None}]}
+        m = g.classify_maturity(doc, today=self.TODAY)
+        self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+
+    def test_h4_real_data_no_false_fetch_error(self):
+        # 真實資料：無任何 6-60 天無價商品時不產生 DATA_FETCH_ERROR（誤報回歸）
+        d = json.load(open(os.path.join(HERE, "..", "data", "stocks.json"), encoding="utf-8")) \
+            if os.path.exists(os.path.join(HERE, "..", "data", "stocks.json")) else None
+        if d is None:
+            self.skipTest("repo data 不存在（CI 環境）")
+        m = g.classify_maturity(d, today=dt.date(2026, 12, 7))
+        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), None,
+                         "官方 feed 未提供證據前不得判定抓取失敗（誤報回歸）")
