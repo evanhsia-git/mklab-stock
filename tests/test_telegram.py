@@ -323,7 +323,7 @@ class 分派規則(unittest.TestCase):
         with mock.patch.object(tr, "_get", return_value=payload):
             notify, msg = tr.decide_and_build("daily-update", "success", dict(RUN), self.token)
         self.assertTrue(notify)
-        self.assertIn("每日系統報告", msg)
+        self.assertIn("每日系統健康報告", msg)
 
     def test_03_其他班次run靜默(self):
         # 手動執行其他群組時，其餘資料群組可能全部 skipped；
@@ -383,10 +383,11 @@ class 分派規則(unittest.TestCase):
 
 
 class 資料誠信(unittest.TestCase):
-    def test_11_線上資料取不到時標NA而非猜測(self):
+    def test_11_線上資料取不到時明確標示未知與降級(self):
         with mock.patch.object(tr, "_fetch_json_or_none", return_value=None), \
              mock.patch.object(tr, "_get", return_value={"workflow_runs": []}), \
-             mock.patch.object(tr, "_head_site", return_value=200):
+             mock.patch.object(tr, "_head_site", return_value=200), \
+             mock.patch.object(tr.urllib.request, "urlopen", side_effect=OSError("offline")):
             msg = tr.build_daily_report(dict(RUN), None)
         self.assertIn("UNKNOWN", msg)
         self.assertIn("DEGRADED", msg)
@@ -416,7 +417,8 @@ class 部署狀態檢查(unittest.TestCase):
                    if isinstance(api, Exception)
                    else mock.patch.object(tr, "_get", return_value=api))
         with site_ctx, api_ctx, \
-             mock.patch.object(tr, "_fetch_json_or_none", return_value=None):
+             mock.patch.object(tr, "_fetch_json_or_none", return_value=None), \
+             mock.patch.object(tr.urllib.request, "urlopen", side_effect=OSError("offline")):
             return tr.build_daily_report(dict(RUN), self.token)
 
     def test_D1_網站可達且API_built_顯示build元資料(self):
@@ -456,7 +458,8 @@ class 部署狀態檢查(unittest.TestCase):
         site_ctx = mock.patch.object(tr, "_head_site", return_value=200)
         api_ctx = mock.patch.object(tr, "_get", side_effect=err)
         with site_ctx, api_ctx, \
-             mock.patch.object(tr, "_fetch_json_or_none", return_value=None):
+             mock.patch.object(tr, "_fetch_json_or_none", return_value=None), \
+             mock.patch.object(tr.urllib.request, "urlopen", side_effect=OSError("offline")):
             msg = tr.build_daily_report(dict(RUN), None)
         self.assertIn("GitHub Pages：正常", msg)
         self.assertNotIn("不正常", msg)
