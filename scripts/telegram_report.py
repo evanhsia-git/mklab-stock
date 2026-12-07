@@ -122,7 +122,10 @@ def _duration(start: str | None, end: str | None) -> str:
 
 def _manifest_history_summary(manifest: dict) -> str:
     """以 manifest 的年度檔案索引呈現歷史行情，不從 fetch-log 猜測。"""
-    markets = (manifest.get("markets") or {}).get("prices", {})
+    markets = manifest.get("markets")
+    if not isinstance(markets, dict) or not isinstance(markets.get("prices"), dict):
+        return "未取得（Manifest 結構錯誤）"
+    markets = markets["prices"]
     parts = []
     for market, label in (("tw", "TW"), ("us", "US")):
         years = markets.get(market, {})
@@ -154,15 +157,26 @@ def _core_json_problems(documents: dict) -> list[str]:
         elif not isinstance(doc.get(key), list) or not doc[key]:
             problems.append(f"{name}：{key} 缺失或空值")
     manifest = documents.get("manifest.json")
-    prices = ((manifest or {}).get("markets") or {}).get("prices", {}) if isinstance(manifest, dict) else {}
+    markets = manifest.get("markets") if isinstance(manifest, dict) else None
+    prices = markets.get("prices") if isinstance(markets, dict) else None
+    if not isinstance(prices, dict):
+        problems.append("manifest.json：markets.prices 結構錯誤")
+        prices = {}
     for market in ("tw", "us"):
         years = prices.get(market)
         if not isinstance(years, dict) or not years:
             problems.append(f"manifest.json：{market.upper()} 歷史索引缺失")
             continue
         for year, item in years.items():
-            if not isinstance(item, dict) or not all(
-                    item.get(k) is not None for k in ("path", "records", "symbols", "date_from", "date_to")):
+            valid = (
+                isinstance(item, dict)
+                and isinstance(item.get("path"), str)
+                and isinstance(item.get("records"), int) and item["records"] >= 0
+                and isinstance(item.get("symbols"), int) and item["symbols"] >= 0
+                and isinstance(item.get("date_from"), str)
+                and isinstance(item.get("date_to"), str)
+            )
+            if not valid:
                 problems.append(f"manifest.json：{market}/{year} 欄位不完整")
                 break
     return problems
