@@ -254,13 +254,20 @@ def build_daily_report(run, token: str | None) -> str:
     history_line = _manifest_history_summary(manifest) if isinstance(manifest, dict) else "未取得"
 
     # Pages build 僅為維運資訊，不取代網站可達性判定。
-    api_status, api_commit, api_unavailable = None, None, False
+    api_status, api_commit = None, None
+    api_unavailable, api_unknown = False, False
     try:
         build = _get(f"{API}/pages/builds/latest", token)
         api_status = build.get("status") if isinstance(build, dict) else None
         api_commit = str(build.get("commit") or "")[:7] if isinstance(build, dict) else ""
+    except urllib.error.HTTPError as exc:
+        if exc.code in (403, 404):
+            api_unavailable = True  # 權限不足或資源不可見：N/A
+        else:
+            api_unknown = True
+        print(f"[warn] pages api: HTTP {exc.code}", file=sys.stderr)
     except Exception as exc:
-        api_unavailable = True
+        api_unknown = True  # timeout/DNS 等網路層錯誤：UNKNOWN
         print(f"[warn] pages api: {mask_secret(str(exc))[:60]}", file=sys.stderr)
 
     pages_line = {
@@ -269,7 +276,9 @@ def build_daily_report(run, token: str | None) -> str:
         "UNKNOWN": "UNKNOWN（首頁可達性無法確認）",
     }[site_state]
     if api_unavailable:
-        publish_line = "N/A（Pages API 無法查詢／權限不足）"
+        publish_line = "N/A（Pages API 403/404／權限不足）"
+    elif api_unknown:
+        publish_line = "UNKNOWN（Pages API 網路或服務狀態無法確認）"
     elif api_status == "built":
         publish_line = f"成功（build built@{api_commit or 'commit 未提供'}）"
     elif api_status == "errored":
@@ -360,7 +369,6 @@ def build_daily_report(run, token: str | None) -> str:
     return "\n".join(lines)
 
 
-# ------------------------------------------------------------ QA 異常 ----
 # ------------------------------------------------------------ QA 異常 ----
 
 def build_qa_alert(run, token: str | None) -> str:
