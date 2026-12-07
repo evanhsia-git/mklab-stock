@@ -1109,25 +1109,27 @@ def run_daily():
         LOG.error(f"{trade_date} 寫入前 BLOCK：{_block['code']} {_block['message']}")
     for _error in _precheck["errors"]:
         LOG.error(f"{trade_date} 寫入前 ERROR：{_error['code']} {_error.get('type', '')} {_error['message']}")
-    if not _precheck["ok"]:
+    # 正式寫入與測試共用同一個 fail-closed callback 閘門。
+    def _write_stocks_snapshot():
+        # 若既有資料日期較新則保留，不以舊資料覆蓋。
+        _prev_asof = None
+        try:
+            with open(os.path.join(OUT, "stocks.json"), encoding="utf-8") as _f:
+                _prev_asof = str((json.load(_f).get("meta") or {}).get("as_of") or "")[:10]
+        except (OSError, ValueError, AttributeError):
+            pass
+        if _prev_asof and _prev_asof > str(trade_date)[:10]:
+            LOG.warn(f"既有 stocks.json 日期 {_prev_asof} 比本次資料 {trade_date} 新，不以舊資料覆蓋")
+        else:
+            with open(os.path.join(OUT, "stocks.json"), "w", encoding="utf-8") as f:
+                json.dump({"meta": _sanitize_nan(meta),
+                           "stocks": _strip_row_nulls(_sanitize_nan(stocks))}, f,
+                          ensure_ascii=False, separators=(",", ":"))
+
+    if not data_rules.run_if_pre_write_passed(_precheck, _write_stocks_snapshot):
         LOG.stats["details"]["snapshot_blocked_categories"] = _comp.get("blocked", [])
         LOG.finish(False, error=f"寫入前品質檢查 {_precheck['verdict']}；stocks.json/history 均未更新")
         return
-
-    # 寫入閘門通過後，才允許更新正式 stocks.json；若既有資料日期較新則保留。
-    _prev_asof = None
-    try:
-        with open(os.path.join(OUT, "stocks.json"), encoding="utf-8") as _f:
-            _prev_asof = str((json.load(_f).get("meta") or {}).get("as_of") or "")[:10]
-    except (OSError, ValueError, AttributeError):
-        pass
-    if _prev_asof and _prev_asof > str(trade_date)[:10]:
-        LOG.warn(f"既有 stocks.json 日期 {_prev_asof} 比本次資料 {trade_date} 新，不以舊資料覆蓋")
-    else:
-        with open(os.path.join(OUT, "stocks.json"), "w", encoding="utf-8") as f:
-            json.dump({"meta": _sanitize_nan(meta),
-                       "stocks": _strip_row_nulls(_sanitize_nan(stocks))}, f,
-                      ensure_ascii=False, separators=(",", ":"))
     if stocks and miss_hl / len(stocks) > 0.5:
         LOG.warn(f"{trade_date} 高低價缺失 {miss_hl}/{len(stocks)}，疑似休市或來源不完整，不寫入 history 切片")
     elif _comp["blocked"]:
@@ -1135,36 +1137,42 @@ def run_daily():
         LOG.stats["details"]["snapshot_blocked_categories"] = _comp["blocked"]
     else:
         hpath = os.path.join(OUT, "history", f"{trade_date.replace('-', '')}.json")
-        if os.path.exists(hpath):
-            # 不覆蓋既有歷史列；只把本次官方來源取得、且屬於 allowlist 的缺列補入。
-            _old_hist = {}
-            try:
-                with open(hpath, encoding="utf-8") as _f:
-                    _old_hist = json.load(_f)
-            except (OSError, json.JSONDecodeError):
+
+        def _write_history_snapshot():
+            if os.path.exists(hpath):
+                # 不覆蓋既有歷史列；只把本次官方來源取得、且屬於 allowlist 的缺列補入。
                 _old_hist = {}
-            _old_rows = _old_hist.get("stocks", []) if isinstance(_old_hist, dict) else []
-            _old_ids = {str(x.get("stock_id") or "").strip().upper() for x in _old_rows}
-            _add_rows = [x for x in hist
-                         if str(x.get("stock_id") or "").strip().upper() in scope_rules.FUTURES_ETF_SYMBOLS
-                         and str(x.get("stock_id") or "").strip().upper() not in _old_ids]
-            if _add_rows:
-                _old_rows.extend(_add_rows)
-                _old_rows.sort(key=lambda x: str(x.get("stock_id") or ""))
-                _old_hist["stocks"] = _old_rows
-                _old_hist["count"] = len(_old_rows)
-                _tmp_hist = hpath + ".tmp"
-                with open(_tmp_hist, "w", encoding="utf-8") as _f:
-                    json.dump(_sanitize_nan(_old_hist), _f, ensure_ascii=False, separators=(",", ":"))
-                os.replace(_tmp_hist, hpath)
-                LOG.info(f"{trade_date} 歷史快照僅補入六檔 allowlist 缺列 {len(_add_rows)} 筆；既有列未覆蓋")
+                try:
+                    with open(hpath, encoding="utf-8") as _f:
+                        _old_hist = json.load(_f)
+                except (OSError, json.JSONDecodeError):
+                    _old_hist = {}
+                _old_rows = _old_hist.get("stocks", []) if isinstance(_old_hist, dict) else []
+                _old_ids = {str(x.get("stock_id") or "").strip().upper() for x in _old_rows}
+                _add_rows = [x for x in hist
+                             if str(x.get("stock_id") or "").strip().upper() in scope_rules.FUTURES_ETF_SYMBOLS
+                             and str(x.get("stock_id") or "").strip().upper() not in _old_ids]
+                if _add_rows:
+                    _old_rows.extend(_add_rows)
+                    _old_rows.sort(key=lambda x: str(x.get("stock_id") or ""))
+                    _old_hist["stocks"] = _old_rows
+                    _old_hist["count"] = len(_old_rows)
+                    _tmp_hist = hpath + ".tmp"
+                    with open(_tmp_hist, "w", encoding="utf-8") as _f:
+                        json.dump(_sanitize_nan(_old_hist), _f, ensure_ascii=False, separators=(",", ":"))
+                    os.replace(_tmp_hist, hpath)
+                    LOG.info(f"{trade_date} 歷史快照僅補入六檔 allowlist 缺列 {len(_add_rows)} 筆；既有列未覆蓋")
+                else:
+                    LOG.warn(f"{trade_date} 歷史快照已存在，沒有可新增的 allowlist 官方行情列")
             else:
-                LOG.warn(f"{trade_date} 歷史快照已存在，沒有可新增的 allowlist 官方行情列")
-        else:
-            with open(hpath, "w", encoding="utf-8") as f:
-                json.dump(_sanitize_nan({"trade_date": trade_date, "schema_version": SCHEMA_VERSION,
-                           "count": len(hist), "stocks": hist}), f,
-                          ensure_ascii=False, separators=(",", ":"))
+                with open(hpath, "w", encoding="utf-8") as f:
+                    json.dump(_sanitize_nan({"trade_date": trade_date, "schema_version": SCHEMA_VERSION,
+                               "count": len(hist), "stocks": hist}), f,
+                              ensure_ascii=False, separators=(",", ":"))
+
+        if not data_rules.run_if_pre_write_passed(_precheck, _write_history_snapshot):
+            LOG.finish(False, error=f"寫入前品質檢查 {_precheck['verdict']}；history 未更新")
+            return
 
     # industry.json：若已有則保留（不覆寫，避免每天清空）
     ind_path = os.path.join(OUT, "industry.json")
