@@ -204,6 +204,60 @@ def run():
           and any(x["code"] == "SNAPSHOT_SOURCE_FAILED"
                   for x in twse_failed_gate["errors"]))
 
+    # ── 2c. 正式寫入 callback fail-closed 副作用測試（tempfile 真實檔案）──
+    for failed_verdict in ("BLOCK", "ERROR"):
+        with tempfile.TemporaryDirectory() as tmp:
+            stocks_path = os.path.join(tmp, "stocks.json")
+            history_path = os.path.join(tmp, "history", "20261127.json")
+            os.makedirs(os.path.dirname(history_path), exist_ok=True)
+            for path, payload in ((stocks_path, b'{"original":"stocks"}'),
+                                  (history_path, b'{"original":"history"}')):
+                with open(path, "wb") as f:
+                    f.write(payload)
+            before = {path: (open(path, "rb").read(), os.stat(path).st_mtime_ns)
+                      for path in (stocks_path, history_path)}
+            callback_calls = []
+
+            def forbidden_writer():
+                callback_calls.append("called")
+                with open(stocks_path, "w", encoding="utf-8") as f:
+                    f.write('{"new":"stocks"}')
+                with open(history_path, "w", encoding="utf-8") as f:
+                    f.write('{"new":"history"}')
+
+            denied = data_rules.run_if_pre_write_passed(
+                {"ok": False, "verdict": failed_verdict,
+                 "errors": [{"code": "TEST"}] if failed_verdict == "ERROR" else [],
+                 "blocks": [{"code": "TEST"}] if failed_verdict == "BLOCK" else []},
+                forbidden_writer)
+            after = {path: (open(path, "rb").read(), os.stat(path).st_mtime_ns)
+                     for path in (stocks_path, history_path)}
+            check(f"副作用：{failed_verdict} 不執行 stocks/history writer",
+                  denied is False and callback_calls == [])
+            check(f"副作用：{failed_verdict} stocks/history 內容與 mtime 不變",
+                  after == before)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        stocks_path = os.path.join(tmp, "stocks.json")
+        history_path = os.path.join(tmp, "history", "20261127.json")
+        os.makedirs(os.path.dirname(history_path), exist_ok=True)
+        callback_calls = []
+
+        def accepted_writer():
+            callback_calls.append("called")
+            with open(stocks_path, "w", encoding="utf-8") as f:
+                json.dump({"stocks": [{"sym": "2330"}]}, f)
+            with open(history_path, "w", encoding="utf-8") as f:
+                json.dump({"stocks": [{"stock_id": "2330"}]}, f)
+
+        accepted = data_rules.run_if_pre_write_passed(
+            {"ok": True, "verdict": "PASS", "errors": [], "blocks": []},
+            accepted_writer)
+        check("副作用：PASS 才執行 writer 並寫入兩檔", accepted is True
+              and callback_calls == ["called"]
+              and json.load(open(stocks_path, encoding="utf-8"))["stocks"][0]["sym"] == "2330"
+              and json.load(open(history_path, encoding="utf-8"))["stocks"][0]["stock_id"] == "2330")
+
     # ── 3. stale 降級端到端（真跑 update_state.py）──
     with tempfile.TemporaryDirectory() as tmp:
         env = {**os.environ, "UPDATE_STATE_PATH": os.path.join(tmp, "state.json")}
