@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MKLAB-STOCK Telegram 通知整合（Phase 4-7，v1.1）——workflow_run 監聽報告。
+"""MKLAB-STOCK Telegram 通知整合（Phase 4-7，v1.3）——workflow_run 監聽報告。
 
 架構：不修改任何既有 workflow。telegram-notify.yml 以 workflow_run 監聽
 daily-update / qa-gate / pages-build-deployment 三個 workflow 的完成事件，
@@ -18,7 +18,7 @@ daily-update / qa-gate / pages-build-deployment 三個 workflow 的完成事件�
 - 所有數值來自線上真實檔案（raw.githubusercontent）與 GitHub API
 - 取不到的欄位標 N/A / UNKNOWN / NOT_RUN，禁止猜測
 - SKIPPED/CANCELLED/UNKNOWN 一律不當作 PASS
-- 部署狀態兩層檢查（v1.2）：主判定＝公開網站 HEAD 可達性（零權限，
+- 每日系統健康分層檢查（v1.3）：主判定＝公開網站 HEAD 可達性（零權限，
   驗證使用者實際能否開啟網站）；補充＝官方 Pages builds API（需 pages
   權限，查不到時僅標 N/A，不得反轉主判定——GITHUB_TOKEN 無 pages:read
   時該 API 回 404，不得誤報為「部署不正常」）
@@ -120,70 +120,162 @@ def _duration(start: str | None, end: str | None) -> str:
 
 # ------------------------------------------------------------ 每日報告 ----
 
+def _manifest_history_summary(manifest: dict) -> str:
+    """以 manifest 的年度檔案索引呈現歷史行情，不從 fetch-log 猜測。"""
+    markets = (manifest.get("markets") or {}).get("prices", {})
+    parts = []
+    for market, label in (("tw", "TW"), ("us", "US")):
+        years = markets.get(market, {})
+        valid = [v for v in years.values() if isinstance(v, dict)
+                 and v.get("date_from") and v.get("date_to")
+                 and isinstance(v.get("records"), int)]
+        if not valid:
+            parts.append(f"{label}：未取得")
+            continue
+        start, end = min(v["date_from"] for v in valid), max(v["date_to"] for v in valid)
+        records = sum(v["records"] for v in valid)
+        latest = max(valid, key=lambda v: str(v.get("date_to", "")))
+        parts.append(f"{label}：{start}～{end}／{len(valid)} 年檔／{records:,} 筆／最新年度 {latest.get('symbols', 'UNKNOWN')} 檔")
+    return "；".join(parts)
+
+
+def _core_json_problems(documents: dict) -> list[str]:
+    """檢查每日網站核心資料 JSON 的解析結果及必要結構。"""
+    specs = {
+        "stocks.json": "stocks", "us-stocks.json": "stocks",
+        "etf-meta.json": "etfs", "us-etfs.json": "etfs",
+        "indices.json": "indices",
+    }
+    problems = []
+    for name, key in specs.items():
+        doc = documents.get(name)
+        if not isinstance(doc, dict) or not isinstance(doc.get("meta"), dict):
+            problems.append(f"{name}：缺檔／meta")
+        elif not isinstance(doc.get(key), list) or not doc[key]:
+            problems.append(f"{name}：{key} 缺失或空值")
+    manifest = documents.get("manifest.json")
+    prices = ((manifest or {}).get("markets") or {}).get("prices", {}) if isinstance(manifest, dict) else {}
+    for market in ("tw", "us"):
+        years = prices.get(market)
+        if not isinstance(years, dict) or not years:
+            problems.append(f"manifest.json：{market.upper()} 歷史索引缺失")
+            continue
+        for year, item in years.items():
+            if not isinstance(item, dict) or not all(
+                    item.get(k) is not None for k in ("path", "records", "symbols", "date_from", "date_to")):
+                problems.append(f"manifest.json：{market}/{year} 欄位不完整")
+                break
+    return problems
+
+
 def build_daily_report(run, token: str | None) -> str:
-    """Phase 5：每日資料更新報告——所有數值來自真實來源，取不到標 N/A。"""
+    """每日系統健康報告：服務、資料、QA、部署維運分層；缺資料不猜測。"""
     stocks = _fetch_json_or_none("data/stocks.json") or {}
     us = _fetch_json_or_none("data/us/us-stocks.json") or {}
     flog = _fetch_json_or_none("data/fetch-log.json") or {}
     emeta_doc = _fetch_json_or_none("data/etf-meta.json") or {}
     usetf = _fetch_json_or_none("data/us/us-etfs.json") or {}
     idxdoc = _fetch_json_or_none("data/indices.json") or {}
+    manifest = _fetch_json_or_none("data/manifest.json") or {}
+
     smeta = stocks.get("meta", {}) if isinstance(stocks, dict) else {}
     umeta = us.get("meta", {}) if isinstance(us, dict) else {}
-    det = flog.get("details", {}) if isinstance(flog, dict) else {}
-    # 台股 ETF 上市／上櫃計數（etf-meta.json 的 market 欄：TWSE=上市、TPEx=上櫃）
-    emarkets = {}
-    for _e in (emeta_doc.get("etfs") or []):
-        emarkets[_e.get("market")] = emarkets.get(_e.get("market"), 0) + 1
+    emeta = emeta_doc.get("meta", {}) if isinstance(emeta_doc, dict) else {}
     usetf_meta = usetf.get("meta", {}) if isinstance(usetf, dict) else {}
     idx_meta = idxdoc.get("meta", {}) if isinstance(idxdoc, dict) else {}
+    det = flog.get("details", {}) if isinstance(flog, dict) else {}
 
-    # QA：最近的 qa-gate run（jobs API）——只在有結果時顯示真實狀態
-    qa_line = "NOT_RUN（近 24h 無 qa-gate 執行）"
+    emarkets = {}
+    for etf in (emeta_doc.get("etfs") or []) if isinstance(emeta_doc, dict) else []:
+        market = etf.get("market") if isinstance(etf, dict) else None
+        if market:
+            emarkets[market] = emarkets.get(market, 0) + 1
+
+    qa_line = "UNKNOWN（無法取得 QA 執行結果）"
     try:
         runs = _get(f"{API}/actions/workflows/qa-gate.yml/runs?per_page=5", token)
-        for r in runs.get("workflow_runs", []):
-            if r.get("conclusion") in ("success", "failure", "cancelled"):
-                qa_line = {"success": "PASS", "failure": "FAIL", "cancelled": "CANCELLED"}[r["conclusion"]]
+        for item in runs.get("workflow_runs", []):
+            conclusion = item.get("conclusion")
+            if conclusion in ("success", "failure", "cancelled"):
+                qa_line = {"success": "PASS", "failure": "FAIL", "cancelled": "CANCELLED"}[conclusion]
                 break
+        else:
+            qa_line = "NOT_RUN（尚無已完成的 QA 執行）"
     except Exception as exc:
         qa_line = f"UNKNOWN（{mask_secret(str(exc))[:60]}）"
 
-    # Pages：兩層檢查（v1.2，選項 C）
-    # 1) 主判定＝公開網站 HEAD 可達性（零權限、匿名可達）——驗證使用者實際能否開啟網站
-    #    （根因：GITHUB_TOKEN 無 pages:read 時 /pages/builds/latest 回 404，
-    #      舊邏輯把「查不到」誤報為「部署不正常」——2026-12-07 每日報告實例）
-    # 2) 補充＝官方 Pages builds API（需 pages 權限）——查得到顯示 build 元資料，
-    #    查不到僅標 N/A，不得反轉主判定
-    site_ok: bool | None = None  # None=無法確認（UNKNOWN，不當 PASS 也不謊稱正常）
+    # 首頁與實際首頁載入的核心 CSS/JS 分開檢查。
+    site_state = "UNKNOWN"
     try:
-        site_ok = (_head_site() == 200)
-    except urllib.error.HTTPError as _he:
-        site_ok = False  # 網站明確回 4xx/5xx＝不可達（真實部署問題）
-        print(f"[warn] site HEAD: HTTP {_he.code}", file=sys.stderr)
-    except Exception as _ne:
-        print(f"[warn] site HEAD: {mask_secret(str(_ne))[:60]}", file=sys.stderr)  # 網路逾時等→無法確認
-
-    api_status, api_commit = None, None
-    try:
-        b = _get(f"{API}/pages/builds/latest", token)
-        api_status = b.get("status")
-        api_commit = str(b.get("commit") or "")[:7]
+        site_state = "UP" if _head_site() == 200 else "DOWN"
+    except urllib.error.HTTPError as exc:
+        site_state = "DOWN"
+        print(f"[warn] site HEAD: HTTP {exc.code}", file=sys.stderr)
     except Exception as exc:
+        print(f"[warn] site HEAD: {mask_secret(str(exc))[:60]}", file=sys.stderr)
+
+    core_assets = (
+        "assets/css/mklab-theme.css", "assets/css/layout.css",
+        "assets/css/component.css", "assets/css/mobile.css",
+        "assets/js/data-client.js", "assets/js/mklab-core.js",
+        "vendor/echarts.min.js", "assets/js/mklab-chart.js",
+    )
+    asset_failures, asset_unknown = [], []
+    if site_state == "UP":
+        for path in core_assets:
+            try:
+                if _head_site(SITE_URL + path) != 200:
+                    asset_failures.append(path)
+            except urllib.error.HTTPError:
+                asset_failures.append(path)
+            except Exception:
+                asset_unknown.append(path)
+
+    documents = {
+        "stocks.json": stocks, "us-stocks.json": us,
+        "etf-meta.json": emeta_doc, "us-etfs.json": usetf,
+        "indices.json": idxdoc, "manifest.json": manifest,
+    }
+    json_problems = _core_json_problems(documents)
+    history_line = _manifest_history_summary(manifest) if isinstance(manifest, dict) else "未取得"
+
+    # Pages build 僅為維運資訊，不取代網站可達性判定。
+    api_status, api_commit, api_unavailable = None, None, False
+    try:
+        build = _get(f"{API}/pages/builds/latest", token)
+        api_status = build.get("status") if isinstance(build, dict) else None
+        api_commit = str(build.get("commit") or "")[:7] if isinstance(build, dict) else ""
+    except Exception as exc:
+        api_unavailable = True
         print(f"[warn] pages api: {mask_secret(str(exc))[:60]}", file=sys.stderr)
 
-    if site_ok is True:
-        api_note = f"＋build {api_status}@{api_commit}" if api_status else "（build 狀態無法查詢：需 pages 權限）"
-        pages_line = f"正常（網站可達{('；' + api_note[1:]) if api_status else ''}）"
-        publish_line = f"正常（網站可達{'；build ' + str(api_status) if api_status else '；build 狀態 N/A（需 pages 權限）'}）"
-    elif site_ok is False:
-        pages_line = "不正常（網站不可達）"
-        publish_line = "不正常（網站不可達）"
+    pages_line = {
+        "UP": "正常（首頁可達）",
+        "DOWN": "不正常（首頁不可達）",
+        "UNKNOWN": "UNKNOWN（首頁可達性無法確認）",
+    }[site_state]
+    if api_unavailable:
+        publish_line = "N/A（Pages API 無法查詢／權限不足）"
+    elif api_status == "built":
+        publish_line = f"成功（build built@{api_commit or 'commit 未提供'}）"
+    elif api_status == "errored":
+        publish_line = f"失敗（最新 Pages build errored@{api_commit or 'commit 未提供'}）"
     else:
-        pages_line = "UNKNOWN（網站可達性無法確認）"
-        publish_line = "UNKNOWN（網站可達性無法確認）"
+        publish_line = f"UNKNOWN（未識別的 build 狀態：{str(api_status)[:30] if api_status else 'status 缺失'}）"
 
-    # 容量：線上檔案的實際位元組（HEAD Content-Length）
+    # 首頁不可達優先 DOWN；資源/資料或 QA 明確失敗為 DEGRADED；
+    # 無法確認必要狀態則 UNKNOWN；只有全部必要層級 PASS 才 HEALTHY。
+    if site_state == "DOWN":
+        overall = "DOWN"
+    elif site_state == "UNKNOWN":
+        overall = "UNKNOWN"
+    elif asset_failures or json_problems or qa_line in ("FAIL", "CANCELLED"):
+        overall = "DEGRADED"
+    elif asset_unknown or qa_line != "PASS":
+        overall = "UNKNOWN"
+    else:
+        overall = "HEALTHY"
+
     def _size(path):
         try:
             req = urllib.request.Request(f"{RAW}/{path}", method="HEAD",
@@ -193,63 +285,68 @@ def build_daily_report(run, token: str | None) -> str:
         except Exception:
             return None
 
-    def _kb(n):
-        return f"{n:,} bytes（{n // 1024} KB）" if n else "N/A"
+    def _kb(number):
+        return f"{number:,} bytes（{number // 1024} KB）" if number else "未取得"
 
     sz_stocks, sz_us = _size("data/stocks.json"), _size("data/us/us-stocks.json")
-    old_stocks, old_us = 1_331_022, None  # 2026-11-25 盤點基準（stocks.json Manifest 值）
-    var = f"+{sz_stocks - old_stocks:,}" if sz_stocks else "N/A"
+    old_stocks = 1_331_022
+    var = f"{sz_stocks - old_stocks:+,} bytes vs 11-25 基準" if sz_stocks else "未取得"
 
-    fetched = flog.get("fetched") if isinstance(flog, dict) else None
     written = flog.get("written") if isinstance(flog, dict) else None
     err = flog.get("error") if isinstance(flog, dict) else None
+    fallback = ("已使用" if det.get("twse_stale_vs_tpex") else
+                "未使用" if "twse_stale_vs_tpex" in det else "未記錄（fetch-log 無此欄位）")
 
     lines = [
-        "【MKLAB-STOCK 每日系統報告】",
+        "【MKLAB-STOCK 每日系統健康報告】",
         "",
         f"日期：{dt.datetime.now(TAIPEI).strftime('%Y-%m-%d')}",
         f"執行時間：{_fmt_dt(run.get('run_started_at'))}",
         f"總耗時：{_duration(run.get('run_started_at'), run.get('updated_at'))}",
         "",
+        "【整體健康】",
+        f"狀態：{overall}",
+        f"網站服務：{pages_line}",
+        f"核心資源：{'FAIL ' + ', '.join(asset_failures) if asset_failures else 'PASS' if not asset_unknown else 'UNKNOWN ' + ', '.join(asset_unknown)}",
+        f"核心資料 JSON：{'FAIL ' + '；'.join(json_problems) if json_problems else 'PASS（6 類核心 JSON 結構完整）'}",
+        "",
         "【資料更新】",
-        f"台股：{smeta.get('as_of', 'N/A')}（{smeta.get('count', 'N/A')} 檔）",
-        f"美股：{umeta.get('returns_as_of', 'N/A')}（{umeta.get('count', 'N/A')} 檔）",
-        f"台股 ETF：{smeta.get('as_of', 'N/A')} 上市（{emarkets.get('TWSE', 0)} 檔）",
-        f"台股 ETF：{smeta.get('as_of', 'N/A')} 上櫃（{emarkets.get('TPEx', 0)} 檔）",
-        f"美股 ETF：{str(usetf_meta.get('returns_as_of', 'N/A'))}（{usetf_meta.get('count', 'N/A')} 檔）",
-        f"全球指數：{idx_meta.get('as_of', 'N/A')}（指數 {idx_meta.get('index_count', 'N/A')}／ETF {idx_meta.get('etf_count', 'N/A')}／總經 {idx_meta.get('macro_count', 'N/A')}）",
-        f"歷史資料：{det.get('history_file', 'N/A')}",
+        f"台股：{smeta.get('as_of', '未取得')}（{smeta.get('count', '未取得')} 檔）",
+        f"美股：{umeta.get('as_of', '未取得')}（{umeta.get('count', '未取得')} 檔）",
+        f"台股 ETF：{emeta.get('as_of', '未取得')}（上市 {emarkets.get('TWSE', 0)}／上櫃 {emarkets.get('TPEx', 0)} 檔）",
+        f"美股 ETF：{usetf_meta.get('as_of', '未取得')}（{usetf_meta.get('count', '未取得')} 檔）",
+        f"全球指數：{idx_meta.get('as_of', '未取得')}（指數 {idx_meta.get('index_count', '未取得')}／ETF {idx_meta.get('etf_count', '未取得')}／總經 {idx_meta.get('macro_count', '未取得')}）",
+        f"歷史行情：{history_line}",
         "",
         "【資料品質】",
-        f"資料筆數：{smeta.get('count', 'N/A')}",
-        f"更新成功筆數：{written if written is not None else 'N/A'}",
-        f"更新失敗筆數：{'N/A' if err is None else '見下方錯誤'}",
-        f"缺漏欄位：N/A（qa-result 不入 git，見 QA 行）",
-        f"異常資料：{('fetch_log error: ' + str(err)[:60]) if err else '無紀錄'}",
-        f"備援來源使用情況：{('已使用' if det.get('twse_stale_vs_tpex') else 'N/A')}（twse_stale_vs_tpex={det.get('twse_stale_vs_tpex', 'N/A')}）",
+        f"資料筆數：{smeta.get('count', '未取得')}",
+        f"更新成功筆數：{written if written is not None else '未提供（fetch-log 無此欄位）'}",
+        f"更新失敗：{str(err)[:80] if err else '無錯誤紀錄'}",
+        "缺漏欄位：未提供（每日報告未下載 qa-result artifact）",
+        f"備援來源：{fallback}",
         "",
         "【QA 品質閘門】",
-        f"檢查總數：N/A（由 qa-gate artifact 提供，告警時才逐項列出）",
         f"執行結果：{qa_line}",
+        "檢查總數：未取得（每日報告未下載 qa-result artifact）",
         "",
         "【資料庫容量】",
-        f"stocks.json：{_kb(sz_stocks)}（容量變化：{var} vs 11-25 基準）",
+        f"stocks.json：{_kb(sz_stocks)}（容量變化：{var}）",
         f"us-stocks.json：{_kb(sz_us)}",
-        f"容量門檻：N/A（門檻由 qa_gate 檢查，超標時會出現 Critical）",
-        f"是否超標：UNKNOWN（以 qa-gate 結果為準）",
+        "容量門檻：未納入每日監控（以既有 qa-gate 規則為準）",
         "",
-        "【部署狀態】",
+        "【部署維運（輔助）】",
         f"GitHub Pages：{pages_line}",
-        f"發布結果：{publish_line}",
-        f"LKG 狀態：未啟用（依專案規劃，P3 保留介面）",
+        f"最新發布：{publish_line}",
+        "LKG 狀態：未啟用（依專案規劃，P3 保留介面）",
         "",
         "【相關連結】",
-        f"GitHub Actions：{run.get('html_url', 'N/A')}",
-        f"MKLAB-STOCK 網站：https://evanhsia-git.github.io/mklab-stock/",
+        f"GitHub Actions：{run.get('html_url', '未提供')}",
+        f"MKLAB-STOCK 網站：{SITE_URL}",
     ]
     return "\n".join(lines)
 
 
+# ------------------------------------------------------------ QA 異常 ----
 # ------------------------------------------------------------ QA 異常 ----
 
 def build_qa_alert(run, token: str | None) -> str:
