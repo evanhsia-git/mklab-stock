@@ -128,7 +128,10 @@ def _manifest_history_summary(manifest: dict) -> str:
     markets = markets["prices"]
     parts = []
     for market, label in (("tw", "TW"), ("us", "US")):
-        years = markets.get(market, {})
+        years = markets.get(market)
+        if not isinstance(years, dict) or not years:
+            parts.append(f"{label}：未取得")
+            continue
         valid = [v for v in years.values() if isinstance(v, dict)
                  and v.get("date_from") and v.get("date_to")
                  and isinstance(v.get("records"), int)]
@@ -192,15 +195,19 @@ def build_daily_report(run, token: str | None) -> str:
     idxdoc = _fetch_json_or_none("data/indices.json") or {}
     manifest = _fetch_json_or_none("data/manifest.json") or {}
 
-    smeta = stocks.get("meta", {}) if isinstance(stocks, dict) else {}
-    umeta = us.get("meta", {}) if isinstance(us, dict) else {}
-    emeta = emeta_doc.get("meta", {}) if isinstance(emeta_doc, dict) else {}
-    usetf_meta = usetf.get("meta", {}) if isinstance(usetf, dict) else {}
-    idx_meta = idxdoc.get("meta", {}) if isinstance(idxdoc, dict) else {}
-    det = flog.get("details", {}) if isinstance(flog, dict) else {}
+    def _meta(document):
+        value = document.get("meta") if isinstance(document, dict) else None
+        return value if isinstance(value, dict) else {}
+
+    smeta, umeta = _meta(stocks), _meta(us)
+    emeta, usetf_meta = _meta(emeta_doc), _meta(usetf)
+    idx_meta = _meta(idxdoc)
+    det = flog.get("details") if isinstance(flog, dict) else {}
+    det = det if isinstance(det, dict) else {}
 
     emarkets = {}
-    for etf in (emeta_doc.get("etfs") or []) if isinstance(emeta_doc, dict) else []:
+    etf_rows = emeta_doc.get("etfs") if isinstance(emeta_doc, dict) else []
+    for etf in etf_rows if isinstance(etf_rows, list) else []:
         market = etf.get("market") if isinstance(etf, dict) else None
         if market:
             emarkets[market] = emarkets.get(market, 0) + 1
