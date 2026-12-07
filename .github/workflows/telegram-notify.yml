@@ -21,6 +21,7 @@ on:
 permissions:
   actions: read
   contents: read
+  pages: read  # telegram_report.py 讀取 Pages builds latest（維運輔助）
 
 jobs:
   notify:
