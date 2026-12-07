@@ -337,7 +337,7 @@ def build_daily_report(run, token: str | None) -> str:
         "【整體健康】",
         f"狀態：{overall}",
         f"網站服務：{pages_line}",
-        f"核心資源：{'FAIL ' + ', '.join(asset_failures) if asset_failures else 'PASS' if not asset_unknown else 'UNKNOWN ' + ', '.join(asset_unknown)}",
+        f"核心資源：{'SKIPPED（首頁不可達）' if site_state == 'DOWN' else 'UNKNOWN（首頁狀態未確認）' if site_state == 'UNKNOWN' else 'FAIL ' + ', '.join(asset_failures) if asset_failures else 'PASS' if not asset_unknown else 'UNKNOWN ' + ', '.join(asset_unknown)}",
         f"核心資料 JSON：{'FAIL ' + '；'.join(json_problems) if json_problems else 'PASS（6 類核心 JSON 結構完整）'}",
         "",
         "【資料更新】",
