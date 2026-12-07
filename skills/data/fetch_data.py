@@ -626,12 +626,19 @@ def run_daily():
     # ── 快照滯後備援：STOCK_DAY_ALL 停在舊交易日時，改抓 MI_INDEX 指定日行情 ──
     # （實測 12-04 02:30 快照仍回 12-02，MI_INDEX date=20261203 卻已有完整行情；
     #   不補上會讓 12-03 全天缺資料。往回最多找 3 個歷日，休市日 MI_INDEX 自然無資料 → None。）
+    # ── 定稿防護（2026-12-07，3B-2B-5 前置②；12-04 事件：MI_INDEX 備援把「今日」盤中
+    #   未定稿成交量寫入（2454 差 10.4%，OHLC 正確僅量未定稿），後續以 STOCK_DAY_ALL
+    #   定稿回寫 1,306 檔才修正）。官方（data.gov.tw dataset 11549）僅承諾「每 1 日」
+    #   更新，未公布定稿時刻——不得以任何自訂時刻當定稿標準，故「今日」一律不經備援
+    #   採信：今日行情等隔日班次的正常快照或隔日備援（屆時已是昨日＝定稿）取得。
     _snap_d = dt.date.fromisoformat(trade_date)
     _today_d = dt.date.today()
     if (_today_d - _snap_d).days >= 1:
         for _off in range(1, min((_today_d - _snap_d).days, 3) + 1):
             _d = _snap_d + dt.timedelta(days=_off)
-            if _d > _today_d:
+            if _d >= _today_d:  # 定稿防護：>=（非 >）——今日未定稿一律跳過，不中止其他日期備援
+                LOG.warn(f"定稿防護：跳過今日 {_d.isoformat()}（官方未公布定稿時刻，"
+                         f"今日行情等隔日班次以快照或隔日備援取得，避免盤中未定稿成交量入庫）")
                 break
             try:
                 _mi = _mi_index_rows(_d.isoformat())
