@@ -111,7 +111,35 @@ repo 頁面 → **Settings → Secrets and variables → Actions → New reposit
 
 **驗收標準：** Actions 顯示 `SENT` 並取得 message ID，且使用者在指定 Telegram 對話中看到測試訊息。只有 Actions 成功、沒有手機端確認時，應記錄為「API 已接受」，不要直接宣稱收件端已驗收。
 
-### 5.5 測試安全範圍
+### 5.5 三種訊息模板的差異（避免混淆）
+
+Telegram 測試與正式通知使用不同訊息模板，**`test` 並不是每日健康報告的預覽版**。
+
+| 類型 | 來源 | 訊息內容 | 目的 |
+|---|---|---|---|
+| 固定測試訊息（`test`） | `telegram-test.yml` 內的固定文字 | 專案名稱、SUCCESS、執行環境、Workflow 等簡短資訊 | 只驗證 Bot 能否實際發件 |
+| 資料庫狀態（`db-status`） | `scripts/db_status_message.py` | 台股／美股／ETF 數量、PE/PB/ROE/EPS 等欄位覆蓋率及資料日期 | 驗證資料庫狀態訊息產生與收件 |
+| 每日系統健康報告 | `scripts/telegram_report.py` 的 `build_daily_report()` | 網站、核心資源、JSON、資料更新、資料品質、QA、容量、Pages 與相關連結 | 正式每日監控報告 |
+
+固定測試訊息目前實際內容如下（`real + test` 會送出這段文字）：
+
+```text
+🧪 MKLAB-STOCK Telegram 通知測試
+
+狀態：SUCCESS
+專案：MKLAB-STOCK
+執行環境：GitHub Actions
+執行時間：Asia/Taipei
+Workflow：Telegram Notification Test
+
+Telegram 通知系統運作正常。
+```
+
+`db-status` 不是上述短訊息；它會讀取 checkout 中的資料檔並動態計算欄位覆蓋率。每日系統健康報告則由正式的 `telegram-notify.yml` 監聽每日更新完成事件後產生，並非目前測試 workflow 的 `test` 或 `db-status` 選項。
+
+因此，首次驗證建議先使用 `real + test` 確認收件，再使用 `real + db-status` 驗證較完整的資料訊息。若要人工驗證每日健康報告的完整格式，應另外設計獨立的報告預覽／測試入口，不應把短訊息冒稱為每日報告。
+
+### 5.6 測試安全範圍
 
 - 測試 workflow 僅有 `contents: read` 權限。
 - 不執行每日資料更新、不修改股票或 ETF JSON、不觸發 Pages 部署。
