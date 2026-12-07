@@ -611,6 +611,11 @@ def pre_write_check(stocks, trade_date, prev_syms=None, source_status=None):
             try:
                 completeness = snapshot_completeness(
                     valid_rows, trade_date, prev_syms=prev_syms, source_status=source_status)
+                # 共用 API 的主來源失敗必須 fail-closed；不能只依賴 fetch_data.py 的早退。
+                if (source_status or {}).get("TWSE") is False:
+                    errors.append({"code": "SNAPSHOT_SOURCE_FAILED",
+                                   "source": "TWSE",
+                                   "message": "TWSE 主來源失敗，不允許寫入每日快照"})
                 # 方案 A：只將重複代號與缺少標的識別欄位升級為 BLOCK。
                 # 其他 completeness issues 維持原有診斷，不一律升級，避免改變既有政策。
                 fresh_rows = [row for row in valid_rows if row.get("price_asof") == trade_date]
