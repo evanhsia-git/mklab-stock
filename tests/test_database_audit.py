@@ -178,6 +178,26 @@ def run():
                                          source_status={"TWSE": True, "TPEX": empty_carry["ok"]})
     check("TPEX 無前次資料：沿用既有 completeness WARNING、不新增 BLOCK",
           not tpex_warning["blocked"] and bool(tpex_warning["warnings"]))
+    tpex_gate = data_rules.pre_write_check(
+        [s for s in good if s["source"] == "TWSE"], "2026-11-27",
+        source_status={"TWSE": True, "TPEX": empty_carry["ok"]})
+    check("TPEX 整合：來源失敗且無前次資料，保留 WARNING 並可 PASS",
+          tpex_gate["verdict"] == "PASS" and bool(tpex_gate["warnings"]))
+    tpex_carried = data_rules.protect_existing(
+        [], [mk("0050", "元大台灣50", src="TPEX", st="etf")], False, reason="fixture")
+    tpex_rows = [s for s in good if s["source"] == "TWSE"] + tpex_carried["carry_rows"]
+    tpex_carry_gate = data_rules.pre_write_check(
+        tpex_rows, "2026-11-27",
+        source_status={"TWSE": True, "TPEX": tpex_carried["ok"]})
+    check("TPEX 整合：沿用 stale rows 不阻擋上市資料",
+          tpex_carry_gate["verdict"] == "PASS"
+          and tpex_carry_gate["completeness"]["categories"]["上市個股"] > 0)
+    twse_failed_gate = data_rules.pre_write_check(
+        good, "2026-11-27", source_status={"TWSE": False, "TPEX": True})
+    check("共用 API：TWSE 主來源失敗必須 ERROR/fail-closed",
+          twse_failed_gate["verdict"] == "ERROR"
+          and any(x["code"] == "SNAPSHOT_SOURCE_FAILED"
+                  for x in twse_failed_gate["errors"]))
 
     # ── 3. stale 降級端到端（真跑 update_state.py）──
     with tempfile.TemporaryDirectory() as tmp:
