@@ -578,6 +578,14 @@ class 每日系統健康檢查(unittest.TestCase):
         self.assertIn("最新發布：N/A", msg)
 
 
+
+    def test_H13_Manifest巢狀結構錯誤仍回報DEGRADED(self):
+        docs = self._documents()
+        docs["data/manifest.json"] = {"markets": {"prices": {"tw": [], "us": {}}}}
+        msg = self._report(documents=docs)
+        self.assertIn("狀態：DEGRADED", msg)
+        self.assertIn("Manifest 結構錯誤", msg)
+
     def test_H12_PagesAPI逾時標UNKNOWN但不影響網站健康(self):
         msg = self._report(pages=urllib.error.URLError("timed out"))
         self.assertIn("狀態：HEALTHY", msg)
