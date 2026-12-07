@@ -419,7 +419,7 @@
       "name": "元大科技市值",
       "type": "split",
       "ratio": 8,
-      "halt_from": null,
+      "halt_from": "2026-12-02",
       "resume_date": "2026-12-08",
       "status": "pending",
       "official_ratio": 8,
@@ -465,7 +465,7 @@
       "halt_from": "2026-12-03",
       "resume_date": "2026-12-14",
       "status": "pending",
-      "source": "TWSE OpenAPI t187ap04_L（聯昌減資換股作業計畫）；TWSE TWTAUU（減資恢復買賣參考價格）",
+      "source": "TWSE OpenAPI t187ap04_L: https://openapi.twse.com.tw/v1/opendata/t187ap04_L；TWSE TWTAUU: https://www.twse.com.tw/exchangeReport/TWTAUU?response=html",
       "source_note": "官方減資換股計畫：每仟股換發727.6355244股（新股／舊股=0.7276355244）；舊股最後交易日2026-12-02，停止買賣2026-12-03至2026-12-11，新股2026-12-14上市。彌補虧損，無現金退還。TWSE恢復買賣參考價表列停止買賣前收盤7.91元、恢復買賣參考價10.87元；7.91/0.7276355244≈10.87。",
       "official_ratio": 0.7276355244
     },
