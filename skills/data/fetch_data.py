@@ -572,6 +572,11 @@ def fetch_yfinance_roe(sym_list):
 
 
 # ===== 主流程：每日抓取 =====
+def _taipei_today():
+    """Return the current calendar date in the project's Asia/Taipei market timezone."""
+    return dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+
+
 def run_daily():
     codes, fallback = load_codes()
     stamp = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d")
@@ -632,7 +637,7 @@ def run_daily():
     #   更新，未公布定稿時刻——不得以任何自訂時刻當定稿標準，故「今日」一律不經備援
     #   採信：今日行情等隔日班次的正常快照或隔日備援（屆時已是昨日＝定稿）取得。
     _snap_d = dt.date.fromisoformat(trade_date)
-    _today_d = dt.date.today()
+    _today_d = _taipei_today()
     if (_today_d - _snap_d).days >= 1:
         for _off in range(1, min((_today_d - _snap_d).days, 3) + 1):
             _d = _snap_d + dt.timedelta(days=_off)
