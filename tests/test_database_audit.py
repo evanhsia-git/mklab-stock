@@ -115,11 +115,17 @@ def run():
           and any(x["code"] == "SNAPSHOT_REQUIRED_MISSING" for x in gate["blocks"]))
     gate = data_rules.pre_write_check({"stocks": good}, "2026-11-27")
     check("pre-write：根節點型別錯誤為 ERROR", gate["verdict"] == "ERROR")
-    mixed_rows = [dict(good[0]), {k: v for k, v in good[1].items() if k != "volume"}, "bad-row"]
+    only_stock = dict(good[0])
+    only_stock["security_type"] = "stock"
+    required_missing = {k: v for k, v in good[1].items() if k != "volume"}
+    required_missing["security_type"] = "stock"
+    mixed_rows = [only_stock, required_missing, "bad-row"]
     gate = data_rules.pre_write_check(mixed_rows, "2026-11-27")
     check("pre-write：row 非 dict 為 ERROR", gate["verdict"] == "ERROR")
-    check("pre-write：ERROR 與 BLOCK 診斷同時保留", gate["verdict"] == "ERROR"
-          and gate["errors"] and gate["blocks"])
+    check("pre-write：ERROR 與 REQUIRED BLOCK 診斷同時保留", gate["verdict"] == "ERROR"
+          and gate["errors"] and any(x["code"] == "SNAPSHOT_REQUIRED_MISSING" for x in gate["blocks"]))
+    check("pre-write：結構錯誤時仍保留 completeness 類別 BLOCK",
+          any(x["code"] == "SNAPSHOT_CATEGORY_BLOCK" for x in gate["blocks"]))
     carried = data_rules.protect_existing([], [mk("0050", "元大台灣50", src="TPEX", st="etf")],
                                            False, reason="fixture")
     check("TPEX protect：失敗且有前次資料時 stale carry", not carried["ok"]

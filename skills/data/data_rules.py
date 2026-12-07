@@ -588,27 +588,29 @@ def protect_existing(current_rows, previous_rows, source_ok, reason="來源資�
 
 
 def pre_write_check(stocks, trade_date, prev_syms=None, source_status=None):
-    """stocks.json/history 寫入前的 fail-closed 檢查。ERROR 優先，但保留 BLOCK 診斷。"""
+    """stocks.json/history 寫入前的 fail-closed 檢查；保留所有 BLOCK 與 ERROR 診斷。"""
     import traceback as _traceback
     errors, blocks, warnings = [], [], []
     completeness = None
-    if not isinstance(stocks, list):
-        errors.append({"code": "SNAPSHOT_CONTAINER_TYPE", "message": "stocks 必須是 list"})
-    else:
-        malformed = False
-        for index, row in enumerate(stocks):
-            if not isinstance(row, dict):
-                malformed = True
-                errors.append({"code": "SNAPSHOT_ROW_TYPE", "message": f"stocks[{index}] 必須是 dict"})
-                continue
-            missing = [key for key in SNAPSHOT_REQUIRED_FIELDS if key not in row]
-            if missing:
-                blocks.append({"code": "SNAPSHOT_REQUIRED_MISSING",
-                               "message": f"stocks[{index}] {row.get('sym', '<unknown>')} 缺少欄位：{', '.join(missing)}"})
-        if not malformed:
+    try:
+        if not isinstance(stocks, list):
+            errors.append({"code": "SNAPSHOT_CONTAINER_TYPE", "message": "stocks 必須是 list"})
+        else:
+            valid_rows = []
+            for index, row in enumerate(stocks):
+                if not isinstance(row, dict):
+                    errors.append({"code": "SNAPSHOT_ROW_TYPE",
+                                   "message": f"stocks[{index}] 必須是 dict"})
+                    continue
+                valid_rows.append(row)
+                missing = [key for key in SNAPSHOT_REQUIRED_FIELDS if key not in row]
+                if missing:
+                    blocks.append({"code": "SNAPSHOT_REQUIRED_MISSING",
+                                   "message": f"stocks[{index}] {row.get('sym', '<unknown>')} 缺少欄位：{', '.join(missing)}"})
+            # 即使有非 dict row，也對其餘有效 rows 執行完整性檢查，避免遺失其他 BLOCK 診斷。
             try:
                 completeness = snapshot_completeness(
-                    stocks, trade_date, prev_syms=prev_syms, source_status=source_status)
+                    valid_rows, trade_date, prev_syms=prev_syms, source_status=source_status)
                 blocks.extend({"code": "SNAPSHOT_COMPLETENESS", "message": item}
                               for item in completeness["issues"])
                 blocks.extend({"code": "SNAPSHOT_CATEGORY_BLOCK", "message": item}
@@ -618,6 +620,10 @@ def pre_write_check(stocks, trade_date, prev_syms=None, source_status=None):
                 errors.append({"code": "SNAPSHOT_COMPLETENESS_EXCEPTION",
                                "type": type(exc).__name__, "message": str(exc),
                                "traceback": _traceback.format_exc()})
+    except Exception as exc:
+        errors.append({"code": "PRE_WRITE_CHECK_EXCEPTION",
+                       "type": type(exc).__name__, "message": str(exc),
+                       "traceback": _traceback.format_exc()})
     verdict = "ERROR" if errors else ("BLOCK" if blocks else "PASS")
     return {"ok": verdict == "PASS", "verdict": verdict, "errors": errors,
             "blocks": blocks, "warnings": warnings, "completeness": completeness}
