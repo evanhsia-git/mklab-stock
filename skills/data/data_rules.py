@@ -661,6 +661,22 @@ def pre_write_check(stocks, trade_date, prev_syms=None, source_status=None):
             "blocks": blocks, "warnings": warnings, "completeness": completeness}
 
 
+def run_if_pre_write_passed(precheck, writer):
+    """僅在明確 PASS 且無任何 BLOCK/ERROR 診斷時執行寫入 callback。
+
+    run_daily 的正式 stocks/history 寫入與副作用測試共用此閘門。
+    callback 例外照常向上拋出，避免把寫入失敗偽裝成成功。
+    """
+    if not isinstance(precheck, dict):
+        return False
+    if (precheck.get("ok") is not True or precheck.get("verdict") != "PASS"
+            or precheck.get("errors") or precheck.get("blocks")
+            or not callable(writer)):
+        return False
+    writer()
+    return True
+
+
 # ---------- 快照驗證（供 qa_gate 與測試共用） ----------
 def select_etf_holding_targets(stocks_doc, holdings_doc, etf_meta_doc,
                                 active_code_re, issuer_to_src, supported_sources, only=None):
