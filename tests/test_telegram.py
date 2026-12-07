@@ -388,7 +388,7 @@ class 資料誠信(unittest.TestCase):
              mock.patch.object(tr, "_get", return_value={"workflow_runs": []}), \
              mock.patch.object(tr, "_head_site", return_value=200):
             msg = tr.build_daily_report(dict(RUN), None)
-        self.assertIn("N/A", msg)
+        self.assertIn("UNKNOWN", msg)
         self.assertIn("DEGRADED", msg)
         self.assertIn("未取得", msg)
         self.assertIn("LKG 狀態：未啟用", msg)  # 不得宣稱 LKG 可用
