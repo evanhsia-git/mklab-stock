@@ -318,10 +318,14 @@ class 分派規則(unittest.TestCase):
         self.assertTrue(notify)
         self.assertIn("每日更新失敗", msg)
 
-    def test_02_daily_success有資料群組成功才發每日報告(self):
-        payload = {"jobs": [{"name": "tw-stock", "conclusion": "success"}]}
-        with mock.patch.object(tr, "_get", return_value=payload):
+    def test_02_daily_update成功改由夜間健康巡檢統一報告(self):
+        with mock.patch.object(tr, "_get", side_effect=AssertionError("success 不應查 jobs")):
             notify, msg = tr.decide_and_build("daily-update", "success", dict(RUN), self.token)
+        self.assertFalse(notify)
+        self.assertEqual(msg, "")
+
+    def test_02b_獨立health_check發送每日報告(self):
+        notify, msg = tr.decide_and_build("health-check", "success", dict(RUN), self.token)
         self.assertTrue(notify)
         self.assertIn("每日系統健康報告", msg)
 
