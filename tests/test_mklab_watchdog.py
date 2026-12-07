@@ -894,3 +894,76 @@ class DataFetchErrorEvidenceTests(unittest.TestCase):
         m = g.classify_maturity(d, today=dt.date(2026, 12, 7))
         self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), None,
                          "官方 feed 未提供證據前不得判定抓取失敗（誤報回歸）")
+
+
+class DataFetchErrorCloseEvidenceTests(unittest.TestCase):
+    """最後驗收補強 1：DATA_FETCH_ERROR 需有效收盤價（存在＋非 None＋數值＋>0）。"""
+
+    TODAY = dt.date(2026, 12, 7)
+
+    def _doc(self, sym="C1", source="TWSE"):
+        return {"stocks": [{"sym": sym, "source": source, "security_type": "etf", "is_etf": True,
+                            "listing_date": "2026-11-17", "price": None, "price_asof": None,
+                            "trading_status": "active", "ma5": None}]}
+
+    def test_i1_valid_close_twse(self):
+        m = g.classify_maturity(self._doc(), today=self.TODAY,
+                                source_feed={"TWSE": {"C1": 10.5}})
+        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), 1)
+
+    def test_i2_valid_close_tpex(self):
+        m = g.classify_maturity(self._doc(source="TPEX"), today=self.TODAY,
+                                source_feed={"TPEX": {"C1": 15.2}})
+        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), 1)
+
+    def test_i3_close_none_then_needs_review(self):
+        m = g.classify_maturity(self._doc(), today=self.TODAY,
+                                source_feed={"TWSE": {"C1": None}})
+        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), None, "收盤價 None＝官方無有效行情")
+        self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+
+    def test_i4_close_zero_then_needs_review(self):
+        m = g.classify_maturity(self._doc(), today=self.TODAY,
+                                source_feed={"TWSE": {"C1": 0}})
+        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), None, "收盤價 0 不得當有效行情")
+        self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+
+    def test_i5_close_invalid_value_then_needs_review(self):
+        for bad in ("10.5", [], {}, True, -3.0):
+            m = g.classify_maturity(self._doc(), today=self.TODAY,
+                                    source_feed={"TWSE": {"C1": bad}})
+            self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), None, f"無效收盤價 {bad!r}")
+
+    def test_i6_symbol_absent_then_needs_review(self):
+        m = g.classify_maturity(self._doc(), today=self.TODAY,
+                                source_feed={"TWSE": {"2330": 100.0}})
+        self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), None)
+        self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+
+    def test_i7_cross_market_isolation(self):
+        # TWSE feed 有 C1、商品屬 TPEX：TPEX feed 沒有→NEEDS_REVIEW（來源隔離）
+        m = g.classify_maturity(self._doc(source="TPEX"), today=self.TODAY,
+                                source_feed={"TWSE": {"C1": 10.5}, "TPEX": {}})
+        self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+
+
+class PreListingCapabilityDisclosureTests(unittest.TestCase):
+    """最後驗收補強 2：PRE_LISTING 真實資料能力缺口揭露（不得宣稱已具備自動辨識）。"""
+
+    def test_j1_listing_date_is_actual_not_scheduled(self):
+        # stocks.json 的 listing_date 來源＝TPEX listingDate / TWSE 已掛牌清單＝實際上市日
+        src = open("/root/mklab-stock/skills/data/fetch_etf_meta.py", encoding="utf-8") \
+            if os.path.exists("/root/mklab-stock/skills/data/fetch_etf_meta.py") else None
+        if src is None:
+            self.skipTest("repo 原始程式不存在（CI 環境）")
+        code = src.read()
+        self.assertIn("listingDate", code, "listing_date 來源為官方已掛牌清單的 listingDate 欄位")
+
+    def test_j2_pre_listing_requires_scheduled_date_field(self):
+        # 分類函式語義：listing_date>today 才判 PRE_LISTING——但真實 feed 只寫實際上市日
+        # →PRE_LISTING 目前僅單元測試可達，真實資料無觸發路徑（能力缺口，已列後續獨立任務）
+        doc = {"stocks": [{"sym": "FUT", "source": "TWSE", "security_type": "etf", "is_etf": True,
+                           "listing_date": "2026-12-20", "price": None, "price_asof": None,
+                           "trading_status": "active", "ma5": None}]}
+        m = g.classify_maturity(doc, today=dt.date(2026, 12, 7))
+        self.assertEqual(m["counts"].get("PRE_LISTING"), 1, "語義支援（需要預定日期欄位才能真實觸發）")

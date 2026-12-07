@@ -519,12 +519,15 @@ def classify_maturity(doc, today=None, source_feed=None):
                     if age <= NEW_LISTED_GRACE_DAYS:
                         c = "NEW_LISTED_NO_PRICE"
                     elif age <= NEW_LISTED_WINDOW_DAYS:
-                        # DATA_FETCH_ERROR 需官方證據：來源 feed 確實已提供該商品行情（核准書四節）
+                        # DATA_FETCH_ERROR 需官方行情證據（核准書四節＋最後驗收補強）：
+                        # 代號存在＋收盤價非 None＋有效數值＋>0——全部成立才判定；
+                        # 代號存在但收盤價 None/0/空值/無效→NEEDS_REVIEW（不填零不合成）
                         feed = (source_feed or {}).get(s.get("source")) or {}
-                        if sym in feed:
-                            c = "DATA_FETCH_ERROR"  # 官方有行情、平台未取得＝抓取失敗候選
+                        cv = feed.get(sym)
+                        if isinstance(cv, (int, float)) and not isinstance(cv, bool) and cv > 0:
+                            c = "DATA_FETCH_ERROR"  # 官方有有效收盤價、平台未取得＝抓取失敗候選
                         else:
-                            c = "NEEDS_REVIEW"  # 官方 feed 也沒有→證據不足，人工查證（不判定抓取失敗）
+                            c = "NEEDS_REVIEW"  # 官方無此代號或收盤價無效——證據不足，人工查證
                     else:
                         c = "NEEDS_REVIEW"  # 掛牌 >60 天無價（如先扣型 00625K——非新上市問題，人工複查）
                         out["missing_fields"].setdefault(sym, []).append(
