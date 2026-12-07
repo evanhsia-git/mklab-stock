@@ -128,6 +128,30 @@ def run():
                                                source_status={"TWSE": True, "TPEX": True})
     check("pre-write：REQUIRED 僅檢查欄位存在，不擴大為非 null 值域",
           nullable_gate["verdict"] == "PASS")
+    # 方案 A：識別欄位即使 key 存在，None／空白仍視為缺失。
+    for identity_field, bad_value in (("sym", None), ("sym", "  "),
+                                      ("name", None), ("name", "  ")):
+        candidate = [dict(good[0])]
+        candidate[0][identity_field] = bad_value
+        identity_gate = data_rules.pre_write_check(candidate, "2026-11-27")
+        check(f"方案A：{identity_field}={bad_value!r} → BLOCK",
+              identity_gate["verdict"] == "BLOCK"
+              and any(x["code"] == "SNAPSHOT_IDENTITY_MISSING"
+                      for x in identity_gate["blocks"]))
+    duplicate_gate = data_rules.pre_write_check(good + [dict(good[0])], "2026-11-27",
+                                                source_status={"TWSE": True, "TPEX": True})
+    check("方案A：當日重複代號 → BLOCK 並列出代號",
+          duplicate_gate["verdict"] == "BLOCK"
+          and any(x["code"] == "SNAPSHOT_DUPLICATE_SYMBOL"
+                  and "20000" in x.get("symbols", [])
+                  for x in duplicate_gate["blocks"]))
+    # 非當日資料的重複不屬於當日快照重複，維持舊政策。
+    historical_duplicate = [dict(good[0]), dict(good[0])]
+    for row in historical_duplicate:
+        row["price_asof"] = "2026-11-26"
+    historical_gate = data_rules.pre_write_check(good + historical_duplicate, "2026-11-27",
+                                                 source_status={"TWSE": True, "TPEX": True})
+    check("方案A：非當日舊資料重複不誤擋", historical_gate["verdict"] == "PASS")
 
     gate = data_rules.pre_write_check({"stocks": good}, "2026-11-27")
     check("pre-write：根節點型別錯誤為 ERROR", gate["verdict"] == "ERROR")

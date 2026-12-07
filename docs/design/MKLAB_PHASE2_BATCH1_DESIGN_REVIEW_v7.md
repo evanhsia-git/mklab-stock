@@ -92,3 +92,15 @@
 ---
 
 **本文件是 Draft PR 討論基線。** 後續以 PR 討論、review threads 和同一分支的集中提交為準；不再為每次小修訂另開一份獨立設計報告。
+
+
+## 7. 使用者確認的方案 A｜識別完整性寫入政策
+
+使用者於 2026-12-07 明確確認採用方案 A：
+
+- 當日快照重複代號 → BLOCK，列出重複代號及數量。
+- 缺少、null 或空白的 sym／name → BLOCK，列出欄位與樣本列。
+- 重複檢查只針對 price_asof == trade_date 的當日快照；舊日期資料不因此誤擋。
+- 其他既有 completeness issues 不一律升級為 BLOCK；既有分類 BLOCK 與 WARNING 政策維持。
+- 不新增價格／成交量非 null 或數值範圍限制。
+- BLOCK／ERROR 仍阻止正式 stocks.json 與 history 寫入。

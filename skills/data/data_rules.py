@@ -611,8 +611,35 @@ def pre_write_check(stocks, trade_date, prev_syms=None, source_status=None):
             try:
                 completeness = snapshot_completeness(
                     valid_rows, trade_date, prev_syms=prev_syms, source_status=source_status)
-                blocks.extend({"code": "SNAPSHOT_COMPLETENESS", "message": item}
-                              for item in completeness["issues"])
+                # 方案 A：只將重複代號與缺少標的識別欄位升級為 BLOCK。
+                # 其他 completeness issues 維持原有診斷，不一律升級，避免改變既有政策。
+                fresh_rows = [row for row in valid_rows if row.get("price_asof") == trade_date]
+                identity_bad = []
+                for index, row in enumerate(valid_rows):
+                    for field in ("sym", "name"):
+                        value = row.get(field)
+                        if value is None or not str(value).strip():
+                            identity_bad.append({"index": index, "field": field,
+                                                 "sym": row.get("sym")})
+                if identity_bad:
+                    blocks.append({"code": "SNAPSHOT_IDENTITY_MISSING",
+                                   "message": f"缺少或空白 sym/name：{len(identity_bad)} 處",
+                                   "items": identity_bad[:20]})
+                seen_symbols = set()
+                duplicate_symbols = set()
+                for row in fresh_rows:
+                    symbol = row.get("sym")
+                    if symbol is None or not str(symbol).strip():
+                        continue
+                    symbol = str(symbol).strip()
+                    if symbol in seen_symbols:
+                        duplicate_symbols.add(symbol)
+                    seen_symbols.add(symbol)
+                if duplicate_symbols:
+                    symbols = sorted(duplicate_symbols)
+                    blocks.append({"code": "SNAPSHOT_DUPLICATE_SYMBOL",
+                                   "message": f"當日快照重複代號 {len(symbols)} 檔",
+                                   "count": len(symbols), "symbols": symbols[:20]})
                 blocks.extend({"code": "SNAPSHOT_CATEGORY_BLOCK", "message": item}
                               for item in completeness["blocked"])
                 warnings.extend(completeness["warnings"])
