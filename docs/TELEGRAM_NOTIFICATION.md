@@ -19,7 +19,9 @@
 
 - 核心模組 `scripts/telegram_notify.py`：純 Python 標準庫，零第三方套件
 - 測試 `tests/test_telegram.py`（合併通知與報告分派測試）：unittest＋mock，**不呼叫真實 API**
-- 獨立測試 `.github/workflows/telegram-test.yml`：workflow_dispatch 手動觸發
+- 獨立測試 `.github/workflows/telegram-test.yml`：workflow_dispatch 手動觸發，可選 dry-run／real 與 test／db-status
+- 正式通知 `.github/workflows/telegram-notify.yml`：監聽 daily-update、qa-gate、Pages workflow 完成事件，按通知分級與防濫發規則決定是否發送
+- 通知內容由 `scripts/telegram_report.py` 組裝，實際傳送統一經過 `scripts/telegram_notify.py`；每日報告、異常告警與人工測試共用同一發送核心
 - 訊息預設**純文字**（不送 parse_mode），避免 Markdown/HTML 特殊字元解析失敗
 - 已知限制：GitHub Actions 未啟動、平台故障、或 workflow 被強制取消時，
   通知**可能無法送達**；timeout 後重試在極少數情況下可能造成重複通知
@@ -65,8 +67,60 @@ repo 頁面 → **Settings → Secrets and variables → Actions → New reposit
 - 模組所有例外訊息與日誌會自動遮蔽 token/chat_id，不輸出 API URL
 - Token 不進 Artifacts、不進 Pages 部署產物、不送非官方 API
 
-## 5. 手動測試
+## 5. 手動測試與收件驗收
 
+### 5.1 從 GitHub Actions 開始
+
+1. 開啟 Repository → **Actions**。
+2. 選擇 **Telegram Notification Test**（workflow：`.github/workflows/telegram-test.yml`）。
+3. 點選 **Run workflow**，選擇以下兩個輸入，再執行。
+
+| 輸入 | 選項 | 用途 | 是否真的發送 |
+|---|---|---|---|
+| `mode` | `dry-run` | 測試訊息準備、分段與 dry-run 路徑 | 否 |
+| `mode` | `real` | 使用 GitHub Secrets 呼叫 Telegram Bot API | 是 |
+| `message` | `test` | 發送固定中文測試訊息 | 依 mode |
+| `message` | `db-status` | 讀取目前 `data/stocks.json`，產生資料庫狀態訊息 | 依 mode |
+
+**建議首次收件驗收：選 `mode=real`、`message=test`。**  
+確認手機收到固定測試訊息後，再執行 `mode=real`、`message=db-status`，驗證資料庫狀態訊息。
+
+### 5.2 四種組合的行為
+
+| mode | message | 行為 |
+|---|---|---|
+| dry-run | test | 準備固定測試訊息，執行 dry-run，不呼叫 Telegram API |
+| dry-run | db-status | 讀取股票資料並產生狀態訊息，但不發送 |
+| real | test | 真正發送一則固定測試訊息 |
+| real | db-status | 真正發送由目前資料庫產生的狀態訊息 |
+
+### 5.3 Workflow 執行順序
+
+1. 執行 `python -m unittest tests.test_telegram -v`：使用 mock 驗證程式邏輯，**不呼叫真實 Telegram API**。
+2. 準備訊息：`test` 使用固定文字；`db-status` 執行 `scripts/db_status_message.py`，讀取目前 `data/stocks.json`。
+3. 依 `mode` 執行 dry-run 或 real 發送。
+4. 輸出發送結果；real 模式會將 `FAILED` 判定為 workflow 失敗，`SKIPPED` 則明確提示 Secrets 或設定問題。
+
+### 5.4 結果判讀與收件確認
+
+| 結果 | 代表意義 | 下一步 |
+|---|---|---|
+| `SENT` | Telegram API 回覆成功，且回傳 `message_id` | 到目標 Telegram 對話確認實際收到訊息 |
+| `SKIPPED` | 通知停用、訊息為空，或缺少必要 Secrets | 檢查 `TELEGRAM_ENABLED`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID` |
+| `FAILED` | API、權限、參數或網路重試後仍失敗 | 查看該次 Actions log 的遮蔽後錯誤資訊，依 §7 排除 |
+
+**驗收標準：** Actions 顯示 `SENT` 並取得 message ID，且使用者在指定 Telegram 對話中看到測試訊息。只有 Actions 成功、沒有手機端確認時，應記錄為「API 已接受」，不要直接宣稱收件端已驗收。
+
+### 5.5 測試安全範圍
+
+- 測試 workflow 僅有 `contents: read` 權限。
+- 不執行每日資料更新、不修改股票或 ETF JSON、不觸發 Pages 部署。
+- 單元測試全程使用 mock；只有 `mode=real` 的發送步驟會呼叫 Telegram API。
+- 未設定 Secrets 時，發送模組回傳 `SKIPPED`，不會洩漏或要求將 Token 寫入程式碼。
+- `--strict` 只用於獨立測試 workflow，讓真實發送的 `FAILED` 能被 Actions 判定為失敗；正式通知仍維持失敗不阻斷主流程。
+
+
+## 6. 通知事件分類
 repo 頁面 → **Actions → Telegram Notification Test → Run workflow**
 
 - `mode: dry-run`：驗證模組邏輯與訊息分段，**不需 Secrets**、不實際發送
