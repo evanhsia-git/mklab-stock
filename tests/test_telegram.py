@@ -574,6 +574,12 @@ class 每日系統健康檢查(unittest.TestCase):
         self.assertIn("狀態：HEALTHY", msg)
         self.assertIn("最新發布：N/A", msg)
 
+
+    def test_H12_PagesAPI逾時標UNKNOWN但不影響網站健康(self):
+        msg = self._report(pages=urllib.error.URLError("timed out"))
+        self.assertIn("狀態：HEALTHY", msg)
+        self.assertIn("最新發布：UNKNOWN", msg)
+
     def test_H11_Pages未知狀態為UNKNOWN但不改網站健康(self):
         msg = self._report(pages={"status": "queued"})
         self.assertIn("狀態：HEALTHY", msg)
