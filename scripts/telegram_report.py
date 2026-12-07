@@ -18,7 +18,10 @@ daily-update / qa-gate / pages-build-deployment 三個 workflow 的完成事件�
 - 所有數值來自線上真實檔案（raw.githubusercontent）與 GitHub API
 - 取不到的欄位標 N/A / UNKNOWN / NOT_RUN，禁止猜測
 - SKIPPED/CANCELLED/UNKNOWN 一律不當作 PASS
-- 部署狀態以 Pages workflow 的實際 conclusion 為準，未查到標 UNKNOWN
+- 部署狀態兩層檢查（v1.2）：主判定＝公開網站 HEAD 可達性（零權限，
+  驗證使用者實際能否開啟網站）；補充＝官方 Pages builds API（需 pages
+  權限，查不到時僅標 N/A，不得反轉主判定——GITHUB_TOKEN 無 pages:read
+  時該 API 回 404，不得誤報為「部署不正常」）
 
 安全：
 - GITHUB_TOKEN 僅用於查詢自家 repo 的 runs/jobs/artifacts（actions: read）
@@ -43,6 +46,7 @@ from telegram_notify import send, mask_secret, load_config, Config  # noqa: E402
 REPO = "evanhsia-git/mklab-stock"
 RAW = f"https://raw.githubusercontent.com/{REPO}/main"
 API = f"https://api.github.com/repos/{REPO}"
+SITE_URL = f"https://evanhsia-git.github.io/mklab-stock/"  # 公開站點（部署主判定，零權限）
 
 MONITORED = {
     "daily-update": "daily-update",
@@ -72,6 +76,16 @@ def _get(url: str, token: str | None = None, timeout: int = 25):
 def _get_raw(path: str):
     with urllib.request.urlopen(f"{RAW}/{path}", timeout=25) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def _head_site(url: str = SITE_URL, timeout: int = 15) -> int:
+    """公開站點 HEAD 檢查（部署主判定，零權限匿名可達）。
+    回傳 HTTP status；例外向上拋出，由呼叫端分類（HTTPError=站點明確回錯、
+    其他=網路層無法確認）。"""
+    req = urllib.request.Request(url, method="HEAD",
+                                 headers={"User-Agent": "mklab-notify/1.1"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return int(resp.status)
 
 
 def _fetch_json_or_none(path: str, token: str | None = None):
@@ -135,15 +149,39 @@ def build_daily_report(run, token: str | None) -> str:
     except Exception as exc:
         qa_line = f"UNKNOWN（{mask_secret(str(exc))[:60]}）"
 
-    # Pages：官方 Pages builds API（pages-build-deployment 是 GitHub 內建 dynamic workflow，
-    # 不是 repo 檔案——以 workflows/<name>.yml 查會 404）。
-    # status：built=正常；errored/其他/查無=不正常（保守呈現，只有二值）
-    pages_line = "不正常（無法確認部署狀態）"
+    # Pages：兩層檢查（v1.2，選項 C）
+    # 1) 主判定＝公開網站 HEAD 可達性（零權限、匿名可達）——驗證使用者實際能否開啟網站
+    #    （根因：GITHUB_TOKEN 無 pages:read 時 /pages/builds/latest 回 404，
+    #      舊邏輯把「查不到」誤報為「部署不正常」——2026-12-07 每日報告實例）
+    # 2) 補充＝官方 Pages builds API（需 pages 權限）——查得到顯示 build 元資料，
+    #    查不到僅標 N/A，不得反轉主判定
+    site_ok: bool | None = None  # None=無法確認（UNKNOWN，不當 PASS 也不謊稱正常）
+    try:
+        site_ok = (_head_site() == 200)
+    except urllib.error.HTTPError as _he:
+        site_ok = False  # 網站明確回 4xx/5xx＝不可達（真實部署問題）
+        print(f"[warn] site HEAD: HTTP {_he.code}", file=sys.stderr)
+    except Exception as _ne:
+        print(f"[warn] site HEAD: {mask_secret(str(_ne))[:60]}", file=sys.stderr)  # 網路逾時等→無法確認
+
+    api_status, api_commit = None, None
     try:
         b = _get(f"{API}/pages/builds/latest", token)
-        pages_line = "正常" if (b.get("status") == "built") else "不正常"
+        api_status = b.get("status")
+        api_commit = str(b.get("commit") or "")[:7]
     except Exception as exc:
-        pages_line = f"不正常（{mask_secret(str(exc))[:60]}）"
+        print(f"[warn] pages api: {mask_secret(str(exc))[:60]}", file=sys.stderr)
+
+    if site_ok is True:
+        api_note = f"＋build {api_status}@{api_commit}" if api_status else "（build 狀態無法查詢：需 pages 權限）"
+        pages_line = f"正常（網站可達{('；' + api_note[1:]) if api_status else ''}）"
+        publish_line = f"正常（網站可達{'；build ' + str(api_status) if api_status else '；build 狀態 N/A（需 pages 權限）'}）"
+    elif site_ok is False:
+        pages_line = "不正常（網站不可達）"
+        publish_line = "不正常（網站不可達）"
+    else:
+        pages_line = "UNKNOWN（網站可達性無法確認）"
+        publish_line = "UNKNOWN（網站可達性無法確認）"
 
     # 容量：線上檔案的實際位元組（HEAD Content-Length）
     def _size(path):
@@ -202,7 +240,7 @@ def build_daily_report(run, token: str | None) -> str:
         "",
         "【部署狀態】",
         f"GitHub Pages：{pages_line}",
-        f"發布結果：{pages_line}",
+        f"發布結果：{publish_line}",
         f"LKG 狀態：未啟用（依專案規劃，P3 保留介面）",
         "",
         "【相關連結】",

@@ -385,7 +385,8 @@ class 分派規則(unittest.TestCase):
 class 資料誠信(unittest.TestCase):
     def test_11_線上資料取不到時標NA而非猜測(self):
         with mock.patch.object(tr, "_fetch_json_or_none", return_value=None), \
-             mock.patch.object(tr, "_get", return_value={"workflow_runs": []}):
+             mock.patch.object(tr, "_get", return_value={"workflow_runs": []}), \
+             mock.patch.object(tr, "_head_site", return_value=200):
             msg = tr.build_daily_report(dict(RUN), None)
         self.assertIn("N/A", msg)
         self.assertIn("UNKNOWN", msg)
@@ -394,6 +395,75 @@ class 資料誠信(unittest.TestCase):
     def test_12_錯誤訊息遮蔽token(self):
         masked = tr.mask_secret("artifact 下載失敗 Bearer github_pat_ABCDEF1234567890xyz")
         self.assertNotIn("github_pat_ABCDEF1234567890xyz", masked)
+
+
+class 部署狀態檢查(unittest.TestCase):
+    """v1.2 兩層檢查（fix/pages-report-404）：
+    主判定＝公開網站 HEAD 可達性（零權限）；補充＝Pages builds API（無權限不反轉主判定）。
+    根因回歸：GITHUB_TOKEN 無 pages:read 時 /pages/builds/latest 回 404，
+    舊邏輯誤報「部署不正常（HTTP Error 404）」——2026-12-07 每日報告實例。"""
+
+    def setUp(self):
+        self.token = "github_pat_test"
+
+    def _build(self, site, api):
+        """site: int（HEAD 回傳值）或例外；api: Pages API 回傳值或例外。"""
+        site_ctx = (mock.patch.object(tr, "_head_site", side_effect=site)
+                    if isinstance(site, Exception)
+                    else mock.patch.object(tr, "_head_site", return_value=site))
+        api_ctx = (mock.patch.object(tr, "_get", side_effect=api)
+                   if isinstance(api, Exception)
+                   else mock.patch.object(tr, "_get", return_value=api))
+        with site_ctx, api_ctx, \
+             mock.patch.object(tr, "_fetch_json_or_none", return_value=None):
+            return tr.build_daily_report(dict(RUN), self.token)
+
+    def test_D1_網站可達且API_built_顯示build元資料(self):
+        msg = self._build(200, {"status": "built", "commit": "efce0fd8a94ac137d4c596705601080d5540b0f4"})
+        self.assertIn("GitHub Pages：正常（網站可達；build built@efce0fd）", msg)
+        self.assertIn("發布結果：正常（網站可達；build built）", msg)
+
+    def test_D2_核心回歸_網站可達但API_404_不得誤報不正常(self):
+        # 無 pages 權限→API 404；主判定（網站 200）不得被反轉
+        err = urllib.error.HTTPError("pages api", 404, "Not Found", {}, io.BytesIO(b"{}"))
+        msg = self._build(200, err)
+        self.assertIn("GitHub Pages：正常", msg)
+        self.assertNotIn("不正常", msg)
+        self.assertIn("build 狀態 N/A", msg, "API 查不到應標 N/A 而非部署失敗")
+
+    def test_D3_網站404_如實回報不正常(self):
+        err = urllib.error.HTTPError("site", 404, "Not Found", {}, io.BytesIO(b""))
+        msg = self._build(err, {"status": "built", "commit": "efce0fd8"})
+        self.assertIn("不正常（網站不可達）", msg)
+
+    def test_D4_網路逾時_標UNKNOWN不謊稱正常(self):
+        msg = self._build(urllib.error.URLError("timed out"), {"status": "built", "commit": "efce0fd8"})
+        self.assertIn("UNKNOWN（網站可達性無法確認）", msg)
+        self.assertNotIn("正常", msg.split("UNKNOWN")[0])
+
+    def test_D5_兩行語義分離_不再是同一變數複寫(self):
+        msg = self._build(200, {"status": "built", "commit": "efce0fd8a94ac137d4c596705601080d5540b0f4"})
+        gh_line = [l for l in msg.split("\n") if l.startswith("GitHub Pages：")][0]
+        pub_line = [l for l in msg.split("\n") if l.startswith("發布結果：")][0]
+        self.assertTrue(gh_line.startswith("GitHub Pages：正常"))
+        self.assertTrue(pub_line.startswith("發布結果：正常"))
+        self.assertNotEqual(gh_line, pub_line, "兩行各自語義，不得複寫同一變數")
+
+    def test_D6_無token情境_網站主判定仍有效(self):
+        # token=None（本機無憑證）＋API 404：網站可達→正常，不得因憑證缺失誤報
+        err = urllib.error.HTTPError("pages api", 404, "Not Found", {}, io.BytesIO(b"{}"))
+        site_ctx = mock.patch.object(tr, "_head_site", return_value=200)
+        api_ctx = mock.patch.object(tr, "_get", side_effect=err)
+        with site_ctx, api_ctx, \
+             mock.patch.object(tr, "_fetch_json_or_none", return_value=None):
+            msg = tr.build_daily_report(dict(RUN), None)
+        self.assertIn("GitHub Pages：正常", msg)
+        self.assertNotIn("不正常", msg)
+
+    def test_D7_網站5xx_視為不正常_真實部署問題(self):
+        err = urllib.error.HTTPError("site", 503, "Service Unavailable", {}, io.BytesIO(b""))
+        msg = self._build(err, {"status": "built", "commit": "efce0fd8"})
+        self.assertIn("不正常", msg)
 
 
 if __name__ == "__main__":
