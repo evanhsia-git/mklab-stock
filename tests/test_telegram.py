@@ -584,7 +584,7 @@ class 每日系統健康檢查(unittest.TestCase):
         docs["data/manifest.json"] = {"markets": {"prices": {"tw": [], "us": {}}}}
         msg = self._report(documents=docs)
         self.assertIn("狀態：DEGRADED", msg)
-        self.assertIn("Manifest 結構錯誤", msg)
+        self.assertIn("TW 歷史索引缺失", msg)
 
     def test_H12_PagesAPI逾時標UNKNOWN但不影響網站健康(self):
         msg = self._report(pages=urllib.error.URLError("timed out"))
