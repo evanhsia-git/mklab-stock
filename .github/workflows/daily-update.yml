@@ -56,7 +56,6 @@ on:
 permissions:
   contents: write
   actions: write
-  pages: read  # telegram_report 每日報告查 /pages/builds/latest（無此權限 GitHub 回 404，誤報部署不正常）
 
 # Workflow 層併發保護（審核規範七：未完成排隊/重試/一致性測試前，不得解除既有保護）
 concurrency:
