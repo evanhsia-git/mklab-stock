@@ -389,7 +389,8 @@ class 資料誠信(unittest.TestCase):
              mock.patch.object(tr, "_head_site", return_value=200):
             msg = tr.build_daily_report(dict(RUN), None)
         self.assertIn("N/A", msg)
-        self.assertIn("UNKNOWN", msg)
+        self.assertIn("DEGRADED", msg)
+        self.assertIn("未取得", msg)
         self.assertIn("LKG 狀態：未啟用", msg)  # 不得宣稱 LKG 可用
 
     def test_12_錯誤訊息遮蔽token(self):
@@ -429,7 +430,7 @@ class 部署狀態檢查(unittest.TestCase):
         msg = self._build(200, err)
         self.assertIn("GitHub Pages：正常", msg)
         self.assertNotIn("不正常", msg)
-        self.assertIn("build 狀態 N/A", msg, "API 查不到應標 N/A 而非部署失敗")
+        self.assertIn("最新發布：N/A", msg, "API 查不到應標 N/A 而非部署失敗")
 
     def test_D3_網站404_如實回報不正常(self):
         err = urllib.error.HTTPError("site", 404, "Not Found", {}, io.BytesIO(b""))
@@ -444,9 +445,9 @@ class 部署狀態檢查(unittest.TestCase):
     def test_D5_兩行語義分離_不再是同一變數複寫(self):
         msg = self._build(200, {"status": "built", "commit": "efce0fd8a94ac137d4c596705601080d5540b0f4"})
         gh_line = [l for l in msg.split("\n") if l.startswith("GitHub Pages：")][0]
-        pub_line = [l for l in msg.split("\n") if l.startswith("發布結果：")][0]
+        pub_line = [l for l in msg.split("\n") if l.startswith("最新發布：")][0]
         self.assertTrue(gh_line.startswith("GitHub Pages：正常"))
-        self.assertTrue(pub_line.startswith("發布結果：正常"))
+        self.assertTrue(pub_line.startswith("最新發布：成功"))
         self.assertNotEqual(gh_line, pub_line, "兩行各自語義，不得複寫同一變數")
 
     def test_D6_無token情境_網站主判定仍有效(self):
@@ -464,6 +465,119 @@ class 部署狀態檢查(unittest.TestCase):
         err = urllib.error.HTTPError("site", 503, "Service Unavailable", {}, io.BytesIO(b""))
         msg = self._build(err, {"status": "built", "commit": "efce0fd8"})
         self.assertIn("不正常", msg)
+
+
+
+class 每日系統健康檢查(unittest.TestCase):
+    """首頁、核心資源、核心 JSON、QA 與 Pages build 各自獨立判定。"""
+
+    def _documents(self):
+        return {
+            "data/stocks.json": {"meta": {"as_of": "2026-12-04", "count": 2}, "stocks": [{"sym": "2330"}]},
+            "data/us/us-stocks.json": {"meta": {"as_of": "2026-12-04", "count": 2}, "stocks": [{"sym": "AAPL"}]},
+            "data/etf-meta.json": {"meta": {"as_of": "2026-12-07", "count": 1}, "etfs": [{"sym": "0050", "market": "TWSE"}]},
+            "data/us/us-etfs.json": {"meta": {"as_of": "2026-12-05", "count": 1}, "etfs": [{"sym": "VTI"}]},
+            "data/indices.json": {"meta": {"as_of": "2026-12-05"}, "indices": [{"yf": "^TWII"}]},
+            "data/manifest.json": {"markets": {"prices": {
+                "tw": {"2026.json": {"path": "data/prices/tw/2026.json", "records": 10, "symbols": 2, "date_from": "2026-01-01", "date_to": "2026-12-04"}},
+                "us": {"2026.json": {"path": "data/prices/us/2026.json", "records": 20, "symbols": 3, "date_from": "2026-01-02", "date_to": "2026-12-03"}}
+            }}},
+            "data/fetch-log.json": {"details": {}, "written": 2, "error": None},
+        }
+
+    def _report(self, asset_probe=None, documents=None, qa="success", pages=None):
+        docs = documents or self._documents()
+
+        def fetch(path, token=None):
+            return docs.get(path)
+
+        def probe(url=None, timeout=15):
+            return asset_probe(url) if asset_probe else 200
+
+        def api(url, token=None, timeout=25):
+            if "/qa-gate.yml/" in url:
+                return {"workflow_runs": [{"conclusion": qa}]}
+            if "/pages/builds/latest" in url:
+                if isinstance(pages, Exception):
+                    raise pages
+                return pages if pages is not None else {"status": "built", "commit": "abcdef123456"}
+            return {}
+
+        with mock.patch.object(tr, "_fetch_json_or_none", side_effect=fetch), \
+             mock.patch.object(tr, "_head_site", side_effect=probe), \
+             mock.patch.object(tr, "_get", side_effect=api), \
+             mock.patch.object(tr.urllib.request, "urlopen", side_effect=OSError("offline")):
+            return tr.build_daily_report(dict(RUN), "test-token")
+
+    def test_H1_完整健康資料與QA成功才是HEALTHY(self):
+        msg = self._report()
+        self.assertIn("狀態：HEALTHY", msg)
+        self.assertIn("核心資源：PASS", msg)
+        self.assertIn("核心資料 JSON：PASS", msg)
+
+    def test_H2_首頁200但核心JS失敗為DEGRADED(self):
+        def probe(url):
+            if url and url.endswith("assets/js/mklab-core.js"):
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO(b""))
+            return 200
+        msg = self._report(asset_probe=probe)
+        self.assertIn("狀態：DEGRADED", msg)
+        self.assertIn("assets/js/mklab-core.js", msg)
+
+    def test_H3_核心JSON缺必要欄位為DEGRADED(self):
+        docs = self._documents()
+        docs["data/us/us-etfs.json"] = {"meta": {"as_of": "2026-12-05"}, "funds": []}
+        msg = self._report(documents=docs)
+        self.assertIn("狀態：DEGRADED", msg)
+        self.assertIn("us-etfs.json", msg)
+
+    def test_H4_首頁明確不可達為DOWN(self):
+        def probe(url):
+            raise urllib.error.HTTPError(url or tr.SITE_URL, 503, "Unavailable", {}, io.BytesIO(b""))
+        msg = self._report(asset_probe=probe)
+        self.assertIn("狀態：DOWN", msg)
+
+    def test_H5_首頁逾時為UNKNOWN(self):
+        def probe(url):
+            raise urllib.error.URLError("timed out")
+        msg = self._report(asset_probe=probe)
+        self.assertIn("狀態：UNKNOWN", msg)
+
+    def test_H6_QA失敗不得標HEALTHY(self):
+        msg = self._report(qa="failure")
+        self.assertIn("狀態：DEGRADED", msg)
+        self.assertIn("執行結果：FAIL", msg)
+
+    def test_H7_QA未執行不得標HEALTHY(self):
+        msg = self._report(qa="skipped")
+        self.assertIn("狀態：UNKNOWN", msg)
+        self.assertIn("NOT_RUN", msg)
+
+    def test_H8_日期讀取正確且歷史來自Manifest(self):
+        msg = self._report()
+        self.assertIn("美股：2026-12-04", msg)
+        self.assertIn("美股 ETF：2026-12-05", msg)
+        self.assertIn("台股 ETF：2026-12-07", msg)
+        self.assertIn("TW：2026-01-01～2026-12-04", msg)
+        self.assertIn("US：2026-01-02～2026-12-03", msg)
+        self.assertNotIn("歷史行情：未取得", msg)
+
+    def test_H9_PagesErrored只影響發布結果不反轉網站健康(self):
+        msg = self._report(pages={"status": "errored", "commit": "deadbeef"})
+        self.assertIn("狀態：HEALTHY", msg)
+        self.assertIn("GitHub Pages：正常（首頁可達）", msg)
+        self.assertIn("最新發布：失敗", msg)
+
+    def test_H10_PagesAPI403或404為N_A(self):
+        err = urllib.error.HTTPError("pages", 403, "Forbidden", {}, io.BytesIO(b""))
+        msg = self._report(pages=err)
+        self.assertIn("狀態：HEALTHY", msg)
+        self.assertIn("最新發布：N/A", msg)
+
+    def test_H11_Pages未知狀態為UNKNOWN但不改網站健康(self):
+        msg = self._report(pages={"status": "queued"})
+        self.assertIn("狀態：HEALTHY", msg)
+        self.assertIn("最新發布：UNKNOWN", msg)
 
 
 if __name__ == "__main__":
