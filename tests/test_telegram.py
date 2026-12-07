@@ -325,7 +325,8 @@ class 分派規則(unittest.TestCase):
         self.assertEqual(msg, "")
 
     def test_02b_獨立health_check發送每日報告(self):
-        notify, msg = tr.decide_and_build("health-check", "success", dict(RUN), self.token)
+        with mock.patch.object(tr, "build_daily_report", return_value="每日系統健康報告"):
+            notify, msg = tr.decide_and_build("health-check", "success", dict(RUN), self.token)
         self.assertTrue(notify)
         self.assertIn("每日系統健康報告", msg)
 
