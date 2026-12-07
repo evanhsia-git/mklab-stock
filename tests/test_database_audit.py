@@ -183,8 +183,13 @@ def run():
         source_status={"TWSE": True, "TPEX": empty_carry["ok"]})
     check("TPEX 整合：來源失敗且無前次資料，保留 WARNING 並可 PASS",
           tpex_gate["verdict"] == "PASS" and bool(tpex_gate["warnings"]))
+    # 使用符合正式快照 REQUIRED schema 的前次 TPEX row；不能用只有識別欄位的 mk()，
+    # 否則測到的是 REQUIRED 欄位 BLOCK，而非 stale carry 是否誤擋上市資料。
+    previous_tpex_etf = mk("0050", "元大台灣50", src="TPEX", st="etf", date="2026-11-26")
+    previous_tpex_etf.update({"price": 100.0, "open": 99.0, "high": 101.0,
+                              "low": 98.0, "volume": 1000.0})
     tpex_carried = data_rules.protect_existing(
-        [], [mk("0050", "元大台灣50", src="TPEX", st="etf")], False, reason="fixture")
+        [], [previous_tpex_etf], False, reason="fixture")
     tpex_rows = [s for s in good if s["source"] == "TWSE"] + tpex_carried["carry_rows"]
     tpex_carry_gate = data_rules.pre_write_check(
         tpex_rows, "2026-11-27",
