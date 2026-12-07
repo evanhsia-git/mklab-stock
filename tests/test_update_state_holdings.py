@@ -17,6 +17,35 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 
+class TestDailyMarketDueGate(unittest.TestCase):
+    def test_same_day_success_does_not_hide_stale_market_data(self):
+        now = mod.datetime(2026, 12, 7, 23, 23, tzinfo=mod._TPEI)
+        state = {"tw-stock-daily": {
+            "status": "succeeded",
+            "last_success": "2026-12-07T17:30:00+08:00",
+            "data_as_of": "2026-12-04",
+        }}
+        with patch.object(mod, "_today", return_value="2026-12-07"), \\
+             patch.object(mod, "_now", return_value=now), \\
+             patch.object(mod, "_read_meta_date", return_value="2026-12-04"):
+            due, reason = mod.check_due("tw-stock-daily", state)
+        self.assertTrue(due)
+        self.assertIn("2026-12-07", reason)
+
+    def test_fresh_market_data_is_not_due_even_if_last_success_is_old(self):
+        now = mod.datetime(2026, 12, 7, 23, 23, tzinfo=mod._TPEI)
+        state = {"tw-stock-daily": {
+            "status": "failed",
+            "last_success": "2026-12-04T17:30:00+08:00",
+        }}
+        with patch.object(mod, "_today", return_value="2026-12-07"), \\
+             patch.object(mod, "_now", return_value=now), \\
+             patch.object(mod, "_read_meta_date", return_value="2026-12-07"):
+            due, reason = mod.check_due("tw-stock-daily", state)
+        self.assertFalse(due)
+        self.assertIn("最近交易日", reason)
+
+
 class TestActiveSourceRetry(unittest.TestCase):
     def test_legacy_success_is_rechecked_then_only_failed_symbols_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
