@@ -10,6 +10,8 @@ name: telegram-notify
 #   （其他班 run 靜默／qa-gate 與 pages 成功靜默／失敗彙整一則／無每檔股票通知）
 
 on:
+  schedule:
+    - cron: "30 15 * * *"  # 台北每日 23:30：獨立健康巡檢，避免 daily-update 漏跑時整晚無報告
   workflow_run:
     workflows:
       - "daily-update"
@@ -28,13 +30,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      WF_RUN_NAME: ${{ github.event.workflow_run.name }}
-      WF_RUN_ID: ${{ github.event.workflow_run.id }}
-      WF_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-      WF_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-      WF_RUN_URL: ${{ github.event.workflow_run.html_url }}
-      WF_RUN_STARTED_AT: ${{ github.event.workflow_run.run_started_at }}
-      WF_RUN_UPDATED_AT: ${{ github.event.workflow_run.updated_at }}
+      WF_RUN_NAME: ${{ github.event_name == 'schedule' && 'health-check' || github.event.workflow_run.name }}
+      WF_RUN_ID: ${{ github.event.workflow_run.id || github.run_id }}
+      WF_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }}
+      WF_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      WF_RUN_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+      WF_RUN_STARTED_AT: ${{ github.event.workflow_run.run_started_at || '' }}
+      WF_RUN_UPDATED_AT: ${{ github.event.workflow_run.updated_at || '' }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:

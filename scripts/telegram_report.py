@@ -52,6 +52,7 @@ MONITORED = {
     "daily-update": "daily-update",
     "qa-gate": "qa-gate",
     "pages build and deployment": "pages",
+    "health-check": "health-check",
 }
 
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
@@ -185,8 +186,20 @@ def _core_json_problems(documents: dict) -> list[str]:
     return problems
 
 
-def build_daily_report(run, token: str | None) -> str:
+def _expected_tw_trade_date(now: dt.datetime) -> str:
+    """估算最近應有台股收盤日期；零依賴版本不含國定休市日曆。"""
+    local = now.astimezone(TAIPEI)
+    day = local.date()
+    if local.time() < dt.time(13, 30):
+        day -= dt.timedelta(days=1)
+    while day.weekday() >= 5:
+        day -= dt.timedelta(days=1)
+    return day.isoformat()
+
+
+def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -> str:
     """每日系統健康報告：服務、資料、QA、部署維運分層；缺資料不猜測。"""
+    now = now or dt.datetime.now(TAIPEI)
     stocks = _fetch_json_or_none("data/stocks.json") or {}
     us = _fetch_json_or_none("data/us/us-stocks.json") or {}
     flog = _fetch_json_or_none("data/fetch-log.json") or {}
@@ -202,6 +215,19 @@ def build_daily_report(run, token: str | None) -> str:
     smeta, umeta = _meta(stocks), _meta(us)
     emeta, usetf_meta = _meta(emeta_doc), _meta(usetf)
     idx_meta = _meta(idxdoc)
+
+    # 行情新鮮度獨立於 JSON 結構與 QA PASS；不得只因網站/QA 正常就回報 HEALTHY。
+    tw_expected = _expected_tw_trade_date(now)
+    tw_actual = smeta.get("as_of")
+    tw_stale = isinstance(tw_actual, str) and len(tw_actual) >= 10 and tw_actual[:10] < tw_expected
+    tw_freshness_unknown = not isinstance(tw_actual, str) or len(tw_actual) < 10
+    if tw_stale:
+        tw_freshness_line = (f"STALE（資料 {tw_actual[:10]} < 應有收盤日 {tw_expected}；"
+                             "估算未納入國定休市日，請核對交易所行事曆）")
+    elif tw_freshness_unknown:
+        tw_freshness_line = f"UNKNOWN（無有效 as_of；預期至少 {tw_expected}）"
+    else:
+        tw_freshness_line = f"FRESH（{tw_actual[:10]}，應有收盤日 {tw_expected}）"
     det = flog.get("details") if isinstance(flog, dict) else {}
     det = det if isinstance(det, dict) else {}
 
@@ -299,9 +325,9 @@ def build_daily_report(run, token: str | None) -> str:
         overall = "DOWN"
     elif site_state == "UNKNOWN":
         overall = "UNKNOWN"
-    elif asset_failures or json_problems or qa_line in ("FAIL", "CANCELLED"):
+    elif asset_failures or json_problems or tw_stale or qa_line in ("FAIL", "CANCELLED"):
         overall = "DEGRADED"
-    elif asset_unknown or qa_line != "PASS":
+    elif asset_unknown or tw_freshness_unknown or qa_line != "PASS":
         overall = "UNKNOWN"
     else:
         overall = "HEALTHY"
@@ -330,7 +356,7 @@ def build_daily_report(run, token: str | None) -> str:
     lines = [
         "【MKLAB-STOCK 每日系統健康報告】",
         "",
-        f"日期：{dt.datetime.now(TAIPEI).strftime('%Y-%m-%d')}",
+        f"日期：{now.strftime('%Y-%m-%d')}",
         f"執行時間：{_fmt_dt(run.get('run_started_at'))}",
         f"總耗時：{_duration(run.get('run_started_at'), run.get('updated_at'))}",
         "",
@@ -342,6 +368,7 @@ def build_daily_report(run, token: str | None) -> str:
         "",
         "【資料更新】",
         f"台股：{smeta.get('as_of', '未取得')}（{smeta.get('count', '未取得')} 檔）",
+        f"台股行情新鮮度：{tw_freshness_line}",
         f"美股：{umeta.get('as_of', '未取得')}（{umeta.get('count', '未取得')} 檔）",
         f"台股 ETF：{emeta.get('as_of', '未取得')}（上市 {emarkets.get('TWSE', 0)}／上櫃 {emarkets.get('TPEx', 0)} 檔）",
         f"美股 ETF：{usetf_meta.get('as_of', '未取得')}（{usetf_meta.get('count', '未取得')} 檔）",
@@ -550,6 +577,8 @@ def _has_pending_retry(run: dict, token: str | None) -> bool:
 def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
     """回傳 (要通知?, 訊息)。success 的 qa-gate/pages 靜默（防濫發）。"""
     key = MONITORED.get(name)
+    if key == "health-check":
+        return True, build_daily_report(run, token)
     if key == "daily-update":
         if conclusion in ("failure", "cancelled"):
             # 兩段式重試感知（2026-12-03，Ivan 反映「actions 還沒全跑完成就先收到失敗訊息」）：
@@ -564,12 +593,10 @@ def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
                 return False, ""
             return True, build_failure_summary(run, token)
         if conclusion == "success":
-            # workflow_dispatch 的非執行群組會 skipped；workflow 整體仍可能 success。
-            # 只有至少一個真正的資料群組 job 成功，才發每日系統報告。
-            if not _has_successful_data_job(run, token):
-                print("[skip] daily-update 成功但沒有資料群組 job 成功——其他班次／空跑，靜默")
-                return False, ""
-            return True, build_daily_report(run, token)
+            # 每日健康報告改由獨立 23:30 health-check 發送，避免早班/延遲 run
+            # 在收盤前產生過早快照，或整個 daily-update 漏跑時沒有健康報告。
+            print("[skip] daily-update success：每日彙總改由 nightly health-check 發送")
+            return False, ""
         return False, ""
     if key == "qa-gate":
         # cancelled 通常是同 PR 新 commit 觸發 cancel-in-progress=true 的正常淘汰，
@@ -601,6 +628,10 @@ def main() -> int:
         "updated_at": os.environ.get("WF_RUN_UPDATED_AT", ""),
     }
     token = os.environ.get("GITHUB_TOKEN") or None
+    if name == "health-check":
+        started = dt.datetime.now(TAIPEI).isoformat(timespec="seconds")
+        run["run_started_at"] = started
+        run["updated_at"] = started
     if name not in MONITORED:
         print(f"[skip] 未監聽的 workflow: {name}")
         return 0
