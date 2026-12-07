@@ -14,6 +14,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 from fetch_data import snapshot_completeness  # noqa: E402
+import data_rules  # noqa: E402
 
 RESULTS = []
 
@@ -98,6 +99,39 @@ def run():
     bm = base_market()
     r = snapshot_completeness(bm + [dict(bm[0])], "2026-11-27")
     check("情境9: 重複代號 → issues 記錄", any("重複" in i for i in r["issues"]))
+
+    # ── 2b. Phase 2 Batch 1：寫入前 fail-closed 契約 ──
+    good = base_market()
+    for row in good:
+        row.update({"price": 10.0, "open": 10.0, "high": 10.0, "low": 10.0, "volume": 1000.0})
+    gate = data_rules.pre_write_check(good, "2026-11-27",
+                                      source_status={"TWSE": True, "TPEX": True})
+    check("pre-write：完整快照 PASS", gate["ok"] and gate["verdict"] == "PASS")
+    missing_required = [dict(good[0])]
+    missing_required[0].pop("volume")
+    gate = data_rules.pre_write_check(missing_required, "2026-11-27",
+                                      source_status={"TWSE": True, "TPEX": True})
+    check("pre-write：缺 REQUIRED 欄位為 BLOCK", gate["verdict"] == "BLOCK"
+          and any(x["code"] == "SNAPSHOT_REQUIRED_MISSING" for x in gate["blocks"]))
+    gate = data_rules.pre_write_check({"stocks": good}, "2026-11-27")
+    check("pre-write：根節點型別錯誤為 ERROR", gate["verdict"] == "ERROR")
+    mixed_rows = [dict(good[0]), {k: v for k, v in good[1].items() if k != "volume"}, "bad-row"]
+    gate = data_rules.pre_write_check(mixed_rows, "2026-11-27")
+    check("pre-write：row 非 dict 為 ERROR", gate["verdict"] == "ERROR")
+    check("pre-write：ERROR 與 BLOCK 診斷同時保留", gate["verdict"] == "ERROR"
+          and gate["errors"] and gate["blocks"])
+    carried = data_rules.protect_existing([], [mk("0050", "元大台灣50", src="TPEX", st="etf")],
+                                           False, reason="fixture")
+    check("TPEX protect：失敗且有前次資料時 stale carry", not carried["ok"]
+          and carried["carry_prev"] and carried["carry_rows"][0]["quality"] == "stale")
+    empty_carry = data_rules.protect_existing([], [], False, reason="fixture")
+    check("TPEX protect：失敗且無前次資料不新增阻擋狀態", not empty_carry["ok"]
+          and not empty_carry["carry_prev"] and empty_carry["carry_rows"] == [])
+    tpex_warning = snapshot_completeness([s for s in good if s["source"] == "TWSE"],
+                                         "2026-11-27",
+                                         source_status={"TWSE": True, "TPEX": empty_carry["ok"]})
+    check("TPEX 無前次資料：沿用既有 completeness WARNING、不新增 BLOCK",
+          not tpex_warning["blocked"] and bool(tpex_warning["warnings"]))
 
     # ── 3. stale 降級端到端（真跑 update_state.py）──
     with tempfile.TemporaryDirectory() as tmp:

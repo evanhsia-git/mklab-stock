@@ -463,60 +463,9 @@ def _strip_nulls(obj):
 
 
 def snapshot_completeness(stocks, trade_date, prev_syms=None, source_status=None):
-    """快照完整性多層驗證（2026-11-28 Phase 7A.2 稽核強化）。
-
-    回傳 dict: {ok, blocked, warnings, categories, issues}
-    - categories: 上市個股/上市ETF/上櫃ETF/上櫃個股 筆數（本站設計只收前三類＋上櫃個股不收）
-    - blocked: 不得寫入快照的原因（整類缺失／來源全失敗／資料日期錯誤）
-    - warnings: 部分缺失警告（不阻擋，記錄供稽核）
-    - prev_syms: 前日快照代號集合（比對 missing/extra，僅供警告——標的池有成長/下市屬正常）
-    - source_status: {'TWSE': bool, 'TPEX': bool} 來源成功與否（TPEX 失敗走沿用機制，不阻擋）
-    """
-    cats = {"上市個股": 0, "上市ETF": 0, "上櫃ETF": 0, "上櫃個股": 0}
-    issues = []
-    fresh = [s for s in stocks if s.get("price_asof") == trade_date]
-    for s in fresh:
-        key = ("上市" if s.get("source") == "TWSE" else "上櫃") + (
-            "ETF" if s.get("security_type") in ("etf", "unverified") else "個股")
-        if key in cats:
-            cats[key] += 1
-    # 1) 資料日期正確性：當日價格的標的必須存在
-    if not fresh:
-        issues.append(f"無任何 price_asof={trade_date} 的記錄（資料日期錯誤或全部沿用舊資料）")
-    # 2) 重複/無效紀錄
-    syms = [s.get("sym") for s in fresh]
-    dups = len(syms) - len(set(syms))
-    if dups:
-        issues.append(f"重複代號 {dups} 筆")
-    invalid = sum(1 for s in fresh if s.get("sym") is None or s.get("name") is None)
-    if invalid:
-        issues.append(f"無效紀錄（缺 sym/name）{invalid} 筆")
-    # 3) 來源狀態
-    source_status = source_status or {}
-    if source_status.get("TWSE") is False:
-        issues.append("TWSE 來源失敗（主源）")
-    # 4) 分類別阻擋/警告
-    blocked = []
-    warnings = []
-    if cats["上市個股"] == 0:
-        blocked.append("上市個股")
-    if cats["上市ETF"] == 0:
-        blocked.append("上市ETF")
-    if cats["上櫃ETF"] == 0:
-        warnings.append("上櫃ETF 為 0（沿用機制或來源特性，標記 PARTIAL 不阻擋）")
-    # 5) 代號集合差異（輔助警告，不作為通過/阻擋條件——標的池有成長/下市屬正常）
-    if prev_syms:
-        cur = set(syms)
-        gone = prev_syms - cur
-        added = cur - prev_syms
-        if len(gone) > max(20, len(prev_syms) * 0.05):
-            warnings.append(f"較前日減少 {len(gone)} 檔（例 {sorted(gone)[:5]}）——確認為下市/停牌或來源缺失")
-        if len(added) > max(20, len(prev_syms) * 0.05):
-            warnings.append(f"較前日新增 {len(added)} 檔（例 {sorted(added)[:5]}）——新上市或母體擴充")
-    ok = not blocked and not issues
-    return {"ok": ok, "blocked": blocked, "warnings": warnings,
-            "categories": cats, "issues": issues,
-            "verification_status": "COMPLETE" if ok and not warnings else ("PARTIAL" if ok else "INCOMPLETE")}
+    """相容匯出：實際規則集中於 data_rules.snapshot_completeness。"""
+    return data_rules.snapshot_completeness(
+        stocks, trade_date, prev_syms=prev_syms, source_status=source_status)
 
 
 def _strip_row_nulls(rows):
@@ -996,14 +945,15 @@ def run_daily():
                  and classify_security(v.get("sym", ""), etf_ref) in TPEX_KEEP_TYPES]
     tpex_ok = (len(tpex_raw) >= TPEX_MIN_RAW and len(tpex_stocks) > 0
                and (not prev_tpex or len(tpex_stocks) >= 0.8 * len(prev_tpex)))
-    if not tpex_ok:
-        LOG.warn(f"TPEX 資料不完整（原始 {len(tpex_raw)} 筆，本次 {len(tpex_stocks)} 筆，前次 {len(prev_tpex)} 筆），沿用前次上櫃資料並標記 stale")
-        tpex_stocks = []
-        for v in prev_tpex:
-            c = dict(v)
-            c["quality"] = "stale"
-            c["_est_mc"] = est_mc({"price": c.get("price"), "volume": c.get("volume"), "market_cap": c.get("market_cap")})
-            tpex_stocks.append(c)
+    _tpex_reason = (f"原始 {len(tpex_raw)} 筆，本次 {len(tpex_stocks)} 筆，前次 {len(prev_tpex)} 筆")
+    protect_result = data_rules.protect_existing(
+        tpex_stocks, prev_tpex, tpex_ok, reason=_tpex_reason)
+    if not protect_result["ok"]:
+        LOG.warn(f"TPEX 資料不完整（{_tpex_reason}），沿用前次上櫃資料並標記 stale")
+        tpex_stocks = protect_result["carry_rows"]
+        for _row in tpex_stocks:
+            _row["_est_mc"] = est_mc({"price": _row.get("price"), "volume": _row.get("volume"),
+                                      "market_cap": _row.get("market_cap")})
         LOG.stats["details"]["tpex_stale_carry"] = len(tpex_stocks)
 
     # 合併：每筆類型依官方 ETF 清單統一判定（security_type 為唯一來源）
@@ -1118,19 +1068,6 @@ def run_daily():
         _pa[_k] = _pa.get(_k, 0) + 1
     meta["price_asof_counts"] = _pa
 
-    _prev_asof = None
-    try:
-        _prev_asof = str(json.load(open(os.path.join(OUT, "stocks.json"), encoding="utf-8")).get("meta", {}).get("as_of") or "")[:10]
-    except Exception:
-        pass
-    if _prev_asof and _prev_asof > str(trade_date)[:10]:
-        LOG.warn(f"既有 stocks.json 日期 {_prev_asof} 比本次資料 {trade_date} 新，不以舊資料覆蓋")
-    else:
-        with open(os.path.join(OUT, "stocks.json"), "w", encoding="utf-8") as f:
-            json.dump({"meta": _sanitize_nan(meta),
-                       "stocks": _strip_row_nulls(_sanitize_nan(stocks))}, f,
-                      ensure_ascii=False, separators=(",", ":"))
-
     # 當日 history 切片（收盤價 + PE/PB/殖利率）
     # 只納入價格日期等於快照日期的記錄：一份 dated snapshot 不可以混進別天的價格。
     # TPEX 常領先 TWSE 一天以上，混入會讓回測/指標/前端讀到錯日期的收盤。
@@ -1156,13 +1093,41 @@ def run_daily():
                 break
     except Exception:
         _prev_syms = None
-    _comp = snapshot_completeness(stocks, trade_date, prev_syms=_prev_syms)
+    _source_status = {"TWSE": True, "TPEX": protect_result["ok"]}
+    _precheck = data_rules.pre_write_check(
+        stocks, trade_date, prev_syms=_prev_syms, source_status=_source_status)
+    _comp = _precheck["completeness"] or {
+        "categories": {}, "verification_status": _precheck["verdict"],
+        "blocked": [item["message"] for item in _precheck["blocks"]],
+        "warnings": _precheck["warnings"], "issues": []}
     LOG.stats["details"]["snapshot_categories"] = _comp["categories"]
-    LOG.stats["details"]["snapshot_verification"] = _comp["verification_status"]
-    for _w in _comp["warnings"]:
+    LOG.stats["details"]["snapshot_verification"] = _precheck["verdict"]
+    LOG.stats["details"]["pre_write_verdict"] = _precheck["verdict"]
+    for _w in _precheck["warnings"]:
         LOG.warn(f"{trade_date} 快照警告：{_w}")
-    for _iss in _comp["issues"]:
-        LOG.warn(f"{trade_date} 快照問題：{_iss}")
+    for _block in _precheck["blocks"]:
+        LOG.error(f"{trade_date} 寫入前 BLOCK：{_block['code']} {_block['message']}")
+    for _error in _precheck["errors"]:
+        LOG.error(f"{trade_date} 寫入前 ERROR：{_error['code']} {_error.get('type', '')} {_error['message']}")
+    if not _precheck["ok"]:
+        LOG.stats["details"]["snapshot_blocked_categories"] = _comp.get("blocked", [])
+        LOG.finish(False, error=f"寫入前品質檢查 {_precheck['verdict']}；stocks.json/history 均未更新")
+        return
+
+    # 寫入閘門通過後，才允許更新正式 stocks.json；若既有資料日期較新則保留。
+    _prev_asof = None
+    try:
+        with open(os.path.join(OUT, "stocks.json"), encoding="utf-8") as _f:
+            _prev_asof = str((json.load(_f).get("meta") or {}).get("as_of") or "")[:10]
+    except (OSError, ValueError, AttributeError):
+        pass
+    if _prev_asof and _prev_asof > str(trade_date)[:10]:
+        LOG.warn(f"既有 stocks.json 日期 {_prev_asof} 比本次資料 {trade_date} 新，不以舊資料覆蓋")
+    else:
+        with open(os.path.join(OUT, "stocks.json"), "w", encoding="utf-8") as f:
+            json.dump({"meta": _sanitize_nan(meta),
+                       "stocks": _strip_row_nulls(_sanitize_nan(stocks))}, f,
+                      ensure_ascii=False, separators=(",", ":"))
     if stocks and miss_hl / len(stocks) > 0.5:
         LOG.warn(f"{trade_date} 高低價缺失 {miss_hl}/{len(stocks)}，疑似休市或來源不完整，不寫入 history 切片")
     elif _comp["blocked"]:

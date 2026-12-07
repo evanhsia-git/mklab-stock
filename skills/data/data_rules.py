@@ -529,6 +529,100 @@ def sanitize_etf_holdings_doc(doc: Dict[str, Any]) -> List[str]:
     return notes
 
 
+
+# ---------- 每日快照寫入前品質閘門（Phase 2 Batch 1） ----------
+SNAPSHOT_REQUIRED_FIELDS = ("sym", "name", "price", "open", "high", "low", "volume")
+
+
+def snapshot_completeness(stocks, trade_date, prev_syms=None, source_status=None):
+    """每日行情快照完整性檢查；維持 fetch_data.py 舊介面與既有分類政策。"""
+    cats = {"上市個股": 0, "上市ETF": 0, "上櫃ETF": 0, "上櫃個股": 0}
+    issues, blocked, warnings = [], [], []
+    fresh = [s for s in stocks if s.get("price_asof") == trade_date]
+    for s in fresh:
+        key = ("上市" if s.get("source") == "TWSE" else "上櫃") + (
+            "ETF" if s.get("security_type") in ("etf", "unverified") else "個股")
+        if key in cats:
+            cats[key] += 1
+    if not fresh:
+        issues.append(f"無任何 price_asof={trade_date} 的記錄（資料日期錯誤或全部沿用舊資料）")
+    syms = [s.get("sym") for s in fresh]
+    dups = len(syms) - len(set(syms))
+    if dups:
+        issues.append(f"重複代號 {dups} 筆")
+    invalid = sum(1 for s in fresh if s.get("sym") is None or s.get("name") is None)
+    if invalid:
+        issues.append(f"無效紀錄（缺 sym/name）{invalid} 筆")
+    source_status = source_status or {}
+    if source_status.get("TWSE") is False:
+        issues.append("TWSE 來源失敗（主源）")
+    if cats["上市個股"] == 0:
+        blocked.append("上市個股")
+    if cats["上市ETF"] == 0:
+        blocked.append("上市ETF")
+    if cats["上櫃ETF"] == 0:
+        warnings.append("上櫃ETF 為 0（沿用機制或來源特性，標記 PARTIAL 不阻擋）")
+    if prev_syms:
+        cur = set(syms)
+        gone, added = prev_syms - cur, cur - prev_syms
+        if len(gone) > max(20, len(prev_syms) * 0.05):
+            warnings.append(f"較前日減少 {len(gone)} 檔（例 {sorted(gone)[:5]}）——確認為下市/停牌或來源缺失")
+        if len(added) > max(20, len(prev_syms) * 0.05):
+            warnings.append(f"較前日新增 {len(added)} 檔（例 {sorted(added)[:5]}）——新上市或母體擴充")
+    ok = not blocked and not issues
+    return {"ok": ok, "blocked": blocked, "warnings": warnings, "categories": cats,
+            "issues": issues,
+            "verification_status": "COMPLETE" if ok and not warnings else ("PARTIAL" if ok else "INCOMPLETE")}
+
+
+def protect_existing(current_rows, previous_rows, source_ok, reason="來源資料不完整"):
+    """TPEX 子集保護：來源失敗時只沿用既有同分類紀錄，並標記 stale。"""
+    if source_ok:
+        return {"ok": True, "carry_prev": False, "carry_rows": [], "reason": ""}
+    carried = []
+    for row in previous_rows or []:
+        item = dict(row)
+        item["quality"] = "stale"
+        carried.append(item)
+    return {"ok": False, "carry_prev": bool(carried), "carry_rows": carried, "reason": reason}
+
+
+def pre_write_check(stocks, trade_date, prev_syms=None, source_status=None):
+    """stocks.json/history 寫入前的 fail-closed 檢查。ERROR 優先，但保留 BLOCK 診斷。"""
+    import traceback as _traceback
+    errors, blocks, warnings = [], [], []
+    completeness = None
+    if not isinstance(stocks, list):
+        errors.append({"code": "SNAPSHOT_CONTAINER_TYPE", "message": "stocks 必須是 list"})
+    else:
+        malformed = False
+        for index, row in enumerate(stocks):
+            if not isinstance(row, dict):
+                malformed = True
+                errors.append({"code": "SNAPSHOT_ROW_TYPE", "message": f"stocks[{index}] 必須是 dict"})
+                continue
+            missing = [key for key in SNAPSHOT_REQUIRED_FIELDS if key not in row]
+            if missing:
+                blocks.append({"code": "SNAPSHOT_REQUIRED_MISSING",
+                               "message": f"stocks[{index}] {row.get('sym', '<unknown>')} 缺少欄位：{', '.join(missing)}"})
+        if not malformed:
+            try:
+                completeness = snapshot_completeness(
+                    stocks, trade_date, prev_syms=prev_syms, source_status=source_status)
+                blocks.extend({"code": "SNAPSHOT_COMPLETENESS", "message": item}
+                              for item in completeness["issues"])
+                blocks.extend({"code": "SNAPSHOT_CATEGORY_BLOCK", "message": item}
+                              for item in completeness["blocked"])
+                warnings.extend(completeness["warnings"])
+            except Exception as exc:
+                errors.append({"code": "SNAPSHOT_COMPLETENESS_EXCEPTION",
+                               "type": type(exc).__name__, "message": str(exc),
+                               "traceback": _traceback.format_exc()})
+    verdict = "ERROR" if errors else ("BLOCK" if blocks else "PASS")
+    return {"ok": verdict == "PASS", "verdict": verdict, "errors": errors,
+            "blocks": blocks, "warnings": warnings, "completeness": completeness}
+
+
 # ---------- 快照驗證（供 qa_gate 與測試共用） ----------
 def select_etf_holding_targets(stocks_doc, holdings_doc, etf_meta_doc,
                                 active_code_re, issuer_to_src, supported_sources, only=None):
