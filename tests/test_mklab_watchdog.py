@@ -934,6 +934,15 @@ class DataFetchErrorCloseEvidenceTests(unittest.TestCase):
                                     source_feed={"TWSE": {"C1": bad}})
             self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), None, f"無效收盤價 {bad!r}")
 
+    def test_i5b_close_nan_inf_then_needs_review(self):
+        # 邊界補強（Ivan 2026-12-07）：float("inf")/float("-inf")/NaN 皆為「非有限數值」——不得當有效行情
+        import math
+        for bad in (float("inf"), float("-inf"), float("nan")):
+            m = g.classify_maturity(self._doc(), today=self.TODAY,
+                                    source_feed={"TWSE": {"C1": bad}})
+            self.assertEqual(m["counts"].get("DATA_FETCH_ERROR"), None, f"非有限收盤價 {bad!r} 不得判定抓取失敗")
+            self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
+
     def test_i6_symbol_absent_then_needs_review(self):
         m = g.classify_maturity(self._doc(), today=self.TODAY,
                                 source_feed={"TWSE": {"2330": 100.0}})

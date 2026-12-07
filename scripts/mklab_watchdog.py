@@ -32,6 +32,7 @@ import argparse
 import datetime as dt
 import fcntl
 import json
+import math
 import os
 import re
 import subprocess
@@ -520,11 +521,12 @@ def classify_maturity(doc, today=None, source_feed=None):
                         c = "NEW_LISTED_NO_PRICE"
                     elif age <= NEW_LISTED_WINDOW_DAYS:
                         # DATA_FETCH_ERROR 需官方行情證據（核准書四節＋最後驗收補強）：
-                        # 代號存在＋收盤價非 None＋有效數值＋>0——全部成立才判定；
-                        # 代號存在但收盤價 None/0/空值/無效→NEEDS_REVIEW（不填零不合成）
+                        # 代號存在＋收盤價非 None＋**有限**有效數值＋>0——全部成立才判定；
+                        # 代號存在但收盤價 None/0/空值/無效/NaN/±Inf→NEEDS_REVIEW（不填零不合成）
                         feed = (source_feed or {}).get(s.get("source")) or {}
                         cv = feed.get(sym)
-                        if isinstance(cv, (int, float)) and not isinstance(cv, bool) and cv > 0:
+                        if (isinstance(cv, (int, float)) and not isinstance(cv, bool)
+                                and math.isfinite(cv) and cv > 0):
                             c = "DATA_FETCH_ERROR"  # 官方有有效收盤價、平台未取得＝抓取失敗候選
                         else:
                             c = "NEEDS_REVIEW"  # 官方無此代號或收盤價無效——證據不足，人工查證
