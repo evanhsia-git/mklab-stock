@@ -52,6 +52,7 @@ MONITORED = {
     "daily-update": "daily-update",
     "qa-gate": "qa-gate",
     "pages build and deployment": "pages",
+    "health-check": "health-check",
 }
 
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
@@ -576,6 +577,8 @@ def _has_pending_retry(run: dict, token: str | None) -> bool:
 def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
     """回傳 (要通知?, 訊息)。success 的 qa-gate/pages 靜默（防濫發）。"""
     key = MONITORED.get(name)
+    if key == "health-check":
+        return True, build_daily_report(run, token)
     if key == "daily-update":
         if conclusion in ("failure", "cancelled"):
             # 兩段式重試感知（2026-12-03，Ivan 反映「actions 還沒全跑完成就先收到失敗訊息」）：
@@ -590,12 +593,10 @@ def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
                 return False, ""
             return True, build_failure_summary(run, token)
         if conclusion == "success":
-            # workflow_dispatch 的非執行群組會 skipped；workflow 整體仍可能 success。
-            # 只有至少一個真正的資料群組 job 成功，才發每日系統報告。
-            if not _has_successful_data_job(run, token):
-                print("[skip] daily-update 成功但沒有資料群組 job 成功——其他班次／空跑，靜默")
-                return False, ""
-            return True, build_daily_report(run, token)
+            # 每日健康報告改由獨立 23:30 health-check 發送，避免早班/延遲 run
+            # 在收盤前產生過早快照，或整個 daily-update 漏跑時沒有健康報告。
+            print("[skip] daily-update success：每日彙總改由 nightly health-check 發送")
+            return False, ""
         return False, ""
     if key == "qa-gate":
         # cancelled 通常是同 PR 新 commit 觸發 cancel-in-progress=true 的正常淘汰，
@@ -627,6 +628,10 @@ def main() -> int:
         "updated_at": os.environ.get("WF_RUN_UPDATED_AT", ""),
     }
     token = os.environ.get("GITHUB_TOKEN") or None
+    if name == "health-check":
+        started = dt.datetime.now(TAIPEI).isoformat(timespec="seconds")
+        run["run_started_at"] = started
+        run["updated_at"] = started
     if name not in MONITORED:
         print(f"[skip] 未監聽的 workflow: {name}")
         return 0
