@@ -421,8 +421,8 @@ class 部署狀態檢查(unittest.TestCase):
 
     def test_D1_網站可達且API_built_顯示build元資料(self):
         msg = self._build(200, {"status": "built", "commit": "efce0fd8a94ac137d4c596705601080d5540b0f4"})
-        self.assertIn("GitHub Pages：正常（網站可達；build built@efce0fd）", msg)
-        self.assertIn("發布結果：正常（網站可達；build built）", msg)
+        self.assertIn("GitHub Pages：正常（首頁可達）", msg)
+        self.assertIn("最新發布：成功（build built@efce0fd）", msg)
 
     def test_D2_核心回歸_網站可達但API_404_不得誤報不正常(self):
         # 無 pages 權限→API 404；主判定（網站 200）不得被反轉
@@ -439,7 +439,7 @@ class 部署狀態檢查(unittest.TestCase):
 
     def test_D4_網路逾時_標UNKNOWN不謊稱正常(self):
         msg = self._build(urllib.error.URLError("timed out"), {"status": "built", "commit": "efce0fd8"})
-        self.assertIn("UNKNOWN（網站可達性無法確認）", msg)
+        self.assertIn("UNKNOWN（首頁可達性無法確認）", msg)
         self.assertNotIn("正常", msg.split("UNKNOWN")[0])
 
     def test_D5_兩行語義分離_不再是同一變數複寫(self):
