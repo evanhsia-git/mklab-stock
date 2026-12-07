@@ -489,7 +489,7 @@ class 每日系統健康檢查(unittest.TestCase):
             "data/fetch-log.json": {"details": {}, "written": 2, "error": None},
         }
 
-    def _report(self, asset_probe=None, documents=None, qa="success", pages=None):
+    def _report(self, asset_probe=None, documents=None, qa="success", pages=None, now=None):
         docs = documents or self._documents()
 
         def fetch(path, token=None):
@@ -511,7 +511,21 @@ class 每日系統健康檢查(unittest.TestCase):
              mock.patch.object(tr, "_head_site", side_effect=probe), \
              mock.patch.object(tr, "_get", side_effect=api), \
              mock.patch.object(tr.urllib.request, "urlopen", side_effect=OSError("offline")):
-            return tr.build_daily_report(dict(RUN), "test-token")
+            report_time = now or tr.dt.datetime(2026, 12, 4, 23, 30, tzinfo=tr.TAIPEI)
+            return tr.build_daily_report(dict(RUN), "test-token", now=report_time)
+
+    def test_H14_個股行情落後最近應有交易日不得標HEALTHY(self):
+        now = tr.dt.datetime(2026, 12, 7, 23, 23, tzinfo=tr.TAIPEI)
+        msg = self._report(now=now)
+        self.assertIn("狀態：DEGRADED", msg)
+        self.assertIn("台股行情新鮮度：STALE", msg)
+        self.assertIn("2026-12-04 < 應有收盤日 2026-12-07", msg)
+
+    def test_H15_週末以最近工作日判斷不誤報(self):
+        now = tr.dt.datetime(2026, 12, 5, 23, 23, tzinfo=tr.TAIPEI)
+        msg = self._report(now=now)
+        self.assertIn("台股行情新鮮度：FRESH（2026-12-04", msg)
+        self.assertIn("狀態：HEALTHY", msg)
 
     def test_H1_完整健康資料與QA成功才是HEALTHY(self):
         msg = self._report()
