@@ -1,19 +1,16 @@
 name: telegram-test
 
-# Telegram 通知獨立測試（Phase 3）——手動觸發，與資料更新／部署完全隔離。
-# 安全設計：
-# - permissions 僅 contents: read（無寫入權限）
-# - 不修改任何股市資料、不觸發 Pages 部署
-# - timeout 5 分鐘（網路重試最壞情況：3 次×(429 停等 30s＋timeout 10s)×3 段，綽綽有餘）
-# - 通知模組預設 exit 0（失敗不影響主流程）；此處用 --strict 讓 FAILED 顯性化，
-#   僅作用於本測試 workflow，不改變資料更新流程行為
-# - Secrets 未設定時模組輸出 SKIPPED，workflow 仍 success（Fork 即可運作）
+# Telegram 通知獨立測試——手動觸發，與資料更新／部署完全隔離。
+# 權限：contents:read 讀取程式；actions:read 僅供完整報告查詢 QA workflow 狀態。
+# 不具資料寫入、workflow dispatch、Pages 部署或其他 Actions 寫入權限。
+# test 為固定短訊息；full-test 共用正式 build_daily_report() 完整健康報告。
+# 僅 real 模式呼叫 Telegram API；dry-run 不發送。
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run＝不實際發送（無 Secrets 也可跑）；real＝實際發送到 Telegram"
+        description: "dry-run＝不實際發送；real＝實際發送到 Telegram"
         required: false
         default: "dry-run"
         type: choice
@@ -21,16 +18,17 @@ on:
           - dry-run
           - real
       message:
-        description: "test＝固定測試訊息；db-status＝目前資料庫狀態（股票數量等，實讀 stocks.json）"
+        description: "test＝簡易固定測試訊息；full-test＝正式格式完整系統健康報告"
         required: false
         default: "test"
         type: choice
         options:
           - test
-          - db-status
+          - full-test
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   test:
@@ -43,15 +41,13 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 單元測試（mock，不碰真 API）
+      - name: 單元測試（mock，不碰真 Telegram API）
         run: python -m unittest tests.test_telegram -v
 
-      - name: 準備訊息（test＝固定測試訊息；db-status＝實讀資料庫）
+      - name: 準備簡易測試訊息
+        if: inputs.message == 'test'
         run: |
-          if [ "${{ inputs.message }}" = "db-status" ]; then
-            python3 scripts/db_status_message.py > /tmp/tg-test-msg.txt
-          else
-            cat > /tmp/tg-test-msg.txt <<'EOF'
+          cat > /tmp/tg-test-msg.txt <<'EOF'
           🧪 MKLAB-STOCK Telegram 通知測試
 
           狀態：SUCCESS
@@ -62,19 +58,53 @@ jobs:
 
           Telegram 通知系統運作正常。
           EOF
-          fi
 
-      - name: Dry-run 測試（不需 Secrets）
+      - name: 準備完整健康報告（共用正式報告產生器）
+        if: inputs.message == 'full-test'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_STARTED_AT: ${{ github.run_started_at }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_NAME: ${{ github.workflow }}
+          RUN_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import os
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+          from telegram_report import build_daily_report
+
+          run = {
+              "id": int(os.environ["RUN_ID"]),
+              "run_started_at": os.environ.get("RUN_STARTED_AT", ""),
+              "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+              "html_url": os.environ["RUN_URL"],
+              "name": os.environ["RUN_NAME"],
+              "head_sha": os.environ["RUN_SHA"],
+          }
+          report = build_daily_report(run, os.environ["GITHUB_TOKEN"])
+          if not report.strip():
+              raise SystemExit("完整健康報告為空，停止發送")
+          Path("/tmp/tg-test-msg.txt").write_text(report, encoding="utf-8")
+          print(f"完整健康報告已產生：{len(report)} 字元")
+          PY
+
+      - name: Dry-run 測試（不需 Telegram Secrets）
         if: inputs.mode == 'dry-run'
         run: python3 scripts/telegram_notify.py --message-file /tmp/tg-test-msg.txt --dry-run
 
-      - name: 實際發送測試（需 Secrets）
+      - name: 實際發送測試（需 Telegram Secrets）
         if: inputs.mode == 'real'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           # 只發送一次：結果存檔再解析，避免重複發送
+          set -o pipefail
           python3 scripts/telegram_notify.py --message-file /tmp/tg-test-msg.txt --strict | tee /tmp/tg-result.txt
           RESULT=$(grep TELEGRAM_RESULT /tmp/tg-result.txt | cut -d= -f2)
           echo "TG_RESULT=$RESULT" >> "$GITHUB_ENV"
@@ -88,14 +118,14 @@ jobs:
           else
             case "${TG_RESULT:-UNKNOWN}" in
               SENT)
-                echo "✅ 測試成功：訊息已實際發送到 Telegram。"
+                echo "✅ Telegram API 已接受訊息；請再到目標對話確認收件。"
                 ;;
               SKIPPED)
-                echo "⏭️ 未設定 Secrets（TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID）——測試以 SKIPPED 結束，非失敗。"
+                echo "⏭️ 未設定 Secrets 或通知停用——測試以 SKIPPED 結束，非失敗。"
                 echo "請依 docs/TELEGRAM_NOTIFICATION.md 設定 Secrets 後重新執行。"
                 ;;
               FAILED)
-                echo "❌ 發送失敗：請檢查 Token 是否有效、Chat ID 是否正確（見 docs/TELEGRAM_NOTIFICATION.md 故障排除）。"
+                echo "❌ 發送失敗：請檢查 Token、Chat ID 及通知設定。"
                 exit 1
                 ;;
               *)
