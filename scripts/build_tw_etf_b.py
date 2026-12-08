@@ -339,7 +339,21 @@ def build_status(stocks_doc, nav_doc, hold_doc, gaps_doc):
 
 def validate_doc(doc, schema_name="tw-etf-b.schema.json"):
     schema = sv.load_schema(schema_name)
-    return sv.validate(doc, schema)
+    errs = sv.validate(doc, schema)
+    # oneOf 失敗時補列各分支內部錯誤；不放寬 Schema、不改變驗證結果。
+    # 讓 Actions 能指出實際不符合的欄位，而不是只回報「命中 0 個分支」。
+    if errs and any("oneOf" in str(e) for e in errs):
+        details = []
+        for i, branch in enumerate(schema.get("oneOf", []), start=1):
+            branch_errs = sv.validate(doc, branch, root=schema)
+            if branch_errs:
+                details.append(
+                    f"oneOf branch {i}: " +
+                    "; ".join(str(e) for e in branch_errs[:8])
+                )
+        if details:
+            errs = list(errs) + details
+    return errs
 
 
 U6 = ["00635U", "00642U", "00682U", "00693U", "00738U", "00763U"]
