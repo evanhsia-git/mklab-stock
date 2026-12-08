@@ -209,7 +209,7 @@ jobs:
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
 
   # ════════════════════════════════════════════════════════════
-  # tw-etf：tw-etf-nav（每日）／tw-etf-holdings（半月制）／tw-etf-meta（週日）／tw-etf-qa（週一）
+  # tw-etf：tw-etf-nav（每日）／tw-etf-holdings（半月制；17:30 主更新＋21:00 單次補跑）／tw-etf-meta（週日）／tw-etf-qa（週一）
   # ════════════════════════════════════════════════════════════
   tw-etf:
     concurrency:
@@ -264,10 +264,14 @@ jobs:
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
             [[ "$DOW" == "7" ]] && add tw-etf-meta
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
-            # 跨市場自癒（2026-12-02 事故）：同 tw-stock——美股班補檢台股 ETF 每日淨值。
+            # 美股早班只補檢每日淨值／其他週期任務；持股不在此班重試，避免同日多次請求來源。
+            ckd tw-etf-nav; ckd tw-etf-meta; ckd tw-etf-qa
+          elif [[ "$SCHED" == "0 13 * * *" ]]; then
+            # 台北 21:00：持股當日唯一自動補跑窗口；holdings-run 只重試失敗／未跑來源。
             ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
-            ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
+          elif [[ "$SCHED" == "0 15 * * 1-5" ]]; then
+            # 台北 23:00 最終補跑只處理每日淨值及其他任務，不再重抓 ETF 持股。
+            ckd tw-etf-nav; ckd tw-etf-meta; ckd tw-etf-qa
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             add tw-etf-nav; add tw-etf-holdings; add tw-etf-meta; add tw-etf-qa
           else
