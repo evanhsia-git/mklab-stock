@@ -4,7 +4,10 @@
     "source": "Yahoo Finance (yfinance)",
     "note": "候選池=規模前 130 大美國 ETF 清單（含債券/商品/國際型），抓 net_assets 後本機排序取前 120 大；非官方交易所資料，僅供研究參考，非投資建議。",
     "candidate_pool_size": 135,
-    "count": 120
+    "count": 120,
+    "returns_as_of": "2026-12-07",
+    "returns_source": "yfinance history(auto_adjust=True)",
+    "returns_failed": []
   },
   "etfs": [
     {
@@ -22,9 +25,9 @@
       "52w_low": 310.4,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.71,
-      "chg_ytd": 9.76,
-      "chg_1y": 10.14
+      "chg_1m": -1.23,
+      "chg_ytd": 7.12,
+      "chg_1y": 6.85
     },
     {
       "sym": "VOO",
@@ -41,9 +44,9 @@
       "52w_low": 578.46,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -2.03,
-      "chg_ytd": 9.29,
-      "chg_1y": 9.69
+      "chg_1m": -1.64,
+      "chg_ytd": 6.62,
+      "chg_1y": 6.55
     },
     {
       "sym": "IVV",
@@ -60,9 +63,9 @@
       "52w_low": 632.14,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -2.03,
-      "chg_ytd": 9.3,
-      "chg_1y": 9.7
+      "chg_1m": -1.61,
+      "chg_ytd": 6.63,
+      "chg_1y": 6.55
     },
     {
       "sym": "SPY",
@@ -79,9 +82,9 @@
       "52w_low": 629.28,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -2.01,
-      "chg_ytd": 9.24,
-      "chg_1y": 9.63
+      "chg_1m": -1.62,
+      "chg_ytd": 6.58,
+      "chg_1y": 6.51
     },
     {
       "sym": "VXUS",
@@ -98,9 +101,9 @@
       "52w_low": 74.3,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -1.17,
-      "chg_ytd": 8.55,
-      "chg_1y": 11.53
+      "chg_1m": -0.92,
+      "chg_ytd": 6.91,
+      "chg_1y": 9.17
     },
     {
       "sym": "QQQ",
@@ -117,9 +120,9 @@
       "52w_low": 555.6,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -1.91,
-      "chg_ytd": 9.79,
-      "chg_1y": 8.57
+      "chg_1m": -0.45,
+      "chg_ytd": 5.22,
+      "chg_1y": 3.89
     },
     {
       "sym": "BND",
@@ -136,9 +139,9 @@
       "52w_low": 69.65,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -0.79,
-      "chg_ytd": -1.34,
-      "chg_1y": -1.35
+      "chg_1m": -1.0,
+      "chg_ytd": -0.94,
+      "chg_1y": -0.9
     },
     {
       "sym": "VUG",
@@ -155,9 +158,9 @@
       "52w_low": 69.63333,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -2.59,
-      "chg_ytd": 1.95,
-      "chg_1y": 1.29
+      "chg_1m": -2.32,
+      "chg_ytd": -1.86,
+      "chg_1y": -2.56
     },
     {
       "sym": "VEA",
@@ -174,9 +177,9 @@
       "52w_low": 61.67,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.33,
-      "chg_ytd": 10.61,
-      "chg_1y": 14.33
+      "chg_1m": -0.59,
+      "chg_ytd": 9.54,
+      "chg_1y": 12.33
     },
     {
       "sym": "VTV",
@@ -193,9 +196,9 @@
       "52w_low": 188.87,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.93,
-      "chg_ytd": 19.83,
-      "chg_1y": 21.82
+      "chg_1m": -0.21,
+      "chg_ytd": 18.75,
+      "chg_1y": 19.63
     },
     {
       "sym": "VO",
@@ -212,9 +215,9 @@
       "52w_low": 69.9575,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.28,
-      "chg_ytd": 14.08,
-      "chg_1y": 14.63
+      "chg_1m": 1.6,
+      "chg_ytd": 12.49,
+      "chg_1y": 11.91
     },
     {
       "sym": "IEFA",
@@ -231,9 +234,9 @@
       "52w_low": 86.79,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": -1.2,
-      "chg_ytd": 7.86,
-      "chg_1y": 10.96
+      "chg_1m": -1.14,
+      "chg_ytd": 7.31,
+      "chg_1y": 9.58
     },
     {
       "sym": "VB",
@@ -250,9 +253,9 @@
       "52w_low": 252.69,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.14,
-      "chg_ytd": 14.27,
-      "chg_1y": 15.39
+      "chg_1m": 0.88,
+      "chg_ytd": 12.13,
+      "chg_1y": 11.53
     },
     {
       "sym": "VWO",
@@ -269,9 +272,9 @@
       "52w_low": 50.5,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.45,
-      "chg_ytd": 2.79,
-      "chg_1y": 4.1
+      "chg_1m": -1.4,
+      "chg_ytd": -0.21,
+      "chg_1y": 0.96
     },
     {
       "sym": "IEMG",
@@ -288,9 +291,9 @@
       "52w_low": 64.67,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.66,
-      "chg_ytd": 10.64,
-      "chg_1y": 12.86
+      "chg_1m": 0.18,
+      "chg_ytd": 6.23,
+      "chg_1y": 8.32
     },
     {
       "sym": "AGG",
@@ -307,9 +310,9 @@
       "52w_low": 93.84,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.74,
-      "chg_ytd": -1.37,
-      "chg_1y": -1.35
+      "chg_1m": -1.03,
+      "chg_ytd": -0.97,
+      "chg_1y": -0.9
     },
     {
       "sym": "VIG",
@@ -326,9 +329,9 @@
       "52w_low": 210.01,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.33,
-      "chg_ytd": 13.59,
-      "chg_1y": 13.77
+      "chg_1m": -0.12,
+      "chg_ytd": 12.36,
+      "chg_1y": 12.05
     },
     {
       "sym": "BNDX",
@@ -345,9 +348,9 @@
       "52w_low": 46.63,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": 0.34,
-      "chg_ytd": 0.55,
-      "chg_1y": 0.31
+      "chg_1m": 0.38,
+      "chg_ytd": 1.17,
+      "chg_1y": 0.96
     },
     {
       "sym": "SCHD",
@@ -364,9 +367,9 @@
       "52w_low": 27.21,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.11,
-      "chg_ytd": 32.94,
-      "chg_1y": 34.45
+      "chg_1m": 0.14,
+      "chg_ytd": 32.49,
+      "chg_1y": 32.3
     },
     {
       "sym": "SGOV",
@@ -383,8 +386,8 @@
       "52w_low": 100.27,
       "currency": "USD",
       "exchange": "NYQ",
-      "chg_1m": 0.0,
-      "chg_ytd": 3.1,
+      "chg_1m": 0.02,
+      "chg_ytd": 3.13,
       "chg_1y": 3.41
     },
     {
@@ -402,9 +405,9 @@
       "52w_low": 65.37,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.11,
-      "chg_ytd": 13.09,
-      "chg_1y": 14.11
+      "chg_1m": 1.28,
+      "chg_ytd": 10.87,
+      "chg_1y": 10.55
     },
     {
       "sym": "GLD",
@@ -421,9 +424,9 @@
       "52w_low": 313.96,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -4.58,
-      "chg_ytd": -13.5,
-      "chg_1y": -11.47
+      "chg_1m": -7.75,
+      "chg_ytd": -12.6,
+      "chg_1y": -10.53
     },
     {
       "sym": "IWF",
@@ -440,9 +443,9 @@
       "52w_low": 101.27,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -3.62,
-      "chg_ytd": -4.09,
-      "chg_1y": -4.72
+      "chg_1m": -2.04,
+      "chg_ytd": -8.39,
+      "chg_1y": -9.09
     },
     {
       "sym": "XLK",
@@ -459,9 +462,9 @@
       "52w_low": 126.68,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -5.34,
-      "chg_ytd": 16.48,
-      "chg_1y": 16.11
+      "chg_1m": -3.17,
+      "chg_ytd": 9.6,
+      "chg_1y": 8.59
     },
     {
       "sym": "QQQM",
@@ -478,9 +481,9 @@
       "52w_low": 228.75,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -1.91,
-      "chg_ytd": 9.85,
-      "chg_1y": 8.62
+      "chg_1m": -0.59,
+      "chg_ytd": 5.26,
+      "chg_1y": 3.94
     },
     {
       "sym": "RSP",
@@ -497,9 +500,9 @@
       "52w_low": 187.36,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.31,
-      "chg_ytd": 16.19,
-      "chg_1y": 17.58
+      "chg_1m": 0.42,
+      "chg_ytd": 15.05,
+      "chg_1y": 15.51
     },
     {
       "sym": "IJR",
@@ -516,9 +519,9 @@
       "52w_low": 119.78,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.52,
-      "chg_ytd": 16.53,
-      "chg_1y": 16.98
+      "chg_1m": -0.71,
+      "chg_ytd": 14.53,
+      "chg_1y": 13.5
     },
     {
       "sym": "VT",
@@ -535,9 +538,9 @@
       "52w_low": 133.65,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.59,
-      "chg_ytd": 9.18,
-      "chg_1y": 10.51
+      "chg_1m": -1.19,
+      "chg_ytd": 6.95,
+      "chg_1y": 7.64
     },
     {
       "sym": "VYM",
@@ -554,9 +557,9 @@
       "52w_low": 142.83,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.59,
-      "chg_ytd": 15.09,
-      "chg_1y": 15.84
+      "chg_1m": 0.03,
+      "chg_ytd": 13.35,
+      "chg_1y": 12.85
     },
     {
       "sym": "ITOT",
@@ -573,9 +576,9 @@
       "52w_low": 137.73,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.82,
-      "chg_ytd": 9.58,
-      "chg_1y": 9.97
+      "chg_1m": -1.33,
+      "chg_ytd": 6.93,
+      "chg_1y": 6.68
     },
     {
       "sym": "VXF",
@@ -592,9 +595,9 @@
       "52w_low": 198.06,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.15,
-      "chg_ytd": 11.48,
-      "chg_1y": 11.8
+      "chg_1m": 1.47,
+      "chg_ytd": 8.83,
+      "chg_1y": 7.05
     },
     {
       "sym": "IWD",
@@ -611,9 +614,9 @@
       "52w_low": 208.51,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.3,
-      "chg_ytd": 23.87,
-      "chg_1y": 25.61
+      "chg_1m": -0.86,
+      "chg_ytd": 23.08,
+      "chg_1y": 23.73
     },
     {
       "sym": "IWM",
@@ -630,9 +633,9 @@
       "52w_low": 238.69,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.1,
-      "chg_ytd": 13.17,
-      "chg_1y": 14.01
+      "chg_1m": 0.17,
+      "chg_ytd": 11.02,
+      "chg_1y": 8.89
     },
     {
       "sym": "EFA",
@@ -649,9 +652,9 @@
       "52w_low": 93.08,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.04,
-      "chg_ytd": 7.91,
-      "chg_1y": 11.01
+      "chg_1m": -1.15,
+      "chg_ytd": 7.39,
+      "chg_1y": 9.59
     },
     {
       "sym": "SCHX",
@@ -668,9 +671,9 @@
       "52w_low": 24.81,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.95,
-      "chg_ytd": 9.1,
-      "chg_1y": 9.43
+      "chg_1m": -1.46,
+      "chg_ytd": 6.44,
+      "chg_1y": 6.21
     },
     {
       "sym": "BSV",
@@ -687,9 +690,9 @@
       "52w_low": 76.02,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.17,
-      "chg_ytd": 0.57,
-      "chg_1y": 0.87
+      "chg_1m": -0.33,
+      "chg_ytd": 0.82,
+      "chg_1y": 1.14
     },
     {
       "sym": "VCIT",
@@ -706,9 +709,9 @@
       "52w_low": 77.61,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -0.67,
-      "chg_ytd": -2.13,
-      "chg_1y": -2.03
+      "chg_1m": -1.19,
+      "chg_ytd": -1.83,
+      "chg_1y": -1.75
     },
     {
       "sym": "SMH",
@@ -725,9 +728,9 @@
       "52w_low": 338.06,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -9.52,
-      "chg_ytd": 30.28,
-      "chg_1y": 30.94
+      "chg_1m": -5.45,
+      "chg_ytd": 17.55,
+      "chg_1y": 17.43
     },
     {
       "sym": "SCHG",
@@ -744,9 +747,9 @@
       "52w_low": 27.96,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -2.74,
-      "chg_ytd": 2.57,
-      "chg_1y": 2.17
+      "chg_1m": -2.01,
+      "chg_ytd": -1.12,
+      "chg_1y": -1.83
     },
     {
       "sym": "VTEB",
@@ -763,9 +766,9 @@
       "52w_low": 46.87,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.29,
-      "chg_ytd": -0.54,
-      "chg_1y": -0.12
+      "chg_1m": -1.18,
+      "chg_ytd": -0.63,
+      "chg_1y": -0.19
     },
     {
       "sym": "IAU",
@@ -782,9 +785,9 @@
       "52w_low": 64.39,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -4.6,
-      "chg_ytd": -13.42,
-      "chg_1y": -11.36
+      "chg_1m": -7.73,
+      "chg_ytd": -12.47,
+      "chg_1y": -10.38
     },
     {
       "sym": "MUB",
@@ -801,9 +804,9 @@
       "52w_low": 100.07,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.49,
-      "chg_ytd": -0.84,
-      "chg_1y": -0.3
+      "chg_1m": -1.46,
+      "chg_ytd": -0.95,
+      "chg_1y": -0.45
     },
     {
       "sym": "XLF",
@@ -820,9 +823,9 @@
       "52w_low": 47.67,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.03,
-      "chg_ytd": 4.61,
-      "chg_1y": 8.8
+      "chg_1m": -2.17,
+      "chg_ytd": 3.96,
+      "chg_1y": 6.48
     },
     {
       "sym": "VCSH",
@@ -839,9 +842,9 @@
       "52w_low": 76.89,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -0.45,
-      "chg_ytd": 0.49,
-      "chg_1y": 0.88
+      "chg_1m": -0.76,
+      "chg_ytd": 0.63,
+      "chg_1y": 1.02
     },
     {
       "sym": "BIL",
@@ -858,9 +861,9 @@
       "52w_low": 91.26,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.01,
-      "chg_ytd": 3.04,
-      "chg_1y": 3.34
+      "chg_1m": 0.02,
+      "chg_ytd": 3.09,
+      "chg_1y": 3.36
     },
     {
       "sym": "BIV",
@@ -877,9 +880,9 @@
       "52w_low": 72.31,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.43,
-      "chg_ytd": -1.93,
-      "chg_1y": -1.96
+      "chg_1m": -0.74,
+      "chg_ytd": -1.46,
+      "chg_1y": -1.46
     },
     {
       "sym": "SPYG",
@@ -896,9 +899,9 @@
       "52w_low": 93.61,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -4.24,
-      "chg_ytd": 4.96,
-      "chg_1y": 5.0
+      "chg_1m": -3.51,
+      "chg_ytd": 0.91,
+      "chg_1y": 0.34
     },
     {
       "sym": "VGIT",
@@ -915,9 +918,9 @@
       "52w_low": 56.35,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -0.73,
-      "chg_ytd": -1.71,
-      "chg_1y": -1.72
+      "chg_1m": -0.93,
+      "chg_ytd": -1.23,
+      "chg_1y": -1.17
     },
     {
       "sym": "TLT",
@@ -934,9 +937,9 @@
       "52w_low": 76.43,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -1.53,
-      "chg_ytd": -4.77,
-      "chg_1y": -6.17
+      "chg_1m": -1.59,
+      "chg_ytd": -3.86,
+      "chg_1y": -5.04
     },
     {
       "sym": "XLV",
@@ -953,9 +956,9 @@
       "52w_low": 141.97,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.82,
-      "chg_ytd": 19.37,
-      "chg_1y": 20.22
+      "chg_1m": 0.23,
+      "chg_ytd": 21.21,
+      "chg_1y": 22.44
     },
     {
       "sym": "QUAL",
@@ -972,9 +975,9 @@
       "52w_low": 46.4725,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": -1.46,
-      "chg_ytd": 10.77,
-      "chg_1y": 11.22
+      "chg_1m": -1.88,
+      "chg_ytd": 8.93,
+      "chg_1y": 8.9
     },
     {
       "sym": "IEF",
@@ -991,9 +994,9 @@
       "52w_low": 88.64,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -0.84,
-      "chg_ytd": -2.82,
-      "chg_1y": -3.12
+      "chg_1m": -1.09,
+      "chg_ytd": -2.2,
+      "chg_1y": -2.4
     },
     {
       "sym": "DGRO",
@@ -1010,9 +1013,9 @@
       "52w_low": 68.681,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.3,
-      "chg_ytd": 17.62,
-      "chg_1y": 18.72
+      "chg_1m": -0.52,
+      "chg_ytd": 16.61,
+      "chg_1y": 16.85
     },
     {
       "sym": "DIA",
@@ -1029,9 +1032,9 @@
       "52w_low": 450.44,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.92,
-      "chg_ytd": 7.79,
-      "chg_1y": 9.23
+      "chg_1m": -1.81,
+      "chg_ytd": 6.25,
+      "chg_1y": 6.82
     },
     {
       "sym": "SCHB",
@@ -1048,9 +1051,9 @@
       "52w_low": 24.28,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.83,
-      "chg_ytd": 9.57,
-      "chg_1y": 9.92
+      "chg_1m": -1.31,
+      "chg_ytd": 6.96,
+      "chg_1y": 6.65
     },
     {
       "sym": "VGSH",
@@ -1067,9 +1070,9 @@
       "52w_low": 57.38,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -0.38,
-      "chg_ytd": 0.99,
-      "chg_1y": 1.33
+      "chg_1m": -0.5,
+      "chg_ytd": 1.16,
+      "chg_1y": 1.51
     },
     {
       "sym": "XLE",
@@ -1086,9 +1089,9 @@
       "52w_low": 43.77,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -5.77,
-      "chg_ytd": 43.31,
-      "chg_1y": 43.38
+      "chg_1m": 1.4,
+      "chg_ytd": 42.54,
+      "chg_1y": 39.39
     },
     {
       "sym": "SPYV",
@@ -1105,9 +1108,9 @@
       "52w_low": 55.44,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.55,
-      "chg_ytd": 14.39,
-      "chg_1y": 15.33
+      "chg_1m": 0.47,
+      "chg_ytd": 13.39,
+      "chg_1y": 14.02
     },
     {
       "sym": "GOVT",
@@ -1124,9 +1127,9 @@
       "52w_low": 21.73,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": -0.77,
-      "chg_ytd": -1.32,
-      "chg_1y": -1.4
+      "chg_1m": -0.9,
+      "chg_ytd": -0.87,
+      "chg_1y": -0.87
     },
     {
       "sym": "SOXX",
@@ -1143,9 +1146,9 @@
       "52w_low": 94.81,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -4.97,
-      "chg_ytd": 46.99,
-      "chg_1y": 46.39
+      "chg_1m": -0.03,
+      "chg_ytd": 31.59,
+      "chg_1y": 29.57
     },
     {
       "sym": "VGK",
@@ -1162,9 +1165,9 @@
       "52w_low": 78.7,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.27,
-      "chg_ytd": 5.53,
-      "chg_1y": 9.3
+      "chg_1m": -1.76,
+      "chg_ytd": 6.06,
+      "chg_1y": 9.18
     },
     {
       "sym": "LQD",
@@ -1181,9 +1184,9 @@
       "52w_low": 101.2,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.72,
-      "chg_ytd": -2.83,
-      "chg_1y": -3.08
+      "chg_1m": -1.39,
+      "chg_ytd": -2.6,
+      "chg_1y": -2.9
     },
     {
       "sym": "ACWI",
@@ -1200,9 +1203,9 @@
       "52w_low": 133.65,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -1.62,
-      "chg_ytd": 9.09,
-      "chg_1y": 10.31
+      "chg_1m": -1.61,
+      "chg_ytd": 6.69,
+      "chg_1y": 7.26
     },
     {
       "sym": "AVUV",
@@ -1219,9 +1222,9 @@
       "52w_low": 101.6,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -3.72,
-      "chg_ytd": 17.04,
-      "chg_1y": 18.55
+      "chg_1m": -3.27,
+      "chg_ytd": 15.46,
+      "chg_1y": 14.78
     },
     {
       "sym": "XLI",
@@ -1238,9 +1241,9 @@
       "52w_low": 153.19,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.57,
-      "chg_ytd": 11.96,
-      "chg_1y": 14.08
+      "chg_1m": 2.73,
+      "chg_ytd": 8.46,
+      "chg_1y": 8.91
     },
     {
       "sym": "GLDM",
@@ -1257,9 +1260,9 @@
       "52w_low": 67.78,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -4.57,
-      "chg_ytd": -13.33,
-      "chg_1y": -11.2
+      "chg_1m": -7.74,
+      "chg_ytd": -12.39,
+      "chg_1y": -10.25
     },
     {
       "sym": "EEM",
@@ -1276,9 +1279,9 @@
       "52w_low": 52.58,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.9,
-      "chg_ytd": 11.25,
-      "chg_1y": 13.69
+      "chg_1m": -0.03,
+      "chg_ytd": 6.62,
+      "chg_1y": 8.9
     },
     {
       "sym": "SHY",
@@ -1295,9 +1298,9 @@
       "52w_low": 80.95,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -0.37,
-      "chg_ytd": 0.87,
-      "chg_1y": 1.19
+      "chg_1m": -0.51,
+      "chg_ytd": 1.06,
+      "chg_1y": 1.39
     },
     {
       "sym": "VOOG",
@@ -1314,9 +1317,9 @@
       "52w_low": 64.99,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -4.27,
-      "chg_ytd": 4.9,
-      "chg_1y": 4.92
+      "chg_1m": -3.54,
+      "chg_ytd": 0.85,
+      "chg_1y": 0.3
     },
     {
       "sym": "RDVY",
@@ -1333,9 +1336,9 @@
       "52w_low": 66.16,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -2.78,
-      "chg_ytd": 12.31,
-      "chg_1y": 14.32
+      "chg_1m": -2.37,
+      "chg_ytd": 10.28,
+      "chg_1y": 11.09
     },
     {
       "sym": "MDY",
@@ -1352,9 +1355,9 @@
       "52w_low": 597.03,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.11,
-      "chg_ytd": 12.8,
-      "chg_1y": 13.82
+      "chg_1m": 1.28,
+      "chg_ytd": 10.55,
+      "chg_1y": 10.24
     },
     {
       "sym": "GDX",
@@ -1371,9 +1374,9 @@
       "52w_low": 67.93,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 4.47,
-      "chg_ytd": -5.48,
-      "chg_1y": 0.06
+      "chg_1m": -4.14,
+      "chg_ytd": -4.16,
+      "chg_1y": 1.73
     },
     {
       "sym": "USMV",
@@ -1390,9 +1393,9 @@
       "52w_low": 91.02,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": 0.51,
-      "chg_ytd": 10.8,
-      "chg_1y": 11.11
+      "chg_1m": 0.88,
+      "chg_ytd": 10.17,
+      "chg_1y": 10.22
     },
     {
       "sym": "EWJ",
@@ -1409,9 +1412,9 @@
       "52w_low": 79.71,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.78,
-      "chg_ytd": 14.4,
-      "chg_1y": 16.19
+      "chg_1m": 1.42,
+      "chg_ytd": 11.46,
+      "chg_1y": 11.65
     },
     {
       "sym": "XLU",
@@ -1428,9 +1431,9 @@
       "52w_low": 39.03,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 2.83,
-      "chg_ytd": 6.77,
-      "chg_1y": 4.51
+      "chg_1m": 1.99,
+      "chg_ytd": 5.6,
+      "chg_1y": 3.91
     },
     {
       "sym": "SDY",
@@ -1447,9 +1450,9 @@
       "52w_low": 138.29,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 1.94,
-      "chg_ytd": 20.27,
-      "chg_1y": 21.11
+      "chg_1m": 0.48,
+      "chg_ytd": 19.66,
+      "chg_1y": 19.72
     },
     {
       "sym": "XLC",
@@ -1466,9 +1469,9 @@
       "52w_low": 99.325,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 7.09,
-      "chg_ytd": -6.88,
-      "chg_1y": -4.56
+      "chg_1m": 5.34,
+      "chg_ytd": -5.78,
+      "chg_1y": -3.9
     },
     {
       "sym": "SLV",
@@ -1485,9 +1488,9 @@
       "52w_low": 34.48,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -7.38,
-      "chg_ytd": -35.53,
-      "chg_1y": -21.83
+      "chg_1m": -12.87,
+      "chg_ytd": -36.53,
+      "chg_1y": -21.0
     },
     {
       "sym": "AVDV",
@@ -1504,9 +1507,9 @@
       "52w_low": 91.59,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -2.58,
-      "chg_ytd": 10.58,
-      "chg_1y": 14.72
+      "chg_1m": -1.2,
+      "chg_ytd": 10.48,
+      "chg_1y": 13.7
     },
     {
       "sym": "SCHP",
@@ -1523,9 +1526,9 @@
       "52w_low": 25.01,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.84,
-      "chg_ytd": -1.73,
-      "chg_1y": -2.0
+      "chg_1m": -1.56,
+      "chg_ytd": -1.34,
+      "chg_1y": -1.69
     },
     {
       "sym": "ACWX",
@@ -1542,9 +1545,9 @@
       "52w_low": 65.39,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -1.19,
-      "chg_ytd": 9.07,
-      "chg_1y": 12.09
+      "chg_1m": -0.9,
+      "chg_ytd": 7.36,
+      "chg_1y": 9.57
     },
     {
       "sym": "HYG",
@@ -1561,9 +1564,9 @@
       "52w_low": 76.12,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.84,
-      "chg_ytd": -0.52,
-      "chg_1y": -0.04
+      "chg_1m": -1.45,
+      "chg_ytd": -0.74,
+      "chg_1y": -0.42
     },
     {
       "sym": "XLP",
@@ -1580,9 +1583,9 @@
       "52w_low": 76.51,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 3.09,
-      "chg_ytd": 20.32,
-      "chg_1y": 19.61
+      "chg_1m": 1.32,
+      "chg_ytd": 21.31,
+      "chg_1y": 21.08
     },
     {
       "sym": "MTUM",
@@ -1599,9 +1602,9 @@
       "52w_low": 57.355,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": -2.42,
-      "chg_ytd": 8.94,
-      "chg_1y": 9.9
+      "chg_1m": 4.73,
+      "chg_ytd": 5.19,
+      "chg_1y": 4.93
     },
     {
       "sym": "SCHV",
@@ -1618,9 +1621,9 @@
       "52w_low": 29.25,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.52,
-      "chg_ytd": 17.81,
-      "chg_1y": 19.44
+      "chg_1m": -0.06,
+      "chg_ytd": 16.54,
+      "chg_1y": 17.12
     },
     {
       "sym": "SCHO",
@@ -1637,9 +1640,9 @@
       "52w_low": 23.79,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.38,
-      "chg_ytd": 0.98,
-      "chg_1y": 1.34
+      "chg_1m": -0.54,
+      "chg_ytd": 1.1,
+      "chg_1y": 1.51
     },
     {
       "sym": "TIP",
@@ -1656,9 +1659,9 @@
       "52w_low": 103.76,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -2.07,
-      "chg_ytd": -2.09,
-      "chg_1y": -2.33
+      "chg_1m": -1.79,
+      "chg_ytd": -1.65,
+      "chg_1y": -1.99
     },
     {
       "sym": "SPTM",
@@ -1675,9 +1678,9 @@
       "52w_low": 76.54,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.91,
-      "chg_ytd": 9.64,
-      "chg_1y": 10.06
+      "chg_1m": -1.51,
+      "chg_ytd": 7.01,
+      "chg_1y": 6.94
     },
     {
       "sym": "EMB",
@@ -1694,9 +1697,9 @@
       "52w_low": 89.62,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -1.97,
-      "chg_ytd": -2.62,
-      "chg_1y": -2.37
+      "chg_1m": -2.19,
+      "chg_ytd": -2.37,
+      "chg_1y": -2.16
     },
     {
       "sym": "VPL",
@@ -1713,9 +1716,9 @@
       "52w_low": 89.0,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.88,
-      "chg_ytd": 19.06,
-      "chg_1y": 22.04
+      "chg_1m": 1.58,
+      "chg_ytd": 15.37,
+      "chg_1y": 17.31
     },
     {
       "sym": "NOBL",
@@ -1732,9 +1735,9 @@
       "52w_low": 51.53,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": 2.17,
-      "chg_ytd": 18.53,
-      "chg_1y": 19.21
+      "chg_1m": 0.66,
+      "chg_ytd": 18.69,
+      "chg_1y": 18.95
     },
     {
       "sym": "ITA",
@@ -1751,9 +1754,9 @@
       "52w_low": 65.78667,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": 2.34,
-      "chg_ytd": 3.3,
-      "chg_1y": 10.17
+      "chg_1m": 5.62,
+      "chg_ytd": 0.78,
+      "chg_1y": 5.71
     },
     {
       "sym": "IBB",
@@ -1770,9 +1773,9 @@
       "52w_low": 159.68,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": 5.28,
-      "chg_ytd": 34.53,
-      "chg_1y": 34.32
+      "chg_1m": 7.74,
+      "chg_ytd": 34.18,
+      "chg_1y": 31.72
     },
     {
       "sym": "XBI",
@@ -1789,9 +1792,9 @@
       "52w_low": 118.19,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 6.23,
-      "chg_ytd": 35.14,
-      "chg_1y": 39.56
+      "chg_1m": 8.89,
+      "chg_ytd": 32.67,
+      "chg_1y": 31.68
     },
     {
       "sym": "SPAB",
@@ -1808,9 +1811,9 @@
       "52w_low": 24.17,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.73,
-      "chg_ytd": -1.31,
-      "chg_1y": -1.34
+      "chg_1m": -1.0,
+      "chg_ytd": -0.95,
+      "chg_1y": -0.9
     },
     {
       "sym": "VIGI",
@@ -1827,9 +1830,9 @@
       "52w_low": 85.23,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -0.01,
-      "chg_ytd": 9.16,
-      "chg_1y": 10.91
+      "chg_1m": -0.3,
+      "chg_ytd": 9.21,
+      "chg_1y": 10.32
     },
     {
       "sym": "EWZ",
@@ -1846,9 +1849,9 @@
       "52w_low": 28.46,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -1.17,
-      "chg_ytd": -0.35,
-      "chg_1y": -3.71
+      "chg_1m": -2.36,
+      "chg_ytd": -1.46,
+      "chg_1y": -6.68
     },
     {
       "sym": "VLUE",
@@ -1865,9 +1868,9 @@
       "52w_low": 133.92,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": -2.98,
-      "chg_ytd": 38.44,
-      "chg_1y": 42.07
+      "chg_1m": -0.32,
+      "chg_ytd": 34.35,
+      "chg_1y": 37.18
     },
     {
       "sym": "XLRE",
@@ -1884,9 +1887,9 @@
       "52w_low": 39.725,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.5,
-      "chg_ytd": 11.39,
-      "chg_1y": 10.85
+      "chg_1m": -0.25,
+      "chg_ytd": 12.16,
+      "chg_1y": 11.58
     },
     {
       "sym": "XLB",
@@ -1903,9 +1906,9 @@
       "52w_low": 43.35,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.74,
-      "chg_ytd": 16.58,
-      "chg_1y": 20.27
+      "chg_1m": -1.17,
+      "chg_ytd": 15.51,
+      "chg_1y": 19.03
     },
     {
       "sym": "SPYD",
@@ -1922,9 +1925,9 @@
       "52w_low": 42.94,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.67,
-      "chg_ytd": 18.05,
-      "chg_1y": 19.36
+      "chg_1m": -0.94,
+      "chg_ytd": 18.07,
+      "chg_1y": 18.97
     },
     {
       "sym": "SHYG",
@@ -1941,9 +1944,9 @@
       "52w_low": 40.51,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.9,
-      "chg_ytd": 0.37,
-      "chg_1y": 1.04
+      "chg_1m": -1.46,
+      "chg_ytd": 0.17,
+      "chg_1y": 0.67
     },
     {
       "sym": "INDA",
@@ -1960,9 +1963,9 @@
       "52w_low": 45.21,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": 7.84,
-      "chg_ytd": -2.83,
-      "chg_1y": -2.52
+      "chg_1m": 5.92,
+      "chg_ytd": -1.98,
+      "chg_1y": -1.45
     },
     {
       "sym": "VOOV",
@@ -1979,9 +1982,9 @@
       "52w_low": 199.87,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.59,
-      "chg_ytd": 14.45,
-      "chg_1y": 15.28
+      "chg_1m": 0.39,
+      "chg_ytd": 13.39,
+      "chg_1y": 13.96
     },
     {
       "sym": "PDBC",
@@ -1998,9 +2001,9 @@
       "52w_low": 13.18,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -30.82,
-      "chg_ytd": 0.98,
-      "chg_1y": 1.46
+      "chg_1m": -29.78,
+      "chg_ytd": -0.68,
+      "chg_1y": -0.94
     },
     {
       "sym": "GDXJ",
@@ -2017,9 +2020,9 @@
       "52w_low": 79.43,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 2.67,
-      "chg_ytd": -14.19,
-      "chg_1y": -6.91
+      "chg_1m": -5.22,
+      "chg_ytd": -12.71,
+      "chg_1y": -5.02
     },
     {
       "sym": "VWOB",
@@ -2036,9 +2039,9 @@
       "52w_low": 62.34,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -1.87,
-      "chg_ytd": -2.84,
-      "chg_1y": -2.64
+      "chg_1m": -2.07,
+      "chg_ytd": -2.52,
+      "chg_1y": -2.36
     },
     {
       "sym": "JNK",
@@ -2055,9 +2058,9 @@
       "52w_low": 91.25,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.89,
-      "chg_ytd": -0.43,
-      "chg_1y": 0.17
+      "chg_1m": -1.6,
+      "chg_ytd": -0.7,
+      "chg_1y": -0.27
     },
     {
       "sym": "MCHI",
@@ -2074,9 +2077,9 @@
       "52w_low": 45.17,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -4.72,
-      "chg_ytd": -21.12,
-      "chg_1y": -22.94
+      "chg_1m": -9.7,
+      "chg_ytd": -21.26,
+      "chg_1y": -22.75
     },
     {
       "sym": "AIA",
@@ -2093,9 +2096,9 @@
       "52w_low": 91.73,
       "currency": "USD",
       "exchange": "NGM",
-      "chg_1m": -3.49,
-      "chg_ytd": 25.88,
-      "chg_1y": 30.06
+      "chg_1m": -1.38,
+      "chg_ytd": 18.16,
+      "chg_1y": 22.46
     },
     {
       "sym": "IHI",
@@ -2112,9 +2115,9 @@
       "52w_low": 47.37,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -0.92,
-      "chg_ytd": -9.69,
-      "chg_1y": -11.06
+      "chg_1m": -3.32,
+      "chg_ytd": -7.82,
+      "chg_1y": -9.42
     },
     {
       "sym": "EWU",
@@ -2131,9 +2134,9 @@
       "52w_low": 42.54,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.19,
-      "chg_ytd": 9.3,
-      "chg_1y": 13.92
+      "chg_1m": -0.29,
+      "chg_ytd": 10.13,
+      "chg_1y": 13.7
     },
     {
       "sym": "SPHD",
@@ -2150,9 +2153,9 @@
       "52w_low": 47.41,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 0.77,
-      "chg_ytd": 13.63,
-      "chg_1y": 14.36
+      "chg_1m": -0.34,
+      "chg_ytd": 14.22,
+      "chg_1y": 14.9
     },
     {
       "sym": "XOP",
@@ -2169,9 +2172,9 @@
       "52w_low": 123.16,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -10.14,
-      "chg_ytd": 38.07,
-      "chg_1y": 31.98
+      "chg_1m": -2.13,
+      "chg_ytd": 36.7,
+      "chg_1y": 27.39
     },
     {
       "sym": "SIL",
@@ -2188,9 +2191,9 @@
       "52w_low": 59.27,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": 1.56,
-      "chg_ytd": -13.22,
-      "chg_1y": -4.99
+      "chg_1m": -4.55,
+      "chg_ytd": -11.5,
+      "chg_1y": -1.96
     },
     {
       "sym": "XME",
@@ -2207,9 +2210,9 @@
       "52w_low": 79.9,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -5.72,
-      "chg_ytd": -11.77,
-      "chg_1y": -5.26
+      "chg_1m": -2.07,
+      "chg_ytd": -14.37,
+      "chg_1y": -11.87
     },
     {
       "sym": "XSD",
@@ -2226,9 +2229,9 @@
       "52w_low": 303.44,
       "currency": "USD",
       "exchange": "PCX",
-      "chg_1m": -2.79,
-      "chg_ytd": 37.79,
-      "chg_1y": 36.3
+      "chg_1m": 1.48,
+      "chg_ytd": 24.21,
+      "chg_1y": 17.98
     },
     {
       "sym": "ITB",
@@ -2245,9 +2248,9 @@
       "52w_low": 82.08,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": 1.19,
-      "chg_ytd": -0.55,
-      "chg_1y": -7.28
+      "chg_1m": -4.6,
+      "chg_ytd": -1.12,
+      "chg_1y": -7.7
     },
     {
       "sym": "EWG",
@@ -2263,7 +2266,10 @@
       "52w_high": 44.85,
       "52w_low": 37.98,
       "currency": "USD",
-      "exchange": "PCX"
+      "exchange": "PCX",
+      "chg_1m": -4.47,
+      "chg_ytd": -1.98,
+      "chg_1y": 1.26
     },
     {
       "sym": "IYT",
@@ -2280,9 +2286,9 @@
       "52w_low": 72.04,
       "currency": "USD",
       "exchange": "BTS",
-      "chg_1m": 2.09,
-      "chg_ytd": 14.16,
-      "chg_1y": 16.1
+      "chg_1m": 0.26,
+      "chg_ytd": 11.19,
+      "chg_1y": 10.11
     }
   ]
 }
