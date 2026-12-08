@@ -51,7 +51,6 @@ ISSUER_OVERRIDES = {
     "00421A": "摩根證券投資信託股份有限公司",
     "00422A": "摩根證券投資信託股份有限公司",
 }
-ISSUER_OVERRIDE_SOURCE_URL = "https://wwwc.twse.com.tw/IIH2/zh/announce/"
 
 
 def resolve_issuer(sym, source_issuer=None):
