@@ -117,10 +117,10 @@ class TestActiveSourceRetry(unittest.TestCase):
                 }
             }
             state_path.write_text(json.dumps(original), encoding="utf-8")
-            with patch.object(mod, "STATE_PATH", str(state_path)), \\
-                 patch.object(mod, "_today", return_value="2026-12-04"), \\
-                 patch.object(mod, "HOLDINGS_SOURCES", [("active", "active.py")]), \\
-                 patch.object(mod.subprocess, "run") as run, \\
+            with patch.object(mod, "STATE_PATH", str(state_path)), \
+                 patch.object(mod, "_today", return_value="2026-12-04"), \
+                 patch.object(mod, "HOLDINGS_SOURCES", [("active", "active.py")]), \
+                 patch.object(mod.subprocess, "run") as run, \
                  redirect_stdout(StringIO()):
                 args = SimpleNamespace(dry_run=False, force=False)
                 self.assertEqual(mod.cmd_holdings_run(args), 0)
