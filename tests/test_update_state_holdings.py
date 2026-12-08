@@ -65,9 +65,9 @@ class TestActiveSourceRetry(unittest.TestCase):
             def run(command, **kwargs):
                 calls.append(command)
                 if len(calls) == 1:
-                    result = {"schema_version": 1, "failed_symbols": ["00419A"]}
+                    result = {"schema_version": 1, "requested_symbols": ["00419A", "00420A"], "succeeded_symbols": ["00420A"], "failed_symbols": ["00419A"]}
                     return SimpleNamespace(returncode=1, stdout="RESULT_JSON=" + json.dumps(result), stderr="")
-                result = {"schema_version": 1, "failed_symbols": []}
+                result = {"schema_version": 1, "requested_symbols": ["00419A"], "succeeded_symbols": ["00419A"], "failed_symbols": []}
                 return SimpleNamespace(returncode=0, stdout="RESULT_JSON=" + json.dumps(result), stderr="")
 
             with patch.object(mod, "STATE_PATH", str(state_path)), \
@@ -76,10 +76,12 @@ class TestActiveSourceRetry(unittest.TestCase):
                  patch.object(mod.subprocess, "run", side_effect=run), \
                  redirect_stdout(StringIO()):
                 args = SimpleNamespace(dry_run=False, force=False)
-                self.assertEqual(mod.cmd_holdings_run(args), 1)
+                self.assertEqual(mod.cmd_holdings_run(args), 0)
                 first = json.loads(state_path.read_text(encoding="utf-8"))
                 active = first["update_state"]["tw-etf-holdings"]["sources"]["active"]
-                self.assertEqual(active["status"], "failed")
+                self.assertEqual(active["status"], "partial")
+                self.assertEqual(first["update_state"]["tw-etf-holdings"]["status"], "partial")
+                self.assertEqual(first["update_state"]["tw-etf-holdings"]["failed_sources"], ["active"])
                 self.assertEqual(active["failed_symbols"], ["00419A"])
                 self.assertEqual(active["result_schema_version"], 1)
 
