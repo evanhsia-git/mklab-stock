@@ -57,6 +57,27 @@ def _entry(dataset, market, scope, start, end, expected, actual, valid, missing,
     return e
 
 
+def _deferred_etf_market_symbols(stocks, etf_listing, today=None):
+    """沿用 Watchdog 成熟度分類：預上市／掛牌後 5 日內且尚無行情，不列 NAV/持股缺口。
+
+    只暫緩「市場資料」(NAV、持股)，ETF 主資料與費率資料仍照常稽核。
+    listing_date 優先使用 stocks.json；缺值時回退官方 etf-meta.json。
+    """
+    from mklab_watchdog import classify_maturity
+
+    rows = []
+    for stock in stocks:
+        if stock.get("security_type") != "etf":
+            continue
+        row = dict(stock)
+        row["listing_date"] = row.get("listing_date") or etf_listing.get(row.get("sym"))
+        rows.append(row)
+    maturity = classify_maturity({"stocks": rows}, today=today)
+    deferred = set(maturity.get("symbols", {}).get("PRE_LISTING", []))
+    deferred.update(maturity.get("symbols", {}).get("NEW_LISTED_NO_PRICE", []))
+    return deferred
+
+
 def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
                              stock_universe, etf_universe, unknown_market, sym_meta):
     """逐日計算個股/ETF/未知市場覆蓋率；各市場分母獨立，未知市場自首次出現日起納入。"""
