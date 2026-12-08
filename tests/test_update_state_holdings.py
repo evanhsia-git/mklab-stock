@@ -94,5 +94,35 @@ class TestActiveSourceRetry(unittest.TestCase):
                 self.assertEqual(len(calls), 2)
 
 
+class TestHoldingsRetryWindow(unittest.TestCase):
+    def test_partial_failure_only_allows_same_day_retry(self):
+        state = {"tw-etf-holdings": {
+            "period": "2026-12-H1",
+            "status": "succeeded",
+            "failed_sources": ["active"],
+            "last_attempt": "2026-12-08T21:00:00+08:00",
+        }}
+        with patch.object(mod, "_today", return_value="2026-12-08"):
+            due, _ = mod.check_due("tw-etf-holdings", state)
+            self.assertFalse(due, "same-day second attempt must not run without explicit retry window")
+            due, _ = mod.check_due("tw-etf-holdings", state, allow_retry=True)
+            self.assertTrue(due, "21:00 explicit retry window may retry remaining failed sources")
+        with patch.object(mod, "_today", return_value="2026-12-09"):
+            due, reason = mod.check_due("tw-etf-holdings", state, allow_retry=True)
+            self.assertFalse(due, "allow-retry must not enable cross-day automatic retries")
+            self.assertIn("跨日暫停", reason)
+
+    def test_new_half_month_period_can_run_again(self):
+        state = {"tw-etf-holdings": {
+            "period": "2026-12-H1",
+            "status": "succeeded",
+            "failed_sources": ["active"],
+            "last_attempt": "2026-12-15T21:00:00+08:00",
+        }}
+        with patch.object(mod, "_today", return_value="2026-12-16"):
+            due, _ = mod.check_due("tw-etf-holdings", state)
+        self.assertTrue(due, "H2 is a new update cycle")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
