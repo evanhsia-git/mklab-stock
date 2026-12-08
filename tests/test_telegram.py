@@ -617,5 +617,21 @@ class 每日系統健康檢查(unittest.TestCase):
         self.assertIn("最新發布：UNKNOWN", msg)
 
 
+    def test_H16_ETF持股半月狀態列入每日報告但不誤判每日逾期(self):
+        docs = self._documents()
+        docs["data/fetch-log.json"]["update_state"] = {
+            "tw-etf-holdings": {
+                "period": "2026-12-H1",
+                "status": "succeeded",
+                "failed_sources": ["active"],
+                "last_success": "2026-12-08T17:30:00+08:00",
+                "data_as_of": "2026-12-07",
+            }
+        }
+        msg = self._report(documents=docs)
+        self.assertIn("台股 ETF 持股：週期 2026-12-H1／succeeded", msg)
+        self.assertIn("失敗來源 active", msg)
+        self.assertIn("狀態：HEALTHY", msg, "持股半月週期資訊不得被當成每日行情逾期")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
