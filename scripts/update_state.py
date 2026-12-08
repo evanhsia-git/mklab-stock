@@ -386,7 +386,12 @@ def cmd_holdings_run(args):
             run_had_success = True
         else:
             failures.append(name)
-    all_ok = not failures and not partial_sources and ran
+    # Nothing was executed (all sources were already successful): preserve the
+    # existing cycle record instead of overwriting it as failed.
+    if not ran:
+        print(f"[holdings] 週期 {period}: 所有來源本期已完成，無需執行")
+        return 0
+    all_ok = not failures and not partial_sources
     rec["status"] = "succeeded" if all_ok else ("partial" if run_had_success else "failed")
     # 部分成功來源仍列入待補清單；下次 holdings-run 只重試其 failed_symbols。
     rec["failed_sources"] = sorted(set(failures + partial_sources))

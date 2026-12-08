@@ -95,6 +95,38 @@ class TestActiveSourceRetry(unittest.TestCase):
                 self.assertEqual(mod.cmd_holdings_run(args), 0)
                 self.assertEqual(len(calls), 2)
 
+    def test_all_sources_skipped_preserves_successful_cycle_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "fetch-log.json"
+            original = {
+                "update_state": {
+                    "tw-etf-holdings": {
+                        "period": "2026-12-H1",
+                        "status": "succeeded",
+                        "failed_sources": [],
+                        "last_success": "2026-12-04T22:00:00+08:00",
+                        "sources": {
+                            "active": {
+                                "period": "2026-12-H1",
+                                "status": "succeeded",
+                                "result_schema_version": 1,
+                                "failed_symbols": [],
+                            }
+                        },
+                    }
+                }
+            }
+            state_path.write_text(json.dumps(original), encoding="utf-8")
+            with patch.object(mod, "STATE_PATH", str(state_path)), \\
+                 patch.object(mod, "_today", return_value="2026-12-04"), \\
+                 patch.object(mod, "HOLDINGS_SOURCES", [("active", "active.py")]), \\
+                 patch.object(mod.subprocess, "run") as run, \\
+                 redirect_stdout(StringIO()):
+                args = SimpleNamespace(dry_run=False, force=False)
+                self.assertEqual(mod.cmd_holdings_run(args), 0)
+            run.assert_not_called()
+            self.assertEqual(json.loads(state_path.read_text(encoding="utf-8")), original)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
