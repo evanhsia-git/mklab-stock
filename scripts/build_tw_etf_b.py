@@ -367,7 +367,7 @@ def qa_contract_failures(meta, status, old_meta, old_nav, old_h, ssot_funds):
     f = []
     funds = meta.get("funds") or {}
     sf = status.get("funds") or {}
-    # TW_B_SET_CONSISTENCY：代碼三集合一致（370）
+    # TW_B_SET_CONSISTENCY：meta/status 與本輪官方 ETF 母體集合一致（動態）
     om_syms = {e.get("sym") for e in old_meta.get("etfs", [])}
     if set(funds) != om_syms:
         f.append(f"TW_B_SET_CONSISTENCY: meta 集合 {len(funds)}≠舊 {len(om_syms)}")
