@@ -31,7 +31,7 @@ class ContractsTests(unittest.TestCase):
         cls.gaps = _load_real("gaps.json")
         cls.ssot = B._load_fee_ssot()
         cls.meta, _ = B.build_meta(cls.old_meta, cls.ssot)
-        cls.status = B.build_status(cls.old_stocks, cls.old_nav, cls.old_h, cls.gaps)
+        cls.status = B.build_status(cls.old_stocks, cls.old_nav, cls.old_h, cls.gaps, meta_doc=cls.old_meta)
 
     def test_01_clean_docs_pass_all_contracts(self):
         self.assertEqual(B.qa_contract_failures(self.meta, self.status, self.old_meta,
