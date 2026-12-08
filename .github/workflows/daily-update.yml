@@ -105,7 +105,7 @@ jobs:
           # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
           ckd(){
             local rc=0
-            if python scripts/update_state.py check "$1"; then
+            if python scripts/update_state.py check "$1" "${@:2}"; then
               add "$1"
             else
               rc=$?
@@ -267,11 +267,13 @@ jobs:
             # 美股早班只補檢每日淨值／其他週期任務；持股不在此班重試，避免同日多次請求來源。
             ckd tw-etf-nav; ckd tw-etf-meta; ckd tw-etf-qa
           elif [[ "$SCHED" == "0 13 * * *" ]]; then
-            # 台北 21:00：持股當日唯一自動補跑窗口；holdings-run 只重試失敗／未跑來源。
-            ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
+            # 台北 21:00：只允許同日主更新後的一次補跑；跨日未解決來源不自動重複請求。
+            ckd tw-etf-nav; ckd tw-etf-holdings --allow-retry; ckd tw-etf-meta; ckd tw-etf-qa
           elif [[ "$SCHED" == "0 15 * * 1-5" ]]; then
             # 台北 23:00 最終補跑只處理每日淨值及其他任務，不再重抓 ETF 持股。
             ckd tw-etf-nav; ckd tw-etf-meta; ckd tw-etf-qa
+          elif [[ "$MODE" == "retry-failed" ]]; then
+            ckd tw-etf-nav; add tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             add tw-etf-nav; add tw-etf-holdings; add tw-etf-meta; add tw-etf-qa
           else
