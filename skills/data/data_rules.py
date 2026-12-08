@@ -39,8 +39,6 @@ def classify_new_listing_market_data(listing_date, price, price_asof, today,
     if not listing_date:
         return ("PRICE_AVAILABLE" if price not in (None, 0) and price_asof
                 else "NEEDS_REVIEW")
-    if trading_status == "suspended":
-        return "SUSPENDED"
     try:
         listed = (listing_date if isinstance(listing_date, dt.date)
                   else dt.date.fromisoformat(str(listing_date)[:10]))
@@ -48,6 +46,8 @@ def classify_new_listing_market_data(listing_date, price, price_asof, today,
         return "NEEDS_REVIEW"
     if listed > today:
         return "PRE_LISTING"
+    if trading_status == "suspended":
+        return "SUSPENDED"
     if price in (None, 0) or not price_asof:
         age = (today - listed).days
         if age <= NEW_LISTED_GRACE_DAYS:
