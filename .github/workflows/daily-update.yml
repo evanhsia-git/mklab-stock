@@ -259,7 +259,7 @@ jobs:
             fi
           }
           if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
-            add tw-etf-nav; add tw-etf-holdings
+            add tw-etf-nav; ckd tw-etf-holdings
             [[ "$DOW" == "1" ]] && add tw-etf-qa
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
             [[ "$DOW" == "7" ]] && add tw-etf-meta
