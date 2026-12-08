@@ -15,6 +15,7 @@
 import csv
 import json
 import sys
+import time
 import datetime as dt
 import math
 from pathlib import Path
@@ -41,13 +42,52 @@ def _num(v):
     return value if math.isfinite(value) else None
 
 
-def fetch_all():
-    """回 {sym: {...}}；失敗回 {}。"""
-    r = requests.get(URL, headers=HEADERS, timeout=20)
-    if r.status_code != 200:
-        print(f"[etf-nav] MIS API HTTP {r.status_code}", file=sys.stderr)
+def fetch_all(max_attempts=3, backoff_seconds=2):
+    """回 {sym: {...}}；暫時性連線／HTTP 錯誤有限重試，耗盡後回 {}。"""
+    retryable_statuses = {408, 429, 500, 502, 503, 504}
+    response = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            response = requests.get(URL, headers=HEADERS, timeout=20)
+        except requests.exceptions.RequestException as exc:
+            if attempt >= max_attempts:
+                print(
+                    f"[etf-nav] MIS API request failed after {attempt}/{max_attempts} attempts: "
+                    f"{type(exc).__name__}: {exc}",
+                    file=sys.stderr,
+                )
+                return {}
+            delay = backoff_seconds * (2 ** (attempt - 1))
+            print(
+                f"[etf-nav] MIS API connection error ({attempt}/{max_attempts}); "
+                f"retrying in {delay}s: {type(exc).__name__}: {exc}",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+            continue
+
+        if response.status_code == 200:
+            break
+        if response.status_code not in retryable_statuses:
+            print(f"[etf-nav] MIS API HTTP {response.status_code} (not retryable)", file=sys.stderr)
+            return {}
+        if attempt >= max_attempts:
+            print(
+                f"[etf-nav] MIS API HTTP {response.status_code} after {attempt}/{max_attempts} attempts",
+                file=sys.stderr,
+            )
+            return {}
+        delay = backoff_seconds * (2 ** (attempt - 1))
+        print(
+            f"[etf-nav] MIS API HTTP {response.status_code} ({attempt}/{max_attempts}); "
+            f"retrying in {delay}s",
+            file=sys.stderr,
+        )
+        time.sleep(delay)
+
+    if response is None or response.status_code != 200:
         return {}
-    d = r.json()
+    d = response.json()
     out = {}
     for group in d.get("a1", []):
         for it in group.get("msgArray", []):

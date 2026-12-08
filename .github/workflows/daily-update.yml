@@ -33,6 +33,7 @@ on:
     - cron: "30 9 * * 1-5"    # 台股晚班：台北一~五 17:30（tw-stock、tw-etf、global-market 指數；週一含 ETF QA）
     - cron: "30 10 * * 6,0"   # 週末班：台北週六 18:30（tw-stock ROE）／週日 18:30（tw-etf Meta）
     - cron: "0 13 * * *"      # 每日 21:00 到期補跑班：只跑「資料日期落後最近交易日／本期未完成／上次失敗」的子任務
+    - cron: "0 15 * * 1-5"      # 工作日 23:00 最終補跑：避開 21:00 漏跑，收盤後再驗一次資料日期
   workflow_dispatch:
     inputs:
       group:
@@ -40,7 +41,7 @@ on:
         required: false
         default: 'all'
         type: choice
-        options: [all, tw-stock, tw-etf, us-stock, us-etf, global-market]
+        options: [all, tw-stock, tw-stock-daily-only, tw-etf, us-stock, us-etf, global-market]
       mode:
         description: '執行模式'
         required: false
@@ -72,8 +73,8 @@ jobs:
       queue: max
       cancel-in-progress: false
     if: >-
-      (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-stock'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '30 22 * * 1-5'))
+      (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-stock' || inputs.group == 'tw-stock-daily-only'))
+      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 22 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -100,8 +101,24 @@ jobs:
           DOW="${{ steps.ctx.outputs.dow }}"
           DUE=""
           add(){ DUE="$DUE $1"; }
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && add "$1" || true; }
-          if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              add "$1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                add "$1"
+              fi
+            fi
+          }
+          if [[ "${{ inputs.group }}" == "tw-stock-daily-only" ]]; then
+            # 專用手動驗證入口：只執行台股每日行情鏈，不觸發 ROE／財報／其他市場。
+            add tw-stock-daily
+          elif [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             add tw-stock-daily
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
             [[ "$DOW" == "6" ]] && add tw-stock-roe
@@ -111,7 +128,7 @@ jobs:
             # 美股班（台北 06:30）due-gate 補檢台股：資料落後才補抓（休市日不誤觸），
             # 把台股缺口最遲補齊時間從次日 17:30 提前到 06:30。QA 照跑、stale 防護照舊。
             ckd tw-stock-daily; ckd tw-stock-roe; ckd tw-stock-fundamentals
-          elif [[ "$SCHED" == "0 13 * * *" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd tw-stock-daily; ckd tw-stock-roe; ckd tw-stock-fundamentals
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             add tw-stock-daily; add tw-stock-roe; add tw-stock-fundamentals
@@ -201,7 +218,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-etf'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '30 22 * * 1-5'))
+      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 22 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -227,7 +244,20 @@ jobs:
           DOW="${{ steps.ctx.outputs.dow }}"
           DUE=""
           add(){ DUE="$DUE $1"; }
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && add "$1" || true; }
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              add "$1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                add "$1"
+              fi
+            fi
+          }
           if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             add tw-etf-nav; add tw-etf-holdings
             [[ "$DOW" == "1" ]] && add tw-etf-qa
@@ -236,7 +266,7 @@ jobs:
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             # 跨市場自癒（2026-12-02 事故）：同 tw-stock——美股班補檢台股 ETF 每日淨值。
             ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
-          elif [[ "$SCHED" == "0 13 * * *" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             add tw-etf-nav; add tw-etf-holdings; add tw-etf-meta; add tw-etf-qa
@@ -314,7 +344,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-stock'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *'))
+      || (github.event_name == 'schedule' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -337,10 +367,23 @@ jobs:
           SCHED="${{ steps.ctx.outputs.sched }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && DUE="$DUE $1" || true; }
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              DUE="$DUE $1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                DUE="$DUE $1"
+              fi
+            fi
+          }
           if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-stock-daily"
-          elif [[ "$SCHED" == "0 13 * * *" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd us-stock-daily
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             DUE="us-stock-daily"
@@ -419,7 +462,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-etf'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *'))
+      || (github.event_name == 'schedule' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -442,11 +485,24 @@ jobs:
           SCHED="${{ steps.ctx.outputs.sched }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && DUE="$DUE $1" || true; }
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              DUE="$DUE $1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                DUE="$DUE $1"
+              fi
+            fi
+          }
           if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-etf-daily"
             ckd us-etf-holdings
-          elif [[ "$SCHED" == "0 13 * * *" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd us-etf-daily; ckd us-etf-holdings
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             DUE="us-etf-daily us-etf-holdings"
@@ -501,7 +557,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'global-market'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *'))
+      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -524,12 +580,25 @@ jobs:
           SCHED="${{ steps.ctx.outputs.sched }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
-          ckd(){ python scripts/update_state.py check "$1" >/dev/null 2>&1 && DUE="$DUE $1" || true; }
+          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
+          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
+          ckd(){
+            local rc=0
+            if python scripts/update_state.py check "$1"; then
+              DUE="$DUE $1"
+            else
+              rc=$?
+              if [[ "$rc" -ne 1 ]]; then
+                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
+                DUE="$DUE $1"
+              fi
+            fi
+          }
           if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             DUE="global-indices"
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="global-history"
-          elif [[ "$SCHED" == "0 13 * * *" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd global-indices; ckd global-history
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             DUE="global-indices global-history"
@@ -594,7 +663,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: 每日統一稽核（資料合併後 coverage＋gaps）
-        if: github.ref_name == 'main' && github.event.inputs.mode != 'dry-run'
+        if: github.ref_name == 'main' && github.event.inputs.mode != 'dry-run' && github.event.inputs.group != 'tw-stock-daily-only'
         env:
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
@@ -673,6 +742,10 @@ jobs:
         run: |
           FAILED=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" \
             --jq '[.jobs[] | select(.conclusion=="failure") | .name] | join(", ")')
+          if [[ "${{ github.event.inputs.group }}" == "tw-stock-daily-only" ]]; then
+            echo "單一台股行情手動驗證模式：停用整組 workflow 自動重觸發，避免重跑其他任務"
+            exit 0
+          fi
           if [[ -z "$FAILED" ]]; then
             echo "所有 job 成功（skipped 不計為失敗），無需處理"
             exit 0

@@ -49,7 +49,7 @@ class CompareEtfBTests(unittest.TestCase):
         import build_tw_etf_b as B2
         cls._draft_dir = tempfile.mkdtemp(prefix="a1_draft_")
         meta_b, _ = B2.build_meta(cls.old_meta, B2._load_fee_ssot())
-        status_b = B2.build_status(cls.old_stocks, cls.old_nav, cls.old_h, cls.gaps)
+        status_b = B2.build_status(cls.old_stocks, cls.old_nav, cls.old_h, cls.gaps, meta_doc=cls.old_meta)
         cls.nm_path = os.path.join(cls._draft_dir, "tw-etf-meta.json")
         cls.ns_path = os.path.join(cls._draft_dir, "tw-etf-data-status.json")
         json.dump(meta_b, open(cls.nm_path, "w", encoding="utf-8"), ensure_ascii=False)

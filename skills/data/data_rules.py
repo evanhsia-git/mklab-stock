@@ -17,10 +17,49 @@ fetch_data.py / fetch_us_data.py / sanitize_snapshot.py / qa_gate.py 共用，
   5. EPS 為負卻仍有 PE（例：1225 福懋油 EPS -1.3、PE 120）。
   6. TWSE 日期落後 TPEX 一個交易日仍被當成正常。
 """
+import datetime as dt
 import math
 import os
 from collections import Counter
 from typing import Any, Dict, List, Optional
+
+# ---------- 新上市商品成熟度共用契約 ----------
+NEW_LISTED_GRACE_DAYS = 5
+NEW_LISTED_WINDOW_DAYS = 60
+
+
+def classify_new_listing_market_data(listing_date, price, price_asof, today,
+                                     source_close=None, trading_status=None):
+    """共用新上市商品行情成熟度；回傳 PRE_LISTING/NEW_LISTED_NO_PRICE/
+    DATA_FETCH_ERROR/NEEDS_REVIEW/PRICE_AVAILABLE/SUSPENDED。
+
+    DATA_FETCH_ERROR 必須同時具備掛牌 6-60 日、平台無有效行情、官方快照有有限正數收盤價。
+    證據不足一律 NEEDS_REVIEW；純函式，不讀檔、不寫檔、不補造資料。
+    """
+    if not listing_date:
+        return ("PRICE_AVAILABLE" if price not in (None, 0) and price_asof
+                else "NEEDS_REVIEW")
+    try:
+        listed = (listing_date if isinstance(listing_date, dt.date)
+                  else dt.date.fromisoformat(str(listing_date)[:10]))
+    except (TypeError, ValueError):
+        return "NEEDS_REVIEW"
+    if listed > today:
+        return "PRE_LISTING"
+    if trading_status == "suspended":
+        return "SUSPENDED"
+    if price in (None, 0) or not price_asof:
+        age = (today - listed).days
+        if age <= NEW_LISTED_GRACE_DAYS:
+            return "NEW_LISTED_NO_PRICE"
+        if age <= NEW_LISTED_WINDOW_DAYS:
+            valid_close = (isinstance(source_close, (int, float))
+                           and not isinstance(source_close, bool)
+                           and math.isfinite(source_close) and source_close > 0)
+            return "DATA_FETCH_ERROR" if valid_close else "NEEDS_REVIEW"
+        return "NEEDS_REVIEW"
+    return "PRICE_AVAILABLE"
+
 
 # ---------- 單位 ----------
 # 資產負債表「股本」單位為新台幣「仟元」（台積電 259,303,804 仟元 = 2,593 億元）

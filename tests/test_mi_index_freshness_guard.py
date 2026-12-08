@@ -59,9 +59,14 @@ def _run_snippet(trade_date, today, mi_rows_by_date, latest_hist=None):
         def today(cls):
             return today
 
-    fake_dt = types.SimpleNamespace(date=FakeDate, timedelta=dt.timedelta)
+    class FakeDateTime(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(today.year, today.month, today.day, 0, 9, tzinfo=tz)
+
+    fake_dt = types.SimpleNamespace(date=FakeDate, datetime=FakeDateTime, timedelta=dt.timedelta)
     logs = []
-    ns = {"dt": fake_dt, "trade_date": trade_date, "twse_raw": None, "__logs": logs,
+    ns = {"dt": fake_dt, "_taipei_today": lambda: FakeDateTime.now(dt.timezone(dt.timedelta(hours=8))).date(), "trade_date": trade_date, "twse_raw": None, "__logs": logs,
           "LOG": type("L", (), {"warn": staticmethod(lambda m: logs.append(m)),
                                 "stats": {"details": {}}})()}  # LOG.stats 為 dict 訪問（源碼語義）
 
@@ -145,11 +150,23 @@ class FallbackDateScanTests(unittest.TestCase):
         self.assertEqual(r["queried"], ["2026-11-26", "2026-11-27", "2026-11-28"], "上限 3＋順序＝快照日往後")
         self.assertEqual(r["trade_date"], "2026-11-28")
 
+    def test_8_taipei_date_after_utc_midnight(self):
+        # Runner UTC 日期仍為 12/07，但台北已是 12/08 00:09；
+        # 保護邏輯必須以台北日期判斷，12/07 已是昨日（定稿），可進行 MI_INDEX 備援。
+        rows = [{"ok": "2026-12-07 finalized"}]
+        r = _run_snippet("2026-12-04", __import__("datetime").date(2026, 12, 8),
+                         {"2026-12-05": None, "2026-12-06": None, "2026-12-07": rows})
+        self.assertEqual(r["queried"], ["2026-12-05", "2026-12-06", "2026-12-07"])
+        self.assertEqual(r["trade_date"], "2026-12-07")
+        self.assertEqual(r["twse_raw"], rows)
+
     def test_source_level_guard(self):
         # 源碼級防回歸：>= 條件與定稿防護 LOG 必須存在（防止被改回 > 或移除）。
         src = open(FETCH, encoding="utf-8").read()
         self.assertRegex(src, r"if _d >= _today_d.*今日未定稿")
         self.assertIn("定稿防護：跳過今日", src)
+        self.assertIn("_today_d = _taipei_today()", src)
+        self.assertNotIn("_today_d = dt.date.today()", src)
 
 
 class MiIndexRowsBehaviorTests(unittest.TestCase):
