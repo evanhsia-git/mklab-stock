@@ -149,7 +149,7 @@ def _last_workday(market, now=None):
     return d.isoformat()
 
 
-def check_due(task, state):
+def check_due(task, state, allow_retry=False):
     """回傳 (due: bool, 說明)。到期＝資料/成功日期落後最近有效交易日，或週期任務本期未完成。"""
     info = TASKS.get(task)
     if info is None:
@@ -204,12 +204,20 @@ def check_due(task, state):
             return True, f"資料日期 {data_date} < 今天 {today}"
         return False, f"資料已是最新（{data_date}）"
     if task == "tw-etf-holdings":
-        # 半月制：本期（H1/H2）全數成功且無 failed_sources → not-due；
-        # 部分失敗（succeeded 但 failed_sources 非空）→ due（21:00 補跑班補失敗來源）
+        # 半月制：本期全數成功即 not-due；失敗只允許主更新當日 21:00 補跑一次。
+        # 跨日不自動重試，避免 WAF／來源持續故障時每日反覆請求；人工 retry-failed 可明確覆寫。
         period = _holdings_period(today)
         hrec_ok = (rec.get("period") == period and rec.get("status") == "succeeded"
                    and not rec.get("failed_sources"))
-        return (not hrec_ok), f"本期 {period} " + ("已完成" if hrec_ok else "未完成或有失敗來源")
+        if hrec_ok:
+            return False, f"本期 {period} 已完成"
+        if rec.get("period") == period and rec.get("last_attempt"):
+            attempt_day = str(rec.get("last_attempt"))[:10]
+            if attempt_day != today:
+                return False, f"本期 {period} 已於 {attempt_day} 嘗試；跨日暫停自動重試，等待下一期或人工 retry-failed"
+            if not allow_retry:
+                return False, f"本日 {attempt_day} 已執行主更新；僅 21:00 --allow-retry 可補跑一次"
+        return True, f"本期 {period} 未完成或有失敗來源"
     # 無資料檔的週期任務（roe/qa/history）：今天沒成功即到期
     return True, f"今天尚未執行（last_success={last_success or '無'}）"
 
@@ -374,7 +382,7 @@ def cmd_holdings_run(args):
 
 def cmd_check(args):
     doc, state = _load_state()
-    due, why = check_due(args.task, state)
+    due, why = check_due(args.task, state, allow_retry=getattr(args, 'allow_retry', False))
     print(f"[update-state] {args.task}: {'DUE' if due else 'NOT-DUE'}（{why}）")
     return 0 if due else 1
 
@@ -384,6 +392,8 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("task", choices=sorted(TASKS))
+    c.add_argument("--allow-retry", action="store_true",
+                   help="僅供 21:00 同日補跑窗口使用；不解除跨日暫停")
     r = sub.add_parser("record")
     r.add_argument("task", choices=sorted(TASKS))
     r.add_argument("--status", required=True, choices=["attempted", "succeeded", "failed"])
