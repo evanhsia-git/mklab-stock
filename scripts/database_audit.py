@@ -358,7 +358,7 @@ def audit(mode="full"):
                                f"ETF 母體 {len(etf_set)} 檔集合比對（本站母體＝stocks.json security_type=etf，動態；"
                                f"各資料集實收 {len(ds)}；etf-meta 抓取範圍為投資篩選器端點，結構性不含 U 尾期貨 ETF）",
                                None, None, len(applicable), len(ds), len(applicable & ds),
-                               len(missing_syms), 0, max(0, len(ds) - len(applicable & ds)),
+                               len(missing_syms), 0, max(0, len(ds) - len(etf_set & ds)),
                                denom_source=("stocks.json security_type=etf；NAV/持股分母排除 PRE_LISTING 與 "
                                              "NEW_LISTED_NO_PRICE（掛牌後 5 日內且無有效行情）"
                                              if name in ("etf-holdings", "etf-nav") else
@@ -366,6 +366,8 @@ def audit(mode="full"):
                                vstatus="VERIFIED",
                                extra={"missing_codes": missing_syms,
                                       "deferred_codes": deferred_missing,
+                                      "deferred_present_codes": sorted((etf_set & deferred_market) & ds)
+                                      if name in ("etf-holdings", "etf-nav") else [],
                                       "extra_codes": sorted(ds - etf_set)}))
         for sym in missing_syms:
             if sym in suspended:
