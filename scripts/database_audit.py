@@ -16,6 +16,8 @@ from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+from data_rules import is_new_listing_market_data_deferred  # noqa: E402
 NOW = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
 SCHEMA = "1.1.0"
 # 統一稽核截止（Phase 8A 前置修正 1）：coverage 與 gaps 必須同一 audit_cutoff 與日曆版本。
@@ -63,18 +65,15 @@ def _deferred_etf_market_symbols(stocks, etf_listing, today=None):
     只暫緩「市場資料」(NAV、持股)，ETF 主資料與費率資料仍照常稽核。
     listing_date 優先使用 stocks.json；缺值時回退官方 etf-meta.json。
     """
-    from mklab_watchdog import classify_maturity
-
-    rows = []
+    deferred = set()
     for stock in stocks:
         if stock.get("security_type") != "etf":
             continue
-        row = dict(stock)
-        row["listing_date"] = row.get("listing_date") or etf_listing.get(row.get("sym"))
-        rows.append(row)
-    maturity = classify_maturity({"stocks": rows}, today=today)
-    deferred = set(maturity.get("symbols", {}).get("PRE_LISTING", []))
-    deferred.update(maturity.get("symbols", {}).get("NEW_LISTED_NO_PRICE", []))
+        sym = stock.get("sym")
+        listing_date = stock.get("listing_date") or etf_listing.get(sym)
+        if is_new_listing_market_data_deferred(
+                listing_date, stock.get("price"), stock.get("price_asof"), today):
+            deferred.add(sym)
     return deferred
 
 
