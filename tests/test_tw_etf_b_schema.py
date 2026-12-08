@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import schema_validator as sv  # noqa: E402
+import parse_etf_meta as pem  # noqa: E402
 from build_tw_etf_b import build_meta, build_status, _load_fee_ssot, _j  # noqa: E402
 from etf_fee_rules import FEE_RULES  # noqa: E402
 
@@ -27,6 +28,16 @@ def _v(instance, sub, root=ROOT_S):
 
 
 class TwEtfBSchemaTests(unittest.TestCase):
+    def test_00_new_jpmorgan_etf_issuer_fallback(self):
+        # TWSE 上市公告列明兩檔新 ETF 由摩根證券投資信託股份有限公司募集發行。
+        expected = "摩根證券投資信託股份有限公司"
+        for sym in ("00421A", "00422A"):
+            self.assertEqual(pem.resolve_issuer(sym, None), expected, sym)
+            self.assertEqual(pem.resolve_issuer(sym, ""), expected, sym)
+        # 非 override 代碼不得憑空補造；既有來源值仍應保留。
+        self.assertEqual(pem.resolve_issuer("0050", "元大投信"), "元大投信")
+        self.assertIsNone(pem.resolve_issuer("9999", None))
+
     @classmethod
     def setUpClass(cls):
         cls.meta_doc = _j(os.path.join(ROOT, "data", "etf-meta.json"))
