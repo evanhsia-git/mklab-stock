@@ -345,16 +345,29 @@ def audit(mode="full"):
     except OSError:
         pass
     meta_set = {e.get("sym") for e in etf_meta.get("etfs", [])}
+    # 共用 Watchdog 的成熟度分類，避免「預上市／新掛牌尚無行情」被當成 NAV/持股故障。
+    # 使用台北日期；listing_date 優先 stocks.json，缺值時回退官方 etf-meta。
+    audit_today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+    deferred_market = _deferred_etf_market_symbols(stocks, etf_listing, today=audit_today)
     for name, ds in (("etf-meta", meta_set), ("etf-holdings", set(H)), ("etf-nav", set(nav)), ("etf-fees", fees)):
-        missing_syms = sorted(s for s in (etf_set - ds) if s)
+        # 僅 NAV／持股屬市場資料；meta／費率缺漏仍照常稽核，不因新掛牌而豁免。
+        applicable = etf_set - deferred_market if name in ("etf-holdings", "etf-nav") else etf_set
+        missing_syms = sorted(s for s in (applicable - ds) if s)
+        deferred_missing = sorted(s for s in ((etf_set & deferred_market) - ds)
+                                  if name in ("etf-holdings", "etf-nav"))
         coverage.append(_entry(f"tw-{name}", "TW",
                                f"ETF 母體 {len(etf_set)} 檔集合比對（本站母體＝stocks.json security_type=etf，動態；"
                                f"各資料集實收 {len(ds)}；etf-meta 抓取範圍為投資篩選器端點，結構性不含 U 尾期貨 ETF）",
-                               None, None, len(etf_set), len(ds), len(etf_set & ds),
-                               len(missing_syms), 0, max(0, len(ds) - len(etf_set & ds)),
-                               denom_source="stocks.json security_type=etf（動態母體，2026-12-05 起不再寫死 362/364）",
+                               None, None, len(applicable), len(ds), len(applicable & ds),
+                               len(missing_syms), 0, max(0, len(ds) - len(applicable & ds)),
+                               denom_source=("stocks.json security_type=etf；NAV/持股分母排除 PRE_LISTING 與 "
+                                             "NEW_LISTED_NO_PRICE（掛牌後 5 日內且無有效行情）"
+                                             if name in ("etf-holdings", "etf-nav") else
+                                             "stocks.json security_type=etf（動態母體，2026-12-05 起不再寫死 362/364）"),
                                vstatus="VERIFIED",
-                               extra={"missing_codes": missing_syms, "extra_codes": sorted(ds - etf_set)}))
+                               extra={"missing_codes": missing_syms,
+                                      "deferred_codes": deferred_missing,
+                                      "extra_codes": sorted(ds - etf_set)}))
         for sym in missing_syms:
             if sym in suspended:
                 # 2026-12-05（P0.3）：停牌標的缺 NAV/持股屬「非抓取失敗」——保留缺值、不補造；
