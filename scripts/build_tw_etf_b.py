@@ -279,13 +279,16 @@ def build_meta(meta_doc, fee_ssot=None):
     return doc, unmapped
 
 
-def build_status(stocks_doc, nav_doc, hold_doc, gaps_doc):
+def build_status(stocks_doc, nav_doc, hold_doc, gaps_doc, meta_doc=None):
     navs = nav_doc.get("navs") or {}
     holds = hold_doc.get("holdings") or {}
     price_rows = {r["sym"]: r for r in (stocks_doc.get("stocks") or [])
                   if r.get("security_type") == "etf"}
+    # ETF metadata 是靜態母體 SSOT；新代號可能早於首筆 NAV／持股／行情出現。
+    # 仍為每檔建立 null 狀態列，避免 status 集合少於 meta 而阻擋整批 safe_publish。
+    meta_syms = {e.get("sym") for e in (meta_doc or {}).get("etfs", []) if e.get("sym")}
     funds = {}
-    syms = sorted(set(navs) | set(holds) | set(price_rows))
+    syms = sorted(set(navs) | set(holds) | set(price_rows) | meta_syms)
     for sym in syms:
         nv = navs.get(sym) or {}
         pr = price_rows.get(sym) or {}
@@ -476,7 +479,7 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
     gaps_doc = _j(os.path.join(od, "gaps.json"))
     fee_ssot = _load_fee_ssot(ssot_path or "data/tw-etf-fees.json")
     meta, unmapped = build_meta(meta_doc, fee_ssot)
-    status = build_status(stocks_doc, nav_doc, hold_doc, gaps_doc)
+    status = build_status(stocks_doc, nav_doc, hold_doc, gaps_doc, meta_doc=meta_doc)
     report["steps"].append("①草稿完成")
     # ②Schema
     for n, doc in (("meta", meta), ("status", status)):
