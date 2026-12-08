@@ -25,21 +25,40 @@ from typing import Any, Dict, List, Optional
 
 # ---------- 新上市商品成熟度共用契約 ----------
 NEW_LISTED_GRACE_DAYS = 5
+NEW_LISTED_WINDOW_DAYS = 60
 
 
-def is_new_listing_market_data_deferred(listing_date, price, price_asof, today):
-    """預上市，或掛牌後 5 日內尚無有效行情：暫緩 NAV／持股等市場資料缺口。
+def classify_new_listing_market_data(listing_date, price, price_asof, today,
+                                     source_close=None, trading_status=None):
+    """共用新上市商品行情成熟度；回傳 PRE_LISTING/NEW_LISTED_NO_PRICE/
+    DATA_FETCH_ERROR/NEEDS_REVIEW/PRICE_AVAILABLE/SUSPENDED。
 
-    純函式；日期由呼叫端提供（必須採市場所在地時區）。不填補任何行情值。
+    DATA_FETCH_ERROR 必須同時具備掛牌 6-60 日、平台無有效行情、官方快照有有限正數收盤價。
+    證據不足一律 NEEDS_REVIEW；純函式，不讀檔、不寫檔、不補造資料。
     """
+    if not listing_date:
+        return ("PRICE_AVAILABLE" if price not in (None, 0) and price_asof
+                else "NEEDS_REVIEW")
+    if trading_status == "suspended":
+        return "SUSPENDED"
     try:
-        listed = dt.date.fromisoformat(str(listing_date or "")[:10])
+        listed = (listing_date if isinstance(listing_date, dt.date)
+                  else dt.date.fromisoformat(str(listing_date)[:10]))
     except (TypeError, ValueError):
-        return False
+        return "NEEDS_REVIEW"
     if listed > today:
-        return True
-    age = (today - listed).days
-    return 0 <= age <= NEW_LISTED_GRACE_DAYS and (price in (None, 0) or not price_asof)
+        return "PRE_LISTING"
+    if price in (None, 0) or not price_asof:
+        age = (today - listed).days
+        if age <= NEW_LISTED_GRACE_DAYS:
+            return "NEW_LISTED_NO_PRICE"
+        if age <= NEW_LISTED_WINDOW_DAYS:
+            valid_close = (isinstance(source_close, (int, float))
+                           and not isinstance(source_close, bool)
+                           and math.isfinite(source_close) and source_close > 0)
+            return "DATA_FETCH_ERROR" if valid_close else "NEEDS_REVIEW"
+        return "NEEDS_REVIEW"
+    return "PRICE_AVAILABLE"
 
 
 # ---------- 單位 ----------
