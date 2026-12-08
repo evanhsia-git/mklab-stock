@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-08T17:44:16+08:00",
+ "generated_at": "2026-12-09T05:47:28+08:00",
  "audit_cutoff": "2026-11-27",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
@@ -8,7 +8,7 @@
    "dataset": "tw-snapshot",
    "market": "TW",
    "symbol": null,
-   "missing_date": "2026-12-07",
+   "missing_date": "2026-12-08",
    "field": "snapshot_symbols",
    "gap_type": "PARTIAL_SNAPSHOT",
    "verification_status": "candidate",
@@ -18,12 +18,12 @@
    "retry_count": 0,
    "last_attempt": null,
    "resolved_at": null,
-   "affected_symbols": 6,
+   "affected_symbols": 5,
    "breakdown": {
     "stock_twse_listed": 1,
-    "etf": 1,
+    "etf": 0,
     "unknown_market_otc_etc": 4,
-    "total": 6
+    "total": 5
    }
   },
   {
@@ -107,11 +107,11 @@
    "symbol": "0053",
    "missing_date": null,
    "field": "etf-nav",
-   "gap_type": "SUSPENDED_NOT_APPLICABLE",
+   "gap_type": "MISSING_DATASET_ENTRY",
    "verification_status": "confirmed",
-   "priority": "P3",
-   "source": "suspended 標的（trading_status=suspended）；停牌期間官方無行情/淨值，恢復交易後 MIS 自然回補，不得以市價或推測值填充",
-   "status": "suspended",
+   "priority": "P2",
+   "source": "官方發行商或既有管線重跑",
+   "status": "open",
    "retry_count": 0,
    "last_attempt": null,
    "resolved_at": null
@@ -125,7 +125,7 @@
    "gap_type": "PARTIAL_KLINE_CANDIDATE",
    "verification_status": "candidate",
    "priority": "P3",
-   "source": "六檔 U 尾 K 線根數不一致（{'00635U': 328, '00642U': 328, '00682U': 243, '00693U': 328, '00738U': 328, '00763U': 328}）；可能為低流動性無成交日（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；本階段禁止重寫行情，僅登錄待驗",
+   "source": "六檔 U 尾 K 線根數不一致（{'00635U': 329, '00642U': 329, '00682U': 243, '00693U': 329, '00738U': 329, '00763U': 329}）；可能為低流動性無成交日（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；本階段禁止重寫行情，僅登錄待驗",
    "status": "pending_verification",
    "retry_count": 0,
    "last_attempt": null,
