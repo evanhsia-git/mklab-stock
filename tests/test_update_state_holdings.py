@@ -100,7 +100,8 @@ class TestHoldingsRetryWindow(unittest.TestCase):
             "period": "2026-12-H1",
             "status": "succeeded",
             "failed_sources": ["active"],
-            "last_attempt": "2026-12-08T21:00:00+08:00",
+            "last_attempt": "2026-12-08T17:30:00+08:00",
+            "last_success": "2026-12-08T17:35:00+08:00",
         }}
         with patch.object(mod, "_today", return_value="2026-12-08"):
             due, _ = mod.check_due("tw-etf-holdings", state)
