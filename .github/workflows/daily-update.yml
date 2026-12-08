@@ -248,7 +248,7 @@ jobs:
           # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
           ckd(){
             local rc=0
-            if python scripts/update_state.py check "$1"; then
+            if python scripts/update_state.py check "$1" "${@:2}"; then
               add "$1"
             else
               rc=$?
