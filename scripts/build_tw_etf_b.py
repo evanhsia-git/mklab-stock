@@ -519,8 +519,9 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
             errs = validate_doc(doc)
             if errs:
                 raise ValueError(f"⑦寫後 Schema 驗證失敗（{n}）: {str(errs[:2])[:200]}")
-        if len(m2["funds"]) != 370 or set(m2["funds"]) != set(meta["funds"]):
-            raise ValueError("⑦寫後集合≠370")
+        expected_syms = set(meta["funds"])
+        if len(m2["funds"]) != len(expected_syms) or set(m2["funds"]) != expected_syms:
+            raise ValueError(f"⑦寫後集合≠本輪官方母體（{len(m2['funds'])}/{len(expected_syms)}）")
         miss = [s for s in U6 if s not in m2["funds"]]
         if miss:
             raise ValueError(f"⑦寫後 U6 缺失: {miss}")
@@ -528,8 +529,10 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
             raise ValueError("⑦寫後 0050 階梯不足")
         vcount = sum(1 for f in m2["funds"].values() for w in ("management_fee", "custody_fee")
                      if f[w]["verification_status"] == "verified")
-        if vcount != 41:
-            raise ValueError(f"⑦寫後 verified 組件 {vcount}≠41")
+        expected_vcount = sum(1 for f in meta["funds"].values() for w in ("management_fee", "custody_fee")
+                              if f[w]["verification_status"] == "verified")
+        if vcount != expected_vcount:
+            raise ValueError(f"⑦寫後 verified 組件 {vcount}≠草稿 {expected_vcount}")
         if m2 != meta or s2 != status:
             raise ValueError("⑦寫後內容與草稿不一致")
     except SystemExit:
@@ -537,7 +540,7 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
     except BaseException as e:  # noqa: BLE001  # 發布失敗／寫後重驗失敗／程序例外→完整還原
         _restore_targets(snap)
         raise SystemExit(f"❌ safe_publish 失敗，兩檔已還原至發布前狀態（SHA/Schema 已驗）: {e}")
-    report["steps"].append("⑦寫後重驗通過（Schema/370/U6/0050/41 verified/內容==草稿）")
+    report["steps"].append(f"⑦寫後重驗通過（Schema/{len(expected_syms)} 檔/U6/0050/verified={expected_vcount}/內容==草稿）")
     report["ok"] = True
     return report
 
