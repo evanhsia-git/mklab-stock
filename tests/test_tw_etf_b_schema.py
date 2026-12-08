@@ -35,7 +35,7 @@ class TwEtfBSchemaTests(unittest.TestCase):
         cls.hold_doc = _j(os.path.join(ROOT, "data", "etf-holdings.json"))
         cls.gaps_doc = _j(os.path.join(ROOT, "data", "gaps.json"))
         cls.meta, cls.unmapped = build_meta(cls.meta_doc, _load_fee_ssot())
-        cls.status = build_status(cls.stocks_doc, cls.nav_doc, cls.hold_doc, cls.gaps_doc)
+        cls.status = build_status(cls.stocks_doc, cls.nav_doc, cls.hold_doc, cls.gaps_doc, meta_doc=cls.meta_doc)
 
     # 1. 正常資料
     def test_01_real_generated_docs_pass_schema(self):
@@ -119,6 +119,19 @@ class TwEtfBSchemaTests(unittest.TestCase):
         for sym, f in self.status["funds"].items():
             if f["nav"]["nav"] is not None:
                 self.assertGreater(f["nav"]["nav"], 0, sym)
+
+    def test_08b_prelisting_meta_only_fund_gets_null_status(self):
+        # 新 ETF 已進官方 metadata，但尚無 stocks/NAV/holdings：status 仍須完整對齊 meta。
+        new_meta = {"etfs": [{"sym": "00422A"}]}
+        status = build_status({"stocks": []}, {"navs": {}}, {"holdings": {}},
+                              {"gaps": []}, meta_doc=new_meta)
+        self.assertIn("00422A", status["funds"])
+        fund = status["funds"]["00422A"]
+        self.assertIsNone(fund["nav"]["nav"])
+        self.assertIsNone(fund["price"]["close"])
+        self.assertIsNone(fund["holdings"]["asof"])
+        self.assertEqual(fund["quality_grade"], "unknown")
+        self.assertEqual(_v(status, STAT_DEF), [])
 
     # 9. 成份股完整性（證據化判定：true=全證據通過／false=確認缺漏／null=證據不足）
     def test_09_holdings_completeness(self):
