@@ -346,7 +346,7 @@ def audit(mode="full"):
     except OSError:
         pass
     meta_set = {e.get("sym") for e in etf_meta.get("etfs", [])}
-    # 共用 Watchdog 的成熟度分類，避免「預上市／新掛牌尚無行情」被當成 NAV/持股故障。
+    # 共用 data_rules 成熟度契約，避免「預上市／新掛牌尚無行情」被當成 NAV/持股故障。
     # 使用台北日期；listing_date 優先 stocks.json，缺值時回退官方 etf-meta。
     audit_today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
     latest_closes = snap_close.get(snap_dates[-1], {}) if snap_dates else {}
@@ -373,7 +373,8 @@ def audit(mode="full"):
                                              "NEW_LISTED_NO_PRICE（掛牌後 5 日內且無有效行情）及無證據的 NEEDS_REVIEW"
                                              if name in ("etf-holdings", "etf-nav") else
                                              "stocks.json security_type=etf（動態母體，2026-12-05 起不再寫死 362/364）"),
-                               vstatus="VERIFIED",
+                               vstatus=("PARTIALLY_VERIFIED" if review_missing else "VERIFIED")
+                               if name in ("etf-holdings", "etf-nav") else "VERIFIED",
                                extra={"missing_codes": missing_syms,
                                       "deferred_codes": deferred_missing,
                                       "review_codes": review_missing,
