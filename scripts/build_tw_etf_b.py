@@ -279,13 +279,16 @@ def build_meta(meta_doc, fee_ssot=None):
     return doc, unmapped
 
 
-def build_status(stocks_doc, nav_doc, hold_doc, gaps_doc):
+def build_status(stocks_doc, nav_doc, hold_doc, gaps_doc, meta_doc=None):
     navs = nav_doc.get("navs") or {}
     holds = hold_doc.get("holdings") or {}
     price_rows = {r["sym"]: r for r in (stocks_doc.get("stocks") or [])
                   if r.get("security_type") == "etf"}
+    # ETF metadata 是靜態母體 SSOT；新代號可能早於首筆 NAV／持股／行情出現。
+    # 仍為每檔建立 null 狀態列，避免 status 集合少於 meta 而阻擋整批 safe_publish。
+    meta_syms = {e.get("sym") for e in (meta_doc or {}).get("etfs", []) if e.get("sym")}
     funds = {}
-    syms = sorted(set(navs) | set(holds) | set(price_rows))
+    syms = sorted(set(navs) | set(holds) | set(price_rows) | meta_syms)
     for sym in syms:
         nv = navs.get(sym) or {}
         pr = price_rows.get(sym) or {}
@@ -364,7 +367,7 @@ def qa_contract_failures(meta, status, old_meta, old_nav, old_h, ssot_funds):
     f = []
     funds = meta.get("funds") or {}
     sf = status.get("funds") or {}
-    # TW_B_SET_CONSISTENCY：代碼三集合一致（370）
+    # TW_B_SET_CONSISTENCY：meta/status 與本輪官方 ETF 母體集合一致（動態）
     om_syms = {e.get("sym") for e in old_meta.get("etfs", [])}
     if set(funds) != om_syms:
         f.append(f"TW_B_SET_CONSISTENCY: meta 集合 {len(funds)}≠舊 {len(om_syms)}")
@@ -476,7 +479,7 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
     gaps_doc = _j(os.path.join(od, "gaps.json"))
     fee_ssot = _load_fee_ssot(ssot_path or "data/tw-etf-fees.json")
     meta, unmapped = build_meta(meta_doc, fee_ssot)
-    status = build_status(stocks_doc, nav_doc, hold_doc, gaps_doc)
+    status = build_status(stocks_doc, nav_doc, hold_doc, gaps_doc, meta_doc=meta_doc)
     report["steps"].append("①草稿完成")
     # ②Schema
     for n, doc in (("meta", meta), ("status", status)):
@@ -516,8 +519,9 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
             errs = validate_doc(doc)
             if errs:
                 raise ValueError(f"⑦寫後 Schema 驗證失敗（{n}）: {str(errs[:2])[:200]}")
-        if len(m2["funds"]) != 370 or set(m2["funds"]) != set(meta["funds"]):
-            raise ValueError("⑦寫後集合≠370")
+        expected_syms = set(meta["funds"])
+        if len(m2["funds"]) != len(expected_syms) or set(m2["funds"]) != expected_syms:
+            raise ValueError(f"⑦寫後集合≠本輪官方母體（{len(m2['funds'])}/{len(expected_syms)}）")
         miss = [s for s in U6 if s not in m2["funds"]]
         if miss:
             raise ValueError(f"⑦寫後 U6 缺失: {miss}")
@@ -525,8 +529,10 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
             raise ValueError("⑦寫後 0050 階梯不足")
         vcount = sum(1 for f in m2["funds"].values() for w in ("management_fee", "custody_fee")
                      if f[w]["verification_status"] == "verified")
-        if vcount != 41:
-            raise ValueError(f"⑦寫後 verified 組件 {vcount}≠41")
+        expected_vcount = sum(1 for f in meta["funds"].values() for w in ("management_fee", "custody_fee")
+                              if f[w]["verification_status"] == "verified")
+        if vcount != expected_vcount:
+            raise ValueError(f"⑦寫後 verified 組件 {vcount}≠草稿 {expected_vcount}")
         if m2 != meta or s2 != status:
             raise ValueError("⑦寫後內容與草稿不一致")
     except SystemExit:
@@ -534,7 +540,7 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
     except BaseException as e:  # noqa: BLE001  # 發布失敗／寫後重驗失敗／程序例外→完整還原
         _restore_targets(snap)
         raise SystemExit(f"❌ safe_publish 失敗，兩檔已還原至發布前狀態（SHA/Schema 已驗）: {e}")
-    report["steps"].append("⑦寫後重驗通過（Schema/370/U6/0050/41 verified/內容==草稿）")
+    report["steps"].append(f"⑦寫後重驗通過（Schema/{len(expected_syms)} 檔/U6/0050/verified={expected_vcount}/內容==草稿）")
     report["ok"] = True
     return report
 

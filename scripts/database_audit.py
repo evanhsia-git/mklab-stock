@@ -16,6 +16,8 @@ from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+from data_rules import classify_new_listing_market_data  # noqa: E402
 NOW = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
 SCHEMA = "1.1.0"
 # 統一稽核截止（Phase 8A 前置修正 1）：coverage 與 gaps 必須同一 audit_cutoff 與日曆版本。
@@ -55,6 +57,26 @@ def _entry(dataset, market, scope, start, end, expected, actual, valid, missing,
     if extra:
         e.update(extra)
     return e
+
+
+def _etf_market_maturity(stocks, etf_listing, today=None, latest_closes=None):
+    """依共用成熟度契約分類 ETF；缺乏官方行情證據者列 NEEDS_REVIEW，不製造資料錯誤。
+
+    listing_date 優先使用 stocks.json；缺值時回退官方 etf-meta.json。
+    latest_closes 取自最近一份已保存的官方市場快照，僅用於 DATA_FETCH_ERROR 證據。
+    """
+    latest_closes = latest_closes or {}
+    states = {}
+    for stock in stocks:
+        if stock.get("security_type") != "etf":
+            continue
+        sym = stock.get("sym")
+        listing_date = stock.get("listing_date") or etf_listing.get(sym)
+        states[sym] = classify_new_listing_market_data(
+            listing_date, stock.get("price"), stock.get("price_asof"), today,
+            source_close=latest_closes.get(sym),
+            trading_status=stock.get("trading_status"))
+    return states
 
 
 def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
@@ -324,16 +346,41 @@ def audit(mode="full"):
     except OSError:
         pass
     meta_set = {e.get("sym") for e in etf_meta.get("etfs", [])}
+    # 共用 data_rules 成熟度契約，避免「預上市／新掛牌尚無行情」被當成 NAV/持股故障。
+    # 使用台北日期；listing_date 優先 stocks.json，缺值時回退官方 etf-meta。
+    audit_today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+    latest_closes = snap_close.get(snap_dates[-1], {}) if snap_dates else {}
+    market_maturity = _etf_market_maturity(
+        stocks, etf_listing, today=audit_today, latest_closes=latest_closes)
+    deferred_market = {s for s, state in market_maturity.items()
+                       if state in ("PRE_LISTING", "NEW_LISTED_NO_PRICE")}
+    review_market = {s for s, state in market_maturity.items() if state == "NEEDS_REVIEW"}
     for name, ds in (("etf-meta", meta_set), ("etf-holdings", set(H)), ("etf-nav", set(nav)), ("etf-fees", fees)):
-        missing_syms = sorted(s for s in (etf_set - ds) if s)
+        # 僅 NAV／持股屬市場資料；meta／費率缺漏仍照常稽核，不因新掛牌而豁免。
+        applicable = (etf_set - deferred_market - review_market
+                      if name in ("etf-holdings", "etf-nav") else etf_set)
+        missing_syms = sorted(s for s in (applicable - ds) if s)
+        deferred_missing = sorted(s for s in ((etf_set & deferred_market) - ds)
+                                  if name in ("etf-holdings", "etf-nav"))
+        review_missing = sorted(s for s in ((etf_set & review_market) - ds)
+                                if name in ("etf-holdings", "etf-nav"))
         coverage.append(_entry(f"tw-{name}", "TW",
                                f"ETF 母體 {len(etf_set)} 檔集合比對（本站母體＝stocks.json security_type=etf，動態；"
                                f"各資料集實收 {len(ds)}；etf-meta 抓取範圍為投資篩選器端點，結構性不含 U 尾期貨 ETF）",
-                               None, None, len(etf_set), len(ds), len(etf_set & ds),
+                               None, None, len(applicable), len(ds), len(applicable & ds),
                                len(missing_syms), 0, max(0, len(ds) - len(etf_set & ds)),
-                               denom_source="stocks.json security_type=etf（動態母體，2026-12-05 起不再寫死 362/364）",
-                               vstatus="VERIFIED",
-                               extra={"missing_codes": missing_syms, "extra_codes": sorted(ds - etf_set)}))
+                               denom_source=("stocks.json security_type=etf；NAV/持股分母排除 PRE_LISTING 與 "
+                                             "NEW_LISTED_NO_PRICE（掛牌後 5 日內且無有效行情）及無證據的 NEEDS_REVIEW"
+                                             if name in ("etf-holdings", "etf-nav") else
+                                             "stocks.json security_type=etf（動態母體，2026-12-05 起不再寫死 362/364）"),
+                               vstatus=("PARTIALLY_VERIFIED" if review_missing else "VERIFIED")
+                               if name in ("etf-holdings", "etf-nav") else "VERIFIED",
+                               extra={"missing_codes": missing_syms,
+                                      "deferred_codes": deferred_missing,
+                                      "review_codes": review_missing,
+                                      "deferred_present_codes": sorted((etf_set & deferred_market) & ds)
+                                      if name in ("etf-holdings", "etf-nav") else [],
+                                      "extra_codes": sorted(ds - etf_set)}))
         for sym in missing_syms:
             if sym in suspended:
                 # 2026-12-05（P0.3）：停牌標的缺 NAV/持股屬「非抓取失敗」——保留缺值、不補造；

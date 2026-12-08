@@ -41,6 +41,12 @@ import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
 
+# 成熟度觀察期由共用資料規則管理，避免 Watchdog／database_audit 門檻分岔。
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "skills", "data"))
+from data_rules import (NEW_LISTED_GRACE_DAYS, NEW_LISTED_WINDOW_DAYS,
+                          classify_new_listing_market_data)  # noqa: E402
+
 # ── 常數（兩套門檻並存＋環境）──
 REPO = "/root/mklab-stock"
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
@@ -506,8 +512,6 @@ def check_actions_running():
 
 # ═══════════════ 新上市（櫃）商品成熟度——股票與 ETF 共用（核准書補充；僅用現有欄位，不猜測不補值）═══════════════
 
-NEW_LISTED_GRACE_DAYS = 5        # 掛牌後 N 日內無第一筆價＝官方尚未提供（正常）
-NEW_LISTED_WINDOW_DAYS = 60      # 掛牌後 N 日內屬「新掛牌觀察窗」
 INDICATOR_GRACE_DAYS = 30        # 掛牌後 N 日內歷史尚未累積完整（指標待定）
 
 
@@ -560,23 +564,12 @@ def classify_maturity(doc, today=None, source_feed=None):
                 elif status == "suspended":
                     c = "SUSPENDED"  # 停牌——既有豁免路徑（analyse ℹ️），非新上市問題
                 elif px in (None, 0) or not pasof:
-                    if age <= NEW_LISTED_GRACE_DAYS:
-                        c = "NEW_LISTED_NO_PRICE"
-                    elif age <= NEW_LISTED_WINDOW_DAYS:
-                        # DATA_FETCH_ERROR 需官方行情證據（核准書四節＋最後驗收補強）：
-                        # 代號存在＋收盤價非 None＋**有限**有效數值＋>0——全部成立才判定；
-                        # 代號存在但收盤價 None/0/空值/無效/NaN/±Inf→NEEDS_REVIEW（不填零不合成）
-                        feed = (source_feed or {}).get(s.get("source")) or {}
-                        cv = feed.get(sym)
-                        if (isinstance(cv, (int, float)) and not isinstance(cv, bool)
-                                and math.isfinite(cv) and cv > 0):
-                            c = "DATA_FETCH_ERROR"  # 官方有有效收盤價、平台未取得＝抓取失敗候選
-                        else:
-                            c = "NEEDS_REVIEW"  # 官方無此代號或收盤價無效——證據不足，人工查證
-                    else:
-                        c = "NEEDS_REVIEW"  # 掛牌 >60 天無價（如先扣型 00625K——非新上市問題，人工複查）
+                    feed = (source_feed or {}).get(s.get("source")) or {}
+                    c = classify_new_listing_market_data(
+                        ld_d, px, pasof, today, source_close=feed.get(sym), trading_status=status)
+                    if c == "NEEDS_REVIEW" and age > NEW_LISTED_WINDOW_DAYS:
                         out["missing_fields"].setdefault(sym, []).append(
-                            f"掛牌 {age} 天仍無 price（先扣型/特殊商品？需查 TWSE 上市公司/最近上市或 TPEX 上櫃公告）")
+                            f"掛牌 {age} 天仍無 price（特殊商品／資料來源待查證）")
                 elif age <= INDICATOR_GRACE_DAYS and not has_ind:
                     c = "HISTORY_INCOMPLETE"  # 有行情、歷史累積中
                 elif not has_ind:

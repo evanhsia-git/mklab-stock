@@ -31,7 +31,7 @@ class ContractsTests(unittest.TestCase):
         cls.gaps = _load_real("gaps.json")
         cls.ssot = B._load_fee_ssot()
         cls.meta, _ = B.build_meta(cls.old_meta, cls.ssot)
-        cls.status = B.build_status(cls.old_stocks, cls.old_nav, cls.old_h, cls.gaps)
+        cls.status = B.build_status(cls.old_stocks, cls.old_nav, cls.old_h, cls.gaps, meta_doc=cls.old_meta)
 
     def test_01_clean_docs_pass_all_contracts(self):
         self.assertEqual(B.qa_contract_failures(self.meta, self.status, self.old_meta,
@@ -110,8 +110,9 @@ class SafePublishTests(unittest.TestCase):
         self.assertTrue(rep["ok"])
         m = json.load(open(os.path.join(self.out, "tw-etf-meta.json"), encoding="utf-8"))
         s = json.load(open(os.path.join(self.out, "tw-etf-data-status.json"), encoding="utf-8"))
-        self.assertEqual(len(m["funds"]), 370)
-        self.assertEqual(len(s["funds"]), 370)
+        expected_syms = {e["sym"] for e in self.old_meta["etfs"]}
+        self.assertEqual(set(m["funds"]), expected_syms)
+        self.assertEqual(set(s["funds"]), expected_syms)
         self.assertEqual(len(m["funds"]["0050"]["management_fee"]["tiers"]), 4)
 
     def _sha(self, p):
@@ -312,11 +313,32 @@ class SafePublishTests(unittest.TestCase):
         for f in ("tw-etf-meta.json", "tw-etf-data-status.json"):
             self.assertFalse(os.path.exists(os.path.join(self.out, f)))
 
+    def test_13_new_prelisting_etf_dynamic_universe_safe_publish(self):
+        # 模擬官方 metadata 先公告新 ETF，但 stocks/NAV/holdings 尚無任何資料。
+        meta_path = os.path.join(self.src, "etf-meta.json")
+        source = json.load(open(meta_path, encoding="utf-8"))
+        source["etfs"].append({
+            "sym": "00422A", "name": "主動摩根歐洲鑫收", "market": "TWSE",
+            "listing_date": "2026-12-09",
+            "issuer": "摩根證券投資信託股份有限公司",
+        })
+        json.dump(source, open(meta_path, "w", encoding="utf-8"), ensure_ascii=False)
+        rep = self._sp()
+        self.assertTrue(rep["ok"], rep)
+        m = json.load(open(os.path.join(self.out, "tw-etf-meta.json"), encoding="utf-8"))
+        s = json.load(open(os.path.join(self.out, "tw-etf-data-status.json"), encoding="utf-8"))
+        self.assertIn("00422A", m["funds"])
+        self.assertIn("00422A", s["funds"])
+        self.assertEqual(s["funds"]["00422A"]["quality_grade"], "unknown")
+        self.assertIsNone(s["funds"]["00422A"]["nav"]["nav"])
+        self.assertEqual(set(m["funds"]), set(s["funds"]))
+
     def test_12_dup_key_normal_json_ok(self):
         # 正常 JSON（含巢狀）不受影響：嚴格解析＝標準解析結果
         d = B._j(os.path.join(DATA, "etf-meta.json"))
         self.assertEqual(d["etfs"][0]["sym"], "00400A")
-        self.assertEqual(len(d["etfs"]), 370)
+        self.assertEqual(len(d["etfs"]), len({e["sym"] for e in d["etfs"]}),
+                         "ETF metadata 代碼不得重複；數量採動態母體")
         self.assertIn("funds", B._load(os.path.join(DATA, "tw-etf-fees.json")))
 
     def test_06_no_unauthorized_write_data(self):
