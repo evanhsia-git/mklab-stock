@@ -301,6 +301,8 @@ def cmd_holdings_run(args):
     sources = rec.setdefault("sources", {})
     dry = args.dry_run
     failures = []
+    partial_sources = []
+    run_had_success = False
     ran = []
     for name, script in HOLDINGS_SOURCES:
         prev = sources.get(name) or {}
@@ -317,6 +319,7 @@ def cmd_holdings_run(args):
         command = [sys.executable, os.path.join(ROOT, script)]
         failed_symbols = None
         result_schema_version = None
+        source_partial = False
         if name == "active":
             retry_symbols = prev.get("failed_symbols") or []
             if prev.get("result_schema_version") == 1 and retry_symbols:
@@ -325,9 +328,9 @@ def cmd_holdings_run(args):
                   (f"（僅重試 {retry_symbols}）" if retry_symbols else ""))
             p = subprocess.run(command, capture_output=True, text=True)
             if p.stdout:
-                print(p.stdout, end="" if p.stdout.endswith("\n") else "\n")
+                print(p.stdout, end="" if p.stdout.endswith("\\n") else "\\n")
             if p.stderr:
-                print(p.stderr, file=sys.stderr, end="" if p.stderr.endswith("\n") else "\n")
+                print(p.stderr, file=sys.stderr, end="" if p.stderr.endswith("\\n") else "\\n")
             result_line = next((line[len("RESULT_JSON="):] for line in reversed((p.stdout or "").splitlines())
                                 if line.startswith("RESULT_JSON=")), None)
             result = None
@@ -336,15 +339,36 @@ def cmd_holdings_run(args):
                     result = json.loads(result_line)
                 except ValueError:
                     result = None
+            succeeded_symbols = []
+            requested_symbols = []
             if isinstance(result, dict) and result.get("schema_version") == 1:
-                result_schema_version = 1
-                failed_symbols = sorted(set(result.get("failed_symbols") or []))
-            ok = p.returncode == 0 and result_schema_version == 1 and not failed_symbols
+                raw_requested = result.get("requested_symbols")
+                raw_succeeded = result.get("succeeded_symbols")
+                raw_failed = result.get("failed_symbols")
+                if all(isinstance(items, list) and all(isinstance(x, str) for x in items)
+                       for items in (raw_requested, raw_succeeded, raw_failed)):
+                    requested_symbols = raw_requested
+                    succeeded_symbols = raw_succeeded
+                    failed_symbols = sorted(set(raw_failed))
+                    # 僅接受完整且互斥的逐檔結果；不完整/矛盾的 JSON 一律 fail closed。
+                    if (len(set(requested_symbols)) == len(requested_symbols)
+                            and len(set(succeeded_symbols)) == len(succeeded_symbols)
+                            and set(succeeded_symbols).isdisjoint(failed_symbols)
+                            and set(succeeded_symbols) | set(failed_symbols) == set(requested_symbols)):
+                        result_schema_version = 1
+            source_partial = (result_schema_version == 1 and bool(succeeded_symbols)
+                              and bool(failed_symbols))
+            source_ok = (result_schema_version == 1 and not failed_symbols
+                         and (bool(succeeded_symbols) or not requested_symbols)
+                         and p.returncode == 0)
+            ok = source_ok or source_partial
         else:
             print(f"[holdings] {name}: 執行 {script}")
             p = subprocess.run(command)
             ok = p.returncode == 0
-        source_record = {"period": period, "status": "succeeded" if ok else "failed",
+        source_status = "succeeded" if ok and not source_partial else (
+            "partial" if source_partial else "failed")
+        source_record = {"period": period, "status": source_status,
                          "last_attempt": _now().isoformat(timespec="seconds")}
         if name == "active":
             if result_schema_version is not None:
@@ -355,11 +379,17 @@ def cmd_holdings_run(args):
                 source_record["failed_symbols"] = []
         sources[name] = source_record
         ran.append(name)
-        if not ok:
+        if source_partial:
+            partial_sources.append(name)
+            run_had_success = True
+        elif ok:
+            run_had_success = True
+        else:
             failures.append(name)
-    all_ok = not failures and ran
-    rec["status"] = "succeeded" if all_ok else ("failed" if len(failures) == len(ran) and ran else "partial")
-    rec["failed_sources"] = failures
+    all_ok = not failures and not partial_sources and ran
+    rec["status"] = "succeeded" if all_ok else ("partial" if run_had_success else "failed")
+    # 部分成功來源仍列入待補清單；下次 holdings-run 只重試其 failed_symbols。
+    rec["failed_sources"] = sorted(set(failures + partial_sources))
     rec["last_attempt"] = _now().isoformat(timespec="seconds")
     if all_ok:
         rec["last_success"] = rec["last_attempt"]
@@ -368,8 +398,10 @@ def cmd_holdings_run(args):
     print(f"[holdings] 週期 {period}: 執行 {len(ran)} 來源，失敗 {failures or '無'} → status={rec['status']}")
     if dry:
         return 0
-    # 全部來源都失敗才讓 job 紅（觸發 retry）；部分失敗＝partial，交由 21:00 補跑班補齊
-    return 1 if (ran and len(failures) == len(ran)) else 0
+    # 至少有一個來源／ETF 取得有效資料，即允許後續 QA 與發布；
+    # partial 的 failed_symbols 保留在狀態中，交由下次 holdings-run 選擇性重試。
+    # 只有本輪所有實際執行項目都完全沒有成功資料時才讓 job 紅燈。
+    return 1 if (ran and not run_had_success) else 0
 
 
 def cmd_check(args):
