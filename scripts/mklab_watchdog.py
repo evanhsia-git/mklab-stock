@@ -39,6 +39,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+from zoneinfo import ZoneInfo
 
 # ── 常數（兩套門檻並存＋環境）──
 REPO = "/root/mklab-stock"
@@ -66,6 +67,41 @@ ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 CLASS_DATA, CLASS_MON, CLASS_FRESH = "DATA_ERROR", "MONITORING", "FRESHNESS"
 
 _mi_index_cache: "dict[str, bool | None]" = {}
+TAIPEI_TZ = ZoneInfo("Asia/Taipei")
+
+
+def taipei_now():
+    """回傳帶 Asia/Taipei 時區的現在時間；不依賴 VPS 系統時區。"""
+    return dt.datetime.now(TAIPEI_TZ)
+
+
+def taipei_today():
+    """所有市場日期判斷一律以台北日曆日為準。"""
+    return taipei_now().date()
+
+
+def resume_date_missed(corporate_action, today=None, now=None):
+    """預定復牌日已過，或復牌日當天已過台股收盤時間仍未恢復行情。"""
+    if not isinstance(corporate_action, dict):
+        return False
+    if corporate_action.get("status") not in ("pending", "planned"):
+        return False
+    raw = str(corporate_action.get("resume_date") or "").strip()
+    if not ISO_RE.match(raw):
+        return False
+    try:
+        resume_day = dt.date.fromisoformat(raw)
+    except ValueError:
+        return False
+    today = today or taipei_today()
+    if resume_day < today:
+        return True
+    if resume_day > today:
+        return False
+    now = now or taipei_now()
+    if now.tzinfo is not None:
+        now = now.astimezone(TAIPEI_TZ)
+    return now.time().replace(tzinfo=None) >= dt.time(15, 0)
 
 
 # ═══════════════ 線上快照（單一 HTTP 路徑）═══════════════
@@ -208,7 +244,7 @@ def _tpex_traded_on_latest(feed_tpex: dict, sym: str) -> bool | None:
 
 # ═══════════════ 七大不變量（analyse 原樣移植；判斷不刪減不放寬）═══════════════
 
-def analyse(doc, src_dates=None, today=None):
+def analyse(doc, src_dates=None, today=None, now=None):
     """回傳 (lines, data_errors, mon_warns, monitoring_failure, stale)。
 
     data_errors：確定資料錯誤；mon_warns：監控降級警告；
@@ -216,7 +252,8 @@ def analyse(doc, src_dates=None, today=None):
     """
     m = doc.get("meta", {}) if isinstance(doc, dict) else {}
     stocks = doc.get("stocks", []) if isinstance(doc, dict) else []
-    today = today or dt.date.today()
+    today = today or taipei_today()
+    now = now or taipei_now()
     errs: list[str] = []
     mon_warns: list[str] = []
 
@@ -296,11 +333,15 @@ def analyse(doc, src_dates=None, today=None):
                                  f"但 MI_INDEX {mine[0]} 已有個股行情（快照滯後備援，合法）：{bad}")
                 else:
                     errs.append(f"❌ {src} 宣稱比公告日更新的日期 {mine[0]} > {sd}：{bad}")
-            suspended, unexplained, no_trade = [], [], []
+            suspended, unexplained, no_trade, resume_due = [], [], [], []
             for d, recs in groups[src].items():
                 if asof_d is None or d >= as_of:
                     continue
                 for r in recs:
+                    ca = r.get("corporate_action") or {}
+                    if resume_date_missed(ca, today=today, now=now):
+                        resume_due.append(f"{r.get('sym')}(預定復牌 {ca.get('resume_date')})")
+                        continue
                     if r.get("trading_status") == "suspended" or r.get("price") is None:
                         suspended.append(f"{r.get('sym')}({d})")
                     elif (src == "TPEX"
@@ -308,6 +349,8 @@ def analyse(doc, src_dates=None, today=None):
                         no_trade.append(f"{r.get('sym')}({d})")
                     else:
                         unexplained.append(f"{r.get('sym')}({d})")
+            if resume_due:
+                errs.append(f"❌ {src} 已到預定復牌日但仍無新行情 {len(resume_due)} 檔：{', '.join(sorted(resume_due)[:5])}")
             if suspended:
                 lines.append(f"　 ℹ️ {src} 停牌保留最後成交日：{', '.join(sorted(suspended)[:5])}"
                              + (f" 等 {len(suspended)} 檔" if len(suspended) > 5 else ""))
@@ -348,7 +391,7 @@ def workday_gap(asof_str, today=None):
         d = dt.date.fromisoformat(str(asof_str)[:10])
     except (ValueError, TypeError):
         return SENTINEL_ALERT_WORKDAYS + 1
-    today = today or dt.date.today()
+    today = today or taipei_today()
     n, cur = 0, d
     while cur < today:
         cur += dt.timedelta(days=1)
@@ -483,7 +526,7 @@ def classify_maturity(doc, today=None, source_feed=None):
     - 商品資訊（type/market/listing_date）隨分類輸出，供查證（官方來源：TWSE 上市公司/申請上市/
       公開申購、TPEX 上櫃公司公告——本函式不自動抓取，NEEDS_REVIEW 時提示人工查證）。
     """
-    today = today or dt.date.today()
+    today = today or taipei_today()
     counts: dict = {}
     symbols: dict = {}
     info: dict = {}
@@ -659,7 +702,7 @@ def selfheal(snapshot, git_status, actions, maturity=None, dry_run=False):
         return out
     # ── 白名單安全推送 ──
     push = subprocess.run(
-        ["bash", "scripts/ci_commit_push.sh", f"data: 哨兵自癒 {dt.date.today()}", "data/", "rss.xml"],
+        ["bash", "scripts/ci_commit_push.sh", f"data: 哨兵自癒 {taipei_today()}", "data/", "rss.xml"],
         cwd=REPO, capture_output=True, text=True, timeout=600)
     out["steps"].append({"cmd": "ci_commit_push.sh", "rc": push.returncode})
     if push.returncode != 0:
@@ -888,7 +931,7 @@ def main():
                 payload["lines"].append(f"ℹ️ 未達告警門檻（gap={gap} < {SENTINEL_ALERT_WORKDAYS} 工作日）——僅檢查，不自癒")
             else:
                 payload["lines"].append(
-                    f"🔴 資料新鮮度告警：線上 as_of={asof}，已 {gap} 個工作日未推進（今日 {dt.date.today()}）——"
+                    f"🔴 資料新鮮度告警：線上 as_of={asof}，已 {gap} 個工作日未推進（今日 {taipei_today()}）——"
                     f"人工授權已確認，進入自癒評估（需全部 Guard 通過）")
                 heal = selfheal(snapshot_ctx(doc, src_dates, asof), git_status, actions,
                                 maturity=maturity)
