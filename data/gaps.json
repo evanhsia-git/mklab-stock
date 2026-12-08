@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-08T08:33:10+08:00",
+ "generated_at": "2026-12-08T10:50:24+08:00",
  "audit_cutoff": "2026-11-27",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
