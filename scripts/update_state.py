@@ -161,7 +161,7 @@ def check_due(task, state, allow_retry=False):
     # 每日行情任務必須以資料檔實際日期判斷；不能因當天曾寫入 succeeded
     # 就略過 stale 檢查（例如來源回傳舊交易日、或狀態紀錄早於資料發布）。
     # 非行情週期任務仍可用當日成功紀錄去重。
-    if task not in DAILY_TASK_MARKET:
+    if task not in DAILY_TASK_MARKET and task != "tw-etf-holdings":
         if last_success and last_success[:10] == today and rec.get("status") == "succeeded":
             return False, f"今天已 succeeded（{last_success}）"
         if last_success and last_success[:10] > today:
