@@ -328,9 +328,9 @@ def cmd_holdings_run(args):
                   (f"（僅重試 {retry_symbols}）" if retry_symbols else ""))
             p = subprocess.run(command, capture_output=True, text=True)
             if p.stdout:
-                print(p.stdout, end="" if p.stdout.endswith("\\n") else "\\n")
+                print(p.stdout, end="" if p.stdout.endswith("\n") else "\n")
             if p.stderr:
-                print(p.stderr, file=sys.stderr, end="" if p.stderr.endswith("\\n") else "\\n")
+                print(p.stderr, file=sys.stderr, end="" if p.stderr.endswith("\n") else "\n")
             result_line = next((line[len("RESULT_JSON="):] for line in reversed((p.stdout or "").splitlines())
                                 if line.startswith("RESULT_JSON=")), None)
             result = None
