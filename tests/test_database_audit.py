@@ -58,12 +58,20 @@ def run():
         {"sym": "HAS1", "security_type": "etf", "listing_date": "2026-12-05",
          "price": 10.0, "price_asof": "2026-12-05"},
     ]
-    deferred = da._deferred_etf_market_symbols(
-        maturity_rows, {}, today=dt.date(2026, 12, 7))
-    check("新 ETF 預上市列入暫緩", "PRE1" in deferred)
-    check("掛牌 5 日內無行情列入暫緩", "NEW1" in deferred)
-    check("超過 5 日無行情不得永久豁免", "OLD1" not in deferred)
-    check("已取得有效行情不得套用無行情豁免", "HAS1" not in deferred)
+    maturity_rows.extend([
+        {"sym": "ERR1", "security_type": "etf", "listing_date": "2026-11-17",
+         "price": None, "price_asof": None},
+        {"sym": "SUSP1", "security_type": "etf", "listing_date": "2026-11-17",
+         "price": None, "price_asof": None, "trading_status": "suspended"},
+    ])
+    states = da._etf_market_maturity(
+        maturity_rows, {}, today=dt.date(2026, 12, 7), latest_closes={"ERR1": 10.0})
+    check("新 ETF 預上市列入暫緩", states.get("PRE1") == "PRE_LISTING")
+    check("掛牌 5 日內無行情列入暫緩", states.get("NEW1") == "NEW_LISTED_NO_PRICE")
+    check("超過 5 日且無官方行情證據列人工複查", states.get("OLD1") == "NEEDS_REVIEW")
+    check("官方快照已有有效收盤價才升級抓取錯誤", states.get("ERR1") == "DATA_FETCH_ERROR")
+    check("已取得有效行情不套用無行情豁免", states.get("HAS1") == "PRICE_AVAILABLE")
+    check("停牌 ETF 保留停牌豁免分類", states.get("SUSP1") == "SUSPENDED")
 
     # ── 1b. database_audit 逐日母體分離與未知市場首次出現日 ──
     days = ["2026-01-02", "2026-01-05"]
