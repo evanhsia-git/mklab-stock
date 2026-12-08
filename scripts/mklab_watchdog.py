@@ -41,6 +41,11 @@ import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
 
+# 成熟度觀察期由共用資料規則管理，避免 Watchdog／database_audit 門檻分岔。
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "skills", "data"))
+from data_rules import NEW_LISTED_GRACE_DAYS  # noqa: E402
+
 # ── 常數（兩套門檻並存＋環境）──
 REPO = "/root/mklab-stock"
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
@@ -506,7 +511,6 @@ def check_actions_running():
 
 # ═══════════════ 新上市（櫃）商品成熟度——股票與 ETF 共用（核准書補充；僅用現有欄位，不猜測不補值）═══════════════
 
-NEW_LISTED_GRACE_DAYS = 5        # 掛牌後 N 日內無第一筆價＝官方尚未提供（正常）
 NEW_LISTED_WINDOW_DAYS = 60      # 掛牌後 N 日內屬「新掛牌觀察窗」
 INDICATOR_GRACE_DAYS = 30        # 掛牌後 N 日內歷史尚未累積完整（指標待定）
 
