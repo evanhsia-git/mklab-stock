@@ -15,6 +15,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 from fetch_data import snapshot_completeness  # noqa: E402
+import data_rules  # noqa: E402
 
 RESULTS = []
 
@@ -125,6 +126,164 @@ def run():
     bm = base_market()
     r = snapshot_completeness(bm + [dict(bm[0])], "2026-11-27")
     check("情境9: 重複代號 → issues 記錄", any("重複" in i for i in r["issues"]))
+
+    # ── 2b. Phase 2 Batch 1：寫入前 fail-closed 契約 ──
+    good = base_market()
+    for row in good:
+        row.update({"price": 10.0, "open": 10.0, "high": 10.0, "low": 10.0, "volume": 1000.0})
+    gate = data_rules.pre_write_check(good, "2026-11-27",
+                                      source_status={"TWSE": True, "TPEX": True})
+    check("pre-write：完整快照 PASS", gate["ok"] and gate["verdict"] == "PASS")
+    missing_required = [dict(good[0])]
+    missing_required[0].pop("volume")
+    gate = data_rules.pre_write_check(missing_required, "2026-11-27",
+                                      source_status={"TWSE": True, "TPEX": True})
+    check("pre-write：缺 REQUIRED 欄位為 BLOCK", gate["verdict"] == "BLOCK"
+          and any(x["code"] == "SNAPSHOT_REQUIRED_MISSING" for x in gate["blocks"]))
+    # 七個欄位逐一驗證存在性；不在本批擴大為數值/非 null 檢查。
+    for required_field in data_rules.SNAPSHOT_REQUIRED_FIELDS:
+        candidate = [dict(good[0])]
+        candidate[0].pop(required_field)
+        field_gate = data_rules.pre_write_check(candidate, "2026-11-27")
+        check(f"pre-write：缺少 {required_field} → BLOCK",
+              field_gate["verdict"] == "BLOCK"
+              and any(x["code"] == "SNAPSHOT_REQUIRED_MISSING" for x in field_gate["blocks"]))
+    nullable_rows = [dict(row) for row in good]
+    for nullable_field in ("price", "open", "high", "low", "volume"):
+        nullable_rows[0][nullable_field] = None
+    nullable_gate = data_rules.pre_write_check(nullable_rows, "2026-11-27",
+                                               source_status={"TWSE": True, "TPEX": True})
+    check("pre-write：REQUIRED 僅檢查欄位存在，不擴大為非 null 值域",
+          nullable_gate["verdict"] == "PASS")
+    # 方案 A：識別欄位即使 key 存在，None／空白仍視為缺失。
+    for identity_field, bad_value in (("sym", None), ("sym", "  "),
+                                      ("name", None), ("name", "  ")):
+        candidate = [dict(good[0])]
+        candidate[0][identity_field] = bad_value
+        identity_gate = data_rules.pre_write_check(candidate, "2026-11-27")
+        check(f"方案A：{identity_field}={bad_value!r} → BLOCK",
+              identity_gate["verdict"] == "BLOCK"
+              and any(x["code"] == "SNAPSHOT_IDENTITY_MISSING"
+                      for x in identity_gate["blocks"]))
+    duplicate_gate = data_rules.pre_write_check(good + [dict(good[0])], "2026-11-27",
+                                                source_status={"TWSE": True, "TPEX": True})
+    check("方案A：當日重複代號 → BLOCK 並列出代號",
+          duplicate_gate["verdict"] == "BLOCK"
+          and any(x["code"] == "SNAPSHOT_DUPLICATE_SYMBOL"
+                  and "20000" in x.get("symbols", [])
+                  for x in duplicate_gate["blocks"]))
+    # 非當日資料的重複不屬於當日快照重複，維持舊政策。
+    historical_duplicate = [dict(good[0]), dict(good[0])]
+    for row in historical_duplicate:
+        row["price_asof"] = "2026-11-26"
+    historical_gate = data_rules.pre_write_check(good + historical_duplicate, "2026-11-27",
+                                                 source_status={"TWSE": True, "TPEX": True})
+    check("方案A：非當日舊資料重複不誤擋", historical_gate["verdict"] == "PASS")
+
+    gate = data_rules.pre_write_check({"stocks": good}, "2026-11-27")
+    check("pre-write：根節點型別錯誤為 ERROR", gate["verdict"] == "ERROR")
+    only_stock = dict(good[0])
+    only_stock["security_type"] = "stock"
+    required_missing = {k: v for k, v in good[1].items() if k != "volume"}
+    required_missing["security_type"] = "stock"
+    mixed_rows = [only_stock, required_missing, "bad-row"]
+    gate = data_rules.pre_write_check(mixed_rows, "2026-11-27")
+    check("pre-write：row 非 dict 為 ERROR", gate["verdict"] == "ERROR")
+    check("pre-write：ERROR 與 REQUIRED BLOCK 診斷同時保留", gate["verdict"] == "ERROR"
+          and gate["errors"] and any(x["code"] == "SNAPSHOT_REQUIRED_MISSING" for x in gate["blocks"]))
+    check("pre-write：結構錯誤時仍保留 completeness 類別 BLOCK",
+          any(x["code"] == "SNAPSHOT_CATEGORY_BLOCK" for x in gate["blocks"]))
+    carried = data_rules.protect_existing([], [mk("0050", "元大台灣50", src="TPEX", st="etf")],
+                                           False, reason="fixture")
+    check("TPEX protect：失敗且有前次資料時 stale carry", not carried["ok"]
+          and carried["carry_prev"] and carried["carry_rows"][0]["quality"] == "stale")
+    empty_carry = data_rules.protect_existing([], [], False, reason="fixture")
+    check("TPEX protect：失敗且無前次資料不新增阻擋狀態", not empty_carry["ok"]
+          and not empty_carry["carry_prev"] and empty_carry["carry_rows"] == [])
+    tpex_warning = snapshot_completeness([s for s in good if s["source"] == "TWSE"],
+                                         "2026-11-27",
+                                         source_status={"TWSE": True, "TPEX": empty_carry["ok"]})
+    check("TPEX 無前次資料：沿用既有 completeness WARNING、不新增 BLOCK",
+          not tpex_warning["blocked"] and bool(tpex_warning["warnings"]))
+    tpex_gate = data_rules.pre_write_check(
+        [s for s in good if s["source"] == "TWSE"], "2026-11-27",
+        source_status={"TWSE": True, "TPEX": empty_carry["ok"]})
+    check("TPEX 整合：來源失敗且無前次資料，保留 WARNING 並可 PASS",
+          tpex_gate["verdict"] == "PASS" and bool(tpex_gate["warnings"]))
+    # 使用符合正式快照 REQUIRED schema 的前次 TPEX row；不能用只有識別欄位的 mk()，
+    # 否則測到的是 REQUIRED 欄位 BLOCK，而非 stale carry 是否誤擋上市資料。
+    previous_tpex_etf = mk("0050", "元大台灣50", src="TPEX", st="etf", date="2026-11-26")
+    previous_tpex_etf.update({"price": 100.0, "open": 99.0, "high": 101.0,
+                              "low": 98.0, "volume": 1000.0})
+    tpex_carried = data_rules.protect_existing(
+        [], [previous_tpex_etf], False, reason="fixture")
+    tpex_rows = [s for s in good if s["source"] == "TWSE"] + tpex_carried["carry_rows"]
+    tpex_carry_gate = data_rules.pre_write_check(
+        tpex_rows, "2026-11-27",
+        source_status={"TWSE": True, "TPEX": tpex_carried["ok"]})
+    check("TPEX 整合：沿用 stale rows 不阻擋上市資料",
+          tpex_carry_gate["verdict"] == "PASS"
+          and tpex_carry_gate["completeness"]["categories"]["上市個股"] > 0)
+    twse_failed_gate = data_rules.pre_write_check(
+        good, "2026-11-27", source_status={"TWSE": False, "TPEX": True})
+    check("共用 API：TWSE 主來源失敗必須 ERROR/fail-closed",
+          twse_failed_gate["verdict"] == "ERROR"
+          and any(x["code"] == "SNAPSHOT_SOURCE_FAILED"
+                  for x in twse_failed_gate["errors"]))
+
+    # ── 2c. 正式寫入 callback fail-closed 副作用測試（tempfile 真實檔案）──
+    for failed_verdict in ("BLOCK", "ERROR"):
+        with tempfile.TemporaryDirectory() as tmp:
+            stocks_path = os.path.join(tmp, "stocks.json")
+            history_path = os.path.join(tmp, "history", "20261127.json")
+            os.makedirs(os.path.dirname(history_path), exist_ok=True)
+            for path, payload in ((stocks_path, b'{"original":"stocks"}'),
+                                  (history_path, b'{"original":"history"}')):
+                with open(path, "wb") as f:
+                    f.write(payload)
+            before = {path: (open(path, "rb").read(), os.stat(path).st_mtime_ns)
+                      for path in (stocks_path, history_path)}
+            callback_calls = []
+
+            def forbidden_writer():
+                callback_calls.append("called")
+                with open(stocks_path, "w", encoding="utf-8") as f:
+                    f.write('{"new":"stocks"}')
+                with open(history_path, "w", encoding="utf-8") as f:
+                    f.write('{"new":"history"}')
+
+            denied = data_rules.run_if_pre_write_passed(
+                {"ok": False, "verdict": failed_verdict,
+                 "errors": [{"code": "TEST"}] if failed_verdict == "ERROR" else [],
+                 "blocks": [{"code": "TEST"}] if failed_verdict == "BLOCK" else []},
+                forbidden_writer)
+            after = {path: (open(path, "rb").read(), os.stat(path).st_mtime_ns)
+                     for path in (stocks_path, history_path)}
+            check(f"副作用：{failed_verdict} 不執行 stocks/history writer",
+                  denied is False and callback_calls == [])
+            check(f"副作用：{failed_verdict} stocks/history 內容與 mtime 不變",
+                  after == before)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        stocks_path = os.path.join(tmp, "stocks.json")
+        history_path = os.path.join(tmp, "history", "20261127.json")
+        os.makedirs(os.path.dirname(history_path), exist_ok=True)
+        callback_calls = []
+
+        def accepted_writer():
+            callback_calls.append("called")
+            with open(stocks_path, "w", encoding="utf-8") as f:
+                json.dump({"stocks": [{"sym": "2330"}]}, f)
+            with open(history_path, "w", encoding="utf-8") as f:
+                json.dump({"stocks": [{"stock_id": "2330"}]}, f)
+
+        accepted = data_rules.run_if_pre_write_passed(
+            {"ok": True, "verdict": "PASS", "errors": [], "blocks": []},
+            accepted_writer)
+        check("副作用：PASS 才執行 writer 並寫入兩檔", accepted is True
+              and callback_calls == ["called"]
+              and json.load(open(stocks_path, encoding="utf-8"))["stocks"][0]["sym"] == "2330"
+              and json.load(open(history_path, encoding="utf-8"))["stocks"][0]["stock_id"] == "2330")
 
     # ── 3. stale 降級端到端（真跑 update_state.py）──
     with tempfile.TemporaryDirectory() as tmp:
