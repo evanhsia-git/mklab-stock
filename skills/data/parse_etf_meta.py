@@ -45,6 +45,23 @@ TPEX_CSV = os.path.join(RAW_DIR, "tpex_etf.csv")
 TWSE_SOURCE_URL = "https://wwwc.twse.com.tw/zh/ETFortune/products"
 TPEX_SOURCE_URL = "https://info.tpex.org.tw/ETF/zh/filter.html"
 
+# 新上市 ETF 在掛牌前可能尚未出現在篩選器 CSV 的發行人欄。
+# 依 TWSE 2026-12-07 上市公告補齊兩檔摩根新 ETF；名稱沿用既有 00401A 的法人全名。
+ISSUER_OVERRIDES = {
+    "00421A": "摩根證券投資信託股份有限公司",
+    "00422A": "摩根證券投資信託股份有限公司",
+}
+ISSUER_OVERRIDE_SOURCE_URL = "https://wwwc.twse.com.tw/IIH2/zh/announce/"
+
+
+def resolve_issuer(sym, source_issuer=None):
+    """優先套用有官方公告依據的新上市 ETF 發行人；其他代碼保留來源值，未知仍為 None。"""
+    code = str(sym or "").strip().upper()
+    if code in ISSUER_OVERRIDES:
+        return ISSUER_OVERRIDES[code]
+    value = str(source_issuer or "").strip()
+    return value or None
+
 
 def official_product_url(record):
     """回傳官方 ETF 網址；TWSE 用個別商品頁，TPEx 使用官方 API issuerLink。"""
@@ -133,7 +150,7 @@ def parse_twse():
             "avg_value_1m": _num(row[6]) if len(row) > 6 else None,
             "avg_volume": _num(row[7]) if len(row) > 7 else None,
             "beneficiaries": _num(row[8]) if len(row) > 8 else None,
-            "issuer": row[9].strip() if len(row) > 9 and row[9].strip() else None,
+            "issuer": resolve_issuer(sym, row[9] if len(row) > 9 else None),
             "ytd_return_pct": None,
         })
     print(f"[parse_etf_meta] TWSE 解析出 {len(out)} 檔")
@@ -172,7 +189,7 @@ def parse_tpex():
             "avg_volume": _num(row[6]) if len(row) > 6 else None,
             "beneficiaries": _num(row[7]) if len(row) > 7 else None,
             "ytd_return_pct": _num(row[8]) if len(row) > 8 else None,
-            "issuer": row[9].strip() if len(row) > 9 and row[9].strip() else None,
+            "issuer": resolve_issuer(sym, row[9] if len(row) > 9 else None),
         })
     print(f"[parse_etf_meta] TPEx 解析出 {len(out)} 檔")
     return out
