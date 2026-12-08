@@ -7,6 +7,7 @@ stale 降級端到端（真跑 update_state.py，非字串斷言）。
 """
 import json
 import os
+import datetime as dt
 import subprocess
 import sys
 import tempfile
@@ -45,6 +46,24 @@ def run():
     check("coverage_pct: 正常比例", da._pct(320, 321) == 99.69)
     check("coverage_pct: 分母 None → null", da._pct(100, None) is None)
     check("coverage_pct: 分母 0 → null（不得顯示 0% 或 100%）", da._pct(0, 0) is None)
+
+    # ── 1a. 新 ETF 成熟度：預上市／掛牌後 5 日內無行情暫緩 NAV/持股缺口 ──
+    maturity_rows = [
+        {"sym": "PRE1", "security_type": "etf", "listing_date": "2026-12-15",
+         "price": None, "price_asof": None},
+        {"sym": "NEW1", "security_type": "etf", "listing_date": "2026-12-05",
+         "price": None, "price_asof": None},
+        {"sym": "OLD1", "security_type": "etf", "listing_date": "2026-12-01",
+         "price": None, "price_asof": None},
+        {"sym": "HAS1", "security_type": "etf", "listing_date": "2026-12-05",
+         "price": 10.0, "price_asof": "2026-12-05"},
+    ]
+    deferred = da._deferred_etf_market_symbols(
+        maturity_rows, {}, today=dt.date(2026, 12, 7))
+    check("新 ETF 預上市列入暫緩", "PRE1" in deferred)
+    check("掛牌 5 日內無行情列入暫緩", "NEW1" in deferred)
+    check("超過 5 日無行情不得永久豁免", "OLD1" not in deferred)
+    check("已取得有效行情不得套用無行情豁免", "HAS1" not in deferred)
 
     # ── 1b. database_audit 逐日母體分離與未知市場首次出現日 ──
     days = ["2026-01-02", "2026-01-05"]
