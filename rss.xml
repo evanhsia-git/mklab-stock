@@ -5,7 +5,14 @@
     <link>https://evanhsia-git.github.io/mklab-stock/</link>
     <description>台股每日收盤摘要：大盤、漲跌幅前5大、產業動態、綜合評分 TOP10（僅供研究參考，非投資建議）</description>
     <language>zh-tw</language>
-    <lastBuildDate>Tue, 08 Dec 2026 09:41:08 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 21:35:52 +0000</lastBuildDate>
+    <item>
+      <title>mklab-stock 每日摘要 2026-12-08</title>
+      <link>https://evanhsia-git.github.io/mklab-stock/mklab-stock-digest.html?date=20261208</link>
+      <guid isPermaLink="false">mklab-stock-digest-2026-12-08</guid>
+      <pubDate>Tue, 08 Dec 2026 21:35:52 +0000</pubDate>
+      <description>漲幅前5：6919康霈* +10.0%、1476儒鴻 +10.0%、7721微程式 +10.0%、6272驊陞 +10.0%、2321東訊 +10.0% / 跌幅前5：6614資拓宏宇 -9.59%、2471資通 -9.44%、3617碩天 -7.79%、6209今國光 -7.71%、7823奧義賽博-KY創 -7.07% / 產業領漲：電腦及週邊設備業 +3.55%、通信網路業 +2.64%、化學工業 +2.4% / 綜合評分TOP：2491吉祥全(89.3)、2376技嘉(85.0)、8271宇瞻(83.5)、2451創見(80.1)、8112至上(79.6)</description>
+    </item>
     <item>
       <title>mklab-stock 每日摘要 2026-12-07</title>
       <link>https://evanhsia-git.github.io/mklab-stock/mklab-stock-digest.html?date=20261207</link>
@@ -180,13 +187,6 @@
       <guid isPermaLink="false">mklab-stock-digest-2026-10-30</guid>
       <pubDate>Mon, 02 Nov 2026 16:27:23 +0000</pubDate>
       <description>📉 加權股價指數 (TAIEX) 44920.14（-0.65%） / 漲幅前5：2466冠西電 +9.94%、1786科妍 +9.94%、3432台端 +9.93%、1201味全 +9.72%、4737華廣 +8.79% / 跌幅前5：4960誠美材 -10.0%、2409友達 -9.99%、6456GIS-KY -9.95%、2492華新科 -9.93%、2426鼎元 -9.9% / 產業領漲：食品工業 +0.25%、航運業 +-0.0%、水泥工業 +-0.09% / 綜合評分TOP：6669緯穎(77.1)、9946三發地產(75.0)、1432大魯閣(73.1)、2731雄獅(70.1)、6757台灣虎航(69.5)</description>
-    </item>
-    <item>
-      <title>mklab-stock 每日摘要 2026-10-29</title>
-      <link>https://evanhsia-git.github.io/mklab-stock/mklab-stock-digest.html?date=20261029</link>
-      <guid isPermaLink="false">mklab-stock-digest-2026-10-29</guid>
-      <pubDate>Fri, 30 Oct 2026 16:31:41 +0000</pubDate>
-      <description>📉 加權股價指數 (TAIEX) 46368.33（-1.42%） / 漲幅前5：3321同泰 +10.0%、3035智原 +9.98%、1786科妍 +9.91%、2352佳世達 +9.88%、3432台端 +9.82% / 跌幅前5：4720德淵 -10.0%、5469瀚宇博 -9.85%、2303聯電 -9.77%、3406玉晶光 -9.77%、8045達運光電 -9.69% / 產業領漲：資訊服務業 +4.7%、電子通路業 +4.53%、數位雲端 +3.48% / 綜合評分TOP：6669緯穎(77.5)、9946三發地產(74.4)、1432大魯閣(73.4)、2731雄獅(70.8)、6757台灣虎航(70.6)</description>
     </item>
   </channel>
 </rss>
