@@ -229,7 +229,7 @@ def parse_tpex_json(payload):
             "avg_value_1m": _n(r.get("valueYTD")),
             "avg_volume": _n(r.get("volumeYTD")),
             "beneficiaries": _n(r.get("holders")),
-            "issuer": _s(r.get("issuer")),
+            "issuer": pem.resolve_issuer(sym, r.get("issuer")),
             "ytd_return_pct": _n(r.get("rorYTD")),
             "source_url": _s(r.get("issuerLink")),
         })
