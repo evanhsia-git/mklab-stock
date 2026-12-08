@@ -17,10 +17,30 @@ fetch_data.py / fetch_us_data.py / sanitize_snapshot.py / qa_gate.py 共用，
   5. EPS 為負卻仍有 PE（例：1225 福懋油 EPS -1.3、PE 120）。
   6. TWSE 日期落後 TPEX 一個交易日仍被當成正常。
 """
+import datetime as dt
 import math
 import os
 from collections import Counter
 from typing import Any, Dict, List, Optional
+
+# ---------- 新上市商品成熟度共用契約 ----------
+NEW_LISTED_GRACE_DAYS = 5
+
+
+def is_new_listing_market_data_deferred(listing_date, price, price_asof, today):
+    """預上市，或掛牌後 5 日內尚無有效行情：暫緩 NAV／持股等市場資料缺口。
+
+    純函式；日期由呼叫端提供（必須採市場所在地時區）。不填補任何行情值。
+    """
+    try:
+        listed = dt.date.fromisoformat(str(listing_date or "")[:10])
+    except (TypeError, ValueError):
+        return False
+    if listed > today:
+        return True
+    age = (today - listed).days
+    return 0 <= age <= NEW_LISTED_GRACE_DAYS and (price in (None, 0) or not price_asof)
+
 
 # ---------- 單位 ----------
 # 資產負債表「股本」單位為新台幣「仟元」（台積電 259,303,804 仟元 = 2,593 億元）
