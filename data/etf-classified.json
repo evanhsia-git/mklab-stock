@@ -1,18 +1,18 @@
 {
   "meta": {
-    "as_of": "2026-12-07",
+    "as_of": "2026-12-09",
     "rules_version": "4.0.0",
-    "count": 370,
+    "count": 373,
     "excluded_count": 0,
     "excluded_syms": [],
     "category_counts": {
-      "active": 39,
+      "active": 41,
       "dividend_high": 33,
-      "active_cap": 24,
+      "active_cap": 26,
       "tech": 35,
       "theme": 81,
-      "global": 85,
-      "market_cap": 99,
+      "global": 87,
+      "market_cap": 100,
       "fx": 6,
       "leveraged": 21,
       "inverse": 20,
@@ -300,6 +300,38 @@
         "active": "尾碼 A",
         "tech": "名稱含「科技」",
         "theme": "科技型歸主題型"
+      },
+      "pay_frequency": null
+    },
+    {
+      "sym": "00421A",
+      "name": "主動摩根日本鑫收",
+      "market": "TWSE",
+      "categories": [
+        "active",
+        "active_cap",
+        "global"
+      ],
+      "category_reasons": {
+        "active": "尾碼 A",
+        "global": "名稱含「日本」",
+        "active_cap": "主動且寬基（A 尾碼）"
+      },
+      "pay_frequency": null
+    },
+    {
+      "sym": "00422A",
+      "name": "主動摩根歐洲鑫收",
+      "market": "TWSE",
+      "categories": [
+        "active",
+        "active_cap",
+        "global"
+      ],
+      "category_reasons": {
+        "active": "尾碼 A",
+        "global": "名稱含「歐洲」",
+        "active_cap": "主動且寬基（A 尾碼）"
       },
       "pay_frequency": null
     },
@@ -2986,6 +3018,18 @@
       ],
       "category_reasons": {
         "balanced": "尾碼 T"
+      },
+      "pay_frequency": null
+    },
+    {
+      "sym": "009830",
+      "name": "中信金屬及礦業",
+      "market": "TWSE",
+      "categories": [
+        "market_cap"
+      ],
+      "category_reasons": {
+        "market_cap": "一般指數型，預設被動市值型"
       },
       "pay_frequency": null
     },
