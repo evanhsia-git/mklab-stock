@@ -11,6 +11,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import compute_periods as cp  # Phase 2：漲跌幅期間單一來源（交易日口徑產業欄）
 from compute_indicators import load_series  # 已套用離群值過濾
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -55,6 +56,18 @@ def main():
         def avg_of(fn):
             vals = [v for v in (fn(m["sym"]) for m in members) if v is not None]
             return round(statistics.mean(vals), 2) if vals else None
+        # ── Phase 2（2026-12-09 Ivan 定案）：交易日口徑產業欄（單一來源語意）──
+        # 先計算各成分股自身期間漲跌幅（compute_periods.calculate_period_return：
+        # 有效收盤筆數制、連假/停牌 None 不佔筆數），再對有效成分股等權平均——
+        # 與個股同語意，跨市場比較無障礙。n_<label> 記錄各期間有效樣本數。
+        # 舊日曆天欄（w1/m1/m3/m6/y1/y5）保留至前端遷移完成（Phase 4），不刪除。
+        td_row = {}
+        for _fld, _label in (("chg_5d", "5D"), ("chg_20d", "20D"), ("chg_60d", "60D"),
+                             ("chg_120d", "120D"), ("chg_180d", "180D"), ("chg_1y", "1Y")):
+            vals = [v for v in (cp.calculate_period_return(series.get(m["sym"]) or [], _label)
+                                for m in members) if v is not None]
+            td_row[_fld] = round(statistics.mean(vals), 2) if vals else None
+            td_row[f"n_{_fld[4:]}"] = len(vals)  # 有效樣本數（n_5d/n_20d/…）
         rows.append({
             "nm": nm,
             "chg": round(statistics.mean(chgs), 2),
@@ -62,6 +75,7 @@ def main():
             "valid": len(chgs),           # 有有效行情的檔數（漲跌幅統計的分母）
             "missing": len(members) - len(chgs),  # 缺失行情檔數（不計入統計，不補 0）
             "top": round(max(chgs), 2),
+            **td_row,
             "w1": avg_of(lambda sym: ret_since(series.get(sym), days=7)),
             "m1": avg_of(lambda sym: ret_since(series.get(sym), days=30)),
             "m3": avg_of(lambda sym: ret_since(series.get(sym), days=91)),

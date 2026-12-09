@@ -366,8 +366,12 @@ check("meta：count 必須等於實際檔數", _meta_now.get('count') == len(S),
 check("meta：sources 加總必須等於 count",
       sum((_meta_now.get('sources') or {}).values()) == len(S),
       f"sources={_meta_now.get('sources')}")
-check("報酬欄位：1/3/6 月、1 年、2 年（預寫、未開放）與 3 年（2026-12-09 B 尾回補擴充）漲跌幅皆由同一個 calc_chg 計算（CHG_PERIODS）",
-      'CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_1y": 365, "chg_2y": 730, "chg_3y": 1095}' in _ci)
+# Phase 2（2026-12-09 Ivan 定案）：chg_1y/chg_3y 移至交易日口徑（CHG_TD_PERIODS）——
+# 契約改為：日曆天欄（1m/3m/6m/2y）由 calc_chg 計算；交易日欄（5d~1y/3y）由 CHG_TD_PERIODS 計算。
+check("報酬欄位（Phase 2）：日曆天欄 1/3/6 月、2 年由 calc_chg 計算（CHG_PERIODS）",
+      'CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_2y": 730}' in _ci)
+check("報酬欄位（Phase 2）：交易日欄 5/20/60/120/180D、1Y=250、3Y=750 皆由 CHG_TD_PERIODS 計算（單一來源語意）",
+      '"chg_120d": 120' in _ci and '"chg_1y": 250' in _ci and '"chg_3y": 750' in _ci)
 _ret = [s for s in S if s.get('security_type') == 'stock']
 for _k in ('chg_1m', 'chg_3m', 'chg_6m', 'chg_1y'):
     _n = sum(1 for s in _ret if s.get(_k) is not None)
@@ -470,7 +474,9 @@ _slim_bytes = open('data/stocks.json', 'rb').read()
 _slim_doc = json.loads(_slim_bytes)
 _slim_present = sorted({k for s in _slim_doc['stocks'] for k in s if k in _SLIM_BANNED})
 check("stocks.json 瘦身：9 個未使用欄位不得回歸", not _slim_present, f"又出現了 {_slim_present}")
-check("stocks.json 瘦身：單檔預算 1,300 KB", len(_slim_bytes) < 1300 * 1024,
+# Phase 2（2026-12-09）：+chg_120d（120D 半年新欄，全站期間統一）——預算 1300→1330 KB
+# （qa_gate 官方預算 WARN 1500 KB 不變；此處是瘦身防回退的更緊警戒線）
+check("stocks.json 瘦身：單檔預算 1,330 KB（Phase 2 +chg_120d 後調升）", len(_slim_bytes) < 1330 * 1024,
       f"目前 {len(_slim_bytes)/1024:.0f} KB")
 # 防縮排回歸（2026-11-22）：檔案必須與緊湊序列化逐位元組一致。
 # 考古：11-10 瘦身後為緊湊格式，但 agent session 的臨時腳本用 json.dump(indent=2)
@@ -1993,6 +1999,8 @@ check("3B-0 補強 provenance：稽核檔損壞行 → fail-loud（不容靜默�
 # ── 2026-12-09 PR #70：industry 漲跌欄位正式計算函式（calc_chg_td / calc_ytd）──
 # 直接呼叫 skills/data/compute_indicators 的正式函式（不複製計算邏輯）；
 # 期望值一律由獨立 Python 算式產生，不手寫數字。
+# Phase 2（2026-12-09 Ivan 定案）：語意切換——基準=含最新在內的第 N 筆有效收盤
+# （原 PR #70 為第 -(N+1) 筆）；無效日期/收盤（<=0/NaN/inf/None）不佔有效筆數。
 sys.path.insert(0, os.path.join(ROOT, 'skills', 'data'))
 import compute_indicators as _cimod
 
@@ -2002,32 +2010,43 @@ def _kr(d, c):
 
 _td_closes = [100.0 + i for i in range(8)]  # 100..107，8 筆有效收盤
 _td_seq = [_kr(f"202612{i + 1:02d}", c) for i, c in enumerate(_td_closes)]
-_exp = round((_td_closes[-1] - _td_closes[-6]) / _td_closes[-6] * 100, 2)
-check("PR70 calc_chg_td 正常計算（n=5 基準=第 -6 筆有效收盤）",
+_exp = round((_td_closes[-1] - _td_closes[-5]) / _td_closes[-5] * 100, 2)
+check("PR70 calc_chg_td 正常計算（n=5 基準=含最新在內的第 5 筆有效收盤）",
       _cimod.calc_chg_td(_td_seq, 5) == _exp, f"實際 {_cimod.calc_chg_td(_td_seq, 5)} vs 期望 {_exp}")
 check("PR70 calc_chg_td 歷史不足（n=20 > 8 筆）→ None", _cimod.calc_chg_td(_td_seq, 20) is None)
 
+# 收盤 0：<=0 不佔有效筆數（有效性規則排除）——0 筆被排除後剩 8 筆有效，n=8 基準=closes[-8]=100
 _zero_seq = [_kr("20261201", 0.0)] + _td_seq
-check("PR70 calc_chg_td 基準收盤 0 → None（除零保護）", _cimod.calc_chg_td(_zero_seq, 8) is None)
+check("PR70 calc_chg_td 收盤 0 不佔有效筆數（排除後 8 筆有效照算）",
+      _cimod.calc_chg_td(_zero_seq, 8) == round((107.0 - 100.0) / 100.0 * 100, 2),
+      f"實際 {_cimod.calc_chg_td(_zero_seq, 8)}")
+check("PR70 calc_chg_td 有效 7 筆 < 8 → None", _cimod.calc_chg_td(_td_seq, 9) is None)
 
 # 最新收盤為 None：最新一筆無效收盤應被排除，以最後一筆有效收盤為計算終點
 _nan_tail = _td_seq + [_kr("20261209", None)]
-_exp_tail = round((_td_closes[-1] - _td_closes[-6]) / _td_closes[-6] * 100, 2)
+_exp_tail = round((_td_closes[-1] - _td_closes[-5]) / _td_closes[-5] * 100, 2)
 check("PR70 calc_chg_td 最新收盤 None → 排除後以最後有效收盤計算",
       _cimod.calc_chg_td(_nan_tail, 5) == _exp_tail, f"實際 {_cimod.calc_chg_td(_nan_tail, 5)}")
 
 # 中間缺漏：None 筆不佔交易日（有效序列連續計數）
 _gap = [_td_seq[0], _kr("20261202", None), _td_seq[1], _td_seq[2], _td_seq[3], _td_seq[4], _td_seq[5], _td_seq[6]]
-# 有效序列=[100,101,102,103,104,105,106]（7 筆）——n=5 基準=有效第 -6 筆=_td_closes[1]=101
+# 有效序列=[100,101,102,103,104,105,106]（7 筆）——n=5 基準=含最新在內的第 5 筆=_td_closes[2]=102
 _gap_valid = [c for c in (_td_closes[0], None, *_td_closes[1:7]) if c is not None]
-_exp_gap = round((_gap_valid[-1] - _gap_valid[-6]) / _gap_valid[-6] * 100, 2)
+_exp_gap = round((_gap_valid[-1] - _gap_valid[-5]) / _gap_valid[-5] * 100, 2)
 check("PR70 calc_chg_td 中間缺漏不佔交易日（n=5 以有效序列計）",
       _cimod.calc_chg_td(_gap, 5) == _exp_gap, f"實際 {_cimod.calc_chg_td(_gap, 5)} vs 期望 {_exp_gap}")
 
-# 日期異常：交易日口徑不解析日期欄——日期值異常不影響漲跌計算
+# 日期異常（Phase 2 語意）：無效日期不佔有效筆數——"BAD" 日期筆被排除後以剩餘有效筆計算
 _bad_dates = [(("BAD" if i % 2 else d), c, c, c, c) for i, (d, _, _, _, c) in enumerate(_td_seq)]
-check("PR70 calc_chg_td 日期欄異常不影響計算（只依賴收盤序列）",
-      _cimod.calc_chg_td(_bad_dates, 5) == _exp)
+# 有效日期筆=偶數 index（12-01/03/05/07）＝4 筆 <5 → None（無效日期不冒充交易日）
+check("PR70 calc_chg_td 無效日期不佔有效筆數（4 筆有效 <5 → None）",
+      _cimod.calc_chg_td(_bad_dates, 5) is None, f"實際 {_cimod.calc_chg_td(_bad_dates, 5)}")
+# 對照：n=4（有效筆數剛好足額）→ 以有效序列第 4 筆為基準計算
+_bad_valid = [_td_closes[i] for i in range(len(_td_seq)) if i % 2 == 0]
+_exp_bad = round((_bad_valid[-1] - _bad_valid[-4]) / _bad_valid[-4] * 100, 2)
+check("PR70 calc_chg_td 無效日期排除後正常計算（n=4）",
+      _cimod.calc_chg_td(_bad_dates, 4) == _exp_bad,
+      f"實際 {_cimod.calc_chg_td(_bad_dates, 4)} vs 期望 {_exp_bad}")
 
 # 四捨五入：結果必為 2 位小數
 _rv = _cimod.calc_chg_td(_td_seq, 7)
@@ -2041,7 +2060,9 @@ check("PR70 calc_ytd 1/1 無交易 → 用當年度第一筆有效收盤（1/5 �
       _cimod.calc_ytd(_ytd_seq) == 20.0)
 # 當年只有 1/1 假日、首筆即最新 → 0.0（同日基準）
 check("PR70 calc_ytd 當年首筆=最新收盤 → 0.0", _cimod.calc_ytd([_kr("20260102", 50.0)]) == 0.0)
-check("PR70 calc_ytd 年初基準 0 → None", _cimod.calc_ytd([_kr("20260102", 0.0), _kr("20261209", 60.0)]) is None)
+# Phase 2 語意：收盤 0 不佔有效筆數——0 被排除後當年首筆有效收盤=60 → 0.0（同筆基準）
+check("PR70 calc_ytd 年初基準 0 不佔有效筆數（排除後以 60 為基準 → 0.0）",
+      _cimod.calc_ytd([_kr("20260102", 0.0), _kr("20261209", 60.0)]) == 0.0)
 check("PR70 calc_ytd 無資料 → None", _cimod.calc_ytd([]) is None)
 # 與正式 stocks.json 一致性：任取 3 檔用 K 線重算 20D 應與 stocks.json 完全一致
 _kl_ok, _kl_note = 0, ""

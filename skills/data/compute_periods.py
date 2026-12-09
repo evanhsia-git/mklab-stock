@@ -50,9 +50,13 @@ ALL_PERIOD_LABELS = ["1D"] + list(TRADING_DAY_PERIODS.keys())[:1] + \
 
 
 def _parse_date(s):
-    """日期欄位 → date（無效回 None，不拋錯）。"""
+    """日期欄位 → date（無效回 None，不拋錯）。
+
+    Phase 2：支援 YYYYMMDD（history/ 快照）與 YYYY-MM-DD（data/kline/ 檔）兩種
+    實際存在的格式——load_kline_rows 與 load_series 合併後兩種都會出現。"""
+    t = str(s).replace("-", "").replace("/", "")
     try:
-        return dt.datetime.strptime(str(s), "%Y%m%d").date()
+        return dt.datetime.strptime(t, "%Y%m%d").date()
     except (ValueError, TypeError):
         return None
 
@@ -85,11 +89,44 @@ def _valid_closes(rows):
     return sorted(seen.items())
 
 
+def _valid_closes_only(closes):
+    """純收盤序列（無日期）的有效化：過濾 None/NaN/Infinity/<=0，保序。
+
+    供 fetch_data/indices 等只有收盤序列的呼叫端共用同一套有效性規則
+    （compute_indicators 的舊介面只給收盤、無日期——去重/排序在該層由
+    load_series 保證，這裡只做數值有效性）。
+    """
+    out = []
+    for c in closes:
+        try:
+            v = float(c)
+        except (TypeError, ValueError):
+            continue
+        if v == v and v not in (float("inf"), float("-inf")) and v > 0:
+            out.append(v)
+    return out
+
+
+def calc_chg_td_closes(closes, n):
+    """交易日口徑漲跌幅（%）：純收盤序列版——最新有效收盤 vs 含最新在內的第 N 筆有效收盤。
+
+    語意與 calc_chg_td 完全一致（Phase 1 定案：N 筆包含最新交易日，基準=第 N 筆）；
+    有效筆數 < N 或基準 <= 0 → None。fetch_data.calc_chg_20d / indices 用。
+    """
+    valid = _valid_closes_only(closes)
+    if len(valid) < n:
+        return None
+    base = valid[-n]
+    if not base:
+        return None
+    return round((valid[-1] / base - 1) * 100, 2)
+
+
 def calc_chg_td(rows, n):
     """交易日口徑漲跌幅（%）：最新有效收盤 vs **含最新在內的第 N 筆**有效收盤。
 
     語意（Phase 1 正式定案）：chg_N% = (closes[-1] / closes[-N] - 1) * 100
-    （N 筆包含最新交易日；不是第 N+1 筆——Phase 2 整合時統一至此語意）。
+    （N 筆包含最新交易日；不是第 N+1 筆——Phase 2 起全站統一至此語意）。
     有效筆數 < N 或基準 <= 0 → None。
     """
     closes = _valid_closes(rows)
