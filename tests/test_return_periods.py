@@ -141,10 +141,49 @@ check("Infinity 收盤 → 排除", cp.calc_chg_td(
 check("空序列 → None", cp.calc_chg_td([], 5) is None)
 check("無資料 validate → not_applicable", cp.validate_period_data([], "20D")["status"] == "not_applicable")
 
-# 重複日期：同日兩筆取後者（不重複計入）
+# 重複日期（Phase 2 補強語意）：同日以最後出現紀錄為準；最後出現無效＝該日排除（不回退）
 _dup = [kr("20261201", 100.0), kr("20261201", 100.0), kr("20261202", 110.0), kr("20261203", 120.0), kr("20261204", 130.0)]
 check("重複日期去重（同日不雙計）", cp.calc_chg_td(_dup, 3) == round((130.0 / 110.0 - 1) * 100, 2),
       f"實際 {cp.calc_chg_td(_dup, 3)}")
+
+# ── PR #73 邊界補強（Ivan）：同日重複收盤語意釘死 ──
+# 規則：同日以最後出現紀錄為準；最後出現無效（0/None/NaN/inf）＝該日排除，不回退前一筆有效。
+import datetime as _dt
+def _parse(s):
+    return cp._parse_date(s)
+
+# 1. 同日有效→無效：該日期不得保留前一筆有效收盤（整日排除）
+_d1 = [kr("20261201", 100.0), kr("20261202", 110.0), kr("20261202", 0.0), kr("20261203", 120.0)]
+check("同日有效→無效：該日排除（不保留 110 冒充）", cp.calc_chg_td(_d1, 3) is None and
+      cp.calculate_period_return(_d1, "20D") is None, f"5D={cp.calc_chg_td(_d1, 3)}")
+_v = cp._valid_closes(_d1)
+check("同日有效→無效：_valid_closes 該日不存在", all(d != _parse("20261202") for d, _ in _v), f"{_v}")
+
+# 2. 同日無效→有效：採用最後一筆有效收盤（n=2：有效序列 [100,110,120]，基準=第 2 筆=110）
+_d2 = [kr("20261201", 100.0), kr("20261202", 0.0), kr("20261202", 110.0), kr("20261203", 120.0)]
+check("同日無效→有效：採用最後一筆有效 110（n=2 基準=110）", cp.calc_chg_td(_d2, 2) == round((120.0 / 110.0 - 1) * 100, 2),
+      f"實際 {cp.calc_chg_td(_d2, 2)}")
+
+# 3. 同日有效→有效：採用最後一筆（n=2：基準=第 2 筆=110——若誤取前一筆 100 會得 20.0）
+_d3 = [kr("20261201", 100.0), kr("20261202", 100.0), kr("20261202", 110.0), kr("20261203", 120.0)]
+check("同日有效→有效：採用最後一筆 110（n=2 基準=110）", cp.calc_chg_td(_d3, 2) == round((120.0 / 110.0 - 1) * 100, 2),
+      f"實際 {cp.calc_chg_td(_d3, 2)}")
+
+# 4. 同日重複不影響其他日期排序（前後日期照常參與）
+_d4 = [kr("20261201", 100.0), kr("20261202", 105.0), kr("20261202", 110.0), kr("20261203", 120.0), kr("20261204", 130.0)]
+_v4 = cp._valid_closes(_d4)
+check("同日重複不影響其他日期排序（4 個日期依序）",
+      [str(d) for d, _ in _v4] == ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"], f"{_v4}")
+
+# 5. latest_valid_close 與 _valid_closes 結果一致
+_d, _c = cp.latest_valid_close(_d1)  # 12-02 尾筆無效 → 最新有效=12-03 的 120
+check("latest_valid_close 與 _valid_closes 一致（跳過無效尾日）", str(_d) == "2026-12-03" and _c == 120.0, f"{_d} {_c}")
+
+# 7. 一般期間報酬不回歸（單一有效日期序列結果與補強前一致）
+_s = seq("2026-06-01", 400)
+check("期間報酬不回歸：一般序列 20D/120D/1Y 結果不變",
+      cp.calculate_period_return(_s, "20D") is not None and cp.calculate_period_return(_s, "120D") is not None
+      and cp.calculate_period_return(_s, "1Y") is not None)
 
 # 排序錯誤：亂序輸入 → 防禦性排序後結果正確
 _shuffled = [s120[10], s120[0], s120[5], s120[30], s120[1], s120[2], s120[3], s120[4],

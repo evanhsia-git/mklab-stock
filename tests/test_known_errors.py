@@ -1,5 +1,5 @@
 """已知錯誤防錯測試：直接驗證實際資料與程式碼（不是只檢查程式可執行）。執行：python3 tests/test_known_errors.py"""
-import glob, json, os, re, subprocess, sys, collections, tempfile
+import glob, json, os, re, statistics, subprocess, sys, collections, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 results = []
@@ -366,8 +366,13 @@ check("meta：count 必須等於實際檔數", _meta_now.get('count') == len(S),
 check("meta：sources 加總必須等於 count",
       sum((_meta_now.get('sources') or {}).values()) == len(S),
       f"sources={_meta_now.get('sources')}")
-check("報酬欄位：1/3/6 月、1 年、2 年（預寫、未開放）與 3 年（2026-12-09 B 尾回補擴充）漲跌幅皆由同一個 calc_chg 計算（CHG_PERIODS）",
-      'CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_1y": 365, "chg_2y": 730, "chg_3y": 1095}' in _ci)
+# Phase 2（2026-12-09 Ivan 定案）：chg_1y/chg_3y 移至交易日口徑（CHG_TD_PERIODS）——
+# 契約改為：日曆天欄（1m/3m/6m/2y）由 calc_chg 計算；交易日欄（5d~1y/3y）由 CHG_TD_PERIODS 計算。
+check("報酬欄位（Phase 2）：日曆天欄 1/3/6 月、2 年由 calc_chg 計算（CHG_PERIODS）",
+      'CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_2y": 730}' in _ci)
+check("報酬欄位（Phase 2）：交易日欄 5/20/60/120/180D、1Y、3Y 由 _CHG_TD_LABELS 圈定（共用模組產生映射）",
+      '_CHG_TD_LABELS = ("5D", "20D", "60D", "120D", "180D", "1Y", "3Y")' in _ci
+      and 'CHG_TD_PERIODS = {_CHG_TD_FIELD[_l]: cp.TRADING_DAY_PERIODS[_l]' in _ci)
 _ret = [s for s in S if s.get('security_type') == 'stock']
 for _k in ('chg_1m', 'chg_3m', 'chg_6m', 'chg_1y'):
     _n = sum(1 for s in _ret if s.get(_k) is not None)
@@ -470,7 +475,9 @@ _slim_bytes = open('data/stocks.json', 'rb').read()
 _slim_doc = json.loads(_slim_bytes)
 _slim_present = sorted({k for s in _slim_doc['stocks'] for k in s if k in _SLIM_BANNED})
 check("stocks.json 瘦身：9 個未使用欄位不得回歸", not _slim_present, f"又出現了 {_slim_present}")
-check("stocks.json 瘦身：單檔預算 1,300 KB", len(_slim_bytes) < 1300 * 1024,
+# Phase 2（2026-12-09）：+chg_120d（120D 半年新欄，全站期間統一）——預算 1300→1330 KB
+# （qa_gate 官方預算 WARN 1500 KB 不變；此處是瘦身防回退的更緊警戒線）
+check("stocks.json 瘦身：單檔預算 1,330 KB（Phase 2 +chg_120d 後調升）", len(_slim_bytes) < 1330 * 1024,
       f"目前 {len(_slim_bytes)/1024:.0f} KB")
 # 防縮排回歸（2026-11-22）：檔案必須與緊湊序列化逐位元組一致。
 # 考古：11-10 瘦身後為緊湊格式，但 agent session 的臨時腳本用 json.dump(indent=2)
@@ -1993,6 +2000,8 @@ check("3B-0 補強 provenance：稽核檔損壞行 → fail-loud（不容靜默�
 # ── 2026-12-09 PR #70：industry 漲跌欄位正式計算函式（calc_chg_td / calc_ytd）──
 # 直接呼叫 skills/data/compute_indicators 的正式函式（不複製計算邏輯）；
 # 期望值一律由獨立 Python 算式產生，不手寫數字。
+# Phase 2（2026-12-09 Ivan 定案）：語意切換——基準=含最新在內的第 N 筆有效收盤
+# （原 PR #70 為第 -(N+1) 筆）；無效日期/收盤（<=0/NaN/inf/None）不佔有效筆數。
 sys.path.insert(0, os.path.join(ROOT, 'skills', 'data'))
 import compute_indicators as _cimod
 
@@ -2002,32 +2011,43 @@ def _kr(d, c):
 
 _td_closes = [100.0 + i for i in range(8)]  # 100..107，8 筆有效收盤
 _td_seq = [_kr(f"202612{i + 1:02d}", c) for i, c in enumerate(_td_closes)]
-_exp = round((_td_closes[-1] - _td_closes[-6]) / _td_closes[-6] * 100, 2)
-check("PR70 calc_chg_td 正常計算（n=5 基準=第 -6 筆有效收盤）",
+_exp = round((_td_closes[-1] - _td_closes[-5]) / _td_closes[-5] * 100, 2)
+check("PR70 calc_chg_td 正常計算（n=5 基準=含最新在內的第 5 筆有效收盤）",
       _cimod.calc_chg_td(_td_seq, 5) == _exp, f"實際 {_cimod.calc_chg_td(_td_seq, 5)} vs 期望 {_exp}")
 check("PR70 calc_chg_td 歷史不足（n=20 > 8 筆）→ None", _cimod.calc_chg_td(_td_seq, 20) is None)
 
+# 收盤 0：<=0 不佔有效筆數（有效性規則排除）——0 筆被排除後剩 8 筆有效，n=8 基準=closes[-8]=100
 _zero_seq = [_kr("20261201", 0.0)] + _td_seq
-check("PR70 calc_chg_td 基準收盤 0 → None（除零保護）", _cimod.calc_chg_td(_zero_seq, 8) is None)
+check("PR70 calc_chg_td 收盤 0 不佔有效筆數（排除後 8 筆有效照算）",
+      _cimod.calc_chg_td(_zero_seq, 8) == round((107.0 - 100.0) / 100.0 * 100, 2),
+      f"實際 {_cimod.calc_chg_td(_zero_seq, 8)}")
+check("PR70 calc_chg_td 有效 7 筆 < 8 → None", _cimod.calc_chg_td(_td_seq, 9) is None)
 
 # 最新收盤為 None：最新一筆無效收盤應被排除，以最後一筆有效收盤為計算終點
 _nan_tail = _td_seq + [_kr("20261209", None)]
-_exp_tail = round((_td_closes[-1] - _td_closes[-6]) / _td_closes[-6] * 100, 2)
+_exp_tail = round((_td_closes[-1] - _td_closes[-5]) / _td_closes[-5] * 100, 2)
 check("PR70 calc_chg_td 最新收盤 None → 排除後以最後有效收盤計算",
       _cimod.calc_chg_td(_nan_tail, 5) == _exp_tail, f"實際 {_cimod.calc_chg_td(_nan_tail, 5)}")
 
 # 中間缺漏：None 筆不佔交易日（有效序列連續計數）
 _gap = [_td_seq[0], _kr("20261202", None), _td_seq[1], _td_seq[2], _td_seq[3], _td_seq[4], _td_seq[5], _td_seq[6]]
-# 有效序列=[100,101,102,103,104,105,106]（7 筆）——n=5 基準=有效第 -6 筆=_td_closes[1]=101
+# 有效序列=[100,101,102,103,104,105,106]（7 筆）——n=5 基準=含最新在內的第 5 筆=_td_closes[2]=102
 _gap_valid = [c for c in (_td_closes[0], None, *_td_closes[1:7]) if c is not None]
-_exp_gap = round((_gap_valid[-1] - _gap_valid[-6]) / _gap_valid[-6] * 100, 2)
+_exp_gap = round((_gap_valid[-1] - _gap_valid[-5]) / _gap_valid[-5] * 100, 2)
 check("PR70 calc_chg_td 中間缺漏不佔交易日（n=5 以有效序列計）",
       _cimod.calc_chg_td(_gap, 5) == _exp_gap, f"實際 {_cimod.calc_chg_td(_gap, 5)} vs 期望 {_exp_gap}")
 
-# 日期異常：交易日口徑不解析日期欄——日期值異常不影響漲跌計算
+# 日期異常（Phase 2 語意）：無效日期不佔有效筆數——"BAD" 日期筆被排除後以剩餘有效筆計算
 _bad_dates = [(("BAD" if i % 2 else d), c, c, c, c) for i, (d, _, _, _, c) in enumerate(_td_seq)]
-check("PR70 calc_chg_td 日期欄異常不影響計算（只依賴收盤序列）",
-      _cimod.calc_chg_td(_bad_dates, 5) == _exp)
+# 有效日期筆=偶數 index（12-01/03/05/07）＝4 筆 <5 → None（無效日期不冒充交易日）
+check("PR70 calc_chg_td 無效日期不佔有效筆數（4 筆有效 <5 → None）",
+      _cimod.calc_chg_td(_bad_dates, 5) is None, f"實際 {_cimod.calc_chg_td(_bad_dates, 5)}")
+# 對照：n=4（有效筆數剛好足額）→ 以有效序列第 4 筆為基準計算
+_bad_valid = [_td_closes[i] for i in range(len(_td_seq)) if i % 2 == 0]
+_exp_bad = round((_bad_valid[-1] - _bad_valid[-4]) / _bad_valid[-4] * 100, 2)
+check("PR70 calc_chg_td 無效日期排除後正常計算（n=4）",
+      _cimod.calc_chg_td(_bad_dates, 4) == _exp_bad,
+      f"實際 {_cimod.calc_chg_td(_bad_dates, 4)} vs 期望 {_exp_bad}")
 
 # 四捨五入：結果必為 2 位小數
 _rv = _cimod.calc_chg_td(_td_seq, 7)
@@ -2041,7 +2061,9 @@ check("PR70 calc_ytd 1/1 無交易 → 用當年度第一筆有效收盤（1/5 �
       _cimod.calc_ytd(_ytd_seq) == 20.0)
 # 當年只有 1/1 假日、首筆即最新 → 0.0（同日基準）
 check("PR70 calc_ytd 當年首筆=最新收盤 → 0.0", _cimod.calc_ytd([_kr("20260102", 50.0)]) == 0.0)
-check("PR70 calc_ytd 年初基準 0 → None", _cimod.calc_ytd([_kr("20260102", 0.0), _kr("20261209", 60.0)]) is None)
+# Phase 2 語意：收盤 0 不佔有效筆數——0 被排除後當年首筆有效收盤=60 → 0.0（同筆基準）
+check("PR70 calc_ytd 年初基準 0 不佔有效筆數（排除後以 60 為基準 → 0.0）",
+      _cimod.calc_ytd([_kr("20260102", 0.0), _kr("20261209", 60.0)]) == 0.0)
 check("PR70 calc_ytd 無資料 → None", _cimod.calc_ytd([]) is None)
 # 與正式 stocks.json 一致性：任取 3 檔用 K 線重算 20D 應與 stocks.json 完全一致
 _kl_ok, _kl_note = 0, ""
@@ -2059,6 +2081,149 @@ for _sym in ("2883", "2330", "2454"):
     else:
         _kl_note = f"{_sym}: 存 {_stored} vs 算 {_recomputed}"
 check("PR70 chg_20d stocks.json 與 K 線重算一致（抽 3 檔）", _kl_ok >= 2, _kl_note)
+
+# ── 2026-12-09 PR #73：產業報酬樣本日期一致性（industry_eligible_members 正式函式）──
+# 直接呼叫 skills/data/compute_industry 的正式篩選函式（不複製邏輯）。
+# 語意：產業交易日報酬樣本必須與全站 as_of 對齊——price>0＋price_asof=as_of＋
+# K 線最新有效日=as_of，任一不符排除；n_* 反映真正參與平均的檔數。
+import compute_industry as _cymod
+import compute_periods as cp  # PR73 邊界修正：共用有效性介面（is_valid_price/latest_valid_close）
+
+_ASOF = "2026-12-08"
+def _mr(sym, price, asof, ind="電子零組件業"):
+    """造一筆 stocks.json 個股 row（最小欄位）。"""
+    return {"sym": sym, "name": f"測試{sym}", "price": price, "price_asof": asof, "ind": ind}
+
+def _kr_d(dstr, c):
+    """造一筆 K 線（YYYY-MM-DD 格式，同 data/kline/）。"""
+    return (dstr, c, c, c, c)
+
+# 案 1：最新日期與全站 as_of 一致＋價格有效 → 納入
+_s1 = {"A12345": [_kr_d(f"2026-11-{d:02d}", 100.0 + i) for i, d in enumerate((24, 25, 26, 27, 28, 30)) for _ in (0,)][:5] + [_kr_d("2026-12-08", 110.0)]}
+_elig = _cymod.industry_eligible_members([_mr("A12345", 110.0, _ASOF)], _s1, _ASOF)
+check("PR73 樣本一致性：日期/價格/asof 全一致 → 納入", _elig == ["A12345"], f"{_elig}")
+
+# 案 2：price_asof 落後（2026-12-02）→ 排除
+_elig = _cymod.industry_eligible_members([_mr("A12345", 110.0, "2026-12-02")], _s1, _ASOF)
+check("PR73 樣本一致性：price_asof 落後 → 排除", _elig == [], f"{_elig}")
+
+# 案 3：price=null → 排除
+_elig = _cymod.industry_eligible_members([_mr("A12345", None, _ASOF)], _s1, _ASOF)
+check("PR73 樣本一致性：price=None → 排除", _elig == [], f"{_elig}")
+
+# 案 3b：price=0 或負數 → 排除（有效性規則 >0）
+_elig = _cymod.industry_eligible_members([_mr("A12345", 0.0, _ASOF)], _s1, _ASOF)
+check("PR73 樣本一致性：price=0 → 排除", _elig == [], f"{_elig}")
+_elig = _cymod.industry_eligible_members([_mr("A12345", -5.0, _ASOF)], _s1, _ASOF)
+check("PR73 樣本一致性：price<0 → 排除", _elig == [], f"{_elig}")
+
+# 案 4：K 線最新有效日期落後（12-07 ≠ as_of 12-08）→ 排除（2431/6655/1725 實況）
+_s4 = {"B12345": [_kr_d("2026-12-01", 100.0), _kr_d("2026-12-07", 105.0)]}
+_elig = _cymod.industry_eligible_members([_mr("B12345", 105.0, _ASOF)], _s4, _ASOF)
+check("PR73 樣本一致性：K 線最新日落後（12-07 vs as_of 12-08）→ 排除", _elig == [], f"{_elig}")
+
+# 案 4b：2431 實況重現（K 線最新 2026-12-02，差 6 天）→ 排除
+_s4b = {"2431": [_kr_d("2026-12-02", 7.91)]}
+_elig = _cymod.industry_eligible_members([_mr("2431", 7.91, _ASOF)], _s4b, _ASOF)
+check("PR73 樣本一致性：2431 實況（kline 12-02，落後 6 天）→ 排除", _elig == [], f"{_elig}")
+
+# 案 5：日期一致但歷史筆數不足 → 該期間排除、足額期間照算（calculate_period_return 語意）
+# （序列依契約由舊到新排序；12-08 重複兩筆取後者 120——load_series 保證的順序）
+_s5 = {"C12345": [_kr_d(f"2026-12-{d:02d}", 100.0 + i) for i, d in enumerate(range(1, 9))] + [_kr_d("2026-12-08", 120.0)]}
+_elig = _cymod.industry_eligible_members([_mr("C12345", 120.0, _ASOF)], _s5, _ASOF)
+check("PR73 樣本一致性：日期一致歷史僅 9 筆 → 納入樣本", _elig == ["C12345"], f"{_elig}")
+check("PR73 期間口徑：歷史不足只排除該期間（5D 可算、20D→None、互不影響）",
+      cp_mod := __import__("compute_periods").calculate_period_return(_s5["C12345"], "5D") is not None
+      and __import__("compute_periods").calculate_period_return(_s5["C12345"], "20D") is None,
+      f"5D={__import__('compute_periods').calculate_period_return(_s5['C12345'], '5D')} 20D={__import__('compute_periods').calculate_period_return(_s5['C12345'], '20D')}")
+
+# 案 6：全部成分股均無有效資料 → 空樣本（呼叫端 avg→None＋n=0）
+_elig = _cymod.industry_eligible_members([_mr("D00001", None, _ASOF), _mr("D00002", 10.0, "2026-12-01")], {}, _ASOF)
+check("PR73 樣本一致性：全員不符條件 → 空樣本（報酬 null、n=0）", _elig == [], f"{_elig}")
+
+# ── PR #73 邊界修正（Ivan）：最後一筆日期=as_of 但收盤無效（0/None/NaN/inf）→ 排除 ──
+# 漏洞：只檢查 rows[-1][0] 日期會讓 cp 排除無效收盤後用 12-07 舊收盤冒充 12-08 行情。
+# 修正：改用 cp.latest_valid_close（共用有效性規則）對「實際計算用的最新有效收盤」驗日期。
+_leak_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", 0.0)]           # 當日收盤 0
+_leak2_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", None)]         # 當日收盤 None
+_leak3_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", float("nan"))]  # 當日收盤 NaN
+_leak4_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", float("inf"))]  # 當日收盤 Infinity
+_leak_m = _mr("E12345", 110.0, _ASOF)
+for _lbl, _lr in (("0", _leak_rows), ("None", _leak2_rows), ("NaN", _leak3_rows), ("Infinity", _leak4_rows)):
+    _e = _cymod.industry_eligible_members([_leak_m], {"E12345": _lr}, _ASOF)
+    check(f"PR73 邊界修正：as_of 當日收盤 {_lbl} → 排除（不得用 12-05 舊收盤冒充）", _e == [], f"{_e}")
+# 對照：當日收盤有效 → 納入（證明排除是因收盤無效而非其他條件）
+_ok_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", 110.0)]
+_e = _cymod.industry_eligible_members([_leak_m], {"E12345": _ok_rows}, _ASOF)
+check("PR73 邊界修正對照：as_of 當日收盤有效 → 納入", _e == ["E12345"], f"{_e}")
+
+# price 有效性（cp.is_valid_price）：Infinity / bool 排除
+check("PR73 price 有效性：Infinity → 排除",
+      _cymod.industry_eligible_members([_mr("F12345", float("inf"), _ASOF)], {"F12345": _ok_rows}, _ASOF) == [])
+check("PR73 price 有效性：bool（True 誤當 1）→ 排除",
+      _cymod.industry_eligible_members([_mr("F12345", True, _ASOF)], {"F12345": _ok_rows}, _ASOF) == [])
+check("PR73 price 有效性：NaN → 排除",
+      _cymod.industry_eligible_members([_mr("F12345", float("nan"), _ASOF)], {"F12345": _ok_rows}, _ASOF) == [])
+check("PR73 共用規則：cp.is_valid_price 語意（None/NaN/inf/bool/0/負=False，正數=True）",
+      not any(cp.is_valid_price(v) for v in (None, float("nan"), float("inf"), float("-inf"), True, False, 0, -5.0, "123"))
+      and cp.is_valid_price(110.0) and cp.is_valid_price(7))
+
+# 最新「有效」收盤日落後 → 排除（12-08 無效、最新有效=12-05）
+_e = _cymod.industry_eligible_members([_mr("G12345", 100.0, _ASOF)], {"G12345": _leak_rows}, _ASOF)
+check("PR73 邊界修正：最新有效收盤日（12-05）≠ as_of → 排除", _e == [], f"{_e}")
+
+# 共用介面釘死：cp.latest_valid_close 語意（有效序列最後一筆＝最新有效收盤）
+_d, _c = cp.latest_valid_close(_leak_rows)
+check("PR73 共用介面：cp.latest_valid_close 回傳最新『有效』收盤（跳過無效尾筆）",
+      str(_d) == "2026-12-05" and _c == 100.0, f"{_d} {_c}")
+
+# 同日重複（_valid_closes 補強語意）：最後出現無效＝該日排除——不得以舊收盤冒充當日
+_dup_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", 110.0), _kr_d("2026-12-08", 0.0)]
+_e = _cymod.industry_eligible_members([_leak_m], {"E12345": _dup_rows}, _ASOF)
+check("PR73 同日重複：12-08 尾筆無效 → 該日排除（不得用 12-05 或 110 冒充）", _e == [], f"{_e}")
+_dup2_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", 0.0), _kr_d("2026-12-08", 110.0)]
+_e = _cymod.industry_eligible_members([_leak_m], {"E12345": _dup2_rows}, _ASOF)
+check("PR73 同日重複：12-08 尾筆有效 → 採用 110（納入）", _e == ["E12345"], f"{_e}")
+
+# 案 7/8：正式資料實況——32 產業 n_* 與真正參與平均數一致＋過期資料不參與
+_inddoc = json.load(open('data/industry.json', encoding='utf-8'))
+_asof_real = stocks_doc.get('meta', {}).get('as_of')
+_series_real = _cimod.load_series()
+_n_bad, _recheck_bad = [], []
+for _ind in _inddoc['industry']:
+    _members = [s for s in _ret if s.get('ind') == _ind['nm']]
+    _elig_real = set(_cymod.industry_eligible_members(_members, _series_real, _asof_real))
+    # n_5d 必須等於 eligible 中 5D 可算的檔數（獨立重算）
+    _n5 = sum(1 for sym in _elig_real if _cimod.calc_chg_td(_series_real.get(sym) or [], 5) is not None)
+    if _n5 != _ind.get('n_5d'):
+        _n_bad.append((_ind['nm'], _ind.get('n_5d'), _n5))
+    # 平均值獨立重算：chg_5d 必須等於 eligible 檔 5D 的等欄平均
+    if _ind.get('chg_5d') is not None and _elig_real:
+        _vals = [v for v in (_cimod.calc_chg_td(_series_real.get(sym) or [], 5) for sym in _elig_real) if v is not None]
+        if _vals and abs(_ind['chg_5d'] - round(statistics.mean(_vals), 2)) > 0.011:
+            _recheck_bad.append((_ind['nm'], _ind['chg_5d'], round(statistics.mean(_vals), 2)))
+check("PR73 n_* 一致性：32 產業 n_5d＝eligible∩5D 可算檔數（獨立重算）", not _n_bad, f"不符 {_n_bad[:4]}")
+check("PR73 平均重算：32 產業 chg_5d＝eligible 檔 5D 等欄平均（可獨立重現）", not _recheck_bad, f"不符 {_recheck_bad[:4]}")
+check("PR73 樣本上限：全產業 n_5d ≤ cnt（不超過成分股總數）",
+      all(_ind.get('n_5d', 0) <= _ind['cnt'] for _ind in _inddoc['industry']))
+# 2431（過期行情）與 6655/1725（price=null）不得進任何 n_* 樣本
+_leak = []
+for _ind in _inddoc['industry']:
+    _members = [s for s in _ret if s.get('ind') == _ind['nm']]
+    _elig_real = set(_cymod.industry_eligible_members(_members, _series_real, _asof_real))
+    for _sym in ("2431", "6655", "1725"):
+        if _sym in _elig_real:
+            _leak.append((_ind['nm'], _sym))
+check("PR73 過期行情不參與：2431（kline 12-02）/6655/1725（price=null）全排除", not _leak, f"漏網 {_leak}")
+
+# 單一來源（Ivan Phase 2 修正要求）：CHG_TD_PERIODS 由 TRADING_DAY_PERIODS 產生，不重複維護數字
+check("PR73 單一來源：CHG_TD_PERIODS 由 compute_periods.TRADING_DAY_PERIODS 產生（無硬編碼筆數）",
+      'CHG_TD_PERIODS = {_CHG_TD_FIELD[_l]: cp.TRADING_DAY_PERIODS[_l] for _l in _CHG_TD_LABELS}' in _ci)
+check("PR73 範圍控制：5Y/10Y 不寫入正式 stocks.json（_CHG_TD_LABELS 未含）",
+      '"5Y"' not in _ci.split("_CHG_TD_LABELS = ")[1].split(")")[0] + ")" and not any(s.get("chg_5y") is not None for s in S))
+check("PR73 映射一致：CHG_TD_PERIODS 值與共用模組完全相同（5D=5/20D=20/60D=60/120D=120/180D=180/1Y=250/3Y=750）",
+      _cimod.CHG_TD_PERIODS == {"chg_5d": 5, "chg_20d": 20, "chg_60d": 60, "chg_120d": 120,
+                                "chg_180d": 180, "chg_1y": 250, "chg_3y": 750})
 
 # 輸出
 w = max(len(n) for n, _, _ in results)

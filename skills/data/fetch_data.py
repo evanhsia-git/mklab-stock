@@ -36,6 +36,7 @@ import urllib.error
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
+import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（indices chg_20d 語意）
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
 os.makedirs(OUT, exist_ok=True)
@@ -1244,23 +1245,18 @@ def run_weekly():
 
 # ===== 指數模式 =====
 def calc_chg_20d(closes):
-    """20 個交易日漲跌幅（%）：以最近第 21 筆有效收盤為基準。
+    """20 個交易日漲跌幅（%）：以含最新在內的第 20 筆有效收盤為基準。
 
-    規則（2026-12-09 PR #67 第二輪定案，正式計算邏輯——fetch_one 與測試都呼叫本函式）：
-    - closes：任意序列，最新在最後；允許含 None/NaN（本函式自行排除，不做插補、不補 0）
-    - 有效筆數 < 21 → None（窗口不足，非錯誤——與「來源失敗」回 None 同形，由呼叫端區分）
-    - 基準（第 21 筆有效收盤）為 0 → None（除零保護）
-    - 不得使用日曆日、不得用前次殘留值冒充
+    Phase 2（2026-12-09 Ivan 定案）：委派 compute_periods.calc_chg_td_closes——
+    全站單一語意（chg_N% = 最新有效收盤 ÷ 含最新在內的第 N 筆有效收盤 − 1；
+    PR #67 的「第 21 筆基準」語意自此退役，與個股/產業 chg_20d 完全一致）。
+    - closes：任意序列，最新在最後；允許含 None/NaN/Infinity（共用模組自行排除，不做插補、不補 0）
+    - 有效筆數 < 20 → None（窗口不足，非錯誤——與「來源失敗」回 None 同形，由呼叫端區分）
+    - 基準（第 20 筆有效收盤）為 0 → 不可能（有效性規則排除 <=0）；<=0 值不佔筆數
     """
     if closes is None:
         return None
-    valid = [float(c) for c in closes if c is not None and c == c]
-    if len(valid) < 21:
-        return None
-    base = valid[-21]
-    if not base:
-        return None
-    return round((valid[-1] - base) / base * 100, 2)
+    return _cp.calc_chg_td_closes(closes, 20)
 
 
 def run_indices():

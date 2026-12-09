@@ -31,40 +31,47 @@ FETCH = os.path.join(ROOT, "skills", "data", "fetch_data.py")
 
 
 class CalcChg20dOfficialTests(unittest.TestCase):
-    """直接驗證正式計算函式 fetch_data.calc_chg_20d（fetch_one 呼叫的同一個函式）。"""
+    """直接驗證正式計算函式 fetch_data.calc_chg_20d（fetch_one 呼叫的同一個函式）。
 
-    def test_01_20_valid_closes_returns_none(self):
-        # 20 筆有效收盤（1mo 窗口在含假日市場的典型長度）→ None
-        self.assertIsNone(fetch_data.calc_chg_20d([100.0 + i for i in range(20)]))
+    Phase 2（2026-12-09 Ivan 定案）：語意切換為 compute_periods.calc_chg_td_closes——
+    基準=含最新在內的第 20 筆有效收盤（不再是第 21 筆）；<=0/NaN/Infinity 不佔有效筆數。"""
 
-    def test_02_21_valid_closes_calculated(self):
-        # 21 筆→有值：close=120，基準=closes[-21]=100 → +20.0%
+    def test_01_19_valid_closes_returns_none(self):
+        # 19 筆有效收盤 < 20 → None（窗口不足，不得用 19 筆冒充）
+        self.assertIsNone(fetch_data.calc_chg_20d([100.0 + i for i in range(19)]))
+
+    def test_02_20_valid_closes_calculated(self):
+        # 20 筆→有值（新語意）：基準=含最新在內的第 20 筆=closes[-20]=100，latest=119 → +19.0%
+        self.assertEqual(fetch_data.calc_chg_20d([100.0 + i for i in range(20)]), 19.0)
+
+    def test_03_21_valid_closes_calculated(self):
+        # 21 筆→有值：基準=closes[-20]=100（第 2 筆），latest=120 → +20.0%
         self.assertEqual(fetch_data.calc_chg_20d([100.0] * 20 + [120.0]), 20.0)
 
-    def test_03_22_valid_closes_uses_index_minus21(self):
-        # 22 筆→基準為第 -21 筆（index 1）＝100（首筆 50 在 -22 位置）→ (110-100)/100 = +10.0%
+    def test_04_22_valid_closes_uses_index_minus20(self):
+        # 22 筆→基準為第 -20 筆（index 2）＝100（首筆 50 在 -22 位置）→ (110-100)/100 = +10.0%
         self.assertEqual(fetch_data.calc_chg_20d([50.0] + [100.0] * 20 + [110.0]), 10.0)
 
-    def test_04_63_valid_closes_calculated(self):
-        # 63 筆（3mo 窗口典型長度）→ 仍以第 -21 筆為基準
+    def test_05_63_valid_closes_calculated(self):
+        # 63 筆（3mo 窗口典型長度）→ 基準=第 -20 筆（90 段末位附近）＝90
         closes = [100.0] * 42 + [90.0] * 20 + [110.0]
         self.assertEqual(fetch_data.calc_chg_20d(closes), round((110.0 - 90.0) / 90.0 * 100, 2))
 
-    def test_05_zero_base_returns_none(self):
-        # 基準收盤價為 0 → None（除零保護，不得產生 inf/巨大值）
+    def test_06_zero_base_excluded(self):
+        # 基準收盤價為 0 → 0 不佔有效筆數（有效性規則排除 <=0）——有效序列只剩 1 筆 <20 → None
         self.assertIsNone(fetch_data.calc_chg_20d([0.0] * 20 + [110.0]))
 
-    def test_06_nan_and_none_excluded(self):
+    def test_07_nan_and_none_excluded(self):
         # 有 NaN/None 夾雜 → 排除後以有效序列計算
         closes = [50.0] + [None] * 5 + [float("nan")] + [100.0] * 20 + [110.0]
-        # 有效序列＝50 + 100*20 + 110＝22 筆 → 基準為第 -21 筆有效值＝100
+        # 有效序列＝50 + 100*20 + 110＝22 筆 → 基準為第 -20 筆有效值＝100
         self.assertEqual(fetch_data.calc_chg_20d(closes), 10.0)
 
-    def test_07_none_or_empty_input_returns_none(self):
+    def test_08_none_or_empty_input_returns_none(self):
         self.assertIsNone(fetch_data.calc_chg_20d(None))
         self.assertIsNone(fetch_data.calc_chg_20d([]))
 
-    def test_08_no_zero_filling(self):
+    def test_09_no_zero_filling(self):
         # 不得把缺失值填成 0：NaN 在序列開頭時被跳過，基準是第一筆有效值（若誤填 0 基準會變 0→None）
         closes = [float("nan")] + [100.0] * 20 + [110.0]
         self.assertEqual(fetch_data.calc_chg_20d(closes), 10.0)
@@ -208,19 +215,20 @@ class FetchOneMockTests(unittest.TestCase):
         self.assertIsNone(m["chg_20d"])
 
     def test_05_insufficient_bars_graceful_degradation(self):
-        # 來源成功但有效資料不足 21 筆：close/chg_pct 有值、chg_20d=None——不得補 0、不得殘留舊值
+        # 來源成功但有效資料不足 20 筆（Phase 2 語意：需含最新在內的 20 筆）：
+        # close/chg_pct 有值、chg_20d=None——不得補 0、不得殘留舊值
         class T:
             def __init__(self, sym):
                 self.sym = sym
 
             def history(self, period=None, interval=None):
-                return _mk_hist([100.0 + i for i in range(20)])
+                return _mk_hist([100.0 + i for i in range(19)])
 
         out, _ = self._run(T)
         row = next(r for r in out["indices"] if r["yf"] == "^N225")
-        self.assertEqual(row["close"], 119.0)
-        self.assertEqual(row["chg_pct"], round((119.0 - 118.0) / 118.0 * 100, 2))
-        self.assertIsNone(row["chg_20d"], "窗口不足 21 個交易日時 chg_20d 必須為 None")
+        self.assertEqual(row["close"], 118.0)
+        self.assertEqual(row["chg_pct"], round((118.0 - 117.0) / 117.0 * 100, 2))
+        self.assertIsNone(row["chg_20d"], "有效筆數不足 20（Phase 2 語意）時 chg_20d 必須為 None")
 
     def test_06_macro_success_branch_carries_chg_20d(self):
         # macro 成功分支結構：chg_20d 由 rec 帶入

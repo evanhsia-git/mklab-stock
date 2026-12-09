@@ -23,6 +23,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import corporate_actions as ca  # noqa: E402
+import compute_periods as cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（語意/有效性規則）
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HISTORY_DIR = os.path.join(ROOT, "data", "history")
@@ -187,39 +188,41 @@ def calc_chg_1y(rows):
 
 # chg_2y/chg_3y：2026-12-09（Ivan 需求「計算到 3 年」）——B 尾債券 ETF 經 yfinance 歷史
 # 回補（data/etf-price-history-bfill.json 非官方備援，合併進 data/kline/）後已有 3 年序列；
-# 一般標的 history（2025-08 起）滿 2/3 年後自然有值。chg_2y 前端暫不開放、chg_3y 待前端接。
-CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_1y": 365, "chg_2y": 730, "chg_3y": 1095}
+# 一般標的 history（2025-08 起）滿 2/3 年後自然有值。
+# Phase 2（2026-12-09 Ivan 定案）：chg_1y/chg_3y 自日曆天（365/1095）移至交易日口徑
+# （250/750 筆有效收盤）——CHG_PERIODS 僅剩既有日曆天欄位（chg_1m/3m/6m/2y，美股等依賴方未遷移）。
+CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_2y": 730}
 
-# 交易日口徑漲跌（2026-12-09 Ivan：industry 成分股表格 5D/20D/60D/180D）——
-# 與 indices chg_20d 同口徑：回看 N 筆有效收盤，基準=第 -(N+1) 筆有效收盤（PR #67 calc_chg_20d 語意）。
-# 與上方 CHG_PERIODS（日曆天）並存：1Y/3Y 前端標籤沿用日曆天口徑（chg_1y/chg_3y）。
-CHG_TD_PERIODS = {"chg_5d": 5, "chg_20d": 20, "chg_60d": 60, "chg_180d": 180}
+# 交易日口徑（Phase 2 單一來源＝compute_periods.TRADING_DAY_PERIODS，全站統一）——
+# 以有效收盤筆數計，跨市場連續假期／停牌自動回溯（None 不佔筆數）。
+# 語意（Phase 1 定案）：chg_N% = (最新有效收盤 ÷ 含最新在內的第 N 筆有效收盤 − 1)×100
+# ——基準=第 N 筆，不是第 N+1 筆（PR #67 的 -(N+1) 語意自此退役，全站重算）。
+# 5D 一週、20D 一月、60D 三月、120D 半年、180D 九個月、5Y/10Y 定義見共用模組（資料累積後自動有值）。
+# Phase 2 修正（Ivan）：筆數不再手動複製——由共用模組 TRADING_DAY_PERIODS 產生映射；
+# _CHG_TD_LABELS 明確圈定本階段正式寫入 stocks.json 的期間範圍（5Y/10Y 僅在共用模組
+# 定義、待資料累積，不得提前寫入正式 JSON）。
+_CHG_TD_LABELS = ("5D", "20D", "60D", "120D", "180D", "1Y", "3Y")
+_CHG_TD_FIELD = {"5D": "chg_5d", "20D": "chg_20d", "60D": "chg_60d", "120D": "chg_120d",
+                 "180D": "chg_180d", "1Y": "chg_1y", "3Y": "chg_3y"}
+CHG_TD_PERIODS = {_CHG_TD_FIELD[_l]: cp.TRADING_DAY_PERIODS[_l] for _l in _CHG_TD_LABELS}
 
 
 def calc_chg_td(rows, n):
-    """交易日口徑區間漲跌幅（%）：最新收盤 vs 第 -(n+1) 筆有效收盤。
-    rows 為 (date, open, high, low, close)，已依日期由舊到新排序。
-    有效收盤不足 n+1 筆或基準為 0 → None（不推測、不補 0、不用日曆日湊數）。"""
-    closes = [r[4] for r in rows if r[4] is not None]
-    if len(closes) < n + 1:
-        return None
-    base = closes[-(n + 1)]
-    if base == 0:
-        return None
-    return round((closes[-1] - base) / base * 100, 2)
+    """交易日口徑區間漲跌幅（%）：最新有效收盤 vs 含最新在內的第 n 筆有效收盤。
+
+    Phase 2（2026-12-09 Ivan 定案）：本函式為 compute_periods.calc_chg_td 的轉接——
+    單一來源語意（基準=第 n 筆含最新，非第 n+1 筆；跨市場連假/停牌 None 不佔筆數；
+    排除 NaN/Infinity/<=0、重複日期去重、防禦性排序）。
+    有效筆數不足 n 筆 → None（不推測、不補 0、不用日曆日湊數）。"""
+    return cp.calc_chg_td(rows, n)
 
 
 def calc_ytd(rows):
-    """年初至今漲跌幅（%）：最新收盤 vs 同年內第一筆有效收盤（1/1 後首個交易日）。
-    序列不含今年資料（異常）或基準為 0 → None。"""
-    valid = [(r[0], r[4]) for r in rows if r[4] is not None]
-    if not valid:
-        return None
-    year = valid[-1][0][:4]
-    base = next((c for d, c in valid if d.startswith(year)), None)
-    if base is None or base == 0:
-        return None
-    return round((valid[-1][1] - base) / base * 100, 2)
+    """年初至今漲跌幅（%）：最新收盤 vs 當年內第一筆有效收盤（1/1 後首個交易日）。
+
+    Phase 2：委派 compute_periods.calc_ytd（單一來源）——語意不變（當年首筆
+    有效收盤為基準；序列不含今年資料或基準無效 → None）。"""
+    return cp.calc_ytd(rows)
 
 
 def calc_pos52(rows):
