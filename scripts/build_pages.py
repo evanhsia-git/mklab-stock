@@ -13,7 +13,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = Path(os.environ.get("PAGES_OUTPUT_DIR", ROOT / "_site")).resolve()
+OUTPUT = Path(os.environ.get("PAGES_OUTPUT_DIR", ROOT.parent / (ROOT.name + "-pages-site"))).resolve()
 ITERATIONS = 600_000
 SALT_BYTES = 16
 KEY_BYTES = 32
