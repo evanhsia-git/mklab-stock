@@ -61,7 +61,7 @@ def main() -> None:
     (OUTPUT / ".nojekyll").touch()
 
     html = (OUTPUT / "mklab-stock-status.html").read_text(encoding="utf-8")
-    if re.search(r"\\bconst\\s+ADMIN_PASSWORD\\s*=", html):
+    if re.search(r"\bconst\s+ADMIN_PASSWORD\s*=", html):
         raise SystemExit("Build output unexpectedly contains a hard-coded ADMIN_PASSWORD.")
     if "assets/admin-auth.json" not in html:
         raise SystemExit("Status page does not load the generated verifier.")
