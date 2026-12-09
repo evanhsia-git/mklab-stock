@@ -176,7 +176,7 @@ def calc_chg(rows, days):
     return round((rows[-1][4] - base) / base * 100, 2)
 
 
-# 報酬期間（日曆天）：1 月 30、3 月 91、6 月 182、1 年 365、2 年 730
+# 報酬期間（日曆天）：1 月 30、3 月 91、6 月 182、1 年 365、2 年 730、3 年 1095
 def calc_chg_1m(rows):
     return calc_chg(rows, 30)
 
@@ -185,8 +185,10 @@ def calc_chg_1y(rows):
     return calc_chg(rows, 365)
 
 
-# chg_2y 已預先計算但前端暫不開放：history 目前只有約 14 個月，大部分標的為 null；累積滿 2 年後自然有值
-CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_1y": 365, "chg_2y": 730}
+# chg_2y/chg_3y：2026-12-09（Ivan 需求「計算到 3 年」）——B 尾債券 ETF 經 yfinance 歷史
+# 回補（data/etf-price-history-bfill.json 非官方備援，合併進 data/kline/）後已有 3 年序列；
+# 一般標的 history（2025-08 起）滿 2/3 年後自然有值。chg_2y 前端暫不開放、chg_3y 待前端接。
+CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_1y": 365, "chg_2y": 730, "chg_3y": 1095}
 
 
 def calc_pos52(rows):
