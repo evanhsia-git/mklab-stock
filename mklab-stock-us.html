@@ -78,6 +78,7 @@ let usStockTable = null;
           price: r.price,
           chg: r.chg,
           chg_1m: chg_1m,
+          chg_ytd: r.chg_ytd ?? null,
           chg_1y: chg_1y,
           pos52w_level: pos52w_level,
           pe: r.pe,
@@ -90,7 +91,7 @@ let usStockTable = null;
         };
       });
       usStockTable = MKLAB.DataTable('usStockTable', {
-        cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_1y', 'pos52', 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
+        cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_ytd', 'chg_1y', 'pos52', 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
         rows: extendedStocks, pageSize: 10, pagerId: 'usStockPager',
         defaultSort: 'cap_fmt', fieldMap: { cap_fmt: 'market_cap' },
       });
