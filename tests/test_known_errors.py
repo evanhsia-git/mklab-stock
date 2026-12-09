@@ -366,8 +366,8 @@ check("meta：count 必須等於實際檔數", _meta_now.get('count') == len(S),
 check("meta：sources 加總必須等於 count",
       sum((_meta_now.get('sources') or {}).values()) == len(S),
       f"sources={_meta_now.get('sources')}")
-check("報酬欄位：1/3/6 月、1 年與 2 年（預寫、未開放）漲跌幅皆由同一個 calc_chg 計算（CHG_PERIODS）",
-      'CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_1y": 365, "chg_2y": 730}' in _ci)
+check("報酬欄位：1/3/6 月、1 年、2 年（預寫、未開放）與 3 年（2026-12-09 B 尾回補擴充）漲跌幅皆由同一個 calc_chg 計算（CHG_PERIODS）",
+      'CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_1y": 365, "chg_2y": 730, "chg_3y": 1095}' in _ci)
 _ret = [s for s in S if s.get('security_type') == 'stock']
 for _k in ('chg_1m', 'chg_3m', 'chg_6m', 'chg_1y'):
     _n = sum(1 for s in _ret if s.get(_k) is not None)
