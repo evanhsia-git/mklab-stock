@@ -139,9 +139,9 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
   const e=find('tw-snapshot-etf-coverage'),hold=find('tw-etf-holdings'),nav=find('tw-etf-nav');
   $('etfHistoryCoverage').textContent=e?pctText(e.avg_etf_coverage_pct):'—';
   $('etfHoldingsCoverage').textContent=hold?pctText(hold.coverage_pct):'—';
-  $('etfHoldingsDetail').textContent=hold?fmt(hold.actual_count)+' / '+fmt(hold.expected_count)+' 筆稽核母體資料':'稽核資料未提供';
+  $('etfHoldingsDetail').textContent=hold?fmt(hold.valid_count)+' / '+fmt(hold.expected_count)+' 檔有效持股資料 · 缺 '+fmt(hold.missing_count)+' 檔':'稽核資料未提供';
   $('etfNavCoverage').textContent=nav?pctText(nav.coverage_pct):'—';
-  const funds=Object.values(feeDoc?.funds||{}),denom=370||funds.length;
+  const funds=Object.values(feeDoc?.funds||{}),denom=find('tw-etf-meta')?.expected_count||funds.length;
   const mg=funds.filter(x=>x.management_fee?.verification_status==='verified').length;
   const cu=funds.filter(x=>x.custody_fee?.verification_status==='verified').length;
   const both=funds.filter(x=>x.management_fee?.verification_status==='verified'&&x.custody_fee?.verification_status==='verified').length;
@@ -170,6 +170,7 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
     ['us-etf-daily','data/us/us-etfs.json',null],
     ['tw-etf-meta','data/etf-meta.json',null],
     ['tw-etf-holdings','data/etf-holdings.json',null],
+    ['tw-etf-holdings-history','data/etf-holdings-history/2026-12.tsv',null],
     ['tw-etf-fees','data/tw-etf-fees.json',null],
     ['global-history','data/global-history-2026/global-history-2026-12.json',null],
     ['US history','data/us-history-2026/us-history-2026-12.json',null]
