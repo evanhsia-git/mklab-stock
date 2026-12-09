@@ -62,12 +62,16 @@ def _parse_date(s):
 
 
 def _valid_closes(rows):
-    """輸入 rows → 依日期由舊到新排序、去重後的 [(date, close)] 有效序列。
+    """輸入 rows → 依日期由舊到新排序、同日去重後的 [(date, close)] 有效序列。
 
     有效性規則（Phase 1 正式定義）：
-      - 日期格式有效（YYYYMMDD 可解析）
-      - 日期不重複（重複時取後出現者——同一日不應有兩筆，防禦性處理）
+      - 日期格式有效（YYYYMMDD 或 YYYY-MM-DD 可解析；無效日期筆無法歸屬日期，跳過）
       - 收盤價非 None / NaN、為有限數值且 > 0
+    同日重複規則（Phase 2 補強，2026-12-09 Ivan 定案）：
+      - 同一日期以**輸入序列中最後出現的紀錄**為準
+      - 最後出現的紀錄收盤無效（0/None/NaN/Infinity）→ 該日期**整個排除**，
+        不得回退使用前一筆有效收盤（避免無效當日資料讓舊收盤冒充當日）
+      - 最後出現的紀錄有效 → 使用該筆
     不使用假資料、不插補、不補 0。
     """
     seen = {}
@@ -82,11 +86,12 @@ def _valid_closes(rows):
         try:
             c = float(close)
         except (TypeError, ValueError):
-            continue
-        if c != c or c in (float("inf"), float("-inf")) or c <= 0:
-            continue  # NaN / Infinity / 非正數 → 無效
-        seen[d] = c  # 同日重複取後者（防禦）
-    return sorted(seen.items())
+            c = None
+        if c is None or c != c or c in (float("inf"), float("-inf")) or c <= 0:
+            seen[d] = None  # 無效紀錄也佔位——同日最後出現無效＝該日排除（不回退）
+        else:
+            seen[d] = c  # 同日取最後出現的有效紀錄
+    return sorted((d, c) for d, c in seen.items() if c is not None)
 
 
 def _valid_closes_only(closes):

@@ -2177,6 +2177,14 @@ _d, _c = cp.latest_valid_close(_leak_rows)
 check("PR73 共用介面：cp.latest_valid_close 回傳最新『有效』收盤（跳過無效尾筆）",
       str(_d) == "2026-12-05" and _c == 100.0, f"{_d} {_c}")
 
+# 同日重複（_valid_closes 補強語意）：最後出現無效＝該日排除——不得以舊收盤冒充當日
+_dup_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", 110.0), _kr_d("2026-12-08", 0.0)]
+_e = _cymod.industry_eligible_members([_leak_m], {"E12345": _dup_rows}, _ASOF)
+check("PR73 同日重複：12-08 尾筆無效 → 該日排除（不得用 12-05 或 110 冒充）", _e == [], f"{_e}")
+_dup2_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", 0.0), _kr_d("2026-12-08", 110.0)]
+_e = _cymod.industry_eligible_members([_leak_m], {"E12345": _dup2_rows}, _ASOF)
+check("PR73 同日重複：12-08 尾筆有效 → 採用 110（納入）", _e == ["E12345"], f"{_e}")
+
 # 案 7/8：正式資料實況——32 產業 n_* 與真正參與平均數一致＋過期資料不參與
 _inddoc = json.load(open('data/industry.json', encoding='utf-8'))
 _asof_real = stocks_doc.get('meta', {}).get('as_of')
