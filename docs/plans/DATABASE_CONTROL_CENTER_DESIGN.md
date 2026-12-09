@@ -6,7 +6,7 @@
 
 ## 目標
 
-新增獨立的 `mklab-stock-admin.html`，作為 Database Control Center。視覺參考 Crible Status 與使用者提供的卡片式健康度／容量分布面板。
+新增獨立的 `mklab-stock-status.html`，作為 Database Control Center。視覺參考 Crible Status 與使用者提供的卡片式健康度／容量分布面板。
 
 ## 已確認可用資料
 
@@ -42,7 +42,7 @@
 
 ## 單頁公開面板與管理員下載區（已由使用者確認方案 A）
 
-採用單一 `mklab-stock-admin.html`，不拆成兩個網頁：
+採用單一 `mklab-stock-status.html`，不拆成兩個網頁：
 
 ### 公開區
 - 所有人可瀏覽資料庫摘要、台股／美股個股與 ETF 檔數及資料日期。
