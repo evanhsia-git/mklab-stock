@@ -796,6 +796,8 @@ def run(json_path=None):
             # 2026-11-25 美股擴充（個股 30→600、ETF 30→120）：新增預算
             ("data/us/us-stocks.json", 500, 800),
             ("data/us/us-etfs.json", 150, 250),
+            # 2026-12-09 B 尾債券 ETF 歷史回補（yfinance 非官方備援，102 檔×3 年日線）
+            ("data/etf-price-history-bfill.json", 3400, 4500),
         ]
         for _rel, _warn, _err in _BUDGETS:
             _fp = os.path.join(ROOT, _rel)

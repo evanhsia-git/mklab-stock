@@ -58,12 +58,17 @@ class CompareEtfBTests(unittest.TestCase):
     def _compare(self, nm, ns):
         return cb.compare(self.old_meta, self.old_stocks, self.old_nav, self.old_h, nm, ns, self.ssot)
 
-    def test_01_real_370_vs_draft(self):
+    def test_01_real_population_vs_draft(self):
+        # 2026-12-09 動態化：原硬編碼 370 在母體變動（新上市/下市/收錄）時失效
+        #（實證：00421A/00422A/009830 收錄後 etf-meta 373 檔，測試紅燈）。
+        # 斷言本質是「真實母體與自產 draft 數量一致」——expected 改讀 etf-meta 實際數。
+        expected = len(self.old_meta.get("etfs") or self.old_meta.get("funds") or [])
+        self.assertGreater(expected, 0, "etf-meta 母體不得為空")
         nm = json.load(open(self.nm_path, encoding="utf-8"))
         ns = json.load(open(self.ns_path, encoding="utf-8"))
         diffs, nc, stats = self._compare(nm, ns)
-        self.assertEqual(stats["old"], 370)
-        self.assertEqual(stats["new"], 370)
+        self.assertEqual(stats["old"], expected)
+        self.assertEqual(stats["new"], expected)
         self.assertEqual([d for d in diffs if d.startswith(("代碼缺漏", "代碼多出", "status", "重複"))], [])
         self.assertEqual([d for d in diffs if "identification" in d], [])
         self.assertEqual([d for d in diffs if "SSOT" in d or "經理費" in d or "保管費" in d], [], diffs[:5])

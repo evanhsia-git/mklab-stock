@@ -72,6 +72,8 @@ jobs:
         run: |
           python3 tests/test_tw_etf_b_schema.py
           python3 tests/test_phase_a2_contracts.py
+      - name: Phase A1 compare 工具契約測試（2026-12-09 納入：原為 CI 盲點）
+        run: python3 tests/test_phase_a1_tools.py
       - name: ETF 持股來源解析與持股單位/估值測試
         run: |
           python3 tests/test_etf_holdings_active.py
