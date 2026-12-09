@@ -32,18 +32,32 @@ def main() -> None:
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir(parents=True)
 
-    ignored = shutil.ignore_patterns(
-        ".git", ".github", ".venv", "venv", "__pycache__", "_site",
-        ".pytest_cache", ".mypy_cache", "*.pyc",
-    )
+    # Publish only the static website payload. Never copy repository tooling,
+    # tests, plans, or CI configuration into the public Pages artifact.
     for item in ROOT.iterdir():
-        if item.name in {".git", ".github", ".venv", "venv", "__pycache__", "_site"}:
-            continue
-        target = OUTPUT / item.name
-        if item.is_dir():
-            shutil.copytree(item, target, ignore=ignored)
-        elif item.is_file():
-            shutil.copy2(item, target)
+        if item.is_file() and item.suffix.lower() == ".html":
+            shutil.copy2(item, OUTPUT / item.name)
+        elif item.is_dir() and item.name in {"assets", "data", "vendor"}:
+            shutil.copytree(item, OUTPUT / item.name, ignore=shutil.ignore_patterns(
+                "__pycache__", "*.pyc", ".DS_Store"
+            ))
+        elif item.is_file() and item.name in {"rss.xml", "robots.txt", "sitemap.xml", "CNAME"}:
+            shutil.copy2(item, OUTPUT / item.name)
+
+    required = (
+        OUTPUT / "index.html",
+        OUTPUT / "mklab-stock-status.html",
+        OUTPUT / "assets" / "css" / "mklab-theme.css",
+        OUTPUT / "assets" / "js" / "mklab-core.js",
+        OUTPUT / "data" / "stocks.json",
+    )
+    missing = [str(path.relative_to(OUTPUT)) for path in required if not path.is_file()]
+    if missing:
+        raise SystemExit("Pages website payload is incomplete: " + ", ".join(missing))
+    forbidden = ("scripts", "skills", "tests", "docs", ".github")
+    leaked = [name for name in forbidden if (OUTPUT / name).exists()]
+    if leaked:
+        raise SystemExit("Non-website repository content found in Pages output: " + ", ".join(leaked))
 
     salt = secrets.token_bytes(SALT_BYTES)
     verifier = hashlib.pbkdf2_hmac(
