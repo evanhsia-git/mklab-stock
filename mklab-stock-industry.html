@@ -241,9 +241,11 @@
     document.getElementById('detailWrap').style.display = 'block';
     if (!detailTable) {
       detailTable = MKLAB.DataTable('indDetailTable', {
-        cols: ['sym', 'name', 'price', 'chg', 'pe', 'pb', 'roe', 'cap'],
+        // 2026-12-09（Ivan）：欄位重排＋漲跌家族——1D/5D/20D/60D/180D 為交易日口徑、
+        // YTD 為年初至今、1Y/3Y 為日曆天（詳 mklab-core.js COLUMNS 註解）；資料不足顯示 '-'。
+        cols: ['sym', 'name', 'price', 'chg1d', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_180d', 'ytd', 'chg_1y', 'chg_3y', 'pe', 'pb', 'roe', 'cap'],
         rows: real, pageSize: 10, pagerId: 'indDetailPager',
-        defaultSort: 'chg',
+        defaultSort: 'chg1d',
         fieldMap: { cap: 'market_cap' },
       });
     } else {

@@ -190,6 +190,37 @@ def calc_chg_1y(rows):
 # 一般標的 history（2025-08 起）滿 2/3 年後自然有值。chg_2y 前端暫不開放、chg_3y 待前端接。
 CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_1y": 365, "chg_2y": 730, "chg_3y": 1095}
 
+# 交易日口徑漲跌（2026-12-09 Ivan：industry 成分股表格 5D/20D/60D/180D）——
+# 與 indices chg_20d 同口徑：回看 N 筆有效收盤，基準=第 -(N+1) 筆有效收盤（PR #67 calc_chg_20d 語意）。
+# 與上方 CHG_PERIODS（日曆天）並存：1Y/3Y 前端標籤沿用日曆天口徑（chg_1y/chg_3y）。
+CHG_TD_PERIODS = {"chg_5d": 5, "chg_20d": 20, "chg_60d": 60, "chg_180d": 180}
+
+
+def calc_chg_td(rows, n):
+    """交易日口徑區間漲跌幅（%）：最新收盤 vs 第 -(n+1) 筆有效收盤。
+    rows 為 (date, open, high, low, close)，已依日期由舊到新排序。
+    有效收盤不足 n+1 筆或基準為 0 → None（不推測、不補 0、不用日曆日湊數）。"""
+    closes = [r[4] for r in rows if r[4] is not None]
+    if len(closes) < n + 1:
+        return None
+    base = closes[-(n + 1)]
+    if base == 0:
+        return None
+    return round((closes[-1] - base) / base * 100, 2)
+
+
+def calc_ytd(rows):
+    """年初至今漲跌幅（%）：最新收盤 vs 同年內第一筆有效收盤（1/1 後首個交易日）。
+    序列不含今年資料（異常）或基準為 0 → None。"""
+    valid = [(r[0], r[4]) for r in rows if r[4] is not None]
+    if not valid:
+        return None
+    year = valid[-1][0][:4]
+    base = next((c for d, c in valid if d.startswith(year)), None)
+    if base is None or base == 0:
+        return None
+    return round((valid[-1][1] - base) / base * 100, 2)
+
 
 def calc_pos52(rows):
     """52 週位階：以最近約一年的收盤價算最高/最低，將目前收盤落在 5 個等寬區間之一（1~5）。
@@ -257,6 +288,9 @@ def main():
             row["kd_k"] = row["kd_d"] = None
             for _k in CHG_PERIODS:
                 row[_k] = None
+            for _k in CHG_TD_PERIODS:
+                row[_k] = None
+            row["ytd"] = None
             row.update({"pos52w_level": None})
             continue
 
@@ -266,6 +300,9 @@ def main():
 
         for _k, _d in CHG_PERIODS.items():
             row[_k] = calc_chg(rows, _d)
+        for _k, _n in CHG_TD_PERIODS.items():
+            row[_k] = calc_chg_td(rows, _n)
+        row["ytd"] = calc_ytd(rows)
         row.update(calc_pos52(rows))
         row["ma5"] = sma(closes, 5)
         row["ma10"] = sma(closes, 10)
