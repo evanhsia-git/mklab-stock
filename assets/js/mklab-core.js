@@ -452,7 +452,7 @@
     h += '<h4>說明</h4>';
     h += `<div class="row"><a href="${c.help.doc}">功能說明（使用/資料源/評分標準）↗</a></div>`;
     h += `<div class="row"><a href="${c.help.log}">開發日誌 ↗</a></div>`;
-    h += '<div class="row"><a href="mklab-stock-status.html" onclick="MKLAB.Drawer.close()">資料庫管理中心 ↗</a></div>';
+    h += '<div class="row"><a href="mklab-stock-status.html">資料庫管理中心 ↗</a></div>';
     h += `<div class="row"><a href="${c.help.readme}" target="_blank" rel="noopener">GitHub README ↗</a></div>`;
     h += '<h4>System</h4>';
     const s = c.system;
