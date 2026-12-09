@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="MKLAB-STOCK Database Control Center — 資料庫健康、品質、更新與下載狀態">
+<title>資料庫管理中心｜MKLAB-STOCK</title>
+<base id="appBase" href="/mklab-stock/">
+<script>if(location.hostname==="localhost"||location.hostname==="127.0.0.1"){document.getElementById("appBase").href="./";}</script>
+<link rel="stylesheet" href="assets/css/mklab-theme.css">
+<style>
+
+*{box-sizing:border-box}body{margin:0;background:var(--bg,#0d1119);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}.brand{font-size:13px;color:var(--muted);letter-spacing:.08em}.title{font-size:clamp(25px,4vw,36px);font-weight:750;margin:4px 0}.sub{color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--border);border-radius:10px;padding:9px 13px;background:var(--surface);color:inherit;text-decoration:none;cursor:pointer;font:inherit}.btn:hover{border-color:#6b91c7}.btn:disabled{opacity:.38;cursor:not-allowed}
+.status{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:12px 15px;background:var(--surface);margin:18px 0}.dot{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:none}.dot.good{background:var(--down)}.dot.bad{background:var(--up)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:17px;min-width:0}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:clamp(25px,3vw,34px);font-weight:750;letter-spacing:-.03em;margin:5px 0}.metric-note{font-size:12px;color:var(--muted)}.metric-extra{margin-top:9px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.7}.metric-extra b{color:var(--ink)}.process-item{padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.process-item:last-child{border:0}.process-item small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.process-item code{font-size:11px;color:var(--ink);background:var(--bg);padding:1px 4px;border-radius:4px}.update-detail{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.6;overflow-wrap:anywhere}.file-size{display:block;margin-top:3px;color:var(--muted);font-size:11px}.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:16px;min-width:0}.chart-title{font-weight:700;font-size:14px;margin:0 0 12px}.chart-row{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:9px;margin:10px 0;font-size:12px}.chart-track{height:10px;background:var(--border);border-radius:20px;overflow:hidden}.chart-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#3985c7,#57b89a)}.chart-value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.chart-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:10px}.emoji-label{display:flex;align-items:center;gap:8px}.section-head h2{display:flex;align-items:center;gap:8px}.quick-stat{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}.quick-stat span{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--bg);border:1px solid var(--border);color:var(--muted)}@media(max-width:560px){.chart-row{grid-template-columns:88px 1fr 48px;gap:6px}}.file-size b{color:var(--ink);font-weight:650}.capacity-bar{height:4px;background:var(--border);border-radius:9px;margin-top:5px;overflow:hidden}.capacity-bar i{display:block;height:100%;background:var(--warn);border-radius:9px}.capacity-bar i.ok{background:var(--down)}section{margin-top:28px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}.section-head h2{font-size:19px;margin:0}.section-head p{margin:0;color:var(--muted);font-size:12px}
+.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.market-card h3{margin:0 0 12px;font-size:16px}.market-meta{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}.market-meta:last-child{border:0}.pill{font-size:11px;border-radius:99px;padding:3px 8px;background:#263448;color:#a9c7ed}.pill.good{background:#173b31;color:#8be0bd}.pill.warn{background:#46391f;color:#f0ca76}.pill.bad{background:#482a30;color:#ffaaaa}
+.progress{height:8px;border-radius:99px;background:#303744;overflow:hidden;margin-top:6px}.progress>i{display:block;height:100%;background:#4d8fc4;border-radius:99px;width:0}
+.download-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.download{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;cursor:pointer}.download b{font-size:13px}.download small{color:var(--muted)}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:12px}.list{display:grid;gap:8px}.list-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.list-row:last-child{border:0}.list-row small{display:block;color:var(--muted);font-size:11px}.empty{color:var(--muted);font-size:13px;padding:12px 0}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--border);white-space:nowrap}th{color:var(--muted);font-weight:600}
+.notice{border-left:3px solid var(--warn);padding:10px 13px;background:rgba(214,166,76,.08);color:var(--muted);font-size:12px;border-radius:0 8px 8px 0}.admin-gate{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:15px;border:1px dashed var(--border);border-radius:12px;background:var(--surface)}.admin-gate input{min-width:180px;max-width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:inherit;font:inherit}.admin-note{color:var(--muted);font-size:12px}.admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}[hidden]{display:none!important}.foot{margin-top:34px;color:var(--muted);font-size:11px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.download-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{padding:18px 13px 48px}.market-grid,.rows{grid-template-columns:1fr}.grid{gap:8px}.card{padding:13px}.metric{font-size:27px}.section-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="sticky-header" role="banner">
+  <div id="utilbar" class="utilbar"><a class="brand" id="brand" href="index.html" aria-label="回首頁"></a><span class="spacer"></span><button class="mobile-menu-btn" onclick="MKLAB.Drawer.toggle()" aria-label="開啟選單"><span class="hamburger">☰</span></button></div>
+  <nav id="mainNav" class="nav" aria-label="主導覽"></nav>
+  <div class="freshness" aria-live="polite">資料載入中…</div>
+</header>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><button class="close-x" onclick="MKLAB.Drawer.close()" aria-label="關閉抽屜">×</button><div class="drawer-content" id="drawerContent"></div></aside>
+<div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
+<main class="wrap">
+<header class="top">
+ <div><div class="brand">MKLAB-STOCK / OPERATIONS</div><h1 class="title">資料庫管理中心</h1><div class="sub">Database Control Center · Draft Preview</div></div>
+ <div class="actions"><a class="btn" href="index.html">回到網站</a><button class="btn" id="refresh">重新讀取</button></div>
+</header>
+<div class="status" role="status"><span class="dot" id="healthDot"></span><div><b id="healthTitle">正在檢查資料庫…</b><div class="sub" id="healthText">讀取正式資料來源，不會修改或觸發更新工作。</div></div></div>
+<section id="repoStats" style="margin:0 0 22px">
+ <div class="section-head"><h2>資料庫總覽</h2><p id="repoStatsAsOf">GitHub Repository 統計</p></div>
+ <div class="grid">
+  <article class="card"><div class="metric-label">Repository 總容量</div><div class="metric" id="repoSize">讀取中…</div><div class="metric-note" id="dataSize">資料目錄容量讀取中…</div></article>
+  <article class="card"><div class="metric-label">資料檔案數量</div><div class="metric" id="repoFiles">—</div><div class="metric-note">Repository 內全部檔案</div></article>
+  <article class="card"><div class="metric-label">Python 程式</div><div class="metric" id="pythonFiles">—</div><div class="metric-note" id="pythonBreakdown">包含 scripts、skills、tests 與 fixtures</div></article>
+ </div>
+</section>
+<div class="grid">
+ <article class="card"><div class="metric-label">台股個股（上市一般股）</div><div class="metric" id="twStocks">—</div><div class="metric-note" id="twStocksDate">等待資料</div><div class="metric-extra" id="twStocksHistory">歷史快照統計載入中…</div></article>
+ <article class="card"><div class="metric-label">台股 ETF（上市＋上櫃）</div><div class="metric" id="twEtfs">—</div><div class="metric-note" id="twEtfsDate">等待資料</div><div class="metric-extra" id="twEtfsMarket">市場分類載入中…</div><div class="metric-extra" id="twEtfsHistory">歷史快照統計載入中…</div></article>
+ <article class="card"><div class="metric-label">美股個股</div><div class="metric" id="usStocks">—</div><div class="metric-note" id="usStocksDate">等待資料</div></article>
+ <article class="card"><div class="metric-label">美股 ETF</div><div class="metric" id="usEtfs">—</div><div class="metric-note" id="usEtfsDate">等待資料</div></article>
+</div>
+
+<section id="visualSummary">
+ <div class="section-head"><h2>📊 資料健康視覺總覽</h2><p>以實際稽核結果呈現；無資料時不填入推估值</p></div>
+ <div class="market-grid">
+  <article class="chart-card"><h3 class="chart-title">🎯 ETF 資料覆蓋率</h3><div id="coverageBars"><div class="empty">稽核資料載入中…</div></div><div class="chart-legend"><span>🟢 已覆蓋</span><span>⚪ 未覆蓋／未核實</span></div></article>
+  <article class="chart-card"><h3 class="chart-title">🧾 費率官方核實進度</h3><div id="feeBars"><div class="empty">費率資料載入中…</div></div><div class="chart-legend"><span>經理費</span><span>保管費</span><span>雙項核實</span></div></article>
+ </div>
+</section>
+<section id="coverageSummary">
+ <div class="section-head"><h2>ETF 與資料覆蓋率</h2><p>來源：coverage.json、tw-etf-fees.json、etf-holdings.json</p></div>
+ <div class="grid" id="etfCoverageGrid">
+  <article class="card"><div class="metric-label">ETF 歷史行情覆蓋率</div><div class="metric" id="etfHistoryCoverage">—</div><div class="metric-note">歷史每日快照標的平均完整率</div></article>
+  <article class="card"><div class="metric-label">ETF 持股資料覆蓋率</div><div class="metric" id="etfHoldingsCoverage">—</div><div class="metric-note" id="etfHoldingsDetail">—</div></article>
+  <article class="card"><div class="metric-label">經理費已核實覆蓋率</div><div class="metric" id="etfManagementCoverage">—</div><div class="metric-note" id="etfManagementDetail">—</div></article>
+  <article class="card"><div class="metric-label">保管費已核實覆蓋率</div><div class="metric" id="etfCustodyCoverage">—</div><div class="metric-note" id="etfCustodyDetail">—</div></article>
+  <article class="card"><div class="metric-label">經理費＋保管費均已核實</div><div class="metric" id="etfFeeVerified">—</div><div class="metric-note" id="etfFeeDetail">—</div></article>
+  <article class="card"><div class="metric-label">ETF 淨值資料覆蓋率</div><div class="metric" id="etfNavCoverage">—</div><div class="metric-note">依官方母體稽核紀錄</div></article>
+ </div>
+ <p class="sub">「資料存在」不等於「費率已核實」；未經官方來源核實的費率不計入已核實覆蓋率。各項母體依 coverage.json 的稽核定義。</p>
+</section>
+<section>
+ <div class="section-head"><h2>資料覆蓋率與品質</h2><p id="coverageDate">coverage.json</p></div>
+ <div class="card"><div class="list" id="coverageList"><div class="empty">載入中…</div></div></div>
+</section>
+<section>
+ <div class="section-head"><h2>網站更新與品質閘門</h2><p>唯讀呈現，不在瀏覽器執行 Actions</p></div>
+ <div class="rows">
+  <article class="card"><h3>更新工作狀態</h3><div class="list" id="updateList"><div class="empty">載入中…</div></div></article>
+  <article class="card"><h3>品質把關流程與實際檔案</h3><div class="list">
+   <div class="process-item"><b>01. 資料來源抓取／整理</b><small>Workflow：<code>.github/workflows/daily-update.yml</code></small><small>主要程式：<code>skills/data/fetch_data.py</code>、<code>skills/data/sanitize_snapshot.py</code>、<code>skills/data/repair_history.py</code></small></div>
+   <div class="process-item"><b>02. 資料結構與 Schema 驗證</b><small>程式：<code>skills/data/schema_validator.py</code></small><small>規格：<code>data/schema/*.schema.json</code></small></div>
+   <div class="process-item"><b>03. 資料品質規則</b><small>程式：<code>skills/data/data_rules.py</code></small><small>共用資料規則、快照完整性及寫入前檢查。</small></div>
+   <div class="process-item"><b>04. QA Gate／部署判定</b><small>Workflow：<code>.github/workflows/qa-gate.yml</code></small><small>程式：<code>skills/qa-gate/qa_gate.py</code>、<code>scripts/ci_qa_verdict.py</code></small></div>
+   <div class="process-item"><b>05. 發布至 GitHub Pages</b><small>來源：GitHub Repository Settings → Pages；目前 workflow 目錄未見獨立 Pages deploy workflow。</small></div>
+   <div class="process-item"><b>06. Watchdog 線上監控</b><small>程式：<code>scripts/mklab_watchdog.py</code></small><small>檢查線上快照、資料新鮮度、來源狀態及異常分類。</small></div>
+  </div><p class="sub">列出已盤點的主要入口／規則檔；實際執行以 workflow 條件、呼叫關係及 Actions Run 為準。</p></article>
+ </div>
+</section>
+<section>
+ <div class="section-head"><h2>待處理缺口／錯誤追蹤</h2><p id="gapSummary">gaps.json</p></div>
+ <div class="card"><div class="table-wrap"><table><thead><tr><th>優先級</th><th>資料集</th><th>代號</th><th>狀態</th><th>缺口類型</th></tr></thead><tbody id="gapRows"><tr><td colspan="5">載入中…</td></tr></tbody></table></div></div>
+ <p class="sub">目前顯示資料稽核登錄的缺口，不等同所有 GitHub Actions 錯誤；後續需整合 Workflow 失敗事件與 watchdog 告警，建立每日事件歷史。</p>
+</section>
+<section>
+ <div class="section-head"><h2>自動更新設計</h2><p>本版為唯讀原型</p></div>
+ <div class="notice">面板資料會在頁面開啟／重新讀取時取得最新已發布 JSON。下一階段再由既有 daily-update、database_audit 與 QA／部署流程產生統一 dashboard-status.json，避免瀏覽器直接掃描大量歷史檔案或另建平行排程。</div>
+</section>
+<section id="adminGate">
+ <div class="section-head"><h2>管理員下載中心</h2><p>輸入管理員密碼後顯示八種資料下載</p></div>
+ <div class="admin-gate" id="adminLogin">
+  <label for="adminPassword">管理員密碼</label>
+  <input id="adminPassword" type="password" autocomplete="current-password" placeholder="輸入密碼">
+  <button class="btn" id="adminUnlock" type="button">解鎖下載區</button>
+  <span class="admin-note" id="adminMessage" role="status">下載操作僅在解鎖後顯示。</span>
+ </div>
+ <div class="admin-actions" id="adminUnlocked" hidden>
+  <span class="pill good">管理員區已解鎖（本分頁）</span>
+  <button class="btn" id="adminLock" type="button">立即鎖定</button>
+ </div>
+ <div id="downloadPanel" hidden>
+ <div class="download-grid">
+  <button class="download" data-download="twStocks" disabled><b>↓ 台股 CSV（個股）</b><small>stocks.json → CSV</small></button>
+  <button class="download" data-download="twStocksJson" disabled><b>↓ 台股 JSON（個股）</b><small>stocks.json</small></button>
+  <button class="download" data-download="twEtfs" disabled><b>↓ 台股 CSV（ETF）</b><small>etf-meta.json → CSV</small></button>
+  <button class="download" data-download="twEtfsJson" disabled><b>↓ 台股 JSON（ETF）</b><small>etf-meta.json</small></button>
+  <button class="download" data-download="usStocks" disabled><b>↓ 美股 CSV（個股）</b><small>us/us-stocks.json → CSV</small></button>
+  <button class="download" data-download="usStocksJson" disabled><b>↓ 美股 JSON（個股）</b><small>us/us-stocks.json</small></button>
+  <button class="download" data-download="usEtfs" disabled><b>↓ 美股 CSV（ETF）</b><small>us/us-etfs.json → CSV</small></button>
+  <button class="download" data-download="usEtfsJson" disabled><b>↓ 美股 JSON（ETF）</b><small>us/us-etfs.json</small></button>
+ </div>
+ <p class="sub" id="downloadStatus">下載按鈕會在對應資料成功載入後啟用。</p>
+ </div>
+</section>
+<footer class="foot">MKLAB-STOCK · Draft only · 管理員驗證由 GitHub Actions Secret 建置 PBKDF2 verifier；僅為前端 UI 門檻，不是真正存取控制，公開資料 URL 仍可直接存取。不觸發資料更新、不執行修復操作。資料日期與驗證狀態以各來源檔案為準。</footer>
+</main>
+<script src="assets/js/data-client.js"></script>
+<script src="assets/js/mklab-core.js"></script>
+<script>
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const state = {};
+ const fmt = n => Number(n || 0).toLocaleString('en-US');
+ async function get(path){const r=await fetch('data/'+path,{cache:'no-cache'});if(!r.ok)throw new Error(path+' HTTP '+r.status);return r.json();}
+ function rows(doc,key){return Array.isArray(doc?.[key])?doc[key]:[];}
+ function dateOf(doc){return doc?.meta?.as_of||doc?.meta?.data_as_of||doc?.as_of||doc?.audited_at||doc?.generated_at||'日期未提供';}
+ function setMetric(id,noteId,arr,doc){$(id).textContent=fmt(arr.length);$(noteId).textContent='資料日期：'+dateOf(doc);}
+ function pillStatus(s){const v=String(s||'unknown').toLowerCase();if(['succeeded','success','passed','verified','healthy'].includes(v))return 'good';if(['failed','failure','error','blocked'].includes(v))return 'bad';return 'warn';}
+ function safe(v){return String(v??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+ function drawBars(id,items){const el=$(id);if(!el)return;el.innerHTML=items.map(x=>{const v=Number(x.value);const ok=Number.isFinite(v);const p=ok?Math.max(0,Math.min(100,v)):0;return '<div class="chart-row"><span>'+safe(x.label)+'</span><div class="chart-track"><i style="width:'+p+'%"></i></div><b class="chart-value">'+(ok?p.toFixed(1)+'%':'—')+'</b></div>';}).join('');}
+ function pctText(x){return Number.isFinite(Number(x))?Number(x).toFixed(2)+'%':'—';}
+ function renderEtfCoverage(doc,feeDoc,holdDoc){
+  const list=rows(doc,'coverage'),find=k=>list.find(x=>x.dataset===k);
+  const e=find('tw-snapshot-etf-coverage'),hold=find('tw-etf-holdings'),nav=find('tw-etf-nav');
+  $('etfHistoryCoverage').textContent=e?pctText(e.avg_etf_coverage_pct):'—';
+  $('etfHoldingsCoverage').textContent=hold?pctText(hold.coverage_pct):'—';
+  $('etfHoldingsDetail').textContent=hold?fmt(hold.valid_count)+' / '+fmt(hold.expected_count)+' 檔有效持股資料 · 缺 '+fmt(hold.missing_count)+' 檔':'稽核資料未提供';
+  $('etfNavCoverage').textContent=nav?pctText(nav.coverage_pct):'—';
+  const funds=Object.values(feeDoc?.funds||{}),denom=find('tw-etf-meta')?.expected_count||funds.length;
+  const mg=funds.filter(x=>x.management_fee?.verification_status==='verified').length;
+  const cu=funds.filter(x=>x.custody_fee?.verification_status==='verified').length;
+  const both=funds.filter(x=>x.management_fee?.verification_status==='verified'&&x.custody_fee?.verification_status==='verified').length;
+  const p=n=>denom?((n/denom)*100).toFixed(2)+'%':'—';
+  $('etfManagementCoverage').textContent=p(mg);$('etfManagementDetail').textContent=mg+' / '+denom+' 檔經理費有官方核實';
+  $('etfCustodyCoverage').textContent=p(cu);$('etfCustodyDetail').textContent=cu+' / '+denom+' 檔保管費有官方核實';
+  $('etfFeeVerified').textContent=p(both);$('etfFeeDetail').textContent=both+' / '+denom+' 檔兩項費率均已核實';drawBars('coverageBars',[{label:'歷史行情',value:e?.avg_etf_coverage_pct},{label:'持股資料',value:hold?.coverage_pct},{label:'ETF NAV',value:nav?.coverage_pct}]);drawBars('feeBars',[{label:'經理費核實',value:denom?mg/denom*100:null},{label:'保管費核實',value:denom?cu/denom*100:null},{label:'雙項均核實',value:denom?both/denom*100:null}]);
+ }
+ async function loadRepositoryStats(){
+  try{
+   const r=await fetch('https://api.github.com/repos/evanhsia-git/mklab-stock/git/trees/main?recursive=1',{cache:'no-store'});
+   if(!r.ok)throw new Error('GitHub API HTTP '+r.status);
+   const d=await r.json();if(!Array.isArray(d.tree))throw new Error('Git tree 格式錯誤');
+   const files=d.tree.filter(x=>x.type==='blob'),total=files.reduce((n,x)=>n+(x.size||0),0),data=files.filter(x=>x.path.startsWith('data/')),dataBytes=data.reduce((n,x)=>n+(x.size||0),0),py=files.filter(x=>x.path.endsWith('.py'));
+   const fmtMB=n=>(n/1048576).toFixed(2)+' MB';
+   $('repoSize').textContent=fmtMB(total);$('dataSize').textContent='data/ 目錄：'+fmtMB(dataBytes);
+   $('repoFiles').textContent=fmt(files.length);
+   $('pythonFiles').textContent=fmt(py.length);
+   $('pythonBreakdown').textContent='scripts '+py.filter(x=>x.path.startsWith('scripts/')).length+' · skills '+py.filter(x=>x.path.startsWith('skills/')).length+' · tests '+py.filter(x=>x.path.startsWith('tests/')).length+' · 其他 '+py.filter(x=>!['scripts/','skills/','tests/'].some(p=>x.path.startsWith(p))).length;
+   $('repoStatsAsOf').textContent='GitHub main 最新檔案樹 · '+new Date().toLocaleString('zh-TW');
+   const sizeOf=p=>files.find(x=>x.path===p)?.size;
+   const human=n=>n==null?'無此檔案':n>=1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB';
+   const rows=[
+    ['stocks.json','data/stocks.json',1300],
+    ['us-stock-daily','data/us/us-stocks.json',null],
+    ['us-etf-daily','data/us/us-etfs.json',null],
+    ['tw-etf-meta','data/etf-meta.json',null],
+    ['tw-etf-holdings','data/etf-holdings.json',null],
+    ['tw-etf-holdings-history','data/etf-holdings-history/2026-12.tsv',null],
+    ['tw-etf-fees','data/tw-etf-fees.json',null],
+    ['global-history','data/global-history-2026/global-history-2026-12.json',null],
+    ['US history','data/us-history-2026/us-history-2026-12.json',null]
+   ];
+   document.querySelectorAll('#updateList .list-row').forEach(row=>{
+    const label=row.querySelector('span')?.textContent||'';
+    const map={'tw-stock-daily':'data/stocks.json','us-stock-daily':'data/us/us-stocks.json','us-etf-daily':'data/us/us-etfs.json','tw-etf-meta':'data/etf-meta.json','tw-etf-holdings':'data/etf-holdings.json','tw-etf-nav':'data/etf-nav-history/2026-12.csv','global-history':'data/global-history-2026/global-history-2026-12.json','global-indices':'data/indices-history/20261209.json','us-etf-holdings':'data/us-etf-holdings.json'};
+    const job=Object.keys(map).find(k=>label.startsWith(k));if(!job)return;
+    const path=map[job],n=sizeOf(path),box=document.createElement('small');box.className='file-size';box.textContent=path+' · '+human(n);
+    if(job==='tw-stock-daily'&&n!=null){const kb=n/1024,ratio=Math.min(100,kb/1300*100),bar=document.createElement('div');bar.className='capacity-bar';const fill=document.createElement('i');if(ratio<90)fill.className='ok';fill.style.width=ratio+'%';bar.append(fill);box.textContent+=' / 上限 1,300 KB（'+kb.toFixed(1)+' KB，'+(100-ratio).toFixed(1)+'% 剩餘）';box.append(bar);}
+    row.querySelector('span')?.append(box);
+   });
+   $('repoStatsAsOf').textContent='GitHub main 最新檔案樹 · '+new Date().toLocaleString('zh-TW');
+  }catch(e){$('repoSize').textContent='暫不可讀取';$('dataSize').textContent='GitHub 檔案樹 API：'+e.message;$('repoFiles').textContent='—';$('pythonFiles').textContent='—';}
+ }
+ function renderCoverage(doc){const list=rows(doc,'coverage');$('coverageDate').textContent='稽核：'+dateOf(doc);$('coverageList').innerHTML=list.slice(0,18).map(x=>{const pct=Number(x.coverage_pct);const valid=Number.isFinite(pct);return '<div><div class="list-row"><span>'+safe(x.dataset)+'<small>'+safe(x.scope||x.market||'')+' · '+safe(x.verification_status)+'</small></span><b>'+(valid?pct.toFixed(2)+'%':'—')+'</b></div>'+(valid?'<div class="progress"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>':'')+'</div>';}).join('')||'<div class="empty">沒有覆蓋率資料</div>';const s=list.find(x=>x.dataset==='tw-snapshot-days');if(s){const range=s.start_date+' ～ '+s.end_date;$('twStocksHistory').innerHTML='歷史快照：<b>'+fmt(s.actual_count)+'</b> 日 · '+safe(range)+'<br>交易日曆應有：'+fmt(s.expected_count)+' 日 · 缺漏：'+fmt(s.missing_count)+' 日';$('twEtfsHistory').innerHTML='共用台股每日快照：<b>'+fmt(s.actual_count)+'</b> 日 · '+safe(range)+'<br>此為每日快照檔數，非 ETF 個別完整度。';}const e=list.find(x=>x.dataset==='tw-snapshot-etf-coverage');if(e&&Number.isFinite(Number(e.avg_etf_coverage_pct)))$('twEtfsHistory').innerHTML+='<br>歷史 ETF 平均標的覆蓋率：<b>'+Number(e.avg_etf_coverage_pct).toFixed(2)+'%</b>';}
+ function renderUpdates(doc){const map=doc?.update_state||{};const entries=Object.entries(map);$('updateList').innerHTML=entries.map(([k,v])=>{const d=[v.last_attempt?'最近嘗試：'+v.last_attempt:'',v.last_success?'最近成功：'+v.last_success:'',v.data_as_of?'資料日期：'+v.data_as_of:'',v.stale_reason?'判定原因：'+v.stale_reason:'',v.failed_sources?.length?'失敗來源：'+v.failed_sources.join('、'):''].filter(Boolean).join(' · ');const s=String(v.status||'unknown').toLowerCase();const label=s==='stale'?'STALE／待補齊':s==='failed'||s==='error'?'FAILED':s==='succeeded'||s==='success'?'SUCCESS':s.toUpperCase();return '<div class="list-row"><span>'+safe(k)+'<small class="update-detail">'+safe(d||'尚無詳細紀錄')+'</small></span><span class="pill '+pillStatus(s)+'">'+safe(label)+'</span></div>';}).join('')||'<div class="empty">fetch-log 尚無 update_state</div>';}
+ function renderGaps(doc){const list=rows(doc,'gaps');$('gapSummary').textContent=list.length+' 筆登錄缺口 · '+dateOf(doc);$('gapRows').innerHTML=list.slice(0,100).map(g=>'<tr><td>'+safe(g.priority)+'</td><td>'+safe(g.dataset)+'</td><td>'+safe(g.symbol)+'</td><td>'+safe(g.status||g.verification_status)+'</td><td>'+safe(g.gap_type)+'</td></tr>').join('')||'<tr><td colspan="5">目前沒有登錄缺口</td></tr>';}
+ function toCsv(data){if(!data.length)return '';const keys=[...new Set(data.flatMap(x=>Object.keys(x)))];const q=v=>{if(v==null)return '';const s=typeof v==='object'?JSON.stringify(v):String(v);return '"'+s.replace(/"/g,'""')+'"';};return '\ufeff'+[keys.map(q).join(','),...data.map(r=>keys.map(k=>q(r[k])).join(','))].join('\r\n');}
+ function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+ const exports={
+  twStocks:()=>download('mklab-tw-stocks.csv',toCsv(state.twStocks),'text/csv;charset=utf-8'),
+  twStocksJson:()=>download('mklab-tw-stocks.json',JSON.stringify(state.twStocksDoc,null,2),'application/json'),
+  twEtfs:()=>download('mklab-tw-etfs.csv',toCsv(state.twEtfs),'text/csv;charset=utf-8'),
+  twEtfsJson:()=>download('mklab-tw-etfs.json',JSON.stringify(state.twEtfsDoc,null,2),'application/json'),
+  usStocks:()=>download('mklab-us-stocks.csv',toCsv(state.usStocks),'text/csv;charset=utf-8'),
+  usStocksJson:()=>download('mklab-us-stocks.json',JSON.stringify(state.usStocksDoc,null,2),'application/json'),
+  usEtfs:()=>download('mklab-us-etfs.csv',toCsv(state.usEtfs),'text/csv;charset=utf-8'),
+  usEtfsJson:()=>download('mklab-us-etfs.json',JSON.stringify(state.usEtfsDoc,null,2),'application/json')
+ };
+ document.querySelectorAll('[data-download]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.download;if(exports[k])exports[k]();}));
+ // 驗證資料由 GitHub Actions 使用 Repository Secret ADMIN_PASSWORD 建置產生。
+ // PBKDF2 verifier 會公開在靜態網站，因此只隱藏下載 UI，不能保護公開資料 URL。
+ const ADMIN_AUTH_URL = 'assets/admin-auth.json';
+ const ADMIN_SESSION_KEY = 'mklab_admin_download_unlocked';
+ let adminAuth = null;
+ async function loadAdminAuth(){
+  const r=await fetch(ADMIN_AUTH_URL,{cache:'no-store'});
+  if(!r.ok)throw new Error('管理員驗證設定尚未部署（HTTP '+r.status+'）。');
+  const d=await r.json();
+  if(d.algorithm!=='PBKDF2-HMAC-SHA256'||!Number.isInteger(d.iterations)||d.iterations<100000||!/^[0-9a-f]{32}$/.test(d.salt)||!/^[0-9a-f]{64}$/.test(d.verifier))throw new Error('管理員驗證設定格式錯誤。');
+  return d;
+ }
+ function hexBytes(hex){return Uint8Array.from(hex.match(/.{2}/g),x=>parseInt(x,16));}
+ async function verifyAdminPassword(password){
+  if(!adminAuth)adminAuth=await loadAdminAuth();
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hexBytes(adminAuth.salt),iterations:adminAuth.iterations},key,256);
+  const actual=new Uint8Array(bits),expected=hexBytes(adminAuth.verifier);
+  return actual.length===expected.length&&actual.every((v,i)=>v===expected[i]);
+ }
+ function setAdminUnlocked(unlocked){
+  $('adminLogin').hidden=unlocked;
+  $('adminUnlocked').hidden=!unlocked;
+  $('downloadPanel').hidden=!unlocked;
+  if(unlocked){sessionStorage.setItem(ADMIN_SESSION_KEY,adminAuth.salt+':'+adminAuth.verifier);$('adminMessage').textContent='下載區已解鎖。';}
+  else{sessionStorage.removeItem(ADMIN_SESSION_KEY);$('adminPassword').value='';$('adminMessage').textContent='下載操作僅在解鎖後顯示。';}
+ }
+ async function unlockAdmin(){
+  const button=$('adminUnlock');button.disabled=true;$('adminMessage').textContent='正在驗證…';
+  try{
+   if(await verifyAdminPassword($('adminPassword').value)){setAdminUnlocked(true);}
+   else{$('adminMessage').textContent='密碼不正確，請再試一次。';}
+  }catch(e){$('adminMessage').textContent=e.message||'驗證失敗，請稍後重試。';}
+  finally{button.disabled=false;}
+ }
+ $('adminUnlock').addEventListener('click',unlockAdmin);
+ $('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')unlockAdmin();});
+ $('adminLock').addEventListener('click',()=>setAdminUnlocked(false));
+ async function restoreAdminSession(){
+  const saved=sessionStorage.getItem(ADMIN_SESSION_KEY);
+  if(!saved)return;
+  try{
+   if(!adminAuth)adminAuth=await loadAdminAuth();
+   if(saved===adminAuth.salt+':'+adminAuth.verifier)setAdminUnlocked(true);
+   else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  }catch(_){sessionStorage.removeItem(ADMIN_SESSION_KEY);}
+ }
+ restoreAdminSession();
+ async function load(){
+  $('healthTitle').textContent='正在讀取資料來源…';$('healthDot').className='dot';
+  const specs=[['twStocks','stocks.json','stocks'],['twEtfs','etf-meta.json','etfs'],['usStocks','us/us-stocks.json','stocks'],['usEtfs','us/us-etfs.json','etfs']];
+  const results=await Promise.allSettled([get('stocks.json'),get('etf-meta.json'),get('us/us-stocks.json'),get('us/us-etfs.json'),get('coverage.json'),get('gaps.json'),get('fetch-log.json'),get('tw-etf-fees.json'),get('etf-holdings.json')]);
+  const keys=['twStocks','twEtfs','usStocks','usEtfs','coverage','gaps','fetchLog','etfFees','etfHoldings'];
+  results.forEach((r,i)=>{if(r.status==='fulfilled')state[keys[i]+'Doc']=r.value;else state[keys[i]+'Error']=r.reason.message;});
+  for(let i=0;i<4;i++){const k=specs[i][0],doc=state[k+'Doc'];if(doc){let data=rows(doc,specs[i][2]);if(k==='twStocks'){data=data.filter(r=>r.security_type!=='etf'&&r.is_etf!==true);state.twStocksDoc={meta:{...doc.meta,count:data.length,export_scope:'個股（排除 ETF）'},stocks:data};}else if(k==='usStocks'){state.usStocksDoc={meta:{...doc.meta,count:data.length,export_scope:'美股個股'},stocks:data};}state[k]=data;setMetric(['twStocks','twEtfs','usStocks','usEtfs'][i],['twStocksDate','twEtfsDate','usStocksDate','usEtfsDate'][i],data,doc);document.querySelector('[data-download="'+k+'"]').disabled=false;document.querySelector('[data-download="'+k+'Json"]').disabled=false;}else{$( ['twStocks','twEtfs','usStocks','usEtfs'][i]).textContent='N/A';$( ['twStocksDate','twEtfsDate','usStocksDate','usEtfsDate'][i]).textContent='尚未載入：'+(state[k+'Error']||'');}}
+  if(state.twEtfsDoc){const c=state.twEtfsDoc.meta?.counts||{};$('twEtfsMarket').innerHTML='TWSE 上市：<b>'+fmt(c.TWSE)+'</b> 檔<br>TPEx 上櫃：<b>'+fmt(c.TPEx)+'</b> 檔';}
+  if(state.coverageDoc)renderCoverage(state.coverageDoc);else $('coverageList').innerHTML='<div class="empty">coverage.json 載入失敗</div>';if(state.coverageDoc)renderEtfCoverage(state.coverageDoc,state.etfFeesDoc,state.etfHoldingsDoc);
+  if(state.fetchLogDoc)renderUpdates(state.fetchLogDoc);else $('updateList').innerHTML='<div class="empty">fetch-log.json 載入失敗</div>';await loadRepositoryStats();
+  if(state.gapsDoc)renderGaps(state.gapsDoc);else $('gapRows').innerHTML='<tr><td colspan="5">gaps.json 載入失敗</td></tr>';
+  const failed=results.filter(x=>x.status==='rejected').length;const us=state.fetchLogDoc?.update_state||{};const issues=Object.entries(us).filter(([,v])=>['stale','failed','error'].includes(String(v.status||'').toLowerCase()));const hard=issues.filter(([,v])=>['failed','error'].includes(String(v.status||'').toLowerCase()));const stale=issues.filter(([,v])=>String(v.status||'').toLowerCase()==='stale');$('healthDot').className='dot '+(failed||hard.length?'bad':issues.length?'warn':'good');$('healthTitle').textContent=failed?'部分資料來源讀取失敗（'+failed+' 項）':hard.length?'有 '+hard.length+' 項更新工作執行失敗':stale.length?'資料來源已讀取；有 '+stale.length+' 項工作資料尚待補齊':'資料來源讀取完成';const detail=issues.map(([k,v])=>k+'：'+(v.stale_reason||v.status)).join('；');$('healthText').textContent=(detail?detail+' · ':'')+'檢查時間：'+new Date().toLocaleString('zh-TW')+' · 僅讀取公開資料，未執行任何寫入操作。';
+  $('downloadStatus').textContent='成功載入的資料集可下載；尚未接通的項目會維持停用。';
+ }
+ $('refresh').addEventListener('click',load);load().catch(e=>{$('healthTitle').textContent='面板初始化失敗';$('healthText').textContent=e.message;$('healthDot').className='dot bad';});
+})();
+</script>
+<script>
+window.addEventListener("DOMContentLoaded",()=>{if(window.MKLAB){MKLAB.Shell?.mount({active:"market"});MKLAB.initDrawer?.();MKLAB.Drawer?.close();}document.querySelector(".drawer-mask")?.classList.remove("open");});
+</script>
+<footer class="footer" role="contentinfo"><div class="footer-inner"><span class="disclaimer-footer">資料庫狀態以已發布資料及 QA 產物為準；管理員驗證僅為前端 UI 門檻。</span><a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a></div></footer>
+</body>
+</html>

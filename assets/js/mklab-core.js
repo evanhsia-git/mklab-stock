@@ -446,27 +446,13 @@
     if(c.appearance.lang){
       h += `<div class="row"><span>語言</span><div class="seg"><button id="langZh" class="${lang==='zh'?'on':''}" onclick="MKLAB.setLang('zh')">中文</button><button id="langEn" class="${lang==='en'?'on':''}" onclick="MKLAB.setLang('en')">EN</button></div></div>`;
     }
-    // 資料匯出：只有頁面註冊了匯出動作（MKLAB.registerExport）才會出現在設定抽屜裡
-    if (MKLAB._exportActions && MKLAB._exportActions.length) {
-      h += '<h4>資料匯出</h4>';
-      // 2026-11-11 使用者指定：與「資料來源／說明」用同一種連結樣式，不要做成按鈕
-      MKLAB._exportActions.forEach((a, i) => {
-        h += `<div class="row"><a href="#" onclick="MKLAB._runExport(${i});return false;">${a.label}</a></div>`;
-      });
-      // 2026-12-02 匯出標準化（Ivan 需求）：原 CSV 前置說明列已移除（第一列即欄位標題），
-      // 資料來源與更新時間改放 JSON 版 meta 欄位；Excel 匯入注意事項如下。
-      h += '<div class="row" style="font-size:12px;opacity:.75;line-height:1.5;margin-top:6px">'
-        + '※ CSV 第一列即欄位標題（無說明列）；資料來源與資料庫更新時間見同名 JSON 的 meta 區。'
-        + 'Excel 建議用「資料 → 從文字/CSV」匯入並將股票代號欄設為文字，'
-        + '直接雙擊開啟可能因自動型別辨識遺失代號前導零（如 0050→50）、並以科學記號顯示大數（資料本身完整）。'
-        + 'Excel 數值儲存格僅保留 15 位有效數字，超過部分會歸零——台股市值約 13 位內不受影響。'
-        + '</div>';
-    }
+    // 舊版設定抽屜資料匯出入口已移除；八種下載統一由資料庫管理中心提供。
     h += '<h4>資料來源</h4>';
     h += `<div class="row"><a href="${c.help.sources}">台股官方資料來源與 API 整理 ↗</a></div>`;
     h += '<h4>說明</h4>';
     h += `<div class="row"><a href="${c.help.doc}">功能說明（使用/資料源/評分標準）↗</a></div>`;
     h += `<div class="row"><a href="${c.help.log}">開發日誌 ↗</a></div>`;
+    h += '<div class="row"><a href="mklab-stock-status.html">資料庫管理中心 ↗</a></div>';
     h += `<div class="row"><a href="${c.help.readme}" target="_blank" rel="noopener">GitHub README ↗</a></div>`;
     h += '<h4>System</h4>';
     const s = c.system;
