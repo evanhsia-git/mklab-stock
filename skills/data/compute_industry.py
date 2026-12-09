@@ -45,10 +45,17 @@ def industry_eligible_members(members, series, as_of):
     """篩選可參與當日產業交易日報酬平均的成分股（正式邏輯，測試直接呼叫本函式）。
 
     納入條件（全部滿足）：
-      1. stocks.json 個股 price 為有效數值且 > 0。
+      1. stocks.json 個股 price 通過共用有效性規則（cp.is_valid_price：數值
+         非 bool、有限、>0——排除 None/NaN/±Infinity）。
       2. price_asof 與全站 as_of 一致（同為 YYYY-MM-DD 字串直接比對）。
-      3. 個股 K 線/快照序列的最新有效日期 == as_of（cp._parse_date 統一解析雙格式）。
+      3. 個股 K 線/快照序列的「最新有效收盤日期」== as_of（cp.latest_valid_close：
+         依 compute_periods 有效性規則找出最後一筆有效收盤——不是 rows[-1][0]）。
     任一不符 → 排除（該股不進入任何期間樣本，不得以舊日收盤冒充當日）。
+
+    Phase 2 邊界修正（2026-12-09 Ivan）：最後一筆日期是 as_of 但收盤無效
+    （0/None/NaN/Infinity）時，cp 會排除該筆、實際報酬用更早的有效收盤——
+    若只檢查 rows[-1][0] 就會讓過期行情冒充當日。改用 latest_valid_close
+    對「實際計算使用的最新有效收盤」驗日期。
     回傳 [sym, ...]（保 members 原順序）。
     """
     as_of_date = cp._parse_date(as_of)
@@ -56,17 +63,16 @@ def industry_eligible_members(members, series, as_of):
         return []
     out = []
     for m in members:
-        price = m.get("price")
-        if not isinstance(price, (int, float)) or price != price or price <= 0:
-            continue  # price=None / NaN / <=0
+        if not cp.is_valid_price(m.get("price")):
+            continue  # price=None / NaN / ±Infinity / bool / <=0
         if m.get("price_asof") != as_of:
             continue  # 行情日落後（或 None）
         rows = series.get(m.get("sym")) or []
         if not rows:
             continue
-        last_d = cp._parse_date(rows[-1][0])
+        last_d, _lc = cp.latest_valid_close(rows)
         if last_d is None or last_d != as_of_date:
-            continue  # K 線最新有效日不等於全站資料日
+            continue  # 最新「有效」收盤日不等於全站資料日
         out.append(m["sym"])
     return out
 

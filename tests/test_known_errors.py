@@ -2087,6 +2087,7 @@ check("PR70 chg_20d stocks.json 與 K 線重算一致（抽 3 檔）", _kl_ok >=
 # 語意：產業交易日報酬樣本必須與全站 as_of 對齊——price>0＋price_asof=as_of＋
 # K 線最新有效日=as_of，任一不符排除；n_* 反映真正參與平均的檔數。
 import compute_industry as _cymod
+import compute_periods as cp  # PR73 邊界修正：共用有效性介面（is_valid_price/latest_valid_close）
 
 _ASOF = "2026-12-08"
 def _mr(sym, price, asof, ind="電子零組件業"):
@@ -2139,6 +2140,42 @@ check("PR73 期間口徑：歷史不足只排除該期間（5D 可算、20D→No
 # 案 6：全部成分股均無有效資料 → 空樣本（呼叫端 avg→None＋n=0）
 _elig = _cymod.industry_eligible_members([_mr("D00001", None, _ASOF), _mr("D00002", 10.0, "2026-12-01")], {}, _ASOF)
 check("PR73 樣本一致性：全員不符條件 → 空樣本（報酬 null、n=0）", _elig == [], f"{_elig}")
+
+# ── PR #73 邊界修正（Ivan）：最後一筆日期=as_of 但收盤無效（0/None/NaN/inf）→ 排除 ──
+# 漏洞：只檢查 rows[-1][0] 日期會讓 cp 排除無效收盤後用 12-07 舊收盤冒充 12-08 行情。
+# 修正：改用 cp.latest_valid_close（共用有效性規則）對「實際計算用的最新有效收盤」驗日期。
+_leak_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", 0.0)]           # 當日收盤 0
+_leak2_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", None)]         # 當日收盤 None
+_leak3_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", float("nan"))]  # 當日收盤 NaN
+_leak4_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", float("inf"))]  # 當日收盤 Infinity
+_leak_m = _mr("E12345", 110.0, _ASOF)
+for _lbl, _lr in (("0", _leak_rows), ("None", _leak2_rows), ("NaN", _leak3_rows), ("Infinity", _leak4_rows)):
+    _e = _cymod.industry_eligible_members([_leak_m], {"E12345": _lr}, _ASOF)
+    check(f"PR73 邊界修正：as_of 當日收盤 {_lbl} → 排除（不得用 12-05 舊收盤冒充）", _e == [], f"{_e}")
+# 對照：當日收盤有效 → 納入（證明排除是因收盤無效而非其他條件）
+_ok_rows = [_kr_d("2026-12-05", 100.0), _kr_d("2026-12-08", 110.0)]
+_e = _cymod.industry_eligible_members([_leak_m], {"E12345": _ok_rows}, _ASOF)
+check("PR73 邊界修正對照：as_of 當日收盤有效 → 納入", _e == ["E12345"], f"{_e}")
+
+# price 有效性（cp.is_valid_price）：Infinity / bool 排除
+check("PR73 price 有效性：Infinity → 排除",
+      _cymod.industry_eligible_members([_mr("F12345", float("inf"), _ASOF)], {"F12345": _ok_rows}, _ASOF) == [])
+check("PR73 price 有效性：bool（True 誤當 1）→ 排除",
+      _cymod.industry_eligible_members([_mr("F12345", True, _ASOF)], {"F12345": _ok_rows}, _ASOF) == [])
+check("PR73 price 有效性：NaN → 排除",
+      _cymod.industry_eligible_members([_mr("F12345", float("nan"), _ASOF)], {"F12345": _ok_rows}, _ASOF) == [])
+check("PR73 共用規則：cp.is_valid_price 語意（None/NaN/inf/bool/0/負=False，正數=True）",
+      not any(cp.is_valid_price(v) for v in (None, float("nan"), float("inf"), float("-inf"), True, False, 0, -5.0, "123"))
+      and cp.is_valid_price(110.0) and cp.is_valid_price(7))
+
+# 最新「有效」收盤日落後 → 排除（12-08 無效、最新有效=12-05）
+_e = _cymod.industry_eligible_members([_mr("G12345", 100.0, _ASOF)], {"G12345": _leak_rows}, _ASOF)
+check("PR73 邊界修正：最新有效收盤日（12-05）≠ as_of → 排除", _e == [], f"{_e}")
+
+# 共用介面釘死：cp.latest_valid_close 語意（有效序列最後一筆＝最新有效收盤）
+_d, _c = cp.latest_valid_close(_leak_rows)
+check("PR73 共用介面：cp.latest_valid_close 回傳最新『有效』收盤（跳過無效尾筆）",
+      str(_d) == "2026-12-05" and _c == 100.0, f"{_d} {_c}")
 
 # 案 7/8：正式資料實況——32 產業 n_* 與真正參與平均數一致＋過期資料不參與
 _inddoc = json.load(open('data/industry.json', encoding='utf-8'))

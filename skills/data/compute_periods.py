@@ -107,6 +107,37 @@ def _valid_closes_only(closes):
     return out
 
 
+def latest_valid_close(rows):
+    """最新一筆有效收盤（共用有效性規則的公開介面）：回傳 (date, close) 或 (None, None)。
+
+    Phase 2 邊界修正（2026-12-09 Ivan）：industry_eligible_members 等呼叫端必須以
+    「最新有效收盤日期」對齊全站 as_of——不能只看 rows[-1][0]（最後一筆收盤可能
+    為 0/None/NaN/Infinity，被本模組排除後實際計算用的是更早的有效收盤，過期行情
+    會冒充當日）。有效性規則與 calc_chg_td 完全同源（_valid_closes）：
+    日期可解析（YYYYMMDD/YYYY-MM-DD）、收盤為有限數值且 >0、重複日期取後者。
+    """
+    closes = _valid_closes(rows)
+    if not closes:
+        return (None, None)
+    d, c = closes[-1]
+    return (d, c)
+
+
+def is_valid_price(v):
+    """stocks.json 價格欄有效性（共用規則的公開介面）。
+
+    有效＝數值（明確排除 bool——bool 是 int 子類，True 會被誤當 1）、有限數值、>0。
+    None / NaN / ±Infinity / bool / 非數值型別 → False。
+    """
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return False
+    return f == f and f not in (float("inf"), float("-inf")) and f > 0
+
+
 def calc_chg_td_closes(closes, n):
     """交易日口徑漲跌幅（%）：純收盤序列版——最新有效收盤 vs 含最新在內的第 N 筆有效收盤。
 
