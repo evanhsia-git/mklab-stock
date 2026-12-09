@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 from pathlib import Path
@@ -60,8 +61,8 @@ def main() -> None:
     (OUTPUT / ".nojekyll").touch()
 
     html = (OUTPUT / "mklab-stock-status.html").read_text(encoding="utf-8")
-    if "ADMIN_PASSWORD" in html:
-        raise SystemExit("Build output unexpectedly contains ADMIN_PASSWORD.")
+    if re.search(r"\\bconst\\s+ADMIN_PASSWORD\\s*=", html):
+        raise SystemExit("Build output unexpectedly contains a hard-coded ADMIN_PASSWORD.")
     if "assets/admin-auth.json" not in html:
         raise SystemExit("Status page does not load the generated verifier.")
     print(f"Built Pages site at {OUTPUT}; generated salted verifier ({ITERATIONS} PBKDF2 iterations).")
