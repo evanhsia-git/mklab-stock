@@ -234,7 +234,7 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
   $('adminLogin').hidden=unlocked;
   $('adminUnlocked').hidden=!unlocked;
   $('downloadPanel').hidden=!unlocked;
-  if(unlocked){sessionStorage.setItem(ADMIN_SESSION_KEY,'1');$('adminMessage').textContent='下載區已解鎖。';}
+  if(unlocked){sessionStorage.setItem(ADMIN_SESSION_KEY,adminAuth.salt+':'+adminAuth.verifier);$('adminMessage').textContent='下載區已解鎖。';}
   else{sessionStorage.removeItem(ADMIN_SESSION_KEY);$('adminPassword').value='';$('adminMessage').textContent='下載操作僅在解鎖後顯示。';}
  }
  async function unlockAdmin(){
@@ -248,7 +248,16 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
  $('adminUnlock').addEventListener('click',unlockAdmin);
  $('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')unlockAdmin();});
  $('adminLock').addEventListener('click',()=>setAdminUnlocked(false));
- if(sessionStorage.getItem(ADMIN_SESSION_KEY)==='1')setAdminUnlocked(true);
+ async function restoreAdminSession(){
+  const saved=sessionStorage.getItem(ADMIN_SESSION_KEY);
+  if(!saved)return;
+  try{
+   if(!adminAuth)adminAuth=await loadAdminAuth();
+   if(saved===adminAuth.salt+':'+adminAuth.verifier)setAdminUnlocked(true);
+   else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  }catch(_){sessionStorage.removeItem(ADMIN_SESSION_KEY);}
+ }
+ restoreAdminSession();
  async function load(){
   $('healthTitle').textContent='正在讀取資料來源…';$('healthDot').className='dot';
   const specs=[['twStocks','stocks.json','stocks'],['twEtfs','etf-meta.json','etfs'],['usStocks','us/us-stocks.json','stocks'],['usEtfs','us/us-etfs.json','etfs']];
