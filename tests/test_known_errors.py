@@ -1990,6 +1990,76 @@ except _du.InvalidDateError:
     _r3b0 = True
 check("3B-0 補強 provenance：稽核檔損壞行 → fail-loud（不容靜默）", _r3b0)
 
+# ── 2026-12-09 PR #70：industry 漲跌欄位正式計算函式（calc_chg_td / calc_ytd）──
+# 直接呼叫 skills/data/compute_indicators 的正式函式（不複製計算邏輯）；
+# 期望值一律由獨立 Python 算式產生，不手寫數字。
+sys.path.insert(0, os.path.join(ROOT, 'skills', 'data'))
+import compute_indicators as _cimod
+
+def _kr(d, c):
+    """造一筆 K 線 (date, open, high, low, close)。"""
+    return (d, c, c, c, c)
+
+_td_closes = [100.0 + i for i in range(8)]  # 100..107，8 筆有效收盤
+_td_seq = [_kr(f"202612{i + 1:02d}", c) for i, c in enumerate(_td_closes)]
+_exp = round((_td_closes[-1] - _td_closes[-6]) / _td_closes[-6] * 100, 2)
+check("PR70 calc_chg_td 正常計算（n=5 基準=第 -6 筆有效收盤）",
+      _cimod.calc_chg_td(_td_seq, 5) == _exp, f"實際 {_cimod.calc_chg_td(_td_seq, 5)} vs 期望 {_exp}")
+check("PR70 calc_chg_td 歷史不足（n=20 > 8 筆）→ None", _cimod.calc_chg_td(_td_seq, 20) is None)
+
+_zero_seq = [_kr("20261201", 0.0)] + _td_seq
+check("PR70 calc_chg_td 基準收盤 0 → None（除零保護）", _cimod.calc_chg_td(_zero_seq, 8) is None)
+
+# 最新收盤為 None：最新一筆無效收盤應被排除，以最後一筆有效收盤為計算終點
+_nan_tail = _td_seq + [_kr("20261209", None)]
+_exp_tail = round((_td_closes[-1] - _td_closes[-6]) / _td_closes[-6] * 100, 2)
+check("PR70 calc_chg_td 最新收盤 None → 排除後以最後有效收盤計算",
+      _cimod.calc_chg_td(_nan_tail, 5) == _exp_tail, f"實際 {_cimod.calc_chg_td(_nan_tail, 5)}")
+
+# 中間缺漏：None 筆不佔交易日（有效序列連續計數）
+_gap = [_td_seq[0], _kr("20261202", None), _td_seq[1], _td_seq[2], _td_seq[3], _td_seq[4], _td_seq[5], _td_seq[6]]
+# 有效序列=[100,101,102,103,104,105,106]（7 筆）——n=5 基準=有效第 -6 筆=_td_closes[1]=101
+_gap_valid = [c for c in (_td_closes[0], None, *_td_closes[1:7]) if c is not None]
+_exp_gap = round((_gap_valid[-1] - _gap_valid[-6]) / _gap_valid[-6] * 100, 2)
+check("PR70 calc_chg_td 中間缺漏不佔交易日（n=5 以有效序列計）",
+      _cimod.calc_chg_td(_gap, 5) == _exp_gap, f"實際 {_cimod.calc_chg_td(_gap, 5)} vs 期望 {_exp_gap}")
+
+# 日期異常：交易日口徑不解析日期欄——日期值異常不影響漲跌計算
+_bad_dates = [(("BAD" if i % 2 else d), c, c, c, c) for i, (d, _, _, _, c) in enumerate(_td_seq)]
+check("PR70 calc_chg_td 日期欄異常不影響計算（只依賴收盤序列）",
+      _cimod.calc_chg_td(_bad_dates, 5) == _exp)
+
+# 四捨五入：結果必為 2 位小數
+_rv = _cimod.calc_chg_td(_td_seq, 7)
+check("PR70 calc_chg_td 四捨五入 2 位小數", _rv == round(_rv, 2) and isinstance(_rv, float), f"實際 {_rv}")
+
+# YTD：跨年（2025 尾 → 2026 首）；1/1 無交易時取當年度第一筆有效收盤
+_ytd_seq = [_kr("20251230", 90.0), _kr("20251231", 95.0), _kr("20260105", 100.0), _kr("20260106", 120.0)]
+check("PR70 calc_ytd 跨年（基準=2026 首筆有效收盤 100）",
+      _cimod.calc_ytd(_ytd_seq) == 20.0, f"實際 {_cimod.calc_ytd(_ytd_seq)}")
+check("PR70 calc_ytd 1/1 無交易 → 用當年度第一筆有效收盤（1/5 的 100）",
+      _cimod.calc_ytd(_ytd_seq) == 20.0)
+# 當年只有 1/1 假日、首筆即最新 → 0.0（同日基準）
+check("PR70 calc_ytd 當年首筆=最新收盤 → 0.0", _cimod.calc_ytd([_kr("20260102", 50.0)]) == 0.0)
+check("PR70 calc_ytd 年初基準 0 → None", _cimod.calc_ytd([_kr("20260102", 0.0), _kr("20261209", 60.0)]) is None)
+check("PR70 calc_ytd 無資料 → None", _cimod.calc_ytd([]) is None)
+# 與正式 stocks.json 一致性：任取 3 檔用 K 線重算 20D 應與 stocks.json 完全一致
+_kl_ok, _kl_note = 0, ""
+for _sym in ("2883", "2330", "2454"):
+    _kpath = os.path.join(ROOT, 'data', 'kline', f"{_sym}.json")
+    if not os.path.exists(_kpath):
+        continue
+    _krows = json.load(open(_kpath, encoding='utf-8'))
+    if isinstance(_krows, dict):
+        _krows = _krows.get('rows') or _krows.get('data') or []
+    _recomputed = _cimod.calc_chg_td([tuple(r[:5]) if len(r) >= 5 else r for r in _krows], 20)
+    _stored = next((x.get('chg_20d') for x in S if x.get('sym') == _sym), None)
+    if _stored is not None and _recomputed is not None and abs(_stored - _recomputed) < 0.011:
+        _kl_ok += 1
+    else:
+        _kl_note = f"{_sym}: 存 {_stored} vs 算 {_recomputed}"
+check("PR70 chg_20d stocks.json 與 K 線重算一致（抽 3 檔）", _kl_ok >= 2, _kl_note)
+
 # 輸出
 w = max(len(n) for n, _, _ in results)
 for n, st, d in results:

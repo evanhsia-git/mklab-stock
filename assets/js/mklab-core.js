@@ -89,7 +89,8 @@
     chg_20d: { label:'20D', type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_20d!=null?(r.chg_20d>0?'+':'')+Number(r.chg_20d).toFixed(2)+'%':'-' },
     chg_60d: { label:'60D', type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_60d!=null?(r.chg_60d>0?'+':'')+Number(r.chg_60d).toFixed(2)+'%':'-' },
     chg_180d:{ label:'180D',type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_180d!=null?(r.chg_180d>0?'+':'')+Number(r.chg_180d).toFixed(2)+'%':'-' },
-    ytd:     { label:'YTD', type:'pct', sortable:true, defDir:-1, fmt:r=>r.ytd!=null?(r.ytd>0?'+':'')+Number(r.ytd).toFixed(2)+'%':'-' },
+    // YTD 沿用上方既有 ytd 欄位定義（label:'YTD'＋cellPct），此處不重複註冊（2026-12-09 第二輪修正）
+    chg1y:   { label:'1Y',  type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_1y!=null?(r.chg_1y>0?'+':'')+Number(r.chg_1y).toFixed(2)+'%':'-' },  // industry 表專用標籤（既有 chg_1y label='年漲跌%' 留給原頁面）
     chg_3y:  { label:'3Y',  type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_3y!=null?(r.chg_3y>0?'+':'')+Number(r.chg_3y).toFixed(2)+'%':'-' },
     // 52 週位階：5 個等寬區間（0-20/20-40/40-60/60-80/80-100%），以 5 格小方塊顯示目前所在區間
     pos52: { label:'52週位階', type:'html', sortable:true, defDir:-1, fmt:r=>{
