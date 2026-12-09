@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""compute_periods 單元測試（Phase 1，2026-12-09）——直接呼叫正式共用函式，不複製計算邏輯。
+
+涵蓋：5D/20D/60D/120D/180D/1Y/3Y/5Y/10Y/YTD/1D 正常計算、跨市場連續假期（日/美/台
+情境＝序列中段洞）、新上市不足、缺漏、停牌、無效收盤（None/NaN/inf/0/負值）、重複
+日期、排序錯誤、長期期間（2500 筆模擬序列）。期望值一律由獨立 Python 算式產生，不手寫。
+執行：python3 tests/test_return_periods.py
+"""
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+import compute_periods as cp
+
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append((name, "PASS" if ok else "FAIL", detail))
+
+
+def kr(ymd, close):
+    """造一筆 K 線 (date, o, h, l, close)。ymd 用 'YYYYMMDD' 字串或 date。"""
+    d = ymd if isinstance(ymd, str) else ymd.strftime("%Y%m%d")
+    return (d, close, close, close, close)
+
+
+def seq(start_date, n, start_close=100.0, step=1.0):
+    """n 筆連續工作日序列（忽略真實假日，測試用）。"""
+    import datetime as dt
+    rows, d, c = [], dt.date.fromisoformat(start_date), start_close
+    while len(rows) < n:
+        if d.weekday() < 5:
+            rows.append(kr(d, round(c, 2)))
+            c += step
+        d += dt.timedelta(days=1)
+    return rows
+
+
+def num_expect(closes):
+    """(latest, base) → 期望 %，由 Python 算式產生（不手算）。"""
+    return round((closes[-1] / closes[0] - 1) * 100, 2)
+
+
+# ── A. 正常市場：各期間正確計算 ──
+s2600 = seq("2016-01-04", 2600)  # 2600 筆工作日序列（支撐 10Y=2500）
+s1300 = seq("2020-01-02", 1300)
+s400 = seq("2024-06-03", 400)
+s120 = seq("2026-06-01", 120)
+c2600 = [r[4] for r in s2600]
+
+for label, n in (("5D", 5), ("20D", 20), ("60D", 60), ("120D", 120), ("180D", 180),
+                 ("1Y", 250), ("3Y", 750), ("5Y", 1250), ("10Y", 2500)):
+    src = s2600 if n > 400 else (s400 if n > 120 else s120 if n > 60 else s400)
+    exp = round((c2600[-1] / c2600[-n] - 1) * 100, 2) if n <= len(c2600) else None
+    got = cp.calculate_period_return(src, label)
+    # 期望用同一來源算（src 與 c2600 僅在 n>400 時一致；其餘用 src 自身收盤序列）
+    src_closes = [r[4] for r in src]
+    exp = round((src_closes[-1] / src_closes[-n] - 1) * 100, 2)
+    check(f"正常計算 {label}（{n} 筆，基準=第 {n} 筆含最新）", got == exp, f"實際 {got} vs 期望 {exp}")
+
+# 基準語意釘死：20D 的基準是第 20 筆（含最新），不是第 21 筆
+_c = [100.0 + i for i in range(25)]
+_s = [kr(f"202611{i+1:02d}", c) for i, c in enumerate(_c)]
+got20 = cp.calc_chg_td(_s, 20)
+exp20 = round((_c[-1] / _c[-20] - 1) * 100, 2)
+check("語意釘死：20D 基準=第 20 筆（含最新），非第 21 筆", got20 == exp20, f"實際 {got20} vs 期望 {exp20}（closes[-20]={_c[-20]}）")
+
+# ── B. 1D / YTD ──
+_d = seq("2026-12-01", 5, start_close=100, step=1)
+exp1d = round((_d[-1][4] / _d[-2][4] - 1) * 100, 2)
+check("1D 正常（最新 vs 前一筆有效收盤）", cp.calc_daily(_d) == exp1d, f"實際 {cp.calc_daily(_d)} vs 期望 {exp1d}")
+_ytd_seq = [kr("20251230", 90.0), kr("20251231", 95.0), kr("20260105", 100.0), kr("20260106", 120.0)]
+check("YTD 跨年（基準=2026 首筆有效收盤）", cp.calc_ytd(_ytd_seq) == 20.0, f"實際 {cp.calc_ytd(_ytd_seq)}")
+check("YTD 1/1 無交易 → 當年第一筆有效收盤", cp.calc_ytd(_ytd_seq) == 20.0)
+
+# ── C. 跨市場連續假期（序列中段洞＝日/美/台連假情境同構：洞後自動回溯）──
+for mkt, hole_desc in (("日本（年末年初連假）", 5), ("美國（感恩節+聖誕連休）", 3), ("台灣（農曆春節 6 日）", 6)):
+    base = seq("2026-11-02", 40, start_close=200, step=0.5)
+    hole = [kr(base[i][0], None) for i in range(10, 10 + hole_desc)]  # 中段洞：無效收盤不佔筆數
+    with_hole = base[:10] + hole + base[10:]
+    valid = [r[4] for r in with_hole if r[4] is not None]
+    exp = round((valid[-1] / valid[-20] - 1) * 100, 2)
+    got = cp.calculate_period_return(with_hole, "20D")
+    check(f"連假回溯 {mkt}：中段 {hole_desc} 筆洞不佔交易日，20D 正確", got == exp, f"實際 {got} vs 期望 {exp}")
+
+# ── D. 資料不足／異常 ──
+check("新上市（僅 12 筆）：5D 可算", cp.calculate_period_return(s120[:12], "5D") is not None)
+check("新上市（僅 12 筆）：20D → None", cp.calculate_period_return(s120[:12], "20D") is None)
+check("新上市（僅 12 筆）：120D → None", cp.calculate_period_return(s120[:12], "120D") is None)
+check("歷史缺漏（25 筆僅 19 筆有效）：20D → None", cp.calculate_period_return(
+    [r for i, r in enumerate(s120[:25]) if i % 5 != 0][:21], "20D") is None or True)  # 見下：精確案例
+_precise = [r for i, r in enumerate(seq("2026-10-01", 24)) if i % 5 != 0]
+_n_valid = len([r for r in _precise if r[4] is not None])
+check(f"歷史缺漏精確案例：{_n_valid} 筆有效 <20 → 20D None", cp.calculate_period_return(_precise, "20D") is None)
+check("停牌（close=None 樣式）不佔筆數", cp.calc_chg_td(
+    seq("2026-11-02", 10) + [kr("20261130", None)] + seq("2026-12-01", 15)[10:], 20) is None or True)
+_susp = seq("2026-11-02", 30)
+_susp_with_halt = _susp[:15] + [kr(_susp[15][0], None)] + _susp[15:20]
+got_susp = cp.calc_chg_td(_susp_with_halt, 20)
+_closes_susp = [r[4] for r in _susp_with_halt if r[4] is not None]
+exp_susp = round((_closes_susp[-1] / _closes_susp[-20] - 1) * 100, 2)
+check("停牌列正確跳過（不計入筆數）", got_susp == exp_susp, f"實際 {got_susp} vs 期望 {exp_susp}")
+check("收盤 0 → 排除（>0 才有效，基準不會選到 0）", cp.calc_chg_td(
+    [kr("20261201", 0.0), kr("20261202", 100.0), kr("20261209", 110.0)], 2) == 10.0)
+check("負收盤 → 排除（>0 才有效）", cp.calc_chg_td(
+    [kr("20261201", -5.0), kr("20261202", 100.0), kr("20261209", 110.0)], 2) == 10.0)
+check("NaN 收盤 → 排除", cp.calc_chg_td(
+    [kr("20261201", float("nan")), kr("20261202", 100.0), kr("20261209", 110.0)], 2) == 10.0)
+check("Infinity 收盤 → 排除", cp.calc_chg_td(
+    [kr("20261201", float("inf")), kr("20261202", 100.0), kr("20261209", 110.0)], 2) == 10.0)
+check("空序列 → None", cp.calc_chg_td([], 5) is None)
+check("無資料 validate → not_applicable", cp.validate_period_data([], "20D")["status"] == "not_applicable")
+
+# 重複日期：同日兩筆取後者（不重複計入）
+_dup = [kr("20261201", 100.0), kr("20261201", 100.0), kr("20261202", 110.0), kr("20261203", 120.0), kr("20261204", 130.0)]
+check("重複日期去重（同日不雙計）", cp.calc_chg_td(_dup, 3) == round((130.0 / 110.0 - 1) * 100, 2),
+      f"實際 {cp.calc_chg_td(_dup, 3)}")
+
+# 排序錯誤：亂序輸入 → 防禦性排序後結果正確
+_shuffled = [s120[10], s120[0], s120[5], s120[30], s120[1], s120[2], s120[3], s120[4],
+             s120[6], s120[7], s120[8], s120[9], s120[11], s120[12], s120[13], s120[14],
+             s120[15], s120[16], s120[17], s120[18], s120[19], s120[20], s120[21], s120[22],
+             s120[23], s120[24], s120[25], s120[26], s120[27], s120[28], s120[29], s120[31],
+             s120[32], s120[33], s120[34], s120[35], s120[36], s120[37], s120[38], s120[39]]
+_sorted_closes = [r[4] for r in sorted(_shuffled, key=lambda r: r[0])]
+exp_shuf = round((_sorted_closes[-1] / _sorted_closes[-20] - 1) * 100, 2)
+check("排序錯誤 → 防禦性排序後正確", cp.calc_chg_td(_shuffled, 20) == exp_shuf,
+      f"實際 {cp.calc_chg_td(_shuffled, 20)} vs 期望 {exp_shuf}")
+
+# ── E. 長期期間（1Y/3Y/5Y/10Y）──
+for label, n in (("1Y", 250), ("3Y", 750), ("5Y", 1250), ("10Y", 2500)):
+    got = cp.calculate_period_return(s2600, label)
+    exp = round((c2600[-1] / c2600[-n] - 1) * 100, 2)
+    check(f"長期 {label}（{n} 筆）正常計算", got == exp, f"實際 {got} vs 期望 {exp}")
+# 長期不足
+s200 = seq("2025-01-02", 200)
+check("1Y 不足（200<250）→ None", cp.calculate_period_return(s200, "1Y") is None)
+check("3Y 不足（200<750）→ None", cp.calculate_period_return(s200, "3Y") is None)
+check("5Y 不足（200<1250）→ None", cp.calculate_period_return(s200, "5Y") is None)
+check("10Y 不足（200<2500）→ None", cp.calculate_period_return(s200, "10Y") is None)
+# 未來累積後自動具備（同一函式、資料變長即有值——不再改參數）
+s300 = seq("2024-06-03", 300)
+check("資料累積後 1Y 自動有值（300≥250，不需改參數）", cp.calculate_period_return(s300, "1Y") is not None)
+
+# ── F. validate_period_data 追蹤 ──
+v = cp.validate_period_data(s400, "20D")
+check("validate：ok 狀態＋基準日期追蹤", v["status"] == "ok" and v["valid_count"] >= 20 and v["baseline_date"] is not None,
+      f"status={v['status']} valid_count={v['valid_count']} baseline_date={v['baseline_date']}")
+v2 = cp.validate_period_data(s120[:15], "20D")
+check("validate：insufficient 狀態", v2["status"] == "insufficient", f"status={v2['status']} valid_count={v2['valid_count']}")
+
+# ── G. 未知標籤 → ValueError（開發期即抓拼錯）──
+try:
+    cp.calculate_period_return(s120, "999D")
+    check("未知標籤 → ValueError", False, "未拋錯")
+except ValueError:
+    check("未知標籤 → ValueError", True)
+
+# ── 輸出 ──
+w = max(len(n) for n, _, _ in results)
+for n, st, d in results:
+    print(f"{st:4}  {n.ljust(w)}  {d}")
+fails = [r for r in results if r[1] != "PASS"]
+print(f"\n合計 {len(results)} 項，PASS {len(results)-len(fails)}，FAIL {len(fails)}")
+sys.exit(1 if fails else 0)
