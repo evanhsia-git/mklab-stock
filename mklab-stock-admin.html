@@ -120,9 +120,12 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
   if(state.fetchLogDoc)renderUpdates(state.fetchLogDoc);else $('updateList').innerHTML='<div class="empty">fetch-log.json 載入失敗</div>';
   if(state.gapsDoc)renderGaps(state.gapsDoc);else $('gapRows').innerHTML='<tr><td colspan="5">gaps.json 載入失敗</td></tr>';
   const failed=results.filter(x=>x.status==='rejected').length;
-  $('healthDot').className='dot '+(failed===0?'good':'warn');
-  $('healthTitle').textContent=failed===0?'資料來源讀取完成':'部分資料來源尚未接通（'+failed+' 項）';
-  $('healthText').textContent='更新時間：'+new Date().toLocaleString('zh-TW')+' · 僅讀取公開資料，未執行任何寫入操作。';
+  const updateStates=state.fetchLogDoc?.update_state||{};
+  const staleJobs=Object.entries(updateStates).filter(([,v])=>['stale','failed','error'].includes(String(v.status||'').toLowerCase()));
+  const hasIssues=failed>0||staleJobs.length>0;
+  $('healthDot').className='dot '+(hasIssues?'warn':'good');
+  $('healthTitle').textContent=failed>0?'部分資料來源尚未接通（'+failed+' 項）':staleJobs.length>0?'資料來源已讀取，但有 '+staleJobs.length+' 項更新工作異常':'資料來源讀取完成';
+  $('healthText').textContent=(staleJobs.length? '異常工作：'+staleJobs.map(([k,v])=>k+'='+v.status).join('、')+' · ':'')+'檢查時間：'+new Date().toLocaleString('zh-TW')+' · 僅讀取公開資料，未執行任何寫入操作。';
   $('downloadStatus').textContent='成功載入的資料集可下載；尚未接通的項目會維持停用。';
  }
  $('refresh').addEventListener('click',load);load().catch(e=>{$('healthTitle').textContent='面板初始化失敗';$('healthText').textContent=e.message;$('healthDot').className='dot bad';});
