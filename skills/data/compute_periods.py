@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""全站漲跌幅期間定義與計算——單一來源（Single Source of Truth）。
+
+Phase 1（2026-12-09 Ivan 正式決策）：
+  - 半年標準 = 120D（取代原定 126D）；180D 保留（180 筆有效交易資料≈九個月）。
+  - 新增長期績效：1Y=250 / 3Y=750 / 5Y=1250 / 10Y=2500 筆有效交易資料。
+  - 所有交易日週期採「有效收盤筆數」計算，**不採日曆天**——跨市場連續假期、
+    停牌、資料缺漏時自動向歷史回溯，不因日曆窗口內筆數不足而失真。
+  - 特殊期間：1D（當日 vs 前一筆有效收盤）、YTD（當年首筆有效收盤至最新）。
+
+計算語意（Phase 1 正式定案，2026-12-09）：
+  - N 筆交易資料**包含最新交易日**：chg_N% = (closes[-1] / closes[-N] - 1) * 100
+    （20D 使用最新一筆與往前第 20 筆比較，不是第 21 筆——與 PR #67 的 calc_chg_20d
+    「第 21 筆基準」語意不同；Phase 2 整合時各計算模組統一切換至本模組）。
+  - 有效收盤：非 None/NaN、> 0、日期格式有效且無重複。
+  - 有效筆數 < N → None（資料不足，非錯誤——新上市/新收錄標的屬正常 null）。
+  - 不插補、不補 0、不用其他標的資料湊數。
+
+Phase 1 範圍：只建立共用架構與測試。stocks.json / industry.json / indices.json
+的正式輸出**不變**（Phase 2 起各計算模組接入本模組，Phase 5 重算）。
+
+用法（rows 為 (date, open, high, low, close) 序列，與 load_series 相容；
+本模組對輸入做防禦性處理：自動依日期由舊到新排序、去重）：
+
+    from compute_periods import calculate_period_return, TRADING_DAY_PERIODS
+    calculate_period_return(rows, "20D")   # → float 或 None
+"""
+import datetime as dt
+
+# 交易日週期：標籤 → 有效收盤筆數（含最新一筆在內的 N 筆，基準=第 N 筆）
+TRADING_DAY_PERIODS = {
+    "5D": 5,
+    "20D": 20,
+    "60D": 60,
+    "120D": 120,
+    "180D": 180,
+    "1Y": 250,
+    "3Y": 750,
+    "5Y": 1250,
+    "10Y": 2500,
+}
+
+# 特殊期間（不屬於交易日筆數制）：沿用既有語意
+SPECIAL_PERIODS = ("1D", "YTD")
+
+# 全站支援的期間標籤（排序即建議顯示順序）
+ALL_PERIOD_LABELS = ["1D"] + list(TRADING_DAY_PERIODS.keys())[:1] + \
+    ["20D", "60D", "120D", "180D", "YTD", "1Y", "3Y", "5Y", "10Y"]
+# 註：5D 在 TRADING_DAY_PERIODS 第一個，上方 ALL_PERIOD_LABELS 以人工順序列出
+
+
+def _parse_date(s):
+    """日期欄位 → date（無效回 None，不拋錯）。"""
+    try:
+        return dt.datetime.strptime(str(s), "%Y%m%d").date()
+    except (ValueError, TypeError):
+        return None
+
+
+def _valid_closes(rows):
+    """輸入 rows → 依日期由舊到新排序、去重後的 [(date, close)] 有效序列。
+
+    有效性規則（Phase 1 正式定義）：
+      - 日期格式有效（YYYYMMDD 可解析）
+      - 日期不重複（重複時取後出現者——同一日不應有兩筆，防禦性處理）
+      - 收盤價非 None / NaN、為有限數值且 > 0
+    不使用假資料、不插補、不補 0。
+    """
+    seen = {}
+    for r in rows:
+        try:
+            d_raw, close = r[0], r[4]
+        except (IndexError, TypeError):
+            continue
+        d = _parse_date(d_raw)
+        if d is None:
+            continue
+        try:
+            c = float(close)
+        except (TypeError, ValueError):
+            continue
+        if c != c or c in (float("inf"), float("-inf")) or c <= 0:
+            continue  # NaN / Infinity / 非正數 → 無效
+        seen[d] = c  # 同日重複取後者（防禦）
+    return sorted(seen.items())
+
+
+def calc_chg_td(rows, n):
+    """交易日口徑漲跌幅（%）：最新有效收盤 vs **含最新在內的第 N 筆**有效收盤。
+
+    語意（Phase 1 正式定案）：chg_N% = (closes[-1] / closes[-N] - 1) * 100
+    （N 筆包含最新交易日；不是第 N+1 筆——Phase 2 整合時統一至此語意）。
+    有效筆數 < N 或基準 <= 0 → None。
+    """
+    closes = _valid_closes(rows)
+    if len(closes) < n:
+        return None
+    base = closes[-n][1]
+    if not base:
+        return None
+    return round((closes[-1][1] / base - 1) * 100, 2)
+
+
+def calc_daily(rows):
+    """1D：最新有效收盤 vs 前一筆有效收盤（沿用既有 chg 語意）。
+
+    有效筆數 < 2 或基準 <= 0 → None。
+    """
+    closes = _valid_closes(rows)
+    if len(closes) < 2:
+        return None
+    prev = closes[-2][1]
+    if not prev:
+        return None
+    return round((closes[-1][1] / prev - 1) * 100, 2)
+
+
+def calc_ytd(rows):
+    """YTD：最新有效收盤 vs 資料最新年度的首筆有效收盤（沿用既有語意）。
+
+    基準 <= 0 或當年無有效收盤 → None。
+    """
+    closes = _valid_closes(rows)
+    if not closes:
+        return None
+    year = closes[-1][0].year
+    base = next((c for d, c in closes if d.year == year), None)
+    if base is None or base <= 0:
+        return None
+    return round((closes[-1][1] / base - 1) * 100, 2)
+
+
+def get_period_baseline(rows, label):
+    """期間基準價格與基準日期（供追蹤/除錯）：回傳 (baseline_close, baseline_date)。
+
+    1D/YTD/交易日週期各自語意；資料不足 → (None, None)。
+    """
+    closes = _valid_closes(rows)
+    if label == "1D":
+        return (closes[-2][1], closes[-2][0]) if len(closes) >= 2 else (None, None)
+    if label == "YTD":
+        if not closes:
+            return (None, None)
+        year = closes[-1][0].year
+        base = next(((d, c) for d, c in closes if d.year == year), None)
+        return (base[1], base[0]) if base else (None, None)
+    n = TRADING_DAY_PERIODS.get(label)
+    if n is None or len(closes) < n:
+        return (None, None)
+    d, c = closes[-n]
+    return (c, d)
+
+
+def calculate_period_return(rows, label):
+    """統一入口：給期間標籤回傳漲跌幅（%）或 None。
+
+    支援：1D、YTD、及 TRADING_DAY_PERIODS 全部標籤（5D/20D/60D/120D/180D/1Y/3Y/5Y/10Y）。
+    未知標籤 → ValueError（呼叫端應在開發期就抓到拼錯，不靜默）。
+    """
+    if label == "1D":
+        return calc_daily(rows)
+    if label == "YTD":
+        return calc_ytd(rows)
+    n = TRADING_DAY_PERIODS.get(label)
+    if n is None:
+        raise ValueError(f"未知期間標籤：{label!r}（支援：1D/YTD/{'/'.join(TRADING_DAY_PERIODS)}）")
+    return calc_chg_td(rows, n)
+
+
+def validate_period_data(rows, label):
+    """資料有效性檢查（供 QA/追蹤）：回傳 dict，不拋錯。
+
+    {label, valid_count, required, sufficient, baseline_close, baseline_date, status}
+    status: ok（足額且可算）| insufficient（筆數不足）| not_applicable（無資料）
+    """
+    closes = _valid_closes(rows)
+    if label == "1D":
+        required = 2
+    elif label == "YTD":
+        required = 1
+    else:
+        required = TRADING_DAY_PERIODS.get(label, 0)
+    base_c, base_d = get_period_baseline(rows, label)
+    sufficient = len(closes) >= required and len(closes) > 0
+    status = "not_applicable" if not closes else ("ok" if sufficient and base_c else "insufficient")
+    return {
+        "label": label,
+        "valid_count": len(closes),
+        "required": required,
+        "sufficient": sufficient,
+        "baseline_close": base_c,
+        "baseline_date": base_d.isoformat() if base_d else None,
+        "status": status,
+    }
