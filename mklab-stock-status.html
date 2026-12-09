@@ -124,7 +124,7 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
  <p class="sub" id="downloadStatus">下載按鈕會在對應資料成功載入後啟用。</p>
  </div>
 </section>
-<footer class="foot">MKLAB-STOCK · Draft only · 本頁管理員密碼僅為前端簡易 UI 門檻，不是真正存取控制；不觸發資料更新、不執行修復操作。資料日期與驗證狀態以各來源檔案為準。</footer>
+<footer class="foot">MKLAB-STOCK · Draft only · 管理員驗證由 GitHub Actions Secret 建置 PBKDF2 verifier；僅為前端 UI 門檻，不是真正存取控制，公開資料 URL 仍可直接存取。不觸發資料更新、不執行修復操作。資料日期與驗證狀態以各來源檔案為準。</footer>
 </main>
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
@@ -210,10 +210,26 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
   usEtfsJson:()=>download('mklab-us-etfs.json',JSON.stringify(state.usEtfsDoc,null,2),'application/json')
  };
  document.querySelectorAll('[data-download]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.download;if(exports[k])exports[k]();}));
- // 僅作一般訪客的 UI 門檻；此值會出現在公開前端原始碼，不能保護資料 URL。
- // 發布前由管理員自行設定，不要在 PR／聊天中提交實際密碼。
- const ADMIN_PASSWORD = '';
+ // 驗證資料由 GitHub Actions 使用 Repository Secret ADMIN_PASSWORD 建置產生。
+ // PBKDF2 verifier 會公開在靜態網站，因此只隱藏下載 UI，不能保護公開資料 URL。
+ const ADMIN_AUTH_URL = 'assets/admin-auth.json';
  const ADMIN_SESSION_KEY = 'mklab_admin_download_unlocked';
+ let adminAuth = null;
+ async function loadAdminAuth(){
+  const r=await fetch(ADMIN_AUTH_URL,{cache:'no-store'});
+  if(!r.ok)throw new Error('管理員驗證設定尚未部署（HTTP '+r.status+'）。');
+  const d=await r.json();
+  if(d.algorithm!=='PBKDF2-HMAC-SHA256'||!Number.isInteger(d.iterations)||d.iterations<100000||!/^[0-9a-f]{32}$/.test(d.salt)||!/^[0-9a-f]{64}$/.test(d.verifier))throw new Error('管理員驗證設定格式錯誤。');
+  return d;
+ }
+ function hexBytes(hex){return Uint8Array.from(hex.match(/.{2}/g),x=>parseInt(x,16));}
+ async function verifyAdminPassword(password){
+  if(!adminAuth)adminAuth=await loadAdminAuth();
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hexBytes(adminAuth.salt),iterations:adminAuth.iterations},key,256);
+  const actual=new Uint8Array(bits),expected=hexBytes(adminAuth.verifier);
+  return actual.length===expected.length&&actual.every((v,i)=>v===expected[i]);
+ }
  function setAdminUnlocked(unlocked){
   $('adminLogin').hidden=unlocked;
   $('adminUnlocked').hidden=!unlocked;
@@ -221,14 +237,18 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
   if(unlocked){sessionStorage.setItem(ADMIN_SESSION_KEY,'1');$('adminMessage').textContent='下載區已解鎖。';}
   else{sessionStorage.removeItem(ADMIN_SESSION_KEY);$('adminPassword').value='';$('adminMessage').textContent='下載操作僅在解鎖後顯示。';}
  }
- $('adminUnlock').addEventListener('click',()=>{
-  if(!ADMIN_PASSWORD){$('adminMessage').textContent='尚未設定管理員密碼；請先在此 HTML 的 ADMIN_PASSWORD 設定。';return;}
-  if($('adminPassword').value===ADMIN_PASSWORD){setAdminUnlocked(true);}
-  else{$('adminMessage').textContent='密碼不正確，請再試一次。';}
- });
- $('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminUnlock').click();});
+ async function unlockAdmin(){
+  const button=$('adminUnlock');button.disabled=true;$('adminMessage').textContent='正在驗證…';
+  try{
+   if(await verifyAdminPassword($('adminPassword').value)){setAdminUnlocked(true);}
+   else{$('adminMessage').textContent='密碼不正確，請再試一次。';}
+  }catch(e){$('adminMessage').textContent=e.message||'驗證失敗，請稍後重試。';}
+  finally{button.disabled=false;}
+ }
+ $('adminUnlock').addEventListener('click',unlockAdmin);
+ $('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')unlockAdmin();});
  $('adminLock').addEventListener('click',()=>setAdminUnlocked(false));
- if(ADMIN_PASSWORD && sessionStorage.getItem(ADMIN_SESSION_KEY)==='1')setAdminUnlocked(true);
+ if(sessionStorage.getItem(ADMIN_SESSION_KEY)==='1')setAdminUnlocked(true);
  async function load(){
   $('healthTitle').textContent='正在讀取資料來源…';$('healthDot').className='dot';
   const specs=[['twStocks','stocks.json','stocks'],['twEtfs','etf-meta.json','etfs'],['usStocks','us/us-stocks.json','stocks'],['usEtfs','us/us-etfs.json','etfs']];
@@ -249,6 +269,6 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
 <script>
 window.addEventListener("DOMContentLoaded",()=>{if(window.MKLAB){MKLAB.Shell?.mount({active:"market"});MKLAB.initDrawer?.();MKLAB.Drawer?.close();}document.querySelector(".drawer-mask")?.classList.remove("open");});
 </script>
-<footer class="footer" role="contentinfo"><div class="footer-inner"><span class="disclaimer-footer">資料庫狀態以已發布資料及 QA 產物為準；密碼鎖僅為前端簡易 UI 門檻。</span><a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a></div></footer>
+<footer class="footer" role="contentinfo"><div class="footer-inner"><span class="disclaimer-footer">資料庫狀態以已發布資料及 QA 產物為準；管理員驗證僅為前端 UI 門檻。</span><a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a></div></footer>
 </body>
 </html>
