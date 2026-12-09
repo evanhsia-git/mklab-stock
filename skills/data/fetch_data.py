@@ -1243,6 +1243,26 @@ def run_weekly():
 
 
 # ===== 指數模式 =====
+def calc_chg_20d(closes):
+    """20 個交易日漲跌幅（%）：以最近第 21 筆有效收盤為基準。
+
+    規則（2026-12-09 PR #67 第二輪定案，正式計算邏輯——fetch_one 與測試都呼叫本函式）：
+    - closes：任意序列，最新在最後；允許含 None/NaN（本函式自行排除，不做插補、不補 0）
+    - 有效筆數 < 21 → None（窗口不足，非錯誤——與「來源失敗」回 None 同形，由呼叫端區分）
+    - 基準（第 21 筆有效收盤）為 0 → None（除零保護）
+    - 不得使用日曆日、不得用前次殘留值冒充
+    """
+    if closes is None:
+        return None
+    valid = [float(c) for c in closes if c is not None and c == c]
+    if len(valid) < 21:
+        return None
+    base = valid[-21]
+    if not base:
+        return None
+    return round((valid[-1] - base) / base * 100, 2)
+
+
 def run_indices():
     """每日：yfinance 抓全球主要指數 + 各國代表 ETF + 巨集經濟指標，寫入 data/indices.json。"""
     try:
@@ -1287,7 +1307,10 @@ def run_indices():
                 continue
             try:
                 t = yf.Ticker(sym)
-                h = t.history(period="1mo", interval="1d")
+                # 2026-12-09（Ivan 授權 PR）：period 1mo→3mo——1mo 窗口在月初/含假日市場（日經等）
+                # 常不足 21 個交易日，導致 chg_20d 幾乎全數為 None（實查 2026-12-08：21 檔僅 FTSE 達標）。
+                # 3mo 提供足夠窗深；chg_pct 仍取最後兩筆，不受窗深影響。
+                h = t.history(period="3mo", interval="1d")
                 if h is None or h.empty:
                     last_err = f"{sym} empty"
                     continue
@@ -1300,10 +1323,9 @@ def run_indices():
                 close = float(last["Close"])
                 prev_close = float(prev["Close"])
                 chg_pct = round((close - prev_close) / prev_close * 100, 2) if prev_close else None
-                # 20D（月漲跌）：以最近第 21 個交易日收盤為基準；1mo 內不足 21 個交易日則 None
-                chg_20d = None
-                if len(valid) >= 21 and float(valid.iloc[-21]["Close"]):
-                    chg_20d = round((close - float(valid.iloc[-21]["Close"])) / float(valid.iloc[-21]["Close"]) * 100, 2)
+                # 20D（月漲跌）：正式計算函式 calc_chg_20d（本檔模組層）——測試直接驗證該函式，
+                # 此處只負責餵入原始 Close 序列（NaN 由函式自行排除）
+                chg_20d = calc_chg_20d(h["Close"].tolist())
                 return {
                     "close": round(close, 2),
                     "prev_close": round(prev_close, 2),
@@ -1342,9 +1364,11 @@ def run_indices():
                 row.update(rec)
                 LOG.info(f"  {sym} {item.get('name')}: {rec['close']} ({rec['chg_pct']}%, as_of={rec['as_of']})")
             else:
+                # 2026-12-09 PR #67 第二輪：失敗分支補 chg_20d: None——macro/indices 每筆結構一致
                 row["close"] = None
                 row["prev_close"] = None
                 row["chg_pct"] = None
+                row["chg_20d"] = None
                 row["as_of"] = None
                 LOG.warn(f"  {sym} {item.get('name')}: 未取得（留 null）")
             out.append(row)
@@ -1368,7 +1392,7 @@ def run_indices():
                 "value": rec.get("close"),
                 "prev_value": rec.get("prev_close"),
                 "chg_pct": rec.get("chg_pct"),
-                # 2026-12-02（Ivan 指示）：帶入 20D 月漲跌（fetch_one 已從 1mo history 計算，
+                # 2026-12-02（Ivan 指示）：帶入 20D 月漲跌（fetch_one 從 3mo history 計算，
                 # macro 構建時漏帶 → 前端 20D 永遠 '-'）
                 "chg_20d": rec.get("chg_20d"),
                 "as_of": rec.get("as_of"),
@@ -1377,12 +1401,14 @@ def run_indices():
             }
             LOG.info(f"  {item_id} ({item.get('label')}): {rec['close']} ({rec['chg_pct']}%, as_of={rec['as_of']})")
         else:
+            # 2026-12-09 PR #67 第二輪：失敗分支補 chg_20d: None——成功/失敗分支結構一致
             macro[item_id] = {
                 "label": item.get("label"),
                 "unit": item.get("unit"),
                 "value": None,
                 "prev_value": None,
                 "chg_pct": None,
+                "chg_20d": None,
                 "as_of": None,
                 "yf": item.get("yf"),
                 "desc": item.get("desc")
