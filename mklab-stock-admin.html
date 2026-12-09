@@ -8,8 +8,8 @@
 <base href="/mklab-stock/">
 <link rel="stylesheet" href="assets/css/mklab-theme.css">
 <style>
-:root{color-scheme:dark;--panel:var(--surface,#171c27);--line:var(--border,#30394a);--muted:var(--text-muted,#9aa6b8);--good:#29a879;--warn:#d6a64c;--bad:#df6868}
-*{box-sizing:border-box}body{margin:0;background:var(--bg,#0d1119);color:var(--text,#e8edf5);font:15px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif}
+:root{color-scheme:dark;--panel:var(--surface);--line:var(--border);--good:var(--down);--warn:var(--warn);--bad:var(--up)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg,#0d1119);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif}
 main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}.brand{font-size:13px;color:var(--muted);letter-spacing:.08em}.title{font-size:clamp(25px,4vw,36px);font-weight:750;margin:4px 0}.sub{color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:var(--panel);color:inherit;text-decoration:none;cursor:pointer;font:inherit}.btn:hover{border-color:#6b91c7}.btn:disabled{opacity:.38;cursor:not-allowed}
 .status{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 15px;background:var(--panel);margin:18px 0}.dot{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:none}.dot.good{background:var(--good)}.dot.bad{background:var(--bad)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:clamp(25px,3vw,34px);font-weight:750;letter-spacing:-.03em;margin:5px 0}.metric-note{font-size:12px;color:var(--muted)}section{margin-top:28px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}.section-head h2{font-size:19px;margin:0}.section-head p{margin:0;color:var(--muted);font-size:12px}
@@ -23,7 +23,14 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
 </style>
 </head>
 <body>
-<main>
+<header class="sticky-header" role="banner">
+  <div id="utilbar" class="utilbar"><a class="brand" id="brand" href="index.html" aria-label="回首頁"></a><span class="spacer"></span><button class="mobile-menu-btn" onclick="MKLAB.Drawer.toggle()" aria-label="開啟選單"><span class="hamburger">☰</span></button></div>
+  <nav id="mainNav" class="nav" aria-label="主導覽"></nav>
+  <div class="freshness" aria-live="polite">資料載入中…</div>
+</header>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><button class="close-x" onclick="MKLAB.Drawer.close()" aria-label="關閉抽屜">×</button><div class="drawer-content" id="drawerContent"></div></aside>
+<div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
+<main class="wrap">
 <header class="top">
  <div><div class="brand">MKLAB-STOCK / OPERATIONS</div><h1 class="title">資料庫管理中心</h1><div class="sub">Database Control Center · Draft Preview</div></div>
  <div class="actions"><a class="btn" href="index.html">回到網站</a><button class="btn" id="refresh">重新讀取</button></div>
@@ -93,6 +100,8 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
 </section>
 <footer class="foot">MKLAB-STOCK · Draft only · 本頁管理員密碼僅為前端簡易 UI 門檻，不是真正存取控制；不觸發資料更新、不執行修復操作。資料日期與驗證狀態以各來源檔案為準。</footer>
 </main>
+<script src="assets/js/data-client.js"></script>
+<script src="assets/js/mklab-core.js"></script>
 <script>
 (() => {
  'use strict';
@@ -162,5 +171,9 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
  $('refresh').addEventListener('click',load);load().catch(e=>{$('healthTitle').textContent='面板初始化失敗';$('healthText').textContent=e.message;$('healthDot').className='dot bad';});
 })();
 </script>
+<script>
+window.addEventListener("DOMContentLoaded",()=>{if(window.MKLAB){MKLAB.Shell?.mount({active:"market"});MKLAB.initDrawer?.();}});
+</script>
+<footer class="footer" role="contentinfo"><div class="footer-inner"><span class="disclaimer-footer">資料庫狀態以已發布資料及 QA 產物為準；密碼鎖僅為前端簡易 UI 門檻。</span><a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a></div></footer>
 </body>
 </html>
