@@ -37,6 +37,40 @@ def ret_since(rows, days=None, ytd=False):
     return (rows[-1][4] - base) / base * 100
 
 
+# Phase 2 修正（2026-12-09 Ivan）：產業報酬樣本必須與全站資料日（meta.as_of）對齊——
+# 過期行情（price_asof 落後）、無有效價格（price=None）、K 線最新日不等到 as_of 的
+# 個股不得參與當日產業平均（不得用舊收盤冒充當日、不得補 0/推估）。
+# 交易日報酬欄（chg_5d~chg_1y）一律以此函式篩選樣本；n_* 反映真正納入平均的檔數。
+def industry_eligible_members(members, series, as_of):
+    """篩選可參與當日產業交易日報酬平均的成分股（正式邏輯，測試直接呼叫本函式）。
+
+    納入條件（全部滿足）：
+      1. stocks.json 個股 price 為有效數值且 > 0。
+      2. price_asof 與全站 as_of 一致（同為 YYYY-MM-DD 字串直接比對）。
+      3. 個股 K 線/快照序列的最新有效日期 == as_of（cp._parse_date 統一解析雙格式）。
+    任一不符 → 排除（該股不進入任何期間樣本，不得以舊日收盤冒充當日）。
+    回傳 [sym, ...]（保 members 原順序）。
+    """
+    as_of_date = cp._parse_date(as_of)
+    if as_of_date is None:
+        return []
+    out = []
+    for m in members:
+        price = m.get("price")
+        if not isinstance(price, (int, float)) or price != price or price <= 0:
+            continue  # price=None / NaN / <=0
+        if m.get("price_asof") != as_of:
+            continue  # 行情日落後（或 None）
+        rows = series.get(m.get("sym")) or []
+        if not rows:
+            continue
+        last_d = cp._parse_date(rows[-1][0])
+        if last_d is None or last_d != as_of_date:
+            continue  # K 線最新有效日不等於全站資料日
+        out.append(m["sym"])
+    return out
+
+
 def main():
     doc = json.load(open(STOCKS, encoding="utf-8"))
     as_of = doc.get("meta", {}).get("as_of")
@@ -60,14 +94,17 @@ def main():
         # 先計算各成分股自身期間漲跌幅（compute_periods.calculate_period_return：
         # 有效收盤筆數制、連假/停牌 None 不佔筆數），再對有效成分股等權平均——
         # 與個股同語意，跨市場比較無障礙。n_<label> 記錄各期間有效樣本數。
+        # Phase 2 修正（Ivan）：樣本先經 industry_eligible_members 日期一致性篩選
+        # （price>0＋price_asof=as_of＋K 線最新日=as_of）——過期行情不冒充當日。
         # 舊日曆天欄（w1/m1/m3/m6/y1/y5）保留至前端遷移完成（Phase 4），不刪除。
+        elig_syms = set(industry_eligible_members(members, series, as_of))
         td_row = {}
         for _fld, _label in (("chg_5d", "5D"), ("chg_20d", "20D"), ("chg_60d", "60D"),
                              ("chg_120d", "120D"), ("chg_180d", "180D"), ("chg_1y", "1Y")):
-            vals = [v for v in (cp.calculate_period_return(series.get(m["sym"]) or [], _label)
-                                for m in members) if v is not None]
+            vals = [v for v in (cp.calculate_period_return(series.get(sym) or [], _label)
+                                for sym in elig_syms) if v is not None]
             td_row[_fld] = round(statistics.mean(vals), 2) if vals else None
-            td_row[f"n_{_fld[4:]}"] = len(vals)  # 有效樣本數（n_5d/n_20d/…）
+            td_row[f"n_{_fld[4:]}"] = len(vals)  # 有效樣本數（n_5d/n_20d/…）＝真正參與平均的檔數
         rows.append({
             "nm": nm,
             "chg": round(statistics.mean(chgs), 2),

@@ -198,8 +198,13 @@ CHG_PERIODS = {"chg_1m": 30, "chg_3m": 91, "chg_6m": 182, "chg_2y": 730}
 # 語意（Phase 1 定案）：chg_N% = (最新有效收盤 ÷ 含最新在內的第 N 筆有效收盤 − 1)×100
 # ——基準=第 N 筆，不是第 N+1 筆（PR #67 的 -(N+1) 語意自此退役，全站重算）。
 # 5D 一週、20D 一月、60D 三月、120D 半年、180D 九個月、5Y/10Y 定義見共用模組（資料累積後自動有值）。
-CHG_TD_PERIODS = {"chg_5d": 5, "chg_20d": 20, "chg_60d": 60, "chg_120d": 120, "chg_180d": 180,
-                  "chg_1y": 250, "chg_3y": 750}
+# Phase 2 修正（Ivan）：筆數不再手動複製——由共用模組 TRADING_DAY_PERIODS 產生映射；
+# _CHG_TD_LABELS 明確圈定本階段正式寫入 stocks.json 的期間範圍（5Y/10Y 僅在共用模組
+# 定義、待資料累積，不得提前寫入正式 JSON）。
+_CHG_TD_LABELS = ("5D", "20D", "60D", "120D", "180D", "1Y", "3Y")
+_CHG_TD_FIELD = {"5D": "chg_5d", "20D": "chg_20d", "60D": "chg_60d", "120D": "chg_120d",
+                 "180D": "chg_180d", "1Y": "chg_1y", "3Y": "chg_3y"}
+CHG_TD_PERIODS = {_CHG_TD_FIELD[_l]: cp.TRADING_DAY_PERIODS[_l] for _l in _CHG_TD_LABELS}
 
 
 def calc_chg_td(rows, n):
