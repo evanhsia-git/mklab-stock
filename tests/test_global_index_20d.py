@@ -1,53 +1,272 @@
-"""global 指數 chg_20d 窗口修正測試（2026-12-09，Ivan 授權 PR）。
+"""global 指數 chg_20d 窗口修正測試（2026-12-09，Ivan 授權 PR #67；同日第二輪補強）。
 
 背景：2026-12-08 實查 indices.json——21 檔指數僅 FTSE 100 有 chg_20d，其餘（含 Nikkei 225）全 null。
 根因：fetch_one 使用 yfinance history(period="1mo")——月初/含假日市場窗口常不足 21 個交易日，
      而 chg_20d 需要 >=21 筆（valid.iloc[-21]）。
 修正：period 1mo→3mo（窗深足夠；chg_pct 仍取最後兩筆，不受影響）。
 
-本測試：
-1. 源碼防回退斷言：fetch_one 區段必須使用 period="3mo"，且不得殘留 "1mo" 於該呼叫。
-2. 21 筆閾值計算驗證：20 筆→None、21 筆→有值、22 筆→以第 -21 筆為基準（與源碼同式）。
+第二輪補強（2026-12-09 Ivan 指示）：
+1. 正式程式提供可獨立測試的計算函式 fetch_data.calc_chg_20d()，fetch_one() 呼叫它——
+   測試直接呼叫正式函式，不再複製計算公式。
+2. yfinance 呼叫以 unittest.mock 驗證（period="3mo", interval="1d"），不連真實 Yahoo；
+   覆蓋空資料／全 NaN／有效資料不足／fallback_yf 備援，且不影響 close/prev_close/chg_pct/as_of。
+3. macro/indices 失敗分支補 chg_20d: None——每筆資料結構一致。
 """
-import io
 import json
 import os
 import sys
+import tempfile
+import types
 import unittest
+from unittest import mock
+
+import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
+import fetch_data  # noqa: E402
+
 FETCH = os.path.join(ROOT, "skills", "data", "fetch_data.py")
 
 
-class GlobalIndex20dWindowTests(unittest.TestCase):
-    def test_01_fetch_one_uses_3mo_window(self):
-        """防回退：fetch_one 的 history 呼叫必須是 period="3mo"。"""
+class CalcChg20dOfficialTests(unittest.TestCase):
+    """直接驗證正式計算函式 fetch_data.calc_chg_20d（fetch_one 呼叫的同一個函式）。"""
+
+    def test_01_20_valid_closes_returns_none(self):
+        # 20 筆有效收盤（1mo 窗口在含假日市場的典型長度）→ None
+        self.assertIsNone(fetch_data.calc_chg_20d([100.0 + i for i in range(20)]))
+
+    def test_02_21_valid_closes_calculated(self):
+        # 21 筆→有值：close=120，基準=closes[-21]=100 → +20.0%
+        self.assertEqual(fetch_data.calc_chg_20d([100.0] * 20 + [120.0]), 20.0)
+
+    def test_03_22_valid_closes_uses_index_minus21(self):
+        # 22 筆→基準為第 -21 筆（index 1）＝100（首筆 50 在 -22 位置）→ (110-100)/100 = +10.0%
+        self.assertEqual(fetch_data.calc_chg_20d([50.0] + [100.0] * 20 + [110.0]), 10.0)
+
+    def test_04_63_valid_closes_calculated(self):
+        # 63 筆（3mo 窗口典型長度）→ 仍以第 -21 筆為基準
+        closes = [100.0] * 42 + [90.0] * 20 + [110.0]
+        self.assertEqual(fetch_data.calc_chg_20d(closes), round((110.0 - 90.0) / 90.0 * 100, 2))
+
+    def test_05_zero_base_returns_none(self):
+        # 基準收盤價為 0 → None（除零保護，不得產生 inf/巨大值）
+        self.assertIsNone(fetch_data.calc_chg_20d([0.0] * 20 + [110.0]))
+
+    def test_06_nan_and_none_excluded(self):
+        # 有 NaN/None 夾雜 → 排除後以有效序列計算
+        closes = [50.0] + [None] * 5 + [float("nan")] + [100.0] * 20 + [110.0]
+        # 有效序列＝50 + 100*20 + 110＝22 筆 → 基準為第 -21 筆有效值＝100
+        self.assertEqual(fetch_data.calc_chg_20d(closes), 10.0)
+
+    def test_07_none_or_empty_input_returns_none(self):
+        self.assertIsNone(fetch_data.calc_chg_20d(None))
+        self.assertIsNone(fetch_data.calc_chg_20d([]))
+
+    def test_08_no_zero_filling(self):
+        # 不得把缺失值填成 0：NaN 在序列開頭時被跳過，基準是第一筆有效值（若誤填 0 基準會變 0→None）
+        closes = [float("nan")] + [100.0] * 20 + [110.0]
+        self.assertEqual(fetch_data.calc_chg_20d(closes), 10.0)
+
+
+class _FakeLog:
+    """fetch_data.LOG 的最小替身（避免測試寫正式 fetch-log.json）。"""
+
+    def __init__(self):
+        self.stats = {"details": {}}
+
+    def info(self, *a, **k):
+        pass
+
+    def warn(self, *a, **k):
+        pass
+
+    def error(self, *a, **k):
+        pass
+
+    def finish(self, *a, **k):
+        pass
+
+
+def _mk_hist(closes, dates=None):
+    """以收盤序列造 yfinance 風格 DataFrame（DatetimeIndex，Close 欄）。"""
+    if dates is None:
+        idx = pd.bdate_range("2026-09-01", periods=len(closes))
+    else:
+        idx = pd.to_datetime(dates)
+    return pd.DataFrame({"Close": closes, "Open": closes, "High": closes, "Low": closes}, index=idx)
+
+
+class FetchOneMockTests(unittest.TestCase):
+    """以 mock 驗證 fetch_one/run_indices 的 yfinance 呼叫與 graceful degradation（不連真實 Yahoo）。"""
+
+    def _run(self, ticker_cls):
+        """在 fake yfinance 環境跑 run_indices，回傳 (indices.json 內容, history 呼叫記錄)。"""
+        calls = []
+
+        class RecordingTicker(ticker_cls):
+            def history(self, period=None, interval=None):
+                calls.append((self.sym, period, interval))
+                return super().history(period=period, interval=interval)
+
+        fake_yf = types.SimpleNamespace(Ticker=RecordingTicker)
+        tmp = tempfile.mkdtemp(prefix="idx20d_")
+        cfg = {
+            "markets": [{
+                "indices": [
+                    {"market": "JP", "name": "日經225", "yf": "^N225", "fallback_yf": "1329.T"},
+                    {"market": "US", "name": "S&P500", "yf": "^GSPC"},
+                ],
+                "etfs": [],
+            }],
+            "macro": [
+                {"id": "vix", "label": "VIX", "unit": "", "yf": "^VIX"},
+                {"id": "usdjpy", "label": "美元日圓", "unit": "", "yf": "USDJPY=X", "fallback_yf": "JPY=X"},
+            ],
+        }
+        with open(os.path.join(tmp, "indices-config.json"), "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
+                mock.patch.object(fetch_data, "OUT", tmp), \
+                mock.patch.object(fetch_data, "LOG", _FakeLog()):
+            fetch_data.run_indices()
+        out = json.load(open(os.path.join(tmp, "indices.json"), encoding="utf-8"))
+        return out, calls
+
+    def test_01_history_called_with_3mo_1d_no_real_network(self):
+        # 正式程式必須以 period="3mo", interval="1d" 呼叫 history（mock 環境下不會連真實 Yahoo）
+        class T:
+            def __init__(self, sym):
+                self.sym = sym
+
+            def history(self, period=None, interval=None):
+                return _mk_hist([100.0 + i for i in range(63)])
+
+        out, calls = self._run(T)
+        self.assertTrue(calls, "history 必須被呼叫")
+        for sym, period, interval in calls:
+            self.assertEqual((period, interval), ("3mo", "1d"),
+                             f"{sym} 的 history 參數必須是 period=3mo, interval=1d")
+
+    def test_02_success_fields_complete_including_chg_20d(self):
+        # 63 筆有效：close/prev_close/chg_pct/chg_20d/as_of 全部存在——chg_pct 仍取最後兩筆不受影響
+        closes = [100.0] * 42 + [90.0] * 20 + [110.0]
+
+        class T:
+            def __init__(self, sym):
+                self.sym = sym
+
+            def history(self, period=None, interval=None):
+                return _mk_hist(closes)
+
+        out, _ = self._run(T)
+        row = next(r for r in out["indices"] if r["yf"] == "^N225")
+        self.assertEqual(row["close"], 110.0)
+        self.assertEqual(row["prev_close"], 90.0)
+        self.assertEqual(row["chg_pct"], 22.22)
+        self.assertEqual(row["chg_20d"], 22.22)
+        self.assertTrue(row["as_of"])
+
+    def test_03_empty_history_falls_back(self):
+        # 主代號空資料 → 嘗試 fallback_yf（備援機制不得破壞）→ 以 fallback 資料出值
+        class T:
+            def __init__(self, sym):
+                self.sym = sym
+
+            def history(self, period=None, interval=None):
+                if self.sym == "^N225":
+                    return _mk_hist([])  # empty
+                return _mk_hist([100.0] * 20 + [120.0])  # fallback 1329.T
+
+        out, calls = self._run(T)
+        syms = [c[0] for c in calls]
+        self.assertIn("^N225", syms)
+        self.assertIn("1329.T", syms, "主代號失敗必須嘗試 fallback_yf")
+        row = next(r for r in out["indices"] if r["yf"] == "^N225")
+        self.assertEqual(row["close"], 120.0)
+        self.assertEqual(row["chg_20d"], 20.0)
+
+    def test_04_all_nan_history_fallback_also_fails_structure_consistent(self):
+        # 全 NaN → fallback 也失敗 → 失敗分支必須含 chg_20d: None（結構與成功分支一致）
+        class T:
+            def __init__(self, sym):
+                self.sym = sym
+
+            def history(self, period=None, interval=None):
+                if self.sym == "USDJPY=X":
+                    return _mk_hist([float("nan")] * 30)  # 全 NaN
+                return _mk_hist([])  # 其餘 empty
+
+        out, _ = self._run(T)
+        row = next(r for r in out["indices"] if r["yf"] == "^N225")
+        for k in ("close", "prev_close", "chg_pct", "chg_20d", "as_of"):
+            self.assertIn(k, row, f"失敗分支缺欄位 {k}")
+            self.assertIsNone(row[k], f"失敗分支 {k} 必須為 None")
+        m = out["macro"]["usdjpy"]
+        self.assertIn("chg_20d", m, "macro 失敗分支必須含 chg_20d 欄位")
+        self.assertIsNone(m["chg_20d"])
+
+    def test_05_insufficient_bars_graceful_degradation(self):
+        # 來源成功但有效資料不足 21 筆：close/chg_pct 有值、chg_20d=None——不得補 0、不得殘留舊值
+        class T:
+            def __init__(self, sym):
+                self.sym = sym
+
+            def history(self, period=None, interval=None):
+                return _mk_hist([100.0 + i for i in range(20)])
+
+        out, _ = self._run(T)
+        row = next(r for r in out["indices"] if r["yf"] == "^N225")
+        self.assertEqual(row["close"], 119.0)
+        self.assertEqual(row["chg_pct"], round((119.0 - 118.0) / 118.0 * 100, 2))
+        self.assertIsNone(row["chg_20d"], "窗口不足 21 個交易日時 chg_20d 必須為 None")
+
+    def test_06_macro_success_branch_carries_chg_20d(self):
+        # macro 成功分支結構：chg_20d 由 rec 帶入
+        closes = [100.0] * 42 + [50.0] * 20 + [40.0]
+
+        class T:
+            def __init__(self, sym):
+                self.sym = sym
+
+            def history(self, period=None, interval=None):
+                if self.sym == "^VIX":
+                    return _mk_hist(closes)
+                return _mk_hist([])
+
+        out, _ = self._run(T)
+        m = out["macro"]["vix"]
+        self.assertEqual(m["value"], 40.0)
+        self.assertIn("chg_20d", m)
+        self.assertEqual(m["chg_20d"], round((40.0 - 50.0) / 50.0 * 100, 2))
+
+
+class SourceContractTests(unittest.TestCase):
+    """源碼契約：計算必須走正式函式、窗口必須 3mo、失敗分支結構一致。"""
+
+    def test_01_fetch_one_calls_official_calc(self):
+        src = open(FETCH, encoding="utf-8").read()
+        self.assertIn("chg_20d = calc_chg_20d(", src,
+                      "fetch_one 必須呼叫正式函式 calc_chg_20d，不得內聯複製公式")
+        self.assertNotIn("valid.iloc[-21]", src,
+                         "fetch_one 不得殘留內聯計算（必須走 calc_chg_20d）")
+
+    def test_02_fetch_one_uses_3mo_window(self):
         src = open(FETCH, encoding="utf-8").read()
         self.assertIn('t.history(period="3mo", interval="1d")', src,
                       "fetch_one 必須使用 3mo 窗口（1mo 在月初/含假日市場不足 21 個交易日）")
         self.assertNotIn('period="1mo"', src,
                          "不得殘留 1mo 窗口（會讓 chg_20d 在月初幾乎全數為 None）")
 
-    def test_02_threshold_20_vs_21_bars(self):
-        """21 筆閾值：20 筆→None；21 筆→有值（與 fetch_one 同式驗證）。"""
-        def calc(closes):
-            # 與 fetch_data.py fetch_one 相同的表達式（源碼同式）
-            chg_20d = None
-            if len(closes) >= 21 and float(closes[-21]):
-                chg_20d = round((float(closes[-1]) - float(closes[-21])) / float(closes[-21]) * 100, 2)
-            return chg_20d
+    def test_03_failure_branches_have_chg_20d_field(self):
+        src = open(FETCH, encoding="utf-8").read()
+        self.assertGreaterEqual(src.count('row["chg_20d"] = None'), 1,
+                                "indices/etfs 失敗分支必須補 chg_20d: None")
+        self.assertGreaterEqual(src.count('"chg_20d": None'), 1,
+                                "macro 失敗分支必須補 chg_20d: None")
 
-        # 20 筆（1mo 窗口在含假日市場的典型長度）→ None
-        self.assertIsNone(calc([100.0 + i for i in range(20)]))
-        # 21 筆→有值：close=120，基準=closes[-21]=100 → +20.0%
-        self.assertEqual(calc([100.0] * 20 + [120.0]), 20.0)
-        # 22 筆→基準為第 -21 筆（index 1）
-        self.assertEqual(calc([50.0] + [100.0] * 20 + [110.0]), 10.0)
-
-    def test_03_comment_documents_rationale(self):
-        """註解必須記錄修正原因（可追溯）。"""
+    def test_04_comment_documents_rationale(self):
         src = open(FETCH, encoding="utf-8").read()
         self.assertIn("1mo→3mo", src)
         self.assertIn("FTSE", src)
