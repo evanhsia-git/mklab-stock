@@ -33,7 +33,7 @@ jobs:
           ! grep -R "PR-only-test-password-123" "${{ runner.temp }}/pages-site"
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
