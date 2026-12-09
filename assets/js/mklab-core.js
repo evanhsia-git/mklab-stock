@@ -84,13 +84,13 @@
     //   與 indices chg_20d（PR #67）同口徑）；YTD = 資料最新年 1/1 後首筆有效收盤（calc_ytd）；
     //   1Y/3Y = 日曆天口徑（chg_1y=365 / chg_3y=1095，與 1m/3m/6m 同家族）。
     //   資料不足一律 '-'（null），不補 0 不推測。
-    chg1d:   { label:'1D',  type:'pct', sortable:true, fmt:r=>r.chg!=null?(r.chg>0?'+':'')+Number(r.chg).toFixed(2)+'%':'-' },
+    chg1d:   { label:'1D',  type:'pct', sortable:true, key:'chg', fmt:r=>r.chg!=null?(r.chg>0?'+':'')+Number(r.chg).toFixed(2)+'%':'-' },  // key 指向實際資料欄——getVal 以 col.key||col.id 取值，缺 key 會排序靜默失效（2026-12-09 Ivan 實測發現）
     chg_5d:  { label:'5D',  type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_5d!=null?(r.chg_5d>0?'+':'')+Number(r.chg_5d).toFixed(2)+'%':'-' },
     chg_20d: { label:'20D', type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_20d!=null?(r.chg_20d>0?'+':'')+Number(r.chg_20d).toFixed(2)+'%':'-' },
     chg_60d: { label:'60D', type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_60d!=null?(r.chg_60d>0?'+':'')+Number(r.chg_60d).toFixed(2)+'%':'-' },
     chg_180d:{ label:'180D',type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_180d!=null?(r.chg_180d>0?'+':'')+Number(r.chg_180d).toFixed(2)+'%':'-' },
     // YTD 沿用上方既有 ytd 欄位定義（label:'YTD'＋cellPct），此處不重複註冊（2026-12-09 第二輪修正）
-    chg1y:   { label:'1Y',  type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_1y!=null?(r.chg_1y>0?'+':'')+Number(r.chg_1y).toFixed(2)+'%':'-' },  // industry 表專用標籤（既有 chg_1y label='年漲跌%' 留給原頁面）
+    chg1y:   { label:'1Y',  type:'pct', sortable:true, key:'chg_1y', defDir:-1, fmt:r=>r.chg_1y!=null?(r.chg_1y>0?'+':'')+Number(r.chg_1y).toFixed(2)+'%':'-' },  // industry 表專用標籤（既有 chg_1y label='年漲跌%' 留給原頁面）；key 指向實際資料欄
     chg_3y:  { label:'3Y',  type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_3y!=null?(r.chg_3y>0?'+':'')+Number(r.chg_3y).toFixed(2)+'%':'-' },
     // 52 週位階：5 個等寬區間（0-20/20-40/40-60/60-80/80-100%），以 5 格小方塊顯示目前所在區間
     pos52: { label:'52週位階', type:'html', sortable:true, defDir:-1, fmt:r=>{
