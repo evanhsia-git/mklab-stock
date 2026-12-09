@@ -1392,7 +1392,7 @@ def run_indices():
                 "value": rec.get("close"),
                 "prev_value": rec.get("prev_close"),
                 "chg_pct": rec.get("chg_pct"),
-                # 2026-12-02（Ivan 指示）：帶入 20D 月漲跌（fetch_one 已從 1mo history 計算，
+                # 2026-12-02（Ivan 指示）：帶入 20D 月漲跌（fetch_one 從 3mo history 計算，
                 # macro 構建時漏帶 → 前端 20D 永遠 '-'）
                 "chg_20d": rec.get("chg_20d"),
                 "as_of": rec.get("as_of"),
