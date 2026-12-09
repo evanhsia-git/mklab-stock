@@ -302,6 +302,10 @@ def cmd_holdings_run(args):
     dry = args.dry_run
     failures = []
     ran = []
+    # Active ETF adapter can return non-zero when only some symbols fail.
+    # Preserve the failed-symbol retry state, but do not fail the whole job
+    # when this run also produced valid holdings.
+    partial_success = False
     for name, script in HOLDINGS_SOURCES:
         prev = sources.get(name) or {}
         verified_active_success = (name != "active" or
@@ -339,6 +343,7 @@ def cmd_holdings_run(args):
             if isinstance(result, dict) and result.get("schema_version") == 1:
                 result_schema_version = 1
                 failed_symbols = sorted(set(result.get("failed_symbols") or []))
+                partial_success = partial_success or bool(result.get("succeeded_symbols"))
             ok = p.returncode == 0 and result_schema_version == 1 and not failed_symbols
         else:
             print(f"[holdings] {name}: 執行 {script}")
@@ -358,7 +363,9 @@ def cmd_holdings_run(args):
         if not ok:
             failures.append(name)
     all_ok = not failures and ran
-    rec["status"] = "succeeded" if all_ok else ("failed" if len(failures) == len(ran) and ran else "partial")
+    rec["status"] = "succeeded" if all_ok else (
+        "failed" if len(failures) == len(ran) and ran and not partial_success else "partial"
+    )
     rec["failed_sources"] = failures
     rec["last_attempt"] = _now().isoformat(timespec="seconds")
     if all_ok:
@@ -369,7 +376,7 @@ def cmd_holdings_run(args):
     if dry:
         return 0
     # 全部來源都失敗才讓 job 紅（觸發 retry）；部分失敗＝partial，交由 21:00 補跑班補齊
-    return 1 if (ran and len(failures) == len(ran)) else 0
+    return 1 if (ran and len(failures) == len(ran) and not partial_success) else 0
 
 
 def cmd_check(args):
