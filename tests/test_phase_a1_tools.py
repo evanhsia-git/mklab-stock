@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Phase A1 工具測試：compare_etf_b（唯讀＋四項審查修正）＋ atomic_write_json。
 Fixture 一律使用 tempfile，不得覆蓋正式資料。"""
+import copy
 import hashlib
 import json
 import os
@@ -14,6 +15,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import compare_etf_b as cb  # noqa: E402
 from compare_etf_b import load_strict  # noqa: E402
+import build_tw_etf_b as B2  # noqa: E402
 from build_tw_etf_b import atomic_write_json  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
@@ -58,12 +60,24 @@ class CompareEtfBTests(unittest.TestCase):
     def _compare(self, nm, ns):
         return cb.compare(self.old_meta, self.old_stocks, self.old_nav, self.old_h, nm, ns, self.ssot)
 
-    def test_01_real_370_vs_draft(self):
+    def test_01_real_population_vs_draft(self):
+        # 2026-12-09 動態化：原硬編碼 370 在母體變動（新上市/下市/收錄）時失效
+        #（實證：00421A/00422A/009830 收錄後 etf-meta 373 檔，測試紅燈）。
+        # 2026-12-09 第二輪：明確結構驗證——不得用模糊 fallback（or 鏈）掩蓋資料結構錯誤。
+        self.assertIn("etfs", self.old_meta, "etf-meta.json 必須有 'etfs' 鍵——結構錯誤不得被 fallback 掩蓋")
+        etfs = self.old_meta["etfs"]
+        self.assertIsInstance(etfs, list, "etf-meta['etfs'] 必須是 list")
+        self.assertGreater(len(etfs), 0, "etf-meta['etfs'] 不得為空")
+        expected = len(etfs)  # 直接取自 etfs 陣列長度
         nm = json.load(open(self.nm_path, encoding="utf-8"))
         ns = json.load(open(self.ns_path, encoding="utf-8"))
         diffs, nc, stats = self._compare(nm, ns)
-        self.assertEqual(stats["old"], 370)
-        self.assertEqual(stats["new"], 370)
+        self.assertEqual(stats["old"], expected)
+        self.assertEqual(stats["new"], expected)
+        # 代碼集合直比：數量之外，集合必須完全一致（不得有同數不同碼的錯位）
+        old_syms = {e.get("sym") for e in etfs}
+        new_syms = set((nm.get("funds") or {}).keys())
+        self.assertEqual(old_syms, new_syms, "舊檔與 draft 的代碼集合必須完全一致")
         self.assertEqual([d for d in diffs if d.startswith(("代碼缺漏", "代碼多出", "status", "重複"))], [])
         self.assertEqual([d for d in diffs if "identification" in d], [])
         self.assertEqual([d for d in diffs if "SSOT" in d or "經理費" in d or "保管費" in d], [], diffs[:5])
@@ -235,6 +249,116 @@ class AtomicWriteTests(unittest.TestCase):
         self.assertIn("if args.write_data:", src)
         self.assertIn("未經使用者批准不得使用", src)
         self.assertNotIn("--write-data 解鎖", src)
+
+
+class DynamicPopulationTests(unittest.TestCase):
+    """動態母體回歸（2026-12-09 第二輪補強）：母體增減自動適應、不一致必須被抓。
+
+    全部用隔離 fixture（記憶體複本加工），不得修改正式 data JSON。
+    動態化的反面是「假綠」：若 compare 對增減/不一致/重複/空母體靜默通過，即為缺陷。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        import copy
+        cls.old_meta = json.load(open(os.path.join(DATA, "etf-meta.json"), encoding="utf-8"))
+        cls.old_stocks = json.load(open(os.path.join(DATA, "stocks.json"), encoding="utf-8"))
+        cls.old_nav = json.load(open(os.path.join(DATA, "etf-nav.json"), encoding="utf-8"))
+        cls.old_h = json.load(open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8"))
+        cls.ssot = json.load(open(os.path.join(DATA, "tw-etf-fees.json"), encoding="utf-8")).get("funds", {})
+        cls.gaps = json.load(open(os.path.join(DATA, "gaps.json"), encoding="utf-8"))
+        cls.base_etfs = cls.old_meta["etfs"]
+        cls.expected = len(cls.base_etfs)
+        # 可安全動刀的樣本代號：非 0050（階梯特殊規則）且不在 U6 清單
+        cls.removable = next(e["sym"] for e in cls.base_etfs
+                             if e.get("sym") != "0050" and e.get("sym") not in
+                             ("00635U", "00642U", "00682U", "00693U", "00738U", "00763U"))
+
+    def _compare(self, old_meta, nm, ns):
+        return cb.compare(old_meta, self.old_stocks, self.old_nav, self.old_h, nm, ns, self.ssot)
+
+    def _build(self, meta):
+        """從（加工後的）meta 重建 draft——與正式流程同一 build 函式。"""
+        meta_b, _ = B2.build_meta(meta, B2._load_fee_ssot())
+        status_b = B2.build_status(self.old_stocks, self.old_nav, self.old_h, self.gaps, meta_doc=meta)
+        return meta_b, status_b
+
+    def test_01_added_etf_auto_count(self):
+        """新增一檔 ETF → 預期母體數量自動增加，且無缺漏類差異。"""
+        meta = copy.deepcopy(self.old_meta)
+        meta["etfs"] = self.base_etfs + [{"sym": "0999X", "identification": _id(name="測試新增", mkt="TWSE", iss="測試", ld="2026-12-09"),
+                                          "management_fee": None, "custody_fee": None}]
+        nm, ns = self._build(meta)
+        diffs, nc, stats = self._compare(meta, nm, ns)
+        self.assertEqual(stats["old"], self.expected + 1, "舊側母體數必須自動 +1")
+        self.assertEqual(stats["new"], self.expected + 1, "新 draft 母體數必須自動 +1")
+        self.assertEqual([d for d in diffs if d.startswith(("代碼缺漏", "代碼多出", "status", "重複"))], [],
+                         f"新增合規標的不應產生集合差異: {diffs[:5]}")
+
+    def test_02_removed_etf_auto_count(self):
+        """移除一檔 ETF（下市）→ meta/draft 母體數量自動減少。
+
+        註：build_status 的母體是 navs|holds|prices|meta 聯集——被移除檔若在
+        stocks/NAV/holdings 仍有資料，status 會合法補位（'status 多出'），
+        這是真實世界「meta 是聯集子集」前提消失時的既定行為，非動態計數缺陷。
+        因此 meta 集合的缺漏類斷言限「代碼缺漏/代碼多出」，並驗證 status 多出僅限被移除檔。
+        """
+        meta = copy.deepcopy(self.old_meta)
+        meta["etfs"] = [e for e in self.base_etfs if e.get("sym") != self.removable]
+        nm, ns = self._build(meta)
+        diffs, nc, stats = self._compare(meta, nm, ns)
+        self.assertEqual(stats["old"], self.expected - 1, "舊側母體數必須自動 -1")
+        self.assertEqual(stats["new"], self.expected - 1, "新 draft 母體數必須自動 -1")
+        self.assertEqual([d for d in diffs if d.startswith(("代碼缺漏", "代碼多出"))], [],
+                         f"meta 集合的動態適應不得產生缺漏/多出差異: {diffs[:5]}")
+        extra_status = [d for d in diffs if d.startswith("status 多出")]
+        self.assertTrue(all(self.removable in d for d in extra_status),
+                        f"status 多出僅允許被移除檔（其他來源補位）: {extra_status}")
+
+    def test_03_out_of_sync_must_fail(self):
+        """舊母體與新 draft 不一致（draft 少一檔）→ MUST_ZERO 差異必須非空（不得靜默通過）。"""
+        meta = copy.deepcopy(self.old_meta)
+        nm, ns = self._build(meta)
+        # 刻意從 draft 拿掉一檔，模擬「新檔漏收」
+        nm_broken = copy.deepcopy(nm)
+        nm_broken["funds"].pop(self.removable)
+        ns_broken = copy.deepcopy(ns)
+        ns_broken["funds"].pop(self.removable)
+        diffs, nc, stats = self._compare(meta, nm_broken, ns_broken)
+        self.assertTrue(any(d.startswith(("代碼缺漏", "status 缺少")) for d in diffs),
+                        f"舊母體與 draft 不一致必須產生差異，實際 diffs={diffs[:5]}")
+
+    def test_04_duplicate_sym_detected(self):
+        """舊檔陣列出現重複代碼 → 必須被攔截（不得靜默 dict 化覆蓋）。"""
+        meta = copy.deepcopy(self.old_meta)
+        meta["etfs"] = self.base_etfs + [copy.deepcopy(self.base_etfs[0])]
+        nm, ns = self._build(meta)
+        diffs, nc, stats = self._compare(meta, nm, ns)
+        self.assertTrue(any("重複代碼" in d for d in diffs),
+                        f"重複代碼必須被攔截，實際 diffs={diffs[:5]}")
+
+    def test_05_empty_population_must_fail(self):
+        """空母體 → 必須產生差異（U6 缺失等），不得靜默通過。"""
+        meta = copy.deepcopy(self.old_meta)
+        meta["etfs"] = []
+        nm, ns = self._build(meta)
+        diffs, nc, stats = self._compare(meta, nm, ns)
+        self.assertEqual(stats["old"], 0)
+        self.assertTrue(len(diffs) > 0, "空母體必須失敗（不得靜默零差異通過）")
+
+    def test_06_no_production_data_mutation(self):
+        """測試過程不得修改正式 data JSON（SHA256 前後一致）。"""
+        import hashlib
+        def sha(p):
+            return hashlib.sha256(open(p, "rb").read()).hexdigest()
+        paths = [os.path.join(DATA, n) for n in ("etf-meta.json", "stocks.json", "etf-nav.json", "etf-holdings.json")]
+        before = {p: sha(p) for p in paths}
+        meta = copy.deepcopy(self.old_meta)
+        meta["etfs"] = self.base_etfs + [{"sym": "0999Y", "identification": _id(name="t", mkt="TWSE", iss="t", ld="2026-12-09"),
+                                          "management_fee": None, "custody_fee": None}]
+        self._build(meta)  # 建立含新檔的 draft（僅記憶體）
+        for p in paths:
+            self.assertEqual(sha(p), before[p], f"正式資料被測試修改：{p}")
 
 
 if __name__ == "__main__":
