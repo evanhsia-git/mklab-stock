@@ -78,16 +78,19 @@ class CalcChg20dOfficialTests(unittest.TestCase):
 
 
 class _FakeLog:
-    """fetch_data.LOG 的最小替身（避免測試寫正式 fetch-log.json）。"""
+    """fetch_data.LOG 的最小替身（避免測試寫正式 fetch-log.json）。
+
+    Phase 3 補強：warn 記錄訊息供洞偵測斷言（warnings 列表）。"""
 
     def __init__(self):
         self.stats = {"details": {}}
+        self.warnings = []
 
     def info(self, *a, **k):
         pass
 
     def warn(self, *a, **k):
-        pass
+        self.warnings.append(" ".join(str(x) for x in a))
 
     def error(self, *a, **k):
         pass
@@ -108,7 +111,7 @@ def _mk_hist(closes, dates=None):
 class FetchOneMockTests(unittest.TestCase):
     """以 mock 驗證 fetch_one/run_indices 的 yfinance 呼叫與 graceful degradation（不連真實 Yahoo）。"""
 
-    def _run(self, ticker_cls):
+    def _run(self, ticker_cls, capture_log=False):
         """在 fake yfinance 環境跑 run_indices，回傳 (indices.json 內容, history 呼叫記錄)。"""
         calls = []
 
@@ -134,12 +137,13 @@ class FetchOneMockTests(unittest.TestCase):
         }
         with open(os.path.join(tmp, "indices-config.json"), "w", encoding="utf-8") as f:
             json.dump(cfg, f)
+        log = _FakeLog()
         with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
                 mock.patch.object(fetch_data, "OUT", tmp), \
-                mock.patch.object(fetch_data, "LOG", _FakeLog()):
+                mock.patch.object(fetch_data, "LOG", log):
             fetch_data.run_indices()
         out = json.load(open(os.path.join(tmp, "indices.json"), encoding="utf-8"))
-        return out, calls
+        return (out, calls, log) if capture_log else (out, calls)
 
     def test_01_history_called_with_3mo_1d_no_real_network(self):
         # 正式程式必須以 period="3mo", interval="1d" 呼叫 history（mock 環境下不會連真實 Yahoo）
@@ -249,6 +253,75 @@ class FetchOneMockTests(unittest.TestCase):
         self.assertIn("chg_20d", m)
         self.assertEqual(m["chg_20d"], round((40.0 - 50.0) / 50.0 * 100, 2))
 
+
+    # ── Phase 3 補強（Ivan）：洞偵測三條件＋有效收盤筆數口徑 ──
+
+    def test_10_hole_detect_warns_when_close_chgpt_valid_chg20d_none(self):
+        # close 有效＋chg_pct 有效＋chg_20d=None（19 筆有效 <20）→ 必須警告
+        class T:
+            def __init__(self, sym):
+                self.sym = sym
+
+            def history(self, period=None, interval=None):
+                return _mk_hist([100.0 + i for i in range(19)])
+
+        out, _calls, log = self._run(T, capture_log=True)
+        # mock 環境 4 個標的共用同一 ticker——過濾 ^N225 的警告恰 1 筆
+        n225 = [w for w in log.warnings if "^N225" in w]
+        self.assertEqual(len(n225), 1, f"warnings={log.warnings}")
+        self.assertIn("19 筆", n225[0], "警告必須含有效收盤筆數")
+
+    def test_11_hole_detect_silent_when_chg20d_has_value(self):
+        # chg_20d 已有值（63 筆足額）→ 不警告
+        class T:
+            def __init__(self, sym):
+                self.sym = sym
+
+            def history(self, period=None, interval=None):
+                return _mk_hist([100.0 + i for i in range(63)])
+
+        out, _calls, log = self._run(T, capture_log=True)
+        self.assertEqual(log.warnings, [], f"warnings={log.warnings}")
+
+    def test_12_hole_detect_real_hole_scenario(self):
+        # 真實洞場景（日經 12-09 實例）：63 筆序列中段 44 筆 NaN 洞——dropna 後 19 筆有效
+        # → close/chg_pct 有效（dropna 保證）＋chg_20d=None → 警告且筆數=19
+        # （註：close=NaN/inf 在實際資料流會被 dropna(subset=["Close"]) 排除，close 恆為
+        #   有效 float——「無效行情不觸發警告」由 is_valid_price/is_finite_number 語意釘死於案 13）
+        closes = [100.0 + i for i in range(63)]
+        for i in range(19, 63):
+            closes[i] = float("nan")
+        cls = type("T", (), {"__init__": lambda s, sym: setattr(s, "sym", sym),
+                             "history": lambda s, period=None, interval=None: _mk_hist(closes)})
+        out, _calls, log = self._run(cls, capture_log=True)
+        n225 = [w for w in log.warnings if "^N225" in w]
+        self.assertEqual(len(n225), 1, f"warnings={log.warnings}")
+        self.assertIn("19 筆", n225[0], "洞場景筆數必須與報酬計算口徑一致（排除 NaN 洞）")
+
+    def test_13_valid_count_excludes_infinity_and_junk(self):
+        # 有效收盤筆數口徑＝cp._valid_closes_only（None/NaN/±inf/0/負/字串全排除）→ 3 筆
+        from compute_periods import _valid_closes_only, is_finite_number, is_valid_price
+        closes = [100, 101, None, 0, -1, float("nan"), float("inf"), float("-inf"), "invalid", 102]
+        self.assertEqual(len(_valid_closes_only(closes)), 3)
+        # 與 is_valid_price/is_finite_number 口徑一致（價格>0 判定、漲跌幅有限判定）
+        self.assertTrue(all(is_valid_price(c) for c in _valid_closes_only(closes)))
+        self.assertTrue(is_finite_number(-5.0) and not is_valid_price(-5.0), "chg_pct 可為負、price 不可")
+
+    def test_14_hole_detect_no_data_rewrite(self):
+        # 警告路徑不重抓、不改寫資料：chg_20d 維持 None、其他欄位照常寫入
+        class T:
+            def __init__(self, sym):
+                self.sym = sym
+
+            def history(self, period=None, interval=None):
+                return _mk_hist([100.0 + i for i in range(19)])
+
+        out, _calls, log = self._run(T, capture_log=True)
+        row = next(r for r in out["indices"] if r["yf"] == "^N225")
+        self.assertIsNone(row["chg_20d"])
+        self.assertEqual(row["close"], 118.0)
+        n225 = [w for w in log.warnings if "^N225" in w]
+        self.assertEqual(len(n225), 1)
 
 class SourceContractTests(unittest.TestCase):
     """源碼契約：計算必須走正式函式、窗口必須 3mo、失敗分支結構一致。"""
