@@ -13,7 +13,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg,#0d1119);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif}
 main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}.brand{font-size:13px;color:var(--muted);letter-spacing:.08em}.title{font-size:clamp(25px,4vw,36px);font-weight:750;margin:4px 0}.sub{color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--border);border-radius:10px;padding:9px 13px;background:var(--surface);color:inherit;text-decoration:none;cursor:pointer;font:inherit}.btn:hover{border-color:#6b91c7}.btn:disabled{opacity:.38;cursor:not-allowed}
 .status{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:12px 15px;background:var(--surface);margin:18px 0}.dot{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:none}.dot.good{background:var(--down)}.dot.bad{background:var(--up)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:17px;min-width:0}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:clamp(25px,3vw,34px);font-weight:750;letter-spacing:-.03em;margin:5px 0}.metric-note{font-size:12px;color:var(--muted)}.metric-extra{margin-top:9px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.7}.metric-extra b{color:var(--ink)}.process-item{padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.process-item:last-child{border:0}.process-item small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.process-item code{font-size:11px;color:var(--ink);background:var(--bg);padding:1px 4px;border-radius:4px}.update-detail{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.6;overflow-wrap:anywhere}section{margin-top:28px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}.section-head h2{font-size:19px;margin:0}.section-head p{margin:0;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:17px;min-width:0}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:clamp(25px,3vw,34px);font-weight:750;letter-spacing:-.03em;margin:5px 0}.metric-note{font-size:12px;color:var(--muted)}.metric-extra{margin-top:9px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.7}.metric-extra b{color:var(--ink)}.process-item{padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.process-item:last-child{border:0}.process-item small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.process-item code{font-size:11px;color:var(--ink);background:var(--bg);padding:1px 4px;border-radius:4px}.update-detail{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.6;overflow-wrap:anywhere}.file-size{display:block;margin-top:3px;color:var(--muted);font-size:11px}.file-size b{color:var(--ink);font-weight:650}.capacity-bar{height:4px;background:var(--border);border-radius:9px;margin-top:5px;overflow:hidden}.capacity-bar i{display:block;height:100%;background:var(--warn);border-radius:9px}.capacity-bar i.ok{background:var(--down)}section{margin-top:28px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}.section-head h2{font-size:19px;margin:0}.section-head p{margin:0;color:var(--muted);font-size:12px}
 .market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.market-card h3{margin:0 0 12px;font-size:16px}.market-meta{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}.market-meta:last-child{border:0}.pill{font-size:11px;border-radius:99px;padding:3px 8px;background:#263448;color:#a9c7ed}.pill.good{background:#173b31;color:#8be0bd}.pill.warn{background:#46391f;color:#f0ca76}.pill.bad{background:#482a30;color:#ffaaaa}
 .progress{height:8px;border-radius:99px;background:#303744;overflow:hidden;margin-top:6px}.progress>i{display:block;height:100%;background:#4d8fc4;border-radius:99px;width:0}
 .download-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.download{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;cursor:pointer}.download b{font-size:13px}.download small{color:var(--muted)}
@@ -37,6 +37,14 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
  <div class="actions"><a class="btn" href="index.html">回到網站</a><button class="btn" id="refresh">重新讀取</button></div>
 </header>
 <div class="status" role="status"><span class="dot" id="healthDot"></span><div><b id="healthTitle">正在檢查資料庫…</b><div class="sub" id="healthText">讀取正式資料來源，不會修改或觸發更新工作。</div></div></div>
+<section id="repoStats" style="margin:0 0 22px">
+ <div class="section-head"><h2>資料庫總覽</h2><p id="repoStatsAsOf">GitHub Repository 統計</p></div>
+ <div class="grid">
+  <article class="card"><div class="metric-label">Repository 總容量</div><div class="metric" id="repoSize">讀取中…</div><div class="metric-note" id="dataSize">資料目錄容量讀取中…</div></article>
+  <article class="card"><div class="metric-label">資料檔案數量</div><div class="metric" id="repoFiles">—</div><div class="metric-note">Repository 內全部檔案</div></article>
+  <article class="card"><div class="metric-label">Python 程式</div><div class="metric" id="pythonFiles">—</div><div class="metric-note" id="pythonBreakdown">包含 scripts、skills、tests 與 fixtures</div></article>
+ </div>
+</section>
 <div class="grid">
  <article class="card"><div class="metric-label">台股個股（上市一般股）</div><div class="metric" id="twStocks">—</div><div class="metric-note" id="twStocksDate">等待資料</div><div class="metric-extra" id="twStocksHistory">歷史快照統計載入中…</div></article>
  <article class="card"><div class="metric-label">台股 ETF（上市＋上櫃）</div><div class="metric" id="twEtfs">—</div><div class="metric-note" id="twEtfsDate">等待資料</div><div class="metric-extra" id="twEtfsMarket">市場分類載入中…</div><div class="metric-extra" id="twEtfsHistory">歷史快照統計載入中…</div></article>
@@ -44,6 +52,18 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
  <article class="card"><div class="metric-label">美股 ETF</div><div class="metric" id="usEtfs">—</div><div class="metric-note" id="usEtfsDate">等待資料</div></article>
 </div>
 
+<section id="coverageSummary">
+ <div class="section-head"><h2>ETF 與資料覆蓋率</h2><p>來源：coverage.json、tw-etf-fees.json、etf-holdings.json</p></div>
+ <div class="grid" id="etfCoverageGrid">
+  <article class="card"><div class="metric-label">ETF 歷史行情覆蓋率</div><div class="metric" id="etfHistoryCoverage">—</div><div class="metric-note">歷史每日快照標的平均完整率</div></article>
+  <article class="card"><div class="metric-label">ETF 持股資料覆蓋率</div><div class="metric" id="etfHoldingsCoverage">—</div><div class="metric-note" id="etfHoldingsDetail">—</div></article>
+  <article class="card"><div class="metric-label">經理費已核實覆蓋率</div><div class="metric" id="etfManagementCoverage">—</div><div class="metric-note" id="etfManagementDetail">—</div></article>
+  <article class="card"><div class="metric-label">保管費已核實覆蓋率</div><div class="metric" id="etfCustodyCoverage">—</div><div class="metric-note" id="etfCustodyDetail">—</div></article>
+  <article class="card"><div class="metric-label">經理費＋保管費均已核實</div><div class="metric" id="etfFeeVerified">—</div><div class="metric-note" id="etfFeeDetail">—</div></article>
+  <article class="card"><div class="metric-label">ETF 淨值資料覆蓋率</div><div class="metric" id="etfNavCoverage">—</div><div class="metric-note">依官方母體稽核紀錄</div></article>
+ </div>
+ <p class="sub">「資料存在」不等於「費率已核實」；未經官方來源核實的費率不計入已核實覆蓋率。各項母體依 coverage.json 的稽核定義。</p>
+</section>
 <section>
  <div class="section-head"><h2>資料覆蓋率與品質</h2><p id="coverageDate">coverage.json</p></div>
  <div class="card"><div class="list" id="coverageList"><div class="empty">載入中…</div></div></div>
@@ -113,6 +133,58 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
  function setMetric(id,noteId,arr,doc){$(id).textContent=fmt(arr.length);$(noteId).textContent='資料日期：'+dateOf(doc);}
  function pillStatus(s){const v=String(s||'unknown').toLowerCase();if(['succeeded','success','passed','verified','healthy'].includes(v))return 'good';if(['failed','failure','error','blocked'].includes(v))return 'bad';return 'warn';}
  function safe(v){return String(v??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+ function pctText(x){return Number.isFinite(Number(x))?Number(x).toFixed(2)+'%':'—';}
+ function renderEtfCoverage(doc,feeDoc,holdDoc){
+  const list=rows(doc,'coverage'),find=k=>list.find(x=>x.dataset===k);
+  const e=find('tw-snapshot-etf-coverage'),hold=find('tw-etf-holdings'),nav=find('tw-etf-nav');
+  $('etfHistoryCoverage').textContent=e?pctText(e.avg_etf_coverage_pct):'—';
+  $('etfHoldingsCoverage').textContent=hold?pctText(hold.coverage_pct):'—';
+  $('etfHoldingsDetail').textContent=hold?fmt(hold.actual_count)+' / '+fmt(hold.expected_count)+' 筆稽核母體資料':'稽核資料未提供';
+  $('etfNavCoverage').textContent=nav?pctText(nav.coverage_pct):'—';
+  const funds=Object.values(feeDoc?.funds||{}),denom=370||funds.length;
+  const mg=funds.filter(x=>x.management_fee?.verification_status==='verified').length;
+  const cu=funds.filter(x=>x.custody_fee?.verification_status==='verified').length;
+  const both=funds.filter(x=>x.management_fee?.verification_status==='verified'&&x.custody_fee?.verification_status==='verified').length;
+  const p=n=>denom?((n/denom)*100).toFixed(2)+'%':'—';
+  $('etfManagementCoverage').textContent=p(mg);$('etfManagementDetail').textContent=mg+' / '+denom+' 檔經理費有官方核實';
+  $('etfCustodyCoverage').textContent=p(cu);$('etfCustodyDetail').textContent=cu+' / '+denom+' 檔保管費有官方核實';
+  $('etfFeeVerified').textContent=p(both);$('etfFeeDetail').textContent=both+' / '+denom+' 檔兩項費率均已核實';
+ }
+ async function loadRepositoryStats(){
+  try{
+   const r=await fetch('https://api.github.com/repos/evanhsia-git/mklab-stock/git/trees/main?recursive=1',{cache:'no-store'});
+   if(!r.ok)throw new Error('GitHub API HTTP '+r.status);
+   const d=await r.json();if(!Array.isArray(d.tree))throw new Error('Git tree 格式錯誤');
+   const files=d.tree.filter(x=>x.type==='blob'),total=files.reduce((n,x)=>n+(x.size||0),0),data=files.filter(x=>x.path.startsWith('data/')),dataBytes=data.reduce((n,x)=>n+(x.size||0),0),py=files.filter(x=>x.path.endsWith('.py'));
+   const fmtMB=n=>(n/1048576).toFixed(2)+' MB';
+   $('repoSize').textContent=fmtMB(total);$('dataSize').textContent='data/ 目錄：'+fmtMB(dataBytes);
+   $('repoFiles').textContent=fmt(files.length);
+   $('pythonFiles').textContent=fmt(py.length);
+   $('pythonBreakdown').textContent='scripts '+py.filter(x=>x.path.startsWith('scripts/')).length+' · skills '+py.filter(x=>x.path.startsWith('skills/')).length+' · tests '+py.filter(x=>x.path.startsWith('tests/')).length+' · 其他 '+py.filter(x=>!['scripts/','skills/','tests/'].some(p=>x.path.startsWith(p))).length;
+   $('repoStatsAsOf').textContent='GitHub main 最新檔案樹 · '+new Date().toLocaleString('zh-TW');
+   const sizeOf=p=>files.find(x=>x.path===p)?.size;
+   const human=n=>n==null?'無此檔案':n>=1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB';
+   const rows=[
+    ['stocks.json','data/stocks.json',1300],
+    ['us-stock-daily','data/us/us-stocks.json',null],
+    ['us-etf-daily','data/us/us-etfs.json',null],
+    ['tw-etf-meta','data/etf-meta.json',null],
+    ['tw-etf-holdings','data/etf-holdings.json',null],
+    ['tw-etf-fees','data/tw-etf-fees.json',null],
+    ['global-history','data/global-history-2026/global-history-2026-12.json',null],
+    ['US history','data/us-history-2026/us-history-2026-12.json',null]
+   ];
+   document.querySelectorAll('#updateList .list-row').forEach(row=>{
+    const label=row.querySelector('span')?.textContent||'';
+    const map={'tw-stock-daily':'data/stocks.json','us-stock-daily':'data/us/us-stocks.json','us-etf-daily':'data/us/us-etfs.json','tw-etf-meta':'data/etf-meta.json','tw-etf-holdings':'data/etf-holdings.json','tw-etf-nav':'data/etf-nav-history/2026-12.csv','global-history':'data/global-history-2026/global-history-2026-12.json','global-indices':'data/indices-history/20261209.json','us-etf-holdings':'data/us-etf-holdings.json'};
+    const job=Object.keys(map).find(k=>label.startsWith(k));if(!job)return;
+    const path=map[job],n=sizeOf(path),box=document.createElement('small');box.className='file-size';box.textContent=path+' · '+human(n);
+    if(job==='tw-stock-daily'&&n!=null){const kb=n/1024,ratio=Math.min(100,kb/1300*100),bar=document.createElement('div');bar.className='capacity-bar';const fill=document.createElement('i');if(ratio<90)fill.className='ok';fill.style.width=ratio+'%';bar.append(fill);box.textContent+=' / 上限 1,300 KB（'+kb.toFixed(1)+' KB，'+(100-ratio).toFixed(1)+'% 剩餘）';box.append(bar);}
+    row.querySelector('span')?.append(box);
+   });
+   $('repoStatsAsOf').textContent='GitHub main 最新檔案樹 · '+new Date().toLocaleString('zh-TW');
+  }catch(e){$('repoSize').textContent='暫不可讀取';$('dataSize').textContent='GitHub 檔案樹 API：'+e.message;$('repoFiles').textContent='—';$('pythonFiles').textContent='—';}
+ }
  function renderCoverage(doc){const list=rows(doc,'coverage');$('coverageDate').textContent='稽核：'+dateOf(doc);$('coverageList').innerHTML=list.slice(0,18).map(x=>{const pct=Number(x.coverage_pct);const valid=Number.isFinite(pct);return '<div><div class="list-row"><span>'+safe(x.dataset)+'<small>'+safe(x.scope||x.market||'')+' · '+safe(x.verification_status)+'</small></span><b>'+(valid?pct.toFixed(2)+'%':'—')+'</b></div>'+(valid?'<div class="progress"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>':'')+'</div>';}).join('')||'<div class="empty">沒有覆蓋率資料</div>';const s=list.find(x=>x.dataset==='tw-snapshot-days');if(s){const range=s.start_date+' ～ '+s.end_date;$('twStocksHistory').innerHTML='歷史快照：<b>'+fmt(s.actual_count)+'</b> 日 · '+safe(range)+'<br>交易日曆應有：'+fmt(s.expected_count)+' 日 · 缺漏：'+fmt(s.missing_count)+' 日';$('twEtfsHistory').innerHTML='共用台股每日快照：<b>'+fmt(s.actual_count)+'</b> 日 · '+safe(range)+'<br>此為每日快照檔數，非 ETF 個別完整度。';}const e=list.find(x=>x.dataset==='tw-snapshot-etf-coverage');if(e&&Number.isFinite(Number(e.avg_etf_coverage_pct)))$('twEtfsHistory').innerHTML+='<br>歷史 ETF 平均標的覆蓋率：<b>'+Number(e.avg_etf_coverage_pct).toFixed(2)+'%</b>';}
  function renderUpdates(doc){const map=doc?.update_state||{};const entries=Object.entries(map);$('updateList').innerHTML=entries.map(([k,v])=>{const d=[v.last_attempt?'最近嘗試：'+v.last_attempt:'',v.last_success?'最近成功：'+v.last_success:'',v.data_as_of?'資料日期：'+v.data_as_of:'',v.stale_reason?'判定原因：'+v.stale_reason:'',v.failed_sources?.length?'失敗來源：'+v.failed_sources.join('、'):''].filter(Boolean).join(' · ');const s=String(v.status||'unknown').toLowerCase();const label=s==='stale'?'STALE／待補齊':s==='failed'||s==='error'?'FAILED':s==='succeeded'||s==='success'?'SUCCESS':s.toUpperCase();return '<div class="list-row"><span>'+safe(k)+'<small class="update-detail">'+safe(d||'尚無詳細紀錄')+'</small></span><span class="pill '+pillStatus(s)+'">'+safe(label)+'</span></div>';}).join('')||'<div class="empty">fetch-log 尚無 update_state</div>';}
  function renderGaps(doc){const list=rows(doc,'gaps');$('gapSummary').textContent=list.length+' 筆登錄缺口 · '+dateOf(doc);$('gapRows').innerHTML=list.slice(0,100).map(g=>'<tr><td>'+safe(g.priority)+'</td><td>'+safe(g.dataset)+'</td><td>'+safe(g.symbol)+'</td><td>'+safe(g.status||g.verification_status)+'</td><td>'+safe(g.gap_type)+'</td></tr>').join('')||'<tr><td colspan="5">目前沒有登錄缺口</td></tr>';}
@@ -150,13 +222,14 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
  if(ADMIN_PASSWORD && sessionStorage.getItem(ADMIN_SESSION_KEY)==='1')setAdminUnlocked(true);
  async function load(){
   $('healthTitle').textContent='正在讀取資料來源…';$('healthDot').className='dot';
+  loadRepositoryStats();
   const specs=[['twStocks','stocks.json','stocks'],['twEtfs','etf-meta.json','etfs'],['usStocks','us/us-stocks.json','stocks'],['usEtfs','us/us-etfs.json','etfs']];
-  const results=await Promise.allSettled([get('stocks.json'),get('etf-meta.json'),get('us/us-stocks.json'),get('us/us-etfs.json'),get('coverage.json'),get('gaps.json'),get('fetch-log.json')]);
-  const keys=['twStocks','twEtfs','usStocks','usEtfs','coverage','gaps','fetchLog'];
+  const results=await Promise.allSettled([get('stocks.json'),get('etf-meta.json'),get('us/us-stocks.json'),get('us/us-etfs.json'),get('coverage.json'),get('gaps.json'),get('fetch-log.json'),get('tw-etf-fees.json'),get('etf-holdings.json')]);
+  const keys=['twStocks','twEtfs','usStocks','usEtfs','coverage','gaps','fetchLog','etfFees','etfHoldings'];
   results.forEach((r,i)=>{if(r.status==='fulfilled')state[keys[i]+'Doc']=r.value;else state[keys[i]+'Error']=r.reason.message;});
   for(let i=0;i<4;i++){const k=specs[i][0],doc=state[k+'Doc'];if(doc){let data=rows(doc,specs[i][2]);if(k==='twStocks'){data=data.filter(r=>r.security_type!=='etf'&&r.is_etf!==true);state.twStocksDoc={meta:{...doc.meta,count:data.length,export_scope:'個股（排除 ETF）'},stocks:data};}else if(k==='usStocks'){state.usStocksDoc={meta:{...doc.meta,count:data.length,export_scope:'美股個股'},stocks:data};}state[k]=data;setMetric(['twStocks','twEtfs','usStocks','usEtfs'][i],['twStocksDate','twEtfsDate','usStocksDate','usEtfsDate'][i],data,doc);document.querySelector('[data-download="'+k+'"]').disabled=false;document.querySelector('[data-download="'+k+'Json"]').disabled=false;}else{$( ['twStocks','twEtfs','usStocks','usEtfs'][i]).textContent='N/A';$( ['twStocksDate','twEtfsDate','usStocksDate','usEtfsDate'][i]).textContent='尚未載入：'+(state[k+'Error']||'');}}
   if(state.twEtfsDoc){const c=state.twEtfsDoc.meta?.counts||{};$('twEtfsMarket').innerHTML='TWSE 上市：<b>'+fmt(c.TWSE)+'</b> 檔<br>TPEx 上櫃：<b>'+fmt(c.TPEx)+'</b> 檔';}
-  if(state.coverageDoc)renderCoverage(state.coverageDoc);else $('coverageList').innerHTML='<div class="empty">coverage.json 載入失敗</div>';
+  if(state.coverageDoc)renderCoverage(state.coverageDoc);else $('coverageList').innerHTML='<div class="empty">coverage.json 載入失敗</div>';if(state.coverageDoc)renderEtfCoverage(state.coverageDoc,state.etfFeesDoc,state.etfHoldingsDoc);
   if(state.fetchLogDoc)renderUpdates(state.fetchLogDoc);else $('updateList').innerHTML='<div class="empty">fetch-log.json 載入失敗</div>';
   if(state.gapsDoc)renderGaps(state.gapsDoc);else $('gapRows').innerHTML='<tr><td colspan="5">gaps.json 載入失敗</td></tr>';
   const failed=results.filter(x=>x.status==='rejected').length;const us=state.fetchLogDoc?.update_state||{};const issues=Object.entries(us).filter(([,v])=>['stale','failed','error'].includes(String(v.status||'').toLowerCase()));const hard=issues.filter(([,v])=>['failed','error'].includes(String(v.status||'').toLowerCase()));const stale=issues.filter(([,v])=>String(v.status||'').toLowerCase()==='stale');$('healthDot').className='dot '+(failed||hard.length?'bad':issues.length?'warn':'good');$('healthTitle').textContent=failed?'部分資料來源讀取失敗（'+failed+' 項）':hard.length?'有 '+hard.length+' 項更新工作執行失敗':stale.length?'資料來源已讀取；有 '+stale.length+' 項工作資料尚待補齊':'資料來源讀取完成';const detail=issues.map(([k,v])=>k+'：'+(v.stale_reason||v.status)).join('；');$('healthText').textContent=(detail?detail+' · ':'')+'檢查時間：'+new Date().toLocaleString('zh-TW')+' · 僅讀取公開資料，未執行任何寫入操作。';
