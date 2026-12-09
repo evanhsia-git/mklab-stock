@@ -1322,6 +1322,17 @@ def run_indices():
                 # 20D（月漲跌）：正式計算函式 calc_chg_20d（本檔模組層）——測試直接驗證該函式，
                 # 此處只負責餵入原始 Close 序列（NaN 由函式自行排除）
                 chg_20d = calc_chg_20d(h["Close"].tolist())
+                # Phase 3 洞偵測（2026-12-09；同日補強 I，Ivan）：三條件同時成立才警告——
+                # close 有效（cp.is_valid_price：有限>0）＋chg_pct 有效（cp.is_finite_number：
+                # 有限、可為負）＋chg_20d is None＝序列中段存在大量無效收盤（資料洞）——
+                # transient 問題（日經 12-09 實例：班次當下有效 <20、重抓 60 筆全有效）。
+                # 記 warning 使其可見（明班自癒可對照），不重抓、不補 0、不推估——維持 null
+                # 即資料誠信。有效收盤筆數與報酬計算同源（cp._valid_closes_only——Infinity
+                # /NaN/<=0/非數值一律排除，不另建第二套口徑）。
+                if chg_20d is None and _cp.is_valid_price(close) and _cp.is_finite_number(chg_pct):
+                    n_valid = len(_cp._valid_closes_only(h["Close"].tolist()))
+                    LOG.warn(f"{item.get('yf')} ({item.get('name')}) chg_20d=None 但 close={round(close, 2)}："
+                             f"3mo 窗口有效收盤僅 {n_valid} 筆（<20），疑似來源資料洞——明班重抓可對照")
                 return {
                     "close": round(close, 2),
                     "prev_close": round(prev_close, 2),

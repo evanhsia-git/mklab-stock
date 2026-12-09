@@ -128,11 +128,12 @@ def latest_valid_close(rows):
     return (d, c)
 
 
-def is_valid_price(v):
-    """stocks.json 價格欄有效性（共用規則的公開介面）。
+def is_finite_number(v):
+    """有限數值判定（共用規則的公開介面，Phase 3 洞偵測補強）。
 
-    有效＝數值（明確排除 bool——bool 是 int 子類，True 會被誤當 1）、有限數值、>0。
+    有效＝數值（明確排除 bool——bool 是 int 子類，True 會被誤當 1）、有限數值。
     None / NaN / ±Infinity / bool / 非數值型別 → False。
+    與 is_valid_price 的差異：不要求 >0（供漲跌幅等可為負的數值欄位使用）。
     """
     if isinstance(v, bool) or not isinstance(v, (int, float)):
         return False
@@ -140,7 +141,16 @@ def is_valid_price(v):
         f = float(v)
     except (TypeError, ValueError):
         return False
-    return f == f and f not in (float("inf"), float("-inf")) and f > 0
+    return f == f and f not in (float("inf"), float("-inf"))
+
+
+def is_valid_price(v):
+    """stocks.json 價格欄有效性（共用規則的公開介面）。
+
+    有效＝數值（明確排除 bool——bool 是 int 子類，True 會被誤當 1）、有限數值、>0。
+    None / NaN / ±Infinity / bool / 非數值型別 → False。
+    """
+    return is_finite_number(v) and float(v) > 0
 
 
 def calc_chg_td_closes(closes, n):
