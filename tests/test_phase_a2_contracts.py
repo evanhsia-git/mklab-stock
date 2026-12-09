@@ -314,23 +314,30 @@ class SafePublishTests(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(self.out, f)))
 
     def test_13_new_prelisting_etf_dynamic_universe_safe_publish(self):
-        # 模擬官方 metadata 先公告新 ETF，但 stocks/NAV/holdings 尚無任何資料。
+        # 模擬尚未上市的新 ETF；測試代碼必須避開正式資料中的既有代碼。
         meta_path = os.path.join(self.src, "etf-meta.json")
         source = json.load(open(meta_path, encoding="utf-8"))
+        existing = {item.get("sym") for item in source.get("etfs", [])}
+        test_sym = next(
+            (f"{number:05d}Z" for number in range(99999, 89999, -1)
+             if f"{number:05d}Z" not in existing),
+            None,
+        )
+        self.assertIsNotNone(test_sym, "找不到不與正式 ETF 母體衝突的測試代碼")
         source["etfs"].append({
-            "sym": "00422A", "name": "主動摩根歐洲鑫收", "market": "TWSE",
-            "listing_date": "2026-12-09",
-            "issuer": "摩根證券投資信託股份有限公司",
+            "sym": test_sym, "name": "測試用未上市 ETF", "market": "TWSE",
+            "listing_date": "2099-12-31",
+            "issuer": "測試用投信",
         })
         json.dump(source, open(meta_path, "w", encoding="utf-8"), ensure_ascii=False)
         rep = self._sp()
         self.assertTrue(rep["ok"], rep)
         m = json.load(open(os.path.join(self.out, "tw-etf-meta.json"), encoding="utf-8"))
         s = json.load(open(os.path.join(self.out, "tw-etf-data-status.json"), encoding="utf-8"))
-        self.assertIn("00422A", m["funds"])
-        self.assertIn("00422A", s["funds"])
-        self.assertEqual(s["funds"]["00422A"]["quality_grade"], "unknown")
-        self.assertIsNone(s["funds"]["00422A"]["nav"]["nav"])
+        self.assertIn(test_sym, m["funds"])
+        self.assertIn(test_sym, s["funds"])
+        self.assertEqual(s["funds"][test_sym]["quality_grade"], "unknown")
+        self.assertIsNone(s["funds"][test_sym]["nav"]["nav"])
         self.assertEqual(set(m["funds"]), set(s["funds"]))
 
     def test_12_dup_key_normal_json_ok(self):
