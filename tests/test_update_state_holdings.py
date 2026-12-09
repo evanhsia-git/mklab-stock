@@ -94,5 +94,46 @@ class TestActiveSourceRetry(unittest.TestCase):
                 self.assertEqual(len(calls), 2)
 
 
+class TestActivePartialSuccess(unittest.TestCase):
+    def test_partial_symbol_failures_do_not_fail_job_or_lose_retry_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "fetch-log.json"
+            state_path.write_text(json.dumps({"update_state": {
+                "tw-etf-holdings": {
+                    "period": "2026-12-H1",
+                    "sources": {}
+                }
+            }}), encoding="utf-8")
+            result = {
+                "schema_version": 1,
+                "requested_symbols": ["00401A", "00402A", "00419A", "009834"],
+                "succeeded_symbols": ["00401A", "00402A"],
+                "failed_symbols": ["00419A", "009834"],
+                "unsupported_symbols": []
+            }
+            def run(command, **kwargs):
+                return SimpleNamespace(
+                    returncode=1,
+                    stdout="RESULT_JSON=" + json.dumps(result),
+                    stderr=""
+                )
+
+            with patch.object(mod, "STATE_PATH", str(state_path)), \
+                 patch.object(mod, "_today", return_value="2026-12-09"), \
+                 patch.object(mod, "HOLDINGS_SOURCES", [("active", "active.py")]), \
+                 patch.object(mod.subprocess, "run", side_effect=run), \
+                 redirect_stdout(StringIO()):
+                args = SimpleNamespace(dry_run=False, force=False)
+                self.assertEqual(mod.cmd_holdings_run(args), 0)
+                saved = json.loads(state_path.read_text(encoding="utf-8"))
+                rec = saved["update_state"]["tw-etf-holdings"]
+                self.assertEqual(rec["status"], "partial")
+                self.assertEqual(rec["failed_sources"], ["active"])
+                active = rec["sources"]["active"]
+                self.assertEqual(active["status"], "failed")
+                self.assertEqual(active["failed_symbols"], ["00419A", "009834"])
+                self.assertEqual(active["result_schema_version"], 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
