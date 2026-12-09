@@ -363,7 +363,9 @@ def cmd_holdings_run(args):
         if not ok:
             failures.append(name)
     all_ok = not failures and ran
-    rec["status"] = "succeeded" if all_ok else ("failed" if len(failures) == len(ran) and ran else "partial")
+    rec["status"] = "succeeded" if all_ok else (
+        "failed" if len(failures) == len(ran) and ran and not partial_success else "partial"
+    )
     rec["failed_sources"] = failures
     rec["last_attempt"] = _now().isoformat(timespec="seconds")
     if all_ok:
