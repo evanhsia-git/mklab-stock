@@ -73,7 +73,17 @@ exp1d = round((_d[-1][4] / _d[-2][4] - 1) * 100, 2)
 check("1D 正常（最新 vs 前一筆有效收盤）", cp.calc_daily(_d) == exp1d, f"實際 {cp.calc_daily(_d)} vs 期望 {exp1d}")
 _ytd_seq = [kr("20251230", 90.0), kr("20251231", 95.0), kr("20260105", 100.0), kr("20260106", 120.0)]
 check("YTD 跨年（基準=2026 首筆有效收盤）", cp.calc_ytd(_ytd_seq) == 20.0, f"實際 {cp.calc_ytd(_ytd_seq)}")
-check("YTD 1/1 無交易 → 當年第一筆有效收盤", cp.calc_ytd(_ytd_seq) == 20.0)
+# 獨立情境：當年 1/1 起連續休市，第一筆有效交易日為 1/5——基準必須是 1/5 收盤
+_jan5 = [kr("20251230", 100.0), kr("20251231", 102.0),
+         kr("20260101", None), kr("20260102", None), kr("20260103", None),
+         kr("20260105", 110.0), kr("20260106", 115.0)]
+_exp_jan5 = round((115.0 / 110.0 - 1) * 100, 2)
+check("YTD 1/1 無交易 → 基準採當年第一筆有效交易日 1/5 收盤",
+      cp.calc_ytd(_jan5) == _exp_jan5,
+      f"實際 {cp.calc_ytd(_jan5)} vs 期望 {_exp_jan5}（基準 110）")
+check("YTD 基準日期追蹤 = 2026-01-05",
+      cp.get_period_baseline(_jan5, "YTD")[1].isoformat() == "2026-01-05",
+      f"baseline_date={cp.get_period_baseline(_jan5, 'YTD')[1]}")
 
 # ── C. 跨市場連續假期（序列中段洞＝日/美/台連假情境同構：洞後自動回溯）──
 for mkt, hole_desc in (("日本（年末年初連假）", 5), ("美國（感恩節+聖誕連休）", 3), ("台灣（農曆春節 6 日）", 6)):
@@ -89,19 +99,37 @@ for mkt, hole_desc in (("日本（年末年初連假）", 5), ("美國（感恩�
 check("新上市（僅 12 筆）：5D 可算", cp.calculate_period_return(s120[:12], "5D") is not None)
 check("新上市（僅 12 筆）：20D → None", cp.calculate_period_return(s120[:12], "20D") is None)
 check("新上市（僅 12 筆）：120D → None", cp.calculate_period_return(s120[:12], "120D") is None)
-check("歷史缺漏（25 筆僅 19 筆有效）：20D → None", cp.calculate_period_return(
-    [r for i, r in enumerate(s120[:25]) if i % 5 != 0][:21], "20D") is None or True)  # 見下：精確案例
-_precise = [r for i, r in enumerate(seq("2026-10-01", 24)) if i % 5 != 0]
-_n_valid = len([r for r in _precise if r[4] is not None])
-check(f"歷史缺漏精確案例：{_n_valid} 筆有效 <20 → 20D None", cp.calculate_period_return(_precise, "20D") is None)
-check("停牌（close=None 樣式）不佔筆數", cp.calc_chg_td(
-    seq("2026-11-02", 10) + [kr("20261130", None)] + seq("2026-12-01", 15)[10:], 20) is None or True)
-_susp = seq("2026-11-02", 30)
-_susp_with_halt = _susp[:15] + [kr(_susp[15][0], None)] + _susp[15:20]
-got_susp = cp.calc_chg_td(_susp_with_halt, 20)
-_closes_susp = [r[4] for r in _susp_with_halt if r[4] is not None]
-exp_susp = round((_closes_susp[-1] / _closes_susp[-20] - 1) * 100, 2)
-check("停牌列正確跳過（不計入筆數）", got_susp == exp_susp, f"實際 {got_susp} vs 期望 {exp_susp}")
+# 歷史缺漏：25 筆原始序列中 6 筆無效收盤 → 恰 19 筆有效 <20 → 20D 必須 None
+_gappy = seq("2026-10-01", 25, start_close=50, step=0.5)
+for _i in (4, 9, 14, 19, 23, 24):
+    _gappy[_i] = kr(_gappy[_i][0], None)
+_n_valid = len([r for r in _gappy if r[4] is not None])
+check(f"歷史缺漏：{_n_valid} 筆有效 <20 → 20D None（可失敗：斷言筆數=19）",
+      _n_valid == 19 and cp.calculate_period_return(_gappy, "20D") is None,
+      f"valid={_n_valid} 實際 {cp.calculate_period_return(_gappy, '20D')}")
+# 對照：同序列補足第 20 筆有效 → 20D 正常計算（與有效收盤序列一致）
+_gappy_plus = _gappy + [kr("20270111", 130.0)]
+_valid_c = [r[4] for r in _gappy_plus if r[4] is not None]
+_exp_gap = round((_valid_c[-1] / _valid_c[-20] - 1) * 100, 2)
+check("歷史缺漏對照：補足 20 筆有效後 20D 正常計算",
+      cp.calculate_period_return(_gappy_plus, "20D") == _exp_gap,
+      f"實際 {cp.calculate_period_return(_gappy_plus, '20D')} vs 期望 {_exp_gap}")
+# 停牌：20 筆有效收盤中間插 1 筆停牌（None）——停牌列不佔有效筆數
+_susp = seq("2026-11-02", 21, start_close=80, step=0.4)
+_halted = _susp[:15] + [kr(_susp[15][0], None)] + _susp[15:20]   # 20 筆有效＋1 停牌列
+_clean = _susp[:15] + _susp[15:20]                                # 對照組：同一組有效收盤、無停牌列
+check("停牌不佔有效筆數：20 有效＋1 停牌列，validate valid_count=20",
+      cp.validate_period_data(_halted, "20D")["valid_count"] == 20,
+      f"valid_count={cp.validate_period_data(_halted, '20D')['valid_count']}")
+_halted_c = [r[4] for r in _halted if r[4] is not None]
+_exp_susp = round((_halted_c[-1] / _halted_c[-20] - 1) * 100, 2)
+check("停牌計算結果與有效收盤一致（無視停牌列）",
+      cp.calc_chg_td(_halted, 20) == _exp_susp,
+      f"實際 {cp.calc_chg_td(_halted, 20)} vs 期望 {_exp_susp}")
+check("停牌對照組：含停牌序列 vs 純有效序列結果完全相同",
+      cp.calc_chg_td(_halted, 20) == cp.calc_chg_td(_clean, 20),
+      f"含停牌 {cp.calc_chg_td(_halted, 20)} vs 純有效 {cp.calc_chg_td(_clean, 20)}")
+
 check("收盤 0 → 排除（>0 才有效，基準不會選到 0）", cp.calc_chg_td(
     [kr("20261201", 0.0), kr("20261202", 100.0), kr("20261209", 110.0)], 2) == 10.0)
 check("負收盤 → 排除（>0 才有效）", cp.calc_chg_td(
