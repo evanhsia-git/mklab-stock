@@ -1287,7 +1287,10 @@ def run_indices():
                 continue
             try:
                 t = yf.Ticker(sym)
-                h = t.history(period="1mo", interval="1d")
+                # 2026-12-09（Ivan 授權 PR）：period 1mo→3mo——1mo 窗口在月初/含假日市場（日經等）
+                # 常不足 21 個交易日，導致 chg_20d 幾乎全數為 None（實查 2026-12-08：21 檔僅 FTSE 達標）。
+                # 3mo 提供足夠窗深；chg_pct 仍取最後兩筆，不受窗深影響。
+                h = t.history(period="3mo", interval="1d")
                 if h is None or h.empty:
                     last_err = f"{sym} empty"
                     continue
@@ -1300,7 +1303,7 @@ def run_indices():
                 close = float(last["Close"])
                 prev_close = float(prev["Close"])
                 chg_pct = round((close - prev_close) / prev_close * 100, 2) if prev_close else None
-                # 20D（月漲跌）：以最近第 21 個交易日收盤為基準；1mo 內不足 21 個交易日則 None
+                # 20D（月漲跌）：以最近第 21 個交易日收盤為基準；窗口內不足 21 個交易日則 None
                 chg_20d = None
                 if len(valid) >= 21 and float(valid.iloc[-21]["Close"]):
                     chg_20d = round((close - float(valid.iloc[-21]["Close"])) / float(valid.iloc[-21]["Close"]) * 100, 2)
