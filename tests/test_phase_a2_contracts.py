@@ -21,12 +21,21 @@ def _load_real(name):
     return json.load(open(os.path.join(DATA, name), encoding="utf-8"))
 
 
+def _nav_for_meta(meta_doc, nav_doc):
+    """測試基準資料固定在同一 ETF 母體快照；孤兒 NAV 另由專項測試驗證。"""
+    allowed = {e.get("sym") for e in meta_doc.get("etfs", []) if e.get("sym")}
+    doc = json.loads(json.dumps(nav_doc))
+    doc["navs"] = {sym: row for sym, row in (doc.get("navs") or {}).items()
+                   if sym in allowed}
+    return doc
+
+
 class ContractsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.old_meta = _load_real("etf-meta.json")
         cls.old_stocks = _load_real("stocks.json")
-        cls.old_nav = _load_real("etf-nav.json")
+        cls.old_nav = _nav_for_meta(cls.old_meta, _load_real("etf-nav.json"))
         cls.old_h = _load_real("etf-holdings.json")
         cls.gaps = _load_real("gaps.json")
         cls.ssot = B._load_fee_ssot()
@@ -112,6 +121,18 @@ class ContractsTests(unittest.TestCase):
         f = B.qa_contract_failures(self.meta, s, self.old_meta, self.old_nav, self.old_h, self.ssot)
         self.assertTrue(any("TW_B_SET_CONSISTENCY" in x for x in f))
 
+    def test_09_orphan_nav_is_isolated_and_diagnosable(self):
+        """母體外 NAV 不污染正式 funds，但必須保留診斷；正式集合合約仍通過。"""
+        nav = json.loads(json.dumps(self.old_nav))
+        nav["navs"]["ORPHAN_TEST_99999Z"] = {"nav": 10.0, "record_date": "2026-12-10"}
+        status = B.build_status(self.old_stocks, nav, self.old_h,
+                                self.gaps, meta_doc=self.old_meta)
+        self.assertNotIn("ORPHAN_TEST_99999Z", status["funds"])
+        self.assertIn("ORPHAN_TEST_99999Z", (status.get("orphan_sources") or {}).get("syms", []))
+        failures = B.qa_contract_failures(self.meta, status, self.old_meta,
+                                          nav, self.old_h, self.ssot)
+        self.assertEqual(failures, [], "母體外 NAV 應隔離，不應污染正式母體合約")
+
 
 class SafePublishTests(unittest.TestCase):
     @classmethod
@@ -119,13 +140,16 @@ class SafePublishTests(unittest.TestCase):
         cls.old_meta = _load_real("etf-meta.json")
         cls.old_stocks = _load_real("stocks.json")
         cls.old_h = _load_real("etf-holdings.json")
-        cls.old_nav = _load_real("etf-nav.json")
+        cls.old_nav = _nav_for_meta(cls.old_meta, _load_real("etf-nav.json"))
 
     def setUp(self):
         self.out = tempfile.mkdtemp(prefix="a2_out_")
         self.src = tempfile.mkdtemp(prefix="a2_src_")
         for f in ("etf-meta.json", "stocks.json", "etf-nav.json", "etf-holdings.json", "gaps.json"):
-            json.dump(_load_real(f), open(os.path.join(self.src, f), "w", encoding="utf-8"))
+            doc = _load_real(f)
+            if f == "etf-nav.json":
+                doc = _nav_for_meta(_load_real("etf-meta.json"), doc)
+            json.dump(doc, open(os.path.join(self.src, f), "w", encoding="utf-8"))
         self.ssot_path = os.path.join(DATA, "tw-etf-fees.json")
 
     def _sp(self, **kw):

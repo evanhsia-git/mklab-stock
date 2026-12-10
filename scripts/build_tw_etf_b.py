@@ -286,11 +286,7 @@ def build_status(stocks_doc, nav_doc, hold_doc, gaps_doc, meta_doc=None):
                   if r.get("security_type") == "etf"}
     # ETF metadata 是靜態母體 SSOT；新代號可能早於首筆 NAV／持股／行情出現。
     # 仍為每檔建立 null 狀態列，避免 status 集合少於 meta 而阻擋整批 safe_publish。
-    # 2026-12-10（Ivan）：meta.funds 為 status.funds 的「唯一」母體——原實作把
-    # navs/holds/price_rows 的代號直接併入（set 聯集），新上市 ETF 在 NAV 班先收到
-    # （00423A/00425A，daily-update #387/#388）就會污染 status 集合（375≠373），
-    # 炸 TW_B_SET_CONSISTENCY。正確語意：新 ETF 必須先經官方確認進 meta（母體班），
-    # NAV 先到只是「母體外孤兒」，記錄診斷、不得自動加入正式 status。
+    # meta.funds 是 status.funds 唯一母體；母體外來源只保留診斷，不得污染正式集合。
     meta_syms = {e.get("sym") for e in (meta_doc or {}).get("etfs", []) if e.get("sym")}
     orphan_nav_syms = sorted((set(navs) | set(holds) | set(price_rows)) - meta_syms)
     funds = {}
@@ -342,8 +338,8 @@ def build_status(stocks_doc, nav_doc, hold_doc, gaps_doc, meta_doc=None):
                     "holdings": "data/etf-holdings.json", "gaps": "data/gaps.json",
                     "audit_cutoff": gaps_doc.get("audit_cutoff")},
         "orphan_sources": {"description": "母體外（meta 無）但 NAV/持股/行情已存在的代號——"
-                            "可追蹤診斷：新 ETF 須先經官方確認進 meta.funds 才進正式 status",
-                            "syms": orphan_nav_syms},
+                           "可追蹤診斷：新 ETF 須先經官方確認進 meta.funds 才進正式 status",
+                           "syms": orphan_nav_syms},
         "funds": funds,
     }
     return doc

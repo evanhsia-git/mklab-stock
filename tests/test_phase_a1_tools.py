@@ -21,6 +21,25 @@ from build_tw_etf_b import atomic_write_json  # noqa: E402
 DATA = os.path.join(ROOT, "data")
 
 
+def _coherent_population(meta, stocks, nav, holdings):
+    """將測試資料固定為同一母體快照；真實孤兒資料另由合約測試覆蓋。"""
+    allowed = {e.get("sym") for e in meta.get("etfs", []) if e.get("sym")}
+    stocks = copy.deepcopy(stocks)
+    if isinstance(stocks.get("stocks"), list):
+        stocks["stocks"] = [row for row in stocks["stocks"]
+                            if row.get("sym") in allowed]
+        stocks["meta"] = {**(stocks.get("meta") or {}),
+                          "count": len(stocks["stocks"])}
+    nav = copy.deepcopy(nav)
+    nav["navs"] = {sym: row for sym, row in (nav.get("navs") or {}).items()
+                   if sym in allowed}
+    holdings = copy.deepcopy(holdings)
+    holdings["holdings"] = {sym: row for sym, row in
+                            (holdings.get("holdings") or {}).items()
+                            if sym in allowed}
+    return stocks, nav, holdings
+
+
 def _sha(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -42,9 +61,11 @@ class CompareEtfBTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.old_meta = json.load(open(os.path.join(DATA, "etf-meta.json"), encoding="utf-8"))
-        cls.old_stocks = json.load(open(os.path.join(DATA, "stocks.json"), encoding="utf-8"))
-        cls.old_nav = json.load(open(os.path.join(DATA, "etf-nav.json"), encoding="utf-8"))
-        cls.old_h = json.load(open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8"))
+        raw_stocks = json.load(open(os.path.join(DATA, "stocks.json"), encoding="utf-8"))
+        raw_nav = json.load(open(os.path.join(DATA, "etf-nav.json"), encoding="utf-8"))
+        raw_h = json.load(open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8"))
+        cls.old_stocks, cls.old_nav, cls.old_h = _coherent_population(
+            cls.old_meta, raw_stocks, raw_nav, raw_h)
         cls.ssot = json.load(open(os.path.join(DATA, "tw-etf-fees.json"), encoding="utf-8")).get("funds", {})
         cls.gaps = json.load(open(os.path.join(DATA, "gaps.json"), encoding="utf-8"))
         # 草稿自產（測試獨立性）：不依賴工作樹既有 tmp/etf_b_draft
@@ -262,9 +283,11 @@ class DynamicPopulationTests(unittest.TestCase):
     def setUpClass(cls):
         import copy
         cls.old_meta = json.load(open(os.path.join(DATA, "etf-meta.json"), encoding="utf-8"))
-        cls.old_stocks = json.load(open(os.path.join(DATA, "stocks.json"), encoding="utf-8"))
-        cls.old_nav = json.load(open(os.path.join(DATA, "etf-nav.json"), encoding="utf-8"))
-        cls.old_h = json.load(open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8"))
+        raw_stocks = json.load(open(os.path.join(DATA, "stocks.json"), encoding="utf-8"))
+        raw_nav = json.load(open(os.path.join(DATA, "etf-nav.json"), encoding="utf-8"))
+        raw_h = json.load(open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8"))
+        cls.old_stocks, cls.old_nav, cls.old_h = _coherent_population(
+            cls.old_meta, raw_stocks, raw_nav, raw_h)
         cls.ssot = json.load(open(os.path.join(DATA, "tw-etf-fees.json"), encoding="utf-8")).get("funds", {})
         cls.gaps = json.load(open(os.path.join(DATA, "gaps.json"), encoding="utf-8"))
         cls.base_etfs = cls.old_meta["etfs"]
