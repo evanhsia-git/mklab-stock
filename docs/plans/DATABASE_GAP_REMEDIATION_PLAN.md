@@ -31,14 +31,15 @@
 
 驗收：新增/調整既有 database_audit 測試，證明官方無成交證據不會被錯標為抓取失敗，且未驗證項目不會被自動 resolved。
 
-### Batch 1 — ETF NAV / holdings / fees（核心資料修復）
+### Batch 1 — ETF NAV / holdings / fees（與 Batch 0 同一 PR）
 
-1. 先對 41 筆 NAV 缺漏做只讀差異報告：母體、上市日、交易狀態、官方 NAV、現有檔案及最後資料日期。
-2. 4 筆 holdings 缺漏逐檔核對官方發行商 PCF/持股檔與現有採集管線。
-3. 2 筆 fees 缺漏逐檔核對官方公開說明書/費率頁；寫入只走 tw-etf-fees.json SSOT，不得以參考值覆蓋已核實費率。
-4. 先 dry-run 輸出預計變更，再逐筆回補；來源失敗、空回應、日期不合理或 schema 不符時 fail-closed。
-5. 保留來源 URL、資料日期、查證日期與驗證狀態；沒有官方證據的欄位保持 null/unknown。
-6. 以既有 builder、validator、Schema、QA Gate 和 safe-publish 流程為主，不另建平行資料檔或新排程。
+1. 41 筆 NAV 缺漏先按實際資料比對：目前缺漏集中於國泰 ETF，須逐檔查明 MIS 是否未提供、官方 NAV 是否公告延遲；不得把市價當 NAV，也不得直接擴大 MoneyDJ 備援範圍。
+2. 4 筆 holdings 缺漏包含近期掛牌 ETF（00419A、00422A、009834、009835）；逐檔核對官方發行商 PCF 公告週期與現有 active holdings 管線，未到公告日者保留待公告，不可造資料。
+3. 2 筆 fees 缺漏（00421A、00422A）逐檔核對官方公開說明書/費率頁；寫入只走 tw-etf-fees.json SSOT，不得以參考值覆蓋已核實費率。
+4. 修正 database_audit.py 費率存在性檢查改讀 tw-etf-fees.json SSOT；舊 etf-fees.csv 僅保留歷史對照用途。
+5. 先 dry-run 輸出預計變更，再逐筆回補；來源失敗、空回應、日期不合理或 schema 不符時 fail-closed。
+6. 保留來源 URL、資料日期、查證日期與驗證狀態；沒有官方證據的欄位保持 null/unknown。
+7. 以既有 builder、validator、Schema、QA Gate 和 safe-publish 流程為主，不另建平行資料檔或新排程。
 
 驗收：逐筆對照回補前後差異；有效舊值不被覆蓋；重跑結果具冪等性；Schema、既有 ETF QA、QA Gate 與 Pages 全綠。
 
@@ -62,8 +63,8 @@
 ## 3. PR 拆分與風險控制
 
 - 本 PR 僅保存盤點與執行計畫，不修改正式 JSON、行情、採集器、Workflow、排程或部署。
-- Batch 0 可先開低風險實作 PR。
-- Batch 1、Batch 2、Batch 3 各自獨立 PR；若單批差異過大再拆小，不建立大量短命分支。
+- **Batch 0 + Batch 1 合併在同一個實作 PR（本 PR）**：先校正稽核，再核對 ETF 資料與安全回補。
+- Batch 2、Batch 3 後續各自獨立 PR；若單批差異過大再拆小，不建立大量短命分支。
 - 每批先 dry-run / 測試 / Diff 審查，再進入 QA；使用者確認後才合併。
 - 不 force-push、不刪除備份分支、不直接推 main。
 - 不移除舊檔或舊流程；只有完成遷移、觀察與明確驗收後才另案評估。
