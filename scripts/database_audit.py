@@ -128,6 +128,34 @@ def kline_reconciliation(kstat, missing_total):
             f" ＋ UNTRADED {kstat['UNTRADED']:,}")
 
 
+def untraded_gap_entry(sym, ev_dates, is_suspended):
+    """UNTRADED 候選 gap（治理補強，2026-12-10 PR #100）：一 symbol 一筆、evidence 分級日期明細可追蹤。
+
+    verification_status 固定 candidate——close_null／snapshot_absent 兩級證據均待官方月表
+    逐日核實，不得自動升級為 confirmed／resolved；MI_INDEX type=00 語義推論（無成交者不列，
+    2026-11-29 定案）僅為候選依據，不作為逐筆官方成交證據。
+    同一 symbol/date 不得重複登錄：兩級日期集合必須互斥，違反即報錯。"""
+    cn = sorted(set(ev_dates.get("close_null") or []))
+    sa = sorted(set(ev_dates.get("snapshot_absent") or []))
+    overlap = sorted(set(cn) & set(sa))
+    if overlap:
+        raise ValueError(f"UNTRADED 登錄重複：{sym} 在 close_null 與 snapshot_absent 同時出現 {overlap}")
+    all_dates = sorted(cn + sa)
+    if not all_dates:
+        raise ValueError(f"UNTRADED 登錄空明細：{sym}（無可登錄缺日）")
+    return {"dataset": "tw-kline", "market": "TW", "symbol": sym,
+            "missing_date": all_dates, "field": "kline",
+            "gap_type": "UNTRADED_CANDIDATE",
+            "verification_status": "candidate", "priority": "P3",
+            "source": ("K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；"
+                       "snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，"
+                       "2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"),
+            "status": "pending_verification",
+            "retry_count": 0, "last_attempt": None, "resolved_at": None,
+            "evidence": {"close_null": cn, "snapshot_absent": sa},
+            "suspended": bool(is_suspended)}
+
+
 def _load(rel):
     try:
         return json.load(open(os.path.join(DATA, rel), encoding="utf-8"))
@@ -378,6 +406,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     suspended = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
     kstat = {"HEAD": 0, "MIDDLE": 0, "TAIL": 0, "FULL_MISSING": 0, "UNTRADED": 0}
     untraded_evidence = {"close_null": 0, "snapshot_absent": 0}  # UNTRADED 證據分級計數
+    untraded_by_sym = {}  # 治理補強：sym → {close_null: [dates], snapshot_absent: [dates]}——gaps 逐檔登錄用
     # P0-2（Phase 8B）：逐類收集受影響標的與缺日明細（gaps 不得只報數量）
     ksyms = {"HEAD": {}, "MIDDLE": {}, "TAIL": {}, "FULL_MISSING": {}, "UNTRADED": {}}  # cat → sym → [dates]
     kfiles = sorted(glob.glob(os.path.join(DATA, "kline", "*.json")))
@@ -425,17 +454,10 @@ def audit(mode="full", cutoff_override=None, now=None):
             ksyms[cat].setdefault(sym, []).append(m)
             if ev:
                 untraded_evidence[ev] += 1
+                # 治理補強：UNTRADED 缺日登錄（gaps 逐檔追蹤用）——每個 (sym, date) 只歸一級證據
+                untraded_by_sym.setdefault(sym, {"close_null": [], "snapshot_absent": []})[ev].append(m)
             if per_dataset_first is None:
                 per_dataset_first = first
-        # 停牌分離：目前 suspended 標的的缺日屬「無成交候選」——
-        # Phase 8A 修正：無官方證據（該日行情來源確認無成交）前不得關閉為 not-a-gap，維持待驗證。
-        if sym in suspended and miss:
-            gaps.append({"dataset": "tw-kline", "market": "TW", "symbol": sym,
-                         "missing_date": miss[:3], "field": "kline", "gap_type": "UNTRADED_CANDIDATE",
-                         "verification_status": "candidate", "priority": "P3",
-                         "source": "suspended 標的；需官方月表證實當日無成交後方可關閉",
-                         "status": "pending_verification",
-                         "retry_count": 0, "last_attempt": None, "resolved_at": None})
     for cat, key in (("HEAD", "backfill-candidate（目標期建置前缺）"), ("MIDDLE", None), ("TAIL", None)):
         if kstat[cat]:
             gaps.append({"dataset": "tw-kline", "market": "TW", "symbol": None,
@@ -449,6 +471,11 @@ def audit(mode="full", cutoff_override=None, now=None):
                          "symbols": {s: len(ds) if len(ds) > 8 else ds
                                      for s, ds in sorted(ksyms[cat].items())},
                          "note": key})
+    # ── UNTRADED 候選登錄（治理補強 2026-12-10 PR #100）：一般標的與停牌標的統一逐檔登錄 ──
+    # 一 symbol 一筆（不重複計數）；evidence 分 close_null／snapshot_absent 兩級、日期明細
+    # 全量保留可追蹤（非僅總數）；均為 candidate/pending_verification，待官方月表逐日核實。
+    for sym, ev_dates in sorted(untraded_by_sym.items()):
+        gaps.append(untraded_gap_entry(sym, ev_dates, sym in suspended))
     coverage.append(_entry(
         "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
         BUILD_START, cutoff, expected_total, actual_total, actual_total,

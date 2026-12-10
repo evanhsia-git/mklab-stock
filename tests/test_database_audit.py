@@ -444,6 +444,56 @@ def run():
           "＋ UNTRADED" in audit_source and "kline_reconciliation" in audit_source
           and "classify_kline_gap_date" in audit_source)
 
+    # ── 3e. UNTRADED 治理登錄（2026-12-10 PR #100 最終治理補強）——固定日期 ──
+    # close_null 可產生 candidate gap（欄位完整、證據分級正確）
+    g_cn = da.untraded_gap_entry("1000", {"close_null": ["2026-12-09"], "snapshot_absent": []}, False)
+    check("治理登錄：close_null → candidate gap（欄位完整）",
+          g_cn["gap_type"] == "UNTRADED_CANDIDATE" and g_cn["verification_status"] == "candidate"
+          and g_cn["status"] == "pending_verification"
+          and g_cn["evidence"]["close_null"] == ["2026-12-09"]
+          and g_cn["evidence"]["snapshot_absent"] == []
+          and {"dataset", "market", "symbol", "missing_date", "field", "gap_type",
+               "verification_status", "priority", "source", "status", "retry_count"} <= set(g_cn))
+    # snapshot_absent 可產生 candidate gap（兩級證據不混淆）
+    g_sa = da.untraded_gap_entry("1002", {"close_null": [], "snapshot_absent": ["2026-12-09"]}, False)
+    check("治理登錄：snapshot_absent → candidate gap（證據不混淆）",
+          g_sa["evidence"]["snapshot_absent"] == ["2026-12-09"]
+          and g_sa["evidence"]["close_null"] == [] and g_sa["verification_status"] == "candidate")
+    # 分組明細可追蹤：missing_date ＝ 兩級聯集（可回溯 symbol/date）
+    g_mix = da.untraded_gap_entry("1003", {"close_null": ["2026-12-09"],
+                                           "snapshot_absent": ["2026-12-08"]}, False)
+    check("治理登錄：明細可追蹤（missing_date＝兩級聯集，可回溯 symbol/date）",
+          g_mix["missing_date"] == ["2026-12-08", "2026-12-09"]
+          and g_mix["evidence"]["close_null"] == ["2026-12-09"]
+          and g_mix["evidence"]["snapshot_absent"] == ["2026-12-08"])
+    # 同一 symbol/date 重複登錄 → 明確報錯
+    try:
+        da.untraded_gap_entry("1004", {"close_null": ["2026-12-09"],
+                                       "snapshot_absent": ["2026-12-09"]}, False)
+        ok = False
+    except ValueError:
+        ok = True
+    check("治理登錄：同一 symbol/date 重複登錄明確報錯", ok)
+    # suspended 標記保留、單筆結構不重複計數
+    g_sus = da.untraded_gap_entry("2431", {"close_null": [], "snapshot_absent": ["2026-12-03"]}, True)
+    check("治理登錄：suspended 標記保留且單筆結構（不重複計數）",
+          g_sus["suspended"] is True and g_sus["verification_status"] == "candidate"
+          and g_sus["missing_date"] == ["2026-12-03"])
+    check("治理登錄：非停牌標的 suspended=False", g_cn["suspended"] is False)
+    # candidate 不自動升級為 confirmed／resolved
+    check("治理登錄：candidate 不自動升級（confirmed/resolved 不出現）",
+          g_cn["verification_status"] != "confirmed"
+          and g_cn["verification_status"] != "resolved"
+          and g_cn["status"] == "pending_verification")
+    # 舊版讀取端不受影響：既有必填欄位全在（build_tw_etf_b 讀 symbol/status、status 頁讀欄位）
+    check("治理登錄：舊版讀取欄位向後相容",
+          {"dataset", "market", "symbol", "field", "gap_type", "verification_status",
+           "priority", "source", "status", "retry_count"} <= set(g_sus))
+    # 源碼契約：統一登錄迴圈存在、舊停牌專屬發射已移除（不重複計數）
+    check("治理登錄：統一登錄迴圈存在＋舊停牌專屬發射已移除（源碼契約）",
+          "for sym, ev_dates in sorted(untraded_by_sym.items()):" in audit_source
+          and "if sym in suspended and miss:" not in audit_source)
+
     # ── 4. coverage.json 實際輸出驗收 ──
     cov_path = os.path.join(ROOT, "data", "coverage.json")
     if os.path.exists(cov_path):
