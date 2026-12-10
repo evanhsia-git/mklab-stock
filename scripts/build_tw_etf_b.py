@@ -11,8 +11,9 @@
   --draft-dir DIR   產出草稿 JSON 到指定目錄（不寫入 data/）
   --write-data      正式寫入 data/（僅正式遷移階段使用，本階段禁止）
 
-費率契約唯一來源＝skills/data/etf_fee_rules.FEE_RULES（與 fetch_etf_meta 同源）；
-無規則的標的費率 method=unknown/值=null（不遷入 MoneyDJ 參考值，不猜測填補）。
+費率權威來源＝data/tw-etf-fees.json（SSOT）；etf_fee_rules.FEE_RULES 僅作 fallback；
+分類/官方/補充欄位依 sym 合併至 TW 靜態 metadata；無來源的欄位保留 null，
+不將 MoneyDJ 參考值升格為權威、不猜測填補。
 """
 import argparse
 import datetime as dt
@@ -223,8 +224,22 @@ def apply_verified_fallback(mg, cu, e):
     return mg, cu
 
 
-def build_meta(meta_doc, fee_ssot=None):
+def build_meta(meta_doc, fee_ssot=None, classified_doc=None, official_doc=None, supplement_doc=None):
+    """Build TW static metadata, enriching the canonical meta with classification,
+    official reference fields and supplement provenance. Source files remain untouched
+    during the compatibility period; their records are merged by symbol, never appended
+    as a second ETF universe.
+    """
     fee_ssot = fee_ssot or {}
+    classified = {
+        row.get("sym"): row for row in (classified_doc or {}).get("etfs", [])
+        if row.get("sym")
+    }
+    official = (official_doc or {}).get("etfs") or {}
+    supplement = {
+        row.get("sym"): row for row in (supplement_doc or {}).get("etfs", [])
+        if row.get("sym")
+    }
     funds = {}
     unmapped = []
     for e in meta_doc.get("etfs", []):
@@ -237,8 +252,30 @@ def build_meta(meta_doc, fee_ssot=None):
         mg = ssot.get("management_fee") or fee_component_from_rule(FEE_RULES.get(sym), "management")
         cu = ssot.get("custody_fee") or fee_component_from_rule(FEE_RULES.get(sym), "custody")
         apply_verified_fallback(mg, cu, e)
+        class_row = classified.get(sym)
+        official_row = official.get(sym)
+        supplement_row = supplement.get(sym)
+        classification = None
+        if class_row:
+            classification = {
+                "categories": list(class_row.get("categories") or []),
+                "category_reasons": dict(class_row.get("category_reasons") or {}),
+                "pay_frequency": _clean(class_row.get("pay_frequency")),
+            }
+        official_fields = (
+            "fund_type", "full_name", "tracking_index", "listing_date",
+            "establish_date", "manager", "custodian", "units_issued",
+        )
+        official_data = ({k: _clean(official_row.get(k)) for k in official_fields}
+                         if official_row else None)
+        supplement_fields = ("listing_date", "source", "product_type", "asset_class", "source_url")
+        supplement_data = ({k: _clean(supplement_row.get(k)) for k in supplement_fields}
+                           if supplement_row else None)
         fund = {
             "sym": sym,
+            "classification": classification,
+            "official": official_data,
+            "supplement": supplement_data,
             "identification": {
                 "sym": sym, "name": _clean(e.get("name")), "market": _clean(e.get("market")),
                 "listing_date": _clean(e.get("listing_date")), "issuer": _clean(e.get("issuer")),
@@ -271,9 +308,10 @@ def build_meta(meta_doc, fee_ssot=None):
     doc = {
         "schema_version": 1, "doc_type": "meta", "market": "TW", "currency": "TWD",
         "updated_at": TODAY,
-        "authority": "台灣 ETF 靜態主資料（B 方案）；費率契約唯一來源＝etf_fee_rules.FEE_RULES",
+        "authority": "台灣 ETF 靜態主資料（B 方案）；費率權威來源＝tw-etf-fees.json，FEE_RULES 僅 fallback",
         "meta": {"count": len(funds), "migration_date": TODAY,
-                 "sources": ["etf-meta.json", "etf_fee_rules.FEE_RULES"]},
+                 "sources": ["etf-meta.json", "tw-etf-fees.json", "etf_fee_rules.FEE_RULES",
+                            "etf-classified.json", "etf-official.json", "etf-supplement.json"]},
         "funds": dict(sorted(funds.items())),
     }
     return doc, unmapped
@@ -483,7 +521,10 @@ def safe_publish(old_dir=None, ssot_path=None, out_dir=None):
     hold_doc = _j(os.path.join(od, "etf-holdings.json"))
     gaps_doc = _j(os.path.join(od, "gaps.json"))
     fee_ssot = _load_fee_ssot(ssot_path or "data/tw-etf-fees.json")
-    meta, unmapped = build_meta(meta_doc, fee_ssot)
+    classified_doc = _j(os.path.join(od, "etf-classified.json")) if os.path.exists(os.path.join(od, "etf-classified.json")) else {}
+    official_doc = _j(os.path.join(od, "etf-official.json")) if os.path.exists(os.path.join(od, "etf-official.json")) else {}
+    supplement_doc = _j(os.path.join(od, "etf-supplement.json")) if os.path.exists(os.path.join(od, "etf-supplement.json")) else {}
+    meta, unmapped = build_meta(meta_doc, fee_ssot, classified_doc, official_doc, supplement_doc)
     status = build_status(stocks_doc, nav_doc, hold_doc, gaps_doc, meta_doc=meta_doc)
     report["steps"].append("①草稿完成")
     # ②Schema
@@ -573,8 +614,11 @@ def main():
     hold_doc = _j("data/etf-holdings.json")
     gaps_doc = _j("data/gaps.json")
     fee_ssot = _load_fee_ssot()
+    classified_doc = _j("data/etf-classified.json")
+    official_doc = _j("data/etf-official.json")
+    supplement_doc = _j("data/etf-supplement.json")
 
-    meta, unmapped = build_meta(meta_doc, fee_ssot)
+    meta, unmapped = build_meta(meta_doc, fee_ssot, classified_doc, official_doc, supplement_doc)
     status = build_status(stocks_doc, nav_doc, hold_doc, gaps_doc)
 
     err_meta = validate_doc(meta)
@@ -595,7 +639,7 @@ def main():
     for e in (err_meta + err_status)[:5]:
         print("  schema-err:", str(e)[:160])
     print(f"品質評級分布: {grades}")
-    print(f"新舊差異摘要: 舊識別欄位逐欄直搬；費率以 FEE_RULES 契約為權威；MoneyDJ 參考值不遷入（決策見報告）")
+    print(f"新舊差異摘要: 舊識別欄位逐欄直搬；費率以 tw-etf-fees.json SSOT 為權威、FEE_RULES fallback；分類/官方/補充資料按 sym 合併；MoneyDJ 不升格為權威")
 
     if args.draft_dir:
         os.makedirs(args.draft_dir, exist_ok=True)

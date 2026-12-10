@@ -76,6 +76,41 @@
       "required": ["sym", "identification", "management_fee", "custody_fee", "fee_verified"],
       "properties": {
         "sym": { "$ref": "#/$defs/sym" },
+        "classification": {
+          "type": ["object", "null"],
+          "required": ["categories", "category_reasons", "pay_frequency"],
+          "properties": {
+            "categories": { "type": "array", "items": { "type": "string" } },
+            "category_reasons": { "type": "object", "additionalProperties": { "type": "string" } },
+            "pay_frequency": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "official": {
+          "type": ["object", "null"],
+          "properties": {
+            "fund_type": { "type": ["string", "null"] },
+            "full_name": { "type": ["string", "null"] },
+            "tracking_index": { "type": ["string", "null"] },
+            "listing_date": { "type": ["string", "null"] },
+            "establish_date": { "type": ["string", "null"] },
+            "manager": { "type": ["string", "null"] },
+            "custodian": { "type": ["string", "null"] },
+            "units_issued": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "supplement": {
+          "type": ["object", "null"],
+          "properties": {
+            "listing_date": { "type": ["string", "null"] },
+            "source": { "type": ["string", "null"] },
+            "product_type": { "type": ["string", "null"] },
+            "asset_class": { "type": ["string", "null"] },
+            "source_url": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
         "identification": { "$ref": "#/$defs/identification" },
         "management_fee": { "$ref": "#/$defs/fee_component" },
         "custody_fee": { "$ref": "#/$defs/fee_component" },
