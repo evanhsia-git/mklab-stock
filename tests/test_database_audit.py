@@ -343,6 +343,64 @@ def run():
                            capture_output=True, text=True, env=env, cwd=ROOT)
         check("E2E-3: 資料=應有日 → succeeded（record 返回 0 不擋 push）", p.returncode == 0)
 
+    # ── 3c. cutoff 動態化（2026-12-10 Ivan 授權 PR #100）——固定日期，不依賴執行當天 ──
+    # mock 交易日曆：12-04(五)、12-07~11(一~五)；12-05/06、12-12/13 為週末
+    cal_mock = ["2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"]
+
+    def tpe(d, h, m=0):
+        return dt.datetime.fromisoformat(f"{d}T{h:02d}:{m:02d}:00").replace(
+            tzinfo=dt.timezone(dt.timedelta(hours=8)))
+
+    # 1. 固定日期手動 cutoff（人工指定優先，交易日有效值通過）
+    check("cutoff 手動：交易日有效值驗證通過並原值回傳",
+          da.validate_cutoff("2026-12-09", cal_mock, tpe("2026-12-10", 9)) == "2026-12-09")
+    # 2. cutoff 前一日為交易日：12-10 09:00 → 12-09（批次期限 12-10 06:00 已過）
+    check("cutoff 推導：隔日 06:00 批次期限後採用前一交易日",
+          da.resolve_cutoff(tpe("2026-12-10", 9), cal_mock) == "2026-12-09")
+    check("cutoff 推導：批次期限前（05:00）仍用再前一交易日",
+          da.resolve_cutoff(tpe("2026-12-10", 5), cal_mock) == "2026-12-08")
+    # 3. 週末與國定假日（假日不入 mock 日曆）：永不入選
+    check("cutoff 推導：週六晨間採用週五（週五批次 06:00 已完成）",
+          da.resolve_cutoff(tpe("2026-12-12", 10), cal_mock) == "2026-12-11")
+    check("cutoff 推導：週日仍為週五",
+          da.resolve_cutoff(tpe("2026-12-13", 10), cal_mock) == "2026-12-11")
+    # 4. 當日交易已結束但批次尚未完成：12-10 19:00 → 12-10 不納入
+    check("cutoff 推導：當日批次未完成不得納入（19:00）",
+          da.resolve_cutoff(tpe("2026-12-10", 19), cal_mock) == "2026-12-09")
+    # 5. 批次完成後採用最近完成交易日：12-11 07:00（12-10 批次 12-11 06:00 完成）→ 12-10
+    check("cutoff 推導：批次完成後採用最近完成交易日",
+          da.resolve_cutoff(tpe("2026-12-11", 7), cal_mock) == "2026-12-10")
+    check("cutoff 推導：日曆末之後回傳日曆內最後合格日（不虛擬補日）",
+          da.resolve_cutoff(tpe("2026-12-20", 9), cal_mock) == "2026-12-11")
+    # 7. CLI 無效輸入：非交易日／未來日期／錯誤格式 → 明確報錯，不靜默 fallback
+    for bad, why in [("2026-12-12", "週末非交易日"), ("2026-12-13", "假日非交易日"),
+                     ("2027-01-04", "未來日期"), ("2026/12/09", "格式錯誤"),
+                     ("2026-12-32", "不存在日期"), ("2025-07-31", "早於建置起點")]:
+        try:
+            da.validate_cutoff(bad, cal_mock, tpe("2026-12-10", 9))
+            ok = False
+        except ValueError:
+            ok = True
+        check(f"cutoff CLI 無效輸入明確報錯：{why}", ok)
+    # 8. 單一 cutoff 契約：coverage/gaps 由同一 cutoff 變數寫入（源碼契約＋硬編碼移除）
+    check("cutoff 契約：硬編碼 AUDIT_CUTOFF 已移除", "AUDIT_CUTOFF" not in audit_source)
+    check("cutoff 契約：coverage/gaps 同一 cutoff 變數（各寫入一次）",
+          audit_source.count('"audit_cutoff": cutoff') == 2)
+    # 6. 最新資料日期落後 cutoff → 應有分母保留（新鮮度獨立檢查：交易日差額另呈現）
+    check("cutoff 新鮮度：資料落後 cutoff 的交易日差額計算（分母不縮短）",
+          da._lag_trading_days("2026-12-09", "2026-12-08", cal_mock) == 1
+          and da._lag_trading_days("2026-12-09", "2026-12-09", cal_mock) == 0)
+    # 日曆過期候選：週末不誤報；已過批次期限的工作日上榜
+    check("cutoff 日曆過期候選：週末不誤報",
+          da.calendar_stale_candidates(tpe("2026-12-13", 10), cal_mock) == [])
+    check("cutoff 日曆過期候選：已過批次期限的工作日上榜",
+          da.calendar_stale_candidates(tpe("2026-12-15", 7), cal_mock) == ["2026-12-14"])
+    # 10. 重複執行可重現：同 now 同日曆 → 兩次呼叫結果一致
+    check("cutoff 推導：重複執行可重現（同 now 同日曆）",
+          da.resolve_cutoff(tpe("2026-12-11", 7), cal_mock)
+          == da.resolve_cutoff(tpe("2026-12-11", 7), cal_mock))
+    # 9. 既有 suspended 修復（Batch 0）測試不退化——由本檔後續既有段落涵蓋（見下方 1b/.Batch 0）
+
     # ── 4. coverage.json 實際輸出驗收 ──
     cov_path = os.path.join(ROOT, "data", "coverage.json")
     if os.path.exists(cov_path):
