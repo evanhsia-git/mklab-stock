@@ -95,6 +95,9 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
    <div class="process-item"><b>04. QA Gate／部署判定</b><small>Workflow：<code>.github/workflows/qa-gate.yml</code></small><small>程式：<code>skills/qa-gate/qa_gate.py</code>、<code>scripts/ci_qa_verdict.py</code></small></div>
    <div class="process-item"><b>05. 發布至 GitHub Pages</b><small>來源：GitHub Repository Settings → Pages；目前 workflow 目錄未見獨立 Pages deploy workflow。</small></div>
    <div class="process-item"><b>06. Watchdog 線上監控</b><small>程式：<code>scripts/mklab_watchdog.py</code></small><small>檢查線上快照、資料新鮮度、來源狀態及異常分類。</small></div>
+   <div class="process-item"><b>07. 資料庫稽核與缺口登錄</b><small>程式：<code>scripts/database_audit.py</code></small><small>產生 <code>data/coverage.json</code> 與 <code>data/gaps.json</code>；屬稽核／報告流程，不直接修補行情。</small></div>
+   <div class="process-item"><b>08. 更新狀態分流與來源交叉核對</b><small>程式：<code>scripts/update_state.py</code>、<code>scripts/verify_pcf_nav.py</code></small><small>due-gate 狀態分流；ETF PCF／NAV 第二來源核對與差異警示。</small></div>
+   <div class="process-item"><b>09. 推送防護與最後良好版本</b><small>程式：<code>scripts/ci_commit_push.sh</code>、<code>scripts/lkg_manager.py</code></small><small>推送採 fail-closed 防護；LKG 由既有 promotion workflow 管理。</small></div>
   </div><p class="sub">列出已盤點的主要入口／規則檔；實際執行以 workflow 條件、呼叫關係及 Actions Run 為準。</p></article>
  </div>
 </section>
