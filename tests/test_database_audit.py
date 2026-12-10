@@ -98,6 +98,32 @@ def run():
           len(incomplete) == 1 and incomplete[0]["date"] == days[1]
           and incomplete[0]["expected"] == 5 and incomplete[0]["missing_etf"] == 1)
 
+    # ── Batch 0：只在最新快照日排除目前停牌標的，不回溯改寫歷史分母 ──
+    suspended_days = ["2026-12-08", "2026-12-09"]
+    suspended_stats = da._snapshot_symbol_coverage(
+        suspended_days,
+        {suspended_days[0]: {"2330", "0050"}, suspended_days[1]: {"2330", "0050"}},
+        {"2330": suspended_days[0], "2431": suspended_days[0]},
+        {"0050": suspended_days[0], "009830": suspended_days[0]},
+        {"2330", "2431"}, {"0050", "009830"}, set(),
+        {"2330": {"security_type": "stock"}, "2431": {"security_type": "stock", "trading_status": "suspended"},
+         "0050": {"security_type": "etf"}, "009830": {"security_type": "etf", "trading_status": "suspended"}})
+    check("Batch 0：目前停牌個股仍納入歷史日分母", suspended_stats[0]["stock"][0] == 50.0)
+    check("Batch 0：目前停牌個股只從最新日分母排除", suspended_stats[0]["stock"][1] == 100.0)
+    check("Batch 0：目前停牌 ETF 只從最新日分母排除",
+          suspended_stats[0]["etf"] == [50.0, 100.0])
+
+    # ── Batch 1：費率存在性必須讀取 tw-etf-fees.json SSOT ──
+    fee_symbols = da._etf_fee_symbols({"funds": {
+        "0050": {"fee_verified": True},
+        "00421A": {"fee_verified": False},
+        "BAD": None,
+    }})
+    check("Batch 1：SSOT 有登錄即視為資料集存在（不把未核實誤當缺檔）",
+          fee_symbols == {"0050", "00421A"})
+    check("Batch 1：SSOT 結構錯誤安全回傳空集合",
+          da._etf_fee_symbols({"funds": []}) == set())
+
     # ── 2. 快照七情境 ──
     r = snapshot_completeness([mk("2330", "台積電")], "2026-11-27")
     check("情境1: 上市ETF=0 → 整類缺失拒寫", r["blocked"] == ["上市ETF"])
@@ -316,6 +342,157 @@ def run():
                             "record", "us-etf-daily", "--status", "succeeded"],
                            capture_output=True, text=True, env=env, cwd=ROOT)
         check("E2E-3: 資料=應有日 → succeeded（record 返回 0 不擋 push）", p.returncode == 0)
+
+    # ── 3c. cutoff 動態化（2026-12-10 Ivan 授權 PR #100）——固定日期，不依賴執行當天 ──
+    # mock 交易日曆：12-04(五)、12-07~11(一~五)；12-05/06、12-12/13 為週末
+    cal_mock = ["2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"]
+
+    def tpe(d, h, m=0):
+        return dt.datetime.fromisoformat(f"{d}T{h:02d}:{m:02d}:00").replace(
+            tzinfo=dt.timezone(dt.timedelta(hours=8)))
+
+    # 1. 固定日期手動 cutoff（人工指定優先，交易日有效值通過）
+    check("cutoff 手動：交易日有效值驗證通過並原值回傳",
+          da.validate_cutoff("2026-12-09", cal_mock, tpe("2026-12-10", 9)) == "2026-12-09")
+    # 2. cutoff 前一日為交易日：12-10 09:00 → 12-09（批次期限 12-10 06:00 已過）
+    check("cutoff 推導：隔日 06:00 批次期限後採用前一交易日",
+          da.resolve_cutoff(tpe("2026-12-10", 9), cal_mock) == "2026-12-09")
+    check("cutoff 推導：批次期限前（05:00）仍用再前一交易日",
+          da.resolve_cutoff(tpe("2026-12-10", 5), cal_mock) == "2026-12-08")
+    # 3. 週末與國定假日（假日不入 mock 日曆）：永不入選
+    check("cutoff 推導：週六晨間採用週五（週五批次 06:00 已完成）",
+          da.resolve_cutoff(tpe("2026-12-12", 10), cal_mock) == "2026-12-11")
+    check("cutoff 推導：週日仍為週五",
+          da.resolve_cutoff(tpe("2026-12-13", 10), cal_mock) == "2026-12-11")
+    # 4. 當日交易已結束但批次尚未完成：12-10 19:00 → 12-10 不納入
+    check("cutoff 推導：當日批次未完成不得納入（19:00）",
+          da.resolve_cutoff(tpe("2026-12-10", 19), cal_mock) == "2026-12-09")
+    # 5. 批次完成後採用最近完成交易日：12-11 07:00（12-10 批次 12-11 06:00 完成）→ 12-10
+    check("cutoff 推導：批次完成後採用最近完成交易日",
+          da.resolve_cutoff(tpe("2026-12-11", 7), cal_mock) == "2026-12-10")
+    check("cutoff 推導：日曆末之後回傳日曆內最後合格日（不虛擬補日）",
+          da.resolve_cutoff(tpe("2026-12-20", 9), cal_mock) == "2026-12-11")
+    # 7. CLI 無效輸入：非交易日／未來日期／錯誤格式 → 明確報錯，不靜默 fallback
+    for bad, why in [("2026-12-12", "週末非交易日"), ("2026-12-13", "假日非交易日"),
+                     ("2027-01-04", "未來日期"), ("2026/12/09", "格式錯誤"),
+                     ("2026-12-32", "不存在日期"), ("2025-07-31", "早於建置起點")]:
+        try:
+            da.validate_cutoff(bad, cal_mock, tpe("2026-12-10", 9))
+            ok = False
+        except ValueError:
+            ok = True
+        check(f"cutoff CLI 無效輸入明確報錯：{why}", ok)
+    # 8. 單一 cutoff 契約：coverage/gaps 由同一 cutoff 變數寫入（源碼契約＋硬編碼移除）
+    check("cutoff 契約：硬編碼 AUDIT_CUTOFF 已移除", "AUDIT_CUTOFF" not in audit_source)
+    check("cutoff 契約：coverage/gaps 同一 cutoff 變數（各寫入一次）",
+          audit_source.count('"audit_cutoff": cutoff') == 2)
+    # 6. 最新資料日期落後 cutoff → 應有分母保留（新鮮度獨立檢查：交易日差額另呈現）
+    check("cutoff 新鮮度：資料落後 cutoff 的交易日差額計算（分母不縮短）",
+          da._lag_trading_days("2026-12-09", "2026-12-08", cal_mock) == 1
+          and da._lag_trading_days("2026-12-09", "2026-12-09", cal_mock) == 0)
+    # 日曆過期候選：週末不誤報；已過批次期限的工作日上榜
+    check("cutoff 日曆過期候選：週末不誤報",
+          da.calendar_stale_candidates(tpe("2026-12-13", 10), cal_mock) == [])
+    check("cutoff 日曆過期候選：已過批次期限的工作日上榜",
+          da.calendar_stale_candidates(tpe("2026-12-15", 7), cal_mock) == ["2026-12-14"])
+    # 10. 重複執行可重現：同 now 同日曆 → 兩次呼叫結果一致
+    check("cutoff 推導：重複執行可重現（同 now 同日曆）",
+          da.resolve_cutoff(tpe("2026-12-11", 7), cal_mock)
+          == da.resolve_cutoff(tpe("2026-12-11", 7), cal_mock))
+    # 9. 既有 suspended 修復（Batch 0）測試不退化——由本檔後續既有段落涵蓋（見下方 1b/.Batch 0）
+
+    # ── 3d. UNTRADED 證據分級＋reconciliation 對帳（2026-12-10 PR #100 最終輪）——固定日期 ──
+    sc_mock = {"2026-12-09": {"1000": None, "1001": 50.0}}  # 1000 close=null；1001 有成交；1002 缺紀錄
+    # 整日快照不存在（12-08 無快照檔）→ 維持位置分類，不可列 UNTRADED
+    check("UNTRADED 證據：整日快照不存在 → 位置分類（不可列 UNTRADED）",
+          da.classify_kline_gap_date("2026-12-08", "2025-08-01", "2026-12-07", sc_mock, "1000")
+          == ("TAIL", None))
+    check("UNTRADED 證據：整日快照不存在且早於首筆 → HEAD 位置分類",
+          da.classify_kline_gap_date("2025-07-31", "2025-08-01", "2026-12-07", sc_mock, "1000")
+          == ("HEAD", None))
+    # 快照存在且有明確無成交證據（close=null）→ UNTRADED/close_null
+    check("UNTRADED 證據：快照有列且 close=null → UNTRADED（close_null）",
+          da.classify_kline_gap_date("2026-12-09", "2025-08-01", "2026-12-08", sc_mock, "1000")
+          == ("UNTRADED", "close_null"))
+    # 快照存在但該標的缺少紀錄 → UNTRADED/snapshot_absent（candidate 證據等級，不升級）
+    check("UNTRADED 證據：快照存在但無該標的列 → UNTRADED（snapshot_absent candidate）",
+          da.classify_kline_gap_date("2026-12-09", "2025-08-01", "2026-12-08", sc_mock, "1002")
+          == ("UNTRADED", "snapshot_absent"))
+    # 快照存在且有成交價 → 真缺（位置分類）
+    check("UNTRADED 證據：快照有成交價而 K 緿缺 → 位置分類（真缺）",
+          da.classify_kline_gap_date("2026-12-09", "2025-08-01", "2026-12-08", sc_mock, "1001")
+          == ("TAIL", None))
+    # reconciliation：全 UNTRADED 時對帳成立
+    check("reconciliation：全 UNTRADED 對帳成立",
+          da.kline_reconciliation({"HEAD": 0, "MIDDLE": 0, "TAIL": 0, "FULL_MISSING": 0, "UNTRADED": 7}, 7)
+          == "missing 7 ＝ HEAD 0 ＋ MIDDLE 0 ＋ TAIL 0 ＋ FULL_MISSING 0 ＋ UNTRADED 7")
+    # reconciliation：混合五分類（含 FULL_MISSING 以日數計）對帳成立
+    mixed = {"HEAD": 1, "MIDDLE": 2, "TAIL": 3, "FULL_MISSING": 4, "UNTRADED": 5}
+    recon = da.kline_reconciliation(mixed, 15)
+    check("reconciliation：混合五分類對帳成立（15 = 1+2+3+4+5）",
+          "missing 15" in recon and "HEAD 1" in recon and "MIDDLE 2" in recon
+          and "TAIL 3" in recon and "FULL_MISSING 4" in recon and "UNTRADED 5" in recon)
+    # reconciliation：差額 → 明確報錯，不可忽略
+    try:
+        da.kline_reconciliation(mixed, 14)
+        ok = False
+    except ValueError:
+        ok = True
+    check("reconciliation：分類加總 ≠ missing_total 明確報錯", ok)
+    # 源碼契約：reconciliation 含 UNTRADED＋對帳函式存在（不新增檔案）
+    check("reconciliation：輸出含 UNTRADED 分類＋對帳函式（源碼契約）",
+          "＋ UNTRADED" in audit_source and "kline_reconciliation" in audit_source
+          and "classify_kline_gap_date" in audit_source)
+
+    # ── 3e. UNTRADED 治理登錄（2026-12-10 PR #100 最終治理補強）——固定日期 ──
+    # close_null 可產生 candidate gap（欄位完整、證據分級正確）
+    g_cn = da.untraded_gap_entry("1000", {"close_null": ["2026-12-09"], "snapshot_absent": []}, False)
+    check("治理登錄：close_null → candidate gap（欄位完整）",
+          g_cn["gap_type"] == "UNTRADED_CANDIDATE" and g_cn["verification_status"] == "candidate"
+          and g_cn["status"] == "pending_verification"
+          and g_cn["evidence"]["close_null"] == ["2026-12-09"]
+          and g_cn["evidence"]["snapshot_absent"] == []
+          and {"dataset", "market", "symbol", "missing_date", "field", "gap_type",
+               "verification_status", "priority", "source", "status", "retry_count"} <= set(g_cn))
+    # snapshot_absent 可產生 candidate gap（兩級證據不混淆）
+    g_sa = da.untraded_gap_entry("1002", {"close_null": [], "snapshot_absent": ["2026-12-09"]}, False)
+    check("治理登錄：snapshot_absent → candidate gap（證據不混淆）",
+          g_sa["evidence"]["snapshot_absent"] == ["2026-12-09"]
+          and g_sa["evidence"]["close_null"] == [] and g_sa["verification_status"] == "candidate")
+    # 分組明細可追蹤：missing_date ＝ 兩級聯集（可回溯 symbol/date）
+    g_mix = da.untraded_gap_entry("1003", {"close_null": ["2026-12-09"],
+                                           "snapshot_absent": ["2026-12-08"]}, False)
+    check("治理登錄：明細可追蹤（missing_date＝兩級聯集，可回溯 symbol/date）",
+          g_mix["missing_date"] == ["2026-12-08", "2026-12-09"]
+          and g_mix["evidence"]["close_null"] == ["2026-12-09"]
+          and g_mix["evidence"]["snapshot_absent"] == ["2026-12-08"])
+    # 同一 symbol/date 重複登錄 → 明確報錯
+    try:
+        da.untraded_gap_entry("1004", {"close_null": ["2026-12-09"],
+                                       "snapshot_absent": ["2026-12-09"]}, False)
+        ok = False
+    except ValueError:
+        ok = True
+    check("治理登錄：同一 symbol/date 重複登錄明確報錯", ok)
+    # suspended 標記保留、單筆結構不重複計數
+    g_sus = da.untraded_gap_entry("2431", {"close_null": [], "snapshot_absent": ["2026-12-03"]}, True)
+    check("治理登錄：suspended 標記保留且單筆結構（不重複計數）",
+          g_sus["suspended"] is True and g_sus["verification_status"] == "candidate"
+          and g_sus["missing_date"] == ["2026-12-03"])
+    check("治理登錄：非停牌標的 suspended=False", g_cn["suspended"] is False)
+    # candidate 不自動升級為 confirmed／resolved
+    check("治理登錄：candidate 不自動升級（confirmed/resolved 不出現）",
+          g_cn["verification_status"] != "confirmed"
+          and g_cn["verification_status"] != "resolved"
+          and g_cn["status"] == "pending_verification")
+    # 舊版讀取端不受影響：既有必填欄位全在（build_tw_etf_b 讀 symbol/status、status 頁讀欄位）
+    check("治理登錄：舊版讀取欄位向後相容",
+          {"dataset", "market", "symbol", "field", "gap_type", "verification_status",
+           "priority", "source", "status", "retry_count"} <= set(g_sus))
+    # 源碼契約：統一登錄迴圈存在、舊停牌專屬發射已移除（不重複計數）
+    check("治理登錄：統一登錄迴圈存在＋舊停牌專屬發射已移除（源碼契約）",
+          "for sym, ev_dates in sorted(untraded_by_sym.items()):" in audit_source
+          and "if sym in suspended and miss:" not in audit_source)
 
     # ── 4. coverage.json 實際輸出驗收 ──
     cov_path = os.path.join(ROOT, "data", "coverage.json")
