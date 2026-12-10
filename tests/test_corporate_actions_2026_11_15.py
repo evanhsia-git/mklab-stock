@@ -441,3 +441,45 @@ class TestOfficialRegistryEvents(unittest.TestCase):
         self.assertEqual(applied[0]["ratio"], 0.5420491512)
         self.assertEqual(applied[0]["cash_refund"], 4.579508488)
 
+
+    def test_0053_split_is_completed_and_history_adjusts_from_official_resume_date(self):
+        actions = ca.load_actions(root=ROOT)
+        action = next(a for a in actions if a.get("sym") == "0053")
+        self.assertEqual(action["type"], "split")
+        self.assertEqual(action["ratio"], 8)
+        self.assertEqual(action["halt_from"], "2026-12-02")
+        self.assertEqual(action["resume_date"], "2026-12-08")
+        self.assertEqual(action["status"], "done")
+        self.assertIn("twse.com.tw", action["source"])
+
+        path = os.path.join(ROOT, "data", "kline", "0053.json")
+        doc = json.load(open(path, encoding="utf-8"))
+        rows = [(str(r[0]).replace("-", ""), r[1], r[2], r[3], r[4]) for r in doc["rows"]]
+        self.assertEqual(rows[-1][0], "20261208")
+        self.assertEqual(rows[-1][4], 24.96)
+        adjusted, applied = ca.adjust_rows("0053", rows, actions)
+        self.assertEqual(len(applied), 1)
+        self.assertEqual(applied[0]["event_date"], "2026-12-08")
+        self.assertAlmostEqual(adjusted[-2][4], 214.75 / 8, places=4)
+        self.assertEqual(adjusted[-1][4], 24.96)
+        self.assertLess(abs(adjusted[-1][4] / adjusted[-2][4] - 1), 0.10)
+
+    def test_2431_reduction_is_official_but_remains_pending_until_real_resume(self):
+        actions = ca.load_actions(root=ROOT)
+        action = next(a for a in actions if a.get("sym") == "2431")
+        self.assertEqual(action["type"], "capital_reduction")
+        self.assertAlmostEqual(action["ratio"], 0.7276355244, places=10)
+        self.assertAlmostEqual(action["official_ratio"], 0.7276355244, places=10)
+        self.assertEqual(action["cash_refund"], 0)
+        self.assertEqual(action["halt_from"], "2026-12-03")
+        self.assertEqual(action["resume_date"], "2026-12-14")
+        self.assertEqual(action["status"], "pending")
+        self.assertIn("openapi.twse.com.tw", action["source"])
+
+        path = os.path.join(ROOT, "data", "kline", "2431.json")
+        doc = json.load(open(path, encoding="utf-8"))
+        rows = [(str(r[0]).replace("-", ""), r[1], r[2], r[3], r[4]) for r in doc["rows"]]
+        self.assertEqual(rows[-1][0], "20261202")
+        adjusted, applied = ca.adjust_rows("2431", rows, actions)
+        self.assertEqual(adjusted, rows)
+        self.assertEqual(applied, [])
