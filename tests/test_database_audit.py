@@ -111,7 +111,7 @@ def run():
     check("Batch 0：目前停牌個股仍納入歷史日分母", suspended_stats[0]["stock"][0] == 50.0)
     check("Batch 0：目前停牌個股只從最新日分母排除", suspended_stats[0]["stock"][1] == 100.0)
     check("Batch 0：目前停牌 ETF 只從最新日分母排除",
-          suspended_stats[0]["etf"] == [100.0, 100.0])
+          suspended_stats[0]["etf"] == [50.0, 100.0])
 
     # ── Batch 1：費率存在性必須讀取 tw-etf-fees.json SSOT ──
     fee_symbols = da._etf_fee_symbols({"funds": {
