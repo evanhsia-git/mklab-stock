@@ -98,15 +98,20 @@ def run():
           len(incomplete) == 1 and incomplete[0]["date"] == days[1]
           and incomplete[0]["expected"] == 5 and incomplete[0]["missing_etf"] == 1)
 
-    # ── Batch 0：停牌標的不得進入每日快照缺口分母 ──
-    active_stocks, active_etfs = da._active_snapshot_universes([
-        {"sym": "2431", "security_type": "stock", "trading_status": "suspended"},
-        {"sym": "2330", "security_type": "stock", "trading_status": "active"},
-        {"sym": "009830", "security_type": "etf", "trading_status": "suspended"},
-        {"sym": "0050", "security_type": "etf", "trading_status": "active"},
-    ])
-    check("Batch 0：停牌個股不納入快照分母", active_stocks == {"2330"})
-    check("Batch 0：停牌 ETF 不納入快照分母", active_etfs == {"0050"})
+    # ── Batch 0：只在最新快照日排除目前停牌標的，不回溯改寫歷史分母 ──
+    suspended_days = ["2026-12-08", "2026-12-09"]
+    suspended_stats = da._snapshot_symbol_coverage(
+        suspended_days,
+        {suspended_days[0]: {"2330", "0050"}, suspended_days[1]: {"2330", "0050"}},
+        {"2330": suspended_days[0], "2431": suspended_days[0]},
+        {"0050": suspended_days[0], "009830": suspended_days[0]},
+        {"2330", "2431"}, {"0050", "009830"}, set(),
+        {"2330": {"security_type": "stock"}, "2431": {"security_type": "stock", "trading_status": "suspended"},
+         "0050": {"security_type": "etf"}, "009830": {"security_type": "etf", "trading_status": "suspended"}})
+    check("Batch 0：目前停牌個股仍納入歷史日分母", suspended_stats[0]["stock"][0] == 50.0)
+    check("Batch 0：目前停牌個股只從最新日分母排除", suspended_stats[0]["stock"][1] == 100.0)
+    check("Batch 0：目前停牌 ETF 只從最新日分母排除",
+          suspended_stats[0]["etf"] == [100.0, 100.0])
 
     # ── Batch 1：費率存在性必須讀取 tw-etf-fees.json SSOT ──
     fee_symbols = da._etf_fee_symbols({"funds": {
