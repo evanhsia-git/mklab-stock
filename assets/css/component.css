@@ -283,7 +283,7 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
   .page-portfolio .no-print, .page-portfolio .row-input, .page-portfolio .seg, .page-portfolio .del, .page-portfolio #addTip { display: none !important; }
   .page-portfolio .card, .page-portfolio .table-wrap { box-shadow: none !important; border: 1px solid #bbb !important; break-inside: avoid; }
   .page-portfolio .section-title { break-after: avoid; }
-  .page-portfolio * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page-portfolio, .page-portfolio * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* ===== Sources: mklab-stock-sources.html ===== */
