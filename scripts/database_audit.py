@@ -20,10 +20,140 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 from data_rules import classify_new_listing_market_data  # noqa: E402
 NOW = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
 SCHEMA = "1.1.0"
-# 統一稽核截止（Phase 8A 前置修正 1）：coverage 與 gaps 必須同一 audit_cutoff 與日曆版本。
-# 11-27（週五）的日終批次於 11-28 06:00 完成，STOCK_DAY 實測已可取 → cutoff=2026-11-27。
-AUDIT_CUTOFF = "2026-11-27"
+TPE = dt.timezone(dt.timedelta(hours=8))
 BUILD_START = "2025-08-01"  # K 線/快照集建置起點（建置決策，上市前不得計入缺失）
+CUTOFF_MANUAL_MIN = BUILD_START  # 人工 --cutoff 合理範圍下界
+# 統一稽核截止（動態化，2026-12-10 Ivan 授權 PR #100）：
+# D 日日終批次於「隔個曆日 06:00（台北）」完成定稿（STOCK_DAY 隔日 06:00 刷新——
+# 原 cutoff=11-27 即依「11-27 批次於 11-28 06:00 完成」人工選定，resolver 將其一般化）。
+# 預設 cutoff 只依官方交易日曆＋台北時鐘推導，不得以 K 緿/stocks.json 最新資料日期作
+# 唯一依據（整批資料缺失時會縮短分母）；資料最新日另以新鮮度檢查獨立呈現（A6）。
+BATCH_COMPLETE_HOUR = 6
+
+
+def resolve_cutoff(now, cal_days, batch_complete_hour=BATCH_COMPLETE_HOUR):
+    """預設稽核截止日推導（純函式，now 可注入——測試以固定日期進行，不依賴執行當天）。
+
+    cutoff = max{ D ∈ 交易日曆 | 隔個曆日 batch_complete_hour:00（台北）≤ now }
+    今天的批次未過隔日 06:00 定稿期限前不納入分母；批次完成後自動採用最近完成交易日；
+    週末／國定假日非交易日永不入選。
+    """
+    now_tpe = now.astimezone(TPE)
+    cutoff = None
+    for d in sorted(cal_days):
+        deadline = dt.datetime.combine(
+            dt.date.fromisoformat(d) + dt.timedelta(days=1),
+            dt.time(batch_complete_hour, 0)).replace(tzinfo=TPE)
+        if deadline <= now_tpe:
+            cutoff = d
+        else:
+            break
+    return cutoff
+
+
+def validate_cutoff(value, cal_days, now=None):
+    """人工 --cutoff 驗證：格式／交易日曆有效性／合理範圍——無效即 ValueError，不得靜默 fallback。"""
+    now_tpe = (now or dt.datetime.now(dt.timezone.utc)).astimezone(TPE)
+    try:
+        dt.date.fromisoformat(value)
+    except (ValueError, TypeError):
+        raise ValueError(f"--cutoff 格式錯誤：{value!r}（需 YYYY-MM-DD）")
+    if value not in set(cal_days):
+        raise ValueError(f"--cutoff {value} 非交易日曆內交易日（週末／假日／曆外日期不得作為稽核截止）")
+    if value > now_tpe.date().isoformat():
+        raise ValueError(f"--cutoff {value} 為未來日期（台北今日 {now_tpe.date().isoformat()}）")
+    if value < CUTOFF_MANUAL_MIN:
+        raise ValueError(f"--cutoff {value} 早於建置起點 {CUTOFF_MANUAL_MIN}（該區間無應有分母）")
+    return value
+
+
+def _lag_trading_days(cutoff, data_latest, cal_days):
+    """資料最新日落後 cutoff 的交易日數（新鮮度獨立檢查；分母不因資料落後而縮短）。"""
+    return sum(1 for c in cal_days if data_latest < c <= cutoff)
+
+
+def calendar_stale_candidates(now, cal_days, batch_complete_hour=BATCH_COMPLETE_HOUR):
+    """日曆過期候選：已過批次完成期限卻不在日曆內的平日（可能為假日或日曆待更新）。"""
+    now_tpe = now.astimezone(TPE)
+    days = set(cal_days)
+    if not days:
+        return []
+    out = []
+    d = max(dt.date.fromisoformat(x) for x in days) + dt.timedelta(days=1)
+    while d <= now_tpe.date() and len(out) < 60:
+        iso = d.isoformat()
+        deadline = dt.datetime.combine(d + dt.timedelta(days=1),
+                                       dt.time(batch_complete_hour, 0)).replace(tzinfo=TPE)
+        if d.weekday() < 5 and iso not in days and deadline <= now_tpe:
+            out.append(iso)
+        d += dt.timedelta(days=1)
+    return out
+
+
+def classify_kline_gap_date(m, first, last, snap_close, sym):
+    """K 緿缺日分類（證據分級，2026-12-10 PR #100 審查要求）——回傳 (category, evidence)。
+
+    - 該日快照檔不存在（m ∉ snap_close）→ 維持 HEAD/MIDDLE/TAIL 位置分類（真缺候選），
+      不得推論無成交（整日快照缺失不可列 UNTRADED）
+    - 快照存在且該標的有列、close=null → ("UNTRADED", "close_null")（明確無成交證據）
+    - 快照存在但無該標的列 → ("UNTRADED", "snapshot_absent")（MI_INDEX type=00 語義候選：
+      無成交者不列（2026-11-29 定案）；個別缺席無法區分「無成交」與「快照不完整」，
+      維持 candidate 證據等級，不自行升級為已證實）
+    - 快照存在且有成交價 → 位置分類（真缺：快照有成交而 K 緿缺）
+    """
+    cat = "HEAD" if m < first else ("MIDDLE" if m <= last else "TAIL")
+    day_close = snap_close.get(m)
+    if day_close is None:
+        return cat, None
+    if sym in day_close:
+        if day_close[sym] is None:
+            return "UNTRADED", "close_null"
+        return cat, None
+    return "UNTRADED", "snapshot_absent"
+
+
+def kline_reconciliation(kstat, missing_total):
+    """K 緿分類對帳（鐵律）：missing_total 必須等於五分類總和——差額即明確報錯，不可忽略。
+
+    回傳 reconciliation 字串（含 UNTRADED 分類）。"""
+    total = (kstat["HEAD"] + kstat["MIDDLE"] + kstat["TAIL"]
+             + kstat["FULL_MISSING"] + kstat["UNTRADED"])
+    if total != missing_total:
+        raise ValueError(
+            f"K 緿分類對帳失敗：missing_total {missing_total:,} ≠ 五分類總和 {total:,} "
+            f"（HEAD {kstat['HEAD']:,}＋MIDDLE {kstat['MIDDLE']:,}＋TAIL {kstat['TAIL']:,}"
+            f"＋FULL_MISSING {kstat['FULL_MISSING']:,}＋UNTRADED {kstat['UNTRADED']:,}）——不可忽略差額")
+    return (f"missing {missing_total:,} ＝ HEAD {kstat['HEAD']:,} ＋ MIDDLE {kstat['MIDDLE']:,}"
+            f" ＋ TAIL {kstat['TAIL']:,} ＋ FULL_MISSING {kstat['FULL_MISSING']:,}"
+            f" ＋ UNTRADED {kstat['UNTRADED']:,}")
+
+
+def untraded_gap_entry(sym, ev_dates, is_suspended):
+    """UNTRADED 候選 gap（治理補強，2026-12-10 PR #100）：一 symbol 一筆、evidence 分級日期明細可追蹤。
+
+    verification_status 固定 candidate——close_null／snapshot_absent 兩級證據均待官方月表
+    逐日核實，不得自動升級為 confirmed／resolved；MI_INDEX type=00 語義推論（無成交者不列，
+    2026-11-29 定案）僅為候選依據，不作為逐筆官方成交證據。
+    同一 symbol/date 不得重複登錄：兩級日期集合必須互斥，違反即報錯。"""
+    cn = sorted(set(ev_dates.get("close_null") or []))
+    sa = sorted(set(ev_dates.get("snapshot_absent") or []))
+    overlap = sorted(set(cn) & set(sa))
+    if overlap:
+        raise ValueError(f"UNTRADED 登錄重複：{sym} 在 close_null 與 snapshot_absent 同時出現 {overlap}")
+    all_dates = sorted(cn + sa)
+    if not all_dates:
+        raise ValueError(f"UNTRADED 登錄空明細：{sym}（無可登錄缺日）")
+    return {"dataset": "tw-kline", "market": "TW", "symbol": sym,
+            "missing_date": all_dates, "field": "kline",
+            "gap_type": "UNTRADED_CANDIDATE",
+            "verification_status": "candidate", "priority": "P3",
+            "source": ("K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；"
+                       "snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，"
+                       "2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"),
+            "status": "pending_verification",
+            "retry_count": 0, "last_attempt": None, "resolved_at": None,
+            "evidence": {"close_null": cn, "snapshot_absent": sa},
+            "suspended": bool(is_suspended)}
 
 
 def _load(rel):
@@ -79,6 +209,14 @@ def _etf_market_maturity(stocks, etf_listing, today=None, latest_closes=None):
     return states
 
 
+def _etf_fee_symbols(fee_doc):
+    """ETF 費率資料存在性以 tw-etf-fees.json SSOT 為準，不再讀取舊 MoneyDJ 對照 CSV。"""
+    funds = (fee_doc or {}).get("funds") or {}
+    if not isinstance(funds, dict):
+        return set()
+    return {sym for sym, row in funds.items() if isinstance(sym, str) and sym and isinstance(row, dict)}
+
+
 def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
                              stock_universe, etf_universe, unknown_market, sym_meta):
     """逐日計算個股/ETF/未知市場覆蓋率；各市場分母獨立，未知市場自首次出現日起納入。"""
@@ -94,7 +232,15 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
         ids = snap_ids.get(day) or set()
         exp_stk.update({k for k, ld in twse_ld.items() if ld and day >= ld} & stock_universe)
         exp_etf.update({k for k, ld in etf_ld.items() if ld and day >= ld} & etf_universe)
-        exp_unknown = {s for s, first in unknown_first_seen.items() if first and day >= first}
+        # stocks.json 只代表目前交易狀態：只在最新快照日排除目前停牌標的，
+        # 不得把目前停牌狀態回溯套用到歷史日期，避免低估歷史應有母體。
+        current_suspended = ({s for s, meta in sym_meta.items()
+                              if meta.get("trading_status") == "suspended"}
+                             if day == snap_dates[-1] else set())
+        exp_stk.difference_update(current_suspended)
+        exp_etf.difference_update(current_suspended)
+        exp_unknown = {s for s, first in unknown_first_seen.items()
+                       if first and day >= first and s not in current_suspended}
         expected_all = exp_stk | exp_etf | exp_unknown
         p_stk = _pct(len(exp_stk & ids), len(exp_stk))
         p_etf = _pct(len(exp_etf & ids), len(exp_etf))
@@ -116,11 +262,14 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
     return stats, incomplete, exp_stk, exp_etf, unknown_first_seen
 
 
-def audit(mode="full"):
+def audit(mode="full", cutoff_override=None, now=None):
     """稽核模式（Phase 8 稽核自動化）：
     daily   = 最新交易日快照＋欄位＋NAV 新鮮度（增量抽查，跳過 1,450 檔 K 線掃描）
     weekly  = daily＋全 K 線歷史缺口＋ETF 資料集合
-    monthly = 完整（全項＋官方來源核對清單）（預設）"""
+    monthly = 完整（全項＋官方來源核對清單）（預設）
+
+    cutoff：人工 --cutoff 優先（validate_cutoff 驗證）；否則 resolve_cutoff 依官方交易日曆
+    推導最近已完成批次日。單一 cutoff 契約：coverage/gaps/K 緿 expected/valid/missing 全用此值。"""
     coverage, gaps = [], []
 
     # ── 基準：交易日曆（官方代理＋交叉驗證）──
@@ -128,6 +277,14 @@ def audit(mode="full"):
     cal = (cal_doc.get("tw") or {}).get("trading_days") or []
     cal_us = (cal_doc.get("us") or {}).get("trading_days") or []
     calendar_status = (cal_doc.get("tw") or {}).get("verification_status", "UNKNOWN")
+    # ── 統一 cutoff（單一來源契約，2026-12-10 PR #100 動態化）──
+    now_dt = now or dt.datetime.now(dt.timezone.utc)
+    if cutoff_override is not None:
+        cutoff = validate_cutoff(cutoff_override, cal, now_dt)
+    else:
+        cutoff = resolve_cutoff(now_dt, cal)
+    if cutoff is None:
+        raise ValueError("交易日曆為空或無已完成資料批次——無法推導預設 cutoff，請以 --cutoff 人工指定")
     listing_doc = _load("reference/listing-dates-twse.json") or {}
     listing = listing_doc.get("stocks") or {}
 
@@ -138,12 +295,13 @@ def audit(mode="full"):
     # 公告期限：統計截止＝最新快照日（快照集自身的 as-of）；次一交易日若已過公告期限（隔日 06:00 日終批次）
     # 且今日為其後的第一個工作日之後，列為 TAIL 候選缺（candidate，需確認日終批次已跑）。
     if snap_dates:
-        cutoff = max(snap_dates)
-        expected_days = [c for c in cal if "2025-08-01" <= c <= cutoff]
+        # 快照集自身的統計截止（＝最新快照日）——與稽核 cutoff 為不同語意，命名區分避免混淆
+        snap_stat_end = max(snap_dates)
+        expected_days = [c for c in cal if "2025-08-01" <= c <= snap_stat_end]
         missing_days = sorted(set(expected_days) - snapset)
         coverage.append(_entry(
             "tw-snapshot-days", "TW", "history 每日快照（建置範圍 2025-08-01 起）",
-            min(snap_dates), cutoff, len(expected_days), len(snap_dates), len(snap_dates),
+            min(snap_dates), snap_stat_end, len(expected_days), len(snap_dates), len(snap_dates),
             len(missing_days), denom_source=f"reference trade-calendar（{calendar_status}）",
             extra={"missing_dates": missing_days}))
         for d in missing_days:
@@ -247,12 +405,15 @@ def audit(mode="full"):
     stocks = stocks_doc.get("stocks", [])
     suspended = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
     kstat = {"HEAD": 0, "MIDDLE": 0, "TAIL": 0, "FULL_MISSING": 0, "UNTRADED": 0}
+    untraded_evidence = {"close_null": 0, "snapshot_absent": 0}  # UNTRADED 證據分級計數
+    untraded_by_sym = {}  # 治理補強：sym → {close_null: [dates], snapshot_absent: [dates]}——gaps 逐檔登錄用
     # P0-2（Phase 8B）：逐類收集受影響標的與缺日明細（gaps 不得只報數量）
     ksyms = {"HEAD": {}, "MIDDLE": {}, "TAIL": {}, "FULL_MISSING": {}, "UNTRADED": {}}  # cat → sym → [dates]
     kfiles = sorted(glob.glob(os.path.join(DATA, "kline", "*.json")))
     expected_total = actual_total = missing_total = 0
     unknown_listing = 0
     per_dataset_first = None
+    kline_latest = None  # 資料新鮮度獨立檢查用（A6：與 cutoff 的落差另外呈現，不縮短分母）
     for p in kfiles:
         d = _load(os.path.relpath(p, DATA)) or {}
         rows = d.get("rows") or []
@@ -266,40 +427,37 @@ def audit(mode="full"):
         if start is None:
             # 上市日 UNKNOWN：以首筆有效紀錄近似，標記 APPROX_LISTING
             start = min(dates) if dates else BUILD_START
-        exp = [c for c in cal if start <= c <= AUDIT_CUTOFF and dt.date.fromisoformat(c).weekday() < 5]
+        exp = [c for c in cal if start <= c <= cutoff and dt.date.fromisoformat(c).weekday() < 5]
         # Phase 8A 對帳修正：valid 只數目標區間內的根——
         # 區間外的歷史根（如 006201 的 2025-08 前資料）不得計入 valid（會虛增覆蓋率）
-        valid_set = set(x for x in dates if start <= x <= AUDIT_CUTOFF)
+        valid_set = set(x for x in dates if start <= x <= cutoff)
         miss = sorted(set(exp) - valid_set)
         expected_total += len(exp)
         actual_total += len(valid_set)
         missing_total += len(miss)
         if not dates:
-            kstat["FULL_MISSING"] += 1
+            # 全檔無資料：以「缺日數」計入 FULL_MISSING——對帳單位＝日（與其他分類一致）；
+            # 原以檔數計入會使 missing_total 對帳等式在混合情境失效（PR #100 最終輪修正）
+            kstat["FULL_MISSING"] += len(miss)
             continue
         first, last = min(dates), max(dates)
+        kline_latest = max(kline_latest, last) if kline_latest else last
         for m in miss:
-            cat = "HEAD" if m < first else ("MIDDLE" if m <= last else "TAIL")
-            # P0-2（Phase 8B）官方成交證據分離：例行情快照無行或 close=null＝官方未成交日
-            #（MI_INDEX 不列無成交者）——非抓取失敗，不得列為真缺口。
-            c = snap_close.get(m, {}).get(sym, "__missing__")
-            if c is None or c == "__missing__":
-                kstat["UNTRADED"] += 1
-                ksyms["UNTRADED"].setdefault(sym, []).append(m)
-            else:
-                kstat[cat] += 1
-                ksyms[cat].setdefault(sym, []).append(m)
+            # P0-2（Phase 8B）官方成交證據分離＋證據分級（2026-12-10 PR #100 審查要求）：
+            # UNTRADED 以「該日快照檔存在」為前提，分兩級證據——
+            #   close_null＝快照有該標的列且 close=null（明確無成交）；
+            #   snapshot_absent＝快照存在但無該標的列（MI_INDEX type=00 語義候選：無成交者不列，
+            #   2026-11-29 定案；個別缺席無法區分「無成交」與「快照不完整」，維持 candidate 不升級）。
+            # 整日快照檔不存在 → 維持 HEAD/MIDDLE/TAIL 位置分類，不得推論無成交。
+            cat, ev = classify_kline_gap_date(m, first, last, snap_close, sym)
+            kstat[cat] += 1
+            ksyms[cat].setdefault(sym, []).append(m)
+            if ev:
+                untraded_evidence[ev] += 1
+                # 治理補強：UNTRADED 缺日登錄（gaps 逐檔追蹤用）——每個 (sym, date) 只歸一級證據
+                untraded_by_sym.setdefault(sym, {"close_null": [], "snapshot_absent": []})[ev].append(m)
             if per_dataset_first is None:
                 per_dataset_first = first
-        # 停牌分離：目前 suspended 標的的缺日屬「無成交候選」——
-        # Phase 8A 修正：無官方證據（該日行情來源確認無成交）前不得關閉為 not-a-gap，維持待驗證。
-        if sym in suspended and miss:
-            gaps.append({"dataset": "tw-kline", "market": "TW", "symbol": sym,
-                         "missing_date": miss[:3], "field": "kline", "gap_type": "UNTRADED_CANDIDATE",
-                         "verification_status": "candidate", "priority": "P3",
-                         "source": "suspended 標的；需官方月表證實當日無成交後方可關閉",
-                         "status": "pending_verification",
-                         "retry_count": 0, "last_attempt": None, "resolved_at": None})
     for cat, key in (("HEAD", "backfill-candidate（目標期建置前缺）"), ("MIDDLE", None), ("TAIL", None)):
         if kstat[cat]:
             gaps.append({"dataset": "tw-kline", "market": "TW", "symbol": None,
@@ -313,13 +471,43 @@ def audit(mode="full"):
                          "symbols": {s: len(ds) if len(ds) > 8 else ds
                                      for s, ds in sorted(ksyms[cat].items())},
                          "note": key})
+    # ── UNTRADED 候選登錄（治理補強 2026-12-10 PR #100）：一般標的與停牌標的統一逐檔登錄 ──
+    # 一 symbol 一筆（不重複計數）；evidence 分 close_null／snapshot_absent 兩級、日期明細
+    # 全量保留可追蹤（非僅總數）；均為 candidate/pending_verification，待官方月表逐日核實。
+    for sym, ev_dates in sorted(untraded_by_sym.items()):
+        gaps.append(untraded_gap_entry(sym, ev_dates, sym in suspended))
     coverage.append(_entry(
-        "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL 分類，valid 只數目標區間內）",
-        BUILD_START, AUDIT_CUTOFF, expected_total, actual_total, actual_total,
+        "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
+        BUILD_START, cutoff, expected_total, actual_total, actual_total,
         missing_total, denom_source="listing-dates-twse（官方上市日）＋建置起點 2025-08-01",
         vstatus="VERIFIED_WITH_APPROX" if unknown_listing else "VERIFIED",
         extra={"gaps_by_category": kstat, "unknown_listing_count": unknown_listing,
-               "reconciliation": f"missing {missing_total:,} ＝ HEAD {kstat['HEAD']:,} ＋ MIDDLE {kstat['MIDDLE']:,} ＋ TAIL {kstat['TAIL']:,} ＋ FULL_MISSING {kstat['FULL_MISSING']:,}"}))
+               "data_latest": kline_latest, "untraded_evidence": untraded_evidence,
+               "reconciliation": kline_reconciliation(kstat, missing_total)}))
+
+    # ── 2b. 資料新鮮度獨立檢查（A6）：資料最新日落後 cutoff → 警告，分母不縮短 ──
+    data_latest = max([x for x in (snap_dates[-1] if snap_dates else None, kline_latest) if x],
+                      default=None)
+    lag_days = _lag_trading_days(cutoff, data_latest, cal) if (cutoff and data_latest) else None
+    if lag_days:
+        gaps.append({"dataset": "tw-data-freshness", "market": "TW", "symbol": None,
+                     "missing_date": None, "field": "data_latest",
+                     "gap_type": "DATA_STALE_BEYOND_CUTOFF",
+                     "verification_status": "candidate", "priority": "P2",
+                     "source": f"最新資料日 {data_latest} 落後 cutoff {cutoff} 共 {lag_days} 個交易日——"
+                               "分母維持 cutoff 全區間，缺口獨立呈現不得縮短",
+                     "status": "open", "retry_count": 0, "last_attempt": None, "resolved_at": None})
+    # ── 2c. 交易日曆過期候選：日曆未涵蓋已過批次期限的工作日（可能假日或日曆待更新）──
+    stale = calendar_stale_candidates(now_dt, cal)
+    if stale:
+        gaps.append({"dataset": "tw-trade-calendar", "market": "TW", "symbol": None,
+                     "missing_date": None, "field": "trading_days",
+                     "gap_type": "CALENDAR_STALE_CANDIDATE",
+                     "verification_status": "candidate", "priority": "P3",
+                     "source": f"交易日曆止於 {cal[-1]}；已過批次期限的工作日 {stale} 未涵蓋"
+                               "（分母止於日曆末，不虛擬補日——請更新日曆或以 --cutoff 人工指定）",
+                     "status": "open", "retry_count": 0, "last_attempt": None, "resolved_at": None,
+                     "candidates": stale})
 
     # ── 3. 台股欄位完整率（個股分母）──
     stk = [s for s in stocks if s.get("security_type") != "etf"]
@@ -339,12 +527,8 @@ def audit(mode="full"):
     etf_set = {s.get("sym") for s in stocks if s.get("security_type") == "etf"}
     H = (_load("etf-holdings.json") or {}).get("holdings", {})
     nav = (_load("etf-nav.json") or {}).get("navs", {})
-    fees = set()
-    try:
-        with open(os.path.join(DATA, "etf-fees.csv"), encoding="utf-8-sig") as f:
-            fees = {r.get("sym") for r in csv.DictReader(f) if r.get("sym")}
-    except OSError:
-        pass
+    # 費率資料集存在性以已定案的 SSOT 為準；MoneyDJ CSV 僅供歷史比對，不可作為正式母體。
+    fees = _etf_fee_symbols(_load("tw-etf-fees.json"))
     meta_set = {e.get("sym") for e in etf_meta.get("etfs", [])}
     # 共用 data_rules 成熟度契約，避免「預上市／新掛牌尚無行情」被當成 NAV/持股故障。
     # 使用台北日期；listing_date 優先 stocks.json，缺值時回退官方 etf-meta。
@@ -489,10 +673,10 @@ def audit(mode="full"):
                      "retry_count": 0, "last_attempt": None, "resolved_at": None})
 
     # ── 輸出 ──
-    cov_doc = {"schema_version": SCHEMA, "audited_at": NOW, "audit_cutoff": AUDIT_CUTOFF,
+    cov_doc = {"schema_version": SCHEMA, "audited_at": NOW, "audit_cutoff": cutoff,
                "calendar_source": f"reference/trade-calendar.json（{calendar_status}）",
                "coverage": coverage}
-    gaps_doc = {"schema_version": SCHEMA, "generated_at": NOW, "audit_cutoff": AUDIT_CUTOFF,
+    gaps_doc = {"schema_version": SCHEMA, "generated_at": NOW, "audit_cutoff": cutoff,
                 "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
                 "gaps": gaps}
     for rel, doc in (("coverage.json", cov_doc), ("gaps.json", gaps_doc)):
@@ -514,7 +698,7 @@ def audit(mode="full"):
                 "tw-kline", "tw-etf-meta", "tw-etf-holdings", "tw-etf-nav",
                 "tw-etf-fees", "tw-etf-nav-freshness", "tw-stocks-field:price", "tw-stocks-field:pe")
         coverage = [e for e in coverage if e["dataset"] in keep]
-    print(f"[{mode}] coverage.json: {len(coverage)} 條目｜gaps.json: {len(gaps)} 條目（audit_cutoff={AUDIT_CUTOFF}）")
+    print(f"[{mode}] coverage.json: {len(coverage)} 條目｜gaps.json: {len(gaps)} 條目（audit_cutoff={cutoff}）")
     # 容量預警（Phase 10.2）：stocks.json 既有 1,300KB 品質限制（Bytes 口徑）——
     # 85% 預警 / 95% 警告 / 100% 滿。利用既有稽核輸出，不新增監控腳本。
     # 變數用 _cap_* 前綴，避免與本函式上方既有 _pct 本地變數衝突（Python 函式級作用域）。
@@ -532,5 +716,12 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description="資料庫覆蓋率稽核（唯讀）")
     ap.add_argument("--mode", choices=["daily", "weekly", "monthly", "full"], default="full")
+    ap.add_argument("--cutoff", default=None,
+                    help="人工指定稽核截止日 YYYY-MM-DD（預設：依官方交易日曆推導最近已完成批次日；"
+                         "無效日期明確報錯，不靜默 fallback）")
     a = ap.parse_args()
-    audit(mode=a.mode)
+    try:
+        audit(mode=a.mode, cutoff_override=a.cutoff)
+    except ValueError as exc:
+        print(f"[audit] {exc}", file=sys.stderr)
+        sys.exit(2)
