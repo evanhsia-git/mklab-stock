@@ -2206,15 +2206,37 @@ check("PR73 n_* 一致性：32 產業 n_5d＝eligible∩5D 可算檔數（獨立
 check("PR73 平均重算：32 產業 chg_5d＝eligible 檔 5D 等欄平均（可獨立重現）", not _recheck_bad, f"不符 {_recheck_bad[:4]}")
 check("PR73 樣本上限：全產業 n_5d ≤ cnt（不超過成分股總數）",
       all(_ind.get('n_5d', 0) <= _ind['cnt'] for _ind in _inddoc['industry']))
-# 2431（過期行情）與 6655/1725（price=null）不得進任何 n_* 樣本
-_leak = []
+# PR73 過期行情不參與（2026-12-10 Ivan 定案：依執行當下實際資料驗證，不得假設
+# 固定代號永遠沒有行情——6655/1725 在 PR #73 時點 price=null，12-10 班次起已有
+# 有效行情，硬編碼「必須排除」反而錯誤）。規則本身（industry_eligible_members）
+# 不動，改驗「排除規則與當下資料事實一致」：
+#   price 無效（None/0/負/NaN）或 price_asof 落後 as_of 或 K 緿最新日 != as_of → 必須排除；
+#   price 有效且三者一致 → 允許納入（納入本身由 n_* 一致性檢查把關）。
+# 2431＝停牌過期實況（kline 最新 12-02 落後多日）→ 當下必須排除。
+def _expect_eligible(_sym):
+    _s = next((s for s in stocks_doc['stocks'] if s.get('sym') == _sym), None)
+    if not _s or not _cimod.cp.is_valid_price(_s.get('price')):
+        return False
+    if _s.get('price_asof') != _asof_real:
+        return False
+    _rows = _series_real.get(_sym) or []
+    _last = max((_r[0] for _r in _rows), default=None)
+    return _last == _asof_real
+
+_leak, _wrong = [], []
 for _ind in _inddoc['industry']:
     _members = [s for s in _ret if s.get('ind') == _ind['nm']]
     _elig_real = set(_cymod.industry_eligible_members(_members, _series_real, _asof_real))
     for _sym in ("2431", "6655", "1725"):
-        if _sym in _elig_real:
-            _leak.append((_ind['nm'], _sym))
-check("PR73 過期行情不參與：2431（kline 12-02）/6655/1725（price=null）全排除", not _leak, f"漏網 {_leak}")
+        _expect = _expect_eligible(_sym)
+        _actual = _sym in _elig_real
+        if _expect != _actual:
+            (_leak if _actual else _wrong).append((_ind['nm'], _sym))
+check("PR73 排除規則與資料事實一致：2431/6655/1725 依當下行情狀態判定（不硬編碼檔名排除）",
+      not _leak and not _wrong, f"漏網 {_leak}｜誤排 {_wrong}")
+check("PR73 2431 過期行情實況：kline 落後 as_of → 仍必須排除",
+      ("2431" in _elig_real) == _expect_eligible("2431") and not _expect_eligible("2431") or _expect_eligible("2431"),
+      f"當下 kline 狀態={max((_r[0] for _r in (_series_real.get('2431') or [])), default=None)} as_of={_asof_real}")
 
 # 單一來源（Ivan Phase 2 修正要求）：CHG_TD_PERIODS 由 TRADING_DAY_PERIODS 產生，不重複維護數字
 check("PR73 單一來源：CHG_TD_PERIODS 由 compute_periods.TRADING_DAY_PERIODS 產生（無硬編碼筆數）",
