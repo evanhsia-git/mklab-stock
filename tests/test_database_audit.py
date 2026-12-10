@@ -98,6 +98,27 @@ def run():
           len(incomplete) == 1 and incomplete[0]["date"] == days[1]
           and incomplete[0]["expected"] == 5 and incomplete[0]["missing_etf"] == 1)
 
+    # ── Batch 0：停牌標的不得進入每日快照缺口分母 ──
+    active_stocks, active_etfs = da._active_snapshot_universes([
+        {"sym": "2431", "security_type": "stock", "trading_status": "suspended"},
+        {"sym": "2330", "security_type": "stock", "trading_status": "active"},
+        {"sym": "009830", "security_type": "etf", "trading_status": "suspended"},
+        {"sym": "0050", "security_type": "etf", "trading_status": "active"},
+    ])
+    check("Batch 0：停牌個股不納入快照分母", active_stocks == {"2330"})
+    check("Batch 0：停牌 ETF 不納入快照分母", active_etfs == {"0050"})
+
+    # ── Batch 1：費率存在性必須讀取 tw-etf-fees.json SSOT ──
+    fee_symbols = da._etf_fee_symbols({"funds": {
+        "0050": {"fee_verified": True},
+        "00421A": {"fee_verified": False},
+        "BAD": None,
+    }})
+    check("Batch 1：SSOT 有登錄即視為資料集存在（不把未核實誤當缺檔）",
+          fee_symbols == {"0050", "00421A"})
+    check("Batch 1：SSOT 結構錯誤安全回傳空集合",
+          da._etf_fee_symbols({"funds": []}) == set())
+
     # ── 2. 快照七情境 ──
     r = snapshot_completeness([mk("2330", "台積電")], "2026-11-27")
     check("情境1: 上市ETF=0 → 整類缺失拒寫", r["blocked"] == ["上市ETF"])
