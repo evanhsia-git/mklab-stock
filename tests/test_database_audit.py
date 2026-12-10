@@ -401,6 +401,49 @@ def run():
           == da.resolve_cutoff(tpe("2026-12-11", 7), cal_mock))
     # 9. 既有 suspended 修復（Batch 0）測試不退化——由本檔後續既有段落涵蓋（見下方 1b/.Batch 0）
 
+    # ── 3d. UNTRADED 證據分級＋reconciliation 對帳（2026-12-10 PR #100 最終輪）——固定日期 ──
+    sc_mock = {"2026-12-09": {"1000": None, "1001": 50.0}}  # 1000 close=null；1001 有成交；1002 缺紀錄
+    # 整日快照不存在（12-08 無快照檔）→ 維持位置分類，不可列 UNTRADED
+    check("UNTRADED 證據：整日快照不存在 → 位置分類（不可列 UNTRADED）",
+          da.classify_kline_gap_date("2026-12-08", "2025-08-01", "2026-12-07", sc_mock, "1000")
+          == ("TAIL", None))
+    check("UNTRADED 證據：整日快照不存在且早於首筆 → HEAD 位置分類",
+          da.classify_kline_gap_date("2025-07-31", "2025-08-01", "2026-12-07", sc_mock, "1000")
+          == ("HEAD", None))
+    # 快照存在且有明確無成交證據（close=null）→ UNTRADED/close_null
+    check("UNTRADED 證據：快照有列且 close=null → UNTRADED（close_null）",
+          da.classify_kline_gap_date("2026-12-09", "2025-08-01", "2026-12-08", sc_mock, "1000")
+          == ("UNTRADED", "close_null"))
+    # 快照存在但該標的缺少紀錄 → UNTRADED/snapshot_absent（candidate 證據等級，不升級）
+    check("UNTRADED 證據：快照存在但無該標的列 → UNTRADED（snapshot_absent candidate）",
+          da.classify_kline_gap_date("2026-12-09", "2025-08-01", "2026-12-08", sc_mock, "1002")
+          == ("UNTRADED", "snapshot_absent"))
+    # 快照存在且有成交價 → 真缺（位置分類）
+    check("UNTRADED 證據：快照有成交價而 K 緿缺 → 位置分類（真缺）",
+          da.classify_kline_gap_date("2026-12-09", "2025-08-01", "2026-12-08", sc_mock, "1001")
+          == ("TAIL", None))
+    # reconciliation：全 UNTRADED 時對帳成立
+    check("reconciliation：全 UNTRADED 對帳成立",
+          da.kline_reconciliation({"HEAD": 0, "MIDDLE": 0, "TAIL": 0, "FULL_MISSING": 0, "UNTRADED": 7}, 7)
+          == "missing 7 ＝ HEAD 0 ＋ MIDDLE 0 ＋ TAIL 0 ＋ FULL_MISSING 0 ＋ UNTRADED 7")
+    # reconciliation：混合五分類（含 FULL_MISSING 以日數計）對帳成立
+    mixed = {"HEAD": 1, "MIDDLE": 2, "TAIL": 3, "FULL_MISSING": 4, "UNTRADED": 5}
+    recon = da.kline_reconciliation(mixed, 15)
+    check("reconciliation：混合五分類對帳成立（15 = 1+2+3+4+5）",
+          "missing 15" in recon and "HEAD 1" in recon and "MIDDLE 2" in recon
+          and "TAIL 3" in recon and "FULL_MISSING 4" in recon and "UNTRADED 5" in recon)
+    # reconciliation：差額 → 明確報錯，不可忽略
+    try:
+        da.kline_reconciliation(mixed, 14)
+        ok = False
+    except ValueError:
+        ok = True
+    check("reconciliation：分類加總 ≠ missing_total 明確報錯", ok)
+    # 源碼契約：reconciliation 含 UNTRADED＋對帳函式存在（不新增檔案）
+    check("reconciliation：輸出含 UNTRADED 分類＋對帳函式（源碼契約）",
+          "＋ UNTRADED" in audit_source and "kline_reconciliation" in audit_source
+          and "classify_kline_gap_date" in audit_source)
+
     # ── 4. coverage.json 實際輸出驗收 ──
     cov_path = os.path.join(ROOT, "data", "coverage.json")
     if os.path.exists(cov_path):

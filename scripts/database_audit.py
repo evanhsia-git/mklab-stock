@@ -90,6 +90,44 @@ def calendar_stale_candidates(now, cal_days, batch_complete_hour=BATCH_COMPLETE_
     return out
 
 
+def classify_kline_gap_date(m, first, last, snap_close, sym):
+    """K 緿缺日分類（證據分級，2026-12-10 PR #100 審查要求）——回傳 (category, evidence)。
+
+    - 該日快照檔不存在（m ∉ snap_close）→ 維持 HEAD/MIDDLE/TAIL 位置分類（真缺候選），
+      不得推論無成交（整日快照缺失不可列 UNTRADED）
+    - 快照存在且該標的有列、close=null → ("UNTRADED", "close_null")（明確無成交證據）
+    - 快照存在但無該標的列 → ("UNTRADED", "snapshot_absent")（MI_INDEX type=00 語義候選：
+      無成交者不列（2026-11-29 定案）；個別缺席無法區分「無成交」與「快照不完整」，
+      維持 candidate 證據等級，不自行升級為已證實）
+    - 快照存在且有成交價 → 位置分類（真缺：快照有成交而 K 緿缺）
+    """
+    cat = "HEAD" if m < first else ("MIDDLE" if m <= last else "TAIL")
+    day_close = snap_close.get(m)
+    if day_close is None:
+        return cat, None
+    if sym in day_close:
+        if day_close[sym] is None:
+            return "UNTRADED", "close_null"
+        return cat, None
+    return "UNTRADED", "snapshot_absent"
+
+
+def kline_reconciliation(kstat, missing_total):
+    """K 緿分類對帳（鐵律）：missing_total 必須等於五分類總和——差額即明確報錯，不可忽略。
+
+    回傳 reconciliation 字串（含 UNTRADED 分類）。"""
+    total = (kstat["HEAD"] + kstat["MIDDLE"] + kstat["TAIL"]
+             + kstat["FULL_MISSING"] + kstat["UNTRADED"])
+    if total != missing_total:
+        raise ValueError(
+            f"K 緿分類對帳失敗：missing_total {missing_total:,} ≠ 五分類總和 {total:,} "
+            f"（HEAD {kstat['HEAD']:,}＋MIDDLE {kstat['MIDDLE']:,}＋TAIL {kstat['TAIL']:,}"
+            f"＋FULL_MISSING {kstat['FULL_MISSING']:,}＋UNTRADED {kstat['UNTRADED']:,}）——不可忽略差額")
+    return (f"missing {missing_total:,} ＝ HEAD {kstat['HEAD']:,} ＋ MIDDLE {kstat['MIDDLE']:,}"
+            f" ＋ TAIL {kstat['TAIL']:,} ＋ FULL_MISSING {kstat['FULL_MISSING']:,}"
+            f" ＋ UNTRADED {kstat['UNTRADED']:,}")
+
+
 def _load(rel):
     try:
         return json.load(open(os.path.join(DATA, rel), encoding="utf-8"))
@@ -339,6 +377,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     stocks = stocks_doc.get("stocks", [])
     suspended = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
     kstat = {"HEAD": 0, "MIDDLE": 0, "TAIL": 0, "FULL_MISSING": 0, "UNTRADED": 0}
+    untraded_evidence = {"close_null": 0, "snapshot_absent": 0}  # UNTRADED 證據分級計數
     # P0-2（Phase 8B）：逐類收集受影響標的與缺日明細（gaps 不得只報數量）
     ksyms = {"HEAD": {}, "MIDDLE": {}, "TAIL": {}, "FULL_MISSING": {}, "UNTRADED": {}}  # cat → sym → [dates]
     kfiles = sorted(glob.glob(os.path.join(DATA, "kline", "*.json")))
@@ -368,21 +407,24 @@ def audit(mode="full", cutoff_override=None, now=None):
         actual_total += len(valid_set)
         missing_total += len(miss)
         if not dates:
-            kstat["FULL_MISSING"] += 1
+            # 全檔無資料：以「缺日數」計入 FULL_MISSING——對帳單位＝日（與其他分類一致）；
+            # 原以檔數計入會使 missing_total 對帳等式在混合情境失效（PR #100 最終輪修正）
+            kstat["FULL_MISSING"] += len(miss)
             continue
         first, last = min(dates), max(dates)
         kline_latest = max(kline_latest, last) if kline_latest else last
         for m in miss:
-            cat = "HEAD" if m < first else ("MIDDLE" if m <= last else "TAIL")
-            # P0-2（Phase 8B）官方成交證據分離：例行情快照無行或 close=null＝官方未成交日
-            #（MI_INDEX 不列無成交者）——非抓取失敗，不得列為真缺口。
-            c = snap_close.get(m, {}).get(sym, "__missing__")
-            if c is None or c == "__missing__":
-                kstat["UNTRADED"] += 1
-                ksyms["UNTRADED"].setdefault(sym, []).append(m)
-            else:
-                kstat[cat] += 1
-                ksyms[cat].setdefault(sym, []).append(m)
+            # P0-2（Phase 8B）官方成交證據分離＋證據分級（2026-12-10 PR #100 審查要求）：
+            # UNTRADED 以「該日快照檔存在」為前提，分兩級證據——
+            #   close_null＝快照有該標的列且 close=null（明確無成交）；
+            #   snapshot_absent＝快照存在但無該標的列（MI_INDEX type=00 語義候選：無成交者不列，
+            #   2026-11-29 定案；個別缺席無法區分「無成交」與「快照不完整」，維持 candidate 不升級）。
+            # 整日快照檔不存在 → 維持 HEAD/MIDDLE/TAIL 位置分類，不得推論無成交。
+            cat, ev = classify_kline_gap_date(m, first, last, snap_close, sym)
+            kstat[cat] += 1
+            ksyms[cat].setdefault(sym, []).append(m)
+            if ev:
+                untraded_evidence[ev] += 1
             if per_dataset_first is None:
                 per_dataset_first = first
         # 停牌分離：目前 suspended 標的的缺日屬「無成交候選」——
@@ -408,13 +450,13 @@ def audit(mode="full", cutoff_override=None, now=None):
                                      for s, ds in sorted(ksyms[cat].items())},
                          "note": key})
     coverage.append(_entry(
-        "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL 分類，valid 只數目標區間內）",
+        "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
         BUILD_START, cutoff, expected_total, actual_total, actual_total,
         missing_total, denom_source="listing-dates-twse（官方上市日）＋建置起點 2025-08-01",
         vstatus="VERIFIED_WITH_APPROX" if unknown_listing else "VERIFIED",
         extra={"gaps_by_category": kstat, "unknown_listing_count": unknown_listing,
-               "data_latest": kline_latest,
-               "reconciliation": f"missing {missing_total:,} ＝ HEAD {kstat['HEAD']:,} ＋ MIDDLE {kstat['MIDDLE']:,} ＋ TAIL {kstat['TAIL']:,} ＋ FULL_MISSING {kstat['FULL_MISSING']:,}"}))
+               "data_latest": kline_latest, "untraded_evidence": untraded_evidence,
+               "reconciliation": kline_reconciliation(kstat, missing_total)}))
 
     # ── 2b. 資料新鮮度獨立檢查（A6）：資料最新日落後 cutoff → 警告，分母不縮短 ──
     data_latest = max([x for x in (snap_dates[-1] if snap_dates else None, kline_latest) if x],
