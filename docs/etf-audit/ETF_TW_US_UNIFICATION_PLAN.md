@@ -205,3 +205,57 @@
 - 本次只確認並更新設計計畫；後續實作仍在 PR #81 的獨立分支進行。
 - 不合併 main、不部署正式環境、不刪除/改名舊檔、不停用舊寫入流程。
 - 每一階段仍須提供 Diff、資料集合/欄位比對、讀寫者切換證據、QA/Actions 結果及回復方案；只有在讀寫端全數切換、至少 14 個排程週期觀察無回歸且使用者另行批准後，才可提出舊檔退場。
+
+
+## Phase 0 補充：TW 每日行情＋NAV 月檔整合相依性盤點（2026-12-10）
+
+本節依 main 實際程式、Schema 文件、Actions workflow 及程式搜尋結果核實。這是設計盤點，未改動任何正式資料檔或排程。
+
+### 1. 目前行情與 NAV 的實際來源
+
+- TW 每日行情由 `skills/data/fetch_data.py daily` 抓取 TWSE/TPEX 全市場資料。台股個股與 ETF 共用同一批行情來源請求；不可為了拆出 ETF 月檔而另發一份重複的全市場行情請求。
+- `data/stocks.json` 是最新全市場快照；`data/history/YYYYMMDD.json` 是每日全市場歷史快照，並非 ETF 專用。
+- 歷史快照的 ETF 行情列目前與個股列放在同一個 `stocks[]` 陣列，欄位包括 `stock_id`、`stock_name`、`close`、`open`、`high`、`low`、`volume`，另有 `pe_ratio`、`pb_ratio`、`dividend_yield`、`industry`。歷史列只由 `price_asof == trade_date` 的有效當日行情生成。
+- `skills/data/fetch_etf_nav.py` 使用獨立的 TWSE MIS `all_etf.txt` 請求；最新資料寫入 `data/etf-nav.json`，歷史資料寫入 `data/etf-nav-history/YYYY-MM.csv`。
+- NAV 月 CSV 欄位為 `record_date, etf_code, nav, close, premium_discount_pct, prev_nav, source`，唯一鍵為 `(record_date, etf_code)`；MoneyDJ fallback 保留實際公告日期及來源，不得偽裝成 MIS 或當日 NAV。
+- NAV 的 `close` 是 NAV 來源紀錄內的市價欄位，與全市場快照的 OHLCV close 來源/日期語義不同；兩者不得互相覆蓋或只留其中一個。
+
+### 2. 已核實的歷史資料消費者
+
+| 消費者 | 目前讀取內容 | 遷移要求 |
+|---|---|---|
+| `skills/data/compute_indicators.py` | 讀取 `data/history/*.json` 全市場 OHLC，計算均線/RSI/MACD/KD，寫回 stocks | 必須保留全市場日快照介面；ETF 月檔不能取代全市場來源 |
+| `skills/data/build_kline.py` | 透過 `compute_indicators.load_series(limit=None)` 讀全量 history，建立/合併個別標的 K 線；保留更長回補歷史 | ETF K 線仍須可由原始全市場歷史建置，月檔不能造成歷史截短 |
+| `skills/data/compute_industry.py` | 使用 stocks 最新行情及 history 歷史收盤計算產業區間表現 | 原始全市場 history 不可停止產生 |
+| `skills/data/detect_corporate_actions.py` | 以 history 檔名作為交易日曆 | 不得改變原始交易日檔案集合及日期語義 |
+| `scripts/database_audit.py` | 掃描每日 history 檔，核對交易日覆蓋、標的完整率及缺口 | 保留原始來源，新增月檔另設 ETF 專屬完整性檢查 |
+| `tests/test_known_errors.py` | 比對 stocks 最新價格與 history 最新交易日，並檢查歷史異常 | 原有全市場一致性測試不可移除或弱化 |
+| `assets/js/data-client.js` → `historyOn(date)` | 讀取 `data/history/YYYYMMDD.json` 全市場快照；`mklab-stock-backtest.html` 呼叫 | 保持舊 API/路徑相容，回測不可改成只下載 ETF 月檔 |
+| `mklab-stock-screener.html` | 技術篩選說明及相關技術數值依 history 計算 | 不可因 ETF 歷史搬移而破壞全市場技術面資料 |
+
+### 3. 新月檔的安全資料模型
+
+新月檔只作 ETF 專用的歷史查詢/管理副本，不取代 `data/history/YYYYMMDD.json` 的全市場原始快照。建議一個月檔內分開保存兩組具各自日期語義的資料：
+
+- `prices[]`：從原始每日全市場快照篩出 ETF 行情，至少保留 `date`、`symbol`、`open`、`high`、`low`、`close`、`volume`，並保留可追溯的行情來源/資料日期。
+- `navs[]`：從 NAV 月 CSV 匯入，保留 `record_date`、`symbol`、`nav`、NAV 來源中的 `close`、`premium_discount_pct`、`prev_nav`、`source`。
+- `prices` 唯一鍵為 `(date, symbol)`；`navs` 唯一鍵為 `(record_date, symbol)`。兩組資料各自排序、各自去重。
+- 不強制將 NAV 硬配到同日行情列：MoneyDJ 或海外成分 ETF 的 NAV 可能延遲公告；若將 NAV 附掛在行情日，必須另保留真實 `record_date`，不能把公告日改成行情日。
+- 同一 symbol/date 的行情 close 與 NAV 來源 close 均保留，分別命名，不互相覆蓋。缺值維持 null/缺欄語義，不補 0。
+- 月檔按年份分層，例如 `data/tw-etf-history-2026/tw-etf-history-2026-12.json`。重跑以各自唯一鍵 upsert，避免重複列；來源更新/修正須可追溯。
+- 月檔只包含 ETF 專用行情與 NAV；不放個股、持股明細、metadata 或費率。
+
+### 4. 排程與併發風險
+
+- TW 全市場行情與 ETF NAV 目前由不同 job/不同來源更新：前者在台股日行情工作，後者在 `tw-etf` 工作。
+- 合併月檔需要同時取得兩邊最新資料；不可假設兩個 job 每次都同時執行，也不可在其中一邊失敗時以空資料覆蓋另一邊已有的月資料。
+- 後續實作需採「讀取現有月檔＋讀取來源資料＋依兩組唯一鍵增量 upsert＋原子寫入」；行情/NAV 任一來源不存在或讀取失敗時，保留既有對應資料並將該次更新標記為 partial/error，不得清空月檔。
+- 需確認兩個 job 的 push concurrency、更新順序與推送白名單，決定是否由兩個 job 各自安全重建受影響月份，或由單一後置 job 統一建置。未完成併發測試前，不加入正式 workflow。
+- 現有 `data/etf-nav-history/YYYY-MM.csv` 及 `data/history/YYYYMMDD.json` 全數保留；新月檔完成歷史回填、逐列比對、消費者驗收及至少 14 個排程週期觀察前，不停寫、不刪除、不改名。
+
+### 5. 本次盤點結論與下一步
+
+1. 不拆分 TWSE/TPEX 全市場行情請求；新月檔是從既有全市場日快照抽取 ETF 行情的專用投影。
+2. NAV 使用獨立 MIS/MoneyDJ 資料來源；新月檔保留 NAV 自己的 `record_date`、`source`，並與市場行情 close 分欄保存。
+3. `data/history/` 維持全市場原始快照及既有交易日曆功能，不納入本次退場範圍。
+4. 下一個可實作的低風險步驟：新增 ETF 月檔 schema、純資料合併/驗證邏輯及固定 fixture 測試；先不接入正式 workflow、不改現有資料輸出。待測試通過後，再評估安全接入兩個排程 job。
