@@ -473,6 +473,14 @@
       if(content){
         content.innerHTML = drawerHTML();
       }
+      // bfcache／頁面狀態還原防殘留（2026-12-10 Ivan 回報：管理中心頁設定面板「卡在上面」）：
+      // iOS Safari 等瀏覽器從歷史返回（pageshow persisted=true）會原樣還原 DOM——
+      // 上次離開前開著的 drawer 會在未點擊的情況下蓋住頁面，且 DOMContentLoaded 不會重跑
+      // （status.html 既有的 Drawer.close() 修補攔不到）。此處在 pageshow 一律收合，
+      // 使用者要設定再點齒輪即可，屬展示狀態不影響資料。
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) this.close();
+      });
       // 套用初始深淺色
       const darkOn = (localStorage.getItem('mk_dark')!=='0') && DRAWER_CFG.appearance.darkOn;
       document.documentElement.setAttribute('data-theme', darkOn?'dark':'light');
