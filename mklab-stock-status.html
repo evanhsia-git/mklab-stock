@@ -37,7 +37,7 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
 <div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
 <main class="wrap">
 <header class="top">
- <div><div class="brand">MKLAB-STOCK / OPERATIONS</div><h1 class="title">資料庫管理中心</h1><div class="sub">Database Control Center · Draft Preview</div></div>
+ <div><div class="brand">MKLAB-STOCK / OPERATIONS</div><h1 class="title">資料庫管理中心</h1><div class="sub">Database Control Center · Read-only</div></div>
  <div class="actions"><a class="btn" href="index.html">回到網站</a><button class="btn" id="refresh">重新讀取</button></div>
 </header>
 <div class="status" role="status"><span class="dot" id="healthDot"></span><div><b id="healthTitle">正在檢查資料庫…</b><div class="sub" id="healthText">讀取正式資料來源，不會修改或觸發更新工作。</div></div></div>
@@ -93,7 +93,7 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
    <div class="process-item"><b>02. 資料結構與 Schema 驗證</b><small>程式：<code>skills/data/schema_validator.py</code></small><small>規格：<code>data/schema/*.schema.json</code></small></div>
    <div class="process-item"><b>03. 資料品質規則</b><small>程式：<code>skills/data/data_rules.py</code></small><small>共用資料規則、快照完整性及寫入前檢查。</small></div>
    <div class="process-item"><b>04. QA Gate／部署判定</b><small>Workflow：<code>.github/workflows/qa-gate.yml</code></small><small>程式：<code>skills/qa-gate/qa_gate.py</code>、<code>scripts/ci_qa_verdict.py</code></small></div>
-   <div class="process-item"><b>05. 發布至 GitHub Pages</b><small>來源：GitHub Repository Settings → Pages；目前 workflow 目錄未見獨立 Pages deploy workflow。</small></div>
+   <div class="process-item"><b>05. 發布至 GitHub Pages</b><small>Workflow：<code>.github/workflows/github-pages.yml</code>；由 <code>scripts/build_pages.py</code> 建置，再透過 GitHub Actions 發布至 Pages。</small></div>
    <div class="process-item"><b>06. Watchdog 線上監控</b><small>程式：<code>scripts/mklab_watchdog.py</code></small><small>檢查線上快照、資料新鮮度、來源狀態及異常分類。</small></div>
    <div class="process-item"><b>07. 資料庫稽核與缺口登錄</b><small>程式：<code>scripts/database_audit.py</code></small><small>產生 <code>data/coverage.json</code> 與 <code>data/gaps.json</code>；屬稽核／報告流程，不直接修補行情。</small></div>
    <div class="process-item"><b>08. 更新狀態分流與來源交叉核對</b><small>程式：<code>scripts/update_state.py</code>、<code>scripts/verify_pcf_nav.py</code></small><small>due-gate 狀態分流；ETF PCF／NAV 第二來源核對與差異警示。</small></div>
@@ -107,8 +107,8 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
  <p class="sub">目前顯示資料稽核登錄的缺口，不等同所有 GitHub Actions 錯誤；後續需整合 Workflow 失敗事件與 watchdog 告警，建立每日事件歷史。</p>
 </section>
 <section>
- <div class="section-head"><h2>自動更新設計</h2><p>本版為唯讀原型</p></div>
- <div class="notice">面板資料會在頁面開啟／重新讀取時取得最新已發布 JSON。下一階段再由既有 daily-update、database_audit 與 QA／部署流程產生統一 dashboard-status.json，避免瀏覽器直接掃描大量歷史檔案或另建平行排程。</div>
+ <div class="section-head"><h2>資料讀取方式</h2><p>唯讀呈現</p></div>
+ <div class="notice">面板在頁面開啟或按下「重新讀取」時，直接讀取已發布的正式 JSON；瀏覽器只負責呈現資料，不觸發 Actions、資料更新或修復工作。沿用既有正式 JSON 作為資料來源，不新增 dashboard-status.json 或平行 SSOT。</div>
 </section>
 <section id="adminGate">
  <div class="section-head"><h2>管理員下載中心</h2><p>輸入管理員密碼後顯示八種資料下載</p></div>
@@ -136,7 +136,7 @@ main{max-width:1180px;margin:auto;padding:28px 20px 64px}.top{display:flex;gap:1
  <p class="sub" id="downloadStatus">下載按鈕會在對應資料成功載入後啟用。</p>
  </div>
 </section>
-<footer class="foot">MKLAB-STOCK · Draft only · 管理員驗證由 GitHub Actions Secret 建置 PBKDF2 verifier；僅為前端 UI 門檻，不是真正存取控制，公開資料 URL 仍可直接存取。不觸發資料更新、不執行修復操作。資料日期與驗證狀態以各來源檔案為準。</footer>
+<footer class="foot">MKLAB-STOCK · 唯讀管理面板 · 管理員驗證由 GitHub Actions Secret 建置 PBKDF2 verifier；僅為前端 UI 門檻，不是真正存取控制，公開資料 URL 仍可直接存取。不觸發資料更新、不執行修復操作。資料日期與驗證狀態以各來源檔案為準。</footer>
 </main>
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
