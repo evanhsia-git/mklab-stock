@@ -119,6 +119,7 @@
 function bootLog(){
   MKLAB.initDrawer();
   MKLAB.Shell.mount({ active: 'log' });
+  MKLAB.loadFreshness();
 }
 if (document.readyState === 'complete') bootLog();
 else window.addEventListener('load', bootLog);
