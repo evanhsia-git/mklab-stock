@@ -33,87 +33,14 @@
 
 <div class="card">
   <h2>📋 開發日誌（除錯記憶 × 待辦 × Handoff）</h2>
-  <p class="text-muted">只保留未來開發會用到的東西：踩過的坑、必須注意的事件、未完成／待開發清單、接手指引。歷史版本演進紀錄已移除（詳 git log）。</p>
-  <div class="kv"><span>專案狀態</span><b>生產部署中（main → GitHub Pages）</b></div>
-  <div class="kv"><span>測試／閘門</span><b>test_known_errors 231 項＋qa_gate 契約 70 項（排程 job 內建全套）</b></div>
-  <div class="kv"><span>ETF 官方持股覆蓋</span><b>365/370 檔收錄（98.65%）；官方/PCF 直出 157 檔（43%），CMoney/YFinance 備援 208</b></div>
-  <div class="kv"><span>資料同步日</span><b id="logSyncDate">載入中…</b></div>
-  <div class="kv"><span>本頁整理日</span><b>2026-12-05</b></div>
-</div>
+  <p class="text-muted">只保留未來開發會用到的東西：踩過的坑、必須注意的事件、未完成／待開發清單、接手指引。歷史版本演進紀錄已移除（詳 git log）。</p><p class="text-muted">資料庫數量、覆蓋率、欄位有值率與品質驗證架構已集中於 <a href="mklab-stock-status.html">資料庫管理中心</a>；本頁只保留除錯記憶、開發注意、待開發／待完成與 Handoff。</p>
+  </div>
+
+
+
+
 
 <div class="card">
-  <h2>📊 資料庫覆蓋率盤點（2026-11-28）</h2>
-  <h3>台股核心</h3>
-  <div class="table-wrap"><table>
-    <thead><tr><th>資料檔</th><th>覆蓋</th><th>說明</th></tr></thead>
-    <tbody>
-      <tr><td>stocks.json</td><td>1,450 檔（個股 1,088＋ETF 362）</td><td>1,144KB（預算 1,300KB 內）</td></tr>
-      <tr><td>history 每日快照</td><td><b>320 個交易日</b>（2025-08-01~11-26）</td><td>連續無缺日，最新快照 1,450 筆全檔</td></tr>
-      <tr><td>kline K 棒</td><td>1,450 檔</td><td>深度 57~534 根（平均 271，隱上市日）</td></tr>
-      <tr><td>official-fundamentals</td><td>financial 1,052／dividend 1,088</td><td>2026Q2 財報期</td></tr>
-      <tr><td>market-extras</td><td>月營收 1,089／融資融券 1,305</td><td>官方加值</td></tr>
-      <tr><td>industry</td><td>32 產業組</td><td>全覆蓋</td></tr>
-    </tbody>
-  </table></div>
-  <h3>欄位完整率（個股 1,088 檔為分母——ETF 無這些數值不計入）</h3>
-  <div class="table-wrap"><table>
-    <thead><tr><th>欄位</th><th>完整率</th><th>備註</th></tr></thead>
-    <tbody>
-      <tr><td>price</td><td>100%（1,446/1,450 全檔）</td><td>ETF 適用，維持全檔口徑</td></tr>
-      <tr><td>PB</td><td><b>100%</b>（1,088/1,088 個股）</td><td></td></tr>
-      <tr><td>ROE</td><td><b>91%</b>（986/1,088 個股）</td><td></td></tr>
-      <tr><td>PE</td><td><b>80%</b>（866/1,088 個股）</td><td>新股/虧損無 PE 屬正常</td></tr>
-      <tr><td>殖利率 div</td><td>78%（851/1,088 個股）</td><td></td></tr>
-      <tr><td>market_cap</td><td>92%（1,339/1,450 全檔）</td><td></td></tr>
-    </tbody>
-  </table></div>
-  <h3>台股 ETF 專區</h3>
-  <div class="table-wrap"><table>
-    <thead><tr><th>資料檔</th><th>覆蓋</th><th>說明</th></tr></thead>
-    <tbody>
-      <tr><td>etf-meta</td><td>370/370（100%）；費率官方驗證 20 檔＋00982T 部分驗證</td><td>經理費/保管費/合計＋provenance</td></tr>
-      <tr><td>etf-holdings</td><td>365/370（98.65%）</td><td>官方/PCF 混合；00989A 63 筆、00401A 55 筆、006204 277 筆官方入庫</td></tr>
-      <tr><td>etf-nav</td><td>369/370（99.73%）＋月歷史</td><td>折溢價計算源（0053 停牌保留）</td></tr>
-      <tr><td>holdings 歷史快照</td><td>4 個月度快照</td><td>換股比對用</td></tr>
-      <tr><td>etf-fees.csv</td><td>370 列（official_verified 20／official_partial 1／unverified 349）</td><td>稽核報表（權威＝tw-etf-fees.json 規劃中）</td></tr>
-    </tbody>
-  </table></div>
-  <h3>美股／全球</h3>
-  <div class="table-wrap"><table>
-    <thead><tr><th>資料檔</th><th>覆蓋</th><th>說明</th></tr></thead>
-    <tbody>
-      <tr><td>us-stocks</td><td>531 檔（as_of=11-27）</td><td>SEC EDGAR 評分 529 檔</td></tr>
-      <tr><td>us-etfs</td><td>120 檔</td><td>yield 120/120（100%）</td></tr>
-      <tr><td>indices.json</td><td>指數 21＋ETF 19＋總經 8</td><td>as_of=11-27，含 1D/20D</td></tr>
-      <tr><td>twii-long</td><td>7,192 根長期 K 棒</td><td>台股加權歷史</td></tr>
-      <tr><td>index-holdings</td><td>QQQ/DIA/SOXX/VOO 4 檔</td><td>美股 ETF 成分</td></tr>
-    </tbody>
-  </table></div>
-  <p class="muted-small-top">交易日數據：每日快照 320 天連續無缺日；K 線最深 534 根（約 2.2 年）；台股加權長期 7,192 根。11-27 台股快照因 17:30 班漏觸發未抓，由 21:00 補跑班自癒（update_state 2→11 鍵實證）。</p>
-</div>
-
-<div class="card">
-  <h2>🧪 Validator/Schema/QA 盤點（2026-12-05，方案 A＋ 定案）</h2>
-  <div class="table-wrap"><table>
-    <thead><tr><th>檔案（repo 相對路徑）</th><th>用途</th><th>阻擋</th></tr></thead>
-    <tbody>
-      <tr><td>skills/qa-gate/qa_gate.py</td><td>總閘門：執行期約 70 檢查（Data/HTML/CSS/JS/Python/JSON/CI/Visual/Links/Chart）</td><td>★ exit 1 擋推送/合併</td></tr>
-      <tr><td>scripts/ci_qa_verdict.py</td><td>契約註冊表：expected=70／required 12／條件式 3 登記制／floor=67 漏跑即擋</td><td>★</td></tr>
-      <tr><td>skills/data/data_rules.py</td><td>共用規則庫 validate_snapshot()：38 條（21 ERROR/17 WARNING）</td><td>ERROR 阻擋</td></tr>
-      <tr><td>skills/data/schema_validator.py＋data/schema/（6 份）</td><td>自研 JSON Schema 引擎＋stocks/industry/master/manifest/price/valuation</td><td>隨閘門</td></tr>
-      <tr><td>skills/data/sanitize_snapshot.py</td><td>確定性清洗（冪等、不猜測填值）</td><td>✗</td></tr>
-      <tr><td>scripts/database_audit.py</td><td>coverage 23 blocks＋gaps 產生器</td><td>報告性</td></tr>
-      <tr><td>scripts/quality_sentinel.py</td><td>本機看門狗（cron 22:00，執行 ~/.hermes/scripts 副本）</td><td>自癒前強制 QA</td></tr>
-      <tr><td>scripts/verify_pcf_nav.py</td><td>PCF NAV 第二源核對（差異&gt;1% 警示）</td><td>✗（設計如此）</td></tr>
-      <tr><td>scripts/update_state.py</td><td>due-gate 狀態機（check/record）</td><td>分流</td></tr>
-      <tr><td>skills/html-health/check_html_health.py</td><td>部署前 HTML 健康（qa_gate 引用）</td><td>隨閘門</td></tr>
-      <tr><td>scripts/ci_commit_push.sh</td><td>推送防呆（白名單 fail-closed）</td><td>★</td></tr>
-      <tr><td>scripts/lkg_manager.py</td><td>LKG 管理（lkg-promote.yml）</td><td>間接</td></tr>
-    </tbody>
-  </table></div>
-  <p class="text-muted">三層防線：寫入時自檢（fetchers/append_prices→schema_validator）→ 閘門（qa_gate；daily-update 5 處 --gate）→ 獨立第二線（quality_sentinel 22:00＋hermes 看門狗）→ 回歸 tests/ 22 檔。JS 前端零驗證（單向信任後端）。共用清單＝scope_rules（U 尾 allowlist＋新鮮度門檻登記表）。<b>不建統一 Engine</b>；ETF B 方案（tw-etf-meta/data-status）直接重用 data/schema/＋validate_snapshot 模式。</p>
-  <p class="text-muted">A＋ 定點小修（12-05 完成，commit f545426c）：①哨兵副本同步自動化——實錘副本曾落後主檔 10 天，新增 scripts/sync_quality_sentinel.sh＋cronjob 21:55（靜默=正常/失敗告警）②新鮮度門檻常數化（TWSE_T_MINUS_1_GAP_DAYS=1、SENTINEL_ALERT_WORKDAYS=3）＋門檻登記表 ③tmp/p3b2a_*.py 等一次性腳本清理。</p>
-
   <h2>🐞 除錯記憶（踩過的坑，改程式前先看這）</h2>
   <h3>資料來源端</h3>
   <ul>
@@ -189,19 +116,7 @@
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
 <script>
-async function loadMeta() {
-  try {
-    const d = await MKLAB.data.json('stocks');
-    const asof = MKLAB.applyFreshness(d);
-    document.getElementById('logSyncDate').textContent = asof ? MKLAB.formatAsOf(asof) : '無法載入';
-  } catch(e) {
-    console.warn('[Log] loadMeta failed:', e);
-    document.getElementById('logSyncDate').textContent = '載入失敗';
-  }
-}
-
 function bootLog(){
-  loadMeta();
   MKLAB.initDrawer();
   MKLAB.Shell.mount({ active: 'log' });
 }
