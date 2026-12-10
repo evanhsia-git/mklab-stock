@@ -451,22 +451,33 @@ class TestOfficialRegistryEvents(unittest.TestCase):
         path = os.path.join(ROOT, "data", "kline", "0053.json")
         doc = json.load(open(path, encoding="utf-8"))
         rows = [(str(r[0]).replace("-", ""), r[1], r[2], r[3], r[4]) for r in doc["rows"]]
-        self.assertEqual(rows[-1][0], "20261208")
-        self.assertEqual(rows[-1][4], 24.96)
-        # daily-update 會先執行公司行為還原，再跑此回歸測試；因此工作目錄中的
-        # K 線可能已是還原價。測試必須同時驗證「原始序列可還原」與「已還原序列冪等」，
-        # 不可把 workflow 的正確前置處理誤判成失敗。
-        expected_before = round(214.75 / 8, 4)
-        already_adjusted = abs(rows[-2][4] - expected_before) < 0.0001
+        # 不綁死最新行情日期/收盤價：daily-update 可能在同一交易日稍後補入新 K 線。
+        # 驗證事件日前最後一筆與復牌日起第一筆，確保只還原事件前資料。
+        cut = action["resume_date"].replace("-", "")
+        pre_indices = [i for i, row in enumerate(rows) if row[0] < cut]
+        post_indices = [i for i, row in enumerate(rows) if row[0] >= cut]
+        self.assertTrue(pre_indices, "缺少分割前 K 線")
+        self.assertTrue(post_indices, "缺少復牌日（含）之後 K 線")
+        first_post = post_indices[0]
+        self.assertEqual(rows[first_post][0], cut, "復牌日應有正式 K 線")
+        self.assertGreater(rows[first_post][4], 0)
+
+        last_pre = pre_indices[-1]
+        # daily-update 可能已先完成公司行為還原；測試需同時涵蓋原始序列與已還原序列，
+        # 避免把正確的前置處理誤判成失敗，也不可重複套用分割倍數。
+        raw_gap = abs(rows[first_post][4] / rows[last_pre][4] - 1)
+        already_adjusted = raw_gap < 0.10
         adjusted, applied = ca.adjust_rows("0053", rows, actions)
         if already_adjusted:
-            self.assertEqual(applied, [])  # 已還原，不得重複套用
+            self.assertEqual(applied, [])
+            self.assertEqual(adjusted, rows)
         else:
             self.assertEqual(len(applied), 1)
-            self.assertEqual(applied[0]["event_date"], "2026-12-08")
-        self.assertAlmostEqual(adjusted[-2][4], expected_before, places=4)
-        self.assertEqual(adjusted[-1][4], 24.96)
-        self.assertLess(abs(adjusted[-1][4] / adjusted[-2][4] - 1), 0.10)
+            self.assertEqual(applied[0]["event_date"], action["resume_date"])
+            self.assertEqual(round(adjusted[last_pre][4], 4),
+                             round(rows[last_pre][4] / action["ratio"], 4))
+        self.assertEqual(adjusted[first_post], rows[first_post])
+        self.assertLess(abs(adjusted[first_post][4] / adjusted[last_pre][4] - 1), 0.10)
 
     def test_2431_reduction_is_official_but_remains_pending_until_real_resume(self):
         actions = ca.load_actions(root=ROOT)
