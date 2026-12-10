@@ -131,8 +131,14 @@ t('Screener rows map all seven unified periods from stocks.json', () => {
 
 t('首頁個股、ETF 三張表統一使用七個期間欄位', () => {
   const expected = ['chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg1y'];
-  const tables = index.match(/cols: \\[[^\\]]*'chg_5d'[^\\]]*\\]/g) || [];
-  assert.strictEqual(tables.length, 3, '首頁應有 3 張表使用新期間欄位');
+  const tables = ['dailyPicks','cap10','etf10'].map(id => {
+    const start = index.indexOf("MKLAB.DataTable('" + id + "'");
+    assert(start >= 0, '找不到首頁表格 ' + id);
+    const colsStart = index.indexOf('cols: [', start);
+    const colsEnd = index.indexOf(']', colsStart);
+    assert(colsStart > start && colsEnd > colsStart, '找不到首頁表格欄位 ' + id);
+    return index.slice(colsStart, colsEnd + 1);
+  });
   tables.forEach((cols, i) => expected.forEach(c => assert(cols.includes("'" + c + "'"), '首頁表格 ' + i + ' 缺 ' + c)));
   assert(index.includes('ytd: live.ytd') && index.includes('chg_180d: live.chg_180d'), '首頁 ETF live row map 缺少期間欄位');
 });
