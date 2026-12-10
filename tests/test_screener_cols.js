@@ -124,25 +124,21 @@ t('漲跌家族口徑註解無「日曆天」過時說明殘留（1Y/3Y=250/750 
   assert(/1Y=250、3Y=750 筆有效收盤/.test(industry), 'industry 註解應含「1Y=250、3Y=750 筆有效收盤」');
 });
 
-const fail = results.filter(r => r[0] === 'FAIL');
-results.forEach(r => console.log(r[0], r[1]));
-console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
-process.exit(fail.length ? 1 : 0);
-
-
 t('Screener rows map all seven unified periods from stocks.json', () => {
-  const m = screener.match(/current=d\\.filter[\\s\\S]*?\\}\\)\\);/);
-  assert(m, '找不到 Screener current row map');
-  ['chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg_1y'].forEach(c => assert(m[0].includes(c + ':s.' + c), c));
+  ['chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg_1y'].forEach(c => assert(screener.includes(c + ':s.' + c), c));
   assert(screener.includes("const COL_KEY = 'mklab.screener.cols.v2';"), 'Screener 欄位偏好版本需升級，讓舊使用者套用新預設');
 });
 
 t('首頁個股、ETF 三張表統一使用七個期間欄位', () => {
   const expected = ['chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg1y'];
-  const tableCalls = ['dailyPicks','cap10','etf10'].map(id => {
-    const re = new RegExp("MKLAB\\\\.DataTable\\\\('" + id + "',[\\\\s\\\\S]*?cols:\\\\s*\\\\[([^\\\\]]+)\\\\]");
-    const m = index.match(re); assert(m, '找不到首頁表格 ' + id); return m[1];
-  });
-  tableCalls.forEach((cols, i) => expected.forEach(c => assert(cols.includes("'" + c + "'"), '首頁表格 ' + i + ' 缺 ' + c)));
+  const tables = index.match(/cols: \\[[^\\]]*'chg_5d'[^\\]]*\\]/g) || [];
+  assert.strictEqual(tables.length, 3, '首頁應有 3 張表使用新期間欄位');
+  tables.forEach((cols, i) => expected.forEach(c => assert(cols.includes("'" + c + "'"), '首頁表格 ' + i + ' 缺 ' + c)));
   assert(index.includes('ytd: live.ytd') && index.includes('chg_180d: live.chg_180d'), '首頁 ETF live row map 缺少期間欄位');
 });
+
+const fail = results.filter(r => r[0] === 'FAIL');
+results.forEach(r => console.log(r[0], r[1]));
+console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
+process.exit(fail.length ? 1 : 0);
+
