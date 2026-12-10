@@ -153,12 +153,17 @@ jobs:
           python skills/data/fetch_data.py daily
           python skills/data/sanitize_snapshot.py
           python skills/data/repair_history.py && python skills/data/detect_corporate_actions.py
+          # 2026-12-10（Ivan）：順序修正——build_kline 必須在 compute_indicators 之前。
+          # 原順序 compute_indicators(L156) → build_kline(L161) 使 stocks.json 的 chg_*
+          # 用舊 K 緿計算，K 緿更新（抓到 12-09 行情）後指標未同步重算——
+          # QA 的 PR70 一致性檢查（stocks.json vs K 緿重算）炸出 2454 存 -5.39 vs 算 -6.36
+          # （daily-update #387/#388）。K 緿先重建，指標與 QA 重算才同源。
+          python skills/data/build_kline.py
           python skills/data/compute_indicators.py
           python skills/data/integrate_official_company.py
           python skills/data/fetch_market_extras.py
           python skills/data/integrate_market_extras.py
           python skills/data/fetch_split_schedule.py --register
-          python skills/data/build_kline.py
           python skills/data/compute_industry.py
           python skills/data/build_digest.py
           python scripts/update_state.py record tw-stock-daily --status succeeded

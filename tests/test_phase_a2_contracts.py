@@ -33,6 +33,32 @@ class ContractsTests(unittest.TestCase):
         cls.meta, _ = B.build_meta(cls.old_meta, cls.ssot)
         cls.status = B.build_status(cls.old_stocks, cls.old_nav, cls.old_h, cls.gaps, meta_doc=cls.old_meta)
 
+    def test_01a_orphan_nav_not_in_status(self):
+        """母體外 NAV 代號不得污染 status（2026-12-10 Ivan：daily-update #387/#388）。
+
+        00423A/00425A 新上市：etf-nav.json 先收到（NAV 班），etf-meta.json 母體未收錄——
+        build_status 原實作以 set 聯集把 NAV 代號直接併入 status.funds（375≠373），
+        炸 TW_B_SET_CONSISTENCY。修正後：meta.funds 為唯一母體，孤兒記錄在
+        status.orphan_sources.syms 供追蹤，新 ETF 須先進 meta 才進正式 status。"""
+        import copy
+        m = copy.deepcopy(self.meta)
+        # 在 NAV 文件中加入母體外代號（模擬 NAV 班先收到新上市 ETF）
+        nav_doc = copy.deepcopy(self.old_nav)
+        nav_doc.setdefault("navs", {})["00423A"] = {"nav": 10.0, "record_date": "2026-12-09", "source": "TWSE"}
+        nav_doc["navs"]["00425A"] = {"nav": 10.0, "record_date": "2026-12-09", "source": "TWSE"}
+        st = B.build_status(self.old_stocks, nav_doc, self.old_h, self.gaps, meta_doc=self.old_meta)
+        # ① 孤兒不得進正式 funds
+        self.assertNotIn("00423A", st["funds"])
+        self.assertNotIn("00425A", st["funds"])
+        # ② 孤兒必須留下可追蹤診斷
+        self.assertIn("00423A", (st.get("orphan_sources") or {}).get("syms", []))
+        self.assertIn("00425A", (st.get("orphan_sources") or {}).get("syms", []))
+        # ③ 母體集合不變（TW_B_SET_CONSISTENCY 不會被污染炸掉）
+        self.assertEqual(set(st["funds"]), set(m["funds"]))
+        # ④ contracts 對含孤兒 NAV 的輸入應全過（正式 status 未被污染）
+        f = B.qa_contract_failures(m, st, self.old_meta, self.old_nav, self.old_h, self.ssot)
+        self.assertEqual(f, [])
+
     def test_01_clean_docs_pass_all_contracts(self):
         self.assertEqual(B.qa_contract_failures(self.meta, self.status, self.old_meta,
                                                 self.old_nav, self.old_h, self.ssot), [])
