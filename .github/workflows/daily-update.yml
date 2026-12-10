@@ -151,6 +151,9 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |
           python skills/data/fetch_data.py daily
+          # 先登記官方當沖限制預告，再清洗快照，確保同一輪新登記事件同步到 stocks.json。
+          # 注意：預告只代表暫停先賣後買當沖，不代表全面停牌；planned 不會清除行情。
+          python skills/data/fetch_split_schedule.py --register
           python skills/data/sanitize_snapshot.py
           python skills/data/repair_history.py && python skills/data/detect_corporate_actions.py
           # 2026-12-10（Ivan）：順序修正——build_kline 必須在 compute_indicators 之前。
@@ -163,7 +166,6 @@ jobs:
           python skills/data/integrate_official_company.py
           python skills/data/fetch_market_extras.py
           python skills/data/integrate_market_extras.py
-          python skills/data/fetch_split_schedule.py --register
           python skills/data/compute_industry.py
           python skills/data/build_digest.py
           python scripts/update_state.py record tw-stock-daily --status succeeded
