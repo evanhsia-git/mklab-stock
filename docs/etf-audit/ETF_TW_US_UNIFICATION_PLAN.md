@@ -116,3 +116,52 @@
 - 測試/Schema/QA Gate/Actions 結果；未執行項目明確標示。
 - 風險、回復方式、是否需要使用者決策。
 - 不得宣稱未實際執行的測試或部署已通過。
+
+
+## Phase 0 補充：逐檔資料母體與讀取端實證（2026-12-10）
+
+### 資料集合比對（以 main 當前檔案直接解析）
+
+| 檔案 | 筆數 | 與 TW meta 373 檔的比對 | 判讀 |
+|---|---:|---|---|
+| etf-meta.json | 373 | 基準母體 | TW 主清單 |
+| etf-classified.json | 373 | 373/373 完全相同 | 可合併分類結果，但分類規則來源需保留/可追溯 |
+| etf-supplement.json | 8 | 8/8 均已包含在 373 | 不應再把這 8 檔重複 append；應合併來源/備註 provenance |
+| etf-official.json | 283 | 252 overlap；31 不在目前 meta；121 meta 沒有 official record | 不可直接覆蓋；保留 31 筆來源快照，欄位逐項合併 |
+| etf-shares.json | 395 | 365 overlap；30 不在目前 meta；8 meta 無 shares | 動態欄位候選；395 不能當作目前 ETF 母體 |
+| etf-yield.json | 308 | 308 全部在 meta；65 meta 無 yield | 最新動態資料，缺值必須保留 null/unknown，不補 0 |
+| etf-nav.json | 333 | 331 overlap；2 不在 meta（00423A、00425A）；42 meta 無 NAV | 最新動態資料；非母體來源，兩個額外代碼須確認保留語義 |
+| tw-etf-meta.json | 373 | 與 etf-meta 代碼集合 373/373 相同 | 已有雙寫輸出，尚非讀取端 SSOT |
+| tw-etf-data-status.json | 373 | 與 etf-meta 代碼集合 373/373 相同 | 已有雙寫輸出，尚非讀取端 SSOT |
+| tw-etf-fees.json | 370 | 370 在 meta；3 meta 缺 fees entry | 費率 SSOT 已被 builder 載入；3 檔須保留 unknown/缺項語義 |
+| etf-price-history-bfill.json | 102 | 代碼樣本為 TW 代碼（例如 00953B、00865B） | TW 價格回補專用，不應誤移至 US |
+| etf-source-urls.json | 5 | VOO/VTI/VUG/VTV/BND | 美股 ETF 來源設定，應移入 US 專屬目錄/設定，不得併入 TW metadata |
+
+### 已核實的程式讀取端（GitHub code search + 逐檔內容檢查）
+
+- 分類：`skills/data/classify_etf.py` 讀取 `etf-meta.json`、`etf-categories.json`、`etf-supplement.json`，輸出 `etf-classified.json`；前端 `index.html`、`mklab-stock-screener.html` 讀取分類輸出。
+- 基本資料：`skills/data/fetch_etf_meta.py` 產生 `etf-meta.json`；`fetch_etf_nav.py`、`fetch_etf_yield.py`、`fetch_data.py`、`database_audit.py`、`qa_gate.py`、`data_rules.py`、`sanitize_snapshot.py`、前端仍有舊檔引用。
+- 持股：`etf-holdings.json` 被多個採集器、`accumulate_etf_holdings_history.py`、`verify_pcf_nav.py`、`update_state.py`、`database_audit.py`、`qa_gate.py`、`mklab_watchdog.py`、`mklab_db_quality.py`、前端讀取；不可視為可併入 metadata 後刪除。
+- NAV/yield：`fetch_etf_nav.py` 寫 `etf-nav.json` 並維護 `etf-nav-history/`；`fetch_etf_yield.py` 寫 `etf-yield.json`；`mklab-core.js`、`index.html`、screener 等仍讀舊輸出。
+- shares：`fetch_data.py` 讀 `etf-shares.json`，`mklab_db_quality.py` 與測試也引用。
+- 官方資料：`import_official_fundamentals.py` 產生/使用 `etf-official.json`；DB quality 及測試引用。
+- US 來源網址：`etf-source-urls.json` 是 VOO/VTI/VUG/VTV/BND 的來源設定；其消費者包含 `tests/test_known_errors.py` 及相關美股資料程式/文件，後續需逐一切換到 US 專屬路徑。
+
+### 更正：B 方案已部署到哪裡
+
+本次重新檢查 main 的實際程式後，確認：
+
+1. `daily-update.yml` 的 TW ETF metadata job 已執行 `scripts/build_tw_etf_b.py --safe-write`。
+2. `safe_publish()` 會讀舊 `etf-meta.json`、`stocks.json`、`etf-nav.json`、`etf-holdings.json`、`gaps.json` 及 `tw-etf-fees.json`，產生並安全寫入 `tw-etf-meta.json`、`tw-etf-data-status.json`。
+3. builder 的 `_load_fee_ssot()` 已載入 `tw-etf-fees.json`，MoneyDJ 註記的非權威資料不會升格為權威費率。
+4. 這代表 B 方案目前是「正式排程雙寫 + SSOT 輸入 + Schema/QA/compare/原子寫/寫後重驗」，不是只有未部署草稿。
+5. 但 workflow 的 ETF QA 仍呼叫 `data_rules.validate_snapshot(..., etf-holdings.json, etf-meta.json)`；前端、採集器、DB audit 仍讀舊檔。故仍屬雙寫過渡期，尚未完成 read-side cutover，也未達舊檔退場條件。
+6. builder 內 `identification.category` 目前仍固定為 null；`etf-classified.json` 的 373 檔分類尚未併入新 metadata。官方欄位、shares、yield 等也尚未全部遷入 status/meta。
+
+### US 邊界更正
+
+- `data/us/us-etfs.json` 目前 120 檔，是 US ETF 現有行情/規模主資料。
+- `data/etf-source-urls.json` 5 筆來源網址實際對應 VOO/VTI/VUG/VTV/BND，屬 US，不屬 TW。
+- `data/etf-price-history-bfill.json` 的代碼樣本為 TW ETF，不應移到 US。
+- 因此 12 個舊檔並非全部都是 TW；必須按資料語義分流，而非按檔名一律併入 TW。
+
