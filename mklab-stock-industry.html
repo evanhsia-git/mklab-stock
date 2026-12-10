@@ -86,7 +86,9 @@
   function loadIndustry() {
     MKLAB.data.json('industry').then(d => {
       if (d && Array.isArray(d.industry) && d.industry.length) {
-        data = d.industry.map((x, i) => ({ nm: x.nm, chg: x.chg, cnt: x.cnt, top: x.top, w1: x.w1, m1: x.m1, m3: x.m3, m6: x.m6, ytd: x.ytd, y1: x.y1, y5: x.y5 }));
+        // Phase 4（Ivan）：產業表統一切換 compute_periods 交易日口徑欄位（chg_5d/20d/60d/120d/180d/1y，
+        // 與個股、indices 同一單一來源）；舊 w1/m1/m3/m6/y1/y5 為日曆天家族，industry.json 保留相容但前端不再顯示。
+        data = d.industry.map((x, i) => ({ nm: x.nm, chg: x.chg, cnt: x.cnt, top: x.top, chg_5d: x.chg_5d, chg_20d: x.chg_20d, chg_60d: x.chg_60d, chg_120d: x.chg_120d, chg_180d: x.chg_180d, ytd: x.ytd, chg_1y: x.chg_1y }));
         renderGrid(); renderPerf(); renderHeatmap();
         // 資料日期以「股票行情」為準；產業統計若不是同一天，明確標示尚未更新
         MKLAB.data.json('stocks').then(sd => {
@@ -117,11 +119,11 @@
 
   let activeInd = null;
 
-  // 用產業已有的「多時間窗口報酬率」（1週/1月/3月/6月/YTD，來自 data/industry.json，
+  // 用產業已有的「交易日窗口報酬率」（5D/20D/60D/120D/1Y，來自 data/industry.json，
   // 跟下方「產業輪動熱力圖」同一份真實資料）畫一條簡單趨勢線，不是逐日股價走勢，
   // 但完全是真實資料，不是亂數假資料。歷史資料不足兩個有效時間窗口時顯示 '—'。
   function industrySpark(d) {
-    const pts = [d.w1, d.m1, d.m3, d.m6, d.ytd].filter(v => v != null && !isNaN(v));
+    const pts = [d.chg_5d, d.chg_20d, d.chg_60d, d.chg_120d, d.chg_1y].filter(v => v != null && !isNaN(v));
     if (pts.length < 2) return "<span style='opacity:0.3'>—</span>";
     const min = Math.min(...pts), max = Math.max(...pts), range = (max - min) || 1;
     const w = 100, h = 28, pad = 2;
@@ -154,14 +156,14 @@
           <div class="top"><span class="nm text-wrap">${d.nm}</span><span class="chg text-wrap ${d.chg >= 0 ? 'up' : 'down'}">${fmtPct(d.chg)}</span></div>
           <div class="meta text-wrap">${d.cnt} 檔</div>
           <div class="meta text-wrap text-xs">${moversHtml}</div>
-          <div class="spark" title="近期報酬率趨勢（1週/1月/3月/6月/YTD）">${svg}</div>
+          <div class="spark" title="近期報酬率趨勢（5D/20D/60D/120D/1Y 交易日口徑）">${svg}</div>
         </div>`;
       }).join("");
     }
 
   const HEAT_COLS = [
-    { key: 'w1', label: '1週' }, { key: 'm1', label: '1月' }, { key: 'm3', label: '3月' },
-    { key: 'm6', label: '6月' }, { key: 'ytd', label: 'YTD' }, { key: 'y1', label: '1年' },
+    { key: 'chg_5d', label: '5D' }, { key: 'chg_20d', label: '20D' }, { key: 'chg_60d', label: '60D' },
+    { key: 'chg_120d', label: '120D' }, { key: 'chg_180d', label: '180D' }, { key: 'chg_1y', label: '1Y' },
   ];
   let heatSortKey = null, heatSortDir = -1; // 預設不排序；-1 = 由高到低
   function heatColor(v) {
@@ -207,7 +209,7 @@
   function renderPerf() {
     if (!perfTable) {
       perfTable = MKLAB.DataTable('indPerfTable', {
-        cols: ['ind', 'chg', 'w1', 'm1', 'm3', 'm6', 'ytd', 'y1', 'cnt'],
+        cols: ['ind', 'chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'cnt'],
         rows: data,
         pageSize: 10, pagerId: 'indPerfPager',
         fieldMap: { ind: 'nm' },
@@ -241,9 +243,10 @@
     document.getElementById('detailWrap').style.display = 'block';
     if (!detailTable) {
       detailTable = MKLAB.DataTable('indDetailTable', {
-        // 2026-12-09（Ivan）：欄位重排＋漲跌家族——1D/5D/20D/60D/180D 為交易日口徑、
-        // YTD 為年初至今、1Y/3Y 為日曆天（詳 mklab-core.js COLUMNS 註解）；資料不足顯示 '-'。
-        cols: ['sym', 'name', 'price', 'chg1d', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_180d', 'ytd', 'chg1y', 'chg_3y', 'pe', 'pb', 'roe', 'cap'],
+        // 2026-12-09（Ivan）：欄位重排＋漲跌家族——1D/5D/20D/60D/120D/180D/1Y/3Y 為交易日口徑
+        // （1Y=250、3Y=750 筆有效收盤，compute_periods.TRADING_DAY_PERIODS 單一來源——詳
+        // mklab-core.js COLUMNS 註解）；YTD 為年初至今；資料不足顯示 '-'。
+        cols: ['sym', 'name', 'price', 'chg1d', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'chg_3y', 'pe', 'pb', 'roe', 'cap'],
         rows: real, pageSize: 10, pagerId: 'indDetailPager',
         defaultSort: 'chg1d',
         fieldMap: { cap: 'market_cap' },

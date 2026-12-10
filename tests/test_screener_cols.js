@@ -48,6 +48,79 @@ t('所有可選欄位都在 COLUMNS 登錄（否則 DataTable 會拋錯）', () 
   const api = load().api;
   api.COL_ALL.forEach(id => assert(new RegExp('\\n\\s+' + id + '\\s*:\\s*\\{').test(core), id + ' 未登錄'));
 });
+// ── Phase 4（Ivan）：前端欄位切換一致性（industry 交易日欄／美股 YTD／compare.html w1 保護）──
+const industry = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-industry.html'), 'utf8');
+const us = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-us.html'), 'utf8');
+const compare = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-compare.html'), 'utf8');
+
+t('COLUMNS 登錄 chg_120d（120D 交易日欄，label 一致）', () => {
+  const m = core.match(/chg_120d:\s*\{[^}]*\}/);
+  assert(m, 'COLUMNS 缺 chg_120d');
+  assert(m[0].includes("label:'120D'"), 'chg_120d label 必須為 120D');
+});
+
+t('COLUMNS 登錄 chg_ytd（美股 YTD，label 與全站統一）', () => {
+  const m = core.match(/chg_ytd:\s*\{[^}]*\}/);
+  assert(m, 'COLUMNS 缺 chg_ytd');
+  assert(m[0].includes("label:'YTD'"), 'chg_ytd label 必須為 YTD');
+});
+
+t('industry 成分股表含 chg_120d（5D/20D/60D/120D/180D 完整交易日家族）', () => {
+  const m = industry.match(/cols:\s*\['sym',\s*'name',[^\]]*\]/);
+  assert(m, '找不到成分股表 cols');
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d'].forEach(c => assert(m[0].includes("'" + c + "'"), c));
+});
+
+t('industry 產業主表與熱力圖切換交易日欄位（不再顯示 w1/m1/m3/m6/y1 舊欄）', () => {
+  const perf = industry.match(/perfTable = MKLAB\.DataTable\('indPerfTable',\s*\{[^}]*cols:\s*\[[^\]]*\]/);
+  assert(perf, '找不到 perfTable');
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d'].forEach(c => assert(perf[0].includes("'" + c + "'"), c));
+  assert(perf[0].includes("'chg1y'"), 'chg1y（顯示 1Y，key 映射 chg_1y）');
+  ['w1', 'm1', 'm3', 'm6', 'y1'].forEach(c => assert(!perf[0].includes("'" + c + "'"), '舊欄 ' + c + ' 仍在 perfTable'));
+  const heat = industry.match(/const HEAT_COLS\s*=\s*\[[^\]]*\]/);
+  assert(heat, '找不到 HEAT_COLS');
+  assert(heat[0].includes("chg_120d") && heat[0].includes("chg_180d"), 'HEAT_COLS 未含交易日欄');
+  assert(!heat[0].includes("key: 'w1'"), 'HEAT_COLS 仍有 w1');
+});
+
+t('industry 資料映射帶交易日欄位（data map 來源為 industry.json 同名欄）', () => {
+  const map = industry.match(/data = d\.industry\.map\(\(x, i\) => \(\{[\s\S]*?\}\)\);/);
+  assert(map, '找不到 data map');
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'chg_1y'].forEach(c => assert(map[0].includes(c + ': x.' + c), c));
+  assert(!/\bw1: x\.w1\b/.test(map[0]), 'map 仍取 w1（應已切換）');
+});
+
+t('美股股票表含 YTD（chg_ytd）——顯示名與全站統一', () => {
+  const m = us.match(/usStockTable',\s*\{[^}]*cols:\s*\[[^\]]*\]/);
+  assert(m, '找不到 usStockTable');
+  assert(m[0].includes("'chg_ytd'"), '美股表缺 chg_ytd');
+  assert(us.includes('chg_ytd: r.chg_ytd ?? null'), 'row 映射缺 chg_ytd');
+});
+
+t('美股 ETF 表不加 chg_ytd（us-etfs.json 無此欄，顯示全空無意義）', () => {
+  const m = us.match(/usEtfTable',\s*\{[^}]*cols:\s*\[[^\]]*\]/);
+  assert(m, '找不到 usEtfTable');
+  assert(!m[0].includes("'chg_ytd'"), 'ETF 表不應有 chg_ytd');
+});
+
+t('compare.html 的 w1（ETF 持股變動欄）完全未受影響', () => {
+  // compare.html 的 w1 是持股比較的「期初權重」（h1[c].w → w1），與漲跌幅無關
+  assert(compare.includes('w1: h1[c].w, w2: h2[c].w'), 'compare.html w1 語意（期初持股權重）');
+  assert(compare.includes('x.w1.toFixed(2)'), 'compare.html w1 顯示（權重對比）');
+  // 本次前端欄位切換不得觸碰 compare.html
+  assert(!compare.includes('chg_120d'), 'compare.html 不應被加入交易日漲跌欄');
+});
+
+t('漲跌家族口徑註解無「日曆天」過時說明殘留（1Y/3Y=250/750 交易日）', () => {
+  // Phase 2 起 1Y/3Y 已切交易日口徑——頁面/COLUMNS 註解不得再寫「1Y/3Y 為日曆天」
+  for (const [name, src] of [['industry.html', industry], ['mklab-core.js', core]]) {
+    assert(!/1Y\/3Y[^\n]*日曆天/.test(src), name + ' 殘留「1Y/3Y 為日曆天」過時註解');
+    assert(!/1Y\s*=\s*365/.test(src), name + ' 殘留「1Y=365」過時說明');
+  }
+  assert(/1Y=250、3Y=750/.test(core), 'COLUMNS 註解應含「1Y=250、3Y=750」交易日說明');
+  assert(/1Y=250、3Y=750 筆有效收盤/.test(industry), 'industry 註解應含「1Y=250、3Y=750 筆有效收盤」');
+});
+
 const fail = results.filter(r => r[0] === 'FAIL');
 results.forEach(r => console.log(r[0], r[1]));
 console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
