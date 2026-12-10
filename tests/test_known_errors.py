@@ -2220,8 +2220,10 @@ def _expect_eligible(_sym):
     if _s.get('price_asof') != _asof_real:
         return False
     _rows = _series_real.get(_sym) or []
-    _last = max((_r[0] for _r in _rows), default=None)
-    return _last == _asof_real
+    # load_series 會合併 YYYYMMDD（history）與 YYYY-MM-DD（kline）兩種日期格式；
+    # 不可用字串 max 比較混合格式，否則同一天的 20261208 會被誤判不等於 2026-12-08。
+    _last_date, _last_close = cp.latest_valid_close(_rows)
+    return _last_date == cp._parse_date(_asof_real)
 
 _leak, _wrong = [], []
 for _ind in _inddoc['industry']:
