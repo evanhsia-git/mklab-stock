@@ -107,6 +107,20 @@ python scripts/mklab_db_quality.py --mode user --data-dir /path/to/your/json/db 
 - User Mode 完全唯讀（不寫狀態檔）；Agent Mode 的去重狀態檔寫在 scripts 同層（可用 `--state-file` 指定）
 - 大型檔案 >64MB 僅驗 JSON 邊界（明示 UNVERIFIED）；K-line↔prices 為抽樣比對（非全量）
 
+### Schema 契約對照表（Phase 1 契約治理後現況，2026-12-10）
+
+| 資料集 | 路徑 | 對應 Schema | 驗證入口 | 狀態 |
+|---|---|---|---|---|
+| 股票/ETF 主檔 | `data/stocks.json` | `data/schema/master.schema.json` | `mklab_db_quality.check_schemas`＋qa_gate 7 欄存在性檢查 | **PASS**（1,461 筆 0 錯；型別把關＝price 等 5 欄 number|null） |
+| ETF B 尾產出 | `data/tw-etf-b.json`、`data/tw-etf-data-status.json` | `data/schema/tw-etf-b.schema.json` | `build_tw_etf_b.py safe_publish`（八步，驗證失敗中止發布） | **PASS**（CI 實證） |
+| 月報價/日線大檔 | `data/prices/`、`data/kline/` | `data/schema/price.schema.json` | ETL 端執行（大檔 >15MB 邊界模式） | PASS（邊界模式） |
+| manifest | `data/manifest.json` | `data/schema/manifest.schema.json` | `append_prices.py check_manifest` | provisional |
+| ETF metadata | `data/etf-meta.json` | **無專屬 Schema**（NO_SCHEMA） | 無 | **SKIPPED**——`etf.schema.json` 為 holdings 快照設計、與任何現有資料集均未對齊（Phase 3 另案） |
+| ETF 費率 | `data/tw-etf-fees.json` | **無專屬 Schema**（NO_SCHEMA） | 無（費率把關由 `tests/test_etf_fee_rules.py` 承擔） | **SKIPPED**——原誤配 tw-etf-b.schema 已移除 |
+| 美股資料 | `data/us/*.json` | 無 Schema | 無 | 無契約（低優先待辦） |
+
+> 其他 Schema 檔（`fundamental.schema.json`、`valuation.schema.json`、`etf.schema.json`）目前**無生產消費者**——為 Phase 3B 設計稿，尚未與實際資料集對齊，不得接入 CI 阻擋鏈（治理計畫見 `docs/plans/SCHEMA_CONTRACT_ALIGNMENT_PLAN.md`）。
+
 ## Telegram 通知（選配）
 
 GitHub Actions 原生通知，零第三方套件、零修改既有 workflow：

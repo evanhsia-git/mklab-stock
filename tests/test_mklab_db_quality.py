@@ -49,9 +49,9 @@ class Base(unittest.TestCase):
         return p
 
     def stocks(self, syms=("2330",), etfs=("0050",)):
-        rows = [{"sym": s, "is_etf": False, "price": 10, "price_asof": "2026-12-05",
+        rows = [{"sym": s, "name": f"測試{s}", "is_etf": False, "price": 10, "price_asof": "2026-12-05",
                  "trading_status": "active", "source": "TWSE"} for s in syms]
-        rows += [{"sym": s, "is_etf": True, "price": 50, "price_asof": "2026-12-05",
+        rows += [{"sym": s, "name": f"測試ETF{s}", "is_etf": True, "price": 50, "price_asof": "2026-12-05",
                   "trading_status": "active", "source": "TWSE"} for s in etfs]
         return {"meta": {"as_of": "2026-12-05", "count": len(rows)}, "stocks": rows}
 
@@ -244,17 +244,24 @@ class DataRulesIntegration(unittest.TestCase):
 
 
 class SchemaIntegration(unittest.TestCase):
-    """P2-3-B：schema_validator 重用——既有漂移標 UNVERIFIED（只記錄）。"""
+    """P2-3-B：schema_validator 重用——Phase 1 契約對齊後（PR #103 計畫）
+    stocks.json ↔ master.schema 0 錯 PASS；etf-meta／tw-etf-fees 錯配已移除，
+    明確標 NO_SCHEMA（SKIPPED——不得美化為 PASS）。"""
 
-    def test_schemas_unverified_drift_not_error(self):
+    def test_schemas_aligned_pass_and_no_schema_marked(self):
         q.DATA = "/root/mklab-stock/data"
         cache = {p: json.load(open(os.path.join(q.DATA, p), encoding="utf-8"))
-                 for p in ("stocks.json", "etf-meta.json", "tw-etf-fees.json")}
+                 for p in ("stocks.json",)}
         msgs = q.check_schemas(cache)
-        self.assertFalse(msgs["ERROR"], "既有漂移不得誤報 ERROR")
-        joined = " ".join(msgs["UNVERIFIED"])
-        self.assertIn("master.schema.json", joined)
-        self.assertIn("1460", joined, "master.schema 1460 錯必須如實記錄")
+        self.assertFalse(msgs["ERROR"], "對齊後不得誤報 ERROR")
+        self.assertTrue(any("stocks.json" in m and "0 錯" in m for m in msgs["PASS"]),
+                        f"對齊後 stocks.json 應 0 錯 PASS（實得 {msgs['PASS']}）")
+        self.assertFalse(msgs["UNVERIFIED"],
+                         f"三組漂移應歸零，不得殘留 UNVERIFIED（實得 {msgs['UNVERIFIED']}）")
+        joined = " ".join(msgs["SKIPPED"])
+        self.assertIn("etf-meta.json", joined)
+        self.assertIn("tw-etf-fees.json", joined)
+        self.assertIn("NO_SCHEMA", joined, "無契約資料集必須明確標 NO_SCHEMA（不得靜默）")
         self.assertTrue(any("prices" in m for m in msgs["SKIPPED"]), msgs["SKIPPED"])
 
     def test_validator_readonly(self):
