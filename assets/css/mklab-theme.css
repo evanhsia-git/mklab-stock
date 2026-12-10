@@ -150,4 +150,3 @@ a.fab-btn:hover, a.fab-btn:active, a.fab-btn:focus, a.fab-btn:visited{
 /* 數字欄位等寬排版（避免表格數值寬度跳動） */
 .kv .v{ font-variant-numeric: tabular-nums; }
 .table-wrap td, .table-wrap th{ font-variant-numeric: tabular-nums; }
-.table-wrap td.num, .table-wrap th.num{ font-variant-numeric: tabular-nums; }
