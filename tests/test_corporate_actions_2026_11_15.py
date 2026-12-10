@@ -453,10 +453,18 @@ class TestOfficialRegistryEvents(unittest.TestCase):
         rows = [(str(r[0]).replace("-", ""), r[1], r[2], r[3], r[4]) for r in doc["rows"]]
         self.assertEqual(rows[-1][0], "20261208")
         self.assertEqual(rows[-1][4], 24.96)
+        # daily-update 會先執行公司行為還原，再跑此回歸測試；因此工作目錄中的
+        # K 線可能已是還原價。測試必須同時驗證「原始序列可還原」與「已還原序列冪等」，
+        # 不可把 workflow 的正確前置處理誤判成失敗。
+        expected_before = round(214.75 / 8, 4)
+        already_adjusted = abs(rows[-2][4] - expected_before) < 0.0001
         adjusted, applied = ca.adjust_rows("0053", rows, actions)
-        self.assertEqual(len(applied), 1)
-        self.assertEqual(applied[0]["event_date"], "2026-12-08")
-        self.assertEqual(round(adjusted[-2][4], 4), round(214.75 / 8, 4))
+        if already_adjusted:
+            self.assertEqual(applied, [])  # 已還原，不得重複套用
+        else:
+            self.assertEqual(len(applied), 1)
+            self.assertEqual(applied[0]["event_date"], "2026-12-08")
+        self.assertAlmostEqual(adjusted[-2][4], expected_before, places=4)
         self.assertEqual(adjusted[-1][4], 24.96)
         self.assertLess(abs(adjusted[-1][4] / adjusted[-2][4] - 1), 0.10)
 
