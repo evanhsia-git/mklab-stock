@@ -98,11 +98,11 @@ class ContractsTests(unittest.TestCase):
     def test_09_orphan_nav_is_isolated_and_diagnosable(self):
         """母體外 NAV 不污染正式 funds，但必須保留診斷；正式集合合約仍通過。"""
         nav = json.loads(json.dumps(self.old_nav))
-        nav["navs"]["99999Z"] = {"nav": 10.0, "record_date": "2026-12-10"}
+        nav["navs"]["ORPHAN_TEST_99999Z"] = {"nav": 10.0, "record_date": "2026-12-10"}
         status = B.build_status(self.old_stocks, nav, self.old_h,
                                 self.gaps, meta_doc=self.old_meta)
-        self.assertNotIn("99999Z", status["funds"])
-        self.assertIn("99999Z", (status.get("orphan_sources") or {}).get("syms", []))
+        self.assertNotIn("ORPHAN_TEST_99999Z", status["funds"])
+        self.assertIn("ORPHAN_TEST_99999Z", (status.get("orphan_sources") or {}).get("syms", []))
         failures = B.qa_contract_failures(self.meta, status, self.old_meta,
                                           nav, self.old_h, self.ssot)
         self.assertEqual(failures, [], "母體外 NAV 應隔離，不應污染正式母體合約")
