@@ -1738,7 +1738,7 @@ for _name, _kind in (("test_etf_meta_2026_11_15", "unittest"),
             _u.defaultTestLoader.loadTestsFromModule(_m9))
         _ok9 = _r9.wasSuccessful()
         _n9 = _r9.testsRun
-        _d9 = f"通過 {_n9 - len(_r9.failures) - len(_r9.errors)}/{_n9}"
+        _d9 = f"通過 {_n9 - len(_r9.failures) - len(_r9.errors)}/{_n9}" + (f"；FAIL: {_r9.failures[0][0]}: {_r9.failures[0][1].strip().splitlines()[-1]}" if _r9.failures else "") + (f"；ERROR: {_r9.errors[0][0]}: {_r9.errors[0][1].strip().splitlines()[-1]}" if _r9.errors else "")
     else:
         _p9 = subprocess.run([sys.executable, _fp], capture_output=True, text=True,
                              cwd=ROOT, timeout=240)
