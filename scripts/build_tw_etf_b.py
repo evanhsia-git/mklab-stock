@@ -11,8 +11,9 @@
   --draft-dir DIR   產出草稿 JSON 到指定目錄（不寫入 data/）
   --write-data      正式寫入 data/（僅正式遷移階段使用，本階段禁止）
 
-費率契約唯一來源＝skills/data/etf_fee_rules.FEE_RULES（與 fetch_etf_meta 同源）；
-無規則的標的費率 method=unknown/值=null（不遷入 MoneyDJ 參考值，不猜測填補）。
+費率權威來源＝data/tw-etf-fees.json（SSOT）；etf_fee_rules.FEE_RULES 僅作 fallback；
+分類/官方/補充欄位依 sym 合併至 TW 靜態 metadata；無來源的欄位保留 null，
+不將 MoneyDJ 參考值升格為權威、不猜測填補。
 """
 import argparse
 import datetime as dt
@@ -638,7 +639,7 @@ def main():
     for e in (err_meta + err_status)[:5]:
         print("  schema-err:", str(e)[:160])
     print(f"品質評級分布: {grades}")
-    print(f"新舊差異摘要: 舊識別欄位逐欄直搬；費率以 FEE_RULES 契約為權威；MoneyDJ 參考值不遷入（決策見報告）")
+    print(f"新舊差異摘要: 舊識別欄位逐欄直搬；費率以 tw-etf-fees.json SSOT 為權威、FEE_RULES fallback；分類/官方/補充資料按 sym 合併；MoneyDJ 不升格為權威")
 
     if args.draft_dir:
         os.makedirs(args.draft_dir, exist_ok=True)
