@@ -79,6 +79,23 @@ def _etf_market_maturity(stocks, etf_listing, today=None, latest_closes=None):
     return states
 
 
+def _active_snapshot_universes(stocks):
+    """回傳應納入快照分母的個股/ETF；停牌標的不得形成每日缺口。"""
+    active = [s for s in stocks if s.get("trading_status") != "suspended"]
+    return (
+        {s.get("sym") for s in active if s.get("security_type") != "etf" and s.get("sym")},
+        {s.get("sym") for s in active if s.get("security_type") == "etf" and s.get("sym")},
+    )
+
+
+def _etf_fee_symbols(fee_doc):
+    """ETF 費率資料存在性以 tw-etf-fees.json SSOT 為準，不再讀取舊 MoneyDJ 對照 CSV。"""
+    funds = (fee_doc or {}).get("funds") or {}
+    if not isinstance(funds, dict):
+        return set()
+    return {sym for sym, row in funds.items() if isinstance(sym, str) and sym and isinstance(row, dict)}
+
+
 def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
                              stock_universe, etf_universe, unknown_market, sym_meta):
     """逐日計算個股/ETF/未知市場覆蓋率；各市場分母獨立，未知市場自首次出現日起納入。"""
@@ -159,8 +176,7 @@ def audit(mode="full"):
     # 歷史下市/停牌母體無法完整重建 → 覆蓋率最高標 PARTIALLY_VERIFIED，不得標 VERIFIED。
     stocks = (_load("stocks.json") or {}).get("stocks", [])  # 1b 先行使用（K 線段亦複用）
     sym_meta = {s.get("sym"): s for s in stocks}
-    stock_universe = {k for k, v in sym_meta.items() if v.get("security_type") != "etf"}
-    etf_universe = {k for k, v in sym_meta.items() if v.get("security_type") == "etf"}
+    stock_universe, etf_universe = _active_snapshot_universes(stocks)
     twse_ld = {k: (v or {}).get("listing_date") for k, v in listing.items() if isinstance(v, dict)}
     etf_ld = {e.get("sym"): e.get("listing_date")
               for e in (_load("etf-meta.json") or {}).get("etfs", []) if e.get("listing_date")}
@@ -173,7 +189,8 @@ def audit(mode="full"):
         snap_ids[d_iso] = {r.get("stock_id") for r in rows}
         snap_close[d_iso] = {r.get("stock_id"): r.get("close") for r in rows}
     universe_seen = set().union(*snap_ids.values()) if snap_ids else set()
-    unknown_market = universe_seen - set(twse_ld) - set(etf_ld)
+    suspended_symbols = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
+    unknown_market = universe_seen - set(twse_ld) - set(etf_ld) - suspended_symbols
     # 個股與 ETF 使用獨立分母；UNKNOWN_MARKET 只從首次在快照出現日起納入。
     stats, incomplete, exp_stk, exp_etf, unknown_first_seen = _snapshot_symbol_coverage(
         snap_dates, snap_ids, twse_ld, etf_ld, stock_universe, etf_universe, unknown_market, sym_meta)
@@ -339,12 +356,8 @@ def audit(mode="full"):
     etf_set = {s.get("sym") for s in stocks if s.get("security_type") == "etf"}
     H = (_load("etf-holdings.json") or {}).get("holdings", {})
     nav = (_load("etf-nav.json") or {}).get("navs", {})
-    fees = set()
-    try:
-        with open(os.path.join(DATA, "etf-fees.csv"), encoding="utf-8-sig") as f:
-            fees = {r.get("sym") for r in csv.DictReader(f) if r.get("sym")}
-    except OSError:
-        pass
+    # 費率資料集存在性以已定案的 SSOT 為準；MoneyDJ CSV 僅供歷史比對，不可作為正式母體。
+    fees = _etf_fee_symbols(_load("tw-etf-fees.json"))
     meta_set = {e.get("sym") for e in etf_meta.get("etfs", [])}
     # 共用 data_rules 成熟度契約，避免「預上市／新掛牌尚無行情」被當成 NAV/持股故障。
     # 使用台北日期；listing_date 優先 stocks.json，缺值時回退官方 etf-meta。
