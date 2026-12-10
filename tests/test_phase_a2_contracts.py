@@ -95,15 +95,17 @@ class ContractsTests(unittest.TestCase):
         f = B.qa_contract_failures(self.meta, s, self.old_meta, self.old_nav, self.old_h, self.ssot)
         self.assertTrue(any("TW_B_SET_CONSISTENCY" in x for x in f))
 
-    def test_09_orphan_nav_is_rejected(self):
+    def test_09_orphan_nav_is_isolated_and_diagnosable(self):
+        """母體外 NAV 不污染正式 funds，但必須保留診斷；正式集合合約仍通過。"""
         nav = json.loads(json.dumps(self.old_nav))
         nav["navs"]["99999Z"] = {"nav": 10.0, "record_date": "2026-12-10"}
         status = B.build_status(self.old_stocks, nav, self.old_h,
                                 self.gaps, meta_doc=self.old_meta)
+        self.assertNotIn("99999Z", status["funds"])
+        self.assertIn("99999Z", (status.get("orphan_sources") or {}).get("syms", []))
         failures = B.qa_contract_failures(self.meta, status, self.old_meta,
                                           nav, self.old_h, self.ssot)
-        self.assertTrue(any("TW_B_SET_CONSISTENCY" in x for x in failures),
-                        "母體外 NAV 不得被測試 fixture 靜默接受")
+        self.assertEqual(failures, [], "母體外 NAV 應隔離，不應污染正式母體合約")
 
 
 class SafePublishTests(unittest.TestCase):
