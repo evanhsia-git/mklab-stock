@@ -56,7 +56,7 @@ class ContractsTests(unittest.TestCase):
         # ③ 母體集合不變（TW_B_SET_CONSISTENCY 不會被污染炸掉）
         self.assertEqual(set(st["funds"]), set(m["funds"]))
         # ④ contracts 對含孤兒 NAV 的輸入應全過（正式 status 未被污染）
-        f = B.qa_contract_failures(m, st, self.old_meta, self.old_nav, self.old_h, self.ssot)
+        f = B.qa_contract_failures(m, st, self.old_meta, nav_doc, self.old_h, self.ssot)
         self.assertEqual(f, [])
 
     def test_01_clean_docs_pass_all_contracts(self):
