@@ -111,6 +111,16 @@ t('compare.html 的 w1（ETF 持股變動欄）完全未受影響', () => {
   assert(!compare.includes('chg_120d'), 'compare.html 不應被加入交易日漲跌欄');
 });
 
+t('漲跌家族口徑註解無「日曆天」過時說明殘留（1Y/3Y=250/750 交易日）', () => {
+  // Phase 2 起 1Y/3Y 已切交易日口徑——頁面/COLUMNS 註解不得再寫「1Y/3Y 為日曆天」
+  for (const [name, src] of [['industry.html', industry], ['mklab-core.js', core]]) {
+    assert(!/1Y\/3Y[^\n]*日曆天/.test(src), name + ' 殘留「1Y/3Y 為日曆天」過時註解');
+    assert(!/1Y\s*=\s*365/.test(src), name + ' 殘留「1Y=365」過時說明');
+  }
+  assert(/1Y=250、3Y=750/.test(core), 'COLUMNS 註解應含「1Y=250、3Y=750」交易日說明');
+  assert(/1Y=250、3Y=750 筆有效收盤/.test(industry), 'industry 註解應含「1Y=250、3Y=750 筆有效收盤」');
+});
+
 const fail = results.filter(r => r[0] === 'FAIL');
 results.forEach(r => console.log(r[0], r[1]));
 console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
