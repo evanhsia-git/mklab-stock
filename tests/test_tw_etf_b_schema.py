@@ -239,7 +239,7 @@ class TwEtfBSchemaTests(unittest.TestCase):
         # 官方資料採 nested 欄位保存，不覆蓋原識別欄位；缺官方記錄維持 null。
         self.assertEqual(funds["00400A"]["official"]["fund_type"],
                          self.official_doc["etfs"]["00400A"]["fund_type"])
-        self.assertIsNone(funds["00635U"]["official"])
+        self.assertIsNone(funds["00421A"]["official"])  # 新上市、官方資料檔尚未涵蓋
 
         # 補充清單 8 檔均已在 373 母體內，只合併 provenance，不重複增加基金。
         supplement = {e["sym"]: e for e in self.supplement_doc["etfs"]}
