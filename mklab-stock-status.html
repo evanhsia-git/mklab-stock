@@ -350,7 +350,7 @@
   });
  }
  let refreshTimer=null;
- function scheduleAutoRefresh(){if(refreshTimer)clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>load(true),CACHE_TTL);}
+ function scheduleAutoRefresh(savedAt=Date.now()){if(refreshTimer)clearTimeout(refreshTimer);const remaining=Math.max(0,CACHE_TTL-(Date.now()-savedAt));refreshTimer=setTimeout(()=>load(true),remaining);}
  async function load(force=false){
   const refreshButton=$('refresh');refreshButton.disabled=true;
   $('healthTitle').textContent=force?'正在手動重新讀取…':'正在檢查本機快取…';$('healthDot').className='dot';
@@ -411,7 +411,7 @@
   $('healthText').textContent=(detail?detail+' · ':'')+timeText+' · '+mode+' · 僅讀取公開資料，未執行任何寫入操作。';
   $('downloadStatus').textContent='成功載入的資料集可下載；尚未接通的項目會維持停用。';
   refreshButton.disabled=false;
-  scheduleAutoRefresh();
+  scheduleAutoRefresh(cacheFresh&&!force?cache.savedAt:Date.now());
  }
  $('refresh').addEventListener('click',()=>load(true).catch(e=>{$('healthTitle').textContent='重新讀取失敗';$('healthText').textContent=e.message;$('healthDot').className='dot bad';$('refresh').disabled=false;}));
  load(false).catch(e=>{$('healthTitle').textContent='面板初始化失敗';$('healthText').textContent=e.message;$('healthDot').className='dot bad';$('refresh').disabled=false;});
