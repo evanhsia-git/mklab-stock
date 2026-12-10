@@ -15,7 +15,7 @@
 | Batch 2B | US SEC EDGAR | EA、KVUE、WBD | P2 | 確認 SEC 公司識別、請求 UA、節流及資料可用性，恢復可重現的免費 fundamentals 來源 |
 | Batch 3 | Global Indices 來源改善 | ^TWIIE、^TWIIF、^HSTECH、^HSCEI、^TPX | P2 | 確認指數定義並評估官方免費來源，必要時正式記錄 SOURCE_UNAVAILABLE |
 
-以上是先前缺口盤點的起始名單，不代表最新 main 仍有相同缺口數量。PR #100 尚在處理中；Batch 0/1 結案後必須用最新 main 與最新資料重新盤點，逐項確認仍存在、已自然補齊或已不適用的項目。
+以上是先前缺口盤點的起始名單，不代表最新 main 仍有相同缺口數量。PR #100（Batch 0+1）已於 2026-12-10 合併（merge commit `2f80a452a`）；執行前必須以最新 main 與最新資料重新盤點，逐項確認仍存在、已自然補齊或已不適用的項目。
 
 ## 2. Batch 2A — TW K-line 缺口證據核對
 
@@ -53,7 +53,7 @@
 
 1. 重新確認 EA、KVUE、WBD 的正式公司名稱、SEC CIK 與資料涵蓋期間；以 SEC 官方公司資料交叉核對，不以 ticker 猜 CIK。
 2. 檢查既有 SEC EDGAR 擷取程式、年度 fundamentals 檔案、錯誤紀錄與現有排程，先定位先前阻塞原因。
-3. 檢查 SEC 要求的 User-Agent 聯絡資訊與請求節流。現有阻塞包含 UA 聯絡 email 尚未完成設定；需先取得使用者核准的專案聯絡地址。
+3. 檢查 SEC 要求的 User-Agent 聯絡資訊與請求節流。UA 已設定且管線可正常執行（`fetch_sec_edgar.py`：`UA = "Ivan Admin evan.hsia@gmail.com"`，2026-12-10 成功抓取 527 家公司）；EA、KVUE、WBD 缺席原因尚未確認，後續應調查 SEC CIK 映射及抓取清單涵蓋，不應再歸因於 UA 未設定。
 4. 評估能否沿用現有 GitHub Actions secrets/variables 或既有設定注入方式；不得把私人 email、token 或其他憑證硬編碼進 repository。
 5. 以低頻率、可重試且符合 SEC 政策的方式測試官方 submissions/companyfacts 等可用端點；記錄 HTTP 狀態、限流、欄位可用性與更新日期。
 6. 若 SEC 官方來源仍不可用，保留 SOURCE_UNAVAILABLE/unknown，說明具體阻塞原因，不以空值假裝成功。
@@ -90,6 +90,8 @@
 | ^HSCEI | 恒生指數公司官方資料 | Hang Seng China Enterprises Index 正式定義、歷史資料與免費端點 |
 | ^TPX | JPX／TOPIX 官方資料 | TOPIX 指數定義、官方歷史資料可用性；既有 1306.T 僅能視為代理商品，不可冒稱等同 TOPIX 指數 |
 
+> 既有實測線索（Batch 3 後續驗證事項，非已驗證來源）：TWSE BFIAMU 端點曾實測可取得 ^TWIIE（電子類）／^TWIIF（金融保險類）日資料（欄序＝[名稱, 成交量, 成交金額, 收盤指數, 漲跌%]），但該成果從未落地 main（indices.json 歷史版本兩者均為空值）——執行時先重驗端點與資料品質，不視為已驗證來源。
+
 ### 4-2. 來源評估順序
 
 1. 指數發布機構／交易所官方免費資料或下載頁。
@@ -121,7 +123,7 @@
 
 建議後續執行順序：
 
-1. **前置：PR #100 Batch 0+1 完成合併後**，以最新 main 重跑 full audit，刷新缺口清單；若 #100 尚未合併，不得把舊盤點數字視為最新。
+1. **前置：PR #100 Batch 0+1 已合併（2026-12-10，`2f80a452a`）**——以最新 main 重跑 full audit，刷新缺口清單；不得把舊盤點數字視為最新。
 2. **Batch 2A：00682U 證據核對**。先只做唯讀盤點與 dry-run，確認真缺口才另開實作 PR。
 3. **Batch 2B：SEC EDGAR 可用性恢復**。先處理 CIK/UA/節流與端點測試；取得核准聯絡資訊後再執行正式抓取。可與 2A 分開驗收，避免不同資料源互相阻塞。
 4. **Batch 3：Global Indices**。先完成五個代號定義與官方來源矩陣，再決定是否有值得實作的官方免費來源。
@@ -132,7 +134,6 @@
 遇到以下情況應停止寫入，先回報證據與選項：
 
 - 官方來源無法驗證或資料定義不一致。
-- 需要使用者提供 SEC UA 聯絡 email，但尚未核准。
 - 來源只提供 ETF/代理商品價格，不能代表指數本身。
 - 回補會覆蓋有效舊值或改變歷史序列語義。
 - 需要新增付費 API、第三方 DB、憑證或額外排程。
@@ -153,8 +154,8 @@
 ### Batch 2B — SEC EDGAR
 - [ ] 重新核對 EA、KVUE、WBD 的 SEC CIK。
 - [ ] 檢查既有 EDGAR 程式與年度檔案驗證流程。
-- [ ] 確認 SEC User-Agent 聯絡資訊設定方式。
-- [ ] 等待使用者核准專案聯絡 email。
+- [x] 確認 SEC User-Agent 聯絡資訊設定方式（已設定：名稱＋信箱格式，見 `fetch_sec_edgar.py`）。
+- [ ] 調查 EA、KVUE、WBD 缺席原因（SEC CIK 映射與抓取清單涵蓋，非 UA 阻塞）。
 - [ ] 測試官方端點、節流與 XBRL 欄位可用性。
 - [ ] 依結果另開實作 PR 或保留 SOURCE_UNAVAILABLE。
 
