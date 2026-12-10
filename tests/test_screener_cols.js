@@ -2,21 +2,23 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const html = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-screener.html'), 'utf8');
 const core = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'mklab-core.js'), 'utf8');
+const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const s = html.indexOf('// ===== 顯示欄位勾選器 ====='), e = html.indexOf('  let resTable=null;');
 assert(s > 0 && e > s, '找不到欄位勾選器區塊');
 const results = [];
 const t = (n, f) => { try { f(); results.push(['PASS', n]); } catch (x) { results.push(['FAIL', n + '：' + x.message]); } };
 function load(stored) {
-  const store = stored ? { 'mklab.screener.cols.v1': JSON.stringify(stored) } : {};
+  const store = stored ? { 'mklab.screener.cols.v2': JSON.stringify(stored) } : {};
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } };
   const api = new Function('localStorage', 'document', html.slice(s, e) +
     '\nreturn {visibleCols, colPickPreset: (k)=>{colSel = k===\'all\'?COL_ALL.slice():k===\'none\'?[]:COL_DEFAULT.slice();saveColSel();}, COL_ALL, COL_DEFAULT, setSel:(v)=>{colSel=v;saveColSel();}};')(localStorage, {});
   return { api, store };
 }
-t('預設：代號、名稱固定在前，且含 1/3/6月、1年漲跌幅', () => {
+t('預設：代號、名稱固定在前，且含 5D/20D/60D/120D/180D/YTD/1Y 新規範', () => {
   const v = load().api.visibleCols();
   assert.deepStrictEqual(v.slice(0, 2), ['sym', 'name']);
-  ['chg_1m', 'chg_3m', 'chg_6m', 'chg_1y'].forEach(c => assert(v.includes(c), c));
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y'].forEach(c => assert(v.includes(c), c));
+  ['chg_1m', 'chg_3m', 'chg_6m', 'chg_1y'].forEach(c => assert(!v.includes(c), c + ' 舊期間不應預設顯示'));
 });
 t('連續配息暫不開放：不在預設、不在可選清單，但欄位定義與資料欄位仍保留', () => {
   const { api } = load();
@@ -36,8 +38,8 @@ t('勾選結果會存到 localStorage 並可還原；順序依固定欄序，不
   const { api, store } = load();
   api.setSel(['roe', 'price']);
   assert.deepStrictEqual(api.visibleCols(), ['sym', 'name', 'price', 'roe']);
-  assert.deepStrictEqual(JSON.parse(store['mklab.screener.cols.v1']), ['roe', 'price']);
-  assert.deepStrictEqual(load(JSON.parse(store['mklab.screener.cols.v1'])).api.visibleCols(), ['sym', 'name', 'price', 'roe']);
+  assert.deepStrictEqual(JSON.parse(store['mklab.screener.cols.v2']), ['roe', 'price']);
+  assert.deepStrictEqual(load(JSON.parse(store['mklab.screener.cols.v2'])).api.visibleCols(), ['sym', 'name', 'price', 'roe']);
 });
 t('全不選只剩代號、名稱；全選涵蓋所有可選欄位', () => {
   const { api } = load();
@@ -50,6 +52,7 @@ t('所有可選欄位都在 COLUMNS 登錄（否則 DataTable 會拋錯）', () 
 });
 // ── Phase 4（Ivan）：前端欄位切換一致性（industry 交易日欄／美股 YTD／compare.html w1 保護）──
 const industry = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-industry.html'), 'utf8');
+const screener = html;
 const us = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-us.html'), 'utf8');
 const compare = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-compare.html'), 'utf8');
 
@@ -121,7 +124,27 @@ t('漲跌家族口徑註解無「日曆天」過時說明殘留（1Y/3Y=250/750 
   assert(/1Y=250、3Y=750 筆有效收盤/.test(industry), 'industry 註解應含「1Y=250、3Y=750 筆有效收盤」');
 });
 
+t('Screener rows map all seven unified periods from stocks.json', () => {
+  ['chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg_1y'].forEach(c => assert(screener.includes(c + ':s.' + c), c));
+  assert(screener.includes("const COL_KEY = 'mklab.screener.cols.v2';"), 'Screener 欄位偏好版本需升級，讓舊使用者套用新預設');
+});
+
+t('首頁個股、ETF 三張表統一使用七個期間欄位', () => {
+  const expected = ['chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg1y'];
+  const tables = ['dailyPicks','cap10','etf10'].map(id => {
+    const start = index.indexOf("MKLAB.DataTable('" + id + "'");
+    assert(start >= 0, '找不到首頁表格 ' + id);
+    const colsStart = index.indexOf('cols: [', start);
+    const colsEnd = index.indexOf(']', colsStart);
+    assert(colsStart > start && colsEnd > colsStart, '找不到首頁表格欄位 ' + id);
+    return index.slice(colsStart, colsEnd + 1);
+  });
+  tables.forEach((cols, i) => expected.forEach(c => assert(cols.includes("'" + c + "'"), '首頁表格 ' + i + ' 缺 ' + c)));
+  assert(index.includes('ytd: live.ytd') && index.includes('chg_180d: live.chg_180d'), '首頁 ETF live row map 缺少期間欄位');
+});
+
 const fail = results.filter(r => r[0] === 'FAIL');
 results.forEach(r => console.log(r[0], r[1]));
 console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
 process.exit(fail.length ? 1 : 0);
+

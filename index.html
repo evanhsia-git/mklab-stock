@@ -292,7 +292,7 @@
           .sort((a, b) => b.score - a.score)
           .slice(0, 10);
         if (!dailyPicksTable) {
-          dailyPicksTable = MKLAB.DataTable('dailyPicks', { cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_1y', 'pos52', 'pe', 'pb', 'roe', 'score'], rows: scored, pageSize: 0, defaultSort: 'score', fieldMap: { pos52: 'pos52w_level' } });
+          dailyPicksTable = MKLAB.DataTable('dailyPicks', { cols: ['sym', 'name', 'price', 'chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'pos52', 'pe', 'pb', 'roe', 'score'], rows: scored, pageSize: 0, defaultSort: 'score', fieldMap: { pos52: 'pos52w_level' } });
         } else {
           dailyPicksTable.setRows(scored);
         }
@@ -311,7 +311,7 @@
           .sort((a, b) => (b.market_cap || 0) - (a.market_cap || 0))
           .slice(0, 30);
         if (!cap10Table) {
-          cap10Table = MKLAB.DataTable('cap10', { cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_1y', 'pos52', 'pe', 'pb', 'roe', 'cap'], rows, pageSize: 10, pagerId: 'cap10Pager', defaultSort: 'cap', fieldMap: { cap: 'market_cap', pos52: 'pos52w_level' } });
+          cap10Table = MKLAB.DataTable('cap10', { cols: ['sym', 'name', 'price', 'chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'pos52', 'pe', 'pb', 'roe', 'cap'], rows, pageSize: 10, pagerId: 'cap10Pager', defaultSort: 'cap', fieldMap: { cap: 'market_cap', pos52: 'pos52w_level' } });
         } else {
           cap10Table.setRows(rows);
         }
@@ -335,7 +335,7 @@
       if (countEl) countEl.textContent = `符合：${rows.length} / ${etfAllRows.length} 檔`;
       if (!etf10Table) {
         // 2026-12-02（Ivan 指示）：殖利率% 欄隱藏——來源資料尚未完整且未驗證，準備好再開放
-        etf10Table = MKLAB.DataTable('etf10', { cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_1y', 'pos52', 'net_assets_100m', 'listing_date'], rows, pageSize: 10, pagerId: 'etf10Pager', defaultSort: 'net_assets_100m', fieldMap: { pos52: 'pos52w_level' } });
+        etf10Table = MKLAB.DataTable('etf10', { cols: ['sym', 'name', 'price', 'chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'pos52', 'net_assets_100m', 'listing_date'], rows, pageSize: 10, pagerId: 'etf10Pager', defaultSort: 'net_assets_100m', fieldMap: { pos52: 'pos52w_level' } });
       } else {
         etf10Table.setRows(rows);
       }
@@ -388,7 +388,7 @@
           const live = priceMap[m.sym] || {};
           const y = yieldMap[m.sym] || {};
           return Object.assign({}, m, {
-            price: live.price, chg: live.chg, chg_1m: live.chg_1m, chg_1y: live.chg_1y, pos52w_level: live.pos52w_level,
+            price: live.price, chg: live.chg, chg_5d: live.chg_5d, chg_20d: live.chg_20d, chg_60d: live.chg_60d, chg_120d: live.chg_120d, chg_180d: live.chg_180d, ytd: live.ytd, chg_1y: live.chg_1y, chg_1m: live.chg_1m, pos52w_level: live.pos52w_level,
             div: y.dividend_yield_pct != null ? y.dividend_yield_pct : null,
             categories: catMap[m.sym] || [],
           });

@@ -313,7 +313,7 @@
   function loadScreener(){
     MKLAB.data.stocks().then(d=>{
       if(d && Array.isArray(d) && d.length){
-        current=d.filter(s=>(s.security_type||"stock")==="stock").map(s=>({sym:s.sym,name:s.name,price:s.price,chg:s.chg,pe:s.pe,pb:s.pb,roe:s.roe,roa:s.roa,rsi:s.rsi14,pos52w_level:s.pos52w_level,div_streak_years:s.div_streak_years,div_cash_latest:s.div_cash_latest,ma5:s.ma5,ma10:s.ma10,ma20:s.ma20,ma30:s.ma30,chg_1m:s.chg_1m,chg_3m:s.chg_3m,chg_6m:s.chg_6m,chg_1y:s.chg_1y,chg_2y:s.chg_2y,eps:s.eps,volume:s.volume,rsi14:s.rsi14,k_value:s.kd_k,d_value:s.kd_d,macd_dif:s.macd_dif,macd_dea:s.macd_dea,macd_hist:s.macd_hist,cap:(s.market_cap!=null?(s.market_cap/1e8):0),div:(s.div||0),ind:s.ind,
+        current=d.filter(s=>(s.security_type||"stock")==="stock").map(s=>({sym:s.sym,name:s.name,price:s.price,chg:s.chg,pe:s.pe,pb:s.pb,roe:s.roe,roa:s.roa,rsi:s.rsi14,pos52w_level:s.pos52w_level,div_streak_years:s.div_streak_years,div_cash_latest:s.div_cash_latest,ma5:s.ma5,ma10:s.ma10,ma20:s.ma20,ma30:s.ma30,chg_5d:s.chg_5d,chg_20d:s.chg_20d,chg_60d:s.chg_60d,chg_120d:s.chg_120d,chg_180d:s.chg_180d,ytd:s.ytd,chg_1y:s.chg_1y,chg_1m:s.chg_1m,chg_3m:s.chg_3m,chg_6m:s.chg_6m,chg_2y:s.chg_2y,eps:s.eps,volume:s.volume,rsi14:s.rsi14,k_value:s.kd_k,d_value:s.kd_d,macd_dif:s.macd_dif,macd_dea:s.macd_dea,macd_hist:s.macd_hist,cap:(s.market_cap!=null?(s.market_cap/1e8):0),div:(s.div||0),ind:s.ind,
           rev_ym:null,rev_month:null,rev_yoy:null,rev_ytd_yoy:null,margin_fin:null,margin_sec:null}));
         dataLoaded=true;
         MKLAB.data.json('etf-classified').then(cd=>{ etfClassifiedSyms=(cd&&cd.etfs?cd.etfs:[]).map(x=>x.sym); }).catch(()=>{});
@@ -357,7 +357,7 @@
   // 代號、名稱固定顯示；其餘由使用者勾選，選擇存在瀏覽器 localStorage（只影響這個瀏覽器）。
   const COL_GROUPS = [
     ['基本', [['ind','產業']]],
-    ['價格與報酬', [['price','股價'],['chg','日漲跌%'],['chg_1m','1月漲跌%'],['chg_3m','3月漲跌%'],['chg_6m','6月漲跌%'],['chg_1y','1年漲跌%'],['pos52','52週位階'],['volume','成交量(張)']]],
+    ['價格與報酬', [['price','股價'],['chg','日漲跌%'],['chg_5d','5D'],['chg_20d','20D'],['chg_60d','60D'],['chg_120d','120D'],['chg_180d','180D'],['ytd','YTD'],['chg1y','1Y'],['pos52','52週位階'],['volume','成交量(張)']]],
     ['估值與獲利', [['pe','PE'],['pb','PB'],['eps','EPS(年化)'],['roe','ROE'],['roa','ROA']]],
     ['股利與規模', [['div','殖利率%'],['div_cash','最近現金股利'],['cap','市值(億)']]],
     ['技術面', [['rsi14','RSI(14)'],['ma5','MA5'],['ma10','MA10'],['ma20','MA20'],['ma30','MA30'],['macd_dif','MACD DIF'],['macd_dea','MACD DEA'],['macd_hist','MACD 柱狀'],['k_value','K值'],['d_value','D值']]],
@@ -365,7 +365,7 @@
     // 放在最後一組是刻意的——上面的群組順序被 tests/test_screener_cols.js 用索引斷言，插入中間會讓測試失效。
     ['官方加值', [['rev_yoy','月營收年增%'],['rev_ytd_yoy','累計營收年增%'],['margin_fin','融資餘額(張)'],['margin_sec','融券餘額(張)']]]
   ];
-  const COL_DEFAULT = ['price','chg','chg_1m','chg_3m','chg_6m','chg_1y','pos52','pe','pb','roe','div','div_cash','cap'];
+  const COL_DEFAULT = ['price','chg','chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg1y','pos52','pe','pb','roe','div','div_cash','cap'];
   // 暫不開放：連續配息年數。資料庫的配息歷史年數不完整（div_years_available 不足），顯示會誤導。
   // 欄位定義（COLUMNS.div_streak）與資料欄位（div_streak_years）都保留，資料補齊後把 OPEN_DIV_STREAK 改成 true
   // 並把下面這行的 ['div_streak','連續配息(年)'] 放進「股利與規模」群組即可開放。
@@ -375,7 +375,7 @@
   // 但 history 目前只有約 14 個月，幾乎全是「-」。history 滿 2 年後把 OPEN_CHG_2Y 改成 true 即可開放。
   const OPEN_CHG_2Y = false;
   if (OPEN_CHG_2Y) COL_GROUPS[1][1].splice(6, 0, ['chg_2y','2年漲跌%']);
-  const COL_KEY = 'mklab.screener.cols.v1';
+  const COL_KEY = 'mklab.screener.cols.v2';
   const COL_ALL = COL_GROUPS.flatMap(g=>g[1].map(c=>c[0]));
   let colSel = loadColSel();
   function loadColSel(){
