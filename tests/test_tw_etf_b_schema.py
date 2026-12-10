@@ -150,9 +150,19 @@ class TwEtfBSchemaTests(unittest.TestCase):
         s50 = self.status["funds"]["0050"]["holdings"]
         self.assertEqual(int(s50["n"]), 50)
         self.assertTrue(s50["complete"])  # 元大 PCF 官方完整清單：日期有效＋代碼唯一＋數量一致
-        # 00989A：JPMorgan 63 筆（PR #40 入庫）
+        # 00989A：JPMorgan 官方清單——非 PCF 固定檔數，持股數隨官方異動（PR #40 入庫時 63 筆、
+        # 2026-12-10 起為 61 筆），故不硬編碼某日筆數（方案 B，Ivan 定案），改驗「記錄自洽」：
+        # ① 非空清單（防空資料被誤當完整）；② items_count 與 n 一致（防截斷）；
+        # ③ n_listed 與 n 一致（與上市成份股數相符）；④ 來源標記不漂移；
+        # ⑤ complete 維持保守判定 False——00989A 含美股單字元代碼（如 NYSE:U），CODE 格式
+        #    檢查（為 TWSE 代碼設計，要求 ≥2 字元）判不可識別 → 不可主張官方完整。
+        #    此為資料誠信的保守方向（寧可 False 不誤報完整），美股代碼相容性為後續獨立議題。
         s89 = self.status["funds"]["00989A"]["holdings"]
-        self.assertEqual(int(s89["n"]), 63)
+        self.assertGreater(int(s89["n"]), 0)  # 非空
+        self.assertEqual(int(s89["items_count"]), int(s89["n"]))  # items 記錄與 n 一致（防截斷）
+        self.assertEqual(int(s89["n_listed"]), int(s89["n"]))  # 與上市成份股數一致
+        self.assertTrue(str(s89.get("src", "")).startswith("JPMORGAN"))  # 來源標記
+        self.assertFalse(s89.get("complete"))  # 保守判定：含不可識別代碼不得主張完整
         # 證據化規則逐一驗證
         base = {"items": [{"code": "2330"}, {"code": "0056"}], "asof": "2026-11-24",
                 "n": 2, "n_listed": 2, "src": "YUANTA_PCF"}
