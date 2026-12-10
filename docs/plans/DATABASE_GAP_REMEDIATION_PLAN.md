@@ -93,7 +93,10 @@
 
 - data/gaps.json：generated_at=2026-12-10T19:47:57+08:00、audit_cutoff=2026-12-09、共 344 筆。
 - 目前狀態分布：open 55 筆、pending_verification 286 筆、suspended 3 筆。
-- 上述 344 筆是 gaps.json 的即時登錄母體；本文件原先列出的 60 筆是選定的缺口治理工作清單，兩者範圍不同，不得互相替代。
+- 上述 344 筆是 gaps.json 的最新登錄母體；本文件原先列出的 60 筆是 2026-12-10 15:32 的稽核快照，不是另一批額外問題。
+- 兩次快照間，database_audit.py 的 c43fb8f（2026-12-10 18:41 +08:00）刻意將 TW K-line UNTRADED 候選由彙總/少量登錄改為逐 symbol 登錄，因此 tw-kline 從 1 筆擴展為 286 筆。這是稽核登錄粒度改變，不代表新增 285 個已確認行情錯誤。
+- 最新 286 筆 tw-kline 全部為 pending_verification，其中 285 筆 UNTRADED_CANDIDATE、1 筆 PARTIAL_KLINE_CANDIDATE；涵蓋 7,485 個 missing_date。每筆是候選標的紀錄，日期仍須官方證據逐日核實。
+- 原 60 筆中的 tw-snapshot 1 筆在最新 gaps.json 不再出現；僅憑登錄消失不能直接宣稱已修復，須另查 audit 證據與狀態轉換。
 - open 只代表登錄狀態，不等同已證實的 55 個資料錯誤；仍須按來源證據逐筆確認。
 - 本文件原列 60 筆的分類是：ETF NAV 42、ETF holdings 5、ETF fees 3、TW snapshot 1、TW K-line 1、US EDGAR 3、Global indices 5。該分類作為本計畫工作包基準，執行前仍須重跑 audit 並逐項比對最新 main。
 
@@ -137,7 +140,7 @@
 
 **目標：處理 344 筆登錄母體中尚待證據核實的項目，以及不適合與 P1 混做的來源改善。**
 
-1. **286 筆 pending_verification：** 依 dataset、gap_type、來源與上市成熟度分組；先抽樣驗證分類規則，再批次核對。不得將 286 筆直接視為真錯誤，也不得直接全數重抓。
+1. **286 筆 TW K-line 候選登錄：** 這是 c43fb8f 將 UNTRADED 逐 symbol 登錄後的結果（285 筆 UNTRADED_CANDIDATE、1 筆 PARTIAL_KLINE_CANDIDATE；共 7,485 個候選日期），不是 286 個已確認錯誤。依 close_null／snapshot_absent、標的與日期分組，先抽樣驗證分類規則，再按官方月表核實；不得直接全數重抓或自動升級狀態。
 2. **K-line 候選：** 區分 close_null 與 snapshot_absent，依官方 MI_INDEX 月表逐日核實；沒有官方證據維持 candidate/unknown。
 3. **SEC EDGAR：** 以既有 fetch_sec_edgar.py 為基礎檢查 CIK 映射、抓取清單與年度資料驗證，不新增平行 fundamentals SSOT 或排程。
 4. **Global indices：** 先完成正式定義與官方來源矩陣；代理商品不得冒充指數本身。
