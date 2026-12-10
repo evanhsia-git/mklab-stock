@@ -41,6 +41,31 @@
 
 
 <div class="card">
+  <h2>🐞 除錯記憶（踩過的坑，改程式前先看這）</h2>
+  <h3>資料來源端</h3>
+  <ul>
+    <li><b>TWSE ETFortune <code>etfExcel</code>：HTTP 200 ≠ 內容完整</b>。帶 range 篩選參數的 URL 實測回 248 檔（<b>漏 0050</b>），無參數版 250 檔才完整（2026-11-23 已改無參數版）。防護雙保險：<code>fetch_etf_meta.py</code> 的核心 ETF 驟降 guard（缺 0050/006208/009816 或檔數-10% 視同抓取失敗走備援）＋ <code>test_known_errors</code> 的核心 ETF 存在性檢查。</li>
+    <li><b>11-22 P0 教訓</b>：抓取成功但內容缺大戶 → 連鎖（分類檔掉 0050 → stocks.json 降級 unverified → CI 紅燈）。任何「官方清單類」資料都應有核心項目存在性檢查。</li>
+    <li><b>排程閘門曾是盲區</b>：<code>ci_qa_gate.sh</code> 原只跑 <code>qa_gate.py</code>，<code>test_known_errors.py</code>（P0-1 分類一致性等 150+ 項）只在 push 後才跑 → 壞資料先上線、事後諸葛。2026-11-23 起排程 job 閘門已同級（兩者都跑）。</li>
+    <li><b>基準日 vs 公告日</b>（取錯會把不同持股日的快照併成同日）：群益 <code>date2</code>（date1=公告日）、國泰 <code>preDateC</code>、台新 <code>NAV_DATE</code>（PUB_DATE=公告日）、玉山/安聯 <code>CNavDt</code>（CPcfdate=公告日）、野村 <code>CNavDtStr</code>、聯博 basket <code>asOfDate</code>。全文：skill <code>taiwan-etf-holdings/references/issuer-sources.md</code> 附錄 A。</li>
+    <li><b>bot 挑戰偵測</b>：野村等投信以 <b>HTTP 200 回驗證圖</b>（非 JSON）→ 用 PNG/JPEG/GIF magic bytes 辨識，否則誤報「程式壞掉」。</li>
+    <li><b>.NET 日期 <code>/Date(ms)/</code> 必須 +8 時區</b>解，否則少一天。</li>
+    <li><b>雙層 JSON</b>：中信 ETFHoldingWeight、第一金 WebAPI（<code>{"d":"&lt;JSON 字串&gt;"}</code>）都要 <code>json.loads</code> 兩次。</li>
+    <li><b>pandas 3.0</b>：<code>astype(str)</code> 保留 NaN 為 float 字串——逐格轉換，別整欄轉。</li>
+    <li><b>SystemExit 陷阱</b>：腳本用 <code>sys.exit()</code> 處理缺依賴時，呼叫端 <code>except ImportError</code> 捕不到（SystemExit 不繼承它）→ 要 <code>except (ImportError, SystemExit)</code>。</li>
+    <li><b>TWSE MIS 反向 API</b>（<code>mis.twse.com.tw/stock/data/all_etf.txt</code>）需 <code>Referer: …/etf_nav.jsp</code>；單請求全市場淨值/折溢價，只給最新一筆 → 每日累積。</li>
+    <li><b>資料來源連線與 Parser 必須分開診斷</b>：2026-12-04 VPS 可正常連線 JPMorgan Excel（00989A 已知 2026-11-30 資料 HTTP 200）；00989A／00401A 的已確認失敗是 Parser 未處理「4.41%」權重字串及工作表標題 row 0 日期，不可再標記為 IP 封鎖。兆豐 403 與 TAIFEX Swagger UI 殼是不同來源的獨立問題。</li>
+    <li><b>HTML 解析（投信 PCF 頁）</b>：凱基有<b>兩份相同持股表</b>只取第一份＋欄位必 strip（漏了掉近半持股）；永豐留 <b>36 個空表格模板</b>只掃第一、二表頭之間；第一金代號藏在<b>渲染後表格的 td</b>（非「股票代號：XXX」字面量）；兆豐 WebForms 要把 <b>hidden 欄位整包原封帶回</b>；台新只掃「股數」表頭之後（期貨表在前）。</li>
+    <li><b>聯博</b>：只取 <code>holdings-section-equity</code> 分段（期貨權重可達 16%）；ISIN 可自行合成＝TW000＋代號＋Luhn 檢查碼。</li>
+  </ul>
+  <h3>演算法端</h3>
+  <ul>
+    <li><b>申贖分離（scale 校正）</b>：ETF 被申購/贖回時全部持股等比例增減——那是資金流不是換股。scale＝共同持股股數比值的<b>真中位數</b>（偶數取左右平均；取右側會漏判，上游歷史真踩過）；雙門檻：校正後股數 ≥5% <b>且</b> 權重 ≥0.1pp；common&lt;3 或 scale 超界 [0.2,5] → <code>quality=insufficient_scale</code>，校正欄位歸 null 寧缺勿假。</li>
+    <li><b>缺股數不假造</b>：無股數的來源退回純權重比對，UI 必須明示「無法分離申購贖回」。</li>
+  </ul>
+</div>
+
+<div class="card">
   <h2>⚠️ 開發注意事件（架構與約定）</h2>
   <ul>
     <li><b>CI 結構</b>：每個排程班只跑一個 job（分時 cron，避免互搶）——「一班只有一個 job、其餘 skipped」是設計不是漏跑。閘門：<code>scripts/ci_qa_gate.sh</code>（qa_gate.py＋test_known_errors.py），錯誤即中止不推送。</li>
