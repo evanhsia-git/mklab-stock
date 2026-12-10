@@ -52,9 +52,15 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           PAGES_OUTPUT_DIR: ${{ runner.temp }}/pages-site
         run: python scripts/build_pages.py
-      - uses: actions/upload-pages-artifact@v4
+      - name: Upload Pages artifact (unique per run attempt)
+        uses: actions/upload-pages-artifact@v4
         with:
+          # Re-running a job creates another artifact in the same workflow run.
+          # Include run_attempt so deploy-pages selects exactly this attempt's artifact.
+          name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
