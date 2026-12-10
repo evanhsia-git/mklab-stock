@@ -45,7 +45,13 @@ class TwEtfBSchemaTests(unittest.TestCase):
         cls.nav_doc = _j(os.path.join(ROOT, "data", "etf-nav.json"))
         cls.hold_doc = _j(os.path.join(ROOT, "data", "etf-holdings.json"))
         cls.gaps_doc = _j(os.path.join(ROOT, "data", "gaps.json"))
-        cls.meta, cls.unmapped = build_meta(cls.meta_doc, _load_fee_ssot())
+        cls.classified_doc = _j(os.path.join(ROOT, "data", "etf-classified.json"))
+        cls.official_doc = _j(os.path.join(ROOT, "data", "etf-official.json"))
+        cls.supplement_doc = _j(os.path.join(ROOT, "data", "etf-supplement.json"))
+        cls.meta, cls.unmapped = build_meta(
+            cls.meta_doc, _load_fee_ssot(), cls.classified_doc,
+            cls.official_doc, cls.supplement_doc,
+        )
         cls.status = build_status(cls.stocks_doc, cls.nav_doc, cls.hold_doc, cls.gaps_doc, meta_doc=cls.meta_doc)
 
     # 1. 正常資料
@@ -214,6 +220,34 @@ class TwEtfBSchemaTests(unittest.TestCase):
             self.assertTrue(self.status["funds"][sym]["gaps"], f"{sym} 評級 C 但無 gaps 依據")
         self.assertIn("0050", [s for s, f in self.status["funds"].items()
                                if f["quality_grade"] in ("A", "B")])
+
+    # 12. TW 靜態資料整合：分類、官方欄位與補充來源依 sym 合併，不擴張 ETF 母體
+    def test_12_static_metadata_enrichment_is_lossless(self):
+        funds = self.meta["funds"]
+        self.assertEqual(len(funds), 373)
+        self.assertEqual(sum(1 for f in funds.values() if f["classification"] is not None), 373)
+        self.assertEqual(sum(1 for f in funds.values() if f["official"] is not None), 252)
+        self.assertEqual(sum(1 for f in funds.values() if f["supplement"] is not None), 8)
+
+        # 分類多標籤與理由必須逐檔對應原始分類輸出。
+        classified = {e["sym"]: e for e in self.classified_doc["etfs"]}
+        for sym, fund in funds.items():
+            self.assertEqual(fund["classification"]["categories"], classified[sym]["categories"], sym)
+            self.assertEqual(fund["classification"]["category_reasons"],
+                             classified[sym]["category_reasons"], sym)
+
+        # 官方資料採 nested 欄位保存，不覆蓋原識別欄位；缺官方記錄維持 null。
+        self.assertEqual(funds["00400A"]["official"]["fund_type"],
+                         self.official_doc["etfs"]["00400A"]["fund_type"])
+        self.assertIsNone(funds["00635U"]["official"])
+
+        # 補充清單 8 檔均已在 373 母體內，只合併 provenance，不重複增加基金。
+        supplement = {e["sym"]: e for e in self.supplement_doc["etfs"]}
+        self.assertEqual(funds["00415A"]["supplement"]["source"], supplement["00415A"]["source"])
+        self.assertEqual(set(funds) & set(supplement), set(supplement))
+        self.assertEqual(len(self.official_doc["etfs"]), 283)
+        self.assertEqual(len(set(self.official_doc["etfs"]) - set(funds)), 31)
+        self.assertEqual(_v(self.meta, META_DEF), [])
 
 
 if __name__ == "__main__":
