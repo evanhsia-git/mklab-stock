@@ -2239,9 +2239,21 @@ for _ind in _inddoc['industry']:
             (_leak if _actual else _wrong).append((_ind['nm'], _sym))
 check("PR73 排除規則與資料事實一致：2431/6655/1725 依當下行情狀態判定（不硬編碼檔名排除）",
       not _leak and not _wrong, f"漏網 {_leak}｜誤排 {_wrong}")
-check("PR73 2431 過期行情實況：kline 落後 as_of → 仍必須排除",
-      ("2431" in _elig_real) == _expect_eligible("2431") and not _expect_eligible("2431") or _expect_eligible("2431"),
-      f"當下 kline 狀態={max((_r[0] for _r in (_series_real.get('2431') or [])), default=None)} as_of={_asof_real}")
+_2431_members = [s for s in _ret if s.get("sym") == "2431"]
+_2431_expected = _expect_eligible("2431", _2431_members)
+_2431_actual = any(
+    "2431" in _cymod.industry_eligible_members(
+        [s for s in _ret if s.get("ind") == _ind["nm"]],
+        _series_real,
+        _asof_real,
+    )
+    for _ind in _inddoc["industry"]
+)
+check("PR73 2431 行情資格：實際納入狀態與最新有效收盤/價格/as_of 規則一致",
+      bool(_2431_members) and _2431_actual == _2431_expected,
+      f"actual={_2431_actual} expected={_2431_expected} "
+      f"kline_latest_valid={cp.latest_valid_close(_series_real.get('2431') or [])[0]} "
+      f"as_of={_asof_real}")
 
 # 單一來源（Ivan Phase 2 修正要求）：CHG_TD_PERIODS 由 TRADING_DAY_PERIODS 產生，不重複維護數字
 check("PR73 單一來源：CHG_TD_PERIODS 由 compute_periods.TRADING_DAY_PERIODS 產生（無硬編碼筆數）",
