@@ -2213,22 +2213,27 @@ check("PR73 樣本上限：全產業 n_5d ≤ cnt（不超過成分股總數）"
 #   price 無效（None/0/負/NaN）或 price_asof 落後 as_of 或 K 緿最新日 != as_of → 必須排除；
 #   price 有效且三者一致 → 允許納入（納入本身由 n_* 一致性檢查把關）。
 # 2431＝停牌過期實況（kline 最新 12-02 落後多日）→ 當下必須排除。
-def _expect_eligible(_sym):
-    _s = next((s for s in stocks_doc['stocks'] if s.get('sym') == _sym), None)
-    if not _s or not _cimod.cp.is_valid_price(_s.get('price')):
-        return False
-    if _s.get('price_asof') != _asof_real:
-        return False
+def _expect_eligible(_sym, _members):
+    # 以實際傳入產業成分列判斷（避免另查 stocks_doc 的首筆資料與 members 不一致），
+    # 並使用最新「有效」收盤日；尾端無效 K 線不得冒充當日行情。
+    _asof_date = cp._parse_date(_asof_real)
     _rows = _series_real.get(_sym) or []
-    _last = max((_r[0] for _r in _rows), default=None)
-    return _last == _asof_real
+    _last_valid_date, _last_valid_close = cp.latest_valid_close(_rows)
+    if _asof_date is None or _last_valid_date != _asof_date:
+        return False
+    return any(
+        _m.get("sym") == _sym
+        and cp.is_valid_price(_m.get("price"))
+        and _m.get("price_asof") == _asof_real
+        for _m in _members
+    )
 
 _leak, _wrong = [], []
 for _ind in _inddoc['industry']:
     _members = [s for s in _ret if s.get('ind') == _ind['nm']]
     _elig_real = set(_cymod.industry_eligible_members(_members, _series_real, _asof_real))
     for _sym in ("2431", "6655", "1725"):
-        _expect = _expect_eligible(_sym)
+        _expect = _expect_eligible(_sym, _members)
         _actual = _sym in _elig_real
         if _expect != _actual:
             (_leak if _actual else _wrong).append((_ind['nm'], _sym))

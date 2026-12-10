@@ -451,14 +451,25 @@ class TestOfficialRegistryEvents(unittest.TestCase):
         path = os.path.join(ROOT, "data", "kline", "0053.json")
         doc = json.load(open(path, encoding="utf-8"))
         rows = [(str(r[0]).replace("-", ""), r[1], r[2], r[3], r[4]) for r in doc["rows"]]
-        self.assertEqual(rows[-1][0], "20261208")
-        self.assertEqual(rows[-1][4], 24.96)
+        # 不綁死最新行情日期/收盤價：daily-update 可能在同一交易日稍後補入新 K 線。
+        # 驗證事件日前最後一筆與復牌日起第一筆，確保只還原事件前資料。
+        cut = action["resume_date"].replace("-", "")
+        pre_indices = [i for i, row in enumerate(rows) if row[0] < cut]
+        post_indices = [i for i, row in enumerate(rows) if row[0] >= cut]
+        self.assertTrue(pre_indices, "缺少分割前 K 線")
+        self.assertTrue(post_indices, "缺少復牌日（含）之後 K 線")
+        first_post = post_indices[0]
+        self.assertEqual(rows[first_post][0], cut, "復牌日應有正式 K 線")
+        self.assertGreater(rows[first_post][4], 0)
+
         adjusted, applied = ca.adjust_rows("0053", rows, actions)
         self.assertEqual(len(applied), 1)
-        self.assertEqual(applied[0]["event_date"], "2026-12-08")
-        self.assertEqual(round(adjusted[-2][4], 4), round(214.75 / 8, 4))
-        self.assertEqual(adjusted[-1][4], 24.96)
-        self.assertLess(abs(adjusted[-1][4] / adjusted[-2][4] - 1), 0.10)
+        self.assertEqual(applied[0]["event_date"], action["resume_date"])
+        last_pre = pre_indices[-1]
+        self.assertEqual(round(adjusted[last_pre][4], 4),
+                         round(rows[last_pre][4] / action["ratio"], 4))
+        self.assertEqual(adjusted[first_post], rows[first_post])
+        self.assertLess(abs(adjusted[first_post][4] / adjusted[last_pre][4] - 1), 0.10)
 
     def test_2431_reduction_is_official_but_remains_pending_until_real_resume(self):
         actions = ca.load_actions(root=ROOT)
