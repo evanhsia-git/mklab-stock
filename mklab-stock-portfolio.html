@@ -11,35 +11,8 @@
 <link rel="stylesheet" href="assets/css/layout.css">
 <link rel="stylesheet" href="assets/css/component.css">
 <link rel="stylesheet" href="assets/css/mobile.css">
-<style>
-  .pf-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 16px; }
-  .pf-form input { padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100px; }
-  .pf-donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .pf-legend { font-size: 12px; }
-  .pf-legend div { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
-  .pf-legend span.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: var(--dot-fill, var(--accent)); }
-  /* 四維評分條 */
-  .sc-dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0; }
-  .sc-dim { border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-  .sc-dim .lbl { font-size: 12px; color: var(--muted); }
-  .sc-dim .val { font-size: 20px; font-weight: 700; }
-  .sc-bar { height: 6px; border-radius: 3px; background: var(--bg); margin-top: 6px; overflow: hidden; }
-  .sc-bar i { display: block; height: 100%; border-radius: 3px; }
-  .sc-rating { font-size: 22px; font-weight: 800; }
-  .sc-upgrade { font-size: 13px; margin-top: 8px; }
-  .pf-actions { margin: 14px 0; display: flex; gap: 10px; flex-wrap: wrap; }
-  /* 列印／PDF：白底、隱藏導航與輸入元件、卡片不跨頁 */
-  @media print {
-    body { background: #fff !important; color: #000 !important; }
-    .sticky-header, .drawer, .drawer-mask, .freshness, .pf-form, .pf-actions,
-    .no-print, .row-input, .seg, .del, #addTip { display: none !important; }
-    .card, .table-wrap { box-shadow: none !important; border: 1px solid #bbb !important; break-inside: avoid; }
-    .section-title { break-after: avoid; }
-    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
-</style>
 </head>
-<body>
+<body class="page-portfolio">
 <header class="sticky-header" role="banner">
     <div id="utilbar" class="utilbar">
     <a class="brand" id="brand" href="index.html" aria-label="回首頁"></a>

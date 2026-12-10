@@ -11,38 +11,8 @@
 <link rel="stylesheet" href="assets/css/layout.css">
 <link rel="stylesheet" href="assets/css/component.css">
 <link rel="stylesheet" href="assets/css/mobile.css">
-<style>
-  .src-card{margin:0 0 16px}
-  .src-card h2{font-size:18px;margin:0 0 10px}
-  .src-card h3{font-size:15px;margin:14px 0 6px;color:var(--fg)}
-  .src-tag{font-size:12px;border-radius:20px;padding:2px 8px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
-  .src-tag.json{color:var(--up);border-color:var(--up)}
-  .src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0 4px}
-  .src-item{border:1px solid var(--border);border-radius:var(--radius);padding:12px}
-  .src-item h3{margin:0 0 6px;font-size:15px}
-  .src-item p{margin:0 0 4px}
-  .src-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--border);
-    color:var(--fg);padding:12px;border-radius:var(--radius);overflow:auto;margin:8px 0}
-  .src-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .src-links a{padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);text-decoration:none}
-  .src-note{border-left:3px solid var(--warn);padding-left:10px}
-  /* 2026-11-23：長網址／說明文字撐破表格寬度（手機尤甚——mobile.css 把 .table-wrap 改 overflow:visible）
-     → 儲存格內強制換行（white-space:normal 壓過主題對 code 的 nowrap；nowrap 會讓 overflow-wrap 失效），
-       換行後仍超寬的極端表格在小螢幕由容器橫向滾動承接，不再撐破版面 */
-  main table td, main table th,
-  main table td code, main table td a,
-  .src-card p, .src-note, .src-item small{ overflow-wrap:anywhere; word-break:break-word; white-space:normal; }
-  @media (max-width: 960px){ .table-wrap{ overflow-x:auto; } }
-</style>
-<style>
-.ap-applied{color:#2e7d32;font-weight:600}
-.ap-imported{color:#8a6d00;font-weight:600}
-.ap-notapplied{color:#9aa0a6}
-.ap-empty{color:#c62828;font-weight:600}
-.ap-applied small,.ap-imported small,.ap-notapplied small,.ap-empty small{color:inherit;opacity:.72;font-weight:400}
-</style>
 </head>
-<body>
+<body class="page-sources">
 <header class="sticky-header" role="banner">
   <div id="utilbar" class="utilbar">
     <a class="brand" id="brand" href="index.html" aria-label="回首頁"></a>
