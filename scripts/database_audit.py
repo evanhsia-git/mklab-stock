@@ -79,15 +79,6 @@ def _etf_market_maturity(stocks, etf_listing, today=None, latest_closes=None):
     return states
 
 
-def _active_snapshot_universes(stocks):
-    """回傳應納入快照分母的個股/ETF；停牌標的不得形成每日缺口。"""
-    active = [s for s in stocks if s.get("trading_status") != "suspended"]
-    return (
-        {s.get("sym") for s in active if s.get("security_type") != "etf" and s.get("sym")},
-        {s.get("sym") for s in active if s.get("security_type") == "etf" and s.get("sym")},
-    )
-
-
 def _etf_fee_symbols(fee_doc):
     """ETF 費率資料存在性以 tw-etf-fees.json SSOT 為準，不再讀取舊 MoneyDJ 對照 CSV。"""
     funds = (fee_doc or {}).get("funds") or {}
@@ -111,7 +102,15 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
         ids = snap_ids.get(day) or set()
         exp_stk.update({k for k, ld in twse_ld.items() if ld and day >= ld} & stock_universe)
         exp_etf.update({k for k, ld in etf_ld.items() if ld and day >= ld} & etf_universe)
-        exp_unknown = {s for s, first in unknown_first_seen.items() if first and day >= first}
+        # stocks.json 只代表目前交易狀態：只在最新快照日排除目前停牌標的，
+        # 不得把目前停牌狀態回溯套用到歷史日期，避免低估歷史應有母體。
+        current_suspended = ({s for s, meta in sym_meta.items()
+                              if meta.get("trading_status") == "suspended"}
+                             if day == snap_dates[-1] else set())
+        exp_stk.difference_update(current_suspended)
+        exp_etf.difference_update(current_suspended)
+        exp_unknown = {s for s, first in unknown_first_seen.items()
+                       if first and day >= first and s not in current_suspended}
         expected_all = exp_stk | exp_etf | exp_unknown
         p_stk = _pct(len(exp_stk & ids), len(exp_stk))
         p_etf = _pct(len(exp_etf & ids), len(exp_etf))
@@ -176,7 +175,8 @@ def audit(mode="full"):
     # 歷史下市/停牌母體無法完整重建 → 覆蓋率最高標 PARTIALLY_VERIFIED，不得標 VERIFIED。
     stocks = (_load("stocks.json") or {}).get("stocks", [])  # 1b 先行使用（K 線段亦複用）
     sym_meta = {s.get("sym"): s for s in stocks}
-    stock_universe, etf_universe = _active_snapshot_universes(stocks)
+    stock_universe = {k for k, v in sym_meta.items() if v.get("security_type") != "etf"}
+    etf_universe = {k for k, v in sym_meta.items() if v.get("security_type") == "etf"}
     twse_ld = {k: (v or {}).get("listing_date") for k, v in listing.items() if isinstance(v, dict)}
     etf_ld = {e.get("sym"): e.get("listing_date")
               for e in (_load("etf-meta.json") or {}).get("etfs", []) if e.get("listing_date")}
@@ -189,8 +189,7 @@ def audit(mode="full"):
         snap_ids[d_iso] = {r.get("stock_id") for r in rows}
         snap_close[d_iso] = {r.get("stock_id"): r.get("close") for r in rows}
     universe_seen = set().union(*snap_ids.values()) if snap_ids else set()
-    suspended_symbols = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
-    unknown_market = universe_seen - set(twse_ld) - set(etf_ld) - suspended_symbols
+    unknown_market = universe_seen - set(twse_ld) - set(etf_ld)
     # 個股與 ETF 使用獨立分母；UNKNOWN_MARKET 只從首次在快照出現日起納入。
     stats, incomplete, exp_stk, exp_etf, unknown_first_seen = _snapshot_symbol_coverage(
         snap_dates, snap_ids, twse_ld, etf_ld, stock_universe, etf_universe, unknown_market, sym_meta)
