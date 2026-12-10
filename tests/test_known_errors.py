@@ -2213,32 +2213,47 @@ check("PR73 樣本上限：全產業 n_5d ≤ cnt（不超過成分股總數）"
 #   price 無效（None/0/負/NaN）或 price_asof 落後 as_of 或 K 緿最新日 != as_of → 必須排除；
 #   price 有效且三者一致 → 允許納入（納入本身由 n_* 一致性檢查把關）。
 # 2431＝停牌過期實況（kline 最新 12-02 落後多日）→ 當下必須排除。
-def _expect_eligible(_sym):
-    _s = next((s for s in stocks_doc['stocks'] if s.get('sym') == _sym), None)
-    if not _s or not _cimod.cp.is_valid_price(_s.get('price')):
-        return False
-    if _s.get('price_asof') != _asof_real:
-        return False
+def _expect_eligible(_sym, _members):
+    # 以實際傳入產業成分列判斷（避免另查 stocks_doc 的首筆資料與 members 不一致），
+    # 並使用最新「有效」收盤日；尾端無效 K 線不得冒充當日行情。
+    _asof_date = cp._parse_date(_asof_real)
     _rows = _series_real.get(_sym) or []
-    # load_series 會合併 YYYYMMDD（history）與 YYYY-MM-DD（kline）兩種日期格式；
-    # 不可用字串 max 比較混合格式，否則同一天的 20261208 會被誤判不等於 2026-12-08。
-    _last_date, _last_close = cp.latest_valid_close(_rows)
-    return _last_date == cp._parse_date(_asof_real)
+    _last_valid_date, _last_valid_close = cp.latest_valid_close(_rows)
+    if _asof_date is None or _last_valid_date != _asof_date:
+        return False
+    return any(
+        _m.get("sym") == _sym
+        and cp.is_valid_price(_m.get("price"))
+        and _m.get("price_asof") == _asof_real
+        for _m in _members
+    )
 
 _leak, _wrong = [], []
 for _ind in _inddoc['industry']:
     _members = [s for s in _ret if s.get('ind') == _ind['nm']]
     _elig_real = set(_cymod.industry_eligible_members(_members, _series_real, _asof_real))
     for _sym in ("2431", "6655", "1725"):
-        _expect = _expect_eligible(_sym)
+        _expect = _expect_eligible(_sym, _members)
         _actual = _sym in _elig_real
         if _expect != _actual:
             (_leak if _actual else _wrong).append((_ind['nm'], _sym))
 check("PR73 排除規則與資料事實一致：2431/6655/1725 依當下行情狀態判定（不硬編碼檔名排除）",
       not _leak and not _wrong, f"漏網 {_leak}｜誤排 {_wrong}")
-check("PR73 2431 過期行情實況：kline 落後 as_of → 仍必須排除",
-      ("2431" in _elig_real) == _expect_eligible("2431") and not _expect_eligible("2431") or _expect_eligible("2431"),
-      f"當下 kline 狀態={max((_r[0] for _r in (_series_real.get('2431') or [])), default=None)} as_of={_asof_real}")
+_2431_members = [s for s in _ret if s.get("sym") == "2431"]
+_2431_expected = _expect_eligible("2431", _2431_members)
+_2431_actual = any(
+    "2431" in _cymod.industry_eligible_members(
+        [s for s in _ret if s.get("ind") == _ind["nm"]],
+        _series_real,
+        _asof_real,
+    )
+    for _ind in _inddoc["industry"]
+)
+check("PR73 2431 行情資格：實際納入狀態與最新有效收盤/價格/as_of 規則一致",
+      bool(_2431_members) and _2431_actual == _2431_expected,
+      f"actual={_2431_actual} expected={_2431_expected} "
+      f"kline_latest_valid={cp.latest_valid_close(_series_real.get('2431') or [])[0]} "
+      f"as_of={_asof_real}")
 
 # 單一來源（Ivan Phase 2 修正要求）：CHG_TD_PERIODS 由 TRADING_DAY_PERIODS 產生，不重複維護數字
 check("PR73 單一來源：CHG_TD_PERIODS 由 compute_periods.TRADING_DAY_PERIODS 產生（無硬編碼筆數）",
