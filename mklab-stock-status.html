@@ -38,7 +38,7 @@
 <main class="wrap">
 <header class="top">
  <div><div class="status-brand">MKLAB-STOCK / OPERATIONS</div><h1 class="title">資料庫管理中心</h1><div class="sub">Database Control Center · Read-only</div></div>
- <div class="actions"><a class="btn" href="index.html">回到網站</a><button class="btn" id="refresh">重新讀取</button></div>
+ <div class="actions"><a class="btn" href="index.html">回到網站</a><button class="btn" id="refresh" type="button">手動重新讀取</button></div>
 </header>
 <div class="status" role="status"><span class="dot" id="healthDot"></span><div><b id="healthTitle">正在檢查資料庫…</b><div class="sub" id="healthText">讀取正式資料來源，不會修改或觸發更新工作。</div></div></div>
 <section id="repoStats" style="margin:0 0 22px">
@@ -108,7 +108,7 @@
 </section>
 <section>
  <div class="section-head"><h2>資料讀取方式</h2><p>唯讀呈現</p></div>
- <div class="notice">面板在頁面開啟或按下「重新讀取」時，直接讀取已發布的正式 JSON；瀏覽器只負責呈現資料，不觸發 Actions、資料更新或修復工作。沿用既有正式 JSON 作為資料來源，不新增 dashboard-status.json 或平行 SSOT。</div>
+ <div class="notice">首次開啟會讀取已發布的正式 JSON，並在本機 IndexedDB 暫存一小時；一小時內再次開啟直接使用快取，逾時自動更新。也可隨時按「手動重新讀取」立即取得最新狀態。瀏覽器只讀取資料，不觸發 Actions、資料更新或修復工作；快取不會回寫 GitHub 或正式資料。</div>
 </section>
 <section id="adminGate">
  <div class="section-head"><h2>管理員下載中心</h2><p>輸入管理員密碼後顯示八種資料下載</p></div>
@@ -170,11 +170,14 @@
   $('etfCustodyCoverage').textContent=p(cu);$('etfCustodyDetail').textContent=cu+' / '+denom+' 檔保管費有官方核實';
   $('etfFeeVerified').textContent=p(both);$('etfFeeDetail').textContent=both+' / '+denom+' 檔兩項費率均已核實';drawBars('coverageBars',[{label:'歷史行情',value:e?.avg_etf_coverage_pct},{label:'持股資料',value:hold?.coverage_pct},{label:'ETF NAV',value:nav?.coverage_pct}]);drawBars('feeBars',[{label:'經理費核實',value:denom?mg/denom*100:null},{label:'保管費核實',value:denom?cu/denom*100:null},{label:'雙項均核實',value:denom?both/denom*100:null}]);
  }
- async function loadRepositoryStats(){
+ async function loadRepositoryStats(force=false,cachedTree=null){
   try{
-   const r=await fetch('https://api.github.com/repos/evanhsia-git/mklab-stock/git/trees/main?recursive=1',{cache:'no-store'});
-   if(!r.ok)throw new Error('GitHub API HTTP '+r.status);
-   const d=await r.json();if(!Array.isArray(d.tree))throw new Error('Git tree 格式錯誤');
+   let d=cachedTree;
+   if(!d){
+    const r=await fetch('https://api.github.com/repos/evanhsia-git/mklab-stock/git/trees/main?recursive=1',{cache:'default'});
+    if(!r.ok)throw new Error('GitHub API HTTP '+r.status);
+    d=await r.json();if(!Array.isArray(d.tree))throw new Error('Git tree 格式錯誤');
+   }
    const files=d.tree.filter(x=>x.type==='blob'),total=files.reduce((n,x)=>n+(x.size||0),0),data=files.filter(x=>x.path.startsWith('data/')),dataBytes=data.reduce((n,x)=>n+(x.size||0),0),py=files.filter(x=>x.path.endsWith('.py'));
    const fmtMB=n=>(n/1048576).toFixed(2)+' MB';
    $('repoSize').textContent=fmtMB(total);$('dataSize').textContent='data/ 目錄：'+fmtMB(dataBytes);
@@ -204,7 +207,8 @@
     row.querySelector('span')?.append(box);
    });
    $('repoStatsAsOf').textContent='GitHub main 最新檔案樹 · '+new Date().toLocaleString('zh-TW');
-  }catch(e){$('repoSize').textContent='暫不可讀取';$('dataSize').textContent='GitHub 檔案樹 API：'+e.message;$('repoFiles').textContent='—';$('pythonFiles').textContent='—';}
+   return d;
+  }catch(e){$('repoSize').textContent='暫不可讀取';$('dataSize').textContent='GitHub 檔案樹 API：'+e.message;$('repoFiles').textContent='—';$('pythonFiles').textContent='—';return null;}
  }
  function renderCoverage(doc){
   const list=rows(doc,'coverage');
@@ -317,22 +321,100 @@
   }catch(_){sessionStorage.removeItem(ADMIN_SESSION_KEY);}
  }
  restoreAdminSession();
- async function load(){
-  $('healthTitle').textContent='正在讀取資料來源…';$('healthDot').className='dot';
-  const specs=[['twStocks','stocks.json','stocks'],['twEtfs','etf-meta.json','etfs'],['usStocks','us/us-stocks.json','stocks'],['usEtfs','us/us-etfs.json','etfs']];
-  const results=await Promise.allSettled([get('stocks.json'),get('etf-meta.json'),get('us/us-stocks.json'),get('us/us-etfs.json'),get('coverage.json'),get('gaps.json'),get('fetch-log.json'),get('tw-etf-fees.json'),get('etf-holdings.json')]);
-  const keys=['twStocks','twEtfs','usStocks','usEtfs','coverage','gaps','fetchLog','etfFees','etfHoldings'];
-  results.forEach((r,i)=>{if(r.status==='fulfilled')state[keys[i]+'Doc']=r.value;else state[keys[i]+'Error']=r.reason.message;});
-for(let i=0;i<4;i++){const k=specs[i][0],doc=state[k+'Doc'];if(doc){let data=rows(doc,specs[i][2]);if(k==='twStocks'){state.twStocksRawDoc=doc;data=data.filter(r=>r.security_type!=='etf'&&r.is_etf!==true);state.twStocksDoc={meta:{...doc.meta,count:data.length,export_scope:'個股（排除 ETF）'},stocks:data};}else if(k==='usStocks'){state.usStocksDoc={meta:{...doc.meta,count:data.length,export_scope:'美股個股'},stocks:data};}state[k]=data;setMetric(['twStocks','twEtfs','usStocks','usEtfs'][i],['twStocksDate','twEtfsDate','usStocksDate','usEtfsDate'][i],data,doc);document.querySelector('[data-download="'+k+'"]').disabled=false;document.querySelector('[data-download="'+k+'Json"]').disabled=false;}else{$( ['twStocks','twEtfs','usStocks','usEtfs'][i]).textContent='N/A';$( ['twStocksDate','twEtfsDate','usStocksDate','usEtfsDate'][i]).textContent='尚未載入：'+(state[k+'Error']||'');}}
-  if(state.twStocksRawDoc){MKLAB.applyFreshness?.(state.twStocksRawDoc);renderFieldCompleteness(state.twStocksRawDoc);}else{MKLAB.setFreshness?.(null);$('fieldCompletenessGrid').innerHTML='<div class="empty">stocks.json 載入失敗，無法計算欄位完整率</div>';}
-  if(state.twEtfsDoc){const c=state.twEtfsDoc.meta?.counts||{};$('twEtfsMarket').innerHTML='TWSE 上市：<b>'+fmt(c.TWSE)+'</b> 檔<br>TPEx 上櫃：<b>'+fmt(c.TPEx)+'</b> 檔';}
-  if(state.coverageDoc)renderCoverage(state.coverageDoc);else $('coverageList').innerHTML='<div class="empty">coverage.json 載入失敗</div>';if(state.coverageDoc)renderEtfCoverage(state.coverageDoc,state.etfFeesDoc,state.etfHoldingsDoc);
-  if(state.fetchLogDoc)renderUpdates(state.fetchLogDoc);else $('updateList').innerHTML='<div class="empty">fetch-log.json 載入失敗</div>';await loadRepositoryStats();
-  if(state.gapsDoc)renderGaps(state.gapsDoc);else $('gapRows').innerHTML='<tr><td colspan="5">gaps.json 載入失敗</td></tr>';
-  const failed=results.filter(x=>x.status==='rejected').length;const us=state.fetchLogDoc?.update_state||{};const issues=Object.entries(us).filter(([,v])=>['stale','failed','error'].includes(String(v.status||'').toLowerCase()));const hard=issues.filter(([,v])=>['failed','error'].includes(String(v.status||'').toLowerCase()));const stale=issues.filter(([,v])=>String(v.status||'').toLowerCase()==='stale');$('healthDot').className='dot '+(failed||hard.length?'bad':issues.length?'warn':'good');$('healthTitle').textContent=failed?'部分資料來源讀取失敗（'+failed+' 項）':hard.length?'有 '+hard.length+' 項更新工作執行失敗':stale.length?'資料來源已讀取；有 '+stale.length+' 項工作資料待確認':'資料來源讀取完成';const detail=issues.map(([k,v])=>k+'：'+(v.stale_reason||v.status)).join('；');$('healthText').textContent=(detail?detail+' · ':'')+'檢查時間：'+new Date().toLocaleString('zh-TW')+' · 僅讀取公開資料，未執行任何寫入操作。';
-  $('downloadStatus').textContent='成功載入的資料集可下載；尚未接通的項目會維持停用。';
+ const CACHE_DB='mklab-status-cache',CACHE_STORE='snapshots',CACHE_KEY='dashboard-v1',CACHE_TTL=60*60*1000;
+ function openDashboardCache(){
+  return new Promise((resolve,reject)=>{
+   if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return;}
+   const req=indexedDB.open(CACHE_DB,1);
+   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(CACHE_STORE))req.result.createObjectStore(CACHE_STORE);};
+   req.onsuccess=()=>resolve(req.result);
+   req.onerror=()=>reject(req.error||new Error('快取資料庫開啟失敗'));
+  });
  }
- $('refresh').addEventListener('click',load);load().catch(e=>{$('healthTitle').textContent='面板初始化失敗';$('healthText').textContent=e.message;$('healthDot').className='dot bad';});
+ async function cacheGet(key){
+  const db=await openDashboardCache();
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction(CACHE_STORE,'readonly'),req=tx.objectStore(CACHE_STORE).get(key);
+   req.onsuccess=()=>resolve(req.result||null);
+   req.onerror=()=>reject(req.error||new Error('讀取快取失敗'));
+   tx.oncomplete=()=>db.close();tx.onerror=()=>{db.close();reject(tx.error);};
+  });
+ }
+ async function cachePut(key,value){
+  const db=await openDashboardCache();
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction(CACHE_STORE,'readwrite');
+   tx.objectStore(CACHE_STORE).put(value,key);
+   tx.oncomplete=()=>{db.close();resolve();};
+   tx.onerror=()=>{db.close();reject(tx.error||new Error('寫入快取失敗'));};
+  });
+ }
+ let refreshTimer=null;
+ function scheduleAutoRefresh(){if(refreshTimer)clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>load(true),CACHE_TTL);}
+ async function load(force=false){
+  const refreshButton=$('refresh');refreshButton.disabled=true;
+  $('healthTitle').textContent=force?'正在手動重新讀取…':'正在檢查本機快取…';$('healthDot').className='dot';
+  const specs=[['twStocks','stocks.json','stocks'],['twEtfs','etf-meta.json','etfs'],['usStocks','us/us-stocks.json','stocks'],['usEtfs','us/us-etfs.json','etfs']];
+  const keys=['twStocks','twEtfs','usStocks','usEtfs','coverage','gaps','fetchLog','etfFees','etfHoldings'];
+  const paths=['stocks.json','etf-meta.json','us/us-stocks.json','us/us-etfs.json','coverage.json','gaps.json','fetch-log.json','tw-etf-fees.json','etf-holdings.json'];
+  let cache=null;try{cache=await cacheGet(CACHE_KEY);}catch(_){}
+  const cacheFresh=!!(cache&&cache.savedAt&&Date.now()-cache.savedAt<CACHE_TTL&&cache.data);
+  let results=[],networkFailures=0,readAt=cache?.savedAt||null,mode='',repoTree=cache?.repoTree||null;
+  if(!force&&cacheFresh){
+   results=keys.map(k=>cache.data[k]?({status:'fulfilled',value:cache.data[k]}):({status:'rejected',reason:new Error('快取中沒有此資料')}));
+   mode='使用一小時內的本機快取';
+  }else{
+   const fetched=await Promise.allSettled(paths.map(get));
+   networkFailures=fetched.filter(x=>x.status==='rejected').length;
+   const data={...(cache?.data||{})};
+   fetched.forEach((r,i)=>{if(r.status==='fulfilled')data[keys[i]]=r.value;});
+   results=keys.map((k,i)=>data[k]?({status:'fulfilled',value:data[k]}):({status:'rejected',reason:fetched[i].reason||new Error('尚無可用快取')}));
+   repoTree=await loadRepositoryStats(true,null);
+   if(networkFailures===0){
+    readAt=Date.now();mode=force?'手動更新完成':'一小時快取逾期，已自動更新';
+    try{await cachePut(CACHE_KEY,{savedAt:readAt,data,repoTree});}catch(_){mode+='（本機快取無法儲存）';}
+   }else{
+    readAt=cache?.savedAt||null;mode='部分來源更新失敗'+(cache?.data?'，已保留上次成功快取':'，目前無完整快取');
+    if(repoTree)try{await cachePut(CACHE_KEY,{savedAt:cache?.savedAt||Date.now(),data,repoTree});}catch(_){}
+   }
+  }
+  if(cacheFresh&&!force)repoTree=await loadRepositoryStats(false,repoTree);
+  results.forEach((r,i)=>{if(r.status==='fulfilled')state[keys[i]+'Doc']=r.value;else state[keys[i]+'Error']=r.reason?.message||'讀取失敗';});
+  for(let i=0;i<4;i++){
+   const k=specs[i][0],doc=state[k+'Doc'];
+   if(doc){
+    let data=rows(doc,specs[i][2]);
+    if(k==='twStocks'){state.twStocksRawDoc=doc;data=data.filter(r=>r.security_type!=='etf'&&r.is_etf!==true);state.twStocksDoc={meta:{...doc.meta,count:data.length,export_scope:'個股（排除 ETF）'},stocks:data};}
+    else if(k==='usStocks'){state.usStocksDoc={meta:{...doc.meta,count:data.length,export_scope:'美股個股'},stocks:data};}
+    state[k]=data;setMetric(k,['twStocksDate','twEtfsDate','usStocksDate','usEtfsDate'][i],data,doc);
+    document.querySelector('[data-download="'+k+'"]').disabled=false;document.querySelector('[data-download="'+k+'Json"]').disabled=false;
+   }else{
+    $(k).textContent='N/A';$(['twStocksDate','twEtfsDate','usStocksDate','usEtfsDate'][i]).textContent='尚未載入：'+(state[k+'Error']||'');
+   }
+  }
+  if(state.twStocksRawDoc){MKLAB.applyFreshness?.(state.twStocksRawDoc);renderFieldCompleteness(state.twStocksRawDoc);}
+  else{MKLAB.setFreshness?.(null);$('fieldCompletenessGrid').innerHTML='<div class="empty">stocks.json 載入失敗，無法計算欄位完整率</div>';}
+  if(state.twEtfsDoc){const c=state.twEtfsDoc.meta?.counts||{};$('twEtfsMarket').innerHTML='TWSE 上市：<b>'+fmt(c.TWSE)+'</b> 檔<br>TPEx 上櫃：<b>'+fmt(c.TPEx)+'</b> 檔';}
+  if(state.coverageDoc)renderCoverage(state.coverageDoc);else $('coverageList').innerHTML='<div class="empty">coverage.json 載入失敗</div>';
+  if(state.coverageDoc)renderEtfCoverage(state.coverageDoc,state.etfFeesDoc,state.etfHoldingsDoc);
+  if(state.fetchLogDoc)renderUpdates(state.fetchLogDoc);else $('updateList').innerHTML='<div class="empty">fetch-log.json 載入失敗</div>';
+  if(state.gapsDoc)renderGaps(state.gapsDoc);else $('gapRows').innerHTML='<tr><td colspan="7">gaps.json 載入失敗</td></tr>';
+  const failed=networkFailures||results.filter(x=>x.status==='rejected').length;
+  const us=state.fetchLogDoc?.update_state||{};
+  const issues=Object.entries(us).filter(([,v])=>['stale','failed','error'].includes(String(v.status||'').toLowerCase()));
+  const hard=issues.filter(([,v])=>['failed','error'].includes(String(v.status||'').toLowerCase()));
+  const stale=issues.filter(([,v])=>String(v.status||'').toLowerCase()==='stale');
+  $('healthDot').className='dot '+(failed||hard.length?'bad':issues.length?'warn':'good');
+  $('healthTitle').textContent=failed?'部分資料來源讀取失敗（'+failed+' 項）':hard.length?'有 '+hard.length+' 項更新工作執行失敗':stale.length?'資料來源已讀取；有 '+stale.length+' 項工作資料待確認':'資料來源讀取完成';
+  const detail=issues.map(([k,v])=>k+'：'+(v.stale_reason||v.status)).join('；');
+  const timeText=readAt?'資料最後成功讀取：'+new Date(readAt).toLocaleString('zh-TW'):'本次尚無成功快取';
+  $('healthText').textContent=(detail?detail+' · ':'')+timeText+' · '+mode+' · 僅讀取公開資料，未執行任何寫入操作。';
+  $('downloadStatus').textContent='成功載入的資料集可下載；尚未接通的項目會維持停用。';
+  refreshButton.disabled=false;
+  scheduleAutoRefresh();
+ }
+ $('refresh').addEventListener('click',()=>load(true).catch(e=>{$('healthTitle').textContent='重新讀取失敗';$('healthText').textContent=e.message;$('healthDot').className='dot bad';$('refresh').disabled=false;}));
+ load(false).catch(e=>{$('healthTitle').textContent='面板初始化失敗';$('healthText').textContent=e.message;$('healthDot').className='dot bad';$('refresh').disabled=false;});
 })();
 </script>
 <script>
