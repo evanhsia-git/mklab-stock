@@ -231,6 +231,23 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     det = flog.get("details") if isinstance(flog, dict) else {}
     det = det if isinstance(det, dict) else {}
 
+    # ETF 持股採半月週期：只呈現持久化狀態，不納入每日行情 freshness／overall 健康判定。
+    update_state = flog.get("update_state") if isinstance(flog, dict) else {}
+    update_state = update_state if isinstance(update_state, dict) else {}
+    holdings_state = update_state.get("tw-etf-holdings")
+    if isinstance(holdings_state, dict):
+        period = str(holdings_state.get("period") or "UNKNOWN")
+        status = str(holdings_state.get("status") or "UNKNOWN")
+        failed = holdings_state.get("failed_sources")
+        failed = failed if isinstance(failed, list) else []
+        data_as_of = str(holdings_state.get("data_as_of") or "未提供")
+        last_success = str(holdings_state.get("last_success") or "無")
+        holdings_line = (f"週期 {period}／{status}／資料日 {data_as_of}／"
+                         f"失敗來源 {','.join(str(x) for x in failed) if failed else '無'}／"
+                         f"最近成功 {last_success}")
+    else:
+        holdings_line = "未取得週期狀態（UNKNOWN）"
+
     emarkets = {}
     etf_rows = emeta_doc.get("etfs") if isinstance(emeta_doc, dict) else []
     for etf in etf_rows if isinstance(etf_rows, list) else []:
@@ -371,6 +388,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         f"台股行情新鮮度：{tw_freshness_line}",
         f"美股：{umeta.get('as_of', '未取得')}（{umeta.get('count', '未取得')} 檔）",
         f"台股 ETF：{emeta.get('as_of', '未取得')}（上市 {emarkets.get('TWSE', 0)}／上櫃 {emarkets.get('TPEx', 0)} 檔）",
+        f"台股 ETF 持股：{holdings_line}",
         f"美股 ETF：{usetf_meta.get('as_of', '未取得')}（{usetf_meta.get('count', '未取得')} 檔）",
         f"全球指數：{idx_meta.get('as_of', '未取得')}（指數 {idx_meta.get('index_count', '未取得')}／ETF {idx_meta.get('etf_count', '未取得')}／總經 {idx_meta.get('macro_count', '未取得')}）",
         f"歷史行情：{history_line}",
