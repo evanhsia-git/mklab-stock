@@ -412,10 +412,6 @@ class TestReviewedNonActionCandidates(unittest.TestCase):
                          [("006201", "20261203")])
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
 class TestOfficialRegistryEvents(unittest.TestCase):
     def test_fucai_3714_cash_reduction_uses_official_ratio_and_refund(self):
         actions = ca.load_actions(root=ROOT)
@@ -460,7 +456,7 @@ class TestOfficialRegistryEvents(unittest.TestCase):
         adjusted, applied = ca.adjust_rows("0053", rows, actions)
         self.assertEqual(len(applied), 1)
         self.assertEqual(applied[0]["event_date"], "2026-12-08")
-        self.assertAlmostEqual(adjusted[-2][4], 214.75 / 8, places=4)
+        self.assertEqual(round(adjusted[-2][4], 4), round(214.75 / 8, 4))
         self.assertEqual(adjusted[-1][4], 24.96)
         self.assertLess(abs(adjusted[-1][4] / adjusted[-2][4] - 1), 0.10)
 
@@ -483,3 +479,7 @@ class TestOfficialRegistryEvents(unittest.TestCase):
         adjusted, applied = ca.adjust_rows("2431", rows, actions)
         self.assertEqual(adjusted, rows)
         self.assertEqual(applied, [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
