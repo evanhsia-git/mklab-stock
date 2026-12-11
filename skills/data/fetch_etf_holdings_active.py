@@ -757,7 +757,9 @@ def fetch_megafunds(code, name):
 
 POPOSTOCK_NOTE = (
     "popostock.cc 第三方轉載（聲稱源：兆豐投信官方持股揭露，每日更新）；"
-    "2026-12-11 與 MEGA 官方 2026-11-24 資料 41 檔共同標的股數一致（交叉驗證）"
+    "2026-12-11 與 MEGA 官方 2026-11-24 資料 41 檔共同標的股數一致（交叉驗證），"
+    "首批資料另經 PoPoStock＋StockIntelli 雙第三方清單核對、前十大與 MoneyDJ "
+    "同日公開持股明細一致"
 )
 
 
