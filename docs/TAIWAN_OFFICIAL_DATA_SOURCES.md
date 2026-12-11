@@ -166,6 +166,17 @@ gh workflow run daily-update --ref <fix-branch> -f group=tw-etf -f mode=force
 
 **總結**：00996A 保留 popostock.cc 作主備援（每日更新＋與 MEGA 官方股數交叉驗證一致），不為 MoneyDJ、鉅亨網、CMoney 新增 adapter；nStock 已作為 `fetch_etf_holdings_active.py` 的鏈尾備援（版本在 `fix/etf-holdings-sources-395`，PR #107 待審查合併）。
 
+#### 2.7.9 009834 / 009835 補資料評估（2026-12-11 實測，Ivan 提供 nStock＋CMoney 網址）
+
+現有正式資料已為官方完整版（009834：62 檔 asof=2026-12-10；009835：100 檔 asof=2026-12-10，src=BLACKROCK），以下兩站經實測**無法補齊、也不應覆寫**：
+
+| 網站 | 009834 | 009835 | 結論 |
+| --- | --- | --- | --- |
+| nStock (`nstock.tw/{code}?status=10`，短網址自動轉 `stock_info?stock_id=`） | HTTP 200；`__NUXT__` payload 為 `"成分股":{}` **空殼**——僅有產業分佈（更新日期 20261204），無任何持股明細 | 同左（空殼，產業分佈 20261204） | **不可取得**：國外成分證券型 ETF 在 nStock 無成分明細（與國內型 00996A 有完整明細不同）；不新增 adapter、不進備援鏈 |
+| CMoney (`cmoney.tw/etf/tw/{code}`） | HTTP 200；內嵌 JSON 僅 **constituent 前十大**（9 檔股票＋C_NTD 現金 6.33%，權重合計 69.46%）；**整頁無任何日期字串** | HTTP 200；前十大（權重合計 52.68%，RIO 6.46% 對應官方 PLC 英國列）；**整頁無任何日期字串** | **僅作交叉驗證參考，不進備援鏈**：前十大逐筆權重與官方 2026-12-10 資料**完全一致**（證明資料即時性無礙），但無持股基準日標註——不得以系統日期或推定日期冒充 asof（資料誠信紅線，與 §2.7.8 CMoney 對 00996A 同一結論）；且樣本不完整，不得覆寫官方 62/100 檔 |
+
+**總結**：009834/009835 維持 BLACKROCK 官方鏈（VPS 403 時由 GHA runner 取得，見 §2.7.7）；nStock 對此二檔無資料、CMoney 僅無日期前十大樣本——兩者都不新增 adapter，評估結論存檔備查。CMoney 前十大權重與官方逐筆一致，僅供日後手動交叉驗證時參考。
+
 ---
 
 ## 三、整合建議與優先順序（待確認後執行）
