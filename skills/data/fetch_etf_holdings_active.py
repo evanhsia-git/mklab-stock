@@ -1175,6 +1175,9 @@ def main():
             if data_date is None or items is None or meta is None:
                 raise AdapterError("；".join(chain_errs) or "來源鏈全空")
             src = used_src
+            if chain_errs:
+                # 備援軌跡可觀測：鏈首（官方）失敗原因＋實際採用的備援來源
+                print(f"  [{i}/{len(targets)}] {sym} 來源鏈備援：{'；'.join(chain_errs)} → 改用 {src}")
             prev_asof = ((e or {}).get("asof") or "").replace("/", "-")  # 舊鏈曾是斜線格式
             if prev_asof and data_date < prev_asof:
                 # 來源回舊不能覆蓋較新資料（stale carry 原則）
