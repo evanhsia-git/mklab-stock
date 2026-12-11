@@ -68,7 +68,7 @@ NON_CI_CATEGORY = {
 # 環境依賴 / 副作用備註（僅非預設者）
 TEST_NOTES = {
     "test_mklab_db_quality.py": "state_path→tempfile（不寫正式 scripts/db_quality_state.json）",
-    "test_telegram.py": "依賴 TG 環境變數 + 網路",
+    "test_telegram.py": "TG 通知全 mock（假 token＋攔截 transport），無需憑證/網路",
     "test_official_piotroski_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
     "test_sec_edgar_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
 }
