@@ -12,6 +12,8 @@
 結束碼：全部通過為 0；任一檔案失敗/逾時、或清單不符、或（strict 時）Node.js
 缺失導致 JS 測試未執行，為 1。本機無 Node.js 時 JS 檔標記 SKIP（未執行，
 不等同 PASS），CI 環境（CI=true）自動 strict。
+報告分兩層：檔案層級 PASS/FAIL/SKIP/TIMEOUT，與案例層級（unittest 摘要計
+案例數與內部 skipped，script-style/JS 標示未知；有內部 SKIP 時列出名稱+原因）。
 每個檔案以子程序執行，cwd 為 repo 根目錄，互不污染全域狀態。
 
 分類清單（單一主要分類，CI 清單以 qa-gate.yml 為單一權威來源，動態解析不複製）：
@@ -130,23 +132,88 @@ def command_for(path):
     return [node, path]
 
 
+# --- 案例層級解析（與檔案層級 PASS/FAIL 分開統計）---------------------------
+# unittest 摘要行（stderr）形如 "Ran 44 tests in 0.8s" + "OK (skipped=2)"；
+# script-style（自訂 print）無此摘要 → 案例數標示「未知」，絕不假裝 0。
+_SUMMARY_RE = re.compile(r"Ran (\d+) tests?\b")
+_STATUS_RE = re.compile(r"^(OK|FAILED)(?: \((.*)\))?$", re.M)
+
+_PROBE = r"""
+import importlib.util, io, os, sys, unittest
+path = sys.argv[1]
+sys.path.insert(0, os.path.dirname(path))
+spec = importlib.util.spec_from_file_location("caseprobe", path)
+mod = importlib.util.module_from_spec(spec)
+sys.modules["caseprobe"] = mod
+spec.loader.exec_module(mod)
+suite = unittest.TestLoader().loadTestsFromModule(mod)
+result = unittest.TextTestRunner(stream=io.StringIO()).run(suite)
+for test, reason in result.skipped:
+    print("SKIPPED-CASE %s :: %s" % (test.id(), reason))
+print("CASEPROBE ran=%d skipped=%d" % (result.testsRun, len(result.skipped)))
+"""
+
+
+def _parse_unittest(output):
+    m = _SUMMARY_RE.search(output)
+    if not m:
+        return None
+    skipped = 0
+    sm = _STATUS_RE.search(output)
+    if sm and sm.group(2):
+        km = re.search(r"skipped=(\d+)", sm.group(2))
+        if km:
+            skipped = int(km.group(1))
+    return {"ran": int(m.group(1)), "skipped": skipped}
+
+
+def _probe_skipped_names(path, timeout):
+    """以 TextTestRunner 重跑該檔取得 skipped 案例名稱+原因；失敗回 None（標示未知）。"""
+    try:
+        r = subprocess.run([sys.executable, "-c", _PROBE, path], cwd=ROOT,
+                           capture_output=True, text=True, timeout=min(timeout, 180))
+    except Exception:
+        return None
+    if not any(l.startswith("CASEPROBE") for l in r.stdout.splitlines()):
+        return None
+    return [l[len("SKIPPED-CASE "):] for l in r.stdout.splitlines()
+            if l.startswith("SKIPPED-CASE ")]
+
+
+def _case_info(path, output, timeout):
+    case = {"known": False, "ran": None, "skipped": None, "skip_names": None}
+    if path.endswith(".py"):
+        parsed = _parse_unittest(output)
+        if parsed:
+            case.update(parsed)
+            case["known"] = True
+            if parsed["skipped"]:
+                case["skip_names"] = _probe_skipped_names(path, timeout)
+    return case
+
+
 def run_one(path, timeout):
+    """回傳 (status, secs, note, case)：case 為案例層級資訊（known=False 表示未知）。"""
     cmd = command_for(path)
     if cmd is None:
-        return "SKIP", 0.0, "未執行：找不到 node"
+        return "SKIP", 0.0, "未執行：找不到 node", _case_info(path, "", timeout)
     t0 = time.monotonic()
     try:
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        return "TIMEOUT", time.monotonic() - t0, f"超過 {timeout} 秒"
+        return "TIMEOUT", time.monotonic() - t0, f"超過 {timeout} 秒", _case_info(path, "", timeout)
     elapsed = time.monotonic() - t0
+    case = _case_info(path, r.stdout + r.stderr, timeout)
     if r.returncode == 0:
-        return "PASS", elapsed, ""
+        note = ""
+        if case["known"] and case["skipped"]:
+            note = f"案例 {case['ran']} 含內部 SKIP {case['skipped']} 案（見下）"
+        return "PASS", elapsed, note, case
     lines = (r.stdout + r.stderr).strip().splitlines()
     # 優先摘要第一個明確的失敗行（FAIL/Error/Traceback），找不到才取最後一行
     key = next((l for l in lines if l.startswith("FAIL") or "Error" in l or "Traceback" in l), None)
     note = (key or (lines[-1] if lines else ""))[:160]
-    return "FAIL", elapsed, f"exit={r.returncode} {note}"
+    return "FAIL", elapsed, f"exit={r.returncode} {note}", case
 
 
 def main():
@@ -193,15 +260,35 @@ def main():
     results = []
     for f in files:
         name = os.path.relpath(f, ROOT)
-        status, secs, note = run_one(f, args.timeout)
-        results.append((name, status, secs, note))
+        status, secs, note, case = run_one(f, args.timeout)
+        results.append((name, status, secs, note, case))
         print(f"{status:<8} {secs:6.1f}s  {name}" + (f"  — {note}" if note else ""), flush=True)
 
     counts = {"PASS": 0, "FAIL": 0, "SKIP": 0, "TIMEOUT": 0}
-    for _, s, _, _ in results:
+    for _, s, _, _, _ in results:
         counts[s] = counts.get(s, 0) + 1
-    print(f"\n合計 {len(results)} 檔：PASS {counts['PASS']}  FAIL {counts['FAIL']}  "
+    print(f"\n檔案層級合計 {len(results)} 檔：檔案 PASS {counts['PASS']}  FAIL {counts['FAIL']}  "
           f"SKIP {counts['SKIP']}  TIMEOUT {counts['TIMEOUT']}")
+
+    # 案例層級（與檔案層級分開）：unittest 摘要可解析者計案例數與內部 SKIP；
+    # script-style / JS 無法可靠計數者標示「未知」，不假裝 0。
+    known = [r for r in results if r[4]["known"]]
+    unknown = [r[0] for r in results if not r[4]["known"]]
+    case_ran = sum(r[4]["ran"] or 0 for r in known)
+    case_skip = sum(r[4]["skipped"] or 0 for r in known)
+    print(f"案例層級合計：已知 {len(known)} 檔共 {case_ran} 案、內部 SKIP {case_skip} 案；"
+          f"未知案例數 {len(unknown)} 檔（非 unittest 摘要/JS）")
+    for name, _, _, _, case in results:
+        if case["known"] and case["skipped"]:
+            print(f"  內部 SKIP {name}：{case['skipped']} 案")
+            if case["skip_names"]:
+                for item in case["skip_names"]:
+                    print(f"    - {item}")
+            else:
+                print("    - 名稱未知（摘要已計數，probe 重跑未能取得明細）")
+    if unknown:
+        print(f"  案例數未知檔案：{', '.join(unknown)}")
+
     bad = [r for r in results if r[1] in ("FAIL", "TIMEOUT")]
     if counts["SKIP"] and node_missing:
         msg = f"{counts['SKIP']} 個 JS 測試未執行（找不到 node）"
