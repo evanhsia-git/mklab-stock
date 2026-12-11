@@ -116,7 +116,7 @@ python scripts/mklab_db_quality.py --mode user --data-dir /path/to/your/json/db 
 | 月報價/日線大檔 | `data/prices/`、`data/kline/` | `data/schema/price.schema.json` | ETL 端執行（大檔 >15MB 邊界模式） | PASS（邊界模式） |
 | manifest | `data/manifest.json` | `data/schema/manifest.schema.json` | `append_prices.py check_manifest` | provisional |
 | ETF metadata | `data/etf-meta.json` | **無專屬 Schema**（NO_SCHEMA） | 無 | **SKIPPED**——`etf.schema.json` 為 holdings 快照設計、與任何現有資料集均未對齊（Phase 3 另案） |
-| ETF 費率 | `data/tw-etf-fees.json` | **無專屬 Schema**（NO_SCHEMA） | 無（費率把關由 `tests/test_etf_fee_rules.py` 承擔） | **SKIPPED**——原誤配 tw-etf-b.schema 已移除 |
+| ETF 費率 | `data/tw-etf-fees.json` | **無專屬 Schema**（NO_SCHEMA） | 無（費率把關由 `tests/test_etf_meta_2026_11_15.py（PR-4 併入）` 承擔） | **SKIPPED**——原誤配 tw-etf-b.schema 已移除 |
 | 美股資料 | `data/us/*.json` | 無 Schema | 無 | 無契約（低優先待辦） |
 
 > 其他 Schema 檔（`fundamental.schema.json`、`valuation.schema.json`、`etf.schema.json`）目前**無生產消費者**——為 Phase 3B 設計稿，尚未與實際資料集對齊，不得接入 CI 阻擋鏈（治理計畫見 `docs/plans/SCHEMA_CONTRACT_ALIGNMENT_PLAN.md`）。
