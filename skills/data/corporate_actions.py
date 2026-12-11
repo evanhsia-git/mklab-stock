@@ -34,6 +34,147 @@ def _registry_path(root=None):
     return os.path.join(root, "data", "corporate-actions.json") if root else REGISTRY
 
 
+# ══════════ Phase 1（PR #90）：Schema、狀態轉換、parity、收斂 ══════════
+
+# P0-1：合法事件類型與狀態。day_trade_only＝true 的事件來自「暫停先賣後買當沖交易
+# 預告」（TWTBAU1/TWTBAU2/tpex_intraday_trading_*），是交易限制、不是全面停牌：
+# 不得據此填 halt_from/resume_date、不得標 suspended、不得清現價（P0-2，6108 案例）。
+LEGAL_TYPES = ("split", "reverse_split", "capital_reduction")
+LEGAL_STATUSES = ("planned", "pending", "done", "cancelled")
+# 合法狀態轉換（P0-1）：planned 經人工補登量化資料後轉 pending；done 只能由
+# pending（事件已生效）或明確收斂（collapse_resumed，P1-2）進入；cancelled 表取消/延期。
+LEGAL_TRANSITIONS = {
+    "planned": {"pending", "cancelled"},
+    "pending": {"done", "cancelled"},
+    "done": set(),
+    "cancelled": {"planned", "pending"},   # 延期重啟：取消後可重新排程
+}
+
+# parity 比對的欄位（P0-3）：registry ↔ stocks.json 內嵌 corporate_action 逐欄一致。
+# day_trade_only 為 registry 管理欄位，不要求內嵌。
+PARITY_FIELDS = ("type", "ratio", "cash_refund", "halt_from", "resume_date", "status", "source")
+
+
+def validate_action(a):
+    """單筆事件 schema 驗證 → 錯誤清單（空 = 合法）。向後相容既有 33 筆。"""
+    errs = []
+    sym = str(a.get("sym") or "")
+    if not sym:
+        errs.append("sym: 必填")
+    if a.get("type") not in LEGAL_TYPES:
+        errs.append(f"type: {a.get('type')!r} 非法（合法值 {LEGAL_TYPES}）")
+    if a.get("status") not in LEGAL_STATUSES:
+        errs.append(f"status: {a.get('status')!r} 非法（合法值 {LEGAL_STATUSES}）")
+    if not str(a.get("source") or "").strip():
+        errs.append("source: 必填（每一筆都必須有來源）")
+    ratio = a.get("ratio")
+    if ratio is not None:
+        try:
+            r = float(ratio)
+            if not (0 < r < 1000):
+                errs.append(f"ratio: {ratio} 超出合理範圍 (0,1000)")
+        except (TypeError, ValueError):
+            errs.append(f"ratio: {ratio!r} 非數值")
+    # 日期欄位：YYYY-MM-DD（日精度）或 YYYY-MM（月精度，如 00663L '2025-06'）皆合法；
+    # day_trade_only 事件不得填停牌日期（P0-2）
+    for k in ("halt_from", "resume_date"):
+        v = a.get(k)
+        if v and not (len(str(v)) in (7, 10) and str(v)[4] == "-"
+                      and (len(str(v)) == 7 or str(v)[7] == "-")):
+            errs.append(f"{k}: {v!r} 非日期格式（YYYY-MM-DD／YYYY-MM 或 null）")
+    if a.get("day_trade_only") and (a.get("halt_from") or a.get("resume_date")):
+        errs.append("day_trade_only: 當沖限制事件不得填 halt_from/resume_date（P0-2）")
+    if a.get("day_trade_only") and a.get("status") == "pending":
+        errs.append("day_trade_only: 當沖限制不得進入 pending（不觸發停牌）")
+    return errs
+
+
+def legal_transition(old_status, new_status):
+    """P0-1：狀態轉換是否合法。"""
+    return new_status in LEGAL_TRANSITIONS.get(old_status, set())
+
+
+def _norm(v):
+    """parity 比對的正規化：ratio 數值容差、其餘字串嚴格。"""
+    if v is None:
+        return None
+    try:
+        return round(float(v), 9)
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def parity_diffs(reg, stocks):
+    """P0-3：registry ↔ stocks.json 內嵌 corporate_action 欄位級比對。
+
+    回傳 [{sym, fields, registry, snapshot}]；fields 為不一致欄位清單。
+    規則：
+    - registry 有、快照無此標的 → 不報（事件不適用於目前快照，如已下市）。
+    - 快照無 corporate_action 內嵌而 registry 事件存在 → 每一欄都算差異（快照落後）。
+    - ratio 以數值容差比對；其餘欄位嚴格比對。
+    - 較新的官方資料（registry）不被覆寫：本函式唯讀，只回報不自改。
+    """
+    smap = {str(s.get("sym")): s for s in stocks}
+    out = []
+    for a in reg.get("actions", []):
+        sym = str(a.get("sym"))
+        s = smap.get(sym)
+        if not s:
+            continue
+        snap = s.get("corporate_action") or {}
+        bad = []
+        reg_vals, snap_vals = {}, {}
+        for k in PARITY_FIELDS:
+            rv, sv = _norm(a.get(k)), _norm(snap.get(k))
+            if rv != sv:
+                bad.append(k)
+                reg_vals[k] = a.get(k)
+                snap_vals[k] = snap.get(k)
+        if bad:
+            out.append({"sym": sym, "fields": bad,
+                        "registry": reg_vals, "snapshot": snap_vals})
+    return out
+
+
+def collapse_resumed(reg, stocks, today=None):
+    """P1-2：pending→done 收斂提議（00662 案例）。
+
+    提議條件（全部滿足，缺一不可）：
+    1. status=pending 且 ratio 已量化（未量化者先補登，不得直接收斂）；
+    2. resume_date 已過（ISO 比較）；
+    3. 快照中該標的 trading_status=active（行情事實：已恢復交易）；
+    4. price_asof 存在且晚於 resume_date（復牌後有新行情，非停牌前舊價）。
+    不得單純依日期經過自動完成；cancelled 一律不提議；done 冪等（重跑不變）。
+    回傳 [{sym, from_status, to_status, evidence}]——提議清單，由呼叫端（QA/人工）確認後套用。
+    """
+    import datetime as dt
+    today = today or dt.date.today().isoformat()
+    smap = {str(s.get("sym")): s for s in stocks}
+    out = []
+    for a in reg.get("actions", []):
+        if a.get("status") != "pending" or a.get("ratio") is None:
+            continue
+        if a.get("day_trade_only"):
+            continue
+        resume = str(a.get("resume_date") or "").strip()
+        if not (len(resume) == 10 and resume < today):
+            continue
+        s = smap.get(str(a.get("sym"))) or {}
+        if s.get("trading_status") != "active":
+            continue
+        pasof = str(s.get("price_asof") or "").strip()
+        if not (len(pasof) == 10 and pasof > resume):
+            continue
+        out.append({
+            "sym": a["sym"],
+            "from_status": "pending",
+            "to_status": "done",
+            "evidence": (f"復牌日 {resume} 已過；快照 trading_status=active、"
+                         f"price_asof={pasof}（晚於復牌日，非停牌前舊價）"),
+        })
+    return out
+
+
 def load_actions(root=None, include_unconfirmed=False, statuses=("done", "pending")):
     """讀公司行為登記表 → 可用於還原的事件清單。
 

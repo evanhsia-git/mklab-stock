@@ -44,6 +44,16 @@ from typing import List
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# P0-3/P1-2（PR #90 Phase 1）：parity 與收斂檢查重用 corporate_actions 模組（單一邏輯源）
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+try:
+    import corporate_actions  # noqa: E402
+except Exception as _e:  # pragma: no cover
+    corporate_actions = None
+    _CA_IMPORT_ERROR = str(_e)
+else:
+    _CA_IMPORT_ERROR = None
+
 # 直接重用 check_html_health.py 的 StructureChecker，不再各自維護一份重複邏輯
 sys.path.insert(0, os.path.join(ROOT, "skills", "html-health"))
 try:
@@ -992,6 +1002,49 @@ def run(json_path=None):
             c.ok("目前無官方公司行為預告")
     except Exception as e:
         c.warn(f"檢查失敗: {e}", "人工確認排程檔", "")
+    add(c)
+
+    # 5) CORPORATE_ACTION_PARITY（P0-3，PR #90 Phase 1）：registry ↔ stocks.json 內嵌
+    #    corporate_action 欄位級比對（type/ratio/cash_refund/halt_from/resume_date/status/source）。
+    #    registry 是 SSOT：快照落後（如 12-10 的 0053/2431）必須指出標的與欄位，不得掩蓋。
+    #    唯讀比對——不覆寫較新的官方資料；修復由 daily-update 的 sanitize 重新套用。
+    c = Check("Data", "公司行為 registry ↔ 快照 parity (CORPORATE_ACTION_PARITY)")
+    try:
+        ca_doc = json.load(open(ca_path, encoding="utf-8")) if os.path.exists(ca_path) else {}
+        diffs = corporate_actions.parity_diffs(ca_doc, stocks_list)
+        if diffs:
+            parts = []
+            for d in diffs[:6]:
+                reg_v = d["registry"].get(d["fields"][0])
+                snap_v = d["snapshot"].get(d["fields"][0])
+                parts.append(f"{d['sym']}[{','.join(d['fields'])}]: registry={reg_v!r} vs 快照={snap_v!r}")
+            more = f" 等 {len(diffs)} 筆" if len(diffs) > 6 else ""
+            c.error(f"registry 與快照不一致（快照落後 registry，SSOT 以 registry 為準）: {', '.join(parts)}{more}",
+                    "重跑 skills/data/sanitize_snapshot.py（daily-update 會自動套用）；確認 registry 為較新官方資料",
+                    ca_path)
+        else:
+            c.ok(f"registry {len(ca_doc.get('actions', []))} 筆與快照內嵌欄位一致")
+    except Exception as e:
+        c.warn(f"parity 檢查失敗: {e}", "人工核對 corporate-actions.json", "")
+    add(c)
+
+    # 6) CORPORATE_ACTION_COLLAPSE（P1-2，PR #90 Phase 1）：pending→done 收斂檢查。
+    #    預定復牌日已過且快照行情已恢復（active＋price_asof 晚於復牌日）的 pending 事件
+    #    應收斂為 done（00662 案例：復牌逾 3 週仍 pending）；只提醒不自改。
+    c = Check("Data", "公司行為復牌收斂 (CORPORATE_ACTION_COLLAPSE)")
+    try:
+        ca_doc = json.load(open(ca_path, encoding="utf-8")) if os.path.exists(ca_path) else {}
+        proposals = corporate_actions.collapse_resumed(ca_doc, stocks_list)
+        if proposals:
+            parts = [f"{p['sym']}（{p['evidence']}）" for p in proposals[:5]]
+            c.warn(f"{len(proposals)} 筆 pending 事件復牌事實已明確、應收斂為 done: {'；'.join(parts)}"
+                   + (f" 等 {len(proposals)} 筆" if len(proposals) > 5 else ""),
+                   "人工確認後將 status 改 done（補 evidence 收斂證據）；不得單純依日期自動完成",
+                   ca_path)
+        else:
+            c.ok("無待收斂的 pending 公司行為事件")
+    except Exception as e:
+        c.warn(f"收斂檢查失敗: {e}", "人工核對 corporate-actions.json", "")
     add(c)
 
     # ============================================================
