@@ -222,5 +222,427 @@ class MiIndexRowsBehaviorTests(unittest.TestCase):
         self.assertIn("同日重複 run", src, "同日冪等（skip/補齊）邏輯原樣保留")
 
 
+def _rows(src, date, n, price=100.0, sec="stock", status="active", listing=None):
+    return [{"source": src, "price_asof": date, "price": price,
+             "security_type": sec, "trading_status": status,
+             "listing_date": listing}] * n
+
+
+class TradeDayOutcomeTests(unittest.TestCase):
+    """Phase A：_trade_day_outcome 依資料最終狀態分級（與 written 筆數無關）。"""
+
+    T = "2026-12-11"
+    OLD = "2026-12-10"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = _load_module()
+
+    def outcome(self, stocks, **kw):
+        return self.mod._trade_day_outcome(stocks, self.T, **kw)
+
+    def _complete_stocks(self):
+        # TWSE 須上市個股＋上市ETF 皆達標（snapshot_completeness 政策），TPEX 個股達標
+        return (_rows("TWSE", self.T, 2) + _rows("TWSE", self.T, 1, sec="etf")
+                + _rows("TPEX", self.T, 2))
+
+    def test_complete_both_markets(self):
+        outcome, markets = self.outcome(self._complete_stocks())
+        self.assertEqual(outcome, "complete")
+        self.assertEqual(markets["TWSE"]["rows_on_target"], 3)
+        self.assertEqual(markets["TPEX"]["rows_on_target"], 2)
+        self.assertEqual(markets["TWSE"]["data_as_of"], self.T)
+        self.assertEqual(markets["TWSE"]["pending_rows"], 0)
+        self.assertEqual(markets["TWSE"]["excluded_suspended"], 0)
+
+    def test_deferred_neither_market_finalized(self):
+        # 兩市場皆無目標日資料＋官方未發布證據（official_pending）→ deferred
+        stocks = _rows("TWSE", self.OLD, 3) + _rows("TPEX", self.OLD, 2)
+        outcome, markets = self.outcome(stocks, official_pending=True)
+        self.assertEqual(outcome, "deferred")
+        self.assertEqual(markets["TWSE"]["status"], "pending")
+        self.assertEqual(markets["TPEX"]["rows_on_target"], 0)
+
+    def test_zero_hits_without_evidence_conservative_partial(self):
+        # 同上但無官方未定稿證據 → 不得虛構 deferred，保守列 partial
+        stocks = _rows("TWSE", self.OLD, 3) + _rows("TPEX", self.OLD, 2)
+        outcome, _markets = self.outcome(stocks)
+        self.assertEqual(outcome, "partial")
+        _o, reason = self.mod._classify_outcome(_markets)
+        self.assertIn("保守", reason)
+
+    def test_both_markets_partial_hits_not_deferred(self):
+        # 兩市場都有部分目標日資料、但各有 pending → partial 不得 deferred
+        # （even official_pending 證據成立也不得降級為 deferred）
+        stocks = (_rows("TWSE", self.T, 2) + _rows("TWSE", self.OLD, 3)
+                  + _rows("TPEX", self.T, 1) + _rows("TPEX", self.OLD, 2))
+        outcome, markets = self.outcome(stocks, official_pending=True)
+        self.assertEqual(markets["TWSE"]["rows_on_target"], 2)
+        self.assertEqual(markets["TPEX"]["rows_on_target"], 1)
+        self.assertEqual(outcome, "partial")
+
+    def test_partial_only_twse_complete(self):
+        stocks = (_rows("TWSE", self.T, 2) + _rows("TWSE", self.T, 1, sec="etf")
+                  + _rows("TPEX", self.OLD, 2))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(outcome, "partial")
+        self.assertEqual(markets["TWSE"]["status"], "complete")
+        self.assertEqual(markets["TPEX"]["status"], "pending")
+
+    def test_failed_flag_and_blocked(self):
+        stocks = _rows("TWSE", self.T, 1) + _rows("TPEX", self.T, 1)
+        self.assertEqual(self.outcome(stocks, failed=True)[0], "failed")
+        self.assertEqual(self.outcome(stocks, blocked=True)[0], "failed")
+
+    def test_rerun_complete_state_still_complete(self):
+        # written=0 情境：outcome 只看資料狀態——完整 stocks 再判一次仍 complete，
+        # 不得因「本次沒寫入」誤判 failed/deferred。
+        stocks = self._complete_stocks()
+        self.assertEqual(self.outcome(stocks)[0], "complete")
+        self.assertEqual(self.outcome(list(stocks))[0], "complete")
+
+    def test_twse_single_hit_not_complete(self):
+        # P0：TWSE 僅 1 檔達標、其餘舊日期有價 → 絕不可 complete（維持 pending）
+        stocks = (_rows("TWSE", self.T, 1) + _rows("TWSE", self.OLD, 9)
+                  + _rows("TWSE", self.OLD, 2, sec="etf")
+                  + _rows("TPEX", self.T, 2))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["status"], "pending")
+        self.assertEqual(markets["TWSE"]["pending_rows"], 11)
+        self.assertEqual(outcome, "partial")
+
+    def test_tpex_few_hits_not_complete(self):
+        # P0：TPEX 118 檔僅少數達標 → 不可 complete
+        stocks = (_rows("TWSE", self.T, 2) + _rows("TWSE", self.T, 1, sec="etf")
+                  + _rows("TPEX", self.T, 2) + _rows("TPEX", self.OLD, 116))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TPEX"]["status"], "pending")
+        self.assertEqual(markets["TPEX"]["pending_rows"], 116)
+        self.assertEqual(outcome, "partial")
+
+    def test_suspended_rows_excluded_not_pending(self):
+        # 明確停牌證據（trading_status="suspended"、price=None、保留 last_close
+        # 語意）→ 合理排除，不進待補、市場仍可 complete
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", self.OLD, 3, price=None, status="suspended"))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["excluded_suspended"], 3)
+        self.assertEqual(markets["TWSE"]["pending_rows"], 0)
+        self.assertEqual(outcome, "complete")
+
+    def test_price_null_without_suspended_not_excluded(self):
+        # price=None 但無 suspended 狀態 → 不得自動排除，列待補（市場 pending）
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", self.OLD, 2, price=None))  # status=active
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["excluded_suspended"], 0)
+        self.assertEqual(markets["TWSE"]["pending_rows"], 2)
+        self.assertEqual(markets["TWSE"]["status"], "pending")
+        self.assertEqual(outcome, "partial")
+
+    def test_target_date_null_price_not_counted(self):
+        # price_asof 是目標日但 price=null → 不得算入 rows_on_target，列待補
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", self.T, 1, price=None,
+                          listing="2001-01-01"))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["rows_on_target"], 3)  # 僅原 2 個股+1 ETF
+        self.assertEqual(markets["TWSE"]["pending_rows"], 1)
+        self.assertEqual(outcome, "partial")
+
+    def test_new_listing_no_history_excluded(self):
+        # 新上市無歷史：具備 listing_date 證據（掛牌當日、尚無價格）才可排除
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", None, 2, price=None, listing=self.T)
+                  + _rows("TPEX", None, 1, price=None, listing=self.T))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["excluded_no_history"], 2)
+        self.assertEqual(markets["TPEX"]["excluded_no_history"], 1)
+        self.assertEqual(outcome, "complete")
+
+    def test_no_history_without_listing_evidence_not_excluded(self):
+        # 無 listing_date 證據（僅 price/asof 缺漏）→ 不得自動排除，列待補
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", None, 2, price=None))  # listing=None
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["excluded_no_history"], 0)
+        self.assertEqual(markets["TWSE"]["pending_rows"], 2)
+        self.assertEqual(outcome, "partial")
+
+    def test_holiday_resolved_by_calendar(self):
+        cal = ["2026-12-09", "2026-12-10", "2026-12-14"]
+        resolved, source = self.mod._resolve_trade_day("2026-12-11", cal)
+        self.assertEqual((resolved, source), ("2026-12-10", "trade-calendar"))
+        # 日曆未涵蓋（候選日 > 末日）：退工作日推導並明示來源，不假裝已知
+        resolved, source = self.mod._resolve_trade_day("2026-12-15", cal)
+        self.assertEqual((resolved, source), ("2026-12-15", "weekday-fallback"))
+
+    def test_expected_day_holiday_via_calendar(self):
+        import datetime as _dt
+        cal = ["2026-12-09", "2026-12-10", "2026-12-14"]
+        now = _dt.datetime(2026, 12, 11, 15, 0,
+                           tzinfo=_dt.timezone(_dt.timedelta(hours=8)))
+        with mock.patch.object(self.mod, "_load_trade_calendar_days",
+                               return_value=cal):
+            self.assertEqual(self.mod._expected_trade_day(now), "2026-12-10")
+
+    def test_empty_stocks_not_failed(self):
+        # 空清單：無硬失敗、無官方證據 → 保守 partial（不得虛構 deferred/failed）
+        outcome, markets = self.outcome([])
+        self.assertEqual(outcome, "partial")
+        self.assertIsNone(markets["TWSE"]["data_as_of"])
+        # 空清單＋官方未發布證據 → deferred
+        outcome2, _m2 = self.outcome([], official_pending=True)
+        self.assertEqual(outcome2, "deferred")
+
+
+    def test_workflow_summary_runs_after_failure_and_marks_unrecorded(self):
+        # 失敗後摘要仍執行：summary step 須 always()；fetch-log 無本次 outcome
+        # 時明確顯示「未記錄」不沿用舊結果；且不得用 continue-on-error 洗白失敗。
+        wf_path = os.path.normpath(os.path.join(
+            HERE, "..", ".github/workflows/daily-update.yml"))
+        wf = open(wf_path, encoding="utf-8").read()
+        i = wf.index("交易日完整性摘要（outcome Job Summary）")
+        seg = wf[i:wf.index("# ── append_prices", i)]
+        self.assertIn("if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')", seg)
+        self.assertIn("outcome-summary", seg)
+        self.assertIn("未記錄", seg)
+        self.assertNotIn("continue-on-error", seg)
+
+    def test_record_outcome_safe_max_failed_with_reason(self):
+        # 出口①：TWSE 筆數超過 SAFE_MAX → outcome=failed 且原因辨識來源異常
+        self.mod._record_outcome(
+            [], failed=True,
+            reason=f"TWSE 筆數超過安全閥 {self.mod.SAFE_MAX}，疑似來源異常")
+        self.assertEqual(self.mod.LOG.stats["outcome"], "failed")
+        self.assertIn("來源異常", self.mod.LOG.stats["outcome_reason"])
+
+    def test_record_outcome_blocked_failed_with_reason(self):
+        # 出口②：首次 run_if_pre_write_passed 失敗 → _record_outcome(blocked=True)
+        # outcome=failed 且原因辨識品質阻擋（即使 stocks 資料本身完整）
+        self.mod._record_outcome(
+            self._complete_stocks(), blocked=True,
+            reason="寫入前品質檢查 BLOCK 阻擋寫入")
+        self.assertEqual(self.mod.LOG.stats["outcome"], "failed")
+        self.assertIn("寫入前品質檢查", self.mod.LOG.stats["outcome_reason"])
+
+    def test_early_exit_sources_record_before_finish(self):
+        # 源碼級防回歸：兩出口都必須在 LOG.finish 前呼叫 _record_outcome
+        src = open(FETCH, encoding="utf-8").read()
+        i = src.index("len(twse_filtered) > SAFE_MAX")
+        seg = src[i:i + 500]
+        self.assertIn("_record_outcome([], failed=True", seg)
+        self.assertLess(seg.index("_record_outcome"), seg.index("LOG.finish"))
+        j = src.index("run_if_pre_write_passed(_precheck, _write_stocks_snapshot)")
+        seg2 = src[j:j + 500]
+        self.assertIn("_record_outcome(stocks, blocked=True", seg2)
+        self.assertLess(seg2.index("_record_outcome"), seg2.index("LOG.finish"))
+
+
+class UpdateStateOutcomeTests(unittest.TestCase):
+    """Phase A：update_state record 彙總 outcome/markets＋舊 fetch-log 相容。"""
+
+    def _load_us(self, tmpdir):
+        state_path = os.path.join(tmpdir, "fetch-log.json")
+        os.environ["UPDATE_STATE_PATH"] = state_path
+        us_path = os.path.join(HERE, "..", "scripts", "update_state.py")
+        spec = importlib.util.spec_from_file_location("update_state_outcome_test", us_path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["update_state_outcome_test"] = mod
+        spec.loader.exec_module(mod)
+        return mod, state_path
+
+    def test_record_merges_outcome_markets(self):
+        import tempfile
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as td:
+            mod, path = self._load_us(td)
+            markets = {"TWSE": {"data_as_of": "2026-12-11", "rows_on_target": 1345,
+                                "rows_total": 1345, "status": "complete"},
+                       "TPEX": {"data_as_of": "2026-12-10", "rows_on_target": 0,
+                                "rows_total": 118, "status": "pending"}}
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"update_state": {}, "outcome": "partial",
+                           "target_trade_date": "2026-12-11", "markets": markets}, f)
+            rc = mod.cmd_record(SimpleNamespace(task="tw-stock-daily",
+                                                status="failed", failed_sources=""))
+            self.assertEqual(rc, 0)
+            doc = json.load(open(path, encoding="utf-8"))
+            rec = doc["update_state"]["tw-stock-daily"]
+            self.assertEqual(rec["outcome"], "partial")
+            self.assertEqual(rec["markets"]["TWSE"]["rows_on_target"], 1345)
+            # 新增子狀態不得改變舊版 due-gate 判定
+            due_with, _ = mod.check_due("tw-stock-daily", doc["update_state"])
+            doc2 = json.loads(json.dumps(doc))
+            doc2["update_state"]["tw-stock-daily"].pop("outcome", None)
+            doc2["update_state"]["tw-stock-daily"].pop("markets", None)
+            due_without, _ = mod.check_due("tw-stock-daily", doc2["update_state"])
+            self.assertEqual(due_with, due_without)
+
+    def test_old_fetch_log_no_crash(self):
+        import tempfile
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as td:
+            mod, path = self._load_us(td)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"update_state": {}}, f)  # 舊版：無 outcome/markets
+            rc = mod.cmd_record(SimpleNamespace(task="tw-stock-daily",
+                                                status="failed", failed_sources=""))
+            self.assertEqual(rc, 0)
+            doc = json.load(open(path, encoding="utf-8"))
+            self.assertNotIn("outcome", doc["update_state"]["tw-stock-daily"])
+            lines = mod.outcome_summary_lines(doc)
+            self.assertTrue(any("未記錄" in x for x in lines))
+
+    def test_last_workday_holiday_from_calendar(self):
+        # P1：國定假日（涵蓋範圍內）不可誤判為應有交易日；範圍外退工作日推導
+        import datetime as _dt
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _path = self._load_us(td)
+            cal_path = os.path.join(td, "trade-calendar.json")
+            with open(cal_path, "w", encoding="utf-8") as f:
+                json.dump({"tw": {"trading_days": ["2026-12-09", "2026-12-10",
+                                                  "2026-12-14"]}}, f)
+            mod.TRADE_CALENDAR_PATH = cal_path
+            fri_holiday = _dt.datetime(2026, 12, 11, 15, 0, tzinfo=mod._TPEI)
+            self.assertEqual(mod._last_workday("tw", now=fri_holiday), "2026-12-10")
+            beyond = _dt.datetime(2026, 12, 15, 15, 0, tzinfo=mod._TPEI)
+            self.assertEqual(mod._last_workday("tw", now=beyond), "2026-12-15")
+
+    def test_summary_lines_include_evidence(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _path = self._load_us(td)
+            doc = {"outcome": "deferred", "target_trade_date": "2026-12-11",
+                   "outcome_reason": "官方資料尚未發布（來源最新日期早於目標交易日）",
+                   "target_source": "trade-calendar",
+                   "markets": {"TWSE": {"data_as_of": "2026-12-10", "rows_on_target": 0,
+                                        "rows_total": 1345, "status": "pending",
+                                        "pending_rows": 1345, "excluded_suspended": 0,
+                                        "excluded_no_history": 0},
+                               "TPEX": {"data_as_of": "2026-12-10", "rows_on_target": 0,
+                                        "rows_total": 118, "status": "pending"}},
+                   "update_state": {"tw-stock-daily": {
+                       "status": "stale", "stale_reason": "資料日期落後"}}}
+            lines = mod.outcome_summary_lines(doc)
+            joined = "\n".join(lines)
+            self.assertIn("deferred", joined)
+            self.assertIn("官方資料尚未發布", joined)
+            self.assertIn("TWSE", joined)
+            self.assertIn("trade-calendar", joined)
+            self.assertIn("待補=1345", joined)
+            self.assertIn("待補原因", joined)
+
+    def test_summary_uses_top_level_outcome_only(self):
+        # 本次頂層 outcome 優先：complete/partial/failed 顯示本次狀態，
+        # 不被 update_state 歷史 complete 蓋過
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _path = self._load_us(td)
+            for oc in ("complete", "partial", "failed"):
+                doc = {"outcome": oc, "target_trade_date": "2026-12-11",
+                       "update_state": {"tw-stock-daily": {"outcome": "complete"}}}
+                joined = "\n".join(mod.outcome_summary_lines(doc))
+                self.assertIn(f"**{oc}**", joined)
+                if oc != "complete":
+                    self.assertNotIn("全市場完成", joined)
+
+    def test_summary_unrecorded_when_only_historical_outcome(self):
+        # 頂層無本次 outcome（已被清除）、僅 update_state 留舊 complete
+        # → 必須顯示未記錄，不得冒充本次結果
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _path = self._load_us(td)
+            doc = {"update_state": {"tw-stock-daily": {
+                "outcome": "complete", "status": "succeeded",
+                "markets": {"TWSE": {"status": "complete"}}}}}
+            joined = "\n".join(mod.outcome_summary_lines(doc))
+            self.assertIn("未記錄", joined)
+            self.assertNotIn("全市場完成", joined)
+
+    def test_workflow_clears_stale_top_outcome_before_daily(self):
+        # 新鮮度邊界：行情步驟前清除舊頂層 outcome（保留 update_state 與
+        # 其他狀態）；fetch_data 未啟動時摘要讀到清除後 doc → 未記錄
+        import subprocess
+        import tempfile
+        wf_path = os.path.normpath(os.path.join(
+            HERE, "..", ".github/workflows/daily-update.yml"))
+        wf = open(wf_path, encoding="utf-8").read()
+        ic = wf.index("清除 fetch-log 舊 outcome 證據")
+        id_ = wf.index("每日行情與指標＋市場摘要")
+        self.assertLess(ic, id_)
+        self.assertIn('doc.pop(k, None)', wf[ic:id_])
+        # 實際執行 workflow 內嵌清除腳本驗證保留行為
+        body = wf.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        body = "\n".join(line[10:] if line.startswith(" " * 10) else line
+                         for line in body.splitlines())
+        with tempfile.TemporaryDirectory() as td:
+            os.makedirs(os.path.join(td, "data"))
+            p = os.path.join(td, "data", "fetch-log.json")
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump({"outcome": "complete", "markets": {},
+                           "written": 5,
+                           "update_state": {"tw-stock-daily":
+                                            {"outcome": "complete"}}}, f)
+            script = os.path.join(td, "clear.py")
+            with open(script, "w", encoding="utf-8") as f:
+                f.write(body)
+            subprocess.run([sys.executable, script], cwd=td, check=True)
+            doc = json.load(open(p, encoding="utf-8"))
+            self.assertNotIn("outcome", doc)
+            self.assertNotIn("markets", doc)
+            self.assertEqual(doc["written"], 5)
+            self.assertEqual(doc["update_state"]["tw-stock-daily"]["outcome"],
+                             "complete")
+            with tempfile.TemporaryDirectory() as td2:
+                mod, _path = self._load_us(td2)
+                joined = "\n".join(mod.outcome_summary_lines(doc))
+                self.assertIn("未記錄", joined)
+
+    def test_clear_script_protects_corrupt_and_missing(self):
+        # 清除腳本安全寫入：JSON 損壞／最外層非 dict → 明確失敗且原檔
+        # 內容完全不變；檔案不存在 → 安全建立空物件後續流程
+        import subprocess
+        import tempfile
+        wf_path = os.path.normpath(os.path.join(
+            HERE, "..", ".github/workflows/daily-update.yml"))
+        wf = open(wf_path, encoding="utf-8").read()
+        body = wf.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        body = "\n".join(line[10:] if line.startswith(" " * 10) else line
+                         for line in body.splitlines())
+
+        def _run(td, raw):
+            os.makedirs(os.path.join(td, "data"), exist_ok=True)
+            p = os.path.join(td, "data", "fetch-log.json")
+            if raw is not None:
+                with open(p, "wb") as f:
+                    f.write(raw)
+            script = os.path.join(td, "clear.py")
+            with open(script, "w", encoding="utf-8") as f:
+                f.write(body)
+            r = subprocess.run([sys.executable, script], cwd=td,
+                               capture_output=True, text=True)
+            return r, p
+
+        with tempfile.TemporaryDirectory() as td:
+            # 檔案不存在：建立空物件（清除指定欄位後為 {}）
+            r, p = _run(td, None)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(json.load(open(p, encoding="utf-8")), {})
+        with tempfile.TemporaryDirectory() as td:
+            # JSON 損壞：失敗且原檔 bytes 完全不變
+            raw = b'{"outcome": "complete", BROKEN'
+            r, p = _run(td, raw)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertEqual(open(p, "rb").read(), raw)
+        with tempfile.TemporaryDirectory() as td:
+            # 最外層非 dict：失敗且原檔不變
+            raw = b'[1, 2, 3]'
+            r, p = _run(td, raw)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertEqual(open(p, "rb").read(), raw)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
