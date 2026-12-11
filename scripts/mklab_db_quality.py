@@ -771,7 +771,7 @@ def check_schemas(doc_cache):
         "該 schema 為 holdings 快照設計且無真實對象，Phase 3 另案對齊）")
     msgs["SKIPPED"].append(
         "tw-etf-fees.json: NO_SCHEMA——尚無專屬契約（原誤配 tw-etf-b.schema.json 已移除，"
-        "另案評估建立 fees schema；費率把關現由 test_etf_fee_rules.py 承擔）")
+        "另案評估建立 fees schema；費率把關現由 test_etf_meta_2026_11_15.py（PR-4 併入） 承擔）")
     msgs["SKIPPED"].append("prices/kline 大檔：Schema 驗證跳過（>15MB 邊界模式；結構檢查由 price.schema 於 ETL 端執行）")
     return msgs
 

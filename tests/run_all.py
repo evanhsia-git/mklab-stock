@@ -33,50 +33,42 @@ import time
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS_DIR)
 
-# 原 qa-gate 白名單核心檔（PR-3 前逐行列於 qa-gate.yml 者，含以
-# `-m unittest tests.test_telegram` 形式接線的 telegram）。PR-3 起 CI 改由
+# 原 qa-gate 白名單核心檔（PR-3 前逐行列於 qa-gate.yml 者；PR-4 整併後
+# 部分來源檔併入目標檔，test_frontend.js 為 JS 五檔合併結果，含 telegram）。PR-3 起 CI 改由
 # run_all 全量探索執行，本集合僅作分類與完整性驗證，不再驅動 CI 選檔。
 CI_GATE_FILES = {
-    "test_breadth.js", "test_corporate_actions_2026_11_15.py",
+    "test_corporate_actions_2026_11_15.py",
     "test_data_rules_2026_11_13.py", "test_database_audit.py",
-    "test_etf_fee_rules.py", "test_etf_holdings_active.py",
+    "test_etf_holdings_active.py",
     "test_etf_meta_2026_11_15.py", "test_etf_nav.py",
-    "test_futures_etf_scope.py", "test_historical_prices_006201.py",
+    "test_frontend.js", "test_futures_etf_scope.py",
     "test_known_errors.py", "test_mi_index_freshness_guard.py",
-    "test_mklab_watchdog.py", "test_phase_a1_tools.py",
-    "test_phase_a2_contracts.py", "test_portfolio_units.js",
-    "test_screener_cols.js", "test_telegram.py",
-    "test_tw_etf_b_schema.py", "test_update_state_holdings.py",
+    "test_mklab_watchdog.py",
+    "test_phase_a2_contracts.py",
+    "test_telegram.py",
+    "test_tw_etf_b_schema.py",
 }
 
 # 非 CI 核心測試的主要分類；新增測試檔必須歸類，否則 --check 會 FAIL。
 NON_CI_CATEGORY = {
-    "test_corporate_actions_lifecycle.py": "local-regression",
-    "test_data_client_cache.js": "local-regression",
     "test_etf_holdings.py": "local-regression",
     "test_etf_holdings_dates.py": "local-regression",
     "test_etf_meta_preservation.py": "local-regression",
     "test_global_index_20d.py": "local-regression",
     "test_holdings_sources_395.py": "local-regression",
     "test_mklab_db_quality.py": "local-regression",
-    "test_phase_b_fee_mapping.py": "local-regression",
     "test_run_all_wrapper.py": "local-regression",
     "test_return_periods.py": "local-regression",
-    "test_screener_dcf.js": "local-regression",
     "test_us_returns.py": "local-regression",
-    "test_us_valuation_fields.py": "local-regression",
     "test_valuation.js": "local-regression",
-    "test_market_extras_2026_11_14.py": "dated-regression",
     "test_official_piotroski_2026_11_24.py": "dated-regression",
     "test_sec_edgar_2026_11_24.py": "dated-regression",
-    "test_split_schedule_2026_11_15.py": "dated-regression",
 }
 
 # 環境依賴 / 副作用備註（僅非預設者）
 TEST_NOTES = {
     "test_mklab_db_quality.py": "state_path→tempfile（不寫正式 scripts/db_quality_state.json）",
     "test_telegram.py": "依賴 TG 環境變數 + 網路",
-    "test_phase_b_fee_mapping.py": "依賴 tests/fixtures/etf-meta-00635U-cd3415cf.json",
     "test_official_piotroski_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
     "test_sec_edgar_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
 }

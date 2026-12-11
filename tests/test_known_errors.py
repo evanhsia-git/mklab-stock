@@ -1716,14 +1716,14 @@ check("歷史回歸：資料品質修正 unittest 組（原 test_data_rules_2026
       _dr13_res.wasSuccessful(),
       f"通過 {_dr13_res.testsRun - len(_dr13_res.failures) - len(_dr13_res.errors)}/{_dr13_res.testsRun}")
 
-# (4) Phase 10.2：其餘 7 份手動測試正式化（Phase 10 第一階段盤點發現，全部實測有效）。
+# (4) Phase 10.2：其餘手動測試正式化（Phase 10 第一階段盤點發現，全部實測有效）。
 #     unittest 型用 TestLoader；check 型（sys.exit 風格）用 subprocess 以退出碼判定。
+#     PR-4 整併：test_market_extras_2026_11_14 併入 test_global_index_20d、
+#     test_split_schedule_2026_11_15 併入 test_corporate_actions_2026_11_15、
+#     test_us_valuation_fields 併入 test_data_rules_2026_11_13（皆仍由 run_all 全量執行），故移除。
 for _name, _kind in (("test_etf_meta_2026_11_15", "unittest"),
                      ("test_corporate_actions_2026_11_15", "unittest"),
-                     ("test_market_extras_2026_11_14", "unittest"),
-                     ("test_split_schedule_2026_11_15", "unittest"),
                      ("test_us_returns", "unittest"),
-                     ("test_us_valuation_fields", "unittest"),
                      ("test_official_piotroski_2026_11_24", "check"),
                      ("test_sec_edgar_2026_11_24", "check")):
     _fp = os.path.join(ROOT, "tests", _name + ".py")
