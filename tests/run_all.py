@@ -57,6 +57,7 @@ NON_CI_CATEGORY = {
     "test_etf_holdings_dates.py": "local-regression",
     "test_etf_meta_preservation.py": "local-regression",
     "test_global_index_20d.py": "local-regression",
+    "test_holdings_sources_395.py": "local-regression",
     "test_mklab_db_quality.py": "local-regression",
     "test_phase_b_fee_mapping.py": "local-regression",
     "test_run_all_wrapper.py": "local-regression",
@@ -127,7 +128,7 @@ def check_classification(files):
     if not wired:
         lines.append("qa-gate.yml 未呼叫 tests/run_all.py（PR-3 接線遺失）"); ok = False
     lines.append(f"總數 {len(names)} 檔：" +
-                 "、".join(f"{k} {v}" for k, v in sorted(cats.items()) if k))
+                 "、".join(f"{k} {v}" for k, v in sorted(cats.items(), key=lambda kv: kv[0] or "") if k))
     lines.append(f"CI 核心清單 {len(CI_GATE_FILES)} 檔，已包含檔案 {len(CI_GATE_FILES & set(names))} 檔；"
                  f"qa-gate.yml 接線 run_all：{'是' if wired else '否'}")
     return ok, lines
