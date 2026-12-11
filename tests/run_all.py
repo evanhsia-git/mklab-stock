@@ -132,26 +132,52 @@ def command_for(path):
     return [node, path]
 
 
-# --- 案例層級解析（與檔案層級 PASS/FAIL 分開統計）---------------------------
-# unittest 摘要行（stderr）形如 "Ran 44 tests in 0.8s" + "OK (skipped=2)"；
-# script-style（自訂 print）無此摘要 → 案例數標示「未知」，絕不假裝 0。
+# --- 案例層級解析（與檔案層級 PASS/FAIL 分開統計，單次執行不重跑）---------
+# unittest 檔（含 unittest.main）以 wrapper 在「同一次」執行中以 __main__ 身份
+# 執行原檔並攔截 unittest.main()，從 TextTestResult 直接取得 skipped 明細；
+# 不再為了取明細而重跑整個測試檔（避免副作用操作重複觸發）。
+# 其餘檔案直接執行：unittest 摘要可解析者計案例數，script-style/JS 標示未知。
 _SUMMARY_RE = re.compile(r"Ran (\d+) tests?\b")
 _STATUS_RE = re.compile(r"^(OK|FAILED)(?: \((.*)\))?$", re.M)
+_CASEPROBE_RE = re.compile(r"CASEPROBE ran=(\d+) skipped=(\d+)")
 
-_PROBE = r"""
-import importlib.util, io, os, sys, unittest
+_WRAPPER = r"""
+import io, runpy, sys, unittest
+import unittest.mock  # noqa: F401 — 部分測試檔未自行 import mock，靠 main() 副作用取得
 path = sys.argv[1]
-sys.path.insert(0, os.path.dirname(path))
-spec = importlib.util.spec_from_file_location("caseprobe", path)
-mod = importlib.util.module_from_spec(spec)
-sys.modules["caseprobe"] = mod
-spec.loader.exec_module(mod)
-suite = unittest.TestLoader().loadTestsFromModule(mod)
-result = unittest.TextTestRunner(stream=io.StringIO()).run(suite)
-for test, reason in result.skipped:
-    print("SKIPPED-CASE %s :: %s" % (test.id(), reason))
-print("CASEPROBE ran=%d skipped=%d" % (result.testsRun, len(result.skipped)))
+
+
+def _fake_main(*args, **kwargs):
+    suite = unittest.TestLoader().loadTestsFromModule(sys.modules["__main__"])
+    stream = io.StringIO()
+    result = unittest.TextTestRunner(stream=stream, verbosity=0).run(suite)
+    if not result.wasSuccessful():
+        sys.stderr.write(stream.getvalue())
+    for test, reason in result.skipped:
+        print("SKIPPED-CASE %s :: %s" % (test.id(), reason))
+    print("CASEPROBE ran=%d skipped=%d failures=%d errors=%d" % (
+        result.testsRun, len(result.skipped), len(result.failures), len(result.errors)))
+    raise SystemExit(0 if result.wasSuccessful() else 1)
+
+
+unittest.main = _fake_main
+try:
+    runpy.run_path(path, run_name="__main__")
+except SystemExit as e:
+    sys.exit(e.code if isinstance(e.code, int) else 0)
+# 未呼叫 unittest.main（非本 wrapper 適用情境）→ 視為無案例可跑
+print("CASEPROBE ran=0 skipped=0 failures=0 errors=0")
+sys.exit(0)
 """
+
+
+def _is_unittest_style(path):
+    """靜態判定：檔案以 unittest.main() 執行（不 import、不執行任何測試碼）。"""
+    try:
+        text = open(path, encoding="utf-8", errors="ignore").read()
+    except OSError:
+        return False
+    return "unittest.main" in text
 
 
 def _parse_unittest(output):
@@ -167,34 +193,36 @@ def _parse_unittest(output):
     return {"ran": int(m.group(1)), "skipped": skipped}
 
 
-def _probe_skipped_names(path, timeout):
-    """以 TextTestRunner 重跑該檔取得 skipped 案例名稱+原因；失敗回 None（標示未知）。"""
-    try:
-        r = subprocess.run([sys.executable, "-c", _PROBE, path], cwd=ROOT,
-                           capture_output=True, text=True, timeout=min(timeout, 180))
-    except Exception:
-        return None
-    if not any(l.startswith("CASEPROBE") for l in r.stdout.splitlines()):
-        return None
-    return [l[len("SKIPPED-CASE "):] for l in r.stdout.splitlines()
-            if l.startswith("SKIPPED-CASE ")]
-
-
-def _case_info(path, output, timeout):
+def _case_info(path, output, timeout=None):
     case = {"known": False, "ran": None, "skipped": None, "skip_names": None}
-    if path.endswith(".py"):
-        parsed = _parse_unittest(output)
-        if parsed:
-            case.update(parsed)
-            case["known"] = True
-            if parsed["skipped"]:
-                case["skip_names"] = _probe_skipped_names(path, timeout)
+    if not path.endswith(".py"):
+        return case
+    cm = _CASEPROBE_RE.search(output)
+    if cm:
+        case["known"] = True
+        case["ran"] = int(cm.group(1))
+        case["skipped"] = int(cm.group(2))
+        case["skip_names"] = [l[len("SKIPPED-CASE "):] for l in output.splitlines()
+                              if l.startswith("SKIPPED-CASE ")]
+        return case
+    parsed = _parse_unittest(output)
+    if parsed:
+        case.update(parsed)
+        case["known"] = True
+        # 摘要只有計數無名稱：保留計數，名稱標示未知（不重跑、不冒險取明細）
+        case["skip_names"] = None
     return case
 
 
 def run_one(path, timeout):
-    """回傳 (status, secs, note, case)：case 為案例層級資訊（known=False 表示未知）。"""
-    cmd = command_for(path)
+    """回傳 (status, secs, note, case)：case 為案例層級資訊（known=False 表示未知）。
+
+    unittest 檔走單次 wrapper 執行（同時取得案例數與 skipped 明細，不重跑）；
+    其餘檔案直接執行，案例數未知（或僅能由摘要解析計數）。"""
+    if path.endswith(".py") and _is_unittest_style(path):
+        cmd = [sys.executable, "-c", _WRAPPER, path]
+    else:
+        cmd = command_for(path)
     if cmd is None:
         return "SKIP", 0.0, "未執行：找不到 node", _case_info(path, "", timeout)
     t0 = time.monotonic()
