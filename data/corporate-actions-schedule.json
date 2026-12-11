@@ -5,8 +5,7 @@
     "count": 1,
     "sources": {
       "TWSE_PRE": "https://openapi.twse.com.tw/v1/exchangeReport/TWTBAU1",
-      "TWSE_HIS": "https://openapi.twse.com.tw/v1/exchangeReport/TWTBAU2",
-      "TPEX_PRE": "https://www.tpex.org.tw/openapi/v1/tpex_intraday_trading_pre"
+      "TWSE_HIS": "https://openapi.twse.com.tw/v1/exchangeReport/TWTBAU2"
     }
   },
   "events": [
