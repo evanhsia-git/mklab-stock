@@ -119,7 +119,8 @@ Phase 0 初版的「官方來源待驗證」項目已完成：TWSE OpenAPI（`op
 - 合併：無專用端點，依 `t187ap04_L` 重大訊息與 MOPS 公告（merge 為重大訊息類別）。
 - 代號變更：無專用 API；可行偵測路徑＝官方母體 sym 消失＋新 sym 出現的成對變化，輔以 t187ap03_L 基本資料公司名比對。
 
-**pending→done 狀態收斂案例（00662）**：registry 與 stocks.json 內嵌均為 `pending`（split、resume_date=2026-11-17），但標的早已復牌（trading_status=active、price_asof=2026-12-09）——watchdog 的 `resume_date_missed()` 預定復牌日逾期檢查**機制存在**（pending/planned＋resume_date 已過 → 通知），但**通知之後沒有狀態收斂的自動化**：復牌事實明確（行情已恢復多日）事件仍停留 pending。Phase 1 需補「復牌行情已恢復 N 日 → 提議轉 done（待人工或白名條件自動確認）」的收斂流程，否則 registry 會持續累積過期 pending。
+**pending→done 狀態收斂案例（00662；Phase 0 調查時點＝2026-12-10，現況見註）**：registry 與 stocks.json 內嵌當時均為 `pending`（split、resume_date=2026-11-17），但標的早已復牌（trading_status=active、price_asof=2026-12-09）——watchdog 的 `resume_date_missed()` 預定復牌日逾期檢查**機制存在**（pending/planned＋resume_date 已過 → 通知），但**通知之後沒有狀態收斂的自動化**：復牌事實明確（行情已恢復多日）事件仍停留 pending。Phase 1 需補「復牌行情已恢復 N 日 → 提議轉 done（待人工或白名條件自動確認）」的收斂流程，否則 registry 會持續累積過期 pending。
+> **【Phase 1 已收斂（2026-12-11，HEAD ba1068d8c）】**00662 已依 `collapse_resumed()` 四條件（ratio 量化＋復牌日已過＋快照 active＋price 非 null 且 price_asof 晚於復牌日）收斂為 **done**（registry 與 stocks.json 內嵌同步），evidence 補 K 線復牌首日 2026-11-17 OHLC（開23.0／收23.1，5:1 換算 117.8/5=23.56 吻合）。本節以上文字保留為 Phase 0 調查記錄；現況以 registry 為準。
 
 ## 3. 問題清單與優先級
 
@@ -195,7 +196,7 @@ Phase 0 初版的「官方來源待驗證」項目已完成：TWSE OpenAPI（`op
 - 定義事件 schema、合法狀態轉換及欄位語意；優先相容擴充現有 registry（含 6108 的當沖語意分離：新增 `daytrade_restriction` 事件類型或獨立交易限制結構，不得與 halt_from/resume_date 共用欄位）。
 - ~~修正 daily-update 順序~~（**已由其他變更解決**：L156-158 已是 register → sanitize → repair → detect；驗收時確認即可，不需重作）。
 - 新增 registry ↔ stocks snapshot parity QA（**縮小範圍**：現有 qa_gate 已有 registry 品質檢查與跳空未登記警告；本項補**欄位級 parity**——type/ratio/halt_from/resume_date/status/halt_date——0053/2431 為現行違規案例）。
-- ~~新增 pending／planned 事件逾期檢查~~（**已由 watchdog `resume_date_missed()` 解決**）；改為補 **pending→done 狀態收斂**：復牌行情已恢復 N 日 → 提議轉 done（00662 為現行案例：復牌逾 3 週仍 pending）。
+- ~~新增 pending／planned 事件逾期檢查~~（**已由 watchdog `resume_date_missed()` 解決**）；改為補 **pending→done 狀態收斂**：復牌行情已恢復 N 日 → 提議轉 done（00662 為 Phase 0 案例：復牌逾 3 週仍 pending；**已於 Phase 1 收斂為 done**——collapse_resumed＋qa_gate COLLAPSE Check）。
 - 將當沖限制資料與全面停牌資料分離；先修正 6108 類型語意，不得把當沖限制當作停牌。
 - 8 檔 ETF listing_date 以 `tw-etf-meta.json` identification 對寫補齊（小範圍、來源已驗證）。
 - 明確處理日期精度、事件取消、事件延期及官方資料修正。

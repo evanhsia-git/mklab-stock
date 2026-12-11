@@ -1004,6 +1004,28 @@ def run(json_path=None):
         c.warn(f"檢查失敗: {e}", "人工確認排程檔", "")
     add(c)
 
+    # 4b) CORPORATE_ACTION_SCHEMA（P0-1，PR #90 Phase 1；2026-12-11 複核接入）：
+    #     registry 逐筆 validate_action（事件類型/狀態/來源/日期含日曆有效性/ratio 範圍/
+    #     day_trade_only 防呆）。registry 是 SSOT，非法條目不得靜默存在。
+    c = Check("Data", "公司行為 registry Schema (CORPORATE_ACTION_SCHEMA)")
+    try:
+        ca_doc0 = json.load(open(ca_path, encoding="utf-8")) if os.path.exists(ca_path) else {}
+        invalid = []
+        for a in ca_doc0.get("actions", []):
+            errs = corporate_actions.validate_action(a) if corporate_actions else ["模組載入失敗"]
+            if errs:
+                invalid.append(f"{a.get('sym')}({'; '.join(errs[:2])})")
+        if invalid:
+            c.error(f"registry {len(invalid)} 筆事件不通過 Schema 驗證: {', '.join(invalid[:6])}"
+                    + (f" 等 {len(invalid)} 筆" if len(invalid) > 6 else ""),
+                    "依 data/corporate-actions.json meta.fields 修正事件欄位（type/status/日期/來源）",
+                    ca_path)
+        else:
+            c.ok(f"registry {len(ca_doc0.get('actions', []))} 筆事件 Schema 驗證全部通過")
+    except Exception as e:
+        c.warn(f"Schema 檢查失敗: {e}", "人工核對 corporate-actions.json", "")
+    add(c)
+
     # 5) CORPORATE_ACTION_PARITY（P0-3，PR #90 Phase 1）：registry ↔ stocks.json 內嵌
     #    corporate_action 欄位級比對（type/ratio/cash_refund/halt_from/resume_date/status/source）。
     #    registry 是 SSOT：快照落後（如 12-10 的 0053/2431）必須指出標的與欄位，不得掩蓋。

@@ -59,6 +59,17 @@ class P0SchemaCompat(unittest.TestCase):
              "status": "done", "source": "x", "resume_date": "2025-06"}
         self.assertEqual(mod_ca.validate_action(a), [])
 
+    def test_calendar_invalid_date_rejected(self):
+        # 複核缺口（Ivan 2026-12-11）：字串格式合法但日曆不存在的日期必須被拒
+        a = {"sym": "9999", "name": "x", "type": "split", "status": "planned",
+             "source": "x", "halt_from": "2026-02-30"}
+        errs = mod_ca.validate_action(a)
+        self.assertTrue(any("halt_from" in e for e in errs), f"2026-02-30 應被拒: {errs}")
+        # 月份精度同樣驗日曆
+        b = {"sym": "9998", "name": "x", "type": "split", "status": "planned",
+             "source": "x", "resume_date": "2025-13"}
+        self.assertTrue(any("resume_date" in e for e in mod_ca.validate_action(b)))
+
     def test_6108_marked_day_trade_only(self):
         reg = load_json("data/corporate-actions.json")
         a = next(x for x in reg["actions"] if x["sym"] == "6108")
@@ -267,6 +278,20 @@ class P1CollapseResumed(unittest.TestCase):
         reg = {"actions": [self._event(status="planned", ratio=None, halt_from=None)]}
         proposals = mod_ca.collapse_resumed(reg, [self._snapshot_row()], today="2026-12-10")
         self.assertEqual(proposals, [])
+
+    def test_active_with_null_price_not_proposed(self):
+        # 複核缺口（Ivan 2026-12-11）：active 但 price=null（00625K/00643K 型）＝無有效行情，
+        # 不得視為復牌證據（只看 price_asof 日期會誤判）
+        reg = {"actions": [self._event()]}
+        proposals = mod_ca.collapse_resumed(
+            reg, [{"sym": "00662", "trading_status": "active", "price": None,
+                   "price_asof": "2026-12-09"}], today="2026-12-10")
+        self.assertEqual(proposals, [])
+
+    def test_transition_legality_enforced_in_collapse(self):
+        # 複核缺口：collapse_resumed 必須經 legal_transition 約束（pending→done 合法；
+        # 非法轉換不得提議）
+        self.assertTrue(mod_ca.legal_transition("pending", "done"))
 
     def test_done_idempotent(self):
         # 已 done → 不再產生提議（重複執行不得造成資料變動）

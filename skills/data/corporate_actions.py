@@ -76,12 +76,22 @@ def validate_action(a):
         except (TypeError, ValueError):
             errs.append(f"ratio: {ratio!r} 非數值")
     # 日期欄位：YYYY-MM-DD（日精度）或 YYYY-MM（月精度，如 00663L '2025-06'）皆合法；
-    # day_trade_only 事件不得填停牌日期（P0-2）
+    # 格式之外還驗日曆有效性（2026-02-30／2025-13 這類字串合法但不存在的日期必須拒絕，
+    # 2026-12-11 複核補強）；day_trade_only 事件不得填停牌日期（P0-2）
+    import datetime as _dt
     for k in ("halt_from", "resume_date"):
         v = a.get(k)
-        if v and not (len(str(v)) in (7, 10) and str(v)[4] == "-"
-                      and (len(str(v)) == 7 or str(v)[7] == "-")):
+        if not v:
+            continue
+        sv = str(v)
+        fmt_ok = len(sv) in (7, 10) and sv[4] == "-" and (len(sv) == 7 or sv[7] == "-")
+        if not fmt_ok:
             errs.append(f"{k}: {v!r} 非日期格式（YYYY-MM-DD／YYYY-MM 或 null）")
+            continue
+        try:
+            _dt.date.fromisoformat(sv if len(sv) == 10 else sv + "-01")
+        except ValueError:
+            errs.append(f"{k}: {v!r} 日曆上不存在（非有效日期）")
     if a.get("day_trade_only") and (a.get("halt_from") or a.get("resume_date")):
         errs.append("day_trade_only: 當沖限制事件不得填 halt_from/resume_date（P0-2）")
     if a.get("day_trade_only") and a.get("status") == "pending":
@@ -141,9 +151,11 @@ def collapse_resumed(reg, stocks, today=None):
 
     提議條件（全部滿足，缺一不可）：
     1. status=pending 且 ratio 已量化（未量化者先補登，不得直接收斂）；
-    2. resume_date 已過（ISO 比較）；
-    3. 快照中該標的 trading_status=active（行情事實：已恢復交易）；
-    4. price_asof 存在且晚於 resume_date（復牌後有新行情，非停牌前舊價）。
+    2. 轉換經 legal_transition 約束（pending→done；2026-12-11 複核補強）；
+    3. resume_date 已過（ISO 比較）；
+    4. 快照中該標的 trading_status=active（行情事實：已恢復交易）；
+    5. **price 非 null 且 price_asof 晚於 resume_date**（有效新行情，非停牌前舊價——
+       active 但 price=null 的標的（00625K/00643K 型）不算復牌證據，2026-12-11 複核補強）。
     不得單純依日期經過自動完成；cancelled 一律不提議；done 冪等（重跑不變）。
     回傳 [{sym, from_status, to_status, evidence}]——提議清單，由呼叫端（QA/人工）確認後套用。
     """
@@ -156,11 +168,15 @@ def collapse_resumed(reg, stocks, today=None):
             continue
         if a.get("day_trade_only"):
             continue
+        if not legal_transition(a.get("status"), "done"):
+            continue
         resume = str(a.get("resume_date") or "").strip()
         if not (len(resume) == 10 and resume < today):
             continue
         s = smap.get(str(a.get("sym"))) or {}
         if s.get("trading_status") != "active":
+            continue
+        if s.get("price") is None:          # 有效行情防禦：null 價不得當復牌證據
             continue
         pasof = str(s.get("price_asof") or "").strip()
         if not (len(pasof) == 10 and pasof > resume):
