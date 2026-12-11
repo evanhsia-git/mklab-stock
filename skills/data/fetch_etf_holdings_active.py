@@ -864,14 +864,14 @@ def fetch_blackrock(code, name):
         if not ticker or weight is None:
             continue
         raw_rows.append({"ticker": ticker, "name": holding_name,
-                         "asset_class": asset_class_raw})
-        holdings.append((ticker, holding_name or ticker, weight,
-                         None if shares is None else int(shares)))
+                         "asset_class": asset_class_raw,
+                         "weight": weight,
+                         "shares": shares})
     # 診斷（#395 第二階段取證）：iShares CSV 標準含現金/衍生品行——全量分類明細
     # （不得截斷；每筆保留類型、原始名稱與判定理由，供口徑取證）
     securities, non_securities = classify_blackrock_rows(raw_rows)
     type_counts = {}
-    print(f"[blackrock] {code}: CSV 有效行 {len(holdings)}，證券 {len(securities)}，"
+    print(f"[blackrock] {code}: CSV 有效行 {len(raw_rows)}，證券 {len(securities)}，"
           f"非證券 {len(non_securities)}（產品頁標示 {expected_count}）")
     ac_counts = {}
     for row in raw_rows:
@@ -886,13 +886,27 @@ def fetch_blackrock(code, name):
     # 證券行依官方 Asset Class 欄分布——頁面「投資標的數」若只計某資產類別
     # （如 Equity），可由此對帳；無法解釋的差異一律維持 fail-closed
     print(f"[blackrock] {code}: 證券 Asset Class 分布: {ac_counts}")
+    # 口徑（#395 第三階段，GHA 取證 run #48712966149 實證）：
+    #   009834 CSV 73 行 = 62 指數股票型 + 3 FX（外匯避險部位） + 8 現金
+    #   009835 CSV 132 行 = 100 指數股票型 + 15 FX + 17 現金
+    # 產品頁「投資標的數」（62/100）＝ Asset Class「指數股票型」的行數——
+    # FX 避險與現金部位不是投資標的，iShares 頁面口徑即排除。
+    # items 只收「指數股票型」證券（與頁面同口徑）；其餘行計入 source_note 分布。
+    holdings = [(r["ticker"], r["name"], r["weight"],
+                 None if r["shares"] is None else int(r["shares"]))
+                for r in raw_rows
+                if blackrock_row_type(r)[0] == "security"
+                and (r["asset_class"] or "").upper() == "指數股票型"]
     if len(holdings) != expected_count:
         raise AdapterError(
-            f"blackrock {code}: CSV {len(holdings)} 檔（證券 {len(securities)}／非證券 "
-            f"{len(non_securities)}），產品頁標示 {expected_count} 檔；拒絕寫入不完整資料")
+            f"blackrock {code}: CSV {len(raw_rows)} 行中指數股票型 {len(holdings)} 檔"
+            f"（另 FX/現金等非標的 {len(raw_rows) - len(holdings)} 行），"
+            f"產品頁標示 {expected_count} 檔；拒絕寫入不完整資料")
     return data_date, validate_holdings(holdings, code), {
         "n": expected_count,
-        "source_note": "貝萊德官方產品頁 holdings CSV；完整檔數與基準日已對照產品頁",
+        "source_note": (f"貝萊德官方產品頁 holdings CSV；CSV {len(raw_rows)} 行="
+                        f"{len(holdings)} 指數股票型+{len(raw_rows) - len(holdings)} "
+                        f"FX/現金（非投資標的，頁面口徑即排除）；n 與產品頁「投資標的數」同口徑"),
     }
 
 
