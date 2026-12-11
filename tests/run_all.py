@@ -3,15 +3,26 @@
 
 用法：
   python3 tests/run_all.py                 # 全部執行
-  python3 tests/run_all.py --list          # 只列出會執行的檔案
+  python3 tests/run_all.py --list          # 只列出會執行的檔案（含分類）
+  python3 tests/run_all.py --check         # 驗證分類清單與 qa-gate 白名單一致
   python3 tests/run_all.py --only etf_nav  # 檔名包含關鍵字的才執行（可重複）
   python3 tests/run_all.py --timeout 300   # 單檔逾時秒數（預設 300）
+  python3 tests/run_all.py --strict        # Node.js 缺失視為 FAIL（CI 預設開啟）
 
-結束碼：全部通過為 0；任一檔案失敗（非零退出或逾時）為 1。
+結束碼：全部通過為 0；任一檔案失敗/逾時、或清單不符、或（strict 時）Node.js
+缺失導致 JS 測試未執行，為 1。本機無 Node.js 時 JS 檔標記 SKIP（未執行，
+不等同 PASS），CI 環境（CI=true）自動 strict。
 每個檔案以子程序執行，cwd 為 repo 根目錄，互不污染全域狀態。
+
+分類清單（單一主要分類，CI 清單以 qa-gate.yml 為單一權威來源，動態解析不複製）：
+  ci-gate          qa-gate.yml 白名單（CI 必備）
+  local-regression 本機回歸專項（未進 CI）
+  dated-regression 日期型一次性回歸存檔（未進 CI）
+  env-dependent    需外部環境/憑證（未進 CI）
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +31,38 @@ import time
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS_DIR)
 
+# 非 CI 測試的主要分類（CI 檔不列於此，一律歸 ci-gate）；新增測試檔必須歸類，
+# 否則 --check 會 FAIL。env/sidefx 僅記錄非預設情境。
+NON_CI_CATEGORY = {
+    "test_corporate_actions_lifecycle.py": "local-regression",
+    "test_data_client_cache.js": "local-regression",
+    "test_etf_holdings.py": "local-regression",
+    "test_etf_holdings_dates.py": "local-regression",
+    "test_etf_meta_preservation.py": "local-regression",
+    "test_global_index_20d.py": "local-regression",
+    "test_mklab_db_quality.py": "local-regression",
+    "test_phase_b_fee_mapping.py": "local-regression",
+    "test_return_periods.py": "local-regression",
+    "test_screener_dcf.js": "local-regression",
+    "test_us_returns.py": "local-regression",
+    "test_us_valuation_fields.py": "local-regression",
+    "test_valuation.js": "local-regression",
+    "test_market_extras_2026_11_14.py": "dated-regression",
+    "test_official_piotroski_2026_11_24.py": "dated-regression",
+    "test_sec_edgar_2026_11_24.py": "dated-regression",
+    "test_split_schedule_2026_11_15.py": "dated-regression",
+    "test_telegram.py": "env-dependent",
+}
+
+# 環境依賴 / 副作用備註（僅非預設者）
+TEST_NOTES = {
+    "test_mklab_db_quality.py": "state_path→tempfile（不寫正式 scripts/db_quality_state.json）",
+    "test_telegram.py": "依賴 TG 環境變數 + 網路",
+    "test_phase_b_fee_mapping.py": "依賴 tests/fixtures/etf-meta-00635U-cd3415cf.json",
+    "test_official_piotroski_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
+    "test_sec_edgar_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
+}
+
 
 def discover():
     names = sorted(
@@ -27,6 +70,55 @@ def discover():
         if (f.startswith("test_") and (f.endswith(".py") or f.endswith(".js")))
     )
     return [os.path.join(TESTS_DIR, n) for n in names]
+
+
+def ci_whitelist():
+    """解析 qa-gate.yml 的測試清單（權威來源），回傳檔名集合。"""
+    path = os.path.join(ROOT, ".github", "workflows", "qa-gate.yml")
+    if not os.path.exists(path):
+        return set()
+    text = open(path, encoding="utf-8").read()
+    return set(re.findall(r"tests/(test_[\w.]+\.(?:py|js))", text))
+
+
+def classify(name, ci):
+    if name in ci:
+        return "ci-gate"
+    return NON_CI_CATEGORY.get(name)
+
+
+def check_classification(files):
+    """驗證：每個測試檔恰有一個分類、CI 清單與白名單一致、無陳舊條目。
+
+    回傳 (ok, lines)。"""
+    names = [os.path.basename(f) for f in files]
+    ci = ci_whitelist()
+    lines, ok = [], True
+    from collections import Counter
+    cats = Counter()
+    for n in names:
+        c = classify(n, ci)
+        if c is None:
+            lines.append(f"未分類: {n}（新增測試檔須在 run_all.py 歸類）")
+            ok = False
+        cats[c] += 1
+    stale = set(NON_CI_CATEGORY) - set(names)
+    if stale:
+        lines.append(f"分類清單有已不存在的檔案: {sorted(stale)}"); ok = False
+    stray_ci = sorted(ci - set(names))
+    if stray_ci:
+        lines.append(f"qa-gate 白名單有不存在的測試檔: {stray_ci}"); ok = False
+    overlap = set(NON_CI_CATEGORY) & ci
+    if overlap:
+        lines.append(f"同時歸類為 ci-gate 與非 CI 的檔案: {sorted(overlap)}"); ok = False
+    lines.append(f"總數 {len(names)} 檔：" +
+                 "、".join(f"{k} {v}" for k, v in sorted(cats.items()) if k))
+    ci_in_files = set(n for n in names if classify(n, ci) == "ci-gate")
+    lines.append(f"qa-gate 白名單 {len(ci)} 檔，與 ci-gate 分類 {len(ci_in_files)} 檔是否一致: "
+                 f"{'是' if ci_in_files == ci else '否'}")
+    if ci_in_files != ci:
+        ok = False
+    return ok, lines
 
 
 def command_for(path):
@@ -41,7 +133,7 @@ def command_for(path):
 def run_one(path, timeout):
     cmd = command_for(path)
     if cmd is None:
-        return "SKIP", 0.0, "找不到 node"
+        return "SKIP", 0.0, "未執行：找不到 node"
     t0 = time.monotonic()
     try:
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
@@ -59,23 +151,45 @@ def run_one(path, timeout):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--list", action="store_true", help="只列出檔案")
+    ap.add_argument("--list", action="store_true", help="只列出檔案（含分類）")
+    ap.add_argument("--check", action="store_true", help="驗證分類清單與 qa-gate 白名單一致")
     ap.add_argument("--only", action="append", default=[], help="檔名關鍵字過濾，可重複")
-    ap.add_argument("--timeout", type=int, default=300, help="單檔逾時秒數")
+    ap.add_argument("--timeout", type=int, default=300, help="單檔逾時秒數（預設 300）")
+    ap.add_argument("--strict", action="store_true",
+                    help="Node.js 缺失時 JS 測試 SKIP 視為 FAIL（CI=true 時自動開啟）")
     args = ap.parse_args()
+    strict = args.strict or os.environ.get("CI") == "true"
 
     files = discover()
+    if args.check:
+        if not files:
+            print("錯誤：探索不到任何測試檔（tests/ 缺失？）")
+            return 1
+        ok, lines = check_classification(files)
+        for l in lines:
+            print(l)
+        print("分類清單驗證：" + ("通過" if ok else "失敗"))
+        return 0 if ok else 1
+
     if args.only:
         files = [f for f in files if any(k in os.path.basename(f) for k in args.only)]
+        if not files:
+            print(f"錯誤：找不到符合關鍵字 {args.only} 的測試檔（拼字錯誤或檔案缺失）")
+            return 1
+    if not files:
+        print("錯誤：探索不到任何測試檔（tests/ 缺失？）")
+        return 1
     if args.list:
+        ci = ci_whitelist()
         for f in files:
-            print(os.path.relpath(f, ROOT))
+            n = os.path.basename(f)
+            cat = classify(n, ci) or "未分類"
+            note = TEST_NOTES.get(n, "")
+            print(f"{os.path.relpath(f, ROOT):<45} [{cat}]" + (f"  — {note}" if note else ""))
         print(f"共 {len(files)} 個檔案")
         return 0
-    if not files:
-        print("沒有符合的測試檔")
-        return 1
 
+    node_missing = shutil.which("node") is None
     results = []
     for f in files:
         name = os.path.relpath(f, ROOT)
@@ -83,12 +197,19 @@ def main():
         results.append((name, status, secs, note))
         print(f"{status:<8} {secs:6.1f}s  {name}" + (f"  — {note}" if note else ""), flush=True)
 
-    counts = {}
+    counts = {"PASS": 0, "FAIL": 0, "SKIP": 0, "TIMEOUT": 0}
     for _, s, _, _ in results:
         counts[s] = counts.get(s, 0) + 1
-    summary = "  ".join(f"{k} {v}" for k, v in sorted(counts.items()))
-    print(f"\n合計 {len(results)} 檔：{summary}")
-    bad = [r for r in results if r[1] not in ("PASS", "SKIP")]
+    print(f"\n合計 {len(results)} 檔：PASS {counts['PASS']}  FAIL {counts['FAIL']}  "
+          f"SKIP {counts['SKIP']}  TIMEOUT {counts['TIMEOUT']}")
+    bad = [r for r in results if r[1] in ("FAIL", "TIMEOUT")]
+    if counts["SKIP"] and node_missing:
+        msg = f"{counts['SKIP']} 個 JS 測試未執行（找不到 node）"
+        if strict:
+            print(f"錯誤：{msg}，且 strict 模式（CI）不允許未執行的測試冒充通過")
+            bad.append(("node", "SKIP", 0, msg))
+        else:
+            print(f"警告：{msg} — 標記 SKIP，不計 PASS（本機允許，CI 請用 --strict 或 CI=true）")
     return 1 if bad else 0
 
 
