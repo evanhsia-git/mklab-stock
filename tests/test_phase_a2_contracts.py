@@ -442,6 +442,23 @@ class SchemaContractAlignmentTests(unittest.TestCase):
         doc["stocks"][0]["price"] = None  # 停牌／無成交語義
         self.assertEqual(self._validate(doc), [], "null 價格屬合法語義，不得誤判")
 
+    def test_04a_unverified_security_type_allowed(self):
+        """security_type='unverified'（新掛牌 ETF 待人工確認，fetch_data.py 既有設計）
+        必須合法通過 schema——正式 stocks.json 的 00425A 即此值（PR #107 契約對齊）。"""
+        doc = json.loads(json.dumps(self.stocks))
+        doc["stocks"][0]["security_type"] = "unverified"
+        self.assertEqual(self._validate(doc), [],
+                         "'unverified' 是系統設計的合法暫存分類，不得誤判")
+
+    def test_04b_illegal_security_type_still_rejected(self):
+        """enum 修正只納入 'unverified'——其他非法值仍必須拒絕（不得放寬）。"""
+        doc = json.loads(json.dumps(self.stocks))
+        for bad in ("hacked", "verified", "equity", "ACTIVE_ETF"):
+            doc["stocks"][0]["security_type"] = bad
+            errs = self._validate(doc)
+            self.assertTrue(any("security_type" in e for e in errs),
+                            f"非法值 {bad!r} 必須被拒絕")
+
     def test_05_missing_schema_file_is_unverified_not_silent(self):
         """schema 檔缺失 → load_schema raise → UNVERIFIED『執行失敗』（明確回報，不可靜默略過）。"""
         import types
