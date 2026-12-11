@@ -527,36 +527,107 @@ def _taipei_today():
     return dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
 
 
-def _expected_trade_day():
-    """最近已完成交易日（台股）：13:30 收盤前不算今日，週末往前找工作日。
+def _load_trade_calendar_days():
+    """讀既有官方代理交易日曆 data/reference/trade-calendar.json 的 tw.trading_days。
 
-    與 scripts/update_state.py `_last_workday('tw')` 同語意（兩處獨立實作，
-    任一處變更須同步另一處；此處不跨目錄 import 以免執行路徑依賴）。"""
-    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+    與 scripts/database_audit.py 同一資料來源（單一來源）；讀取失敗回 []，
+    呼叫端退回工作日推導並在證據標明 fallback，不得假裝日曆已知。"""
+    try:
+        with open(os.path.join(OUT, "reference", "trade-calendar.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        days = (doc.get("tw") or {}).get("trading_days") or []
+        return sorted(str(d)[:10] for d in days if d)
+    except Exception:
+        return []
+
+
+def _resolve_trade_day(candidate, cal_days):
+    """候選日（已剔週末/收盤調整）對交易日曆解析：
+
+    - 日曆涵蓋範圍內：取 ≤ 候選日的最近交易日（國定假日被跳過）→ "trade-calendar"
+    - 日曆未涵蓋（候選日 > 日曆末日，曆下次延伸前無法證明是否假日）：
+      沿用工作日推導並標 "weekday-fallback"（證據可見，不宣稱已知交易日）。
+    與 update_state._last_workday('tw') 共用同一份日曆檔、同一解析規則。"""
+    if cal_days and cal_days[0] <= candidate <= cal_days[-1]:
+        earlier = [d for d in cal_days if d <= candidate]
+        if earlier:
+            return earlier[-1], "trade-calendar"
+    return candidate, "weekday-fallback"
+
+
+def _expected_trade_day_full(now=None):
+    """最近已完成交易日（台股）：13:30 收盤前不算今日，週末往前找工作日，
+    再以官方代理交易日曆解析國定假日（見 _resolve_trade_day）。
+    回傳 (date_iso, source)。與 update_state._last_workday('tw') 同語意
+    （兩處獨立實作共用同一日曆資料檔，任一處變更須同步另一處）。"""
+    tz = dt.timezone(dt.timedelta(hours=8))
+    now = (now.astimezone(tz) if now else dt.datetime.now(tz))
     d = now.date()
     if (now.hour + now.minute / 60) < 13.5:
         d -= dt.timedelta(days=1)
     while d.weekday() >= 5:
         d -= dt.timedelta(days=1)
-    return d.isoformat()
+    return _resolve_trade_day(d.isoformat(), _load_trade_calendar_days())
+
+
+def _expected_trade_day(now=None):
+    return _expected_trade_day_full(now)[0]
 
 
 def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False):
     """依「資料最終狀態」判定交易日完整性 outcome（Phase A，與本次 written 筆數無關）。
 
-    - complete：TWSE 與 TPEX 兩市場在 target_date 均有行情（實際日期＋筆數為證據）
-    - partial：僅一市場達標
-    - deferred：兩市場皆未達標且非硬失敗（官方未定稿/未發布，保留定稿防護語意）
+    逐市場完整判定（分類達標沿用 data_rules.snapshot_completeness 的 blocked 政策：
+    僅「上市個股」「上市ETF」為 0 才阻擋；上櫃兩類（含本母體全為 ETF 的 TPEX）
+    為 0 僅警告不阻擋，故 TPEX 以 pending_rows==0 為主要門檻）：
+    - eligible：該市場有歷史價格日期的標的（新上市尚無任何 price_asof 者排除，
+      計 excluded_no_history，不拖累市場）
+    - hit：price_asof == target_date
+    - excluded_suspended：未達標但 price 為 None（停牌/當日無成交沿用舊日期，
+      _strip_row_nulls 既有語意）——合理排除，不計待補
+    - pending_rows：未達標且仍有舊價格（真缺漏）；無法證明完整即 pending。
+      少量新資料（hit>0）絕不構成 complete，必須 pending_rows == 0。
+    - complete：hit>0、最新日期==target、pending_rows==0 且分類政策達標
+    - partial：僅一市場 complete
+    - deferred：兩市場皆未 complete 且非硬失敗（官方未定稿/未發布）
     - failed：來源硬失敗或 snapshot_completeness 阻擋（blocked）
     已完成資料重跑（written=0）只要 stocks 狀態完整仍判 complete。
     回傳 (outcome, markets 證據 dict)。"""
     def _ev(src):
-        dates = [str(s.get("price_asof") or "")[:10] for s in stocks
-                 if s.get("source") == src and s.get("price_asof")]
-        hit = sum(1 for d in dates if d == target_date) if target_date else 0
+        rows = [s for s in stocks if s.get("source") == src]
+        hit_rows = [s for s in rows
+                    if target_date and str(s.get("price_asof") or "")[:10] == target_date]
+        dates = [str(s.get("price_asof") or "")[:10] for s in rows if s.get("price_asof")]
         latest = max(dates) if dates else None
-        complete = bool(target_date) and hit > 0 and latest == target_date
-        return {"data_as_of": latest, "rows_on_target": hit, "rows_total": len(dates),
+        excluded_suspended = excluded_no_history = pending = 0
+        for s in rows:
+            d = str(s.get("price_asof") or "")[:10]
+            if d == target_date and target_date:
+                continue
+            if not d and s.get("price") is None:
+                excluded_no_history += 1      # 新上市尚無歷史價格
+            elif s.get("price") is None:
+                excluded_suspended += 1       # 停牌/無成交沿用舊日期
+            else:
+                pending += 1                  # 有舊價未更新到目標日：真待補
+        cats = {"上市個股": 0, "上市ETF": 0, "上櫃個股": 0, "上櫃ETF": 0}
+        for s in hit_rows:
+            key = ("上市" if s.get("source") == "TWSE" else "上櫃") + (
+                "ETF" if s.get("security_type") in ("etf", "unverified") else "個股")
+            if key in cats:
+                cats[key] += 1
+        if src == "TWSE":
+            cats_ok = cats["上市個股"] > 0 and cats["上市ETF"] > 0
+        else:
+            # 上櫃分類依 snapshot_completeness 既有政策僅警告不阻擋
+            # （本母體 TPEX 全為上櫃ETF）；完整性由 pending_rows==0 把關。
+            cats_ok = True
+        complete = (bool(target_date) and len(hit_rows) > 0 and latest == target_date
+                    and pending == 0 and cats_ok)
+        return {"data_as_of": latest, "rows_on_target": len(hit_rows),
+                "rows_total": len(rows), "pending_rows": pending,
+                "excluded_suspended": excluded_suspended,
+                "excluded_no_history": excluded_no_history,
                 "status": "complete" if complete else "pending"}
     markets = {"TWSE": _ev("TWSE"), "TPEX": _ev("TPEX")}
     n_complete = sum(1 for m in markets.values() if m["status"] == "complete")
@@ -574,14 +645,16 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False):
 def _record_outcome(stocks, *, failed=False, blocked=False):
     """將 outcome/markets/target_trade_date 寫入本輪 LOG.stats（供 fetch-log 與
     update_state record 彙總、daily-update Job Summary 顯示）。"""
-    target = _expected_trade_day()
+    target, target_source = _expected_trade_day_full()
     outcome, markets = _trade_day_outcome(stocks or [], target,
                                           failed=failed, blocked=blocked)
     LOG.stats["outcome"] = outcome
     LOG.stats["target_trade_date"] = target
+    LOG.stats["target_source"] = target_source
     LOG.stats["markets"] = markets
-    LOG.info(f"交易日完整性 outcome={outcome}（目標交易日 {target}；"
-             f"TWSE {markets['TWSE']['rows_on_target']} 筆、TPEX {markets['TPEX']['rows_on_target']} 筆達標）")
+    LOG.info(f"交易日完整性 outcome={outcome}（目標交易日 {target}，來源 {target_source}；"
+             f"TWSE 達標 {markets['TWSE']['rows_on_target']}、待補 {markets['TWSE']['pending_rows']}；"
+             f"TPEX 達標 {markets['TPEX']['rows_on_target']}、待補 {markets['TPEX']['pending_rows']}）")
     return outcome
 
 

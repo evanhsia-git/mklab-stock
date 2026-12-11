@@ -222,8 +222,9 @@ class MiIndexRowsBehaviorTests(unittest.TestCase):
         self.assertIn("同日重複 run", src, "同日冪等（skip/補齊）邏輯原樣保留")
 
 
-def _rows(src, date, n):
-    return [{"source": src, "price_asof": date}] * n
+def _rows(src, date, n, price=100.0, sec="stock"):
+    return [{"source": src, "price_asof": date, "price": price,
+             "security_type": sec}] * n
 
 
 class TradeDayOutcomeTests(unittest.TestCase):
@@ -239,13 +240,19 @@ class TradeDayOutcomeTests(unittest.TestCase):
     def outcome(self, stocks, **kw):
         return self.mod._trade_day_outcome(stocks, self.T, **kw)
 
+    def _complete_stocks(self):
+        # TWSE 須上市個股＋上市ETF 皆達標（snapshot_completeness 政策），TPEX 個股達標
+        return (_rows("TWSE", self.T, 2) + _rows("TWSE", self.T, 1, sec="etf")
+                + _rows("TPEX", self.T, 2))
+
     def test_complete_both_markets(self):
-        stocks = _rows("TWSE", self.T, 3) + _rows("TPEX", self.T, 2)
-        outcome, markets = self.outcome(stocks)
+        outcome, markets = self.outcome(self._complete_stocks())
         self.assertEqual(outcome, "complete")
         self.assertEqual(markets["TWSE"]["rows_on_target"], 3)
         self.assertEqual(markets["TPEX"]["rows_on_target"], 2)
         self.assertEqual(markets["TWSE"]["data_as_of"], self.T)
+        self.assertEqual(markets["TWSE"]["pending_rows"], 0)
+        self.assertEqual(markets["TWSE"]["excluded_suspended"], 0)
 
     def test_deferred_neither_market_finalized(self):
         stocks = _rows("TWSE", self.OLD, 3) + _rows("TPEX", self.OLD, 2)
@@ -255,7 +262,8 @@ class TradeDayOutcomeTests(unittest.TestCase):
         self.assertEqual(markets["TPEX"]["rows_on_target"], 0)
 
     def test_partial_only_twse_complete(self):
-        stocks = _rows("TWSE", self.T, 3) + _rows("TPEX", self.OLD, 2)
+        stocks = (_rows("TWSE", self.T, 2) + _rows("TWSE", self.T, 1, sec="etf")
+                  + _rows("TPEX", self.OLD, 2))
         outcome, markets = self.outcome(stocks)
         self.assertEqual(outcome, "partial")
         self.assertEqual(markets["TWSE"]["status"], "complete")
@@ -269,9 +277,64 @@ class TradeDayOutcomeTests(unittest.TestCase):
     def test_rerun_complete_state_still_complete(self):
         # written=0 情境：outcome 只看資料狀態——完整 stocks 再判一次仍 complete，
         # 不得因「本次沒寫入」誤判 failed/deferred。
-        stocks = _rows("TWSE", self.T, 2) + _rows("TPEX", self.T, 1)
+        stocks = self._complete_stocks()
         self.assertEqual(self.outcome(stocks)[0], "complete")
         self.assertEqual(self.outcome(list(stocks))[0], "complete")
+
+    def test_twse_single_hit_not_complete(self):
+        # P0：TWSE 僅 1 檔達標、其餘舊日期有價 → 絕不可 complete（維持 pending）
+        stocks = (_rows("TWSE", self.T, 1) + _rows("TWSE", self.OLD, 9)
+                  + _rows("TWSE", self.OLD, 2, sec="etf")
+                  + _rows("TPEX", self.T, 2))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["status"], "pending")
+        self.assertEqual(markets["TWSE"]["pending_rows"], 11)
+        self.assertEqual(outcome, "partial")
+
+    def test_tpex_few_hits_not_complete(self):
+        # P0：TPEX 118 檔僅少數達標 → 不可 complete
+        stocks = (_rows("TWSE", self.T, 2) + _rows("TWSE", self.T, 1, sec="etf")
+                  + _rows("TPEX", self.T, 2) + _rows("TPEX", self.OLD, 116))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TPEX"]["status"], "pending")
+        self.assertEqual(markets["TPEX"]["pending_rows"], 116)
+        self.assertEqual(outcome, "partial")
+
+    def test_suspended_rows_excluded_not_pending(self):
+        # 停牌（price=None、舊日期）合理排除：不進待補、市場仍可 complete
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", self.OLD, 3, price=None))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["excluded_suspended"], 3)
+        self.assertEqual(markets["TWSE"]["pending_rows"], 0)
+        self.assertEqual(outcome, "complete")
+
+    def test_new_listing_no_history_excluded(self):
+        # 新上市尚無歷史價格（price_asof 與 price 皆 None）排除，不拖累市場
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", None, 2, price=None)
+                  + _rows("TPEX", None, 1, price=None))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["excluded_no_history"], 2)
+        self.assertEqual(markets["TPEX"]["excluded_no_history"], 1)
+        self.assertEqual(outcome, "complete")
+
+    def test_holiday_resolved_by_calendar(self):
+        cal = ["2026-12-09", "2026-12-10", "2026-12-14"]
+        resolved, source = self.mod._resolve_trade_day("2026-12-11", cal)
+        self.assertEqual((resolved, source), ("2026-12-10", "trade-calendar"))
+        # 日曆未涵蓋（候選日 > 末日）：退工作日推導並明示來源，不假裝已知
+        resolved, source = self.mod._resolve_trade_day("2026-12-15", cal)
+        self.assertEqual((resolved, source), ("2026-12-15", "weekday-fallback"))
+
+    def test_expected_day_holiday_via_calendar(self):
+        import datetime as _dt
+        cal = ["2026-12-09", "2026-12-10", "2026-12-14"]
+        now = _dt.datetime(2026, 12, 11, 15, 0,
+                           tzinfo=_dt.timezone(_dt.timedelta(hours=8)))
+        with mock.patch.object(self.mod, "_load_trade_calendar_days",
+                               return_value=cal):
+            self.assertEqual(self.mod._expected_trade_day(now), "2026-12-10")
 
     def test_empty_stocks_deferred_not_failed(self):
         outcome, markets = self.outcome([])
@@ -334,13 +397,32 @@ class UpdateStateOutcomeTests(unittest.TestCase):
             lines = mod.outcome_summary_lines(doc)
             self.assertTrue(any("未記錄" in x for x in lines))
 
+    def test_last_workday_holiday_from_calendar(self):
+        # P1：國定假日（涵蓋範圍內）不可誤判為應有交易日；範圍外退工作日推導
+        import datetime as _dt
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _path = self._load_us(td)
+            cal_path = os.path.join(td, "trade-calendar.json")
+            with open(cal_path, "w", encoding="utf-8") as f:
+                json.dump({"tw": {"trading_days": ["2026-12-09", "2026-12-10",
+                                                  "2026-12-14"]}}, f)
+            mod.TRADE_CALENDAR_PATH = cal_path
+            fri_holiday = _dt.datetime(2026, 12, 11, 15, 0, tzinfo=mod._TPEI)
+            self.assertEqual(mod._last_workday("tw", now=fri_holiday), "2026-12-10")
+            beyond = _dt.datetime(2026, 12, 15, 15, 0, tzinfo=mod._TPEI)
+            self.assertEqual(mod._last_workday("tw", now=beyond), "2026-12-15")
+
     def test_summary_lines_include_evidence(self):
         import tempfile
         with tempfile.TemporaryDirectory() as td:
             mod, _path = self._load_us(td)
             doc = {"outcome": "deferred", "target_trade_date": "2026-12-11",
+                   "target_source": "trade-calendar",
                    "markets": {"TWSE": {"data_as_of": "2026-12-10", "rows_on_target": 0,
-                                        "rows_total": 1345, "status": "pending"},
+                                        "rows_total": 1345, "status": "pending",
+                                        "pending_rows": 1345, "excluded_suspended": 0,
+                                        "excluded_no_history": 0},
                                "TPEX": {"data_as_of": "2026-12-10", "rows_on_target": 0,
                                         "rows_total": 118, "status": "pending"}},
                    "update_state": {"tw-stock-daily": {
@@ -349,6 +431,8 @@ class UpdateStateOutcomeTests(unittest.TestCase):
             joined = "\n".join(lines)
             self.assertIn("deferred", joined)
             self.assertIn("TWSE", joined)
+            self.assertIn("trade-calendar", joined)
+            self.assertIn("待補=1345", joined)
             self.assertIn("待補原因", joined)
 
 
