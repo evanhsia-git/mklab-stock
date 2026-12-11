@@ -600,6 +600,49 @@ class UpdateStateOutcomeTests(unittest.TestCase):
                 joined = "\n".join(mod.outcome_summary_lines(doc))
                 self.assertIn("未記錄", joined)
 
+    def test_clear_script_protects_corrupt_and_missing(self):
+        # 清除腳本安全寫入：JSON 損壞／最外層非 dict → 明確失敗且原檔
+        # 內容完全不變；檔案不存在 → 安全建立空物件後續流程
+        import subprocess
+        import tempfile
+        wf_path = os.path.normpath(os.path.join(
+            HERE, "..", ".github/workflows/daily-update.yml"))
+        wf = open(wf_path, encoding="utf-8").read()
+        body = wf.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        body = "\n".join(line[10:] if line.startswith(" " * 10) else line
+                         for line in body.splitlines())
+
+        def _run(td, raw):
+            os.makedirs(os.path.join(td, "data"), exist_ok=True)
+            p = os.path.join(td, "data", "fetch-log.json")
+            if raw is not None:
+                with open(p, "wb") as f:
+                    f.write(raw)
+            script = os.path.join(td, "clear.py")
+            with open(script, "w", encoding="utf-8") as f:
+                f.write(body)
+            r = subprocess.run([sys.executable, script], cwd=td,
+                               capture_output=True, text=True)
+            return r, p
+
+        with tempfile.TemporaryDirectory() as td:
+            # 檔案不存在：建立空物件（清除指定欄位後為 {}）
+            r, p = _run(td, None)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(json.load(open(p, encoding="utf-8")), {})
+        with tempfile.TemporaryDirectory() as td:
+            # JSON 損壞：失敗且原檔 bytes 完全不變
+            raw = b'{"outcome": "complete", BROKEN'
+            r, p = _run(td, raw)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertEqual(open(p, "rb").read(), raw)
+        with tempfile.TemporaryDirectory() as td:
+            # 最外層非 dict：失敗且原檔不變
+            raw = b'[1, 2, 3]'
+            r, p = _run(td, raw)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertEqual(open(p, "rb").read(), raw)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -155,17 +155,35 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
+          import os
+          import sys
+          import tempfile
           p = "data/fetch-log.json"
           try:
-              doc = json.load(open(p, encoding="utf-8"))
-          except Exception:
+              with open(p, encoding="utf-8") as f:
+                  doc = json.load(f)
+          except FileNotFoundError:
               doc = {}
+          except json.JSONDecodeError as e:
+              print(f"::error::fetch-log.json JSON 損壞，拒絕覆寫原檔：{e}", file=sys.stderr)
+              sys.exit(1)
           if not isinstance(doc, dict):
-              doc = {}
+              print("::error::fetch-log.json 最外層不是 dict，拒絕覆寫原檔", file=sys.stderr)
+              sys.exit(1)
           for k in ("outcome", "outcome_reason", "markets", "target_trade_date", "target_source"):
               doc.pop(k, None)
-          with open(p, "w", encoding="utf-8") as f:
-              json.dump(doc, f, ensure_ascii=False, indent=2)
+          _dir = os.path.dirname(os.path.abspath(p))
+          _fd, _tmp = tempfile.mkstemp(dir=_dir, suffix=".tmp")
+          try:
+              with os.fdopen(_fd, "w", encoding="utf-8") as f:
+                  json.dump(doc, f, ensure_ascii=False, indent=2)
+              os.replace(_tmp, p)
+          except BaseException:
+              try:
+                  os.unlink(_tmp)
+              except OSError:
+                  pass
+              raise
           PY
       - name: 每日行情與指標＋市場摘要
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
