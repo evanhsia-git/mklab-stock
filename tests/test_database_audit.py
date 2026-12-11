@@ -16,12 +16,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 from fetch_data import snapshot_completeness  # noqa: E402
 import data_rules  # noqa: E402
+from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
-RESULTS = []
+H = Harness()
 
 
 def check(name, cond):
-    RESULTS.append((name, bool(cond)))
+    H.check(name, cond)
 
 
 def mk(sym, name, src="TWSE", st="stock", date="2026-11-27"):
@@ -517,11 +518,7 @@ def run():
 
 def main():
     run()
-    fails = [n for n, ok in RESULTS if not ok]
-    print(f"合計 {len(RESULTS)} 項，PASS {len(RESULTS) - len(fails)}，FAIL {len(fails)}")
-    for n in fails:
-        print(f"  ❌ {n}")
-    return 0 if not fails else 1
+    return H.report()
 
 
 if __name__ == "__main__":

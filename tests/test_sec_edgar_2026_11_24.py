@@ -7,17 +7,17 @@ Piotroski 9 項手算、Altman Z 手算、缺輸入→null＋missing_inputs 如�
 import importlib.util
 import sys
 from pathlib import Path
+from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("sec_edgar", ROOT / "skills" / "data" / "fetch_sec_edgar.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
-results = []
+H = Harness()
 
 
-def check(name, cond, detail=""):
-    results.append((name, cond, detail))
+check = H.check
 
 
 def fact(start, end, val, form="10-K", fp="FY", filed="2026-02-01", unit="USD"):
@@ -130,8 +130,4 @@ check("缺 OCF→部分評分（covered 如實）＋missing 如實",
       f"F={s3.get('piotroski_f')} covered={s3.get('piotroski_covered')} miss={miss3[:3]}")
 check("sloan 缺輸入→null", "sloan_accruals" not in s3, str(s3.get("sloan_accruals")))
 
-fails = [r for r in results if not r[1]]
-for name, cond, detail in results:
-    print(f"{'PASS' if cond else 'FAIL'}  {name}  {detail}")
-print(f"\n合計 {len(results)} 項，PASS {len(results) - len(fails)}，FAIL {len(fails)}")
-sys.exit(1 if fails else 0)
+sys.exit(H.report())

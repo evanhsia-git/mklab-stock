@@ -7,6 +7,7 @@
 import importlib.util
 import sys
 from pathlib import Path
+from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
@@ -14,11 +15,10 @@ spec = importlib.util.spec_from_file_location(
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
-results = []
+H = Harness()
 
 
-def check(name, cond, detail=""):
-    results.append((name, cond, detail))
+check = H.check
 
 
 # 手算 fixture（單位：千元）——本期 2026Q2 vs 去年同期 2025Q2
@@ -60,8 +60,4 @@ check("金融業（無毛利）＋缺 CFO：F=4 covered=6/9",
 s4, _ = m.compute_piotroski({}, {}, prev_period_ok=False)
 check("全缺輸入→無 piotroski_f（不造假 0 分）", "piotroski_f" not in s4, str(list(s4)))
 
-fails = [r for r in results if not r[1]]
-for name, cond, detail in results:
-    print(f"{'PASS' if cond else 'FAIL'}  {name}  {detail}")
-print(f"\n合計 {len(results)} 項，PASS {len(results) - len(fails)}，FAIL {len(fails)}")
-sys.exit(1 if fails else 0)
+sys.exit(H.report())

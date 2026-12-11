@@ -12,12 +12,12 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import compute_periods as cp
+from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
-results = []
+H = Harness()
 
 
-def check(name, ok, detail=""):
-    results.append((name, "PASS" if ok else "FAIL", detail))
+check = H.check
 
 
 def kr(ymd, close):
@@ -225,10 +225,4 @@ try:
 except ValueError:
     check("未知標籤 → ValueError", True)
 
-# ── 輸出 ──
-w = max(len(n) for n, _, _ in results)
-for n, st, d in results:
-    print(f"{st:4}  {n.ljust(w)}  {d}")
-fails = [r for r in results if r[1] != "PASS"]
-print(f"\n合計 {len(results)} 項，PASS {len(results)-len(fails)}，FAIL {len(fails)}")
-sys.exit(1 if fails else 0)
+sys.exit(H.report())
