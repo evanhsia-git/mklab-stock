@@ -404,5 +404,82 @@ class SafePublishTests(unittest.TestCase):
         self.assertIn("未經使用者批准不得使用", src)
 
 
+class SchemaContractAlignmentTests(unittest.TestCase):
+    """Phase 1 Schema 契約對齊（PR #103 計畫）：正常資料 PASS、異常資料 FAIL、
+    無契約資料集明確標 NO_SCHEMA（SKIPPED——不得美化為 PASS／不得靜默）。
+    全部以正式資料唯讀驗證＋fixture 注入異常，不覆蓋任何正式檔案。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import mklab_db_quality as q
+        cls.q = q
+        cls.sv = B.sv
+        cls.master = json.load(open(os.path.join(DATA, "schema", "master.schema.json"),
+                                    encoding="utf-8"))
+        cls.stocks = json.load(open(os.path.join(DATA, "stocks.json"), encoding="utf-8"))
+
+    def _validate(self, doc):
+        return self.sv.validate(doc, self.master)
+
+    def test_01_real_stocks_pass(self):
+        errs = self._validate(self.stocks)
+        self.assertEqual(errs, [], f"正式 stocks.json 應 0 錯（實得 {errs[:3]}）")
+
+    def test_02_missing_required_sym_fails(self):
+        doc = json.loads(json.dumps(self.stocks))
+        doc["stocks"][0].pop("sym", None)
+        errs = self._validate(doc)
+        self.assertTrue(any("sym" in e for e in errs), "缺 sym 必須被正確辨識")
+
+    def test_03_wrong_type_price_fails(self):
+        doc = json.loads(json.dumps(self.stocks))
+        doc["stocks"][0]["price"] = "123.4"  # 字串型價格（qa_gate 舊缺口）
+        errs = self._validate(doc)
+        self.assertTrue(any("price" in e for e in errs), "字串型價格必須 FAIL（型別把關）")
+
+    def test_04_null_price_allowed(self):
+        doc = json.loads(json.dumps(self.stocks))
+        doc["stocks"][0]["price"] = None  # 停牌／無成交語義
+        self.assertEqual(self._validate(doc), [], "null 價格屬合法語義，不得誤判")
+
+    def test_05_missing_schema_file_is_unverified_not_silent(self):
+        """schema 檔缺失 → load_schema raise → UNVERIFIED『執行失敗』（明確回報，不可靜默略過）。"""
+        import types
+        doc_cache = {"stocks.json": self.stocks}
+        real_sv = sys.modules.get("schema_validator")
+
+        def _boom(name):
+            raise FileNotFoundError(name)
+
+        fake = types.ModuleType("schema_validator")
+        fake.load_schema = _boom
+        fake.validate = lambda *a, **k: []
+        sys.modules["schema_validator"] = fake
+        try:
+            msgs = self.q.check_schemas(doc_cache)
+        finally:
+            if real_sv is not None:
+                sys.modules["schema_validator"] = real_sv
+            else:
+                sys.modules.pop("schema_validator", None)
+        self.assertTrue(any("執行失敗" in m for m in msgs["UNVERIFIED"]),
+                        f"schema 檔缺失必須明確回報 UNVERIFIED（實得 {msgs}）")
+
+    def test_06_no_schema_datasets_are_skipped_not_pass(self):
+        doc_cache = {"stocks.json": self.stocks}
+        msgs = self.q.check_schemas(doc_cache)
+        joined = "\n".join(msgs["SKIPPED"])
+        self.assertIn("etf-meta.json", joined)
+        self.assertIn("tw-etf-fees.json", joined)
+        self.assertIn("NO_SCHEMA", joined)
+        # 不得美化：無契約資料集不得出現在 PASS，也不得殘留錯配 UNVERIFIED
+        self.assertFalse(any("etf-meta" in m or "tw-etf-fees" in m for m in msgs["PASS"]),
+                         "無契約資料集不得顯示為 PASS")
+        self.assertFalse(any("etf-meta" in m or "tw-etf-fees" in m for m in msgs["UNVERIFIED"]),
+                         "錯配已移除，不得殘留舊配對 UNVERIFIED")
+        self.assertTrue(any("stocks.json" in m for m in msgs["PASS"]),
+                         "對齊後 stocks.json 應 PASS")
+
+
 if __name__ == "__main__":
     unittest.main()

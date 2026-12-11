@@ -114,6 +114,16 @@ def main():
     }
     cov = {"halted": len(halted)}
 
+    # Option A 瘦身（與 compute_indicators 寫回同一模式）：序列化輸出階段省略 null 欄位，
+    # 但保留 QA gate 強制要求的必備欄位 {sym, name, price, open, high, low, volume}，
+    # 避免停牌股因價格為 null 而缺漏欄位 BLOCK DEPLOY。
+    # merge_record 會為無停牌資料的標的賦 halt_date/halt_resume=None（復牌清空語義，
+    # 讀取端 .get() 仍為 None，語義等價）；若不 strip，這些 null 會在每次班次重新
+    # 寫回 stocks.json（實測 1,460 筆 ≈ 50KB，佔 1,300KB 預算約 4%）。
+    REQUIRED = ("sym", "name", "price", "open", "high", "low", "volume")
+    snap["stocks"] = [{k: v for k, v in r.items() if v is not None or k in REQUIRED}
+                      for r in snap.get("stocks", [])]
+
     with open(STOCKS, "w", encoding="utf-8") as f:
         json.dump(snap, f, ensure_ascii=False, separators=(",", ":"))
 

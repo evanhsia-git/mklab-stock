@@ -172,12 +172,12 @@ html {
 .heatmap-table { width: 100%; border-collapse: collapse; }
 
 /* 表格/清單裡的小型移除鍵（Compare 頁比較清單使用） */
-.cmp-rm {
-  margin-left: 6px;
+.page-compare .cmp-rm {
+  margin-left: 4px;
   cursor: pointer;
   color: var(--muted);
 }
-.cmp-rm:hover { color: var(--down); }
+.page-compare .cmp-rm:hover { color: var(--down); }
 
 /* Screener 頁複選條件群組的間距 */
 .chk-mb { margin-bottom: 10px; }
@@ -244,3 +244,70 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .nav a { color: var(--ink); }
 .nav a.active { color: #fff; }
 /* 品牌超連結：主標題 mklab-stock，顏色由 layout.css 的 [data-theme] 規則統一管理（深色＝白、淺色＝黑） */
+
+/* =========================================================
+   Page-scoped styles
+   Keep page-only rules here; body classes prevent cross-page leakage.
+   ========================================================= */
+
+/* ===== Compare: mklab-stock-compare.html ===== */
+.page-compare #cmpTable td, .page-compare #cmpTable th { text-align: center; }
+.page-compare #cmpTable td:first-child, .page-compare #cmpTable th:first-child { text-align: left; }
+.page-compare #cmpTable td.best { color: var(--up); font-weight: 700; }
+.page-compare .cmp-opt { margin-right: 14px; white-space: nowrap; }
+.page-compare .cmp-opt input { margin-right: 4px; }
+.page-compare .ind-bar { display:inline-block; height:8px; background:var(--accent); border-radius:4px; vertical-align:middle; margin-right:6px; }
+.page-compare #cmpReturnsChart { height: 380px; }
+
+/* ===== Portfolio: mklab-stock-portfolio.html ===== */
+.page-portfolio .pf-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.page-portfolio .pf-form input { padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100px; }
+.page-portfolio .pf-donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.page-portfolio .pf-legend { font-size: 12px; }
+.page-portfolio .pf-legend div { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+.page-portfolio .pf-legend span.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: var(--dot-fill, var(--accent)); }
+/* 四維評分條 */
+.page-portfolio .sc-dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0; }
+.page-portfolio .sc-dim { border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+.page-portfolio .sc-dim .lbl { font-size: 12px; color: var(--muted); }
+.page-portfolio .sc-dim .val { font-size: 20px; font-weight: 700; }
+.page-portfolio .sc-bar { height: 6px; border-radius: 3px; background: var(--bg); margin-top: 6px; overflow: hidden; }
+.page-portfolio .sc-bar i { display: block; height: 100%; border-radius: 3px; }
+.page-portfolio .sc-rating { font-size: 22px; font-weight: 800; }
+.page-portfolio .sc-upgrade { font-size: 13px; margin-top: 8px; }
+.page-portfolio .pf-actions { margin: 14px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+/* 列印／PDF：僅影響 Portfolio 頁 */
+@media print {
+  .page-portfolio { background: #fff !important; color: #000 !important; }
+  .page-portfolio .sticky-header, .page-portfolio .drawer, .page-portfolio .drawer-mask, .page-portfolio .freshness, .page-portfolio .pf-form, .page-portfolio .pf-actions,
+  .page-portfolio .no-print, .page-portfolio .row-input, .page-portfolio .seg, .page-portfolio .del, .page-portfolio #addTip { display: none !important; }
+  .page-portfolio .card, .page-portfolio .table-wrap { box-shadow: none !important; border: 1px solid #bbb !important; break-inside: avoid; }
+  .page-portfolio .section-title { break-after: avoid; }
+  .page-portfolio, .page-portfolio * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ===== Sources: mklab-stock-sources.html ===== */
+.page-sources .src-card { margin: 0 0 16px; }
+.page-sources .src-card h2 { font-size: 18px; margin: 0 0 10px; }
+.page-sources .src-card h3 { font-size: 15px; margin: 14px 0 6px; color: var(--fg); }
+.page-sources .src-tag { font-size: 12px; border-radius: 20px; padding: 2px 8px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+.page-sources .src-tag.json { color: var(--up); border-color: var(--up); }
+.page-sources .src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 10px 0 4px; }
+.page-sources .src-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.page-sources .src-item h3 { margin: 0 0 6px; font-size: 15px; }
+.page-sources .src-item p { margin: 0 0 4px; }
+.page-sources .src-pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--border); color: var(--fg); padding: 12px; border-radius: var(--radius); overflow: auto; margin: 8px 0; }
+.page-sources .src-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.page-sources .src-links a { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); text-decoration: none; }
+.page-sources .src-note { border-left: 3px solid var(--warn); padding-left: 10px; }
+/* 長網址／說明文字換行；窄螢幕表格由容器橫向捲動承接 */
+.page-sources main table td, .page-sources main table th,
+.page-sources main table td code, .page-sources main table td a,
+.page-sources .src-card p, .page-sources .src-note, .page-sources .src-item small { overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
+@media (max-width: 960px) { .page-sources .table-wrap { overflow-x: auto; } }
+.page-sources .ap-applied { color: #2e7d32; font-weight: 600; }
+.page-sources .ap-imported { color: #8a6d00; font-weight: 600; }
+.page-sources .ap-notapplied { color: #9aa0a6; }
+.page-sources .ap-empty { color: #c62828; font-weight: 600; }
+.page-sources .ap-applied small, .page-sources .ap-imported small, .page-sources .ap-notapplied small, .page-sources .ap-empty small { color: inherit; opacity: .72; font-weight: 400; }
+
