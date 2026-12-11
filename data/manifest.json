@@ -187,14 +187,14 @@
     },
     "2026.json": {
      "path": "data/prices/tw/2026.json",
-     "size_bytes": 13366108,
-     "sha256": "3f4998b550da6948f8b9923ceb7503cc1efdaac004af0485906fd2f02fb9eb8e",
-     "records": 314088,
-     "symbols": 1460,
+     "size_bytes": 13427076,
+     "sha256": "095ecc8479ca4ac7d0fa84f08635bc729f8c9c00561ec75022e296445ab19418",
+     "records": 315537,
+     "symbols": 1463,
      "status": "provisional",
-     "last_updated": "2026-12-10",
+     "last_updated": "2026-12-11",
      "date_from": "2026-01-02",
-     "date_to": "2026-12-09",
+     "date_to": "2026-12-10",
      "year": 2026
     }
    },
