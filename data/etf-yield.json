@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-12-10",
+    "as_of": "2026-12-11",
     "source": "yfinance dividendYield (trailing 12m 口徑)",
     "count": 373,
     "covered": 308,
@@ -10,1235 +10,1235 @@
   "yields": {
     "0050": {
       "dividend_yield_pct": 1.65,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "0051": {
       "dividend_yield_pct": 3.82,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "0052": {
       "dividend_yield_pct": 2.12,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "0053": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "0055": {
       "dividend_yield_pct": 6.33,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "0056": {
       "dividend_yield_pct": 10.18,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "0057": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "0061": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "006203": {
       "dividend_yield_pct": 1.74,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "006204": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "006205": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "006206": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "006207": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "006208": {
       "dividend_yield_pct": 3.95,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00625K": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00631L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00632R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00633L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00634R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00635U": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00636": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00636K": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00637L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00638R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00639": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00640L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00641R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00642U": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00643": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00643K": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00645": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00646": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00647L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00648R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00650L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00651R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00652": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00653L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00654R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00655L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00656R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00657": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00657K": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00660": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00661": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00662": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00663L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00664R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00665L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00666R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00668": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00668K": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00669R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00670L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00671R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00673R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00674R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00675L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00676R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00678": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00680L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00681R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00682U": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00683L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00684R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00685L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00686R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00688L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00689R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00690": {
       "dividend_yield_pct": 10.2,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00692": {
       "dividend_yield_pct": 4.42,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00693U": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00700": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00701": {
       "dividend_yield_pct": 5.89,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00702": {
       "dividend_yield_pct": 5.11,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00703": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00706L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00707R": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00708L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00709": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00710B": {
       "dividend_yield_pct": 6.91,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00711B": {
       "dividend_yield_pct": 5.09,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00712": {
       "dividend_yield_pct": 12.06,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00713": {
       "dividend_yield_pct": 6.34,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00714": {
       "dividend_yield_pct": 2.23,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00715L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00717": {
       "dividend_yield_pct": 4.07,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00728": {
       "dividend_yield_pct": 4.28,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00730": {
       "dividend_yield_pct": 5.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00731": {
       "dividend_yield_pct": 5.32,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00733": {
       "dividend_yield_pct": 3.84,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00735": {
       "dividend_yield_pct": 4.62,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00736": {
       "dividend_yield_pct": 1.8,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00737": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00738U": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00739": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00752": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00753L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00757": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00762": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00763U": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00770": {
       "dividend_yield_pct": 17.96,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00771": {
       "dividend_yield_pct": 5.63,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00775B": {
       "dividend_yield_pct": 4.45,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00783": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00830": {
       "dividend_yield_pct": 13.08,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00850": {
       "dividend_yield_pct": 4.35,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00851": {
       "dividend_yield_pct": 3.98,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00852L": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00861": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00865B": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00875": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00876": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00878": {
       "dividend_yield_pct": 11.16,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00881": {
       "dividend_yield_pct": 16.89,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00882": {
       "dividend_yield_pct": 6.53,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00885": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00891": {
       "dividend_yield_pct": 17.7,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00892": {
       "dividend_yield_pct": 22.11,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00893": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00894": {
       "dividend_yield_pct": 10.67,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00895": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00896": {
       "dividend_yield_pct": 17.05,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00897": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00898": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00899": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00900": {
       "dividend_yield_pct": 5.25,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00901": {
       "dividend_yield_pct": 22.53,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00902": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00903": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00904": {
       "dividend_yield_pct": 13.05,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00905": {
       "dividend_yield_pct": 11.24,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00907": {
       "dividend_yield_pct": 7.16,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00908": {
       "dividend_yield_pct": 3.53,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00909": {
       "dividend_yield_pct": 8.96,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00910": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00911": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00912": {
       "dividend_yield_pct": 14.8,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00913": {
       "dividend_yield_pct": 8.67,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00915": {
       "dividend_yield_pct": 5.98,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00916": {
       "dividend_yield_pct": 6.89,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00917": {
       "dividend_yield_pct": 15.09,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00918": {
       "dividend_yield_pct": 13.66,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00919": {
       "dividend_yield_pct": 11.77,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00920": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00921": {
       "dividend_yield_pct": 8.5,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00922": {
       "dividend_yield_pct": 11.63,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00923": {
       "dividend_yield_pct": 13.63,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00924": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00926": {
       "dividend_yield_pct": 5.55,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00927": {
       "dividend_yield_pct": 19.17,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00929": {
       "dividend_yield_pct": 12.01,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00930": {
       "dividend_yield_pct": 11.68,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00932": {
       "dividend_yield_pct": 5.88,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00934": {
       "dividend_yield_pct": 11.92,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00935": {
       "dividend_yield_pct": 6.35,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00936": {
       "dividend_yield_pct": 7.26,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00938": {
       "dividend_yield_pct": 4.52,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00939": {
       "dividend_yield_pct": 5.21,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00940": {
       "dividend_yield_pct": 5.08,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00941": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00943": {
       "dividend_yield_pct": 9.93,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00944": {
       "dividend_yield_pct": 4.87,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00945B": {
       "dividend_yield_pct": 7.42,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00946": {
       "dividend_yield_pct": 5.22,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00947": {
       "dividend_yield_pct": 8.99,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00949": {
       "dividend_yield_pct": 15.45,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00951": {
       "dividend_yield_pct": 18.12,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00952": {
       "dividend_yield_pct": 7.42,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00953B": {
       "dividend_yield_pct": 7.79,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00954": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00956": {
       "dividend_yield_pct": 7.82,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00960": {
       "dividend_yield_pct": 4.5,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00961": {
       "dividend_yield_pct": 10.51,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00962": {
       "dividend_yield_pct": 9.42,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00963": {
       "dividend_yield_pct": 7.24,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00964": {
       "dividend_yield_pct": 11.49,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00965": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00971": {
       "dividend_yield_pct": 5.8,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00972": {
       "dividend_yield_pct": 4.37,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009800": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009801": {
       "dividend_yield_pct": 9.64,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009802": {
       "dividend_yield_pct": 3.41,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009803": {
       "dividend_yield_pct": 10.18,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009804": {
       "dividend_yield_pct": 11.96,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009805": {
       "dividend_yield_pct": 2.84,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009808": {
       "dividend_yield_pct": 8.73,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009809": {
       "dividend_yield_pct": 1.95,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00980A": {
       "dividend_yield_pct": 11.54,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009810": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009811": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009812": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009813": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00981A": {
       "dividend_yield_pct": 7.25,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00981T": {
       "dividend_yield_pct": 6.78,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00982A": {
       "dividend_yield_pct": 14.43,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00982D": {
       "dividend_yield_pct": 5.94,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00983A": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00983D": {
       "dividend_yield_pct": 6.71,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00984A": {
       "dividend_yield_pct": 10.58,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00985A": {
       "dividend_yield_pct": 11.97,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00985B": {
       "dividend_yield_pct": 5.73,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00986A": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00988A": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00989A": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "006201": {
       "dividend_yield_pct": 2.89,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00679B": {
       "dividend_yield_pct": 4.23,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00687B": {
       "dividend_yield_pct": 4.16,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00687C": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00694B": {
       "dividend_yield_pct": 2.85,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00695B": {
       "dividend_yield_pct": 3.35,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00696B": {
       "dividend_yield_pct": 4.08,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00697B": {
       "dividend_yield_pct": 3.43,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00719B": {
       "dividend_yield_pct": 3.37,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00720B": {
       "dividend_yield_pct": 5.75,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00722B": {
       "dividend_yield_pct": 6.11,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00723B": {
       "dividend_yield_pct": 6.09,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00724B": {
       "dividend_yield_pct": 5.86,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00725B": {
       "dividend_yield_pct": 5.75,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00726B": {
       "dividend_yield_pct": 6.09,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00727B": {
       "dividend_yield_pct": 7.9,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00734B": {
       "dividend_yield_pct": 4.13,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00740B": {
       "dividend_yield_pct": 5.86,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00741B": {
       "dividend_yield_pct": 6.39,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00746B": {
       "dividend_yield_pct": 5.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00749B": {
       "dividend_yield_pct": 5.51,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00750B": {
       "dividend_yield_pct": 5.17,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00751B": {
       "dividend_yield_pct": 5.45,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00754B": {
       "dividend_yield_pct": 5.41,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00755B": {
       "dividend_yield_pct": 5.55,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00756B": {
       "dividend_yield_pct": 6.69,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00758B": {
       "dividend_yield_pct": 4.73,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00759B": {
       "dividend_yield_pct": 4.68,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00760B": {
       "dividend_yield_pct": 5.5,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00761B": {
       "dividend_yield_pct": 5.15,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00764B": {
       "dividend_yield_pct": 4.54,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00768B": {
       "dividend_yield_pct": 6.97,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00772B": {
       "dividend_yield_pct": 5.02,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00773B": {
       "dividend_yield_pct": 4.87,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00777B": {
       "dividend_yield_pct": 5.22,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00778B": {
       "dividend_yield_pct": 5.01,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00779B": {
       "dividend_yield_pct": 4.68,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00780B": {
       "dividend_yield_pct": 5.26,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00781B": {
       "dividend_yield_pct": 7.32,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00782B": {
       "dividend_yield_pct": 6.71,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00785B": {
       "dividend_yield_pct": 5.28,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00786B": {
       "dividend_yield_pct": 4.71,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00787B": {
       "dividend_yield_pct": 5.09,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00788B": {
       "dividend_yield_pct": 4.98,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00789B": {
       "dividend_yield_pct": 5.53,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00791B": {
       "dividend_yield_pct": 4.21,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00792B": {
       "dividend_yield_pct": 5.62,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00795B": {
       "dividend_yield_pct": 4.64,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00799B": {
       "dividend_yield_pct": 6.18,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00834B": {
       "dividend_yield_pct": 4.68,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00836B": {
       "dividend_yield_pct": 5.5,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00840B": {
       "dividend_yield_pct": 5.01,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00841B": {
       "dividend_yield_pct": 4.93,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00842B": {
       "dividend_yield_pct": 9.66,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00844B": {
       "dividend_yield_pct": 5.05,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00845B": {
       "dividend_yield_pct": 4.91,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00846B": {
       "dividend_yield_pct": 5.09,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00848B": {
       "dividend_yield_pct": 4.45,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00849B": {
       "dividend_yield_pct": 3.43,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00853B": {
       "dividend_yield_pct": 5.09,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00856B": {
       "dividend_yield_pct": 3.52,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00857B": {
       "dividend_yield_pct": 4.06,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00858": {
       "dividend_yield_pct": 7.93,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00859B": {
       "dividend_yield_pct": 5.69,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00860B": {
       "dividend_yield_pct": 4.32,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00862B": {
       "dividend_yield_pct": 5.54,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00863B": {
       "dividend_yield_pct": 5.04,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00864B": {
       "dividend_yield_pct": 4.71,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00867B": {
       "dividend_yield_pct": 5.41,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00870B": {
       "dividend_yield_pct": 5.48,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00877": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00884B": {
       "dividend_yield_pct": 5.05,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00886": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00887": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00888": {
       "dividend_yield_pct": 17.35,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00890B": {
       "dividend_yield_pct": 5.56,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00928": {
       "dividend_yield_pct": 14.06,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00931B": {
       "dividend_yield_pct": 4.21,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00933B": {
       "dividend_yield_pct": 5.51,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00937B": {
       "dividend_yield_pct": 6.04,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00942B": {
       "dividend_yield_pct": 5.21,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00948B": {
       "dividend_yield_pct": 5.53,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00950B": {
       "dividend_yield_pct": 5.43,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00955": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00957B": {
       "dividend_yield_pct": 5.98,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00958B": {
       "dividend_yield_pct": 5.63,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00959B": {
       "dividend_yield_pct": 6.19,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00966B": {
       "dividend_yield_pct": 5.93,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00967B": {
       "dividend_yield_pct": 4.34,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00968B": {
       "dividend_yield_pct": 5.7,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00969B": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00970B": {
       "dividend_yield_pct": 6.47,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009806": {
       "dividend_yield_pct": 3.04,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "009807": {
       "dividend_yield_pct": 4.1,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00980B": {
       "dividend_yield_pct": 6.14,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00980D": {
       "dividend_yield_pct": 6.99,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00980T": {
       "dividend_yield_pct": 0.0,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00981B": {
       "dividend_yield_pct": 8.48,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00981D": {
       "dividend_yield_pct": 8.71,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00982B": {
       "dividend_yield_pct": 5.58,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00983B": {
       "dividend_yield_pct": 5.3,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00984B": {
       "dividend_yield_pct": 6.52,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     },
     "00986B": {
       "dividend_yield_pct": 4.21,
-      "as_of": "2026-12-10"
+      "as_of": "2026-12-11"
     }
   }
 }
