@@ -16,7 +16,7 @@
     "high": {"type": ["number", "null"]},
     "low": {"type": ["number", "null"]},
     "volume": {"type": ["number", "null"]},
-    "security_type": {"enum": ["stock", "etf", "bond_etf", "leveraged_etf", "active_etf", "beneficiary_cert", "unknown"]}
+    "security_type": {"enum": ["stock", "etf", "bond_etf", "leveraged_etf", "active_etf", "beneficiary_cert", "unknown", "unverified"]}
    }}}
  },
  "$defs": {
