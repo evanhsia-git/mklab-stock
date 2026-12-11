@@ -823,6 +823,83 @@ def fetch_popostock(code, name):
     return data_date, validate_holdings(rows, code), meta
 
 
+def _nuxt_var_table(payload):
+    """解 Nuxt payload 的變數壓縮表：window.__NUXT__=(function(A,B,…){…}(v1,v2,…))，
+    參數名按序對應呼叫端實參——回 {變數名: 字串值}；解不出者不進表。"""
+    m = re.search(r'window\.__NUXT__=\(function\(([^)]*)\)\{.*?\}\((.*)\)\);?', payload, re.S)
+    if not (m and m.group(1).strip()):
+        return {}
+    params = [p.strip() for p in m.group(1).split(",") if p.strip()]
+    # 實參逐值抓取（字串/數字/bool/null——值皆為基本型別；字串內含逗號由引號包覆）
+    args = re.findall(r'"[^"]*"|-?\d+(?:\.\d+)?|true|false|null', m.group(2))
+    return {p: a.strip('"') for p, a in zip(params, args)
+            if p.isidentifier() and a.startswith('"')}
+
+
+def _nuxt_val(raw, vartab):
+    """payload 欄位值→字面量或變數查表；解不出回 None（不猜測）。"""
+    if raw is None:
+        return None
+    v = raw.strip()
+    if v.startswith('"'):
+        return v.strip('"')
+    return vartab.get(v)  # 變數：查表；查無＝None（資料誠信，不猜測）
+
+
+def fetch_nstock(code, name):
+    """nStock 股市資訊（#395 第四階段來源評估，鏈尾備援）：Nuxt SPA，
+    持股資料在 window.__NUXT__ payload 的 成分股明細（含更新日期／持股(張)／
+    持股比例／持股比例增減）。
+
+    Nuxt payload 會把重複值壓縮成變數（如 持股(張)":D）——先建變數表
+    （函數參數↔呼叫端實參）還原；表內查無者 shares/weight=null（資料誠信）。
+    基準日取 payload 的 更新日期 欄位（YYYYMMDD→ISO）；無日期、明細缺失
+    一律 fail-closed，不得以 today() 頂替。
+    2026-12-11 評估實測：00996A 更新日期 2026-10-31（比 POPOSTOCK 舊 6 週，
+    站方更新停滯）——僅作鏈尾備援，n 不標稱完整（站方無完整清單聲明）。
+    """
+    from urllib.parse import quote
+    url = f"https://www.nstock.tw/stock_info?stock_id={quote(code)}&status=10"
+    r = _get(url)
+    if r.status_code != 200:
+        raise AdapterError(f"nstock: {code} HTTP {r.status_code}")
+    t = r.text
+    m = re.search(r'成分股":\{"更新日期":"(\d{8})","成分股明細":\[(.*?)\]\}', t, re.S)
+    if not m:
+        raise AdapterError(f"nstock: {code} 找不到成分股明細（結構變動？），fail-closed")
+    y, mo, d = m.group(1)[:4], m.group(1)[4:6], m.group(1)[6:]
+    data_date = f"{y}-{mo}-{d}"
+    vartab = _nuxt_var_table(t)
+    rows = []
+    for br in re.findall(r'\{[^{}]*"股票代號"[^{}]*\}', m.group(2)):
+        code_m = re.search(r'"股票代號":"([^"]+)"', br)
+        name_m = re.search(r'"股票名稱":"([^"]+)"', br)
+        weight_raw = re.search(r'"持股比例":("(?:[\d.]+)"|[\w$]+)', br)
+        shares_raw = re.search(r'"持股\(張\)":("(?:[\d.]+)"|[\w$]+)', br)
+        if not (code_m and name_m and weight_raw):
+            continue
+        weight = _nuxt_val(weight_raw.group(1), vartab)
+        shares = _nuxt_val(shares_raw.group(1), vartab) if shares_raw else None
+        try:
+            weight = float(weight) if weight is not None else None
+        except (TypeError, ValueError):
+            weight = None
+        try:
+            shares = int(float(shares)) if shares is not None else None
+        except (TypeError, ValueError):
+            shares = None
+        if weight is None:
+            continue  # 無權重＝無法入表（不猜測）
+        rows.append((code_m.group(1), html.unescape(name_m.group(1)), weight, shares))
+    if not rows:
+        raise AdapterError(f"nstock: {code} 成分明細解析為空（結構變動？），fail-closed")
+    meta = {"n": None,  # 站方無完整清單聲明，不冒充總數
+            "source_note": "nStock 第三方轉載（__NUXT__ payload 成分明細；站方無完整清單聲明）；"
+                           "Nuxt 壓縮值經變數表還原，查無者為 null；"
+                           "2026-12-11 評估：站方更新停滯（00996A 停於 2026-10-31），僅作鏈尾備援"}
+    return data_date, validate_holdings(rows, code), meta
+
+
 BLACKROCK_PRODUCTS = {
     "009834": ("354408", "貝萊德iShares安碩世界黃金ETF"),
     "009835": ("354409", "貝萊德iShares安碩世界礦業ETF"),
@@ -1105,14 +1182,18 @@ FETCHERS = {
     "SINOPAC": fetch_sinopac, "AB": fetch_ab, "FIRSTSEC": fetch_firstsec,
     "JPMORGAN": fetch_jpmorgan, "MEGAFUNDS": fetch_megafunds, "FUBON": fetch_fubon,
     "BLACKROCK": fetch_blackrock, "MONEYDJ_TOP10": fetch_moneydj_top10,
-    "POPOSTOCK": fetch_popostock,
+    "POPOSTOCK": fetch_popostock, "NSTOCK": fetch_nstock,
 }
-# 來源鏈（#395 第三階段）：發行商官方站（ISSUER_TO_SRC）失敗時依序嘗試的備援。
+# 來源鏈（#395 第三/四階段）：發行商官方站（ISSUER_TO_SRC）失敗時依序嘗試的備援。
 # 00996A：megafunds.com.tw 資料中心 IP 403（多次確認、不繞過）→ popostock.cc
-# （第三方轉載官方揭露，股數與 MEGA 官方資料交叉驗證一致）。官方來源恢復後
-# 會優先回到鏈首，第三方僅作備援。
+# （第三方轉載官方揭露，股數與 MEGA 官方資料交叉驗證一致，每日更新）→
+# nStock（Nuxt payload 成分明細；2026-12-11 評估更新停滯於 2026-10-31，鏈尾）。
+# 官方來源恢復後會優先回到鏈首，第三方僅作備援。
+# CMoney 台股ETF 頁（www.cmoney.tw/etf/tw/）2026-12-11 評估：持股僅前十大樣本
+# 且頁面無持股基準日標註（唯一日期語意不明）——資料誠信（不得偽造基準日）
+# 不納入備援鏈，僅記錄於 docs/TAIWAN_OFFICIAL_DATA_SOURCES.md 備查。
 FALLBACK_SRCS = {
-    "00996A": ["MEGAFUNDS", "POPOSTOCK"],
+    "00996A": ["MEGAFUNDS", "POPOSTOCK", "NSTOCK"],
 }
 # 主動式 ETF 發行商 → fetcher（issuer 名正規化後的前綴）
 ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT"), ("群益", "CAPITAL"),

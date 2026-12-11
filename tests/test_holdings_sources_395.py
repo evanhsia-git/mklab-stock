@@ -400,12 +400,75 @@ class PopostockAdapter(unittest.TestCase):
         data_date, items, meta = fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
         self.assertEqual(data_date, "2026-12-10")
         # FALLBACK_SRCS 契約：00996A 鏈首＝官方 MEGAFUNDS、備援＝POPOSTOCK
-        self.assertEqual(fea.FALLBACK_SRCS["00996A"], ["MEGAFUNDS", "POPOSTOCK"])
+        self.assertEqual(fea.FALLBACK_SRCS["00996A"], ["MEGAFUNDS", "POPOSTOCK", "NSTOCK"])
         self.assertIn("POPOSTOCK", fea.FETCHERS)
 
 
 def _raise_403(url):
     raise RuntimeError("403 Forbidden")
+
+
+class NstockAdapter(unittest.TestCase):
+    """00996A（第四階段）：nStock 鏈尾備援——fixture 測試。
+
+    VPS 實測（2026-12-11）：__NUXT__ payload 成分明細 51 檔、更新日期
+    2026-10-31；持股(張) 有 Nuxt 變數壓縮（:D）——shares=null 不猜測。
+    """
+
+    PAGE = (
+        "<html><body><script>window.__NUXT__=(function(a,b){return {x:1};}(1,2));</script>"
+        "<script>window.__NUXT__=JSON 資料："
+        '成分股":{"更新日期":"20261031","成分股明細":['
+        '{"股票代號":"2330","股票名稱":"台積電","持股(張)":D,"持股比例":"40.07","持股比例增減":"-0.38","種類":a},'
+        '{"股票代號":"4958","股票名稱":"臻鼎-KY","持股(張)":"735","持股比例":"30.7","持股比例增減":"0.83","種類":a},'
+        '{"股票代號":"3443","股票名稱":"創意","持股(張)":"100","持股比例":"4.9","持股比例增減":"0","種類":a}'
+        ']}</script></body></html>'
+    )
+
+    @staticmethod
+    def _fake_get(url, **kw):
+        return type("R", (), {"status_code": 200, "text": NstockAdapter.PAGE})()
+
+    def setUp(self):
+        _need_fea(self)
+        self._orig_get = fea._get
+
+    def tearDown(self):
+        fea._get = self._orig_get
+
+    def test_normal_page_var_compressed_shares_null(self):
+        fea._get = self._fake_get
+        date, items, meta = fea.fetch_nstock("00996A", "主動兆豐台灣豐收")
+        self.assertEqual(date, "2026-10-31")  # payload 更新日期，非 today()
+        self.assertEqual(len(items), 3)
+        # 台積電 持股(張)=D（Nuxt 變數）→ null 不猜測
+        self.assertEqual(list(items[0]), ["2330", "台積電", 40.07, None])
+        # 臻鼎 張數為字面量 → 正確解出
+        self.assertEqual(list(items[1]), ["4958", "臻鼎-KY", 30.7, 735])
+        self.assertIsNone(meta["n"])  # 站方無完整清單聲明，不冒充總數
+
+    def test_no_date_fail_closed(self):
+        bad = self.PAGE.replace('"更新日期":"20261031"', '"更新日期":""')
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 200, "text": bad})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_nstock("00996A", "主動兆豐台灣豐收")
+
+    def test_missing_detail_fail_closed(self):
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 200, "text": "<html>無資料</html>"})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_nstock("00996A", "主動兆豐台灣豐收")
+
+    def test_source_rejected(self):
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 503, "text": "unavailable"})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_nstock("00996A", "主動兆豐台灣豐收")
+
+    def test_fallback_chain_contract(self):
+        # 鏈契約：官方恆為鏈首；POPOSTOCK 中繼（每日更新）；NSTOCK 鏈尾（更新停滯）
+        self.assertEqual(fea.FALLBACK_SRCS["00996A"], ["MEGAFUNDS", "POPOSTOCK", "NSTOCK"])
+        self.assertIn("NSTOCK", fea.FETCHERS)
+        # CMoney 評估不合格（無持股基準日＋僅前十大）——不得出現在鏈上
+        self.assertNotIn("CMONEY_TWETF", fea.FALLBACK_SRCS.get("00996A", []))
 
 
 class StaleCarrySemantics(unittest.TestCase):
