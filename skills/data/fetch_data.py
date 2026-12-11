@@ -686,7 +686,8 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
     return outcome, markets
 
 
-def _record_outcome(stocks, *, failed=False, blocked=False, official_snapshot_date=None):
+def _record_outcome(stocks, *, failed=False, blocked=False, official_snapshot_date=None,
+                    reason=None):
     """將 outcome/markets/target_trade_date 寫入本輪 LOG.stats（供 fetch-log 與
     update_state record 彙總、daily-update Job Summary 顯示）。
 
@@ -699,10 +700,10 @@ def _record_outcome(stocks, *, failed=False, blocked=False, official_snapshot_da
     outcome, markets = _trade_day_outcome(
         stocks or [], target, failed=failed, blocked=blocked,
         official_pending=official_pending)
-    _outcome, reason = _classify_outcome(
+    _outcome, _cls_reason = _classify_outcome(
         markets, failed=failed, blocked=blocked, official_pending=official_pending)
     LOG.stats["outcome"] = outcome
-    LOG.stats["outcome_reason"] = reason
+    LOG.stats["outcome_reason"] = reason or _cls_reason
     LOG.stats["target_trade_date"] = target
     LOG.stats["target_source"] = target_source
     LOG.stats["markets"] = markets
@@ -738,6 +739,8 @@ def run_daily():
     LOG.stats["fetched"] = len(twse_filtered)
     if len(twse_filtered) > SAFE_MAX:
         LOG.error(f"筆數 {len(twse_filtered)} 超過安全閥 {SAFE_MAX}，疑似來源異常，中止寫入")
+        _record_outcome([], failed=True,
+                        reason=f"TWSE 筆數超過安全閥 {SAFE_MAX}，疑似來源異常")
         LOG.finish(False, error=f"筆數超過安全閥 {SAFE_MAX}")
         return
     if len(twse_filtered) < 500:
@@ -1329,6 +1332,8 @@ def run_daily():
 
     if not data_rules.run_if_pre_write_passed(_precheck, _write_stocks_snapshot):
         LOG.stats["details"]["snapshot_blocked_categories"] = _comp.get("blocked", [])
+        _record_outcome(stocks, blocked=True,
+                        reason=f"寫入前品質檢查 {_precheck['verdict']} 阻擋寫入")
         LOG.finish(False, error=f"寫入前品質檢查 {_precheck['verdict']}；stocks.json/history 均未更新")
         return
     if stocks and miss_hl / len(stocks) > 0.5:

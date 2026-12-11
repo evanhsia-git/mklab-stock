@@ -396,6 +396,36 @@ class TradeDayOutcomeTests(unittest.TestCase):
         self.assertEqual(outcome2, "deferred")
 
 
+    def test_record_outcome_safe_max_failed_with_reason(self):
+        # 出口①：TWSE 筆數超過 SAFE_MAX → outcome=failed 且原因辨識來源異常
+        self.mod._record_outcome(
+            [], failed=True,
+            reason=f"TWSE 筆數超過安全閥 {self.mod.SAFE_MAX}，疑似來源異常")
+        self.assertEqual(self.mod.LOG.stats["outcome"], "failed")
+        self.assertIn("來源異常", self.mod.LOG.stats["outcome_reason"])
+
+    def test_record_outcome_blocked_failed_with_reason(self):
+        # 出口②：首次 run_if_pre_write_passed 失敗 → _record_outcome(blocked=True)
+        # outcome=failed 且原因辨識品質阻擋（即使 stocks 資料本身完整）
+        self.mod._record_outcome(
+            self._complete_stocks(), blocked=True,
+            reason="寫入前品質檢查 BLOCK 阻擋寫入")
+        self.assertEqual(self.mod.LOG.stats["outcome"], "failed")
+        self.assertIn("寫入前品質檢查", self.mod.LOG.stats["outcome_reason"])
+
+    def test_early_exit_sources_record_before_finish(self):
+        # 源碼級防回歸：兩出口都必須在 LOG.finish 前呼叫 _record_outcome
+        src = open(FETCH, encoding="utf-8").read()
+        i = src.index("len(twse_filtered) > SAFE_MAX")
+        seg = src[i:i + 500]
+        self.assertIn("_record_outcome([], failed=True", seg)
+        self.assertLess(seg.index("_record_outcome"), seg.index("LOG.finish"))
+        j = src.index("run_if_pre_write_passed(_precheck, _write_stocks_snapshot)")
+        seg2 = src[j:j + 500]
+        self.assertIn("_record_outcome(stocks, blocked=True", seg2)
+        self.assertLess(seg2.index("_record_outcome"), seg2.index("LOG.finish"))
+
+
 class UpdateStateOutcomeTests(unittest.TestCase):
     """Phase A：update_state record 彙總 outcome/markets＋舊 fetch-log 相容。"""
 
