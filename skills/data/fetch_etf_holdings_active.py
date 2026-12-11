@@ -848,6 +848,7 @@ def fetch_blackrock(code, name):
     reader = csv.DictReader(io.StringIO("\n".join(lines[header_index:])))
     holdings = []
     raw_rows = []
+    raw_lines = []
     for row in reader:
         if not row:
             continue
@@ -867,6 +868,8 @@ def fetch_blackrock(code, name):
                          "asset_class": asset_class_raw,
                          "weight": weight,
                          "shares": shares})
+        raw_lines.append({k: (str(v or "").strip() if isinstance(v, str) else v)
+                          for k, v in row.items()})
     # 診斷（#395 第二階段取證）：iShares CSV 標準含現金/衍生品行——全量分類明細
     # （不得截斷；每筆保留類型、原始名稱與判定理由，供口徑取證）
     securities, non_securities = classify_blackrock_rows(raw_rows)
@@ -899,18 +902,20 @@ def fetch_blackrock(code, name):
                 and (r["asset_class"] or "").upper() == "指數股票型"]
     # 重複 ticker 取證（#395 第三階段）：同 ticker 多行＝可能是雙重上市拆列
     # （如 Rio Tinto PLC 倫敦/Ltd 雪梨共用 NYSE ticker RIO）或真重複——
-    # 印出各行完整欄位供判定；不得在無證據下合併或丟行
+    # 印出原始 CSV 完整列（含 Exchange/Currency 等全部欄位）供判定；
+    # 不得在無證據下合併或丟行
     from collections import Counter
     ticker_counts = Counter(r["ticker"] for r in raw_rows
                             if blackrock_row_type(r)[0] == "security"
                             and (r["asset_class"] or "").upper() == "指數股票型")
     for t, c in ticker_counts.items():
         if c > 1:
-            for r in raw_rows:
-                if r["ticker"] == t and blackrock_row_type(r)[0] == "security":
-                    print(f"[blackrock] {code}: 重複 ticker {t} 完整行: "
-                          f"name={r['name']!r} asset_class={r['asset_class']!r} "
-                          f"weight={r['weight']} shares={r['shares']}")
+            for raw_line in raw_lines:
+                line_ticker = next((str(v or "").strip().upper() for k, v in raw_line.items()
+                                    if k and "ticker" in k.lower()), "")
+                if line_ticker == t:
+                    print(f"[blackrock] {code}: 重複 ticker {t} 原始列: "
+                          f"{ {k: v for k, v in raw_line.items()} }")
     if len(holdings) != expected_count:
         raise AdapterError(
             f"blackrock {code}: CSV {len(raw_rows)} 行中指數股票型 {len(holdings)} 檔"
