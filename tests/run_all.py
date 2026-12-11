@@ -44,6 +44,7 @@ NON_CI_CATEGORY = {
     "test_global_index_20d.py": "local-regression",
     "test_mklab_db_quality.py": "local-regression",
     "test_phase_b_fee_mapping.py": "local-regression",
+    "test_run_all_wrapper.py": "local-regression",
     "test_return_periods.py": "local-regression",
     "test_screener_dcf.js": "local-regression",
     "test_us_returns.py": "local-regression",
@@ -164,7 +165,16 @@ unittest.main = _fake_main
 try:
     runpy.run_path(path, run_name="__main__")
 except SystemExit as e:
-    sys.exit(e.code if isinstance(e.code, int) else 0)
+    # 比照 CPython 解釋器的 SystemExit 語意，不得把字串訊息誤判為成功：
+    # int（含 fake_main 的 0/1）→ 原退出碼；None→0；其餘（如錯誤訊息字串）
+    # → 印到 stderr 並以 1 結束，錯誤資訊保留在輸出中可追查。
+    code = e.code
+    if isinstance(code, int):
+        sys.exit(code)
+    if code is None:
+        sys.exit(0)
+    print(str(code), file=sys.stderr)
+    sys.exit(1)
 # 未呼叫 unittest.main（非本 wrapper 適用情境）→ 視為無案例可跑
 print("CASEPROBE ran=0 skipped=0 failures=0 errors=0")
 sys.exit(0)
