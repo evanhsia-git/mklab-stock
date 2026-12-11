@@ -16,11 +16,11 @@
 案例數與內部 skipped，script-style/JS 標示未知；有內部 SKIP 時列出名稱+原因）。
 每個檔案以子程序執行，cwd 為 repo 根目錄，互不污染全域狀態。
 
-分類清單（單一主要分類，CI 清單以 qa-gate.yml 為單一權威來源，動態解析不複製）：
-  ci-gate          qa-gate.yml 白名單（CI 必備）
-  local-regression 本機回歸專項（未進 CI）
-  dated-regression 日期型一次性回歸存檔（未進 CI）
-  env-dependent    需外部環境/憑證（未進 CI）
+分類清單（每檔恰屬一類；PR-3 起 CI 經 run_all 全量執行，分類僅記錄性質）：
+  ci-gate          原 qa-gate 白名單核心檔（CI_GATE_FILES，20 檔）
+  local-regression 本機回歸專項（PR-3 起亦由 CI 全量執行）
+  dated-regression 日期型一次性回歸存檔（PR-3 起亦由 CI 全量執行）
+  env-dependent    需外部憑證/服務（目前 0 檔，保留供未來歸類）
 """
 import argparse
 import os
@@ -33,8 +33,23 @@ import time
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS_DIR)
 
-# 非 CI 測試的主要分類（CI 檔不列於此，一律歸 ci-gate）；新增測試檔必須歸類，
-# 否則 --check 會 FAIL。env/sidefx 僅記錄非預設情境。
+# 原 qa-gate 白名單核心檔（PR-3 前逐行列於 qa-gate.yml 者，含以
+# `-m unittest tests.test_telegram` 形式接線的 telegram）。PR-3 起 CI 改由
+# run_all 全量探索執行，本集合僅作分類與完整性驗證，不再驅動 CI 選檔。
+CI_GATE_FILES = {
+    "test_breadth.js", "test_corporate_actions_2026_11_15.py",
+    "test_data_rules_2026_11_13.py", "test_database_audit.py",
+    "test_etf_fee_rules.py", "test_etf_holdings_active.py",
+    "test_etf_meta_2026_11_15.py", "test_etf_nav.py",
+    "test_futures_etf_scope.py", "test_historical_prices_006201.py",
+    "test_known_errors.py", "test_mi_index_freshness_guard.py",
+    "test_mklab_watchdog.py", "test_phase_a1_tools.py",
+    "test_phase_a2_contracts.py", "test_portfolio_units.js",
+    "test_screener_cols.js", "test_telegram.py",
+    "test_tw_etf_b_schema.py", "test_update_state_holdings.py",
+}
+
+# 非 CI 核心測試的主要分類；新增測試檔必須歸類，否則 --check 會 FAIL。
 NON_CI_CATEGORY = {
     "test_corporate_actions_lifecycle.py": "local-regression",
     "test_data_client_cache.js": "local-regression",
@@ -54,7 +69,6 @@ NON_CI_CATEGORY = {
     "test_official_piotroski_2026_11_24.py": "dated-regression",
     "test_sec_edgar_2026_11_24.py": "dated-regression",
     "test_split_schedule_2026_11_15.py": "dated-regression",
-    "test_telegram.py": "env-dependent",
 }
 
 # 環境依賴 / 副作用備註（僅非預設者）
@@ -75,52 +89,47 @@ def discover():
     return [os.path.join(TESTS_DIR, n) for n in names]
 
 
-def ci_whitelist():
-    """解析 qa-gate.yml 的測試清單（權威來源），回傳檔名集合。"""
+def qa_gate_wires_run_all():
+    """qa-gate.yml 是否以 run_all.py 執行全部測試（PR-3 接線）。"""
     path = os.path.join(ROOT, ".github", "workflows", "qa-gate.yml")
     if not os.path.exists(path):
-        return set()
-    text = open(path, encoding="utf-8").read()
-    return set(re.findall(r"tests/(test_[\w.]+\.(?:py|js))", text))
+        return False
+    return "tests/run_all.py" in open(path, encoding="utf-8").read()
 
 
-def classify(name, ci):
-    if name in ci:
+def classify(name):
+    if name in CI_GATE_FILES:
         return "ci-gate"
     return NON_CI_CATEGORY.get(name)
 
 
 def check_classification(files):
-    """驗證：每個測試檔恰有一個分類、CI 清單與白名單一致、無陳舊條目。
+    """驗證：每個測試檔恰有一個分類、無未分類/陳舊/重複、CI 已接線 run_all。
 
     回傳 (ok, lines)。"""
     names = [os.path.basename(f) for f in files]
-    ci = ci_whitelist()
     lines, ok = [], True
     from collections import Counter
     cats = Counter()
     for n in names:
-        c = classify(n, ci)
+        c = classify(n)
         if c is None:
             lines.append(f"未分類: {n}（新增測試檔須在 run_all.py 歸類）")
             ok = False
         cats[c] += 1
-    stale = set(NON_CI_CATEGORY) - set(names)
+    stale = (CI_GATE_FILES | set(NON_CI_CATEGORY)) - set(names)
     if stale:
         lines.append(f"分類清單有已不存在的檔案: {sorted(stale)}"); ok = False
-    stray_ci = sorted(ci - set(names))
-    if stray_ci:
-        lines.append(f"qa-gate 白名單有不存在的測試檔: {stray_ci}"); ok = False
-    overlap = set(NON_CI_CATEGORY) & ci
+    overlap = CI_GATE_FILES & set(NON_CI_CATEGORY)
     if overlap:
-        lines.append(f"同時歸類為 ci-gate 與非 CI 的檔案: {sorted(overlap)}"); ok = False
+        lines.append(f"同時歸類為 ci-gate 與非核心的檔案: {sorted(overlap)}"); ok = False
+    wired = qa_gate_wires_run_all()
+    if not wired:
+        lines.append("qa-gate.yml 未呼叫 tests/run_all.py（PR-3 接線遺失）"); ok = False
     lines.append(f"總數 {len(names)} 檔：" +
                  "、".join(f"{k} {v}" for k, v in sorted(cats.items()) if k))
-    ci_in_files = set(n for n in names if classify(n, ci) == "ci-gate")
-    lines.append(f"qa-gate 白名單 {len(ci)} 檔，與 ci-gate 分類 {len(ci_in_files)} 檔是否一致: "
-                 f"{'是' if ci_in_files == ci else '否'}")
-    if ci_in_files != ci:
-        ok = False
+    lines.append(f"CI 核心清單 {len(CI_GATE_FILES)} 檔，已包含檔案 {len(CI_GATE_FILES & set(names))} 檔；"
+                 f"qa-gate.yml 接線 run_all：{'是' if wired else '否'}")
     return ok, lines
 
 
@@ -285,10 +294,9 @@ def main():
         print("錯誤：探索不到任何測試檔（tests/ 缺失？）")
         return 1
     if args.list:
-        ci = ci_whitelist()
         for f in files:
             n = os.path.basename(f)
-            cat = classify(n, ci) or "未分類"
+            cat = classify(n) or "未分類"
             note = TEST_NOTES.get(n, "")
             print(f"{os.path.relpath(f, ROOT):<45} [{cat}]" + (f"  — {note}" if note else ""))
         print(f"共 {len(files)} 個檔案")
