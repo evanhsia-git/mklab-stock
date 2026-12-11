@@ -256,11 +256,30 @@ class TradeDayOutcomeTests(unittest.TestCase):
         self.assertEqual(markets["TWSE"]["excluded_suspended"], 0)
 
     def test_deferred_neither_market_finalized(self):
+        # 兩市場皆無目標日資料＋官方未發布證據（official_pending）→ deferred
         stocks = _rows("TWSE", self.OLD, 3) + _rows("TPEX", self.OLD, 2)
-        outcome, markets = self.outcome(stocks)
+        outcome, markets = self.outcome(stocks, official_pending=True)
         self.assertEqual(outcome, "deferred")
         self.assertEqual(markets["TWSE"]["status"], "pending")
         self.assertEqual(markets["TPEX"]["rows_on_target"], 0)
+
+    def test_zero_hits_without_evidence_conservative_partial(self):
+        # 同上但無官方未定稿證據 → 不得虛構 deferred，保守列 partial
+        stocks = _rows("TWSE", self.OLD, 3) + _rows("TPEX", self.OLD, 2)
+        outcome, _markets = self.outcome(stocks)
+        self.assertEqual(outcome, "partial")
+        _o, reason = self.mod._classify_outcome(_markets)
+        self.assertIn("保守", reason)
+
+    def test_both_markets_partial_hits_not_deferred(self):
+        # 兩市場都有部分目標日資料、但各有 pending → partial 不得 deferred
+        # （even official_pending 證據成立也不得降級為 deferred）
+        stocks = (_rows("TWSE", self.T, 2) + _rows("TWSE", self.OLD, 3)
+                  + _rows("TPEX", self.T, 1) + _rows("TPEX", self.OLD, 2))
+        outcome, markets = self.outcome(stocks, official_pending=True)
+        self.assertEqual(markets["TWSE"]["rows_on_target"], 2)
+        self.assertEqual(markets["TPEX"]["rows_on_target"], 1)
+        self.assertEqual(outcome, "partial")
 
     def test_partial_only_twse_complete(self):
         stocks = (_rows("TWSE", self.T, 2) + _rows("TWSE", self.T, 1, sec="etf")
@@ -367,10 +386,14 @@ class TradeDayOutcomeTests(unittest.TestCase):
                                return_value=cal):
             self.assertEqual(self.mod._expected_trade_day(now), "2026-12-10")
 
-    def test_empty_stocks_deferred_not_failed(self):
+    def test_empty_stocks_not_failed(self):
+        # 空清單：無硬失敗、無官方證據 → 保守 partial（不得虛構 deferred/failed）
         outcome, markets = self.outcome([])
-        self.assertEqual(outcome, "deferred")
+        self.assertEqual(outcome, "partial")
         self.assertIsNone(markets["TWSE"]["data_as_of"])
+        # 空清單＋官方未發布證據 → deferred
+        outcome2, _m2 = self.outcome([], official_pending=True)
+        self.assertEqual(outcome2, "deferred")
 
 
 class UpdateStateOutcomeTests(unittest.TestCase):
@@ -449,6 +472,7 @@ class UpdateStateOutcomeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             mod, _path = self._load_us(td)
             doc = {"outcome": "deferred", "target_trade_date": "2026-12-11",
+                   "outcome_reason": "官方資料尚未發布（來源最新日期早於目標交易日）",
                    "target_source": "trade-calendar",
                    "markets": {"TWSE": {"data_as_of": "2026-12-10", "rows_on_target": 0,
                                         "rows_total": 1345, "status": "pending",
@@ -461,6 +485,7 @@ class UpdateStateOutcomeTests(unittest.TestCase):
             lines = mod.outcome_summary_lines(doc)
             joined = "\n".join(lines)
             self.assertIn("deferred", joined)
+            self.assertIn("官方資料尚未發布", joined)
             self.assertIn("TWSE", joined)
             self.assertIn("trade-calendar", joined)
             self.assertIn("待補=1345", joined)

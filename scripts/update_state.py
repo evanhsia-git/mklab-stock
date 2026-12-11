@@ -332,6 +332,8 @@ def outcome_summary_lines(doc):
     lines = ["### 交易日完整性（tw-stock-daily）", "",
              f"- outcome：**{outcome}** — {labels.get(outcome, '')}",
              f"- 目標交易日：{target}"]
+    if doc.get("outcome_reason"):
+        lines.append(f"- 分級原因：{doc['outcome_reason']}")
     if doc.get("target_source"):
         lines.append(f"- 目標日來源：{doc['target_source']}"
                      "（weekday-fallback＝日曆未涵蓋、僅工作日推導）")

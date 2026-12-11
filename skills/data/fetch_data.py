@@ -574,7 +574,34 @@ def _expected_trade_day(now=None):
     return _expected_trade_day_full(now)[0]
 
 
-def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False):
+def _classify_outcome(markets, *, failed=False, blocked=False, official_pending=False):
+    """依逐市場證據分級 outcome 並回傳 (outcome, reason)。
+
+    - failed：來源硬失敗或品質驗證阻擋
+    - complete：兩市場皆通過完整性判定
+    - partial：僅一市場 complete；或任一市場已有部分目標日資料（hit>0）
+      或存在已確認待補缺口但未達 complete
+    - deferred：兩市場皆無目標日資料，且有明確官方未發布證據
+      （official_pending：來源成功回應但官方最新日期 < 目標交易日）
+    - 無官方未定稿證據時不得虛構 deferred：保守列 partial 並保留原因。
+    """
+    n_complete = sum(1 for m in markets.values() if m["status"] == "complete")
+    any_hit = any(m["rows_on_target"] > 0 for m in markets.values())
+    if failed or blocked:
+        return "failed", "來源硬失敗或品質驗證阻擋"
+    if n_complete == 2:
+        return "complete", "兩市場完整性判定通過"
+    if n_complete == 1:
+        return "partial", "僅一市場完整，另一市場待補"
+    if any_hit:
+        return "partial", "已有部分目標日資料但未達完整（各市場 pending）"
+    if official_pending:
+        return "deferred", "官方資料尚未發布（來源最新日期早於目標交易日）"
+    return "partial", "無官方未定稿證據，保守列 partial（待確認缺口）"
+
+
+def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
+                       official_pending=False):
     """依「資料最終狀態」判定交易日完整性 outcome（Phase A，與本次 written 筆數無關）。
 
     逐市場完整判定（分類達標沿用 data_rules.snapshot_completeness 的 blocked 政策：
@@ -593,8 +620,9 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False):
     - pending_rows：其餘一切未達標（舊價未更新、目標日價格缺值、無證據排除者）；
       少量新資料不得構成 complete，必須 pending_rows == 0。
     - complete：hit>0、最新日期==target、pending_rows==0 且分類政策達標
-    - partial：僅一市場 complete
-    - deferred：兩市場皆未 complete 且非硬失敗（官方未定稿/未發布）
+    - 分級細則見 _classify_outcome：deferred 僅於 official_pending 證據成立時
+      （來源成功回應但官方最新日期 < 目標日）；兩市場皆有部分目標日資料
+      但各有 pending 屬 partial；無證據時保守 partial，不虛構 deferred。
     - failed：來源硬失敗或 snapshot_completeness 阻擋（blocked）
     已完成資料重跑（written=0）只要 stocks 狀態完整仍判 complete。
     回傳 (outcome, markets 證據 dict)。"""
@@ -653,25 +681,28 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False):
                 "excluded_no_history": excluded_no_history,
                 "status": "complete" if complete else "pending"}
     markets = {"TWSE": _ev("TWSE"), "TPEX": _ev("TPEX")}
-    n_complete = sum(1 for m in markets.values() if m["status"] == "complete")
-    if failed or blocked:
-        outcome = "failed"
-    elif n_complete == 2:
-        outcome = "complete"
-    elif n_complete == 1:
-        outcome = "partial"
-    else:
-        outcome = "deferred"
+    outcome, _reason = _classify_outcome(
+        markets, failed=failed, blocked=blocked, official_pending=official_pending)
     return outcome, markets
 
 
-def _record_outcome(stocks, *, failed=False, blocked=False):
+def _record_outcome(stocks, *, failed=False, blocked=False, official_snapshot_date=None):
     """將 outcome/markets/target_trade_date 寫入本輪 LOG.stats（供 fetch-log 與
-    update_state record 彙總、daily-update Job Summary 顯示）。"""
+    update_state record 彙總、daily-update Job Summary 顯示）。
+
+    official_snapshot_date：本輪主源實際回傳的官方快照日期（trade_date）。
+    來源成功走到正常流程且該日期早於目標交易日 = 官方目標日資料未發布的
+    明確證據（official_pending）；未傳入（如硬失敗出口）不產生 deferred 證據。"""
     target, target_source = _expected_trade_day_full()
-    outcome, markets = _trade_day_outcome(stocks or [], target,
-                                          failed=failed, blocked=blocked)
+    official_pending = bool(official_snapshot_date
+                            and str(official_snapshot_date)[:10] < target)
+    outcome, markets = _trade_day_outcome(
+        stocks or [], target, failed=failed, blocked=blocked,
+        official_pending=official_pending)
+    _outcome, reason = _classify_outcome(
+        markets, failed=failed, blocked=blocked, official_pending=official_pending)
     LOG.stats["outcome"] = outcome
+    LOG.stats["outcome_reason"] = reason
     LOG.stats["target_trade_date"] = target
     LOG.stats["target_source"] = target_source
     LOG.stats["markets"] = markets
@@ -806,7 +837,8 @@ def run_daily():
         if not _missing_futures and not _tpex_stale:
             LOG.info(f"快照 {trade_date} 與既有最新 history {_latest_hist} 相同（同日已完整），跳過 downstream 重建")
             LOG.stats["skipped"] = True
-            _record_outcome(_stock_doc.get("stocks", []))
+            _record_outcome(_stock_doc.get("stocks", []),
+                            official_snapshot_date=trade_date)
             LOG.finish(True)
             return
         _reasons = []
@@ -1364,7 +1396,8 @@ def run_daily():
     LOG.stats["details"]["history_file"] = os.path.basename(hpath) if hpath else None
     LOG.stats["details"]["sources"] = sources
     LOG.info(f"完成 → data/ (stocks={len(stocks)}, history={trade_date}, TWSE={sources['TWSE']})")
-    _record_outcome(stocks, blocked=bool(_precheck["blocks"]))
+    _record_outcome(stocks, blocked=bool(_precheck["blocks"]),
+                    official_snapshot_date=trade_date)
     LOG.finish(True)
 
 
