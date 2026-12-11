@@ -129,6 +129,64 @@ class BlackrockCsvClassification(unittest.TestCase):
         self.assertLess(detail["securities"], 62)
 
 
+class BlackrockDualListingDisambiguation(unittest.TestCase):
+    """009835 RIO×2（取證 run #48718514069 決定性證據）：Rio Tinto PLC（倫敦 LSE，
+    GBP）與 Rio Tinto Ltd（雪梨 ASX，AUD）——不同上市實體共用 NYSE ticker RIO，
+    CSV Name 無區分＝雙重上市拆列，不可合併、不可丟行。"""
+
+    @staticmethod
+    def _mock(code, page_count, csv_text):
+        page = f"""<html><div>投資標的數</div><div>截至 2026年12月9日</div><div>{page_count}</div></html>"""
+        original_get = getattr(fea, "_get", None)
+
+        class FakeResp:
+            def __init__(self, text):
+                self.text = text
+                self.status_code = 200
+
+        fea._get = lambda url, **kw: FakeResp(page if "products" in url and "ajax" not in url
+                                              else csv_text)
+        try:
+            return fea.fetch_blackrock(code, "貝萊德世界礦業")
+        finally:
+            if original_get is not None:
+                fea._get = original_get
+
+    def test_dual_listed_plc_ltd_kept_as_two_rows(self):
+        _need_fea(self)
+        csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares,Location,Exchange
+RIO,RIO TINTO,原物料,指數股票型,20611526.09,51.41,7716.00,英國,London Stock Exchange
+RIO,RIO TINTO,原物料,指數股票型,9025548.61,22.81,2759.00,澳洲,Asx - All Markets
+BHP,BHP GROUP,原物料,指數股票型,1000000,25.78,1000.00,澳洲,Asx - All Markets
+"""
+        data_date, items, extra = self._mock("009835", 3, csv_text)
+        self.assertEqual(len(items), 3)  # 兩行 RIO 皆保留＋BHP
+        self.assertEqual(data_date, "2026-12-09")
+        names = sorted((i[1] for i in items if i[0] == "RIO"))
+        self.assertEqual(names, ["RIO TINTO（澳洲）", "RIO TINTO（英國）"])  # Location 消歧
+        self.assertEqual(extra["n"], 3)
+
+    def test_true_duplicate_after_disambiguation_rejected(self):
+        _need_fea(self)
+        # 同 ticker 同 name 同 Location＝真重複列 → 消歧無效 → fail-closed
+        csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares,Location,Exchange
+RIO,RIO TINTO,原物料,指數股票型,20611526.09,51.41,7716.00,英國,London Stock Exchange
+RIO,RIO TINTO,原物料,指數股票型,9025548.61,22.81,2759.00,英國,London Stock Exchange
+"""
+        with self.assertRaises(fea.AdapterError):
+            self._mock("009835", 2, csv_text)
+
+    def test_missing_location_still_fail_closed(self):
+        _need_fea(self)
+        # Location 缺失＝無法消歧 → 複合判重擋下（不得猜測或合併）
+        csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares,Location,Exchange
+RIO,RIO TINTO,原物料,指數股票型,20611526.09,51.41,7716.00,,
+RIO,RIO TINTO,原物料,指數股票型,9025548.61,22.81,2759.00,,
+"""
+        with self.assertRaises(fea.AdapterError):
+            self._mock("009835", 2, csv_text)
+
+
 class MoneydjDiagnostics(unittest.TestCase):
     """00419A：頁面健康診斷（VPS 實測 200＋日期＋持股表正常；GHA 失敗需可判別）。"""
 

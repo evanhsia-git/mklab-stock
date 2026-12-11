@@ -858,6 +858,8 @@ def fetch_blackrock(code, name):
                              if k and k.strip().lower() in ("name", "holding name")), "")
         asset_class_raw = next((str(v or "").strip() for k, v in row.items()
                                 if k and "asset" in k.lower()), "")
+        location_raw = next((str(v or "").strip() for k, v in row.items()
+                             if k and "location" in k.lower()), "")
         weight_raw = next((v for k, v in row.items() if k and "weight" in k.lower()), None)
         shares_raw = next((v for k, v in row.items() if k and "shares" in k.lower()), None)
         weight = to_num(str(weight_raw or "").replace("%", ""))
@@ -866,6 +868,7 @@ def fetch_blackrock(code, name):
             continue
         raw_rows.append({"ticker": ticker, "name": holding_name,
                          "asset_class": asset_class_raw,
+                         "location": location_raw,
                          "weight": weight,
                          "shares": shares})
         raw_lines.append({k: (str(v or "").strip() if isinstance(v, str) else v)
@@ -895,11 +898,30 @@ def fetch_blackrock(code, name):
     # 產品頁「投資標的數」（62/100）＝ Asset Class「指數股票型」的行數——
     # FX 避險與現金部位不是投資標的，iShares 頁面口徑即排除。
     # items 只收「指數股票型」證券（與頁面同口徑）；其餘行計入 source_note 分布。
-    holdings = [(r["ticker"], r["name"], r["weight"],
-                 None if r["shares"] is None else int(r["shares"]))
-                for r in raw_rows
+    sec_rows = [r for r in raw_rows
                 if blackrock_row_type(r)[0] == "security"
                 and (r["asset_class"] or "").upper() == "指數股票型"]
+    # 雙重上市拆列消歧（#395 取證 run #48718514069 決定性證據）：009835 的
+    # RIO×2＝Rio Tinto PLC（倫敦 LSE，GBP）與 Rio Tinto Ltd（雪梨 ASX，AUD）——
+    # **不同上市實體、不同股份、各自真實部位，不可合併、不可丟行**；CSV Name
+    # 與 Ticker 無區分（皆 'RIO'/'RIO TINTO'）——依 CSV 原生 Location 欄在
+    # name 組入「（英國）/（澳洲）」消歧，ticker 保持真實值；Location 缺失時
+    # 保留原名（同名多行會被複合判重擋下，fail-closed）。
+    from collections import Counter
+    dup_tickers = {t for t, c in Counter(r["ticker"] for r in sec_rows).items() if c > 1}
+    holdings = []
+    seen_names = set()
+    for r in sec_rows:
+        name = r["name"]
+        if r["ticker"] in dup_tickers and r.get("location"):
+            name = f"{name}（{r['location']}）"
+        key = (r["ticker"], name.strip().upper())
+        if key in seen_names:
+            raise AdapterError(
+                f"{code}: 消歧後仍重複 {r['ticker']}（{name}）＝真重複列，拒絕寫入")
+        seen_names.add(key)
+        holdings.append((r["ticker"], name, r["weight"],
+                         None if r["shares"] is None else int(r["shares"])))
     # 重複 ticker 取證（#395 第三階段）：同 ticker 多行＝可能是雙重上市拆列
     # （如 Rio Tinto PLC 倫敦/Ltd 雪梨共用 NYSE ticker RIO）或真重複——
     # 印出原始 CSV 完整列（含 Exchange/Currency 等全部欄位）供判定；
