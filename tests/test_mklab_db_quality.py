@@ -14,9 +14,20 @@ import tempfile
 import unittest
 import contextlib
 import io
+import shutil
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import mklab_db_quality as q  # noqa: E402
+
+# P0 副作用隔離：會話層級把 state 寫入暫存區，絕不碰正式
+# scripts/db_quality_state.json（模組預設路徑）；Base 子類另以 per-test
+# tmpdir 覆寫，兩層都保證測試不污染正式狀態，結束自動清理。
+_TEST_STATE = tempfile.TemporaryDirectory(prefix="dbq-test-")
+q.STATE_PATH = os.path.join(_TEST_STATE.name, "db_quality_state.json")
+
+
+def tearDownModule():
+    _TEST_STATE.cleanup()
 
 REPO_DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
@@ -30,10 +41,14 @@ class Base(unittest.TestCase):
         q.DATA = self.tmp
         importlib.reload(q)  # 重載使模組級 DATA 生效
         q.DATA = self.tmp
+        # reload 會把 STATE_PATH 重置回正式路徑，必須立即改回 per-test tmpdir
+        q.STATE_PATH = os.path.join(self.tmp, "db_quality_state.json")
         self.now = dt.datetime(2026, 12, 6, 10, 0, 0)
 
     def tearDown(self):
         q.DATA = self.orig_data
+        q.STATE_PATH = os.path.join(_TEST_STATE.name, "db_quality_state.json")
+        shutil.rmtree(self.tmp, ignore_errors=True)
         if hasattr(self, "_thresh_backup"):
             q.LARGE_FILE_BYTES = self._thresh_backup
 
