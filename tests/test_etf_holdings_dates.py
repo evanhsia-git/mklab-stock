@@ -15,16 +15,15 @@ import datetime as dt
 import json
 import os
 import re
+from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def main():
-    results = []
-
-    def check(name, cond, detail=""):
-        results.append((name, bool(cond), detail))
+    H = Harness()
+    check = H.check
 
     doc = json.load(open(os.path.join(ROOT, "data", "etf-holdings.json"), encoding="utf-8"))
     hs = doc.get("holdings") or doc.get("etfs") or {}
@@ -89,12 +88,7 @@ def main():
             break
     check("holdings items 結構抽驗（100 檔，[代碼,名稱,權重] 形態）", not bad_items, f"{bad_items[:2]}")
 
-    passed = sum(1 for _, ok, _ in results if ok)
-    failed = [(n, d) for n, ok, d in results if not ok]
-    print(f"\n合計 {len(results)} 項，PASS {passed}，FAIL {len(failed)}")
-    for n, d in failed:
-        print(f"  FAIL {n}: {d}")
-    return 1 if failed else 0
+    return H.report()
 
 
 if __name__ == "__main__":

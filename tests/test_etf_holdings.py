@@ -7,6 +7,7 @@ import importlib.util
 import io
 import sys
 from pathlib import Path
+from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -187,15 +188,11 @@ def run_usitc():
 
 
 def main():
-    results = []
+    H = Harness()
     for runner in (run_ftft, run_uobam, run_usitc):
-        results += runner()
-    fails = [r for r in results if not r[1]]
-    for name, cond, detail in results:
-        print(f"{'PASS' if cond else 'FAIL'}  {name}  {detail}")
-    print(f"\n合計 {len(results)} 項，PASS {len(results) - len(fails)}，FAIL {len(fails)}")
-    sys.exit(1 if fails else 0)
+        H.extend(runner())
+    return H.report()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

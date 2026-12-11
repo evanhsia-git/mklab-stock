@@ -1,10 +1,10 @@
 """已知錯誤防錯測試：直接驗證實際資料與程式碼（不是只檢查程式可執行）。執行：python3 tests/test_known_errors.py"""
 import glob, json, os, re, statistics, subprocess, sys, collections, tempfile
+from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
-results = []
-def check(name, ok, detail=""):
-    results.append((name, "PASS" if ok else "FAIL", detail))
+H = Harness()
+check = H.check
 
 stocks_doc = json.load(open('data/stocks.json', encoding='utf-8'))
 S = stocks_doc['stocks']
@@ -1716,13 +1716,13 @@ check("歷史回歸：資料品質修正 unittest 組（原 test_data_rules_2026
       _dr13_res.wasSuccessful(),
       f"通過 {_dr13_res.testsRun - len(_dr13_res.failures) - len(_dr13_res.errors)}/{_dr13_res.testsRun}")
 
-# (4) Phase 10.2：其餘手動測試正式化（Phase 10 第一階段盤點發現，全部實測有效）。
+# (4) Phase 10.2：其餘 7 份手動測試正式化（Phase 10 第一階段盤點發現，全部實測有效）。
 #     unittest 型用 TestLoader；check 型（sys.exit 風格）用 subprocess 以退出碼判定。
-#     PR-4 整併：test_market_extras_2026_11_14 併入 test_global_index_20d、
-#     test_split_schedule_2026_11_15 併入 test_corporate_actions_2026_11_15、
-#     test_us_valuation_fields 併入 test_data_rules_2026_11_13（皆仍由 run_all 全量執行），故移除。
+# PR-4 合併後：market_extras → test_global_index_20d；split_schedule 併入 corporate_actions（已列）；
+# us_valuation_fields 併入 test_data_rules（已於別處載入）。此處只列仍獨立存在的檔案。
 for _name, _kind in (("test_etf_meta_2026_11_15", "unittest"),
                      ("test_corporate_actions_2026_11_15", "unittest"),
+                     ("test_global_index_20d", "unittest"),
                      ("test_us_returns", "unittest"),
                      ("test_official_piotroski_2026_11_24", "check"),
                      ("test_sec_edgar_2026_11_24", "check")):
@@ -2264,10 +2264,4 @@ check("PR73 映射一致：CHG_TD_PERIODS 值與共用模組完全相同（5D=5/
       _cimod.CHG_TD_PERIODS == {"chg_5d": 5, "chg_20d": 20, "chg_60d": 60, "chg_120d": 120,
                                 "chg_180d": 180, "chg_1y": 250, "chg_3y": 750})
 
-# 輸出
-w = max(len(n) for n, _, _ in results)
-for n, st, d in results:
-    print(f"{st:4}  {n.ljust(w)}  {d}")
-fails = [r for r in results if r[1] != 'PASS']
-print(f"\n合計 {len(results)} 項，PASS {len(results)-len(fails)}，FAIL {len(fails)}")
-sys.exit(1 if fails else 0)
+sys.exit(H.report())
