@@ -1028,8 +1028,9 @@ class PreListingCapabilityDisclosureTests(unittest.TestCase):
 
     def test_j1_listing_date_is_actual_not_scheduled(self):
         # stocks.json 的 listing_date 來源＝TPEX listingDate / TWSE 已掛牌清單＝實際上市日
-        src = open("/root/mklab-stock/skills/data/fetch_etf_meta.py", encoding="utf-8") \
-            if os.path.exists("/root/mklab-stock/skills/data/fetch_etf_meta.py") else None
+        _fem = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "skills", "data", "fetch_etf_meta.py")
+        src = open(_fem, encoding="utf-8") if os.path.exists(_fem) else None
         if src is None:
             self.skipTest("repo 原始程式不存在（CI 環境）")
         code = src.read()

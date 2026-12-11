@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import build_tw_etf_b as B  # noqa: E402
+import schema_validator as sv  # noqa: E402
 import compare_etf_b as cb  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
@@ -496,6 +497,53 @@ class SchemaContractAlignmentTests(unittest.TestCase):
                          "錯配已移除，不得殘留舊配對 UNVERIFIED")
         self.assertTrue(any("stocks.json" in m for m in msgs["PASS"]),
                          "對齊後 stocks.json 應 PASS")
+
+
+
+# --- 以下自 test_schema_validator_extensions.py 整併（schema_validator 擴充，2026-12-11 tests 瘦身 PR-1）---
+
+class ValidatorExtensionTests(unittest.TestCase):
+    def test_oneof_exact_match(self):
+        s = {"oneOf": [{"const": "a"}, {"const": "b"}]}
+        self.assertEqual(sv.validate("a", s), [])
+        self.assertTrue(sv.validate("c", s))
+
+    def test_allof_composition(self):
+        s = {"allOf": [{"type": "object", "required": ["a"]},
+                       {"properties": {"b": {"type": "integer"}}}]}
+        self.assertEqual(sv.validate({"a": 1, "b": 2}, s), [])
+        self.assertTrue(sv.validate({"a": 1, "b": "x"}, s))
+        self.assertTrue(sv.validate({"b": 2}, s))
+
+    def test_if_then_else(self):
+        s = {"if": {"properties": {"k": {"const": "verified"}}},
+             "then": {"required": ["src"]},
+             "else": {"required": ["note"]}}
+        self.assertEqual(sv.validate({"k": "verified", "src": "x"}, s), [])
+        self.assertEqual(sv.validate({"k": "other", "note": "n"}, s), [])
+        self.assertTrue(sv.validate({"k": "verified"}, s))
+        self.assertTrue(sv.validate({"k": "other"}, s))
+
+    def test_property_names_pattern(self):
+        s = {"type": "object", "propertyNames": {"pattern": "^[0-9]{4,6}[A-Z]?$"}}
+        self.assertEqual(sv.validate({"0050": 1, "00635U": 2}, s), [])
+        self.assertTrue(sv.validate({"bad!": 1}, s))
+
+    def test_exclusive_minimum(self):
+        s = {"type": "number", "exclusiveMinimum": 0}
+        self.assertEqual(sv.validate(0.1, s), [])
+        self.assertTrue(sv.validate(0, s))
+
+    def test_fail_closed_still_enforced(self):
+        # 未實作的關鍵字維持 fail-closed（raise），不得靜默通過
+        with self.assertRaises(sv.SchemaUnsupportedKeywordError):
+            sv.validate({"x": 1}, {"not": {"const": 1}})
+
+    def test_existing_schemas_still_load(self):
+        for name in ("etf.schema.json", "master.schema.json", "manifest.schema.json",
+                     "price.schema.json", "valuation.schema.json", "fundamental.schema.json"):
+            sch = sv.load_schema(name)
+            self.assertIsInstance(sch, dict, name)
 
 
 if __name__ == "__main__":
