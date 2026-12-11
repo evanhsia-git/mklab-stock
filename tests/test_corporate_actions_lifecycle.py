@@ -173,6 +173,27 @@ class P0SchemaGateFailClosed(unittest.TestCase):
         self.assertIn("33 筆", msg)
         self.assertEqual(invalid, [])
 
+    def test_schema_gate_exception_converted_to_error(self):
+        # 最終補強（2026-12-11）：模擬 Schema 驗證函式發生非預期例外——
+        # from_file 必須轉為 error 回報，不得向外拋出（否則 qa_gate 的 error 分支被跳過）
+        import tempfile
+        fd, path = tempfile.mkstemp(suffix=".json", dir="/tmp")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(json.dumps({"actions": []}))
+        self.addCleanup(os.remove, path)
+        orig = mod_ca.schema_gate
+
+        def boom(_doc):
+            raise RuntimeError("驗證階段非預期炸裂")
+
+        mod_ca.schema_gate = boom
+        try:
+            state, msg, _ = mod_ca.schema_gate_from_file(path)
+        finally:
+            mod_ca.schema_gate = orig
+        self.assertEqual(state, "error")
+        self.assertIn("非預期例外", msg)
+
 
 class P0ParityQA(unittest.TestCase):
     """P0-3：registry ↔ snapshot 欄位級 parity（0053、2431 回歸案例）。"""

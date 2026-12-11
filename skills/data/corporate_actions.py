@@ -146,7 +146,11 @@ def schema_gate_from_file(path):
         return ("error", f"registry JSON 解析失敗: {e}", None)
     except Exception as e:  # noqa: BLE001 — 任何讀取例外同樣 fail-closed
         return ("error", f"registry 讀取例外: {e}", None)
-    return schema_gate(doc)
+    try:
+        return schema_gate(doc)
+    except Exception as e:  # noqa: BLE001 — 驗證階段非預期例外（如欄位型別異常）同樣 fail-closed：
+        # 不得向外拋出（呼叫端 qa_gate 的 error 分支會被跳過），一律轉為 error 回報。
+        return ("error", f"Schema 驗證發生非預期例外: {e}", None)
 
 
 def _norm(v):
