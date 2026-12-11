@@ -30,9 +30,12 @@ class Harness:
         return ok
 
     def extend(self, items):
-        """接受 (name, ok, detail) 三元組的可迭代物件（例如子 runner 回傳的清單）。"""
-        for name, ok, detail in items:
-            self.check(name, ok, detail)
+        """接受 (name, ok, detail) 三元組、或 (name, ok) 二元組（detail 預設空字串）。
+
+        子 runner 常只回 (name, ok)；兩種形狀都必須完整收錄，不得遺漏或崩潰。"""
+        for item in items:
+            name, ok, *rest = item
+            self.check(name, ok, rest[0] if rest else "")
 
     @property
     def failed(self):
