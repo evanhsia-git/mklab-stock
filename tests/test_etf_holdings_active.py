@@ -138,13 +138,15 @@ class TestJPMorganExcelParser(unittest.TestCase):
 class TestBlackRockOfficialCSV(unittest.TestCase):
     def test_full_csv_must_match_official_count_and_date(self):
         page = """<html><div>投資標的數</div><div>截至 2026年12月2日</div><div>2</div></html>"""
+        # Asset Class 值依真實 CSV（GHA 取證 run #48712966149）：中文「指數股票型」＝
+        # 頁面「投資標的數」同口徑；FX/現金行為非投資標的，會被排除
         csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares
-AAA US,Alpha Corp,Materials,Equity,100,30.0,1000
-BBB US,Beta Corp,Materials,Equity,80,25.0,2000
+AAA US,Alpha Corp,Materials,指數股票型,100,30.0,1000
+BBB US,Beta Corp,Materials,指數股票型,80,25.0,2000
 """
         with patch.object(mod, "_get", side_effect=[
-            types.SimpleNamespace(text=page),
-            types.SimpleNamespace(text=csv_text),
+            types.SimpleNamespace(text=page, status_code=200),
+            types.SimpleNamespace(text=csv_text, status_code=200),
         ]):
             asof, items, extra = mod.fetch_blackrock("009834", "貝萊德世界黃金")
         self.assertEqual(asof, "2026-12-02")
@@ -155,13 +157,16 @@ BBB US,Beta Corp,Materials,Equity,80,25.0,2000
 
     def test_blackrock_count_mismatch_fails_closed(self):
         page = """<div>投資標的數 截至 2026年12月2日 3</div>"""
-        csv_text = """Ticker,Name,Weight (%),Shares
-AAA US,Alpha Corp,30,100
-BBB US,Beta Corp,25,200
+        # 指數股票型 2 檔＋FX 避險 1 行＝3 行——新口徑下 FX 不計入標的，
+        # 證券 2 ≠ 頁面 3 → 仍必須 fail-closed（不得因口徑修正放寬檔數驗證）
+        csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares
+AAA US,Alpha Corp,Materials,指數股票型,100,30.0,1000
+BBB US,Beta Corp,Materials,指數股票型,80,25.0,2000
+FX01 USD,FX Forward,,FX,5,5.0,
 """
         with patch.object(mod, "_get", side_effect=[
-            types.SimpleNamespace(text=page),
-            types.SimpleNamespace(text=csv_text),
+            types.SimpleNamespace(text=page, status_code=200),
+            types.SimpleNamespace(text=csv_text, status_code=200),
         ]):
             with self.assertRaises(mod.AdapterError):
                 mod.fetch_blackrock("009835", "貝萊德世界礦業")
@@ -185,7 +190,8 @@ class TestMoneyDJTopTen(unittest.TestCase):
             f"<tr><td><a>{name}({code}.TW)</a></td><td>{weight}</td><td>{shares}</td></tr>"
             for name, code, weight, shares in rows)
         page = f"<div>資料日期：2026/12/01</div><table>{trs}</table>"
-        with patch.object(mod, "_get", return_value=types.SimpleNamespace(text=page)):
+        with patch.object(mod, "_get", return_value=types.SimpleNamespace(
+                text=page, status_code=200)):
             asof, items, extra = mod.fetch_moneydj_top10("00419A", "主動施羅德AI台股")
         self.assertEqual(asof, "2026-12-01")
         self.assertEqual(len(items), 10)
