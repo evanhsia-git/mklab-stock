@@ -755,6 +755,72 @@ def fetch_megafunds(code, name):
     return data_date, validate_holdings(holdings, code), {}
 
 
+POPOSTOCK_NOTE = (
+    "popostock.cc 第三方轉載（聲稱源：兆豐投信官方持股揭露，每日更新）；"
+    "2026-12-11 與 MEGA 官方 2026-11-24 資料 41 檔共同標的股數一致（交叉驗證）"
+)
+
+
+def fetch_popostock(code, name):
+    """popostock.cc（00996A 兆豐 403 備援，#395 第三階段）：第三方 ETF 資料站，
+    頁面聲明資料源為兆豐投信官方持股揭露、每個交易日更新。
+
+    結構：meta description「官方最新持股（YYYY/M/D）共 N 檔…」＋持股表
+    （# / 股票 / 代號 / 權重 / 股數）。基準日只取頁面聲明值——無日期、
+    表格缺失、聲稱檔數與表列數不一致一律 fail-closed，不得以 today() 頂替。
+    交叉驗證（2026-12-11）：與 MEGA 官方 2026-11-24 的 41 檔共同標的股數
+    完全一致（股數軌跡同源），權重差異為 NAV 變動的正常再平衡。
+    """
+    from urllib.parse import quote
+    url = f"https://popostock.cc/etf/{quote(code)}/"
+    r = _get(url)
+    if r.status_code != 200:
+        raise AdapterError(f"popostock: {code} HTTP {r.status_code}")
+    t = r.text
+    # 基準日＋聲稱檔數：meta description「官方最新持股（2026/12/10）共 52 檔」
+    m_meta = re.search(r"官方最新持股（(\d{4}/\d{1,2}/\d{1,2})）共\s*(\d+)\s*檔", t)
+    data_date = claimed_n = None
+    if m_meta:
+        y, mo, d = (int(x) for x in m_meta.group(1).split("/"))
+        data_date, claimed_n = f"{y:04d}-{mo:02d}-{d:02d}", int(m_meta.group(2))
+    else:
+        m_alt = re.search(r"資料日\s*(\d{4}-\d{2}-\d{2})", _strip_tags(t))
+        if m_alt:
+            data_date = m_alt.group(1)
+    if not data_date:
+        raise AdapterError(f"popostock: {code} 頁面無持股基準日（結構變動？），fail-closed")
+    # 持股表：以表頭識別（# / 股票 / 代號 / 權重 / 股數），不依賴表格順序
+    rows = []
+    for tb in re.findall(r"<table[^>]*>.*?</table>", t, re.S):
+        trs = re.findall(r"<tr[^>]*>(.*?)</tr>", tb, re.S)
+        if not trs:
+            continue
+        header = [re.sub(r"<[^>]+>", "", c).strip()
+                  for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", trs[0], re.S)]
+        if not ("代號" in header and "權重" in header and "股數" in header):
+            continue
+        i_sym, i_name = header.index("代號"), header.index("股票")
+        i_w, i_sh = header.index("權重"), header.index("股數")
+        for tr in trs[1:]:
+            cs = [re.sub(r"<[^>]+>", "", c).strip()
+                  for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+            if len(cs) <= max(i_sym, i_name, i_w, i_sh):
+                continue
+            try:
+                rows.append((cs[i_sym], html.unescape(cs[i_name]),
+                             float(cs[i_w].rstrip("%")), int(cs[i_sh].replace(",", ""))))
+            except ValueError:
+                raise AdapterError(f"popostock: {code} 持股列解析失敗：{cs[:5]}")
+        break  # 命中持股表即止（其餘表格是異動/行情）
+    if not rows:
+        raise AdapterError(f"popostock: {code} 找不到持股表（結構變動？），fail-closed")
+    if claimed_n is not None and claimed_n != len(rows):
+        raise AdapterError(
+            f"popostock: {code} 頁面聲稱 {claimed_n} 檔但表列 {len(rows)} 檔，不一致 fail-closed")
+    meta = {"n": len(rows), "source_note": POPOSTOCK_NOTE}
+    return data_date, validate_holdings(rows, code), meta
+
+
 BLACKROCK_PRODUCTS = {
     "009834": ("354408", "貝萊德iShares安碩世界黃金ETF"),
     "009835": ("354409", "貝萊德iShares安碩世界礦業ETF"),
@@ -1037,6 +1103,14 @@ FETCHERS = {
     "SINOPAC": fetch_sinopac, "AB": fetch_ab, "FIRSTSEC": fetch_firstsec,
     "JPMORGAN": fetch_jpmorgan, "MEGAFUNDS": fetch_megafunds, "FUBON": fetch_fubon,
     "BLACKROCK": fetch_blackrock, "MONEYDJ_TOP10": fetch_moneydj_top10,
+    "POPOSTOCK": fetch_popostock,
+}
+# 來源鏈（#395 第三階段）：發行商官方站（ISSUER_TO_SRC）失敗時依序嘗試的備援。
+# 00996A：megafunds.com.tw 資料中心 IP 403（多次確認、不繞過）→ popostock.cc
+# （第三方轉載官方揭露，股數與 MEGA 官方資料交叉驗證一致）。官方來源恢復後
+# 會優先回到鏈首，第三方僅作備援。
+FALLBACK_SRCS = {
+    "00996A": ["MEGAFUNDS", "POPOSTOCK"],
 }
 # 主動式 ETF 發行商 → fetcher（issuer 名正規化後的前綴）
 ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT"), ("群益", "CAPITAL"),
@@ -1083,8 +1157,22 @@ def main():
     ok, fail = [], []
     for i, (sym, src, name, issuer) in enumerate(targets, 1):
         e = holdings.get(sym) or {"name": name, "market": "TWSE", "issuer": issuer}
+        # 來源鏈：預設來源在前，FALLBACK_SRCS 備援在後；第一個成功者定案（src 標記真實成功來源）
+        chain = [src] + [s for s in FALLBACK_SRCS.get(sym, []) if s != src]
+        chain_errs = []
         try:
-            data_date, items, meta = FETCHERS[src](sym, e.get("name") or sym)
+            data_date = items = meta = None
+            used_src = src
+            for s in chain:
+                try:
+                    data_date, items, meta = FETCHERS[s](sym, e.get("name") or sym)
+                    used_src = s
+                    break
+                except Exception as ex:  # 鏈內單一來源失敗：記錄原因後嘗試下一個
+                    chain_errs.append(f"{s}: {type(ex).__name__}: {ex}")
+            if data_date is None or items is None or meta is None:
+                raise AdapterError("；".join(chain_errs) or "來源鏈全空")
+            src = used_src
             prev_asof = ((e or {}).get("asof") or "").replace("/", "-")  # 舊鏈曾是斜線格式
             if prev_asof and data_date < prev_asof:
                 # 來源回舊不能覆蓋較新資料（stale carry 原則）

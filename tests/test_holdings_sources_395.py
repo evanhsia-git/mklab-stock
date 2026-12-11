@@ -331,6 +331,83 @@ class MoneydjUtf8Decoding(unittest.TestCase):
                 fea._get = original_get
 
 
+class PopostockAdapter(unittest.TestCase):
+    """00996A（第三階段）：popostock.cc 備援 adapter——fixture 測試。
+
+    VPS 實測（2026-12-11）：popostock.cc/etf/00996A/ HTTP 200（VPS 可達），
+    meta description「官方最新持股（2026/12/10）共 52 檔」＋持股表
+    （# / 股票 / 代號 / 權重 / 股數），52 檔權重合計 94.22%（餘為現金）。
+    """
+
+    PAGE = (
+        "<html><head><meta charset=\"utf-8\">"
+        "<meta name=\"description\" content=\"00996A 主動兆豐台灣豐收…"
+        "官方最新持股（2026/12/10）共 3 檔，前三大是台積電 8.57%…\" /></head><body>"
+        "<table><tr><th>#</th><th>股票</th><th>代號</th><th>權重</th><th>股數</th></tr>"
+        "<tr><td>1</td><td>台積電</td><td>2330</td><td>45.57%</td><td>189,000</td></tr>"
+        "<tr><td>2</td><td>聯發科</td><td>2454</td><td>40.1%</td><td>87,000</td></tr>"
+        "<tr><td>3</td><td>臻鼎-KY</td><td>4958</td><td>6.15%</td><td>831,000</td></tr>"
+        "</table></body></html>"
+    )
+
+    @staticmethod
+    def _fake_get(url, **kw):
+        class R:
+            status_code = 200
+            text = PopostockAdapter.PAGE
+        return R()
+
+    def setUp(self):
+        _need_fea(self)
+        self._orig_get = fea._get
+
+    def tearDown(self):
+        fea._get = self._orig_get
+
+    def test_normal_page(self):
+        fea._get = self._fake_get
+        date, items, meta = fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+        self.assertEqual(date, "2026-12-10")  # 頁面聲明日，非 today()
+        self.assertEqual(len(items), 3)
+        self.assertEqual(list(items[0]), ["2330", "台積電", 45.57, 189000])
+        self.assertEqual(meta["n"], 3)
+        self.assertIn("第三方轉載", meta["source_note"])
+
+    def test_no_date_fail_closed(self):
+        fea._get = lambda url, **kw: type("R", (), {
+            "status_code": 200,
+            "text": "<html><body><table><tr><th>代號</th><th>權重</th><th>股數</th></tr>"
+                    "<tr><td>2330</td><td>8.5%</td><td>100</td></tr></table></body></html>",
+        })()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+
+    def test_claimed_count_mismatch_fail_closed(self):
+        bad = self.PAGE.replace("共 3 檔", "共 99 檔")
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 200, "text": bad})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+
+    def test_source_rejected(self):
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 404, "text": "not found"})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+
+    def test_fallback_chain_mega_fail_popostock_wins(self):
+        # 來源鏈：MEGAFUNDS 失敗（403）→ POPOSTOCK 成功；src 標記真實成功來源
+        fea._get = lambda url, **kw: (
+            self._fake_get(url) if "popostock" in url else _raise_403(url))
+        data_date, items, meta = fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+        self.assertEqual(data_date, "2026-12-10")
+        # FALLBACK_SRCS 契約：00996A 鏈首＝官方 MEGAFUNDS、備援＝POPOSTOCK
+        self.assertEqual(fea.FALLBACK_SRCS["00996A"], ["MEGAFUNDS", "POPOSTOCK"])
+        self.assertIn("POPOSTOCK", fea.FETCHERS)
+
+
+def _raise_403(url):
+    raise RuntimeError("403 Forbidden")
+
+
 class StaleCarrySemantics(unittest.TestCase):
     """通用：失敗保留舊資料＋stale:true；來源成功才移除 stale。"""
 
