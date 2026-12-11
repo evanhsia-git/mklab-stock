@@ -897,6 +897,20 @@ def fetch_blackrock(code, name):
                 for r in raw_rows
                 if blackrock_row_type(r)[0] == "security"
                 and (r["asset_class"] or "").upper() == "指數股票型"]
+    # 重複 ticker 取證（#395 第三階段）：同 ticker 多行＝可能是雙重上市拆列
+    # （如 Rio Tinto PLC 倫敦/Ltd 雪梨共用 NYSE ticker RIO）或真重複——
+    # 印出各行完整欄位供判定；不得在無證據下合併或丟行
+    from collections import Counter
+    ticker_counts = Counter(r["ticker"] for r in raw_rows
+                            if blackrock_row_type(r)[0] == "security"
+                            and (r["asset_class"] or "").upper() == "指數股票型")
+    for t, c in ticker_counts.items():
+        if c > 1:
+            for r in raw_rows:
+                if r["ticker"] == t and blackrock_row_type(r)[0] == "security":
+                    print(f"[blackrock] {code}: 重複 ticker {t} 完整行: "
+                          f"name={r['name']!r} asset_class={r['asset_class']!r} "
+                          f"weight={r['weight']} shares={r['shares']}")
     if len(holdings) != expected_count:
         raise AdapterError(
             f"blackrock {code}: CSV {len(raw_rows)} 行中指數股票型 {len(holdings)} 檔"
