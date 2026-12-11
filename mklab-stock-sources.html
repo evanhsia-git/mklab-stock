@@ -325,6 +325,7 @@ repo 檔 <code>data/raw/twse-openapi-usage-map.md</code>。</p>
 <div class="card src-card"><h3>GHA 環境取證工具鏈（2026-12-11 新工作流，可重用）</h3>
 <p><code>gh workflow run daily-update --ref &lt;fix-branch&gt; -f group=tw-etf -f mode=force</code></p>
 <p><b>mode=dry-run</b>：只記錄不執行（適合路徑/選擇驗證）；<b>mode=force</b>：真跑全部來源——<b>branch 上 job 不推送</b>（推送條件 <code>github.ref_name == 'main'</code> 擋住）＝<b>零副作用的遠端環境取證</b>。方法論：adapter 加分類統計／原始欄位 print（不得截斷）→ push branch → dispatch → 從 GHA log 取證 → 依證據改判 → 再 dispatch 驗證。適用：VPS 不可達但 GHA 可達的來源（BlackRock Akamai 分流）、判別同代碼跨環境行為差異（MoneyDJ charset）。本任務四輪迭代（mojibake 診斷→現金分類→Asset Class 對帳→RIO Exchange 消歧）全程由此驅動。</p>
+<p><b>持股資料補齊（第二階段）——完整 items 取得：</b>①VPS 可達來源＝VPS 直跑 <code>fetch_etf_holdings_active.py --only</code>；②VPS 403 來源（BlackRock）＝<b>條件式 artifact step</b>（<code>if: always() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main'</code>——main 與 schedule 永不觸發）上傳 etf-holdings.json → <code>gh run download -R</code> 下載合併。⚠️ <b>GitHub 平台限制</b>：feature branch 的獨立 workflow 無法 dispatch（workflow 檔須在 default branch）。⚠️ <b>--safe-write 陷阱</b>：build_tw_etf_b.py 重建 status 檔會附帶刷新 trading_status（stocks 已恢復 active 但 status 是 suspended 時＝靜默改狀態）——只需更新 holdings 段時回退改手工精準 patch。⚠️ <b>history 快照撞號丟行</b>：accumulate 唯一鍵須含 stock_name（舊鍵讓 SAN×2/RIO×2 同 ticker 列互相覆蓋）。</p>
 </div>
 <h3>非主動式 6 家投信爬蟲方法與結果（2026-11-23/24 探索，8 種解析技術套用）</h3>
 <div class="table-wrap"><table><thead><tr><th>投信</th><th>端點／方法</th><th>陷阱與狀態</th><th>成果</th></tr></thead><tbody>

@@ -128,6 +128,34 @@ gh workflow run daily-update --ref <fix-branch> -f group=tw-etf -f mode=force
 - **方法論**：adapter 加分類統計／原始欄位 print（不得截斷）→ push branch → dispatch → 從 GHA log 取證 → 依證據改判 → 再 dispatch 驗證——本任務四輪迭代（mojibake 診斷→現金分類→Asset Class 對帳→RIO Exchange 消歧）全程由此驅動
 - 適用情境：**VPS 不可達但 GHA 可達的來源**（如 BlackRock Akamai 分流）、需要判別「同代碼不同環境行為差異」（如 MoneyDJ charset）
 
+#### 2.7.7 持股資料補齊工作流（2026-12-11 第二階段，可重用）
+
+**VPS 403 來源的完整 items 取得（artifact 路線）**：
+
+- **GitHub 平台限制**：feature branch 的獨立 workflow **無法 workflow_dispatch**（workflow 檔必須存在 default branch 才能被 API 解析——404）
+- **解法**：在 daily-update.yml 的 tw-etf job 加**條件式 artifact step**：
+  ```yaml
+  if: always() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
+  ```
+  （main 與 schedule 永不觸發＝合併後零影響）→ dispatch branch → `actions/upload-artifact` 上傳 `data/etf-holdings.json` → `gh run download <run-id> -n <name> -R <repo>` 下載 → 本機合併條目
+- **互補分工**：VPS 可達來源（MoneyDJ/JPMorgan/投信）＝VPS 直跑 `--only`；VPS 403 來源（BlackRock）＝GHA artifact——兩路結果合併進同一份 etf-holdings.json
+
+**--safe-write 附帶變更陷阱**：
+
+- `build_tw_etf_b.py --safe-write` 重建**整個** status 檔——會把 `price.trading_status` 一併刷成 stocks.json 上游最新值（如 stocks 已恢復 active 但 status 仍 suspended 時，重建＝靜默改狀態）
+- **補資料時若只需更新 holdings 段**：回退 --safe-write 結果，改用**手工精準 patch**（只動 holdings 欄位、trading_status 保持原狀）——避免超出授權範圍的附帶變更
+
+**history 快照撞號丟行**：
+
+- `accumulate_etf_holdings_history.py` 舊唯一鍵 `(record_date, etf_code, stock_code)`——同 ticker 撞號列（SAN×2、RIO×2）在 upsert 時**後值靜默覆蓋前值**（快照少 2/1 列且無警示）
+- **修復**：唯一鍵改 `(record_date, etf_code, stock_code, stock_name)`——撞號不同名稱＝不同列各自保留；同名同日才算真重複（冪等重跑行數不變）
+
+**其他**：
+
+- `fetch_etf_holdings_active.py --only` 手動跑**不更新 meta.as_of**（保持「上次正式班次」語意，不偽造更新日）——僅 `--write` 寫入 holdings 與 src_counts
+- 修復未合併前，**main 的班次/dispatch 會用舊代碼繼續失敗**（run #48730145033 五檔全敗實證）——資料補齊以 PR branch 的修復版跑
+- TWSE OpenAPI `exchangeReport/ETFPF`（申贖）回 HTML 錯誤頁＝端點無效；兆豐官網**整站含 robots.txt/sitemap.xml 皆 403**（資料中心 IP）
+
 ---
 
 ## 三、整合建議與優先順序（待確認後執行）
