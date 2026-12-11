@@ -765,6 +765,31 @@ _NON_SECURITY_TOKENS = ("CASH AND/OR DERIVATIVES", "CASH", "USD CASH", "OTHER AS
                         "FUTURE", "FORWARD", "DERIVATIVES")
 
 
+def blackrock_row_type(row):
+    """009834/009835（#395 第二階段取證）：單行分類為 (type, reason)。
+
+    type：security／cash／futures／options／other。iShares CSV 標準含
+    多幣別現金行與衍生品行，產品頁「投資標的數」只計證券——分類明細
+    供口徑取證（每筆保留原始名稱與判定理由，全量輸出不得截斷）。
+    """
+    ticker = (row.get("ticker") or "").strip().upper()
+    name = (row.get("name") or "").strip().upper()
+    blob = f"{ticker} {name}"
+    if not ticker and not name:
+        return ("other", "ticker 與名稱皆空")
+    if "CASH" in blob or "AND/OR DERIVATIVES" in name:
+        return ("cash", f"現金部位（名稱/代號含 CASH）：{name or ticker}")
+    if "FUTURE" in blob:
+        return ("futures", f"期貨部位（名稱含 FUTURE）：{name}")
+    if "OPTION" in blob or "SWAP" in blob or "FORWARD" in blob:
+        return ("options", f"選擇權/交換/遠期部位：{name}")
+    if any(tok in blob for tok in _NON_SECURITY_TOKENS):
+        return ("other", f"其他非證券標記：{name or ticker}")
+    if not ticker:
+        return ("other", f"ticker 空白：{name}")
+    return ("security", "")
+
+
 def classify_blackrock_rows(rows):
     """009834/009835（#395）：CSV 行分類為（證券, 非證券）。
 
@@ -774,13 +799,8 @@ def classify_blackrock_rows(rows):
     """
     securities, non_securities = [], []
     for row in rows:
-        ticker = (row.get("ticker") or "").strip().upper()
-        name = (row.get("name") or "").strip().upper()
-        blob = f"{ticker} {name}"
-        if not ticker or any(tok in blob for tok in _NON_SECURITY_TOKENS):
-            non_securities.append(row)
-        else:
-            securities.append(row)
+        rtype, _reason = blackrock_row_type(row)
+        (securities if rtype == "security" else non_securities).append(row)
     return securities, non_securities
 
 
@@ -844,14 +864,18 @@ def fetch_blackrock(code, name):
         raw_rows.append({"ticker": ticker, "name": holding_name})
         holdings.append((ticker, holding_name or ticker, weight,
                          None if shares is None else int(shares)))
-    # 診斷（#395 取證）：iShares CSV 標準含現金/衍生品彙總行——分類統計供口徑判定
+    # 診斷（#395 第二階段取證）：iShares CSV 標準含現金/衍生品行——全量分類明細
+    # （不得截斷；每筆保留類型、原始名稱與判定理由，供口徑取證）
     securities, non_securities = classify_blackrock_rows(raw_rows)
+    type_counts = {}
     print(f"[blackrock] {code}: CSV 有效行 {len(holdings)}，證券 {len(securities)}，"
           f"非證券 {len(non_securities)}（產品頁標示 {expected_count}）")
-    if non_securities:
-        names = "; ".join((r.get("name") or r.get("ticker") or "?")[:40]
-                          for r in non_securities[:8])
-        print(f"[blackrock] {code}: 非證券行明細: {names}")
+    for row in raw_rows:
+        rtype, reason = blackrock_row_type(row)
+        if rtype != "security":
+            type_counts[rtype] = type_counts.get(rtype, 0) + 1
+            print(f"[blackrock] {code}: 非證券行 [{rtype}] {reason}")
+    print(f"[blackrock] {code}: 非證券類型統計: {type_counts}")
     if len(holdings) != expected_count:
         raise AdapterError(
             f"blackrock {code}: CSV {len(holdings)} 檔（證券 {len(securities)}／非證券 "
@@ -860,6 +884,22 @@ def fetch_blackrock(code, name):
         "n": expected_count,
         "source_note": "貝萊德官方產品頁 holdings CSV；完整檔數與基準日已對照產品頁",
     }
+
+
+def decode_response_text(resp, encoding="utf-8"):
+    """00419A（#395 第二階段）：MoneyDJ 頁面明確 UTF-8 解碼。
+
+    GHA 取證實證（force run #48708625382）：GHA 環境取得的 MoneyDJ 回應被
+    requests 依 latin-1 解碼成亂碼（head=' ä¸»åå¯æ½ç¾...＝'主動式施羅德'
+    的 UTF-8 bytes 誤解碼），「資料日期」「持股明細」等中文關鍵字因此永遠
+    匹配失敗；VPS 同頁完全正常（requests 依 response header 正確判 UTF-8）。
+    MoneyDJ 頁面 meta charset=utf-8，回應 header charset 缺失時 requests
+    fallback 不正確——明確指定 UTF-8 修復。
+    **僅 MoneyDJ adapter 使用**：不影響其他來源（JPM Excel 走 .content bytes、
+    BlackRock CSV 為 ASCII 欄名、投信來源各有正確回應 charset）。
+    """
+    resp.encoding = encoding
+    return resp.text
 
 
 def moneydj_page_health(page):
@@ -889,7 +929,10 @@ def moneydj_page_health(page):
 def fetch_moneydj_top10(code, name):
     """MoneyDJ 第三方前十大持股；不推定完整持股數，n 必須保留 null。"""
     url = f"https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid={code.lower()}.tw&topc="
-    page = html.unescape(_get(url).text)
+    resp = _get(url)
+    if resp.status_code != 200:
+        raise AdapterError(f"moneydj {code}: HTTP {resp.status_code}（頁面抓取失敗）")
+    page = html.unescape(decode_response_text(resp))
     state, info = moneydj_page_health(page)
     if state != "ok":
         raise AdapterError(f"moneydj {code}: 頁面健康檢查 {state}（{info}）——"

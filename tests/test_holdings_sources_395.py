@@ -100,6 +100,24 @@ class BlackrockCsvClassification(unittest.TestCase):
         self.assertEqual(detail["securities"], 62)
         self.assertEqual(detail["non_securities"], 1)
 
+    def test_row_type_classification_details(self):
+        _need_fea(self)
+        # 第二階段：細化分類（CASH/期貨/選擇權/其他）——每筆帶判定理由
+        cases = [
+            ({"ticker": "", "name": "USD CASH"}, "cash"),
+            ({"ticker": "CASH", "name": "USD CASH"}, "cash"),
+            ({"ticker": "", "name": "CASH AND/OR DERIVATIVES"}, "cash"),
+            ({"ticker": "", "name": "GOLD FUTURE DEC 26"}, "futures"),
+            ({"ticker": "", "name": "S&P500 INDEX OPTION"}, "options"),
+            ({"ticker": "", "name": "OTHER ASSETS"}, "other"),
+            ({"ticker": "NEM", "name": "NEWMONT CORP"}, "security"),
+        ]
+        for row, expected in cases:
+            rtype, reason = fea.blackrock_row_type(row)
+            self.assertEqual(rtype, expected, f"{row} 應為 {expected}")
+            if expected != "security":
+                self.assertTrue(reason)  # 非證券行必須附判定理由
+
     def test_genuine_shortfall_still_rejected(self):
         _need_fea(self)
         # 62 證券行（扣除現金後仍 62）＝真缺漏 → 仍拒絕，不得放寬
@@ -142,6 +160,117 @@ class MegafundsNoFakeDate(unittest.TestCase):
         # 缺日期情境：不得用 today() 充當基準日 → AdapterError（fail closed）
         with self.assertRaises(fea.AdapterError):
             fea.megafunds_resolve_date([], None)   # 無任何日期
+
+
+class MoneydjUtf8Decoding(unittest.TestCase):
+    """00419A（第二階段）：GHA 環境 UTF-8 誤解碼修復——fixture 測試。
+
+    GHA force run #48708625382 取證：GHA 拿到的頁面是
+    ' ä¸»åå¯æ½ç¾ å¾·AIå°è‚¡-ETF' ＝ ' 主動式施羅德AI台股-ETF'
+    的 UTF-8 bytes 被以 latin-1 解碼的 mojibake——「資料日期」因此匹配失敗。
+    """
+
+    # 正常頁 fixture（VPS 實測同頁結構：標題＋資料日期＋持股表）
+    NORMAL_PAGE = (
+        "<html><head><meta charset=\"utf-8\">"
+        "<title>主動式施羅德AI台股ETF持股狀況 - MoneyDJ理財網</title></head><body>"
+        "持股明細 資料日期：2026/12/10"
+        "<table>"
+        "<tr><th>標的名稱</th><th>持股權重%</th><th>持股單位數</th></tr>"
+        + "".join(
+            f"<tr><td>標的{i}({1000 + i}.TW)</td><td>{6.5 - i * 0.3:.2f}</td>"
+            f"<td>{4000 - i * 100}.00</td></tr>"
+            for i in range(10))  # 合計 50.0% ≥ 門檻
+        + "</table></body></html>"
+    )
+
+    @staticmethod
+    def _fake_resp(body, encoding=None, status_code=200):
+        class R:
+            def __init__(self):
+                self.content = body.encode("utf-8") if isinstance(body, str) else body
+                self.status_code = status_code
+                self.encoding = encoding  # 模擬 MoneyDJ 回應缺 charset
+
+            @property
+            def text(self):  # 模擬 requests：.text 依 .encoding 從 .content 解碼
+                return self.content.decode(self.encoding or "utf-8")
+        return R()
+
+    def test_mojibake_bytes_recovered_by_explicit_utf8(self):
+        _need_fea(self)
+        # GHA 實錄重現：UTF-8 bytes → requests 依 latin-1 解碼＝亂碼
+        mojibake = "主動式施羅德AI台股ETF持股狀況".encode("utf-8").decode("latin-1")
+        self.assertNotIn("主動式", mojibake)  # 前置確認：誤解碼後中文確實消失
+        # 修復：明確 UTF-8 重解碼 → 中文還原
+        resp = self._fake_resp(self.NORMAL_PAGE, encoding="latin-1")
+        text = fea.decode_response_text(resp)
+        self.assertIn("主動式施羅德", text)
+        self.assertIn("資料日期", text)
+
+    def test_decode_sets_encoding_not_touching_other_sources(self):
+        _need_fea(self)
+        # decode_response_text 只設定傳入 resp 的 encoding——無全域副作用
+        resp = self._fake_resp(self.NORMAL_PAGE, encoding="latin-1")
+        before = dict(fea.FETCHERS)  # 模組層其他元件不受影響
+        fea.decode_response_text(resp)
+        self.assertEqual(dict(fea.FETCHERS), before)
+
+    def test_mojibake_page_detected_as_challenge_not_faked(self):
+        _need_fea(self)
+        # 亂碼頁（修復前的 GHA 情境）→ health 判 challenge，不得用 today() 充當日期
+        mojibake = self.NORMAL_PAGE.encode("utf-8").decode("latin-1")
+        state, info = fea.moneydj_page_health(mojibake)
+        self.assertEqual(state, "challenge")
+        self.assertIn("無資料日期", info["reason"])
+
+    def test_fetch_parses_real_date_and_holdings(self):
+        _need_fea(self)
+        # end-to-end：mock _get 回正常頁（缺 charset 情境）→ 解析出頁面日期（非 today()）與持股
+        holder = {}
+
+        normal_body = self.NORMAL_PAGE
+
+        class FakeResp:
+            def __init__(self):
+                self.content = normal_body.encode("utf-8")
+                self.status_code = 200
+                self.encoding = None
+
+            @property
+            def text(self):  # 模擬 requests：.text 依 .encoding 從 .content 解碼
+                return self.content.decode(self.encoding or "utf-8")
+
+        original_get = getattr(fea, "_get", None)
+
+        def fake_get(url, **kw):
+            holder["url"] = url
+            return FakeResp()
+
+        fea._get = fake_get
+        try:
+            data_date, items, extra = fea.fetch_moneydj_top10("00419A", "施羅德AI台股")
+        finally:
+            if original_get is not None:
+                fea._get = original_get
+        self.assertEqual(holder["url"],
+                         "https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid=00419a.tw&topc=")
+        self.assertEqual(data_date, "2026-12-10")  # 來自頁面「資料日期」，非系統日期
+        self.assertEqual(len(items), 10)
+        self.assertEqual(list(items[0]), ["1000", "標的0", 6.5, 4000])
+        self.assertIsNone(extra["n"])  # 前十大來源：n 必須保留 null
+        self.assertIn("前十大", extra["source_note"])
+
+    def test_fetch_rejects_non_200(self):
+        _need_fea(self)
+        original_get = getattr(fea, "_get", None)
+        fea._get = lambda url, **kw: self._fake_resp("denied", status_code=403)
+        try:
+            with self.assertRaises(fea.AdapterError):
+                fea.fetch_moneydj_top10("00419A", "施羅德AI台股")
+        finally:
+            if original_get is not None:
+                fea._get = original_get
 
 
 class StaleCarrySemantics(unittest.TestCase):
