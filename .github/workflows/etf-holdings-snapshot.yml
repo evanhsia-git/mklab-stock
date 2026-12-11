@@ -1,0 +1,30 @@
+name: etf-holdings-snapshot
+# 一次性 GHA 取證工具（PR #107）：VPS 對 BlackRock 403（Akamai）、GHA runner 可達——
+# dispatch 到 fix branch 跑 fetch_etf_holdings_active.py 並上傳 etf-holdings.json artifact。
+# 本 workflow 無 push 步驟：結果只進 artifact，原檔不動、零副作用。
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "僅跑這些 ETF 代號（逗號分隔，空＝全數 failed_symbols 重試）"
+        default: "009834,009835"
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安裝依賴
+        run: pip install requests openpyxl
+      - name: 執行持股抓取（寫入 workspace，不上傳 origin）
+        run: |
+          python skills/data/fetch_etf_holdings_active.py --only "${{ github.event.inputs.only }}"
+      - name: 上傳 holdings 快照
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etf-holdings-snapshot
+          path: data/etf-holdings.json
+          if-no-files-found: error
