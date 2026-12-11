@@ -150,3 +150,15 @@
 2. 週末班（六 18:30）是否加入 `ckd tw-stock-daily`，把週五缺口的最遲補齊由週六 06:30
    提前至週六 18:30——注意 06:30 自癒班已存在，邊際效益僅「官方延遲超過深夜」情境。
 3. Watchdog pending 告警門檻：次一交易日（建議）vs 當日 23:30。
+
+---
+
+## 決策紀錄（2026-12-12 核准）
+
+1. **deferred 時 workflow 維持 success＋warning，不改非零結論**（採建議案）。
+2. **週末 18:30 不新增 tw-stock-daily 執行**，沿用 06:30 自癒班與 21:00 補跑班。
+3. **Watchdog 告警門檻：次一交易日仍 pending 才告警**（Phase C 實施）。
+
+Phase A（狀態可見性）已核准實施，獨立 Draft PR 交付；Phase B/C 未核准。
+判定原則：outcome 代表資料最終狀態（已完成重跑 written=0 仍 complete），
+不得以 written=0 直接判 failed；完成證據須含實際資料日期、筆數與完整性驗證結果。
