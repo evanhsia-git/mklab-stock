@@ -855,13 +855,16 @@ def fetch_blackrock(code, name):
                        if k and "ticker" in k.lower()), "")
         holding_name = next((str(v or "").strip() for k, v in row.items()
                              if k and k.strip().lower() in ("name", "holding name")), "")
+        asset_class_raw = next((str(v or "").strip() for k, v in row.items()
+                                if k and "asset" in k.lower()), "")
         weight_raw = next((v for k, v in row.items() if k and "weight" in k.lower()), None)
         shares_raw = next((v for k, v in row.items() if k and "shares" in k.lower()), None)
         weight = to_num(str(weight_raw or "").replace("%", ""))
         shares = to_num(shares_raw)
         if not ticker or weight is None:
             continue
-        raw_rows.append({"ticker": ticker, "name": holding_name})
+        raw_rows.append({"ticker": ticker, "name": holding_name,
+                         "asset_class": asset_class_raw})
         holdings.append((ticker, holding_name or ticker, weight,
                          None if shares is None else int(shares)))
     # 診斷（#395 第二階段取證）：iShares CSV 標準含現金/衍生品行——全量分類明細
@@ -870,12 +873,19 @@ def fetch_blackrock(code, name):
     type_counts = {}
     print(f"[blackrock] {code}: CSV 有效行 {len(holdings)}，證券 {len(securities)}，"
           f"非證券 {len(non_securities)}（產品頁標示 {expected_count}）")
+    ac_counts = {}
     for row in raw_rows:
         rtype, reason = blackrock_row_type(row)
         if rtype != "security":
             type_counts[rtype] = type_counts.get(rtype, 0) + 1
             print(f"[blackrock] {code}: 非證券行 [{rtype}] {reason}")
+        else:
+            ac = (row.get("asset_class") or "?").upper()
+            ac_counts[ac] = ac_counts.get(ac, 0) + 1
     print(f"[blackrock] {code}: 非證券類型統計: {type_counts}")
+    # 證券行依官方 Asset Class 欄分布——頁面「投資標的數」若只計某資產類別
+    # （如 Equity），可由此對帳；無法解釋的差異一律維持 fail-closed
+    print(f"[blackrock] {code}: 證券 Asset Class 分布: {ac_counts}")
     if len(holdings) != expected_count:
         raise AdapterError(
             f"blackrock {code}: CSV {len(holdings)} 檔（證券 {len(securities)}／非證券 "
