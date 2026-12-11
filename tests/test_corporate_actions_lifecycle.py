@@ -127,6 +127,53 @@ class P0DayTradeIsolation(unittest.TestCase):
         self.assertEqual(s["halt_date"], "2026-12-03")
 
 
+class P0SchemaGateFailClosed(unittest.TestCase):
+    """P0 fail-closed（2026-12-11 Ivan 指示）：SCHEMA 檢查不得 fail-open。
+
+    檔案不存在／JSON 解析失敗／actions 缺失或非陣列——一律 error；
+    不得把缺少 registry 或解析失敗當成零筆合法事件。
+    """
+
+    def _tmp_registry(self, content):
+        import tempfile
+        fd, path = tempfile.mkstemp(suffix=".json", dir="/tmp")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+        self.addCleanup(os.remove, path)
+        return path
+
+    def test_missing_registry_file_is_error(self):
+        state, msg, _ = mod_ca.schema_gate_from_file("/tmp/definitely-not-exists-registry.json")
+        self.assertEqual(state, "error")
+        self.assertIn("不存在", msg)
+
+    def test_invalid_json_is_error_not_zero_events(self):
+        path = self._tmp_registry('{"actions": [broken')
+        state, msg, _ = mod_ca.schema_gate_from_file(path)
+        self.assertEqual(state, "error")
+        self.assertIn("解析失敗", msg)
+
+    def test_missing_actions_key_is_error(self):
+        path = self._tmp_registry('{"meta": {"note": "沒有 actions"}}')
+        state, msg, _ = mod_ca.schema_gate_from_file(path)
+        self.assertEqual(state, "error")
+        self.assertIn("actions 必須為陣列", msg)
+
+    def test_actions_not_a_list_is_error(self):
+        path = self._tmp_registry('{"actions": {"0050": {}}}')
+        state, msg, _ = mod_ca.schema_gate_from_file(path)
+        self.assertEqual(state, "error")
+        self.assertIn("actions 必須為陣列", msg)
+
+    def test_real_33_event_registry_passes(self):
+        # 正常 33 筆既有事件及目前正式資料必須繼續通過
+        real = os.path.join(ROOT, "data", "corporate-actions.json")
+        state, msg, invalid = mod_ca.schema_gate_from_file(real)
+        self.assertEqual(state, "ok")
+        self.assertIn("33 筆", msg)
+        self.assertEqual(invalid, [])
+
+
 class P0ParityQA(unittest.TestCase):
     """P0-3：registry ↔ snapshot 欄位級 parity（0053、2431 回歸案例）。"""
 

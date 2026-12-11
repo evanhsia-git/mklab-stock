@@ -104,6 +104,51 @@ def legal_transition(old_status, new_status):
     return new_status in LEGAL_TRANSITIONS.get(old_status, set())
 
 
+def schema_gate(doc):
+    """P0 fail-closed 核心（2026-12-11 Ivan 指示）：已載入 registry 的結構與逐筆驗證。
+
+    回傳 (state, message, invalid)：
+    - state="error"：根結構錯誤（非物件／actions 非陣列）或有條目不通過 validate_action
+      ——缺少 actions 或結構錯誤**不得視為零筆合法事件**。
+    - state="ok"：actions 為陣列且全部條目通過驗證（invalid=[]）。
+    檔案不存在／JSON 解析失敗由 schema_gate_from_file 一併以 error 回報（同樣 fail-closed）。
+    """
+    if not isinstance(doc, dict):
+        return ("error", f"registry 根結構錯誤：應為物件，實得 {type(doc).__name__}", None)
+    actions = doc.get("actions")
+    if not isinstance(actions, list):
+        return ("error",
+                f"registry 根結構錯誤：actions 必須為陣列，實得 {type(actions).__name__}", None)
+    invalid = []
+    for a in actions:
+        errs = validate_action(a) if isinstance(a, dict) else ["事件必須為物件"]
+        if errs:
+            sym = a.get("sym") if isinstance(a, dict) else str(a)[:20]
+            invalid.append({"sym": sym, "errors": errs})
+    if invalid:
+        return ("error", f"{len(invalid)} 筆事件不通過 Schema 驗證", invalid)
+    return ("ok", f"{len(actions)} 筆事件 Schema 驗證全部通過", [])
+
+
+def schema_gate_from_file(path):
+    """P0 fail-closed（2026-12-11 Ivan 指示）：從檔案執行 schema 檢查。
+
+    檔案不存在／無法讀取／JSON 解析失敗／結構錯誤／逐筆驗證失敗——**一律回
+    ("error", 原因, None|invalid)**，呼叫端（qa_gate）必須 c.error()，不得把缺少
+    registry 或解析失敗當成零筆合法事件。
+    """
+    if not path or not os.path.exists(str(path)):
+        return ("error", "registry 檔案不存在（data/corporate-actions.json）", None)
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, json.JSONDecodeError, UnicodeError) as e:
+        return ("error", f"registry JSON 解析失敗: {e}", None)
+    except Exception as e:  # noqa: BLE001 — 任何讀取例外同樣 fail-closed
+        return ("error", f"registry 讀取例外: {e}", None)
+    return schema_gate(doc)
+
+
 def _norm(v):
     """parity 比對的正規化：ratio 數值容差、其餘字串嚴格。"""
     if v is None:

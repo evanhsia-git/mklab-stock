@@ -1007,23 +1007,27 @@ def run(json_path=None):
     # 4b) CORPORATE_ACTION_SCHEMA（P0-1，PR #90 Phase 1；2026-12-11 複核接入）：
     #     registry 逐筆 validate_action（事件類型/狀態/來源/日期含日曆有效性/ratio 範圍/
     #     day_trade_only 防呆）。registry 是 SSOT，非法條目不得靜默存在。
+    #     **Fail-closed（2026-12-11 Ivan 指示）**：檔案不存在／JSON 解析失敗／根結構錯誤
+    #     （actions 非陣列）／模組無法載入／驗證例外——一律 c.error()，不得 c.warn()，
+    #     不得把缺少 registry 或解析失敗當成零筆合法事件。
     c = Check("Data", "公司行為 registry Schema (CORPORATE_ACTION_SCHEMA)")
-    try:
-        ca_doc0 = json.load(open(ca_path, encoding="utf-8")) if os.path.exists(ca_path) else {}
-        invalid = []
-        for a in ca_doc0.get("actions", []):
-            errs = corporate_actions.validate_action(a) if corporate_actions else ["模組載入失敗"]
-            if errs:
-                invalid.append(f"{a.get('sym')}({'; '.join(errs[:2])})")
-        if invalid:
-            c.error(f"registry {len(invalid)} 筆事件不通過 Schema 驗證: {', '.join(invalid[:6])}"
-                    + (f" 等 {len(invalid)} 筆" if len(invalid) > 6 else ""),
-                    "依 data/corporate-actions.json meta.fields 修正事件欄位（type/status/日期/來源）",
+    if corporate_actions is None:
+        c.error(f"公司行為 registry 無法驗證——fail-closed: corporate_actions 模組載入失敗"
+                f"（{_CA_IMPORT_ERROR}）",
+                "修復 skills/data/corporate_actions.py 匯入錯誤；缺少驗證能力不得視為通過",
+                ca_path)
+    else:
+        state, msg, invalid = corporate_actions.schema_gate_from_file(ca_path)
+        if state == "error":
+            detail = ""
+            if invalid:
+                parts = [f"{d.get('sym')}({'; '.join(d['errors'][:2])})" for d in invalid[:6]]
+                detail = f": {', '.join(parts)}" + (f" 等 {len(invalid)} 筆" if len(invalid) > 6 else "")
+            c.error(f"公司行為 registry fail-closed: {msg}{detail}",
+                    "修復 data/corporate-actions.json——缺少或損毀的 registry 不得視為零筆合法事件",
                     ca_path)
         else:
-            c.ok(f"registry {len(ca_doc0.get('actions', []))} 筆事件 Schema 驗證全部通過")
-    except Exception as e:
-        c.warn(f"Schema 檢查失敗: {e}", "人工核對 corporate-actions.json", "")
+            c.ok(msg)
     add(c)
 
     # 5) CORPORATE_ACTION_PARITY（P0-3，PR #90 Phase 1）：registry ↔ stocks.json 內嵌
