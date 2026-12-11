@@ -11,7 +11,19 @@ import types
 try:
     import requests as _requests  # noqa: F401
 except ImportError:
-    sys.modules["requests"] = types.SimpleNamespace(get=None)
+    # stub 必須含 exceptions 命名空間：fetch_etf_nav 以
+    # requests.exceptions.RequestException 判斷重試（ConnectionError 為其子類）
+    class _StubRequestException(Exception):
+        pass
+
+    class _StubConnectionError(_StubRequestException):
+        pass
+
+    sys.modules["requests"] = types.SimpleNamespace(
+        get=None,
+        exceptions=types.SimpleNamespace(
+            RequestException=_StubRequestException,
+            ConnectionError=_StubConnectionError))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
