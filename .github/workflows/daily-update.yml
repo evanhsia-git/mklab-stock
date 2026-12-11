@@ -170,10 +170,20 @@ jobs:
           python skills/data/build_digest.py
           python scripts/update_state.py record tw-stock-daily --status succeeded
       - name: 交易日完整性摘要（outcome Job Summary）
-        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |
-          python3 scripts/update_state.py outcome-summary >> "$GITHUB_STEP_SUMMARY"
-          OUTCOME=$(python3 -c "import json;print(json.load(open('data/fetch-log.json')).get('outcome') or '')")
+          OUTCOME=$(python3 -c "import json;print(json.load(open('data/fetch-log.json')).get('outcome') or '')" 2>/dev/null || true)
+          SUMMARY=$(python3 scripts/update_state.py outcome-summary 2>/dev/null || true)
+          if [ -n "$SUMMARY" ]; then
+            printf '%s\n' "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -z "$OUTCOME" ]; then
+            {
+              echo "### 交易日完整性（tw-stock-daily）"
+              echo ""
+              echo "- outcome：**未記錄**（本次 fetch-log 未記錄 outcome，不沿用舊結果）"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ "$OUTCOME" = "deferred" ] || [ "$OUTCOME" = "partial" ] || [ "$OUTCOME" = "failed" ]; then
             echo "::warning::tw-stock-daily outcome=$OUTCOME（資料未完整，詳見 Job Summary；deferred 維持 success）"
           fi

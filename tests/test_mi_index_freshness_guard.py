@@ -396,6 +396,19 @@ class TradeDayOutcomeTests(unittest.TestCase):
         self.assertEqual(outcome2, "deferred")
 
 
+    def test_workflow_summary_runs_after_failure_and_marks_unrecorded(self):
+        # 失敗後摘要仍執行：summary step 須 always()；fetch-log 無本次 outcome
+        # 時明確顯示「未記錄」不沿用舊結果；且不得用 continue-on-error 洗白失敗。
+        wf_path = os.path.normpath(os.path.join(
+            HERE, "..", ".github/workflows/daily-update.yml"))
+        wf = open(wf_path, encoding="utf-8").read()
+        i = wf.index("交易日完整性摘要（outcome Job Summary）")
+        seg = wf[i:wf.index("# ── append_prices", i)]
+        self.assertIn("if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')", seg)
+        self.assertIn("outcome-summary", seg)
+        self.assertIn("未記錄", seg)
+        self.assertNotIn("continue-on-error", seg)
+
     def test_record_outcome_safe_max_failed_with_reason(self):
         # 出口①：TWSE 筆數超過 SAFE_MAX → outcome=failed 且原因辨識來源異常
         self.mod._record_outcome(
