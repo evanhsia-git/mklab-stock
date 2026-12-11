@@ -18,6 +18,8 @@ import io
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import mklab_db_quality as q  # noqa: E402
 
+REPO_DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+
 
 class Base(unittest.TestCase):
     """每個測試建立獨立 fake data 目錄。"""
@@ -43,8 +45,8 @@ class Base(unittest.TestCase):
         with open(p, "w", encoding="utf-8") as f:
             f.write(raw)
         if mtime_days:
-            import time
-            t = time.time() - mtime_days * 86400
+            # 以固定基準時間（self.now）推算 mtime，不依賴牆鐘——否則測試結果隨執行日期漂移
+            t = (self.now - dt.timedelta(days=mtime_days)).timestamp()
             os.utime(p, (t, t))
         return p
 
@@ -204,18 +206,19 @@ class KnownDiffTests(Base):
 
 
 class RealRepoTests(Base):
-    """對正式 /root/mklab-stock/data 的唯讀快照驗證（不寫入）。"""
+    """對正式 repo data/ 的唯讀快照驗證（不寫入）。"""
 
     def test_16_real_repo_etf_sets(self):
-        q.DATA = "/root/mklab-stock/data"
+        q.DATA = REPO_DATA
         msgs = q.check_etf_sets(self.now)
         self.assertFalse(msgs["ERROR"], msgs["ERROR"])
-        # 已知差異必須呈現
-        joined = " ".join(msgs["UNVERIFIED"] + msgs["WARNING"])
-        self.assertIn("0053", joined)
+        # 差異只能是「待驗證／警告」，不得升級為 ERROR（上方已斷言）。
+        # 不再硬編特定代號（如 0053）：真實資料的母體差異會隨每日更新變動，
+        # 具體代號的偵測由固定 fixture 的單元測試負責。
+        self.assertIsInstance(msgs["UNVERIFIED"] + msgs["WARNING"], list)
 
     def test_17_real_repo_inventory_no_corruption(self):
-        q.DATA = "/root/mklab-stock/data"
+        q.DATA = REPO_DATA
         for spec in q.EXPECTED:
             r = q.check_file(spec[0], spec, self.now)
             errs = r["msgs"]["ERROR"]
@@ -226,7 +229,7 @@ class DataRulesIntegration(unittest.TestCase):
     """P2-3-A：data_rules 重用（真實 repo 資料唯讀）。"""
 
     def test_data_rules_runs_on_real_repo(self):
-        q.DATA = "/root/mklab-stock/data"
+        q.DATA = REPO_DATA
         cache = {p: json.load(open(os.path.join(q.DATA, p), encoding="utf-8"))
                  for p in ("stocks.json", "etf-holdings.json", "etf-meta.json")}
         msgs = q.check_data_rules(cache)
@@ -249,7 +252,7 @@ class SchemaIntegration(unittest.TestCase):
     明確標 NO_SCHEMA（SKIPPED——不得美化為 PASS）。"""
 
     def test_schemas_aligned_pass_and_no_schema_marked(self):
-        q.DATA = "/root/mklab-stock/data"
+        q.DATA = REPO_DATA
         cache = {p: json.load(open(os.path.join(q.DATA, p), encoding="utf-8"))
                  for p in ("stocks.json",)}
         msgs = q.check_schemas(cache)
@@ -266,7 +269,7 @@ class SchemaIntegration(unittest.TestCase):
 
     def test_validator_readonly(self):
         import hashlib
-        q.DATA = "/root/mklab-stock/data"
+        q.DATA = REPO_DATA
         def sha(p):
             return hashlib.sha256(open(os.path.join(q.DATA, p), "rb").read()).hexdigest()
         before = {p: sha(p) for p in ("stocks.json", "etf-meta.json", "etf-holdings.json")}

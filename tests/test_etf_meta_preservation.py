@@ -13,7 +13,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
-from fetch_etf_meta import build_etfs
+from fetch_etf_meta import build_etfs, preserve_verified_fields
 from scope_rules import FUTURES_ETF_SYMBOLS
 
 U6 = sorted(FUTURES_ETF_SYMBOLS)
@@ -46,6 +46,13 @@ def make_endpoint_rows(syms, mgmt=0.99):
     return [{"sym": s, "name": f"端點ETF {s}", "market": "TWSE",
              "management_fee": mgmt, "custody_fee": None, "total_fee": None}
             for s in syms]
+
+
+def _mk_fee_meta(sym, **kw):
+    """fee_verified 保留測試的最小 ETF 列（自 test_etf_meta_preserve 整併）。"""
+    d = {"sym": sym, "market": "TWSE", "management_fee": None, "custody_fee": None, "total_fee": None}
+    d.update(kw)
+    return d
 
 
 class U6MetaPreservationTests(unittest.TestCase):
@@ -120,6 +127,71 @@ class U6MetaPreservationTests(unittest.TestCase):
                         "fee_verified_url", "meta_scope"):
                 self.assertEqual(a.get(key), b.get(key), f"{sym}.{key} 第二次重建不一致")
         self.assertEqual(len([e for e in second if e["sym"] in U6]), 6)
+
+
+
+# --- 以下自 test_etf_meta_preserve.py 整併（fee_verified 欄位保留，2026-12-11 tests 瘦身 PR-1）---
+
+class PreserveVerifiedFieldsTests(unittest.TestCase):
+    def test_01_valid_https_url_preserved(self):
+        etfs = [_mk_fee_meta("00635U")]
+        prev = [_mk_fee_meta("00635U", fee_verified_url="https://mopsov.twse.com.tw/x",
+                   fee_verified_at="2026-12-05", fee_verified_source="發行投信官方")]
+        out = preserve_verified_fields(etfs, prev)[0]
+        self.assertEqual(out["fee_verified_url"], "https://mopsov.twse.com.tw/x")
+        self.assertEqual(out["fee_verified_at"], "2026-12-05")
+        self.assertEqual(out["fee_verified_source"], "發行投信官方")
+
+    def test_02_empty_none_non_https_not_preserved(self):
+        for bad in (None, "", "http://insecure.example", "ftp://x", "  "):
+            etfs = [_mk_fee_meta("00635U")]
+            out = preserve_verified_fields(etfs, [_mk_fee_meta("00635U", fee_verified_url=bad)])[0]
+            self.assertNotIn("fee_verified_url", out, f"bad={bad!r} 不得保留")
+
+    def test_03_no_prev_fields_no_fabrication(self):
+        etfs = [_mk_fee_meta("00635U")]
+        out = preserve_verified_fields(etfs, [_mk_fee_meta("00635U")])[0]
+        self.assertNotIn("fee_verified_url", out)
+        self.assertNotIn("fee_verified_at", out)
+        self.assertNotIn("fee_verified_source", out)
+
+    def test_04_new_value_wins_over_old(self):
+        etfs = [_mk_fee_meta("00635U", fee_verified_url="https://new.official/tw", fee_verified_at="2026-12-06")]
+        prev = [_mk_fee_meta("00635U", fee_verified_url="https://old.example", fee_verified_at="2026-12-01")]
+        out = preserve_verified_fields(etfs, prev)[0]
+        self.assertEqual(out["fee_verified_url"], "https://new.official/tw")
+        self.assertEqual(out["fee_verified_at"], "2026-12-06")
+
+    def test_05_no_cross_sym_pollution(self):
+        etfs = [_mk_fee_meta("00635U")]
+        prev = [_mk_fee_meta("00642U", fee_verified_url="https://other.example")]
+        out = preserve_verified_fields(etfs, prev)[0]
+        self.assertNotIn("fee_verified_url", out, "不同代碼不可互相污染")
+
+    def test_06_fee_source_url_not_touched(self):
+        # fee_source_url（規則來源）與 fee_verified_url（人工驗證）語義不同——保留機制不得混淆兩者
+        etfs = [_mk_fee_meta("00635U", fee_source_url=None)]  # 新資料 fee_source_url 由管線管（此處 None=管線產出）
+        prev = [_mk_fee_meta("00635U", fee_source_url="https://rules.example", fee_verified_url="https://verified.example")]
+        out = preserve_verified_fields(etfs, prev)[0]
+        self.assertIsNone(out.get("fee_source_url"), "fee_source_url 不在保留清單——不得自 prev 補入")
+        self.assertEqual(out["fee_verified_url"], "https://verified.example")
+
+    def test_07_other_fields_unaffected(self):
+        etfs = [_mk_fee_meta("00635U", net_assets_100m=123.4, name="元大台灣50")]
+        prev = [_mk_fee_meta("00635U", net_assets_100m=999.9, name="舊名稱", fee_verified_url="https://ok.example")]
+        out = preserve_verified_fields(etfs, prev)[0]
+        self.assertEqual(out["net_assets_100m"], 123.4, "其他欄位以新資料為準")
+        self.assertEqual(out["name"], "元大台灣50")
+
+    def test_08_prev_missing_sym_safe(self):
+        etfs = [_mk_fee_meta("00888T")]
+        out = preserve_verified_fields(etfs, [])[0]
+        self.assertNotIn("fee_verified_url", out)
+
+    def test_09_prev_none_empty_safe(self):
+        etfs = [_mk_fee_meta("00635U")]
+        self.assertEqual(preserve_verified_fields(etfs, None)[0]["sym"], "00635U")
+        self.assertEqual(preserve_verified_fields(etfs, [])[0]["sym"], "00635U")
 
 
 if __name__ == "__main__":

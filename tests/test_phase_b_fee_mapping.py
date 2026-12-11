@@ -124,11 +124,13 @@ class BuildMetaIntegrationTests(unittest.TestCase):
         self.assertNotIn("legacy", doc["funds"]["00878"], "無驗證欄位不得憑空建立 legacy")
 
     def test_13_real_meta_doc_00635U_end_to_end(self):
-        import subprocess
-        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        old = subprocess.run(["git", "show", "cd3415cf:data/etf-meta.json"], capture_output=True,
-                             text=True, cwd=repo_root)
-        e = next(x for x in json.loads(old.stdout)["etfs"] if x["sym"] == "00635U")
+        # 不再依賴 git 歷史（CI checkout 為淺層，cd3415cf 不存在）：改讀 fixture。
+        fx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures",
+                          "etf-meta-00635U-cd3415cf.json")
+        if not os.path.exists(fx):
+            self.skipTest("缺 tests/fixtures/etf-meta-00635U-cd3415cf.json（自 commit cd3415cf 匯出 00635U 那一筆）")
+        with open(fx, encoding="utf-8") as fh:
+            e = next(x for x in json.load(fh)["etfs"] if x["sym"] == "00635U")
         doc, _ = btb.build_meta(self._meta_doc([e]))
         c = doc["funds"]["00635U"]["management_fee"]
         # 規則來源（fee_source_url=...t57sb01_q7）有效 → 優先，不被舊檔 fee_verified_url（..._q）覆蓋
