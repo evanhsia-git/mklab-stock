@@ -311,21 +311,22 @@ def cmd_record(args):
 
 
 def outcome_summary_lines(doc):
-    """由 fetch-log doc（或其 update_state.tw-stock-daily 條目）產生 Job Summary 用
-    markdown 行。純函式：舊版 fetch-log 缺 outcome/markets 時回報「未記錄」，不例外。"""
+    """由 fetch-log doc 頂層本次 outcome 證據產生 Job Summary markdown 行。
+
+    只用頂層 outcome（fetch_data 本次執行寫入）；update_state.tw-stock-daily
+    的歷史 outcome 不得退回冒充本次結果。純函式：頂層缺 outcome 時回報
+    「未記錄」，不例外。workflow 在行情步驟前會清除舊頂層 outcome，
+    故 fetch_data 未啟動／未覆寫時也不會誤讀舊頂層結果。"""
     if not isinstance(doc, dict):
         doc = {}
     outcome = doc.get("outcome")
     markets = doc.get("markets")
-    if not (isinstance(outcome, str) and outcome):
-        rec = (doc.get("update_state") or {}).get("tw-stock-daily") or {}
-        outcome = rec.get("outcome")
-        markets = markets if isinstance(markets, dict) and markets else rec.get("markets")
     target = doc.get("target_trade_date") or "?"
     if not (isinstance(outcome, str) and outcome):
         return ["### 交易日完整性（tw-stock-daily）",
                 "",
-                "- outcome：**未記錄**（舊版 fetch-log 或非 daily 模式；Phase A 欄位缺漏）"]
+                "- outcome：**未記錄**（本次 fetch-log 無頂層 outcome；"
+                "update_state 歷史結果不冒充本次執行）"]
     labels = {"complete": "✅ complete（全市場完成）", "partial": "⚠️ partial（部分市場待補）",
               "deferred": "⏳ deferred（官方未定稿/未發布，待隔日班次補抓）",
               "failed": "❌ failed（來源或驗證失敗）"}

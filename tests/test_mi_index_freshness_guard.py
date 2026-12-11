@@ -534,6 +534,72 @@ class UpdateStateOutcomeTests(unittest.TestCase):
             self.assertIn("待補=1345", joined)
             self.assertIn("待補原因", joined)
 
+    def test_summary_uses_top_level_outcome_only(self):
+        # 本次頂層 outcome 優先：complete/partial/failed 顯示本次狀態，
+        # 不被 update_state 歷史 complete 蓋過
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _path = self._load_us(td)
+            for oc in ("complete", "partial", "failed"):
+                doc = {"outcome": oc, "target_trade_date": "2026-12-11",
+                       "update_state": {"tw-stock-daily": {"outcome": "complete"}}}
+                joined = "\n".join(mod.outcome_summary_lines(doc))
+                self.assertIn(f"**{oc}**", joined)
+                if oc != "complete":
+                    self.assertNotIn("全市場完成", joined)
+
+    def test_summary_unrecorded_when_only_historical_outcome(self):
+        # 頂層無本次 outcome（已被清除）、僅 update_state 留舊 complete
+        # → 必須顯示未記錄，不得冒充本次結果
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _path = self._load_us(td)
+            doc = {"update_state": {"tw-stock-daily": {
+                "outcome": "complete", "status": "succeeded",
+                "markets": {"TWSE": {"status": "complete"}}}}}
+            joined = "\n".join(mod.outcome_summary_lines(doc))
+            self.assertIn("未記錄", joined)
+            self.assertNotIn("全市場完成", joined)
+
+    def test_workflow_clears_stale_top_outcome_before_daily(self):
+        # 新鮮度邊界：行情步驟前清除舊頂層 outcome（保留 update_state 與
+        # 其他狀態）；fetch_data 未啟動時摘要讀到清除後 doc → 未記錄
+        import subprocess
+        import tempfile
+        wf_path = os.path.normpath(os.path.join(
+            HERE, "..", ".github/workflows/daily-update.yml"))
+        wf = open(wf_path, encoding="utf-8").read()
+        ic = wf.index("清除 fetch-log 舊 outcome 證據")
+        id_ = wf.index("每日行情與指標＋市場摘要")
+        self.assertLess(ic, id_)
+        self.assertIn('doc.pop(k, None)', wf[ic:id_])
+        # 實際執行 workflow 內嵌清除腳本驗證保留行為
+        body = wf.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        body = "\n".join(line[10:] if line.startswith(" " * 10) else line
+                         for line in body.splitlines())
+        with tempfile.TemporaryDirectory() as td:
+            os.makedirs(os.path.join(td, "data"))
+            p = os.path.join(td, "data", "fetch-log.json")
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump({"outcome": "complete", "markets": {},
+                           "written": 5,
+                           "update_state": {"tw-stock-daily":
+                                            {"outcome": "complete"}}}, f)
+            script = os.path.join(td, "clear.py")
+            with open(script, "w", encoding="utf-8") as f:
+                f.write(body)
+            subprocess.run([sys.executable, script], cwd=td, check=True)
+            doc = json.load(open(p, encoding="utf-8"))
+            self.assertNotIn("outcome", doc)
+            self.assertNotIn("markets", doc)
+            self.assertEqual(doc["written"], 5)
+            self.assertEqual(doc["update_state"]["tw-stock-daily"]["outcome"],
+                             "complete")
+            with tempfile.TemporaryDirectory() as td2:
+                mod, _path = self._load_us(td2)
+                joined = "\n".join(mod.outcome_summary_lines(doc))
+                self.assertIn("未記錄", joined)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

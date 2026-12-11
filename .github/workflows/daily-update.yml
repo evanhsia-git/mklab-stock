@@ -147,6 +147,26 @@ jobs:
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
       # ── 子任務執行（由 due-gate 決定；record succeeded 在 push 前寫入 workspace，隨同一次 commit 發布）──
+      # 新鮮度邊界：行情步驟前清除 fetch-log 頂層舊 outcome 證據（保留
+      # update_state 與其他狀態），避免 fetch_data 未啟動/未覆寫時，摘要
+      # 誤讀上一次執行的舊頂層 outcome 冒充本次結果。
+      - name: 清除 fetch-log 舊 outcome 證據（本次新鮮度邊界）
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: |
+          python3 - <<'PY'
+          import json
+          p = "data/fetch-log.json"
+          try:
+              doc = json.load(open(p, encoding="utf-8"))
+          except Exception:
+              doc = {}
+          if not isinstance(doc, dict):
+              doc = {}
+          for k in ("outcome", "outcome_reason", "markets", "target_trade_date", "target_source"):
+              doc.pop(k, None)
+          with open(p, "w", encoding="utf-8") as f:
+              json.dump(doc, f, ensure_ascii=False, indent=2)
+          PY
       - name: 每日行情與指標＋市場摘要
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |
@@ -177,7 +197,7 @@ jobs:
           if [ -n "$SUMMARY" ]; then
             printf '%s\n' "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"
           fi
-          if [ -z "$OUTCOME" ]; then
+          if [ -z "$SUMMARY" ]; then
             {
               echo "### 交易日完整性（tw-stock-daily）"
               echo ""
