@@ -579,37 +579,60 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False):
 
     逐市場完整判定（分類達標沿用 data_rules.snapshot_completeness 的 blocked 政策：
     僅「上市個股」「上市ETF」為 0 才阻擋；上櫃兩類（含本母體全為 ETF 的 TPEX）
-    為 0 僅警告不阻擋，故 TPEX 以 pending_rows==0 為主要門檻）：
-    - eligible：該市場有歷史價格日期的標的（新上市尚無任何 price_asof 者排除，
-      計 excluded_no_history，不拖累市場）
-    - hit：price_asof == target_date
-    - excluded_suspended：未達標但 price 為 None（停牌/當日無成交沿用舊日期，
-      _strip_row_nulls 既有語意）——合理排除，不計待補
-    - pending_rows：未達標且仍有舊價格（真缺漏）；無法證明完整即 pending。
-      少量新資料（hit>0）絕不構成 complete，必須 pending_rows == 0。
+    為 0 僅警告不阻擋，故 TPEX 以 pending_rows==0 為主要門檻）。
+    逐標的分類（每筆必入一類，不默認排除）：
+    - hit（rows_on_target）：price_asof == target_date 且價格有效
+      （沿用 data_rules 既有有效價格規則：數值、非 bool、finite、>0；
+      日期已更新但價格缺值不得計入達標）
+    - excluded_suspended：trading_status == "suspended"（明確停牌證據，
+      停牌沿用行保留 last_close/自身 price_asof 的既有邏輯不變；
+      price 缺值本身不構成停牌證據）
+    - excluded_no_history：經 data_rules.classify_new_listing_market_data
+      證明為新上市尚無歷史價格（NEW_LISTED_NO_PRICE / PRE_LISTING，
+      依據 listing_date 與目標日的成熟度契約）；無 listing_date 等證據不足者不得排除
+    - pending_rows：其餘一切未達標（舊價未更新、目標日價格缺值、無證據排除者）；
+      少量新資料不得構成 complete，必須 pending_rows == 0。
     - complete：hit>0、最新日期==target、pending_rows==0 且分類政策達標
     - partial：僅一市場 complete
     - deferred：兩市場皆未 complete 且非硬失敗（官方未定稿/未發布）
     - failed：來源硬失敗或 snapshot_completeness 阻擋（blocked）
     已完成資料重跑（written=0）只要 stocks 狀態完整仍判 complete。
     回傳 (outcome, markets 證據 dict)。"""
+    def _valid_price(v):
+        # 沿用 data_rules 既有有效收盤價規則（classify_new_listing_market_data 的
+        # valid_close 同式）：數值、非 bool、finite、>0。不另行放寬。
+        return (isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(v) and v > 0)
+
+    try:
+        _target_d = dt.date.fromisoformat(str(target_date)[:10]) if target_date else None
+    except ValueError:
+        _target_d = None
+
     def _ev(src):
         rows = [s for s in stocks if s.get("source") == src]
-        hit_rows = [s for s in rows
-                    if target_date and str(s.get("price_asof") or "")[:10] == target_date]
         dates = [str(s.get("price_asof") or "")[:10] for s in rows if s.get("price_asof")]
         latest = max(dates) if dates else None
+        hit_rows = []
         excluded_suspended = excluded_no_history = pending = 0
         for s in rows:
-            d = str(s.get("price_asof") or "")[:10]
-            if d == target_date and target_date:
+            if s.get("trading_status") == "suspended":
+                excluded_suspended += 1       # 明確停牌證據（last_close 保留邏輯不變）
                 continue
-            if not d and s.get("price") is None:
-                excluded_no_history += 1      # 新上市尚無歷史價格
-            elif s.get("price") is None:
-                excluded_suspended += 1       # 停牌/無成交沿用舊日期
+            d = str(s.get("price_asof") or "")[:10]
+            if target_date and d == target_date and _valid_price(s.get("price")):
+                hit_rows.append(s)
+                continue
+            # 未達標：只有具備新上市證據者可排除，其餘（含目標日價格缺值）一律待補
+            cls = None
+            if _target_d is not None:
+                cls = data_rules.classify_new_listing_market_data(
+                    s.get("listing_date"), s.get("price"), s.get("price_asof"),
+                    _target_d, trading_status=s.get("trading_status"))
+            if cls in ("NEW_LISTED_NO_PRICE", "PRE_LISTING"):
+                excluded_no_history += 1
             else:
-                pending += 1                  # 有舊價未更新到目標日：真待補
+                pending += 1
         cats = {"上市個股": 0, "上市ETF": 0, "上櫃個股": 0, "上櫃ETF": 0}
         for s in hit_rows:
             key = ("上市" if s.get("source") == "TWSE" else "上櫃") + (

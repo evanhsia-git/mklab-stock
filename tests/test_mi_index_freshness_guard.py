@@ -222,9 +222,10 @@ class MiIndexRowsBehaviorTests(unittest.TestCase):
         self.assertIn("同日重複 run", src, "同日冪等（skip/補齊）邏輯原樣保留")
 
 
-def _rows(src, date, n, price=100.0, sec="stock"):
+def _rows(src, date, n, price=100.0, sec="stock", status="active", listing=None):
     return [{"source": src, "price_asof": date, "price": price,
-             "security_type": sec}] * n
+             "security_type": sec, "trading_status": status,
+             "listing_date": listing}] * n
 
 
 class TradeDayOutcomeTests(unittest.TestCase):
@@ -301,23 +302,53 @@ class TradeDayOutcomeTests(unittest.TestCase):
         self.assertEqual(outcome, "partial")
 
     def test_suspended_rows_excluded_not_pending(self):
-        # 停牌（price=None、舊日期）合理排除：不進待補、市場仍可 complete
+        # 明確停牌證據（trading_status="suspended"、price=None、保留 last_close
+        # 語意）→ 合理排除，不進待補、市場仍可 complete
         stocks = (self._complete_stocks()
-                  + _rows("TWSE", self.OLD, 3, price=None))
+                  + _rows("TWSE", self.OLD, 3, price=None, status="suspended"))
         outcome, markets = self.outcome(stocks)
         self.assertEqual(markets["TWSE"]["excluded_suspended"], 3)
         self.assertEqual(markets["TWSE"]["pending_rows"], 0)
         self.assertEqual(outcome, "complete")
 
-    def test_new_listing_no_history_excluded(self):
-        # 新上市尚無歷史價格（price_asof 與 price 皆 None）排除，不拖累市場
+    def test_price_null_without_suspended_not_excluded(self):
+        # price=None 但無 suspended 狀態 → 不得自動排除，列待補（市場 pending）
         stocks = (self._complete_stocks()
-                  + _rows("TWSE", None, 2, price=None)
-                  + _rows("TPEX", None, 1, price=None))
+                  + _rows("TWSE", self.OLD, 2, price=None))  # status=active
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["excluded_suspended"], 0)
+        self.assertEqual(markets["TWSE"]["pending_rows"], 2)
+        self.assertEqual(markets["TWSE"]["status"], "pending")
+        self.assertEqual(outcome, "partial")
+
+    def test_target_date_null_price_not_counted(self):
+        # price_asof 是目標日但 price=null → 不得算入 rows_on_target，列待補
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", self.T, 1, price=None,
+                          listing="2001-01-01"))
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["rows_on_target"], 3)  # 僅原 2 個股+1 ETF
+        self.assertEqual(markets["TWSE"]["pending_rows"], 1)
+        self.assertEqual(outcome, "partial")
+
+    def test_new_listing_no_history_excluded(self):
+        # 新上市無歷史：具備 listing_date 證據（掛牌當日、尚無價格）才可排除
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", None, 2, price=None, listing=self.T)
+                  + _rows("TPEX", None, 1, price=None, listing=self.T))
         outcome, markets = self.outcome(stocks)
         self.assertEqual(markets["TWSE"]["excluded_no_history"], 2)
         self.assertEqual(markets["TPEX"]["excluded_no_history"], 1)
         self.assertEqual(outcome, "complete")
+
+    def test_no_history_without_listing_evidence_not_excluded(self):
+        # 無 listing_date 證據（僅 price/asof 缺漏）→ 不得自動排除，列待補
+        stocks = (self._complete_stocks()
+                  + _rows("TWSE", None, 2, price=None))  # listing=None
+        outcome, markets = self.outcome(stocks)
+        self.assertEqual(markets["TWSE"]["excluded_no_history"], 0)
+        self.assertEqual(markets["TWSE"]["pending_rows"], 2)
+        self.assertEqual(outcome, "partial")
 
     def test_holiday_resolved_by_calendar(self):
         cal = ["2026-12-09", "2026-12-10", "2026-12-14"]
