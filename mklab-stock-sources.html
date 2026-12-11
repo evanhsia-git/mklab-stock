@@ -332,6 +332,31 @@ repo 檔 <code>data/raw/twse-openapi-usage-map.md</code>。</p>
 <p class="src-note"><strong>資料誠信紅線（2026-11-23 Ivan 指示，永久）：</strong>① 禁止 verify=False 進正式流程——憑證鏈不完整時補中繼組自訂 CA bundle ② 不繞過 WAF 403／授權 401（不逆向 client id）——維持 CMoney 或直接向投信索取 ③ PCF＝申贖組合非完整持股，一律標 PCF＋涵蓋率（權重合計）④ 正式數字需獨立核對（投信公告或 TWSE 申贖檔）才標 official ⑤ 域名/端點無法確認時請用戶提供，不以猜測替代。</p>
 <p class="src-note"><strong>通用驗證規則（已實作）：</strong>權重合計 50~105%（主動式現金/期貨部位可觀，只防解析錯誤）｜重複代號擋下（dict 覆蓋與反查累加會算出兩種答案）｜空代號/負值/單筆權重&gt;100% 擋下｜HTTP 200 回驗證圖以 magic bytes 偵測｜.NET <code>/Date(ms)/</code> 必須以 +8 時區解。完整「基準日 vs 公告日」對照表與陷阱詳見 <a href="https://github.com/nctuwanglin/active-etf" target="_blank" rel="noopener">nctuwanglin/active-etf</a> 與本站 skills/data/fetch_etf_holdings_active.py。</p>
 </div>
+
+<div class="card src-card"><h2>14. 證券生命週期端點（停牌／復牌／下市／變更交易，2026-12-11 實測）</h2>
+<p>公司行為與證券生命週期計畫（PR <a href="https://github.com/evanhsia-git/mklab-stock/pull/90" target="_blank" rel="noopener">#90</a>）Phase 0 的官方來源驗證成果：以 OpenAPI swagger 全量掃描（TWSE 143、TPEx 225 端點）後逐一實測欄位。<b>全部免金鑰</b>。用途：公司行為 registry（corporate-actions.json）的停復牌核實、下市管理、當沖限制與全面停牌語意分離。</p>
+<h3>TWSE（上市）</h3>
+<div class="table-wrap"><table><thead><tr><th>生命週期事件</th><th>端點</th><th>實測欄位</th><th>頻率／歷史</th><th>實測驗證</th></tr></thead><tbody>
+<tr><td><b>一般停牌／復牌</b></td><td><a href="https://openapi.twse.com.tw/v1/exchangeReport/TWTAWU" target="_blank" rel="noopener">/exchangeReport/TWTAWU</a></td><td>Code/Name/<b>TradingHaltDate</b>/TradingHaltTime/<b>TradingResumptionDate</b>/TradingResumptionTime</td><td>每日／目前停牌中</td><td class="ap-applied">2314 台揚 2026-11-10~11 與本站 stocks.json halt_date 完全吻合</td></tr>
+<tr><td><b>減資等復牌參考價</b></td><td><a href="https://www.twse.com.tw/exchangeReport/TWTAUU?response=json" target="_blank" rel="noopener">/exchangeReport/TWTAUU</a></td><td>恢復買賣日期/代號/停止買賣前收盤價/<b>恢復買賣參考價</b>/漲跌停價/除權參考價/<b>減資原因</b>/詳細資料</td><td>每日（復牌預告）</td><td class="ap-applied">registry 2431 來源已在用；6141 柏承 115/12/21 復牌在列</td></tr>
+<tr><td><b>終止上市（下市）</b></td><td><a href="https://openapi.twse.com.tw/v1/company/suspendListingCsvAndHtml" target="_blank" rel="noopener">/company/suspendListingCsvAndHtml</a></td><td><b>DelistingDate</b>（民國）/Company/Code</td><td>不定期／<b>266 筆完整歷史</b></td><td class="ap-applied">1589 永冠-KY 115/11/18 最新；本站母體對帳（266 筆中 2 檔同代號重用：2432、2301）</td></tr>
+<tr><td>新上市（股票 IPO）</td><td><a href="https://openapi.twse.com.tw/v1/company/newlisting" target="_blank" rel="noopener">/company/newlisting</a></td><td>Code/Company/ApplicationDate/ApprovedDate/<b>ListingDate</b>/ApprovedListingDate/UnderwritingPrice/Note 等 13 欄</td><td>不定期／797 筆</td><td>僅涵蓋股票，<b>不含 ETF</b>（ETF 上市日＝e添富/期交所公告）</td></tr>
+<tr><td>變更交易（全額交割/分盤）</td><td><a href="https://openapi.twse.com.tw/v1/exchangeReport/TWT85U" target="_blank" rel="noopener">/exchangeReport/TWT85U</a></td><td>Code/Name/PeriodicCallAuctionTrading</td><td>每日／現況</td><td>10 筆（2314 台揚分盤在列）</td></tr>
+<tr><td>當沖暫停預告/歷史</td><td><a href="https://openapi.twse.com.tw/v1/exchangeReport/TWTBAU1" target="_blank" rel="noopener">TWTBAU1</a>／<a href="https://openapi.twse.com.tw/v1/exchangeReport/TWTBAU2" target="_blank" rel="noopener">TWTBAU2</a></td><td>已在用（fetch_split_schedule.py）</td><td>每日／有</td><td>⚠️ 語意＝暫停先賣後買當沖，<b>非全面停牌</b>（6108 案例）</td></tr>
+<tr><td>除權除息預告</td><td><a href="https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL" target="_blank" rel="noopener">/exchangeReport/TWT48U_ALL</a></td><td>分割/減資之官方預告</td><td>每日</td><td>planned 事件官方來源候選</td></tr>
+</tbody></table></div>
+<h3>TPEx（上櫃）</h3>
+<div class="table-wrap"><table><thead><tr><th>生命週期事件</th><th>端點</th><th>實測欄位</th><th>歷史深度</th></tr></thead><tbody>
+<tr><td><b>暫停／恢復交易</b></td><td><a href="https://www.tpex.org.tw/openapi/v1/tpex_spendi_today" target="_blank" rel="noopener">/tpex_spendi_today</a>＋<a href="https://www.tpex.org.tw/openapi/v1/tpex_spendi_history" target="_blank" rel="noopener">/tpex_spendi_history</a></td><td>Date/SecuritiesCompanyCode/CompanyName/<b>DateOfSuspendedTrading</b>/TimeOfSuspendedTrading/<b>DateOfResumedTrading</b>/TimeOfResumedTrading</td><td>today 即時＋<b>history 372 筆</b></td></tr>
+<tr><td>變更交易/管理股票/停止交易</td><td><a href="https://www.tpex.org.tw/openapi/v1/tpex_cmode" target="_blank" rel="noopener">/tpex_cmode</a></td><td>AlteredTrading/PeriodicTrading/<b>ManagedStock</b>/MatchingFrequency/<b>SuspensionOfTrading</b>/FinancialAnnouncements</td><td>現況（20 筆）</td></tr>
+<tr><td>當沖暫停</td><td><a href="https://www.tpex.org.tw/openapi/v1/tpex_intraday_trading_pre" target="_blank" rel="noopener">/tpex_intraday_trading_pre</a>＋<code>_his</code></td><td>已在用（fetch_split_schedule.py）</td><td>有</td></tr>
+</tbody></table></div>
+<h3>來源缺口（列入 PR #90 Phase 2 待辦）</h3>
+<div class="src-item"><p><b>TPEx 終止上櫃</b>：OpenAPI 無直接端點（swagger 掃描無 terminate/delist）——需另查 TPEx 官網公告頁或以母體差異偵測。</p></div>
+<div class="src-item"><p><b>合併／代號變更</b>：無專用 API——合併走 <code>t187ap04_L</code> 重大訊息；代號變更以官方母體 sym 成對消失/出現偵測，輔以 <code>t187ap03_L</code> 基本資料比對。</p></div>
+<div class="src-item"><p><b>pending→done 收斂缺口</b>：watchdog <code>resume_date_missed()</code> 能通知預定復牌日逾期，但無收斂自動化——00662 復牌逾 3 週事件仍 pending。Phase 1 需補「復牌行情已恢復 N 日→提議轉 done」。</p></div>
+<p class="src-note"><strong>與公司行為 registry 的關係：</strong>本站 <code>data/corporate-actions.json</code>（33 筆）以官方來源核實；registry ↔ stocks.json 內嵌 corporate_action 逐筆 parity 實測 31/33 一致（0053、2431 內嵌落後 registry）——欄位級 parity QA 為 Phase 1 工作。完整盤點見 <a href="https://github.com/evanhsia-git/mklab-stock/pull/90" target="_blank" rel="noopener">PR #90 計畫文件</a>（docs/plans/corporate-actions-security-lifecycle.md §2.6）。</p>
+</div>
 <p class="muted-small-top">本頁為官方資料來源研究整理，端點與內容可能隨官方改版；完整端點欄位清單見 repo 內 <code>data/raw/twse-openapi-full.md</code>；實測使用對照見 <code>data/raw/twse-openapi-usage-map.md</code>。</p>
 
 <script src="assets/js/data-client.js"></script>
