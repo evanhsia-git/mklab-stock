@@ -151,10 +151,20 @@ gh workflow run daily-update --ref <fix-branch> -f group=tw-etf -f mode=force
 - **修復**：唯一鍵改 `(record_date, etf_code, stock_code, stock_name)`——撞號不同名稱＝不同列各自保留；同名同日才算真重複（冪等重跑行數不變）
 
 **其他**：
-
 - `fetch_etf_holdings_active.py --only` 手動跑**不更新 meta.as_of**（保持「上次正式班次」語意，不偽造更新日）——僅 `--write` 寫入 holdings 與 src_counts
 - 修復未合併前，**main 的班次/dispatch 會用舊代碼繼續失敗**（run #48730145033 五檔全敗實證）——資料補齊以 PR branch 的修復版跑
 - TWSE OpenAPI `exchangeReport/ETFPF`（申贖）回 HTML 錯誤頁＝端點無效；兆豐官網**整站含 robots.txt/sitemap.xml 皆 403**（資料中心 IP）
+
+#### 2.7.8 四網站可爬性評估（00996A 持股，2026-12-11 實測）
+
+| 網站 | HTTP | 持股資料 | 檔數 | 資料基準日 | 可爬性 | 結論 |
+| --- | --- | --- | --- | --- | --- | --- |
+| CMoney (cmoney.tw/etf/tw/00996A) | 200 ✅ | ✅ 頁面內嵌 JSON | 僅前十大（10 檔）、權重合計 52.02% | 2026/10/19（舊近 2 月，頁面僅見日期語意不明） | 高（正則直解） | **不進備援鏈**：無持股基準日標註（資料誠信紅線：不得偽造基準日）＋僅前十大樣本（n=null）；僅記錄備查，不新增 adapter |
+| MoneyDJ (Basic0007?etfid=00996A.TW) | 200 ✅ | ❌ 頁無 00996A 持股（00419A 有、00996A 未收錄） | — | — | 不適用 | 站方未收錄，非封鎖；不納入，不新增 adapter |
+| 鉅亨網 (cnyes.com/twstock/00996A/summary/overview) | 200 ✅ | ❌ overview 無持股表（持股字僅出現在 meta 描述「外資持股」） | — | — | 此 URL 不可用 | overview／holding／profile／ETF 四路徑＋__NEXT_DATA__＋api.cnyes.com 均無；不納入，不新增 adapter |
+| nStock (nstock.tw/stock_info?stock_id=00996A&status=10) | 200 ✅ | ✅ __NUXT__ payload 內嵌完整成分明細 | 51 檔（含持股張數/比例/增減）——欄位最完整 | 2026-10-31（舊 6 週，站方停滯） | 中（Nuxt payload 有變數壓縮，需參數表還原） | **鏈尾備援**：FALLBACK_SRCS=[MEGAFUNDS, POPOSTOCK, NSTOCK]；站方無完整清單聲明（n=None），資料較舊，僅在 POPOSTOCK 失敗且本地資料舊於 2026-10-31 前啟用 |
+
+**總結**：00996A 保留 popostock.cc 作主備援（每日更新＋與 MEGA 官方股數交叉驗證一致），不為 MoneyDJ、鉅亨網、CMoney 新增 adapter；nStock 已作為 `fetch_etf_holdings_active.py` 的鏈尾備援（版本在 `fix/etf-holdings-sources-395`，PR #107 待審查合併）。
 
 ---
 
