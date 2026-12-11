@@ -88,9 +88,14 @@ def validate_holdings(holdings, code, w_min=W_MIN, w_max=W_MAX):
         c = str(c).strip().upper()
         if not c:
             raise AdapterError(f"{code}: 空代號（誤抓合計/現金列？）")
-        if c in seen:
-            raise AdapterError(f"{code}: 持股代號重複 {c}")
-        seen.add(c)
+        # 2026-12-11（#395 複核）：判重改 (ticker, name) 複合 key——JPMorgan Excel
+        # 跨交易所撞號是真實持股（SAN＝Banco Santander NYSE vs Sanofi 巴黎；
+        # UNI＝Unipol vs Unicaja），ticker 同但名稱不同＝不同證券，不得合併或拒絕；
+        # 同 ticker 同名稱才是真重複（資料錯誤）。
+        key = (c, str(name).strip().upper())
+        if key in seen:
+            raise AdapterError(f"{code}: 持股代號重複 {c}（{name}）")
+        seen.add(key)
         if not math.isfinite(float(w)) or w < 0 or w > 100.0:
             raise AdapterError(f"{code}: {c} 權重異常 {w}")
         if sh is not None and (not math.isfinite(float(sh)) or sh < 0):
@@ -701,6 +706,26 @@ MEGA_ROW = re.compile(
 MEGA_URL = "https://www.megafunds.com.tw/MEGA/etf/trade_pcf.aspx"
 
 
+def megafunds_resolve_date(dates, query_date):
+    """00996A（#395）：兆豐持股基準日解析。
+
+    規則：查詢日期（公告日 T+1）之後的第一個日期才是持股基準日；
+    **無任何可用日期時一律 AdapterError——不得以系統日期冒充基準日**（fail closed，
+    2026-12-11 修：原實作在無日期時 fallback 到 today()，屬偽造基準日）。
+    """
+    q = None
+    if query_date:
+        q = dt.datetime.strptime(query_date, "%Y/%m/%d").date()
+    later = [dt.datetime.strptime(d, "%Y/%m/%d").date() for d in dates or []]
+    if q is not None:
+        later = [d for d in later if d > q]
+    if not later:
+        raise AdapterError(
+            f"megafunds: 無法從頁面取得持股基準日期（dates={dates or '空'}、"
+            f"query={query_date or '無'}）——不得以系統日期冒充基準日")
+    return later[0].isoformat()
+
+
 def fetch_megafunds(code, name):
     """兆豐 megafunds：WebForms POST 回原頁（querystring 被忽略）；hidden 欄位整包原封帶回，
     缺了會「靜默變空」；查詢日期是公告日 T+1，其後第一個日期才是持股基準日。"""
@@ -725,14 +750,8 @@ def fetch_megafunds(code, name):
     if not holdings:
         raise AdapterError(f"{code}: 兆豐持股表解析為空（hidden 欄位或封鎖？）")
     dates = [d for d in re.findall(r"(\d{4}/\d{2}/\d{2})", t)]
-    data_date = None
     mq = re.search(r"查詢日期[^0-9]{0,40}(\d{4}/\d{2}/\d{2})", plain)
-    if mq:
-        q = dt.datetime.strptime(mq.group(1), "%Y/%m/%d").date()
-        later = [d for d in dates if dt.datetime.strptime(d, "%Y/%m/%d").date() > q]
-        data_date = later[0].replace("/", "-") if later else None
-    if not data_date:
-        data_date = (dates[0].replace("/", "-") if dates else dt.date.today().isoformat())
+    data_date = megafunds_resolve_date(dates, mq.group(1) if mq else None)
     return data_date, validate_holdings(holdings, code), {}
 
 
@@ -740,6 +759,43 @@ BLACKROCK_PRODUCTS = {
     "009834": ("354408", "貝萊德iShares安碩世界黃金ETF"),
     "009835": ("354409", "貝萊德iShares安碩世界礦業ETF"),
 }
+
+# iShares CSV 的非證券行特徵（現金／彙總列）：ticker 為空、或名稱/代號帶現金與衍生品標記
+_NON_SECURITY_TOKENS = ("CASH AND/OR DERIVATIVES", "CASH", "USD CASH", "OTHER ASSETS",
+                        "FUTURE", "FORWARD", "DERIVATIVES")
+
+
+def classify_blackrock_rows(rows):
+    """009834/009835（#395）：CSV 行分類為（證券, 非證券）。
+
+    非證券＝ticker 空白，或 ticker/名稱命中現金／衍生品／其他資產標記。
+    產品頁「投資標的數」計的是證券，不含現金與衍生品部位——CSV 總行數
+    大於標示數是 iShares 標準格式（現金行），不得因此拒絕完整資料。
+    """
+    securities, non_securities = [], []
+    for row in rows:
+        ticker = (row.get("ticker") or "").strip().upper()
+        name = (row.get("name") or "").strip().upper()
+        blob = f"{ticker} {name}"
+        if not ticker or any(tok in blob for tok in _NON_SECURITY_TOKENS):
+            non_securities.append(row)
+        else:
+            securities.append(row)
+    return securities, non_securities
+
+
+def blackrock_count_gate(rows, expected_count):
+    """以分類後的證券行數對照產品頁標示數。
+
+    回傳 (state, detail)：state="ok"（證券行數＝標示數，可寫入）／
+    "error"（扣除非證券行後仍不等——真缺漏或多餘，明細隨 detail 回報，不得放行）。
+    """
+    securities, non_securities = classify_blackrock_rows(rows)
+    detail = {"securities": len(securities), "non_securities": len(non_securities),
+              "total_rows": len(rows), "expected": expected_count}
+    if len(securities) == expected_count:
+        return ("ok", detail)
+    return ("error", detail)
 
 
 def fetch_blackrock(code, name):
@@ -771,6 +827,7 @@ def fetch_blackrock(code, name):
         raise AdapterError(f"blackrock {code}: CSV 找不到 Ticker/Weight 標頭")
     reader = csv.DictReader(io.StringIO("\n".join(lines[header_index:])))
     holdings = []
+    raw_rows = []
     for row in reader:
         if not row:
             continue
@@ -784,21 +841,59 @@ def fetch_blackrock(code, name):
         shares = to_num(shares_raw)
         if not ticker or weight is None:
             continue
+        raw_rows.append({"ticker": ticker, "name": holding_name})
         holdings.append((ticker, holding_name or ticker, weight,
                          None if shares is None else int(shares)))
+    # 診斷（#395 取證）：iShares CSV 標準含現金/衍生品彙總行——分類統計供口徑判定
+    securities, non_securities = classify_blackrock_rows(raw_rows)
+    print(f"[blackrock] {code}: CSV 有效行 {len(holdings)}，證券 {len(securities)}，"
+          f"非證券 {len(non_securities)}（產品頁標示 {expected_count}）")
+    if non_securities:
+        names = "; ".join((r.get("name") or r.get("ticker") or "?")[:40]
+                          for r in non_securities[:8])
+        print(f"[blackrock] {code}: 非證券行明細: {names}")
     if len(holdings) != expected_count:
         raise AdapterError(
-            f"blackrock {code}: CSV {len(holdings)} 檔，產品頁標示 {expected_count} 檔；拒絕寫入不完整資料")
+            f"blackrock {code}: CSV {len(holdings)} 檔（證券 {len(securities)}／非證券 "
+            f"{len(non_securities)}），產品頁標示 {expected_count} 檔；拒絕寫入不完整資料")
     return data_date, validate_holdings(holdings, code), {
         "n": expected_count,
         "source_note": "貝萊德官方產品頁 holdings CSV；完整檔數與基準日已對照產品頁",
     }
 
 
+def moneydj_page_health(page):
+    """00419A（#395）：MoneyDJ 頁面健康診斷——VPS 實測 200＋日期＋持股表正常，
+    GHA 環境卻「找不到持股資料日期」：需判別被擋（挑戰頁）還是頁面改版（表格消失）。
+
+    回傳 (state, info)：state="ok"（日期＋持股列俱在）／"challenge"（機器人挑戰/拒絕頁）／
+    "no_table"（有日期但無持股列——頁面改版或延遲載入）。
+    """
+    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(page)))
+    fake = type("R", (), {"text": page, "status_code": 200,
+                          "content": page.encode("utf-8", "ignore")})()
+    if is_bot_challenge(fake):
+        return ("challenge", {"reason": "回應含機器人挑戰／拒絕特徵", "size": len(page)})
+    date_match = re.search(r"資料日期\s*[：:]\s*(\d{4})/(\d{1,2})/(\d{1,2})", plain)
+    if not date_match:
+        return ("challenge", {"reason": "無資料日期（可能被擋或改版）", "size": len(page),
+                              "head": plain[:120]})
+    info = {"data_date": f"{date_match.group(1)}/{date_match.group(2)}/{date_match.group(3)}",
+            "size": len(page)}
+    if not re.search(r"\([\dA-Z]+\.[A-Z]+\)\s+[\d.]+", plain):
+        info["head"] = plain[:160]
+        return ("no_table", info)
+    return ("ok", info)
+
+
 def fetch_moneydj_top10(code, name):
     """MoneyDJ 第三方前十大持股；不推定完整持股數，n 必須保留 null。"""
     url = f"https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid={code.lower()}.tw&topc="
     page = html.unescape(_get(url).text)
+    state, info = moneydj_page_health(page)
+    if state != "ok":
+        raise AdapterError(f"moneydj {code}: 頁面健康檢查 {state}（{info}）——"
+                           "GHA 環境可能被擋或頁面改版，VPS 同頁實測正常")
     plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
     date_match = re.search(r"資料日期\s*[：:]\s*(\d{4})/(\d{1,2})/(\d{1,2})", plain)
     if not date_match:
@@ -844,6 +939,23 @@ ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT
 ACTIVE_CODE_RE = re.compile(r"^00\d{3}A$")
 
 
+def mark_stale_on_failure(holdings, failed_syms):
+    """stale carry（#395）：來源失敗時，**已有舊資料**的標的標 stale:true（保留舊持股）；
+    無舊資料的標的不新增（不得以不完整資料或空殼冒充持股）。
+    """
+    for sym in failed_syms or []:
+        if sym in holdings:
+            holdings[sym]["stale"] = True
+
+
+def apply_success(holdings, sym, new_entry):
+    """stale carry（#395）：來源成功時套用新資料並移除 stale（成功才解除）。"""
+    new = dict(new_entry)
+    new.pop("stale", None)
+    holdings[sym] = new
+    return holdings[sym]
+
+
 def main():
     argv = sys.argv[1:]
     dry = "--dry-run" in argv
@@ -887,8 +999,8 @@ def main():
             print(f"  [{i}/{len(targets)}] {sym}（{src}）✅ {len(items)} 檔持股, asof={data_date}{extra}")
         except Exception as ex:  # 單檔例外必須轉成可重試的失敗，不得中止後回報成功
             fail.append(sym)
-            if not dry and sym in holdings:
-                holdings[sym]["stale"] = True
+            if not dry:
+                mark_stale_on_failure(holdings, [sym])
             print(f"  [{i}/{len(targets)}] {sym}（{src}）❌ {type(ex).__name__}: {ex}")
         time.sleep(0.6)
 

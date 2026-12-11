@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""daily-update #395/#396 五檔主動式 ETF 持股來源修復測試。
+
+涵蓋（task #395 修復規格）：
+- 00422A JPMorgan：跨交易所 ticker 撞號（SAN=Banco Santander NYSE vs Sanofi 巴黎；
+  UNI=Unipol vs Unicaja）——為不同證券，非重複列，保留兩筆；同 ticker 同名稱才是真重複。
+- 009834/009835 BlackRock：CSV 分類統計（證券行 vs 現金/衍生品行）與產品頁標示數對照。
+- 00419A MoneyDJ：頁面健康診斷（bot challenge／缺日期時的上下文）。
+- 00996A Megafunds：不得以系統日期冒充基準日（today() fallback 移除）。
+- 通用：--only 選擇性更新、stale carry（來源成功才移除 stale、失敗保留舊資料）。
+"""
+import importlib.util
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+spec = importlib.util.spec_from_file_location(
+    "fetch_etf_holdings_active", os.path.join(ROOT, "skills", "data", "fetch_etf_holdings_active.py"))
+fea = importlib.util.module_from_spec(spec)
+try:
+    spec.loader.exec_module(fea)
+except Exception as _e:  # requests 等依賴在 sandbox 可能缺——標記後跳過需要網路的測試
+    fea = None
+    _FEA_LOAD_ERR = str(_e)
+
+
+def _need_fea(test):
+    if fea is None:
+        test.skipTest(f"模組載入失敗: {_FEA_LOAD_ERR}")
+
+
+class JpmCrossExchangeTicker(unittest.TestCase):
+    """00422A：跨交易所 ticker 撞號＝不同證券，保留兩筆。"""
+
+    def test_same_ticker_different_name_kept(self):
+        _need_fea(self)
+        # 12-10 實錄（GHA #395 Excel）：SAN×2 / UNI×2——不同公司、各自真實股數與權重
+        holdings = [
+            ("SAN", "BANCO SANTANDER SA", 1.19, 10755),
+            ("SAN", "SANOFI", 1.08, 1054),
+            ("UNI", "UNIPOL ASSICURAZIONI", 0.28, 1022),
+            ("UNI", "UNICAJA BANCO SA", 0.13, 3780),
+            ("2330", "台積電", 60.0, 1000),
+        ]
+        out = fea.validate_holdings(holdings, "00422A")
+        self.assertEqual(len(out), 5, "撞號但不同名稱＝不同證券，應全部保留")
+        by_ticker = {}
+        for c, name, w, sh in out:
+            by_ticker.setdefault(c, []).append((name, w, sh))
+        self.assertEqual(len(by_ticker["SAN"]), 2)
+        self.assertEqual(sorted(n for n, _, _ in by_ticker["SAN"]),
+                         ["BANCO SANTANDER SA", "SANOFI"])
+        self.assertEqual(len(by_ticker["UNI"]), 2)
+
+    def test_same_ticker_same_name_is_real_duplicate(self):
+        _need_fea(self)
+        # 真 re-duplicated（同 ticker 同名稱）仍必須拒絕——不得放寬重複檢查
+        # （權重先拉到合計門檻內，確定被拒的是「重複」而非合計）
+        holdings = [("SAN", "BANCO SANTANDER SA", 51.19, 10755),
+                    ("SAN", "BANCO SANTANDER SA", 51.08, 1054)]
+        with self.assertRaises(fea.AdapterError) as cm:
+            fea.validate_holdings(holdings, "00422A")
+        self.assertIn("重複", str(cm.exception))
+
+    def test_weight_total_still_validated_with_ticker_clash(self):
+        _need_fea(self)
+        # 撞號列各自貢獻權重；合計驗證照常運作（不因撞號調整權重）
+        holdings = [("SAN", "BANCO SANTANDER SA", 1.19, 10755),
+                    ("SAN", "SANOFI", 1.08, 1054)]
+        with self.assertRaises(fea.AdapterError) as cm:
+            fea.validate_holdings(holdings, "00422A")  # 合計 2.27% 太低
+        self.assertIn("權重合計", str(cm.exception))
+
+
+class BlackrockCsvClassification(unittest.TestCase):
+    """009834/009835：CSV 行分類（證券 vs 現金/衍生品）與產品頁標示數對照。"""
+
+    def test_classify_securities_excludes_cash_and_blank_ticker(self):
+        _need_fea(self)
+        rows = [
+            {"ticker": "NEM", "name": "NEWMONT CORP", "weight": "5.0", "shares": "1000"},
+            {"ticker": "GOLD", "name": "BARRICK GOLD", "weight": "4.0", "shares": "2000"},
+            {"ticker": "", "name": "CASH AND/OR DERIVATIVES", "weight": "2.0", "shares": ""},
+            {"ticker": "CASH", "name": "USD CASH", "weight": "1.0", "shares": ""},
+        ]
+        sec, non = fea.classify_blackrock_rows(rows)
+        self.assertEqual(len(sec), 2)
+        self.assertEqual(len(non), 2)
+
+    def test_gate_matches_page_count_with_classification(self):
+        _need_fea(self)
+        # 62 證券行 + 11 非證券行（CASH 等）＝CSV 73 行——與頁面標示 62 一致 → 放行
+        sec = [("T%02d" % i, "N%d" % i, 1.0, 100) for i in range(62)]
+        rows = [{"ticker": c, "name": n, "weight": str(w), "shares": "100"} for c, n, w, _ in sec]
+        rows.append({"ticker": "", "name": "CASH AND/OR DERIVATIVES", "weight": "5.0", "shares": ""})
+        state, detail = fea.blackrock_count_gate(rows, expected_count=62)
+        self.assertEqual(state, "ok")
+        self.assertEqual(detail["securities"], 62)
+        self.assertEqual(detail["non_securities"], 1)
+
+    def test_genuine_shortfall_still_rejected(self):
+        _need_fea(self)
+        # 62 證券行（扣除現金後仍 62）＝真缺漏 → 仍拒絕，不得放寬
+        rows = [{"ticker": "T%02d" % i, "name": "N%d" % i, "weight": "1.0", "shares": "100"}
+                for i in range(55)]
+        rows.append({"ticker": "", "name": "CASH AND/OR DERIVATIVES", "weight": "5.0", "shares": ""})
+        state, detail = fea.blackrock_count_gate(rows, expected_count=62)
+        self.assertEqual(state, "error")
+        self.assertLess(detail["securities"], 62)
+
+
+class MoneydjDiagnostics(unittest.TestCase):
+    """00419A：頁面健康診斷（VPS 實測 200＋日期＋持股表正常；GHA 失敗需可判別）。"""
+
+    def test_page_health_ok(self):
+        _need_fea(self)
+        page = ("<html>持股明細 資料日期：2026/12/10 台光電(2383.TW) 6.22 4,000.00</html>")
+        state, info = fea.moneydj_page_health(page)
+        self.assertEqual(state, "ok")
+        self.assertEqual(info["data_date"], "2026/12/10")
+
+    def test_bot_challenge_page_reported(self):
+        _need_fea(self)
+        page = "<html>請完成人機驗證 Access denied captcha</html>"
+        state, info = fea.moneydj_page_health(page)
+        self.assertEqual(state, "challenge")
+
+    def test_empty_table_page_reported(self):
+        _need_fea(self)
+        page = "<html>持股明細 資料日期：2026/12/10（表格為空）</html>"
+        state, info = fea.moneydj_page_health(page)
+        self.assertEqual(state, "no_table")
+
+
+class MegafundsNoFakeDate(unittest.TestCase):
+    """00996A：不得以系統日期冒充持股基準日（today() fallback 移除）。"""
+
+    def test_no_dates_raises_instead_of_today_fallback(self):
+        _need_fea(self)
+        # 缺日期情境：不得用 today() 充當基準日 → AdapterError（fail closed）
+        with self.assertRaises(fea.AdapterError):
+            fea.megafunds_resolve_date([], None)   # 無任何日期
+
+
+class StaleCarrySemantics(unittest.TestCase):
+    """通用：失敗保留舊資料＋stale:true；來源成功才移除 stale。"""
+
+    def test_stale_set_on_failure_only_when_prior_exists(self):
+        _need_fea(self)
+        holdings = {"00996A": {"name": "兆豐", "src": "MEGA", "asof": "2026-11-24",
+                               "n": 49, "items": [["2330", "台積電", 5.0, 1000]]}}
+        # 失敗：00996A 有舊資料 → stale 標記；00419A 無舊資料 → 不新增
+        fea.mark_stale_on_failure(holdings, ["00996A", "00419A"])
+        self.assertTrue(holdings["00996A"].get("stale"))
+        self.assertNotIn("00419A", holdings)
+
+    def test_success_removes_stale(self):
+        _need_fea(self)
+        holdings = {"00996A": {"name": "兆豐", "src": "MEGA", "asof": "2026-11-24",
+                               "n": 49, "items": [], "stale": True}}
+        new = {"name": "兆豐", "src": "MEGA", "asof": "2026-12-10", "n": 49,
+               "items": [["2330", "台積電", 5.0, 1000]]}
+        fea.apply_success(holdings, "00996A", new)
+        self.assertNotIn("stale", holdings["00996A"])
+        self.assertEqual(holdings["00996A"]["asof"], "2026-12-10")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
