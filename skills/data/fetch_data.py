@@ -527,6 +527,64 @@ def _taipei_today():
     return dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
 
 
+def _expected_trade_day():
+    """最近已完成交易日（台股）：13:30 收盤前不算今日，週末往前找工作日。
+
+    與 scripts/update_state.py `_last_workday('tw')` 同語意（兩處獨立實作，
+    任一處變更須同步另一處；此處不跨目錄 import 以免執行路徑依賴）。"""
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+    d = now.date()
+    if (now.hour + now.minute / 60) < 13.5:
+        d -= dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= dt.timedelta(days=1)
+    return d.isoformat()
+
+
+def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False):
+    """依「資料最終狀態」判定交易日完整性 outcome（Phase A，與本次 written 筆數無關）。
+
+    - complete：TWSE 與 TPEX 兩市場在 target_date 均有行情（實際日期＋筆數為證據）
+    - partial：僅一市場達標
+    - deferred：兩市場皆未達標且非硬失敗（官方未定稿/未發布，保留定稿防護語意）
+    - failed：來源硬失敗或 snapshot_completeness 阻擋（blocked）
+    已完成資料重跑（written=0）只要 stocks 狀態完整仍判 complete。
+    回傳 (outcome, markets 證據 dict)。"""
+    def _ev(src):
+        dates = [str(s.get("price_asof") or "")[:10] for s in stocks
+                 if s.get("source") == src and s.get("price_asof")]
+        hit = sum(1 for d in dates if d == target_date) if target_date else 0
+        latest = max(dates) if dates else None
+        complete = bool(target_date) and hit > 0 and latest == target_date
+        return {"data_as_of": latest, "rows_on_target": hit, "rows_total": len(dates),
+                "status": "complete" if complete else "pending"}
+    markets = {"TWSE": _ev("TWSE"), "TPEX": _ev("TPEX")}
+    n_complete = sum(1 for m in markets.values() if m["status"] == "complete")
+    if failed or blocked:
+        outcome = "failed"
+    elif n_complete == 2:
+        outcome = "complete"
+    elif n_complete == 1:
+        outcome = "partial"
+    else:
+        outcome = "deferred"
+    return outcome, markets
+
+
+def _record_outcome(stocks, *, failed=False, blocked=False):
+    """將 outcome/markets/target_trade_date 寫入本輪 LOG.stats（供 fetch-log 與
+    update_state record 彙總、daily-update Job Summary 顯示）。"""
+    target = _expected_trade_day()
+    outcome, markets = _trade_day_outcome(stocks or [], target,
+                                          failed=failed, blocked=blocked)
+    LOG.stats["outcome"] = outcome
+    LOG.stats["target_trade_date"] = target
+    LOG.stats["markets"] = markets
+    LOG.info(f"交易日完整性 outcome={outcome}（目標交易日 {target}；"
+             f"TWSE {markets['TWSE']['rows_on_target']} 筆、TPEX {markets['TPEX']['rows_on_target']} 筆達標）")
+    return outcome
+
+
 def run_daily():
     codes, fallback = load_codes()
     stamp = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d")
@@ -537,12 +595,14 @@ def run_daily():
         twse_raw = fetch_json(TWSE_DAILY)
     except Exception as e:
         LOG.error(f"TWSE 抓取失敗：{e}（可能休市/網路異常，不寫入）")
+        _record_outcome([], failed=True)
         LOG.finish(False, error=f"TWSE 抓取失敗：{e}")
         return
 
     if not twse_raw:
         LOG.warn("TWSE 回傳空，可能休市，跳過")
         LOG.stats["skipped"] = True
+        _record_outcome([], failed=True)
         LOG.finish(False, error="TWSE 回傳空（休市）")
         return
 
@@ -610,6 +670,12 @@ def run_daily():
     if _latest_hist and _td_compact < _latest_hist:
         LOG.warn(f"stale gate：快照 {trade_date} 舊於既有最新 history {_latest_hist}（來源輪換/殘缺快照），中止 downstream 重建")
         LOG.stats["skipped"] = True
+        try:
+            with open(os.path.join(OUT, "stocks.json"), encoding="utf-8") as _f:
+                _disk_stocks = json.load(_f).get("stocks", [])
+        except Exception:
+            _disk_stocks = []
+        _record_outcome(_disk_stocks, failed=True)
         LOG.finish(False, error=f"stale gate：快照 {trade_date} 舊於 {_latest_hist}，待來源更新後重跑")
         sys.exit(2)  # 明確可見：真舊快照擋下不得靜默 success
     if _latest_hist and _td_compact == _latest_hist:
@@ -644,6 +710,7 @@ def run_daily():
         if not _missing_futures and not _tpex_stale:
             LOG.info(f"快照 {trade_date} 與既有最新 history {_latest_hist} 相同（同日已完整），跳過 downstream 重建")
             LOG.stats["skipped"] = True
+            _record_outcome(_stock_doc.get("stocks", []))
             LOG.finish(True)
             return
         _reasons = []
@@ -1177,6 +1244,7 @@ def run_daily():
                               ensure_ascii=False, separators=(",", ":"))
 
         if not data_rules.run_if_pre_write_passed(_precheck, _write_history_snapshot):
+            _record_outcome(stocks, blocked=True)
             LOG.finish(False, error=f"寫入前品質檢查 {_precheck['verdict']}；history 未更新")
             return
 
@@ -1200,6 +1268,7 @@ def run_daily():
     LOG.stats["details"]["history_file"] = os.path.basename(hpath) if hpath else None
     LOG.stats["details"]["sources"] = sources
     LOG.info(f"完成 → data/ (stocks={len(stocks)}, history={trade_date}, TWSE={sources['TWSE']})")
+    _record_outcome(stocks, blocked=bool(_precheck["blocks"]))
     LOG.finish(True)
 
 

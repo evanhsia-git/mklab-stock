@@ -260,9 +260,65 @@ def cmd_record(args):
             if data_as_of:
                 rec["data_as_of"] = data_as_of
             rec.pop("stale_reason", None)
+    # Phase A（交易日完整性可見性）：tw-stock-daily 彙總 fetch-log 頂層
+    # outcome/markets（fetch_data run_daily 寫入）至任務條目，僅附加欄位、
+    # 向下相容——舊 fetch-log 無此二欄時清除（不殘留過期值），check_due 不讀此二欄。
+    if args.task == "tw-stock-daily":
+        _outcome = doc.get("outcome")
+        _markets = doc.get("markets")
+        if isinstance(_outcome, str) and _outcome:
+            rec["outcome"] = _outcome
+        else:
+            rec.pop("outcome", None)
+        if isinstance(_markets, dict) and _markets:
+            rec["markets"] = _markets
+        else:
+            rec.pop("markets", None)
     _save_state(doc)
     print(f"[update-state] {args.task}: status={rec.get('status')} recorded"
           + (f"（{rec['stale_reason']}）" if rec.get("stale_reason") else ""))
+    return 0
+
+
+def outcome_summary_lines(doc):
+    """由 fetch-log doc（或其 update_state.tw-stock-daily 條目）產生 Job Summary 用
+    markdown 行。純函式：舊版 fetch-log 缺 outcome/markets 時回報「未記錄」，不例外。"""
+    if not isinstance(doc, dict):
+        doc = {}
+    outcome = doc.get("outcome")
+    markets = doc.get("markets")
+    if not (isinstance(outcome, str) and outcome):
+        rec = (doc.get("update_state") or {}).get("tw-stock-daily") or {}
+        outcome = rec.get("outcome")
+        markets = markets if isinstance(markets, dict) and markets else rec.get("markets")
+    target = doc.get("target_trade_date") or "?"
+    if not (isinstance(outcome, str) and outcome):
+        return ["### 交易日完整性（tw-stock-daily）",
+                "",
+                "- outcome：**未記錄**（舊版 fetch-log 或非 daily 模式；Phase A 欄位缺漏）"]
+    labels = {"complete": "✅ complete（全市場完成）", "partial": "⚠️ partial（部分市場待補）",
+              "deferred": "⏳ deferred（官方未定稿/未發布，待隔日班次補抓）",
+              "failed": "❌ failed（來源或驗證失敗）"}
+    lines = ["### 交易日完整性（tw-stock-daily）", "",
+             f"- outcome：**{outcome}** — {labels.get(outcome, '')}",
+             f"- 目標交易日：{target}"]
+    if isinstance(markets, dict):
+        for src in ("TWSE", "TPEX"):
+            m = markets.get(src)
+            if isinstance(m, dict):
+                lines.append(
+                    f"- {src}：status={m.get('status')}、data_as_of={m.get('data_as_of')}、"
+                    f"目標日筆數={m.get('rows_on_target')}、總筆數={m.get('rows_total')}")
+    rec = (doc.get("update_state") or {}).get("tw-stock-daily") or {}
+    if rec.get("status") == "stale" and rec.get("stale_reason"):
+        lines.append(f"- 待補原因：{rec['stale_reason']}")
+    return lines
+
+
+def cmd_outcome_summary(args):
+    doc, _state = _load_state()
+    for line in outcome_summary_lines(doc):
+        print(line)
     return 0
 
 
@@ -398,11 +454,14 @@ def main(argv=None):
     h = sub.add_parser("holdings-run")
     h.add_argument("--force", action="store_true", help="忽略 per-source 本期已成功，全部重抓")
     h.add_argument("--dry-run", action="store_true")
+    sub.add_parser("outcome-summary", help="輸出交易日完整性 Job Summary（markdown）")
     args = ap.parse_args(argv)
     if args.cmd == "check":
         return cmd_check(args)
     if args.cmd == "record":
         return cmd_record(args)
+    if args.cmd == "outcome-summary":
+        return cmd_outcome_summary(args)
     return cmd_holdings_run(args)
 
 
