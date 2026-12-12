@@ -15,6 +15,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+import csv
+from etf_fee_rules import FEE_RULES, calculate_effective_fee, compute_fee_fields
 
 
 def _load(name):
@@ -287,6 +289,359 @@ class GuardsAndFallback(unittest.TestCase):
     def test_points_to_expected_endpoints(self):
         self.assertIn("ETFortune/etfExcel", fme.TWSE_CSV_URL)
         self.assertIn("info.tpex.org.tw/api/etfFilter", fme.TPEX_API_URL)
+
+
+# ── 合併自 test_etf_fee_rules.py（PR-4）──
+class TieredFeeTests(unittest.TestCase):
+    def test_0050_cumulative_rate_at_current_aum(self):
+        # 試算規模 24,361.001 億元；每級距分別計算後除以基金總規模。
+        fields = compute_fee_fields("0050", 24361.001, "2026-12-03")
+        self.assertEqual(fields["management_fee"], 0.068472)
+        self.assertEqual(fields["custody_fee"], 0.027052)
+        self.assertEqual(fields["total_fee"], 0.095524)
+        self.assertEqual(fields["fee_type"], "tiered")
+        self.assertIs(fields["fee_verified"], True)
+        self.assertEqual(fields["fee_calculation_basis_aum_100m"], 24361.001)
+
+    def test_0050_thresholds_are_marginal(self):
+        mgmt = compute_fee_fields("0050", 1000)["management_fee"]
+        self.assertEqual(mgmt, 0.15)
+        mgmt_above = compute_fee_fields("0050", 5000)["management_fee"]
+        self.assertEqual(mgmt_above, 0.11)
+        mgmt_10000 = compute_fee_fields("0050", 10000)["management_fee"]
+        self.assertEqual(mgmt_10000, 0.095)
+
+    def test_009808_official_tiered_rule(self):
+        fields = compute_fee_fields("009808", 10, "2026-12-03")
+        self.assertEqual(fields["management_fee"], 0.15)
+        self.assertEqual(fields["custody_fee"], 0.035)
+        self.assertEqual(fields["total_fee"], 0.185)
+        self.assertEqual(fields["fee_type"], "tiered")
+        self.assertIs(fields["fee_verified"], True)
+
+    def test_00878_and_00919_official_fee_rules(self):
+        a = compute_fee_fields("00878", 3000, "2026-12-03")
+        self.assertEqual(a["management_fee"], 0.250833)
+        self.assertEqual(a["custody_fee"], 0.03)
+        self.assertEqual(a["total_fee"], 0.280833)
+        self.assertEqual(a["fee_type"], "tiered")
+        self.assertIs(a["fee_verified"], True)
+
+        b = compute_fee_fields("00919", 6000, "2026-12-03")
+        self.assertEqual(b["management_fee"], 0.3)
+        self.assertEqual(b["custody_fee"], 0.035)
+        self.assertEqual(b["total_fee"], 0.335)
+        self.assertEqual(b["fee_type"], "fixed")
+        self.assertIs(b["fee_verified"], True)
+
+    def test_0056_and_00713_yuanta_tiered_fees(self):
+        a = compute_fee_fields("0056", 7550, "2026-12-03")
+        self.assertEqual(a["management_fee"], 0.302384)
+        self.assertEqual(a["custody_fee"], 0.035)
+        self.assertEqual(a["total_fee"], 0.337384)
+        self.assertEqual(a["fee_type"], "tiered")
+        self.assertIs(a["fee_verified"], True)
+
+        b = compute_fee_fields("00713", 1003.38, "2026-12-03")
+        self.assertEqual(b["management_fee"], 0.304485)
+        self.assertEqual(b["custody_fee"], 0.035)
+        self.assertEqual(b["total_fee"], 0.339485)
+        self.assertEqual(b["fee_type"], "tiered")
+        self.assertIs(b["fee_verified"], True)
+
+    def test_006204_sinopac_fixed_fees(self):
+        fields = compute_fee_fields("006204", 3, "2026-12-03")
+        self.assertEqual(fields["management_fee"], 0.32)
+        self.assertEqual(fields["custody_fee"], 0.035)
+        self.assertEqual(fields["total_fee"], 0.355)
+        self.assertEqual(fields["fee_type"], "fixed")
+        self.assertIs(fields["fee_verified"], True)
+
+    def test_00401a_and_009818_fixed_fees(self):
+        a = compute_fee_fields("00401A", 43, "2026-12-03")
+        self.assertEqual(a["management_fee"], 0.6)
+        self.assertEqual(a["custody_fee"], 0.045)
+        self.assertEqual(a["total_fee"], 0.645)
+        self.assertEqual(a["fee_type"], "fixed")
+        self.assertIs(a["fee_verified"], True)
+
+        b = compute_fee_fields("009818", 8, "2026-12-03")
+        self.assertEqual(b["management_fee"], 0.3)
+        self.assertEqual(b["custody_fee"], 0.17)
+        self.assertEqual(b["total_fee"], 0.47)
+
+    def test_00982t_unknown_custody_fee_remains_null(self):
+        fields = compute_fee_fields("00982T", 2, "2026-12-03")
+        self.assertEqual(fields["management_fee"], 0.8)
+        self.assertIsNone(fields["custody_fee"])
+        self.assertIsNone(fields["total_fee"])
+
+    def test_new_official_fixed_fee_rules(self):
+        expected = {
+            "00419A": (0.80, 0.04, 0.84),
+            "00420A": (0.99, 0.15, 1.14),
+            "009833": (0.60, 0.15, 0.75),
+        }
+        for sym, values in expected.items():
+            fields = compute_fee_fields(sym, 5, "2026-12-03")
+            self.assertEqual(
+                (fields["management_fee"], fields["custody_fee"], fields["total_fee"]),
+                values)
+            self.assertIs(fields["fee_verified"], True)
+            self.assertTrue(fields["fee_source_url"].startswith("https://"))
+
+    def test_blackrock_aum_threshold_is_not_marginal_cumulative(self):
+        for sym in ("009834", "009835"):
+            small = compute_fee_fields(sym, 5, "2026-12-03")
+            self.assertEqual(
+                (small["management_fee"], small["custody_fee"], small["total_fee"]),
+                (0.78, 0.12, 0.90))
+            self.assertEqual(small["management_fee_method"], "aum_threshold")
+            self.assertEqual(small["custody_fee_method"], "aum_threshold")
+            large = compute_fee_fields(sym, 150, "2026-12-03")
+            self.assertEqual(
+                (large["management_fee"], large["custody_fee"], large["total_fee"]),
+                (0.68, 0.10, 0.78))
+
+        self.assertEqual(compute_fee_fields("009834", 100)["management_fee"], 0.78)
+        self.assertEqual(compute_fee_fields("009834", 100.001)["management_fee"], 0.68)
+
+    def test_unknown_etf_does_not_inherit_0050_rule(self):
+        fields = compute_fee_fields("99999", 24361.001)
+        self.assertIsNone(fields["management_fee"])
+        self.assertIsNone(fields["custody_fee"])
+        self.assertIsNone(fields["total_fee"])
+        self.assertEqual(fields.get("fee_type", "unknown"), "unknown")
+        self.assertIsNone(fields.get("fee_tiers"))
+
+    def test_missing_or_invalid_aum_stays_null(self):
+        for aum in (None, 0, -1, "not-a-number"):
+            fields = compute_fee_fields("0050", aum)
+            self.assertIsNone(fields["management_fee"])
+            self.assertIsNone(fields["custody_fee"])
+            self.assertIsNone(fields["total_fee"])
+
+    def test_empty_tiers_stay_null(self):
+        self.assertIsNone(calculate_effective_fee(1000, []))
+
+
+class FixedFeeNoAumTests(unittest.TestCase):
+    """2026-12-05：fixed 單一固定費率不依賴 AUM（U 尾六檔實證修復）。
+
+    修復前：_calculate_rule_fee 的 fixed 落入 calculate_effective_fee，AUM=None
+    使已驗證固定費率三欄全 null（fee_verified=true 卻無費率的矛盾狀態）。
+    """
+
+    U6_EXPECTED = {
+        "00635U": (1.00, 0.15, 1.15),
+        "00642U": (1.00, 0.15, 1.15),
+        "00682U": (0.50, 0.15, 0.65),
+        "00693U": (1.00, 0.15, 1.15),
+        "00738U": (1.00, 0.15, 1.15),
+        "00763U": (1.00, 0.15, 1.15),
+    }
+
+    def test_fixed_fee_works_without_aum(self):
+        for sym, values in self.U6_EXPECTED.items():
+            fields = compute_fee_fields(sym, None)
+            self.assertEqual(
+                (fields["management_fee"], fields["custody_fee"], fields["total_fee"]),
+                values, sym)
+
+    def test_fixed_fee_independent_of_aum(self):
+        for sym, values in self.U6_EXPECTED.items():
+            for aum in (1, 100, 99999.5):
+                fields = compute_fee_fields(sym, aum)
+                self.assertEqual(
+                    (fields["management_fee"], fields["custody_fee"], fields["total_fee"]),
+                    values, f"{sym} aum={aum}")
+
+    def test_aum_threshold_still_requires_aum(self):
+        # aum_threshold 原有邏輯不變：無 AUM 無法選級距 → null（不得跟著 fixed 一起放寬）
+        for sym in ("009834", "009835"):
+            fields = compute_fee_fields(sym, None)
+            self.assertIsNone(fields["management_fee"])
+            self.assertIsNone(fields["custody_fee"])
+            self.assertIsNone(fields["total_fee"])
+
+    def test_marginal_cumulative_still_requires_aum(self):
+        # 邊際累進原有邏輯不變
+        fields = compute_fee_fields("0050", None)
+        self.assertIsNone(fields["management_fee"])
+        self.assertIsNone(fields["total_fee"])
+
+    def test_u6_meta_and_csv_fee_fields_consistent(self):
+        # 資料檔回歸防護：六檔 Meta 與 CSV 費率欄位須一致、非空、且等於登錄規則
+        meta = {e["sym"]: e for e in json.load(open(
+            os.path.join(ROOT, "data", "etf-meta.json"), encoding="utf-8"))["etfs"]}
+        with open(os.path.join(ROOT, "data", "etf-fees.csv"), encoding="utf-8-sig") as f:
+            rows = {r["sym"]: r for r in csv.DictReader(f)}
+        for sym, values in self.U6_EXPECTED.items():
+            m, r = meta[sym], rows[sym]
+            self.assertEqual(
+                (m["management_fee"], m["custody_fee"], m["total_fee"]), values, sym)
+            self.assertEqual(
+                (float(r["current_mgmt"]), float(r["current_cust"]), float(r["current_total"])),
+                values, sym)
+            self.assertTrue(m.get("fee_verified"), sym)
+            self.assertTrue(str(m.get("fee_verified_url", "")).startswith("https://"), sym)
+
+    def test_fee_verified_requires_registered_rule_and_source(self):
+        # fee_verified=true 必須有登錄規則、來源 URL 與非 null 費率（不可空頭驗證）
+        etfs = json.load(open(
+            os.path.join(ROOT, "data", "etf-meta.json"), encoding="utf-8"))["etfs"]
+        checked = 0
+        for e in etfs:
+            if e.get("fee_verified"):
+                sym = e["sym"]
+                self.assertIn(sym, FEE_RULES, f"{sym} fee_verified=true 但無登錄規則")
+                self.assertTrue(FEE_RULES[sym].get("fee_source_url"), f"{sym} 規則缺來源 URL")
+                self.assertIsNotNone(e.get("total_fee"), f"{sym} fee_verified=true 但 total_fee=null")
+                checked += 1
+        self.assertGreaterEqual(checked, 20)  # 既有 15−00982T（custody 未確認降級）＋U6 6
+
+
+# ── 合併自 test_phase_b_fee_mapping.py（PR-4）──
+_spec = importlib.util.spec_from_file_location(
+    "btb", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts", "build_tw_etf_b.py"))
+assert _spec and _spec.loader, "build_tw_etf_b.py spec 載入失敗"
+btb = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(btb)
+def rule(url=None, verified=True):
+    return {"fee_type": "fixed", "management_fee_method": "fixed", "custody_fee_method": "fixed",
+            "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 1.0}],
+            "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.15}],
+            "fee_source": "官方說明書", "fee_source_url": url, "fee_verified": verified}
+
+
+def comp(url=None, vat=None, status="partial"):
+    return {"method": "fixed", "rate_pct": 1.0, "tiers": [], "verification_status": status,
+            "source_url": url, "source_date": None, "verified_at": vat, "notes": None}
+
+
+class FallbackFunctionTests(unittest.TestCase):
+    """直接呼叫正式 apply_verified_fallback()。"""
+
+    def test_01_rule_url_invalid_verified_url_fallback(self):
+        mg, _ = btb.apply_verified_fallback(
+            comp(url=None), comp(), {"fee_verified_url": "https://mopsov.twse.com.tw/x",
+                                     "fee_verified_at": "2026-12-05"})
+        self.assertEqual(mg["source_url"], "https://mopsov.twse.com.tw/x")
+        self.assertEqual(mg["verified_at"], "2026-12-05")
+
+    def test_02_valid_rule_source_not_overwritten(self):
+        mg, _ = btb.apply_verified_fallback(
+            comp(url="https://rules.official/page"), comp(),
+            {"fee_verified_url": "https://manual.example"})
+        self.assertEqual(mg["source_url"], "https://rules.official/page")
+
+    def test_03_fee_verified_at_mapped(self):
+        mg, _ = btb.apply_verified_fallback(comp(), comp(), {"fee_verified_at": "2026-12-05"})
+        self.assertEqual(mg["verified_at"], "2026-12-05")
+
+    def test_04_verified_at_invalid_format_not_mapped(self):
+        mg, _ = btb.apply_verified_fallback(comp(), comp(), {"fee_verified_at": "05-12-2026"})
+        self.assertIsNone(mg["verified_at"], "非 ISO 格式不補")
+
+    def test_05_no_values_no_fabrication(self):
+        mg, _ = btb.apply_verified_fallback(
+            comp(), comp(), {"fee_verified_url": None, "fee_verified_at": None})
+        self.assertIsNone(mg["source_url"])
+        self.assertIsNone(mg["verified_at"])
+
+    def test_06_status_not_upgraded(self):
+        mg, _ = btb.apply_verified_fallback(
+            comp(url=None, status="partial"),
+            comp(), {"fee_verified_url": "https://x.example", "fee_verified_at": "2026-12-05"})
+        self.assertEqual(mg["verification_status"], "partial", "補值不升級——升級待 fees-ssot 吸收")
+
+    def test_07_fee_source_url_semantics_separate(self):
+        mg, _ = btb.apply_verified_fallback(
+            comp(url="https://rules.official/page"), comp(),
+            {"fee_verified_url": "https://manual.example"})
+        self.assertEqual(mg["source_url"], "https://rules.official/page")
+
+    def test_08_cross_sym_no_pollution(self):
+        mg_a, _ = btb.apply_verified_fallback(comp(), comp(), {"fee_verified_url": "https://a.example"})
+        self.assertEqual(mg_a["source_url"], "https://a.example")
+        mg_b, _ = btb.apply_verified_fallback(comp(), comp(), {"fee_verified_url": None})
+        self.assertIsNone(mg_b["source_url"], "不同代碼不互相污染")
+
+    def test_09_real_rule_00635U_semantics(self):
+        c = btb.fee_component_from_rule(btb.FEE_RULES["00635U"], "management")
+        self.assertEqual(c["source_url"], "https://mopsov.twse.com.tw/mops/web/t57sb01_q7")
+        self.assertEqual(c["verification_status"], "partial", "FEE_RULES 無日期→partial（既有設計）")
+
+
+class BuildMetaIntegrationTests(unittest.TestCase):
+    """整合測試：驗證 fallback 真正進入正式 build_meta() 輸出。"""
+
+    def _meta_doc(self, rows):
+        return {"meta": {"count": len(rows)}, "etfs": rows}
+
+    def test_10_fallback_reaches_build_meta_output(self):
+        # 無 FEE_RULES 登錄的 sym：fee_component_from_rule 產生無效 component → fallback 觸發
+        mk = {"sym": "TEST1X", "name": "測試用未登錄 ETF", "market": "TWSE",
+              "fee_verified_url": "https://mopsov.twse.com.tw/q7",
+              "fee_verified_at": "2026-12-05",
+              "fee_verified_source": "發行投信官方（基金公開說明書）",
+              "net_assets_100m": 45.2}
+        doc, _ = btb.build_meta(self._meta_doc([mk]))
+        fund = doc["funds"]["TEST1X"]
+        for c in (fund["management_fee"], fund["custody_fee"]):
+            self.assertEqual(c["source_url"], "https://mopsov.twse.com.tw/q7",
+                             "fallback 必須進入正式 build_meta 輸出")
+            self.assertEqual(c["verified_at"], "2026-12-05")
+            self.assertEqual(c["verification_status"], "unknown",
+                             "無規則 sym 本為 unknown——fallback 補值不更動 status（忠實原則）")
+
+    def test_11_verified_source_lands_in_legacy(self):
+        mk = {"sym": "00635U", "name": "元大標普油金", "market": "TWSE",
+              "fee_verified_url": "https://mopsov.twse.com.tw/q7",
+              "fee_verified_at": "2026-12-05",
+              "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版）",
+              "net_assets_100m": 45.2}
+        doc, _ = btb.build_meta(self._meta_doc([mk]))
+        fund = doc["funds"]["00635U"]
+        self.assertIn("legacy", fund, "fee_verified_source 無 fee_component 對應欄位→legacy 留痕")
+        self.assertEqual(fund["legacy"]["fee_verified_source"], "發行投信官方（基金公開說明書 115年9月版）")
+        self.assertEqual(fund["legacy"]["fee_verified_url"], "https://mopsov.twse.com.tw/q7")
+        self.assertNotIn("fee_verified_source", fund, "正式欄位區不含 legacy 命名")
+
+    def test_12_no_legacy_when_no_fields(self):
+        doc, _ = btb.build_meta(self._meta_doc([{"sym": "00878", "name": "國泰永續高股息", "market": "TWSE",
+                                                 "net_assets_100m": 100.0}]))
+        self.assertNotIn("legacy", doc["funds"]["00878"], "無驗證欄位不得憑空建立 legacy")
+
+    def test_13_real_meta_doc_00635U_end_to_end(self):
+        # 不再依賴 git 歷史（CI checkout 為淺層，cd3415cf 不存在）：改讀 fixture。
+        fx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures",
+                          "etf-meta-00635U-cd3415cf.json")
+        if not os.path.exists(fx):
+            self.skipTest("缺 tests/fixtures/etf-meta-00635U-cd3415cf.json（自 commit cd3415cf 匯出 00635U 那一筆）")
+        with open(fx, encoding="utf-8") as fh:
+            e = next(x for x in json.load(fh)["etfs"] if x["sym"] == "00635U")
+        doc, _ = btb.build_meta(self._meta_doc([e]))
+        c = doc["funds"]["00635U"]["management_fee"]
+        # 規則來源（fee_source_url=...t57sb01_q7）有效 → 優先，不被舊檔 fee_verified_url（..._q）覆蓋
+        self.assertEqual(c["source_url"], "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+                         "有效的規則來源不得被覆蓋")
+        self.assertEqual(c["verified_at"], "2026-12-05")
+        # legacy 留痕：舊檔原始驗證 URL **原值原樣**存查（與規則來源並存、不作為權威）
+        self.assertEqual(doc["funds"]["00635U"]["legacy"]["fee_verified_url"], e["fee_verified_url"])
+        self.assertEqual(doc["funds"]["00635U"]["legacy"]["fee_verified_source"],
+                         "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）")
+
+    def test_14_other_metadata_unaffected(self):
+        e = {"sym": "0050", "name": "元大台灣50", "market": "TWSE", "issuer": "元大投信",
+             "net_assets_100m": 3000.0, "listing_date": "2003-06-30",
+             "fee_verified_url": "https://old.example"}
+        doc, _ = btb.build_meta(self._meta_doc([e]))
+        f = doc["funds"]["0050"]
+        self.assertEqual(f["identification"]["name"], "元大台灣50")
+        self.assertEqual(f["identification"]["issuer"], "元大投信")
+        self.assertEqual(f["identification"]["listing_date"], "2003-06-30")
+        self.assertEqual(f["aum"]["net_assets_100m"], 3000.0)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,14 @@
 {
   "meta": {
     "note": "公司行為登記表（分割／反分割／減資）。**每一筆都必須有來源**；未經來源確認不得寫入。本檔由每日管線（目前為 skills/data/sanitize_snapshot.py）套用到 data/stocks.json，供技術指標還原與前端標註。",
-    "updated": "2026-12-10",
+    "updated": "2026-12-11",
     "fields": {
       "type": "split＝分割（面額變更）、reverse_split＝反分割、capital_reduction＝減資（彌補虧損或現金退還）",
       "ratio": "新股／舊股：分割 7（1拆7）、反分割 0.25（4併1）、減資 0.75（25%減資）",
       "halt_from / resume_date": "停止交易日 / 預定恢復交易日（此期間標記 trading_status=suspended，且不冒充現價）",
-      "status": "pending＝尚未恢復交易、done＝已恢復（恢復後即可下架）",
-      "cash_refund": "每股退還股款（元／舊股），僅現金減資有；事件前價 = (前收 − cash_refund) ÷ ratio"
+      "status": "planned→pending→done／cancelled；done 為終態；cancelled 可重新排程回 planned/pending；pending→done 收斂須符合 collapse_resumed 條件（ratio 已量化＋復牌日已過＋快照行情已恢復且 price_asof 晚於復牌日）",
+      "cash_refund": "每股退還股款（元／舊股），僅現金減資有；事件前價 = (前收 − cash_refund) ÷ ratio",
+      "day_trade_only": "true＝事件來自「暫停先賣後買當日沖銷交易」預告（TWTBAU1/TWTBAU2/tpex_intraday_trading_*），屬交易限制而非全面停牌：不得填 halt_from/resume_date、不得標 suspended、不得清現價（P0-2，6108 案例）"
     }
   },
   "actions": [
@@ -407,10 +408,10 @@
       "ratio": 5,
       "halt_from": "2026-11-11",
       "resume_date": "2026-11-17",
-      "status": "pending",
+      "status": "done",
       "official_ratio": 5,
       "detected_factor": null,
-      "evidence": "本站 K 線：2026-11-10 收 117.8（最後有價資料，不冒充當日價）；停止交易日 2026-11-11 起未收盤，恢復日 2026-11-17。分割倍數 5:1 來自 Ivan 提供之公告（2026-04 底受益人會議通過）。TWSE OpenAPI 的 TWTAWU（暫停交易證券）與 TWT48U_ALL（除權除息預告）實測均不含本檔，故無法從現有端點取得。",
+      "evidence": "本站 K 線：2026-11-10 收 117.8（最後有價資料，不冒充當日價）；停止交易日 2026-11-11 起未收盤，恢復日 2026-11-17。分割倍數 5:1 來自 Ivan 提供之公告（2026-04 底受益人會議通過）。TWSE OpenAPI 的 TWTAWU（暫停交易證券）與 TWT48U_ALL（除權除息預告）實測均不含本檔，故無法從現有端點取得。；【P1-2 收斂 2026-12-11】本站 K 線復牌首日 2026-11-17 OHLC（開23.0/高23.19/低22.93/收23.1），停牌前最後收盤 2026-11-10 為 117.8，5:1 換算參考價 23.56、實收 23.1（約-2% 市場變動）；快照 trading_status=active、price_asof=2026-12-09 晚於復牌日——事件已實際生效，依 collapse_resumed 規則收斂為 done。",
       "source": "Ivan 2026-11-15 提供：2026-04 底受益人會議通過，停止交易日 2026-11-11、預定 2026-11-17 恢復交易（5 拆 1）",
       "source_note": "TWSE OpenAPI 的 TWTAWU（暫停交易證券）與 TWT48U_ALL（除權除息預告）實測均不含本檔，故無法由現有端點取得。"
     },
@@ -479,7 +480,8 @@
       "resume_date": null,
       "status": "planned",
       "source": "https://openapi.twse.com.tw/v1/exchangeReport/TWTBAU1（TWSE 暫停先賣後買當日沖銷交易標的預告表）",
-      "source_note": "官方預告：減資，暫停當沖區間 1151207~1151211（民國，＝2026-12-07~2026-12-11）。**尚未有官方比率**；事件完成後補登 ratio／cash_refund 與停牌日，才會套用還原價。"
+      "source_note": "官方預告：減資，暫停當沖區間 1151207~1151211（民國，＝2026-12-07~2026-12-11）。**尚未有官方比率**；事件完成後補登 ratio／cash_refund 與停牌日，才會套用還原價。",
+      "day_trade_only": true
     },
     {
       "sym": "3714",

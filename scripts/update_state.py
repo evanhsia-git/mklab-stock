@@ -17,6 +17,8 @@ daily 班 fetch_data.py 既有欄位一律不動；本模組讀寫時保留全�
   - due = 「今天(台北)還沒有成功的紀錄」且「資料日期落後」——不假設資料日期等於成功日期，
     record succeeded 時的 data_as_of 由本模組直接讀資料檔。
   - last_attempt 已在今天但未成功 → 仍視為 due（嘗試失敗需要重試）。
+  - Phase B1：tw-stock-daily 另以綁定目標日 (outcome_target_date) 的 outcome
+    參與到期判斷（complete→not-due、deferred/partial/failed→due），見 check_due。
 """
 import argparse
 import json
@@ -28,6 +30,7 @@ from datetime import datetime, timedelta, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 測試可透過 UPDATE_STATE_PATH 指向暫存檔，避免動到正式 fetch-log.json
 STATE_PATH = os.environ.get("UPDATE_STATE_PATH") or os.path.join(ROOT, "data", "fetch-log.json")
+TRADE_CALENDAR_PATH = os.path.join(ROOT, "data", "reference", "trade-calendar.json")
 _TPEI = timezone(timedelta(hours=8))
 
 
@@ -112,8 +115,10 @@ TASKS = {
 
 # 每日行情類 → 對應市場（到期判斷以「最近有效交易日」為準，Phase 5 P0-4——
 # 不再用星期幾擋：台北週六日 21:00 補跑班仍可補「美股週五／台股週五」未取得的資料。
-# 交易日曆採「週一~五為工作日」（零依賴）；國定假日／美股休市日會讓 check 判斷到期、
-# 跑步後資料日期不變 → record succeeded（當日）→ 次日再到期 → 交易日恢復後自然取得。
+# 交易日曆：tw 以官方代理日曆（reference/trade-calendar.json）解析國定假日，
+# 涵蓋範圍外退「週一~五為工作日」推導；假日誤判到期時跑步後資料日期不變 →
+# record succeeded（當日）→ 次日再到期 → 交易日恢復後自然取得。
+# record succeeded（當日）→ 次日再到期 → 交易日恢復後自然取得。
 # 白跑成本可接受（冪等抓取），不得因週末放棄尚未取得的交易日資料（Ivan 審核規範四）。
 DAILY_TASK_MARKET = {
     "tw-stock-daily": "tw",
@@ -124,14 +129,39 @@ DAILY_TASK_MARKET = {
 }
 
 
+def _load_tw_cal_days():
+    """讀既有官方代理交易日曆（data/reference/trade-calendar.json，與
+    database_audit.py、fetch_data._expected_trade_day 同一資料來源）。
+    讀取/解析失敗回 []，呼叫端退回工作日推導（既有行為），不假裝已知。"""
+    try:
+        with open(TRADE_CALENDAR_PATH, encoding="utf-8") as f:
+            doc = json.load(f)
+        days = (doc.get("tw") or {}).get("trading_days") or []
+        return sorted(str(d)[:10] for d in days if d)
+    except Exception:
+        return []
+
+
+def _resolve_tw_day(candidate, cal_days):
+    """候選日（已剔週末/收盤調整）對交易日曆解析，與 fetch_data._resolve_trade_day
+    同規則：涵蓋範圍內取 ≤ 候選日的最近交易日（跳過國定假日）；
+    日曆未涵蓋（候選日 > 末日，尚待延伸無法證明是否假日）退工作日推導。"""
+    if cal_days and cal_days[0] <= candidate <= cal_days[-1]:
+        earlier = [d for d in cal_days if d <= candidate]
+        if earlier:
+            return earlier[-1]
+    return candidate
+
+
 def _last_workday(market, now=None):
     """最近一個「已完成交易」的工作日（Phase 5 補充 P0-3：含收盤時間判斷）。
 
     tw=台北曆（13:30 收盤）；us=美東曆（16:00 收盤，zoneinfo 自動夏令/冬令）。
     收盤前的當日**不算**已完成交易日（未完成的盤中資料不得視為收盤資料）；
     美東夏令/冬令由 zoneinfo 自動換算（台北 06:30 = 美東 17:30/18:30，皆已過 16:00）。
-    交易所休市日曆暫不處理（已知限制：假日誤判到期→冪等白跑，不覆蓋有效資料）。
-    """
+    tw 另以官方代理交易日曆解析國定假日（涵蓋範圍內；範圍外退工作日推導——
+    已知限制：日曆延伸前的新假日可能誤判到期→冪等白跑，不覆蓋有效資料）。
+    與 fetch_data._expected_trade_day 共用同一日曆檔，確保兩邊應有交易日一致。"""
     try:
         from zoneinfo import ZoneInfo
         tz = _TPEI if market == "tw" else ZoneInfo("America/New_York")
@@ -146,7 +176,34 @@ def _last_workday(market, now=None):
         d -= timedelta(days=1)
     while d.weekday() >= 5:
         d -= timedelta(days=1)
+    if market == "tw":
+        return _resolve_tw_day(d.isoformat(), _load_tw_cal_days())
     return d.isoformat()
+
+
+def _valid_iso_date(v):
+    """嚴格驗證完整 YYYY-MM-DD 日期字串；有效回正規化字串，否則 None。
+
+    Phase B1 綁定使用：outcome_target_date 缺漏／格式錯誤不得誤判 complete，
+    一律視為無有效綁定退回既有日期規則。
+
+    驗收修正（2026-12-12）：原實作以 v[:10] 截斷，會把
+    "2026-12-12-invalid"／"2026-12-12T00:00:00"／"2026-12-12 "（尾端空白）
+    一律當成 "2026-12-12" 接受 → 附加文字的舊綁定可能冒充新交易日證據。
+    現改為「完整字串必須恰好等於該日期的 ISO 形式」：
+    - 不截斷（前綴空白／尾端空白／附加文字一律拒絕）
+    - 不接受非法日曆日（2026-02-30、2026-13-01 由 datetime 解析拒絕）
+    - 不接受非字串（None／數字／bytes／容器）
+    fetch_data._expected_trade_day_full 回傳的是 date.isoformat()（恆為
+    10 字元 YYYY-MM-DD），故正常流程的 target_trade_date 不受影響。"""
+    if not isinstance(v, str):
+        return None
+    try:
+        d = datetime.strptime(v, "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return None
+    # 完整比對：解析結果必須與原字串逐字相同（拒絕空白、附加文字、非零填充）
+    return v if d.isoformat() == v else None
 
 
 def check_due(task, state):
@@ -170,6 +227,20 @@ def check_due(task, state):
     # ── 每日行情類：資料日期（或 last_success）至少要達到「最近有效交易日」──
     if task in DAILY_TASK_MARKET:
         lw = _last_workday(DAILY_TASK_MARKET[task], _now())
+        # Phase B1：tw-stock-daily 以「綁定目標日」的 outcome 參與到期判斷——
+        # outcome_target_date == 最近應有交易日 (lw) 才有效：
+        #   complete → not-due；deferred / partial / failed → due（到期重跑）。
+        # 舊日期 complete（綁定日 < lw）落既有日期規則，不阻止新交易日執行；
+        # 缺欄位／格式錯誤同樣退回日期規則，不得由 outcome 推定 complete。
+        # 其他每日行情任務語意不變；週末／假日仍由 _last_workday 回退至
+        # 最近有效交易日（lw），上開綁定規則於週末班同樣適用。
+        if task == "tw-stock-daily":
+            _ot = _valid_iso_date(rec.get("outcome_target_date"))
+            _oc = rec.get("outcome")
+            if _ot and _ot == lw and _oc in ("complete", "deferred", "partial", "failed"):
+                if _oc == "complete":
+                    return False, f"交易日完整性 outcome=complete 已綁定目標日 {lw}，不重跑"
+                return True, f"交易日完整性 outcome={_oc} 已綁定目標日 {lw}，未完整到期重跑"
         data_date = None
         if info.get("file") and info["file"].startswith("data/") and not info["file"].endswith("/"):
             data_date = _read_meta_date(info["file"])
@@ -260,9 +331,91 @@ def cmd_record(args):
             if data_as_of:
                 rec["data_as_of"] = data_as_of
             rec.pop("stale_reason", None)
+    # Phase A/B1（交易日完整性＋到期綁定）：tw-stock-daily 彙總 fetch-log 頂層
+    # outcome/target_trade_date/markets（fetch_data run_daily 寫入）至任務條目。
+    # B1 起 check_due 讀 outcome_target_date 綁定參與到期判斷，並維護最小重試
+    # 軌跡：attempts（綁定目標日內累計、跨目標日重置）、last_attempt_at（與
+    # last_attempt 取自同一個 now，單一寫入者不會分歧）、last_attempt_result。
+    # 無有效綁定（舊 fetch-log／日期格式錯誤）→ 清除整組欄位，不殘留過期值。
+    if args.task == "tw-stock-daily":
+        _outcome = doc.get("outcome")
+        _target = _valid_iso_date(doc.get("target_trade_date"))
+        _markets = doc.get("markets")
+        if isinstance(_outcome, str) and _outcome and _target:
+            _prev_target = rec.get("outcome_target_date")
+            try:
+                _prev_attempts = int(rec.get("attempts") or 0)
+            except (TypeError, ValueError):
+                _prev_attempts = 0
+            rec["outcome"] = _outcome
+            rec["outcome_target_date"] = _target
+            rec["attempts"] = (_prev_attempts + 1 if _prev_target == _target else 1)
+            rec["last_attempt_at"] = now
+            rec["last_attempt_result"] = _outcome
+        else:
+            for _k in ("outcome", "outcome_target_date", "attempts",
+                       "last_attempt_at", "last_attempt_result"):
+                rec.pop(_k, None)
+        if isinstance(_markets, dict) and _markets:
+            rec["markets"] = _markets
+        else:
+            rec.pop("markets", None)
     _save_state(doc)
     print(f"[update-state] {args.task}: status={rec.get('status')} recorded"
           + (f"（{rec['stale_reason']}）" if rec.get("stale_reason") else ""))
+    return 0
+
+
+def outcome_summary_lines(doc):
+    """由 fetch-log doc 頂層本次 outcome 證據產生 Job Summary markdown 行。
+
+    只用頂層 outcome（fetch_data 本次執行寫入）；update_state.tw-stock-daily
+    的歷史 outcome 不得退回冒充本次結果。純函式：頂層缺 outcome 時回報
+    「未記錄」，不例外。workflow 在行情步驟前會清除舊頂層 outcome，
+    故 fetch_data 未啟動／未覆寫時也不會誤讀舊頂層結果。"""
+    if not isinstance(doc, dict):
+        doc = {}
+    outcome = doc.get("outcome")
+    markets = doc.get("markets")
+    target = doc.get("target_trade_date") or "?"
+    if not (isinstance(outcome, str) and outcome):
+        return ["### 交易日完整性（tw-stock-daily）",
+                "",
+                "- outcome：**未記錄**（本次 fetch-log 無頂層 outcome；"
+                "update_state 歷史結果不冒充本次執行）"]
+    labels = {"complete": "✅ complete（全市場完成）", "partial": "⚠️ partial（部分市場待補）",
+              "deferred": "⏳ deferred（官方未定稿/未發布，待隔日班次補抓）",
+              "failed": "❌ failed（來源或驗證失敗）"}
+    lines = ["### 交易日完整性（tw-stock-daily）", "",
+             f"- outcome：**{outcome}** — {labels.get(outcome, '')}",
+             f"- 目標交易日：{target}"]
+    if doc.get("outcome_reason"):
+        lines.append(f"- 分級原因：{doc['outcome_reason']}")
+    if doc.get("target_source"):
+        lines.append(f"- 目標日來源：{doc['target_source']}"
+                     "（weekday-fallback＝日曆未涵蓋、僅工作日推導）")
+    if isinstance(markets, dict):
+        for src in ("TWSE", "TPEX"):
+            m = markets.get(src)
+            if isinstance(m, dict):
+                extra = ""
+                if "pending_rows" in m:
+                    extra = (f"、待補={m.get('pending_rows')}"
+                             f"、停牌排除={m.get('excluded_suspended')}"
+                             f"、無歷史排除={m.get('excluded_no_history')}")
+                lines.append(
+                    f"- {src}：status={m.get('status')}、data_as_of={m.get('data_as_of')}、"
+                    f"目標日筆數={m.get('rows_on_target')}、總筆數={m.get('rows_total')}{extra}")
+    rec = (doc.get("update_state") or {}).get("tw-stock-daily") or {}
+    if rec.get("status") == "stale" and rec.get("stale_reason"):
+        lines.append(f"- 待補原因：{rec['stale_reason']}")
+    return lines
+
+
+def cmd_outcome_summary(args):
+    doc, _state = _load_state()
+    for line in outcome_summary_lines(doc):
+        print(line)
     return 0
 
 
@@ -398,11 +551,14 @@ def main(argv=None):
     h = sub.add_parser("holdings-run")
     h.add_argument("--force", action="store_true", help="忽略 per-source 本期已成功，全部重抓")
     h.add_argument("--dry-run", action="store_true")
+    sub.add_parser("outcome-summary", help="輸出交易日完整性 Job Summary（markdown）")
     args = ap.parse_args(argv)
     if args.cmd == "check":
         return cmd_check(args)
     if args.cmd == "record":
         return cmd_record(args)
+    if args.cmd == "outcome-summary":
+        return cmd_outcome_summary(args)
     return cmd_holdings_run(args)
 
 

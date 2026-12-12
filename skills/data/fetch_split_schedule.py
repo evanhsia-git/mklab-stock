@@ -178,6 +178,9 @@ def register_planned(registry_path, events, today=None):
             "halt_from": None,
             "resume_date": None,
             "status": "planned",
+            # P0-2（PR #90 Phase 1）：此事件來自「暫停先賣後買當沖交易」預告——是交易限制，
+            # 不是全面停牌。標 day_trade_only 供 sanitize/QA 防禦（不得標 suspended/清價）。
+            "day_trade_only": True,
             "source": f"{e['source']}（{e['market']} 暫停先賣後買當日沖銷交易標的預告表）",
             "source_note": (f"官方預告：{e['reason']}，暫停當沖區間 {e['roc_from']}~{e['roc_to']}"
                             f"（民國，＝{e['day_trade_suspend_from']}~{e.get('day_trade_suspend_to')}）。"

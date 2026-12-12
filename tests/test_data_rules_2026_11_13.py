@@ -13,6 +13,8 @@ import unittest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import data_rules as dr  # noqa: E402
+import hashlib
+from pathlib import Path
 
 
 def _load(rel):
@@ -510,6 +512,58 @@ class FinancialSectorPeFallback(unittest.TestCase):
         rec = {"price": 161.5, "eps": None, "pe_official": 15.09, "pe": None, "pe_src": None}
         dr.apply_pe_from_eps(rec)
         self.assertEqual((rec["pe"], rec["pe_src"]), (15.09, "official"))
+
+
+# ── 合併自 test_us_valuation_fields.py（PR-4）──
+class UsValuationInputs(unittest.TestCase):
+    def test_units_are_millions(self):
+        info = {"freeCashflow": 99_584_000_000, "totalCash": 61_000_000_000,
+                "totalDebt": 98_000_000_000, "sharesOutstanding": 14_776_353_000}
+        v = dr.us_valuation_inputs(info)
+        self.assertEqual(v["fcf_musd"], 99584.0)
+        self.assertEqual(v["cash_musd"], 61000.0)
+        self.assertEqual(v["debt_musd"], 98000.0)
+        self.assertAlmostEqual(v["shares_mln"], 14776.353, places=3)
+
+    def test_missing_fields_are_none_not_zero(self):
+        v = dr.us_valuation_inputs({})
+        self.assertEqual(v, {"fcf_musd": None, "cash_musd": None, "debt_musd": None,
+                             "shares_mln": None, "fcf_source": None, "cash_source": None,
+                             "debt_source": None, "shares_source": "yfinance_info_sharesOutstanding",
+                             "shares_is_estimated": False})
+
+    def test_zero_or_bad_shares_rejected(self):
+        self.assertIsNone(dr.us_valuation_inputs({"sharesOutstanding": 0})["shares_mln"])
+        self.assertIsNone(dr.us_valuation_inputs({"sharesOutstanding": "x"})["shares_mln"])
+
+    def test_negative_fcf_kept_as_is(self):
+        # 負的自由現金流是真實資料，不應被清成 null（DCF 端會以 ok=false 說明原因）
+        v = dr.us_valuation_inputs({"freeCashflow": -5_000_000})
+        self.assertEqual(v["fcf_musd"], -5.0)
+
+
+# ── 合併自 test_historical_prices_006201.py（PR-4）──
+class Test006201HistoricalRawClose(unittest.TestCase):
+    def test_raw_close_before_ex_dividend_dates(self):
+        expected = {
+            2016: ("2016-11-22", 11.00),
+            2017: ("2017-11-22", 15.20),
+        }
+        for year, (date, close) in expected.items():
+            with open(os.path.join(ROOT, "data", "prices", "tw", f"{year}.json"), encoding="utf-8") as f:
+                doc = json.load(f)
+            row = next(r for r in doc["stocks"]["006201"] if r[0] == date)
+            self.assertEqual(row[4], close, f"{year} {date} raw close")
+
+    def test_manifest_size_and_sha256(self):
+        with open(os.path.join(ROOT, "data", "manifest.json"), encoding="utf-8") as f:
+            manifest = json.load(f)
+        for year in (2016, 2017):
+            rel = f"data/prices/tw/{year}.json"
+            raw = open(os.path.join(ROOT, rel), "rb").read()
+            entry = manifest["markets"]["prices"]["tw"][f"{year}.json"]
+            self.assertEqual(len(raw), entry["size_bytes"], rel)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), entry["sha256"], rel)
 
 
 if __name__ == "__main__":

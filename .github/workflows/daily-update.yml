@@ -147,6 +147,44 @@ jobs:
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
       # ── 子任務執行（由 due-gate 決定；record succeeded 在 push 前寫入 workspace，隨同一次 commit 發布）──
+      # 新鮮度邊界：行情步驟前清除 fetch-log 頂層舊 outcome 證據（保留
+      # update_state 與其他狀態），避免 fetch_data 未啟動/未覆寫時，摘要
+      # 誤讀上一次執行的舊頂層 outcome 冒充本次結果。
+      - name: 清除 fetch-log 舊 outcome 證據（本次新鮮度邊界）
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import tempfile
+          p = "data/fetch-log.json"
+          try:
+              with open(p, encoding="utf-8") as f:
+                  doc = json.load(f)
+          except FileNotFoundError:
+              doc = {}
+          except json.JSONDecodeError as e:
+              print(f"::error::fetch-log.json JSON 損壞，拒絕覆寫原檔：{e}", file=sys.stderr)
+              sys.exit(1)
+          if not isinstance(doc, dict):
+              print("::error::fetch-log.json 最外層不是 dict，拒絕覆寫原檔", file=sys.stderr)
+              sys.exit(1)
+          for k in ("outcome", "outcome_reason", "markets", "target_trade_date", "target_source"):
+              doc.pop(k, None)
+          _dir = os.path.dirname(os.path.abspath(p))
+          _fd, _tmp = tempfile.mkstemp(dir=_dir, suffix=".tmp")
+          try:
+              with os.fdopen(_fd, "w", encoding="utf-8") as f:
+                  json.dump(doc, f, ensure_ascii=False, indent=2)
+              os.replace(_tmp, p)
+          except BaseException:
+              try:
+                  os.unlink(_tmp)
+              except OSError:
+                  pass
+              raise
+          PY
       - name: 每日行情與指標＋市場摘要
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |
@@ -169,6 +207,24 @@ jobs:
           python skills/data/compute_industry.py
           python skills/data/build_digest.py
           python scripts/update_state.py record tw-stock-daily --status succeeded
+      - name: 交易日完整性摘要（outcome Job Summary）
+        if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: |
+          OUTCOME=$(python3 -c "import json;print(json.load(open('data/fetch-log.json')).get('outcome') or '')" 2>/dev/null || true)
+          SUMMARY=$(python3 scripts/update_state.py outcome-summary 2>/dev/null || true)
+          if [ -n "$SUMMARY" ]; then
+            printf '%s\n' "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -z "$SUMMARY" ]; then
+            {
+              echo "### 交易日完整性（tw-stock-daily）"
+              echo ""
+              echo "- outcome：**未記錄**（本次 fetch-log 未記錄 outcome，不沿用舊結果）"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$OUTCOME" = "deferred" ] || [ "$OUTCOME" = "partial" ] || [ "$OUTCOME" = "failed" ]; then
+            echo "::warning::tw-stock-daily outcome=$OUTCOME（資料未完整，詳見 Job Summary；deferred 維持 success）"
+          fi
       # ── append_prices 正式寫入（3B-2B-1 影子期結束轉正，2026-12-04 Ivan 授權）──
       # - 掛在 build_kline.py 之後（kline 產生後立即合併進 prices 年度檔）
       # - 正式寫入：無 --dry-run、無 continue-on-error——exit 2（partial）/exit 3（failed）
@@ -339,6 +395,13 @@ jobs:
         if: (failure() || cancelled()) && env.RAN_TASKS != ''
         run: |
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
+      - name: 持股快照 artifact（僅非 main 的 dispatch 取證用——VPS 403 來源（如 BlackRock）的 items 取得途徑；main 與 schedule 永不觸發）
+        if: always() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: etf-holdings-snapshot
+          path: data/etf-holdings.json
+          if-no-files-found: ignore
 
   # ════════════════════════════════════════════════════════════
   # us-stock：us-stock-daily（stocks 子命令＋returns＋EDGAR，EDGAR 不動 us-stocks.json）

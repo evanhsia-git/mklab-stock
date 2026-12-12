@@ -527,6 +527,217 @@ def _taipei_today():
     return dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
 
 
+def _load_trade_calendar_days():
+    """讀既有官方代理交易日曆 data/reference/trade-calendar.json 的 tw.trading_days。
+
+    與 scripts/database_audit.py 同一資料來源（單一來源）；讀取失敗回 []，
+    呼叫端退回工作日推導並在證據標明 fallback，不得假裝日曆已知。"""
+    try:
+        with open(os.path.join(OUT, "reference", "trade-calendar.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        days = (doc.get("tw") or {}).get("trading_days") or []
+        return sorted(str(d)[:10] for d in days if d)
+    except Exception:
+        return []
+
+
+def _resolve_trade_day(candidate, cal_days):
+    """候選日（已剔週末/收盤調整）對交易日曆解析：
+
+    - 日曆涵蓋範圍內：取 ≤ 候選日的最近交易日（國定假日被跳過）→ "trade-calendar"
+    - 日曆未涵蓋（候選日 > 日曆末日，曆下次延伸前無法證明是否假日）：
+      沿用工作日推導並標 "weekday-fallback"（證據可見，不宣稱已知交易日）。
+    與 update_state._last_workday('tw') 共用同一份日曆檔、同一解析規則。"""
+    if cal_days and cal_days[0] <= candidate <= cal_days[-1]:
+        earlier = [d for d in cal_days if d <= candidate]
+        if earlier:
+            return earlier[-1], "trade-calendar"
+    return candidate, "weekday-fallback"
+
+
+def _expected_trade_day_full(now=None):
+    """最近已完成交易日（台股）：13:30 收盤前不算今日，週末往前找工作日，
+    再以官方代理交易日曆解析國定假日（見 _resolve_trade_day）。
+    回傳 (date_iso, source)。與 update_state._last_workday('tw') 同語意
+    （兩處獨立實作共用同一日曆資料檔，任一處變更須同步另一處）。"""
+    tz = dt.timezone(dt.timedelta(hours=8))
+    now = (now.astimezone(tz) if now else dt.datetime.now(tz))
+    d = now.date()
+    if (now.hour + now.minute / 60) < 13.5:
+        d -= dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= dt.timedelta(days=1)
+    return _resolve_trade_day(d.isoformat(), _load_trade_calendar_days())
+
+
+def _expected_trade_day(now=None):
+    return _expected_trade_day_full(now)[0]
+
+
+def _classify_outcome(markets, *, failed=False, blocked=False, official_pending=False):
+    """依逐市場證據分級 outcome 並回傳 (outcome, reason)。
+
+    - failed：來源硬失敗或品質驗證阻擋
+    - complete：兩市場皆通過完整性判定
+    - partial：僅一市場 complete；或任一市場已有部分目標日資料（hit>0）
+      或存在已確認待補缺口但未達 complete
+    - deferred：兩市場皆無目標日資料，且有明確官方未發布證據
+      （official_pending：來源成功回應但官方最新日期 < 目標交易日）
+    - 無官方未定稿證據時不得虛構 deferred：保守列 partial 並保留原因。
+    """
+    n_complete = sum(1 for m in markets.values() if m["status"] == "complete")
+    any_hit = any(m["rows_on_target"] > 0 for m in markets.values())
+    if failed or blocked:
+        return "failed", "來源硬失敗或品質驗證阻擋"
+    if n_complete == 2:
+        return "complete", "兩市場完整性判定通過"
+    if n_complete == 1:
+        return "partial", "僅一市場完整，另一市場待補"
+    if any_hit:
+        return "partial", "已有部分目標日資料但未達完整（各市場 pending）"
+    if official_pending:
+        return "deferred", "官方資料尚未發布（來源最新日期早於目標交易日）"
+    return "partial", "無官方未定稿證據，保守列 partial（待確認缺口）"
+
+
+def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
+                       official_pending=False, failed_market=None, unattempted=()):
+    """依「資料最終狀態」判定交易日完整性 outcome（Phase A，與本次 written 筆數無關）。
+
+    逐市場完整判定（分類達標沿用 data_rules.snapshot_completeness 的 blocked 政策：
+    僅「上市個股」「上市ETF」為 0 才阻擋；上櫃兩類（含本母體全為 ETF 的 TPEX）
+    為 0 僅警告不阻擋，故 TPEX 以 pending_rows==0 為主要門檻）。
+    逐標的分類（每筆必入一類，不默認排除）：
+    - hit（rows_on_target）：price_asof == target_date 且價格有效
+      （沿用 data_rules 既有有效價格規則：數值、非 bool、finite、>0；
+      日期已更新但價格缺值不得計入達標）
+    - excluded_suspended：trading_status == "suspended"（明確停牌證據，
+      停牌沿用行保留 last_close/自身 price_asof 的既有邏輯不變；
+      price 缺值本身不構成停牌證據）
+    - excluded_no_history：經 data_rules.classify_new_listing_market_data
+      證明為新上市尚無歷史價格（NEW_LISTED_NO_PRICE / PRE_LISTING，
+      依據 listing_date 與目標日的成熟度契約）；無 listing_date 等證據不足者不得排除
+    - pending_rows：其餘一切未達標（舊價未更新、目標日價格缺值、無證據排除者）；
+      少量新資料不得構成 complete，必須 pending_rows == 0。
+    - complete：hit>0、最新日期==target、pending_rows==0 且分類政策達標
+    - 分級細則見 _classify_outcome：deferred 僅於 official_pending 證據成立時
+      （來源成功回應但官方最新日期 < 目標日）；兩市場皆有部分目標日資料
+      但各有 pending 屬 partial；無證據時保守 partial，不虛構 deferred。
+    - failed：來源硬失敗或 snapshot_completeness 阻擋（blocked）
+    - 市場 status 詞彙（B1）：complete / partial / deferred / failed / unattempted
+      （failed_market／unattempted 由呼叫端在 TWSE 早期出口標記；其餘依證據計算）
+    已完成資料重跑（written=0）只要 stocks 狀態完整仍判 complete。
+    回傳 (outcome, markets 證據 dict)。"""
+    def _valid_price(v):
+        # 沿用 data_rules 既有有效收盤價規則（classify_new_listing_market_data 的
+        # valid_close 同式）：數值、非 bool、finite、>0。不另行放寬。
+        return (isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(v) and v > 0)
+
+    try:
+        _target_d = dt.date.fromisoformat(str(target_date)[:10]) if target_date else None
+    except ValueError:
+        _target_d = None
+
+    def _ev(src):
+        rows = [s for s in stocks if s.get("source") == src]
+        dates = [str(s.get("price_asof") or "")[:10] for s in rows if s.get("price_asof")]
+        latest = max(dates) if dates else None
+        hit_rows = []
+        excluded_suspended = excluded_no_history = pending = 0
+        for s in rows:
+            if s.get("trading_status") == "suspended":
+                excluded_suspended += 1       # 明確停牌證據（last_close 保留邏輯不變）
+                continue
+            d = str(s.get("price_asof") or "")[:10]
+            if target_date and d == target_date and _valid_price(s.get("price")):
+                hit_rows.append(s)
+                continue
+            # 未達標：只有具備新上市證據者可排除，其餘（含目標日價格缺值）一律待補
+            cls = None
+            if _target_d is not None:
+                cls = data_rules.classify_new_listing_market_data(
+                    s.get("listing_date"), s.get("price"), s.get("price_asof"),
+                    _target_d, trading_status=s.get("trading_status"))
+            if cls in ("NEW_LISTED_NO_PRICE", "PRE_LISTING"):
+                excluded_no_history += 1
+            else:
+                pending += 1
+        cats = {"上市個股": 0, "上市ETF": 0, "上櫃個股": 0, "上櫃ETF": 0}
+        for s in hit_rows:
+            key = ("上市" if s.get("source") == "TWSE" else "上櫃") + (
+                "ETF" if s.get("security_type") in ("etf", "unverified") else "個股")
+            if key in cats:
+                cats[key] += 1
+        if src == "TWSE":
+            cats_ok = cats["上市個股"] > 0 and cats["上市ETF"] > 0
+        else:
+            # 上櫃分類依 snapshot_completeness 既有政策僅警告不阻擋
+            # （本母體 TPEX 全為上櫃ETF）；完整性由 pending_rows==0 把關。
+            cats_ok = True
+        complete = (bool(target_date) and len(hit_rows) > 0 and latest == target_date
+                    and pending == 0 and cats_ok)
+        # B1 市場狀態詞彙：complete / partial / deferred / failed / unattempted
+        # （unattempted=本次執行根本未嘗試該市場，如 TWSE 硬失敗出口的 TPEX；
+        #   failed=已嘗試但硬失敗/零證據；deferred=已嘗試且來源最新日期落後目標日；
+        #   partial=已嘗試且有部分證據但未完整。整體 outcome 仍由 _classify_outcome
+        #   依 failed/blocked/official_pending 分級——市場標籤僅為證據呈現，
+        #   且 complete 門檻不變：unattempted 永不計入 complete。）
+        if src in unattempted:
+            mstatus = "unattempted"
+        elif src == failed_market:
+            mstatus = "failed"
+        elif complete:
+            mstatus = "complete"
+        elif hit_rows:
+            mstatus = "partial"
+        elif latest is None:
+            mstatus = "failed"
+        elif target_date and latest < target_date:
+            mstatus = "deferred"
+        else:
+            mstatus = "partial"
+        return {"data_as_of": latest, "rows_on_target": len(hit_rows),
+                "rows_total": len(rows), "pending_rows": pending,
+                "excluded_suspended": excluded_suspended,
+                "excluded_no_history": excluded_no_history,
+                "status": mstatus}
+    markets = {"TWSE": _ev("TWSE"), "TPEX": _ev("TPEX")}
+    outcome, _reason = _classify_outcome(
+        markets, failed=failed, blocked=blocked, official_pending=official_pending)
+    return outcome, markets
+
+
+def _record_outcome(stocks, *, failed=False, blocked=False, official_snapshot_date=None,
+                    reason=None, failed_market=None, unattempted=()):
+    """將 outcome/markets/target_trade_date 寫入本輪 LOG.stats（供 fetch-log 與
+    update_state record 彙總、daily-update Job Summary 顯示）。
+
+    official_snapshot_date：本輪主源實際回傳的官方快照日期（trade_date）。
+    來源成功走到正常流程且該日期早於目標交易日 = 官方目標日資料未發布的
+    明確證據（official_pending）；未傳入（如硬失敗出口）不產生 deferred 證據。
+    failed_market/unattempted（B1）：TWSE 早期硬失敗出口標記——TWSE=failed、
+    本次未嘗試的 TPEX=unattempted（執行隔離證據，不得冒充已嘗試）。"""
+    target, target_source = _expected_trade_day_full()
+    official_pending = bool(official_snapshot_date
+                            and str(official_snapshot_date)[:10] < target)
+    outcome, markets = _trade_day_outcome(
+        stocks or [], target, failed=failed, blocked=blocked,
+        official_pending=official_pending, failed_market=failed_market,
+        unattempted=unattempted)
+    _outcome, _cls_reason = _classify_outcome(
+        markets, failed=failed, blocked=blocked, official_pending=official_pending)
+    LOG.stats["outcome"] = outcome
+    LOG.stats["outcome_reason"] = reason or _cls_reason
+    LOG.stats["target_trade_date"] = target
+    LOG.stats["target_source"] = target_source
+    LOG.stats["markets"] = markets
+    LOG.info(f"交易日完整性 outcome={outcome}（目標交易日 {target}，來源 {target_source}；"
+             f"TWSE 達標 {markets['TWSE']['rows_on_target']}、待補 {markets['TWSE']['pending_rows']}；"
+             f"TPEX 達標 {markets['TPEX']['rows_on_target']}、待補 {markets['TPEX']['pending_rows']}）")
+    return outcome
+
+
 def run_daily():
     codes, fallback = load_codes()
     stamp = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d")
@@ -537,12 +748,14 @@ def run_daily():
         twse_raw = fetch_json(TWSE_DAILY)
     except Exception as e:
         LOG.error(f"TWSE 抓取失敗：{e}（可能休市/網路異常，不寫入）")
+        _record_outcome([], failed=True, failed_market="TWSE", unattempted=("TPEX",))
         LOG.finish(False, error=f"TWSE 抓取失敗：{e}")
         return
 
     if not twse_raw:
         LOG.warn("TWSE 回傳空，可能休市，跳過")
         LOG.stats["skipped"] = True
+        _record_outcome([], failed=True, failed_market="TWSE", unattempted=("TPEX",))
         LOG.finish(False, error="TWSE 回傳空（休市）")
         return
 
@@ -551,6 +764,8 @@ def run_daily():
     LOG.stats["fetched"] = len(twse_filtered)
     if len(twse_filtered) > SAFE_MAX:
         LOG.error(f"筆數 {len(twse_filtered)} 超過安全閥 {SAFE_MAX}，疑似來源異常，中止寫入")
+        _record_outcome([], failed=True, failed_market="TWSE", unattempted=("TPEX",),
+                        reason=f"TWSE 筆數超過安全閥 {SAFE_MAX}，疑似來源異常")
         LOG.finish(False, error=f"筆數超過安全閥 {SAFE_MAX}")
         return
     if len(twse_filtered) < 500:
@@ -610,6 +825,14 @@ def run_daily():
     if _latest_hist and _td_compact < _latest_hist:
         LOG.warn(f"stale gate：快照 {trade_date} 舊於既有最新 history {_latest_hist}（來源輪換/殘缺快照），中止 downstream 重建")
         LOG.stats["skipped"] = True
+        try:
+            with open(os.path.join(OUT, "stocks.json"), encoding="utf-8") as _f:
+                _disk_stocks = json.load(_f).get("stocks", [])
+        except Exception:
+            _disk_stocks = []
+        # TWSE 已嘗試後遭 stale gate 拒絕：TWSE=failed、本次未嘗試 TPEX=unattempted
+        _record_outcome(_disk_stocks, failed=True, failed_market="TWSE",
+                        unattempted=("TPEX",))
         LOG.finish(False, error=f"stale gate：快照 {trade_date} 舊於 {_latest_hist}，待來源更新後重跑")
         sys.exit(2)  # 明確可見：真舊快照擋下不得靜默 success
     if _latest_hist and _td_compact == _latest_hist:
@@ -644,6 +867,8 @@ def run_daily():
         if not _missing_futures and not _tpex_stale:
             LOG.info(f"快照 {trade_date} 與既有最新 history {_latest_hist} 相同（同日已完整），跳過 downstream 重建")
             LOG.stats["skipped"] = True
+            _record_outcome(_stock_doc.get("stocks", []),
+                            official_snapshot_date=trade_date)
             LOG.finish(True)
             return
         _reasons = []
@@ -1134,6 +1359,8 @@ def run_daily():
 
     if not data_rules.run_if_pre_write_passed(_precheck, _write_stocks_snapshot):
         LOG.stats["details"]["snapshot_blocked_categories"] = _comp.get("blocked", [])
+        _record_outcome(stocks, blocked=True,
+                        reason=f"寫入前品質檢查 {_precheck['verdict']} 阻擋寫入")
         LOG.finish(False, error=f"寫入前品質檢查 {_precheck['verdict']}；stocks.json/history 均未更新")
         return
     if stocks and miss_hl / len(stocks) > 0.5:
@@ -1177,6 +1404,7 @@ def run_daily():
                               ensure_ascii=False, separators=(",", ":"))
 
         if not data_rules.run_if_pre_write_passed(_precheck, _write_history_snapshot):
+            _record_outcome(stocks, blocked=True)
             LOG.finish(False, error=f"寫入前品質檢查 {_precheck['verdict']}；history 未更新")
             return
 
@@ -1200,6 +1428,8 @@ def run_daily():
     LOG.stats["details"]["history_file"] = os.path.basename(hpath) if hpath else None
     LOG.stats["details"]["sources"] = sources
     LOG.info(f"完成 → data/ (stocks={len(stocks)}, history={trade_date}, TWSE={sources['TWSE']})")
+    _record_outcome(stocks, blocked=bool(_precheck["blocks"]),
+                    official_snapshot_date=trade_date)
     LOG.finish(True)
 
 

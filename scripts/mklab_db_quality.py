@@ -729,9 +729,19 @@ def _match_iso(s):
 def check_schemas(doc_cache):
     """P2-3-B：重用 schema_validator（不建第二套 Validator）。
 
-    已知既有漂移（2026-12-06 實測，只記錄不擴大）：master.schema 對 stocks.json=1460 錯、
-    etf.schema 對 etf-meta.json=3 錯、tw-etf-b.schema 對 tw-etf-fees.json=1 錯——
-    全部標 UNVERIFIED（計數＋前 2 條），不誤報 ERROR；待 repo 端 schema 對齊後轉正式。
+    Phase 1 契約對齊後（2026-12-10，PR #103 計畫）：stocks.json ↔ master.schema.json
+    已對齊實際格式（1,463 項漂移歸零），驗證結果轉為可信 PASS／UNVERIFIED。
+
+    原三組「既有漂移」的處置：
+    ① stocks.json ↔ master.schema.json：Schema 已對齊實際格式（移除從未存在且
+       無讀取端的 market/schema_version/updated_at required；item required=[sym,name]；
+       price 等 5 欄 type=[number,null] 型別把關）——正常資料 PASS。
+    ② etf-meta.json ↔ etf.schema.json：**錯配移除**。etf.schema.json 為 holdings
+       快照設計（sym→{asof,n,items}），與 etf-meta 實際 list-of-dicts 結構、以及
+       etf-holdings.json 均不匹配（假設鍵名對齊後仍 4,444 錯）——該 schema 目前
+       無任何真實對象。etf-meta 尚無專屬契約 → 標 NO_SCHEMA（SKIPPED，不是 PASS）。
+    ③ tw-etf-fees.json ↔ tw-etf-b.schema.json：**錯配移除**（B 尾契約套 fees 檔，
+       oneOf 恆 0 命中）→ 標 NO_SCHEMA。
     """
     msgs = {"PASS": [], "WARNING": [], "UNVERIFIED": [], "ERROR": [], "SKIPPED": []}
     try:
@@ -739,9 +749,7 @@ def check_schemas(doc_cache):
     except Exception as e:  # noqa: BLE001
         msgs["ERROR"].append(f"schema_validator import 失敗（{e}）")
         return msgs
-    for path, schema_name in (("stocks.json", "master.schema.json"),
-                              ("etf-meta.json", "etf.schema.json"),
-                              ("tw-etf-fees.json", "tw-etf-b.schema.json")):
+    for path, schema_name in (("stocks.json", "master.schema.json"),):
         doc = doc_cache.get(path)
         if not isinstance(doc, dict):
             msgs["SKIPPED"].append(f"{path}: 未解析（{schema_name} 跳過）")
@@ -754,9 +762,16 @@ def check_schemas(doc_cache):
             continue
         if errs:
             msgs["UNVERIFIED"].append(
-                f"{path}: {schema_name} {len(errs)} 項不符（既有漂移，只記錄）——前 2: {str(errs[:2])[:160]}")
+                f"{path}: {schema_name} {len(errs)} 項不符（只記錄不擴大）——前 2: {str(errs[:2])[:160]}")
         else:
             msgs["PASS"].append(f"{path}: {schema_name} 0 錯")
+    # NO_SCHEMA（Phase 3 待辦）：明確標記「尚未建立契約」，不得顯示為 PASS
+    msgs["SKIPPED"].append(
+        "etf-meta.json: NO_SCHEMA——尚無專屬契約（原誤配 etf.schema.json 已移除；"
+        "該 schema 為 holdings 快照設計且無真實對象，Phase 3 另案對齊）")
+    msgs["SKIPPED"].append(
+        "tw-etf-fees.json: NO_SCHEMA——尚無專屬契約（原誤配 tw-etf-b.schema.json 已移除，"
+        "另案評估建立 fees schema；費率把關現由 test_etf_meta_2026_11_15.py（PR-4 併入） 承擔）")
     msgs["SKIPPED"].append("prices/kline 大檔：Schema 驗證跳過（>15MB 邊界模式；結構檢查由 price.schema 於 ETL 端執行）")
     return msgs
 

@@ -7,6 +7,11 @@ import importlib.util
 import io
 import sys
 from pathlib import Path
+import datetime as dt
+import json
+import os
+import re
+from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -186,16 +191,86 @@ def run_usitc():
     return results
 
 
+
+# ── 併入 test_etf_holdings_dates.py（PR-9）──
+ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+def _run_dates_checks(H):
+    check = H.check
+
+    with open(os.path.join(ROOT, "data", "etf-holdings.json"), encoding="utf-8") as _f:
+        doc = json.load(_f)
+    hs = doc.get("holdings") or doc.get("etfs") or {}
+
+    # ── 1) 格式：ISO 或空白，禁止斜線 ──
+    slash = [s for s, e in hs.items() if e and e.get("asof") and "/" in str(e["asof"])]
+    bad_fmt = [s for s, e in hs.items()
+               if e and e.get("asof") and not ISO_RE.match(str(e["asof"]))]
+    check("holdings asof 無斜線格式", not slash, f"{len(slash)} 筆 {slash[:4]}")
+    check("holdings asof 全為 ISO 或空白", not bad_fmt, f"{len(bad_fmt)} 筆 {bad_fmt[:4]}")
+
+    # ── 2) 過期判定（>120 天＝來源可能停更）：如實報告清單，不擋 CI ──
+    # 過期是「來源現實」（投信未更新申報），非本管線錯誤；asof 如實記錄即透明。
+    # 管線錯誤（格式/冒充）才會讓本測試紅燈。
+    today = dt.date.today()
+    stale, severe, unparsable = [], [], []
+    for sym, e in hs.items():
+        a = (e or {}).get("asof")
+        if not a:
+            continue
+        try:
+            d = dt.date.fromisoformat(str(a)[:10])
+            days = (today - d).days
+            if days > 365:
+                severe.append((sym, a, f"{days}天"))
+            elif days > 120:
+                stale.append((sym, a, f"{days}天"))
+        except ValueError:
+            unparsable.append((sym, a))
+    print(f"[報告] 持股申報過期 >120 天：{len(stale)} 檔 {stale[:8]}")
+    print(f"[報告] 持股申報嚴重過期 >365 天：{len(severe)} 檔 {severe[:8]}（建議家用 IP 向投信官網重抓）")
+    check("holdings asof 無不可解析日期", not unparsable, f"{unparsable[:4]}")
+
+    # ── 3) 空值保護：asof 空白 → stocks.json holdings_date 必須 None ──
+    with open(os.path.join(ROOT, "data", "stocks.json"), encoding="utf-8") as _f:
+        sdoc = json.load(_f)
+    blank_src = {s for s, e in hs.items() if not (e or {}).get("asof")}
+    violations = []
+    for x in sdoc["stocks"]:
+        if x["sym"] in blank_src and x.get("holdings_date") is not None:
+            violations.append((x["sym"], x.get("holdings_date")))
+    check("asof 空白來源的 holdings_date 不得冒充（必為 None）", not violations, f"{violations[:4]}")
+
+    # ── 4) stocks.json holdings_date 一律 ISO 或 None ──
+    sd_slash = [(x["sym"], x.get("holdings_date")) for x in sdoc["stocks"]
+                if x.get("holdings_date") and "/" in str(x["holdings_date"])]
+    check("stocks.json holdings_date 無斜線格式", not sd_slash, f"{sd_slash[:4]}")
+
+    # ── 5) 原始資料保護：items 結構抽驗（日期回填不得動持股明細）──
+    checked = 0
+    bad_items = []
+    for sym, e in hs.items():
+        if not isinstance(e, dict):
+            continue
+        items = e.get("items")
+        if isinstance(items, list):
+            checked += 1
+            for it in items:
+                if not (isinstance(it, (list, tuple)) and len(it) >= 3):
+                    bad_items.append((sym, it))
+                    break
+        if checked >= 100:
+            break
+    check("holdings items 結構抽驗（100 檔，[代碼,名稱,權重] 形態）", not bad_items, f"{bad_items[:2]}")
+
+
 def main():
-    results = []
+    H = Harness()
     for runner in (run_ftft, run_uobam, run_usitc):
-        results += runner()
-    fails = [r for r in results if not r[1]]
-    for name, cond, detail in results:
-        print(f"{'PASS' if cond else 'FAIL'}  {name}  {detail}")
-    print(f"\n合計 {len(results)} 項，PASS {len(results) - len(fails)}，FAIL {len(fails)}")
-    sys.exit(1 if fails else 0)
+        H.extend(runner())
+    _run_dates_checks(H)
+    return H.report()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

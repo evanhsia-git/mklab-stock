@@ -50,45 +50,14 @@ jobs:
           python-version: "3.11"
       - name: Quality Gate
         run: python skills/qa-gate/qa_gate.py --json qa-result.json
-      - name: 已知錯誤測試（資料與程式，P0-6：納入自動測試）
-        run: python3 tests/test_known_errors.py
-      - name: 六檔期貨 ETF allowlist 範圍回歸測試
-        run: python3 tests/test_futures_etf_scope.py
-      - name: Database audit 覆蓋率回歸測試
-        run: python3 tests/test_database_audit.py
-      - name: 006201 歷史收盤與 manifest 完整性
-        run: python3 tests/test_historical_prices_006201.py
-      - name: 資料規則與公司行為回歸測試
-        run: |
-          python3 -m unittest tests/test_data_rules_2026_11_13.py -v
-          python3 -m unittest tests/test_corporate_actions_2026_11_15.py -v
-      - name: ETF 費率與 NAV 資料回退測試
-        run: |
-          python3 tests/test_etf_fee_rules.py
-          python3 tests/test_etf_nav.py
-          python3 tests/test_etf_meta_2026_11_15.py
-          python3 -m json.tool data/schema/etf.schema.json > /dev/null
-      - name: ETF B Schema 與新上市 ETF safe_publish 契約測試
-        run: |
-          python3 tests/test_tw_etf_b_schema.py
-          python3 tests/test_phase_a2_contracts.py
-      - name: Phase A1 compare 工具契約測試（2026-12-09 納入：原為 CI 盲點）
-        run: python3 tests/test_phase_a1_tools.py
-      - name: ETF 持股來源解析與持股單位/估值測試
-        run: |
-          python3 tests/test_etf_holdings_active.py
-          node tests/test_portfolio_units.js
-      - name: ETF 持股更新狀態與失敗重試測試
-        run: python3 tests/test_update_state_holdings.py
-      - name: 市場寬度測試（P0-5）
-        run: |
-          python3 tests/test_mklab_watchdog.py
-          python3 tests/test_mi_index_freshness_guard.py
-          node tests/test_breadth.js
-      - name: Screener 欄位勾選器測試
-        run: node tests/test_screener_cols.js
-      - name: Telegram 通知狀態與誤報回歸測試
-        run: python3 -m unittest tests.test_telegram -v
+      - name: 安裝 Python 第三方依賴（測試需要 pandas／openpyxl／requests，見 requirements.txt 單一真相源）
+        run: python3 -m pip install -r requirements.txt
+      - name: ETF schema JSON 有效性
+        run: python3 -m json.tool data/schema/etf.schema.json > /dev/null
+      - name: 測試分類清單驗證（run_all --check）
+        run: python3 tests/run_all.py --check
+      - name: 全部測試（tests/run_all.py 自動探索 test_*.py／*.js，逐檔隔離，PR-3）
+        run: python3 tests/run_all.py --timeout 600
       - name: 判定結果
         run: python3 scripts/ci_qa_verdict.py qa-result.json
       - name: 上傳報告

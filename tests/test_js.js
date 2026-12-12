@@ -1,0 +1,930 @@
+// JS 測試合併檔（PR-13）：fundamentals 前端函式與估值模組，各區段以 IIFE 隔離。
+// 執行：node tests/test_js.js   （任一子測試 assert 失敗即非零退出）
+
+
+// ═══ 原檔：test_breadth.js ═══
+(function () {
+// P0-5 市場寬度測試：node tests/test_breadth.js
+// 直接從 assets/js/mklab-core.js（共用 BreadthPanel）抽出 BUCKETS 與 validStocks 執行，不改動頁面。
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const { loadScript, makeDocument } = require('./_js');
+const CORE = loadScript('assets/js/mklab-core.js').exports;   // PR-14：直接引入，不再以正規表示式抽取
+const BUCKETS = CORE.BreadthPanel._test.BUCKETS;
+const validStocks = CORE.BreadthPanel._test.validStocks;
+
+const results = [];
+function t(name, fn) { try { fn(); results.push(['PASS', name]); } catch (e) { results.push(['FAIL', name + ' :: ' + e.message]); } }
+
+t('分布區間：每個漲跌幅（含邊界）恰好落在一個區間，不重疊、不遺漏', () => {
+  const samples = [-100, -7.0001, -7, -6.99, -3, -2.99, -1, -0.5, 0, 0.5, 1, 2.99, 3, 6.99, 7, 9.9, 10.5];
+  for (const v of samples) {
+    const hits = BUCKETS.filter(b => b.test(v)).length;
+    assert.strictEqual(hits, 1, `值 ${v} 落在 ${hits} 個區間`);
+  }
+});
+
+t('分布區間加總 = 有效行情檔數（上漲+下跌+平盤）', () => {
+  const stocks = [
+    { security_type: 'stock', chg: 1.2 }, { security_type: 'stock', chg: -0.5 }, { security_type: 'stock', chg: 0 },
+    { security_type: 'stock', chg: -8 }, { security_type: 'stock', chg: 7.5 },
+    { security_type: 'stock', chg: null }, { security_type: 'etf', chg: 1 }, { security_type: 'other', chg: -2 },
+  ];
+  const valid = validStocks(stocks);
+  const total = BUCKETS.reduce((s, b) => s + valid.filter(r => b.test(r.chg)).length, 0);
+  const up = valid.filter(r => r.chg > 0).length, down = valid.filter(r => r.chg < 0).length, flat = valid.filter(r => r.chg === 0).length;
+  assert.strictEqual(valid.length, 5);
+  assert.strictEqual(total, valid.length);
+  assert.strictEqual(up + down + flat, valid.length);
+});
+
+t('validStocks 排除 ETF、其他證券與 chg=null（不補 0、不當平盤）', () => {
+  const stocks = [
+    { security_type: 'stock', chg: null }, { security_type: 'etf', chg: 0.4 }, { security_type: 'other', chg: 0 },
+    { security_type: 'stock', chg: 0 }, { security_type: 'unverified', chg: 3 },
+  ];
+  const v = validStocks(stocks);
+  assert.deepStrictEqual(v.map(r => r.security_type + ':' + r.chg), ['stock:0']);
+});
+
+// 共用 BreadthPanel.render 煙霧測試（用假 DOM；確認 Industry / Breadth 兩頁共用的面板能完整渲染且數字自洽）
+{
+  const els = {};
+  const BreadthPanel = loadScript('assets/js/mklab-core.js', { document: makeDocument(els) }).exports.BreadthPanel;
+  t('BreadthPanel.render：摘要／分布／產業表／說明列都有輸出，且有效行情 = 上漲+下跌+平盤', () => {
+    BreadthPanel.render([
+      { security_type: 'stock', chg: 1.2, ind: 'A' }, { security_type: 'stock', chg: -2, ind: 'A' },
+      { security_type: 'stock', chg: 0, ind: 'B' }, { security_type: 'stock', chg: null, ind: 'B' },
+      { security_type: 'etf', chg: 3, ind: 'A' }, { security_type: 'other', chg: 9, ind: 'A' },
+    ], '2026-11-03');
+    assert(els.breadthSummary.innerHTML.includes('上漲家數') && els.histWrap.innerHTML.includes('breadth-bar-row'));
+    assert(els.indBreadthTable.innerHTML.includes('<td>A</td><td>1</td><td>2</td><td>2</td>'), els.indBreadthTable.innerHTML);
+    assert(els.breadthMeta.textContent.includes('有效行情 3 檔') && els.breadthMeta.textContent.includes('排除無行情 1 檔'), els.breadthMeta.textContent);
+  });
+}
+
+const fail = results.filter(r => r[0] === 'FAIL');
+results.forEach(r => console.log(r[0], r[1]));
+console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
+process.exitCode = Math.max(process.exitCode || 0, (fail.length ? 1 : 0) ? 1 : 0);
+})();
+
+// ═══ 原檔：test_portfolio_units.js ═══
+(function () {
+// P0-4 持股單位與估值測試：node tests/test_portfolio_units.js
+// 以 vm 沙箱直接引入 mklab-core.js 的 Portfolio（PR-14），以 localStorage mock 驗證。
+const assert = require('assert');
+const { loadScript } = require('./_js');
+// PR-14：直接引入 Portfolio 相關函式（不再以字串索引截取原始碼）
+function load(storage) {
+  const localStorage = {
+    _d: storage || {},
+    getItem(k) { return Object.prototype.hasOwnProperty.call(this._d, k) ? this._d[k] : null; },
+    setItem(k, v) { this._d[k] = String(v); },
+  };
+  const m = loadScript('assets/js/mklab-core.js', { localStorage }).exports;
+  return { Portfolio: m.Portfolio, PORTFOLIO_KEY: m.PORTFOLIO_KEY, _migrateV1: m._migrateV1, ls: localStorage };
+}
+
+const results = [];
+function t(name, fn) {
+  try { fn(); results.push(['PASS', name]); }
+  catch (e) { results.push(['FAIL', name + ' :: ' + e.message]); }
+}
+
+t('1 張 → 1000 股', () => {
+  const { Portfolio } = load({});
+  assert.strictEqual(Portfolio.lotsToShares(1), 1000);
+  assert.strictEqual(Portfolio.sharesToLots(1000), 1);
+});
+t('10 張 → 10000 股', () => {
+  const { Portfolio } = load({});
+  assert.strictEqual(Portfolio.lotsToShares(10), 10000);
+});
+t('0.5 張（零股）→ 500 股', () => {
+  const { Portfolio } = load({});
+  assert.strictEqual(Portfolio.lotsToShares(0.5), 500);
+});
+t('1 張 2330 @ 900、現價 1000 → 市值 1,000,000、成本 900,000、損益 100,000、報酬 11.11%', () => {
+  const { Portfolio } = load({});
+  const v = Portfolio.valuation({ shares: 1000, cost: 900 }, 1000);
+  assert.strictEqual(v.mktVal, 1000000);
+  assert.strictEqual(v.costTotal, 900000);
+  assert.strictEqual(v.pnl, 100000);
+  assert.ok(Math.abs(v.pnlPct - 11.111) < 0.01);
+});
+t('10 張 0050 @ 150、現價 140 → 市值 1,400,000、成本 1,500,000、損益 -100,000、報酬 -6.67%', () => {
+  const { Portfolio } = load({});
+  const v = Portfolio.valuation({ shares: 10000, cost: 150 }, 140);
+  assert.strictEqual(v.mktVal, 1400000);
+  assert.strictEqual(v.costTotal, 1500000);
+  assert.strictEqual(v.pnl, -100000);
+  assert.ok(Math.abs(v.pnlPct + 6.667) < 0.01);
+});
+t('無行情 → 市值/損益/報酬為 null（不補 0）', () => {
+  const { Portfolio } = load({});
+  const v = Portfolio.valuation({ shares: 1000, cost: 900 }, null);
+  assert.strictEqual(v.mktVal, null); assert.strictEqual(v.pnl, null); assert.strictEqual(v.pnlPct, null);
+  assert.strictEqual(v.costTotal, 900000);
+});
+t('同股加權平均：1 張 @100 + 2 張 @130 → 3000 股 @ 120', () => {
+  const { Portfolio, ls } = load({});
+  Portfolio.add('2330', 1000, 100);
+  Portfolio.add('2330', 2000, 130);
+  const list = Portfolio.getAll();
+  assert.strictEqual(list.length, 1);
+  assert.strictEqual(list[0].shares, 3000);
+  assert.ok(Math.abs(list[0].cost - 120) < 1e-9);
+});
+t('舊版 v1（張數）遷移為股數：v1 shares=10 → v2 shares=10000，v1 原始資料保留', () => {
+  const v1 = JSON.stringify([{ sym: '0050', shares: 10, cost: 150, note: '' }]);
+  const { Portfolio, ls, PORTFOLIO_KEY } = load({ mk_portfolio_v1: v1 });
+  const list = Portfolio.getAll();
+  assert.strictEqual(list[0].shares, 10000);
+  assert.strictEqual(list[0].cost, 150);
+  assert.strictEqual(ls._d.mk_portfolio_v1, v1, 'v1 不得被刪除');
+  assert.ok(ls._d[PORTFOLIO_KEY], '應寫入 v2');
+});
+t('遷移只做一次：v2 已存在時不再依 v1 覆寫（不重複 ×1000）', () => {
+  const v1 = JSON.stringify([{ sym: '0050', shares: 10, cost: 150 }]);
+  const v2 = JSON.stringify([{ sym: '0050', shares: 10000, cost: 150, note: '' }]);
+  const { Portfolio } = load({ mk_portfolio_v1: v1, mk_portfolio_v2: v2 });
+  assert.strictEqual(Portfolio.getAll()[0].shares, 10000);
+  assert.strictEqual(Portfolio.getAll()[0].shares, 10000);
+});
+t('無效輸入（0 股、負數、成本 0）不寫入', () => {
+  const { Portfolio } = load({});
+  Portfolio.add('2330', 0, 100); Portfolio.add('2330', -1000, 100); Portfolio.add('2330', 1000, 0);
+  assert.strictEqual(Portfolio.getAll().length, 0);
+});
+t('remove 只移除指定代號', () => {
+  const { Portfolio } = load({});
+  Portfolio.add('2330', 1000, 100); Portfolio.add('0050', 1000, 150);
+  Portfolio.remove('2330');
+  // vm 沙箱的陣列來自另一個 realm，先轉為本 realm 的純資料再比較（PR-14）
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(Portfolio.getAll().map(h => h.sym))), ['0050']);
+});
+
+const fail = results.filter(r => r[0] === 'FAIL');
+results.forEach(r => console.log(r[0], r[1]));
+console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
+process.exitCode = Math.max(process.exitCode || 0, (fail.length ? 1 : 0) ? 1 : 0);
+})();
+
+// ═══ 原檔：test_screener_cols.js ═══
+(function () {
+// Screener 欄位勾選器：從頁面抽出邏輯，用假 localStorage/document 驗證（不需要瀏覽器）
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const html = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-screener.html'), 'utf8');
+const core = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'mklab-core.js'), 'utf8');
+const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const s = html.indexOf('// ===== 顯示欄位勾選器 ====='), e = html.indexOf('  let resTable=null;');
+assert(s > 0 && e > s, '找不到欄位勾選器區塊');
+const results = [];
+const t = (n, f) => { try { f(); results.push(['PASS', n]); } catch (x) { results.push(['FAIL', n + '：' + x.message]); } };
+function load(stored) {
+  const store = stored ? { 'mklab.screener.cols.v2': JSON.stringify(stored) } : {};
+  const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } };
+  const api = new Function('localStorage', 'document', html.slice(s, e) +
+    '\nreturn {visibleCols, colPickPreset: (k)=>{colSel = k===\'all\'?COL_ALL.slice():k===\'none\'?[]:COL_DEFAULT.slice();saveColSel();}, COL_ALL, COL_DEFAULT, setSel:(v)=>{colSel=v;saveColSel();}};')(localStorage, {});
+  return { api, store };
+}
+t('預設：代號、名稱固定在前，且含 5D/20D/60D/120D/180D/YTD/1Y 新規範', () => {
+  const v = load().api.visibleCols();
+  assert.deepStrictEqual(v.slice(0, 2), ['sym', 'name']);
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y'].forEach(c => assert(v.includes(c), c));
+  ['chg_1m', 'chg_3m', 'chg_6m', 'chg_1y'].forEach(c => assert(!v.includes(c), c + ' 舊期間不應預設顯示'));
+});
+t('連續配息暫不開放：不在預設、不在可選清單，但欄位定義與資料欄位仍保留', () => {
+  const { api } = load();
+  assert(!api.visibleCols().includes('div_streak') && !api.COL_ALL.includes('div_streak'));
+  assert(core.includes('div_streak: {') && html.includes('div_streak_years:s.div_streak_years'));
+  assert(html.includes('const OPEN_DIV_STREAK = false;'));
+});
+t('2 年漲跌幅預寫但暫不開放：不在預設與可選清單，欄位定義、資料欄位與開關都在', () => {
+  const { api } = load();
+  assert(!api.visibleCols().includes('chg_2y') && !api.COL_ALL.includes('chg_2y'));
+  assert(core.includes('chg_2y: {') && html.includes('chg_2y:s.chg_2y') && html.includes('const OPEN_CHG_2Y = false;'));
+});
+t('舊的 localStorage 即使含 div_streak 也會被濾掉（不會誤開）', () => {
+  assert(!load(['price', 'div_streak']).api.visibleCols().includes('div_streak'));
+});
+t('勾選結果會存到 localStorage 並可還原；順序依固定欄序，不受勾選順序影響', () => {
+  const { api, store } = load();
+  api.setSel(['roe', 'price']);
+  assert.deepStrictEqual(api.visibleCols(), ['sym', 'name', 'price', 'roe']);
+  assert.deepStrictEqual(JSON.parse(store['mklab.screener.cols.v2']), ['roe', 'price']);
+  assert.deepStrictEqual(load(JSON.parse(store['mklab.screener.cols.v2'])).api.visibleCols(), ['sym', 'name', 'price', 'roe']);
+});
+t('全不選只剩代號、名稱；全選涵蓋所有可選欄位', () => {
+  const { api } = load();
+  api.colPickPreset('none'); assert.deepStrictEqual(api.visibleCols(), ['sym', 'name']);
+  api.colPickPreset('all'); assert.strictEqual(api.visibleCols().length, api.COL_ALL.length + 2);
+});
+t('所有可選欄位都在 COLUMNS 登錄（否則 DataTable 會拋錯）', () => {
+  const api = load().api;
+  api.COL_ALL.forEach(id => assert(new RegExp('\\n\\s+' + id + '\\s*:\\s*\\{').test(core), id + ' 未登錄'));
+});
+// ── Phase 4（Ivan）：前端欄位切換一致性（industry 交易日欄／美股 YTD／compare.html w1 保護）──
+const industry = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-industry.html'), 'utf8');
+const screener = html;
+const us = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-us.html'), 'utf8');
+const compare = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-compare.html'), 'utf8');
+
+// PR-14：直接讀取 COLUMNS 登錄表（取代正規表示式比對原始碼）
+const { COLUMNS } = require('./_js').loadScript('assets/js/mklab-core.js').exports;
+
+t('COLUMNS 登錄 chg_120d（120D 交易日欄，label 一致）', () => {
+  assert(COLUMNS.chg_120d, 'COLUMNS 缺 chg_120d');
+  assert.strictEqual(COLUMNS.chg_120d.label, '120D', 'chg_120d label 必須為 120D');
+});
+
+t('COLUMNS 登錄 chg_ytd（美股 YTD，label 與全站統一）', () => {
+  assert(COLUMNS.chg_ytd, 'COLUMNS 缺 chg_ytd');
+  assert.strictEqual(COLUMNS.chg_ytd.label, 'YTD', 'chg_ytd label 必須為 YTD');
+});
+t('industry 成分股表含 chg_120d（5D/20D/60D/120D/180D 完整交易日家族）', () => {
+  const m = industry.match(/cols:\s*\['sym',\s*'name',[^\]]*\]/);
+  assert(m, '找不到成分股表 cols');
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d'].forEach(c => assert(m[0].includes("'" + c + "'"), c));
+});
+
+t('industry 產業主表與熱力圖切換交易日欄位（不再顯示 w1/m1/m3/m6/y1 舊欄）', () => {
+  const perf = industry.match(/perfTable = MKLAB\.DataTable\('indPerfTable',\s*\{[^}]*cols:\s*\[[^\]]*\]/);
+  assert(perf, '找不到 perfTable');
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d'].forEach(c => assert(perf[0].includes("'" + c + "'"), c));
+  assert(perf[0].includes("'chg1y'"), 'chg1y（顯示 1Y，key 映射 chg_1y）');
+  ['w1', 'm1', 'm3', 'm6', 'y1'].forEach(c => assert(!perf[0].includes("'" + c + "'"), '舊欄 ' + c + ' 仍在 perfTable'));
+  const heat = industry.match(/const HEAT_COLS\s*=\s*\[[^\]]*\]/);
+  assert(heat, '找不到 HEAT_COLS');
+  assert(heat[0].includes("chg_120d") && heat[0].includes("chg_180d"), 'HEAT_COLS 未含交易日欄');
+  assert(!heat[0].includes("key: 'w1'"), 'HEAT_COLS 仍有 w1');
+});
+
+t('industry 資料映射帶交易日欄位（data map 來源為 industry.json 同名欄）', () => {
+  const map = industry.match(/data = d\.industry\.map\(\(x, i\) => \(\{[\s\S]*?\}\)\);/);
+  assert(map, '找不到 data map');
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'chg_1y'].forEach(c => assert(map[0].includes(c + ': x.' + c), c));
+  assert(!/\bw1: x\.w1\b/.test(map[0]), 'map 仍取 w1（應已切換）');
+});
+
+t('美股股票表含 YTD（chg_ytd）——顯示名與全站統一', () => {
+  const m = us.match(/usStockTable',\s*\{[^}]*cols:\s*\[[^\]]*\]/);
+  assert(m, '找不到 usStockTable');
+  assert(m[0].includes("'chg_ytd'"), '美股表缺 chg_ytd');
+  assert(us.includes('chg_ytd: r.chg_ytd ?? null'), 'row 映射缺 chg_ytd');
+});
+
+t('美股 ETF 表不加 chg_ytd（us-etfs.json 無此欄，顯示全空無意義）', () => {
+  const m = us.match(/usEtfTable',\s*\{[^}]*cols:\s*\[[^\]]*\]/);
+  assert(m, '找不到 usEtfTable');
+  assert(!m[0].includes("'chg_ytd'"), 'ETF 表不應有 chg_ytd');
+});
+
+t('compare.html 的 w1（ETF 持股變動欄）完全未受影響', () => {
+  // compare.html 的 w1 是持股比較的「期初權重」（h1[c].w → w1），與漲跌幅無關
+  assert(compare.includes('w1: h1[c].w, w2: h2[c].w'), 'compare.html w1 語意（期初持股權重）');
+  assert(compare.includes('x.w1.toFixed(2)'), 'compare.html w1 顯示（權重對比）');
+  // 本次前端欄位切換不得觸碰 compare.html
+  assert(!compare.includes('chg_120d'), 'compare.html 不應被加入交易日漲跌欄');
+});
+
+t('漲跌家族口徑註解無「日曆天」過時說明殘留（1Y/3Y=250/750 交易日）', () => {
+  // Phase 2 起 1Y/3Y 已切交易日口徑——頁面/COLUMNS 註解不得再寫「1Y/3Y 為日曆天」
+  for (const [name, src] of [['industry.html', industry], ['mklab-core.js', core]]) {
+    assert(!/1Y\/3Y[^\n]*日曆天/.test(src), name + ' 殘留「1Y/3Y 為日曆天」過時註解');
+    assert(!/1Y\s*=\s*365/.test(src), name + ' 殘留「1Y=365」過時說明');
+  }
+  assert(/1Y=250、3Y=750/.test(core), 'COLUMNS 註解應含「1Y=250、3Y=750」交易日說明');
+  assert(/1Y=250、3Y=750 筆有效收盤/.test(industry), 'industry 註解應含「1Y=250、3Y=750 筆有效收盤」');
+});
+
+t('Screener rows map all seven unified periods from stocks.json', () => {
+  ['chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg_1y'].forEach(c => assert(screener.includes(c + ':s.' + c), c));
+  assert(screener.includes("const COL_KEY = 'mklab.screener.cols.v2';"), 'Screener 欄位偏好版本需升級，讓舊使用者套用新預設');
+});
+
+t('首頁個股、ETF 三張表統一使用七個期間欄位', () => {
+  const expected = ['chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg1y'];
+  const tables = ['dailyPicks','cap10','etf10'].map(id => {
+    const start = index.indexOf("MKLAB.DataTable('" + id + "'");
+    assert(start >= 0, '找不到首頁表格 ' + id);
+    const colsStart = index.indexOf('cols: [', start);
+    const colsEnd = index.indexOf(']', colsStart);
+    assert(colsStart > start && colsEnd > colsStart, '找不到首頁表格欄位 ' + id);
+    return index.slice(colsStart, colsEnd + 1);
+  });
+  tables.forEach((cols, i) => expected.forEach(c => assert(cols.includes("'" + c + "'"), '首頁表格 ' + i + ' 缺 ' + c)));
+  assert(index.includes('ytd: live.ytd') && index.includes('chg_180d: live.chg_180d'), '首頁 ETF live row map 缺少期間欄位');
+});
+
+const fail = results.filter(r => r[0] === 'FAIL');
+results.forEach(r => console.log(r[0], r[1]));
+console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
+process.exitCode = Math.max(process.exitCode || 0, (fail.length ? 1 : 0) ? 1 : 0);
+})();
+
+// ═══ 原檔：test_screener_dcf.js ═══
+(function () {
+// Screener「DCF 估值」分頁邏輯的煙霧測試（假 DOM＋假資料，不連網）：node tests/test_screener_dcf.js
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const root = path.join(__dirname, '..');
+
+// ---- 假 DOM（只實作本頁用到的 API） ----
+class El {
+  constructor(tag, id) {
+    this.tagName = tag; this.id = id || ''; this.value = ''; this._t = '';
+    this.children = []; this.className = ''; this.title = ''; this.style = {
+      setProperty(k, v) { this[k] = v; },
+    };
+    this.dataset = {};
+    this.classList = {
+      _s: new Set(),
+      add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); },
+      toggle(c, on) { if (on) this._s.add(c); else this._s.delete(c); },
+      contains(c) { return this._s.has(c); },
+    };
+  }
+  set textContent(v) { this._t = String(v); if (v === '') this.children = []; }
+  get textContent() { return this._t; }
+  get childNodes() { return this.children; }
+  appendChild(c) { this.children.push(c); return c; }
+  addEventListener() {}
+  setAttribute(k, v) { this[k] = v; }
+  closest() { return null; }
+  querySelector() { return null; }
+}
+const els = {};
+const document = {
+  getElementById(id) { return els[id] || (els[id] = new El('div', id)); },
+  createElement(tag) { return new El(tag); },
+  createElementNS(ns, tag) { return new El(tag); },
+  createTextNode(t) { return { textContent: t }; },
+  querySelectorAll() { return []; },
+};
+
+// ---- 假資料 ----
+const fixtures = {
+  'stocks': { stocks: [
+    { sym: '2330', name: '台積電', security_type: 'stock', price: 2100, pe: 21.29, pb: 7.78, eps: 98.66, div: 0.67, ind: '半導體業', shares: 25932370067, source: 'TWSE' },
+    { sym: '2454', name: '聯發科', security_type: 'stock', price: 1500, pe: 20, pb: 5, eps: 75, div: 2.7, ind: '半導體業', shares: 1588000000, source: 'TWSE' },
+    { sym: '2317', name: '鴻海', security_type: 'stock', price: 200, pe: 15, pb: 2, eps: 13.3, div: 3, ind: '其他電子業', shares: 13000000000, source: 'TWSE' },
+    { sym: '1101', name: '台泥', security_type: 'stock', price: 40, pe: null, pb: 1.2, eps: -0.5, div: 3.75, ind: '水泥工業', shares: 5000000000, source: 'TWSE' },
+    { sym: '0050', name: '元大台灣50', security_type: 'etf', price: 60, pe: null, pb: null, eps: null, ind: null, source: 'TWSE' },
+  ] },
+  // 真實結構：美股資料只有市值(market_cap)與 EPS，沒有 shares/fcf/debt/cash
+  'us/us-stocks': { stocks: [
+    { sym: 'AAPL', name: 'Apple', price: 342.56, pe: 38.1, pb: 44.4, eps: 8.98, div: 0.32, industry: 'Consumer Electronics', sector: 'Technology', market_cap: 4978144444416 },
+    { sym: 'MSFT', name: 'Microsoft', price: 523.88, pe: 27.3, pb: 8.3, eps: 19.16, div: 0.75, industry: 'Software', sector: 'Technology', market_cap: 3890000000000 },
+    { sym: 'NVDA', name: 'NVIDIA', price: 166.19, pe: 21, pb: 17, eps: 7.91, div: 0.02, industry: 'Semiconductors', sector: 'Technology', market_cap: 4058000000000 },
+  ] },
+};
+
+// ---- 假 MKLAB ----
+const tables = {};
+const exportCalls = [], registered = {};
+const MKLAB = {
+  data: { json: (name) => Promise.resolve(fixtures[name]) },
+  DataTable(id, opts) { tables[id] = { id, cols: opts.cols, rows: opts.rows, page: 1, render() {}, setRows(r) { this.rows = r; this.page = 1; } }; return tables[id]; },
+  exportCSV(rows, cols, opts) { exportCalls.push({ rows, cols, opts }); },
+  registerExport(label, fn) { registered[label] = fn; },
+};
+
+// ---- 載入被測模組 ----
+const valSrc = fs.readFileSync(path.join(root, 'assets/js/valuation.js'), 'utf8');
+const dcfSrc = fs.readFileSync(path.join(root, 'assets/js/screener-dcf.js'), 'utf8');
+const store = {};
+const win = { MKLAB, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
+const V = (new Function('window', 'globalThis', valSrc + '\nreturn window.MKLAB_VAL;'))(win, {});
+win.MKLAB_VAL = V;
+new Function('window', 'document', 'MKLAB', dcfSrc)(win, document, MKLAB);
+const DCF = win.MKLAB_DCF;
+assert.ok(DCF, 'MKLAB_DCF 未載入');
+
+const tick = () => new Promise(r => setTimeout(r, 0));
+const el = id => document.getElementById(id);
+let pass = 0, fail = 0;
+async function t(name, fn) {
+  try { await fn(); pass++; console.log('PASS  ' + name); }
+  catch (e) { fail++; console.log('FAIL  ' + name + '\n      ' + e.message); }
+}
+const find = (node, cls) => node.children.find(c => c.className === cls);
+
+(async () => {
+  el('dvYield').value = '5';
+  el('dvG').value = '8'; el('dvGT').value = '2'; el('dvWacc').value = '9';
+
+  await t('啟動後估值表只含台股一般股（4 檔，ETF 排除），並計算出參考價', async () => {
+    DCF.activate(); await tick(); await tick();
+    assert.ok(tables.dvTable, '表格未建立');
+    assert.strictEqual(tables.dvTable.rows.length, 4);
+    const r = tables.dvTable.rows.find(x => x.sym === '2330');
+    assert.ok(r.val_ref > 0 && isFinite(r.val_ref));
+    assert.ok(/符合 4 \/ 4/.test(el('dvCount').textContent), el('dvCount').textContent);
+  });
+
+  await t('估值表：EPS 為負的 1101 不產生 Graham 與 PE 合理價', async () => {
+    const r = tables.dvTable.rows.find(x => x.sym === '1101');
+    assert.strictEqual(r.val_graham, null);
+    assert.strictEqual(r.val_pe, null);
+  });
+
+  await t('選取台股：股數（百萬）與股價帶入；現金流留空並提示手動輸入', async () => {
+    DCF.selectStock('2330'); await tick();
+    assert.ok(Math.abs(parseFloat(el('dvShares').value) - 25932.370067) < 0.01);
+    assert.strictEqual(el('dvPrice').value, '2100');
+    assert.strictEqual(el('dvFcf').value, '');
+    assert.ok(/自行估算.*輸入/.test(el('dvFcfHint').textContent));
+  });
+
+  await t('個股細節：五種方法長條圖（4 種合理價 + 綜合參考價）', async () => {
+    const bars = el('dvBars');
+    assert.strictEqual(bars.children.length, 5);
+    assert.ok(/綜合參考價/.test(bars.children[4].children[0].textContent));
+  });
+
+  await t('DCF 試算：輸入現金流後顯示每股價值、EV 組成、5 年長條圖、敏感度表', async () => {
+    el('dvNetDebt').value = '0';
+    el('dvFcf').value = '1500000';
+    DCF.calc();
+    const res = el('dvResult');
+    const flat = (n) => [n].concat(...(n.children || []).map(flat));
+    const all = flat(res);
+    assert.ok(all.some(c => c.className === 'dv-big'), '缺少每股價值');
+    assert.ok(all.some(c => c.className === 'dv-stack'), '缺少企業價值組成條');
+    const chart = el('dvChart');
+    assert.ok(chart.children.some(c => c.tagName === 'svg'), '缺少長條圖');
+    const svg = chart.children.find(c => c.tagName === 'svg');
+    assert.strictEqual(svg.children.filter(c => c.tagName === 'text' && /第 \d 年/.test(c.textContent)).length, 5, '應有 5 個年度標籤');
+    const table = el('dvSens').children.find(c => c.tagName === 'table');
+    assert.strictEqual(table.children.length, 6, '表頭 + 5 列 WACC');
+  });
+
+  await t('DCF 試算：極端假設（折現率 30%、永續 29%）會顯示提醒', async () => {
+    el('dvNetDebt').value = '0';
+    el('dvWacc').value = '30'; el('dvGT').value = '29';
+    DCF.calc();
+    const warn = el('dvWarn');
+    assert.ok(warn.children.length >= 1, '應有提醒');
+    el('dvWacc').value = '9'; el('dvGT').value = '2';
+    DCF.calc();
+    assert.strictEqual(el('dvWarn').children.length, 0, '合理假設不應有提醒');
+  });
+
+  await t('折現率 ≤ 永續成長率：顯示原因而不輸出數字', async () => {
+    el('dvWacc').value = '2'; el('dvGT').value = '3';
+    DCF.calc();
+    assert.ok(/無法計算/.test(el('dvResult').children.find(c => c.className === 'dv-hint is-error').textContent));
+    el('dvWacc').value = '9'; el('dvGT').value = '2';
+  });
+
+  await t('參考價上漲篩選：≥ 0 只留正值；清空後恢復', async () => {
+    el('dvMinUpside').value = '0';
+    DCF.applyVal();
+    const rows = tables.dvTable.rows;
+    assert.ok(rows.every(r => r.val_upside != null && r.val_upside >= 0));
+    assert.ok(/參考價上漲 ≥ 0%/.test(el('dvCount').textContent));
+    el('dvMinUpside').value = '';
+    DCF.applyVal();
+    assert.strictEqual(tables.dvTable.rows.length, 4);
+  });
+
+  await t('參數記憶：只記假設參數，不記個股資料', async () => {
+    el('dvG').value = '12';
+    DCF.calc();
+    const saved = JSON.parse(store['mklab.screener.dcf.params']);
+    assert.strictEqual(saved.g, 12);
+    assert.ok(!('fcf' in saved) && !('shares' in saved));
+  });
+
+  await t('切換市場不覆蓋使用者的假設參數', async () => {
+    el('dvG').value = '12';
+    DCF.setMarket('us', {}); await tick(); await tick();
+    assert.strictEqual(el('dvG').value, '12');
+    assert.strictEqual(JSON.parse(store['mklab.screener.dcf.params']).g, 12);
+    DCF.setMarket('tw', {}); await tick(); await tick();
+  });
+
+  await t('恢復預設參數會回到預設值並寫入記憶', async () => {
+    el('dvG').value = '20';
+    DCF.resetCalc();
+    assert.strictEqual(el('dvG').value, '8');
+    assert.strictEqual(JSON.parse(store['mklab.screener.dcf.params']).g, 8);
+  });
+
+  await t('美股：切換後 3 檔；NVDA 缺 FCF 提示自行輸入', async () => {
+    DCF.setMarket('us', {}); await tick(); await tick();
+    assert.strictEqual(tables.dvTable.rows.length, 3);
+    DCF.selectStock('NVDA'); await tick();
+    assert.strictEqual(el('dvFcf').value, '');
+    assert.ok(/缺少自由現金流/.test(el('dvFcfHint').textContent));
+  });
+
+  await t('美股：shares 由市值/股價回推；FCF/淨負債留空由使用者輸入', async () => {
+    DCF.selectStock('AAPL'); await tick();
+    // shares = market_cap / price / 1e6 = 4978144444416 / 342.56 / 1e6 ≈ 14533.0 百萬股
+    assert.ok(Math.abs(parseFloat(el('dvShares').value) - 14533.0) < 1, el('dvShares').value);
+    assert.strictEqual(el('dvFcf').value, '');
+    assert.ok(/缺少自由現金流/.test(el('dvFcfHint').textContent));
+    assert.strictEqual(el('dvNetDebt').value, '');
+  });
+
+  await t('美股：選單(datalist)載入美股股票清單', async () => {
+    const dl = el('dvList');
+    const syms = dl.children.map(o => o.value);
+    assert.deepStrictEqual(syms, ['AAPL', 'MSFT', 'NVDA'], JSON.stringify(syms));
+  });
+
+  await t('切換市場：單位與說明文字隨市場改變', async () => {
+    DCF.setMarket('us', {}); await tick(); await tick();
+    assert.strictEqual(el('dvFcfCur').textContent, 'US$');
+    assert.strictEqual(el('dvNetDebtCur').textContent, 'US$');
+    assert.ok(/美股/.test(el('dvIntro').textContent), el('dvIntro').textContent);
+    DCF.setMarket('tw', {}); await tick(); await tick();
+    assert.strictEqual(el('dvFcfCur').textContent, 'NT$');
+    assert.ok(/台股/.test(el('dvIntro').textContent), el('dvIntro').textContent);
+  });
+
+  await t('匯出：估值表 CSV 註冊到設定抽屜，並輸出目前篩選結果', async () => {
+    DCF.setMarket('us', {}); await tick(); await tick();
+    assert.ok(registered['匯出 DCF 估值表 CSV（目前分頁）'], '未註冊匯出');
+    DCF.applyVal();
+    exportCalls.length = 0;
+    registered['匯出 DCF 估值表 CSV（目前分頁）']();
+    assert.strictEqual(exportCalls.length, 1);
+    assert.strictEqual(exportCalls[0].rows.length, 3);
+    assert.ok(exportCalls[0].cols.includes('val_ref') && exportCalls[0].cols.includes('val_note'));
+    assert.ok(/^mklab-dcf-valuation-/.test(exportCalls[0].opts.filename));
+  });
+
+  await t('翻頁：精簡翻頁顯示「第 x / y 頁」，上一頁／下一頁依頁數停用', async () => {
+    DCF.setMarket('tw', {}); await tick(); await tick();
+    const pager = el('dvPager');
+    assert.ok(/第 1 \/ 1 頁/.test(pager.children[1].textContent), pager.children[1].textContent);
+    assert.ok(pager.children.length === 3, '應只有上一頁、頁次、下一頁三個元素');
+    assert.strictEqual(pager.children[0].disabled, true);
+  });
+
+  await t('找不到代號時在標題顯示提示', async () => {
+    DCF.selectStock('XXXX');
+    assert.ok(/找不到/.test(el('dvName').textContent));
+  });
+
+  console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+  if (fail) process.exitCode = Math.max(process.exitCode || 0, (1) ? 1 : 0);
+})();
+})();
+
+// ═══ 原檔：test_data_client_cache.js ═══
+(function () {
+// P0 效率修正迴歸測試：node tests/test_data_client_cache.js
+//
+// 鎖住 assets/js/data-client.js 的兩件事，避免下一次 ZIP 覆蓋時被改回去：
+//   ① 進行中的請求要共用同一個 Promise（同一頁不可對同一個檔重複抓）
+//   ② fetch 必須用 cache:'no-cache'（不可用 'no-store' 關掉瀏覽器快取）
+//
+// 做法：把 data-client.js 的原始碼用 new Function 載進沙箱，注入假的 window 與 fetch，
+// 直接觀察 fetch 被呼叫幾次、帶了什麼參數。不改動任何頁面。
+const fs = require('fs'), path = require('path'), assert = require('assert');
+
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'data-client.js'), 'utf8');
+
+/** 建立沙箱：回傳 { win, calls, setFetch } — calls 記錄每次 fetch 的 url 與 options */
+function makeEnv(handler) {
+  const calls = [];
+  const win = {};
+  let current = handler;
+  const fetchStub = function (url, opts) {
+    calls.push({ url, opts });
+    return current(url, opts);
+  };
+  // jsData 內部用 new Function(text) 執行動態載入的 .js，那個函式活在「真正的全域」裡，
+  // 看不到這裡的參數 window → 測試時要把假 window 掛上全域，否則掛全域的斷言會失敗。
+  globalThis.window = win;
+  new Function('window', 'fetch', 'console', SRC)(
+    win, fetchStub, { warn() {}, log() {}, error() {} }
+  );
+  return {
+    win, calls,
+    setFetch(fn) { current = fn; },
+  };
+}
+
+/** 標準的成功回應（body 可自訂） */
+function ok(body) {
+  return Promise.resolve({
+    ok: true, status: 200,
+    text: () => Promise.resolve(typeof body === 'string' ? body : JSON.stringify(body)),
+  });
+}
+
+const results = [];
+async function t(name, fn) {
+  try { await fn(); results.push(['PASS', name]); }
+  catch (e) { results.push(['FAIL', name + ' :: ' + (e && e.message ? e.message : e)]); }
+}
+
+(async () => {
+
+  await t('併發呼叫同一個檔：只發出 1 次請求（原本會抓 3 次）', async () => {
+    let release;
+    const gate = new Promise(r => { release = r; });
+    const env = makeEnv(() => gate.then(() => ok({ meta: {}, stocks: [] })));
+    const p1 = env.win.MKLAB.data.json('stocks');
+    const p2 = env.win.MKLAB.data.json('stocks');
+    const p3 = env.win.MKLAB.data.stocks();
+    assert.strictEqual(env.calls.length, 1, `在回應前就發了 ${env.calls.length} 次請求`);
+    release();
+    await Promise.all([p1, p2, p3]);
+    assert.strictEqual(env.calls.length, 1, `總共發了 ${env.calls.length} 次請求`);
+  });
+
+  await t('併發呼叫拿到同一份資料（不是各拿到一份拷貝）', async () => {
+    const env = makeEnv(() => ok({ meta: { as_of: '2026-11-06' }, stocks: [{ sym: '2330' }] }));
+    const [a, b] = await Promise.all([env.win.MKLAB.data.json('stocks'), env.win.MKLAB.data.json('stocks')]);
+    assert.strictEqual(a, b, '兩次呼叫不是同一個物件');
+    assert.strictEqual(a.meta.as_of, '2026-11-06');
+  });
+
+  await t('fetch 必須用 cache:"no-cache"，不可用 "no-store"（關掉瀏覽器快取）', async () => {
+    const env = makeEnv(() => ok({}));
+    await env.win.MKLAB.data.json('indices');
+    assert.strictEqual(env.calls.length, 1);
+    const opts = env.calls[0].opts || {};
+    assert.strictEqual(opts.cache, 'no-cache', `cache 目前是 ${JSON.stringify(opts.cache)}`);
+    assert.notStrictEqual(opts.cache, 'no-store', 'no-store 會讓每次換頁都重下整個檔');
+  });
+
+  await t('路徑要用相對的 data/ 前綴（配合 <base href>，不可變絕對路徑）', async () => {
+    const env = makeEnv(() => ok({}));
+    await env.win.MKLAB.data.json('stocks');
+    assert.strictEqual(env.calls[0].url, 'data/stocks.json', `實際 url=${env.calls[0].url}`);
+    await env.win.MKLAB.data.json('history/20261106');
+    assert.strictEqual(env.calls[1].url, 'data/history/20261106.json');
+  });
+
+  await t('已快取後再呼叫：不再發出請求', async () => {
+    const env = makeEnv(() => ok({ meta: {}, stocks: [] }));
+    await env.win.MKLAB.data.json('stocks');
+    await env.win.MKLAB.data.json('stocks');
+    await env.win.MKLAB.data.stocks();
+    assert.strictEqual(env.calls.length, 1, `重複呼叫後累計 ${env.calls.length} 次請求`);
+  });
+
+  await t('失敗後 _inflight 要被清掉：隔一次呼叫要能重試成功（不可永久卡住）', async () => {
+    let n = 0;
+    const env = makeEnv(() => {
+      n++;
+      if (n === 1) return Promise.resolve({ ok: false, status: 500, text: () => Promise.resolve('') });
+      return ok({ meta: {}, stocks: [{ sym: '2330' }] });
+    });
+    const d = await env.win.MKLAB.data.json('stocks');   // 內建重試會自己救回來
+    assert.strictEqual(d.stocks.length, 1);
+    assert.ok(env.calls.length >= 2, `重試沒有發生（只有 ${env.calls.length} 次請求）`);
+    // 重試成功後應已進快取
+    const before = env.calls.length;
+    await env.win.MKLAB.data.json('stocks');
+    assert.strictEqual(env.calls.length, before, '重試成功後沒有進快取');
+  });
+
+  await t('clearCache 之後會重新抓（除錯用行為不可壞掉）', async () => {
+    const env = makeEnv(() => ok({ meta: {}, stocks: [{ sym: '2330' }] }));
+    await env.win.MKLAB.data.json('stocks');
+    env.win.MKLAB.data.clearCache();
+    await env.win.MKLAB.data.json('stocks');
+    assert.strictEqual(env.calls.length, 2, `clearCache 後只發了 ${env.calls.length} 次請求`);
+  });
+
+  await t('stocks.json 必須「原樣通過」：前端不得改寫 roe / roa / eps', async () => {
+    // 這條是防止有人把 data-client.js 裡那段已移除的死碼（曾寫 if (name === 'stocks')）
+    // 「修好」成 if (name === 'stocks.json') 而重新啟用——那會改掉 66 檔的 roa。
+    // 財報欄位的官方值優先規則由管線擁有（import_official_fundamentals.py），前端只負責呈現。
+    const rows0 = [
+      { sym: '2330', roe: 31.7, roa: 20.1, eps: 40.0, roe_off: 39.77, roa_off: 27.3, eps_off: 98.66 },
+      { sym: '6789', roe: 12.0, roa: 5.5, eps: 3.2, roe_off: 12.0, roa_off: 7.1, eps_off: 3.2 },
+      { sym: '2882', roe: 11.54, roa: 0.75, eps: null, roe_off: null, roa_off: null, eps_off: null },
+    ];
+    const env = makeEnv(() => ok({ meta: {}, stocks: JSON.parse(JSON.stringify(rows0)) }));
+    const rows = await env.win.MKLAB.data.stocks();
+    assert.strictEqual(rows[0].roe, 31.7, '前端不可把 roe 換成 roe_off（管線已決定要顯示哪個）');
+    assert.strictEqual(rows[1].roa, 5.5, '前端不可把 roa 換成 roa_off（實測有 66 檔兩者不同）');
+    assert.strictEqual(rows[0].eps, 40.0, '前端不可改寫 eps');
+    assert.strictEqual(rows[2].roe, 11.54, '前端不可清掉 roe');
+    assert.deepStrictEqual(rows, rows0, 'stocks 陣列被前端改寫了');
+  });
+
+  await t('jsData 讀 .js 檔要回原始文字、不當 JSON 解析', async () => {
+    const env = makeEnv(() => ok('window.TWII_KDATA=[1,2,3];'));
+    const s = await env.win.MKLAB.data.jsData('twii_kdata.js', 'TWII_KDATA');
+    assert.strictEqual(env.calls[0].url, 'data/twii_kdata.js', `實際 url=${env.calls[0].url}`);
+    assert.ok(env.win.TWII_KDATA !== undefined, 'jsData 應執行 .js 並掛上全域');
+  });
+
+  await t('historyOn 日期格式錯誤要 reject，不可偷偷發出請求', async () => {
+    const env = makeEnv(() => ok({}));
+    let rejected = false;
+    await env.win.MKLAB.data.historyOn('2026-11-06').catch(() => { rejected = true; });
+    assert.ok(rejected, '格式錯誤沒有 reject');
+    assert.strictEqual(env.calls.length, 0, '格式錯誤仍然發出了請求');
+  });
+
+  const fail = results.filter(r => r[0] === 'FAIL');
+  results.forEach(r => console.log(r[0], r[1]));
+  console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
+  process.exitCode = Math.max(process.exitCode || 0, (fail.length ? 1 : 0) ? 1 : 0);
+
+})();
+})();
+
+// ═══ 原檔：test_valuation.js（PR-13 併入）═══
+(function () {
+// 估值指標與 DCF 測試：node tests/test_valuation.js
+const assert = require('assert');
+const V = require('../assets/js/valuation.js');
+
+let pass = 0, fail = 0;
+function t(name, fn) {
+  try { fn(); pass++; console.log('PASS  ' + name); }
+  catch (e) { fail++; console.log('FAIL  ' + name + '\n      ' + e.message); }
+}
+const close = (a, b, eps) => assert.ok(Math.abs(a - b) <= (eps || 1e-6), `expected ${b}, got ${a}`);
+
+// ---------- 基本統計與工具 ----------
+t('median 奇數／偶數／空值', () => {
+  assert.strictEqual(V.median([3, 1, 2]), 2);
+  assert.strictEqual(V.median([4, 1, 2, 3]), 2.5);
+  assert.strictEqual(V.median([null, undefined, 'x']), null);
+});
+
+t('grahamNumber：√(22.5 × EPS × 每股淨值)；EPS ≤ 0 或 PB ≤ 0 為 null', () => {
+  close(V.grahamNumber(4, 100, 2), Math.sqrt(4500));
+  assert.strictEqual(V.grahamNumber(0, 100, 2), null);
+  assert.strictEqual(V.grahamNumber(4, 100, 0), null);
+});
+
+t('industryMedian：範圍外的值不計入；樣本不足時該產業為 null', () => {
+  const rows = [
+    { ind: 'A', pe: 10 }, { ind: 'A', pe: 20 }, { ind: 'A', pe: 30 },
+    { ind: 'B', pe: 50 },
+    { ind: 'C', pe: 999 },
+  ];
+  const m = V.industryMedian(rows, 'ind', 'pe', [0, 100], 3);
+  assert.strictEqual(m.byGroup.A, 20);
+  assert.strictEqual(m.byGroup.B, null);
+  assert.strictEqual(m.overall, 25);
+});
+
+// ---------- 估值指標：防止誇大 ----------
+const medians = {
+  pe: { byGroup: { A: 15 }, overall: 14 },
+  pb: { byGroup: { A: 2 }, overall: 1.5 },
+};
+
+t('valuationRow：EPS 由股價 ÷ 報告 PE 推算（與股價同時點），不採用獨立 EPS 欄位', () => {
+  // 股價 100、PE 20 → EPS 5；PE 合理價 = 5 × 15 = 75
+  const r = V.valuationRow({ price: 100, pe: 20, pb: 2.5, divPct: 4, group: 'A' }, medians, { targetYieldPct: 5 });
+  close(r.pe, 75);
+  // PB 2.5 → 每股淨值 40；PB 合理價 = 40 × 2 = 80
+  close(r.pb, 80);
+  // 殖利率 4% ÷ 目標 5% → 股價 × 0.8 = 80
+  close(r.yield, 80);
+  close(r.graham, Math.sqrt(22.5 * 5 * 40));
+  assert.strictEqual(r.methods, 4);
+  // 候選值 Graham 67.08、PE 75、PB 80、殖利率 80 → 中位數 (75+80)/2
+  close(r.ref, 77.5);
+});
+
+t('valuationRow：PE 低於 5（疑似一次性獲利）不計入 PE 與 Graham', () => {
+  const r = V.valuationRow({ price: 100, pe: 3, pb: 2.5, divPct: null, group: 'A' }, medians);
+  assert.strictEqual(r.pe, null);
+  assert.strictEqual(r.graham, null);
+  assert.ok(r.methods <= 2);
+});
+
+t('valuationRow：PB 低於 0.3（資產減損或資料異常）不計入 PB 與 Graham', () => {
+  const r = V.valuationRow({ price: 100, pe: 15, pb: 0.1, divPct: null, group: 'A' }, medians);
+  assert.strictEqual(r.pb, null);
+  assert.strictEqual(r.graham, null);
+});
+
+t('valuationRow：殖利率只用報告殖利率（百分比），不再以單次現金股利放大', () => {
+  const r = V.valuationRow({ price: 50, pe: 15, pb: 2, divPct: 40, group: 'A' }, medians);
+  assert.strictEqual(r.yield, null);   // 40% 超出 0.5–15% 範圍
+});
+
+t('valuationRow：可用方法少於 2 個時不給綜合參考價', () => {
+  const r = V.valuationRow({ price: 100, pe: null, pb: null, divPct: null, group: 'A' }, medians);
+  assert.strictEqual(r.ref, null);
+  assert.strictEqual(r.upside, null);
+});
+
+t('valuationRow：離譜的合理價（超過股價 5 倍）不計入綜合參考價', () => {
+  // PE 合理價 = (100÷5)×15 = 300 = 股價 3 倍（保留）；PB 合理價若超過 5 倍則排除
+  const med = { pe: { byGroup: { A: 60 }, overall: 60 }, pb: { byGroup: { A: 10 }, overall: 10 } };
+  const r = V.valuationRow({ price: 100, pe: 5, pb: 0.5, divPct: 3, group: 'A' }, med);
+  assert.ok(r.ref === null || r.ref <= 500, 'ref must stay within 5x of price');
+  if (r.pb !== null) assert.ok(r.pb > 500, 'PB 合理價應超過 5 倍而被排除（測試前提）');
+});
+
+t('referenceValue：只取股價 0.2–5 倍之間的候選值之中位數', () => {
+  close(V.referenceValue(100, [50, 120, 900, 80]), 80);   // 900 被排除 → [50,80,120] 中位數 80
+  assert.strictEqual(V.referenceValue(100, [900, 800]), null);
+});
+
+// ---------- DCF：5 年 ----------
+t('dcf 封閉解：FCF 固定（g=0）、永續 0%、WACC 10%', () => {
+  // 每年 100，共 5 年：PV = 100 × 年金係數(10%,5) = 379.0787
+  // TV = 100 × 1 ÷ 10% = 1000，PV(TV) = 1000 ÷ 1.1^5 = 620.9213
+  // EV = 1000；股數 100 → 每股 10
+  const r = V.dcf({ fcf0: 100, g: 0, gT: 0, wacc: 10, shares: 100, netDebt: 0 });
+  assert.ok(r.ok);
+  close(r.pvFcf, 379.078676, 1e-3);
+  close(r.pvTv, 620.921323, 1e-3);
+  close(r.ev, 1000, 1e-3);
+  close(r.perShare, 10, 1e-3);
+  assert.strictEqual(r.fcfs.length, 5);
+});
+
+t('dcf：只有 5 年明確預測（不再有 10 年或第二階段成長率）', () => {
+  const r = V.dcf({ fcf0: 100, g: 10, gT: 2, wacc: 9, shares: 100, netDebt: 0 });
+  close(r.fcfs[0].fcf, 110);
+  close(r.fcfs[4].fcf, 100 * Math.pow(1.1, 5), 1e-9);
+  assert.strictEqual(r.fcfs.length, 5);
+});
+
+t('dcf：淨負債從 EV 扣除', () => {
+  const base = { fcf0: 100, g: 0, gT: 0, wacc: 10, shares: 100 };
+  close(V.dcf(Object.assign({}, base, { netDebt: 0 })).perShare - V.dcf(Object.assign({}, base, { netDebt: 500 })).perShare, 5, 1e-9);
+});
+
+t('dcf：WACC ≤ 永續成長率、FCF ≤ 0、股數 ≤ 0、缺參數皆不計算並說明原因', () => {
+  // 提供必要參數以隔離要測試的錯誤原因
+  const baseFull = { fcf0: 100, g: 5, gT: 2, wacc: 9, shares: 100, netDebt: 0 };
+  // WACC ≤ 永續成長率
+  assert.ok(V.dcf(Object.assign({}, baseFull, { gT: 3, wacc: 3 })).reason.indexOf('折現率') >= 0);
+  // FCF ≤ 0
+  assert.ok(V.dcf(Object.assign({}, baseFull, { fcf0: -10 })).reason.indexOf('自由現金流') >= 0);
+  // 股數 ≤ 0
+  assert.strictEqual(V.dcf(Object.assign({}, baseFull, { shares: 0 })).ok, false);
+  // 缺少淨負債
+  assert.ok(V.dcf(Object.assign({}, baseFull, { netDebt: null })).reason.indexOf('缺少淨負債') >= 0);
+  // 缺少股數
+  assert.ok(V.dcf(Object.assign({}, baseFull, { shares: null })).reason.indexOf('缺少參數：shares') >= 0);
+});
+
+t('inputWarnings：極端假設會給提醒（永續成長率、折現率、終值佔比）', () => {
+  const w = V.inputWarnings({ g: 5, gT: 29, wacc: 30 }, { tvShare: 94 });
+  assert.ok(w.some(x => x.indexOf('永續成長率') >= 0));
+  assert.ok(w.some(x => x.indexOf('折現率超過 15%') >= 0));
+  assert.ok(w.some(x => x.indexOf('終值佔') >= 0));
+  assert.strictEqual(V.inputWarnings({ g: 5, gT: 2.5, wacc: 9 }, { tvShare: 60 }).length, 0);
+});
+
+// ---------- 驗證案例：Datafin 截圖（2026-11 公開畫面） ----------
+// 截圖參數：Year1 138,707.04、Year2 148,943.62（百萬美元）；淨負債 16,204；股數約 14,768 百萬股
+// 截圖結果：每股公允價值 $458.31，折現率 30%，終值隱含永續成長約 29%，終值佔 EV 約 94%
+const DF = { fcf0: 138707.04 / 1.0738, g: 7.38, netDebt: 16204, shares: 14768 };
+
+t('驗證：引擎可精確重現 Datafin 每股 $458.31（證明計算公式正確）', () => {
+  const r = V.dcf(Object.assign({}, DF, { wacc: 30, gT: 29 }));
+  close(r.perShare, 458.31, 0.05);
+  close(r.tvShare, 94.4, 0.1);
+  assert.ok(r.warnings.length >= 2, '極端假設應觸發提醒');
+});
+
+t('驗證：同一現金流、合理假設（WACC 9%、永續 2.5%）每股約 $169，遠低於 $458', () => {
+  const r = V.dcf(Object.assign({}, DF, { wacc: 9, gT: 2.5 }));
+  close(r.perShare, 168.71, 0.05);
+  assert.ok(r.perShare < 458.31 * 0.5, 'Datafin 的 +80% 安全邊際完全來自假設');
+});
+
+t('驗證：永續成長率每提高 1 個百分點，每股價值明顯上升（敏感度存在）', () => {
+  const a = V.dcf(Object.assign({}, DF, { wacc: 9, gT: 2.5 })).perShare;
+  const b = V.dcf(Object.assign({}, DF, { wacc: 9, gT: 3.5 })).perShare;
+  assert.ok(b > a * 1.05);
+});
+
+// ---------- 敏感度 ----------
+t('sensitivity：維度正確、中心點與單次計算一致、WACC ≤ gT 為 null', () => {
+  const base = { fcf0: 100, g: 8, gT: 2, wacc: 9, shares: 100, netDebt: 0 };
+  const grid = V.sensitivity(base, [8, 9, 10], [1, 2, 3]);
+  assert.strictEqual(grid.length, 3);
+  assert.strictEqual(grid[0].length, 3);
+  close(grid[1][1], V.dcf(base).perShare, 1e-9);
+  const g2 = V.sensitivity(base, [1, 9], [2, 3]);
+  assert.strictEqual(g2[0][0], null);
+  assert.ok(g2[1][0] !== null);
+});
+
+// ---------- 現金流資料整理 ----------
+t('toMillions / ttmSum / fcfFromCashFlow 基本行為', () => {
+  assert.strictEqual(V.toMillions(259303804, 'thousand'), 259303.804);
+  assert.strictEqual(V.toMillions(null, 'thousand'), null);
+  assert.strictEqual(V.ttmSum([1, 2, 3, 4]), 10);
+  assert.strictEqual(V.ttmSum([1, 2, 3]), null);
+  assert.strictEqual(V.fcfFromCashFlow(100, -30), 70);
+  assert.strictEqual(V.fcfFromCashFlow(100, null), null);
+});
+
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();

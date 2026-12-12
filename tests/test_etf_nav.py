@@ -11,7 +11,19 @@ import types
 try:
     import requests as _requests  # noqa: F401
 except ImportError:
-    sys.modules["requests"] = types.SimpleNamespace(get=None)
+    # stub 必須含 exceptions 命名空間：fetch_etf_nav 以
+    # requests.exceptions.RequestException 判斷重試（ConnectionError 為其子類）
+    class _StubRequestException(Exception):
+        pass
+
+    class _StubConnectionError(_StubRequestException):
+        pass
+
+    sys.modules["requests"] = types.SimpleNamespace(
+        get=None,
+        exceptions=types.SimpleNamespace(
+            RequestException=_StubRequestException,
+            ConnectionError=_StubConnectionError))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
@@ -199,6 +211,59 @@ class TestHistoryProvenance(unittest.TestCase):
                 self.assertIn("+1", written[0])
             finally:
                 nav.HISTORY_DIR = old_dir
+
+
+
+def _mis_response(status=200):
+    """TWSE MIS 重試測試的假回應（自 test_etf_nav_fetch_retry 整併）。"""
+    return types.SimpleNamespace(
+        status_code=status,
+        json=lambda: {"a1": [{"msgArray": [{
+            "a": "0050", "f": "100.5", "e": "100.2",
+            "g": "-0.30", "h": "100.0", "i": "20261208",
+        }]}]},
+    )
+
+
+# --- 以下自 test_etf_nav_fetch_retry.py 整併（MIS 暫時性錯誤重試，2026-12-11 tests 瘦身 PR-1）---
+
+class TestMisRequestRetry(unittest.TestCase):
+    def test_connection_reset_then_success(self):
+        with patch.object(
+            nav.requests, "get",
+            side_effect=[nav.requests.exceptions.ConnectionError("reset"), _mis_response()],
+        ) as get, patch.object(nav.time, "sleep") as sleep:
+            records = nav.fetch_all()
+        self.assertIn("0050", records)
+        self.assertEqual(records["0050"]["nav"], 100.5)
+        self.assertEqual(get.call_count, 2)
+        sleep.assert_called_once_with(2)
+
+    def test_temporary_http_error_then_success(self):
+        with patch.object(nav.requests, "get", side_effect=[_mis_response(503), _mis_response()]) as get, \
+             patch.object(nav.time, "sleep") as sleep:
+            records = nav.fetch_all()
+        self.assertIn("0050", records)
+        self.assertEqual(get.call_count, 2)
+        sleep.assert_called_once_with(2)
+
+    def test_connection_errors_exhaust_retries_without_data(self):
+        with patch.object(
+            nav.requests, "get",
+            side_effect=nav.requests.exceptions.ConnectionError("reset"),
+        ) as get, patch.object(nav.time, "sleep") as sleep:
+            records = nav.fetch_all()
+        self.assertEqual(records, {})
+        self.assertEqual(get.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 4])
+
+    def test_non_retryable_http_error_fails_immediately(self):
+        with patch.object(nav.requests, "get", return_value=_mis_response(403)) as get, \
+             patch.object(nav.time, "sleep") as sleep:
+            records = nav.fetch_all()
+        self.assertEqual(records, {})
+        get.assert_called_once()
+        sleep.assert_not_called()
 
 
 if __name__ == "__main__":

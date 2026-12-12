@@ -1,0 +1,30 @@
+{
+ "etfs": [
+  {
+   "sym": "00635U",
+   "name": "期元大S&P黃金",
+   "market": "TWSE",
+   "listing_date": "2015-04-15",
+   "tracking_index": "標普高盛黃金ER指數 (S&P GSCI Gold Excess Return Index)",
+   "net_assets_100m": null,
+   "avg_value_1m": null,
+   "avg_volume": null,
+   "beneficiaries": null,
+   "issuer": "元大證券投資信託股份有限公司",
+   "ytd_return_pct": null,
+   "official_url": null,
+   "official_url_type": null,
+   "distribution_frequency": null,
+   "distribution_policy_raw": null,
+   "distribution_frequency_source_url": null,
+   "distribution_frequency_asof": null,
+   "management_fee": 1.0,
+   "custody_fee": 0.15,
+   "total_fee": 1.15,
+   "fee_verified": true,
+   "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
+   "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
+   "fee_verified_at": "2026-12-05"
+  }
+ ]
+}

@@ -11,7 +11,8 @@
 - 停牌、無成交、尚未公告、不適用（OUT_OF_SCOPE/NOT_APPLICABLE/NOT_DUE）不得列為真正缺失；
 - 唯讀：不修改任何正式資料；QA Gate／LKG／Freshness Guard 不受影響。
 """
-import json, os, sys, glob, csv, datetime as dt
+import json, os, sys, glob, csv, re, datetime as dt
+from urllib.parse import parse_qsl, urlparse
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -128,13 +129,16 @@ def kline_reconciliation(kstat, missing_total):
             f" ＋ UNTRADED {kstat['UNTRADED']:,}")
 
 
-def untraded_gap_entry(sym, ev_dates, is_suspended):
-    """UNTRADED 候選 gap（治理補強，2026-12-10 PR #100）：一 symbol 一筆、evidence 分級日期明細可追蹤。
+def untraded_gap_entry(sym, ev_dates, is_suspended, official=None):
+    """UNTRADED 候選 gap（治理補強，2026-12-10 PR #100）：evidence 分級日期明細可追蹤。
 
-    verification_status 固定 candidate——close_null／snapshot_absent 兩級證據均待官方月表
-    逐日核實，不得自動升級為 confirmed／resolved；MI_INDEX type=00 語義推論（無成交者不列，
-    2026-11-29 定案）僅為候選依據，不作為逐筆官方成交證據。
-    同一 symbol/date 不得重複登錄：兩級日期集合必須互斥，違反即報錯。"""
+    預設 verification_status=candidate、status=pending_verification——close_null／
+    snapshot_absent 兩級證據均待官方月表逐日核實，不得自動升級；MI_INDEX type=00 語義
+    推論（無成交者不列，2026-11-29 定案）僅為候選依據，不作為逐筆官方成交證據。
+    official 參數（第一階段 2026-12-12）：ev_dates 已由呼叫端依官方逐日核實登錄
+    （data/reference/official-no-close-verified.json）分割，僅含登錄覆蓋日期時傳入，
+    本筆改登錄 verified/resolved 並保留官方分類證據；未傳入恆維持 candidate
+    （fail-closed）。同一 symbol/date 不得重複登錄：兩級日期集合必須互斥，違反即報錯。"""
     cn = sorted(set(ev_dates.get("close_null") or []))
     sa = sorted(set(ev_dates.get("snapshot_absent") or []))
     overlap = sorted(set(cn) & set(sa))
@@ -143,17 +147,244 @@ def untraded_gap_entry(sym, ev_dates, is_suspended):
     all_dates = sorted(cn + sa)
     if not all_dates:
         raise ValueError(f"UNTRADED 登錄空明細：{sym}（無可登錄缺日）")
-    return {"dataset": "tw-kline", "market": "TW", "symbol": sym,
-            "missing_date": all_dates, "field": "kline",
-            "gap_type": "UNTRADED_CANDIDATE",
-            "verification_status": "candidate", "priority": "P3",
-            "source": ("K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；"
-                       "snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，"
-                       "2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"),
-            "status": "pending_verification",
-            "retry_count": 0, "last_attempt": None, "resolved_at": None,
-            "evidence": {"close_null": cn, "snapshot_absent": sa},
-            "suspended": bool(is_suspended)}
+    entry = {"dataset": "tw-kline", "market": "TW", "symbol": sym,
+             "missing_date": all_dates, "field": "kline",
+             "gap_type": "UNTRADED_CANDIDATE",
+             "verification_status": "candidate", "priority": "P3",
+             "source": ("K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；"
+                        "snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，"
+                        "2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"),
+             "status": "pending_verification",
+             "retry_count": 0, "last_attempt": None, "resolved_at": None,
+             "evidence": {"close_null": cn, "snapshot_absent": sa},
+             "suspended": bool(is_suspended)}
+    if official:
+        _dset = set(all_dates)
+        entry["verification_status"] = "verified"
+        entry["status"] = "resolved"
+        entry["resolved_at"] = official.get("verified_at")
+        entry["source"] += (f"；官方逐日核實（{official.get('source')}，登錄於"
+                            f" {official.get('verified_at')}，"
+                            f"data/reference/official-no-close-verified.json）："
+                            f"本段日期全數經官方核實無收盤價、可回補清單為空，非資料錯誤；"
+                            f"歷史 K 線不回補、不改寫")
+        entry["official_verification"] = {
+            "source": official.get("source"), "verified_at": official.get("verified_at"),
+            "zero_trade_dates": sorted(_dset & set(official.get("zero_trade_dates") or [])),
+            "no_close_dust_dates": sorted(_dset & set(official.get("no_close_dust_dates") or []))}
+    return entry
+
+
+def split_officially_verified(ev_dates, verified_dates):
+    """候選證據日期依官方核實登錄日期集合分割（第一階段 2026-12-12）。
+
+    回傳 (verified, remainder) 兩組 evidence dict（鍵 close_null／snapshot_absent）：
+    verified＝日期 ∈ 登錄集合者（呼叫端據此登錄 resolved 段），remainder＝其餘者
+    （維持 candidate，fail-closed——部分核實不得連帶升級未核實日期）。兩段不相交、
+    聯集恆等於原候選；登錄集合為空時 verified 恆空、remainder ＝原候選。"""
+    vset = set(verified_dates or [])
+
+    def _part(pred):
+        return {k: sorted(d for d in (ev_dates.get(k) or []) if pred(d))
+                for k in ("close_null", "snapshot_absent")}
+
+    return _part(lambda d: d in vset), _part(lambda d: d not in vset)
+
+
+_OFFICIAL_REGISTRY_REL = "reference/official-no-close-verified.json"
+_OFFICIAL_REGISTRY_SCHEMA = "official-no-close-verified.schema.json"
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_SYM_RE = re.compile(r"^[0-9A-Z][0-9A-Z.]{0,9}$")
+_SYM_ERR_PATH_RE = re.compile(r"^\$\.symbols\.([^.\[]+)")
+_VALUE_RE = re.compile(r"^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+(\.\d+)?$")  # 非負數字（可含千分位逗號）
+_NO_CLOSE_MARKERS = ("--", "—")  # 官方無收盤價標記（TWSE 原始 '--'；'—' 為同義寫法）
+_MI_INDEX_QS = [("date", "{date}"), ("response", "json"), ("type", "00")]  # 查詢參數白名單（恰此三組）
+
+
+def _is_valid_iso_date(v):
+    """YYYY-MM-DD 且為真實曆法日（拒絕 2026-02-30／斜線格式／空字串／非字串）。"""
+    if not isinstance(v, str) or not _DATE_RE.match(v):
+        return False
+    try:
+        dt.date.fromisoformat(v)
+        return True
+    except ValueError:
+        return False
+
+
+def _is_twse_mi_index_endpoint(tmpl):
+    """嚴格驗證 TWSE MI_INDEX 官方查詢端點（第三輪補強，2026-12-12）。
+
+    scheme/host/path 精確匹配，查詢參數集合恰為
+    response=json&date={date}&type=00——不接受其他路徑、近似路徑冒充
+    （如 MI_INDEX_X）、缺參數、多餘參數或 http。"""
+    if not isinstance(tmpl, str):
+        return False
+    try:
+        u = urlparse(tmpl)
+    except ValueError:
+        return False
+    if (u.scheme != "https" or u.netloc != "www.twse.com.tw"
+            or u.path != "/exchangeReport/MI_INDEX" or u.fragment):
+        return False
+    return sorted(parse_qsl(u.query, keep_blank_values=True)) == sorted(_MI_INDEX_QS)
+
+
+def validate_official_registry(doc, known_syms=None):
+    """官方核實登錄檔 fail-closed 驗證（第二輪補強，2026-12-12）。
+
+    回傳 (usable, errors)：usable = {sym: {"zero_trade_dates": [...],
+    "no_close_dust_dates": [...]}}，僅含通過全部驗證的代號；errors 為明確
+    錯誤訊息清單。結構驗證重用既有 schema_validator＋
+    data/schema/official-no-close-verified.schema.json（頂層結構錯誤→整檔
+    拒絕；代號級錯誤→逐代號拒絕）；日期唯一性／分類不重疊／總數一致／
+    daily_records 逐筆交叉核對（第三輪嚴格化：close_raw 僅接受官方無收盤標記、
+    volume/trades 僅接受真整數且與分類一致、value 必要＋格式＋合理性）／
+    endpoint 嚴格端點解析／代號母體存在性為語意驗證。
+    任何失敗 → 該代號不入 usable，呼叫端維持 candidate，絕不標 resolved。
+    known_syms=None 時跳過母體存在性檢查。"""
+    errors = []
+    if not isinstance(doc, dict):
+        return {}, ["登錄檔根節點非 object"]
+    # ── 結構驗證（既有 schema 機制）──
+    try:
+        import schema_validator as _sv
+        _serrs = _sv.validate(doc, _sv.load_schema(_OFFICIAL_REGISTRY_SCHEMA))
+    except Exception as e:  # noqa: BLE001 — 載入/執行失敗即 fail-closed
+        return {}, [f"schema 驗證無法執行（fail-closed）：{e}"]
+    _sym_schema_errs = {}
+    for _se in _serrs:
+        _m = _SYM_ERR_PATH_RE.match(_se)
+        if _m:
+            _sym_schema_errs.setdefault(_m.group(1), []).append(_se)
+        else:
+            errors.append(f"schema 驗證失敗：{_se}")
+    if errors:  # 頂層結構錯誤 → 整檔拒絕
+        return {}, errors
+    # ── endpoint 可追溯性（語意，第三輪嚴格化）：嚴格解析 TWSE MI_INDEX 官方端點，
+    # 參數白名單恰 response=json&date={date}&type=00，禁止捏造/冒充連結 ──
+    _tmpl = (doc.get("endpoint") or {}).get("url_template") or ""
+    if not _is_twse_mi_index_endpoint(_tmpl):
+        return {}, ["endpoint.url_template 不合法（須嚴格為 https://www.twse.com.tw/exchangeReport/MI_INDEX 且查詢參數恰為 response=json&date={date}&type=00）"]
+    if not _is_valid_iso_date(doc.get("verified_at")):
+        return {}, [f"verified_at 不合法（須 YYYY-MM-DD 真實日期）：{doc.get('verified_at')!r}"]
+    _syms = doc.get("symbols")
+    if not isinstance(_syms, dict) or not _syms:
+        return {}, ["symbols 缺失或為空"]
+    usable = {}
+    for sym, ent in _syms.items():
+        _errs = [f"schema 驗證失敗：{_se}" for _se in _sym_schema_errs.get(sym, [])]
+        if not _SYM_RE.match(str(sym)):
+            _errs.append(f"{sym}: 代號格式不合法")
+        if known_syms is not None and sym not in known_syms:
+            _errs.append(f"{sym}: 代號不存在於母體")
+        if not isinstance(ent, dict):
+            _errs.append(f"{sym}: 登錄條目非 object")
+        else:
+            zero, dust = ent.get("zero_trade_dates"), ent.get("no_close_dust_dates")
+            recs, total = ent.get("daily_records"), ent.get("total_dates")
+            _zs, _ds = set(), set()
+            if not (isinstance(zero, list) and isinstance(dust, list) and isinstance(recs, list)):
+                _errs.append(f"{sym}: zero/no_close 清單或 daily_records 缺失或非陣列")
+            else:
+                for _nm, _lst in (("zero_trade_dates", zero), ("no_close_dust_dates", dust)):
+                    for _d in _lst:
+                        if not _is_valid_iso_date(_d):
+                            _errs.append(f"{sym}: {_nm} 日期不合法 {_d!r}（須 YYYY-MM-DD 真實日期）")
+                _zs = {d for d in zero if isinstance(d, str)}
+                _ds = {d for d in dust if isinstance(d, str)}
+                for _nm, _lst in (("zero_trade_dates", zero), ("no_close_dust_dates", dust)):
+                    _dups = sorted(d for d, c in Counter(x for x in _lst if isinstance(x, str)).items() if c > 1)
+                    if _dups:
+                        _errs.append(f"{sym}: {_nm} 日期重複 {_dups}")
+                _inter = sorted(_zs & _ds)
+                if _inter:
+                    _errs.append(f"{sym}: zero_trade_dates 與 no_close_dust_dates 重疊 {_inter}")
+                if total != len(zero) + len(dust):
+                    _errs.append(f"{sym}: total_dates={total!r} 與分類清單合計（zero {len(zero)}＋dust {len(dust)}）不一致")
+                if len(recs) != len(zero) + len(dust):
+                    _errs.append(f"{sym}: daily_records={len(recs)} 筆與分類清單總數不一致")
+                _rec_dates = []
+                for _r in recs:
+                    if not isinstance(_r, dict):
+                        _errs.append(f"{sym}: daily_records 條目非 object")
+                        continue
+                    _rd = _r.get("date")
+                    _rec_dates.append(_rd)
+                    if not _is_valid_iso_date(_rd):
+                        _errs.append(f"{sym}: daily_records 日期不合法 {_rd!r}")
+                        continue
+                    _expect = ("ZERO_TRADE_NO_CLOSE" if _rd in _zs
+                               else "DUST_TRADE_NO_CLOSE" if _rd in _ds else None)
+                    if _expect is None:
+                        _errs.append(f"{sym}: {_rd} 未列入 zero/no_close 清單")
+                    elif _r.get("classification") != _expect:
+                        _errs.append(f"{sym}: {_rd} 分類 {_r.get('classification')!r} 與清單歸屬 {_expect} 不一致")
+                    _cls = _r.get("classification")
+                    # close_raw：僅接受官方無收盤價標記（TWSE 原始 '--'，'—' 為同義寫法）；
+                    # null／空字串／任意文字／數值一律拒絕——不得以 float 轉換失敗反推無收盤價。
+                    if _r.get("close_raw") not in _NO_CLOSE_MARKERS:
+                        _errs.append(f"{sym}: {_rd} close_raw={_r.get('close_raw')!r} 非官方無收盤價標記（僅接受 '--'）")
+                    # volume/trades：僅接受真整數（type is int；負數由分類一致性或下列規則拒絕，
+                    # 浮點／字串／bool／null 一律拒絕）。
+                    _vol, _trd = _r.get("volume"), _r.get("trades")
+                    _vol_int, _trd_int = type(_vol) is int, type(_trd) is int
+                    if not _vol_int:
+                        _errs.append(f"{sym}: {_rd} volume={_vol!r} 非整數（浮點／字串／bool／null 皆拒絕）")
+                    if not _trd_int:
+                        _errs.append(f"{sym}: {_rd} trades={_trd!r} 非整數（浮點／字串／bool／null 皆拒絕）")
+                    if _vol_int and _vol < 0:
+                        _errs.append(f"{sym}: {_rd} volume 為負數 {_vol}")
+                    if _trd_int and _trd < 0:
+                        _errs.append(f"{sym}: {_rd} trades 為負數 {_trd}")
+                    if _cls == "ZERO_TRADE_NO_CLOSE":
+                        if _vol_int and _vol != 0:
+                            _errs.append(f"{sym}: {_rd} 零成交分類但 volume={_vol!r}（須等於 0）")
+                        if _trd_int and _trd != 0:
+                            _errs.append(f"{sym}: {_rd} 零成交分類但 trades={_trd!r}（須等於 0）")
+                    if _cls == "DUST_TRADE_NO_CLOSE":
+                        if _vol_int and _vol <= 0:
+                            _errs.append(f"{sym}: {_rd} 塵埃成交分類但 volume={_vol!r}（須大於 0 的整數）")
+                        if _trd_int and _trd <= 0:
+                            _errs.append(f"{sym}: {_rd} 塵埃成交分類但 trades={_trd!r}（須大於 0 的整數）")
+                    # value：必要欄位（schema required）＋數字格式＋分類合理性（ZERO→0／DUST→>0）
+                    _val = _r.get("value")
+                    if not (isinstance(_val, str) and _VALUE_RE.match(_val)):
+                        _errs.append(f"{sym}: {_rd} value={_val!r} 缺失或格式不合法（須非負數字字串，可含千分位逗號）")
+                    else:
+                        _vnum = float(_val.replace(",", ""))
+                        if _cls == "ZERO_TRADE_NO_CLOSE" and _vnum != 0:
+                            _errs.append(f"{sym}: {_rd} 零成交分類但 value={_val!r}（須等於 0）")
+                        if _cls == "DUST_TRADE_NO_CLOSE" and _vnum <= 0:
+                            _errs.append(f"{sym}: {_rd} 塵埃成交分類但 value={_val!r}（須大於 0）")
+                _rdups = sorted(d for d, c in Counter(x for x in _rec_dates if isinstance(x, str)).items() if c > 1)
+                if _rdups:
+                    _errs.append(f"{sym}: daily_records 日期重複 {_rdups}")
+                if set(x for x in _rec_dates if isinstance(x, str)) != (_zs | _ds):
+                    _errs.append(f"{sym}: daily_records 日期集合與分類清單不一致")
+        if _errs:
+            errors.extend(_errs)
+            continue
+        usable[sym] = {"zero_trade_dates": sorted(_zs), "no_close_dust_dates": sorted(_ds)}
+    return usable, errors
+
+
+def load_official_registry(known_syms=None, rel=_OFFICIAL_REGISTRY_REL):
+    """讀取＋驗證官方核實登錄檔。回傳 (usable, meta, errors)。
+
+    檔案不存在／JSON 損毀／驗證未過 → usable={}（fail-closed，該代號維持
+    candidate）＋明確 errors；meta 僅於 usable 非空時回傳 verified_at/source。"""
+    _path = os.path.join(DATA, rel)
+    if not os.path.exists(_path):
+        return {}, {}, [f"登錄檔不存在：{rel}"]
+    try:
+        with open(_path, encoding="utf-8") as f:
+            _doc = json.load(f)
+    except (OSError, ValueError) as e:
+        return {}, {}, [f"登錄檔解析失敗：{e}"]
+    _usable, _errors = validate_official_registry(_doc, known_syms)
+    _meta = {"verified_at": _doc.get("verified_at"), "source": _doc.get("source")} if _usable else {}
+    return _usable, _meta, _errors
 
 
 def _load(rel):
@@ -169,6 +400,22 @@ def _pct(valid, expected):
     if expected <= 0:
         return None
     return round(min(100.0, valid / expected * 100.0), 2)
+
+
+def snapshot_gap_flags(miss_breakdown):
+    """最新快照母體差額的發射判定（第一階段 2026-12-12）。
+
+    回傳 (partial, needs_review)：
+    - partial：一般 ETF／個股缺口存在 → 發射 PARTIAL_SNAPSHOT（原行為不變）；
+    - needs_review：UNKNOWN_MARKET 差額存在 → 獨立發射 NEEDS_REVIEW（分類待人工核實，
+      非行情缺漏；與一般缺口併存時各自獨立登錄）。
+    unknown-only 時一般缺口為 0 亦須發射，否則該類標的完全不可見。
+    缺鍵／None 以 0 計（fail-safe：資料不完整時不發射、不崩潰）。
+    不觸及分母與覆蓋率計算，僅決定是否登錄稽核紀錄。"""
+    b = miss_breakdown or {}
+    partial = (b.get("etf") or 0) > 0 or (b.get("stock_twse_listed") or 0) > 0
+    needs_review = (b.get("unknown_market_otc_etc") or 0) > 0
+    return partial, needs_review
 
 
 def _entry(dataset, market, scope, start, end, expected, actual, valid, missing, invalid=0,
@@ -387,7 +634,8 @@ def audit(mode="full", cutoff_override=None, now=None):
         }
         coverage[-1]["extra"] = {**(coverage[-1].get("extra") or {}),
                                  "latest_snapshot_gap_breakdown": miss_breakdown}
-        if miss_breakdown["etf"] > 0 or miss_breakdown["stock_twse_listed"] > 0:
+        _partial, _needs_review = snapshot_gap_flags(miss_breakdown)
+        if _partial:
             gaps.append({"dataset": "tw-snapshot", "market": "TW", "symbol": None,
                          "missing_date": last_d, "field": "snapshot_symbols",
                          "gap_type": "PARTIAL_SNAPSHOT", "verification_status": "candidate",
@@ -396,6 +644,24 @@ def audit(mode="full", cutoff_override=None, now=None):
                          "status": "pending_verification",
                          "retry_count": 0, "last_attempt": None, "resolved_at": None,
                          "affected_symbols": miss_breakdown["total"],
+                         "breakdown": miss_breakdown})
+        if _needs_review:
+            # UNKNOWN_MARKET 獨立發射 NEEDS_REVIEW（第一階段 2026-12-12）：分類待人工核實，
+            # 非一般行情缺漏；unknown-only 時一般缺口為 0 亦須可見。僅登錄、不刪停任何代號。
+            _unknown_syms = sorted(s for s in miss_last
+                                   if not (sym_meta.get(s) or {}).get("security_type"))
+            gaps.append({"dataset": "tw-snapshot", "market": "TW", "symbol": None,
+                         "missing_date": last_d, "field": "snapshot_symbols",
+                         "gap_type": "NEEDS_REVIEW", "verification_status": "candidate",
+                         "priority": "P2",
+                         "source": "最新快照母體差額含 UNKNOWN_MARKET 類別（快照存在但不在 TWSE "
+                                   "上市名單／etf-meta 官方母體：OTC／興櫃／待確認或退場待查代號）"
+                                   "——非行情缺漏，須人工分類核實（查官方上市／退場名單後另行登錄）"
+                                   "；不得自動刪除代號、不得自動恢復歷史期待（第一階段治理 2026-12-12）",
+                         "status": "pending_verification",
+                         "retry_count": 0, "last_attempt": None, "resolved_at": None,
+                         "affected_symbols": miss_breakdown["unknown_market_otc_etc"],
+                         "unknown_symbols": _unknown_syms,
                          "breakdown": miss_breakdown})
 
     # ── 2. 台股 K 線（四類缺口；上市日＝官方 listing-dates 或 etf-meta；無者 UNKNOWN）──
@@ -472,10 +738,35 @@ def audit(mode="full", cutoff_override=None, now=None):
                                      for s, ds in sorted(ksyms[cat].items())},
                          "note": key})
     # ── UNTRADED 候選登錄（治理補強 2026-12-10 PR #100）：一般標的與停牌標的統一逐檔登錄 ──
-    # 一 symbol 一筆（不重複計數）；evidence 分 close_null／snapshot_absent 兩級、日期明細
-    # 全量保留可追蹤（非僅總數）；均為 candidate/pending_verification，待官方月表逐日核實。
+    # 一 symbol 一筆（不重複計數；第一階段官方核實段除外）；evidence 分 close_null／
+    # snapshot_absent 兩級、日期明細全量保留可追蹤（非僅總數）。
+    # 第一階段 2026-12-12：官方逐日核實登錄（reference/official-no-close-verified.json）
+    # 覆蓋之日期段改登錄 verified/resolved；未覆蓋段維持 candidate（fail-closed）。
+    # 第二輪補強：登錄檔經 schema＋語意驗證（validate_official_registry）——
+    # 不存在／損毀／驗證失敗 → 可用集為空（全數維持 candidate）並印出明確錯誤。
+    # gaps.json 每輪整份重產——disposition 只能存於登錄檔，禁止手改 gaps.json 標記。
+    _off_syms, _off_meta, _off_errors = load_official_registry(
+        {s.get("sym") for s in stocks if s.get("sym")})
+    for _oe in _off_errors:
+        print(f"[audit] ⚠️ 官方核實登錄驗證失敗（該代號維持 candidate）：{_oe}")
+    _fully_verified = set()  # 候選日期全數官方核實之 sym（供 PARTIAL_KLINE disposition 判定）
     for sym, ev_dates in sorted(untraded_by_sym.items()):
-        gaps.append(untraded_gap_entry(sym, ev_dates, sym in suspended))
+        _off = _off_syms.get(sym) or {}
+        _vdates = sorted(set(_off.get("zero_trade_dates") or [])
+                         | set(_off.get("no_close_dust_dates") or []))
+        if _vdates:
+            _ver, _rem = split_officially_verified(ev_dates, _vdates)
+            if _ver["close_null"] or _ver["snapshot_absent"]:
+                gaps.append(untraded_gap_entry(sym, _ver, sym in suspended, official={
+                    "verified_at": _off_meta.get("verified_at"), "source": _off_meta.get("source"),
+                    "zero_trade_dates": _off.get("zero_trade_dates") or [],
+                    "no_close_dust_dates": _off.get("no_close_dust_dates") or []}))
+            if _rem["close_null"] or _rem["snapshot_absent"]:
+                gaps.append(untraded_gap_entry(sym, _rem, sym in suspended))
+            else:
+                _fully_verified.add(sym)
+        else:
+            gaps.append(untraded_gap_entry(sym, ev_dates, sym in suspended))
     coverage.append(_entry(
         "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
         BUILD_START, cutoff, expected_total, actual_total, actual_total,
@@ -605,15 +896,30 @@ def audit(mode="full", cutoff_override=None, now=None):
                 pass
     if _u6_counts and max(_u6_counts.values()) - min(_u6_counts.values()) >= 20:
         _lo = min(_u6_counts, key=lambda k: _u6_counts[k])
-        gaps.append({"dataset": "tw-kline", "market": "TW", "symbol": _lo,
-                     "missing_date": None, "field": "kline",
-                     "gap_type": "PARTIAL_KLINE_CANDIDATE",
-                     "verification_status": "candidate", "priority": "P3",
-                     "source": f"六檔 U 尾 K 線根數不一致（{_u6_counts}）；可能為低流動性無成交日"
-                               f"（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；"
-                               f"本階段禁止重寫行情，僅登錄待驗",
-                     "status": "pending_verification", "retry_count": 0,
-                     "last_attempt": None, "resolved_at": None})
+        _pk = {"dataset": "tw-kline", "market": "TW", "symbol": _lo,
+               "missing_date": None, "field": "kline",
+               "gap_type": "PARTIAL_KLINE_CANDIDATE",
+               "verification_status": "candidate", "priority": "P3",
+               "source": f"六檔 U 尾 K 線根數不一致（{_u6_counts}）；可能為低流動性無成交日"
+                         f"（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；"
+                         f"本階段禁止重寫行情，僅登錄待驗",
+               "status": "pending_verification", "retry_count": 0,
+               "last_attempt": None, "resolved_at": None}
+        if _lo in _fully_verified:
+            # 根數落差已由官方逐日核實解釋（候選缺日全數無官方收盤價）→ 定性為已核實，
+            # 非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線（第一階段 2026-12-12）。
+            # 未全覆蓋者維持 candidate（fail-closed）。
+            _pk["verification_status"] = "verified"
+            _pk["status"] = "resolved"
+            _pk["resolved_at"] = _off_meta.get("verified_at")
+            _pk["source"] = (f"六檔 U 尾 K 線根數不一致（{_u6_counts}）已定性：{_lo} 候選缺日全數經"
+                             f"官方逐日核實無收盤價（{_off_meta.get('source')}，登錄 "
+                             f"{_off_meta.get('verified_at')}，"
+                             f"data/reference/official-no-close-verified.json），"
+                             f"屬低流動性無成交常態，非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線")
+            _pk["official_verification"] = {"source": _off_meta.get("source"),
+                                            "verified_at": _off_meta.get("verified_at")}
+        gaps.append(_pk)
 
     # ── 4b. 台股官方財報（financial/dividend 對個股母體）──
     fund = _load("official-fundamentals.json") or {}

@@ -144,10 +144,15 @@ def apply_corporate_actions(doc, notes, today=None):
             "status": a.get("status"),
             "source": a.get("source"),
         }
+        # P0-2（PR #90 Phase 1，2026-12-11）：day_trade_only＝當沖限制預告（TWTBAU1 等來源），
+        # 是交易限制、不是全面停牌——絕不標 suspended／清價，即使日期欄位被誤填也防禦到底
+        # （6108 案例）。內嵌補 day_trade_only 標示供前端／QA 區分語意。
+        if a.get("day_trade_only"):
+            s["corporate_action"]["day_trade_only"] = True
         # 停止交易期間：標 suspended、清掉當日價量與市值（不得拿舊價當現價）。
         # 只有「尚未復牌」的事件才會停牌——已完成的（done）停止日雖在過去，
         # 但已恢復交易，若照樣標停牌會把 0052 的現價清成 null（2026-11-15 修）。
-        if (a.get("status") == "pending" and a.get("halt_from") and a["halt_from"] <= today
+        elif (a.get("status") == "pending" and a.get("halt_from") and a["halt_from"] <= today
                 and (not a.get("resume_date") or a["resume_date"] > today)):
             s["trading_status"] = "suspended"
             s["suspended_reason"] = "corporate_action"

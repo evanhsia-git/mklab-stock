@@ -1,25 +1,22 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "master.schema.json",
- "title": "股票/ETF 基本資料主檔",
+ "title": "股票/ETF 基本資料主檔（data/stocks.json）",
  "type": "object",
- "required": ["schema_version", "updated_at", "stocks"],
+ "required": ["meta", "stocks"],
  "properties": {
-  "schema_version": {"const": "1.0.0"},
-  "updated_at": {"$ref": "#/$defs/iso8601"},
+  "meta": {"type": "object"},
   "stocks": {"type": "array", "items": {"type": "object",
-   "required": ["sym", "name", "market"],
+   "required": ["sym", "name"],
    "properties": {
     "sym": {"$ref": "#/$defs/sym"},
     "name": {"type": "string", "minLength": 1},
-    "market": {"enum": ["TWSE", "TPEx", "NASDAQ", "NYSE", "AMEX"]},
-    "security_type": {"enum": ["stock", "etf", "bond_etf", "leveraged_etf", "active_etf", "beneficiary_cert", "unknown"]},
-    "listing_date": {"$ref": "#/$defs/date"},
-    "industry": {"type": ["string", "null"]},
-    "sector": {"type": ["string", "null"]},
-    "currency": {"enum": ["TWD", "USD"]},
-    "issuer": {"type": ["string", "null"]},
-    "is_etf": {"type": "boolean"}
+    "price": {"type": ["number", "null"]},
+    "open": {"type": ["number", "null"]},
+    "high": {"type": ["number", "null"]},
+    "low": {"type": ["number", "null"]},
+    "volume": {"type": ["number", "null"]},
+    "security_type": {"enum": ["stock", "etf", "bond_etf", "leveraged_etf", "active_etf", "beneficiary_cert", "unknown", "unverified"]}
    }}}
  },
  "$defs": {
@@ -27,5 +24,8 @@
   "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
   "sym": {"type": "string", "pattern": "^[0-9A-Z][0-9A-Z.]{0,9}$"}
  },
- "x-notes": {"sym": "台股保留前導零字串（0050 非 50）；美股 ticker 大寫；B 尾債券 ETF（00957B）同規則"}
+ "x-notes": {
+  "sym": "台股保留前導零字串（0050 非 50）；美股 ticker 大寫；B 尾債券 ETF（00957B）同規則",
+  "contract": "2026-12-10 Phase 1 契約對齊（PR #103 計畫）：本 Schema 描述 data/stocks.json 實際格式——頂層 {meta, stocks}；item required=[sym, name]（語義核心）。price/open/high/low/volume 定義 type=[number,null]（null＝停牌/無成交語義，讀取端 .get() 與前端 truthy 判斷等價）——提供型別把關：字串型價格會驗證失敗。欄位全集（~69 欄，隨班次演進如 chg_* 期間欄位）不逐欄枚舉：additionalProperties 預設允許，避免 Schema 重演「設計 vs 資料」漂移；存在性把關由 qa_gate（7 欄 REQUIRED）負責。market/schema_version/updated_at 為 Phase 3B 設計欄位，從未存在且無任何讀取端——移除（不補造資料）。"
+ }
 }

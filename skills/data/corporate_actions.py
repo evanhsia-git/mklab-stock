@@ -34,6 +34,212 @@ def _registry_path(root=None):
     return os.path.join(root, "data", "corporate-actions.json") if root else REGISTRY
 
 
+# ══════════ Phase 1（PR #90）：Schema、狀態轉換、parity、收斂 ══════════
+
+# P0-1：合法事件類型與狀態。day_trade_only＝true 的事件來自「暫停先賣後買當沖交易
+# 預告」（TWTBAU1/TWTBAU2/tpex_intraday_trading_*），是交易限制、不是全面停牌：
+# 不得據此填 halt_from/resume_date、不得標 suspended、不得清現價（P0-2，6108 案例）。
+LEGAL_TYPES = ("split", "reverse_split", "capital_reduction")
+LEGAL_STATUSES = ("planned", "pending", "done", "cancelled")
+# 合法狀態轉換（P0-1）：planned 經人工補登量化資料後轉 pending；done 只能由
+# pending（事件已生效）或明確收斂（collapse_resumed，P1-2）進入；cancelled 表取消/延期。
+LEGAL_TRANSITIONS = {
+    "planned": {"pending", "cancelled"},
+    "pending": {"done", "cancelled"},
+    "done": set(),
+    "cancelled": {"planned", "pending"},   # 延期重啟：取消後可重新排程
+}
+
+# parity 比對的欄位（P0-3）：registry ↔ stocks.json 內嵌 corporate_action 逐欄一致。
+# day_trade_only 為 registry 管理欄位，不要求內嵌。
+PARITY_FIELDS = ("type", "ratio", "cash_refund", "halt_from", "resume_date", "status", "source")
+
+
+def validate_action(a):
+    """單筆事件 schema 驗證 → 錯誤清單（空 = 合法）。向後相容既有 33 筆。"""
+    errs = []
+    sym = str(a.get("sym") or "")
+    if not sym:
+        errs.append("sym: 必填")
+    if a.get("type") not in LEGAL_TYPES:
+        errs.append(f"type: {a.get('type')!r} 非法（合法值 {LEGAL_TYPES}）")
+    if a.get("status") not in LEGAL_STATUSES:
+        errs.append(f"status: {a.get('status')!r} 非法（合法值 {LEGAL_STATUSES}）")
+    if not str(a.get("source") or "").strip():
+        errs.append("source: 必填（每一筆都必須有來源）")
+    ratio = a.get("ratio")
+    if ratio is not None:
+        try:
+            r = float(ratio)
+            if not (0 < r < 1000):
+                errs.append(f"ratio: {ratio} 超出合理範圍 (0,1000)")
+        except (TypeError, ValueError):
+            errs.append(f"ratio: {ratio!r} 非數值")
+    # 日期欄位：YYYY-MM-DD（日精度）或 YYYY-MM（月精度，如 00663L '2025-06'）皆合法；
+    # 格式之外還驗日曆有效性（2026-02-30／2025-13 這類字串合法但不存在的日期必須拒絕，
+    # 2026-12-11 複核補強）；day_trade_only 事件不得填停牌日期（P0-2）
+    import datetime as _dt
+    for k in ("halt_from", "resume_date"):
+        v = a.get(k)
+        if not v:
+            continue
+        sv = str(v)
+        fmt_ok = len(sv) in (7, 10) and sv[4] == "-" and (len(sv) == 7 or sv[7] == "-")
+        if not fmt_ok:
+            errs.append(f"{k}: {v!r} 非日期格式（YYYY-MM-DD／YYYY-MM 或 null）")
+            continue
+        try:
+            _dt.date.fromisoformat(sv if len(sv) == 10 else sv + "-01")
+        except ValueError:
+            errs.append(f"{k}: {v!r} 日曆上不存在（非有效日期）")
+    if a.get("day_trade_only") and (a.get("halt_from") or a.get("resume_date")):
+        errs.append("day_trade_only: 當沖限制事件不得填 halt_from/resume_date（P0-2）")
+    if a.get("day_trade_only") and a.get("status") == "pending":
+        errs.append("day_trade_only: 當沖限制不得進入 pending（不觸發停牌）")
+    return errs
+
+
+def legal_transition(old_status, new_status):
+    """P0-1：狀態轉換是否合法。"""
+    return new_status in LEGAL_TRANSITIONS.get(old_status, set())
+
+
+def schema_gate(doc):
+    """P0 fail-closed 核心（2026-12-11 Ivan 指示）：已載入 registry 的結構與逐筆驗證。
+
+    回傳 (state, message, invalid)：
+    - state="error"：根結構錯誤（非物件／actions 非陣列）或有條目不通過 validate_action
+      ——缺少 actions 或結構錯誤**不得視為零筆合法事件**。
+    - state="ok"：actions 為陣列且全部條目通過驗證（invalid=[]）。
+    檔案不存在／JSON 解析失敗由 schema_gate_from_file 一併以 error 回報（同樣 fail-closed）。
+    """
+    if not isinstance(doc, dict):
+        return ("error", f"registry 根結構錯誤：應為物件，實得 {type(doc).__name__}", None)
+    actions = doc.get("actions")
+    if not isinstance(actions, list):
+        return ("error",
+                f"registry 根結構錯誤：actions 必須為陣列，實得 {type(actions).__name__}", None)
+    invalid = []
+    for a in actions:
+        errs = validate_action(a) if isinstance(a, dict) else ["事件必須為物件"]
+        if errs:
+            sym = a.get("sym") if isinstance(a, dict) else str(a)[:20]
+            invalid.append({"sym": sym, "errors": errs})
+    if invalid:
+        return ("error", f"{len(invalid)} 筆事件不通過 Schema 驗證", invalid)
+    return ("ok", f"{len(actions)} 筆事件 Schema 驗證全部通過", [])
+
+
+def schema_gate_from_file(path):
+    """P0 fail-closed（2026-12-11 Ivan 指示）：從檔案執行 schema 檢查。
+
+    檔案不存在／無法讀取／JSON 解析失敗／結構錯誤／逐筆驗證失敗——**一律回
+    ("error", 原因, None|invalid)**，呼叫端（qa_gate）必須 c.error()，不得把缺少
+    registry 或解析失敗當成零筆合法事件。
+    """
+    if not path or not os.path.exists(str(path)):
+        return ("error", "registry 檔案不存在（data/corporate-actions.json）", None)
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, json.JSONDecodeError, UnicodeError) as e:
+        return ("error", f"registry JSON 解析失敗: {e}", None)
+    except Exception as e:  # noqa: BLE001 — 任何讀取例外同樣 fail-closed
+        return ("error", f"registry 讀取例外: {e}", None)
+    try:
+        return schema_gate(doc)
+    except Exception as e:  # noqa: BLE001 — 驗證階段非預期例外（如欄位型別異常）同樣 fail-closed：
+        # 不得向外拋出（呼叫端 qa_gate 的 error 分支會被跳過），一律轉為 error 回報。
+        return ("error", f"Schema 驗證發生非預期例外: {e}", None)
+
+
+def _norm(v):
+    """parity 比對的正規化：ratio 數值容差、其餘字串嚴格。"""
+    if v is None:
+        return None
+    try:
+        return round(float(v), 9)
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def parity_diffs(reg, stocks):
+    """P0-3：registry ↔ stocks.json 內嵌 corporate_action 欄位級比對。
+
+    回傳 [{sym, fields, registry, snapshot}]；fields 為不一致欄位清單。
+    規則：
+    - registry 有、快照無此標的 → 不報（事件不適用於目前快照，如已下市）。
+    - 快照無 corporate_action 內嵌而 registry 事件存在 → 每一欄都算差異（快照落後）。
+    - ratio 以數值容差比對；其餘欄位嚴格比對。
+    - 較新的官方資料（registry）不被覆寫：本函式唯讀，只回報不自改。
+    """
+    smap = {str(s.get("sym")): s for s in stocks}
+    out = []
+    for a in reg.get("actions", []):
+        sym = str(a.get("sym"))
+        s = smap.get(sym)
+        if not s:
+            continue
+        snap = s.get("corporate_action") or {}
+        bad = []
+        reg_vals, snap_vals = {}, {}
+        for k in PARITY_FIELDS:
+            rv, sv = _norm(a.get(k)), _norm(snap.get(k))
+            if rv != sv:
+                bad.append(k)
+                reg_vals[k] = a.get(k)
+                snap_vals[k] = snap.get(k)
+        if bad:
+            out.append({"sym": sym, "fields": bad,
+                        "registry": reg_vals, "snapshot": snap_vals})
+    return out
+
+
+def collapse_resumed(reg, stocks, today=None):
+    """P1-2：pending→done 收斂提議（00662 案例）。
+
+    提議條件（全部滿足，缺一不可）：
+    1. status=pending 且 ratio 已量化（未量化者先補登，不得直接收斂）；
+    2. 轉換經 legal_transition 約束（pending→done；2026-12-11 複核補強）；
+    3. resume_date 已過（ISO 比較）；
+    4. 快照中該標的 trading_status=active（行情事實：已恢復交易）；
+    5. **price 非 null 且 price_asof 晚於 resume_date**（有效新行情，非停牌前舊價——
+       active 但 price=null 的標的（00625K/00643K 型）不算復牌證據，2026-12-11 複核補強）。
+    不得單純依日期經過自動完成；cancelled 一律不提議；done 冪等（重跑不變）。
+    回傳 [{sym, from_status, to_status, evidence}]——提議清單，由呼叫端（QA/人工）確認後套用。
+    """
+    import datetime as dt
+    today = today or dt.date.today().isoformat()
+    smap = {str(s.get("sym")): s for s in stocks}
+    out = []
+    for a in reg.get("actions", []):
+        if a.get("status") != "pending" or a.get("ratio") is None:
+            continue
+        if a.get("day_trade_only"):
+            continue
+        if not legal_transition(a.get("status"), "done"):
+            continue
+        resume = str(a.get("resume_date") or "").strip()
+        if not (len(resume) == 10 and resume < today):
+            continue
+        s = smap.get(str(a.get("sym"))) or {}
+        if s.get("trading_status") != "active":
+            continue
+        if s.get("price") is None:          # 有效行情防禦：null 價不得當復牌證據
+            continue
+        pasof = str(s.get("price_asof") or "").strip()
+        if not (len(pasof) == 10 and pasof > resume):
+            continue
+        out.append({
+            "sym": a["sym"],
+            "from_status": "pending",
+            "to_status": "done",
+            "evidence": (f"復牌日 {resume} 已過；快照 trading_status=active、"
+                         f"price_asof={pasof}（晚於復牌日，非停牌前舊價）"),
+        })
+    return out
+
+
 def load_actions(root=None, include_unconfirmed=False, statuses=("done", "pending")):
     """讀公司行為登記表 → 可用於還原的事件清單。
 

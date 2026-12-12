@@ -4,7 +4,10 @@
 設計（學自 dj8111/taiwan-etf-holdings 的 record_date 累積概念，改用我們的輕量檔案制）：
   - data/etf-holdings-history/YYYY-MM.tsv
     欄位（TSV，避免名稱含逗號的引號問題）：record_date, etf_code, stock_code, stock_name, weight
-    唯一鍵 (record_date, etf_code, stock_code)：同鍵重跑＝覆蓋（冪等），不會重複計入。
+    唯一鍵 (record_date, etf_code, stock_code, stock_name)：同鍵重跑＝覆蓋（冪等），不會重複計入。
+    # 2026-12-11（PR #107）：唯一鍵加入 stock_name——跨交易所 ticker 撞號是不同證券
+    # （00422A 的 SAN＝Banco Santander/Sanofi、009835 的 RIO＝Rio Tinto PLC/Ltd），
+    # 舊鍵會讓同 ticker 多行互相覆蓋、靜默丟行；同名才算真重複。
   - data/etf-holdings-history/index.json：{updated, months:[...]}，前端據此抓檔。
   - record_date 取每檔自身的 asof（來源基準日），非處理日。
 
@@ -68,9 +71,9 @@ def main():
                 next(reader, None)  # header
                 for row in reader:
                     if len(row) >= 5:
-                        existing[(row[0], row[1], row[2])] = row
+                        existing[(row[0], row[1], row[2], row[3])] = row
         for row in by_month[month]:
-            existing[(row[0], row[1], row[2])] = row
+            existing[(row[0], row[1], row[2], row[3])] = row
         rows = sorted(existing.values(), key=lambda x: (x[0], x[1], x[2]))
         with open(path, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f, delimiter="\t")

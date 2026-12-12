@@ -4,12 +4,16 @@ import importlib.util
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from contextlib import redirect_stdout
+from io import StringIO
+from types import SimpleNamespace
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 try:
@@ -138,13 +142,15 @@ class TestJPMorganExcelParser(unittest.TestCase):
 class TestBlackRockOfficialCSV(unittest.TestCase):
     def test_full_csv_must_match_official_count_and_date(self):
         page = """<html><div>投資標的數</div><div>截至 2026年12月2日</div><div>2</div></html>"""
+        # Asset Class 值依真實 CSV（GHA 取證 run #48712966149）：中文「指數股票型」＝
+        # 頁面「投資標的數」同口徑；FX/現金行為非投資標的，會被排除
         csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares
-AAA US,Alpha Corp,Materials,Equity,100,30.0,1000
-BBB US,Beta Corp,Materials,Equity,80,25.0,2000
+AAA US,Alpha Corp,Materials,指數股票型,100,30.0,1000
+BBB US,Beta Corp,Materials,指數股票型,80,25.0,2000
 """
         with patch.object(mod, "_get", side_effect=[
-            types.SimpleNamespace(text=page),
-            types.SimpleNamespace(text=csv_text),
+            types.SimpleNamespace(text=page, status_code=200),
+            types.SimpleNamespace(text=csv_text, status_code=200),
         ]):
             asof, items, extra = mod.fetch_blackrock("009834", "貝萊德世界黃金")
         self.assertEqual(asof, "2026-12-02")
@@ -155,13 +161,16 @@ BBB US,Beta Corp,Materials,Equity,80,25.0,2000
 
     def test_blackrock_count_mismatch_fails_closed(self):
         page = """<div>投資標的數 截至 2026年12月2日 3</div>"""
-        csv_text = """Ticker,Name,Weight (%),Shares
-AAA US,Alpha Corp,30,100
-BBB US,Beta Corp,25,200
+        # 指數股票型 2 檔＋FX 避險 1 行＝3 行——新口徑下 FX 不計入標的，
+        # 證券 2 ≠ 頁面 3 → 仍必須 fail-closed（不得因口徑修正放寬檔數驗證）
+        csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares
+AAA US,Alpha Corp,Materials,指數股票型,100,30.0,1000
+BBB US,Beta Corp,Materials,指數股票型,80,25.0,2000
+FX01 USD,FX Forward,,FX,5,5.0,
 """
         with patch.object(mod, "_get", side_effect=[
-            types.SimpleNamespace(text=page),
-            types.SimpleNamespace(text=csv_text),
+            types.SimpleNamespace(text=page, status_code=200),
+            types.SimpleNamespace(text=csv_text, status_code=200),
         ]):
             with self.assertRaises(mod.AdapterError):
                 mod.fetch_blackrock("009835", "貝萊德世界礦業")
@@ -185,13 +194,136 @@ class TestMoneyDJTopTen(unittest.TestCase):
             f"<tr><td><a>{name}({code}.TW)</a></td><td>{weight}</td><td>{shares}</td></tr>"
             for name, code, weight, shares in rows)
         page = f"<div>資料日期：2026/12/01</div><table>{trs}</table>"
-        with patch.object(mod, "_get", return_value=types.SimpleNamespace(text=page)):
+        with patch.object(mod, "_get", return_value=types.SimpleNamespace(
+                text=page, status_code=200)):
             asof, items, extra = mod.fetch_moneydj_top10("00419A", "主動施羅德AI台股")
         self.assertEqual(asof, "2026-12-01")
         self.assertEqual(len(items), 10)
         self.assertEqual(items[0], ["3017", "奇鋐", 6.12, 6000])
         self.assertIsNone(extra["n"])
         self.assertIn("前十大", extra["source_note"])
+
+
+# ── 合併自 test_update_state_holdings.py（PR-4）──
+us_spec = importlib.util.spec_from_file_location("update_state_test", os.path.join(ROOT, "scripts", "update_state.py"))
+us_mod = importlib.util.module_from_spec(us_spec)
+us_spec.loader.exec_module(us_mod)
+class TestDailyMarketDueGate(unittest.TestCase):
+    def test_same_day_success_does_not_hide_stale_market_data(self):
+        now = us_mod.datetime(2026, 12, 7, 23, 23, tzinfo=us_mod._TPEI)
+        state = {"tw-stock-daily": {
+            "status": "succeeded",
+            "last_success": "2026-12-07T17:30:00+08:00",
+            "data_as_of": "2026-12-04",
+        }}
+        with patch.object(us_mod, "_today", return_value="2026-12-07"), \
+             patch.object(us_mod, "_now", return_value=now), \
+             patch.object(us_mod, "_read_meta_date", return_value="2026-12-04"):
+            due, reason = us_mod.check_due("tw-stock-daily", state)
+        self.assertTrue(due)
+        self.assertIn("2026-12-07", reason)
+
+    def test_fresh_market_data_is_not_due_even_if_last_success_is_old(self):
+        now = us_mod.datetime(2026, 12, 7, 23, 23, tzinfo=us_mod._TPEI)
+        state = {"tw-stock-daily": {
+            "status": "failed",
+            "last_success": "2026-12-04T17:30:00+08:00",
+        }}
+        with patch.object(us_mod, "_today", return_value="2026-12-07"), \
+             patch.object(us_mod, "_now", return_value=now), \
+             patch.object(us_mod, "_read_meta_date", return_value="2026-12-07"):
+            due, reason = us_mod.check_due("tw-stock-daily", state)
+        self.assertFalse(due)
+        self.assertIn("最近交易日", reason)
+
+
+class TestActiveSourceRetry(unittest.TestCase):
+    def test_legacy_success_is_rechecked_then_only_failed_symbols_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "fetch-log.json"
+            state_path.write_text(json.dumps({
+                "update_state": {
+                    "tw-etf-holdings": {
+                        "period": "2026-12-H1",
+                        "status": "succeeded",
+                        "sources": {
+                            "active": {"period": "2026-12-H1", "status": "succeeded"}
+                        }
+                    }
+                }
+            }), encoding="utf-8")
+            calls = []
+            def run(command, **kwargs):
+                calls.append(command)
+                if len(calls) == 1:
+                    result = {"schema_version": 1, "failed_symbols": ["00419A"]}
+                    return SimpleNamespace(returncode=1, stdout="RESULT_JSON=" + json.dumps(result), stderr="")
+                result = {"schema_version": 1, "failed_symbols": []}
+                return SimpleNamespace(returncode=0, stdout="RESULT_JSON=" + json.dumps(result), stderr="")
+
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "_today", return_value="2026-12-04"), \
+                 patch.object(us_mod, "HOLDINGS_SOURCES", [("active", "active.py")]), \
+                 patch.object(us_mod.subprocess, "run", side_effect=run), \
+                 redirect_stdout(StringIO()):
+                args = SimpleNamespace(dry_run=False, force=False)
+                self.assertEqual(us_mod.cmd_holdings_run(args), 1)
+                first = json.loads(state_path.read_text(encoding="utf-8"))
+                active = first["update_state"]["tw-etf-holdings"]["sources"]["active"]
+                self.assertEqual(active["status"], "failed")
+                self.assertEqual(active["failed_symbols"], ["00419A"])
+                self.assertEqual(active["result_schema_version"], 1)
+
+                self.assertEqual(us_mod.cmd_holdings_run(args), 0)
+                second = json.loads(state_path.read_text(encoding="utf-8"))
+                active = second["update_state"]["tw-etf-holdings"]["sources"]["active"]
+                self.assertEqual(active["status"], "succeeded")
+                self.assertEqual(active["failed_symbols"], [])
+                self.assertIn(["--only", "00419A"], [calls[1][i:i+2] for i in range(len(calls[1])-1)])
+
+                self.assertEqual(us_mod.cmd_holdings_run(args), 0)
+                self.assertEqual(len(calls), 2)
+
+
+class TestActivePartialSuccess(unittest.TestCase):
+    def test_partial_symbol_failures_do_not_fail_job_or_lose_retry_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "fetch-log.json"
+            state_path.write_text(json.dumps({"update_state": {
+                "tw-etf-holdings": {
+                    "period": "2026-12-H1",
+                    "sources": {}
+                }
+            }}), encoding="utf-8")
+            result = {
+                "schema_version": 1,
+                "requested_symbols": ["00401A", "00402A", "00419A", "009834"],
+                "succeeded_symbols": ["00401A", "00402A"],
+                "failed_symbols": ["00419A", "009834"],
+                "unsupported_symbols": []
+            }
+            def run(command, **kwargs):
+                return SimpleNamespace(
+                    returncode=1,
+                    stdout="RESULT_JSON=" + json.dumps(result),
+                    stderr=""
+                )
+
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "_today", return_value="2026-12-09"), \
+                 patch.object(us_mod, "HOLDINGS_SOURCES", [("active", "active.py")]), \
+                 patch.object(us_mod.subprocess, "run", side_effect=run), \
+                 redirect_stdout(StringIO()):
+                args = SimpleNamespace(dry_run=False, force=False)
+                self.assertEqual(us_mod.cmd_holdings_run(args), 0)
+                saved = json.loads(state_path.read_text(encoding="utf-8"))
+                rec = saved["update_state"]["tw-etf-holdings"]
+                self.assertEqual(rec["status"], "partial")
+                self.assertEqual(rec["failed_sources"], ["active"])
+                active = rec["sources"]["active"]
+                self.assertEqual(active["status"], "failed")
+                self.assertEqual(active["failed_symbols"], ["00419A", "009834"])
+                self.assertEqual(active["result_schema_version"], 1)
 
 
 if __name__ == "__main__":
