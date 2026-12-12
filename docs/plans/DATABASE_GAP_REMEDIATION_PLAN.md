@@ -331,4 +331,3 @@
 - EDGAR 三筆中 EA 經本次獨立 SEC submissions 複驗（tickers=[]、25-NSE accession 在列）；KVUE/WBD 採 PR #101 稽核之 SEC filing accession 並與 `company_tickers` 無映射、us-edgar.json 無鍵之 fail-closed 事實交叉一致。
 - 原始 60 檔無 `gap_id` 欄位，序號為原始陣列順序；新版 gaps 亦無穩定 gap_id，後續追蹤請續用 (dataset, symbol, 欄位/日期) 鍵。
 - 00419A 判 FIXED_VERIFIED 係以原始缺口定義（MISSING_DATASET_ENTRY 條目存在且有有效資料）為準；其僅前十大、n=null 之殘餘已明列，不得解讀為完整持股已取得。
-
