@@ -1577,9 +1577,10 @@ def _fetch_twse_sector_history(today=None):
     - 回溯窗口 60 日曆日（TWSE_SECTOR_LOOKBACK_DAYS），跨春節連假仍有餘裕。
     - 重用既有交易日曆（_load_trade_calendar_days）跳過國定假日，避免白打 API；
       日曆未涵蓋時退回工作日推導（週末跳過）。
-    - 每日先打主端點（attempts=2 有限重試），失敗才打備援端點，避免正常路徑重複請求。
-    - 兩端點均失敗才略過該日並留 warn；歷史不足 21 筆時最新 close 仍更新，
-      chg_20d 交由 calc_chg_20d 回 None（不推算、不填補）。
+    - 每日先打主端點（attempts=2 有限重試）並解析；解析缺漏任一指數
+      （含例外／stat 異常／缺價格表）才打備援端點補缺漏，且不覆蓋主端點已成功者，
+      避免正常路徑重複請求；兩端點均無有效資料才略過該日並留 warn。
+    - 歷史不足時最新 close 仍更新（P3-2 決策），chg_20d 交由 calc_chg_20d 回 None（不推算、不填補）。
     """
     if today is None:
         today = _taipei_today()
@@ -1597,24 +1598,42 @@ def _fetch_twse_sector_history(today=None):
                 continue
         elif day.weekday() >= 5:
             continue
-        raw = None
-        last_err = None
-        for url_template in (TWSE_MI_INDEX_IND_URL, TWSE_MI_INDEX_IND_BACKUP_URL):
+        # 第三輪補強：備援端點依「解析結果」啟動，不只看 Exception。
+        # 主端點 HTTP 200 但 stat 異常／缺價格表／兩指數均無效 → 解析為空 → 試備援採其結果；
+        # 主端點只缺單一指數 → 保留已成功者，僅以備援補缺漏，不得覆蓋已成功者。
+        parsed = {}
+        primary_err = None
+        try:
+            raw = fetch_json(
+                TWSE_MI_INDEX_IND_URL.format(d=day.strftime("%Y%m%d")),
+                timeout=30, attempts=2,
+            )
+            parsed = _parse_twse_mi_index_ind(raw, day_iso)
+        except Exception as e:
+            primary_err = e
+        primary_reason = (f"主端點例外：{primary_err}" if primary_err is not None
+                          else "主端點解析無有效類股資料")
+        missing = [n for n in TWSE_SECTOR_INDEX_NAMES if n not in parsed]
+        if missing:
             try:
-                raw = fetch_json(
-                    url_template.format(d=day.strftime("%Y%m%d")),
+                raw_b = fetch_json(
+                    TWSE_MI_INDEX_IND_BACKUP_URL.format(d=day.strftime("%Y%m%d")),
                     timeout=30, attempts=2,
                 )
-                break
+                parsed_b = _parse_twse_mi_index_ind(raw_b, day_iso)
             except Exception as e:
-                last_err = e
-                raw = None
-                continue
-        if raw is None:
-            LOG.warn(f"TWSE 類股指數 {day_iso} 主備援端點均取得失敗，略過該日：{last_err}")
+                parsed_b = {}
+                LOG.warn(f"TWSE 類股指數 {day_iso} 備援端點取得失敗（{primary_reason}；備援錯誤：{e}）")
+            filled = [n for n in missing if n in parsed_b]
+            for n in filled:
+                parsed[n] = parsed_b[n]
+            if filled:
+                LOG.warn(f"TWSE 類股指數 {day_iso} {primary_reason}，備援端點補齊 {filled}（缺漏 {missing}）")
+            elif not parsed:
+                LOG.warn(f"TWSE 類股指數 {day_iso} 主備援端點均無有效資料，略過該日（{primary_reason}）")
+        if not parsed:
             time.sleep(0.25)
             continue
-        parsed = _parse_twse_mi_index_ind(raw, day_iso)
         for name in found:
             if name in parsed and len(found[name]) < 21:
                 found[name].append(parsed[name])
@@ -1852,16 +1871,25 @@ def run_indices():
     LOG.stats["fetched"] = len(indices) + len(etfs) + len(macro)
     LOG.stats["written"] = sum(1 for r in indices + etfs if r.get("close") is not None) + sum(1 for v in macro.values() if v.get("value") is not None)
 
-    # P1-1：meta.source 必須依實際更新結果產生，不得無條件宣稱 TWSE 已成功；
-    # 若類股指數為 stale 沿用，meta.source 須如實反映（舊值來源未更新）。
-    _twse_rows = [r for r in indices if r.get("yf") in ("^TWIIE", "^TWIIF")]
-    _twse_fresh = [r for r in _twse_rows if r.get("stale") is False and r.get("close") is not None]
-    _twse_stale = [r for r in _twse_rows if r.get("stale")]
-    if sector_official_ok and _twse_fresh and not _twse_stale:
+    # P1-1＋第三輪補強：meta.source 逐檔（^TWIIE／^TWIIF）判定 fresh／stale／無資料；
+    # 不得只看 sector_official_ok 或任一檔成功就宣稱兩檔皆已更新。
+    _twse_status = {}
+    for _sym in ("^TWIIE", "^TWIIF"):
+        _row = next((r for r in indices if r.get("yf") == _sym), None)
+        if _row is None or _row.get("close") is None:
+            _twse_status[_sym] = "missing"
+        elif _row.get("stale") is False:
+            _twse_status[_sym] = "fresh"
+        else:
+            _twse_status[_sym] = "stale"
+    _twse_states = set(_twse_status.values())
+    if _twse_states == {"fresh"}:
         _twse_source_note = " + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）"
-    elif _twse_fresh and _twse_stale:
+    elif "fresh" in _twse_states and "stale" in _twse_states:
         _twse_source_note = " + TWSE MI_INDEX type=IND（部分指數沿用舊值，見各列 stale 標示）"
-    elif _twse_stale:
+    elif "fresh" in _twse_states:  # fresh + missing（僅兩檔，不可能同時含 stale）
+        _twse_source_note = " + TWSE MI_INDEX type=IND（部分指數已更新，另一指數本次無資料）"
+    elif "stale" in _twse_states:  # 兩檔 stale，或 stale + missing
         _twse_source_note = "（TWSE 類股指數本次未更新，沿用舊值）"
     else:
         _twse_source_note = "（TWSE 類股指數本次無資料）"
