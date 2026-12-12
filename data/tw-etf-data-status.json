@@ -3,7 +3,7 @@
  "doc_type": "data_status",
  "market": "TW",
  "currency": "TWD",
- "generated_at": "2026-12-11",
+ "generated_at": "2026-12-12",
  "sources": {
   "nav": "data/etf-nav.json",
   "price": "data/stocks.json",
@@ -29,8 +29,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.21,
-    "price_asof": "2026-12-10",
+    "close": 10.28,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -41,22 +41,13 @@
     "items_count": 54,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00400A",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00401A": {
    "sym": "00401A",
@@ -68,8 +59,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.23,
-    "price_asof": "2026-12-10",
+    "close": 10.68,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -86,7 +77,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00402A": {
    "sym": "00402A",
@@ -98,8 +89,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.48,
-    "price_asof": "2026-12-10",
+    "close": 8.19,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -116,7 +107,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00403A": {
    "sym": "00403A",
@@ -128,8 +119,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.96,
-    "price_asof": "2026-12-10",
+    "close": 7.37,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -146,7 +137,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00404A": {
    "sym": "00404A",
@@ -158,8 +149,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.83,
-    "price_asof": "2026-12-10",
+    "close": 7.35,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -176,7 +167,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00405A": {
    "sym": "00405A",
@@ -188,8 +179,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.45,
-    "price_asof": "2026-12-10",
+    "close": 5.92,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -206,7 +197,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00406A": {
    "sym": "00406A",
@@ -218,8 +209,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.56,
-    "price_asof": "2026-12-10",
+    "close": 6.05,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -236,7 +227,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00407A": {
    "sym": "00407A",
@@ -248,8 +239,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.27,
-    "price_asof": "2026-12-10",
+    "close": 6.65,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -266,7 +257,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00408A": {
    "sym": "00408A",
@@ -278,8 +269,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.45,
-    "price_asof": "2026-12-10",
+    "close": 6.93,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -296,7 +287,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00409A": {
    "sym": "00409A",
@@ -308,8 +299,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.92,
-    "price_asof": "2026-12-10",
+    "close": 6.62,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -326,7 +317,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00410A": {
    "sym": "00410A",
@@ -338,8 +329,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.91,
-    "price_asof": "2026-12-10",
+    "close": 9.16,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -356,7 +347,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00411A": {
    "sym": "00411A",
@@ -368,8 +359,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.94,
-    "price_asof": "2026-12-10",
+    "close": 8.57,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -395,7 +386,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00412A": {
    "sym": "00412A",
@@ -407,8 +398,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.08,
-    "price_asof": "2026-12-10",
+    "close": 6.62,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -425,7 +416,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00413A": {
    "sym": "00413A",
@@ -437,8 +428,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.29,
-    "price_asof": "2026-12-10",
+    "close": 8.52,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -455,7 +446,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00415A": {
    "sym": "00415A",
@@ -467,8 +458,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.06,
-    "price_asof": "2026-12-10",
+    "close": 6.44,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -485,7 +476,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00416A": {
    "sym": "00416A",
@@ -497,8 +488,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.93,
-    "price_asof": "2026-12-10",
+    "close": 7.26,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -515,7 +506,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00418A": {
    "sym": "00418A",
@@ -527,8 +518,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.5,
-    "price_asof": "2026-12-10",
+    "close": 7.74,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -545,7 +536,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00419A": {
    "sym": "00419A",
@@ -557,8 +548,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.42,
-    "price_asof": "2026-12-10",
+    "close": 9.51,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -569,22 +560,13 @@
     "items_count": 10,
     "complete": null
    },
-   "gaps": [
-    {
-     "dataset": "etf-holdings",
-     "symbol": "00419A",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00420A": {
    "sym": "00420A",
@@ -596,8 +578,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.26,
-    "price_asof": "2026-12-10",
+    "close": 9.54,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -614,7 +596,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00421A": {
    "sym": "00421A",
@@ -626,8 +608,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.91,
-    "price_asof": "2026-12-10",
+    "close": 9.59,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -653,7 +635,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00422A": {
    "sym": "00422A",
@@ -665,8 +647,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.03,
-    "price_asof": "2026-12-10",
+    "close": 9.77,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -678,14 +660,6 @@
     "complete": false
    },
    "gaps": [
-    {
-     "dataset": "etf-holdings",
-     "symbol": "00422A",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    },
     {
      "dataset": "etf-fees",
      "symbol": "00422A",
@@ -700,7 +674,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "0050": {
    "sym": "0050",
@@ -712,8 +686,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 91.1,
-    "price_asof": "2026-12-10",
+    "close": 86.15,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -730,7 +704,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "0051": {
    "sym": "0051",
@@ -742,8 +716,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 115.45,
-    "price_asof": "2026-12-10",
+    "close": 110.15,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -760,7 +734,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "0052": {
    "sym": "0052",
@@ -772,8 +746,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 52.8,
-    "price_asof": "2026-12-10",
+    "close": 49.72,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -799,7 +773,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "0053": {
    "sym": "0053",
@@ -811,8 +785,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 24.88,
-    "price_asof": "2026-12-10",
+    "close": 23.4,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -838,7 +812,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "0055": {
    "sym": "0055",
@@ -850,8 +824,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 40.14,
-    "price_asof": "2026-12-10",
+    "close": 39.11,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -868,7 +842,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "0056": {
    "sym": "0056",
@@ -880,8 +854,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 46.84,
-    "price_asof": "2026-12-10",
+    "close": 45.0,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -898,7 +872,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "0057": {
    "sym": "0057",
@@ -910,8 +884,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 272.8,
-    "price_asof": "2026-12-10",
+    "close": 258.65,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -928,7 +902,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "0061": {
    "sym": "0061",
@@ -940,8 +914,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.23,
-    "price_asof": "2026-12-10",
+    "close": 22.15,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -958,7 +932,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "006201": {
    "sym": "006201",
@@ -970,8 +944,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.16,
-    "price_asof": "2026-12-10",
+    "close": 29.4,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -997,7 +971,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "006203": {
    "sym": "006203",
@@ -1009,8 +983,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 165.85,
-    "price_asof": "2026-12-10",
+    "close": 156.2,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1027,7 +1001,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "006204": {
    "sym": "006204",
@@ -1039,8 +1013,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 196.95,
-    "price_asof": "2026-12-10",
+    "close": 185.45,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1066,7 +1040,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "006205": {
    "sym": "006205",
@@ -1078,8 +1052,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 39.52,
-    "price_asof": "2026-12-10",
+    "close": 39.33,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1096,7 +1070,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "006206": {
    "sym": "006206",
@@ -1108,8 +1082,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.94,
-    "price_asof": "2026-12-10",
+    "close": 37.83,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1126,7 +1100,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "006207": {
    "sym": "006207",
@@ -1138,8 +1112,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.7,
-    "price_asof": "2026-12-10",
+    "close": 29.53,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1156,7 +1130,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "006208": {
    "sym": "006208",
@@ -1168,8 +1142,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 205.65,
-    "price_asof": "2026-12-10",
+    "close": 193.7,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1186,7 +1160,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00625K": {
    "sym": "00625K",
@@ -1199,7 +1173,7 @@
    },
    "price": {
     "close": null,
-    "price_asof": "2026-12-10",
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1225,7 +1199,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00631L": {
    "sym": "00631L",
@@ -1237,8 +1211,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 24.57,
-    "price_asof": "2026-12-10",
+    "close": 21.6,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1264,7 +1238,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00632R": {
    "sym": "00632R",
@@ -1276,8 +1250,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.27,
-    "price_asof": "2026-12-10",
+    "close": 11.99,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1294,7 +1268,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00633L": {
    "sym": "00633L",
@@ -1306,8 +1280,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.6,
-    "price_asof": "2026-12-10",
+    "close": 38.44,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1324,7 +1298,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00634R": {
    "sym": "00634R",
@@ -1336,8 +1310,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 3.47,
-    "price_asof": "2026-12-10",
+    "close": 3.48,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1354,7 +1328,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00635U": {
    "sym": "00635U",
@@ -1366,8 +1340,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.88,
-    "price_asof": "2026-12-10",
+    "close": 37.34,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1384,7 +1358,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00636": {
    "sym": "00636",
@@ -1396,8 +1370,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.13,
-    "price_asof": "2026-12-10",
+    "close": 25.03,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1408,22 +1382,13 @@
     "items_count": 49,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00636",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00636K": {
    "sym": "00636K",
@@ -1435,8 +1400,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.66,
-    "price_asof": "2026-12-10",
+    "close": 7.57,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1455,22 +1420,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00636K",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00637L": {
    "sym": "00637L",
@@ -1482,8 +1439,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.17,
-    "price_asof": "2026-12-10",
+    "close": 16.08,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1500,7 +1457,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00638R": {
    "sym": "00638R",
@@ -1513,7 +1470,7 @@
    },
    "price": {
     "close": 7.54,
-    "price_asof": "2026-12-10",
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1539,7 +1496,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00639": {
    "sym": "00639",
@@ -1551,8 +1508,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.01,
-    "price_asof": "2026-12-10",
+    "close": 12.83,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1569,7 +1526,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00640L": {
    "sym": "00640L",
@@ -1581,8 +1538,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 96.95,
-    "price_asof": "2026-12-10",
+    "close": 91.7,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1599,7 +1556,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00641R": {
    "sym": "00641R",
@@ -1611,8 +1568,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 3.81,
-    "price_asof": "2026-12-10",
+    "close": 3.91,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1629,7 +1586,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00642U": {
    "sym": "00642U",
@@ -1641,8 +1598,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.35,
-    "price_asof": "2026-12-10",
+    "close": 28.57,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1659,7 +1616,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00643": {
    "sym": "00643",
@@ -1671,8 +1628,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.4,
-    "price_asof": "2026-12-10",
+    "close": 15.18,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1689,7 +1646,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00643K": {
    "sym": "00643K",
@@ -1702,7 +1659,7 @@
    },
    "price": {
     "close": null,
-    "price_asof": "2026-12-10",
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1728,7 +1685,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00645": {
    "sym": "00645",
@@ -1740,8 +1697,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 55.35,
-    "price_asof": "2026-12-10",
+    "close": 53.85,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1758,7 +1715,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00646": {
    "sym": "00646",
@@ -1770,8 +1727,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 75.1,
-    "price_asof": "2026-12-10",
+    "close": 73.25,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1788,7 +1745,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00647L": {
    "sym": "00647L",
@@ -1800,8 +1757,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 123.15,
-    "price_asof": "2026-12-10",
+    "close": 116.75,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1827,7 +1784,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00648R": {
    "sym": "00648R",
@@ -1839,8 +1796,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 4.21,
-    "price_asof": "2026-12-10",
+    "close": 4.31,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1857,7 +1814,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00650L": {
    "sym": "00650L",
@@ -1869,8 +1826,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.59,
-    "price_asof": "2026-12-10",
+    "close": 13.36,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1887,7 +1844,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00651R": {
    "sym": "00651R",
@@ -1899,8 +1856,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 5.8,
-    "price_asof": "2026-12-10",
+    "close": 5.85,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1917,7 +1874,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00652": {
    "sym": "00652",
@@ -1929,8 +1886,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.63,
-    "price_asof": "2026-12-10",
+    "close": 37.34,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1947,7 +1904,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00653L": {
    "sym": "00653L",
@@ -1959,8 +1916,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 52.6,
-    "price_asof": "2026-12-10",
+    "close": 51.7,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -1977,7 +1934,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00654R": {
    "sym": "00654R",
@@ -1989,8 +1946,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.38,
-    "price_asof": "2026-12-10",
+    "close": 6.42,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2016,7 +1973,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00655L": {
    "sym": "00655L",
@@ -2028,8 +1985,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.78,
-    "price_asof": "2026-12-10",
+    "close": 26.65,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2040,22 +1997,13 @@
     "items_count": 2,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00655L",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00656R": {
    "sym": "00656R",
@@ -2067,8 +2015,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.63,
-    "price_asof": "2026-12-10",
+    "close": 6.66,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2087,22 +2035,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00656R",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00657": {
    "sym": "00657",
@@ -2114,8 +2054,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 71.2,
-    "price_asof": "2026-12-10",
+    "close": 69.05,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2132,7 +2072,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00657K": {
    "sym": "00657K",
@@ -2144,8 +2084,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.63,
-    "price_asof": "2026-12-10",
+    "close": 20.94,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2171,7 +2111,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00660": {
    "sym": "00660",
@@ -2183,8 +2123,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 45.3,
-    "price_asof": "2026-12-10",
+    "close": 43.74,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2201,7 +2141,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00661": {
    "sym": "00661",
@@ -2213,8 +2153,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 77.7,
-    "price_asof": "2026-12-10",
+    "close": 75.0,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2231,7 +2171,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00662": {
    "sym": "00662",
@@ -2243,8 +2183,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.53,
-    "price_asof": "2026-12-10",
+    "close": 21.85,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2270,7 +2210,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00663L": {
    "sym": "00663L",
@@ -2282,8 +2222,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 69.4,
-    "price_asof": "2026-12-10",
+    "close": 60.45,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2294,22 +2234,13 @@
     "items_count": 1,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00663L",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00664R": {
    "sym": "00664R",
@@ -2321,8 +2252,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 1.81,
-    "price_asof": "2026-12-10",
+    "close": 1.93,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2333,22 +2264,13 @@
     "items_count": 1,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00664R",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00665L": {
    "sym": "00665L",
@@ -2360,8 +2282,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.65,
-    "price_asof": "2026-12-10",
+    "close": 7.6,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2378,7 +2300,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00666R": {
    "sym": "00666R",
@@ -2390,8 +2312,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.15,
-    "price_asof": "2026-12-10",
+    "close": 10.06,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2417,7 +2339,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00668": {
    "sym": "00668",
@@ -2429,8 +2351,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 60.9,
-    "price_asof": "2026-12-10",
+    "close": 59.3,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2441,22 +2363,13 @@
     "items_count": 31,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00668",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00668K": {
    "sym": "00668K",
@@ -2468,8 +2381,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.57,
-    "price_asof": "2026-12-10",
+    "close": 18.02,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2488,22 +2401,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00668K",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00669R": {
    "sym": "00669R",
@@ -2515,8 +2420,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 5.59,
-    "price_asof": "2026-12-10",
+    "close": 5.73,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2527,22 +2432,13 @@
     "items_count": 1,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00669R",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00670L": {
    "sym": "00670L",
@@ -2554,8 +2450,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 155.25,
-    "price_asof": "2026-12-10",
+    "close": 146.0,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2572,7 +2468,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00671R": {
    "sym": "00671R",
@@ -2584,8 +2480,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 2.67,
-    "price_asof": "2026-12-10",
+    "close": 2.75,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2602,7 +2498,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00673R": {
    "sym": "00673R",
@@ -2614,8 +2510,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.35,
-    "price_asof": "2026-12-10",
+    "close": 11.67,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2641,7 +2537,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00674R": {
    "sym": "00674R",
@@ -2653,8 +2549,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.23,
-    "price_asof": "2026-12-10",
+    "close": 33.51,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2680,7 +2576,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00675L": {
    "sym": "00675L",
@@ -2692,8 +2588,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 208.6,
-    "price_asof": "2026-12-10",
+    "close": 181.25,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2710,7 +2606,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00676R": {
    "sym": "00676R",
@@ -2722,8 +2618,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.21,
-    "price_asof": "2026-12-10",
+    "close": 6.59,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2740,7 +2636,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00678": {
    "sym": "00678",
@@ -2752,8 +2648,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 48.52,
-    "price_asof": "2026-12-10",
+    "close": 47.22,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2770,7 +2666,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00679B": {
    "sym": "00679B",
@@ -2782,8 +2678,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.54,
-    "price_asof": "2026-12-10",
+    "close": 26.79,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2809,7 +2705,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00680L": {
    "sym": "00680L",
@@ -2821,8 +2717,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.32,
-    "price_asof": "2026-12-10",
+    "close": 6.44,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2839,7 +2735,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00681R": {
    "sym": "00681R",
@@ -2851,8 +2747,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.11,
-    "price_asof": "2026-12-10",
+    "close": 21.89,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2878,7 +2774,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00682U": {
    "sym": "00682U",
@@ -2890,8 +2786,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.63,
-    "price_asof": "2026-12-10",
+    "close": 21.9,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2917,7 +2813,7 @@
      "gap_type": "PARTIAL_KLINE_CANDIDATE",
      "status": "pending_verification",
      "priority": "P3",
-     "detail": "六檔 U 尾 K 線根數不一致（{'00635U': 331, '00642U': 331, '00682U': 244, '00693U': 331, '00738U': 331, '00763U': 331}）；可能為低流動性無成交日（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；本階段禁止重寫行情，僅登錄待驗"
+     "detail": "六檔 U 尾 K 線根數不一致（{'00635U': 332, '00642U': 332, '00682U': 245, '00693U': 332, '00738U': 332, '00763U': 332}）；可能為低流動性無成交日（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；本階段禁止重寫行情，僅登錄待驗"
     }
    ],
    "quality_grade": "B",
@@ -2925,7 +2821,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00683L": {
    "sym": "00683L",
@@ -2937,8 +2833,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.92,
-    "price_asof": "2026-12-10",
+    "close": 24.38,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -2964,7 +2860,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00684R": {
    "sym": "00684R",
@@ -2976,8 +2872,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.4,
-    "price_asof": "2026-12-10",
+    "close": 14.23,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3003,7 +2899,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00685L": {
    "sym": "00685L",
@@ -3015,8 +2911,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.01,
-    "price_asof": "2026-12-10",
+    "close": 6.98,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3042,7 +2938,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00686R": {
    "sym": "00686R",
@@ -3054,8 +2950,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 1.12,
-    "price_asof": "2026-12-10",
+    "close": 1.18,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3072,7 +2968,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00687B": {
    "sym": "00687B",
@@ -3084,8 +2980,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.9,
-    "price_asof": "2026-12-10",
+    "close": 28.15,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3104,22 +3000,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00687B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00687C": {
    "sym": "00687C",
@@ -3131,8 +3019,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.1,
-    "price_asof": "2026-12-10",
+    "close": 9.17,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3151,22 +3039,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00687C",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00688L": {
    "sym": "00688L",
@@ -3178,8 +3058,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.32,
-    "price_asof": "2026-12-10",
+    "close": 6.42,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3190,22 +3070,13 @@
     "items_count": 1,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00688L",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00689R": {
    "sym": "00689R",
@@ -3217,8 +3088,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.24,
-    "price_asof": "2026-12-10",
+    "close": 23.06,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3237,22 +3108,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00689R",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00690": {
    "sym": "00690",
@@ -3264,8 +3127,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 61.6,
-    "price_asof": "2026-12-10",
+    "close": 57.6,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3282,7 +3145,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00692": {
    "sym": "00692",
@@ -3294,8 +3157,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 77.5,
-    "price_asof": "2026-12-10",
+    "close": 73.0,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3312,7 +3175,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00693U": {
    "sym": "00693U",
@@ -3324,8 +3187,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.14,
-    "price_asof": "2026-12-10",
+    "close": 22.88,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3342,7 +3205,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00694B": {
    "sym": "00694B",
@@ -3354,8 +3217,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 43.2,
-    "price_asof": "2026-12-10",
+    "close": 43.31,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3381,7 +3244,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00695B": {
    "sym": "00695B",
@@ -3393,8 +3256,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.63,
-    "price_asof": "2026-12-10",
+    "close": 35.82,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3420,7 +3283,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00696B": {
    "sym": "00696B",
@@ -3432,8 +3295,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.89,
-    "price_asof": "2026-12-10",
+    "close": 29.18,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3459,7 +3322,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00697B": {
    "sym": "00697B",
@@ -3471,8 +3334,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 36.22,
-    "price_asof": "2026-12-10",
+    "close": 36.43,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3498,7 +3361,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00700": {
    "sym": "00700",
@@ -3510,8 +3373,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.23,
-    "price_asof": "2026-12-10",
+    "close": 16.28,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3528,7 +3391,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00701": {
    "sym": "00701",
@@ -3540,8 +3403,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 39.07,
-    "price_asof": "2026-12-10",
+    "close": 38.57,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3552,22 +3415,13 @@
     "items_count": 31,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00701",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00702": {
    "sym": "00702",
@@ -3579,8 +3433,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.9,
-    "price_asof": "2026-12-10",
+    "close": 25.52,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3591,22 +3445,13 @@
     "items_count": 50,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00702",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00703": {
    "sym": "00703",
@@ -3619,7 +3464,7 @@
    },
    "price": {
     "close": 17.55,
-    "price_asof": "2026-12-10",
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3636,7 +3481,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00706L": {
    "sym": "00706L",
@@ -3648,8 +3493,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.27,
-    "price_asof": "2026-12-10",
+    "close": 18.13,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3675,7 +3520,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00707R": {
    "sym": "00707R",
@@ -3687,8 +3532,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": null,
-    "price_asof": "2026-12-10",
+    "close": 33.02,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3714,7 +3559,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00708L": {
    "sym": "00708L",
@@ -3726,8 +3571,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 58.2,
-    "price_asof": "2026-12-10",
+    "close": 53.7,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3744,7 +3589,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00709": {
    "sym": "00709",
@@ -3756,8 +3601,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 40.21,
-    "price_asof": "2026-12-10",
+    "close": 39.37,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3774,7 +3619,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00710B": {
    "sym": "00710B",
@@ -3786,8 +3631,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.99,
-    "price_asof": "2026-12-10",
+    "close": 18.95,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3804,7 +3649,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00711B": {
    "sym": "00711B",
@@ -3816,8 +3661,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.47,
-    "price_asof": "2026-12-10",
+    "close": 15.5,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3834,7 +3679,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00712": {
    "sym": "00712",
@@ -3846,8 +3691,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.6,
-    "price_asof": "2026-12-10",
+    "close": 6.65,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3864,7 +3709,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00713": {
    "sym": "00713",
@@ -3876,8 +3721,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 59.9,
-    "price_asof": "2026-12-10",
+    "close": 59.1,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3894,7 +3739,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00714": {
    "sym": "00714",
@@ -3906,8 +3751,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.32,
-    "price_asof": "2026-12-10",
+    "close": 22.08,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3924,7 +3769,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00715L": {
    "sym": "00715L",
@@ -3936,8 +3781,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 60.35,
-    "price_asof": "2026-12-10",
+    "close": 57.5,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3963,7 +3808,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00717": {
    "sym": "00717",
@@ -3975,8 +3820,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.61,
-    "price_asof": "2026-12-10",
+    "close": 13.48,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -3993,7 +3838,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00719B": {
    "sym": "00719B",
@@ -4005,8 +3850,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.18,
-    "price_asof": "2026-12-10",
+    "close": 32.27,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4032,7 +3877,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00720B": {
    "sym": "00720B",
@@ -4044,8 +3889,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.34,
-    "price_asof": "2026-12-10",
+    "close": 32.56,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4071,7 +3916,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00722B": {
    "sym": "00722B",
@@ -4083,8 +3928,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 34.26,
-    "price_asof": "2026-12-10",
+    "close": 34.5,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4110,7 +3955,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00723B": {
    "sym": "00723B",
@@ -4122,8 +3967,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.87,
-    "price_asof": "2026-12-10",
+    "close": 29.09,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4149,7 +3994,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00724B": {
    "sym": "00724B",
@@ -4161,8 +4006,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.2,
-    "price_asof": "2026-12-10",
+    "close": 33.37,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4188,7 +4033,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00725B": {
    "sym": "00725B",
@@ -4200,8 +4045,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 34.26,
-    "price_asof": "2026-12-10",
+    "close": 34.46,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4220,22 +4065,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00725B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00726B": {
    "sym": "00726B",
@@ -4247,8 +4084,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.23,
-    "price_asof": "2026-12-10",
+    "close": 32.32,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4267,22 +4104,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00726B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00727B": {
    "sym": "00727B",
@@ -4294,8 +4123,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 39.63,
-    "price_asof": "2026-12-10",
+    "close": 39.62,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4314,22 +4143,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00727B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00728": {
    "sym": "00728",
@@ -4341,8 +4162,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 51.95,
-    "price_asof": "2026-12-10",
+    "close": 48.91,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4359,7 +4180,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00730": {
    "sym": "00730",
@@ -4371,8 +4192,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.2,
-    "price_asof": "2026-12-10",
+    "close": 25.28,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4389,7 +4210,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00731": {
    "sym": "00731",
@@ -4401,8 +4222,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 84.9,
-    "price_asof": "2026-12-10",
+    "close": 82.5,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4419,7 +4240,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00733": {
    "sym": "00733",
@@ -4431,8 +4252,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 54.75,
-    "price_asof": "2026-12-10",
+    "close": 49.9,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4449,7 +4270,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00734B": {
    "sym": "00734B",
@@ -4461,8 +4282,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.48,
-    "price_asof": "2026-12-10",
+    "close": 15.45,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4488,7 +4309,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00735": {
    "sym": "00735",
@@ -4500,8 +4321,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 83.8,
-    "price_asof": "2026-12-10",
+    "close": 78.05,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4512,22 +4333,13 @@
     "items_count": 79,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00735",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00736": {
    "sym": "00736",
@@ -4539,8 +4351,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.4,
-    "price_asof": "2026-12-10",
+    "close": 28.72,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4551,22 +4363,13 @@
     "items_count": 213,
     "complete": false
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00736",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00737": {
    "sym": "00737",
@@ -4578,8 +4381,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.69,
-    "price_asof": "2026-12-10",
+    "close": 36.69,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4590,22 +4393,13 @@
     "items_count": 112,
     "complete": false
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00737",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00738U": {
    "sym": "00738U",
@@ -4617,8 +4411,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.95,
-    "price_asof": "2026-12-10",
+    "close": 33.42,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4635,7 +4429,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00739": {
    "sym": "00739",
@@ -4647,8 +4441,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.25,
-    "price_asof": "2026-12-10",
+    "close": 24.94,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4665,7 +4459,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00740B": {
    "sym": "00740B",
@@ -4677,8 +4471,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.54,
-    "price_asof": "2026-12-10",
+    "close": 37.72,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4704,7 +4498,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00741B": {
    "sym": "00741B",
@@ -4716,8 +4510,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.39,
-    "price_asof": "2026-12-10",
+    "close": 37.36,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4743,7 +4537,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00746B": {
    "sym": "00746B",
@@ -4755,8 +4549,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.16,
-    "price_asof": "2026-12-10",
+    "close": 35.34,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4782,7 +4576,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00749B": {
    "sym": "00749B",
@@ -4794,8 +4588,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 30.68,
-    "price_asof": "2026-12-10",
+    "close": 30.79,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4821,7 +4615,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00750B": {
    "sym": "00750B",
@@ -4833,8 +4627,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.54,
-    "price_asof": "2026-12-10",
+    "close": 31.7,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4860,7 +4654,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00751B": {
    "sym": "00751B",
@@ -4872,8 +4666,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.08,
-    "price_asof": "2026-12-10",
+    "close": 31.27,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4899,7 +4693,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00752": {
    "sym": "00752",
@@ -4911,8 +4705,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.64,
-    "price_asof": "2026-12-10",
+    "close": 20.46,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4929,7 +4723,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00753L": {
    "sym": "00753L",
@@ -4941,8 +4735,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.05,
-    "price_asof": "2026-12-10",
+    "close": 6.95,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4959,7 +4753,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00754B": {
    "sym": "00754B",
@@ -4971,8 +4765,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.07,
-    "price_asof": "2026-12-10",
+    "close": 32.27,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -4998,7 +4792,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00755B": {
    "sym": "00755B",
@@ -5010,8 +4804,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.33,
-    "price_asof": "2026-12-10",
+    "close": 32.51,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5037,7 +4831,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00756B": {
    "sym": "00756B",
@@ -5049,8 +4843,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.69,
-    "price_asof": "2026-12-10",
+    "close": 29.73,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5076,7 +4870,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00757": {
    "sym": "00757",
@@ -5088,8 +4882,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 128.1,
-    "price_asof": "2026-12-10",
+    "close": 124.95,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5106,7 +4900,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00758B": {
    "sym": "00758B",
@@ -5118,8 +4912,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 51.25,
-    "price_asof": "2026-12-10",
+    "close": 51.5,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5145,7 +4939,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00759B": {
    "sym": "00759B",
@@ -5157,8 +4951,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 54.2,
-    "price_asof": "2026-12-10",
+    "close": 54.55,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5184,7 +4978,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00760B": {
    "sym": "00760B",
@@ -5196,8 +4990,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 51.6,
-    "price_asof": "2026-12-10",
+    "close": 52.0,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5223,7 +5017,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00761B": {
    "sym": "00761B",
@@ -5235,8 +5029,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.81,
-    "price_asof": "2026-12-10",
+    "close": 34.0,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5255,22 +5049,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00761B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00762": {
    "sym": "00762",
@@ -5282,8 +5068,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 92.45,
-    "price_asof": "2026-12-10",
+    "close": 88.7,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5300,7 +5086,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00763U": {
    "sym": "00763U",
@@ -5312,8 +5098,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.14,
-    "price_asof": "2026-12-10",
+    "close": 28.36,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5330,7 +5116,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00764B": {
    "sym": "00764B",
@@ -5342,8 +5128,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.82,
-    "price_asof": "2026-12-10",
+    "close": 28.09,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5369,7 +5155,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00768B": {
    "sym": "00768B",
@@ -5381,8 +5167,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 49.04,
-    "price_asof": "2026-12-10",
+    "close": 49.58,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5408,7 +5194,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00770": {
    "sym": "00770",
@@ -5420,8 +5206,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 56.4,
-    "price_asof": "2026-12-10",
+    "close": 54.45,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5432,22 +5218,13 @@
     "items_count": 279,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00770",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00771": {
    "sym": "00771",
@@ -5459,8 +5236,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.72,
-    "price_asof": "2026-12-10",
+    "close": 14.6,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5477,7 +5254,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00772B": {
    "sym": "00772B",
@@ -5489,8 +5266,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.22,
-    "price_asof": "2026-12-10",
+    "close": 33.42,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5516,7 +5293,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00773B": {
    "sym": "00773B",
@@ -5528,8 +5305,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.33,
-    "price_asof": "2026-12-10",
+    "close": 35.51,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5555,7 +5332,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00775B": {
    "sym": "00775B",
@@ -5567,8 +5344,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.62,
-    "price_asof": "2026-12-10",
+    "close": 31.82,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5594,7 +5371,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00777B": {
    "sym": "00777B",
@@ -5606,8 +5383,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.0,
-    "price_asof": "2026-12-10",
+    "close": 32.18,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5633,7 +5410,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00778B": {
    "sym": "00778B",
@@ -5645,8 +5422,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.73,
-    "price_asof": "2026-12-10",
+    "close": 33.89,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5672,7 +5449,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00779B": {
    "sym": "00779B",
@@ -5684,8 +5461,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.1,
-    "price_asof": "2026-12-10",
+    "close": 28.33,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5711,7 +5488,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00780B": {
    "sym": "00780B",
@@ -5723,8 +5500,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.08,
-    "price_asof": "2026-12-10",
+    "close": 37.2,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5743,22 +5520,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00780B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00781B": {
    "sym": "00781B",
@@ -5770,8 +5539,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.5,
-    "price_asof": "2026-12-10",
+    "close": 27.6,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5790,22 +5559,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00781B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00782B": {
    "sym": "00782B",
@@ -5817,8 +5578,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.97,
-    "price_asof": "2026-12-10",
+    "close": 30.13,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5837,22 +5598,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00782B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00783": {
    "sym": "00783",
@@ -5864,8 +5617,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 24.89,
-    "price_asof": "2026-12-10",
+    "close": 24.32,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5882,7 +5635,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00785B": {
    "sym": "00785B",
@@ -5894,8 +5647,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 34.54,
-    "price_asof": "2026-12-10",
+    "close": 34.68,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5921,7 +5674,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00786B": {
    "sym": "00786B",
@@ -5933,8 +5686,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.26,
-    "price_asof": "2026-12-10",
+    "close": 32.41,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5960,7 +5713,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00787B": {
    "sym": "00787B",
@@ -5972,8 +5725,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.55,
-    "price_asof": "2026-12-10",
+    "close": 32.78,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -5999,7 +5752,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00788B": {
    "sym": "00788B",
@@ -6011,8 +5764,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.86,
-    "price_asof": "2026-12-10",
+    "close": 30.06,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6038,7 +5791,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00789B": {
    "sym": "00789B",
@@ -6050,8 +5803,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 47.13,
-    "price_asof": "2026-12-10",
+    "close": 47.33,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6077,7 +5830,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00791B": {
    "sym": "00791B",
@@ -6089,8 +5842,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 58.2,
-    "price_asof": "2026-12-10",
+    "close": 58.35,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6116,7 +5869,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00792B": {
    "sym": "00792B",
@@ -6128,8 +5881,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.45,
-    "price_asof": "2026-12-10",
+    "close": 31.7,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6155,7 +5908,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00795B": {
    "sym": "00795B",
@@ -6167,8 +5920,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.65,
-    "price_asof": "2026-12-10",
+    "close": 26.93,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6194,7 +5947,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00799B": {
    "sym": "00799B",
@@ -6206,8 +5959,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.25,
-    "price_asof": "2026-12-10",
+    "close": 29.44,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6226,22 +5979,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00799B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00830": {
    "sym": "00830",
@@ -6253,8 +5998,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 66.6,
-    "price_asof": "2026-12-10",
+    "close": 63.55,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6265,22 +6010,13 @@
     "items_count": 31,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00830",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00834B": {
    "sym": "00834B",
@@ -6292,8 +6028,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.72,
-    "price_asof": "2026-12-10",
+    "close": 33.84,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6319,7 +6055,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00836B": {
    "sym": "00836B",
@@ -6331,8 +6067,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.49,
-    "price_asof": "2026-12-10",
+    "close": 28.62,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6358,7 +6094,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00840B": {
    "sym": "00840B",
@@ -6370,8 +6106,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.45,
-    "price_asof": "2026-12-10",
+    "close": 29.59,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6397,7 +6133,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00841B": {
    "sym": "00841B",
@@ -6409,8 +6145,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.96,
-    "price_asof": "2026-12-10",
+    "close": 28.1,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6436,7 +6172,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00842B": {
    "sym": "00842B",
@@ -6448,8 +6184,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.44,
-    "price_asof": "2026-12-10",
+    "close": 29.5,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6475,7 +6211,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00844B": {
    "sym": "00844B",
@@ -6487,8 +6223,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 30.63,
-    "price_asof": "2026-12-10",
+    "close": 30.84,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6514,7 +6250,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00845B": {
    "sym": "00845B",
@@ -6526,8 +6262,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.79,
-    "price_asof": "2026-12-10",
+    "close": 32.9,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6553,7 +6289,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00846B": {
    "sym": "00846B",
@@ -6565,8 +6301,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.63,
-    "price_asof": "2026-12-10",
+    "close": 35.67,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6592,7 +6328,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00848B": {
    "sym": "00848B",
@@ -6604,8 +6340,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.33,
-    "price_asof": "2026-12-10",
+    "close": 33.51,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6631,7 +6367,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00849B": {
    "sym": "00849B",
@@ -6643,8 +6379,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.58,
-    "price_asof": "2026-12-10",
+    "close": 38.69,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6670,7 +6406,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00850": {
    "sym": "00850",
@@ -6682,8 +6418,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 76.4,
-    "price_asof": "2026-12-10",
+    "close": 71.75,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6700,7 +6436,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00851": {
    "sym": "00851",
@@ -6712,8 +6448,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 61.85,
-    "price_asof": "2026-12-10",
+    "close": 59.4,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6730,7 +6466,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00852L": {
    "sym": "00852L",
@@ -6742,8 +6478,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": null,
-    "price_asof": "2026-12-10",
+    "close": 29.8,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6769,7 +6505,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00853B": {
    "sym": "00853B",
@@ -6781,8 +6517,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.45,
-    "price_asof": "2026-12-10",
+    "close": 27.55,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6808,7 +6544,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00856B": {
    "sym": "00856B",
@@ -6820,8 +6556,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.92,
-    "price_asof": "2026-12-10",
+    "close": 39.06,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6847,7 +6583,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00857B": {
    "sym": "00857B",
@@ -6859,8 +6595,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.18,
-    "price_asof": "2026-12-10",
+    "close": 23.4,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6886,7 +6622,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00858": {
    "sym": "00858",
@@ -6898,8 +6634,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 34.76,
-    "price_asof": "2026-12-10",
+    "close": 33.87,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6925,7 +6661,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00859B": {
    "sym": "00859B",
@@ -6937,8 +6673,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 42.5,
-    "price_asof": "2026-12-10",
+    "close": 42.61,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -6964,7 +6700,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00860B": {
    "sym": "00860B",
@@ -6976,8 +6712,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 39.05,
-    "price_asof": "2026-12-10",
+    "close": 39.15,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7003,7 +6739,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00861": {
    "sym": "00861",
@@ -7015,8 +6751,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 74.25,
-    "price_asof": "2026-12-10",
+    "close": 71.2,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7033,7 +6769,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00862B": {
    "sym": "00862B",
@@ -7045,8 +6781,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 30.96,
-    "price_asof": "2026-12-10",
+    "close": 31.18,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7072,7 +6808,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00863B": {
    "sym": "00863B",
@@ -7084,8 +6820,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.14,
-    "price_asof": "2026-12-10",
+    "close": 31.32,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7111,7 +6847,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00864B": {
    "sym": "00864B",
@@ -7123,8 +6859,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 47.74,
-    "price_asof": "2026-12-10",
+    "close": 47.87,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7150,7 +6886,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00865B": {
    "sym": "00865B",
@@ -7162,8 +6898,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 51.2,
-    "price_asof": "2026-12-10",
+    "close": 51.25,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7174,22 +6910,13 @@
     "items_count": 10,
     "complete": false
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00865B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00867B": {
    "sym": "00867B",
@@ -7201,8 +6928,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.68,
-    "price_asof": "2026-12-10",
+    "close": 29.83,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7228,7 +6955,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00870B": {
    "sym": "00870B",
@@ -7240,8 +6967,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": null,
-    "price_asof": "2026-12-10",
+    "close": 27.27,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7267,7 +6994,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00875": {
    "sym": "00875",
@@ -7279,8 +7006,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 69.0,
-    "price_asof": "2026-12-10",
+    "close": 67.05,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7291,22 +7018,13 @@
     "items_count": 62,
     "complete": false
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00875",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00876": {
    "sym": "00876",
@@ -7318,8 +7036,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 70.15,
-    "price_asof": "2026-12-10",
+    "close": 66.5,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7336,7 +7054,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00877": {
    "sym": "00877",
@@ -7348,8 +7066,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.97,
-    "price_asof": "2026-12-10",
+    "close": 23.15,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7375,7 +7093,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00878": {
    "sym": "00878",
@@ -7387,8 +7105,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.45,
-    "price_asof": "2026-12-10",
+    "close": 27.5,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7399,22 +7117,13 @@
     "items_count": 31,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00878",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00881": {
    "sym": "00881",
@@ -7426,8 +7135,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 40.1,
-    "price_asof": "2026-12-10",
+    "close": 37.53,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7438,22 +7147,13 @@
     "items_count": 31,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00881",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00882": {
    "sym": "00882",
@@ -7466,7 +7166,7 @@
    },
    "price": {
     "close": 15.25,
-    "price_asof": "2026-12-10",
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7483,7 +7183,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00884B": {
    "sym": "00884B",
@@ -7495,8 +7195,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.35,
-    "price_asof": "2026-12-10",
+    "close": 28.51,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7522,7 +7222,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00885": {
    "sym": "00885",
@@ -7534,8 +7234,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.08,
-    "price_asof": "2026-12-10",
+    "close": 17.01,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7552,7 +7252,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00886": {
    "sym": "00886",
@@ -7564,8 +7264,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 47.17,
-    "price_asof": "2026-12-10",
+    "close": 45.77,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7591,7 +7291,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00887": {
    "sym": "00887",
@@ -7603,8 +7303,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.3,
-    "price_asof": "2026-12-10",
+    "close": 12.82,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7630,7 +7330,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00888": {
    "sym": "00888",
@@ -7642,8 +7342,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.33,
-    "price_asof": "2026-12-10",
+    "close": 24.93,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7669,7 +7369,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00890B": {
    "sym": "00890B",
@@ -7681,8 +7381,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.31,
-    "price_asof": "2026-12-10",
+    "close": 31.44,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7708,7 +7408,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00891": {
    "sym": "00891",
@@ -7720,8 +7420,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.84,
-    "price_asof": "2026-12-10",
+    "close": 25.95,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7738,7 +7438,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00892": {
    "sym": "00892",
@@ -7750,8 +7450,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.34,
-    "price_asof": "2026-12-10",
+    "close": 27.24,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7768,7 +7468,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00893": {
    "sym": "00893",
@@ -7780,8 +7480,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.03,
-    "price_asof": "2026-12-10",
+    "close": 35.58,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7792,22 +7492,13 @@
     "items_count": 31,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00893",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00894": {
    "sym": "00894",
@@ -7819,8 +7510,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 36.65,
-    "price_asof": "2026-12-10",
+    "close": 33.86,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7837,7 +7528,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00895": {
    "sym": "00895",
@@ -7849,8 +7540,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 42.02,
-    "price_asof": "2026-12-10",
+    "close": 40.33,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7867,7 +7558,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00896": {
    "sym": "00896",
@@ -7879,8 +7570,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.5,
-    "price_asof": "2026-12-10",
+    "close": 21.18,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7897,7 +7588,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00897": {
    "sym": "00897",
@@ -7909,8 +7600,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.13,
-    "price_asof": "2026-12-10",
+    "close": 13.71,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7927,7 +7618,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00898": {
    "sym": "00898",
@@ -7939,8 +7630,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.01,
-    "price_asof": "2026-12-10",
+    "close": 10.57,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7951,22 +7642,13 @@
     "items_count": 50,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00898",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00899": {
    "sym": "00899",
@@ -7978,8 +7660,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.95,
-    "price_asof": "2026-12-10",
+    "close": 20.48,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -7996,7 +7678,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00900": {
    "sym": "00900",
@@ -8008,8 +7690,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.85,
-    "price_asof": "2026-12-10",
+    "close": 16.33,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8026,7 +7708,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00901": {
    "sym": "00901",
@@ -8038,8 +7720,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.33,
-    "price_asof": "2026-12-10",
+    "close": 27.28,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8056,7 +7738,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00902": {
    "sym": "00902",
@@ -8068,8 +7750,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.68,
-    "price_asof": "2026-12-10",
+    "close": 10.36,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8086,7 +7768,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00903": {
    "sym": "00903",
@@ -8098,8 +7780,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.2,
-    "price_asof": "2026-12-10",
+    "close": 16.69,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8116,7 +7798,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00904": {
    "sym": "00904",
@@ -8128,8 +7810,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.82,
-    "price_asof": "2026-12-10",
+    "close": 29.71,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8146,7 +7828,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00905": {
    "sym": "00905",
@@ -8158,8 +7840,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.15,
-    "price_asof": "2026-12-10",
+    "close": 19.8,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8176,7 +7858,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00907": {
    "sym": "00907",
@@ -8188,8 +7870,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.45,
-    "price_asof": "2026-12-10",
+    "close": 16.05,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8206,7 +7888,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00908": {
    "sym": "00908",
@@ -8218,8 +7900,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.89,
-    "price_asof": "2026-12-10",
+    "close": 14.75,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8236,7 +7918,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00909": {
    "sym": "00909",
@@ -8248,8 +7930,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.73,
-    "price_asof": "2026-12-10",
+    "close": 28.11,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8260,22 +7942,13 @@
     "items_count": 29,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00909",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00910": {
    "sym": "00910",
@@ -8287,8 +7960,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 49.19,
-    "price_asof": "2026-12-10",
+    "close": 47.98,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8305,7 +7978,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00911": {
    "sym": "00911",
@@ -8317,8 +7990,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 41.93,
-    "price_asof": "2026-12-10",
+    "close": 39.86,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8335,7 +8008,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00912": {
    "sym": "00912",
@@ -8347,8 +8020,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.79,
-    "price_asof": "2026-12-10",
+    "close": 25.29,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8365,7 +8038,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00913": {
    "sym": "00913",
@@ -8377,8 +8050,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 37.66,
-    "price_asof": "2026-12-10",
+    "close": 35.17,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8395,7 +8068,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00915": {
    "sym": "00915",
@@ -8407,8 +8080,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.51,
-    "price_asof": "2026-12-10",
+    "close": 27.64,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8425,7 +8098,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00916": {
    "sym": "00916",
@@ -8437,8 +8110,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.26,
-    "price_asof": "2026-12-10",
+    "close": 26.67,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8449,22 +8122,13 @@
     "items_count": 50,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00916",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00917": {
    "sym": "00917",
@@ -8476,8 +8140,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.05,
-    "price_asof": "2026-12-10",
+    "close": 22.54,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8494,7 +8158,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00918": {
    "sym": "00918",
@@ -8506,8 +8170,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.48,
-    "price_asof": "2026-12-10",
+    "close": 28.6,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8524,7 +8188,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00919": {
    "sym": "00919",
@@ -8536,8 +8200,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.31,
-    "price_asof": "2026-12-10",
+    "close": 26.49,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8554,7 +8218,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00920": {
    "sym": "00920",
@@ -8566,8 +8230,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.34,
-    "price_asof": "2026-12-10",
+    "close": 20.45,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8584,20 +8248,20 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00921": {
    "sym": "00921",
    "nav": {
-    "nav": 20.67,
-    "record_date": "2026-12-10",
+    "nav": 19.85,
+    "record_date": "2026-12-11",
     "prev_nav": null,
-    "premium_discount_pct": -0.1,
+    "premium_discount_pct": -0.15,
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 20.65,
-    "price_asof": "2026-12-10",
+    "close": 19.82,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8614,7 +8278,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00922": {
    "sym": "00922",
@@ -8626,8 +8290,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.25,
-    "price_asof": "2026-12-10",
+    "close": 31.25,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8638,22 +8302,13 @@
     "items_count": 51,
     "complete": true
    },
-   "gaps": [
-    {
-     "dataset": "etf-nav",
-     "symbol": "00922",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00923": {
    "sym": "00923",
@@ -8665,8 +8320,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.92,
-    "price_asof": "2026-12-10",
+    "close": 30.95,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8683,7 +8338,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00924": {
    "sym": "00924",
@@ -8695,8 +8350,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 30.62,
-    "price_asof": "2026-12-10",
+    "close": 29.75,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8713,7 +8368,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00926": {
    "sym": "00926",
@@ -8725,8 +8380,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.0,
-    "price_asof": "2026-12-10",
+    "close": 25.4,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8743,7 +8398,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00927": {
    "sym": "00927",
@@ -8755,8 +8410,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.72,
-    "price_asof": "2026-12-10",
+    "close": 26.88,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8773,7 +8428,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00928": {
    "sym": "00928",
@@ -8785,8 +8440,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.35,
-    "price_asof": "2026-12-10",
+    "close": 21.56,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8812,7 +8467,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00929": {
    "sym": "00929",
@@ -8824,8 +8479,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.19,
-    "price_asof": "2026-12-10",
+    "close": 22.13,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8842,7 +8497,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00930": {
    "sym": "00930",
@@ -8854,8 +8509,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.86,
-    "price_asof": "2026-12-10",
+    "close": 20.14,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8872,7 +8527,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00931B": {
    "sym": "00931B",
@@ -8884,8 +8539,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.42,
-    "price_asof": "2026-12-10",
+    "close": 13.56,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8911,7 +8566,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00932": {
    "sym": "00932",
@@ -8923,8 +8578,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 15.37,
-    "price_asof": "2026-12-10",
+    "close": 14.94,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8941,7 +8596,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00933B": {
    "sym": "00933B",
@@ -8953,8 +8608,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.8,
-    "price_asof": "2026-12-10",
+    "close": 15.87,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -8973,22 +8628,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00933B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00934": {
    "sym": "00934",
@@ -9000,8 +8647,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.68,
-    "price_asof": "2026-12-10",
+    "close": 24.8,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9018,7 +8665,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00935": {
    "sym": "00935",
@@ -9030,8 +8677,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 45.19,
-    "price_asof": "2026-12-10",
+    "close": 41.61,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9048,7 +8695,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00936": {
    "sym": "00936",
@@ -9060,8 +8707,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.46,
-    "price_asof": "2026-12-10",
+    "close": 17.74,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9078,7 +8725,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00937B": {
    "sym": "00937B",
@@ -9090,8 +8737,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.37,
-    "price_asof": "2026-12-10",
+    "close": 14.46,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9117,7 +8764,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00938": {
    "sym": "00938",
@@ -9129,8 +8776,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.87,
-    "price_asof": "2026-12-10",
+    "close": 21.92,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9147,7 +8794,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00939": {
    "sym": "00939",
@@ -9159,8 +8806,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.97,
-    "price_asof": "2026-12-10",
+    "close": 20.36,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9177,7 +8824,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00940": {
    "sym": "00940",
@@ -9189,8 +8836,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.27,
-    "price_asof": "2026-12-10",
+    "close": 10.84,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9207,7 +8854,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00941": {
    "sym": "00941",
@@ -9219,8 +8866,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.4,
-    "price_asof": "2026-12-10",
+    "close": 21.3,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9237,7 +8884,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00942B": {
    "sym": "00942B",
@@ -9249,8 +8896,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.06,
-    "price_asof": "2026-12-10",
+    "close": 14.17,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9276,7 +8923,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00943": {
    "sym": "00943",
@@ -9288,8 +8935,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 18.07,
-    "price_asof": "2026-12-10",
+    "close": 17.54,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9306,7 +8953,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00944": {
    "sym": "00944",
@@ -9318,8 +8965,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.6,
-    "price_asof": "2026-12-10",
+    "close": 17.97,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9336,7 +8983,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00945B": {
    "sym": "00945B",
@@ -9348,8 +8995,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.6,
-    "price_asof": "2026-12-10",
+    "close": 14.56,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9366,7 +9013,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00946": {
    "sym": "00946",
@@ -9378,8 +9025,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.62,
-    "price_asof": "2026-12-10",
+    "close": 12.14,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9396,7 +9043,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00947": {
    "sym": "00947",
@@ -9408,8 +9055,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.42,
-    "price_asof": "2026-12-10",
+    "close": 25.95,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9426,7 +9073,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00948B": {
    "sym": "00948B",
@@ -9438,8 +9085,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.27,
-    "price_asof": "2026-12-10",
+    "close": 9.33,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9465,7 +9112,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00949": {
    "sym": "00949",
@@ -9477,8 +9124,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 19.43,
-    "price_asof": "2026-12-10",
+    "close": 18.95,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9495,7 +9142,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00950B": {
    "sym": "00950B",
@@ -9507,8 +9154,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.95,
-    "price_asof": "2026-12-10",
+    "close": 14.01,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9534,7 +9181,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00951": {
    "sym": "00951",
@@ -9546,8 +9193,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.85,
-    "price_asof": "2026-12-10",
+    "close": 10.35,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9564,7 +9211,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00952": {
    "sym": "00952",
@@ -9576,8 +9223,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.76,
-    "price_asof": "2026-12-10",
+    "close": 12.93,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9594,7 +9241,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00953B": {
    "sym": "00953B",
@@ -9606,8 +9253,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.58,
-    "price_asof": "2026-12-10",
+    "close": 9.56,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9624,7 +9271,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00954": {
    "sym": "00954",
@@ -9636,8 +9283,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.72,
-    "price_asof": "2026-12-10",
+    "close": 13.03,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9654,7 +9301,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00955": {
    "sym": "00955",
@@ -9666,8 +9313,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.0,
-    "price_asof": "2026-12-10",
+    "close": 15.6,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9693,7 +9340,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00956": {
    "sym": "00956",
@@ -9705,8 +9352,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.43,
-    "price_asof": "2026-12-10",
+    "close": 13.18,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9723,7 +9370,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00957B": {
    "sym": "00957B",
@@ -9735,8 +9382,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 13.15,
-    "price_asof": "2026-12-10",
+    "close": 13.24,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9762,7 +9409,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00958B": {
    "sym": "00958B",
@@ -9774,8 +9421,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.12,
-    "price_asof": "2026-12-10",
+    "close": 9.15,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9801,7 +9448,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00959B": {
    "sym": "00959B",
@@ -9813,8 +9460,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.08,
-    "price_asof": "2026-12-10",
+    "close": 9.12,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9840,7 +9487,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00960": {
    "sym": "00960",
@@ -9852,8 +9499,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.19,
-    "price_asof": "2026-12-10",
+    "close": 21.58,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9870,7 +9517,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00961": {
    "sym": "00961",
@@ -9882,8 +9529,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.77,
-    "price_asof": "2026-12-10",
+    "close": 11.41,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9900,7 +9547,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00962": {
    "sym": "00962",
@@ -9912,8 +9559,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.64,
-    "price_asof": "2026-12-10",
+    "close": 11.16,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9930,7 +9577,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00963": {
    "sym": "00963",
@@ -9942,8 +9589,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.27,
-    "price_asof": "2026-12-10",
+    "close": 12.11,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9960,7 +9607,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00964": {
    "sym": "00964",
@@ -9972,8 +9619,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.06,
-    "price_asof": "2026-12-10",
+    "close": 12.85,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -9990,7 +9637,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00965": {
    "sym": "00965",
@@ -10002,8 +9649,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.63,
-    "price_asof": "2026-12-10",
+    "close": 22.9,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10020,7 +9667,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00966B": {
    "sym": "00966B",
@@ -10032,8 +9679,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.6,
-    "price_asof": "2026-12-10",
+    "close": 13.68,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10059,7 +9706,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00967B": {
    "sym": "00967B",
@@ -10071,8 +9718,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.16,
-    "price_asof": "2026-12-10",
+    "close": 9.2,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10098,7 +9745,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00968B": {
    "sym": "00968B",
@@ -10110,8 +9757,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.11,
-    "price_asof": "2026-12-10",
+    "close": 9.17,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10137,7 +9784,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00969B": {
    "sym": "00969B",
@@ -10149,8 +9796,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.34,
-    "price_asof": "2026-12-10",
+    "close": 8.47,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10176,7 +9823,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00970B": {
    "sym": "00970B",
@@ -10188,8 +9835,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.1,
-    "price_asof": "2026-12-10",
+    "close": 9.16,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10215,7 +9862,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00971": {
    "sym": "00971",
@@ -10227,8 +9874,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.81,
-    "price_asof": "2026-12-10",
+    "close": 16.35,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10245,7 +9892,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00972": {
    "sym": "00972",
@@ -10257,8 +9904,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.37,
-    "price_asof": "2026-12-10",
+    "close": 22.01,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10284,7 +9931,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009800": {
    "sym": "009800",
@@ -10296,8 +9943,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.22,
-    "price_asof": "2026-12-10",
+    "close": 11.86,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10314,7 +9961,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009801": {
    "sym": "009801",
@@ -10326,8 +9973,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.17,
-    "price_asof": "2026-12-10",
+    "close": 9.88,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10344,7 +9991,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009802": {
    "sym": "009802",
@@ -10356,8 +10003,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.72,
-    "price_asof": "2026-12-10",
+    "close": 15.02,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10374,7 +10021,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009803": {
    "sym": "009803",
@@ -10386,8 +10033,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.27,
-    "price_asof": "2026-12-10",
+    "close": 16.26,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10404,7 +10051,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009804": {
    "sym": "009804",
@@ -10416,8 +10063,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.91,
-    "price_asof": "2026-12-10",
+    "close": 17.75,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10434,7 +10081,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009805": {
    "sym": "009805",
@@ -10446,8 +10093,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.0,
-    "price_asof": "2026-12-10",
+    "close": 13.48,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10464,7 +10111,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009806": {
    "sym": "009806",
@@ -10476,8 +10123,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.92,
-    "price_asof": "2026-12-10",
+    "close": 12.57,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10503,7 +10150,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009807": {
    "sym": "009807",
@@ -10515,8 +10162,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.48,
-    "price_asof": "2026-12-10",
+    "close": 13.82,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10542,7 +10189,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009808": {
    "sym": "009808",
@@ -10554,8 +10201,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.74,
-    "price_asof": "2026-12-10",
+    "close": 24.33,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10572,7 +10219,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009809": {
    "sym": "009809",
@@ -10584,8 +10231,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.45,
-    "price_asof": "2026-12-10",
+    "close": 14.75,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10602,7 +10249,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00980A": {
    "sym": "00980A",
@@ -10614,8 +10261,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.87,
-    "price_asof": "2026-12-10",
+    "close": 16.44,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10632,7 +10279,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00980B": {
    "sym": "00980B",
@@ -10644,8 +10291,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.23,
-    "price_asof": "2026-12-10",
+    "close": 9.28,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10671,7 +10318,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00980D": {
    "sym": "00980D",
@@ -10683,8 +10330,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 19.62,
-    "price_asof": "2026-12-10",
+    "close": 19.63,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10710,7 +10357,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00980T": {
    "sym": "00980T",
@@ -10722,8 +10369,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.24,
-    "price_asof": "2026-12-10",
+    "close": 11.02,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10749,7 +10396,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009810": {
    "sym": "009810",
@@ -10761,8 +10408,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.12,
-    "price_asof": "2026-12-10",
+    "close": 19.63,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10779,7 +10426,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009811": {
    "sym": "009811",
@@ -10791,8 +10438,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.54,
-    "price_asof": "2026-12-10",
+    "close": 12.22,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10809,7 +10456,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009812": {
    "sym": "009812",
@@ -10821,8 +10468,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.6,
-    "price_asof": "2026-12-10",
+    "close": 12.26,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10839,7 +10486,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009813": {
    "sym": "009813",
@@ -10851,8 +10498,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.71,
-    "price_asof": "2026-12-10",
+    "close": 10.41,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10869,7 +10516,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009814": {
    "sym": "009814",
@@ -10881,8 +10528,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.08,
-    "price_asof": "2026-12-10",
+    "close": 10.79,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10908,7 +10555,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009815": {
    "sym": "009815",
@@ -10920,8 +10567,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.49,
-    "price_asof": "2026-12-10",
+    "close": 10.13,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10947,7 +10594,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009816": {
    "sym": "009816",
@@ -10959,8 +10606,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.42,
-    "price_asof": "2026-12-10",
+    "close": 12.71,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -10977,7 +10624,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009817": {
    "sym": "009817",
@@ -10990,7 +10637,7 @@
    },
    "price": {
     "close": 8.23,
-    "price_asof": "2026-12-10",
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11007,7 +10654,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009818": {
    "sym": "009818",
@@ -11019,8 +10666,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.86,
-    "price_asof": "2026-12-10",
+    "close": 17.18,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11037,7 +10684,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009819": {
    "sym": "009819",
@@ -11049,8 +10696,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.82,
-    "price_asof": "2026-12-10",
+    "close": 8.55,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11067,7 +10714,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00981A": {
    "sym": "00981A",
@@ -11079,8 +10726,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.58,
-    "price_asof": "2026-12-10",
+    "close": 19.65,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11097,7 +10744,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00981B": {
    "sym": "00981B",
@@ -11109,8 +10756,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.96,
-    "price_asof": "2026-12-10",
+    "close": 8.92,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11136,7 +10783,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00981D": {
    "sym": "00981D",
@@ -11148,8 +10795,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.12,
-    "price_asof": "2026-12-10",
+    "close": 10.11,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11175,7 +10822,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00981T": {
    "sym": "00981T",
@@ -11187,8 +10834,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.17,
-    "price_asof": "2026-12-10",
+    "close": 11.03,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11205,7 +10852,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009820": {
    "sym": "009820",
@@ -11217,8 +10864,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.05,
-    "price_asof": "2026-12-10",
+    "close": 8.76,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11235,7 +10882,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009821": {
    "sym": "009821",
@@ -11247,8 +10894,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.22,
-    "price_asof": "2026-12-10",
+    "close": 10.67,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11265,7 +10912,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009822": {
    "sym": "009822",
@@ -11277,8 +10924,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.12,
-    "price_asof": "2026-12-10",
+    "close": 7.81,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11304,7 +10951,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009823": {
    "sym": "009823",
@@ -11316,8 +10963,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.16,
-    "price_asof": "2026-12-10",
+    "close": 9.92,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11343,7 +10990,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009824": {
    "sym": "009824",
@@ -11355,8 +11002,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.94,
-    "price_asof": "2026-12-10",
+    "close": 8.64,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11373,7 +11020,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009825": {
    "sym": "009825",
@@ -11385,8 +11032,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.0,
-    "price_asof": "2026-12-10",
+    "close": 8.65,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11412,7 +11059,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009826": {
    "sym": "009826",
@@ -11424,8 +11071,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.77,
-    "price_asof": "2026-12-10",
+    "close": 9.57,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11442,7 +11089,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009827": {
    "sym": "009827",
@@ -11454,8 +11101,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.93,
-    "price_asof": "2026-12-10",
+    "close": 8.73,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11472,7 +11119,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009828": {
    "sym": "009828",
@@ -11484,8 +11131,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.89,
-    "price_asof": "2026-12-10",
+    "close": 6.26,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11502,7 +11149,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009829": {
    "sym": "009829",
@@ -11514,8 +11161,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.71,
-    "price_asof": "2026-12-10",
+    "close": 8.14,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11532,7 +11179,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00982A": {
    "sym": "00982A",
@@ -11544,8 +11191,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.28,
-    "price_asof": "2026-12-10",
+    "close": 14.93,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11562,7 +11209,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00982B": {
    "sym": "00982B",
@@ -11574,8 +11221,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": null,
-    "price_asof": "2026-12-10",
+    "close": 9.58,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11601,7 +11248,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00982D": {
    "sym": "00982D",
@@ -11613,8 +11260,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.63,
-    "price_asof": "2026-12-10",
+    "close": 9.67,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11631,7 +11278,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00982T": {
    "sym": "00982T",
@@ -11643,8 +11290,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 12.72,
-    "price_asof": "2026-12-10",
+    "close": 12.46,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11661,7 +11308,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009830": {
    "sym": "009830",
@@ -11673,8 +11320,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.04,
-    "price_asof": "2026-12-10",
+    "close": 9.42,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11695,14 +11342,6 @@
      "detail": "官方發行商或既有管線重跑"
     },
     {
-     "dataset": "etf-nav",
-     "symbol": "009830",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    },
-    {
      "dataset": "etf-fees",
      "symbol": "009830",
      "gap_type": "MISSING_DATASET_ENTRY",
@@ -11716,7 +11355,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009831": {
    "sym": "009831",
@@ -11728,8 +11367,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.56,
-    "price_asof": "2026-12-10",
+    "close": 8.22,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11746,7 +11385,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009832": {
    "sym": "009832",
@@ -11758,8 +11397,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 9.96,
-    "price_asof": "2026-12-10",
+    "close": 9.32,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11776,7 +11415,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009833": {
    "sym": "009833",
@@ -11788,8 +11427,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.73,
-    "price_asof": "2026-12-10",
+    "close": 10.05,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11806,7 +11445,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009834": {
    "sym": "009834",
@@ -11818,8 +11457,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.88,
-    "price_asof": "2026-12-10",
+    "close": 14.98,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11830,22 +11469,13 @@
     "items_count": 62,
     "complete": false
    },
-   "gaps": [
-    {
-     "dataset": "etf-holdings",
-     "symbol": "009834",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "009835": {
    "sym": "009835",
@@ -11857,8 +11487,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.37,
-    "price_asof": "2026-12-10",
+    "close": 14.75,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11869,22 +11499,13 @@
     "items_count": 100,
     "complete": false
    },
-   "gaps": [
-    {
-     "dataset": "etf-holdings",
-     "symbol": "009835",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
-    }
-   ],
-   "quality_grade": "C",
+   "gaps": [],
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00983A": {
    "sym": "00983A",
@@ -11896,8 +11517,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.92,
-    "price_asof": "2026-12-10",
+    "close": 10.51,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11914,7 +11535,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00983B": {
    "sym": "00983B",
@@ -11926,8 +11547,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.54,
-    "price_asof": "2026-12-10",
+    "close": 15.7,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11953,7 +11574,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00983D": {
    "sym": "00983D",
@@ -11965,8 +11586,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.93,
-    "price_asof": "2026-12-10",
+    "close": 9.95,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -11983,7 +11604,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00984A": {
    "sym": "00984A",
@@ -11995,8 +11616,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.3,
-    "price_asof": "2026-12-10",
+    "close": 11.46,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12013,7 +11634,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00984B": {
    "sym": "00984B",
@@ -12025,8 +11646,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.01,
-    "price_asof": "2026-12-10",
+    "close": 16.1,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12052,7 +11673,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00984D": {
    "sym": "00984D",
@@ -12064,8 +11685,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.56,
-    "price_asof": "2026-12-10",
+    "close": 9.51,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12082,7 +11703,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00985A": {
    "sym": "00985A",
@@ -12094,8 +11715,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.12,
-    "price_asof": "2026-12-10",
+    "close": 15.89,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12112,7 +11733,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00985B": {
    "sym": "00985B",
@@ -12124,8 +11745,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.39,
-    "price_asof": "2026-12-10",
+    "close": 10.41,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12142,7 +11763,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00985D": {
    "sym": "00985D",
@@ -12154,8 +11775,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.01,
-    "price_asof": "2026-12-10",
+    "close": 10.04,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12181,7 +11802,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00986A": {
    "sym": "00986A",
@@ -12193,8 +11814,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.56,
-    "price_asof": "2026-12-10",
+    "close": 12.09,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12211,7 +11832,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00986B": {
    "sym": "00986B",
@@ -12223,8 +11844,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.74,
-    "price_asof": "2026-12-10",
+    "close": 9.76,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12250,7 +11871,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00986D": {
    "sym": "00986D",
@@ -12262,8 +11883,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.35,
-    "price_asof": "2026-12-10",
+    "close": 14.38,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12289,7 +11910,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00987A": {
    "sym": "00987A",
@@ -12301,8 +11922,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.09,
-    "price_asof": "2026-12-10",
+    "close": 11.0,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12319,7 +11940,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00987B": {
    "sym": "00987B",
@@ -12331,8 +11952,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.7,
-    "price_asof": "2026-12-10",
+    "close": 15.55,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12358,7 +11979,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00987D": {
    "sym": "00987D",
@@ -12370,8 +11991,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.05,
-    "price_asof": "2026-12-10",
+    "close": 10.12,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12397,7 +12018,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00988A": {
    "sym": "00988A",
@@ -12409,8 +12030,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.66,
-    "price_asof": "2026-12-10",
+    "close": 12.02,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12427,7 +12048,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00988B": {
    "sym": "00988B",
@@ -12439,8 +12060,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.8,
-    "price_asof": "2026-12-10",
+    "close": 18.73,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12466,7 +12087,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00989A": {
    "sym": "00989A",
@@ -12478,8 +12099,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.25,
-    "price_asof": "2026-12-10",
+    "close": 14.74,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12496,7 +12117,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00989B": {
    "sym": "00989B",
@@ -12508,8 +12129,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.85,
-    "price_asof": "2026-12-10",
+    "close": 9.83,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12535,7 +12156,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00990A": {
    "sym": "00990A",
@@ -12547,8 +12168,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.47,
-    "price_asof": "2026-12-10",
+    "close": 11.97,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12565,7 +12186,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00990B": {
    "sym": "00990B",
@@ -12577,8 +12198,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.86,
-    "price_asof": "2026-12-10",
+    "close": 9.82,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12597,22 +12218,14 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00990B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00991A": {
    "sym": "00991A",
@@ -12624,8 +12237,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.23,
-    "price_asof": "2026-12-10",
+    "close": 11.09,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12642,7 +12255,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00991B": {
    "sym": "00991B",
@@ -12654,8 +12267,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.22,
-    "price_asof": "2026-12-10",
+    "close": 15.32,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12672,7 +12285,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00992A": {
    "sym": "00992A",
@@ -12684,8 +12297,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.58,
-    "price_asof": "2026-12-10",
+    "close": 11.44,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12702,7 +12315,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00992B": {
    "sym": "00992B",
@@ -12714,8 +12327,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.95,
-    "price_asof": "2026-12-10",
+    "close": 9.94,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12741,7 +12354,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00993A": {
    "sym": "00993A",
@@ -12753,8 +12366,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.53,
-    "price_asof": "2026-12-10",
+    "close": 8.73,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12771,7 +12384,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00994A": {
    "sym": "00994A",
@@ -12783,8 +12396,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.04,
-    "price_asof": "2026-12-10",
+    "close": 11.07,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12801,7 +12414,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00995A": {
    "sym": "00995A",
@@ -12813,8 +12426,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.27,
-    "price_asof": "2026-12-10",
+    "close": 11.25,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12831,7 +12444,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00996A": {
    "sym": "00996A",
@@ -12843,8 +12456,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 9.52,
-    "price_asof": "2026-12-10",
+    "close": 8.69,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12861,7 +12474,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00997A": {
    "sym": "00997A",
@@ -12873,8 +12486,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.88,
-    "price_asof": "2026-12-10",
+    "close": 8.51,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12891,7 +12504,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00998A": {
    "sym": "00998A",
@@ -12903,8 +12516,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.09,
-    "price_asof": "2026-12-10",
+    "close": 15.7,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12930,7 +12543,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   },
   "00999A": {
    "sym": "00999A",
@@ -12942,8 +12555,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.51,
-    "price_asof": "2026-12-10",
+    "close": 7.96,
+    "price_asof": "2026-12-11",
     "trading_status": "active"
    },
    "holdings": {
@@ -12960,7 +12573,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-11"
+   "last_updated": "2026-12-12"
   }
  }
 }
