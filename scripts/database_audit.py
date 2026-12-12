@@ -11,7 +11,7 @@
 - 停牌、無成交、尚未公告、不適用（OUT_OF_SCOPE/NOT_APPLICABLE/NOT_DUE）不得列為真正缺失；
 - 唯讀：不修改任何正式資料；QA Gate／LKG／Freshness Guard 不受影響。
 """
-import json, os, sys, glob, csv, datetime as dt
+import json, os, sys, glob, csv, re, datetime as dt
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -188,6 +188,152 @@ def split_officially_verified(ev_dates, verified_dates):
                 for k in ("close_null", "snapshot_absent")}
 
     return _part(lambda d: d in vset), _part(lambda d: d not in vset)
+
+
+_OFFICIAL_REGISTRY_REL = "reference/official-no-close-verified.json"
+_OFFICIAL_REGISTRY_SCHEMA = "official-no-close-verified.schema.json"
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_SYM_RE = re.compile(r"^[0-9A-Z][0-9A-Z.]{0,9}$")
+_SYM_ERR_PATH_RE = re.compile(r"^\$\.symbols\.([^.\[]+)")
+
+
+def _is_valid_iso_date(v):
+    """YYYY-MM-DD 且為真實曆法日（拒絕 2026-02-30／斜線格式／空字串／非字串）。"""
+    if not isinstance(v, str) or not _DATE_RE.match(v):
+        return False
+    try:
+        dt.date.fromisoformat(v)
+        return True
+    except ValueError:
+        return False
+
+
+def validate_official_registry(doc, known_syms=None):
+    """官方核實登錄檔 fail-closed 驗證（第二輪補強，2026-12-12）。
+
+    回傳 (usable, errors)：usable = {sym: {"zero_trade_dates": [...],
+    "no_close_dust_dates": [...]}}，僅含通過全部驗證的代號；errors 為明確
+    錯誤訊息清單。結構驗證重用既有 schema_validator＋
+    data/schema/official-no-close-verified.schema.json（頂層結構錯誤→整檔
+    拒絕；代號級錯誤→逐代號拒絕）；日期唯一性／分類不重疊／總數一致／
+    daily_records 交叉核對／endpoint 可追溯性／代號母體存在性為語意驗證。
+    任何失敗 → 該代號不入 usable，呼叫端維持 candidate，絕不標 resolved。
+    known_syms=None 時跳過母體存在性檢查。"""
+    errors = []
+    if not isinstance(doc, dict):
+        return {}, ["登錄檔根節點非 object"]
+    # ── 結構驗證（既有 schema 機制）──
+    try:
+        import schema_validator as _sv
+        _serrs = _sv.validate(doc, _sv.load_schema(_OFFICIAL_REGISTRY_SCHEMA))
+    except Exception as e:  # noqa: BLE001 — 載入/執行失敗即 fail-closed
+        return {}, [f"schema 驗證無法執行（fail-closed）：{e}"]
+    _sym_schema_errs = {}
+    for _se in _serrs:
+        _m = _SYM_ERR_PATH_RE.match(_se)
+        if _m:
+            _sym_schema_errs.setdefault(_m.group(1), []).append(_se)
+        else:
+            errors.append(f"schema 驗證失敗：{_se}")
+    if errors:  # 頂層結構錯誤 → 整檔拒絕
+        return {}, errors
+    # ── endpoint 可追溯性（語意）：官方網域＋日期參數佔位，禁止捏造連結 ──
+    _tmpl = (doc.get("endpoint") or {}).get("url_template") or ""
+    if not (isinstance(_tmpl, str) and _tmpl.startswith("https://www.twse.com.tw/")
+            and "MI_INDEX" in _tmpl and "{date}" in _tmpl):
+        return {}, ["endpoint.url_template 不合法（須 https://www.twse.com.tw/ MI_INDEX 並含 {date} 參數）"]
+    if not _is_valid_iso_date(doc.get("verified_at")):
+        return {}, [f"verified_at 不合法（須 YYYY-MM-DD 真實日期）：{doc.get('verified_at')!r}"]
+    _syms = doc.get("symbols")
+    if not isinstance(_syms, dict) or not _syms:
+        return {}, ["symbols 缺失或為空"]
+    usable = {}
+    for sym, ent in _syms.items():
+        _errs = [f"schema 驗證失敗：{_se}" for _se in _sym_schema_errs.get(sym, [])]
+        if not _SYM_RE.match(str(sym)):
+            _errs.append(f"{sym}: 代號格式不合法")
+        if known_syms is not None and sym not in known_syms:
+            _errs.append(f"{sym}: 代號不存在於母體")
+        if not isinstance(ent, dict):
+            _errs.append(f"{sym}: 登錄條目非 object")
+        else:
+            zero, dust = ent.get("zero_trade_dates"), ent.get("no_close_dust_dates")
+            recs, total = ent.get("daily_records"), ent.get("total_dates")
+            _zs, _ds = set(), set()
+            if not (isinstance(zero, list) and isinstance(dust, list) and isinstance(recs, list)):
+                _errs.append(f"{sym}: zero/no_close 清單或 daily_records 缺失或非陣列")
+            else:
+                for _nm, _lst in (("zero_trade_dates", zero), ("no_close_dust_dates", dust)):
+                    for _d in _lst:
+                        if not _is_valid_iso_date(_d):
+                            _errs.append(f"{sym}: {_nm} 日期不合法 {_d!r}（須 YYYY-MM-DD 真實日期）")
+                _zs = {d for d in zero if isinstance(d, str)}
+                _ds = {d for d in dust if isinstance(d, str)}
+                for _nm, _lst in (("zero_trade_dates", zero), ("no_close_dust_dates", dust)):
+                    _dups = sorted(d for d, c in Counter(x for x in _lst if isinstance(x, str)).items() if c > 1)
+                    if _dups:
+                        _errs.append(f"{sym}: {_nm} 日期重複 {_dups}")
+                _inter = sorted(_zs & _ds)
+                if _inter:
+                    _errs.append(f"{sym}: zero_trade_dates 與 no_close_dust_dates 重疊 {_inter}")
+                if total != len(zero) + len(dust):
+                    _errs.append(f"{sym}: total_dates={total!r} 與分類清單合計（zero {len(zero)}＋dust {len(dust)}）不一致")
+                if len(recs) != len(zero) + len(dust):
+                    _errs.append(f"{sym}: daily_records={len(recs)} 筆與分類清單總數不一致")
+                _rec_dates = []
+                for _r in recs:
+                    if not isinstance(_r, dict):
+                        _errs.append(f"{sym}: daily_records 條目非 object")
+                        continue
+                    _rd = _r.get("date")
+                    _rec_dates.append(_rd)
+                    if not _is_valid_iso_date(_rd):
+                        _errs.append(f"{sym}: daily_records 日期不合法 {_rd!r}")
+                        continue
+                    _expect = ("ZERO_TRADE_NO_CLOSE" if _rd in _zs
+                               else "DUST_TRADE_NO_CLOSE" if _rd in _ds else None)
+                    if _expect is None:
+                        _errs.append(f"{sym}: {_rd} 未列入 zero/no_close 清單")
+                    elif _r.get("classification") != _expect:
+                        _errs.append(f"{sym}: {_rd} 分類 {_r.get('classification')!r} 與清單歸屬 {_expect} 不一致")
+                    _vol = _r.get("volume")
+                    if _r.get("classification") == "ZERO_TRADE_NO_CLOSE" and _vol != 0:
+                        _errs.append(f"{sym}: {_rd} 零成交分類但 volume={_vol!r}")
+                    if _r.get("classification") == "DUST_TRADE_NO_CLOSE" and not (isinstance(_vol, int) and _vol > 0):
+                        _errs.append(f"{sym}: {_rd} 塵埃成交分類但 volume={_vol!r}")
+                    try:
+                        float(str(_r.get("close_raw")).replace(",", ""))
+                        _errs.append(f"{sym}: {_rd} close_raw={_r.get('close_raw')!r} 為數值，與「無官方收盤價」矛盾")
+                    except (TypeError, ValueError):
+                        pass
+                _rdups = sorted(d for d, c in Counter(x for x in _rec_dates if isinstance(x, str)).items() if c > 1)
+                if _rdups:
+                    _errs.append(f"{sym}: daily_records 日期重複 {_rdups}")
+                if set(x for x in _rec_dates if isinstance(x, str)) != (_zs | _ds):
+                    _errs.append(f"{sym}: daily_records 日期集合與分類清單不一致")
+        if _errs:
+            errors.extend(_errs)
+            continue
+        usable[sym] = {"zero_trade_dates": sorted(_zs), "no_close_dust_dates": sorted(_ds)}
+    return usable, errors
+
+
+def load_official_registry(known_syms=None, rel=_OFFICIAL_REGISTRY_REL):
+    """讀取＋驗證官方核實登錄檔。回傳 (usable, meta, errors)。
+
+    檔案不存在／JSON 損毀／驗證未過 → usable={}（fail-closed，該代號維持
+    candidate）＋明確 errors；meta 僅於 usable 非空時回傳 verified_at/source。"""
+    _path = os.path.join(DATA, rel)
+    if not os.path.exists(_path):
+        return {}, {}, [f"登錄檔不存在：{rel}"]
+    try:
+        with open(_path, encoding="utf-8") as f:
+            _doc = json.load(f)
+    except (OSError, ValueError) as e:
+        return {}, {}, [f"登錄檔解析失敗：{e}"]
+    _usable, _errors = validate_official_registry(_doc, known_syms)
+    _meta = {"verified_at": _doc.get("verified_at"), "source": _doc.get("source")} if _usable else {}
+    return _usable, _meta, _errors
 
 
 def _load(rel):
@@ -545,9 +691,13 @@ def audit(mode="full", cutoff_override=None, now=None):
     # snapshot_absent 兩級、日期明細全量保留可追蹤（非僅總數）。
     # 第一階段 2026-12-12：官方逐日核實登錄（reference/official-no-close-verified.json）
     # 覆蓋之日期段改登錄 verified/resolved；未覆蓋段維持 candidate（fail-closed）。
+    # 第二輪補強：登錄檔經 schema＋語意驗證（validate_official_registry）——
+    # 不存在／損毀／驗證失敗 → 可用集為空（全數維持 candidate）並印出明確錯誤。
     # gaps.json 每輪整份重產——disposition 只能存於登錄檔，禁止手改 gaps.json 標記。
-    _off_doc = _load("reference/official-no-close-verified.json") or {}
-    _off_syms = _off_doc.get("symbols") or {}
+    _off_syms, _off_meta, _off_errors = load_official_registry(
+        {s.get("sym") for s in stocks if s.get("sym")})
+    for _oe in _off_errors:
+        print(f"[audit] ⚠️ 官方核實登錄驗證失敗（該代號維持 candidate）：{_oe}")
     _fully_verified = set()  # 候選日期全數官方核實之 sym（供 PARTIAL_KLINE disposition 判定）
     for sym, ev_dates in sorted(untraded_by_sym.items()):
         _off = _off_syms.get(sym) or {}
@@ -557,7 +707,7 @@ def audit(mode="full", cutoff_override=None, now=None):
             _ver, _rem = split_officially_verified(ev_dates, _vdates)
             if _ver["close_null"] or _ver["snapshot_absent"]:
                 gaps.append(untraded_gap_entry(sym, _ver, sym in suspended, official={
-                    "verified_at": _off_doc.get("verified_at"), "source": _off_doc.get("source"),
+                    "verified_at": _off_meta.get("verified_at"), "source": _off_meta.get("source"),
                     "zero_trade_dates": _off.get("zero_trade_dates") or [],
                     "no_close_dust_dates": _off.get("no_close_dust_dates") or []}))
             if _rem["close_null"] or _rem["snapshot_absent"]:
@@ -710,14 +860,14 @@ def audit(mode="full", cutoff_override=None, now=None):
             # 未全覆蓋者維持 candidate（fail-closed）。
             _pk["verification_status"] = "verified"
             _pk["status"] = "resolved"
-            _pk["resolved_at"] = _off_doc.get("verified_at")
+            _pk["resolved_at"] = _off_meta.get("verified_at")
             _pk["source"] = (f"六檔 U 尾 K 線根數不一致（{_u6_counts}）已定性：{_lo} 候選缺日全數經"
-                             f"官方逐日核實無收盤價（{_off_doc.get('source')}，登錄 "
-                             f"{_off_doc.get('verified_at')}，"
+                             f"官方逐日核實無收盤價（{_off_meta.get('source')}，登錄 "
+                             f"{_off_meta.get('verified_at')}，"
                              f"data/reference/official-no-close-verified.json），"
                              f"屬低流動性無成交常態，非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線")
-            _pk["official_verification"] = {"source": _off_doc.get("source"),
-                                            "verified_at": _off_doc.get("verified_at")}
+            _pk["official_verification"] = {"source": _off_meta.get("source"),
+                                            "verified_at": _off_meta.get("verified_at")}
         gaps.append(_pk)
 
     # ── 4b. 台股官方財報（financial/dividend 對個股母體）──
