@@ -1495,6 +1495,11 @@ TWSE_MI_INDEX_IND_URL = (
     "https://www.twse.com.tw/exchangeReport/MI_INDEX"
     "?response=json&date={d}&type=IND"
 )
+TWSE_MI_INDEX_IND_BACKUP_URL = (
+    "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX"
+    "?date={d}&type=IND&response=json"
+)
+TWSE_SECTOR_LOOKBACK_DAYS = 60
 TWSE_SECTOR_INDEX_NAMES = {
     "電子工業類指數": "電子工業類指數",
     "金融保險類指數": "金融保險類指數",
@@ -1512,19 +1517,29 @@ def _valid_sector_close(value):
 
 
 def _parse_twse_mi_index_ind(raw, as_of):
-    """只解析 tables 中精確標題的價格指數表及精確官方名稱；不碰報酬指數表。"""
+    """只解析 tables 中精確標題的價格指數表及精確官方名稱；不碰報酬指數表。
+
+    真實 API 的 title 帶民國日期前綴（如「115年12月11日 價格指數(臺灣證券交易所)」），
+    故用 endswith 辨識；報酬指數表以「報酬指數(...)」結尾，不會被誤認。
+    異常時留 LOG.warn 可識別原因，不得靜默回傳空結果。
+    """
     if not isinstance(raw, dict) or raw.get("stat") != "OK":
+        LOG.warn(f"TWSE MI_INDEX type=IND {as_of} stat 異常：{raw.get('stat') if isinstance(raw, dict) else type(raw).__name__}")
         return {}
+    tables = raw.get("tables") or []
     table = next(
-        (t for t in (raw.get("tables") or [])
-         if isinstance(t, dict) and t.get("title") == TWSE_MI_INDEX_IND_TITLE),
+        (t for t in tables
+         if isinstance(t, dict) and str(t.get("title") or "").endswith(TWSE_MI_INDEX_IND_TITLE)),
         None,
     )
     if not table:
+        titles = [str(t.get("title")) for t in tables if isinstance(t, dict)]
+        LOG.warn(f"TWSE MI_INDEX type=IND {as_of} 找不到價格指數表（預期以「{TWSE_MI_INDEX_IND_TITLE}」結尾），實際 titles={titles}")
         return {}
     fields = table.get("fields") or []
     required = ("指數", "收盤指數", "漲跌(+/-)", "漲跌點數")
     if not all(k in fields for k in required):
+        LOG.warn(f"TWSE MI_INDEX type=IND {as_of} 價格指數表缺少必要欄位，fields={fields}，需 {list(required)}")
         return {}
     ix = {k: fields.index(k) for k in required}
     out = {}
@@ -1539,11 +1554,13 @@ def _parse_twse_mi_index_ind(raw, as_of):
         sign_html = str(row[ix["漲跌(+/-)"]])
         sign = re.sub(r"<[^>]*>", "", sign_html).strip()
         if sign not in ("+", "-") or close is None or points is None:
+            LOG.warn(f"TWSE MI_INDEX type=IND {as_of} {name} 收盤/漲跌解析失敗：close={row[ix['收盤指數']]!r} sign={sign!r} points={row[ix['漲跌點數']]!r}")
             continue
         signed_points = points if sign == "+" else -points
         prev_close = close - signed_points
         if (not _valid_sector_close(close) or not _valid_sector_close(prev_close)
                 or abs(signed_points / prev_close * 100) > 25):
+            LOG.warn(f"TWSE MI_INDEX type=IND {as_of} {name} 異常值：close={close} prev_close={prev_close}")
             continue
         out[name] = {
             "close": round(close, 2),
@@ -1555,23 +1572,46 @@ def _parse_twse_mi_index_ind(raw, as_of):
 
 
 def _fetch_twse_sector_history(today=None):
-    """每日無狀態回抓最多 21 個有效交易日；每個日期回應同時含兩個類股指數。"""
+    """每日無狀態回抓最多 21 個有效交易日；每個日期回應同時含兩個類股指數。
+
+    - 回溯窗口 60 日曆日（TWSE_SECTOR_LOOKBACK_DAYS），跨春節連假仍有餘裕。
+    - 重用既有交易日曆（_load_trade_calendar_days）跳過國定假日，避免白打 API；
+      日曆未涵蓋時退回工作日推導（週末跳過）。
+    - 每日先打主端點（attempts=2 有限重試），失敗才打備援端點，避免正常路徑重複請求。
+    - 兩端點均失敗才略過該日並留 warn；歷史不足 21 筆時最新 close 仍更新，
+      chg_20d 交由 calc_chg_20d 回 None（不推算、不填補）。
+    """
     if today is None:
-        today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+        today = _taipei_today()
+    cal_list = _load_trade_calendar_days()
+    cal_days = set(cal_list)
+    cal_min = cal_list[0] if cal_list else None
+    cal_max = cal_list[-1] if cal_list else None
     found = {name: [] for name in TWSE_SECTOR_INDEX_NAMES}
-    # 45 日曆日可跨週末及一般連假；只請求平日，遇休市／未公告回應自然略過。
-    for offset in range(45):
+    for offset in range(TWSE_SECTOR_LOOKBACK_DAYS):
         day = today - dt.timedelta(days=offset)
-        if day.weekday() >= 5:
-            continue
         day_iso = day.isoformat()
-        try:
-            raw = fetch_json(
-                TWSE_MI_INDEX_IND_URL.format(d=day.strftime("%Y%m%d")),
-                timeout=30, attempts=1,
-            )
-        except Exception as e:
-            LOG.warn(f"TWSE 類股指數 {day_iso} 取得失敗，略過該日：{e}")
+        # 交易日判定：日曆涵蓋範圍內只取交易日；範圍外退回跳週末
+        if cal_min is not None and cal_max is not None and cal_min <= day_iso <= cal_max:
+            if day_iso not in cal_days:
+                continue
+        elif day.weekday() >= 5:
+            continue
+        raw = None
+        last_err = None
+        for url_template in (TWSE_MI_INDEX_IND_URL, TWSE_MI_INDEX_IND_BACKUP_URL):
+            try:
+                raw = fetch_json(
+                    url_template.format(d=day.strftime("%Y%m%d")),
+                    timeout=30, attempts=2,
+                )
+                break
+            except Exception as e:
+                last_err = e
+                raw = None
+                continue
+        if raw is None:
+            LOG.warn(f"TWSE 類股指數 {day_iso} 主備援端點均取得失敗，略過該日：{last_err}")
             time.sleep(0.25)
             continue
         parsed = _parse_twse_mi_index_ind(raw, day_iso)
@@ -1637,14 +1677,25 @@ def run_indices():
 
     sector_cache = {}
     sector_cache_loaded = False
+    sector_official_ok = False
 
     def fetch_one(item):
-        nonlocal sector_cache_loaded
+        nonlocal sector_cache_loaded, sector_official_ok
         if item.get("source") == "twse_mi_index_ind":
             if not sector_cache_loaded:
-                sector_cache.update(_fetch_twse_sector_history())
+                try:
+                    sector_cache.update(_fetch_twse_sector_history())
+                    sector_official_ok = bool(sector_cache)
+                except Exception as e:
+                    LOG.warn(f"TWSE 類股指數整批取得失敗：{e}（將沿用舊資料）")
+                    sector_cache.clear()
+                    sector_official_ok = False
                 sector_cache_loaded = True
-            return sector_cache.get(item.get("official_name"))
+            try:
+                return sector_cache.get(item.get("official_name"))
+            except Exception as e:
+                LOG.warn(f"TWSE 類股指數 {item.get('official_name')} 解析異常：{e}")
+                return None
 
         syms_to_try = [item.get("yf")]
         if item.get("fallback_yf"):
@@ -1733,6 +1784,9 @@ def run_indices():
                 row["rep"] = item["rep"]
             if rec:
                 row.update(rec)
+                # P1-1：官方成功路徑清除 stale 標示（僅 TWSE 類股來源需要明確狀態）
+                if item.get("source") == "twse_mi_index_ind":
+                    row["stale"] = False
                 LOG.info(f"  {sym} {item.get('name')}: {rec['close']} ({rec['chg_pct']}%, as_of={rec['as_of']})")
             else:
                 # 官方類股來源短暫失敗時，保留前次合理資料，不讓 null 覆寫有效 close。
@@ -1740,7 +1794,9 @@ def run_indices():
                 if old and _valid_sector_close(old.get("close")):
                     for key in ("close", "prev_close", "chg_pct", "chg_20d", "as_of", "source"):
                         row[key] = old.get(key)
-                    LOG.warn(f"  {sym} {item.get('name')}: 官方來源暫不可用，沿用前次有效值 as_of={old.get('as_of')}")
+                    # P1-1：沿用舊資料必須標示 stale，保留原始 as_of 與原始 source，不得改標官方
+                    row["stale"] = True
+                    LOG.warn(f"  {sym} {item.get('name')}: 官方來源暫不可用，沿用前次有效值 as_of={old.get('as_of')} source={old.get('source')} (stale)")
                     out.append(row)
                     continue
                 # 2026-12-09 PR #67 第二輪：失敗分支補 chg_20d: None——macro/indices 每筆結構一致
@@ -1796,14 +1852,27 @@ def run_indices():
     LOG.stats["fetched"] = len(indices) + len(etfs) + len(macro)
     LOG.stats["written"] = sum(1 for r in indices + etfs if r.get("close") is not None) + sum(1 for v in macro.values() if v.get("value") is not None)
 
+    # P1-1：meta.source 必須依實際更新結果產生，不得無條件宣稱 TWSE 已成功；
+    # 若類股指數為 stale 沿用，meta.source 須如實反映（舊值來源未更新）。
+    _twse_rows = [r for r in indices if r.get("yf") in ("^TWIIE", "^TWIIF")]
+    _twse_fresh = [r for r in _twse_rows if r.get("stale") is False and r.get("close") is not None]
+    _twse_stale = [r for r in _twse_rows if r.get("stale")]
+    if sector_official_ok and _twse_fresh and not _twse_stale:
+        _twse_source_note = " + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）"
+    elif _twse_fresh and _twse_stale:
+        _twse_source_note = " + TWSE MI_INDEX type=IND（部分指數沿用舊值，見各列 stale 標示）"
+    elif _twse_stale:
+        _twse_source_note = "（TWSE 類股指數本次未更新，沿用舊值）"
+    else:
+        _twse_source_note = "（TWSE 類股指數本次無資料）"
     meta = {
         "as_of": stamp,
-        "source": "yfinance (免 key, 雲端 pip install) + TWSE MI_INDEX type=IND（電子／金融類股指數）",
+        "source": f"yfinance (免 key, 雲端 pip install){_twse_source_note}",
         "schema_version": SCHEMA_VERSION,
         "index_count": len(indices),
         "etf_count": len(etfs),
         "macro_count": len(macro),
-        "note": "收盤/漲跌% 每日更新；as_of 為該標的最後交易日（跨時區可能非同日）。巨集指標含 VIX、匯率、大宗商品、加密貨幣。",
+        "note": "收盤/漲跌% 每日更新；as_of 為該標的最後交易日（跨時區可能非同日）。巨集指標含 VIX、匯率、大宗商品、加密貨幣。TWSE 類股指數 stale=True 表示沿用舊值未更新。",
     }
     with open(os.path.join(OUT, "indices.json"), "w", encoding="utf-8") as f:
         json.dump(_sanitize_nan({"meta": meta, "indices": indices, "etfs": etfs, "macro": macro}), f, ensure_ascii=False, indent=2)
