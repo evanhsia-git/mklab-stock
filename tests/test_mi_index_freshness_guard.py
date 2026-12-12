@@ -256,11 +256,12 @@ class TradeDayOutcomeTests(unittest.TestCase):
         self.assertEqual(markets["TWSE"]["excluded_suspended"], 0)
 
     def test_deferred_neither_market_finalized(self):
-        # 兩市場皆無目標日資料＋官方未發布證據（official_pending）→ deferred
+        # 兩市場皆無目標日資料＋官方未發布證據（official_pending）→ deferred；
+        # 市場層級：來源最新日期落後目標日、零達標 → deferred（B1 詞彙取代 pending）
         stocks = _rows("TWSE", self.OLD, 3) + _rows("TPEX", self.OLD, 2)
         outcome, markets = self.outcome(stocks, official_pending=True)
         self.assertEqual(outcome, "deferred")
-        self.assertEqual(markets["TWSE"]["status"], "pending")
+        self.assertEqual(markets["TWSE"]["status"], "deferred")
         self.assertEqual(markets["TPEX"]["rows_on_target"], 0)
 
     def test_zero_hits_without_evidence_conservative_partial(self):
@@ -287,7 +288,8 @@ class TradeDayOutcomeTests(unittest.TestCase):
         outcome, markets = self.outcome(stocks)
         self.assertEqual(outcome, "partial")
         self.assertEqual(markets["TWSE"]["status"], "complete")
-        self.assertEqual(markets["TPEX"]["status"], "pending")
+        # TPEX 已嘗試但來源最新日期落後目標日、零達標 → deferred
+        self.assertEqual(markets["TPEX"]["status"], "deferred")
 
     def test_failed_flag_and_blocked(self):
         stocks = _rows("TWSE", self.T, 1) + _rows("TPEX", self.T, 1)
@@ -302,12 +304,12 @@ class TradeDayOutcomeTests(unittest.TestCase):
         self.assertEqual(self.outcome(list(stocks))[0], "complete")
 
     def test_twse_single_hit_not_complete(self):
-        # P0：TWSE 僅 1 檔達標、其餘舊日期有價 → 絕不可 complete（維持 pending）
+        # P0：TWSE 僅 1 檔達標、其餘舊日期有價 → 絕不可 complete（市場層級 partial）
         stocks = (_rows("TWSE", self.T, 1) + _rows("TWSE", self.OLD, 9)
                   + _rows("TWSE", self.OLD, 2, sec="etf")
                   + _rows("TPEX", self.T, 2))
         outcome, markets = self.outcome(stocks)
-        self.assertEqual(markets["TWSE"]["status"], "pending")
+        self.assertEqual(markets["TWSE"]["status"], "partial")
         self.assertEqual(markets["TWSE"]["pending_rows"], 11)
         self.assertEqual(outcome, "partial")
 
@@ -316,7 +318,7 @@ class TradeDayOutcomeTests(unittest.TestCase):
         stocks = (_rows("TWSE", self.T, 2) + _rows("TWSE", self.T, 1, sec="etf")
                   + _rows("TPEX", self.T, 2) + _rows("TPEX", self.OLD, 116))
         outcome, markets = self.outcome(stocks)
-        self.assertEqual(markets["TPEX"]["status"], "pending")
+        self.assertEqual(markets["TPEX"]["status"], "partial")
         self.assertEqual(markets["TPEX"]["pending_rows"], 116)
         self.assertEqual(outcome, "partial")
 
@@ -331,13 +333,13 @@ class TradeDayOutcomeTests(unittest.TestCase):
         self.assertEqual(outcome, "complete")
 
     def test_price_null_without_suspended_not_excluded(self):
-        # price=None 但無 suspended 狀態 → 不得自動排除，列待補（市場 pending）
+        # price=None 但無 suspended 狀態 → 不得自動排除，列待補（市場層級 partial）
         stocks = (self._complete_stocks()
                   + _rows("TWSE", self.OLD, 2, price=None))  # status=active
         outcome, markets = self.outcome(stocks)
         self.assertEqual(markets["TWSE"]["excluded_suspended"], 0)
         self.assertEqual(markets["TWSE"]["pending_rows"], 2)
-        self.assertEqual(markets["TWSE"]["status"], "pending")
+        self.assertEqual(markets["TWSE"]["status"], "partial")
         self.assertEqual(outcome, "partial")
 
     def test_target_date_null_price_not_counted(self):
@@ -438,6 +440,54 @@ class TradeDayOutcomeTests(unittest.TestCase):
         self.assertIn("_record_outcome(stocks, blocked=True", seg2)
         self.assertLess(seg2.index("_record_outcome"), seg2.index("LOG.finish"))
 
+    def test_twse_failed_tpex_unattempted_not_complete(self):
+        # B1：TWSE 硬失敗出口（TPEX 尚未嘗試）→ TWSE=failed、TPEX=unattempted，
+        # 整體必為 failed，不得判定 complete
+        outcome, markets = self.mod._trade_day_outcome(
+            [], self.T, failed=True, failed_market="TWSE", unattempted=("TPEX",))
+        self.assertEqual(outcome, "failed")
+        self.assertEqual(markets["TWSE"]["status"], "failed")
+        self.assertEqual(markets["TPEX"]["status"], "unattempted")
+
+    def test_unattempted_market_blocks_complete_classify(self):
+        # B1：任一市場 unattempted → 不得 complete（兩市場 complete 才能 complete）
+        markets = {"TWSE": {"status": "complete", "rows_on_target": 1345},
+                   "TPEX": {"status": "unattempted", "rows_on_target": 0}}
+        outcome, _reason = self.mod._classify_outcome(markets)
+        self.assertNotEqual(outcome, "complete")
+        markets["TPEX"] = {"status": "complete", "rows_on_target": 118}
+        self.assertEqual(self.mod._classify_outcome(markets)[0], "complete")
+
+    def test_record_outcome_unattempted_plumbing(self):
+        # B1：_record_outcome 透傳 failed_market/unattempted 至 LOG.stats markets
+        self.mod._record_outcome([], failed=True, failed_market="TWSE",
+                                 unattempted=("TPEX",))
+        m = self.mod.LOG.stats["markets"]
+        self.assertEqual(m["TWSE"]["status"], "failed")
+        self.assertEqual(m["TPEX"]["status"], "unattempted")
+        self.assertEqual(self.mod.LOG.stats["outcome"], "failed")
+
+    def test_early_exits_mark_tpex_unattempted(self):
+        # B1 源碼防回歸：TWSE 三出口呼叫須標記 TPEX unattempted（執行隔離證據）
+        src = open(FETCH, encoding="utf-8").read()
+        for anchor in ("TWSE 抓取失敗", "TWSE 回傳空（休市）", "超過安全閥"):
+            self.assertIn(anchor, src)
+        i = src.index("def run_daily():")
+        seg = src[i:i + 4000]
+        self.assertIn('unattempted=("TPEX",)', seg)
+        self.assertIn('failed_market="TWSE"', seg)
+
+    def test_rerun_record_outcome_idempotent(self):
+        # 同日重跑冪等（outcome 層級）：完整狀態重判兩次結果一致、不降級；
+        # 寫入層冪等由既有 _prev_asof 守衛負責（B1 不改變其語意）
+        stocks = self._complete_stocks()
+        o1 = self.mod._record_outcome(stocks)
+        m1 = dict(self.mod.LOG.stats["markets"])
+        o2 = self.mod._record_outcome(list(stocks))
+        self.assertEqual(o1, "complete")
+        self.assertEqual(o2, "complete")
+        self.assertEqual(m1, self.mod.LOG.stats["markets"])
+
 
 class UpdateStateOutcomeTests(unittest.TestCase):
     """Phase A：update_state record 彙總 outcome/markets＋舊 fetch-log 相容。"""
@@ -460,7 +510,7 @@ class UpdateStateOutcomeTests(unittest.TestCase):
             markets = {"TWSE": {"data_as_of": "2026-12-11", "rows_on_target": 1345,
                                 "rows_total": 1345, "status": "complete"},
                        "TPEX": {"data_as_of": "2026-12-10", "rows_on_target": 0,
-                                "rows_total": 118, "status": "pending"}}
+                                "rows_total": 118, "status": "deferred"}}
             with open(path, "w", encoding="utf-8") as f:
                 json.dump({"update_state": {}, "outcome": "partial",
                            "target_trade_date": "2026-12-11", "markets": markets}, f)
@@ -471,13 +521,25 @@ class UpdateStateOutcomeTests(unittest.TestCase):
             rec = doc["update_state"]["tw-stock-daily"]
             self.assertEqual(rec["outcome"], "partial")
             self.assertEqual(rec["markets"]["TWSE"]["rows_on_target"], 1345)
-            # 新增子狀態不得改變舊版 due-gate 判定
+            # B1：outcome 綁定目標日後真正參與到期判斷——partial 綁定 lw → due，
+            # 即使資料日期已達 lw（取代 Phase A「子狀態不改變 due」前提）；
+            # 移除綁定欄位 → 退回既有資料日期規則（已達 lw → not-due）
+            import datetime as _dt
+            cal_path = os.path.join(td, "trade-calendar.json")
+            with open(cal_path, "w", encoding="utf-8") as f:
+                json.dump({"tw": {"trading_days": ["2026-12-09", "2026-12-10",
+                                                  "2026-12-11"]}}, f)
+            mod.TRADE_CALENDAR_PATH = cal_path
+            mod._now = lambda: _dt.datetime(2026, 12, 11, 16, 0, tzinfo=mod._TPEI)
+            mod._read_meta_date = lambda _p: "2026-12-11"
             due_with, _ = mod.check_due("tw-stock-daily", doc["update_state"])
+            self.assertTrue(due_with)
             doc2 = json.loads(json.dumps(doc))
-            doc2["update_state"]["tw-stock-daily"].pop("outcome", None)
-            doc2["update_state"]["tw-stock-daily"].pop("markets", None)
+            for _k in ("outcome", "markets", "outcome_target_date", "attempts",
+                       "last_attempt_at", "last_attempt_result"):
+                doc2["update_state"]["tw-stock-daily"].pop(_k, None)
             due_without, _ = mod.check_due("tw-stock-daily", doc2["update_state"])
-            self.assertEqual(due_with, due_without)
+            self.assertFalse(due_without)
 
     def test_old_fetch_log_no_crash(self):
         import tempfile
@@ -518,11 +580,11 @@ class UpdateStateOutcomeTests(unittest.TestCase):
                    "outcome_reason": "官方資料尚未發布（來源最新日期早於目標交易日）",
                    "target_source": "trade-calendar",
                    "markets": {"TWSE": {"data_as_of": "2026-12-10", "rows_on_target": 0,
-                                        "rows_total": 1345, "status": "pending",
+                                        "rows_total": 1345, "status": "deferred",
                                         "pending_rows": 1345, "excluded_suspended": 0,
                                         "excluded_no_history": 0},
                                "TPEX": {"data_as_of": "2026-12-10", "rows_on_target": 0,
-                                        "rows_total": 118, "status": "pending"}},
+                                        "rows_total": 118, "status": "deferred"}},
                    "update_state": {"tw-stock-daily": {
                        "status": "stale", "stale_reason": "資料日期落後"}}}
             lines = mod.outcome_summary_lines(doc)
@@ -642,6 +704,290 @@ class UpdateStateOutcomeTests(unittest.TestCase):
             r, p = _run(td, raw)
             self.assertNotEqual(r.returncode, 0)
             self.assertEqual(open(p, "rb").read(), raw)
+
+
+class ValidIsoDateTests(unittest.TestCase):
+    """Phase B1 驗收：_valid_iso_date 必須完整驗證日期字串，不得截斷接受。
+
+    駱駛案例：v[:10] 截斷會讓 "2026-12-12-invalid"／"2026-12-12T00:00:00"／
+    "2026-12-12 " 全部被誤判為合法綁定日 → 舊 outcome 可能冒充新交易日證據。
+    """
+
+    def _mod(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            os.environ["UPDATE_STATE_PATH"] = os.path.join(td, "fetch-log.json")
+            us_path = os.path.join(HERE, "..", "scripts", "update_state.py")
+            spec = importlib.util.spec_from_file_location("update_state_iso_test", us_path)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["update_state_iso_test"] = mod
+            spec.loader.exec_module(mod)
+            return mod
+
+    def test_accepts_plain_iso_date(self):
+        mod = self._mod()
+        self.assertEqual(mod._valid_iso_date("2026-12-12"), "2026-12-12")
+
+    def test_rejects_impossible_calendar_date(self):
+        # 2026-02-30 不存在（strptime 驗證日曆合法性）→ 拒絕
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date("2026-02-30"))
+
+    def test_rejects_suffix_text(self):
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date("2026-12-12-invalid"))
+
+    def test_rejects_iso_datetime(self):
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date("2026-12-12T00:00:00"))
+
+    def test_rejects_leading_whitespace(self):
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date(" 2026-12-12"))
+
+    def test_rejects_trailing_whitespace(self):
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date("2026-12-12 "))
+
+    def test_rejects_none_and_non_string(self):
+        mod = self._mod()
+        for v in (None, 20261212, 2026.12, ["2026-12-12"], {"d": "2026-12-12"},
+                  True, b"2026-12-12"):
+            self.assertIsNone(mod._valid_iso_date(v), repr(v))
+
+    def test_rejects_malformed_shapes(self):
+        mod = self._mod()
+        for v in ("", "2026-12", "20261212", "2026/12/12", "26-12-12",
+                  "2026-13-01", "2026-00-10", "2026-12-00", "2026-12-32"):
+            self.assertIsNone(mod._valid_iso_date(v), repr(v))
+
+    def test_binding_rejects_appended_text_via_check_due(self):
+        # 端到端：outcome_target_date 附加文字 → 視為無有效綁定，
+        # 不得因舊 complete 判定 not-due（退回資料日期規則）
+        import datetime as _dt
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            os.environ["UPDATE_STATE_PATH"] = os.path.join(td, "fetch-log.json")
+            us_path = os.path.join(HERE, "..", "scripts", "update_state.py")
+            spec = importlib.util.spec_from_file_location("update_state_iso_due_test",
+                                                          us_path)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["update_state_iso_due_test"] = mod
+            spec.loader.exec_module(mod)
+            cal_path = os.path.join(td, "trade-calendar.json")
+            with open(cal_path, "w", encoding="utf-8") as f:
+                json.dump({"tw": {"trading_days": ["2026-12-10", "2026-12-11"]}}, f)
+            mod.TRADE_CALENDAR_PATH = cal_path
+            fixed = _dt.datetime(2026, 12, 11, 16, 0, tzinfo=mod._TPEI)
+            mod._now = lambda: fixed
+            mod._read_meta_date = lambda _p: "2026-12-11"
+            state = {"tw-stock-daily": {"status": "succeeded",
+                                        "outcome": "complete",
+                                        "outcome_target_date": "2026-12-11T00:00:00"}}
+            due, reason = mod.check_due("tw-stock-daily", state)
+            # 退回日期規則（資料已達 lw → not-due），但理由不得宣稱 outcome 綁定生效
+            self.assertFalse(due)
+            self.assertNotIn("outcome=complete", reason)
+
+
+class PhaseBDueBindingTests(unittest.TestCase):
+    """Phase B1：check_due outcome 綁定目標日＋最小重試軌跡（attempts）。
+
+    固定 now＝2026-12-11（週五）16:00 台北（收盤後）→ lw=2026-12-11；
+    交易日曆指向暫存檔，資料日期以 _read_meta_date mock 控制——
+    全程不依賴執行當下的真實日期與正式資料檔。
+    """
+
+    LW = "2026-12-11"
+    OLD = "2026-12-10"
+
+    def _load_us(self, tmpdir):
+        state_path = os.path.join(tmpdir, "fetch-log.json")
+        os.environ["UPDATE_STATE_PATH"] = state_path
+        us_path = os.path.join(HERE, "..", "scripts", "update_state.py")
+        spec = importlib.util.spec_from_file_location("update_state_b1_test", us_path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["update_state_b1_test"] = mod
+        spec.loader.exec_module(mod)
+        return mod, state_path
+
+    def _setup(self, td, *, now_day=11, data_date=LW):
+        import datetime as _dt
+        mod, path = self._load_us(td)
+        cal_path = os.path.join(td, "trade-calendar.json")
+        with open(cal_path, "w", encoding="utf-8") as f:
+            json.dump({"tw": {"trading_days": ["2026-12-09", "2026-12-10",
+                                              "2026-12-11", "2026-12-14"]}}, f)
+        mod.TRADE_CALENDAR_PATH = cal_path
+        fixed = _dt.datetime(2026, 12, now_day, 16, 0, tzinfo=mod._TPEI)
+        mod._now = lambda: fixed
+        mod._read_meta_date = lambda _p: data_date
+        return mod, path
+
+    def _state(self, outcome=None, target=None):
+        rec = {"status": "succeeded", "last_success": "2026-12-11T17:40:00+08:00"}
+        if outcome is not None:
+            rec["outcome"] = outcome
+        if target is not None:
+            rec["outcome_target_date"] = target
+        return {"tw-stock-daily": rec}
+
+    def test_complete_bound_to_lw_not_due(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _ = self._setup(td)
+            due, _r = mod.check_due("tw-stock-daily",
+                                    self._state("complete", self.LW))
+            self.assertFalse(due)
+
+    def test_partial_bound_to_lw_due_even_if_data_fresh(self):
+        # 關鍵 B1 行為：資料日期已達 lw 但 outcome=partial → 仍到期（舊邏輯會略過）
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _ = self._setup(td, data_date=self.LW)
+            due, reason = mod.check_due("tw-stock-daily",
+                                        self._state("partial", self.LW))
+            self.assertTrue(due)
+            self.assertIn("partial", reason)
+
+    def test_deferred_and_failed_bound_to_lw_due(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _ = self._setup(td)
+            for oc in ("deferred", "failed"):
+                due, _r = mod.check_due("tw-stock-daily", self._state(oc, self.LW))
+                self.assertTrue(due, oc)
+
+    def test_old_complete_does_not_block_new_trade_day(self):
+        # 舊日期 complete 不得阻止新交易日執行（綁定日 < lw → 退回日期規則）
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _ = self._setup(td, data_date=self.OLD)
+            due, _r = mod.check_due("tw-stock-daily",
+                                    self._state("complete", self.OLD))
+            self.assertTrue(due)
+
+    def test_missing_target_falls_back_to_date_rule(self):
+        # 缺 outcome_target_date：不得由 outcome 推定 complete；
+        # 資料達 lw → 日期規則 not-due（理由不得宣稱 outcome=complete）
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _ = self._setup(td, data_date=self.LW)
+            due, reason = mod.check_due("tw-stock-daily", self._state("complete"))
+            self.assertFalse(due)
+            self.assertNotIn("outcome=complete", reason)
+
+    def test_invalid_target_format_conservative(self):
+        # 目標日期格式錯誤 → 視為無有效綁定，退回日期規則（保守不推定 complete）
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _ = self._setup(td, data_date=self.OLD)
+            due, _r = mod.check_due("tw-stock-daily",
+                                    self._state("complete", "2026-13-45"))
+            self.assertTrue(due)  # 資料落後 → 到期（非因 outcome 判定）
+            mod._read_meta_date = lambda _p: self.LW
+            due2, reason2 = mod.check_due("tw-stock-daily",
+                                          self._state("complete", "2026-13-45"))
+            self.assertFalse(due2)  # 日期規則：已達 lw
+            self.assertNotIn("outcome=complete", reason2)
+
+    def test_weekend_lw_binding_preserved(self):
+        # 週末：now=週六 2026-12-12 → lw 仍為週五 12-11；
+        # complete 綁定週五 → not-due，partial 綁定週五 → due（週末班可補抓）
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, _ = self._setup(td, now_day=12, data_date=self.LW)
+            due, _ = mod.check_due("tw-stock-daily",
+                                   self._state("complete", self.LW))
+            self.assertFalse(due)
+            due2, _ = mod.check_due("tw-stock-daily",
+                                    self._state("partial", self.LW))
+            self.assertTrue(due2)
+
+    def test_attempts_tracked_per_target_and_reset(self):
+        # 最小重試軌跡：同目標日累計、跨目標日重置；last_attempt_* 隨綁定寫入
+        import tempfile
+        from types import SimpleNamespace
+
+        def _write_doc(path, outcome, target):
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"update_state": {}, "outcome": outcome,
+                           "target_trade_date": target,
+                           "markets": {"TWSE": {"status": "partial"}}}, f)
+
+        with tempfile.TemporaryDirectory() as td:
+            mod, path = self._setup(td)
+            args = SimpleNamespace(task="tw-stock-daily", status="failed",
+                                   failed_sources="")
+            _write_doc(path, "partial", self.LW)
+            mod.cmd_record(args)
+            rec = json.load(open(path, encoding="utf-8"))["update_state"]["tw-stock-daily"]
+            self.assertEqual(rec["attempts"], 1)
+            self.assertEqual(rec["outcome_target_date"], self.LW)
+            self.assertEqual(rec["last_attempt_result"], "partial")
+            self.assertIn("last_attempt_at", rec)
+            # 第二次執行：新頂層證據（outcome/target）＋保留既有 rec → 同目標日累計
+            doc = json.load(open(path, encoding="utf-8"))
+            doc["outcome"] = "partial"
+            doc["target_trade_date"] = self.LW
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(doc, f)
+            mod.cmd_record(args)
+            rec = json.load(open(path, encoding="utf-8"))["update_state"]["tw-stock-daily"]
+            self.assertEqual(rec["attempts"], 2)
+            # 換目標日 → attempts 重置為 1（舊交易日嘗試不得污染新目標日）
+            doc = json.load(open(path, encoding="utf-8"))
+            doc["target_trade_date"] = "2026-12-14"
+            json.dump(doc, open(path, "w", encoding="utf-8"))
+            mod.cmd_record(args)
+            rec = json.load(open(path, encoding="utf-8"))["update_state"]["tw-stock-daily"]
+            self.assertEqual(rec["attempts"], 1)
+            self.assertEqual(rec["outcome_target_date"], "2026-12-14")
+
+    def test_complete_not_overwritten_by_old_partial(self):
+        # 同目標日先 partial 後 complete：最新綁定覆蓋舊 outcome，
+        # check_due 判 not-due（complete 後不得因舊 partial 歷史持續重跑）
+        import tempfile
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as td:
+            mod, path = self._setup(td, data_date=self.LW)
+            args = SimpleNamespace(task="tw-stock-daily", status="failed",
+                                   failed_sources="")
+            for oc in ("partial", "complete"):
+                doc = {"update_state": {}, "outcome": oc,
+                       "target_trade_date": self.LW,
+                       "markets": {"TWSE": {"status": oc}}}
+                # 模擬 fetch_data 每次執行重寫頂層證據、保留 update_state
+                if os.path.exists(path):
+                    prev = json.load(open(path, encoding="utf-8"))
+                    doc["update_state"] = prev.get("update_state", {})
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(doc, f)
+                mod.cmd_record(args)
+            doc = json.load(open(path, encoding="utf-8"))
+            rec = doc["update_state"]["tw-stock-daily"]
+            self.assertEqual(rec["outcome"], "complete")
+            self.assertEqual(rec["attempts"], 2)
+            due, _ = mod.check_due("tw-stock-daily", doc["update_state"])
+            self.assertFalse(due)
+
+    def test_record_without_valid_binding_clears_fields(self):
+        # 本次頂層無有效 outcome 綁定（舊 fetch-log）→ 清除整組綁定欄位，
+        # 不殘留舊 attempts/日期冒充本次（向下相容）
+        import tempfile
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as td:
+            mod, path = self._setup(td)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"update_state": {"tw-stock-daily": {
+                    "outcome": "partial", "outcome_target_date": self.LW,
+                    "attempts": 3}}}, f)
+            mod.cmd_record(SimpleNamespace(task="tw-stock-daily",
+                                           status="failed", failed_sources=""))
+            rec = json.load(open(path, encoding="utf-8"))["update_state"]["tw-stock-daily"]
+            for k in ("outcome", "outcome_target_date", "attempts",
+                      "last_attempt_at", "last_attempt_result"):
+                self.assertNotIn(k, rec, k)
 
 
 if __name__ == "__main__":

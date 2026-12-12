@@ -601,7 +601,7 @@ def _classify_outcome(markets, *, failed=False, blocked=False, official_pending=
 
 
 def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
-                       official_pending=False):
+                       official_pending=False, failed_market=None, unattempted=()):
     """依「資料最終狀態」判定交易日完整性 outcome（Phase A，與本次 written 筆數無關）。
 
     逐市場完整判定（分類達標沿用 data_rules.snapshot_completeness 的 blocked 政策：
@@ -624,6 +624,8 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
       （來源成功回應但官方最新日期 < 目標日）；兩市場皆有部分目標日資料
       但各有 pending 屬 partial；無證據時保守 partial，不虛構 deferred。
     - failed：來源硬失敗或 snapshot_completeness 阻擋（blocked）
+    - 市場 status 詞彙（B1）：complete / partial / deferred / failed / unattempted
+      （failed_market／unattempted 由呼叫端在 TWSE 早期出口標記；其餘依證據計算）
     已完成資料重跑（written=0）只要 stocks 狀態完整仍判 complete。
     回傳 (outcome, markets 證據 dict)。"""
     def _valid_price(v):
@@ -675,11 +677,31 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
             cats_ok = True
         complete = (bool(target_date) and len(hit_rows) > 0 and latest == target_date
                     and pending == 0 and cats_ok)
+        # B1 市場狀態詞彙：complete / partial / deferred / failed / unattempted
+        # （unattempted=本次執行根本未嘗試該市場，如 TWSE 硬失敗出口的 TPEX；
+        #   failed=已嘗試但硬失敗/零證據；deferred=已嘗試且來源最新日期落後目標日；
+        #   partial=已嘗試且有部分證據但未完整。整體 outcome 仍由 _classify_outcome
+        #   依 failed/blocked/official_pending 分級——市場標籤僅為證據呈現，
+        #   且 complete 門檻不變：unattempted 永不計入 complete。）
+        if src in unattempted:
+            mstatus = "unattempted"
+        elif src == failed_market:
+            mstatus = "failed"
+        elif complete:
+            mstatus = "complete"
+        elif hit_rows:
+            mstatus = "partial"
+        elif latest is None:
+            mstatus = "failed"
+        elif target_date and latest < target_date:
+            mstatus = "deferred"
+        else:
+            mstatus = "partial"
         return {"data_as_of": latest, "rows_on_target": len(hit_rows),
                 "rows_total": len(rows), "pending_rows": pending,
                 "excluded_suspended": excluded_suspended,
                 "excluded_no_history": excluded_no_history,
-                "status": "complete" if complete else "pending"}
+                "status": mstatus}
     markets = {"TWSE": _ev("TWSE"), "TPEX": _ev("TPEX")}
     outcome, _reason = _classify_outcome(
         markets, failed=failed, blocked=blocked, official_pending=official_pending)
@@ -687,19 +709,22 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
 
 
 def _record_outcome(stocks, *, failed=False, blocked=False, official_snapshot_date=None,
-                    reason=None):
+                    reason=None, failed_market=None, unattempted=()):
     """將 outcome/markets/target_trade_date 寫入本輪 LOG.stats（供 fetch-log 與
     update_state record 彙總、daily-update Job Summary 顯示）。
 
     official_snapshot_date：本輪主源實際回傳的官方快照日期（trade_date）。
     來源成功走到正常流程且該日期早於目標交易日 = 官方目標日資料未發布的
-    明確證據（official_pending）；未傳入（如硬失敗出口）不產生 deferred 證據。"""
+    明確證據（official_pending）；未傳入（如硬失敗出口）不產生 deferred 證據。
+    failed_market/unattempted（B1）：TWSE 早期硬失敗出口標記——TWSE=failed、
+    本次未嘗試的 TPEX=unattempted（執行隔離證據，不得冒充已嘗試）。"""
     target, target_source = _expected_trade_day_full()
     official_pending = bool(official_snapshot_date
                             and str(official_snapshot_date)[:10] < target)
     outcome, markets = _trade_day_outcome(
         stocks or [], target, failed=failed, blocked=blocked,
-        official_pending=official_pending)
+        official_pending=official_pending, failed_market=failed_market,
+        unattempted=unattempted)
     _outcome, _cls_reason = _classify_outcome(
         markets, failed=failed, blocked=blocked, official_pending=official_pending)
     LOG.stats["outcome"] = outcome
@@ -723,14 +748,14 @@ def run_daily():
         twse_raw = fetch_json(TWSE_DAILY)
     except Exception as e:
         LOG.error(f"TWSE 抓取失敗：{e}（可能休市/網路異常，不寫入）")
-        _record_outcome([], failed=True)
+        _record_outcome([], failed=True, failed_market="TWSE", unattempted=("TPEX",))
         LOG.finish(False, error=f"TWSE 抓取失敗：{e}")
         return
 
     if not twse_raw:
         LOG.warn("TWSE 回傳空，可能休市，跳過")
         LOG.stats["skipped"] = True
-        _record_outcome([], failed=True)
+        _record_outcome([], failed=True, failed_market="TWSE", unattempted=("TPEX",))
         LOG.finish(False, error="TWSE 回傳空（休市）")
         return
 
@@ -739,7 +764,7 @@ def run_daily():
     LOG.stats["fetched"] = len(twse_filtered)
     if len(twse_filtered) > SAFE_MAX:
         LOG.error(f"筆數 {len(twse_filtered)} 超過安全閥 {SAFE_MAX}，疑似來源異常，中止寫入")
-        _record_outcome([], failed=True,
+        _record_outcome([], failed=True, failed_market="TWSE", unattempted=("TPEX",),
                         reason=f"TWSE 筆數超過安全閥 {SAFE_MAX}，疑似來源異常")
         LOG.finish(False, error=f"筆數超過安全閥 {SAFE_MAX}")
         return
@@ -805,7 +830,9 @@ def run_daily():
                 _disk_stocks = json.load(_f).get("stocks", [])
         except Exception:
             _disk_stocks = []
-        _record_outcome(_disk_stocks, failed=True)
+        # TWSE 已嘗試後遭 stale gate 拒絕：TWSE=failed、本次未嘗試 TPEX=unattempted
+        _record_outcome(_disk_stocks, failed=True, failed_market="TWSE",
+                        unattempted=("TPEX",))
         LOG.finish(False, error=f"stale gate：快照 {trade_date} 舊於 {_latest_hist}，待來源更新後重跑")
         sys.exit(2)  # 明確可見：真舊快照擋下不得靜默 success
     if _latest_hist and _td_compact == _latest_hist:
