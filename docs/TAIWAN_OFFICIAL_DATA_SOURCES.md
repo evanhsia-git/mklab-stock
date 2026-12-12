@@ -187,7 +187,7 @@ PDF 文字擷取採低資源三層架構，正式定案：
 2. **Tesseract（備援）**：文字層失敗才啟用——偵測條件為 `extract_text()` 出現 U+FFFD 缺字（CID 字型，如摩根 DM 費率格數字全滅）或總字數 ≈ 0（掃描件）。`tesseract 5.3.4`，語言包 `chi_tra`＋`eng`。實測（300 dpi 單頁）：FTFT 模擬掃描費率數字 2/2 正確、中文字召回 95.0%；摩根 DM 第 4 頁 `0.6% / 0.12%` 與視覺判讀一致。
 3. **PyMuPDF（按需渲染）**：僅渲染指定頁面（300 dpi PNG）供 OCR／視覺判讀，不批次渲染整份 PDF；裝於 quant venv，未登記 `requirements.txt`（OCR 僅作核實證據，不進 CI 正式管線）。
 
-硬限制：OCR 只作核實證據，**不得**直接餵入既有 holdings regex 解析（實測欄位順序問題僅命中 2/10）；不批次 OCR、不執行常駐服務；Docling 不採用（103 套依賴含 torch，VPS 2GB RAM 不可行）；OCRmyPDF/Ghostscript 經評估卸載（無其他用途）。
+硬限制：OCR 只作核實證據，**不得**直接餵入既有 holdings regex 解析（實測欄位順序問題僅命中 2/10）；不批次 OCR、不執行常駐服務；Docling 不採用（103 套依賴含 torch，VPS 2GB RAM 不可行）；OCRmyPDF/Ghostscript 經評估卸載（無其他用途）。資源實測（2026-12-12）：單頁 300dpi OCR 85 秒、峰值 RSS ~225MB；subprocess 一律加逾時上限（如 timeout 180s），結束後確認無殘留程序。
 
 ## 三、整合建議與優先順序（待確認後執行）
 

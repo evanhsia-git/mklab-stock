@@ -9,6 +9,9 @@
 - 級距採邊際累進計算，各級距金額分別乘上該級距費率後加總。
 - 未登錄規則、缺少 AUM，一律回傳 null，不以預設費率補值。
 - 僅登錄已由官方來源確認的個別規則；新增 ETF 前必須保存可追溯來源。
+- 日期語義（tw-etf-fees.json）：aum.as_of 為該筆 AUM 的觀察日期（來源以
+  aum.source 標示）；effective_fee.as_of 為費率套算日期，非官方生效日。
+  官方費率生效/公告日只看 source_date，未公告維持 null，不得以 as_of 冒充。
 """
 from decimal import Decimal, InvalidOperation
 

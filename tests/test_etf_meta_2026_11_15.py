@@ -406,6 +406,16 @@ class TieredFeeTests(unittest.TestCase):
         self.assertEqual(compute_fee_fields("009834", 100)["management_fee"], 0.78)
         self.assertEqual(compute_fee_fields("009834", 100.001)["management_fee"], 0.68)
 
+    def test_009830_custody_fee_aum_threshold_boundary(self):
+        # 官方規則（中信投信商品頁）：保管費 ≤100 億 0.15%、>100 億 0.12%；
+        # 經理費固定 0.65%。邊界含 100 億（官方「含/不含」用字）。
+        cases = [(99.99, 0.15), (100, 0.15), (100.01, 0.12)]
+        for aum, expected_custody in cases:
+            fields = compute_fee_fields("009830", aum)
+            self.assertEqual(fields["management_fee"], 0.65)
+            self.assertEqual(fields["custody_fee"], expected_custody)
+            self.assertEqual(fields["custody_fee_method"], "aum_threshold")
+
     def test_unknown_etf_does_not_inherit_0050_rule(self):
         fields = compute_fee_fields("99999", 24361.001)
         self.assertIsNone(fields["management_fee"])
