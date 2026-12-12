@@ -393,6 +393,49 @@ class TwseSectorIndexTests(unittest.TestCase):
         self.assertIsNotNone(result["電子工業類指數"]["chg_20d"])
         self.assertIsNotNone(result["金融保險類指數"]["chg_20d"])
 
+
+    def test_official_failure_preserves_only_reasonable_existing_sector_closes(self):
+        from pathlib import Path
+        tmp = tempfile.mkdtemp(prefix="twse_sector_fallback_")
+        cfg = {
+            "markets": [{
+                "indices": [
+                    {"market": "TW", "name": "電子指數", "yf": "^TWIIE",
+                     "source": "twse_mi_index_ind", "official_name": "電子工業類指數"},
+                    {"market": "TW", "name": "金融指數", "yf": "^TWIIF",
+                     "source": "twse_mi_index_ind", "official_name": "金融保險類指數"},
+                ],
+                "etfs": [],
+            }],
+            "macro": [],
+        }
+        with open(os.path.join(tmp, "indices-config.json"), "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        with open(os.path.join(tmp, "indices.json"), "w", encoding="utf-8") as f:
+            json.dump({"indices": [
+                {"yf": "^TWIIE", "close": 2268.16, "prev_close": 2406.24,
+                 "chg_pct": -5.74, "chg_20d": 1.2, "as_of": "2026-12-11"},
+                {"yf": "^TWIIF", "close": 1685421.0, "prev_close": None,
+                 "chg_pct": None, "chg_20d": None, "as_of": "2026-12-11"},
+            ]}, f)
+
+        fake_yf = types.SimpleNamespace(Ticker=lambda _sym: None)
+        with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
+                mock.patch.object(fetch_data, "OUT", tmp), \
+                mock.patch.object(fetch_data, "LOG", _FakeLog()), \
+                mock.patch.object(fetch_data, "_fetch_twse_sector_history", return_value={}):
+            fetch_data.run_indices()
+
+        with open(os.path.join(tmp, "indices.json"), encoding="utf-8") as f:
+            out = json.load(f)
+        rows = {r["yf"]: r for r in out["indices"]}
+        self.assertEqual(rows["^TWIIE"]["close"], 2268.16)
+        self.assertEqual(rows["^TWIIE"]["chg_20d"], 1.2)
+        self.assertIsNone(rows["^TWIIF"]["close"])
+        self.assertIsNone(rows["^TWIIF"]["chg_20d"])
+
+
+
     def test_config_binds_only_two_sector_indices_to_official_source(self):
         with open(os.path.join(ROOT, "data", "indices-config.json"), encoding="utf-8") as f:
             cfg = json.load(f)

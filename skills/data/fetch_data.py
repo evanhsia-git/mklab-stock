@@ -1592,6 +1592,7 @@ def _fetch_twse_sector_history(today=None):
         latest = newest_first[0]
         result[name] = {
             **latest,
+            "source": "TWSE MI_INDEX type=IND",
             "chg_20d": calc_chg_20d(closes),
         }
         if result[name]["chg_20d"] is None:
@@ -1737,7 +1738,7 @@ def run_indices():
                 # 官方類股來源短暫失敗時，保留前次合理資料，不讓 null 覆寫有效 close。
                 old = previous_indices.get(sym) if item.get("source") == "twse_mi_index_ind" else None
                 if old and _valid_sector_close(old.get("close")):
-                    for key in ("close", "prev_close", "chg_pct", "chg_20d", "as_of"):
+                    for key in ("close", "prev_close", "chg_pct", "chg_20d", "as_of", "source"):
                         row[key] = old.get(key)
                     LOG.warn(f"  {sym} {item.get('name')}: 官方來源暫不可用，沿用前次有效值 as_of={old.get('as_of')}")
                     out.append(row)
@@ -1797,7 +1798,7 @@ def run_indices():
 
     meta = {
         "as_of": stamp,
-        "source": "yfinance (免 key, 雲端 pip install)",
+        "source": "yfinance (免 key, 雲端 pip install) + TWSE MI_INDEX type=IND（電子／金融類股指數）",
         "schema_version": SCHEMA_VERSION,
         "index_count": len(indices),
         "etf_count": len(etfs),
