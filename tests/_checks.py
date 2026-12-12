@@ -37,6 +37,85 @@ class Harness:
             name, ok, *rest = item
             self.check(name, ok, rest[0] if rest else "")
 
+    def add_testcases(self, classes):
+        """把 unittest.TestCase 類別併入本框架：每個測試方法記為一項 check。
+
+        用於「CHECK 檔吸收 unittest 檔」的整併：不需改寫 unittest 內容，項目數與原本的
+        test 方法數一一對應，名稱為 `類別名.方法名`。失敗細節取自 traceback 的最後一行。
+
+        unittest 語意支援範圍（明確定義，不得默默誤判；以探針測試驗證）：
+        - setUp / tearDown / addCleanup / subTest：由 test.run() 原生處理；
+          subTest 多項失敗時 detail 列出全部失敗行（截斷至 200 字並註明總數）。
+        - setUpClass / tearDownClass：逐測 run() 不觸發 class fixtures，故由本方法
+          每類別顯式呼叫一次。setUpClass 失敗 → 該類全部方法 FAIL（標示未執行）且
+          不呼叫 tearDownClass；tearDownClass 自身失敗 → 額外記一項
+          `類別.tearDownClass` FAIL（僅此錯誤路徑項目數 +1）。
+        - skip / expectedFailure / unexpectedSuccess：本框架只有 PASS/FAIL 兩態，
+          未真正執行的項目絕不記 PASS——一律 FAIL 並在 detail 標示 SKIP /
+          EXPECTED FAILURE / UNEXPECTED SUCCESS（含 skip 原因），計入 FAIL 數。
+        """
+        import traceback
+        import unittest
+
+        def _flatten(suite):
+            for item in suite:
+                if isinstance(item, unittest.TestSuite):
+                    yield from _flatten(item)
+                else:
+                    yield item
+
+        def _last_line(tb_text):
+            lines = tb_text.strip().splitlines()
+            return lines[-1][:200] if lines else ""
+
+        for cls in classes:
+            suite = unittest.defaultTestLoader.loadTestsFromTestCase(cls)
+            tests = list(_flatten(suite))
+            setup_err = None
+            setup_cls = getattr(cls, "setUpClass", None)
+            if tests and callable(setup_cls):
+                try:
+                    setup_cls()
+                except Exception:
+                    setup_err = _last_line(traceback.format_exc())
+            if setup_err is not None:
+                for test in tests:
+                    self.check(f"{cls.__name__}.{test._testMethodName}", False,
+                               f"setUpClass 失敗，全部方法未執行：{setup_err}")
+                continue
+            try:
+                for test in tests:
+                    result = unittest.TestResult()
+                    test.run(result)
+                    name = f"{cls.__name__}.{test._testMethodName}"
+                    if result.errors:
+                        detail = _last_line(result.errors[0][1])
+                        if len(result.errors) > 1:
+                            detail += f"（共 {len(result.errors)} 項 error）"
+                        self.check(name, False, detail)
+                    elif result.failures:
+                        lines = [_last_line(tb) for _, tb in result.failures]
+                        detail = "；".join(lines)
+                        if len(lines) > 1:
+                            detail += f"（共 {len(lines)} 項失敗，含 subtest）"
+                        self.check(name, False, detail[:200])
+                    elif result.skipped:
+                        self.check(name, False, f"SKIP（未執行）：{result.skipped[0][1]}")
+                    elif result.unexpectedSuccesses:
+                        self.check(name, False, "UNEXPECTED SUCCESS（預期失敗卻通過）")
+                    elif result.expectedFailures:
+                        self.check(name, False, "EXPECTED FAILURE（預期失敗，非 PASS）")
+                    else:
+                        self.check(name, True, "")
+            finally:
+                teardown_cls = getattr(cls, "tearDownClass", None)
+                if callable(teardown_cls):
+                    try:
+                        teardown_cls()
+                    except Exception:
+                        self.check(f"{cls.__name__}.tearDownClass", False,
+                                   _last_line(traceback.format_exc()))
+
     @property
     def failed(self):
         return [r for r in self.results if not r[1]]

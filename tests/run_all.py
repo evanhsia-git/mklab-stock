@@ -52,16 +52,13 @@ CI_GATE_FILES = {
 # 非 CI 核心測試的主要分類；新增測試檔必須歸類，否則 --check 會 FAIL。
 NON_CI_CATEGORY = {
     "test_etf_holdings.py": "local-regression",
-    "test_etf_holdings_dates.py": "local-regression",
     "test_etf_meta_preservation.py": "local-regression",
     "test_global_index_20d.py": "local-regression",
     "test_holdings_sources_395.py": "local-regression",
     "test_mklab_db_quality.py": "local-regression",
     "test_run_all_wrapper.py": "local-regression",
     "test_return_periods.py": "local-regression",
-    "test_us_returns.py": "local-regression",
     "test_valuation.js": "local-regression",
-    "test_official_piotroski_2026_11_24.py": "dated-regression",
     "test_sec_edgar_2026_11_24.py": "dated-regression",
 }
 
@@ -69,7 +66,6 @@ NON_CI_CATEGORY = {
 TEST_NOTES = {
     "test_mklab_db_quality.py": "state_path→tempfile（不寫正式 scripts/db_quality_state.json）",
     "test_telegram.py": "TG 通知全 mock（假 token＋攔截 transport），無需憑證/網路",
-    "test_official_piotroski_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
     "test_sec_edgar_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
 }
 
