@@ -34,14 +34,14 @@ TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS_DIR)
 
 # 原 qa-gate 白名單核心檔（PR-3 前逐行列於 qa-gate.yml 者；PR-4 整併後
-# 部分來源檔併入目標檔，test_frontend.js 為 JS 五檔合併結果，含 telegram）。PR-3 起 CI 改由
+# 部分來源檔併入目標檔，test_js.js 為 JS 六檔合併結果（Batch 3 PR-13，含 telegram）。PR-3 起 CI 改由
 # run_all 全量探索執行，本集合僅作分類與完整性驗證，不再驅動 CI 選檔。
 CI_GATE_FILES = {
     "test_corporate_actions_2026_11_15.py",
     "test_data_rules_2026_11_13.py", "test_database_audit.py",
     "test_etf_holdings_active.py",
     "test_etf_meta_2026_11_15.py", "test_etf_nav.py",
-    "test_frontend.js", "test_futures_etf_scope.py",
+    "test_js.js", "test_futures_etf_scope.py",
     "test_known_errors.py",
     "test_mklab_watchdog.py",
     "test_phase_a2_contracts.py",
@@ -57,12 +57,12 @@ NON_CI_CATEGORY = {
     "test_holdings_sources_395.py": "local-regression",
     "test_run_all_wrapper.py": "local-regression",
     "test_return_periods.py": "local-regression",
-    "test_valuation.js": "local-regression",
     "test_sec_edgar_2026_11_24.py": "dated-regression",
 }
 
 # 環境依賴 / 副作用備註（僅非預設者）
 TEST_NOTES = {
+    "test_js.js": "JS 測試合併檔（Batch 3 PR-13：原 frontend 61 + valuation 20，經 _js.js vm 載入器直測真模組）",
     "test_database_audit.py": "併入 db_quality 44 項（state_path→tempfile，不寫正式 db_quality_state.json）",
     "test_telegram.py": "TG 通知全 mock（假 token＋攔截 transport），無需憑證/網路",
     "test_sec_edgar_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
