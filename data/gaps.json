@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-11T21:02:56+08:00",
+ "generated_at": "2026-12-12T10:59:17+08:00",
  "audit_cutoff": "2026-12-10",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
@@ -21373,6 +21373,24 @@
    "suspended": false
   },
   {
+   "dataset": "tw-trade-calendar",
+   "market": "TW",
+   "symbol": null,
+   "missing_date": null,
+   "field": "trading_days",
+   "gap_type": "CALENDAR_STALE_CANDIDATE",
+   "verification_status": "candidate",
+   "priority": "P3",
+   "source": "交易日曆止於 2026-12-10；已過批次期限的工作日 ['2026-12-11'] 未涵蓋（分母止於日曆末，不虛擬補日——請更新日曆或以 --cutoff 人工指定）",
+   "status": "open",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null,
+   "candidates": [
+    "2026-12-11"
+   ]
+  },
+  {
    "dataset": "etf-holdings",
    "market": "TW",
    "symbol": "009830",
@@ -21441,7 +21459,7 @@
    "gap_type": "PARTIAL_KLINE_CANDIDATE",
    "verification_status": "candidate",
    "priority": "P3",
-   "source": "六檔 U 尾 K 線根數不一致（{'00635U': 331, '00642U': 331, '00682U': 244, '00693U': 331, '00738U': 331, '00763U': 331}）；可能為低流動性無成交日（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；本階段禁止重寫行情，僅登錄待驗",
+   "source": "六檔 U 尾 K 線根數不一致（{'00635U': 332, '00642U': 332, '00682U': 245, '00693U': 332, '00738U': 332, '00763U': 332}）；可能為低流動性無成交日（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；本階段禁止重寫行情，僅登錄待驗",
    "status": "pending_verification",
    "retry_count": 0,
    "last_attempt": null,
