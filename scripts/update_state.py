@@ -182,18 +182,28 @@ def _last_workday(market, now=None):
 
 
 def _valid_iso_date(v):
-    """嚴格驗證 YYYY-MM-DD 日期字串；有效回正規化字串，否則 None。
+    """嚴格驗證完整 YYYY-MM-DD 日期字串；有效回正規化字串，否則 None。
 
     Phase B1 綁定使用：outcome_target_date 缺漏／格式錯誤不得誤判 complete，
-    一律視為無有效綁定退回既有日期規則。"""
+    一律視為無有效綁定退回既有日期規則。
+
+    驗收修正（2026-12-12）：原實作以 v[:10] 截斷，會把
+    "2026-12-12-invalid"／"2026-12-12T00:00:00"／"2026-12-12 "（尾端空白）
+    一律當成 "2026-12-12" 接受 → 附加文字的舊綁定可能冒充新交易日證據。
+    現改為「完整字串必須恰好等於該日期的 ISO 形式」：
+    - 不截斷（前綴空白／尾端空白／附加文字一律拒絕）
+    - 不接受非法日曆日（2026-02-30、2026-13-01 由 datetime 解析拒絕）
+    - 不接受非字串（None／數字／bytes／容器）
+    fetch_data._expected_trade_day_full 回傳的是 date.isoformat()（恆為
+    10 字元 YYYY-MM-DD），故正常流程的 target_trade_date 不受影響。"""
     if not isinstance(v, str):
         return None
-    s = v[:10]
     try:
-        d = datetime.strptime(s, "%Y-%m-%d").date()
+        d = datetime.strptime(v, "%Y-%m-%d").date()
     except (ValueError, TypeError):
         return None
-    return s if d.isoformat() == s else None
+    # 完整比對：解析結果必須與原字串逐字相同（拒絕空白、附加文字、非零填充）
+    return v if d.isoformat() == v else None
 
 
 def check_due(task, state):

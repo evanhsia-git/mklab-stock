@@ -706,6 +706,90 @@ class UpdateStateOutcomeTests(unittest.TestCase):
             self.assertEqual(open(p, "rb").read(), raw)
 
 
+class ValidIsoDateTests(unittest.TestCase):
+    """Phase B1 驗收：_valid_iso_date 必須完整驗證日期字串，不得截斷接受。
+
+    駱駛案例：v[:10] 截斷會讓 "2026-12-12-invalid"／"2026-12-12T00:00:00"／
+    "2026-12-12 " 全部被誤判為合法綁定日 → 舊 outcome 可能冒充新交易日證據。
+    """
+
+    def _mod(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            os.environ["UPDATE_STATE_PATH"] = os.path.join(td, "fetch-log.json")
+            us_path = os.path.join(HERE, "..", "scripts", "update_state.py")
+            spec = importlib.util.spec_from_file_location("update_state_iso_test", us_path)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["update_state_iso_test"] = mod
+            spec.loader.exec_module(mod)
+            return mod
+
+    def test_accepts_plain_iso_date(self):
+        mod = self._mod()
+        self.assertEqual(mod._valid_iso_date("2026-12-12"), "2026-12-12")
+
+    def test_rejects_impossible_calendar_date(self):
+        # 2026-02-30 不存在（strptime 驗證日曆合法性）→ 拒絕
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date("2026-02-30"))
+
+    def test_rejects_suffix_text(self):
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date("2026-12-12-invalid"))
+
+    def test_rejects_iso_datetime(self):
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date("2026-12-12T00:00:00"))
+
+    def test_rejects_leading_whitespace(self):
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date(" 2026-12-12"))
+
+    def test_rejects_trailing_whitespace(self):
+        mod = self._mod()
+        self.assertIsNone(mod._valid_iso_date("2026-12-12 "))
+
+    def test_rejects_none_and_non_string(self):
+        mod = self._mod()
+        for v in (None, 20261212, 2026.12, ["2026-12-12"], {"d": "2026-12-12"},
+                  True, b"2026-12-12"):
+            self.assertIsNone(mod._valid_iso_date(v), repr(v))
+
+    def test_rejects_malformed_shapes(self):
+        mod = self._mod()
+        for v in ("", "2026-12", "20261212", "2026/12/12", "26-12-12",
+                  "2026-13-01", "2026-00-10", "2026-12-00", "2026-12-32"):
+            self.assertIsNone(mod._valid_iso_date(v), repr(v))
+
+    def test_binding_rejects_appended_text_via_check_due(self):
+        # 端到端：outcome_target_date 附加文字 → 視為無有效綁定，
+        # 不得因舊 complete 判定 not-due（退回資料日期規則）
+        import datetime as _dt
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            os.environ["UPDATE_STATE_PATH"] = os.path.join(td, "fetch-log.json")
+            us_path = os.path.join(HERE, "..", "scripts", "update_state.py")
+            spec = importlib.util.spec_from_file_location("update_state_iso_due_test",
+                                                          us_path)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["update_state_iso_due_test"] = mod
+            spec.loader.exec_module(mod)
+            cal_path = os.path.join(td, "trade-calendar.json")
+            with open(cal_path, "w", encoding="utf-8") as f:
+                json.dump({"tw": {"trading_days": ["2026-12-10", "2026-12-11"]}}, f)
+            mod.TRADE_CALENDAR_PATH = cal_path
+            fixed = _dt.datetime(2026, 12, 11, 16, 0, tzinfo=mod._TPEI)
+            mod._now = lambda: fixed
+            mod._read_meta_date = lambda _p: "2026-12-11"
+            state = {"tw-stock-daily": {"status": "succeeded",
+                                        "outcome": "complete",
+                                        "outcome_target_date": "2026-12-11T00:00:00"}}
+            due, reason = mod.check_due("tw-stock-daily", state)
+            # 退回日期規則（資料已達 lw → not-due），但理由不得宣稱 outcome 綁定生效
+            self.assertFalse(due)
+            self.assertNotIn("outcome=complete", reason)
+
+
 class PhaseBDueBindingTests(unittest.TestCase):
     """Phase B1：check_due outcome 綁定目標日＋最小重試軌跡（attempts）。
 
