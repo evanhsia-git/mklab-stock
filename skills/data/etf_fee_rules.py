@@ -9,6 +9,9 @@
 - 級距採邊際累進計算，各級距金額分別乘上該級距費率後加總。
 - 未登錄規則、缺少 AUM，一律回傳 null，不以預設費率補值。
 - 僅登錄已由官方來源確認的個別規則；新增 ETF 前必須保存可追溯來源。
+- 日期語義（tw-etf-fees.json）：aum.as_of 為該筆 AUM 的觀察日期（來源以
+  aum.source 標示）；effective_fee.as_of 為費率套算日期，非官方生效日。
+  官方費率生效/公告日只看 source_date，未公告維持 null，不得以 as_of 冒充。
 """
 from decimal import Decimal, InvalidOperation
 
@@ -143,6 +146,48 @@ FEE_RULES = {
         "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/literature/fact-sheet/tw00000401a1.pdf",
         "fee_verified": True,
     },
+    "00421A": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.60},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.12},
+        ],
+        "fee_source": (
+            "摩根投信官方 DM 第 4 頁產品小檔案表：經理費 0.6%/保管費 0.12%"
+            "（單一費率，無級距）。PDF 文字層 CID 字型缺字（數字呈 �），"
+            "300dpi 渲染＋Tesseract OCR 複核與視覺判讀一致"
+        ),
+        "fee_source_url": (
+            "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/"
+            "twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf"
+        ),
+        "fee_verified": True,
+    },
+    "00422A": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.60},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.12},
+        ],
+        "fee_source": (
+            "摩根投信官方 DM 第 4 頁產品小檔案表：經理費 0.6%/保管費 0.12%"
+            "（單一費率，無級距）。PDF 文字層 CID 字型缺字（數字呈 �），"
+            "300dpi 渲染＋Tesseract OCR 複核與視覺判讀一致"
+        ),
+        "fee_source_url": (
+            "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/"
+            "twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf"
+        ),
+        "fee_verified": True,
+    },
     "009818": {
         "fee_type": "fixed",
         "management_fee_method": "fixed",
@@ -201,6 +246,21 @@ FEE_RULES = {
         ],
         "fee_source": "貝萊德官方 009834 簡式公開說明書：經理費、保管費採總規模門檻；另列指數授權費 0.04%，不計入管理費＋保管費",
         "fee_source_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
+        "fee_verified": True,
+    },
+    "009830": {
+        "fee_type": "tiered",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "aum_threshold",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.65},
+        ],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 100, "rate_pct": 0.15},
+            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.12},
+        ],
+        "fee_source": "中信投信官方 009830 ETF 商品頁：經理費(年) 0.65%；保管費(年) 新臺幣 100 億元(含)以下時：0.15%、逾新臺幣 100 億元(不含)時：0.12%（總規模門檻）",
+        "fee_source_url": "https://www.ctbcinvestments.com.tw/Etf/00724888/Info",
         "fee_verified": True,
     },
     "009835": {
