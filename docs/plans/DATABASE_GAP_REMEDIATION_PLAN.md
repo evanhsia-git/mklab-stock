@@ -331,3 +331,177 @@
 - EDGAR 三筆中 EA 經本次獨立 SEC submissions 複驗（tickers=[]、25-NSE accession 在列）；KVUE/WBD 採 PR #101 稽核之 SEC filing accession 並與 `company_tickers` 無映射、us-edgar.json 無鍵之 fail-closed 事實交叉一致。
 - 原始 60 檔無 `gap_id` 欄位，序號為原始陣列順序；新版 gaps 亦無穩定 gap_id，後續追蹤請續用 (dataset, symbol, 欄位/日期) 鍵。
 - 00419A 判 FIXED_VERIFIED 係以原始缺口定義（MISSING_DATASET_ENTRY 條目存在且有有效資料）為準；其僅前十大、n=null 之殘餘已明列，不得解讀為完整持股已取得。
+
+---
+
+## 附錄二：分類精確度修正、snapshot unknown 核實與下一階段計畫（2026-12-12 補強）
+
+> 本附錄補強附錄一之分類精確度，逐筆結論仍以原始序號 01–60 為鍵，不遺漏、不重複。基準：PR HEAD `217e8f8b8`；比對基準 `origin/main` HEAD `75e4aacac`。
+
+### E1. 分類修正
+
+#### E1.1 新增狀態 `PARTIALLY_FIXED_VERIFIED`
+
+定義：正式資料已部分入庫且可驗證（條目存在、日期有效、來源可追溯），但**完整性或官方性未達 `FIXED_VERIFIED` 門檻**，仍有明示殘餘。本狀態只用於已入庫但不完整的項目，不得用於掩蓋尚未動工的缺口。
+
+#### E1.2 00419A：`FIXED_VERIFIED` → `PARTIALLY_FIXED_VERIFIED`（序號 02，唯一狀態變更筆）
+
+證據（`data/etf-holdings.json` @ origin/main）：
+
+| 欄位 | 值 | 判定涵義 |
+|---|---|---|
+| name / issuer | 主動施羅德AI台股 / 施羅德證券投資信託 | 身份明確 |
+| items | 10 筆（n_listed=10） | 僅前十大 |
+| n | null | 完整持股總數未知，殘餘存在 |
+| src | `MONEYDJ_TOP10` | **MoneyDJ 第三方來源，非官方**（附錄一「官方前十大」表述不精確，本節更正） |
+| asof | 2026-12-11 | 日期新鮮 |
+| source_note | 「MoneyDJ 第三方來源僅揭露前十大；完整持股總數未知，n 保留 null」 | 資料檔自明殘餘 |
+
+降級理由三項：(1) 來源為第三方 MoneyDJ 而非發行商官方完整持股；(2) 僅前十大，非全量；(3) `n=null` 殘餘未解。升級條件：取得施羅德官方完整持股入庫且 `n` 非 null → 升回 `FIXED_VERIFIED`（見第二批 F）。
+
+#### E1.3 ETF NAV 42 筆：原始缺口完整解決，歷史殘餘另計（狀態不變）
+
+原始缺口定義複核（bea372a 原始紀錄）：`gap_type=MISSING_DATASET_ENTRY`、`field=etf-nav`、`missing_date=null` —— 定義為「基準時點（audit_cutoff 2026-11-27）資料集無此檔條目」，非特定歷史日期缺列。
+
+逐筆複核結果：
+
+- **最新 NAV 已補齊（原始定義已完整解決）**：42/42 於最新 snapshot（record_date=2026-12-11、count=375）有條目、nav 為正數非 null、來源 TWSE_MIS。原始缺口判定成立，維持 `NATURALLY_RESOLVED` 42 筆。
+- **歷史序列仍不完整（殘餘，非原始缺口的一部分）**：`data/etf-nav-history/2026-12.csv` 中 2026-12-07 僅 10/375 檔有列；原 42 檔 **42/42 全缺 12-07 列**，且與全體 365/375 缺列屬同一事件（12-07 為交易日，trade-calendar 有此日；當日管線整體僅成功 10 檔，屬整日性缺口，非原 42 筆特性）。
+
+處置：原分類維持 `NATURALLY_RESOLVED`，歷史殘餘標記為治理項 **G-NAV-HIST**（第二批 F），不回溯改寫原始 42 筆判定。不得以「最新已補齊」宣稱歷史序列完整，反之亦不得以歷史缺列推翻原始缺口之解決。
+
+#### E1.4 修正後統計（合計仍為 60）
+
+| 狀態 | 附錄一 | 修正後 | 差異說明 |
+|---|---:|---:|---|
+| FIXED_VERIFIED | 4 | **3** | 00419A 降級至 PARTIALLY（餘 00422A JPMORGAN 222 筆、009834/009835 BLACKROCK 官方持股） |
+| PARTIALLY_FIXED_VERIFIED | — | **1** | 新增狀態，承接 00419A |
+| NATURALLY_RESOLVED | 42 | 42 | 不變；另加歷史殘餘標記（12-07 缺列 42/42，治理項 G-NAV-HIST） |
+| RULE_CHANGED_NOT_FIXED | 1 | 1 | 不變（見 E2） |
+| STILL_OPEN | 10 | 10 | 不變 |
+| BLOCKED_SOURCE | 0 | 0 | 不變 |
+| NOT_APPLICABLE_VERIFIED | 3 | 3 | 不變 |
+| **合計** | **60** | **60** | 序號 01–60 一對一，無遺漏、無重複；狀態變更僅 1 筆 |
+
+分類矩陣僅 holdings 列變動：ETF holdings（5）= FIXED 3 + PARTIALLY 1 + STILL_OPEN 1（009830）。
+
+### E2. snapshot unknown 4 檔核實（00793B、00847B、2867、6806）
+
+#### E2.0 為何 gap 消失（機制證據，先於逐檔結論）
+
+稽核程式 `scripts/database_audit.py`（PR #100，35a32e8）機制：
+
+1. `unknown_market = universe_seen − twse_ld − etf_ld`，其中 `twse_ld` = `data/reference/listing-dates-twse.json`（TWSE 官方上市日）、`etf_ld` = etf-meta 官方上市日。快照出現過但不在官方上市名單者，歸 UNKNOWN_MARKET，並自首次出現日起**每日持續期待**（`exp_unknown` 無退場機制）。
+2. 最新日 PARTIAL_SNAPSHOT 發射條件（L392）：`miss_breakdown["etf"] > 0 or miss_breakdown["stock_twse_listed"] > 0` —— **unknown_market 計數永不觸發發射**。
+3. PR #100 新增 `current_suspended` 排除：最新日分母剔除停牌中個股。原唯一 stock 缺口 2431（停牌）因此出分母，stock 計數 1→0，發射條件不滿足 → gap 消失。
+
+結論：4 檔之「消失」是規則改變（`RULE_CHANGED_NOT_FIXED`，原始 1 筆維持此判定），**其資料從未被修復**；4 檔已離開快照 feed 本身（見下表末次日），且均不在任何現行母體（stocks.json / tw-etf-meta / etf-meta / tw-etf-fees / tw-etf-data-status 四檔皆無註冊）。
+
+#### E2.1 逐檔證據表
+
+| 代號 | 名稱（快照末次） | 快照在場期間（自證） | stocks.json 註冊史 | 官方狀態證據 | 本輪判定 |
+|---|---|---|---|---|---|
+| 00793B | 群益AAA-A醫療債 | 2026-07-09 ~ 2026-09-16（33 交易日） | 曾註冊，2026-09-18 例行更新 `00ab8ba46` 移除（母體重建剔除） | **未查得**官方終止上市證據（兩輪搜尋無果） | UNVERIFIED，待官方名單核實 |
+| 00847B | 中信美國市政債 | 2026-07-09 ~ 2026-10-01（41 交易日） | 曾註冊，2026-10-05 例行更新 `717bb3f80` 移除 | **未查得**官方終止上市證據（兩輪搜尋無果） | UNVERIFIED，待官方名單核實 |
+| 2867 | 三商壽 | 2025-08-01 ~ 2026-08-19（255 交易日） | 曾註冊，2026-08-21 例行更新 `04416048e` 移除 | 財經媒體（工商時報等）報導終止上市並併入凱基人壽；快照末次日 2026-08-19 與報導日期吻合；惟本輪**未逐字讀到證交所公告原文** | 強指向已下市，證據等級：媒體佐證，待官方原文 |
+| 6806 | 森崴能源 | 2025-08-01 ~ 2026-06-22（214 交易日） | **從未註冊**（git pickaxe 0 觸及）——出現於 feed 但從未入母體 | 公開資訊觀測站公告：2026-06-22 下櫃（上櫃終止）、2026-06-23 轉興櫃（媒體轉載核對，末次日吻合） | 已下櫃證據明確，待存 MOPS 原文 |
+| 2431 | 聯昌（對照組，非 unknown） | 至 2026-12-02（停牌前，325 交易日） | 現行註冊中，`trading_status=suspended`（corporate_action／減資換股） | stocks.json 記載：`halt_from=2026-12-03`、`resume_date=2026-12-14`、`status=pending`（來源 TWSE t187ap04_L、TWTAUU 及公司公告） | 12-14 前規則性排除成立，復牌後須重驗（見 E2.2） |
+
+共同事實：4 檔皆離開 feed 後 2–4 日內被例行母體重建剔除（6806 除外，其從未入冊）；剔除屬管線依官方名單重建之結果，非人工刪除決策，亦非 PR #100 所為（PR #100 前後母體定義不變，僅停牌排除與發射條件改變）。
+
+#### E2.2 2431 停牌／復牌重新驗證條件（2026-12-14）
+
+12-14 復牌後須同時滿足才恢復期待並重算覆蓋率：
+
+1. `data/stocks.json` 中 2431 `trading_status` 由 `suspended` 轉 `active`（須經正常管線更新，不得手改）；
+2. 快照 feed 重現 2431 列；
+3. 稽核最新日分母重含 2431 並重算 snapshot 覆蓋（若仍缺席則依 E2.0 條件重新發射 PARTIAL_SNAPSHOT）。
+
+若復牌後首個交易日仍未滿足 (1)(2)，升級人工確認（查 TWSE 復牌公告是否延期）。
+
+#### E2.3 處置建議（不恢復、不刪除代號，待裁決）
+
+1. **稽核退場規則（建議）**：`exp_unknown` 增加退場條件——連續缺席 ≥ N 個交易日 **且** 取得官方下市/終止證據後，轉 `DELISTED_VERIFIED` 登記，不再無限期待；無官方證據者（如 00793B、00847B）保留期待並維持可見。
+2. **逐檔補官方原文**：2867 待證交所終止上市公告原文；6806 存 MOPS 下櫃公告原文；00793B/00847B 查 TWSE ETF 終止上市名單。證據齊全前不調整母體歸屬。
+3. **unknown-only 是否發射 gap（政策問題）**：(a) 維持現行不發射，僅於 breakdown 呈現；(b) 改發射 UNKNOWN_MARKET 類別 gap。待 Ivan 裁決，本附錄不預設。
+
+### E3. 下一階段修復計畫
+
+排序原則：資料影響明確、路徑短者先行；需官方揭露盤點者中段；逐日核實工時最大者殿後但可並行盤點。每項含修改檔案／正式資料影響／來源與驗證／測試要求／風險／可否併入既有 PR／批次順序。
+
+#### 第一批（可立即動工）
+
+**A. ^TWIIE / ^TWIIF 串接 TWSE BFIAMU（候選來源先驗證）**
+
+- 修改檔案：indices 抓取流程（`data/indices.json` 寫入點，串接前先定位）＋ `data/indices.json`
+- 正式資料影響：^TWIIE（電子指數）、^TWIIF（金融指數）`close` 由 null 補值、`as_of` 補日期（現況：定義存在但 close/as_of 皆 null，^TWII 加權指數正常）
+- 來源與驗證：先驗證 TWSE BFIAMU 是否提供電子/金融分類指數收盤與日期欄位；若無，改走 TWSE 其他官方類股指數來源，不得以 ^TWII 或 yfinance 代理冒充
+- 測試要求：indices schema 完整性檢查；重跑 `database_audit.py` 確認 2 筆 global-indices 清除且數值非 null
+- 風險：BFIAMU 欄位與更新頻率未驗證；分類指數口徑混用
+- 併入既有 PR：否。程式接線＋資料同行，獨立 fix PR
+- 順序：第一批第 1 位（影響面最小、路徑明確）
+
+**B. 009830 官方 holdings（中信投信）**
+
+- 修改檔案：`data/etf-holdings.json`（必要時連動 etf-meta 核對）
+- 正式資料影響：新增 009830 holdings 條目（現況：無鍵缺漏；該檔 2026-12-10 上市，屬 active）
+- 來源與驗證：先盤點中信投信官方持股揭露管道（網頁/PDF）與揭露頻率；入庫須有 asof 日期與官方檔數比對；若官方僅揭露前十大，比照 00419A 標 `PARTIALLY_FIXED_VERIFIED`，禁止宣稱完整
+- 測試要求：holdings 品質門檻（日期新鮮度、空清單檢查）；audit 重跑確認該筆清除
+- 風險：主動式 ETF 揭露延遲或格式不穩；僅前十大之結構性限制
+- 併入既有 PR：可與 C 同批資料 PR（同為官方資料入庫），程式面若需改 parser 則獨立
+- 順序：第一批第 2 位（與 C 同批）
+
+**C. ETF fees 3 檔官方驗證（00421A、00422A、009830）**
+
+- 修改檔案：`data/tw-etf-fees.json`（唯一權威來源，370 檔現無此三檔紀錄）
+- 正式資料影響：三檔費率紀錄新增（管理費＋保管費雙欄位）
+- 來源與驗證：權威順序＝發行商公告 ＞ MoneyDJ；每筆須含官方 URL、`official_verified=true`、生效日、查證日期；查不到官方費率者留 null，不得以推測值或舊 CSV 回填
+- 測試要求：fees 品質檢查；audit 重跑確認 etf-fees 三筆清除
+- 風險：新發主動式 ETF 費率未公告（尤其 009830 剛上市）
+- 併入既有 PR：可與 B 同批資料 PR
+- 順序：第一批第 2 位（與 B 同批）
+
+**D. 00682U 87 個候選日期逐日核實**
+
+- 修改檔案：`data/kline/00682U.json`（現況：245 列，2025-08-01 ~ 2026-12-11）
+- 正式資料影響：僅於有官方證據之日期補列；確認無成交者保留缺口並標記核實結果
+- 來源與驗證：逐候選日比對 TWSE MI_INDEX type=00 原始列——有列＝真缺補入，無列＝UNTRADED 確認。**候選 ≠ 錯誤**，禁止整批推測回補
+- 測試要求：補列後 kline 連續性與 OHLC 合理性檢查；audit 重跑（候選數應下降且可解釋）
+- 風險：工時最大（逐日）；官方月表缺漏時仍無法定案
+- 併入既有 PR：資料修復隨例行管線，不另開程式 PR；若需核實腳本改動則獨立 PR
+- 順序：第一批第 3 位（可與 A 並行盤點）
+
+#### 第二批（盤點/裁決後動工）
+
+**E. Global indices 其餘問題（^HSTECH、^HSCEI、^TPX）**
+
+- 修改檔案：indices 抓取流程 ＋ `data/indices.json`
+- 正式資料影響：三指數 close/as_of 補齊（現有 yfinance ticker 定義，逐檔複核現值後定接法）
+- 來源與驗證：優先官方/授權來源；yfinance 為現行來源者須標示來源層級，不得以代理商品冒充指數
+- 測試要求：同 A（schema＋audit 重跑）
+- 風險：海外休市日差異、來源授權條款
+- 併入既有 PR：建議併 A 之獨立 fix PR（同一管線、同一驗收方式）
+- 順序：第二批第 1 位（隨 A 收尾）
+
+**F. 原始 60 剩餘治理**
+
+- **G-NAV-HIST（NAV 歷史列回補評估）**：先查 2026-12-07 當日 history 管線失敗原因（全體 365/375 缺列、僅 10 檔成功）；根因釐清前不回補。修正後評估是否回補 12-07 全體歷史列。檔案：`data/etf-nav-history/2026-12.csv`（經管線產出）
+- **00419A 升級條件**：施羅德官方完整持股入庫且 n 非 null → `PARTIALLY_FIXED_VERIFIED` 升 `FIXED_VERIFIED`；在此之前維持部分狀態（6889 型揭露限制屬結構性，不得以時間自動升級）
+- **unknown 4 檔稽核退場規則**：依 E2.3 建議設計（連續缺席＋官方證據雙條件），含是否發射 UNKNOWN_MARKET gap 之政策裁決，裁決後改 `scripts/database_audit.py` 並補回歸測試
+- **2431 復牌重驗**：12-14 後依 E2.2 三條件執行（例行管線＋稽核重跑），不另開工項
+- 測試要求：audit 回歸（母體/分母案例）、history 完整性抽查
+- 風險：退場規則過寬會重蹈「規則消隱」誤判；過嚴則 unknown 噪音持續
+- 併入既有 PR：否，獨立 fix PR（稽核邏輯變更）
+- 順序：第二批第 2 位（裁決後）
+
+#### 建議執行順序總覽
+
+| 批次 | 項目 | 類型 | 前置條件 |
+|---|---|---|---|
+| 第一批-1 | A. ^TWIIE/^TWIIF（BFIAMU 先驗證） | 程式＋資料 | 無 |
+| 第一批-2 | B＋C. 009830 holdings＋fees 3 檔 | 資料（同批 PR） | 發行商管道盤點 |
+| 第一批-3 | D. 00682U 87 候選逐日核實 | 資料 | 無（可並行 A） |
+| 第二批-1 | E. ^HSTECH/^HSCEI/^TPX | 程式＋資料 | 併 A 之 PR |
+| 第二批-2 | F. G-NAV-HIST、00419A 升級、unknown 退場規則、2431 重驗 | 治理/稽核 | Ivan 裁決 unknown 政策 |
+
+本附錄僅修正分類、核實 unknown 4 檔並規劃下一階段；未修改任何正式 JSON、採集程式或 Workflow，未觸發資料更新或回補。PR #106 維持 Draft。
