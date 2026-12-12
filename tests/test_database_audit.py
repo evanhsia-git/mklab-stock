@@ -673,6 +673,83 @@ def run():
           and _g10["official_verification"]["no_close_dust_dates"] == ["2026-12-09"]
           and _g10["evidence"] == _ev)
 
+    # ── 3h. 第三輪語意補強負向測試：close_raw/volume/trades/value/endpoint 嚴格驗證（2026-12-12）──
+    def _rej3(label, doc, needle=None):
+        _u, _e = da.validate_official_registry(doc, _KS)
+        _ok = "00682U" not in _u and bool(_e)
+        if needle:
+            _ok = _ok and any(needle in x for x in _e)
+        check(label, _ok)
+    def _rec_mut(idx, **kw):
+        def _m(d):
+            d["symbols"]["00682U"]["daily_records"][idx].update(kw)
+        return _m
+    def _rec_del(idx, key):
+        def _m(d):
+            d["symbols"]["00682U"]["daily_records"][idx].pop(key, None)
+        return _m
+    def _ep_mut(tmpl):
+        def _m(d):
+            d["endpoint"]["url_template"] = tmpl
+        return _m
+    _Z1, _D1 = ["2026-12-08"], ["2026-12-09"]
+    # close_raw：僅接受官方無收盤標記 '--'（'—' 同義寫法）；空/null/任意文字/數值全拒
+    for _bad, _lbl in (("", "空字串"), (None, "null"), ("N/A", "任意文字"),
+                       ("12.5", "數值字串"), (12.5, "數值")):
+        _rej3(f"第三輪 close_raw 拒絕（{_lbl}）",
+              _reg_doc(_Z1, _D1, mutate=_rec_mut(0, close_raw=_bad)), "close_raw")
+    # ZERO_TRADE_NO_CLOSE：volume==0 且 trades==0
+    _rej3("第三輪 ZERO trades>0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(0, trades=5)), "trades")
+    _rej3("第三輪 ZERO volume>0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(0, volume=10)), "volume")
+    # DUST_TRADE_NO_CLOSE：volume>0 且 trades>0
+    _rej3("第三輪 DUST trades=0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, trades=0)), "trades")
+    _rej3("第三輪 DUST volume=0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume=0)), "volume")
+    # volume/trades 型別：負數/浮點/字串/bool 全拒
+    _rej3("第三輪 volume 負數拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume=-1)), "volume")
+    _rej3("第三輪 volume 浮點拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume=1.5)), "volume")
+    _rej3("第三輪 volume 字串拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume="120")), "volume")
+    _rej3("第三輪 volume bool 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume=True)), "volume")
+    _rej3("第三輪 trades 負數拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, trades=-2)), "trades")
+    _rej3("第三輪 trades 浮點拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, trades=0.5)), "trades")
+    _rej3("第三輪 trades 字串拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, trades="3")), "trades")
+    # value：必要欄位＋格式＋合理性（ZERO→0、DUST→>0）
+    _rej3("第三輪 value 缺失拒絕", _reg_doc(_Z1, _D1, mutate=_rec_del(0, "value")), "value")
+    _rej3("第三輪 value 格式錯誤拒絕（abc）", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, value="abc")), "value")
+    _rej3("第三輪 value 空字串拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, value="")), "value")
+    _rej3("第三輪 value 非字串拒絕（數值型）", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, value=1200)), "value")
+    _rej3("第三輪 ZERO value!=0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(0, value="100")), "value")
+    _rej3("第三輪 DUST value=0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, value="0")), "value")
+    # endpoint：嚴格 TWSE MI_INDEX 端點（scheme/host/path＋參數恰 response=json&date={date}&type=00）
+    _EP = "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=00"
+    _rej3("第三輪 endpoint 缺 type=00 拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}")), "endpoint")
+    _rej3("第三輪 endpoint 缺 date={date} 拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date=20251212&type=00")), "endpoint")
+    _rej3("第三輪 endpoint 路徑錯誤拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("https://www.twse.com.tw/exchangeReport/BWIBBU_BK?response=json&date={date}&type=00")), "endpoint")
+    _rej3("第三輪 endpoint 多餘參數拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut(_EP + "&extra=1")), "endpoint")
+    _rej3("第三輪 endpoint 路徑冒充拒絕（MI_INDEX_X）",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("https://www.twse.com.tw/exchangeReport/MI_INDEX_X?response=json&date={date}&type=00")), "endpoint")
+    _rej3("第三輪 endpoint http 拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("http://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=00")), "endpoint")
+    # 合法 87 筆原始登錄仍完整通過（29 零成交＋58 塵埃成交）
+    _u87, _m87, _e87 = da.load_official_registry(_KS)
+    check("第三輪 合法87筆仍通過（29＋58）",
+          not _e87 and len(_u87["00682U"]["zero_trade_dates"]) == 29
+          and len(_u87["00682U"]["no_close_dust_dates"]) == 58)
+    # 任一負向拒絕 → 端到端維持 candidate（絕不 resolved）
+    _u9b, _e9b = da.validate_official_registry(
+        _reg_doc(_Z1, _D1, mutate=_rec_mut(0, close_raw="N/A")), _KS)
+    _v9b = set((_u9b.get("00682U") or {}).get("zero_trade_dates") or []) \
+        | set((_u9b.get("00682U") or {}).get("no_close_dust_dates") or [])
+    _ver9b, _rem9b = da.split_officially_verified(_ev, _v9b)
+    _g9b_ok = False
+    if _rem9b["close_null"] or _rem9b["snapshot_absent"]:
+        _g9b = da.untraded_gap_entry("00682U", _rem9b, False)
+        _g9b_ok = _g9b["verification_status"] == "candidate" and _g9b["status"] != "resolved"
+    check("第三輪 拒絕後維持 candidate（絕不 resolved）", not _v9b and _g9b_ok)
+
     # ── 4. coverage.json 實際輸出驗收 ──
     cov_path = os.path.join(ROOT, "data", "coverage.json")
     if os.path.exists(cov_path):

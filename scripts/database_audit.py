@@ -12,6 +12,7 @@
 - 唯讀：不修改任何正式資料；QA Gate／LKG／Freshness Guard 不受影響。
 """
 import json, os, sys, glob, csv, re, datetime as dt
+from urllib.parse import parse_qsl, urlparse
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -195,6 +196,9 @@ _OFFICIAL_REGISTRY_SCHEMA = "official-no-close-verified.schema.json"
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _SYM_RE = re.compile(r"^[0-9A-Z][0-9A-Z.]{0,9}$")
 _SYM_ERR_PATH_RE = re.compile(r"^\$\.symbols\.([^.\[]+)")
+_VALUE_RE = re.compile(r"^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+(\.\d+)?$")  # 非負數字（可含千分位逗號）
+_NO_CLOSE_MARKERS = ("--", "—")  # 官方無收盤價標記（TWSE 原始 '--'；'—' 為同義寫法）
+_MI_INDEX_QS = [("date", "{date}"), ("response", "json"), ("type", "00")]  # 查詢參數白名單（恰此三組）
 
 
 def _is_valid_iso_date(v):
@@ -208,6 +212,24 @@ def _is_valid_iso_date(v):
         return False
 
 
+def _is_twse_mi_index_endpoint(tmpl):
+    """嚴格驗證 TWSE MI_INDEX 官方查詢端點（第三輪補強，2026-12-12）。
+
+    scheme/host/path 精確匹配，查詢參數集合恰為
+    response=json&date={date}&type=00——不接受其他路徑、近似路徑冒充
+    （如 MI_INDEX_X）、缺參數、多餘參數或 http。"""
+    if not isinstance(tmpl, str):
+        return False
+    try:
+        u = urlparse(tmpl)
+    except ValueError:
+        return False
+    if (u.scheme != "https" or u.netloc != "www.twse.com.tw"
+            or u.path != "/exchangeReport/MI_INDEX" or u.fragment):
+        return False
+    return sorted(parse_qsl(u.query, keep_blank_values=True)) == sorted(_MI_INDEX_QS)
+
+
 def validate_official_registry(doc, known_syms=None):
     """官方核實登錄檔 fail-closed 驗證（第二輪補強，2026-12-12）。
 
@@ -216,7 +238,9 @@ def validate_official_registry(doc, known_syms=None):
     錯誤訊息清單。結構驗證重用既有 schema_validator＋
     data/schema/official-no-close-verified.schema.json（頂層結構錯誤→整檔
     拒絕；代號級錯誤→逐代號拒絕）；日期唯一性／分類不重疊／總數一致／
-    daily_records 交叉核對／endpoint 可追溯性／代號母體存在性為語意驗證。
+    daily_records 逐筆交叉核對（第三輪嚴格化：close_raw 僅接受官方無收盤標記、
+    volume/trades 僅接受真整數且與分類一致、value 必要＋格式＋合理性）／
+    endpoint 嚴格端點解析／代號母體存在性為語意驗證。
     任何失敗 → 該代號不入 usable，呼叫端維持 candidate，絕不標 resolved。
     known_syms=None 時跳過母體存在性檢查。"""
     errors = []
@@ -237,11 +261,11 @@ def validate_official_registry(doc, known_syms=None):
             errors.append(f"schema 驗證失敗：{_se}")
     if errors:  # 頂層結構錯誤 → 整檔拒絕
         return {}, errors
-    # ── endpoint 可追溯性（語意）：官方網域＋日期參數佔位，禁止捏造連結 ──
+    # ── endpoint 可追溯性（語意，第三輪嚴格化）：嚴格解析 TWSE MI_INDEX 官方端點，
+    # 參數白名單恰 response=json&date={date}&type=00，禁止捏造/冒充連結 ──
     _tmpl = (doc.get("endpoint") or {}).get("url_template") or ""
-    if not (isinstance(_tmpl, str) and _tmpl.startswith("https://www.twse.com.tw/")
-            and "MI_INDEX" in _tmpl and "{date}" in _tmpl):
-        return {}, ["endpoint.url_template 不合法（須 https://www.twse.com.tw/ MI_INDEX 並含 {date} 參數）"]
+    if not _is_twse_mi_index_endpoint(_tmpl):
+        return {}, ["endpoint.url_template 不合法（須嚴格為 https://www.twse.com.tw/exchangeReport/MI_INDEX 且查詢參數恰為 response=json&date={date}&type=00）"]
     if not _is_valid_iso_date(doc.get("verified_at")):
         return {}, [f"verified_at 不合法（須 YYYY-MM-DD 真實日期）：{doc.get('verified_at')!r}"]
     _syms = doc.get("symbols")
@@ -296,16 +320,43 @@ def validate_official_registry(doc, known_syms=None):
                         _errs.append(f"{sym}: {_rd} 未列入 zero/no_close 清單")
                     elif _r.get("classification") != _expect:
                         _errs.append(f"{sym}: {_rd} 分類 {_r.get('classification')!r} 與清單歸屬 {_expect} 不一致")
-                    _vol = _r.get("volume")
-                    if _r.get("classification") == "ZERO_TRADE_NO_CLOSE" and _vol != 0:
-                        _errs.append(f"{sym}: {_rd} 零成交分類但 volume={_vol!r}")
-                    if _r.get("classification") == "DUST_TRADE_NO_CLOSE" and not (isinstance(_vol, int) and _vol > 0):
-                        _errs.append(f"{sym}: {_rd} 塵埃成交分類但 volume={_vol!r}")
-                    try:
-                        float(str(_r.get("close_raw")).replace(",", ""))
-                        _errs.append(f"{sym}: {_rd} close_raw={_r.get('close_raw')!r} 為數值，與「無官方收盤價」矛盾")
-                    except (TypeError, ValueError):
-                        pass
+                    _cls = _r.get("classification")
+                    # close_raw：僅接受官方無收盤價標記（TWSE 原始 '--'，'—' 為同義寫法）；
+                    # null／空字串／任意文字／數值一律拒絕——不得以 float 轉換失敗反推無收盤價。
+                    if _r.get("close_raw") not in _NO_CLOSE_MARKERS:
+                        _errs.append(f"{sym}: {_rd} close_raw={_r.get('close_raw')!r} 非官方無收盤價標記（僅接受 '--'）")
+                    # volume/trades：僅接受真整數（type is int；負數由分類一致性或下列規則拒絕，
+                    # 浮點／字串／bool／null 一律拒絕）。
+                    _vol, _trd = _r.get("volume"), _r.get("trades")
+                    _vol_int, _trd_int = type(_vol) is int, type(_trd) is int
+                    if not _vol_int:
+                        _errs.append(f"{sym}: {_rd} volume={_vol!r} 非整數（浮點／字串／bool／null 皆拒絕）")
+                    if not _trd_int:
+                        _errs.append(f"{sym}: {_rd} trades={_trd!r} 非整數（浮點／字串／bool／null 皆拒絕）")
+                    if _vol_int and _vol < 0:
+                        _errs.append(f"{sym}: {_rd} volume 為負數 {_vol}")
+                    if _trd_int and _trd < 0:
+                        _errs.append(f"{sym}: {_rd} trades 為負數 {_trd}")
+                    if _cls == "ZERO_TRADE_NO_CLOSE":
+                        if _vol_int and _vol != 0:
+                            _errs.append(f"{sym}: {_rd} 零成交分類但 volume={_vol!r}（須等於 0）")
+                        if _trd_int and _trd != 0:
+                            _errs.append(f"{sym}: {_rd} 零成交分類但 trades={_trd!r}（須等於 0）")
+                    if _cls == "DUST_TRADE_NO_CLOSE":
+                        if _vol_int and _vol <= 0:
+                            _errs.append(f"{sym}: {_rd} 塵埃成交分類但 volume={_vol!r}（須大於 0 的整數）")
+                        if _trd_int and _trd <= 0:
+                            _errs.append(f"{sym}: {_rd} 塵埃成交分類但 trades={_trd!r}（須大於 0 的整數）")
+                    # value：必要欄位（schema required）＋數字格式＋分類合理性（ZERO→0／DUST→>0）
+                    _val = _r.get("value")
+                    if not (isinstance(_val, str) and _VALUE_RE.match(_val)):
+                        _errs.append(f"{sym}: {_rd} value={_val!r} 缺失或格式不合法（須非負數字字串，可含千分位逗號）")
+                    else:
+                        _vnum = float(_val.replace(",", ""))
+                        if _cls == "ZERO_TRADE_NO_CLOSE" and _vnum != 0:
+                            _errs.append(f"{sym}: {_rd} 零成交分類但 value={_val!r}（須等於 0）")
+                        if _cls == "DUST_TRADE_NO_CLOSE" and _vnum <= 0:
+                            _errs.append(f"{sym}: {_rd} 塵埃成交分類但 value={_val!r}（須大於 0）")
                 _rdups = sorted(d for d, c in Counter(x for x in _rec_dates if isinstance(x, str)).items() if c > 1)
                 if _rdups:
                     _errs.append(f"{sym}: daily_records 日期重複 {_rdups}")
