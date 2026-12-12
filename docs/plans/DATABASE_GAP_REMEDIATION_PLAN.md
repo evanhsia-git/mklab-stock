@@ -2,7 +2,7 @@
 
 > 狀態：Draft 計畫，唯讀盤點後提出；尚未執行資料回補、行情改寫或正式流程切換。
 > 基準：data/gaps.json generated_at=2026-12-10T15:32:47+08:00，audit_cutoff=2026-11-27。
-> 母體：60 筆登錄項目。
+> 母體：60 筆登錄項目（最新註冊狀態見附錄 A：304 筆母體，2026-12-12 同步 main da58ef05f）。
 
 ## 1. 盤點結果
 
@@ -89,15 +89,15 @@
 
 ### 6.1 最新資料基準與數字口徑
 
-以合併 PR #104 後的 main（e35714aaf4a8cfef9a4c7711c18b3897b6aaed70）唯讀檢查：
+以最新 main（da58ef05f，含 PR #104 後至 PR #120 合併的推進）唯讀檢查：
 
-- data/gaps.json：generated_at=2026-12-10T19:47:57+08:00、audit_cutoff=2026-12-09、共 344 筆。
-- 目前狀態分布：open 55 筆、pending_verification 286 筆、suspended 3 筆。
-- 上述 344 筆是 gaps.json 的最新登錄母體；本文件原先列出的 60 筆是 2026-12-10 15:32 的稽核快照，不是另一批額外問題。
-- 兩次快照間，database_audit.py 的 c43fb8f（2026-12-10 18:41 +08:00）刻意將 TW K-line UNTRADED 候選由彙總/少量登錄改為逐 symbol 登錄，因此 tw-kline 從 1 筆擴展為 286 筆。這是稽核登錄粒度改變，不代表新增 285 個已確認行情錯誤。
-- 最新 286 筆 tw-kline 全部為 pending_verification，其中 285 筆 UNTRADED_CANDIDATE、1 筆 PARTIAL_KLINE_CANDIDATE；涵蓋 7,485 個 missing_date。每筆是候選標的紀錄，日期仍須官方證據逐日核實。
+- data/gaps.json：generated_at=2026-12-12T15:21:57+08:00、audit_cutoff=2026-12-10、共 304 筆。
+- 目前狀態分布：open 15 筆、pending_verification 289 筆、suspended 0 筆。
+- 344 筆為 2026-12-10 舊快照，已由附錄 A 的 304 筆最新登錄取代；上述 304 筆是 gaps.json 的最新登錄母體；本文件原先列出的 60 筆是 2026-12-10 15:32 的稽核快照，不是另一批額外問題。
+- 兩次快照間，database_audit.py 的 c43fb8f（2026-12-10 18:41 +08:00）刻意將 TW K-line UNTRADED 候選由彙總/少量登錄改為逐 symbol 登錄，因此 tw-kline 從 1 筆擴展為 289 筆。這是稽核登錄粒度改變，不代表新增 288 個已確認行情錯誤。
+- 最新 289 筆 tw-kline 全部為 pending_verification，其中 288 筆 UNTRADED_CANDIDATE、1 筆 PARTIAL_KLINE_CANDIDATE；涵蓋 7,499 個 missing_date。每筆是候選標的紀錄，日期仍須官方證據逐日核實。
 - 原 60 筆中的 tw-snapshot 1 筆在最新 gaps.json 不再出現；僅憑登錄消失不能直接宣稱已修復，須另查 audit 證據與狀態轉換。
-- open 只代表登錄狀態，不等同已證實的 55 個資料錯誤；仍須按來源證據逐筆確認。
+- open 只代表登錄狀態，不等同已證實的 15 個資料錯誤；仍須按來源證據逐筆確認。
 - 本文件原列 60 筆的分類是：ETF NAV 42、ETF holdings 5、ETF fees 3、TW snapshot 1、TW K-line 1、US EDGAR 3、Global indices 5。該分類作為本計畫工作包基準，執行前仍須重跑 audit 並逐項比對最新 main。
 
 ### 6.2 P0 — 管理中心可靠性與快取驗收
@@ -138,9 +138,9 @@
 
 ### 6.4 P2 — 大範圍候選驗證與長期改善
 
-**目標：處理 344 筆登錄母體中尚待證據核實的項目，以及不適合與 P1 混做的來源改善。**
+**目標：處理最新註冊母體 304 筆（見附錄 A）中尚待證據核實的項目，以及不適合與 P1 混做的來源改善。**
 
-1. **286 筆 TW K-line 候選登錄：** 這是 c43fb8f 將 UNTRADED 逐 symbol 登錄後的結果（285 筆 UNTRADED_CANDIDATE、1 筆 PARTIAL_KLINE_CANDIDATE；共 7,485 個候選日期），不是 286 個已確認錯誤。依 close_null／snapshot_absent、標的與日期分組，先抽樣驗證分類規則，再按官方月表核實；不得直接全數重抓或自動升級狀態。
+1. **289 筆 TW K-line 候選登錄：** 這是 c43fb8f 將 UNTRADED 逐 symbol 登錄後的結果（288 筆 UNTRADED_CANDIDATE、1 筆 PARTIAL_KLINE_CANDIDATE；共 7,499 個候選日期），不是 289 個已確認錯誤。依 close_null／snapshot_absent、標的與日期分組，先抽樣驗證分類規則，再按官方月表核實；不得直接全數重抓或自動升級狀態。
 2. **K-line 候選：** 區分 close_null 與 snapshot_absent，依官方 MI_INDEX 月表逐日核實；沒有官方證據維持 candidate/unknown。
 3. **SEC EDGAR：** 以既有 fetch_sec_edgar.py 為基礎檢查 CIK 映射、抓取清單與年度資料驗證，不新增平行 fundamentals SSOT 或排程。
 4. **Global indices：** 先完成正式定義與官方來源矩陣；代理商品不得冒充指數本身。
@@ -163,10 +163,12 @@
 
 ## 附錄：原始 60 筆缺口歷史追蹤與改善成效盤點（2026-12-12 唯讀盤點）
 
+> **分類更正提示（2026-12-12 同步最新 main 時補記）**：本附錄為初版盤點，其中 00419A（序號 02）「FIXED_VERIFIED」及 §B「FIXED_VERIFIED 4 筆」已分別由附錄二 E1.2／E1.4 更正為 `PARTIALLY_FIXED_VERIFIED` 與「FIXED 3＋PARTIALLY 1」；本附錄其餘逐筆結論維持有效，分類最終值以附錄二為準。
+
 ### A. 盤點基準與方法
 
 - 原始基準：`data/gaps.json` @ `bea372a9892794f34d2ed086aa4e134fcbd27c14`（generated_at 2026-12-10T15:32:47+08:00，audit_cutoff 2026-11-27，共 60 筆）。原始檔**無 `gap_id` 欄位**，逐筆以「`dataset`＋`symbol`＋欄位/日期」交叉比對，序號為原始陣列順序 01–60。
-- 最新比對基準：`origin/main` HEAD `75e4aacac` 的 `data/gaps.json`（generated 2026-12-12T10:59:17+08:00，audit_cutoff 2026-12-10，共 304 筆）與各正式資料檔本體（etf-nav / etf-holdings / tw-etf-fees / kline / indices / us-edgar）。
+- 最新比對基準：`origin/main` HEAD `da58ef05f` 的 `data/gaps.json`（generated 2026-12-12T15:21:57+08:00，audit_cutoff 2026-12-10，共 304 筆）與各正式資料檔本體（etf-nav / etf-holdings / tw-etf-fees / kline / indices / us-edgar）。
 - 判定原則：gap 登錄消失≠修復。每筆須以「正式資料存在＋日期/數值有效＋可追溯來源＋最新稽核不再登錄」或「官方證據確認不適用」為據；稽核規則/母體/登錄方式改變而資料未變者，一律列 `RULE_CHANGED_NOT_FIXED`。
 - 304 筆最新登錄含 289 筆 tw-kline 候選（UNTRADED/PARTIAL，治理登錄逐檔展開）與 2 筆新 dataset（official-fundamentals、tw-trade-calendar），均非原始 60 的新增錯誤，不與 60 相加。
 
@@ -174,7 +176,8 @@
 
 | 狀態 | 筆數 | 說明 |
 |---|---:|---|
-| FIXED_VERIFIED | 4 | 正式資料經 PR #107 修復入庫並經最新稽核確認清除（holdings 4 筆） |
+| FIXED_VERIFIED | 3 | 正式資料經 PR #107 修復入庫並經最新稽核確認清除（holdings 3 筆；00419A 降級 PARTIALLY，見附錄二 E1.4） |
+| PARTIALLY_FIXED_VERIFIED | 1 | 00419A 僅前十大入庫、n=null（見附錄二 E1.2） |
 | NATURALLY_RESOLVED | 42 | 例行管線（TWSE MIS）12-11 起自然回補（etf-nav 42 筆） |
 | RULE_CHANGED_NOT_FIXED | 1 | 稽核分母/發射條件改變而消失，資料未變（snapshot 1 筆） |
 | STILL_OPEN | 10 | 仍缺漏（holdings 009830、fees 3、00682U、指數 5，共 10 筆） |
@@ -254,7 +257,7 @@
 
 | # | symbol | 缺漏欄位/日期 | 原始狀態 | 最新登錄 | 判定 | 證據（正式資料） | PR/commit | 說明/殘餘 |
 |---:|---|---|---|---|---|---|---|---|
-| 02 | 00419A | etf-holdings | open | 無 | FIXED_VERIFIED | data/etf-holdings.json：asof=2026-12-11、n=null、10 筆、src=MONEYDJ_TOP10（僅前十大，完整總數未知故 n 保留 null）；最新 gaps 已清除 | PR #107（merge 179a388a7；1ec9653b0） | 正式條目已入庫；殘餘：非完整持股，完整清單待發行人官方揭露；tw-etf-data-status.json 仍殘留 open 登錄（同步落後） |
+| 02 | 00419A | etf-holdings | open | 無 | PARTIALLY_FIXED_VERIFIED（附錄二 E1.2 更正） | data/etf-holdings.json：asof=2026-12-11、n=null、10 筆、src=MONEYDJ_TOP10（僅前十大，完整總數未知故 n 保留 null）；最新 gaps 已清除 | PR #107（merge 179a388a7；1ec9653b0） | 正式條目已入庫；殘餘：非完整持股，完整清單待發行人官方揭露；tw-etf-data-status.json 已同步（2026-12-12 重新生成驗證：holdings gaps=[]） |
 | 03 | 00422A | etf-holdings | open | 無 | FIXED_VERIFIED | data/etf-holdings.json：asof=2026-12-10、222 筆、src=JPMORGAN（摩根官方）；最新 gaps 已清除 | PR #107（179a388a7；1ec9653b0） | 官方完整持股入庫；同檔 fees 另計（仍 STILL_OPEN）；data-status 登錄同步落後 |
 | 04 | 009830 | etf-holdings | suspended | 有（open） | STILL_OPEN | data/etf-holdings.json 無此鍵；最新 gaps 仍 open。已於 2026-12-10 上市（active），原 suspended 前提失效 | 無（PR #107 明示維持缺漏，不新增空殼） | 待中信投信官方持股揭露寫入後重驗；禁止空殼/推測值 |
 | 05 | 009834 | etf-holdings | open | 無 | FIXED_VERIFIED | data/etf-holdings.json：asof=2026-12-10、62 筆、src=BLACKROCK（CSV 76 行含 14 行 FX/現金排除）；最新 gaps 已清除 | PR #107（179a388a7；1ec9653b0） | 官方持股入庫；FX/現金排除屬官方口徑，非缺漏 |
@@ -322,7 +325,7 @@
 **P2（來源受限或長期建置）**
 
 6. **^HSTECH/^HSCEI/^TPX**：串接恒生官網/JPX 官網收盤備援來源（條款、限流、時區 as_of 對齊）；不得以 ETF 代理冒充。
-7. **00419A 完整持股**：逾越前十大（現 n=null、MONEYDJ_TOP10），待發行人完整官方揭露；另 `tw-etf-data-status.json` 對已修 4 檔仍殘留 open 登錄，應隨重生同步（登錄落後，非資料缺漏）。
+7. **00419A 完整持股**：逾越前十大（現 n=null、MONEYDJ_TOP10），待發行人完整官方揭露；另 `tw-etf-data-status.json` 已於 2026-12-12 重新生成後同步（已修 4 檔 holdings gaps=[]；00422A 僅剩 fees open、009830 holdings＋fees open 屬實未修）。
 8. **EDGAR gaps 文件結案**：3 筆已由官方 filing 證明不適用，建議於 universe 層註記 delisted 並結案 gap 標記，避免每日重複列 open；屬文件/登錄小修，無需抓取。
 
 ### G. 限制與聲明
@@ -336,7 +339,7 @@
 
 ## 附錄二：分類精確度修正、snapshot unknown 核實與下一階段計畫（2026-12-12 補強）
 
-> 本附錄補強附錄一之分類精確度，逐筆結論仍以原始序號 01–60 為鍵，不遺漏、不重複。基準：PR HEAD `217e8f8b8`；比對基準 `origin/main` HEAD `75e4aacac`。
+> 本附錄補強附錄一之分類精確度，逐筆結論仍以原始序號 01–60 為鍵，不遺漏、不重複。基準：PR HEAD `217e8f8b8`；比對基準 `origin/main` HEAD `da58ef05f`。
 
 ### E1. 分類修正
 
@@ -505,3 +508,59 @@
 | 第二批-2 | F. G-NAV-HIST、00419A 升級、unknown 退場規則、2431 重驗 | 治理/稽核 | Ivan 裁決 unknown 政策 |
 
 本附錄僅修正分類、核實 unknown 4 檔並規劃下一階段；未修改任何正式 JSON、採集程式或 Workflow，未觸發資料更新或回補。PR #106 維持 Draft。
+
+---
+
+## 附錄三：第一批實作執行計畫（A／B／C 三獨立工作；僅計畫，未授權執行）
+
+> 本附錄依 2026-12-12 使用者指示，將附錄二 E3「第一批」收斂為三個可獨立交付、獨立驗收的工作：A（E3-A）、B（E3-B＋C 合併：009830 holdings＋3 檔 fees）、C（E3-D）。E3-E（境外指數）、E3-F（治理與 unknown 退場）維持第二批，不併入本批。**本附錄只建立執行計畫：未修改任何正式 JSON，未執行任何採集或回填；每項工作完成唯讀盤點與來源驗證後，須經使用者明確授權才可寫入正式資料（§6.5 步驟 5）。**
+
+### A. ^TWIIE／^TWIIF 串接 TWSE BFIAMU（對應 E3-A）
+
+- **現況（已驗證）**：`data/indices.json` 中 ^TWIIE（電子指數）、^TWIIF（金融指數）`close=null`（同檔 ^TWII=36814.39 正常，as_of 2026-12-11）；gaps 登錄 SOURCE_UNAVAILABLE×2。
+- **步驟**：
+  1. 唯讀探針：抓取一次 TWSE BFIAMU 官方檔（不寫入），記錄內容型別、欄位標題（中英）、日期格式；確認含電子／金融子指數列且日期序列連續。**欄位綁定必須以標題名稱對應既有 schema 欄位**（`yf`／`close`／`as_of`），禁止以欄位順序猜測；探針證據須隨執行 PR 提交並凍結欄位對照表。
+  2. 驗證指數定義：BFIAMU 的電子／金融子指數定義須與 ^TWIIE／^TWIIF（TAIEX 電子、金融子指數）一致；僅更新當期 `close`／`as_of`，不改既有歷史序列語義。
+  3. 授權後以最小程式變更接線（沿用既有指數收集器／註冊表，不另建平行管線）；dry-run 驗證 diff 預期僅 ^TWIIE／^TWIIF 兩列 `close` 由 null 變有值，其餘列不變。
+  4. 驗證：以檔名直跑 run_all 登錄之相關套件，並重新產生 gaps——預期此 2 筆 SOURCE_UNAVAILABLE 消失；首頁指數卡渲染檢查。
+- **風險**：欄位語言／順序誤綁（guard：探針證據＋值域合理性，如 close 應與 ^TWII 同量級）；BFIAMU 更新時滯（as_of 落後屬正常，保留 null 不猜值）。
+- **回滾**：接線前保存 indices.json 快照；綁定有疑義時維持 null（status quo），不寫入。
+
+### B. 009830 holdings＋3 檔 ETF 費率核實（對應 E3-B＋C）
+
+**B1（先行，風險低）3 檔費率 00421A／00422A／009830**：現況 `tw-etf-fees.json`（updated 2026-12-05，370 檔）三鍵皆無；gaps fees open×3。
+
+1. 查發行商官方費率公告，逐檔記錄：全額費率、級距（須完整記錄，不得只取首行）、生效日、公告 URL、查證日。
+2. 授權後寫入 `tw-etf-fees.json` 既有 schema（沿用 SSOT 慣例），dry-run diff 預期僅新增 3 鍵。
+3. 驗證：gaps 預期 fees open 3→0；data-status 中 00422A 的 fees gap 預期消失（009830 尚有 holdings gap，維持 open）。
+- 風險：費率級距欄位與既有 370 檔 schema 不對齊（先對照）；公告版本混用（以最新生效版為準並註明）。
+
+**B2（次行，管道待盤點）009830 holdings**：現況 `etf-holdings.json` 無 009830 鍵；gaps holdings open×1（data-status holdings `complete=false`）。
+
+1. 盤點發行人官方持股揭露管道（官網 HTML／PDF、揭露頻率、欄位）；本案屬 SPA DOM 路線可行、無需家用 IP，或由使用者提供官方 HTML／PDF 樣本交由解析入庫；被擋時改以人工提供樣本，**不繞 WAF**。
+2. 授權後寫入 `etf-holdings.json`（items＋asof＋n＋src 慣例，data-status 隨重生同步）；官方僅揭露部分時比照部分狀態標示，禁止宣稱完整。
+3. 驗證：gaps 預期 holdings open 1→0；入庫筆數與官方檔數比對。
+- 風險：揭露頻率落後（月揭露屬正常，asof 如實標示）；揭露欄位完整性（n 是否可得須以官方檔為準）。
+
+### C. 00682U 87 個候選日期逐日核實（對應 E3-D；與 A／B 完全獨立）
+
+- **現況（已驗證）**：`data/kline/00682U.json` 245 列（2025-08-01～2026-12-11）；gaps 兩筆：UNTRADED_CANDIDATE 87 日期（2025-08-11～2026-12-09，close_null 72＋snapshot_absent 15）＋PARTIAL_KLINE_CANDIDATE（`missing_date=None`，欄位級）。
+- **步驟**：
+  1. 以 MI_INDEX `type=00` 月表為權威基準（逐月抓取，注意其約 12 小時滯後、須於收盤後隔日），建立 2025-08-11～2026-12-09 全部交易日集合 T。
+  2. 逐日三分類：(i) ∈T 且官方 close 存在 → 真缺口候選（唯一回補對象）；(ii) ∈T 但官方 close 缺失 → 來源異常，保留 candidate；(iii) ∉T → 非交易日／停牌，維持並註記（停牌另以 TWSE 停牌名單佐證）。
+  3. **對照組驗證**：87 日之外約 251 個非候選交易日應全數 ∈T 且 close 存在；若對照組大量不符，先停下來檢討分類法，禁止繼續判定。
+  4. 欄位級 PARTIAL 與日期回補分開處理：逐欄比對 245 列與官方 OHLCV，缺欄才補，不得借回補之名整表重寫。
+  5. 先產出逐日期判定報告（每列：日期／官方狀態／判定／證據 URL）供審查；僅 (i) 類進入授權後的小型回補 PR，gaps 隨回補逐筆消減，**不得先改狀態字串**。
+- **風險**：最大風險為假陽性批次誤撤（雙閘：對照組檢查＋「(i) 類占比異常高即停」）；snapshot_absent 15 日疑含停牌，誤判會回補出假行情，必須以停牌證據排除；MI_INDEX 12 小時滯後影響邊界日（最近日期須等官方表完整再判）。
+- **回滾**：回補前保存 kline 快照；驗證不通過整批不寫入（維持 candidate）。
+
+### 執行順序與相依
+
+| 順序 | 工作 | 相依 | 理由 |
+|---|---|---|---|
+| 1 | B1 費率 3 檔 | 無 | 範圍最小、官方公告可查、風險最低 |
+| 2 | A BFIAMU 串接 | 無 | 探針先行；綁定有疑義即可停下維持 null |
+| 3 | B2 009830 holdings | 揭露管道盤點 | 需先確認路線（DOM 或人工樣本） |
+| 4 | C 00682U 逐日核實 | 無（可與 A 並行） | 範圍最大、誤判風險最高，放最後並分段審查 |
+
+三工作互不相依（僅共用 gaps 這本帳，欄位不重疊）；任一工作可獨立授權、獨立交付、獨立回滾，不需綁成單一 PR。本附錄未修改任何正式 JSON、程式或排程；PR #106 維持 Draft，待使用者核准後才進入任一工作的授權審查。
