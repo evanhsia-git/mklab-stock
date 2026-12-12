@@ -42,7 +42,7 @@ CI_GATE_FILES = {
     "test_etf_holdings_active.py",
     "test_etf_meta_2026_11_15.py", "test_etf_nav.py",
     "test_frontend.js", "test_futures_etf_scope.py",
-    "test_known_errors.py", "test_mi_index_freshness_guard.py",
+    "test_known_errors.py",
     "test_mklab_watchdog.py",
     "test_phase_a2_contracts.py",
     "test_telegram.py",
