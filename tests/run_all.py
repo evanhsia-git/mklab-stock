@@ -42,7 +42,7 @@ CI_GATE_FILES = {
     "test_etf_holdings_active.py",
     "test_etf_meta_2026_11_15.py", "test_etf_nav.py",
     "test_frontend.js", "test_futures_etf_scope.py",
-    "test_known_errors.py", "test_mi_index_freshness_guard.py",
+    "test_known_errors.py",
     "test_mklab_watchdog.py",
     "test_phase_a2_contracts.py",
     "test_telegram.py",
@@ -55,7 +55,6 @@ NON_CI_CATEGORY = {
     "test_etf_meta_preservation.py": "local-regression",
     "test_global_index_20d.py": "local-regression",
     "test_holdings_sources_395.py": "local-regression",
-    "test_mklab_db_quality.py": "local-regression",
     "test_run_all_wrapper.py": "local-regression",
     "test_return_periods.py": "local-regression",
     "test_valuation.js": "local-regression",
@@ -64,7 +63,7 @@ NON_CI_CATEGORY = {
 
 # 環境依賴 / 副作用備註（僅非預設者）
 TEST_NOTES = {
-    "test_mklab_db_quality.py": "state_path→tempfile（不寫正式 scripts/db_quality_state.json）",
+    "test_database_audit.py": "併入 db_quality 44 項（state_path→tempfile，不寫正式 db_quality_state.json）",
     "test_telegram.py": "TG 通知全 mock（假 token＋攔截 transport），無需憑證/網路",
     "test_sec_edgar_2026_11_24.py": "依賴 repo 內 data/us/us-edgar.json",
 }
