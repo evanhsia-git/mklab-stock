@@ -865,7 +865,8 @@
         if (el) el.innerHTML = '<p class="muted-small-top">市場寬度載入失敗：' + (e && e.message ? e.message : e) + '</p>';
       }
     }
-    return { render };
+    // _test：僅供 Node 單元測試使用（PR-14，取代測試端以正規表示式抽取原始碼）
+    return { render, _test: { BUCKETS, validStocks } };
   })();
 
   // ============================================================
@@ -1341,5 +1342,10 @@
   global.MKLAB.BreadthPanel = BreadthPanel;
   global.MKLAB.Notes = Notes;
   global.MKLAB.Portfolio = Portfolio;
+
+  // 測試用匯出（PR-14）：瀏覽器沒有 module 時完全不執行，不影響頁面。
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { COLUMNS, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
+  }
 
 })(window);
