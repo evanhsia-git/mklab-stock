@@ -1889,7 +1889,9 @@ def run_indices():
         _twse_source_note = " + TWSE MI_INDEX type=IND（部分指數沿用舊值，見各列 stale 標示）"
     elif "fresh" in _twse_states:  # fresh + missing（僅兩檔，不可能同時含 stale）
         _twse_source_note = " + TWSE MI_INDEX type=IND（部分指數已更新，另一指數本次無資料）"
-    elif "stale" in _twse_states:  # 兩檔 stale，或 stale + missing
+    elif "stale" in _twse_states and "missing" in _twse_states:
+        _twse_source_note = "（TWSE 類股指數本次未更新：一檔沿用舊值，另一檔本次無資料）"
+    elif "stale" in _twse_states:  # 兩檔皆 stale
         _twse_source_note = "（TWSE 類股指數本次未更新，沿用舊值）"
     else:
         _twse_source_note = "（TWSE 類股指數本次無資料）"

@@ -667,7 +667,12 @@ class TwseSectorRound3Tests(unittest.TestCase):
     @staticmethod
     def _dates_of(calls):
         import re
-        return [re.search(r"date=(\d{8})", u).group(1) for u in calls]
+        dates = []
+        for u in calls:
+            m = re.search(r"date=(\d{8})", u)
+            assert m is not None, f"URL 缺 date 參數：{u}"
+            dates.append(m.group(1))
+        return dates
 
     # ── 備援端點依解析結果啟動：主端點 HTTP 200 但解析無效 → 備援 ──
     def _assert_backup_adopted(self, primary_payload):
@@ -820,6 +825,31 @@ class TwseSectorRound3Tests(unittest.TestCase):
         self.assertIsNone(rows["^TWIIE"]["close"])
         self.assertIsNone(rows["^TWIIF"]["close"])
 
+    def test_r3_16_meta_stale_plus_missing(self):
+        """stale + missing：電子沿用舊值（stale）、金融無可用舊資料（missing）。
+
+        驗證：meta.source 不得宣稱兩檔已更新、不得把 missing 誤判成 stale；
+        沿用列的 as_of/source 原封保留；missing 列不得出現虛構收盤價。
+        """
+        old_e = dict(self._OLD_E, source="舊值來源")
+        src, rows = self._run_meta({}, [old_e])
+        # 電子：沿用舊資料，stale=True，as_of/source 未被覆寫
+        self.assertIs(rows["^TWIIE"].get("stale"), True)
+        self.assertEqual(rows["^TWIIE"]["close"], 2406.24)
+        self.assertEqual(rows["^TWIIE"]["as_of"], "2026-12-10")
+        self.assertEqual(rows["^TWIIE"]["source"], "舊值來源")
+        # 金融：無可用舊資料 → missing，沒有虛構收盤價，也未被誤標 stale
+        self.assertIsNone(rows["^TWIIF"]["close"])
+        self.assertIsNone(rows["^TWIIF"]["prev_close"])
+        self.assertIsNone(rows["^TWIIF"]["chg_pct"])
+        self.assertIsNone(rows["^TWIIF"]["chg_20d"])
+        self.assertIsNone(rows["^TWIIF"]["as_of"])
+        self.assertFalse(rows["^TWIIF"].get("stale"), "missing 不得被標示為 stale")
+        # meta.source：不得宣稱兩檔已更新，須如實反映一檔沿用、一檔無資料
+        self.assertNotIn("電子／金融類股指數，已更新", src)
+        self.assertIn("沿用舊值", src)
+        self.assertIn("無資料", src)
+
     # ── 交易日曆 / 回溯 / 重試實際行為 ──
     @staticmethod
     def _weekday_cal(start, end, exclude=frozenset()):
@@ -834,7 +864,7 @@ class TwseSectorRound3Tests(unittest.TestCase):
     def test_r3_11_calendar_holiday_not_fetched_trade_day_fetched(self):
         from datetime import date
         today = date(2026, 12, 11)
-        cal = self._weekday_cal(date(2026, 10, 13), today, {date(2026, 12, 8)})
+        cal = self._weekday_cal(date(2026, 10, 13), today, frozenset({date(2026, 12, 8)}))
         calls = []
 
         def fake_fetch(url, **kw):
@@ -875,7 +905,7 @@ class TwseSectorRound3Tests(unittest.TestCase):
         from datetime import date, timedelta
         today = date(2026, 2, 20)
         block = {date(2026, 1, 30) + timedelta(days=i) for i in range(21)}  # 01-30~02-19 長假
-        cal = self._weekday_cal(date(2025, 12, 22), today, block)
+        cal = self._weekday_cal(date(2025, 12, 22), today, frozenset(block))
         calls = []
 
         def fake_fetch(url, **kw):
