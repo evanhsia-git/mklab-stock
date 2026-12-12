@@ -1489,6 +1489,117 @@ def calc_chg_20d(closes):
     return _cp.calc_chg_td_closes(closes, 20)
 
 
+
+# ===== TWSE 類股價格指數（官方 MI_INDEX type=IND；免 key）=====
+TWSE_MI_INDEX_IND_URL = (
+    "https://www.twse.com.tw/exchangeReport/MI_INDEX"
+    "?response=json&date={d}&type=IND"
+)
+TWSE_SECTOR_INDEX_NAMES = {
+    "電子工業類指數": "電子工業類指數",
+    "金融保險類指數": "金融保險類指數",
+}
+TWSE_MI_INDEX_IND_TITLE = "價格指數(臺灣證券交易所)"
+
+
+def _valid_sector_close(value):
+    """類股價格指數合理範圍；拒絕歷史曾出現的 1,685,421 類欄位錯置值。"""
+    try:
+        v = float(value)
+        return math.isfinite(v) and 100.0 <= v <= 10000.0
+    except (TypeError, ValueError):
+        return False
+
+
+def _parse_twse_mi_index_ind(raw, as_of):
+    """只解析 tables 中精確標題的價格指數表及精確官方名稱；不碰報酬指數表。"""
+    if not isinstance(raw, dict) or raw.get("stat") != "OK":
+        return {}
+    table = next(
+        (t for t in (raw.get("tables") or [])
+         if isinstance(t, dict) and t.get("title") == TWSE_MI_INDEX_IND_TITLE),
+        None,
+    )
+    if not table:
+        return {}
+    fields = table.get("fields") or []
+    required = ("指數", "收盤指數", "漲跌(+/-)", "漲跌點數")
+    if not all(k in fields for k in required):
+        return {}
+    ix = {k: fields.index(k) for k in required}
+    out = {}
+    for row in table.get("data") or []:
+        if not isinstance(row, (list, tuple)) or len(row) <= max(ix.values()):
+            continue
+        name = str(row[ix["指數"]]).strip()
+        if name not in TWSE_SECTOR_INDEX_NAMES:
+            continue
+        close = _mi_num(row[ix["收盤指數"]])
+        points = _mi_num(row[ix["漲跌點數"]])
+        sign_html = str(row[ix["漲跌(+/-)"]])
+        sign = re.sub(r"<[^>]*>", "", sign_html).strip()
+        if sign not in ("+", "-") or close is None or points is None:
+            continue
+        signed_points = points if sign == "+" else -points
+        prev_close = close - signed_points
+        if (not _valid_sector_close(close) or not _valid_sector_close(prev_close)
+                or abs(signed_points / prev_close * 100) > 25):
+            continue
+        out[name] = {
+            "close": round(close, 2),
+            "prev_close": round(prev_close, 2),
+            "chg_pct": round(signed_points / prev_close * 100, 2),
+            "as_of": as_of,
+        }
+    return out
+
+
+def _fetch_twse_sector_history(today=None):
+    """每日無狀態回抓最多 21 個有效交易日；每個日期回應同時含兩個類股指數。"""
+    if today is None:
+        today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+    found = {name: [] for name in TWSE_SECTOR_INDEX_NAMES}
+    # 45 日曆日可跨週末及一般連假；只請求平日，遇休市／未公告回應自然略過。
+    for offset in range(45):
+        day = today - dt.timedelta(days=offset)
+        if day.weekday() >= 5:
+            continue
+        day_iso = day.isoformat()
+        try:
+            raw = fetch_json(
+                TWSE_MI_INDEX_IND_URL.format(d=day.strftime("%Y%m%d")),
+                timeout=30, attempts=1,
+            )
+        except Exception as e:
+            LOG.warn(f"TWSE 類股指數 {day_iso} 取得失敗，略過該日：{e}")
+            time.sleep(0.25)
+            continue
+        parsed = _parse_twse_mi_index_ind(raw, day_iso)
+        for name in found:
+            if name in parsed and len(found[name]) < 21:
+                found[name].append(parsed[name])
+        if all(len(rows) >= 21 for rows in found.values()):
+            break
+        time.sleep(0.25)
+
+    result = {}
+    for name, newest_first in found.items():
+        if not newest_first:
+            LOG.warn(f"TWSE 類股指數 {name} 無有效收盤資料")
+            continue
+        rows = list(reversed(newest_first))
+        closes = [r["close"] for r in rows]
+        latest = newest_first[0]
+        result[name] = {
+            **latest,
+            "chg_20d": calc_chg_20d(closes),
+        }
+        if result[name]["chg_20d"] is None:
+            LOG.warn(f"TWSE 類股指數 {name} 有效收盤僅 {len(closes)} 筆，chg_20d 留 null")
+    return result
+
+
+
 def run_indices():
     """每日：yfinance 抓全球主要指數 + 各國代表 ETF + 巨集經濟指標，寫入 data/indices.json。"""
     try:
@@ -1523,7 +1634,17 @@ def run_indices():
         etfs_cfg = cfg.get("etfs", [])
         macro_cfg = cfg.get("macro", [])
 
+    sector_cache = {}
+    sector_cache_loaded = False
+
     def fetch_one(item):
+        nonlocal sector_cache_loaded
+        if item.get("source") == "twse_mi_index_ind":
+            if not sector_cache_loaded:
+                sector_cache.update(_fetch_twse_sector_history())
+                sector_cache_loaded = True
+            return sector_cache.get(item.get("official_name"))
+
         syms_to_try = [item.get("yf")]
         if item.get("fallback_yf"):
             syms_to_try.append(item["fallback_yf"])
@@ -1577,6 +1698,18 @@ def run_indices():
             LOG.warn(f"{item.get('yf')} ({item.get('name')}) 未取得：{last_err}")
         return None
 
+    # 類股官方來源失敗時沿用前次合理有效值；異常量級（如 1,685,421）不保留。
+    previous_indices = {}
+    try:
+        with open(os.path.join(OUT, "indices.json"), encoding="utf-8") as _fh:
+            _old = json.load(_fh)
+        previous_indices = {
+            r.get("yf"): r for r in (_old.get("indices") or [])
+            if isinstance(r, dict) and r.get("yf")
+        }
+    except (OSError, ValueError, TypeError):
+        pass
+
     def build(items):
         out = []
         for item in items:
@@ -1601,6 +1734,14 @@ def run_indices():
                 row.update(rec)
                 LOG.info(f"  {sym} {item.get('name')}: {rec['close']} ({rec['chg_pct']}%, as_of={rec['as_of']})")
             else:
+                # 官方類股來源短暫失敗時，保留前次合理資料，不讓 null 覆寫有效 close。
+                old = previous_indices.get(sym) if item.get("source") == "twse_mi_index_ind" else None
+                if old and _valid_sector_close(old.get("close")):
+                    for key in ("close", "prev_close", "chg_pct", "chg_20d", "as_of"):
+                        row[key] = old.get(key)
+                    LOG.warn(f"  {sym} {item.get('name')}: 官方來源暫不可用，沿用前次有效值 as_of={old.get('as_of')}")
+                    out.append(row)
+                    continue
                 # 2026-12-09 PR #67 第二輪：失敗分支補 chg_20d: None——macro/indices 每筆結構一致
                 row["close"] = None
                 row["prev_close"] = None
