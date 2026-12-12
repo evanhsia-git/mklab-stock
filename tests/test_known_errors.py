@@ -1,16 +1,26 @@
 """已知錯誤防錯測試：直接驗證實際資料與程式碼（不是只檢查程式可執行）。執行：python3 tests/test_known_errors.py"""
 import glob, json, os, re, statistics, subprocess, sys, collections, tempfile
 from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
+def _rtext(path):
+    """讀取文字（UTF-8，以 with 關閉檔案）。"""
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+def _jload(path):
+    """讀取 JSON：以 with 關閉檔案（路徑相對於 ROOT）。"""
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 H = Harness()
 check = H.check
 
-stocks_doc = json.load(open('data/stocks.json', encoding='utf-8'))
+stocks_doc = _jload('data/stocks.json')
 S = stocks_doc['stocks']
-etf_official = {e['sym'] for e in json.load(open('data/etf-meta.json', encoding='utf-8'))['etfs']}
+etf_official = {e['sym'] for e in _jload('data/etf-meta.json')['etfs']}
 if os.path.exists('data/etf-supplement.json'):
-    etf_official |= {e['sym'] for e in json.load(open('data/etf-supplement.json', encoding='utf-8'))['etfs']}
+    etf_official |= {e['sym'] for e in _jload('data/etf-supplement.json')['etfs']}
 
 # ── 2026-11-27 事故回歸：美股 ETF info 價格等於淨值 → 日 K 收盤備援（run 45940073429）──
 def _test_us_etf_nav_fallback():
@@ -76,7 +86,7 @@ check("P0-4 來源計數與股票清單一致", stocks_doc['meta'].get('count') 
 
 # P0-3 行情一致性：stocks.json 價格 vs history 最後一個交易日收盤
 hist_files = sorted(glob.glob('data/history/*.json'))
-latest = json.load(open(hist_files[-1], encoding='utf-8'))
+latest = _jload(hist_files[-1])
 hmap = {r['stock_id']: r['close'] for r in latest['stocks']}
 # close 可能為 None（停牌／當日無成交，例如 20261030 有 13 檔）→ 必須先判 None，否則 TypeError 直接崩潰
 # 上櫃 ETF 常比上市早一天更新（price_asof 晚於 history 最新快照日，屬已揭露的混合日期）：
@@ -93,21 +103,21 @@ check("P0-3 history 無重複交易日", len(dates) == len(set(dates)))
 # 歷史快照品質：不得有高低價整日缺失的快照（休市或來源不完整）
 bad = []
 for f in hist_files:
-    rs = json.load(open(f, encoding='utf-8'))['stocks']
+    rs = _jload(f)['stocks']
     if rs and sum(1 for r in rs if r.get('high') is None) / len(rs) > 0.5:
         bad.append(os.path.basename(f))
 check("歷史快照無高低價缺失日", len(bad) == 0, f"{len(bad)} 個")
 
 # P0-6 產業日期
-ind = json.load(open('data/industry.json', encoding='utf-8'))
+ind = _jload('data/industry.json')
 check("P0-6 industry.json 日期與股票資料一致", ind['meta']['as_of'] == stocks_doc['meta']['as_of'], f"industry={ind['meta']['as_of']} stocks={stocks_doc['meta']['as_of']}")
 
 # P0-5 Research 不得含硬編碼測試行情
-rh = open('mklab-stock-research.html', encoding='utf-8').read()
+rh = _rtext('mklab-stock-research.html')
 check("P0-5 Research 無硬編碼價格（1050/215/1280）", not re.search(r'price\s*:\s*(1050|215|1280)\b', rh))
 
 # P0-2 篩選函式（抽出實際程式碼在 Node 執行）
-sh = open('mklab-stock-screener.html', encoding='utf-8').read()
+sh = _rtext('mklab-stock-screener.html')
 m = re.search(r'  function passStock\(s, f\)\{.*?\n  \}\n', sh, re.S)
 check("P0-2 passStock 函式存在", m is not None)
 if m:
@@ -142,7 +152,7 @@ console.log(JSON.stringify(out));
 # 所有 JS 語法
 errs = []
 for f in glob.glob('*.html'):
-    h = open(f, encoding='utf-8').read()
+    h = _rtext(f)
     for i, s in enumerate(re.findall(r'<script>([\s\S]*?)</script>', h)):
         open('/tmp/_s.js', 'w', encoding='utf-8').write(s)
         r = subprocess.run(['node', '--check', '/tmp/_s.js'], capture_output=True, text=True)
@@ -198,21 +208,21 @@ def _seed_qa_core(seed):
 # GitHub Actions 手動執行不得被 schedule 條件跳過
 # 2026-11-26：語意精確化——只有「含 github.event.schedule 條件」的 if 行才可能
 # 在手動 dispatch 時跳過 job（retry-or-report 的 if: always() 不跳任何東西，不適用）
-wf = open('.github/workflows/daily-update.yml', encoding='utf-8').read()
+wf = _rtext('.github/workflows/daily-update.yml')
 jobs_if = [x for x in re.findall(r"if: (.*)", wf) if 'github.event.schedule' in x]
 check("P1-2 手動執行條件涵蓋 workflow_dispatch", all("workflow_dispatch" in x for x in jobs_if), f"{len(jobs_if)} 個含 schedule 條件的 job")
-qa = open('.github/workflows/qa-gate.yml', encoding='utf-8').read()
+qa = _rtext('.github/workflows/qa-gate.yml')
 check("P1-1 QA 觸發涵蓋 assets/js 與 assets/css", "assets/js/**" in qa and "assets/css/**" in qa)
 
 # P1 頁面標題不得重複
-titles = [re.search(r'<title>(.*?)</title>', open(f, encoding='utf-8').read()).group(1) for f in glob.glob('*.html') if '<title>' in open(f, encoding='utf-8').read()]
+titles = [re.search(r'<title>(.*?)</title>', _rtext(f)).group(1) for f in glob.glob('*.html') if '<title>' in _rtext(f)]
 check("P1-3 頁面標題各頁不同", len(titles) == len(set(titles)))
 
 
 # 研究頁啟動流程（導覽、抽屜、個股清單、資料日期）
 check("Research 啟動流程含 initDrawer/Shell.mount/loadAll", all(k in rh for k in ["MKLAB.initDrawer()", "MKLAB.Shell.mount({ active: 'research' })", "loadAll();"]))
 # 產業頁日期以行情日期為準
-ih = open('mklab-stock-industry.html', encoding='utf-8').read()
+ih = _rtext('mklab-stock-industry.html')
 check("產業頁資料日期改用股票行情日期", "MKLAB.data.json('stocks')" in ih and "產業統計日期" in ih)
 # 產業與行情日期一致
 check("產業統計日期與行情日期一致", ind['meta']['as_of'] == stocks_doc['meta']['as_of'])
@@ -232,9 +242,9 @@ others = [s['sym'] for s in S if s.get('security_type') == 'other']
 check("範圍：不收特別股／DR／受益證券／ETN／權證（security_type=other 必須為 0）", len(others) == 0, f"{len(others)} 檔：{others[:8]}")
 bad_code = [s['sym'] for s in S if s.get('security_type') == 'stock' and not (len(s['sym']) == 4 and s['sym'].isdigit())]
 check("範圍：一般股票代號皆為 4 碼純數字（排除 2881A 特別股等）", len(bad_code) == 0, f"{bad_code[:8]}")
-_ci = open('skills/data/compute_indicators.py', encoding='utf-8').read()
+_ci = _rtext('skills/data/compute_indicators.py')
 check("範圍：fetch_data 與 compute_indicators 都會整批排除 other 類",
-      'excluded_other' in open('skills/data/fetch_data.py', encoding='utf-8').read() and '!= "other"' in _ci)
+      'excluded_other' in _rtext('skills/data/fetch_data.py') and '!= "other"' in _ci)
 # 2026-11-10 修：上面兩條「範圍」檢查曾經一起白過 —— DR（9103/9105/9110/9136）剛好是
 # 4 碼純數字，所以 bad_code 抓不到；它又被錯誤分類成 stock，所以 others（只看
 # security_type）也抓不到。以下三條改用「不依賴 security_type」的判斷，才算真的關卡。
@@ -248,10 +258,10 @@ check("範圍：DR／存託憑證不得存在（用代號形狀＋名稱＋產�
 sys.path.insert(0, os.path.join(ROOT, 'skills', 'data'))
 import scope_rules as _scope  # noqa: E402
 check("範圍：規則集中在 scope_rules.py（單一來源，含 91xx 排除）",
-      'def in_scope(' in open('skills/data/scope_rules.py', encoding='utf-8').read()
-      and 'not s.startswith("91")' in open('skills/data/scope_rules.py', encoding='utf-8').read())
+      'def in_scope(' in _rtext('skills/data/scope_rules.py')
+      and 'not s.startswith("91")' in _rtext('skills/data/scope_rules.py'))
 check("範圍：三個使用處都改用 scope_rules.in_scope（不得各寫一份）",
-      all('scope_rules' in open(f, encoding='utf-8').read() for f in
+      all('scope_rules' in _rtext(f) for f in
           ('skills/data/fetch_data.py', 'skills/data/compute_indicators.py',
            'skills/data/import_official_fundamentals.py')))
 check("範圍：in_scope() 對已知特殊證券回 False、對正常標的回 True",
@@ -260,11 +270,11 @@ check("範圍：in_scope() 對已知特殊證券回 False、對正常標的回 T
                                            '72996U', '2891C', ''))
       and all(_scope.in_scope(x) for x in ('2330', '0050', '00631L', '00981A', '2882', '2412')))
 # 以代號為鍵的衍生 store 也必須遵守同一條規則（否則範圍外證券會慢慢長回來）
-_sh = json.load(open('data/etf-shares.json', encoding='utf-8')).get('etf', {})
+_sh = _jload('data/etf-shares.json').get('etf', {})
 _shbad = sorted(k for k in _sh if re.match(r'^\d', str(k)) and not _scope.in_scope(k))
 check("範圍：etf-shares.json 不得有範圍外鍵（特別股／ETN）", not _shbad, f"{len(_shbad)} 檔：{_shbad[:6]}")
 _ofbad = {}
-for _sec, _v in json.load(open('data/official-fundamentals.json', encoding='utf-8')).items():
+for _sec, _v in _jload('data/official-fundamentals.json').items():
     if isinstance(_v, dict):
         # 只檢查「看起來像代號的鍵」（meta 區塊的 files／method／source 不是代號）
         _b = sorted(k for k in _v if re.match(r'^\d', str(k)) and not _scope.in_scope(k))
@@ -276,14 +286,14 @@ _dgbad = {}
 for _p in sorted(glob.glob('data/digest/*.json')):
     if _p.endswith('index.json'):
         continue
-    _d = json.load(open(_p, encoding='utf-8'))
+    _d = _jload(_p)
     _b = sorted({x.get('sym') for _k in ('top_gainers', 'top_losers', 'top_score')
                  for x in (_d.get(_k) or []) if not _scope.in_scope(x.get('sym'))})
     if _b:
         _dgbad[os.path.basename(_p)] = _b
 check("範圍：digest 榜單不得出現範圍外證券（ETN／DR）", not _dgbad, f"{_dgbad}")
 check("範圍：股利寫入端必須過濾（import_dividends 呼叫 in_scope）",
-      'scope_rules.in_scope(sym)' in open('skills/data/import_official_fundamentals.py', encoding='utf-8').read())
+      'scope_rules.in_scope(sym)' in _rtext('skills/data/import_official_fundamentals.py'))
 
 
 # 資料範圍：history 與 kline 也必須遵守同一條範圍規則，不能只有 stocks.json 乾淨。
@@ -296,7 +306,7 @@ def _in_scope(sym):
 
 _hbad = {}
 for _p in sorted(glob.glob('data/history/*.json')):
-    _d = json.load(open(_p, encoding='utf-8'))
+    _d = _jload(_p)
     _b = [r.get('stock_id') for r in _d.get('stocks', []) if not _in_scope(r.get('stock_id'))]
     if _b:
         _hbad[os.path.basename(_p)] = len(_b)
@@ -314,7 +324,7 @@ check("範圍：kline 不得有範圍外證券的檔案", not _kbad, f"{len(_kba
 _snaps2 = {}
 for _p in sorted(glob.glob('data/history/*.json')):
     _dt = os.path.basename(_p)[:-5]
-    for _r in json.load(open(_p, encoding='utf-8')).get('stocks', []):
+    for _r in _jload(_p).get('stocks', []):
         _snaps2.setdefault(str(_r.get('stock_id')), []).append((_dt, _r))
 _hpad = []
 for _sym, _items in _snaps2.items():
@@ -335,7 +345,7 @@ check("真實性：history 不得有『前導同價同量』補值列（真實�
       not _hpad, f"{len(_hpad)} 檔：{_hpad[:5]}")
 _kpad = []
 for _p in sorted(glob.glob('data/kline/*.json')):
-    _rr = json.load(open(_p, encoding='utf-8')).get('rows', [])
+    _rr = _jload(_p).get('rows', [])
     if len(_rr) < 3:
         continue
     _c0, _n = _rr[0][4], 0
@@ -349,12 +359,12 @@ for _p in sorted(glob.glob('data/kline/*.json')):
 check("真實性：kline 不得有『前導同價』補值列（history 清掉後 kline 也不得殘留）",
       not _kpad, f"{len(_kpad)} 檔：{_kpad[:5]}")
 check("真實性：build_kline 必須剔除 merge 保留下來的前導補值（防回退）",
-      'def strip_padded_prefix' in open('skills/data/build_kline.py', encoding='utf-8').read()
-      and 'strip_padded_prefix(out)' in open('skills/data/build_kline.py', encoding='utf-8').read())
+      'def strip_padded_prefix' in _rtext('skills/data/build_kline.py')
+      and 'strip_padded_prefix(out)' in _rtext('skills/data/build_kline.py'))
 check("真實性：repair_history 必須以『同價且同量』偵測補值（只同價會誤殺 OHLC 回填日）",
-      'PAD_MIN_RUN' in open('skills/data/repair_history.py', encoding='utf-8').read()
-      and 'volume' in open('skills/data/repair_history.py', encoding='utf-8').read())
-_ret2 = open('assets/js/mklab-returns.js', encoding='utf-8').read()
+      'PAD_MIN_RUN' in _rtext('skills/data/repair_history.py')
+      and 'volume' in _rtext('skills/data/repair_history.py'))
+_ret2 = _rtext('assets/js/mklab-returns.js')
 check("前端：『基準日早於該標的首個交易日』時改用首個交易日並標示（不得顯示假基準價）",
       'listedBase' in _ret2 and '（上市首日）' in _ret2)
 
@@ -379,12 +389,12 @@ for _k in ('chg_1m', 'chg_3m', 'chg_6m', 'chg_1y'):
     check(f"報酬欄位：{_k} 一般股票覆蓋率 >= 85%（歷史不足者為 null，不補 0）", _n >= 0.85 * len(_ret), f"{_n}/{len(_ret)}")
 check("報酬欄位：缺資料為 null、不得為 0 冒充（3 月/6 月為 0.0 的比例不得異常）",
       sum(1 for s in _ret if s.get('chg_3m') == 0) < 0.03 * len(_ret))
-_fd_src = open('skills/data/fetch_data.py', encoding='utf-8').read()
+_fd_src = _rtext('skills/data/fetch_data.py')
 check("範圍：fetch_data 上櫃只保留 ETF（TPEX_KEEP_TYPES）且沿用舊資料也套用同一規則",
       'TPEX_KEEP_TYPES = ("etf", "unverified")' in _fd_src and _fd_src.count('in TPEX_KEEP_TYPES') >= 2)
 check("範圍：不再抓取上櫃股票基本資料（t187ap03_O）",
-      't187ap03_O' not in open('skills/data/fetch_official_fundamentals.py', encoding='utf-8').read()
-      and 't187ap03_O' not in open('skills/data/integrate_official_company.py', encoding='utf-8').read().split('"""')[2])
+      't187ap03_O' not in _rtext('skills/data/fetch_official_fundamentals.py')
+      and 't187ap03_O' not in _rtext('skills/data/integrate_official_company.py').split('"""')[2])
 # P0-1 分類：每檔 security_type 必須與代碼規則 + 官方 ETF 清單一致（與 classify_security 相同）
 def _expect(sym):
     if sym in etf_official: return 'etf'
@@ -397,11 +407,11 @@ check("P0-1 證券分類與官方 ETF 清單+代碼規則一致", not mismatch, 
 stale_fresh = [s['sym'] for s in S if s.get('quality') == 'stale' and s.get('price_asof') == stocks_doc['meta'].get('as_of')]
 check("P0-2 stale 資料的行情日期不得等於快照日期", not stale_fresh, f"{len(stale_fresh)} 檔")
 # CI 修復：weekly（ROE 補充）不得覆寫 source（行情來源），寫入前必須重算 meta
-fd_text = open('skills/data/fetch_data.py', encoding='utf-8').read()
+fd_text = _rtext('skills/data/fetch_data.py')
 check("CI weekly 不覆寫 source 為 Yahoo Finance（ROE 來源改記 roe_src）", 's["source"] = "Yahoo Finance"' not in fd_text and '"roe_src"' in fd_text)
 check("CI weekly 寫入前呼叫 recompute_meta", 'recompute_meta(data)' in fd_text)
 # CI 修復：權證／其他證券不參與漲跌異常檢查
-qg_text = open('skills/qa-gate/qa_gate.py', encoding='utf-8').read()
+qg_text = _rtext('skills/qa-gate/qa_gate.py')
 check("CI QA 漲跌檢查排除 security_type=other", 'security_type") not in ("stock", "etf")' in qg_text)
 # CI 修復（#190）：上櫃全量檔常被截斷；必須「重試到完整」，不得採用 partial bytes，也不得因截斷而整批失敗
 check("CI 上櫃下載不採用 IncompleteRead partial bytes（程式不存取 .partial）", 'getattr(e, "partial"' not in fd_text and 'e.partial' not in fd_text)
@@ -414,7 +424,7 @@ check("一般股票具備上市日期（官方）", all(s.get('listing_date') fo
 # 一般股票一律來自上市（上櫃一般股票不收）。
 # 2026-11-10 起不再逐列寫 ind_src（前端與測試都沒讀，stocks.json 瘦身 −161 KB），
 # 改成直接驗證「值」本身 ＋ 驗證來源仍由管線獨佔讀官方檔 —— 比比對來源字串更實在。
-_ind_doc = json.load(open('data/industry-codes.json', encoding='utf-8'))
+_ind_doc = _jload('data/industry-codes.json')
 # 2026-11-10：DR 已不收，'存託憑證' 不再放行（留著會變成掩護違規的洞）
 _ind_allowed = set(_ind_doc['codes'].values()) | {_ind_doc['fallback']}
 check("一般股票皆為上市（source=TWSE，上櫃一般股票不收）",
@@ -424,7 +434,7 @@ check("一般股票產業別必為官方類別（33 類／fallback）",
       all(s.get('ind') in _ind_allowed for s in st_rows),
       f"不在官方清單 {[s['sym'] for s in st_rows if s.get('ind') not in _ind_allowed][:8]}")
 check("產業別來源仍由管線讀官方 t187ap03_L（不得改成猜測或留空）",
-      't187ap03_L' in open('skills/data/integrate_official_company.py', encoding='utf-8').read())
+      't187ap03_L' in _rtext('skills/data/integrate_official_company.py'))
 
 # EPS 口徑：JSON 原始 eps 為最近單季，前端與後端評分都只能用官方年化 eps_off（沒有就顯示 -）
 _fund_rows = [s for s in S if s.get('security_type') == 'stock']
@@ -444,10 +454,10 @@ _eps_src_bad = [s['sym'] for s in _fund_rows
                 if s.get('eps_src') == 'TWSE_PE_IMPLIED' and s.get('pe_src') != 'computed']
 check("EPS：反推值必須同時讓 pe 由本站算出（pe_src=computed），不得與官方 PE 各說各話",
       len(_eps_src_bad) == 0, f"{len(_eps_src_bad)} 檔：{_eps_src_bad[:6]}")
-_fd2 = open('skills/data/fetch_data.py', encoding='utf-8').read()
+_fd2 = _rtext('skills/data/fetch_data.py')
 check("財報：fetch_data 不再呼叫已失效的 t187ap06_L 營益分析（舊版殘值來源）",
       'fetch_profitability' not in _fd2 and 'TWSE_PROFITABILITY' not in _fd2)
-_dc = open('assets/js/data-client.js', encoding='utf-8').read()
+_dc = _rtext('assets/js/data-client.js')
 # EPS/ROE/ROA 口徑：顯示值由資料管線決定，前端只負責呈現。
 # 2026-11-10 修正此檢查：原本是比對 data-client.js 內有沒有那行覆寫字串，但那段程式的
 # 條件寫成 `name === 'stocks'`，而 json() 會先把 name 補成 'stocks.json' → 條件永遠不成立
@@ -456,12 +466,12 @@ _dc = open('assets/js/data-client.js', encoding='utf-8').read()
 # 屬行為變更。故改成兩個真正的斷言：
 #   ① 後端管線確實持有該規則（security_type=='stock' 才處理，且 eps 只用官方年化值）
 #   ② 前端不得自行再算一次（負向斷言，防止有人重新接上而與管線漂移）
-_fin = open('skills/data/import_official_fundamentals.py', encoding='utf-8').read()
+_fin = _rtext('skills/data/import_official_fundamentals.py')
 check("EPS 口徑：後端管線以官方年化 eps 覆蓋，且只處理一般股票",
       'row["eps"] = row["eps_off"]' in _fin
       and 'if row.get("security_type") == "stock":' in _fin
       and 'data_rules.apply_pe_from_eps(row)' in _fin)
-_fd3 = open('skills/data/fetch_data.py', encoding='utf-8').read()
+_fd3 = _rtext('skills/data/fetch_data.py')
 check("EPS 口徑：金融保險類由官方 PE 反推 EPS（eps_from_official_pe）並標示 TWSE_PE_IMPLIED",
       'data_rules.eps_from_official_pe' in _fd3 and 'EPS_SRC_PE_IMPLIED' in _fd3)
 check("EPS 口徑：前端不得自行改寫 eps/roe/roa（避免與管線口徑漂移）",
@@ -586,10 +596,10 @@ check("虧損公司（EPS≤0）pe 必為 null（不退回官方公告 PE）",
 # count-drop guard 互為雙保險：來源端擋寫入、測試端擋推送）。
 for _sym in ("0050", "006208", "009816"):
     check(f"etf-meta.json 必須含核心 ETF {_sym}",
-          any(e.get("sym") == _sym for e in json.load(open("data/etf-meta.json", encoding="utf-8"))["etfs"]))
+          any(e.get("sym") == _sym for e in _jload("data/etf-meta.json")["etfs"]))
 _slim_writers = (_fd2 + _fin
-                 + open('skills/data/compute_indicators.py', encoding='utf-8').read()
-                 + open('skills/data/integrate_official_company.py', encoding='utf-8').read())
+                 + _rtext('skills/data/compute_indicators.py')
+                 + _rtext('skills/data/integrate_official_company.py'))
 check("stocks.json 瘦身：寫入端不得再寫這 9 欄",
       not [k for k in _SLIM_BANNED if f'"{k}"' in _slim_writers],
       f"寫入端殘留 {[k for k in _SLIM_BANNED if chr(34)+k+chr(34) in _slim_writers]}")
@@ -600,27 +610,27 @@ _e2 = _bd.effective_fundamentals({'eps': 3.0, 'eps_off': None, 'roe': 10.0, 'roe
 check("EPS 口徑：後端評分與前端同口徑（有官方年化→用年化；無→None；ROE 有官方→用官方）",
       _e1['eps'] == 98.66 and _e1['roe'] == 39.77 and _e2['eps'] is None and _e2['roe'] == 10.0,
       f"{_e1['eps']}/{_e1['roe']}/{_e2['eps']}/{_e2['roe']}")
-check("EPS 口徑：摘要只計一般股票（不含 ETF／DR／特別股／權證）", "s.get('security_type') == 'stock'" in open('skills/data/build_digest.py', encoding='utf-8').read())
+check("EPS 口徑：摘要只計一般股票（不含 ETF／DR／特別股／權證）", "s.get('security_type') == 'stock'" in _rtext('skills/data/build_digest.py'))
 check("共用：市場寬度面板只存在 mklab-core.js（industry 頁不得重寫）",
-      'const BreadthPanel' in open('assets/js/mklab-core.js', encoding='utf-8').read()
-      and 'const BUCKETS' not in open('mklab-stock-industry.html', encoding='utf-8').read())
+      'const BreadthPanel' in _rtext('assets/js/mklab-core.js')
+      and 'const BUCKETS' not in _rtext('mklab-stock-industry.html'))
 check("共用：黃標資料日期由 MKLAB.loadFreshness 統一載入，且失敗不顯示『示意資料』",
-      'async function loadFreshness' in open('assets/js/mklab-core.js', encoding='utf-8').read()
-      and '示意資料' not in open('assets/js/mklab-core.js', encoding='utf-8').read())
+      'async function loadFreshness' in _rtext('assets/js/mklab-core.js')
+      and '示意資料' not in _rtext('assets/js/mklab-core.js'))
 
 # 評分公式單一來源：data/scoring-config.json（前端 index.html、後端 build_digest.py、文件 help.html）
-_sc = json.load(open('data/scoring-config.json', encoding='utf-8'))
+_sc = _jload('data/scoring-config.json')
 check("評分設定含 5 個評分項", len(_sc.get('components', [])) == 5, f"實際 {len(_sc.get('components', []))} 項")
 check("評分設定含公式說明與更新日",
       bool(_sc.get('meta', {}).get('formula')) and bool(_sc.get('meta', {}).get('updated')))
-_idx_txt = open('index.html', encoding='utf-8').read()
+_idx_txt = _rtext('index.html')
 check("前端 index.html 讀取評分設定（未硬寫舊公式）",
       'scoring-config' in _idx_txt and 'Math.min(40, roe * 1.2)' not in _idx_txt)
-_bd_txt = open('skills/data/build_digest.py', encoding='utf-8').read()
+_bd_txt = _rtext('skills/data/build_digest.py')
 check("後端 build_digest.py 讀取評分設定（未硬寫舊公式）",
       'scoring-config' in _bd_txt and 'min(40, roe * 1.2)' not in _bd_txt)
 check("help.html 標示評分設定的唯一來源",
-      'scoring-config' in open('mklab-stock-help.html', encoding='utf-8').read())
+      'scoring-config' in _rtext('mklab-stock-help.html'))
 # 依設定試算：roe=20 / pe=15 / pb=2 / eps=10 / chg=5 → 24+15+12+3+5 = 59.0
 _smp = {'roe': 20, 'pe': 15, 'pb': 2, 'eps': 10, 'chg': 5}
 _tot = 0.0
@@ -755,13 +765,13 @@ bad_last=[]
 for x in S[:200]:
     pth=f"data/kline/{x['sym']}.json"
     if _os.path.exists(pth):
-        kd=json.load(open(pth,encoding='utf-8'))
+        kd=_jload(pth)
         if kd['rows'] and abs(kd['rows'][-1][4]-x['price'])>1e-6: bad_last.append(x['sym'])
 check("個股 K 線最新收盤與行情一致（抽樣 200 檔）", len(bad_last)==0, f"不一致 {bad_last[:5]}")
 
 
 # ETF 分類新規則
-cl={e['sym']:e['categories'] for e in json.load(open('data/etf-classified.json',encoding='utf-8'))['etfs']}
+cl={e['sym']:e['categories'] for e in _jload('data/etf-classified.json')['etfs']}
 check("分類：0050 為被動市值型", 'market_cap' in cl.get('0050',[]))
 check("分類：00850/00923 為被動市值型+主題型", all(x in cl.get(k,[]) for k in ['00850','00923'] for x in ['market_cap','theme']))
 check("分類：0052、00757 為主題型", 'theme' in cl.get('0052',[]) and 'theme' in cl.get('00757',[]))
@@ -770,17 +780,17 @@ check("分類：K/C/M/S/V 尾碼為外幣型", all('fx' in v for k,v in cl.items
 
 
 # TPEx ETF 篩選：官方清單內代號必須保留（修正純數字 ETF 漏抓）
-fd=open('skills/data/fetch_data.py',encoding='utf-8').read()
+fd=_rtext('skills/data/fetch_data.py')
 check("P0-1 TPEx 分類以官方 ETF 清單判定（classify_security + load_etf_reference）", "def classify_security" in fd and "def load_etf_reference" in fd and "etf-meta.json" in fd and "tpex_candidates" in fd and "if keep_record(sid) and (sid in _etf_ref" not in fd)
 # 價格提醒：儲存邏輯存在且會判斷是否觸發
-wl=open('mklab-stock-watchlist.html',encoding='utf-8').read()
+wl=_rtext('mklab-stock-watchlist.html')
 check("Watchlist 價格提醒已實作（儲存與觸發判斷）", "function alertText" in wl and "mklab-price-alerts" in wl and "尚未啟用" not in wl)
 
 
 # 指數替代 ETF 持股：設定與解析
 import importlib.util as _ilu
 _spec=_ilu.spec_from_file_location("fih","skills/data/fetch_index_holdings.py"); _fih=_ilu.module_from_spec(_spec); _spec.loader.exec_module(_fih)
-_cfg=json.load(open('data/index-proxy.json',encoding='utf-8'))
+_cfg=_jload('data/index-proxy.json')
 check("指數替代 ETF 設定含 VOO/DIA/QQQ/SOXX", {f['key'] for f in _cfg['funds']}=={'VOO','DIA','QQQ','SOXX'})
 def _su(srcs):  # 來源可能是字串，或 {"url": ..., "expected_min": ...} 物件
     return [s["url"] if isinstance(s, dict) else s for s in srcs]
@@ -798,14 +808,14 @@ check("持股驗證：權重加總異常會被擋下（真實邏輯）", _bad_ok
 
 
 # 排程：資料 job 併發排隊；每週 ROE 只補非官方的一般股票
-wf2=open('.github/workflows/daily-update.yml',encoding='utf-8').read()
+wf2=_rtext('.github/workflows/daily-update.yml')
 check("排程併發控制（避免同時 push 互相拒絕）", "concurrency:" in wf2 and "group: data-update" in wf2)
-fd2=open('skills/data/fetch_data.py',encoding='utf-8').read()
+fd2=_rtext('skills/data/fetch_data.py')
 check("每週 ROE 補值排除官方財報與 ETF", 'fund_src") != "TWSE_OFFICIAL"' in fd2)
-_pr=json.load(open('data/index-proxy.json',encoding='utf-8'))
+_pr=_jload('data/index-proxy.json')
 check("VOO 設定為每月更新", any(f['key']=='VOO' and f.get('freq')=='monthly' for f in _pr['funds']))
-check("ETF 資料網址已記錄（VOO/VTI/VUG/VTV/BND）", {e['ticker'] for e in json.load(open('data/etf-source-urls.json',encoding='utf-8'))['etfs']}=={'VOO','VTI','VUG','VTV','BND'})
-check("說明頁含 ETF 資料網址表", 'ETF 資料來源網址' in open('mklab-stock-help.html',encoding='utf-8').read())
+check("ETF 資料網址已記錄（VOO/VTI/VUG/VTV/BND）", {e['ticker'] for e in _jload('data/etf-source-urls.json')['etfs']}=={'VOO','VTI','VUG','VTV','BND'})
+check("說明頁含 ETF 資料網址表", 'ETF 資料來源網址' in _rtext('mklab-stock-help.html'))
 
 # 排程註冊一致性：job 的 if 條件引用的 cron 必須真的註冊在 on.schedule，否則該 job 永遠不會自動執行
 # （曾發生：global-history「30 22」與 index-holdings「45 22」兩個 job 條件有寫、排程從來沒註冊 → 從未自動跑過）
@@ -833,7 +843,7 @@ check("CI：每個 actions/checkout 都要 fetch-depth: 0（淺層歷史無法 m
       _co_ct == _fd_ct and _fd_ct >= _job_ct, f"jobs={_job_ct} checkout={_co_ct} fetch-depth:0={_fd_ct}")
 
 # 推送邏輯單一實作：8 個 job 共用 scripts/ci_commit_push.sh，且不得再用會被舊 checkout 覆蓋新資料的 -X ours
-_ci_push_raw = open('scripts/ci_commit_push.sh', encoding='utf-8').read()
+_ci_push_raw = _rtext('scripts/ci_commit_push.sh')
 _ci_push = re.sub(r'^\s*#.*$', '', _ci_push_raw, flags=re.M)  # 註解裡會提到 -X ours 這個「錯誤示範」，比對要排除註解
 check("CI：每個 job 的推送步驟都走共用腳本 scripts/ci_commit_push.sh（不再各 job 各寫一套）",
       wf2.count('bash scripts/ci_commit_push.sh') == _job_ct and 'git config user.name' not in wf2,
@@ -881,14 +891,14 @@ def _freshness_guard_ok():
         # B：過時 job 先推（日期仍是 10-30 的整檔重寫）
         b = os.path.join(t, "B"); git("clone", "-q", os.path.join(t, "origin.git"), "B", cwd=t)
         p = os.path.join(b, "data/stocks.json")
-        d = json.load(open(p, encoding="utf-8")); d["stocks"][0]["roe_off"] = 39.8
+        d = _jload(p); d["stocks"][0]["roe_off"] = 39.8
         json.dump(d, open(p, "w", encoding="utf-8"))
         git(*idn, "add", "-A", cwd=b); git(*idn, "commit", "-q", "-m", "B 過時重寫", cwd=b)
         git("push", "-q", "origin", "main", cwd=b)
         # A：本機已是較新的 11-02，用共用腳本推送
         a = os.path.join(t, "A"); git("clone", "-q", os.path.join(t, "origin.git"), "A", cwd=t)
         p = os.path.join(a, "data/stocks.json")
-        d = json.load(open(p, encoding="utf-8")); d["meta"]["as_of"] = "2026-11-02"; d["stocks"][0]["price"] = 2370
+        d = _jload(p); d["meta"]["as_of"] = "2026-11-02"; d["stocks"][0]["price"] = 2370
         json.dump(d, open(p, "w", encoding="utf-8"))
         r = subprocess.run(["bash", "scripts/ci_commit_push.sh", "A 每日更新", "data/"],
                            cwd=a, capture_output=True, text=True, timeout=300)
@@ -942,7 +952,7 @@ def _push_retry_ok():
         w = os.path.join(t, "W"); git("clone", "-q", os.path.join(t, "origin.git"), "W", cwd=t)
         git(*idn, "config", "user.name", "t", cwd=w); git(*idn, "config", "user.email", "t@t", cwd=w)
         p = os.path.join(w, "data/stocks.json")
-        d = json.load(open(p, encoding="utf-8")); d["stocks"][0]["price"] = 2370
+        d = _jload(p); d["stocks"][0]["price"] = 2370
         json.dump(d, open(p, "w", encoding="utf-8"))
         os.makedirs(os.path.join(w, "scripts"), exist_ok=True)
         for fn in ("ci_commit_push.sh",):
@@ -999,12 +1009,12 @@ def _conflict_abort_ok():
         # 遠端：另一個 job 先推了同一行的不同數值
         o = os.path.join(t, "O"); git("clone", "-q", os.path.join(t, "origin.git"), "O", cwd=t)
         git(*idn, "config", "user.email", "t@t", cwd=o); git(*idn, "config", "user.name", "t", cwd=o)
-        d = json.load(open(os.path.join(o, "data/stocks.json"), encoding="utf-8")); d["stocks"][0]["price"] = 2300
+        d = _jload(os.path.join(o, "data/stocks.json")); d["stocks"][0]["price"] = 2300
         json.dump(d, open(os.path.join(o, "data/stocks.json"), "w", encoding="utf-8"))
         git(*idn, "commit", "-qam", "remote update", cwd=o); git("push", "-q", "origin", "main", cwd=o)
         remote_before = git("rev-parse", "main", cwd=os.path.join(t, "origin.git")).stdout.strip()
         # 本機：同一行改成另一個數值，尚未 commit
-        d = json.load(open(os.path.join(w, "data/stocks.json"), encoding="utf-8")); d["stocks"][0]["price"] = 2370
+        d = _jload(os.path.join(w, "data/stocks.json")); d["stocks"][0]["price"] = 2370
         json.dump(d, open(os.path.join(w, "data/stocks.json"), "w", encoding="utf-8"))
         os.makedirs(os.path.join(w, "scripts"), exist_ok=True)
         for fn in ("ci_commit_push.sh",):
@@ -1062,7 +1072,7 @@ check("指數替代 ETF：Vanguard 持股基準日可解析為 ISO 日期（月�
 check("指數替代 ETF：VOO 以官方端點優先（自動），手動檔僅為備援",
       str(_pr2['VOO']['sources'][0]).startswith('https://investor.vanguard.com/irr/funds/profile/VOO'),
       f"{_pr2['VOO']['sources'][0]}")
-_voo_file = json.load(open('data/index-holdings/VOO.json', encoding='utf-8'))
+_voo_file = _jload('data/index-holdings/VOO.json')
 check("指數替代 ETF：VOO 產出記錄來源與持股基準日",
       str(_voo_file.get('source', '')).startswith('http') and bool(_voo_file.get('holdings_asof')),
       f"source={str(_voo_file.get('source'))[:52]} asof={_voo_file.get('holdings_asof')}")
@@ -1079,7 +1089,7 @@ _ih = _fih.parse_bytes(_ib, "https://dng-api.invesco.com/cache/v1/accounts/en_US
 check("指數替代 ETF：Invesco 官方 API JSON 可解析（只取股票部位、排除現金與期貨）",
       [x['ticker'] for x in _ih] == ["AAPL", "NVDA"] and _ih[0]['weight_pct'] == 8.1328, f"{_ih}")
 check("指數替代 ETF：Invesco effectiveDate 可解析為 ISO 日期", _fih.source_asof(_ib) == '2026-11-03')
-_qfile = json.load(open('data/index-holdings/QQQ.json', encoding='utf-8'))
+_qfile = _jload('data/index-holdings/QQQ.json')
 check("指數替代 ETF：QQQ 產出為完整持股（≥95 檔、權重 ≥95%、來源為官方 API 或 TickerInside 備援——iShares 對資料中心 IP 403，備援為 README 明載合法路徑）",
       _qfile['count'] >= 95 and _qfile['weight_total_pct'] >= 95
       and ('dng-api.invesco.com' in _qfile['source'] or 'tickerinside' in str(_qfile['source']).lower()),
@@ -1101,7 +1111,7 @@ check("指數替代 ETF：來源要求標註時寫入 attribution（TickerInside
 check("指數替代 ETF：四檔皆設定 TickerInside 共同備援",
       all(any('tickerinside.com' in s for s in _su(f['sources'])) for f in _pr2.values()),
       f"{[f['key'] for f in _pr2.values() if not any('tickerinside.com' in s for s in _su(f['sources']))]}")
-_soxx_file = json.load(open('data/index-holdings/SOXX.json', encoding='utf-8'))
+_soxx_file = _jload('data/index-holdings/SOXX.json')
 check("指數替代 ETF：SOXX 產出為完整 30 檔，且來源是設定中的來源之一",
       _soxx_file['count'] >= 28 and _soxx_file['weight_total_pct'] >= 90
       and _soxx_file['source'] in _su(_pr2['SOXX']['sources']),
@@ -1295,7 +1305,7 @@ def _scan_copy_with(mutate):
         dst = os.path.join(tmp, "repo")
         _copy_repo(dst)
         sp = os.path.join(dst, "data", "stocks.json")
-        d = json.load(open(sp, encoding="utf-8"))
+        d = _jload(sp)
         mutate(d)
         json.dump(d, open(sp, "w", encoding="utf-8"), ensure_ascii=False)
         rp = os.path.join(tmp, "r.json")
@@ -1303,7 +1313,7 @@ def _scan_copy_with(mutate):
                             "--json", rp], cwd=dst, capture_output=True, text=True, timeout=900)
         if not os.path.isfile(rp):
             return None, r
-        return json.load(open(rp, encoding="utf-8")), r
+        return _jload(rp), r
     finally:
         _shu.rmtree(tmp, ignore_errors=True)
 
@@ -1475,7 +1485,7 @@ import glob as _glob
 # (1) 偽造補值列偵測（原 fake_data_regression 的 4 項，邏輯原封）
 _snaps = {}
 for _fp in sorted(_glob.glob("data/history/*.json")):
-    _d = json.load(open(_fp, encoding="utf-8"))
+    _d = _jload(_fp)
     for _r in _d.get("stocks", []):
         _snaps.setdefault(str(_r.get("stock_id")), []).append((os.path.basename(_fp), _r))
 _hpad = []
@@ -1497,7 +1507,7 @@ check("歷史回歸：History 無前導同價同量補值列", not _hpad, f"{len
 
 _kpad = []
 for _fp in sorted(_glob.glob("data/kline/*.json")):
-    _rows = json.load(open(_fp, encoding="utf-8")).get("rows", [])
+    _rows = _jload(_fp).get("rows", [])
     if len(_rows) < 3:
         continue
     _c0 = _rows[0][4]
@@ -1515,7 +1525,7 @@ _faked = [f for f in sorted(_glob.glob("data/history/*.json"))
           if "20250714" <= os.path.basename(f)[:8] <= "20250731"]
 check("歷史回歸：無 2025-07-14~07-31 全假快照檔", len(_faked) == 0, f"殘留 {len(_faked)} 檔")
 try:
-    _d98 = json.load(open("data/kline/009816.json", encoding="utf-8"))
+    _d98 = _jload("data/kline/009816.json")
     _f0 = _d98["rows"][0]
     check("歷史回歸：009816 kline 首列 2026-02-03 close=10.27",
           _f0[0] == "2026-02-03" and abs(_f0[4] - 10.27) < 0.01, f"實際 {_f0[:5]}")
@@ -1684,14 +1694,14 @@ class _P9MetaRecompute(_u.TestCase):
 class _P9QaExemption(_u.TestCase):
     """原 QaExemption：公司行為豁免需已量化（ratio）且 done/pending；未量化預告走 planned_list。"""
     def test_qa_gate_exempts_corporate_action(self):
-        src = open(os.path.join(ROOT, "skills", "qa-gate", "qa_gate.py"), encoding="utf-8").read()
+        src = _rtext(os.path.join(ROOT, "skills", "qa-gate", "qa_gate.py"))
         self.assertIn("公司行為", src)
         self.assertIn('quantified = bool(ca.get("ratio"))', src)
         self.assertIn('ca.get("status") in ("done", "pending")', src)
         self.assertIn("planned_list", src)
 
     def test_data_rules_carry_etf_ref(self):
-        src = open(os.path.join(ROOT, "skills", "data", "fetch_data.py"), encoding="utf-8").read()
+        src = _rtext(os.path.join(ROOT, "skills", "data", "fetch_data.py"))
         self.assertIn("_listed = set(capital_stock_map.keys()) | set(etf_ref or ())", src)
 
 import io as _io
@@ -1723,8 +1733,7 @@ check("歷史回歸：資料品質修正 unittest 組（原 test_data_rules_2026
 for _name, _kind in (("test_etf_meta_2026_11_15", "unittest"),
                      ("test_corporate_actions_2026_11_15", "unittest"),
                      ("test_global_index_20d", "unittest"),
-                     ("test_us_returns", "unittest"),
-                     ("test_official_piotroski_2026_11_24", "check"),
+                     ("test_return_periods", "check"),  # PR-7：test_us_returns 併入（unittest 方法以 Harness 記錄）
                      ("test_sec_edgar_2026_11_24", "check")):
     _fp = os.path.join(ROOT, "tests", _name + ".py")
     if not os.path.exists(_fp):
@@ -1813,7 +1822,7 @@ _mock_repo = tempfile.mkdtemp(prefix="p3b0_mock_", dir="/tmp")
 _b0_mock_repo(_mock_repo)
 _m3b0_mock = os.path.join(_mock_repo, "manifest.json")
 _sv.build_manifest(root="data", out_path=_m3b0_mock, base=_mock_repo)
-_mm_mock = json.load(open(_m3b0_mock, encoding="utf-8"))
+_mm_mock = _jload(_m3b0_mock)
 _mock_paths = [e["path"] for _dsv in _mm_mock["markets"].values() for _mk2 in _dsv.values() for e in _mk2.values()]
 check("3B-0 Manifest 白名單（mock fixture）：只索引 data/prices，history/kline/stocks.json 不入",
       _mock_paths == ["data/prices/tw/2025.json"], str(_mock_paths))
@@ -1826,7 +1835,7 @@ if os.path.isdir(os.path.join(ROOT, "data", "prices")):
     _m3b0_dir = tempfile.mkdtemp(prefix="p3b0_m_", dir="/tmp")
     _m3b0 = os.path.join(_m3b0_dir, "manifest.json")
     _sv.build_manifest(root="data", out_path=_m3b0)
-    _mm3b0 = json.load(open(_m3b0, encoding="utf-8"))
+    _mm3b0 = _jload(_m3b0)
     _paths3b0 = [e["path"] for _dsv in _mm3b0["markets"].values()
                  for _mk in _dsv.values() for e in _mk.values()]
     _old3b0 = [p for p in _paths3b0 if p.startswith(("data/history/", "data/kline/", "data/us/"))
@@ -1836,7 +1845,7 @@ if os.path.isdir(os.path.join(ROOT, "data", "prices")):
     # records 列級語意：與獨立重算的列數一致，且 records != sym 數（除非巧合）、日期範圍格式正確
     _sem_ok, _sem_detail = True, ""
     for _p in _paths3b0:
-        _doc = json.load(open(os.path.join(ROOT, _p), encoding="utf-8"))
+        _doc = _jload(os.path.join(ROOT, _p))
         # 直接由 path 取 entry（next + 產生器，避免巢狀 break 只跳內層）
         _e3b0 = next(e for _dsv in _mm3b0["markets"].values() for _mk in _dsv.values()
                      for e in _mk.values() if e["path"] == _p)
@@ -1868,7 +1877,7 @@ if os.path.isdir(os.path.join(ROOT, "data", "prices")):
     check("3B-0 Manifest：fixture 基線（records=2、symbols=1、日期範圍）通過", not _e_u,
           str(_e_u[:2]))
     # records 重算比對：竄改 records → 偵測
-    _fxml_doc = json.load(open(_fxml, encoding="utf-8"))
+    _fxml_doc = _jload(_fxml)
     for _dsv in _fxml_doc["markets"].values():
         for _mk in _dsv.values():
             for e in _mk.values():
@@ -2071,7 +2080,7 @@ for _sym in ("2883", "2330", "2454"):
     _kpath = os.path.join(ROOT, 'data', 'kline', f"{_sym}.json")
     if not os.path.exists(_kpath):
         continue
-    _krows = json.load(open(_kpath, encoding='utf-8'))
+    _krows = _jload(_kpath)
     if isinstance(_krows, dict):
         _krows = _krows.get('rows') or _krows.get('data') or []
     _recomputed = _cimod.calc_chg_td([tuple(r[:5]) if len(r) >= 5 else r for r in _krows], 20)
@@ -2186,7 +2195,7 @@ _e = _cymod.industry_eligible_members([_leak_m], {"E12345": _dup2_rows}, _ASOF)
 check("PR73 同日重複：12-08 尾筆有效 → 採用 110（納入）", _e == ["E12345"], f"{_e}")
 
 # 案 7/8：正式資料實況——32 產業 n_* 與真正參與平均數一致＋過期資料不參與
-_inddoc = json.load(open('data/industry.json', encoding='utf-8'))
+_inddoc = _jload('data/industry.json')
 _asof_real = stocks_doc.get('meta', {}).get('as_of')
 _series_real = _cimod.load_series()
 _n_bad, _recheck_bad = [], []

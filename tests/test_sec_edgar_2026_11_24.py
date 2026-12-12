@@ -130,4 +130,42 @@ check("缺 OCF→部分評分（covered 如實）＋missing 如實",
       f"F={s3.get('piotroski_f')} covered={s3.get('piotroski_covered')} miss={miss3[:3]}")
 check("sloan 缺輸入→null", "sloan_accruals" not in s3, str(s3.get("sloan_accruals")))
 
+
+# ── 併入 test_official_piotroski_2026_11_24.py（PR-8）：包成函式隔離區域變數 ──
+def _run_piotroski_checks(H):
+    check = H.check
+    spec = importlib.util.spec_from_file_location(
+        "of", ROOT / "skills" / "data" / "import_official_fundamentals.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    CUR = {"ni_total_ytd_thousand": 120.0, "assets_total_thousand": 5000.0,
+           "cfo_ytd_thousand": 150.0, "revenue_ytd_thousand": 1000.0,
+           "gross_profit_ytd_thousand": 400.0, "liabilities_total_thousand": 2000.0,
+           "current_assets_thousand": 1200.0, "current_liabilities_thousand": 600.0,
+           "capital_thousand": 259_000.0}
+    PREV = {"period": "2025Q2", "ni": 100.0, "assets": 4500.0, "cfo": 130.0,
+            "revenue": 900.0, "gross": 320.0, "liabilities": 2100.0,
+            "current_assets": 1100.0, "current_liabilities": 700.0, "capital": 258_000.0}
+    scores, missing = m.compute_piotroski(CUR, PREV, prev_period_ok=True)
+    p = scores.get("piotroski_detail") or {}
+    check("Piotroski F＝7（手算）", scores.get("piotroski_f") == 7,
+          f"F={scores.get('piotroski_f')} detail={p}")
+    check("Δ週轉＝0（相等不升）", p.get("Δ週轉升") == 0, str(p.get("Δ週轉升")))
+    check("股本未增＝0（259,000>258,000 增發）", p.get("股本未增") == 0, str(p.get("股本未增")))
+    check("CFO>NI＝1（150>120 應計健康）", p.get("CFO>NI") == 1)
+    check("covered＝9/9", scores.get("piotroski_covered") == "9/9", str(scores.get("piotroski_covered")))
+    s2, miss2 = m.compute_piotroski(CUR, PREV, prev_period_ok=False)
+    check("同期鎖：僅 3 項可算（ROA/CFO×2），covered=3/9",
+          s2.get("piotroski_f") == 3 and s2.get("piotroski_covered") == "3/9",
+          f"F={s2.get('piotroski_f')} covered={s2.get('piotroski_covered')}")
+    check("同期鎖：missing 含 prev_year 提示", any("prev_year" in x for x in miss2), str(miss2[:2]))
+    CUR_FIN = dict(CUR, gross_profit_ytd_thousand=None, cfo_ytd_thousand=None)
+    s3, miss3 = m.compute_piotroski(CUR_FIN, PREV, prev_period_ok=True)
+    check("金融業（無毛利）＋缺 CFO：F=4 covered=6/9",
+          s3.get("piotroski_f") == 4 and s3.get("piotroski_covered") == "6/9",
+          f"F={s3.get('piotroski_f')} covered={s3.get('piotroski_covered')} miss={miss3}")
+    s4, _ = m.compute_piotroski({}, {}, prev_period_ok=False)
+    check("全缺輸入→無 piotroski_f（不造假 0 分）", "piotroski_f" not in s4, str(list(s4)))
+
+_run_piotroski_checks(H)
 sys.exit(H.report())
