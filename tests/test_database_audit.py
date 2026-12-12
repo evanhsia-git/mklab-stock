@@ -495,6 +495,77 @@ def run():
           "for sym, ev_dates in sorted(untraded_by_sym.items()):" in audit_source
           and "if sym in suspended and miss:" not in audit_source)
 
+    # ── 3f. NEEDS_REVIEW 發射判定＋00682U 官方核實 disposition（第一階段，2026-12-12）──
+    # 情境 A：只有 unknown，沒有一般缺口 → 只發射 NEEDS_REVIEW
+    _fa = da.snapshot_gap_flags({"etf": 0, "stock_twse_listed": 0,
+                                 "unknown_market_otc_etc": 5, "total": 5})
+    check("NEEDS_REVIEW 情境A：unknown-only → (partial=False, needs_review=True)",
+          _fa == (False, True))
+    # 情境 B：unknown 與一般缺口同時存在 → 兩者獨立發射
+    _fb = da.snapshot_gap_flags({"etf": 3, "stock_twse_listed": 2,
+                                 "unknown_market_otc_etc": 5, "total": 10})
+    check("NEEDS_REVIEW 情境B：併存 → (partial=True, needs_review=True)", _fb == (True, True))
+    # 情境 C：unknown=0 且無一般缺口 → 不發射任何紀錄
+    _fc = da.snapshot_gap_flags({"etf": 0, "stock_twse_listed": 0,
+                                 "unknown_market_otc_etc": 0, "total": 0})
+    check("NEEDS_REVIEW 情境C：全零 → (False, False)", _fc == (False, False))
+    # 情境 D：資料完全缺失／輸入不完整 → fail-safe 不發射（不得崩潰）
+    check("NEEDS_REVIEW 情境D：空 dict／None／缺鍵 → (False, False)",
+          da.snapshot_gap_flags({}) == (False, False)
+          and da.snapshot_gap_flags(None) == (False, False)
+          and da.snapshot_gap_flags({"etf": 0}) == (False, False))
+    # 情境 F：重複執行判定穩定、不產生不穩定紀錄
+    check("NEEDS_REVIEW 情境F：重複判定結果一致",
+          da.snapshot_gap_flags({"etf": 0, "unknown_market_otc_etc": 2})
+          == da.snapshot_gap_flags({"etf": 0, "unknown_market_otc_etc": 2}))
+
+    # 情境 E：消費端相容——鏡像 status 頁 gapDisposition 關鍵分支：
+    # NEEDS_REVIEW 必須歸「待驗證」（不得誤標一般行情缺漏/repair）；resolved 不受 verification 詞彙影響
+    def _disp(g):
+        t = str(g.get("gap_type") or "").upper()
+        s = str(g.get("status") or "").lower()
+        v = str(g.get("verification_status") or "").lower()
+        if t == "SUSPENDED_NOT_APPLICABLE" or s == "suspended":
+            return "deferred"
+        if s in ("resolved", "closed"):
+            return "resolved"
+        if v == "candidate" or s == "pending_verification":
+            return "verify"
+        if t == "SOURCE_UNAVAILABLE":
+            return "source"
+        return "repair"
+    _nr_entry = {"gap_type": "NEEDS_REVIEW", "verification_status": "candidate",
+                 "status": "pending_verification"}
+    check("NEEDS_REVIEW 情境E：消費端鏡像判定歸待驗證（非 repair）", _disp(_nr_entry) == "verify")
+
+    # 00682U disposition：官方核實登錄分割（全覆蓋／部分覆蓋／無登錄）
+    _off = {"verified_at": "2026-12-12", "source": "TWSE MI_INDEX type=00 逐日核實",
+            "zero_trade_dates": ["2026-12-08"], "no_close_dust_dates": ["2026-12-09"]}
+    _ev = {"close_null": ["2026-12-08"], "snapshot_absent": ["2026-12-09"]}
+    _ver, _rem = da.split_officially_verified(_ev, {"2026-12-08", "2026-12-09"})
+    check("disposition分割：全覆蓋 → remainder 空", _rem == {"close_null": [], "snapshot_absent": []}
+          and _ver == _ev)
+    _ver2, _rem2 = da.split_officially_verified(_ev, {"2026-12-08"})
+    check("disposition分割：部分覆蓋 → 兩段不相交且聯集=原候選（fail-closed）",
+          _ver2 == {"close_null": ["2026-12-08"], "snapshot_absent": []}
+          and _rem2 == {"close_null": [], "snapshot_absent": ["2026-12-09"]})
+    _ver3, _rem3 = da.split_officially_verified(_ev, set())
+    check("disposition分割：無登錄 → 全數 remainder（維持 candidate）", _ver3 == {"close_null": [], "snapshot_absent": []}
+          and _rem3 == {"close_null": ["2026-12-08"], "snapshot_absent": ["2026-12-09"]})
+    # 全數核實 → verified/resolved，逐日證據保留（zero/dust 分類交集）
+    g_off = da.untraded_gap_entry("00682U", _ev, False, official=_off)
+    check("disposition：全數官方核實 → verification=verified＋status=resolved＋resolved_at",
+          g_off["verification_status"] == "verified" and g_off["status"] == "resolved"
+          and g_off["resolved_at"] == "2026-12-12")
+    check("disposition：逐日官方證據保留（zero/dust 交集＋既有 evidence 不變）",
+          g_off["official_verification"]["zero_trade_dates"] == ["2026-12-08"]
+          and g_off["official_verification"]["no_close_dust_dates"] == ["2026-12-09"]
+          and g_off["evidence"] == _ev)
+    check("disposition：消費端鏡像判定歸已解決（非待驗證）", _disp(g_off) == "resolved")
+    # 情境 F：disposition 重複產生結果穩定
+    check("disposition 情境F：重複產生一致",
+          da.untraded_gap_entry("00682U", _ev, False, official=_off) == g_off)
+
     # ── 4. coverage.json 實際輸出驗收 ──
     cov_path = os.path.join(ROOT, "data", "coverage.json")
     if os.path.exists(cov_path):
@@ -512,8 +583,10 @@ def run():
         req = {"dataset", "market", "symbol", "field", "gap_type", "verification_status",
                "priority", "source", "status", "retry_count"}
         check("gaps.json: 欄位規格完整", all(req <= set(g) for g in gp["gaps"]))
+        # verified＝官方逐日核實後 disposition resolved（第一階段 2026-12-12 新增，
+        # 僅 UNTRADED 官方核實段與其解釋之 PARTIAL_KLINE 使用；不得用於掩蓋真缺口）
         check("gaps.json: 候選與已確認分離標記",
-              all(g["verification_status"] in ("candidate", "confirmed") for g in gp["gaps"]))
+              all(g["verification_status"] in ("candidate", "confirmed", "verified") for g in gp["gaps"]))
 
 
 def main():

@@ -128,13 +128,16 @@ def kline_reconciliation(kstat, missing_total):
             f" ＋ UNTRADED {kstat['UNTRADED']:,}")
 
 
-def untraded_gap_entry(sym, ev_dates, is_suspended):
-    """UNTRADED 候選 gap（治理補強，2026-12-10 PR #100）：一 symbol 一筆、evidence 分級日期明細可追蹤。
+def untraded_gap_entry(sym, ev_dates, is_suspended, official=None):
+    """UNTRADED 候選 gap（治理補強，2026-12-10 PR #100）：evidence 分級日期明細可追蹤。
 
-    verification_status 固定 candidate——close_null／snapshot_absent 兩級證據均待官方月表
-    逐日核實，不得自動升級為 confirmed／resolved；MI_INDEX type=00 語義推論（無成交者不列，
-    2026-11-29 定案）僅為候選依據，不作為逐筆官方成交證據。
-    同一 symbol/date 不得重複登錄：兩級日期集合必須互斥，違反即報錯。"""
+    預設 verification_status=candidate、status=pending_verification——close_null／
+    snapshot_absent 兩級證據均待官方月表逐日核實，不得自動升級；MI_INDEX type=00 語義
+    推論（無成交者不列，2026-11-29 定案）僅為候選依據，不作為逐筆官方成交證據。
+    official 參數（第一階段 2026-12-12）：ev_dates 已由呼叫端依官方逐日核實登錄
+    （data/reference/official-no-close-verified.json）分割，僅含登錄覆蓋日期時傳入，
+    本筆改登錄 verified/resolved 並保留官方分類證據；未傳入恆維持 candidate
+    （fail-closed）。同一 symbol/date 不得重複登錄：兩級日期集合必須互斥，違反即報錯。"""
     cn = sorted(set(ev_dates.get("close_null") or []))
     sa = sorted(set(ev_dates.get("snapshot_absent") or []))
     overlap = sorted(set(cn) & set(sa))
@@ -143,17 +146,48 @@ def untraded_gap_entry(sym, ev_dates, is_suspended):
     all_dates = sorted(cn + sa)
     if not all_dates:
         raise ValueError(f"UNTRADED 登錄空明細：{sym}（無可登錄缺日）")
-    return {"dataset": "tw-kline", "market": "TW", "symbol": sym,
-            "missing_date": all_dates, "field": "kline",
-            "gap_type": "UNTRADED_CANDIDATE",
-            "verification_status": "candidate", "priority": "P3",
-            "source": ("K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；"
-                       "snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，"
-                       "2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"),
-            "status": "pending_verification",
-            "retry_count": 0, "last_attempt": None, "resolved_at": None,
-            "evidence": {"close_null": cn, "snapshot_absent": sa},
-            "suspended": bool(is_suspended)}
+    entry = {"dataset": "tw-kline", "market": "TW", "symbol": sym,
+             "missing_date": all_dates, "field": "kline",
+             "gap_type": "UNTRADED_CANDIDATE",
+             "verification_status": "candidate", "priority": "P3",
+             "source": ("K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；"
+                        "snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，"
+                        "2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"),
+             "status": "pending_verification",
+             "retry_count": 0, "last_attempt": None, "resolved_at": None,
+             "evidence": {"close_null": cn, "snapshot_absent": sa},
+             "suspended": bool(is_suspended)}
+    if official:
+        _dset = set(all_dates)
+        entry["verification_status"] = "verified"
+        entry["status"] = "resolved"
+        entry["resolved_at"] = official.get("verified_at")
+        entry["source"] += (f"；官方逐日核實（{official.get('source')}，登錄於"
+                            f" {official.get('verified_at')}，"
+                            f"data/reference/official-no-close-verified.json）："
+                            f"本段日期全數經官方核實無收盤價、可回補清單為空，非資料錯誤；"
+                            f"歷史 K 線不回補、不改寫")
+        entry["official_verification"] = {
+            "source": official.get("source"), "verified_at": official.get("verified_at"),
+            "zero_trade_dates": sorted(_dset & set(official.get("zero_trade_dates") or [])),
+            "no_close_dust_dates": sorted(_dset & set(official.get("no_close_dust_dates") or []))}
+    return entry
+
+
+def split_officially_verified(ev_dates, verified_dates):
+    """候選證據日期依官方核實登錄日期集合分割（第一階段 2026-12-12）。
+
+    回傳 (verified, remainder) 兩組 evidence dict（鍵 close_null／snapshot_absent）：
+    verified＝日期 ∈ 登錄集合者（呼叫端據此登錄 resolved 段），remainder＝其餘者
+    （維持 candidate，fail-closed——部分核實不得連帶升級未核實日期）。兩段不相交、
+    聯集恆等於原候選；登錄集合為空時 verified 恆空、remainder ＝原候選。"""
+    vset = set(verified_dates or [])
+
+    def _part(pred):
+        return {k: sorted(d for d in (ev_dates.get(k) or []) if pred(d))
+                for k in ("close_null", "snapshot_absent")}
+
+    return _part(lambda d: d in vset), _part(lambda d: d not in vset)
 
 
 def _load(rel):
@@ -169,6 +203,22 @@ def _pct(valid, expected):
     if expected <= 0:
         return None
     return round(min(100.0, valid / expected * 100.0), 2)
+
+
+def snapshot_gap_flags(miss_breakdown):
+    """最新快照母體差額的發射判定（第一階段 2026-12-12）。
+
+    回傳 (partial, needs_review)：
+    - partial：一般 ETF／個股缺口存在 → 發射 PARTIAL_SNAPSHOT（原行為不變）；
+    - needs_review：UNKNOWN_MARKET 差額存在 → 獨立發射 NEEDS_REVIEW（分類待人工核實，
+      非行情缺漏；與一般缺口併存時各自獨立登錄）。
+    unknown-only 時一般缺口為 0 亦須發射，否則該類標的完全不可見。
+    缺鍵／None 以 0 計（fail-safe：資料不完整時不發射、不崩潰）。
+    不觸及分母與覆蓋率計算，僅決定是否登錄稽核紀錄。"""
+    b = miss_breakdown or {}
+    partial = (b.get("etf") or 0) > 0 or (b.get("stock_twse_listed") or 0) > 0
+    needs_review = (b.get("unknown_market_otc_etc") or 0) > 0
+    return partial, needs_review
 
 
 def _entry(dataset, market, scope, start, end, expected, actual, valid, missing, invalid=0,
@@ -387,7 +437,8 @@ def audit(mode="full", cutoff_override=None, now=None):
         }
         coverage[-1]["extra"] = {**(coverage[-1].get("extra") or {}),
                                  "latest_snapshot_gap_breakdown": miss_breakdown}
-        if miss_breakdown["etf"] > 0 or miss_breakdown["stock_twse_listed"] > 0:
+        _partial, _needs_review = snapshot_gap_flags(miss_breakdown)
+        if _partial:
             gaps.append({"dataset": "tw-snapshot", "market": "TW", "symbol": None,
                          "missing_date": last_d, "field": "snapshot_symbols",
                          "gap_type": "PARTIAL_SNAPSHOT", "verification_status": "candidate",
@@ -396,6 +447,24 @@ def audit(mode="full", cutoff_override=None, now=None):
                          "status": "pending_verification",
                          "retry_count": 0, "last_attempt": None, "resolved_at": None,
                          "affected_symbols": miss_breakdown["total"],
+                         "breakdown": miss_breakdown})
+        if _needs_review:
+            # UNKNOWN_MARKET 獨立發射 NEEDS_REVIEW（第一階段 2026-12-12）：分類待人工核實，
+            # 非一般行情缺漏；unknown-only 時一般缺口為 0 亦須可見。僅登錄、不刪停任何代號。
+            _unknown_syms = sorted(s for s in miss_last
+                                   if not (sym_meta.get(s) or {}).get("security_type"))
+            gaps.append({"dataset": "tw-snapshot", "market": "TW", "symbol": None,
+                         "missing_date": last_d, "field": "snapshot_symbols",
+                         "gap_type": "NEEDS_REVIEW", "verification_status": "candidate",
+                         "priority": "P2",
+                         "source": "最新快照母體差額含 UNKNOWN_MARKET 類別（快照存在但不在 TWSE "
+                                   "上市名單／etf-meta 官方母體：OTC／興櫃／待確認或退場待查代號）"
+                                   "——非行情缺漏，須人工分類核實（查官方上市／退場名單後另行登錄）"
+                                   "；不得自動刪除代號、不得自動恢復歷史期待（第一階段治理 2026-12-12）",
+                         "status": "pending_verification",
+                         "retry_count": 0, "last_attempt": None, "resolved_at": None,
+                         "affected_symbols": miss_breakdown["unknown_market_otc_etc"],
+                         "unknown_symbols": _unknown_syms,
                          "breakdown": miss_breakdown})
 
     # ── 2. 台股 K 線（四類缺口；上市日＝官方 listing-dates 或 etf-meta；無者 UNKNOWN）──
@@ -472,10 +541,31 @@ def audit(mode="full", cutoff_override=None, now=None):
                                      for s, ds in sorted(ksyms[cat].items())},
                          "note": key})
     # ── UNTRADED 候選登錄（治理補強 2026-12-10 PR #100）：一般標的與停牌標的統一逐檔登錄 ──
-    # 一 symbol 一筆（不重複計數）；evidence 分 close_null／snapshot_absent 兩級、日期明細
-    # 全量保留可追蹤（非僅總數）；均為 candidate/pending_verification，待官方月表逐日核實。
+    # 一 symbol 一筆（不重複計數；第一階段官方核實段除外）；evidence 分 close_null／
+    # snapshot_absent 兩級、日期明細全量保留可追蹤（非僅總數）。
+    # 第一階段 2026-12-12：官方逐日核實登錄（reference/official-no-close-verified.json）
+    # 覆蓋之日期段改登錄 verified/resolved；未覆蓋段維持 candidate（fail-closed）。
+    # gaps.json 每輪整份重產——disposition 只能存於登錄檔，禁止手改 gaps.json 標記。
+    _off_doc = _load("reference/official-no-close-verified.json") or {}
+    _off_syms = _off_doc.get("symbols") or {}
+    _fully_verified = set()  # 候選日期全數官方核實之 sym（供 PARTIAL_KLINE disposition 判定）
     for sym, ev_dates in sorted(untraded_by_sym.items()):
-        gaps.append(untraded_gap_entry(sym, ev_dates, sym in suspended))
+        _off = _off_syms.get(sym) or {}
+        _vdates = sorted(set(_off.get("zero_trade_dates") or [])
+                         | set(_off.get("no_close_dust_dates") or []))
+        if _vdates:
+            _ver, _rem = split_officially_verified(ev_dates, _vdates)
+            if _ver["close_null"] or _ver["snapshot_absent"]:
+                gaps.append(untraded_gap_entry(sym, _ver, sym in suspended, official={
+                    "verified_at": _off_doc.get("verified_at"), "source": _off_doc.get("source"),
+                    "zero_trade_dates": _off.get("zero_trade_dates") or [],
+                    "no_close_dust_dates": _off.get("no_close_dust_dates") or []}))
+            if _rem["close_null"] or _rem["snapshot_absent"]:
+                gaps.append(untraded_gap_entry(sym, _rem, sym in suspended))
+            else:
+                _fully_verified.add(sym)
+        else:
+            gaps.append(untraded_gap_entry(sym, ev_dates, sym in suspended))
     coverage.append(_entry(
         "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
         BUILD_START, cutoff, expected_total, actual_total, actual_total,
@@ -605,15 +695,30 @@ def audit(mode="full", cutoff_override=None, now=None):
                 pass
     if _u6_counts and max(_u6_counts.values()) - min(_u6_counts.values()) >= 20:
         _lo = min(_u6_counts, key=lambda k: _u6_counts[k])
-        gaps.append({"dataset": "tw-kline", "market": "TW", "symbol": _lo,
-                     "missing_date": None, "field": "kline",
-                     "gap_type": "PARTIAL_KLINE_CANDIDATE",
-                     "verification_status": "candidate", "priority": "P3",
-                     "source": f"六檔 U 尾 K 線根數不一致（{_u6_counts}）；可能為低流動性無成交日"
-                               f"（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；"
-                               f"本階段禁止重寫行情，僅登錄待驗",
-                     "status": "pending_verification", "retry_count": 0,
-                     "last_attempt": None, "resolved_at": None})
+        _pk = {"dataset": "tw-kline", "market": "TW", "symbol": _lo,
+               "missing_date": None, "field": "kline",
+               "gap_type": "PARTIAL_KLINE_CANDIDATE",
+               "verification_status": "candidate", "priority": "P3",
+               "source": f"六檔 U 尾 K 線根數不一致（{_u6_counts}）；可能為低流動性無成交日"
+                         f"（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；"
+                         f"本階段禁止重寫行情，僅登錄待驗",
+               "status": "pending_verification", "retry_count": 0,
+               "last_attempt": None, "resolved_at": None}
+        if _lo in _fully_verified:
+            # 根數落差已由官方逐日核實解釋（候選缺日全數無官方收盤價）→ 定性為已核實，
+            # 非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線（第一階段 2026-12-12）。
+            # 未全覆蓋者維持 candidate（fail-closed）。
+            _pk["verification_status"] = "verified"
+            _pk["status"] = "resolved"
+            _pk["resolved_at"] = _off_doc.get("verified_at")
+            _pk["source"] = (f"六檔 U 尾 K 線根數不一致（{_u6_counts}）已定性：{_lo} 候選缺日全數經"
+                             f"官方逐日核實無收盤價（{_off_doc.get('source')}，登錄 "
+                             f"{_off_doc.get('verified_at')}，"
+                             f"data/reference/official-no-close-verified.json），"
+                             f"屬低流動性無成交常態，非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線")
+            _pk["official_verification"] = {"source": _off_doc.get("source"),
+                                            "verified_at": _off_doc.get("verified_at")}
+        gaps.append(_pk)
 
     # ── 4b. 台股官方財報（financial/dividend 對個股母體）──
     fund = _load("official-fundamentals.json") or {}
