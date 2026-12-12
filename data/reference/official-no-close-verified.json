@@ -1,0 +1,807 @@
+{
+ "schema_version": "1.0.0",
+ "verified_at": "2026-12-12",
+ "source": "TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實",
+ "endpoint": {
+  "url_template": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=00",
+  "date_parameter": "{date} = 查詢日期 YYYYMMDD（8 碼，如 20251212）",
+  "dataset": "MI_INDEX type=00：證交所當日全部上市證券行情表（逐日原始列，無逐日獨立永久連結，須以日期參數重建查詢）",
+  "classification_rule": "逐日以 date 參數查詢 type=00 全表並定位代號列：close_raw=-- 且 volume=0 → ZERO_TRADE_NO_CLOSE；close_raw=-- 且 volume>0（零星成交）→ DUST_TRADE_NO_CLOSE；close 為數值 → 有官方收盤價，不屬於本登錄。本檔 87 日全數核實 close_raw=--。"
+ },
+ "note": "官方逐日核實登錄制：日期經官方核實無收盤價者，由 scripts/database_audit.py（經 data/schema/official-no-close-verified.schema.json＋語意驗證，fail-closed）標記 verified/resolved；未通過驗證或未登錄日期維持 candidate。gaps.json 每輪整份重產，disposition 只能維護於本檔，禁止手改 gaps.json。擴充登錄時 daily_records 與分類清單必須同步一致。",
+ "symbols": {
+  "00682U": {
+   "total_dates": 87,
+   "zero_trade_dates": [
+    "2025-08-11",
+    "2025-09-19",
+    "2025-09-22",
+    "2025-10-28",
+    "2025-12-15",
+    "2025-12-18",
+    "2026-01-02",
+    "2026-02-26",
+    "2026-03-03",
+    "2026-05-11",
+    "2026-06-11",
+    "2026-06-12",
+    "2026-07-23",
+    "2026-07-27",
+    "2026-08-13",
+    "2026-08-17",
+    "2026-08-26",
+    "2026-08-31",
+    "2026-09-03",
+    "2026-09-14",
+    "2026-09-15",
+    "2026-09-18",
+    "2026-10-07",
+    "2026-10-22",
+    "2026-10-28",
+    "2026-10-30",
+    "2026-11-05",
+    "2026-11-10",
+    "2026-12-09"
+   ],
+   "no_close_dust_dates": [
+    "2025-08-12",
+    "2025-08-29",
+    "2025-09-24",
+    "2025-10-02",
+    "2025-10-09",
+    "2025-10-17",
+    "2025-10-23",
+    "2025-10-27",
+    "2025-10-30",
+    "2025-11-07",
+    "2025-11-25",
+    "2025-11-26",
+    "2025-12-04",
+    "2025-12-24",
+    "2025-12-26",
+    "2025-12-30",
+    "2026-01-23",
+    "2026-04-20",
+    "2026-04-24",
+    "2026-04-28",
+    "2026-04-29",
+    "2026-05-04",
+    "2026-05-06",
+    "2026-05-07",
+    "2026-05-21",
+    "2026-05-25",
+    "2026-05-26",
+    "2026-05-29",
+    "2026-06-03",
+    "2026-06-04",
+    "2026-06-10",
+    "2026-06-15",
+    "2026-07-03",
+    "2026-07-08",
+    "2026-07-17",
+    "2026-07-28",
+    "2026-08-05",
+    "2026-08-06",
+    "2026-08-07",
+    "2026-08-10",
+    "2026-08-11",
+    "2026-08-21",
+    "2026-09-07",
+    "2026-09-08",
+    "2026-09-16",
+    "2026-09-23",
+    "2026-10-08",
+    "2026-10-13",
+    "2026-10-14",
+    "2026-11-02",
+    "2026-11-11",
+    "2026-11-16",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-24",
+    "2026-11-26",
+    "2026-11-30",
+    "2026-12-08"
+   ],
+   "daily_records": [
+    {
+     "date": "2025-08-11",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-08-12",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 48,
+     "trades": 1,
+     "value": "962",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-08-29",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 2,
+     "trades": 1,
+     "value": "40",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-09-19",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-09-22",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-09-24",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 13,
+     "trades": 3,
+     "value": "257",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-10-02",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 4,
+     "trades": 3,
+     "value": "80",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-10-09",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 2,
+     "trades": 2,
+     "value": "40",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-10-17",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 2,
+     "trades": 2,
+     "value": "40",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-10-23",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 8,
+     "trades": 1,
+     "value": "162",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-10-27",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 201,
+     "trades": 2,
+     "value": "4,056",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-10-28",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-10-30",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 395,
+     "trades": 7,
+     "value": "8,000",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-11-07",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 54,
+     "trades": 3,
+     "value": "1,107",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-11-25",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 193,
+     "trades": 4,
+     "value": "3,973",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-11-26",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 25,
+     "trades": 3,
+     "value": "512",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-12-04",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 3,
+     "trades": 2,
+     "value": "60",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-12-15",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-12-18",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-12-24",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 49,
+     "trades": 4,
+     "value": "986",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-12-26",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 2,
+     "trades": 1,
+     "value": "40",
+     "close_raw": "--"
+    },
+    {
+     "date": "2025-12-30",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 2,
+     "trades": 1,
+     "value": "40",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-01-02",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-01-23",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 2,
+     "trades": 1,
+     "value": "40",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-02-26",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-03-03",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-04-20",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 96,
+     "trades": 2,
+     "value": "1,958",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-04-24",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 12,
+     "trades": 2,
+     "value": "242",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-04-28",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 200,
+     "trades": 4,
+     "value": "4,008",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-04-29",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 150,
+     "trades": 1,
+     "value": "3,016",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-05-04",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 30,
+     "trades": 2,
+     "value": "604",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-05-06",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 152,
+     "trades": 3,
+     "value": "3,070",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-05-07",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 222,
+     "trades": 4,
+     "value": "4,440",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-05-11",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-05-21",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 8,
+     "trades": 2,
+     "value": "161",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-05-25",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 1502,
+     "trades": 6,
+     "value": "30,841",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-05-26",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 2,
+     "trades": 1,
+     "value": "40",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-05-29",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 158,
+     "trades": 3,
+     "value": "3,224",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-06-03",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 185,
+     "trades": 1,
+     "value": "3,761",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-06-04",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 25,
+     "trades": 2,
+     "value": "507",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-06-10",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 1,
+     "trades": 1,
+     "value": "20",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-06-11",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-06-12",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-06-15",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 18,
+     "trades": 7,
+     "value": "364",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-07-03",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 119,
+     "trades": 1,
+     "value": "2,469",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-07-08",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 29,
+     "trades": 1,
+     "value": "602",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-07-17",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 20,
+     "trades": 2,
+     "value": "408",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-07-23",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-07-27",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-07-28",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 45,
+     "trades": 3,
+     "value": "930",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-05",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 433,
+     "trades": 5,
+     "value": "8,832",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-06",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 1,
+     "trades": 1,
+     "value": "20",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-07",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 20,
+     "trades": 1,
+     "value": "414",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-10",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 23,
+     "trades": 3,
+     "value": "469",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-11",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 30,
+     "trades": 7,
+     "value": "615",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-13",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-17",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-21",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 2,
+     "trades": 1,
+     "value": "40",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-26",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-08-31",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-09-03",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-09-07",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 7,
+     "trades": 2,
+     "value": "141",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-09-08",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 750,
+     "trades": 2,
+     "value": "15,300",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-09-14",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-09-15",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-09-16",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 150,
+     "trades": 1,
+     "value": "3,070",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-09-18",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-09-23",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 999,
+     "trades": 2,
+     "value": "20,649",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-10-07",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-10-08",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 81,
+     "trades": 2,
+     "value": "1,718",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-10-13",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 22,
+     "trades": 1,
+     "value": "466",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-10-14",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 140,
+     "trades": 1,
+     "value": "2,955",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-10-22",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-10-28",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-10-30",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-02",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 10,
+     "trades": 4,
+     "value": "200",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-05",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-10",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-11",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 110,
+     "trades": 3,
+     "value": "2,328",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-16",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 71,
+     "trades": 1,
+     "value": "1,519",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-19",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 1203,
+     "trades": 11,
+     "value": "26,020",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-20",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 325,
+     "trades": 3,
+     "value": "6,909",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-24",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 32,
+     "trades": 2,
+     "value": "685",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-26",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 16,
+     "trades": 1,
+     "value": "343",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-11-30",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 702,
+     "trades": 3,
+     "value": "15,030",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-12-08",
+     "classification": "DUST_TRADE_NO_CLOSE",
+     "volume": 68,
+     "trades": 3,
+     "value": "1,487",
+     "close_raw": "--"
+    },
+    {
+     "date": "2026-12-09",
+     "classification": "ZERO_TRADE_NO_CLOSE",
+     "volume": 0,
+     "trades": 0,
+     "value": "0",
+     "close_raw": "--"
+    }
+   ],
+   "note": "87 候選日全數官方逐日核實無收盤價（PR #106 任務 D 調查，2026-12-12）：29 日零成交＋58 日塵埃成交但無官方收盤價；可回補清單為空；非資料錯誤，不回補價格、不改寫歷史 K 線。"
+  }
+ }
+}

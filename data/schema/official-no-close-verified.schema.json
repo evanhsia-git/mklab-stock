@@ -1,0 +1,58 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "official-no-close-verified.schema.json",
+ "title": "官方逐日核實無收盤價登錄（data/reference/official-no-close-verified.json）",
+ "type": "object",
+ "required": ["schema_version", "verified_at", "source", "endpoint", "symbols"],
+ "properties": {
+  "schema_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+  "verified_at": {"$ref": "#/$defs/date"},
+  "source": {"type": "string", "minLength": 1},
+  "endpoint": {"$ref": "#/$defs/endpoint"},
+  "note": {"type": "string"},
+  "symbols": {"type": "object", "additionalProperties": {"$ref": "#/$defs/sym_entry"}}
+ },
+ "$defs": {
+  "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+  "endpoint": {
+   "type": "object",
+   "required": ["url_template", "classification_rule"],
+   "properties": {
+    "url_template": {"type": "string", "pattern": "^https://www\\.twse\\.com\\.tw/"},
+    "date_parameter": {"type": "string"},
+    "dataset": {"type": "string"},
+    "classification_rule": {"type": "string", "minLength": 1}
+   },
+   "additionalProperties": false
+  },
+  "sym_entry": {
+   "type": "object",
+   "required": ["total_dates", "zero_trade_dates", "no_close_dust_dates", "daily_records"],
+   "properties": {
+    "total_dates": {"type": "integer", "minimum": 1},
+    "zero_trade_dates": {"type": "array", "items": {"$ref": "#/$defs/date"}},
+    "no_close_dust_dates": {"type": "array", "items": {"$ref": "#/$defs/date"}},
+    "daily_records": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/daily_record"}},
+    "note": {"type": "string"}
+   },
+   "additionalProperties": false
+  },
+  "daily_record": {
+   "type": "object",
+   "required": ["date", "classification", "volume", "trades", "value", "close_raw"],
+   "properties": {
+    "date": {"$ref": "#/$defs/date"},
+    "classification": {"enum": ["ZERO_TRADE_NO_CLOSE", "DUST_TRADE_NO_CLOSE"]},
+    "volume": {"type": "integer", "minimum": 0},
+    "trades": {"type": "integer", "minimum": 0},
+    "value": {"type": "string"},
+    "close_raw": {"type": "string", "minLength": 1}
+   },
+   "additionalProperties": false
+  }
+ },
+ "x-notes": {
+  "contract": "第二輪補強（2026-12-12）：登錄檔結構契約。結構驗證由既有 skills/data/schema_validator.py 執行（不另建 validator）；日期唯一性、分類不重疊、總數一致、逐日紀錄交叉核對、代號母體存在性屬語意驗證，由 scripts/database_audit.py validate_official_registry 執行。任何失敗 fail-closed：該代號不入可用集，稽核維持 candidate。uniqueItems 不在既有 validator 支援清單，故不於 schema 宣告，改由語意驗證把關。第三輪補強（2026-12-12）：value 列為必要欄位；close_raw 僅接受官方無收盤標記、volume/trades 嚴格整數與分類一致、value 格式與合理性、endpoint 嚴格端點解析（參數白名單恰 response=json&date={date}&type=00）皆由語意驗證把關（跨欄位一致性非 schema 可表達）。",
+  "endpoint": "MI_INDEX 無逐日獨立永久連結：以 url_template 之 {date} 參數（YYYYMMDD）逐日重建查詢；僅允許 https://www.twse.com.tw/exchangeReport/MI_INDEX 且查詢參數恰為 response=json&date={date}&type=00（第三輪嚴格解析，拒絕多餘/冒充參數與近似路徑）。"
+ }
+}

@@ -495,6 +495,261 @@ def run():
           "for sym, ev_dates in sorted(untraded_by_sym.items()):" in audit_source
           and "if sym in suspended and miss:" not in audit_source)
 
+    # ── 3f. NEEDS_REVIEW 發射判定＋00682U 官方核實 disposition（第一階段，2026-12-12）──
+    # 情境 A：只有 unknown，沒有一般缺口 → 只發射 NEEDS_REVIEW
+    _fa = da.snapshot_gap_flags({"etf": 0, "stock_twse_listed": 0,
+                                 "unknown_market_otc_etc": 5, "total": 5})
+    check("NEEDS_REVIEW 情境A：unknown-only → (partial=False, needs_review=True)",
+          _fa == (False, True))
+    # 情境 B：unknown 與一般缺口同時存在 → 兩者獨立發射
+    _fb = da.snapshot_gap_flags({"etf": 3, "stock_twse_listed": 2,
+                                 "unknown_market_otc_etc": 5, "total": 10})
+    check("NEEDS_REVIEW 情境B：併存 → (partial=True, needs_review=True)", _fb == (True, True))
+    # 情境 C：unknown=0 且無一般缺口 → 不發射任何紀錄
+    _fc = da.snapshot_gap_flags({"etf": 0, "stock_twse_listed": 0,
+                                 "unknown_market_otc_etc": 0, "total": 0})
+    check("NEEDS_REVIEW 情境C：全零 → (False, False)", _fc == (False, False))
+    # 情境 D：資料完全缺失／輸入不完整 → fail-safe 不發射（不得崩潰）
+    check("NEEDS_REVIEW 情境D：空 dict／None／缺鍵 → (False, False)",
+          da.snapshot_gap_flags({}) == (False, False)
+          and da.snapshot_gap_flags(None) == (False, False)
+          and da.snapshot_gap_flags({"etf": 0}) == (False, False))
+    # 情境 F：重複執行判定穩定、不產生不穩定紀錄
+    check("NEEDS_REVIEW 情境F：重複判定結果一致",
+          da.snapshot_gap_flags({"etf": 0, "unknown_market_otc_etc": 2})
+          == da.snapshot_gap_flags({"etf": 0, "unknown_market_otc_etc": 2}))
+
+    # 情境 E：消費端相容——鏡像 status 頁 gapDisposition 關鍵分支：
+    # NEEDS_REVIEW 必須歸「待驗證」（不得誤標一般行情缺漏/repair）；resolved 不受 verification 詞彙影響
+    def _disp(g):
+        t = str(g.get("gap_type") or "").upper()
+        s = str(g.get("status") or "").lower()
+        v = str(g.get("verification_status") or "").lower()
+        if t == "SUSPENDED_NOT_APPLICABLE" or s == "suspended":
+            return "deferred"
+        if s in ("resolved", "closed"):
+            return "resolved"
+        if v == "candidate" or s == "pending_verification":
+            return "verify"
+        if t == "SOURCE_UNAVAILABLE":
+            return "source"
+        return "repair"
+    _nr_entry = {"gap_type": "NEEDS_REVIEW", "verification_status": "candidate",
+                 "status": "pending_verification"}
+    check("NEEDS_REVIEW 情境E：消費端鏡像判定歸待驗證（非 repair）", _disp(_nr_entry) == "verify")
+
+    # 00682U disposition：官方核實登錄分割（全覆蓋／部分覆蓋／無登錄）
+    _off = {"verified_at": "2026-12-12", "source": "TWSE MI_INDEX type=00 逐日核實",
+            "zero_trade_dates": ["2026-12-08"], "no_close_dust_dates": ["2026-12-09"]}
+    _ev = {"close_null": ["2026-12-08"], "snapshot_absent": ["2026-12-09"]}
+    _ver, _rem = da.split_officially_verified(_ev, {"2026-12-08", "2026-12-09"})
+    check("disposition分割：全覆蓋 → remainder 空", _rem == {"close_null": [], "snapshot_absent": []}
+          and _ver == _ev)
+    _ver2, _rem2 = da.split_officially_verified(_ev, {"2026-12-08"})
+    check("disposition分割：部分覆蓋 → 兩段不相交且聯集=原候選（fail-closed）",
+          _ver2 == {"close_null": ["2026-12-08"], "snapshot_absent": []}
+          and _rem2 == {"close_null": [], "snapshot_absent": ["2026-12-09"]})
+    _ver3, _rem3 = da.split_officially_verified(_ev, set())
+    check("disposition分割：無登錄 → 全數 remainder（維持 candidate）", _ver3 == {"close_null": [], "snapshot_absent": []}
+          and _rem3 == {"close_null": ["2026-12-08"], "snapshot_absent": ["2026-12-09"]})
+    # 全數核實 → verified/resolved，逐日證據保留（zero/dust 分類交集）
+    g_off = da.untraded_gap_entry("00682U", _ev, False, official=_off)
+    check("disposition：全數官方核實 → verification=verified＋status=resolved＋resolved_at",
+          g_off["verification_status"] == "verified" and g_off["status"] == "resolved"
+          and g_off["resolved_at"] == "2026-12-12")
+    check("disposition：逐日官方證據保留（zero/dust 交集＋既有 evidence 不變）",
+          g_off["official_verification"]["zero_trade_dates"] == ["2026-12-08"]
+          and g_off["official_verification"]["no_close_dust_dates"] == ["2026-12-09"]
+          and g_off["evidence"] == _ev)
+    check("disposition：消費端鏡像判定歸已解決（非待驗證）", _disp(g_off) == "resolved")
+    # 情境 F：disposition 重複產生結果穩定
+    check("disposition 情境F：重複產生一致",
+          da.untraded_gap_entry("00682U", _ev, False, official=_off) == g_off)
+
+    # ── 3g. 官方核實登錄檔：證據追溯＋fail-closed 驗證（第二輪補強，2026-12-12）──
+    # 最小合法 fixture 建構器（1 零成交＋1 塵埃成交；可注入缺陷）
+    def _reg_doc(zero, dust, records=None, mutate=None):
+        if records is None:
+            records = ([{"date": d, "classification": "ZERO_TRADE_NO_CLOSE", "volume": 0,
+                         "trades": 0, "value": "0", "close_raw": "--"} for d in zero]
+                       + [{"date": d, "classification": "DUST_TRADE_NO_CLOSE", "volume": 120,
+                           "trades": 3, "value": "1,200", "close_raw": "--"} for d in dust])
+        doc = {"schema_version": "1.0.0", "verified_at": "2026-12-12",
+               "source": "TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實",
+               "endpoint": {"url_template": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=00",
+                            "date_parameter": "{date} = 查詢日期 YYYYMMDD（8 碼）",
+                            "dataset": "MI_INDEX type=00（當日全部上市證券行情表）",
+                            "classification_rule": "close='--' 且 volume=0 → ZERO_TRADE_NO_CLOSE；close='--' 且 volume>0 → DUST_TRADE_NO_CLOSE"},
+               "symbols": {"00682U": {"total_dates": len(zero) + len(dust),
+                                       "zero_trade_dates": list(zero),
+                                       "no_close_dust_dates": list(dust),
+                                       "daily_records": records, "note": "fixture"}}}
+        if mutate:
+            mutate(doc)
+        return doc
+    _KS = {"00682U"}
+    # T1：正常登錄通過（fixture＋正式 87 日登錄檔實讀）
+    _u, _e = da.validate_official_registry(_reg_doc(["2026-12-08"], ["2026-12-09"]), _KS)
+    check("登錄驗證T1：合法 fixture 通過且 00682U 可用", not _e and "00682U" in _u)
+    _u_real, _meta_real, _e_real = da.load_official_registry(_KS)
+    check("登錄驗證T1：正式登錄檔通過（87 日＝29 零成交＋58 塵埃）",
+          not _e_real and len(_u_real.get("00682U", {}).get("zero_trade_dates") or []) == 29
+          and len(_u_real.get("00682U", {}).get("no_close_dust_dates") or []) == 58
+          and _meta_real.get("verified_at") == "2026-12-12")
+    # T2：重複日期拒絕
+    _u, _e = da.validate_official_registry(_reg_doc(["2026-12-08", "2026-12-08"], []), _KS)
+    check("登錄驗證T2：日期重複拒絕（fail-closed）",
+          "00682U" not in _u and any("重複" in x for x in _e))
+    # T3：分類重疊拒絕
+    _u, _e = da.validate_official_registry(_reg_doc(["2026-12-08"], ["2026-12-08"]), _KS)
+    check("登錄驗證T3：zero/dust 分類重疊拒絕",
+          "00682U" not in _u and any("重疊" in x for x in _e))
+    # T4：非法日期格式拒絕（假日曆日／斜線格式／空字串／數值型）
+    for _bad, _lbl in (("2026-02-30", "不存在的曆法日"), ("2026/12/01", "斜線分隔"),
+                       ("", "空字串"), (20261208, "整數型")):
+        _u, _e = da.validate_official_registry(_reg_doc([_bad], []), _KS)
+        check(f"登錄驗證T4：非法日期拒絕（{_lbl}）", "00682U" not in _u and bool(_e))
+    # T5：缺少官方來源欄位拒絕（source 缺失／endpoint 不可追溯）
+    _u, _e = da.validate_official_registry(
+        _reg_doc(["2026-12-08"], [], mutate=lambda d: d.pop("source")), _KS)
+    check("登錄驗證T5：缺 source 欄位拒絕", not _u and bool(_e))
+    _u, _e = da.validate_official_registry(
+        _reg_doc(["2026-12-08"], [], mutate=lambda d: d["endpoint"].update(
+            {"url_template": "http://example.com/x"})), _KS)
+    check("登錄驗證T5：endpoint 非官方不可追溯網址拒絕", not _u and bool(_e))
+    # T6：JSON 損毀／檔案不存在 → fail-closed（可用集空＋明確錯誤）
+    _fd, _tp = tempfile.mkstemp(suffix=".json")
+    with os.fdopen(_fd, "w", encoding="utf-8") as _f:
+        _f.write("{broken json")
+    _u, _m, _e = da.load_official_registry(_KS, rel=_tp)
+    check("登錄驗證T6：JSON 損毀 fail-closed（可用集空＋解析錯誤訊息）",
+          not _u and any("解析失敗" in x for x in _e))
+    os.unlink(_tp)
+    _u, _m, _e = da.load_official_registry(_KS, rel="/nonexistent/no-such-registry.json")
+    check("登錄驗證T6：檔案不存在 fail-closed", not _u and any("不存在" in x for x in _e))
+    # T7：登錄不含 00682U（母體外代號）→ 維持 candidate
+    def _swap(d):
+        d["symbols"] = {"9999": d["symbols"]["00682U"]}
+    _u, _e = da.validate_official_registry(_reg_doc(["2026-12-08"], []), _KS)
+    _u7, _e7 = da.validate_official_registry(_reg_doc(["2026-12-08"], [], mutate=_swap), _KS)
+    _ver7, _rem7 = da.split_officially_verified(_ev, set((_u7.get("00682U") or {}).get("zero_trade_dates") or []))
+    _g7 = da.untraded_gap_entry("00682U", _rem7, False)
+    check("登錄驗證T7：無 00682U 登錄→全數 remainder 且維持 candidate",
+          "00682U" not in _u7 and _rem7 == _ev and _g7["status"] == "pending_verification"
+          and _g7["verification_status"] == "candidate")
+    # T8：部分日期登錄 → 已核實段 resolved、未核實段 candidate（正確分離）
+    _u8, _e8 = da.validate_official_registry(_reg_doc(["2026-12-08"], []), _KS)
+    _v8 = set((_u8.get("00682U") or {}).get("zero_trade_dates") or [])
+    _ver8, _rem8 = da.split_officially_verified(_ev, _v8)
+    check("登錄驗證T8：部分登錄正確分離（核實段／未核實段）",
+          _ver8 == {"close_null": ["2026-12-08"], "snapshot_absent": []}
+          and _rem8 == {"close_null": [], "snapshot_absent": ["2026-12-09"]})
+    _g8v = da.untraded_gap_entry("00682U", _ver8, False, official={
+        "verified_at": "2026-12-12", "source": "TWSE MI_INDEX type=00",
+        "zero_trade_dates": ["2026-12-08"], "no_close_dust_dates": []})
+    _g8r = da.untraded_gap_entry("00682U", _rem8, False)
+    check("登錄驗證T8：核實段 resolved／未核實段 candidate",
+          _g8v["status"] == "resolved" and _g8r["status"] == "pending_verification")
+    # T9：驗證失敗（重疊）→ 任何日期不得被標 resolved
+    _u9, _e9 = da.validate_official_registry(_reg_doc(["2026-12-08"], ["2026-12-08"]), _KS)
+    _v9 = set((_u9.get("00682U") or {}).get("zero_trade_dates") or []) \
+        | set((_u9.get("00682U") or {}).get("no_close_dust_dates") or [])
+    _ver9, _rem9 = da.split_officially_verified(_ev, _v9)
+    _g9 = da.untraded_gap_entry("00682U", _rem9, False)
+    check("登錄驗證T9：驗證失敗→零日期核實、絕不標 resolved",
+          not _v9 and _ver9 == {"close_null": [], "snapshot_absent": []}
+          and _g9["status"] != "resolved" and _g9["verification_status"] == "candidate")
+    # T10：正常路徑與原本行為相容（登錄→可用集→disposition 鏈）
+    _u10, _e10 = da.validate_official_registry(_reg_doc(["2026-12-08"], ["2026-12-09"]), _KS)
+    _off10 = _u10["00682U"]
+    _ver10, _rem10 = da.split_officially_verified(_ev, set(_off10["zero_trade_dates"]) | set(_off10["no_close_dust_dates"]))
+    _g10 = da.untraded_gap_entry("00682U", _ver10, False, official={
+        "verified_at": "2026-12-12", "source": "TWSE MI_INDEX type=00 逐日核實",
+        "zero_trade_dates": _off10["zero_trade_dates"],
+        "no_close_dust_dates": _off10["no_close_dust_dates"]})
+    check("登錄驗證T10：正常鏈相容（verified/resolved＋證據與第一輪一致）",
+          not _e10 and not any(_rem10.values()) and _g10["status"] == "resolved"
+          and _g10["official_verification"]["zero_trade_dates"] == ["2026-12-08"]
+          and _g10["official_verification"]["no_close_dust_dates"] == ["2026-12-09"]
+          and _g10["evidence"] == _ev)
+
+    # ── 3h. 第三輪語意補強負向測試：close_raw/volume/trades/value/endpoint 嚴格驗證（2026-12-12）──
+    def _rej3(label, doc, needle=None):
+        _u, _e = da.validate_official_registry(doc, _KS)
+        _ok = "00682U" not in _u and bool(_e)
+        if needle:
+            _ok = _ok and any(needle in x for x in _e)
+        check(label, _ok)
+    def _rec_mut(idx, **kw):
+        def _m(d):
+            d["symbols"]["00682U"]["daily_records"][idx].update(kw)
+        return _m
+    def _rec_del(idx, key):
+        def _m(d):
+            d["symbols"]["00682U"]["daily_records"][idx].pop(key, None)
+        return _m
+    def _ep_mut(tmpl):
+        def _m(d):
+            d["endpoint"]["url_template"] = tmpl
+        return _m
+    _Z1, _D1 = ["2026-12-08"], ["2026-12-09"]
+    # close_raw：僅接受官方無收盤標記 '--'（'—' 同義寫法）；空/null/任意文字/數值全拒
+    for _bad, _lbl in (("", "空字串"), (None, "null"), ("N/A", "任意文字"),
+                       ("12.5", "數值字串"), (12.5, "數值")):
+        _rej3(f"第三輪 close_raw 拒絕（{_lbl}）",
+              _reg_doc(_Z1, _D1, mutate=_rec_mut(0, close_raw=_bad)), "close_raw")
+    # ZERO_TRADE_NO_CLOSE：volume==0 且 trades==0
+    _rej3("第三輪 ZERO trades>0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(0, trades=5)), "trades")
+    _rej3("第三輪 ZERO volume>0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(0, volume=10)), "volume")
+    # DUST_TRADE_NO_CLOSE：volume>0 且 trades>0
+    _rej3("第三輪 DUST trades=0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, trades=0)), "trades")
+    _rej3("第三輪 DUST volume=0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume=0)), "volume")
+    # volume/trades 型別：負數/浮點/字串/bool 全拒
+    _rej3("第三輪 volume 負數拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume=-1)), "volume")
+    _rej3("第三輪 volume 浮點拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume=1.5)), "volume")
+    _rej3("第三輪 volume 字串拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume="120")), "volume")
+    _rej3("第三輪 volume bool 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, volume=True)), "volume")
+    _rej3("第三輪 trades 負數拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, trades=-2)), "trades")
+    _rej3("第三輪 trades 浮點拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, trades=0.5)), "trades")
+    _rej3("第三輪 trades 字串拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, trades="3")), "trades")
+    # value：必要欄位＋格式＋合理性（ZERO→0、DUST→>0）
+    _rej3("第三輪 value 缺失拒絕", _reg_doc(_Z1, _D1, mutate=_rec_del(0, "value")), "value")
+    _rej3("第三輪 value 格式錯誤拒絕（abc）", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, value="abc")), "value")
+    _rej3("第三輪 value 空字串拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, value="")), "value")
+    _rej3("第三輪 value 非字串拒絕（數值型）", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, value=1200)), "value")
+    _rej3("第三輪 ZERO value!=0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(0, value="100")), "value")
+    _rej3("第三輪 DUST value=0 拒絕", _reg_doc(_Z1, _D1, mutate=_rec_mut(1, value="0")), "value")
+    # endpoint：嚴格 TWSE MI_INDEX 端點（scheme/host/path＋參數恰 response=json&date={date}&type=00）
+    _EP = "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=00"
+    _rej3("第三輪 endpoint 缺 type=00 拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}")), "endpoint")
+    _rej3("第三輪 endpoint 缺 date={date} 拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date=20251212&type=00")), "endpoint")
+    _rej3("第三輪 endpoint 路徑錯誤拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("https://www.twse.com.tw/exchangeReport/BWIBBU_BK?response=json&date={date}&type=00")), "endpoint")
+    _rej3("第三輪 endpoint 多餘參數拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut(_EP + "&extra=1")), "endpoint")
+    _rej3("第三輪 endpoint 路徑冒充拒絕（MI_INDEX_X）",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("https://www.twse.com.tw/exchangeReport/MI_INDEX_X?response=json&date={date}&type=00")), "endpoint")
+    _rej3("第三輪 endpoint http 拒絕",
+          _reg_doc(_Z1, _D1, mutate=_ep_mut("http://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=00")), "endpoint")
+    # 合法 87 筆原始登錄仍完整通過（29 零成交＋58 塵埃成交）
+    _u87, _m87, _e87 = da.load_official_registry(_KS)
+    check("第三輪 合法87筆仍通過（29＋58）",
+          not _e87 and len(_u87["00682U"]["zero_trade_dates"]) == 29
+          and len(_u87["00682U"]["no_close_dust_dates"]) == 58)
+    # 任一負向拒絕 → 端到端維持 candidate（絕不 resolved）
+    _u9b, _e9b = da.validate_official_registry(
+        _reg_doc(_Z1, _D1, mutate=_rec_mut(0, close_raw="N/A")), _KS)
+    _v9b = set((_u9b.get("00682U") or {}).get("zero_trade_dates") or []) \
+        | set((_u9b.get("00682U") or {}).get("no_close_dust_dates") or [])
+    _ver9b, _rem9b = da.split_officially_verified(_ev, _v9b)
+    _g9b_ok = False
+    if _rem9b["close_null"] or _rem9b["snapshot_absent"]:
+        _g9b = da.untraded_gap_entry("00682U", _rem9b, False)
+        _g9b_ok = _g9b["verification_status"] == "candidate" and _g9b["status"] != "resolved"
+    check("第三輪 拒絕後維持 candidate（絕不 resolved）", not _v9b and _g9b_ok)
+
     # ── 4. coverage.json 實際輸出驗收 ──
     cov_path = os.path.join(ROOT, "data", "coverage.json")
     if os.path.exists(cov_path):
@@ -512,8 +767,10 @@ def run():
         req = {"dataset", "market", "symbol", "field", "gap_type", "verification_status",
                "priority", "source", "status", "retry_count"}
         check("gaps.json: 欄位規格完整", all(req <= set(g) for g in gp["gaps"]))
+        # verified＝官方逐日核實後 disposition resolved（第一階段 2026-12-12 新增，
+        # 僅 UNTRADED 官方核實段與其解釋之 PARTIAL_KLINE 使用；不得用於掩蓋真缺口）
         check("gaps.json: 候選與已確認分離標記",
-              all(g["verification_status"] in ("candidate", "confirmed") for g in gp["gaps"]))
+              all(g["verification_status"] in ("candidate", "confirmed", "verified") for g in gp["gaps"]))
 
 
 def main():
