@@ -17,6 +17,8 @@ daily 班 fetch_data.py 既有欄位一律不動；本模組讀寫時保留全�
   - due = 「今天(台北)還沒有成功的紀錄」且「資料日期落後」——不假設資料日期等於成功日期，
     record succeeded 時的 data_as_of 由本模組直接讀資料檔。
   - last_attempt 已在今天但未成功 → 仍視為 due（嘗試失敗需要重試）。
+  - Phase B1：tw-stock-daily 另以綁定目標日 (outcome_target_date) 的 outcome
+    參與到期判斷（complete→not-due、deferred/partial/failed→due），見 check_due。
 """
 import argparse
 import json
@@ -179,6 +181,21 @@ def _last_workday(market, now=None):
     return d.isoformat()
 
 
+def _valid_iso_date(v):
+    """嚴格驗證 YYYY-MM-DD 日期字串；有效回正規化字串，否則 None。
+
+    Phase B1 綁定使用：outcome_target_date 缺漏／格式錯誤不得誤判 complete，
+    一律視為無有效綁定退回既有日期規則。"""
+    if not isinstance(v, str):
+        return None
+    s = v[:10]
+    try:
+        d = datetime.strptime(s, "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return None
+    return s if d.isoformat() == s else None
+
+
 def check_due(task, state):
     """回傳 (due: bool, 說明)。到期＝資料/成功日期落後最近有效交易日，或週期任務本期未完成。"""
     info = TASKS.get(task)
@@ -200,6 +217,20 @@ def check_due(task, state):
     # ── 每日行情類：資料日期（或 last_success）至少要達到「最近有效交易日」──
     if task in DAILY_TASK_MARKET:
         lw = _last_workday(DAILY_TASK_MARKET[task], _now())
+        # Phase B1：tw-stock-daily 以「綁定目標日」的 outcome 參與到期判斷——
+        # outcome_target_date == 最近應有交易日 (lw) 才有效：
+        #   complete → not-due；deferred / partial / failed → due（到期重跑）。
+        # 舊日期 complete（綁定日 < lw）落既有日期規則，不阻止新交易日執行；
+        # 缺欄位／格式錯誤同樣退回日期規則，不得由 outcome 推定 complete。
+        # 其他每日行情任務語意不變；週末／假日仍由 _last_workday 回退至
+        # 最近有效交易日（lw），上開綁定規則於週末班同樣適用。
+        if task == "tw-stock-daily":
+            _ot = _valid_iso_date(rec.get("outcome_target_date"))
+            _oc = rec.get("outcome")
+            if _ot and _ot == lw and _oc in ("complete", "deferred", "partial", "failed"):
+                if _oc == "complete":
+                    return False, f"交易日完整性 outcome=complete 已綁定目標日 {lw}，不重跑"
+                return True, f"交易日完整性 outcome={_oc} 已綁定目標日 {lw}，未完整到期重跑"
         data_date = None
         if info.get("file") and info["file"].startswith("data/") and not info["file"].endswith("/"):
             data_date = _read_meta_date(info["file"])
@@ -290,16 +321,31 @@ def cmd_record(args):
             if data_as_of:
                 rec["data_as_of"] = data_as_of
             rec.pop("stale_reason", None)
-    # Phase A（交易日完整性可見性）：tw-stock-daily 彙總 fetch-log 頂層
-    # outcome/markets（fetch_data run_daily 寫入）至任務條目，僅附加欄位、
-    # 向下相容——舊 fetch-log 無此二欄時清除（不殘留過期值），check_due 不讀此二欄。
+    # Phase A/B1（交易日完整性＋到期綁定）：tw-stock-daily 彙總 fetch-log 頂層
+    # outcome/target_trade_date/markets（fetch_data run_daily 寫入）至任務條目。
+    # B1 起 check_due 讀 outcome_target_date 綁定參與到期判斷，並維護最小重試
+    # 軌跡：attempts（綁定目標日內累計、跨目標日重置）、last_attempt_at（與
+    # last_attempt 取自同一個 now，單一寫入者不會分歧）、last_attempt_result。
+    # 無有效綁定（舊 fetch-log／日期格式錯誤）→ 清除整組欄位，不殘留過期值。
     if args.task == "tw-stock-daily":
         _outcome = doc.get("outcome")
+        _target = _valid_iso_date(doc.get("target_trade_date"))
         _markets = doc.get("markets")
-        if isinstance(_outcome, str) and _outcome:
+        if isinstance(_outcome, str) and _outcome and _target:
+            _prev_target = rec.get("outcome_target_date")
+            try:
+                _prev_attempts = int(rec.get("attempts") or 0)
+            except (TypeError, ValueError):
+                _prev_attempts = 0
             rec["outcome"] = _outcome
+            rec["outcome_target_date"] = _target
+            rec["attempts"] = (_prev_attempts + 1 if _prev_target == _target else 1)
+            rec["last_attempt_at"] = now
+            rec["last_attempt_result"] = _outcome
         else:
-            rec.pop("outcome", None)
+            for _k in ("outcome", "outcome_target_date", "attempts",
+                       "last_attempt_at", "last_attempt_result"):
+                rec.pop(_k, None)
         if isinstance(_markets, dict) and _markets:
             rec["markets"] = _markets
         else:
