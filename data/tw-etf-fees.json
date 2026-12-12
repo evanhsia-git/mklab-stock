@@ -2,7 +2,7 @@
  "schema_version": 1,
  "market": "TW",
  "currency": "TWD",
- "updated_at": "2026-12-05",
+ "updated_at": "2026-12-12",
  "authority": "本檔為台灣 ETF 費率唯一權威來源（Single Source of Truth）；契約費率/當期有效費率/驗證狀態逐項管理",
  "migration": {
   "date": "2026-12-05",
@@ -12,7 +12,7 @@
    "stocks.json（MoneyDJ 參考值，標 unverified）"
   ],
   "universe": "stocks.json is_etf",
-  "count": 370
+  "count": 373
  },
  "funds": {
   "00400A": {
@@ -913,6 +913,122 @@
     "management_fee_pct": 0.99,
     "custody_fee_pct": 0.15,
     "total_fee_pct": 1.14,
+    "computed_by": "etf_fee_rules.compute_fee_fields",
+    "notes": "fixed 契約費率即當期有效費率（不依賴 AUM）"
+   },
+   "fee_verified": true,
+   "legacy": {
+    "stocks_fee": {
+     "management_fee": null,
+     "custody_fee": null,
+     "total_fee": null
+    }
+   }
+  },
+  "00421A": {
+   "name": "主動摩根日本鑫收",
+   "issuer": "摩根證券投資信託股份有限公司",
+   "management_fee": {
+    "method": "fixed",
+    "rate_pct": 0.6,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.6
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
+    "source_date": null,
+    "verified_at": "2026-12-12",
+    "notes": "摩根投信官方 DM（jp-eu-00421A-00422A-dm）第 4 頁產品小檔案表：經理費 0.6%、保管費 0.12%（單一費率，無級距表）。該 PDF 文字層 CID 字型缺字（數字呈 �），300dpi PyMuPDF 渲染＋Tesseract OCR（chi_tra+eng）獨立複核，與視覺判讀一致；上市日 2026-12-09。"
+   },
+   "custody_fee": {
+    "method": "fixed",
+    "rate_pct": 0.12,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.12
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
+    "source_date": null,
+    "verified_at": "2026-12-12",
+    "notes": "摩根投信官方 DM（jp-eu-00421A-00422A-dm）第 4 頁產品小檔案表：經理費 0.6%、保管費 0.12%（單一費率，無級距表）。該 PDF 文字層 CID 字型缺字（數字呈 �），300dpi PyMuPDF 渲染＋Tesseract OCR（chi_tra+eng）獨立複核，與視覺判讀一致；上市日 2026-12-09。"
+   },
+   "aum": {
+    "net_assets_100m": 4,
+    "as_of": "2026-12-12",
+    "source": "etf-meta.json（投資篩選器）"
+   },
+   "effective_fee": {
+    "as_of": "2026-12-12",
+    "aum_100m": 4,
+    "management_fee_pct": 0.6,
+    "custody_fee_pct": 0.12,
+    "total_fee_pct": 0.72,
+    "computed_by": "etf_fee_rules.compute_fee_fields",
+    "notes": "fixed 契約費率即當期有效費率（不依賴 AUM）"
+   },
+   "fee_verified": true,
+   "legacy": {
+    "stocks_fee": {
+     "management_fee": null,
+     "custody_fee": null,
+     "total_fee": null
+    }
+   }
+  },
+  "00422A": {
+   "name": "主動摩根歐洲鑫收",
+   "issuer": "摩根證券投資信託股份有限公司",
+   "management_fee": {
+    "method": "fixed",
+    "rate_pct": 0.6,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.6
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
+    "source_date": null,
+    "verified_at": "2026-12-12",
+    "notes": "摩根投信官方 DM（jp-eu-00421A-00422A-dm）第 4 頁產品小檔案表：經理費 0.6%、保管費 0.12%（單一費率，無級距表）。該 PDF 文字層 CID 字型缺字（數字呈 �），300dpi PyMuPDF 渲染＋Tesseract OCR（chi_tra+eng）獨立複核，與視覺判讀一致；上市日 2026-12-09。"
+   },
+   "custody_fee": {
+    "method": "fixed",
+    "rate_pct": 0.12,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.12
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
+    "source_date": null,
+    "verified_at": "2026-12-12",
+    "notes": "摩根投信官方 DM（jp-eu-00421A-00422A-dm）第 4 頁產品小檔案表：經理費 0.6%、保管費 0.12%（單一費率，無級距表）。該 PDF 文字層 CID 字型缺字（數字呈 �），300dpi PyMuPDF 渲染＋Tesseract OCR（chi_tra+eng）獨立複核，與視覺判讀一致；上市日 2026-12-09。"
+   },
+   "aum": {
+    "net_assets_100m": 3,
+    "as_of": "2026-12-12",
+    "source": "etf-meta.json（投資篩選器）"
+   },
+   "effective_fee": {
+    "as_of": "2026-12-12",
+    "aum_100m": 3,
+    "management_fee_pct": 0.6,
+    "custody_fee_pct": 0.12,
+    "total_fee_pct": 0.72,
     "computed_by": "etf_fee_rules.compute_fee_fields",
     "notes": "fixed 契約費率即當期有效費率（不依賴 AUM）"
    },
@@ -15600,6 +15716,69 @@
      "management_fee": 0.8,
      "custody_fee": 0.03,
      "total_fee": 0.83
+    }
+   }
+  },
+  "009830": {
+   "name": "中信金屬及礦業",
+   "issuer": "中國信託證券投資信託股份有限公司",
+   "management_fee": {
+    "method": "fixed",
+    "rate_pct": 0.65,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.65
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.ctbcinvestments.com.tw/Etf/00724888/Info",
+    "source_date": null,
+    "verified_at": "2026-12-12",
+    "notes": "中信投信官方 009830 ETF 商品頁：經理費(年) 0.65%（單一固定費率）"
+   },
+   "custody_fee": {
+    "method": "aum_threshold",
+    "rate_pct": null,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": 100,
+      "rate_pct": 0.15
+     },
+     {
+      "min_aum_100m": 100,
+      "max_aum_100m": null,
+      "rate_pct": 0.12
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.ctbcinvestments.com.tw/Etf/00724888/Info",
+    "source_date": null,
+    "verified_at": "2026-12-12",
+    "notes": "中信投信官方 009830 ETF 商品頁：保管費(年) 新臺幣 100 億元(含)以下時：0.15%；逾新臺幣 100 億元(不含)時：0.12%（總規模門檻單一適用費率）"
+   },
+   "aum": {
+    "net_assets_100m": 6,
+    "as_of": "2026-12-10",
+    "source": "TWSE ETF e添富投資篩選器 ajaxProductsResult（009830 資產規模 6 億元）"
+   },
+   "effective_fee": {
+    "as_of": "2026-12-12",
+    "aum_100m": 6,
+    "management_fee_pct": 0.65,
+    "custody_fee_pct": 0.15,
+    "total_fee_pct": 0.8,
+    "computed_by": "etf_fee_rules.compute_fee_fields",
+    "notes": "依 aum_100m 與契約級距套算（經理費固定 0.65%；保管費於 100 億元以下門檻取 0.15%）"
+   },
+   "fee_verified": true,
+   "legacy": {
+    "stocks_fee": {
+     "management_fee": null,
+     "custody_fee": null,
+     "total_fee": null
     }
    }
   },
