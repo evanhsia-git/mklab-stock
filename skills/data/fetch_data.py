@@ -1556,7 +1556,7 @@ def _parse_twse_mi_index_ind(raw, as_of):
         if sign not in ("+", "-") or close is None or points is None:
             LOG.warn(f"TWSE MI_INDEX type=IND {as_of} {name} 收盤/漲跌解析失敗：close={row[ix['收盤指數']]!r} sign={sign!r} points={row[ix['漲跌點數']]!r}")
             continue
-        signed_points = points if sign == "+" else -points
+        signed_points = 0.0 if sign == "X" else (points if sign == "+" else -points)
         prev_close = close - signed_points
         if (not _valid_sector_close(close) or not _valid_sector_close(prev_close)
                 or abs(signed_points / prev_close * 100) > 25):
@@ -1578,7 +1578,7 @@ def _parse_twse_taiex_close(raw, as_of):
         return None
 
     def _api_date(value):
-        digits = re.sub(r"\\D", "", str(value or ""))
+        digits = re.sub(r"\D", "", str(value or ""))
         if len(digits) == 8:
             year, month, day = int(digits[:4]), int(digits[4:6]), int(digits[6:8])
         elif len(digits) == 7:
@@ -1597,7 +1597,8 @@ def _parse_twse_taiex_close(raw, as_of):
 
     table = next((t for t in raw.get("tables", [])
                   if isinstance(t, dict)
-                  and str(t.get("title") or "").endswith(TWSE_MI_INDEX_IND_TITLE)), None)
+                  and "價格指數" in str(t.get("title") or "")
+                  and "報酬指數" not in str(t.get("title") or "")), None)
     if not table:
         LOG.warn(f"TWSE MI_INDEX {as_of} 找不到官方價格指數表")
         return None
@@ -1619,7 +1620,8 @@ def _parse_twse_taiex_close(raw, as_of):
     close = _mi_num(row[ix["收盤指數"]])
     points = _mi_num(row[ix["漲跌點數"]])
     sign = re.sub(r"<[^>]*>", "", str(row[ix["漲跌(+/-)"]])).strip()
-    if close is None or points is None or sign not in ("+", "-"):
+    if (close is None or points is None or sign not in ("+", "-", "X")
+            or not math.isfinite(close) or not math.isfinite(points)):
         LOG.warn(f"TWSE MI_INDEX {as_of} TAIEX 數值解析失敗")
         return None
     signed_points = points if sign == "+" else -points
