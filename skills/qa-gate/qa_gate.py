@@ -1290,6 +1290,31 @@ def _sec_json_schema(stocks_path, ind_path, rows):
             c.error(f"讀取失敗: {e}", "", dataset_path)
         add(c)
 
+    # Phase 3B：US SEC EDGAR 財報資料契約；正式資料或 Schema 缺失／異常一律 ERROR。
+    _sec_us_edgar_schema()
+
+
+def _sec_us_edgar_schema(dataset_path=None, schema_path=None):
+    """US EDGAR 正式資料 Schema；可注入測試路徑，但正式掃描固定使用 data/us。"""
+    dataset_path = dataset_path or os.path.join(ROOT, "data", "us", "us-edgar.json")
+    schema_path = schema_path or os.path.join(ROOT, "data", "schema", "us-edgar.schema.json")
+    c = Check("JSON", "us-edgar.json Schema")
+    try:
+        doc = _read_json(dataset_path)
+        errs = _validate_json_schema(doc, schema_path)
+        if errs:
+            c.error(
+                f"契約違反 {len(errs)} 項: " + "; ".join(errs[:10]),
+                "修正 US EDGAR 資料結構/型別；不得放寬契約或補造財報值",
+                dataset_path,
+            )
+        else:
+            count = len(doc.get("stocks", [])) if isinstance(doc, dict) else 0
+            c.ok(f"{count} 檔資料，Schema 0 違反")
+    except Exception as e:
+        c.error(f"讀取失敗: {e}", "確認正式資料檔存在且為有效 JSON", dataset_path)
+    add(c)
+
 
 def _load_sources():
     """一次讀取所有 HTML／CSS／JS 原文（後續各檢查共用，不重複 IO）。"""
