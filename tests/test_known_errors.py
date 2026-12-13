@@ -664,6 +664,20 @@ with tempfile.TemporaryDirectory() as _legacy_digest_tmp:
               and _legacy_saved.get("finalized") is False
               and _legacy_saved.get("verification") == "legacy-preserved-unverified",
               str(_legacy_saved))
+with tempfile.TemporaryDirectory() as _cross_date_digest_tmp:
+    with _mock_digest.patch.object(_bd, "DIGEST_DIR", _cross_date_digest_tmp):
+        with open(os.path.join(_cross_date_digest_tmp, "20261211.json"), "w", encoding="utf-8") as _f:
+            json.dump({"date": "2026-12-11", "market": {
+                "name": "加權股價指數 (TAIEX)", "close": 28000.0, "chg_pct": 0.5,
+                "as_of": "2026-12-10",
+            }}, _f)
+        _bd.save_digest({"date": "2026-12-11", "generated_at": "2026-12-13T00:00:00+00:00",
+                         "market": None, "top_gainers": [], "top_losers": [],
+                         "top_score": [], "industry_top": [], "industry_bottom": []})
+        with open(os.path.join(_cross_date_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
+            _cross_date_saved = json.load(_f)
+        check("Digest P0：不同日期的既有 market 不得跨日補入",
+              _cross_date_saved.get("market") is None, str(_cross_date_saved.get("market")))
 _e1 = _bd.effective_fundamentals({'eps': 22.08, 'eps_off': 98.66, 'roe': 31.7, 'roe_off': 39.77})
 _e2 = _bd.effective_fundamentals({'eps': 3.0, 'eps_off': None, 'roe': 10.0, 'roe_off': None})
 check("EPS 口徑：後端評分與前端同口徑（有官方年化→用年化；無→None；ROE 有官方→用官方）",
