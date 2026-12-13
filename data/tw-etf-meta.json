@@ -3,11 +3,11 @@
  "doc_type": "meta",
  "market": "TW",
  "currency": "TWD",
- "updated_at": "2026-12-12",
+ "updated_at": "2026-12-13",
  "authority": "台灣 ETF 靜態主資料（B 方案）；費率權威來源＝tw-etf-fees.json，FEE_RULES 僅 fallback",
  "meta": {
   "count": 373,
-  "migration_date": "2026-12-12",
+  "migration_date": "2026-12-13",
   "sources": [
    "etf-meta.json",
    "tw-etf-fees.json",
@@ -160,7 +160,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 41,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1323,7 +1323,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1413,7 +1413,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1460,29 +1460,41 @@
     "official_url_type": "exchange_product"
    },
    "management_fee": {
-    "method": "unknown",
-    "rate_pct": null,
-    "tiers": [],
-    "verification_status": "unknown",
-    "source_url": null,
+    "method": "fixed",
+    "rate_pct": 0.6,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.6
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
     "source_date": null,
-    "verified_at": null,
-    "notes": null
+    "verified_at": "2026-12-12",
+    "notes": "摩根投信官方 DM（jp-eu-00421A-00422A-dm）第 4 頁產品小檔案表：經理費 0.6%、保管費 0.12%（單一費率，無級距表）。該 PDF 文字層 CID 字型缺字（數字呈 �），300dpi PyMuPDF 渲染＋Tesseract OCR（chi_tra+eng）獨立複核，與視覺判讀一致；上市日 2026-12-09。"
    },
    "custody_fee": {
-    "method": "unknown",
-    "rate_pct": null,
-    "tiers": [],
-    "verification_status": "unknown",
-    "source_url": null,
+    "method": "fixed",
+    "rate_pct": 0.12,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.12
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
     "source_date": null,
-    "verified_at": null,
-    "notes": null
+    "verified_at": "2026-12-12",
+    "notes": "摩根投信官方 DM（jp-eu-00421A-00422A-dm）第 4 頁產品小檔案表：經理費 0.6%、保管費 0.12%（單一費率，無級距表）。該 PDF 文字層 CID 字型缺字（數字呈 �），300dpi PyMuPDF 渲染＋Tesseract OCR（chi_tra+eng）獨立複核，與視覺判讀一致；上市日 2026-12-09。"
    },
-   "fee_verified": false,
+   "fee_verified": true,
    "aum": {
     "net_assets_100m": 4,
-    "as_of": null,
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1524,29 +1536,41 @@
     "official_url_type": "exchange_product"
    },
    "management_fee": {
-    "method": "unknown",
-    "rate_pct": null,
-    "tiers": [],
-    "verification_status": "unknown",
-    "source_url": null,
+    "method": "fixed",
+    "rate_pct": 0.6,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.6
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
     "source_date": null,
-    "verified_at": null,
-    "notes": null
+    "verified_at": "2026-12-12",
+    "notes": "摩根投信官方 DM（jp-eu-00421A-00422A-dm）第 4 頁產品小檔案表：經理費 0.6%、保管費 0.12%（單一費率，無級距表）。該 PDF 文字層 CID 字型缺字（數字呈 �），300dpi PyMuPDF 渲染＋Tesseract OCR（chi_tra+eng）獨立複核，與視覺判讀一致；上市日 2026-12-09。"
    },
    "custody_fee": {
-    "method": "unknown",
-    "rate_pct": null,
-    "tiers": [],
-    "verification_status": "unknown",
-    "source_url": null,
+    "method": "fixed",
+    "rate_pct": 0.12,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.12
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
     "source_date": null,
-    "verified_at": null,
-    "notes": null
+    "verified_at": "2026-12-12",
+    "notes": "摩根投信官方 DM（jp-eu-00421A-00422A-dm）第 4 頁產品小檔案表：經理費 0.6%、保管費 0.12%（單一費率，無級距表）。該 PDF 文字層 CID 字型缺字（數字呈 �），300dpi PyMuPDF 渲染＋Tesseract OCR（chi_tra+eng）獨立複核，與視覺判讀一致；上市日 2026-12-09。"
    },
-   "fee_verified": false,
+   "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": null,
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1647,7 +1671,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 23079,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2021,7 +2045,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 7093,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2374,7 +2398,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -3087,7 +3111,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 139,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -3670,7 +3694,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 13,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -6204,7 +6228,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -6968,7 +6992,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 10,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -8078,7 +8102,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 995,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -9418,7 +9442,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 88,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -10659,7 +10683,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 11,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -14085,7 +14109,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5627,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -16498,7 +16522,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5560,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -20641,7 +20665,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 9,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -21591,7 +21615,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 7,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -22871,7 +22895,7 @@
    "fee_verified": false,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -22912,29 +22936,46 @@
     "official_url_type": "exchange_product"
    },
    "management_fee": {
-    "method": "unknown",
-    "rate_pct": null,
-    "tiers": [],
-    "verification_status": "unknown",
-    "source_url": null,
+    "method": "fixed",
+    "rate_pct": 0.65,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.65
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.ctbcinvestments.com.tw/Etf/00724888/Info",
     "source_date": null,
-    "verified_at": null,
-    "notes": null
+    "verified_at": "2026-12-12",
+    "notes": "中信投信官方 009830 ETF 商品頁：經理費(年) 0.65%（單一固定費率）"
    },
    "custody_fee": {
-    "method": "unknown",
+    "method": "aum_threshold",
     "rate_pct": null,
-    "tiers": [],
-    "verification_status": "unknown",
-    "source_url": null,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": 100,
+      "rate_pct": 0.15
+     },
+     {
+      "min_aum_100m": 100,
+      "max_aum_100m": null,
+      "rate_pct": 0.12
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.ctbcinvestments.com.tw/Etf/00724888/Info",
     "source_date": null,
-    "verified_at": null,
-    "notes": null
+    "verified_at": "2026-12-12",
+    "notes": "中信投信官方 009830 ETF 商品頁：保管費(年) 新臺幣 100 億元(含)以下時：0.15%；逾新臺幣 100 億元(不含)時：0.12%（總規模門檻單一適用費率）"
    },
-   "fee_verified": false,
+   "fee_verified": true,
    "aum": {
     "net_assets_100m": 6,
-    "as_of": null,
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -23157,7 +23198,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -23255,7 +23296,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 6,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -23353,7 +23394,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-12",
+    "as_of": "2026-12-13",
     "source": "etf-meta.json"
    },
    "distribution": {
