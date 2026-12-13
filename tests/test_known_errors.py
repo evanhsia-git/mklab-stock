@@ -211,6 +211,13 @@ def _seed_qa_core(seed):
 wf = _rtext('.github/workflows/daily-update.yml')
 jobs_if = [x for x in re.findall(r"if: (.*)", wf) if 'github.event.schedule' in x]
 check("P1-2 手動執行條件涵蓋 workflow_dispatch", all("workflow_dispatch" in x for x in jobs_if), f"{len(jobs_if)} 個含 schedule 條件的 job")
+check("Digest P1：tw-stock 等待 global-market 完成，且只允許明確獨立模式略過",
+      "needs: [global-market]" in wf and "needs.global-market.result == 'success'" in wf
+      and "inputs.group != 'all'" in wf and "30 10 * * 6,0" in wf,
+      "tw-stock/global-market 依賴或獨立模式例外不完整")
+check("Digest P1：Digest 重建後才啟用來源 provenance QA",
+      'echo "DIGEST_REBUILT=true" >> "$GITHUB_ENV"' in wf
+      and "--gate --digest-provenance" in wf)
 qa = _rtext('.github/workflows/qa-gate.yml')
 check("P1-1 QA 觸發涵蓋 assets/js 與 assets/css", "assets/js/**" in qa and "assets/css/**" in qa)
 
@@ -636,6 +643,22 @@ check("Digest P0：未 finalized 的 yfinance TAIEX 不進正式摘要",
       }, "2026-12-11") is None)
 check("Digest P0：同日 TWSE finalized TAIEX 可進正式摘要",
       bool(_bd._market_summary_from_twii(_taiex_official, "2026-12-11")))
+with tempfile.TemporaryDirectory() as _prov_tmp:
+    _indices_path = os.path.join(_prov_tmp, "indices.json")
+    _indices_doc = {"meta": {"as_of": "2026-12-11"}, "indices": [
+        dict(_taiex_official, yf="^TWII")
+    ]}
+    with open(_indices_path, "w", encoding="utf-8") as _f:
+        json.dump(_indices_doc, _f, ensure_ascii=False)
+    _prov = _bd._source_provenance(_indices_path, _indices_doc)
+    import hashlib as _hashlib_digest
+    with open(_indices_path, "rb") as _f:
+        _raw_indices = _f.read()
+    check("Digest P1：provenance 記錄實際 indices.json SHA256 與 TAIEX 定稿欄位",
+          _prov.get("indices_sha256") == _hashlib_digest.sha256(_raw_indices).hexdigest()
+          and _prov.get("taiex_as_of") == "2026-12-11"
+          and _prov.get("taiex_source") == "TWSE MI_INDEX"
+          and _prov.get("taiex_finalized") is True, str(_prov))
 import unittest.mock as _mock_digest
 with tempfile.TemporaryDirectory() as _digest_tmp:
     with _mock_digest.patch.object(_bd, "DIGEST_DIR", _digest_tmp):
