@@ -287,14 +287,25 @@ def plan_recovery(paths):
 
 
 def _atomic_write(target: Path, data: bytes):
-    """同目錄暫存檔寫入後 os.replace：要嘛舊檔、要嘛新檔，不會留下半寫入的檔案。"""
-    tmp = target.with_name(target.name + ".qa-recover.tmp")
+    """同目錄唯一暫存檔寫入後 os.replace：要嘛舊檔、要嘛新檔，不會留下半寫入的檔案。
+
+    暫存檔以 tempfile.mkstemp() 在 target.parent 建立（O_EXCL 唯一命名），
+    不使用可預測的固定名稱——避免預先植入同名 symlink 時 write 跟隨它寫到 ROOT 外。
+    例外時清理暫存檔；成功後暫存檔即被原子替換為正式目標，不殘留。
+    """
+    fd, tmp_name = tempfile.mkstemp(dir=str(target.parent),
+                                    prefix=target.name + ".", suffix=".qa-recover.tmp")
+    tmp = Path(tmp_name)
     try:
-        tmp.write_bytes(data)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
         os.replace(tmp, target)
     finally:
-        if tmp.exists():
-            tmp.unlink()
+        try:
+            if tmp.is_symlink() or tmp.exists():
+                tmp.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def apply_recovery(restores):
@@ -501,11 +512,26 @@ def scan_prices_ohlc(root):
 # ------------------------------------------------------------
 # 受控匯入探針（P0-1）
 # ------------------------------------------------------------
-# 子進程執行被測模組的頂層程式碼，audit hook 阻擋任何寫檔／網路／子進程。
+# 子進程執行被測模組的頂層程式碼，audit hook 阻擋寫檔／檔案系統變更／網路／程序建立。
 # 必須用子進程：sys.addaudithook 不可卸除，若在主進程安裝會污染整個 QA 執行。
 # 任一環節失敗（逾時、進程非零退出、輸出不可解析）一律回傳失敗，絕不假 PASS。
+# 範圍說明（誠實揭露）：audit hook 是縱深防禦，不是完整安全沙箱——
+# ctypes 直接 syscall、C 擴充模組私有路徑、或不觸發 listed audit events 的操作
+# 無法保證全數攔截；它攔截的是 CPython 路徑上常見的 mutating 操作與程序建立，
+# 並以「失敗即判 ERROR」確保不確定時不假 PASS。正常模組讀檔不受影響
+# （open 僅阻擋含 w/a/x/+ 的模式；探針以 -B 執行避免寫入 .pyc）。
 _IMPORT_PROBE_CODE = r'''
 import importlib.util, json, sys, traceback
+
+_BLOCKED_FS = frozenset((
+    "os.remove", "os.unlink", "os.rename", "os.mkdir", "os.rmdir",
+    "os.chmod", "os.chown", "os.lchmod", "os.link", "os.symlink",
+    "os.truncate", "os.mknod", "os.utime",
+))
+_BLOCKED_PROCESS = frozenset((
+    "subprocess.Popen", "os.system", "os.exec", "os.spawn", "os.posix_spawn",
+    "os.fork", "os.forkpty", "pty.spawn",
+))
 
 def _hook(event, args):
     if event == "open":
@@ -514,8 +540,9 @@ def _hook(event, args):
             raise PermissionError("BLOCKED_WRITE: " + str(args[0]))
     elif event.startswith("socket."):
         raise PermissionError("BLOCKED_NETWORK: " + event)
-    elif event in ("subprocess.Popen", "os.system", "os.exec", "os.spawn",
-                   "os.posix_spawn", "pty.spawn"):
+    elif event in _BLOCKED_FS:
+        raise PermissionError("BLOCKED_FS: " + event)
+    elif event in _BLOCKED_PROCESS or event.startswith("os.exec") or event.startswith("os.spawn"):
         raise PermissionError("BLOCKED_PROCESS: " + event)
 
 sys.addaudithook(_hook)

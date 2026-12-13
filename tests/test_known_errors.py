@@ -2476,4 +2476,105 @@ finally:
     _qg.checks[:] = _saved_checks3
     _qg.executed_names.clear(); _qg.executed_names.update(_saved_names3)
 
+# ── 第三輪最終安全補強（2026-12-13 PR #123 最終審查）──
+# P0：_atomic_write 不得使用可預測固定暫存檔名（預植 symlink 劫持）
+_aw = getattr(_qg, "_atomic_write", None)
+check("P0-FINAL: _atomic_write 存在（recovery 原子寫入入口）", _aw is not None, "缺少 _atomic_write")
+if _aw is not None:
+    with tempfile.TemporaryDirectory() as _td5:
+        _datadir = _Path(_td5) / "data"
+        _datadir.mkdir()
+        _target5 = _datadir / "x.json"
+        _target5.write_text('{"meta": {"date": "2026-01-01"}}', encoding="utf-8")
+        _outside5 = _Path(_td5) / "outside_secret.txt"
+        _outside5.write_text("SECRET-ORIGINAL", encoding="utf-8")
+        # 預植攻擊者 symlink：舊固定暫存檔名 → ROOT 外檔案
+        _plant5 = _datadir / "x.json.qa-recover.tmp"
+        _plant5.symlink_to(_outside5)
+        _aw(_target5, b'{"meta": {"date": "2026-03-01"}}')
+        _residue5 = sorted(p.name for p in _datadir.iterdir())
+        check("P0-FINAL: 預植同名 symlink 時 ROOT 外檔案不變、正式目標正確更新、無暫存殘留",
+              _outside5.read_text(encoding="utf-8") == "SECRET-ORIGINAL"
+              and _target5.read_text(encoding="utf-8") == '{"meta": {"date": "2026-03-01"}}'
+              and _plant5.is_symlink()
+              and _residue5 == ["x.json", "x.json.qa-recover.tmp"],
+              f"outside={_outside5.read_text(encoding='utf-8')!r} residue={_residue5}")
+        # 例外路徑：寫入失敗時暫存檔必須清理且正式目標不變
+        _raised5 = False
+        try:
+            _aw(_target5, "not-bytes")  # type: ignore[arg-type]
+        except TypeError:
+            _raised5 = True
+        _residue5b = sorted(p.name for p in _datadir.iterdir())
+        check("P0-FINAL: 寫入例外時暫存檔清理且正式目標不變",
+              _raised5
+              and _target5.read_text(encoding="utf-8") == '{"meta": {"date": "2026-03-01"}}'
+              and _residue5b == ["x.json", "x.json.qa-recover.tmp"],
+              f"raised={_raised5} residue={_residue5b}")
+
+# P1：受控匯入探針補強（os.remove/rename/mkdir/rmdir/chmod/symlink/link/fork）
+if _ctrl is not None:
+    _p1_cases = [
+        ("os.remove", "import os; os.remove(%r)\n", "sentinel.txt", "gone"),
+        ("os.unlink", "import os; os.unlink(%r)\n", "sentinel.txt", "gone"),
+        ("os.rename", "import os; os.rename(%r, %r)\n", "sentinel.txt", "moved"),
+        ("os.mkdir", "import os; os.mkdir(%r)\n", "newdir", "exists"),
+        ("os.rmdir", "import os; os.rmdir(%r)\n", "emptydir", "gone"),
+        ("os.chmod", "import os; os.chmod(%r, 0o777)\n", "sentinel.txt", "mode"),
+        ("os.symlink", "import os; os.symlink(%r, %r)\n", "sentinel.txt", "linkdst"),
+        ("os.link", "import os; os.link(%r, %r)\n", "sentinel.txt", "harddst"),
+    ]
+    for _op_name, _op_src, _victim_name, _mode5 in _p1_cases:
+        with tempfile.TemporaryDirectory() as _td6:
+            _sent6 = os.path.join(_td6, "sentinel.txt")
+            with open(_sent6, "w", encoding="utf-8") as _f:
+                _f.write("keepme")
+            os.chmod(_sent6, 0o644)
+            _emptydir6 = os.path.join(_td6, "emptydir")
+            os.mkdir(_emptydir6)
+            _src6 = _op_src % ((_sent6, os.path.join(_td6, "moved")) if _op_name == "os.rename"
+                               else (_sent6, os.path.join(_td6, "linkdst")) if _op_name == "os.symlink"
+                               else (_sent6, os.path.join(_td6, "harddst")) if _op_name == "os.link"
+                               else (_emptydir6,) if _op_name == "os.rmdir"
+                               else (os.path.join(_td6, "newdir"),) if _op_name == "os.mkdir"
+                               else (_sent6,))
+            _mod6 = os.path.join(_td6, "bad_op.py")
+            with open(_mod6, "w", encoding="utf-8") as _f:
+                _f.write(_src6)
+            _ok6, _detail6 = _ctrl(_mod6)
+            if _mode5 == "gone":
+                _effect_ok6 = os.path.exists(_sent6 if _victim_name == "sentinel.txt" else _emptydir6)
+            elif _mode5 == "moved":
+                _effect_ok6 = os.path.exists(_sent6) and not os.path.exists(os.path.join(_td6, "moved"))
+            elif _mode5 == "exists":
+                _effect_ok6 = not os.path.exists(os.path.join(_td6, "newdir"))
+            elif _mode5 == "mode":
+                import stat as _stat6
+                _effect_ok6 = (_stat6.S_IMODE(os.stat(_sent6).st_mode) & 0o777) == 0o644
+            elif _mode5 == "linkdst":
+                _effect_ok6 = not os.path.lexists(os.path.join(_td6, "linkdst"))
+            else:  # harddst
+                _effect_ok6 = not os.path.exists(os.path.join(_td6, "harddst"))
+            check(f"P1-FINAL: 探針阻擋 {_op_name} 且無實際副作用",
+                  not _ok6 and "BLOCKED" in _detail6 and _effect_ok6,
+                  f"ok={_ok6} detail={_detail6[:120]!r} effect_ok={_effect_ok6}")
+    # os.fork：fork 前應被阻擋（不得真的建立子進程）
+    with tempfile.TemporaryDirectory() as _td7:
+        _mod7 = os.path.join(_td7, "bad_fork.py")
+        with open(_mod7, "w", encoding="utf-8") as _f:
+            _f.write("import os; os.fork()\n")
+        _ok7, _detail7 = _ctrl(_mod7)
+        check("P1-FINAL: 探針阻擋 os.fork 程序建立操作",
+              not _ok7 and "BLOCKED" in _detail7, f"ok={_ok7} detail={_detail7[:120]!r}")
+    # 正向對照：正常讀檔匯入不應被誤擋
+    with tempfile.TemporaryDirectory() as _td8:
+        _data8 = os.path.join(_td8, "data.txt")
+        with open(_data8, "w", encoding="utf-8") as _f:
+            _f.write("hello")
+        _mod8 = os.path.join(_td8, "good_read.py")
+        with open(_mod8, "w", encoding="utf-8") as _f:
+            _f.write("VAL = open(%r, encoding='utf-8').read()\n" % _data8)
+        _ok8, _detail8 = _ctrl(_mod8)
+        check("P1-FINAL: 正常模組讀檔匯入不被誤擋", _ok8, _detail8[:160])
+
 sys.exit(H.report())
