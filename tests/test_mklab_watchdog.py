@@ -51,9 +51,33 @@ def healthy_src():
 
 TODAY = dt.date(2026, 12, 6)
 
+# TWSE 官方 2026 休市日（holidaySchedule 端點實查 2026-12-13，含週末假日列；
+# 交易日標記者如「國曆新年開始交易日」不列入）。測試固定此集合避免連網依賴。
+OFFICIAL_2026_HOLIDAYS = {
+    dt.date(2026, 1, 1), dt.date(2026, 2, 12), dt.date(2026, 2, 13),
+    dt.date(2026, 2, 15), dt.date(2026, 2, 16), dt.date(2026, 2, 17),
+    dt.date(2026, 2, 18), dt.date(2026, 2, 19), dt.date(2026, 2, 20),
+    dt.date(2026, 2, 27), dt.date(2026, 2, 28), dt.date(2026, 4, 3),
+    dt.date(2026, 4, 4), dt.date(2026, 4, 6), dt.date(2026, 5, 1),
+    dt.date(2026, 6, 19), dt.date(2026, 9, 25), dt.date(2026, 9, 28),
+    dt.date(2026, 10, 9), dt.date(2026, 10, 10), dt.date(2026, 10, 25),
+    dt.date(2026, 10, 26), dt.date(2026, 12, 25),
+}
+FULL_2026 = (set(OFFICIAL_2026_HOLIDAYS), dt.date(2026, 1, 1), dt.date(2026, 12, 31))
+
 
 class ParityTests(unittest.TestCase):
     """與原 check.py analyse() 逐項對照——同輸入必同輸出（回歸保證核心）。"""
+
+    def setUp(self):
+        # 固定 TWSE 官方 2026 休市集（離線確定性）：patch 取數函式並清快取，
+        # 避免各測案例結果依賴當下連網/專案日曆檔狀態。
+        g._HOLIDAY_CACHE.clear()
+        p = mock.patch.object(g, "fetch_twse_holidays",
+                              return_value=set(OFFICIAL_2026_HOLIDAYS))
+        p.start()
+        self.addCleanup(p.stop)
+        self.addCleanup(g._HOLIDAY_CACHE.clear)
 
     def _parity(self, doc, src=None, today=TODAY):
         l1, e1, m1, f1, s1 = orig.analyse(json.loads(json.dumps(doc)), src, today)
@@ -128,7 +152,13 @@ class ParityTests(unittest.TestCase):
         self._parity(base_doc(), src)
 
     def test_12_stale_over_5_days_parity(self):
-        self._parity(base_doc(as_of="2026-11-29"), healthy_src())  # 落後 7 日曆日 > 5
+        # 步驟三語意變更：stale 改為「扣除週末與休市後工作日 > 3」判定，不再與舊
+        # 日曆日 parity 對照——改直接驗證新語意（as_of 11-29→12-06 工作日 5，stale）。
+        lines, errs, mon, mf, stale = g.analyse(
+            base_doc(as_of="2026-11-29"), healthy_src(), TODAY,
+            holidays_by_year={2026: FULL_2026})
+        self.assertTrue(stale)
+        self.assertTrue(any("5 個工作日" in ln and "資料落後" in ln for ln in lines))
 
     def test_13_src_dates_none_parity(self):
         self._parity(base_doc(), None)
@@ -137,11 +167,13 @@ class ParityTests(unittest.TestCase):
 class FreshnessTests(unittest.TestCase):
     def test_20_workday_gap_weekend(self):
         # 週五 12-04 → 週日 12-06：工作日 0（週六日不計）
-        self.assertEqual(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 6)), 0)
+        self.assertEqual(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 6),
+                                       holidays_by_year={2026: FULL_2026}), 0)
 
     def test_21_workday_gap_3_threshold(self):
         # 12-01（二）→ 12-04（五）：工作日 3＝達門檻
-        self.assertEqual(g.workday_gap("2026-12-01", today=dt.date(2026, 12, 4)), 3)
+        self.assertEqual(g.workday_gap("2026-12-01", today=dt.date(2026, 12, 4),
+                                       holidays_by_year={2026: FULL_2026}), 3)
 
     def test_22_workday_gap_invalid_conservative(self):
         self.assertGreater(g.workday_gap("garbage"), g.SENTINEL_ALERT_WORKDAYS)
@@ -431,7 +463,8 @@ class TaipeiClockAndResumeTests(unittest.TestCase):
 
     def test_k3_workday_gap_uses_taipei_date_by_default(self):
         with mock.patch.object(g, "taipei_today", return_value=dt.date(2026, 12, 8)):
-            self.assertEqual(g.workday_gap("2026-12-07"), 1)
+            self.assertEqual(g.workday_gap("2026-12-07",
+                                           holidays_by_year={2026: FULL_2026}), 1)
 
     def _resume_doc(self):
         stock = {
@@ -2173,6 +2206,96 @@ class WatchdogWorkflowTests(unittest.TestCase):
         self.assertIn("scripts/telegram_notify.py --message-file", y)
         self.assertIn("TELEGRAM_BOT_TOKEN", y)
         self.assertIn("TELEGRAM_CHAT_ID", y)
+
+
+class HolidayCalendarTests(unittest.TestCase):
+    """步驟三：休市日-aware 停更判定三案例＋官方解析/備援（TWSE holidaySchedule 實查 2026-12-13）。"""
+
+    CNY_HOLIDAYS = {dt.date(2026, 2, 12), dt.date(2026, 2, 13), dt.date(2026, 2, 15),
+                    dt.date(2026, 2, 16), dt.date(2026, 2, 17), dt.date(2026, 2, 18),
+                    dt.date(2026, 2, 19), dt.date(2026, 2, 20)}
+
+    def _doc_src(self, asof):
+        doc = {"meta": {"as_of": asof, "count": 2}, "stocks": [
+            {"sym": "2330", "source": "TWSE", "price_asof": asof, "price": 100.0},
+            {"sym": "3045", "source": "TPEX", "price_asof": asof, "price": 50.0}]}
+        src = {"TWSE": asof, "TPEX": asof,
+               "feed": {"TWSE": {"2330": 100.0}, "TPEX": {"3045": 50.0}},
+               "health": {"TWSE": {"ok": True, "error": None, "rows": 100, "dates_seen": [asof]},
+                          "TPEX": {"ok": True, "error": None, "rows": 100, "dates_seen": [asof]}}}
+        return doc, src
+
+    def test_h1_normal_workday_stop_alerts(self):
+        # 一般工作日停更：週五 12-04 → 週四 12-10，扣除週末後 4 個工作日 > 3 → stale 告警
+        doc, src = self._doc_src("2026-12-04")
+        hol = {2026: FULL_2026}
+        self.assertEqual(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 10),
+                                       holidays_by_year=hol), 4)
+        lines, errs, mon, mf, stale = g.analyse(doc, src, dt.date(2026, 12, 10),
+                                                holidays_by_year=hol)
+        self.assertEqual(errs, [])
+        self.assertTrue(stale)
+        classes, ec = g.classify_incident(errs, mon, mf, stale, False)
+        self.assertIn("FRESHNESS", classes)
+        self.assertEqual(ec, 1)
+
+    def test_h2_cny_span_no_alert(self):
+        # 跨春節連續休市：最後交易日 02-11（週三）→ 開市日 02-23（週一），
+        # 扣除 02-12/13 結算日與 02-16~20 春節後僅 1 個工作日，不告警
+        hol = {2026: (set(self.CNY_HOLIDAYS), dt.date(2026, 1, 1), dt.date(2026, 12, 31))}
+        self.assertEqual(g.workday_gap("2026-02-11", today=dt.date(2026, 2, 23),
+                                       holidays_by_year=hol), 1)
+        doc, src = self._doc_src("2026-02-11")
+        lines, errs, mon, mf, stale = g.analyse(doc, src, dt.date(2026, 2, 23),
+                                                holidays_by_year=hol)
+        self.assertFalse(stale)
+        self.assertFalse(any("trading_calendar_unavailable" in m for m in mon))
+
+    def test_h3_calendar_missing_is_monitoring_not_data_error(self):
+        # 休市日曆缺漏（年度知識 None）：本可達 stale 的落後一律降級 MONITORING
+        doc, src = self._doc_src("2026-12-01")
+        hol = {2026: None}
+        self.assertIsNone(g.workday_gap("2026-12-01", today=dt.date(2026, 12, 9),
+                                        holidays_by_year=hol))
+        lines, errs, mon, mf, stale = g.analyse(doc, src, dt.date(2026, 12, 9),
+                                                holidays_by_year=hol)
+        self.assertFalse(stale)
+        self.assertTrue(any("trading_calendar_unavailable" in m for m in mon))
+        classes, ec = g.classify_incident(errs, mon, mf, stale, False)
+        self.assertIn("MONITORING", classes)
+        self.assertNotIn("DATA_ERROR", classes)
+        self.assertNotIn("FRESHNESS", classes)
+
+    def test_h4_twse_parser_markers(self):
+        doc = {"stat": "ok", "data": [
+            ["2026-01-01", "中華民國開國紀念日", "依規定放假1日。"],
+            ["2026-01-02", "國曆新年開始交易日", "國曆新年開始交易。"],
+            ["2026-02-11", "農曆春節前最後交易日", ""],
+            ["2026-02-12", "市場無交易，僅辦理結算交割作業", ""],
+            ["2026-02-16", "農曆除夕及春節", "放假"],
+            ["2026-02-23", "農曆春節後開始交易日", ""],
+        ]}
+        hol = g._parse_twse_holidays(doc)
+        self.assertEqual(hol, {dt.date(2026, 1, 1), dt.date(2026, 2, 12), dt.date(2026, 2, 16)})
+        self.assertIsNone(g._parse_twse_holidays({"stat": "error", "data": []}))
+        self.assertIsNone(g._parse_twse_holidays({"stat": "ok", "data": []}))
+
+    def test_h5_project_calendar_fallback(self):
+        # TWSE 端點失敗時備援專案交易日曆：已知區間止於日曆末日，區間外不宣稱已知
+        with mock.patch.object(g, "fetch_twse_holidays", return_value=None):
+            g._HOLIDAY_CACHE.clear()
+            know = g.holiday_knowledge(2026)
+        self.assertIsNotNone(know, "專案交易日曆備援應可用")
+        hol, lo, hi = know
+        self.assertEqual(hi, dt.date(2026, 12, 10))
+        self.assertIn(dt.date(2026, 2, 16), hol)       # 春節工作日休市有推導出
+        self.assertNotIn(dt.date(2026, 12, 25), hol)   # 區間外（12-25）不宣稱已知
+
+    def test_h6_unknown_beyond_known_range(self):
+        # 區間跨出已知範圍（12-11 起未知）→ 未知降級，不以未完整扣除假日的工作日判定
+        hol = {2026: (set(), dt.date(2026, 1, 1), dt.date(2026, 12, 10))}
+        self.assertIsNone(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 14),
+                                        holidays_by_year=hol))
 
 
 if __name__ == "__main__":
