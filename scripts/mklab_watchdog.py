@@ -49,15 +49,16 @@ from data_rules import (NEW_LISTED_GRACE_DAYS, NEW_LISTED_WINDOW_DAYS,
 
 # ── 常數（兩套門檻並存＋環境）──
 REPO = "/root/mklab-stock"
-REPO_SLUG = "evanhsia-git/mklab-stock"  # GitHub owner/repo（gh api 用；PR2 起可參數化）
+REPO_SLUG = "evanhsia-git/mklab-stock"  # GitHub owner/repo 預設值（gh api 用；旗標/環境變數可覆寫，見 resolve_runtime_paths）
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
 TWSE_URL = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TPEX_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
 MI_INDEX_URL = ("https://www.twse.com.tw/exchangeReport/MI_INDEX"
                 "?response=json&date={d}&type=ALLBUT0999")
+TWSE_HOLIDAY_API = "https://www.twse.com.tw/holidaySchedule/holidaySchedule?date={year}"  # TWSE 官方市場開休市日期（查詢頁後端 JSON，stat=ok）
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 LOCK_PATH = "/tmp/mklab_watchdog.lock"
-MAX_LAG_DAYS = 5                       # 看門狗：日曆日 → DATA_ERROR
+MAX_LAG_DAYS = 5                       # 舊日曆日門檻（保留供 JSON 欄位相容；停更判定已改工作日，見 trading_workday_gap）
 SENTINEL_ALERT_WORKDAYS = 3            # 哨兵：工作日 → 停更告警門檻（⚠️ 非自癒授權，見下）
 # ══ 自癒停用保護（核准書 P0：3 工作日只告警，不取得自動修復授權）══
 # 自癒預設關閉：--mode selfheal 必須「同時」帶 --allow-selfheal（明確人工授權）才會執行；
@@ -69,6 +70,20 @@ VERIFY_WAIT_MAX_S = 600                # 修復驗證等待上限（10 分）
 VERIFY_POLL_INTERVAL_S = 60
 VENV_PY = "/root/venvs/quant/bin/python3"
 PY = VENV_PY if os.path.exists(VENV_PY) else sys.executable  # 管線/QA 固定直譯器（修哨兵 #4 地雷）
+
+
+def resolve_runtime_paths(cli_repo=None, cli_venv_py=None, cli_slug=None):
+    """路徑參數化解析：命令列旗標 > 環境變數（MKLAB_REPO/MKLAB_VENV_PY/MKLAB_REPO_SLUG）> 預設常數。
+
+    純函式（不改全域），供 main() 套用與單元測試；預設值維持本機 VPS 佈局，
+    Actions/他機以旗標或環境變數覆寫，不需改碼（fork 友善）。
+    """
+    return {
+        "repo": cli_repo or os.environ.get("MKLAB_REPO") or REPO,
+        "venv_py": cli_venv_py or os.environ.get("MKLAB_VENV_PY") or VENV_PY,
+        "repo_slug": cli_slug or os.environ.get("MKLAB_REPO_SLUG") or REPO_SLUG,
+    }
+
 VALID_SOURCES = ("TWSE", "TPEX")
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 CLASS_DATA, CLASS_MON, CLASS_FRESH = "DATA_ERROR", "MONITORING", "FRESHNESS"
@@ -251,11 +266,14 @@ def _tpex_traded_on_latest(feed_tpex: dict, sym: str) -> bool | None:
 
 # ═══════════════ 七大不變量（analyse 原樣移植；判斷不刪減不放寬）═══════════════
 
-def analyse(doc, src_dates=None, today=None, now=None):
+def analyse(doc, src_dates=None, today=None, now=None, holidays_by_year=None):
     """回傳 (lines, data_errors, mon_warns, monitoring_failure, stale)。
 
     data_errors：確定資料錯誤；mon_warns：監控降級警告；
-    monitoring_failure：關鍵來源全部不可判定；stale：快照落後超過 MAX_LAG_DAYS（日曆日）。
+    monitoring_failure：關鍵來源全部不可判定；stale：扣除週末與休市日後工作日落後
+    超過 SENTINEL_ALERT_WORKDAYS（3 個工作日）。休市日曆不可用/未覆蓋判定區間時
+    降級為 mon_warns（MONITORING），stale=False——不以日曆日誤判假警報。
+    holidays_by_year：測試注入 {year: (holiday_set, known_start, known_end)|None}；None＝自動查證。
     """
     m = doc.get("meta", {}) if isinstance(doc, dict) else {}
     stocks = doc.get("stocks", []) if isinstance(doc, dict) else []
@@ -381,30 +399,147 @@ def analyse(doc, src_dates=None, today=None, now=None):
         lines.append("（來源公告日取不到，跳過來源比對，只檢查內部一致性）")
         mon_warns.append("all_sources_unavailable")
 
-    stale = bool(lag is not None and lag > MAX_LAG_DAYS)
+    gap_wd, cal_unknown = (None, False)
+    if asof_d is not None:
+        gap_wd, cal_unknown = trading_workday_gap(asof_d, today, holidays_by_year)
+    stale = bool(gap_wd is not None and gap_wd > SENTINEL_ALERT_WORKDAYS)
+    if cal_unknown:
+        mon_warns.append("trading_calendar_unavailable: 休市日曆（TWSE 官方端點與專案交易日曆）"
+                         "無法覆蓋判定區間——停更判定降級 MONITORING，不得以日曆日誤判為資料錯誤")
+        lines.append("　 ⚠️ MONITORING: 休市日曆不可用/未覆蓋判定區間，停更工作日判定跳過（不誤判資料錯誤）")
     lines.extend(errs)
     if stale:
-        lines.append(f"❌ 資料落後 {lag} 天（超過門檻 {MAX_LAG_DAYS}），"
-                     f"請檢查 GitHub Actions daily-update 是否失敗")
+        lines.append(f"❌ 資料落後 {lag} 天（扣除週末與休市後 {gap_wd} 個工作日，超過門檻 "
+                     f"{SENTINEL_ALERT_WORKDAYS} 個工作日），請檢查 GitHub Actions daily-update 是否失敗")
     monitoring_failure = bool(src_dates is not None and src_ok_n == 0 and stocks)
     return lines, errs, mon_warns, monitoring_failure, stale
 
 
 # ═══════════════ 新鮮度（哨兵 P0：工作日門檻——與 MAX_LAG_DAYS 語義不同並存）═══════════════
 
-def workday_gap(asof_str, today=None):
-    """線上 as_of 距今的工作日數（週末不計）。解析失敗回大值（保守告警）。"""
+# ═══════════════ 休市日曆（TWSE 官方端點為主；查證 2026-12-13）═══════════════
+# 來源階梯：(1) TWSE 官方「市場開休市日期」查詢後端 JSON（holidaySchedule，stat=ok）
+# (2) 專案既有 data/reference/trade-calendar.json（官方 STOCK_DAY 月表交叉驗證
+#     PROXY_CROSSCHECKED）備援；兩者皆不可用/未覆蓋區間 → 未知，判定降級 MONITORING，
+#     絕不以日曆日誤判停更（fail-closed 的反向保護：讀不到日曆不誤發假警報）。
+
+_HOLIDAY_CACHE = {}
+
+
+def _parse_twse_holidays(doc):
+    """解析 TWSE holidaySchedule 回應 → 休市日期集合（date）或 None（格式不符）。
+
+    列含「開始交易日/最後交易日」標記者為交易日（不列入休市），其餘列（節慶名或
+    「市場無交易，僅辦理結算交割作業」）皆為休市日，逐日列出（含週末與補假）。
+    """
+    if not isinstance(doc, dict) or doc.get("stat") != "ok" or not isinstance(doc.get("data"), list):
+        return None
+    out = set()
+    for row in doc["data"]:
+        if not isinstance(row, (list, tuple)) or len(row) < 2:
+            continue
+        name = str(row[1] or "")
+        if "開始交易" in name or "最後交易" in name:
+            continue
+        try:
+            out.add(dt.date.fromisoformat(str(row[0])[:10]))
+        except ValueError:
+            continue
+    return out if len(doc["data"]) >= 5 else None
+
+
+def fetch_twse_holidays(year, timeout=10):
+    """TWSE 官方端點取該年休市日集合；任何失敗回 None（呼叫端備援/降級）。結果快取（含失敗）。"""
+    if year in _HOLIDAY_CACHE:
+        return _HOLIDAY_CACHE[year]
+    result = None
+    try:
+        req = urllib.request.Request(TWSE_HOLIDAY_API.format(year=year), headers=UA)
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 — 固定官方端點
+            doc = json.loads(resp.read().decode("utf-8", "replace"))
+        parsed = _parse_twse_holidays(doc)
+        if parsed is not None:
+            parsed = {d for d in parsed if d.year == year}
+            result = parsed if parsed else None
+    except Exception:  # noqa: BLE001 — 年度查詢失敗＝未知，交備援/降級處理
+        result = None
+    _HOLIDAY_CACHE[year] = result
+    return result
+
+
+def _project_calendar_holidays(year):
+    """備援：專案交易日曆推導該年休市日（工作日且非交易日），回 (set, known_start, known_end) 或 None。
+
+    已知區間＝該年與日曆涵蓋（首末交易日）的交集；區間外日期不可宣稱已知（降級 MONITORING）。
+    """
+    try:
+        with open(os.path.join(REPO, "data", "reference", "trade-calendar.json"),
+                  encoding="utf-8") as f:
+            doc = json.load(f)
+        days = sorted(str(d)[:10] for d in ((doc.get("tw") or {}).get("trading_days") or []) if d)
+        td = set(days)
+        if not days:
+            return None
+        lo = max(dt.date(year, 1, 1), dt.date.fromisoformat(days[0]))
+        hi = min(dt.date(year, 12, 31), dt.date.fromisoformat(days[-1]))
+        if lo > hi:
+            return None
+        hol, cur = set(), lo
+        while cur <= hi:
+            if cur.weekday() < 5 and cur.isoformat() not in td:
+                hol.add(cur)
+            cur += dt.timedelta(days=1)
+        return hol, lo, hi
+    except Exception:  # noqa: BLE001 — 日曆檔缺漏/損壞＝未知
+        return None
+
+
+def holiday_knowledge(year, holidays_by_year=None):
+    """該年休市日知識：回 (holiday_set, known_start, known_end)；無法覆蓋回 None。
+
+    holidays_by_year 為測試注入（{year: 上述 tuple 或 None}），直接取用不連網。
+    """
+    if holidays_by_year is not None:
+        return holidays_by_year.get(year)
+    twse = fetch_twse_holidays(year)
+    if twse is not None:
+        return twse, dt.date(year, 1, 1), dt.date(year, 12, 31)
+    return _project_calendar_holidays(year)
+
+
+def trading_workday_gap(asof_d, today, holidays_by_year=None):
+    """asof（不含）→ today（含）間扣除週末與休市日的工作日數。
+
+    回 (gap, unknown)：任一工作日落在休市日曆未知區間 → (None, True)，
+    呼叫端必須降級 MONITORING，不得以日曆日或未扣除假日的工作日替代判定。
+    """
+    n, cur, cache = 0, asof_d, {}
+    while cur < today:
+        cur += dt.timedelta(days=1)
+        if cur.weekday() >= 5:
+            continue
+        if cur.year not in cache:
+            cache[cur.year] = holiday_knowledge(cur.year, holidays_by_year)
+        know = cache[cur.year]
+        if know is None or not (know[1] <= cur <= know[2]):
+            return None, True
+        if cur not in know[0]:
+            n += 1
+    return n, False
+
+
+def workday_gap(asof_str, today=None, holidays_by_year=None):
+    """線上 as_of 距今的工作日數（週末與休市日不計，TWSE 官方日曆查證）。
+
+    解析失敗回大值（保守告警，既有契約）；日曆未知回 None（呼叫端降級 MONITORING）。
+    """
     try:
         d = dt.date.fromisoformat(str(asof_str)[:10])
     except (ValueError, TypeError):
         return SENTINEL_ALERT_WORKDAYS + 1
     today = today or taipei_today()
-    n, cur = 0, d
-    while cur < today:
-        cur += dt.timedelta(days=1)
-        if cur.weekday() < 5:
-            n += 1
-    return n
+    gap, unknown = trading_workday_gap(d, today, holidays_by_year)
+    return None if unknown else gap
 
 
 # ═══════════════ Git Guard（核准書二-1）═══════════════
@@ -466,8 +601,12 @@ def check_repo_status(fresh_fetch=True):
 # ═══════════════ Actions Guard（核准書二-3：查詢失敗＝停止，不可當沒工作）═══════════════
 
 def check_actions_running():
-    """檢查 daily-update queued/in_progress＋本機管線 PID。
-    回傳 dict：busy(bool)、reason、checked(bool)。gh 查詢失敗→checked=False（停止自癒）。"""
+    """檢查 daily-update queued/in_progress（僅 workflow runs 查詢，不再查本機管線）。
+
+    回傳 dict：busy(bool)、reason、checked(bool)。gh 查詢失敗→checked=False（停止自癒，fail-closed）。
+    本機 pgrep 管線檢查已移除：排程遷移至 GitHub Actions 後本機程序與資料管線無關，
+    且 Actions 執行環境無 VPS 本機管線可查（保留查詢失敗 fail-closed 語義不變）。
+    """
     out = {"busy": False, "checked": False, "reason": "", "runs": []}
     try:
         r = subprocess.run(["gh", "run", "list", "--workflow", "daily-update.yml",
@@ -493,21 +632,6 @@ def check_actions_running():
     if runs:
         out["busy"] = True
         out["reason"] = f"daily-update 執行中/排隊中 {len(runs)} 筆（run {out['runs'][:3]}）"
-    # 本機管線 PID（fetch_data.py 等）——rc=1 表無程序；其他 rc/異常＝查詢失敗，保守視為忙
-    try:
-        pg = subprocess.run(["pgrep", "-f", "skills/data/(fetch_data|append_prices|repair_history)\\.py"],
-                            capture_output=True, text=True, timeout=15)
-        pids = [p for p in pg.stdout.split() if p]
-        if pids:
-            out["busy"] = True
-            out["reason"] = (out["reason"] + "；" if out["reason"] else "") + f"本機管線執行中 PID {pids[:3]}"
-        elif pg.returncode not in (0, 1):
-            out["busy"] = True
-            out["reason"] = (out["reason"] + "；" if out["reason"] else "") + \
-                f"pgrep 查詢異常 rc={pg.returncode}（保守視為忙）"
-    except Exception as e:  # noqa: BLE001
-        out["reason"] = (out["reason"] + "；" if out["reason"] else "") + f"pgrep 失敗（保守視為忙）: {e}"
-        out["busy"] = True
     return out
 
 
@@ -856,7 +980,17 @@ def main():
     ap.add_argument("--json", action="store_true", help="統一 JSON Schema 輸出（stdout 同時保留人讀摘要）")
     ap.add_argument("--allow-selfheal", action="store_true",
                     help="明確人工授權自癒（預設關閉；Cron/排程不得使用）")
+    ap.add_argument("--repo", help="repo 工作目錄（優先於 MKLAB_REPO 環境變數與預設 /root/mklab-stock）")
+    ap.add_argument("--venv-py", help="管線/QA 直譯器路徑（優先於 MKLAB_VENV_PY 環境變數與預設值）")
+    ap.add_argument("--repo-slug", help="GitHub owner/repo（優先於 MKLAB_REPO_SLUG 環境變數與預設值）")
     args = ap.parse_args()
+
+    # 路徑參數化套用（旗標 > 環境變數 > 預設）：Actions/他機免改碼，本機預設行為不變。
+    global REPO, VENV_PY, PY, REPO_SLUG
+    _paths = resolve_runtime_paths(args.repo, args.venv_py, args.repo_slug)
+    REPO, VENV_PY, REPO_SLUG = _paths["repo"], _paths["venv_py"], _paths["repo_slug"]
+    PY = VENV_PY if os.path.exists(VENV_PY) else sys.executable
+
     allow_selfheal = args.allow_selfheal
 
     # ── flock 全生命週期（核准書二-5）──
@@ -892,6 +1026,7 @@ def main():
         gap = workday_gap(asof)
         payload["checks"]["freshness"] = {"online_asof": asof, "workday_gap": gap,
                                           "threshold_workdays": SENTINEL_ALERT_WORKDAYS,
+                                          "calendar_unknown": gap is None,
                                           "lag_days_stale_threshold": MAX_LAG_DAYS}
         # ── 4) 分類（多清單並存）──
         classes, exit_code = classify_incident(errs, mon_warns, mon_fail, stale, False)
@@ -927,7 +1062,15 @@ def main():
                 payload["lines"].append(f"ℹ️ 每週健康度快照: as_of={asof}（健康）")
         elif args.mode == "check":
             # check 模式：停更門檻只「告警」，絕不 selfheal（P0 修正——原實作 check+gap>=3 會自癒，已移除）
-            if gap >= SENTINEL_ALERT_WORKDAYS:
+            if gap is None:
+                # 休市日曆不可用/未覆蓋：無法判定停更——回報 MONITORING，不誤發停更告警（反向 fail-closed）
+                payload["lines"].append(
+                    "⚠️ MONITORING: 休市日曆（TWSE 官方端點與專案交易日曆）不可用/未覆蓋判定區間"
+                    "——停更工作日數無法判定，未以日曆日替代（不當資料錯誤）")
+                if "DATA_ERROR" not in classes and "FRESHNESS" not in classes and "MONITORING" not in classes \
+                        and "MONITORING_FAILURE" not in classes:
+                    classes = sorted(set(classes + ["MONITORING"]))
+            elif gap >= SENTINEL_ALERT_WORKDAYS:
                 payload["lines"].append(
                     f"🔴 停更告警（check 模式僅回報）：線上 as_of={asof}，已 {gap} 個工作日未推進"
                     f"——請以 --mode selfheal 經完整 Guard 評估（本模式不執行任何修復/推送）")
@@ -946,6 +1089,12 @@ def main():
                 payload["lines"].append(msg)
                 payload["alerts"].append(msg)
                 exit_code = max(exit_code, 1)
+            elif gap is None:
+                payload["lines"].append(
+                    "⚠️ MONITORING: 休市日曆不可用——無法判定工作日落後，不進入自癒評估（fail-closed）")
+                if "DATA_ERROR" not in classes and "FRESHNESS" not in classes and "MONITORING" not in classes \
+                        and "MONITORING_FAILURE" not in classes:
+                    classes = sorted(set(classes + ["MONITORING"]))
             elif gap < SENTINEL_ALERT_WORKDAYS:
                 payload["lines"].append(f"ℹ️ 未達告警門檻（gap={gap} < {SENTINEL_ALERT_WORKDAYS} 工作日）——僅檢查，不自癒")
             else:

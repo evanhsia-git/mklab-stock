@@ -1,0 +1,64 @@
+# mklab_watchdog 排程（PR2）：每日台北時間 18:30（UTC 10:30）工作日執行 --mode check。
+# 設計約束：
+# - 唯讀檢查（--mode check，永不帶 --allow-selfheal；自癒維持 SELFHEAL_ENABLED=False）
+# - 路徑全經旗標傳入（--repo/--venv-py/--repo-slug），Actions 執行路徑獨立完整，不依賴 VPS
+# - 健康（exit 0）靜默；退出碼非 0 才呼叫既有 telegram_notify.py 告警（未設定 Secrets 時 SKIPPED）
+# - 告警後 job 以失敗結束（exit 1），讓異常在 Actions 列表可見
+name: watchdog
+
+on:
+  schedule:
+    - cron: "30 10 * * 1-5"  # UTC 10:30 = 台北 18:30，週一至週五
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: 看門狗健康檢查（唯讀 check 模式）
+        id: wd
+        continue-on-error: true
+        run: |
+          set +e
+          python3 scripts/mklab_watchdog.py --mode check --json \
+            --repo "$GITHUB_WORKSPACE" \
+            --venv-py "$(command -v python3)" \
+            --repo-slug "${{ github.repository }}" \
+            > watchdog-output.txt 2>&1
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          tail -20 watchdog-output.txt
+
+      - name: 異常通知（健康靜默）
+        if: steps.wd.outputs.exit_code != '0'
+        run: |
+          {
+            echo "mklab watchdog 異常（exit ${{ steps.wd.outputs.exit_code }}）"
+            echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            tail -30 watchdog-output.txt
+          } > watchdog-msg.txt
+          python3 scripts/telegram_notify.py --message-file watchdog-msg.txt
+
+      - name: 異常時以失敗結束（告警後保留紅燈可見性）
+        if: steps.wd.outputs.exit_code != '0'
+        run: |
+          echo "watchdog exit ${{ steps.wd.outputs.exit_code }} ≠ 0，以失敗結束"
+          exit 1
