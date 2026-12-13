@@ -2282,7 +2282,9 @@ class HolidayCalendarTests(unittest.TestCase):
 
     def test_h5_project_calendar_fallback(self):
         # TWSE 端點失敗時備援專案交易日曆：已知區間止於日曆末日，區間外不宣稱已知
-        with mock.patch.object(g, "fetch_twse_holidays", return_value=None):
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with mock.patch.object(g, "fetch_twse_holidays", return_value=None), \
+                mock.patch.object(g, "REPO", repo_root):
             g._HOLIDAY_CACHE.clear()
             know = g.holiday_knowledge(2026)
         self.assertIsNotNone(know, "專案交易日曆備援應可用")
