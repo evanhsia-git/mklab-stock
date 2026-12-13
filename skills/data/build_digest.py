@@ -22,6 +22,7 @@ build_digest.py — 每日市場摘要 + RSS Feed 產生器
 import json
 import os
 import glob
+import hashlib
 import math
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape as xml_escape
@@ -105,6 +106,30 @@ def _market_summary_from_twii(twii, digest_date):
     }
 
 
+def _source_provenance(indices_path=None, indices_data=None):
+    """記錄 Digest 實際讀取的 indices.json 位元組雜湊與 TAIEX 定稿欄位。"""
+    if indices_path is None:
+        indices_path = os.path.join(DATA_DIR, "indices.json")
+    try:
+        with open(indices_path, "rb") as _f:
+            raw = _f.read()
+        sha256 = hashlib.sha256(raw).hexdigest()
+    except OSError:
+        sha256 = None
+    if indices_data is None:
+        indices_data = load_json("indices.json")
+    rows = (indices_data or {}).get("indices") or []
+    twii = next((r for r in rows if isinstance(r, dict) and r.get("yf") == "^TWII"), None)
+    meta = (indices_data or {}).get("meta") or {}
+    return {
+        "indices_sha256": sha256,
+        "indices_meta_as_of": meta.get("as_of"),
+        "taiex_as_of": twii.get("as_of") if twii else None,
+        "taiex_source": twii.get("source") if twii else None,
+        "taiex_finalized": twii.get("finalized") is True if twii else False,
+    }
+
+
 def build_digest():
     stocks_data = load_json('stocks.json')
     indices_data = load_json('indices.json')
@@ -144,6 +169,7 @@ def build_digest():
         'date': as_of,
         'generated_at': datetime.now(timezone.utc).isoformat(),
         'market': market_summary,
+        'source_provenance': _source_provenance(indices_data=indices_data),
         'top_gainers': [{'sym': s['sym'], 'name': s.get('name'), 'chg': s['chg']} for s in top_gainers],
         'top_losers': [{'sym': s['sym'], 'name': s.get('name'), 'chg': s['chg']} for s in top_losers],
         'top_score': [{'sym': s['sym'], 'name': s.get('name'), 'score': s['score']} for s in top_score],
