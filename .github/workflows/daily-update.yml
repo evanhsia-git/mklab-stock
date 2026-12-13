@@ -72,9 +72,23 @@ jobs:
       group: mklab-git-push
       queue: max
       cancel-in-progress: false
+    needs: [global-market]
     if: >-
-      (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-stock' || inputs.group == 'tw-stock-daily-only'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 22 * * 1-5'))
+      always() &&
+      (
+        (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-stock' || inputs.group == 'tw-stock-daily-only'))
+        || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 22 * * 1-5'))
+      ) &&
+      (
+        needs.global-market.result == 'success'
+        || (
+          needs.global-market.result == 'skipped'
+          && (
+            (github.event_name == 'workflow_dispatch' && inputs.group != 'all')
+            || (github.event_name == 'schedule' && github.event.schedule == '30 10 * * 6,0')
+          )
+        )
+      )
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -206,6 +220,7 @@ jobs:
           python skills/data/integrate_market_extras.py
           python skills/data/compute_industry.py
           python skills/data/build_digest.py
+          echo "DIGEST_REBUILT=true" >> "$GITHUB_ENV"
           python scripts/update_state.py record tw-stock-daily --status succeeded
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
@@ -257,7 +272,7 @@ jobs:
           python scripts/update_state.py record tw-stock-fundamentals --status succeeded
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         if: env.RAN_TASKS != ''
-        run: python skills/qa-gate/qa_gate.py --gate
+        run: python skills/qa-gate/qa_gate.py --gate --digest-provenance
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
