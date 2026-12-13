@@ -798,6 +798,15 @@ class UsEdgarQaGateIntegrationTests(unittest.TestCase):
         row["years"][period]["TotalAssets"] = float("nan")
         self._assert_fixture_blocks(doc, "非標準數值常數")
 
+    def test_all_non_finite_json_constants_are_rejected(self):
+        for token in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(token=token), tempfile.TemporaryDirectory() as tmp:
+                path = os.path.join(tmp, "constant.json")
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write('{"value": ' + token + '}')
+                with self.assertRaisesRegex(ValueError, "非標準數值常數"):
+                    self.qa_gate._read_us_edgar_json(path)
+
     def test_overflow_float_blocks(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "overflow.json")
