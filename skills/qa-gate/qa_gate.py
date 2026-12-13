@@ -57,9 +57,8 @@ except Exception as _e:  # pragma: no cover
     _HEALTH_IMPORT_ERROR = str(_e)
 
 # 報告完整性契約的單一真相源在 scripts/ci_qa_verdict.py；此處只匯入、不複製。
-from ci_qa_verdict import (_CONTRACT as _QA_CONTRACT,  # noqa: E402
-                           SCHEMA_VERSION, EXPECTED_CHECKS_TOTAL, REQUIRED_CHECKS,
-                           effective_check_count)
+from ci_qa_verdict import (SCHEMA_VERSION, EXPECTED_CHECKS_TOTAL, REQUIRED_CHECKS,  # noqa: E402
+                           CONDITIONAL_CHECK_SLACK, effective_check_count)
 
 # ------------------------------------------------------------
 # 常數
@@ -85,11 +84,16 @@ _JS_SETPROP_RE = re.compile(r'style\.setProperty\(\s*[\'"](--[a-zA-Z0-9-]+)')
 _COLUMNS_RE = re.compile(r"const COLUMNS\s*=\s*\{(.*?)\n\s*\};", re.S)
 _COLUMN_KEY_RE = re.compile(r"^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*\{", re.M)
 _COLS_RE = re.compile(r"cols\s*:\s*\[([^\]]*)\]")
+_COLDEF_FLAT_RE = re.compile(r"\b(?:COL_DEFAULT|baseCols|VAL_COLS)\s*=\s*\[([^\]]*)\]")
+_COLDEF_GROUPS_RE = re.compile(r"\bCOL_GROUPS\s*=\s*\[(.*?)\];", re.S)
+_COLGROUP_PAIR_RE = re.compile(r"\[\s*['\"]([a-zA-Z_][a-zA-Z0-9_]*)['\"]\s*,")
+_CONCAT_COLS_RE = re.compile(r"\.concat\(\s*\[([^\]]*)\]\s*\)")
 _COL_NAME_RE = re.compile(r"['\"]([a-zA-Z_][a-zA-Z0-9_]*)['\"]")
 _PAGER_ID_RE = re.compile(r"pagerId\s*:\s*['\"]([a-zA-Z0-9_-]+)['\"]")
 _CLASS_RE = re.compile(r'class=["\']([^"\']*)["\']')
 _SCRIPT_BLOCK_RE = re.compile(r"<script>(.*?)</script>", re.S)
 _HREF_RE = re.compile(r'href=["\']([^"\']+)["\']')
+_RES_RE = re.compile(r'(?:href|src)=["\']([^"\']+)["\']')
 _REQ_NAME_RE = re.compile(r"[=<>!\[]")
 
 PY_FILES = [
@@ -248,7 +252,7 @@ def _safe_target(path):
 def plan_recovery(paths):
     """Phase 1（唯讀）：決定每個路徑、驗證每份替換內容，不寫任何檔案。"""
     refs = {"HEAD@{1}": _resolve_commit("HEAD@{1}", optional=True),
-            "origin/main": _resolve_commit("origin/main")}
+            "origin/main": _resolve_commit("origin/main", optional=True)}
     restores = []  # (path, 要寫入的位元組, 已驗證日期)
     root = Path(ROOT).resolve()
     for path in dict.fromkeys(paths):
@@ -303,6 +307,14 @@ def apply_recovery(restores):
         if safe != target or extract_date(raw) != expected:
             raise RuntimeError(f"Recovery verification failed: {target}")
         rels.append(target.relative_to(root).as_posix())
+
+    # 不得污染使用者既有 staged 狀態：目標檔案已有 staged 變更時拒絕（fail closed）。
+    # 否則成功路徑的 git add 會覆寫其 index 內容、失敗路徑的 git reset 會不可逆遺失之。
+    for rel in rels:
+        if _git("diff", "--cached", "--quiet", "--", rel).returncode != 0:
+            raise RuntimeError(
+                f"Refusing recovery: {rel} has staged changes; "
+                "commit or stash them first (recovery must not overwrite the index)")
 
     originals, staged = [], []
     try:
@@ -484,22 +496,83 @@ def scan_prices_ohlc(root):
 # ============================================================
 # 各檢查群組
 # ============================================================
+# ------------------------------------------------------------
+# 受控匯入探針（P0-1）
+# ------------------------------------------------------------
+# 子進程執行被測模組的頂層程式碼，audit hook 阻擋任何寫檔／網路／子進程。
+# 必須用子進程：sys.addaudithook 不可卸除，若在主進程安裝會污染整個 QA 執行。
+# 任一環節失敗（逾時、進程非零退出、輸出不可解析）一律回傳失敗，絕不假 PASS。
+_IMPORT_PROBE_CODE = r'''
+import importlib.util, json, sys, traceback
+
+def _hook(event, args):
+    if event == "open":
+        mode = args[1] or ""
+        if any(c in str(mode) for c in "wax+"):
+            raise PermissionError("BLOCKED_WRITE: " + str(args[0]))
+    elif event.startswith("socket."):
+        raise PermissionError("BLOCKED_NETWORK: " + event)
+    elif event in ("subprocess.Popen", "os.system", "os.exec", "os.spawn",
+                   "os.posix_spawn", "pty.spawn"):
+        raise PermissionError("BLOCKED_PROCESS: " + event)
+
+sys.addaudithook(_hook)
+try:
+    spec = importlib.util.spec_from_file_location("_qa_import_probe", sys.argv[1])
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    print(json.dumps({"ok": True}))
+except BaseException as exc:
+    print(json.dumps({"ok": False,
+                      "error": f"{type(exc).__name__}: {exc}",
+                      "tb": traceback.format_exc(limit=3)}))
+'''
+_IMPORT_PROBE_TIMEOUT = 60
+
+
+def _controlled_import(abs_path):
+    """子進程受控匯入單一模組檔案。回傳 (ok, detail)；任何不確定一律失敗（fail closed）。"""
+    try:
+        r = subprocess.run(
+            [sys.executable, "-B", "-c", _IMPORT_PROBE_CODE, abs_path],
+            capture_output=True, text=True, timeout=_IMPORT_PROBE_TIMEOUT, cwd=ROOT)
+    except subprocess.TimeoutExpired:
+        return False, f"受控匯入逾時（{_IMPORT_PROBE_TIMEOUT}s）"
+    if r.returncode != 0:
+        return False, f"探針進程退出碼 {r.returncode}：" + (r.stderr or r.stdout).strip()[-300:]
+    try:
+        out = json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError, AttributeError):
+        return False, "探針輸出無法解析：" + repr(r.stdout[-200:])
+    if out.get("ok") is True:
+        return True, ""
+    return False, ((out.get("error") or "unknown") + "\n" + (out.get("tb") or ""))[:600]
+
+
 def _sec_python():
-    """一、Python 語法與匯入依賴。py_compile 結果只算一次，但依契約保留兩組同名檢查列。"""
-    results = {}
+    """一、Python 語法與匯入依賴。
+
+    syntax：py_compile 語法檢查（只判定語法正確性）。
+    import-ok：受控匯入（子進程執行頂層程式碼，audit hook 阻擋寫檔／網路／子進程）。
+    兩者獨立執行、獨立計數：同一結果不會被重複算成兩項通過。
+    """
     for pf in PY_FILES:
-        r = subprocess.run([sys.executable, "-m", "py_compile", os.path.join(ROOT, pf)],
+        c = Check("Python", f"syntax: {os.path.basename(pf)}")
+        r = subprocess.run([sys.executable, "-B", "-m", "py_compile", os.path.join(ROOT, pf)],
                            capture_output=True, text=True)
-        results[pf] = (r.returncode, r.stderr.strip())
-    for kind in ("syntax", "import-ok"):
-        for pf in PY_FILES:
-            c = Check("Python", f"{kind}: {os.path.basename(pf)}")
-            rc, err = results[pf]
-            if rc != 0:
-                c.error(err, "修正語法錯誤", pf)
-            else:
-                c.ok()
-            add(c)
+        if r.returncode != 0:
+            c.error(r.stderr.strip(), "修正語法錯誤", pf)
+        else:
+            c.ok()
+        add(c)
+    for pf in PY_FILES:
+        ok, detail = _controlled_import(os.path.join(ROOT, pf))
+        c = Check("Python", f"import-ok: {os.path.basename(pf)}")
+        if not ok:
+            c.error(detail, "修正模組匯入錯誤（受控匯入：不得在頂層寫檔／連網／開子進程）", pf)
+        else:
+            c.ok()
+        add(c)
 
 
 def _nullkey(v):
@@ -1103,30 +1176,127 @@ def _sec_html(html):
         add(Check("HTML", "結構健康檢查").ok(f"全部 {len(html)} 個 HTML 通過"))
 
 
+def _split_selector_list(sel):
+    """依頂層逗號切分選擇器清單（括弧/方括弧/引號內的逗號不切，如 :not(a,b)、[data-x="1,2"]）。"""
+    parts, buf, depth, quote = [], "", 0, None
+    i = 0
+    while i < len(sel):
+        ch = sel[i]
+        if quote:
+            buf += ch
+            if ch == "\\" and i + 1 < len(sel):
+                buf += sel[i + 1]
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+            buf += ch
+        elif ch in "([":
+            depth += 1
+            buf += ch
+        elif ch in ")]":
+            depth -= 1
+            buf += ch
+        elif ch == "," and depth == 0:
+            parts.append(buf)
+            buf = ""
+        else:
+            buf += ch
+        i += 1
+    parts.append(buf)
+    return [p.strip() for p in parts if p.strip()]
+
+
 def _top_level_selectors(src):
-    """移除 @media 區塊後，抓出仍在頂層的選擇器名稱（粗略狀態機）。"""
-    depth, media_depth, out, buf = 0, None, [], ""
+    """抓出頂層（depth==0，不在任何區塊內）的選擇器名稱。
+
+    字串內的大括號不計深度（content:"{" 不擾亂後續判定）；@charset/@import 等
+    以 ; 結尾的頂層敘述清緩衝，避免吞掉下一選擇器；@media/@supports/@layer/
+    @container/@keyframes 區塊內的選擇器因 depth>0 自動排除（不需 media 旗標）。
+    """
+    depth, out, buf, quote = 0, [], "", None
     i = 0
     while i < len(src):
         ch = src[i]
-        if src[i:i + 6] == "@media" and media_depth is None:
-            media_depth = depth
-        if ch == "{":
-            if media_depth is None:
+        if quote:
+            buf += ch
+            if ch == "\\" and i + 1 < len(src):
+                buf += src[i + 1]
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in "\"'":
+            quote = ch
+            buf += ch
+        elif ch == "{":
+            if depth == 0:
                 sel = buf.strip()
-                if sel and not sel.startswith("@") and depth == 0:
-                    out.extend(s.strip() for s in sel.split(","))
+                if sel and not sel.startswith("@"):
+                    out.extend(_split_selector_list(sel))
             buf = ""
             depth += 1
         elif ch == "}":
-            depth -= 1
-            if media_depth is not None and depth == media_depth:
-                media_depth = None
+            depth = max(0, depth - 1)
+            buf = ""
+        elif ch == ";" and depth == 0:
             buf = ""
         else:
             buf += ch
         i += 1
     return out
+
+
+def _mask_css(text):
+    """遮罩字串內容與 url(...) 內文（換空白、保留長度與換行，供行號對映）。
+
+    避免 `content:"foo=bar;"`、`url(data:...;charset=...)` 等合法內容被
+    `=`-誤用與自訂屬性掃描誤判；引號內的 var(--x)、--x: 定義亦不計。
+    """
+    out = list(text)
+    quote = None
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if ch == "\\" and i + 1 < len(text):
+                for k in (i, i + 1):
+                    if out[k] != "\n":
+                        out[k] = " "
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            elif ch != "\n":
+                out[i] = " "
+        elif ch in "\"'":
+            quote = ch
+        elif text[i:i + 4].lower() == "url(":
+            j = text.find(")", i + 4)
+            if j == -1:
+                j = len(text) - 1
+            for k in range(i + 4, j):
+                if out[k] != "\n":
+                    out[k] = " "
+            i = j
+        i += 1
+    return "".join(out)
+
+
+def _css_eq_matches(text):
+    """遮罩後掃描 `屬性=值`（誤用 = 取代 :）。回傳 (masked_text, matches)；masked 與原文同長，行號可直接對映。"""
+    masked = _mask_css(text)
+    return masked, list(_CSS_EQ_RE.finditer(masked))
+
+
+def _css_eq_hits(text):
+    """疑似 = 誤用清單（'prop=value' 字串；已排除合法的 type/data-theme 屬性選擇器語境）。"""
+    _, ms = _css_eq_matches(text)
+    return [f"{m.group(1)}={m.group(2)}" for m in ms if m.group(1) not in ("type", "data-theme")]
 
 
 def _sec_css(src):
@@ -1160,11 +1330,12 @@ def _sec_css(src):
     c = Check("CSS", "屬性誤用 = 取代 :（語法錯誤）")
     eq_bugs = []
     for p, text in css_nc.items():
-        for m in _CSS_EQ_RE.finditer(text):
+        masked, matches = _css_eq_matches(text)
+        for m in matches:
             prop = m.group(1)
-            if prop in ("type", "data-theme"):  # 合法的屬性選擇器語境
+            if prop in ("type", "data-theme"):  # 合法語境已在 _css_eq_hits 排除，此處保持一致
                 continue
-            line = text.count("\n", 0, m.start()) + 1
+            line = masked.count("\n", 0, m.start()) + 1
             eq_bugs.append(f"{os.path.basename(p)}:{line} `{prop}={m.group(2)}`")
     if eq_bugs:
         c.error(f"疑似 = 誤用取代 :（{len(eq_bugs)} 處）: {eq_bugs[:10]}", "改成 `屬性: 值;`", "; ".join(eq_bugs[:5]))
@@ -1175,8 +1346,9 @@ def _sec_css(src):
     c = Check("CSS", "自訂屬性 (--xxx) 有使用但未定義")
     defined, used = set(), {}
     for p, text in css_nc.items():
-        defined.update(_VAR_DEF_RE.findall(text))
-        for m in _VAR_USE_RE.finditer(text):
+        masked = _mask_css(text)  # 字串內的 --x:/var(--x) 不是定義或使用，避免誤判
+        defined.update(_VAR_DEF_RE.findall(masked))
+        for m in _VAR_USE_RE.finditer(masked):
             used.setdefault(m.group(1), []).append(os.path.basename(p))
     for p, text in html.items():  # HTML 行內 style 也可定義／使用（如熱力圖 --cell-bg）
         defined.update(_INLINE_VAR_DEF_RE.findall(text))
@@ -1209,7 +1381,25 @@ def _sec_css(src):
     add(c)
 
 
-def _sec_js_datatable(html):
+def _datatable_col_refs(text):
+    """DataTable 欄位引用集合：字面 cols:[...] + 動態定義（COL_GROUPS pair 首元素、
+    COL_DEFAULT/baseCols/VAL_COLS 平陣列、cols 行內的 .concat([...])）。
+    screener 以 visibleCols()/COL_GROUPS 動態組裝 cols，舊掃描完全漏檢，補此路徑。"""
+    refs = set()
+    for cm in _COLS_RE.finditer(text):
+        refs.update(_COL_NAME_RE.findall(cm.group(1)))
+    for fm in _COLDEF_FLAT_RE.finditer(text):
+        refs.update(_COL_NAME_RE.findall(fm.group(1)))
+    for gm in _COLDEF_GROUPS_RE.finditer(text):
+        refs.update(_COLGROUP_PAIR_RE.findall(gm.group(1)))
+    for line in text.splitlines():
+        if "cols" in line.lower():
+            for cm in _CONCAT_COLS_RE.finditer(line):
+                refs.update(_COL_NAME_RE.findall(cm.group(1)))
+    return refs
+
+
+def _sec_js_datatable(html, js=None):
     """六、MKLAB.DataTable 的 cols 必須都存在於 mklab-core.js 的 COLUMNS（否則建構子 throw、表格靜默消失）。"""
     core = os.path.join(ROOT, "assets", "js", "mklab-core.js")
     c = Check("JS", "DataTable cols 是否都在 COLUMNS 定義內")
@@ -1221,10 +1411,13 @@ def _sec_js_datatable(html):
     columns_keys = set(_COLUMN_KEY_RE.findall(m.group(1))) if m else set()
     unknown = []
     for hf, text in html.items():
-        for cm in _COLS_RE.finditer(text):
-            for col in _COL_NAME_RE.findall(cm.group(1)):
-                if columns_keys and col not in columns_keys:
-                    unknown.append(f"{os.path.basename(hf)}: '{col}'")
+        for col in sorted(_datatable_col_refs(text)):
+            if columns_keys and col not in columns_keys:
+                unknown.append(f"{os.path.basename(hf)}: '{col}'")
+    for jf, text in (js or {}).items():
+        for col in sorted(_datatable_col_refs(text)):
+            if columns_keys and col not in columns_keys:
+                unknown.append(f"{os.path.basename(jf)}: '{col}'")
     if not columns_keys:
         # fail-closed：解析不到 COLUMNS 等於必要檢查無法執行，不得以 WARNING 放行
         c.error("解析不到 mklab-core.js 的 COLUMNS 定義，無法完成 DataTable 欄位交叉比對",
@@ -1290,7 +1483,7 @@ def _sec_charts_and_links(html):
     c = Check("Links", "內部連結 HTTP 200 (本地)")
     broken = []
     for hf, text in html.items():
-        for m in _HREF_RE.finditer(text):
+        for m in _RES_RE.finditer(text):  # href 與 src（script/img）同查：src 404 頁面靜默缺功能
             href = m.group(1)
             base = href.split("?")[0].split("#")[0]
             # 排除外部連結、錨點、data:／mailto:／javascript:、絕對路徑、純 query
@@ -1313,6 +1506,19 @@ def _write_report(json_path):
     errors = sum(c.status == "ERROR" for c in checks)
     warnings = sum(c.status == "WARNING" for c in checks)
     block = errors > 0
+
+    if json_path:
+        # 完整性門檻（fail closed）：必要項缺漏、或有效檢查數低於契約下限 → 直接拋錯，
+        # 且在任何檔案寫入前拋錯：不得先寫出標示 ALLOW DEPLOY 的報告再發現完整性不足。
+        missing_required = [n for n in REQUIRED_CHECKS if n not in executed_names]
+        if missing_required:
+            raise RuntimeError(f"required checks missing: {missing_required}")
+        floor = EXPECTED_CHECKS_TOTAL - CONDITIONAL_CHECK_SLACK
+        effective = effective_check_count([{"cat": x.cat, "name": x.name} for x in checks])
+        if effective < floor:
+            raise RuntimeError(f"executed {len(executed_names)} (effective {effective}) < "
+                               f"floor {floor} (expected_checks_total {EXPECTED_CHECKS_TOTAL})")
+
     now = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = [
         "# mklab-stock QA Gate 報告",
@@ -1345,23 +1551,14 @@ def _write_report(json_path):
     print(report)
 
     if json_path:
-        # 完整性門檻（fail closed）：必要項缺漏、或有效檢查數低於契約下限 → 不產出報告
-        missing_required = [n for n in REQUIRED_CHECKS if n not in executed_names]
-        if missing_required:
-            raise RuntimeError(f"required checks missing: {missing_required}")
-        cond_slack = _QA_CONTRACT.get("conditional_check_slack", 3)
-        effective = effective_check_count([{"cat": x.cat, "name": x.name} for x in checks])
-        if effective < EXPECTED_CHECKS_TOTAL - cond_slack:
-            raise RuntimeError(f"executed {len(executed_names)} (effective {effective}) < "
-                               f"floor {EXPECTED_CHECKS_TOTAL - cond_slack} (expected_checks_total {EXPECTED_CHECKS_TOTAL})")
         with open(json_path, "w", encoding="utf-8") as fh:
             json.dump({"schema_version": SCHEMA_VERSION,
-                       "allow_deploy": not block, "errors": errors, "warnings": warnings,
-                       "expected_checks": len(executed_names),
-                       "scan_completed": True,
-                       "required_checks": list(REQUIRED_CHECKS),
-                       "checks": [{k: getattr(c, k) for k in ("cat", "name", "status", "detail")} for c in checks]},
-                      fh, ensure_ascii=False, indent=2)
+                      "allow_deploy": not block, "errors": errors, "warnings": warnings,
+                      "expected_checks": len(executed_names),
+                      "scan_completed": True,
+                      "required_checks": list(REQUIRED_CHECKS),
+                      "checks": [{k: getattr(c, k) for k in ("cat", "name", "status", "detail")} for c in checks]},
+                     fh, ensure_ascii=False, indent=2)
     return 1 if block else 0
 
 
@@ -1378,7 +1575,7 @@ def run(json_path=None):
     src = _load_sources()
     _sec_html(src["html"])
     _sec_css(src)
-    _sec_js_datatable(src["html"])
+    _sec_js_datatable(src["html"], src.get("js"))
     _sec_pagers(src["html"])
     _sec_js_syntax(src["html"])
     _sec_charts_and_links(src["html"])
@@ -1415,8 +1612,11 @@ def _run_gate():
         print(f"[qa-gate] ERROR: Scanner exited {scan_rc} despite a passing verdict; refusing publication", file=sys.stderr)
         return scan_rc
 
-    print("[qa-gate] 3/3 Run known-error regression tests")
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "tests", "test_known_errors.py")])
+    print("[qa-gate] 3/3 Run regression tests via tests/run_all.py harness")
+    # 經既有 Harness（tests/run_all.py）執行：子進程隔離 + --only 無對應檔/未跑不可假 PASS。
+    # 不直接 subprocess 執行單一測試檔（繞過 Harness，且 sys.exit 在測試程序內被吞無法判定）。
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tests", "run_all.py"),
+                        "--only", "known_errors"], cwd=ROOT)
     if r.returncode != 0:
         print(f"[qa-gate] BLOCK: regression tests exit {r.returncode}", file=sys.stderr)
         return r.returncode
