@@ -617,5 +617,59 @@ class ValidatorExtensionTests(unittest.TestCase):
             self.assertIsInstance(sch, dict, name)
 
 
+class EtfSchemaPhase3Tests(unittest.TestCase):
+    """Phase 3 ETF 主檔與費率 SSOT Schema；只對正式文件唯讀驗證。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.meta = _load_real("etf-meta.json")
+        cls.fees = _load_real("tw-etf-fees.json")
+        cls.meta_schema = sv.load_schema("etf-meta.schema.json")
+        cls.fees_schema = sv.load_schema("tw-etf-fees.schema.json")
+
+    def test_p3_01_real_etf_meta_passes(self):
+        self.assertEqual(sv.validate(self.meta, self.meta_schema), [])
+
+    def test_p3_02_real_tw_etf_fees_passes(self):
+        self.assertEqual(sv.validate(self.fees, self.fees_schema), [])
+
+    def test_p3_03_etf_meta_wrong_type_fails_with_path(self):
+        doc = json.loads(json.dumps(self.meta))
+        doc["etfs"][0]["net_assets_100m"] = "not-a-number"
+        errs = sv.validate(doc, self.meta_schema)
+        self.assertTrue(any("net_assets_100m" in e for e in errs), errs[:5])
+
+    def test_p3_04_tw_etf_fees_wrong_type_fails_with_path(self):
+        doc = json.loads(json.dumps(self.fees))
+        sym = next(iter(doc["funds"]))
+        doc["funds"][sym]["fee_verified"] = "false"
+        errs = sv.validate(doc, self.fees_schema)
+        self.assertTrue(any(f"funds.{sym}.fee_verified" in e for e in errs), errs[:5])
+
+    def test_p3_05_documented_nullable_values_are_allowed(self):
+        meta = json.loads(json.dumps(self.meta))
+        meta["etfs"][0]["tracking_index"] = None
+        meta["etfs"][0]["management_fee"] = None
+        fees = json.loads(json.dumps(self.fees))
+        sym = next(iter(fees["funds"]))
+        fees["funds"][sym]["management_fee"]["rate_pct"] = None
+        fees["funds"][sym]["management_fee"]["source_url"] = None
+        fees["funds"][sym]["aum"]["net_assets_100m"] = None
+        self.assertEqual(sv.validate(meta, self.meta_schema), [])
+        self.assertEqual(sv.validate(fees, self.fees_schema), [])
+
+    def test_p3_06_missing_schema_is_fail_closed(self):
+        import sys
+        qa_dir = os.path.join(ROOT, "skills", "qa-gate")
+        if qa_dir not in sys.path:
+            sys.path.insert(0, qa_dir)
+        import qa_gate
+        errs = qa_gate._validate_json_schema(
+            self.meta, os.path.join(DATA, "schema", "missing-phase3-schema.json")
+        )
+        self.assertTrue(errs and "fail-closed" in errs[0], errs)
+
+
 if __name__ == "__main__":
     unittest.main()
+
