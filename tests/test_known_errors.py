@@ -605,6 +605,50 @@ check("stocks.json 瘦身：寫入端不得再寫這 9 欄",
       f"寫入端殘留 {[k for k in _SLIM_BANNED if chr(34)+k+chr(34) in _slim_writers]}")
 import importlib.util as _iu
 _spec = _iu.spec_from_file_location('build_digest', 'skills/data/build_digest.py'); _bd = _iu.module_from_spec(_spec); _spec.loader.exec_module(_bd)
+
+# Digest P0：盤中/未核驗 TAIEX 不得進歷史；同日已核驗值不得被 None 清空。
+_fd_spec = _iu.spec_from_file_location('fetch_data_digest_test', 'skills/data/fetch_data.py')
+_fd = _iu.module_from_spec(_fd_spec)
+_fd_spec.loader.exec_module(_fd)
+_taiex_fixture = {
+    "stat": "OK",
+    "date": "20261211",
+    "tables": [{
+        "title": "115年12月11日 價格指數(臺灣證券交易所)",
+        "fields": ["指數", "收盤指數", "漲跌(+/-)", "漲跌點數"],
+        "data": [["發行量加權股價指數", "28123.45", "<p>+</p>", "123.45"]],
+    }],
+}
+_taiex_official = _fd._parse_twse_taiex_close(_taiex_fixture, "2026-12-11")
+check("Digest P0：TWSE 指定日官方 TAIEX 價格指數解析為 finalized",
+      bool(_taiex_official and _taiex_official.get("finalized") is True
+           and _taiex_official.get("source") == "TWSE MI_INDEX"
+           and _taiex_official.get("close") == 28123.45
+           and _taiex_official.get("as_of") == "2026-12-11"),
+      str(_taiex_official))
+_taiex_wrong_date = dict(_taiex_fixture, date="20261210")
+check("Digest P0：TWSE 回傳日期不符時拒絕 TAIEX",
+      _fd._parse_twse_taiex_close(_taiex_wrong_date, "2026-12-11") is None)
+check("Digest P0：未 finalized 的 yfinance TAIEX 不進正式摘要",
+      _bd._market_summary_from_twii({
+          "close": 28123.45, "chg_pct": 0.44, "as_of": "2026-12-11",
+          "source": "yfinance", "finalized": False,
+      }, "2026-12-11") is None)
+check("Digest P0：同日 TWSE finalized TAIEX 可進正式摘要",
+      bool(_bd._market_summary_from_twii(_taiex_official, "2026-12-11")))
+import unittest.mock as _mock_digest
+with tempfile.TemporaryDirectory() as _digest_tmp:
+    with _mock_digest.patch.object(_bd, "DIGEST_DIR", _digest_tmp):
+        _prior_market = dict(_taiex_official, name="加權股價指數 (TAIEX)")
+        with open(os.path.join(_digest_tmp, "20261211.json"), "w", encoding="utf-8") as _f:
+            json.dump({"date": "2026-12-11", "market": _prior_market}, _f)
+        _bd.save_digest({"date": "2026-12-11", "generated_at": "2026-12-13T00:00:00+00:00",
+                         "market": None, "top_gainers": [], "top_losers": [],
+                         "top_score": [], "industry_top": [], "industry_bottom": []})
+        with open(os.path.join(_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
+            _saved_digest = json.load(_f)
+        check("Digest P0：None 重跑保留同日既有已核驗 market",
+              _saved_digest.get("market") == _prior_market, str(_saved_digest.get("market")))
 _e1 = _bd.effective_fundamentals({'eps': 22.08, 'eps_off': 98.66, 'roe': 31.7, 'roe_off': 39.77})
 _e2 = _bd.effective_fundamentals({'eps': 3.0, 'eps_off': None, 'roe': 10.0, 'roe_off': None})
 check("EPS 口徑：後端評分與前端同口徑（有官方年化→用年化；無→None；ROE 有官方→用官方）",
