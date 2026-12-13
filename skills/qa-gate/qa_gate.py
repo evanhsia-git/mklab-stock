@@ -20,6 +20,7 @@ import datetime as dt
 import functools
 import glob
 import gzip
+import hashlib
 import importlib.util
 import json
 import math
@@ -762,6 +763,73 @@ def _sec_data():
     _sec_meta_and_freshness(stocks_data, rows, stocks_path)
     _sec_corporate_actions(rows, ca_path)
     return stocks_data, rows
+
+
+def _sec_digest_provenance(stocks_data):
+    """驗證本次重建 Digest 的來源雜湊與台股官方收盤定稿證據。"""
+    c = Check("Data", "Digest 官方收盤定稿與 indices.json SHA256")
+    try:
+        as_of = normalize_date((stocks_data or {}).get("meta", {}).get("as_of"))
+        if not as_of:
+            c.error("stocks.json meta.as_of 無效，無法核對 Digest 日期", "", "data/stocks.json")
+            add(c)
+            return
+        digest_path = os.path.join(ROOT, "data", "digest", as_of.replace("-", "") + ".json")
+        if not os.path.isfile(digest_path):
+            c.error(f"本次行情已重建 Digest，但缺少 {digest_path}", "重新執行 build_digest.py", digest_path)
+            add(c)
+            return
+        indices_path = os.path.join(ROOT, "data", "indices.json")
+        with open(indices_path, "rb") as f:
+            indices_raw = f.read()
+        indices_sha = hashlib.sha256(indices_raw).hexdigest()
+        with open(digest_path, encoding="utf-8") as f:
+            digest = json.load(f)
+        indices = json.loads(indices_raw.decode("utf-8"))
+        provenance = digest.get("source_provenance")
+        errors = []
+        if digest.get("date") != as_of:
+            errors.append(f"Digest date={digest.get('date')} != stocks as_of={as_of}")
+        if not isinstance(provenance, dict):
+            errors.append("缺少 source_provenance")
+        else:
+            if provenance.get("indices_sha256") != indices_sha:
+                errors.append("indices.json SHA256 與 Digest provenance 不一致")
+            if provenance.get("indices_meta_as_of") != (indices.get("meta") or {}).get("as_of"):
+                errors.append("indices meta.as_of 與 Digest provenance 不一致")
+        market = digest.get("market")
+        market_ok = (
+            isinstance(market, dict)
+            and market.get("source") == "TWSE MI_INDEX"
+            and market.get("finalized") is True
+            and str(market.get("as_of") or "")[:10] == as_of
+            and _num(market.get("close")) and market.get("close") > 0
+            and _num(market.get("chg_pct"))
+        )
+        calendar = _opt_json("data/reference/trade-calendar.json") or {}
+        tw_calendar = calendar.get("tw") or {}
+        is_trading_day = as_of in set(tw_calendar.get("trading_days") or [])
+        if is_trading_day and not market_ok:
+            errors.append(f"{as_of} 為交易日，但 Digest market 缺少同日 TWSE finalized 收盤")
+        if market is not None and not market_ok:
+            errors.append("Digest market 存在，但來源／日期／定稿狀態／數值不合格")
+        if isinstance(provenance, dict):
+            expected = {
+                "taiex_as_of": market.get("as_of") if isinstance(market, dict) else None,
+                "taiex_source": market.get("source") if isinstance(market, dict) else None,
+                "taiex_finalized": market.get("finalized") is True if isinstance(market, dict) else False,
+            }
+            for key, value in expected.items():
+                if provenance.get(key) != value:
+                    errors.append(f"source_provenance.{key} 與 Digest market 不一致")
+        if errors:
+            c.error("；".join(errors), "確認全球市場更新完成後重建 Digest；不得以 yfinance 或跨日舊值替代", digest_path)
+        else:
+            c.ok(f"Digest {as_of}；indices SHA256={indices_sha[:12]}…；"
+                 + ("同日官方收盤 finalized" if is_trading_day else "非交易日／日曆未列交易日"))
+    except (OSError, UnicodeError, ValueError, TypeError, AttributeError) as e:
+        c.error(f"Digest provenance 核驗失敗：{e}", "修復來源檔案後重新產生 Digest", "data/digest/")
+    add(c)
 
 
 def _sec_manifest():
@@ -1591,7 +1659,7 @@ def _write_report(json_path):
     return 1 if block else 0
 
 
-def run(json_path=None):
+def run(json_path=None, digest_provenance=False):
     checks.clear()
     executed_names.clear()
     stocks_path = os.path.join(ROOT, "data", "stocks.json")
@@ -1599,6 +1667,8 @@ def run(json_path=None):
 
     _sec_python()
     stocks_data, rows = _sec_data()
+    if digest_provenance and os.environ.get("DIGEST_REBUILT") == "true":
+        _sec_digest_provenance(stocks_data)
     _sec_json_schema(stocks_path, ind_path, rows)
 
     src = _load_sources()
@@ -1616,7 +1686,7 @@ def run(json_path=None):
 # ============================================================
 # CLI 入口
 # ============================================================
-def _run_gate():
+def _run_gate(digest_provenance=False):
     """完整閘門（fail closed）：掃描 → verdict → 已知錯誤回歸測試，任一失敗即阻擋。"""
     print("[qa-gate] 1/3 Generate QA report")
     report = os.path.join(ROOT, "qa-result.json")
@@ -1627,7 +1697,10 @@ def _run_gate():
         except OSError as exc:
             print(f"[qa-gate] ERROR: cannot remove stale QA report: {exc}", file=sys.stderr)
             return 1
-    scan_rc = subprocess.run([sys.executable, os.path.abspath(__file__), "--json", report], cwd=ROOT).returncode
+    scan_cmd = [sys.executable, os.path.abspath(__file__), "--json", report]
+    if digest_provenance:
+        scan_cmd.append("--digest-provenance")
+    scan_rc = subprocess.run(scan_cmd, cwd=ROOT).returncode
     if os.path.islink(report) or not os.path.isfile(report) or os.path.getsize(report) == 0:
         print(f"[qa-gate] ERROR: Missing, empty or unsafe QA report (scanner exit {scan_rc})", file=sys.stderr)
         return 1
@@ -1661,12 +1734,12 @@ def main(argv=None):
             print("Usage: qa_gate.py --json <path>", file=sys.stderr)
             return 2
         try:
-            return run(args[i + 1])
+            return run(args[i + 1], digest_provenance="--digest-provenance" in args)
         except RuntimeError as exc:  # 完整性門檻不足：不產出報告（fail closed）
             print(f"[qa-gate] ERROR: 掃描不完整，未產出報告: {exc}", file=sys.stderr)
             return 1
     if "--gate" in args:
-        return _run_gate()
+        return _run_gate(digest_provenance="--digest-provenance" in args)
     if "--recover" in args or "--freshness" in args:
         write = "--recover" in args
         i = args.index("--recover" if write else "--freshness")
