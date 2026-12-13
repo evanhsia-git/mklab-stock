@@ -1294,14 +1294,88 @@ def _sec_json_schema(stocks_path, ind_path, rows):
     _sec_us_edgar_schema()
 
 
+_PIOTROSKI_DETAIL_KEYS = (
+    "ROA>0", "CFO>0", "ΔROA>0", "CFO>NI", "Δ槓桿降",
+    "Δ流動比升", "Δ毛利率升", "Δ週轉升", "股數未增",
+)
+
+
+def _read_us_edgar_json(path):
+    """嚴格讀取 US EDGAR JSON：拒絕非標準常數與溢位浮點數。"""
+    def reject_constant(token):
+        raise ValueError(f"US EDGAR JSON 含非標準數值常數: {token}")
+
+    def finite_float(token):
+        value = float(token)
+        if not math.isfinite(value):
+            raise ValueError(f"US EDGAR JSON 含非有限數值: {token}")
+        return value
+
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh, parse_constant=reject_constant, parse_float=finite_float)
+
+
+def _us_edgar_semantic_errors(doc):
+    """檢查 Piotroski F、九項明細與覆蓋率的跨欄位一致性。"""
+    errors = []
+    stocks = doc.get("stocks", []) if isinstance(doc, dict) else []
+    for stock in stocks:
+        sym = stock.get("sym", "?")
+        scores = stock.get("scores") or {}
+        names = ("piotroski_f", "piotroski_detail", "piotroski_covered")
+        present = [name in scores for name in names]
+        if not any(present):
+            continue  # 合法缺值：沒有足夠年度事實時不計分
+        if not all(present):
+            missing = [name for name, exists in zip(names, present) if not exists]
+            errors.append(f"{sym}: Piotroski 欄位不完整，缺少 {missing}")
+            continue
+
+        detail = scores["piotroski_detail"]
+        if not isinstance(detail, dict):
+            continue  # 型別錯誤由 Schema 回報
+        actual_keys = set(detail)
+        expected_keys = set(_PIOTROSKI_DETAIL_KEYS)
+        if actual_keys != expected_keys:
+            errors.append(
+                f"{sym}: Piotroski detail 欄位不符，缺少 {sorted(expected_keys - actual_keys)}，"
+                f"多出 {sorted(actual_keys - expected_keys)}"
+            )
+            continue
+
+        invalid = [key for key, value in detail.items()
+                   if value is not None and (type(value) is not int or value not in (0, 1))]
+        if invalid:
+            errors.append(f"{sym}: Piotroski detail 僅允許 0、1、null，異常欄位 {invalid}")
+            continue
+
+        covered_count = sum(value is not None for value in detail.values())
+        score_sum = sum(value for value in detail.values() if value is not None)
+        covered = scores["piotroski_covered"]
+        match = re.fullmatch(r"([0-9]+)/9", covered) if isinstance(covered, str) else None
+        if not match:
+            errors.append(f"{sym}: piotroski_covered 必須使用 n/9 格式，實際 {covered!r}")
+        elif int(match.group(1)) != covered_count:
+            errors.append(
+                f"{sym}: piotroski_covered={covered}，但 detail 有效項目為 {covered_count}/9"
+            )
+        if type(scores["piotroski_f"]) is int and scores["piotroski_f"] != score_sum:
+            errors.append(
+                f"{sym}: piotroski_f={scores['piotroski_f']}，但 detail 加總為 {score_sum}"
+            )
+    return errors
+
+
 def _sec_us_edgar_schema(dataset_path=None, schema_path=None):
     """US EDGAR 正式資料 Schema；可注入測試路徑，但正式掃描固定使用 data/us。"""
     dataset_path = dataset_path or os.path.join(ROOT, "data", "us", "us-edgar.json")
     schema_path = schema_path or os.path.join(ROOT, "data", "schema", "us-edgar.schema.json")
     c = Check("JSON", "us-edgar.json Schema")
     try:
-        doc = _read_json(dataset_path)
+        doc = _read_us_edgar_json(dataset_path)
         errs = _validate_json_schema(doc, schema_path)
+        if not errs:
+            errs.extend(_us_edgar_semantic_errors(doc))
         if errs:
             c.error(
                 f"契約違反 {len(errs)} 項: " + "; ".join(errs[:10]),
