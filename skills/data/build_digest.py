@@ -157,16 +157,34 @@ def save_digest(digest):
     os.makedirs(DIGEST_DIR, exist_ok=True)
     fname = digest['date'].replace('-', '') + '.json'
     path = os.path.join(DIGEST_DIR, fname)
-    # 同一 Digest 日期重跑時，來源暫時失敗不得清空已核驗的正式收盤值。
-    # 只保留同日期且具 TWSE finalized 證據的舊值；不跨日補值、不升級未核驗舊資料。
+    # 同一 Digest 日期重跑時，來源暫時失敗不得清空既有有效 market。
+    # 已核驗值原樣保留；舊版未帶定稿證據的有效值也保留原數值，但明確降為未核驗，
+    # 不跨日期補值、不把舊版資料升級成官方 finalized。
     if digest.get("market") is None and os.path.exists(path):
         try:
             with open(path, encoding="utf-8") as _f:
                 _old = json.load(_f)
-            if (_old.get("date") == digest.get("date")
-                    and _market_summary_from_twii(_old.get("market"), digest.get("date"))):
-                digest["market"] = _old["market"]
-                print("[build_digest] 官方來源暫不可用：保留同日既有已核驗 market")
+            _old_market = _old.get("market")
+            _close = _old_market.get("close") if isinstance(_old_market, dict) else None
+            _chg = _old_market.get("chg_pct") if isinstance(_old_market, dict) else None
+            _valid_old = (
+                isinstance(_close, (int, float)) and not isinstance(_close, bool)
+                and math.isfinite(_close) and _close > 0
+                and isinstance(_chg, (int, float)) and not isinstance(_chg, bool)
+                and math.isfinite(_chg)
+            )
+            if _old.get("date") == digest.get("date") and _valid_old:
+                if _market_summary_from_twii(_old_market, digest.get("date")):
+                    digest["market"] = _old_market
+                    print("[build_digest] 官方來源暫不可用：保留同日既有已核驗 market")
+                else:
+                    _legacy = dict(_old_market)
+                    _legacy.setdefault("as_of", digest.get("date"))
+                    _legacy.setdefault("source", "legacy-preserved-unverified")
+                    _legacy["finalized"] = False
+                    _legacy["verification"] = "legacy-preserved-unverified"
+                    digest["market"] = _legacy
+                    print("[build_digest] 官方來源暫不可用：保留同日既有 market（標記未重新核驗）")
         except (OSError, ValueError, TypeError, AttributeError):
             pass
     with open(path, 'w', encoding='utf-8') as f:
