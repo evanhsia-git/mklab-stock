@@ -167,11 +167,15 @@ def save_digest(digest):
             _old_market = _old.get("market")
             _close = _old_market.get("close") if isinstance(_old_market, dict) else None
             _chg = _old_market.get("chg_pct") if isinstance(_old_market, dict) else None
+            _old_as_of = _old_market.get("as_of") if isinstance(_old_market, dict) else None
+            _same_market_date = (not _old_as_of
+                                 or str(_old_as_of)[:10] == str(digest.get("date"))[:10])
             _valid_old = (
                 isinstance(_close, (int, float)) and not isinstance(_close, bool)
                 and math.isfinite(_close) and _close > 0
                 and isinstance(_chg, (int, float)) and not isinstance(_chg, bool)
                 and math.isfinite(_chg)
+                and _same_market_date
             )
             if _old.get("date") == digest.get("date") and _valid_old:
                 if _market_summary_from_twii(_old_market, digest.get("date")):
