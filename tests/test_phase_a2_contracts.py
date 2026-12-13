@@ -722,6 +722,66 @@ class UsEdgarSchemaPhase3BTests(unittest.TestCase):
             sv.load_schema("missing-us-edgar-schema.json")
 
 
+class UsEdgarQaGateIntegrationTests(unittest.TestCase):
+    """US EDGAR 正式 QA Gate 整合；只讀正式資料，異常情境使用暫存 fixture。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        qa_dir = os.path.join(ROOT, "skills", "qa-gate")
+        if qa_dir not in sys.path:
+            sys.path.insert(0, qa_dir)
+        spec = importlib.util.spec_from_file_location(
+            "qa_gate_us_edgar_test", os.path.join(qa_dir, "qa_gate.py"))
+        cls.qa_gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.qa_gate)
+        cls.dataset_path = os.path.join(DATA, "us", "us-edgar.json")
+        cls.schema_path = os.path.join(DATA, "schema", "us-edgar.schema.json")
+
+    def setUp(self):
+        self.qa_gate.checks.clear()
+        self.qa_gate.executed_names.clear()
+
+    def _last_check(self):
+        self.assertEqual(self.qa_gate.executed_names, {"us-edgar.json Schema"})
+        self.assertEqual(len(self.qa_gate.checks), 1)
+        return self.qa_gate.checks[0]
+
+    def test_real_us_edgar_document_passes_read_only(self):
+        before = open(self.dataset_path, encoding="utf-8").read()
+        self.qa_gate._sec_us_edgar_schema(self.dataset_path, self.schema_path)
+        self.assertEqual(self._last_check().status, "PASS")
+        self.assertEqual(open(self.dataset_path, encoding="utf-8").read(), before,
+                         "QA Gate 驗證不得修改正式 US EDGAR 資料")
+
+    def test_wrong_financial_value_type_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = json.load(open(self.dataset_path, encoding="utf-8"))
+            period = next(iter(doc["stocks"][0]["years"]))
+            doc["stocks"][0]["years"][period]["TotalAssets"] = "not-a-number"
+            bad_path = os.path.join(tmp, "us-edgar.json")
+            with open(bad_path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            self.qa_gate._sec_us_edgar_schema(bad_path, self.schema_path)
+            check = self._last_check()
+            self.assertEqual(check.status, "ERROR")
+            self.assertIn("契約違反", check.detail)
+
+    def test_missing_schema_blocks(self):
+        self.qa_gate._sec_us_edgar_schema(
+            self.dataset_path, os.path.join(DATA, "schema", "missing-us-edgar.schema.json"))
+        check = self._last_check()
+        self.assertEqual(check.status, "ERROR")
+        self.assertIn("Schema 載入失敗", check.detail)
+
+    def test_missing_data_file_blocks(self):
+        self.qa_gate._sec_us_edgar_schema(
+            os.path.join(DATA, "us", "missing-us-edgar.json"), self.schema_path)
+        check = self._last_check()
+        self.assertEqual(check.status, "ERROR")
+        self.assertIn("讀取失敗", check.detail)
+
+
 if __name__ == "__main__":
     unittest.main()
 
