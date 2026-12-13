@@ -1213,16 +1213,41 @@ def _sec_corporate_actions(rows, ca_path):
     add(c)
 
 
+def _validate_stocks_schema(stocks_data, schema_path):
+    """Phase 2 型別契約（PR #103 計畫）：以 master.schema.json + schema_validator
+    驗證 stocks.json 型別。回錯誤字串清單（含 JSON Path）；Schema 載入或驗證器
+    異常 → 單一 fail-closed 錯誤（明確回報，絕不靜默視為 PASS）。"""
+    try:
+        import schema_validator as _sv
+        schema = _read_json(schema_path)
+    except Exception as e:  # noqa: BLE001 — 載入失敗必須明示，不得吞掉
+        return [f"Schema 載入失敗（fail-closed）: {e}"]
+    try:
+        return list(_sv.validate(stocks_data, schema))
+    except Exception as e:  # noqa: BLE001 — 驗證器異常同樣 fail-closed
+        return [f"Schema 驗證異常（fail-closed）: {e}"]
+
+
 def _sec_json_schema(stocks_path, ind_path, rows):
-    """三、JSON Schema：stocks 必要欄位、industry 非空。"""
+    """三、JSON Schema：stocks 必要欄位＋型別契約（master.schema）、industry 非空。"""
     required = {"sym", "name", "price", "open", "high", "low", "volume"}
     c = Check("JSON", "stocks.json Schema")
     try:
         missing = [s.get("sym", "?") for s in rows if not all(k in s for k in required)]
+        schema_errs = _validate_stocks_schema(
+            _read_json(stocks_path),
+            os.path.join(ROOT, "data", "schema", "master.schema.json"))
+        problems = []
         if missing:
-            c.error(f"缺漏欄位: {missing[:10]}", "補齊 Schema", stocks_path)
+            problems.append(f"缺漏欄位: {missing[:10]}")
+        if schema_errs:
+            problems.append(f"型別契約違反 {len(schema_errs)} 項: "
+                            + "; ".join(schema_errs[:10]))
+        if problems:
+            c.error("; ".join(problems),
+                    "修正資料型別/欄位（不得放寬契約或補造資料）", stocks_path)
         else:
-            c.ok(f"schema 完整 ({len(rows)} 檔)")
+            c.ok(f"schema 完整 ({len(rows)} 檔，型別契約 0 違反)")
     except Exception as e:
         c.error(f"讀取失敗: {e}", "", stocks_path)
     add(c)
