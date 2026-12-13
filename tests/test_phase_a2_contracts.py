@@ -781,6 +781,55 @@ class UsEdgarQaGateIntegrationTests(unittest.TestCase):
         self.assertEqual(check.status, "ERROR")
         self.assertIn("讀取失敗", check.detail)
 
+    def _assert_fixture_blocks(self, doc, expected_text):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_path = os.path.join(tmp, "us-edgar.json")
+            with open(bad_path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            self.qa_gate._sec_us_edgar_schema(bad_path, self.schema_path)
+            check = self._last_check()
+            self.assertEqual(check.status, "ERROR")
+            self.assertIn(expected_text, check.detail)
+
+    def test_non_finite_json_constant_blocks(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if s.get("years"))
+        period = next(iter(row["years"]))
+        row["years"][period]["TotalAssets"] = float("nan")
+        self._assert_fixture_blocks(doc, "非標準數值常數")
+
+    def test_overflow_float_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "overflow.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write('{"value": 1e999}')
+            with self.assertRaisesRegex(ValueError, "非有限數值"):
+                self.qa_gate._read_us_edgar_json(path)
+
+    def test_piotroski_score_must_equal_detail_sum(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if "piotroski_f" in s.get("scores", {}))
+        row["scores"]["piotroski_f"] += 1
+        self._assert_fixture_blocks(doc, "detail 加總")
+
+    def test_piotroski_detail_only_allows_zero_one_or_null(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if "piotroski_detail" in s.get("scores", {}))
+        row["scores"]["piotroski_detail"]["ROA>0"] = 2
+        self._assert_fixture_blocks(doc, "僅允許 0、1、null")
+
+    def test_piotroski_coverage_must_match_detail(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if "piotroski_covered" in s.get("scores", {}))
+        row["scores"]["piotroski_covered"] = "0/9"
+        self._assert_fixture_blocks(doc, "有效項目")
+
+    def test_piotroski_fields_must_be_present_together(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if "piotroski_detail" in s.get("scores", {}))
+        row["scores"].pop("piotroski_detail")
+        self._assert_fixture_blocks(doc, "欄位不完整")
+
 
 if __name__ == "__main__":
     unittest.main()
