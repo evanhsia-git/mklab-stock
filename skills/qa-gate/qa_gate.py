@@ -1264,6 +1264,8 @@ def _sec_json_schema(stocks_path, ind_path, rows):
             c.error("產業資料為空", "檢查匯出邏輯", ind_path)
     except Exception as e:
         c.error(f"讀取失敗: {e}", "", ind_path)
+    add(c)
+
     # Phase 3：兩份具明確正式資料對象的台灣 ETF 契約；缺檔/壞 Schema 一律 ERROR。
     for filename, schema_name in (
         ("etf-meta.json", "etf-meta.schema.json"),
@@ -1287,8 +1289,6 @@ def _sec_json_schema(stocks_path, ind_path, rows):
         except Exception as e:
             c.error(f"讀取失敗: {e}", "", dataset_path)
         add(c)
-
-    add(c)
 
 
 def _load_sources():
