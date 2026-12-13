@@ -2401,6 +2401,14 @@ finally:
     os.chdir(_saved_cwd)
     _shutil.rmtree(_td4, ignore_errors=True)
 
+# P0-2：_safe_target(".") 不得回傳 ROOT 目錄本身（契約嚴謹性）
+try:
+    _qg._safe_target(".")
+    _root_rejected = False
+except RuntimeError:
+    _root_rejected = True
+check("P0-2: _safe_target('.') 拒絕回傳 ROOT 目錄本身", _root_rejected, "")
+
 # ── P1 回歸（2026-12-13 qa_gate 第二輪）──
 # P1-1：_top_level_selectors 必須尊重字串（大括號不計深度）、; 清緩衝、逗號只在括弧外切分
 _tl = _qg._top_level_selectors

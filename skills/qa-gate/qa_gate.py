@@ -244,6 +244,8 @@ def _safe_target(path):
             raise RuntimeError(f"Refusing symlink in recovery path: {path}")
         node = node.parent
     resolved = cand.resolve()
+    if resolved == root:
+        raise RuntimeError(f"Invalid repository path: {path}")
     if not resolved.is_relative_to(root):
         raise RuntimeError(f"Recovery path escapes repository: {path}")
     return resolved
