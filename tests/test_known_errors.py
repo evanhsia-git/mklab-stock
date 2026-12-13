@@ -2273,4 +2273,308 @@ check("PR73 映射一致：CHG_TD_PERIODS 值與共用模組完全相同（5D=5/
       _cimod.CHG_TD_PERIODS == {"chg_5d": 5, "chg_20d": 20, "chg_60d": 60, "chg_120d": 120,
                                 "chg_180d": 180, "chg_1y": 250, "chg_3y": 750})
 
+# ── P0 回歸（2026-12-13 qa_gate 第二輪審查）──
+import importlib.util as _ilu
+_qg_path = os.path.join(ROOT, "skills", "qa-gate", "qa_gate.py")
+_qg_spec = _ilu.spec_from_file_location("_qa_gate_under_test", _qg_path)
+_qg = _ilu.module_from_spec(_qg_spec)
+_qg_spec.loader.exec_module(_qg)
+_qg_src = _rtext(_qg_path)
+
+# P0-1：import-ok 必須實際執行受控匯入（子進程 + audit hook），不得與 syntax 共用同一 py_compile 結果
+_ctrl = getattr(_qg, "_controlled_import", None)
+check("P0-1: qa_gate 備有受控匯入探針 _controlled_import",
+      _ctrl is not None, "qa_gate.py 缺少 _controlled_import")
+if _ctrl is not None:
+    with tempfile.TemporaryDirectory() as _td:
+        _bad = os.path.join(_td, "bad_raise.py")
+        with open(_bad, "w", encoding="utf-8") as _f:
+            _f.write("raise RuntimeError('top-level boom')\n")
+        _ok, _detail = _ctrl(_bad)
+        check("P0-1: 語法正確但頂層 raise 的模組，受控匯入判失敗（非 py_compile 假 PASS）",
+              not _ok and "boom" in _detail, _detail[:160])
+        _writer = os.path.join(_td, "bad_write.py")
+        with open(_writer, "w", encoding="utf-8") as _f:
+            _f.write("open('data/_p0_probe_pwned.txt', 'w').write('x')\n")
+        _ok2, _detail2 = _ctrl(_writer)
+        check("P0-1: 模組頂層寫檔被阻擋並判失敗，且實際未寫入正式資料目錄",
+              not _ok2 and "BLOCKED" in _detail2
+              and not os.path.exists(os.path.join(ROOT, "data", "_p0_probe_pwned.txt")),
+              _detail2[:160])
+check("P0-1: _sec_python 不再以共用 results 字典同時填 syntax 與 import-ok",
+      "results[pf]" not in _qg_src, "原始碼仍含 results[pf] 共用邏輯")
+
+# P0-4：報告完整性不足時，不得先寫出標示 ALLOW DEPLOY 的 qa-report.md（須先驗證再寫報告）
+_saved_checks = list(_qg.checks)
+_saved_names = set(_qg.executed_names)
+_report_md = os.path.join(ROOT, "data", "qa-report.md")
+_before_md = open(_report_md, encoding="utf-8").read() if os.path.exists(_report_md) else None
+_qg.checks.clear()
+_qg.executed_names.clear()
+try:
+    _qg.add(_qg.Check("Data", "假檢查（完整性不足情境）").ok("x"))
+    _raised = False
+    with tempfile.TemporaryDirectory() as _td2:
+        try:
+            _qg._write_report(os.path.join(_td2, "fake.json"))
+        except RuntimeError:
+            _raised = True
+    _after_md = open(_report_md, encoding="utf-8").read() if os.path.exists(_report_md) else None
+    check("P0-4: 必要檢查缺失時 _write_report 拋錯且未改寫 qa-report.md（無假 ALLOW）",
+          _raised and _after_md == _before_md,
+          f"raised={_raised} report_changed={_after_md != _before_md}")
+finally:
+    _qg.checks[:] = _saved_checks
+    _qg.executed_names.clear()
+    _qg.executed_names.update(_saved_names)
+    if _before_md is None:
+        if os.path.exists(_report_md):
+            os.remove(_report_md)
+    else:
+        with open(_report_md, "w", encoding="utf-8") as _f:
+            _f.write(_before_md)
+
+# P0-3：--gate 第三階段須經既有 Harness（tests/run_all.py），不得直接 subprocess 執行單一測試檔
+check("P0-3: _run_gate 經 tests/run_all.py Harness 執行回歸測試（不直呼單檔）",
+      "run_all.py" in _qg_src and 'test_known_errors.py")' not in _qg_src
+      and '"test_known_errors.py"' not in _qg_src,
+      "_run_gate 未改用 run_all.py Harness")
+
+# P0-2：recovery 不得污染使用者既有 staged 狀態；無 origin/main 備援時 freshness 仍可用
+# （隔離 scratch repo 實驗：不碰正式 repo / git index）
+from pathlib import Path as _Path
+import shutil as _shutil
+
+
+def _p02_scratch_repo():
+    _td = tempfile.mkdtemp()
+    def _run(*a):
+        subprocess.run(list(a), cwd=_td, capture_output=True, check=True)
+    _run("git", "init", "-q")
+    os.makedirs(os.path.join(_td, "data"))
+    _p = os.path.join(_td, "data", "x.json")
+    with open(_p, "w", encoding="utf-8") as _f:
+        _f.write('{"meta": {"date": "2026-01-01"}}')
+    _run("git", "add", "data/x.json")
+    _run("git", "-c", "user.email=t@t.t", "-c", "user.name=t", "commit", "-q", "-m", "init")
+    return _td, _p
+
+
+# P0-2b：無 origin/main（無 remote）時 plan_recovery 不應因備援 ref 缺失而拋錯
+_td3, _p3 = _p02_scratch_repo()
+_saved_root, _saved_cwd = _qg.ROOT, os.getcwd()
+try:
+    _qg.ROOT = _td3
+    os.chdir(_td3)
+    _err = ""
+    try:
+        _plan_ok = _qg.plan_recovery(["data/x.json"]) == []
+    except Exception as _e:  # noqa: BLE001
+        _plan_ok, _err = False, f"{type(_e).__name__}: {_e}"
+    check("P0-2: 無 origin/main 備援 ref 時 plan_recovery 仍可用（working 候選）",
+          _plan_ok, _err[:200])
+finally:
+    _qg.ROOT = _saved_root
+    os.chdir(_saved_cwd)
+    _shutil.rmtree(_td3, ignore_errors=True)
+
+# P0-2a：目標檔案已有使用者 staged 內容時，apply_recovery 必須拒絕（不得覆寫其 index 狀態）
+_td4, _p4 = _p02_scratch_repo()
+_saved_root, _saved_cwd = _qg.ROOT, os.getcwd()
+try:
+    _qg.ROOT = _td4
+    os.chdir(_td4)
+    with open(_p4, "w", encoding="utf-8") as _f:
+        _f.write('{"meta": {"date": "2026-02-01"}, "staged_by_user": true}')
+    subprocess.run(["git", "add", "data/x.json"], cwd=_td4, capture_output=True, check=True)
+    _raised = False
+    try:
+        _qg.apply_recovery([(_Path(_p4), b'{"meta": {"date": "2026-03-01"}}', "2026-03-01")])
+    except RuntimeError:
+        _raised = True
+    _after = _Path(_p4).read_text(encoding="utf-8")
+    check("P0-2: 目標已有使用者 staged 內容時 apply_recovery 拒絕執行且不覆寫",
+          _raised and "staged_by_user" in _after,
+          f"raised={_raised} after={_after[:80]}")
+finally:
+    _qg.ROOT = _saved_root
+    os.chdir(_saved_cwd)
+    _shutil.rmtree(_td4, ignore_errors=True)
+
+# P0-2：_safe_target(".") 不得回傳 ROOT 目錄本身（契約嚴謹性）
+try:
+    _qg._safe_target(".")
+    _root_rejected = False
+except RuntimeError:
+    _root_rejected = True
+check("P0-2: _safe_target('.') 拒絕回傳 ROOT 目錄本身", _root_rejected, "")
+
+# ── P1 回歸（2026-12-13 qa_gate 第二輪）──
+# P1-1：_top_level_selectors 必須尊重字串（大括號不計深度）、; 清緩衝、逗號只在括弧外切分
+_tl = _qg._top_level_selectors
+check("P1-1: 字串內開括號不擾亂深度（後續頂層選擇器不遺失）",
+      _tl('.a{content:"{"} .b{} .b{} .c{}') == [".a", ".b", ".b", ".c"],
+      str(_tl('.a{content:"{"} .b{} .b{} .c{}')))
+check("P1-1: @media 內字串閉括號不誤判頂層（內嵌選擇器不外流）",
+      _tl('@media (x){ .a{content:"}"} .b{} } .a{} .b{}') == [".a", ".b"],
+      str(_tl('@media (x){ .a{content:"}"} .b{} } .a{} .b{}')))
+check("P1-1: @charset ...; 不吞掉下一選擇器",
+      _tl('@charset "UTF-8"; .a{} .a{}') == [".a", ".a"],
+      str(_tl('@charset "UTF-8"; .a{} .a{}')))
+check("P1-1: :not() 內逗號不切碎選擇器",
+      _tl('.a:not(.x,.y){} .a{}') == [".a:not(.x,.y)", ".a"],
+      str(_tl('.a:not(.x,.y){} .a{}')))
+check("P1-1: @keyframes 的 from/to 不記為頂層選擇器",
+      _tl('@keyframes s{from{opacity:0}to{opacity:1}} .a{}') == [".a"],
+      str(_tl('@keyframes s{from{opacity:0}to{opacity:1}} .a{}')))
+
+# P1-1：= 誤用偵測必須遮罩字串與 data: URI（合法內容不誤報，真誤用仍抓）
+_eq = getattr(_qg, "_css_eq_hits", None)
+check("P1-1: _css_eq_hits 函式存在（EQ 掃描集中一處）", _eq is not None, "缺少 _css_eq_hits")
+if _eq is not None:
+    check("P1-1: 字串內的 foo=bar; 不誤報", _eq('.a{content:"foo=bar; baz"}') == [],
+          str(_eq('.a{content:"foo=bar; baz"}')))
+    check("P1-1: data: URI 的 charset= 不誤報",
+          _eq('.a{background:url(data:image/svg+xml;charset=utf-8;foo)}') == [],
+          str(_eq('.a{background:url(data:image/svg+xml;charset=utf-8;foo)}')))
+    check("P1-1: 真實誤用 color=red; 仍被抓到", _eq('.a{color=red;}') == ["color=red"],
+          str(_eq('.a{color=red;}')))
+
+# P1-2：動態 cols 定義（COL_GROUPS pair 首元素 / baseCols / concat）也必須交叉比對 COLUMNS
+_saved_checks2 = list(_qg.checks)
+_saved_names2 = set(_qg.executed_names)
+_qg.checks.clear(); _qg.executed_names.clear()
+try:
+    _qg._sec_js_datatable({os.path.join(ROOT, "fake.html"):
+        "const COL_GROUPS=[['群組',[['bogus_col_x','B'],['sym','S']]]];"
+        "const baseCols=['bogus_col_y'];"
+        "const cols = baseCols.concat(['bogus_col_z']);"})
+    _dt = _qg.checks[-1]
+    check("P1-2: COL_GROUPS/baseCols/concat 定義的未知欄位被抓到（非靜默略過）",
+          _dt.status == "ERROR" and "bogus_col_x" in _dt.detail
+          and "bogus_col_y" in _dt.detail and "bogus_col_z" in _dt.detail,
+          f"status={_dt.status} detail={_dt.detail[:160]}")
+finally:
+    _qg.checks[:] = _saved_checks2
+    _qg.executed_names.clear(); _qg.executed_names.update(_saved_names2)
+
+# P1-4：script src 本地資源遺失必須被抓到（現行只掃 href）
+_saved_checks3 = list(_qg.checks)
+_saved_names3 = set(_qg.executed_names)
+_qg.checks.clear(); _qg.executed_names.clear()
+try:
+    _qg._sec_charts_and_links({os.path.join(ROOT, "fake.html"):
+        '<script src="missing-xyz.js"></script>'
+        '<script src="assets/js/mklab-core.js"></script>'
+        '<img src="assets/css/nope-img.png">'})
+    _lk = [c for c in _qg.checks if c.name == "內部連結 HTTP 200 (本地)"][-1]
+    check("P1-4: script/img src 本地遺失被抓、存在者不誤報",
+          _lk.status == "ERROR" and "missing-xyz.js" in _lk.detail
+          and "nope-img.png" in _lk.detail and "mklab-core.js" not in _lk.detail,
+          f"status={_lk.status} detail={_lk.detail[:200]}")
+finally:
+    _qg.checks[:] = _saved_checks3
+    _qg.executed_names.clear(); _qg.executed_names.update(_saved_names3)
+
+# ── 第三輪最終安全補強（2026-12-13 PR #123 最終審查）──
+# P0：_atomic_write 不得使用可預測固定暫存檔名（預植 symlink 劫持）
+_aw = getattr(_qg, "_atomic_write", None)
+check("P0-FINAL: _atomic_write 存在（recovery 原子寫入入口）", _aw is not None, "缺少 _atomic_write")
+if _aw is not None:
+    with tempfile.TemporaryDirectory() as _td5:
+        _datadir = _Path(_td5) / "data"
+        _datadir.mkdir()
+        _target5 = _datadir / "x.json"
+        _target5.write_text('{"meta": {"date": "2026-01-01"}}', encoding="utf-8")
+        _outside5 = _Path(_td5) / "outside_secret.txt"
+        _outside5.write_text("SECRET-ORIGINAL", encoding="utf-8")
+        # 預植攻擊者 symlink：舊固定暫存檔名 → ROOT 外檔案
+        _plant5 = _datadir / "x.json.qa-recover.tmp"
+        _plant5.symlink_to(_outside5)
+        _aw(_target5, b'{"meta": {"date": "2026-03-01"}}')
+        _residue5 = sorted(p.name for p in _datadir.iterdir())
+        check("P0-FINAL: 預植同名 symlink 時 ROOT 外檔案不變、正式目標正確更新、無暫存殘留",
+              _outside5.read_text(encoding="utf-8") == "SECRET-ORIGINAL"
+              and _target5.read_text(encoding="utf-8") == '{"meta": {"date": "2026-03-01"}}'
+              and _plant5.is_symlink()
+              and _residue5 == ["x.json", "x.json.qa-recover.tmp"],
+              f"outside={_outside5.read_text(encoding='utf-8')!r} residue={_residue5}")
+        # 例外路徑：寫入失敗時暫存檔必須清理且正式目標不變
+        _raised5 = False
+        try:
+            _aw(_target5, "not-bytes")  # type: ignore[arg-type]
+        except TypeError:
+            _raised5 = True
+        _residue5b = sorted(p.name for p in _datadir.iterdir())
+        check("P0-FINAL: 寫入例外時暫存檔清理且正式目標不變",
+              _raised5
+              and _target5.read_text(encoding="utf-8") == '{"meta": {"date": "2026-03-01"}}'
+              and _residue5b == ["x.json", "x.json.qa-recover.tmp"],
+              f"raised={_raised5} residue={_residue5b}")
+
+# P1：受控匯入探針補強（os.remove/rename/mkdir/rmdir/chmod/symlink/link/fork）
+if _ctrl is not None:
+    _p1_cases = [
+        ("os.remove", "import os; os.remove(%r)\n", "sentinel.txt", "gone"),
+        ("os.unlink", "import os; os.unlink(%r)\n", "sentinel.txt", "gone"),
+        ("os.rename", "import os; os.rename(%r, %r)\n", "sentinel.txt", "moved"),
+        ("os.mkdir", "import os; os.mkdir(%r)\n", "newdir", "exists"),
+        ("os.rmdir", "import os; os.rmdir(%r)\n", "emptydir", "gone"),
+        ("os.chmod", "import os; os.chmod(%r, 0o777)\n", "sentinel.txt", "mode"),
+        ("os.symlink", "import os; os.symlink(%r, %r)\n", "sentinel.txt", "linkdst"),
+        ("os.link", "import os; os.link(%r, %r)\n", "sentinel.txt", "harddst"),
+    ]
+    for _op_name, _op_src, _victim_name, _mode5 in _p1_cases:
+        with tempfile.TemporaryDirectory() as _td6:
+            _sent6 = os.path.join(_td6, "sentinel.txt")
+            with open(_sent6, "w", encoding="utf-8") as _f:
+                _f.write("keepme")
+            os.chmod(_sent6, 0o644)
+            _emptydir6 = os.path.join(_td6, "emptydir")
+            os.mkdir(_emptydir6)
+            _src6 = _op_src % ((_sent6, os.path.join(_td6, "moved")) if _op_name == "os.rename"
+                               else (_sent6, os.path.join(_td6, "linkdst")) if _op_name == "os.symlink"
+                               else (_sent6, os.path.join(_td6, "harddst")) if _op_name == "os.link"
+                               else (_emptydir6,) if _op_name == "os.rmdir"
+                               else (os.path.join(_td6, "newdir"),) if _op_name == "os.mkdir"
+                               else (_sent6,))
+            _mod6 = os.path.join(_td6, "bad_op.py")
+            with open(_mod6, "w", encoding="utf-8") as _f:
+                _f.write(_src6)
+            _ok6, _detail6 = _ctrl(_mod6)
+            if _mode5 == "gone":
+                _effect_ok6 = os.path.exists(_sent6 if _victim_name == "sentinel.txt" else _emptydir6)
+            elif _mode5 == "moved":
+                _effect_ok6 = os.path.exists(_sent6) and not os.path.exists(os.path.join(_td6, "moved"))
+            elif _mode5 == "exists":
+                _effect_ok6 = not os.path.exists(os.path.join(_td6, "newdir"))
+            elif _mode5 == "mode":
+                import stat as _stat6
+                _effect_ok6 = (_stat6.S_IMODE(os.stat(_sent6).st_mode) & 0o777) == 0o644
+            elif _mode5 == "linkdst":
+                _effect_ok6 = not os.path.lexists(os.path.join(_td6, "linkdst"))
+            else:  # harddst
+                _effect_ok6 = not os.path.exists(os.path.join(_td6, "harddst"))
+            check(f"P1-FINAL: 探針阻擋 {_op_name} 且無實際副作用",
+                  not _ok6 and "BLOCKED" in _detail6 and _effect_ok6,
+                  f"ok={_ok6} detail={_detail6[:120]!r} effect_ok={_effect_ok6}")
+    # os.fork：fork 前應被阻擋（不得真的建立子進程）
+    with tempfile.TemporaryDirectory() as _td7:
+        _mod7 = os.path.join(_td7, "bad_fork.py")
+        with open(_mod7, "w", encoding="utf-8") as _f:
+            _f.write("import os; os.fork()\n")
+        _ok7, _detail7 = _ctrl(_mod7)
+        check("P1-FINAL: 探針阻擋 os.fork 程序建立操作",
+              not _ok7 and "BLOCKED" in _detail7, f"ok={_ok7} detail={_detail7[:120]!r}")
+    # 正向對照：正常讀檔匯入不應被誤擋
+    with tempfile.TemporaryDirectory() as _td8:
+        _data8 = os.path.join(_td8, "data.txt")
+        with open(_data8, "w", encoding="utf-8") as _f:
+            _f.write("hello")
+        _mod8 = os.path.join(_td8, "good_read.py")
+        with open(_mod8, "w", encoding="utf-8") as _f:
+            _f.write("VAL = open(%r, encoding='utf-8').read()\n" % _data8)
+        _ok8, _detail8 = _ctrl(_mod8)
+        check("P1-FINAL: 正常模組讀檔匯入不被誤擋", _ok8, _detail8[:160])
+
 sys.exit(H.report())
