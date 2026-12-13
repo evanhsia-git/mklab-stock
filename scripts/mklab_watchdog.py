@@ -49,7 +49,7 @@ from data_rules import (NEW_LISTED_GRACE_DAYS, NEW_LISTED_WINDOW_DAYS,
 
 # ── 常數（兩套門檻並存＋環境）──
 REPO = "/root/mklab-stock"
-REPO_SLUG = "evanhsia-git/mklab-stock"  # GitHub owner/repo（gh api 用；PR2 起可參數化）
+REPO_SLUG = "evanhsia-git/mklab-stock"  # GitHub owner/repo 預設值（gh api 用；旗標/環境變數可覆寫，見 resolve_runtime_paths）
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
 TWSE_URL = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TPEX_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
@@ -69,6 +69,20 @@ VERIFY_WAIT_MAX_S = 600                # 修復驗證等待上限（10 分）
 VERIFY_POLL_INTERVAL_S = 60
 VENV_PY = "/root/venvs/quant/bin/python3"
 PY = VENV_PY if os.path.exists(VENV_PY) else sys.executable  # 管線/QA 固定直譯器（修哨兵 #4 地雷）
+
+
+def resolve_runtime_paths(cli_repo=None, cli_venv_py=None, cli_slug=None):
+    """路徑參數化解析：命令列旗標 > 環境變數（MKLAB_REPO/MKLAB_VENV_PY/MKLAB_REPO_SLUG）> 預設常數。
+
+    純函式（不改全域），供 main() 套用與單元測試；預設值維持本機 VPS 佈局，
+    Actions/他機以旗標或環境變數覆寫，不需改碼（fork 友善）。
+    """
+    return {
+        "repo": cli_repo or os.environ.get("MKLAB_REPO") or REPO,
+        "venv_py": cli_venv_py or os.environ.get("MKLAB_VENV_PY") or VENV_PY,
+        "repo_slug": cli_slug or os.environ.get("MKLAB_REPO_SLUG") or REPO_SLUG,
+    }
+
 VALID_SOURCES = ("TWSE", "TPEX")
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 CLASS_DATA, CLASS_MON, CLASS_FRESH = "DATA_ERROR", "MONITORING", "FRESHNESS"
@@ -466,8 +480,12 @@ def check_repo_status(fresh_fetch=True):
 # ═══════════════ Actions Guard（核准書二-3：查詢失敗＝停止，不可當沒工作）═══════════════
 
 def check_actions_running():
-    """檢查 daily-update queued/in_progress＋本機管線 PID。
-    回傳 dict：busy(bool)、reason、checked(bool)。gh 查詢失敗→checked=False（停止自癒）。"""
+    """檢查 daily-update queued/in_progress（僅 workflow runs 查詢，不再查本機管線）。
+
+    回傳 dict：busy(bool)、reason、checked(bool)。gh 查詢失敗→checked=False（停止自癒，fail-closed）。
+    本機 pgrep 管線檢查已移除：排程遷移至 GitHub Actions 後本機程序與資料管線無關，
+    且 Actions 執行環境無 VPS 本機管線可查（保留查詢失敗 fail-closed 語義不變）。
+    """
     out = {"busy": False, "checked": False, "reason": "", "runs": []}
     try:
         r = subprocess.run(["gh", "run", "list", "--workflow", "daily-update.yml",
@@ -493,21 +511,6 @@ def check_actions_running():
     if runs:
         out["busy"] = True
         out["reason"] = f"daily-update 執行中/排隊中 {len(runs)} 筆（run {out['runs'][:3]}）"
-    # 本機管線 PID（fetch_data.py 等）——rc=1 表無程序；其他 rc/異常＝查詢失敗，保守視為忙
-    try:
-        pg = subprocess.run(["pgrep", "-f", "skills/data/(fetch_data|append_prices|repair_history)\\.py"],
-                            capture_output=True, text=True, timeout=15)
-        pids = [p for p in pg.stdout.split() if p]
-        if pids:
-            out["busy"] = True
-            out["reason"] = (out["reason"] + "；" if out["reason"] else "") + f"本機管線執行中 PID {pids[:3]}"
-        elif pg.returncode not in (0, 1):
-            out["busy"] = True
-            out["reason"] = (out["reason"] + "；" if out["reason"] else "") + \
-                f"pgrep 查詢異常 rc={pg.returncode}（保守視為忙）"
-    except Exception as e:  # noqa: BLE001
-        out["reason"] = (out["reason"] + "；" if out["reason"] else "") + f"pgrep 失敗（保守視為忙）: {e}"
-        out["busy"] = True
     return out
 
 
@@ -856,7 +859,17 @@ def main():
     ap.add_argument("--json", action="store_true", help="統一 JSON Schema 輸出（stdout 同時保留人讀摘要）")
     ap.add_argument("--allow-selfheal", action="store_true",
                     help="明確人工授權自癒（預設關閉；Cron/排程不得使用）")
+    ap.add_argument("--repo", help="repo 工作目錄（優先於 MKLAB_REPO 環境變數與預設 /root/mklab-stock）")
+    ap.add_argument("--venv-py", help="管線/QA 直譯器路徑（優先於 MKLAB_VENV_PY 環境變數與預設值）")
+    ap.add_argument("--repo-slug", help="GitHub owner/repo（優先於 MKLAB_REPO_SLUG 環境變數與預設值）")
     args = ap.parse_args()
+
+    # 路徑參數化套用（旗標 > 環境變數 > 預設）：Actions/他機免改碼，本機預設行為不變。
+    global REPO, VENV_PY, PY, REPO_SLUG
+    _paths = resolve_runtime_paths(args.repo, args.venv_py, args.repo_slug)
+    REPO, VENV_PY, REPO_SLUG = _paths["repo"], _paths["venv_py"], _paths["repo_slug"]
+    PY = VENV_PY if os.path.exists(VENV_PY) else sys.executable
+
     allow_selfheal = args.allow_selfheal
 
     # ── flock 全生命週期（核准書二-5）──

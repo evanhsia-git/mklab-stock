@@ -272,20 +272,28 @@ class ActionsGuardTests(unittest.TestCase):
         with mock.patch.object(g.subprocess, "run", _mock_run({
             "gh run list --workflow daily-update.yml --status in_progress": (0, '[{"databaseId": 1}]', ""),
             "gh run list --workflow daily-update.yml --status queued": (0, "[]", ""),
-            "pgrep": (1, "", ""),  # 無本機管線
         })):
             a = g.check_actions_running()
         self.assertTrue(a["checked"])
         self.assertTrue(a["busy"])
         self.assertIn("daily-update", a["reason"])
 
-    def test_52_pgrep_fail_is_busy(self):
-        with mock.patch.object(g.subprocess, "run", _mock_run({
-            "gh run list": (0, "[]", ""),
-            "pgrep": (2, "", "boom"),  # pgrep 本身異常→保守視為忙
-        })):
+    def test_52_no_local_pgrep_dependency(self):
+        # PR2：已移除本機 pgrep 管線檢查——只查 workflow runs，空清單＝不忙，
+        # 且執行過程不得出現任何 pgrep 呼叫（Actions 環境無 VPS 本機管線）。
+        calls = []
+        base_fake = _mock_run({"gh run list": (0, "[]", "")})
+
+        def capturing(cmd, **kw):
+            calls.append(cmd)
+            return base_fake(cmd, **kw)
+
+        with mock.patch.object(g.subprocess, "run", capturing):
             a = g.check_actions_running()
-        self.assertTrue(a["busy"], "pgrep 失敗保守視為忙")
+        self.assertTrue(a["checked"])
+        self.assertFalse(a["busy"], "無執行中 run 時不得因本機程序誤判忙碌")
+        self.assertFalse(any(isinstance(c, list) and c and c[0] == "pgrep" for c in calls),
+                         "不得再呼叫 pgrep")
 
 
 class SelfhealGuardTests(unittest.TestCase):
@@ -2109,6 +2117,62 @@ class PagesDeployTests(unittest.TestCase):
             out = g.verify_recovery(None, max_wait_s=1, poll_s=0)
         self.assertFalse(out["ok"], "無 success 部署證據不得宣稱成功")
         self.assertTrue(any("部署證據不足" in i for i in out["issues"]))
+
+
+class RuntimePathsTests(unittest.TestCase):
+    """PR2：resolve_runtime_paths 優先序＝旗標 > 環境變數 > 預設常數。"""
+
+    def test_l1_defaults_when_no_flag_no_env(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            p = g.resolve_runtime_paths()
+        self.assertEqual(p["repo"], g.REPO)
+        self.assertEqual(p["venv_py"], g.VENV_PY)
+        self.assertEqual(p["repo_slug"], g.REPO_SLUG)
+
+    def test_l2_env_overrides_defaults(self):
+        env = {"MKLAB_REPO": "/env/repo", "MKLAB_VENV_PY": "/env/py",
+               "MKLAB_REPO_SLUG": "owner/envrepo"}
+        with mock.patch.dict(os.environ, env):
+            p = g.resolve_runtime_paths()
+        self.assertEqual(p, {"repo": "/env/repo", "venv_py": "/env/py",
+                             "repo_slug": "owner/envrepo"})
+
+    def test_l3_flags_override_env(self):
+        env = {"MKLAB_REPO": "/env/repo", "MKLAB_VENV_PY": "/env/py",
+               "MKLAB_REPO_SLUG": "owner/envrepo"}
+        with mock.patch.dict(os.environ, env):
+            p = g.resolve_runtime_paths(cli_repo="/flag/repo", cli_slug="owner/flagrepo")
+        self.assertEqual(p["repo"], "/flag/repo")
+        self.assertEqual(p["venv_py"], "/env/py")  # 未給旗標者仍取環境變數
+        self.assertEqual(p["repo_slug"], "owner/flagrepo")
+
+
+class WatchdogWorkflowTests(unittest.TestCase):
+    """PR2：排程 workflow 契約（台北 18:30 工作日、check 唯讀、異常才通知）。"""
+
+    def _workflow_text(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            ".github", "workflows", "watchdog.yml")
+        if not os.path.exists(path):
+            self.skipTest("watchdog.yml 不存在（本測試檔單獨搬移情境）")
+        return open(path, encoding="utf-8").read()
+
+    def test_m1_schedule_and_readonly_check(self):
+        y = self._workflow_text()
+        self.assertIn('cron: "30 10 * * 1-5"', y)  # UTC 10:30 = 台北 18:30 工作日
+        self.assertIn("--mode check", y)
+        self.assertIn("--json", y)
+        run_lines = [ln for ln in y.splitlines() if "mklab_watchdog.py" in ln]
+        self.assertTrue(run_lines, "workflow 應呼叫 watchdog 本體")
+        self.assertFalse(any("--allow-selfheal" in ln for ln in run_lines),
+                         "排程執行行不得帶 --allow-selfheal")
+
+    def test_m2_alert_only_on_nonzero_with_existing_notifier(self):
+        y = self._workflow_text()
+        self.assertIn("steps.wd.outputs.exit_code != '0'", y)
+        self.assertIn("scripts/telegram_notify.py --message-file", y)
+        self.assertIn("TELEGRAM_BOT_TOKEN", y)
+        self.assertIn("TELEGRAM_CHAT_ID", y)
 
 
 if __name__ == "__main__":
