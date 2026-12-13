@@ -22,6 +22,7 @@ build_digest.py — 每日市場摘要 + RSS Feed 產生器
 import json
 import os
 import glob
+import math
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape as xml_escape
 
@@ -79,6 +80,31 @@ def compute_score(s):
     return round(score, SCORE_CFG.get('round_decimals', 1))
 
 
+
+def _market_summary_from_twii(twii, digest_date):
+    """Digest 只接受同日、TWSE 官方已定稿且數值有效的 TAIEX。"""
+    if not isinstance(twii, dict):
+        return None
+    close = twii.get("close")
+    chg_pct = twii.get("chg_pct")
+    if (twii.get("finalized") is not True
+            or twii.get("source") != "TWSE MI_INDEX"
+            or str(twii.get("as_of") or "")[:10] != str(digest_date)[:10]
+            or isinstance(close, bool) or not isinstance(close, (int, float))
+            or not math.isfinite(close) or close <= 0
+            or isinstance(chg_pct, bool) or not isinstance(chg_pct, (int, float))
+            or not math.isfinite(chg_pct)):
+        return None
+    return {
+        "name": twii.get("name") or "加權股價指數 (TAIEX)",
+        "close": close,
+        "chg_pct": chg_pct,
+        "as_of": str(twii["as_of"])[:10],
+        "source": "TWSE MI_INDEX",
+        "finalized": True,
+    }
+
+
 def build_digest():
     stocks_data = load_json('stocks.json')
     indices_data = load_json('indices.json')
@@ -101,16 +127,11 @@ def build_digest():
             scored.append({**s, 'score': sc})
     top_score = sorted(scored, key=lambda s: s['score'], reverse=True)[:10]
 
-    # 大盤摘要（indices.json 的 indices 陣列，找台股加權 ^TWII）
+    # 大盤摘要：日期相同仍不足以證明已收盤；只接受 fetch_data.py 附上的 TWSE 定稿證據。
     market_summary = None
     if indices_data and isinstance(indices_data.get('indices'), list):
         twii = next((i for i in indices_data['indices'] if i.get('yf') == '^TWII'), None)
-        if twii and str(twii.get('as_of') or '') == str(as_of):
-            market_summary = {
-                'name': twii.get('name'),
-                'close': twii.get('close'),
-                'chg_pct': twii.get('chg_pct'),
-            }
+        market_summary = _market_summary_from_twii(twii, as_of)
 
     # 產業表現前 3 / 後 3
     ind_top, ind_bottom = [], []
@@ -136,6 +157,40 @@ def save_digest(digest):
     os.makedirs(DIGEST_DIR, exist_ok=True)
     fname = digest['date'].replace('-', '') + '.json'
     path = os.path.join(DIGEST_DIR, fname)
+    # 同一 Digest 日期重跑時，來源暫時失敗不得清空既有有效 market。
+    # 已核驗值原樣保留；舊版未帶定稿證據的有效值也保留原數值，但明確降為未核驗，
+    # 不跨日期補值、不把舊版資料升級成官方 finalized。
+    if digest.get("market") is None and os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as _f:
+                _old = json.load(_f)
+            _old_market = _old.get("market")
+            _close = _old_market.get("close") if isinstance(_old_market, dict) else None
+            _chg = _old_market.get("chg_pct") if isinstance(_old_market, dict) else None
+            _old_as_of = _old_market.get("as_of") if isinstance(_old_market, dict) else None
+            _same_market_date = (not _old_as_of
+                                 or str(_old_as_of)[:10] == str(digest.get("date"))[:10])
+            _valid_old = (
+                isinstance(_close, (int, float)) and not isinstance(_close, bool)
+                and math.isfinite(_close) and _close > 0
+                and isinstance(_chg, (int, float)) and not isinstance(_chg, bool)
+                and math.isfinite(_chg)
+                and _same_market_date
+            )
+            if _old.get("date") == digest.get("date") and _valid_old:
+                if _market_summary_from_twii(_old_market, digest.get("date")):
+                    digest["market"] = _old_market
+                    print("[build_digest] 官方來源暫不可用：保留同日既有已核驗 market")
+                else:
+                    _legacy = dict(_old_market)
+                    _legacy.setdefault("as_of", digest.get("date"))
+                    _legacy.setdefault("source", "legacy-preserved-unverified")
+                    _legacy["finalized"] = False
+                    _legacy["verification"] = "legacy-preserved-unverified"
+                    digest["market"] = _legacy
+                    print("[build_digest] 官方來源暫不可用：保留同日既有 market（標記未重新核驗）")
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(digest, f, ensure_ascii=False, indent=2)
     print(f'[build_digest] 已寫入 {path}')
