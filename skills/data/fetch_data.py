@@ -1571,6 +1571,80 @@ def _parse_twse_mi_index_ind(raw, as_of):
     return out
 
 
+
+def _parse_twse_taiex_close(raw, as_of):
+    """只接受 TWSE 指定交易日 MI_INDEX 的正式價格指數表；不以 yfinance 日期推定定稿。"""
+    if not isinstance(raw, dict) or raw.get("stat") != "OK":
+        return None
+
+    def _api_date(value):
+        digits = re.sub(r"\\D", "", str(value or ""))
+        if len(digits) == 8:
+            year, month, day = int(digits[:4]), int(digits[4:6]), int(digits[6:8])
+        elif len(digits) == 7:
+            year, month, day = int(digits[:3]) + 1911, int(digits[3:5]), int(digits[5:7])
+        else:
+            return None
+        try:
+            return dt.date(year, month, day).isoformat()
+        except ValueError:
+            return None
+
+    response_date = _api_date(raw.get("date"))
+    if response_date != as_of:
+        LOG.warn(f"TWSE TAIEX 官方日期不符：預期 {as_of}，回傳 {raw.get('date')!r}")
+        return None
+
+    table = next((t for t in raw.get("tables", [])
+                  if isinstance(t, dict)
+                  and str(t.get("title") or "").endswith(TWSE_MI_INDEX_IND_TITLE)), None)
+    if not table:
+        LOG.warn(f"TWSE MI_INDEX {as_of} 找不到官方價格指數表")
+        return None
+
+    fields = table.get("fields") or []
+    required = ("指數", "收盤指數", "漲跌(+/-)", "漲跌點數")
+    if not all(k in fields for k in required):
+        LOG.warn(f"TWSE MI_INDEX {as_of} TAIEX 表缺欄位：{fields}")
+        return None
+    ix = {k: fields.index(k) for k in required}
+    row = next((r for r in table.get("data") or []
+                if isinstance(r, (list, tuple))
+                and len(r) > max(ix.values())
+                and str(r[ix["指數"]]).strip() == "發行量加權股價指數"), None)
+    if row is None:
+        LOG.warn(f"TWSE MI_INDEX {as_of} 找不到發行量加權股價指數")
+        return None
+
+    close = _mi_num(row[ix["收盤指數"]])
+    points = _mi_num(row[ix["漲跌點數"]])
+    sign = re.sub(r"<[^>]*>", "", str(row[ix["漲跌(+/-)"]])).strip()
+    if close is None or points is None or sign not in ("+", "-"):
+        LOG.warn(f"TWSE MI_INDEX {as_of} TAIEX 數值解析失敗")
+        return None
+    signed_points = points if sign == "+" else -points
+    prev_close = close - signed_points
+    if (not math.isfinite(close) or not math.isfinite(prev_close)
+            or close <= 0 or prev_close <= 0 or close < 1000 or close > 100000):
+        LOG.warn(f"TWSE MI_INDEX {as_of} TAIEX 數值不合理：close={close} prev={prev_close}")
+        return None
+    return {
+        "close": round(close, 2),
+        "prev_close": round(prev_close, 2),
+        "chg_pct": round(signed_points / prev_close * 100, 2),
+        "as_of": as_of,
+        "source": "TWSE MI_INDEX",
+        "finalized": True,
+    }
+
+
+def _fetch_twse_taiex_close(as_of):
+    """取得指定日期 TWSE 官方 TAIEX 收盤；無法精確核驗時回傳 None。"""
+    raw = fetch_json(MI_INDEX_URL.format(d=str(as_of).replace("-", "")),
+                     timeout=30, attempts=2)
+    return _parse_twse_taiex_close(raw, str(as_of))
+
+
 def _fetch_twse_sector_history(today=None):
     """每日無狀態回抓最多 21 個有效交易日；每個日期回應同時含兩個類股指數。
 
@@ -1755,13 +1829,30 @@ def run_indices():
                     n_valid = len(_cp._valid_closes_only(h["Close"].tolist()))
                     LOG.warn(f"{item.get('yf')} ({item.get('name')}) chg_20d=None 但 close={round(close, 2)}："
                              f"3mo 窗口有效收盤僅 {n_valid} 筆（<20），疑似來源資料洞——明班重抓可對照")
-                return {
+                rec = {
                     "close": round(close, 2),
                     "prev_close": round(prev_close, 2),
                     "chg_pct": chg_pct,
                     "chg_20d": chg_20d,
                     "as_of": str(last.name.date()),
                 }
+                if sym == "^TWII":
+                    try:
+                        official = _fetch_twse_taiex_close(rec["as_of"])
+                    except Exception as e:
+                        official = None
+                        LOG.warn(f"TWSE TAIEX 官方收盤核驗失敗：{e}")
+                    if official:
+                        if abs(official["close"] - rec["close"]) > max(1.0, rec["close"] * 0.001):
+                            LOG.warn(f"TAIEX yfinance 與 TWSE 官方收盤不同："
+                                     f"yfinance={rec['close']} official={official['close']}；採官方值")
+                        official["chg_20d"] = chg_20d
+                        return official
+                    rec["source"] = "yfinance"
+                    rec["finalized"] = False
+                    LOG.warn(f"^TWII {rec['as_of']} 未取得同日 TWSE 官方收盤證據；"
+                             "保留 yfinance 參考值，但不得進入正式 Digest")
+                return rec
             except Exception as e:
                 last_err = f"{sym}: {e}"
                 continue
