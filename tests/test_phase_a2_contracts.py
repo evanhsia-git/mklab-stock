@@ -617,10 +617,6 @@ class ValidatorExtensionTests(unittest.TestCase):
             self.assertIsInstance(sch, dict, name)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class EtfSchemaPhase3Tests(unittest.TestCase):
     """Phase 3 ETF 主檔與費率 SSOT Schema；只對正式文件唯讀驗證。"""
 
@@ -672,4 +668,8 @@ class EtfSchemaPhase3Tests(unittest.TestCase):
             self.meta, os.path.join(DATA, "schema", "missing-phase3-schema.json")
         )
         self.assertTrue(errs and "fail-closed" in errs[0], errs)
+
+
+if __name__ == "__main__":
+    unittest.main()
 
