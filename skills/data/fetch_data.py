@@ -1556,7 +1556,7 @@ def _parse_twse_mi_index_ind(raw, as_of):
         if sign not in ("+", "-") or close is None or points is None:
             LOG.warn(f"TWSE MI_INDEX type=IND {as_of} {name} 收盤/漲跌解析失敗：close={row[ix['收盤指數']]!r} sign={sign!r} points={row[ix['漲跌點數']]!r}")
             continue
-        signed_points = 0.0 if sign == "X" else (points if sign == "+" else -points)
+        signed_points = points if sign == "+" else -points
         prev_close = close - signed_points
         if (not _valid_sector_close(close) or not _valid_sector_close(prev_close)
                 or abs(signed_points / prev_close * 100) > 25):
@@ -1624,7 +1624,7 @@ def _parse_twse_taiex_close(raw, as_of):
             or not math.isfinite(close) or not math.isfinite(points)):
         LOG.warn(f"TWSE MI_INDEX {as_of} TAIEX 數值解析失敗")
         return None
-    signed_points = points if sign == "+" else -points
+    signed_points = 0.0 if sign == "X" else (points if sign == "+" else -points)
     prev_close = close - signed_points
     if (not math.isfinite(close) or not math.isfinite(prev_close)
             or close <= 0 or prev_close <= 0 or close < 1000 or close > 100000):
