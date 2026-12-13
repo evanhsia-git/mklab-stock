@@ -500,6 +500,77 @@ class SchemaContractAlignmentTests(unittest.TestCase):
 
 
 
+class StocksTypeContractPhase2Tests(unittest.TestCase):
+    """Phase 2 型別契約（PR #103 計畫）：master.schema 型別把關＋qa_gate 整合。
+    驗證器對正式資料唯讀（不修改）；Schema 載入失敗經 qa_gate helper 明確
+    fail-closed（不得靜默 PASS）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.schema_path = os.path.join(DATA, "schema", "master.schema.json")
+        cls.master = json.load(open(cls.schema_path, encoding="utf-8"))
+        cls.stocks = _load_real("stocks.json")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "qa_gate_p2", os.path.join(ROOT, "skills", "qa-gate", "qa_gate.py"))
+        cls.qa_gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.qa_gate)
+
+    def _copy(self):
+        return json.loads(json.dumps(self.stocks))
+
+    def test_p2_01_real_doc_pass_and_unmodified(self):
+        doc = self._copy()
+        before = json.dumps(doc, sort_keys=True)
+        self.assertEqual(sv.validate(doc, self.master), [])
+        self.assertEqual(json.dumps(doc, sort_keys=True), before,
+                         "驗證器不得修改正式資料文件")
+
+    def test_p2_02_illegal_null_sym_fails(self):
+        doc = self._copy()
+        doc["stocks"][0]["sym"] = None
+        errs = sv.validate(doc, self.master)
+        self.assertTrue(any("$.stocks[0].sym" in e for e in errs), errs[:2])
+
+    def test_p2_03_illegal_null_is_etf_fails(self):
+        doc = self._copy()
+        doc["stocks"][0]["is_etf"] = None
+        errs = sv.validate(doc, self.master)
+        self.assertTrue(any("$.stocks[0].is_etf" in e for e in errs), errs[:2])
+
+    def test_p2_04_legal_nulls_pass(self):
+        doc = self._copy()
+        for f in ("price", "open", "high", "low", "volume", "chg", "pe", "pb", "eps"):
+            doc["stocks"][0][f] = None  # 停牌/缺值語義合法
+        self.assertEqual(sv.validate(doc, self.master), [])
+
+    def test_p2_05_wrong_types_fail_with_path(self):
+        for field, bad in (("chg", "1.2"), ("is_etf", "yes"),
+                           ("price_asof", "2026/12/11"), ("volume", -1),
+                           ("pe", [1]), ("trading_status", "open")):
+            doc = self._copy()
+            doc["stocks"][0][field] = bad
+            errs = sv.validate(doc, self.master)
+            self.assertTrue(any(f".{field}" in e for e in errs),
+                            f"{field}={bad!r} 應 FAIL 且指出欄位（實得 {errs[:2]}）")
+
+    def test_p2_06_qa_gate_helper_pass_on_real(self):
+        errs = self.qa_gate._validate_stocks_schema(self.stocks, self.schema_path)
+        self.assertEqual(errs, [])
+
+    def test_p2_07_qa_gate_helper_missing_schema_failclosed(self):
+        errs = self.qa_gate._validate_stocks_schema(
+            self.stocks, os.path.join(DATA, "schema", "no_such_schema_xyz.json"))
+        self.assertEqual(len(errs), 1)
+        self.assertIn("fail-closed", errs[0])
+
+    def test_p2_08_qa_gate_helper_bad_data_fails_with_path(self):
+        doc = self._copy()
+        doc["stocks"][0]["price"] = "123.4"
+        errs = self.qa_gate._validate_stocks_schema(doc, self.schema_path)
+        self.assertTrue(any("$.stocks[0].price" in e for e in errs), errs[:2])
+
+
 # --- 以下自 test_schema_validator_extensions.py 整併（schema_validator 擴充，2026-12-11 tests 瘦身 PR-1）---
 
 class ValidatorExtensionTests(unittest.TestCase):
