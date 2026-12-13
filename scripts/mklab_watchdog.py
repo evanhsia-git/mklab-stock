@@ -49,6 +49,7 @@ from data_rules import (NEW_LISTED_GRACE_DAYS, NEW_LISTED_WINDOW_DAYS,
 
 # ── 常數（兩套門檻並存＋環境）──
 REPO = "/root/mklab-stock"
+REPO_SLUG = "evanhsia-git/mklab-stock"  # GitHub owner/repo（gh api 用；PR2 起可參數化）
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
 TWSE_URL = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TPEX_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
@@ -711,11 +712,45 @@ def selfheal(snapshot, git_status, actions, maturity=None, dry_run=False):
     return out
 
 
+def _latest_success_pages_sha():
+    """Pages 部署證據：以 deployments API 取「最新一筆狀態 success 的 github-pages deployment」sha。
+
+    workflow 發布（github-pages.yml）不寫入 legacy pages/builds API，故不取
+    pages/builds/latest（該 commit 停留在舊制最後一次建置）。作法：列出最新 10 筆
+    deployment id（API 預設新→舊），逐筆查 statuses 的最新 state，第一個 success
+    即「最新一筆 success」，回其 sha；全部非 success 或任一查詢失敗 → None
+    （證據不足，fail-closed 由 verify_recovery 依 issues 回報，不宣稱部署成功）。
+    """
+    base = f"repos/{REPO_SLUG}"
+    try:
+        r = subprocess.run(["gh", "api", f"{base}/deployments?environment=github-pages&per_page=10",
+                            "--jq", "[.[].id]"], capture_output=True, text=True, timeout=30, cwd=REPO)
+        if r.returncode != 0:
+            return None
+        dep_ids = json.loads(r.stdout or "[]")
+        for dep_id in dep_ids:
+            st = subprocess.run(["gh", "api", f"{base}/deployments/{dep_id}/statuses",
+                                 "--jq", ".[0].state"], capture_output=True, text=True,
+                                timeout=30, cwd=REPO)
+            if st.returncode != 0 or st.stdout.strip() != "success":
+                continue
+            dep = subprocess.run(["gh", "api", f"{base}/deployments/{dep_id}",
+                                  "--jq", ".sha"], capture_output=True, text=True,
+                                 timeout=30, cwd=REPO)
+            if dep.returncode == 0 and dep.stdout.strip():
+                return dep.stdout.strip()
+            return None
+    except Exception:  # noqa: BLE001 — 查詢異常＝無證據，不得當成功
+        return None
+    return None
+
+
 def verify_recovery(snapshot, max_wait_s=VERIFY_WAIT_MAX_S, poll_s=VERIFY_POLL_INTERVAL_S):
     """修復驗證（核准書五節）：不能只比 as_of/count。
 
-    驗證四層：①遠端 main == 本地 HEAD ②GitHub Pages **部署證據**（pages/builds/latest 的
-    commit 與 status）③Pages stocks.json 可重讀 ④基本結構有效（meta.count==實際）。
+    驗證四層：①遠端 main == 本地 HEAD ②GitHub Pages **部署證據**（deployments API
+    最新一筆 success 的 github-pages deployment sha）③Pages stocks.json 可重讀
+    ④基本結構有效（meta.count==實際）。
     單純日期不變≠失敗（同日資料修正合法）；部署證據不足→ok=False＋驗證限制說明（待人工確認）。
     回傳 {ok, issues[], polls, remote_commit, pages_build}。
     """
@@ -731,19 +766,10 @@ def verify_recovery(snapshot, max_wait_s=VERIFY_WAIT_MAX_S, poll_s=VERIFY_POLL_I
         out["remote_commit"] = remote[:12]
         if remote != local_head:
             out["issues"].append(f"遠端 main {remote[:12]} != 本地 {local_head[:12]}（可能被其他 push 覆寫）")
-        # Pages 部署證據（核准書五節）：pages/builds/latest 的 commit 與 status
-        pb = subprocess.run(["gh", "api", "repos/evanhsia-git/mklab-stock/pages/builds/latest",
-                             "-q", "'{status: .status, commit: .commit}'"],
-                            capture_output=True, text=True, timeout=30, cwd=REPO)
-        pages_commit = None
-        pages_status = None
-        if pb.returncode == 0:
-            try:
-                pj = json.loads(pb.stdout.replace("'", '"'))
-                pages_commit = (pj.get("commit") or "")[:12]
-                pages_status = pj.get("status")
-            except (json.JSONDecodeError, AttributeError):
-                pass
+        # Pages 部署證據（核准書五節）：deployments API 最新一筆 success 的 sha
+        deploy_sha = _latest_success_pages_sha()
+        pages_commit = (deploy_sha or "")[:12] or None
+        pages_status = "success" if pages_commit else None
         out["pages_build"] = {"status": pages_status, "commit": pages_commit}
         doc, code, _ = fetch_online_snapshot(timeout=40)
         if doc is None:
@@ -759,8 +785,8 @@ def verify_recovery(snapshot, max_wait_s=VERIFY_WAIT_MAX_S, poll_s=VERIFY_POLL_I
                     deploy_evidence = (pages_commit == local_head[:12])
                 else:
                     deploy_evidence = None
-                    if "Pages 部署證據不足（build API 無回應 commit）" not in out["issues"]:
-                        out["issues"].append("Pages 部署證據不足（build API 無回應 commit）——驗證受限，待人工確認")
+                    if "Pages 部署證據不足（deployments API 無 success 紀錄）" not in out["issues"]:
+                        out["issues"].append("Pages 部署證據不足（deployments API 無 success 紀錄）——驗證受限，待人工確認")
                 if remote_ok and deploy_evidence:
                     out["ok"] = True
                     return out
