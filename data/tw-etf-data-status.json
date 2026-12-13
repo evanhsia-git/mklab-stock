@@ -3,7 +3,7 @@
  "doc_type": "data_status",
  "market": "TW",
  "currency": "TWD",
- "generated_at": "2026-12-12",
+ "generated_at": "2026-12-13",
  "sources": {
   "nav": "data/etf-nav.json",
   "price": "data/stocks.json",
@@ -47,7 +47,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00401A": {
    "sym": "00401A",
@@ -77,7 +77,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00402A": {
    "sym": "00402A",
@@ -107,7 +107,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00403A": {
    "sym": "00403A",
@@ -137,7 +137,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00404A": {
    "sym": "00404A",
@@ -167,7 +167,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00405A": {
    "sym": "00405A",
@@ -197,7 +197,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00406A": {
    "sym": "00406A",
@@ -227,7 +227,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00407A": {
    "sym": "00407A",
@@ -257,7 +257,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00408A": {
    "sym": "00408A",
@@ -287,7 +287,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00409A": {
    "sym": "00409A",
@@ -317,7 +317,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00410A": {
    "sym": "00410A",
@@ -347,7 +347,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00411A": {
    "sym": "00411A",
@@ -386,7 +386,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00412A": {
    "sym": "00412A",
@@ -416,7 +416,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00413A": {
    "sym": "00413A",
@@ -446,7 +446,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00415A": {
    "sym": "00415A",
@@ -476,7 +476,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00416A": {
    "sym": "00416A",
@@ -506,7 +506,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00418A": {
    "sym": "00418A",
@@ -536,7 +536,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00419A": {
    "sym": "00419A",
@@ -566,7 +566,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00420A": {
    "sym": "00420A",
@@ -596,7 +596,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00421A": {
    "sym": "00421A",
@@ -635,7 +635,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00422A": {
    "sym": "00422A",
@@ -674,7 +674,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "0050": {
    "sym": "0050",
@@ -704,7 +704,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "0051": {
    "sym": "0051",
@@ -734,7 +734,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "0052": {
    "sym": "0052",
@@ -773,7 +773,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "0053": {
    "sym": "0053",
@@ -812,7 +812,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "0055": {
    "sym": "0055",
@@ -842,7 +842,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "0056": {
    "sym": "0056",
@@ -872,7 +872,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "0057": {
    "sym": "0057",
@@ -902,7 +902,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "0061": {
    "sym": "0061",
@@ -932,7 +932,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "006201": {
    "sym": "006201",
@@ -971,7 +971,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "006203": {
    "sym": "006203",
@@ -1001,7 +1001,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "006204": {
    "sym": "006204",
@@ -1040,7 +1040,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "006205": {
    "sym": "006205",
@@ -1070,7 +1070,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "006206": {
    "sym": "006206",
@@ -1100,7 +1100,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "006207": {
    "sym": "006207",
@@ -1130,7 +1130,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "006208": {
    "sym": "006208",
@@ -1160,7 +1160,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00625K": {
    "sym": "00625K",
@@ -1199,7 +1199,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00631L": {
    "sym": "00631L",
@@ -1238,7 +1238,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00632R": {
    "sym": "00632R",
@@ -1268,7 +1268,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00633L": {
    "sym": "00633L",
@@ -1298,7 +1298,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00634R": {
    "sym": "00634R",
@@ -1328,7 +1328,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00635U": {
    "sym": "00635U",
@@ -1358,7 +1358,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00636": {
    "sym": "00636",
@@ -1388,7 +1388,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00636K": {
    "sym": "00636K",
@@ -1427,7 +1427,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00637L": {
    "sym": "00637L",
@@ -1457,7 +1457,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00638R": {
    "sym": "00638R",
@@ -1496,7 +1496,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00639": {
    "sym": "00639",
@@ -1526,7 +1526,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00640L": {
    "sym": "00640L",
@@ -1556,7 +1556,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00641R": {
    "sym": "00641R",
@@ -1586,7 +1586,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00642U": {
    "sym": "00642U",
@@ -1616,7 +1616,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00643": {
    "sym": "00643",
@@ -1646,7 +1646,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00643K": {
    "sym": "00643K",
@@ -1685,7 +1685,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00645": {
    "sym": "00645",
@@ -1715,7 +1715,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00646": {
    "sym": "00646",
@@ -1745,7 +1745,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00647L": {
    "sym": "00647L",
@@ -1784,7 +1784,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00648R": {
    "sym": "00648R",
@@ -1814,7 +1814,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00650L": {
    "sym": "00650L",
@@ -1844,7 +1844,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00651R": {
    "sym": "00651R",
@@ -1874,7 +1874,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00652": {
    "sym": "00652",
@@ -1904,7 +1904,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00653L": {
    "sym": "00653L",
@@ -1934,7 +1934,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00654R": {
    "sym": "00654R",
@@ -1973,7 +1973,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00655L": {
    "sym": "00655L",
@@ -2003,7 +2003,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00656R": {
    "sym": "00656R",
@@ -2042,7 +2042,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00657": {
    "sym": "00657",
@@ -2072,7 +2072,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00657K": {
    "sym": "00657K",
@@ -2111,7 +2111,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00660": {
    "sym": "00660",
@@ -2141,7 +2141,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00661": {
    "sym": "00661",
@@ -2171,7 +2171,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00662": {
    "sym": "00662",
@@ -2210,7 +2210,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00663L": {
    "sym": "00663L",
@@ -2240,7 +2240,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00664R": {
    "sym": "00664R",
@@ -2270,7 +2270,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00665L": {
    "sym": "00665L",
@@ -2300,7 +2300,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00666R": {
    "sym": "00666R",
@@ -2339,7 +2339,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00668": {
    "sym": "00668",
@@ -2369,7 +2369,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00668K": {
    "sym": "00668K",
@@ -2408,7 +2408,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00669R": {
    "sym": "00669R",
@@ -2438,7 +2438,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00670L": {
    "sym": "00670L",
@@ -2468,7 +2468,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00671R": {
    "sym": "00671R",
@@ -2498,7 +2498,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00673R": {
    "sym": "00673R",
@@ -2537,7 +2537,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00674R": {
    "sym": "00674R",
@@ -2576,7 +2576,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00675L": {
    "sym": "00675L",
@@ -2606,7 +2606,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00676R": {
    "sym": "00676R",
@@ -2636,7 +2636,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00678": {
    "sym": "00678",
@@ -2666,7 +2666,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00679B": {
    "sym": "00679B",
@@ -2705,7 +2705,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00680L": {
    "sym": "00680L",
@@ -2735,7 +2735,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00681R": {
    "sym": "00681R",
@@ -2774,7 +2774,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00682U": {
    "sym": "00682U",
@@ -2803,17 +2803,17 @@
      "dataset": "tw-kline",
      "symbol": "00682U",
      "gap_type": "UNTRADED_CANDIDATE",
-     "status": "pending_verification",
+     "status": "resolved",
      "priority": "P3",
-     "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
+     "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級；官方逐日核實（TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實，登錄於 2026-12-12，data/reference/official-no-close-verified.json）：本段日期全數經官方核實無收盤價、可回補清單為空，非資料錯誤；歷史 K 線不回補、不改寫"
     },
     {
      "dataset": "tw-kline",
      "symbol": "00682U",
      "gap_type": "PARTIAL_KLINE_CANDIDATE",
-     "status": "pending_verification",
+     "status": "resolved",
      "priority": "P3",
-     "detail": "六檔 U 尾 K 線根數不一致（{'00635U': 332, '00642U': 332, '00682U': 245, '00693U': 332, '00738U': 332, '00763U': 332}）；可能為低流動性無成交日（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；本階段禁止重寫行情，僅登錄待驗"
+     "detail": "六檔 U 尾 K 線根數不一致（{'00635U': 332, '00642U': 332, '00682U': 245, '00693U': 332, '00738U': 332, '00763U': 332}）已定性：00682U 候選缺日全數經官方逐日核實無收盤價（TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實，登錄 2026-12-12，data/reference/official-no-close-verified.json），屬低流動性無成交常態，非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線"
     }
    ],
    "quality_grade": "B",
@@ -2821,7 +2821,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00683L": {
    "sym": "00683L",
@@ -2860,7 +2860,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00684R": {
    "sym": "00684R",
@@ -2899,7 +2899,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00685L": {
    "sym": "00685L",
@@ -2938,7 +2938,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00686R": {
    "sym": "00686R",
@@ -2968,7 +2968,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00687B": {
    "sym": "00687B",
@@ -3007,7 +3007,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00687C": {
    "sym": "00687C",
@@ -3046,7 +3046,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00688L": {
    "sym": "00688L",
@@ -3076,7 +3076,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00689R": {
    "sym": "00689R",
@@ -3115,7 +3115,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00690": {
    "sym": "00690",
@@ -3145,7 +3145,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00692": {
    "sym": "00692",
@@ -3175,7 +3175,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00693U": {
    "sym": "00693U",
@@ -3205,7 +3205,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00694B": {
    "sym": "00694B",
@@ -3244,7 +3244,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00695B": {
    "sym": "00695B",
@@ -3283,7 +3283,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00696B": {
    "sym": "00696B",
@@ -3322,7 +3322,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00697B": {
    "sym": "00697B",
@@ -3361,7 +3361,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00700": {
    "sym": "00700",
@@ -3391,7 +3391,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00701": {
    "sym": "00701",
@@ -3421,7 +3421,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00702": {
    "sym": "00702",
@@ -3451,7 +3451,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00703": {
    "sym": "00703",
@@ -3481,7 +3481,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00706L": {
    "sym": "00706L",
@@ -3520,7 +3520,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00707R": {
    "sym": "00707R",
@@ -3559,7 +3559,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00708L": {
    "sym": "00708L",
@@ -3589,7 +3589,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00709": {
    "sym": "00709",
@@ -3619,7 +3619,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00710B": {
    "sym": "00710B",
@@ -3649,7 +3649,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00711B": {
    "sym": "00711B",
@@ -3679,7 +3679,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00712": {
    "sym": "00712",
@@ -3709,7 +3709,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00713": {
    "sym": "00713",
@@ -3739,7 +3739,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00714": {
    "sym": "00714",
@@ -3769,7 +3769,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00715L": {
    "sym": "00715L",
@@ -3808,7 +3808,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00717": {
    "sym": "00717",
@@ -3838,7 +3838,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00719B": {
    "sym": "00719B",
@@ -3877,7 +3877,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00720B": {
    "sym": "00720B",
@@ -3916,7 +3916,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00722B": {
    "sym": "00722B",
@@ -3955,7 +3955,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00723B": {
    "sym": "00723B",
@@ -3994,7 +3994,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00724B": {
    "sym": "00724B",
@@ -4033,7 +4033,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00725B": {
    "sym": "00725B",
@@ -4072,7 +4072,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00726B": {
    "sym": "00726B",
@@ -4111,7 +4111,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00727B": {
    "sym": "00727B",
@@ -4150,7 +4150,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00728": {
    "sym": "00728",
@@ -4180,7 +4180,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00730": {
    "sym": "00730",
@@ -4210,7 +4210,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00731": {
    "sym": "00731",
@@ -4240,7 +4240,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00733": {
    "sym": "00733",
@@ -4270,7 +4270,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00734B": {
    "sym": "00734B",
@@ -4309,7 +4309,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00735": {
    "sym": "00735",
@@ -4339,7 +4339,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00736": {
    "sym": "00736",
@@ -4369,7 +4369,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00737": {
    "sym": "00737",
@@ -4399,7 +4399,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00738U": {
    "sym": "00738U",
@@ -4429,7 +4429,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00739": {
    "sym": "00739",
@@ -4459,7 +4459,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00740B": {
    "sym": "00740B",
@@ -4498,7 +4498,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00741B": {
    "sym": "00741B",
@@ -4537,7 +4537,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00746B": {
    "sym": "00746B",
@@ -4576,7 +4576,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00749B": {
    "sym": "00749B",
@@ -4615,7 +4615,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00750B": {
    "sym": "00750B",
@@ -4654,7 +4654,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00751B": {
    "sym": "00751B",
@@ -4693,7 +4693,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00752": {
    "sym": "00752",
@@ -4723,7 +4723,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00753L": {
    "sym": "00753L",
@@ -4753,7 +4753,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00754B": {
    "sym": "00754B",
@@ -4792,7 +4792,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00755B": {
    "sym": "00755B",
@@ -4831,7 +4831,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00756B": {
    "sym": "00756B",
@@ -4870,7 +4870,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00757": {
    "sym": "00757",
@@ -4900,7 +4900,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00758B": {
    "sym": "00758B",
@@ -4939,7 +4939,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00759B": {
    "sym": "00759B",
@@ -4978,7 +4978,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00760B": {
    "sym": "00760B",
@@ -5017,7 +5017,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00761B": {
    "sym": "00761B",
@@ -5056,7 +5056,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00762": {
    "sym": "00762",
@@ -5086,7 +5086,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00763U": {
    "sym": "00763U",
@@ -5116,7 +5116,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00764B": {
    "sym": "00764B",
@@ -5155,7 +5155,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00768B": {
    "sym": "00768B",
@@ -5194,7 +5194,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00770": {
    "sym": "00770",
@@ -5224,7 +5224,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00771": {
    "sym": "00771",
@@ -5254,7 +5254,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00772B": {
    "sym": "00772B",
@@ -5293,7 +5293,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00773B": {
    "sym": "00773B",
@@ -5332,7 +5332,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00775B": {
    "sym": "00775B",
@@ -5371,7 +5371,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00777B": {
    "sym": "00777B",
@@ -5410,7 +5410,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00778B": {
    "sym": "00778B",
@@ -5449,7 +5449,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00779B": {
    "sym": "00779B",
@@ -5488,7 +5488,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00780B": {
    "sym": "00780B",
@@ -5527,7 +5527,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00781B": {
    "sym": "00781B",
@@ -5566,7 +5566,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00782B": {
    "sym": "00782B",
@@ -5605,7 +5605,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00783": {
    "sym": "00783",
@@ -5635,7 +5635,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00785B": {
    "sym": "00785B",
@@ -5674,7 +5674,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00786B": {
    "sym": "00786B",
@@ -5713,7 +5713,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00787B": {
    "sym": "00787B",
@@ -5752,7 +5752,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00788B": {
    "sym": "00788B",
@@ -5791,7 +5791,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00789B": {
    "sym": "00789B",
@@ -5830,7 +5830,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00791B": {
    "sym": "00791B",
@@ -5869,7 +5869,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00792B": {
    "sym": "00792B",
@@ -5908,7 +5908,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00795B": {
    "sym": "00795B",
@@ -5947,7 +5947,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00799B": {
    "sym": "00799B",
@@ -5986,7 +5986,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00830": {
    "sym": "00830",
@@ -6016,7 +6016,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00834B": {
    "sym": "00834B",
@@ -6055,7 +6055,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00836B": {
    "sym": "00836B",
@@ -6094,7 +6094,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00840B": {
    "sym": "00840B",
@@ -6133,7 +6133,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00841B": {
    "sym": "00841B",
@@ -6172,7 +6172,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00842B": {
    "sym": "00842B",
@@ -6211,7 +6211,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00844B": {
    "sym": "00844B",
@@ -6250,7 +6250,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00845B": {
    "sym": "00845B",
@@ -6289,7 +6289,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00846B": {
    "sym": "00846B",
@@ -6328,7 +6328,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00848B": {
    "sym": "00848B",
@@ -6367,7 +6367,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00849B": {
    "sym": "00849B",
@@ -6406,7 +6406,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00850": {
    "sym": "00850",
@@ -6436,7 +6436,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00851": {
    "sym": "00851",
@@ -6466,7 +6466,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00852L": {
    "sym": "00852L",
@@ -6505,7 +6505,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00853B": {
    "sym": "00853B",
@@ -6544,7 +6544,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00856B": {
    "sym": "00856B",
@@ -6583,7 +6583,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00857B": {
    "sym": "00857B",
@@ -6622,7 +6622,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00858": {
    "sym": "00858",
@@ -6661,7 +6661,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00859B": {
    "sym": "00859B",
@@ -6700,7 +6700,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00860B": {
    "sym": "00860B",
@@ -6739,7 +6739,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00861": {
    "sym": "00861",
@@ -6769,7 +6769,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00862B": {
    "sym": "00862B",
@@ -6808,7 +6808,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00863B": {
    "sym": "00863B",
@@ -6847,7 +6847,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00864B": {
    "sym": "00864B",
@@ -6886,7 +6886,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00865B": {
    "sym": "00865B",
@@ -6916,7 +6916,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00867B": {
    "sym": "00867B",
@@ -6955,7 +6955,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00870B": {
    "sym": "00870B",
@@ -6994,7 +6994,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00875": {
    "sym": "00875",
@@ -7024,7 +7024,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00876": {
    "sym": "00876",
@@ -7054,7 +7054,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00877": {
    "sym": "00877",
@@ -7093,7 +7093,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00878": {
    "sym": "00878",
@@ -7123,7 +7123,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00881": {
    "sym": "00881",
@@ -7153,7 +7153,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00882": {
    "sym": "00882",
@@ -7183,7 +7183,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00884B": {
    "sym": "00884B",
@@ -7222,7 +7222,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00885": {
    "sym": "00885",
@@ -7252,7 +7252,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00886": {
    "sym": "00886",
@@ -7291,7 +7291,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00887": {
    "sym": "00887",
@@ -7330,7 +7330,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00888": {
    "sym": "00888",
@@ -7369,7 +7369,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00890B": {
    "sym": "00890B",
@@ -7408,7 +7408,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00891": {
    "sym": "00891",
@@ -7438,7 +7438,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00892": {
    "sym": "00892",
@@ -7468,7 +7468,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00893": {
    "sym": "00893",
@@ -7498,7 +7498,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00894": {
    "sym": "00894",
@@ -7528,7 +7528,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00895": {
    "sym": "00895",
@@ -7558,7 +7558,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00896": {
    "sym": "00896",
@@ -7588,7 +7588,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00897": {
    "sym": "00897",
@@ -7618,7 +7618,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00898": {
    "sym": "00898",
@@ -7648,7 +7648,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00899": {
    "sym": "00899",
@@ -7678,7 +7678,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00900": {
    "sym": "00900",
@@ -7708,7 +7708,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00901": {
    "sym": "00901",
@@ -7738,7 +7738,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00902": {
    "sym": "00902",
@@ -7768,7 +7768,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00903": {
    "sym": "00903",
@@ -7798,7 +7798,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00904": {
    "sym": "00904",
@@ -7828,7 +7828,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00905": {
    "sym": "00905",
@@ -7858,7 +7858,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00907": {
    "sym": "00907",
@@ -7888,7 +7888,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00908": {
    "sym": "00908",
@@ -7918,7 +7918,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00909": {
    "sym": "00909",
@@ -7948,7 +7948,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00910": {
    "sym": "00910",
@@ -7978,7 +7978,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00911": {
    "sym": "00911",
@@ -8008,7 +8008,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00912": {
    "sym": "00912",
@@ -8038,7 +8038,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00913": {
    "sym": "00913",
@@ -8068,7 +8068,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00915": {
    "sym": "00915",
@@ -8098,7 +8098,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00916": {
    "sym": "00916",
@@ -8128,7 +8128,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00917": {
    "sym": "00917",
@@ -8158,7 +8158,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00918": {
    "sym": "00918",
@@ -8188,7 +8188,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00919": {
    "sym": "00919",
@@ -8218,7 +8218,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00920": {
    "sym": "00920",
@@ -8248,7 +8248,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00921": {
    "sym": "00921",
@@ -8278,7 +8278,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00922": {
    "sym": "00922",
@@ -8308,7 +8308,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00923": {
    "sym": "00923",
@@ -8338,7 +8338,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00924": {
    "sym": "00924",
@@ -8368,7 +8368,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00926": {
    "sym": "00926",
@@ -8398,7 +8398,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00927": {
    "sym": "00927",
@@ -8428,7 +8428,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00928": {
    "sym": "00928",
@@ -8467,7 +8467,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00929": {
    "sym": "00929",
@@ -8497,7 +8497,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00930": {
    "sym": "00930",
@@ -8527,7 +8527,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00931B": {
    "sym": "00931B",
@@ -8566,7 +8566,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00932": {
    "sym": "00932",
@@ -8596,7 +8596,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00933B": {
    "sym": "00933B",
@@ -8635,7 +8635,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00934": {
    "sym": "00934",
@@ -8665,7 +8665,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00935": {
    "sym": "00935",
@@ -8695,7 +8695,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00936": {
    "sym": "00936",
@@ -8725,7 +8725,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00937B": {
    "sym": "00937B",
@@ -8764,7 +8764,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00938": {
    "sym": "00938",
@@ -8794,7 +8794,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00939": {
    "sym": "00939",
@@ -8824,7 +8824,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00940": {
    "sym": "00940",
@@ -8854,7 +8854,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00941": {
    "sym": "00941",
@@ -8884,7 +8884,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00942B": {
    "sym": "00942B",
@@ -8923,7 +8923,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00943": {
    "sym": "00943",
@@ -8953,7 +8953,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00944": {
    "sym": "00944",
@@ -8983,7 +8983,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00945B": {
    "sym": "00945B",
@@ -9013,7 +9013,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00946": {
    "sym": "00946",
@@ -9043,7 +9043,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00947": {
    "sym": "00947",
@@ -9073,7 +9073,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00948B": {
    "sym": "00948B",
@@ -9112,7 +9112,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00949": {
    "sym": "00949",
@@ -9142,7 +9142,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00950B": {
    "sym": "00950B",
@@ -9181,7 +9181,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00951": {
    "sym": "00951",
@@ -9211,7 +9211,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00952": {
    "sym": "00952",
@@ -9241,7 +9241,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00953B": {
    "sym": "00953B",
@@ -9271,7 +9271,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00954": {
    "sym": "00954",
@@ -9301,7 +9301,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00955": {
    "sym": "00955",
@@ -9340,7 +9340,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00956": {
    "sym": "00956",
@@ -9370,7 +9370,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00957B": {
    "sym": "00957B",
@@ -9409,7 +9409,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00958B": {
    "sym": "00958B",
@@ -9448,7 +9448,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00959B": {
    "sym": "00959B",
@@ -9487,7 +9487,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00960": {
    "sym": "00960",
@@ -9517,7 +9517,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00961": {
    "sym": "00961",
@@ -9547,7 +9547,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00962": {
    "sym": "00962",
@@ -9577,7 +9577,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00963": {
    "sym": "00963",
@@ -9607,7 +9607,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00964": {
    "sym": "00964",
@@ -9637,7 +9637,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00965": {
    "sym": "00965",
@@ -9667,7 +9667,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00966B": {
    "sym": "00966B",
@@ -9706,7 +9706,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00967B": {
    "sym": "00967B",
@@ -9745,7 +9745,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00968B": {
    "sym": "00968B",
@@ -9784,7 +9784,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00969B": {
    "sym": "00969B",
@@ -9823,7 +9823,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00970B": {
    "sym": "00970B",
@@ -9862,7 +9862,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00971": {
    "sym": "00971",
@@ -9892,7 +9892,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00972": {
    "sym": "00972",
@@ -9931,7 +9931,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009800": {
    "sym": "009800",
@@ -9961,7 +9961,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009801": {
    "sym": "009801",
@@ -9991,7 +9991,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009802": {
    "sym": "009802",
@@ -10021,7 +10021,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009803": {
    "sym": "009803",
@@ -10051,7 +10051,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009804": {
    "sym": "009804",
@@ -10081,7 +10081,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009805": {
    "sym": "009805",
@@ -10111,7 +10111,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009806": {
    "sym": "009806",
@@ -10150,7 +10150,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009807": {
    "sym": "009807",
@@ -10189,7 +10189,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009808": {
    "sym": "009808",
@@ -10219,7 +10219,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009809": {
    "sym": "009809",
@@ -10249,7 +10249,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00980A": {
    "sym": "00980A",
@@ -10279,7 +10279,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00980B": {
    "sym": "00980B",
@@ -10318,7 +10318,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00980D": {
    "sym": "00980D",
@@ -10357,7 +10357,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00980T": {
    "sym": "00980T",
@@ -10396,7 +10396,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009810": {
    "sym": "009810",
@@ -10426,7 +10426,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009811": {
    "sym": "009811",
@@ -10456,7 +10456,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009812": {
    "sym": "009812",
@@ -10486,7 +10486,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009813": {
    "sym": "009813",
@@ -10516,7 +10516,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009814": {
    "sym": "009814",
@@ -10555,7 +10555,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009815": {
    "sym": "009815",
@@ -10594,7 +10594,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009816": {
    "sym": "009816",
@@ -10624,7 +10624,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009817": {
    "sym": "009817",
@@ -10654,7 +10654,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009818": {
    "sym": "009818",
@@ -10684,7 +10684,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009819": {
    "sym": "009819",
@@ -10714,7 +10714,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00981A": {
    "sym": "00981A",
@@ -10744,7 +10744,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00981B": {
    "sym": "00981B",
@@ -10783,7 +10783,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00981D": {
    "sym": "00981D",
@@ -10822,7 +10822,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00981T": {
    "sym": "00981T",
@@ -10852,7 +10852,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009820": {
    "sym": "009820",
@@ -10882,7 +10882,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009821": {
    "sym": "009821",
@@ -10912,7 +10912,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009822": {
    "sym": "009822",
@@ -10951,7 +10951,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009823": {
    "sym": "009823",
@@ -10990,7 +10990,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009824": {
    "sym": "009824",
@@ -11020,7 +11020,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009825": {
    "sym": "009825",
@@ -11059,7 +11059,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009826": {
    "sym": "009826",
@@ -11089,7 +11089,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009827": {
    "sym": "009827",
@@ -11119,7 +11119,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009828": {
    "sym": "009828",
@@ -11149,7 +11149,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009829": {
    "sym": "009829",
@@ -11179,7 +11179,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00982A": {
    "sym": "00982A",
@@ -11209,7 +11209,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00982B": {
    "sym": "00982B",
@@ -11248,7 +11248,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00982D": {
    "sym": "00982D",
@@ -11278,7 +11278,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00982T": {
    "sym": "00982T",
@@ -11308,7 +11308,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009830": {
    "sym": "009830",
@@ -11355,7 +11355,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009831": {
    "sym": "009831",
@@ -11385,7 +11385,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009832": {
    "sym": "009832",
@@ -11415,7 +11415,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009833": {
    "sym": "009833",
@@ -11445,7 +11445,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009834": {
    "sym": "009834",
@@ -11475,7 +11475,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "009835": {
    "sym": "009835",
@@ -11505,7 +11505,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00983A": {
    "sym": "00983A",
@@ -11535,7 +11535,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00983B": {
    "sym": "00983B",
@@ -11574,7 +11574,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00983D": {
    "sym": "00983D",
@@ -11604,7 +11604,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00984A": {
    "sym": "00984A",
@@ -11634,7 +11634,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00984B": {
    "sym": "00984B",
@@ -11673,7 +11673,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00984D": {
    "sym": "00984D",
@@ -11703,7 +11703,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00985A": {
    "sym": "00985A",
@@ -11733,7 +11733,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00985B": {
    "sym": "00985B",
@@ -11763,7 +11763,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00985D": {
    "sym": "00985D",
@@ -11802,7 +11802,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00986A": {
    "sym": "00986A",
@@ -11832,7 +11832,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00986B": {
    "sym": "00986B",
@@ -11871,7 +11871,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00986D": {
    "sym": "00986D",
@@ -11910,7 +11910,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00987A": {
    "sym": "00987A",
@@ -11940,7 +11940,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00987B": {
    "sym": "00987B",
@@ -11979,7 +11979,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00987D": {
    "sym": "00987D",
@@ -12018,7 +12018,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00988A": {
    "sym": "00988A",
@@ -12048,7 +12048,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00988B": {
    "sym": "00988B",
@@ -12087,7 +12087,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00989A": {
    "sym": "00989A",
@@ -12117,7 +12117,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00989B": {
    "sym": "00989B",
@@ -12156,7 +12156,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00990A": {
    "sym": "00990A",
@@ -12186,7 +12186,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00990B": {
    "sym": "00990B",
@@ -12225,7 +12225,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00991A": {
    "sym": "00991A",
@@ -12255,7 +12255,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00991B": {
    "sym": "00991B",
@@ -12285,7 +12285,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00992A": {
    "sym": "00992A",
@@ -12315,7 +12315,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00992B": {
    "sym": "00992B",
@@ -12354,7 +12354,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00993A": {
    "sym": "00993A",
@@ -12384,7 +12384,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00994A": {
    "sym": "00994A",
@@ -12414,7 +12414,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00995A": {
    "sym": "00995A",
@@ -12444,7 +12444,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00996A": {
    "sym": "00996A",
@@ -12474,7 +12474,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00997A": {
    "sym": "00997A",
@@ -12504,7 +12504,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00998A": {
    "sym": "00998A",
@@ -12543,7 +12543,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   },
   "00999A": {
    "sym": "00999A",
@@ -12573,7 +12573,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-12"
+   "last_updated": "2026-12-13"
   }
  }
 }
