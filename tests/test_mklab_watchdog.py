@@ -209,6 +209,36 @@ class GitGuardTests(unittest.TestCase):
         self.assertTrue(any("分支非 main" in e for e in st["errors"]))
 
 
+def _pages_deploy_fake(deployments, git_responses=None, list_rc=0):
+    """deployments API 形狀的假 gh（供 verify_recovery 類測試共用）。
+
+    deployments: [(id, state, sha), ...]，順序＝API 回傳順序（新→舊）。
+    git_responses: {prefix: (rc,out,err)}，非 gh 指令走 _mock_run 語義。
+    """
+    def fake(cmd, **kw):
+        key = " ".join(cmd) if isinstance(cmd, list) else str(cmd)
+        if "gh api" in key:
+            if "deployments?environment=github-pages" in key:
+                if list_rc != 0:
+                    return subprocess_completed(list_rc, "", "gh error")
+                return subprocess_completed(0, json.dumps([d[0] for d in deployments]), "")
+            if "/statuses" in key:
+                dep_id = int(re.search(r"deployments/(\d+)/statuses", key).group(1))
+                state = next(s for i, s, _ in deployments if i == dep_id)
+                return subprocess_completed(0, state + "\n", "")
+            m = re.search(r"deployments/(\d+)", key)
+            if m:
+                sha = next(h for i, _, h in deployments if i == int(m.group(1)))
+                return subprocess_completed(0, sha + "\n", "")
+            return subprocess_completed(0, "", "")
+        if git_responses:
+            for prefix, (rc, out, err) in git_responses.items():
+                if prefix in key:
+                    return subprocess_completed(rc, out, err)
+        return subprocess_completed(0, "", "")
+    return fake
+
+
 def subprocess_completed(rc, out, err):
     p = mock.Mock()
     p.returncode = rc
@@ -334,12 +364,12 @@ class SnapshotTests(unittest.TestCase):
 class VerifyTests(unittest.TestCase):
     def test_80_verify_ok_when_remote_and_pages_match(self):
         doc = base_doc()  # count 一致＋結構有效
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([(1, "success", "a" * 40)], {
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "built", "commit": "' + "a" * 40 + '"}', ""),
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 # 每次 rev-parse origin/main 也回 a——遠端已同步
                 v = g.verify_recovery(doc, max_wait_s=2, poll_s=1)
@@ -1455,7 +1485,9 @@ class ModeIsolationTests(unittest.TestCase):
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "built", "commit": "' + "a" * 40 + '"}', ""),
+            "deployments?environment=github-pages": (0, "[1]", ""),
+            "/statuses": (0, "success\n", ""),
+            "deployments/1": (0, "a" * 40 + "\n", ""),
             "qa_gate": (0, "OK", ""),
             "ci_commit_push": (0, "", ""),
             "skills/data": (0, "ok", ""),
@@ -1630,25 +1662,25 @@ class VerifyEnhanceTests(unittest.TestCase):
     def test_e1_pages_old_but_valid_is_ok(self):
         # Pages 回傳「結構有效」+部署 commit 對上=OK（資料日期不變合法）
         doc = base_doc()
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([(1, "success", "a" * 40)], {
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "built", "commit": "' + "a" * 40 + '"}', ""),
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
         self.assertTrue(v["ok"])
-        self.assertEqual(v["pages_build"]["status"], "built")
+        self.assertEqual(v["pages_build"]["status"], "success")
 
     def test_e2_pages_commit_mismatch_not_ok(self):
         doc = base_doc()
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([(1, "success", "b" * 40)], {  # 部署舊版
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "built", "commit": "' + "b" * 40 + '"}', ""),  # 部署舊版
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
         self.assertFalse(v["ok"], "Pages 部署 commit ≠ 預期不得宣稱恢復成功")
@@ -1656,12 +1688,12 @@ class VerifyEnhanceTests(unittest.TestCase):
 
     def test_e3_no_deploy_evidence_reports_limitation(self):
         doc = base_doc()
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([], {  # deployments API 無紀錄
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (1, "", "forbidden"),  # Pages build API 不可用
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
         # 部署證據缺失→不得 ok（保守）；issues 說明限制
@@ -1670,12 +1702,12 @@ class VerifyEnhanceTests(unittest.TestCase):
 
     def test_e4_timeout_reports(self):
         doc = base_doc()
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([], {
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "building", "commit": null}', ""),
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(None, "404", "")):
                 v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
         self.assertFalse(v["ok"])
@@ -2008,6 +2040,75 @@ class PreListingCapabilityDisclosureTests(unittest.TestCase):
                            "trading_status": "active", "ma5": None}]}
         m = g.classify_maturity(doc, today=dt.date(2026, 12, 7))
         self.assertEqual(m["counts"].get("PRE_LISTING"), 1, "語義支援（需要預定日期欄位才能真實觸發）")
+
+
+class PagesDeployTests(unittest.TestCase):
+    """PR1：_latest_success_pages_sha 解析與 verify_recovery 部署證據比對（mock gh）。"""
+
+    def _fake_gh(self, deployments, list_rc=0):
+        def fake(cmd, **kw):
+            key = " ".join(cmd) if isinstance(cmd, list) else str(cmd)
+            if "deployments?environment=github-pages" in key:
+                if list_rc != 0:
+                    return subprocess_completed(list_rc, "", "gh error")
+                return subprocess_completed(0, json.dumps([d[0] for d in deployments]), "")
+            if "/statuses" in key:
+                dep_id = int(re.search(r"deployments/(\d+)/statuses", key).group(1))
+                state = next(s for i, s, _ in deployments if i == dep_id)
+                return subprocess_completed(0, state + "\n", "")
+            m = re.search(r"deployments/(\d+)", key)
+            if m:
+                sha = next(h for i, _, h in deployments if i == int(m.group(1)))
+                return subprocess_completed(0, sha + "\n", "")
+            return subprocess_completed(0, "", "")
+        return fake
+
+    def test_k1_latest_success_skips_newer_pending(self):
+        # 最新一筆（id=3）仍 pending → 取下一筆 success（id=2），不取舊的 id=1
+        fake = self._fake_gh([(3, "pending", "c" * 40), (2, "success", "b" * 40),
+                              (1, "success", "a" * 40)])
+        with mock.patch.object(g.subprocess, "run", fake):
+            self.assertEqual(g._latest_success_pages_sha(), "b" * 40)
+
+    def test_k2_no_success_returns_none(self):
+        fake = self._fake_gh([(2, "failure", "b" * 40), (1, "error", "a" * 40)])
+        with mock.patch.object(g.subprocess, "run", fake):
+            self.assertIsNone(g._latest_success_pages_sha())
+
+    def test_k3_list_query_failure_returns_none(self):
+        fake = self._fake_gh([(1, "success", "a" * 40)], list_rc=1)
+        with mock.patch.object(g.subprocess, "run", fake):
+            self.assertIsNone(g._latest_success_pages_sha())
+
+    def _verify_fake(self, deployments):
+        gh_fake = self._fake_gh(deployments)
+
+        def fake(cmd, **kw):
+            key = " ".join(cmd) if isinstance(cmd, list) else str(cmd)
+            if key.startswith("git"):
+                if "rev-parse" in key:
+                    return subprocess_completed(0, "d" * 40 + "\n", "")
+                return subprocess_completed(0, "", "")  # fetch
+            return gh_fake(cmd, **kw)
+        return fake
+
+    def test_k4_verify_recovery_ok_with_matching_deploy(self):
+        doc = base_doc()
+        with mock.patch.object(g.subprocess, "run",
+                               self._verify_fake([(1, "success", "d" * 40)])), \
+             mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, 200, "")):
+            out = g.verify_recovery(None, max_wait_s=5, poll_s=0)
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["pages_build"], {"status": "success", "commit": "d" * 12})
+
+    def test_k5_verify_recovery_no_evidence_fails_closed(self):
+        doc = base_doc()
+        with mock.patch.object(g.subprocess, "run",
+                               self._verify_fake([(1, "failure", "d" * 40)])), \
+             mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, 200, "")):
+            out = g.verify_recovery(None, max_wait_s=1, poll_s=0)
+        self.assertFalse(out["ok"], "無 success 部署證據不得宣稱成功")
+        self.assertTrue(any("部署證據不足" in i for i in out["issues"]))
 
 
 if __name__ == "__main__":
