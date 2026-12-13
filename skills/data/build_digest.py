@@ -167,7 +167,7 @@ def save_digest(digest):
                     and _market_summary_from_twii(_old.get("market"), digest.get("date"))):
                 digest["market"] = _old["market"]
                 print("[build_digest] 官方來源暫不可用：保留同日既有已核驗 market")
-        except (OSError, ValueError, TypeError):
+        except (OSError, ValueError, TypeError, AttributeError):
             pass
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(digest, f, ensure_ascii=False, indent=2)
