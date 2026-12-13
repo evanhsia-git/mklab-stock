@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "us-edgar.schema.json",
+  "title": "US SEC EDGAR 財報與品質分數資料（data/us/us-edgar.json）",
+  "type": "object",
+  "required": [
+    "meta",
+    "stocks"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "src",
+        "asof",
+        "fetched_at",
+        "note"
+      ],
+      "properties": {
+        "src": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asof": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "fetched_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "stocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sym",
+          "cik",
+          "years",
+          "scores",
+          "missing_inputs",
+          "src",
+          "fetched_at"
+        ],
+        "properties": {
+          "sym": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cik": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "years": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "scores": {
+            "type": "object",
+            "properties": {
+              "piotroski_f": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9
+              },
+              "piotroski_detail": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "piotroski_covered": {
+                "type": "string",
+                "pattern": "^[0-9]+/[0-9]+$"
+              },
+              "ebit": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "ebit_source": {
+                "type": "string"
+              },
+              "altman_z": {
+                "type": "number"
+              },
+              "sloan_accruals": {
+                "type": "number"
+              }
+            }
+          },
+          "missing_inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "src": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fetched_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T"
+          }
+        }
+      }
+    }
+  }
+}

@@ -670,6 +670,58 @@ class EtfSchemaPhase3Tests(unittest.TestCase):
         self.assertTrue(errs and "fail-closed" in errs[0], errs)
 
 
+
+class UsEdgarSchemaPhase3BTests(unittest.TestCase):
+    """US EDGAR 資料契約：動態財報日期鍵、可選欄位與合法缺值。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = _load_real(os.path.join("us", "us-edgar.json"))
+        cls.schema = sv.load_schema("us-edgar.schema.json")
+
+    def _copy(self):
+        return json.loads(json.dumps(self.doc))
+
+    def test_p3b_01_real_us_edgar_document_passes(self):
+        before = json.dumps(self.doc, sort_keys=True)
+        self.assertEqual(sv.validate(self.doc, self.schema), [])
+        self.assertEqual(json.dumps(self.doc, sort_keys=True), before,
+                         "Schema 驗證不得修改正式 US EDGAR 文件")
+
+    def test_p3b_02_dynamic_fiscal_period_date_key_is_allowed(self):
+        doc = self._copy()
+        doc["stocks"][0]["years"]["2027-09-30"] = {"TotalAssets": 123.0}
+        self.assertEqual(sv.validate(doc, self.schema), [])
+
+    def test_p3b_03_malformed_period_key_is_rejected(self):
+        doc = self._copy()
+        doc["stocks"][0]["years"]["FY2027"] = {"TotalAssets": 123.0}
+        errs = sv.validate(doc, self.schema)
+        self.assertTrue(any("FY2027" in e for e in errs), errs[:5])
+
+    def test_p3b_04_nullable_score_and_optional_metrics_are_allowed(self):
+        doc = self._copy()
+        scores = doc["stocks"][0]["scores"]
+        scores["ebit"] = None
+        scores.pop("altman_z", None)
+        scores.pop("sloan_accruals", None)
+        detail = scores.get("piotroski_detail")
+        if isinstance(detail, dict):
+            detail[next(iter(detail))] = None
+        self.assertEqual(sv.validate(doc, self.schema), [])
+
+    def test_p3b_05_wrong_financial_value_type_is_rejected(self):
+        doc = self._copy()
+        period = next(iter(doc["stocks"][0]["years"]))
+        doc["stocks"][0]["years"][period]["TotalAssets"] = "not-a-number"
+        errs = sv.validate(doc, self.schema)
+        self.assertTrue(any("TotalAssets" in e for e in errs), errs[:5])
+
+    def test_p3b_06_missing_schema_fails_loudly(self):
+        with self.assertRaises(FileNotFoundError):
+            sv.load_schema("missing-us-edgar-schema.json")
+
+
 if __name__ == "__main__":
     unittest.main()
 
