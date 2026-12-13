@@ -260,12 +260,16 @@
         {
           "name": "電子指數",
           "yf": "^TWIIE",
-          "desc": "電子類股指數"
+          "desc": "電子類股指數",
+          "source": "twse_mi_index_ind",
+          "official_name": "電子工業類指數"
         },
         {
           "name": "金融指數",
           "yf": "^TWIIF",
-          "desc": "金融類股指數"
+          "desc": "金融類股指數",
+          "source": "twse_mi_index_ind",
+          "official_name": "金融保險類指數"
         }
       ],
       "etfs": [

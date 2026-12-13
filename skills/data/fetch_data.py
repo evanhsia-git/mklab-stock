@@ -1489,6 +1489,177 @@ def calc_chg_20d(closes):
     return _cp.calc_chg_td_closes(closes, 20)
 
 
+
+# ===== TWSE 類股價格指數（官方 MI_INDEX type=IND；免 key）=====
+TWSE_MI_INDEX_IND_URL = (
+    "https://www.twse.com.tw/exchangeReport/MI_INDEX"
+    "?response=json&date={d}&type=IND"
+)
+TWSE_MI_INDEX_IND_BACKUP_URL = (
+    "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX"
+    "?date={d}&type=IND&response=json"
+)
+TWSE_SECTOR_LOOKBACK_DAYS = 60
+TWSE_SECTOR_INDEX_NAMES = {
+    "電子工業類指數": "電子工業類指數",
+    "金融保險類指數": "金融保險類指數",
+}
+TWSE_MI_INDEX_IND_TITLE = "價格指數(臺灣證券交易所)"
+
+
+def _valid_sector_close(value):
+    """類股價格指數合理範圍；拒絕歷史曾出現的 1,685,421 類欄位錯置值。"""
+    try:
+        v = float(value)
+        return math.isfinite(v) and 100.0 <= v <= 10000.0
+    except (TypeError, ValueError):
+        return False
+
+
+def _parse_twse_mi_index_ind(raw, as_of):
+    """只解析 tables 中精確標題的價格指數表及精確官方名稱；不碰報酬指數表。
+
+    真實 API 的 title 帶民國日期前綴（如「115年12月11日 價格指數(臺灣證券交易所)」），
+    故用 endswith 辨識；報酬指數表以「報酬指數(...)」結尾，不會被誤認。
+    異常時留 LOG.warn 可識別原因，不得靜默回傳空結果。
+    """
+    if not isinstance(raw, dict) or raw.get("stat") != "OK":
+        LOG.warn(f"TWSE MI_INDEX type=IND {as_of} stat 異常：{raw.get('stat') if isinstance(raw, dict) else type(raw).__name__}")
+        return {}
+    tables = raw.get("tables") or []
+    table = next(
+        (t for t in tables
+         if isinstance(t, dict) and str(t.get("title") or "").endswith(TWSE_MI_INDEX_IND_TITLE)),
+        None,
+    )
+    if not table:
+        titles = [str(t.get("title")) for t in tables if isinstance(t, dict)]
+        LOG.warn(f"TWSE MI_INDEX type=IND {as_of} 找不到價格指數表（預期以「{TWSE_MI_INDEX_IND_TITLE}」結尾），實際 titles={titles}")
+        return {}
+    fields = table.get("fields") or []
+    required = ("指數", "收盤指數", "漲跌(+/-)", "漲跌點數")
+    if not all(k in fields for k in required):
+        LOG.warn(f"TWSE MI_INDEX type=IND {as_of} 價格指數表缺少必要欄位，fields={fields}，需 {list(required)}")
+        return {}
+    ix = {k: fields.index(k) for k in required}
+    out = {}
+    for row in table.get("data") or []:
+        if not isinstance(row, (list, tuple)) or len(row) <= max(ix.values()):
+            continue
+        name = str(row[ix["指數"]]).strip()
+        if name not in TWSE_SECTOR_INDEX_NAMES:
+            continue
+        close = _mi_num(row[ix["收盤指數"]])
+        points = _mi_num(row[ix["漲跌點數"]])
+        sign_html = str(row[ix["漲跌(+/-)"]])
+        sign = re.sub(r"<[^>]*>", "", sign_html).strip()
+        if sign not in ("+", "-") or close is None or points is None:
+            LOG.warn(f"TWSE MI_INDEX type=IND {as_of} {name} 收盤/漲跌解析失敗：close={row[ix['收盤指數']]!r} sign={sign!r} points={row[ix['漲跌點數']]!r}")
+            continue
+        signed_points = points if sign == "+" else -points
+        prev_close = close - signed_points
+        if (not _valid_sector_close(close) or not _valid_sector_close(prev_close)
+                or abs(signed_points / prev_close * 100) > 25):
+            LOG.warn(f"TWSE MI_INDEX type=IND {as_of} {name} 異常值：close={close} prev_close={prev_close}")
+            continue
+        out[name] = {
+            "close": round(close, 2),
+            "prev_close": round(prev_close, 2),
+            "chg_pct": round(signed_points / prev_close * 100, 2),
+            "as_of": as_of,
+        }
+    return out
+
+
+def _fetch_twse_sector_history(today=None):
+    """每日無狀態回抓最多 21 個有效交易日；每個日期回應同時含兩個類股指數。
+
+    - 回溯窗口 60 日曆日（TWSE_SECTOR_LOOKBACK_DAYS），跨春節連假仍有餘裕。
+    - 重用既有交易日曆（_load_trade_calendar_days）跳過國定假日，避免白打 API；
+      日曆未涵蓋時退回工作日推導（週末跳過）。
+    - 每日先打主端點（attempts=2 有限重試）並解析；解析缺漏任一指數
+      （含例外／stat 異常／缺價格表）才打備援端點補缺漏，且不覆蓋主端點已成功者，
+      避免正常路徑重複請求；兩端點均無有效資料才略過該日並留 warn。
+    - 歷史不足時最新 close 仍更新（P3-2 決策），chg_20d 交由 calc_chg_20d 回 None（不推算、不填補）。
+    """
+    if today is None:
+        today = _taipei_today()
+    cal_list = _load_trade_calendar_days()
+    cal_days = set(cal_list)
+    cal_min = cal_list[0] if cal_list else None
+    cal_max = cal_list[-1] if cal_list else None
+    found = {name: [] for name in TWSE_SECTOR_INDEX_NAMES}
+    for offset in range(TWSE_SECTOR_LOOKBACK_DAYS):
+        day = today - dt.timedelta(days=offset)
+        day_iso = day.isoformat()
+        # 交易日判定：日曆涵蓋範圍內只取交易日；範圍外退回跳週末
+        if cal_min is not None and cal_max is not None and cal_min <= day_iso <= cal_max:
+            if day_iso not in cal_days:
+                continue
+        elif day.weekday() >= 5:
+            continue
+        # 第三輪補強：備援端點依「解析結果」啟動，不只看 Exception。
+        # 主端點 HTTP 200 但 stat 異常／缺價格表／兩指數均無效 → 解析為空 → 試備援採其結果；
+        # 主端點只缺單一指數 → 保留已成功者，僅以備援補缺漏，不得覆蓋已成功者。
+        parsed = {}
+        primary_err = None
+        try:
+            raw = fetch_json(
+                TWSE_MI_INDEX_IND_URL.format(d=day.strftime("%Y%m%d")),
+                timeout=30, attempts=2,
+            )
+            parsed = _parse_twse_mi_index_ind(raw, day_iso)
+        except Exception as e:
+            primary_err = e
+        primary_reason = (f"主端點例外：{primary_err}" if primary_err is not None
+                          else "主端點解析無有效類股資料")
+        missing = [n for n in TWSE_SECTOR_INDEX_NAMES if n not in parsed]
+        if missing:
+            try:
+                raw_b = fetch_json(
+                    TWSE_MI_INDEX_IND_BACKUP_URL.format(d=day.strftime("%Y%m%d")),
+                    timeout=30, attempts=2,
+                )
+                parsed_b = _parse_twse_mi_index_ind(raw_b, day_iso)
+            except Exception as e:
+                parsed_b = {}
+                LOG.warn(f"TWSE 類股指數 {day_iso} 備援端點取得失敗（{primary_reason}；備援錯誤：{e}）")
+            filled = [n for n in missing if n in parsed_b]
+            for n in filled:
+                parsed[n] = parsed_b[n]
+            if filled:
+                LOG.warn(f"TWSE 類股指數 {day_iso} {primary_reason}，備援端點補齊 {filled}（缺漏 {missing}）")
+            elif not parsed:
+                LOG.warn(f"TWSE 類股指數 {day_iso} 主備援端點均無有效資料，略過該日（{primary_reason}）")
+        if not parsed:
+            time.sleep(0.25)
+            continue
+        for name in found:
+            if name in parsed and len(found[name]) < 21:
+                found[name].append(parsed[name])
+        if all(len(rows) >= 21 for rows in found.values()):
+            break
+        time.sleep(0.25)
+
+    result = {}
+    for name, newest_first in found.items():
+        if not newest_first:
+            LOG.warn(f"TWSE 類股指數 {name} 無有效收盤資料")
+            continue
+        rows = list(reversed(newest_first))
+        closes = [r["close"] for r in rows]
+        latest = newest_first[0]
+        result[name] = {
+            **latest,
+            "source": "TWSE MI_INDEX type=IND",
+            "chg_20d": calc_chg_20d(closes),
+        }
+        if result[name]["chg_20d"] is None:
+            LOG.warn(f"TWSE 類股指數 {name} 有效收盤僅 {len(closes)} 筆，chg_20d 留 null")
+    return result
+
+
+
 def run_indices():
     """每日：yfinance 抓全球主要指數 + 各國代表 ETF + 巨集經濟指標，寫入 data/indices.json。"""
     try:
@@ -1523,7 +1694,28 @@ def run_indices():
         etfs_cfg = cfg.get("etfs", [])
         macro_cfg = cfg.get("macro", [])
 
+    sector_cache = {}
+    sector_cache_loaded = False
+    sector_official_ok = False
+
     def fetch_one(item):
+        nonlocal sector_cache_loaded, sector_official_ok
+        if item.get("source") == "twse_mi_index_ind":
+            if not sector_cache_loaded:
+                try:
+                    sector_cache.update(_fetch_twse_sector_history())
+                    sector_official_ok = bool(sector_cache)
+                except Exception as e:
+                    LOG.warn(f"TWSE 類股指數整批取得失敗：{e}（將沿用舊資料）")
+                    sector_cache.clear()
+                    sector_official_ok = False
+                sector_cache_loaded = True
+            try:
+                return sector_cache.get(item.get("official_name"))
+            except Exception as e:
+                LOG.warn(f"TWSE 類股指數 {item.get('official_name')} 解析異常：{e}")
+                return None
+
         syms_to_try = [item.get("yf")]
         if item.get("fallback_yf"):
             syms_to_try.append(item["fallback_yf"])
@@ -1577,6 +1769,18 @@ def run_indices():
             LOG.warn(f"{item.get('yf')} ({item.get('name')}) 未取得：{last_err}")
         return None
 
+    # 類股官方來源失敗時沿用前次合理有效值；異常量級（如 1,685,421）不保留。
+    previous_indices = {}
+    try:
+        with open(os.path.join(OUT, "indices.json"), encoding="utf-8") as _fh:
+            _old = json.load(_fh)
+        previous_indices = {
+            r.get("yf"): r for r in (_old.get("indices") or [])
+            if isinstance(r, dict) and r.get("yf")
+        }
+    except (OSError, ValueError, TypeError):
+        pass
+
     def build(items):
         out = []
         for item in items:
@@ -1599,8 +1803,21 @@ def run_indices():
                 row["rep"] = item["rep"]
             if rec:
                 row.update(rec)
+                # P1-1：官方成功路徑清除 stale 標示（僅 TWSE 類股來源需要明確狀態）
+                if item.get("source") == "twse_mi_index_ind":
+                    row["stale"] = False
                 LOG.info(f"  {sym} {item.get('name')}: {rec['close']} ({rec['chg_pct']}%, as_of={rec['as_of']})")
             else:
+                # 官方類股來源短暫失敗時，保留前次合理資料，不讓 null 覆寫有效 close。
+                old = previous_indices.get(sym) if item.get("source") == "twse_mi_index_ind" else None
+                if old and _valid_sector_close(old.get("close")):
+                    for key in ("close", "prev_close", "chg_pct", "chg_20d", "as_of", "source"):
+                        row[key] = old.get(key)
+                    # P1-1：沿用舊資料必須標示 stale，保留原始 as_of 與原始 source，不得改標官方
+                    row["stale"] = True
+                    LOG.warn(f"  {sym} {item.get('name')}: 官方來源暫不可用，沿用前次有效值 as_of={old.get('as_of')} source={old.get('source')} (stale)")
+                    out.append(row)
+                    continue
                 # 2026-12-09 PR #67 第二輪：失敗分支補 chg_20d: None——macro/indices 每筆結構一致
                 row["close"] = None
                 row["prev_close"] = None
@@ -1654,14 +1871,38 @@ def run_indices():
     LOG.stats["fetched"] = len(indices) + len(etfs) + len(macro)
     LOG.stats["written"] = sum(1 for r in indices + etfs if r.get("close") is not None) + sum(1 for v in macro.values() if v.get("value") is not None)
 
+    # P1-1＋第三輪補強：meta.source 逐檔（^TWIIE／^TWIIF）判定 fresh／stale／無資料；
+    # 不得只看 sector_official_ok 或任一檔成功就宣稱兩檔皆已更新。
+    _twse_status = {}
+    for _sym in ("^TWIIE", "^TWIIF"):
+        _row = next((r for r in indices if r.get("yf") == _sym), None)
+        if _row is None or _row.get("close") is None:
+            _twse_status[_sym] = "missing"
+        elif _row.get("stale") is False:
+            _twse_status[_sym] = "fresh"
+        else:
+            _twse_status[_sym] = "stale"
+    _twse_states = set(_twse_status.values())
+    if _twse_states == {"fresh"}:
+        _twse_source_note = " + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）"
+    elif "fresh" in _twse_states and "stale" in _twse_states:
+        _twse_source_note = " + TWSE MI_INDEX type=IND（部分指數沿用舊值，見各列 stale 標示）"
+    elif "fresh" in _twse_states:  # fresh + missing（僅兩檔，不可能同時含 stale）
+        _twse_source_note = " + TWSE MI_INDEX type=IND（部分指數已更新，另一指數本次無資料）"
+    elif "stale" in _twse_states and "missing" in _twse_states:
+        _twse_source_note = "（TWSE 類股指數本次未更新：一檔沿用舊值，另一檔本次無資料）"
+    elif "stale" in _twse_states:  # 兩檔皆 stale
+        _twse_source_note = "（TWSE 類股指數本次未更新，沿用舊值）"
+    else:
+        _twse_source_note = "（TWSE 類股指數本次無資料）"
     meta = {
         "as_of": stamp,
-        "source": "yfinance (免 key, 雲端 pip install)",
+        "source": f"yfinance (免 key, 雲端 pip install){_twse_source_note}",
         "schema_version": SCHEMA_VERSION,
         "index_count": len(indices),
         "etf_count": len(etfs),
         "macro_count": len(macro),
-        "note": "收盤/漲跌% 每日更新；as_of 為該標的最後交易日（跨時區可能非同日）。巨集指標含 VIX、匯率、大宗商品、加密貨幣。",
+        "note": "收盤/漲跌% 每日更新；as_of 為該標的最後交易日（跨時區可能非同日）。巨集指標含 VIX、匯率、大宗商品、加密貨幣。TWSE 類股指數 stale=True 表示沿用舊值未更新。",
     }
     with open(os.path.join(OUT, "indices.json"), "w", encoding="utf-8") as f:
         json.dump(_sanitize_nan({"meta": meta, "indices": indices, "etfs": etfs, "macro": macro}), f, ensure_ascii=False, indent=2)
