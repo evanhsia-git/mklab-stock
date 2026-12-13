@@ -1213,19 +1213,22 @@ def _sec_corporate_actions(rows, ca_path):
     add(c)
 
 
-def _validate_stocks_schema(stocks_data, schema_path):
-    """Phase 2 型別契約（PR #103 計畫）：以 master.schema.json + schema_validator
-    驗證 stocks.json 型別。回錯誤字串清單（含 JSON Path）；Schema 載入或驗證器
-    異常 → 單一 fail-closed 錯誤（明確回報，絕不靜默視為 PASS）。"""
+def _validate_json_schema(doc, schema_path):
+    """通用資料集 Schema 驗證；Schema/驗證器載入或執行異常一律 fail-closed。"""
     try:
         import schema_validator as _sv
         schema = _read_json(schema_path)
     except Exception as e:  # noqa: BLE001 — 載入失敗必須明示，不得吞掉
         return [f"Schema 載入失敗（fail-closed）: {e}"]
     try:
-        return list(_sv.validate(stocks_data, schema))
+        return list(_sv.validate(doc, schema))
     except Exception as e:  # noqa: BLE001 — 驗證器異常同樣 fail-closed
         return [f"Schema 驗證異常（fail-closed）: {e}"]
+
+
+def _validate_stocks_schema(stocks_data, schema_path):
+    """Phase 2 相容入口：stocks.json 型別契約沿用通用 fail-closed 驗證。"""
+    return _validate_json_schema(stocks_data, schema_path)
 
 
 def _sec_json_schema(stocks_path, ind_path, rows):
@@ -1261,6 +1264,30 @@ def _sec_json_schema(stocks_path, ind_path, rows):
             c.error("產業資料為空", "檢查匯出邏輯", ind_path)
     except Exception as e:
         c.error(f"讀取失敗: {e}", "", ind_path)
+    # Phase 3：兩份具明確正式資料對象的台灣 ETF 契約；缺檔/壞 Schema 一律 ERROR。
+    for filename, schema_name in (
+        ("etf-meta.json", "etf-meta.schema.json"),
+        ("tw-etf-fees.json", "tw-etf-fees.schema.json"),
+    ):
+        dataset_path = os.path.join(ROOT, "data", filename)
+        schema_path = os.path.join(ROOT, "data", "schema", schema_name)
+        c = Check("JSON", f"{filename} Schema")
+        try:
+            doc = _read_json(dataset_path)
+            errs = _validate_json_schema(doc, schema_path)
+            if errs:
+                c.error(
+                    f"契約違反 {len(errs)} 項: " + "; ".join(errs[:10]),
+                    "修正資料結構/型別（不得放寬契約或補造資料）",
+                    dataset_path,
+                )
+            else:
+                count = len(doc.get("etfs", [])) if filename == "etf-meta.json" else len(doc.get("funds", {}))
+                c.ok(f"{count} 筆資料，Schema 0 違反")
+        except Exception as e:
+            c.error(f"讀取失敗: {e}", "", dataset_path)
+        add(c)
+
     add(c)
 
 
