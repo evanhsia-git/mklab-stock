@@ -22,6 +22,7 @@ build_digest.py — 每日市場摘要 + RSS Feed 產生器
 import json
 import os
 import glob
+import math
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape as xml_escape
 
@@ -79,6 +80,31 @@ def compute_score(s):
     return round(score, SCORE_CFG.get('round_decimals', 1))
 
 
+
+def _market_summary_from_twii(twii, digest_date):
+    """Digest 只接受同日、TWSE 官方已定稿且數值有效的 TAIEX。"""
+    if not isinstance(twii, dict):
+        return None
+    close = twii.get("close")
+    chg_pct = twii.get("chg_pct")
+    if (twii.get("finalized") is not True
+            or twii.get("source") != "TWSE MI_INDEX"
+            or str(twii.get("as_of") or "")[:10] != str(digest_date)[:10]
+            or isinstance(close, bool) or not isinstance(close, (int, float))
+            or not math.isfinite(close) or close <= 0
+            or isinstance(chg_pct, bool) or not isinstance(chg_pct, (int, float))
+            or not math.isfinite(chg_pct)):
+        return None
+    return {
+        "name": twii.get("name") or "加權股價指數 (TAIEX)",
+        "close": close,
+        "chg_pct": chg_pct,
+        "as_of": str(twii["as_of"])[:10],
+        "source": "TWSE MI_INDEX",
+        "finalized": True,
+    }
+
+
 def build_digest():
     stocks_data = load_json('stocks.json')
     indices_data = load_json('indices.json')
@@ -101,16 +127,11 @@ def build_digest():
             scored.append({**s, 'score': sc})
     top_score = sorted(scored, key=lambda s: s['score'], reverse=True)[:10]
 
-    # 大盤摘要（indices.json 的 indices 陣列，找台股加權 ^TWII）
+    # 大盤摘要：日期相同仍不足以證明已收盤；只接受 fetch_data.py 附上的 TWSE 定稿證據。
     market_summary = None
     if indices_data and isinstance(indices_data.get('indices'), list):
         twii = next((i for i in indices_data['indices'] if i.get('yf') == '^TWII'), None)
-        if twii and str(twii.get('as_of') or '') == str(as_of):
-            market_summary = {
-                'name': twii.get('name'),
-                'close': twii.get('close'),
-                'chg_pct': twii.get('chg_pct'),
-            }
+        market_summary = _market_summary_from_twii(twii, as_of)
 
     # 產業表現前 3 / 後 3
     ind_top, ind_bottom = [], []
@@ -136,6 +157,18 @@ def save_digest(digest):
     os.makedirs(DIGEST_DIR, exist_ok=True)
     fname = digest['date'].replace('-', '') + '.json'
     path = os.path.join(DIGEST_DIR, fname)
+    # 同一 Digest 日期重跑時，來源暫時失敗不得清空已核驗的正式收盤值。
+    # 只保留同日期且具 TWSE finalized 證據的舊值；不跨日補值、不升級未核驗舊資料。
+    if digest.get("market") is None and os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as _f:
+                _old = json.load(_f)
+            if (_old.get("date") == digest.get("date")
+                    and _market_summary_from_twii(_old.get("market"), digest.get("date"))):
+                digest["market"] = _old["market"]
+                print("[build_digest] 官方來源暫不可用：保留同日既有已核驗 market")
+        except (OSError, ValueError, TypeError):
+            pass
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(digest, f, ensure_ascii=False, indent=2)
     print(f'[build_digest] 已寫入 {path}')
