@@ -5,10 +5,10 @@
  "endpoint": {
   "url_template": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=00",
   "date_parameter": "{date} = 查詢日期 YYYYMMDD（8 碼，如 20251212）",
-  "dataset": "MI_INDEX type=00：證交所當日全部上市證券行情表（逐日原始列，無逐日獨立永久連結，須以日期參數重建查詢）",
+  "dataset": "MI_INDEX type=00：證交所部分證券每日收盤行情表（實測主要為權證 0xxxxx 與 K/R/L 等特殊後綴代號，少量 4 碼 ETF；不含 1101/2330/1435 等一般上市股票，其收盤行情以 type=ALLBUT0999 為主，但不納入 official-no-close 驗證）。無逐日獨立永久連結，須以日期參數重建查詢。",
   "classification_rule": "逐日以 date 參數查詢 type=00 全表並定位代號列：close_raw=-- 且 volume=0 → ZERO_TRADE_NO_CLOSE；close_raw=-- 且 volume>0（零星成交）→ DUST_TRADE_NO_CLOSE；close 為數值 → 有官方收盤價，不屬於本登錄。本檔 87 日全數核實 close_raw=--。"
  },
- "note": "官方逐日核實登錄制：日期經官方核實無收盤價者，由 scripts/database_audit.py（經 data/schema/official-no-close-verified.schema.json＋語意驗證，fail-closed）標記 verified/resolved；未通過驗證或未登錄日期維持 candidate。gaps.json 每輪整份重產，disposition 只能維護於本檔，禁止手改 gaps.json。擴充登錄時 daily_records 與分類清單必須同步一致。",
+ "note": "官方逐日核實登錄制：日期經官方核實無收盤價者，由 scripts/database_audit.py（經 data/schema/official-no-close-verified.schema.json＋語意驗證，fail-closed）標記 verified/resolved；未通過驗證或未登錄日期維持 candidate。gaps.json 每輪整份重產，disposition 只能維護於本檔，禁止手改 gaps.json。擴充登錄時 daily_records 與分類清單必須同步一致。\n\n【端點比對（2026-12-14 VPS）】type=00 與 ALLBUT0999 非等價：T8 欄位相同，但 type=00 不含 1101/2330/1435 等一般股票（僅權證/特殊後綴＋少量 ETF，41,602 列），ALLBUT0999 才含一般股票且僅列當日有成交者（1,399 列）；重疊代號 close_raw 與成交量相同，僅末欄本益比不同（空字串 vs 0.00）；type=IND 無個股表。1435 在 ALLBUT0999 有收盤價 16.90，不屬無收盤登錄。20261209/20261211/20251210 結果同，非單日特例。official-no-close 嚴格採用 type=00（database_audit.py 參數白名單 type=00）；fetch_data.py 日常行情備援獨立採用 ALLBUT0999，兩管線不混，fail-closed 與 gaps.json 未動。",
  "symbols": {
   "00682U": {
    "total_dates": 87,
