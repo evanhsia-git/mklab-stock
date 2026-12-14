@@ -1481,10 +1481,19 @@ try:
     _rp4 = os.path.join(_tmp4, "r.json")
     _r4 = subprocess.run([sys.executable, os.path.join(_dst4, "skills", "qa-gate", "qa_gate.py"), "--json", _rp4],
                          cwd=_dst4, capture_output=True, text=True, timeout=900)
+    _out4 = (_r4.stdout or "") + "\n" + (_r4.stderr or "")
+    _report4 = os.path.exists(_rp4)
+    _no_trace4 = "Traceback" not in _out4
+    _clear_error4 = "無法讀取 data/stocks.json" in _out4
+    _clean_fail4 = _r4.returncode != 0 and not _report4 and _no_trace4 and _clear_error4
+    _diag4 = (
+        f"rc={_r4.returncode} 報告存在={_report4} "
+        f"無Traceback={_no_trace4} 明確錯誤訊息={_clear_error4}; "
+        f"stdout尾段={( _r4.stdout or '')[-800:]!r}; "
+        f"stderr尾段={( _r4.stderr or '')[-1200:]!r}"
+    )
     check("v2.2 損壞 stocks.json：非零退出、不產出報告、訊息清楚（無 Traceback）",
-          _r4.returncode != 0 and not os.path.exists(_rp4) and "Traceback" not in _r4.stderr
-          and "無法讀取 data/stocks.json" in _r4.stderr,
-          f"rc={_r4.returncode} 報告存在={os.path.exists(_rp4)}")
+          _clean_fail4, _diag4)
 finally:
     _shu.rmtree(_tmp4, ignore_errors=True)
 
