@@ -44,22 +44,6 @@ class FuturesEtfScopeTests(unittest.TestCase):
         self.assertEqual(scope_rules.classify_security("2330", official), "stock")
         self.assertEqual(scope_rules.classify_security("00631L", official), "unverified")
 
-    def test_newly_listed_active_etfs_are_officially_classified_from_supplement(self):
-        path = os.path.join(ROOT, "data", "etf-supplement.json")
-        with open(path, encoding="utf-8") as f:
-            supplement = json.load(f)
-        rows = {row.get("sym"): row for row in supplement.get("etfs", [])}
-        for sym, name in (
-            ("00423A", "主動聯博全球高息"),
-            ("00425A", "主動聯博未來龍頭"),
-        ):
-            with self.subTest(sym=sym):
-                self.assertIn(sym, rows)
-                self.assertEqual(rows[sym].get("name"), name)
-                self.assertEqual(rows[sym].get("market"), "TWSE")
-                self.assertEqual(rows[sym].get("listing_date"), "2026-12-10")
-                self.assertEqual(scope_rules.classify_security(sym, set(rows)), "etf")
-
     def test_newly_listed_active_etfs_use_temporary_official_classification_override(self):
         path = os.path.join(ROOT, "data", "reference", "etf-classification-overrides.json")
         with open(path, encoding="utf-8") as f:
