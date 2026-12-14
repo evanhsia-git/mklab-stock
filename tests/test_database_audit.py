@@ -79,6 +79,18 @@ def run():
     check("官方快照已有有效收盤價才升級抓取錯誤", states.get("ERR1") == "DATA_FETCH_ERROR")
     check("已取得有效行情不套用無行情豁免", states.get("HAS1") == "PRICE_AVAILABLE")
     check("停牌 ETF 保留停牌豁免分類", states.get("SUSP1") == "SUSPENDED")
+    supplement_listing = da._etf_listing_dates(
+        {"etfs": [{"sym": "0050", "listing_date": "2003-06-30"}]},
+        {"etfs": [
+            {"sym": "00423A", "listing_date": "2026-12-10"},
+            {"sym": "00425A", "listing_date": "2026-12-10"},
+            {"sym": "0050", "listing_date": "2003-01-01"},
+        ]})
+    check("ETF 上市日：補充登錄可補足篩選器未收錄的新 ETF",
+          supplement_listing.get("00423A") == "2026-12-10"
+          and supplement_listing.get("00425A") == "2026-12-10")
+    check("ETF 上市日：主 ETF 清單資料優先於補充登錄",
+          supplement_listing.get("0050") == "2003-06-30")
 
     # ── 1b. database_audit 逐日母體分離與未知市場首次出現日 ──
     days = ["2026-01-02", "2026-01-05"]
