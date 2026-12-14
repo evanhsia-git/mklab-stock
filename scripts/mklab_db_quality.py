@@ -774,7 +774,8 @@ def check_schemas(doc_cache):
         "另案評估建立 fees schema；費率把關現由 test_etf_meta_2026_11_15.py（PR-4 併入） 承擔）")
     msgs["SKIPPED"].append(
         "prices/kline 子目錄：本巡檢 check_schemas 不遞迴讀取；年度 prices 由 QA Gate _sec_prices_quality 全量讀取並套用 price.schema + OHLC 檢查；"
-        "個股 kline 未由 price.schema 全量驗證。64,000,000-byte 邊界模式僅適用 EXPECTED 清單中的 check_file 單檔，非 prices/kline 驗證結果。"\n    )
+        "個股 kline 未由 price.schema 全量驗證。64,000,000-byte 邊界模式僅適用 EXPECTED 清單中的 check_file 單檔，非 prices/kline 驗證結果。"
+    )
     return msgs
 
 
