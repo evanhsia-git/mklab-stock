@@ -112,7 +112,7 @@ def run():
     _delisted = da._official_delisting_dates(_delisted_doc)
     delisted_ids = {
         days[0]: {"S1", "S2", "E1", "E2", "U1"},
-        days[1]: {"S1", "S2", "E1"},
+        days[1]: {"S1", "S2", "E1", "E2"},
     }
     delisted_stats = da._snapshot_symbol_coverage(
         days, delisted_ids,
