@@ -110,7 +110,10 @@ def run():
                "source_url": "https://www.tpex.org.tw/storage/notice.html"}
     }}
     _delisted = da._official_delisting_dates(_delisted_doc)
-    delisted_ids = {days[0]: snap_ids[days[0]], days[1]: {"S1", "S2", "E1"}}
+    delisted_ids = {
+        days[0]: {"S1", "S2", "E1", "E2", "U1"},
+        days[1]: {"S1", "S2", "E1"},
+    }
     delisted_stats = da._snapshot_symbol_coverage(
         days, delisted_ids,
         {"S1": days[0], "S2": days[0]}, {"E1": days[0], "E2": days[0]},
