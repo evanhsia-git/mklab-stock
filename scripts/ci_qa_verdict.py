@@ -46,7 +46,7 @@ def reject_constant(value):
 # 報告自報的 required_checks 僅資訊性，且必須與此契約一致（防縮減宣告）。
 _CONTRACT = {
     "schema_version": "2.0",
-    "expected_checks_total": 70,  # 固定檢查 67 項＋3 個條件式項；Data [CODE] 動態警告以一個檢查群組計數
+    "expected_checks_total": 72,  # 固定檢查 69 項＋3 個條件式項；Data [CODE] 動態警告以一個檢查群組計數
     "conditional_check_slack": 3,
     "required_checks": [
         "股票代號唯一",
@@ -57,6 +57,8 @@ _CONTRACT = {
         "行情日期合理（非未來日期）、stale 資料明示",
         "stocks.json Schema",
         "industry.json Schema",
+        "us-edgar.json Schema",
+        "us-stocks.json Schema",
         "Python 第三方依賴全部登記於 requirements.txt",
         "資料檔案大小預算（膨脹監控）",
         "結構健康檢查",

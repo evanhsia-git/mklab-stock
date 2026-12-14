@@ -105,7 +105,8 @@ python scripts/mklab_db_quality.py --mode user --data-dir /path/to/your/json/db 
 - 結果五級：PASS／WARNING／ERROR／UNVERIFIED（未完整驗證，非通過）／SKIPPED（未檢查，非通過）
 - Exit Code：0＝無確定錯誤｜1＝確定資料錯誤｜2＝必要檢查無法完成
 - User Mode 完全唯讀（不寫狀態檔）；Agent Mode 的去重狀態檔寫在 scripts 同層（可用 `--state-file` 指定）
-- 大型檔案 >64MB 僅驗 JSON 邊界（明示 UNVERIFIED）；K-line↔prices 為抽樣比對（非全量）
+- `scripts/mklab_db_quality.py` 的 64,000,000-byte 邊界模式只作用於該工具 `EXPECTED` 清單內的單檔；超限只驗 JSON head/tail，結果為 UNVERIFIED（非 PASS），且不遞迴掃描 `prices/`、`kline/` 子目錄。
+- 年度 `prices/{tw,us}/*.json` 由 QA Gate `_sec_prices_quality` 全量讀取並套用 `price.schema.json`、OHLC 全量檢查；個股 `kline` 不套用該年度 Schema，目前僅有 TW 最新交易日交叉檢查。兩者不可混稱為「大檔邊界模式已通過」。
 
 ### Schema 契約對照表（Phase 1 契約治理後現況，2026-12-10）
 
@@ -113,7 +114,8 @@ python scripts/mklab_db_quality.py --mode user --data-dir /path/to/your/json/db 
 |---|---|---|---|---|
 | 股票/ETF 主檔 | `data/stocks.json` | `data/schema/master.schema.json` | `mklab_db_quality.check_schemas`＋qa_gate 7 欄存在性檢查 | **PASS**（1,461 筆 0 錯；型別把關＝price 等 5 欄 number|null） |
 | ETF B 尾產出 | `data/tw-etf-b.json`、`data/tw-etf-data-status.json` | `data/schema/tw-etf-b.schema.json` | `build_tw_etf_b.py safe_publish`（八步，驗證失敗中止發布） | **PASS**（CI 實證） |
-| 月報價/日線大檔 | `data/prices/`、`data/kline/` | `data/schema/price.schema.json` | ETL 端執行（大檔 >15MB 邊界模式） | PASS（邊界模式） |
+| 年度行情 | `data/prices/{tw,us}/*.json` | `data/schema/price.schema.json` | QA Gate `_sec_prices_quality`：年度 JSON 全量讀取、Schema 與 OHLC 全量掃描 | 全量驗證；實際結果以 CI 報告為準（本次盤點最大檔 17.36MB） |
+| 個股 K 線 | `data/kline/*.json`、`data/us/kline/*.json` | 不直接套用 `price.schema.json`（資料形狀不同） | QA Gate 目前檢查 TW K 線與年度 prices 最新交易日一致；未對 TW/US 每個個股 K 線檔執行全量 Schema 驗證 | 部分交叉檢查；不得標示完整 Schema PASS |
 | manifest | `data/manifest.json` | `data/schema/manifest.schema.json` | `append_prices.py check_manifest` | provisional |
 | ETF metadata | `data/etf-meta.json` | **無專屬 Schema**（NO_SCHEMA） | 無 | **SKIPPED**——`etf.schema.json` 為 holdings 快照設計、與任何現有資料集均未對齊（Phase 3 另案） |
 | ETF 費率 | `data/tw-etf-fees.json` | **無專屬 Schema**（NO_SCHEMA） | 無（費率把關由 `tests/test_etf_meta_2026_11_15.py（PR-4 併入）` 承擔） | **SKIPPED**——原誤配 tw-etf-b.schema 已移除 |

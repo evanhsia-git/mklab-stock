@@ -51,9 +51,33 @@ def healthy_src():
 
 TODAY = dt.date(2026, 12, 6)
 
+# TWSE 官方 2026 休市日（holidaySchedule 端點實查 2026-12-13，含週末假日列；
+# 交易日標記者如「國曆新年開始交易日」不列入）。測試固定此集合避免連網依賴。
+OFFICIAL_2026_HOLIDAYS = {
+    dt.date(2026, 1, 1), dt.date(2026, 2, 12), dt.date(2026, 2, 13),
+    dt.date(2026, 2, 15), dt.date(2026, 2, 16), dt.date(2026, 2, 17),
+    dt.date(2026, 2, 18), dt.date(2026, 2, 19), dt.date(2026, 2, 20),
+    dt.date(2026, 2, 27), dt.date(2026, 2, 28), dt.date(2026, 4, 3),
+    dt.date(2026, 4, 4), dt.date(2026, 4, 6), dt.date(2026, 5, 1),
+    dt.date(2026, 6, 19), dt.date(2026, 9, 25), dt.date(2026, 9, 28),
+    dt.date(2026, 10, 9), dt.date(2026, 10, 10), dt.date(2026, 10, 25),
+    dt.date(2026, 10, 26), dt.date(2026, 12, 25),
+}
+FULL_2026 = (set(OFFICIAL_2026_HOLIDAYS), dt.date(2026, 1, 1), dt.date(2026, 12, 31))
+
 
 class ParityTests(unittest.TestCase):
     """與原 check.py analyse() 逐項對照——同輸入必同輸出（回歸保證核心）。"""
+
+    def setUp(self):
+        # 固定 TWSE 官方 2026 休市集（離線確定性）：patch 取數函式並清快取，
+        # 避免各測案例結果依賴當下連網/專案日曆檔狀態。
+        g._HOLIDAY_CACHE.clear()
+        p = mock.patch.object(g, "fetch_twse_holidays",
+                              return_value=set(OFFICIAL_2026_HOLIDAYS))
+        p.start()
+        self.addCleanup(p.stop)
+        self.addCleanup(g._HOLIDAY_CACHE.clear)
 
     def _parity(self, doc, src=None, today=TODAY):
         l1, e1, m1, f1, s1 = orig.analyse(json.loads(json.dumps(doc)), src, today)
@@ -128,7 +152,13 @@ class ParityTests(unittest.TestCase):
         self._parity(base_doc(), src)
 
     def test_12_stale_over_5_days_parity(self):
-        self._parity(base_doc(as_of="2026-11-29"), healthy_src())  # 落後 7 日曆日 > 5
+        # 步驟三語意變更：stale 改為「扣除週末與休市後工作日 > 3」判定，不再與舊
+        # 日曆日 parity 對照——改直接驗證新語意（as_of 11-29→12-06 工作日 5，stale）。
+        lines, errs, mon, mf, stale = g.analyse(
+            base_doc(as_of="2026-11-29"), healthy_src(), TODAY,
+            holidays_by_year={2026: FULL_2026})
+        self.assertTrue(stale)
+        self.assertTrue(any("5 個工作日" in ln and "資料落後" in ln for ln in lines))
 
     def test_13_src_dates_none_parity(self):
         self._parity(base_doc(), None)
@@ -137,11 +167,13 @@ class ParityTests(unittest.TestCase):
 class FreshnessTests(unittest.TestCase):
     def test_20_workday_gap_weekend(self):
         # 週五 12-04 → 週日 12-06：工作日 0（週六日不計）
-        self.assertEqual(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 6)), 0)
+        self.assertEqual(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 6),
+                                       holidays_by_year={2026: FULL_2026}), 0)
 
     def test_21_workday_gap_3_threshold(self):
         # 12-01（二）→ 12-04（五）：工作日 3＝達門檻
-        self.assertEqual(g.workday_gap("2026-12-01", today=dt.date(2026, 12, 4)), 3)
+        self.assertEqual(g.workday_gap("2026-12-01", today=dt.date(2026, 12, 4),
+                                       holidays_by_year={2026: FULL_2026}), 3)
 
     def test_22_workday_gap_invalid_conservative(self):
         self.assertGreater(g.workday_gap("garbage"), g.SENTINEL_ALERT_WORKDAYS)
@@ -209,6 +241,36 @@ class GitGuardTests(unittest.TestCase):
         self.assertTrue(any("分支非 main" in e for e in st["errors"]))
 
 
+def _pages_deploy_fake(deployments, git_responses=None, list_rc=0):
+    """deployments API 形狀的假 gh（供 verify_recovery 類測試共用）。
+
+    deployments: [(id, state, sha), ...]，順序＝API 回傳順序（新→舊）。
+    git_responses: {prefix: (rc,out,err)}，非 gh 指令走 _mock_run 語義。
+    """
+    def fake(cmd, **kw):
+        key = " ".join(cmd) if isinstance(cmd, list) else str(cmd)
+        if "gh api" in key:
+            if "deployments?environment=github-pages" in key:
+                if list_rc != 0:
+                    return subprocess_completed(list_rc, "", "gh error")
+                return subprocess_completed(0, json.dumps([d[0] for d in deployments]), "")
+            if "/statuses" in key:
+                dep_id = int(re.search(r"deployments/(\d+)/statuses", key).group(1))
+                state = next(s for i, s, _ in deployments if i == dep_id)
+                return subprocess_completed(0, state + "\n", "")
+            m = re.search(r"deployments/(\d+)", key)
+            if m:
+                sha = next(h for i, _, h in deployments if i == int(m.group(1)))
+                return subprocess_completed(0, sha + "\n", "")
+            return subprocess_completed(0, "", "")
+        if git_responses:
+            for prefix, (rc, out, err) in git_responses.items():
+                if prefix in key:
+                    return subprocess_completed(rc, out, err)
+        return subprocess_completed(0, "", "")
+    return fake
+
+
 def subprocess_completed(rc, out, err):
     p = mock.Mock()
     p.returncode = rc
@@ -242,20 +304,28 @@ class ActionsGuardTests(unittest.TestCase):
         with mock.patch.object(g.subprocess, "run", _mock_run({
             "gh run list --workflow daily-update.yml --status in_progress": (0, '[{"databaseId": 1}]', ""),
             "gh run list --workflow daily-update.yml --status queued": (0, "[]", ""),
-            "pgrep": (1, "", ""),  # 無本機管線
         })):
             a = g.check_actions_running()
         self.assertTrue(a["checked"])
         self.assertTrue(a["busy"])
         self.assertIn("daily-update", a["reason"])
 
-    def test_52_pgrep_fail_is_busy(self):
-        with mock.patch.object(g.subprocess, "run", _mock_run({
-            "gh run list": (0, "[]", ""),
-            "pgrep": (2, "", "boom"),  # pgrep 本身異常→保守視為忙
-        })):
+    def test_52_no_local_pgrep_dependency(self):
+        # PR2：已移除本機 pgrep 管線檢查——只查 workflow runs，空清單＝不忙，
+        # 且執行過程不得出現任何 pgrep 呼叫（Actions 環境無 VPS 本機管線）。
+        calls = []
+        base_fake = _mock_run({"gh run list": (0, "[]", "")})
+
+        def capturing(cmd, **kw):
+            calls.append(cmd)
+            return base_fake(cmd, **kw)
+
+        with mock.patch.object(g.subprocess, "run", capturing):
             a = g.check_actions_running()
-        self.assertTrue(a["busy"], "pgrep 失敗保守視為忙")
+        self.assertTrue(a["checked"])
+        self.assertFalse(a["busy"], "無執行中 run 時不得因本機程序誤判忙碌")
+        self.assertFalse(any(isinstance(c, list) and c and c[0] == "pgrep" for c in calls),
+                         "不得再呼叫 pgrep")
 
 
 class SelfhealGuardTests(unittest.TestCase):
@@ -334,12 +404,12 @@ class SnapshotTests(unittest.TestCase):
 class VerifyTests(unittest.TestCase):
     def test_80_verify_ok_when_remote_and_pages_match(self):
         doc = base_doc()  # count 一致＋結構有效
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([(1, "success", "a" * 40)], {
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "built", "commit": "' + "a" * 40 + '"}', ""),
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 # 每次 rev-parse origin/main 也回 a——遠端已同步
                 v = g.verify_recovery(doc, max_wait_s=2, poll_s=1)
@@ -393,7 +463,8 @@ class TaipeiClockAndResumeTests(unittest.TestCase):
 
     def test_k3_workday_gap_uses_taipei_date_by_default(self):
         with mock.patch.object(g, "taipei_today", return_value=dt.date(2026, 12, 8)):
-            self.assertEqual(g.workday_gap("2026-12-07"), 1)
+            self.assertEqual(g.workday_gap("2026-12-07",
+                                           holidays_by_year={2026: FULL_2026}), 1)
 
     def _resume_doc(self):
         stock = {
@@ -887,14 +958,20 @@ class TradeDayOutcomeTests(unittest.TestCase):
 
     def test_rerun_record_outcome_idempotent(self):
         # 同日重跑冪等（outcome 層級）：完整狀態重判兩次結果一致、不降級；
-        # 寫入層冪等由既有 _prev_asof 守衛負責（B1 不改變其語意）
+        # 寫入層冪等由既有 _prev_asof 守衛負責（B1 不改變其語意）。
+        # _record_outcome 會讀取執行當下的台灣交易日；測試必須固定目標日，
+        # 避免 CI 跨日／收盤時間後將固定測試資料誤判為過期。
         stocks = self._complete_stocks()
-        o1 = self.mod._record_outcome(stocks)
-        m1 = dict(self.mod.LOG.stats["markets"])
-        o2 = self.mod._record_outcome(list(stocks))
-        self.assertEqual(o1, "complete")
-        self.assertEqual(o2, "complete")
-        self.assertEqual(m1, self.mod.LOG.stats["markets"])
+        with mock.patch.object(
+            self.mod, "_expected_trade_day_full",
+            return_value=(self.T, "test-fixed"),
+        ):
+            o1 = self.mod._record_outcome(stocks)
+            m1 = dict(self.mod.LOG.stats["markets"])
+            o2 = self.mod._record_outcome(list(stocks))
+            self.assertEqual(o1, "complete")
+            self.assertEqual(o2, "complete")
+            self.assertEqual(m1, self.mod.LOG.stats["markets"])
 
 
 class UpdateStateOutcomeTests(unittest.TestCase):
@@ -1044,7 +1121,10 @@ class UpdateStateOutcomeTests(unittest.TestCase):
         self.assertLess(ic, id_)
         self.assertIn('doc.pop(k, None)', wf[ic:id_])
         # 實際執行 workflow 內嵌清除腳本驗證保留行為
-        body = wf.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        marker = wf.index("清除 fetch-log 舊 outcome 證據")
+        heredoc = "python3 - <<'PY'\n"
+        start = wf.index(heredoc, marker) + len(heredoc)
+        body = wf[start:].split("\n          PY", 1)[0]
         body = "\n".join(line[10:] if line.startswith(" " * 10) else line
                          for line in body.splitlines())
         with tempfile.TemporaryDirectory() as td:
@@ -1078,7 +1158,10 @@ class UpdateStateOutcomeTests(unittest.TestCase):
         wf_path = os.path.normpath(os.path.join(
             _MI_HERE, "..", ".github/workflows/daily-update.yml"))
         wf = open(wf_path, encoding="utf-8").read()
-        body = wf.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        marker = wf.index("清除 fetch-log 舊 outcome 證據")
+        heredoc = "python3 - <<'PY'\n"
+        start = wf.index(heredoc, marker) + len(heredoc)
+        body = wf[start:].split("\n          PY", 1)[0]
         body = "\n".join(line[10:] if line.startswith(" " * 10) else line
                          for line in body.splitlines())
 
@@ -1455,7 +1538,9 @@ class ModeIsolationTests(unittest.TestCase):
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "built", "commit": "' + "a" * 40 + '"}', ""),
+            "deployments?environment=github-pages": (0, "[1]", ""),
+            "/statuses": (0, "success\n", ""),
+            "deployments/1": (0, "a" * 40 + "\n", ""),
             "qa_gate": (0, "OK", ""),
             "ci_commit_push": (0, "", ""),
             "skills/data": (0, "ok", ""),
@@ -1630,25 +1715,25 @@ class VerifyEnhanceTests(unittest.TestCase):
     def test_e1_pages_old_but_valid_is_ok(self):
         # Pages 回傳「結構有效」+部署 commit 對上=OK（資料日期不變合法）
         doc = base_doc()
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([(1, "success", "a" * 40)], {
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "built", "commit": "' + "a" * 40 + '"}', ""),
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
         self.assertTrue(v["ok"])
-        self.assertEqual(v["pages_build"]["status"], "built")
+        self.assertEqual(v["pages_build"]["status"], "success")
 
     def test_e2_pages_commit_mismatch_not_ok(self):
         doc = base_doc()
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([(1, "success", "b" * 40)], {  # 部署舊版
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "built", "commit": "' + "b" * 40 + '"}', ""),  # 部署舊版
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
         self.assertFalse(v["ok"], "Pages 部署 commit ≠ 預期不得宣稱恢復成功")
@@ -1656,12 +1741,12 @@ class VerifyEnhanceTests(unittest.TestCase):
 
     def test_e3_no_deploy_evidence_reports_limitation(self):
         doc = base_doc()
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([], {  # deployments API 無紀錄
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (1, "", "forbidden"),  # Pages build API 不可用
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
         # 部署證據缺失→不得 ok（保守）；issues 說明限制
@@ -1670,12 +1755,12 @@ class VerifyEnhanceTests(unittest.TestCase):
 
     def test_e4_timeout_reports(self):
         doc = base_doc()
-        with mock.patch.object(g.subprocess, "run", _mock_run({
+        fake = _pages_deploy_fake([], {
             "rev-parse HEAD": (0, "a" * 40, ""),
             "rev-parse origin/main": (0, "a" * 40, ""),
             "fetch": (0, "", ""),
-            "gh api": (0, '{"status": "building", "commit": null}', ""),
-        })):
+        })
+        with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(None, "404", "")):
                 v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
         self.assertFalse(v["ok"])
@@ -2008,6 +2093,223 @@ class PreListingCapabilityDisclosureTests(unittest.TestCase):
                            "trading_status": "active", "ma5": None}]}
         m = g.classify_maturity(doc, today=dt.date(2026, 12, 7))
         self.assertEqual(m["counts"].get("PRE_LISTING"), 1, "語義支援（需要預定日期欄位才能真實觸發）")
+
+
+class PagesDeployTests(unittest.TestCase):
+    """PR1：_latest_success_pages_sha 解析與 verify_recovery 部署證據比對（mock gh）。"""
+
+    def _fake_gh(self, deployments, list_rc=0):
+        def fake(cmd, **kw):
+            key = " ".join(cmd) if isinstance(cmd, list) else str(cmd)
+            if "deployments?environment=github-pages" in key:
+                if list_rc != 0:
+                    return subprocess_completed(list_rc, "", "gh error")
+                return subprocess_completed(0, json.dumps([d[0] for d in deployments]), "")
+            if "/statuses" in key:
+                dep_id = int(re.search(r"deployments/(\d+)/statuses", key).group(1))
+                state = next(s for i, s, _ in deployments if i == dep_id)
+                return subprocess_completed(0, state + "\n", "")
+            m = re.search(r"deployments/(\d+)", key)
+            if m:
+                sha = next(h for i, _, h in deployments if i == int(m.group(1)))
+                return subprocess_completed(0, sha + "\n", "")
+            return subprocess_completed(0, "", "")
+        return fake
+
+    def test_k1_latest_success_skips_newer_pending(self):
+        # 最新一筆（id=3）仍 pending → 取下一筆 success（id=2），不取舊的 id=1
+        fake = self._fake_gh([(3, "pending", "c" * 40), (2, "success", "b" * 40),
+                              (1, "success", "a" * 40)])
+        with mock.patch.object(g.subprocess, "run", fake):
+            self.assertEqual(g._latest_success_pages_sha(), "b" * 40)
+
+    def test_k2_no_success_returns_none(self):
+        fake = self._fake_gh([(2, "failure", "b" * 40), (1, "error", "a" * 40)])
+        with mock.patch.object(g.subprocess, "run", fake):
+            self.assertIsNone(g._latest_success_pages_sha())
+
+    def test_k3_list_query_failure_returns_none(self):
+        fake = self._fake_gh([(1, "success", "a" * 40)], list_rc=1)
+        with mock.patch.object(g.subprocess, "run", fake):
+            self.assertIsNone(g._latest_success_pages_sha())
+
+    def _verify_fake(self, deployments):
+        gh_fake = self._fake_gh(deployments)
+
+        def fake(cmd, **kw):
+            key = " ".join(cmd) if isinstance(cmd, list) else str(cmd)
+            if key.startswith("git"):
+                if "rev-parse" in key:
+                    return subprocess_completed(0, "d" * 40 + "\n", "")
+                return subprocess_completed(0, "", "")  # fetch
+            return gh_fake(cmd, **kw)
+        return fake
+
+    def test_k4_verify_recovery_ok_with_matching_deploy(self):
+        doc = base_doc()
+        with mock.patch.object(g.subprocess, "run",
+                               self._verify_fake([(1, "success", "d" * 40)])), \
+             mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, 200, "")):
+            out = g.verify_recovery(None, max_wait_s=5, poll_s=0)
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["pages_build"], {"status": "success", "commit": "d" * 12})
+
+    def test_k5_verify_recovery_no_evidence_fails_closed(self):
+        doc = base_doc()
+        with mock.patch.object(g.subprocess, "run",
+                               self._verify_fake([(1, "failure", "d" * 40)])), \
+             mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, 200, "")):
+            out = g.verify_recovery(None, max_wait_s=1, poll_s=0)
+        self.assertFalse(out["ok"], "無 success 部署證據不得宣稱成功")
+        self.assertTrue(any("部署證據不足" in i for i in out["issues"]))
+
+
+class RuntimePathsTests(unittest.TestCase):
+    """PR2：resolve_runtime_paths 優先序＝旗標 > 環境變數 > 預設常數。"""
+
+    def test_l1_defaults_when_no_flag_no_env(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            p = g.resolve_runtime_paths()
+        self.assertEqual(p["repo"], g.REPO)
+        self.assertEqual(p["venv_py"], g.VENV_PY)
+        self.assertEqual(p["repo_slug"], g.REPO_SLUG)
+
+    def test_l2_env_overrides_defaults(self):
+        env = {"MKLAB_REPO": "/env/repo", "MKLAB_VENV_PY": "/env/py",
+               "MKLAB_REPO_SLUG": "owner/envrepo"}
+        with mock.patch.dict(os.environ, env):
+            p = g.resolve_runtime_paths()
+        self.assertEqual(p, {"repo": "/env/repo", "venv_py": "/env/py",
+                             "repo_slug": "owner/envrepo"})
+
+    def test_l3_flags_override_env(self):
+        env = {"MKLAB_REPO": "/env/repo", "MKLAB_VENV_PY": "/env/py",
+               "MKLAB_REPO_SLUG": "owner/envrepo"}
+        with mock.patch.dict(os.environ, env):
+            p = g.resolve_runtime_paths(cli_repo="/flag/repo", cli_slug="owner/flagrepo")
+        self.assertEqual(p["repo"], "/flag/repo")
+        self.assertEqual(p["venv_py"], "/env/py")  # 未給旗標者仍取環境變數
+        self.assertEqual(p["repo_slug"], "owner/flagrepo")
+
+
+class WatchdogWorkflowTests(unittest.TestCase):
+    """PR2：排程 workflow 契約（台北 18:30 工作日、check 唯讀、異常才通知）。"""
+
+    def _workflow_text(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            ".github", "workflows", "watchdog.yml")
+        if not os.path.exists(path):
+            self.skipTest("watchdog.yml 不存在（本測試檔單獨搬移情境）")
+        return open(path, encoding="utf-8").read()
+
+    def test_m1_schedule_and_readonly_check(self):
+        y = self._workflow_text()
+        self.assertIn('cron: "30 10 * * 1-5"', y)  # UTC 10:30 = 台北 18:30 工作日
+        self.assertIn("--mode check", y)
+        self.assertIn("--json", y)
+        run_lines = [ln for ln in y.splitlines() if "mklab_watchdog.py" in ln]
+        self.assertTrue(run_lines, "workflow 應呼叫 watchdog 本體")
+        self.assertFalse(any("--allow-selfheal" in ln for ln in run_lines),
+                         "排程執行行不得帶 --allow-selfheal")
+
+    def test_m2_alert_only_on_nonzero_with_existing_notifier(self):
+        y = self._workflow_text()
+        self.assertIn("steps.wd.outputs.exit_code != '0'", y)
+        self.assertIn("scripts/telegram_notify.py --message-file", y)
+        self.assertIn("TELEGRAM_BOT_TOKEN", y)
+        self.assertIn("TELEGRAM_CHAT_ID", y)
+
+
+class HolidayCalendarTests(unittest.TestCase):
+    """步驟三：休市日-aware 停更判定三案例＋官方解析/備援（TWSE holidaySchedule 實查 2026-12-13）。"""
+
+    CNY_HOLIDAYS = {dt.date(2026, 2, 12), dt.date(2026, 2, 13), dt.date(2026, 2, 15),
+                    dt.date(2026, 2, 16), dt.date(2026, 2, 17), dt.date(2026, 2, 18),
+                    dt.date(2026, 2, 19), dt.date(2026, 2, 20)}
+
+    def _doc_src(self, asof):
+        doc = {"meta": {"as_of": asof, "count": 2}, "stocks": [
+            {"sym": "2330", "source": "TWSE", "price_asof": asof, "price": 100.0},
+            {"sym": "3045", "source": "TPEX", "price_asof": asof, "price": 50.0}]}
+        src = {"TWSE": asof, "TPEX": asof,
+               "feed": {"TWSE": {"2330": 100.0}, "TPEX": {"3045": 50.0}},
+               "health": {"TWSE": {"ok": True, "error": None, "rows": 100, "dates_seen": [asof]},
+                          "TPEX": {"ok": True, "error": None, "rows": 100, "dates_seen": [asof]}}}
+        return doc, src
+
+    def test_h1_normal_workday_stop_alerts(self):
+        # 一般工作日停更：週五 12-04 → 週四 12-10，扣除週末後 4 個工作日 > 3 → stale 告警
+        doc, src = self._doc_src("2026-12-04")
+        hol = {2026: FULL_2026}
+        self.assertEqual(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 10),
+                                       holidays_by_year=hol), 4)
+        lines, errs, mon, mf, stale = g.analyse(doc, src, dt.date(2026, 12, 10),
+                                                holidays_by_year=hol)
+        self.assertEqual(errs, [])
+        self.assertTrue(stale)
+        classes, ec = g.classify_incident(errs, mon, mf, stale, False)
+        self.assertIn("FRESHNESS", classes)
+        self.assertEqual(ec, 1)
+
+    def test_h2_cny_span_no_alert(self):
+        # 跨春節連續休市：最後交易日 02-11（週三）→ 開市日 02-23（週一），
+        # 扣除 02-12/13 結算日與 02-16~20 春節後僅 1 個工作日，不告警
+        hol = {2026: (set(self.CNY_HOLIDAYS), dt.date(2026, 1, 1), dt.date(2026, 12, 31))}
+        self.assertEqual(g.workday_gap("2026-02-11", today=dt.date(2026, 2, 23),
+                                       holidays_by_year=hol), 1)
+        doc, src = self._doc_src("2026-02-11")
+        lines, errs, mon, mf, stale = g.analyse(doc, src, dt.date(2026, 2, 23),
+                                                holidays_by_year=hol)
+        self.assertFalse(stale)
+        self.assertFalse(any("trading_calendar_unavailable" in m for m in mon))
+
+    def test_h3_calendar_missing_is_monitoring_not_data_error(self):
+        # 休市日曆缺漏（年度知識 None）：本可達 stale 的落後一律降級 MONITORING
+        doc, src = self._doc_src("2026-12-01")
+        hol = {2026: None}
+        self.assertIsNone(g.workday_gap("2026-12-01", today=dt.date(2026, 12, 9),
+                                        holidays_by_year=hol))
+        lines, errs, mon, mf, stale = g.analyse(doc, src, dt.date(2026, 12, 9),
+                                                holidays_by_year=hol)
+        self.assertFalse(stale)
+        self.assertTrue(any("trading_calendar_unavailable" in m for m in mon))
+        classes, ec = g.classify_incident(errs, mon, mf, stale, False)
+        self.assertIn("MONITORING", classes)
+        self.assertNotIn("DATA_ERROR", classes)
+        self.assertNotIn("FRESHNESS", classes)
+
+    def test_h4_twse_parser_markers(self):
+        doc = {"stat": "ok", "data": [
+            ["2026-01-01", "中華民國開國紀念日", "依規定放假1日。"],
+            ["2026-01-02", "國曆新年開始交易日", "國曆新年開始交易。"],
+            ["2026-02-11", "農曆春節前最後交易日", ""],
+            ["2026-02-12", "市場無交易，僅辦理結算交割作業", ""],
+            ["2026-02-16", "農曆除夕及春節", "放假"],
+            ["2026-02-23", "農曆春節後開始交易日", ""],
+        ]}
+        hol = g._parse_twse_holidays(doc)
+        self.assertEqual(hol, {dt.date(2026, 1, 1), dt.date(2026, 2, 12), dt.date(2026, 2, 16)})
+        self.assertIsNone(g._parse_twse_holidays({"stat": "error", "data": []}))
+        self.assertIsNone(g._parse_twse_holidays({"stat": "ok", "data": []}))
+
+    def test_h5_project_calendar_fallback(self):
+        # TWSE 端點失敗時備援專案交易日曆：已知區間止於日曆末日，區間外不宣稱已知
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with mock.patch.object(g, "fetch_twse_holidays", return_value=None), \
+                mock.patch.object(g, "REPO", repo_root):
+            g._HOLIDAY_CACHE.clear()
+            know = g.holiday_knowledge(2026)
+        self.assertIsNotNone(know, "專案交易日曆備援應可用")
+        hol, lo, hi = know
+        self.assertEqual(hi, dt.date(2026, 12, 14))
+        self.assertIn(dt.date(2026, 2, 16), hol)       # 春節工作日休市有推導出
+        self.assertNotIn(dt.date(2026, 12, 25), hol)   # 區間外（12-25）不宣稱已知
+
+    def test_h6_unknown_beyond_known_range(self):
+        # 區間跨出已知範圍（12-15 起未知）→ 未知降級，不以未完整扣除假日的工作日判定
+        hol = {2026: (set(), dt.date(2026, 1, 1), dt.date(2026, 12, 14))}
+        self.assertIsNone(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 15),
+                                        holidays_by_year=hol))
 
 
 if __name__ == "__main__":

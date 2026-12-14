@@ -324,6 +324,656 @@ class FetchOneMockTests(unittest.TestCase):
         n225 = [w for w in log.warnings if "^N225" in w]
         self.assertEqual(len(n225), 1)
 
+
+
+class TwseSectorIndexTests(unittest.TestCase):
+    """TWSE MI_INDEX type=IND：精確價格指數解析、無狀態 21 交易日抓取與異常防護。"""
+
+    @staticmethod
+    def _raw(close_e="2,268.16", close_f="2,987.35", sign="-", points="138.08"):
+        return {
+            "stat": "OK",
+            "tables": [
+                {
+                    "title": "價格指數(臺灣證券交易所)",
+                    "fields": ["指數", "收盤指數", "漲跌(+/-)", "漲跌點數",
+                               "漲跌百分比(%)", "特殊處理註記"],
+                    "data": [
+                        ["電子工業類指數", close_e, f"<p>{sign}</p>", points, "-5.74", ""],
+                        ["金融保險類指數", close_f, "<p>-</p>", "87.51", "-2.85", ""],
+                    ],
+                },
+                {
+                    "title": "報酬指數(臺灣證券交易所)",
+                    "fields": ["指數", "收盤指數", "漲跌(+/-)", "漲跌點數"],
+                    "data": [["電子工業類指數", "4700.27", "<p>+</p>", "10.0"]],
+                },
+            ],
+        }
+
+    def test_exact_price_table_and_signed_change(self):
+        parsed = fetch_data._parse_twse_mi_index_ind(self._raw(), "2026-12-11")
+        self.assertEqual(parsed["電子工業類指數"]["close"], 2268.16)
+        self.assertEqual(parsed["電子工業類指數"]["prev_close"], 2406.24)
+        self.assertEqual(parsed["電子工業類指數"]["chg_pct"], -5.74)
+        self.assertEqual(parsed["金融保險類指數"]["close"], 2987.35)
+        self.assertEqual(parsed["金融保險類指數"]["prev_close"], 3074.86)
+
+    def test_excludes_return_index_and_requires_exact_table_title(self):
+        raw = self._raw()
+        raw["tables"][0]["title"] = "其他統計表"
+        self.assertEqual(fetch_data._parse_twse_mi_index_ind(raw, "2026-12-11"), {})
+
+    def test_non_ok_and_empty_holiday_payload_fail_closed(self):
+        raw = self._raw()
+        raw["stat"] = "查詢日期大於今日，請重新查詢!"
+        self.assertEqual(fetch_data._parse_twse_mi_index_ind(raw, "2026-12-12"), {})
+        self.assertEqual(
+            fetch_data._parse_twse_mi_index_ind({"stat": "OK", "tables": [
+                {"title": "價格指數(臺灣證券交易所)",
+                 "fields": ["指數", "收盤指數", "漲跌(+/-)", "漲跌點數"], "data": []}
+            ]}, "2026-12-12"),
+            {},
+        )
+
+    def test_rejects_historical_magnitude_anomaly(self):
+        parsed = fetch_data._parse_twse_mi_index_ind(
+            self._raw(close_e="1,685,421.00"), "2026-12-11")
+        self.assertNotIn("電子工業類指數", parsed)
+        self.assertIn("金融保險類指數", parsed)
+
+    def test_daily_stateless_fetch_stops_after_21_valid_trading_days(self):
+        from datetime import date
+        raw = self._raw(sign="+", points="1.00")
+        with mock.patch.object(fetch_data, "fetch_json", return_value=raw) as get, \
+                mock.patch.object(fetch_data.time, "sleep"):
+            result = fetch_data._fetch_twse_sector_history(today=date(2026, 12, 11))
+        self.assertEqual(get.call_count, 21)
+        self.assertEqual(result["電子工業類指數"]["as_of"], "2026-12-11")
+        self.assertIsNotNone(result["電子工業類指數"]["chg_20d"])
+        self.assertIsNotNone(result["金融保險類指數"]["chg_20d"])
+
+
+    def test_official_failure_preserves_only_reasonable_existing_sector_closes(self):
+        from pathlib import Path
+        tmp = tempfile.mkdtemp(prefix="twse_sector_fallback_")
+        cfg = {
+            "markets": [{
+                "indices": [
+                    {"market": "TW", "name": "電子指數", "yf": "^TWIIE",
+                     "source": "twse_mi_index_ind", "official_name": "電子工業類指數"},
+                    {"market": "TW", "name": "金融指數", "yf": "^TWIIF",
+                     "source": "twse_mi_index_ind", "official_name": "金融保險類指數"},
+                ],
+                "etfs": [],
+            }],
+            "macro": [],
+        }
+        with open(os.path.join(tmp, "indices-config.json"), "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        with open(os.path.join(tmp, "indices.json"), "w", encoding="utf-8") as f:
+            json.dump({"indices": [
+                {"yf": "^TWIIE", "close": 2268.16, "prev_close": 2406.24,
+                 "chg_pct": -5.74, "chg_20d": 1.2, "as_of": "2026-12-11"},
+                {"yf": "^TWIIF", "close": 1685421.0, "prev_close": None,
+                 "chg_pct": None, "chg_20d": None, "as_of": "2026-12-11"},
+            ]}, f)
+
+        fake_yf = types.SimpleNamespace(Ticker=lambda _sym: None)
+        with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
+                mock.patch.object(fetch_data, "OUT", tmp), \
+                mock.patch.object(fetch_data, "LOG", _FakeLog()), \
+                mock.patch.object(fetch_data, "_fetch_twse_sector_history", return_value={}):
+            fetch_data.run_indices()
+
+        with open(os.path.join(tmp, "indices.json"), encoding="utf-8") as f:
+            out = json.load(f)
+        rows = {r["yf"]: r for r in out["indices"]}
+        self.assertEqual(rows["^TWIIE"]["close"], 2268.16)
+        self.assertEqual(rows["^TWIIE"]["chg_20d"], 1.2)
+        self.assertIsNone(rows["^TWIIF"]["close"])
+        self.assertIsNone(rows["^TWIIF"]["chg_20d"])
+
+
+
+    def test_config_binds_only_two_sector_indices_to_official_source(self):
+        with open(os.path.join(ROOT, "data", "indices-config.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
+        tw = next(m for m in cfg["markets"] if m["market"] == "TW")
+        mapped = {i["yf"]: i for i in tw["indices"]}
+        self.assertEqual(mapped["^TWIIE"]["source"], "twse_mi_index_ind")
+        self.assertEqual(mapped["^TWIIE"]["official_name"], "電子工業類指數")
+        self.assertEqual(mapped["^TWIIF"]["source"], "twse_mi_index_ind")
+        self.assertEqual(mapped["^TWIIF"]["official_name"], "金融保險類指數")
+        self.assertNotIn("source", mapped["^TWII"])
+
+
+
+class TwseSectorHardeningTests(unittest.TestCase):
+    """第二輪補強（2026-12-12）：真實 title 前綴、warn 原因、備援端點、stale/provenance。"""
+
+    @staticmethod
+    def _raw_real(title="115年12月11日 價格指數(臺灣證券交易所)",
+                  close_e="2,268.16", close_f="2,987.35", sign="-", points="138.08"):
+        """真實 API 形狀（2026-12-12 實測）：title 帶民國日期前綴、另含報酬指數表。"""
+        return {
+            "stat": "OK",
+            "tables": [
+                {
+                    "title": title,
+                    "fields": ["指數", "收盤指數", "漲跌(+/-)", "漲跌點數",
+                               "漲跌百分比(%)", "特殊處理註記"],
+                    "data": [
+                        ["電子工業類指數", close_e, f"<p>{sign}</p>", points, "-5.74", ""],
+                        ["金融保險類指數", close_f, "<p>-</p>", "87.51", "-2.85", ""],
+                    ],
+                },
+                {
+                    "title": "115年12月11日 報酬指數(臺灣證券交易所)",
+                    "fields": ["報酬指數", "收盤指數", "漲跌(+/-)", "漲跌點數",
+                               "漲跌百分比(%)", "特殊處理註記"],
+                    "data": [["電子類報酬指數", "4,700.27", "<p>+</p>", "10.00", "0.21", ""]],
+                },
+            ],
+        }
+
+    # ── P0-1：真實 title 前綴 ──
+    def test_01_real_roc_date_prefixed_title_is_parsed(self):
+        parsed = fetch_data._parse_twse_mi_index_ind(self._raw_real(), "2026-12-11")
+        self.assertEqual(parsed["電子工業類指數"]["close"], 2268.16)
+        self.assertEqual(parsed["電子工業類指數"]["prev_close"], 2406.24)
+        self.assertEqual(parsed["電子工業類指數"]["chg_pct"], -5.74)
+        self.assertEqual(parsed["金融保險類指數"]["close"], 2987.35)
+
+    def test_02_plain_title_still_parsed(self):
+        parsed = fetch_data._parse_twse_mi_index_ind(
+            self._raw_real(title="價格指數(臺灣證券交易所)"), "2026-12-11")
+        self.assertEqual(parsed["電子工業類指數"]["close"], 2268.16)
+
+    def test_03_return_index_table_with_roc_prefix_never_used(self):
+        raw = self._raw_real()
+        # 把價格表換成報酬指數表（真實 API 有同名前綴的報酬表）
+        raw["tables"][0] = {
+            "title": "115年12月11日 報酬指數(臺灣證券交易所)",
+            "fields": ["報酬指數", "收盤指數", "漲跌(+/-)", "漲跌點數"],
+            "data": [["電子類報酬指數", "4,700.27", "<p>+</p>", "10.00"]],
+        }
+        self.assertEqual(fetch_data._parse_twse_mi_index_ind(raw, "2026-12-11"), {})
+
+    def test_04_cross_market_price_table_not_used(self):
+        raw = self._raw_real(title="價格指數(跨市場)")
+        self.assertEqual(fetch_data._parse_twse_mi_index_ind(raw, "2026-12-11"), {})
+
+    # ── P3-1：異常必須有可辨識 warn ──
+    def test_05_non_ok_stat_logs_identifiable_warning(self):
+        log = _FakeLog()
+        raw = self._raw_real()
+        raw["stat"] = "查詢日期大於今日，請重新查詢!"
+        with mock.patch.object(fetch_data, "LOG", log):
+            self.assertEqual(fetch_data._parse_twse_mi_index_ind(raw, "2026-12-20"), {})
+        self.assertTrue(any("stat" in w for w in log.warnings), log.warnings)
+
+    def test_06_missing_table_logs_warning_with_titles(self):
+        log = _FakeLog()
+        raw = self._raw_real(title="價格指數(臺灣指數公司)")
+        with mock.patch.object(fetch_data, "LOG", log):
+            self.assertEqual(fetch_data._parse_twse_mi_index_ind(raw, "2026-12-11"), {})
+        self.assertTrue(any("價格指數" in w for w in log.warnings), log.warnings)
+
+    def test_07_missing_required_field_logs_warning(self):
+        log = _FakeLog()
+        raw = self._raw_real()
+        raw["tables"][0]["fields"] = ["指數", "漲跌(+/-)", "漲跌點數"]
+        raw["tables"][0]["data"] = [["電子工業類指數", "<p>-</p>", "138.08"]]
+        with mock.patch.object(fetch_data, "LOG", log):
+            self.assertEqual(fetch_data._parse_twse_mi_index_ind(raw, "2026-12-11"), {})
+        self.assertTrue(any("欄位" in w for w in log.warnings), log.warnings)
+
+    def test_08_unparsable_close_logs_warning(self):
+        log = _FakeLog()
+        raw = self._raw_real(close_e="--")
+        with mock.patch.object(fetch_data, "LOG", log):
+            parsed = fetch_data._parse_twse_mi_index_ind(raw, "2026-12-11")
+        self.assertNotIn("電子工業類指數", parsed)
+        self.assertTrue(any("電子工業類指數" in w for w in log.warnings), log.warnings)
+
+    # ── P2-1：備援端點（主失敗才打備援）──
+    def test_09_backup_endpoint_used_only_after_primary_failure(self):
+        from datetime import date
+        raw = self._raw_real()
+        calls = []
+
+        def fake_fetch(url, **kw):
+            calls.append(url)
+            if "rwd/zh/afterTrading" in url:
+                return raw
+            raise IOError("primary down")
+
+        with mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch) as get, \
+                mock.patch.object(fetch_data.time, "sleep"):
+            result = fetch_data._fetch_twse_sector_history(today=date(2026, 12, 11))
+        self.assertTrue(result, "備援端點成功時應有資料")
+        self.assertTrue(any("rwd/zh/afterTrading" in u for u in calls), calls[:3])
+        self.assertTrue(any("exchangeReport/MI_INDEX" in u for u in calls), calls[:3])
+
+    def test_10_backup_not_called_when_primary_succeeds(self):
+        from datetime import date
+        raw = self._raw_real()
+        calls = []
+
+        def fake_fetch(url, **kw):
+            calls.append(url)
+            return raw
+
+        with mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch), \
+                mock.patch.object(fetch_data.time, "sleep"):
+            result = fetch_data._fetch_twse_sector_history(today=date(2026, 12, 11))
+        self.assertTrue(result)
+        self.assertFalse(any("rwd/zh/afterTrading" in u for u in calls),
+                         "主端點成功時不得呼叫備援（避免重複請求）")
+
+    # ── P2-2：attempts 與回溯窗口 ──
+    def test_11_history_fetch_uses_limited_retry_and_wider_window(self):
+        src = open(FETCH, encoding="utf-8").read()
+        self.assertIn("attempts=2", src,
+                      "官方來源每個日期應做有限重試（attempts=2）")
+        self.assertIn("TWSE_SECTOR_LOOKBACK_DAYS = 60", src,
+                      "回溯窗口應由 45 日曆日擴為 60 日曆日（春節連假餘裕）")
+
+    def test_12_history_fetch_uses_trade_calendar_to_skip_holidays(self):
+        src = open(FETCH, encoding="utf-8").read()
+        self.assertIn("_load_trade_calendar_days()", src,
+                      "應重用既有交易日曆機制跳過休市日（避免白打 API）")
+
+    # ── P3-2：歷史不足 21 筆 → chg_20d 必須 null（不得沿用舊值）──
+    def test_13_insufficient_history_sets_chg_20d_null(self):
+        from datetime import date
+        raw = self._raw_real()
+
+        def fake_fetch(url, **kw):
+            return raw
+
+        with mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch), \
+                mock.patch.object(fetch_data.time, "sleep"):
+            # 只讓 5 個日期有資料（其餘回空表）→ 有效收盤不足 21 筆
+            state = {"n": 0}
+
+            def fake_fetch2(url, **kw):
+                state["n"] += 1
+                if state["n"] > 5:
+                    return {"stat": "OK", "tables": [{
+                        "title": "115年12月11日 價格指數(臺灣證券交易所)",
+                        "fields": ["指數", "收盤指數", "漲跌(+/-)", "漲跌點數"],
+                        "data": []}]}
+                return raw
+
+            with mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch2):
+                result = fetch_data._fetch_twse_sector_history(today=date(2026, 12, 11))
+        self.assertIn("電子工業類指數", result)
+        self.assertEqual(result["電子工業類指數"]["chg_20d"], None)
+        self.assertIsNotNone(result["電子工業類指數"]["close"])
+
+    def test_14_partial_history_does_not_reuse_old_chg_20d(self):
+        """歷史不足時新 close 可更新，但 chg_20d 必須為 null，不得沿用舊 chg_20d。"""
+        tmp = tempfile.mkdtemp(prefix="twse_partial_hist_")
+        cfg = {"markets": [{"indices": [
+            {"market": "TW", "name": "電子指數", "yf": "^TWIIE",
+             "source": "twse_mi_index_ind", "official_name": "電子工業類指數"}],
+            "etfs": []}], "macro": []}
+        with open(os.path.join(tmp, "indices-config.json"), "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        with open(os.path.join(tmp, "indices.json"), "w", encoding="utf-8") as f:
+            json.dump({"indices": [{"yf": "^TWIIE", "close": 2268.16, "prev_close": 2406.24,
+                                    "chg_pct": -5.74, "chg_20d": 99.99,
+                                    "as_of": "2026-12-10", "source": "舊值"}]}, f)
+        fake_yf = types.SimpleNamespace(Ticker=lambda _sym: None)
+        # 官方來源成功但 chg_20d=None（歷史不足）
+        partial = {"電子工業類指數": {"close": 2406.24, "prev_close": 2419.03,
+                                      "chg_pct": -0.55, "chg_20d": None,
+                                      "as_of": "2026-12-11",
+                                      "source": "TWSE MI_INDEX type=IND"}}
+        with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
+                mock.patch.object(fetch_data, "OUT", tmp), \
+                mock.patch.object(fetch_data, "LOG", _FakeLog()), \
+                mock.patch.object(fetch_data, "_fetch_twse_sector_history",
+                                  return_value=partial):
+            fetch_data.run_indices()
+        with open(os.path.join(tmp, "indices.json"), encoding="utf-8") as f:
+            out = json.load(f)
+        row = next(r for r in out["indices"] if r["yf"] == "^TWIIE")
+        self.assertEqual(row["close"], 2406.24)
+        self.assertIsNone(row["chg_20d"], "歷史不足時不得沿用舊 chg_20d")
+
+
+class TwseSectorRound3Tests(unittest.TestCase):
+    """第三輪補強（2026-12-12）：備援依解析結果啟動、meta.source 逐檔五情境、
+    交易日曆/重試實際行為（非字串檢查）。"""
+
+    @staticmethod
+    def _raw(close_e="2,268.16", close_f="2,987.35", sign_e="-", pts_e="138.08",
+             sign_f="-", pts_f="87.51"):
+        return {
+            "stat": "OK",
+            "tables": [{
+                "title": "115年12月11日 價格指數(臺灣證券交易所)",
+                "fields": ["指數", "收盤指數", "漲跌(+/-)", "漲跌點數"],
+                "data": [
+                    ["電子工業類指數", close_e, f"<p>{sign_e}</p>", pts_e],
+                    ["金融保險類指數", close_f, f"<p>{sign_f}</p>", pts_f],
+                ],
+            }],
+        }
+
+    @staticmethod
+    def _dates_of(calls):
+        import re
+        dates = []
+        for u in calls:
+            m = re.search(r"date=(\d{8})", u)
+            assert m is not None, f"URL 缺 date 參數：{u}"
+            dates.append(m.group(1))
+        return dates
+
+    # ── 備援端點依解析結果啟動：主端點 HTTP 200 但解析無效 → 備援 ──
+    def _assert_backup_adopted(self, primary_payload):
+        from datetime import date
+        backup_raw = self._raw(close_e="2,300.50", close_f="2,900.00",
+                               sign_e="+", pts_e="5.00", sign_f="+", pts_f="2.50")
+        calls = []
+
+        def fake_fetch(url, **kw):
+            calls.append(url)
+            if "afterTrading" in url:
+                return backup_raw
+            return primary_payload
+
+        log = _FakeLog()
+        with mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch), \
+                mock.patch.object(fetch_data.time, "sleep"), \
+                mock.patch.object(fetch_data, "LOG", log):
+            result = fetch_data._fetch_twse_sector_history(today=date(2026, 12, 11))
+        self.assertTrue(any("afterTrading" in u for u in calls), calls[:3])
+        self.assertEqual(result["電子工業類指數"]["close"], 2300.50, "應採用備援端點結果")
+        self.assertEqual(result["金融保險類指數"]["close"], 2900.00)
+        self.assertTrue(any("備援" in w for w in log.warnings), log.warnings)
+        return log
+
+    def test_r3_01_primary_bad_stat_uses_backup(self):
+        log = self._assert_backup_adopted(
+            {"stat": "查詢日期大於今日，請重新查詢!", "tables": []})
+        self.assertTrue(any("stat" in w for w in log.warnings), log.warnings)
+
+    def test_r3_02_primary_missing_price_table_uses_backup(self):
+        log = self._assert_backup_adopted({
+            "stat": "OK",
+            "tables": [{
+                "title": "115年12月11日 報酬指數(臺灣證券交易所)",
+                "fields": ["報酬指數", "收盤指數"],
+                "data": [["電子類報酬指數", "4,700.27"]],
+            }],
+        })
+        self.assertTrue(any("找不到價格指數表" in w for w in log.warnings), log.warnings)
+
+    def test_r3_03_primary_empty_tables_uses_backup(self):
+        self._assert_backup_adopted({"stat": "OK", "tables": []})
+
+    def test_r3_04_both_valid_primary_backup_never_called(self):
+        from datetime import date
+        calls = []
+
+        def fake_fetch(url, **kw):
+            calls.append(url)
+            return self._raw()
+
+        with mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch), \
+                mock.patch.object(fetch_data.time, "sleep"):
+            result = fetch_data._fetch_twse_sector_history(today=date(2026, 12, 11))
+        self.assertEqual(result["電子工業類指數"]["close"], 2268.16)
+        self.assertFalse(any("afterTrading" in u for u in calls),
+                         "主端點兩指數皆有效時不得呼叫備援")
+
+    def test_r3_05_single_valid_primary_preserved_backup_fills_missing(self):
+        """主端點只有電子有效：不得以備援覆蓋已成功者；缺漏的金融以備援補齊。"""
+        from datetime import date
+        primary_raw = self._raw(close_f="--")  # 金融收盤不可解析 → 主端點只剩電子有效
+        backup_raw = self._raw(close_e="3,000.00", pts_e="10.00", close_f="2,987.35")
+        calls = []
+
+        def fake_fetch(url, **kw):
+            calls.append(url)
+            if "afterTrading" in url:
+                return backup_raw
+            return primary_raw
+
+        with mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch), \
+                mock.patch.object(fetch_data.time, "sleep"):
+            result = fetch_data._fetch_twse_sector_history(today=date(2026, 12, 11))
+        self.assertTrue(any("afterTrading" in u for u in calls), "缺漏時應嘗試備援補齊")
+        self.assertEqual(result["電子工業類指數"]["close"], 2268.16,
+                         "主端點已成功取得的電子不得被備援值覆蓋")
+        self.assertEqual(result["金融保險類指數"]["close"], 2987.35,
+                         "主端點缺漏的金融應由備援補齊")
+
+    # ── meta.source 逐檔判定五情境 ──
+    _REC_E = {"close": 2268.16, "prev_close": 2406.24, "chg_pct": -5.74,
+              "chg_20d": -9.71, "as_of": "2026-12-11", "source": "TWSE MI_INDEX type=IND"}
+    _REC_F = {"close": 2987.35, "prev_close": 3074.86, "chg_pct": -2.85,
+              "chg_20d": -17.42, "as_of": "2026-12-11", "source": "TWSE MI_INDEX type=IND"}
+    _OLD_E = {"yf": "^TWIIE", "close": 2406.24, "prev_close": 2419.03, "chg_pct": -0.55,
+              "chg_20d": 1.23, "as_of": "2026-12-10", "source": "TWSE MI_INDEX type=IND"}
+    _OLD_F = {"yf": "^TWIIF", "close": 3074.86, "prev_close": 3100.00, "chg_pct": -0.81,
+              "chg_20d": -17.0, "as_of": "2026-12-10", "source": "TWSE MI_INDEX type=IND"}
+
+    def _run_meta(self, sector_return, prev_indices):
+        tmp = tempfile.mkdtemp(prefix="twse_meta_")
+        cfg = {"markets": [{"indices": [
+            {"market": "TW", "name": "電子指數", "yf": "^TWIIE",
+             "source": "twse_mi_index_ind", "official_name": "電子工業類指數"},
+            {"market": "TW", "name": "金融指數", "yf": "^TWIIF",
+             "source": "twse_mi_index_ind", "official_name": "金融保險類指數"},
+        ], "etfs": []}], "macro": []}
+        with open(os.path.join(tmp, "indices-config.json"), "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        with open(os.path.join(tmp, "indices.json"), "w", encoding="utf-8") as f:
+            json.dump({"indices": prev_indices}, f)
+        fake_yf = types.SimpleNamespace(Ticker=lambda _sym: None)
+        with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
+                mock.patch.object(fetch_data, "OUT", tmp), \
+                mock.patch.object(fetch_data, "LOG", _FakeLog()), \
+                mock.patch.object(fetch_data, "_fetch_twse_sector_history",
+                                  return_value=sector_return):
+            fetch_data.run_indices()
+        with open(os.path.join(tmp, "indices.json"), encoding="utf-8") as f:
+            out = json.load(f)
+        rows = {r["yf"]: r for r in out["indices"]}
+        return out["meta"]["source"], rows
+
+    def test_r3_06_meta_both_fresh(self):
+        src, rows = self._run_meta(
+            {"電子工業類指數": self._REC_E, "金融保險類指數": self._REC_F},
+            [self._OLD_E, self._OLD_F])
+        self.assertIn("電子／金融類股指數，已更新", src)
+        self.assertIs(rows["^TWIIE"].get("stale"), False)
+        self.assertIs(rows["^TWIIF"].get("stale"), False)
+
+    def test_r3_07_meta_fresh_plus_stale(self):
+        src, rows = self._run_meta(
+            {"電子工業類指數": self._REC_E}, [self._OLD_E, self._OLD_F])
+        self.assertIn("部分指數沿用舊值", src)
+        self.assertIs(rows["^TWIIE"].get("stale"), False)
+        self.assertIs(rows["^TWIIF"].get("stale"), True)
+        self.assertEqual(rows["^TWIIF"]["as_of"], "2026-12-10")
+
+    def test_r3_08_meta_fresh_plus_missing(self):
+        """迴歸案例：一個 fresh、一個無資料，不得宣稱兩個都已更新。"""
+        src, rows = self._run_meta(
+            {"電子工業類指數": self._REC_E}, [self._OLD_E])
+        self.assertIn("部分指數已更新，另一指數本次無資料", src)
+        self.assertNotIn("電子／金融類股指數，已更新", src)
+        self.assertIsNone(rows["^TWIIF"]["close"])
+
+    def test_r3_09_meta_both_stale(self):
+        src, rows = self._run_meta({}, [self._OLD_E, self._OLD_F])
+        self.assertIn("本次未更新，沿用舊值", src)
+        self.assertIs(rows["^TWIIE"].get("stale"), True)
+        self.assertIs(rows["^TWIIF"].get("stale"), True)
+
+    def test_r3_10_meta_both_missing(self):
+        src, rows = self._run_meta({}, [])
+        self.assertIn("本次無資料", src)
+        self.assertNotIn("，已更新", src)
+        self.assertIsNone(rows["^TWIIE"]["close"])
+        self.assertIsNone(rows["^TWIIF"]["close"])
+
+    def test_r3_16_meta_stale_plus_missing(self):
+        """stale + missing：電子沿用舊值（stale）、金融無可用舊資料（missing）。
+
+        驗證：meta.source 不得宣稱兩檔已更新、不得把 missing 誤判成 stale；
+        沿用列的 as_of/source 原封保留；missing 列不得出現虛構收盤價。
+        """
+        old_e = dict(self._OLD_E, source="舊值來源")
+        src, rows = self._run_meta({}, [old_e])
+        # 電子：沿用舊資料，stale=True，as_of/source 未被覆寫
+        self.assertIs(rows["^TWIIE"].get("stale"), True)
+        self.assertEqual(rows["^TWIIE"]["close"], 2406.24)
+        self.assertEqual(rows["^TWIIE"]["as_of"], "2026-12-10")
+        self.assertEqual(rows["^TWIIE"]["source"], "舊值來源")
+        # 金融：無可用舊資料 → missing，沒有虛構收盤價，也未被誤標 stale
+        self.assertIsNone(rows["^TWIIF"]["close"])
+        self.assertIsNone(rows["^TWIIF"]["prev_close"])
+        self.assertIsNone(rows["^TWIIF"]["chg_pct"])
+        self.assertIsNone(rows["^TWIIF"]["chg_20d"])
+        self.assertIsNone(rows["^TWIIF"]["as_of"])
+        self.assertFalse(rows["^TWIIF"].get("stale"), "missing 不得被標示為 stale")
+        # meta.source：不得宣稱兩檔已更新，須如實反映一檔沿用、一檔無資料
+        self.assertNotIn("電子／金融類股指數，已更新", src)
+        self.assertIn("沿用舊值", src)
+        self.assertIn("無資料", src)
+
+    # ── 交易日曆 / 回溯 / 重試實際行為 ──
+    @staticmethod
+    def _weekday_cal(start, end, exclude=frozenset()):
+        from datetime import timedelta
+        out, d = [], start
+        while d <= end:
+            if d.weekday() < 5 and d not in exclude:
+                out.append(d.isoformat())
+            d += timedelta(days=1)
+        return out
+
+    def test_r3_11_calendar_holiday_not_fetched_trade_day_fetched(self):
+        from datetime import date
+        today = date(2026, 12, 11)
+        cal = self._weekday_cal(date(2026, 10, 13), today, frozenset({date(2026, 12, 8)}))
+        calls = []
+
+        def fake_fetch(url, **kw):
+            calls.append(url)
+            return self._raw()
+
+        with mock.patch.object(fetch_data, "_load_trade_calendar_days", return_value=cal), \
+                mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch), \
+                mock.patch.object(fetch_data.time, "sleep"):
+            result = fetch_data._fetch_twse_sector_history(today=today)
+        dates = self._dates_of(calls)
+        self.assertNotIn("20261208", dates, "交易日曆內的休市日不得呼叫 API")
+        self.assertIn("20261211", dates, "交易日曆內的交易日應正常抓取")
+        self.assertTrue(all(d in {c.replace("-", "") for c in cal} for d in dates))
+        self.assertTrue(result)
+
+    def test_r3_12_out_of_calendar_weekend_skipped(self):
+        from datetime import date
+        today = date(2026, 12, 7)  # 週一，超出日曆範圍（cal_max=12-04 週五）
+        cal = self._weekday_cal(date(2026, 10, 5), date(2026, 12, 4))
+        calls = []
+
+        def fake_fetch(url, **kw):
+            calls.append(url)
+            return self._raw()
+
+        with mock.patch.object(fetch_data, "_load_trade_calendar_days", return_value=cal), \
+                mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch), \
+                mock.patch.object(fetch_data.time, "sleep"):
+            result = fetch_data._fetch_twse_sector_history(today=today)
+        dates = self._dates_of(calls)
+        self.assertIn("20261207", dates, "範圍外的工作日應抓取")
+        self.assertNotIn("20261206", dates, "範圍外的週日應跳過")
+        self.assertNotIn("20261205", dates, "範圍外的週六應跳過")
+        self.assertTrue(result)
+
+    def test_r3_13_sixty_day_window_crosses_long_holiday(self):
+        from datetime import date, timedelta
+        today = date(2026, 2, 20)
+        block = {date(2026, 1, 30) + timedelta(days=i) for i in range(21)}  # 01-30~02-19 長假
+        cal = self._weekday_cal(date(2025, 12, 22), today, frozenset(block))
+        calls = []
+
+        def fake_fetch(url, **kw):
+            calls.append(url)
+            return self._raw()
+
+        with mock.patch.object(fetch_data, "_load_trade_calendar_days", return_value=cal), \
+                mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch), \
+                mock.patch.object(fetch_data.time, "sleep"):
+            result = fetch_data._fetch_twse_sector_history(today=today)
+        dates = self._dates_of(calls)
+        self.assertTrue(dates)
+        self.assertFalse(any(d in {b.strftime("%Y%m%d") for b in block} for d in dates),
+                         "長假期間不得呼叫 API")
+        self.assertLessEqual(min(dates), "20260129", "必須跨越長假回溯到假前交易日")
+        self.assertEqual(result["電子工業類指數"]["close"], 2268.16)
+        self.assertIsNotNone(result["電子工業類指數"]["chg_20d"],
+                             "跨長假仍應集滿足夠歷史算出 chg_20d")
+
+    def test_r3_14_attempts2_transport_retry_executes(self):
+        """傳輸層真實重試：urlopen 首呼失敗 → fetch_json(attempts=2) 同 URL 再試成功。"""
+        from datetime import date
+        raw = self._raw()
+        body = json.dumps(raw).encode("utf-8")
+        state = {"n": 0}
+        attempt_urls = []
+
+        def fake_urlopen(req, timeout=None):
+            state["n"] += 1
+            attempt_urls.append(req.full_url)
+            if state["n"] == 1:
+                raise IOError("transient blip")
+            resp = mock.MagicMock()
+            resp.read.return_value = body
+            resp.headers.get.return_value = str(len(body))
+            resp.__enter__.return_value = resp
+            resp.__exit__.return_value = False
+            return resp
+
+        with mock.patch.object(fetch_data.urllib.request, "urlopen", side_effect=fake_urlopen), \
+                mock.patch.object(fetch_data.time, "sleep"), \
+                mock.patch.object(fetch_data, "LOG", _FakeLog()):
+            result = fetch_data._fetch_twse_sector_history(today=date(2026, 12, 11))
+        self.assertEqual(attempt_urls[0], attempt_urls[1], "應以同 URL 重試")
+        self.assertEqual(attempt_urls.count(attempt_urls[0]), 2)
+        self.assertFalse(any("afterTrading" in u for u in attempt_urls))
+        self.assertEqual(result["電子工業類指數"]["close"], 2268.16)
+
+    def test_r3_15_insufficient_history_no_fabrication(self):
+        """只有最新一日有官方資料：close 採用官方值、chg_20d 留 null，不推算/填補。"""
+        from datetime import date
+        empty = {"stat": "OK", "tables": [{
+            "title": "115年12月11日 價格指數(臺灣證券交易所)",
+            "fields": ["指數", "收盤指數", "漲跌(+/-)", "漲跌點數"], "data": []}]}
+
+        def fake_fetch(url, **kw):
+            if "exchangeReport" in url and "date=20261211" in url:
+                return self._raw()
+            return empty
+
+        with mock.patch.object(fetch_data, "fetch_json", side_effect=fake_fetch), \
+                mock.patch.object(fetch_data.time, "sleep"):
+            result = fetch_data._fetch_twse_sector_history(today=date(2026, 12, 11))
+        self.assertEqual(result["電子工業類指數"]["close"], 2268.16)
+        self.assertEqual(result["電子工業類指數"]["as_of"], "2026-12-11")
+        self.assertIsNone(result["電子工業類指數"]["chg_20d"])
+
+
 class SourceContractTests(unittest.TestCase):
     """源碼契約：計算必須走正式函式、窗口必須 3mo、失敗分支結構一致。"""
 

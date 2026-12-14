@@ -500,6 +500,77 @@ class SchemaContractAlignmentTests(unittest.TestCase):
 
 
 
+class StocksTypeContractPhase2Tests(unittest.TestCase):
+    """Phase 2 型別契約（PR #103 計畫）：master.schema 型別把關＋qa_gate 整合。
+    驗證器對正式資料唯讀（不修改）；Schema 載入失敗經 qa_gate helper 明確
+    fail-closed（不得靜默 PASS）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.schema_path = os.path.join(DATA, "schema", "master.schema.json")
+        cls.master = json.load(open(cls.schema_path, encoding="utf-8"))
+        cls.stocks = _load_real("stocks.json")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "qa_gate_p2", os.path.join(ROOT, "skills", "qa-gate", "qa_gate.py"))
+        cls.qa_gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.qa_gate)
+
+    def _copy(self):
+        return json.loads(json.dumps(self.stocks))
+
+    def test_p2_01_real_doc_pass_and_unmodified(self):
+        doc = self._copy()
+        before = json.dumps(doc, sort_keys=True)
+        self.assertEqual(sv.validate(doc, self.master), [])
+        self.assertEqual(json.dumps(doc, sort_keys=True), before,
+                         "驗證器不得修改正式資料文件")
+
+    def test_p2_02_illegal_null_sym_fails(self):
+        doc = self._copy()
+        doc["stocks"][0]["sym"] = None
+        errs = sv.validate(doc, self.master)
+        self.assertTrue(any("$.stocks[0].sym" in e for e in errs), errs[:2])
+
+    def test_p2_03_illegal_null_is_etf_fails(self):
+        doc = self._copy()
+        doc["stocks"][0]["is_etf"] = None
+        errs = sv.validate(doc, self.master)
+        self.assertTrue(any("$.stocks[0].is_etf" in e for e in errs), errs[:2])
+
+    def test_p2_04_legal_nulls_pass(self):
+        doc = self._copy()
+        for f in ("price", "open", "high", "low", "volume", "chg", "pe", "pb", "eps"):
+            doc["stocks"][0][f] = None  # 停牌/缺值語義合法
+        self.assertEqual(sv.validate(doc, self.master), [])
+
+    def test_p2_05_wrong_types_fail_with_path(self):
+        for field, bad in (("chg", "1.2"), ("is_etf", "yes"),
+                           ("price_asof", "2026/12/11"), ("volume", -1),
+                           ("pe", [1]), ("trading_status", "open")):
+            doc = self._copy()
+            doc["stocks"][0][field] = bad
+            errs = sv.validate(doc, self.master)
+            self.assertTrue(any(f".{field}" in e for e in errs),
+                            f"{field}={bad!r} 應 FAIL 且指出欄位（實得 {errs[:2]}）")
+
+    def test_p2_06_qa_gate_helper_pass_on_real(self):
+        errs = self.qa_gate._validate_stocks_schema(self.stocks, self.schema_path)
+        self.assertEqual(errs, [])
+
+    def test_p2_07_qa_gate_helper_missing_schema_failclosed(self):
+        errs = self.qa_gate._validate_stocks_schema(
+            self.stocks, os.path.join(DATA, "schema", "no_such_schema_xyz.json"))
+        self.assertEqual(len(errs), 1)
+        self.assertIn("fail-closed", errs[0])
+
+    def test_p2_08_qa_gate_helper_bad_data_fails_with_path(self):
+        doc = self._copy()
+        doc["stocks"][0]["price"] = "123.4"
+        errs = self.qa_gate._validate_stocks_schema(doc, self.schema_path)
+        self.assertTrue(any("$.stocks[0].price" in e for e in errs), errs[:2])
+
+
 # --- 以下自 test_schema_validator_extensions.py 整併（schema_validator 擴充，2026-12-11 tests 瘦身 PR-1）---
 
 class ValidatorExtensionTests(unittest.TestCase):
@@ -546,5 +617,315 @@ class ValidatorExtensionTests(unittest.TestCase):
             self.assertIsInstance(sch, dict, name)
 
 
+class EtfSchemaPhase3Tests(unittest.TestCase):
+    """Phase 3 ETF 主檔與費率 SSOT Schema；只對正式文件唯讀驗證。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.meta = _load_real("etf-meta.json")
+        cls.fees = _load_real("tw-etf-fees.json")
+        cls.meta_schema = sv.load_schema("etf-meta.schema.json")
+        cls.fees_schema = sv.load_schema("tw-etf-fees.schema.json")
+
+    def test_p3_01_real_etf_meta_passes(self):
+        self.assertEqual(sv.validate(self.meta, self.meta_schema), [])
+
+    def test_p3_02_real_tw_etf_fees_passes(self):
+        self.assertEqual(sv.validate(self.fees, self.fees_schema), [])
+
+    def test_p3_03_etf_meta_wrong_type_fails_with_path(self):
+        doc = json.loads(json.dumps(self.meta))
+        doc["etfs"][0]["net_assets_100m"] = "not-a-number"
+        errs = sv.validate(doc, self.meta_schema)
+        self.assertTrue(any("net_assets_100m" in e for e in errs), errs[:5])
+
+    def test_p3_04_tw_etf_fees_wrong_type_fails_with_path(self):
+        doc = json.loads(json.dumps(self.fees))
+        sym = next(iter(doc["funds"]))
+        doc["funds"][sym]["fee_verified"] = "false"
+        errs = sv.validate(doc, self.fees_schema)
+        self.assertTrue(any(f"funds.{sym}.fee_verified" in e for e in errs), errs[:5])
+
+    def test_p3_05_documented_nullable_values_are_allowed(self):
+        meta = json.loads(json.dumps(self.meta))
+        meta["etfs"][0]["tracking_index"] = None
+        meta["etfs"][0]["management_fee"] = None
+        fees = json.loads(json.dumps(self.fees))
+        sym = next(iter(fees["funds"]))
+        fees["funds"][sym]["management_fee"]["rate_pct"] = None
+        fees["funds"][sym]["management_fee"]["source_url"] = None
+        fees["funds"][sym]["aum"]["net_assets_100m"] = None
+        self.assertEqual(sv.validate(meta, self.meta_schema), [])
+        self.assertEqual(sv.validate(fees, self.fees_schema), [])
+
+    def test_p3_06_missing_schema_is_fail_closed(self):
+        import sys
+        qa_dir = os.path.join(ROOT, "skills", "qa-gate")
+        if qa_dir not in sys.path:
+            sys.path.insert(0, qa_dir)
+        import qa_gate
+        errs = qa_gate._validate_json_schema(
+            self.meta, os.path.join(DATA, "schema", "missing-phase3-schema.json")
+        )
+        self.assertTrue(errs and "fail-closed" in errs[0], errs)
+
+
+
+class UsEdgarSchemaPhase3BTests(unittest.TestCase):
+    """US EDGAR 資料契約：動態財報日期鍵、可選欄位與合法缺值。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = _load_real(os.path.join("us", "us-edgar.json"))
+        cls.schema = sv.load_schema("us-edgar.schema.json")
+
+    def _copy(self):
+        return json.loads(json.dumps(self.doc))
+
+    def test_p3b_01_real_us_edgar_document_passes(self):
+        before = json.dumps(self.doc, sort_keys=True)
+        self.assertEqual(sv.validate(self.doc, self.schema), [])
+        self.assertEqual(json.dumps(self.doc, sort_keys=True), before,
+                         "Schema 驗證不得修改正式 US EDGAR 文件")
+
+    def test_p3b_02_dynamic_fiscal_period_date_key_is_allowed(self):
+        doc = self._copy()
+        doc["stocks"][0]["years"]["2027-09-30"] = {"TotalAssets": 123.0}
+        self.assertEqual(sv.validate(doc, self.schema), [])
+
+    def test_p3b_03_malformed_period_key_is_rejected(self):
+        doc = self._copy()
+        doc["stocks"][0]["years"]["FY2027"] = {"TotalAssets": 123.0}
+        errs = sv.validate(doc, self.schema)
+        self.assertTrue(any("FY2027" in e for e in errs), errs[:5])
+
+    def test_p3b_04_nullable_score_and_optional_metrics_are_allowed(self):
+        doc = self._copy()
+        scores = doc["stocks"][0]["scores"]
+        scores["ebit"] = None
+        scores.pop("altman_z", None)
+        scores.pop("sloan_accruals", None)
+        detail = scores.get("piotroski_detail")
+        if isinstance(detail, dict):
+            detail[next(iter(detail))] = None
+        self.assertEqual(sv.validate(doc, self.schema), [])
+
+    def test_p3b_05_wrong_financial_value_type_is_rejected(self):
+        doc = self._copy()
+        period = next(iter(doc["stocks"][0]["years"]))
+        doc["stocks"][0]["years"][period]["TotalAssets"] = "not-a-number"
+        errs = sv.validate(doc, self.schema)
+        self.assertTrue(any("TotalAssets" in e for e in errs), errs[:5])
+
+    def test_p3b_06_missing_schema_fails_loudly(self):
+        with self.assertRaises(FileNotFoundError):
+            sv.load_schema("missing-us-edgar-schema.json")
+
+
+class UsEdgarQaGateIntegrationTests(unittest.TestCase):
+    """US EDGAR 正式 QA Gate 整合；只讀正式資料，異常情境使用暫存 fixture。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        qa_dir = os.path.join(ROOT, "skills", "qa-gate")
+        if qa_dir not in sys.path:
+            sys.path.insert(0, qa_dir)
+        spec = importlib.util.spec_from_file_location(
+            "qa_gate_us_edgar_test", os.path.join(qa_dir, "qa_gate.py"))
+        cls.qa_gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.qa_gate)
+        cls.dataset_path = os.path.join(DATA, "us", "us-edgar.json")
+        cls.schema_path = os.path.join(DATA, "schema", "us-edgar.schema.json")
+
+    def setUp(self):
+        self.qa_gate.checks.clear()
+        self.qa_gate.executed_names.clear()
+
+    def _last_check(self):
+        self.assertEqual(self.qa_gate.executed_names, {"us-edgar.json Schema"})
+        self.assertEqual(len(self.qa_gate.checks), 1)
+        return self.qa_gate.checks[0]
+
+    def test_real_us_edgar_document_passes_read_only(self):
+        before = open(self.dataset_path, encoding="utf-8").read()
+        self.qa_gate._sec_us_edgar_schema(self.dataset_path, self.schema_path)
+        self.assertEqual(self._last_check().status, "PASS")
+        self.assertEqual(open(self.dataset_path, encoding="utf-8").read(), before,
+                         "QA Gate 驗證不得修改正式 US EDGAR 資料")
+
+    def test_wrong_financial_value_type_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = json.load(open(self.dataset_path, encoding="utf-8"))
+            period = next(iter(doc["stocks"][0]["years"]))
+            doc["stocks"][0]["years"][period]["TotalAssets"] = "not-a-number"
+            bad_path = os.path.join(tmp, "us-edgar.json")
+            with open(bad_path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            self.qa_gate._sec_us_edgar_schema(bad_path, self.schema_path)
+            check = self._last_check()
+            self.assertEqual(check.status, "ERROR")
+            self.assertIn("契約違反", check.detail)
+
+    def test_missing_schema_blocks(self):
+        self.qa_gate._sec_us_edgar_schema(
+            self.dataset_path, os.path.join(DATA, "schema", "missing-us-edgar.schema.json"))
+        check = self._last_check()
+        self.assertEqual(check.status, "ERROR")
+        self.assertIn("Schema 載入失敗", check.detail)
+
+    def test_missing_data_file_blocks(self):
+        self.qa_gate._sec_us_edgar_schema(
+            os.path.join(DATA, "us", "missing-us-edgar.json"), self.schema_path)
+        check = self._last_check()
+        self.assertEqual(check.status, "ERROR")
+        self.assertIn("讀取失敗", check.detail)
+
+    def _assert_fixture_blocks(self, doc, expected_text):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_path = os.path.join(tmp, "us-edgar.json")
+            with open(bad_path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            self.qa_gate._sec_us_edgar_schema(bad_path, self.schema_path)
+            check = self._last_check()
+            self.assertEqual(check.status, "ERROR")
+            self.assertIn(expected_text, check.detail)
+
+    def test_non_finite_json_constant_blocks(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if s.get("years"))
+        period = next(iter(row["years"]))
+        row["years"][period]["TotalAssets"] = float("nan")
+        self._assert_fixture_blocks(doc, "非標準數值常數")
+
+    def test_all_non_finite_json_constants_are_rejected(self):
+        for token in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(token=token), tempfile.TemporaryDirectory() as tmp:
+                path = os.path.join(tmp, "constant.json")
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write('{"value": ' + token + '}')
+                with self.assertRaisesRegex(ValueError, "非標準數值常數"):
+                    self.qa_gate._read_us_edgar_json(path)
+
+    def test_overflow_float_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "overflow.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write('{"value": 1e999}')
+            with self.assertRaisesRegex(ValueError, "非有限數值"):
+                self.qa_gate._read_us_edgar_json(path)
+
+    def test_piotroski_score_must_equal_detail_sum(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if "piotroski_f" in s.get("scores", {}))
+        row["scores"]["piotroski_f"] += 1
+        self._assert_fixture_blocks(doc, "detail 加總")
+
+    def test_piotroski_detail_only_allows_zero_one_or_null(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if "piotroski_detail" in s.get("scores", {}))
+        row["scores"]["piotroski_detail"]["ROA>0"] = 2
+        self._assert_fixture_blocks(doc, "僅允許 0、1、null")
+
+    def test_piotroski_coverage_must_match_detail(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if "piotroski_covered" in s.get("scores", {}))
+        row["scores"]["piotroski_covered"] = "0/9"
+        self._assert_fixture_blocks(doc, "有效項目")
+
+    def test_piotroski_fields_must_be_present_together(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        row = next(s for s in doc["stocks"] if "piotroski_detail" in s.get("scores", {}))
+        row["scores"].pop("piotroski_detail")
+        self._assert_fixture_blocks(doc, "欄位不完整")
+
+
+class UsStocksQaGateIntegrationTests(unittest.TestCase):
+    """US-stocks 正式資料 Schema 整合；正式檔唯讀，異常情境使用暫存 fixture。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        qa_dir = os.path.join(ROOT, "skills", "qa-gate")
+        if qa_dir not in sys.path:
+            sys.path.insert(0, qa_dir)
+        spec = importlib.util.spec_from_file_location(
+            "qa_gate_us_stocks_test", os.path.join(qa_dir, "qa_gate.py"))
+        cls.qa_gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.qa_gate)
+        cls.dataset_path = os.path.join(DATA, "us", "us-stocks.json")
+        cls.schema_path = os.path.join(DATA, "schema", "us-stocks.schema.json")
+
+    def setUp(self):
+        self.qa_gate.checks.clear()
+        self.qa_gate.executed_names.clear()
+
+    def _last_check(self):
+        self.assertEqual(self.qa_gate.executed_names, {"us-stocks.json Schema"})
+        self.assertEqual(len(self.qa_gate.checks), 1)
+        return self.qa_gate.checks[0]
+
+    def _assert_fixture_blocks(self, doc, expected_text):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_path = os.path.join(tmp, "us-stocks.json")
+            with open(bad_path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            self.qa_gate._sec_us_stocks_schema(bad_path, self.schema_path)
+            check = self._last_check()
+            self.assertEqual(check.status, "ERROR")
+            self.assertIn(expected_text, check.detail)
+
+    def test_real_us_stocks_document_passes_read_only(self):
+        before = open(self.dataset_path, encoding="utf-8").read()
+        self.qa_gate._sec_us_stocks_schema(self.dataset_path, self.schema_path)
+        self.assertEqual(self._last_check().status, "PASS")
+        self.assertEqual(open(self.dataset_path, encoding="utf-8").read(), before,
+                         "QA Gate 驗證不得修改正式 US-stocks 資料")
+
+    def test_legal_null_and_optional_return_fields_pass(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        doc["stocks"][0]["pb"] = None
+        doc["stocks"][0].pop("chg_1m", None)
+        self._assert_fixture_passes(doc)
+
+    def _assert_fixture_passes(self, doc):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "us-stocks.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            self.qa_gate._sec_us_stocks_schema(path, self.schema_path)
+            self.assertEqual(self._last_check().status, "PASS")
+
+    def test_wrong_numeric_type_blocks(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        doc["stocks"][0]["price"] = "not-a-number"
+        self._assert_fixture_blocks(doc, "契約違反")
+
+    def test_duplicate_symbol_blocks(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        doc["stocks"][1]["sym"] = doc["stocks"][0]["sym"]
+        self._assert_fixture_blocks(doc, "symbol 重複")
+
+    def test_meta_count_mismatch_blocks(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        doc["meta"]["count"] += 1
+        self._assert_fixture_blocks(doc, "meta.count")
+
+    def test_missing_schema_blocks(self):
+        self.qa_gate._sec_us_stocks_schema(
+            self.dataset_path, os.path.join(DATA, "schema", "missing-us-stocks.schema.json"))
+        check = self._last_check()
+        self.assertEqual(check.status, "ERROR")
+        self.assertIn("Schema 載入失敗", check.detail)
+
+    def test_missing_data_file_blocks(self):
+        self.qa_gate._sec_us_stocks_schema(
+            os.path.join(DATA, "us", "missing-us-stocks.json"), self.schema_path)
+        check = self._last_check()
+        self.assertEqual(check.status, "ERROR")
+        self.assertIn("讀取失敗", check.detail)
+
+
 if __name__ == "__main__":
     unittest.main()
+
