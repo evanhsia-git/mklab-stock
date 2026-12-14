@@ -84,26 +84,6 @@
       "asset_class": "商品期貨",
       "source": "TWSE 2021-02-25 期貨 ETF 更名公告；S&P DJI 台灣上市 ETF 官方清單",
       "source_url": "https://www.spglobal.com/spdji/tc/documents/ticker-info-sheets/spdji-fa-taiwan-listed-etfs-tc.pdf"
-    },
-    {
-      "sym": "00423A",
-      "name": "主動聯博全球高息",
-      "market": "TWSE",
-      "listing_date": "2026-12-10",
-      "issuer": "聯博證券投資信託股份有限公司",
-      "product_type": "active_equity_etf",
-      "source": "TWSE 2026-12-08 新上市 ETF 公告及 ETF e添富商品頁",
-      "source_url": "https://www.twse.com.tw/zh/ETFortune/newsDetail/8a8216d6a19afd9c01a254bd95360747"
-    },
-    {
-      "sym": "00425A",
-      "name": "主動聯博未來龍頭",
-      "market": "TWSE",
-      "listing_date": "2026-12-10",
-      "issuer": "聯博證券投資信託股份有限公司",
-      "product_type": "active_equity_etf",
-      "source": "TWSE 2026-12-08 新上市 ETF 公告及 ETF e添富商品頁",
-      "source_url": "https://www.twse.com.tw/zh/ETFortune/newsDetail/8a8216d6a19afd9c01a254bc88860746"
     }
   ]
 }
