@@ -102,6 +102,17 @@ def taipei_today():
     return taipei_now().date()
 
 
+def freshness_reference_date(now=None):
+    """盤前不把當日交易日計入已完成工作日；15:00 後才納入當日。"""
+    now = now or taipei_now()
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=TAIPEI_TZ)
+    else:
+        now = now.astimezone(TAIPEI_TZ)
+    today = now.date()
+    return today if now.time().replace(tzinfo=None) >= dt.time(15, 0) else today - dt.timedelta(days=1)
+
+
 def resume_date_missed(corporate_action, today=None, now=None):
     """預定復牌日已過，或復牌日當天已過台股收盤時間仍未恢復行情。"""
     if not isinstance(corporate_action, dict):
@@ -277,8 +288,9 @@ def analyse(doc, src_dates=None, today=None, now=None, holidays_by_year=None):
     """
     m = doc.get("meta", {}) if isinstance(doc, dict) else {}
     stocks = doc.get("stocks", []) if isinstance(doc, dict) else []
-    today = today or taipei_today()
     now = now or taipei_now()
+    freshness_today = today if today is not None else freshness_reference_date(now)
+    today = today or taipei_today()
     errs: list[str] = []
     mon_warns: list[str] = []
 
@@ -401,7 +413,7 @@ def analyse(doc, src_dates=None, today=None, now=None, holidays_by_year=None):
 
     gap_wd, cal_unknown = (None, False)
     if asof_d is not None:
-        gap_wd, cal_unknown = trading_workday_gap(asof_d, today, holidays_by_year)
+        gap_wd, cal_unknown = trading_workday_gap(asof_d, freshness_today, holidays_by_year)
     stale = bool(gap_wd is not None and gap_wd > SENTINEL_ALERT_WORKDAYS)
     if cal_unknown:
         mon_warns.append("trading_calendar_unavailable: 休市日曆（TWSE 官方端點與專案交易日曆）"
@@ -528,16 +540,17 @@ def trading_workday_gap(asof_d, today, holidays_by_year=None):
     return n, False
 
 
-def workday_gap(asof_str, today=None, holidays_by_year=None):
-    """線上 as_of 距今的工作日數（週末與休市日不計，TWSE 官方日曆查證）。
+def workday_gap(asof_str, today=None, holidays_by_year=None, now=None):
+    """已完成交易工作日數；預設盤前排除當日，15:00 後納入當日。
 
     解析失敗回大值（保守告警，既有契約）；日曆未知回 None（呼叫端降級 MONITORING）。
+    測試或明確呼叫傳入 today 時，沿用指定日期，不套用時段推算。
     """
     try:
         d = dt.date.fromisoformat(str(asof_str)[:10])
     except (ValueError, TypeError):
         return SENTINEL_ALERT_WORKDAYS + 1
-    today = today or taipei_today()
+    today = today if today is not None else freshness_reference_date(now)
     gap, unknown = trading_workday_gap(d, today, holidays_by_year)
     return None if unknown else gap
 
