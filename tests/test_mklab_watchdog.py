@@ -2329,6 +2329,7 @@ if __name__ == "__main__":
 
     def test_corrupt_state_record_refuses_without_changing_bytes(self):
         import tempfile
+        from types import SimpleNamespace
         with tempfile.TemporaryDirectory() as td:
             mod, path = self._load_us(td)
             raw = b'{"update_state": BROKEN'
@@ -2398,3 +2399,17 @@ if __name__ == "__main__":
                 logger = mod.RunLogger("daily")
                 self.assertTrue(logger._write_files())
                 self.assertEqual(json.load(open(path, encoding="utf-8"))["mode"], "daily")
+
+    def test_unexpected_daily_exception_records_failed_without_overwriting(self):
+        mod = _load_module()
+        fake_log = SimpleNamespace(stats={})
+        with mock.patch.object(mod, "MODE", "daily"), \
+             mock.patch.object(mod, "LOG", fake_log), \
+             mock.patch.object(mod, "_record_outcome") as record:
+            mod._record_unexpected_daily_failure(RuntimeError("unexpected"))
+            record.assert_called_once_with([], failed=True,
+                                            reason="未預期例外：unexpected")
+            fake_log.stats["outcome"] = "partial"
+            record.reset_mock()
+            mod._record_unexpected_daily_failure(RuntimeError("later"))
+            record.assert_not_called()
