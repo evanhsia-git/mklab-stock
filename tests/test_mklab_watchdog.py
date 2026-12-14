@@ -2312,8 +2312,6 @@ class HolidayCalendarTests(unittest.TestCase):
                                         holidays_by_year=hol))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
     def test_corrupt_state_check_is_due_and_never_rewrites(self):
         import tempfile
@@ -2413,3 +2411,6 @@ if __name__ == "__main__":
             record.reset_mock()
             mod._record_unexpected_daily_failure(RuntimeError("later"))
             record.assert_not_called()
+
+if __name__ == "__main__":
+    unittest.main()
