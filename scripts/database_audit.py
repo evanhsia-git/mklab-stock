@@ -456,16 +456,17 @@ def _etf_market_maturity(stocks, etf_listing, today=None, latest_closes=None):
     return states
 
 
-def _etf_listing_dates(etf_meta_doc, supplement_doc=None):
-    """合併官方 ETF 篩選器與補充登錄的上市日；主資料優先，補充登錄只填缺值。"""
+def _etf_listing_dates(etf_meta_doc, supplement_doc=None, override_doc=None):
+    """合併 ETF 主清單、既有補充來源及暫時分類 override 的上市日；主資料優先。"""
     out = {}
     for row in (etf_meta_doc or {}).get("etfs", []):
         if isinstance(row, dict) and row.get("sym") and row.get("listing_date"):
             out[row["sym"]] = row["listing_date"]
-    for row in (supplement_doc or {}).get("etfs", []):
-        if (isinstance(row, dict) and row.get("sym") and row.get("listing_date")
-                and row["sym"] not in out):
-            out[row["sym"]] = row["listing_date"]
+    for doc in (supplement_doc or {}, override_doc or {}):
+        for row in doc.get("etfs", []):
+            if (isinstance(row, dict) and row.get("sym") and row.get("listing_date")
+                    and row["sym"] not in out):
+                out[row["sym"]] = row["listing_date"]
     return out
 
 
@@ -581,7 +582,8 @@ def audit(mode="full", cutoff_override=None, now=None):
     etf_universe = {k for k, v in sym_meta.items() if v.get("security_type") == "etf"}
     twse_ld = {k: (v or {}).get("listing_date") for k, v in listing.items() if isinstance(v, dict)}
     etf_ld = _etf_listing_dates(
-        _load("etf-meta.json") or {}, _load("etf-supplement.json") or {})
+        _load("etf-meta.json") or {}, _load("etf-supplement.json") or {},
+        _load("reference/etf-classification-overrides.json") or {})
     snap_ids = {}
     snap_close = {}  # P0-2（Phase 8B）：K 緿缺日的官方成交證據（快照 close 非 null＝當日有成交）
     for p in snaps:
@@ -680,7 +682,8 @@ def audit(mode="full", cutoff_override=None, now=None):
     # ── 2. 台股 K 線（四類缺口；上市日＝官方 listing-dates 或 etf-meta；無者 UNKNOWN）──
     etf_meta = _load("etf-meta.json") or {}
     etf_supplement = _load("etf-supplement.json") or {}
-    etf_listing = _etf_listing_dates(etf_meta, etf_supplement)
+    etf_classification = _load("reference/etf-classification-overrides.json") or {}
+    etf_listing = _etf_listing_dates(etf_meta, etf_supplement, etf_classification)
     stocks_doc = _load("stocks.json") or {}
     stocks = stocks_doc.get("stocks", [])
     suspended = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
