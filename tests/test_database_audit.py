@@ -92,6 +92,23 @@ def run():
           and override_listing.get("00425A") == "2026-12-10")
     check("ETF 上市日：主 ETF 清單資料優先於暫時 override",
           override_listing.get("0050") == "2003-06-30")
+    stale_etf_rows = [
+        {"sym": "00423A", "security_type": "unverified", "is_etf": False},
+        {"sym": "00425A", "security_type": "unverified", "is_etf": False},
+        {"sym": "2330", "security_type": "stock", "is_etf": False},
+    ]
+    override_etf_universe = da._etf_universe_symbols(stale_etf_rows, override_listing)
+    override_stock_universe = da._stock_universe_symbols(stale_etf_rows, override_etf_universe)
+    check("ETF 分類 override：stocks.json 尚未更新時仍納入 ETF 母體",
+          {"00423A", "00425A"}.issubset(override_etf_universe))
+    check("ETF 分類 override：新 ETF 不得落入個股財報母體",
+          not ({"00423A", "00425A"} & override_stock_universe)
+          and "2330" in override_stock_universe)
+    override_maturity = da._etf_market_maturity(
+        stale_etf_rows, override_listing, today=dt.date(2026, 12, 14),
+        etf_symbols=override_etf_universe)
+    check("ETF 成熟度：stocks.json 尚未更新時仍檢查 override 新 ETF",
+          {"00423A", "00425A"}.issubset(override_maturity))
 
     # ── 1b. database_audit 逐日母體分離與未知市場首次出現日 ──
     days = ["2026-01-02", "2026-01-05"]
