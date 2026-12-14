@@ -41,6 +41,15 @@
  <div class="actions"><a class="btn" href="index.html">回到網站</a><button class="btn" id="refresh" type="button">手動重新讀取</button></div>
 </header>
 <div class="status" role="status"><span class="dot" id="healthDot"></span><div><b id="healthTitle">正在檢查資料庫…</b><div class="sub" id="healthText">讀取正式資料來源，不會修改或觸發更新工作。</div></div></div>
+<section id="auditBuildSummary" style="margin:0 0 22px">
+ <div class="section-head"><h2>稽核完整性（Build-Time）</h2><p id="auditBuildDates">建置摘要載入中…</p></div>
+ <div class="status" role="status"><span class="dot" id="auditBuildDot"></span><div><b id="auditBuildState">稽核狀態未知</b><div class="sub" id="auditBuildReason">尚未讀取建置時稽核摘要。</div></div></div>
+ <div class="grid">
+  <article class="card"><div class="metric-label">需要修復（open）</div><div class="metric" id="auditOpen">—</div><div class="metric-note">明確登錄為 open</div></article>
+  <article class="card"><div class="metric-label">待驗證（pending）</div><div class="metric" id="auditPending">—</div><div class="metric-note">不等同已確認錯誤</div></article>
+  <article class="card"><div class="metric-label">已解決（resolved）</div><div class="metric" id="auditResolved">—</div><div class="metric-note" id="auditTotal">總登錄數：—</div></article>
+ </div>
+</section>
 <section id="repoStats" style="margin:0 0 22px">
  <div class="section-head"><h2>資料庫總覽</h2><p id="repoStatsAsOf">GitHub Repository 統計</p></div>
  <div class="grid">
@@ -236,6 +245,27 @@
  }
  function renderFieldCompleteness(doc){const all=rows(doc,'stocks'),ordinary=all.filter(r=>r.security_type!=='etf'&&r.is_etf!==true);const defs=[{label:'PE',field:'pe',data:ordinary,scope:'個股'},{label:'PB',field:'pb',data:ordinary,scope:'個股'},{label:'ROE',field:'roe',data:ordinary,scope:'個股'},{label:'殖利率',field:'div',data:ordinary,scope:'個股'},{label:'Price',field:'price',data:all,scope:'全市場'},{label:'Market Cap',field:'market_cap',data:all,scope:'全市場'}];const has=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));$('fieldCompletenessDate').textContent='資料日期：'+dateOf(doc)+' · 個股 '+fmt(ordinary.length)+' 檔／全市場 '+fmt(all.length)+' 檔';$('fieldCompletenessGrid').innerHTML=defs.map(x=>{const n=x.data.filter(r=>has(r[x.field])).length,p=x.data.length?n/x.data.length*100:0;return '<article class="card"><div class="metric-label">'+x.label+' · '+x.scope+'</div><div class="metric">'+p.toFixed(2)+'%</div><div class="metric-note">'+fmt(n)+' / '+fmt(x.data.length)+' 有值</div><div class="progress"><i style="width:'+p.toFixed(2)+'%"></i></div></article>';}).join('');}
   function renderUpdates(doc){const map=doc?.update_state||{};const entries=Object.entries(map);$('updateList').innerHTML=entries.map(([k,v])=>{const d=[v.last_attempt?'最近嘗試：'+v.last_attempt:'',v.last_success?'最近成功：'+v.last_success:'',v.data_as_of?'資料日期：'+v.data_as_of:'',v.stale_reason?'判定原因：'+v.stale_reason:'',v.failed_sources?.length?'失敗來源：'+v.failed_sources.join('、'):''].filter(Boolean).join(' · ');const s=String(v.status||'unknown').toLowerCase();const label=s==='stale'?'STALE／待確認':s==='failed'||s==='error'?'FAILED':s==='succeeded'||s==='success'?'SUCCESS':s.toUpperCase();return '<div class="list-row"><span>'+safe(k)+'<small class="update-detail">'+safe(d||'尚無詳細紀錄')+'</small></span><span class="pill '+pillStatus(s)+'">'+safe(label)+'</span></div>';}).join('')||'<div class="empty">fetch-log 尚無 update_state</div>';}
+
+ function renderBuildAudit(doc,error=''){
+  const valid=doc&&doc.schema_version==='1.0.0'&&['unknown','stale','attention','clear'].includes(doc.status)
+   &&Number.isInteger(doc.open)&&Number.isInteger(doc.pending_verification)&&Number.isInteger(doc.resolved);
+  if(!valid){
+   $('auditBuildDot').className='dot';
+   $('auditBuildState').textContent='稽核狀態未知';
+   $('auditBuildReason').textContent=error||doc?.reason||'建置摘要缺失或格式不符；不可視為資料完整。';
+   $('auditBuildDates').textContent='無有效稽核日期';
+   $('auditOpen').textContent='—';$('auditPending').textContent='—';$('auditResolved').textContent='—';$('auditTotal').textContent='總登錄數：—';
+   return;
+  }
+  const labels={unknown:'稽核狀態未知',stale:'稽核日期落後',attention:'有待處理／待驗證項目',clear:'稽核完成，無未結案缺口'};
+  const tone=doc.status==='clear'?'good':doc.status==='stale'?'bad':'';
+  $('auditBuildDot').className='dot '+tone;
+  $('auditBuildState').textContent=labels[doc.status]||labels.unknown;
+  $('auditBuildReason').textContent=doc.reason||'';
+  $('auditBuildDates').textContent='資料截止：'+(doc.audit_cutoff||'—')+' · 稽核產生：'+(doc.generated_at||'—')+' · 建置：'+(doc.built_at||'—');
+  $('auditOpen').textContent=fmt(doc.open);$('auditPending').textContent=fmt(doc.pending_verification);$('auditResolved').textContent=fmt(doc.resolved);
+  $('auditTotal').textContent='總登錄數：'+fmt(doc.total);
+ }
  function gapDisposition(g){const type=String(g.gap_type||'').toUpperCase(),status=String(g.status||'').toLowerCase(),verification=String(g.verification_status||'').toLowerCase();if(type==='SUSPENDED_NOT_APPLICABLE'||status==='suspended')return {key:'deferred',label:'暫不適用',action:'保留停牌監控；恢復交易後再驗證'};if(status==='resolved'||status==='closed')return {key:'resolved',label:'已解決',action:'保留驗收紀錄'};if(verification==='candidate'||status==='pending_verification'||verification==='pending_verification')return {key:'verify',label:'待驗證',action:'先核對官方交易／資料來源，不直接補值'};if(type==='SOURCE_UNAVAILABLE')return {key:'source',label:'等待來源',action:'確認來源可用性；恢復後再重試'};return {key:'repair',label:'需要修復',action:'檢查來源、Parser 與既有補抓流程'};}
   let gapFilter='all',gapRowsCache=[];
  const gapCategories=[['repair','需要修復'],['source','等待來源'],['verify','待驗證'],['deferred','暫不適用'],['resolved','已解決']];
@@ -399,6 +429,7 @@
   if(state.coverageDoc)renderEtfCoverage(state.coverageDoc,state.etfFeesDoc,state.etfHoldingsDoc);
   if(state.fetchLogDoc)renderUpdates(state.fetchLogDoc);else $('updateList').innerHTML='<div class="empty">fetch-log.json 載入失敗</div>';
   if(state.gapsDoc)renderGaps(state.gapsDoc);else $('gapRows').innerHTML='<tr><td colspan="7">gaps.json 載入失敗</td></tr>';
+  try{renderBuildAudit(await get('build-audit-status.json'));}catch(e){renderBuildAudit(null,e.message);}
   const failed=networkFailures||results.filter(x=>x.status==='rejected').length;
   const us=state.fetchLogDoc?.update_state||{};
   const issues=Object.entries(us).filter(([,v])=>['stale','failed','error'].includes(String(v.status||'').toLowerCase()));
