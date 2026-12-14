@@ -394,11 +394,11 @@
 
 稽核程式 `scripts/database_audit.py`（PR #100，35a32e8）機制：
 
-1. `unknown_market = universe_seen − twse_ld − etf_ld`，其中 `twse_ld` = `data/reference/listing-dates-twse.json`（TWSE 官方上市日）、`etf_ld` = etf-meta 官方上市日。快照出現過但不在官方上市名單者，歸 UNKNOWN_MARKET，並自首次出現日起**每日持續期待**（`exp_unknown` 無退場機制）。
+1. **修正前規則**：`unknown_market = universe_seen − twse_ld − etf_ld`，其中 `twse_ld` = `data/reference/listing-dates-twse.json`（TWSE 官方上市日）、`etf_ld` = etf-meta 官方上市日。快照出現過但不在官方上市名單者，歸 UNKNOWN_MARKET，並自首次出現日起每日持續期待（`exp_unknown` 原無退場機制）；本 PR 改為依官方退市生效日停止期待。
 2. 最新日 PARTIAL_SNAPSHOT 發射條件（L392）：`miss_breakdown["etf"] > 0 or miss_breakdown["stock_twse_listed"] > 0` —— **unknown_market 計數永不觸發發射**。
 3. PR #100 新增 `current_suspended` 排除：最新日分母剔除停牌中個股。原唯一 stock 缺口 2431（停牌）因此出分母，stock 計數 1→0，發射條件不滿足 → gap 消失。
 
-結論：4 檔之「消失」是規則改變（`RULE_CHANGED_NOT_FIXED`，原始 1 筆維持此判定），**其資料從未被修復**；4 檔已離開快照 feed 本身（見下表末次日），且均不在任何現行母體（stocks.json / tw-etf-meta / etf-meta / tw-etf-fees / tw-etf-data-status 四檔皆無註冊）。
+結論：4 檔之「消失」在 PR #100 後曾因規則改變而未被列入 gaps（`RULE_CHANGED_NOT_FIXED`，原始 1 筆維持此歷史判定），當時資料未修復；本 PR 取得四檔官方退市生效日，補入退市登錄，讓歷史期待保留至退市日、退市後不再無限期待。四檔均不在任何現行交易母體。
 
 #### E2.1 逐檔證據表
 
