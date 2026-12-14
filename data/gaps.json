@@ -1,37 +1,9 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-14T12:27:01+08:00",
- "audit_cutoff": "2026-12-10",
+ "generated_at": "2026-12-14T23:55:29+08:00",
+ "audit_cutoff": "2026-12-11",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
-  {
-   "dataset": "tw-snapshot",
-   "market": "TW",
-   "symbol": null,
-   "missing_date": "2026-12-11",
-   "field": "snapshot_symbols",
-   "gap_type": "NEEDS_REVIEW",
-   "verification_status": "candidate",
-   "priority": "P2",
-   "source": "最新快照母體差額含 UNKNOWN_MARKET 類別（快照存在但不在 TWSE 上市名單／etf-meta 官方母體：OTC／興櫃／待確認或退場待查代號）——非行情缺漏，須人工分類核實（查官方上市／退場名單後另行登錄）；不得自動刪除代號、不得自動恢復歷史期待（第一階段治理 2026-12-12）",
-   "status": "pending_verification",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null,
-   "affected_symbols": 4,
-   "unknown_symbols": [
-    "00793B",
-    "00847B",
-    "2867",
-    "6806"
-   ],
-   "breakdown": {
-    "stock_twse_listed": 0,
-    "etf": 0,
-    "unknown_market_otc_etc": 4,
-    "total": 4
-   }
-  },
   {
    "dataset": "tw-kline",
    "market": "TW",
@@ -520,7 +492,8 @@
     "2026-12-07",
     "2026-12-08",
     "2026-12-09",
-    "2026-12-10"
+    "2026-12-10",
+    "2026-12-11"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -743,7 +716,8 @@
      "2026-12-07",
      "2026-12-08",
      "2026-12-09",
-     "2026-12-10"
+     "2026-12-10",
+     "2026-12-11"
     ],
     "snapshot_absent": [
      "2025-08-01",
@@ -1117,7 +1091,8 @@
     "2026-12-07",
     "2026-12-08",
     "2026-12-09",
-    "2026-12-10"
+    "2026-12-10",
+    "2026-12-11"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -1314,7 +1289,8 @@
      "2026-12-07",
      "2026-12-08",
      "2026-12-09",
-     "2026-12-10"
+     "2026-12-10",
+     "2026-12-11"
     ],
     "snapshot_absent": [
      "2025-09-01",
@@ -18453,7 +18429,8 @@
     "2026-12-07",
     "2026-12-08",
     "2026-12-09",
-    "2026-12-10"
+    "2026-12-10",
+    "2026-12-11"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -18472,7 +18449,8 @@
      "2026-12-07",
      "2026-12-08",
      "2026-12-09",
-     "2026-12-10"
+     "2026-12-10",
+     "2026-12-11"
     ]
    },
    "suspended": true
@@ -19880,7 +19858,8 @@
    "market": "TW",
    "symbol": "6108",
    "missing_date": [
-    "2026-12-10"
+    "2026-12-10",
+    "2026-12-11"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -19894,7 +19873,8 @@
    "evidence": {
     "close_null": [],
     "snapshot_absent": [
-     "2026-12-10"
+     "2026-12-10",
+     "2026-12-11"
     ]
    },
    "suspended": true
@@ -19940,7 +19920,8 @@
    "market": "TW",
    "symbol": "6141",
    "missing_date": [
-    "2026-12-10"
+    "2026-12-10",
+    "2026-12-11"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -19954,7 +19935,8 @@
    "evidence": {
     "close_null": [],
     "snapshot_absent": [
-     "2026-12-10"
+     "2026-12-10",
+     "2026-12-11"
     ]
    },
    "suspended": true
@@ -21496,22 +21478,64 @@
    "suspended": false
   },
   {
-   "dataset": "tw-trade-calendar",
+   "dataset": "etf-meta",
    "market": "TW",
-   "symbol": null,
+   "symbol": "00423A",
    "missing_date": null,
-   "field": "trading_days",
-   "gap_type": "CALENDAR_STALE_CANDIDATE",
-   "verification_status": "candidate",
-   "priority": "P3",
-   "source": "交易日曆止於 2026-12-10；已過批次期限的工作日 ['2026-12-11'] 未涵蓋（分母止於日曆末，不虛擬補日——請更新日曆或以 --cutoff 人工指定）",
+   "field": "etf-meta",
+   "gap_type": "MISSING_DATASET_ENTRY",
+   "verification_status": "confirmed",
+   "priority": "P2",
+   "source": "官方發行商或既有管線重跑",
    "status": "open",
    "retry_count": 0,
    "last_attempt": null,
-   "resolved_at": null,
-   "candidates": [
-    "2026-12-11"
-   ]
+   "resolved_at": null
+  },
+  {
+   "dataset": "etf-meta",
+   "market": "TW",
+   "symbol": "00425A",
+   "missing_date": null,
+   "field": "etf-meta",
+   "gap_type": "MISSING_DATASET_ENTRY",
+   "verification_status": "confirmed",
+   "priority": "P2",
+   "source": "官方發行商或既有管線重跑",
+   "status": "open",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null
+  },
+  {
+   "dataset": "etf-holdings",
+   "market": "TW",
+   "symbol": "00423A",
+   "missing_date": null,
+   "field": "etf-holdings",
+   "gap_type": "MISSING_DATASET_ENTRY",
+   "verification_status": "confirmed",
+   "priority": "P2",
+   "source": "官方發行商或既有管線重跑",
+   "status": "open",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null
+  },
+  {
+   "dataset": "etf-holdings",
+   "market": "TW",
+   "symbol": "00425A",
+   "missing_date": null,
+   "field": "etf-holdings",
+   "gap_type": "MISSING_DATASET_ENTRY",
+   "verification_status": "confirmed",
+   "priority": "P2",
+   "source": "官方發行商或既有管線重跑",
+   "status": "open",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null
   },
   {
    "dataset": "etf-holdings",
@@ -21544,6 +21568,36 @@
    "resolved_at": null
   },
   {
+   "dataset": "etf-fees",
+   "market": "TW",
+   "symbol": "00423A",
+   "missing_date": null,
+   "field": "etf-fees",
+   "gap_type": "MISSING_DATASET_ENTRY",
+   "verification_status": "confirmed",
+   "priority": "P2",
+   "source": "官方發行商或既有管線重跑",
+   "status": "open",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null
+  },
+  {
+   "dataset": "etf-fees",
+   "market": "TW",
+   "symbol": "00425A",
+   "missing_date": null,
+   "field": "etf-fees",
+   "gap_type": "MISSING_DATASET_ENTRY",
+   "verification_status": "confirmed",
+   "priority": "P2",
+   "source": "官方發行商或既有管線重跑",
+   "status": "open",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null
+  },
+  {
    "dataset": "tw-kline",
    "market": "TW",
    "symbol": "00682U",
@@ -21561,111 +21615,6 @@
     "source": "TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實",
     "verified_at": "2026-12-12"
    }
-  },
-  {
-   "dataset": "official-fundamentals",
-   "market": "TW",
-   "symbol": "00423A",
-   "missing_date": null,
-   "field": "financial",
-   "gap_type": "MISSING",
-   "verification_status": "confirmed",
-   "priority": "P1",
-   "source": "MOPS 金融業彙總表（t163sb05/06/07 皆不含金控母公司且舊 API 被 WAF 擋——來源待定位：公開資訊觀測站金融業下載檔）",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "official-fundamentals",
-   "market": "TW",
-   "symbol": "00425A",
-   "missing_date": null,
-   "field": "financial",
-   "gap_type": "MISSING",
-   "verification_status": "confirmed",
-   "priority": "P1",
-   "source": "MOPS 金融業彙總表（t163sb05/06/07 皆不含金控母公司且舊 API 被 WAF 擋——來源待定位：公開資訊觀測站金融業下載檔）",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "us-edgar",
-   "market": "US",
-   "symbol": "EA",
-   "missing_date": null,
-   "field": "edgar_scores",
-   "gap_type": "MISSING",
-   "verification_status": "candidate",
-   "priority": "P2",
-   "source": "sec-edgar-fundamentals 重跑",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "us-edgar",
-   "market": "US",
-   "symbol": "KVUE",
-   "missing_date": null,
-   "field": "edgar_scores",
-   "gap_type": "MISSING",
-   "verification_status": "candidate",
-   "priority": "P2",
-   "source": "sec-edgar-fundamentals 重跑",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "us-edgar",
-   "market": "US",
-   "symbol": "WBD",
-   "missing_date": null,
-   "field": "edgar_scores",
-   "gap_type": "MISSING",
-   "verification_status": "candidate",
-   "priority": "P2",
-   "source": "sec-edgar-fundamentals 重跑",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "global-indices",
-   "market": "GLOBAL",
-   "symbol": "^TWIIE",
-   "missing_date": null,
-   "field": "close",
-   "gap_type": "SOURCE_UNAVAILABLE",
-   "verification_status": "confirmed",
-   "priority": "P2",
-   "source": "TWSE BFIAMU（台股類指數✓實測）/恒生官網/JPX 官網",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "global-indices",
-   "market": "GLOBAL",
-   "symbol": "^TWIIF",
-   "missing_date": null,
-   "field": "close",
-   "gap_type": "SOURCE_UNAVAILABLE",
-   "verification_status": "confirmed",
-   "priority": "P2",
-   "source": "TWSE BFIAMU（台股類指數✓實測）/恒生官網/JPX 官網",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
   },
   {
    "dataset": "global-indices",
