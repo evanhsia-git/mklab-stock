@@ -11,7 +11,9 @@ import os
 import re
 import secrets
 import shutil
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path(os.environ.get("PAGES_OUTPUT_DIR", ROOT.parent / (ROOT.name + "-pages-site"))).resolve()
@@ -19,6 +21,97 @@ ITERATIONS = 600_000
 SALT_BYTES = 16
 KEY_BYTES = 32
 
+
+
+def _parse_audit_date(value: object) -> datetime:
+    """Parse an ISO audit date/timestamp as Taipei-aware datetime."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("missing audit date")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=ZoneInfo("Asia/Taipei"))
+    return parsed
+
+
+def build_audit_status(data_dir: Path, now: datetime | None = None,
+                       max_age_days: int = 7) -> dict:
+    """Build a conservative, build-time snapshot of database audit completeness."""
+    built_at = now or datetime.now(ZoneInfo("Asia/Taipei"))
+    if built_at.tzinfo is None:
+        built_at = built_at.replace(tzinfo=ZoneInfo("Asia/Taipei"))
+    result = {
+        "schema_version": "1.0.0",
+        "status": "unknown",
+        "total": None,
+        "open": None,
+        "pending_verification": None,
+        "resolved": None,
+        "suspended": None,
+        "audit_cutoff": None,
+        "generated_at": None,
+        "audited_at": None,
+        "built_at": built_at.isoformat(timespec="seconds"),
+        "stale_after_days": max_age_days,
+        "reason": "稽核資料尚未完成驗證",
+    }
+    try:
+        gaps_doc = json.loads((data_dir / "gaps.json").read_text(encoding="utf-8"))
+        coverage_doc = json.loads((data_dir / "coverage.json").read_text(encoding="utf-8"))
+        if not isinstance(gaps_doc, dict) or not isinstance(gaps_doc.get("gaps"), list):
+            raise ValueError("gaps.json schema mismatch")
+        if not isinstance(coverage_doc, dict) or not isinstance(coverage_doc.get("coverage"), list):
+            raise ValueError("coverage.json schema mismatch")
+        if not coverage_doc["coverage"]:
+            raise ValueError("coverage.json has no audit records")
+
+        gap_cutoff = gaps_doc.get("audit_cutoff")
+        coverage_cutoff = coverage_doc.get("audit_cutoff")
+        if not isinstance(gap_cutoff, str) or gap_cutoff != coverage_cutoff:
+            raise ValueError("audit cutoff mismatch")
+        cutoff_at = _parse_audit_date(gap_cutoff)
+        generated_at = _parse_audit_date(gaps_doc.get("generated_at"))
+        audited_at = _parse_audit_date(coverage_doc.get("audited_at"))
+        if cutoff_at.date() > built_at.date():
+            raise ValueError("audit cutoff is in the future")
+        if generated_at > built_at + timedelta(days=1) or audited_at > built_at + timedelta(days=1):
+            raise ValueError("audit timestamp is in the future")
+
+        counts = {"open": 0, "pending_verification": 0, "resolved": 0, "suspended": 0}
+        for gap in gaps_doc["gaps"]:
+            if not isinstance(gap, dict):
+                raise ValueError("gap entry is not an object")
+            status = str(gap.get("status") or "").strip().lower()
+            if status not in counts:
+                raise ValueError("unknown gap status")
+            counts[status] += 1
+
+        result.update({
+            "total": len(gaps_doc["gaps"]),
+            **counts,
+            "audit_cutoff": gap_cutoff,
+            "generated_at": gaps_doc["generated_at"],
+            "audited_at": coverage_doc["audited_at"],
+        })
+        age_days = (built_at.date() - cutoff_at.date()).days
+        generated_age = built_at - max(generated_at, audited_at)
+        if age_days > max_age_days or generated_age > timedelta(days=max_age_days):
+            result.update(status="stale", reason=f"稽核資料超過 {max_age_days} 天未更新")
+        elif counts["open"] or counts["pending_verification"]:
+            result.update(status="attention", reason="稽核完成，但仍有待處理或待驗證項目")
+        else:
+            result.update(status="clear", reason="稽核完成，沒有未結案缺口")
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
+        result.update(status="unknown", reason="稽核資料缺失、格式錯誤或日期不一致")
+    return result
+
+
+def write_audit_status(output_dir: Path) -> dict:
+    """Write the build-time audit snapshot into the Pages data payload."""
+    status = build_audit_status(ROOT / "data")
+    target = output_dir / "data" / "build-audit-status.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return status
 
 def main() -> None:
     password = os.environ.get("ADMIN_PASSWORD", "")
@@ -58,6 +151,9 @@ def main() -> None:
     leaked = [name for name in forbidden if (OUTPUT / name).exists()]
     if leaked:
         raise SystemExit("Non-website repository content found in Pages output: " + ", ".join(leaked))
+
+    audit_status = write_audit_status(OUTPUT)
+    print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")
 
     salt = secrets.token_bytes(SALT_BYTES)
     verifier = hashlib.pbkdf2_hmac(

@@ -6,11 +6,14 @@ import os
 import sys
 import tempfile
 import unittest
+from datetime import datetime
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
+import build_pages as pages_builder  # noqa: E402
 import build_tw_etf_b as B  # noqa: E402
 import schema_validator as sv  # noqa: E402
 import compare_etf_b as cb  # noqa: E402
@@ -29,6 +32,72 @@ def _nav_for_meta(meta_doc, nav_doc):
     doc["navs"] = {sym: row for sym, row in (doc.get("navs") or {}).items()
                    if sym in allowed}
     return doc
+
+
+class BuildAuditStatusTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.data = os.path.join(self.temp.name, "data")
+        os.makedirs(self.data)
+        self.now = datetime.fromisoformat("2026-12-14T21:00:00+08:00")
+        self.gaps = {
+            "generated_at": "2026-12-14T12:27:01+08:00",
+            "audit_cutoff": "2026-12-10",
+            "gaps": [
+                {"status": "open"}, {"status": "pending_verification"},
+                {"status": "pending_verification"}, {"status": "resolved"},
+            ],
+        }
+        self.coverage = {
+            "audited_at": "2026-12-14T12:27:01+08:00",
+            "audit_cutoff": "2026-12-10",
+            "coverage": [{"dataset": "fixture"}],
+        }
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def _write(self):
+        with open(os.path.join(self.data, "gaps.json"), "w", encoding="utf-8") as f:
+            json.dump(self.gaps, f)
+        with open(os.path.join(self.data, "coverage.json"), "w", encoding="utf-8") as f:
+            json.dump(self.coverage, f)
+
+    def test_attention_keeps_open_and_pending_separate(self):
+        self._write()
+        result = pages_builder.build_audit_status(Path(self.data), self.now)
+        self.assertEqual(result["status"], "attention")
+        self.assertEqual((result["open"], result["pending_verification"], result["resolved"]), (1, 2, 1))
+        self.assertEqual(result["total"], 4)
+
+    def test_empty_valid_audit_is_clear_not_unknown(self):
+        self.gaps["gaps"] = []
+        self._write()
+        result = pages_builder.build_audit_status(Path(self.data), self.now)
+        self.assertEqual(result["status"], "clear")
+        self.assertEqual(result["total"], 0)
+
+    def test_old_audit_is_stale(self):
+        self.gaps["generated_at"] = "2026-12-01T12:00:00+08:00"
+        self.gaps["audit_cutoff"] = "2026-12-01"
+        self.coverage["audited_at"] = "2026-12-01T12:00:00+08:00"
+        self.coverage["audit_cutoff"] = "2026-12-01"
+        self._write()
+        self.assertEqual(pages_builder.build_audit_status(Path(self.data), self.now)["status"], "stale")
+
+    def test_malformed_or_mismatched_audit_is_unknown(self):
+        self._write()
+        self.coverage["audit_cutoff"] = "2026-12-09"
+        self._write()
+        self.assertEqual(pages_builder.build_audit_status(Path(self.data), self.now)["status"], "unknown")
+        with open(os.path.join(self.data, "gaps.json"), "w", encoding="utf-8") as f:
+            f.write("{broken")
+        self.assertEqual(pages_builder.build_audit_status(Path(self.data), self.now)["status"], "unknown")
+
+    def test_unknown_gap_status_fails_closed(self):
+        self.gaps["gaps"] = [{"status": "maybe"}]
+        self._write()
+        self.assertEqual(pages_builder.build_audit_status(Path(self.data), self.now)["status"], "unknown")
 
 
 class ContractsTests(unittest.TestCase):
