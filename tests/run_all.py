@@ -245,9 +245,16 @@ def run_one(path, timeout):
             note = f"案例 {case['ran']} 含內部 SKIP {case['skipped']} 案（見下）"
         return "PASS", elapsed, note, case
     lines = (r.stdout + r.stderr).strip().splitlines()
-    # 優先摘要第一個明確的失敗行（FAIL/Error/Traceback），找不到才取最後一行
-    key = next((l for l in lines if l.startswith("FAIL") or "Error" in l or "Traceback" in l), None)
-    note = (key or (lines[-1] if lines else ""))[:160]
+    # 只優先選真正以 FAIL 開頭的測試結果；PASS 診斷內容可能含 Error 字樣，
+    # 不得因此被誤選為失敗摘要。若沒有明確 FAIL，才找 traceback / exception。
+    key = next((l for l in lines if re.match(r"^\\s*FAIL(?:\\s|$)", l)), None)
+    if key is None:
+        key = next((l for l in lines if "Traceback" in l or re.search(r"\\b[A-Za-z]+Error:", l)), None)
+    # 子程序輸出在失敗時不可只留 160 字：保留最後 80 行供 CI 直接定位根因。
+    tail = "\\n".join(lines[-80:])
+    note = (key or (lines[-1] if lines else ""))
+    if tail:
+        note = f"{note}\\n--- 子程序輸出尾段（最多 80 行）---\\n{tail}"
     return "FAIL", elapsed, f"exit={r.returncode} {note}", case
 
 
