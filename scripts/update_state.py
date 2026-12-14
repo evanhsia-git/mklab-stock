@@ -42,17 +42,26 @@ def _today():
     return _now().strftime("%Y-%m-%d")
 
 
+class StateFileError(RuntimeError):
+    """既有狀態檔不可安全讀取；呼叫端不得以空狀態覆寫原檔。"""
+
+
 def _load_state():
+    # 只有「檔案不存在」代表首次執行，可安全從空狀態開始。
+    # JSON 損壞、最外層非 object、update_state 型別錯誤或其他 I/O 錯誤，
+    # 一律拒絕載入，避免後續 record/holdings-run 將整份既有狀態覆寫成空物件。
     try:
         with open(STATE_PATH, encoding="utf-8") as f:
             doc = json.load(f)
-        if not isinstance(doc, dict):
-            doc = {}
-    except (OSError, ValueError):
+    except FileNotFoundError:
         doc = {}
+    except (OSError, ValueError) as e:
+        raise StateFileError(f"狀態檔無法安全讀取，保留原檔且拒絕覆寫：{e}") from e
+    if not isinstance(doc, dict):
+        raise StateFileError("狀態檔最外層不是 JSON object，保留原檔且拒絕覆寫")
+    if "update_state" in doc and not isinstance(doc["update_state"], dict):
+        raise StateFileError("狀態檔 update_state 不是 JSON object，保留原檔且拒絕覆寫")
     state = doc.setdefault("update_state", {})
-    if not isinstance(state, dict):
-        doc["update_state"] = state = {}
     return doc, state
 
 
@@ -533,7 +542,12 @@ def cmd_holdings_run(args):
 
 
 def cmd_check(args):
-    doc, state = _load_state()
+    try:
+        doc, state = _load_state()
+    except StateFileError as e:
+        # 狀態損壞時不能推定完成；保守放行補抓，但絕不寫回或修復原檔。
+        print(f"[update-state] {args.task}: DUE（狀態檔損壞，保守執行；{e}）", file=sys.stderr)
+        return 0
     due, why = check_due(args.task, state)
     print(f"[update-state] {args.task}: {'DUE' if due else 'NOT-DUE'}（{why}）")
     return 0 if due else 1
@@ -553,13 +567,17 @@ def main(argv=None):
     h.add_argument("--dry-run", action="store_true")
     sub.add_parser("outcome-summary", help="輸出交易日完整性 Job Summary（markdown）")
     args = ap.parse_args(argv)
-    if args.cmd == "check":
-        return cmd_check(args)
-    if args.cmd == "record":
-        return cmd_record(args)
-    if args.cmd == "outcome-summary":
-        return cmd_outcome_summary(args)
-    return cmd_holdings_run(args)
+    try:
+        if args.cmd == "check":
+            return cmd_check(args)
+        if args.cmd == "record":
+            return cmd_record(args)
+        if args.cmd == "outcome-summary":
+            return cmd_outcome_summary(args)
+        return cmd_holdings_run(args)
+    except StateFileError as e:
+        print(f"[update-state] ERROR：{e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
