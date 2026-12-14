@@ -840,6 +840,92 @@ class UsEdgarQaGateIntegrationTests(unittest.TestCase):
         self._assert_fixture_blocks(doc, "欄位不完整")
 
 
+class UsStocksQaGateIntegrationTests(unittest.TestCase):
+    """US-stocks 正式資料 Schema 整合；正式檔唯讀，異常情境使用暫存 fixture。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        qa_dir = os.path.join(ROOT, "skills", "qa-gate")
+        if qa_dir not in sys.path:
+            sys.path.insert(0, qa_dir)
+        spec = importlib.util.spec_from_file_location(
+            "qa_gate_us_stocks_test", os.path.join(qa_dir, "qa_gate.py"))
+        cls.qa_gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.qa_gate)
+        cls.dataset_path = os.path.join(DATA, "us", "us-stocks.json")
+        cls.schema_path = os.path.join(DATA, "schema", "us-stocks.schema.json")
+
+    def setUp(self):
+        self.qa_gate.checks.clear()
+        self.qa_gate.executed_names.clear()
+
+    def _last_check(self):
+        self.assertEqual(self.qa_gate.executed_names, {"us-stocks.json Schema"})
+        self.assertEqual(len(self.qa_gate.checks), 1)
+        return self.qa_gate.checks[0]
+
+    def _assert_fixture_blocks(self, doc, expected_text):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_path = os.path.join(tmp, "us-stocks.json")
+            with open(bad_path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            self.qa_gate._sec_us_stocks_schema(bad_path, self.schema_path)
+            check = self._last_check()
+            self.assertEqual(check.status, "ERROR")
+            self.assertIn(expected_text, check.detail)
+
+    def test_real_us_stocks_document_passes_read_only(self):
+        before = open(self.dataset_path, encoding="utf-8").read()
+        self.qa_gate._sec_us_stocks_schema(self.dataset_path, self.schema_path)
+        self.assertEqual(self._last_check().status, "PASS")
+        self.assertEqual(open(self.dataset_path, encoding="utf-8").read(), before,
+                         "QA Gate 驗證不得修改正式 US-stocks 資料")
+
+    def test_legal_null_and_optional_return_fields_pass(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        doc["stocks"][0]["pb"] = None
+        doc["stocks"][0].pop("chg_1m", None)
+        self._assert_fixture_passes(doc)
+
+    def _assert_fixture_passes(self, doc):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "us-stocks.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+            self.qa_gate._sec_us_stocks_schema(path, self.schema_path)
+            self.assertEqual(self._last_check().status, "PASS")
+
+    def test_wrong_numeric_type_blocks(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        doc["stocks"][0]["price"] = "not-a-number"
+        self._assert_fixture_blocks(doc, "契約違反")
+
+    def test_duplicate_symbol_blocks(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        doc["stocks"][1]["sym"] = doc["stocks"][0]["sym"]
+        self._assert_fixture_blocks(doc, "symbol 重複")
+
+    def test_meta_count_mismatch_blocks(self):
+        doc = json.load(open(self.dataset_path, encoding="utf-8"))
+        doc["meta"]["count"] += 1
+        self._assert_fixture_blocks(doc, "meta.count")
+
+    def test_missing_schema_blocks(self):
+        self.qa_gate._sec_us_stocks_schema(
+            self.dataset_path, os.path.join(DATA, "schema", "missing-us-stocks.schema.json"))
+        check = self._last_check()
+        self.assertEqual(check.status, "ERROR")
+        self.assertIn("Schema 載入失敗", check.detail)
+
+    def test_missing_data_file_blocks(self):
+        self.qa_gate._sec_us_stocks_schema(
+            os.path.join(DATA, "us", "missing-us-stocks.json"), self.schema_path)
+        check = self._last_check()
+        self.assertEqual(check.status, "ERROR")
+        self.assertIn("讀取失敗", check.detail)
+
+
 if __name__ == "__main__":
     unittest.main()
 
