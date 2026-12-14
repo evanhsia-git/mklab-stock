@@ -98,12 +98,36 @@ class RunLogger:
         try:
             with open(out_path, encoding="utf-8") as _f:
                 _prev = json.load(_f)
-            if isinstance(_prev, dict) and isinstance(_prev.get("update_state"), dict):
-                self.stats["update_state"] = _prev["update_state"]
-        except (OSError, ValueError):
-            pass
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(self.stats, f, ensure_ascii=False, indent=2)
+        except FileNotFoundError:
+            _prev = {}
+        except (OSError, ValueError) as e:
+            # 舊 fetch-log 無法解析時不得以本次摘要覆寫，否則可能抹掉 update_state。
+            LOG.warn(f"fetch-log.json 無法安全讀取，保留原檔、不覆寫本次摘要：{e}")
+            return False
+        if not isinstance(_prev, dict):
+            LOG.warn("fetch-log.json 最外層不是 JSON object，保留原檔、不覆寫本次摘要")
+            return False
+        if "update_state" in _prev:
+            if not isinstance(_prev["update_state"], dict):
+                LOG.warn("fetch-log.json 的 update_state 不是 JSON object，保留原檔、不覆寫本次摘要")
+                return False
+            self.stats["update_state"] = _prev["update_state"]
+
+        # 同目錄暫存＋replace：避免程序中斷留下截斷 JSON。
+        tmp_path = out_path + ".tmp"
+        try:
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump(self.stats, f, ensure_ascii=False, indent=2)
+            os.replace(tmp_path, out_path)
+        except OSError as e:
+            try:
+                if os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+            except OSError:
+                pass
+            LOG.warn(f"fetch-log.json 原子寫入失敗，原檔保留：{e}")
+            return False
+        return True
 
 
 # ===== API 端點 =====
