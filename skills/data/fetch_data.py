@@ -2148,6 +2148,16 @@ def apply_industry_to_stocks(stocks, industry_map, codes, fallback):
             s["ind"] = ind_name
             updated += 1
     LOG.info(f"Applied industry classification to {updated} stocks")
+def _record_unexpected_daily_failure(error):
+    """daily 主流程未預期例外時補上 failed outcome；不覆蓋已形成的明確結果。"""
+    if MODE != "daily" or LOG.stats.get("outcome"):
+        return
+    try:
+        _record_outcome([], failed=True, reason=f"未預期例外：{error}")
+    except Exception as record_error:
+        LOG.warn(f"未預期例外的 failed outcome 無法記錄：{record_error}")
+
+
 if __name__ == "__main__":
     try:
         if MODE == "weekly":
@@ -2159,8 +2169,9 @@ if __name__ == "__main__":
         else:
             run_daily()
     except Exception as e:
-        # 任何未被個別函式攔截的非預期例外，先寫入結構化 log 再往外拋，
-        # 避免 GitHub Actions 只看到裸露的 traceback、卻沒有 fetch-log.json 可查。
+        # 任何未被個別函式攔截的非預期例外，先補足 daily 的 failed outcome，
+        # 再寫入結構化 log 並往外拋；不覆蓋已形成的明確 outcome。
         LOG.error(f"未預期例外，執行中止：{e}")
+        _record_unexpected_daily_failure(e)
         LOG.finish(False, error=f"未預期例外：{e}")
         raise
