@@ -104,6 +104,28 @@ def run():
           len(incomplete) == 1 and incomplete[0]["date"] == days[1]
           and incomplete[0]["expected"] == 5 and incomplete[0]["missing_etf"] == 1)
 
+    # 官方退市生效日：保留退市前歷史期待，自生效日起不再要求 UNKNOWN_MARKET 出現在快照。
+    _delisted_doc = {"schema_version": "1.0.0", "securities": {
+        "U1": {"market": "TPEx", "name": "U1 ETF", "delisting_date": days[1],
+               "source_url": "https://www.tpex.org.tw/storage/notice.html"}
+    }}
+    _delisted = da._official_delisting_dates(_delisted_doc)
+    delisted_ids = {days[0]: snap_ids[days[0]], days[1]: {"S1", "S2", "E1"}}
+    delisted_stats = da._snapshot_symbol_coverage(
+        days, delisted_ids,
+        {"S1": days[0], "S2": days[0]}, {"E1": days[0], "E2": days[0]},
+        {"S1", "S2"}, {"E1", "E2"}, {"U1"}, sym_meta,
+        delisted_dates=_delisted)
+    check("退市治理：官方退市生效日起停止期待，退市前歷史分母不變",
+          _delisted == {"U1": days[1]}
+          and delisted_stats[0]["all"] == [100.0, 100.0]
+          and delisted_stats[1] == [])
+    check("退市治理：非官方來源不得解除未知市場期待",
+          da._official_delisting_dates({"schema_version": "1.0.0", "securities": {
+              "U1": {"market": "TPEx", "name": "U1", "delisting_date": days[1],
+                     "source_url": "https://example.com/fake.html"}
+          }}) == {})
+
     # ── Batch 0：只在最新快照日排除目前停牌標的，不回溯改寫歷史分母 ──
     suspended_days = ["2026-12-08", "2026-12-09"]
     suspended_stats = da._snapshot_symbol_coverage(
