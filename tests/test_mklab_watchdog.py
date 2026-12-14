@@ -2220,6 +2220,41 @@ class WatchdogWorkflowTests(unittest.TestCase):
         self.assertIn("TELEGRAM_CHAT_ID", y)
 
 
+class FreshnessTimeBoundaryTests(unittest.TestCase):
+    """盤前排除當日、收盤後納入當日，避免 02:30 提早觸發工作日門檻。"""
+
+    def setUp(self):
+        self.holidays = {2026: FULL_2026}
+        self.pre_market = dt.datetime(2026, 12, 11, 2, 30,
+                                      tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        self.after_close = dt.datetime(2026, 12, 11, 18, 30,
+                                       tzinfo=dt.timezone(dt.timedelta(hours=8)))
+
+    def test_premarket_excludes_current_trading_day(self):
+        self.assertEqual(g.freshness_reference_date(self.pre_market), dt.date(2026, 12, 10))
+        self.assertEqual(g.workday_gap("2026-12-08", holidays_by_year=self.holidays,
+                                       now=self.pre_market), 2)
+        self.assertEqual(g.workday_gap("2026-12-07", holidays_by_year=self.holidays,
+                                       now=self.pre_market), 3)
+
+    def test_after_close_includes_current_trading_day(self):
+        self.assertEqual(g.freshness_reference_date(self.after_close), dt.date(2026, 12, 11))
+        self.assertEqual(g.workday_gap("2026-12-08", holidays_by_year=self.holidays,
+                                       now=self.after_close), 3)
+        self.assertEqual(g.workday_gap("2026-12-07", holidays_by_year=self.holidays,
+                                       now=self.after_close), 4)
+
+    def test_analyse_uses_completed_session_cutoff_by_default(self):
+        doc = base_doc(as_of="2026-12-08")
+        src = healthy_src()
+        _, _, _, _, stale_pre = g.analyse(doc, src, now=self.pre_market,
+                                           holidays_by_year=self.holidays)
+        _, _, _, _, stale_post = g.analyse(doc, src, now=self.after_close,
+                                            holidays_by_year=self.holidays)
+        self.assertFalse(stale_pre)
+        self.assertFalse(stale_post)  # analyse 的既有語義為 >3；check 模式門檻另為 >=3
+
+
 class HolidayCalendarTests(unittest.TestCase):
     """步驟三：休市日-aware 停更判定三案例＋官方解析/備援（TWSE holidaySchedule 實查 2026-12-13）。"""
 
