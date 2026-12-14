@@ -651,6 +651,14 @@ check("Digest P0：TWSE 指定日官方 TAIEX 價格指數解析為 finalized",
 _taiex_wrong_date = dict(_taiex_fixture, date="20261210")
 check("Digest P0：TWSE 回傳日期不符時拒絕 TAIEX",
       _fd._parse_twse_taiex_close(_taiex_wrong_date, "2026-12-11") is None)
+import unittest.mock as _mock_taiex_endpoint
+with _mock_taiex_endpoint.patch.object(_fd, "fetch_json", return_value=_taiex_fixture) as _fetch_taiex:
+    _fetched_taiex = _fd._fetch_twse_taiex_close("2026-12-11")
+    _fetch_taiex.assert_called_once_with(
+        _fd.TWSE_MI_INDEX_IND_URL.format(d="20261211"), timeout=30, attempts=2)
+check("Digest P0：TAIEX 官方收盤查詢使用 MI_INDEX type=IND",
+      bool(_fetched_taiex and _fetched_taiex.get("finalized") is True),
+      str(_fetched_taiex))
 check("Digest P0：未 finalized 的 yfinance TAIEX 不進正式摘要",
       _bd._market_summary_from_twii({
           "close": 28123.45, "chg_pct": 0.44, "as_of": "2026-12-11",
