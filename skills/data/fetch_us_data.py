@@ -88,8 +88,8 @@ def _log(msg):
 def _load_stock_candidates():
     """優先用 fetch_us_universe.py 產生的四大指數成分股清單（涵蓋面更完整、更即時），
     該檔案不存在（例如還沒跑過 fetch_us_universe.py）時，退回內建的 US_STOCK_CANDIDATES。
-    2026-11-25：再併入 data/index-holdings/ 的 VOO/QQQ/SOXX/DIA 成分股 ticker。
-    最後依 SEC 官方退市登錄排除已不再交易的代號，避免舊指數/ETF 成分快取使其復活。"""
+    2026-11-25：再併入 data/index-holdings/ 的 VOO/QQQ/SOXX/DIA 成分股 ticker
+    （Ivan 指定的五 ETF 擴充來源；SMH 官網 cookie 牆，與 SOXX 重疊度高不影響）。"""
     syms = set()
     if os.path.exists(UNIVERSE_PATH):
         try:
@@ -108,20 +108,10 @@ def _load_stock_candidates():
                     syms.add(t)
         except Exception:
             continue
-    candidates = sorted(syms) if syms else list(US_STOCK_CANDIDATES)
-    registry_path = os.path.join(os.path.dirname(OUT_DIR), "reference", "us-delisted-securities.json")
-    try:
-        with open(registry_path, encoding="utf-8") as f:
-            registry = json.load(f)
-    except (OSError, json.JSONDecodeError):
-        registry = {}
-    filtered = data_rules.filter_delisted_symbols(candidates, registry, market="US")
-    removed = len(candidates) - len(filtered)
-    if removed:
-        _log(f"SEC 官方退市登錄排除 {removed} 檔：{sorted(set(candidates) - set(filtered))}")
     if syms:
-        _log(f"候選池：index-universe + index-holdings(VOO/QQQ/SOXX/DIA) 去重合計 {len(candidates)} 檔")
-    return filtered
+        _log(f"候選池：index-universe + index-holdings(VOO/QQQ/SOXX/DIA) 去重合計 {len(syms)} 檔")
+        return sorted(syms)
+    return US_STOCK_CANDIDATES
 
 
 def _fetch_one_stock(yf, sym):

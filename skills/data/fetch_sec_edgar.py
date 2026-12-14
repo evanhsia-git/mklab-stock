@@ -25,8 +25,6 @@ import urllib.request
 
 # skills/data/fetch_sec_edgar.py → repo 根（parents[2] 慣例；2026-11-24 #311 修正）
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
-import data_rules  # noqa: E402
 OUT = os.path.join(ROOT, "data", "us", "us-edgar.json")
 US_STOCKS = os.path.join(ROOT, "data", "us", "us-stocks.json")
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
@@ -307,15 +305,9 @@ def main():
         return 0
     us = json.load(open(US_STOCKS, encoding="utf-8"))
     prices = {r["sym"]: r.get("price") for r in (us.get("stocks") or [])}
-    registry_path = os.path.join(ROOT, "data", "reference", "us-delisted-securities.json")
-    try:
-        with open(registry_path, encoding="utf-8") as f:
-            registry = json.load(f)
-    except (OSError, json.JSONDecodeError):
-        registry = {}
-    syms = data_rules.filter_delisted_symbols(prices, registry, market="US")
+    syms = list(prices)
     if not syms:
-        print("⚠️ us-stocks.json 無有效在市清單，SEC EDGAR 跳過")
+        print("⚠️ us-stocks.json 無清單，SEC EDGAR 跳過")
         return 0
 
     old = {}

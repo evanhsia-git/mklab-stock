@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
-from data_rules import classify_new_listing_market_data, verified_delisted_symbols  # noqa: E402
+from data_rules import classify_new_listing_market_data  # noqa: E402
 NOW = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
 SCHEMA = "1.1.0"
 TPE = dt.timezone(dt.timedelta(hours=8))
@@ -1018,24 +1018,18 @@ def audit(mode="full", cutoff_override=None, now=None):
     ed = _load("us/us-edgar.json") or {}
     eds = ed.get("stocks") if isinstance(ed.get("stocks"), (list, dict)) else ed.get("data")
     ed_keys = set(eds.keys() if isinstance(eds, dict) else [x.get("sym") for x in eds if isinstance(x, dict)]) if eds else set()
-    us_all_syms = {s.get("sym") for s in us_stocks}
-    us_delisted = verified_delisted_symbols(
-        _load("reference/us-delisted-securities.json") or {}, market="US")
-    us_syms = us_all_syms - us_delisted
+    us_syms = {s.get("sym") for s in us_stocks}
     coverage.append(_entry("us-stocks", "US", "美股個股", None, (us.get("meta") or {}).get("as_of"),
-                           len(us_stocks), len(us_stocks), len(us_all_syms), 0, 0,
-                           len(us_stocks) - len(us_all_syms), denom_source="us-stocks.json", vstatus="VERIFIED"))
+                           len(us_stocks), len(us_stocks), len(us_syms), 0, 0,
+                           len(us_stocks) - len(us_syms), denom_source="us-stocks.json", vstatus="VERIFIED"))
     coverage.append(_entry("us-etfs", "US", "美股 ETF", None, (ue.get("meta") or {}).get("as_of"),
                            len(ue.get("etfs", [])), len(ue.get("etfs", [])), len(ue.get("etfs", [])), 0,
                            denom_source="us-etfs.json", vstatus="VERIFIED"))
-    ed_active_keys = ed_keys - us_delisted
     cov_ed = _entry("us-edgar", "US", "SEC EDGAR 財報評分", None, None, len(us_syms),
-                    len(ed_active_keys), len(us_syms & ed_active_keys), len(us_syms - ed_active_keys),
-                    denom_source="us-stocks.json 母體－SEC 官方退市登錄",
-                    vstatus="VERIFIED" if not (us_syms - ed_active_keys) else "PARTIAL",
-                    extra={"not_applicable_codes": sorted(us_all_syms & us_delisted)})
+                    len(ed_keys), len(us_syms & ed_keys), len(us_syms - ed_keys),
+                    denom_source="us-stocks.json 母體", vstatus="VERIFIED")
     coverage.append(cov_ed)
-    for sym in sorted(us_syms - ed_active_keys):
+    for sym in sorted(us_syms - ed_keys):
         gaps.append({"dataset": "us-edgar", "market": "US", "symbol": sym, "missing_date": None,
                      "field": "edgar_scores", "gap_type": "MISSING",
                      "verification_status": "candidate", "priority": "P2",

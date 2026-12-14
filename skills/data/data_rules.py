@@ -20,47 +20,8 @@ fetch_data.py / fetch_us_data.py / sanitize_snapshot.py / qa_gate.py 共用，
 import datetime as dt
 import math
 import os
-from urllib.parse import urlparse
 from collections import Counter
 from typing import Any, Dict, List, Optional
-
-def verified_delisted_symbols(registry_doc, market):
-    """只接受具 SEC 官方文件、有效日期與 CIK 的退市登錄；無效登錄 fail-closed。"""
-    if not isinstance(registry_doc, dict) or registry_doc.get("schema_version") != "1.0.0":
-        return set()
-    securities = registry_doc.get("securities")
-    if not isinstance(securities, dict):
-        return set()
-    out = set()
-    for sym, row in securities.items():
-        if not isinstance(sym, str) or not sym.strip() or not isinstance(row, dict):
-            continue
-        if (row.get("market") or registry_doc.get("market")) != market:
-            continue
-        if row.get("status") != "delisted":
-            continue
-        cik = str(row.get("cik") or "")
-        if len(cik) != 10 or not cik.isdigit():
-            continue
-        try:
-            dt.date.fromisoformat(str(row.get("delisting_date") or ""))
-            source = urlparse(str(row.get("source_url") or ""))
-        except (TypeError, ValueError):
-            continue
-        if (source.scheme != "https" or source.hostname != "www.sec.gov"
-                or not source.path.startswith("/Archives/edgar/data/")
-                or not row.get("filing_form") or not row.get("source_note")):
-            continue
-        out.add(sym.strip().upper())
-    return out
-
-
-def filter_delisted_symbols(symbols, registry_doc, market):
-    """從目前候選代號中排除已由官方登錄核實退市者；保留輸入順序。"""
-    excluded = verified_delisted_symbols(registry_doc, market)
-    return [str(sym).strip().upper() for sym in symbols
-            if str(sym).strip().upper() not in excluded]
-
 
 # ---------- 新上市商品成熟度共用契約 ----------
 NEW_LISTED_GRACE_DAYS = 5
