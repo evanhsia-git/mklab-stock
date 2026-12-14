@@ -1197,6 +1197,106 @@ class UpdateStateOutcomeTests(unittest.TestCase):
             self.assertEqual(open(p, "rb").read(), raw)
 
 
+
+    def test_corrupt_state_check_is_due_and_never_rewrites(self):
+        import tempfile
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as td:
+            mod, path = self._load_us(td)
+            raw = b'{broken json'
+            with open(path, "wb") as f:
+                f.write(raw)
+            rc = mod.cmd_check(SimpleNamespace(task="tw-stock-daily"))
+            self.assertEqual(rc, 0, "狀態損壞必須保守視為 due")
+            self.assertEqual(open(path, "rb").read(), raw, "check 不得修復或覆寫損壞原檔")
+
+    def test_corrupt_state_record_refuses_without_changing_bytes(self):
+        import tempfile
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as td:
+            mod, path = self._load_us(td)
+            raw = b'{"update_state": BROKEN'
+            with open(path, "wb") as f:
+                f.write(raw)
+            with self.assertRaises(mod.StateFileError):
+                mod.cmd_record(SimpleNamespace(task="tw-stock-daily",
+                                               status="failed", failed_sources=""))
+            self.assertEqual(open(path, "rb").read(), raw)
+
+    def test_non_object_or_invalid_update_state_refused(self):
+        import tempfile
+        for raw in (b'[1, 2]', b'{"update_state": []}'):
+            with self.subTest(raw=raw), tempfile.TemporaryDirectory() as td:
+                mod, path = self._load_us(td)
+                with open(path, "wb") as f:
+                    f.write(raw)
+                with self.assertRaises(mod.StateFileError):
+                    mod._load_state()
+                self.assertEqual(open(path, "rb").read(), raw)
+
+    def test_missing_state_file_is_safe_first_run(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod, path = self._load_us(td)
+            doc, state = mod._load_state()
+            self.assertEqual(doc, {"update_state": {}})
+            self.assertEqual(state, {})
+            self.assertFalse(os.path.exists(path), "唯讀載入不得為缺檔建立副作用")
+
+    def test_fetch_logger_preserves_valid_update_state_atomically(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod = _load_module()
+            with mock.patch.object(mod, "OUT", td), mock.patch.object(mod, "LOG"):
+                path = os.path.join(td, "fetch-log.json")
+                old_state = {"tw-stock-daily": {"outcome": "partial", "attempts": 2}}
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump({"update_state": old_state, "legacy": "keep"}, f)
+                logger = mod.RunLogger("daily")
+                self.assertTrue(logger._write_files())
+                saved = json.load(open(path, encoding="utf-8"))
+                self.assertEqual(saved["update_state"], old_state)
+                self.assertEqual(saved["mode"], "daily")
+                self.assertFalse(os.path.exists(path + ".tmp"))
+
+    def test_fetch_logger_does_not_overwrite_corrupt_or_wrong_shape(self):
+        import tempfile
+        mod = _load_module()
+        for raw in (b'{broken json', b'[1, 2]', b'{"update_state": []}'):
+            with self.subTest(raw=raw), tempfile.TemporaryDirectory() as td:
+                with mock.patch.object(mod, "OUT", td), mock.patch.object(mod, "LOG") as log:
+                    path = os.path.join(td, "fetch-log.json")
+                    with open(path, "wb") as f:
+                        f.write(raw)
+                    logger = mod.RunLogger("daily")
+                    self.assertFalse(logger._write_files())
+                    self.assertEqual(open(path, "rb").read(), raw)
+                    log.warn.assert_called_once()
+
+    def test_fetch_logger_creates_missing_file(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            mod = _load_module()
+            with mock.patch.object(mod, "OUT", td), mock.patch.object(mod, "LOG"):
+                path = os.path.join(td, "fetch-log.json")
+                logger = mod.RunLogger("daily")
+                self.assertTrue(logger._write_files())
+                self.assertEqual(json.load(open(path, encoding="utf-8"))["mode"], "daily")
+
+    def test_unexpected_daily_exception_records_failed_without_overwriting(self):
+        mod = _load_module()
+        fake_log = SimpleNamespace(stats={})
+        with mock.patch.object(mod, "MODE", "daily"), \
+             mock.patch.object(mod, "LOG", fake_log), \
+             mock.patch.object(mod, "_record_outcome") as record:
+            mod._record_unexpected_daily_failure(RuntimeError("unexpected"))
+            record.assert_called_once_with([], failed=True,
+                                            reason="未預期例外：unexpected")
+            fake_log.stats["outcome"] = "partial"
+            record.reset_mock()
+            mod._record_unexpected_daily_failure(RuntimeError("later"))
+            record.assert_not_called()
+
 class ValidIsoDateTests(unittest.TestCase):
     """Phase B1 驗收：_valid_iso_date 必須完整驗證日期字串，不得截斷接受。
 
@@ -2313,104 +2413,6 @@ class HolidayCalendarTests(unittest.TestCase):
 
 
 
-    def test_corrupt_state_check_is_due_and_never_rewrites(self):
-        import tempfile
-        from types import SimpleNamespace
-        with tempfile.TemporaryDirectory() as td:
-            mod, path = self._load_us(td)
-            raw = b'{broken json'
-            with open(path, "wb") as f:
-                f.write(raw)
-            rc = mod.cmd_check(SimpleNamespace(task="tw-stock-daily"))
-            self.assertEqual(rc, 0, "狀態損壞必須保守視為 due")
-            self.assertEqual(open(path, "rb").read(), raw, "check 不得修復或覆寫損壞原檔")
-
-    def test_corrupt_state_record_refuses_without_changing_bytes(self):
-        import tempfile
-        from types import SimpleNamespace
-        with tempfile.TemporaryDirectory() as td:
-            mod, path = self._load_us(td)
-            raw = b'{"update_state": BROKEN'
-            with open(path, "wb") as f:
-                f.write(raw)
-            with self.assertRaises(mod.StateFileError):
-                mod.cmd_record(SimpleNamespace(task="tw-stock-daily",
-                                               status="failed", failed_sources=""))
-            self.assertEqual(open(path, "rb").read(), raw)
-
-    def test_non_object_or_invalid_update_state_refused(self):
-        import tempfile
-        for raw in (b'[1, 2]', b'{"update_state": []}'):
-            with self.subTest(raw=raw), tempfile.TemporaryDirectory() as td:
-                mod, path = self._load_us(td)
-                with open(path, "wb") as f:
-                    f.write(raw)
-                with self.assertRaises(mod.StateFileError):
-                    mod._load_state()
-                self.assertEqual(open(path, "rb").read(), raw)
-
-    def test_missing_state_file_is_safe_first_run(self):
-        import tempfile
-        with tempfile.TemporaryDirectory() as td:
-            mod, path = self._load_us(td)
-            doc, state = mod._load_state()
-            self.assertEqual(doc, {"update_state": {}})
-            self.assertEqual(state, {})
-            self.assertFalse(os.path.exists(path), "唯讀載入不得為缺檔建立副作用")
-
-    def test_fetch_logger_preserves_valid_update_state_atomically(self):
-        import tempfile
-        with tempfile.TemporaryDirectory() as td:
-            mod = _load_module()
-            with mock.patch.object(mod, "OUT", td), mock.patch.object(mod, "LOG"):
-                path = os.path.join(td, "fetch-log.json")
-                old_state = {"tw-stock-daily": {"outcome": "partial", "attempts": 2}}
-                with open(path, "w", encoding="utf-8") as f:
-                    json.dump({"update_state": old_state, "legacy": "keep"}, f)
-                logger = mod.RunLogger("daily")
-                self.assertTrue(logger._write_files())
-                saved = json.load(open(path, encoding="utf-8"))
-                self.assertEqual(saved["update_state"], old_state)
-                self.assertEqual(saved["mode"], "daily")
-                self.assertFalse(os.path.exists(path + ".tmp"))
-
-    def test_fetch_logger_does_not_overwrite_corrupt_or_wrong_shape(self):
-        import tempfile
-        mod = _load_module()
-        for raw in (b'{broken json', b'[1, 2]', b'{"update_state": []}'):
-            with self.subTest(raw=raw), tempfile.TemporaryDirectory() as td:
-                with mock.patch.object(mod, "OUT", td), mock.patch.object(mod, "LOG") as log:
-                    path = os.path.join(td, "fetch-log.json")
-                    with open(path, "wb") as f:
-                        f.write(raw)
-                    logger = mod.RunLogger("daily")
-                    self.assertFalse(logger._write_files())
-                    self.assertEqual(open(path, "rb").read(), raw)
-                    log.warn.assert_called_once()
-
-    def test_fetch_logger_creates_missing_file(self):
-        import tempfile
-        with tempfile.TemporaryDirectory() as td:
-            mod = _load_module()
-            with mock.patch.object(mod, "OUT", td), mock.patch.object(mod, "LOG"):
-                path = os.path.join(td, "fetch-log.json")
-                logger = mod.RunLogger("daily")
-                self.assertTrue(logger._write_files())
-                self.assertEqual(json.load(open(path, encoding="utf-8"))["mode"], "daily")
-
-    def test_unexpected_daily_exception_records_failed_without_overwriting(self):
-        mod = _load_module()
-        fake_log = SimpleNamespace(stats={})
-        with mock.patch.object(mod, "MODE", "daily"), \
-             mock.patch.object(mod, "LOG", fake_log), \
-             mock.patch.object(mod, "_record_outcome") as record:
-            mod._record_unexpected_daily_failure(RuntimeError("unexpected"))
-            record.assert_called_once_with([], failed=True,
-                                            reason="未預期例外：unexpected")
-            fake_log.stats["outcome"] = "partial"
-            record.reset_mock()
-            mod._record_unexpected_daily_failure(RuntimeError("later"))
-            record.assert_not_called()
 
 if __name__ == "__main__":
     unittest.main()
