@@ -500,6 +500,7 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
         for sym in (snap_ids.get(day) or set()) & unknown_market:
             unknown_first_seen.setdefault(sym, day)
 
+    delisted_dates = delisted_dates or {}
     exp_stk, exp_etf = set(), set()
     stats = {"all": [], "stock": [], "etf": []}
     incomplete = []
@@ -514,7 +515,6 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
                              if day == snap_dates[-1] else set())
         exp_stk.difference_update(current_suspended)
         exp_etf.difference_update(current_suspended)
-        delisted_dates = delisted_dates or {}
         exp_unknown = {s for s, first in unknown_first_seen.items()
                        if first and day >= first and s not in current_suspended
                        and (not delisted_dates.get(s) or day < delisted_dates[s])}
@@ -622,7 +622,7 @@ def audit(mode="full", cutoff_override=None, now=None):
         coverage.append(_entry(
             "tw-snapshot-symbol-coverage", "TW", "快照標的完整率（逐日當時母體，322 日平均）",
             snap_dates[0], last_d, len(snap_dates), len(snap_dates), len(snap_dates), 0,
-            denom_source="listing-dates（TWSE 官方）＋etf-meta（官方）＋UNKNOWN_MARKET 近似",
+            denom_source="listing-dates（TWSE 官方）＋etf-meta（官方）＋退市登錄（TWSE/TPEx 官方）＋UNKNOWN_MARKET 近似",
             vstatus="PARTIALLY_VERIFIED",
             extra={"avg_symbol_coverage_pct": _avg(stats["all"]), "min_days_below_99": len(incomplete),
                    "incomplete_days": incomplete[-5:], "unknown_market_count": len(unknown_market)}))
