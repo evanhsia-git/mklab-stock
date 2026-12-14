@@ -580,8 +580,8 @@ def audit(mode="full", cutoff_override=None, now=None):
     stock_universe = {k for k, v in sym_meta.items() if v.get("security_type") != "etf"}
     etf_universe = {k for k, v in sym_meta.items() if v.get("security_type") == "etf"}
     twse_ld = {k: (v or {}).get("listing_date") for k, v in listing.items() if isinstance(v, dict)}
-    etf_ld = {e.get("sym"): e.get("listing_date")
-              for e in (_load("etf-meta.json") or {}).get("etfs", []) if e.get("listing_date")}
+    etf_ld = _etf_listing_dates(
+        _load("etf-meta.json") or {}, _load("etf-supplement.json") or {})
     snap_ids = {}
     snap_close = {}  # P0-2（Phase 8B）：K 緿缺日的官方成交證據（快照 close 非 null＝當日有成交）
     for p in snaps:
