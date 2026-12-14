@@ -185,7 +185,7 @@ def keep_record(code):
 def load_etf_reference():
     """官方 ETF 清單（etf-meta.json + etf-supplement.json）：ETF 判定的唯一依據，不用名稱關鍵字。"""
     ref = set()
-    for fn in ("etf-meta.json", "etf-supplement.json"):
+    for fn in ("etf-meta.json", "etf-supplement.json", "reference/etf-classification-overrides.json"):
         fp = os.path.join(OUT, fn)
         if os.path.exists(fp):
             try:

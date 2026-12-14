@@ -1,4 +1,5 @@
 """Regression tests for the narrowly scoped U-suffix futures ETF pipeline."""
+import json
 import os
 import sys
 import unittest
@@ -8,6 +9,7 @@ DATA_DIR = os.path.join(ROOT, "skills", "data")
 sys.path.insert(0, DATA_DIR)
 import scope_rules  # noqa: E402
 import backfill_history  # noqa: E402
+import fetch_data  # noqa: E402
 
 
 class FuturesEtfScopeTests(unittest.TestCase):
@@ -41,6 +43,24 @@ class FuturesEtfScopeTests(unittest.TestCase):
         self.assertEqual(scope_rules.classify_security("0050", official), "etf")
         self.assertEqual(scope_rules.classify_security("2330", official), "stock")
         self.assertEqual(scope_rules.classify_security("00631L", official), "unverified")
+
+    def test_newly_listed_active_etfs_use_temporary_official_classification_override(self):
+        path = os.path.join(ROOT, "data", "reference", "etf-classification-overrides.json")
+        with open(path, encoding="utf-8") as f:
+            override = json.load(f)
+        rows = {row.get("sym"): row for row in override.get("etfs", [])}
+        etf_ref = fetch_data.load_etf_reference()
+        for sym, name in (
+            ("00423A", "主動聯博全球高息"),
+            ("00425A", "主動聯博未來龍頭"),
+        ):
+            with self.subTest(sym=sym):
+                self.assertIn(sym, rows)
+                self.assertEqual(rows[sym].get("name"), name)
+                self.assertEqual(rows[sym].get("market"), "TWSE")
+                self.assertEqual(rows[sym].get("listing_date"), "2026-12-10")
+                self.assertIn(sym, etf_ref)
+                self.assertEqual(scope_rules.classify_security(sym, etf_ref), "etf")
 
     def test_backfill_universe_includes_six_even_when_stocks_snapshot_omits_them(self):
         supplement = {"etfs": [

@@ -436,24 +436,53 @@ def _entry(dataset, market, scope, start, end, expected, actual, valid, missing,
     return e
 
 
-def _etf_market_maturity(stocks, etf_listing, today=None, latest_closes=None):
-    """依共用成熟度契約分類 ETF；缺乏官方行情證據者列 NEEDS_REVIEW，不製造資料錯誤。
+def _etf_market_maturity(stocks, etf_listing, today=None, latest_closes=None, etf_symbols=None):
+    """依共用成熟度契約分類 ETF；override 中尚未進入 stocks.json 的標的亦納入。
 
-    listing_date 優先使用 stocks.json；缺值時回退官方 etf-meta.json。
+    listing_date 優先使用 stocks.json；缺值時回退官方 etf-meta／supplement／override。
     latest_closes 取自最近一份已保存的官方市場快照，僅用於 DATA_FETCH_ERROR 證據。
     """
     latest_closes = latest_closes or {}
+    stock_by_sym = {s.get("sym"): s for s in stocks if s.get("sym")}
+    symbols = ({s.get("sym") for s in stocks if s.get("security_type") == "etf"}
+               | set(etf_symbols or ()))
     states = {}
-    for stock in stocks:
-        if stock.get("security_type") != "etf":
-            continue
-        sym = stock.get("sym")
+    for sym in sorted(symbols):
+        stock = stock_by_sym.get(sym) or {}
         listing_date = stock.get("listing_date") or etf_listing.get(sym)
         states[sym] = classify_new_listing_market_data(
             listing_date, stock.get("price"), stock.get("price_asof"), today,
             source_close=latest_closes.get(sym),
             trading_status=stock.get("trading_status"))
     return states
+
+
+def _etf_listing_dates(etf_meta_doc, supplement_doc=None, override_doc=None):
+    """合併 ETF 主清單、既有補充來源及暫時分類 override 的上市日；主資料優先。"""
+    out = {}
+    for row in (etf_meta_doc or {}).get("etfs", []):
+        if isinstance(row, dict) and row.get("sym") and row.get("listing_date"):
+            out[row["sym"]] = row["listing_date"]
+    for doc in (supplement_doc or {}, override_doc or {}):
+        for row in doc.get("etfs", []):
+            if (isinstance(row, dict) and row.get("sym") and row.get("listing_date")
+                    and row["sym"] not in out):
+                out[row["sym"]] = row["listing_date"]
+    return out
+
+
+def _etf_universe_symbols(stocks, etf_listing):
+    """ETF 母體＝stocks.json 已分類 ETF＋官方上市日登錄（含暫時分類 override）。"""
+    current = {s.get("sym") for s in stocks
+               if s.get("sym") and s.get("security_type") == "etf"}
+    return current | set(etf_listing or {})
+
+
+def _stock_universe_symbols(stocks, etf_symbols):
+    """個股母體排除已由官方 ETF 上市日／override 識別的標的。"""
+    etfs = set(etf_symbols or ())
+    return {s.get("sym") for s in stocks
+            if s.get("sym") and s.get("security_type") != "etf" and s.get("sym") not in etfs}
 
 
 def _etf_fee_symbols(fee_doc):
@@ -563,12 +592,17 @@ def audit(mode="full", cutoff_override=None, now=None):
     # 其餘（上櫃等）＝UNKNOWN_MARKET（官方日不可得 → 以快照全集近似，分母 PARTIALLY_VERIFIED）。
     # 歷史下市/停牌母體無法完整重建 → 覆蓋率最高標 PARTIALLY_VERIFIED，不得標 VERIFIED。
     stocks = (_load("stocks.json") or {}).get("stocks", [])  # 1b 先行使用（K 線段亦複用）
-    sym_meta = {s.get("sym"): s for s in stocks}
-    stock_universe = {k for k, v in sym_meta.items() if v.get("security_type") != "etf"}
-    etf_universe = {k for k, v in sym_meta.items() if v.get("security_type") == "etf"}
+    sym_meta = {s.get("sym"): s for s in stocks if s.get("sym")}
     twse_ld = {k: (v or {}).get("listing_date") for k, v in listing.items() if isinstance(v, dict)}
-    etf_ld = {e.get("sym"): e.get("listing_date")
-              for e in (_load("etf-meta.json") or {}).get("etfs", []) if e.get("listing_date")}
+    etf_ld = _etf_listing_dates(
+        _load("etf-meta.json") or {}, _load("etf-supplement.json") or {},
+        _load("reference/etf-classification-overrides.json") or {})
+    etf_universe = _etf_universe_symbols(stocks, etf_ld)
+    stock_universe = _stock_universe_symbols(stocks, etf_universe)
+    # 只正規化本次 audit 的記憶體副本；不改寫 stocks.json。
+    for _sym in etf_universe:
+        if _sym in sym_meta and sym_meta[_sym].get("security_type") != "etf":
+            sym_meta[_sym] = {**sym_meta[_sym], "security_type": "etf", "is_etf": True}
     snap_ids = {}
     snap_close = {}  # P0-2（Phase 8B）：K 緿缺日的官方成交證據（快照 close 非 null＝當日有成交）
     for p in snaps:
@@ -578,7 +612,7 @@ def audit(mode="full", cutoff_override=None, now=None):
         snap_ids[d_iso] = {r.get("stock_id") for r in rows}
         snap_close[d_iso] = {r.get("stock_id"): r.get("close") for r in rows}
     universe_seen = set().union(*snap_ids.values()) if snap_ids else set()
-    unknown_market = universe_seen - set(twse_ld) - set(etf_ld)
+    unknown_market = universe_seen - set(twse_ld) - etf_universe
     # 個股與 ETF 使用獨立分母；UNKNOWN_MARKET 只從首次在快照出現日起納入。
     stats, incomplete, exp_stk, exp_etf, unknown_first_seen = _snapshot_symbol_coverage(
         snap_dates, snap_ids, twse_ld, etf_ld, stock_universe, etf_universe, unknown_market, sym_meta)
@@ -666,7 +700,9 @@ def audit(mode="full", cutoff_override=None, now=None):
 
     # ── 2. 台股 K 線（四類缺口；上市日＝官方 listing-dates 或 etf-meta；無者 UNKNOWN）──
     etf_meta = _load("etf-meta.json") or {}
-    etf_listing = {e.get("sym"): e.get("listing_date") for e in etf_meta.get("etfs", []) if e.get("listing_date")}
+    etf_supplement = _load("etf-supplement.json") or {}
+    etf_classification = _load("reference/etf-classification-overrides.json") or {}
+    etf_listing = _etf_listing_dates(etf_meta, etf_supplement, etf_classification)
     stocks_doc = _load("stocks.json") or {}
     stocks = stocks_doc.get("stocks", [])
     suspended = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
@@ -801,7 +837,9 @@ def audit(mode="full", cutoff_override=None, now=None):
                      "candidates": stale})
 
     # ── 3. 台股欄位完整率（個股分母）──
-    stk = [s for s in stocks if s.get("security_type") != "etf"]
+    etf_set = _etf_universe_symbols(stocks, etf_listing)
+    stk_syms = _stock_universe_symbols(stocks, etf_set)
+    stk = [s for s in stocks if s.get("sym") in stk_syms]
     n_stk = len(stk)
     for col, scope in (("price", "全檔"), ("market_cap", "全檔"), ("pe", "個股"), ("pb", "個股"),
                        ("roe", "個股"), ("div", "個股")):
@@ -815,7 +853,7 @@ def audit(mode="full", cutoff_override=None, now=None):
                                vstatus="VERIFIED"))
 
     # ── 4. 台股 ETF 資料集集合 ──
-    etf_set = {s.get("sym") for s in stocks if s.get("security_type") == "etf"}
+    # etf_set 已含官方上市日來源與暫時分類 override，與個股母體使用同一分類口徑。
     H = (_load("etf-holdings.json") or {}).get("holdings", {})
     nav = (_load("etf-nav.json") or {}).get("navs", {})
     # 費率資料集存在性以已定案的 SSOT 為準；MoneyDJ CSV 僅供歷史比對，不可作為正式母體。
@@ -826,7 +864,8 @@ def audit(mode="full", cutoff_override=None, now=None):
     audit_today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
     latest_closes = snap_close.get(snap_dates[-1], {}) if snap_dates else {}
     market_maturity = _etf_market_maturity(
-        stocks, etf_listing, today=audit_today, latest_closes=latest_closes)
+        stocks, etf_listing, today=audit_today, latest_closes=latest_closes,
+        etf_symbols=etf_set)
     deferred_market = {s for s, state in market_maturity.items()
                        if state in ("PRE_LISTING", "NEW_LISTED_NO_PRICE")}
     review_market = {s for s, state in market_maturity.items() if state == "NEEDS_REVIEW"}
@@ -925,7 +964,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     fund = _load("official-fundamentals.json") or {}
     fin = set((fund.get("financial") or {}).keys())
     div = set((fund.get("dividend") or {}).keys())
-    stk_syms = {s.get("sym") for s in stocks if s.get("security_type") != "etf"}
+    stk_syms = _stock_universe_symbols(stocks, etf_set)
     coverage.append(_entry("tw-official-fundamentals:financial", "TW", "官方財報（2026Q3，MOPS 彙總表）",
                            None, (fund.get("meta") or {}).get("financial_period"),
                            len(stk_syms), len(fin), len(stk_syms & fin), len(stk_syms - fin),
