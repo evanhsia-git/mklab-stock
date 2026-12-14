@@ -461,10 +461,13 @@ class TaipeiClockAndResumeTests(unittest.TestCase):
         self.assertIn("落後 1 天", lines[0])
         self.assertFalse(stale, "1 日落後未超過既有 5 日曆日 DATA_ERROR 門檻")
 
-    def test_k3_workday_gap_uses_taipei_date_by_default(self):
-        with mock.patch.object(g, "taipei_today", return_value=dt.date(2026, 12, 8)):
+    def test_k3_workday_gap_uses_completed_session_date_by_default(self):
+        # 00:30 台北時間仍屬盤前；當日交易尚未完成，12/07 不應被算成落後 1 個工作日。
+        with mock.patch.object(g, "taipei_now",
+                               return_value=dt.datetime(2026, 12, 8, 0, 30,
+                                                        tzinfo=g.TAIPEI_TZ)):
             self.assertEqual(g.workday_gap("2026-12-07",
-                                           holidays_by_year={2026: FULL_2026}), 1)
+                                           holidays_by_year={2026: FULL_2026}), 0)
 
     def _resume_doc(self):
         stock = {
