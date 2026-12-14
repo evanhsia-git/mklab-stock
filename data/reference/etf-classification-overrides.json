@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "note": "僅作為官方已上市、但尚未進入 etf-meta.json 一般 ETF 篩選器清單的暫時分類登錄。只供行情管線判定 security_type=etf 與稽核取得上市日；不併入 etf-meta／TW ETF B2 母體，不代表已取得完整規模、受益人數、持股或費率資料。官方主清單收錄後應移除對應 override。",
+  "etfs": [
+    {
+      "sym": "00423A",
+      "name": "主動聯博全球高息",
+      "market": "TWSE",
+      "listing_date": "2026-12-10",
+      "issuer": "聯博證券投資信託股份有限公司",
+      "product_type": "active_equity_etf",
+      "source": "TWSE ETF e添富官方商品公告",
+      "source_url": "https://www.twse.com.tw/zh/ETFortune/newsDetail/8a8216d6a19afd9c01a254bd95360747"
+    },
+    {
+      "sym": "00425A",
+      "name": "主動聯博未來龍頭",
+      "market": "TWSE",
+      "listing_date": "2026-12-10",
+      "issuer": "聯博證券投資信託股份有限公司",
+      "product_type": "active_equity_etf",
+      "source": "TWSE ETF e添富官方商品公告",
+      "source_url": "https://www.twse.com.tw/zh/ETFortune/newsDetail/8a8216d6a19afd9c01a254bc88860746"
+    }
+  ]
+}

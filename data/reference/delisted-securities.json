@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-14",
+  "note": "官方退市／終止櫃檯買賣日期登錄。delisting_date 為正式退場生效日；自該日起不再納入 UNKNOWN_MARKET 快照期待母體。僅登錄具官方公告證據的代號，不依連續缺席自行推定退市。",
+  "securities": {
+    "00793B": {
+      "market": "TPEx",
+      "name": "群益AAA-A醫療債",
+      "delisting_date": "2026-09-18",
+      "source_url": "https://www.tpex.org.tw/storage/eb_data/11508/11500053401.html",
+      "source_note": "櫃買中心公告：終止櫃檯買賣日期 2026-09-18；最後交易日 2026-09-17。"
+    },
+    "00847B": {
+      "market": "TPEx",
+      "name": "中信美國市政債",
+      "delisting_date": "2026-10-05",
+      "source_url": "https://www.tpex.org.tw/storage/eb_data/11508/11500053691.html",
+      "source_note": "櫃買中心公告：終止櫃檯買賣日期 2026-10-05；最後交易日 2026-10-02。"
+    },
+    "2867": {
+      "market": "TWSE",
+      "name": "三商壽",
+      "delisting_date": "2026-09-01",
+      "source_url": "https://www.twse.com.tw/rwd/en/company/suspendListing?response=html",
+      "source_note": "證交所官方終止上市公司清單列示 2026-09-01。"
+    },
+    "6806": {
+      "market": "TWSE",
+      "name": "森崴能源",
+      "delisting_date": "2026-06-23",
+      "source_url": "https://www.twse.com.tw/rwd/en/company/suspendListing?response=html",
+      "source_note": "證交所官方終止上市公司清單列示 2026-06-23。"
+    }
+  }
+}
