@@ -212,7 +212,8 @@ wf = _rtext('.github/workflows/daily-update.yml')
 jobs_if = [x for x in re.findall(r"if: (.*)", wf) if 'github.event.schedule' in x]
 check("P1-2 手動執行條件涵蓋 workflow_dispatch", all("workflow_dispatch" in x for x in jobs_if), f"{len(jobs_if)} 個含 schedule 條件的 job")
 check("Digest P1：tw-stock 等待 global-market 完成，且只允許明確獨立模式略過",
-      "needs: [global-market]" in wf and "needs.global-market.result == 'success'" in wf
+      re.search(r"needs:\s*\[[^]]*\bglobal-market\b[^]]*\]", wf) is not None
+      and "needs.global-market.result == 'success'" in wf
       and "inputs.group != 'all'" in wf and "30 10 * * 6,0" in wf,
       "tw-stock/global-market 依賴或獨立模式例外不完整")
 check("Digest P1：Digest 重建後才啟用來源 provenance QA",

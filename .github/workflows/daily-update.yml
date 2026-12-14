@@ -2,7 +2,7 @@ name: daily-update
 
 # 2026-11-26 五組整合（Phase 5 最終版，詳見 WORKFLOW_CONSOLIDATION_ANALYSIS.md）：
 #   10 個資料 job → 5 個（tw-stock／tw-etf／us-stock／us-etf／global-market）＋ retry-or-report。
-#   10 條 cron → 4 條（美股早班／台股晚班／週末班／每日補跑班）。
+#   10 條 cron → 5 條（美股早班／台股晚班／週末班／每日補跑班／工作日最終補跑）。
 #   腳本沿用現有；新增 scripts/update_state.py（狀態紀錄＋到期判斷＋投信持股半月制）。
 #
 # Phase 5 修正（Ivan 最終驗收規範）：
@@ -33,7 +33,7 @@ on:
     - cron: "30 9 * * 1-5"    # 台股晚班：台北一~五 17:30（tw-stock、tw-etf、global-market 指數；週一含 ETF QA）
     - cron: "30 10 * * 6,0"   # 週末班：台北週六 18:30（tw-stock ROE）／週日 18:30（tw-etf Meta）
     - cron: "0 13 * * *"      # 每日 21:00 到期補跑班：只跑「資料日期落後最近交易日／本期未完成／上次失敗」的子任務
-    - cron: "0 15 * * 1-5"      # 工作日 23:00 最終補跑：避開 21:00 漏跑，收盤後再驗一次資料日期
+    - cron: "0 15 * * 0-4"      # 台北週一～五 23:00 最終補跑（UTC 週日～四），避開 21:00 漏跑後再驗一次資料日期
   workflow_dispatch:
     inputs:
       group:
@@ -64,20 +64,73 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # schedule 事件只攜帶 cron 字串、不提供原定觸發時間；GitHub 延遲的舊排程可能在數小時後才建立 Run。
+  # 此 guard 以台北實際時間＋星期驗證時段；超出寬限窗即整個 schedule run 安全跳過，避免舊班次跨日補執行。
+  schedule-guard:
+    runs-on: ubuntu-latest
+    outputs:
+      allowed: ${{ steps.guard.outputs.allowed }}
+    steps:
+      - name: 驗證排程實際時段（Asia/Taipei）
+        id: guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule || '' }}
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import os
+
+          event = os.environ.get("EVENT_NAME", "")
+          schedule = os.environ.get("SCHEDULE", "")
+          allowed = False
+          reason = "unsupported event"
+
+          if event == "workflow_dispatch":
+              allowed = True
+              reason = "manual dispatch bypass"
+          elif event == "schedule":
+              # (允許的台北星期 ISO 1=週一..7=週日, 起始分鐘, 結束分鐘；結束不含)
+              windows = {
+                  "30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 8 * 60),       # 週二～六 06:30，寬限 90 分
+                  "30 9 * * 1-5":  ({1, 2, 3, 4, 5}, 17 * 60 + 30, 19 * 60),    # 週一～五 17:30，寬限 90 分
+                  "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 20 * 60),             # 週六、日 18:30，寬限 90 分
+                  "0 13 * * *":   ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60 + 15), # 每日 21:00，寬限 75 分
+                  "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
+              }
+              spec = windows.get(schedule)
+              now = datetime.now(ZoneInfo("Asia/Taipei"))
+              minute = now.hour * 60 + now.minute
+              if spec:
+                  days, start, end = spec
+                  allowed = now.isoweekday() in days and start <= minute < end
+                  reason = (f"now={now:%Y-%m-%d %H:%M:%S %Z}, "
+                            f"dow={now.isoweekday()}, schedule={schedule}, "
+                            f"window={start:04d}-{end:04d}")
+              else:
+                  reason = f"unknown schedule={schedule!r}"
+          print(f"[schedule-guard] allowed={str(allowed).lower()} reason={reason}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"allowed={'true' if allowed else 'false'}\n")
+          if not allowed:
+              print("::notice::排程不在允許的台北時段，安全跳過；不執行資料更新與自動重試。")
+          PY
+
   # ════════════════════════════════════════════════════════════
-  # tw-stock：tw-stock-daily（17:30 班）／tw-stock-roe（週六）／tw-stock-fundamentals（月 20 日起）
+  # tw-stock：tw-stock-daily（17:30 主班、21:00／23:00 補跑）／tw-stock-roe（週六）／tw-stock-fundamentals（月 20 日起）
   # ════════════════════════════════════════════════════════════
   tw-stock:
     concurrency:
       group: mklab-git-push
       queue: max
       cancel-in-progress: false
-    needs: [global-market]
+    needs: [schedule-guard, global-market]
     if: >-
       always() &&
       (
         (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-stock' || inputs.group == 'tw-stock-daily-only'))
-        || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 22 * * 1-5'))
+        || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4'))
       ) &&
       (
         needs.global-market.result == 'success'
@@ -136,13 +189,7 @@ jobs:
             add tw-stock-daily
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
             [[ "$DOW" == "6" ]] && add tw-stock-roe
-          elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
-            # 跨市場自癒（2026-12-02 事故）：台股晚班抓不到（TWSE 當日資料延遲提供）＋
-            # 21:00 自癒班遭 GitHub schedule 靜默時，台股缺口要等次日 17:30 才補（空窗 24h）。
-            # 美股班（台北 06:30）due-gate 補檢台股：資料落後才補抓（休市日不誤觸），
-            # 把台股缺口最遲補齊時間從次日 17:30 提前到 06:30。QA 照跑、stale 防護照舊。
-            ckd tw-stock-daily; ckd tw-stock-roe; ckd tw-stock-fundamentals
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
             ckd tw-stock-daily; ckd tw-stock-roe; ckd tw-stock-fundamentals
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             add tw-stock-daily; add tw-stock-roe; add tw-stock-fundamentals
@@ -290,13 +337,14 @@ jobs:
   # tw-etf：tw-etf-nav（每日）／tw-etf-holdings（半月制）／tw-etf-meta（週日）／tw-etf-qa（週一）
   # ════════════════════════════════════════════════════════════
   tw-etf:
+    needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
       queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-etf'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 22 * * 1-5'))
+      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4' || github.event.schedule == '30 22 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -344,7 +392,7 @@ jobs:
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             # 跨市場自癒（2026-12-02 事故）：同 tw-stock——美股班補檢台股 ETF 每日淨值。
             ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
             ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             add tw-etf-nav; add tw-etf-holdings; add tw-etf-meta; add tw-etf-qa
@@ -423,13 +471,14 @@ jobs:
   # 推送白名單含 data/fetch-log.json（狀態隨 push 進 main，跨 run 共享）
   # ════════════════════════════════════════════════════════════
   us-stock:
+    needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
       queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-stock'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
+      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -468,7 +517,7 @@ jobs:
           }
           if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-stock-daily"
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
             ckd us-stock-daily
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             DUE="us-stock-daily"
@@ -541,13 +590,14 @@ jobs:
   # 推送白名單含 data/fetch-log.json 與 data/index-holdings/
   # ════════════════════════════════════════════════════════════
   us-etf:
+    needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
       queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-etf'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
+      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -587,7 +637,7 @@ jobs:
           if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-etf-daily"
             ckd us-etf-holdings
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
             ckd us-etf-daily; ckd us-etf-holdings
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             DUE="us-etf-daily us-etf-holdings"
@@ -636,13 +686,14 @@ jobs:
   # 推送白名單：data/（含 fetch-log.json 與 indices.json/twii-long.json）＋歷史月檔
   # ════════════════════════════════════════════════════════════
   global-market:
+    needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
       queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'global-market'))
-      || (github.event_name == 'schedule' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
+      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -683,7 +734,7 @@ jobs:
             DUE="global-indices"
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="global-history"
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
             ckd global-indices; ckd global-history
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             DUE="global-indices global-history"
@@ -733,8 +784,8 @@ jobs:
   # 資料類失敗（QA 擋下）重試後仍會被同一關卡擋下、同樣只重試一次，行為安全。
   # 業務結果告警由 telegram-notify 監聽器負責（本 job 不重複通知）。
   retry-or-report:
-    needs: [tw-stock, tw-etf, us-stock, us-etf, global-market]
-    if: always()
+    needs: [schedule-guard, tw-stock, tw-etf, us-stock, us-etf, global-market]
+    if: always() && needs.schedule-guard.outputs.allowed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

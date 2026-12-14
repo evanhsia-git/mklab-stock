@@ -1121,7 +1121,10 @@ class UpdateStateOutcomeTests(unittest.TestCase):
         self.assertLess(ic, id_)
         self.assertIn('doc.pop(k, None)', wf[ic:id_])
         # 實際執行 workflow 內嵌清除腳本驗證保留行為
-        body = wf.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        marker = wf.index("清除 fetch-log 舊 outcome 證據")
+        heredoc = "python3 - <<'PY'\n"
+        start = wf.index(heredoc, marker) + len(heredoc)
+        body = wf[start:].split("\n          PY", 1)[0]
         body = "\n".join(line[10:] if line.startswith(" " * 10) else line
                          for line in body.splitlines())
         with tempfile.TemporaryDirectory() as td:
@@ -1155,7 +1158,10 @@ class UpdateStateOutcomeTests(unittest.TestCase):
         wf_path = os.path.normpath(os.path.join(
             _MI_HERE, "..", ".github/workflows/daily-update.yml"))
         wf = open(wf_path, encoding="utf-8").read()
-        body = wf.split("python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+        marker = wf.index("清除 fetch-log 舊 outcome 證據")
+        heredoc = "python3 - <<'PY'\n"
+        start = wf.index(heredoc, marker) + len(heredoc)
+        body = wf[start:].split("\n          PY", 1)[0]
         body = "\n".join(line[10:] if line.startswith(" " * 10) else line
                          for line in body.splitlines())
 
