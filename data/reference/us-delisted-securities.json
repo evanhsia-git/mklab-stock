@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "market": "US",
+  "note": "只登錄有 SEC 官方文件證明已自交易所下市的美股代號。用途：排除現行個股候選池、SEC EDGAR 審計分母與抓取任務；不刪除任何既有歷史 K 線或歷史紀錄。",
+  "securities": {
+    "EA": {
+      "name": "Electronic Arts Inc.",
+      "cik": "0000712515",
+      "status": "delisted",
+      "delisting_date": "2026-08-04",
+      "filing_form": "25-NSE",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/712515/000135445726000757/0001354457-26-000757-index.html",
+      "source_note": "SEC EDGAR Form 25-NSE filing index identifies Electronic Arts Inc. (CIK 0000712515), filing/effectiveness date 2026-08-04."
+    },
+    "KVUE": {
+      "name": "Kenvue Inc.",
+      "cik": "0001944048",
+      "status": "delisted",
+      "delisting_date": "2026-11-12",
+      "filing_form": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1944048/000110465926122777/tm2628620d5_8k.htm",
+      "source_note": "SEC Form 8-K dated 2026-11-04 states NYSE filed Form 25-NSE on 2026-11-02 and the KVUE common stock delisting date is 2026-11-12."
+    },
+    "WBD": {
+      "name": "Warner Bros. Discovery, Inc.",
+      "cik": "0001437107",
+      "status": "delisted",
+      "delisting_date": "2026-10-06",
+      "filing_form": "25",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1437107/000119312526415091/0001193125-26-415091-index.htm",
+      "source_note": "SEC EDGAR Form 25 filing index identifies Warner Bros. Discovery, Inc. (CIK 0001437107), filing/effectiveness date 2026-10-06."
+    }
+  }
+}
