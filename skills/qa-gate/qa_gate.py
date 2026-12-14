@@ -1293,6 +1293,9 @@ def _sec_json_schema(stocks_path, ind_path, rows):
     # Phase 3B：US SEC EDGAR 財報資料契約；正式資料或 Schema 缺失／異常一律 ERROR。
     _sec_us_edgar_schema()
 
+    # Phase 3C：US-stocks 個股行情資料契約；正式資料或 Schema 缺失／異常一律 ERROR。
+    _sec_us_stocks_schema()
+
 
 _PIOTROSKI_DETAIL_KEYS = (
     "ROA>0", "CFO>0", "ΔROA>0", "CFO>NI", "Δ槓桿降",
@@ -1389,6 +1392,50 @@ def _sec_us_edgar_schema(dataset_path=None, schema_path=None):
         c.error(f"讀取失敗: {e}", "確認正式資料檔存在且為有效 JSON", dataset_path)
     add(c)
 
+
+
+def _us_stocks_semantic_errors(doc):
+    """US-stocks 跨欄位契約：meta.count 必須對齊 stocks，symbol 不得重複。"""
+    errors = []
+    meta = doc.get("meta") if isinstance(doc, dict) else None
+    rows = doc.get("stocks") if isinstance(doc, dict) else None
+    if isinstance(meta, dict) and isinstance(rows, list):
+        if type(meta.get("count")) is int and meta["count"] != len(rows):
+            errors.append(
+                f"meta.count={meta['count']}，但 stocks 實際筆數為 {len(rows)}"
+            )
+    symbols = [
+        row.get("sym") for row in rows or []
+        if isinstance(row, dict) and isinstance(row.get("sym"), str)
+    ]
+    duplicates = sorted(sym for sym, count in Counter(symbols).items() if count > 1)
+    if duplicates:
+        errors.append(f"symbol 重複 {len(duplicates)} 個: {duplicates[:10]}")
+    return errors
+
+
+def _sec_us_stocks_schema(dataset_path=None, schema_path=None):
+    """US-stocks 個股資料 Schema；可注入測試路徑，正式掃描固定使用 data/us。"""
+    dataset_path = dataset_path or os.path.join(ROOT, "data", "us", "us-stocks.json")
+    schema_path = schema_path or os.path.join(ROOT, "data", "schema", "us-stocks.schema.json")
+    c = Check("JSON", "us-stocks.json Schema")
+    try:
+        doc = _read_json(dataset_path)
+        errs = _validate_json_schema(doc, schema_path)
+        if not errs:
+            errs.extend(_us_stocks_semantic_errors(doc))
+        if errs:
+            c.error(
+                f"契約違反 {len(errs)} 項: " + "; ".join(errs[:10]),
+                "修正 US-stocks 資料結構/型別；保留合法缺值，不得補造財務數值",
+                dataset_path,
+            )
+        else:
+            count = len(doc.get("stocks", [])) if isinstance(doc, dict) else 0
+            c.ok(f"{count} 檔資料，Schema 與 symbol/count 語意檢查 0 違反")
+    except Exception as e:
+        c.error(f"讀取失敗: {e}", "確認正式資料檔與 Schema 存在且可讀", dataset_path)
+    add(c)
 
 def _load_sources():
     """一次讀取所有 HTML／CSS／JS 原文（後續各檢查共用，不重複 IO）。"""

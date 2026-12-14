@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "us-stocks.schema.json",
+  "title": "US-stocks 個股行情與估值資料",
+  "type": "object",
+  "required": [
+    "meta",
+    "stocks"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "as_of",
+        "source",
+        "count"
+      ],
+      "properties": {
+        "as_of": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        },
+        "candidate_pool_size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "returns_as_of": {
+          "type": "string",
+          "minLength": 1
+        },
+        "returns_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "returns_failed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "sym",
+          "name"
+        ],
+        "properties": {
+          "sym": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "price": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "chg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pe": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pb": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "roe": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "eps": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "div": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "market_cap": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sector": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "industry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exchange": {
+            "type": "string",
+            "minLength": 1
+          },
+          "52w_high": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "52w_low": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fcf_musd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cash_musd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "debt_musd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "shares_mln": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fcf_source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cash_source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "debt_source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shares_source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shares_is_estimated": {
+            "type": "boolean"
+          },
+          "chg_1m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "chg_ytd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "chg_1y": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
