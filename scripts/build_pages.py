@@ -23,7 +23,7 @@ KEY_BYTES = 32
 
 
 
-def _parse_audit_date(value: object, *, date_only: bool = False) -> datetime:
+def _parse_audit_date(value: object) -> datetime:
     """Parse an ISO audit date/timestamp as Taipei-aware datetime."""
     if not isinstance(value, str) or not value.strip():
         raise ValueError("missing audit date")
@@ -110,7 +110,7 @@ def write_audit_status(output_dir: Path) -> dict:
     status = build_audit_status(ROOT / "data")
     target = output_dir / "data" / "build-audit-status.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    target.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return status
 
 def main() -> None:
