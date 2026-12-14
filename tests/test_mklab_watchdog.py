@@ -2245,14 +2245,24 @@ class FreshnessTimeBoundaryTests(unittest.TestCase):
                                        now=self.after_close), 4)
 
     def test_analyse_uses_completed_session_cutoff_by_default(self):
-        doc = base_doc(as_of="2026-12-08")
         src = healthy_src()
-        _, _, _, _, stale_pre = g.analyse(doc, src, now=self.pre_market,
+        # as_of 12/08：盤前只有 2 個已完成工作日，收盤後才到 check 的 3 日門檻。
+        doc_three = base_doc(as_of="2026-12-08")
+        _, _, _, _, stale_pre = g.analyse(doc_three, src, now=self.pre_market,
                                            holidays_by_year=self.holidays)
-        _, _, _, _, stale_post = g.analyse(doc, src, now=self.after_close,
+        _, _, _, _, stale_post = g.analyse(doc_three, src, now=self.after_close,
                                             holidays_by_year=self.holidays)
         self.assertFalse(stale_pre)
         self.assertFalse(stale_post)  # analyse 的既有語義為 >3；check 模式門檻另為 >=3
+
+        # as_of 12/07：盤前 3 日不超過 analyse 的 >3 門檻，收盤後 4 日才 stale。
+        doc_four = base_doc(as_of="2026-12-07")
+        _, _, _, _, stale_pre_four = g.analyse(doc_four, src, now=self.pre_market,
+                                                holidays_by_year=self.holidays)
+        _, _, _, _, stale_post_four = g.analyse(doc_four, src, now=self.after_close,
+                                                 holidays_by_year=self.holidays)
+        self.assertFalse(stale_pre_four)
+        self.assertTrue(stale_post_four)
 
 
 class HolidayCalendarTests(unittest.TestCase):
