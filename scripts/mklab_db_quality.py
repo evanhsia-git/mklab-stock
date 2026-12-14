@@ -13,7 +13,7 @@ Exit Code：0=無確定錯誤（PASS/WARNING/UNVERIFIED）；1=確認存在資�
   4. 根節點結構符合預期
   5. meta.count 核對（缺漏/非數字/不一致 → ERROR；已知口徑未同步 → WARNING+UNVERIFIED）
   6. 代碼重複（stocks.json/etf-meta 陣列）
-  7. 大檔（>15MB）低記憶體模式：僅驗 JSON 邊界（head/tail），全量解析標 UNVERIFIED
+  7. 大檔（>64,000,000 bytes）低記憶體模式：僅對 EXPECTED 清單中的單檔驗 JSON 邊界（head/tail），全量解析標 UNVERIFIED；不遞迴涵蓋 prices/kline 子目錄
 
 已知差異（P2-2 調查，不改資料）：
   - etf-holdings.json meta.count=363 vs 實際 365：HEAD~3 即如此（歷史一致），有 items 檔數=365
@@ -772,7 +772,7 @@ def check_schemas(doc_cache):
     msgs["SKIPPED"].append(
         "tw-etf-fees.json: NO_SCHEMA——尚無專屬契約（原誤配 tw-etf-b.schema.json 已移除，"
         "另案評估建立 fees schema；費率把關現由 test_etf_meta_2026_11_15.py（PR-4 併入） 承擔）")
-    msgs["SKIPPED"].append("prices/kline 大檔：Schema 驗證跳過（>15MB 邊界模式；結構檢查由 price.schema 於 ETL 端執行）")
+    msgs["SKIPPED"].append(\n        "prices/kline 子目錄：本巡檢 check_schemas 不遞迴讀取；年度 prices 由 QA Gate _sec_prices_quality 全量讀取並套用 price.schema + OHLC 檢查；"\n        "個股 kline 未由 price.schema 全量驗證。64,000,000-byte 邊界模式僅適用 EXPECTED 清單中的 check_file 單檔，非 prices/kline 驗證結果。"\n    )
     return msgs
 
 
