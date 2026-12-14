@@ -456,6 +456,19 @@ def _etf_market_maturity(stocks, etf_listing, today=None, latest_closes=None):
     return states
 
 
+def _etf_listing_dates(etf_meta_doc, supplement_doc=None):
+    """合併官方 ETF 篩選器與補充登錄的上市日；主資料優先，補充登錄只填缺值。"""
+    out = {}
+    for row in (etf_meta_doc or {}).get("etfs", []):
+        if isinstance(row, dict) and row.get("sym") and row.get("listing_date"):
+            out[row["sym"]] = row["listing_date"]
+    for row in (supplement_doc or {}).get("etfs", []):
+        if (isinstance(row, dict) and row.get("sym") and row.get("listing_date")
+                and row["sym"] not in out):
+            out[row["sym"]] = row["listing_date"]
+    return out
+
+
 def _etf_fee_symbols(fee_doc):
     """ETF 費率資料存在性以 tw-etf-fees.json SSOT 為準，不再讀取舊 MoneyDJ 對照 CSV。"""
     funds = (fee_doc or {}).get("funds") or {}
@@ -666,7 +679,8 @@ def audit(mode="full", cutoff_override=None, now=None):
 
     # ── 2. 台股 K 線（四類缺口；上市日＝官方 listing-dates 或 etf-meta；無者 UNKNOWN）──
     etf_meta = _load("etf-meta.json") or {}
-    etf_listing = {e.get("sym"): e.get("listing_date") for e in etf_meta.get("etfs", []) if e.get("listing_date")}
+    etf_supplement = _load("etf-supplement.json") or {}
+    etf_listing = _etf_listing_dates(etf_meta, etf_supplement)
     stocks_doc = _load("stocks.json") or {}
     stocks = stocks_doc.get("stocks", [])
     suspended = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
