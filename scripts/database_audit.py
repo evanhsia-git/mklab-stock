@@ -464,9 +464,37 @@ def _etf_fee_symbols(fee_doc):
     return {sym for sym, row in funds.items() if isinstance(sym, str) and sym and isinstance(row, dict)}
 
 
+def _official_delisting_dates(doc):
+    """讀取具官方來源的退市登錄；任何欄位不完整或來源網域不符即不採用。"""
+    if not isinstance(doc, dict) or doc.get("schema_version") != "1.0.0":
+        return {}
+    securities = doc.get("securities")
+    if not isinstance(securities, dict):
+        return {}
+    out = {}
+    for sym, row in securities.items():
+        if not isinstance(sym, str) or not _SYM_RE.match(sym) or not isinstance(row, dict):
+            continue
+        market = row.get("market")
+        if market not in ("TWSE", "TPEx") or not _is_valid_iso_date(row.get("delisting_date")):
+            continue
+        try:
+            u = urlparse(row.get("source_url") or "")
+        except ValueError:
+            continue
+        expected_host = "www.twse.com.tw" if market == "TWSE" else "www.tpex.org.tw"
+        if u.scheme != "https" or u.hostname != expected_host or u.path in ("", "/"):
+            continue
+        if not isinstance(row.get("name"), str) or not row["name"].strip():
+            continue
+        out[sym] = row["delisting_date"]
+    return out
+
+
 def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
-                             stock_universe, etf_universe, unknown_market, sym_meta):
-    """逐日計算個股/ETF/未知市場覆蓋率；各市場分母獨立，未知市場自首次出現日起納入。"""
+                             stock_universe, etf_universe, unknown_market, sym_meta,
+                             delisted_dates=None):
+    """逐日計算個股/ETF/未知市場覆蓋率；未知市場自首次出現日起納入，官方退市生效日起停止期待。"""
     unknown_first_seen = {}
     for day in snap_dates:
         for sym in (snap_ids.get(day) or set()) & unknown_market:
@@ -486,8 +514,10 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
                              if day == snap_dates[-1] else set())
         exp_stk.difference_update(current_suspended)
         exp_etf.difference_update(current_suspended)
+        delisted_dates = delisted_dates or {}
         exp_unknown = {s for s, first in unknown_first_seen.items()
-                       if first and day >= first and s not in current_suspended}
+                       if first and day >= first and s not in current_suspended
+                       and (not delisted_dates.get(s) or day < delisted_dates[s])}
         expected_all = exp_stk | exp_etf | exp_unknown
         p_stk = _pct(len(exp_stk & ids), len(exp_stk))
         p_etf = _pct(len(exp_etf & ids), len(exp_etf))
@@ -569,6 +599,8 @@ def audit(mode="full", cutoff_override=None, now=None):
     twse_ld = {k: (v or {}).get("listing_date") for k, v in listing.items() if isinstance(v, dict)}
     etf_ld = {e.get("sym"): e.get("listing_date")
               for e in (_load("etf-meta.json") or {}).get("etfs", []) if e.get("listing_date")}
+    # 官方退市生效日只停止該日及之後的 UNKNOWN_MARKET 期待，不回溯改寫歷史母體。
+    delisted_dates = _official_delisting_dates(_load("reference/delisted-securities.json") or {})
     snap_ids = {}
     snap_close = {}  # P0-2（Phase 8B）：K 緿缺日的官方成交證據（快照 close 非 null＝當日有成交）
     for p in snaps:
@@ -581,7 +613,8 @@ def audit(mode="full", cutoff_override=None, now=None):
     unknown_market = universe_seen - set(twse_ld) - set(etf_ld)
     # 個股與 ETF 使用獨立分母；UNKNOWN_MARKET 只從首次在快照出現日起納入。
     stats, incomplete, exp_stk, exp_etf, unknown_first_seen = _snapshot_symbol_coverage(
-        snap_dates, snap_ids, twse_ld, etf_ld, stock_universe, etf_universe, unknown_market, sym_meta)
+        snap_dates, snap_ids, twse_ld, etf_ld, stock_universe, etf_universe, unknown_market, sym_meta,
+        delisted_dates=delisted_dates)
     def _avg(xs):
         return round(sum(xs) / len(xs), 2) if xs else None
     if snap_dates:
@@ -622,7 +655,9 @@ def audit(mode="full", cutoff_override=None, now=None):
             extra={"complete_days": cdays, "incomplete_days_total": len(incomplete)}))
         # 最新快照母體差額分類（P0-3 特查：11-27 的 118 檔性質）
         ids_last = snap_ids[last_d]
-        unknown_latest = {s for s, first in unknown_first_seen.items() if first and last_d >= first}
+        unknown_latest = {s for s, first in unknown_first_seen.items()
+                           if first and last_d >= first
+                           and (not delisted_dates.get(s) or last_d < delisted_dates[s])}
         miss_last = (exp_stk | exp_etf | unknown_latest) - ids_last
         # 分類用 security_type 單一依據（TWSE listing 清單含 ETF，集合交集會重複計數）
         cat_cnt = Counter(sym_meta.get(s, {}).get("security_type") or "UNKNOWN_MARKET" for s in miss_last)
