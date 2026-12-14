@@ -958,14 +958,20 @@ class TradeDayOutcomeTests(unittest.TestCase):
 
     def test_rerun_record_outcome_idempotent(self):
         # 同日重跑冪等（outcome 層級）：完整狀態重判兩次結果一致、不降級；
-        # 寫入層冪等由既有 _prev_asof 守衛負責（B1 不改變其語意）
+        # 寫入層冪等由既有 _prev_asof 守衛負責（B1 不改變其語意）。
+        # _record_outcome 會讀取執行當下的台灣交易日；測試必須固定目標日，
+        # 避免 CI 跨日／收盤時間後將固定測試資料誤判為過期。
         stocks = self._complete_stocks()
-        o1 = self.mod._record_outcome(stocks)
-        m1 = dict(self.mod.LOG.stats["markets"])
-        o2 = self.mod._record_outcome(list(stocks))
-        self.assertEqual(o1, "complete")
-        self.assertEqual(o2, "complete")
-        self.assertEqual(m1, self.mod.LOG.stats["markets"])
+        with mock.patch.object(
+            self.mod, "_expected_trade_day_full",
+            return_value=(self.T, "test-fixed"),
+        ):
+            o1 = self.mod._record_outcome(stocks)
+            m1 = dict(self.mod.LOG.stats["markets"])
+            o2 = self.mod._record_outcome(list(stocks))
+            self.assertEqual(o1, "complete")
+            self.assertEqual(o2, "complete")
+            self.assertEqual(m1, self.mod.LOG.stats["markets"])
 
 
 class UpdateStateOutcomeTests(unittest.TestCase):
