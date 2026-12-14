@@ -594,6 +594,20 @@ except (ImportError, SystemExit):
 # BLOCK 的根因＝apply_pe_from_eps 退回分支在 EPS≤0 時仍套用官方公告 PE）
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import data_rules as _dr  # noqa: E402
+_us_delisted_doc = _jload("data/reference/us-delisted-securities.json")
+_us_delisted = _dr.verified_delisted_symbols(_us_delisted_doc, market="US")
+check("SEC 退市登錄：EA/KVUE/WBD 三檔均有官方文件與有效日期",
+      _us_delisted == {"EA", "KVUE", "WBD"}, f"delisted={sorted(_us_delisted)}")
+check("美股候選池：排除已退市代號但保留仍在市股票",
+      _dr.filter_delisted_symbols(["EA", "AAPL", "KVUE", "MSFT", "WBD"],
+                                  _us_delisted_doc, market="US") == ["AAPL", "MSFT"])
+_fake_delisted = {"schema_version": "1.0.0", "market": "US", "securities": {
+    "FAKE": {"status": "delisted", "cik": "0000000001",
+             "delisting_date": "2026-01-01", "filing_form": "25",
+             "source_url": "https://example.com/fake", "source_note": "not SEC"}
+}}
+check("SEC 退市登錄：非 SEC 網域不得排除代號",
+      _dr.verified_delisted_symbols(_fake_delisted, market="US") == set())
 _r = {"price": 20.0, "eps": -1.5, "pe_official": 15.0}
 _dr.apply_pe_from_eps(_r)
 check("虧損公司（EPS≤0）pe 必為 null（不退回官方公告 PE）",
