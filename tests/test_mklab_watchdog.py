@@ -2301,14 +2301,14 @@ class HolidayCalendarTests(unittest.TestCase):
             know = g.holiday_knowledge(2026)
         self.assertIsNotNone(know, "專案交易日曆備援應可用")
         hol, lo, hi = know
-        self.assertEqual(hi, dt.date(2026, 12, 10))
+        self.assertEqual(hi, dt.date(2026, 12, 14))
         self.assertIn(dt.date(2026, 2, 16), hol)       # 春節工作日休市有推導出
         self.assertNotIn(dt.date(2026, 12, 25), hol)   # 區間外（12-25）不宣稱已知
 
     def test_h6_unknown_beyond_known_range(self):
-        # 區間跨出已知範圍（12-11 起未知）→ 未知降級，不以未完整扣除假日的工作日判定
-        hol = {2026: (set(), dt.date(2026, 1, 1), dt.date(2026, 12, 10))}
-        self.assertIsNone(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 14),
+        # 區間跨出已知範圍（12-15 起未知）→ 未知降級，不以未完整扣除假日的工作日判定
+        hol = {2026: (set(), dt.date(2026, 1, 1), dt.date(2026, 12, 14))}
+        self.assertIsNone(g.workday_gap("2026-12-04", today=dt.date(2026, 12, 15),
                                         holidays_by_year=hol))
 
 
