@@ -45,12 +45,12 @@ def classify(text: str) -> str:
     if any(pattern.search(text) for pattern in PERMANENT_PATTERNS):
         return "NON_RETRYABLE"
     exception_names = re.findall(
-        r"(?m)^\\s*(?:[A-Za-z_][\\w.]*\\.)?([A-Za-z_]\\w*(?:Error|Exception))\\s*:", text)
+        r"(?m)^\s*(?:[A-Za-z_][\w.]*\.)?([A-Za-z_]\w*(?:Error|Exception))\s*:", text)
     if any(name not in RETRYABLE_EXCEPTION_NAMES and name != "HTTPError"
            for name in exception_names):
         return "NON_RETRYABLE"
     if any(name == "HTTPError" for name in exception_names) and not re.search(
-            r"HTTP(?:Error)?\\s*[:=]?\\s*(?:429|500|502|503|504)\\b", text, re.I):
+            r"HTTP(?:Error)?\s*[:=]?\s*(?:429|500|502|503|504)\b", text, re.I):
         return "NON_RETRYABLE"
     if any(pattern.search(text) for pattern in TRANSIENT_PATTERNS):
         return "TRANSIENT"
