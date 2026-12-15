@@ -12,22 +12,22 @@ from pathlib import Path
 
 # Explicit allowlist: require a recognizable transient failure signature.
 TRANSIENT_PATTERNS = (
-    re.compile(r"\\b(?:ConnectionResetError|ConnectionAbortedError|ConnectionRefusedError)\\b", re.I),
-    re.compile(r"\\b(?:ConnectTimeout|ReadTimeout|TimeoutError)\\b", re.I),
+    re.compile(r"\b(?:ConnectionResetError|ConnectionAbortedError|ConnectionRefusedError)\b", re.I),
+    re.compile(r"\b(?:ConnectTimeout|ReadTimeout|TimeoutError)\b", re.I),
     re.compile(r"Temporary failure in name resolution", re.I),
     re.compile(r"Name or service not known", re.I),
-    re.compile(r"\\bHTTP(?:Error)?\\s*[:=]?\\s*(?:429|500|502|503|504)\\b", re.I),
-    re.compile(r"\\b(?:status|status_code|status code)\\s*[:=]?\\s*(?:429|500|502|503|504)\\b", re.I),
-    re.compile(r"\\b(?:502 Bad Gateway|503 Service Unavailable|504 Gateway Timeout)\\b", re.I),
+    re.compile(r"\bHTTP(?:Error)?\s*[:=]?\s*(?:429|500|502|503|504)\b", re.I),
+    re.compile(r"\b(?:status|status_code|status code)\s*[:=]?\s*(?:429|500|502|503|504)\b", re.I),
+    re.compile(r"\b(?:502 Bad Gateway|503 Service Unavailable|504 Gateway Timeout)\b", re.I),
 )
 
 # Any permanent/unsafe marker vetoes retry, even if another log line looks transient.
 PERMANENT_PATTERNS = (
-    re.compile(r"JSONDecodeError|json\\.decoder|Expecting value", re.I),
+    re.compile(r"JSONDecodeError|json\.decoder|Expecting value", re.I),
     re.compile(r"Schema|schema validation|contract violation", re.I),
     re.compile(r"qa_gate|QA Gate|Quality Gate|ci_qa_verdict", re.I),
     re.compile(r"AssertionError|SyntaxError|TypeError|NameError|ImportError|ModuleNotFoundError", re.I),
-    re.compile(r"PermissionError|permission denied|HTTP(?:Error)?\\s*[:=]?\\s*(?:400|401|403|404)", re.I),
+    re.compile(r"PermissionError|permission denied|HTTP(?:Error)?\s*[:=]?\s*(?:400|401|403|404)", re.I),
     re.compile(r"金融|資料一致性|價格異常|數值異常|資料品質", re.I),
 )
 
