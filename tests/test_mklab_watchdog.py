@@ -2214,6 +2214,10 @@ class WatchdogWorkflowTests(unittest.TestCase):
         self.assertTrue(run_lines, "workflow 應呼叫 watchdog 本體")
         self.assertFalse(any("--allow-selfheal" in ln for ln in run_lines),
                          "排程執行行不得帶 --allow-selfheal")
+        self.assertIn('$RUNNER_TEMP/watchdog-output.txt', y)
+        self.assertIn('$RUNNER_TEMP/watchdog-msg.txt', y)
+        self.assertNotIn('> watchdog-output.txt', y)
+        self.assertNotIn('> watchdog-msg.txt', y)
 
     def test_m2_alert_only_on_nonzero_with_existing_notifier(self):
         y = self._workflow_text()

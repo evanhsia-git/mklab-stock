@@ -39,13 +39,15 @@ jobs:
         continue-on-error: true
         run: |
           set +e
+          WD_OUTPUT="$RUNNER_TEMP/watchdog-output.txt"
+          WD_MESSAGE="$RUNNER_TEMP/watchdog-msg.txt"
           python3 scripts/mklab_watchdog.py --mode check --json \
             --repo "$GITHUB_WORKSPACE" \
             --venv-py "$(command -v python3)" \
             --repo-slug "${{ github.repository }}" \
-            > watchdog-output.txt 2>&1
+            > "$WD_OUTPUT" 2>&1
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
-          tail -20 watchdog-output.txt
+          tail -20 "$WD_OUTPUT"
 
       - name: 異常通知（健康靜默）
         if: steps.wd.outputs.exit_code != '0'
@@ -53,9 +55,9 @@ jobs:
           {
             echo "mklab watchdog 異常（exit ${{ steps.wd.outputs.exit_code }}）"
             echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            tail -30 watchdog-output.txt
-          } > watchdog-msg.txt
-          python3 scripts/telegram_notify.py --message-file watchdog-msg.txt
+            tail -30 "$RUNNER_TEMP/watchdog-output.txt"
+          } > "$RUNNER_TEMP/watchdog-msg.txt"
+          python3 scripts/telegram_notify.py --message-file "$RUNNER_TEMP/watchdog-msg.txt"
 
       - name: 異常時以失敗結束（告警後保留紅燈可見性）
         if: steps.wd.outputs.exit_code != '0'
