@@ -40,6 +40,11 @@ class RetryClassifierTests(unittest.TestCase):
     def test_auth_error_not_retryable(self):
         self.assertEqual(MODULE.classify("HTTPError: 403"), "NON_RETRYABLE")
 
+    def test_unknown_exception_vetoes_transient_marker(self):
+        self.assertEqual(
+            MODULE.classify("HTTPError: 503\\nValueError: malformed response"),
+            "NON_RETRYABLE")
+
     def test_unknown_error_fails_closed(self):
         self.assertEqual(MODULE.classify("worker exited with code 1"), "UNKNOWN")
 
