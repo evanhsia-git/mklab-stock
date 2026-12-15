@@ -549,6 +549,40 @@ def build_pages_alert(run, token: str | None) -> str:
 
 # -------------------------------------------------------------- 分派 ----
 
+def build_no_data_execution_summary(run: dict, token: str | None) -> str:
+    """排程 Run 整體 success 但五個資料群組全部未成功執行時，明確通知而非靜默。"""
+    data_jobs = {"tw-stock", "tw-etf", "us-stock", "us-etf", "global-market"}
+    try:
+        payload = _get(f"{API}/actions/runs/{run.get('id')}/jobs?per_page=100", token)
+        jobs = payload.get("jobs", []) if isinstance(payload, dict) else []
+        selected = [j for j in jobs if j.get("name") in data_jobs]
+        if any(j.get("conclusion") == "success" for j in selected):
+            return ""
+        by_name = {j.get("name"): j.get("conclusion") or "UNKNOWN" for j in selected}
+        guard = next((j.get("conclusion") or "UNKNOWN" for j in jobs
+                      if j.get("name") == "schedule-guard"), "UNKNOWN")
+        details = [f"• {name}：{by_name.get(name, 'NOT_FOUND')}"
+                   for name in sorted(data_jobs)]
+        evidence = "已取得 Jobs 結果" if selected else "無法取得資料群組 Job 證據"
+    except Exception as exc:
+        details = [f"• Jobs 查詢失敗：{mask_secret(str(exc))[:100]}"]
+        guard = "UNKNOWN"
+        evidence = "監控證據不足"
+    return "\\n".join([
+        "⚠️ MKLAB-STOCK 排程未執行資料更新",
+        "",
+        "分類：NO_DATA_EXECUTED（不是資料更新成功）",
+        f"發生時間：{_fmt_dt(run.get('run_started_at'))}",
+        f"Run URL：{run.get('html_url')}",
+        f"schedule-guard Job：{guard}",
+        f"證據：{evidence}",
+        "",
+        "資料群組 Job 結果：",
+        *details,
+        "",
+        "請檢查 Guard 的台北時間／schedule／拒絕原因與各 Job 的 if 條件；本通知不會觸發補抓。",
+    ])
+
 def _has_successful_data_job(run: dict, token: str | None) -> bool:
     """成功的 daily-update 只有在至少一個資料群組 job 成功時才發每日報告。
 
@@ -611,9 +645,13 @@ def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
                 return False, ""
             return True, build_failure_summary(run, token)
         if conclusion == "success":
-            # 每日健康報告改由獨立 23:30 health-check 發送，避免早班/延遲 run
-            # 在收盤前產生過早快照，或整個 daily-update 漏跑時沒有健康報告。
-            print("[skip] daily-update success：每日彙總改由 nightly health-check 發送")
+            # 排程事件若五個資料群組全部未成功，不能把 workflow success 當成資料更新成功。
+            # workflow_dispatch 的刻意部分執行仍維持靜默。
+            if run.get("event") == "schedule":
+                message = build_no_data_execution_summary(run, token)
+                if message:
+                    return True, message
+            print("[skip] daily-update success：資料群組有成功執行或非 schedule 事件")
             return False, ""
         return False, ""
     if key == "qa-gate":
@@ -638,6 +676,7 @@ def main() -> int:
     conclusion = os.environ.get("WF_RUN_CONCLUSION", "")
     run = {
         "id": int(os.environ.get("WF_RUN_ID") or 0),
+        "event": os.environ.get("WF_RUN_EVENT", ""),
         "name": name,
         "conclusion": conclusion,
         "head_sha": os.environ.get("WF_RUN_HEAD_SHA", ""),
