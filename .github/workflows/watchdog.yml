@@ -91,7 +91,9 @@ jobs:
         run: |
           set +e
           OUT="$RUNNER_TEMP/schedule-audit.json"
-          python3 scripts/mklab_watchdog.py --mode schedule-audit --schedule-audit-limit 30 > "$OUT" 2>&1
+          python3 scripts/mklab_watchdog.py --mode schedule-audit --schedule-audit-limit 30 \
+            --repo "$GITHUB_WORKSPACE" --venv-py "$(command -v python3)" \
+            --repo-slug "$GITHUB_REPOSITORY" > "$OUT" 2>&1
           RC=$?
           echo "exit_code=$RC" >> "$GITHUB_OUTPUT"
           STATUS=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status","unknown"))' "$OUT" 2>/dev/null || echo unknown)
