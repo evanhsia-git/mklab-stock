@@ -563,8 +563,8 @@ def build_no_data_execution_summary(run: dict, token: str | None) -> str:
                       if j.get("name") == "schedule-guard"), "UNKNOWN")
         details = [f"• {name}：{by_name.get(name, 'NOT_FOUND')}"
                    for name in sorted(data_jobs)]
-evidence = "已取得 Jobs 結果" if selected else "無法取得資料群組 Job 證據"
-        classification = "NO_DATA_EXECUTED"
+        evidence = "已取得 Jobs 結果" if selected else "無法取得資料群組 Job 證據"
+        classification = "NO_DATA_EXECUTED" if selected else "EXECUTION_STATUS_UNKNOWN"
     except Exception as exc:
         details = [f"• Jobs 查詢失敗：{mask_secret(str(exc))[:100]}"]
         guard = "UNKNOWN"
