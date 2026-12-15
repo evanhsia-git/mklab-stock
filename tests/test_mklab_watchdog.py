@@ -2489,7 +2489,10 @@ class ScheduleAuditTests(unittest.TestCase):
         log = subprocess.CompletedProcess([], 0,
             "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=true", "")
         with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, log]) as mocked:
-            result, code = g.run_schedule_audit(total_timeout=180)
+            result, code = g.run_schedule_audit(
+                total_timeout=180,
+                now=dt.datetime(2026, 12, 15, 5, 0, tzinfo=dt.timezone(dt.timedelta(hours=8))),
+                expected_lookback_days=0)
         self.assertEqual(code, 0, "partial 的 exit code 0 僅代表命令正常結束")
         self.assertEqual(result["exit_code"], 0)
         self.assertFalse(result["ok"], "未完成 Run 被略過時不得顯示完整成功")
