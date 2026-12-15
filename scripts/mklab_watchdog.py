@@ -739,7 +739,7 @@ def audit_schedule_run(run, log_text):
     return result
 
 
-def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None):
+def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookback_days=3):
     """Compare expected Taipei schedule occurrences with observed GitHub Runs.
 
     Only occurrences whose existing schedule-guard window has elapsed can be
@@ -752,7 +752,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None):
     local_now = now.astimezone(tz)
     incomplete_runs = incomplete_runs or []
     occurrences = []
-    for days_back in range(3, -1, -1):
+    for days_back in range(max(0, int(lookback_days)), -1, -1):
         day = local_now.date() - dt.timedelta(days=days_back)
         for schedule, (days, start_minute, end_minute) in SCHEDULE_AUDIT_WINDOWS.items():
             if day.isoweekday() not in days:
@@ -818,7 +818,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None):
     return output
 
 
-def run_schedule_audit(limit=30, total_timeout=180, now=None):
+def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_days=3):
     """唯讀稽核已建立的 schedule Runs。
 
     status/ok 是覆蓋完整性的權威欄位：
@@ -957,7 +957,7 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None):
             out["coverage_complete"] = False
 
     audit_now = now or dt.datetime.now(ZoneInfo("Asia/Taipei"))
-    out["expected_schedules"] = evaluate_expected_schedules(audit_now, out["runs"], incomplete_runs)
+    out["expected_schedules"] = evaluate_expected_schedules(audit_now, out["runs"], incomplete_runs, expected_lookback_days)
     incidents = [x for x in out["expected_schedules"]
                  if x["classification"] in ("MISSING", "OUT_OF_WINDOW", "MONITORING_FAILURE")]
     out["schedule_incidents"] = incidents
