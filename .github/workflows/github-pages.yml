@@ -59,6 +59,11 @@ jobs:
           # Include run_attempt so deploy-pages selects exactly this attempt's artifact.
           name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
+      # upload-pages-artifact 完成後，Pages artifact metadata API 可能短暫尚未可見。
+      # Run #328：上傳完成到 deploy 查詢僅約 0.025 秒，查詢回傳 0 artifacts；
+      # 成功 Run #322 約間隔 0.42 秒即查到 1 artifact。留出固定緩衝避免競態。
+      - name: Wait for Pages artifact metadata propagation
+        run: sleep 10
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
