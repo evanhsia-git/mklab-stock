@@ -805,7 +805,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None):
         pending = []
         for run in incomplete_runs:
             created = local_created(run)
-            if created and start_at <= created < start_at + dt.timedelta(days=1):
+            if created and start_at <= created < end_at:
                 pending.append(run)
         if pending:
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
