@@ -886,7 +886,8 @@ jobs:
               echo "::error::無法查詢失敗 Job；分類證據不足，禁止自動重試"
               exit 0
             }
-          if [[ "$(jq 'length' <<< "$FAILED_JOBS")" == "0" ]]; then
+          FAILED_COUNT=$(jq 'length' <<< "$FAILED_JOBS")
+          if [[ "$FAILED_COUNT" == "0" ]]; then
             echo "所有 job 成功（skipped 不計為失敗），無需處理"
             exit 0
           fi
@@ -897,26 +898,14 @@ jobs:
             exit 0
           fi
           if [[ "$RETRY_FLAG" == "2" ]]; then
-            echo "::warning::已達最多三次執行（初次＋兩次重試），停止自動重試：$FAILED"
+            echo "::warning::已達最多三次執行（初次＋兩次重試），停止自動重試：$(jq -r '.[].name' <<< "$FAILED_JOBS" | paste -sd ', ' -)"
             exit 0
           fi
 
           ALL_TRANSIENT=1
-          while IFS=
-
-          if [[ "$RETRY_FLAG" == "0" ]]; then
-            WAIT_SECONDS=60
-            NEXT_ATTEMPT=1
-          else
-            WAIT_SECONDS=180
-            NEXT_ATTEMPT=2
-          fi
-          echo "確認暫時性錯誤；第 $NEXT_ATTEMPT 次重試前等待 ${WAIT_SECONDS} 秒"
-          sleep "$WAIT_SECONDS"
-          gh workflow run daily-update.yml --ref "${{ github.ref_name }}" \
-            -f mode=due-only -f retry="$NEXT_ATTEMPT"
-          echo "已觸發受控重試（retry=$NEXT_ATTEMPT；due-only）"
-\\t' read -r JOB_ID JOB_NAME; do
+          for IDX in $(seq 0 $((FAILED_COUNT - 1))); do
+            JOB_ID=$(jq -r ".[$IDX].id" <<< "$FAILED_JOBS")
+            JOB_NAME=$(jq -r ".[$IDX].name" <<< "$FAILED_JOBS")
             JOB_LOG="$RUNNER_TEMP/failed-job-$JOB_ID.log"
             if ! gh run view "${{ github.run_id }}" --repo "${{ github.repository }}" --job "$JOB_ID" --log > "$JOB_LOG"; then
               echo "::error::無法取得失敗 Job $JOB_NAME log；分類證據不足，禁止自動重試"
@@ -939,7 +928,7 @@ jobs:
               ALL_TRANSIENT=0
               break
             fi
-          done < <(jq -r '.[] | [.id, .name] | @tsv' <<< "$FAILED_JOBS")
+          done
 
           if [[ "$ALL_TRANSIENT" != "1" ]]; then
             echo "::notice::至少一個失敗 Job 未被確認為暫時性錯誤；不自動重試"
