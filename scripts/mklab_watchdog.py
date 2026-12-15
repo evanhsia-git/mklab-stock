@@ -650,6 +650,136 @@ def check_actions_running():
 
 # ═══════════════ 新上市（櫃）商品成熟度——股票與 ETF 共用（核准書補充；僅用現有欄位，不猜測不補值）═══════════════
 
+
+# ═══════════════ GitHub Actions 排程派發稽核（唯讀；不推測漏跑）═══════════════
+SCHEDULE_AUDIT_WINDOWS = {
+    "30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 8 * 60),
+    "30 9 * * 1-5": ({1, 2, 3, 4, 5}, 17 * 60 + 30, 19 * 60),
+    "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 20 * 60),
+    "0 13 * * *": ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60 + 15),
+    "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),
+}
+
+
+def parse_schedule_from_run_log(log_text):
+    found = set()
+    for pattern in (r"(?m)^\s*SCHEDULE:\s*(.+?)\s*$",
+                    r"(?m)^\s*SCHED=(.+?)\s*$",
+                    r"(?m)^\s*echo\s+[\"']sched=(.+?)[\"']\s*>>"):
+        found.update(x.strip().strip("\"'") for x in re.findall(pattern, log_text or ""))
+    found.discard("")
+    if len(found) == 1:
+        return next(iter(found))
+    if not found:
+        return None
+    return "__CONFLICTING_SCHEDULES__"
+
+
+def parse_schedule_guard_result(log_text):
+    matches = re.findall(r"\[schedule-guard\]\s+allowed=(true|false)", log_text or "")
+    if not matches:
+        return None
+    if len(set(matches)) != 1:
+        return "conflict"
+    return matches[-1] == "true"
+
+
+def audit_schedule_run(run, log_text):
+    schedule = parse_schedule_from_run_log(log_text)
+    result = {"run_id": str(run.get("databaseId", "")), "created_at": run.get("createdAt"),
+              "schedule": schedule, "run_status": run.get("status"),
+              "run_conclusion": run.get("conclusion"),
+              "guard_allowed": parse_schedule_guard_result(log_text),
+              "classification": "MONITORING_FAILURE", "note": ""}
+    if not schedule or schedule == "__CONFLICTING_SCHEDULES__":
+        result["note"] = "log 缺少唯一且可辨識的原始 schedule"
+        return result
+    spec = SCHEDULE_AUDIT_WINDOWS.get(schedule)
+    if not spec:
+        result["note"] = "schedule 不在已知 daily-update 排程白名單"
+        return result
+    if result["guard_allowed"] == "conflict":
+        result["note"] = "log 中 Guard 結果互相矛盾"
+        return result
+    try:
+        created = dt.datetime.fromisoformat(str(run["createdAt"]).replace("Z", "+00:00"))
+        if created.tzinfo is None:
+            raise ValueError("createdAt 缺少時區")
+        local = created.astimezone(ZoneInfo("Asia/Taipei"))
+    except (KeyError, TypeError, ValueError):
+        result["note"] = "Run createdAt 缺失或格式無效"
+        return result
+    days, start_minute, end_minute = spec
+    minute = local.hour * 60 + local.minute
+    in_window = local.isoweekday() in days and start_minute <= minute < end_minute
+    result["taipei_created_at"] = local.isoformat()
+    result["in_allowed_window"] = in_window
+    if in_window:
+        if result["guard_allowed"] is False:
+            result["classification"] = "GUARD_RESULT_CONFLICT"
+            result["note"] = "Run 建立時間位於允許窗口，但 Guard 記錄 allowed=false"
+        else:
+            result["classification"] = "IN_WINDOW"
+            result["note"] = "Run 建立時間位於既有允許窗口；不代表資料完整"
+    elif result["guard_allowed"] is False:
+        result["classification"] = "OUT_OF_WINDOW_BLOCKED"
+        result["note"] = "Run 位於允許窗口外，Guard 已攔截；資料更新 Job 不應視為成功"
+    elif result["guard_allowed"] is True:
+        result["classification"] = "OUT_OF_WINDOW_EXECUTED"
+        result["note"] = "Run 位於允許窗口外但 Guard 記錄允許；需人工調查"
+    else:
+        result["classification"] = "OUT_OF_WINDOW_GUARD_UNKNOWN"
+        result["note"] = "Run 位於允許窗口外，且 log 沒有 Guard 結果；不能確認是否攔截"
+    return result
+
+
+def run_schedule_audit(limit=30):
+    out = {"ok": False, "mode": "schedule-audit", "runs_checked": 0,
+           "monitoring_failures": [], "runs": [],
+           "scope": "僅稽核已建立的 schedule Runs；不判定預期班次漏跑或資料完整性"}
+    cmd = ["gh", "run", "list", "--workflow", "daily-update.yml", "--event", "schedule",
+           "--limit", str(max(1, min(int(limit), 100))),
+           "--json", "databaseId,createdAt,status,conclusion"]
+    try:
+        query = subprocess.run(cmd, capture_output=True, text=True, timeout=30, cwd=REPO)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        out["monitoring_failures"].append(f"GitHub Run 清單查詢失敗：{exc}")
+        return out, 2
+    if query.returncode != 0:
+        out["monitoring_failures"].append(
+            f"GitHub Run 清單查詢失敗（rc={query.returncode}）：{(query.stderr or '').strip()[:240]}")
+        return out, 2
+    try:
+        runs = json.loads(query.stdout or "[]")
+        if not isinstance(runs, list):
+            raise ValueError("Run 清單不是陣列")
+    except (json.JSONDecodeError, ValueError) as exc:
+        out["monitoring_failures"].append(f"GitHub Run 清單回應無效：{exc}")
+        return out, 2
+    for run in runs:
+        run_id = run.get("databaseId")
+        if not run_id:
+            out["monitoring_failures"].append("Run 清單項目缺少 databaseId")
+            continue
+        try:
+            log = subprocess.run(["gh", "run", "view", str(run_id), "--log"],
+                                 capture_output=True, text=True, timeout=45, cwd=REPO)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            out["monitoring_failures"].append(f"Run {run_id} log 下載失敗：{exc}")
+            continue
+        if log.returncode != 0 or not log.stdout:
+            out["monitoring_failures"].append(
+                f"Run {run_id} log 下載失敗（rc={log.returncode}）：{(log.stderr or '').strip()[:160]}")
+            continue
+        item = audit_schedule_run(run, log.stdout)
+        out["runs"].append(item)
+        out["runs_checked"] += 1
+        if item["classification"] == "MONITORING_FAILURE":
+            out["monitoring_failures"].append(f"Run {run_id}：{item['note']}")
+    out["ok"] = not out["monitoring_failures"]
+    return out, 0 if out["ok"] else 2
+
+
 INDICATOR_GRACE_DAYS = 30        # 掛牌後 N 日內歷史尚未累積完整（指標待定）
 
 
@@ -989,8 +1119,9 @@ def main():
     ap = argparse.ArgumentParser(
         description="mklab-stock 看門狗（哨兵×看門狗單檔整合）\n"
                     "check/summary：永遠唯讀。selfheal：預設停用，需 --allow-selfheal 人工授權。")
-    ap.add_argument("--mode", choices=["check", "selfheal", "summary"], default="check")
+    ap.add_argument("--mode", choices=["check", "selfheal", "summary", "schedule-audit"], default="check")
     ap.add_argument("--json", action="store_true", help="統一 JSON Schema 輸出（stdout 同時保留人讀摘要）")
+    ap.add_argument("--schedule-audit-limit", type=int, default=30, help="schedule-audit 最多檢查最近 N 筆 Run（1-100）")
     ap.add_argument("--allow-selfheal", action="store_true",
                     help="明確人工授權自癒（預設關閉；Cron/排程不得使用）")
     ap.add_argument("--repo", help="repo 工作目錄（優先於 MKLAB_REPO 環境變數與預設 /root/mklab-stock）")
@@ -1003,6 +1134,11 @@ def main():
     _paths = resolve_runtime_paths(args.repo, args.venv_py, args.repo_slug)
     REPO, VENV_PY, REPO_SLUG = _paths["repo"], _paths["venv_py"], _paths["repo_slug"]
     PY = VENV_PY if os.path.exists(VENV_PY) else sys.executable
+
+    if args.mode == "schedule-audit":
+        audit, audit_code = run_schedule_audit(args.schedule_audit_limit)
+        print(json.dumps(audit, ensure_ascii=False, indent=2))
+        return audit_code
 
     allow_selfheal = args.allow_selfheal
 
