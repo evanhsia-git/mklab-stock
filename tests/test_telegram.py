@@ -338,6 +338,19 @@ class 分派規則(unittest.TestCase):
         self.assertIn("tw-stock：skipped", msg)
         self.assertIn("不會觸發補抓", msg)
 
+    def test_02c_schedule_jobs證據不完整應分類為未知(self):
+        payload = {"jobs": [
+            {"name": "tw-stock", "conclusion": "skipped"},
+            {"name": "schedule-guard", "conclusion": "success"},
+        ]}
+        with mock.patch.object(tr, "_get", return_value=payload):
+            notify, msg = tr.decide_and_build("daily-update", "success",
+                                               dict(RUN, event="schedule"), self.token)
+        self.assertTrue(notify)
+        self.assertIn("EXECUTION_STATUS_UNKNOWN", msg)
+        self.assertIn("資料群組 Job 證據不完整", msg)
+        self.assertIn("NOT_FOUND", msg)
+
     def test_02b_schedule有資料群組成功則維持靜默(self):
         payload = {"jobs": [
             {"name": "tw-stock", "conclusion": "success"},
