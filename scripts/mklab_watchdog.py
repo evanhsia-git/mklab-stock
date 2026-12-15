@@ -663,9 +663,9 @@ SCHEDULE_AUDIT_WINDOWS = {
 
 def parse_schedule_from_run_log(log_text):
     found = set()
-    for pattern in (r"(?m)^\s*SCHEDULE:\s*(.+?)\s*$",
-                    r"(?m)^\s*SCHED=(.+?)\s*$",
-                    r"(?m)^\s*echo\s+[\"']sched=(.+?)[\"']\s*>>"):
+    for pattern in (r"\bSCHEDULE:\s*([^\r\n]+)",
+                    r"\bSCHED=([^\r\n]+)",
+                    r"""echo\s+["']sched=([^"']+)["']\s*>>"""):
         found.update(x.strip().strip("\"'") for x in re.findall(pattern, log_text or ""))
     found.discard("")
     if len(found) == 1:
@@ -673,7 +673,6 @@ def parse_schedule_from_run_log(log_text):
     if not found:
         return None
     return "__CONFLICTING_SCHEDULES__"
-
 
 def parse_schedule_guard_result(log_text):
     matches = re.findall(r"\[schedule-guard\]\s+allowed=(true|false)", log_text or "")
