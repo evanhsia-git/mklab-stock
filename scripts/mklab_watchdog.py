@@ -829,8 +829,10 @@ def run_schedule_audit(limit=30, total_timeout=180):
         if item["classification"] == "MONITORING_FAILURE":
             out["monitoring_failures"].append(f"Run {run_id}：{item['note']}")
             out["coverage_complete"] = False
-    out["ok"] = not out["monitoring_failures"]
-    return out, 0 if out["ok"] else 2
+    out["ok"] = not out["monitoring_failures"] and out["coverage_complete"]
+    out["status"] = ("failed" if out["monitoring_failures"] else
+                     "complete" if out["coverage_complete"] else "partial")
+    return out, 0 if not out["monitoring_failures"] else 2
 
 
 INDICATOR_GRACE_DAYS = 30        # 掛牌後 N 日內歷史尚未累積完整（指標待定）

@@ -2428,6 +2428,7 @@ class ScheduleAuditTests(unittest.TestCase):
             ("0 13 * * *", "2026-12-15T22:15:00+08:00", False),
             ("0 15 * * 0-4", "2026-12-15T23:00:00+08:00", True),
             ("0 15 * * 0-4", "2026-12-15T23:59:00+08:00", True),
+            ("0 15 * * 0-4", "2026-12-16T00:00:00+08:00", False),
         ]
         for index, (schedule, created_at, expected) in enumerate(cases, 10):
             item = g.audit_schedule_run(
@@ -2457,7 +2458,8 @@ class ScheduleAuditTests(unittest.TestCase):
         with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, log]) as mocked:
             result, code = g.run_schedule_audit(total_timeout=180)
         self.assertEqual(code, 0)
-        self.assertTrue(result["ok"])
+        self.assertFalse(result["ok"], "未完成 Run 被略過時不得顯示完整成功")
+        self.assertEqual(result["status"], "partial")
         self.assertEqual(result["runs_seen"], 2)
         self.assertEqual(result["runs_checked"], 1)
         self.assertEqual(result["runs_skipped_incomplete"], 1)
