@@ -665,7 +665,7 @@ def parse_schedule_from_run_log(log_text):
     found = set()
     for pattern in (r"\bSCHEDULE:\s*([^\r\n]+)",
                     r"\bSCHED=([^\r\n]+)",
-                    r"""echo\s+["']sched=([^"']+)["']\s*>>"""):
+                    r"""echo\s+["']sched=([^"']+)["'](?:\s*>>.*)?"""):
         found.update(x.strip().strip("\"'") for x in re.findall(pattern, log_text or ""))
     found.discard("")
     if len(found) == 1:
