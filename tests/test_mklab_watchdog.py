@@ -303,13 +303,27 @@ class ActionsGuardTests(unittest.TestCase):
 
     def test_51_actions_busy(self):
         with mock.patch.object(g.subprocess, "run", _mock_run({
-            "gh run list --workflow daily-update.yml --status in_progress": (0, '[{"databaseId": 1}]', ""),
-            "gh run list --workflow daily-update.yml --status queued": (0, "[]", ""),
+            "gh run list -R evanhsia-git/mklab-stock --workflow daily-update.yml --status in_progress": (0, '[{"databaseId": 1}]', ""),
+            "gh run list -R evanhsia-git/mklab-stock --workflow daily-update.yml --status queued": (0, "[]", ""),
         })):
             a = g.check_actions_running()
         self.assertTrue(a["checked"])
         self.assertTrue(a["busy"])
         self.assertIn("daily-update", a["reason"])
+
+    def test_51b_actions_guard_commands_pin_repository(self):
+        calls = []
+        fake = _mock_run({"gh run list": (0, "[]", "")})
+        def capturing(cmd, **kw):
+            calls.append(cmd)
+            return fake(cmd, **kw)
+        with mock.patch.object(g.subprocess, "run", capturing):
+            result = g.check_actions_running()
+        self.assertTrue(result["checked"])
+        self.assertEqual(len(calls), 2)
+        for command in calls:
+            self.assertIn("-R", command)
+            self.assertEqual(command[command.index("-R") + 1], g.REPO_SLUG)
 
     def test_52_no_local_pgrep_dependency(self):
         # PR2：已移除本機 pgrep 管線檢查——只查 workflow runs，空清單＝不忙，
@@ -2380,6 +2394,8 @@ class ScheduleAuditTests(unittest.TestCase):
         log = "SCHEDULE: 30 9 * * 1-5\nSCHEDULE: 0 13 * * *"
         self.assertEqual(g.parse_schedule_from_run_log(log), "__CONFLICTING_SCHEDULES__")
 
+    # 以下固定 Run ID 是 2026-12-15 schedule-audit 調查中確認的真實事件回歸樣本；
+    # 測試使用 mock log，不依賴 GitHub 保留期限或即時 API。
     def test_49483039995_out_of_window_guarded(self):
         run = {"databaseId": 49483039995, "createdAt": "2026-12-15T06:53:05Z",
                "status": "completed", "conclusion": "success"}
@@ -2474,9 +2490,12 @@ class ScheduleAuditTests(unittest.TestCase):
             "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=true", "")
         with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, log]) as mocked:
             result, code = g.run_schedule_audit(total_timeout=180)
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 0, "partial 的 exit code 0 僅代表命令正常結束")
+        self.assertEqual(result["exit_code"], 0)
         self.assertFalse(result["ok"], "未完成 Run 被略過時不得顯示完整成功")
         self.assertEqual(result["status"], "partial")
+        self.assertIn("未完整覆蓋", result["summary"])
+        self.assertIn("不得視為完整成功", result["summary"])
         self.assertEqual(result["runs_seen"], 2)
         self.assertEqual(result["runs_checked"], 1)
         self.assertEqual(result["runs_skipped_incomplete"], 1)
@@ -2486,6 +2505,15 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertTrue(all(cmd[cmd.index("-R") + 1] == g.REPO_SLUG for cmd in commands))
         self.assertIn("--job", commands[2])
         self.assertEqual(commands[2][commands[2].index("--job") + 1], "99")
+
+    def test_schedule_audit_total_timeout_is_reported_once(self):
+        with mock.patch.object(g.time, "monotonic", side_effect=[0, 2, 2]):
+            result, code = g.run_schedule_audit(total_timeout=1)
+        self.assertEqual(code, 2)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(len(result["monitoring_failures"]), 1)
+        self.assertIn("整體時間預算 1 秒已耗盡", result["monitoring_failures"][0])
+        self.assertFalse(result["coverage_complete"])
 
     def test_missing_schedule_is_monitoring_failure(self):
         run = {"databaseId": 2, "createdAt": "2026-12-15T09:35:00Z",
