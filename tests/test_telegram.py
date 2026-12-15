@@ -319,8 +319,46 @@ class 分派規則(unittest.TestCase):
         self.assertIn("每日更新失敗", msg)
 
     def test_02_daily_update成功改由夜間健康巡檢統一報告(self):
-        with mock.patch.object(tr, "_get", side_effect=AssertionError("success 不應查 jobs")):
+        with mock.patch.object(tr, "_get", side_effect=AssertionError("非 schedule success 不應查 jobs")):
             notify, msg = tr.decide_and_build("daily-update", "success", dict(RUN), self.token)
+        self.assertFalse(notify)
+        self.assertEqual(msg, "")
+
+    def test_02a_schedule成功但資料群組全skipped必須告警(self):
+        payload = {"jobs": [
+            {"name": name, "conclusion": "skipped"}
+            for name in ("tw-stock", "tw-etf", "us-stock", "us-etf", "global-market")
+        ] + [{"name": "schedule-guard", "conclusion": "success"}]}
+        with mock.patch.object(tr, "_get", return_value=payload):
+            notify, msg = tr.decide_and_build("daily-update", "success",
+                                               dict(RUN, event="schedule"), self.token)
+        self.assertTrue(notify)
+        self.assertIn("NO_DATA_EXECUTED", msg)
+        self.assertIn("schedule-guard Job：success", msg)
+        self.assertIn("tw-stock：skipped", msg)
+        self.assertIn("不會觸發補抓", msg)
+
+    def test_02c_schedule_jobs證據不完整應分類為未知(self):
+        payload = {"jobs": [
+            {"name": "tw-stock", "conclusion": "skipped"},
+            {"name": "schedule-guard", "conclusion": "success"},
+        ]}
+        with mock.patch.object(tr, "_get", return_value=payload):
+            notify, msg = tr.decide_and_build("daily-update", "success",
+                                               dict(RUN, event="schedule"), self.token)
+        self.assertTrue(notify)
+        self.assertIn("EXECUTION_STATUS_UNKNOWN", msg)
+        self.assertIn("資料群組 Job 證據不完整", msg)
+        self.assertIn("NOT_FOUND", msg)
+
+    def test_02b_schedule有資料群組成功則維持靜默(self):
+        payload = {"jobs": [
+            {"name": "tw-stock", "conclusion": "success"},
+            {"name": "tw-etf", "conclusion": "skipped"},
+        ]}
+        with mock.patch.object(tr, "_get", return_value=payload):
+            notify, msg = tr.decide_and_build("daily-update", "success",
+                                               dict(RUN, event="schedule"), self.token)
         self.assertFalse(notify)
         self.assertEqual(msg, "")
 
