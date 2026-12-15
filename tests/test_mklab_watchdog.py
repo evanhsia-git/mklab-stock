@@ -13,6 +13,7 @@ import sys
 import unittest
 from unittest import mock
 import re
+import ast
 import tempfile
 from types import SimpleNamespace
 
@@ -2405,6 +2406,66 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertEqual(item["classification"], "IN_WINDOW")
         self.assertIn("不代表資料完整", item["note"])
 
+    def test_in_window_missing_guard_is_monitoring_failure(self):
+        run = {"databaseId": 4, "createdAt": "2026-12-15T09:35:00Z",
+               "status": "completed", "conclusion": "success"}
+        item = g.audit_schedule_run(run, "SCHEDULE: 30 9 * * 1-5")
+        self.assertEqual(item["classification"], "MONITORING_FAILURE")
+
+    def test_all_schedule_window_edges_are_start_inclusive_end_exclusive(self):
+        cases = [
+            ("30 22 * * 1-5", "2026-12-15T22:29:00+08:00", False),
+            ("30 22 * * 1-5", "2026-12-15T22:30:00+08:00", True),
+            ("30 9 * * 1-5", "2026-12-15T17:29:00+08:00", False),
+            ("30 9 * * 1-5", "2026-12-15T17:30:00+08:00", True),
+            ("30 9 * * 1-5", "2026-12-15T18:59:00+08:00", True),
+            ("30 9 * * 1-5", "2026-12-15T19:00:00+08:00", False),
+            ("30 10 * * 6,0", "2026-12-19T18:30:00+08:00", True),
+            ("30 10 * * 6,0", "2026-12-19T20:00:00+08:00", False),
+            ("0 13 * * *", "2026-12-15T21:00:00+08:00", True),
+            ("0 13 * * *", "2026-12-15T22:15:00+08:00", False),
+            ("0 15 * * 0-4", "2026-12-15T23:00:00+08:00", True),
+            ("0 15 * * 0-4", "2026-12-15T23:59:00+08:00", True),
+        ]
+        for index, (schedule, created_at, expected) in enumerate(cases, 10):
+            item = g.audit_schedule_run(
+                {"databaseId": index, "createdAt": created_at, "status": "completed"},
+                f"SCHEDULE: {schedule}\n[schedule-guard] allowed={'true' if expected else 'false'}")
+            self.assertEqual(item["in_allowed_window"], expected, (schedule, created_at))
+
+    def test_audit_windows_match_workflow_guard_windows(self):
+        workflow_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                     ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as source:
+            workflow = source.read()
+        match = re.search(r"windows\s*=\s*(\{.*?\n\s{14}\})", workflow, re.S)
+        self.assertIsNotNone(match, "daily-update.yml 的 schedule-guard windows 字典必須可解析")
+        self.assertEqual(ast.literal_eval(match.group(1)), g.SCHEDULE_AUDIT_WINDOWS)
+
+    def test_schedule_audit_skips_incomplete_and_scopes_repo_and_job_log(self):
+        runs = [{"databaseId": 1, "createdAt": "2026-12-15T09:35:00Z",
+                 "status": "in_progress", "conclusion": None},
+                {"databaseId": 2, "createdAt": "2026-12-15T09:35:00Z",
+                 "status": "completed", "conclusion": "success"}]
+        listed = subprocess.CompletedProcess([], 0, json.dumps(runs), "")
+        jobs = subprocess.CompletedProcess([], 0,
+            json.dumps({"jobs": [{"name": "schedule-guard", "databaseId": 99, "status": "completed"}]}), "")
+        log = subprocess.CompletedProcess([], 0,
+            "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=true", "")
+        with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, log]) as mocked:
+            result, code = g.run_schedule_audit(total_timeout=180)
+        self.assertEqual(code, 0)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["runs_seen"], 2)
+        self.assertEqual(result["runs_checked"], 1)
+        self.assertEqual(result["runs_skipped_incomplete"], 1)
+        self.assertFalse(result["coverage_complete"])
+        self.assertEqual(result["runs"][0]["classification"], "IN_WINDOW")
+        commands = [call.args[0] for call in mocked.call_args_list]
+        self.assertTrue(all(cmd[cmd.index("-R") + 1] == g.REPO_SLUG for cmd in commands))
+        self.assertIn("--job", commands[2])
+        self.assertEqual(commands[2][commands[2].index("--job") + 1], "99")
+
     def test_missing_schedule_is_monitoring_failure(self):
         run = {"databaseId": 2, "createdAt": "2026-12-15T09:35:00Z",
                "status": "completed", "conclusion": "success"}
@@ -2425,14 +2486,17 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertIn("查詢失敗", result["monitoring_failures"][0])
         self.assertNotIn("missed", result["scope"])
 
-    def test_log_download_failure_is_monitoring_failure(self):
-        good = subprocess.CompletedProcess([], 0, '[{"databaseId":1}]', "")
+    def test_guard_job_log_download_failure_is_monitoring_failure(self):
+        listed = subprocess.CompletedProcess([], 0,
+            '[{"databaseId":1,"createdAt":"2026-12-15T09:35:00Z","status":"completed"}]', "")
+        jobs = subprocess.CompletedProcess([], 0,
+            '{"jobs":[{"name":"schedule-guard","databaseId":99,"status":"completed"}]}', "")
         bad = subprocess.CompletedProcess([], 1, "", "log unavailable")
-        with mock.patch.object(g.subprocess, "run", side_effect=[good, bad]):
+        with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, bad]):
             result, code = g.run_schedule_audit()
         self.assertEqual(code, 2)
         self.assertEqual(result["runs_checked"], 0)
-        self.assertTrue(any("log 下載失敗" in x for x in result["monitoring_failures"]))
+        self.assertTrue(any("schedule-guard log 下載失敗" in x for x in result["monitoring_failures"]))
 
 
 

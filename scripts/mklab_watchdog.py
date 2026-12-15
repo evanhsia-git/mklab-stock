@@ -714,7 +714,9 @@ def audit_schedule_run(run, log_text):
     result["taipei_created_at"] = local.isoformat()
     result["in_allowed_window"] = in_window
     if in_window:
-        if result["guard_allowed"] is False:
+        if result["guard_allowed"] is None:
+            result["note"] = "Run 位於允許窗口內，但 log 缺少 Guard 結果；無法確認 Guard 是否執行"
+        elif result["guard_allowed"] is False:
             result["classification"] = "GUARD_RESULT_CONFLICT"
             result["note"] = "Run 建立時間位於允許窗口，但 Guard 記錄 allowed=false"
         else:
@@ -732,21 +734,33 @@ def audit_schedule_run(run, log_text):
     return result
 
 
-def run_schedule_audit(limit=30):
-    out = {"ok": False, "mode": "schedule-audit", "runs_checked": 0,
-           "monitoring_failures": [], "runs": [],
-           "scope": "僅稽核已建立的 schedule Runs；不判定預期班次漏跑或資料完整性"}
-    cmd = ["gh", "run", "list", "--workflow", "daily-update.yml", "--event", "schedule",
-           "--limit", str(max(1, min(int(limit), 100))),
+def run_schedule_audit(limit=30, total_timeout=180):
+    out = {"ok": False, "mode": "schedule-audit", "runs_seen": 0, "runs_checked": 0,
+           "runs_skipped_incomplete": 0, "skipped_incomplete_run_ids": [],
+           "coverage_complete": True, "monitoring_failures": [], "runs": [],
+           "scope": "僅稽核已建立且已完成的 schedule Runs；未完成 Run 會明確略過；不判定預期班次漏跑或資料完整性"}
+    deadline = time.monotonic() + max(1, int(total_timeout))
+
+    def run_gh(cmd, per_command_timeout):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired(cmd, per_command_timeout)
+        return subprocess.run(cmd, capture_output=True, text=True,
+                              timeout=max(1, min(per_command_timeout, remaining)), cwd=REPO)
+
+    cmd = ["gh", "run", "list", "-R", REPO_SLUG, "--workflow", "daily-update.yml",
+           "--event", "schedule", "--limit", str(max(1, min(int(limit), 100))),
            "--json", "databaseId,createdAt,status,conclusion"]
     try:
-        query = subprocess.run(cmd, capture_output=True, text=True, timeout=30, cwd=REPO)
+        query = run_gh(cmd, 30)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        out["monitoring_failures"].append(f"GitHub Run 清單查詢失敗：{exc}")
+        out["monitoring_failures"].append(f"GitHub Run 清單查詢失敗或超過整體時間預算：{exc}")
+        out["coverage_complete"] = False
         return out, 2
     if query.returncode != 0:
         out["monitoring_failures"].append(
             f"GitHub Run 清單查詢失敗（rc={query.returncode}）：{(query.stderr or '').strip()[:240]}")
+        out["coverage_complete"] = False
         return out, 2
     try:
         runs = json.loads(query.stdout or "[]")
@@ -754,27 +768,67 @@ def run_schedule_audit(limit=30):
             raise ValueError("Run 清單不是陣列")
     except (json.JSONDecodeError, ValueError) as exc:
         out["monitoring_failures"].append(f"GitHub Run 清單回應無效：{exc}")
+        out["coverage_complete"] = False
         return out, 2
+
+    out["runs_seen"] = len(runs)
     for run in runs:
         run_id = run.get("databaseId")
         if not run_id:
             out["monitoring_failures"].append("Run 清單項目缺少 databaseId")
+            out["coverage_complete"] = False
+            continue
+        if run.get("status") != "completed":
+            out["runs_skipped_incomplete"] += 1
+            out["skipped_incomplete_run_ids"].append(str(run_id))
+            out["coverage_complete"] = False
             continue
         try:
-            log = subprocess.run(["gh", "run", "view", str(run_id), "--log"],
-                                 capture_output=True, text=True, timeout=45, cwd=REPO)
+            jobs_result = run_gh(["gh", "run", "view", str(run_id), "-R", REPO_SLUG,
+                                  "--json", "jobs"], 30)
         except (OSError, subprocess.TimeoutExpired) as exc:
-            out["monitoring_failures"].append(f"Run {run_id} log 下載失敗：{exc}")
+            out["monitoring_failures"].append(f"Run {run_id} Job 清單查詢失敗或超過整體時間預算：{exc}")
+            out["coverage_complete"] = False
+            continue
+        if jobs_result.returncode != 0:
+            out["monitoring_failures"].append(
+                f"Run {run_id} Job 清單查詢失敗（rc={jobs_result.returncode}）：{(jobs_result.stderr or '').strip()[:160]}")
+            out["coverage_complete"] = False
+            continue
+        try:
+            jobs_payload = json.loads(jobs_result.stdout or "{}")
+            jobs = jobs_payload.get("jobs", []) if isinstance(jobs_payload, dict) else None
+            if not isinstance(jobs, list):
+                raise ValueError("jobs 欄位不是陣列")
+            guard_jobs = [job for job in jobs if job.get("name") == "schedule-guard"]
+            if len(guard_jobs) != 1:
+                raise ValueError(f"schedule-guard Job 數量不是 1（{len(guard_jobs)}）")
+            guard_job = guard_jobs[0]
+            job_id = guard_job.get("databaseId") or guard_job.get("id")
+            if not job_id or guard_job.get("status") != "completed":
+                raise ValueError("schedule-guard Job 尚未完成或缺少 Job ID")
+        except (json.JSONDecodeError, ValueError, AttributeError) as exc:
+            out["monitoring_failures"].append(f"Run {run_id} Job 資訊無效：{exc}")
+            out["coverage_complete"] = False
+            continue
+        try:
+            log = run_gh(["gh", "run", "view", str(run_id), "-R", REPO_SLUG,
+                          "--job", str(job_id), "--log"], 45)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            out["monitoring_failures"].append(f"Run {run_id} schedule-guard log 下載失敗或超過整體時間預算：{exc}")
+            out["coverage_complete"] = False
             continue
         if log.returncode != 0 or not log.stdout:
             out["monitoring_failures"].append(
-                f"Run {run_id} log 下載失敗（rc={log.returncode}）：{(log.stderr or '').strip()[:160]}")
+                f"Run {run_id} schedule-guard log 下載失敗（rc={log.returncode}）：{(log.stderr or '').strip()[:160]}")
+            out["coverage_complete"] = False
             continue
         item = audit_schedule_run(run, log.stdout)
         out["runs"].append(item)
         out["runs_checked"] += 1
         if item["classification"] == "MONITORING_FAILURE":
             out["monitoring_failures"].append(f"Run {run_id}：{item['note']}")
+            out["coverage_complete"] = False
     out["ok"] = not out["monitoring_failures"]
     return out, 0 if out["ok"] else 2
 
