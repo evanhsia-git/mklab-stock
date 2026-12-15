@@ -2548,6 +2548,57 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertTrue(any("schedule-guard log 下載失敗" in x for x in result["monitoring_failures"]))
 
 
+    def test_expected_schedule_missing_only_after_guard_window(self):
+        now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        rows = g.evaluate_expected_schedules(now, [])
+        target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                      and x["expected_at"].startswith("2026-12-15"))
+        self.assertEqual(target["classification"], "MISSING")
+
+    def test_expected_schedule_on_time(self):
+        now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        audited = [{"schedule": "30 9 * * 1-5", "created_at": "2026-12-15T17:35:00+08:00",
+                    "run_id": "11", "classification": "IN_WINDOW"}]
+        rows = g.evaluate_expected_schedules(now, audited)
+        target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                      and x["expected_at"].startswith("2026-12-15"))
+        self.assertEqual(target["classification"], "ON_TIME")
+
+    def test_expected_schedule_delayed(self):
+        now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        audited = [{"schedule": "30 9 * * 1-5", "created_at": "2026-12-15T18:15:00+08:00",
+                    "run_id": "12", "classification": "IN_WINDOW"}]
+        rows = g.evaluate_expected_schedules(now, audited)
+        target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                      and x["expected_at"].startswith("2026-12-15"))
+        self.assertEqual(target["classification"], "DELAYED")
+
+    def test_expected_schedule_out_of_window(self):
+        now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        audited = [{"schedule": "30 9 * * 1-5", "created_at": "2026-12-15T19:10:00+08:00",
+                    "run_id": "13", "classification": "OUT_OF_WINDOW_BLOCKED"}]
+        rows = g.evaluate_expected_schedules(now, audited)
+        target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                      and x["expected_at"].startswith("2026-12-15"))
+        self.assertEqual(target["classification"], "OUT_OF_WINDOW")
+
+    def test_incomplete_run_is_pending_not_missing(self):
+        now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        incomplete = [{"databaseId": 14, "createdAt": "2026-12-15T17:40:00+08:00",
+                       "status": "in_progress"}]
+        rows = g.evaluate_expected_schedules(now, [], incomplete)
+        target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                      and x["expected_at"].startswith("2026-12-15"))
+        self.assertEqual(target["classification"], "PENDING")
+
+    def test_future_schedule_is_pending(self):
+        now = dt.datetime(2026, 12, 15, 18, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        rows = g.evaluate_expected_schedules(now, [])
+        target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                      and x["expected_at"].startswith("2026-12-15"))
+        self.assertEqual(target["classification"], "PENDING")
+
+
 
 if __name__ == "__main__":
     unittest.main()
