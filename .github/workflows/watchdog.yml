@@ -123,20 +123,18 @@ jobs:
           } > "$RUNNER_TEMP/schedule-audit-msg.txt"
           python3 scripts/telegram_notify.py --message-file "$RUNNER_TEMP/schedule-audit-msg.txt" --strict
 
+      - name: 建立告警去重標記檔
+        if: (steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete') && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success'
+        run: |
+          mkdir -p "$RUNNER_TEMP/schedule-audit-alert"
+          printf '%s\\n' "${{ steps.audit.outputs.alert_key }}" > "$RUNNER_TEMP/schedule-audit-alert/key.txt"
+
       - name: 儲存排程告警去重標記
         if: (steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete') && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/schedule-audit-alert
           key: schedule-audit-alert-${{ steps.audit.outputs.alert_key }}
-        env:
-          ALERT_KEY: ${{ steps.audit.outputs.alert_key }}
-
-      - name: 建立告警去重標記檔
-        if: (steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete') && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success'
-        run: |
-          mkdir -p "$RUNNER_TEMP/schedule-audit-alert"
-          printf '%s\\n' "${{ steps.audit.outputs.alert_key }}" > "$RUNNER_TEMP/schedule-audit-alert/key.txt"
 
       - name: 異常時保留失敗狀態
         if: steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete'
