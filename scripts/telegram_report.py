@@ -563,15 +563,17 @@ def build_no_data_execution_summary(run: dict, token: str | None) -> str:
                       if j.get("name") == "schedule-guard"), "UNKNOWN")
         details = [f"• {name}：{by_name.get(name, 'NOT_FOUND')}"
                    for name in sorted(data_jobs)]
-        evidence = "已取得 Jobs 結果" if selected else "無法取得資料群組 Job 證據"
+evidence = "已取得 Jobs 結果" if selected else "無法取得資料群組 Job 證據"
+        classification = "NO_DATA_EXECUTED"
     except Exception as exc:
         details = [f"• Jobs 查詢失敗：{mask_secret(str(exc))[:100]}"]
         guard = "UNKNOWN"
         evidence = "監控證據不足"
-    return "\\n".join([
-        "⚠️ MKLAB-STOCK 排程未執行資料更新",
+        classification = "EXECUTION_STATUS_UNKNOWN"
+    return "\n".join([
+        "⚠️ MKLAB-STOCK 排程執行狀態需確認",
         "",
-        "分類：NO_DATA_EXECUTED（不是資料更新成功）",
+        f"分類：{classification}",
         f"發生時間：{_fmt_dt(run.get('run_started_at'))}",
         f"Run URL：{run.get('html_url')}",
         f"schedule-guard Job：{guard}",
