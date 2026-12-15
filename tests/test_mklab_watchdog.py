@@ -2364,5 +2364,77 @@ class HolidayCalendarTests(unittest.TestCase):
                                         holidays_by_year=hol))
 
 
+
+class ScheduleAuditTests(unittest.TestCase):
+    def test_parse_guard_schedule_and_result(self):
+        log = "env:\n  SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=false reason=out of window"
+        self.assertEqual(g.parse_schedule_from_run_log(log), "30 9 * * 1-5")
+        self.assertIs(g.parse_schedule_guard_result(log), False)
+
+    def test_parse_job_sched_fallback(self):
+        self.assertEqual(g.parse_schedule_from_run_log('echo "sched=30 22 * * 1-5" >> "$GITHUB_OUTPUT"'),
+                         "30 22 * * 1-5")
+
+    def test_conflicting_schedule_is_not_guessed(self):
+        log = "SCHEDULE: 30 9 * * 1-5\nSCHEDULE: 0 13 * * *"
+        self.assertEqual(g.parse_schedule_from_run_log(log), "__CONFLICTING_SCHEDULES__")
+
+    def test_49483039995_out_of_window_guarded(self):
+        run = {"databaseId": 49483039995, "createdAt": "2026-12-15T06:53:05Z",
+               "status": "completed", "conclusion": "success"}
+        item = g.audit_schedule_run(run, "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=false")
+        self.assertEqual(item["classification"], "OUT_OF_WINDOW_BLOCKED")
+        self.assertFalse(item["in_allowed_window"])
+
+    def test_48971320906_out_of_window_guard_unknown(self):
+        run = {"databaseId": 48971320906, "createdAt": "2026-12-12T11:56:42Z",
+               "status": "completed", "conclusion": "success"}
+        item = g.audit_schedule_run(run, 'echo "sched=30 22 * * 1-5"')
+        self.assertEqual(item["classification"], "OUT_OF_WINDOW_GUARD_UNKNOWN")
+
+    def test_49520186258_out_of_window_guarded(self):
+        run = {"databaseId": 49520186258, "createdAt": "2026-12-15T10:35:40Z",
+               "status": "completed", "conclusion": "success"}
+        item = g.audit_schedule_run(run, "SCHEDULE: 0 13 * * *\n[schedule-guard] allowed=false")
+        self.assertEqual(item["classification"], "OUT_OF_WINDOW_BLOCKED")
+
+    def test_in_window_does_not_claim_data_complete(self):
+        run = {"databaseId": 1, "createdAt": "2026-12-15T09:35:00Z",
+               "status": "completed", "conclusion": "success"}
+        item = g.audit_schedule_run(run, "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=true")
+        self.assertEqual(item["classification"], "IN_WINDOW")
+        self.assertIn("不代表資料完整", item["note"])
+
+    def test_missing_schedule_is_monitoring_failure(self):
+        run = {"databaseId": 2, "createdAt": "2026-12-15T09:35:00Z",
+               "status": "completed", "conclusion": "success"}
+        self.assertEqual(g.audit_schedule_run(run, "")["classification"], "MONITORING_FAILURE")
+
+    def test_unknown_schedule_is_monitoring_failure(self):
+        run = {"databaseId": 3, "createdAt": "2026-12-15T09:35:00Z",
+               "status": "completed", "conclusion": "success"}
+        self.assertEqual(g.audit_schedule_run(run, "SCHEDULE: 1 2 * * *")["classification"],
+                         "MONITORING_FAILURE")
+
+    def test_api_failure_is_not_missed_run(self):
+        failed = subprocess.CompletedProcess([], 1, "", "authentication failed")
+        with mock.patch.object(g.subprocess, "run", return_value=failed):
+            result, code = g.run_schedule_audit()
+        self.assertEqual(code, 2)
+        self.assertFalse(result["ok"])
+        self.assertIn("查詢失敗", result["monitoring_failures"][0])
+        self.assertNotIn("missed", result["scope"])
+
+    def test_log_download_failure_is_monitoring_failure(self):
+        good = subprocess.CompletedProcess([], 0, '[{"databaseId":1}]', "")
+        bad = subprocess.CompletedProcess([], 1, "", "log unavailable")
+        with mock.patch.object(g.subprocess, "run", side_effect=[good, bad]):
+            result, code = g.run_schedule_audit()
+        self.assertEqual(code, 2)
+        self.assertEqual(result["runs_checked"], 0)
+        self.assertTrue(any("log 下載失敗" in x for x in result["monitoring_failures"]))
+
+
+
 if __name__ == "__main__":
     unittest.main()
