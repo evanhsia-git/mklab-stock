@@ -2443,7 +2443,24 @@ class ScheduleAuditTests(unittest.TestCase):
             workflow = source.read()
         match = re.search(r"windows\s*=\s*(\{.*?\n\s{14}\})", workflow, re.S)
         self.assertIsNotNone(match, "daily-update.yml 的 schedule-guard windows 字典必須可解析")
-        self.assertEqual(ast.literal_eval(match.group(1)), g.SCHEDULE_AUDIT_WINDOWS)
+        # workflow 使用 6 * 60 等簡單整數運算；只允許常數、集合/元組、字典及 +/*，
+        # 不使用 eval，避免執行 workflow 中任意程式碼。
+        def safe_literal(node):
+            if isinstance(node, ast.Constant) and isinstance(node.value, (int, str)):
+                return node.value
+            if isinstance(node, ast.Set):
+                return {safe_literal(item) for item in node.elts}
+            if isinstance(node, ast.Tuple):
+                return tuple(safe_literal(item) for item in node.elts)
+            if isinstance(node, ast.Dict):
+                return {safe_literal(key): safe_literal(value)
+                        for key, value in zip(node.keys, node.values)}
+            if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Mult)):
+                left, right = safe_literal(node.left), safe_literal(node.right)
+                return left + right if isinstance(node.op, ast.Add) else left * right
+            raise ValueError(f"workflow windows 含不支援語法：{ast.dump(node)}")
+        parsed = safe_literal(ast.parse(match.group(1), mode="eval").body)
+        self.assertEqual(parsed, g.SCHEDULE_AUDIT_WINDOWS)
 
     def test_schedule_audit_skips_incomplete_and_scopes_repo_and_job_log(self):
         runs = [{"databaseId": 1, "createdAt": "2026-12-15T09:35:00Z",
