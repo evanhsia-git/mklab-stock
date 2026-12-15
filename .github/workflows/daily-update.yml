@@ -70,6 +70,9 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       allowed: ${{ steps.guard.outputs.allowed }}
+      reason: ${{ steps.guard.outputs.reason }}
+      taipei_now: ${{ steps.guard.outputs.taipei_now }}
+      schedule: ${{ steps.guard.outputs.schedule }}
     steps:
       - name: 驗證排程實際時段（Asia/Taipei）
         id: guard
@@ -86,6 +89,7 @@ jobs:
           schedule = os.environ.get("SCHEDULE", "")
           allowed = False
           reason = "unsupported event"
+          now = datetime.now(ZoneInfo("Asia/Taipei"))
 
           if event == "workflow_dispatch":
               allowed = True
@@ -100,7 +104,6 @@ jobs:
                   "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
               }
               spec = windows.get(schedule)
-              now = datetime.now(ZoneInfo("Asia/Taipei"))
               minute = now.hour * 60 + now.minute
               if spec:
                   days, start, end = spec
@@ -113,6 +116,17 @@ jobs:
           print(f"[schedule-guard] allowed={str(allowed).lower()} reason={reason}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"allowed={'true' if allowed else 'false'}\n")
+              out.write(f"reason={reason}\n")
+              out.write(f"taipei_now={now.isoformat(timespec='seconds')}\n")
+              out.write(f"schedule={schedule or 'manual'}\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("### daily-update 排程 Guard\n\n")
+              summary.write(f"- 結果：**{'ALLOWED' if allowed else 'BLOCKED'}**\n")
+              summary.write(f"- 台北時間：`{now.isoformat(timespec='seconds')}`\n")
+              summary.write(f"- Schedule：`{schedule or 'manual'}`\n")
+              summary.write(f"- 判斷：{reason}\n")
+              if not allowed:
+                  summary.write("- 資料工作：本次應全部 skipped；不得視為資料更新成功。\n")
           if not allowed:
               print("::notice::排程不在允許的台北時段，安全跳過；不執行資料更新與自動重試。")
           PY
