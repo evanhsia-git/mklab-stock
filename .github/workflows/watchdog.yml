@@ -9,6 +9,7 @@ name: watchdog
 on:
   schedule:
     - cron: "30 10 * * 1-5"  # UTC 10:30 = 台北 18:30，週一至週五
+    - cron: "*/15 * * * *"  # P1：每 15 分鐘唯讀檢查預期 daily-update 班次是否漏跑
   workflow_dispatch:
 
 permissions:
@@ -16,11 +17,12 @@ permissions:
   actions: read
 
 concurrency:
-  group: watchdog
+  group: watchdog-${{ github.event.schedule || 'manual' }}
   cancel-in-progress: false
 
 jobs:
   check:
+    if: github.event_name != 'schedule' || github.event.schedule != '*/15 * * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -63,4 +65,79 @@ jobs:
         if: steps.wd.outputs.exit_code != '0'
         run: |
           echo "watchdog exit ${{ steps.wd.outputs.exit_code }} ≠ 0，以失敗結束"
+          exit 1
+
+  schedule-audit:
+    if: github.event_name == 'schedule' && github.event.schedule == '*/15 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: 預期班次稽核（唯讀）
+        id: audit
+        continue-on-error: true
+        run: |
+          set +e
+          OUT="$RUNNER_TEMP/schedule-audit.json"
+          python3 scripts/mklab_watchdog.py --mode schedule-audit --schedule-audit-limit 30 \
+            --repo "$GITHUB_WORKSPACE" --venv-py "$(command -v python3)" \
+            --repo-slug "$GITHUB_REPOSITORY" > "$OUT" 2>&1
+          RC=$?
+          echo "exit_code=$RC" >> "$GITHUB_OUTPUT"
+          STATUS=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status","unknown"))' "$OUT" 2>/dev/null || echo unknown)
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+          ALERT_KEY=$(python3 -c 'import hashlib,json,sys; d=json.load(open(sys.argv[1])); rows=d.get("schedule_incidents",[]); raw="\\n".join(sorted(str(x.get("schedule"))+"|"+str(x.get("expected_at"))+"|"+str(x.get("classification")) for x in rows) + [str(x) for x in d.get("monitoring_failures",[])] + [str(x) for x in d.get("skipped_incomplete_run_ids",[])]); print(hashlib.sha256(raw.encode()).hexdigest()[:24])' "$OUT" 2>/dev/null || echo unknown)
+          echo "alert_key=$ALERT_KEY" >> "$GITHUB_OUTPUT"
+          cat "$OUT"
+
+      - name: 還原排程告警去重標記
+        id: alert_cache
+        if: steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/schedule-audit-alert
+          key: schedule-audit-alert-${{ steps.audit.outputs.alert_key }}
+
+      - name: 排程異常通知
+        id: notify
+        if: (steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete') && steps.alert_cache.outputs.cache-hit != 'true'
+        run: |
+          {
+            echo "mklab daily-update 排程監控異常"
+            echo "status: ${{ steps.audit.outputs.status }}"
+            echo "exit_code: ${{ steps.audit.outputs.exit_code }}"
+            echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            cat "$RUNNER_TEMP/schedule-audit.json"
+          } > "$RUNNER_TEMP/schedule-audit-msg.txt"
+          python3 scripts/telegram_notify.py --message-file "$RUNNER_TEMP/schedule-audit-msg.txt" --strict
+
+      - name: 建立告警去重標記檔
+        if: (steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete') && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success'
+        run: |
+          mkdir -p "$RUNNER_TEMP/schedule-audit-alert"
+          printf '%s\\n' "${{ steps.audit.outputs.alert_key }}" > "$RUNNER_TEMP/schedule-audit-alert/key.txt"
+
+      - name: 儲存排程告警去重標記
+        if: (steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete') && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/schedule-audit-alert
+          key: schedule-audit-alert-${{ steps.audit.outputs.alert_key }}
+
+      - name: 異常時保留失敗狀態
+        if: steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete'
+        run: |
+          echo "::error::schedule-audit status=${{ steps.audit.outputs.status }} exit=${{ steps.audit.outputs.exit_code }}"
           exit 1

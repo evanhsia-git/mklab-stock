@@ -739,7 +739,86 @@ def audit_schedule_run(run, log_text):
     return result
 
 
-def run_schedule_audit(limit=30, total_timeout=180):
+def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookback_days=3):
+    """Compare expected Taipei schedule occurrences with observed GitHub Runs.
+
+    Only occurrences whose existing schedule-guard window has elapsed can be
+    classified MISSING. Incomplete Runs are held as PENDING, never called missing.
+    This is metadata/log-only and does not trigger or repair data workflows.
+    """
+    tz = ZoneInfo("Asia/Taipei")
+    if now.tzinfo is None:
+        raise ValueError("now 必須包含時區")
+    local_now = now.astimezone(tz)
+    incomplete_runs = incomplete_runs or []
+    occurrences = []
+    for days_back in range(max(0, int(lookback_days)), -1, -1):
+        day = local_now.date() - dt.timedelta(days=days_back)
+        for schedule, (days, start_minute, end_minute) in SCHEDULE_AUDIT_WINDOWS.items():
+            if day.isoweekday() not in days:
+                continue
+            start_at = dt.datetime.combine(day, dt.time(), tzinfo=tz) + dt.timedelta(minutes=start_minute)
+            end_at = dt.datetime.combine(day, dt.time(), tzinfo=tz) + dt.timedelta(minutes=end_minute)
+            occurrences.append((start_at, end_at, schedule))
+    occurrences.sort(key=lambda x: x[0])
+
+    def local_created(run):
+        try:
+            value = dt.datetime.fromisoformat(str(run.get("createdAt") or "").replace("Z", "+00:00"))
+            if value.tzinfo is None:
+                return None
+            return value.astimezone(tz)
+        except (TypeError, ValueError):
+            return None
+
+    output = []
+    for start_at, end_at, schedule in occurrences:
+        if local_now < end_at:
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "classification": "PENDING", "note": "尚未超過 schedule-guard 允許窗口"})
+            continue
+        matches = []
+        for item in audited_runs:
+            if item.get("schedule") != schedule:
+                continue
+            created = local_created({"createdAt": item.get("created_at")})
+            if created and start_at <= created < start_at + dt.timedelta(days=1):
+                matches.append((created, item))
+        if matches:
+            created, item = min(matches, key=lambda pair: pair[0])
+            kind = item.get("classification")
+            if kind == "IN_WINDOW":
+                delay = max(0, int((created - start_at).total_seconds() // 60))
+                classification = "ON_TIME" if delay <= 10 else "DELAYED"
+                note = f"Run 建立延遲 {delay} 分鐘；Guard 窗口內"
+            elif kind.startswith("OUT_OF_WINDOW"):
+                classification = "OUT_OF_WINDOW"
+                note = item.get("note") or "Run 位於允許窗口外"
+            else:
+                classification = "MONITORING_FAILURE"
+                note = item.get("note") or "Run 的 schedule/Guard 證據不足"
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "run_id": item.get("run_id"), "created_at": item.get("created_at"),
+                           "classification": classification, "note": note})
+            continue
+
+        pending = []
+        for run in incomplete_runs:
+            created = local_created(run)
+            if created and start_at <= created < end_at:
+                pending.append(run)
+        if pending:
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "run_id": str(pending[0].get("databaseId") or ""),
+                           "classification": "PENDING",
+                           "note": "觀察到未完成的 schedule Run；完成前不判定漏班"})
+        else:
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "classification": "MISSING", "note": "超過允許窗口仍無對應 schedule Run"})
+    return output
+
+
+def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_days=3):
     """唯讀稽核已建立的 schedule Runs。
 
     status/ok 是覆蓋完整性的權威欄位：
@@ -752,9 +831,10 @@ def run_schedule_audit(limit=30, total_timeout=180):
     out = {"ok": False, "mode": "schedule-audit", "runs_seen": 0, "runs_checked": 0,
            "runs_skipped_incomplete": 0, "skipped_incomplete_run_ids": [],
            "coverage_complete": True, "monitoring_failures": [], "runs": [],
+           "expected_schedules": [],
            "status": "failed", "summary": "稽核尚未完成",
            "exit_code": 2,
-           "scope": "僅稽核已建立的 schedule Runs；未完成 Run 會明確略過；不判定預期班次漏跑或資料完整性"}
+           "scope": "唯讀稽核已建立的 schedule Runs，並檢查已超過 Guard 窗口的預期班次；不觸發資料更新"}
     timeout_seconds = max(1, int(total_timeout))
     deadline = time.monotonic() + timeout_seconds
     budget_failure_recorded = False
@@ -807,6 +887,7 @@ def run_schedule_audit(limit=30, total_timeout=180):
         return out, 2
 
     out["runs_seen"] = len(runs)
+    incomplete_runs = [run for run in runs if run.get("status") != "completed"]
     for run in runs:
         if time.monotonic() >= deadline:
             mark_budget_exhausted()
@@ -875,10 +956,21 @@ def run_schedule_audit(limit=30, total_timeout=180):
             out["monitoring_failures"].append(f"Run {run_id}：{item['note']}")
             out["coverage_complete"] = False
 
-    if out["monitoring_failures"]:
+    audit_now = now or dt.datetime.now(ZoneInfo("Asia/Taipei"))
+    out["expected_schedules"] = evaluate_expected_schedules(audit_now, out["runs"], incomplete_runs, expected_lookback_days)
+    incidents = [x for x in out["expected_schedules"]
+                 if x["classification"] in ("MISSING", "OUT_OF_WINDOW", "MONITORING_FAILURE")]
+    out["schedule_incidents"] = incidents
+
+    if out["monitoring_failures"] or any(x["classification"] == "MONITORING_FAILURE" for x in incidents):
         out["status"] = "failed"
         out["summary"] = "稽核失敗：監控證據不足或 GitHub 查詢錯誤"
         out["exit_code"] = 2
+    elif incidents:
+        out["status"] = "alert"
+        out["summary"] = "排程異常：" + "；".join(
+            f"{x['classification']} {x['schedule']} @ {x['expected_at']}" for x in incidents[:8])
+        out["exit_code"] = 1
     elif not out["coverage_complete"]:
         out["status"] = "partial"
         out["summary"] = (f"未完整覆蓋：已檢查 {out['runs_checked']}/{out['runs_seen']} 筆，"
