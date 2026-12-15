@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 5
     env:
       WF_RUN_NAME: ${{ github.event_name == 'schedule' && 'health-check' || github.event.workflow_run.name }}
+      WF_RUN_EVENT: ${{ github.event.workflow_run.event || '' }}
       WF_RUN_ID: ${{ github.event.workflow_run.id || github.run_id }}
       WF_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }}
       WF_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
