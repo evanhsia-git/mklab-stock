@@ -494,7 +494,7 @@ def _etf_fee_symbols(fee_doc):
 
 
 def _official_delisting_dates(doc):
-    """讀取具官方來源的退市登錄；任何欄位不完整或來源網域不符即不採用。"""
+    """讀取具官方來源的退市登錄；欄位、日期、網域及端點均須符合白名單。"""
     if not isinstance(doc, dict) or doc.get("schema_version") != "1.0.0":
         return {}
     securities = doc.get("securities")
@@ -507,14 +507,35 @@ def _official_delisting_dates(doc):
         market = row.get("market")
         if market not in ("TWSE", "TPEx") or not _is_valid_iso_date(row.get("delisting_date")):
             continue
+        name = row.get("name")
+        note = row.get("source_note")
+        if not isinstance(name, str) or not name.strip() or not isinstance(note, str) or not note.strip():
+            continue
         try:
             u = urlparse(row.get("source_url") or "")
-        except ValueError:
+            if (u.scheme != "https" or u.username or u.password or u.port is not None
+                    or u.fragment or not u.hostname):
+                continue
+        except (TypeError, ValueError):
             continue
-        expected_host = "www.twse.com.tw" if market == "TWSE" else "www.tpex.org.tw"
-        if u.scheme != "https" or u.hostname != expected_host or u.path in ("", "/"):
-            continue
-        if not isinstance(row.get("name"), str) or not row["name"].strip():
+        path = u.path.rstrip("/")
+        if market == "TWSE":
+            allowed = (
+                (u.hostname == "www.twse.com.tw"
+                 and path == "/rwd/en/company/suspendListing"
+                 and sorted(u.query.split("&")) == ["response=html"])
+                or (u.hostname == "openapi.twse.com.tw"
+                    and path == "/v1/company/suspendListingCsvAndHtml"
+                    and not u.query)
+            )
+        else:
+            allowed = (
+                u.hostname == "www.tpex.org.tw"
+                and path.startswith("/storage/eb_data/")
+                and path.endswith(".html")
+                and not u.query
+            )
+        if not allowed:
             continue
         out[sym] = row["delisting_date"]
     return out
