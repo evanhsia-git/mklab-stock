@@ -1865,21 +1865,29 @@ def run_indices():
                     "as_of": str(last.name.date()),
                 }
                 if sym == "^TWII":
+                    # 使用台股「最近已完成交易日」而非 yfinance 最新日線日期。
+                    # 盤中 yfinance 可能已產生當日 bar，但 TWSE 尚未公布定稿收盤；
+                    # 13:30 前 _expected_trade_day() 會回到前一有效交易日，避免把盤中日當收盤日。
+                    target_as_of = _expected_trade_day()
                     try:
-                        official = _fetch_twse_taiex_close(rec["as_of"])
+                        official = _fetch_twse_taiex_close(target_as_of)
                     except Exception as e:
                         official = None
-                        LOG.warn(f"TWSE TAIEX 官方收盤核驗失敗：{e}")
+                        LOG.warn(f"TWSE TAIEX 官方收盤核驗失敗（目標日 {target_as_of}）：{e}")
                     if official:
                         if abs(official["close"] - rec["close"]) > max(1.0, rec["close"] * 0.001):
                             LOG.warn(f"TAIEX yfinance 與 TWSE 官方收盤不同："
                                      f"yfinance={rec['close']} official={official['close']}；採官方值")
-                        official["chg_20d"] = chg_20d
+                        # 20D 報酬也必須截止到同一個官方交易日，不能混用盤中最新 bar。
+                        _target_date = dt.date.fromisoformat(target_as_of)
+                        _target_history = h.loc[h.index.date <= _target_date]
+                        official["chg_20d"] = calc_chg_20d(_target_history["Close"].tolist())
+                        LOG.info(f"TAIEX 官方收盤已對齊最近完成交易日：{target_as_of}")
                         return official
                     rec["source"] = "yfinance"
                     rec["finalized"] = False
-                    LOG.warn(f"^TWII {rec['as_of']} 未取得同日 TWSE 官方收盤證據；"
-                             "保留 yfinance 參考值，但不得進入正式 Digest")
+                    LOG.warn(f"^TWII 最近已完成交易日 {target_as_of} 未取得 TWSE 官方收盤證據；"
+                             f"yfinance 參考日期={rec['as_of']}，不得進入正式 Digest")
                 return rec
             except Exception as e:
                 last_err = f"{sym}: {e}"
