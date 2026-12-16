@@ -215,6 +215,14 @@ def save_digest(digest):
                     _legacy["verification"] = "legacy-preserved-unverified"
                     digest["market"] = _legacy
                     print("[build_digest] 官方來源暫不可用：保留同日既有 market（標記未重新核驗）")
+                # market 可能沿用同日舊摘要；provenance 的 indices SHA/meta 仍描述
+                # 本次實際讀取的 indices.json，但 TAIEX 欄位必須描述最終寫入的 market。
+                _provenance = digest.get("source_provenance")
+                _preserved_market = digest.get("market")
+                if isinstance(_provenance, dict) and isinstance(_preserved_market, dict):
+                    _provenance["taiex_as_of"] = _preserved_market.get("as_of")
+                    _provenance["taiex_source"] = _preserved_market.get("source")
+                    _provenance["taiex_finalized"] = _preserved_market.get("finalized") is True
         except (OSError, ValueError, TypeError, AttributeError):
             pass
     with open(path, 'w', encoding='utf-8') as f:
