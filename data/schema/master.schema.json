@@ -93,6 +93,6 @@
  },
  "x-notes": {
   "sym": "台股保留前導零字串（0050 非 50）；美股 ticker 大寫；B 尾債券 ETF（00957B）同規則",
-  "contract": "Phase 1（2026-12-10，PR #103 計畫）：對齊實際格式——頂層 {meta, stocks}；item required=[sym, name]。Phase 2（本版）：型別契約——欄位型別依 2026-12-13 對正式 stocks.json 全欄 census 實證（75 欄、1463 列）定義：數值欄 [number,null]（null＝停牌/缺值合法，存在但為 null 與欄位缺席不同，缺席不驗證）、is_etf boolean、price_asof 日期 pattern、trading_status/security_type enum。非法 null（如 sym/is_etf 為 null）與錯誤型別（如字串價格）會 FAIL。未枚舉欄位（additionalProperties 預設允許）仍由 qa_gate 業務規則把關。market/schema_version/updated_at 為 Phase 3B 設計欄位，從未存在且無讀取端——不補造資料。"
+  "contract": "Phase 1（2026-12-10，PR #103 計畫）：對齊實際格式——頂層 {meta, stocks}；item required=[sym, name]。Phase 2（本版）：型別契約——欄位型別依 2026-12-13 對正式 stocks.json 全欄 census 實證（73 欄、1463 列）定義：數值欄 [number,null]（null＝停牌/缺值合法，存在但為 null 與欄位缺席不同，缺席不驗證）、is_etf boolean、price_asof 日期 pattern、trading_status/security_type enum。非法 null（如 sym/is_etf 為 null）與錯誤型別（如字串價格）會 FAIL。未枚舉欄位（additionalProperties 預設允許）仍由 qa_gate 業務規則把關。market/schema_version/updated_at 為 Phase 3B 設計欄位，從未存在且無讀取端——不補造資料。"
  }
 }
