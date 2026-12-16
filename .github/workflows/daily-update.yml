@@ -922,8 +922,32 @@ jobs:
             JOB_ID=$(jq -r ".[$IDX].id" <<< "$FAILED_JOBS")
             JOB_NAME=$(jq -r ".[$IDX].name" <<< "$FAILED_JOBS")
             JOB_LOG="$RUNNER_TEMP/failed-job-$JOB_ID.log"
-            if ! gh run view "${{ github.run_id }}" --repo "${{ github.repository }}" --job "$JOB_ID" --log > "$JOB_LOG"; then
-              echo "::error::無法取得失敗 Job $JOB_NAME log；分類證據不足，禁止自動重試"
+            JOB_LOG_RAW="$RUNNER_TEMP/failed-job-$JOB_ID.raw"
+            # 本 job 本身屬於同一 workflow run；gh run view 會因整個 run 尚未完成而拒絕輸出，
+            # 即使目標失敗 job 已 completed。改用 job logs API 直接取已完成 job 的日誌。
+            if ! gh api --method GET "repos/${{ github.repository }}/actions/jobs/$JOB_ID/logs" > "$JOB_LOG_RAW"; then
+              echo "::error::無法透過 job logs API 取得失敗 Job $JOB_NAME log；分類證據不足，禁止自動重試"
+              ALL_TRANSIENT=0
+              break
+            fi
+            if ! python3 - "$JOB_LOG_RAW" "$JOB_LOG" <<'PY'
+            import sys
+            import zipfile
+            from pathlib import Path
+            raw_path, log_path = map(Path, sys.argv[1:])
+            raw = raw_path.read_bytes()
+            if zipfile.is_zipfile(raw_path):
+                with zipfile.ZipFile(raw_path) as archive:
+                    names = sorted(n for n in archive.namelist() if n.lower().endswith((".txt", ".log")))
+                    text = "\\n".join(archive.read(n).decode("utf-8", errors="replace") for n in names)
+            else:
+                text = raw.decode("utf-8", errors="replace")
+            if not text.strip():
+                raise SystemExit("job logs API returned empty or unrecognized log content")
+            log_path.write_text(text, encoding="utf-8")
+            PY
+            then
+              echo "::error::失敗 Job $JOB_NAME log 解碼失敗或內容為空；禁止自動重試"
               ALL_TRANSIENT=0
               break
             fi
