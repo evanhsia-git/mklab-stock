@@ -70,7 +70,7 @@ def decode_job_log(raw_path: str | Path, log_path: str | Path) -> str:
                 name for name in archive.namelist()
                 if name.lower().endswith((".txt", ".log"))
             )
-            text = "\\n".join(
+            text = "\n".join(
                 archive.read(name).decode("utf-8", errors="replace")
                 for name in names
             )
