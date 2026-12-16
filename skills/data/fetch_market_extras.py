@@ -270,17 +270,40 @@ def main():
     for k in ("revenue", "margin", "profitability", "eps_official", "halts", "holidays"):
         payload["meta"]["counts"][k] = len(payload[k])
 
-    # 保護：先前有資料而這次抓到 0 筆 → 視為來源異常，不覆蓋（避免把好資料洗成空的）
+    # 單一端點暫時失敗：沿用該端點前次已驗證資料，不以空集合覆蓋。
+    # 失敗狀態保留在 meta.failed，呼叫端／QA 可辨識資料不是本次更新。
+    # 成功端點若由有資料驟降為 0，仍 fail-closed，不覆蓋任何資料。
+    old = None
     if os.path.exists(OUT):
         try:
-            old = json.load(open(OUT, encoding="utf-8"))
-            regress = [k for k in ("revenue", "margin", "profitability", "eps_official")
-                       if old["meta"]["counts"].get(k, 0) > 0 and payload["meta"]["counts"][k] == 0]
-            if regress:
-                print(f"來源筆數異常歸零 {regress}，中止不覆蓋", file=sys.stderr)
-                return 2
-        except Exception:  # noqa: BLE001
-            pass
+            with open(OUT, encoding="utf-8") as fp:
+                old = json.load(fp)
+            if not isinstance(old, dict) or not isinstance(old.get("meta"), dict):
+                raise ValueError("既有 market-extras.json 結構無效")
+        except Exception as exc:  # noqa: BLE001
+            print(f"既有 market-extras.json 無法安全讀取，中止不覆蓋：{exc}", file=sys.stderr)
+            return 2
+
+    if old is not None:
+        for key in failed:
+            if key in old and isinstance(old[key], (dict, list)):
+                payload[key] = old[key]
+                print(f"  [保留] {key}：本次端點失敗，沿用既有資料")
+            else:
+                print(f"  [warn] {key}：本次端點失敗且無可沿用資料")
+        for key in ("revenue", "margin", "profitability", "eps_official", "halts", "holidays"):
+            payload["meta"]["counts"][key] = len(payload[key])
+
+        count_keys = ("revenue", "margin", "profitability", "eps_official")
+        regress = [
+            key for key in count_keys
+            if key not in failed
+            and old.get("meta", {}).get("counts", {}).get(key, 0) > 0
+            and payload["meta"]["counts"][key] == 0
+        ]
+        if regress:
+            print(f"來源筆數異常歸零 {regress}，中止不覆蓋", file=sys.stderr)
+            return 2
 
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))

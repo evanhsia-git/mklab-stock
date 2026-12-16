@@ -58,6 +58,7 @@ NON_CI_CATEGORY = {
     "test_holdings_sources_395.py": "local-regression",
     "test_run_all_wrapper.py": "local-regression",
     "test_return_periods.py": "local-regression",
+    "test_fetch_market_extras.py": "local-regression",
     "test_sec_edgar_2026_11_24.py": "dated-regression",
 }
 
