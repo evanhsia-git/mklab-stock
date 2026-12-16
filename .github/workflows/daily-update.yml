@@ -287,8 +287,15 @@ jobs:
           python skills/data/fetch_market_extras.py
           python skills/data/integrate_market_extras.py
           python skills/data/compute_industry.py
-          python skills/data/build_digest.py
-          echo "DIGEST_REBUILT=true" >> "$GITHUB_ENV"
+          # tw-stock-daily-only 是資料恢復隔離入口：不可重建依賴 indices.json
+          # 官方 TAIEX finalized 證據的 Digest；避免舊 Digest/provenance 與本次
+          # 個股快照日期不同而誤阻擋行情補抓。一般完整更新仍照常重建 Digest。
+          if [[ "${{ inputs.group }}" != "tw-stock-daily-only" ]]; then
+            python skills/data/build_digest.py
+            echo "DIGEST_REBUILT=true" >> "$GITHUB_ENV"
+          else
+            echo "::notice::tw-stock-daily-only：略過 Digest/RSS 重建，保留既有官方市場摘要"
+          fi
           python scripts/update_state.py record tw-stock-daily --status succeeded
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
@@ -340,7 +347,13 @@ jobs:
           python scripts/update_state.py record tw-stock-fundamentals --status succeeded
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         if: env.RAN_TASKS != ''
-        run: python skills/qa-gate/qa_gate.py --gate --digest-provenance
+        run: |
+          if [[ "${{ inputs.group }}" == "tw-stock-daily-only" ]]; then
+            # 隔離補抓不產生 Digest；仍執行完整 QA Gate，但不核驗本次未重建的 Digest provenance。
+            python skills/qa-gate/qa_gate.py --gate
+          else
+            python skills/qa-gate/qa_gate.py --gate --digest-provenance
+          fi
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
