@@ -128,7 +128,8 @@ jobs:
               if not allowed:
                   summary.write("- 資料工作：本次應全部 skipped；不得視為資料更新成功。\n")
           if not allowed:
-              print("::notice::排程不在允許的台北時段，安全跳過；不執行資料更新與自動重試。")
+              print("::error::排程不在允許的台北時段，安全跳過；本次 Run 必須以失敗結束，觸發 workflow_run 異常通知。")
+              raise SystemExit(1)
           PY
 
   # ════════════════════════════════════════════════════════════
