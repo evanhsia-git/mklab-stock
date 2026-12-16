@@ -9,7 +9,7 @@
   "price": "data/stocks.json",
   "holdings": "data/etf-holdings.json",
   "gaps": "data/gaps.json",
-  "audit_cutoff": "2026-12-11"
+  "audit_cutoff": "2026-12-14"
  },
  "orphan_sources": {
   "description": "母體外（meta 無）但 NAV/持股/行情已存在的代號——可追蹤診斷：新 ETF 須先經官方確認進 meta.funds 才進正式 status",
@@ -22,10 +22,10 @@
   "00400A": {
    "sym": "00400A",
    "nav": {
-    "nav": 10.42,
+    "nav": 10.52,
     "record_date": "2026-12-16",
     "prev_nav": 10.12,
-    "premium_discount_pct": -0.1,
+    "premium_discount_pct": 0.29,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -52,10 +52,10 @@
   "00401A": {
    "sym": "00401A",
    "nav": {
-    "nav": 10.09,
+    "nav": 10.54,
     "record_date": "2026-12-16",
     "prev_nav": 10.25,
-    "premium_discount_pct": 0.11,
+    "premium_discount_pct": 0.42,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -82,10 +82,10 @@
   "00402A": {
    "sym": "00402A",
    "nav": {
-    "nav": 8.24,
+    "nav": 8.23,
     "record_date": "2026-12-16",
     "prev_nav": 8.24,
-    "premium_discount_pct": 1.09,
+    "premium_discount_pct": 1.82,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -112,10 +112,10 @@
   "00403A": {
    "sym": "00403A",
    "nav": {
-    "nav": 7.45,
+    "nav": 7.5,
     "record_date": "2026-12-16",
     "prev_nav": 7.26,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -142,10 +142,10 @@
   "00404A": {
    "sym": "00404A",
    "nav": {
-    "nav": 7.0758,
+    "nav": 7.1146,
     "record_date": "2026-12-16",
     "prev_nav": 7.21,
-    "premium_discount_pct": -0.51,
+    "premium_discount_pct": -0.35,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -172,10 +172,10 @@
   "00405A": {
    "sym": "00405A",
    "nav": {
-    "nav": 6.07,
+    "nav": 6.12,
     "record_date": "2026-12-16",
     "prev_nav": 5.87,
-    "premium_discount_pct": -0.33,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -202,7 +202,7 @@
   "00406A": {
    "sym": "00406A",
    "nav": {
-    "nav": 6.07,
+    "nav": 6.14,
     "record_date": "2026-12-16",
     "prev_nav": 5.91,
     "premium_discount_pct": 0.33,
@@ -232,10 +232,10 @@
   "00407A": {
    "sym": "00407A",
    "nav": {
-    "nav": 6.71,
+    "nav": 6.78,
     "record_date": "2026-12-16",
     "prev_nav": 6.49,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": 0.29,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -262,10 +262,10 @@
   "00408A": {
    "sym": "00408A",
    "nav": {
-    "nav": 6.93,
+    "nav": 6.98,
     "record_date": "2026-12-16",
     "prev_nav": 6.78,
-    "premium_discount_pct": -0.29,
+    "premium_discount_pct": 1.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -274,11 +274,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-09",
-    "n": 44,
-    "n_listed": 44,
+    "asof": "2026-12-16",
+    "n": 39,
+    "n_listed": 39,
     "src": "FIRSTSEC",
-    "items_count": 44,
+    "items_count": 39,
     "complete": true
    },
    "gaps": [],
@@ -292,10 +292,10 @@
   "00409A": {
    "sym": "00409A",
    "nav": {
-    "nav": 6.77,
+    "nav": 6.79,
     "record_date": "2026-12-16",
     "prev_nav": 6.7,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": 0.59,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -304,11 +304,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-08",
-    "n": 49,
-    "n_listed": 49,
+    "asof": "2026-12-15",
+    "n": 50,
+    "n_listed": 50,
     "src": "FUHHWA",
-    "items_count": 49,
+    "items_count": 50,
     "complete": false
    },
    "gaps": [],
@@ -322,10 +322,10 @@
   "00410A": {
    "sym": "00410A",
    "nav": {
-    "nav": 9.3,
+    "nav": 9.37,
     "record_date": "2026-12-16",
     "prev_nav": 9.0,
-    "premium_discount_pct": -0.32,
+    "premium_discount_pct": 0.21,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -352,10 +352,10 @@
   "00411A": {
    "sym": "00411A",
    "nav": {
-    "nav": 8.9,
+    "nav": 8.91,
     "record_date": "2026-12-16",
     "prev_nav": 8.79,
-    "premium_discount_pct": 0.22,
+    "premium_discount_pct": 1.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -391,10 +391,10 @@
   "00412A": {
    "sym": "00412A",
    "nav": {
-    "nav": 6.7,
+    "nav": 6.74,
     "record_date": "2026-12-16",
     "prev_nav": 6.58,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": 0.59,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -421,10 +421,10 @@
   "00413A": {
    "sym": "00413A",
    "nav": {
-    "nav": 8.55,
+    "nav": 8.66,
     "record_date": "2026-12-16",
     "prev_nav": 8.27,
-    "premium_discount_pct": -0.82,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -451,10 +451,10 @@
   "00415A": {
    "sym": "00415A",
    "nav": {
-    "nav": 6.46,
+    "nav": 6.55,
     "record_date": "2026-12-16",
     "prev_nav": 6.26,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.31,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -481,7 +481,7 @@
   "00416A": {
    "sym": "00416A",
    "nav": {
-    "nav": 7.26,
+    "nav": 7.38,
     "record_date": "2026-12-16",
     "prev_nav": 7.08,
     "premium_discount_pct": 0.0,
@@ -511,10 +511,10 @@
   "00418A": {
    "sym": "00418A",
    "nav": {
-    "nav": 7.63,
+    "nav": 7.73,
     "record_date": "2026-12-16",
     "prev_nav": 7.43,
-    "premium_discount_pct": -0.26,
+    "premium_discount_pct": 0.39,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -523,11 +523,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-09",
-    "n": 36,
-    "n_listed": 36,
+    "asof": "2026-12-16",
+    "n": 37,
+    "n_listed": 37,
     "src": "FUHHWA",
-    "items_count": 36,
+    "items_count": 37,
     "complete": true
    },
    "gaps": [],
@@ -541,10 +541,10 @@
   "00419A": {
    "sym": "00419A",
    "nav": {
-    "nav": 9.58,
+    "nav": 9.67,
     "record_date": "2026-12-16",
     "prev_nav": 9.27,
-    "premium_discount_pct": 0.1,
+    "premium_discount_pct": 0.41,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -571,10 +571,10 @@
   "00420A": {
    "sym": "00420A",
    "nav": {
-    "nav": 9.52,
+    "nav": 9.61,
     "record_date": "2026-12-16",
     "prev_nav": 9.37,
-    "premium_discount_pct": -0.21,
+    "premium_discount_pct": 0.52,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -601,10 +601,10 @@
   "00421A": {
    "sym": "00421A",
    "nav": {
-    "nav": 9.49,
+    "nav": 9.5,
     "record_date": "2026-12-16",
     "prev_nav": 9.61,
-    "premium_discount_pct": -0.46,
+    "premium_discount_pct": 0.17,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -631,10 +631,10 @@
   "00422A": {
    "sym": "00422A",
    "nav": {
-    "nav": 9.62,
+    "nav": 9.63,
     "record_date": "2026-12-16",
     "prev_nav": 9.68,
-    "premium_discount_pct": -0.7,
+    "premium_discount_pct": -0.32,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -661,10 +661,10 @@
   "0050": {
    "sym": "0050",
    "nav": {
-    "nav": 85.83,
+    "nav": 86.28,
     "record_date": "2026-12-16",
     "prev_nav": 84.68,
-    "premium_discount_pct": -0.09,
+    "premium_discount_pct": 0.25,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -691,10 +691,10 @@
   "0051": {
    "sym": "0051",
    "nav": {
-    "nav": 108.57,
+    "nav": 109.77,
     "record_date": "2026-12-16",
     "prev_nav": 106.06,
-    "premium_discount_pct": 0.49,
+    "premium_discount_pct": 0.98,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -721,7 +721,7 @@
   "0052": {
    "sym": "0052",
    "nav": {
-    "nav": 50.06,
+    "nav": 50.3,
     "record_date": "2026-12-16",
     "prev_nav": 49.22,
     "premium_discount_pct": -0.2,
@@ -760,10 +760,10 @@
   "0053": {
    "sym": "0053",
    "nav": {
-    "nav": 23.48,
+    "nav": 23.6,
     "record_date": "2026-12-16",
     "prev_nav": 23.03,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": 0.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -799,10 +799,10 @@
   "0055": {
    "sym": "0055",
    "nav": {
-    "nav": 36.99,
+    "nav": 37.7,
     "record_date": "2026-12-16",
     "prev_nav": 37.61,
-    "premium_discount_pct": 0.32,
+    "premium_discount_pct": 0.5,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -829,14 +829,14 @@
   "0056": {
    "sym": "0056",
    "nav": {
-    "nav": 43.38,
+    "nav": 43.92,
     "record_date": "2026-12-16",
     "prev_nav": 43.12,
-    "premium_discount_pct": 0.16,
+    "premium_discount_pct": 0.57,
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 45.0,
+    "close": 45,
     "price_asof": "2026-12-11",
     "trading_status": "active"
    },
@@ -859,10 +859,10 @@
   "0057": {
    "sym": "0057",
    "nav": {
-    "nav": 255.17,
+    "nav": 256.81,
     "record_date": "2026-12-16",
     "prev_nav": 251.7,
-    "premium_discount_pct": -0.26,
+    "premium_discount_pct": -0.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -889,10 +889,10 @@
   "0061": {
    "sym": "0061",
    "nav": {
-    "nav": 22.33,
+    "nav": 22.29,
     "record_date": "2026-12-16",
     "prev_nav": 22.33,
-    "premium_discount_pct": -1.03,
+    "premium_discount_pct": -0.54,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -919,10 +919,10 @@
   "006201": {
    "sym": "006201",
    "nav": {
-    "nav": 29.05,
+    "nav": 29.57,
     "record_date": "2026-12-16",
     "prev_nav": 28.12,
-    "premium_discount_pct": -0.17,
+    "premium_discount_pct": 0.51,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -958,10 +958,10 @@
   "006203": {
    "sym": "006203",
    "nav": {
-    "nav": 155.14,
+    "nav": 156.03,
     "record_date": "2026-12-16",
     "prev_nav": 152.92,
-    "premium_discount_pct": -0.41,
+    "premium_discount_pct": 0.33,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -988,10 +988,10 @@
   "006204": {
    "sym": "006204",
    "nav": {
-    "nav": 184.4,
+    "nav": 185.94,
     "record_date": "2026-12-16",
     "prev_nav": 182.38,
-    "premium_discount_pct": -3.63,
+    "premium_discount_pct": -0.72,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1027,10 +1027,10 @@
   "006205": {
    "sym": "006205",
    "nav": {
-    "nav": 39.22,
+    "nav": 39.09,
     "record_date": "2026-12-16",
     "prev_nav": 39.22,
-    "premium_discount_pct": -0.03,
+    "premium_discount_pct": 0.23,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1057,10 +1057,10 @@
   "006206": {
    "sym": "006206",
    "nav": {
-    "nav": 37.49,
+    "nav": 37.38,
     "record_date": "2026-12-16",
     "prev_nav": 37.45,
-    "premium_discount_pct": -0.29,
+    "premium_discount_pct": 0.08,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1087,10 +1087,10 @@
   "006207": {
    "sym": "006207",
    "nav": {
-    "nav": 29.52,
+    "nav": 29.39,
     "record_date": "2026-12-16",
     "prev_nav": 29.43,
-    "premium_discount_pct": -0.88,
+    "premium_discount_pct": 0.2,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1117,10 +1117,10 @@
   "006208": {
    "sym": "006208",
    "nav": {
-    "nav": 192.94,
+    "nav": 194.1,
     "record_date": "2026-12-16",
     "prev_nav": 190.51,
-    "premium_discount_pct": 0.13,
+    "premium_discount_pct": 0.08,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1147,10 +1147,10 @@
   "00625K": {
    "sym": "00625K",
    "nav": {
-    "nav": 7.95,
+    "nav": 7.94,
     "record_date": "2026-12-16",
     "prev_nav": 7.93,
-    "premium_discount_pct": 0.75,
+    "premium_discount_pct": 0.88,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1186,10 +1186,10 @@
   "00631L": {
    "sym": "00631L",
    "nav": {
-    "nav": 21.62,
+    "nav": 21.88,
     "record_date": "2026-12-16",
     "prev_nav": 21.06,
-    "premium_discount_pct": 0.37,
+    "premium_discount_pct": 0.55,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1225,10 +1225,10 @@
   "00632R": {
    "sym": "00632R",
    "nav": {
-    "nav": 11.97,
+    "nav": 11.87,
     "record_date": "2026-12-16",
     "prev_nav": 12.14,
-    "premium_discount_pct": -0.33,
+    "premium_discount_pct": -0.17,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1255,10 +1255,10 @@
   "00633L": {
    "sym": "00633L",
    "nav": {
-    "nav": 38.53,
+    "nav": 38.51,
     "record_date": "2026-12-16",
     "prev_nav": 38.2,
-    "premium_discount_pct": -0.08,
+    "premium_discount_pct": 0.29,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1285,10 +1285,10 @@
   "00634R": {
    "sym": "00634R",
    "nav": {
-    "nav": 3.51,
+    "nav": 3.5,
     "record_date": "2026-12-16",
     "prev_nav": 3.52,
-    "premium_discount_pct": -0.85,
+    "premium_discount_pct": -0.86,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1315,10 +1315,10 @@
   "00635U": {
    "sym": "00635U",
    "nav": {
-    "nav": 37.73,
+    "nav": 37.48,
     "record_date": "2026-12-16",
     "prev_nav": 38.01,
-    "premium_discount_pct": 0.11,
+    "premium_discount_pct": 0.77,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1345,10 +1345,10 @@
   "00636": {
    "sym": "00636",
    "nav": {
-    "nav": 25.01,
+    "nav": 24.95,
     "record_date": "2026-12-16",
     "prev_nav": 24.93,
-    "premium_discount_pct": -0.24,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1378,7 +1378,7 @@
     "nav": 7.54,
     "record_date": "2026-12-16",
     "prev_nav": 7.52,
-    "premium_discount_pct": -0.27,
+    "premium_discount_pct": 0.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1414,10 +1414,10 @@
   "00637L": {
    "sym": "00637L",
    "nav": {
-    "nav": 16.15,
+    "nav": 16.12,
     "record_date": "2026-12-16",
     "prev_nav": 15.99,
-    "premium_discount_pct": -0.19,
+    "premium_discount_pct": 0.25,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1447,7 +1447,7 @@
     "nav": 7.58,
     "record_date": "2026-12-16",
     "prev_nav": 7.61,
-    "premium_discount_pct": -0.26,
+    "premium_discount_pct": -0.79,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1483,10 +1483,10 @@
   "00639": {
    "sym": "00639",
    "nav": {
-    "nav": 13.02,
+    "nav": 12.98,
     "record_date": "2026-12-16",
     "prev_nav": 12.97,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": 0.54,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1513,10 +1513,10 @@
   "00640L": {
    "sym": "00640L",
    "nav": {
-    "nav": 90.17,
+    "nav": 89.35,
     "record_date": "2026-12-16",
     "prev_nav": 91.55,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": 0.78,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1543,10 +1543,10 @@
   "00641R": {
    "sym": "00641R",
    "nav": {
-    "nav": 3.93,
+    "nav": 3.95,
     "record_date": "2026-12-16",
     "prev_nav": 3.9,
-    "premium_discount_pct": 0.25,
+    "premium_discount_pct": -1.01,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1573,10 +1573,10 @@
   "00642U": {
    "sym": "00642U",
    "nav": {
-    "nav": 27.55,
+    "nav": 27.45,
     "record_date": "2026-12-16",
     "prev_nav": 27.34,
-    "premium_discount_pct": -0.18,
+    "premium_discount_pct": 0.22,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1603,10 +1603,10 @@
   "00643": {
    "sym": "00643",
    "nav": {
-    "nav": 15.41,
+    "nav": 15.31,
     "record_date": "2026-12-16",
     "prev_nav": 15.31,
-    "premium_discount_pct": -0.84,
+    "premium_discount_pct": 0.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1633,10 +1633,10 @@
   "00643K": {
    "sym": "00643K",
    "nav": {
-    "nav": 3.12,
+    "nav": 3.11,
     "record_date": "2026-12-16",
     "prev_nav": 3.08,
-    "premium_discount_pct": -1.6,
+    "premium_discount_pct": -1.29,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1672,10 +1672,10 @@
   "00645": {
    "sym": "00645",
    "nav": {
-    "nav": 53.04,
+    "nav": 53.2,
     "record_date": "2026-12-16",
     "prev_nav": 53.74,
-    "premium_discount_pct": 0.58,
+    "premium_discount_pct": 0.38,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1702,10 +1702,10 @@
   "00646": {
    "sym": "00646",
    "nav": {
-    "nav": 72.18,
+    "nav": 72.34,
     "record_date": "2026-12-16",
     "prev_nav": 71.84,
-    "premium_discount_pct": 0.17,
+    "premium_discount_pct": 0.22,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1732,10 +1732,10 @@
   "00647L": {
    "sym": "00647L",
    "nav": {
-    "nav": 113.65,
+    "nav": 113.89,
     "record_date": "2026-12-16",
     "prev_nav": 112.41,
-    "premium_discount_pct": -1.63,
+    "premium_discount_pct": 0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1771,7 +1771,7 @@
   "00648R": {
    "sym": "00648R",
    "nav": {
-    "nav": 4.38,
+    "nav": 4.37,
     "record_date": "2026-12-16",
     "prev_nav": 4.4,
     "premium_discount_pct": -0.46,
@@ -1804,7 +1804,7 @@
     "nav": 12.98,
     "record_date": "2026-12-16",
     "prev_nav": 13.26,
-    "premium_discount_pct": -0.08,
+    "premium_discount_pct": 0.77,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1831,10 +1831,10 @@
   "00651R": {
    "sym": "00651R",
    "nav": {
-    "nav": 6.0,
+    "nav": 5.98,
     "record_date": "2026-12-16",
     "prev_nav": 5.93,
-    "premium_discount_pct": -1.0,
+    "premium_discount_pct": -1.17,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1861,10 +1861,10 @@
   "00652": {
    "sym": "00652",
    "nav": {
-    "nav": 38.35,
+    "nav": 37.97,
     "record_date": "2026-12-16",
     "prev_nav": 38.31,
-    "premium_discount_pct": -1.23,
+    "premium_discount_pct": -0.42,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1891,10 +1891,10 @@
   "00653L": {
    "sym": "00653L",
    "nav": {
-    "nav": 52.63,
+    "nav": 52.02,
     "record_date": "2026-12-16",
     "prev_nav": 53.13,
-    "premium_discount_pct": -0.25,
+    "premium_discount_pct": 0.06,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1921,10 +1921,10 @@
   "00654R": {
    "sym": "00654R",
    "nav": {
-    "nav": 6.38,
+    "nav": 6.41,
     "record_date": "2026-12-16",
     "prev_nav": 6.35,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.16,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1960,10 +1960,10 @@
   "00655L": {
    "sym": "00655L",
    "nav": {
-    "nav": 26.65,
+    "nav": 26.74,
     "record_date": "2026-12-16",
     "prev_nav": 26.5,
-    "premium_discount_pct": 0.11,
+    "premium_discount_pct": 0.07,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1990,10 +1990,10 @@
   "00656R": {
    "sym": "00656R",
    "nav": {
-    "nav": 6.71,
+    "nav": 6.7,
     "record_date": "2026-12-16",
     "prev_nav": 6.73,
-    "premium_discount_pct": -0.45,
+    "premium_discount_pct": -1.04,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2029,10 +2029,10 @@
   "00657": {
    "sym": "00657",
    "nav": {
-    "nav": 68.31,
+    "nav": 68.95,
     "record_date": "2026-12-16",
     "prev_nav": 69.14,
-    "premium_discount_pct": 1.01,
+    "premium_discount_pct": 0.51,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2059,10 +2059,10 @@
   "00657K": {
    "sym": "00657K",
    "nav": {
-    "nav": 20.59,
+    "nav": 20.83,
     "record_date": "2026-12-16",
     "prev_nav": 20.86,
-    "premium_discount_pct": 1.21,
+    "premium_discount_pct": 0.14,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2098,10 +2098,10 @@
   "00660": {
    "sym": "00660",
    "nav": {
-    "nav": 43.97,
+    "nav": 43.72,
     "record_date": "2026-12-16",
     "prev_nav": 43.94,
-    "premium_discount_pct": -0.96,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2128,14 +2128,14 @@
   "00661": {
    "sym": "00661",
    "nav": {
-    "nav": 74.73,
+    "nav": 75.37,
     "record_date": "2026-12-16",
     "prev_nav": 75.6,
-    "premium_discount_pct": 0.96,
+    "premium_discount_pct": 0.57,
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 75.0,
+    "close": 75,
     "price_asof": "2026-12-11",
     "trading_status": "active"
    },
@@ -2158,10 +2158,10 @@
   "00662": {
    "sym": "00662",
    "nav": {
-    "nav": 21.87,
+    "nav": 21.83,
     "record_date": "2026-12-16",
     "prev_nav": 21.84,
-    "premium_discount_pct": 0.73,
+    "premium_discount_pct": 1.24,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2197,7 +2197,7 @@
   "00663L": {
    "sym": "00663L",
    "nav": {
-    "nav": 60.69,
+    "nav": 61.44,
     "record_date": "2026-12-16",
     "prev_nav": 58.73,
     "premium_discount_pct": -0.07,
@@ -2227,10 +2227,10 @@
   "00664R": {
    "sym": "00664R",
    "nav": {
-    "nav": 1.92,
+    "nav": 1.91,
     "record_date": "2026-12-16",
     "prev_nav": 1.95,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": -0.52,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2257,10 +2257,10 @@
   "00665L": {
    "sym": "00665L",
    "nav": {
-    "nav": 7.46,
+    "nav": 7.51,
     "record_date": "2026-12-16",
     "prev_nav": 7.64,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": 0.27,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2287,10 +2287,10 @@
   "00666R": {
    "sym": "00666R",
    "nav": {
-    "nav": 10.23,
+    "nav": 10.19,
     "record_date": "2026-12-16",
     "prev_nav": 10.12,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.39,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2326,10 +2326,10 @@
   "00668": {
    "sym": "00668",
    "nav": {
-    "nav": 57.82,
+    "nav": 57.69,
     "record_date": "2026-12-16",
     "prev_nav": 57.78,
-    "premium_discount_pct": -0.47,
+    "premium_discount_pct": 0.54,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2359,7 +2359,7 @@
     "nav": 17.43,
     "record_date": "2026-12-16",
     "prev_nav": 17.43,
-    "premium_discount_pct": 1.72,
+    "premium_discount_pct": 0.06,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2395,7 +2395,7 @@
   "00669R": {
    "sym": "00669R",
    "nav": {
-    "nav": 5.89,
+    "nav": 5.88,
     "record_date": "2026-12-16",
     "prev_nav": 5.9,
     "premium_discount_pct": 0.0,
@@ -2425,14 +2425,14 @@
   "00670L": {
    "sym": "00670L",
    "nav": {
-    "nav": 147.37,
+    "nav": 148.53,
     "record_date": "2026-12-16",
     "prev_nav": 144.94,
-    "premium_discount_pct": -0.12,
+    "premium_discount_pct": 0.05,
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 146.0,
+    "close": 146,
     "price_asof": "2026-12-11",
     "trading_status": "active"
    },
@@ -2455,10 +2455,10 @@
   "00671R": {
    "sym": "00671R",
    "nav": {
-    "nav": 2.73,
+    "nav": 2.72,
     "record_date": "2026-12-16",
     "prev_nav": 2.76,
-    "premium_discount_pct": -0.37,
+    "premium_discount_pct": -0.74,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2485,10 +2485,10 @@
   "00673R": {
    "sym": "00673R",
    "nav": {
-    "nav": 12.1,
+    "nav": 12.13,
     "record_date": "2026-12-16",
     "prev_nav": 12.18,
-    "premium_discount_pct": -0.08,
+    "premium_discount_pct": -0.33,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2524,10 +2524,10 @@
   "00674R": {
    "sym": "00674R",
    "nav": {
-    "nav": 33.17,
+    "nav": 33.38,
     "record_date": "2026-12-16",
     "prev_nav": 32.91,
-    "premium_discount_pct": 0.09,
+    "premium_discount_pct": -0.48,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2563,7 +2563,7 @@
   "00675L": {
    "sym": "00675L",
    "nav": {
-    "nav": 182.18,
+    "nav": 183.72,
     "record_date": "2026-12-16",
     "prev_nav": 176.17,
     "premium_discount_pct": 0.18,
@@ -2593,10 +2593,10 @@
   "00676R": {
    "sym": "00676R",
    "nav": {
-    "nav": 6.56,
+    "nav": 6.53,
     "record_date": "2026-12-16",
     "prev_nav": 6.67,
-    "premium_discount_pct": -0.3,
+    "premium_discount_pct": -0.46,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2623,10 +2623,10 @@
   "00678": {
    "sym": "00678",
    "nav": {
-    "nav": 46.54,
+    "nav": 46.42,
     "record_date": "2026-12-16",
     "prev_nav": 46.5,
-    "premium_discount_pct": 0.77,
+    "premium_discount_pct": 1.29,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2653,10 +2653,10 @@
   "00679B": {
    "sym": "00679B",
    "nav": {
-    "nav": 26.97,
+    "nav": 26.9674,
     "record_date": "2026-12-16",
     "prev_nav": 26.9966,
-    "premium_discount_pct": -0.19,
+    "premium_discount_pct": -0.14,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2692,10 +2692,10 @@
   "00680L": {
    "sym": "00680L",
    "nav": {
-    "nav": 6.4884,
+    "nav": 6.5087,
     "record_date": "2026-12-16",
     "prev_nav": 6.5026,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": -0.59,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2722,10 +2722,10 @@
   "00681R": {
    "sym": "00681R",
    "nav": {
-    "nav": 22.0324,
+    "nav": 21.9688,
     "record_date": "2026-12-16",
     "prev_nav": 21.986,
-    "premium_discount_pct": -0.96,
+    "premium_discount_pct": -0.4,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2761,10 +2761,10 @@
   "00682U": {
    "sym": "00682U",
    "nav": {
-    "nav": 22.08,
+    "nav": 22.12,
     "record_date": "2026-12-16",
     "prev_nav": 22.02,
-    "premium_discount_pct": -0.54,
+    "premium_discount_pct": -0.68,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2808,10 +2808,10 @@
   "00683L": {
    "sym": "00683L",
    "nav": {
-    "nav": 24.62,
+    "nav": 24.73,
     "record_date": "2026-12-16",
     "prev_nav": 24.49,
-    "premium_discount_pct": -0.57,
+    "premium_discount_pct": -1.01,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2847,10 +2847,10 @@
   "00684R": {
    "sym": "00684R",
    "nav": {
-    "nav": 14.26,
+    "nav": 14.23,
     "record_date": "2026-12-16",
     "prev_nav": 14.3,
-    "premium_discount_pct": -0.42,
+    "premium_discount_pct": -0.14,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2886,10 +2886,10 @@
   "00685L": {
    "sym": "00685L",
    "nav": {
-    "nav": 7.0,
+    "nav": 7.05,
     "record_date": "2026-12-16",
     "prev_nav": 6.76,
-    "premium_discount_pct": 0.29,
+    "premium_discount_pct": 0.85,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2925,10 +2925,10 @@
   "00686R": {
    "sym": "00686R",
    "nav": {
-    "nav": 1.19,
+    "nav": 1.18,
     "record_date": "2026-12-16",
     "prev_nav": 1.21,
-    "premium_discount_pct": -0.84,
+    "premium_discount_pct": -0.85,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2955,7 +2955,7 @@
   "00687B": {
    "sym": "00687B",
    "nav": {
-    "nav": 27.9789,
+    "nav": 27.97,
     "record_date": "2026-12-16",
     "prev_nav": 28.366,
     "premium_discount_pct": -0.07,
@@ -2994,10 +2994,10 @@
   "00687C": {
    "sym": "00687C",
    "nav": {
-    "nav": 9.2037,
+    "nav": 9.2228,
     "record_date": "2026-12-16",
     "prev_nav": 9.2289,
-    "premium_discount_pct": 0.07,
+    "premium_discount_pct": -0.25,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3033,10 +3033,10 @@
   "00688L": {
    "sym": "00688L",
    "nav": {
-    "nav": 6.4663,
+    "nav": 6.4921,
     "record_date": "2026-12-16",
     "prev_nav": 6.4847,
-    "premium_discount_pct": -0.25,
+    "premium_discount_pct": -0.49,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3063,10 +3063,10 @@
   "00689R": {
    "sym": "00689R",
    "nav": {
-    "nav": 23.1129,
+    "nav": 23.0666,
     "record_date": "2026-12-16",
     "prev_nav": 23.0798,
-    "premium_discount_pct": -0.58,
+    "premium_discount_pct": -0.16,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3102,11 +3102,11 @@
   "00690": {
    "sym": "00690",
    "nav": {
-    "nav": 58.26,
+    "nav": 58.55,
     "record_date": "2026-12-16",
-    "prev_nav": 56.71,
-    "premium_discount_pct": -0.62,
-    "source": "TWSE_MIS"
+    "prev_nav": null,
+    "premium_discount_pct": -0.09,
+    "source": "MONEYDJ"
    },
    "price": {
     "close": 57.6,
@@ -3132,14 +3132,14 @@
   "00692": {
    "sym": "00692",
    "nav": {
-    "nav": 73.04,
+    "nav": 73.5,
     "record_date": "2026-12-16",
     "prev_nav": 72.09,
-    "premium_discount_pct": 0.15,
+    "premium_discount_pct": 0.2,
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 73.0,
+    "close": 73,
     "price_asof": "2026-12-11",
     "trading_status": "active"
    },
@@ -3162,10 +3162,10 @@
   "00693U": {
    "sym": "00693U",
    "nav": {
-    "nav": 22.56,
+    "nav": 22.5,
     "record_date": "2026-12-16",
     "prev_nav": 22.48,
-    "premium_discount_pct": -0.14,
+    "premium_discount_pct": 0.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3192,10 +3192,10 @@
   "00694B": {
    "sym": "00694B",
    "nav": {
-    "nav": 43.4258,
+    "nav": 43.365,
     "record_date": "2026-12-16",
     "prev_nav": 43.4198,
-    "premium_discount_pct": 0.01,
+    "premium_discount_pct": -0.01,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3231,10 +3231,10 @@
   "00695B": {
    "sym": "00695B",
    "nav": {
-    "nav": 36.0095,
+    "nav": 35.9818,
     "record_date": "2026-12-16",
     "prev_nav": 36.0472,
-    "premium_discount_pct": 0.14,
+    "premium_discount_pct": 0.05,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3270,10 +3270,10 @@
   "00696B": {
    "sym": "00696B",
    "nav": {
-    "nav": 29.3082,
+    "nav": 29.3125,
     "record_date": "2026-12-16",
     "prev_nav": 29.3833,
-    "premium_discount_pct": 0.01,
+    "premium_discount_pct": -0.01,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3309,7 +3309,7 @@
   "00697B": {
    "sym": "00697B",
    "nav": {
-    "nav": 36.6724,
+    "nav": 36.6403,
     "record_date": "2026-12-16",
     "prev_nav": 36.661,
     "premium_discount_pct": -0.03,
@@ -3348,10 +3348,10 @@
   "00700": {
    "sym": "00700",
    "nav": {
-    "nav": 16.13,
+    "nav": 16.18,
     "record_date": "2026-12-16",
     "prev_nav": 16.31,
-    "premium_discount_pct": -0.06,
+    "premium_discount_pct": -0.19,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3378,10 +3378,10 @@
   "00701": {
    "sym": "00701",
    "nav": {
-    "nav": 37.8,
+    "nav": 38.07,
     "record_date": "2026-12-16",
     "prev_nav": 38.12,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.53,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3408,10 +3408,10 @@
   "00702": {
    "sym": "00702",
    "nav": {
-    "nav": 24.84,
+    "nav": 24.78,
     "record_date": "2026-12-16",
     "prev_nav": 24.8,
-    "premium_discount_pct": 0.36,
+    "premium_discount_pct": 0.73,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3438,10 +3438,10 @@
   "00703": {
    "sym": "00703",
    "nav": {
-    "nav": 17.46,
+    "nav": 17.5,
     "record_date": "2026-12-16",
     "prev_nav": 17.6,
-    "premium_discount_pct": -0.41,
+    "premium_discount_pct": -0.19,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3468,10 +3468,10 @@
   "00706L": {
    "sym": "00706L",
    "nav": {
-    "nav": 18.06,
+    "nav": 18.03,
     "record_date": "2026-12-16",
     "prev_nav": 18.1,
-    "premium_discount_pct": 0.06,
+    "premium_discount_pct": -0.11,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3507,10 +3507,10 @@
   "00707R": {
    "sym": "00707R",
    "nav": {
-    "nav": 33.35,
+    "nav": 33.36,
     "record_date": "2026-12-16",
     "prev_nav": 33.3,
-    "premium_discount_pct": -0.63,
+    "premium_discount_pct": -0.66,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3546,10 +3546,10 @@
   "00708L": {
    "sym": "00708L",
    "nav": {
-    "nav": 54.83,
+    "nav": 54.1,
     "record_date": "2026-12-16",
     "prev_nav": 55.65,
-    "premium_discount_pct": 0.13,
+    "premium_discount_pct": 1.57,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3576,10 +3576,10 @@
   "00709": {
    "sym": "00709",
    "nav": {
-    "nav": 38.82,
+    "nav": 38.48,
     "record_date": "2026-12-16",
     "prev_nav": 38.75,
-    "premium_discount_pct": -0.18,
+    "premium_discount_pct": 0.81,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3606,10 +3606,10 @@
   "00710B": {
    "sym": "00710B",
    "nav": {
-    "nav": 18.99,
+    "nav": 18.93,
     "record_date": "2026-12-16",
     "prev_nav": 18.96,
-    "premium_discount_pct": -0.16,
+    "premium_discount_pct": 0.16,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3636,10 +3636,10 @@
   "00711B": {
    "sym": "00711B",
    "nav": {
-    "nav": 15.58,
+    "nav": 15.53,
     "record_date": "2026-12-16",
     "prev_nav": 15.56,
-    "premium_discount_pct": -0.26,
+    "premium_discount_pct": -0.06,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3666,10 +3666,10 @@
   "00712": {
    "sym": "00712",
    "nav": {
-    "nav": 6.68,
+    "nav": 6.67,
     "record_date": "2026-12-16",
     "prev_nav": 6.65,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.45,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3696,10 +3696,10 @@
   "00713": {
    "sym": "00713",
    "nav": {
-    "nav": 57.99,
+    "nav": 58.26,
     "record_date": "2026-12-16",
     "prev_nav": 58.2,
-    "premium_discount_pct": 0.19,
+    "premium_discount_pct": 0.58,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3726,10 +3726,10 @@
   "00714": {
    "sym": "00714",
    "nav": {
-    "nav": 22.17,
+    "nav": 22.12,
     "record_date": "2026-12-16",
     "prev_nav": 22.15,
-    "premium_discount_pct": 0.05,
+    "premium_discount_pct": 0.27,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3756,10 +3756,10 @@
   "00715L": {
    "sym": "00715L",
    "nav": {
-    "nav": 52.97,
+    "nav": 52.5,
     "record_date": "2026-12-16",
     "prev_nav": 52.06,
-    "premium_discount_pct": 0.05,
+    "premium_discount_pct": 0.76,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3795,10 +3795,10 @@
   "00717": {
    "sym": "00717",
    "nav": {
-    "nav": 13.41,
+    "nav": 13.39,
     "record_date": "2026-12-16",
     "prev_nav": 13.4,
-    "premium_discount_pct": -0.52,
+    "premium_discount_pct": -0.22,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3825,10 +3825,10 @@
   "00719B": {
    "sym": "00719B",
    "nav": {
-    "nav": 32.379,
+    "nav": 32.3188,
     "record_date": "2026-12-16",
     "prev_nav": 32.3261,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": -0.03,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3864,10 +3864,10 @@
   "00720B": {
    "sym": "00720B",
    "nav": {
-    "nav": 32.6394,
+    "nav": 32.5706,
     "record_date": "2026-12-16",
     "prev_nav": 32.5772,
-    "premium_discount_pct": -0.3,
+    "premium_discount_pct": -0.22,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3903,10 +3903,10 @@
   "00722B": {
    "sym": "00722B",
    "nav": {
-    "nav": 34.6174,
+    "nav": 34.5338,
     "record_date": "2026-12-16",
     "prev_nav": 34.5823,
-    "premium_discount_pct": -0.37,
+    "premium_discount_pct": -0.21,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3942,10 +3942,10 @@
   "00723B": {
    "sym": "00723B",
    "nav": {
-    "nav": 29.305,
+    "nav": 29.2344,
     "record_date": "2026-12-16",
     "prev_nav": 29.2755,
-    "premium_discount_pct": -0.19,
+    "premium_discount_pct": -0.02,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3981,10 +3981,10 @@
   "00724B": {
    "sym": "00724B",
    "nav": {
-    "nav": 33.4574,
+    "nav": 33.3767,
     "record_date": "2026-12-16",
     "prev_nav": 33.4238,
-    "premium_discount_pct": -0.38,
+    "premium_discount_pct": -0.17,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4020,10 +4020,10 @@
   "00725B": {
    "sym": "00725B",
    "nav": {
-    "nav": 34.4742,
+    "nav": 34.4408,
     "record_date": "2026-12-16",
     "prev_nav": 34.5172,
-    "premium_discount_pct": -0.16,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4059,10 +4059,10 @@
   "00726B": {
    "sym": "00726B",
    "nav": {
-    "nav": 32.3557,
+    "nav": 32.3144,
     "record_date": "2026-12-16",
     "prev_nav": 32.3655,
-    "premium_discount_pct": 0.01,
+    "premium_discount_pct": -0.01,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4098,10 +4098,10 @@
   "00727B": {
    "sym": "00727B",
    "nav": {
-    "nav": 39.6322,
+    "nav": 39.5413,
     "record_date": "2026-12-16",
     "prev_nav": 39.6045,
-    "premium_discount_pct": 0.17,
+    "premium_discount_pct": 0.35,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4137,10 +4137,10 @@
   "00728": {
    "sym": "00728",
    "nav": {
-    "nav": 49.1,
+    "nav": 49.32,
     "record_date": "2026-12-16",
     "prev_nav": 48.07,
-    "premium_discount_pct": -0.18,
+    "premium_discount_pct": 0.22,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4167,10 +4167,10 @@
   "00730": {
    "sym": "00730",
    "nav": {
-    "nav": 25.19,
+    "nav": 25.17,
     "record_date": "2026-12-16",
     "prev_nav": 24.85,
-    "premium_discount_pct": -0.75,
+    "premium_discount_pct": -0.16,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4197,10 +4197,10 @@
   "00731": {
    "sym": "00731",
    "nav": {
-    "nav": 81.44,
+    "nav": 82.4,
     "record_date": "2026-12-16",
     "prev_nav": 81.68,
-    "premium_discount_pct": -1.15,
+    "premium_discount_pct": -0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4227,10 +4227,10 @@
   "00733": {
    "sym": "00733",
    "nav": {
-    "nav": 49.84,
+    "nav": 50.23,
     "record_date": "2026-12-16",
     "prev_nav": 48.05,
-    "premium_discount_pct": 0.32,
+    "premium_discount_pct": 0.74,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4257,10 +4257,10 @@
   "00734B": {
    "sym": "00734B",
    "nav": {
-    "nav": 15.56,
+    "nav": 15.53,
     "record_date": "2026-12-16",
     "prev_nav": 15.55,
-    "premium_discount_pct": -0.65,
+    "premium_discount_pct": -0.49,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4296,10 +4296,10 @@
   "00735": {
    "sym": "00735",
    "nav": {
-    "nav": 78.26,
+    "nav": 78.55,
     "record_date": "2026-12-16",
     "prev_nav": 76.95,
-    "premium_discount_pct": -0.59,
+    "premium_discount_pct": 0.7,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4326,10 +4326,10 @@
   "00736": {
    "sym": "00736",
    "nav": {
-    "nav": 28.89,
+    "nav": 28.91,
     "record_date": "2026-12-16",
     "prev_nav": 28.85,
-    "premium_discount_pct": -1.7,
+    "premium_discount_pct": -0.97,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4356,10 +4356,10 @@
   "00737": {
    "sym": "00737",
    "nav": {
-    "nav": 36.65,
+    "nav": 36.6,
     "record_date": "2026-12-16",
     "prev_nav": 36.65,
-    "premium_discount_pct": 0.03,
+    "premium_discount_pct": 0.6,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4386,10 +4386,10 @@
   "00738U": {
    "sym": "00738U",
    "nav": {
-    "nav": 33.36,
+    "nav": 32.95,
     "record_date": "2026-12-16",
     "prev_nav": 33.82,
-    "premium_discount_pct": 0.09,
+    "premium_discount_pct": 1.67,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4416,10 +4416,10 @@
   "00739": {
    "sym": "00739",
    "nav": {
-    "nav": 24.98,
+    "nav": 24.89,
     "record_date": "2026-12-16",
     "prev_nav": 24.93,
-    "premium_discount_pct": -0.48,
+    "premium_discount_pct": 0.28,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4446,10 +4446,10 @@
   "00740B": {
    "sym": "00740B",
    "nav": {
-    "nav": 37.598,
+    "nav": 37.5391,
     "record_date": "2026-12-16",
     "prev_nav": 37.8002,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": -0.05,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4485,10 +4485,10 @@
   "00741B": {
    "sym": "00741B",
    "nav": {
-    "nav": 37.2468,
+    "nav": 37.1882,
     "record_date": "2026-12-16",
     "prev_nav": 37.4287,
-    "premium_discount_pct": -0.02,
+    "premium_discount_pct": 0.06,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4524,10 +4524,10 @@
   "00746B": {
    "sym": "00746B",
    "nav": {
-    "nav": 35.4377,
+    "nav": 35.3822,
     "record_date": "2026-12-16",
     "prev_nav": 35.4489,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": -0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4563,10 +4563,10 @@
   "00749B": {
    "sym": "00749B",
    "nav": {
-    "nav": 30.78,
+    "nav": 30.71,
     "record_date": "2026-12-16",
     "prev_nav": 30.75,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": -0.04,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4602,10 +4602,10 @@
   "00750B": {
    "sym": "00750B",
    "nav": {
-    "nav": 31.92,
+    "nav": 31.85,
     "record_date": "2026-12-16",
     "prev_nav": 31.88,
-    "premium_discount_pct": -0.12,
+    "premium_discount_pct": -0.15,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4641,10 +4641,10 @@
   "00751B": {
    "sym": "00751B",
    "nav": {
-    "nav": 31.3579,
+    "nav": 31.2917,
     "record_date": "2026-12-16",
     "prev_nav": 31.2982,
-    "premium_discount_pct": -0.38,
+    "premium_discount_pct": -0.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4680,10 +4680,10 @@
   "00752": {
    "sym": "00752",
    "nav": {
-    "nav": 20.39,
+    "nav": 20.45,
     "record_date": "2026-12-16",
     "prev_nav": 20.61,
-    "premium_discount_pct": -0.64,
+    "premium_discount_pct": -0.88,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4710,10 +4710,10 @@
   "00753L": {
    "sym": "00753L",
    "nav": {
-    "nav": 6.84,
+    "nav": 6.86,
     "record_date": "2026-12-16",
     "prev_nav": 6.89,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.58,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4740,10 +4740,10 @@
   "00754B": {
    "sym": "00754B",
    "nav": {
-    "nav": 32.2409,
+    "nav": 32.1632,
     "record_date": "2026-12-16",
     "prev_nav": 32.2084,
-    "premium_discount_pct": -0.03,
+    "premium_discount_pct": -0.1,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4779,10 +4779,10 @@
   "00755B": {
    "sym": "00755B",
    "nav": {
-    "nav": 32.6251,
+    "nav": 32.5464,
     "record_date": "2026-12-16",
     "prev_nav": 32.5926,
-    "premium_discount_pct": -0.11,
+    "premium_discount_pct": -0.02,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4818,10 +4818,10 @@
   "00756B": {
    "sym": "00756B",
    "nav": {
-    "nav": 29.8632,
+    "nav": 29.7912,
     "record_date": "2026-12-16",
     "prev_nav": 29.8328,
-    "premium_discount_pct": -0.28,
+    "premium_discount_pct": -0.21,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4857,10 +4857,10 @@
   "00757": {
    "sym": "00757",
    "nav": {
-    "nav": 127.11,
+    "nav": 127.49,
     "record_date": "2026-12-16",
     "prev_nav": 125.84,
-    "premium_discount_pct": -0.17,
+    "premium_discount_pct": 0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4887,10 +4887,10 @@
   "00758B": {
    "sym": "00758B",
    "nav": {
-    "nav": 51.34,
+    "nav": 51.18,
     "record_date": "2026-12-16",
     "prev_nav": 51.26,
-    "premium_discount_pct": 0.02,
+    "premium_discount_pct": 0.14,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4926,10 +4926,10 @@
   "00759B": {
    "sym": "00759B",
    "nav": {
-    "nav": 54.72,
+    "nav": 54.55,
     "record_date": "2026-12-16",
     "prev_nav": 54.63,
-    "premium_discount_pct": -0.04,
+    "premium_discount_pct": 0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -4965,14 +4965,14 @@
   "00760B": {
    "sym": "00760B",
    "nav": {
-    "nav": 51.87,
+    "nav": 51.71,
     "record_date": "2026-12-16",
     "prev_nav": 51.78,
-    "premium_discount_pct": -0.04,
+    "premium_discount_pct": -0.02,
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 52.0,
+    "close": 52,
     "price_asof": "2026-12-11",
     "trading_status": "active"
    },
@@ -5004,14 +5004,14 @@
   "00761B": {
    "sym": "00761B",
    "nav": {
-    "nav": 33.9883,
+    "nav": 33.9599,
     "record_date": "2026-12-16",
     "prev_nav": 34.045,
     "premium_discount_pct": 0.03,
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 34.0,
+    "close": 34,
     "price_asof": "2026-12-11",
     "trading_status": "active"
    },
@@ -5043,10 +5043,10 @@
   "00762": {
    "sym": "00762",
    "nav": {
-    "nav": 90.89,
+    "nav": 91.35,
     "record_date": "2026-12-16",
     "prev_nav": 90.02,
-    "premium_discount_pct": 0.23,
+    "premium_discount_pct": 0.38,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5073,10 +5073,10 @@
   "00763U": {
    "sym": "00763U",
    "nav": {
-    "nav": 27.74,
+    "nav": 27.47,
     "record_date": "2026-12-16",
     "prev_nav": 27.5,
-    "premium_discount_pct": 0.18,
+    "premium_discount_pct": 0.8,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5103,10 +5103,10 @@
   "00764B": {
    "sym": "00764B",
    "nav": {
-    "nav": 27.909,
+    "nav": 27.8581,
     "record_date": "2026-12-16",
     "prev_nav": 28.3025,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.22,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5142,10 +5142,10 @@
   "00768B": {
    "sym": "00768B",
    "nav": {
-    "nav": 49.9706,
+    "nav": 49.8115,
     "record_date": "2026-12-16",
     "prev_nav": 49.8858,
-    "premium_discount_pct": -0.14,
+    "premium_discount_pct": -0.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5181,10 +5181,10 @@
   "00770": {
    "sym": "00770",
    "nav": {
-    "nav": 54.61,
+    "nav": 54.48,
     "record_date": "2026-12-16",
     "prev_nav": 54.54,
-    "premium_discount_pct": 0.71,
+    "premium_discount_pct": 1.51,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5211,10 +5211,10 @@
   "00771": {
    "sym": "00771",
    "nav": {
-    "nav": 14.67,
+    "nav": 14.63,
     "record_date": "2026-12-16",
     "prev_nav": 14.64,
-    "premium_discount_pct": -1.02,
+    "premium_discount_pct": -0.75,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5241,10 +5241,10 @@
   "00772B": {
    "sym": "00772B",
    "nav": {
-    "nav": 33.3655,
+    "nav": 33.282,
     "record_date": "2026-12-16",
     "prev_nav": 33.4687,
-    "premium_discount_pct": -0.35,
+    "premium_discount_pct": -0.04,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5280,10 +5280,10 @@
   "00773B": {
    "sym": "00773B",
    "nav": {
-    "nav": 35.4675,
+    "nav": 35.3853,
     "record_date": "2026-12-16",
     "prev_nav": 35.574,
-    "premium_discount_pct": -0.19,
+    "premium_discount_pct": -0.04,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5319,10 +5319,10 @@
   "00775B": {
    "sym": "00775B",
    "nav": {
-    "nav": 31.99,
+    "nav": 31.92,
     "record_date": "2026-12-16",
     "prev_nav": 31.89,
-    "premium_discount_pct": -0.28,
+    "premium_discount_pct": -0.22,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5358,10 +5358,10 @@
   "00777B": {
    "sym": "00777B",
    "nav": {
-    "nav": 32.09,
+    "nav": 32.02,
     "record_date": "2026-12-16",
     "prev_nav": 32.2,
-    "premium_discount_pct": 0.02,
+    "premium_discount_pct": -0.06,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5397,10 +5397,10 @@
   "00778B": {
    "sym": "00778B",
    "nav": {
-    "nav": 33.82,
+    "nav": 33.74,
     "record_date": "2026-12-16",
     "prev_nav": 33.92,
-    "premium_discount_pct": 0.31,
+    "premium_discount_pct": -0.11,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5436,10 +5436,10 @@
   "00779B": {
    "sym": "00779B",
    "nav": {
-    "nav": 28.15,
+    "nav": 28.14,
     "record_date": "2026-12-16",
     "prev_nav": 28.54,
-    "premium_discount_pct": -0.01,
+    "premium_discount_pct": -0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5475,10 +5475,10 @@
   "00780B": {
    "sym": "00780B",
    "nav": {
-    "nav": 37.3532,
+    "nav": 37.3039,
     "record_date": "2026-12-16",
     "prev_nav": 37.3661,
-    "premium_discount_pct": -0.06,
+    "premium_discount_pct": -0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5514,10 +5514,10 @@
   "00781B": {
    "sym": "00781B",
    "nav": {
-    "nav": 27.0561,
+    "nav": 27.028,
     "record_date": "2026-12-16",
     "prev_nav": 27.6868,
-    "premium_discount_pct": 0.13,
+    "premium_discount_pct": 0.23,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5553,10 +5553,10 @@
   "00782B": {
    "sym": "00782B",
    "nav": {
-    "nav": 30.1728,
+    "nav": 30.1497,
     "record_date": "2026-12-16",
     "prev_nav": 30.2318,
-    "premium_discount_pct": -0.08,
+    "premium_discount_pct": -0.07,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5592,10 +5592,10 @@
   "00783": {
    "sym": "00783",
    "nav": {
-    "nav": 24.97,
+    "nav": 24.75,
     "record_date": "2026-12-16",
     "prev_nav": 24.81,
-    "premium_discount_pct": -1.16,
+    "premium_discount_pct": -0.08,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5622,10 +5622,10 @@
   "00785B": {
    "sym": "00785B",
    "nav": {
-    "nav": 34.7206,
+    "nav": 34.6663,
     "record_date": "2026-12-16",
     "prev_nav": 34.7321,
-    "premium_discount_pct": 0.29,
+    "premium_discount_pct": 0.15,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5661,10 +5661,10 @@
   "00786B": {
    "sym": "00786B",
    "nav": {
-    "nav": 32.5686,
+    "nav": 32.4998,
     "record_date": "2026-12-16",
     "prev_nav": 32.5066,
-    "premium_discount_pct": -0.43,
+    "premium_discount_pct": -0.31,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5700,10 +5700,10 @@
   "00787B": {
    "sym": "00787B",
    "nav": {
-    "nav": 32.9532,
+    "nav": 32.8839,
     "record_date": "2026-12-16",
     "prev_nav": 32.8905,
-    "premium_discount_pct": -0.22,
+    "premium_discount_pct": -0.01,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5739,10 +5739,10 @@
   "00788B": {
    "sym": "00788B",
    "nav": {
-    "nav": 30.2013,
+    "nav": 30.1377,
     "record_date": "2026-12-16",
     "prev_nav": 30.144,
-    "premium_discount_pct": -0.27,
+    "premium_discount_pct": -0.29,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5778,10 +5778,10 @@
   "00789B": {
    "sym": "00789B",
    "nav": {
-    "nav": 47.5851,
+    "nav": 47.4347,
     "record_date": "2026-12-16",
     "prev_nav": 47.505,
-    "premium_discount_pct": -0.2,
+    "premium_discount_pct": -0.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5817,10 +5817,10 @@
   "00791B": {
    "sym": "00791B",
    "nav": {
-    "nav": 58.5285,
+    "nav": 58.3432,
     "record_date": "2026-12-16",
     "prev_nav": 58.4298,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": 0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5856,10 +5856,10 @@
   "00792B": {
    "sym": "00792B",
    "nav": {
-    "nav": 31.2673,
+    "nav": 31.1912,
     "record_date": "2026-12-16",
     "prev_nav": 31.6966,
-    "premium_discount_pct": -0.25,
+    "premium_discount_pct": 0.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5895,10 +5895,10 @@
   "00795B": {
    "sym": "00795B",
    "nav": {
-    "nav": 27.0664,
+    "nav": 27.0559,
     "record_date": "2026-12-16",
     "prev_nav": 27.076,
-    "premium_discount_pct": -0.06,
+    "premium_discount_pct": -0.1,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5934,10 +5934,10 @@
   "00799B": {
    "sym": "00799B",
    "nav": {
-    "nav": 29.5251,
+    "nav": 29.5021,
     "record_date": "2026-12-16",
     "prev_nav": 29.547,
-    "premium_discount_pct": -0.22,
+    "premium_discount_pct": -0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -5973,10 +5973,10 @@
   "00830": {
    "sym": "00830",
    "nav": {
-    "nav": 64.91,
+    "nav": 64.75,
     "record_date": "2026-12-16",
     "prev_nav": 64.85,
-    "premium_discount_pct": 1.68,
+    "premium_discount_pct": 2.86,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6003,10 +6003,10 @@
   "00834B": {
    "sym": "00834B",
    "nav": {
-    "nav": 33.9661,
+    "nav": 33.9517,
     "record_date": "2026-12-16",
     "prev_nav": 33.99,
-    "premium_discount_pct": -0.25,
+    "premium_discount_pct": -0.21,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6042,10 +6042,10 @@
   "00836B": {
    "sym": "00836B",
    "nav": {
-    "nav": 28.66,
+    "nav": 28.61,
     "record_date": "2026-12-16",
     "prev_nav": 28.66,
-    "premium_discount_pct": -0.03,
+    "premium_discount_pct": -0.24,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6081,10 +6081,10 @@
   "00840B": {
    "sym": "00840B",
    "nav": {
-    "nav": 29.49,
+    "nav": 29.42,
     "record_date": "2026-12-16",
     "prev_nav": 29.59,
-    "premium_discount_pct": 0.41,
+    "premium_discount_pct": -0.14,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6120,10 +6120,10 @@
   "00841B": {
    "sym": "00841B",
    "nav": {
-    "nav": 28.16,
+    "nav": 28.1,
     "record_date": "2026-12-16",
     "prev_nav": 28.13,
-    "premium_discount_pct": -0.21,
+    "premium_discount_pct": -0.34,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6159,10 +6159,10 @@
   "00842B": {
    "sym": "00842B",
    "nav": {
-    "nav": 29.73,
+    "nav": 29.66,
     "record_date": "2026-12-16",
     "prev_nav": 29.7,
-    "premium_discount_pct": -0.61,
+    "premium_discount_pct": -0.39,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6198,10 +6198,10 @@
   "00844B": {
    "sym": "00844B",
    "nav": {
-    "nav": 31.18,
+    "nav": 31.11,
     "record_date": "2026-12-16",
     "prev_nav": 31.1,
-    "premium_discount_pct": -0.82,
+    "premium_discount_pct": -0.83,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6237,10 +6237,10 @@
   "00845B": {
    "sym": "00845B",
    "nav": {
-    "nav": 32.935,
+    "nav": 32.8835,
     "record_date": "2026-12-16",
     "prev_nav": 32.9299,
-    "premium_discount_pct": 0.2,
+    "premium_discount_pct": 0.11,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6276,10 +6276,10 @@
   "00846B": {
    "sym": "00846B",
    "nav": {
-    "nav": 35.8803,
+    "nav": 35.8241,
     "record_date": "2026-12-16",
     "prev_nav": 35.8801,
-    "premium_discount_pct": -0.14,
+    "premium_discount_pct": -0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6315,10 +6315,10 @@
   "00848B": {
    "sym": "00848B",
    "nav": {
-    "nav": 33.5709,
+    "nav": 33.5,
     "record_date": "2026-12-16",
     "prev_nav": 33.5723,
-    "premium_discount_pct": 0.03,
+    "premium_discount_pct": 0.21,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6354,10 +6354,10 @@
   "00849B": {
    "sym": "00849B",
    "nav": {
-    "nav": 38.7756,
+    "nav": 38.6904,
     "record_date": "2026-12-16",
     "prev_nav": 38.7443,
-    "premium_discount_pct": -0.09,
+    "premium_discount_pct": 0.26,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6393,10 +6393,10 @@
   "00850": {
    "sym": "00850",
    "nav": {
-    "nav": 71.4,
+    "nav": 71.99,
     "record_date": "2026-12-16",
     "prev_nav": 70.2,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.5,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6423,10 +6423,10 @@
   "00851": {
    "sym": "00851",
    "nav": {
-    "nav": 60.08,
+    "nav": 60.25,
     "record_date": "2026-12-16",
     "prev_nav": 59.56,
-    "premium_discount_pct": -0.72,
+    "premium_discount_pct": -0.33,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6453,7 +6453,7 @@
   "00852L": {
    "sym": "00852L",
    "nav": {
-    "nav": 28.36,
+    "nav": 28.43,
     "record_date": "2026-12-16",
     "prev_nav": 28.22,
     "premium_discount_pct": -0.21,
@@ -6492,10 +6492,10 @@
   "00853B": {
    "sym": "00853B",
    "nav": {
-    "nav": 27.3,
+    "nav": 27.23,
     "record_date": "2026-12-16",
     "prev_nav": 27.64,
-    "premium_discount_pct": -0.22,
+    "premium_discount_pct": -0.04,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6531,10 +6531,10 @@
   "00856B": {
    "sym": "00856B",
    "nav": {
-    "nav": 39.39,
+    "nav": 39.33,
     "record_date": "2026-12-16",
     "prev_nav": 39.39,
-    "premium_discount_pct": -0.03,
+    "premium_discount_pct": 0.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6570,10 +6570,10 @@
   "00857B": {
    "sym": "00857B",
    "nav": {
-    "nav": 23.58,
+    "nav": 23.54,
     "record_date": "2026-12-16",
     "prev_nav": 23.58,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": -0.21,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6609,10 +6609,10 @@
   "00858": {
    "sym": "00858",
    "nav": {
-    "nav": 33.33,
+    "nav": 33.27,
     "record_date": "2026-12-16",
     "prev_nav": 33.33,
-    "premium_discount_pct": 0.66,
+    "premium_discount_pct": 0.93,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6648,10 +6648,10 @@
   "00859B": {
    "sym": "00859B",
    "nav": {
-    "nav": 42.1646,
+    "nav": 42.0622,
     "record_date": "2026-12-16",
     "prev_nav": 42.6533,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": 0.11,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6687,10 +6687,10 @@
   "00860B": {
    "sym": "00860B",
    "nav": {
-    "nav": 39.2511,
+    "nav": 39.1563,
     "record_date": "2026-12-16",
     "prev_nav": 39.212,
-    "premium_discount_pct": -0.08,
+    "premium_discount_pct": 0.19,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6726,10 +6726,10 @@
   "00861": {
    "sym": "00861",
    "nav": {
-    "nav": 72.52,
+    "nav": 72.7,
     "record_date": "2026-12-16",
     "prev_nav": 71.74,
-    "premium_discount_pct": -0.72,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6756,10 +6756,10 @@
   "00862B": {
    "sym": "00862B",
    "nav": {
-    "nav": 30.7861,
+    "nav": 30.7033,
     "record_date": "2026-12-16",
     "prev_nav": 31.1704,
-    "premium_discount_pct": 0.01,
+    "premium_discount_pct": 0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6795,10 +6795,10 @@
   "00863B": {
    "sym": "00863B",
    "nav": {
-    "nav": 30.948,
+    "nav": 30.8679,
     "record_date": "2026-12-16",
     "prev_nav": 31.3362,
-    "premium_discount_pct": -0.16,
+    "premium_discount_pct": 0.07,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6834,10 +6834,10 @@
   "00864B": {
    "sym": "00864B",
    "nav": {
-    "nav": 47.9549,
+    "nav": 47.8482,
     "record_date": "2026-12-16",
     "prev_nav": 47.8905,
-    "premium_discount_pct": -0.07,
+    "premium_discount_pct": 0.05,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6873,10 +6873,10 @@
   "00865B": {
    "sym": "00865B",
    "nav": {
-    "nav": 51.3782,
+    "nav": 51.2559,
     "record_date": "2026-12-16",
     "prev_nav": 51.3381,
-    "premium_discount_pct": -0.05,
+    "premium_discount_pct": -0.01,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6903,10 +6903,10 @@
   "00867B": {
    "sym": "00867B",
    "nav": {
-    "nav": 30.07,
+    "nav": 30.01,
     "record_date": "2026-12-16",
     "prev_nav": 29.99,
-    "premium_discount_pct": -0.47,
+    "premium_discount_pct": -0.32,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6942,10 +6942,10 @@
   "00870B": {
    "sym": "00870B",
    "nav": {
-    "nav": 27.4662,
+    "nav": 27.4083,
     "record_date": "2026-12-16",
     "prev_nav": 27.414,
-    "premium_discount_pct": -0.64,
+    "premium_discount_pct": -0.43,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6981,10 +6981,10 @@
   "00875": {
    "sym": "00875",
    "nav": {
-    "nav": 68.24,
+    "nav": 68.09,
     "record_date": "2026-12-16",
     "prev_nav": 68.54,
-    "premium_discount_pct": 1.33,
+    "premium_discount_pct": 1.63,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7011,10 +7011,10 @@
   "00876": {
    "sym": "00876",
    "nav": {
-    "nav": 67.65,
+    "nav": 68.1,
     "record_date": "2026-12-16",
     "prev_nav": 66.82,
-    "premium_discount_pct": -0.37,
+    "premium_discount_pct": 0.07,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7041,10 +7041,10 @@
   "00877": {
    "sym": "00877",
    "nav": {
-    "nav": 24.25,
+    "nav": 24.23,
     "record_date": "2026-12-16",
     "prev_nav": 23.62,
-    "premium_discount_pct": -0.62,
+    "premium_discount_pct": 0.41,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7080,10 +7080,10 @@
   "00878": {
    "sym": "00878",
    "nav": {
-    "nav": 26.89,
+    "nav": 27.14,
     "record_date": "2026-12-16",
     "prev_nav": 26.74,
-    "premium_discount_pct": 0.26,
+    "premium_discount_pct": 0.33,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7110,10 +7110,10 @@
   "00881": {
    "sym": "00881",
    "nav": {
-    "nav": 36.15,
+    "nav": 36.35,
     "record_date": "2026-12-16",
     "prev_nav": 36.79,
-    "premium_discount_pct": -0.3,
+    "premium_discount_pct": 0.06,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7143,7 +7143,7 @@
     "nav": 15.33,
     "record_date": "2026-12-16",
     "prev_nav": 15.44,
-    "premium_discount_pct": -0.33,
+    "premium_discount_pct": -0.2,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7170,10 +7170,10 @@
   "00884B": {
    "sym": "00884B",
    "nav": {
-    "nav": 28.4849,
+    "nav": 28.4207,
     "record_date": "2026-12-16",
     "prev_nav": 28.4677,
-    "premium_discount_pct": 0.02,
+    "premium_discount_pct": 0.21,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7209,10 +7209,10 @@
   "00885": {
    "sym": "00885",
    "nav": {
-    "nav": 17.24,
+    "nav": 17.11,
     "record_date": "2026-12-16",
     "prev_nav": 17.29,
-    "premium_discount_pct": -0.52,
+    "premium_discount_pct": -0.29,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7239,10 +7239,10 @@
   "00886": {
    "sym": "00886",
    "nav": {
-    "nav": 45.32,
+    "nav": 45.24,
     "record_date": "2026-12-16",
     "prev_nav": 45.31,
-    "premium_discount_pct": 0.79,
+    "premium_discount_pct": 1.64,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7278,10 +7278,10 @@
   "00887": {
    "sym": "00887",
    "nav": {
-    "nav": 13.05,
+    "nav": 12.96,
     "record_date": "2026-12-16",
     "prev_nav": 12.95,
-    "premium_discount_pct": -0.69,
+    "premium_discount_pct": 0.31,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7317,10 +7317,10 @@
   "00888": {
    "sym": "00888",
    "nav": {
-    "nav": 24.66,
+    "nav": 24.87,
     "record_date": "2026-12-16",
     "prev_nav": 24.34,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.16,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7356,10 +7356,10 @@
   "00890B": {
    "sym": "00890B",
    "nav": {
-    "nav": 31.54,
+    "nav": 31.47,
     "record_date": "2026-12-16",
     "prev_nav": 31.66,
-    "premium_discount_pct": -0.58,
+    "premium_discount_pct": -0.14,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7395,10 +7395,10 @@
   "00891": {
    "sym": "00891",
    "nav": {
-    "nav": 26.24,
+    "nav": 26.45,
     "record_date": "2026-12-16",
     "prev_nav": 25.54,
-    "premium_discount_pct": 0.11,
+    "premium_discount_pct": 0.19,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7425,10 +7425,10 @@
   "00892": {
    "sym": "00892",
    "nav": {
-    "nav": 27.77,
+    "nav": 28.01,
     "record_date": "2026-12-16",
     "prev_nav": 26.86,
-    "premium_discount_pct": -0.25,
+    "premium_discount_pct": 0.07,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7455,10 +7455,10 @@
   "00893": {
    "sym": "00893",
    "nav": {
-    "nav": 35.89,
+    "nav": 35.86,
     "record_date": "2026-12-16",
     "prev_nav": 35.8,
-    "premium_discount_pct": 0.59,
+    "premium_discount_pct": 1.23,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7485,10 +7485,10 @@
   "00894": {
    "sym": "00894",
    "nav": {
-    "nav": 33.71,
+    "nav": 34.13,
     "record_date": "2026-12-16",
     "prev_nav": 33.0,
-    "premium_discount_pct": 0.12,
+    "premium_discount_pct": 0.03,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7515,10 +7515,10 @@
   "00895": {
    "sym": "00895",
    "nav": {
-    "nav": 40.21,
+    "nav": 40.2,
     "record_date": "2026-12-16",
     "prev_nav": 40.15,
-    "premium_discount_pct": 0.27,
+    "premium_discount_pct": 1.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7545,10 +7545,10 @@
   "00896": {
    "sym": "00896",
    "nav": {
-    "nav": 20.81,
+    "nav": 21.02,
     "record_date": "2026-12-16",
     "prev_nav": 20.66,
-    "premium_discount_pct": -0.29,
+    "premium_discount_pct": -0.38,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7575,10 +7575,10 @@
   "00897": {
    "sym": "00897",
    "nav": {
-    "nav": 13.34,
+    "nav": 13.29,
     "record_date": "2026-12-16",
     "prev_nav": 13.34,
-    "premium_discount_pct": 0.37,
+    "premium_discount_pct": 0.75,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7605,10 +7605,10 @@
   "00898": {
    "sym": "00898",
    "nav": {
-    "nav": 10.54,
+    "nav": 10.51,
     "record_date": "2026-12-16",
     "prev_nav": 10.52,
-    "premium_discount_pct": -0.85,
+    "premium_discount_pct": -0.1,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7638,7 +7638,7 @@
     "nav": 20.71,
     "record_date": "2026-12-16",
     "prev_nav": 20.73,
-    "premium_discount_pct": -0.58,
+    "premium_discount_pct": -0.53,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7665,10 +7665,10 @@
   "00900": {
    "sym": "00900",
    "nav": {
-    "nav": 15.97,
+    "nav": 16.1,
     "record_date": "2026-12-16",
     "prev_nav": 16.04,
-    "premium_discount_pct": -0.41,
+    "premium_discount_pct": -0.31,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7695,10 +7695,10 @@
   "00901": {
    "sym": "00901",
    "nav": {
-    "nav": 27.55,
+    "nav": 27.79,
     "record_date": "2026-12-16",
     "prev_nav": 26.88,
-    "premium_discount_pct": -0.04,
+    "premium_discount_pct": -0.14,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7728,7 +7728,7 @@
     "nav": 10.65,
     "record_date": "2026-12-16",
     "prev_nav": 10.57,
-    "premium_discount_pct": -0.28,
+    "premium_discount_pct": 0.66,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7755,10 +7755,10 @@
   "00903": {
    "sym": "00903",
    "nav": {
-    "nav": 16.48,
+    "nav": 16.44,
     "record_date": "2026-12-16",
     "prev_nav": 16.44,
-    "premium_discount_pct": 0.55,
+    "premium_discount_pct": 1.28,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7785,10 +7785,10 @@
   "00904": {
    "sym": "00904",
    "nav": {
-    "nav": 29.93,
+    "nav": 30.22,
     "record_date": "2026-12-16",
     "prev_nav": 29.15,
-    "premium_discount_pct": -0.47,
+    "premium_discount_pct": 0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7815,10 +7815,10 @@
   "00905": {
    "sym": "00905",
    "nav": {
-    "nav": 19.75,
+    "nav": 19.9,
     "record_date": "2026-12-16",
     "prev_nav": 19.4,
-    "premium_discount_pct": -0.1,
+    "premium_discount_pct": 0.45,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7845,10 +7845,10 @@
   "00907": {
    "sym": "00907",
    "nav": {
-    "nav": 15.67,
+    "nav": 15.8,
     "record_date": "2026-12-16",
     "prev_nav": 15.76,
-    "premium_discount_pct": -0.32,
+    "premium_discount_pct": 0.44,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7875,10 +7875,10 @@
   "00908": {
    "sym": "00908",
    "nav": {
-    "nav": 14.94,
+    "nav": 14.85,
     "record_date": "2026-12-16",
     "prev_nav": 14.98,
-    "premium_discount_pct": 0.07,
+    "premium_discount_pct": 0.47,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7905,10 +7905,10 @@
   "00909": {
    "sym": "00909",
    "nav": {
-    "nav": 26.43,
+    "nav": 26.37,
     "record_date": "2026-12-16",
     "prev_nav": 26.43,
-    "premium_discount_pct": 0.57,
+    "premium_discount_pct": 1.52,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7935,10 +7935,10 @@
   "00910": {
    "sym": "00910",
    "nav": {
-    "nav": 48.3221,
+    "nav": 48.4001,
     "record_date": "2026-12-16",
     "prev_nav": 48.29,
-    "premium_discount_pct": -0.67,
+    "premium_discount_pct": -0.43,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7965,11 +7965,11 @@
   "00911": {
    "sym": "00911",
    "nav": {
-    "nav": 40.59,
-    "record_date": "2026-12-16",
-    "prev_nav": 40.51,
-    "premium_discount_pct": 0.69,
-    "source": "TWSE_MIS"
+    "nav": 40.51,
+    "record_date": "2026-12-15",
+    "prev_nav": null,
+    "premium_discount_pct": 1.51,
+    "source": "MONEYDJ"
    },
    "price": {
     "close": 39.86,
@@ -7995,10 +7995,10 @@
   "00912": {
    "sym": "00912",
    "nav": {
-    "nav": 25.05,
+    "nav": 25.32,
     "record_date": "2026-12-16",
     "prev_nav": 24.65,
-    "premium_discount_pct": -0.28,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8025,11 +8025,11 @@
   "00913": {
    "sym": "00913",
    "nav": {
-    "nav": 35.11,
+    "nav": 35.35,
     "record_date": "2026-12-16",
-    "prev_nav": 33.92,
-    "premium_discount_pct": -0.31,
-    "source": "TWSE_MIS"
+    "prev_nav": null,
+    "premium_discount_pct": 0.0,
+    "source": "MONEYDJ"
    },
    "price": {
     "close": 35.17,
@@ -8055,10 +8055,10 @@
   "00915": {
    "sym": "00915",
    "nav": {
-    "nav": 26.93,
+    "nav": 27.14,
     "record_date": "2026-12-16",
     "prev_nav": 27.37,
-    "premium_discount_pct": -0.33,
+    "premium_discount_pct": -0.29,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8085,10 +8085,10 @@
   "00916": {
    "sym": "00916",
    "nav": {
-    "nav": 26.39,
+    "nav": 26.3,
     "record_date": "2026-12-16",
     "prev_nav": 26.38,
-    "premium_discount_pct": 0.08,
+    "premium_discount_pct": 0.8,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8115,10 +8115,10 @@
   "00917": {
    "sym": "00917",
    "nav": {
-    "nav": 21.73,
+    "nav": 21.67,
     "record_date": "2026-12-16",
     "prev_nav": 21.73,
-    "premium_discount_pct": 0.97,
+    "premium_discount_pct": 1.52,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8145,10 +8145,10 @@
   "00918": {
    "sym": "00918",
    "nav": {
-    "nav": 27.92,
+    "nav": 28.23,
     "record_date": "2026-12-16",
     "prev_nav": 27.78,
-    "premium_discount_pct": 0.43,
+    "premium_discount_pct": 0.35,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8175,10 +8175,10 @@
   "00919": {
    "sym": "00919",
    "nav": {
-    "nav": 24.47,
+    "nav": 24.79,
     "record_date": "2026-12-16",
     "prev_nav": 25.74,
-    "premium_discount_pct": 0.37,
+    "premium_discount_pct": 0.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8205,10 +8205,10 @@
   "00920": {
    "sym": "00920",
    "nav": {
-    "nav": 20.87,
+    "nav": 20.91,
     "record_date": "2026-12-16",
     "prev_nav": 20.69,
-    "premium_discount_pct": -0.53,
+    "premium_discount_pct": 0.33,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8235,11 +8235,11 @@
   "00921": {
    "sym": "00921",
    "nav": {
-    "nav": 18.77,
+    "nav": 18.89,
     "record_date": "2026-12-16",
-    "prev_nav": 19.34,
-    "premium_discount_pct": -0.53,
-    "source": "TWSE_MIS"
+    "prev_nav": null,
+    "premium_discount_pct": -0.21,
+    "source": "MONEYDJ"
    },
    "price": {
     "close": 19.82,
@@ -8265,10 +8265,10 @@
   "00922": {
    "sym": "00922",
    "nav": {
-    "nav": 31.22,
+    "nav": 31.46,
     "record_date": "2026-12-16",
     "prev_nav": 30.73,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": 0.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8295,10 +8295,10 @@
   "00923": {
    "sym": "00923",
    "nav": {
-    "nav": 30.92,
+    "nav": 31.13,
     "record_date": "2026-12-16",
     "prev_nav": 30.37,
-    "premium_discount_pct": -0.06,
+    "premium_discount_pct": 0.1,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8325,10 +8325,10 @@
   "00924": {
    "sym": "00924",
    "nav": {
-    "nav": 29.63,
+    "nav": 29.7,
     "record_date": "2026-12-16",
     "prev_nav": 29.46,
-    "premium_discount_pct": 0.4,
+    "premium_discount_pct": 0.57,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8355,10 +8355,10 @@
   "00926": {
    "sym": "00926",
    "nav": {
-    "nav": 23.63,
+    "nav": 23.64,
     "record_date": "2026-12-16",
     "prev_nav": 25.33,
-    "premium_discount_pct": -0.47,
+    "premium_discount_pct": -0.25,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8385,10 +8385,10 @@
   "00927": {
    "sym": "00927",
    "nav": {
-    "nav": 27.17,
+    "nav": 27.45,
     "record_date": "2026-12-16",
     "prev_nav": 26.27,
-    "premium_discount_pct": 0.11,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8415,10 +8415,10 @@
   "00928": {
    "sym": "00928",
    "nav": {
-    "nav": 21.06,
+    "nav": 21.49,
     "record_date": "2026-12-16",
     "prev_nav": 20.55,
-    "premium_discount_pct": -0.05,
+    "premium_discount_pct": -0.33,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8454,10 +8454,10 @@
   "00929": {
    "sym": "00929",
    "nav": {
-    "nav": 22.12,
+    "nav": 22.31,
     "record_date": "2026-12-16",
     "prev_nav": 21.66,
-    "premium_discount_pct": 0.36,
+    "premium_discount_pct": 0.49,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8484,10 +8484,10 @@
   "00930": {
    "sym": "00930",
    "nav": {
-    "nav": 20.2,
+    "nav": 20.3,
     "record_date": "2026-12-16",
     "prev_nav": 19.92,
-    "premium_discount_pct": -0.74,
+    "premium_discount_pct": -0.59,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8514,10 +8514,10 @@
   "00931B": {
    "sym": "00931B",
    "nav": {
-    "nav": 13.64,
+    "nav": 13.63,
     "record_date": "2026-12-16",
     "prev_nav": 13.66,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": -0.22,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8541,17 +8541,9 @@
      "status": "pending_verification",
      "priority": "P3",
      "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
-    },
-    {
-     "dataset": "etf-nav",
-     "symbol": "00931B",
-     "gap_type": "MISSING_DATASET_ENTRY",
-     "status": "open",
-     "priority": "P2",
-     "detail": "官方發行商或既有管線重跑"
     }
    ],
-   "quality_grade": "C",
+   "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
@@ -8561,11 +8553,11 @@
   "00932": {
    "sym": "00932",
    "nav": {
-    "nav": 14.83,
+    "nav": 14.84,
     "record_date": "2026-12-16",
-    "prev_nav": 14.75,
-    "premium_discount_pct": -0.54,
-    "source": "TWSE_MIS"
+    "prev_nav": null,
+    "premium_discount_pct": -0.2,
+    "source": "MONEYDJ"
    },
    "price": {
     "close": 14.94,
@@ -8591,10 +8583,10 @@
   "00933B": {
    "sym": "00933B",
    "nav": {
-    "nav": 15.8448,
+    "nav": 15.8293,
     "record_date": "2026-12-16",
     "prev_nav": 15.9171,
-    "premium_discount_pct": -0.22,
+    "premium_discount_pct": -0.19,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8630,10 +8622,10 @@
   "00934": {
    "sym": "00934",
    "nav": {
-    "nav": 24.37,
+    "nav": 24.59,
     "record_date": "2026-12-16",
     "prev_nav": 24.39,
-    "premium_discount_pct": 0.25,
+    "premium_discount_pct": 0.45,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8660,10 +8652,10 @@
   "00935": {
    "sym": "00935",
    "nav": {
-    "nav": 42.04,
+    "nav": 42.27,
     "record_date": "2026-12-16",
     "prev_nav": 40.81,
-    "premium_discount_pct": -0.12,
+    "premium_discount_pct": 0.05,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8690,10 +8682,10 @@
   "00936": {
    "sym": "00936",
    "nav": {
-    "nav": 17.98,
+    "nav": 18.17,
     "record_date": "2026-12-16",
     "prev_nav": 17.46,
-    "premium_discount_pct": -0.16,
+    "premium_discount_pct": 0.29,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8720,10 +8712,10 @@
   "00937B": {
    "sym": "00937B",
    "nav": {
-    "nav": 14.4233,
+    "nav": 14.3881,
     "record_date": "2026-12-16",
     "prev_nav": 14.4803,
-    "premium_discount_pct": -0.44,
+    "premium_discount_pct": -0.26,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8759,10 +8751,10 @@
   "00938": {
    "sym": "00938",
    "nav": {
-    "nav": 21.65,
+    "nav": 21.86,
     "record_date": "2026-12-16",
     "prev_nav": 21.65,
-    "premium_discount_pct": -0.05,
+    "premium_discount_pct": 0.14,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8789,10 +8781,10 @@
   "00939": {
    "sym": "00939",
    "nav": {
-    "nav": 19.79,
+    "nav": 20.02,
     "record_date": "2026-12-16",
     "prev_nav": 19.91,
-    "premium_discount_pct": 0.05,
+    "premium_discount_pct": 0.15,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8819,10 +8811,10 @@
   "00940": {
    "sym": "00940",
    "nav": {
-    "nav": 10.82,
+    "nav": 10.89,
     "record_date": "2026-12-16",
     "prev_nav": 10.7,
-    "premium_discount_pct": -0.37,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8849,10 +8841,10 @@
   "00941": {
    "sym": "00941",
    "nav": {
-    "nav": 21.17,
+    "nav": 21.2,
     "record_date": "2026-12-16",
     "prev_nav": 21.2,
-    "premium_discount_pct": 0.14,
+    "premium_discount_pct": 0.94,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8879,10 +8871,10 @@
   "00942B": {
    "sym": "00942B",
    "nav": {
-    "nav": 14.13,
+    "nav": 14.1,
     "record_date": "2026-12-16",
     "prev_nav": 14.12,
-    "premium_discount_pct": -0.29,
+    "premium_discount_pct": -0.14,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8918,11 +8910,11 @@
   "00943": {
    "sym": "00943",
    "nav": {
-    "nav": 17.52,
+    "nav": 17.51,
     "record_date": "2026-12-16",
-    "prev_nav": 17.45,
-    "premium_discount_pct": -0.17,
-    "source": "TWSE_MIS"
+    "prev_nav": null,
+    "premium_discount_pct": 0.0,
+    "source": "MONEYDJ"
    },
    "price": {
     "close": 17.54,
@@ -8948,10 +8940,10 @@
   "00944": {
    "sym": "00944",
    "nav": {
-    "nav": 17.67,
+    "nav": 17.76,
     "record_date": "2026-12-16",
     "prev_nav": 17.67,
-    "premium_discount_pct": -0.96,
+    "premium_discount_pct": -0.28,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8978,10 +8970,10 @@
   "00945B": {
    "sym": "00945B",
    "nav": {
-    "nav": 14.5,
+    "nav": 14.47,
     "record_date": "2026-12-16",
     "prev_nav": 14.58,
-    "premium_discount_pct": -0.09,
+    "premium_discount_pct": 0.21,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9008,10 +9000,10 @@
   "00946": {
    "sym": "00946",
    "nav": {
-    "nav": 12.35,
+    "nav": 12.44,
     "record_date": "2026-12-16",
     "prev_nav": 11.95,
-    "premium_discount_pct": -0.24,
+    "premium_discount_pct": -0.08,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9038,10 +9030,10 @@
   "00947": {
    "sym": "00947",
    "nav": {
-    "nav": 27.08,
+    "nav": 27.53,
     "record_date": "2026-12-16",
     "prev_nav": 25.59,
-    "premium_discount_pct": 0.13,
+    "premium_discount_pct": 1.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9068,10 +9060,10 @@
   "00948B": {
    "sym": "00948B",
    "nav": {
-    "nav": 9.2946,
+    "nav": 9.2714,
     "record_date": "2026-12-16",
     "prev_nav": 9.3297,
-    "premium_discount_pct": -0.05,
+    "premium_discount_pct": -0.02,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9107,10 +9099,10 @@
   "00949": {
    "sym": "00949",
    "nav": {
-    "nav": 18.72,
+    "nav": 18.67,
     "record_date": "2026-12-16",
     "prev_nav": 18.98,
-    "premium_discount_pct": 0.64,
+    "premium_discount_pct": 0.54,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9137,10 +9129,10 @@
   "00950B": {
    "sym": "00950B",
    "nav": {
-    "nav": 14.04,
+    "nav": 14.01,
     "record_date": "2026-12-16",
     "prev_nav": 14.03,
-    "premium_discount_pct": -0.17,
+    "premium_discount_pct": -0.08,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9176,10 +9168,10 @@
   "00951": {
    "sym": "00951",
    "nav": {
-    "nav": 10.34,
+    "nav": 10.59,
     "record_date": "2026-12-16",
     "prev_nav": 10.46,
-    "premium_discount_pct": 1.77,
+    "premium_discount_pct": 1.66,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9206,10 +9198,10 @@
   "00952": {
    "sym": "00952",
    "nav": {
-    "nav": 12.88,
+    "nav": 12.98,
     "record_date": "2026-12-16",
     "prev_nav": 12.64,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.39,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9236,10 +9228,10 @@
   "00953B": {
    "sym": "00953B",
    "nav": {
-    "nav": 9.5553,
+    "nav": 9.5321,
     "record_date": "2026-12-16",
     "prev_nav": 9.545,
-    "premium_discount_pct": -0.06,
+    "premium_discount_pct": 0.19,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9266,10 +9258,10 @@
   "00954": {
    "sym": "00954",
    "nav": {
-    "nav": 13.02,
+    "nav": 13.34,
     "record_date": "2026-12-16",
     "prev_nav": 13.18,
-    "premium_discount_pct": 1.38,
+    "premium_discount_pct": 1.57,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9296,10 +9288,10 @@
   "00955": {
    "sym": "00955",
    "nav": {
-    "nav": 14.21,
+    "nav": 14.16,
     "record_date": "2026-12-16",
     "prev_nav": 15.52,
-    "premium_discount_pct": 0.91,
+    "premium_discount_pct": 0.78,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9335,7 +9327,7 @@
   "00956": {
    "sym": "00956",
    "nav": {
-    "nav": 12.85,
+    "nav": 12.81,
     "record_date": "2026-12-16",
     "prev_nav": 13.08,
     "premium_discount_pct": 0.7,
@@ -9365,11 +9357,11 @@
   "00957B": {
    "sym": "00957B",
    "nav": {
-    "nav": 13.21,
-    "record_date": "2026-12-16",
-    "prev_nav": 13.25,
-    "premium_discount_pct": -0.3,
-    "source": "TWSE_MIS"
+    "nav": 13.2492,
+    "record_date": "2026-12-15",
+    "prev_nav": null,
+    "premium_discount_pct": -0.14,
+    "source": "MONEYDJ"
    },
    "price": {
     "close": 13.24,
@@ -9404,7 +9396,7 @@
   "00958B": {
    "sym": "00958B",
    "nav": {
-    "nav": 9.17,
+    "nav": 9.16,
     "record_date": "2026-12-16",
     "prev_nav": 9.17,
     "premium_discount_pct": -0.22,
@@ -9443,10 +9435,10 @@
   "00959B": {
    "sym": "00959B",
    "nav": {
-    "nav": 9.15,
+    "nav": 9.14,
     "record_date": "2026-12-16",
     "prev_nav": 9.15,
-    "premium_discount_pct": -0.34,
+    "premium_discount_pct": -0.3,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9482,10 +9474,10 @@
   "00960": {
    "sym": "00960",
    "nav": {
-    "nav": 20.3,
+    "nav": 20.27,
     "record_date": "2026-12-16",
     "prev_nav": 20.46,
-    "premium_discount_pct": -0.25,
+    "premium_discount_pct": 0.3,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9512,10 +9504,10 @@
   "00961": {
    "sym": "00961",
    "nav": {
-    "nav": 11.52,
+    "nav": 11.63,
     "record_date": "2026-12-16",
     "prev_nav": 11.37,
-    "premium_discount_pct": -0.52,
+    "premium_discount_pct": -0.17,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9542,10 +9534,10 @@
   "00962": {
    "sym": "00962",
    "nav": {
-    "nav": 11.29,
+    "nav": 11.42,
     "record_date": "2026-12-16",
     "prev_nav": 11.02,
-    "premium_discount_pct": -0.62,
+    "premium_discount_pct": -0.46,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9572,10 +9564,10 @@
   "00963": {
    "sym": "00963",
    "nav": {
-    "nav": 11.72,
+    "nav": 11.66,
     "record_date": "2026-12-16",
     "prev_nav": 11.82,
-    "premium_discount_pct": 0.68,
+    "premium_discount_pct": 1.2,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9602,10 +9594,10 @@
   "00964": {
    "sym": "00964",
    "nav": {
-    "nav": 12.69,
+    "nav": 12.7,
     "record_date": "2026-12-16",
     "prev_nav": 12.79,
-    "premium_discount_pct": -0.47,
+    "premium_discount_pct": 0.16,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9632,7 +9624,7 @@
   "00965": {
    "sym": "00965",
    "nav": {
-    "nav": 22.67,
+    "nav": 22.71,
     "record_date": "2026-12-16",
     "prev_nav": 22.73,
     "premium_discount_pct": 0.09,
@@ -9662,10 +9654,10 @@
   "00966B": {
    "sym": "00966B",
    "nav": {
-    "nav": 13.69,
+    "nav": 13.66,
     "record_date": "2026-12-16",
     "prev_nav": 13.69,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": -0.07,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9701,10 +9693,10 @@
   "00967B": {
    "sym": "00967B",
    "nav": {
-    "nav": 9.2878,
+    "nav": 9.2844,
     "record_date": "2026-12-16",
     "prev_nav": 9.2971,
-    "premium_discount_pct": -0.19,
+    "premium_discount_pct": -0.37,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9740,10 +9732,10 @@
   "00968B": {
    "sym": "00968B",
    "nav": {
-    "nav": 9.1852,
+    "nav": 9.1658,
     "record_date": "2026-12-16",
     "prev_nav": 9.1675,
-    "premium_discount_pct": -0.38,
+    "premium_discount_pct": -0.28,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9779,7 +9771,7 @@
   "00969B": {
    "sym": "00969B",
    "nav": {
-    "nav": 8.5139,
+    "nav": 8.524,
     "record_date": "2026-12-16",
     "prev_nav": 8.5658,
     "premium_discount_pct": -0.05,
@@ -9818,10 +9810,10 @@
   "00970B": {
    "sym": "00970B",
    "nav": {
-    "nav": 9.13,
+    "nav": 9.11,
     "record_date": "2026-12-16",
     "prev_nav": 9.11,
-    "premium_discount_pct": -0.48,
+    "premium_discount_pct": -0.36,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9857,10 +9849,10 @@
   "00971": {
    "sym": "00971",
    "nav": {
-    "nav": 15.27,
+    "nav": 15.24,
     "record_date": "2026-12-16",
     "prev_nav": 16.24,
-    "premium_discount_pct": 0.46,
+    "premium_discount_pct": 1.25,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9887,10 +9879,10 @@
   "00972": {
    "sym": "00972",
    "nav": {
-    "nav": 21.49,
+    "nav": 21.37,
     "record_date": "2026-12-16",
     "prev_nav": 22.1,
-    "premium_discount_pct": 0.05,
+    "premium_discount_pct": 0.28,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9926,10 +9918,10 @@
   "009800": {
    "sym": "009800",
    "nav": {
-    "nav": 11.85,
+    "nav": 11.83,
     "record_date": "2026-12-16",
     "prev_nav": 11.85,
-    "premium_discount_pct": 1.01,
+    "premium_discount_pct": 1.52,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9956,10 +9948,10 @@
   "009801": {
    "sym": "009801",
    "nav": {
-    "nav": 9.9,
+    "nav": 9.89,
     "record_date": "2026-12-16",
     "prev_nav": 9.9,
-    "premium_discount_pct": 0.91,
+    "premium_discount_pct": 1.62,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9986,10 +9978,10 @@
   "009802": {
    "sym": "009802",
    "nav": {
-    "nav": 14.75,
+    "nav": 14.97,
     "record_date": "2026-12-16",
     "prev_nav": 14.76,
-    "premium_discount_pct": -0.35,
+    "premium_discount_pct": 0.07,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10016,7 +10008,7 @@
   "009803": {
    "sym": "009803",
    "nav": {
-    "nav": 16.11,
+    "nav": 16.2,
     "record_date": "2026-12-16",
     "prev_nav": 15.98,
     "premium_discount_pct": -0.06,
@@ -10046,10 +10038,10 @@
   "009804": {
    "sym": "009804",
    "nav": {
-    "nav": 17.7,
+    "nav": 17.83,
     "record_date": "2026-12-16",
     "prev_nav": 17.4,
-    "premium_discount_pct": -0.85,
+    "premium_discount_pct": 0.67,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10076,10 +10068,10 @@
   "009805": {
    "sym": "009805",
    "nav": {
-    "nav": 13.41,
+    "nav": 13.45,
     "record_date": "2026-12-16",
     "prev_nav": 13.34,
-    "premium_discount_pct": 0.35,
+    "premium_discount_pct": 0.51,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10106,10 +10098,10 @@
   "009806": {
    "sym": "009806",
    "nav": {
-    "nav": 12.45,
+    "nav": 12.46,
     "record_date": "2026-12-16",
     "prev_nav": 12.4,
-    "premium_discount_pct": -0.41,
+    "premium_discount_pct": -0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10145,10 +10137,10 @@
   "009807": {
    "sym": "009807",
    "nav": {
-    "nav": 13.95,
+    "nav": 14.01,
     "record_date": "2026-12-16",
     "prev_nav": 13.83,
-    "premium_discount_pct": -0.8,
+    "premium_discount_pct": -0.35,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10184,10 +10176,10 @@
   "009808": {
    "sym": "009808",
    "nav": {
-    "nav": 24.28,
+    "nav": 24.43,
     "record_date": "2026-12-16",
     "prev_nav": 23.99,
-    "premium_discount_pct": -1.15,
+    "premium_discount_pct": -0.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10214,10 +10206,10 @@
   "009809": {
    "sym": "009809",
    "nav": {
-    "nav": 14.51,
+    "nav": 14.59,
     "record_date": "2026-12-16",
     "prev_nav": 14.57,
-    "premium_discount_pct": -0.38,
+    "premium_discount_pct": 0.0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10244,10 +10236,10 @@
   "00980A": {
    "sym": "00980A",
    "nav": {
-    "nav": 16.38,
+    "nav": 16.63,
     "record_date": "2026-12-16",
     "prev_nav": 15.94,
-    "premium_discount_pct": -0.12,
+    "premium_discount_pct": 0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10274,10 +10266,10 @@
   "00980B": {
    "sym": "00980B",
    "nav": {
-    "nav": 9.26,
+    "nav": 9.24,
     "record_date": "2026-12-16",
     "prev_nav": 9.25,
-    "premium_discount_pct": -0.21,
+    "premium_discount_pct": -0.2,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10313,10 +10305,10 @@
   "00980D": {
    "sym": "00980D",
    "nav": {
-    "nav": 19.6691,
+    "nav": 19.5431,
     "record_date": "2026-12-16",
     "prev_nav": 19.67,
-    "premium_discount_pct": -0.61,
+    "premium_discount_pct": 0.04,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10355,7 +10347,7 @@
     "nav": 10.74,
     "record_date": "2026-12-16",
     "prev_nav": 11.02,
-    "premium_discount_pct": -1.02,
+    "premium_discount_pct": -0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10391,10 +10383,10 @@
   "009810": {
    "sym": "009810",
    "nav": {
-    "nav": 19.23,
+    "nav": 19.18,
     "record_date": "2026-12-16",
     "prev_nav": 19.26,
-    "premium_discount_pct": 0.31,
+    "premium_discount_pct": 0.73,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10421,10 +10413,10 @@
   "009811": {
    "sym": "009811",
    "nav": {
-    "nav": 12.11,
+    "nav": 12.15,
     "record_date": "2026-12-16",
     "prev_nav": 12.08,
-    "premium_discount_pct": 0.41,
+    "premium_discount_pct": 0.58,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10451,10 +10443,10 @@
   "009812": {
    "sym": "009812",
    "nav": {
-    "nav": 12.1,
+    "nav": 12.08,
     "record_date": "2026-12-16",
     "prev_nav": 12.25,
-    "premium_discount_pct": 0.41,
+    "premium_discount_pct": 0.66,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10481,10 +10473,10 @@
   "009813": {
    "sym": "009813",
    "nav": {
-    "nav": 10.32,
+    "nav": 10.35,
     "record_date": "2026-12-16",
     "prev_nav": 10.29,
-    "premium_discount_pct": 0.07,
+    "premium_discount_pct": 0.16,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10511,10 +10503,10 @@
   "009814": {
    "sym": "009814",
    "nav": {
-    "nav": 10.59,
+    "nav": 10.56,
     "record_date": "2026-12-16",
     "prev_nav": 10.58,
-    "premium_discount_pct": 0.66,
+    "premium_discount_pct": 1.23,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10550,10 +10542,10 @@
   "009815": {
    "sym": "009815",
    "nav": {
-    "nav": 10.1,
+    "nav": 10.08,
     "record_date": "2026-12-16",
     "prev_nav": 10.1,
-    "premium_discount_pct": 0.79,
+    "premium_discount_pct": 1.39,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10589,10 +10581,10 @@
   "009816": {
    "sym": "009816",
    "nav": {
-    "nav": 12.61,
+    "nav": 12.71,
     "record_date": "2026-12-16",
     "prev_nav": 12.48,
-    "premium_discount_pct": 0.32,
+    "premium_discount_pct": 0.31,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10619,10 +10611,10 @@
   "009817": {
    "sym": "009817",
    "nav": {
-    "nav": 8.52,
+    "nav": 8.46,
     "record_date": "2026-12-16",
     "prev_nav": 8.56,
-    "premium_discount_pct": 0.12,
+    "premium_discount_pct": 0.24,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10649,10 +10641,10 @@
   "009818": {
    "sym": "009818",
    "nav": {
-    "nav": 17.31,
+    "nav": 17.26,
     "record_date": "2026-12-16",
     "prev_nav": 17.27,
-    "premium_discount_pct": -0.69,
+    "premium_discount_pct": 0.75,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10679,10 +10671,10 @@
   "009819": {
    "sym": "009819",
    "nav": {
-    "nav": 8.93,
+    "nav": 8.91,
     "record_date": "2026-12-16",
     "prev_nav": 8.93,
-    "premium_discount_pct": 0.34,
+    "premium_discount_pct": 1.23,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10709,10 +10701,10 @@
   "00981A": {
    "sym": "00981A",
    "nav": {
-    "nav": 19.75,
+    "nav": 19.96,
     "record_date": "2026-12-16",
     "prev_nav": 19.35,
-    "premium_discount_pct": -0.25,
+    "premium_discount_pct": 0.45,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10739,10 +10731,10 @@
   "00981B": {
    "sym": "00981B",
    "nav": {
-    "nav": 8.9445,
+    "nav": 8.9295,
     "record_date": "2026-12-16",
     "prev_nav": 8.94,
-    "premium_discount_pct": -0.16,
+    "premium_discount_pct": 0.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10778,10 +10770,10 @@
   "00981D": {
    "sym": "00981D",
    "nav": {
-    "nav": 10.039,
+    "nav": 10.0138,
     "record_date": "2026-12-16",
     "prev_nav": 10.1082,
-    "premium_discount_pct": -0.19,
+    "premium_discount_pct": 0.16,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10820,7 +10812,7 @@
     "nav": 10.94,
     "record_date": "2026-12-16",
     "prev_nav": 10.97,
-    "premium_discount_pct": -0.18,
+    "premium_discount_pct": 0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10847,10 +10839,10 @@
   "009820": {
    "sym": "009820",
    "nav": {
-    "nav": 8.91,
+    "nav": 8.95,
     "record_date": "2026-12-16",
     "prev_nav": 8.84,
-    "premium_discount_pct": 0.34,
+    "premium_discount_pct": 0.45,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10877,10 +10869,10 @@
   "009821": {
    "sym": "009821",
    "nav": {
-    "nav": 10.65,
+    "nav": 10.59,
     "record_date": "2026-12-16",
     "prev_nav": 10.62,
-    "premium_discount_pct": -0.66,
+    "premium_discount_pct": 0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10907,10 +10899,10 @@
   "009822": {
    "sym": "009822",
    "nav": {
-    "nav": 7.53,
+    "nav": 7.51,
     "record_date": "2026-12-16",
     "prev_nav": 7.51,
-    "premium_discount_pct": -0.8,
+    "premium_discount_pct": 0.27,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10946,10 +10938,10 @@
   "009823": {
    "sym": "009823",
    "nav": {
-    "nav": 9.77,
+    "nav": 9.79,
     "record_date": "2026-12-16",
     "prev_nav": 9.74,
-    "premium_discount_pct": 0.41,
+    "premium_discount_pct": 0.31,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10985,10 +10977,10 @@
   "009824": {
    "sym": "009824",
    "nav": {
-    "nav": 8.68,
+    "nav": 8.72,
     "record_date": "2026-12-16",
     "prev_nav": 8.63,
-    "premium_discount_pct": 0.46,
+    "premium_discount_pct": 0.34,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11015,10 +11007,10 @@
   "009825": {
    "sym": "009825",
    "nav": {
-    "nav": 8.73,
+    "nav": 8.75,
     "record_date": "2026-12-16",
     "prev_nav": 8.69,
-    "premium_discount_pct": -2.06,
+    "premium_discount_pct": -0.8,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11054,10 +11046,10 @@
   "009826": {
    "sym": "009826",
    "nav": {
-    "nav": 9.36,
+    "nav": 9.37,
     "record_date": "2026-12-16",
     "prev_nav": 9.36,
-    "premium_discount_pct": 0.67,
+    "premium_discount_pct": 0.78,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11084,10 +11076,10 @@
   "009827": {
    "sym": "009827",
    "nav": {
-    "nav": 8.88,
+    "nav": 8.87,
     "record_date": "2026-12-16",
     "prev_nav": 8.89,
-    "premium_discount_pct": 1.01,
+    "premium_discount_pct": 1.69,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11114,10 +11106,10 @@
   "009828": {
    "sym": "009828",
    "nav": {
-    "nav": 6.1,
+    "nav": 6.23,
     "record_date": "2026-12-16",
     "prev_nav": 6.08,
-    "premium_discount_pct": 0.66,
+    "premium_discount_pct": 1.28,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11144,10 +11136,10 @@
   "009829": {
    "sym": "009829",
    "nav": {
-    "nav": 7.99,
+    "nav": 7.95,
     "record_date": "2026-12-16",
     "prev_nav": 7.98,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": 1.13,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11174,10 +11166,10 @@
   "00982A": {
    "sym": "00982A",
    "nav": {
-    "nav": 15.04,
+    "nav": 15.15,
     "record_date": "2026-12-16",
     "prev_nav": 14.55,
-    "premium_discount_pct": 0.07,
+    "premium_discount_pct": 0.33,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11204,10 +11196,10 @@
   "00982B": {
    "sym": "00982B",
    "nav": {
-    "nav": 9.69,
+    "nav": 9.67,
     "record_date": "2026-12-16",
     "prev_nav": 9.73,
-    "premium_discount_pct": -1.7,
+    "premium_discount_pct": -1.88,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11243,10 +11235,10 @@
   "00982D": {
    "sym": "00982D",
    "nav": {
-    "nav": 9.6507,
+    "nav": 9.6406,
     "record_date": "2026-12-16",
     "prev_nav": 9.7078,
-    "premium_discount_pct": -0.21,
+    "premium_discount_pct": -0.11,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11273,11 +11265,11 @@
   "00982T": {
    "sym": "00982T",
    "nav": {
-    "nav": 12.65,
-    "record_date": "2026-12-16",
-    "prev_nav": 12.53,
-    "premium_discount_pct": -0.75,
-    "source": "TWSE_MIS"
+    "nav": 12.5258,
+    "record_date": "2026-12-15",
+    "prev_nav": null,
+    "premium_discount_pct": -0.68,
+    "source": "MONEYDJ"
    },
    "price": {
     "close": 12.46,
@@ -11303,10 +11295,10 @@
   "009830": {
    "sym": "009830",
    "nav": {
-    "nav": 9.19,
+    "nav": 9.18,
     "record_date": "2026-12-16",
     "prev_nav": 9.19,
-    "premium_discount_pct": 0.11,
+    "premium_discount_pct": 0.22,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11342,10 +11334,10 @@
   "009831": {
    "sym": "009831",
    "nav": {
-    "nav": 8.33,
+    "nav": 8.32,
     "record_date": "2026-12-16",
     "prev_nav": 8.33,
-    "premium_discount_pct": 0.48,
+    "premium_discount_pct": 1.2,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11372,10 +11364,10 @@
   "009832": {
    "sym": "009832",
    "nav": {
-    "nav": 9.3,
+    "nav": 9.27,
     "record_date": "2026-12-16",
     "prev_nav": 9.28,
-    "premium_discount_pct": -0.54,
+    "premium_discount_pct": -0.32,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11402,10 +11394,10 @@
   "009833": {
    "sym": "009833",
    "nav": {
-    "nav": 9.95,
+    "nav": 9.93,
     "record_date": "2026-12-16",
     "prev_nav": 9.95,
-    "premium_discount_pct": -0.3,
+    "premium_discount_pct": 0.91,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11432,10 +11424,10 @@
   "009834": {
    "sym": "009834",
    "nav": {
-    "nav": 14.68,
+    "nav": 14.52,
     "record_date": "2026-12-16",
     "prev_nav": 14.77,
-    "premium_discount_pct": 0.11,
+    "premium_discount_pct": 1.37,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11462,10 +11454,10 @@
   "009835": {
    "sym": "009835",
    "nav": {
-    "nav": 14.37,
+    "nav": 14.32,
     "record_date": "2026-12-16",
     "prev_nav": 14.38,
-    "premium_discount_pct": -0.24,
+    "premium_discount_pct": 0.33,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11492,10 +11484,10 @@
   "00983A": {
    "sym": "00983A",
    "nav": {
-    "nav": 10.77,
+    "nav": 10.75,
     "record_date": "2026-12-16",
     "prev_nav": 10.77,
-    "premium_discount_pct": 0.65,
+    "premium_discount_pct": 1.4,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11522,10 +11514,10 @@
   "00983B": {
    "sym": "00983B",
    "nav": {
-    "nav": 15.8,
+    "nav": 15.78,
     "record_date": "2026-12-16",
     "prev_nav": 15.8,
-    "premium_discount_pct": -0.33,
+    "premium_discount_pct": -0.17,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11561,10 +11553,10 @@
   "00983D": {
    "sym": "00983D",
    "nav": {
-    "nav": 9.908,
+    "nav": 9.8925,
     "record_date": "2026-12-16",
     "prev_nav": 9.9727,
-    "premium_discount_pct": 0.02,
+    "premium_discount_pct": 0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11591,10 +11583,10 @@
   "00984A": {
    "sym": "00984A",
    "nav": {
-    "nav": 11.33,
+    "nav": 11.39,
     "record_date": "2026-12-16",
     "prev_nav": 11.12,
-    "premium_discount_pct": -0.09,
+    "premium_discount_pct": 0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11621,10 +11613,10 @@
   "00984B": {
    "sym": "00984B",
    "nav": {
-    "nav": 16.13,
+    "nav": 16.1,
     "record_date": "2026-12-16",
     "prev_nav": 16.12,
-    "premium_discount_pct": -0.41,
+    "premium_discount_pct": -0.2,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11660,10 +11652,10 @@
   "00984D": {
    "sym": "00984D",
    "nav": {
-    "nav": 9.5288,
+    "nav": 9.516,
     "record_date": "2026-12-16",
     "prev_nav": 9.5282,
-    "premium_discount_pct": 0.01,
+    "premium_discount_pct": 0.25,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11690,10 +11682,10 @@
   "00985A": {
    "sym": "00985A",
    "nav": {
-    "nav": 16.02,
+    "nav": 16.24,
     "record_date": "2026-12-16",
     "prev_nav": 15.53,
-    "premium_discount_pct": -0.12,
+    "premium_discount_pct": 0.12,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11720,10 +11712,10 @@
   "00985B": {
    "sym": "00985B",
    "nav": {
-    "nav": 10.4263,
+    "nav": 10.401,
     "record_date": "2026-12-16",
     "prev_nav": 10.4157,
-    "premium_discount_pct": 0.04,
+    "premium_discount_pct": 0.37,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11753,7 +11745,7 @@
     "nav": 10.04,
     "record_date": "2026-12-16",
     "prev_nav": 10.07,
-    "premium_discount_pct": -0.42,
+    "premium_discount_pct": -0.5,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11789,10 +11781,10 @@
   "00986A": {
    "sym": "00986A",
    "nav": {
-    "nav": 12.32,
+    "nav": 12.35,
     "record_date": "2026-12-16",
     "prev_nav": 12.21,
-    "premium_discount_pct": -0.51,
+    "premium_discount_pct": -0.17,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11819,10 +11811,10 @@
   "00986B": {
    "sym": "00986B",
    "nav": {
-    "nav": 9.88,
+    "nav": 9.86,
     "record_date": "2026-12-16",
     "prev_nav": 9.87,
-    "premium_discount_pct": -1.31,
+    "premium_discount_pct": -1.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11858,10 +11850,10 @@
   "00986D": {
    "sym": "00986D",
    "nav": {
-    "nav": 14.46,
+    "nav": 14.42,
     "record_date": "2026-12-16",
     "prev_nav": 14.44,
-    "premium_discount_pct": -0.14,
+    "premium_discount_pct": 0.07,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11897,14 +11889,14 @@
   "00987A": {
    "sym": "00987A",
    "nav": {
-    "nav": 10.87,
+    "nav": 11.01,
     "record_date": "2026-12-16",
     "prev_nav": 10.64,
-    "premium_discount_pct": 0.18,
+    "premium_discount_pct": 0.72,
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.0,
+    "close": 11,
     "price_asof": "2026-12-11",
     "trading_status": "active"
    },
@@ -11927,10 +11919,10 @@
   "00987B": {
    "sym": "00987B",
    "nav": {
-    "nav": 15.49,
+    "nav": 15.39,
     "record_date": "2026-12-16",
     "prev_nav": 15.51,
-    "premium_discount_pct": 0.14,
+    "premium_discount_pct": 0.62,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11969,7 +11961,7 @@
     "nav": 10.17,
     "record_date": "2026-12-16",
     "prev_nav": 10.2,
-    "premium_discount_pct": -0.1,
+    "premium_discount_pct": -0.2,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12005,10 +11997,10 @@
   "00988A": {
    "sym": "00988A",
    "nav": {
-    "nav": 12.45,
+    "nav": 12.49,
     "record_date": "2026-12-16",
     "prev_nav": 12.27,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.56,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12035,10 +12027,10 @@
   "00988B": {
    "sym": "00988B",
    "nav": {
-    "nav": 18.65,
+    "nav": 18.6,
     "record_date": "2026-12-16",
     "prev_nav": 18.78,
-    "premium_discount_pct": -0.15,
+    "premium_discount_pct": 0.09,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12074,10 +12066,10 @@
   "00989A": {
    "sym": "00989A",
    "nav": {
-    "nav": 14.88,
+    "nav": 15.04,
     "record_date": "2026-12-16",
     "prev_nav": 14.9,
-    "premium_discount_pct": 0.15,
+    "premium_discount_pct": 0.6,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12104,10 +12096,10 @@
   "00989B": {
    "sym": "00989B",
    "nav": {
-    "nav": 9.8,
+    "nav": 9.78,
     "record_date": "2026-12-16",
     "prev_nav": 9.79,
-    "premium_discount_pct": -0.35,
+    "premium_discount_pct": 0.07,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12143,10 +12135,10 @@
   "00990A": {
    "sym": "00990A",
    "nav": {
-    "nav": 12.45,
+    "nav": 12.48,
     "record_date": "2026-12-16",
     "prev_nav": 12.33,
-    "premium_discount_pct": -0.48,
+    "premium_discount_pct": -0.24,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12173,10 +12165,10 @@
   "00990B": {
    "sym": "00990B",
    "nav": {
-    "nav": 9.8459,
+    "nav": 9.8225,
     "record_date": "2026-12-16",
     "prev_nav": 9.8385,
-    "premium_discount_pct": -0.16,
+    "premium_discount_pct": 0.08,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12212,10 +12204,10 @@
   "00991A": {
    "sym": "00991A",
    "nav": {
-    "nav": 11.06,
+    "nav": 11.22,
     "record_date": "2026-12-16",
     "prev_nav": 10.76,
-    "premium_discount_pct": -0.27,
+    "premium_discount_pct": 0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12224,7 +12216,7 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-09",
+    "asof": "2026-12-16",
     "n": 50,
     "n_listed": 50,
     "src": "FUHHWA",
@@ -12242,7 +12234,7 @@
   "00991B": {
    "sym": "00991B",
    "nav": {
-    "nav": 15.24,
+    "nav": 15.25,
     "record_date": "2026-12-16",
     "prev_nav": 15.33,
     "premium_discount_pct": 0.03,
@@ -12272,10 +12264,10 @@
   "00992A": {
    "sym": "00992A",
    "nav": {
-    "nav": 11.47,
+    "nav": 11.58,
     "record_date": "2026-12-16",
     "prev_nav": 11.09,
-    "premium_discount_pct": 0.44,
+    "premium_discount_pct": 0.78,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12302,10 +12294,10 @@
   "00992B": {
    "sym": "00992B",
    "nav": {
-    "nav": 9.87,
+    "nav": 9.86,
     "record_date": "2026-12-16",
     "prev_nav": 9.97,
-    "premium_discount_pct": 0.26,
+    "premium_discount_pct": 0.2,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12341,10 +12333,10 @@
   "00993A": {
    "sym": "00993A",
    "nav": {
-    "nav": 8.72,
+    "nav": 8.82,
     "record_date": "2026-12-16",
     "prev_nav": 8.46,
-    "premium_discount_pct": -0.23,
+    "premium_discount_pct": 0.23,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12374,7 +12366,7 @@
     "nav": 10.0,
     "record_date": "2026-12-16",
     "prev_nav": 10.01,
-    "premium_discount_pct": -0.74,
+    "premium_discount_pct": -0.54,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12390,8 +12382,17 @@
     "items_count": null,
     "complete": false
    },
-   "gaps": [],
-   "quality_grade": "A",
+   "gaps": [
+    {
+     "dataset": "etf-fees",
+     "symbol": "00993B",
+     "gap_type": "MISSING_DATASET_ENTRY",
+     "status": "open",
+     "priority": "P2",
+     "detail": "官方發行商或既有管線重跑"
+    }
+   ],
+   "quality_grade": "C",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
@@ -12401,10 +12402,10 @@
   "00994A": {
    "sym": "00994A",
    "nav": {
-    "nav": 11.17,
+    "nav": 11.27,
     "record_date": "2026-12-16",
     "prev_nav": 10.84,
-    "premium_discount_pct": -0.27,
+    "premium_discount_pct": 0.18,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12431,10 +12432,10 @@
   "00995A": {
    "sym": "00995A",
    "nav": {
-    "nav": 11.31,
+    "nav": 11.46,
     "record_date": "2026-12-16",
     "prev_nav": 10.97,
-    "premium_discount_pct": 0.27,
+    "premium_discount_pct": 0.44,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12461,11 +12462,11 @@
   "00996A": {
    "sym": "00996A",
    "nav": {
-    "nav": 8.7,
+    "nav": 8.79,
     "record_date": "2026-12-16",
-    "prev_nav": 8.43,
-    "premium_discount_pct": -0.11,
-    "source": "TWSE_MIS"
+    "prev_nav": null,
+    "premium_discount_pct": 0.11,
+    "source": "MONEYDJ"
    },
    "price": {
     "close": 8.69,
@@ -12491,10 +12492,10 @@
   "00997A": {
    "sym": "00997A",
    "nav": {
-    "nav": 8.68,
+    "nav": 8.7,
     "record_date": "2026-12-16",
     "prev_nav": 8.6,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0.23,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12521,10 +12522,10 @@
   "00998A": {
    "sym": "00998A",
    "nav": {
-    "nav": 14.99,
+    "nav": 15.07,
     "record_date": "2026-12-16",
     "prev_nav": 15.06,
-    "premium_discount_pct": 0.6,
+    "premium_discount_pct": 0.66,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12533,11 +12534,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-08",
-    "n": 44,
-    "n_listed": 44,
+    "asof": "2026-12-15",
+    "n": 43,
+    "n_listed": 43,
     "src": "FUHHWA",
-    "items_count": 44,
+    "items_count": 43,
     "complete": false
    },
    "gaps": [
@@ -12560,10 +12561,10 @@
   "00999A": {
    "sym": "00999A",
    "nav": {
-    "nav": 7.81,
+    "nav": 7.9,
     "record_date": "2026-12-16",
     "prev_nav": 7.78,
-    "premium_discount_pct": -0.13,
+    "premium_discount_pct": -0.38,
     "source": "TWSE_MIS"
    },
    "price": {
