@@ -655,8 +655,8 @@ import unittest.mock as _mock_taiex_endpoint
 with _mock_taiex_endpoint.patch.object(_fd, "fetch_json", return_value=_taiex_fixture) as _fetch_taiex:
     _fetched_taiex = _fd._fetch_twse_taiex_close("2026-12-11")
     _fetch_taiex.assert_called_once_with(
-        _fd.TWSE_MI_INDEX_IND_URL.format(d="20261211"), timeout=30, attempts=2)
-check("Digest P0：TAIEX 官方收盤查詢使用 MI_INDEX type=IND",
+        _fd.MI_INDEX_URL.format(d="20261211"), timeout=30, attempts=2)
+check("Digest P0：TAIEX 官方收盤查詢使用 MI_INDEX type=ALLBUT0999 價格指數端點",
       bool(_fetched_taiex and _fetched_taiex.get("finalized") is True),
       str(_fetched_taiex))
 check("Digest P0：未 finalized 的 yfinance TAIEX 不進正式摘要",
