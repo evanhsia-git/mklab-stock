@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))  # PR-11：db_quality 併入�
 import mklab_db_quality as q  # noqa: E402
 from fetch_data import snapshot_completeness, _trade_day_outcome  # noqa: E402
 import data_rules  # noqa: E402
+import mklab_watchdog as watchdog  # noqa: E402
 from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
 H = Harness()
@@ -276,6 +277,45 @@ def run():
     bm = base_market()
     r = snapshot_completeness(bm + [dict(bm[0])], "2026-11-27")
     check("情境9: 重複代號 → issues 記錄", any("重複" in i for i in r["issues"]))
+
+    # ── 2a. P3：Watchdog／database_audit 共用成熟度契約 ──
+    _maturity_today = dt.date(2026, 12, 7)
+    _maturity_rows = [
+        mk("PRE1", "預上市ETF", src="TWSE", st="etf", date="2026-12-04"),
+        mk("NEW1", "新上市ETF", src="TWSE", st="etf", date="2026-12-04"),
+        mk("ERR1", "疑似抓取失敗ETF", src="TWSE", st="etf", date="2026-12-04"),
+        mk("REV1", "待查證ETF", src="TWSE", st="etf", date="2026-12-04"),
+        mk("SUS1", "停牌ETF", src="TWSE", st="etf", date="2026-12-04"),
+    ]
+    _maturity_rows[0].update({"listing_date": "2026-12-15", "price": None, "price_asof": None})
+    _maturity_rows[1].update({"listing_date": "2026-12-05", "price": None, "price_asof": None})
+    _maturity_rows[2].update({"listing_date": "2026-11-17", "price": None, "price_asof": None})
+    _maturity_rows[3].update({"listing_date": "2016-08-08", "price": None, "price_asof": None})
+    _maturity_rows[4].update({"listing_date": "2016-08-08", "price": None, "price_asof": None,
+                              "trading_status": "suspended"})
+    _official_closes = {"ERR1": 12.5}
+    _audit_maturity = da._etf_market_maturity(
+        _maturity_rows, {}, today=_maturity_today, latest_closes=_official_closes,
+        etf_symbols={row["sym"] for row in _maturity_rows})
+    _watchdog_maturity = watchdog.classify_maturity(
+        {"stocks": _maturity_rows}, today=_maturity_today,
+        source_feed={"TWSE": _official_closes})
+    _watchdog_states = {
+        sym: next((state for state, symbols in _watchdog_maturity["symbols"].items()
+                   if sym in symbols), None)
+        for sym in _audit_maturity
+    }
+    check("P3 maturity parity：Watchdog 與 database_audit 對新上市/預上市/抓取錯誤/待查證/停牌分類一致",
+          _audit_maturity == _watchdog_states
+          and _audit_maturity == {
+              "PRE1": "PRE_LISTING", "NEW1": "NEW_LISTED_NO_PRICE",
+              "ERR1": "DATA_FETCH_ERROR", "REV1": "NEEDS_REVIEW",
+              "SUS1": "SUSPENDED"})
+    # 官方退市證據只作用於 database_audit 的歷史期待分母；Watchdog 線上快照檢查
+    # 不以「代號消失」推定下市，亦不因母體數量變化放寬 meta.count/來源/價格錯誤檢查。
+    check("P3 delisting boundary：Watchdog 不以母體差異自行推定官方退市",
+          "delisted_dates" not in watchdog.analyse.__code__.co_varnames
+          and "delisting_confirmed" not in watchdog.analyse.__code__.co_varnames)
 
     # ── 2a. P2：跨市場交易日 outcome 整合契約 ──
     _target = "2026-12-15"
