@@ -1,8 +1,8 @@
 {
   "meta": {
-    "as_of": "2026-12-14",
+    "as_of": "2026-12-16",
     "rules_version": "4.0.0",
-    "count": 373,
+    "count": 374,
     "excluded_count": 0,
     "excluded_syms": [],
     "category_counts": {
@@ -16,7 +16,7 @@
       "fx": 6,
       "leveraged": 21,
       "inverse": 20,
-      "bond": 102,
+      "bond": 103,
       "balanced": 3,
       "active_bond": 8
     },
@@ -4872,6 +4872,18 @@
     {
       "sym": "00992B",
       "name": "街口優息非投債",
+      "market": "TPEx",
+      "categories": [
+        "bond"
+      ],
+      "category_reasons": {
+        "bond": "尾碼 B"
+      },
+      "pay_frequency": null
+    },
+    {
+      "sym": "00993B",
+      "name": "匯理A級公司債",
       "market": "TPEx",
       "categories": [
         "bond"
