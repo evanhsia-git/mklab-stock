@@ -53,6 +53,8 @@ from data_rules import (NEW_LISTED_GRACE_DAYS, NEW_LISTED_WINDOW_DAYS,
 # ── 常數（兩套門檻並存＋環境）──
 REPO = "/root/mklab-stock"
 REPO_SLUG = "evanhsia-git/mklab-stock"  # GitHub owner/repo 預設值（gh api 用；旗標/環境變數可覆寫，見 resolve_runtime_paths）
+# PR #165（35929bd）首次將 schedule-guard 納入 daily-update；用 Git ancestry 區分歷史 Run。
+SCHEDULE_GUARD_INTRODUCED_SHA = "35929bd08e943013a4802045fdbac396859bded9"
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
 TWSE_URL = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TPEX_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
@@ -831,6 +833,7 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
     """
     out = {"ok": False, "mode": "schedule-audit", "runs_seen": 0, "runs_checked": 0,
            "runs_skipped_incomplete": 0, "skipped_incomplete_run_ids": [],
+           "runs_skipped_legacy": 0, "skipped_legacy_run_ids": [],
            "coverage_complete": True, "monitoring_failures": [], "runs": [],
            "expected_schedules": [],
            "status": "failed", "summary": "稽核尚未完成",
@@ -857,7 +860,7 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
 
     cmd = ["gh", "run", "list", "-R", REPO_SLUG, "--workflow", "daily-update.yml",
            "--event", "schedule", "--limit", str(max(1, min(int(limit), 100))),
-           "--json", "databaseId,createdAt,status,conclusion"]
+           "--json", "databaseId,createdAt,status,conclusion,headSha"]
     try:
         query = run_gh(cmd, 30)
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -925,6 +928,29 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
                 raise ValueError("jobs 欄位不是陣列")
             guard_jobs = [job for job in jobs if isinstance(job, dict)
                           and job.get("name") == "schedule-guard"]
+            if len(guard_jobs) == 0:
+                # 舊版 daily-update 在 PR #165 前沒有 schedule-guard。
+                # 只在 GitHub 明確證明 Run SHA 是 rollout commit 的祖先時略過；
+                # 新版缺 Job、SHA 缺失或 ancestry 查詢失敗一律 fail-closed。
+                run_sha = str(run.get("headSha") or "").strip()
+                if not re.fullmatch(r"[0-9a-fA-F]{40}", run_sha):
+                    raise ValueError("缺少有效 headSha，無法判定是否為 Guard 上線前歷史 Run")
+                compare = run_gh([
+                    "gh", "api", f"repos/{REPO_SLUG}/compare/{SCHEDULE_GUARD_INTRODUCED_SHA}...{run_sha}",
+                    "--jq", ".status"
+                ], 30)
+                if compare.returncode != 0:
+                    raise ValueError(
+                        f"無法驗證 Guard 上線版本 ancestry（rc={compare.returncode}）："
+                        f"{(compare.stderr or '').strip()[:160]}")
+                ancestry = (compare.stdout or "").strip().strip('"').lower()
+                if ancestry == "behind":
+                    out["runs_skipped_legacy"] += 1
+                    out["skipped_legacy_run_ids"].append(str(run_id))
+                    continue
+                if ancestry not in ("ahead", "identical"):
+                    raise ValueError(f"Run headSha 與 Guard 上線 commit ancestry 不明：{ancestry or 'empty'}")
+                raise ValueError("新版 Run 缺少 schedule-guard Job")
             if len(guard_jobs) != 1:
                 raise ValueError(f"schedule-guard Job 數量不是 1（{len(guard_jobs)}）")
             guard_job = guard_jobs[0]
@@ -979,7 +1005,9 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
         out["exit_code"] = 0
     else:
         out["status"] = "complete"
-        out["summary"] = f"完整稽核：已檢查 {out['runs_checked']} 筆 schedule Run"
+        out["summary"] = (
+            f"完整稽核：已檢查 {out['runs_checked']} 筆新版 schedule Run；"
+            f"略過 {out['runs_skipped_legacy']} 筆 Guard 上線前歷史 Run")
         out["ok"] = True
         out["exit_code"] = 0
     return out, out["exit_code"]
