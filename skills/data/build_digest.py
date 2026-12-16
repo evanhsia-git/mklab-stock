@@ -221,10 +221,10 @@ def save_digest(digest):
     # 都必須描述最終寫入的 market；indices SHA/meta 仍保留本次讀取證據。
     _provenance = digest.get("source_provenance")
     _final_market = digest.get("market")
-    if isinstance(_provenance, dict) and isinstance(_final_market, dict):
-        _provenance["taiex_as_of"] = _final_market.get("as_of")
-        _provenance["taiex_source"] = _final_market.get("source")
-        _provenance["taiex_finalized"] = _final_market.get("finalized") is True
+    if isinstance(_provenance, dict):
+        _provenance["taiex_as_of"] = _final_market.get("as_of") if isinstance(_final_market, dict) else None
+        _provenance["taiex_source"] = _final_market.get("source") if isinstance(_final_market, dict) else None
+        _provenance["taiex_finalized"] = _final_market.get("finalized") is True if isinstance(_final_market, dict) else False
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(digest, f, ensure_ascii=False, indent=2)
     print(f'[build_digest] 已寫入 {path}')
