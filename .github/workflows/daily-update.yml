@@ -906,6 +906,23 @@ jobs:
             echo "所有 job 成功（skipped 不計為失敗），無需處理"
             exit 0
           fi
+
+          # 同一 workflow run 尚未結束時，先以已完成的 schedule-guard job 做 API 探針。
+          # 只有成功取得並解碼同一 run 的 job log，才允許進入失敗分類；否則 fail-closed。
+          PROBE_JOB_ID=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" \
+            --jq '[.jobs[] | select(.name=="schedule-guard" and .conclusion=="success")][0].id // empty') || PROBE_JOB_ID=""
+          if ! [[ "$PROBE_JOB_ID" =~ ^[0-9]+$ ]]; then
+            echo "::warning::找不到已完成的 schedule-guard Job，無法驗證同一 run 的 job logs API；禁止自動重試"
+            exit 0
+          fi
+          PROBE_RAW="$RUNNER_TEMP/job-log-api-probe-$PROBE_JOB_ID.raw"
+          PROBE_LOG="$RUNNER_TEMP/job-log-api-probe-$PROBE_JOB_ID.log"
+          if ! gh api --method GET "repos/${{ github.repository }}/actions/jobs/$PROBE_JOB_ID/logs" > "$PROBE_RAW" \
+              || ! python3 scripts/retry_classifier.py --decode-job-log "$PROBE_RAW" "$PROBE_LOG"; then
+            echo "::warning::同一 run 的 job logs API 探針失敗；分類證據不足，禁止自動重試"
+            exit 0
+          fi
+          echo "同一 run 尚未完成時，已成功取得並解碼 schedule-guard job logs。"
           echo "失敗 Job：$(jq -r '.[].name' <<< "$FAILED_JOBS" | paste -sd ', ' -)"
 
           if ! [[ "$RETRY_FLAG" =~ ^[0-2]$ ]]; then
