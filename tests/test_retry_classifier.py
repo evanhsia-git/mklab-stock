@@ -59,7 +59,7 @@ class RetryClassifierTests(unittest.TestCase):
                 archive.writestr("1_setup.txt", "setup complete")
                 archive.writestr("ignored.bin", b"not a text log")
             decoded = MODULE.decode_job_log(raw, output)
-            self.assertEqual(decoded, "setup complete\\nReadTimeout: timed out")
+            self.assertEqual(decoded, "setup complete\nReadTimeout: timed out")
             self.assertEqual(open(output, encoding="utf-8").read(), decoded)
 
     def test_decode_plain_text_job_log(self):
