@@ -1875,9 +1875,13 @@ def run_indices():
                         official = None
                         LOG.warn(f"TWSE TAIEX 官方收盤核驗失敗（目標日 {target_as_of}）：{e}")
                     if official:
-                        if abs(official["close"] - rec["close"]) > max(1.0, rec["close"] * 0.001):
-                            LOG.warn(f"TAIEX yfinance 與 TWSE 官方收盤不同："
-                                     f"yfinance={rec['close']} official={official['close']}；採官方值")
+                        if rec["as_of"] == target_as_of:
+                            if abs(official["close"] - rec["close"]) > max(1.0, rec["close"] * 0.001):
+                                LOG.warn(f"TAIEX yfinance 與 TWSE 官方同日收盤不同："
+                                         f"yfinance={rec['close']} official={official['close']}；採官方值")
+                        else:
+                            LOG.info(f"TAIEX yfinance 最新日期 {rec['as_of']} 與官方目標日 {target_as_of} 不同；"
+                                     "略過跨日期價格比較")
                         # 20D 報酬也必須截止到同一個官方交易日，不能混用盤中最新 bar。
                         _target_date = dt.date.fromisoformat(target_as_of)
                         _target_history = h.loc[h.index.date <= _target_date]
