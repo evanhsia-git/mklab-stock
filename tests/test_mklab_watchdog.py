@@ -2478,6 +2478,23 @@ class ScheduleAuditTests(unittest.TestCase):
         parsed = safe_literal(ast.parse(match.group(1), mode="eval").body)
         self.assertEqual(parsed, g.SCHEDULE_AUDIT_WINDOWS)
 
+    def test_blocked_schedule_guard_fails_workflow_instead_of_green_skipped_run(self):
+        workflow_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                     ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as source:
+            workflow = source.read()
+        guard = workflow.split("schedule-guard:", 1)[1].split("\n  # ═", 1)[0]
+        self.assertIn('if not allowed:', guard)
+        self.assertIn('raise SystemExit(1)', guard,
+                      "BLOCKED schedule 必須讓 daily-update Run 失敗，交由 workflow_run 通知")
+        self.assertIn('outputs:', guard,
+                      "Guard 必須先輸出 allowed/reason，保留後續診斷證據")
+        self.assertIn("needs.schedule-guard.outputs.allowed == 'true'", workflow,
+                      "資料 Jobs 仍須受 Guard 保護，禁止錯時執行")
+        retry_job = workflow.split("retry-or-report:", 1)[1]
+        self.assertIn("if: always() && needs.schedule-guard.outputs.allowed == 'true'", retry_job,
+                      "Guard BLOCKED 不得進入自動重試，避免跨班次觸發資料更新")
+
     def test_late_incomplete_same_day_run_is_pending_not_missing(self):
         tz = dt.timezone(dt.timedelta(hours=8))
         now = dt.datetime(2026, 12, 15, 8, 20, tzinfo=tz)
