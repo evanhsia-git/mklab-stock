@@ -254,7 +254,7 @@ def _run_dates_checks(H):
     check("etf-holdings.json 保留原始總數，第三方樣本不冒充完整總數",
           not bad_total_count, f"{bad_total_count[:8]}")
 
-    # ── 5) 原始資料保護：items 結構抽驗（日期回填不得動持股明細）──
+    # ── 5) 原始資料保護：中繼資料分離不得動持股明細 ──
     checked = 0
     bad_items = []
     for sym, e in hs.items():
