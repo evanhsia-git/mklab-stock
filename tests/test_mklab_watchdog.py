@@ -2537,6 +2537,63 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertIn("--job", commands[2])
         self.assertEqual(commands[2][commands[2].index("--job") + 1], "99")
 
+    def test_schedule_audit_skips_legacy_run_without_guard_only_when_sha_is_ancestor(self):
+        runs = [{"databaseId": 10, "createdAt": "2026-12-14T04:08:59Z",
+                 "status": "completed", "conclusion": "success",
+                 "headSha": "52b58d9bfca98609dd973196c757a710177e9205"}]
+        listed = subprocess.CompletedProcess([], 0, json.dumps(runs), "")
+        jobs = subprocess.CompletedProcess([], 0, json.dumps({"jobs": [{"name": "tw-stock"}]}), "")
+        ancestry = subprocess.CompletedProcess([], 0, "behind" + chr(10), "")
+        with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, ancestry]) as mocked:
+            result, code = g.run_schedule_audit(
+                total_timeout=180,
+                now=dt.datetime(2026, 12, 15, 0, 0, tzinfo=dt.timezone(dt.timedelta(hours=8))),
+                expected_lookback_days=0)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "complete")
+        self.assertTrue(result["coverage_complete"])
+        self.assertEqual(result["runs_skipped_legacy"], 1)
+        self.assertEqual(result["skipped_legacy_run_ids"], ["10"])
+        self.assertEqual(result["runs_checked"], 0)
+        self.assertEqual(result["monitoring_failures"], [])
+        compare_cmd = mocked.call_args_list[2].args[0]
+        self.assertIn("compare/" + g.SCHEDULE_GUARD_INTRODUCED_SHA + "...52b58d9bfca98609dd973196c757a710177e9205",
+                      compare_cmd[2])
+
+    def test_schedule_audit_newer_run_missing_guard_remains_failure(self):
+        runs = [{"databaseId": 11, "createdAt": "2026-12-16T07:20:21Z",
+                 "status": "completed", "conclusion": "success",
+                 "headSha": g.SCHEDULE_GUARD_INTRODUCED_SHA}]
+        listed = subprocess.CompletedProcess([], 0, json.dumps(runs), "")
+        jobs = subprocess.CompletedProcess([], 0, json.dumps({"jobs": [{"name": "tw-stock"}]}), "")
+        ancestry = subprocess.CompletedProcess([], 0, "identical" + chr(10), "")
+        with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, ancestry]):
+            result, code = g.run_schedule_audit(
+                total_timeout=180,
+                now=dt.datetime(2026, 12, 15, 0, 0, tzinfo=dt.timezone(dt.timedelta(hours=8))),
+                expected_lookback_days=0)
+        self.assertEqual(code, 2)
+        self.assertEqual(result["runs_skipped_legacy"], 0)
+        self.assertTrue(any("新版 Run 缺少 schedule-guard Job" in x
+                            for x in result["monitoring_failures"]))
+
+    def test_schedule_audit_fails_closed_when_legacy_ancestry_cannot_be_verified(self):
+        runs = [{"databaseId": 12, "createdAt": "2026-12-14T04:08:59Z",
+                 "status": "completed", "conclusion": "success",
+                 "headSha": "52b58d9bfca98609dd973196c757a710177e9205"}]
+        listed = subprocess.CompletedProcess([], 0, json.dumps(runs), "")
+        jobs = subprocess.CompletedProcess([], 0, json.dumps({"jobs": []}), "")
+        failed = subprocess.CompletedProcess([], 1, "", "API unavailable")
+        with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, failed]):
+            result, code = g.run_schedule_audit(
+                total_timeout=180,
+                now=dt.datetime(2026, 12, 15, 0, 0, tzinfo=dt.timezone(dt.timedelta(hours=8))),
+                expected_lookback_days=0)
+        self.assertEqual(code, 2)
+        self.assertEqual(result["runs_skipped_legacy"], 0)
+        self.assertTrue(any("無法驗證 Guard 上線版本 ancestry" in x
+                            for x in result["monitoring_failures"]))
+
     def test_schedule_audit_total_timeout_is_reported_once(self):
         with mock.patch.object(g.time, "monotonic", side_effect=[0, 2, 2]):
             result, code = g.run_schedule_audit(total_timeout=1)
