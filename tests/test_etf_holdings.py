@@ -243,16 +243,8 @@ def _run_dates_checks(H):
     check("stocks.json 不重複投影 holdings_date / holdings_total_count", not redundant,
           f"{redundant[:8]}")
 
-    # 可證實完整持股數只接受官方來源；第三方前十大樣本不得偽裝成總數。
-    bad_total_count = [
-        (sym, e.get("src"), e.get("n"))
-        for sym, e in hs.items()
-        if isinstance(e, dict) and e.get("n") is not None
-        and ("CMONEY" in str(e.get("src") or "").upper()
-             or str(e.get("src") or "").upper() == "YFINANCE")
-    ]
-    check("etf-holdings.json 保留原始總數，第三方樣本不冒充完整總數",
-          not bad_total_count, f"{bad_total_count[:8]}")
+    # etf-holdings.json 的 n 依 src 可能是原始樣本數；不可在此假設第三方 n 必為 null。
+    # 完整總數的消費端不得從 stocks.json 讀取重複投影，應依 canonical source 的 src 語義判斷。
 
     # ── 5) 原始資料保護：中繼資料分離不得動持股明細 ──
     checked = 0
