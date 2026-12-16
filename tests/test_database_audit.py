@@ -197,6 +197,40 @@ def run():
     check("情境2: ETF 缺 40 檔（部分缺失）→ PARTIAL 不阻擋", r["blocked"] == [] and r["ok"])
     r = snapshot_completeness(base_market(), "2026-11-27")
     check("情境3: 完整市場 → COMPLETE 可寫入", r["ok"] and r["verification_status"] == "COMPLETE")
+
+    # 母體彈性：小幅新增／減少可寫入並留下結構化差異，不推定新上市／下市。
+    _baseline = base_market()
+    _baseline_syms = {x["sym"] for x in _baseline}
+    _small_add = _baseline + [mk("009999", "新ETF", st="etf")]
+    _small_delta = snapshot_completeness(
+        _small_add, "2026-11-27", prev_syms=_baseline_syms,
+        source_status={"TWSE": True, "TPEX": True})
+    check("母體彈性：小幅新增只記錄 INFO、不阻擋",
+          _small_delta["ok"] and not _small_delta["warnings"]
+          and _small_delta["universe_delta"]["added_count"] == 1
+          and _small_delta["universe_delta"]["delisting_confirmed"] is False
+          and _small_delta["info"])
+    _small_remove = snapshot_completeness(
+        _baseline[1:], "2026-11-27", prev_syms=_baseline_syms,
+        source_status={"TWSE": True, "TPEX": True})
+    check("母體彈性：小幅減少只記錄 INFO、不阻擋",
+          _small_remove["ok"] and not _small_remove["warnings"]
+          and _small_remove["universe_delta"]["removed_count"] == 1
+          and _small_remove["info"])
+    _large_add = _baseline + [mk(f"0099{i:02d}", f"新ETF{i}", st="etf") for i in range(25)]
+    _large_delta = snapshot_completeness(
+        _large_add, "2026-11-27", prev_syms=_baseline_syms,
+        source_status={"TWSE": True, "TPEX": True})
+    check("母體彈性：大幅新增發 WARNING 但仍可寫入",
+          _large_delta["ok"] and _large_delta["warnings"]
+          and _large_delta["universe_delta"]["significant"])
+    _tpex_failed = snapshot_completeness(
+        [x for x in _baseline if x["source"] == "TWSE"], "2026-11-27",
+        prev_syms=_baseline_syms, source_status={"TWSE": True, "TPEX": False})
+    check("母體彈性：TPEX 來源失敗不推定下市且不阻擋 TWSE",
+          _tpex_failed["ok"] and _tpex_failed["warnings"]
+          and _tpex_failed["universe_delta"]["delisting_confirmed"] is False
+          and "TPEX" in _tpex_failed["universe_delta"]["unavailable_sources"])
     r = snapshot_completeness(base_market() + [mk("009836", "新ETF", st="unverified")], "2026-11-27")
     check("情境4: 正常新上市 → 不阻擋", not r["blocked"])
     r = snapshot_completeness(base_market()[:1449], "2026-11-27")
