@@ -69,7 +69,46 @@ def _test_us_etf_nav_fallback():
         if orig is not None:
             fu.yf = types.SimpleNamespace(Ticker=orig)
 
+
 _test_us_etf_nav_fallback()
+
+
+# ── 2026-12-16 回歸：yfinance OHLC NaN 不得污染年度 prices（daily-update #436）──
+def _test_us_kline_nonfinite_ohlc():
+    sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+    import fetch_us_kline as fk
+
+    class _FakeFrame:
+        def __init__(self, rows):
+            self._rows = rows
+
+        def iterrows(self):
+            return iter(self._rows)
+
+    old = ["2026-12-15", 174.0, 178.0, 173.0, 176.0, 1000.0, 175.0]
+    bad = {"Open": 174.91, "High": 178.03, "Low": 173.55,
+           "Close": float("nan"), "Volume": 1000.0, "Adj Close": 175.0}
+    rows, rejected = fk._build_rows(_FakeFrame([("2026-12-15", bad)]), [old])
+    check("US_KLINE_NAN_CLOSE：來源 close=NaN 時保留同日舊有效列、不輸出 NaN",
+          rejected == 1 and rows == [old],
+          f"rejected={rejected} rows={rows!r}")
+
+    rows_new, rejected_new = fk._build_rows(
+        _FakeFrame([("2026-12-16", bad)]), [])
+    check("US_KLINE_NAN_CLOSE：沒有舊有效列時捨棄不完整交易日",
+          rejected_new == 1 and rows_new == [],
+          f"rejected={rejected_new} rows={rows_new!r}")
+
+    good = {"Open": 10, "High": 12, "Low": 9, "Close": 11,
+            "Volume": float("nan"), "Adj Close": float("inf")}
+    rows_good, rejected_good = fk._build_rows(_FakeFrame([("2026-12-16", good)]), [])
+    check("US_KLINE_NONFINITE_OPTIONAL：非有限 Volume/Adj Close 轉 null，不影響有效 OHLC",
+          rejected_good == 0 and len(rows_good) == 1
+          and rows_good[0] == ["2026-12-16", 10.0, 12.0, 9.0, 11.0, None, None],
+          f"rejected={rejected_good} rows={rows_good!r}")
+
+
+_test_us_kline_nonfinite_ohlc()
 
 # P0-1 ETF 分類
 types = collections.Counter(s.get('security_type') for s in S)
