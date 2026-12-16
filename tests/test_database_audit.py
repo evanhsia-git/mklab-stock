@@ -231,6 +231,20 @@ def run():
     # 母體彈性：小幅新增／減少可寫入並留下結構化差異，不推定新上市／下市。
     _baseline = base_market()
     _baseline_syms = {x["sym"] for x in _baseline}
+
+    # 跨市場日期不同：TPEX 領先一天時，行情完整性仍只看目標日，
+    # 但母體比較必須包含所有市場標的，不能把整個 TPEX 子集誤判為下市。
+    _mixed_date_rows = [dict(x) for x in _baseline]
+    for _row in _mixed_date_rows:
+        if _row["source"] == "TPEX":
+            _row["price_asof"] = "2026-11-28"
+    _mixed_date_delta = snapshot_completeness(
+        _mixed_date_rows, "2026-11-27", prev_syms=_baseline_syms,
+        source_status={"TWSE": True, "TPEX": True})
+    check("跨市場日期差異：TPEX 領先一天仍保留完整母體，不誤報整類減少",
+          _mixed_date_delta["universe_delta"] is None
+          and _mixed_date_delta["categories"]["上櫃ETF"] == 0
+          and any("上櫃ETF" in w for w in _mixed_date_delta["warnings"]))
     _small_add = _baseline + [mk("009999", "新ETF", st="etf")]
     _small_delta = snapshot_completeness(
         _small_add, "2026-11-27", prev_syms=_baseline_syms,
