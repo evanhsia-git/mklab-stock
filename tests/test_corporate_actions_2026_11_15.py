@@ -485,24 +485,39 @@ class TestOfficialRegistryEvents(unittest.TestCase):
         self.assertLess(abs(adjusted[first_post][4] / adjusted[last_pre][4] - 1), 0.10)
 
     def test_2431_reduction_is_official_but_remains_pending_until_real_resume(self):
-        actions = ca.load_actions(root=ROOT)
-        action = next(a for a in actions if a.get("sym") == "2431")
-        self.assertEqual(action["type"], "capital_reduction")
-        self.assertAlmostEqual(action["ratio"], 0.7276355244, places=10)
-        self.assertAlmostEqual(action["official_ratio"], 0.7276355244, places=10)
-        self.assertEqual(action["cash_refund"], 0)
-        self.assertEqual(action["halt_from"], "2026-12-03")
-        self.assertEqual(action["resume_date"], "2026-12-14")
-        self.assertEqual(action["status"], "pending")
-        self.assertIn("openapi.twse.com.tw", action["source"])
+        """以固定歷史 fixture 驗證復牌前不得還原；不可讀取會隨每日更新改變的正式資料。"""
+        with tempfile.TemporaryDirectory() as t:
+            action = {
+                "sym": "2431",
+                "name": "聯昌",
+                "type": "capital_reduction",
+                "ratio": 0.7276355244,
+                "official_ratio": 0.7276355244,
+                "cash_refund": 0,
+                "halt_from": "2026-12-03",
+                "resume_date": "2026-12-14",
+                "status": "pending",
+                "source": "TWSE OpenAPI t187ap04_L（減資換股計畫）：https://openapi.twse.com.tw/v1/opendata/t187ap04_L",
+            }
+            _mk(t, [action])
+            actions = ca.load_actions(root=t)
+            loaded = next(a for a in actions if a.get("sym") == "2431")
+            self.assertEqual(loaded["type"], "capital_reduction")
+            self.assertAlmostEqual(loaded["ratio"], 0.7276355244, places=10)
+            self.assertAlmostEqual(loaded["official_ratio"], 0.7276355244, places=10)
+            self.assertEqual(loaded["cash_refund"], 0)
+            self.assertEqual(loaded["halt_from"], "2026-12-03")
+            self.assertEqual(loaded["resume_date"], "2026-12-14")
+            self.assertEqual(loaded["status"], "pending")
+            self.assertIn("openapi.twse.com.tw", loaded["source"])
 
-        path = os.path.join(ROOT, "data", "kline", "2431.json")
-        doc = json.load(open(path, encoding="utf-8"))
-        rows = [(str(r[0]).replace("-", ""), r[1], r[2], r[3], r[4]) for r in doc["rows"]]
-        self.assertEqual(rows[-1][0], "20261202")
-        adjusted, applied = ca.adjust_rows("2431", rows, actions)
-        self.assertEqual(adjusted, rows)
-        self.assertEqual(applied, [])
+            # 固定在復牌日前的最後一筆 K 線（2026-12-02）；不得因正式資料
+            # 已經更新到 12/14 之後，就讓這個歷史情境測試失效。
+            rows = [("20261201", 11.5, 11.6, 11.4, 11.45),
+                    ("20261202", 11.45, 11.65, 11.3, 11.4)]
+            adjusted, applied = ca.adjust_rows("2431", rows, actions)
+            self.assertEqual(adjusted, rows)
+            self.assertEqual(applied, [])
 
 
 # ── 合併自 test_split_schedule_2026_11_15.py（PR-4）──
