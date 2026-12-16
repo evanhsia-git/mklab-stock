@@ -655,10 +655,23 @@ import unittest.mock as _mock_taiex_endpoint
 with _mock_taiex_endpoint.patch.object(_fd, "fetch_json", return_value=_taiex_fixture) as _fetch_taiex:
     _fetched_taiex = _fd._fetch_twse_taiex_close("2026-12-11")
     _fetch_taiex.assert_called_once_with(
-        _fd.MI_INDEX_URL.format(d="20261211"), timeout=30, attempts=2)
-check("Digest P0：TAIEX 官方收盤查詢使用 MI_INDEX type=ALLBUT0999 價格指數端點",
+        _fd.TWSE_MI_INDEX_IND_URL.format(d="20261211"), timeout=30, attempts=2)
+check("Digest P0：TAIEX 官方收盤查詢使用已驗證的 MI_INDEX type=IND 指數端點",
       bool(_fetched_taiex and _fetched_taiex.get("finalized") is True),
       str(_fetched_taiex))
+# TAIEX 目標日必須採最近已完成交易日：13:30 前使用前一交易日，收盤後使用當日。
+with _mock_taiex_endpoint.patch.object(
+        _fd, "_load_trade_calendar_days",
+        return_value=["2026-12-11", "2026-12-15", "2026-12-16"]):
+    _tz_tpe = _fd.dt.timezone(_fd.dt.timedelta(hours=8))
+    _before_close = _fd._expected_trade_day(
+        _fd.dt.datetime(2026, 12, 16, 11, 11, tzinfo=_tz_tpe))
+    _after_close = _fd._expected_trade_day(
+        _fd.dt.datetime(2026, 12, 16, 17, 30, tzinfo=_tz_tpe))
+check("Digest P0：TAIEX 盤中目標日回到最近已完成交易日",
+      _before_close == "2026-12-15", f"before_close={_before_close}")
+check("Digest P0：TAIEX 收盤後目標日使用當日交易日",
+      _after_close == "2026-12-16", f"after_close={_after_close}")
 check("Digest P0：未 finalized 的 yfinance TAIEX 不進正式摘要",
       _bd._market_summary_from_twii({
           "close": 28123.45, "chg_pct": 0.44, "as_of": "2026-12-11",
