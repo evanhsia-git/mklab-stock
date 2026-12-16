@@ -646,7 +646,15 @@ def snapshot_completeness(stocks, trade_date, prev_syms=None, source_status=None
     universe_delta = None
     if prev_syms is not None:
         previous = {str(x).strip().upper() for x in prev_syms if x is not None and str(x).strip()}
-        current = {str(x).strip().upper() for x in syms if x is not None and str(x).strip()}
+        # 母體比較必須使用完整標的集合，不可使用 fresh（fresh 僅供目標日行情完整性）。
+        # TWSE/TPEX 官方資料發布日可能不同；若 TPEX 領先一天，fresh 會排除整個 TPEX，
+        # 但這不代表那些 ETF 從市場母體消失。
+        current = {
+            str(row.get("sym")).strip().upper()
+            for row in stocks
+            if isinstance(row, dict) and row.get("sym") is not None
+            and str(row.get("sym")).strip()
+        }
         gone, added = previous - current, current - previous
         threshold = max(20, len(previous) * 0.05)
         unavailable_sources = sorted(k for k, ok_source in source_status.items() if ok_source is False)
