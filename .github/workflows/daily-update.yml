@@ -930,7 +930,8 @@ jobs:
               ALL_TRANSIENT=0
               break
             fi
-            if ! python3 scripts/retry_classifier.py --decode-job-log "$JOB_LOG_RAW" "$JOB_LOG"; then              echo "::error::失敗 Job $JOB_NAME log 解碼失敗或內容為空；禁止自動重試"
+            if ! python3 scripts/retry_classifier.py --decode-job-log "$JOB_LOG_RAW" "$JOB_LOG"; then
+              echo "::error::失敗 Job $JOB_NAME log 解碼失敗或內容為空；禁止自動重試"
               ALL_TRANSIENT=0
               break
             fi
