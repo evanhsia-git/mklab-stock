@@ -936,7 +936,7 @@ jobs:
           fi
           PROBE_RAW="$RUNNER_TEMP/job-log-api-probe-$PROBE_JOB_ID.raw"
           PROBE_LOG="$RUNNER_TEMP/job-log-api-probe-$PROBE_JOB_ID.log"
-          if ! gh api --method GET "repos/${{ github.repository }}/actions/jobs/$PROBE_JOB_ID/logs" > "$PROBE_RAW" \
+          if ! gh api --allow-escape-sequences --method GET "repos/${{ github.repository }}/actions/jobs/$PROBE_JOB_ID/logs" > "$PROBE_RAW" \
               || ! python3 scripts/retry_classifier.py --decode-job-log "$PROBE_RAW" "$PROBE_LOG"; then
             echo "::warning::同一 run 的 job logs API 探針失敗；分類證據不足，禁止自動重試"
             exit 0
@@ -961,7 +961,7 @@ jobs:
             JOB_LOG_RAW="$RUNNER_TEMP/failed-job-$JOB_ID.raw"
             # 本 job 本身屬於同一 workflow run；gh run view 會因整個 run 尚未完成而拒絕輸出，
             # 即使目標失敗 job 已 completed。改用 job logs API 直接取已完成 job 的日誌。
-            if ! gh api --method GET "repos/${{ github.repository }}/actions/jobs/$JOB_ID/logs" > "$JOB_LOG_RAW"; then
+            if ! gh api --allow-escape-sequences --method GET "repos/${{ github.repository }}/actions/jobs/$JOB_ID/logs" > "$JOB_LOG_RAW"; then
               echo "::error::無法透過 job logs API 取得失敗 Job $JOB_NAME log；分類證據不足，禁止自動重試"
               ALL_TRANSIENT=0
               break
