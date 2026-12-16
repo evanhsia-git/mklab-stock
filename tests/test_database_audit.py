@@ -137,7 +137,8 @@ def run():
     # 官方退市生效日：保留退市前歷史期待，自生效日起不再要求 UNKNOWN_MARKET 出現在快照。
     _delisted_doc = {"schema_version": "1.0.0", "securities": {
         "U1": {"market": "TPEx", "name": "U1 ETF", "delisting_date": days[1],
-               "source_url": "https://www.tpex.org.tw/storage/eb_data/11508/11500053401.html"}
+               "source_url": "https://www.tpex.org.tw/storage/eb_data/11508/11500053401.html",
+               "source_note": "櫃買中心官方終止櫃檯買賣公告"}
     }}
     _delisted = da._official_delisting_dates(_delisted_doc)
     delisted_ids = {
