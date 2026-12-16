@@ -931,21 +931,21 @@ jobs:
               break
             fi
             if ! python3 - "$JOB_LOG_RAW" "$JOB_LOG" <<'PY'
-            import sys
-            import zipfile
-            from pathlib import Path
-            raw_path, log_path = map(Path, sys.argv[1:])
-            raw = raw_path.read_bytes()
-            if zipfile.is_zipfile(raw_path):
-                with zipfile.ZipFile(raw_path) as archive:
-                    names = sorted(n for n in archive.namelist() if n.lower().endswith((".txt", ".log")))
-                    text = "\\n".join(archive.read(n).decode("utf-8", errors="replace") for n in names)
-            else:
-                text = raw.decode("utf-8", errors="replace")
-            if not text.strip():
-                raise SystemExit("job logs API returned empty or unrecognized log content")
-            log_path.write_text(text, encoding="utf-8")
-            PY
+          import sys
+          import zipfile
+          from pathlib import Path
+          raw_path, log_path = map(Path, sys.argv[1:])
+          raw = raw_path.read_bytes()
+          if zipfile.is_zipfile(raw_path):
+              with zipfile.ZipFile(raw_path) as archive:
+                  names = sorted(n for n in archive.namelist() if n.lower().endswith((".txt", ".log")))
+                  text = "\n".join(archive.read(n).decode("utf-8", errors="replace") for n in names)
+          else:
+              text = raw.decode("utf-8", errors="replace")
+          if not text.strip():
+              raise SystemExit("job logs API returned empty or unrecognized log content")
+          log_path.write_text(text, encoding="utf-8")
+          PY
             then
               echo "::error::失敗 Job $JOB_NAME log 解碼失敗或內容為空；禁止自動重試"
               ALL_TRANSIENT=0
