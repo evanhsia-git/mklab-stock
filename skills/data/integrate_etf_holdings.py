@@ -60,7 +60,6 @@ def _read_csv(path: Path):
                 "holdings": holdings,
                 "holdings_count": r.get("成份股數量", "").strip() or None,
                 "holdings_source": r.get("成份股來源", "").strip() or None,
-                "holdings_date": r.get("成份股資料日", "").strip() or None,
             })
     return rows
 
@@ -86,7 +85,6 @@ def main():
             rec["holdings"] = row["holdings"]
             rec["holdings_count"] = row["holdings_count"]
             rec["holdings_source"] = row["holdings_source"]
-            rec["holdings_date"] = row["holdings_date"]
             updated += 1
         else:
             # 若沒找到 holdings，保留現有值或設為 null（不自動填 0）

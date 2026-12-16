@@ -231,22 +231,22 @@ def _run_dates_checks(H):
     print(f"[報告] 持股申報嚴重過期 >365 天：{len(severe)} 檔 {severe[:8]}（建議家用 IP 向投信官網重抓）")
     check("holdings asof 無不可解析日期", not unparsable, f"{unparsable[:4]}")
 
-    # ── 3) 空值保護：asof 空白 → stocks.json holdings_date 必須 None ──
+    # ── 3/4) stocks.json 不重複保存持股日期／總數；正規來源保留於 etf-holdings.json ──
     with open(os.path.join(ROOT, "data", "stocks.json"), encoding="utf-8") as _f:
         sdoc = json.load(_f)
-    blank_src = {s for s, e in hs.items() if not (e or {}).get("asof")}
-    violations = []
-    for x in sdoc["stocks"]:
-        if x["sym"] in blank_src and x.get("holdings_date") is not None:
-            violations.append((x["sym"], x.get("holdings_date")))
-    check("asof 空白來源的 holdings_date 不得冒充（必為 None）", not violations, f"{violations[:4]}")
+    redundant = [
+        (x.get("sym"), key)
+        for x in sdoc["stocks"]
+        for key in ("holdings_date", "holdings_total_count")
+        if key in x
+    ]
+    check("stocks.json 不重複投影 holdings_date / holdings_total_count", not redundant,
+          f"{redundant[:8]}")
 
-    # ── 4) stocks.json holdings_date 一律 ISO 或 None ──
-    sd_slash = [(x["sym"], x.get("holdings_date")) for x in sdoc["stocks"]
-                if x.get("holdings_date") and "/" in str(x["holdings_date"])]
-    check("stocks.json holdings_date 無斜線格式", not sd_slash, f"{sd_slash[:4]}")
+    # etf-holdings.json 的 n 依 src 可能是原始樣本數；不可在此假設第三方 n 必為 null。
+    # 完整總數的消費端不得從 stocks.json 讀取重複投影，應依 canonical source 的 src 語義判斷。
 
-    # ── 5) 原始資料保護：items 結構抽驗（日期回填不得動持股明細）──
+    # ── 5) 原始資料保護：中繼資料分離不得動持股明細 ──
     checked = 0
     bad_items = []
     for sym, e in hs.items():
