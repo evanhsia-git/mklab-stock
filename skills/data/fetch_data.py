@@ -1666,7 +1666,9 @@ def _parse_twse_taiex_close(raw, as_of):
 
 def _fetch_twse_taiex_close(as_of):
     """取得指定日期 TWSE 官方 TAIEX 收盤；無法精確核驗時回傳 None。"""
-    raw = fetch_json(TWSE_MI_INDEX_IND_URL.format(d=str(as_of).replace("-", "")),
+    # TAIEX 屬「價格指數」表，必須使用 MI_INDEX type=ALLBUT0999；
+    # type=IND 僅含電子／金融等類股指數，不含發行量加權股價指數。
+    raw = fetch_json(MI_INDEX_URL.format(d=str(as_of).replace("-", "")),
                      timeout=30, attempts=2)
     return _parse_twse_taiex_close(raw, str(as_of))
 
