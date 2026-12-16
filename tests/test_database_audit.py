@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))  # PR-11：db_quality 併入所需
 import mklab_db_quality as q  # noqa: E402
-from fetch_data import snapshot_completeness  # noqa: E402
+from fetch_data import snapshot_completeness, _trade_day_outcome  # noqa: E402
 import data_rules  # noqa: E402
 from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
@@ -276,6 +276,51 @@ def run():
     bm = base_market()
     r = snapshot_completeness(bm + [dict(bm[0])], "2026-11-27")
     check("情境9: 重複代號 → issues 記錄", any("重複" in i for i in r["issues"]))
+
+    # ── 2a. P2：跨市場交易日 outcome 整合契約 ──
+    _target = "2026-12-15"
+    _outcome_rows = [
+        mk("2330", "台積電", src="TWSE", st="stock", date=_target),
+        mk("0050", "元大台灣50", src="TWSE", st="etf", date=_target),
+        mk("009999", "新上市ETF", src="TWSE", st="etf", date="2026-12-12"),
+        mk("00679B", "元大美債", src="TPEX", st="etf", date=_target),
+        mk("009998", "停牌ETF", src="TPEX", st="etf", date="2026-12-12"),
+    ]
+    for _row, _price in zip(_outcome_rows, (100.0, 50.0, None, 20.0, None)):
+        _row["price"] = _price
+    _outcome_rows[2]["listing_date"] = "2026-12-12"
+    _outcome_rows[4]["trading_status"] = "suspended"
+    _integrated_outcome, _integrated_markets = _trade_day_outcome(
+        _outcome_rows, _target)
+    check("P2 outcome：新上市無歷史價與明確停牌可分類排除，跨市場仍 complete",
+          _integrated_outcome == "complete"
+          and _integrated_markets["TWSE"]["excluded_no_history"] == 1
+          and _integrated_markets["TWSE"]["pending_rows"] == 0
+          and _integrated_markets["TPEX"]["excluded_suspended"] == 1
+          and _integrated_markets["TPEX"]["pending_rows"] == 0)
+    _resumed_rows = [dict(row) for row in _outcome_rows if row["sym"] != "009998"]
+    _resumed_rows.append(mk("009998", "復牌ETF", src="TPEX", st="etf", date=_target))
+    _resumed_rows[-1]["price"] = 18.5
+    _resumed_rows[-1]["trading_status"] = "normal"
+    _resumed_outcome, _resumed_markets = _trade_day_outcome(_resumed_rows, _target)
+    check("P2 outcome：復牌且取得有效目標日價格後計入 hit，不再列停牌豁免",
+          _resumed_outcome == "complete"
+          and _resumed_markets["TPEX"]["rows_on_target"] == 2
+          and _resumed_markets["TPEX"]["excluded_suspended"] == 0)
+    _invalid_target_rows = [dict(row) for row in _outcome_rows]
+    _invalid_target_rows[0]["price"] = None
+    _invalid_outcome, _invalid_markets = _trade_day_outcome(
+        _invalid_target_rows, _target)
+    check("P2 outcome：目標日日期已更新但價格為 null 仍是 pending，不可誤判 complete",
+          _invalid_outcome == "partial"
+          and _invalid_markets["TWSE"]["pending_rows"] == 1)
+    _failed_outcome, _failed_markets = _trade_day_outcome(
+        _outcome_rows, _target, failed=True, failed_market="TWSE",
+        unattempted=("TPEX",))
+    check("P2 outcome：TWSE 硬失敗與未嘗試 TPEX 必須保留 failed/unattempted 證據",
+          _failed_outcome == "failed"
+          and _failed_markets["TWSE"]["status"] == "failed"
+          and _failed_markets["TPEX"]["status"] == "unattempted")
 
     # ── 2b. Phase 2 Batch 1：寫入前 fail-closed 契約 ──
     good = base_market()
