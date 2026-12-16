@@ -217,7 +217,7 @@ def run():
           _small_remove["ok"] and not _small_remove["warnings"]
           and _small_remove["universe_delta"]["removed_count"] == 1
           and _small_remove["info"])
-    _large_add = _baseline + [mk(f"0099{i:02d}", f"新ETF{i}", st="etf") for i in range(25)]
+    _large_add = _baseline + [mk(f"0099{i:02d}", f"新ETF{i}", st="etf") for i in range(60)]
     _large_delta = snapshot_completeness(
         _large_add, "2026-11-27", prev_syms=_baseline_syms,
         source_status={"TWSE": True, "TPEX": True})
