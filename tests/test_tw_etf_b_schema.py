@@ -233,8 +233,11 @@ class TwEtfBSchemaTests(unittest.TestCase):
     # 12. TW 靜態資料整合：分類、官方欄位與補充來源依 sym 合併，不擴張 ETF 母體
     def test_12_static_metadata_enrichment_is_lossless(self):
         funds = self.meta["funds"]
-        self.assertEqual(len(funds), 373)
-        self.assertEqual(sum(1 for f in funds.values() if f["classification"] is not None), 373)
+        # ETF 母體會隨上市／下市更新；以本次輸入的唯一代碼集合為基準，
+        # 不把歷史筆數寫死，也不允許整合流程擅自擴張或漏掉母體。
+        expected_count = len({e["sym"] for e in self.meta_doc["etfs"]})
+        self.assertEqual(len(funds), expected_count)
+        self.assertEqual(sum(1 for f in funds.values() if f["classification"] is not None), expected_count)
         self.assertEqual(sum(1 for f in funds.values() if f["official"] is not None), 252)
         self.assertEqual(sum(1 for f in funds.values() if f["supplement"] is not None), 8)
 
