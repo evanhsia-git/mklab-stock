@@ -2478,6 +2478,17 @@ class ScheduleAuditTests(unittest.TestCase):
         parsed = safe_literal(ast.parse(match.group(1), mode="eval").body)
         self.assertEqual(parsed, g.SCHEDULE_AUDIT_WINDOWS)
 
+    def test_late_incomplete_same_day_run_is_pending_not_missing(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        now = dt.datetime(2026, 12, 15, 8, 20, tzinfo=tz)
+        incomplete = [{"databaseId": 99, "createdAt": "2026-12-15T00:15:00Z",
+                       "status": "in_progress", "conclusion": None}]
+        rows = g.evaluate_expected_schedules(now, [], incomplete, lookback_days=0)
+        row = next(x for x in rows if x["schedule"] == "30 22 * * 1-5")
+        self.assertEqual(row["classification"], "PENDING")
+        self.assertEqual(row["run_id"], "99")
+        self.assertIn("未完成", row["note"])
+
     def test_schedule_audit_skips_incomplete_and_scopes_repo_and_job_log(self):
         runs = [{"databaseId": 1, "createdAt": "2026-12-15T09:35:00Z",
                  "status": "in_progress", "conclusion": None},
