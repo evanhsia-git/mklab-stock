@@ -19,8 +19,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))  # PR-11：db_quality 併入所需
 import mklab_db_quality as q  # noqa: E402
-from fetch_data import snapshot_completeness  # noqa: E402
+from fetch_data import snapshot_completeness, _trade_day_outcome  # noqa: E402
 import data_rules  # noqa: E402
+import mklab_watchdog as watchdog  # noqa: E402
 from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
 H = Harness()
@@ -137,7 +138,8 @@ def run():
     # 官方退市生效日：保留退市前歷史期待，自生效日起不再要求 UNKNOWN_MARKET 出現在快照。
     _delisted_doc = {"schema_version": "1.0.0", "securities": {
         "U1": {"market": "TPEx", "name": "U1 ETF", "delisting_date": days[1],
-               "source_url": "https://www.tpex.org.tw/storage/notice.html"}
+               "source_url": "https://www.tpex.org.tw/storage/eb_data/11508/11500053401.html",
+               "source_note": "櫃買中心官方終止櫃檯買賣公告"}
     }}
     _delisted = da._official_delisting_dates(_delisted_doc)
     delisted_ids = {
@@ -156,8 +158,36 @@ def run():
     check("退市治理：非官方來源不得解除未知市場期待",
           da._official_delisting_dates({"schema_version": "1.0.0", "securities": {
               "U1": {"market": "TPEx", "name": "U1", "delisting_date": days[1],
-                     "source_url": "https://example.com/fake.html"}
+                     "source_url": "https://example.com/fake.html",
+                     "source_note": "not official"}
           }}) == {})
+    _valid_twse_delist = {"schema_version": "1.0.0", "securities": {
+        "T1": {"market": "TWSE", "name": "測試上市公司", "delisting_date": days[1],
+               "source_url": "https://www.twse.com.tw/rwd/en/company/suspendListing?response=html",
+               "source_note": "證交所官方終止上市清單"}
+    }}
+    _valid_tpex_delist = {"schema_version": "1.0.0", "securities": {
+        "E1": {"market": "TPEx", "name": "測試 ETF", "delisting_date": days[1],
+               "source_url": "https://www.tpex.org.tw/storage/eb_data/11508/11500053401.html",
+               "source_note": "櫃買中心官方終止櫃檯買賣公告"}
+    }}
+    check("退市治理：TWSE 官方終止上市端點可接受",
+          da._official_delisting_dates(_valid_twse_delist) == {"T1": days[1]})
+    check("退市治理：TPEx 官方公告文件路徑可接受",
+          da._official_delisting_dates(_valid_tpex_delist) == {"E1": days[1]})
+    _bad_path = {"schema_version": "1.0.0", "securities": {
+        "T1": {"market": "TWSE", "name": "測試", "delisting_date": days[1],
+               "source_url": "https://www.twse.com.tw/some/unrelated/page",
+               "source_note": "錯誤端點"}
+    }}
+    check("退市治理：官方網域的非退市端點不得被接受",
+          da._official_delisting_dates(_bad_path) == {})
+    _missing_evidence = {"schema_version": "1.0.0", "securities": {
+        "T1": {"market": "TWSE", "name": "測試", "delisting_date": days[1],
+               "source_url": "https://www.twse.com.tw/rwd/en/company/suspendListing?response=html"}
+    }}
+    check("退市治理：缺少來源說明不得解除未知市場期待",
+          da._official_delisting_dates(_missing_evidence) == {})
 
     # ── Batch 0：只在最新快照日排除目前停牌標的，不回溯改寫歷史分母 ──
     suspended_days = ["2026-12-08", "2026-12-09"]
@@ -197,6 +227,40 @@ def run():
     check("情境2: ETF 缺 40 檔（部分缺失）→ PARTIAL 不阻擋", r["blocked"] == [] and r["ok"])
     r = snapshot_completeness(base_market(), "2026-11-27")
     check("情境3: 完整市場 → COMPLETE 可寫入", r["ok"] and r["verification_status"] == "COMPLETE")
+
+    # 母體彈性：小幅新增／減少可寫入並留下結構化差異，不推定新上市／下市。
+    _baseline = base_market()
+    _baseline_syms = {x["sym"] for x in _baseline}
+    _small_add = _baseline + [mk("009999", "新ETF", st="etf")]
+    _small_delta = snapshot_completeness(
+        _small_add, "2026-11-27", prev_syms=_baseline_syms,
+        source_status={"TWSE": True, "TPEX": True})
+    check("母體彈性：小幅新增只記錄 INFO、不阻擋",
+          _small_delta["ok"] and not _small_delta["warnings"]
+          and _small_delta["universe_delta"]["added_count"] == 1
+          and _small_delta["universe_delta"]["delisting_confirmed"] is False
+          and _small_delta["info"])
+    _small_remove = snapshot_completeness(
+        _baseline[1:], "2026-11-27", prev_syms=_baseline_syms,
+        source_status={"TWSE": True, "TPEX": True})
+    check("母體彈性：小幅減少只記錄 INFO、不阻擋",
+          _small_remove["ok"] and not _small_remove["warnings"]
+          and _small_remove["universe_delta"]["removed_count"] == 1
+          and _small_remove["info"])
+    _large_add = _baseline + [mk(f"0099{i:02d}", f"新ETF{i}", st="etf") for i in range(60)]
+    _large_delta = snapshot_completeness(
+        _large_add, "2026-11-27", prev_syms=_baseline_syms,
+        source_status={"TWSE": True, "TPEX": True})
+    check("母體彈性：大幅新增發 WARNING 但仍可寫入",
+          _large_delta["ok"] and _large_delta["warnings"]
+          and _large_delta["universe_delta"]["significant"])
+    _tpex_failed = snapshot_completeness(
+        [x for x in _baseline if x["source"] == "TWSE"], "2026-11-27",
+        prev_syms=_baseline_syms, source_status={"TWSE": True, "TPEX": False})
+    check("母體彈性：TPEX 來源失敗不推定下市且不阻擋 TWSE",
+          _tpex_failed["ok"] and _tpex_failed["warnings"]
+          and _tpex_failed["universe_delta"]["delisting_confirmed"] is False
+          and "TPEX" in _tpex_failed["universe_delta"]["unavailable_sources"])
     r = snapshot_completeness(base_market() + [mk("009836", "新ETF", st="unverified")], "2026-11-27")
     check("情境4: 正常新上市 → 不阻擋", not r["blocked"])
     r = snapshot_completeness(base_market()[:1449], "2026-11-27")
@@ -213,6 +277,90 @@ def run():
     bm = base_market()
     r = snapshot_completeness(bm + [dict(bm[0])], "2026-11-27")
     check("情境9: 重複代號 → issues 記錄", any("重複" in i for i in r["issues"]))
+
+    # ── 2a. P3：Watchdog／database_audit 共用成熟度契約 ──
+    _maturity_today = dt.date(2026, 12, 7)
+    _maturity_rows = [
+        mk("PRE1", "預上市ETF", src="TWSE", st="etf", date="2026-12-04"),
+        mk("NEW1", "新上市ETF", src="TWSE", st="etf", date="2026-12-04"),
+        mk("ERR1", "疑似抓取失敗ETF", src="TWSE", st="etf", date="2026-12-04"),
+        mk("REV1", "待查證ETF", src="TWSE", st="etf", date="2026-12-04"),
+        mk("SUS1", "停牌ETF", src="TWSE", st="etf", date="2026-12-04"),
+    ]
+    _maturity_rows[0].update({"listing_date": "2026-12-15", "price": None, "price_asof": None})
+    _maturity_rows[1].update({"listing_date": "2026-12-05", "price": None, "price_asof": None})
+    _maturity_rows[2].update({"listing_date": "2026-11-17", "price": None, "price_asof": None})
+    _maturity_rows[3].update({"listing_date": "2016-08-08", "price": None, "price_asof": None})
+    _maturity_rows[4].update({"listing_date": "2016-08-08", "price": None, "price_asof": None,
+                              "trading_status": "suspended"})
+    _official_closes = {"ERR1": 12.5}
+    _audit_maturity = da._etf_market_maturity(
+        _maturity_rows, {}, today=_maturity_today, latest_closes=_official_closes,
+        etf_symbols={row["sym"] for row in _maturity_rows})
+    _watchdog_maturity = watchdog.classify_maturity(
+        {"stocks": _maturity_rows}, today=_maturity_today,
+        source_feed={"TWSE": _official_closes})
+    _watchdog_states = {
+        sym: next((state for state, symbols in _watchdog_maturity["symbols"].items()
+                   if sym in symbols), None)
+        for sym in _audit_maturity
+    }
+    check("P3 maturity parity：Watchdog 與 database_audit 對新上市/預上市/抓取錯誤/待查證/停牌分類一致",
+          _audit_maturity == _watchdog_states
+          and _audit_maturity == {
+              "PRE1": "PRE_LISTING", "NEW1": "NEW_LISTED_NO_PRICE",
+              "ERR1": "DATA_FETCH_ERROR", "REV1": "NEEDS_REVIEW",
+              "SUS1": "SUSPENDED"})
+    # 官方退市證據只作用於 database_audit 的歷史期待分母；Watchdog 線上快照檢查
+    # 不以「代號消失」推定下市，亦不因母體數量變化放寬 meta.count/來源/價格錯誤檢查。
+    check("P3 delisting boundary：Watchdog 不以母體差異自行推定官方退市",
+          "delisted_dates" not in watchdog.analyse.__code__.co_varnames
+          and "delisting_confirmed" not in watchdog.analyse.__code__.co_varnames)
+
+    # ── 2a. P2：跨市場交易日 outcome 整合契約 ──
+    _target = "2026-12-15"
+    _outcome_rows = [
+        mk("2330", "台積電", src="TWSE", st="stock", date=_target),
+        mk("0050", "元大台灣50", src="TWSE", st="etf", date=_target),
+        mk("009999", "新上市ETF", src="TWSE", st="etf", date="2026-12-12"),
+        mk("00679B", "元大美債", src="TPEX", st="etf", date=_target),
+        mk("009998", "停牌ETF", src="TPEX", st="etf", date="2026-12-12"),
+    ]
+    for _row, _price in zip(_outcome_rows, (100.0, 50.0, None, 20.0, None)):
+        _row["price"] = _price
+    _outcome_rows[2]["listing_date"] = "2026-12-12"
+    _outcome_rows[4]["trading_status"] = "suspended"
+    _integrated_outcome, _integrated_markets = _trade_day_outcome(
+        _outcome_rows, _target)
+    check("P2 outcome：新上市無歷史價與明確停牌可分類排除，跨市場仍 complete",
+          _integrated_outcome == "complete"
+          and _integrated_markets["TWSE"]["excluded_no_history"] == 1
+          and _integrated_markets["TWSE"]["pending_rows"] == 0
+          and _integrated_markets["TPEX"]["excluded_suspended"] == 1
+          and _integrated_markets["TPEX"]["pending_rows"] == 0)
+    _resumed_rows = [dict(row) for row in _outcome_rows if row["sym"] != "009998"]
+    _resumed_rows.append(mk("009998", "復牌ETF", src="TPEX", st="etf", date=_target))
+    _resumed_rows[-1]["price"] = 18.5
+    _resumed_rows[-1]["trading_status"] = "normal"
+    _resumed_outcome, _resumed_markets = _trade_day_outcome(_resumed_rows, _target)
+    check("P2 outcome：復牌且取得有效目標日價格後計入 hit，不再列停牌豁免",
+          _resumed_outcome == "complete"
+          and _resumed_markets["TPEX"]["rows_on_target"] == 2
+          and _resumed_markets["TPEX"]["excluded_suspended"] == 0)
+    _invalid_target_rows = [dict(row) for row in _outcome_rows]
+    _invalid_target_rows[0]["price"] = None
+    _invalid_outcome, _invalid_markets = _trade_day_outcome(
+        _invalid_target_rows, _target)
+    check("P2 outcome：目標日日期已更新但價格為 null 仍是 pending，不可誤判 complete",
+          _invalid_outcome == "partial"
+          and _invalid_markets["TWSE"]["pending_rows"] == 1)
+    _failed_outcome, _failed_markets = _trade_day_outcome(
+        _outcome_rows, _target, failed=True, failed_market="TWSE",
+        unattempted=("TPEX",))
+    check("P2 outcome：TWSE 硬失敗與未嘗試 TPEX 必須保留 failed/unattempted 證據",
+          _failed_outcome == "failed"
+          and _failed_markets["TWSE"]["status"] == "failed"
+          and _failed_markets["TPEX"]["status"] == "unattempted")
 
     # ── 2b. Phase 2 Batch 1：寫入前 fail-closed 契約 ──
     good = base_market()

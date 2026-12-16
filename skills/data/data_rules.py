@@ -613,9 +613,10 @@ SNAPSHOT_REQUIRED_FIELDS = ("sym", "name", "price", "open", "high", "low", "volu
 
 
 def snapshot_completeness(stocks, trade_date, prev_syms=None, source_status=None):
-    """每日行情快照完整性檢查；維持 fetch_data.py 舊介面與既有分類政策。"""
+    """每日行情快照完整性檢查；母體異動只告警/留痕，不因合法新增或下市阻擋擷取。"""
     cats = {"上市個股": 0, "上市ETF": 0, "上櫃ETF": 0, "上櫃個股": 0}
-    issues, blocked, warnings = [], [], []
+    issues, blocked, warnings, info = [], [], [], []
+    source_status = source_status or {}
     fresh = [s for s in stocks if s.get("price_asof") == trade_date]
     for s in fresh:
         key = ("上市" if s.get("source") == "TWSE" else "上櫃") + (
@@ -631,7 +632,6 @@ def snapshot_completeness(stocks, trade_date, prev_syms=None, source_status=None
     invalid = sum(1 for s in fresh if s.get("sym") is None or s.get("name") is None)
     if invalid:
         issues.append(f"無效紀錄（缺 sym/name）{invalid} 筆")
-    source_status = source_status or {}
     if source_status.get("TWSE") is False:
         issues.append("TWSE 來源失敗（主源）")
     if cats["上市個股"] == 0:
@@ -640,16 +640,39 @@ def snapshot_completeness(stocks, trade_date, prev_syms=None, source_status=None
         blocked.append("上市ETF")
     if cats["上櫃ETF"] == 0:
         warnings.append("上櫃ETF 為 0（沿用機制或來源特性，標記 PARTIAL 不阻擋）")
-    if prev_syms:
-        cur = set(syms)
-        gone, added = prev_syms - cur, cur - prev_syms
-        if len(gone) > max(20, len(prev_syms) * 0.05):
-            warnings.append(f"較前日減少 {len(gone)} 檔（例 {sorted(gone)[:5]}）——確認為下市/停牌或來源缺失")
-        if len(added) > max(20, len(prev_syms) * 0.05):
-            warnings.append(f"較前日新增 {len(added)} 檔（例 {sorted(added)[:5]}）——新上市或母體擴充")
+
+    # 母體差異只作為觀察證據；不推論下市/新上市，也不覆寫官方主檔。
+    # 小幅異動寫入 info，大幅異動維持既有 WARNING 門檻；兩者都不直接 BLOCK。
+    universe_delta = None
+    if prev_syms is not None:
+        previous = {str(x).strip().upper() for x in prev_syms if x is not None and str(x).strip()}
+        current = {str(x).strip().upper() for x in syms if x is not None and str(x).strip()}
+        gone, added = previous - current, current - previous
+        threshold = max(20, len(previous) * 0.05)
+        unavailable_sources = sorted(k for k, ok_source in source_status.items() if ok_source is False)
+        if gone or added:
+            significant = len(gone) > threshold or len(added) > threshold
+            universe_delta = {
+                "previous_count": len(previous), "current_count": len(current),
+                "added_count": len(added), "removed_count": len(gone),
+                "added_symbols": sorted(added)[:20], "removed_symbols": sorted(gone)[:20],
+                "warning_threshold": threshold, "significant": significant,
+                "unavailable_sources": unavailable_sources,
+                "delisting_confirmed": False,
+                "note": ("來源失敗時差異不得解讀為下市；所有差異均須以官方生命週期證據核實"
+                         if unavailable_sources else "代碼差異不是新上市/下市的官方證據")
+            }
+            summary = (f"母體異動：新增 {len(added)} 檔、減少 {len(gone)} 檔；"
+                       f"新增例 {sorted(added)[:5]}、減少例 {sorted(gone)[:5]}")
+            if unavailable_sources:
+                summary += f"；來源失敗 {unavailable_sources}，不得判定為下市"
+            if significant:
+                warnings.append(summary + "（超過既有 20 檔／5% 門檻，需核對官方名單；不阻擋其他資料擷取）")
+            else:
+                info.append(summary + "（小幅異動，記錄供追蹤；不阻擋資料擷取）")
     ok = not blocked and not issues
-    return {"ok": ok, "blocked": blocked, "warnings": warnings, "categories": cats,
-            "issues": issues,
+    return {"ok": ok, "blocked": blocked, "warnings": warnings, "info": info,
+            "universe_delta": universe_delta, "categories": cats, "issues": issues,
             "verification_status": "COMPLETE" if ok and not warnings else ("PARTIAL" if ok else "INCOMPLETE")}
 
 
@@ -668,7 +691,7 @@ def protect_existing(current_rows, previous_rows, source_ok, reason="來源資�
 def pre_write_check(stocks, trade_date, prev_syms=None, source_status=None):
     """stocks.json/history 寫入前的 fail-closed 檢查；保留所有 BLOCK 與 ERROR 診斷。"""
     import traceback as _traceback
-    errors, blocks, warnings = [], [], []
+    errors, blocks, warnings, info = [], [], [], []
     completeness = None
     try:
         if not isinstance(stocks, list):
@@ -726,6 +749,7 @@ def pre_write_check(stocks, trade_date, prev_syms=None, source_status=None):
                 blocks.extend({"code": "SNAPSHOT_CATEGORY_BLOCK", "message": item}
                               for item in completeness["blocked"])
                 warnings.extend(completeness["warnings"])
+                info.extend(completeness.get("info", []))
             except Exception as exc:
                 errors.append({"code": "SNAPSHOT_COMPLETENESS_EXCEPTION",
                                "type": type(exc).__name__, "message": str(exc),
@@ -736,7 +760,7 @@ def pre_write_check(stocks, trade_date, prev_syms=None, source_status=None):
                        "traceback": _traceback.format_exc()})
     verdict = "ERROR" if errors else ("BLOCK" if blocks else "PASS")
     return {"ok": verdict == "PASS", "verdict": verdict, "errors": errors,
-            "blocks": blocks, "warnings": warnings, "completeness": completeness}
+            "blocks": blocks, "warnings": warnings, "info": info, "completeness": completeness}
 
 
 def run_if_pre_write_passed(precheck, writer):

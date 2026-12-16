@@ -1358,6 +1358,9 @@ def run_daily():
     LOG.stats["details"]["snapshot_categories"] = _comp["categories"]
     LOG.stats["details"]["snapshot_verification"] = _precheck["verdict"]
     LOG.stats["details"]["pre_write_verdict"] = _precheck["verdict"]
+    LOG.stats["details"]["snapshot_universe_delta"] = _comp.get("universe_delta")
+    for _i in _precheck.get("info", []):
+        LOG.info(f"{trade_date} 快照母體異動：{_i}")
     for _w in _precheck["warnings"]:
         LOG.warn(f"{trade_date} 快照警告：{_w}")
     for _block in _precheck["blocks"]:
