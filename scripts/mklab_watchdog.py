@@ -1005,7 +1005,9 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
         out["exit_code"] = 0
     else:
         out["status"] = "complete"
-        out["summary"] = f"完整稽核：已檢查 {out['runs_checked']} 筆 schedule Run"
+        out["summary"] = (
+            f"完整稽核：已檢查 {out['runs_checked']} 筆新版 schedule Run；"
+            f"略過 {out['runs_skipped_legacy']} 筆 Guard 上線前歷史 Run")
         out["ok"] = True
         out["exit_code"] = 0
     return out, out["exit_code"]
