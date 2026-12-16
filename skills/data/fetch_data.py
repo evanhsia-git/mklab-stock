@@ -1338,16 +1338,10 @@ def run_daily():
     hpath = None  # 休市/來源不完整時不會寫入 history，下方記錄需容忍 None
     # P0（2026-11-28 稽核）：快照寫入前多層完整性驗證（snapshot_completeness）——
     # 類別完整/資料日期/重複無效/來源狀態/代號集合差異，整類缺失不得標記完整。
-    _prev_syms = None
-    try:
-        _prev_d = (dt.date.fromisoformat(trade_date) - dt.timedelta(days=1)).strftime("%Y%m%d")
-        for _back in range(4):
-            _pp = os.path.join(OUT, "history", f"{(dt.date.fromisoformat(trade_date) - dt.timedelta(days=1+_back)).strftime('%Y%m%d')}.json")
-            if os.path.exists(_pp):
-                _prev_syms = {r.get("stock_id") for r in json.load(open(_pp, encoding="utf-8")).get("stocks", [])}
-                break
-    except Exception:
-        _prev_syms = None
+    # 母體差異以更新前 stocks.json 的完整標的集合為基準，不使用前次 history 切片。
+    # history 只收目標日價格；跨市場行情日期不同時，前次切片可能缺少領先市場，
+    # 與本輪完整 stocks 母體比較會產生假性新增／減少。
+    _prev_syms = set(existing) or None
     _source_status = {"TWSE": True, "TPEX": protect_result["ok"]}
     _precheck = data_rules.pre_write_check(
         stocks, trade_date, prev_syms=_prev_syms, source_status=_source_status)
