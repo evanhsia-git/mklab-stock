@@ -2491,6 +2491,9 @@ class ScheduleAuditTests(unittest.TestCase):
                       "Guard 必須先輸出 allowed/reason，保留後續診斷證據")
         self.assertIn("needs.schedule-guard.outputs.allowed == 'true'", workflow,
                       "資料 Jobs 仍須受 Guard 保護，禁止錯時執行")
+        retry_job = workflow.split("retry-or-report:", 1)[1]
+        self.assertIn("if: always() && needs.schedule-guard.outputs.allowed == 'true'", retry_job,
+                      "Guard BLOCKED 不得進入自動重試，避免跨班次觸發資料更新")
 
     def test_schedule_audit_skips_incomplete_and_scopes_repo_and_job_log(self):
         runs = [{"databaseId": 1, "createdAt": "2026-12-15T09:35:00Z",
