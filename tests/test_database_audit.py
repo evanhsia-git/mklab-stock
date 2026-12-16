@@ -156,8 +156,36 @@ def run():
     check("退市治理：非官方來源不得解除未知市場期待",
           da._official_delisting_dates({"schema_version": "1.0.0", "securities": {
               "U1": {"market": "TPEx", "name": "U1", "delisting_date": days[1],
-                     "source_url": "https://example.com/fake.html"}
+                     "source_url": "https://example.com/fake.html",
+                     "source_note": "not official"}
           }}) == {})
+    _valid_twse_delist = {"schema_version": "1.0.0", "securities": {
+        "T1": {"market": "TWSE", "name": "測試上市公司", "delisting_date": days[1],
+               "source_url": "https://www.twse.com.tw/rwd/en/company/suspendListing?response=html",
+               "source_note": "證交所官方終止上市清單"}
+    }}
+    _valid_tpex_delist = {"schema_version": "1.0.0", "securities": {
+        "E1": {"market": "TPEx", "name": "測試 ETF", "delisting_date": days[1],
+               "source_url": "https://www.tpex.org.tw/storage/eb_data/11508/11500053401.html",
+               "source_note": "櫃買中心官方終止櫃檯買賣公告"}
+    }}
+    check("退市治理：TWSE 官方終止上市端點可接受",
+          da._official_delisting_dates(_valid_twse_delist) == {"T1": days[1]})
+    check("退市治理：TPEx 官方公告文件路徑可接受",
+          da._official_delisting_dates(_valid_tpex_delist) == {"E1": days[1]})
+    _bad_path = {"schema_version": "1.0.0", "securities": {
+        "T1": {"market": "TWSE", "name": "測試", "delisting_date": days[1],
+               "source_url": "https://www.twse.com.tw/some/unrelated/page",
+               "source_note": "錯誤端點"}
+    }}
+    check("退市治理：官方網域的非退市端點不得被接受",
+          da._official_delisting_dates(_bad_path) == {})
+    _missing_evidence = {"schema_version": "1.0.0", "securities": {
+        "T1": {"market": "TWSE", "name": "測試", "delisting_date": days[1],
+               "source_url": "https://www.twse.com.tw/rwd/en/company/suspendListing?response=html"}
+    }}
+    check("退市治理：缺少來源說明不得解除未知市場期待",
+          da._official_delisting_dates(_missing_evidence) == {})
 
     # ── Batch 0：只在最新快照日排除目前停牌標的，不回溯改寫歷史分母 ──
     suspended_days = ["2026-12-08", "2026-12-09"]
