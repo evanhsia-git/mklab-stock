@@ -791,6 +791,55 @@ with tempfile.TemporaryDirectory() as _cross_date_digest_tmp:
             _cross_date_saved = json.load(_f)
         check("Digest P0：不同日期的既有 market 不得跨日補入",
               _cross_date_saved.get("market") is None, str(_cross_date_saved.get("market")))
+# Digest P0 回歸：本次新建 market 時 provenance 也必須與正規化後的 market 一致。
+with tempfile.TemporaryDirectory() as _fresh_digest_tmp:
+    with _mock_digest.patch.object(_bd, "DIGEST_DIR", _fresh_digest_tmp):
+        _fresh_market = dict(_taiex_official, as_of="2026-12-11", source="TWSE MI_INDEX")
+        _fresh_provenance = {
+            "indices_sha256": "fresh-indices-sha256",
+            "indices_meta_as_of": "2026-12-11",
+            "taiex_as_of": "2026/12/11",
+            "taiex_source": "TWSE MI_INDEX raw variant",
+            "taiex_finalized": True,
+        }
+        _bd.save_digest({"date": "2026-12-11", "generated_at": "2026-12-11T10:00:00+00:00",
+                         "market": _fresh_market, "source_provenance": _fresh_provenance,
+                         "top_gainers": [], "top_losers": [], "top_score": [],
+                         "industry_top": [], "industry_bottom": []})
+        with open(os.path.join(_fresh_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
+            _fresh_saved = json.load(_f)
+        _fresh_saved_prov = _fresh_saved.get("source_provenance", {})
+        check("Digest P0 回歸：新建 market 時 provenance TAIEX 欄位同步最終 market",
+              _fresh_saved_prov.get("taiex_as_of") == _fresh_market.get("as_of")
+              and _fresh_saved_prov.get("taiex_source") == _fresh_market.get("source")
+              and _fresh_saved_prov.get("taiex_finalized") is True
+              and _fresh_saved_prov.get("indices_sha256") == "fresh-indices-sha256"
+              and _fresh_saved_prov.get("indices_meta_as_of") == "2026-12-11",
+              str(_fresh_saved_prov))
+# Digest P0 回歸：market 缺失時 provenance 也必須表達 None/False，不能殘留原始 indices 值。
+with tempfile.TemporaryDirectory() as _empty_market_digest_tmp:
+    with _mock_digest.patch.object(_bd, "DIGEST_DIR", _empty_market_digest_tmp):
+        _empty_market_provenance = {
+            "indices_sha256": "empty-market-indices-sha256",
+            "indices_meta_as_of": "2026-12-11",
+            "taiex_as_of": "2026/12/11",
+            "taiex_source": "yfinance",
+            "taiex_finalized": False,
+        }
+        _bd.save_digest({"date": "2026-12-11", "generated_at": "2026-12-11T10:00:00+00:00",
+                         "market": None, "source_provenance": _empty_market_provenance,
+                         "top_gainers": [], "top_losers": [], "top_score": [],
+                         "industry_top": [], "industry_bottom": []})
+        with open(os.path.join(_empty_market_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
+            _empty_market_saved = json.load(_f)
+        _empty_market_saved_prov = _empty_market_saved.get("source_provenance", {})
+        check("Digest P0 回歸：market 缺失時 provenance TAIEX 欄位清空但 SHA/meta 保留",
+              _empty_market_saved_prov.get("taiex_as_of") is None
+              and _empty_market_saved_prov.get("taiex_source") is None
+              and _empty_market_saved_prov.get("taiex_finalized") is False
+              and _empty_market_saved_prov.get("indices_sha256") == "empty-market-indices-sha256"
+              and _empty_market_saved_prov.get("indices_meta_as_of") == "2026-12-11",
+              str(_empty_market_saved_prov))
 _e1 = _bd.effective_fundamentals({'eps': 22.08, 'eps_off': 98.66, 'roe': 31.7, 'roe_off': 39.77})
 _e2 = _bd.effective_fundamentals({'eps': 3.0, 'eps_off': None, 'roe': 10.0, 'roe_off': None})
 check("EPS 口徑：後端評分與前端同口徑（有官方年化→用年化；無→None；ROE 有官方→用官方）",
