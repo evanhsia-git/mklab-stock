@@ -12,6 +12,7 @@
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import sys
 import time
@@ -42,6 +43,51 @@ def _load_json(path, default):
         return json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError):
         return default
+
+
+
+def _finite_float(value):
+    """轉為有限數；NaN/±inf/不可轉換值一律視為缺值，不得寫進 JSON。"""
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _build_rows(df, existing_rows=None):
+    """整理 yfinance K 線；不完整 OHLC 不新增，且保留同日既有有效列。"""
+    old_by_date = {
+        str(row[0]): list(row)
+        for row in (existing_rows or [])
+        if isinstance(row, list) and len(row) >= 5 and row[0]
+    }
+    rows = []
+    rejected_ohlc = 0
+    for idx, record in df.iterrows():
+        day = str(idx)[:10]
+        ohlc = [_finite_float(record[key]) for key in ("Open", "High", "Low", "Close")]
+        old = old_by_date.get(day)
+        if any(value is None for value in ohlc):
+            rejected_ohlc += 1
+            # 來源本輪缺 OHLC 時，只能沿用同日既有且有效的 OHLC；不得補 0 或猜值。
+            if old and all(_finite_float(value) is not None for value in old[1:5]):
+                safe_old = list(old)
+                for pos in (5, 6):
+                    if pos < len(safe_old) and _finite_float(safe_old[pos]) is None:
+                        safe_old[pos] = None
+                rows.append(safe_old)
+            continue
+
+        volume = _finite_float(record["Volume"])
+        adj_close = _finite_float(record["Adj Close"])
+        # 非 OHLC 欄位缺值時，保留同日既有有效值；沒有舊值則明確存 null。
+        if volume is None and old and len(old) > 5 and _finite_float(old[5]) is not None:
+            volume = old[5]
+        if adj_close is None and old and len(old) > 6 and _finite_float(old[6]) is not None:
+            adj_close = old[6]
+        rows.append([day, *ohlc, volume, adj_close])
+    return rows, rejected_ohlc
 
 
 def main(argv=None):
@@ -90,13 +136,15 @@ def main(argv=None):
                 continue
             if isinstance(df.columns, __import__("pandas").MultiIndex):
                 df.columns = [c[0] for c in df.columns]
-            rows = []
-            for idx, r in df.iterrows():
-                d = str(idx)[:10]
-                adj = float(r["Adj Close"])
-                rows.append([d, float(r["Open"]), float(r["High"]), float(r["Low"]),
-                             float(r["Close"]), float(r["Volume"]),
-                             adj if adj == adj else None])  # NaN → null（不造假）
+            rows, rejected_ohlc = _build_rows(df, (doc or {}).get("rows", []))
+            if rejected_ohlc:
+                print(f"[us-kline] {sym}: 排除 {rejected_ohlc} 筆非有限／缺漏 OHLC；"
+                      "同日有舊有效列則保留，無舊值不新增")
+            if not rows:
+                empty += 1
+                done.add(sym)
+                print(f"[us-kline] {sym}: 無可用 OHLC 列，保留既有檔案")
+                continue
             out = {"sym": sym, "name": name, "schema_version": "1.0.0",
                    "as_of": rows[-1][0], "rows_count": len(rows), "rows": rows,
                    "source": "yfinance(auto_adjust=False)——AdjClose 第7欄分離，未調整口徑",
