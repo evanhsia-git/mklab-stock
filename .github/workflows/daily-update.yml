@@ -65,7 +65,7 @@ concurrency:
 
 jobs:
   # schedule 事件只攜帶 cron 字串、不提供原定觸發時間；GitHub 延遲的舊排程可能在數小時後才建立 Run。
-  # 此 guard 以台北實際時間＋星期驗證時段；超出寬限窗即整個 schedule run 安全跳過，避免舊班次跨日補執行。
+  # 此 guard 以台北實際時間＋星期驗證時段；已知 cron 超出寬限窗時整個 run 成功 no-op，避免延遲舊班次跨日補執行；未知 cron 才報錯。
   schedule-guard:
     runs-on: ubuntu-latest
     outputs:
@@ -128,8 +128,14 @@ jobs:
               if not allowed:
                   summary.write("- 資料工作：本次應全部 skipped；不得視為資料更新成功。\n")
           if not allowed:
-              print("::error::排程不在允許的台北時段，安全跳過；本次 Run 必須以失敗結束，觸發 workflow_run 異常通知。")
-              raise SystemExit(1)
+              if spec:
+                  # GitHub schedule event 可能延遲數小時才建立 Run。已知 cron 超出
+                  # 台北允許時段時，維持 fail-closed（所有資料 job skipped），但
+                  # 以成功 no-op 結束，避免把排程延遲誤報成資料更新故障。
+                  print("::warning::已知排程事件超出允許的台北時段；安全跳過所有資料工作，本次以 no-op 成功結束。")
+              else:
+                  print("::error::未知或不支援的 schedule；安全中止並保留異常告警。")
+                  raise SystemExit(1)
           PY
 
   # ════════════════════════════════════════════════════════════
