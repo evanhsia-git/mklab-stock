@@ -740,13 +740,28 @@ with tempfile.TemporaryDirectory() as _digest_tmp:
         _prior_market = dict(_taiex_official, name="加權股價指數 (TAIEX)")
         with open(os.path.join(_digest_tmp, "20261211.json"), "w", encoding="utf-8") as _f:
             json.dump({"date": "2026-12-11", "market": _prior_market}, _f)
+        _current_provenance = {
+            "indices_sha256": "current-indices-sha256",
+            "indices_meta_as_of": "2026-12-16",
+            "taiex_as_of": "2026-12-16",
+            "taiex_source": "yfinance",
+            "taiex_finalized": False,
+        }
         _bd.save_digest({"date": "2026-12-11", "generated_at": "2026-12-13T00:00:00+00:00",
-                         "market": None, "top_gainers": [], "top_losers": [],
-                         "top_score": [], "industry_top": [], "industry_bottom": []})
+                         "market": None, "source_provenance": _current_provenance,
+                         "top_gainers": [], "top_losers": [], "top_score": [],
+                         "industry_top": [], "industry_bottom": []})
         with open(os.path.join(_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
             _saved_digest = json.load(_f)
         check("Digest P0：None 重跑保留同日既有已核驗 market",
               _saved_digest.get("market") == _prior_market, str(_saved_digest.get("market")))
+        check("Digest P0：保留舊 market 時 provenance TAIEX 欄位同步舊 market、indices SHA/meta 保留本次值",
+              _saved_digest.get("source_provenance", {}).get("indices_sha256") == "current-indices-sha256"
+              and _saved_digest.get("source_provenance", {}).get("indices_meta_as_of") == "2026-12-16"
+              and _saved_digest.get("source_provenance", {}).get("taiex_as_of") == _prior_market.get("as_of")
+              and _saved_digest.get("source_provenance", {}).get("taiex_source") == _prior_market.get("source")
+              and _saved_digest.get("source_provenance", {}).get("taiex_finalized") is True,
+              str(_saved_digest.get("source_provenance")))
 with tempfile.TemporaryDirectory() as _legacy_digest_tmp:
     with _mock_digest.patch.object(_bd, "DIGEST_DIR", _legacy_digest_tmp):
         _legacy_market = {"name": "加權股價指數 (TAIEX)", "close": 28000.0, "chg_pct": 0.5}
