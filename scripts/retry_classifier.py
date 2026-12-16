@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import argparse
 import re
+import sys
+import zipfile
 from pathlib import Path
 
 # Explicit allowlist: require a recognizable transient failure signature.
@@ -57,10 +59,44 @@ def classify(text: str) -> str:
     return "UNKNOWN"
 
 
+def decode_job_log(raw_path: str | Path, log_path: str | Path) -> str:
+    """Decode GitHub Actions job logs (ZIP or plain text) without accepting empty output."""
+    raw_path = Path(raw_path)
+    log_path = Path(log_path)
+    raw = raw_path.read_bytes()
+    if zipfile.is_zipfile(raw_path):
+        with zipfile.ZipFile(raw_path) as archive:
+            names = sorted(
+                name for name in archive.namelist()
+                if name.lower().endswith((".txt", ".log"))
+            )
+            text = "\n".join(
+                archive.read(name).decode("utf-8", errors="replace")
+                for name in names
+            )
+    else:
+        text = raw.decode("utf-8", errors="replace")
+    if not text.strip():
+        raise ValueError("job logs content is empty or has no readable log entries")
+    log_path.write_text(text, encoding="utf-8")
+    return text
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--log-file", required=True)
+    parser.add_argument("--log-file")
+    parser.add_argument("--decode-job-log", nargs=2, metavar=("RAW", "OUTPUT"))
     args = parser.parse_args()
+    if args.decode_job_log:
+        try:
+            decode_job_log(*args.decode_job_log)
+        except (OSError, ValueError, zipfile.BadZipFile) as exc:
+            print(f"job log decode failed: {exc}", file=sys.stderr)
+            return 1
+        print("DECODED")
+        return 0
+    if not args.log_file:
+        parser.error("one of --log-file or --decode-job-log is required")
     try:
         content = Path(args.log_file).read_text(encoding="utf-8", errors="replace")
     except OSError:

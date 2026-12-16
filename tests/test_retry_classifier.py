@@ -1,6 +1,8 @@
 import importlib.util
 import os
+import tempfile
 import unittest
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.path.join(HERE, "..", "scripts", "retry_classifier.py")
@@ -47,6 +49,37 @@ class RetryClassifierTests(unittest.TestCase):
 
     def test_unknown_error_fails_closed(self):
         self.assertEqual(MODULE.classify("worker exited with code 1"), "UNKNOWN")
+
+    def test_decode_github_zip_job_logs(self):
+        with tempfile.TemporaryDirectory() as td:
+            raw = os.path.join(td, "job.zip")
+            output = os.path.join(td, "job.log")
+            with zipfile.ZipFile(raw, "w") as archive:
+                archive.writestr("2_build.txt", "ReadTimeout: timed out")
+                archive.writestr("1_setup.txt", "setup complete")
+                archive.writestr("ignored.bin", b"not a text log")
+            decoded = MODULE.decode_job_log(raw, output)
+            self.assertEqual(decoded, "setup complete\nReadTimeout: timed out")
+            self.assertEqual(open(output, encoding="utf-8").read(), decoded)
+
+    def test_decode_plain_text_job_log(self):
+        with tempfile.TemporaryDirectory() as td:
+            raw = os.path.join(td, "job.raw")
+            output = os.path.join(td, "job.log")
+            with open(raw, "w", encoding="utf-8") as f:
+                f.write("ConnectionResetError: reset")
+            self.assertEqual(
+                MODULE.decode_job_log(raw, output),
+                "ConnectionResetError: reset",
+            )
+
+    def test_decode_empty_job_log_fails_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            raw = os.path.join(td, "empty.raw")
+            output = os.path.join(td, "job.log")
+            open(raw, "wb").close()
+            with self.assertRaises(ValueError):
+                MODULE.decode_job_log(raw, output)
 
     def test_empty_log_fails_closed(self):
         self.assertEqual(MODULE.classify(""), "UNKNOWN")
