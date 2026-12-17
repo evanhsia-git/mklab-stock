@@ -779,6 +779,26 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
                            "classification": "PENDING", "note": "尚未超過 schedule-guard 允許窗口"})
             continue
+        # PR #176: 21:00 cron 若延遲至隔日 05:30–08:00，Guard 會允許它
+        # 作為美股早班 recovery 入口。只有 Guard 明確放行且 workflow 成功才承認。
+        def is_accepted_us_early_recovery(item):
+            if item.get("schedule") != "0 13 * * *":
+                return False
+            if item.get("guard_allowed") is not True or item.get("run_conclusion") != "success":
+                return False
+            created = local_created({"createdAt": item.get("created_at")})
+            recovery_date = (start_at.date() + dt.timedelta(days=1)
+                             if schedule == "0 13 * * *" else start_at.date())
+            if (not created or created.date() != recovery_date
+                    or created.isoweekday() not in {2, 3, 4, 5, 6}):
+                return False
+            minute = created.hour * 60 + created.minute
+            return 5 * 60 + 30 <= minute < 8 * 60
+
+        recovery = None
+        if schedule == "30 22 * * 1-5":
+            recovery = next((item for item in audited_runs
+                             if is_accepted_us_early_recovery(item)), None)
         matches = []
         for item in audited_runs:
             if item.get("schedule") != schedule:
@@ -789,7 +809,10 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
         if matches:
             created, item = min(matches, key=lambda pair: pair[0])
             kind = item.get("classification")
-            if kind == "IN_WINDOW":
+            if schedule == "0 13 * * *" and is_accepted_us_early_recovery(item):
+                classification = "RECOVERY_EXECUTED"
+                note = "21:00 cron 延遲至隔日美股早班窗口；Guard 放行且 workflow success"
+            elif kind == "IN_WINDOW":
                 delay = max(0, int((created - start_at).total_seconds() // 60))
                 classification = "ON_TIME" if delay <= 10 else "DELAYED"
                 note = f"Run 建立延遲 {delay} 分鐘；Guard 窗口內"
@@ -802,6 +825,13 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
                            "run_id": item.get("run_id"), "created_at": item.get("created_at"),
                            "classification": classification, "note": note})
+            continue
+
+        if recovery:
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "run_id": recovery.get("run_id"), "created_at": recovery.get("created_at"),
+                           "classification": "RECOVERED_BY_2100_CRON",
+                           "note": "隔日 05:30–08:00 的 21:00 cron 已由 Guard 放行並成功完成，覆蓋美股早班 recovery"})
             continue
 
         pending = []
