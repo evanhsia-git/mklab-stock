@@ -6,6 +6,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Actions commits authenticated with GITHUB_TOKEN do not trigger push workflows.
+  # Deploy after daily-update finishes, then inspect the resulting main diff.
+  workflow_run:
+    workflows: ["daily-update"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -32,8 +38,53 @@ jobs:
           python -m json.tool "${{ runner.temp }}/pages-site/assets/admin-auth.json" > /dev/null
           ! grep -R "PR-only-test-password-123" "${{ runner.temp }}/pages-site"
 
+  detect-published-content:
+    # A failed/cancelled daily-update must never publish a new site snapshot.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.changes.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Detect whether published content changed
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [[ "$EVENT_NAME" != "workflow_run" ]]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "Non-workflow_run event: retain existing deployment behavior."
+            exit 0
+          fi
+
+          if [[ -z "$BASE_SHA" ]] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "::error::Cannot resolve daily-update head SHA; refusing to silently skip Pages deployment."
+            exit 1
+          fi
+
+          changed_files="$(git diff --name-only "$BASE_SHA"...HEAD)"
+          echo "Changes since daily-update started:"
+          if [[ -n "$changed_files" ]]; then
+            printf '%s\n' "$changed_files"
+          else
+            echo "(none)"
+          fi
+
+          if printf '%s\n' "$changed_files" | grep -Eq '^(data/|assets/|vendor/|[^/]+\.html$|rss\.xml$|robots\.txt$|sitemap\.xml$|CNAME$|scripts/build_pages\.py$)'; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "Published site content changed; deploy latest main."
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "No published site content changed; skip redundant deployment."
+          fi
+
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: detect-published-content
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.detect-published-content.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,6 +95,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
