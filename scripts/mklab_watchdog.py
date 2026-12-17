@@ -804,7 +804,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             if item.get("schedule") != schedule:
                 continue
             created = local_created({"createdAt": item.get("created_at")})
-            if created and start_at <= created < start_at + dt.timedelta(days=1):
+            if created and created.date() == start_at.date() and created >= start_at:
                 matches.append((created, item))
         if matches:
             created, item = min(matches, key=lambda pair: pair[0])
@@ -838,7 +838,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
         for run in incomplete_runs:
             created = local_created(run)
             # 延遲建立但仍執行中的同日 Run 也必須列為 PENDING；不能因超過 Guard 窗口而誤報 MISSING.
-            if created and start_at <= created < start_at + dt.timedelta(days=1):
+            if created and created.date() == start_at.date() and created >= start_at:
                 pending.append(run)
         if pending:
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
