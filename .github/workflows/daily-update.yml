@@ -471,7 +471,6 @@ jobs:
           if [[ "${{ steps.ctx.outputs.mode }}" == "force" ]]; then EXTRA="--force"; fi
           if [[ "${{ steps.ctx.outputs.mode }}" == "dry-run" ]]; then EXTRA="--dry-run"; fi
           python scripts/update_state.py holdings-run $EXTRA --defer-final-status
-          HSRC=$(python -c "import json;d=json.load(open('data/fetch-log.json'));print(','.join((d.get('update_state',{}).get('tw-etf-holdings') or {}).get('failed_sources') or []))")
 
           python skills/data/accumulate_etf_holdings_history.py
           python scripts/verify_pcf_nav.py
