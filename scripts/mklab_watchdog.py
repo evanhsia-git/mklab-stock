@@ -796,7 +796,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             return 5 * 60 + 30 <= minute < 8 * 60
 
         recovery = None
-        if schedule == "30 22 * * 1-5":
+        if schedule in {"0 13 * * *", "30 22 * * 1-5"}:
             recovery = next((item for item in audited_runs
                              if is_accepted_us_early_recovery(item)), None)
         matches = []
@@ -804,7 +804,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             if item.get("schedule") != schedule:
                 continue
             created = local_created({"createdAt": item.get("created_at")})
-            if created and start_at <= created < start_at + dt.timedelta(days=1):
+            if created and created.date() == start_at.date() and created >= start_at:
                 matches.append((created, item))
         if matches:
             created, item = min(matches, key=lambda pair: pair[0])
@@ -827,6 +827,13 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
                            "classification": classification, "note": note})
             continue
 
+        if recovery and schedule == "0 13 * * *":
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "run_id": recovery.get("run_id"), "created_at": recovery.get("created_at"),
+                           "classification": "RECOVERY_EXECUTED",
+                           "note": "21:00 cron 延遲至隔日美股早班窗口；Guard 放行且 workflow success"})
+            continue
+
         if recovery:
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
                            "run_id": recovery.get("run_id"), "created_at": recovery.get("created_at"),
@@ -838,7 +845,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
         for run in incomplete_runs:
             created = local_created(run)
             # 延遲建立但仍執行中的同日 Run 也必須列為 PENDING；不能因超過 Guard 窗口而誤報 MISSING.
-            if created and start_at <= created < start_at + dt.timedelta(days=1):
+            if created and created.date() == start_at.date() and created >= start_at:
                 pending.append(run)
         if pending:
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
