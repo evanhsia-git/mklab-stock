@@ -248,10 +248,23 @@ def _seed_qa_core(seed):
 # 僅檢查可能因 schedule 條件跳過的資料工作；always() 的後處理工作
 # 即使排除某個 schedule，也不代表它缺少 workflow_dispatch 支援。
 wf = _rtext('.github/workflows/daily-update.yml')
-jobs_if = [x for x in re.findall(r"if: (.*)", wf)
-           if 'github.event.schedule' in x and 'always()' not in x]
+jobs_if = []
+wf_lines = wf.splitlines()
+for _i, _line in enumerate(wf_lines):
+    if _line.startswith("    if: "):
+        _condition = _line.split("if: ", 1)[1]
+        if _condition == ">-":
+            _parts = []
+            for _next in wf_lines[_i + 1:]:
+                if _next.startswith("      ") or not _next.strip():
+                    _parts.append(_next)
+                else:
+                    break
+            _condition = "\\n".join(_parts)
+        jobs_if.append(_condition)
+jobs_if = [x for x in jobs_if if 'github.event.schedule' in x and 'always()' not in x]
 check("P1-2 手動執行條件涵蓋 workflow_dispatch",
-      all("workflow_dispatch" in x for x in jobs_if),
+      bool(jobs_if) and all("workflow_dispatch" in x for x in jobs_if),
       f"{len(jobs_if)} 個非 always() 的 schedule 條件 job")
 audit_section = wf.split("  schedule-miss-audit:", 1)[1].split(chr(10) + "  retry-or-report:", 1)[0] if "  schedule-miss-audit:" in wf and chr(10) + "  retry-or-report:" in wf else ""
 audit_condition = audit_section.split("    if: >-" + chr(10), 1)[1].split(chr(10) + "    runs-on:", 1)[0] if "    if: >-" + chr(10) in audit_section and chr(10) + "    runs-on:" in audit_section else ""
