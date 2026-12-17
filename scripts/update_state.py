@@ -536,7 +536,7 @@ def cmd_holdings_run(args):
         if not ok:
             failures.append(name)
     all_ok = not failures and ran
-    if args.defer_final_status:
+    if getattr(args, "defer_final_status", False):
         # Per-source evidence is saved now, but task-level success is deferred
         # until the enclosing job has passed QA Gate.
         rec["status"] = "pending_qa"
