@@ -2670,6 +2670,58 @@ class ScheduleAuditTests(unittest.TestCase):
                       and x["expected_at"].startswith("2026-12-15"))
         self.assertEqual(target["classification"], "OUT_OF_WINDOW")
 
+    def test_delayed_2100_cron_successfully_recovers_us_early_schedule(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        now = dt.datetime(2026, 12, 16, 9, 0, tzinfo=tz)
+        recovery = {
+            "schedule": "0 13 * * *",
+            "created_at": "2026-12-16T05:32:00+08:00",
+            "run_id": "delayed-2100",
+            "classification": "OUT_OF_WINDOW_EXECUTED",
+            "guard_allowed": True,
+            "run_conclusion": "success",
+        }
+        rows = g.evaluate_expected_schedules(now, [recovery], lookback_days=1)
+        prior_2100 = next(x for x in rows if x["schedule"] == "0 13 * * *"
+                          and x["expected_at"].startswith("2026-12-15"))
+        us_0630 = next(x for x in rows if x["schedule"] == "30 22 * * 1-5"
+                       and x["expected_at"].startswith("2026-12-16"))
+        self.assertEqual(prior_2100["classification"], "RECOVERY_EXECUTED")
+        self.assertEqual(us_0630["classification"], "RECOVERED_BY_2100_CRON")
+        self.assertEqual(us_0630["run_id"], "delayed-2100")
+
+    def test_delayed_2100_cron_blocked_does_not_recover_us_early_schedule(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        now = dt.datetime(2026, 12, 16, 9, 0, tzinfo=tz)
+        blocked = {
+            "schedule": "0 13 * * *",
+            "created_at": "2026-12-16T05:32:00+08:00",
+            "run_id": "blocked-2100",
+            "classification": "OUT_OF_WINDOW_BLOCKED",
+            "guard_allowed": False,
+            "run_conclusion": "success",
+        }
+        rows = g.evaluate_expected_schedules(now, [blocked], lookback_days=1)
+        us_0630 = next(x for x in rows if x["schedule"] == "30 22 * * 1-5"
+                       and x["expected_at"].startswith("2026-12-16"))
+        self.assertEqual(us_0630["classification"], "MISSING")
+
+    def test_delayed_2100_cron_failed_workflow_does_not_recover_us_early_schedule(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        now = dt.datetime(2026, 12, 16, 9, 0, tzinfo=tz)
+        failed = {
+            "schedule": "0 13 * * *",
+            "created_at": "2026-12-16T05:32:00+08:00",
+            "run_id": "failed-2100",
+            "classification": "OUT_OF_WINDOW_EXECUTED",
+            "guard_allowed": True,
+            "run_conclusion": "failure",
+        }
+        rows = g.evaluate_expected_schedules(now, [failed], lookback_days=1)
+        us_0630 = next(x for x in rows if x["schedule"] == "30 22 * * 1-5"
+                       and x["expected_at"].startswith("2026-12-16"))
+        self.assertEqual(us_0630["classification"], "MISSING")
+
     def test_expected_schedule_does_not_claim_next_day_run(self):
         tz = dt.timezone(dt.timedelta(hours=8))
         now = dt.datetime(2026, 12, 17, 10, 0, tzinfo=tz)
