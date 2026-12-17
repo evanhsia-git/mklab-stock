@@ -2787,7 +2787,7 @@ class ScheduleAuditTests(unittest.TestCase):
                "createdAt": "2026-12-17T02:43:48Z",
                "status": "completed", "conclusion": "success"}
         log = (
-            'SCHEDULE: 30 22 * * 1-5\\n'
+            'SCHEDULE: 30 22 * * 1-5\n'
             '[schedule-guard] allowed=false reason=now=2026-12-17 10:43:52 CST, '
             'dow=4, schedule=30 22 * * 1-5, window=0390-0480'
         )
@@ -2801,7 +2801,7 @@ class ScheduleAuditTests(unittest.TestCase):
         run = {"databaseId": 2, "createdAt": "2026-12-17T02:43:48Z",
                "status": "completed", "conclusion": "success"}
         log = (
-            'SCHEDULE: 30 22 * * 1-5\\n'
+            'SCHEDULE: 30 22 * * 1-5\n'
             '[schedule-guard] allowed=true reason=now=2026-12-17 10:43:52 CST, '
             'dow=4, schedule=30 22 * * 1-5, window=0390-0720'
         )
