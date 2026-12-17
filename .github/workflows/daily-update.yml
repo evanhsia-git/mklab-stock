@@ -868,17 +868,17 @@ jobs:
               runs = json.load(f).get("workflow_runs", [])
           runs.sort(key=lambda x: x.get("created_at", ""), reverse=True)
           with open(sys.argv[2], "a", encoding="utf-8") as summary:
-              summary.write("### 17:30 台股晚班排程監控\\n\\n")
+              summary.write("### 17:30 台股晚班排程監控\n\n")
               if runs:
                   run = runs[0]
                   state = run.get("conclusion") or run.get("status") or "unknown"
                   line = f"找到自動排程 Run：{run.get('html_url')}（{state}）"
                   print("[schedule-miss-audit] " + line)
-                  summary.write("- 結果：**已找到自動排程 Run**\\n- " + line + "\\n")
+                  summary.write("- 結果：**已找到自動排程 Run**\n- " + line + "\n")
               else:
                   msg = "未找到今日 17:30 台股晚班 schedule Run（查核窗口：台北 17:20–18:14）。"
                   print("::error::" + msg)
-                  summary.write("- 結果：**漏觸發**\\n- " + msg + "\\n- 復原：既有 21:00 due-only 補跑檢查未完成子任務。\\n")
+                  summary.write("- 結果：**漏觸發**\n- " + msg + "\n- 復原：既有 21:00 due-only 補跑檢查未完成子任務。\n")
                   raise SystemExit(1)
           PY
   # P2 失敗班自動重試：等全部 job 結束後判定（skipped 不算 failure）。
