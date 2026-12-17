@@ -137,7 +137,7 @@ TWSE_BALANCE     = data_rules.TWSE_BALANCE_ENDPOINTS  # 2026-11-13：舊值 t187
 
 # TPEX：只保留上櫃 ETF（上櫃一般股票不納入，為本站原始設計；其餘上櫃證券如權證亦不收）
 TPEX_DAILY       = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes?l=zh-tw"
-TPEX_BWIBBU      = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_pe_ratio?l=zh-tw"  # 可能無 BWIBBU，暫用 PE ratio
+TPEX_BWIBBU      = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis"  # TPEx 官方個股本益比/殖利率/股價淨值比
 
 # ===== 配置參數 =====
 SAFE_MAX = 3000  # 安全上限：上市（一般股票+ETF+其他）+ 上櫃 ETF 合計，實際約 1,500 筆
@@ -420,10 +420,12 @@ def fetch_tpex_bwibbu():
     注意：TPEX 新 API 可能只有 PE ratio，PB/Div 可能需另一端點。"""
     try:
         raw = fetch_json(TPEX_BWIBBU, timeout=60)
-        if not isinstance(raw, list):
-            return None
+        if not isinstance(raw, list) or not raw:
+            raise ValueError("TPEx PERatio API 回傳非陣列或空陣列")
         out = {}
         for r in raw:
+            if not isinstance(r, dict):
+                continue
             sid = str(r.get("SecuritiesCompanyCode", "")).strip()
             if not sid:
                 continue
@@ -432,12 +434,15 @@ def fetch_tpex_bwibbu():
                 if v in (None, "", "-", "--"):
                     return None
                 try:
-                    return float(v)
+                    return float(str(v).replace(",", ""))
                 except (ValueError, TypeError):
                     return None
-            out[sid] = {"pe": _f("PERatio"), "pb": _f("PBratio"),
-                        "div": _f("DividendYield")}
-        LOG.info(f"TPEX BWIBBU 取得 {len(out)} 檔 PE/PB/殖利率")
+            out[sid] = {"pe": _f("PriceEarningRatio"),
+                        "pb": _f("PriceBookRatio"),
+                        "div": _f("YieldRatio")}
+        if not out:
+            raise ValueError("TPEx PERatio API 有回應但找不到 SecuritiesCompanyCode")
+        LOG.info(f"TPEX PERatio API schema=valid、取得 {len(out)} 檔 PE/PB/殖利率")
         return out
     except Exception as e:
         LOG.warn(f"TPEX BWIBBU 抓取失敗（沿用前次 PE/PB/殖利率，不中斷）：{e}")
@@ -668,6 +673,7 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
         dates = [str(s.get("price_asof") or "")[:10] for s in rows if s.get("price_asof")]
         latest = max(dates) if dates else None
         hit_rows = []
+        pending_symbols = []
         excluded_suspended = excluded_no_history = pending = 0
         for s in rows:
             if s.get("trading_status") == "suspended":
@@ -687,6 +693,13 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
                 excluded_no_history += 1
             else:
                 pending += 1
+                pending_symbols.append({
+                    "sym": str(s.get("sym") or ""),
+                    "name": str(s.get("name") or ""),
+                    "price_asof": d or None,
+                    "reason": ("missing_close" if d == target_date
+                               else "stale_or_missing_date"),
+                })
         cats = {"上市個股": 0, "上市ETF": 0, "上櫃個股": 0, "上櫃ETF": 0}
         for s in hit_rows:
             key = ("上市" if s.get("source") == "TWSE" else "上櫃") + (
@@ -721,8 +734,10 @@ def _trade_day_outcome(stocks, target_date, *, failed=False, blocked=False,
             mstatus = "deferred"
         else:
             mstatus = "partial"
+        pending_symbols.sort(key=lambda item: item["sym"])
         return {"data_as_of": latest, "rows_on_target": len(hit_rows),
                 "rows_total": len(rows), "pending_rows": pending,
+                "pending_symbols": pending_symbols,
                 "excluded_suspended": excluded_suspended,
                 "excluded_no_history": excluded_no_history,
                 "status": mstatus}
