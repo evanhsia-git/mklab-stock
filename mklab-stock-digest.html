@@ -204,8 +204,8 @@
       const labelY = x.returnPct >= 0 ? Math.max(14, y - 6) : Math.min(H - 34, y + h + 13);
       const periodLabel = x.yearToDate ? '年初至今' : '全年';
       svg += `<rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${Math.max(1,h)}" rx="3" style="fill:${color}"><title>${x.year} ${periodLabel}：${fmtPct(x.returnPct)}</title></rect>`;
-      svg += `<text x="${cx}" y="${labelY}" text-anchor="middle" style="fill:${color};font-size:10px;font-weight:700">${x.returnPct > 0 ? '+' : ''}${x.returnPct.toFixed(1)}%</text>`;
-      svg += `<text x="${cx}" y="246" text-anchor="middle" style="fill:var(--muted);font-size:11px">${x.year.slice(2)}</text>`;
+      svg += `<text x="${cx}" y="${labelY}" text-anchor="middle" class="digest-annual-value" style="--digest-chart-color:${color}">${x.returnPct > 0 ? '+' : ''}${x.returnPct.toFixed(1)}%</text>`;
+      svg += `<text x="${cx}" y="246" text-anchor="middle" class="digest-annual-year">${x.year.slice(2)}</text>`;
     });
     svg += '</svg>';
     box.innerHTML = '<div style="overflow-x:auto">' + svg + '</div>';
@@ -257,7 +257,7 @@
       best ? { label:'完整年度最大漲幅', year:best.year, value:fmtPct(best.returnPct), cls:'up' } : null,
       worst ? { label:'完整年度最大跌幅', year:worst.year, value:fmtPct(worst.returnPct), cls:'down' } : null,
       latest ? { label:latest.year + (latest.yearToDate ? ' 年初至今' : ' 年度報酬'), year:latest.lastDate, value:fmtPct(latest.returnPct), cls:latest.returnPct == null ? '' : (latest.returnPct >= 0 ? 'up' : 'down') } : null
-    ].filter(Boolean).map(x => `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;"><div class="muted-small-top">${x.label}</div><div style="font-size:1.15rem;font-weight:700;" class="${x.cls}">${x.value}</div><div class="muted-small-top">${x.year}</div></div>`).join('');
+    ].filter(Boolean).map(x => `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;"><div class="muted-small-top">${x.label}</div><div class="digest-stat-value ${x.cls}">${x.value}</div><div class="muted-small-top">${x.year}</div></div>`).join('');
     document.getElementById('annualNote').textContent = '資料來源：' + source + '。年度報酬以當年最後交易日收盤相較前一年度最後交易日收盤計算；第一個不完整年度不列入年度報酬排名。';
     drawAnnualChart(stats);
     const select = document.getElementById('annualYearSelect');
@@ -389,7 +389,7 @@
       if (x < X0 - 1 || x > X1 + 1) continue;
       svg += `<line x1="${x}" y1="${AXIS_Y - 5}" x2="${x}" y2="${AXIS_Y + 5}" style="stroke:var(--muted)"/>`;
       if (x - lastYearX >= YEAR_MIN_GAP) {
-        svg += `<text x="${x}" y="${AXIS_Y + 20}" text-anchor="middle" style="fill:var(--muted);font-size:12px">${y}</text>`;
+        svg += `<text x="${x}" y="${AXIS_Y + 20}" text-anchor="middle" class="digest-timeline-year">${y}</text>`;
         lastYearX = x;
       }
     }
@@ -425,8 +425,8 @@
       const yStem = yText < AXIS_Y ? yText + 14 : yText - 14;
       svg += `<line x1="${m.x}" y1="${AXIS_Y}" x2="${m.x}" y2="${yStem}" style="stroke:${m.color};stroke-dasharray:3 3;opacity:.7"/>`;
       svg += `<circle cx="${m.x}" cy="${AXIS_Y}" r="6" style="fill:${m.color}"/>`;
-      svg += `<text x="${m.x}" y="${yText - 6}" text-anchor="middle" style="fill:${m.color};font-size:12px;font-weight:700">${m.label}</text>`;
-      svg += `<text x="${m.x}" y="${yText + 11}" text-anchor="middle" style="fill:var(--muted);font-size:9px">${m.sub}</text>`;
+      svg += `<text x="${m.x}" y="${yText - 6}" text-anchor="middle" class="digest-timeline-event" style="--digest-event-color:${m.color}">${m.label}</text>`;
+      svg += `<text x="${m.x}" y="${yText + 11}" text-anchor="middle" class="digest-timeline-sub">${m.sub}</text>`;
     });
     svg += '</svg>';
     box.innerHTML = '<div style="overflow-x:auto">' + svg + '</div>';

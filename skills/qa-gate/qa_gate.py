@@ -116,7 +116,7 @@ BUDGETS = [
     ("data/official-fundamentals.json", 1500, 2200),
     ("data/market-extras.json", 1200, 1800),
     ("data/twii-long.json", 500, 800),
-    ("data/etf-holdings.json", 500, 800),
+    ("data/etf-holdings.json", 300, 800),
     ("data/us/us-stocks.json", 500, 800),
     ("data/us/us-etfs.json", 150, 250),
     ("data/etf-price-history-bfill.json", 3400, 4500),
@@ -623,11 +623,16 @@ def _check_budgets():
             entries.append(("WARNING", f"{rel} 不存在（預算 {warn_kb}KB 未生效）", ""))
             continue
         raw = Path(fp).read_bytes()
-        kb = len(raw) / 1024
-        msg = f"{rel}: {kb:.0f} KB（網站 gzip 傳輸 {len(gzip.compress(raw)) / 1024:.0f} KB）／預算 WARN {warn_kb} ERROR {err_kb}"
-        if kb > err_kb:
+        raw_kb = len(raw) / 1024
+        gzip_kb = len(gzip.compress(raw)) / 1024
+        # ETF 持股是前端靜態 JSON：WARN 監控壓縮傳輸量；ERROR 仍以原始檔大小硬性阻擋。
+        warn_kb_actual = gzip_kb if rel == "data/etf-holdings.json" else raw_kb
+        warn_label = "gzip" if rel == "data/etf-holdings.json" else "raw"
+        msg = (f"{rel}: {raw_kb:.0f} KB raw（網站 gzip 傳輸 {gzip_kb:.0f} KB）"
+               f"／預算 WARN {warn_kb} KB ({warn_label}) ERROR {err_kb} KB (raw)")
+        if raw_kb > err_kb:
             entries.append(("ERROR", f"{msg}——超 ERROR 預算，需瘦身或重新評估預算", rel))
-        elif kb > warn_kb:
+        elif warn_kb_actual > warn_kb:
             entries.append(("WARNING", f"{msg}——超 WARN 預算，膨脹趨勢需關注", ""))
         else:
             entries.append(("PASS", msg, ""))

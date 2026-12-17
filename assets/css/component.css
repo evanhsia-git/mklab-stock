@@ -232,17 +232,13 @@ html {
 /* ===== 超連結配色（2026-11-09）=====
  * 原本一般 <a> 沒有任何樣式，會落到瀏覽器預設的深藍色（#0000EE），在深色主題下很不協調。
  * 這裡為深色／淺色主題各定義一組連結色，並統一 hover / visited 狀態。 */
-:root { --link: #7dd3fc; --link-hover: #bae6fd; --link-visited: #c4b5fd; }
-[data-theme="light"] { --link: #1d4ed8; --link-hover: #1e3a8a; --link-visited: #6d28d9; }
 a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 a:visited { color: var(--link-visited); }
 a:hover { color: var(--link-hover); }
 a.link, .drawer a, .footer .link, .rss-link { color: var(--link); text-decoration: none; }
 a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var(--link-hover); text-decoration: underline; }
 /* 導覽、品牌、按鈕類連結維持原本的樣式，不被上面的全域連結色覆蓋 */
-.nav a, .brand, .btn, .pager a { text-decoration: none; }
-.nav a { color: var(--ink); }
-.nav a.active { color: #fff; }
+.btn, .pager a { text-decoration: none; }
 /* 品牌超連結：主標題 mklab-stock，顏色由 layout.css 的 [data-theme] 規則統一管理（深色＝白、淺色＝黑） */
 
 /* =========================================================
@@ -311,3 +307,20 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .page-sources .ap-empty { color: #c62828; font-weight: 600; }
 .page-sources .ap-applied small, .page-sources .ap-imported small, .page-sources .ap-notapplied small, .page-sources .ap-empty small { color: inherit; opacity: .72; font-weight: 400; }
 
+
+/* 2026-12-17: shared page utilities migrated out of inline hard-coded styles. */
+.digest-annual-value { fill: var(--digest-chart-color); font-size: 10px; font-weight: 700; }
+.digest-annual-year { fill: var(--muted); font-size: 11px; }
+.digest-stat-value { font-size: 1.15rem; font-weight: 700; }
+.digest-timeline-year { fill: var(--muted); font-size: 12px; }
+.digest-timeline-event { fill: var(--digest-event-color); font-size: 12px; font-weight: 700; }
+.digest-timeline-sub { fill: var(--muted); font-size: 9px; }
+.screener-dcf-heading { margin-top: 20px; font-size: 15px; }
+.portfolio-etf-holdings-table { width: 100%; font-size: 12px; margin-top: 6px; }
+.portfolio-score-bar-fill { --score-bar-width: 0%; --score-bar-color: var(--accent); display: block; width: var(--score-bar-width); background: var(--score-bar-color); }
+.portfolio-score-rating { float: right; color: var(--score-rating-color); }
+.payout-danger, .payout-warning, .payout-ok { font-weight: 700; }
+.payout-danger { color: var(--up); }
+.payout-warning { color: var(--warn); }
+.payout-ok { color: var(--down); }
+.research-compare-remove { cursor: pointer; margin-left: 4px; color: var(--muted); }
