@@ -31,7 +31,7 @@ on:
   schedule:
     - cron: "30 22 * * 1-5"   # 美股早班：台北週二~六 06:30（us-stock、us-etf、global-market 歷史月檔）
     - cron: "30 9 * * 1-5"    # 台股晚班：台北一~五 17:30（tw-stock、tw-etf、global-market 指數；週一含 ETF QA）
-    - cron: "15 10 * * 1-5"   # 17:30 漏跑監控：台北 18:15 查核當日台股晚班是否建立 Run（只告警、不改資料）
+    - cron: "15 11 * * 1-5"   # 17:30 漏跑監控：台北 19:15 查核當日台股晚班是否建立 Run（只告警、不改資料）
     - cron: "30 10 * * 6,0"   # 週末班：台北週六 18:30（tw-stock ROE）／週日 18:30（tw-etf Meta）
     - cron: "0 13 * * *"      # 每日 21:00 到期補跑班：只跑「資料日期落後最近交易日／本期未完成／上次失敗」的子任務
     - cron: "0 15 * * 0-4"      # 台北週一～五 23:00 最終補跑（UTC 週日～四），避開 21:00 漏跑後再驗一次資料日期
@@ -62,7 +62,7 @@ permissions:
 # Workflow 層併發保護（審核規範七：未完成排隊/重試/一致性測試前，不得解除既有保護）
 concurrency:
   # 漏跑監控是唯讀 API 查詢，使用獨立鎖，避免被長時間資料更新排隊阻塞；資料班仍共用 data-update。
-  group: ${{ github.event_name == 'schedule' && github.event.schedule == '15 10 * * 1-5' && 'schedule-miss-audit' || 'data-update' }}
+  group: ${{ github.event_name == 'schedule' && github.event.schedule == '15 11 * * 1-5' && 'schedule-miss-audit' || 'data-update' }}
   cancel-in-progress: false
 
 jobs:
@@ -101,7 +101,7 @@ jobs:
               windows = {
                   "30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 12 * 60),      # 週二～六 06:30，延遲補跑至 12:00（due-gate 仍必須通過）
                   "30 9 * * 1-5":  ({1, 2, 3, 4, 5}, 17 * 60 + 30, 19 * 60),    # 週一～五 17:30，寬限 90 分
-                  "15 10 * * 1-5": ({1, 2, 3, 4, 5}, 18 * 60 + 15, 21 * 60), # 週一～五 18:15 排程漏跑監控，延遲允許至 21:00
+                  "15 11 * * 1-5": ({1, 2, 3, 4, 5}, 18 * 60 + 15, 21 * 60), # 週一～五 19:15 排程漏跑監控，延遲允許至 21:00
                   "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 20 * 60),             # 週六、日 18:30，寬限 90 分
                   "0 13 * * *":   ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60 + 15), # 每日 21:00，寬限 75 分
                   "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
@@ -842,13 +842,13 @@ jobs:
         run: |
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
 
-  # 17:30 台股晚班漏觸發監控：獨立 schedule cron，查詢同日 17:20–18:14 台北時間建立的 daily-update schedule Run。
+  # 17:30 台股晚班漏觸發監控：獨立 schedule cron，查詢同日 17:20–19:14 台北時間建立的 daily-update schedule Run。
   # 只偵測／告警，不 dispatch、不碰資料；真正補跑仍交由既有 21:00 due-only catch-up，避免重複更新。
   schedule-miss-audit:
     needs: [schedule-guard]
     if: >-
       github.event_name == 'schedule' &&
-      github.event.schedule == '15 10 * * 1-5' &&
+      github.event.schedule == '15 11 * * 1-5' &&
       needs.schedule-guard.outputs.allowed == 'true' ||
       (github.event_name == 'workflow_dispatch' && false)
     runs-on: ubuntu-latest
@@ -858,8 +858,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          WINDOW="$(date -u +%F)T09:20:00Z..$(date -u +%F)T10:14:59Z"
-          echo "查核 UTC 建立窗口：$WINDOW（台北 17:20–18:14）"
+          WINDOW="$(date -u +%F)T09:20:00Z..$(date -u +%F)T11:14:59Z"
+          echo "查核 UTC 建立窗口：$WINDOW（台北 17:20–19:14）"
           if ! gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/daily-update.yml/runs?event=schedule&created=${WINDOW}&per_page=100" > "$RUNNER_TEMP/schedule-runs.json"; then
             echo "::error::無法查詢 GitHub Actions runs API；監控結果未知，不得回報正常"
             exit 1
@@ -878,7 +878,7 @@ jobs:
                   print("[schedule-miss-audit] " + line)
                   summary.write("- 結果：**已找到自動排程 Run**\n- " + line + "\n")
               else:
-                  msg = "未找到今日 17:30 台股晚班 schedule Run（查核窗口：台北 17:20–18:14）。"
+                  msg = "未找到今日 17:30 台股晚班 schedule Run（查核窗口：台北 17:20–19:14）。"
                   print("::error::" + msg)
                   summary.write("- 結果：**漏觸發**\n- " + msg + "\n- 復原：既有 21:00 due-only 補跑檢查未完成子任務。\n")
                   raise SystemExit(1)
@@ -889,7 +889,7 @@ jobs:
   # 業務結果告警由 telegram-notify 監聽器負責（本 job 不重複通知）。
   retry-or-report:
     needs: [schedule-guard, tw-stock, tw-etf, us-stock, us-etf, global-market]
-    if: always() && needs.schedule-guard.outputs.allowed == 'true' && github.event.schedule != '15 10 * * 1-5'
+    if: always() && needs.schedule-guard.outputs.allowed == 'true' && github.event.schedule != '15 11 * * 1-5'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
