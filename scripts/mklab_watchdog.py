@@ -787,7 +787,10 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             if item.get("guard_allowed") is not True or item.get("run_conclusion") != "success":
                 return False
             created = local_created({"createdAt": item.get("created_at")})
-            if not created or created.date() != start_at.date():
+            recovery_date = (start_at.date() + dt.timedelta(days=1)
+                             if schedule == "0 13 * * *" else start_at.date())
+            if (not created or created.date() != recovery_date
+                    or created.isoweekday() not in {2, 3, 4, 5, 6}):
                 return False
             minute = created.hour * 60 + created.minute
             return 5 * 60 + 30 <= minute < 8 * 60
