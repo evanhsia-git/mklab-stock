@@ -306,7 +306,7 @@ function selectSym(sym) {
     const l = rtList();
     document.getElementById('rtChips').innerHTML = l.map(s => {
       const nm = STOCKS[s] ? STOCKS[s].name : '';
-      return '<div>' + s + ' ' + (nm || '') + '<span class="cmp-rm" style="cursor:pointer;margin-left:4px;color:var(--muted);" onclick="rtRemove(\'' + s + '\')">✕</span></div>';
+      return '<div>' + s + ' ' + (nm || '') + '<span class="research-compare-remove" onclick="rtRemove(\'' + s + '\')">✕</span></div>';
     }).join('');
     if (RT) RT.refresh();
   }

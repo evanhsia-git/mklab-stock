@@ -239,7 +239,7 @@
           if (!h) return `<div class="card" style="margin-bottom:10px;"><div class="card-title">${r.sym} ${r.name || ''}</div><p class="text-muted text-sm">未取得成分股資料</p></div>`;
           return `<div class="card" style="margin-bottom:10px;">
             <div class="card-title">${r.sym} ${r.name || ''}（權重 ${r.weight.toFixed(1)}%）</div>
-            <table style="width:100%;font-size:12px;margin-top:6px;">
+            <table class="portfolio-etf-holdings-table">
               <thead><tr><th style="text-align:left">代號</th><th style="text-align:left">名稱</th><th style="text-align:right">權重%</th></tr></thead>
               <tbody>
                 ${h.items.map((it, i) => `<tr><td>${it.c}</td><td>${it.n}</td><td style="text-align:right">${it.w.toFixed(2)}%</td></tr>`).join('')}
@@ -362,7 +362,7 @@
   }
   function bar(cls, val, cap, color) {
     const pct = val == null ? 0 : Math.round(val / cap * 100);
-    return `<div class="sc-bar"><i style="width:${pct}%;background:${color}"></i></div>`;
+    return `<div class="sc-bar"><i class="portfolio-score-bar-fill" style="--score-bar-width:${pct}%;--score-bar-color:${color}"></i></div>`;
   }
   function renderScore4D(rows) {
     const empty = document.getElementById('scoreEmpty');
@@ -391,7 +391,7 @@
         return `<div style="margin-bottom:14px;">
           <div class="card" style="margin:0 0 8px;padding:10px 12px;">
             <b>${row.sym} ${row.name}</b>
-            <span class="sc-rating" style="color:${sc.rating.color};float:right;">${sc.rating.label}　${sc.total.toFixed(0)}<span class="text-muted text-sm">/100</span></span>
+            <span class="sc-rating portfolio-score-rating" style="--score-rating-color:${sc.rating.color}">${sc.rating.label}　${sc.total.toFixed(0)}<span class="text-muted text-sm">/100</span></span>
           </div>
           <div class="sc-dims">
             ${dims.map(d => `<div class="sc-dim"><div class="lbl">${d.k}</div><div class="val">${d.v == null ? '—' : d.v.toFixed(1)}<span class="text-muted text-sm">/${d.cap}</span></div>${bar('', d.v, d.cap, d.color)}</div>`).join('')}
@@ -424,9 +424,9 @@
       const payout = (eps != null && eps > 0) ? div / eps * 100 : null;
       const streak = r.div_streak_years == null ? null : Number(r.div_streak_years);
       const safe = payout == null ? '<span class="text-muted text-sm">—</span>'
-        : payout > 100 ? '<span style="color:#c62828;font-weight:700">⚠️ 配息率 ' + payout.toFixed(0) + '%（超過 EPS，注意來源是否為資本公積）</span>'
-        : payout > 80 ? '<span style="color:#8a6d00;font-weight:700">🟡 配息率 ' + payout.toFixed(0) + '%（偏高）</span>'
-        : '<span style="color:#2e7d32;font-weight:700">✅ 配息率 ' + payout.toFixed(0) + '%</span>';
+        : payout > 100 ? '<span class="payout-danger">⚠️ 配息率 ' + payout.toFixed(0) + '%（超過 EPS，注意來源是否為資本公積）</span>'
+        : payout > 80 ? '<span class="payout-warning">🟡 配息率 ' + payout.toFixed(0) + '%（偏高）</span>'
+        : '<span class="payout-ok">✅ 配息率 ' + payout.toFixed(0) + '%</span>';
       return { sym: row.sym, name: row.name, shares: row.shares, div, yld, annual, streak, safe };
     }).filter(Boolean);
     if (!items.length) {
