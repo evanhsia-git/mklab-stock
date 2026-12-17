@@ -40,6 +40,7 @@ jobs:
       WF_RUN_UPDATED_AT: ${{ github.event.workflow_run.updated_at || '' }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GITHUB_TOKEN: ${{ github.token }}  # actions: read，用於下載 QA artifact
     steps:
       - uses: actions/checkout@v5
 
