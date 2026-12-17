@@ -249,20 +249,37 @@ def digest_to_text(d):
     return '\n'.join(lines) if lines else '今日無足夠資料產生摘要。'
 
 
+def _official_digest_files():
+    """只回傳檔名與內容日期一致、具有效生成時間的正式 YYYYMMDD 摘要。"""
+    valid = []
+    for fp in glob.glob(os.path.join(DIGEST_DIR, '*.json')):
+        stem = os.path.basename(fp)[:-5]
+        if not (len(stem) == 8 and stem.isdigit()):
+            continue  # backfill、dryrun、index 等非正式檔不進索引或 RSS
+        try:
+            file_date = datetime.strptime(stem, '%Y%m%d').date()
+            with open(fp, encoding='utf-8') as f:
+                d = json.load(f)
+            digest_date = datetime.strptime(str(d.get('date') or ''), '%Y-%m-%d').date()
+            generated_at = d.get('generated_at')
+            if digest_date != file_date or not isinstance(generated_at, str):
+                continue
+            datetime.fromisoformat(generated_at.replace('Z', '+00:00'))
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            continue  # 單筆損壞或日期不符不得污染整份索引/RSS
+        valid.append((stem, fp, d))
+    return sorted(valid, key=lambda item: item[0], reverse=True)
+
+
 def build_rss():
-    """從 data/digest/*.json 完整重新產生 rss.xml（保留最近 MAX_RSS_ITEMS 篇），避免增量編輯累積損毀風險"""
-    files = sorted(glob.glob(os.path.join(DIGEST_DIR, '*.json')), reverse=True)
-    files = [f for f in files if os.path.basename(f) != 'index.json'][:MAX_RSS_ITEMS]
+    """只從有效正式日期摘要產生 RSS，排除 backfill/dryrun 與損壞檔案。"""
+    records = _official_digest_files()[:MAX_RSS_ITEMS]
     items = []
-    for fp in files:
-        with open(fp, encoding='utf-8') as f:
-            d = json.load(f)
-        if not d.get('date') or not d.get('generated_at'):
-            continue  # 殘缺 digest（如跨午夜來源輪換期重建）不進 RSS，避免 KeyError 中斷整個 build（2026-11-30）
+    for date_key, fp, d in records:
         title = f"mklab-stock 每日摘要 {d['date']}"
-        desc = digest_to_text(d).replace('\n', ' / ')
-        link = f"{SITE_URL}mklab-stock-digest.html?date={d['date'].replace('-', '')}"
-        pub_date = datetime.fromisoformat(d['generated_at']).strftime('%a, %d %b %Y %H:%M:%S %z')
+        desc = digest_to_text(d).replace('\\n', ' / ')
+        link = f"{SITE_URL}mklab-stock-digest.html?date={date_key}"
+        pub_date = datetime.fromisoformat(d['generated_at'].replace('Z', '+00:00')).strftime('%a, %d %b %Y %H:%M:%S %z')
         items.append(f"""    <item>
       <title>{xml_escape(title)}</title>
       <link>{xml_escape(link)}</link>
@@ -290,24 +307,13 @@ def build_rss():
 
 
 def build_index():
-    """靜態站無法列目錄，維護一個 index.json 讓前端知道有哪些摘要日期可讀；
-    同時刪除超出保留範圍的舊檔案，避免 digest/ 資料夾隨時間無限增長（孤兒檔案永遠不會被前端讀到）。"""
-    files = sorted(glob.glob(os.path.join(DIGEST_DIR, '*.json')))
-    all_dates = sorted({os.path.basename(f)[:-5] for f in files if os.path.basename(f) != 'index.json'}, reverse=True)
-    dates = all_dates[:60]
-    dropped = set(all_dates) - set(dates)
-    for d in dropped:
-        try:
-            os.remove(os.path.join(DIGEST_DIR, d + '.json'))
-        except OSError:
-            pass
-    if dropped:
-        print(f'[build_digest] 已清除 {len(dropped)} 個超出保留範圍（60 筆）的舊摘要檔案')
+    """建立最近 60 筆有效正式摘要索引；保留所有歷史 JSON，不刪除舊檔。"""
+    records = _official_digest_files()
+    dates = [date_key for date_key, _, _ in records[:60]]
     index_path = os.path.join(DIGEST_DIR, 'index.json')
     with open(index_path, 'w', encoding='utf-8') as f:
         json.dump({'dates': dates}, f, ensure_ascii=False, indent=2)
-    print(f'[build_digest] 已更新索引 {index_path}（{len(dates)} 筆）')
-
+    print(f'[build_digest] 已更新索引 {index_path}（{len(dates)} 筆正式摘要；歷史檔案保留）')
 
 def main():
     digest = build_digest()
