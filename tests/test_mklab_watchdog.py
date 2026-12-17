@@ -2782,5 +2782,33 @@ class ScheduleAuditTests(unittest.TestCase):
 
 
 
+    def test_guard_audit_uses_historical_run_window_not_current_policy(self):
+        run = {"databaseId": 49961706368,
+               "createdAt": "2026-12-17T02:43:48Z",
+               "status": "completed", "conclusion": "success"}
+        log = (
+            'SCHEDULE: 30 22 * * 1-5\\n'
+            '[schedule-guard] allowed=false reason=now=2026-12-17 10:43:52 CST, '
+            'dow=4, schedule=30 22 * * 1-5, window=0390-0480'
+        )
+        item = g.audit_schedule_run(run, log)
+        self.assertEqual(item["classification"], "OUT_OF_WINDOW_BLOCKED")
+        self.assertFalse(item["in_allowed_window"])
+        self.assertEqual(item["guard_window"], "0390-0480")
+        self.assertEqual(item["guard_evaluated_at"], "2026-12-17T10:43:52+08:00")
+
+    def test_guard_audit_accepts_run_under_expanded_historical_window(self):
+        run = {"databaseId": 2, "createdAt": "2026-12-17T02:43:48Z",
+               "status": "completed", "conclusion": "success"}
+        log = (
+            'SCHEDULE: 30 22 * * 1-5\\n'
+            '[schedule-guard] allowed=true reason=now=2026-12-17 10:43:52 CST, '
+            'dow=4, schedule=30 22 * * 1-5, window=0390-0720'
+        )
+        item = g.audit_schedule_run(run, log)
+        self.assertEqual(item["classification"], "IN_WINDOW")
+        self.assertTrue(item["in_allowed_window"])
+
+
 if __name__ == "__main__":
     unittest.main()
