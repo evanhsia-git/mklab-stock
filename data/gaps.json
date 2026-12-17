@@ -1,16 +1,31 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-17T10:47:48+08:00",
+ "generated_at": "2026-12-17T13:31:35+08:00",
  "audit_cutoff": "2026-12-14",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
+  {
+   "dataset": "tw-snapshot",
+   "market": "TW",
+   "symbol": null,
+   "missing_date": "2026-12-14",
+   "field": "daily_snapshot",
+   "gap_type": "MIDDLE_OR_TAIL",
+   "verification_status": "confirmed",
+   "priority": "P0",
+   "source": "TWSE STOCK_DAY 逐檔月表（實測可行）",
+   "status": "open",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null
+  },
   {
    "dataset": "tw-kline",
    "market": "TW",
    "symbol": null,
    "missing_date": null,
-   "field": "kline_gap_TAIL",
-   "gap_type": "TAIL",
+   "field": "kline_gap_MIDDLE",
+   "gap_type": "MIDDLE",
    "verification_status": "confirmed",
    "priority": "P0",
    "source": "TWSE STOCK_DAY 逐檔月表",
@@ -18,8 +33,8 @@
    "retry_count": 0,
    "last_attempt": null,
    "resolved_at": null,
-   "missing_records": 1463,
-   "affected_symbols": 1463,
+   "missing_records": 1457,
+   "affected_symbols": 1457,
    "symbols": {
     "00400A": [
      "2026-12-14"
@@ -135,9 +150,6 @@
     "006208": [
      "2026-12-14"
     ],
-    "00625K": [
-     "2026-12-14"
-    ],
     "00631L": [
      "2026-12-14"
     ],
@@ -178,9 +190,6 @@
      "2026-12-14"
     ],
     "00643": [
-     "2026-12-14"
-    ],
-    "00643K": [
      "2026-12-14"
     ],
     "00645": [
@@ -628,9 +637,6 @@
      "2026-12-14"
     ],
     "00867B": [
-     "2026-12-14"
-    ],
-    "00870B": [
      "2026-12-14"
     ],
     "00875": [
@@ -3468,9 +3474,6 @@
     "6024": [
      "2026-12-14"
     ],
-    "6108": [
-     "2026-12-14"
-    ],
     "6112": [
      "2026-12-14"
     ],
@@ -3496,9 +3499,6 @@
      "2026-12-14"
     ],
     "6139": [
-     "2026-12-14"
-    ],
-    "6141": [
      "2026-12-14"
     ],
     "6142": [
@@ -3999,9 +3999,6 @@
     "6955": [
      "2026-12-14"
     ],
-    "6957": [
-     "2026-12-14"
-    ],
     "6958": [
      "2026-12-14"
     ],
@@ -4408,6 +4405,44 @@
      "2026-12-14"
     ],
     "9958": [
+     "2026-12-14"
+    ]
+   },
+   "note": null
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
+   "symbol": null,
+   "missing_date": null,
+   "field": "kline_gap_TAIL",
+   "gap_type": "TAIL",
+   "verification_status": "confirmed",
+   "priority": "P0",
+   "source": "TWSE STOCK_DAY 逐檔月表",
+   "status": "open",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null,
+   "missing_records": 6,
+   "affected_symbols": 6,
+   "symbols": {
+    "00625K": [
+     "2026-12-14"
+    ],
+    "00643K": [
+     "2026-12-14"
+    ],
+    "00870B": [
+     "2026-12-14"
+    ],
+    "6108": [
+     "2026-12-14"
+    ],
+    "6141": [
+     "2026-12-14"
+    ],
+    "6957": [
      "2026-12-14"
     ]
    },
@@ -22862,7 +22897,7 @@
      "2026-12-11"
     ]
    },
-   "suspended": true
+   "suspended": false
   },
   {
    "dataset": "tw-kline",
@@ -25887,21 +25922,6 @@
    "suspended": false
   },
   {
-   "dataset": "tw-data-freshness",
-   "market": "TW",
-   "symbol": null,
-   "missing_date": null,
-   "field": "data_latest",
-   "gap_type": "DATA_STALE_BEYOND_CUTOFF",
-   "verification_status": "candidate",
-   "priority": "P2",
-   "source": "最新資料日 2026-12-11 落後 cutoff 2026-12-14 共 1 個交易日——分母維持 cutoff 全區間，缺口獨立呈現不得縮短",
-   "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
    "dataset": "tw-trade-calendar",
    "market": "TW",
    "symbol": null,
@@ -25996,6 +26016,21 @@
    "resolved_at": null
   },
   {
+   "dataset": "etf-holdings",
+   "market": "TW",
+   "symbol": "00993B",
+   "missing_date": null,
+   "field": "etf-holdings",
+   "gap_type": "MISSING_DATASET_ENTRY",
+   "verification_status": "confirmed",
+   "priority": "P2",
+   "source": "官方發行商或既有管線重跑",
+   "status": "open",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null
+  },
+  {
    "dataset": "etf-fees",
    "market": "TW",
    "symbol": "00423A",
@@ -26049,7 +26084,7 @@
    "gap_type": "PARTIAL_KLINE_CANDIDATE",
    "verification_status": "verified",
    "priority": "P3",
-   "source": "六檔 U 尾 K 線根數不一致（{'00635U': 332, '00642U': 332, '00682U': 245, '00693U': 332, '00738U': 332, '00763U': 332}）已定性：00682U 候選缺日全數經官方逐日核實無收盤價（TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實，登錄 2026-12-12，data/reference/official-no-close-verified.json），屬低流動性無成交常態，非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線",
+   "source": "六檔 U 尾 K 線根數不一致（{'00635U': 333, '00642U': 333, '00682U': 246, '00693U': 333, '00738U': 333, '00763U': 333}）已定性：00682U 候選缺日全數經官方逐日核實無收盤價（TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實，登錄 2026-12-12，data/reference/official-no-close-verified.json），屬低流動性無成交常態，非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線",
    "status": "resolved",
    "retry_count": 0,
    "last_attempt": null,
