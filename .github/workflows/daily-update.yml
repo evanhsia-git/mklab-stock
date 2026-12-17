@@ -111,6 +111,17 @@ jobs:
                   reason = (f"now={now:%Y-%m-%d %H:%M:%S %Z}, "
                             f"dow={now.isoweekday()}, schedule={schedule}, "
                             f"window={start:04d}-{end:04d}")
+
+                  # P0 recovery: GitHub may deliver the prior-day 21:00 catch-up
+                  # cron during the next Taiwan trading morning (e.g. 05:32).
+                  # Do not run it blindly: only admit it in the US early-session
+                  # recovery window, then let each market's update_state due-gate
+                  # decide whether US/TW/global data actually needs work.
+                  if (not allowed and schedule == "0 13 * * *"
+                          and now.isoweekday() in {2, 3, 4, 5, 6}
+                          and 5 * 60 + 30 <= minute < 8 * 60):
+                      allowed = True
+                      reason += "; delayed 21:00 cron accepted in US early recovery window (due-gates remain mandatory)"
               else:
                   reason = f"unknown schedule={schedule!r}"
           print(f"[schedule-guard] allowed={str(allowed).lower()} reason={reason}")
