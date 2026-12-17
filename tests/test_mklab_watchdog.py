@@ -2646,6 +2646,18 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertTrue(any("schedule-guard log 下載失敗" in x for x in result["monitoring_failures"]))
 
 
+    def test_expected_schedule_audit_excludes_slots_before_guard_rollout(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        now = dt.datetime(2026, 12, 17, 23, 30, tzinfo=tz)
+        rows = g.evaluate_expected_schedules(now, [], lookback_days=3)
+        slots = {(x["schedule"], x["expected_at"][:10]) for x in rows}
+        self.assertNotIn(("30 22 * * 1-5", "2026-12-16"), slots)
+        self.assertNotIn(("30 9 * * 1-5", "2026-12-15"), slots)
+        self.assertIn(("30 9 * * 1-5", "2026-12-16"), slots)
+        first = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                     and x["expected_at"].startswith("2026-12-16"))
+        self.assertEqual(first["classification"], "MISSING")
+
     def test_expected_schedule_missing_only_after_guard_window(self):
         now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
         rows = g.evaluate_expected_schedules(now, [])
