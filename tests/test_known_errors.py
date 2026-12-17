@@ -245,11 +245,21 @@ def _seed_qa_core(seed):
 
 
 # GitHub Actions 手動執行不得被 schedule 條件跳過
-# 2026-11-26：語意精確化——只有「含 github.event.schedule 條件」的 if 行才可能
-# 在手動 dispatch 時跳過 job（retry-or-report 的 if: always() 不跳任何東西，不適用）
+# 僅檢查可能因 schedule 條件跳過的資料工作；always() 的後處理工作
+# 即使排除某個 schedule，也不代表它缺少 workflow_dispatch 支援。
 wf = _rtext('.github/workflows/daily-update.yml')
-jobs_if = [x for x in re.findall(r"if: (.*)", wf) if 'github.event.schedule' in x]
-check("P1-2 手動執行條件涵蓋 workflow_dispatch", all("workflow_dispatch" in x for x in jobs_if), f"{len(jobs_if)} 個含 schedule 條件的 job")
+jobs_if = [x for x in re.findall(r"if: (.*)", wf)
+           if 'github.event.schedule' in x and 'always()' not in x]
+check("P1-2 手動執行條件涵蓋 workflow_dispatch",
+      all("workflow_dispatch" in x for x in jobs_if),
+      f"{len(jobs_if)} 個非 always() 的 schedule 條件 job")
+audit_match = re.search(r"(?ms)^  schedule-miss-audit:\\n.*?^    if: >-\\n(.*?)^    runs-on:", wf)
+audit_condition = audit_match.group(1) if audit_match else ""
+check("P1-2 schedule-miss-audit 僅限 19:15 schedule 且通過 guard",
+      "github.event_name == 'schedule'" in audit_condition
+      and "github.event.schedule == '15 11 * * 1-5'" in audit_condition
+      and "needs.schedule-guard.outputs.allowed == 'true'" in audit_condition,
+      audit_condition.strip() or "schedule-miss-audit condition 未找到")
 check("Digest P1：tw-stock 等待 global-market 完成，且只允許明確獨立模式略過",
       re.search(r"needs:\s*\[[^]]*\bglobal-market\b[^]]*\]", wf) is not None
       and "needs.global-market.result == 'success'" in wf
