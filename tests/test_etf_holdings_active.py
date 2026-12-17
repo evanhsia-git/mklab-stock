@@ -344,9 +344,9 @@ class TestHoldingsQaFinalization(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             state_path = Path(tmp) / "fetch-log.json"
             self._seed(state_path, {"cathay": "succeeded"})
-            with patch.object(us_mod, "STATE_PATH", str(state_path)), \\
-                 patch.object(us_mod, "_today", return_value="2026-12-18"), \\
-                 patch.object(us_mod, "HOLDINGS_SOURCES", [("cathay", "cathay.py")]), \\
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "_today", return_value="2026-12-18"), \
+                 patch.object(us_mod, "HOLDINGS_SOURCES", [("cathay", "cathay.py")]), \
                  redirect_stdout(StringIO()):
                 args = SimpleNamespace(dry_run=False, force=False, defer_final_status=True)
                 # An empty run is valid when all sources were already collected this period.
@@ -363,10 +363,10 @@ class TestHoldingsQaFinalization(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             state_path = Path(tmp) / "fetch-log.json"
             self._seed(state_path, {"cathay": "succeeded", "usitc": "failed"})
-            with patch.object(us_mod, "STATE_PATH", str(state_path)), \\
-                 patch.object(us_mod, "_today", return_value="2026-12-18"), \\
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "_today", return_value="2026-12-18"), \
                  patch.object(us_mod, "HOLDINGS_SOURCES",
-                              [("cathay", "cathay.py"), ("usitc", "usitc.py")]), \\
+                              [("cathay", "cathay.py"), ("usitc", "usitc.py")]), \
                  redirect_stdout(StringIO()):
                 self.assertEqual(us_mod.cmd_holdings_finalize(SimpleNamespace()), 0)
                 saved = json.loads(state_path.read_text(encoding="utf-8"))
