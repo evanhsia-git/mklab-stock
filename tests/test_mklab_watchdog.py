@@ -2702,7 +2702,7 @@ class ScheduleAuditTests(unittest.TestCase):
 
     def test_delayed_2100_cron_blocked_does_not_recover_us_early_schedule(self):
         tz = dt.timezone(dt.timedelta(hours=8))
-        now = dt.datetime(2026, 12, 16, 9, 0, tzinfo=tz)
+        now = dt.datetime(2026, 12, 16, 13, 0, tzinfo=tz)
         blocked = {
             "schedule": "0 13 * * *",
             "created_at": "2026-12-16T05:32:00+08:00",
@@ -2718,7 +2718,7 @@ class ScheduleAuditTests(unittest.TestCase):
 
     def test_delayed_2100_cron_failed_workflow_does_not_recover_us_early_schedule(self):
         tz = dt.timezone(dt.timedelta(hours=8))
-        now = dt.datetime(2026, 12, 16, 9, 0, tzinfo=tz)
+        now = dt.datetime(2026, 12, 16, 13, 0, tzinfo=tz)
         failed = {
             "schedule": "0 13 * * *",
             "created_at": "2026-12-16T05:32:00+08:00",
