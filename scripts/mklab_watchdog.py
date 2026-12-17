@@ -690,6 +690,37 @@ def parse_schedule_guard_result(log_text):
     return matches[-1] == "true"
 
 
+def parse_schedule_guard_window(log_text):
+    """Read the exact window evaluated by this Run's own schedule-guard version.
+
+    The workflow policy can change between commits. Comparing a historical Run
+    against today's SCHEDULE_AUDIT_WINDOWS creates false GUARD_RESULT_CONFLICTs.
+    The guard log already records its Taipei timestamp, weekday and window.
+    """
+    pattern = (
+        r"now=(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}).*?"
+        r"dow=(\d).*?window=(\d{4})-(\d{4})"
+    )
+    matches = re.findall(pattern, log_text or "")
+    if not matches:
+        return None
+    if len(set(matches)) != 1:
+        return "conflict"
+    timestamp, weekday, start, end = matches[0]
+    try:
+        local = dt.datetime.strptime(timestamp, "%Y-%m-%d %H:%M:%S").replace(
+            tzinfo=ZoneInfo("Asia/Taipei"))
+        start_minute, end_minute = int(start), int(end)
+        if not (0 <= start_minute <= 1439 and 1 <= end_minute <= 1440
+                and start_minute < end_minute):
+            return "conflict"
+        if local.isoweekday() != int(weekday):
+            return "conflict"
+    except (TypeError, ValueError):
+        return "conflict"
+    return (local, int(weekday), start_minute, end_minute)
+
+
 def audit_schedule_run(run, log_text):
     schedule = parse_schedule_from_run_log(log_text)
     result = {"run_id": str(run.get("databaseId", "")), "created_at": run.get("createdAt"),
@@ -715,11 +746,26 @@ def audit_schedule_run(run, log_text):
     except (KeyError, TypeError, ValueError):
         result["note"] = "Run createdAt 缺失或格式無效"
         return result
-    days, start_minute, end_minute = spec
+    # Prefer the window and timestamp recorded by the exact workflow revision
+    # that executed this Run. Current constants are only a fallback for older
+    # logs that predate the structured guard reason.
+    guard_window = parse_schedule_guard_window(log_text)
+    if guard_window == "conflict":
+        result["note"] = "schedule-guard log 的時間／窗口證據互相矛盾"
+        return result
+    if guard_window is not None:
+        guard_time, guard_weekday, start_minute, end_minute = guard_window
+        days = {guard_weekday}
+        local = guard_time
+    else:
+        days, start_minute, end_minute = spec
     minute = local.hour * 60 + local.minute
     in_window = local.isoweekday() in days and start_minute <= minute < end_minute
     result["taipei_created_at"] = local.isoformat()
     result["in_allowed_window"] = in_window
+    if guard_window is not None:
+        result["guard_evaluated_at"] = local.isoformat()
+        result["guard_window"] = f"{start_minute:04d}-{end_minute:04d}"
     if in_window:
         if result["guard_allowed"] is None:
             result["note"] = "Run 位於允許窗口內，但 log 缺少 Guard 結果；無法確認 Guard 是否執行"
