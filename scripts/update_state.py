@@ -536,13 +536,19 @@ def cmd_holdings_run(args):
         if not ok:
             failures.append(name)
     all_ok = not failures and ran
-    rec["status"] = "succeeded" if all_ok else (
-        "failed" if len(failures) == len(ran) and ran and not partial_success else "partial"
-    )
+    if getattr(args, "defer_final_status", False):
+        # Per-source evidence is saved now, but task-level success is deferred
+        # until the enclosing job has passed QA Gate.
+        rec["status"] = "pending_qa"
+        rec.pop("last_success", None)
+    else:
+        rec["status"] = "succeeded" if all_ok else (
+            "failed" if len(failures) == len(ran) and ran and not partial_success else "partial"
+        )
+        if all_ok:
+            rec["last_success"] = _now().isoformat(timespec="seconds")
     rec["failed_sources"] = failures
     rec["last_attempt"] = _now().isoformat(timespec="seconds")
-    if all_ok:
-        rec["last_success"] = rec["last_attempt"]
     if not dry:
         _save_state(doc)  # dry-run 不得產生任何持久副作用（連 runner 本地狀態都不留）
     print(f"[holdings] 週期 {period}: 執行 {len(ran)} 來源，失敗 {failures or '無'} → status={rec['status']}")
@@ -550,6 +556,40 @@ def cmd_holdings_run(args):
         return 0
     # 全部來源都失敗才讓 job 紅（觸發 retry）；部分失敗＝partial，交由 21:00 補跑班補齊
     return 1 if (ran and len(failures) == len(ran) and not partial_success) else 0
+
+
+
+def cmd_holdings_finalize(args):
+    """在整組 QA 通過後，依本期來源級證據提交 ETF holdings 任務狀態。"""
+    doc, state = _load_state()
+    period = _holdings_period(_today())
+    rec = state.get("tw-etf-holdings")
+    if not isinstance(rec, dict) or rec.get("period") != period:
+        raise StateFileError(f"ETF holdings 缺少本期來源紀錄（{period}），拒絕標記成功")
+    sources = rec.get("sources") or {}
+    failed = [
+        name for name, _script in HOLDINGS_SOURCES
+        if not isinstance(sources.get(name), dict)
+        or sources[name].get("period") != period
+        or sources[name].get("status") != "succeeded"
+    ]
+    rec["failed_sources"] = failed
+    rec["last_attempt"] = _now().isoformat(timespec="seconds")
+    if failed:
+        successful = [
+            name for name, _script in HOLDINGS_SOURCES
+            if isinstance(sources.get(name), dict)
+            and sources[name].get("period") == period
+            and sources[name].get("status") == "succeeded"
+        ]
+        rec["status"] = "partial" if successful else "failed"
+        rec.pop("last_success", None)
+    else:
+        rec["status"] = "succeeded"
+        rec["last_success"] = rec["last_attempt"]
+    _save_state(doc)
+    print(f"[update-state] tw-etf-holdings: status={rec['status']} period={period} failed_sources={failed}")
+    return 0
 
 
 def cmd_check(args):
@@ -576,6 +616,9 @@ def main(argv=None):
     h = sub.add_parser("holdings-run")
     h.add_argument("--force", action="store_true", help="忽略 per-source 本期已成功，全部重抓")
     h.add_argument("--dry-run", action="store_true")
+    h.add_argument("--defer-final-status", action="store_true",
+                   help="只保存來源級結果；整組 QA 通過後再執行 holdings-finalize")
+    sub.add_parser("holdings-finalize", help="QA 通過後提交 ETF holdings 本期最終狀態")
     sub.add_parser("outcome-summary", help="輸出交易日完整性 Job Summary（markdown）")
     args = ap.parse_args(argv)
     try:
@@ -585,6 +628,8 @@ def main(argv=None):
             return cmd_record(args)
         if args.cmd == "outcome-summary":
             return cmd_outcome_summary(args)
+        if args.cmd == "holdings-finalize":
+            return cmd_holdings_finalize(args)
         return cmd_holdings_run(args)
     except StateFileError as e:
         print(f"[update-state] ERROR：{e}", file=sys.stderr)

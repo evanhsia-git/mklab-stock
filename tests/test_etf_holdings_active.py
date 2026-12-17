@@ -326,5 +326,55 @@ class TestActivePartialSuccess(unittest.TestCase):
                 self.assertEqual(active["result_schema_version"], 1)
 
 
+
+class TestHoldingsQaFinalization(unittest.TestCase):
+    def _seed(self, path, source_statuses):
+        period = "2026-12-H2"
+        doc = {"update_state": {"tw-etf-holdings": {
+            "period": period,
+            "status": "pending_qa",
+            "sources": {
+                name: {"period": period, "status": status}
+                for name, status in source_statuses.items()
+            }
+        }}}
+        path.write_text(json.dumps(doc), encoding="utf-8")
+
+    def test_deferred_run_does_not_mark_task_succeeded_before_qa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "fetch-log.json"
+            self._seed(state_path, {"cathay": "succeeded"})
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "_today", return_value="2026-12-18"), \
+                 patch.object(us_mod, "HOLDINGS_SOURCES", [("cathay", "cathay.py")]), \
+                 redirect_stdout(StringIO()):
+                args = SimpleNamespace(dry_run=False, force=False, defer_final_status=True)
+                # An empty run is valid when all sources were already collected this period.
+                self.assertEqual(us_mod.cmd_holdings_run(args), 0)
+                saved = json.loads(state_path.read_text(encoding="utf-8"))
+                rec = saved["update_state"]["tw-etf-holdings"]
+                self.assertEqual(rec["status"], "pending_qa")
+                self.assertNotIn("last_success", rec)
+                self.assertEqual(us_mod.cmd_holdings_finalize(SimpleNamespace()), 0)
+                finalized = json.loads(state_path.read_text(encoding="utf-8"))
+                self.assertEqual(finalized["update_state"]["tw-etf-holdings"]["status"], "succeeded")
+
+    def test_qa_finalization_keeps_partial_and_failed_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "fetch-log.json"
+            self._seed(state_path, {"cathay": "succeeded", "usitc": "failed"})
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "_today", return_value="2026-12-18"), \
+                 patch.object(us_mod, "HOLDINGS_SOURCES",
+                              [("cathay", "cathay.py"), ("usitc", "usitc.py")]), \
+                 redirect_stdout(StringIO()):
+                self.assertEqual(us_mod.cmd_holdings_finalize(SimpleNamespace()), 0)
+                saved = json.loads(state_path.read_text(encoding="utf-8"))
+                rec = saved["update_state"]["tw-etf-holdings"]
+                self.assertEqual(rec["status"], "partial")
+                self.assertEqual(rec["failed_sources"], ["usitc"])
+                self.assertNotIn("last_success", rec)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

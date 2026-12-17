@@ -157,22 +157,12 @@ jobs:
       group: mklab-git-push
       queue: max
       cancel-in-progress: false
-    needs: [schedule-guard, global-market]
+    needs: [schedule-guard]
     if: >-
       always() &&
       (
         (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-stock' || inputs.group == 'tw-stock-daily-only'))
         || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4'))
-      ) &&
-      (
-        needs.global-market.result == 'success'
-        || (
-          needs.global-market.result == 'skipped'
-          && (
-            (github.event_name == 'workflow_dispatch' && inputs.group != 'all')
-            || (github.event_name == 'schedule' && github.event.schedule == '30 10 * * 6,0')
-          )
-        )
       )
     runs-on: ubuntu-latest
     steps:
@@ -310,7 +300,7 @@ jobs:
           else
             echo "::notice::tw-stock-daily-only：略過 Digest/RSS 重建，保留既有官方市場摘要"
           fi
-          python scripts/update_state.py record tw-stock-daily --status succeeded
+
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |
@@ -351,15 +341,16 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-roe')
         run: |
           python skills/data/fetch_data.py weekly
-          python scripts/update_state.py record tw-stock-roe --status succeeded
+
       - name: 官方財報月更（TWSE 官方下載→匯入）
         if: contains(env.RAN_TASKS, 'tw-stock-fundamentals')
         run: |
           python skills/data/fetch_official_fundamentals.py
           python skills/data/import_official_fundamentals.py
           python skills/data/integrate_official_company.py
-          python scripts/update_state.py record tw-stock-fundamentals --status succeeded
+
       - name: QA 閘門（提交前，錯誤即中止，不推送）
+        id: qa
         if: env.RAN_TASKS != ''
         run: |
           if [[ "${{ inputs.group }}" == "tw-stock-daily-only" ]]; then
@@ -368,14 +359,20 @@ jobs:
           else
             python skills/qa-gate/qa_gate.py --gate --digest-provenance
           fi
+      - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
+        if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
+        run: |
+          for t in ${{ env.RAN_TASKS }}; do
+            if [[ "$t" == "tw-etf-holdings" ]]; then
+              python scripts/update_state.py holdings-finalize
+            else
+              python scripts/update_state.py record "$t" --status succeeded
+            fi
+          done
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 台股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/ rss.xml'
-      - name: 記錄成功狀態
-        if: steps.push.outcome == 'success' && env.RAN_TASKS != ''
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status succeeded; done
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: (failure() || cancelled()) && env.RAN_TASKS != ''
         run: |
@@ -466,16 +463,15 @@ jobs:
         run: |
           python skills/data/fetch_etf_nav.py
           python skills/data/fetch_etf_yield.py
-          python scripts/update_state.py record tw-etf-nav --status succeeded
+
       - name: 投信持股半月制（本期已成功來源跳過；只補失敗與未跑；全部失敗才擋 job）
         if: contains(env.RAN_TASKS, 'tw-etf-holdings')
         run: |
           EXTRA=""
           if [[ "${{ steps.ctx.outputs.mode }}" == "force" ]]; then EXTRA="--force"; fi
           if [[ "${{ steps.ctx.outputs.mode }}" == "dry-run" ]]; then EXTRA="--dry-run"; fi
-          python scripts/update_state.py holdings-run $EXTRA
-          HSRC=$(python -c "import json;d=json.load(open('data/fetch-log.json'));print(','.join((d.get('update_state',{}).get('tw-etf-holdings') or {}).get('failed_sources') or []))")
-          python scripts/update_state.py record tw-etf-holdings --status succeeded --failed-sources "$HSRC"
+          python scripts/update_state.py holdings-run $EXTRA --defer-final-status
+
           python skills/data/accumulate_etf_holdings_history.py
           python scripts/verify_pcf_nav.py
       - name: ETF 補充資料與分類（規模／受益人數／分類／保管費）
@@ -485,7 +481,7 @@ jobs:
           python skills/data/classify_etf.py
           python skills/data/compute_indicators.py
           python skills/data/integrate_etf_extras.py
-          python scripts/update_state.py record tw-etf-meta --status succeeded
+
       - name: ETF B 雙寫（隔離草稿→驗證→MUST_ZERO=0→原子寫入→寫後重驗；Phase A2）
         if: contains(env.RAN_TASKS, 'tw-etf-meta')
         run: python scripts/build_tw_etf_b.py --safe-write
@@ -493,18 +489,25 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-etf-qa')
         run: |
           python -c "import json,sys; sys.path.insert(0,'skills/data'); from data_rules import validate_snapshot; iss=[i for i in validate_snapshot(json.load(open('data/stocks.json',encoding='utf-8')),None,None,json.load(open('data/etf-holdings.json',encoding='utf-8')),json.load(open('data/etf-meta.json',encoding='utf-8'))) if i['code'].startswith('ETF_')]; print(f'ETF 品質規則 issues: {len(iss)}'); sys.exit(1 if any(i['level']=='ERROR' for i in iss) else 0)"
-          python scripts/update_state.py record tw-etf-qa --status succeeded
+
       - name: QA 閘門（提交前，錯誤即中止，不推送）
+        id: qa
         if: env.RAN_TASKS != ''
         run: python skills/qa-gate/qa_gate.py --gate
+      - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
+        if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
+        run: |
+          for t in ${{ env.RAN_TASKS }}; do
+            if [[ "$t" == "tw-etf-holdings" ]]; then
+              python scripts/update_state.py holdings-finalize
+            else
+              python scripts/update_state.py record "$t" --status succeeded
+            fi
+          done
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 台股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/'
-      - name: 記錄成功狀態
-        if: steps.push.outcome == 'success' && env.RAN_TASKS != ''
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status succeeded; done
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: (failure() || cancelled()) && env.RAN_TASKS != ''
         run: |
@@ -595,7 +598,7 @@ jobs:
           python skills/data/fetch_us_data.py stocks
           python skills/data/fetch_us_returns.py
           python skills/data/fetch_sec_edgar.py
-          python scripts/update_state.py record us-stock-daily --status succeeded
+
       # ── 美股一年 K 緿（Phase 8B P2）：651 檔增量更新（as_of 達最近美東完成交易日即跳過），
       #    Adj Close 分離第 7 欄；失敗不擋主流程（K 緿為歷史擴充，非當日發布必需）。
       - name: 美股一年 K 緿（增量）
@@ -624,16 +627,23 @@ jobs:
           fi
           exit $rc                     # exit 2/3 → step 失敗 → job 中止（不推送）
       - name: QA 閘門（提交前，錯誤即中止，不推送）
+        id: qa
         if: env.RAN_TASKS != ''
         run: python skills/qa-gate/qa_gate.py --gate
+      - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
+        if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
+        run: |
+          for t in ${{ env.RAN_TASKS }}; do
+            if [[ "$t" == "tw-etf-holdings" ]]; then
+              python scripts/update_state.py holdings-finalize
+            else
+              python scripts/update_state.py record "$t" --status succeeded
+            fi
+          done
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/corrections_us.jsonl'
-      - name: 記錄成功狀態
-        if: steps.push.outcome == 'success' && env.RAN_TASKS != ''
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status succeeded; done
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: (failure() || cancelled()) && env.RAN_TASKS != ''
         run: |
@@ -716,23 +726,30 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-etf-daily')
         run: |
           python skills/data/fetch_us_data.py etfs
-          python scripts/update_state.py record us-etf-daily --status succeeded
+
       - name: 指數替代 ETF 持股（DIA/QQQ/SOXX/VOO，每月 2 日起）
         if: contains(env.RAN_TASKS, 'us-etf-holdings')
         run: |
           python skills/data/fetch_index_holdings.py
-          python scripts/update_state.py record us-etf-holdings --status succeeded
+
       - name: QA 閘門（提交前，錯誤即中止，不推送）
+        id: qa
         if: env.RAN_TASKS != ''
         run: python skills/qa-gate/qa_gate.py --gate
+      - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
+        if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
+        run: |
+          for t in ${{ env.RAN_TASKS }}; do
+            if [[ "$t" == "tw-etf-holdings" ]]; then
+              python scripts/update_state.py holdings-finalize
+            else
+              python scripts/update_state.py record "$t" --status succeeded
+            fi
+          done
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 美股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/index-holdings/ data/fetch-log.json'
-      - name: 記錄成功狀態
-        if: steps.push.outcome == 'success' && env.RAN_TASKS != ''
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status succeeded; done
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: (failure() || cancelled()) && env.RAN_TASKS != ''
         run: |
@@ -817,23 +834,30 @@ jobs:
         run: |
           python skills/data/fetch_data.py indices
           python skills/data/fetch_data.py twii
-          python scripts/update_state.py record global-indices --status succeeded
+
       - name: 美股／全球／情緒歷史月檔
         if: contains(env.RAN_TASKS, 'global-history')
         run: |
           python skills/data/fetch_global_history.py
-          python scripts/update_state.py record global-history --status succeeded
+
       - name: QA 閘門（提交前，錯誤即中止，不推送）
+        id: qa
         if: env.RAN_TASKS != ''
         run: python skills/qa-gate/qa_gate.py --gate
+      - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
+        if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
+        run: |
+          for t in ${{ env.RAN_TASKS }}; do
+            if [[ "$t" == "tw-etf-holdings" ]]; then
+              python scripts/update_state.py holdings-finalize
+            else
+              python scripts/update_state.py record "$t" --status succeeded
+            fi
+          done
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 全球市場更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/ data/us-history-* data/global-history-*'
-      - name: 記錄成功狀態
-        if: steps.push.outcome == 'success' && env.RAN_TASKS != ''
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status succeeded; done
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: (failure() || cancelled()) && env.RAN_TASKS != ''
         run: |
