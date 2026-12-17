@@ -359,11 +359,15 @@ def cmd_record(args):
             rec["outcome"] = _outcome
             rec["outcome_target_date"] = _target
             rec["attempts"] = (_prev_attempts + 1 if _prev_target == _target else 1)
+            _prev_partial = (rec.get("last_attempt_result") == "partial"
+                             and _prev_target == _target)
+            _prev_consecutive = int(rec.get("consecutive_partial") or 0) if _prev_partial else 0
+            rec["consecutive_partial"] = (_prev_consecutive + 1 if _outcome == "partial" else 0)
             rec["last_attempt_at"] = now
             rec["last_attempt_result"] = _outcome
         else:
             for _k in ("outcome", "outcome_target_date", "attempts",
-                       "last_attempt_at", "last_attempt_result"):
+                       "consecutive_partial", "last_attempt_at", "last_attempt_result"):
                 rec.pop(_k, None)
         if isinstance(_markets, dict) and _markets:
             rec["markets"] = _markets
@@ -415,7 +419,14 @@ def outcome_summary_lines(doc):
                 lines.append(
                     f"- {src}：status={m.get('status')}、data_as_of={m.get('data_as_of')}、"
                     f"目標日筆數={m.get('rows_on_target')}、總筆數={m.get('rows_total')}{extra}")
+                pending_symbols = m.get("pending_symbols")
+                if isinstance(pending_symbols, list) and pending_symbols:
+                    codes = "、".join(str(x.get("sym") or "?") for x in pending_symbols
+                                      if isinstance(x, dict))
+                    lines.append(f"- 待補代碼（{src}）：{codes or '明細未提供'}")
     rec = (doc.get("update_state") or {}).get("tw-stock-daily") or {}
+    if rec.get("last_attempt_result") == "partial":
+        lines.append(f"- 連續 partial：{rec.get('consecutive_partial', rec.get('attempts', 1))} 輪")
     if rec.get("status") == "stale" and rec.get("stale_reason"):
         lines.append(f"- 待補原因：{rec['stale_reason']}")
     return lines
