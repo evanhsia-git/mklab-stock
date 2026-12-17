@@ -277,7 +277,7 @@ def build_rss():
     items = []
     for date_key, fp, d in records:
         title = f"mklab-stock 每日摘要 {d['date']}"
-        desc = digest_to_text(d).replace('\\n', ' / ')
+        desc = digest_to_text(d).replace('\n', ' / ')
         link = f"{SITE_URL}mklab-stock-digest.html?date={date_key}"
         pub_date = datetime.fromisoformat(d['generated_at'].replace('Z', '+00:00')).strftime('%a, %d %b %Y %H:%M:%S %z')
         items.append(f"""    <item>
