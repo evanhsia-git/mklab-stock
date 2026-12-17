@@ -2462,6 +2462,16 @@ class ScheduleAuditTests(unittest.TestCase):
                 f"SCHEDULE: {schedule}\n[schedule-guard] allowed={'true' if expected else 'false'}")
             self.assertEqual(item["in_allowed_window"], expected, (schedule, created_at))
 
+    def test_1915_schedule_miss_monitor_window_matches_workflow(self):
+        expected = ({1, 2, 3, 4, 5}, 19 * 60 + 15, 21 * 60)
+        self.assertEqual(g.SCHEDULE_AUDIT_WINDOWS["15 11 * * 1-5"], expected)
+        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as f:
+            workflow = f.read()
+        self.assertIn('cron: "15 11 * * 1-5"', workflow)
+        self.assertIn('09:20:00Z..$(date -u +%F)T11:14:59Z', workflow)
+        self.assertIn("台北 17:20–19:14", workflow)
+
     def test_audit_windows_match_workflow_guard_windows(self):
         workflow_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                      ".github", "workflows", "daily-update.yml")
@@ -2502,7 +2512,7 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertIn("needs.schedule-guard.outputs.allowed == 'true'", workflow,
                       "資料 Jobs 仍須受 Guard 保護，禁止錯時執行")
         retry_job = workflow.split("retry-or-report:", 1)[1]
-        self.assertIn("if: always() && needs.schedule-guard.outputs.allowed == 'true'", retry_job,
+        self.assertIn("if: always() && needs.schedule-guard.outputs.allowed == 'true' && github.event.schedule != '15 11 * * 1-5'", retry_job,
                       "Guard BLOCKED 不得進入自動重試，避免跨班次觸發資料更新")
 
     def test_late_incomplete_same_day_run_is_pending_not_missing(self):
