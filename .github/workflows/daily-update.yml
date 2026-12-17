@@ -184,7 +184,10 @@ jobs:
         run: |
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           git checkout -B main refs/remotes/origin/main
-          echo "HEAD=$(git rev-parse HEAD) | origin/main=$(git rev-parse refs/remotes/origin/main) | 一致=$(git rev-parse HEAD == refs/remotes/origin/main && echo yes || echo no)"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
+          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
+          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
       - name: 台北星期／班別／模式
         id: ctx
         run: |
@@ -400,7 +403,10 @@ jobs:
         run: |
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           git checkout -B main refs/remotes/origin/main
-          echo "HEAD=$(git rev-parse HEAD) | origin/main=$(git rev-parse refs/remotes/origin/main) | 一致=$(git rev-parse HEAD == refs/remotes/origin/main && echo yes || echo no)"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
+          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
+          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
       - name: 台北星期／班別／模式
         id: ctx
         run: |
@@ -534,7 +540,10 @@ jobs:
         run: |
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           git checkout -B main refs/remotes/origin/main
-          echo "HEAD=$(git rev-parse HEAD) | origin/main=$(git rev-parse refs/remotes/origin/main) | 一致=$(git rev-parse HEAD == refs/remotes/origin/main && echo yes || echo no)"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
+          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
+          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
       - name: 執行模式
         id: ctx
         run: |
@@ -653,7 +662,10 @@ jobs:
         run: |
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           git checkout -B main refs/remotes/origin/main
-          echo "HEAD=$(git rev-parse HEAD) | origin/main=$(git rev-parse refs/remotes/origin/main) | 一致=$(git rev-parse HEAD == refs/remotes/origin/main && echo yes || echo no)"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
+          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
+          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
       - name: 執行模式
         id: ctx
         run: |
@@ -749,7 +761,10 @@ jobs:
         run: |
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           git checkout -B main refs/remotes/origin/main
-          echo "HEAD=$(git rev-parse HEAD) | origin/main=$(git rev-parse refs/remotes/origin/main) | 一致=$(git rev-parse HEAD == refs/remotes/origin/main && echo yes || echo no)"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
+          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
+          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
       - name: 執行模式
         id: ctx
         run: |
