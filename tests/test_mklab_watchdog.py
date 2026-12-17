@@ -2675,7 +2675,7 @@ class ScheduleAuditTests(unittest.TestCase):
         now = dt.datetime(2026, 12, 17, 10, 0, tzinfo=tz)
         audited = [{
             "schedule": "30 9 * * 1-5",
-            "created_at": "2026-12-15T14:53:05+08:00",
+            "created_at": "2026-12-15T19:53:05+08:00",
             "run_id": "late-next-day",
             "classification": "OUT_OF_WINDOW_BLOCKED",
         }]
