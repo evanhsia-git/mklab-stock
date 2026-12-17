@@ -317,7 +317,7 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .digest-timeline-sub { fill: var(--muted); font-size: 9px; }
 .screener-dcf-heading { margin-top: 20px; font-size: 15px; }
 .portfolio-etf-holdings-table { width: 100%; font-size: 12px; margin-top: 6px; }
-.portfolio-score-bar-fill { display: block; width: var(--score-bar-width); background: var(--score-bar-color); }
+.portfolio-score-bar-fill { --score-bar-width: 0%; --score-bar-color: var(--accent); display: block; width: var(--score-bar-width); background: var(--score-bar-color); }
 .portfolio-score-rating { float: right; color: var(--score-rating-color); }
 .payout-danger, .payout-warning, .payout-ok { font-weight: 700; }
 .payout-danger { color: var(--up); }
