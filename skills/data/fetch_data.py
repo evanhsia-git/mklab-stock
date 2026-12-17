@@ -31,6 +31,7 @@ import time
 import datetime as dt
 import urllib.request
 import urllib.error
+import tempfile
 # 站內資料範圍的唯一來源（同目錄）。自帶 os/sys 並動態加路徑，這樣不論是
 # `python3 skills/data/xxx.py` 直跑、由其他程式 import、或從別的 cwd 執行，都找得到。
 import os as _os, sys as _sys
@@ -41,6 +42,30 @@ import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一�
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(os.path.join(OUT, "history"), exist_ok=True)
+
+
+def _atomic_write_json(path, payload, *, indent=None, separators=None):
+    """以同目錄唯一暫存檔原子替換 JSON，並拒絕任何未清理的 NaN/Infinity。"""
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    sanitizer = globals().get("_sanitize_nan")
+    safe_payload = sanitizer(payload) if callable(sanitizer) else payload
+    encoded = json.dumps(safe_payload, ensure_ascii=False, allow_nan=False,
+                         indent=indent, separators=separators)
+    fd, tmp_path = tempfile.mkstemp(prefix=f".{os.path.basename(path)}.",
+                                    suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as f:
+            f.write(encoded)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
 
 # ===== 結構化 Log 系統（供 GitHub Actions 留存 + 使用者確認抓取成功）=====
 class RunLogger:
@@ -113,18 +138,10 @@ class RunLogger:
                 return False
             self.stats["update_state"] = _prev["update_state"]
 
-        # 同目錄暫存＋replace：避免程序中斷留下截斷 JSON。
-        tmp_path = out_path + ".tmp"
+        # 唯一暫存檔＋fsync＋replace；序列化/寫入失敗時原檔保持不變。
         try:
-            with open(tmp_path, "w", encoding="utf-8") as f:
-                json.dump(self.stats, f, ensure_ascii=False, indent=2)
-            os.replace(tmp_path, out_path)
-        except OSError as e:
-            try:
-                if os.path.exists(tmp_path):
-                    os.remove(tmp_path)
-            except OSError:
-                pass
+            _atomic_write_json(out_path, self.stats, indent=2)
+        except (OSError, TypeError, ValueError) as e:
             LOG.warn(f"fetch-log.json 原子寫入失敗，原檔保留：{e}")
             return False
         return True
@@ -1388,10 +1405,9 @@ def run_daily():
         if _prev_asof and _prev_asof > str(trade_date)[:10]:
             LOG.warn(f"既有 stocks.json 日期 {_prev_asof} 比本次資料 {trade_date} 新，不以舊資料覆蓋")
         else:
-            with open(os.path.join(OUT, "stocks.json"), "w", encoding="utf-8") as f:
-                json.dump({"meta": _sanitize_nan(meta),
-                           "stocks": _strip_row_nulls(_sanitize_nan(stocks))}, f,
-                          ensure_ascii=False, separators=(",", ":"))
+            _atomic_write_json(os.path.join(OUT, "stocks.json"),
+                               {"meta": meta, "stocks": _strip_row_nulls(stocks)},
+                               separators=(",", ":"))
 
     if not data_rules.run_if_pre_write_passed(_precheck, _write_stocks_snapshot):
         LOG.stats["details"]["snapshot_blocked_categories"] = _comp.get("blocked", [])
@@ -1426,18 +1442,15 @@ def run_daily():
                     _old_rows.sort(key=lambda x: str(x.get("stock_id") or ""))
                     _old_hist["stocks"] = _old_rows
                     _old_hist["count"] = len(_old_rows)
-                    _tmp_hist = hpath + ".tmp"
-                    with open(_tmp_hist, "w", encoding="utf-8") as _f:
-                        json.dump(_sanitize_nan(_old_hist), _f, ensure_ascii=False, separators=(",", ":"))
-                    os.replace(_tmp_hist, hpath)
+                    _atomic_write_json(hpath, _old_hist, separators=(",", ":"))
                     LOG.info(f"{trade_date} 歷史快照僅補入六檔 allowlist 缺列 {len(_add_rows)} 筆；既有列未覆蓋")
                 else:
                     LOG.warn(f"{trade_date} 歷史快照已存在，沒有可新增的 allowlist 官方行情列")
             else:
-                with open(hpath, "w", encoding="utf-8") as f:
-                    json.dump(_sanitize_nan({"trade_date": trade_date, "schema_version": SCHEMA_VERSION,
-                               "count": len(hist), "stocks": hist}), f,
-                              ensure_ascii=False, separators=(",", ":"))
+                _atomic_write_json(hpath,
+                                   {"trade_date": trade_date, "schema_version": SCHEMA_VERSION,
+                                    "count": len(hist), "stocks": hist},
+                                   separators=(",", ":"))
 
         if not data_rules.run_if_pre_write_passed(_precheck, _write_history_snapshot):
             _record_outcome(stocks, blocked=True)
@@ -1448,9 +1461,8 @@ def run_daily():
     ind_path = os.path.join(OUT, "industry.json")
     if not os.path.exists(ind_path):
         ind_out = [{"nm": nm, "chg": 0.0, "cnt": 0, "top": 0.0} for nm in codes.values()]
-        with open(ind_path, "w", encoding="utf-8") as f:
-            json.dump({"meta": {**meta, "count": len(ind_out)},
-                       "industry": ind_out}, f, ensure_ascii=False, separators=(",", ":"))
+        _atomic_write_json(ind_path, {"meta": {**meta, "count": len(ind_out)},
+                                      "industry": ind_out}, separators=(",", ":"))
 
     LOG.stats["details"]["schema_version"] = SCHEMA_VERSION
 
@@ -1501,8 +1513,9 @@ def run_weekly():
         LOG.warn("Industry map empty; skipping industry classification update")
     data["meta"]["roe_source"] = "yfinance (免 key, 每週六更新, 備用)"
     recompute_meta(data)  # 寫入前重算 meta，避免 sources / count 與陣列不一致
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump({"meta": _sanitize_nan(data.get("meta") or {}), "stocks": _strip_row_nulls(_sanitize_nan(data.get("stocks") or []))}, f, ensure_ascii=False, separators=(",", ":"))
+    _atomic_write_json(p, {"meta": data.get("meta") or {},
+                           "stocks": _strip_row_nulls(data.get("stocks") or [])},
+                       separators=(",", ":"))
     LOG.stats["written"] = len(roe_map)
     LOG.stats["details"]["roe_updated"] = len(roe_map)
     LOG.info(f"ROE/ROA 補齊 {len(roe_map)} 檔（備用來源）")
@@ -2047,8 +2060,9 @@ def run_indices():
         "macro_count": len(macro),
         "note": "收盤/漲跌% 每日更新；as_of 為該標的最後交易日（跨時區可能非同日）。巨集指標含 VIX、匯率、大宗商品、加密貨幣。TWSE 類股指數 stale=True 表示沿用舊值未更新。",
     }
-    with open(os.path.join(OUT, "indices.json"), "w", encoding="utf-8") as f:
-        json.dump(_sanitize_nan({"meta": meta, "indices": indices, "etfs": etfs, "macro": macro}), f, ensure_ascii=False, indent=2)
+    _atomic_write_json(os.path.join(OUT, "indices.json"),
+                       {"meta": meta, "indices": indices, "etfs": etfs, "macro": macro},
+                       indent=2)
 
     # 歷史快照（2026-12-02 Ivan 指示：要有記錄數據的功能，可比對歷史）——
     # 每日一份 data/indices-history/<date>.json（indices+etfs+macro 全量），
@@ -2060,9 +2074,9 @@ def run_indices():
         if os.path.exists(_ih_path):
             LOG.info(f"indices 歷史快照 {_ih_path} 已存在，不覆蓋")
         else:
-            with open(_ih_path, "w", encoding="utf-8") as f:
-                json.dump(_sanitize_nan({"meta": meta, "indices": indices, "etfs": etfs, "macro": macro}),
-                          f, ensure_ascii=False, indent=2)
+            _atomic_write_json(_ih_path,
+                               {"meta": meta, "indices": indices, "etfs": etfs, "macro": macro},
+                               indent=2)
             LOG.info(f"indices 歷史快照寫入 {_ih_path}")
     except OSError as e:
         LOG.warn(f"indices 歷史快照寫入失敗（不影響主檔）：{e}")
