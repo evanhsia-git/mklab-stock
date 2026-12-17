@@ -370,6 +370,28 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     fallback = ("已使用" if det.get("twse_stale_vs_tpex") else
                 "未使用" if "twse_stale_vs_tpex" in det else "未記錄（fetch-log 無此欄位）")
 
+    tw_daily_state = update_state.get("tw-stock-daily")
+    tw_daily_state = tw_daily_state if isinstance(tw_daily_state, dict) else {}
+    partial_lines = []
+    if flog.get("outcome") == "partial":
+        partial_lines.append(
+            f"台股行情：PARTIAL／目標日 {flog.get('target_trade_date', 'UNKNOWN')}／"
+            f"連續 {tw_daily_state.get('consecutive_partial', tw_daily_state.get('attempts', 1))} 輪")
+        markets = flog.get("markets") if isinstance(flog.get("markets"), dict) else {}
+        for market in ("TWSE", "TPEX"):
+            detail = markets.get(market) if isinstance(markets.get(market), dict) else {}
+            symbols = detail.get("pending_symbols")
+            if isinstance(symbols, list) and symbols:
+                codes = "、".join(str(x.get("sym") or "?") for x in symbols
+                                  if isinstance(x, dict))
+                partial_lines.append(
+                    f"待補代碼 {market}（{len(symbols)}）：{codes or '明細未提供'}")
+            elif detail.get("pending_rows"):
+                partial_lines.append(
+                    f"待補代碼 {market}：明細未提供（待補 {detail.get('pending_rows')} 檔）")
+    elif flog.get("outcome") == "complete" and tw_daily_state.get("last_attempt_result") == "complete":
+        partial_lines.append("台股行情：已恢復 complete（前次 partial 缺口已結束）")
+
     lines = [
         "【MKLAB-STOCK 每日系統健康報告】",
         "",
@@ -394,6 +416,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         f"歷史行情：{history_line}",
         "",
         "【資料品質】",
+        *partial_lines,
         f"資料筆數：{smeta.get('count', '未取得')}",
         f"更新成功筆數：{written if written is not None else '未提供（fetch-log 無此欄位）'}",
         f"更新失敗：{str(err)[:80] if err else '無錯誤紀錄'}",
