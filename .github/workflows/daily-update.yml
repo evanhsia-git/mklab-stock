@@ -61,7 +61,8 @@ permissions:
 
 # Workflow 層併發保護（審核規範七：未完成排隊/重試/一致性測試前，不得解除既有保護）
 concurrency:
-  group: data-update
+  # 漏跑監控是唯讀 API 查詢，使用獨立鎖，避免被長時間資料更新排隊阻塞；資料班仍共用 data-update。
+  group: ${{ github.event_name == 'schedule' && github.event.schedule == '15 10 * * 1-5' && 'schedule-miss-audit' || 'data-update' }}
   cancel-in-progress: false
 
 jobs:
