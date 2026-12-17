@@ -146,6 +146,11 @@ def _test_fetch_data_atomic_json_write():
 
 _test_fetch_data_atomic_json_write()
 
+_fd_source = _rtext("skills/data/fetch_data.py")
+check("P2 fetch_data JSON 輸出統一經 atomic writer（不留直接 json.dump 覆寫路徑）",
+      "json.dump(" not in _fd_source and _fd_source.count("_atomic_write_json(") >= 8,
+      f"direct_json_dump={'json.dump(' in _fd_source} atomic_calls={_fd_source.count('_atomic_write_json(')}")
+
 # P0-1 ETF 分類
 types = collections.Counter(s.get('security_type') for s in S)
 check("P0-1 每檔都有 security_type", all(s.get('security_type') for s in S), str(dict(types)))
