@@ -2381,6 +2381,16 @@ class HolidayCalendarTests(unittest.TestCase):
 
 
 class ScheduleAuditTests(unittest.TestCase):
+    def test_us_early_schedule_guard_and_audit_window_match_delayed_delivery(self):
+        # GitHub 將 06:30 cron 延遲至 10:43 才建立 Run；仍可在中午前補跑，
+        # 但實際資料工作必須繼續通過各市場 due-gate。
+        expected = ({2, 3, 4, 5, 6}, 6 * 60 + 30, 12 * 60)
+        self.assertEqual(g.SCHEDULE_AUDIT_WINDOWS["30 22 * * 1-5"], expected)
+        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as f:
+            workflow = f.read()
+        self.assertIn('"30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 12 * 60)', workflow)
+
     def test_parse_guard_schedule_and_result(self):
         log = "env:\n  SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=false reason=out of window"
         self.assertEqual(g.parse_schedule_from_run_log(log), "30 9 * * 1-5")
@@ -2432,8 +2442,8 @@ class ScheduleAuditTests(unittest.TestCase):
         cases = [
             ("30 22 * * 1-5", "2026-12-15T06:29:00+08:00", False),
             ("30 22 * * 1-5", "2026-12-15T06:30:00+08:00", True),
-            ("30 22 * * 1-5", "2026-12-15T07:59:00+08:00", True),
-            ("30 22 * * 1-5", "2026-12-15T08:00:00+08:00", False),
+            ("30 22 * * 1-5", "2026-12-15T11:59:00+08:00", True),
+            ("30 22 * * 1-5", "2026-12-15T12:00:00+08:00", False),
             ("30 9 * * 1-5", "2026-12-15T17:29:00+08:00", False),
             ("30 9 * * 1-5", "2026-12-15T17:30:00+08:00", True),
             ("30 9 * * 1-5", "2026-12-15T18:59:00+08:00", True),
@@ -2672,7 +2682,7 @@ class ScheduleAuditTests(unittest.TestCase):
 
     def test_delayed_2100_cron_successfully_recovers_us_early_schedule(self):
         tz = dt.timezone(dt.timedelta(hours=8))
-        now = dt.datetime(2026, 12, 16, 9, 0, tzinfo=tz)
+        now = dt.datetime(2026, 12, 16, 13, 0, tzinfo=tz)
         recovery = {
             "schedule": "0 13 * * *",
             "created_at": "2026-12-16T05:32:00+08:00",
@@ -2692,7 +2702,7 @@ class ScheduleAuditTests(unittest.TestCase):
 
     def test_delayed_2100_cron_blocked_does_not_recover_us_early_schedule(self):
         tz = dt.timezone(dt.timedelta(hours=8))
-        now = dt.datetime(2026, 12, 16, 9, 0, tzinfo=tz)
+        now = dt.datetime(2026, 12, 16, 13, 0, tzinfo=tz)
         blocked = {
             "schedule": "0 13 * * *",
             "created_at": "2026-12-16T05:32:00+08:00",
@@ -2708,7 +2718,7 @@ class ScheduleAuditTests(unittest.TestCase):
 
     def test_delayed_2100_cron_failed_workflow_does_not_recover_us_early_schedule(self):
         tz = dt.timezone(dt.timedelta(hours=8))
-        now = dt.datetime(2026, 12, 16, 9, 0, tzinfo=tz)
+        now = dt.datetime(2026, 12, 16, 13, 0, tzinfo=tz)
         failed = {
             "schedule": "0 13 * * *",
             "created_at": "2026-12-16T05:32:00+08:00",
