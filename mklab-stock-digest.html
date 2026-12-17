@@ -509,10 +509,22 @@
     renderAnnualFromSeries();
     try {
       const idx = await MKLAB.data.json('digest/index');
-      const dates = (idx && idx.dates) || [];
+      // 只接受正式 YYYYMMDD 日期；讀取索引內全部候選，再挑出最近 30 筆有效摘要。
+      // 不讓 backfill/dryrun 或損壞 JSON 佔用前 5 筆名額。
+      const dates = ((idx && Array.isArray(idx.dates)) ? idx.dates : [])
+        .filter(d => /^\d{8}$/.test(String(d || '')));
       if (!dates.length) { document.getElementById('digestEmpty').style.display = 'block'; return; }
-      const digests = await Promise.all(dates.slice(0, 5).map(d => MKLAB.data.json('digest/' + d).catch(() => null)));
-      document.getElementById('digestList').innerHTML = digests.filter(Boolean).map(digestCard).join('');
+      const loaded = await Promise.all(dates.map(d =>
+        MKLAB.data.json('digest/' + d).then(data => ({ requestedDate: d, data })).catch(() => null)
+      ));
+      const digests = loaded
+        .filter(x => x && x.data && /^\d{4}-\d{2}-\d{2}$/.test(String(x.data.date || ''))
+          && x.data.date.replace(/-/g, '') === x.requestedDate
+          && typeof x.data.generated_at === 'string')
+        .slice(0, 30)
+        .map(x => x.data);
+      document.getElementById('digestList').innerHTML = digests.map(digestCard).join('');
+      if (!digests.length) document.getElementById('digestEmpty').style.display = 'block';
       await MKLAB.loadFreshness();
     } catch (e) {
       console.warn('[digest] load failed:', e);

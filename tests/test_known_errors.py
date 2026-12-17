@@ -735,6 +735,41 @@ with tempfile.TemporaryDirectory() as _prov_tmp:
           and _prov.get("taiex_source") == "TWSE MI_INDEX"
           and _prov.get("taiex_finalized") is True, str(_prov))
 import unittest.mock as _mock_digest
+
+# Digest 索引/RSS：只收正式 YYYYMMDD 檔、檔名日期需與內容一致；backfill/dryrun 不得佔位。
+with tempfile.TemporaryDirectory() as _digest_index_tmp:
+    _digest_dir = os.path.join(_digest_index_tmp, "digest")
+    os.makedirs(_digest_dir)
+    _rss_path = os.path.join(_digest_index_tmp, "rss.xml")
+    _digest_rows = {
+        "20261211": {"date": "2026-12-11", "generated_at": "2026-12-12T02:00:00+00:00"},
+        "20261210": {"date": "2026-12-10", "generated_at": "2026-12-11T02:00:00+00:00"},
+        "backfill-2026-12-04": {"date": "2026-12-04", "generated_at": "2026-12-05T02:00:00+00:00"},
+        "backfill-dryrun-2026-11-20": {"date": "2026-11-20", "generated_at": "2026-11-21T02:00:00+00:00"},
+        "20261209": {"date": "2026-12-08", "generated_at": "2026-12-09T02:00:00+00:00"},
+        "20261399": {"date": "2026-13-99", "generated_at": "2026-13-99T02:00:00+00:00"},
+    }
+    for _name, _row in _digest_rows.items():
+        with open(os.path.join(_digest_dir, _name + ".json"), "w", encoding="utf-8") as _f:
+            json.dump(_row, _f)
+    with _mock_digest.patch.object(_bd, "DIGEST_DIR", _digest_dir), _mock_digest.patch.object(_bd, "RSS_PATH", _rss_path):
+        _bd.build_index()
+        _bd.build_rss()
+    with open(os.path.join(_digest_dir, "index.json"), encoding="utf-8") as _f:
+        _digest_index_dates = json.load(_f)["dates"]
+    with open(_rss_path, encoding="utf-8") as _f:
+        _digest_rss_text = _f.read()
+    check("Digest 索引只列有效正式日期且新到舊排序",
+          _digest_index_dates == ["20261211", "20261210"], str(_digest_index_dates))
+    check("Digest RSS 排除 backfill/dryrun 與檔名日期不符資料",
+          _digest_rss_text.count("<item>") == 2
+          and "backfill" not in _digest_rss_text
+          and "2026-12-08" not in _digest_rss_text,
+          f"items={_digest_rss_text.count('<item>')}")
+    check("Digest 索引重建保留 backfill 與舊檔（不做資料刪除）",
+          all(os.path.exists(os.path.join(_digest_dir, _name + ".json"))
+              for _name in _digest_rows), "歷史/暫存來源檔應保留")
+
 with tempfile.TemporaryDirectory() as _digest_tmp:
     with _mock_digest.patch.object(_bd, "DIGEST_DIR", _digest_tmp):
         _prior_market = dict(_taiex_official, name="加權股價指數 (TAIEX)")
