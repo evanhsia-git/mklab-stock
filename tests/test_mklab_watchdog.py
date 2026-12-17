@@ -2442,8 +2442,8 @@ class ScheduleAuditTests(unittest.TestCase):
         cases = [
             ("30 22 * * 1-5", "2026-12-15T06:29:00+08:00", False),
             ("30 22 * * 1-5", "2026-12-15T06:30:00+08:00", True),
-            ("30 22 * * 1-5", "2026-12-15T07:59:00+08:00", True),
-            ("30 22 * * 1-5", "2026-12-15T08:00:00+08:00", False),
+            ("30 22 * * 1-5", "2026-12-15T11:59:00+08:00", True),
+            ("30 22 * * 1-5", "2026-12-15T12:00:00+08:00", False),
             ("30 9 * * 1-5", "2026-12-15T17:29:00+08:00", False),
             ("30 9 * * 1-5", "2026-12-15T17:30:00+08:00", True),
             ("30 9 * * 1-5", "2026-12-15T18:59:00+08:00", True),
@@ -2682,7 +2682,7 @@ class ScheduleAuditTests(unittest.TestCase):
 
     def test_delayed_2100_cron_successfully_recovers_us_early_schedule(self):
         tz = dt.timezone(dt.timedelta(hours=8))
-        now = dt.datetime(2026, 12, 16, 9, 0, tzinfo=tz)
+        now = dt.datetime(2026, 12, 16, 13, 0, tzinfo=tz)
         recovery = {
             "schedule": "0 13 * * *",
             "created_at": "2026-12-16T05:32:00+08:00",
