@@ -790,7 +790,7 @@ def audit_schedule_run(run, log_text):
     return result
 
 
-def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookback_days=3):
+def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookback_days=3, audit_start_at=None):
     """Compare expected Taipei schedule occurrences with observed GitHub Runs.
 
     Only occurrences whose existing schedule-guard window has elapsed can be
@@ -812,7 +812,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             end_at = dt.datetime.combine(day, dt.time(), tzinfo=tz) + dt.timedelta(minutes=end_minute)
             # Pre-rollout Runs are intentionally classified as legacy; exclude
             # their expected slots rather than reporting false MISSING incidents.
-            if start_at < SCHEDULE_AUDIT_START_AT:
+            if audit_start_at is not None and start_at < audit_start_at:
                 continue
             occurrences.append((start_at, end_at, schedule))
     occurrences.sort(key=lambda x: x[0])
@@ -1075,7 +1075,9 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
             out["coverage_complete"] = False
 
     audit_now = now or dt.datetime.now(ZoneInfo("Asia/Taipei"))
-    out["expected_schedules"] = evaluate_expected_schedules(audit_now, out["runs"], incomplete_runs, expected_lookback_days)
+    out["expected_schedules"] = evaluate_expected_schedules(
+        audit_now, out["runs"], incomplete_runs, expected_lookback_days,
+        audit_start_at=SCHEDULE_AUDIT_START_AT)
     incidents = [x for x in out["expected_schedules"]
                  if x["classification"] in ("MISSING", "OUT_OF_WINDOW", "MONITORING_FAILURE")]
     out["schedule_incidents"] = incidents
