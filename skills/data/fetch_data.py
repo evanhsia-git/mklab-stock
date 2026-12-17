@@ -55,7 +55,7 @@ def _atomic_write_json(path, payload, *, indent=None, separators=None):
     fd, tmp_path = tempfile.mkstemp(prefix=f".{os.path.basename(path)}.",
                                     suffix=".tmp", dir=directory)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as f:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(encoded)
             f.flush()
             os.fsync(f.fileno())
