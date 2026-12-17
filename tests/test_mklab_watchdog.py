@@ -2670,6 +2670,38 @@ class ScheduleAuditTests(unittest.TestCase):
                       and x["expected_at"].startswith("2026-12-15"))
         self.assertEqual(target["classification"], "OUT_OF_WINDOW")
 
+    def test_expected_schedule_does_not_claim_next_day_run(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        now = dt.datetime(2026, 12, 17, 10, 0, tzinfo=tz)
+        audited = [{
+            "schedule": "30 9 * * 1-5",
+            "created_at": "2026-12-15T14:53:05+08:00",
+            "run_id": "late-next-day",
+            "classification": "OUT_OF_WINDOW_BLOCKED",
+        }]
+        rows = g.evaluate_expected_schedules(now, audited, lookback_days=3)
+        dec14 = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                     and x["expected_at"].startswith("2026-12-14"))
+        dec15 = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                     and x["expected_at"].startswith("2026-12-15"))
+        self.assertEqual(dec14["classification"], "MISSING")
+        self.assertEqual(dec15["classification"], "OUT_OF_WINDOW")
+        self.assertEqual(dec15["run_id"], "late-next-day")
+
+    def test_expected_schedule_does_not_claim_run_before_next_occurrence(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        now = dt.datetime(2026, 12, 17, 10, 0, tzinfo=tz)
+        audited = [{
+            "schedule": "30 9 * * 1-5",
+            "created_at": "2026-12-15T14:53:05+08:00",
+            "run_id": "early",
+            "classification": "OUT_OF_WINDOW_BLOCKED",
+        }]
+        rows = g.evaluate_expected_schedules(now, audited, lookback_days=3)
+        dec16 = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                     and x["expected_at"].startswith("2026-12-16"))
+        self.assertEqual(dec16["classification"], "MISSING")
+
     def test_incomplete_run_is_pending_not_missing(self):
         now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
         incomplete = [{"databaseId": 14, "createdAt": "2026-12-15T17:40:00+08:00",
