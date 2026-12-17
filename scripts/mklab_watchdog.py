@@ -775,6 +775,19 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
 
     output = []
     for start_at, end_at, schedule in occurrences:
+        # 未完成的同日 Run 優先列出，無論目前是否已超過 Guard 截止時間；
+        # 這樣 PENDING 一定保留 run_id，不會被前面的窗口判斷遮蔽。
+        pending = []
+        for run in incomplete_runs:
+            created = local_created(run)
+            if created and created.date() == start_at.date() and created >= start_at:
+                pending.append(run)
+        if pending:
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "run_id": str(pending[0].get("databaseId") or ""),
+                           "classification": "PENDING",
+                           "note": "觀察到未完成的 schedule Run；完成前不判定漏班"})
+            continue
         if local_now < end_at:
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
                            "classification": "PENDING", "note": "尚未超過 schedule-guard 允許窗口"})
@@ -841,20 +854,8 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
                            "note": "隔日 05:30–08:00 的 21:00 cron 已由 Guard 放行並成功完成，覆蓋美股早班 recovery"})
             continue
 
-        pending = []
-        for run in incomplete_runs:
-            created = local_created(run)
-            # 延遲建立但仍執行中的同日 Run 也必須列為 PENDING；不能因超過 Guard 窗口而誤報 MISSING.
-            if created and created.date() == start_at.date() and created >= start_at:
-                pending.append(run)
-        if pending:
-            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
-                           "run_id": str(pending[0].get("databaseId") or ""),
-                           "classification": "PENDING",
-                           "note": "觀察到未完成的 schedule Run；完成前不判定漏班"})
-        else:
-            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
-                           "classification": "MISSING", "note": "超過允許窗口仍無對應 schedule Run"})
+        output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                       "classification": "MISSING", "note": "超過允許窗口仍無對應 schedule Run"})
     return output
 
 
