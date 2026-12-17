@@ -666,6 +666,9 @@ SCHEDULE_AUDIT_WINDOWS = {
     "0 13 * * *": ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60 + 15),
     "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),
 }
+# PR #165 merged at 2026-12-16 14:55:13 Asia/Taipei.
+# Do not retrospectively audit expected slots from before Guard rollout.
+SCHEDULE_AUDIT_START_AT = dt.datetime.fromisoformat("2026-12-16T14:55:13+08:00")
 
 
 def parse_schedule_from_run_log(log_text):
@@ -807,6 +810,10 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
                 continue
             start_at = dt.datetime.combine(day, dt.time(), tzinfo=tz) + dt.timedelta(minutes=start_minute)
             end_at = dt.datetime.combine(day, dt.time(), tzinfo=tz) + dt.timedelta(minutes=end_minute)
+            # Pre-rollout Runs are intentionally classified as legacy; exclude
+            # their expected slots rather than reporting false MISSING incidents.
+            if start_at < SCHEDULE_AUDIT_START_AT:
+                continue
             occurrences.append((start_at, end_at, schedule))
     occurrences.sort(key=lambda x: x[0])
 
