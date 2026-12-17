@@ -1102,7 +1102,7 @@ check("持股驗證：權重加總異常會被擋下（真實邏輯）", _bad_ok
 
 # 排程：資料 job 併發排隊；每週 ROE 只補非官方的一般股票
 wf2=_rtext('.github/workflows/daily-update.yml')
-check("排程併發控制（避免同時 push 互相拒絕）", "concurrency:" in wf2 and "group: data-update" in wf2)
+check("排程併發控制（資料工作維持 data-update 群組，監控獨立隔離）", "concurrency:" in wf2 and "data-update" in wf2 and "schedule-miss-audit" in wf2)
 fd2=_rtext('skills/data/fetch_data.py')
 check("每週 ROE 補值排除官方財報與 ETF", 'fund_src") != "TWSE_OFFICIAL"' in fd2)
 _pr=_jload('data/index-proxy.json')
