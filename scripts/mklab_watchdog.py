@@ -796,7 +796,7 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             return 5 * 60 + 30 <= minute < 8 * 60
 
         recovery = None
-        if schedule == "30 22 * * 1-5":
+        if schedule in {"0 13 * * *", "30 22 * * 1-5"}:
             recovery = next((item for item in audited_runs
                              if is_accepted_us_early_recovery(item)), None)
         matches = []
@@ -825,6 +825,13 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
                            "run_id": item.get("run_id"), "created_at": item.get("created_at"),
                            "classification": classification, "note": note})
+            continue
+
+        if recovery and schedule == "0 13 * * *":
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "run_id": recovery.get("run_id"), "created_at": recovery.get("created_at"),
+                           "classification": "RECOVERY_EXECUTED",
+                           "note": "21:00 cron 延遲至隔日美股早班窗口；Guard 放行且 workflow success"})
             continue
 
         if recovery:
