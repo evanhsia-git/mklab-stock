@@ -849,7 +849,8 @@ jobs:
     if: >-
       github.event_name == 'schedule' &&
       github.event.schedule == '15 10 * * 1-5' &&
-      needs.schedule-guard.outputs.allowed == 'true'
+      needs.schedule-guard.outputs.allowed == 'true' ||
+      (github.event_name == 'workflow_dispatch' && false)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
