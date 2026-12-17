@@ -368,6 +368,11 @@ def run():
     check("P2 outcome：目標日日期已更新但價格為 null 仍是 pending，不可誤判 complete",
           _invalid_outcome == "partial"
           and _invalid_markets["TWSE"]["pending_rows"] == 1)
+    check("P2 outcome：pending 必須保留逐檔代碼與缺漏原因",
+          _invalid_outcome == "partial"
+          and _invalid_markets["TWSE"]["pending_symbols"] == [{
+              "sym": "2330", "name": "台積電", "price_asof": _target,
+              "reason": "missing_close"}])
     _failed_outcome, _failed_markets = _trade_day_outcome(
         _outcome_rows, _target, failed=True, failed_market="TWSE",
         unattempted=("TPEX",))
