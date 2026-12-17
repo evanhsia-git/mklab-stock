@@ -253,8 +253,8 @@ jobs_if = [x for x in re.findall(r"if: (.*)", wf)
 check("P1-2 手動執行條件涵蓋 workflow_dispatch",
       all("workflow_dispatch" in x for x in jobs_if),
       f"{len(jobs_if)} 個非 always() 的 schedule 條件 job")
-audit_section = wf.split("  schedule-miss-audit:", 1)[1].split("\\n  retry-or-report:", 1)[0] if "  schedule-miss-audit:" in wf and "\\n  retry-or-report:" in wf else ""
-audit_condition = audit_section.split("    if: >-\\n", 1)[1].split("\\n    runs-on:", 1)[0] if "    if: >-\\n" in audit_section and "\\n    runs-on:" in audit_section else ""
+audit_section = wf.split("  schedule-miss-audit:", 1)[1].split(chr(10) + "  retry-or-report:", 1)[0] if "  schedule-miss-audit:" in wf and chr(10) + "  retry-or-report:" in wf else ""
+audit_condition = audit_section.split("    if: >-" + chr(10), 1)[1].split(chr(10) + "    runs-on:", 1)[0] if "    if: >-" + chr(10) in audit_section and chr(10) + "    runs-on:" in audit_section else ""
 check("P1-2 schedule-miss-audit 僅限 19:15 schedule 且通過 guard",
       "github.event_name == 'schedule'" in audit_condition
       and "github.event.schedule == '15 11 * * 1-5'" in audit_condition
