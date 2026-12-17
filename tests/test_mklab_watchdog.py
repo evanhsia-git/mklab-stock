@@ -2381,6 +2381,16 @@ class HolidayCalendarTests(unittest.TestCase):
 
 
 class ScheduleAuditTests(unittest.TestCase):
+    def test_us_early_schedule_guard_and_audit_window_match_delayed_delivery(self):
+        # GitHub 將 06:30 cron 延遲至 10:43 才建立 Run；仍可在中午前補跑，
+        # 但實際資料工作必須繼續通過各市場 due-gate。
+        expected = ({2, 3, 4, 5, 6}, 6 * 60 + 30, 12 * 60)
+        self.assertEqual(g.SCHEDULE_AUDIT_WINDOWS["30 22 * * 1-5"], expected)
+        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as f:
+            workflow = f.read()
+        self.assertIn('"30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 12 * 60)', workflow)
+
     def test_parse_guard_schedule_and_result(self):
         log = "env:\n  SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=false reason=out of window"
         self.assertEqual(g.parse_schedule_from_run_log(log), "30 9 * * 1-5")
