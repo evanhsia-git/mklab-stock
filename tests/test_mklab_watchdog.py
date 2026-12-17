@@ -2649,7 +2649,8 @@ class ScheduleAuditTests(unittest.TestCase):
     def test_expected_schedule_audit_excludes_slots_before_guard_rollout(self):
         tz = dt.timezone(dt.timedelta(hours=8))
         now = dt.datetime(2026, 12, 17, 23, 30, tzinfo=tz)
-        rows = g.evaluate_expected_schedules(now, [], lookback_days=3)
+        rows = g.evaluate_expected_schedules(now, [], lookback_days=3,
+                                            audit_start_at=g.SCHEDULE_AUDIT_START_AT)
         slots = {(x["schedule"], x["expected_at"][:10]) for x in rows}
         self.assertNotIn(("30 22 * * 1-5", "2026-12-16"), slots)
         self.assertNotIn(("30 9 * * 1-5", "2026-12-15"), slots)
