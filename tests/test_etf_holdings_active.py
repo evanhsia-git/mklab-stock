@@ -411,10 +411,13 @@ class TestCathayHTTPDiagnostics(unittest.TestCase):
             original = '{"meta":{},"holdings":{"00878":{"src":"CATHAY","asof":"2026-12-17"}}}'
             holdings_path.write_text(original, encoding="utf-8")
             response = SimpleNamespace(status_code=403, content=b"")
-            with patch.object(self.cathay, "HOLDINGS_PATH", holdings_path), \\
-                 patch.object(self.cathay.requests, "get", return_value=response, create=True), \\
-                 patch.object(sys, "argv", ["fetch_etf_holdings_cathay.py"]), \\
-                 redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            with (
+                patch.object(self.cathay, "HOLDINGS_PATH", holdings_path),
+                patch.object(self.cathay.requests, "get", return_value=response, create=True),
+                patch.object(sys, "argv", ["fetch_etf_holdings_cathay.py"]),
+                redirect_stdout(StringIO()),
+                redirect_stderr(StringIO()),
+            ):
                 self.assertEqual(self.cathay.main(), 1)
             self.assertEqual(holdings_path.read_text(encoding="utf-8"), original)
 
