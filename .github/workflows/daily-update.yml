@@ -99,11 +99,11 @@ jobs:
           elif event == "schedule":
               # (允許的台北星期 ISO 1=週一..7=週日, 起始分鐘, 結束分鐘；結束不含)
               windows = {
-                  "30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 12 * 60),      # 週二～六 06:30，延遲補跑至 12:00（due-gate 仍必須通過）
-                  "30 9 * * 1-5":  ({1, 2, 3, 4, 5}, 17 * 60 + 30, 19 * 60),    # 週一～五 17:30，寬限 90 分
-                  "15 11 * * 1-5": ({1, 2, 3, 4, 5}, 19 * 60 + 15, 21 * 60), # 週一～五 19:15 排程漏跑監控，延遲允許至 21:00
-                  "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 20 * 60),             # 週六、日 18:30，寬限 90 分
-                  "0 13 * * *":   ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60 + 15), # 每日 21:00，寬限 75 分
+                  "30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 7 * 60 + 30), # 週二～六 06:30，延遲寬限 60 分（due-gate 仍必須通過）
+                  "30 9 * * 1-5":  ({1, 2, 3, 4, 5}, 17 * 60 + 30, 18 * 60 + 30), # 週一～五 17:30，延遲寬限 60 分
+                  "15 11 * * 1-5": ({1, 2, 3, 4, 5}, 19 * 60 + 15, 20 * 60 + 15), # 週一～五 19:15 排程漏跑監控，延遲寬限 60 分
+                  "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 19 * 60 + 30), # 週六、日 18:30，延遲寬限 60 分
+                  "0 13 * * *":   ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60), # 每日 21:00，延遲寬限 60 分
                   "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
               }
               spec = windows.get(schedule)
@@ -866,7 +866,7 @@ jobs:
         run: |
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
 
-  # 17:30 台股晚班漏觸發監控：獨立 schedule cron，查詢同日 17:20–19:14 台北時間建立的 daily-update schedule Run。
+  # 17:30 台股晚班漏觸發監控：獨立 schedule cron，查詢同日 17:20–18:29 台北時間建立的 daily-update schedule Run。
   # 只偵測／告警，不 dispatch、不碰資料；真正補跑仍交由既有 21:00 due-only catch-up，避免重複更新。
   schedule-miss-audit:
     needs: [schedule-guard]
@@ -882,8 +882,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          WINDOW="$(date -u +%F)T09:20:00Z..$(date -u +%F)T11:14:59Z"
-          echo "查核 UTC 建立窗口：$WINDOW（台北 17:20–19:14）"
+          WINDOW="$(date -u +%F)T09:20:00Z..$(date -u +%F)T10:29:59Z"
+          echo "查核 UTC 建立窗口：$WINDOW（台北 17:20–18:29）"
           if ! gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/daily-update.yml/runs?event=schedule&created=${WINDOW}&per_page=100" > "$RUNNER_TEMP/schedule-runs.json"; then
             echo "::error::無法查詢 GitHub Actions runs API；監控結果未知，不得回報正常"
             exit 1
