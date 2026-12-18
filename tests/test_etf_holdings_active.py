@@ -363,13 +363,20 @@ class TestHoldingsQaFinalization(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             state_path = Path(tmp) / "fetch-log.json"
             period = "2026-12-H2"
+            sources = {
+                name: {"period": period, "status": "succeeded"}
+                for name in ("usitc", "uobam", "ftft", "active")
+            }
+            # Active adapter success is only trusted when its result schema and
+            # failed-symbol list prove that the period was fully collected.
+            sources["active"].update({
+                "result_schema_version": 1,
+                "failed_symbols": [],
+            })
             doc = {"update_state": {"tw-etf-holdings": {
                 "period": period,
                 "status": "succeeded",
-                "sources": {
-                    name: {"period": period, "status": "succeeded"}
-                    for name in ("usitc", "uobam", "ftft", "active")
-                }
+                "sources": sources,
             }}}
             state_path.write_text(json.dumps(doc), encoding="utf-8")
             def run(_command, **_kwargs):
