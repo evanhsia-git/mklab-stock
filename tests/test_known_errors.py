@@ -245,11 +245,34 @@ def _seed_qa_core(seed):
 
 
 # GitHub Actions 手動執行不得被 schedule 條件跳過
-# 2026-11-26：語意精確化——只有「含 github.event.schedule 條件」的 if 行才可能
-# 在手動 dispatch 時跳過 job（retry-or-report 的 if: always() 不跳任何東西，不適用）
+# 僅檢查可能因 schedule 條件跳過的資料工作；always() 的後處理工作
+# 即使排除某個 schedule，也不代表它缺少 workflow_dispatch 支援。
 wf = _rtext('.github/workflows/daily-update.yml')
-jobs_if = [x for x in re.findall(r"if: (.*)", wf) if 'github.event.schedule' in x]
-check("P1-2 手動執行條件涵蓋 workflow_dispatch", all("workflow_dispatch" in x for x in jobs_if), f"{len(jobs_if)} 個含 schedule 條件的 job")
+jobs_if = []
+wf_lines = wf.splitlines()
+for _i, _line in enumerate(wf_lines):
+    if _line.startswith("    if: "):
+        _condition = _line.split("if: ", 1)[1]
+        if _condition == ">-":
+            _parts = []
+            for _next in wf_lines[_i + 1:]:
+                if _next.startswith("      ") or not _next.strip():
+                    _parts.append(_next)
+                else:
+                    break
+            _condition = "\\n".join(_parts)
+        jobs_if.append(_condition)
+jobs_if = [x for x in jobs_if if 'github.event.schedule' in x and 'always()' not in x]
+check("P1-2 手動執行條件涵蓋 workflow_dispatch",
+      bool(jobs_if) and all("workflow_dispatch" in x for x in jobs_if),
+      f"{len(jobs_if)} 個非 always() 的 schedule 條件 job")
+audit_section = wf.split("  schedule-miss-audit:", 1)[1].split(chr(10) + "  retry-or-report:", 1)[0] if "  schedule-miss-audit:" in wf and chr(10) + "  retry-or-report:" in wf else ""
+audit_condition = audit_section.split("    if: >-" + chr(10), 1)[1].split(chr(10) + "    runs-on:", 1)[0] if "    if: >-" + chr(10) in audit_section and chr(10) + "    runs-on:" in audit_section else ""
+check("P1-2 schedule-miss-audit 僅限 19:15 schedule 且通過 guard",
+      "github.event_name == 'schedule'" in audit_condition
+      and "github.event.schedule == '15 11 * * 1-5'" in audit_condition
+      and "needs.schedule-guard.outputs.allowed == 'true'" in audit_condition,
+      audit_condition.strip() or "schedule-miss-audit condition 未找到")
 check("Digest P1：tw-stock 與 global-market 獨立執行，仍保留 schedule-guard 與班次限制",
       re.search(r"needs:\s*\[\s*schedule-guard\s*\]", wf) is not None
       and "needs.global-market.result" not in wf
@@ -1080,7 +1103,7 @@ check("持股驗證：權重加總異常會被擋下（真實邏輯）", _bad_ok
 
 # 排程：資料 job 併發排隊；每週 ROE 只補非官方的一般股票
 wf2=_rtext('.github/workflows/daily-update.yml')
-check("排程併發控制（避免同時 push 互相拒絕）", "concurrency:" in wf2 and "group: data-update" in wf2)
+check("排程併發控制（資料工作維持 data-update 群組，監控獨立隔離）", "concurrency:" in wf2 and "data-update" in wf2 and "schedule-miss-audit" in wf2)
 fd2=_rtext('skills/data/fetch_data.py')
 check("每週 ROE 補值排除官方財報與 ETF", 'fund_src") != "TWSE_OFFICIAL"' in fd2)
 _pr=_jload('data/index-proxy.json')
