@@ -902,7 +902,7 @@ jobs:
                   print("[schedule-miss-audit] " + line)
                   summary.write("- 結果：**已找到自動排程 Run**\n- " + line + "\n")
               else:
-                  msg = "未找到今日 17:30 台股晚班 schedule Run（查核窗口：台北 17:20–19:14）。"
+                  msg = "未找到今日 17:30 台股晚班 schedule Run（查核窗口：台北 17:20–18:29）。"
                   print("::error::" + msg)
                   summary.write("- 結果：**漏觸發**\n- " + msg + "\n- 復原：既有 21:00 due-only 補跑檢查未完成子任務。\n")
                   raise SystemExit(1)
