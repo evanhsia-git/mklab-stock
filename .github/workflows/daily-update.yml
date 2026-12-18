@@ -376,34 +376,10 @@ jobs:
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 台股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/ rss.xml'
-      - name: 只記錄實際失敗的 ETF 子任務（避免跨任務污染）
+      - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: (failure() || cancelled()) && env.RAN_TASKS != ''
         run: |
-          mark_failed() {
-            python scripts/update_state.py record "$1" --status failed
-          }
-          # QA 失敗代表本輪資料整體未獲准發布；安裝失敗／取消則無法確認任務完成。
-          if [[ "${{ cancelled() }}" == "true" || "${{ steps.qa.outcome }}" == "failure" || "${{ steps.install.outcome }}" == "failure" || "${{ steps.due.outcome }}" == "failure" ]]; then
-            for t in ${{ env.RAN_TASKS }}; do mark_failed "$t"; done
-          else
-            failed_any=0
-            if [[ " ${{ env.RAN_TASKS }} " == *" tw-etf-nav "* && "${{ steps.etf_nav.outcome }}" == "failure" ]]; then
-              mark_failed tw-etf-nav; failed_any=1
-            fi
-            if [[ " ${{ env.RAN_TASKS }} " == *" tw-etf-holdings "* && "${{ steps.etf_holdings.outcome }}" == "failure" ]]; then
-              mark_failed tw-etf-holdings; failed_any=1
-            fi
-            if [[ " ${{ env.RAN_TASKS }} " == *" tw-etf-meta "* && ( "${{ steps.etf_meta.outcome }}" == "failure" || "${{ steps.etf_b.outcome }}" == "failure" ) ]]; then
-              mark_failed tw-etf-meta; failed_any=1
-            fi
-            if [[ " ${{ env.RAN_TASKS }} " == *" tw-etf-qa "* && "${{ steps.etf_qa.outcome }}" == "failure" ]]; then
-              mark_failed tw-etf-qa; failed_any=1
-            fi
-            # 未能對應到具體任務的前置失敗，採保守記錄，避免錯誤宣告成功。
-            if [[ "$failed_any" == "0" ]]; then
-              for t in ${{ env.RAN_TASKS }}; do mark_failed "$t"; done
-            fi
-          fi
+          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
 
   # ════════════════════════════════════════════════════════════
   # tw-etf：tw-etf-nav（每日）／tw-etf-holdings（半月制）／tw-etf-meta（週日）／tw-etf-qa（週一）
@@ -541,10 +517,34 @@ jobs:
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 台股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/'
-      - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
+      - name: 只記錄實際失敗的 ETF 子任務（避免跨任務污染）
         if: (failure() || cancelled()) && env.RAN_TASKS != ''
         run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
+          mark_failed() {
+            python scripts/update_state.py record "$1" --status failed
+          }
+          # QA 失敗代表本輪資料整體未獲准發布；安裝失敗／取消則無法確認任務完成。
+          if [[ "${{ cancelled() }}" == "true" || "${{ steps.qa.outcome }}" == "failure" || "${{ steps.install.outcome }}" == "failure" || "${{ steps.due.outcome }}" == "failure" ]]; then
+            for t in ${{ env.RAN_TASKS }}; do mark_failed "$t"; done
+          else
+            failed_any=0
+            if [[ " ${{ env.RAN_TASKS }} " == *" tw-etf-nav "* && "${{ steps.etf_nav.outcome }}" == "failure" ]]; then
+              mark_failed tw-etf-nav; failed_any=1
+            fi
+            if [[ " ${{ env.RAN_TASKS }} " == *" tw-etf-holdings "* && "${{ steps.etf_holdings.outcome }}" == "failure" ]]; then
+              mark_failed tw-etf-holdings; failed_any=1
+            fi
+            if [[ " ${{ env.RAN_TASKS }} " == *" tw-etf-meta "* && ( "${{ steps.etf_meta.outcome }}" == "failure" || "${{ steps.etf_b.outcome }}" == "failure" ) ]]; then
+              mark_failed tw-etf-meta; failed_any=1
+            fi
+            if [[ " ${{ env.RAN_TASKS }} " == *" tw-etf-qa "* && "${{ steps.etf_qa.outcome }}" == "failure" ]]; then
+              mark_failed tw-etf-qa; failed_any=1
+            fi
+            # 未能對應到具體任務的前置失敗，採保守記錄，避免錯誤宣告成功。
+            if [[ "$failed_any" == "0" ]]; then
+              for t in ${{ env.RAN_TASKS }}; do mark_failed "$t"; done
+            fi
+          fi
       - name: 持股快照 artifact（僅非 main 的 dispatch 取證用——VPS 403 來源（如 BlackRock）的 items 取得途徑；main 與 schedule 永不觸發）
         if: always() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
         uses: actions/upload-artifact@v4
