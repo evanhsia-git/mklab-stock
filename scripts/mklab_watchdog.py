@@ -667,9 +667,13 @@ SCHEDULE_AUDIT_WINDOWS = {
     "0 13 * * *": ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60),
     "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),
 }
-# PR #165 merged at 2026-12-16 14:55:13 Asia/Taipei.
-# Do not retrospectively audit expected slots from before Guard rollout.
-SCHEDULE_AUDIT_START_AT = dt.datetime.fromisoformat("2026-12-16T14:55:13+08:00")
+# PR #194 (one-hour schedule policy) merged at 2026-12-18 14:12:22 Asia/Taipei.
+# Start expected-slot alerting from the policy's effective time, not the initial
+# Guard rollout. Otherwise pre-policy MISSING/OUT_OF_WINDOW incidents remain in
+# the rolling lookback and repeatedly re-alert after the policy has been fixed.
+# Historical Runs are still inspected for evidence; only pre-policy expected slots
+# are excluded from current-policy incident generation.
+SCHEDULE_AUDIT_START_AT = dt.datetime.fromisoformat("2026-12-18T14:12:22+08:00")
 
 
 def parse_schedule_from_run_log(log_text):
