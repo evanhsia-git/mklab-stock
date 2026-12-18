@@ -110,6 +110,47 @@ def _test_us_kline_nonfinite_ohlc():
 
 _test_us_kline_nonfinite_ohlc()
 
+
+# P2 atomic JSON writes: same-directory unique temp + fsync + replace.
+def _test_fetch_data_atomic_json_write():
+    import importlib.util as _atomic_ilu
+    _fd_path = os.path.join(ROOT, "skills", "data", "fetch_data.py")
+    _fd_spec = _atomic_ilu.spec_from_file_location("_fetch_data_atomic_under_test", _fd_path)
+    _fd = _atomic_ilu.module_from_spec(_fd_spec)
+    _fd_spec.loader.exec_module(_fd)
+    with tempfile.TemporaryDirectory() as _td:
+        _target = os.path.join(_td, "snapshot.json")
+        with open(_target, "w", encoding="utf-8") as _f:
+            _f.write('{"keep":true}')
+        _fd._atomic_write_json(_target, {"value": float("nan"), "nested": [float("inf")]})
+        with open(_target, encoding="utf-8") as _f:
+            _saved = json.load(_f)
+        _residue = [x for x in os.listdir(_td) if x != "snapshot.json"]
+        check("P2 atomic JSON：NaN/Infinity 轉 null、輸出可解析且無暫存殘留",
+              _saved == {"value": None, "nested": [None]} and not _residue,
+              f"saved={_saved!r} residue={_residue}")
+        with open(_target, encoding="utf-8") as _f:
+            _before = _f.read()
+        _raised = False
+        try:
+            _fd._atomic_write_json(_target, {"bad": object()})
+        except (TypeError, ValueError):
+            _raised = True
+        with open(_target, encoding="utf-8") as _f:
+            _after = _f.read()
+        _residue_after = [x for x in os.listdir(_td) if x != "snapshot.json"]
+        check("P2 atomic JSON：序列化失敗保留原檔並清除暫存檔",
+              _raised and _after == _before and not _residue_after,
+              f"raised={_raised} unchanged={_after == _before} residue={_residue_after}")
+
+
+_test_fetch_data_atomic_json_write()
+
+_fd_source = _rtext("skills/data/fetch_data.py")
+check("P2 fetch_data JSON 輸出統一經 atomic writer（不留直接 json.dump 覆寫路徑）",
+      "json.dump(" not in _fd_source and _fd_source.count("_atomic_write_json(") >= 8,
+      f"direct_json_dump={'json.dump(' in _fd_source} atomic_calls={_fd_source.count('_atomic_write_json(')}")
+
 # P0-1 ETF 分類
 types = collections.Counter(s.get('security_type') for s in S)
 check("P0-1 每檔都有 security_type", all(s.get('security_type') for s in S), str(dict(types)))
