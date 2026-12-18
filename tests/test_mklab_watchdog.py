@@ -2657,18 +2657,29 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertTrue(any("schedule-guard log 下載失敗" in x for x in result["monitoring_failures"]))
 
 
-    def test_expected_schedule_audit_excludes_slots_before_guard_rollout(self):
+    def test_expected_schedule_audit_excludes_slots_before_one_hour_policy_rollout(self):
         tz = dt.timezone(dt.timedelta(hours=8))
-        now = dt.datetime(2026, 12, 17, 23, 30, tzinfo=tz)
+        now = dt.datetime(2026, 12, 18, 16, 0, tzinfo=tz)
         rows = g.evaluate_expected_schedules(now, [], lookback_days=3,
                                             audit_start_at=g.SCHEDULE_AUDIT_START_AT)
         slots = {(x["schedule"], x["expected_at"][:10]) for x in rows}
-        self.assertNotIn(("30 22 * * 1-5", "2026-12-16"), slots)
-        self.assertNotIn(("30 9 * * 1-5", "2026-12-15"), slots)
-        self.assertIn(("30 9 * * 1-5", "2026-12-16"), slots)
+        # Incidents produced by the pre-#194 policy must not be re-alerted.
+        self.assertNotIn(("30 9 * * 1-5", "2026-12-17"), slots)
+        self.assertNotIn(("30 22 * * 1-5", "2026-12-18"), slots)
+        # The first slot after policy rollout remains under active audit.
+        self.assertIn(("30 9 * * 1-5", "2026-12-18"), slots)
         first = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
-                     and x["expected_at"].startswith("2026-12-16"))
-        self.assertEqual(first["classification"], "MISSING")
+                     and x["expected_at"].startswith("2026-12-18"))
+        self.assertEqual(first["classification"], "PENDING")
+
+    def test_expected_schedule_audit_still_alerts_for_post_policy_missing_slot(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        now = dt.datetime(2026, 12, 18, 19, 0, tzinfo=tz)
+        rows = g.evaluate_expected_schedules(now, [], lookback_days=0,
+                                            audit_start_at=g.SCHEDULE_AUDIT_START_AT)
+        target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                      and x["expected_at"].startswith("2026-12-18"))
+        self.assertEqual(target["classification"], "MISSING")
 
     def test_expected_schedule_missing_only_after_guard_window(self):
         now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
