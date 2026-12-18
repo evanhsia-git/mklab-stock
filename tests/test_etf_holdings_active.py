@@ -374,13 +374,13 @@ class TestHoldingsQaFinalization(unittest.TestCase):
             state_path.write_text(json.dumps(doc), encoding="utf-8")
             def run(_command, **_kwargs):
                 return SimpleNamespace(returncode=1, stdout="", stderr="HTTPError: 403 Forbidden")
-            with patch.object(us_mod, "STATE_PATH", str(state_path)), \\
-                 patch.object(us_mod, "_today", return_value="2026-12-18"), \\
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "_today", return_value="2026-12-18"), \
                  patch.object(us_mod, "HOLDINGS_SOURCES", [
                      ("cathay", "cathay.py"), ("usitc", "usitc.py"),
                      ("uobam", "uobam.py"), ("ftft", "ftft.py"), ("active", "active.py")
-                 ]), \\
-                 patch.object(us_mod.subprocess, "run", side_effect=run), \\
+                 ]), \
+                 patch.object(us_mod.subprocess, "run", side_effect=run), \
                  redirect_stdout(StringIO()):
                 args = SimpleNamespace(dry_run=False, force=False, defer_final_status=True)
                 self.assertEqual(us_mod.cmd_holdings_run(args), 0)
