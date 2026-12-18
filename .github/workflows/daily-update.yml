@@ -377,7 +377,7 @@ jobs:
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 台股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/ rss.xml'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
-        if: (failure() || cancelled()) && env.RAN_TASKS != ''
+        if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
 
@@ -512,7 +512,7 @@ jobs:
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 台股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
-        if: (failure() || cancelled()) && env.RAN_TASKS != ''
+        if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
       - name: 持股快照 artifact（僅非 main 的 dispatch 取證用——VPS 403 來源（如 BlackRock）的 items 取得途徑；main 與 schedule 永不觸發）
@@ -648,7 +648,7 @@ jobs:
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/corrections_us.jsonl'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
-        if: (failure() || cancelled()) && env.RAN_TASKS != ''
+        if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
 
@@ -754,7 +754,7 @@ jobs:
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 美股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/index-holdings/ data/fetch-log.json'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
-        if: (failure() || cancelled()) && env.RAN_TASKS != ''
+        if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
 
@@ -862,7 +862,7 @@ jobs:
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 全球市場更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/ data/us-history-* data/global-history-*'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
-        if: (failure() || cancelled()) && env.RAN_TASKS != ''
+        if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
 
