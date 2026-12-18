@@ -81,7 +81,7 @@ def fetch_excel(fund_code, symbol=None):
         r = requests.get(f"{BASE}/{endpoint}",
                          params={"FundCode": fund_code, "SearchDate": search_date},
                          headers=UA, timeout=20)
-            # 403 是拒絕存取，不是「當日無資料」；429/5xx 也不應逐日或逐檔放大請求。
+        # 403 是拒絕存取，不是「當日無資料」；429/5xx 也不應逐日或逐檔放大請求。
         if r.status_code in (403, 429) or r.status_code >= 500:
             raise CathayHTTPError(endpoint, r.status_code, fund_code, symbol, search_date)
         if r.status_code != 200 or len(r.content) < 1000:
