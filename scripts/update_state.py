@@ -555,7 +555,12 @@ def cmd_holdings_run(args):
     if dry:
         return 0
     # 全部來源都失敗才讓 job 紅（觸發 retry）；部分失敗＝partial，交由 21:00 補跑班補齊
-    return 1 if (ran and len(failures) == len(ran) and not partial_success) else 0
+    # 只有「整個期間沒有任何成功來源」才讓 job 紅（觸發 retry）。
+    # 本期其他來源已成功、本次只跑了失敗的那一個，屬部分成功，交由 21:00 補跑班補齊。
+    period_has_success = any(
+        isinstance(s, dict) and s.get("period") == period and s.get("status") == "succeeded"
+        for s in sources.values())
+    return 1 if (ran and not period_has_success and not partial_success) else 0
 
 
 

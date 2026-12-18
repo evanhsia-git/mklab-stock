@@ -136,8 +136,8 @@ jobs:
           path: ${{ runner.temp }}/schedule-audit-alert
           key: schedule-audit-alert-${{ steps.audit.outputs.alert_key }}
 
-      - name: 異常時保留失敗狀態
-        if: steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete'
+      - name: 新異常時以失敗結束（同一異常已告警過則維持綠燈，避免每 15 分鐘紅燈）
+        if: (steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete') && steps.alert_cache.outputs.cache-hit != 'true'
         run: |
           echo "::error::schedule-audit status=${{ steps.audit.outputs.status }} exit=${{ steps.audit.outputs.exit_code }}"
           exit 1

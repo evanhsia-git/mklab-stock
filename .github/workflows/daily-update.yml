@@ -19,7 +19,7 @@ name: daily-update
 # 併發控制（兩層，用途不同）：
 #   1. workflow 層：data-update，queue 預設 single——排程重疊時新 run 取代「等待中」的舊 run
 #     （取消的是 pending，running 不受影響；被取代 run 的未完成子任務由 21:00 補跑班 due 判斷補齊）。
-#   2. job 層：mklab-git-push，queue: max——所有 git push 序列化。job 從排隊獲得執行權後
+#   2. job 層：mklab-git-push（同 group 排隊，所有 git push 序列化）。job 從排隊獲得執行權後
 #      才 checkout（拿到的是當下最新 main）→ 鎖定範圍涵蓋 checkout→讀取→更新→QA→commit→push。
 #   3. 推送一律透過 scripts/ci_commit_push.sh v2.2（白名單、衝突中止、重試 5 次、ls-remote 驗證）
 #      → 每個 checkout 都必須 fetch-depth: 0。
@@ -158,7 +158,6 @@ jobs:
   tw-stock:
     concurrency:
       group: mklab-git-push
-      queue: max
       cancel-in-progress: false
     needs: [schedule-guard]
     if: >-
@@ -388,7 +387,6 @@ jobs:
     needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
-      queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-etf'))
@@ -531,7 +529,6 @@ jobs:
     needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
-      queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-stock'))
@@ -606,7 +603,7 @@ jobs:
       #    Adj Close 分離第 7 欄；失敗不擋主流程（K 緿為歷史擴充，非當日發布必需）。
       - name: 美股一年 K 緿（增量）
         if: contains(env.RAN_TASKS, 'us-stock-daily')
-        run: python skills/data/fetch_us_kline.py || echo "::warning::美股 K 緿更新失敗（不阻擋主流程）"
+        run: python skills/data/fetch_us_kline.py || echo "::warning::美股 K 線更新失敗（不阻擋主流程）"
       # ── append_prices 正式寫入（US，3B-2B-1 影子期結束轉正，2026-12-04 Ivan 授權）──
       # - 掛在 fetch_us_kline.py 之後（kline 產生後立即合併進 prices 年度檔）
       # - 正式寫入：無 --dry-run、無 continue-on-error——exit 2（partial）/exit 3（failed）
@@ -660,7 +657,6 @@ jobs:
     needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
-      queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-etf'))
@@ -766,7 +762,6 @@ jobs:
     needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
-      queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'global-market'))
