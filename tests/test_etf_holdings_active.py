@@ -359,6 +359,46 @@ class TestHoldingsQaFinalization(unittest.TestCase):
                 finalized = json.loads(state_path.read_text(encoding="utf-8"))
                 self.assertEqual(finalized["update_state"]["tw-etf-holdings"]["status"], "succeeded")
 
+    def test_single_failed_retry_keeps_prior_successes_and_returns_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "fetch-log.json"
+            period = "2026-12-H2"
+            doc = {"update_state": {"tw-etf-holdings": {
+                "period": period,
+                "status": "succeeded",
+                "sources": {
+                    name: {"period": period, "status": "succeeded"}
+                    for name in ("usitc", "uobam", "ftft", "active")
+                }
+            }}}
+            state_path.write_text(json.dumps(doc), encoding="utf-8")
+            def run(_command, **_kwargs):
+                return SimpleNamespace(returncode=1, stdout="", stderr="HTTPError: 403 Forbidden")
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \\
+                 patch.object(us_mod, "_today", return_value="2026-12-18"), \\
+                 patch.object(us_mod, "HOLDINGS_SOURCES", [
+                     ("cathay", "cathay.py"), ("usitc", "usitc.py"),
+                     ("uobam", "uobam.py"), ("ftft", "ftft.py"), ("active", "active.py")
+                 ]), \\
+                 patch.object(us_mod.subprocess, "run", side_effect=run), \\
+                 redirect_stdout(StringIO()):
+                args = SimpleNamespace(dry_run=False, force=False, defer_final_status=True)
+                self.assertEqual(us_mod.cmd_holdings_run(args), 0)
+                saved = json.loads(state_path.read_text(encoding="utf-8"))
+                rec = saved["update_state"]["tw-etf-holdings"]
+                self.assertEqual(rec["status"], "pending_qa")
+                self.assertEqual(rec["failed_sources"], ["cathay"])
+                self.assertEqual(
+                    [name for name, value in rec["sources"].items()
+                     if value.get("status") == "succeeded"],
+                    ["usitc", "uobam", "ftft", "active"]
+                )
+                self.assertEqual(us_mod.cmd_holdings_finalize(SimpleNamespace()), 0)
+                finalized = json.loads(state_path.read_text(encoding="utf-8"))
+                final_rec = finalized["update_state"]["tw-etf-holdings"]
+                self.assertEqual(final_rec["status"], "partial")
+                self.assertEqual(final_rec["failed_sources"], ["cathay"])
+
     def test_qa_finalization_keeps_partial_and_failed_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
             state_path = Path(tmp) / "fetch-log.json"
