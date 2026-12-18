@@ -81,7 +81,7 @@ def fetch_excel(fund_code, symbol=None):
         r = requests.get(f"{BASE}/{endpoint}",
                          params={"FundCode": fund_code, "SearchDate": search_date},
                          headers=UA, timeout=20)
-        # 403 是拒絕存取，不是「當日無資料」；429/5xx 也不應逐日或逐檔放大請求。
+            # 403 是拒絕存取，不是「當日無資料」；429/5xx 也不應逐日或逐檔放大請求。
         if r.status_code in (403, 429) or r.status_code >= 500:
             raise CathayHTTPError(endpoint, r.status_code, fund_code, symbol, search_date)
         if r.status_code != 200 or len(r.content) < 1000:
@@ -191,8 +191,9 @@ def main():
             df, tried_day = fetch_excel(fc, symbol=sym)
         except (CathayHTTPError, requests.RequestException) as exc:
             fail.append(sym)
-            blocked = isinstance(exc, CathayHTTPError) and exc.status_code in (403, 429) or (
-                isinstance(exc, CathayHTTPError) and exc.status_code >= 500
+            blocked = isinstance(exc, requests.RequestException) or (
+                isinstance(exc, CathayHTTPError)
+                and (exc.status_code in (403, 429) or exc.status_code >= 500)
             )
             print(f"  [{i}/{len(targets)}] {sym}（{fc}）❌ 官方端點請求失敗：{exc}", file=sys.stderr)
             if blocked:
