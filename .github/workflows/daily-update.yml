@@ -158,6 +158,7 @@ jobs:
   tw-stock:
     concurrency:
       group: mklab-git-push
+      queue: max
       cancel-in-progress: false
     needs: [schedule-guard]
     if: >-
@@ -387,6 +388,7 @@ jobs:
     needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
+      queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-etf'))
@@ -529,6 +531,7 @@ jobs:
     needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
+      queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-stock'))
@@ -657,6 +660,7 @@ jobs:
     needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
+      queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-etf'))
@@ -762,6 +766,7 @@ jobs:
     needs: [schedule-guard]
     concurrency:
       group: mklab-git-push
+      queue: max
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'global-market'))
