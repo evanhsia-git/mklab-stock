@@ -2382,14 +2382,13 @@ class HolidayCalendarTests(unittest.TestCase):
 
 class ScheduleAuditTests(unittest.TestCase):
     def test_us_early_schedule_guard_and_audit_window_match_delayed_delivery(self):
-        # GitHub 將 06:30 cron 延遲至 10:43 才建立 Run；仍可在中午前補跑，
-        # 但實際資料工作必須繼續通過各市場 due-gate。
-        expected = ({2, 3, 4, 5, 6}, 6 * 60 + 30, 12 * 60)
+        # GitHub 將排程延遲最多 60 分鐘；更晚的事件由 Guard 攔截，資料仍須通過 due-gate。
+        expected = ({2, 3, 4, 5, 6}, 6 * 60 + 30, 7 * 60 + 30)
         self.assertEqual(g.SCHEDULE_AUDIT_WINDOWS["30 22 * * 1-5"], expected)
         workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
         with open(workflow_path, encoding="utf-8") as f:
             workflow = f.read()
-        self.assertIn('"30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 12 * 60)', workflow)
+        self.assertIn('"30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 7 * 60 + 30)', workflow)
 
     def test_parse_guard_schedule_and_result(self):
         log = "env:\n  SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=false reason=out of window"
@@ -2442,16 +2441,18 @@ class ScheduleAuditTests(unittest.TestCase):
         cases = [
             ("30 22 * * 1-5", "2026-12-15T06:29:00+08:00", False),
             ("30 22 * * 1-5", "2026-12-15T06:30:00+08:00", True),
-            ("30 22 * * 1-5", "2026-12-15T11:59:00+08:00", True),
-            ("30 22 * * 1-5", "2026-12-15T12:00:00+08:00", False),
+            ("30 22 * * 1-5", "2026-12-15T07:29:00+08:00", True),
+            ("30 22 * * 1-5", "2026-12-15T07:30:00+08:00", False),
             ("30 9 * * 1-5", "2026-12-15T17:29:00+08:00", False),
             ("30 9 * * 1-5", "2026-12-15T17:30:00+08:00", True),
-            ("30 9 * * 1-5", "2026-12-15T18:59:00+08:00", True),
-            ("30 9 * * 1-5", "2026-12-15T19:00:00+08:00", False),
+            ("30 9 * * 1-5", "2026-12-15T18:29:00+08:00", True),
+            ("30 9 * * 1-5", "2026-12-15T18:30:00+08:00", False),
             ("30 10 * * 6,0", "2026-12-19T18:30:00+08:00", True),
-            ("30 10 * * 6,0", "2026-12-19T20:00:00+08:00", False),
+            ("30 10 * * 6,0", "2026-12-19T19:29:00+08:00", True),
+            ("30 10 * * 6,0", "2026-12-19T19:30:00+08:00", False),
             ("0 13 * * *", "2026-12-15T21:00:00+08:00", True),
-            ("0 13 * * *", "2026-12-15T22:15:00+08:00", False),
+            ("0 13 * * *", "2026-12-15T21:59:00+08:00", True),
+            ("0 13 * * *", "2026-12-15T22:00:00+08:00", False),
             ("0 15 * * 0-4", "2026-12-15T23:00:00+08:00", True),
             ("0 15 * * 0-4", "2026-12-15T23:59:00+08:00", True),
             ("0 15 * * 0-4", "2026-12-16T00:00:00+08:00", False),
@@ -2463,14 +2464,14 @@ class ScheduleAuditTests(unittest.TestCase):
             self.assertEqual(item["in_allowed_window"], expected, (schedule, created_at))
 
     def test_1915_schedule_miss_monitor_window_matches_workflow(self):
-        expected = ({1, 2, 3, 4, 5}, 19 * 60 + 15, 21 * 60)
+        expected = ({1, 2, 3, 4, 5}, 19 * 60 + 15, 20 * 60 + 15)
         self.assertEqual(g.SCHEDULE_AUDIT_WINDOWS["15 11 * * 1-5"], expected)
         workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
         with open(workflow_path, encoding="utf-8") as f:
             workflow = f.read()
         self.assertIn('cron: "15 11 * * 1-5"', workflow)
-        self.assertIn('09:20:00Z..$(date -u +%F)T11:14:59Z', workflow)
-        self.assertIn("台北 17:20–19:14", workflow)
+        self.assertIn('09:20:00Z..$(date -u +%F)T10:29:59Z', workflow)
+        self.assertIn("台北 17:20–18:29", workflow)
 
     def test_audit_windows_match_workflow_guard_windows(self):
         workflow_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
