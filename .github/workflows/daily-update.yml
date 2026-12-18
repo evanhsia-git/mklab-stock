@@ -19,7 +19,7 @@ name: daily-update
 # 併發控制（兩層，用途不同）：
 #   1. workflow 層：data-update，queue 預設 single——排程重疊時新 run 取代「等待中」的舊 run
 #     （取消的是 pending，running 不受影響；被取代 run 的未完成子任務由 21:00 補跑班 due 判斷補齊）。
-#   2. job 層：mklab-git-push（同 group 排隊，所有 git push 序列化）。job 從排隊獲得執行權後
+#   2. job 層：mklab-git-push，queue: max——所有 git push 序列化。job 從排隊獲得執行權後
 #      才 checkout（拿到的是當下最新 main）→ 鎖定範圍涵蓋 checkout→讀取→更新→QA→commit→push。
 #   3. 推送一律透過 scripts/ci_commit_push.sh v2.2（白名單、衝突中止、重試 5 次、ls-remote 驗證）
 #      → 每個 checkout 都必須 fetch-depth: 0。

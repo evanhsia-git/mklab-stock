@@ -121,6 +121,7 @@ a.fab-btn:hover, a.fab-btn:active, a.fab-btn:focus, a.fab-btn:visited{
   --z-nav:1000;
 
   --bg-elevated:#1c2028;
+  --score-bar-width:0%; --score-bar-color:var(--accent);
 
   --transition-fast:0.15s ease;
   --shadow-lg:0 8px 24px rgba(0,0,0,.5);
@@ -138,6 +139,7 @@ a.fab-btn:hover, a.fab-btn:active, a.fab-btn:focus, a.fab-btn:visited{
   --series-ma20:#2563eb; --series-ma60:#9333ea; --series-k:#7e22ce; --series-d:#0d9488; --series-dea:#d97706;
   --shadow:0 1px 3px rgba(0,0,0,.08);
   --bg-elevated:#ffffff;
+  --score-bar-width:0%; --score-bar-color:var(--accent);
   --shadow-lg:0 8px 24px rgba(0,0,0,.15);
   --accent-hover:#1d4ed8;
   --link:#1d4ed8; --link-hover:#1e3a8a; --link-visited:#6d28d9;

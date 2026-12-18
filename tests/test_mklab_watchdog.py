@@ -1545,7 +1545,9 @@ class ModeIsolationTests(unittest.TestCase):
                                return_value={"TWSE": "2026-12-05", "TPEX": "2026-12-05",
                                              "feed": {}, "health": {}}), \
              mock.patch.object(g, "check_repo_status", return_value=git_st), \
-             mock.patch.object(g.subprocess, "run", self._patched_run()):
+             mock.patch.object(g.subprocess, "run", self._patched_run()), \
+             mock.patch.object(g, "verify_recovery",
+                               return_value={"ok": False, "issues": ["stubbed: verify 不在此測試範圍"]}):
             out = g.selfheal(snap, git_st, actions)
         self.assertTrue(out["eligible"], "來源公告日 > 線上 as_of＝真停更，符合自癒候選")
         # 不實際執行：QA/push 已被 mock；verify 需網路——檢查流程走到 verify 即可
