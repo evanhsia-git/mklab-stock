@@ -12,7 +12,7 @@
      （entry 結構不變：name/market/issuer/n/src/asof/items/n_listed；src='CATHAY'）
 
 用法：/root/venvs/quant/bin/python3 skills/data/fetch_etf_holdings_cathay.py [--dry-run]
-注意：需要 pandas/openpyxl（quant venv）。無效 FundCode 的特徵是 HTTP 200 + 0 bytes。
+注意：需要 pandas/openpyxl（quant venv）。無效 FundCode 的特徵是 HTTP 200 + 0 bytes。403/429/5xx 不得當成無資料；國泰 PCF 公開頁雖可查申購買回資訊，但尚未驗證「基金持股」連結是否提供與本資料集同口徑的完整持股，因此不得直接把申購籃子當成基金實際持股備援。
 """
 import io
 import json
