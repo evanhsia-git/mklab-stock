@@ -492,7 +492,9 @@ jobs:
           python skills/data/fetch_etf_yield.py
 
       - name: 投信持股半月制（本期已成功來源跳過；只補失敗與未跑；全部失敗才擋 job）
-        if: contains(env.RAN_TASKS, 'tw-etf-holdings')
+        if: >-
+          contains(env.RAN_TASKS, 'tw-etf-holdings')
+          && (github.event_name != 'workflow_dispatch' || inputs.group != 'tw-etf' || inputs.mode != 'dry-run' || inputs.cathay_probe != true)
         run: |
           EXTRA=""
           if [[ "${{ steps.ctx.outputs.mode }}" == "force" ]]; then EXTRA="--force"; fi
