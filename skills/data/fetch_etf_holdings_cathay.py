@@ -294,7 +294,7 @@ def probe_detail_api():
         # 追查前端實際載入的 JS；只讀取並輸出疑似 API 路徑，不執行 JS、不輸出任意字串。
         js_targets = [
             src for src in script_srcs
-            if re.search(r"(?:main|scripts|runtime|vendor)\\.[^/]+\\.js(?:[?#].*)?$", src, re.I)
+            if re.search(r"(?:main|scripts|runtime|vendor)\.[^/]+\.js(?:[?#].*)?$", src, re.I)
         ][:6]
         for src in js_targets:
             js_url = urljoin(page.url, src)
@@ -310,8 +310,8 @@ def probe_detail_api():
             js_text = js_response.text or ""
             js_digest = hashlib.sha256(js_response.content).hexdigest()[:16]
             endpoint_patterns = (
-                r"""(?i)(?:https?:\\?/\\?/[^"'\\s]+)?\\?/api\\?/[^"'\\s<>]{1,180}""",
-                r"""(?i)cwapi\\.[a-z0-9.-]+[^"'\\s<>]{0,160}""",
+                r"""(?i)(?:https?:)?[/\\]{1,2}api[/\\][A-Za-z0-9_./?=&{}%-]{1,180}""",
+                r"""(?i)cwapi\.[a-z0-9.-]+[^"'\\s<>]{0,160}""",
                 r"""(?i)Get[A-Za-z0-9]*(?:Stock|ETF|Fund|Holding)[A-Za-z0-9]*""",
             )
             candidates = set()
