@@ -673,6 +673,8 @@ SCHEDULE_AUDIT_START_AT = dt.datetime.fromisoformat("2026-12-16T14:55:13+08:00")
 # 次要班次：17:30 主班之外的監控／補跑班。缺班時只警示，不列為異常（補跑班由 due-gate 負責；
 # 資料是否新鮮由 check 模式的 freshness 檢查把關）。主班（30 9／30 22／30 10）缺班仍為 MISSING。
 SECONDARY_SCHEDULES = {"15 11 * * 1-5", "0 13 * * *", "0 15 * * 0-4"}
+# 補跑班（改由 due-gate 決定，任意時段可執行；台北平日 09–15 盤中除外）。
+CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 0-4"}
 # 一個預期班次的認領窗口：自 expected_at 起 24 小時內建立的 Run 都屬於該班次。
 # 舊版以「同一曆日」比對，導致延遲至隔日凌晨建立的 Run 被誤判為 MISSING。
 SLOT_CLAIM_WINDOW = dt.timedelta(hours=24)
@@ -776,6 +778,11 @@ def audit_schedule_run(run, log_text):
     if guard_window is not None:
         result["guard_evaluated_at"] = local.isoformat()
         result["guard_window"] = f"{start_minute:04d}-{end_minute:04d}"
+    # 補跑班：guard 放行即為 CATCHUP_EXECUTED（良性）；攔截且 workflow success 為 DELAYED_NOOP。
+    if schedule in CATCHUP_SCHEDULES and result["run_conclusion"] == "success" and result["guard_allowed"] is not None:
+        result["classification"] = "CATCHUP_EXECUTED" if result["guard_allowed"] else "DELAYED_NOOP"
+        result["note"] = "補跑班依 due-gate 判定執行（任意時段，台股盤中除外）" if result["guard_allowed"] else "補跑班在台股盤中被攔截（非故障）"
+        return result
     if in_window:
         if result["guard_allowed"] is None:
             result["note"] = "Run 位於允許窗口內，但 log 缺少 Guard 結果；無法確認 Guard 是否執行"
@@ -896,6 +903,9 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
                 delay = max(0, int((created - start_at).total_seconds() // 60))
                 classification = "ON_TIME" if delay <= 10 else "DELAYED"
                 note = f"Run 建立延遲 {delay} 分鐘；Guard 窗口內"
+            elif kind == "CATCHUP_EXECUTED":
+                classification = "CATCHUP_EXECUTED"
+                note = item.get("note") or "補跑班已執行"
             elif kind == "DELAYED_NOOP":
                 classification = "DELAYED_NOOP"
                 note = item.get("note") or "Run 延遲並由 Guard 成功 no-op（非故障）"

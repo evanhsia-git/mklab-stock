@@ -107,13 +107,24 @@ jobs:
                   "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
               }
               spec = windows.get(schedule)
+              CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 0-4"}
               minute = now.hour * 60 + now.minute
               if spec:
                   days, start, end = spec
                   allowed = now.isoweekday() in days and start <= minute < end
-                  reason = (f"now={now:%Y-%m-%d %H:%M:%S %Z}, "
-                            f"dow={now.isoweekday()}, schedule={schedule}, "
-                            f"window={start:04d}-{end:04d}")
+                  if schedule in CATCHUP_SCHEDULES:
+                      # 補跑班：延遲數小時屬常態，時段窗口會讓補跑形同虛設。改為任意時段皆可，
+                      # 只排除台北平日台股盤中（09:00–15:00，資料尚未定稿）；是否真的抓資料由 due-gate 決定。
+                      in_session = now.isoweekday() <= 5 and 9 * 60 <= minute < 15 * 60
+                      allowed = not in_session
+                  if schedule in CATCHUP_SCHEDULES:
+                      reason = (f"now={now:%Y-%m-%d %H:%M:%S %Z}, dow={now.isoweekday()}, "
+                                f"schedule={schedule}, window=catchup-anytime-excl-session, "
+                                f"in_tw_session={str((not allowed)).lower()}")
+                  else:
+                      reason = (f"now={now:%Y-%m-%d %H:%M:%S %Z}, "
+                                f"dow={now.isoweekday()}, schedule={schedule}, "
+                                f"window={start:04d}-{end:04d}")
 
                   # P0 recovery: GitHub may deliver the prior-day 21:00 catch-up
                   # cron during the next Taiwan trading morning (e.g. 05:32).
@@ -146,7 +157,7 @@ jobs:
                   # GitHub schedule event 可能延遲數小時才建立 Run。已知 cron 超出
                   # 台北允許時段時，維持 fail-closed（所有資料 job skipped），但
                   # 以成功 no-op 結束，避免把排程延遲誤報成資料更新故障。
-                  print("::warning::已知排程事件超出允許的台北時段；安全跳過所有資料工作，本次以 no-op 成功結束。")
+                  print("::notice::已知排程事件超出允許的台北時段；安全跳過所有資料工作，本次以 no-op 成功結束（預期行為，非故障）。")
               else:
                   print("::error::未知或不支援的 schedule；安全中止並保留異常告警。")
                   raise SystemExit(1)
