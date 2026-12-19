@@ -138,7 +138,7 @@ GitHub Actions 原生通知，零第三方套件、零修改既有 workflow：
 - 個股／ETF 檔數：**1,450 檔**（上市一般股票 1,088＋ETF 362［上市＋上櫃］；上櫃一般股票、特別股、DR、受益證券、ETN、權證皆不收；數量以 data/stocks.json 為準）
 - 歷史股價切片：`data/history/` 逐日 JSON，約 300+ 個交易日
 - 產業分類：33 個官方大類（`data/industry-codes.json`）
-- ETF 持股：`data/etf-holdings.json`（13 家投信＋官方 PCF）；ETF 淨值：`data/etf-nav.json`
+- ETF 持股：`data/etf-holdings.json`（投信官方／PCF 優先；缺資料時 MoneyDJ 第三方前十大／全部持股頁備援，`n=null` 明確標示）；ETF 淨值：`data/etf-nav.json`
 - 全球指數／ETF：`data/indices.json`
 
 ## 綜合評分計算標準（Market 首頁「綜合評分 TOP 10」）
