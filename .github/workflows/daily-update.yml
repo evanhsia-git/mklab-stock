@@ -451,7 +451,10 @@ jobs:
               fi
             fi
           }
-          if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
+          if [[ "${{ inputs.group }}" == "tw-etf" && "$MODE" == "dry-run" && "${{ inputs.cathay_probe }}" == "true" ]]; then
+            # 診斷隔離：只啟動依賴安裝與 dry-run holdings-run，不執行 ETF NAV／Meta／其他更新步驟。
+            add tw-etf-holdings
+          elif [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             add tw-etf-nav; add tw-etf-holdings
             [[ "$DOW" == "1" ]] && add tw-etf-qa
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
