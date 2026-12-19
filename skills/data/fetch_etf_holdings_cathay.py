@@ -311,7 +311,7 @@ def probe_detail_api():
             js_digest = hashlib.sha256(js_response.content).hexdigest()[:16]
             endpoint_patterns = (
                 r"""(?i)(?:https?:)?[/\\]{1,2}api[/\\][A-Za-z0-9_./?=&{}%-]{1,180}""",
-                r"""(?i)cwapi\.[a-z0-9.-]+[^"'\\s<>]{0,160}""",
+                r"""(?i)cwapi\.[a-z0-9.-]+[^"'\s<>]{0,160}""",
                 r"""(?i)Get[A-Za-z0-9]*(?:Stock|ETF|Fund|Holding)[A-Za-z0-9]*""",
             )
             candidates = set()
