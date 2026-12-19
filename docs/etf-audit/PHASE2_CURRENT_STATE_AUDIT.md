@@ -104,7 +104,7 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 
 | 檢查 | 結果 |
 |------|------|
-| pytest tests/ (排除 7 個腳本型檔) | 271 passed, 14 subtests passed |
+| pytest tests/（排除 7 個腳本型檔；獨立 pytest 執行口徑） | 271 passed, 14 subtests passed（此數字是 pytest 輸出，不與下列 run_all 檔案數相加） |
 | qa_gate.py --gate | ALLOW DEPLOY (Critical 0; warnings 9 為既有項) |
 | test_known_errors.py | 231/231 PASS |
 | database_audit.py (full) | coverage 23 區塊／gaps 16 條重算完成 |
@@ -194,7 +194,7 @@ official_url, scale, source_note, src, units
 | 文件更新日期 | 2026-11-05 | meta.as_of，非全體資料日期 |
 
 **日期定義區分**：
-- **文件更新日期 (meta.as_of = 2026-11-05)**：檔案最後一次完整更新的參考標記
+- **meta.as_of (2026-11-05)**：檔案中的既有欄位值；本次查核的歷史程式碼未能證實其代表最後完整更新日
 - **個別資料所屬日期 (holdings[].asof)**：各條目持股資料的實際日期，範圍 2025-05-06 ~ 2026-12-16
 - **實際抓取時間**：執行 fetch_etf_holdings_*.py 的時間點，不等於 asof 日期
 
@@ -592,7 +592,7 @@ tw-etf job (concurrency: mklab-git-push)
 | items 欄位完整度 | 372/372 | 所有條目都有成份股列表 | 實際檢查 |
 | asof 日期範圍 | 2025-05-06 ~ 2026-12-16 | 各條目有各自的 asof 日期，非統一日期 | 實際統計 |
 
-**meta.as_of = 2026-11-05 的含義**：這是整個文件的「最後成功更新日期標記」，**不是**全體資料日期。各 holdings 條目有各自的 asof 日期，範圍從 2025-05-06 到 2026-12-16。meta.as_of 表示文件最後一次完整更新的參考日期。
+**meta.as_of = 2026-11-05 的含義**：這是整個文件的「最後成功更新日期標記」，**不是**全體資料日期。各 holdings 條目有各自的 asof 日期，範圍從 2025-05-06 到 2026-12-16。meta.as_of 的語意尚未由寫入端程式碼證實；不得推定為文件最後一次完整更新日。
 
 ### 15.5 施羅德、貝萊德、兆豐 403 替代資料品質契約
 
@@ -650,7 +650,7 @@ tw-etf job (concurrency: mklab-git-push)
 | 所有 Python 腳本無這兩個欄位寫入 | ✅ 只有測試文件名引用 | `tests/test_database_audit.py:1164` 是測試函數名，`tests/run_all.py:58` 是測試文件列表 |
 | stocks.json 無這兩個欄位 | ✅ 0 筆記錄有此欄位 | 實際檢查 1,468 筆記錄 |
 | QA Gate --gate | ✅ ALLOW DEPLOY (Critical ERROR: 0) | 實際執行結果 |
-| 完整測試套件 | ✅ 22/22 PASS | `tests/run_all.py` 實際執行 |
+| `tests/run_all.py` | ✅ 22/22 個測試檔案 PASS（檔案層級；不是 22 個測試案例） | 依 `run_all.py` 探索 22 個 `test_*.py` / `test_*.js` 檔案逐檔執行；此口徑與 pytest 的 271 passed / 14 subtests 分開記錄，不可相加或視為同一統計 |
 
 ### 15.9 P1/P2/P3 優先順序與依賴關係
 
