@@ -58,8 +58,6 @@ def _read_csv(path: Path):
                 "sym": sym,
                 "name": name,
                 "holdings": holdings,
-                "holdings_count": r.get("成份股數量", "").strip() or None,
-                "holdings_source": r.get("成份股來源", "").strip() or None,
             })
     return rows
 
@@ -83,8 +81,6 @@ def main():
         row = holdings_by_sym.get(sym)
         if row:
             rec["holdings"] = row["holdings"]
-            rec["holdings_count"] = row["holdings_count"]
-            rec["holdings_source"] = row["holdings_source"]
             updated += 1
         else:
             # 若沒找到 holdings，保留現有值或設為 null（不自動填 0）
