@@ -30,6 +30,8 @@ except ImportError:
     sys.exit("需要 pandas＋openpyxl（請用 /root/venvs/quant/bin/python3 執行）")
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "skills" / "data"))
+from data_rules import atomic_write_json
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 BASE = "https://cwapi.cathaysite.com.tw/api/ETF"
@@ -242,9 +244,8 @@ def main():
         doc["meta"]["note"] = ("n = 可證實的成份股總數（官方直出完整清單者）；只取得權重前 10 大、"
                                "無法證實總數時為 null。src：CATHAY/FUBON/YUANTA＝投信官方直出，"
                                "CMoney＝第三方備援（前 10 大），YFINANCE＝yfinance 備援。")
-        out = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        HOLDINGS_PATH.write_bytes(out)
-        print(f"[cathay] ✅ 已寫入 {HOLDINGS_PATH}（{len(out)/1024:.0f} KB），src_counts={dict(src_count)}")
+        out_size = atomic_write_json(HOLDINGS_PATH, doc)
+        print(f"[cathay] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB），src_counts={dict(src_count)}")
     # 任一 ETF 失敗或因端點阻擋而未嘗試，都必須回傳非零；
     # update_state 才不會把「資料未完整」誤記為來源 succeeded。
     return 1 if fail or not_attempted else 0
