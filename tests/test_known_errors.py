@@ -689,6 +689,11 @@ try:
     check("國泰持股解析：fixture 含股數（4 欄 items，供 scale 校正）",
           _fx_items and len(_fx_items[0]) == 4 and isinstance(_fx_items[0][3], int),
           f"首筆 {_fx_items[0] if _fx_items else None}")
+    check("國泰持股：缺少 Excel 明確基準日不得視為有效", not _cathay.valid_asof(None))
+    check("國泰持股：無效或非 ISO 基準日不得視為有效",
+          not _cathay.valid_asof("2026/12/18") and not _cathay.valid_asof("not-a-date"))
+    check("國泰持股：有效 ISO 基準日可通過",
+          _cathay.valid_asof("2026-12-18"))
 except (ImportError, SystemExit):
     # SystemExit：fetch_etf_holdings_cathay.py 頂部對缺 pandas 以 sys.exit 退出（非 ImportError）；
     # CI 的精簡 python 環境沒有 pandas → fixture 測試優雅略過，不得讓整份測試退出（2026-11-23）。
