@@ -443,7 +443,7 @@ def write_json_atomic(doc):
     os.replace(tmp_path, OUT_PATH)
 
 
-def update_holdings_status_only():
+def update_holdings_status_only(today=None):
     """只刷新動態 Holdings 狀態；不呼叫 TWSE/TPEx，不改靜態 ETF metadata。"""
     try:
         with open(OUT_PATH, encoding="utf-8") as f:
@@ -458,7 +458,7 @@ def update_holdings_status_only():
         with open(os.path.join(DATA, "fetch-log.json"), encoding="utf-8") as f:
             fetch_log_doc = json.load(f)
         counts = apply_holdings_status(
-            doc["etfs"], holdings_doc, fetch_log_doc, previous_etfs=doc["etfs"]
+            doc["etfs"], holdings_doc, fetch_log_doc, today=today, previous_etfs=doc["etfs"]
         )
         write_json_atomic(doc)
     except Exception as e:  # noqa: BLE001

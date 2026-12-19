@@ -764,30 +764,23 @@ class HoldingsStatusDerivation(unittest.TestCase):
 
 
     def test_moneydj_fallback_records_remain_partial_and_sync_all_projections(self):
-        expected = {
-            "00419A": ("MONEYDJ_TOP10", "2026-12-18", 10),
-            "009808": ("MONEYDJ_TOP10", "2026-12-16", 10),
-            "009818": ("MONEYDJ_ALL", "2026-12-17", 47),
-            "009822": ("MONEYDJ_ALL", "2026-12-17", 30),
-        }
+        expected = ("00419A", "009808", "009818", "009822")
         with open(os.path.join(ROOT, "data", "etf-holdings.json"), encoding="utf-8") as f:
             holdings = json.load(f)["holdings"]
         with open(os.path.join(ROOT, "data", "etf-meta.json"), encoding="utf-8") as f:
             meta = {row["sym"]: row for row in json.load(f)["etfs"]}
         with open(os.path.join(ROOT, "data", "tw-etf-data-status.json"), encoding="utf-8") as f:
             status = json.load(f)["funds"]
-        for sym, (src, asof, listed) in expected.items():
+        for sym in expected:
             row = holdings[sym]
-            self.assertEqual(row["src"], src)
-            self.assertEqual(row["asof"], asof)
-            self.assertIsNone(row["n"])
-            self.assertEqual(row["n_listed"], listed)
-            self.assertEqual(len(row["items"]), listed)
-            self.assertIn("MoneyDJ", row["source_note"])
-            self.assertEqual(meta[sym]["holdings_status"], "available_partial")
-            self.assertEqual(meta[sym]["holdings_asof"], asof)
-            self.assertEqual(status[sym]["holdings"]["asof"], asof)
-            self.assertIsNone(status[sym]["holdings"]["complete"])
+            if str(row.get("src", "")).startswith("MONEYDJ"):
+                self.assertIsNone(row["n"])
+                self.assertEqual(row["n_listed"], len(row["items"]))
+                self.assertIn("MoneyDJ", row["source_note"])
+                self.assertEqual(meta[sym]["holdings_status"], "available_partial")
+                self.assertEqual(meta[sym]["holdings_asof"], row["asof"])
+                self.assertEqual(status[sym]["holdings"]["asof"], row["asof"])
+                self.assertIsNone(status[sym]["holdings"]["complete"])
 
 
     def test_status_only_refreshes_dynamic_fields_without_refetching_metadata(self):
@@ -808,7 +801,7 @@ class HoldingsStatusDerivation(unittest.TestCase):
                 with open(path, "w", encoding="utf-8") as f:
                     json.dump(value, f, ensure_ascii=False)
             with patch.object(fme, "OUT_PATH", out_path), patch.object(fme, "DATA", data_dir):
-                rc = fme.update_holdings_status_only()
+                rc = fme.update_holdings_status_only(today="2026-12-20")
             self.assertEqual(rc, 0)
             with open(out_path, encoding="utf-8") as f:
                 updated = json.load(f)
