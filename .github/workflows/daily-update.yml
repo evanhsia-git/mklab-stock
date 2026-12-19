@@ -54,6 +54,11 @@ on:
         required: false
         default: '0'
         type: string
+      cathay_moneydj_probe:
+        description: '唯讀驗證國泰 MoneyDJ 全部持股來源（僅 group=tw-etf、mode=dry-run 有效）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -472,6 +477,9 @@ jobs:
       - name: 安裝依賴
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
+      - name: 國泰 MoneyDJ 全部持股唯讀探測（00878／00881）
+        if: github.event_name == 'workflow_dispatch' && inputs.group == 'tw-etf' && inputs.mode == 'dry-run' && inputs.cathay_moneydj_probe == true
+        run: python skills/data/fetch_etf_holdings_cathay.py --dry-run --only 00878,00881
       - name: ETF 每日淨值與折溢價（TWSE MIS all_etf.txt 單一請求，與台股行情不同來源）
         if: contains(env.RAN_TASKS, 'tw-etf-nav')
         run: |
