@@ -479,7 +479,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: 國泰 MoneyDJ 全部持股唯讀探測（全部既有國泰 ETF）
         if: github.event_name == 'workflow_dispatch' && inputs.group == 'tw-etf' && inputs.mode == 'dry-run' && inputs.cathay_moneydj_probe == true
-        run: python skills/data/fetch_etf_holdings_cathay.py --dry-run
+        run: python skills/data/fetch_etf_holdings_cathay.py --dry-run --probe
       - name: ETF 每日淨值與折溢價（TWSE MIS all_etf.txt 單一請求，與台股行情不同來源）
         if: contains(env.RAN_TASKS, 'tw-etf-nav')
         run: |
