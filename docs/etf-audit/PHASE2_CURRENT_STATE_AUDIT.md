@@ -2,16 +2,18 @@
 
 **報告日期**：2026-12-19 (Asia/Taipei)
 **盤點範圍**：evanhsia-git/mklab-stock Repository 僅讀盤點
-**基準 SHA**：a1a22be75988f5c2a9e8bd15e54011fee8b4baa7 (main HEAD) —— **歷史紀錄：盤點於 2026-12-19，已非最新 main**
+**基準 SHA**：a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0 (main HEAD) —— **歷史紀錄：盤點於 2026-12-19，已非最新 main**
 **報告目錄**：docs/etf-audit/PHASE2_CURRENT_STATE_AUDIT.md (本檔)
 
 ---
 
 ## 1. main HEAD SHA 及盤點時間
 
+**基準核對說明**：本報告首版建立於 2026-12-19 23:31（Asia/Taipei）。當時 main HEAD 為 `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0`（PR #201 的 merge commit）；PR #201 功能 commit `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` 與該 merge commit 的 Git tree SHA 相同（`21b0332594f63dbecf177b31cc07883ba86c4754`），因此其檔案內容一致，但本報告統一以當時 main HEAD `a232dc3` 作為可追溯基準。`01d4748f82fb54fd66283236bb2d675f241bcda0` 是之後更新 main 的 commit，不是本報告首版建立時的基準。
+
 | 項目 | 值 |
 |------|-----|
-| main HEAD SHA | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` (歷史：2026-12-19 盤點時) |
+| main HEAD SHA | `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0` (歷史：2026-12-19 盤點時) |
 | 工作目錄狀態 | 乾淨 (無未提交變更) |
 | 盤點時間 | 2026-12-19 (Asia/Taipei) |
 | 盤點模式 | 唯讀，不修改任何正式程式或資料 |
@@ -58,7 +60,7 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 |------|------|------|------|
 | P0 | 稽核文字/邏輯動態化 | ✅ 已完成 | PHASE2_HANDOFF.md Section G |
 | P0 | fee_verified 跨檔一致性 | ✅ 已完成 | PHASE2_HANDOFF.md Section G |
-| P0 | 0053 gap 定性 (SUSPENDED_NOT_APPLICABLE) | ✅ 已完成 | PHASE2_HANDOFF.md Section G |
+| P0 | 0053 NAV gap 狀態重新核對 | ✅ 已完成 | data/etf-nav.json（record_date=2026-12-18） |
 | P0 | coverage/gaps 重算 | ✅ 已完成 | PHASE2_HANDOFF.md Section G |
 | P1 | 006204 持股修復 (n=0→277 筆) | ✅ 已完成 | PHASE2_HANDOFF.md Section C |
 | P1 | JPMorgan 本地入庫 (55/63 筆) | ✅ 已完成 | PHASE2_HANDOFF.md Section C |
@@ -75,7 +77,7 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 |--------|--------|--------|------|
 | etf-meta | 364 (98.38%) | **375 (100%)** | +U6 六檔 + 4 檔新上市 ETF |
 | etf-holdings | 365 鍵 | **372 條目** | 371 檔三者共有 + 4 檔缺 Holdings + 1 檔孤兒 00986B |
-| etf-nav | 369 (99.73%) | **369 (99.73%)** | 0053 停牌 (SUSPENDED_NOT_APPLICABLE) |
+| etf-nav | 369/370 (99.73%)（2026-12-05 歷史基準） | **375/375 (100%)** | 2026-12-19 基準資料：375 筆均有 NAV 數值；TWSE_MIS 366、MoneyDJ 備援 9；0053 record_date=2026-12-18 |
 | etf-fees | 359 (97.03%) | **369 (98.40%)** | +11 檔 official_verified；缺 6 檔新上市 ETF (00421A/00422A/00423A/00425A/009830/00993B)，尚未抓取費率。etf-fees.csv 共 370 列，其中 00986B 不屬於 ETF 母體，有效覆蓋 369/375 |
 | 官方網址 | 107/118 verified | **107 verified, 11 partial** | 118 檔總數，11 檔保持 partial |
 
@@ -106,7 +108,7 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 | qa_gate.py --gate | ALLOW DEPLOY (Critical 0; warnings 9 為既有項) |
 | test_known_errors.py | 231/231 PASS |
 | database_audit.py (full) | coverage 23 區塊／gaps 16 條重算完成 |
-| 母體雙向比對 | meta 375/375、fees 369/375 (98.40%)、holdings 372/375、nav 369/375 |
+| 母體雙向比對 | meta 375/375、fees 369/375 (98.40%)、holdings 372/375、nav 375/375 (100%) |
 | CSV 驗證 | etf-fees.csv 370 列（其中 00986B 不屬於 ETF 母體，有效覆蓋 369/375，缺 6 檔新上市 ETF）、sym 全非空、utf-8-sig 欄序不變 |
 | 禁區檢查 | git diff 含 prices/kline/history/manifest 者＝0 |
 
@@ -184,10 +186,11 @@ official_url, scale, source_note, src, units
 |---------|------|------|
 | 最新 asof 日期 | 2026-12-16 | 個別資料所屬日期 |
 | 最舊 asof 日期 | 2025-05-06 | 個別資料所屬日期 |
-| 30 天內筆數 | 63 筆 | asof 在 2026-11-19 之後 |
-| 60 天內筆數 | 128 筆 | asof 在 2026-10-20 之後 |
-| 90 天以上筆數 | 73 筆 | asof 在 2026-09-20 之前 |
-| 180 天以上筆數 | 18 筆 | asof 在 2026-06-22 之前 |
+| 30 天內筆數 | 146 筆 | asof >= 2026-11-19；僅計有 asof 的 200 筆 |
+| 60 天內筆數 | 197 筆 | asof >= 2026-10-20；僅計有 asof 的 200 筆 |
+| 90 天以上筆數 | 3 筆 | asof < 2026-09-20；僅計有 asof 的 200 筆 |
+| 180 天以上筆數 | 3 筆 | asof < 2026-06-22；僅計有 asof 的 200 筆 |
+| 缺少 asof 筆數 | 172 筆 | 372 條目中有 200 筆具備 asof；172 筆日期缺漏，不能直接視為新鮮或 stale |
 | 文件更新日期 | 2026-11-05 | meta.as_of，非全體資料日期 |
 
 **日期定義區分**：
@@ -195,7 +198,7 @@ official_url, scale, source_note, src, units
 - **個別資料所屬日期 (holdings[].asof)**：各條目持股資料的實際日期，範圍 2025-05-06 ~ 2026-12-16
 - **實際抓取時間**：執行 fetch_etf_holdings_*.py 的時間點，不等於 asof 日期
 
-**關鍵發現**：不得將 meta.as_of 誤用為資料新鮮度指標。實際持股資料有 63 筆在 30 天內更新，73 筆超過 90 天，18 筆超過 180 天。
+**關鍵發現**：不得將 meta.as_of 誤用為資料新鮮度指標。372 筆中有 172 筆缺少個別 asof，應列為「新鮮度未知」；有 asof 的 200 筆中，146 筆在 30 天內、197 筆在 60 天內，3 筆超過 90 天（亦有 3 筆超過 180 天）。缺少日期不得直接推定資料 stale。
 
 ### 5.2 Holdings 來源分布
 
@@ -262,7 +265,7 @@ git push 到 main
 | **pending_disclosure** | 新上市 ETF，尚未揭露持股資料 | 00423A, 00425A, 00993B, 009830 等新上市 ETF | 是，但非失敗，等待官方揭露 |
 | **source_failed** | 抓取嘗試但來源失敗 (403, 502 等) | 施羅德/貝萊德/兆豐官網 403 | 是，需替代策略 |
 | **stale** | 持股資料超過 90 天未更新 | 部分 ETF asof 超過 90 天 | 是，優先補抓 |
-| **suspended_not_applicable** | 停牌 ETF，不適用持股資料 | 0053 等停牌 ETF | 否，保持 null |
+| **suspended_not_applicable** | 有明確官方證據確認停牌，且因此不適用持股資料 | 僅限逐檔核實的停牌 ETF；不得因 NAV/holdings 缺值推定停牌 | 否，保持 null |
 
 **stale 與 source_failed 同時發生時的處理方式**：
 - 若某檔 ETF 同時為 stale 且 source_failed，優先標記為 **source_failed**，因為這表示資料來源本身不可用，而非僅是時間過久。
@@ -453,7 +456,7 @@ tw-etf job (concurrency: mklab-git-push)
 | 風險項目 | 說明 | 嚴重度 | 證據 |
 |---------|------|--------|------|
 | 持股來源 403 | 施羅德/貝萊德/兆豐官網 403 (WAF 擋 datacenter IP)，無法從 VPS/Actions 抓取 | 高 | PHASE2_HANDOFF.md Section E 項目 2-4 |
-| Holdings 新鮮度 | meta.as_of = 2026-11-05 僅為文件更新標記，實際持股資料有 73 筆超過 90 天，18 筆超過 180 天 | 中 | 第 5.1 節 |
+| Holdings 新鮮度 | 372 筆中 172 筆缺少個別 asof（新鮮度未知）；有日期的 200 筆中 3 筆超過 90 天 | 中 | 第 5.1 節 |
 | ETF 母體一致性 | 371 檔三者共有，4 檔缺 Holdings (00423A/00425A/00993B/009830)，1 檔孤兒 00986B | 中 | 第 3.2、15.3 節 |
 | stocks.json 體積 | 1,320,697 bytes (1,289.74 KiB)，接近 1,200 KiB 目標 | 中 | 第 4.1、15.7 節 |
 | etf-price-history-bfill.json 體積 | 2,636,032 bytes (2.6 MB)，大檔案可能影響效能 | 低 | 第 4.1 節 |
@@ -486,7 +489,7 @@ tw-etf job (concurrency: mklab-git-push)
 | # | 目標 | 現況問題 | 涉及檔案 | 預期修改 | 相依工作 | 風險 | QA 驗收條件 | 回復方式 |
 |---|------|---------|---------|---------|---------|------|------------|---------|
 | P1-1 | 403 資料採集策略 | 施羅德/貝萊德/兆豐官網 403，VPS/Actions 無法抓取 | skills/data/fetch_etf_holdings_*.py | 家用 IP 採集官方持股頁，或 CMoney/MoneyDJ 第三方來源標記 | 無 | 中 (資料誠信紅線：不繞 WAF) | 受影響 ETF 持股資料可補齊，未驗證的第三方資料不覆蓋較新官方資料 | 回滾至現有狀態 |
-| P1-2 | Holdings 新鮮度 | 73 筆超過 90 天，18 筆超過 180 天，meta.as_of 僅為文件標記 | data/etf-holdings.json, skills/data/fetch_etf_holdings_*.py | 執行持股更新，確保資料新鮮，優先處理 stale ETF | P1-1 | 低 | 持股資料更新至最近交易日 | 回滾至舊資料 |
+| P1-2 | Holdings 日期完整度 | 172/372 筆缺少 asof；有日期的 200 筆中 3 筆超過 90 天，meta.as_of 僅為文件標記 | data/etf-holdings.json, skills/data/fetch_etf_holdings_*.py | 先釐清並補齊可驗證的個別 asof；再針對 3 筆舊資料確認是否需更新，不得將缺日期直接標成 stale | P1-1 | 低 | 日期缺漏有來源證據或明確未知狀態；舊資料逐筆處理 | 回滾至舊資料 |
 | P1-3 | 實際來源失敗及補跑驗證 | 確認 partial 狀態可正常推送，失敗來源由 21:00 補跑班自癒 | scripts/update_state.py, .github/workflows/daily-update.yml | 僅觀察，不修改程式，驗證 partial 推送機制正常運作 | 無 | 低 | 部分失敗後資料仍可推送，失敗來源自癒 | 保持現狀 |
 
 ### 11.3 P2：中風險、架構及資料管理改善
@@ -512,7 +515,7 @@ tw-etf job (concurrency: mklab-git-push)
 |------|------|------|
 | 保留舊 writer | 新架構驗證前，保留現有的 integrate_etf_holdings.py 寫入邏輯 | skills/data/integrate_etf_holdings.py |
 | 保留舊資料 | 不刪除任何現有 JSON 資料檔 | data/*.json |
-| 回復點 | main HEAD SHA `a1a22be75` 為回復基準 | Git |
+| 回復點 | main HEAD SHA `a232dc34a` 為回復基準 | Git |
 | QA Gate 閘門 | 任何修改必須通過 qa_gate.py --gate (Critical ERROR: 0) | skills/qa-gate/qa_gate.py |
 | 測試回歸 | 所有現有測試必須繼續通過 (22/22 PASS) | tests/ |
 
@@ -543,7 +546,7 @@ tw-etf job (concurrency: mklab-git-push)
 
 ## 15. 第二輪驗收結果 (2026-12-19)
 
-本輪驗收針對第一輪盤點報告的 10 項關鍵問題進行了逐項核對，所有證據均來自 main HEAD `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` 的實際程式碼與資料檔案。
+本輪驗收針對第一輪盤點報告的 10 項關鍵問題進行了逐項核對，所有證據均來自 main HEAD `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0` 的實際程式碼與資料檔案。
 
 ### 15.1 報告提交狀態 (歷史紀錄)
 
@@ -560,7 +563,7 @@ tw-etf job (concurrency: mklab-git-push)
 
 | 項目 | 預期值 | 實際值 | 結果 |
 |------|--------|--------|------|
-| main HEAD SHA | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` | ✅ 一致 |
+| main HEAD SHA | `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0` | `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0` | ✅ 一致 |
 | 工作目錄 | 乾淨 | 乾淨 | ✅ 一致 |
 
 ### 15.3 ETF 母體集合關係 (2026-12-19 統計)
@@ -653,7 +656,7 @@ tw-etf job (concurrency: mklab-git-push)
 
 **P1 (低風險、必要基礎修正)**：
 1. P1-1: 403 資料採集策略 (施羅德/貝萊德/兆豐) - 依賴：無
-2. P1-2: Holdings 新鮮度 (73 筆超過 90 天) - 依賴：P1-1
+2. P1-2: Holdings 日期完整度 (172 筆缺 asof；另有 3 筆超過 90 天) - 依賴：P1-1
 3. P1-3: 實際來源失敗及補跑驗證 (確認 partial 推送) - 依賴：無
 
 **P2 (中風險、架構及資料管理改善)**：
@@ -779,7 +782,7 @@ tw-etf job (concurrency: mklab-git-push)
 本報告目前狀態：
 
 - PR #202 已存在於分支 `audit/etf-phase2-current-state-20261219`，且仍為 **Draft**
-- 本輪文件修正 (第五輪) 已完成，尚待使用者審查
+- 本文件為唯讀盤點報告，已完成多輪內容與版本資訊整理，尚待使用者審查
 - 尚未取得合併批准
 - Phase 2 尚未獲准開始
 
@@ -796,20 +799,20 @@ tw-etf job (concurrency: mklab-git-push)
 
 ## 結論
 
-經過完整環境盤點與第五輪修正，確認：
+經過環境盤點與多輪文件校正，確認：
 
 1. **PR #82 仍為開啟 Draft 狀態**，僅包含 TODO 文件，未在 main 上實作任何程式碼。
-2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 375/375，holdings 372 條目 (371 共用 + 4 新上市缺 holdings)，fees 369/375 (98.40%)，nav 369/375，官方網址 107 verified/11 partial。
+2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 375/375，holdings 372 條目 (371 共用 + 4 新上市缺 holdings)，fees 369/375 (98.40%)，NAV 375/375 (100%)，官方網址 107 verified/11 partial。
 3. **ETF 資料架構清晰**，stocks.json 與 etf-holdings.json 已分離 (PR #201 已移除重複欄位)。
 4. **JPMorgan 風險已解消**：partial 狀態可正常推送，只有全部來源失敗才會阻止推送，無需修改 workflow。
-5. **主要風險**在於持股來源 403 (施羅德/貝萊德/兆豐) 和 Holdings 新鮮度 (73 筆超過 90 天)。
+5. **主要風險**在於持股來源 403 (施羅德/貝萊德/兆豐)，以及 Holdings 日期完整度（172 筆缺少個別 asof；另有 3 筆超過 90 天）。
 6. **建議採用 P1/P2/P3 階段式計畫**，優先解決 P1 必要基礎修正，再進行 P2 架構改善，最後評估 P3 高風險項目。
 
-7. **基準與 PR 狀態**：
-   - 最新 main SHA：`01d4748f82fb54fd66283236bb2d675f241bcda0`
-   - PR #202 分支最新 commit SHA：`0ec044bb8f565f0967f8a9441114ee60d3c2909d`
-   - PR #202 狀態：**Draft**，HEAD 基於 `audit/etf-phase2-current-state-20261219` 分支，比 main 超前 8 個 commit，落後 3 個 commit
-   - Merge base：`ca1e8e588275a344a7c1916c8c185488de23d821`
-   - 正式 Phase 2 必須以當時最新 main 重新盤點，不可直接沿用本次舊基準。
+7. **盤點基準與版本資訊（歷史快照，非即時 PR 狀態）**：
+   - 本報告首版建立時的 main HEAD：`a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0`（2026-12-19 23:31 Asia/Taipei）
+   - 本報告盤點時記錄的 Merge base：`ca1e8e588275a344a7c1916c8c185488de23d821`
+   - 本節不記錄 PR #202 的 HEAD SHA、Ahead / Behind 或 Compare status，因為這些是會隨分支新 commit 及 main 更新而改變的即時資訊；請以 [PR #202](https://github.com/evanhsia-git/mklab-stock/pull/202) 頁面及 GitHub Compare API 為準。
+   - 上述 main SHA 與 Merge base 僅供追溯本次盤點所依據的歷史基準，不代表目前最新 main 或目前 PR 比較結果。
+   - 正式 Phase 2 必須以啟動當時最新 main 重新盤點，不可直接沿用本次歷史快照。
 
 本報告僅供盤點與規劃參考，不構成實作授權。◕‿◕
