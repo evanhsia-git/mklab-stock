@@ -82,7 +82,7 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 | 官方網址 | 107/118 verified | **107 verified, 11 partial** | 118 檔總數，11 檔保持 partial |
 
 **ETF 母體分布 (2026-12-19)**：
-- **371 檔**：三者共有 (etf-meta / stocks.json / etf-hholdings)
+- **371 檔**：三者共有 (etf-meta / stocks.json / etf-holdings)
 - **4 檔缺少 Holdings**：00423A, 00425A, 00993B, 009830 (新上市 ETF，尚未抓取持股)
 - **1 檔 Holdings 孤兒資料**：00986B (n=None, src=CMONEY, items=10，不在 etf-meta/stocks.json，可能為舊資料或已下市 ETF，**不可直接刪除**)
 
@@ -122,7 +122,7 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 |------|------|---------|------|---------|-----------|-----------|---------|
 | data/stocks.json | 1,320,697 bytes | 1,468 筆 (ETF 375) | {meta, stocks} | 2026-12-19 | 前端、QA、測試 | fetch_data.py, integrate_etf_holdings.py | 中 (接近 1,200 KiB 目標) |
 | data/etf-meta.json | 353,044 bytes | 375 檔 ETF | {meta, etfs} | 2026-12-19 | 前端、QA、測試 | fetch_etf_meta.py, classify_etf.py | 低 |
-| data/etf-hholdings.json | 682,984 bytes | 372 條目 | {meta, holdings} | 2026-11-05 | integrate_etf_holdings.py, data_rules.py, 前端 | fetch_etf_holdings_*.py, accumulate_etf_holdings_history.py | 低 |
+| data/etf-holdings.json | 682,984 bytes | 372 條目 | {meta, holdings} | 2026-11-05 | integrate_etf_holdings.py, data_rules.py, 前端 | fetch_etf_holdings_*.py, accumulate_etf_holdings_history.py | 低 |
 | data/etf-nav.json | 50,751 bytes | NAV 資料 | {meta, navs} | 2026-12-19 | 前端、QA | fetch_etf_nav.py | 低 |
 | data/etf-yield.json | 22,024 bytes | 績效資料 | — | 2026-12-19 | 前端 | fetch_etf_yield.py | 低 |
 | data/etf-fees.csv | 60,080 bytes | 370 列 | CSV | 2026-12-19 | QA、測試 | fetch_etf_fees.py | 低 |
@@ -135,9 +135,9 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 | data/tw-etf-fees.json | 485,702 bytes | 費用資料 | — | 2026-12-12 | — | — | 低 |
 | data/tw-etf-meta.json | 691,489 bytes | Meta 資料 | — | 2026-12-19 | — | — | 低 |
 | data/etf-price-history-bfill.json | 2,636,032 bytes | 價格歷史 | — | 2026-12-09 | — | — | 高 (2.6 MB) |
-| data/etf-hholdings-history/index.json | 4,096 bytes | 歷史索引 | — | — | — | accumulate_etf_holdings_history.py | 低 |
+| data/etf-holdings-history/index.json | 4,096 bytes | 歷史索引 | — | — | — | accumulate_etf_holdings_history.py | 低 |
 
-### 4.2 stocks.json 與 etf-hholdings.json 的資料邊界
+### 4.2 stocks.json 與 etf-holdings.json 的資料邊界
 
 **stocks.json 中的 ETF 欄位** (375 筆 ETF 記錄)：
 ```
@@ -148,7 +148,7 @@ ytd, pos52w_level, ma5, ma10, ma20, ma30, rsi14, macd_dif, macd_dea, macd_hist,
 kd_k, kd_d, corporate_action
 ```
 
-**etf-hholdings.json 中的 ETF 持股欄位** (372 條目)：
+**etf-holdings.json 中的 ETF 持股欄位** (372 條目)：
 ```
 asof, aum, distributions, extra, fees_official, futures, holders, issuer,
 items, market, n, n_listed, name, nav, nav_official, nav_per_unit, note,
@@ -157,9 +157,9 @@ official_url, scale, source_note, src, units
 
 **資料邊界評估**：
 - stocks.json 中 **不再包含** `holdings_count` 和 `holdings_source` (PR #201 已移除)
-- stocks.json 中 **不包含** ETF 持股明細 (items)，持股明細完全獨立於 etf-hholdings.json
+- stocks.json 中 **不包含** ETF 持股明細 (items)，持股明細完全獨立於 etf-holdings.json
 - stocks.json 中的 ETF 記錄僅包含基本行情、財務、技術指標欄位
-- etf-hholdings.json 包含完整的持股明細 (items)、NAV、費用等持股相關資料
+- etf-holdings.json 包含完整的持股明細 (items)、NAV、費用等持股相關資料
 - **結論**：ETF 持股資料已完全獨立於 stocks.json，沒有不必要的資料混入股票主資料
 
 ---
@@ -170,7 +170,7 @@ official_url, scale, source_note, src, units
 
 | 項目 | 值 | 說明 |
 |------|-----|------|
-| 檔案 | `data/etf-hholdings.json` | 獨立 ETF 持股資料檔 |
+| 檔案 | `data/etf-holdings.json` | 獨立 ETF 持股資料檔 |
 | 條目數 | 372 | `holdings` 物件的鍵數 |
 | meta.as_of | 2026-11-05 | **文件更新日期標記**（非全體資料日期，僅表示最後一次完整更新的參考點）|
 | n 欄位不為 null | 190/372 | 可證實的成份股總數 (官方直出完整清單) |
@@ -223,7 +223,7 @@ official_url, scale, source_note, src, units
 ### 5.3 Holdings 資料流 (GitHub Actions daily-update.yml)
 
 ```
-tw-etf-hholdings (半月制：1-15 日 / 16-月底)
+tw-etf-holdings (半月制：1-15 日 / 16-月底)
     │
     ▼
 scripts/update_state.py holdings-run --defer-final-status
@@ -284,10 +284,10 @@ git push 到 main
 | 儲存位置 | 優點 | 缺點 | 結論 |
 |---------|------|------|------|
 | **data/etf-meta.json** | 已有 375 檔 ETF 完整清單，每個 ETF 已有 sym、name、listing_date 等欄位，可擴充 holdings_status 欄位 | 需在每個 etf 條目中新增 holdings_status 欄位，不改變既有結構 | **建議採用** — 自然的 ETF 主資料載體，可直接關聯 sym |
-| **data/etf-hholdings.json** | 已有持股資料結構 | 僅保存實際持股資料，**不應**儲存狀態，因為沒有 holdings 條目的 ETF 無法在此表達狀態 | 不採用為主要狀態儲存 |
+| **data/etf-holdings.json** | 已有持股資料結構 | 僅保存實際持股資料，**不應**儲存狀態，因為沒有 holdings 條目的 ETF 無法在此表達狀態 | 不採用為主要狀態儲存 |
 | 新增獨立狀態檔案 | 結構清晰，不影響現有檔案 | 違反「不新增重複資料檔」原則 | **不採用** |
 
-**建議**：沿用 `data/etf-meta.json`，在每個 ETF 條目中新增 `holdings_status` 欄位（available / available_partial / pending_disclosure / source_failed / stale / suspended_not_applicable），並保留 `holdings_asof` 記錄最後抓取日期。`data/etf-hholdings.json` 僅保存實際持股資料，不建立空白 holdings 假資料。這樣可以：
+**建議**：沿用 `data/etf-meta.json`，在每個 ETF 條目中新增 `holdings_status` 欄位（available / available_partial / pending_disclosure / source_failed / stale / suspended_not_applicable），並保留 `holdings_asof` 記錄最後抓取日期。`data/etf-holdings.json` 僅保存實際持股資料，不建立空白 holdings 假資料。這樣可以：
 1. 表達「沒有 holdings 條目的 ETF」狀態（pending_disclosure）
 2. 不新增重複資料檔
 3. 不修改正式程式（僅擴充現有欄位）
@@ -302,19 +302,19 @@ git push 到 main
 | skills/data/fetch_etf_meta.py | ETF 基本資料抓取 | TWSE/MOPS API | data/etf-meta.json | 週日 (tw-etf-meta) |
 | skills/data/fetch_etf_nav.py | ETF NAV 抓取 | TWSE MIS all_etf.txt | data/etf-nav.json | 每日 (tw-etf-nav) |
 | skills/data/fetch_etf_yield.py | ETF 績效抓取 | — | data/etf-yield.json | 每日 (tw-etf-nav) |
-| skills/data/fetch_etf_holdings_cathay.py | 國泰持股抓取 | 國泰官網 | data/etf-hholdings.json | 半月制 |
-| skills/data/fetch_etf_holdings_active.py | 主動式 ETF 持股 | 多個來源 | data/etf-hholdings.json | 半月制 |
-| skills/data/fetch_etf_holdings_ftft_monthly.py | 富邦月線持股 | 富邦官網 | data/etf-hholdings.json | 半月制 |
-| skills/data/fetch_etf_holdings_uobam.py | 聯博持股 | 聯博官網 | data/etf-hholdings.json | 半月制 |
-| skills/data/fetch_etf_holdings_usitc.py | USITC 持股 | USITC 官網 | data/etf-hholdings.json | 半月制 |
+| skills/data/fetch_etf_holdings_cathay.py | 國泰持股抓取 | 國泰官網 | data/etf-holdings.json | 半月制 |
+| skills/data/fetch_etf_holdings_active.py | 主動式 ETF 持股 | 多個來源 | data/etf-holdings.json | 半月制 |
+| skills/data/fetch_etf_holdings_ftft_monthly.py | 富邦月線持股 | 富邦官網 | data/etf-holdings.json | 半月制 |
+| skills/data/fetch_etf_holdings_uobam.py | 聯博持股 | 聯博官網 | data/etf-holdings.json | 半月制 |
+| skills/data/fetch_etf_holdings_usitc.py | USITC 持股 | USITC 官網 | data/etf-holdings.json | 半月制 |
 
 ### 6.2 ETF Holdings Builder
 
 | 程式 | 責任 | 輸入 | 輸出 | 執行條件 |
 |------|------|------|------|---------|
-| skills/data/integrate_etf_holdings.py | 將 holdings 寫入 stocks.json | data/etf-hholdings.json, data/stocks.json | data/stocks.json | 半月制 (整合到 tw-etf-holdings job) |
+| skills/data/integrate_etf_holdings.py | 將 holdings 寫入 stocks.json | data/etf-holdings.json, data/stocks.json | data/stocks.json | 半月制 (整合到 tw-etf-holdings job) |
 | skills/data/integrate_etf_extras.py | ETF 補充資料 (規模/受益人數/分類/保管費) | — | data/stocks.json | 週日 (tw-etf-meta) |
-| skills/data/accumulate_etf_holdings_history.py | 持股歷史累積 | data/etf-hholdings.json | data/etf-hholdings-history/ | 半月制 |
+| skills/data/accumulate_etf_holdings_history.py | 持股歷史累積 | data/etf-holdings.json | data/etf-holdings-history/ | 半月制 |
 
 ### 6.3 ETF 資料整合程式
 
@@ -328,8 +328,8 @@ git push 到 main
 | 程式 | 責任 | 輸入 | 輸出 | 執行條件 |
 |------|------|------|------|---------|
 | skills/qa-gate/qa_gate.py | QA Gate 閘門 | 所有 data/*.json | 判定 ALLOW/BLOCK | 每個 tw-etf job 結束前 |
-| skills/data/data_rules.py | 資料品質規則 (ETF_) | data/stocks.json, data/etf-hholdings.json, data/etf-meta.json | 錯誤清單 | tw-etf-qa 步驟 |
-| scripts/verify_pcf_nav.py | PCF 與 NAV 驗證 | data/etf-hholdings.json, data/etf-nav.json | 驗證結果 | 半月制 (tw-etf-holdings) |
+| skills/data/data_rules.py | 資料品質規則 (ETF_) | data/stocks.json, data/etf-holdings.json, data/etf-meta.json | 錯誤清單 | tw-etf-qa 步驟 |
+| scripts/verify_pcf_nav.py | PCF 與 NAV 驗證 | data/etf-holdings.json, data/etf-nav.json | 驗證結果 | 半月制 (tw-etf-holdings) |
 | scripts/database_audit.py | 資料庫覆蓋率稽核 | 所有 data/*.json | coverage/gaps 報告 | QA Gate |
 
 ### 6.5 Reader
@@ -337,7 +337,7 @@ git push 到 main
 | 程式 | 責任 | 輸入 | 輸出 | 執行條件 |
 |------|------|------|------|---------|
 | 前端 HTML/JavaScript | ETF 顯示 | data/etf-*.json, data/stocks.json | 網頁呈現 | 用戶瀏覽 |
-| scripts/update_state.py | 狀態查詢 | data/etf-hholdings.json (間接) | 狀態紀錄 | 每個 workflow job |
+| scripts/update_state.py | 狀態查詢 | data/etf-holdings.json (間接) | 狀態紀錄 | 每個 workflow job |
 
 ### 6.6 Writer
 
@@ -345,8 +345,8 @@ git push 到 main
 |------|------|------|------|---------|
 | skills/data/fetch_etf_meta.py | 寫入 etf-meta | TWSE/MOPS API | data/etf-meta.json | 週日 |
 | skills/data/fetch_etf_nav.py | 寫入 etf-nav | TWSE MIS | data/etf-nav.json | 每日 |
-| skills/data/fetch_etf_holdings_*.py | 寫入 etf-hholdings | 各官網 | data/etf-hholdings.json | 半月制 |
-| skills/data/integrate_etf_holdings.py | 寫入 stocks.json (holdings 欄位) | data/etf-hholdings.json | data/stocks.json | 半月制 |
+| skills/data/fetch_etf_holdings_*.py | 寫入 etf-holdings | 各官網 | data/etf-holdings.json | 半月制 |
+| skills/data/integrate_etf_holdings.py | 寫入 stocks.json (holdings 欄位) | data/etf-holdings.json | data/stocks.json | 半月制 |
 
 ---
 
@@ -404,7 +404,7 @@ tw-etf job (concurrency: mklab-git-push)
 |---------|---------|---------|
 | JSON 語法 | 所有 data/*.json | ✅ |
 | Schema 驗證 | data/stocks.json (master.schema.json) | ✅ |
-| 資料檔案大小預算 | etf-hholdings.json 使用 gzip 容量 | ✅ |
+| 資料檔案大小預算 | etf-holdings.json 使用 gzip 容量 | ✅ |
 | security_type 檢查 | stocks.json 每筆記錄 | ✅ (stock/etf/bond_etf/...) |
 | etf-meta 計數 | etf-meta.json etfs 陣列長度 | ✅ |
 | 其他 QA 檢查 | 見 qa_gate.py | ✅ |
@@ -438,10 +438,10 @@ tw-etf job (concurrency: mklab-git-push)
 
 | 項目 | 分類 | 說明 | 證據 |
 |------|------|------|------|
-| 欄位與讀寫端盤點 | 已完成 | stocks.json 與 etf-hholdings.json 欄位邊界清晰，PR #201 已移除重複欄位 | 第 4.2 節 |
+| 欄位與讀寫端盤點 | 已完成 | stocks.json 與 etf-holdings.json 欄位邊界清晰，PR #201 已移除重複欄位 | 第 4.2 節 |
 | 缺值語義 | 已完成 | null = 停牌/缺值合法，缺席不驗證 | master.schema.json x-notes |
-| 資料來源與日期 | 已完成 | 每個欄位都有 source/price_asof/asof | etf-meta.json, etf-hholdings.json |
-| Holdings 獨立資料域 | 已完成 | etf-hholdings.json 獨於 stocks.json | PR #201 已移除 holdings_count/source |
+| 資料來源與日期 | 已完成 | 每個欄位都有 source/price_asof/asof | etf-meta.json, etf-holdings.json |
+| Holdings 獨立資料域 | 已完成 | etf-holdings.json 獨於 stocks.json | PR #201 已移除 holdings_count/source |
 | 來源失敗保護 | 已完成 | partial 狀態可正常推送，只有全部來源失敗才阻止推送，無需修改 workflow | Section 7.3、15.6 |
 | 舊新資料比對 | 部分完成 | coverage/gaps 重算，但未對所有欄位進行舊新比對 | PHASE2_HANDOFF.md Section G |
 | 相容切換 | 未完成 | 無明確的舊新架構切換機制 | — |
@@ -488,15 +488,15 @@ tw-etf job (concurrency: mklab-git-push)
 | # | 目標 | 現況問題 | 涉及檔案 | 預期修改 | 相依工作 | 風險 | QA 驗收條件 | 回復方式 |
 |---|------|---------|---------|---------|---------|------|------------|---------|
 | P1-1 | 403 資料採集策略 | 施羅德/貝萊德/兆豐官網 403，VPS/Actions 無法抓取 | skills/data/fetch_etf_holdings_*.py | 家用 IP 採集官方持股頁，或 CMoney/MoneyDJ 第三方來源標記 | 無 | 中 (資料誠信紅線：不繞 WAF) | 受影響 ETF 持股資料可補齊，未驗證的第三方資料不覆蓋較新官方資料 | 回滾至現有狀態 |
-| P1-2 | Holdings 新鮮度 | 73 筆超過 90 天，18 筆超過 180 天，meta.as_of 僅為文件標記 | data/etf-hholdings.json, skills/data/fetch_etf_holdings_*.py | 執行持股更新，確保資料新鮮，優先處理 stale ETF | P1-1 | 低 | 持股資料更新至最近交易日 | 回滾至舊資料 |
+| P1-2 | Holdings 新鮮度 | 73 筆超過 90 天，18 筆超過 180 天，meta.as_of 僅為文件標記 | data/etf-holdings.json, skills/data/fetch_etf_holdings_*.py | 執行持股更新，確保資料新鮮，優先處理 stale ETF | P1-1 | 低 | 持股資料更新至最近交易日 | 回滾至舊資料 |
 | P1-3 | 實際來源失敗及補跑驗證 | 確認 partial 狀態可正常推送，失敗來源由 21:00 補跑班自癒 | scripts/update_state.py, .github/workflows/daily-update.yml | 僅觀察，不修改程式，驗證 partial 推送機制正常運作 | 無 | 低 | 部分失敗後資料仍可推送，失敗來源自癒 | 保持現狀 |
 
 ### 11.3 P2：中風險、架構及資料管理改善
 
 | # | 目標 | 現況問題 | 涉及檔案 | 預期修改 | 相依工作 | 風險 | QA 驗收條件 | 回復方式 |
 |---|------|---------|---------|---------|---------|------|------------|---------|
-| P2-1 | ETF 母體一致性 | 371 檔三者共有，4 檔缺 Holdings (00423A/00425A/00993B/009830)，1 檔孤兒 00986B | data/stocks.json, data/etf-hholdings.json | 對齊 ETF 清單，標記 pending_disclosure 狀態 | P2-2 | 低 | ETF 清單一致性 | 回滾至現有狀態 |
-| P2-2 | Holdings 狀態分類 | 需區分 available / available_partial / pending_disclosure / source_failed / stale / suspended_not_applicable | data/etf-meta.json (holdings_status 欄位) | 在每個 etf 條目中新增 holdings_status，etf-hholdings.json 僅保存實際持股資料 | P2-1 | 低 | 狀態分類正確反映每檔 ETF 持股情況 | 回滾至現有狀態 |
+| P2-1 | ETF 母體一致性 | 371 檔三者共有，4 檔缺 Holdings (00423A/00425A/00993B/009830)，1 檔孤兒 00986B | data/stocks.json, data/etf-holdings.json | 對齊 ETF 清單，標記 pending_disclosure 狀態 | P2-2 | 低 | ETF 清單一致性 | 回滾至現有狀態 |
+| P2-2 | Holdings 狀態分類 | 需區分 available / available_partial / pending_disclosure / source_failed / stale / suspended_not_applicable | data/etf-meta.json (holdings_status 欄位) | 在每個 etf 條目中新增 holdings_status，etf-holdings.json 僅保存實際持股資料 | P2-1 | 低 | 狀態分類正確反映每檔 ETF 持股情況 | 回滾至現有狀態 |
 | P2-3 | 費率規則修復 | 00982T fee_verified=true 但 total_fee=null | skills/data/etf_fee_rules.py, data/etf-fees.csv | 修復 _calculate_rule_fee() fixed 方法 AUM=null 問題 | 無 | 中 (費率錯誤) | fee_verified=true 必須有非 null total_fee | 回滾費率規則 |
 
 ### 11.4 P3：高風險、相容切換及舊機制退場
@@ -571,10 +571,10 @@ tw-etf job (concurrency: mklab-git-push)
 |------|------|------|
 | etf-meta.json | 375 筆 | ETF 基本資料母體 |
 | stocks.json | 375 筆 ETF | 與 etf-meta 完全一致 |
-| etf-hholdings.json | 372 條目 | 持股資料，371 共用 + 4 缺 + 1 孤兒 |
+| etf-holdings.json | 372 條目 | 持股資料，371 共用 + 4 缺 + 1 孤兒 |
 
 **ETF 母體集合關係**：
-- **371 檔**：三者共有 (etf-meta / stocks.json / etf-hholdings)
+- **371 檔**：三者共有 (etf-meta / stocks.json / etf-holdings)
 - **4 檔缺少 Holdings**：00423A, 00425A, 00993B, 009830 (新上市 ETF，尚未抓取持股)
 - **1 檔 Holdings 孤兒資料**：00986B (n=None, src=CMONEY, items=10；不在 etf-meta/stocks.json，可能為舊資料或已下市 ETF，**不可直接刪除**)
 
@@ -584,7 +584,7 @@ tw-etf job (concurrency: mklab-git-push)
 
 | 指標 | 數值 | 定義 | 證據 |
 |------|------|------|------|
-| holdings 條目總數 | 372 | `data/etf-hholdings.json` 中 `holdings` 物件的鍵數 | 實際檔案讀取 |
+| holdings 條目總數 | 372 | `data/etf-holdings.json` 中 `holdings` 物件的鍵數 | 實際檔案讀取 |
 | n 欄位不為 null | 190/372 | 可證實的成份股總數 (官方直出完整清單) | meta.note 說明 |
 | n 欄位為 null | 182/372 | 僅取得權重前 10 大，無法證實總數 | meta.note 說明 |
 | src 欄位完整度 | 372/372 | 所有條目都有來源標記 | 實際檢查 |
@@ -802,7 +802,7 @@ tw-etf job (concurrency: mklab-git-push)
 
 1. **PR #82 仍為開啟 Draft 狀態**，僅包含 TODO 文件，未在 main 上實作任何程式碼。
 2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 375/375，holdings 372 條目 (371 共用 + 4 新上市缺 holdings)，fees 369/375 (98.40%)，nav 369/375，官方網址 107 verified/11 partial。
-3. **ETF 資料架構清晰**，stocks.json 與 etf-hholdings.json 已分離 (PR #201 已移除重複欄位)。
+3. **ETF 資料架構清晰**，stocks.json 與 etf-holdings.json 已分離 (PR #201 已移除重複欄位)。
 4. **JPMorgan 風險已解消**：partial 狀態可正常推送，只有全部來源失敗才會阻止推送，無需修改 workflow。
 5. **主要風險**在於持股來源 403 (施羅德/貝萊德/兆豐) 和 Holdings 新鮮度 (73 筆超過 90 天)。
 6. **建議採用 P1/P2/P3 階段式計畫**，優先解決 P1 必要基礎修正，再進行 P2 架構改善，最後評估 P3 高風險項目。
