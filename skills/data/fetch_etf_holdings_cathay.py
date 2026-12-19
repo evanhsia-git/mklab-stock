@@ -33,7 +33,7 @@ UA = {
 }
 BASE = "https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm"
 DELAY = 0.35
-MIN_WEIGHT_TOTAL = 50.0
+MIN_WEIGHT_TOTAL = 90.0
 MAX_WEIGHT_TOTAL = 105.0
 
 
@@ -215,11 +215,12 @@ def main():
         from collections import Counter
         counts = Counter((entry or {}).get("src") for entry in holdings.values())
         doc.setdefault("meta", {})["src_counts"] = dict(counts)
-        note = doc.setdefault("meta", {}).get("note", "")
-        if "MONEYDJ_ALL" not in note:
-            doc["meta"]["note"] = (
-                note.rstrip() + "；MONEYDJ_ALL＝MoneyDJ 第三方全部持股頁，非投信官方直出"
-            )
+        doc.setdefault("meta", {})["note"] = (
+            "n = 可證實的成份股總數；前十大或無法證實完整性的來源 n 保留 null。"
+            "src：FUBON/YUANTA＝投信官方直出；CATHAY＝歷史國泰官方來源（僅舊資料殘留）；"
+            "MONEYDJ_ALL＝MoneyDJ 第三方全部持股頁，非投信官方直出；"
+            "CMoney/YFINANCE＝第三方備援，依各 entry 的 source_note 判斷揭露範圍。"
+        )
         out_size = atomic_write_json(HOLDINGS_PATH, doc)
         print(f"[cathay-moneydj] 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB）")
     return 1 if failed else 0
