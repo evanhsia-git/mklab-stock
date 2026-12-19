@@ -2,8 +2,8 @@
   "schema_version": "1.0.0",
   "generated_at": "2026-12-19",
   "tw": {
-    "source": "yfinance ^TWII（代理基準，官方 STOCK_DAY 月表抽樣交叉驗證：2330 2026-11 共 20 個交易日相符）；2026-12-10 前延伸已由 TWSE STOCK_DAY 2330 官方月表交叉驗證；2026-12-11 與 2026-12-14 追加日由 TWSE MI_INDEX type=ALLBUT0999 官方每日收盤行情表確認（含全市場證券交易列），非僅依平日推定。",
-    "verification_status": "PROXY_CROSSCHECKED",
+    "source": "yfinance ^TWII（代理基準，官方 STOCK_DAY 月表交叉驗證；2026-12-15 至 2026-12-18 由 ^TWII 延伸）",
+    "verification_status": "PROXY_EXTENDED",
     "trading_days": [
       "2024-12-02",
       "2024-12-03",
@@ -498,7 +498,11 @@
       "2026-12-09",
       "2026-12-10",
       "2026-12-11",
-      "2026-12-14"
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18"
     ]
   },
   "us": {
