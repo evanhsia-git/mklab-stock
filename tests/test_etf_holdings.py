@@ -276,6 +276,16 @@ def run_holdings_schema():
     schema = sv.load_schema("etf-holdings.schema.json")
     errors = sv.validate(doc, schema)
     check("etf-holdings root schema 0 errors", not errors, str(errors[:3]))
+    blank_date = json.loads(json.dumps(doc))
+    blank_symbol = next((s for s, e in blank_date["holdings"].items() if e.get("asof") == ""), None)
+    blank_errors = sv.validate(blank_date, schema)
+    check("unknown holdings asof blank string is allowed", blank_symbol is not None and not blank_errors,
+          f"symbol={blank_symbol}; errors={blank_errors[:2]}")
+    invalid_date = json.loads(json.dumps(doc))
+    invalid_symbol = next(iter(invalid_date["holdings"]))
+    invalid_date["holdings"][invalid_symbol]["asof"] = "unknown-date"
+    invalid_errors = sv.validate(invalid_date, schema)
+    check("non-empty malformed holdings asof is rejected", bool(invalid_errors), str(invalid_errors[:2]))
     broken = json.loads(json.dumps(doc))
     first = next(iter(broken["holdings"]))
     del broken["holdings"][first]["items"]
