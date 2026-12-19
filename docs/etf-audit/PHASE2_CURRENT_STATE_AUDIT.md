@@ -2,16 +2,18 @@
 
 **報告日期**：2026-12-19 (Asia/Taipei)
 **盤點範圍**：evanhsia-git/mklab-stock Repository 僅讀盤點
-**基準 SHA**：a1a22be75988f5c2a9e8bd15e54011fee8b4baa7 (main HEAD) —— **歷史紀錄：盤點於 2026-12-19，已非最新 main**
+**基準 SHA**：a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0 (main HEAD) —— **歷史紀錄：盤點於 2026-12-19，已非最新 main**
 **報告目錄**：docs/etf-audit/PHASE2_CURRENT_STATE_AUDIT.md (本檔)
 
 ---
 
 ## 1. main HEAD SHA 及盤點時間
 
+**基準核對說明**：本報告首版建立於 2026-12-19 23:31（Asia/Taipei）。當時 main HEAD 為 `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0`（PR #201 的 merge commit）；PR #201 功能 commit `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` 與該 merge commit 的 Git tree SHA 相同（`21b0332594f63dbecf177b31cc07883ba86c4754`），因此其檔案內容一致，但本報告統一以當時 main HEAD `a232dc3` 作為可追溯基準。`01d4748f82fb54fd66283236bb2d675f241bcda0` 是之後更新 main 的 commit，不是本報告首版建立時的基準。
+
 | 項目 | 值 |
 |------|-----|
-| main HEAD SHA | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` (歷史：2026-12-19 盤點時) |
+| main HEAD SHA | `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0` (歷史：2026-12-19 盤點時) |
 | 工作目錄狀態 | 乾淨 (無未提交變更) |
 | 盤點時間 | 2026-12-19 (Asia/Taipei) |
 | 盤點模式 | 唯讀，不修改任何正式程式或資料 |
@@ -512,7 +514,7 @@ tw-etf job (concurrency: mklab-git-push)
 |------|------|------|
 | 保留舊 writer | 新架構驗證前，保留現有的 integrate_etf_holdings.py 寫入邏輯 | skills/data/integrate_etf_holdings.py |
 | 保留舊資料 | 不刪除任何現有 JSON 資料檔 | data/*.json |
-| 回復點 | main HEAD SHA `a1a22be75` 為回復基準 | Git |
+| 回復點 | main HEAD SHA `a232dc34a` 為回復基準 | Git |
 | QA Gate 閘門 | 任何修改必須通過 qa_gate.py --gate (Critical ERROR: 0) | skills/qa-gate/qa_gate.py |
 | 測試回歸 | 所有現有測試必須繼續通過 (22/22 PASS) | tests/ |
 
@@ -543,7 +545,7 @@ tw-etf job (concurrency: mklab-git-push)
 
 ## 15. 第二輪驗收結果 (2026-12-19)
 
-本輪驗收針對第一輪盤點報告的 10 項關鍵問題進行了逐項核對，所有證據均來自 main HEAD `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` 的實際程式碼與資料檔案。
+本輪驗收針對第一輪盤點報告的 10 項關鍵問題進行了逐項核對，所有證據均來自 main HEAD `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0` 的實際程式碼與資料檔案。
 
 ### 15.1 報告提交狀態 (歷史紀錄)
 
@@ -560,7 +562,7 @@ tw-etf job (concurrency: mklab-git-push)
 
 | 項目 | 預期值 | 實際值 | 結果 |
 |------|--------|--------|------|
-| main HEAD SHA | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` | ✅ 一致 |
+| main HEAD SHA | `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0` | `a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0` | ✅ 一致 |
 | 工作目錄 | 乾淨 | 乾淨 | ✅ 一致 |
 
 ### 15.3 ETF 母體集合關係 (2026-12-19 統計)
@@ -806,7 +808,7 @@ tw-etf job (concurrency: mklab-git-push)
 6. **建議採用 P1/P2/P3 階段式計畫**，優先解決 P1 必要基礎修正，再進行 P2 架構改善，最後評估 P3 高風險項目。
 
 7. **盤點基準與版本資訊（歷史快照，非即時 PR 狀態）**：
-   - 本報告盤點時記錄的 main SHA：`01d4748f82fb54fd66283236bb2d675f241bcda0`
+   - 本報告首版建立時的 main HEAD：`a232dc34aa790bb237f6aff2b6c3d4bfd6bc37f0`（2026-12-19 23:31 Asia/Taipei）
    - 本報告盤點時記錄的 Merge base：`ca1e8e588275a344a7c1916c8c185488de23d821`
    - 本節不記錄 PR #202 的 HEAD SHA、Ahead / Behind 或 Compare status，因為這些是會隨分支新 commit 及 main 更新而改變的即時資訊；請以 [PR #202](https://github.com/evanhsia-git/mklab-stock/pull/202) 頁面及 GitHub Compare API 為準。
    - 上述 main SHA 與 Merge base 僅供追溯本次盤點所依據的歷史基準，不代表目前最新 main 或目前 PR 比較結果。
