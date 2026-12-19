@@ -54,6 +54,11 @@ on:
         required: false
         default: '0'
         type: string
+      cathay_probe:
+        description: '僅在 tw-etf + dry-run 時唯讀探測國泰 00881 官方明細 API'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -472,6 +477,11 @@ jobs:
       - name: 安裝依賴
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
+      # 明確 opt-in 的唯讀診斷；不進入 holdings-run、不寫資料、不改來源狀態。
+      - name: 國泰 ETF 明細 API 唯讀探測（00881）
+        if: github.event_name == 'workflow_dispatch' && inputs.group == 'tw-etf' && inputs.mode == 'dry-run' && inputs.cathay_probe == true
+        run: python skills/data/fetch_etf_holdings_cathay.py --probe-detail-api
+
       - name: ETF 每日淨值與折溢價（TWSE MIS all_etf.txt 單一請求，與台股行情不同來源）
         if: contains(env.RAN_TASKS, 'tw-etf-nav')
         run: |
