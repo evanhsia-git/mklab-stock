@@ -122,7 +122,7 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 |------|------|---------|------|---------|-----------|-----------|---------|
 | data/stocks.json | 1,320,697 bytes | 1,468 筆 (ETF 375) | {meta, stocks} | 2026-12-19 | 前端、QA、測試 | fetch_data.py, integrate_etf_holdings.py | 中 (接近 1,200 KiB 目標) |
 | data/etf-meta.json | 353,044 bytes | 375 檔 ETF | {meta, etfs} | 2026-12-19 | 前端、QA、測試 | fetch_etf_meta.py, classify_etf.py | 低 |
-| data/etf-holdings.json | 682,984 bytes | 372 條目 | {meta, holdings} | 2026-11-05 | integrate_etf_holdings.py, data_rules.py, 前端 | fetch_etf_holdings_*.py, accumulate_etf_holdings_history.py | 低 |
+| data/etf-holdings.json | 682,984 bytes | 372 條目 | {meta, holdings} | meta.as_of=2026-11-05（語意未證實） | integrate_etf_holdings.py, data_rules.py, 前端 | fetch_etf_holdings_*.py, accumulate_etf_holdings_history.py | 低 |
 | data/etf-nav.json | 50,751 bytes | NAV 資料 | {meta, navs} | 2026-12-19 | 前端、QA | fetch_etf_nav.py | 低 |
 | data/etf-yield.json | 22,024 bytes | 績效資料 | — | 2026-12-19 | 前端 | fetch_etf_yield.py | 低 |
 | data/etf-fees.csv | 60,080 bytes | 370 列 | CSV | 2026-12-19 | QA、測試 | fetch_etf_fees.py | 低 |
