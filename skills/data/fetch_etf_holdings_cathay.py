@@ -340,25 +340,25 @@ def probe_detail_api():
             safe_candidates = sorted(x[:180] for x in candidates)[:30]
             print(f"[cathay-probe] js-endpoint-candidates file={src.rsplit('/', 1)[-1]} values={safe_candidates}")
 
-            # 只列出持股 API 名稱附近的公開前端程式碼，追出實際 URL、HTTP method、
+            # 列出持股 API 名稱附近的公開前端程式碼，追出實際 URL、HTTP method、
             # request body/query 與共用 API base；不執行 JS，也不輸出回應資料。
             if "GetETFDetailStockList" in js_text:
                 needle = "GetETFDetailStockList"
                 positions = [m.start() for m in re.finditer(re.escape(needle), js_text)]
                 print(f"[cathay-probe] detail-api-occurrences file={src.rsplit('/', 1)[-1]} count={len(positions)}")
                 for index, pos in enumerate(positions[:8], 1):
-                    start = max(0, pos - 900)
-                    end = min(len(js_text), pos + 1500)
-                    snippet = re.sub(r"\\s+", " ", js_text[start:end])
+                    start_pos = max(0, pos - 900)
+                    end_pos = min(len(js_text), pos + 1500)
+                    snippet = js_text[start_pos:end_pos].replace("\\n", " ")
                     print(f"[cathay-probe] detail-api-context[{index}]={snippet[:2400]}")
-            # API host/base 常以字串常數或環境設定集中出現；只記錄命中行片段。
-            base_patterns = (
-                r"(?i).{0,100}(?:cwapi\\.cathaysite\\.com\\.tw|apiBaseUrl|baseURL|apiUrl).{0,180}",
-            )
-            for pattern in base_patterns:
-                matches = re.findall(pattern, js_text)
-                for index, snippet in enumerate(matches[:8], 1):
-                    print(f"[cathay-probe] api-base-context[{index}]={re.sub(r'\\\\s+', ' ', snippet)[:320]}")
+            # API host/base 常以字串常數或環境設定集中出現；逐一輸出命中附近片段。
+            for token in ("cwapi.cathaysite.com.tw", "apiBaseUrl", "baseURL", "apiUrl"):
+                positions = [m.start() for m in re.finditer(re.escape(token), js_text, re.I)]
+                for index, pos in enumerate(positions[:5], 1):
+                    start_pos = max(0, pos - 180)
+                    end_pos = min(len(js_text), pos + 260)
+                    snippet = js_text[start_pos:end_pos].replace("\\n", " ")
+                    print(f"[cathay-probe] api-base-context token={token} occurrence={index} value={snippet[:440]}")
         if page.status_code == 200 and has_portfolio and stock_codes:
             print(f"[cathay-probe] official-page ETF={symbol} HTML appears to contain portfolio data")
         else:
