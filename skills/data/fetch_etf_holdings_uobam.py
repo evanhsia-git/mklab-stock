@@ -38,6 +38,8 @@ import datetime as dt
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "skills" / "data"))
+from data_rules import atomic_write_json
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 CERT_DIR = ROOT / "skills" / "data" / "certs"
 BUNDLE = CERT_DIR / "uobam-bundle.pem"
@@ -191,6 +193,13 @@ def main():
             fail.append(sym)
             print(f"  [{i}/{len(targets)}] {sym} ❌ 驗證失敗：{vmsg}")
             continue
+        current = holdings.get(sym) or {}
+        incoming_asof = str(asof or (day.isoformat() if day else "")).replace("/", "-")
+        current_asof = str(current.get("asof") or "").replace("/", "-")
+        if current_asof and incoming_asof and incoming_asof < current_asof:
+            fail.append(sym)
+            print(f"  [{i}/{len(targets)}] {sym} ⏭ PCF 日期 {incoming_asof} 舊於現有 {current_asof}，保留舊值")
+            continue
         ok.append(sym)
         if not dry:
             e = holdings.get(sym) or {}
@@ -223,9 +232,8 @@ def main():
         from collections import Counter
         src_count = Counter((v or {}).get("src") for v in holdings.values())
         doc.setdefault("meta", {})["src_counts"] = dict(src_count)
-        out = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        HOLDINGS_PATH.write_bytes(out)
-        print(f"[uobam] ✅ 已寫入 {HOLDINGS_PATH}（{len(out)/1024:.0f} KB），src_counts={dict(src_count)}")
+        out_size = atomic_write_json(HOLDINGS_PATH, doc)
+        print(f"[uobam] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB），src_counts={dict(src_count)}")
     return 0
 
 
