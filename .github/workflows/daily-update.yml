@@ -484,7 +484,18 @@ jobs:
           EXTRA=""
           if [[ "${{ steps.ctx.outputs.mode }}" == "force" ]]; then EXTRA="--force"; fi
           if [[ "${{ steps.ctx.outputs.mode }}" == "dry-run" ]]; then EXTRA="--dry-run"; fi
+          # 即使 holdings-run 回傳失敗，也先同步 source_failed 狀態；最後保留原始退出碼。
+          set +e
           python scripts/update_state.py holdings-run $EXTRA --defer-final-status
+          HOLDINGS_RC=$?
+          STATUS_RC=0
+          if [[ "$EXTRA" != *"--dry-run"* ]]; then
+            python skills/data/fetch_etf_meta.py --status-only
+            STATUS_RC=$?
+          fi
+          set -e
+          if [[ "$HOLDINGS_RC" -ne 0 ]]; then exit "$HOLDINGS_RC"; fi
+          if [[ "$STATUS_RC" -ne 0 ]]; then exit "$STATUS_RC"; fi
 
           python skills/data/accumulate_etf_holdings_history.py
           python scripts/verify_pcf_nav.py

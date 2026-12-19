@@ -20,9 +20,11 @@
 
 安全護欄：新結果檔數若比上次少 20% 以上，視為來源異常，中止不覆寫。
 """
+import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 import urllib.request
 from html.parser import HTMLParser
@@ -298,7 +300,184 @@ def preserve_verified_fields(etfs, prev_etfs):
     return etfs
 
 
-def main():
+# Holdings 狀態：以來源證據與最新 holdings 快照推導；不將未知資料假標完整。
+PARTIAL_HOLDINGS_SOURCES = frozenset({
+    "CMONEY", "YFINANCE", "MONEYDJ_TOP10", "FUBON+CMONEY",
+    "FTFT_MONTHLY", "UOBAM", "USITC", "HUA NAN", "YUANTA_PCF", "MONEYDJ_ALL",
+})
+HOLDINGS_SOURCE_ISSUER_HINTS = {
+    "cathay": ("國泰",),
+    "usitc": ("聯邦",),
+    "uobam": ("大華銀",),
+    "ftft": ("富蘭克林華美",),
+}
+ACTIVE_HOLDINGS_CODE_RE = re.compile(r"^00\d{3}A$")
+
+
+def _normalize_holdings_asof(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    normalized = value.strip().replace("/", "-")
+    try:
+        dt.date.fromisoformat(normalized)
+    except ValueError:
+        return None
+    return normalized
+
+
+def apply_holdings_status(etfs, holdings_doc, fetch_log_doc, today=None, previous_etfs=None):
+    """將 ETF 持股現況寫入 etf-meta；失敗只影響對應來源，不污染其他 ETF。
+
+    狀態優先序：
+      suspended_not_applicable（需保留人工 HTTPS 證據）>
+      source_failed（本期來源失敗或 holdings.stale）>
+      stale（asof 超過 90 日）>
+      pending_disclosure（尚無 holdings 且沒有來源失敗）>
+      available_partial（前十大/PCF/第三方或完整性證據不足）>
+      available（有日期、筆數一致且非部分來源）。
+    """
+    if today is None:
+        today = dt.datetime.now(TZ).date()
+    elif isinstance(today, str):
+        today = dt.date.fromisoformat(today)
+    elif isinstance(today, dt.datetime):
+        today = today.date()
+    if not isinstance(holdings_doc, dict) or not isinstance(holdings_doc.get("holdings"), dict):
+        raise ValueError("etf-holdings.json 缺少 holdings object，拒絕推導 ETF 狀態")
+    if not isinstance(fetch_log_doc, dict):
+        raise ValueError("fetch-log.json 結構無效，拒絕推導 ETF 狀態")
+
+    period = f"{today:%Y-%m}-H1" if today.day <= 15 else f"{today:%Y-%m}-H2"
+    state = fetch_log_doc.get("update_state") or {}
+    task = state.get("tw-etf-holdings") or {}
+    source_states = task.get("sources") or {}
+    failed_sources = set()
+    if task.get("period") == period:
+        failed_sources.update(task.get("failed_sources") or [])
+        for name, record in source_states.items():
+            if isinstance(record, dict) and record.get("period") == period and record.get("status") == "failed":
+                failed_sources.add(name)
+
+    active_record = source_states.get("active") or {}
+    active_failed_symbols = set()
+    active_failed_all = False
+    if (isinstance(active_record, dict) and active_record.get("period") == period
+            and active_record.get("status") == "failed"):
+        active_failed_symbols = {
+            str(sym).strip().upper() for sym in (active_record.get("failed_symbols") or [])
+            if str(sym).strip()
+        }
+        active_failed_all = not active_failed_symbols
+
+    holdings = holdings_doc["holdings"]
+    previous_by_sym = {
+        row.get("sym"): row for row in (previous_etfs or [])
+        if isinstance(row, dict) and row.get("sym")
+    }
+    counts = {}
+    for row in etfs:
+        sym = str(row.get("sym") or "").strip().upper()
+        issuer = str(row.get("issuer") or "")
+        entry = holdings.get(sym)
+        if not isinstance(entry, dict):
+            entry = None
+        asof = _normalize_holdings_asof(entry.get("asof")) if entry else None
+        row["holdings_asof"] = asof
+
+        previous = previous_by_sym.get(sym) or {}
+        evidence_url = previous.get("holdings_status_evidence_url")
+        evidence_note = previous.get("holdings_status_note")
+        suspended_override = (
+            previous.get("holdings_status") == "suspended_not_applicable"
+            and isinstance(evidence_url, str) and evidence_url.startswith("https://")
+            and isinstance(evidence_note, str) and bool(evidence_note.strip())
+        )
+        if suspended_override:
+            status = "suspended_not_applicable"
+            row["holdings_status_evidence_url"] = evidence_url
+            row["holdings_status_note"] = evidence_note
+        else:
+            row.pop("holdings_status_evidence_url", None)
+            row.pop("holdings_status_note", None)
+            failed_by_issuer = any(
+                source in failed_sources and any(token in issuer for token in tokens)
+                for source, tokens in HOLDINGS_SOURCE_ISSUER_HINTS.items()
+            )
+            failed_by_active = (
+                sym in active_failed_symbols
+                or (active_failed_all and bool(ACTIVE_HOLDINGS_CODE_RE.fullmatch(sym)))
+            )
+            if (entry and entry.get("stale") is True) or failed_by_issuer or failed_by_active:
+                status = "source_failed"
+            elif not entry:
+                status = "pending_disclosure"
+            elif asof and (today - dt.date.fromisoformat(asof)).days > 90:
+                status = "stale"
+            else:
+                items = entry.get("items")
+                src = str(entry.get("src") or "").upper()
+                try:
+                    n = int(float(entry.get("n")))
+                    n_listed = int(float(entry.get("n_listed")))
+                except (TypeError, ValueError):
+                    n = n_listed = None
+                complete_evidence = (
+                    isinstance(items, list) and bool(items) and asof is not None
+                    and n is not None and n > 0 and n_listed == n and len(items) == n
+                    and src not in PARTIAL_HOLDINGS_SOURCES
+                )
+                status = "available" if complete_evidence else "available_partial"
+
+        row["holdings_status"] = status
+        counts[status] = counts.get(status, 0) + 1
+    return counts
+
+def write_json_atomic(doc):
+    """以同目錄暫存檔原子替換 etf-meta，避免中斷留下半份 JSON。"""
+    tmp_path = OUT_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp_path, OUT_PATH)
+
+
+def update_holdings_status_only(today=None):
+    """只刷新動態 Holdings 狀態；不呼叫 TWSE/TPEx，不改靜態 ETF metadata。"""
+    try:
+        with open(OUT_PATH, encoding="utf-8") as f:
+            doc = json.load(f)
+        if not isinstance(doc, dict) or not isinstance(doc.get("etfs"), list) or not doc["etfs"]:
+            raise ValueError("etf-meta.json 缺少非空 etfs list")
+        expected_count = (doc.get("meta") or {}).get("count")
+        if expected_count is not None and expected_count != len(doc["etfs"]):
+            raise ValueError(f"etf-meta meta.count={expected_count}，實際 etfs={len(doc['etfs'])}")
+        with open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8") as f:
+            holdings_doc = json.load(f)
+        with open(os.path.join(DATA, "fetch-log.json"), encoding="utf-8") as f:
+            fetch_log_doc = json.load(f)
+        counts = apply_holdings_status(
+            doc["etfs"], holdings_doc, fetch_log_doc, today=today, previous_etfs=doc["etfs"]
+        )
+        write_json_atomic(doc)
+    except Exception as e:  # noqa: BLE001
+        print(f"[error] Holdings status-only 更新失敗，不覆寫 etf-meta.json（{e}）", file=sys.stderr)
+        return 2
+    print("✅ 已更新 etf-meta Holdings 狀態（status-only；未抓取外部 metadata）")
+    for key, value in sorted(counts.items()):
+        print(f"   {key}={value}")
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="ETF metadata 更新")
+    parser.add_argument("--status-only", action="store_true",
+                        help="只依 etf-holdings.json/fetch-log.json 更新 holdings_status/asof，不抓外部 metadata")
+    args, _unknown_args = parser.parse_known_args(argv)
+    if args.status_only:
+        return update_holdings_status_only()
+
     prev = load_prev()
     prev_etfs = prev.get("etfs") or []
     prev_twse = [e for e in prev_etfs if e.get("market") == "TWSE"]
@@ -361,6 +540,21 @@ def main():
 
     # U 尾處理改由 build_etfs()（2026-12-05）：移除 2026-12-02 舊排除、改 allowlist 保留機制
     etfs, preserved_syms = build_etfs(twse, tpex, prev_etfs, notes)
+    # ETF Holdings 狀態必須以同一輪的 holdings 與來源狀態推導；讀取失敗即停止，不得發布假狀態。
+    try:
+        with open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8") as f:
+            holdings_doc = json.load(f)
+        with open(os.path.join(DATA, "fetch-log.json"), encoding="utf-8") as f:
+            fetch_log_doc = json.load(f)
+        holdings_status_counts = apply_holdings_status(
+            etfs, holdings_doc, fetch_log_doc, previous_etfs=prev_etfs
+        )
+    except Exception as e:  # noqa: BLE001
+        print(f"[error] ETF Holdings 狀態推導失敗，中止不覆寫 etf-meta.json（{e}）", file=sys.stderr)
+        return 2
+    notes.append("Holdings 狀態：" + ", ".join(
+        f"{key}={value}" for key, value in sorted(holdings_status_counts.items())
+    ))
     if preserved_syms:
         print(f"[fetch_etf_meta] U 尾期貨 ETF 保留 {len(preserved_syms)} 檔（meta_scope=previous_preserved）")
     try:
@@ -425,13 +619,12 @@ def main():
                     "上市/上櫃日期、發行人為低頻變動欄位。人工備援方式見 parse_etf_meta.py 檔頭。"
                     "費率僅依 data/etf_fee_rules.py 已登錄的個別 ETF 規則計算；級距依官方契約採邊際累進或總規模門檻率，"
                     "未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的費率。"
-                    "目前已登錄的個別費率規則均有官方來源；未知 ETF 費率欄位保留 null。",
+                    "目前已登錄的個別費率規則均有官方來源；未知 ETF 費率欄位保留 null。Holdings 狀態由持股快照與本期來源狀態推導；超過 90 日標 stale，缺少基準日不推定新鮮。",
             "log": notes,
         },
         "etfs": preserve_verified_fields(etfs, prev_etfs),
     }
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
+    write_json_atomic(doc)
     print(f"✅ 已寫入 {OUT_PATH}（共 {len(etfs)} 檔，TWSE {len(twse)}({provenance['TWSE']}) "
           f"+ TPEx {len(tpex)}({provenance['TPEx']})）")
     for n in notes:

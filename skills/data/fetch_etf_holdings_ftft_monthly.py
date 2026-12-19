@@ -26,6 +26,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "skills" / "data"))
+from data_rules import atomic_write_json
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 BASE = "https://www.ftft.com.tw"
@@ -160,6 +162,12 @@ def main():
             fail.append(sym)
             print(f"  {sym} ⏭ 匹配不足（{len(items or [])} 筆<{MIN_MATCH}，unmatched={stats.get('unmatched')}）→ 保留 {cur.get('src')}")
             continue
+        current_asof = str(cur.get("asof") or "").replace("/", "-")
+        incoming_asof = str(asof or "").replace("/", "-")
+        if current_asof and (not incoming_asof or incoming_asof < current_asof):
+            fail.append(sym)
+            print(f"  {sym} ⏭ 月報日期 {incoming_asof} 舊於現有 {current_asof}，保留舊值")
+            continue
         ok.append(sym)
         if not dry:
             holdings[sym] = {
@@ -186,10 +194,9 @@ def main():
         src_count = Counter((v or {}).get("src") for v in holdings.values())
         doc.setdefault("meta", {})["src_counts"] = dict(src_count)
         doc["meta"]["note"] = doc["meta"].get("note", "") + " FTFT_MONTHLY＝富蘭克林華美基金月報官方前十大（月底基準，台股名稱匹配代號，海外/債券型月報名稱無可靠代號故保留 CMoney）。"
-        out = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        HOLDINGS_PATH.write_bytes(out)
-        print(f"[ftft-monthly] ✅ 已寫入 {HOLDINGS_PATH}（{len(out)/1024:.0f} KB），src_counts={dict(src_count)}")
-    return 0
+        out_size = atomic_write_json(HOLDINGS_PATH, doc)
+        print(f"[ftft-monthly] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB），src_counts={dict(src_count)}")
+    return 1 if fail else 0
 
 
 if __name__ == "__main__":

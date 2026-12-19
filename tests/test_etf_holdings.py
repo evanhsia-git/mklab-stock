@@ -264,9 +264,45 @@ def _run_dates_checks(H):
     check("holdings items 結構抽驗（100 檔，[代碼,名稱,權重] 形態）", not bad_items, f"{bad_items[:2]}")
 
 
+def run_holdings_schema():
+    """ETF holdings root contract and shared atomic JSON writer."""
+    sys.path.insert(0, str(ROOT / "skills" / "data"))
+    import data_rules
+    import schema_validator as sv
+    results = []
+    def check(name, cond, detail=""):
+        results.append((name, cond, detail))
+    doc = json.loads((ROOT / "data" / "etf-holdings.json").read_text(encoding="utf-8"))
+    schema = sv.load_schema("etf-holdings.schema.json")
+    errors = sv.validate(doc, schema)
+    check("etf-holdings root schema 0 errors", not errors, str(errors[:3]))
+    blank_date = json.loads(json.dumps(doc))
+    blank_symbol = next((s for s, e in blank_date["holdings"].items() if e.get("asof") == ""), None)
+    blank_errors = sv.validate(blank_date, schema)
+    check("unknown holdings asof blank string is allowed", blank_symbol is not None and not blank_errors,
+          f"symbol={blank_symbol}; errors={blank_errors[:2]}")
+    invalid_date = json.loads(json.dumps(doc))
+    invalid_symbol = next(iter(invalid_date["holdings"]))
+    invalid_date["holdings"][invalid_symbol]["asof"] = "unknown-date"
+    invalid_errors = sv.validate(invalid_date, schema)
+    check("non-empty malformed holdings asof is rejected", bool(invalid_errors), str(invalid_errors[:2]))
+    broken = json.loads(json.dumps(doc))
+    first = next(iter(broken["holdings"]))
+    del broken["holdings"][first]["items"]
+    broken_errors = sv.validate(broken, schema)
+    check("holdings entry missing items is rejected", bool(broken_errors), str(broken_errors[:2]))
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "atomic.json"
+        size = data_rules.atomic_write_json(target, {"ok": True})
+        check("shared atomic JSON writer writes valid document", json.loads(target.read_text(encoding="utf-8")) == {"ok": True}, f"bytes={size}")
+        check("shared atomic JSON writer leaves no temp file", list(Path(tmp).iterdir()) == [target])
+    return results
+
+
 def main():
     H = Harness()
-    for runner in (run_ftft, run_uobam, run_usitc):
+    for runner in (run_ftft, run_uobam, run_usitc, run_holdings_schema):
         H.extend(runner())
     _run_dates_checks(H)
     return H.report()

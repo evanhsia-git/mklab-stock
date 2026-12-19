@@ -27,6 +27,8 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "skills" / "data"))
+from data_rules import atomic_write_json
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 URL = "https://www.usitc.com.tw/CustCenter/BuyBackList"
@@ -155,6 +157,13 @@ def main():
             fail.append(sym)
             print(f"  [{i}/{len(targets)}] {sym} ❌ 驗證失敗：{vmsg}")
             continue
+        current = holdings.get(sym) or {}
+        incoming_asof = str(asof or (day.isoformat() if day else "")).replace("/", "-")
+        current_asof = str(current.get("asof") or "").replace("/", "-")
+        if current_asof and (not incoming_asof or incoming_asof < current_asof):
+            fail.append(sym)
+            print(f"  [{i}/{len(targets)}] {sym} ⏭ PCF 日期 {incoming_asof} 舊於現有 {current_asof}，保留舊值")
+            continue
         ok.append(sym)
         if not dry:
             e = holdings.get(sym) or {}
@@ -191,10 +200,9 @@ def main():
                                "無法證實總數時為 null。src：CATHAY/FUBON/YUANTA/USITC/UOBAM＝投信官方直出，"
                                "CMoney＝第三方備援（前 10 大），YFINANCE＝yfinance 備援。"
                                "USITC/UOBAM 為 PCF 申贖組合（涵蓋率>98%，非全部持股）。")
-        out = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        HOLDINGS_PATH.write_bytes(out)
-        print(f"[usitc] ✅ 已寫入 {HOLDINGS_PATH}（{len(out)/1024:.0f} KB），src_counts={dict(src_count)}")
-    return 0
+        out_size = atomic_write_json(HOLDINGS_PATH, doc)
+        print(f"[usitc] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB），src_counts={dict(src_count)}")
+    return 1 if fail else 0
 
 
 if __name__ == "__main__":

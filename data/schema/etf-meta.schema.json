@@ -25,7 +25,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["sym", "name", "market"],
+        "required": ["sym", "name", "market", "holdings_status", "holdings_asof"],
         "properties": {
           "sym": {"type": "string", "pattern": "^[0-9A-Z][0-9A-Z.]{0,9}$"},
           "name": {"type": "string", "minLength": 1},
@@ -61,7 +61,11 @@
           "fee_verified_source": {"type": "string"},
           "fee_verified_url": {"type": "string"},
           "fee_tiers": {"type": "object"},
-          "source_url": {"type": "string"}
+          "source_url": {"type": "string"},
+          "holdings_status": {"type": "string", "enum": ["available", "available_partial", "pending_disclosure", "source_failed", "stale", "suspended_not_applicable"]},
+          "holdings_asof": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+          "holdings_status_evidence_url": {"type": "string", "pattern": "^https://\\S+$"},
+          "holdings_status_note": {"type": "string", "minLength": 1}
         }
       }
     }

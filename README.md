@@ -117,7 +117,8 @@ python scripts/mklab_db_quality.py --mode user --data-dir /path/to/your/json/db 
 | 年度行情 | `data/prices/{tw,us}/*.json` | `data/schema/price.schema.json` | QA Gate `_sec_prices_quality`：年度 JSON 全量讀取、Schema 與 OHLC 全量掃描 | 全量驗證；實際結果以 CI 報告為準（本次盤點最大檔 17.36MB） |
 | 個股 K 線 | `data/kline/*.json`、`data/us/kline/*.json` | 不直接套用 `price.schema.json`（資料形狀不同） | QA Gate 目前檢查 TW K 線與年度 prices 最新交易日一致；未對 TW/US 每個個股 K 線檔執行全量 Schema 驗證 | 部分交叉檢查；不得標示完整 Schema PASS |
 | manifest | `data/manifest.json` | `data/schema/manifest.schema.json` | `append_prices.py check_manifest` | provisional |
-| ETF metadata | `data/etf-meta.json` | **無專屬 Schema**（NO_SCHEMA） | 無 | **SKIPPED**——`etf.schema.json` 為 holdings 快照設計、與任何現有資料集均未對齊（Phase 3 另案） |
+| ETF metadata | `data/etf-meta.json` | `data/schema/etf-meta.schema.json` | `mklab_db_quality.check_schemas`＋QA Gate | **已接入 Schema 驗證**；Holdings 狀態與基準日為必填，實際 PASS 以 CI 結果為準 |
+| ETF 持股快照 | `data/etf-holdings.json` | `data/schema/etf-holdings.schema.json` | `mklab_db_quality.check_schemas`＋`tests/test_etf_holdings.py` | **已接入 Schema 驗證**；持股欄位與 3/4 欄 items 契約以 CI 結果為準 |
 | ETF 費率 | `data/tw-etf-fees.json` | **無專屬 Schema**（NO_SCHEMA） | 無（費率把關由 `tests/test_etf_meta_2026_11_15.py（PR-4 併入）` 承擔） | **SKIPPED**——原誤配 tw-etf-b.schema 已移除 |
 | 美股資料 | `data/us/*.json` | 無 Schema | 無 | 無契約（低優先待辦） |
 
@@ -138,7 +139,7 @@ GitHub Actions 原生通知，零第三方套件、零修改既有 workflow：
 - 個股／ETF 檔數：**1,450 檔**（上市一般股票 1,088＋ETF 362［上市＋上櫃］；上櫃一般股票、特別股、DR、受益證券、ETN、權證皆不收；數量以 data/stocks.json 為準）
 - 歷史股價切片：`data/history/` 逐日 JSON，約 300+ 個交易日
 - 產業分類：33 個官方大類（`data/industry-codes.json`）
-- ETF 持股：`data/etf-holdings.json`（13 家投信＋官方 PCF）；ETF 淨值：`data/etf-nav.json`
+- ETF 持股：`data/etf-holdings.json`（投信官方／PCF 優先；缺資料時 MoneyDJ 第三方前十大／全部持股頁備援，`n=null` 明確標示）；ETF 淨值：`data/etf-nav.json`
 - 全球指數／ETF：`data/indices.json`
 
 ## 綜合評分計算標準（Market 首頁「綜合評分 TOP 10」）

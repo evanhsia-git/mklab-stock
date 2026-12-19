@@ -1150,3 +1150,30 @@ def listing_date_eligible(listing_date, today=None, grace_days=LISTING_GRACE_DAY
         except (TypeError, ValueError):
             today = _dt.date.today()
     return (today - ld).days >= grace_days
+
+def atomic_write_json(path, document, *, compact=True):
+    """以同目錄暫存檔原子寫入 JSON；避免中斷留下截斷的正式資料。"""
+    import json
+    import tempfile
+    target = os.fspath(path)
+    directory = os.path.dirname(os.path.abspath(target))
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_json_", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            if compact:
+                json.dump(document, stream, ensure_ascii=False, separators=(",", ":"))
+            else:
+                json.dump(document, stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp_path, target)
+        return os.path.getsize(target)
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except FileNotFoundError:
+            pass
+        raise
+

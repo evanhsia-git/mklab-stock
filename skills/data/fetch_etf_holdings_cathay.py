@@ -30,6 +30,8 @@ except ImportError:
     sys.exit("需要 pandas＋openpyxl（請用 /root/venvs/quant/bin/python3 執行）")
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "skills" / "data"))
+from data_rules import atomic_write_json
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 BASE = "https://cwapi.cathaysite.com.tw/api/ETF"
@@ -206,6 +208,13 @@ def main():
             fail.append(sym)
             print(f"  [{i}/{len(targets)}] {sym}（{fc}）❌ 無持股資料")
         else:
+            current = holdings.get(sym) or {}
+            incoming_asof = asof or (tried_day.isoformat() if tried_day else None)
+            current_asof = str(current.get("asof") or "").replace("/", "-")
+            if current_asof and (not incoming_asof or incoming_asof < current_asof):
+                fail.append(sym)
+                print(f"  [{i}/{len(targets)}] {sym}（{fc}）⏭ 官方回傳日期 {incoming_asof} 舊於現有 {current_asof}，保留舊值")
+                continue
             ok.append(sym)
             stats["rows"] += len(items)
             if extra and extra.get("nav"):
@@ -242,9 +251,8 @@ def main():
         doc["meta"]["note"] = ("n = 可證實的成份股總數（官方直出完整清單者）；只取得權重前 10 大、"
                                "無法證實總數時為 null。src：CATHAY/FUBON/YUANTA＝投信官方直出，"
                                "CMoney＝第三方備援（前 10 大），YFINANCE＝yfinance 備援。")
-        out = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        HOLDINGS_PATH.write_bytes(out)
-        print(f"[cathay] ✅ 已寫入 {HOLDINGS_PATH}（{len(out)/1024:.0f} KB），src_counts={dict(src_count)}")
+        out_size = atomic_write_json(HOLDINGS_PATH, doc)
+        print(f"[cathay] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB），src_counts={dict(src_count)}")
     # 任一 ETF 失敗或因端點阻擋而未嘗試，都必須回傳非零；
     # update_state 才不會把「資料未完整」誤記為來源 succeeded。
     return 1 if fail or not_attempted else 0

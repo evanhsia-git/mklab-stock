@@ -736,12 +736,10 @@ def check_schemas(doc_cache):
     ① stocks.json ↔ master.schema.json：Schema 已對齊實際格式（移除從未存在且
        無讀取端的 market/schema_version/updated_at required；item required=[sym,name]；
        price 等 5 欄 type=[number,null] 型別把關）——正常資料 PASS。
-    ② etf-meta.json ↔ etf.schema.json：**錯配移除**。etf.schema.json 為 holdings
-       快照設計（sym→{asof,n,items}），與 etf-meta 實際 list-of-dicts 結構、以及
-       etf-holdings.json 均不匹配（假設鍵名對齊後仍 4,444 錯）——該 schema 目前
-       無任何真實對象。etf-meta 尚無專屬契約 → 標 NO_SCHEMA（SKIPPED，不是 PASS）。
+    ② etf-meta.json ↔ etf-meta.schema.json：專屬契約已存在；本次將 holdings_status
+       與 nullable holdings_asof 納入 required，並接入同一 schema_validator 驗證。
     ③ tw-etf-fees.json ↔ tw-etf-b.schema.json：**錯配移除**（B 尾契約套 fees 檔，
-       oneOf 恆 0 命中）→ 標 NO_SCHEMA。
+       oneOf 恆 0 命中）→ 保留 NO_SCHEMA。
     """
     msgs = {"PASS": [], "WARNING": [], "UNVERIFIED": [], "ERROR": [], "SKIPPED": []}
     try:
@@ -749,7 +747,9 @@ def check_schemas(doc_cache):
     except Exception as e:  # noqa: BLE001
         msgs["ERROR"].append(f"schema_validator import 失敗（{e}）")
         return msgs
-    for path, schema_name in (("stocks.json", "master.schema.json"),):
+    for path, schema_name in (("stocks.json", "master.schema.json"),
+                              ("etf-meta.json", "etf-meta.schema.json"),
+                              ("etf-holdings.json", "etf-holdings.schema.json")):
         doc = doc_cache.get(path)
         if not isinstance(doc, dict):
             msgs["SKIPPED"].append(f"{path}: 未解析（{schema_name} 跳過）")
@@ -765,10 +765,7 @@ def check_schemas(doc_cache):
                 f"{path}: {schema_name} {len(errs)} 項不符（只記錄不擴大）——前 2: {str(errs[:2])[:160]}")
         else:
             msgs["PASS"].append(f"{path}: {schema_name} 0 錯")
-    # NO_SCHEMA（Phase 3 待辦）：明確標記「尚未建立契約」，不得顯示為 PASS
-    msgs["SKIPPED"].append(
-        "etf-meta.json: NO_SCHEMA——尚無專屬契約（原誤配 etf.schema.json 已移除；"
-        "該 schema 為 holdings 快照設計且無真實對象，Phase 3 另案對齊）")
+    # tw-etf-fees.json 仍無專屬 Schema；不得將 B 尾 Schema 錯配成 PASS。
     msgs["SKIPPED"].append(
         "tw-etf-fees.json: NO_SCHEMA——尚無專屬契約（原誤配 tw-etf-b.schema.json 已移除，"
         "另案評估建立 fees schema；費率把關現由 test_etf_meta_2026_11_15.py（PR-4 併入） 承擔）")

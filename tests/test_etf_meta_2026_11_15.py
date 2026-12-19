@@ -11,12 +11,14 @@ import os
 import shutil
 import sys
 import tempfile
+from unittest.mock import patch
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import csv
 from etf_fee_rules import FEE_RULES, calculate_effective_fee, compute_fee_fields
+import schema_validator as sv
 
 
 def _load(name):
@@ -652,6 +654,161 @@ class BuildMetaIntegrationTests(unittest.TestCase):
         self.assertEqual(f["identification"]["issuer"], "元大投信")
         self.assertEqual(f["identification"]["listing_date"], "2003-06-30")
         self.assertEqual(f["aum"]["net_assets_100m"], 3000.0)
+
+
+class HoldingsStatusDerivation(unittest.TestCase):
+    def test_full_partial_stale_and_pending_states(self):
+        etfs = [
+            {"sym": "009834", "issuer": "貝萊德投信"},
+            {"sym": "009804", "issuer": "聯邦投信"},
+            {"sym": "009822", "issuer": "華南永昌投信"},
+            {"sym": "009818", "issuer": "華南永昌投信"},
+            {"sym": "009830", "issuer": "中信投信"},
+        ]
+        holdings = {
+            "009834": {"src": "BLACKROCK", "asof": "2026-12-10", "n": 2,
+                       "n_listed": 2, "items": [["AAA", "A", 50], ["BBB", "B", 50]]},
+            "009804": {"src": "USITC", "asof": "2026-12-16", "n": 2,
+                       "n_listed": 2, "items": [["AAA", "A", 50], ["BBB", "B", 50]]},
+            "009822": {"src": "HUA NAN", "asof": "2026-05-22", "n": 2,
+                       "n_listed": 2, "items": [["AAA", "A", 50], ["BBB", "B", 50]]},
+            "009818": {"src": "MONEYDJ_ALL", "asof": "2026-12-17", "n": 2,
+                       "n_listed": 2, "items": [["AAA", "A", 50], ["BBB", "B", 50]]},
+        }
+        counts = fme.apply_holdings_status(
+            etfs, {"holdings": holdings}, {"update_state": {}}, today="2026-12-20"
+        )
+        actual = {row["sym"]: (row["holdings_status"], row["holdings_asof"]) for row in etfs}
+        self.assertEqual(actual["009834"], ("available", "2026-12-10"))
+        self.assertEqual(actual["009804"], ("available_partial", "2026-12-16"))
+        self.assertEqual(actual["009822"], ("stale", "2026-05-22"))
+        self.assertEqual(actual["009818"], ("available_partial", "2026-12-17"))
+        self.assertEqual(actual["009830"], ("pending_disclosure", None))
+        self.assertEqual(counts, {
+            "available": 1, "available_partial": 2, "stale": 1, "pending_disclosure": 1
+        })
+
+    def test_source_failure_is_current_period_and_issuer_scoped(self):
+        etfs = [
+            {"sym": "00636", "issuer": "國泰投信"},
+            {"sym": "0050", "issuer": "元大投信"},
+            {"sym": "009830", "issuer": "中信投信"},
+        ]
+        holdings = {"holdings": {
+            "00636": {"src": "CATHAY", "asof": "2026-12-03", "n": 2,
+                      "n_listed": 2, "items": [["AAA", "A", 50], ["BBB", "B", 50]]},
+            "0050": {"src": "BLACKROCK", "asof": "2026-12-10", "n": 2,
+                     "n_listed": 2, "items": [["AAA", "A", 50], ["BBB", "B", 50]]},
+        }}
+        fetch_log = {"update_state": {"tw-etf-holdings": {
+            "period": "2026-12-H2", "status": "partial", "failed_sources": ["cathay"],
+            "sources": {"cathay": {"period": "2026-12-H2", "status": "failed"}}
+        }}}
+        fme.apply_holdings_status(etfs, holdings, fetch_log, today="2026-12-20")
+        actual = {row["sym"]: row["holdings_status"] for row in etfs}
+        self.assertEqual(actual, {
+            "00636": "source_failed", "0050": "available", "009830": "pending_disclosure"
+        })
+
+    def test_active_failure_marks_only_reported_symbols(self):
+        etfs = [
+            {"sym": "00419A", "issuer": "施羅德投信"},
+            {"sym": "00420A", "issuer": "其他投信"},
+        ]
+        fetch_log = {"update_state": {"tw-etf-holdings": {
+            "period": "2026-12-H2", "sources": {
+                "active": {"period": "2026-12-H2", "status": "failed",
+                           "failed_symbols": ["00419A"]}
+            }
+        }}}
+        fme.apply_holdings_status(
+            etfs, {"holdings": {}}, fetch_log, today="2026-12-20"
+        )
+        actual = {row["sym"]: row["holdings_status"] for row in etfs}
+        self.assertEqual(actual, {
+            "00419A": "source_failed", "00420A": "pending_disclosure"
+        })
+
+    def test_suspended_override_requires_official_evidence(self):
+        etfs = [
+            {"sym": "009830", "issuer": "中信投信"},
+            {"sym": "009831", "issuer": "中信投信"},
+        ]
+        previous = [
+            {"sym": "009830", "holdings_status": "suspended_not_applicable",
+             "holdings_status_evidence_url": "https://issuer.example/fund-status",
+             "holdings_status_note": "投信官方公告確認停止編製持股"},
+            {"sym": "009831", "holdings_status": "suspended_not_applicable",
+             "holdings_status_evidence_url": "http://example.invalid/no-proof",
+             "holdings_status_note": "無效證據"},
+        ]
+        fme.apply_holdings_status(
+            etfs, {"holdings": {}}, {"update_state": {}},
+            today="2026-12-20", previous_etfs=previous
+        )
+        actual = {row["sym"]: row["holdings_status"] for row in etfs}
+        self.assertEqual(actual, {
+            "009830": "suspended_not_applicable", "009831": "pending_disclosure"
+        })
+        self.assertEqual(etfs[0]["holdings_status_evidence_url"],
+                         "https://issuer.example/fund-status")
+
+    def test_current_etf_meta_validates_against_dedicated_schema(self):
+        with open(os.path.join(ROOT, "data", "etf-meta.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        schema = sv.load_schema("etf-meta.schema.json")
+        self.assertEqual(sv.validate(doc, schema), [])
+        bad = json.loads(json.dumps(doc))
+        bad["etfs"][0]["holdings_status"] = "unknown_status"
+        self.assertTrue(sv.validate(bad, schema))
+
+
+    def test_moneydj_fallback_records_remain_partial_and_sync_all_projections(self):
+        expected = ("00419A", "009808", "009818", "009822")
+        with open(os.path.join(ROOT, "data", "etf-holdings.json"), encoding="utf-8") as f:
+            holdings = json.load(f)["holdings"]
+        with open(os.path.join(ROOT, "data", "etf-meta.json"), encoding="utf-8") as f:
+            meta = {row["sym"]: row for row in json.load(f)["etfs"]}
+        with open(os.path.join(ROOT, "data", "tw-etf-data-status.json"), encoding="utf-8") as f:
+            status = json.load(f)["funds"]
+        for sym in expected:
+            row = holdings[sym]
+            if str(row.get("src", "")).startswith("MONEYDJ"):
+                self.assertIsNone(row["n"])
+                self.assertEqual(row["n_listed"], len(row["items"]))
+                self.assertIn("MoneyDJ", row["source_note"])
+                self.assertEqual(meta[sym]["holdings_status"], "available_partial")
+                self.assertEqual(meta[sym]["holdings_asof"], row["asof"])
+                self.assertEqual(status[sym]["holdings"]["asof"], row["asof"])
+                self.assertIsNone(status[sym]["holdings"]["complete"])
+
+
+    def test_status_only_refreshes_dynamic_fields_without_refetching_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = os.path.join(tmp, "data")
+            os.makedirs(data_dir)
+            out_path = os.path.join(data_dir, "etf-meta.json")
+            original = {"meta": {"count": 1, "fetched_at": "2026-12-01T00:00:00+08:00"},
+                        "etfs": [{"sym": "0050", "issuer": "元大投信", "market": "TWSE"}]}
+            holdings = {"holdings": {"0050": {
+                "src": "BLACKROCK", "asof": "2026-12-10", "n": 1, "n_listed": 1,
+                "items": [["2330", "台積電", 100.0, 100]]
+            }}}
+            fetch_log = {"update_state": {}}
+            for path, value in ((out_path, original),
+                                (os.path.join(data_dir, "etf-holdings.json"), holdings),
+                                (os.path.join(data_dir, "fetch-log.json"), fetch_log)):
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(value, f, ensure_ascii=False)
+            with patch.object(fme, "OUT_PATH", out_path), patch.object(fme, "DATA", data_dir):
+                rc = fme.update_holdings_status_only(today="2026-12-20")
+            self.assertEqual(rc, 0)
+            with open(out_path, encoding="utf-8") as f:
+                updated = json.load(f)
+            self.assertEqual(updated["meta"]["fetched_at"], original["meta"]["fetched_at"])
+            self.assertEqual(updated["etfs"][0]["holdings_status"], "available")
+            self.assertEqual(updated["etfs"][0]["holdings_asof"], "2026-12-10")
+            self.assertFalse(os.path.exists(out_path + ".tmp"))
 
 
 if __name__ == "__main__":

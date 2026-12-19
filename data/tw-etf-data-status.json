@@ -3,7 +3,7 @@
  "doc_type": "data_status",
  "market": "TW",
  "currency": "TWD",
- "generated_at": "2026-12-19",
+ "generated_at": "2026-12-20",
  "sources": {
   "nav": "data/etf-nav.json",
   "price": "data/stocks.json",
@@ -554,7 +554,7 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-15",
+    "asof": "2026-12-18",
     "n": null,
     "n_listed": 10,
     "src": "MONEYDJ_TOP10",
@@ -567,7 +567,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-19"
+   "last_updated": "2026-12-20"
   },
   "00420A": {
    "sym": "00420A",
@@ -575,7 +575,7 @@
     "nav": 10.1,
     "record_date": "2026-12-18",
     "prev_nav": 10.2,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -669,7 +669,7 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 90.0,
+    "close": 90,
     "price_asof": "2026-12-18",
     "trading_status": "active"
    },
@@ -1547,7 +1547,7 @@
     "nav": 3.84,
     "record_date": "2026-12-18",
     "prev_nav": 3.87,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -1775,7 +1775,7 @@
     "nav": 4.23,
     "record_date": "2026-12-18",
     "prev_nav": 4.21,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2037,7 +2037,7 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 72.0,
+    "close": 72,
     "price_asof": "2026-12-18",
     "trading_status": "active"
    },
@@ -2399,7 +2399,7 @@
     "nav": 5.76,
     "record_date": "2026-12-18",
     "prev_nav": 5.76,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -2459,7 +2459,7 @@
     "nav": 2.6,
     "record_date": "2026-12-18",
     "prev_nav": 2.58,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -3950,7 +3950,7 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.0,
+    "close": 29,
     "price_asof": "2026-12-18",
     "trading_status": "active"
    },
@@ -4649,7 +4649,7 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.0,
+    "close": 31,
     "price_asof": "2026-12-18",
     "trading_status": "active"
    },
@@ -4934,7 +4934,7 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 54.0,
+    "close": 54,
     "price_asof": "2026-12-18",
     "trading_status": "active"
    },
@@ -6046,7 +6046,7 @@
     "nav": 28.3,
     "record_date": "2026-12-18",
     "prev_nav": 28.27,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6457,7 +6457,7 @@
     "nav": 29.62,
     "record_date": "2026-12-18",
     "prev_nav": 29.66,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -6500,7 +6500,7 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.0,
+    "close": 27,
     "price_asof": "2026-12-18",
     "trading_status": "active"
    },
@@ -6842,7 +6842,7 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 48.0,
+    "close": 48,
     "price_asof": "2026-12-18",
     "trading_status": "active"
    },
@@ -7729,7 +7729,7 @@
     "nav": 10.76,
     "record_date": "2026-12-18",
     "prev_nav": 10.82,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -7876,7 +7876,7 @@
   "00908": {
    "sym": "00908",
    "nav": {
-    "nav": 15.0,
+    "nav": 15,
     "record_date": "2026-12-18",
     "prev_nav": 14.83,
     "premium_discount_pct": -0.67,
@@ -8389,7 +8389,7 @@
     "nav": 28.22,
     "record_date": "2026-12-18",
     "prev_nav": 28.3,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -8626,7 +8626,7 @@
     "nav": 25.28,
     "record_date": "2026-12-18",
     "prev_nav": 25.19,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -9001,7 +9001,7 @@
   "00946": {
    "sym": "00946",
    "nav": {
-    "nav": 13.0,
+    "nav": 13,
     "record_date": "2026-12-18",
     "prev_nav": 12.92,
     "premium_discount_pct": -0.38,
@@ -9038,7 +9038,7 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.0,
+    "close": 28,
     "price_asof": "2026-12-18",
     "trading_status": "active"
    },
@@ -9658,7 +9658,7 @@
     "nav": 13.54,
     "record_date": "2026-12-18",
     "prev_nav": 13.55,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10189,12 +10189,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2025-05-06",
-    "n": 6,
-    "n_listed": 6,
-    "src": "HUA NAN",
-    "items_count": 6,
-    "complete": true
+    "asof": "2026-12-16",
+    "n": null,
+    "n_listed": 10,
+    "src": "MONEYDJ_TOP10",
+    "items_count": 10,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -10202,7 +10202,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-19"
+   "last_updated": "2026-12-20"
   },
   "009809": {
    "sym": "009809",
@@ -10615,7 +10615,7 @@
     "nav": 8.57,
     "record_date": "2026-12-18",
     "prev_nav": 8.49,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -10654,12 +10654,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-03-11",
-    "n": 6,
-    "n_listed": 6,
-    "src": "HUA NAN",
-    "items_count": 6,
-    "complete": true
+    "asof": "2026-12-17",
+    "n": null,
+    "n_listed": 47,
+    "src": "MONEYDJ_ALL",
+    "items_count": 47,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -10667,7 +10667,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-19"
+   "last_updated": "2026-12-20"
   },
   "009819": {
    "sym": "009819",
@@ -10912,12 +10912,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-05-22",
-    "n": 6,
-    "n_listed": 6,
-    "src": "HUA NAN",
-    "items_count": 6,
-    "complete": false
+    "asof": "2026-12-17",
+    "n": null,
+    "n_listed": 30,
+    "src": "MONEYDJ_ALL",
+    "items_count": 30,
+    "complete": null
    },
    "gaps": [
     {
@@ -10934,7 +10934,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-19"
+   "last_updated": "2026-12-20"
   },
   "009823": {
    "sym": "009823",
@@ -10942,7 +10942,7 @@
     "nav": 10.12,
     "record_date": "2026-12-18",
     "prev_nav": 10.17,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -11010,7 +11010,7 @@
    "nav": {
     "nav": 8.96,
     "record_date": "2026-12-18",
-    "prev_nav": 9.0,
+    "prev_nav": 9,
     "premium_discount_pct": -1.67,
     "source": "TWSE_MIS"
    },
@@ -11587,7 +11587,7 @@
     "nav": 11.79,
     "record_date": "2026-12-18",
     "prev_nav": 11.91,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
@@ -12534,7 +12534,7 @@
     "nav": 8.16,
     "record_date": "2026-12-18",
     "prev_nav": 8.25,
-    "premium_discount_pct": 0.0,
+    "premium_discount_pct": 0,
     "source": "TWSE_MIS"
    },
    "price": {
