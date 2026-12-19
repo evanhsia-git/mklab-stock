@@ -1118,6 +1118,9 @@ jobs:
     if: always() && github.ref_name == 'main' && github.event.inputs.mode != 'dry-run'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: mklab-git-push
+      queue: max
     steps:
       - name: Checkout main（P3 缺口核實需要 git repo）
         uses: actions/checkout@v5
