@@ -238,7 +238,12 @@ class TwEtfBSchemaTests(unittest.TestCase):
         expected_count = len({e["sym"] for e in self.meta_doc["etfs"]})
         self.assertEqual(len(funds), expected_count)
         self.assertEqual(sum(1 for f in funds.values() if f["classification"] is not None), expected_count)
-        self.assertEqual(sum(1 for f in funds.values() if f["official"] is not None), 252)
+        official_syms_in_population = set(self.official_doc["etfs"]) & set(funds)
+        self.assertEqual(
+            sum(1 for f in funds.values() if f["official"] is not None),
+            len(official_syms_in_population),
+            "official 欄位筆數必須等於官方來源與目前 ETF 母體的代碼交集；不可寫死歷史筆數",
+        )
         self.assertEqual(sum(1 for f in funds.values() if f["supplement"] is not None), 8)
 
         # 分類多標籤與理由必須逐檔對應原始分類輸出。
