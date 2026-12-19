@@ -1,7 +1,7 @@
 {
   "month": "2026-12",
   "source": "yfinance（非官方備援）",
-  "updated_at": "2026-12-18T09:41:06.908151+08:00",
+  "updated_at": "2026-12-19T17:09:48.444722+08:00",
   "rows": [
     {
       "date": "2026-12-01",
@@ -354,32 +354,26 @@
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 49574.62890625
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7301.330078125
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 24888.1796875
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 27826.759765625
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 10194.41015625
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     }
   ]
 }

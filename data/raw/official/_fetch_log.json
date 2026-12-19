@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-19T13:21:52.349091+08:00",
+  "fetched_at": "2026-12-19T17:15:09.404672+08:00",
   "sources": [
     {
       "prefix": "t187ap03_L",
@@ -56,7 +56,7 @@
           "rows": 4
         }
       ],
-      "base_rows": 1088,
+      "base_rows": 1092,
       "rows": 1092,
       "file": "t187ap06_L_latest.csv"
     },
@@ -98,7 +98,7 @@
           "rows": 4
         }
       ],
-      "base_rows": 1088,
+      "base_rows": 1092,
       "rows": 1092,
       "file": "t187ap07_L_latest.csv"
     },
