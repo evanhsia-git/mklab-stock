@@ -670,6 +670,12 @@ SCHEDULE_AUDIT_WINDOWS = {
 # PR #165 merged at 2026-12-16 14:55:13 Asia/Taipei.
 # Do not retrospectively audit expected slots from before Guard rollout.
 SCHEDULE_AUDIT_START_AT = dt.datetime.fromisoformat("2026-12-16T14:55:13+08:00")
+# 次要班次：17:30 主班之外的監控／補跑班。缺班時只警示，不列為異常（補跑班由 due-gate 負責；
+# 資料是否新鮮由 check 模式的 freshness 檢查把關）。主班（30 9／30 22／30 10）缺班仍為 MISSING。
+SECONDARY_SCHEDULES = {"15 11 * * 1-5", "0 13 * * *", "0 15 * * 0-4"}
+# 一個預期班次的認領窗口：自 expected_at 起 24 小時內建立的 Run 都屬於該班次。
+# 舊版以「同一曆日」比對，導致延遲至隔日凌晨建立的 Run 被誤判為 MISSING。
+SLOT_CLAIM_WINDOW = dt.timedelta(hours=24)
 
 
 def parse_schedule_from_run_log(log_text):
@@ -779,6 +785,11 @@ def audit_schedule_run(run, log_text):
         else:
             result["classification"] = "IN_WINDOW"
             result["note"] = "Run 建立時間位於既有允許窗口；不代表資料完整"
+    elif result["guard_allowed"] is False and result["run_conclusion"] == "success":
+        # 延遲的排程被 Guard 攔截，但 workflow 以成功 no-op 結束（daily-update 的設計）。
+        # 這不是故障：不得列為異常，資料由同日補跑班次（21:00／23:00）與 due-gate 負責。
+        result["classification"] = "DELAYED_NOOP"
+        result["note"] = "Run 延遲至允許窗口外；Guard 攔截並以成功 no-op 結束（非故障）"
     elif result["guard_allowed"] is False:
         result["classification"] = "OUT_OF_WINDOW_BLOCKED"
         result["note"] = "Run 位於允許窗口外，Guard 已攔截；資料更新 Job 不應視為成功"
@@ -828,13 +839,14 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             return None
 
     output = []
+    claimed = set()  # 每筆 audited Run 只能認領給一個預期班次
     for start_at, end_at, schedule in occurrences:
-        # 未完成的同日 Run 優先列出，無論目前是否已超過 Guard 截止時間；
+        # 未完成的 Run 優先列出，無論目前是否已超過 Guard 截止時間；
         # 這樣 PENDING 一定保留 run_id，不會被前面的窗口判斷遮蔽。
         pending = []
         for run in incomplete_runs:
             created = local_created(run)
-            if created and created.date() == start_at.date() and created >= start_at:
+            if created and start_at <= created < start_at + SLOT_CLAIM_WINDOW:
                 pending.append(run)
         if pending:
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
@@ -868,13 +880,14 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
                              if is_accepted_us_early_recovery(item)), None)
         matches = []
         for item in audited_runs:
-            if item.get("schedule") != schedule:
+            if item.get("schedule") != schedule or id(item) in claimed:
                 continue
             created = local_created({"createdAt": item.get("created_at")})
-            if created and created.date() == start_at.date() and created >= start_at:
+            if created and start_at <= created < start_at + SLOT_CLAIM_WINDOW:
                 matches.append((created, item))
         if matches:
             created, item = min(matches, key=lambda pair: pair[0])
+            claimed.add(id(item))
             kind = item.get("classification")
             if schedule == "0 13 * * *" and is_accepted_us_early_recovery(item):
                 classification = "RECOVERY_EXECUTED"
@@ -883,6 +896,9 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
                 delay = max(0, int((created - start_at).total_seconds() // 60))
                 classification = "ON_TIME" if delay <= 10 else "DELAYED"
                 note = f"Run 建立延遲 {delay} 分鐘；Guard 窗口內"
+            elif kind == "DELAYED_NOOP":
+                classification = "DELAYED_NOOP"
+                note = item.get("note") or "Run 延遲並由 Guard 成功 no-op（非故障）"
             elif kind.startswith("OUT_OF_WINDOW"):
                 classification = "OUT_OF_WINDOW"
                 note = item.get("note") or "Run 位於允許窗口外"
@@ -908,6 +924,11 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
                            "note": "隔日 05:30–08:00 的 21:00 cron 已由 Guard 放行並成功完成，覆蓋美股早班 recovery"})
             continue
 
+        if schedule in SECONDARY_SCHEDULES:
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "classification": "MISSING_SECONDARY",
+                           "note": "次要班次超過允許窗口仍無 Run（僅警示；資料新鮮度由 check 模式把關）"})
+            continue
         output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
                        "classification": "MISSING", "note": "超過允許窗口仍無對應 schedule Run"})
     return output
@@ -1082,6 +1103,8 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
     incidents = [x for x in out["expected_schedules"]
                  if x["classification"] in ("MISSING", "OUT_OF_WINDOW", "MONITORING_FAILURE")]
     out["schedule_incidents"] = incidents
+    warnings = [x for x in out["expected_schedules"] if x["classification"] == "MISSING_SECONDARY"]
+    out["schedule_warnings"] = warnings
 
     if out["monitoring_failures"] or any(x["classification"] == "MONITORING_FAILURE" for x in incidents):
         out["status"] = "failed"
@@ -1104,6 +1127,8 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
             f"略過 {out['runs_skipped_legacy']} 筆 Guard 上線前歷史 Run")
         out["ok"] = True
         out["exit_code"] = 0
+        if warnings:
+            out["summary"] += f"；次要班次未見 Run {len(warnings)} 筆（僅警示，不視為異常）"
     return out, out["exit_code"]
 
 INDICATOR_GRACE_DAYS = 30        # 掛牌後 N 日內歷史尚未累積完整（指標待定）
