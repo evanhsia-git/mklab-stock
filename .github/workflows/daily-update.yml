@@ -480,7 +480,7 @@ jobs:
       - name: 安裝依賴
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
-      # 明確 opt-in 的唯讀診斷；不進入 holdings-run、不寫資料、不改來源狀態。
+      # 明確 opt-in 的唯讀診斷；前置 holdings-run 僅 dry-run，不執行來源腳本、不寫資料、不改來源狀態。
       - name: 國泰 ETF 明細 API 唯讀探測（00881）
         if: github.event_name == 'workflow_dispatch' && inputs.group == 'tw-etf' && inputs.mode == 'dry-run' && inputs.cathay_probe == true
         run: python skills/data/fetch_etf_holdings_cathay.py --probe-detail-api
