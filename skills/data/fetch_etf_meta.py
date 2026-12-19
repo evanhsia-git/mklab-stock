@@ -309,7 +309,7 @@ HOLDINGS_SOURCE_ISSUER_HINTS = {
     "uobam": ("大華銀",),
     "ftft": ("富蘭克林華美",),
 }
-ACTIVE_HOLDINGS_CODE_RE = re.compile(r"^00\\d{3}A$")
+ACTIVE_HOLDINGS_CODE_RE = re.compile(r"^00\d{3}A$")
 
 
 def _normalize_holdings_asof(value):
@@ -572,7 +572,7 @@ def main():
                     "上市/上櫃日期、發行人為低頻變動欄位。人工備援方式見 parse_etf_meta.py 檔頭。"
                     "費率僅依 data/etf_fee_rules.py 已登錄的個別 ETF 規則計算；級距依官方契約採邊際累進或總規模門檻率，"
                     "未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的費率。"
-                    "目前已登錄的個別費率規則均有官方來源；未知 ETF 費率欄位保留 null。",
+                    "目前已登錄的個別費率規則均有官方來源；未知 ETF 費率欄位保留 null。Holdings 狀態由持股快照與本期來源狀態推導；超過 90 日標 stale，缺少基準日不推定新鮮。",
             "log": notes,
         },
         "etfs": preserve_verified_fields(etfs, prev_etfs),

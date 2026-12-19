@@ -655,10 +655,6 @@ class BuildMetaIntegrationTests(unittest.TestCase):
         self.assertEqual(f["aum"]["net_assets_100m"], 3000.0)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class HoldingsStatusDerivation(unittest.TestCase):
     def test_full_partial_stale_and_pending_states(self):
         etfs = [
@@ -760,3 +756,7 @@ class HoldingsStatusDerivation(unittest.TestCase):
         bad = json.loads(json.dumps(doc))
         bad["etfs"][0]["holdings_status"] = "unknown_status"
         self.assertTrue(sv.validate(bad, schema))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -20,7 +20,7 @@
       "TWSE": "https://wwwc.twse.com.tw/zh/ETFortune/products",
       "TPEx": "https://info.tpex.org.tw/ETF/zh/filter.html"
     },
-    "note": "資產規模、受益人數為抓取當下的快照值（非即時）。上市/上櫃日期、發行人為低頻變動欄位。人工備援方式見 parse_etf_meta.py 檔頭。費率僅依 data/etf_fee_rules.py 已登錄的個別 ETF 規則計算；級距依官方契約採邊際累進或總規模門檻率，未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的費率。目前已登錄的個別費率規則均有官方來源；未知 ETF 費率欄位保留 null。",
+    "note": "資產規模、受益人數為抓取當下的快照值（非即時）。上市/上櫃日期、發行人為低頻變動欄位。人工備援方式見 parse_etf_meta.py 檔頭。費率僅依 data/etf_fee_rules.py 已登錄的個別 ETF 規則計算；級距依官方契約採邊際累進或總規模門檻率，未登錄個別規則者費率欄位為 null，不得套用其他 ETF 的費率。目前已登錄的個別費率規則均有官方來源；未知 ETF 費率欄位保留 null。Holdings 狀態由持股快照與本期來源狀態推導；超過 90 日標 stale，缺少基準日不推定新鮮。",
     "log": [
       "TWSE 官方 CSV 自動抓取 255 檔",
       "TPEx 官方 API 自動抓取 118 檔",
@@ -30,6 +30,8 @@
   "etfs": [
     {
       "sym": "00400A",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "主動國泰動能高息",
       "market": "TWSE",
       "listing_date": "2026-04-09",
@@ -48,12 +50,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00401A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動摩根台灣鑫收",
       "market": "TWSE",
       "listing_date": "2026-04-10",
@@ -94,16 +96,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 43,
+      "fee_calculation_basis_aum_100m": 43.0,
       "fee_asof": "2026-12-19",
       "fee_source": "摩根投信官方 00401A 基金資料表（2026-03-31）",
       "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/literature/fact-sheet/tw00000401a1.pdf",
-      "fee_verified": true,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "fee_verified": true
     },
     {
       "sym": "00402A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-14",
       "name": "主動安聯美國科技",
       "market": "TWSE",
       "listing_date": "2026-06-09",
@@ -118,12 +120,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-14",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00403A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動統一升級50",
       "market": "TWSE",
       "listing_date": "2026-05-12",
@@ -142,12 +144,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00404A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動聯博動能50",
       "market": "TWSE",
       "listing_date": "2026-06-09",
@@ -162,12 +164,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00405A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動富邦台灣龍耀",
       "market": "TWSE",
       "listing_date": "2026-06-09",
@@ -182,12 +184,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00406A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-20",
       "name": "主動中信台灣收益",
       "market": "TWSE",
       "listing_date": "2026-06-11",
@@ -205,12 +207,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-20",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00407A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動凱基台灣",
       "market": "TWSE",
       "listing_date": "2026-06-24",
@@ -225,12 +227,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00408A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-16",
       "name": "主動第一金優股息",
       "market": "TWSE",
       "listing_date": "2026-07-15",
@@ -245,12 +247,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00409A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動復華全球50",
       "market": "TWSE",
       "listing_date": "2026-09-02",
@@ -265,12 +267,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00410A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動永豐科技趨勢",
       "market": "TWSE",
       "listing_date": "2026-08-03",
@@ -285,12 +287,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00412A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-14",
       "name": "主動安聯亞半導體",
       "market": "TWSE",
       "listing_date": "2026-10-13",
@@ -305,12 +307,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-14",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00413A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動玉山關鍵科技",
       "market": "TWSE",
       "listing_date": "2026-11-11",
@@ -325,12 +327,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00415A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動群益核心50",
       "market": "TWSE",
       "listing_date": "2026-10-20",
@@ -345,12 +347,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00416A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動台新臺灣中小",
       "market": "TWSE",
       "listing_date": "2026-11-03",
@@ -365,12 +367,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00418A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-16",
       "name": "主動復華台灣新星",
       "market": "TWSE",
       "listing_date": "2026-11-11",
@@ -385,12 +387,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00419A",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-15",
       "name": "主動施羅德AI台股",
       "market": "TWSE",
       "listing_date": "2026-11-26",
@@ -425,19 +427,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 2,
+      "fee_calculation_basis_aum_100m": 2.0,
       "fee_asof": "2026-12-19",
       "fee_source": "施羅德投信官方 00419A 商品頁（2026-10）：經理費 0.80%、保管費 0.04%",
       "fee_source_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
       "fee_verified": true,
       "fee_verified_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "施羅德證券投資信託股份有限公司",
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available_partial"
+      "fee_verified_source": "施羅德證券投資信託股份有限公司"
     },
     {
       "sym": "00420A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-14",
       "name": "主動野村亞洲科技",
       "market": "TWSE",
       "listing_date": "2026-11-19",
@@ -472,19 +474,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 5,
+      "fee_calculation_basis_aum_100m": 5.0,
       "fee_asof": "2026-12-19",
       "fee_source": "野村投信官方 00420A 商品頁：經理費 0.99%、保管費 0.15%",
       "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
       "fee_verified": true,
       "fee_verified_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "野村證券投資信託股份有限公司",
-      "holdings_asof": "2026-12-14",
-      "holdings_status": "available"
+      "fee_verified_source": "野村證券投資信託股份有限公司"
     },
     {
       "sym": "00421A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動摩根日本鑫收",
       "market": "TWSE",
       "listing_date": "2026-12-09",
@@ -519,16 +521,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3,
+      "fee_calculation_basis_aum_100m": 3.0,
       "fee_asof": "2026-12-19",
       "fee_source": "摩根投信官方 DM 第 4 頁產品小檔案表：經理費 0.6%/保管費 0.12%（單一費率，無級距）。PDF 文字層 CID 字型缺字（數字呈 �），300dpi 渲染＋Tesseract OCR 複核與視覺判讀一致",
       "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
-      "fee_verified": true,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "fee_verified": true
     },
     {
       "sym": "00422A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動摩根歐洲鑫收",
       "market": "TWSE",
       "listing_date": "2026-12-09",
@@ -563,16 +565,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3,
+      "fee_calculation_basis_aum_100m": 3.0,
       "fee_asof": "2026-12-19",
       "fee_source": "摩根投信官方 DM 第 4 頁產品小檔案表：經理費 0.6%/保管費 0.12%（單一費率，無級距）。PDF 文字層 CID 字型缺字（數字呈 �），300dpi 渲染＋Tesseract OCR 複核與視覺判讀一致",
       "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
-      "fee_verified": true,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "fee_verified": true
     },
     {
       "sym": "0050",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大台灣50",
       "market": "TWSE",
       "listing_date": "2003-06-30",
@@ -633,16 +635,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 24406,
+      "fee_calculation_basis_aum_100m": 24406.0,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 ETF 商品頁；費率級距經官方資料核對",
       "fee_source_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
-      "fee_verified": true,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "fee_verified": true
     },
     {
       "sym": "0051",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大中型100",
       "market": "TWSE",
       "listing_date": "2006-08-31",
@@ -661,12 +663,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "0052",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦科技",
       "market": "TWSE",
       "listing_date": "2006-09-12",
@@ -685,12 +687,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "0053",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大科技市值",
       "market": "TWSE",
       "listing_date": "2007-07-16",
@@ -709,12 +711,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "0055",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大MSCI金融",
       "market": "TWSE",
       "listing_date": "2007-07-16",
@@ -733,12 +735,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "0056",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大高股息",
       "market": "TWSE",
       "listing_date": "2007-12-26",
@@ -789,16 +791,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 7135,
+      "fee_calculation_basis_aum_100m": 7135.0,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 0056 月報（2025-10-31）；管理費級距、保管費與保管銀行",
       "fee_source_url": "https://www.yuantafunds.com/fund/download/1084%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
-      "fee_verified": true,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "fee_verified": true
     },
     {
       "sym": "0057",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦摩台",
       "market": "TWSE",
       "listing_date": "2008-02-27",
@@ -817,12 +819,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "0061",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大寶滬深",
       "market": "TWSE",
       "listing_date": "2009-08-17",
@@ -841,12 +843,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "006203",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大MSCI台灣",
       "market": "TWSE",
       "listing_date": "2011-05-12",
@@ -865,12 +867,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "006204",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-04",
       "name": "永豐臺灣加權",
       "market": "TWSE",
       "listing_date": "2011-09-28",
@@ -911,16 +913,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3,
+      "fee_calculation_basis_aum_100m": 3.0,
       "fee_asof": "2026-12-19",
       "fee_source": "永豐投信官方 2026 年 10 月 ETF 系列基金月報",
       "fee_source_url": "https://sitc.sinopac.com/upload/sinopac/sitcReport/upload/file/E/37.pdf",
-      "fee_verified": true,
-      "holdings_asof": "2026-12-04",
-      "holdings_status": "available"
+      "fee_verified": true
     },
     {
       "sym": "006205",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦上証(新臺幣)",
       "market": "TWSE",
       "listing_date": "2011-09-26",
@@ -939,12 +941,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "006206",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大上證50",
       "market": "TWSE",
       "listing_date": "2012-05-11",
@@ -963,12 +965,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "006207",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華滬深(原簡稱:FH滬深)",
       "market": "TWSE",
       "listing_date": "2012-06-22",
@@ -987,12 +989,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "006208",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦台50",
       "market": "TWSE",
       "listing_date": "2012-07-17",
@@ -1013,12 +1015,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00625K",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦上証+R(人民幣)",
       "market": "TWSE",
       "listing_date": "2016-08-08",
@@ -1033,12 +1035,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00631L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大台灣50正2",
       "market": "TWSE",
       "listing_date": "2014-10-31",
@@ -1057,12 +1059,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00632R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "元大台灣50反1",
       "market": "TWSE",
       "listing_date": "2014-10-31",
@@ -1081,12 +1083,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00633L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦上証正2",
       "market": "TWSE",
       "listing_date": "2014-11-25",
@@ -1105,12 +1107,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00634R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦上証反1",
       "market": "TWSE",
       "listing_date": "2014-11-25",
@@ -1129,12 +1131,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00635U",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大S&P黃金",
       "market": "TWSE",
       "listing_date": "2015-04-15",
@@ -1147,7 +1149,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00635U",
       "official_url_type": "exchange_product",
-      "management_fee": 1,
+      "management_fee": 1.0,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -1158,7 +1160,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1
+            "rate_pct": 1.0
           }
         ],
         "custody_fee": [
@@ -1169,19 +1171,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 129,
+      "fee_calculation_basis_aum_100m": 129.0,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00635U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
       "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00636",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰中國A50(新臺幣)",
       "market": "TWSE",
       "listing_date": "2015-04-01",
@@ -1200,12 +1202,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00636K",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰中國A50+U(美元)",
       "market": "TWSE",
       "listing_date": "2017-10-24",
@@ -1220,12 +1222,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00637L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大滬深300正2",
       "market": "TWSE",
       "listing_date": "2015-05-18",
@@ -1244,12 +1246,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00638R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "元大滬深300反1",
       "market": "TWSE",
       "listing_date": "2015-05-18",
@@ -1268,12 +1270,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00639",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦深100",
       "market": "TWSE",
       "listing_date": "2015-06-09",
@@ -1292,12 +1294,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00640L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦日本正2",
       "market": "TWSE",
       "listing_date": "2015-09-10",
@@ -1316,12 +1318,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00641R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦日本反1",
       "market": "TWSE",
       "listing_date": "2015-09-10",
@@ -1340,12 +1342,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00642U",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大S&P石油",
       "market": "TWSE",
       "listing_date": "2015-09-07",
@@ -1358,7 +1360,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00642U",
       "official_url_type": "exchange_product",
-      "management_fee": 1,
+      "management_fee": 1.0,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -1369,7 +1371,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1
+            "rate_pct": 1.0
           }
         ],
         "custody_fee": [
@@ -1380,19 +1382,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 13,
+      "fee_calculation_basis_aum_100m": 13.0,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00642U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
       "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00643",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益深証中小(新臺幣)",
       "market": "TWSE",
       "listing_date": "2015-12-02",
@@ -1411,12 +1413,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00643K",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益深証中小+R(人民幣)",
       "market": "TWSE",
       "listing_date": "2016-08-26",
@@ -1431,12 +1433,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00645",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦日本",
       "market": "TWSE",
       "listing_date": "2015-11-06",
@@ -1455,12 +1457,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00646",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大S&P500",
       "market": "TWSE",
       "listing_date": "2015-12-14",
@@ -1479,12 +1481,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00647L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "元大S&P500正2",
       "market": "TWSE",
       "listing_date": "2015-12-14",
@@ -1503,12 +1505,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00648R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "元大S&P500反1",
       "market": "TWSE",
       "listing_date": "2015-12-14",
@@ -1527,12 +1529,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00650L",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華香港正2(原簡稱:FH香港正2)",
       "market": "TWSE",
       "listing_date": "2016-01-27",
@@ -1551,12 +1553,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00651R",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華香港反1(原簡稱:FH香港反1)",
       "market": "TWSE",
       "listing_date": "2016-01-27",
@@ -1575,12 +1577,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00652",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-23",
       "name": "富邦印度",
       "market": "TWSE",
       "listing_date": "2016-03-29",
@@ -1599,12 +1601,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00653L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦印度正2",
       "market": "TWSE",
       "listing_date": "2016-03-29",
@@ -1623,12 +1625,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00654R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦印度反1",
       "market": "TWSE",
       "listing_date": "2016-03-29",
@@ -1647,12 +1649,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00655L",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰中國A50正2",
       "market": "TWSE",
       "listing_date": "2016-03-18",
@@ -1671,12 +1673,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00656R",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰中國A50反1",
       "market": "TWSE",
       "listing_date": "2016-03-18",
@@ -1695,12 +1697,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00657",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰日經225(新臺幣)",
       "market": "TWSE",
       "listing_date": "2016-05-09",
@@ -1719,12 +1721,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00657K",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰日經225+U(美元)",
       "market": "TWSE",
       "listing_date": "2017-10-24",
@@ -1739,12 +1741,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00660",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大歐洲50",
       "market": "TWSE",
       "listing_date": "2016-06-15",
@@ -1763,12 +1765,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00661",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大日經225",
       "market": "TWSE",
       "listing_date": "2016-06-15",
@@ -1787,12 +1789,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00662",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦NASDAQ",
       "market": "TWSE",
       "listing_date": "2016-06-17",
@@ -1811,12 +1813,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00663L",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰臺灣加權正2",
       "market": "TWSE",
       "listing_date": "2016-07-14",
@@ -1835,12 +1837,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00664R",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰臺灣加權反一",
       "market": "TWSE",
       "listing_date": "2016-07-14",
@@ -1859,12 +1861,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00665L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦恒生國企正2",
       "market": "TWSE",
       "listing_date": "2016-08-05",
@@ -1883,12 +1885,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00666R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦恒生國企反1",
       "market": "TWSE",
       "listing_date": "2016-08-05",
@@ -1907,12 +1909,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00668",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰美國道瓊(新臺幣)",
       "market": "TWSE",
       "listing_date": "2016-10-17",
@@ -1931,12 +1933,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00668K",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰美國道瓊+U(美元)",
       "market": "TWSE",
       "listing_date": "2017-10-24",
@@ -1951,12 +1953,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00669R",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰美國道瓊反1",
       "market": "TWSE",
       "listing_date": "2016-10-17",
@@ -1975,12 +1977,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00670L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦NASDAQ正2",
       "market": "TWSE",
       "listing_date": "2017-02-21",
@@ -1999,12 +2001,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00671R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦NASDAQ反1",
       "market": "TWSE",
       "listing_date": "2017-02-21",
@@ -2023,12 +2025,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00673R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大S&P原油反1",
       "market": "TWSE",
       "listing_date": "2016-10-07",
@@ -2043,12 +2045,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00674R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大S&P黃金反1",
       "market": "TWSE",
       "listing_date": "2016-10-07",
@@ -2063,12 +2065,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00675L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦臺灣加權正2",
       "market": "TWSE",
       "listing_date": "2016-10-05",
@@ -2087,12 +2089,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00676R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦臺灣加權反1",
       "market": "TWSE",
       "listing_date": "2016-10-05",
@@ -2111,12 +2113,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00678",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益那斯達克生技(原簡稱:群益NBI生技)",
       "market": "TWSE",
       "listing_date": "2017-01-16",
@@ -2135,12 +2137,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00680L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "元大美債20正2",
       "market": "TWSE",
       "listing_date": "2017-01-17",
@@ -2159,12 +2161,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00681R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "元大美債20反1",
       "market": "TWSE",
       "listing_date": "2017-01-17",
@@ -2183,12 +2185,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00682U",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大美元指數",
       "market": "TWSE",
       "listing_date": "2017-03-14",
@@ -2223,19 +2225,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 2,
+      "fee_calculation_basis_aum_100m": 2.0,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00682U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 0.50%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
       "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00683L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大美元指正2",
       "market": "TWSE",
       "listing_date": "2017-03-14",
@@ -2250,12 +2252,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00684R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大美元指反1",
       "market": "TWSE",
       "listing_date": "2017-03-14",
@@ -2270,12 +2272,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00685L",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益臺灣加權正2",
       "market": "TWSE",
       "listing_date": "2017-03-30",
@@ -2294,12 +2296,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00686R",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益臺灣加權反1",
       "market": "TWSE",
       "listing_date": "2017-03-30",
@@ -2318,12 +2320,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00688L",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰20年美債正2",
       "market": "TWSE",
       "listing_date": "2017-04-13",
@@ -2342,12 +2344,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00689R",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰20年美債反1",
       "market": "TWSE",
       "listing_date": "2017-04-13",
@@ -2366,12 +2368,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00690",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "兆豐藍籌30",
       "market": "TWSE",
       "listing_date": "2017-03-31",
@@ -2390,12 +2392,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00692",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦公司治理",
       "market": "TWSE",
       "listing_date": "2017-05-17",
@@ -2414,12 +2416,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00693U",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "期街口S&P黃豆",
       "market": "TWSE",
       "listing_date": "2017-04-25",
@@ -2432,7 +2434,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.jkoam.com/etf/etf-info/34",
       "official_url_type": "issuer_product",
-      "management_fee": 1,
+      "management_fee": 1.0,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -2443,7 +2445,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1
+            "rate_pct": 1.0
           }
         ],
         "custody_fee": [
@@ -2454,19 +2456,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 9,
+      "fee_calculation_basis_aum_100m": 9.0,
       "fee_asof": "2026-12-19",
       "fee_source": "街口投信官方 00693U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
       "fee_source_url": "https://www.jkoam.com/etf/etf-info/34",
       "fee_verified": true,
       "fee_verified_url": "https://www.jkoam.com/etf/etf-info/34",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00700",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦恒生國企",
       "market": "TWSE",
       "listing_date": "2017-07-28",
@@ -2485,12 +2487,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00701",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰股利精選30",
       "market": "TWSE",
       "listing_date": "2017-08-17",
@@ -2509,12 +2511,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00702",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰標普低波高息",
       "market": "TWSE",
       "listing_date": "2017-08-17",
@@ -2533,12 +2535,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00703",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新MSCI中國",
       "market": "TWSE",
       "listing_date": "2017-08-10",
@@ -2557,12 +2559,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00706L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大S&P日圓正2",
       "market": "TWSE",
       "listing_date": "2017-09-01",
@@ -2577,12 +2579,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00707R",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大S&P日圓反1",
       "market": "TWSE",
       "listing_date": "2017-09-01",
@@ -2597,12 +2599,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00708L",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大S&P黃金正2",
       "market": "TWSE",
       "listing_date": "2017-09-01",
@@ -2617,12 +2619,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00709",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦歐洲",
       "market": "TWSE",
       "listing_date": "2017-08-15",
@@ -2641,12 +2643,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00710B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華彭博非投等債(原簡稱:FH彭博非投等債)",
       "market": "TWSE",
       "listing_date": "2017-08-21",
@@ -2665,12 +2667,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00711B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華彭博新興債(原簡稱:FH彭博新興債)",
       "market": "TWSE",
       "listing_date": "2017-08-21",
@@ -2689,12 +2691,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00712",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華富時不動產(原簡稱:FH富時不動產)",
       "market": "TWSE",
       "listing_date": "2017-08-21",
@@ -2714,12 +2716,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00713",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大台灣高息低波",
       "market": "TWSE",
       "listing_date": "2017-09-27",
@@ -2770,16 +2772,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 1003,
+      "fee_calculation_basis_aum_100m": 1003.0,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00713 月報（2026-04-30）；管理費級距、保管費與保管銀行",
       "fee_source_url": "https://www.yuantafunds.com/fund/download/1164%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E4%BD%8E%E6%B3%A2%E5%8B%95ETF%E8%AD%89%E5%88%B8%E6%8A%95%E8%B3%87%E4%BF%A1%E8%A8%97%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
-      "fee_verified": true,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "fee_verified": true
     },
     {
       "sym": "00714",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益道瓊美國地產",
       "market": "TWSE",
       "listing_date": "2017-10-27",
@@ -2798,12 +2800,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00715L",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "期街口布蘭特正2",
       "market": "TWSE",
       "listing_date": "2017-11-16",
@@ -2818,12 +2820,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00717",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦美國特別股",
       "market": "TWSE",
       "listing_date": "2017-11-29",
@@ -2842,12 +2844,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00728",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "第一金工業30",
       "market": "TWSE",
       "listing_date": "2018-04-18",
@@ -2866,12 +2868,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00730",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦臺灣優質高息",
       "market": "TWSE",
       "listing_date": "2018-02-08",
@@ -2890,12 +2892,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00731",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華富時高息低波(原簡稱:FH富時高息低波)",
       "market": "TWSE",
       "listing_date": "2018-04-20",
@@ -2914,12 +2916,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00733",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦臺灣中小",
       "market": "TWSE",
       "listing_date": "2018-05-17",
@@ -2938,12 +2940,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00735",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰臺韓科技",
       "market": "TWSE",
       "listing_date": "2018-06-11",
@@ -2962,12 +2964,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00736",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰新興市場",
       "market": "TWSE",
       "listing_date": "2018-06-11",
@@ -2986,12 +2988,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00737",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰AI機器人",
       "market": "TWSE",
       "listing_date": "2018-06-11",
@@ -3010,12 +3012,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00738U",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-05",
       "name": "期元大道瓊白銀",
       "market": "TWSE",
       "listing_date": "2018-06-01",
@@ -3028,7 +3030,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00738U",
       "official_url_type": "exchange_product",
-      "management_fee": 1,
+      "management_fee": 1.0,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -3039,7 +3041,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1
+            "rate_pct": 1.0
           }
         ],
         "custody_fee": [
@@ -3050,19 +3052,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 87,
+      "fee_calculation_basis_aum_100m": 87.0,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00738U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
       "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
-      "holdings_asof": "2026-11-05",
-      "holdings_status": "available_partial"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00739",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大MSCI A股",
       "market": "TWSE",
       "listing_date": "2018-06-27",
@@ -3081,12 +3083,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00752",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信中國50",
       "market": "TWSE",
       "listing_date": "2018-10-31",
@@ -3105,12 +3107,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00753L",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信中國50正2",
       "market": "TWSE",
       "listing_date": "2018-10-31",
@@ -3129,12 +3131,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00757",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "統一FANG+",
       "market": "TWSE",
       "listing_date": "2018-12-06",
@@ -3154,12 +3156,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00762",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大全球AI",
       "market": "TWSE",
       "listing_date": "2019-01-23",
@@ -3178,12 +3180,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00763U",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "期街口道瓊銅",
       "market": "TWSE",
       "listing_date": "2018-12-19",
@@ -3196,7 +3198,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.jkoam.com/etf/etf-info/51",
       "official_url_type": "issuer_product",
-      "management_fee": 1,
+      "management_fee": 1.0,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -3207,7 +3209,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1
+            "rate_pct": 1.0
           }
         ],
         "custody_fee": [
@@ -3218,19 +3220,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 11,
+      "fee_calculation_basis_aum_100m": 11.0,
       "fee_asof": "2026-12-19",
       "fee_source": "街口投信官方 00763U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
       "fee_source_url": "https://www.jkoam.com/etf/etf-info/51",
       "fee_verified": true,
       "fee_verified_url": "https://www.jkoam.com/etf/etf-info/51",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
     },
     {
       "sym": "00770",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰北美科技",
       "market": "TWSE",
       "listing_date": "2019-01-29",
@@ -3249,12 +3251,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00771",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大US高息特別股",
       "market": "TWSE",
       "listing_date": "2019-05-16",
@@ -3273,12 +3275,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00775B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新投等債15+",
       "market": "TWSE",
       "listing_date": "2019-02-15",
@@ -3297,12 +3299,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00783",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦中証500",
       "market": "TWSE",
       "listing_date": "2019-03-27",
@@ -3321,12 +3323,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00830",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰費城半導體",
       "market": "TWSE",
       "listing_date": "2019-05-03",
@@ -3345,12 +3347,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00850",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大臺灣ESG永續",
       "market": "TWSE",
       "listing_date": "2019-08-23",
@@ -3371,12 +3373,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00851",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新全球AI",
       "market": "TWSE",
       "listing_date": "2019-08-12",
@@ -3395,12 +3397,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00852L",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰美國道瓊正2",
       "market": "TWSE",
       "listing_date": "2019-08-22",
@@ -3419,12 +3421,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00861",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大全球未來通訊",
       "market": "TWSE",
       "listing_date": "2019-11-19",
@@ -3443,12 +3445,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00865B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰US短期公債",
       "market": "TWSE",
       "listing_date": "2019-11-25",
@@ -3467,12 +3469,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00875",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰網路資安",
       "market": "TWSE",
       "listing_date": "2020-03-30",
@@ -3491,12 +3493,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00876",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大全球5G",
       "market": "TWSE",
       "listing_date": "2020-07-07",
@@ -3515,12 +3517,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00878",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰永續高股息",
       "market": "TWSE",
       "listing_date": "2020-07-20",
@@ -3566,16 +3568,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 5726,
+      "fee_calculation_basis_aum_100m": 5726.0,
       "fee_asof": "2026-12-19",
       "fee_source": "國泰投信官方 00878 ETF 商品頁（費率級距、保管費、保管銀行）",
       "fee_source_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
-      "fee_verified": true,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "fee_verified": true
     },
     {
       "sym": "00881",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰台灣科技龍頭",
       "market": "TWSE",
       "listing_date": "2020-12-10",
@@ -3594,12 +3596,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00882",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信中國高股息",
       "market": "TWSE",
       "listing_date": "2021-02-04",
@@ -3618,12 +3620,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00885",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦越南",
       "market": "TWSE",
       "listing_date": "2021-04-19",
@@ -3642,12 +3644,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00891",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信關鍵半導體",
       "market": "TWSE",
       "listing_date": "2021-05-28",
@@ -3666,12 +3668,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00892",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦台灣半導體",
       "market": "TWSE",
       "listing_date": "2021-06-10",
@@ -3690,12 +3692,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00893",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰智能電動車",
       "market": "TWSE",
       "listing_date": "2021-07-01",
@@ -3714,12 +3716,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00894",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信小資高價30",
       "market": "TWSE",
       "listing_date": "2021-08-13",
@@ -3738,12 +3740,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00895",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦未來車",
       "market": "TWSE",
       "listing_date": "2021-08-12",
@@ -3762,12 +3764,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00896",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信綠能及電動車",
       "market": "TWSE",
       "listing_date": "2021-09-16",
@@ -3786,12 +3788,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00897",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦基因免疫生技",
       "market": "TWSE",
       "listing_date": "2021-10-04",
@@ -3810,12 +3812,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00898",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰基因免疫革命",
       "market": "TWSE",
       "listing_date": "2021-11-22",
@@ -3834,12 +3836,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00899",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "FT潔淨能源",
       "market": "TWSE",
       "listing_date": "2022-01-21",
@@ -3858,12 +3860,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00900",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦特選高股息30",
       "market": "TWSE",
       "listing_date": "2021-12-22",
@@ -3882,12 +3884,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00901",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐智能車供應鏈",
       "market": "TWSE",
       "listing_date": "2021-12-15",
@@ -3906,12 +3908,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00902",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信電池及儲能",
       "market": "TWSE",
       "listing_date": "2022-01-25",
@@ -3930,12 +3932,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00903",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦元宇宙",
       "market": "TWSE",
       "listing_date": "2022-01-24",
@@ -3954,12 +3956,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00904",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新臺灣半導體30",
       "market": "TWSE",
       "listing_date": "2022-03-07",
@@ -3978,12 +3980,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00905",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-10-31",
       "name": "FT臺灣Smart",
       "market": "TWSE",
       "listing_date": "2022-04-21",
@@ -4002,12 +4004,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-10-31",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00907",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐優息存股",
       "market": "TWSE",
       "listing_date": "2022-05-24",
@@ -4026,12 +4028,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00908",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦入息REITs+",
       "market": "TWSE",
       "listing_date": "2022-05-20",
@@ -4050,12 +4052,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00909",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰數位支付服務",
       "market": "TWSE",
       "listing_date": "2022-07-13",
@@ -4074,12 +4076,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00910",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "第一金太空衛星",
       "market": "TWSE",
       "listing_date": "2022-07-20",
@@ -4098,12 +4100,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00911",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "兆豐洲際半導體",
       "market": "TWSE",
       "listing_date": "2022-06-27",
@@ -4122,12 +4124,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00912",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信臺灣智慧 50",
       "market": "TWSE",
       "listing_date": "2022-06-29",
@@ -4146,12 +4148,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00913",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "兆豐台灣晶圓製造",
       "market": "TWSE",
       "listing_date": "2022-08-08",
@@ -4170,12 +4172,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00915",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基優選高股息30",
       "market": "TWSE",
       "listing_date": "2022-08-09",
@@ -4194,12 +4196,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00916",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-02",
       "name": "國泰全球品牌50",
       "market": "TWSE",
       "listing_date": "2022-09-26",
@@ -4218,12 +4220,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-02",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00917",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信特選金融",
       "market": "TWSE",
       "listing_date": "2022-08-26",
@@ -4242,12 +4244,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00918",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-16",
       "name": "大華優利高填息30",
       "market": "TWSE",
       "listing_date": "2022-11-24",
@@ -4266,12 +4268,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00919",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益台灣精選高息",
       "market": "TWSE",
       "listing_date": "2022-10-20",
@@ -4312,16 +4314,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 5556,
+      "fee_calculation_basis_aum_100m": 5556.0,
       "fee_asof": "2026-12-19",
       "fee_source": "群益投信官方 00919 基本資料及簡式公開說明書",
       "fee_source_url": "https://www.capitalfund.com.tw/ECStorge/fund/ec/event/00919Prospectus/SimpleProspectus.pdf#page=2",
-      "fee_verified": true,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "fee_verified": true
     },
     {
       "sym": "00920",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦ESG綠色電力",
       "market": "TWSE",
       "listing_date": "2022-10-20",
@@ -4340,12 +4342,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00921",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "兆豐龍頭等權重",
       "market": "TWSE",
       "listing_date": "2023-01-13",
@@ -4364,12 +4366,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00922",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰台灣領袖50",
       "market": "TWSE",
       "listing_date": "2023-03-27",
@@ -4388,12 +4390,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00923",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益台ESG低碳50(原簡稱:群益台灣ESG低碳)",
       "market": "TWSE",
       "listing_date": "2023-03-08",
@@ -4412,12 +4414,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00924",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華S&P500成長",
       "market": "TWSE",
       "listing_date": "2023-04-26",
@@ -4436,12 +4438,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00926",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基全球菁英55",
       "market": "TWSE",
       "listing_date": "2023-06-02",
@@ -4460,12 +4462,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00927",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益半導體收益",
       "market": "TWSE",
       "listing_date": "2023-06-06",
@@ -4484,12 +4486,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00929",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華台灣科技優息",
       "market": "TWSE",
       "listing_date": "2023-06-09",
@@ -4508,12 +4510,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00930",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐ESG低碳高息",
       "market": "TWSE",
       "listing_date": "2023-07-13",
@@ -4532,12 +4534,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00932",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "兆豐永續高息等權",
       "market": "TWSE",
       "listing_date": "2023-09-01",
@@ -4556,12 +4558,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00934",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信成長高股息",
       "market": "TWSE",
       "listing_date": "2023-11-01",
@@ -4580,12 +4582,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00935",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "野村臺灣新科技50",
       "market": "TWSE",
       "listing_date": "2023-11-01",
@@ -4604,12 +4606,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00936",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新永續高息中小",
       "market": "TWSE",
       "listing_date": "2023-11-08",
@@ -4628,12 +4630,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00938",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基優選30",
       "market": "TWSE",
       "listing_date": "2024-10-23",
@@ -4652,12 +4654,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00939",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "統一台灣高息動能",
       "market": "TWSE",
       "listing_date": "2024-03-20",
@@ -4676,12 +4678,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00940",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大台灣價值高息",
       "market": "TWSE",
       "listing_date": "2024-04-01",
@@ -4700,12 +4702,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00941",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信上游半導體",
       "market": "TWSE",
       "listing_date": "2024-03-15",
@@ -4724,12 +4726,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00943",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "兆豐電子高息等權",
       "market": "TWSE",
       "listing_date": "2024-05-20",
@@ -4748,12 +4750,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00944",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "野村趨勢動能高息",
       "market": "TWSE",
       "listing_date": "2024-05-09",
@@ -4772,12 +4774,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00945B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基美國非投等債",
       "market": "TWSE",
       "listing_date": "2024-05-02",
@@ -4796,12 +4798,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00946",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益科技高息成長",
       "market": "TWSE",
       "listing_date": "2024-05-09",
@@ -4820,12 +4822,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00947",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新臺灣IC設計",
       "market": "TWSE",
       "listing_date": "2024-06-12",
@@ -4844,12 +4846,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00949",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華日本龍頭",
       "market": "TWSE",
       "listing_date": "2024-07-01",
@@ -4868,12 +4870,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00951",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新日本半導體",
       "market": "TWSE",
       "listing_date": "2024-07-25",
@@ -4892,12 +4894,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00952",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基台灣AI 50",
       "market": "TWSE",
       "listing_date": "2024-09-05",
@@ -4916,12 +4918,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00953B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益優選非投等債",
       "market": "TWSE",
       "listing_date": "2024-08-21",
@@ -4941,12 +4943,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00954",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信日本半導體",
       "market": "TWSE",
       "listing_date": "2024-08-20",
@@ -4965,12 +4967,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00956",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信日經高股息",
       "market": "TWSE",
       "listing_date": "2024-08-20",
@@ -4989,12 +4991,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00960",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "野村全球航運龍頭",
       "market": "TWSE",
       "listing_date": "2024-09-20",
@@ -5013,12 +5015,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00961",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-10-31",
       "name": "FT臺灣永續高息",
       "market": "TWSE",
       "listing_date": "2024-10-15",
@@ -5037,12 +5039,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-10-31",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00962",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新AI優息動能",
       "market": "TWSE",
       "listing_date": "2024-12-06",
@@ -5061,12 +5063,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00963",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信全球高股息",
       "market": "TWSE",
       "listing_date": "2024-11-14",
@@ -5085,12 +5087,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00964",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信亞太高股息",
       "market": "TWSE",
       "listing_date": "2024-11-14",
@@ -5109,12 +5111,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00965",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大航太防衛科技",
       "market": "TWSE",
       "listing_date": "2024-11-26",
@@ -5133,12 +5135,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00971",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "野村美國研發龍頭",
       "market": "TWSE",
       "listing_date": "2025-01-09",
@@ -5157,12 +5159,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00972",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "野村日本動能高息",
       "market": "TWSE",
       "listing_date": "2025-01-09",
@@ -5181,12 +5183,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009800",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信NASDAQ",
       "market": "TWSE",
       "listing_date": "2025-02-11",
@@ -5205,12 +5207,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009801",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信美國創新科技",
       "market": "TWSE",
       "listing_date": "2025-02-11",
@@ -5229,12 +5231,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009802",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦旗艦50",
       "market": "TWSE",
       "listing_date": "2025-03-19",
@@ -5253,12 +5255,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "009803",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "玉山市值動能50",
       "market": "TWSE",
       "listing_date": "2025-03-13",
@@ -5277,12 +5279,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009804",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-16",
       "name": "聯邦台精彩50",
       "market": "TWSE",
       "listing_date": "2025-04-16",
@@ -5301,12 +5303,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009805",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新美國電力基建",
       "market": "TWSE",
       "listing_date": "2025-05-13",
@@ -5325,12 +5327,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009808",
+      "holdings_status": "stale",
+      "holdings_asof": "2025-05-06",
       "name": "華南永昌優選50",
       "market": "TWSE",
       "listing_date": "2025-05-16",
@@ -5385,16 +5387,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 10,
+      "fee_calculation_basis_aum_100m": 10.0,
       "fee_asof": "2026-12-19",
       "fee_source": "臺灣證券交易所 ETF e添富 009808 商品資料（發行投信提供、證交所審閱）",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
-      "fee_verified": true,
-      "holdings_asof": "2025-05-06",
-      "holdings_status": "stale"
+      "fee_verified": true
     },
     {
       "sym": "009809",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦淨零ESG50",
       "market": "TWSE",
       "listing_date": "2025-10-14",
@@ -5413,12 +5415,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00980A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動野村臺灣優選",
       "market": "TWSE",
       "listing_date": "2025-05-05",
@@ -5437,12 +5439,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "009810",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "玉山全球藍籌100",
       "market": "TWSE",
       "listing_date": "2025-07-16",
@@ -5461,12 +5463,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009811",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "統一美國50",
       "market": "TWSE",
       "listing_date": "2025-07-29",
@@ -5485,12 +5487,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009812",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "野村日本東證",
       "market": "TWSE",
       "listing_date": "2025-09-18",
@@ -5509,12 +5511,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009813",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "貝萊德標普卓越50",
       "market": "TWSE",
       "listing_date": "2025-10-20",
@@ -5533,12 +5535,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009816",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基台灣TOP50",
       "market": "TWSE",
       "listing_date": "2026-02-03",
@@ -5557,12 +5559,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009817",
+      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-03",
       "name": "國泰日本不動產",
       "market": "TWSE",
       "listing_date": "2026-02-06",
@@ -5581,12 +5583,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-03",
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "009818",
+      "holdings_status": "stale",
+      "holdings_asof": "2026-03-11",
       "name": "華南永昌NASDAQxT",
       "market": "TWSE",
       "listing_date": "2026-03-23",
@@ -5625,16 +5627,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 8,
+      "fee_calculation_basis_aum_100m": 8.0,
       "fee_asof": "2026-12-19",
       "fee_source": "臺灣證券交易所 ETF e添富 009818 商品資料（發行投信提供、證交所審閱）",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
-      "fee_verified": true,
-      "holdings_asof": "2026-03-11",
-      "holdings_status": "stale"
+      "fee_verified": true
     },
     {
       "sym": "009819",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信數據及電力",
       "market": "TWSE",
       "listing_date": "2026-04-23",
@@ -5653,12 +5655,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00981A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動統一台股增長",
       "market": "TWSE",
       "listing_date": "2025-05-27",
@@ -5677,12 +5679,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00981T",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "平衡凱基雙核收息",
       "market": "TWSE",
       "listing_date": "2025-09-24",
@@ -5701,12 +5703,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009820",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大納斯達克精選",
       "market": "TWSE",
       "listing_date": "2026-04-23",
@@ -5725,12 +5727,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009821",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "野村稀土關鍵資源",
       "market": "TWSE",
       "listing_date": "2026-06-17",
@@ -5745,12 +5747,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009824",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益美國科技巨頭",
       "market": "TWSE",
       "listing_date": "2026-06-25",
@@ -5765,12 +5767,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009826",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "貝萊德世界股票",
       "market": "TWSE",
       "listing_date": "2026-08-03",
@@ -5785,12 +5787,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009827",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "玉山未來全球算力",
       "market": "TWSE",
       "listing_date": "2026-09-02",
@@ -5805,12 +5807,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009828",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信台日韓PCB",
       "market": "TWSE",
       "listing_date": "2026-09-02",
@@ -5825,12 +5827,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009829",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-16",
       "name": "大華韓國KOSPI50",
       "market": "TWSE",
       "listing_date": "2026-08-21",
@@ -5845,12 +5847,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00982A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動群益台灣強棒",
       "market": "TWSE",
       "listing_date": "2025-05-22",
@@ -5871,12 +5873,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00982D",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "主動富邦動態入息",
       "market": "TWSE",
       "listing_date": "2025-10-14",
@@ -5895,12 +5897,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00982T",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "平衡兆豐台美動能",
       "market": "TWSE",
       "listing_date": "2025-12-26",
@@ -5934,16 +5936,16 @@
         ],
         "custody_fee": []
       },
-      "fee_calculation_basis_aum_100m": 2,
+      "fee_calculation_basis_aum_100m": 2.0,
       "fee_asof": "2026-12-19",
       "fee_source": "臺灣證券交易所 ETF e添富 00982T 新上市 ETF 公告（發行投信提供、證交所審閱）：管理費 0.8% 已由公告確認；保管費未見於公告（custody_fee_method=unknown）——2026-12-05 依『無官方證據維持 false』原則整體降級，待兆豐官網（家用 IP）補保管費",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
-      "fee_verified": false,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "fee_verified": false
     },
     {
       "sym": "009830",
+      "holdings_status": "pending_disclosure",
+      "holdings_asof": null,
       "name": "中信金屬及礦業",
       "market": "TWSE",
       "listing_date": "2026-12-10",
@@ -5983,16 +5985,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3,
+      "fee_calculation_basis_aum_100m": 3.0,
       "fee_asof": "2026-12-19",
       "fee_source": "中信投信官方 009830 ETF 商品頁：經理費(年) 0.65%；保管費(年) 新臺幣 100 億元(含)以下時：0.15%、逾新臺幣 100 億元(不含)時：0.12%（總規模門檻）",
       "fee_source_url": "https://www.ctbcinvestments.com.tw/Etf/00724888/Info",
-      "fee_verified": true,
-      "holdings_asof": null,
-      "holdings_status": "pending_disclosure"
+      "fee_verified": true
     },
     {
       "sym": "009831",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "FT核心AI電力算力",
       "market": "TWSE",
       "listing_date": "2026-10-29",
@@ -6007,12 +6009,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009832",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "兆豐美國黃金礦業",
       "market": "TWSE",
       "listing_date": "2026-10-29",
@@ -6027,12 +6029,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "009833",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-09",
       "name": "野村韓國科技30",
       "market": "TWSE",
       "listing_date": "2026-11-19",
@@ -6067,19 +6069,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 2,
+      "fee_calculation_basis_aum_100m": 2.0,
       "fee_asof": "2026-12-19",
       "fee_source": "野村投信官方 009833 簡式公開說明書：經理費 0.60%、保管費 0.15%",
       "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
       "fee_verified": true,
       "fee_verified_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "野村證券投資信託股份有限公司",
-      "holdings_asof": "2026-12-09",
-      "holdings_status": "available"
+      "fee_verified_source": "野村證券投資信託股份有限公司"
     },
     {
       "sym": "009834",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-10",
       "name": "貝萊德世界黃金",
       "market": "TWSE",
       "listing_date": "2026-12-01",
@@ -6124,19 +6126,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 6,
+      "fee_calculation_basis_aum_100m": 6.0,
       "fee_asof": "2026-12-19",
       "fee_source": "貝萊德官方 009834 簡式公開說明書：經理費、保管費採總規模門檻；另列指數授權費 0.04%，不計入管理費＋保管費",
       "fee_source_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
       "fee_verified": true,
       "fee_verified_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "貝萊德證券投資信託股份有限公司",
-      "holdings_asof": "2026-12-10",
-      "holdings_status": "available"
+      "fee_verified_source": "貝萊德證券投資信託股份有限公司"
     },
     {
       "sym": "009835",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-10",
       "name": "貝萊德世界礦業",
       "market": "TWSE",
       "listing_date": "2026-12-01",
@@ -6181,19 +6183,19 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3,
+      "fee_calculation_basis_aum_100m": 3.0,
       "fee_asof": "2026-12-19",
       "fee_source": "貝萊德官方 009835 商品頁：經理費、保管費依基金淨資產規模門檻計算",
       "fee_source_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
       "fee_verified": true,
       "fee_verified_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "貝萊德證券投資信託股份有限公司",
-      "holdings_asof": "2026-12-10",
-      "holdings_status": "available"
+      "fee_verified_source": "貝萊德證券投資信託股份有限公司"
     },
     {
       "sym": "00983A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-19",
       "name": "主動中信ARK創新",
       "market": "TWSE",
       "listing_date": "2025-06-18",
@@ -6212,12 +6214,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-19",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00983D",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "主動富邦複合收益",
       "market": "TWSE",
       "listing_date": "2025-10-14",
@@ -6236,12 +6238,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00984A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動安聯台灣高息",
       "market": "TWSE",
       "listing_date": "2025-07-14",
@@ -6260,12 +6262,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00984D",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "主動聯博全球非投",
       "market": "TWSE",
       "listing_date": "2026-02-04",
@@ -6284,12 +6286,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00985A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動野村台灣50",
       "market": "TWSE",
       "listing_date": "2025-07-21",
@@ -6308,12 +6310,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00985B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益ESG投等債0-5",
       "market": "TWSE",
       "listing_date": "2025-09-11",
@@ -6332,12 +6334,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00986A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-14",
       "name": "主動台新龍頭成長",
       "market": "TWSE",
       "listing_date": "2025-08-27",
@@ -6356,12 +6358,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-14",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00987A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動台新優勢成長",
       "market": "TWSE",
       "listing_date": "2025-12-30",
@@ -6380,12 +6382,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00988A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-14",
       "name": "主動統一全球創新",
       "market": "TWSE",
       "listing_date": "2025-11-05",
@@ -6406,12 +6408,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-14",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00989A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動摩根美國科技",
       "market": "TWSE",
       "listing_date": "2025-10-22",
@@ -6430,12 +6432,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00990A",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "主動元大AI新經濟",
       "market": "TWSE",
       "listing_date": "2025-12-22",
@@ -6454,12 +6456,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00991A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-16",
       "name": "主動復華未來50",
       "market": "TWSE",
       "listing_date": "2025-12-18",
@@ -6478,12 +6480,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00991B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "貝萊德A級公司債",
       "market": "TWSE",
       "listing_date": "2026-08-03",
@@ -6498,12 +6500,12 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00992A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動群益科技創新",
       "market": "TWSE",
       "listing_date": "2025-12-30",
@@ -6524,12 +6526,12 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00993A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動安聯台灣",
       "market": "TWSE",
       "listing_date": "2026-02-03",
@@ -6548,12 +6550,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00994A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動第一金台股優",
       "market": "TWSE",
       "listing_date": "2026-01-07",
@@ -6572,12 +6574,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00995A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-20",
       "name": "主動中信台灣卓越",
       "market": "TWSE",
       "listing_date": "2026-01-22",
@@ -6596,12 +6598,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-20",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00996A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動兆豐台灣豐收",
       "market": "TWSE",
       "listing_date": "2026-03-25",
@@ -6620,12 +6622,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00997A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-14",
       "name": "主動群益美國增長",
       "market": "TWSE",
       "listing_date": "2026-04-14",
@@ -6644,12 +6646,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-14",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00999A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動野村臺灣高息",
       "market": "TWSE",
       "listing_date": "2026-05-05",
@@ -6668,12 +6670,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00411A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-14",
       "name": "主動統一前沿科技",
       "market": "TPEx",
       "listing_date": "2026-08-26",
@@ -6689,12 +6691,12 @@
       "official_url_type": "issuer_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-14",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "006201",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-24",
       "name": "元大富櫃50",
       "market": "TPEx",
       "listing_date": "2011-01-27",
@@ -6714,12 +6716,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00679B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大美債20年",
       "market": "TPEx",
       "listing_date": "2017-01-17",
@@ -6739,12 +6741,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00687B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰20年美債",
       "market": "TPEx",
       "listing_date": "2017-04-13",
@@ -6764,12 +6766,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00687C",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰20年美債+櫃U(美元)",
       "market": "TPEx",
       "listing_date": "2025-01-10",
@@ -6789,12 +6791,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00694B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦美債1-3",
       "market": "TPEx",
       "listing_date": "2017-06-08",
@@ -6814,12 +6816,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00695B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦美債7-10",
       "market": "TPEx",
       "listing_date": "2017-06-08",
@@ -6839,12 +6841,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00696B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦美債20年",
       "market": "TPEx",
       "listing_date": "2017-06-08",
@@ -6864,12 +6866,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00697B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大美債7-10",
       "market": "TPEx",
       "listing_date": "2017-06-23",
@@ -6889,12 +6891,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00719B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大美債1-3",
       "market": "TPEx",
       "listing_date": "2018-02-01",
@@ -6914,12 +6916,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00720B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大投資級公司債",
       "market": "TPEx",
       "listing_date": "2018-02-01",
@@ -6939,12 +6941,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00722B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益投資級電信債",
       "market": "TPEx",
       "listing_date": "2017-12-15",
@@ -6964,12 +6966,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00723B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益投資級科技債",
       "market": "TPEx",
       "listing_date": "2017-12-15",
@@ -6989,12 +6991,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00724B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益投資級金融債",
       "market": "TPEx",
       "listing_date": "2017-12-15",
@@ -7014,12 +7016,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00725B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰投資級公司債",
       "market": "TPEx",
       "listing_date": "2018-02-07",
@@ -7039,12 +7041,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00726B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰新興投等債",
       "market": "TPEx",
       "listing_date": "2018-02-07",
@@ -7064,12 +7066,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00727B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰優選非投等債",
       "market": "TPEx",
       "listing_date": "2018-02-07",
@@ -7089,12 +7091,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00734B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新JPM新興債",
       "market": "TPEx",
       "listing_date": "2018-05-24",
@@ -7114,12 +7116,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00740B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦全球投等債",
       "market": "TPEx",
       "listing_date": "2018-06-08",
@@ -7139,12 +7141,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00741B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦全球非投等債",
       "market": "TPEx",
       "listing_date": "2018-06-08",
@@ -7164,12 +7166,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00746B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦A級公司債",
       "market": "TPEx",
       "listing_date": "2018-08-15",
@@ -7189,12 +7191,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00749B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基新興債10+",
       "market": "TPEx",
       "listing_date": "2018-09-20",
@@ -7214,12 +7216,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00750B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基科技債10+",
       "market": "TPEx",
       "listing_date": "2018-09-20",
@@ -7239,12 +7241,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00751B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大AAA至A公司債",
       "market": "TPEx",
       "listing_date": "2018-10-03",
@@ -7264,12 +7266,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00754B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益AAA-AA公司債",
       "market": "TPEx",
       "listing_date": "2018-10-22",
@@ -7289,12 +7291,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00755B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益投資級公用債",
       "market": "TPEx",
       "listing_date": "2018-10-22",
@@ -7314,12 +7316,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00756B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益投等新興公債",
       "market": "TPEx",
       "listing_date": "2018-10-22",
@@ -7339,12 +7341,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00758B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華能源債",
       "market": "TPEx",
       "listing_date": "2018-11-14",
@@ -7364,12 +7366,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00759B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華製藥債",
       "market": "TPEx",
       "listing_date": "2018-11-14",
@@ -7389,12 +7391,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00760B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華新興企業債",
       "market": "TPEx",
       "listing_date": "2018-11-14",
@@ -7414,12 +7416,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00761B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰A級公司債",
       "market": "TPEx",
       "listing_date": "2018-11-30",
@@ -7439,12 +7441,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00764B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益25年美債",
       "market": "TPEx",
       "listing_date": "2018-12-24",
@@ -7464,12 +7466,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00768B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華20年美債",
       "market": "TPEx",
       "listing_date": "2019-01-28",
@@ -7489,12 +7491,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00772B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信高評級公司債",
       "market": "TPEx",
       "listing_date": "2019-01-29",
@@ -7514,12 +7516,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00773B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信優先金融債",
       "market": "TPEx",
       "listing_date": "2019-01-29",
@@ -7539,12 +7541,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00777B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基AAA至A公司債",
       "market": "TPEx",
       "listing_date": "2019-02-14",
@@ -7564,12 +7566,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00778B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基金融債20+",
       "market": "TPEx",
       "listing_date": "2019-02-14",
@@ -7589,12 +7591,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00779B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基美債25+",
       "market": "TPEx",
       "listing_date": "2019-02-14",
@@ -7614,12 +7616,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00780B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰A級金融債",
       "market": "TPEx",
       "listing_date": "2019-03-07",
@@ -7639,12 +7641,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00781B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰A級科技債",
       "market": "TPEx",
       "listing_date": "2019-03-07",
@@ -7664,12 +7666,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00782B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰A級公用債",
       "market": "TPEx",
       "listing_date": "2019-03-07",
@@ -7689,12 +7691,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00785B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦金融投等債",
       "market": "TPEx",
       "listing_date": "2019-03-27",
@@ -7714,12 +7716,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00786B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大10年IG銀行債",
       "market": "TPEx",
       "listing_date": "2019-04-02",
@@ -7739,12 +7741,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00787B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大10年IG醫療債",
       "market": "TPEx",
       "listing_date": "2019-04-02",
@@ -7764,12 +7766,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00788B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大10年IG電能債",
       "market": "TPEx",
       "listing_date": "2019-04-02",
@@ -7789,12 +7791,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00789B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華公司債A3",
       "market": "TPEx",
       "listing_date": "2019-03-20",
@@ -7814,12 +7816,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00791B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華信用債1-5Y",
       "market": "TPEx",
       "listing_date": "2019-03-20",
@@ -7839,12 +7841,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00792B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益A級公司債",
       "market": "TPEx",
       "listing_date": "2019-04-03",
@@ -7864,12 +7866,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00795B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信美國公債20年",
       "market": "TPEx",
       "listing_date": "2019-04-11",
@@ -7889,12 +7891,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00799B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰A級醫療債",
       "market": "TPEx",
       "listing_date": "2019-05-03",
@@ -7914,12 +7916,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00834B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "第一金金融債10+",
       "market": "TPEx",
       "listing_date": "2019-05-09",
@@ -7939,12 +7941,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00836B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐10年A公司債",
       "market": "TPEx",
       "listing_date": "2019-05-22",
@@ -7964,12 +7966,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00840B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基IG精選15+",
       "market": "TPEx",
       "listing_date": "2019-06-10",
@@ -7989,12 +7991,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00841B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基AAA-AA公司債",
       "market": "TPEx",
       "listing_date": "2019-06-10",
@@ -8014,12 +8016,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00842B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新美元銀行債",
       "market": "TPEx",
       "listing_date": "2019-06-14",
@@ -8039,12 +8041,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00844B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新15年IG金融債",
       "market": "TPEx",
       "listing_date": "2019-07-18",
@@ -8064,12 +8066,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00845B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦新興投等債",
       "market": "TPEx",
       "listing_date": "2019-07-16",
@@ -8089,12 +8091,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00846B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-04",
       "name": "富邦歐洲銀行債",
       "market": "TPEx",
       "listing_date": "2019-07-16",
@@ -8114,12 +8116,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-04",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00848B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信新興亞洲債",
       "market": "TPEx",
       "listing_date": "2019-07-30",
@@ -8139,12 +8141,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00849B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信EM主權債0-5",
       "market": "TPEx",
       "listing_date": "2019-07-30",
@@ -8164,12 +8166,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00853B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "統一美債10年Aa-A",
       "market": "TPEx",
       "listing_date": "2019-09-04",
@@ -8189,12 +8191,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00856B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐1-3年美公債",
       "market": "TPEx",
       "listing_date": "2019-09-30",
@@ -8214,12 +8216,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00857B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐20年美公債",
       "market": "TPEx",
       "listing_date": "2019-09-30",
@@ -8239,12 +8241,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00858",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐美國500大",
       "market": "TPEx",
       "listing_date": "2019-09-30",
@@ -8264,12 +8266,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00859B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益0-1年美債",
       "market": "TPEx",
       "listing_date": "2019-10-18",
@@ -8289,12 +8291,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00860B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益1-5Y投資級債",
       "market": "TPEx",
       "listing_date": "2019-10-18",
@@ -8314,12 +8316,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00862B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信投資級公司債",
       "market": "TPEx",
       "listing_date": "2019-10-18",
@@ -8339,12 +8341,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00863B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信全球電信債",
       "market": "TPEx",
       "listing_date": "2019-10-18",
@@ -8364,12 +8366,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00864B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信美國公債0-1",
       "market": "TPEx",
       "listing_date": "2019-10-18",
@@ -8389,12 +8391,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00867B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新A-BBB電信債",
       "market": "TPEx",
       "listing_date": "2019-11-15",
@@ -8414,12 +8416,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00870B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大15年EM主權債",
       "market": "TPEx",
       "listing_date": "2020-01-09",
@@ -8439,12 +8441,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00877",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "復華中國5G",
       "market": "TPEx",
       "listing_date": "2020-07-22",
@@ -8464,12 +8466,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00884B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信低碳新興債",
       "market": "TPEx",
       "listing_date": "2021-02-04",
@@ -8489,12 +8491,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00886",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐美國科技",
       "market": "TPEx",
       "listing_date": "2021-03-31",
@@ -8514,12 +8516,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00887",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐中國科技50大",
       "market": "TPEx",
       "listing_date": "2021-03-31",
@@ -8539,12 +8541,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00888",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐台灣ESG",
       "market": "TPEx",
       "listing_date": "2021-03-31",
@@ -8564,12 +8566,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00890B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基ESG BBB債15+",
       "market": "TPEx",
       "listing_date": "2021-05-10",
@@ -8589,12 +8591,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00928",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信上櫃ESG30",
       "market": "TPEx",
       "listing_date": "2023-05-24",
@@ -8614,12 +8616,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00931B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "統一美債20年",
       "market": "TPEx",
       "listing_date": "2023-08-07",
@@ -8639,12 +8641,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00933B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰10Y+金融債",
       "market": "TPEx",
       "listing_date": "2023-10-19",
@@ -8664,12 +8666,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00937B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益ESG投等債20+",
       "market": "TPEx",
       "listing_date": "2023-12-05",
@@ -8689,12 +8691,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00942B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新美A公司債20+",
       "market": "TPEx",
       "listing_date": "2024-04-18",
@@ -8714,12 +8716,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00948B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信優息投資級債",
       "market": "TPEx",
       "listing_date": "2024-06-12",
@@ -8739,12 +8741,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00950B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "凱基A級公司債",
       "market": "TPEx",
       "listing_date": "2024-07-09",
@@ -8764,12 +8766,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00955",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "中信日本商社",
       "market": "TPEx",
       "listing_date": "2024-08-20",
@@ -8789,12 +8791,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00957B",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "兆豐US優選投等債",
       "market": "TPEx",
       "listing_date": "2024-09-10",
@@ -8814,12 +8816,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00958B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "永豐ESG銀行債15+",
       "market": "TPEx",
       "listing_date": "2024-09-18",
@@ -8839,12 +8841,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00959B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-16",
       "name": "大華投等美債15Y+",
       "market": "TPEx",
       "listing_date": "2024-08-28",
@@ -8864,12 +8866,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00966B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "統一ESG投等債15+",
       "market": "TPEx",
       "listing_date": "2024-12-16",
@@ -8889,12 +8891,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00967B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大優息美債",
       "market": "TPEx",
       "listing_date": "2024-12-09",
@@ -8914,12 +8916,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00968B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大優息投等債",
       "market": "TPEx",
       "listing_date": "2024-12-09",
@@ -8939,12 +8941,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00969B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-11-23",
       "name": "元大零息超長美債",
       "market": "TPEx",
       "listing_date": "2024-12-09",
@@ -8964,12 +8966,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-23",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00970B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新BBB投等債20+",
       "market": "TPEx",
       "listing_date": "2024-12-17",
@@ -8989,12 +8991,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009806",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新標普500",
       "market": "TPEx",
       "listing_date": "2025-05-28",
@@ -9014,12 +9016,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009807",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新標普科技精選",
       "market": "TPEx",
       "listing_date": "2025-05-28",
@@ -9039,12 +9041,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00980B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新特選IG債10+",
       "market": "TPEx",
       "listing_date": "2025-01-22",
@@ -9064,12 +9066,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00980D",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "主動聯博投等入息",
       "market": "TPEx",
       "listing_date": "2025-08-04",
@@ -9089,12 +9091,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00980T",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "平衡凱基美國TOP",
       "market": "TPEx",
       "listing_date": "2025-08-15",
@@ -9114,12 +9116,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009814",
+      "holdings_status": "available",
+      "holdings_asof": "2026-11-24",
       "name": "富邦標普500",
       "market": "TPEx",
       "listing_date": "2025-12-19",
@@ -9139,12 +9141,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-11-24",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "009815",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-16",
       "name": "大華美國MAG7+",
       "market": "TPEx",
       "listing_date": "2026-01-26",
@@ -9164,12 +9166,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00981B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "第一金優選非投債",
       "market": "TPEx",
       "listing_date": "2025-03-10",
@@ -9189,12 +9191,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00981D",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "主動中信非投等債",
       "market": "TPEx",
       "listing_date": "2025-09-16",
@@ -9214,12 +9216,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009822",
+      "holdings_status": "stale",
+      "holdings_asof": "2026-05-22",
       "name": "華南永昌未來金融",
       "market": "TPEx",
       "listing_date": "2026-06-03",
@@ -9235,12 +9237,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-05-22",
-      "holdings_status": "stale"
+      "total_fee": null
     },
     {
       "sym": "009823",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "群益 S&P500",
       "market": "TPEx",
       "listing_date": "2026-06-25",
@@ -9256,12 +9258,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "009825",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-16",
       "name": "聯邦美國金融創新",
       "market": "TPEx",
       "listing_date": "2026-07-17",
@@ -9277,12 +9279,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00982B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "FT投資級債20+",
       "market": "TPEx",
       "listing_date": "2025-04-28",
@@ -9302,12 +9304,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00983B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-16",
       "name": "大華優利美公債20",
       "market": "TPEx",
       "listing_date": "2025-05-13",
@@ -9327,12 +9329,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00984B",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-16",
       "name": "大華優利美A債15",
       "market": "TPEx",
       "listing_date": "2025-05-13",
@@ -9352,12 +9354,12 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-16",
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00985D",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "主動貝萊德優投等",
       "market": "TPEx",
       "listing_date": "2026-03-30",
@@ -9377,12 +9379,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00986D",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "主動復華金融債息",
       "market": "TPEx",
       "listing_date": "2026-04-15",
@@ -9402,12 +9404,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00987B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "野村10+澳洲公債",
       "market": "TPEx",
       "listing_date": "2026-01-22",
@@ -9427,12 +9429,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00987D",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "主動統一美債量化",
       "market": "TPEx",
       "listing_date": "2026-08-26",
@@ -9448,12 +9450,12 @@
       "official_url_type": "issuer_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00988B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "玉山嚴選非投債",
       "market": "TPEx",
       "listing_date": "2026-03-25",
@@ -9473,12 +9475,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00989B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "台新美國非投等債",
       "market": "TPEx",
       "listing_date": "2026-03-31",
@@ -9498,12 +9500,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00990B",
+      "holdings_status": "source_failed",
+      "holdings_asof": null,
       "name": "國泰收益非投等債",
       "market": "TPEx",
       "listing_date": "2026-07-09",
@@ -9519,12 +9521,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "source_failed"
+      "total_fee": null
     },
     {
       "sym": "00992B",
+      "holdings_status": "available_partial",
+      "holdings_asof": null,
       "name": "街口優息非投債",
       "market": "TPEx",
       "listing_date": "2026-10-08",
@@ -9540,12 +9542,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": null,
-      "holdings_status": "available_partial"
+      "total_fee": null
     },
     {
       "sym": "00993B",
+      "holdings_status": "pending_disclosure",
+      "holdings_asof": null,
       "name": "匯理A級公司債",
       "market": "TPEx",
       "listing_date": "2026-12-15",
@@ -9598,12 +9600,12 @@
       "fee_verified": false,
       "fee_verified_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
       "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方公開說明書但未通過規則驗證",
-      "holdings_asof": null,
-      "holdings_status": "pending_disclosure"
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方公開說明書但未通過規則驗證"
     },
     {
       "sym": "00998A",
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-15",
       "name": "主動復華金融股息",
       "market": "TPEx",
       "listing_date": "2026-04-15",
@@ -9623,12 +9625,12 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null,
-      "holdings_asof": "2026-12-15",
-      "holdings_status": "available"
+      "total_fee": null
     },
     {
       "sym": "00423A",
+      "holdings_status": "pending_disclosure",
+      "holdings_asof": null,
       "name": "主動聯博全球高息",
       "market": "TWSE",
       "listing_date": "2026-12-10",
@@ -9678,12 +9680,12 @@
       "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
       "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證",
-      "holdings_asof": null,
-      "holdings_status": "pending_disclosure"
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
     },
     {
       "sym": "00425A",
+      "holdings_status": "pending_disclosure",
+      "holdings_asof": null,
       "name": "主動聯博未來龍頭",
       "market": "TWSE",
       "listing_date": "2026-12-10",
@@ -9733,9 +9735,7 @@
       "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
       "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證",
-      "holdings_asof": null,
-      "holdings_status": "pending_disclosure"
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
     }
   ]
 }
