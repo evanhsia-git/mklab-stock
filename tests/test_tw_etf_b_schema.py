@@ -253,17 +253,40 @@ class TwEtfBSchemaTests(unittest.TestCase):
             self.assertEqual(fund["classification"]["category_reasons"],
                              classified[sym]["category_reasons"], sym)
 
-        # 官方資料採 nested 欄位保存，不覆蓋原識別欄位；缺官方記錄維持 null。
-        self.assertEqual(funds["00400A"]["official"]["fund_type"],
-                         self.official_doc["etfs"]["00400A"]["fund_type"])
-        self.assertIsNone(funds["00421A"]["official"])  # 新上市、官方資料檔尚未涵蓋
+        # 官方資料逐檔依來源交集整合；來源新增／下架代碼時不依賴固定歷史筆數。
+        official_source = self.official_doc.get("etfs") or {}
+        official_fields = (
+            "fund_type", "full_name", "tracking_index", "listing_date",
+            "establish_date", "manager", "custodian", "units_issued",
+        )
+        official_syms_in_population = set(official_source) & set(funds)
+        self.assertEqual(
+            sum(1 for f in funds.values() if f["official"] is not None),
+            len(official_syms_in_population),
+        )
+        for sym, fund in funds.items():
+            source = official_source.get(sym)
+            expected_official = (
+                {k: B2._clean(source.get(k)) for k in official_fields}
+                if source else None
+            )
+            self.assertEqual(fund["official"], expected_official, sym)
 
-        # 補充清單 8 檔均已在 373 母體內，只合併 provenance，不重複增加基金。
+        # 補充來源同樣按 sym 合併；母體不因來源檔新增代碼而擴張。
         supplement = {e["sym"]: e for e in self.supplement_doc["etfs"]}
-        self.assertEqual(funds["00415A"]["supplement"]["source"], supplement["00415A"]["source"])
-        self.assertEqual(set(funds) & set(supplement), set(supplement))
-        self.assertEqual(len(self.official_doc["etfs"]), 283)
-        self.assertEqual(len(set(self.official_doc["etfs"]) - set(funds)), 31)
+        supplement_fields = ("listing_date", "source", "product_type", "asset_class", "source_url")
+        supplement_syms_in_population = set(supplement) & set(funds)
+        self.assertEqual(
+            sum(1 for f in funds.values() if f["supplement"] is not None),
+            len(supplement_syms_in_population),
+        )
+        for sym, fund in funds.items():
+            source = supplement.get(sym)
+            expected_supplement = (
+                {k: B2._clean(source.get(k)) for k in supplement_fields}
+                if source else None
+            )
+            self.assertEqual(fund["supplement"], expected_supplement, sym)
         self.assertEqual(_v(self.meta, META_DEF), [])
 
 
