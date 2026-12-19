@@ -94,6 +94,15 @@ class BuildAuditStatusTests(unittest.TestCase):
             f.write("{broken")
         self.assertEqual(pages_builder.build_audit_status(Path(self.data), self.now)["status"], "unknown")
 
+    def test_deferred_gap_status_is_counted_and_keeps_attention(self):
+        self.gaps["gaps"] = [{ "status": "deferred" }, { "status": "resolved" }]
+        self._write()
+        result = pages_builder.build_audit_status(Path(self.data), self.now)
+        self.assertEqual(result["status"], "attention")
+        self.assertEqual(result["deferred"], 1)
+        self.assertEqual(result["resolved"], 1)
+        self.assertEqual(result["total"], 2)
+
     def test_unknown_gap_status_fails_closed(self):
         self.gaps["gaps"] = [{"status": "maybe"}]
         self._write()
