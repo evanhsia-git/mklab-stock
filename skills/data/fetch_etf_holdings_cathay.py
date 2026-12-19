@@ -21,6 +21,7 @@ import re
 import sys
 import time
 import datetime as dt
+from urllib.parse import urljoin
 from pathlib import Path
 
 import requests
@@ -289,6 +290,40 @@ def probe_detail_api():
             f"[cathay-probe] official-page ETF={symbol} marker_counts={marker_counts} "
             f"script_srcs={script_srcs[:12]} inline_scripts={inline_script_count}"
         )
+
+        # 追查前端實際載入的 JS；只讀取並輸出疑似 API 路徑，不執行 JS、不輸出任意字串。
+        js_targets = [
+            src for src in script_srcs
+            if re.search(r"(?:main|scripts|runtime|vendor)\\.[^/]+\\.js(?:[?#].*)?$", src, re.I)
+        ][:6]
+        for src in js_targets:
+            js_url = urljoin(page.url, src)
+            try:
+                js_response = requests.get(
+                    js_url,
+                    headers={**UA, "Referer": page.url, "Accept": "*/*"},
+                    timeout=25,
+                )
+            except requests.RequestException as exc:
+                print(f"[cathay-probe] js-fetch failed file={src.rsplit('/', 1)[-1]} error={type(exc).__name__}")
+                continue
+            js_text = js_response.text or ""
+            js_digest = hashlib.sha256(js_response.content).hexdigest()[:16]
+            endpoint_patterns = (
+                r"""(?i)(?:https?:\\?/\\?/[^"'\\s]+)?\\?/api\\?/[^"'\\s<>]{1,180}""",
+                r"""(?i)cwapi\\.[a-z0-9.-]+[^"'\\s<>]{0,160}""",
+                r"""(?i)Get[A-Za-z0-9]*(?:Stock|ETF|Fund|Holding)[A-Za-z0-9]*""",
+            )
+            candidates = set()
+            for pattern in endpoint_patterns:
+                candidates.update(re.findall(pattern, js_text))
+            safe_candidates = sorted(x[:180] for x in candidates)[:30]
+            print(
+                f"[cathay-probe] js-bundle file={src.rsplit('/', 1)[-1]} "
+                f"HTTP={js_response.status_code} bytes={len(js_response.content)} "
+                f"sha256={js_digest} content_type={js_response.headers.get('Content-Type', '')!r}"
+            )
+            print(f"[cathay-probe] js-endpoint-candidates file={src.rsplit('/', 1)[-1]} values={safe_candidates}")
         if page.status_code == 200 and has_portfolio and stock_codes:
             print(f"[cathay-probe] official-page ETF={symbol} HTML appears to contain portfolio data")
         else:
