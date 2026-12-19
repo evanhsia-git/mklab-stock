@@ -76,7 +76,7 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 | etf-meta | 364 (98.38%) | **375 (100%)** | +U6 六檔 + 4 檔新上市 ETF |
 | etf-holdings | 365 鍵 | **372 條目** | 371 檔三者共有 + 4 檔缺 Holdings + 1 檔孤兒 00986B |
 | etf-nav | 369 (99.73%) | **369 (99.73%)** | 0053 停牌 (SUSPENDED_NOT_APPLICABLE) |
-| etf-fees | 359 (97.03%) | **370 (100%)** | +11 檔 official_verified |
+| etf-fees | 359 (97.03%) | **370 (98.67%)** | +11 檔 official_verified；缺 6 檔新上市 ETF (00421A/00422A/00423A/00425A/009830/00993B)，尚未抓取費率 |
 | 官方網址 | 107/118 verified | **107 verified, 11 partial** | 118 檔總數，11 檔保持 partial |
 
 **ETF 母體分布 (2026-12-19)**：
@@ -104,8 +104,8 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 | qa_gate.py --gate | ALLOW DEPLOY (Critical 0; warnings 9 為既有項) |
 | test_known_errors.py | 231/231 PASS |
 | database_audit.py (full) | coverage 23 區塊／gaps 16 條重算完成 |
-| 母體雙向比對 | meta 370/370、fees 370/370、holdings 365/370、nav 369/370 |
-| CSV 驗證 | etf-fees.csv 370 列、sym 全非空、utf-8-sig 欄序不變 |
+| 母體雙向比對 | meta 375/375、fees 370/375 (98.67%)、holdings 372/375、nav 369/375 |
+| CSV 驗證 | etf-fees.csv 370 列（375 檔 ETF 中 370 檔有費率資料，缺 6 檔新上市 ETF）、sym 全非空、utf-8-sig 欄序不變 |
 | 禁區檢查 | git diff 含 prices/kline/history/manifest 者＝0 |
 
 ---
@@ -267,6 +267,25 @@ git push 到 main
 - 舊資料保護：未驗證的第三方資料不得覆蓋較新的有效官方資料
 
 ---
+
+### 5.4.1 Holdings 狀態儲存位置評估
+
+必須能表達「沒有 holdings 條目的 ETF」狀態（如新上市 ETF 尚未揭露持股），不新增重複資料檔，不修改正式程式。
+
+| 候選檔案 | 優點 | 缺點 | 結論 |
+|---------|------|------|------|
+| **data/etf-meta.json** | 已有 375 檔 ETF 完整清單，每個 ETF 已有 sym、name、listing_date 等欄位，可擴充 status 欄位 | 需在每個 etf 條目中新增 holdings_status 欄位，不改變既有結構 | **建議採用** — 自然的 ETF 主資料載體，可直接關聯 sym |
+| **data/tw-etf-data-status.json** | 已有 schema_version、doc_type、market、currency、sources、orphan_sources、funds 結構，適合狀態追蹤 | 結構較為通用，需確認 funds 欄位是否能對應每個 ETF sym 的持股狀態 | 備選 — 需確認與 existing funds 結構相容 |
+| 新增獨立檔案 | 結構清晰，不影響現有檔案 | 違反「不新增重複資料檔」原則 | **不採用** |
+
+**建議**：沿用 `data/etf-meta.json`，在每個 ETF 條目中新增 `holdings_status` 欄位（available / pending_disclosure / source_failed / stale / suspended_not_applicable），並保留 `holdings_asof` 記錄最後抓取日期。這樣可以：
+1. 表達「沒有 holdings 條目的 ETF」狀態（pending_disclosure）
+2. 不新增重複資料檔
+3. 不修改正式程式（僅擴充現有欄位）
+4. 與 stocks.json 的 ETF 記錄透過 sym 對應
+
+---
+
 
 ## 6. Builder / Validator / Reader / Writer 盤點
 
@@ -522,46 +541,40 @@ tw-etf job (concurrency: mklab-git-push)
 
 本輪驗收針對第一輪盤點報告的 10 項關鍵問題進行了逐項核對，所有證據均來自 main HEAD `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` 的實際程式碼與資料檔案。
 
-### 15.1 報告提交狀態
+### 15.1 報告提交狀態 (歷史紀錄)
 
-| 項目 | 值 | 證據 |
-|------|-----|------|
-| 報告文件 | `docs/etf-audit/PHASE2_CURRENT_STATE_AUDIT.md` | 495 行，25,843 bytes |
-| Git 狀態 | untracked (未 commit) | `git status --short` 顯示 `?? docs/etf-audit/PHASE2_CURRENT_STATE_AUDIT.md` |
-| 分支 | `perf/remove-redundant-etf-holdings-projections` | `git branch --show-current` |
-| Draft PR | 待建立 | 需建立分支、commit、創建 Draft PR |
+**以下為第二輪驗收時的歷史紀錄，已於第四輪修正後過時，僅供參考，不應與目前 PR #202 狀態混淆。**
+
+| 項目 | 歷史值 | 目前狀態 |
+|------|--------|---------|
+| 報告文件 | `docs/etf-audit/PHASE2_CURRENT_STATE_AUDIT.md` | 681 行，38,365 bytes |
+| Git 狀態 | untracked (未 commit) | 已 commit 於分支 `audit/etf-phase2-current-state-20261219` |
+| 分支 | `perf/remove-redundant-etf-holdings-projections` | `audit/etf-phase2-current-state-20261219` |
+| Draft PR | 待建立 | PR #202 (Draft)，已建立 |
 
 ### 15.2 main HEAD 核對
 
 | 項目 | 預期值 | 實際值 | 結果 |
 |------|--------|--------|------|
 | main HEAD SHA | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` | ✅ 一致 |
-| 工作目錄 | 乾淨 | 乾淨 (報告文件為 untracked) | ✅ 一致 |
+| 工作目錄 | 乾淨 | 乾淨 | ✅ 一致 |
 
-### 15.3 ETF 母體 370 與 375 差異核對
+### 15.3 ETF 母體集合關係 (2026-12-19 統計)
 
 | 分類 | 數量 | 說明 |
 |------|------|------|
 | etf-meta.json | 375 筆 | ETF 基本資料母體 |
 | stocks.json | 375 筆 ETF | 與 etf-meta 完全一致 |
-| etf-hholdings.json | 372 條目 | 持股資料，差 3 筆 |
+| etf-hholdings.json | 372 條目 | 持股資料，371 共用 + 4 缺 + 1 孤兒 |
 
-**差異代碼 (4 檔在 meta/stock 但不在 holding)**：
-| 代碼 | 名稱 | 上市日期 | 市場 | 持股狀態 | 原因 |
-|------|------|---------|------|---------|------|
-| 00423A | 主動聯博全球高息 | 2026-12-10 | TWSE | 無 holdings | 新上市 ETF，尚未抓取持股 |
-| 00425A | 主動聯博未來龍頭 | 2026-12-10 | TWSE | 無 holdings | 新上市 ETF，尚未抓取持股 |
-| 00993B | 匯理A級公司債 | 2026-12-15 | TPEx | 無 holdings | 新上市 ETF，尚未抓取持股 |
-| 009830 | 中信金屬及礦業 | 2026-12-10 | TWSE | 無 holdings | 新上市 ETF，尚未抓取持股 |
+**ETF 母體集合關係**：
+- **371 檔**：三者共有 (etf-meta / stocks.json / etf-hholdings)
+- **4 檔缺少 Holdings**：00423A, 00425A, 00993B, 009830 (新上市 ETF，尚未抓取持股)
+- **1 檔 Holdings 孤兒資料**：00986B (n=None, src=CMONEY, items=10；不在 etf-meta/stocks.json，可能為舊資料或已下市 ETF，**不可直接刪除**)
 
-**1 檔在 holding 但不在 meta/stock**：
-| 代碼 | 說明 |
-|------|------|
-| 00986B | n=None, src=CMONEY, items=10；不在 etf-meta/stocks.json，可能為舊資料或已下市 ETF |
+**費率覆蓋率**：370/375 = 98.67%，缺 6 檔新上市 ETF (00421A/00422A/00423A/00425A/009830/00993B)，尚未抓取費率；所有 6 檔均為新上市 ETF，費率資料仍在蒐集中。
 
-**結論**：375 (meta/stock) vs 372 (holding) 的差異由 4 檔新上市 ETF 尚未有持股資料，以及 1 檔 00986B 可能為舊資料所致。
-
-### 15.4 Holdings 365/370、372 筆及有效鍵數量定義
+### 15.4 Holdings 條目數量及有效鍵定義 (2026-12-19)
 
 | 指標 | 數值 | 定義 | 證據 |
 |------|------|------|------|
@@ -672,7 +685,7 @@ tw-etf job (concurrency: mklab-git-push)
 經過完整環境盤點與第三輪修正，確認：
 
 1. **PR #82 仍為開啟 Draft 狀態**，僅包含 TODO 文件，未在 main 上實作任何程式碼。
-2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 375/375，holdings 372 條目 (371 共用 + 4 新上市缺 holdings)，fees 370/370，nav 369/370，官方網址 107 verified/11 partial。
+2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 375/375，holdings 372 條目 (371 共用 + 4 新上市缺 holdings)，fees 370/375 (98.67%)，nav 369/375，官方網址 107 verified/11 partial。
 3. **ETF 資料架構清晰**，stocks.json 與 etf-hholdings.json 已分離 (PR #201 已移除重複欄位)。
 4. **JPMorgan 風險已解消**：partial 狀態可正常推送，只有全部來源失敗才會阻止推送，無需修改 workflow。
 5. **主要風險**在於持股來源 403 (施羅德/貝萊德/兆豐) 和 Holdings 新鮮度 (73 筆超過 90 天)。
