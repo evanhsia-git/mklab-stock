@@ -392,7 +392,7 @@
     {
       "sym": "00419A",
       "holdings_status": "available_partial",
-      "holdings_asof": "2026-12-15",
+      "holdings_asof": "2026-12-18",
       "name": "主動施羅德AI台股",
       "market": "TWSE",
       "listing_date": "2026-11-26",
@@ -5331,8 +5331,8 @@
     },
     {
       "sym": "009808",
-      "holdings_status": "stale",
-      "holdings_asof": "2025-05-06",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-16",
       "name": "華南永昌優選50",
       "market": "TWSE",
       "listing_date": "2025-05-16",
@@ -5587,8 +5587,8 @@
     },
     {
       "sym": "009818",
-      "holdings_status": "stale",
-      "holdings_asof": "2026-03-11",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-17",
       "name": "華南永昌NASDAQxT",
       "market": "TWSE",
       "listing_date": "2026-03-23",
@@ -9220,8 +9220,8 @@
     },
     {
       "sym": "009822",
-      "holdings_status": "stale",
-      "holdings_asof": "2026-05-22",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-17",
       "name": "華南永昌未來金融",
       "market": "TPEx",
       "listing_date": "2026-06-03",

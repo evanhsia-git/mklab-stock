@@ -661,6 +661,7 @@ class HoldingsStatusDerivation(unittest.TestCase):
             {"sym": "009834", "issuer": "貝萊德投信"},
             {"sym": "009804", "issuer": "聯邦投信"},
             {"sym": "009822", "issuer": "華南永昌投信"},
+            {"sym": "009818", "issuer": "華南永昌投信"},
             {"sym": "009830", "issuer": "中信投信"},
         ]
         holdings = {
@@ -670,6 +671,8 @@ class HoldingsStatusDerivation(unittest.TestCase):
                        "n_listed": 2, "items": [["AAA", "A", 50], ["BBB", "B", 50]]},
             "009822": {"src": "HUA NAN", "asof": "2026-05-22", "n": 2,
                        "n_listed": 2, "items": [["AAA", "A", 50], ["BBB", "B", 50]]},
+            "009818": {"src": "MONEYDJ_ALL", "asof": "2026-12-17", "n": 2,
+                       "n_listed": 2, "items": [["AAA", "A", 50], ["BBB", "B", 50]]},
         }
         counts = fme.apply_holdings_status(
             etfs, {"holdings": holdings}, {"update_state": {}}, today="2026-12-20"
@@ -678,9 +681,10 @@ class HoldingsStatusDerivation(unittest.TestCase):
         self.assertEqual(actual["009834"], ("available", "2026-12-10"))
         self.assertEqual(actual["009804"], ("available_partial", "2026-12-16"))
         self.assertEqual(actual["009822"], ("stale", "2026-05-22"))
+        self.assertEqual(actual["009818"], ("available_partial", "2026-12-17"))
         self.assertEqual(actual["009830"], ("pending_disclosure", None))
         self.assertEqual(counts, {
-            "available": 1, "available_partial": 1, "stale": 1, "pending_disclosure": 1
+            "available": 1, "available_partial": 2, "stale": 1, "pending_disclosure": 1
         })
 
     def test_source_failure_is_current_period_and_issuer_scoped(self):
@@ -756,6 +760,33 @@ class HoldingsStatusDerivation(unittest.TestCase):
         bad = json.loads(json.dumps(doc))
         bad["etfs"][0]["holdings_status"] = "unknown_status"
         self.assertTrue(sv.validate(bad, schema))
+
+
+    def test_moneydj_fallback_records_remain_partial_and_sync_all_projections(self):
+        expected = {
+            "00419A": ("MONEYDJ_TOP10", "2026-12-18", 10),
+            "009808": ("MONEYDJ_TOP10", "2026-12-16", 10),
+            "009818": ("MONEYDJ_ALL", "2026-12-17", 47),
+            "009822": ("MONEYDJ_ALL", "2026-12-17", 30),
+        }
+        with open(os.path.join(ROOT, "data", "etf-holdings.json"), encoding="utf-8") as f:
+            holdings = json.load(f)["holdings"]
+        with open(os.path.join(ROOT, "data", "etf-meta.json"), encoding="utf-8") as f:
+            meta = {row["sym"]: row for row in json.load(f)["etfs"]}
+        with open(os.path.join(ROOT, "data", "tw-etf-data-status.json"), encoding="utf-8") as f:
+            status = json.load(f)["funds"]
+        for sym, (src, asof, listed) in expected.items():
+            row = holdings[sym]
+            self.assertEqual(row["src"], src)
+            self.assertEqual(row["asof"], asof)
+            self.assertIsNone(row["n"])
+            self.assertEqual(row["n_listed"], listed)
+            self.assertEqual(len(row["items"]), listed)
+            self.assertIn("MoneyDJ", row["source_note"])
+            self.assertEqual(meta[sym]["holdings_status"], "available_partial")
+            self.assertEqual(meta[sym]["holdings_asof"], asof)
+            self.assertEqual(status[sym]["holdings"]["asof"], asof)
+            self.assertIsNone(status[sym]["holdings"]["complete"])
 
 
 if __name__ == "__main__":

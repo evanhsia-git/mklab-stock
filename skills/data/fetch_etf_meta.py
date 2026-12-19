@@ -301,7 +301,7 @@ def preserve_verified_fields(etfs, prev_etfs):
 # Holdings 狀態：以來源證據與最新 holdings 快照推導；不將未知資料假標完整。
 PARTIAL_HOLDINGS_SOURCES = frozenset({
     "CMONEY", "YFINANCE", "MONEYDJ_TOP10", "FUBON+CMONEY",
-    "FTFT_MONTHLY", "UOBAM", "USITC", "HUA NAN", "YUANTA_PCF",
+    "FTFT_MONTHLY", "UOBAM", "USITC", "HUA NAN", "YUANTA_PCF", "MONEYDJ_ALL",
 })
 HOLDINGS_SOURCE_ISSUER_HINTS = {
     "cathay": ("國泰",),
