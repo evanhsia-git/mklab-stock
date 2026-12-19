@@ -202,7 +202,7 @@ def main():
                                "USITC/UOBAM 為 PCF 申贖組合（涵蓋率>98%，非全部持股）。")
         out_size = atomic_write_json(HOLDINGS_PATH, doc)
         print(f"[usitc] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB），src_counts={dict(src_count)}")
-    return 0
+    return 1 if fail else 0
 
 
 if __name__ == "__main__":
