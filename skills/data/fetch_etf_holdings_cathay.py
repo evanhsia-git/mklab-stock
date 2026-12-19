@@ -186,11 +186,10 @@ def probe_detail_api():
             if response.status_code in (403, 429) or response.status_code >= 500:
                 print(
                     f"::warning::[cathay-probe] 官方明細 API 回傳 HTTP {response.status_code}；"
-                    "唯讀探測停止，不觸發來源重試或資料更新",
+                    "改測官方 ETF 商品頁，不觸發來源重試或資料更新",
                     file=sys.stderr,
                 )
-                print("[cathay-probe] 診斷結果：端點目前不可由此 Runner 讀取；ETF 資料未變更")
-                return 0
+                break
             continue
         try:
             payload = response.json()
@@ -230,11 +229,53 @@ def probe_detail_api():
         print("[cathay-probe] JSON received but no non-empty object array found; try earlier SearchDate")
         time.sleep(DELAY)
     print(
-        "::warning::[cathay-probe] 最近 8 個日曆日未取得可辨識的持股明細陣列；"
-        "此為診斷結果，不中止 ETF 工作流程",
+        "::warning::[cathay-probe] API 未取得可用明細；開始唯讀測試國泰官方 ETF 商品頁",
         file=sys.stderr,
     )
-    print("[cathay-probe] 診斷未取得可用資料；沒有寫入或修改任何檔案")
+
+    # 官方商品頁的投資組合分頁：只檢查 Runner 可讀性與 HTML 是否含持股區塊，
+    # 不解析、不寫入 holdings；頁面 slug 必須先由官方頁面確認。
+    page_targets = {
+        "00881": "ECR",
+        "00878": "ECN",
+    }
+    for symbol, slug in page_targets.items():
+        page_url = f"https://www.cathaysite.com.tw/fund-details/{slug}?tab=portfolio"
+        try:
+            page = requests.get(page_url, headers={
+                **UA,
+                "Referer": "https://www.cathaysite.com.tw/ETF/",
+            }, timeout=25)
+        except requests.RequestException as exc:
+            print(f"::warning::[cathay-probe] official page request failed ETF={symbol}: {exc}", file=sys.stderr)
+            continue
+
+        html = page.text or ""
+        visible = re.sub(r"<[^>]+>", " ", html)
+        visible = re.sub(r"\\s+", " ", visible)
+        import html as html_lib
+        visible = html_lib.unescape(visible)
+        title_match = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+        title = re.sub(r"\\s+", " ", html_lib.unescape(title_match.group(1))).strip()[:160] if title_match else ""
+        dates = sorted(set(re.findall(r"20\\d{2}[/-]\\d{1,2}[/-]\\d{1,2}", visible)))
+        has_portfolio = any(token in visible for token in ("投資標的", "投資組合", "資料日期"))
+        # 僅計數可能的台股代碼，不輸出整份 HTML 或持股資料。
+        stock_codes = set(re.findall(r"(?<!\\d)(?:00\\d{3}|[1-9]\\d{3})(?!\\d)", visible))
+        print(
+            f"[cathay-probe] official-page ETF={symbol} HTTP={page.status_code} "
+            f"bytes={len(page.content)} final_url={page.url}"
+        )
+        print(
+            f"[cathay-probe] official-page ETF={symbol} title={title!r} "
+            f"portfolio_keywords={has_portfolio} date_samples={dates[:8]} "
+            f"stock_code_candidates={len(stock_codes)}"
+        )
+        if page.status_code == 200 and has_portfolio and stock_codes:
+            print(f"[cathay-probe] official-page ETF={symbol} HTML appears to contain portfolio data")
+        else:
+            print(f"::warning::[cathay-probe] official-page ETF={symbol} response does not prove server-readable holdings", file=sys.stderr)
+
+    print("[cathay-probe] 唯讀診斷完成；不論 API／頁面結果，均未寫入或更新任何資料")
     return 0
 
 
