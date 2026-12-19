@@ -67,15 +67,22 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 | P3 | 費率 11 檔 official_verified | ✅ 已完成 | PHASE2_HANDOFF.md Section D |
 | P4 | 官方網址 11 檔 verified (107/118 verified, 11 partial) | ✅ 已完成 | docs/etf-audit/HANDOFF.md |
 
-### 3.2 Phase 1 資料完整度 (母體 = stocks.json is_etf 370 檔)
+### 3.2 Phase 1 資料完整度 (母體 = 375 檔 ETF，2026-12-19 統計)
 
-| 資料集 | 修復前 | 修復後 | 備註 |
+**重要註記**：370 僅能作為歷史基準（PHASE2_HANDOFF.md 記錄的 2026-12-05 狀態）。目前正式母體為 **375 檔 ETF**。
+
+| 資料集 | 歷史基準 (2026-12-05) | 目前 (2026-12-19) | 備註 |
 |--------|--------|--------|------|
-| etf-meta | 364 (98.38%) | 370 (100%) | +U6 六檔 |
-| etf-holdings | 365 鍵 | 365 鍵 (全部有效) | 006204 0→277 筆；JPMorgan 55/63 筆 |
-| etf-nav | 369 (99.73%) | 369 (99.73%) | 0053 停牌 (SUSPENDED_NOT_APPLICABLE) |
-| etf-fees | 359 (97.03%) | 370 (100%) | +11 檔 official_verified |
-| 官方網址 | 107/118 verified | 118/118 verified | 11 檔 partial 全數轉 verified |
+| etf-meta | 364 (98.38%) | **375 (100%)** | +U6 六檔 + 4 檔新上市 ETF |
+| etf-holdings | 365 鍵 | **372 條目** | 371 檔三者共有 + 4 檔缺 Holdings + 1 檔孤兒 00986B |
+| etf-nav | 369 (99.73%) | **369 (99.73%)** | 0053 停牌 (SUSPENDED_NOT_APPLICABLE) |
+| etf-fees | 359 (97.03%) | **370 (100%)** | +11 檔 official_verified |
+| 官方網址 | 107/118 verified | **107 verified, 11 partial** | 118 檔總數，11 檔保持 partial |
+
+**ETF 母體分布 (2026-12-19)**：
+- **371 檔**：三者共有 (etf-meta / stocks.json / etf-hholdings)
+- **4 檔缺少 Holdings**：00423A, 00425A, 00993B, 009830 (新上市 ETF，尚未抓取持股)
+- **1 檔 Holdings 孤兒資料**：00986B (n=None, src=CMONEY, items=10，不在 etf-meta/stocks.json，可能為舊資料或已下市 ETF，**不可直接刪除**)
 
 ### 3.3 Phase 1 未完成事項 (代碼/問題/原因)
 
@@ -85,7 +92,7 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 | 2 | 00419A 持股 | 施羅德官網 403 (WAF 擋 datacenter IP) | MoneyDJ_TOP10 備援但無日期 | 家用 IP 採集官方持股頁 |
 | 3 | 009834/009835 持股 | VPS 403；CSV 72 檔 vs 頁面 61 檔 fail-closed | Actions 能抓但拒寫 | 家用 IP 下載 CSV＋頁面比對 |
 | 4 | 00996A 持股 | 兆豐 trade_pcf.aspx 403 | VPS＋Actions 皆然 | 家用 IP 採集或 CMoney 備援 |
-| 5 | JPMorgan 正式排程班入庫 | 阻於持股班 fail-closed | parser 本地驗證通過 | 解決上述 2~4 項後自然解封 |
+| 5 | JPMorgan 正式排程班入庫 | **非 fail-closed 問題** — partial 狀態可正常推送，失敗來源由 21:00 補跑班自癒 | parser 本地驗證通過 | 觀察部分失敗後的補跑結果，不修改 workflow |
 | 6 | 00682U K 線 242 根 | 低流動性無成交日或母庫缺失 | 三源核實上市日 | PARTIAL_KLINE_CANDIDATE gap (P3) |
 | 7 | coverage audit_cutoff=2026-11-27 | 政策決策，維持現狀 | — | — |
 
@@ -157,17 +164,36 @@ official_url, scale, source_note, src, units
 
 ### 5.1 Holdings 檔案資訊
 
-| 項目 | 值 |
-|------|-----|
-| 檔案 | `data/etf-hholdings.json` |
-| 條目數 | 372 |
-| meta.as_of | 2026-11-05 |
-| n 欄位完整度 | 190/372 |
-| src 欄位完整度 | 372/372 |
-| items 欄位完整度 | 372/372 |
-| SHA-256 | `d3d7033174f7539be63e2fe7bee2eb5970ee18fa5172cb017a632d45690bc38a` |
-| 最後成功更新 | 2026-11-05 (meta.as_of) |
-| 來源 | 富邦/元大/貝萊德官方持股頁 + CMoney/yfinance 備援 + MoneyDJ 前十大備援 |
+| 項目 | 值 | 說明 |
+|------|-----|------|
+| 檔案 | `data/etf-hholdings.json` | 獨立 ETF 持股資料檔 |
+| 條目數 | 372 | `holdings` 物件的鍵數 |
+| meta.as_of | 2026-11-05 | **文件更新日期標記**（非全體資料日期，僅表示最後一次完整更新的參考點）|
+| n 欄位不為 null | 190/372 | 可證實的成份股總數 (官方直出完整清單) |
+| n 欄位為 null | 182/372 | 僅取得權重前 10 大，無法證實總數，前端顯示「—」 |
+| src 欄位完整度 | 372/372 | 所有條目都有來源標記 |
+| items 欄位完整度 | 372/372 | 所有條目都有成份股列表 |
+| SHA-256 | `d3d7033174f7539be63e2fe7bee2eb5970ee18fa5172cb017a632d45690bc38a` | 檔案內容雜湊 |
+| 來源 | 富邦/元大/貝萊德官方持股頁 + CMoney/yfinance 備援 + MoneyDJ 前十大備援 | — |
+
+#### Holdings 新鮮度統計 (基於個別 holdings.asof)
+
+| 統計項目 | 數值 | 說明 |
+|---------|------|------|
+| 最新 asof 日期 | 2026-12-16 | 個別資料所屬日期 |
+| 最舊 asof 日期 | 2025-05-06 | 個別資料所屬日期 |
+| 30 天內筆數 | 63 筆 | asof 在 2026-11-19 之後 |
+| 60 天內筆數 | 128 筆 | asof 在 2026-10-20 之後 |
+| 90 天以上筆數 | 73 筆 | asof 在 2026-09-20 之前 |
+| 180 天以上筆數 | 18 筆 | asof 在 2026-06-22 之前 |
+| 文件更新日期 | 2026-11-05 | meta.as_of，非全體資料日期 |
+
+**日期定義區分**：
+- **文件更新日期 (meta.as_of = 2026-11-05)**：檔案最後一次完整更新的參考標記
+- **個別資料所屬日期 (holdings[].asof)**：各條目持股資料的實際日期，範圍 2025-05-06 ~ 2026-12-16
+- **實際抓取時間**：執行 fetch_etf_holdings_*.py 的時間點，不等於 asof 日期
+
+**關鍵發現**：不得將 meta.as_of 誤用為資料新鮮度指標。實際持股資料有 63 筆在 30 天內更新，73 筆超過 90 天，18 筆超過 180 天。
 
 ### 5.2 Holdings 來源分布
 
@@ -215,9 +241,30 @@ git push 到 main
 ```
 
 **失敗處理**：
-- 若任何來源失敗，持股班 fail-closed，不推送資料
-- 下個 run 由 due-gate 自癒重跑
-- 失敗狀態僅記錄在 workspace，不 push 到遠端
+- **partial 狀態可正常推送**：部分來源失敗時，status 為 "partial"，job 不 fail，資料仍可推送至 main
+- **只有全部來源失敗**才會 status = "failed"，導致 job fail，不推送資料
+- 失敗狀態僅記錄在 workspace，不 push 到遠端，下個 run 由 due-gate 自癒重跑
+- **不修改現有 workflow**：保持 fail-closed 於「全部來源失敗」的情境，對部分失敗採 partial 允許推送
+
+---
+
+
+## 5.4 ETF Holdings 狀態管理 (設計層面)
+
+為了正確區分不同類型的 Holdings 資料狀態，提出以下分類：
+
+| 狀態 | 定義 | 適用情境 | 是否需要抓取 |
+|------|------|---------|---------|
+| **available** | 有完整持股明細 (items 不為空) | 正常交易 ETF，持股資料已揭露 | 定期重新驗證 |
+| **pending_disclosure** | 新上市 ETF，尚未揭露持股資料 | 00423A, 00425A, 00993B, 009830 等新上市 ETF | 是，但非失敗，等待官方揭露 |
+| **source_failed** | 抓取嘗試但來源失敗 (403, 502 等) | 施羅德/貝萊德/兆豐官網 403 | 是，需替代策略 |
+| **stale** | 持股資料超過 90 天未更新 | 部分 ETF asof 超過 90 天 | 是，優先補抓 |
+| **suspended_not_applicable** | 停牌 ETF，不適用持股資料 | 0053 等停牌 ETF | 否，保持 null |
+
+**關鍵原則**：
+- 新上市 ETF 尚未揭露資料，**不得視為抓取失敗**，應標記為 pending_disclosure
+- **不得產生假持股或空白有效資料**，n=null 時前端顯示「—」而非錯誤的 0
+- 舊資料保護：未驗證的第三方資料不得覆蓋較新的有效官方資料
 
 ---
 
@@ -314,8 +361,9 @@ tw-etf job (concurrency: mklab-git-push)
 | 機制 | 說明 |
 |------|------|
 | due-gate | 檢查每個子任務是否到期，未到期不執行 |
-| fail-closed | 持股班任何來源失敗，整個 job 不推送資料 |
-| fail-open | due-gate 檢查器異常時，採 fail-open 執行更新 |
+| partial 推送 | 部分來源失敗時，status = "partial"，job 不 fail，資料仍可推送 |
+| 全部失敗 | 只有當所有來源都失敗時，status = "failed"，job fail，不推送 |
+| fail-open | 僅適用於 due-gate 檢查器異常時，採 fail-open 執行更新 |
 | 自癒 | 下個 run 由 due-gate 判斷自癒重跑失敗任務 |
 | 狀態記錄 | 失敗狀態僅記錄在 workspace，不 push 到遠端 |
 | concurrency | workflow 層：data-update (single)，job 層：mklab-git-push (max) |
@@ -369,7 +417,7 @@ tw-etf job (concurrency: mklab-git-push)
 | 缺值語義 | 已完成 | null = 停牌/缺值合法，缺席不驗證 | master.schema.json x-notes |
 | 資料來源與日期 | 已完成 | 每個欄位都有 source/price_asof/asof | etf-meta.json, etf-hholdings.json |
 | Holdings 獨立資料域 | 已完成 | etf-hholdings.json 獨於 stocks.json | PR #201 已移除 holdings_count/source |
-| 來源失敗保護 | 部分完成 | fail-closed 機制存在，但部分來源 (施羅德/貝萊德/兆豐) 403 無法繞過 | PHASE2_HANDOFF.md Section E |
+| 來源失敗保護 | 已完成 | partial 狀態可正常推送，只有全部來源失敗才阻止推送，無需修改 workflow | Section 7.3、15.6 |
 | 舊新資料比對 | 部分完成 | coverage/gaps 重算，但未對所有欄位進行舊新比對 | PHASE2_HANDOFF.md Section G |
 | 相容切換 | 未完成 | 無明確的舊新架構切換機制 | — |
 | QA Gate 與 Pages 驗證 | 已完成 | qa_gate.py --gate 通過，GitHub Pages 部署機制存在 | 第 8 節 |
@@ -382,12 +430,14 @@ tw-etf job (concurrency: mklab-git-push)
 | 風險項目 | 說明 | 嚴重度 | 證據 |
 |---------|------|--------|------|
 | 持股來源 403 | 施羅德/貝萊德/兆豐官網 403 (WAF 擋 datacenter IP)，無法從 VPS/Actions 抓取 | 高 | PHASE2_HANDOFF.md Section E 項目 2-4 |
-| JPMorgan 正式排程阻塞 | 持股班 fail-closed，4 檔失敗導致整班不推送 | 中 | PHASE2_HANDOFF.md Section E 項目 5 |
-| holdings 最後更新較舊 | etf-hholdings.json meta.as_of = 2026-11-05，距今超過一個月 | 中 | 第 5.1 節 |
-| stocks.json 體積 | 1,320,697 bytes (1,289.74 KiB)，接近 1,200 KiB 目標 | 中 | 第 4.1 節 |
+| Holdings 新鮮度 | meta.as_of = 2026-11-05 僅為文件更新標記，實際持股資料有 73 筆超過 90 天，18 筆超過 180 天 | 中 | 第 5.1 節 |
+| ETF 母體一致性 | 371 檔三者共有，4 檔缺 Holdings (00423A/00425A/00993B/009830)，1 檔孤兒 00986B | 中 | 第 3.2、15.3 節 |
+| stocks.json 體積 | 1,320,697 bytes (1,289.74 KiB)，接近 1,200 KiB 目標 | 中 | 第 4.1、15.7 節 |
 | etf-price-history-bfill.json 體積 | 2,636,032 bytes (2.6 MB)，大檔案可能影響效能 | 低 | 第 4.1 節 |
-| ETF Meta 與 Holdings 筆數不一致 | etf-meta.json 375 檔 vs etf-hholdings.json 372 條目，差 3 檔 | 低 | 第 4.1、5.1 節 |
 | 持股來源單一依賴 | 206/372 條目來自 CMoney，單一來源風險 | 中 | 第 5.2 節 |
+
+**已解決的風險**：
+- **JPMorgan 正式排程阻塞**：經核實，partial 狀態可正常推送，只有全部來源失敗才會阻止推送。此風險已不存在，無需修改 workflow。
 
 ---
 
@@ -412,24 +462,24 @@ tw-etf job (concurrency: mklab-git-push)
 
 | # | 目標 | 現況問題 | 涉及檔案 | 預期修改 | 相依工作 | 風險 | QA 驗收條件 | 回復方式 |
 |---|------|---------|---------|---------|---------|------|------------|---------|
-| P1-1 | 解決持股來源 403 問題 | 施羅德/貝萊德/兆豐官網 403，VPS/Actions 無法抓取 | skills/data/fetch_etf_holdings_*.py | 增加家用 IP 採集備援流程，或 CMoney 第三方來源標記 | 無 | 中 (資料誠信紅線：不繞 WAF) | 受影響 ETF 持股資料可補齊 | 回滾至現有狀態 |
-| P1-2 | 解決 JPMorgan 正式排程阻塞 | 持股班 fail-closed，4 檔失敗導致整班不推送 | scripts/update_state.py, skills/data/fetch_etf_holdings_*.py | 將持股來源失敗從 fail-closed 改為 fail-open (非關鍵來源) | P1-1 | 中 (可能導致部分持股缺失) | JPMorgan 正式排程班可正常入庫 | 回滾至 fail-closed |
-| P1-3 | 更新 holdings 資料 | etf-hholdings.json meta.as_of = 2026-11-05，較舊 | data/etf-hholdings.json, skills/data/fetch_etf_holdings_*.py | 執行一次持股更新，確保資料新鮮 | P1-1, P1-2 | 低 | holdings 資料更新至最近交易日 | 回滾至舊資料 |
+| P1-1 | 403 資料採集策略 | 施羅德/貝萊德/兆豐官網 403，VPS/Actions 無法抓取 | skills/data/fetch_etf_holdings_*.py | 家用 IP 採集官方持股頁，或 CMoney/MoneyDJ 第三方來源標記 | 無 | 中 (資料誠信紅線：不繞 WAF) | 受影響 ETF 持股資料可補齊，未驗證的第三方資料不覆蓋較新官方資料 | 回滾至現有狀態 |
+| P1-2 | Holdings 新鮮度 | 73 筆超過 90 天，18 筆超過 180 天，meta.as_of 僅為文件標記 | data/etf-hholdings.json, skills/data/fetch_etf_holdings_*.py | 執行持股更新，確保資料新鮮，優先處理 stale ETF | P1-1 | 低 | 持股資料更新至最近交易日 | 回滾至舊資料 |
+| P1-3 | 實際來源失敗及補跑驗證 | 確認 partial 狀態可正常推送，失敗來源由 21:00 補跑班自癒 | scripts/update_state.py, .github/workflows/daily-update.yml | 僅觀察，不修改程式，驗證 partial 推送機制正常運作 | 無 | 低 | 部分失敗後資料仍可推送，失敗來源自癒 | 保持現狀 |
 
 ### 11.3 P2：中風險、架構及資料管理改善
 
 | # | 目標 | 現況問題 | 涉及檔案 | 預期修改 | 相依工作 | 風險 | QA 驗收條件 | 回復方式 |
 |---|------|---------|---------|---------|---------|------|------------|---------|
-| P2-1 | Holdings 獨立資料域優化 | stocks.json 與 etf-hholdings.json 筆數不一致 (375 vs 372) | data/stocks.json, data/etf-hholdings.json | 對齊 ETF 清單，3 差異 ETF 補齊或標記 | P2-2 | 低 | ETF 清單一致性 | 回滾至現有狀態 |
-| P2-2 | ETF Meta 與 Holdings 一致性 | etf-meta.json 375 檔 vs etf-hholdings.json 372 條目 | data/etf-meta.json, data/etf-hholdings.json | 補齊缺失的 3 檔 ETF holdings | P2-1 | 低 | 持股覆蓋率 100% | 回滾 |
-| P2-3 | 費率規則優化 | 00982T fee_verified=true 但 total_fee=null | skills/data/etf_fee_rules.py, data/etf-fees.csv | 修復 _calculate_rule_fee() fixed 方法 AUM=null 問題 | 無 | 中 (費率錯誤) | fee_verified=true 必須有非 null total_fee | 回滾費率規則 |
+| P2-1 | ETF 母體一致性 | 371 檔三者共有，4 檔缺 Holdings (00423A/00425A/00993B/009830)，1 檔孤兒 00986B | data/stocks.json, data/etf-hholdings.json | 對齊 ETF 清單，標記 pending_disclosure 狀態 | P2-2 | 低 | ETF 清單一致性 | 回滾至現有狀態 |
+| P2-2 | Holdings 狀態分類 | 需區分 available/pending_disclosure/source_failed/stale/suspended_not_applicable | data/etf-hholdings.json | 在 holdings 條目中標記狀態欄位 | P2-1 | 低 | 狀態分類正確反映每檔 ETF 持股情況 | 回滾至現有狀態 |
+| P2-3 | 費率規則修復 | 00982T fee_verified=true 但 total_fee=null | skills/data/etf_fee_rules.py, data/etf-fees.csv | 修復 _calculate_rule_fee() fixed 方法 AUM=null 問題 | 無 | 中 (費率錯誤) | fee_verified=true 必須有非 null total_fee | 回滾費率規則 |
 
 ### 11.4 P3：高風險、相容切換及舊機制退場
 
 | # | 目標 | 現況問題 | 涉及檔案 | 預期修改 | 相依工作 | 風險 | QA 驗收條件 | 回復方式 |
 |---|------|---------|---------|---------|---------|------|------------|---------|
-| P3-1 | ETF 歷史月檔獨立化 | 與 Phase 3 (PR #83) 有重疊 | data/etf-price-history-bfill.json | 與 PR #83 協調，避免重複開發 | PR #83 | 高 (資料結構改變) | 歷史月檔可獨立查詢 | 保留現有結構 |
-| P3-2 | stocks.json 體積壓縮 | 1,320,697 bytes，接近 1,200 KiB 目標 | data/stocks.json | 進階欄位瘦身 (參見 P0 分析報告) | 無 | 高 (可能破壞前端功能) | 檔案 < 1,100 KiB 且 QA 通過 | 回滾至 1,320,697 bytes |
+| P3-1 | TW 歷史月檔及 US ETF 隔離 | 與 Phase 3 (PR #83) 有重疊 | data/etf-price-history-bfill.json | 與 PR #83 協調，避免重複開發 | PR #83 | 高 (資料結構改變) | 歷史月檔可獨立查詢 | 保留現有結構 |
+| P3-2 | stocks.json 進階瘦身 | 1,320,697 bytes，接近 1,200 KiB 目標 | data/stocks.json | 進階欄位瘦身 (參見 P0 分析報告) | P1-P2 完成後 | 高 (可能破壞前端功能) | 檔案 < 1,100 KiB 且 QA 通過 | 回滾至 1,320,697 bytes |
 
 ---
 
@@ -447,13 +497,13 @@ tw-etf job (concurrency: mklab-git-push)
 
 ## 13. 建議實施順序
 
-1. **P1-1**：解決持股來源 403 (家用 IP 採集或 CMoney 備援)
-2. **P1-2**：解決 JPMorgan 正式排程阻塞 (fail-open 機制)
-3. **P1-3**：更新 holdings 資料 (執行一次持股更新)
-4. **P2-1**：對齊 ETF 清單 (375 vs 372 差異)
-5. **P2-2**：補齊缺失的 3 檔 ETF holdings
+1. **P1-1**：403 資料採集策略 (家用 IP 採集或 CMoney/MoneyDJ 備援)
+2. **P1-2**：Holdings 新鮮度 (執行持股更新，優先處理 stale ETF)
+3. **P1-3**：實際來源失敗及補跑驗證 (確認 partial 推送機制正常)
+4. **P2-1**：ETF 母體一致性 (標記 pending_disclosure 狀態)
+5. **P2-2**：Holdings 狀態分類 (available/pending_disclosure/source_failed/stale/suspended_not_applicable)
 6. **P2-3**：修復費率規則 (00982T 等)
-7. **P3-1**：與 PR #83 協調歷史月檔獨立化
+7. **P3-1**：與 PR #83 協調 TW 歷史月檔及 US ETF 隔離
 8. **P3-2**：評估 stocks.json 進階瘦身 (僅在 P1-P2 完成後)
 
 ---
@@ -463,7 +513,6 @@ tw-etf job (concurrency: mklab-git-push)
 | 決策事項 | 說明 | 選項 |
 |---------|------|------|
 | 持股來源 403 處理方式 | 施羅德/貝萊德/兆豐官網無法從 VPS 抓取 | A) 家用 IP 採集；B) CMoney 第三方來源標記；C) 保持現狀 (gap) |
-| JPMorgan fail-open | 持股班是否允許部分來源失敗仍推送 | A) 改為 fail-open；B) 保持 fail-closed |
 | Phase 2 與 PR #83 協調 | Phase 2 與 Phase 3 有重疊 (歷史月檔) | A) 先完成 Phase 2 再做 Phase 3；B) 協同開發；C) 合併為一個 PR |
 | stocks.json 體積目標 | 是否需要進一步壓縮至 1,100 KiB | A) 執行 P3-2 進階瘦身；B) 維持現狀 (1,289.74 KiB) |
 
@@ -525,15 +574,22 @@ tw-etf job (concurrency: mklab-git-push)
 
 **meta.as_of = 2026-11-05 的含義**：這是整個文件的「最後成功更新日期標記」，**不是**全體資料日期。各 holdings 條目有各自的 asof 日期，範圍從 2025-05-06 到 2026-12-16。meta.as_of 表示文件最後一次完整更新的參考日期。
 
-### 15.5 施羅德、貝萊德、兆豐 403 替代資料策略
+### 15.5 施羅德、貝萊德、兆豐 403 替代資料品質契約
 
-| 發行商 | 當前狀態 | 替代策略 | 可行性 | 風險 |
-|--------|---------|---------|--------|------|
-| 施羅德 (Schroder) | 官網 403 (WAF 擋 datacenter IP) | 1) MoneyDJ_TOP10 備援 (已有程式，但無日期)；2) 家用 IP 採集官方持股頁 | 中 | MoneyDJ 無日期，需標記為第三方來源 |
-| 貝萊德 (BlackRock) | VPS 403，Actions 可抓但 CSV 72 檔 vs 頁面 61 檔 fail-closed | 1) 家用 IP 下載 CSV + 頁面逐列比對；2) 修正解析口徑 | 中 | 需確認 CSV 是否含現金/衍生品列 |
-| 兆豐 (Mega) | trade_pcf.aspx 403 (VPS+Actions 皆然) | 1) popostock.cc 備援 (已實作，標記為第三方)；2) 家用 IP 採集官網 | 高 | popostock.cc 已有備援邏輯 |
+| 發行商 | 官方來源 | 替代來源 | 資料所屬日期 | 抓取時間 | 完整度 | 驗證方式 | 舊資料保護方式 |
+|--------|---------|---------|------------|---------|--------|---------|-------------|
+| 施羅德 (Schroder) | 官網 403 (WAF 擋) | MoneyDJ_TOP10 備援 (無日期) / 家用 IP 採集 | 未知 (MoneyDJ 無日期) / 家用 IP 抓取日 | 家用 IP 採集時 | 部分 (MoneyDJ 僅前十大) | 人工比對官方公告 | 未驗證的第三方資料不得覆蓋較新官方資料 |
+| 貝萊德 (BlackRock) | 官網 403 (VPS) | 家用 IP 下載 CSV + 頁面比對 | CSV 內標註日期 | 家用 IP 抓取時 | 完整 (CSV 72 檔 vs 頁面 61 檔需口徑確認) | CSV 與頁面逐列比對 | 保持舊資料至口徑確認後再更新 |
+| 兆豐 (Mega) | trade_pcf.aspx 403 | popostock.cc 備援 (已實作) / 家用 IP 採集 | popostock 顯示日期 / 家用 IP 抓取日 | 家用 IP 抓取時 | 部分 (第三方來源) | 與官方來源交叉核對 | 標記為第三方來源，低可信度 |
 
-**關鍵原則**：不繞 WAF (資料誠信紅線)，家用 IP 採集為唯一正道。
+**關鍵原則**：
+1. **不繞過 WAF** (資料誠信紅線)
+2. **不使用不穩定的第三方抓取服務**
+3. **未驗證的第三方資料不得覆蓋較新的有效官方資料**
+4. 家用 IP 採集為唯一正道，需 Ivan 授權後執行
+
+---
+
 
 ### 15.6 JPMorgan 四檔失敗對整班的影響
 
@@ -579,20 +635,22 @@ tw-etf job (concurrency: mklab-git-push)
 ### 15.9 P1/P2/P3 優先順序與依賴關係
 
 **P1 (低風險、必要基礎修正)**：
-1. P1-1: 解決持股來源 403 (施羅德/貝萊德/兆豐) - 依賴：無
-2. P1-2: 解決 JPMorgan 正式排程阻塞 (fail-open 機制) - 依賴：P1-1 (部分)
-3. P1-3: 更新 holdings 資料 (執行一次持股更新) - 依賴：P1-1, P1-2
+1. P1-1: 403 資料採集策略 (施羅德/貝萊德/兆豐) - 依賴：無
+2. P1-2: Holdings 新鮮度 (73 筆超過 90 天) - 依賴：P1-1
+3. P1-3: 實際來源失敗及補跑驗證 (確認 partial 推送) - 依賴：無
 
 **P2 (中風險、架構及資料管理改善)**：
-1. P2-1: 對齊 ETF 清單 (375 vs 372 差異) - 依賴：無
-2. P2-2: 補齊缺失的 3 檔 ETF holdings (00423A, 00425A, 00993B, 009830) - 依賴：P2-1
+1. P2-1: ETF 母體一致性 (371 共用 + 4 缺 Holdings + 1 孤兒) - 依賴：無
+2. P2-2: Holdings 狀態分類 (available/pending_disclosure/source_failed/stale/suspended_not_applicable) - 依賴：P2-1
 3. P2-3: 修復費率規則 (00982T 等) - 依賴：無
 
 **P3 (高風險、相容切換及舊機制退場)**：
-1. P3-1: 與 PR #83 協調歷史月檔獨立化 - 依賴：PR #83
+1. P3-1: 與 PR #83 協調 TW 歷史月檔及 US ETF 隔離 - 依賴：PR #83
 2. P3-2: 評估 stocks.json 進階瘦身 (至 1,100 KiB) - 依賴：P1-P2 完成後
 
-**依賴關係總結**：P1 → P2 → P3，P1-3 依賴 P1-1 和 P1-2，P2-2 依賴 P2-1，P3-2 依賴 P1-P2 完成。
+**依賴關係總結**：P1 → P2 → P3，P1-2 依賴 P1-1，P2-2 依賴 P2-1，P3-2 依賴 P1-P2 完成。
+
+**已取消**：JPMorgan fail-open 修改 (無證據支持，partial 已可正常推送)。
 
 ---
 
@@ -611,12 +669,13 @@ tw-etf job (concurrency: mklab-git-push)
 
 ## 結論
 
-經過完整環境盤點，確認：
+經過完整環境盤點與第三輪修正，確認：
 
 1. **PR #82 仍為開啟 Draft 狀態**，僅包含 TODO 文件，未在 main 上實作任何程式碼。
-2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 370/370，holdings 365/370，fees 370/370，nav 369/370，官方網址 107/118 verified。
+2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 375/375，holdings 372 條目 (371 共用 + 4 新上市缺 holdings)，fees 370/370，nav 369/370，官方網址 107 verified/11 partial。
 3. **ETF 資料架構清晰**，stocks.json 與 etf-hholdings.json 已分離 (PR #201 已移除重複欄位)。
-4. **主要風險**在於持股來源 403 (施羅德/貝萊德/兆豐) 和 JPMorgan 正式排程阻塞。
-5. **建議採用 P1/P2/P3 階段式計畫**，優先解決 P1 必要基礎修正，再進行 P2 架構改善，最後評估 P3 高風險項目。
+4. **JPMorgan 風險已解消**：partial 狀態可正常推送，只有全部來源失敗才會阻止推送，無需修改 workflow。
+5. **主要風險**在於持股來源 403 (施羅德/貝萊德/兆豐) 和 Holdings 新鮮度 (73 筆超過 90 天)。
+6. **建議採用 P1/P2/P3 階段式計畫**，優先解決 P1 必要基礎修正，再進行 P2 架構改善，最後評估 P3 高風險項目。
 
 本報告僅供盤點與規劃參考，不構成實作授權。◕‿◕
