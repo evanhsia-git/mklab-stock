@@ -76,13 +76,15 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 | etf-meta | 364 (98.38%) | **375 (100%)** | +U6 六檔 + 4 檔新上市 ETF |
 | etf-holdings | 365 鍵 | **372 條目** | 371 檔三者共有 + 4 檔缺 Holdings + 1 檔孤兒 00986B |
 | etf-nav | 369 (99.73%) | **369 (99.73%)** | 0053 停牌 (SUSPENDED_NOT_APPLICABLE) |
-| etf-fees | 359 (97.03%) | **370 (98.67%)** | +11 檔 official_verified；缺 6 檔新上市 ETF (00421A/00422A/00423A/00425A/009830/00993B)，尚未抓取費率 |
+| etf-fees | 359 (97.03%) | **369 (98.40%)** | +11 檔 official_verified；缺 6 檔新上市 ETF (00421A/00422A/00423A/00425A/009830/00993B)，尚未抓取費率。etf-fees.csv 共 370 列，其中 00986B 不屬於 ETF 母體，有效覆蓋 369/375 |
 | 官方網址 | 107/118 verified | **107 verified, 11 partial** | 118 檔總數，11 檔保持 partial |
 
 **ETF 母體分布 (2026-12-19)**：
 - **371 檔**：三者共有 (etf-meta / stocks.json / etf-hholdings)
 - **4 檔缺少 Holdings**：00423A, 00425A, 00993B, 009830 (新上市 ETF，尚未抓取持股)
 - **1 檔 Holdings 孤兒資料**：00986B (n=None, src=CMONEY, items=10，不在 etf-meta/stocks.json，可能為舊資料或已下市 ETF，**不可直接刪除**)
+
+**關於 364 + 6 + 4 與 375 的差異**：歷史基準 364 檔 + U6 六檔 + 4 檔新上市 ETF = 374 檔，與目前 375 檔相差 1 檔。此差異可能因集合重疊（部分 ETF 在不同統計口徑下的重複計算）或歷史基準統計口徑差異所致，本報告不自行猜測具體原因，以目前 main 分支實際檔案為準。
 
 ### 3.3 Phase 1 未完成事項 (代碼/問題/原因)
 
@@ -104,8 +106,8 @@ Phase 1 (P0-P4) 的詳細完成情況記錄於 `docs/etf-audit/PHASE2_HANDOFF.md
 | qa_gate.py --gate | ALLOW DEPLOY (Critical 0; warnings 9 為既有項) |
 | test_known_errors.py | 231/231 PASS |
 | database_audit.py (full) | coverage 23 區塊／gaps 16 條重算完成 |
-| 母體雙向比對 | meta 375/375、fees 370/375 (98.67%)、holdings 372/375、nav 369/375 |
-| CSV 驗證 | etf-fees.csv 370 列（375 檔 ETF 中 370 檔有費率資料，缺 6 檔新上市 ETF）、sym 全非空、utf-8-sig 欄序不變 |
+| 母體雙向比對 | meta 375/375、fees 369/375 (98.40%)、holdings 372/375、nav 369/375 |
+| CSV 驗證 | etf-fees.csv 370 列（其中 00986B 不屬於 ETF 母體，有效覆蓋 369/375，缺 6 檔新上市 ETF）、sym 全非空、utf-8-sig 欄序不變 |
 | 禁區檢查 | git diff 含 prices/kline/history/manifest 者＝0 |
 
 ---
@@ -255,37 +257,39 @@ git push 到 main
 
 | 狀態 | 定義 | 適用情境 | 是否需要抓取 |
 |------|------|---------|---------|
-| **available** | 有完整持股明細 (items 不為空) | 正常交易 ETF，持股資料已揭露 | 定期重新驗證 |
+| **available** | 有完整持股明細 (items 不為空且覆蓋完整持股清單，非僅 TOP10) | 正常交易 ETF，持股資料已官方完整揭露 | 定期重新驗證 |
+| **available_partial** | 僅有 TOP10 部分持股資料，非完整清單 | 來源僅提供前十大成分股，無法取得完整持股 | 是，優先補抓完整清單 |
 | **pending_disclosure** | 新上市 ETF，尚未揭露持股資料 | 00423A, 00425A, 00993B, 009830 等新上市 ETF | 是，但非失敗，等待官方揭露 |
 | **source_failed** | 抓取嘗試但來源失敗 (403, 502 等) | 施羅德/貝萊德/兆豐官網 403 | 是，需替代策略 |
 | **stale** | 持股資料超過 90 天未更新 | 部分 ETF asof 超過 90 天 | 是，優先補抓 |
 | **suspended_not_applicable** | 停牌 ETF，不適用持股資料 | 0053 等停牌 ETF | 否，保持 null |
 
+**stale 與 source_failed 同時發生時的處理方式**：
+- 若某檔 ETF 同時為 stale 且 source_failed，優先標記為 **source_failed**，因為這表示資料來源本身不可用，而非僅是時間過久。
+- 21:00 補跑班會先嘗試 source_failed 的來源，若來源恢復則更新資料並移除 stale 標記；若來源仍失敗，則維持 source_failed 狀態，stale 時間繼續累計。
+- 不將 stale 誤判為資料可用，不將 source_failed 誤判為資料缺失。
+
 **關鍵原則**：
 - 新上市 ETF 尚未揭露資料，**不得視為抓取失敗**，應標記為 pending_disclosure
 - **不得產生假持股或空白有效資料**，n=null 時前端顯示「—」而非錯誤的 0
+- available 與 available_partial 必須嚴格區分：僅有 TOP10 資料的 ETF 不得宣稱為「完整持股資料」
 - 舊資料保護：未驗證的第三方資料不得覆蓋較新的有效官方資料
-
----
 
 ### 5.4.1 Holdings 狀態儲存位置評估
 
 必須能表達「沒有 holdings 條目的 ETF」狀態（如新上市 ETF 尚未揭露持股），不新增重複資料檔，不修改正式程式。
 
-| 候選檔案 | 優點 | 缺點 | 結論 |
+| 儲存位置 | 優點 | 缺點 | 結論 |
 |---------|------|------|------|
-| **data/etf-meta.json** | 已有 375 檔 ETF 完整清單，每個 ETF 已有 sym、name、listing_date 等欄位，可擴充 status 欄位 | 需在每個 etf 條目中新增 holdings_status 欄位，不改變既有結構 | **建議採用** — 自然的 ETF 主資料載體，可直接關聯 sym |
-| **data/tw-etf-data-status.json** | 已有 schema_version、doc_type、market、currency、sources、orphan_sources、funds 結構，適合狀態追蹤 | 結構較為通用，需確認 funds 欄位是否能對應每個 ETF sym 的持股狀態 | 備選 — 需確認與 existing funds 結構相容 |
-| 新增獨立檔案 | 結構清晰，不影響現有檔案 | 違反「不新增重複資料檔」原則 | **不採用** |
+| **data/etf-meta.json** | 已有 375 檔 ETF 完整清單，每個 ETF 已有 sym、name、listing_date 等欄位，可擴充 holdings_status 欄位 | 需在每個 etf 條目中新增 holdings_status 欄位，不改變既有結構 | **建議採用** — 自然的 ETF 主資料載體，可直接關聯 sym |
+| **data/etf-hholdings.json** | 已有持股資料結構 | 僅保存實際持股資料，**不應**儲存狀態，因為沒有 holdings 條目的 ETF 無法在此表達狀態 | 不採用為主要狀態儲存 |
+| 新增獨立狀態檔案 | 結構清晰，不影響現有檔案 | 違反「不新增重複資料檔」原則 | **不採用** |
 
-**建議**：沿用 `data/etf-meta.json`，在每個 ETF 條目中新增 `holdings_status` 欄位（available / pending_disclosure / source_failed / stale / suspended_not_applicable），並保留 `holdings_asof` 記錄最後抓取日期。這樣可以：
+**建議**：沿用 `data/etf-meta.json`，在每個 ETF 條目中新增 `holdings_status` 欄位（available / available_partial / pending_disclosure / source_failed / stale / suspended_not_applicable），並保留 `holdings_asof` 記錄最後抓取日期。`data/etf-hholdings.json` 僅保存實際持股資料，不建立空白 holdings 假資料。這樣可以：
 1. 表達「沒有 holdings 條目的 ETF」狀態（pending_disclosure）
 2. 不新增重複資料檔
 3. 不修改正式程式（僅擴充現有欄位）
 4. 與 stocks.json 的 ETF 記錄透過 sym 對應
-
----
-
 
 ## 6. Builder / Validator / Reader / Writer 盤點
 
@@ -490,7 +494,7 @@ tw-etf job (concurrency: mklab-git-push)
 | # | 目標 | 現況問題 | 涉及檔案 | 預期修改 | 相依工作 | 風險 | QA 驗收條件 | 回復方式 |
 |---|------|---------|---------|---------|---------|------|------------|---------|
 | P2-1 | ETF 母體一致性 | 371 檔三者共有，4 檔缺 Holdings (00423A/00425A/00993B/009830)，1 檔孤兒 00986B | data/stocks.json, data/etf-hholdings.json | 對齊 ETF 清單，標記 pending_disclosure 狀態 | P2-2 | 低 | ETF 清單一致性 | 回滾至現有狀態 |
-| P2-2 | Holdings 狀態分類 | 需區分 available/pending_disclosure/source_failed/stale/suspended_not_applicable | data/etf-hholdings.json | 在 holdings 條目中標記狀態欄位 | P2-1 | 低 | 狀態分類正確反映每檔 ETF 持股情況 | 回滾至現有狀態 |
+| P2-2 | Holdings 狀態分類 | 需區分 available / available_partial / pending_disclosure / source_failed / stale / suspended_not_applicable | data/etf-meta.json (holdings_status 欄位) | 在每個 etf 條目中新增 holdings_status，etf-hholdings.json 僅保存實際持股資料 | P2-1 | 低 | 狀態分類正確反映每檔 ETF 持股情況 | 回滾至現有狀態 |
 | P2-3 | 費率規則修復 | 00982T fee_verified=true 但 total_fee=null | skills/data/etf_fee_rules.py, data/etf-fees.csv | 修復 _calculate_rule_fee() fixed 方法 AUM=null 問題 | 無 | 中 (費率錯誤) | fee_verified=true 必須有非 null total_fee | 回滾費率規則 |
 
 ### 11.4 P3：高風險、相容切換及舊機制退場
@@ -520,7 +524,7 @@ tw-etf job (concurrency: mklab-git-push)
 2. **P1-2**：Holdings 新鮮度 (執行持股更新，優先處理 stale ETF)
 3. **P1-3**：實際來源失敗及補跑驗證 (確認 partial 推送機制正常)
 4. **P2-1**：ETF 母體一致性 (標記 pending_disclosure 狀態)
-5. **P2-2**：Holdings 狀態分類 (available/pending_disclosure/source_failed/stale/suspended_not_applicable)
+5. **P2-2**：Holdings 狀態分類 (available / available_partial / pending_disclosure / source_failed / stale / suspended_not_applicable)
 6. **P2-3**：修復費率規則 (00982T 等)
 7. **P3-1**：與 PR #83 協調 TW 歷史月檔及 US ETF 隔離
 8. **P3-2**：評估 stocks.json 進階瘦身 (僅在 P1-P2 完成後)
@@ -572,7 +576,7 @@ tw-etf job (concurrency: mklab-git-push)
 - **4 檔缺少 Holdings**：00423A, 00425A, 00993B, 009830 (新上市 ETF，尚未抓取持股)
 - **1 檔 Holdings 孤兒資料**：00986B (n=None, src=CMONEY, items=10；不在 etf-meta/stocks.json，可能為舊資料或已下市 ETF，**不可直接刪除**)
 
-**費率覆蓋率**：370/375 = 98.67%，缺 6 檔新上市 ETF (00421A/00422A/00423A/00425A/009830/00993B)，尚未抓取費率；所有 6 檔均為新上市 ETF，費率資料仍在蒐集中。
+**費率覆蓋率**：369/375 = 98.40%，缺 6 檔新上市 ETF (00421A/00422A/00423A/00425A/009830/00993B)，尚未抓取費率；所有 6 檔均為新上市 ETF，費率資料仍在蒐集中。etf-fees.csv 共 370 列，其中 00986B 不屬於 ETF 母體，有效覆蓋 369 檔。
 
 ### 15.4 Holdings 條目數量及有效鍵定義 (2026-12-19)
 
@@ -654,7 +658,7 @@ tw-etf job (concurrency: mklab-git-push)
 
 **P2 (中風險、架構及資料管理改善)**：
 1. P2-1: ETF 母體一致性 (371 共用 + 4 缺 Holdings + 1 孤兒) - 依賴：無
-2. P2-2: Holdings 狀態分類 (available/pending_disclosure/source_failed/stale/suspended_not_applicable) - 依賴：P2-1
+2. P2-2: Holdings 狀態分類 (available / available_partial / pending_disclosure / source_failed / stale / suspended_not_applicable) - 依賴：P2-1
 3. P2-3: 修復費率規則 (00982T 等) - 依賴：無
 
 **P3 (高風險、相容切換及舊機制退場)**：
@@ -682,10 +686,10 @@ tw-etf job (concurrency: mklab-git-push)
 
 ## 結論
 
-經過完整環境盤點與第三輪修正，確認：
+經過完整環境盤點與第四輪修正，確認：
 
 1. **PR #82 仍為開啟 Draft 狀態**，僅包含 TODO 文件，未在 main 上實作任何程式碼。
-2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 375/375，holdings 372 條目 (371 共用 + 4 新上市缺 holdings)，fees 370/375 (98.67%)，nav 369/375，官方網址 107 verified/11 partial。
+2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 375/375，holdings 372 條目 (371 共用 + 4 新上市缺 holdings)，fees 369/375 (98.40%)，nav 369/375，官方網址 107 verified/11 partial。
 3. **ETF 資料架構清晰**，stocks.json 與 etf-hholdings.json 已分離 (PR #201 已移除重複欄位)。
 4. **JPMorgan 風險已解消**：partial 狀態可正常推送，只有全部來源失敗才會阻止推送，無需修改 workflow。
 5. **主要風險**在於持股來源 403 (施羅德/貝萊德/兆豐) 和 Holdings 新鮮度 (73 筆超過 90 天)。
