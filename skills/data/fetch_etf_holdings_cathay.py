@@ -163,7 +163,73 @@ def parse_excel(df):
     return items, asof, {"nav": nav}
 
 
+def probe_detail_api():
+    """唯讀探測國泰產品頁使用的明細 API；只輸出結構摘要，不寫入任何資料檔。"""
+    endpoint = "GetETFDetailStockList"
+    fund_code = "CR"  # 國泰 00881；目前只作為端點可達性／回應結構探針
+    today = dt.date.today()
+    for back in range(8):
+        search_date = (today - dt.timedelta(days=back)).isoformat()
+        try:
+            response = requests.get(
+                f"{BASE}/{endpoint}",
+                params={"FundCode": fund_code, "SearchDate": search_date},
+                headers=UA,
+                timeout=20,
+            )
+        except requests.RequestException as exc:
+            print(f"[cathay-probe] request failed SearchDate={search_date}: {exc}", file=sys.stderr)
+            return 1
+        print(f"[cathay-probe] HTTP {response.status_code} SearchDate={search_date}")
+        if response.status_code != 200:
+            if response.status_code in (403, 429) or response.status_code >= 500:
+                print("[cathay-probe] endpoint refused/unavailable; stop without retry amplification", file=sys.stderr)
+                return 1
+            continue
+        try:
+            payload = response.json()
+        except ValueError:
+            print("[cathay-probe] HTTP 200 but response is not JSON", file=sys.stderr)
+            continue
+
+        print(f"[cathay-probe] top-level type={type(payload).__name__}")
+        if isinstance(payload, dict):
+            print(f"[cathay-probe] top-level keys={sorted(map(str, payload.keys()))}")
+
+        arrays = []
+        def walk(value, path="$"):
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    walk(child, f"{path}.{key}")
+            elif isinstance(value, list):
+                if value and all(isinstance(item, dict) for item in value):
+                    arrays.append((path, value))
+                for index, child in enumerate(value[:3]):
+                    if isinstance(child, (dict, list)):
+                        walk(child, f"{path}[{index}]")
+
+        walk(payload)
+        for path, rows in arrays[:10]:
+            print(f"[cathay-probe] candidate_rows path={path} count={len(rows)}")
+            print(f"[cathay-probe] row_keys={sorted(map(str, rows[0].keys()))}")
+            date_fields = {}
+            for key, value in rows[0].items():
+                if any(token in str(key).lower() for token in ("date", "asof", "trade")):
+                    date_fields[str(key)] = str(value)[:80]
+            if date_fields:
+                print(f"[cathay-probe] sample_date_fields={date_fields}")
+        if arrays:
+            print("[cathay-probe] JSON payload with non-empty object array received; no files modified")
+            return 0
+        print("[cathay-probe] JSON received but no non-empty object array found; try earlier SearchDate")
+        time.sleep(DELAY)
+    print("[cathay-probe] no usable holdings-like array found in the last 8 calendar dates", file=sys.stderr)
+    return 1
+
+
 def main():
+    if "--probe-detail-api" in sys.argv:
+        return probe_detail_api()
     dry = "--dry-run" in sys.argv
     with open(HOLDINGS_PATH, encoding="utf-8") as f:
         doc = json.load(f)
