@@ -8817,9 +8817,46 @@
       "source_url": "https://www.amundi.com.tw/retail",
       "official_url": "https://www.amundi.com.tw/retail",
       "official_url_type": "issuer_site",
-      "management_fee": null,
+      "management_fee": 0.18,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": 0.28,
+      "fee_type": "fixed",
+      "management_fee_method": "fixed",
+      "custody_fee_method": "aum_threshold",
+      "fee_tiers": {
+        "management_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": null,
+            "rate_pct": 0.18
+          }
+        ],
+        "custody_fee": [
+          {
+            "min_aum_100m": 0,
+            "max_aum_100m": 200,
+            "rate_pct": 0.1
+          },
+          {
+            "min_aum_100m": 200,
+            "max_aum_100m": 500,
+            "rate_pct": 0.08
+          },
+          {
+            "min_aum_100m": 500,
+            "max_aum_100m": null,
+            "rate_pct": 0.06
+          }
+        ]
+      },
+      "fee_calculation_basis_aum_100m": 8.42,
+      "fee_asof": "2026-12-19",
+      "fee_source": "東方匯理投信官方 00993B 公開說明書（115年9月14日）：經理費 0.18%、保管費 0.10%（<200億元）/ 0.08%（200-500億元）/ 0.06%（>500億元）",
+      "fee_source_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
+      "fee_verified": true,
+      "fee_verified_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
+      "fee_verified_at": "2026-12-19",
+      "fee_verified_source": "東方匯理證券投資信託股份有限公司"
     },
     {
       "sym": "00998A",
