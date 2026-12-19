@@ -252,15 +252,15 @@ def probe_detail_api():
 
         html = page.text or ""
         visible = re.sub(r"<[^>]+>", " ", html)
-        visible = re.sub(r"\\s+", " ", visible)
+        visible = re.sub(r"\s+", " ", visible)
         import html as html_lib
         visible = html_lib.unescape(visible)
         title_match = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
-        title = re.sub(r"\\s+", " ", html_lib.unescape(title_match.group(1))).strip()[:160] if title_match else ""
-        dates = sorted(set(re.findall(r"20\\d{2}[/-]\\d{1,2}[/-]\\d{1,2}", visible)))
+        title = re.sub(r"\s+", " ", html_lib.unescape(title_match.group(1))).strip()[:160] if title_match else ""
+        dates = sorted(set(re.findall(r"20\d{2}[/-]\d{1,2}[/-]\d{1,2}", visible)))
         has_portfolio = any(token in visible for token in ("投資標的", "投資組合", "資料日期"))
         # 僅計數可能的台股代碼，不輸出整份 HTML 或持股資料。
-        stock_codes = set(re.findall(r"(?<!\\d)(?:00\\d{3}|[1-9]\\d{3})(?!\\d)", visible))
+        stock_codes = set(re.findall(r"(?<!\d)(?:00\d{3}|[1-9]\d{3})(?!\d)", visible))
         print(
             f"[cathay-probe] official-page ETF={symbol} HTTP={page.status_code} "
             f"bytes={len(page.content)} final_url={page.url}"
