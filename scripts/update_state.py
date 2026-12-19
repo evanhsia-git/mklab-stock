@@ -535,7 +535,21 @@ def cmd_holdings_run(args):
         ran.append(name)
         if not ok:
             failures.append(name)
-    all_ok = not failures and ran
+    # Final status must include sources that were already successful this period,
+    # not only sources executed in this invocation. Otherwise a single failed retry
+    # (e.g. Cathay HTTP 403) is misclassified as "all failed" when the other sources
+    # were correctly skipped, causing the whole workflow to stop before QA/push.
+    successful_sources = [
+        name for name, _script in HOLDINGS_SOURCES
+        if isinstance(sources.get(name), dict)
+        and sources[name].get("period") == period
+        and sources[name].get("status") == "succeeded"
+    ]
+    failed_sources = [
+        name for name, _script in HOLDINGS_SOURCES
+        if name not in successful_sources
+    ]
+    all_ok = not failed_sources
     if getattr(args, "defer_final_status", False):
         # Per-source evidence is saved now, but task-level success is deferred
         # until the enclosing job has passed QA Gate.
@@ -543,24 +557,22 @@ def cmd_holdings_run(args):
         rec.pop("last_success", None)
     else:
         rec["status"] = "succeeded" if all_ok else (
-            "failed" if len(failures) == len(ran) and ran and not partial_success else "partial"
+            "partial" if successful_sources or partial_success else "failed"
         )
         if all_ok:
             rec["last_success"] = _now().isoformat(timespec="seconds")
-    rec["failed_sources"] = failures
+    rec["failed_sources"] = failed_sources
     rec["last_attempt"] = _now().isoformat(timespec="seconds")
     if not dry:
         _save_state(doc)  # dry-run 不得產生任何持久副作用（連 runner 本地狀態都不留）
     print(f"[holdings] 週期 {period}: 執行 {len(ran)} 來源，失敗 {failures or '無'} → status={rec['status']}")
     if dry:
         return 0
-    # 全部來源都失敗才讓 job 紅（觸發 retry）；部分失敗＝partial，交由 21:00 補跑班補齊
-    # 只有「整個期間沒有任何成功來源」才讓 job 紅（觸發 retry）。
-    # 本期其他來源已成功、本次只跑了失敗的那一個，屬部分成功，交由 21:00 補跑班補齊。
-    period_has_success = any(
-        isinstance(s, dict) and s.get("period") == period and s.get("status") == "succeeded"
-        for s in sources.values())
-    return 1 if (ran and not period_has_success and not partial_success) else 0
+    # Only fail the job when no source has a verified success for this period.
+    # Previously successful sources are included even though they were skipped
+    # in this run; a failed retry of the sole pending source must remain partial.
+    return 1 if (ran and not successful_sources and not partial_success
+                  and len(failures) == len(ran)) else 0
 
 
 
