@@ -474,7 +474,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="ETF metadata 更新")
     parser.add_argument("--status-only", action="store_true",
                         help="只依 etf-holdings.json/fetch-log.json 更新 holdings_status/asof，不抓外部 metadata")
-    args = parser.parse_args(argv)
+    args, _unknown_args = parser.parse_known_args(argv)
     if args.status_only:
         return update_holdings_status_only()
 
