@@ -117,7 +117,7 @@ python scripts/mklab_db_quality.py --mode user --data-dir /path/to/your/json/db 
 | 年度行情 | `data/prices/{tw,us}/*.json` | `data/schema/price.schema.json` | QA Gate `_sec_prices_quality`：年度 JSON 全量讀取、Schema 與 OHLC 全量掃描 | 全量驗證；實際結果以 CI 報告為準（本次盤點最大檔 17.36MB） |
 | 個股 K 線 | `data/kline/*.json`、`data/us/kline/*.json` | 不直接套用 `price.schema.json`（資料形狀不同） | QA Gate 目前檢查 TW K 線與年度 prices 最新交易日一致；未對 TW/US 每個個股 K 線檔執行全量 Schema 驗證 | 部分交叉檢查；不得標示完整 Schema PASS |
 | manifest | `data/manifest.json` | `data/schema/manifest.schema.json` | `append_prices.py check_manifest` | provisional |
-| ETF metadata | `data/etf-meta.json` | **無專屬 Schema**（NO_SCHEMA） | 無 | **SKIPPED**——`etf.schema.json` 為 holdings 快照設計、與任何現有資料集均未對齊（Phase 3 另案） |
+| ETF metadata | `data/etf-meta.json` | `data/schema/etf-meta.schema.json` | `mklab_db_quality.check_schemas`＋QA Gate | **已接入 Schema 驗證**；Holdings 狀態與基準日為必填，實際 PASS 以 CI 結果為準 |
 | ETF 費率 | `data/tw-etf-fees.json` | **無專屬 Schema**（NO_SCHEMA） | 無（費率把關由 `tests/test_etf_meta_2026_11_15.py（PR-4 併入）` 承擔） | **SKIPPED**——原誤配 tw-etf-b.schema 已移除 |
 | 美股資料 | `data/us/*.json` | 無 Schema | 無 | 無契約（低優先待辦） |
 

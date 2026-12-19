@@ -48,7 +48,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00401A",
@@ -92,11 +94,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 43.0,
+      "fee_calculation_basis_aum_100m": 43,
       "fee_asof": "2026-12-19",
       "fee_source": "摩根投信官方 00401A 基金資料表（2026-03-31）",
       "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/literature/fact-sheet/tw00000401a1.pdf",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00402A",
@@ -114,7 +118,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-14",
+      "holdings_status": "available"
     },
     {
       "sym": "00403A",
@@ -136,7 +142,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00404A",
@@ -154,7 +162,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00405A",
@@ -172,7 +182,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00406A",
@@ -193,7 +205,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-20",
+      "holdings_status": "available"
     },
     {
       "sym": "00407A",
@@ -211,7 +225,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00408A",
@@ -229,7 +245,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available"
     },
     {
       "sym": "00409A",
@@ -247,7 +265,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00410A",
@@ -265,7 +285,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00412A",
@@ -283,7 +305,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-14",
+      "holdings_status": "available"
     },
     {
       "sym": "00413A",
@@ -301,7 +325,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00415A",
@@ -319,7 +345,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00416A",
@@ -337,7 +365,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00418A",
@@ -355,7 +385,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available"
     },
     {
       "sym": "00419A",
@@ -393,14 +425,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 2.0,
+      "fee_calculation_basis_aum_100m": 2,
       "fee_asof": "2026-12-19",
       "fee_source": "施羅德投信官方 00419A 商品頁（2026-10）：經理費 0.80%、保管費 0.04%",
       "fee_source_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
       "fee_verified": true,
       "fee_verified_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "施羅德證券投資信託股份有限公司"
+      "fee_verified_source": "施羅德證券投資信託股份有限公司",
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00420A",
@@ -438,14 +472,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 5.0,
+      "fee_calculation_basis_aum_100m": 5,
       "fee_asof": "2026-12-19",
       "fee_source": "野村投信官方 00420A 商品頁：經理費 0.99%、保管費 0.15%",
       "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
       "fee_verified": true,
       "fee_verified_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "野村證券投資信託股份有限公司"
+      "fee_verified_source": "野村證券投資信託股份有限公司",
+      "holdings_asof": "2026-12-14",
+      "holdings_status": "available"
     },
     {
       "sym": "00421A",
@@ -483,11 +519,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3.0,
+      "fee_calculation_basis_aum_100m": 3,
       "fee_asof": "2026-12-19",
       "fee_source": "摩根投信官方 DM 第 4 頁產品小檔案表：經理費 0.6%/保管費 0.12%（單一費率，無級距）。PDF 文字層 CID 字型缺字（數字呈 �），300dpi 渲染＋Tesseract OCR 複核與視覺判讀一致",
       "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00422A",
@@ -525,11 +563,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3.0,
+      "fee_calculation_basis_aum_100m": 3,
       "fee_asof": "2026-12-19",
       "fee_source": "摩根投信官方 DM 第 4 頁產品小檔案表：經理費 0.6%/保管費 0.12%（單一費率，無級距）。PDF 文字層 CID 字型缺字（數字呈 �），300dpi 渲染＋Tesseract OCR 複核與視覺判讀一致",
       "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "0050",
@@ -593,11 +633,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 24406.0,
+      "fee_calculation_basis_aum_100m": 24406,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 ETF 商品頁；費率級距經官方資料核對",
       "fee_source_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "0051",
@@ -619,7 +661,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "0052",
@@ -641,7 +685,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "0053",
@@ -663,7 +709,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "0055",
@@ -685,7 +733,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "0056",
@@ -739,11 +789,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 7135.0,
+      "fee_calculation_basis_aum_100m": 7135,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 0056 月報（2025-10-31）；管理費級距、保管費與保管銀行",
       "fee_source_url": "https://www.yuantafunds.com/fund/download/1084%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "0057",
@@ -765,7 +817,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "0061",
@@ -787,7 +841,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "006203",
@@ -809,7 +865,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "006204",
@@ -853,11 +911,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3.0,
+      "fee_calculation_basis_aum_100m": 3,
       "fee_asof": "2026-12-19",
       "fee_source": "永豐投信官方 2026 年 10 月 ETF 系列基金月報",
       "fee_source_url": "https://sitc.sinopac.com/upload/sinopac/sitcReport/upload/file/E/37.pdf",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2026-12-04",
+      "holdings_status": "available"
     },
     {
       "sym": "006205",
@@ -879,7 +939,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "006206",
@@ -901,7 +963,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "006207",
@@ -923,7 +987,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "006208",
@@ -947,7 +1013,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00625K",
@@ -965,7 +1033,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00631L",
@@ -987,7 +1057,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00632R",
@@ -1009,7 +1081,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00633L",
@@ -1031,7 +1105,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00634R",
@@ -1053,7 +1129,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00635U",
@@ -1069,7 +1147,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00635U",
       "official_url_type": "exchange_product",
-      "management_fee": 1.0,
+      "management_fee": 1,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -1080,7 +1158,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1.0
+            "rate_pct": 1
           }
         ],
         "custody_fee": [
@@ -1091,14 +1169,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 129.0,
+      "fee_calculation_basis_aum_100m": 129,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00635U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
       "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00636",
@@ -1120,7 +1200,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00636K",
@@ -1138,7 +1220,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00637L",
@@ -1160,7 +1244,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00638R",
@@ -1182,7 +1268,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00639",
@@ -1204,7 +1292,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00640L",
@@ -1226,7 +1316,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00641R",
@@ -1248,7 +1340,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00642U",
@@ -1264,7 +1358,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00642U",
       "official_url_type": "exchange_product",
-      "management_fee": 1.0,
+      "management_fee": 1,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -1275,7 +1369,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1.0
+            "rate_pct": 1
           }
         ],
         "custody_fee": [
@@ -1286,14 +1380,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 13.0,
+      "fee_calculation_basis_aum_100m": 13,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00642U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
       "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00643",
@@ -1315,7 +1411,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00643K",
@@ -1333,7 +1431,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00645",
@@ -1355,7 +1455,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00646",
@@ -1377,7 +1479,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00647L",
@@ -1399,7 +1503,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00648R",
@@ -1421,7 +1527,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00650L",
@@ -1443,7 +1551,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00651R",
@@ -1465,7 +1575,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00652",
@@ -1487,7 +1599,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available"
     },
     {
       "sym": "00653L",
@@ -1509,7 +1623,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00654R",
@@ -1531,7 +1647,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00655L",
@@ -1553,7 +1671,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00656R",
@@ -1575,7 +1695,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00657",
@@ -1597,7 +1719,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00657K",
@@ -1615,7 +1739,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00660",
@@ -1637,7 +1763,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00661",
@@ -1659,7 +1787,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00662",
@@ -1681,7 +1811,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00663L",
@@ -1703,7 +1835,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00664R",
@@ -1725,7 +1859,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00665L",
@@ -1747,7 +1883,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00666R",
@@ -1769,7 +1907,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00668",
@@ -1791,7 +1931,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00668K",
@@ -1809,7 +1951,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00669R",
@@ -1831,7 +1975,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00670L",
@@ -1853,7 +1999,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00671R",
@@ -1875,7 +2023,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00673R",
@@ -1893,7 +2043,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00674R",
@@ -1911,7 +2063,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00675L",
@@ -1933,7 +2087,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00676R",
@@ -1955,7 +2111,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00678",
@@ -1977,7 +2135,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00680L",
@@ -1999,7 +2159,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00681R",
@@ -2021,7 +2183,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00682U",
@@ -2059,14 +2223,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 2.0,
+      "fee_calculation_basis_aum_100m": 2,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00682U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 0.50%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
       "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00683L",
@@ -2084,7 +2250,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00684R",
@@ -2102,7 +2270,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00685L",
@@ -2124,7 +2294,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00686R",
@@ -2146,7 +2318,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00688L",
@@ -2168,7 +2342,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00689R",
@@ -2190,7 +2366,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00690",
@@ -2212,7 +2390,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00692",
@@ -2234,7 +2414,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00693U",
@@ -2250,7 +2432,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.jkoam.com/etf/etf-info/34",
       "official_url_type": "issuer_product",
-      "management_fee": 1.0,
+      "management_fee": 1,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -2261,7 +2443,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1.0
+            "rate_pct": 1
           }
         ],
         "custody_fee": [
@@ -2272,14 +2454,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 9.0,
+      "fee_calculation_basis_aum_100m": 9,
       "fee_asof": "2026-12-19",
       "fee_source": "街口投信官方 00693U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
       "fee_source_url": "https://www.jkoam.com/etf/etf-info/34",
       "fee_verified": true,
       "fee_verified_url": "https://www.jkoam.com/etf/etf-info/34",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00700",
@@ -2301,7 +2485,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00701",
@@ -2323,7 +2509,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00702",
@@ -2345,7 +2533,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00703",
@@ -2367,7 +2557,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00706L",
@@ -2385,7 +2577,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00707R",
@@ -2403,7 +2597,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00708L",
@@ -2421,7 +2617,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00709",
@@ -2443,7 +2641,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00710B",
@@ -2465,7 +2665,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00711B",
@@ -2487,7 +2689,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00712",
@@ -2510,7 +2714,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00713",
@@ -2564,11 +2770,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 1003.0,
+      "fee_calculation_basis_aum_100m": 1003,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00713 月報（2026-04-30）；管理費級距、保管費與保管銀行",
       "fee_source_url": "https://www.yuantafunds.com/fund/download/1164%E5%85%83%E5%A4%A7%E5%8F%B0%E7%81%A3%E9%AB%98%E8%82%A1%E6%81%AF%E4%BD%8E%E6%B3%A2%E5%8B%95ETF%E8%AD%89%E5%88%B8%E6%8A%95%E8%B3%87%E4%BF%A1%E8%A8%97%E5%9F%BA%E9%87%91%E6%9C%88%E5%A0%B1.pdf#page=1",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00714",
@@ -2590,7 +2798,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00715L",
@@ -2608,7 +2818,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00717",
@@ -2630,7 +2842,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00728",
@@ -2652,7 +2866,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00730",
@@ -2674,7 +2890,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00731",
@@ -2696,7 +2914,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00733",
@@ -2718,7 +2938,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00735",
@@ -2740,7 +2962,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00736",
@@ -2762,7 +2986,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00737",
@@ -2784,7 +3010,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00738U",
@@ -2800,7 +3028,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00738U",
       "official_url_type": "exchange_product",
-      "management_fee": 1.0,
+      "management_fee": 1,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -2811,7 +3039,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1.0
+            "rate_pct": 1
           }
         ],
         "custody_fee": [
@@ -2822,14 +3050,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 87.0,
+      "fee_calculation_basis_aum_100m": 87,
       "fee_asof": "2026-12-19",
       "fee_source": "元大投信官方 00738U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
       "fee_verified_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
+      "holdings_asof": "2026-11-05",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00739",
@@ -2851,7 +3081,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00752",
@@ -2873,7 +3105,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00753L",
@@ -2895,7 +3129,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00757",
@@ -2918,7 +3154,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00762",
@@ -2940,7 +3178,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00763U",
@@ -2956,7 +3196,7 @@
       "ytd_return_pct": null,
       "official_url": "https://www.jkoam.com/etf/etf-info/51",
       "official_url_type": "issuer_product",
-      "management_fee": 1.0,
+      "management_fee": 1,
       "custody_fee": 0.15,
       "total_fee": 1.15,
       "fee_type": "fixed",
@@ -2967,7 +3207,7 @@
           {
             "min_aum_100m": 0,
             "max_aum_100m": null,
-            "rate_pct": 1.0
+            "rate_pct": 1
           }
         ],
         "custody_fee": [
@@ -2978,14 +3218,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 11.0,
+      "fee_calculation_basis_aum_100m": 11,
       "fee_asof": "2026-12-19",
       "fee_source": "街口投信官方 00763U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
       "fee_source_url": "https://www.jkoam.com/etf/etf-info/51",
       "fee_verified": true,
       "fee_verified_url": "https://www.jkoam.com/etf/etf-info/51",
       "fee_verified_at": "2026-12-05",
-      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）"
+      "fee_verified_source": "發行投信官方（基金公開說明書 115年9月版；街口含官網產品頁）",
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00770",
@@ -3007,7 +3249,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00771",
@@ -3029,7 +3273,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00775B",
@@ -3051,7 +3297,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00783",
@@ -3073,7 +3321,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00830",
@@ -3095,7 +3345,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00850",
@@ -3119,7 +3371,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00851",
@@ -3141,7 +3395,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00852L",
@@ -3163,7 +3419,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00861",
@@ -3185,7 +3443,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00865B",
@@ -3207,7 +3467,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00875",
@@ -3229,7 +3491,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00876",
@@ -3251,7 +3515,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00878",
@@ -3300,11 +3566,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 5726.0,
+      "fee_calculation_basis_aum_100m": 5726,
       "fee_asof": "2026-12-19",
       "fee_source": "國泰投信官方 00878 ETF 商品頁（費率級距、保管費、保管銀行）",
       "fee_source_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00881",
@@ -3326,7 +3594,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00882",
@@ -3348,7 +3618,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00885",
@@ -3370,7 +3642,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00891",
@@ -3392,7 +3666,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00892",
@@ -3414,7 +3690,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00893",
@@ -3436,7 +3714,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00894",
@@ -3458,7 +3738,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00895",
@@ -3480,7 +3762,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00896",
@@ -3502,7 +3786,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00897",
@@ -3524,7 +3810,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00898",
@@ -3546,7 +3834,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00899",
@@ -3568,7 +3858,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00900",
@@ -3590,7 +3882,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00901",
@@ -3612,7 +3906,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00902",
@@ -3634,7 +3930,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00903",
@@ -3656,7 +3954,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00904",
@@ -3678,7 +3978,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00905",
@@ -3700,7 +4002,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-10-31",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00907",
@@ -3722,7 +4026,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00908",
@@ -3744,7 +4050,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00909",
@@ -3766,7 +4074,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00910",
@@ -3788,7 +4098,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00911",
@@ -3810,7 +4122,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00912",
@@ -3832,7 +4146,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00913",
@@ -3854,7 +4170,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00915",
@@ -3876,7 +4194,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00916",
@@ -3898,7 +4218,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-02",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00917",
@@ -3920,7 +4242,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00918",
@@ -3942,7 +4266,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00919",
@@ -3986,11 +4312,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 5556.0,
+      "fee_calculation_basis_aum_100m": 5556,
       "fee_asof": "2026-12-19",
       "fee_source": "群益投信官方 00919 基本資料及簡式公開說明書",
       "fee_source_url": "https://www.capitalfund.com.tw/ECStorge/fund/ec/event/00919Prospectus/SimpleProspectus.pdf#page=2",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00920",
@@ -4012,7 +4340,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00921",
@@ -4034,7 +4364,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00922",
@@ -4056,7 +4388,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00923",
@@ -4078,7 +4412,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00924",
@@ -4100,7 +4436,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00926",
@@ -4122,7 +4460,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00927",
@@ -4144,7 +4484,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00929",
@@ -4166,7 +4508,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00930",
@@ -4188,7 +4532,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00932",
@@ -4210,7 +4556,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00934",
@@ -4232,7 +4580,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00935",
@@ -4254,7 +4604,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00936",
@@ -4276,7 +4628,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00938",
@@ -4298,7 +4652,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00939",
@@ -4320,7 +4676,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00940",
@@ -4342,7 +4700,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00941",
@@ -4364,7 +4724,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00943",
@@ -4386,7 +4748,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00944",
@@ -4408,7 +4772,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00945B",
@@ -4430,7 +4796,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00946",
@@ -4452,7 +4820,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00947",
@@ -4474,7 +4844,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00949",
@@ -4496,7 +4868,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00951",
@@ -4518,7 +4892,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00952",
@@ -4540,7 +4916,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00953B",
@@ -4563,7 +4941,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00954",
@@ -4585,7 +4965,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00956",
@@ -4607,7 +4989,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00960",
@@ -4629,7 +5013,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00961",
@@ -4651,7 +5037,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-10-31",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00962",
@@ -4673,7 +5061,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00963",
@@ -4695,7 +5085,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00964",
@@ -4717,7 +5109,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00965",
@@ -4739,7 +5133,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00971",
@@ -4761,7 +5157,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00972",
@@ -4783,7 +5181,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009800",
@@ -4805,7 +5205,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009801",
@@ -4827,7 +5229,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009802",
@@ -4849,7 +5253,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "009803",
@@ -4871,7 +5277,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009804",
@@ -4893,7 +5301,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009805",
@@ -4915,7 +5325,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009808",
@@ -4973,11 +5385,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 10.0,
+      "fee_calculation_basis_aum_100m": 10,
       "fee_asof": "2026-12-19",
       "fee_source": "臺灣證券交易所 ETF e添富 009808 商品資料（發行投信提供、證交所審閱）",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2025-05-06",
+      "holdings_status": "stale"
     },
     {
       "sym": "009809",
@@ -4999,7 +5413,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00980A",
@@ -5021,7 +5437,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "009810",
@@ -5043,7 +5461,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009811",
@@ -5065,7 +5485,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009812",
@@ -5087,7 +5509,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009813",
@@ -5109,7 +5533,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009816",
@@ -5131,7 +5557,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009817",
@@ -5153,7 +5581,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-03",
+      "holdings_status": "source_failed"
     },
     {
       "sym": "009818",
@@ -5195,11 +5625,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 8.0,
+      "fee_calculation_basis_aum_100m": 8,
       "fee_asof": "2026-12-19",
       "fee_source": "臺灣證券交易所 ETF e添富 009818 商品資料（發行投信提供、證交所審閱）",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": "2026-03-11",
+      "holdings_status": "stale"
     },
     {
       "sym": "009819",
@@ -5221,7 +5653,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00981A",
@@ -5243,7 +5677,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00981T",
@@ -5265,7 +5701,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009820",
@@ -5287,7 +5725,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009821",
@@ -5305,7 +5745,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009824",
@@ -5323,7 +5765,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009826",
@@ -5341,7 +5785,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009827",
@@ -5359,7 +5805,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009828",
@@ -5377,7 +5825,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009829",
@@ -5395,7 +5845,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00982A",
@@ -5419,7 +5871,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00982D",
@@ -5441,7 +5895,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00982T",
@@ -5478,11 +5934,13 @@
         ],
         "custody_fee": []
       },
-      "fee_calculation_basis_aum_100m": 2.0,
+      "fee_calculation_basis_aum_100m": 2,
       "fee_asof": "2026-12-19",
       "fee_source": "臺灣證券交易所 ETF e添富 00982T 新上市 ETF 公告（發行投信提供、證交所審閱）：管理費 0.8% 已由公告確認；保管費未見於公告（custody_fee_method=unknown）——2026-12-05 依『無官方證據維持 false』原則整體降級，待兆豐官網（家用 IP）補保管費",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
-      "fee_verified": false
+      "fee_verified": false,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "009830",
@@ -5525,11 +5983,13 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3.0,
+      "fee_calculation_basis_aum_100m": 3,
       "fee_asof": "2026-12-19",
       "fee_source": "中信投信官方 009830 ETF 商品頁：經理費(年) 0.65%；保管費(年) 新臺幣 100 億元(含)以下時：0.15%、逾新臺幣 100 億元(不含)時：0.12%（總規模門檻）",
       "fee_source_url": "https://www.ctbcinvestments.com.tw/Etf/00724888/Info",
-      "fee_verified": true
+      "fee_verified": true,
+      "holdings_asof": null,
+      "holdings_status": "pending_disclosure"
     },
     {
       "sym": "009831",
@@ -5547,7 +6007,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009832",
@@ -5565,7 +6027,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "009833",
@@ -5603,14 +6067,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 2.0,
+      "fee_calculation_basis_aum_100m": 2,
       "fee_asof": "2026-12-19",
       "fee_source": "野村投信官方 009833 簡式公開說明書：經理費 0.60%、保管費 0.15%",
       "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
       "fee_verified": true,
       "fee_verified_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "野村證券投資信託股份有限公司"
+      "fee_verified_source": "野村證券投資信託股份有限公司",
+      "holdings_asof": "2026-12-09",
+      "holdings_status": "available"
     },
     {
       "sym": "009834",
@@ -5658,14 +6124,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 6.0,
+      "fee_calculation_basis_aum_100m": 6,
       "fee_asof": "2026-12-19",
       "fee_source": "貝萊德官方 009834 簡式公開說明書：經理費、保管費採總規模門檻；另列指數授權費 0.04%，不計入管理費＋保管費",
       "fee_source_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
       "fee_verified": true,
       "fee_verified_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "貝萊德證券投資信託股份有限公司"
+      "fee_verified_source": "貝萊德證券投資信託股份有限公司",
+      "holdings_asof": "2026-12-10",
+      "holdings_status": "available"
     },
     {
       "sym": "009835",
@@ -5713,14 +6181,16 @@
           }
         ]
       },
-      "fee_calculation_basis_aum_100m": 3.0,
+      "fee_calculation_basis_aum_100m": 3,
       "fee_asof": "2026-12-19",
       "fee_source": "貝萊德官方 009835 商品頁：經理費、保管費依基金淨資產規模門檻計算",
       "fee_source_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
       "fee_verified": true,
       "fee_verified_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
       "fee_verified_at": "2026-12-03",
-      "fee_verified_source": "貝萊德證券投資信託股份有限公司"
+      "fee_verified_source": "貝萊德證券投資信託股份有限公司",
+      "holdings_asof": "2026-12-10",
+      "holdings_status": "available"
     },
     {
       "sym": "00983A",
@@ -5742,7 +6212,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-19",
+      "holdings_status": "available"
     },
     {
       "sym": "00983D",
@@ -5764,7 +6236,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00984A",
@@ -5786,7 +6260,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00984D",
@@ -5808,7 +6284,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00985A",
@@ -5830,7 +6308,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00985B",
@@ -5852,7 +6332,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00986A",
@@ -5874,7 +6356,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-14",
+      "holdings_status": "available"
     },
     {
       "sym": "00987A",
@@ -5896,7 +6380,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00988A",
@@ -5920,7 +6406,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-14",
+      "holdings_status": "available"
     },
     {
       "sym": "00989A",
@@ -5942,7 +6430,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00990A",
@@ -5964,7 +6454,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00991A",
@@ -5986,7 +6478,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available"
     },
     {
       "sym": "00991B",
@@ -6004,7 +6498,9 @@
       "official_url_type": "exchange_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00992A",
@@ -6028,7 +6524,9 @@
       "distribution_frequency_asof": "2026-12-03",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00993A",
@@ -6050,7 +6548,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00994A",
@@ -6072,7 +6572,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00995A",
@@ -6094,7 +6596,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-20",
+      "holdings_status": "available"
     },
     {
       "sym": "00996A",
@@ -6116,7 +6620,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00997A",
@@ -6138,7 +6644,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-14",
+      "holdings_status": "available"
     },
     {
       "sym": "00999A",
@@ -6160,7 +6668,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00411A",
@@ -6179,7 +6689,9 @@
       "official_url_type": "issuer_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-14",
+      "holdings_status": "available"
     },
     {
       "sym": "006201",
@@ -6202,7 +6714,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00679B",
@@ -6225,7 +6739,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00687B",
@@ -6248,7 +6764,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00687C",
@@ -6271,7 +6789,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00694B",
@@ -6294,7 +6814,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00695B",
@@ -6317,7 +6839,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00696B",
@@ -6340,7 +6864,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00697B",
@@ -6363,7 +6889,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00719B",
@@ -6386,7 +6914,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00720B",
@@ -6409,7 +6939,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00722B",
@@ -6432,7 +6964,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00723B",
@@ -6455,7 +6989,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00724B",
@@ -6478,7 +7014,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00725B",
@@ -6501,7 +7039,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00726B",
@@ -6524,7 +7064,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00727B",
@@ -6547,7 +7089,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00734B",
@@ -6570,7 +7114,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00740B",
@@ -6593,7 +7139,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00741B",
@@ -6616,7 +7164,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00746B",
@@ -6639,7 +7189,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00749B",
@@ -6662,7 +7214,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00750B",
@@ -6685,7 +7239,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00751B",
@@ -6708,7 +7264,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00754B",
@@ -6731,7 +7289,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00755B",
@@ -6754,7 +7314,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00756B",
@@ -6777,7 +7339,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00758B",
@@ -6800,7 +7364,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00759B",
@@ -6823,7 +7389,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00760B",
@@ -6846,7 +7414,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00761B",
@@ -6869,7 +7439,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00764B",
@@ -6892,7 +7464,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00768B",
@@ -6915,7 +7489,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00772B",
@@ -6938,7 +7514,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00773B",
@@ -6961,7 +7539,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00777B",
@@ -6984,7 +7564,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00778B",
@@ -7007,7 +7589,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00779B",
@@ -7030,7 +7614,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00780B",
@@ -7053,7 +7639,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00781B",
@@ -7076,7 +7664,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00782B",
@@ -7099,7 +7689,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00785B",
@@ -7122,7 +7714,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00786B",
@@ -7145,7 +7739,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00787B",
@@ -7168,7 +7764,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00788B",
@@ -7191,7 +7789,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00789B",
@@ -7214,7 +7814,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00791B",
@@ -7237,7 +7839,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00792B",
@@ -7260,7 +7864,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00795B",
@@ -7283,7 +7889,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00799B",
@@ -7306,7 +7914,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00834B",
@@ -7329,7 +7939,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00836B",
@@ -7352,7 +7964,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00840B",
@@ -7375,7 +7989,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00841B",
@@ -7398,7 +8014,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00842B",
@@ -7421,7 +8039,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00844B",
@@ -7444,7 +8064,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00845B",
@@ -7467,7 +8089,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00846B",
@@ -7490,7 +8114,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-04",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00848B",
@@ -7513,7 +8139,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00849B",
@@ -7536,7 +8164,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00853B",
@@ -7559,7 +8189,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00856B",
@@ -7582,7 +8214,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00857B",
@@ -7605,7 +8239,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00858",
@@ -7628,7 +8264,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00859B",
@@ -7651,7 +8289,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00860B",
@@ -7674,7 +8314,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00862B",
@@ -7697,7 +8339,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00863B",
@@ -7720,7 +8364,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00864B",
@@ -7743,7 +8389,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00867B",
@@ -7766,7 +8414,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00870B",
@@ -7789,7 +8439,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00877",
@@ -7812,7 +8464,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00884B",
@@ -7835,7 +8489,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00886",
@@ -7858,7 +8514,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00887",
@@ -7881,7 +8539,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00888",
@@ -7904,7 +8564,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00890B",
@@ -7927,7 +8589,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00928",
@@ -7950,7 +8614,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00931B",
@@ -7973,7 +8639,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00933B",
@@ -7996,7 +8664,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00937B",
@@ -8019,7 +8689,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00942B",
@@ -8042,7 +8714,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00948B",
@@ -8065,7 +8739,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00950B",
@@ -8088,7 +8764,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00955",
@@ -8111,7 +8789,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00957B",
@@ -8134,7 +8814,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "00958B",
@@ -8157,7 +8839,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00959B",
@@ -8180,7 +8864,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00966B",
@@ -8203,7 +8889,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00967B",
@@ -8226,7 +8914,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00968B",
@@ -8249,7 +8939,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00969B",
@@ -8272,7 +8964,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-23",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00970B",
@@ -8295,7 +8989,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009806",
@@ -8318,7 +9014,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009807",
@@ -8341,7 +9039,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00980B",
@@ -8364,7 +9064,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00980D",
@@ -8387,7 +9089,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00980T",
@@ -8410,7 +9114,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009814",
@@ -8433,7 +9139,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-11-24",
+      "holdings_status": "available"
     },
     {
       "sym": "009815",
@@ -8456,7 +9164,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00981B",
@@ -8479,7 +9189,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00981D",
@@ -8502,7 +9214,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009822",
@@ -8521,7 +9235,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-05-22",
+      "holdings_status": "stale"
     },
     {
       "sym": "009823",
@@ -8540,7 +9256,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "009825",
@@ -8559,7 +9277,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00982B",
@@ -8582,7 +9302,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00983B",
@@ -8605,7 +9327,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00984B",
@@ -8628,7 +9352,9 @@
       "distribution_frequency_asof": "2026-05",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-16",
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00985D",
@@ -8651,7 +9377,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00986D",
@@ -8674,7 +9402,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00987B",
@@ -8697,7 +9427,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00987D",
@@ -8716,7 +9448,9 @@
       "official_url_type": "issuer_product",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00988B",
@@ -8739,7 +9473,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00989B",
@@ -8762,7 +9498,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00990B",
@@ -8781,7 +9519,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "source_failed"
     },
     {
       "sym": "00992B",
@@ -8800,7 +9540,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": null,
+      "holdings_status": "available_partial"
     },
     {
       "sym": "00993B",
@@ -8856,7 +9598,9 @@
       "fee_verified": false,
       "fee_verified_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
       "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方公開說明書但未通過規則驗證"
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方公開說明書但未通過規則驗證",
+      "holdings_asof": null,
+      "holdings_status": "pending_disclosure"
     },
     {
       "sym": "00998A",
@@ -8879,7 +9623,9 @@
       "official_url_type": "issuer_site",
       "management_fee": null,
       "custody_fee": null,
-      "total_fee": null
+      "total_fee": null,
+      "holdings_asof": "2026-12-15",
+      "holdings_status": "available"
     },
     {
       "sym": "00423A",
@@ -8932,7 +9678,9 @@
       "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
       "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證",
+      "holdings_asof": null,
+      "holdings_status": "pending_disclosure"
     },
     {
       "sym": "00425A",
@@ -8985,7 +9733,9 @@
       "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
       "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證",
+      "holdings_asof": null,
+      "holdings_status": "pending_disclosure"
     }
   ]
 }
