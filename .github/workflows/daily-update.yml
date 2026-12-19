@@ -528,7 +528,7 @@ jobs:
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
       - name: 持股快照 artifact（僅非 main 的 dispatch 取證用——VPS 403 來源（如 BlackRock）的 items 取得途徑；main 與 schedule 永不觸發）
         if: always() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: etf-holdings-snapshot
           path: data/etf-holdings.json
