@@ -163,6 +163,16 @@ def parse_excel(df):
     return items, asof, {"nav": nav}
 
 
+def valid_asof(value):
+    """只有 Excel 明確提供且可解析的 ISO 基準日才算有效；不得以查詢日代填。"""
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        return dt.date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
 def main():
     dry = "--dry-run" in sys.argv
     with open(HOLDINGS_PATH, encoding="utf-8") as f:
@@ -207,9 +217,12 @@ def main():
         if not items:
             fail.append(sym)
             print(f"  [{i}/{len(targets)}] {sym}（{fc}）❌ 無持股資料")
+        elif not valid_asof(asof):
+            fail.append(sym)
+            print(f"  [{i}/{len(targets)}] {sym}（{fc}）❌ Excel 缺少或含無效持股基準日，保留舊值")
         else:
             current = holdings.get(sym) or {}
-            incoming_asof = asof or (tried_day.isoformat() if tried_day else None)
+            incoming_asof = asof
             current_asof = str(current.get("asof") or "").replace("/", "-")
             if current_asof and (not incoming_asof or incoming_asof < current_asof):
                 fail.append(sym)
@@ -227,7 +240,7 @@ def main():
                     "issuer": "國泰投信",
                     "n": len(items),
                     "src": "CATHAY",
-                    "asof": asof or (tried_day.isoformat() if tried_day else None),
+                    "asof": asof,
                     "items": items,
                     "n_listed": len(items),
                 }
