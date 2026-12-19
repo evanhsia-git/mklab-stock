@@ -211,7 +211,7 @@ def main():
             current = holdings.get(sym) or {}
             incoming_asof = asof or (tried_day.isoformat() if tried_day else None)
             current_asof = str(current.get("asof") or "").replace("/", "-")
-            if current_asof and incoming_asof and incoming_asof < current_asof:
+            if current_asof and (not incoming_asof or incoming_asof < current_asof):
                 fail.append(sym)
                 print(f"  [{i}/{len(targets)}] {sym}（{fc}）⏭ 官方回傳日期 {incoming_asof} 舊於現有 {current_asof}，保留舊值")
                 continue
