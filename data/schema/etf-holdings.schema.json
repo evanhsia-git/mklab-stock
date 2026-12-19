@@ -37,7 +37,7 @@
               "prefixItems": [
                 {"type": "string"},
                 {"type": "string"},
-                {"type": "number"},
+                {"type": ["number", "null"]},
                 {"type": ["integer", "null"], "minimum": 0}
               ],
               "items": false
