@@ -15,6 +15,7 @@
 注意：需要 pandas/openpyxl（quant venv）。無效 FundCode 的特徵是 HTTP 200 + 0 bytes。403/429/5xx 不得當成無資料；國泰 PCF 公開頁雖可查申購買回資訊，但尚未驗證「基金持股」連結是否提供與本資料集同口徑的完整持股，因此不得直接把申購籃子當成基金實際持股備援。
 """
 import io
+import hashlib
 import json
 import re
 import sys
@@ -174,7 +175,13 @@ def probe_detail_api():
             response = requests.get(
                 f"{BASE}/{endpoint}",
                 params={"FundCode": fund_code, "SearchDate": search_date},
-                headers=UA,
+                headers={
+                    **UA,
+                    "Accept": "application/json, text/plain, */*",
+                    "Origin": "https://www.cathaysite.com.tw",
+                    "Referer": "https://www.cathaysite.com.tw/fund-details/ECR?tab=portfolio",
+                    "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8",
+                },
                 timeout=20,
             )
         except requests.RequestException as exc:
@@ -251,6 +258,14 @@ def probe_detail_api():
             continue
 
         html = page.text or ""
+        digest = hashlib.sha256(page.content).hexdigest()[:16]
+        content_type = page.headers.get("Content-Type", "")
+        script_srcs = re.findall(r"<script[^>]+src=[\"']([^\"']+)", html, re.I)
+        inline_script_count = len(re.findall(r"<script(?![^>]+src=)[^>]*>", html, re.I))
+        marker_counts = {
+            token: html.lower().count(token.lower())
+            for token in ("投資標的", "投資組合", "資料日期", "GetETFDetailStockList", "GetRealTimeEstimateNavList")
+        }
         visible = re.sub(r"<[^>]+>", " ", html)
         visible = re.sub(r"\s+", " ", visible)
         import html as html_lib
@@ -263,12 +278,16 @@ def probe_detail_api():
         stock_codes = set(re.findall(r"(?<!\d)(?:00\d{3}|[1-9]\d{3})(?!\d)", visible))
         print(
             f"[cathay-probe] official-page ETF={symbol} HTTP={page.status_code} "
-            f"bytes={len(page.content)} final_url={page.url}"
+            f"bytes={len(page.content)} sha256={digest} content_type={content_type!r} final_url={page.url}"
         )
         print(
             f"[cathay-probe] official-page ETF={symbol} title={title!r} "
             f"portfolio_keywords={has_portfolio} date_samples={dates[:8]} "
             f"stock_code_candidates={len(stock_codes)}"
+        )
+        print(
+            f"[cathay-probe] official-page ETF={symbol} marker_counts={marker_counts} "
+            f"script_srcs={script_srcs[:12]} inline_scripts={inline_script_count}"
         )
         if page.status_code == 200 and has_portfolio and stock_codes:
             print(f"[cathay-probe] official-page ETF={symbol} HTML appears to contain portfolio data")
