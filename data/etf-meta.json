@@ -8929,10 +8929,10 @@
       "fee_asof": "2026-12-19",
       "fee_source": "聯博投信官方 00423A 簡式公開說明書（115年10月）：經理費 0.90%（<300億元）/ 0.85%（≥300億元）、保管費 0.15%",
       "fee_source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
-      "fee_verified": true,
+      "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
-      "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "聯博證券投資信託股份有限公司"
+      "fee_verified_at": null,
+      "fee_verified_source": null
     },
     {
       "sym": "00425A",
@@ -8982,10 +8982,10 @@
       "fee_asof": "2026-12-19",
       "fee_source": "聯博投信官方 00425A 簡式公開說明書（115年10月）：經理費 0.95%（<300億元）/ 0.90%（≥300億元）、保管費 0.15%",
       "fee_source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
-      "fee_verified": true,
+      "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
-      "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "聯博證券投資信託股份有限公司"
+      "fee_verified_at": null,
+      "fee_verified_source": null
     }
   ]
 }
