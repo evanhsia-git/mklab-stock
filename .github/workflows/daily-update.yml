@@ -1134,19 +1134,10 @@ jobs:
       - name: 執行 P3 UNTRADED_CANDIDATE 核實
         run: |
           python3 scripts/analyze_p3_untreaded.py
-      - name: Commit 並推送 gaps.json 變更
-        env:
-          GIT_AUTHOR_NAME: github-actions[bot]
-          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      - name: Commit 並推送 gaps.json 變更（共用腳本）
         run: |
-          if git diff --quiet data/gaps.json data/gaps/p3_untreaded_candidate_analysis.json scripts/analyze_p3_untreaded.py; then
+          if git diff --quiet data/gaps.json data/gaps/p3_untreaded_candidate_analysis.json; then
             echo "::notice::P3 缺口無變更，無需 commit"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/gaps.json data/gaps/p3_untreaded_candidate_analysis.json scripts/analyze_p3_untreaded.py
-          git commit -m "chore: P3 UNTRADED_CANDIDATE 每月核實更新（$(date +%Y-%m-%d)）"
-          git push origin main
+          bash scripts/ci_commit_push.sh "chore: P3 UNTRADED_CANDIDATE 每月核實更新（$(date +%Y-%m-%d)）" data/gaps.json data/gaps/p3_untreaded_candidate_analysis.json
