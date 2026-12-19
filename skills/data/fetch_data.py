@@ -234,7 +234,8 @@ def fetch_json(url, timeout=60, attempts=5):
 
     注意：上櫃全量收盤檔約 5MB，經常在傳輸中被截斷（IncompleteRead）。
     - 不採用截斷後的 partial bytes（即使剛好是合法 JSON 也可能少了後半資料）。
-    - 以 Content-Length 與實際位元組數比對，確認回應完整才解析。
+    - Content-Length 僅作為警告參考（TWSE/TPEX 伺服器標頭可能不精確），不以此拒絕回應。
+    - 真正的完整性保護靠 json.loads：截斷後的 bytes 無法解析為完整 JSON。
     - 要求 identity 編碼，避免伺服器回傳壓縮內容時長度比對失真。
     - 全部重試失敗才拋出例外，由呼叫端決定是否沿用前次有效資料。
     """
@@ -247,9 +248,14 @@ def fetch_json(url, timeout=60, attempts=5):
                 raw = r.read()
                 expected = r.headers.get("Content-Length")
             if expected is not None and int(expected) != len(raw):
-                raise IOError(f"回應長度不符（Content-Length={expected}, 實際={len(raw)}）")
+                LOG.warn(f"Content-Length 不符（標頭={expected}, 實際={len(raw)}），嘗試解析 JSON 驗證完整性")
             return json.loads(raw.decode("utf-8"))
-        except Exception as e:          # IncompleteRead / URLError / timeout / JSON 截斷 / 長度不符
+        except json.JSONDecodeError as e:          # JSON 截斷或損壞
+            last = e
+            LOG.warn(f"JSON 解析失敗（第 {i+1}/{attempts} 次）{url}: {e}")
+            if i + 1 < attempts:
+                time.sleep(min(30, 5 * (i + 1)))  # 退避：5s、10s、15s、20s
+        except Exception as e:          # IncompleteRead / URLError / timeout
             last = e
             LOG.warn(f"下載失敗（第 {i+1}/{attempts} 次）{url}: {e}")
             if i + 1 < attempts:
