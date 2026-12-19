@@ -47,6 +47,7 @@ def build_audit_status(data_dir: Path, now: datetime | None = None,
         "pending_verification": None,
         "resolved": None,
         "suspended": None,
+        "deferred": None,
         "audit_cutoff": None,
         "generated_at": None,
         "audited_at": None,
@@ -76,7 +77,7 @@ def build_audit_status(data_dir: Path, now: datetime | None = None,
         if generated_at > built_at + timedelta(days=1) or audited_at > built_at + timedelta(days=1):
             raise ValueError("audit timestamp is in the future")
 
-        counts = {"open": 0, "pending_verification": 0, "resolved": 0, "suspended": 0}
+        counts = {"open": 0, "pending_verification": 0, "resolved": 0, "suspended": 0, "deferred": 0}
         for gap in gaps_doc["gaps"]:
             if not isinstance(gap, dict):
                 raise ValueError("gap entry is not an object")
@@ -96,8 +97,8 @@ def build_audit_status(data_dir: Path, now: datetime | None = None,
         generated_age = built_at - max(generated_at, audited_at)
         if age_days > max_age_days or generated_age > timedelta(days=max_age_days):
             result.update(status="stale", reason=f"稽核資料超過 {max_age_days} 天未更新")
-        elif counts["open"] or counts["pending_verification"]:
-            result.update(status="attention", reason="稽核完成，但仍有待處理或待驗證項目")
+        elif counts["open"] or counts["pending_verification"] or counts["deferred"]:
+            result.update(status="attention", reason="稽核完成，但仍有待處理、待驗證或暫緩項目")
         else:
             result.update(status="clear", reason="稽核完成，沒有未結案缺口")
     except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):

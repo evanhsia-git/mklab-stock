@@ -47,6 +47,7 @@
  <div class="grid">
   <article class="card"><div class="metric-label">需要修復（open）</div><div class="metric" id="auditOpen">—</div><div class="metric-note">明確登錄為 open</div></article>
   <article class="card"><div class="metric-label">待驗證（pending）</div><div class="metric" id="auditPending">—</div><div class="metric-note">不等同已確認錯誤</div></article>
+  <article class="card"><div class="metric-label">暫緩（deferred）</div><div class="metric" id="auditDeferred">—</div><div class="metric-note">保留追蹤，不視為已解決</div></article>
   <article class="card"><div class="metric-label">已解決（resolved）</div><div class="metric" id="auditResolved">—</div><div class="metric-note" id="auditTotal">總登錄數：—</div></article>
  </div>
 </section>
@@ -248,13 +249,13 @@
 
  function renderBuildAudit(doc,error=''){
   const valid=doc&&doc.schema_version==='1.0.0'&&['unknown','stale','attention','clear'].includes(doc.status)
-   &&Number.isInteger(doc.open)&&Number.isInteger(doc.pending_verification)&&Number.isInteger(doc.resolved);
+   &&Number.isInteger(doc.open)&&Number.isInteger(doc.pending_verification)&&Number.isInteger(doc.deferred)&&Number.isInteger(doc.resolved);
   if(!valid){
    $('auditBuildDot').className='dot';
    $('auditBuildState').textContent='稽核狀態未知';
    $('auditBuildReason').textContent=error||doc?.reason||'建置摘要缺失或格式不符；不可視為資料完整。';
    $('auditBuildDates').textContent='無有效稽核日期';
-   $('auditOpen').textContent='—';$('auditPending').textContent='—';$('auditResolved').textContent='—';$('auditTotal').textContent='總登錄數：—';
+   $('auditOpen').textContent='—';$('auditPending').textContent='—';$('auditDeferred').textContent='—';$('auditResolved').textContent='—';$('auditTotal').textContent='總登錄數：—';
    return;
   }
   const labels={unknown:'稽核狀態未知',stale:'稽核日期落後',attention:'有待處理／待驗證項目',clear:'稽核完成，無未結案缺口'};
@@ -263,7 +264,7 @@
   $('auditBuildState').textContent=labels[doc.status]||labels.unknown;
   $('auditBuildReason').textContent=doc.reason||'';
   $('auditBuildDates').textContent='資料截止：'+(doc.audit_cutoff||'—')+' · 稽核產生：'+(doc.generated_at||'—')+' · 建置：'+(doc.built_at||'—');
-  $('auditOpen').textContent=fmt(doc.open);$('auditPending').textContent=fmt(doc.pending_verification);$('auditResolved').textContent=fmt(doc.resolved);
+  $('auditOpen').textContent=fmt(doc.open);$('auditPending').textContent=fmt(doc.pending_verification);$('auditDeferred').textContent=fmt(doc.deferred);$('auditResolved').textContent=fmt(doc.resolved);
   $('auditTotal').textContent='總登錄數：'+fmt(doc.total);
  }
  function gapDisposition(g){const type=String(g.gap_type||'').toUpperCase(),status=String(g.status||'').toLowerCase(),verification=String(g.verification_status||'').toLowerCase();if(type==='SUSPENDED_NOT_APPLICABLE'||status==='suspended')return {key:'deferred',label:'暫不適用',action:'保留停牌監控；恢復交易後再驗證'};if(status==='resolved'||status==='closed')return {key:'resolved',label:'已解決',action:'保留驗收紀錄'};if(verification==='candidate'||status==='pending_verification'||verification==='pending_verification')return {key:'verify',label:'待驗證',action:'先核對官方交易／資料來源，不直接補值'};if(type==='SOURCE_UNAVAILABLE')return {key:'source',label:'等待來源',action:'確認來源可用性；恢復後再重試'};return {key:'repair',label:'需要修復',action:'檢查來源、Parser 與既有補抓流程'};}
