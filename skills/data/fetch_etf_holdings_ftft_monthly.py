@@ -196,7 +196,7 @@ def main():
         doc["meta"]["note"] = doc["meta"].get("note", "") + " FTFT_MONTHLY＝富蘭克林華美基金月報官方前十大（月底基準，台股名稱匹配代號，海外/債券型月報名稱無可靠代號故保留 CMoney）。"
         out_size = atomic_write_json(HOLDINGS_PATH, doc)
         print(f"[ftft-monthly] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB），src_counts={dict(src_count)}")
-    return 0
+    return 1 if fail else 0
 
 
 if __name__ == "__main__":
