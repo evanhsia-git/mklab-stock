@@ -779,7 +779,7 @@ tw-etf job (concurrency: mklab-git-push)
 本報告目前狀態：
 
 - PR #202 已存在於分支 `audit/etf-phase2-current-state-20261219`，且仍為 **Draft**
-- 本輪文件修正 (第五輪) 已完成，尚待使用者審查
+- 本文件為唯讀盤點報告，已完成多輪內容與版本資訊整理，尚待使用者審查
 - 尚未取得合併批准
 - Phase 2 尚未獲准開始
 
@@ -796,7 +796,7 @@ tw-etf job (concurrency: mklab-git-push)
 
 ## 結論
 
-經過完整環境盤點與第五輪修正，確認：
+經過環境盤點與多輪文件校正，確認：
 
 1. **PR #82 仍為開啟 Draft 狀態**，僅包含 TODO 文件，未在 main 上實作任何程式碼。
 2. **Phase 1 (P0-P4) 已大幅完成**，ETF meta 375/375，holdings 372 條目 (371 共用 + 4 新上市缺 holdings)，fees 369/375 (98.40%)，nav 369/375，官方網址 107 verified/11 partial。
@@ -805,11 +805,11 @@ tw-etf job (concurrency: mklab-git-push)
 5. **主要風險**在於持股來源 403 (施羅德/貝萊德/兆豐) 和 Holdings 新鮮度 (73 筆超過 90 天)。
 6. **建議採用 P1/P2/P3 階段式計畫**，優先解決 P1 必要基礎修正，再進行 P2 架構改善，最後評估 P3 高風險項目。
 
-7. **基準與 PR 狀態**：
-   - 最新 main SHA：`01d4748f82fb54fd66283236bb2d675f241bcda0`
-   - PR #202 分支最新 commit SHA：`0ec044bb8f565f0967f8a9441114ee60d3c2909d`
-   - PR #202 狀態：**Draft**，HEAD 基於 `audit/etf-phase2-current-state-20261219` 分支，比 main 超前 8 個 commit，落後 3 個 commit
-   - Merge base：`ca1e8e588275a344a7c1916c8c185488de23d821`
-   - 正式 Phase 2 必須以當時最新 main 重新盤點，不可直接沿用本次舊基準。
+7. **盤點基準與版本資訊（歷史快照，非即時 PR 狀態）**：
+   - 本報告盤點時記錄的 main SHA：`01d4748f82fb54fd66283236bb2d675f241bcda0`
+   - 本報告盤點時記錄的 Merge base：`ca1e8e588275a344a7c1916c8c185488de23d821`
+   - 本節不記錄 PR #202 的 HEAD SHA、Ahead / Behind 或 Compare status，因為這些是會隨分支新 commit 及 main 更新而改變的即時資訊；請以 [PR #202](https://github.com/evanhsia-git/mklab-stock/pull/202) 頁面及 GitHub Compare API 為準。
+   - 上述 main SHA 與 Merge base 僅供追溯本次盤點所依據的歷史基準，不代表目前最新 main 或目前 PR 比較結果。
+   - 正式 Phase 2 必須以啟動當時最新 main 重新盤點，不可直接沿用本次歷史快照。
 
 本報告僅供盤點與規劃參考，不構成實作授權。◕‿◕
