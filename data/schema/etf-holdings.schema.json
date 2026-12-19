@@ -23,7 +23,7 @@
         "required": ["name", "market", "issuer", "n", "src", "asof", "items", "n_listed"],
         "properties": {
           "name": {"type": "string"},
-          "market": {"type": "string", "enum": ["TWSE", "TPEx"]},
+          "market": {"type": "string", "enum": ["TWSE", "TPEx", "TPEX"]},
           "issuer": {"type": "string"},
           "n": {"type": ["integer", "null"], "minimum": 0},
           "src": {"type": "string", "minLength": 1},
