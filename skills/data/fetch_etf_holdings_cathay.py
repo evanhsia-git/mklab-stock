@@ -7,7 +7,7 @@
 不使用前十大頁、PCF 申購買回清單或系統日期代替持股資料。
 
 用法：
-  python skills/data/fetch_etf_holdings_cathay.py [--dry-run] [--only 00878,00881]
+  python skills/data/fetch_etf_holdings_cathay.py [--dry-run] [--probe] [--only 00878,00881]
 """
 import html
 import json
@@ -146,6 +146,10 @@ def valid_asof(value):
 
 def main():
     dry = "--dry-run" in sys.argv
+    probe = "--probe" in sys.argv
+    if probe and not dry:
+        print("[cathay-moneydj] --probe 必須搭配 --dry-run", file=sys.stderr)
+        return 2
     only = None
     if "--only" in sys.argv:
         try:
@@ -209,6 +213,9 @@ def main():
         print(f"[cathay-moneydj] 失敗清單：{failed}", file=sys.stderr)
     if dry:
         print("[cathay-moneydj] --dry-run：未寫入")
+        if probe:
+            print("[cathay-moneydj] --probe：診斷模式；逐檔失敗已列出，不阻擋其他唯讀檢查")
+            return 0
         return 0 if not failed else 1
     if ok:
         doc["holdings"] = holdings
