@@ -1169,6 +1169,7 @@ def atomic_write_json(path, document, *, compact=True):
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(tmp_path, target)
+        return os.path.getsize(target)
     except BaseException:
         try:
             os.unlink(tmp_path)
