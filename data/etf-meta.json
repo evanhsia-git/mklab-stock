@@ -8853,10 +8853,10 @@
       "fee_asof": "2026-12-19",
       "fee_source": "東方匯理投信官方 00993B 公開說明書（115年9月14日）：經理費 0.18%、保管費 0.10%（<200億元）/ 0.08%（200-500億元）/ 0.06%（>500億元）",
       "fee_source_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
-      "fee_verified": true,
+      "fee_verified": false,
       "fee_verified_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
       "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "東方匯理證券投資信託股份有限公司"
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方公開說明書但未通過規則驗證"
     },
     {
       "sym": "00998A",
@@ -8929,10 +8929,10 @@
       "fee_asof": "2026-12-19",
       "fee_source": "聯博投信官方 00423A 簡式公開說明書（115年10月）：經理費 0.90%（<300億元）/ 0.85%（≥300億元）、保管費 0.15%",
       "fee_source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
-      "fee_verified": true,
+      "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
       "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "聯博證券投資信託股份有限公司"
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
     },
     {
       "sym": "00425A",
@@ -8982,10 +8982,10 @@
       "fee_asof": "2026-12-19",
       "fee_source": "聯博投信官方 00425A 簡式公開說明書（115年10月）：經理費 0.95%（<300億元）/ 0.90%（≥300億元）、保管費 0.15%",
       "fee_source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
-      "fee_verified": true,
+      "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
       "fee_verified_at": "2026-12-19",
-      "fee_verified_source": "聯博證券投資信託股份有限公司"
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
     }
   ]
 }

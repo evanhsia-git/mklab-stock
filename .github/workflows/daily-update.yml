@@ -1113,3 +1113,34 @@ jobs:
           gh workflow run daily-update.yml --ref "${{ github.ref_name }}" \
             -f mode=due-only -f retry="$NEXT_ATTEMPT"
           echo "已觸發受控重試（retry=$NEXT_ATTEMPT；due-only）"
+  p3-untreaded-audit:
+    needs: [retry-or-report]
+    if: always() && github.ref_name == 'main' && github.event.inputs.mode != 'dry-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: mklab-git-push
+      queue: max
+    steps:
+      - name: Checkout main（P3 缺口核實需要 git repo）
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 安裝相依套件
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install pandas requests pyyaml
+      - name: 執行 P3 UNTRADED_CANDIDATE 核實
+        run: |
+          python3 scripts/analyze_p3_untreaded.py
+      - name: Commit 並推送 gaps.json 變更（共用腳本）
+        run: |
+          if git diff --quiet data/gaps.json data/gaps/p3_untreaded_candidate_analysis.json; then
+            echo "::notice::P3 缺口無變更，無需 commit"
+            exit 0
+          fi
+          bash scripts/ci_commit_push.sh "chore: P3 UNTRADED_CANDIDATE 每月核實更新（$(date +%Y-%m-%d)）" data/gaps.json data/gaps/p3_untreaded_candidate_analysis.json
