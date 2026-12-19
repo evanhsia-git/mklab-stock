@@ -2370,7 +2370,7 @@ class HolidayCalendarTests(unittest.TestCase):
             know = g.holiday_knowledge(2026)
         self.assertIsNotNone(know, "專案交易日曆備援應可用")
         hol, lo, hi = know
-        self.assertEqual(hi, dt.date(2026, 12, 14))
+        self.assertEqual(hi, dt.date(2026, 12, 18))
         self.assertIn(dt.date(2026, 2, 16), hol)       # 春節工作日休市有推導出
         self.assertNotIn(dt.date(2026, 12, 25), hol)   # 區間外（12-25）不宣稱已知
 
