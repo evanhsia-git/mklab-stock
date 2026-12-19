@@ -34,7 +34,13 @@
               "type": "array",
               "minItems": 3,
               "maxItems": 4,
-              "items": {"type": ["string", "number", "null"]}
+              "prefixItems": [
+                {"type": "string"},
+                {"type": "string"},
+                {"type": "number"},
+                {"type": ["integer", "null"], "minimum": 0}
+              ],
+              "items": false
             }
           },
           "n_listed": {"type": "integer", "minimum": 0}
