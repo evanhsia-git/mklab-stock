@@ -53,15 +53,42 @@ jobs:
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
           tail -20 "$WD_OUTPUT"
 
-      - name: 異常通知（健康靜默）
+      - name: 計算 check 去重鍵（同一狀況每週最多通知一次）
+        id: check_key
         if: steps.wd.outputs.exit_code != '0'
         run: |
-          {
-            echo "mklab watchdog 異常（exit ${{ steps.wd.outputs.exit_code }}）"
-            echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            tail -30 "$RUNNER_TEMP/watchdog-output.txt"
-          } > "$RUNNER_TEMP/watchdog-msg.txt"
+          echo "key=$(python3 scripts/watchdog_telegram.py key --kind check --input "$RUNNER_TEMP/watchdog-output.txt")" >> "$GITHUB_OUTPUT"
+
+      - name: 還原 check 告警去重標記
+        id: check_cache
+        if: steps.wd.outputs.exit_code != '0'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/watchdog-check-alert
+          key: watchdog-check-alert-${{ steps.check_key.outputs.key }}
+
+      - name: 異常通知（健康靜默；同一狀況每週一次）
+        id: check_notify
+        if: steps.wd.outputs.exit_code != '0' && steps.check_cache.outputs.cache-hit != 'true'
+        run: |
+          python3 scripts/watchdog_telegram.py summary --kind check \
+            --input "$RUNNER_TEMP/watchdog-output.txt" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            > "$RUNNER_TEMP/watchdog-msg.txt"
           python3 scripts/telegram_notify.py --message-file "$RUNNER_TEMP/watchdog-msg.txt"
+
+      - name: 建立 check 去重標記
+        if: steps.wd.outputs.exit_code != '0' && steps.check_cache.outputs.cache-hit != 'true' && steps.check_notify.outcome == 'success'
+        run: |
+          mkdir -p "$RUNNER_TEMP/watchdog-check-alert"
+          echo "${{ steps.check_key.outputs.key }}" > "$RUNNER_TEMP/watchdog-check-alert/key.txt"
+
+      - name: 儲存 check 去重標記
+        if: steps.wd.outputs.exit_code != '0' && steps.check_cache.outputs.cache-hit != 'true' && steps.check_notify.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/watchdog-check-alert
+          key: watchdog-check-alert-${{ steps.check_key.outputs.key }}
 
       - name: 異常時以失敗結束（告警後保留紅燈可見性）
         if: steps.wd.outputs.exit_code != '0'
@@ -131,13 +158,10 @@ jobs:
         id: notify
         if: (steps.audit.outputs.exit_code != '0' || steps.audit.outputs.status != 'complete') && steps.alert_cache.outputs.cache-hit != 'true'
         run: |
-          {
-            echo "mklab daily-update 排程監控異常"
-            echo "status: ${{ steps.audit.outputs.status }}"
-            echo "exit_code: ${{ steps.audit.outputs.exit_code }}"
-            echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            cat "$RUNNER_TEMP/schedule-audit.json"
-          } > "$RUNNER_TEMP/schedule-audit-msg.txt"
+          python3 scripts/watchdog_telegram.py summary --kind audit \
+            --input "$RUNNER_TEMP/schedule-audit.json" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            > "$RUNNER_TEMP/schedule-audit-msg.txt"
           python3 scripts/telegram_notify.py --message-file "$RUNNER_TEMP/schedule-audit-msg.txt" --strict
 
       - name: 建立告警去重標記檔
