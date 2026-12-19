@@ -1,8 +1,8 @@
 {
   "meta": {
-    "as_of": "2026-12-17",
+    "as_of": "2026-12-19",
     "rules_version": "4.0.0",
-    "count": 374,
+    "count": 373,
     "excluded_count": 0,
     "excluded_syms": [],
     "category_counts": {
@@ -10,13 +10,13 @@
       "dividend_high": 33,
       "active_cap": 26,
       "tech": 35,
-      "theme": 81,
+      "theme": 80,
       "global": 87,
       "market_cap": 100,
       "fx": 6,
       "leveraged": 21,
       "inverse": 20,
-      "bond": 103,
+      "bond": 102,
       "balanced": 3,
       "active_bond": 8
     },
@@ -4776,20 +4776,6 @@
       ],
       "category_reasons": {
         "active_bond": "尾碼 D"
-      },
-      "pay_frequency": null
-    },
-    {
-      "sym": "00986B",
-      "name": "FT金融債10+",
-      "market": "TPEx",
-      "categories": [
-        "bond",
-        "theme"
-      ],
-      "category_reasons": {
-        "bond": "尾碼 B",
-        "theme": "名稱含「金融」"
       },
       "pay_frequency": null
     },
