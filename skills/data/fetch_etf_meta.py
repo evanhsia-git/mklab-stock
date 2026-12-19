@@ -20,6 +20,7 @@
 
 安全護欄：新結果檔數若比上次少 20% 以上，視為來源異常，中止不覆寫。
 """
+import argparse
 import datetime as dt
 import json
 import os
@@ -431,7 +432,52 @@ def apply_holdings_status(etfs, holdings_doc, fetch_log_doc, today=None, previou
         counts[status] = counts.get(status, 0) + 1
     return counts
 
-def main():
+def write_json_atomic(doc):
+    """以同目錄暫存檔原子替換 etf-meta，避免中斷留下半份 JSON。"""
+    tmp_path = OUT_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp_path, OUT_PATH)
+
+
+def update_holdings_status_only():
+    """只刷新動態 Holdings 狀態；不呼叫 TWSE/TPEx，不改靜態 ETF metadata。"""
+    try:
+        with open(OUT_PATH, encoding="utf-8") as f:
+            doc = json.load(f)
+        if not isinstance(doc, dict) or not isinstance(doc.get("etfs"), list) or not doc["etfs"]:
+            raise ValueError("etf-meta.json 缺少非空 etfs list")
+        expected_count = (doc.get("meta") or {}).get("count")
+        if expected_count is not None and expected_count != len(doc["etfs"]):
+            raise ValueError(f"etf-meta meta.count={expected_count}，實際 etfs={len(doc['etfs'])}")
+        with open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8") as f:
+            holdings_doc = json.load(f)
+        with open(os.path.join(DATA, "fetch-log.json"), encoding="utf-8") as f:
+            fetch_log_doc = json.load(f)
+        counts = apply_holdings_status(
+            doc["etfs"], holdings_doc, fetch_log_doc, previous_etfs=doc["etfs"]
+        )
+        write_json_atomic(doc)
+    except Exception as e:  # noqa: BLE001
+        print(f"[error] Holdings status-only 更新失敗，不覆寫 etf-meta.json（{e}）", file=sys.stderr)
+        return 2
+    print("✅ 已更新 etf-meta Holdings 狀態（status-only；未抓取外部 metadata）")
+    for key, value in sorted(counts.items()):
+        print(f"   {key}={value}")
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="ETF metadata 更新")
+    parser.add_argument("--status-only", action="store_true",
+                        help="只依 etf-holdings.json/fetch-log.json 更新 holdings_status/asof，不抓外部 metadata")
+    args = parser.parse_args(argv)
+    if args.status_only:
+        return update_holdings_status_only()
+
     prev = load_prev()
     prev_etfs = prev.get("etfs") or []
     prev_twse = [e for e in prev_etfs if e.get("market") == "TWSE"]
@@ -578,8 +624,7 @@ def main():
         },
         "etfs": preserve_verified_fields(etfs, prev_etfs),
     }
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
+    write_json_atomic(doc)
     print(f"✅ 已寫入 {OUT_PATH}（共 {len(etfs)} 檔，TWSE {len(twse)}({provenance['TWSE']}) "
           f"+ TPEx {len(tpex)}({provenance['TPEx']})）")
     for n in notes:

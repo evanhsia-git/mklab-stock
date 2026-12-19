@@ -11,6 +11,7 @@ import os
 import shutil
 import sys
 import tempfile
+from unittest.mock import patch
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -787,6 +788,34 @@ class HoldingsStatusDerivation(unittest.TestCase):
             self.assertEqual(meta[sym]["holdings_asof"], asof)
             self.assertEqual(status[sym]["holdings"]["asof"], asof)
             self.assertIsNone(status[sym]["holdings"]["complete"])
+
+
+    def test_status_only_refreshes_dynamic_fields_without_refetching_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = os.path.join(tmp, "data")
+            os.makedirs(data_dir)
+            out_path = os.path.join(data_dir, "etf-meta.json")
+            original = {"meta": {"count": 1, "fetched_at": "2026-12-01T00:00:00+08:00"},
+                        "etfs": [{"sym": "0050", "issuer": "元大投信", "market": "TWSE"}]}
+            holdings = {"holdings": {"0050": {
+                "src": "BLACKROCK", "asof": "2026-12-10", "n": 1, "n_listed": 1,
+                "items": [["2330", "台積電", 100.0, 100]]
+            }}}
+            fetch_log = {"update_state": {}}
+            for path, value in ((out_path, original),
+                                (os.path.join(data_dir, "etf-holdings.json"), holdings),
+                                (os.path.join(data_dir, "fetch-log.json"), fetch_log)):
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(value, f, ensure_ascii=False)
+            with patch.object(fme, "OUT_PATH", out_path), patch.object(fme, "DATA", data_dir):
+                rc = fme.update_holdings_status_only()
+            self.assertEqual(rc, 0)
+            with open(out_path, encoding="utf-8") as f:
+                updated = json.load(f)
+            self.assertEqual(updated["meta"]["fetched_at"], original["meta"]["fetched_at"])
+            self.assertEqual(updated["etfs"][0]["holdings_status"], "available")
+            self.assertEqual(updated["etfs"][0]["holdings_asof"], "2026-12-10")
+            self.assertFalse(os.path.exists(out_path + ".tmp"))
 
 
 if __name__ == "__main__":
