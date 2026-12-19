@@ -178,13 +178,19 @@ def probe_detail_api():
                 timeout=20,
             )
         except requests.RequestException as exc:
-            print(f"[cathay-probe] request failed SearchDate={search_date}: {exc}", file=sys.stderr)
-            return 1
+            print(f"::warning::[cathay-probe] request failed SearchDate={search_date}: {exc}", file=sys.stderr)
+            print("[cathay-probe] 診斷未完成；不影響 ETF 工作流程，也不代表來源成功")
+            return 0
         print(f"[cathay-probe] HTTP {response.status_code} SearchDate={search_date}")
         if response.status_code != 200:
             if response.status_code in (403, 429) or response.status_code >= 500:
-                print("[cathay-probe] endpoint refused/unavailable; stop without retry amplification", file=sys.stderr)
-                return 1
+                print(
+                    f"::warning::[cathay-probe] 官方明細 API 回傳 HTTP {response.status_code}；"
+                    "唯讀探測停止，不觸發來源重試或資料更新",
+                    file=sys.stderr,
+                )
+                print("[cathay-probe] 診斷結果：端點目前不可由此 Runner 讀取；ETF 資料未變更")
+                return 0
             continue
         try:
             payload = response.json()
@@ -223,8 +229,13 @@ def probe_detail_api():
             return 0
         print("[cathay-probe] JSON received but no non-empty object array found; try earlier SearchDate")
         time.sleep(DELAY)
-    print("[cathay-probe] no usable holdings-like array found in the last 8 calendar dates", file=sys.stderr)
-    return 1
+    print(
+        "::warning::[cathay-probe] 最近 8 個日曆日未取得可辨識的持股明細陣列；"
+        "此為診斷結果，不中止 ETF 工作流程",
+        file=sys.stderr,
+    )
+    print("[cathay-probe] 診斷未取得可用資料；沒有寫入或修改任何檔案")
+    return 0
 
 
 def main():
