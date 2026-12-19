@@ -42,12 +42,12 @@ class MoneyDJError(RuntimeError):
 
 
 def _plain(value):
-    return re.sub(r"\\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value))).strip()
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value))).strip()
 
 
 def _date_from_page(page):
     plain = _plain(page)
-    match = re.search(r"資料日期\\s*[：:]\\s*(\\d{4})/(\\d{1,2})/(\\d{1,2})", plain)
+    match = re.search(r"資料日期\s*[：:]\s*(\d{4})/(\d{1,2})/(\d{1,2})", plain)
     if not match:
         raise MoneyDJError("找不到頁面明確標示的持股資料日期")
     try:
@@ -63,7 +63,7 @@ def parse_moneydj_all(page, symbol):
     if "全部持股" not in plain:
         raise MoneyDJError("頁面不是「全部持股」頁，拒絕使用前十大或其他摘要頁")
     if not re.search(
-        rf"\\({re.escape(normalized_symbol)}\\.TW\\)\\s*[-－—]\\s*全部持股",
+        rf"\({re.escape(normalized_symbol)}\.TW\)\s*[-－—]\s*全部持股",
         plain,
         flags=re.I,
     ):
@@ -74,14 +74,14 @@ def parse_moneydj_all(page, symbol):
     data_date = _date_from_page(page)
     items = []
     seen = set()
-    for tr in re.findall(r"<tr\\b[^>]*>(.*?)</tr>", page, flags=re.I | re.S):
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", page, flags=re.I | re.S):
         cells = [
             _plain(cell)
-            for cell in re.findall(r"<t[dh]\\b[^>]*>(.*?)</t[dh]>", tr, flags=re.I | re.S)
+            for cell in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr, flags=re.I | re.S)
         ]
         if len(cells) < 3:
             continue
-        code_match = re.search(r"\\(([0-9A-Z.]+)\\)", cells[0], flags=re.I)
+        code_match = re.search(r"\(([0-9A-Z.]+)\)", cells[0], flags=re.I)
         if not code_match:
             continue
         raw_code = code_match.group(1).upper()
@@ -101,7 +101,7 @@ def parse_moneydj_all(page, symbol):
         if ticker in seen:
             raise MoneyDJError(f"持股代碼重複：{ticker}（拒絕覆蓋或合併）")
         seen.add(ticker)
-        name = re.sub(r"\\s+", " ", re.sub(r"\\([^)]*\\)", "", cells[0])).strip()
+        name = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", "", cells[0])).strip()
         items.append([ticker, name or ticker, weight, shares])
 
     if not items:
@@ -202,7 +202,7 @@ def main():
             time.sleep(DELAY)
 
     print(
-        f"\\n[cathay-moneydj] 成功 {len(ok)}/{len(targets)}；"
+        f"\n[cathay-moneydj] 成功 {len(ok)}/{len(targets)}；"
         f"失敗 {len(failed)}；解析持股列 {total_rows}"
     )
     if failed:
