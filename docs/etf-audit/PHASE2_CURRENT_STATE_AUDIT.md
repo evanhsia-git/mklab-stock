@@ -2,7 +2,7 @@
 
 **報告日期**：2026-12-19 (Asia/Taipei)
 **盤點範圍**：evanhsia-git/mklab-stock Repository 僅讀盤點
-**基準 SHA**：a1a22be75988f5c2a9e8bd15e54011fee8b4baa7 (main HEAD)
+**基準 SHA**：a1a22be75988f5c2a9e8bd15e54011fee8b4baa7 (main HEAD) —— **歷史紀錄：盤點於 2026-12-19，已非最新 main**
 **報告目錄**：docs/etf-audit/PHASE2_CURRENT_STATE_AUDIT.md (本檔)
 
 ---
@@ -11,7 +11,7 @@
 
 | 項目 | 值 |
 |------|-----|
-| main HEAD SHA | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` |
+| main HEAD SHA | `a1a22be75988f5c2a9e8bd15e54011fee8b4baa7` (歷史：2026-12-19 盤點時) |
 | 工作目錄狀態 | 乾淨 (無未提交變更) |
 | 盤點時間 | 2026-12-19 (Asia/Taipei) |
 | 盤點模式 | 唯讀，不修改任何正式程式或資料 |
@@ -806,9 +806,10 @@ tw-etf job (concurrency: mklab-git-push)
 6. **建議採用 P1/P2/P3 階段式計畫**，優先解決 P1 必要基礎修正，再進行 P2 架構改善，最後評估 P3 高風險項目。
 
 7. **基準與 PR 狀態**：
-   - 最新 main SHA：`ca1e8e588275a344a7c1916c8c185488de23d821`
-   - PR #202 分支最新 commit SHA：`07a6e00c61b256b2e0e086f15deb66c0f8fb66b4`
-   - PR #202 狀態：**Draft**，HEAD 基於 `audit/etf-phase2-current-state-20261219` 分支，比 main 超前 4 個 commit
+   - 最新 main SHA：`01d4748f82fb54fd66283236bb2d675f241bcda0`
+   - PR #202 分支最新 commit SHA：`fa9ac40f5`
+   - PR #202 狀態：**Draft**，HEAD 基於 `audit/etf-phase2-current-state-20261219` 分支，比 main 超前 5 個 commit，落後 3 個 commit
+   - Merge base：`ca1e8e588275a344a7c1916c8c185488de23d821`
    - 正式 Phase 2 必須以當時最新 main 重新盤點，不可直接沿用本次舊基準。
 
 本報告僅供盤點與規劃參考，不構成實作授權。◕‿◕
