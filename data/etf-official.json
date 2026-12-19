@@ -2,25 +2,25 @@
   "meta": {
     "source": "TWSE OpenAPI／MOPS opendata 官方檔案（由 fetch_official_fundamentals.py 下載）",
     "files": {
-      "VOO_holdings.csv": "2026-12-04 14:01:53 UTC+08:00",
-      "t187ap03_L_latest.csv": "2026-12-04 14:05:58 UTC+08:00",
-      "mops-t163sb05_prevyear.csv": "2026-12-04 14:06:19 UTC+08:00",
-      "mops-t163sb20_latest.csv": "2026-12-04 14:06:22 UTC+08:00",
-      "t187ap07_L_latest.csv": "2026-12-04 14:06:09 UTC+08:00",
-      "t187ap47_latest.json": "2026-12-04 14:06:13 UTC+08:00",
-      "t187ap45_latest.json": "2026-12-04 14:06:11 UTC+08:00",
-      "t187ap06_L_latest.csv": "2026-12-04 14:06:04 UTC+08:00",
-      "_fetch_log.json": "2026-12-04 14:06:13 UTC+08:00",
-      "SOXX_holdings.xls": "2026-12-04 14:01:53 UTC+08:00",
-      "mops-t163sb04_prevyear.csv": "2026-12-04 14:06:15 UTC+08:00",
-      "mops-t163sb20_prevyear.csv": "2026-12-04 14:06:25 UTC+08:00"
+      "t187ap03_L_latest.csv": "2026-12-20 01:28:38 UTC+08:00",
+      "t187ap06_L_latest.csv": "2026-12-20 01:28:42 UTC+08:00",
+      "mops-t163sb05_prevyear.csv": "2026-12-20 01:28:53 UTC+08:00",
+      "SOXX_holdings.xls": "2026-12-20 01:28:20 UTC+08:00",
+      "mops-t163sb04_prevyear.csv": "2026-12-20 01:28:51 UTC+08:00",
+      "t187ap47_latest.json": "2026-12-20 01:28:49 UTC+08:00",
+      "mops-t163sb20_latest.csv": "2026-12-20 01:28:54 UTC+08:00",
+      "t187ap07_L_latest.csv": "2026-12-20 01:28:46 UTC+08:00",
+      "_fetch_log.json": "2026-12-20 01:28:49 UTC+08:00",
+      "mops-t163sb20_prevyear.csv": "2026-12-20 01:28:56 UTC+08:00",
+      "VOO_holdings.csv": "2026-12-20 01:28:20 UTC+08:00",
+      "t187ap45_latest.json": "2026-12-20 01:28:48 UTC+08:00"
     },
-    "imported_at": "2026-12-04 14:06:25 UTC+08:00",
+    "imported_at": "2026-12-20 01:28:56 UTC+08:00",
     "financial_period": "2026Q3",
     "financial_periods": {
-      "2026Q3": 1088
+      "2026Q3": 1092
     },
-    "financial_asof_roc_date": "2026-12-04",
+    "financial_asof_roc_date": "2026-12-19",
     "method": "損益/資產負債表為累計數，年化係數逐列依各自季別計算（Q1×4、Q2×2、Q3×4/3、Q4×1）；同一份快照可能同時含不同季別（MOPS 增量批次與既有快照合併所致）；營收年增率需月營收檔，尚未提供；gross_margin_pct=營業毛利淨額/營業收入、operating_margin_pct=營業利益/營業收入、net_margin_pct=本期淨利/營業收入、debt_ratio_pct=負債總計/資產總計，皆為累計期間比率（不年化）；piotroski_f=Piotroski F 台股版（9 項，項缺不計＋piotroski_covered 標記；Δ 項以 MOPS 彙總表去年同期 YTD 同期比（期別鎖定，跨期比較不計）；第 9 項為股本未增加代理（面額制下股本↑＝增發）；cfo_ytd_thousand=MOPS 現金流量彙總表營業活動之淨現金流入（仟元，YTD）；缺欄位一律 null，不以 0 冒充"
   },
   "etfs": {
@@ -33,7 +33,7 @@
       "establish_date": "2026-03-30",
       "manager": "梁恩溢",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "2545640000"
+      "units_issued": "2513140000"
     },
     "00401A": {
       "name": "主動摩根台灣鑫收",
@@ -44,7 +44,7 @@
       "establish_date": "2026-03-31",
       "manager": "沈馨",
       "custodian": "國泰世華商業銀行股份有限公司",
-      "units_issued": "375395000"
+      "units_issued": "389895000"
     },
     "00402A": {
       "name": "主動安聯美國科技",
@@ -55,7 +55,7 @@
       "establish_date": "2026-05-29",
       "manager": "洪華珍",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "568127000"
+      "units_issued": "565627000"
     },
     "00403A": {
       "name": "主動統一升級50",
@@ -66,7 +66,7 @@
       "establish_date": "2026-04-28",
       "manager": "張哲瑋",
       "custodian": "彰化商業銀行股份有限公司",
-      "units_issued": "14819019000"
+      "units_issued": "14402019000"
     },
     "00404A": {
       "name": "主動聯博動能50",
@@ -77,7 +77,7 @@
       "establish_date": "2026-05-28",
       "manager": "黃靜怡",
       "custodian": "台北富邦商業銀行股份有限公司",
-      "units_issued": "441795000"
+      "units_issued": "472295000"
     },
     "00405A": {
       "name": "主動富邦台灣龍耀",
@@ -88,7 +88,7 @@
       "establish_date": "2026-05-25",
       "manager": "高日告欣",
       "custodian": "彰化商業銀行股份有限公司",
-      "units_issued": "2913245000"
+      "units_issued": "2827245000"
     },
     "00406A": {
       "name": "主動中信台灣收益",
@@ -99,7 +99,7 @@
       "establish_date": "2026-06-02",
       "manager": "張書廷",
       "custodian": "合作金庫商業銀行股份有限公司",
-      "units_issued": "26786562000"
+      "units_issued": "30184062000"
     },
     "00407A": {
       "name": "主動凱基台灣",
@@ -110,7 +110,7 @@
       "establish_date": "2026-06-12",
       "manager": "趙偉志",
       "custodian": "彰化銀行股份有限公司",
-      "units_issued": "2659239000"
+      "units_issued": "2629739000"
     },
     "00408A": {
       "name": "主動第一金優股息",
@@ -121,7 +121,7 @@
       "establish_date": "2026-07-06",
       "manager": "張正中",
       "custodian": "臺灣中小企業銀行股份有限公司",
-      "units_issued": "161634000"
+      "units_issued": "161134000"
     },
     "00409A": {
       "name": "主動復華全球50",
@@ -132,7 +132,7 @@
       "establish_date": "2026-08-20",
       "manager": "胡家菱",
       "custodian": "國泰世華商業銀行股份有限公司",
-      "units_issued": "1449948000"
+      "units_issued": "1435448000"
     },
     "00410A": {
       "name": "主動永豐科技趨勢",
@@ -143,7 +143,7 @@
       "establish_date": "2026-07-23",
       "manager": "周力行",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "204360000"
+      "units_issued": "206860000"
     },
     "00412A": {
       "name": "主動安聯亞半導體",
@@ -154,7 +154,7 @@
       "establish_date": "2026-09-23",
       "manager": "蕭惠中",
       "custodian": "元大商業銀行股份有限公司",
-      "units_issued": "968988000"
+      "units_issued": "944988000"
     },
     "00413A": {
       "name": "主動玉山關鍵科技",
@@ -165,7 +165,7 @@
       "establish_date": "2026-11-03",
       "manager": "郭明玉",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "141650000"
+      "units_issued": "134150000"
     },
     "00415A": {
       "name": "主動群益核心50",
@@ -176,7 +176,7 @@
       "establish_date": "2026-10-06",
       "manager": "許育誌",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "1602190000"
+      "units_issued": "1595190000"
     },
     "00416A": {
       "name": "主動台新臺灣中小",
@@ -187,7 +187,7 @@
       "establish_date": "2026-10-14",
       "manager": "沈建宏",
       "custodian": "陽信商業銀行信託部",
-      "units_issued": "841597000"
+      "units_issued": "815097000"
     },
     "00418A": {
       "name": "主動復華台灣新星",
@@ -198,7 +198,7 @@
       "establish_date": "2026-10-29",
       "manager": "戎宜蘋",
       "custodian": "國泰世華商業銀行",
-      "units_issued": "973118000"
+      "units_issued": "940118000"
     },
     "00419A": {
       "name": "主動施羅德AI台股",
@@ -209,7 +209,7 @@
       "establish_date": "2026-11-13",
       "manager": "游信凱",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "25009000"
+      "units_issued": "24509000"
     },
     "00420A": {
       "name": "主動野村亞洲科技",
@@ -220,7 +220,51 @@
       "establish_date": "2026-11-09",
       "manager": "王柏強",
       "custodian": "合作金庫商業銀行股份有限公司",
-      "units_issued": "60436000"
+      "units_issued": "51436000"
+    },
+    "00421A": {
+      "name": "主動摩根日本鑫收",
+      "fund_type": "國外成分證券主動式交易所交易基金(股票)",
+      "full_name": "摩根收益傘型證券投資信託基金之摩根日本鑫收益主動式ETF證券投資信託基金",
+      "tracking_index": "不適用",
+      "listing_date": "2026-12-09",
+      "establish_date": "2026-11-30",
+      "manager": "吳昱聰",
+      "custodian": "元大商業銀行股份有限公司",
+      "units_issued": "34334000"
+    },
+    "00422A": {
+      "name": "主動摩根歐洲鑫收",
+      "fund_type": "國外成分證券主動式交易所交易基金(股票)",
+      "full_name": "摩根收益傘型證券投資信託基金之摩根歐洲鑫收益主動式ETF證券投資信託基金",
+      "tracking_index": "不適用",
+      "listing_date": "2026-12-09",
+      "establish_date": "2026-11-30",
+      "manager": "吳昱聰",
+      "custodian": "華南商業銀行股份有限公司",
+      "units_issued": "34229000"
+    },
+    "00423A": {
+      "name": "主動聯博全球高息",
+      "fund_type": "國外成分證券主動式交易所交易基金(股票)",
+      "full_name": "聯博全球股票ETF傘型證券投資信託基金之聯博全球高息增長主動式ETF證券投資信託基金",
+      "tracking_index": "不適用",
+      "listing_date": "2026-12-10",
+      "establish_date": "2026-12-01",
+      "manager": "黃靜怡",
+      "custodian": "第一商業銀行股份有限公司",
+      "units_issued": "33352000"
+    },
+    "00425A": {
+      "name": "主動聯博未來龍頭",
+      "fund_type": "國外成分證券主動式交易所交易基金(股票)",
+      "full_name": "聯博全球股票ETF傘型證券投資信託基金之聯博未來趨勢創新龍頭主動式ETF證券投資信託基金",
+      "tracking_index": "不適用",
+      "listing_date": "2026-12-10",
+      "establish_date": "2026-12-01",
+      "manager": "郭又語",
+      "custodian": "國泰世華商業銀行股份有限公司",
+      "units_issued": "27874000"
     },
     "0050": {
       "name": "元大台灣50",
@@ -231,7 +275,7 @@
       "establish_date": "2003-06-25",
       "manager": "陳重銓",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "26556500000"
+      "units_issued": "27059000000"
     },
     "0051": {
       "name": "元大中型100",
@@ -253,7 +297,7 @@
       "establish_date": "2006-08-28",
       "manager": "洪珮甄",
       "custodian": "台新國際商業銀行股份有限公司",
-      "units_issued": "2714000000"
+      "units_issued": "2675500000"
     },
     "0053": {
       "name": "元大科技市值(原:元大電子)",
@@ -264,7 +308,7 @@
       "establish_date": "2007-07-04",
       "manager": "陳威志",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "23488000"
+      "units_issued": "231404000"
     },
     "0054": {
       "name": "元大台商50",
@@ -286,7 +330,7 @@
       "establish_date": "2007-07-04",
       "manager": "程惇亞",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "120654000"
+      "units_issued": "165154000"
     },
     "0056": {
       "name": "元大高股息",
@@ -297,7 +341,7 @@
       "establish_date": "2007-12-13",
       "manager": "陳威志",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "15703034000"
+      "units_issued": "15945034000"
     },
     "0057": {
       "name": "富邦摩台",
@@ -352,7 +396,7 @@
       "establish_date": "2009-08-04",
       "manager": "張克豪",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "90616000"
+      "units_issued": "90116000"
     },
     "006203": {
       "name": "元大MSCI台灣",
@@ -385,7 +429,7 @@
       "establish_date": "2011-08-30",
       "manager": "林旻致",
       "custodian": "台新國際商業銀行股份有限公司",
-      "units_issued": "94272000"
+      "units_issued": "93772000"
     },
     "006206": {
       "name": "元大上證50",
@@ -396,7 +440,7 @@
       "establish_date": "2012-04-25",
       "manager": "李舒禾",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "25778000"
+      "units_issued": "25278000"
     },
     "006207": {
       "name": "復華滬深",
@@ -418,7 +462,7 @@
       "establish_date": "2012-06-22",
       "manager": "洪珮甄",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "1967040000"
+      "units_issued": "1980540000"
     },
     "00625K": {
       "name": "富邦上証+R",
@@ -440,7 +484,7 @@
       "establish_date": "2014-10-23",
       "manager": "曾逸江",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "11027848000"
+      "units_issued": "11618848000"
     },
     "00632R": {
       "name": "元大台灣50反1",
@@ -451,7 +495,7 @@
       "establish_date": "2014-10-23",
       "manager": "陳威志",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "2136707730"
+      "units_issued": "2068207730"
     },
     "00633L": {
       "name": "富邦上証正2",
@@ -484,7 +528,7 @@
       "establish_date": "2015-04-01",
       "manager": "洪佑銘",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "366014000"
+      "units_issued": "339514000"
     },
     "00636": {
       "name": "國泰中國A50",
@@ -495,7 +539,7 @@
       "establish_date": "2015-03-20",
       "manager": "楊庭杰",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "97946000"
+      "units_issued": "96446000"
     },
     "00636K": {
       "name": "國泰中國A50+U",
@@ -517,7 +561,7 @@
       "establish_date": "2015-05-06",
       "manager": "李舒禾",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "814606000"
+      "units_issued": "808606000"
     },
     "00638R": {
       "name": "元大滬深300反1",
@@ -561,7 +605,7 @@
       "establish_date": "2015-08-27",
       "manager": "林威宇",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "75258000"
+      "units_issued": "77758000"
     },
     "00642U": {
       "name": "期元大S&amp;P石油(原名：元大S&amp;P石油)",
@@ -572,7 +616,7 @@
       "establish_date": "2015-08-27",
       "manager": "黃議玄",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "45821000"
+      "units_issued": "45321000"
     },
     "00643": {
       "name": "群益深証中小",
@@ -583,7 +627,7 @@
       "establish_date": "2015-11-12",
       "manager": "洪祥益",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "71700000"
+      "units_issued": "71200000"
     },
     "00643K": {
       "name": "群益深証中小+R",
@@ -605,7 +649,7 @@
       "establish_date": "2015-10-28",
       "manager": "陳意雯",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "45997000"
+      "units_issued": "45497000"
     },
     "00646": {
       "name": "元大S&amp;P500",
@@ -616,7 +660,7 @@
       "establish_date": "2015-12-02",
       "manager": "盧永 祥",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "646985000"
+      "units_issued": "656485000"
     },
     "00647L": {
       "name": "元大S&amp;P500正2",
@@ -627,7 +671,7 @@
       "establish_date": "2015-12-02",
       "manager": "方雅婷",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "4916000"
+      "units_issued": "5416000"
     },
     "00648R": {
       "name": "元大S&amp;P500反1",
@@ -682,7 +726,7 @@
       "establish_date": "2016-03-16",
       "manager": "溫芳儀",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "52035000"
+      "units_issued": "51035000"
     },
     "00653L": {
       "name": "富邦印度正2",
@@ -693,7 +737,7 @@
       "establish_date": "2016-03-16",
       "manager": "林旻致",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "9403000"
+      "units_issued": "8403000"
     },
     "00654R": {
       "name": "富邦印度反1",
@@ -737,7 +781,7 @@
       "establish_date": "2016-04-25",
       "manager": "游凱卉",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "7113000"
+      "units_issued": "6613000"
     },
     "00657K": {
       "name": "國泰日經225+U",
@@ -803,7 +847,7 @@
       "establish_date": "2016-06-03",
       "manager": "洪珮甄",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "5176145000"
+      "units_issued": "5087145000"
     },
     "00663L": {
       "name": "國泰臺灣加權正2",
@@ -814,7 +858,7 @@
       "establish_date": "2016-07-01",
       "manager": "蘇鼎宇",
       "custodian": "台灣集中保管結算所託股份有限公",
-      "units_issued": "181663000"
+      "units_issued": "183663000"
     },
     "00664R": {
       "name": "國泰臺灣加權反1",
@@ -825,7 +869,7 @@
       "establish_date": "2016-07-01",
       "manager": "蘇鼎宇",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "675075000"
+      "units_issued": "712575000"
     },
     "00665L": {
       "name": "富邦恒生國企正2",
@@ -836,7 +880,7 @@
       "establish_date": "2016-07-21",
       "manager": "陳仲愷",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "406965000"
+      "units_issued": "404465000"
     },
     "00666R": {
       "name": "富邦恒生國企反1",
@@ -902,7 +946,7 @@
       "establish_date": "2017-02-14",
       "manager": "陳婉寧",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "92645000"
+      "units_issued": "93145000"
     },
     "00671R": {
       "name": "富邦NASDAQ 反1",
@@ -935,7 +979,7 @@
       "establish_date": "2016-09-30",
       "manager": "洪佑銘",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "864550646"
+      "units_issued": "739550646"
     },
     "00674R": {
       "name": "期元大S&amp;P黃金反1(原名：元大S&amp;P黃金反1)",
@@ -957,7 +1001,7 @@
       "establish_date": "2016-09-23",
       "manager": "林威宇",
       "custodian": "華南商業銀行股份有限公司",
-      "units_issued": "128786000"
+      "units_issued": "128286000"
     },
     "00676R": {
       "name": "富邦臺灣加權反1",
@@ -990,7 +1034,7 @@
       "establish_date": "2017-01-09",
       "manager": "張晏禎",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "11948000"
+      "units_issued": "10948000"
     },
     "00680L": {
       "name": "元大美債20正2",
@@ -1001,7 +1045,7 @@
       "establish_date": "2017-01-11",
       "manager": "蕭開豪",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "1157576000"
+      "units_issued": "1135576000"
     },
     "00681R": {
       "name": "元大美債20反1",
@@ -1056,7 +1100,7 @@
       "establish_date": "2017-03-23",
       "manager": "洪祥益",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "11583336000"
+      "units_issued": "12241336000"
     },
     "00686R": {
       "name": "群益臺灣加權反1",
@@ -1078,7 +1122,7 @@
       "establish_date": "2017-04-06",
       "manager": "林淑娟",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "464115000"
+      "units_issued": "447615000"
     },
     "00689R": {
       "name": "國泰20年美債反1",
@@ -1133,7 +1177,7 @@
       "establish_date": "2017-04-17",
       "manager": "鍾元怡",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "44166000"
+      "units_issued": "40666000"
     },
     "00698L": {
       "name": "元大美債7-10正2",
@@ -1177,7 +1221,7 @@
       "establish_date": "2017-08-09",
       "manager": "張辰煜",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "172391000"
+      "units_issued": "173891000"
     },
     "00702": {
       "name": "國泰標普低波高息",
@@ -1188,7 +1232,7 @@
       "establish_date": "2017-08-09",
       "manager": "林淑娟",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "6688000"
+      "units_issued": "7188000"
     },
     "00703": {
       "name": "台新MSCI中國",
@@ -1232,7 +1276,7 @@
       "establish_date": "2017-08-23",
       "manager": "陳易廷",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "109270853"
+      "units_issued": "109770853"
     },
     "00707R": {
       "name": "期元大S&amp;P日圓反1(原名：元大S&amp;P日圓反1)",
@@ -1254,7 +1298,7 @@
       "establish_date": "2017-08-23",
       "manager": "潘昶安",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "159073000"
+      "units_issued": "154073000"
     },
     "00709": {
       "name": "富邦歐洲",
@@ -1298,7 +1342,7 @@
       "establish_date": "2017-08-09",
       "manager": "曹君龍",
       "custodian": "玉山商業銀行股份有限公司",
-      "units_issued": "6262011000"
+      "units_issued": "6247011000"
     },
     "00713": {
       "name": "元大台灣高息低波",
@@ -1309,7 +1353,7 @@
       "establish_date": "2017-09-19",
       "manager": "蔡宗勳",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "1685012000"
+      "units_issued": "1701512000"
     },
     "00714": {
       "name": "群益道瓊美國地產",
@@ -1320,7 +1364,7 @@
       "establish_date": "2017-10-20",
       "manager": "李鈺涵",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "17567000"
+      "units_issued": "17067000"
     },
     "00715L": {
       "name": "期街口布蘭特正2",
@@ -1331,7 +1375,7 @@
       "establish_date": "2017-11-08",
       "manager": "林泳光",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "46191793"
+      "units_issued": "45691793"
     },
     "00716R": {
       "name": "華頓S&amp;P布蘭特反1",
@@ -1364,7 +1408,7 @@
       "establish_date": "2018-04-10",
       "manager": "曾萬勝",
       "custodian": "玉山商業銀行股份有限公司",
-      "units_issued": "40423000"
+      "units_issued": "44423000"
     },
     "00729R": {
       "name": "第一金工業30反一",
@@ -1386,7 +1430,7 @@
       "establish_date": "2018-01-30",
       "manager": "林旻致",
       "custodian": "臺灣新光商業銀行股份有限公司",
-      "units_issued": "68044000"
+      "units_issued": "67544000"
     },
     "00731": {
       "name": "復華富時高息低波",
@@ -1397,7 +1441,7 @@
       "establish_date": "2018-04-12",
       "manager": "劉昌祚",
       "custodian": "臺灣新光商業銀行股份有限公司",
-      "units_issued": "20100000"
+      "units_issued": "19600000"
     },
     "00732": {
       "name": "國泰RMB短期報酬",
@@ -1419,7 +1463,7 @@
       "establish_date": "2018-05-04",
       "manager": "蘇筱婷",
       "custodian": "彰化商業銀行股份有限公司",
-      "units_issued": "62466000"
+      "units_issued": "61966000"
     },
     "00735": {
       "name": "國泰臺韓科技",
@@ -1452,7 +1496,7 @@
       "establish_date": "2018-05-29",
       "manager": "游凱卉",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "23538000"
+      "units_issued": "24038000"
     },
     "00738U": {
       "name": "期元大道瓊白銀(原名：元大道瓊白銀)",
@@ -1463,7 +1507,7 @@
       "establish_date": "2018-05-23",
       "manager": "潘昶安",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "255299000"
+      "units_issued": "253799000"
     },
     "00739": {
       "name": "元大MSCI A股",
@@ -1474,7 +1518,7 @@
       "establish_date": "2018-06-19",
       "manager": "李舒禾",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "24988000"
+      "units_issued": "24488000"
     },
     "00742": {
       "name": "新光內需收益",
@@ -1507,7 +1551,7 @@
       "establish_date": "2018-10-24",
       "manager": "陳雯卿",
       "custodian": "兆豐國際商業銀行股份有限公司",
-      "units_issued": "243216000"
+      "units_issued": "233716000"
     },
     "00753L": {
       "name": "中信中國50正2",
@@ -1518,7 +1562,7 @@
       "establish_date": "2018-10-24",
       "manager": "陳雯卿",
       "custodian": "台北富邦商業銀行股份有限公司",
-      "units_issued": "784157000"
+      "units_issued": "777157000"
     },
     "00757": {
       "name": "統一FANG+",
@@ -1529,7 +1573,7 @@
       "establish_date": "2018-11-27",
       "manager": "林良一",
       "custodian": "玉山商業銀行",
-      "units_issued": "270994000"
+      "units_issued": "266994000"
     },
     "00762": {
       "name": "元大全球AI",
@@ -1584,7 +1628,7 @@
       "establish_date": "2019-01-22",
       "manager": "林淑娟",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "100458000"
+      "units_issued": "100958000"
     },
     "00771": {
       "name": "元大US高息特別股",
@@ -1650,7 +1694,7 @@
       "establish_date": "2019-03-20",
       "manager": "陳又又吉",
       "custodian": "彰化商業銀行股份有限公司",
-      "units_issued": "7531000"
+      "units_issued": "7031000"
     },
     "0080": {
       "name": "恒中國",
@@ -1694,7 +1738,7 @@
       "establish_date": "2019-04-23",
       "manager": "李翰林",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "1062465000"
+      "units_issued": "1055465000"
     },
     "00850": {
       "name": "元大臺灣ESG永續",
@@ -1705,7 +1749,7 @@
       "establish_date": "2019-08-15",
       "manager": "邱鉦淵",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "421444000"
+      "units_issued": "422444000"
     },
     "00851": {
       "name": "台新全球AI",
@@ -1727,7 +1771,7 @@
       "establish_date": "2019-08-15",
       "manager": "蘇鼎宇",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "5365000"
+      "units_issued": "5865000"
     },
     "00861": {
       "name": "元大全球未來通訊",
@@ -1749,7 +1793,7 @@
       "establish_date": "2019-11-15",
       "manager": "陳韻竹",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "336244000"
+      "units_issued": "338744000"
     },
     "00866": {
       "name": "新光Shiller CAPE",
@@ -1771,7 +1815,7 @@
       "establish_date": "2020-03-23",
       "manager": "沈廷陽",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "20488000"
+      "units_issued": "29488000"
     },
     "00876": {
       "name": "元大全球5G(原名:元大未來關鍵科技)",
@@ -1782,7 +1826,7 @@
       "establish_date": "2020-06-22",
       "manager": "李政剛",
       "custodian": "臺灣集中保管結算股份有限公司",
-      "units_issued": "95524000"
+      "units_issued": "96024000"
     },
     "00878": {
       "name": "國泰永續高股息",
@@ -1793,7 +1837,7 @@
       "establish_date": "2020-07-10",
       "manager": "江宇騰",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "20363790000"
+      "units_issued": "20705290000"
     },
     "00881": {
       "name": "國泰台灣科技龍頭",
@@ -1804,7 +1848,7 @@
       "establish_date": "2020-12-01",
       "manager": "蘇鼎宇",
       "custodian": "台灣集中保管結算所股份有限公司",
-      "units_issued": "3127903000"
+      "units_issued": "3129903000"
     },
     "00882": {
       "name": "中信中國高股息",
@@ -1815,7 +1859,7 @@
       "establish_date": "2021-01-27",
       "manager": "葉松炫",
       "custodian": "兆豐國際商業銀行股份有限公司",
-      "units_issued": "1762349000"
+      "units_issued": "1719849000"
     },
     "00885": {
       "name": "富邦越南",
@@ -1826,7 +1870,7 @@
       "establish_date": "2021-03-30",
       "manager": "陳仲愷",
       "custodian": "臺灣新光商業銀行股份有限公司",
-      "units_issued": "549238000"
+      "units_issued": "537738000"
     },
     "00891": {
       "name": "中信關鍵半導體",
@@ -1837,7 +1881,7 @@
       "establish_date": "2021-05-20",
       "manager": "張圭慧",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "2343090000"
+      "units_issued": "2345090000"
     },
     "00892": {
       "name": "富邦台灣半導體",
@@ -1848,7 +1892,7 @@
       "establish_date": "2021-06-02",
       "manager": "陳又又吉",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "429292000"
+      "units_issued": "425292000"
     },
     "00893": {
       "name": "國泰智能電動車",
@@ -1859,7 +1903,7 @@
       "establish_date": "2021-06-21",
       "manager": "游凱卉",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "351884000"
+      "units_issued": "350884000"
     },
     "00894": {
       "name": "中信小資高價30",
@@ -1881,7 +1925,7 @@
       "establish_date": "2021-08-02",
       "manager": "林威宇",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "140416000"
+      "units_issued": "139916000"
     },
     "00896": {
       "name": "中信綠能及電動車",
@@ -1892,7 +1936,7 @@
       "establish_date": "2021-09-09",
       "manager": "張苡琤",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "520880000"
+      "units_issued": "487880000"
     },
     "00897": {
       "name": "富邦基因免疫生技",
@@ -1903,7 +1947,7 @@
       "establish_date": "2021-09-24",
       "manager": "陳婉寧",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "116512000"
+      "units_issued": "113012000"
     },
     "00898": {
       "name": "國泰全球基因免疫與醫療革命ETF基金",
@@ -1914,7 +1958,7 @@
       "establish_date": "2021-11-11",
       "manager": "林淑娟",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "102976000"
+      "units_issued": "101976000"
     },
     "00899": {
       "name": "FT潔淨能源(原名:富蘭克林潔淨能源)",
@@ -1936,7 +1980,7 @@
       "establish_date": "2021-12-14",
       "manager": "林旻致",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "1398525000"
+      "units_issued": "1396525000"
     },
     "00901": {
       "name": "永豐智能車供應鏈",
@@ -1947,7 +1991,7 @@
       "establish_date": "2021-12-06",
       "manager": "王茗冠",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "89849000"
+      "units_issued": "88849000"
     },
     "00902": {
       "name": "中信電池及儲能",
@@ -1991,7 +2035,7 @@
       "establish_date": "2022-04-13",
       "manager": "江明鴻",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "365827000"
+      "units_issued": "365327000"
     },
     "00906": {
       "name": "大華元宇宙科技50",
@@ -2024,7 +2068,7 @@
       "establish_date": "2022-05-10",
       "manager": "蘇筱婷",
       "custodian": "彰化商業銀行股份有限公司",
-      "units_issued": "32416000"
+      "units_issued": "31916000"
     },
     "00909": {
       "name": "國泰全球數位支付服務ETF基金",
@@ -2046,7 +2090,7 @@
       "establish_date": "2022-07-12",
       "manager": "曾萬勝",
       "custodian": "臺灣中小企業銀行股份有限公司",
-      "units_issued": "107939000"
+      "units_issued": "105439000"
     },
     "00911": {
       "name": "兆豐洲際半導體",
@@ -2057,7 +2101,7 @@
       "establish_date": "2022-06-17",
       "manager": "詹佳",
       "custodian": "華南商業銀行",
-      "units_issued": "26903000"
+      "units_issued": "25903000"
     },
     "00912": {
       "name": "中信臺灣智慧50",
@@ -2068,7 +2112,7 @@
       "establish_date": "2022-06-22",
       "manager": "韓聖弘",
       "custodian": "彰化商業銀行股份有限公司",
-      "units_issued": "83753000"
+      "units_issued": "84253000"
     },
     "00913": {
       "name": "兆豐台灣晶圓製造ETF",
@@ -2090,7 +2134,7 @@
       "establish_date": "2022-08-01",
       "manager": "李郁馨",
       "custodian": "彰化商業銀行",
-      "units_issued": "485483000"
+      "units_issued": "480983000"
     },
     "00916": {
       "name": "國泰全球品牌50",
@@ -2101,7 +2145,7 @@
       "establish_date": "2022-09-16",
       "manager": "李翰林",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "81419000"
+      "units_issued": "79919000"
     },
     "00917": {
       "name": "中信特選金融",
@@ -2112,7 +2156,7 @@
       "establish_date": "2022-08-18",
       "manager": "張苡琤",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "66478000"
+      "units_issued": "66978000"
     },
     "00918": {
       "name": "大華優利高填息30 ETF",
@@ -2123,7 +2167,7 @@
       "establish_date": "2022-11-15",
       "manager": "郭修誠",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "4933264000"
+      "units_issued": "5330264000"
     },
     "00919": {
       "name": "群益台灣精選高息",
@@ -2134,7 +2178,7 @@
       "establish_date": "2022-10-13",
       "manager": "謝明志",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "20322635000"
+      "units_issued": "21680135000"
     },
     "00920": {
       "name": "富邦ESG綠色電力",
@@ -2145,7 +2189,7 @@
       "establish_date": "2022-10-12",
       "manager": "陳婉寧",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "19780000"
+      "units_issued": "18780000"
     },
     "00921": {
       "name": "兆豐龍頭等權重",
@@ -2178,7 +2222,7 @@
       "establish_date": "2023-02-24",
       "manager": "邱郁茹",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "983923000"
+      "units_issued": "988423000"
     },
     "00924": {
       "name": "復華S&amp;P500成長",
@@ -2189,7 +2233,7 @@
       "establish_date": "2023-04-12",
       "manager": "吳允翔",
       "custodian": "台北富邦商業銀行股份有限公司",
-      "units_issued": "433603000"
+      "units_issued": "435603000"
     },
     "00925": {
       "name": "新光標普電動車",
@@ -2211,7 +2255,7 @@
       "establish_date": "2023-05-26",
       "manager": "李郁馨",
       "custodian": "華南商業銀行",
-      "units_issued": "114982000"
+      "units_issued": "107982000"
     },
     "00927": {
       "name": "群益半導體收益",
@@ -2222,7 +2266,7 @@
       "establish_date": "2023-05-29",
       "manager": "謝明志",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "2341897000"
+      "units_issued": "2352397000"
     },
     "00929": {
       "name": "復華台灣科技優息",
@@ -2233,7 +2277,7 @@
       "establish_date": "2023-06-01",
       "manager": "許忠成",
       "custodian": "台北富邦商業銀行股份有限公司",
-      "units_issued": "6302139000"
+      "units_issued": "6502139000"
     },
     "00930": {
       "name": "永豐ESG低碳高息",
@@ -2244,7 +2288,7 @@
       "establish_date": "2023-07-07",
       "manager": "林永祥",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "161279000"
+      "units_issued": "159779000"
     },
     "00932": {
       "name": "兆豐永續高息等權",
@@ -2266,7 +2310,7 @@
       "establish_date": "2023-10-25",
       "manager": "張圭慧",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "550526000"
+      "units_issued": "557026000"
     },
     "00935": {
       "name": "野村臺灣新科技50",
@@ -2277,7 +2321,7 @@
       "establish_date": "2023-10-23",
       "manager": "林怡君",
       "custodian": "野村證券投資信託股份有限公司",
-      "units_issued": "1053504000"
+      "units_issued": "1062004000"
     },
     "00936": {
       "name": "台新永續高息中小型ETF",
@@ -2288,7 +2332,7 @@
       "establish_date": "2023-10-30",
       "manager": "黃鈺民",
       "custodian": "兆豐國際商業銀行股份有限公司",
-      "units_issued": "184297000"
+      "units_issued": "182797000"
     },
     "00938": {
       "name": "凱基優選30",
@@ -2299,7 +2343,7 @@
       "establish_date": "2024-10-14",
       "manager": "李郁馨",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "114516000"
+      "units_issued": "115516000"
     },
     "00939": {
       "name": "統一台灣高息動能ETF基金",
@@ -2321,7 +2365,7 @@
       "establish_date": "2024-03-18",
       "manager": "邱鉦淵",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "4936365000"
+      "units_issued": "4920365000"
     },
     "00941": {
       "name": "中信上游半導體",
@@ -2332,7 +2376,7 @@
       "establish_date": "2024-03-06",
       "manager": "葉松炫",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "432791000"
+      "units_issued": "420291000"
     },
     "00943": {
       "name": "兆豐電子高息等權",
@@ -2343,7 +2387,7 @@
       "establish_date": "2024-05-09",
       "manager": "吳朋鴻",
       "custodian": "臺灣土地銀行股份有限公司",
-      "units_issued": "68389000"
+      "units_issued": "67889000"
     },
     "00944": {
       "name": "野村趨勢動能高息",
@@ -2365,7 +2409,7 @@
       "establish_date": "2024-04-22",
       "manager": "王韻茹",
       "custodian": "永豐商業銀行",
-      "units_issued": "812318000"
+      "units_issued": "773318000"
     },
     "00946": {
       "name": "群益科技高息成長",
@@ -2376,7 +2420,7 @@
       "establish_date": "2024-04-29",
       "manager": "洪祥益",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "386746000"
+      "units_issued": "382746000"
     },
     "00947": {
       "name": "台新臺灣IC設計動能ETF基金",
@@ -2387,7 +2431,7 @@
       "establish_date": "2024-05-31",
       "manager": "黃鈺民",
       "custodian": "合作金庫商業銀行股份有限公司",
-      "units_issued": "425864000"
+      "units_issued": "435364000"
     },
     "00949": {
       "name": "復華日本龍頭",
@@ -2398,7 +2442,7 @@
       "establish_date": "2024-06-20",
       "manager": "劉昌祚",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "185928000"
+      "units_issued": "183428000"
     },
     "00951": {
       "name": "台新日本半導體ETF",
@@ -2409,7 +2453,7 @@
       "establish_date": "2024-07-16",
       "manager": "邱麒安",
       "custodian": "兆豐國際商業銀行股份有限公司",
-      "units_issued": "262042000"
+      "units_issued": "260042000"
     },
     "00952": {
       "name": "凱基台灣AI 50",
@@ -2431,7 +2475,7 @@
       "establish_date": "2024-08-12",
       "manager": "李忠泰",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "4423675000"
+      "units_issued": "4477175000"
     },
     "00954": {
       "name": "中信日本半導體",
@@ -2442,7 +2486,7 @@
       "establish_date": "2024-08-09",
       "manager": "許家瑜",
       "custodian": "華南商業銀行股份有限公司",
-      "units_issued": "150247000"
+      "units_issued": "143247000"
     },
     "00956": {
       "name": "中信日經高股息",
@@ -2464,7 +2508,7 @@
       "establish_date": "2024-09-09",
       "manager": "張怡琳",
       "custodian": "野村證券投資信託股份有限公司",
-      "units_issued": "60495000"
+      "units_issued": "60995000"
     },
     "00961": {
       "name": "FT臺灣永續高息",
@@ -2475,7 +2519,7 @@
       "establish_date": "2024-10-04",
       "manager": "江明鴻",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "784011000"
+      "units_issued": "758011000"
     },
     "00962": {
       "name": "台新AI優息動能基金",
@@ -2486,7 +2530,7 @@
       "establish_date": "2024-11-27",
       "manager": "王惜安",
       "custodian": "兆豐國際商業銀行股份有限公司",
-      "units_issued": "217420000"
+      "units_issued": "205420000"
     },
     "00963": {
       "name": "中信全球高股息",
@@ -2497,7 +2541,7 @@
       "establish_date": "2024-11-05",
       "manager": "施絜心",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "128433000"
+      "units_issued": "133433000"
     },
     "00964": {
       "name": "中信亞太高股息",
@@ -2508,7 +2552,7 @@
       "establish_date": "2024-11-05",
       "manager": "張苡琤",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "106124000"
+      "units_issued": "100124000"
     },
     "00965": {
       "name": "元大航太防衛科技",
@@ -2519,7 +2563,7 @@
       "establish_date": "2024-11-05",
       "manager": "李政剛",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "353492000"
+      "units_issued": "346992000"
     },
     "00971": {
       "name": "野村美國研發龍頭",
@@ -2552,7 +2596,7 @@
       "establish_date": "2025-01-20",
       "manager": "張圭慧",
       "custodian": "合作金庫商業銀行股份有限公司",
-      "units_issued": "315391000"
+      "units_issued": "313891000"
     },
     "009801": {
       "name": "中信美國創新科技",
@@ -2563,7 +2607,7 @@
       "establish_date": "2025-01-20",
       "manager": "張苡琤",
       "custodian": "元大商業銀行股份有限公司",
-      "units_issued": "89119000"
+      "units_issued": "88119000"
     },
     "009802": {
       "name": "富邦旗艦50",
@@ -2574,7 +2618,7 @@
       "establish_date": "2025-03-06",
       "manager": "林威宇",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "490495000"
+      "units_issued": "489995000"
     },
     "009803": {
       "name": "玉山市值動能50",
@@ -2585,7 +2629,7 @@
       "establish_date": "2025-03-03",
       "manager": "蔡長琛",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "374328000"
+      "units_issued": "390328000"
     },
     "009804": {
       "name": "聯邦台灣精彩50ETF基金",
@@ -2596,7 +2640,7 @@
       "establish_date": "2025-03-31",
       "manager": "周彥名",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "156392000"
+      "units_issued": "173392000"
     },
     "009805": {
       "name": "台新美國電力基建",
@@ -2607,7 +2651,7 @@
       "establish_date": "2025-05-02",
       "manager": "劉恆誌",
       "custodian": "臺灣土地銀行",
-      "units_issued": "571316000"
+      "units_issued": "540316000"
     },
     "009808": {
       "name": "華南永昌優選50",
@@ -2618,7 +2662,7 @@
       "establish_date": "2025-05-06",
       "manager": "蔣松原",
       "custodian": "元大銀行",
-      "units_issued": "38511000"
+      "units_issued": "38011000"
     },
     "009809": {
       "name": "富邦淨零ESG50",
@@ -2640,7 +2684,7 @@
       "establish_date": "2025-04-22",
       "manager": "游景德",
       "custodian": "華南商業銀行股份有限公司",
-      "units_issued": "873730000"
+      "units_issued": "859730000"
     },
     "009810": {
       "name": "玉山全球藍籌100",
@@ -2651,7 +2695,7 @@
       "establish_date": "2025-07-07",
       "manager": "蔡長琛",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "18154000"
+      "units_issued": "16654000"
     },
     "009811": {
       "name": "統一美國50ETF基金",
@@ -2673,7 +2717,7 @@
       "establish_date": "2025-09-08",
       "manager": "張怡琳",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "90382000"
+      "units_issued": "89382000"
     },
     "009813": {
       "name": "貝萊德標普卓越50",
@@ -2684,7 +2728,7 @@
       "establish_date": "2025-10-08",
       "manager": "楊貽甯",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "286324000"
+      "units_issued": "286824000"
     },
     "009816": {
       "name": "凱基台灣TOP50",
@@ -2695,7 +2739,7 @@
       "establish_date": "2026-01-22",
       "manager": "葉菀婷",
       "custodian": "兆豐國際商業銀行股份有限公司",
-      "units_issued": "15682844000"
+      "units_issued": "16237844000"
     },
     "009817": {
       "name": "國泰大和日本不動產收息ETF基金",
@@ -2706,7 +2750,7 @@
       "establish_date": "2026-01-26",
       "manager": "游凱卉",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "198936000"
+      "units_issued": "196936000"
     },
     "009818": {
       "name": "華南永昌NASDAQxT",
@@ -2717,7 +2761,7 @@
       "establish_date": "2026-03-11",
       "manager": "蔣松原",
       "custodian": "彰化銀行",
-      "units_issued": "42652000"
+      "units_issued": "41652000"
     },
     "009819": {
       "name": "中信數據及電力",
@@ -2728,7 +2772,7 @@
       "establish_date": "2026-04-14",
       "manager": "陳雯卿",
       "custodian": "臺灣中小企業銀行股份有限公司",
-      "units_issued": "559245000"
+      "units_issued": "552745000"
     },
     "00981A": {
       "name": "主動統一台股增長",
@@ -2739,7 +2783,7 @@
       "establish_date": "2025-05-15",
       "manager": "陳釧瑤",
       "custodian": "彰化商業銀行股份有限公司",
-      "units_issued": "12428209000"
+      "units_issued": "12094209000"
     },
     "00981T": {
       "name": "平衡凱基雙核收息",
@@ -2750,7 +2794,7 @@
       "establish_date": "2025-09-06",
       "manager": "張意聆",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "265761000"
+      "units_issued": "271261000"
     },
     "009820": {
       "name": "元大納斯達克精選",
@@ -2761,7 +2805,7 @@
       "establish_date": "2026-04-15",
       "manager": "方雅婷",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "925702000"
+      "units_issued": "930702000"
     },
     "009821": {
       "name": "野村稀土關鍵資源",
@@ -2772,7 +2816,7 @@
       "establish_date": "2026-06-08",
       "manager": "張怡琳",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "584340000"
+      "units_issued": "576840000"
     },
     "009824": {
       "name": "群益美國科技巨頭ETF基金",
@@ -2783,7 +2827,7 @@
       "establish_date": "2026-06-15",
       "manager": "李晉含",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "447847000"
+      "units_issued": "445847000"
     },
     "009826": {
       "name": "貝萊德世界股票",
@@ -2794,7 +2838,7 @@
       "establish_date": "2026-07-22",
       "manager": "楊貽甯",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "943804000"
+      "units_issued": "992804000"
     },
     "009827": {
       "name": "玉山未來全球算力",
@@ -2805,7 +2849,7 @@
       "establish_date": "2026-08-24",
       "manager": "楊立楷",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "222450000"
+      "units_issued": "220950000"
     },
     "009828": {
       "name": "中信台日韓PCB",
@@ -2816,7 +2860,7 @@
       "establish_date": "2026-08-24",
       "manager": "葉松炫",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "1774045000"
+      "units_issued": "1763545000"
     },
     "009829": {
       "name": "大華韓國KOSPI 50",
@@ -2827,7 +2871,7 @@
       "establish_date": "2026-08-12",
       "manager": "郭修誠",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "532370000"
+      "units_issued": "487870000"
     },
     "00982A": {
       "name": "主動群益台灣強棒",
@@ -2838,7 +2882,7 @@
       "establish_date": "2025-05-13",
       "manager": "陳沅易",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "2464436000"
+      "units_issued": "2455936000"
     },
     "00982D": {
       "name": "主動富邦動態入息",
@@ -2849,7 +2893,7 @@
       "establish_date": "2025-09-30",
       "manager": "黃詩紋",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "66729000"
+      "units_issued": "64229000"
     },
     "00982T": {
       "name": "平衡兆豐台美動能",
@@ -2860,7 +2904,18 @@
       "establish_date": "2025-12-16",
       "manager": "陳彥諦",
       "custodian": "元大商業銀行",
-      "units_issued": "17597000"
+      "units_issued": "16597000"
+    },
+    "009830": {
+      "name": "中信金屬及礦業",
+      "fund_type": "國外成分證券指數股票型基金",
+      "full_name": "中國信託標普金屬及礦業ETF證券投資信託基金",
+      "tracking_index": "標普金屬及礦業精選行業指數",
+      "listing_date": "2026-12-10",
+      "establish_date": "2026-12-01",
+      "manager": "施絜心",
+      "custodian": "臺灣中小企業銀行股份有限公司",
+      "units_issued": "31673000"
     },
     "009831": {
       "name": "FT核心AI電力算力",
@@ -2871,7 +2926,7 @@
       "establish_date": "2026-10-19",
       "manager": "江明鴻",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "140249000"
+      "units_issued": "142249000"
     },
     "009832": {
       "name": "兆豐美國黃金",
@@ -2882,7 +2937,7 @@
       "establish_date": "2026-10-16",
       "manager": "吳朋鴻",
       "custodian": "臺灣土地銀行",
-      "units_issued": "87166000"
+      "units_issued": "82666000"
     },
     "009833": {
       "name": "野村韓國科技30",
@@ -2893,7 +2948,7 @@
       "establish_date": "2026-11-09",
       "manager": "林亮妤",
       "custodian": "合作金庫商業銀行股份有限公司",
-      "units_issued": "33543000"
+      "units_issued": "23543000"
     },
     "009834": {
       "name": "貝萊德世界黃金",
@@ -2904,7 +2959,7 @@
       "establish_date": "2026-11-20",
       "manager": "楊貽甯",
       "custodian": "元大商業銀行股份有限公司",
-      "units_issued": "31486000"
+      "units_issued": "39486000"
     },
     "009835": {
       "name": "貝萊德世界礦業",
@@ -2915,7 +2970,18 @@
       "establish_date": "2026-11-20",
       "manager": "楊貽甯",
       "custodian": "元大商業銀行股份有限公司",
-      "units_issued": "21879000"
+      "units_issued": "20379000"
+    },
+    "009836": {
+      "name": "華南永昌娛樂科技",
+      "fund_type": "國外成分證券指數股票型基金",
+      "full_name": "華南永昌全球娛樂科技優選ETF證券投資信託基金",
+      "tracking_index": "彭博TIP全球娛樂科技優選指數",
+      "listing_date": "2026-12-23",
+      "establish_date": "2026-12-14",
+      "manager": "蔣松原",
+      "custodian": "台灣企銀",
+      "units_issued": "85589000"
     },
     "00983A": {
       "name": "主動中信ARK創新",
@@ -2926,7 +2992,7 @@
       "establish_date": "2025-06-10",
       "manager": "唐祖蔭、王建武",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "72186000"
+      "units_issued": "71186000"
     },
     "00983D": {
       "name": "主動富邦複合收益",
@@ -2937,7 +3003,7 @@
       "establish_date": "2025-09-30",
       "manager": "游陳達",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "89197000"
+      "units_issued": "88197000"
     },
     "00984A": {
       "name": "主動安聯台灣高息",
@@ -2948,7 +3014,7 @@
       "establish_date": "2025-07-03",
       "manager": "廖本隆",
       "custodian": "國泰世華商業銀行股份有限公司",
-      "units_issued": "726958000"
+      "units_issued": "723958000"
     },
     "00984D": {
       "name": "主動聯博全球非投",
@@ -2959,7 +3025,7 @@
       "establish_date": "2026-01-22",
       "manager": "陳俊憲",
       "custodian": "玉山商業銀行股份有限公司",
-      "units_issued": "1179057000"
+      "units_issued": "1175057000"
     },
     "00985A": {
       "name": "主動野村台灣50",
@@ -2970,7 +3036,7 @@
       "establish_date": "2025-07-08",
       "manager": "林浩詳",
       "custodian": "台北富邦商業銀行股份有限公司",
-      "units_issued": "1480789000"
+      "units_issued": "1457789000"
     },
     "00985B": {
       "name": "群益ESG投等債0-5",
@@ -2981,7 +3047,7 @@
       "establish_date": "2025-09-02",
       "manager": "呂汶芳",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "753001000"
+      "units_issued": "793501000"
     },
     "00986A": {
       "name": "主動台新龍頭成長",
@@ -3003,7 +3069,7 @@
       "establish_date": "2025-12-16",
       "manager": "魏永祥",
       "custodian": "彰化商業銀行股份有限公司",
-      "units_issued": "173143000"
+      "units_issued": "148643000"
     },
     "00988A": {
       "name": "主動統一全球創新",
@@ -3014,7 +3080,7 @@
       "establish_date": "2025-10-21",
       "manager": "陳意婷",
       "custodian": "元大商業銀行股份有限公司",
-      "units_issued": "2861437000"
+      "units_issued": "2771437000"
     },
     "00989A": {
       "name": "主動摩根美國科技",
@@ -3025,7 +3091,7 @@
       "establish_date": "2025-10-14",
       "manager": "蓋欣聖",
       "custodian": "中國信託商業銀行股份有限公司",
-      "units_issued": "60117000"
+      "units_issued": "58617000"
     },
     "00990A": {
       "name": "主動元大AI新經濟",
@@ -3036,7 +3102,7 @@
       "establish_date": "2025-12-02",
       "manager": "吳昭豪",
       "custodian": "臺灣銀行股份有限公司",
-      "units_issued": "2174022000"
+      "units_issued": "1992522000"
     },
     "00991A": {
       "name": "主動復華未來50",
@@ -3047,7 +3113,7 @@
       "establish_date": "2025-12-09",
       "manager": "呂宏宇",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "4825916000"
+      "units_issued": "4561416000"
     },
     "00991B": {
       "name": "貝萊德A級公司債",
@@ -3058,7 +3124,7 @@
       "establish_date": "2026-07-22",
       "manager": "楊貽甯",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "408828000"
+      "units_issued": "460328000"
     },
     "00992A": {
       "name": "主動群益科技創新",
@@ -3069,7 +3135,7 @@
       "establish_date": "2025-12-16",
       "manager": "陳朝政",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "3214455000"
+      "units_issued": "3234955000"
     },
     "00993A": {
       "name": "主動安聯台灣",
@@ -3080,7 +3146,7 @@
       "establish_date": "2026-01-20",
       "manager": "郭勁甫",
       "custodian": "中國信託商業銀行",
-      "units_issued": "771591000"
+      "units_issued": "776091000"
     },
     "00994A": {
       "name": "主動第一金台股優",
@@ -3091,7 +3157,7 @@
       "establish_date": "2025-12-26",
       "manager": "張正中",
       "custodian": "永豐商業銀行股份有限公司",
-      "units_issued": "231190000"
+      "units_issued": "220690000"
     },
     "00995A": {
       "name": "主動中信台灣卓越",
@@ -3102,7 +3168,7 @@
       "establish_date": "2026-01-13",
       "manager": "林奕邦",
       "custodian": "元大商業銀行股份有限公司",
-      "units_issued": "292535000"
+      "units_issued": "293035000"
     },
     "00996A": {
       "name": "主動兆豐台灣豐收",
@@ -3113,7 +3179,7 @@
       "establish_date": "2026-03-16",
       "manager": "王仲良",
       "custodian": "元大商業銀行",
-      "units_issued": "493399000"
+      "units_issued": "487399000"
     },
     "00997A": {
       "name": "主動群益美國增長",
@@ -3124,7 +3190,7 @@
       "establish_date": "2026-03-30",
       "manager": "吳承恕",
       "custodian": "臺灣集中保管結算所股份有限公司",
-      "units_issued": "1000377000"
+      "units_issued": "985377000"
     },
     "00999A": {
       "name": "主動野村臺灣高息",
@@ -3135,7 +3201,7 @@
       "establish_date": "2026-04-21",
       "manager": "游景德",
       "custodian": "第一商業銀行股份有限公司",
-      "units_issued": "1072017000"
+      "units_issued": "1061017000"
     }
   }
 }
