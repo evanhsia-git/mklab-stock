@@ -291,24 +291,44 @@ def probe_detail_api():
             f"script_srcs={script_srcs[:12]} inline_scripts={inline_script_count}"
         )
 
-        # 追查前端實際載入的 JS；只讀取並輸出疑似 API 路徑，不執行 JS、不輸出任意字串。
+        # 追查前端實際載入的 JS；先尊重 HTML <base href>，避免相對路徑錯誤落在 /fund-details/。
+        base_match = re.search(r"""<base\b[^>]*\bhref\s*=\s*(['"])(.*?)\1""", html, re.I | re.S)
+        document_base = urljoin(page.url, base_match.group(2).strip()) if base_match else page.url
+        if base_match:
+            print(f"[cathay-probe] official-page base_href={base_match.group(2).strip()!r} document_base={document_base}")
+        else:
+            print(f"[cathay-probe] official-page base_href=<absent>; document_base={document_base}")
         js_targets = [
             src for src in script_srcs
             if re.search(r"(?:main|scripts|runtime|vendor)\.[^/]+\.js(?:[?#].*)?$", src, re.I)
         ][:6]
         for src in js_targets:
-            js_url = urljoin(page.url, src)
+            js_url = urljoin(document_base, src)
             try:
                 js_response = requests.get(
                     js_url,
-                    headers={**UA, "Referer": page.url, "Accept": "*/*"},
+                    headers={**UA, "Referer": page.url, "Accept": "application/javascript, text/javascript, */*;q=0.8"},
                     timeout=25,
                 )
             except requests.RequestException as exc:
                 print(f"[cathay-probe] js-fetch failed file={src.rsplit('/', 1)[-1]} error={type(exc).__name__}")
                 continue
+            js_bytes = js_response.content
             js_text = js_response.text or ""
-            js_digest = hashlib.sha256(js_response.content).hexdigest()[:16]
+            js_digest = hashlib.sha256(js_bytes).hexdigest()[:16]
+            content_type_js = js_response.headers.get("Content-Type", "")
+            is_html = "text/html" in content_type_js.lower() or bool(
+                re.match(r"\s*(?:<!doctype\s+html|<html\b)", js_text, re.I)
+            )
+            print(
+                f"[cathay-probe] js-bundle file={src.rsplit('/', 1)[-1]} "
+                f"requested_url={js_url} final_url={js_response.url} "
+                f"HTTP={js_response.status_code} bytes={len(js_bytes)} "
+                f"sha256={js_digest} content_type={content_type_js!r} is_html={is_html}"
+            )
+            if js_response.status_code != 200 or is_html:
+                print(f"[cathay-probe] js-bundle-rejected file={src.rsplit('/', 1)[-1]} reason=not_javascript")
+                continue
             endpoint_patterns = (
                 r"""(?i)(?:https?:)?[/\\]{1,2}api[/\\][A-Za-z0-9_./?=&{}%-]{1,180}""",
                 r"""(?i)cwapi\.[a-z0-9.-]+[^"'\s<>]{0,160}""",
@@ -318,11 +338,6 @@ def probe_detail_api():
             for pattern in endpoint_patterns:
                 candidates.update(re.findall(pattern, js_text))
             safe_candidates = sorted(x[:180] for x in candidates)[:30]
-            print(
-                f"[cathay-probe] js-bundle file={src.rsplit('/', 1)[-1]} "
-                f"HTTP={js_response.status_code} bytes={len(js_response.content)} "
-                f"sha256={js_digest} content_type={js_response.headers.get('Content-Type', '')!r}"
-            )
             print(f"[cathay-probe] js-endpoint-candidates file={src.rsplit('/', 1)[-1]} values={safe_candidates}")
         if page.status_code == 200 and has_portfolio and stock_codes:
             print(f"[cathay-probe] official-page ETF={symbol} HTML appears to contain portfolio data")
