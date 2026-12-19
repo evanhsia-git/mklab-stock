@@ -1298,9 +1298,8 @@ def main():
         doc["holdings"] = holdings
         src_count = Counter((v or {}).get("src") for v in holdings.values())
         doc.setdefault("meta", {})["src_counts"] = dict(src_count)
-        out = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        HOLDINGS_PATH.write_bytes(out)
-        print(f"[active-etf] ✅ 已寫入 {HOLDINGS_PATH}（{len(out)/1024:.0f} KB）src_counts={dict(src_count)}")
+        out_size = _dr.atomic_write_json(HOLDINGS_PATH, doc)
+        print(f"[active-etf] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB）src_counts={dict(src_count)}")
     return 1 if fail else 0
 
 
