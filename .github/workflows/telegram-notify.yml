@@ -16,6 +16,7 @@ on:
     workflows:
       - "daily-update"
       - "qa-gate"
+      - "github-pages"
       - "pages build and deployment"
     types:
       - completed

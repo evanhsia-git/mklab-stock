@@ -1,5 +1,7 @@
 # mklab_watchdog 排程（PR2）：每日台北時間 18:30（UTC 10:30）工作日執行 --mode check。
 # 設計約束：
+# - schedule-audit：延遲被 Guard 攔截的 Run（DELAYED_NOOP）與次要班次缺班僅為 warning，維持綠燈；
+#   主班缺班（MISSING）、Guard 異常放行、failed、partial 才紅燈。
 # - 唯讀檢查（--mode check，永不帶 --allow-selfheal；自癒維持 SELFHEAL_ENABLED=False）
 # - 路徑全經旗標傳入（--repo/--venv-py/--repo-slug），Actions 執行路徑獨立完整，不依賴 VPS
 # - 健康（exit 0）靜默；退出碼非 0 才呼叫既有 telegram_notify.py 告警（未設定 Secrets 時 SKIPPED）
@@ -101,6 +103,21 @@ jobs:
           ALERT_KEY=$(python3 -c 'import hashlib,json,sys; d=json.load(open(sys.argv[1])); rows=d.get("schedule_incidents",[]); raw="\\n".join(sorted(str(x.get("schedule"))+"|"+str(x.get("expected_at"))+"|"+str(x.get("classification")) for x in rows) + [str(x) for x in d.get("monitoring_failures",[])] + [str(x) for x in d.get("skipped_incomplete_run_ids",[])]); print(hashlib.sha256(raw.encode()).hexdigest()[:24])' "$OUT" 2>/dev/null || echo unknown)
           echo "alert_key=$ALERT_KEY" >> "$GITHUB_OUTPUT"
           cat "$OUT"
+
+      - name: 稽核摘要（Job Summary）
+        if: always() && steps.audit.outputs.exit_code != ''
+        continue-on-error: true
+        run: |
+          python3 - "$RUNNER_TEMP/schedule-audit.json" "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1], encoding="utf-8"))
+          with open(sys.argv[2], "a", encoding="utf-8") as f:
+              f.write("### 排程稽核（schedule-audit）\n\n")
+              f.write("- status: **%s**（exit %s）\n" % (d.get("status"), d.get("exit_code")))
+              f.write("- %s\n" % d.get("summary", ""))
+              for w in d.get("schedule_warnings", []):
+                  f.write("- 次要班次警示：%s @ %s（不計入異常）\n" % (w.get("schedule"), w.get("expected_at")))
+          PY
 
       - name: 還原排程告警去重標記
         id: alert_cache

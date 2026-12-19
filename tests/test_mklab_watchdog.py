@@ -1545,7 +1545,9 @@ class ModeIsolationTests(unittest.TestCase):
                                return_value={"TWSE": "2026-12-05", "TPEX": "2026-12-05",
                                              "feed": {}, "health": {}}), \
              mock.patch.object(g, "check_repo_status", return_value=git_st), \
-             mock.patch.object(g.subprocess, "run", self._patched_run()):
+             mock.patch.object(g.subprocess, "run", self._patched_run()), \
+             mock.patch.object(g, "verify_recovery",
+                               return_value={"ok": False, "issues": ["stubbed: verify 不在此測試範圍"]}):
             out = g.selfheal(snap, git_st, actions)
         self.assertTrue(out["eligible"], "來源公告日 > 線上 as_of＝真停更，符合自癒候選")
         # 不實際執行：QA/push 已被 mock；verify 需網路——檢查流程走到 verify 即可
@@ -2409,7 +2411,7 @@ class ScheduleAuditTests(unittest.TestCase):
         run = {"databaseId": 49483039995, "createdAt": "2026-12-15T06:53:05Z",
                "status": "completed", "conclusion": "success"}
         item = g.audit_schedule_run(run, "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=false")
-        self.assertEqual(item["classification"], "OUT_OF_WINDOW_BLOCKED")
+        self.assertEqual(item["classification"], "DELAYED_NOOP")
         self.assertFalse(item["in_allowed_window"])
 
     def test_48971320906_out_of_window_guard_unknown(self):
@@ -2422,7 +2424,7 @@ class ScheduleAuditTests(unittest.TestCase):
         run = {"databaseId": 49520186258, "createdAt": "2026-12-15T10:35:40Z",
                "status": "completed", "conclusion": "success"}
         item = g.audit_schedule_run(run, "SCHEDULE: 0 13 * * *\n[schedule-guard] allowed=false")
-        self.assertEqual(item["classification"], "OUT_OF_WINDOW_BLOCKED")
+        self.assertEqual(item["classification"], "DELAYED_NOOP")
 
     def test_in_window_does_not_claim_data_complete(self):
         run = {"databaseId": 1, "createdAt": "2026-12-15T09:35:00Z",
@@ -2698,11 +2700,11 @@ class ScheduleAuditTests(unittest.TestCase):
     def test_expected_schedule_out_of_window(self):
         now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
         audited = [{"schedule": "30 9 * * 1-5", "created_at": "2026-12-15T19:10:00+08:00",
-                    "run_id": "13", "classification": "OUT_OF_WINDOW_BLOCKED"}]
+                    "run_id": "13", "classification": "DELAYED_NOOP"}]
         rows = g.evaluate_expected_schedules(now, audited)
         target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
                       and x["expected_at"].startswith("2026-12-15"))
-        self.assertEqual(target["classification"], "OUT_OF_WINDOW")
+        self.assertEqual(target["classification"], "DELAYED_NOOP")
 
     def test_delayed_2100_cron_successfully_recovers_us_early_schedule(self):
         tz = dt.timezone(dt.timedelta(hours=8))
@@ -2731,7 +2733,7 @@ class ScheduleAuditTests(unittest.TestCase):
             "schedule": "0 13 * * *",
             "created_at": "2026-12-16T05:32:00+08:00",
             "run_id": "blocked-2100",
-            "classification": "OUT_OF_WINDOW_BLOCKED",
+            "classification": "DELAYED_NOOP",
             "guard_allowed": False,
             "run_conclusion": "success",
         }
@@ -2763,7 +2765,7 @@ class ScheduleAuditTests(unittest.TestCase):
             "schedule": "30 9 * * 1-5",
             "created_at": "2026-12-15T19:53:05+08:00",
             "run_id": "late-next-day",
-            "classification": "OUT_OF_WINDOW_BLOCKED",
+            "classification": "DELAYED_NOOP",
         }]
         rows = g.evaluate_expected_schedules(now, audited, lookback_days=3)
         dec14 = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
@@ -2771,7 +2773,7 @@ class ScheduleAuditTests(unittest.TestCase):
         dec15 = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
                      and x["expected_at"].startswith("2026-12-15"))
         self.assertEqual(dec14["classification"], "MISSING")
-        self.assertEqual(dec15["classification"], "OUT_OF_WINDOW")
+        self.assertEqual(dec15["classification"], "DELAYED_NOOP")
         self.assertEqual(dec15["run_id"], "late-next-day")
 
     def test_expected_schedule_does_not_claim_run_before_next_occurrence(self):
@@ -2781,7 +2783,7 @@ class ScheduleAuditTests(unittest.TestCase):
             "schedule": "30 9 * * 1-5",
             "created_at": "2026-12-15T14:53:05+08:00",
             "run_id": "early",
-            "classification": "OUT_OF_WINDOW_BLOCKED",
+            "classification": "DELAYED_NOOP",
         }]
         rows = g.evaluate_expected_schedules(now, audited, lookback_days=3)
         dec16 = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
@@ -2816,7 +2818,7 @@ class ScheduleAuditTests(unittest.TestCase):
             'dow=4, schedule=30 22 * * 1-5, window=0390-0480'
         )
         item = g.audit_schedule_run(run, log)
-        self.assertEqual(item["classification"], "OUT_OF_WINDOW_BLOCKED")
+        self.assertEqual(item["classification"], "DELAYED_NOOP")
         self.assertFalse(item["in_allowed_window"])
         self.assertEqual(item["guard_window"], "0390-0480")
         self.assertEqual(item["guard_evaluated_at"], "2026-12-17T10:43:52+08:00")

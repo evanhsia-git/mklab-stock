@@ -867,7 +867,8 @@ jobs:
           for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
 
   # 17:30 台股晚班漏觸發監控：獨立 schedule cron，查詢同日 17:20–18:29 台北時間建立的 daily-update schedule Run。
-  # 只偵測／告警，不 dispatch、不碰資料；真正補跑仍交由既有 21:00 due-only catch-up，避免重複更新。
+  # 只偵測、不 dispatch、不碰資料；未見 Run 僅以 warning 呈現（GitHub 延遲屬常態，不應讓每日紅燈）。
+  # 真正補跑仍交由既有 21:00／23:00 due-only catch-up，避免重複更新。
   schedule-miss-audit:
     needs: [schedule-guard]
     if: >-
@@ -903,9 +904,10 @@ jobs:
                   summary.write("- 結果：**已找到自動排程 Run**\n- " + line + "\n")
               else:
                   msg = "未找到今日 17:30 台股晚班 schedule Run（查核窗口：台北 17:20–18:29）。"
-                  print("::error::" + msg)
-                  summary.write("- 結果：**漏觸發**\n- " + msg + "\n- 復原：既有 21:00 due-only 補跑檢查未完成子任務。\n")
-                  raise SystemExit(1)
+                  # GitHub 排程可延遲數小時；19:15 查核時 Run 可能尚未建立，屬預期內。
+                  # 僅警示、不以失敗結束；資料缺口由 21:00／23:00 補跑班與 check 模式的新鮮度檢查負責。
+                  print("::warning::" + msg)
+                  summary.write("- 結果：**未見 Run（僅警示）**\n- " + msg + "\n- 復原：21:00／23:00 補跑班的 due 判斷會補齊未完成子任務；延遲的 Run 若晚到，會由 schedule-guard 成功 no-op。\n")
           PY
   # P2 失敗班自動重試：等全部 job 結束後判定（skipped 不算 failure）。
   # 有失敗且本次不是重試（inputs.retry != '1'）→ 重觸發自身一次（retry=1 防循環）。

@@ -51,6 +51,7 @@ SITE_URL = f"https://evanhsia-git.github.io/mklab-stock/"  # 公開站點（部�
 MONITORED = {
     "daily-update": "daily-update",
     "qa-gate": "qa-gate",
+    "github-pages": "pages",
     "pages build and deployment": "pages",
     "health-check": "health-check",
 }
