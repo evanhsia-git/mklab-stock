@@ -18,7 +18,6 @@
     },
     "holdings": {
       "type": "object",
-      "minProperties": 1,
       "additionalProperties": {
         "type": "object",
         "required": ["name", "market", "issuer", "n", "src", "asof", "items", "n_listed"],
