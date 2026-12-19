@@ -2,13 +2,13 @@
   "meta": {
     "as_of": "2026-12-19",
     "rules_version": "4.0.0",
-    "count": 374,
+    "count": 375,
     "excluded_count": 0,
     "excluded_syms": [],
     "category_counts": {
-      "active": 42,
+      "active": 43,
       "dividend_high": 34,
-      "active_cap": 26,
+      "active_cap": 27,
       "tech": 35,
       "theme": 80,
       "global": 87,
@@ -4904,6 +4904,20 @@
       "category_reasons": {
         "active": "尾碼 A",
         "dividend_high": "名稱含「高息」"
+      },
+      "pay_frequency": null
+    },
+    {
+      "sym": "00425A",
+      "name": "主動聯博未來龍頭",
+      "market": "TWSE",
+      "categories": [
+        "active",
+        "active_cap"
+      ],
+      "category_reasons": {
+        "active": "尾碼 A",
+        "active_cap": "主動且寬基（A 尾碼）"
       },
       "pay_frequency": null
     }
