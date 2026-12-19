@@ -8931,8 +8931,8 @@
       "fee_source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
       "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
-      "fee_verified_at": null,
-      "fee_verified_source": null
+      "fee_verified_at": "2026-12-19",
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
     },
     {
       "sym": "00425A",
@@ -8984,8 +8984,8 @@
       "fee_source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
       "fee_verified": false,
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
-      "fee_verified_at": null,
-      "fee_verified_source": null
+      "fee_verified_at": "2026-12-19",
+      "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
     }
   ]
 }
