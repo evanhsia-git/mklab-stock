@@ -748,7 +748,8 @@ def check_schemas(doc_cache):
         msgs["ERROR"].append(f"schema_validator import 失敗（{e}）")
         return msgs
     for path, schema_name in (("stocks.json", "master.schema.json"),
-                              ("etf-meta.json", "etf-meta.schema.json")):
+                              ("etf-meta.json", "etf-meta.schema.json"),
+                              ("etf-holdings.json", "etf-holdings.schema.json")):
         doc = doc_cache.get(path)
         if not isinstance(doc, dict):
             msgs["SKIPPED"].append(f"{path}: 未解析（{schema_name} 跳過）")
