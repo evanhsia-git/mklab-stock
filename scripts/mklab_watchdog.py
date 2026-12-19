@@ -781,7 +781,7 @@ def audit_schedule_run(run, log_text):
     # 補跑班：guard 放行即為 CATCHUP_EXECUTED（良性）；攔截且 workflow success 為 DELAYED_NOOP。
     if schedule in CATCHUP_SCHEDULES and result["run_conclusion"] == "success" and result["guard_allowed"] is not None:
         result["classification"] = "CATCHUP_EXECUTED" if result["guard_allowed"] else "DELAYED_NOOP"
-        result["note"] = "補跑班依 due-gate 判定執行（任意時段，台股盤中除外）" if result["guard_allowed"] else "補跑班在台股盤中被攔截（非故障）"
+        result["note"] = "補跑班依 due-gate 判定執行（任意時段，台股盤中除外）" if result["guard_allowed"] else "補跑班被 Guard 攔截並以成功 no-op 結束（非故障）"
         return result
     if in_window:
         if result["guard_allowed"] is None:
