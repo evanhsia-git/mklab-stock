@@ -196,7 +196,7 @@ def main():
         current = holdings.get(sym) or {}
         incoming_asof = str(asof or (day.isoformat() if day else "")).replace("/", "-")
         current_asof = str(current.get("asof") or "").replace("/", "-")
-        if current_asof and incoming_asof and incoming_asof < current_asof:
+        if current_asof and (not incoming_asof or incoming_asof < current_asof):
             fail.append(sym)
             print(f"  [{i}/{len(targets)}] {sym} ⏭ PCF 日期 {incoming_asof} 舊於現有 {current_asof}，保留舊值")
             continue
