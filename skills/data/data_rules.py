@@ -1165,7 +1165,7 @@ def atomic_write_json(path, document, *, compact=True):
                 json.dump(document, stream, ensure_ascii=False, separators=(",", ":"))
             else:
                 json.dump(document, stream, ensure_ascii=False, indent=2)
-                stream.write("\\n")
+                stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(tmp_path, target)
