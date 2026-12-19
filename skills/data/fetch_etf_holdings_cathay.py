@@ -12,7 +12,7 @@
      （entry 結構不變：name/market/issuer/n/src/asof/items/n_listed；src='CATHAY'）
 
 用法：/root/venvs/quant/bin/python3 skills/data/fetch_etf_holdings_cathay.py [--dry-run]
-注意：需要 pandas/openpyxl（quant venv）。無效 FundCode 的特徵是 HTTP 200 + 0 bytes。
+注意：需要 pandas/openpyxl（quant venv）。無效 FundCode 的特徵是 HTTP 200 + 0 bytes。403/429/5xx 不得當成無資料；國泰 PCF 公開頁雖可查申購買回資訊，但尚未驗證「基金持股」連結是否提供與本資料集同口徑的完整持股，因此不得直接把申購籃子當成基金實際持股備援。
 """
 import io
 import json
@@ -38,10 +38,31 @@ BREAK_WORDS = {"項目", "債券", "基金代號", "現金", "合計", "小計"}
 BACK_DAYS = 4
 
 
+class CathayHTTPError(RuntimeError):
+    """國泰官方端點拒絕/無法服務；保留端點與 HTTP 狀態供 Actions 診斷。"""
+
+    def __init__(self, endpoint, status_code, fund_code=None, symbol=None, search_date=None):
+        self.endpoint = endpoint
+        self.status_code = status_code
+        self.fund_code = fund_code
+        self.symbol = symbol
+        self.search_date = search_date
+        details = [f"HTTP {status_code}", f"endpoint={endpoint}"]
+        if symbol:
+            details.append(f"ETF={symbol}")
+        if fund_code:
+            details.append(f"FundCode={fund_code}")
+        if search_date:
+            details.append(f"SearchDate={search_date}")
+        super().__init__(" ".join(details))
+
+
 def get_fundcode_map():
     """GetRealTimeEstimateNavList → {stockCode: fundCode}（全部國泰 ETF）。"""
-    r = requests.get(f"{BASE}/GetRealTimeEstimateNavList", headers=UA, timeout=20)
-    r.raise_for_status()
+    endpoint = "GetRealTimeEstimateNavList"
+    r = requests.get(f"{BASE}/{endpoint}", headers=UA, timeout=20)
+    if r.status_code != 200:
+        raise CathayHTTPError(endpoint, r.status_code)
     d = r.json()
     if d.get("returnCode") != "2000":
         raise RuntimeError(f"GetRealTimeEstimateNavList returnCode={d.get('returnCode')}")
@@ -50,14 +71,19 @@ def get_fundcode_map():
             if x.get("stockCode") and x.get("fundCode")}
 
 
-def fetch_excel(fund_code):
-    """由今天往回試 SearchDate；回 (df, asof) 或 (None, None)。"""
+def fetch_excel(fund_code, symbol=None):
+    """由今天往回試 SearchDate；403/429/5xx 立即中止，避免同一封鎖端點被反覆請求。"""
+    endpoint = "DownloadETFWeightExcel"
     today = dt.date.today()
     for back in range(BACK_DAYS):
         day = today - dt.timedelta(days=back)
-        r = requests.get(f"{BASE}/DownloadETFWeightExcel",
-                         params={"FundCode": fund_code, "SearchDate": day.strftime("%Y/%m/%d")},
+        search_date = day.strftime("%Y/%m/%d")
+        r = requests.get(f"{BASE}/{endpoint}",
+                         params={"FundCode": fund_code, "SearchDate": search_date},
                          headers=UA, timeout=20)
+        # 403 是拒絕存取，不是「當日無資料」；429/5xx 也不應逐日或逐檔放大請求。
+        if r.status_code in (403, 429) or r.status_code >= 500:
+            raise CathayHTTPError(endpoint, r.status_code, fund_code, symbol, search_date)
         if r.status_code != 200 or len(r.content) < 1000:
             continue
         try:
@@ -143,16 +169,38 @@ def main():
     syms = sorted(holdings.keys())
     print(f"[cathay] etf-holdings.json 現有 {len(syms)} 檔")
 
-    fc_map = get_fundcode_map()
+    try:
+        fc_map = get_fundcode_map()
+    except (CathayHTTPError, requests.RequestException) as exc:
+        print(f"[cathay] 官方基金代碼 API 失敗：{exc}", file=sys.stderr)
+        return 1
     print(f"[cathay] 官方對照表：{len(fc_map)} 檔（GetRealTimeEstimateNavList）")
     targets = [s for s in syms if s in fc_map]
     print(f"[cathay] 可升級為官方來源：{len(targets)} 檔")
+    if not targets:
+        print("[cathay] ❌ 現有 ETF 清單與官方 FundCode 對照表沒有交集，拒絕回報成功", file=sys.stderr)
+        return 1
 
     ok, fail = [], []
     stats = {"rows": 0, "navs": 0}
+    blocked = False
+    not_attempted = []
     for i, sym in enumerate(targets, 1):
         fc = fc_map[sym]
-        df, tried_day = fetch_excel(fc)
+        try:
+            df, tried_day = fetch_excel(fc, symbol=sym)
+        except (CathayHTTPError, requests.RequestException) as exc:
+            fail.append(sym)
+            blocked = isinstance(exc, requests.RequestException) or (
+                isinstance(exc, CathayHTTPError)
+                and (exc.status_code in (403, 429) or exc.status_code >= 500)
+            )
+            print(f"  [{i}/{len(targets)}] {sym}（{fc}）❌ 官方端點請求失敗：{exc}", file=sys.stderr)
+            if blocked:
+                not_attempted = targets[i:]
+                print("[cathay] 停止本輪後續請求，避免對拒絕/故障端點持續重試", file=sys.stderr)
+                break
+            continue
         items, asof, extra = parse_excel(df)
         if not items:
             fail.append(sym)
@@ -180,6 +228,8 @@ def main():
     print(f"\n[cathay] 成功 {len(ok)}／失敗 {len(fail)}；總持股列數 {stats['rows']}；含官方淨值 {stats['navs']} 檔")
     if fail:
         print(f"[cathay] 失敗清單: {fail}")
+    if not_attempted:
+        print(f"[cathay] 因端點拒絕/故障而未嘗試（{len(not_attempted)} 檔）: {not_attempted}")
     if dry:
         print("[cathay] --dry-run：未寫入")
         return 0
@@ -195,7 +245,9 @@ def main():
         out = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         HOLDINGS_PATH.write_bytes(out)
         print(f"[cathay] ✅ 已寫入 {HOLDINGS_PATH}（{len(out)/1024:.0f} KB），src_counts={dict(src_count)}")
-    return 0
+    # 任一 ETF 失敗或因端點阻擋而未嘗試，都必須回傳非零；
+    # update_state 才不會把「資料未完整」誤記為來源 succeeded。
+    return 1 if fail or not_attempted else 0
 
 
 if __name__ == "__main__":
