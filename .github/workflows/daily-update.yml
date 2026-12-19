@@ -452,7 +452,7 @@ jobs:
             fi
           }
           if [[ "${{ inputs.group }}" == "tw-etf" && "$MODE" == "dry-run" && "${{ inputs.cathay_probe }}" == "true" ]]; then
-            # 診斷隔離：只啟動依賴安裝與 dry-run holdings-run，不執行 ETF NAV／Meta／其他更新步驟。
+            # 診斷隔離：只啟動依賴安裝與唯讀探測；跳過 holdings-run／歷史累積／PCF 驗證及其他更新步驟。
             add tw-etf-holdings
           elif [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             add tw-etf-nav; add tw-etf-holdings
