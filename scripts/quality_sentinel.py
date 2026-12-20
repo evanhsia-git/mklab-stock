@@ -19,6 +19,7 @@ import datetime as dt
 import gzip
 import io
 import json
+import os
 import subprocess
 import sys
 import urllib.request
@@ -31,7 +32,35 @@ SENTINEL_ALERT_WORKDAYS = 3
 
 REPO = "/root/mklab-stock"
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
-PY = sys.executable  # 哨兵必須以 /root/venvs/quant/bin/python3 執行（排程腳本慣例）
+
+# P1：統一使用 quant venv Python 執行 MKLAB 專屬子程序
+# Hermes execute_code 使用 Python 3.14.9 Hermes venv，缺少 pandas/yfinance/requests；
+# quant venv (Python 3.12.3) 已安裝所有 MKLAB 依賴。
+QUANT_PY = "/root/venvs/quant/bin/python3"
+PY = QUANT_PY  # 哨兵必須以 /root/venvs/quant/bin/python3 執行（排程腳本慣例）
+
+
+def _ensure_quant_python() -> None:
+    """環境健康檢查：確認 quant venv Python 存在且可執行。
+    
+    缺少套件時明確報錯，不得自動 pip install（P1 限制 #4）。
+    """
+    import subprocess
+    if not os.path.exists(QUANT_PY):
+        raise RuntimeError(
+            f"quant venv Python 不存在：{QUANT_PY}\n"
+            f"請確認 /root/venvs/quant/ 未被刪除或重建。"
+        )
+    probe = subprocess.run(
+        [QUANT_PY, "-c", "import pandas, requests, yfinance; print('quant venv OK')"],
+        capture_output=True, text=True, timeout=15,
+    )
+    if probe.returncode != 0:
+        raise RuntimeError(
+            f"quant venv Python 缺少必要套件：{QUANT_PY}\n"
+            f"stderr: {probe.stderr.strip()}\n"
+            f"請手動安裝依賴，不得自動 pip install。"
+        )
 
 
 def online_asof():
@@ -70,7 +99,7 @@ def selfheal():
         if r.returncode != 0:
             return (f"🛑 自癒中止：{cmd} 失敗（exit {r.returncode}）——需人工檢查\n"
                     f"最後輸出：{(r.stdout or r.stderr).strip().splitlines()[-1][:160]}")
-    gate = subprocess.run(["python3", "skills/qa-gate/qa_gate.py", "--gate"], cwd=REPO,
+    gate = subprocess.run([QUANT_PY, "skills/qa-gate/qa_gate.py", "--gate"], cwd=REPO,
                           capture_output=True, text=True, timeout=900)
     if gate.returncode != 0:
         errs = [l for l in (gate.stdout or "").splitlines()
@@ -112,6 +141,8 @@ def health_summary():
 
 def main():
     lines = []
+    # P1：執行前先確認 quant venv 環境健康，缺少套件時明確報錯，不自動 pip install
+    _ensure_quant_python()
     try:
         asof = online_asof()
     except Exception as exc:

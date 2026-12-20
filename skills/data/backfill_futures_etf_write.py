@@ -18,6 +18,31 @@ import subprocess
 import sys
 import tempfile
 
+# P1：統一使用 quant venv Python 執行 MKLAB 專屬子程序
+QUANT_PY = "/root/venvs/quant/bin/python3"
+
+
+def _ensure_quant_python() -> None:
+    """環境健康檢查：確認 quant venv Python 存在且可執行。
+    
+    缺少套件時明確報錯，不得自動 pip install（P1 限制 #4）。
+    """
+    if not os.path.exists(QUANT_PY):
+        raise RuntimeError(
+            f"quant venv Python 不存在：{QUANT_PY}\n"
+            f"請確認 /root/venvs/quant/ 未被刪除或重建。"
+        )
+    probe = subprocess.run(
+        [QUANT_PY, "-c", "import pandas, requests, yfinance; print('quant venv OK')"],
+        capture_output=True, text=True, timeout=15,
+    )
+    if probe.returncode != 0:
+        raise RuntimeError(
+            f"quant venv Python 缺少必要套件：{QUANT_PY}\n"
+            f"stderr: {probe.stderr.strip()}\n"
+            f"請手動安裝依賴，不得自動 pip install。"
+        )
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DATA = os.path.join(ROOT, "data")
 KLINE_FIELDS = ["date", "open", "high", "low", "close", "volume"]
@@ -49,6 +74,8 @@ def merge_rows(existing_rows, new_by_date):
 
 def write_all(per_sym):
     """寫入六檔 kline → 跑 append_prices（prices＋manifest）→ 驗證。回 exit code。"""
+    # P1：執行前先確認 quant venv 環境健康，缺少套件時明確報錯，不自動 pip install
+    _ensure_quant_python()
     print("[write] 開始寫入六檔 kline（6 欄含成交量，atomic）")
     for sym, rep in sorted(per_sym.items()):
         path = os.path.join(DATA, "kline", f"{sym}.json")
@@ -71,7 +98,7 @@ def write_all(per_sym):
         atomic_write_json(path, doc)
 
     print("[write] 跑 append_prices.py --market tw（年度行情＋manifest 更新＋provenance 稽核）")
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "skills", "data", "append_prices.py"),
+    r = subprocess.run([QUANT_PY, os.path.join(ROOT, "skills", "data", "append_prices.py"),
                         "--market", "tw"], capture_output=True, text=True)
     sys.stdout.write(r.stdout[-2000:] if r.stdout else "")
     if r.returncode not in (0,):

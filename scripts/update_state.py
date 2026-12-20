@@ -28,6 +28,35 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# P1：統一使用 quant venv Python 執行 MKLAB 專屬子程序
+# Hermes execute_code 使用 Python 3.14.9 Hermes venv，缺少 pandas/yfinance/requests；
+# quant venv (Python 3.12.3) 已安裝所有 MKLAB 依賴，子程序呼叫必須指向 quant venv。
+QUANT_PY = "/root/venvs/quant/bin/python3"
+
+
+def _ensure_quant_python() -> None:
+    """環境健康檢查：確認 quant venv Python 存在且可執行。
+    
+    缺少套件時明確報錯，不得自動 pip install（P1 限制 #4）。
+    """
+    if not os.path.exists(QUANT_PY):
+        raise RuntimeError(
+            f"quant venv Python 不存在：{QUANT_PY}\n"
+            f"請確認 /root/venvs/quant/ 未被刪除或重建。"
+        )
+    # 快速 probe：確認 quant venv 能 import 必要套件
+    import subprocess
+    probe = subprocess.run(
+        [QUANT_PY, "-c", "import pandas, requests, yfinance; print('quant venv OK')"],
+        capture_output=True, text=True, timeout=15,
+    )
+    if probe.returncode != 0:
+        raise RuntimeError(
+            f"quant venv Python 缺少必要套件：{QUANT_PY}\n"
+            f"stderr: {probe.stderr.strip()}\n"
+            f"請手動安裝依賴，不得自動 pip install。"
+        )
 # 測試可透過 UPDATE_STATE_PATH 指向暫存檔，避免動到正式 fetch-log.json
 STATE_PATH = os.environ.get("UPDATE_STATE_PATH") or os.path.join(ROOT, "data", "fetch-log.json")
 TRADE_CALENDAR_PATH = os.path.join(ROOT, "data", "reference", "trade-calendar.json")
@@ -491,7 +520,7 @@ def cmd_holdings_run(args):
             print(f"[holdings] {name}: dry-run 待執行（{script}）")
             ran.append(name)
             continue
-        command = [sys.executable, os.path.join(ROOT, script)]
+        command = [QUANT_PY, os.path.join(ROOT, script)]
         failed_symbols = None
         result_schema_version = None
         if name == "active":
@@ -638,6 +667,8 @@ def main(argv=None):
     sub.add_parser("holdings-finalize", help="QA 通過後提交 ETF holdings 本期最終狀態")
     sub.add_parser("outcome-summary", help="輸出交易日完整性 Job Summary（markdown）")
     args = ap.parse_args(argv)
+    # P1：執行前先確認 quant venv 環境健康，缺少套件時明確報錯，不自動 pip install
+    _ensure_quant_python()
     try:
         if args.cmd == "check":
             return cmd_check(args)
