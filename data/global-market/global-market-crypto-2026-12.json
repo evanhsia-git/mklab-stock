@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "crypto",
+    "as_of": "2026-12-18",
+    "source": "yfinance (免 key, 雲端 pip install) + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）",
+    "schema_version": "1.0.0",
+    "record_count": 1,
+    "month": "2026-12"
+  },
+  "macro": {
+    "btc": {
+      "label": "比特幣",
+      "unit": "USD",
+      "value": 44711.91,
+      "prev_value": 44772.54,
+      "chg_pct": -0.14,
+      "chg_20d": -25.43,
+      "as_of": "2026-12-18",
+      "yf": "BTC-USD",
+      "desc": "比特幣兌美元現貨價格"
+    }
+  }
+}

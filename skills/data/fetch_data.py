@@ -2070,6 +2070,116 @@ def run_indices():
                        {"meta": meta, "indices": indices, "etfs": etfs, "macro": macro},
                        indent=2)
 
+    # P1：同時寫入 data/global-market/ 月份分離檔案（一層資料夾，不建立年份子目錄）
+    _gm_month = stamp[:7]  # YYYY-MM
+    _gm_dir = os.path.join(OUT, "global-market")
+    try:
+        os.makedirs(_gm_dir, exist_ok=True)
+
+        # 1. global-market-index：所有指數 + ETF
+        _index_payload = {
+            "meta": {
+                "data_domain": "global-market",
+                "data_category": "index",
+                "as_of": stamp,
+                "source": meta.get("source", ""),
+                "schema_version": SCHEMA_VERSION,
+                "record_count": len(indices) + len(etfs),
+                "index_count": len(indices),
+                "etf_count": len(etfs),
+                "month": _gm_month,
+            },
+            "indices": indices,
+            "etfs": etfs,
+        }
+        _atomic_write_json(
+            os.path.join(_gm_dir, f"global-market-index-{_gm_month}.json"),
+            _index_payload,
+            indent=2,
+        )
+
+        # 2. global-market-fx：匯率 (usd_twd, dxy)
+        _fx_keys = ["usd_twd", "dxy"]
+        _fx = {k: macro.get(k) for k in _fx_keys if k in macro}
+        _atomic_write_json(
+            os.path.join(_gm_dir, f"global-market-fx-{_gm_month}.json"),
+            {
+                "meta": {
+                    "data_domain": "global-market",
+                    "data_category": "fx",
+                    "as_of": stamp,
+                    "source": meta.get("source", ""),
+                    "schema_version": SCHEMA_VERSION,
+                    "record_count": len(_fx),
+                    "month": _gm_month,
+                },
+                "macro": _fx,
+            },
+            indent=2,
+        )
+
+        # 3. global-market-commodities：商品 (gold, oil, copper)
+        _comm_keys = ["gold", "oil", "copper"]
+        _comm = {k: macro.get(k) for k in _comm_keys if k in macro}
+        _atomic_write_json(
+            os.path.join(_gm_dir, f"global-market-commodities-{_gm_month}.json"),
+            {
+                "meta": {
+                    "data_domain": "global-market",
+                    "data_category": "commodities",
+                    "as_of": stamp,
+                    "source": meta.get("source", ""),
+                    "schema_version": SCHEMA_VERSION,
+                    "record_count": len(_comm),
+                    "month": _gm_month,
+                },
+                "macro": _comm,
+            },
+            indent=2,
+        )
+
+        # 4. global-market-vix：VIX
+        _vix = {"vix": macro.get("vix")} if "vix" in macro else {}
+        _atomic_write_json(
+            os.path.join(_gm_dir, f"global-market-vix-{_gm_month}.json"),
+            {
+                "meta": {
+                    "data_domain": "global-market",
+                    "data_category": "vix",
+                    "as_of": stamp,
+                    "source": meta.get("source", ""),
+                    "schema_version": SCHEMA_VERSION,
+                    "record_count": len(_vix),
+                    "month": _gm_month,
+                },
+                "macro": _vix,
+            },
+            indent=2,
+        )
+
+        # 5. global-market-crypto：虛擬貨幣 (btc)
+        _crypto = {"btc": macro.get("btc")} if "btc" in macro else {}
+        _atomic_write_json(
+            os.path.join(_gm_dir, f"global-market-crypto-{_gm_month}.json"),
+            {
+                "meta": {
+                    "data_domain": "global-market",
+                    "data_category": "crypto",
+                    "as_of": stamp,
+                    "source": meta.get("source", ""),
+                    "schema_version": SCHEMA_VERSION,
+                    "record_count": len(_crypto),
+                    "month": _gm_month,
+                },
+                "macro": _crypto,
+            },
+            indent=2,
+        )
+
+        LOG.info(f"global-market 月份檔案已寫入 data/global-market/ ({_gm_month})")
+    except OSError as e:
+        LOG.warn(f"global-market 月份檔案寫入失敗（不影響主檔 indices.json）：{e}")
+
     # 歷史快照（2026-12-02 Ivan 指示：要有記錄數據的功能，可比對歷史）——
     # 每日一份 data/indices-history/<date>.json（indices+etfs+macro 全量），
     # 供前端/分析比對過去任一天的全球股市、情緒與原物料數值。

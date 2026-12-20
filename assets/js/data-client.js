@@ -127,13 +127,37 @@
   }
 
   /** 讀取 indices.json（大盤、ETF、巨集指標） */
+  /* P1：優先讀取 data/global-market/ 月份分離檔案，失敗時回退到舊的 indices.json（相容機制） */
   function indices() {
-    return json('indices');
+    const curMonth = new Date().toISOString().slice(0, 7); // YYYY-MM (使用者本地時區)
+    const newName = `global-market/global-market-index-${curMonth}.json`;
+    return _fetch(newName).catch(e => {
+      console.warn('[data-client] indices 新檔讀取失敗，回退舊檔 indices.json:', e && e.message);
+      return json('indices');
+    });
   }
 
   /** 讀取巨集指標 */
+  /* P1：優先從 global-market 分類檔案讀取並合併，失敗時回退到 indices.json macro 欄位 */
   function macro() {
-    return json('indices').then(d => d && d.macro ? d.macro : {});
+    const curMonth = new Date().toISOString().slice(0, 7);
+    const cats = ['fx', 'commodities', 'vix', 'crypto'];
+    const promises = cats.map(c =>
+      _fetch(`global-market/global-market-${c}-${curMonth}.json`).catch(e => null)
+    );
+    return Promise.all(promises).then(results => {
+      const merged = {};
+      let anyOk = false;
+      results.forEach((r, i) => {
+        if (r && r.macro) {
+          Object.assign(merged, r.macro);
+          anyOk = true;
+        }
+      });
+      if (anyOk) return merged;
+      // 回退到舊的 indices.json
+      return json('indices').then(d => d && d.macro ? d.macro : {});
+    });
   }
 
   /** TWII K 線（260 天） */

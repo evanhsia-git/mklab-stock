@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "vix",
+    "as_of": "2026-12-18",
+    "source": "yfinance (免 key, 雲端 pip install) + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）",
+    "schema_version": "1.0.0",
+    "record_count": 1,
+    "month": "2026-12"
+  },
+  "macro": {
+    "vix": {
+      "label": "VIX 恐慌指數",
+      "unit": "",
+      "value": 20.38,
+      "prev_value": 23.77,
+      "chg_pct": -14.26,
+      "chg_20d": -43.22,
+      "as_of": "2026-12-17",
+      "yf": "^VIX",
+      "desc": "CBOE 波動率指數，衡量市場恐慌程度"
+    }
+  }
+}
