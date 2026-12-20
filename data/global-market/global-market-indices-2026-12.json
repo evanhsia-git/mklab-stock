@@ -8,9 +8,9 @@
     "schema_version": "1.0.0",
     "record_count": 21,
     "index_count": 21,
-    "etf_count": 19,
+    "etf_count": 0,
     "month": "2026-12",
-    "note": "ETF 已從 global-market-indices 移出，避免與 P3/P5 重複搬遷。ETF 分類詳見 PR 說明。US10y 歸類於 macro（利率），不得錯誤歸類為匯率（fx）。"
+    "note": "ETF 已從 global-market-indices 移出，避免與 P3/P5 重複搬遷。本檔僅包含 21 個市場指數，etfs 陣列為空。etf_count=0 表示無 ETF 資料，不與索引計數混用。US10y 歸類於 macro（利率），不得錯誤歸類為匯率（fx）。"
   },
   "indices": [
     {
