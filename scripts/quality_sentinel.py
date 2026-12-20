@@ -19,6 +19,7 @@ import datetime as dt
 import gzip
 import io
 import json
+import os
 import subprocess
 import sys
 import urllib.request
@@ -31,7 +32,48 @@ SENTINEL_ALERT_WORKDAYS = 3
 
 REPO = "/root/mklab-stock"
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
-PY = sys.executable  # 哨兵必須以 /root/venvs/quant/bin/python3 執行（排程腳本慣例）
+
+# P1：MKLAB 子程序 Python 解析（GitHub-first，不硬編碼 VPS 路徑）
+# 優先順序：
+#   1. MKLAB_PYTHON 環境變數（VPS 可設為 /root/venvs/quant/bin/python3）
+#   2. sys.executable（目前執行環境的 Python，GitHub Actions Runner 適用）
+# 不將 VPS 絕對路徑寫為所有環境共用的唯一執行路徑。
+MKLAB_PY = os.environ.get("MKLAB_PYTHON") or sys.executable
+PY = MKLAB_PY  # 哨兵使用 MKLAB_PY（環境變數可覆蓋，否則回退 sys.executable）
+
+
+def _resolve_mklab_python() -> str:
+    """回傳 MKLAB 子程序應使用的 Python 可執行檔路徑。
+
+    優先使用 MKLAB_PYTHON 環境變數，否則回退到目前執行環境的
+    sys.executable。不檢查、不依賴 VPS 特定路徑。
+    """
+    return MKLAB_PY
+
+
+def _ensure_mklab_python() -> None:
+    """環境健康檢查：確認目前選定的 MKLAB Python 可執行並載入必要套件。
+
+    僅在 MKLAB_PYTHON 環境變數被明確設定時才進行套件檢查；
+    否則回退到 sys.executable，依賴執行環境（CI Runner）已預先安裝依賴。
+    缺少套件時明確報錯，不得自動 pip install。
+    """
+    import subprocess
+    py = _resolve_mklab_python()
+    # 只有當使用者透過 MKLAB_PYTHON 明確指定 Python 時，才進行套件健康檢查。
+    # 未設定環境變數時，使用 sys.executable，信任執行環境已妥善準備。
+    if "MKLAB_PYTHON" not in os.environ:
+        return
+    probe = subprocess.run(
+        [py, "-c", "import pandas, requests, yfinance; print('mklab python OK')"],
+        capture_output=True, text=True, timeout=15,
+    )
+    if probe.returncode != 0:
+        raise RuntimeError(
+            f"MKLAB Python 缺少必要套件：{py}\n"
+            f"stderr: {probe.stderr.strip()}\n"
+            f"請手動安裝依賴，不得自動 pip install。"
+        )
 
 
 def online_asof():
@@ -70,7 +112,7 @@ def selfheal():
         if r.returncode != 0:
             return (f"🛑 自癒中止：{cmd} 失敗（exit {r.returncode}）——需人工檢查\n"
                     f"最後輸出：{(r.stdout or r.stderr).strip().splitlines()[-1][:160]}")
-    gate = subprocess.run(["python3", "skills/qa-gate/qa_gate.py", "--gate"], cwd=REPO,
+    gate = subprocess.run([MKLAB_PY, "skills/qa-gate/qa_gate.py", "--gate"], cwd=REPO,
                           capture_output=True, text=True, timeout=900)
     if gate.returncode != 0:
         errs = [l for l in (gate.stdout or "").splitlines()
@@ -112,6 +154,8 @@ def health_summary():
 
 def main():
     lines = []
+    # P1：執行前先確認 MKLAB Python 環境健康，缺少套件時明確報錯，不自動 pip install
+    _ensure_mklab_python()
     try:
         asof = online_asof()
     except Exception as exc:

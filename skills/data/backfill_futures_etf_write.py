@@ -18,6 +18,45 @@ import subprocess
 import sys
 import tempfile
 
+# P1：MKLAB 子程序 Python 解析（GitHub-first，不硬編碼 VPS 路徑）
+# 優先順序：
+#   1. MKLAB_PYTHON 環境變數（VPS 可設為 /root/venvs/quant/bin/python3）
+#   2. sys.executable（目前執行環境的 Python，GitHub Actions Runner 適用）
+# 不將 VPS 絕對路徑寫為所有環境共用的唯一執行路徑。
+MKLAB_PY = os.environ.get("MKLAB_PYTHON") or sys.executable
+
+
+def _resolve_mklab_python() -> str:
+    """回傳 MKLAB 子程序應使用的 Python 可執行檔路徑。
+
+    優先使用 MKLAB_PYTHON 環境變數，否則回退到目前執行環境的
+    sys.executable。不檢查、不依賴 VPS 特定路徑。
+    """
+    return MKLAB_PY
+
+
+def _ensure_mklab_python() -> None:
+    """環境健康檢查：確認目前選定的 MKLAB Python 可執行並載入必要套件。
+
+    僅在 MKLAB_PYTHON 環境變數被明確設定時才進行套件檢查；
+    否則回退到 sys.executable，依賴執行環境（CI Runner）已預先安裝依賴。
+    缺少套件時明確報錯，不得自動 pip install。
+    """
+    # 只有當使用者透過 MKLAB_PYTHON 明確指定 Python 時，才進行套件健康檢查。
+    # 未設定環境變數時，使用 sys.executable，信任執行環境已妥善準備。
+    if "MKLAB_PYTHON" not in os.environ:
+        return
+    probe = subprocess.run(
+        [MKLAB_PY, "-c", "import pandas, requests, yfinance; print('mklab python OK')"],
+        capture_output=True, text=True, timeout=15,
+    )
+    if probe.returncode != 0:
+        raise RuntimeError(
+            f"MKLAB Python 缺少必要套件：{MKLAB_PY}\n"
+            f"stderr: {probe.stderr.strip()}\n"
+            f"請手動安裝依賴，不得自動 pip install。"
+        )
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DATA = os.path.join(ROOT, "data")
 KLINE_FIELDS = ["date", "open", "high", "low", "close", "volume"]
@@ -49,6 +88,8 @@ def merge_rows(existing_rows, new_by_date):
 
 def write_all(per_sym):
     """寫入六檔 kline → 跑 append_prices（prices＋manifest）→ 驗證。回 exit code。"""
+    # P1：執行前先確認 MKLAB Python 環境健康，缺少套件時明確報錯，不自動 pip install
+    _ensure_mklab_python()
     print("[write] 開始寫入六檔 kline（6 欄含成交量，atomic）")
     for sym, rep in sorted(per_sym.items()):
         path = os.path.join(DATA, "kline", f"{sym}.json")
@@ -71,7 +112,7 @@ def write_all(per_sym):
         atomic_write_json(path, doc)
 
     print("[write] 跑 append_prices.py --market tw（年度行情＋manifest 更新＋provenance 稽核）")
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "skills", "data", "append_prices.py"),
+    r = subprocess.run([MKLAB_PY, os.path.join(ROOT, "skills", "data", "append_prices.py"),
                         "--market", "tw"], capture_output=True, text=True)
     sys.stdout.write(r.stdout[-2000:] if r.stdout else "")
     if r.returncode not in (0,):

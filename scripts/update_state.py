@@ -28,6 +28,47 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# P1：MKLAB 子程序 Python 解析（GitHub-first，不硬編碼 VPS 路徑）
+# 優先順序：
+#   1. MKLAB_PYTHON 環境變數（VPS 可設為 /root/venvs/quant/bin/python3）
+#   2. sys.executable（目前執行環境的 Python，GitHub Actions Runner 適用）
+# 不將 VPS 絕對路徑寫為所有環境共用的唯一執行路徑。
+MKLAB_PY = os.environ.get("MKLAB_PYTHON") or sys.executable
+
+
+def _resolve_mklab_python() -> str:
+    """回傳 MKLAB 子程序應使用的 Python 可執行檔路徑。
+
+    優先使用 MKLAB_PYTHON 環境變數，否則回退到目前執行環境的
+    sys.executable。不檢查、不依賴 VPS 特定路徑。
+    """
+    return MKLAB_PY
+
+
+def _ensure_mklab_python() -> None:
+    """環境健康檢查：確認目前選定的 MKLAB Python 可執行並載入必要套件。
+
+    僅在 MKLAB_PYTHON 環境變數被明確設定時才進行套件檢查；
+    否則回退到 sys.executable，依賴執行環境（CI Runner）已預先安裝依賴。
+    缺少套件時明確報錯，不得自動 pip install。
+    """
+    py = _resolve_mklab_python()
+    # 只有當使用者透過 MKLAB_PYTHON 明確指定 Python 時，才進行套件健康檢查。
+    # 未設定環境變數時，使用 sys.executable，信任執行環境已妥善準備。
+    if "MKLAB_PYTHON" not in os.environ:
+        return
+    import subprocess
+    probe = subprocess.run(
+        [py, "-c", "import pandas, requests, yfinance; print('mklab python OK')"],
+        capture_output=True, text=True, timeout=15,
+    )
+    if probe.returncode != 0:
+        raise RuntimeError(
+            f"MKLAB Python 缺少必要套件：{py}\n"
+            f"stderr: {probe.stderr.strip()}\n"
+            f"請手動安裝依賴，不得自動 pip install。"
+        )
 # 測試可透過 UPDATE_STATE_PATH 指向暫存檔，避免動到正式 fetch-log.json
 STATE_PATH = os.environ.get("UPDATE_STATE_PATH") or os.path.join(ROOT, "data", "fetch-log.json")
 TRADE_CALENDAR_PATH = os.path.join(ROOT, "data", "reference", "trade-calendar.json")
@@ -491,7 +532,7 @@ def cmd_holdings_run(args):
             print(f"[holdings] {name}: dry-run 待執行（{script}）")
             ran.append(name)
             continue
-        command = [sys.executable, os.path.join(ROOT, script)]
+        command = [MKLAB_PY, os.path.join(ROOT, script)]
         failed_symbols = None
         result_schema_version = None
         if name == "active":
@@ -638,6 +679,8 @@ def main(argv=None):
     sub.add_parser("holdings-finalize", help="QA 通過後提交 ETF holdings 本期最終狀態")
     sub.add_parser("outcome-summary", help="輸出交易日完整性 Job Summary（markdown）")
     args = ap.parse_args(argv)
+    # P1：執行前先確認 MKLAB Python 環境健康，缺少套件時明確報錯，不自動 pip install
+    _ensure_mklab_python()
     try:
         if args.cmd == "check":
             return cmd_check(args)
