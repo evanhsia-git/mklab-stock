@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cathay ETF MoneyDJ all-holdings adapter tests."""
 import importlib.util
+import json
 import os
 import unittest
 
@@ -55,6 +56,19 @@ class MoneyDJAllHoldingsTests(unittest.TestCase):
                 reason = module.unsupported_reason(symbol, {"name": "國泰一般股票型 ETF"})
                 self.assertIn("人工提供成分股", reason)
                 self.assertIn("停止自動探測", reason)
+
+    def test_manual_holdings_notes_keep_etf_holdings_json_valid(self):
+        path = os.path.join(ROOT, "data", "etf-holdings.json")
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        expected = {"00657", "00736", "00737", "00770", "00875", "00893"}
+        holdings = doc.get("holdings") or {}
+        for symbol in expected:
+            with self.subTest(symbol=symbol):
+                entry = holdings[symbol]
+                self.assertIn("人工提供成分股", entry["source_note"])
+                self.assertIsInstance(entry.get("items"), list)
+                self.assertTrue(entry["items"])
 
     def test_holdings_source_failure_cannot_block_etf_nav_or_publish(self):
         workflow = open(os.path.join(ROOT, ".github", "workflows", "daily-update.yml"),
