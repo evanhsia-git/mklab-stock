@@ -1,7 +1,7 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "https://mklab-stock.github.io/schemas/v2.2-domain-separation.schema.json#",
   "title": "MKLAB v2.2 Domain Separation Schema",
-  "description": "六大資料領域獨立化計畫 v2.2 統一 Schema 模板",
+  "description": "MKLAB 自訂驗證規格（NOT JSON Schema Draft-07）。六大資料領域獨立化計畫 v2.2 統一 Schema 模板。此規格由 skills/data/v2_2_shared_writer.py 內建的 SCHEMA_REGISTRY 與本文件同步維護，用於驗證月份檔案的結構完整性。",
   "version": "1.0.0",
   "domains": {
     "global-market": {
