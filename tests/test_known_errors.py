@@ -674,30 +674,16 @@ _, _common3 = _etf_diff.compute_scale(_h3, _h3)
 check("換股比對 scale：共同持股 <3 → insufficient（寧缺勿假）",
       not _etf_diff.valid_scale(1.0, _common3), f"common={_common3}")
 
-# 國泰官方 Excel 解析器回歸測試（fixture 錄製 2026-11-20 00878；防 pandas/openpyxl 行為變化）
+# 國泰 ETF MoneyDJ 遷移後日期契約測試（舊官方 Excel 來源已停用）
 import importlib.util as _ilu2
-_spec2 = _ilu2.spec_from_file_location("cathay_fetch", "skills/data/fetch_etf_holdings_cathay.py")
+_spec2 = _ilu2.spec_from_file_location("cathay_moneydj", "skills/data/fetch_etf_holdings_cathay.py")
 _cathay = _ilu2.module_from_spec(_spec2)
-try:
-    _spec2.loader.exec_module(_cathay)
-    import pandas as _pd
-    _fx = _pd.read_excel("tests/fixtures/etf/cathay_00878.xlsx", header=None)
-    _fx_items, _fx_asof, _fx_extra = _cathay.parse_excel(_fx)
-    check("國泰持股解析：fixture（00878）≥25 檔持股且含官方淨值 27.98",
-          _fx_items and len(_fx_items) >= 25 and _fx_extra and _fx_extra.get("nav") == 27.98,
-          f"items={len(_fx_items or [])}, asof={_fx_asof}, extra={_fx_extra}")
-    check("國泰持股解析：fixture 含股數（4 欄 items，供 scale 校正）",
-          _fx_items and len(_fx_items[0]) == 4 and isinstance(_fx_items[0][3], int),
-          f"首筆 {_fx_items[0] if _fx_items else None}")
-    check("國泰持股：缺少 Excel 明確基準日不得視為有效", not _cathay.valid_asof(None))
-    check("國泰持股：無效或非 ISO 基準日不得視為有效",
-          not _cathay.valid_asof("2026/12/18") and not _cathay.valid_asof("not-a-date"))
-    check("國泰持股：有效 ISO 基準日可通過",
-          _cathay.valid_asof("2026-12-18"))
-except (ImportError, SystemExit):
-    # SystemExit：fetch_etf_holdings_cathay.py 頂部對缺 pandas 以 sys.exit 退出（非 ImportError）；
-    # CI 的精簡 python 環境沒有 pandas → fixture 測試優雅略過，不得讓整份測試退出（2026-11-23）。
-    check("國泰持股解析：fixture 測試略過（缺 pandas）", True)
+_spec2.loader.exec_module(_cathay)
+check("國泰持股：缺少明確基準日不得視為有效", not _cathay.valid_asof(None))
+check("國泰持股：無效或非 ISO 基準日不得視為有效",
+      not _cathay.valid_asof("2026/12/18") and not _cathay.valid_asof("not-a-date"))
+check("國泰持股：有效 ISO 基準日可通過",
+      _cathay.valid_asof("2026-12-18"))
 
 # 2026-11-23 閘門升級：虧損公司不得有 PE（11-20 official-fundamentals 班 NEG_EPS_PE 26 檔
 # BLOCK 的根因＝apply_pe_from_eps 退回分支在 EPS≤0 時仍套用官方公告 PE）

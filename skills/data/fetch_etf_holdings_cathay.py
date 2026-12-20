@@ -1,20 +1,15 @@
 #!/usr/bin/env python3
-"""國泰投信官方持股 → data/etf-holdings.json（官方來源升級）。
+"""國泰 ETF 持股 → MoneyDJ「全部持股」頁備援來源。
 
-來源鏈位置：富邦／元大官方 → **國泰官方（本腳本，2026-11-22 新增）** → CMoney → yfinance。
-此前國泰系 ~44 檔全靠 CMoney（只有前 10 大）；本腳本改用國泰官方 API 取完整持股。
+國泰官方 API 已確認持續 HTTP 403，停止呼叫官方 API。
+改讀 MoneyDJ Basic0007B 全部持股頁；此為第三方資料，不標記為國泰官方來源。
+僅在頁面明確標示 ETF 代碼、全部持股、資料日期，且完整表格通過基本完整性檢查時更新。
+不使用前十大頁、PCF 申購買回清單或系統日期代替持股資料。
 
-流程：
-  1. GET api/ETF/GetRealTimeEstimateNavList → stockCode→fundCode 對照（44/44，含加掛股共用碼）
-  2. GET api/ETF/DownloadETFWeightExcel?FundCode={內部碼}&SearchDate={YYYY/MM/DD} → 官方 Excel
-     （ SearchDate 由今天往回試最多 4 天；以 Excel 內「YYYY/MM/DD基金持股權重」日期為 asof ）
-  3. 解析完整持股（代號/名稱/股數/權重），更新 data/etf-holdings.json 對應檔
-     （entry 結構不變：name/market/issuer/n/src/asof/items/n_listed；src='CATHAY'）
-
-用法：/root/venvs/quant/bin/python3 skills/data/fetch_etf_holdings_cathay.py [--dry-run]
-注意：需要 pandas/openpyxl（quant venv）。無效 FundCode 的特徵是 HTTP 200 + 0 bytes。403/429/5xx 不得當成無資料；國泰 PCF 公開頁雖可查申購買回資訊，但尚未驗證「基金持股」連結是否提供與本資料集同口徑的完整持股，因此不得直接把申購籃子當成基金實際持股備援。
+用法：
+  python skills/data/fetch_etf_holdings_cathay.py [--dry-run] [--probe] [--only 00878,00881]
 """
-import io
+import html
 import json
 import re
 import sys
@@ -24,147 +19,134 @@ from pathlib import Path
 
 import requests
 
-try:
-    import pandas as pd
-except ImportError:
-    sys.exit("需要 pandas＋openpyxl（請用 /root/venvs/quant/bin/python3 執行）")
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "skills" / "data"))
 from data_rules import atomic_write_json
+
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
-BASE = "https://cwapi.cathaysite.com.tw/api/ETF"
-DELAY = 0.35  # 禮貌間隔
-BREAK_WORDS = {"項目", "債券", "基金代號", "現金", "合計", "小計"}
-BACK_DAYS = 4
+UA = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                  "Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8",
+    "Referer": "https://www.moneydj.com/",
+}
+BASE = "https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm"
+DELAY = 0.35
+MIN_WEIGHT_TOTAL = 90.0
+MAX_WEIGHT_TOTAL = 105.0
+
+# MoneyDJ 2026-12-20 probe failed these symbols. Stop future automated attempts;
+# preserve existing holdings and wait for user-supplied constituent lists.
+MANUAL_HOLDINGS_REQUIRED = {
+    "00657": "MoneyDJ 出現 0 權重持股（ticker=7211.JP）",
+    "00736": "MoneyDJ 出現 0 權重持股（ticker=2834）",
+    "00737": "MoneyDJ 持股權重合計僅 81.32%",
+    "00770": "MoneyDJ 出現 0 權重持股（ticker=PLTK.US）",
+    "00875": "MoneyDJ 持股權重合計僅 88.39%",
+    "00893": "MoneyDJ 持股權重合計僅 88.04%",
+}
 
 
-class CathayHTTPError(RuntimeError):
-    """國泰官方端點拒絕/無法服務；保留端點與 HTTP 狀態供 Actions 診斷。"""
-
-    def __init__(self, endpoint, status_code, fund_code=None, symbol=None, search_date=None):
-        self.endpoint = endpoint
-        self.status_code = status_code
-        self.fund_code = fund_code
-        self.symbol = symbol
-        self.search_date = search_date
-        details = [f"HTTP {status_code}", f"endpoint={endpoint}"]
-        if symbol:
-            details.append(f"ETF={symbol}")
-        if fund_code:
-            details.append(f"FundCode={fund_code}")
-        if search_date:
-            details.append(f"SearchDate={search_date}")
-        super().__init__(" ".join(details))
+class MoneyDJError(RuntimeError):
+    """MoneyDJ 全部持股頁不可用或資料不完整。"""
 
 
-def get_fundcode_map():
-    """GetRealTimeEstimateNavList → {stockCode: fundCode}（全部國泰 ETF）。"""
-    endpoint = "GetRealTimeEstimateNavList"
-    r = requests.get(f"{BASE}/{endpoint}", headers=UA, timeout=20)
-    if r.status_code != 200:
-        raise CathayHTTPError(endpoint, r.status_code)
-    d = r.json()
-    if d.get("returnCode") != "2000":
-        raise RuntimeError(f"GetRealTimeEstimateNavList returnCode={d.get('returnCode')}")
-    return {x.get("stockCode"): x.get("fundCode")
-            for x in (d.get("result") or [])
-            if x.get("stockCode") and x.get("fundCode")}
+def _plain(value):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value))).strip()
 
 
-def fetch_excel(fund_code, symbol=None):
-    """由今天往回試 SearchDate；403/429/5xx 立即中止，避免同一封鎖端點被反覆請求。"""
-    endpoint = "DownloadETFWeightExcel"
-    today = dt.date.today()
-    for back in range(BACK_DAYS):
-        day = today - dt.timedelta(days=back)
-        search_date = day.strftime("%Y/%m/%d")
-        r = requests.get(f"{BASE}/{endpoint}",
-                         params={"FundCode": fund_code, "SearchDate": search_date},
-                         headers=UA, timeout=20)
-        # 403 是拒絕存取，不是「當日無資料」；429/5xx 也不應逐日或逐檔放大請求。
-        if r.status_code in (403, 429) or r.status_code >= 500:
-            raise CathayHTTPError(endpoint, r.status_code, fund_code, symbol, search_date)
-        if r.status_code != 200 or len(r.content) < 1000:
-            continue
-        try:
-            df = pd.read_excel(io.BytesIO(r.content), header=None)
-        except Exception:
-            continue
-        if df.empty:
-            continue
-        return df, day
-    return None, None
+def _date_from_page(page):
+    plain = _plain(page)
+    match = re.search(r"資料日期\s*[：:]\s*(\d{4})/(\d{1,2})/(\d{1,2})", plain)
+    if not match:
+        raise MoneyDJError("找不到頁面明確標示的持股資料日期")
+    try:
+        return dt.date(int(match.group(1)), int(match.group(2)), int(match.group(3))).isoformat()
+    except ValueError as exc:
+        raise MoneyDJError(f"持股資料日期無效：{match.group(0)}") from exc
 
 
-def parse_excel(df):
-    """解析官方 Excel → (items, asof, extra)。items=[[代碼,名稱,權重],…]（完整清單，不截斷）。"""
-    if df is None or df.empty:
-        return None, None, None
-    # ⚠️ pandas 3.0 的 astype(str) 會保留 NaN 為 float（str dtype 語義）——必須逐格轉換
-    flat = [[("" if pd.isna(c) else str(c)) for c in row] for row in df.values.tolist()]
+def parse_moneydj_all(page, symbol):
+    """解析 Basic0007B 全部持股頁，回傳 (asof, items, meta)；任何不完整訊號均 fail-closed。"""
+    plain = _plain(page)
+    normalized_symbol = symbol.upper()
+    if "全部持股" not in plain:
+        raise MoneyDJError("頁面不是「全部持股」頁，拒絕使用前十大或其他摘要頁")
+    if not re.search(
+        rf"\({re.escape(normalized_symbol)}\.TW\)\s*[-－—]\s*全部持股",
+        plain,
+        flags=re.I,
+    ):
+        raise MoneyDJError(f"頁面標題未能確認 ETF={normalized_symbol}，拒絕串檔")
+    if any(token in plain.lower() for token in ("captcha", "access denied", "人機驗證", "請先登入")):
+        raise MoneyDJError("MoneyDJ 回傳驗證／拒絕頁")
 
-    # 1) 持股基準日：找「YYYY/M/D 基金持股權重」
-    asof = None
-    for row in flat[:12]:
-        for cell in row:
-            m = re.search(r"(\d{4}/\d{1,2}/\d{1,2})\s*基金持股權重", str(cell))
-            if m:
-                asof = dt.datetime.strptime(m.group(1), "%Y/%m/%d").date().isoformat()
-                break
-        if asof:
-            break
-
-    # 2) 表頭列：同時含「股票代號」「股票名稱」
-    start = None
-    for i, row in enumerate(flat):
-        vals = [c.strip() for c in row if c and c.strip() not in ("nan", "None")]
-        if any("股票代號" in v for v in vals) and any("股票名稱" in v for v in vals):
-            start = i + 1
-            break
-    if start is None:
-        return None, asof, None
-
-    # 3) 資料列（讀到斷行詞或空列）
+    data_date = _date_from_page(page)
     items = []
-    for row in flat[start:]:
-        code = str(row[0]).strip() if len(row) > 0 else ""
-        name = str(row[1]).strip() if len(row) > 1 else ""
-        if code in ("", "nan", "None"):
+    seen = set()
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", page, flags=re.I | re.S):
+        cells = [
+            _plain(cell)
+            for cell in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr, flags=re.I | re.S)
+        ]
+        if len(cells) < 3:
             continue
-        if code in BREAK_WORDS or any(w in name for w in ("合計", "小計")):
-            break
+        code_match = re.search(r"\(([0-9A-Z.]+)\)", cells[0], flags=re.I)
+        if not code_match:
+            continue
+        raw_code = code_match.group(1).upper()
+        # MoneyDJ 以 FITXNxx.TF 表示臺股期貨；既有 holdings schema 使用 TX 代碼。
+        ticker = "TX" if raw_code.endswith(".TF") else raw_code.removesuffix(".TW")
         try:
-            weight = float(str(row[3]).replace("%", "").replace(",", "").strip())
-        except (ValueError, IndexError, TypeError):
-            continue  # 無權重的列不收（寧缺勿假）
+            weight = float(cells[1].replace("%", "").replace(",", "").strip())
+        except (ValueError, TypeError):
+            raise MoneyDJError(f"持股 {ticker} 權重無法解析：{cells[1]!r}")
         try:
-            shares = float(str(row[2]).replace(",", "").strip())
+            shares_value = float(cells[2].replace(",", "").strip())
+            shares = int(shares_value)
         except (ValueError, TypeError):
             shares = None
-        items.append([code, name, weight, int(shares) if shares is not None else None])
-
-    # 4) 附加資訊：每單位淨值（官方值，供對照）
-    nav = None
-    for row in flat:
-        for j, cell in enumerate(row):
-            if "基金每單位淨值" in str(cell):
-                tail = [str(c) for c in row[j:] if c and str(c) != "nan"]
-                m = re.search(r"NT\$?\s*([\d.]+)", " ".join(tail))
-                if m:
-                    nav = float(m.group(1))
-                break
-        if nav is not None:
-            break
+        if not ticker or not (0 < weight <= 100):
+            raise MoneyDJError(f"持股資料值異常：ticker={ticker!r}, weight={weight!r}")
+        if ticker in seen:
+            raise MoneyDJError(f"持股代碼重複：{ticker}（拒絕覆蓋或合併）")
+        seen.add(ticker)
+        name = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", "", cells[0])).strip()
+        items.append([ticker, name or ticker, weight, shares])
 
     if not items:
-        return None, asof, None
-    return items, asof, {"nav": nav}
+        raise MoneyDJError("全部持股表解析為空")
+    total = sum(item[2] for item in items)
+    if not (MIN_WEIGHT_TOTAL <= total <= MAX_WEIGHT_TOTAL):
+        raise MoneyDJError(
+            f"持股權重合計 {total:.2f}% 超出合理範圍 "
+            f"{MIN_WEIGHT_TOTAL:.0f}–{MAX_WEIGHT_TOTAL:.0f}%"
+        )
+    return data_date, items, {
+        "n": len(items),
+        "source_note": (
+            "MoneyDJ 第三方「全部持股」頁（Basic0007B）；非國泰官方直出。"
+            "n 為本次完整頁面解析列數；頁面日期為持股資料日期。"
+        ),
+    }
+
+
+def fetch_moneydj_all(symbol):
+    url = BASE
+    response = requests.get(
+        url,
+        params={"etfid": f"{symbol.lower()}.tw"},
+        headers=UA,
+        timeout=25,
+    )
+    if response.status_code != 200:
+        raise MoneyDJError(f"HTTP {response.status_code}")
+    response.encoding = "utf-8"
+    return parse_moneydj_all(response.text, symbol)
 
 
 def valid_asof(value):
-    """只有 Excel 明確提供且可解析的 ISO 基準日才算有效；不得以查詢日代填。"""
     if not isinstance(value, str) or not value:
         return False
     try:
@@ -173,102 +155,117 @@ def valid_asof(value):
         return False
 
 
+def unsupported_reason(symbol, entry):
+    """只探測一般股票型 ETF；特殊型保留既有來源與資料，不進入 MoneyDJ 通用解析。"""
+    code = str(symbol).upper()
+    name = str(entry.get("name") or "")
+    if code in MANUAL_HOLDINGS_REQUIRED:
+        return f"人工提供成分股；停止自動探測（{MANUAL_HOLDINGS_REQUIRED[code]}）"
+    if code.endswith("B"):
+        return "債券 ETF（代碼尾碼 B）"
+    if code.endswith("K"):
+        return "特殊幣別／級別 ETF（代碼尾碼 K）"
+    if code.endswith(("L", "R")):
+        return "槓桿／反向 ETF（代碼尾碼 L/R）"
+    if any(token in name for token in ("債", "期貨", "槓桿", "反向", "正2", "正二", "正一", "反1", "反一", "2倍", "反向")):
+        return "債券／期貨／槓桿／反向特殊型 ETF"
+    return None
+
+
 def main():
     dry = "--dry-run" in sys.argv
-    with open(HOLDINGS_PATH, encoding="utf-8") as f:
-        doc = json.load(f)
-    holdings = doc.get("holdings") or {}
-    syms = sorted(holdings.keys())
-    print(f"[cathay] etf-holdings.json 現有 {len(syms)} 檔")
-
-    try:
-        fc_map = get_fundcode_map()
-    except (CathayHTTPError, requests.RequestException) as exc:
-        print(f"[cathay] 官方基金代碼 API 失敗：{exc}", file=sys.stderr)
-        return 1
-    print(f"[cathay] 官方對照表：{len(fc_map)} 檔（GetRealTimeEstimateNavList）")
-    targets = [s for s in syms if s in fc_map]
-    print(f"[cathay] 可升級為官方來源：{len(targets)} 檔")
-    if not targets:
-        print("[cathay] ❌ 現有 ETF 清單與官方 FundCode 對照表沒有交集，拒絕回報成功", file=sys.stderr)
-        return 1
-
-    ok, fail = [], []
-    stats = {"rows": 0, "navs": 0}
-    blocked = False
-    not_attempted = []
-    for i, sym in enumerate(targets, 1):
-        fc = fc_map[sym]
+    probe = "--probe" in sys.argv
+    if probe and not dry:
+        print("[cathay-moneydj] --probe 必須搭配 --dry-run", file=sys.stderr)
+        return 2
+    only = None
+    if "--only" in sys.argv:
         try:
-            df, tried_day = fetch_excel(fc, symbol=sym)
-        except (CathayHTTPError, requests.RequestException) as exc:
-            fail.append(sym)
-            blocked = isinstance(exc, requests.RequestException) or (
-                isinstance(exc, CathayHTTPError)
-                and (exc.status_code in (403, 429) or exc.status_code >= 500)
-            )
-            print(f"  [{i}/{len(targets)}] {sym}（{fc}）❌ 官方端點請求失敗：{exc}", file=sys.stderr)
-            if blocked:
-                not_attempted = targets[i:]
-                print("[cathay] 停止本輪後續請求，避免對拒絕/故障端點持續重試", file=sys.stderr)
-                break
-            continue
-        items, asof, extra = parse_excel(df)
-        if not items:
-            fail.append(sym)
-            print(f"  [{i}/{len(targets)}] {sym}（{fc}）❌ 無持股資料")
-        elif not valid_asof(asof):
-            fail.append(sym)
-            print(f"  [{i}/{len(targets)}] {sym}（{fc}）❌ Excel 缺少或含無效持股基準日，保留舊值")
-        else:
-            current = holdings.get(sym) or {}
-            incoming_asof = asof
-            current_asof = str(current.get("asof") or "").replace("/", "-")
-            if current_asof and (not incoming_asof or incoming_asof < current_asof):
-                fail.append(sym)
-                print(f"  [{i}/{len(targets)}] {sym}（{fc}）⏭ 官方回傳日期 {incoming_asof} 舊於現有 {current_asof}，保留舊值")
-                continue
-            ok.append(sym)
-            stats["rows"] += len(items)
-            if extra and extra.get("nav"):
-                stats["navs"] += 1
+            only = {x.strip() for x in sys.argv[sys.argv.index("--only") + 1].split(",") if x.strip()}
+        except IndexError:
+            print("[cathay] --only 缺少代碼", file=sys.stderr)
+            return 2
+
+    with open(HOLDINGS_PATH, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    holdings = doc.get("holdings") or {}
+    cathay_entries = {
+        sym: entry for sym, entry in holdings.items()
+        if isinstance(entry, dict) and str(entry.get("issuer", "")).startswith("國泰")
+        and (only is None or sym in only)
+    }
+    excluded = {
+        sym: unsupported_reason(sym, entry)
+        for sym, entry in cathay_entries.items()
+        if unsupported_reason(sym, entry)
+    }
+    targets = sorted(set(cathay_entries) - set(excluded))
+    print(f"[cathay-moneydj] 國泰一般股票型 ETF 目標 {len(targets)} 檔：{targets}")
+    print(f"[cathay-moneydj] 排除特殊型 {len(excluded)} 檔（保留既有資料）：{excluded}")
+    if not targets:
+        print("[cathay-moneydj] 找不到符合條件的國泰 ETF，拒絕回報成功", file=sys.stderr)
+        return 1
+
+    ok, failed = [], []
+    total_rows = 0
+    for index, symbol in enumerate(targets, 1):
+        current = holdings[symbol]
+        try:
+            asof, items, meta = fetch_moneydj_all(symbol)
+            old_asof = str(current.get("asof") or "").replace("/", "-")
+            if not valid_asof(asof):
+                raise MoneyDJError(f"來源日期無效：{asof!r}")
+            if old_asof and asof < old_asof:
+                raise MoneyDJError(f"來源日期 {asof} 早於既有日期 {old_asof}，保留舊資料")
             if not dry:
-                e = holdings.get(sym) or {}
-                holdings[sym] = {
-                    "name": e.get("name") or "",
-                    "market": e.get("market") or "TWSE",
-                    "issuer": "國泰投信",
-                    "n": len(items),
-                    "src": "CATHAY",
+                updated = dict(current)
+                updated.update({
+                    "n": meta["n"],
+                    "src": "MONEYDJ_ALL",
                     "asof": asof,
                     "items": items,
                     "n_listed": len(items),
-                }
-            print(f"  [{i}/{len(targets)}] {sym}（{fc}）✅ {len(items)} 檔持股, asof={asof}, 官方淨值={extra.get('nav') if extra else None}")
-        time.sleep(DELAY)
+                    "source_note": meta["source_note"],
+                })
+                updated.pop("stale", None)
+                holdings[symbol] = updated
+            ok.append(symbol)
+            total_rows += len(items)
+            print(f"  [{index}/{len(targets)}] {symbol} OK rows={len(items)} asof={asof}")
+        except Exception as exc:
+            failed.append(symbol)
+            if symbol in holdings:
+                holdings[symbol]["stale"] = True
+            print(f"  [{index}/{len(targets)}] {symbol} FAIL {type(exc).__name__}: {exc}", file=sys.stderr)
+        if index < len(targets):
+            time.sleep(DELAY)
 
-    print(f"\n[cathay] 成功 {len(ok)}／失敗 {len(fail)}；總持股列數 {stats['rows']}；含官方淨值 {stats['navs']} 檔")
-    if fail:
-        print(f"[cathay] 失敗清單: {fail}")
-    if not_attempted:
-        print(f"[cathay] 因端點拒絕/故障而未嘗試（{len(not_attempted)} 檔）: {not_attempted}")
+    print(
+        f"\n[cathay-moneydj] 成功 {len(ok)}/{len(targets)}；"
+        f"失敗 {len(failed)}；解析持股列 {total_rows}"
+    )
+    if failed:
+        print(f"[cathay-moneydj] 失敗清單：{failed}", file=sys.stderr)
     if dry:
-        print("[cathay] --dry-run：未寫入")
-        return 0
+        print("[cathay-moneydj] --dry-run：未寫入")
+        if probe:
+            print("[cathay-moneydj] --probe：診斷模式；逐檔失敗已列出，不阻擋其他唯讀檢查")
+            return 0
+        return 0 if not failed else 1
     if ok:
         doc["holdings"] = holdings
-        # 來源分布
         from collections import Counter
-        src_count = Counter((v or {}).get("src") for v in holdings.values())
-        doc.setdefault("meta", {})["src_counts"] = dict(src_count)
-        doc["meta"]["note"] = ("n = 可證實的成份股總數（官方直出完整清單者）；只取得權重前 10 大、"
-                               "無法證實總數時為 null。src：CATHAY/FUBON/YUANTA＝投信官方直出，"
-                               "CMoney＝第三方備援（前 10 大），YFINANCE＝yfinance 備援。")
+        counts = Counter((entry or {}).get("src") for entry in holdings.values())
+        doc.setdefault("meta", {})["src_counts"] = dict(counts)
+        doc.setdefault("meta", {})["note"] = (
+            "n = 可證實的成份股總數；前十大或無法證實完整性的來源 n 保留 null。"
+            "src：FUBON/YUANTA＝投信官方直出；CATHAY＝歷史國泰官方來源（僅舊資料殘留）；"
+            "MONEYDJ_ALL＝MoneyDJ 第三方全部持股頁，非投信官方直出；"
+            "CMoney/YFINANCE＝第三方備援，依各 entry 的 source_note 判斷揭露範圍。"
+        )
         out_size = atomic_write_json(HOLDINGS_PATH, doc)
-        print(f"[cathay] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB），src_counts={dict(src_count)}")
-    # 任一 ETF 失敗或因端點阻擋而未嘗試，都必須回傳非零；
-    # update_state 才不會把「資料未完整」誤記為來源 succeeded。
-    return 1 if fail or not_attempted else 0
+        print(f"[cathay-moneydj] 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB）")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
