@@ -59,6 +59,23 @@ SCHEMA_REGISTRY = {
         "key_fields": ["yf", "as_of"],
         "min_records": 1,
         "allow_empty": False,
+        "field_types": {
+            "indices": {
+                "market": ["string", "null"],
+                "name": "string",
+                "yf": "string",
+                "desc": "string",
+                "close": "number",
+                "prev_close": "number",
+                "chg_pct": "number",
+                "as_of": "date",
+                "source": "string",
+                "finalized": ["boolean", "null"],
+                "chg_20d": ["number", "null"],
+                "stale": ["boolean", "null"],
+            },
+            "etfs": [],
+        },
     },
     ("global-market", "macro"): {
         "type": "object",
@@ -70,6 +87,19 @@ SCHEMA_REGISTRY = {
         "key_fields": [],
         "min_records": 1,
         "allow_empty": False,
+        "field_types": {
+            "macro": {
+                "label": "string",
+                "unit": "string",
+                "value": "number",
+                "prev_value": "number",
+                "chg_pct": "number",
+                "chg_20d": "number",
+                "as_of": "date",
+                "yf": "string",
+                "desc": "string",
+            },
+        },
     },
     ("global-market", "sentiment"): {
         "type": "object",
@@ -448,6 +478,102 @@ def _validate_meta(meta, domain, category):
     return True, None
 
 
+def _validate_field_types(data_value, field_types, data_key, is_object_type=False):
+    """
+    驗證欄位類型。
+
+    參數：
+        data_value: 資料值（list 或 dict）
+        field_types: 欄位類型定義字典
+        data_key: 資料鍵名（用於錯誤訊息）
+        is_object_type: 是否為 object 類型（dict key 作為識別碼）
+
+    回傳 (is_valid, error_message)。
+    支援的類型：
+        - "string": 必須是字串
+        - "number": 必須是數值（int 或 float，不包括 bool）
+        - "boolean": 必須是布林值
+        - "date": 必須是 YYYY-MM-DD 格式的字串
+        - "null": 必須是 null
+        - 列表形式 ["type1", "type2"]: 可以是任一類型
+    """
+    import re
+
+    def _check_single_value(val, expected_types, field_name, path):
+        """檢查單個值是否符合預期類型。"""
+        if isinstance(expected_types, str):
+            expected_types = [expected_types]
+
+        # null 特殊處理
+        if val is None:
+            if "null" in expected_types:
+                return True, None
+            return False, f"{path}.{field_name} 應為 {expected_types}，實際為 null"
+
+        # boolean 在 Python 中是 int 的子類別，需要特別處理
+        if isinstance(val, bool):
+            if "boolean" in expected_types:
+                return True, None
+            if "number" in expected_types:
+                return False, f"{path}.{field_name} 應為 number，實際為 boolean (True/False)"
+            return False, f"{path}.{field_name} 應為 {expected_types}，實際為 boolean"
+
+        if isinstance(val, int):
+            if "number" in expected_types:
+                return True, None
+            return False, f"{path}.{field_name} 應為 {expected_types}，實際為 int"
+
+        if isinstance(val, float):
+            if "number" in expected_types:
+                return True, None
+            return False, f"{path}.{field_name} 應為 {expected_types}，實際為 float"
+
+        if isinstance(val, str):
+            # 如果是 date 類型，驗證格式（即使 "string" 不在類型列表中）
+            if "date" in expected_types:
+                if not re.match(r"^\d{4}-\d{2}-\d{2}$", val):
+                    return False, f"{path}.{field_name} 應為日期格式 YYYY-MM-DD，實際為 '{val}'"
+                return True, None
+            if "string" in expected_types:
+                return True, None
+            return False, f"{path}.{field_name} 應為 {expected_types}，實際為 string"
+
+        return False, f"{path}.{field_name} 應為 {expected_types}，實際為 {type(val).__name__}"
+
+    if not field_types:
+        return True, None
+
+    if is_object_type:
+        # object 類型（如 macro）：data_value 是 dict，key 是指標識別碼（如 "usd_twd"），value 是資料物件
+        # field_types 中的 key 是欄位名稱（如 "label", "value"），需要對 data_value 中的每個項目檢查
+        for item_key, item_value in data_value.items():
+            if not isinstance(item_value, dict):
+                return False, f"{data_key}.{item_key} 應為物件，實際為 {type(item_value).__name__}"
+            for field_name, expected_types in field_types.items():
+                if field_name not in item_value:
+                    # 欄位缺失不在此處檢查，由 required 欄位檢查處理
+                    continue
+                val = item_value[field_name]
+                ok, err = _check_single_value(val, expected_types, field_name, f"{data_key}.{item_key}")
+                if not ok:
+                    return False, err
+    else:
+        # list 類型：data_value 是 list，field_types 是欄位類型定義
+        for i, item in enumerate(data_value):
+            if not isinstance(item, dict):
+                return False, f"{data_key}[{i}] 應為物件，實際為 {type(item).__name__}"
+            for field_name, expected_types in field_types.items():
+                if field_name not in item:
+                    # 欄位缺失不在此處檢查，由 required 欄位檢查處理
+                    continue
+                val = item[field_name]
+                ok, err = _check_single_value(val, expected_types, field_name, f"{data_key}[{i}]")
+                if not ok:
+                    return False, err
+
+    return True, None
+
+
 def _validate_schema(domain, category, data):
     """
     根據 SCHEMA_REGISTRY 驗證資料結構。
@@ -505,6 +631,18 @@ def _validate_schema(domain, category, data):
             return False, f"{data_key} 為空陣列，但此領域不允許空資料"
         if expected_type == "object" and len(data_value) == 0:
             return False, f"{data_key} 為空物件，但此領域不允許空資料"
+
+    # 驗證欄位類型（P0-1: 真正驗證資料欄位型態）
+    field_types = schema.get("field_types", {})
+    if field_types:
+        target_types = field_types.get(data_key, {})
+        if target_types:
+            ok, err = _validate_field_types(
+                data_value, target_types, data_key,
+                is_object_type=(expected_type == "object")
+            )
+            if not ok:
+                return False, err
 
     return True, None
 
@@ -772,6 +910,26 @@ def write_month_file(
         existing_meta = existing.get("meta", {}) if isinstance(existing.get("meta"), dict) else {}
         data_key = _get_records_key(domain, category)
         existing_records = existing.get(data_key)
+
+    # ---- P1-1: 既有資料寫入前 Schema 驗證 ----
+    # 讀取既有 JSON 後，先驗證其 Schema。
+    # JSON 語法正確但 Schema 錯誤時，必須拒絕 Upsert。
+    # 不得覆蓋原始檔案。
+    if existing is not None and isinstance(existing, dict):
+        ok, err = _validate_schema(domain, category, existing)
+        if not ok:
+            return {
+                "status": "failed",
+                "domain": domain,
+                "category": category,
+                "month": month,
+                "file": fpath,
+                "record_count": 0,
+                "written": 0,
+                "skipped": 0,
+                "error": f"既有檔案 Schema 驗證失敗，拒絕 Upsert：{err}",
+                "schema_valid": False,
+            }
 
     # 檢查既有資料是否有重複 key（異常情況）
     if existing_records is not None and key_fields:
@@ -1302,8 +1460,9 @@ if __name__ == "__main__":
         )
         check(rG["status"] == "failed", f"G: 缺欄位 狀態為 failed (實際: {rG['status']})")
 
-        # ---- 測試 H: Schema 錯誤不得 complete ----
+        # ---- 測試 H: Schema 錯誤（欄位型態錯誤）不得 complete ----
         print("\n--- 測試 H: Schema 錯誤不得 complete ---")
+        # close: "not_a_number" 是字串而非數值，應該失敗
         rH = write_month_file(
             domain="global-market",
             category="indices",
@@ -1312,10 +1471,78 @@ if __name__ == "__main__":
             source="TWSE",
             month="2026-01",
         )
-        # 注意：目前 Schema 不驗證欄位類型，只驗證結構。這裡測試結構錯誤。
-        # 如果資料結構正確但內容類型錯誤，Schema 驗證會通過（因為我們只檢查結構）。
-        # 這是預期的，因為我們的 Schema 是結構驗證，不是類型驗證。
-        check(rH["status"] in ("complete", "failed"), f"H: 狀態為 complete 或 failed (實際: {rH['status']})")
+        check(rH["status"] == "failed", f"H: 欄位型態錯誤 狀態為 failed (實際: {rH['status']})")
+        check("number" in (rH.get("error") or ""), f"H: 錯誤訊息應提及 number 類型錯誤 (實際: {rH.get('error')})")
+
+        # 測試 H2: 日期欄位格式錯誤不得 complete
+        print("\n--- 測試 H2: 日期欄位格式錯誤不得 complete ---")
+        rH2 = write_month_file(
+            domain="global-market",
+            category="indices",
+            records=[{"yf": "^TWII", "as_of": "not-a-date", "close": 38437.38}],
+            key_fields=["yf", "as_of"],
+            source="TWSE",
+            month="2026-01",
+        )
+        check(rH2["status"] == "failed", f"H2: 日期格式錯誤 狀態為 failed (實際: {rH2['status']})")
+        check("日期" in (rH2.get("error") or "") or "YYYY-MM-DD" in (rH2.get("error") or ""), f"H2: 錯誤訊息應提及日期格式 (實際: {rH2.get('error')})")
+
+        # 測試 H3: 缺少必要欄位（meta 的 source）不得 complete
+        print("\n--- 測試 H3: 缺少必要 meta 欄位不得 complete ---")
+        # 這是通過 write_month_file 無法直接測試，因為 source 是參數而非 records 的一部分
+        # 這已經由測試 F（無來源）涵蓋
+
+        # ---- 測試 H4: 既有檔案 Schema 錯誤時拒絕 Upsert (P1-1) ----
+        print("\n--- 測試 H4: 既有檔案 Schema 錯誤時拒絕 Upsert (P1-1) ---")
+        # 創建一個 JSON 語法正確但 Schema 錯誤的檔案（macro value 的 value 是字串而非數字）
+        p11_dir = os.path.join(tmpdir, "global-market")
+        os.makedirs(p11_dir, exist_ok=True)
+        p11_path = os.path.join(p11_dir, f"global-market-macro-{_taipei_month()}.json")
+        bad_macro = {
+            "meta": {
+                "data_domain": "global-market",
+                "data_category": "macro",
+                "as_of": "2026-12-18",
+                "published_at": "2026-12-18T00:00:00+08:00",
+                "source": "test",
+                "schema_version": "1.0.0",
+                "record_count": 1,
+                "month": _taipei_month(),
+            },
+            "macro": {
+                "usd_twd": {
+                    "label": "USD/TWD",
+                    "unit": "",
+                    "value": "not_a_number",  # 應該是 number 但給字串
+                    "prev_value": 33.07,
+                    "chg_pct": 0.19,
+                    "chg_20d": 0.53,
+                    "as_of": "2026-12-18",
+                    "yf": "USDTWD=X",
+                    "desc": "美元兌台幣即期匯率"
+                }
+            }
+        }
+        with open(p11_path, "w", encoding="utf-8") as fh:
+            json.dump(bad_macro, fh)
+        # 驗證檔案確實存在且 JSON 語法正確
+        with open(p11_path, "r", encoding="utf-8") as fh:
+            json.load(fh)  # 應該不會拋出異常
+        # 現在嘗試寫入，應該因為既有檔案 Schema 錯誤而拒絕
+        rH4 = write_month_file(
+            domain="global-market",
+            category="macro",
+            records={"usd_twd": {"label": "USD/TWD", "unit": "", "value": 33.13, "prev_value": 33.07, "chg_pct": 0.19, "chg_20d": 0.53, "as_of": "2026-12-18", "yf": "USDTWD=X", "desc": "美元兌台幣即期匯率"}},
+            key_fields=[],
+            source="TWSE",
+            month=_taipei_month(),
+        )
+        check(rH4["status"] == "failed", f"H4: 既有檔案 Schema 錯誤 狀態為 failed (實際: {rH4['status']})")
+        check("Schema 驗證失敗" in (rH4.get("error") or ""), f"H4: 錯誤訊息應提及 Schema 驗證失敗 (實際: {rH4.get('error')})")
+        # 驗證原始檔案未被覆蓋
+        with open(p11_path, "r", encoding="utf-8") as fh:
+            saved = json.load(fh)
+        check(saved["macro"]["usd_twd"]["value"] == "not_a_number", "H4: 原始檔案內容未被修改")
 
         # ---- 測試 I: 損壞 JSON 不得覆蓋 ----
         print("\n--- 測試 I: 損壞 JSON 不得覆蓋 ---")

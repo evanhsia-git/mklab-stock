@@ -19,10 +19,27 @@
           "type": "monthly",
           "description": "宏觀指標月份檔（匯率、利率、商品、VIX、虛擬貨幣）",
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "macro"],
-          "key_fields": ["macro.*.yf", "macro.*.as_of"],
-          "upsert_key": ["key", "as_of"],
+          "data_type": "object",
+          "data_key": "macro",
+          "key_fields": [],
+          "upsert_key": [],
+          "min_records": 1,
+          "allow_empty": false,
+          "field_types": {
+            "macro": {
+              "label": "string",
+              "unit": "string",
+              "value": "number",
+              "prev_value": "number",
+              "chg_pct": "number",
+              "chg_20d": "number",
+              "as_of": "date",
+              "yf": "string",
+              "desc": "string"
+            }
+          },
           "status": "active",
-          "note": "us10y 為利率資料，歸類於 macro，不得錯誤歸類為匯率（fx）。"
+          "note": "us10y 為利率資料，歸類於 macro，不得錯誤歸類為匯率（fx）。macro 使用 dict key 作為 Upsert 識別碼，不強制每個 value 包含 key 欄位。"
         },
         "global-market-sentiment-YYYY-MM.json": {
           "type": "monthly",
