@@ -5,7 +5,7 @@
     "as_of": "2026-12-18",
     "source": "yfinance (免 key, 雲端 pip install) + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）",
     "schema_version": "1.0.0",
-    "record_count": 2,
+    "record_count": 3,
     "month": "2026-12"
   },
   "macro": {
@@ -30,6 +30,17 @@
       "as_of": "2026-12-18",
       "yf": "DX-Y.NYB",
       "desc": "ICE 美元指數 (DXY)"
+    },
+    "us10y": {
+      "label": "美債10年殖利率",
+      "unit": "%",
+      "value": 4.97,
+      "prev_value": 4.89,
+      "chg_pct": 1.55,
+      "chg_20d": -1.6,
+      "as_of": "2026-12-17",
+      "yf": "^TNX",
+      "desc": "美國10年期公債殖利率 (×10，如 4.25% 顯示 42.5)"
     }
   }
 }
