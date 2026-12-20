@@ -150,6 +150,8 @@ def unsupported_reason(symbol, entry):
     name = str(entry.get("name") or "")
     if code.endswith("B"):
         return "債券 ETF（代碼尾碼 B）"
+    if code.endswith("K"):
+        return "特殊幣別／級別 ETF（代碼尾碼 K）"
     if code.endswith(("L", "R")):
         return "槓桿／反向 ETF（代碼尾碼 L/R）"
     if any(token in name for token in ("債", "期貨", "槓桿", "反向", "正2", "正二", "正一", "反1", "反一", "2倍", "反向")):
