@@ -355,7 +355,7 @@ INFO_SCHEMA_REGISTRY = {
 
 def _check_schema_match(py_schema, json_def):
     """
-    純 Schema 匹配檢查函式（P1-5.1）。
+    純 Schema 匹配檢查函式（P1-5.1 / P1-6.1）。
 
     此函式為正式 O1 Schema 同步檢查器的核心邏輯，可供正式流程與測試共用。
     不直接修改任何正式檔案或 Registry。
@@ -372,12 +372,19 @@ def _check_schema_match(py_schema, json_def):
         }
 
     分類規則（四種狀態互斥）：
-        - deferred：JSON 定義不存在，或缺少 data_type（尚未實作）
-        - invalid：必要欄位格式錯誤（data_type/data_key/key_fields 缺失）
-        - mismatch：兩側均有定義，但應比對欄位有不一致
-        - complete：兩側定義存在、所有應比對欄位一致
+        - deferred：JSON 定義不存在，或明確標記尚未實作/接入（缺少 data_type）
+        - invalid：定義存在，但必要欄位缺失、型態錯誤或格式不合法
+        - mismatch：雙方定義完整，但特定欄位值不一致
+        - complete：雙方定義完整且所有應比對欄位一致
+
+    invalid 判定順序優先於 mismatch 與 complete：
+        在返回 mismatch/complete 之前，必須先檢查所有必要欄位的存在與型態。
+        不得因為 JSON 欄位不存在，就直接跳過比較並回傳 complete。
+
+    注意區分 JSON Schema 的根層 required_fields 與資料記錄的 data_required_fields，
+    不可混為一談。
     """
-    # P1-5.3: deferred - JSON 定義不存在
+    # P1-6.1: deferred - JSON 定義不存在（Python-only 項目）
     if json_def is None:
         return {
             "status": "deferred",
@@ -385,7 +392,7 @@ def _check_schema_match(py_schema, json_def):
             "reason": "JSON 定義不存在",
         }
 
-    # P1-5.3: deferred - JSON 缺少 data_type（尚未實作）
+    # P1-6.1: deferred - JSON 缺少 data_type（尚未實作，但定義存在）
     json_dt = json_def.get("data_type")
     if json_dt is None:
         return {
@@ -394,9 +401,63 @@ def _check_schema_match(py_schema, json_def):
             "reason": "JSON 缺少 data_type，尚未實作",
         }
 
+    # P1-6.1: invalid - 檢查必要欄位缺失或型態錯誤（在返回 mismatch/complete 之前）
+    invalid_fields = []
+
+    # data_type 必須存在且為字符串
+    if not isinstance(json_dt, str):
+        invalid_fields.append("data_type")
+
+    # data_key 必須存在且為非空字符串
+    json_dk = json_def.get("data_key")
+    if not isinstance(json_dk, str) or json_dk == "":
+        invalid_fields.append("data_key")
+
+    # key_fields 必須存在且為 list
+    json_kf = json_def.get("key_fields")
+    if not isinstance(json_kf, list):
+        invalid_fields.append("key_fields")
+
+    # data_required_fields 若存在，必須為 list（區分於 Python 的 required_fields）
+    json_rf = json_def.get("data_required_fields")
+    if json_rf is not None and not isinstance(json_rf, list):
+        invalid_fields.append("data_required_fields")
+
+    # data_optional_fields 若存在，必須為 list
+    json_of = json_def.get("data_optional_fields")
+    if json_of is not None and not isinstance(json_of, list):
+        invalid_fields.append("data_optional_fields")
+
+    # meta_required 若存在，必須為 list
+    json_mr = json_def.get("meta_required")
+    if json_mr is not None and not isinstance(json_mr, list):
+        invalid_fields.append("meta_required")
+
+    # field_types 若存在，必須為 dict
+    json_ft = json_def.get("field_types")
+    if json_ft is not None and not isinstance(json_ft, dict):
+        invalid_fields.append("field_types")
+
+    # allow_empty 若存在，必須為 bool
+    json_ae = json_def.get("allow_empty")
+    if json_ae is not None and not isinstance(json_ae, bool):
+        invalid_fields.append("allow_empty")
+
+    # min_records 若存在，必須為 int
+    json_mr2 = json_def.get("min_records")
+    if json_mr2 is not None and not isinstance(json_mr2, int):
+        invalid_fields.append("min_records")
+
+    if invalid_fields:
+        return {
+            "status": "invalid",
+            "mismatch_fields": invalid_fields,
+            "reason": f"必要欄位缺失或型態錯誤：{invalid_fields}",
+        }
+
     py_dt = py_schema.get("data_type")
 
-    # P1-5.3: invalid - 必要欄位格式錯誤（data_type/data_key/key_fields 缺失）
+    # P1-6.2: mismatch - 雙方定義完整，但特定欄位值不一致
     mismatch_fields = []
 
     # data_type 必須一致
@@ -404,54 +465,45 @@ def _check_schema_match(py_schema, json_def):
         mismatch_fields.append("data_type")
 
     # data_key 必須一致
-    json_dk = json_def.get("data_key")
     py_dk = py_schema.get("data_key")
     if json_dk != py_dk:
         mismatch_fields.append("data_key")
 
     # key_fields 必須一致
-    json_kf = json_def.get("key_fields")
     py_kf = py_schema.get("key_fields")
     if json_kf != py_kf:
         mismatch_fields.append("key_fields")
 
     # required_fields / data_required_fields（只有 JSON 有定義時才比對）
-    json_rf = json_def.get("data_required_fields")
     py_rf = py_schema.get("required_fields", [])
     if json_rf is not None and json_rf != py_rf:
         mismatch_fields.append("data_required_fields")
 
     # optional_fields / data_optional_fields（只有 JSON 有定義時才比對）
-    json_of = json_def.get("data_optional_fields")
     py_of = py_schema.get("optional_fields", [])
     if json_of is not None and json_of != py_of:
         mismatch_fields.append("data_optional_fields")
 
     # meta_required（只有 JSON 有定義時才比對）
-    json_mr = json_def.get("meta_required")
     py_mr = py_schema.get("meta_required", [])
     if json_mr is not None and json_mr != py_mr:
         mismatch_fields.append("meta_required")
 
-    # field_types（只有 JSON 有定義時才比對）- P1-5.2 補齊
-    json_ft = json_def.get("field_types")
+    # field_types（只有 JSON 有定義時才比對）
     py_ft = py_schema.get("field_types", {})
     if json_ft is not None and json_ft != py_ft:
         mismatch_fields.append("field_types")
 
     # allow_empty（只有 JSON 有定義時才比對）
-    json_ae = json_def.get("allow_empty")
     py_ae = py_schema.get("allow_empty")
     if json_ae is not None and json_ae != py_ae:
         mismatch_fields.append("allow_empty")
 
     # min_records（只有 JSON 有定義時才比對）
-    json_mr2 = json_def.get("min_records")
     py_mr2 = py_schema.get("min_records")
     if json_mr2 is not None and json_mr2 != py_mr2:
         mismatch_fields.append("min_records")
 
-    # P1-5.3: mismatch - 兩側均有定義，但有欄位不一致
     if mismatch_fields:
         return {
             "status": "mismatch",
@@ -459,7 +511,15 @@ def _check_schema_match(py_schema, json_def):
             "reason": f"欄位不一致：{mismatch_fields}",
         }
 
-    # P1-5.3: complete - 兩側定義完整且一致
+    # P1-6.2: complete - 兩側定義完整且所有應比對欄位一致
+    # 在回傳 complete 前，必須確認：
+    # 1. Python Schema 存在（由調用者保證）
+    # 2. JSON Schema 定義存在（已檢查 json_def is not None）
+    # 3. 必要欄位完整（已檢查 invalid_fields 為空）
+    # 4. 必要欄位型態合法（已檢查 isinstance）
+    # 5. 所有應比對欄位均已檢查（以上 9 個欄位全部比對）
+    # 6. 沒有缺少必要定義（data_type, data_key, key_fields 皆已存在）
+    # 7. 沒有任何 mismatch（mismatch_fields 為空）
     return {
         "status": "complete",
         "mismatch_fields": [],
@@ -2576,6 +2636,152 @@ if __name__ == "__main__":
 
         # 輸出分類統計
         print(f"  P1-5.3: schema_complete={complete_count}, deferred={deferred_count}, mismatch={mismatch_count_schema}, invalid={invalid_count}")
+
+        # P1-6.3: 四種狀態的真正隔離測試
+        print("\n--- 測試 P1-6.3: 四種狀態隔離測試 ---")
+
+        # 建立隔離測試用的 Python Schema 與 JSON Schema
+        py_complete_schema = {
+            "type": "object",
+            "required": ["meta", "items"],
+            "meta_required": ["data_domain", "data_category", "as_of"],
+            "data_type": "list",
+            "data_key": "items",
+            "key_fields": [],
+            "required_fields": ["yf", "as_of", "close"],
+            "optional_fields": ["name", "desc"],
+            "field_types": {"items": {"yf": "string", "close": "number"}},
+            "allow_empty": False,
+            "min_records": 1,
+        }
+
+        json_complete_def = {
+            "type": "monthly",
+            "description": "完整測試項目",
+            "data_type": "list",
+            "data_key": "items",
+            "key_fields": [],
+            "data_required_fields": ["yf", "as_of", "close"],
+            "data_optional_fields": ["name", "desc"],
+            "meta_required": ["data_domain", "data_category", "as_of"],
+            "field_types": {"items": {"yf": "string", "close": "number"}},
+            "allow_empty": False,
+            "min_records": 1,
+            "status": "active",
+        }
+
+        # 1. complete：完整且一致
+        result_complete = _check_schema_match(py_complete_schema, json_complete_def)
+        check(result_complete["status"] == "complete",
+              f"P1-6.3.1: complete 狀態應為 complete (實際: {result_complete['status']})")
+        check(result_complete["mismatch_fields"] == [],
+              f"P1-6.3.1: complete 不應有 mismatch_fields (實際: {result_complete['mismatch_fields']})")
+
+        # 2. deferred：明確標記尚未實作（JSON 缺少 data_type）
+        json_deferred_def = {
+            "type": "monthly",
+            "description": "尚未實作項目",
+            "status": "pending",
+        }
+        result_deferred = _check_schema_match(py_complete_schema, json_deferred_def)
+        check(result_deferred["status"] == "deferred",
+              f"P1-6.3.2: deferred 狀態應為 deferred (實際: {result_deferred['status']})")
+        check(result_deferred["mismatch_fields"] == [],
+              f"P1-6.3.2: deferred 不應有 mismatch_fields (實際: {result_deferred['mismatch_fields']})")
+
+        # 3. mismatch：雙方定義完整，但特定欄位不一致
+        json_mismatch_def = {
+            "type": "monthly",
+            "description": "不一致測試項目",
+            "data_type": "object",  # 與 Python 的 "list" 不一致
+            "data_key": "items",
+            "key_fields": [],
+            "data_required_fields": ["yf", "as_of", "close"],
+            "data_optional_fields": ["name", "desc"],
+            "meta_required": ["data_domain", "data_category", "as_of"],
+            "field_types": {"items": {"yf": "string", "close": "number"}},
+            "allow_empty": False,
+            "min_records": 1,
+            "status": "active",
+        }
+        result_mismatch = _check_schema_match(py_complete_schema, json_mismatch_def)
+        check(result_mismatch["status"] == "mismatch",
+              f"P1-6.3.3: mismatch 狀態應為 mismatch (實際: {result_mismatch['status']})")
+        check("data_type" in result_mismatch["mismatch_fields"],
+              f"P1-6.3.3: mismatch_fields 應包含 data_type (實際: {result_mismatch['mismatch_fields']})")
+
+        # 4. invalid：定義存在，但必要欄位缺失或格式錯誤
+        # 4a: data_key 為空字符串（型態錯誤）
+        json_invalid_def = {
+            "type": "monthly",
+            "description": "無效測試項目",
+            "data_type": "list",
+            "data_key": "",  # 無效：空字符串
+            "key_fields": [],
+        }
+        result_invalid = _check_schema_match(py_complete_schema, json_invalid_def)
+        check(result_invalid["status"] == "invalid",
+              f"P1-6.3.4a: invalid 狀態應為 invalid (實際: {result_invalid['status']})")
+        check("data_key" in result_invalid["mismatch_fields"],
+              f"P1-6.3.4a: mismatch_fields 應包含 data_key (實際: {result_invalid['mismatch_fields']})")
+
+        # 4b: key_fields 缺失（不存在於 JSON）
+        json_invalid_def2 = {
+            "type": "monthly",
+            "description": "無效測試項目2",
+            "data_type": "list",
+            "data_key": "items",
+            # 缺少 key_fields
+        }
+        result_invalid2 = _check_schema_match(py_complete_schema, json_invalid_def2)
+        check(result_invalid2["status"] == "invalid",
+              f"P1-6.3.4b: invalid 狀態應為 invalid (實際: {result_invalid2['status']})")
+        check("key_fields" in result_invalid2["mismatch_fields"],
+              f"P1-6.3.4b: mismatch_fields 應包含 key_fields (實際: {result_invalid2['mismatch_fields']})")
+
+        # 5. invalid 不會變成 deferred
+        check(result_invalid["status"] != "deferred",
+              "P1-6.3.5: invalid 不應被誤判為 deferred")
+        check(result_invalid2["status"] != "deferred",
+              "P1-6.3.5: invalid2 不應被誤判為 deferred")
+
+        # 6. 不完整定義不會變成 complete
+        check(result_invalid["status"] != "complete",
+              "P1-6.3.6: invalid 不應被誤判為 complete")
+        check(result_deferred["status"] != "complete",
+              "P1-6.3.6: deferred 不應被誤判為 complete")
+        check(result_mismatch["status"] != "complete",
+              "P1-6.3.6: mismatch 不應被誤判為 complete")
+
+        # 7. JSON-only 項目（Python Schema 為 None/空）
+        # 當 py_schema 為空且 json_def 有定義時，應該檢查 mismatch
+        result_json_only = _check_schema_match({}, json_complete_def)
+        check(result_json_only["status"] == "mismatch",
+              f"P1-6.3.7: JSON-only 應為 mismatch (實際: {result_json_only['status']})")
+        check("data_type" in result_json_only["mismatch_fields"] or
+              "data_key" in result_json_only["mismatch_fields"] or
+              "key_fields" in result_json_only["mismatch_fields"],
+              f"P1-6.3.7: JSON-only 應檢測到欄位不一致 (實際: {result_json_only['mismatch_fields']})")
+
+        # 8. Python-only 項目（JSON 定義不存在）
+        result_python_only = _check_schema_match(py_complete_schema, None)
+        check(result_python_only["status"] == "deferred",
+              f"P1-6.3.8: Python-only 應為 deferred (實際: {result_python_only['status']})")
+
+        # 9. 四種狀態互斥：同一輸入不會同時被分類為多種狀態
+        statuses = [
+            result_complete["status"],
+            result_deferred["status"],
+            result_mismatch["status"],
+            result_invalid["status"],
+            result_invalid2["status"],
+            result_json_only["status"],
+            result_python_only["status"],
+        ]
+        # 每個輸入只有一個 status，驗證不會重疊
+        check(len(set([result_complete["status"], result_deferred["status"],
+                        result_mismatch["status"], result_invalid["status"]])) == 4,
+              "P1-6.3.9: 四種主要狀態應互斥")
 
         # ---- 測試 P1: international-stocks-info 和 international-etfs-info 架構檢查 ----
         print("\n--- 測試 P1: international 架構文件檢查 ---")
