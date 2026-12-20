@@ -38,9 +38,14 @@ def _resolve_mklab_python() -> str:
 def _ensure_mklab_python() -> None:
     """環境健康檢查：確認目前選定的 MKLAB Python 可執行並載入必要套件。
 
-    檢查對象為 _resolve_mklab_python() 回傳的路徑，而非無條件檢查 VPS 路徑。
+    僅在 MKLAB_PYTHON 環境變數被明確設定時才進行套件檢查；
+    否則回退到 sys.executable，依賴執行環境（CI Runner）已預先安裝依賴。
     缺少套件時明確報錯，不得自動 pip install。
     """
+    # 只有當使用者透過 MKLAB_PYTHON 明確指定 Python 時，才進行套件健康檢查。
+    # 未設定環境變數時，使用 sys.executable，信任執行環境已妥善準備。
+    if "MKLAB_PYTHON" not in os.environ:
+        return
     probe = subprocess.run(
         [MKLAB_PY, "-c", "import pandas, requests, yfinance; print('mklab python OK')"],
         capture_output=True, text=True, timeout=15,
