@@ -475,6 +475,20 @@ def _check_schema_match(py_schema, json_def):
             "reason": "JSON status=active 但缺少 data_type，格式不合法",
         }
 
+    # P1-7.2: JSON 必須同步欄位缺失檢查（在 invalid 之前）
+    # 任一必須同步欄位缺失 → invalid，不可 complete
+    json_missing_required = []
+    for field_name in ("data_type", "data_key", "key_fields"):
+        if json_def.get(field_name) is None:
+            json_missing_required.append(field_name)
+
+    if json_missing_required:
+        return {
+            "status": "invalid",
+            "mismatch_fields": json_missing_required,
+            "reason": f"JSON 必須同步欄位缺失：{json_missing_required}",
+        }
+
     # P1-6.1: invalid - JSON 必要欄位缺失或型態錯誤（在返回 mismatch/complete 之前）
     json_invalid_fields = []
 
@@ -550,33 +564,49 @@ def _check_schema_match(py_schema, json_def):
     if json_kf != py_kf:
         mismatch_fields.append("key_fields")
 
+    # === 可選同步欄位（缺失時用預設值比較，避免靜默略過） ===
     # P1-7.1: 根層 required_fields 比對（JSON required_fields vs Python required）
-    if json_required_fields is not None and json_required_fields != py_required:
+    # 預設值：[]
+    py_required_default = py_required if py_required is not None else []
+    json_required_default = json_required_fields if json_required_fields is not None else []
+    if json_required_default != py_required_default:
         mismatch_fields.append("required_fields")
 
-    # data_required_fields / data_required_fields（只有 JSON 有定義時才比對）
-    py_data_rf = py_schema.get("required_fields", [])
-    if json_data_rf is not None and json_data_rf != py_data_rf:
+    # data_required_fields / data_required_fields（預設值：[]）
+    py_data_rf = py_schema.get("required_fields")
+    py_data_rf_default = py_data_rf if py_data_rf is not None else []
+    json_data_rf_default = json_data_rf if json_data_rf is not None else []
+    if json_data_rf_default != py_data_rf_default:
         mismatch_fields.append("data_required_fields")
 
-    # optional_fields / data_optional_fields（只有 JSON 有定義時才比對）
-    if json_of is not None and json_of != py_of:
+    # optional_fields / data_optional_fields（預設值：[]）
+    py_of_default = py_of if py_of is not None else []
+    json_of_default = json_of if json_of is not None else []
+    if json_of_default != py_of_default:
         mismatch_fields.append("data_optional_fields")
 
-    # meta_required（只有 JSON 有定義時才比對）
-    if json_mr is not None and json_mr != py_mr:
+    # meta_required（預設值：[]）
+    py_mr_default = py_mr if py_mr is not None else []
+    json_mr_default = json_mr if json_mr is not None else []
+    if json_mr_default != py_mr_default:
         mismatch_fields.append("meta_required")
 
-    # field_types（只有 JSON 有定義時才比對）
-    if json_ft is not None and json_ft != py_ft:
+    # field_types（預設值：{}）
+    py_ft_default = py_ft if py_ft is not None else {}
+    json_ft_default = json_ft if json_ft is not None else {}
+    if json_ft_default != py_ft_default:
         mismatch_fields.append("field_types")
 
-    # allow_empty（只有 JSON 有定義時才比對）
-    if json_ae is not None and json_ae != py_ae:
+    # allow_empty（預設值：False）
+    py_ae_default = py_ae if py_ae is not None else False
+    json_ae_default = json_ae if json_ae is not None else False
+    if json_ae_default != py_ae_default:
         mismatch_fields.append("allow_empty")
 
-    # min_records（只有 JSON 有定義時才比對）
-    if json_mr2 is not None and json_mr2 != py_mr2:
+    # min_records（預設值：0）
+    py_mr2_default = py_mr2 if py_mr2 is not None else 0
+    json_mr2_default = json_mr2 if json_mr2 is not None else 0
+    if json_mr2_default != py_mr2_default:
         mismatch_fields.append("min_records")
 
     if mismatch_fields:
@@ -2729,6 +2759,7 @@ if __name__ == "__main__":
             "data_type": "list",
             "data_key": "items",
             "key_fields": [],
+            "required_fields": ["meta", "items"],  # 根層 required_fields，與 Python required 對應
             "data_required_fields": ["yf", "as_of", "close"],
             "data_optional_fields": ["name", "desc"],
             "meta_required": ["data_domain", "data_category", "as_of"],
@@ -2876,14 +2907,14 @@ if __name__ == "__main__":
         check("required_fields" in result_required_mismatch["mismatch_fields"],
               f"P1-7.1.1: mismatch_fields 應包含 required_fields (實際: {result_required_mismatch['mismatch_fields']})")
 
-        # P1-7.1.2: JSON required 與 Python required 一致 → complete（當其他欄位也一致時）
+        # P1-7.1.2: JSON required_fields 與 Python required 一致 → complete（當其他欄位也一致時）
         json_required_consistent_def = {
             "type": "monthly",
-            "description": "根層 required 一致測試",
+            "description": "根層 required_fields 一致測試",
             "data_type": "list",
             "data_key": "items",
             "key_fields": [],
-            "required": ["meta", "items"],  # 與 Python required 一致
+            "required_fields": ["meta", "items"],  # 與 Python required 一致（P1-7.1）
             "data_required_fields": ["yf", "as_of", "close"],
             "data_optional_fields": ["name", "desc"],
             "meta_required": ["data_domain", "data_category", "as_of"],
