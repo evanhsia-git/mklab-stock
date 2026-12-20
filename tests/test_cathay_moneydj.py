@@ -56,6 +56,23 @@ class MoneyDJAllHoldingsTests(unittest.TestCase):
                 self.assertIn("人工提供成分股", reason)
                 self.assertIn("停止自動探測", reason)
 
+    def test_holdings_source_failure_cannot_block_etf_nav_or_publish(self):
+        workflow = open(os.path.join(ROOT, ".github", "workflows", "daily-update.yml"),
+                        encoding="utf-8").read()
+        start = workflow.index("id: holdings")
+        end = workflow.index("name: ETF 補充資料與分類", start)
+        block = workflow[start:end]
+        self.assertIn("continue-on-error: true", block)
+        self.assertIn("steps.holdings.outcome == 'success'", block)
+        self.assertIn("if: always() && contains(env.RAN_TASKS, 'tw-etf-holdings')", block)
+        self.assertIn("保留 ETF 持股來源級結果", workflow)
+        # Failure of holdings skips only derived holdings history / PCF checks;
+        # NAV and the shared QA/push path remain independent.
+        nav = workflow.index("ETF 每日淨值與折溢價")
+        holdings = workflow.index("id: holdings", nav)
+        self.assertLess(nav, holdings)
+        self.assertIn("steps.qa.outcome == 'success'", workflow)
+
     def test_parses_all_holdings_and_maps_futures_to_existing_tx_code(self):
         asof, items, meta = module.parse_moneydj_all(page(), "00878")
         self.assertEqual(asof, "2026-12-18")
