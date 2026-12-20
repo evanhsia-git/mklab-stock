@@ -97,8 +97,9 @@ SCHEMA_REGISTRY = {
         "data_key": "macro",
         # macro 使用 dict key 本身作為 upsert 識別碼（如 "usd_twd"），不要求 value 內部有 "key" 欄位
         "key_fields": [],
-        "min_records": 1,
-        "allow_empty": False,
+        "min_records": 0,
+        "allow_empty": True,
+        # 允許 Macro 在本輪 0/N 時保存空物件；狀態與失敗清單記錄於 meta。
         # 必要欄位：每個 macro value 必須具備
         "required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
         # 可選欄位：缺失不導致失敗，但若存在必須符合型態
@@ -1177,7 +1178,7 @@ def write_month_file(
             "error": "輸入資料為空陣列，不得回報 complete",
             "schema_valid": False,
         }
-    if expected_type == "object" and len(records) == 0:
+    if expected_type == "object" and len(records) == 0 and not (domain == "global-market" and category == "macro"):
         return {
             "status": "failed",
             "domain": domain,
@@ -1329,7 +1330,7 @@ def write_month_file(
             "error": "寫入後資料為空陣列，不得回報 complete",
             "schema_valid": False,
         }
-    if expected_type == "object" and len(merged_data) == 0:
+    if expected_type == "object" and len(merged_data) == 0 and not (domain == "global-market" and category == "macro"):
         return {
             "status": "failed",
             "domain": domain,
