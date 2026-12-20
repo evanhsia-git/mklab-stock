@@ -47,6 +47,15 @@ class MoneyDJAllHoldingsTests(unittest.TestCase):
     def test_keeps_plain_equity_etf(self):
         self.assertIsNone(module.unsupported_reason("00878", {"name": "國泰永續高股息"}))
 
+    def test_failed_symbols_are_permanently_routed_to_manual_holdings(self):
+        expected = {"00657", "00736", "00737", "00770", "00875", "00893"}
+        self.assertEqual(set(module.MANUAL_HOLDINGS_REQUIRED), expected)
+        for symbol in expected:
+            with self.subTest(symbol=symbol):
+                reason = module.unsupported_reason(symbol, {"name": "國泰一般股票型 ETF"})
+                self.assertIn("人工提供成分股", reason)
+                self.assertIn("停止自動探測", reason)
+
     def test_parses_all_holdings_and_maps_futures_to_existing_tx_code(self):
         asof, items, meta = module.parse_moneydj_all(page(), "00878")
         self.assertEqual(asof, "2026-12-18")
