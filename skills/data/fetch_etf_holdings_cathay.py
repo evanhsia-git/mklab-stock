@@ -36,6 +36,17 @@ DELAY = 0.35
 MIN_WEIGHT_TOTAL = 90.0
 MAX_WEIGHT_TOTAL = 105.0
 
+# MoneyDJ 2026-12-20 probe failed these symbols. Stop future automated attempts;
+# preserve existing holdings and wait for user-supplied constituent lists.
+MANUAL_HOLDINGS_REQUIRED = {
+    "00657": "MoneyDJ 出現 0 權重持股（ticker=7211.JP）",
+    "00736": "MoneyDJ 出現 0 權重持股（ticker=2834）",
+    "00737": "MoneyDJ 持股權重合計僅 81.32%",
+    "00770": "MoneyDJ 出現 0 權重持股（ticker=PLTK.US）",
+    "00875": "MoneyDJ 持股權重合計僅 88.39%",
+    "00893": "MoneyDJ 持股權重合計僅 88.04%",
+}
+
 
 class MoneyDJError(RuntimeError):
     """MoneyDJ 全部持股頁不可用或資料不完整。"""
@@ -148,6 +159,8 @@ def unsupported_reason(symbol, entry):
     """只探測一般股票型 ETF；特殊型保留既有來源與資料，不進入 MoneyDJ 通用解析。"""
     code = str(symbol).upper()
     name = str(entry.get("name") or "")
+    if code in MANUAL_HOLDINGS_REQUIRED:
+        return f"人工提供成分股；停止自動探測（{MANUAL_HOLDINGS_REQUIRED[code]}）"
     if code.endswith("B"):
         return "債券 ETF（代碼尾碼 B）"
     if code.endswith("K"):
