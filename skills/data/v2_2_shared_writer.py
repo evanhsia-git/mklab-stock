@@ -394,19 +394,22 @@ def _check_schema_match(py_schema, json_def):
         - JSON 與 Python 任一側格式不合法，都不得回報 complete。
     """
     # P1-7.4: Python Schema 必要欄位與型態檢查（先檢查 Python 側）
-    # None 值視為可接受（轉為空列表/字典），不視為 invalid
+    # P1-9: Python 核心欄位 data_type / data_key / key_fields 缺失（None）明確回傳 invalid，
+    # 不得將 None 或不存在的核心欄位當作合法預設值。
+    # 可選欄位（meta_required, required_fields, optional_fields, field_types, allow_empty, min_records）
+    # 繼續保留 None 視為可接受（轉為空列表/字典），不視為 invalid。
     py_invalid_fields = []
 
     py_dt = py_schema.get("data_type")
-    if py_dt is not None and not isinstance(py_dt, str):
+    if py_dt is None or not isinstance(py_dt, str):
         py_invalid_fields.append("data_type")
 
     py_dk = py_schema.get("data_key")
-    if py_dk is not None and (not isinstance(py_dk, str) or py_dk == ""):
+    if py_dk is None or not isinstance(py_dk, str) or py_dk == "":
         py_invalid_fields.append("data_key")
 
     py_kf = py_schema.get("key_fields")
-    if py_kf is not None and not isinstance(py_kf, list):
+    if py_kf is None or not isinstance(py_kf, list):
         py_invalid_fields.append("key_fields")
 
     # P1-7.1: Python Schema 的 required（根層）
@@ -2853,14 +2856,13 @@ if __name__ == "__main__":
               "P1-6.3.6: mismatch 不應被誤判為 complete")
 
         # 7. JSON-only 項目（Python Schema 為 None/空）
-        # 當 py_schema 為空且 json_def 有定義時，應該檢查 mismatch
+        # 當 py_schema 為空 dict 時，Python 端缺少 core 欄位（data_type/data_key/key_fields），
+        # 會直接回傳 invalid（P1-9 規則），這是正確行為。
         result_json_only = _check_schema_match({}, json_complete_def)
-        check(result_json_only["status"] == "mismatch",
-              f"P1-6.3.7: JSON-only 應為 mismatch (實際: {result_json_only['status']})")
-        check("data_type" in result_json_only["mismatch_fields"] or
-              "data_key" in result_json_only["mismatch_fields"] or
-              "key_fields" in result_json_only["mismatch_fields"],
-              f"P1-6.3.7: JSON-only 應檢測到欄位不一致 (實際: {result_json_only['mismatch_fields']})")
+        check(result_json_only["status"] == "invalid",
+              f"P1-6.3.7: Python Schema 為空 dict 應為 invalid (實際: {result_json_only['status']})")
+        check("data_type" in result_json_only["mismatch_fields"],
+              f"P1-6.3.7: 應檢測到 data_type 缺失 (實際: {result_json_only['mismatch_fields']})")
 
         # 8. Python-only 項目（JSON 定義不存在）
         result_python_only = _check_schema_match(py_complete_schema, None)
@@ -3007,6 +3009,97 @@ if __name__ == "__main__":
               f"P1-7.4.4: Python allow_empty 不是 bool 應為 invalid (實際: {result_ae_not_bool['status']})")
         check("allow_empty" in result_ae_not_bool["mismatch_fields"],
               f"P1-7.4.4: mismatch_fields 應包含 allow_empty (實際: {result_ae_not_bool['mismatch_fields']})")
+
+        # P1-9: Python 端核心欄位缺失明確回傳 invalid
+        print("\n--- 測試 P1-9: Python 端核心欄位缺失明確回傳 invalid ---")
+
+        # P1-9.1: JSON 缺 data_type → invalid
+        json_no_dtype = dict(json_complete_def)
+        del json_no_dtype["data_type"]
+        result_json_no_dtype = _check_schema_match(py_complete_schema, json_no_dtype)
+        check(result_json_no_dtype["status"] == "invalid",
+              f"P1-9.1: JSON 缺 data_type 應為 invalid (實際: {result_json_no_dtype['status']})")
+        check("data_type" in result_json_no_dtype["mismatch_fields"],
+              f"P1-9.1: mismatch_fields 應包含 data_type (實際: {result_json_no_dtype['mismatch_fields']})")
+
+        # P1-9.2: Python 缺 data_type → invalid
+        py_no_dtype = dict(py_complete_schema)
+        del py_no_dtype["data_type"]
+        result_py_no_dtype = _check_schema_match(py_no_dtype, json_complete_def)
+        check(result_py_no_dtype["status"] == "invalid",
+              f"P1-9.2: Python 缺 data_type 應為 invalid (實際: {result_py_no_dtype['status']})")
+        check("data_type" in result_py_no_dtype["mismatch_fields"],
+              f"P1-9.2: mismatch_fields 應包含 data_type (實際: {result_py_no_dtype['mismatch_fields']})")
+
+        # P1-9.3: JSON 缺 data_key → invalid
+        json_no_dkey = dict(json_complete_def)
+        del json_no_dkey["data_key"]
+        result_json_no_dkey = _check_schema_match(py_complete_schema, json_no_dkey)
+        check(result_json_no_dkey["status"] == "invalid",
+              f"P1-9.3: JSON 缺 data_key 應為 invalid (實際: {result_json_no_dkey['status']})")
+        check("data_key" in result_json_no_dkey["mismatch_fields"],
+              f"P1-9.3: mismatch_fields 應包含 data_key (實際: {result_json_no_dkey['mismatch_fields']})")
+
+        # P1-9.4: Python 缺 data_key → invalid
+        py_no_dkey = dict(py_complete_schema)
+        del py_no_dkey["data_key"]
+        result_py_no_dkey = _check_schema_match(py_no_dkey, json_complete_def)
+        check(result_py_no_dkey["status"] == "invalid",
+              f"P1-9.4: Python 缺 data_key 應為 invalid (實際: {result_py_no_dkey['status']})")
+        check("data_key" in result_py_no_dkey["mismatch_fields"],
+              f"P1-9.4: mismatch_fields 應包含 data_key (實際: {result_py_no_dkey['mismatch_fields']})")
+
+        # P1-9.5: JSON 缺 key_fields → invalid
+        json_no_kf = dict(json_complete_def)
+        del json_no_kf["key_fields"]
+        result_json_no_kf = _check_schema_match(py_complete_schema, json_no_kf)
+        check(result_json_no_kf["status"] == "invalid",
+              f"P1-9.5: JSON 缺 key_fields 應為 invalid (實際: {result_json_no_kf['status']})")
+        check("key_fields" in result_json_no_kf["mismatch_fields"],
+              f"P1-9.5: mismatch_fields 應包含 key_fields (實際: {result_json_no_kf['mismatch_fields']})")
+
+        # P1-9.6: Python 缺 key_fields → invalid
+        py_no_kf = dict(py_complete_schema)
+        del py_no_kf["key_fields"]
+        result_py_no_kf = _check_schema_match(py_no_kf, json_complete_def)
+        check(result_py_no_kf["status"] == "invalid",
+              f"P1-9.6: Python 缺 key_fields 應為 invalid (實際: {result_py_no_kf['status']})")
+        check("key_fields" in result_py_no_kf["mismatch_fields"],
+              f"P1-9.6: mismatch_fields 應包含 key_fields (實際: {result_py_no_kf['mismatch_fields']})")
+
+        # P1-9.7: 確保可選欄位仍然保留預設值規則（不會因核心欄位檢查而誤判）
+        # 確保兩側的根層 required 欄位一致（都預設為 []）
+        py_no_optional = dict(py_complete_schema)
+        py_no_optional.pop("optional_fields", None)
+        py_no_optional.pop("field_types", None)
+        py_no_optional.pop("allow_empty", None)
+        py_no_optional.pop("min_records", None)
+        py_no_optional.pop("required", None)  # 根層 required 也刪除，兩側都預設 []
+        json_no_optional = dict(json_complete_def)
+        json_no_optional.pop("data_optional_fields", None)
+        json_no_optional.pop("field_types", None)
+        json_no_optional.pop("allow_empty", None)
+        json_no_optional.pop("min_records", None)
+        json_no_optional.pop("required_fields", None)  # 根層 required_fields 也刪除，兩側都預設 []
+        result_py_no_optional = _check_schema_match(py_no_optional, json_no_optional)
+        check(result_py_no_optional["status"] == "complete",
+              f"P1-9.7: 兩側缺可選欄位應使用預設值回傳 complete (實際: {result_py_no_optional['status']})")
+
+        # P1-9.8: 確保 deferred 行為不受影響（status=pending 的 JSON 缺 core 欄位仍應為 deferred）
+        json_pending_no_core = {
+            "type": "monthly",
+            "description": "pending 且缺少 core 欄位",
+            "status": "pending",
+            # 故意不包含 data_type, data_key, key_fields
+        }
+        result_pending_no_core = _check_schema_match(py_complete_schema, json_pending_no_core)
+        check(result_pending_no_core["status"] == "deferred",
+              f"P1-9.8: status=pending 缺 core 欄位仍應為 deferred (實際: {result_pending_no_core['status']})")
+
+        # P1-9.9: 確保 Python-only（json_def=None）仍為 deferred，不受 core 欄位檢查影響
+        result_python_only = _check_schema_match(py_complete_schema, None)
+        check(result_python_only["status"] == "deferred",
+              f"P1-9.9: Python-only 應為 deferred (實際: {result_python_only['status']})")
 
         # ---- 測試 P1: international-stocks-info 和 international-etfs-info 架構檢查 ----
         print("\n--- 測試 P1: international 架構文件檢查 ---")
