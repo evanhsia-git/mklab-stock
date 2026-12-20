@@ -38,6 +38,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（indices chg_20d 語意）
+from v2_2_shared_writer import write_month_file  # noqa: E402  # v2.2 Global Macro 並行月檔寫入
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
 os.makedirs(OUT, exist_ok=True)
@@ -2069,6 +2070,50 @@ def run_indices():
     _atomic_write_json(os.path.join(OUT, "indices.json"),
                        {"meta": meta, "indices": indices, "etfs": etfs, "macro": macro},
                        indent=2)
+
+    # v2.2 Global Macro 獨立月檔：只寫本輪成功取得的指標，避免 null 值混入數值 Schema。
+    # legacy indices.json（含 19 ETFs）已先獨立完成；以下任何失敗不得回滾或阻斷舊檔。
+    _macro_expected = len([item for item in macro_cfg if item.get("id")])
+    _macro_success = {
+        key: value for key, value in macro.items()
+        if isinstance(value, dict) and isinstance(value.get("value"), (int, float))
+        and not isinstance(value.get("value"), bool) and math.isfinite(value.get("value"))
+        and value.get("as_of")
+    }
+    _macro_failed = [
+        item.get("id") for item in macro_cfg
+        if item.get("id") not in _macro_success
+    ]
+    _macro_success_count = len(_macro_success)
+    _macro_status = (
+        "complete" if _macro_success_count == _macro_expected and _macro_expected > 0
+        else "partial" if _macro_success_count > 0
+        else "failed"
+    )
+    try:
+        _macro_write = write_month_file(
+            domain="global-market",
+            category="macro",
+            records=_macro_success,
+            source="yfinance (免 key)",
+            month=stamp[:7],
+            as_of=stamp,
+            extra_meta={
+                "success_count": _macro_success_count,
+                "expected_count": _macro_expected,
+                "failed_indicators": _macro_failed,
+                "overall_status": _macro_status,
+            },
+        )
+        if _macro_write.get("status") != "complete":
+            LOG.warn(f"Global Macro 月檔寫入未完成：{_macro_write.get('error') or _macro_write.get('status')}")
+        else:
+            LOG.info(
+                f"Global Macro 月檔寫入完成：本輪 {_macro_success_count}/{_macro_expected}，"
+                f"月檔累積 {_macro_write.get('record_count', 0)} 筆"
+            )
+    except Exception as _macro_error:
+        LOG.warn(f"Global Macro 月檔寫入例外（舊 indices.json 不受影響）：{_macro_error}")
 
     # 歷史快照（2026-12-02 Ivan 指示：要有記錄數據的功能，可比對歷史）——
     # 每日一份 data/indices-history/<date>.json（indices+etfs+macro 全量），
