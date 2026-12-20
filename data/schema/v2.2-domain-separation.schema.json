@@ -52,8 +52,8 @@
           "data_key": "macro",
           "key_fields": [],
           "upsert_key": [],
-          "min_records": 1,
-          "allow_empty": false,
+          "min_records": 0,
+          "allow_empty": true,
           "data_required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
           "data_optional_fields": ["prev_value", "chg_pct", "chg_20d"],
           "field_types": {
