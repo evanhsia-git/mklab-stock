@@ -10,7 +10,7 @@
         "global-market-indices-YYYY-MM.json": {
           "type": "monthly",
           "description": "市場指數月份檔",
-          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "indices", "etfs"],
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "indices", "etfs", "unavailable_indices"],
           "data_type": "list",
           "data_key": "indices",
           "key_fields": ["yf", "as_of"],
@@ -32,7 +32,15 @@
               "chg_20d": ["number", "null"],
               "stale": ["boolean", "null"]
             },
-            "etfs": []
+            "etfs": [],
+            "unavailable_indices": {
+              "yf": "string",
+              "name": "string",
+              "desc": "string",
+              "status": "string",
+              "reason": "string",
+              "note": "string"
+            }
           },
           "status": "active"
         },

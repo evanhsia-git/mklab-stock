@@ -6,11 +6,11 @@
     "published_at": "2026-12-18",
     "source": "yfinance (免 key, 雲端 pip install) + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）",
     "schema_version": "1.0.0",
-    "record_count": 21,
-    "index_count": 21,
+    "record_count": 18,
+    "index_count": 18,
     "etf_count": 0,
     "month": "2026-12",
-    "note": "ETF 已從 global-market-indices 移出，避免與 P3/P5 重複搬遷。本檔僅包含 21 個市場指數，etfs 陣列為空。etf_count=0 表示無 ETF 資料，不與索引計數混用。US10y 歸類於 macro（利率），不得錯誤歸類為匯率（fx）。"
+    "note": "ETF 已從 global-market-indices 移出，避免與 P3/P5 重複搬遷。本檔僅包含 18 個有有效行情的市場指數。^HSTECH、^HSCEI、^TPX 因無有效行情（close 為 null），已移至 unavailable_indices，保留代碼及追蹤需求。etfs 陣列為空。etf_count=0 表示無 ETF 資料，不與索引計數混用。US10y 歸類於 macro（利率），不得錯誤歸類為匯率（fx）。"
   },
   "indices": [
     {
@@ -153,28 +153,6 @@
     },
     {
       "market": null,
-      "name": "恆生科技指數",
-      "yf": "^HSTECH",
-      "desc": "恆生科技指數",
-      "close": null,
-      "prev_close": null,
-      "chg_pct": null,
-      "as_of": null,
-      "chg_20d": null
-    },
-    {
-      "market": null,
-      "name": "恆生國企指數",
-      "yf": "^HSCEI",
-      "desc": "H股企業指數",
-      "close": null,
-      "prev_close": null,
-      "chg_pct": null,
-      "as_of": null,
-      "chg_20d": null
-    },
-    {
-      "market": null,
       "name": "Nikkei 225",
       "yf": "^N225",
       "desc": "日本最重要指數",
@@ -183,17 +161,6 @@
       "chg_pct": 1.2,
       "as_of": "2026-12-18",
       "chg_20d": 7.17
-    },
-    {
-      "market": null,
-      "name": "TOPIX",
-      "yf": "^TPX",
-      "desc": "東京股價指數",
-      "close": null,
-      "prev_close": null,
-      "chg_pct": null,
-      "as_of": null,
-      "chg_20d": null
     },
     {
       "market": null,
@@ -251,5 +218,31 @@
       "chg_20d": 1.24
     }
   ],
-  "etfs": []
+  "etfs": [],
+  "unavailable_indices": [
+    {
+      "yf": "^HSTECH",
+      "name": "恆生科技指數",
+      "desc": "恆生科技指數",
+      "status": "unavailable",
+      "reason": "close_null",
+      "note": "無有效行情資料，保留代碼及追蹤需求"
+    },
+    {
+      "yf": "^HSCEI",
+      "name": "恆生國企指數",
+      "desc": "H股企業指數",
+      "status": "unavailable",
+      "reason": "close_null",
+      "note": "無有效行情資料，保留代碼及追蹤需求"
+    },
+    {
+      "yf": "^TPX",
+      "name": "TOPIX",
+      "desc": "東京股價指數",
+      "status": "unavailable",
+      "reason": "close_null",
+      "note": "無有效行情資料，保留代碼及追蹤需求"
+    }
+  ]
 }

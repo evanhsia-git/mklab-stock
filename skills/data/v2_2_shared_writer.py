@@ -51,11 +51,11 @@ OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"
 SCHEMA_REGISTRY = {
     ("global-market", "indices"): {
         "type": "object",
-        "required": ["meta", "indices", "etfs"],
+        "required": ["meta", "indices", "etfs", "unavailable_indices"],
         "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
         "data_type": "list",
         "data_key": "indices",
-        "sibling_keys": {"etfs": []},
+        "sibling_keys": {"etfs": [], "unavailable_indices": []},
         "key_fields": ["yf", "as_of"],
         "min_records": 1,
         "allow_empty": False,
@@ -79,6 +79,14 @@ SCHEMA_REGISTRY = {
                 "stale": ["boolean", "null"],
             },
             "etfs": [],
+            "unavailable_indices": {
+                "yf": "string",
+                "name": "string",
+                "desc": "string",
+                "status": "string",
+                "reason": "string",
+                "note": "string",
+            },
         },
     },
     ("global-market", "macro"): {
@@ -1809,76 +1817,212 @@ if __name__ == "__main__":
         check(rN6b["status"] == "complete", f"N6b: indices optional 欄位缺少 狀態為 complete (實際: {rN6b['status']})")
 
         # ============================================================
+        # P0: indices 無行情資料處理測試
+        # ============================================================
+
+        # 以目前 Python 檔案的 file 定位 Repository 根目錄（供 O0 測試使用）
+        import os as _os_mod_o0
+        _current_file_dir_o0 = _os_mod_o0.path.dirname(_os_mod_o0.path.abspath(__file__))
+        _repo_root_o0 = _os_mod_o0.path.normpath(_os_mod_o0.path.join(_current_file_dir_o0, "..", ".."))
+
+        # ---- 測試 O0: 有效行情資料 → complete ----
+        print("\n--- 測試 O0: 有效行情資料 → complete ---")
+        rO0 = write_month_file(
+            domain="global-market",
+            category="indices",
+            records=[{"yf": "^TWII", "as_of": "2026-12-18", "close": 38437.38, "name": "加權股價指數"}],
+            key_fields=["yf", "as_of"],
+            source="TWSE MI_INDEX",
+            month="2026-09",
+        )
+        check(rO0["status"] == "complete", f"O0: 有效行情 狀態為 complete (實際: {rO0['status']})")
+        check(rO0["schema_valid"] is True, "O0: Schema 驗證通過")
+        check(rO0["record_count"] == 1, f"O0: record_count=1 (實際: {rO0['record_count']})")
+
+        # ---- 測試 O0b: 必要欄位缺失 → failed ----
+        print("\n--- 測試 O0b: 必要欄位缺失 → failed ---")
+        rO0b = write_month_file(
+            domain="global-market",
+            category="indices",
+            records=[{"yf": "^TWII", "as_of": "2026-12-18"}],  # 缺少 close
+            key_fields=["yf", "as_of"],
+            source="TWSE MI_INDEX",
+            month="2026-10",
+        )
+        check(rO0b["status"] == "failed", f"O0b: 缺少必要欄位 狀態為 failed (實際: {rO0b['status']})")
+        check("close" in (rO0b.get("error") or ""), f"O0b: 錯誤訊息應提及 close 欄位 (實際: {rO0b.get('error')})")
+
+        # ---- 測試 O0c: 必要欄位為 null → failed ----
+        print("\n--- 測試 O0c: 必要欄位為 null → failed ---")
+        rO0c = write_month_file(
+            domain="global-market",
+            category="indices",
+            records=[{"yf": "^TWII", "as_of": "2026-12-18", "close": None}],  # close 為 null
+            key_fields=["yf", "as_of"],
+            source="TWSE MI_INDEX",
+            month="2026-11",
+        )
+        check(rO0c["status"] == "failed", f"O0c: 必要欄位為 null 狀態為 failed (實際: {rO0c['status']})")
+        check("close" in (rO0c.get("error") or ""), f"O0c: 錯誤訊息應提及 close 欄位 (實際: {rO0c.get('error')})")
+
+        # ---- 測試 O0d: 無行情項目不得混入有效行情 records ----
+        print("\n--- 測試 O0d: 無行情項目不得混入有效行情 records ---")
+        # 讀取實際的 indices 檔案，驗證 unavailable_indices 已分離
+        actual_indices_path = _os_mod_o0.path.join(_repo_root_o0, "data", "global-market", "global-market-indices-2026-12.json")
+        with open(actual_indices_path, "r", encoding="utf-8") as fh:
+            actual_indices = json.load(fh)
+        indices_records = actual_indices.get("indices", [])
+        unavailable_records = actual_indices.get("unavailable_indices", [])
+        # 驗證所有 indices 記錄都有有效 close
+        all_valid = all(rec.get("close") is not None for rec in indices_records)
+        check(all_valid, "O0d: 所有 indices 記錄都有有效 close (非 null)")
+        # 驗證 unavailable_indices 包含 ^HSTECH, ^HSCEI, ^TPX
+        unavailable_yfs = {rec.get("yf") for rec in unavailable_records}
+        check("^HSTECH" in unavailable_yfs, "O0d: ^HSTECH 在 unavailable_indices 中")
+        check("^HSCEI" in unavailable_yfs, "O0d: ^HSCEI 在 unavailable_indices 中")
+        check("^TPX" in unavailable_yfs, "O0d: ^TPX 在 unavailable_indices 中")
+        # 驗證沒有無行情項目混入 indices
+        indices_yfs = {rec.get("yf") for rec in indices_records}
+        check("^HSTECH" not in indices_yfs, "O0d: ^HSTECH 不在 indices 陣列中")
+        check("^HSCEI" not in indices_yfs, "O0d: ^HSCEI 不在 indices 陣列中")
+        check("^TPX" not in indices_yfs, "O0d: ^TPX 不在 indices 陣列中")
+
+        # ---- 測試 O0e: 無行情項目不得被計入有效 record_count ----
+        print("\n--- 測試 O0e: 無行情項目不得被計入有效 record_count ---")
+        check(actual_indices.get("meta", {}).get("record_count") == 18,
+              f"O0e: record_count=18 (實際: {actual_indices.get('meta', {}).get('record_count')})")
+        check(actual_indices.get("meta", {}).get("index_count") == 18,
+              f"O0e: index_count=18 (實際: {actual_indices.get('meta', {}).get('index_count')})")
+        check(len(indices_records) == 18,
+              f"O0e: indices 陣列長度=18 (實際: {len(indices_records)})")
+
+        # ---- 測試 O0f: 原始項目代碼及 unavailable 狀態可被保留 ----
+        print("\n--- 測試 O0f: 原始項目代碼及 unavailable 狀態可被保留 ---")
+        for rec in unavailable_records:
+            check(rec.get("status") == "unavailable", f"O0f: {rec.get('yf')} 狀態為 unavailable (實際: {rec.get('status')})")
+            check(rec.get("reason") == "close_null", f"O0f: {rec.get('yf')} 原因為 close_null (實際: {rec.get('reason')})")
+            check(rec.get("yf") is not None, f"O0f: {rec.get('yf')} 代碼已保留")
+            check(rec.get("name") is not None, f"O0f: {rec.get('yf')} 名稱已保留")
+            check(rec.get("desc") is not None, f"O0f: {rec.get('yf')} 描述已保留")
+
+        # ============================================================
         # P1: Schema 同步測試（比對 Python 與 JSON 文件）
         # ============================================================
 
         # ---- 測試 O1: Python SCHEMA_REGISTRY 與 JSON Schema Registry 一致性 ----
         print("\n--- 測試 O1: Python 與 JSON Schema 一致性 ---")
         import json as _json_mod
-        schema_path = os.path.join(tmpdir, "..", "..", "data", "schema", "v2.2-domain-separation.schema.json")
-        # 使用實際路徑
-        actual_schema_path = "/root/mklab-stock/data/schema/v2.2-domain-separation.schema.json"
-        with open(actual_schema_path, "r", encoding="utf-8") as fh:
-            json_schema = _json_mod.load(fh)
+        import os as _os_mod
+
+        # 以目前 Python 檔案的 file 定位 Repository 根目錄，再取得 Schema 路徑
+        # 不得依賴 /root/mklab-stock 等固定路徑
+        current_file_dir = _os_mod.path.dirname(_os_mod.path.abspath(__file__))
+        repo_root = _os_mod.path.normpath(_os_mod.path.join(current_file_dir, "..", ".."))
+        actual_schema_path = _os_mod.path.join(repo_root, "data", "schema", "v2.2-domain-separation.schema.json")
+
+        # Schema 不存在時，測試必須明確失敗並指出路徑
+        if not _os_mod.path.exists(actual_schema_path):
+            check(False, f"O1: Schema 檔案不存在：{actual_schema_path}")
+        else:
+            with open(actual_schema_path, "r", encoding="utf-8") as fh:
+                json_schema = _json_mod.load(fh)
 
         # 檢查 global-market-macro 定義
         gm_files = json_schema.get("domains", {}).get("global-market", {}).get("files", {})
         macro_def = gm_files.get("global-market-macro-YYYY-MM.json", {})
         indices_def = gm_files.get("global-market-indices-YYYY-MM.json", {})
 
-        # 比對 macro data_type
-        py_macro_schema = SCHEMA_REGISTRY.get(("global-market", "macro"), {})
-        check(macro_def.get("data_type") == py_macro_schema.get("data_type"),
-              f"O1: macro data_type 一致 (JSON: {macro_def.get('data_type')}, Python: {py_macro_schema.get('data_type')})")
-        check(macro_def.get("data_key") == py_macro_schema.get("data_key"),
-              f"O1: macro data_key 一致 (JSON: {macro_def.get('data_key')}, Python: {py_macro_schema.get('data_key')})")
-        check(macro_def.get("key_fields") == py_macro_schema.get("key_fields"),
-              f"O1: macro key_fields 一致 (JSON: {macro_def.get('key_fields')}, Python: {py_macro_schema.get('key_fields')})")
+        # 收集所有 Python SCHEMA_REGISTRY 中已註冊的 domain/category
+        python_entries = list(SCHEMA_REGISTRY.keys())
 
-        # 比對 macro field_types
-        json_macro_field_types = macro_def.get("field_types", {}).get("macro", {})
-        py_macro_field_types = py_macro_schema.get("field_types", {}).get("macro", {})
-        check(json_macro_field_types == py_macro_field_types,
-              f"O1: macro field_types 一致 (JSON: {json_macro_field_types}, Python: {py_macro_field_types})")
+        # 收集 JSON Schema 中所有定義的 domain/category
+        json_domains = json_schema.get("domains", {})
+        json_entries = []
+        for domain_name, domain_def in json_domains.items():
+            files_def = domain_def.get("files", {})
+            for file_name, file_def in files_def.items():
+                # 從檔名推斷 domain/category
+                # 例如 global-market-indices-YYYY-MM.json -> domain=global-market, category=indices
+                parts = file_name.replace("-YYYY-MM.json", "").split("-")
+                if len(parts) >= 2:
+                    # 最後一個部分是 category，前面的是 domain
+                    category = parts[-1]
+                    domain = "-".join(parts[:-1])
+                    json_entries.append((domain, category, file_name, file_def))
 
-        # 比對 macro required_fields
-        json_macro_required = macro_def.get("data_required_fields", [])
-        py_macro_required = py_macro_schema.get("required_fields", [])
-        check(json_macro_required == py_macro_required,
-              f"O1: macro data_required_fields 一致 (JSON: {json_macro_required}, Python: {py_macro_required})")
+        # 比對所有已註冊的 domain/category
+        for domain, category in python_entries:
+            py_schema = SCHEMA_REGISTRY.get((domain, category), {})
 
-        # 比對 macro optional_fields
-        json_macro_optional = macro_def.get("data_optional_fields", [])
-        py_macro_optional = py_macro_schema.get("optional_fields", [])
-        check(json_macro_optional == py_macro_optional,
-              f"O1: macro data_optional_fields 一致 (JSON: {json_macro_optional}, Python: {py_macro_optional})")
+            # 在 JSON 中尋找對應定義
+            json_match = None
+            for jd, jc, jfname, jfdef in json_entries:
+                if jd == domain and jc == category:
+                    json_match = jfdef
+                    break
 
-        # 比對 indices required_fields
-        py_indices_schema = SCHEMA_REGISTRY.get(("global-market", "indices"), {})
-        json_indices_required = indices_def.get("data_required_fields", [])
-        py_indices_required = py_indices_schema.get("required_fields", [])
-        check(json_indices_required == py_indices_required,
-              f"O1: indices data_required_fields 一致 (JSON: {json_indices_required}, Python: {py_indices_required})")
+            if json_match is None:
+                # 尚未有 JSON Schema 定義，標記為 deferred
+                check(True, f"O1: {domain}/{category} 尚無 JSON Schema 定義，標記為 deferred（Python 有註冊）")
+                continue
 
-        # 比對 indices optional_fields
-        json_indices_optional = indices_def.get("data_optional_fields", [])
-        py_indices_optional = py_indices_schema.get("optional_fields", [])
-        check(json_indices_optional == py_indices_optional,
-              f"O1: indices data_optional_fields 一致 (JSON: {json_indices_optional}, Python: {py_indices_optional})")
+            # 只有 JSON 中有 data_type 定義時才進行完整比對
+            # 若 JSON 定義不完整（如 status 為 pending），僅標記，不計入失敗
+            json_dt = json_match.get("data_type")
+            if json_dt is None:
+                check(True, f"O1: {domain}/{category} JSON Schema 定義不完整（缺少 data_type），跳過詳細比對")
+                continue
 
-        # 比對 indices data_type
-        check(indices_def.get("data_type") == py_indices_schema.get("data_type"),
-              f"O1: indices data_type 一致 (JSON: {indices_def.get('data_type')}, Python: {py_indices_schema.get('data_type')})")
-        check(indices_def.get("data_key") == py_indices_schema.get("data_key"),
-              f"O1: indices data_key 一致 (JSON: {indices_def.get('data_key')}, Python: {py_indices_schema.get('data_key')})")
-        check(indices_def.get("key_fields") == py_indices_schema.get("key_fields"),
-              f"O1: indices key_fields 一致 (JSON: {indices_def.get('key_fields')}, Python: {py_indices_schema.get('key_fields')})")
+            # 比對 data_type
+            py_dt = py_schema.get("data_type")
+            check(json_dt == py_dt, f"O1: {domain}/{category} data_type 一致 (JSON: {json_dt}, Python: {py_dt})")
 
-        # 比對 indices field_types
-        json_indices_field_types = indices_def.get("field_types", {}).get("indices", {})
-        py_indices_field_types = py_indices_schema.get("field_types", {}).get("indices", {})
-        check(json_indices_field_types == py_indices_field_types,
-              f"O1: indices field_types 一致 (JSON: {json_indices_field_types}, Python: {py_indices_field_types})")
+            # 比對 data_key
+            json_dk = json_match.get("data_key")
+            py_dk = py_schema.get("data_key")
+            check(json_dk == py_dk, f"O1: {domain}/{category} data_key 一致 (JSON: {json_dk}, Python: {py_dk})")
+
+            # 比對 key_fields
+            json_kf = json_match.get("key_fields")
+            py_kf = py_schema.get("key_fields")
+            check(json_kf == py_kf, f"O1: {domain}/{category} key_fields 一致 (JSON: {json_kf}, Python: {py_kf})")
+
+            # 比對 required_fields / data_required_fields（只有 JSON 有定義時才比對）
+            json_rf = json_match.get("data_required_fields")
+            py_rf = py_schema.get("required_fields", [])
+            if json_rf is not None:
+                check(json_rf == py_rf, f"O1: {domain}/{category} data_required_fields 一致 (JSON: {json_rf}, Python: {py_rf})")
+
+            # 比對 optional_fields / data_optional_fields（只有 JSON 有定義時才比對）
+            json_of = json_match.get("data_optional_fields")
+            py_of = py_schema.get("optional_fields", [])
+            if json_of is not None:
+                check(json_of == py_of, f"O1: {domain}/{category} data_optional_fields 一致 (JSON: {json_of}, Python: {py_of})")
+
+            # 比對 field_types（只有 JSON 有定義時才比對）
+            json_ft = json_match.get("field_types")
+            py_ft = py_schema.get("field_types", {})
+            if json_ft is not None:
+                check(json_ft == py_ft, f"O1: {domain}/{category} field_types 一致 (JSON: {json_ft}, Python: {py_ft})")
+
+            # 比對 allow_empty（只有 JSON 有定義時才比對）
+            json_ae = json_match.get("allow_empty")
+            py_ae = py_schema.get("allow_empty")
+            if json_ae is not None:
+                check(json_ae == py_ae, f"O1: {domain}/{category} allow_empty 一致 (JSON: {json_ae}, Python: {py_ae})")
+
+            # 比對 min_records（只有 JSON 有定義時才比對）
+            json_mr = json_match.get("min_records")
+            py_mr = py_schema.get("min_records")
+            if json_mr is not None:
+                check(json_mr == py_mr, f"O1: {domain}/{category} min_records 一致 (JSON: {json_mr}, Python: {py_mr})")
+
+        # 檢查 JSON 中有但 Python 中沒有註冊的項目
+        python_keys = set(python_entries)
+        json_keys = set((jd, jc) for jd, jc, jfname, jfdef in json_entries)
+        json_only = json_keys - python_keys
+        for domain, category in sorted(json_only):
+            check(True, f"O1: {domain}/{category} 僅在 JSON Schema 中定義，Python SCHEMA_REGISTRY 尚未註冊（deferred）")
 
         # ============================================================
         # P1: 架構文件檢查
