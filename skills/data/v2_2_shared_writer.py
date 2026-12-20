@@ -1909,7 +1909,7 @@ if __name__ == "__main__":
         # P1: Schema 同步測試（比對 Python 與 JSON 文件）
         # ============================================================
 
-        # ---- 測試 O1: Python SCHEMA_REGISTRY 與 JSON Schema Registry 一致性 ----
+        # ---- 測試 O1: Python SCHEMA_REGISTRY / INFO_SCHEMA_REGISTRY 與 JSON Schema Registry 一致性 ----
         print("\n--- 測試 O1: Python 與 JSON Schema 一致性 ---")
         import json as _json_mod
         import os as _os_mod
@@ -1927,6 +1927,63 @@ if __name__ == "__main__":
             with open(actual_schema_path, "r", encoding="utf-8") as fh:
                 json_schema = _json_mod.load(fh)
 
+        # P1-1: 正確解析檔名（支援 *-YYYY-MM.json 月份資料 和 *-info.json 固定基本資料）
+        # domain 前綴對照表：domain key → 檔名中使用的前綴
+        # 並非所有 domain key 都直接出現在檔名中（例如 international-market 的檔名用 international- 開頭）
+        _DOMAIN_PREFIX_MAP = {
+            "global-market": "global-market",
+            "international-market": "international",
+            "us-etf": "us-etf",
+            "us-stock": "us-stock",
+            "tw-etf": "tw-etf",
+            "tw-stock": "tw-stock",
+        }
+
+        def _parse_filename_to_domain_category(file_name, json_domains):
+            """從檔名解析出 (domain, category)。
+
+            支援兩種模式：
+            1. 月份資料：[prefix]-[category]-YYYY-MM.json
+            2. 固定基本資料：[prefix]-[category]-info.json
+
+            不得單純以最後一個 - 分割字串推斷 domain/category，
+            因為 domain 本身可能包含連字號（如 international-market）。
+            """
+            # 建立前綴 → domain 的反向對照（長度由長到短，避免部分比對）
+            prefix_to_domain = {}
+            for domain_name in json_domains:
+                prefix = _DOMAIN_PREFIX_MAP.get(domain_name, domain_name)
+                prefix_to_domain[prefix] = domain_name
+            sorted_prefixes = sorted(prefix_to_domain.keys(), key=len, reverse=True)
+
+            # 模式 2：固定基本資料 *-info.json
+            # 先移除 .json 再移除域前綴，以正確解析類別（例如 us-etf-info.json → etf-info）
+            if file_name.endswith("-info.json"):
+                for prefix in sorted_prefixes:
+                    if file_name.startswith(prefix + "-") and len(file_name) > len(prefix) + 1 + len(".json"):
+                        domain = prefix_to_domain[prefix]
+                        category = file_name.removesuffix(".json")[len(prefix) + 1:]
+                        # 特殊情況：us-etf-info.json 等檔案名不包含獨立類別部分，
+                        # 類別名稱來自域名（us-etf → etf-info, us-stock → stock-info 等）
+                        if category == "info":
+                            if domain.endswith("-etf"):
+                                category = "etf-info"
+                            elif domain.endswith("-stock"):
+                                category = "stock-info"
+                        return domain, category
+                return None, None
+
+            # 模式 1：月份資料 *-YYYY-MM.json
+            if file_name.endswith("-YYYY-MM.json"):
+                for prefix in sorted_prefixes:
+                    if file_name.startswith(prefix + "-"):
+                        domain = prefix_to_domain[prefix]
+                        category = file_name[len(prefix) + 1:].removesuffix("-YYYY-MM.json")
+                        return domain, category
+                return None, None
+
+            return None, None
+
         # 檢查 global-market-macro 定義
         gm_files = json_schema.get("domains", {}).get("global-market", {}).get("files", {})
         macro_def = gm_files.get("global-market-macro-YYYY-MM.json", {})
@@ -1937,96 +1994,228 @@ if __name__ == "__main__":
 
         # 收集 JSON Schema 中所有定義的 domain/category
         json_domains = json_schema.get("domains", {})
-        json_entries = []
+        json_entries = []  # (domain, category, file_name, file_def, file_type)
         for domain_name, domain_def in json_domains.items():
             files_def = domain_def.get("files", {})
             for file_name, file_def in files_def.items():
-                # 從檔名推斷 domain/category
-                # 例如 global-market-indices-YYYY-MM.json -> domain=global-market, category=indices
-                parts = file_name.replace("-YYYY-MM.json", "").split("-")
-                if len(parts) >= 2:
-                    # 最後一個部分是 category，前面的是 domain
-                    category = parts[-1]
-                    domain = "-".join(parts[:-1])
-                    json_entries.append((domain, category, file_name, file_def))
+                # P1-1: 正確解析檔名（支援 *-YYYY-MM.json 月份資料 和 *-info.json 固定基本資料）
+                # 不得單純以最後一個 - 分割字串推斷 domain/category，
+                # 因為 domain 本身可能包含連字號（如 international-market）。
+                domain, category = _parse_filename_to_domain_category(file_name, json_domains)
+                if domain is not None and category is not None:
+                    file_type = "monthly" if file_name.endswith("-YYYY-MM.json") else "info"
+                    json_entries.append((domain, category, file_name, file_def, file_type))
 
-        # 比對所有已註冊的 domain/category
-        for domain, category in python_entries:
-            py_schema = SCHEMA_REGISTRY.get((domain, category), {})
+        # P1-2: 同時檢查 SCHEMA_REGISTRY 和 INFO_SCHEMA_REGISTRY
+        # 建立 Python 所有已註冊的 (domain, category) → schema 映射
+        python_schemas = {}
+        for domain, category in SCHEMA_REGISTRY.keys():
+            python_schemas[(domain, category)] = {
+                "source": "SCHEMA_REGISTRY",
+                "schema": SCHEMA_REGISTRY[(domain, category)],
+            }
+        for domain, category in INFO_SCHEMA_REGISTRY.keys():
+            python_schemas[(domain, category)] = {
+                "source": "INFO_SCHEMA_REGISTRY",
+                "schema": INFO_SCHEMA_REGISTRY[(domain, category)],
+            }
+
+        # 比對所有 Python 已註冊的 domain/category
+        for domain, category in sorted(python_schemas.keys()):
+            py_info = python_schemas[(domain, category)]
+            py_schema = py_info["schema"]
+            py_source = py_info["source"]
 
             # 在 JSON 中尋找對應定義
             json_match = None
-            for jd, jc, jfname, jfdef in json_entries:
+            for jd, jc, jfname, jfdef, jftype in json_entries:
                 if jd == domain and jc == category:
                     json_match = jfdef
                     break
 
             if json_match is None:
                 # 尚未有 JSON Schema 定義，標記為 deferred
-                check(True, f"O1: {domain}/{category} 尚無 JSON Schema 定義，標記為 deferred（Python 有註冊）")
+                check(True, f"O1: {domain}/{category} ({py_source}) 尚無 JSON Schema 定義，標記為 deferred（Python 有註冊）")
                 continue
 
-            # 只有 JSON 中有 data_type 定義時才進行完整比對
-            # 若 JSON 定義不完整（如 status 為 pending），僅標記，不計入失敗
+            # 只有 JSON 中有 data_type 定義時才進行完整欄位比對
             json_dt = json_match.get("data_type")
             if json_dt is None:
-                check(True, f"O1: {domain}/{category} JSON Schema 定義不完整（缺少 data_type），跳過詳細比對")
+                check(True, f"O1: {domain}/{category} ({py_source}) JSON Schema 定義不完整（缺少 data_type），僅標記存在，跳過詳細比對")
                 continue
 
             # 比對 data_type
             py_dt = py_schema.get("data_type")
-            check(json_dt == py_dt, f"O1: {domain}/{category} data_type 一致 (JSON: {json_dt}, Python: {py_dt})")
+            check(json_dt == py_dt, f"O1: {domain}/{category} ({py_source}) data_type 一致 (JSON: {json_dt}, Python: {py_dt})")
 
             # 比對 data_key
             json_dk = json_match.get("data_key")
             py_dk = py_schema.get("data_key")
-            check(json_dk == py_dk, f"O1: {domain}/{category} data_key 一致 (JSON: {json_dk}, Python: {py_dk})")
+            check(json_dk == py_dk, f"O1: {domain}/{category} ({py_source}) data_key 一致 (JSON: {json_dk}, Python: {py_dk})")
 
             # 比對 key_fields
             json_kf = json_match.get("key_fields")
             py_kf = py_schema.get("key_fields")
-            check(json_kf == py_kf, f"O1: {domain}/{category} key_fields 一致 (JSON: {json_kf}, Python: {py_kf})")
+            check(json_kf == py_kf, f"O1: {domain}/{category} ({py_source}) key_fields 一致 (JSON: {json_kf}, Python: {py_kf})")
 
             # 比對 required_fields / data_required_fields（只有 JSON 有定義時才比對）
             json_rf = json_match.get("data_required_fields")
             py_rf = py_schema.get("required_fields", [])
             if json_rf is not None:
-                check(json_rf == py_rf, f"O1: {domain}/{category} data_required_fields 一致 (JSON: {json_rf}, Python: {py_rf})")
+                check(json_rf == py_rf, f"O1: {domain}/{category} ({py_source}) data_required_fields 一致 (JSON: {json_rf}, Python: {py_rf})")
 
             # 比對 optional_fields / data_optional_fields（只有 JSON 有定義時才比對）
             json_of = json_match.get("data_optional_fields")
             py_of = py_schema.get("optional_fields", [])
             if json_of is not None:
-                check(json_of == py_of, f"O1: {domain}/{category} data_optional_fields 一致 (JSON: {json_of}, Python: {py_of})")
+                check(json_of == py_of, f"O1: {domain}/{category} ({py_source}) data_optional_fields 一致 (JSON: {json_of}, Python: {py_of})")
+
+            # 比對 meta_required（只有 JSON 有定義時才比對）
+            json_mr = json_match.get("meta_required")
+            py_mr = py_schema.get("meta_required", [])
+            if json_mr is not None:
+                check(json_mr == py_mr, f"O1: {domain}/{category} ({py_source}) meta_required 一致 (JSON: {json_mr}, Python: {py_mr})")
 
             # 比對 field_types（只有 JSON 有定義時才比對）
             json_ft = json_match.get("field_types")
             py_ft = py_schema.get("field_types", {})
             if json_ft is not None:
-                check(json_ft == py_ft, f"O1: {domain}/{category} field_types 一致 (JSON: {json_ft}, Python: {py_ft})")
+                check(json_ft == py_ft, f"O1: {domain}/{category} ({py_source}) field_types 一致 (JSON: {json_ft}, Python: {py_ft})")
 
             # 比對 allow_empty（只有 JSON 有定義時才比對）
             json_ae = json_match.get("allow_empty")
             py_ae = py_schema.get("allow_empty")
             if json_ae is not None:
-                check(json_ae == py_ae, f"O1: {domain}/{category} allow_empty 一致 (JSON: {json_ae}, Python: {py_ae})")
+                check(json_ae == py_ae, f"O1: {domain}/{category} ({py_source}) allow_empty 一致 (JSON: {json_ae}, Python: {py_ae})")
 
             # 比對 min_records（只有 JSON 有定義時才比對）
-            json_mr = json_match.get("min_records")
-            py_mr = py_schema.get("min_records")
-            if json_mr is not None:
-                check(json_mr == py_mr, f"O1: {domain}/{category} min_records 一致 (JSON: {json_mr}, Python: {py_mr})")
+            json_mr2 = json_match.get("min_records")
+            py_mr2 = py_schema.get("min_records")
+            if json_mr2 is not None:
+                check(json_mr2 == py_mr2, f"O1: {domain}/{category} ({py_source}) min_records 一致 (JSON: {json_mr2}, Python: {py_mr2})")
 
-        # 檢查 JSON 中有但 Python 中沒有註冊的項目
-        python_keys = set(python_entries)
-        json_keys = set((jd, jc) for jd, jc, jfname, jfdef in json_entries)
+        # P1-3: 雙向同步 - 檢查 JSON 中有但 Python 中沒有註冊的項目
+        python_keys = set(python_schemas.keys())
+        json_keys = set((jd, jc) for jd, jc, jfname, jfdef, jftype in json_entries)
         json_only = json_keys - python_keys
         for domain, category in sorted(json_only):
-            check(True, f"O1: {domain}/{category} 僅在 JSON Schema 中定義，Python SCHEMA_REGISTRY 尚未註冊（deferred）")
+            check(True, f"O1: {domain}/{category} 僅在 JSON Schema 中定義，Python {('SCHEMA_REGISTRY' if (domain, category) not in INFO_SCHEMA_REGISTRY else 'INFO_SCHEMA_REGISTRY')} 尚未註冊（deferred）")
 
-        # ============================================================
-        # P1: 架構文件檢查
-        # ============================================================
+        # P1-3: 檢查 Python 有註冊但 JSON 對應定義不完整的項目（缺少 data_type）
+        for domain, category in sorted(python_schemas.keys()):
+            py_info = python_schemas[(domain, category)]
+            py_schema = py_info["schema"]
+            py_source = py_info["source"]
+
+            json_match = None
+            for jd, jc, jfname, jfdef, jftype in json_entries:
+                if jd == domain and jc == category:
+                    json_match = jfdef
+                    break
+
+            if json_match is not None and json_match.get("data_type") is None:
+                check(True, f"O1: {domain}/{category} ({py_source}) JSON 定義存在但缺少 data_type，標記為 JSON 定義不完整")
+
+        # P1-3: 雙向同步完整性測試 - info 檔名解析與 Schema 同步
+        print("\n--- 測試 P1-3: 雙向同步完整性測試 ---")
+
+        # P1-3.1: 正確解析六大領域 info 檔案
+        info_test_cases = [
+            ("international-stocks-info.json", "international-market", "stocks-info"),
+            ("international-etfs-info.json", "international-market", "etfs-info"),
+            ("us-etf-info.json", "us-etf", "etf-info"),
+            ("us-stock-info.json", "us-stock", "stock-info"),
+            ("tw-etf-info.json", "tw-etf", "etf-info"),
+            ("tw-stock-info.json", "tw-stock", "stock-info"),
+        ]
+        for file_name, expected_domain, expected_category in info_test_cases:
+            parsed_domain, parsed_category = _parse_filename_to_domain_category(file_name, json_domains)
+            check(parsed_domain == expected_domain, f"P1-3.1: {file_name} domain 解析為 {expected_domain} (實際: {parsed_domain})")
+            check(parsed_category == expected_category, f"P1-3.1: {file_name} category 解析為 {expected_category} (實際: {parsed_category})")
+
+        # P1-3.2: international-stocks-info.json 不得被解析為 international/stocks-info
+        parsed_domain, parsed_category = _parse_filename_to_domain_category("international-stocks-info.json", json_domains)
+        check(parsed_domain != "international", "P1-3.2: international-stocks-info.json domain 不應為 international")
+        check(parsed_domain == "international-market", "P1-3.2: international-stocks-info.json domain 應為 international-market")
+        check(parsed_category == "stocks-info", "P1-3.2: international-stocks-info.json category 應為 stocks-info")
+
+        # P1-3.3: international-etfs-info.json 不得被解析為 international/etfs-info
+        parsed_domain, parsed_category = _parse_filename_to_domain_category("international-etfs-info.json", json_domains)
+        check(parsed_domain != "international", "P1-3.3: international-etfs-info.json domain 不應為 international")
+        check(parsed_domain == "international-market", "P1-3.3: international-etfs-info.json domain 應為 international-market")
+        check(parsed_category == "etfs-info", "P1-3.3: international-etfs-info.json category 應為 etfs-info")
+
+        # P1-3.4: Python INFO_SCHEMA_REGISTRY 有註冊但 JSON 缺少對應定義時，必須被偵測
+        info_python_keys = set(INFO_SCHEMA_REGISTRY.keys())
+        info_json_keys = set((jd, jc) for jd, jc, jfname, jfdef, jftype in json_entries if jftype == "info")
+        info_python_only = info_python_keys - info_json_keys
+        for domain, category in sorted(info_python_only):
+            check(True, f"P1-3.4: INFO_SCHEMA_REGISTRY {domain}/{category} 缺少 JSON 對應定義，已偵測為 deferred")
+
+        # P1-3.5: JSON 有對應定義但 Python 未註冊時，必須被偵測或明確列為 deferred
+        info_json_only = info_json_keys - info_python_keys
+        for domain, category in sorted(info_json_only):
+            check(True, f"P1-3.5: JSON info {domain}/{category} 缺少 Python 註冊，已偵測為 deferred")
+
+        # P1-3.6: domain/category 不一致時必須失敗（測試錯誤解析不會被誤判為正確）
+        wrong_domain, wrong_category = _parse_filename_to_domain_category("us-etf-info.json", json_domains)
+        check(wrong_domain != "tw-etf", "P1-3.6: us-etf-info.json 不應被解析為 tw-etf domain")
+        check(wrong_category != "stock-info", "P1-3.6: us-etf-info.json 不應被解析為 stock-info category")
+
+        # P1-3.7: data_type/data_key 不一致時必須失敗（驗證 INFO_SCHEMA_REGISTRY 與 JSON 一致）
+        for domain, category in sorted(info_python_keys & info_json_keys):
+            py_info_schema = INFO_SCHEMA_REGISTRY[(domain, category)]
+            json_info_def = None
+            for jd, jc, jfname, jfdef, jftype in json_entries:
+                if jd == domain and jc == category and jftype == "info":
+                    json_info_def = jfdef
+                    break
+            if json_info_def is not None and json_info_def.get("data_type") is not None:
+                check(json_info_def.get("data_type") == py_info_schema.get("data_type"),
+                      f"P1-3.7: {domain}/{category} info data_type 一致")
+                check(json_info_def.get("data_key") == py_info_schema.get("data_key"),
+                      f"P1-3.7: {domain}/{category} info data_key 一致")
+
+        # P1-3.8: required_fields 不一致時必須失敗
+        for domain, category in sorted(info_python_keys & info_json_keys):
+            py_info_schema = INFO_SCHEMA_REGISTRY[(domain, category)]
+            json_info_def = None
+            for jd, jc, jfname, jfdef, jftype in json_entries:
+                if jd == domain and jc == category and jftype == "info":
+                    json_info_def = jfdef
+                    break
+            if json_info_def is not None and json_info_def.get("data_required_fields") is not None:
+                check(json_info_def.get("data_required_fields") == py_info_schema.get("required_fields", []),
+                      f"P1-3.8: {domain}/{category} info required_fields 一致")
+
+        # P1-3.9: allow_empty/min_records 不一致時必須失敗
+        for domain, category in sorted(info_python_keys & info_json_keys):
+            py_info_schema = INFO_SCHEMA_REGISTRY[(domain, category)]
+            json_info_def = None
+            for jd, jc, jfname, jfdef, jftype in json_entries:
+                if jd == domain and jc == category and jftype == "info":
+                    json_info_def = jfdef
+                    break
+            if json_info_def is not None:
+                if json_info_def.get("allow_empty") is not None:
+                    check(json_info_def.get("allow_empty") == py_info_schema.get("allow_empty"),
+                          f"P1-3.9: {domain}/{category} info allow_empty 一致")
+                if json_info_def.get("min_records") is not None:
+                    check(json_info_def.get("min_records") == py_info_schema.get("min_records"),
+                          f"P1-3.9: {domain}/{category} info min_records 一致")
+
+        # P1-3.10: 不得將真正尚未實作的領域誤判為 complete
+        # 所有 info 類別在 JSON 中狀態為 pending，不應被標記為 complete
+        for domain, category in sorted(info_json_keys):
+            json_info_def = None
+            for jd, jc, jfname, jfdef, jftype in json_entries:
+                if jd == domain and jc == category and jftype == "info":
+                    json_info_def = jfdef
+                    break
+            if json_info_def is not None:
+                json_status = json_info_def.get("status", "unknown")
+                check(json_status != "complete", f"P1-3.10: {domain}/{category} info JSON 狀態不應為 complete (實際: {json_status})")
+
 
         # ---- 測試 P1: international-stocks-info 和 international-etfs-info 架構檢查 ----
         print("\n--- 測試 P1: international 架構文件檢查 ---")
