@@ -486,27 +486,31 @@ jobs:
           python skills/data/fetch_etf_nav.py
           python skills/data/fetch_etf_yield.py
 
-      - name: 投信持股半月制（本期已成功來源跳過；只補失敗與未跑；全部失敗才擋 job）
+      - name: 投信持股半月制（來源失敗隔離；保留狀態並繼續其他 ETF 更新）
+        id: holdings
         if: contains(env.RAN_TASKS, 'tw-etf-holdings')
+        # 所有持股來源失敗也不得阻擋 ETF NAV／其他資料發布；原始 outcome 仍可供後續步驟判斷。
+        continue-on-error: true
         run: |
           EXTRA=""
           if [[ "${{ steps.ctx.outputs.mode }}" == "force" ]]; then EXTRA="--force"; fi
           if [[ "${{ steps.ctx.outputs.mode }}" == "dry-run" ]]; then EXTRA="--dry-run"; fi
-          # 即使 holdings-run 回傳失敗，也先同步 source_failed 狀態；最後保留原始退出碼。
-          set +e
           python scripts/update_state.py holdings-run $EXTRA --defer-final-status
-          HOLDINGS_RC=$?
-          STATUS_RC=0
-          if [[ "$EXTRA" != *"--dry-run"* ]]; then
-            python skills/data/fetch_etf_meta.py --status-only
-            STATUS_RC=$?
-          fi
-          set -e
-          if [[ "$HOLDINGS_RC" -ne 0 ]]; then exit "$HOLDINGS_RC"; fi
-          if [[ "$STATUS_RC" -ne 0 ]]; then exit "$STATUS_RC"; fi
 
-          python skills/data/accumulate_etf_holdings_history.py
-          python scripts/verify_pcf_nav.py
+      - name: 同步 ETF 持股來源狀態（不阻擋主要資料發布）
+        if: always() && contains(env.RAN_TASKS, 'tw-etf-holdings') && steps.ctx.outputs.mode != 'dry-run'
+        continue-on-error: true
+        run: python skills/data/fetch_etf_meta.py --status-only
+
+      - name: 累積 ETF 持股歷史（僅來源任務成功時執行）
+        if: contains(env.RAN_TASKS, 'tw-etf-holdings') && steps.holdings.outcome == 'success'
+        continue-on-error: true
+        run: python skills/data/accumulate_etf_holdings_history.py
+
+      - name: ETF PCF／NAV 一致性檢查（持股來源失敗時跳過，不阻擋淨值發布）
+        if: contains(env.RAN_TASKS, 'tw-etf-holdings') && steps.holdings.outcome == 'success'
+        continue-on-error: true
+        run: python scripts/verify_pcf_nav.py
       - name: ETF 補充資料與分類（規模／受益人數／分類／保管費）
         if: contains(env.RAN_TASKS, 'tw-etf-meta')
         run: |
@@ -544,7 +548,13 @@ jobs:
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
+          for t in ${{ env.RAN_TASKS }}; do
+            if [[ "$t" == "tw-etf-holdings" ]]; then
+              echo "::warning::保留 ETF 持股來源級結果，不以整組 Job 失敗覆寫 failed_sources"
+            else
+              python scripts/update_state.py record "$t" --status failed
+            fi
+          done
       - name: 持股快照 artifact（僅非 main 的 dispatch 取證用——VPS 403 來源（如 BlackRock）的 items 取得途徑；main 與 schedule 永不觸發）
         if: always() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
         uses: actions/upload-artifact@v6
