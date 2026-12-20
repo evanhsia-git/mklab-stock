@@ -1753,8 +1753,38 @@ if __name__ == "__main__":
             source="yfinance",
             month="2026-01",
         )
-        check(rE["status"] == "failed", f"E: 空 object 狀態為 failed (實際: {rE['status']})")
-        check(rE.get("error") is not None, "E: 錯誤訊息不應為 None")
+        check(rE["status"] == "complete", f"E: Macro 空 object 狀態可保存為 complete（狀態另由 meta 表示，實際: {rE['status']}）")
+        check(rE["schema_valid"] is True, "E: Macro 空 object 仍通過完整 Schema 驗證")
+        with open(os.path.join(tmpdir, "global-market", "global-market-macro-2026-01.json"), "r", encoding="utf-8") as fh:
+            savedE = _json.load(fh)
+        check(savedE["macro"] == {}, "E: 首次 0/N 建立合法空 macro 物件")
+
+        # ---- 測試 E2: 0/N -> N/N 後可正常補入資料 ----
+        print("\\n--- 測試 E2: Macro 0/N -> N/N 恢復 ---")
+        _valid_macro = {
+            "usd_twd": {"label": "USD/TWD", "unit": "", "value": 32.5, "as_of": "2026-12-18", "yf": "USDTWD=X", "desc": "美元兌台幣"},
+            "us10y": {"label": "美債10年殖利率", "unit": "%", "value": 4.2, "as_of": "2026-12-18", "yf": "^TNX", "desc": "美國10年期公債殖利率"},
+        }
+        rE2 = write_month_file(
+            domain="global-market", category="macro", records=_valid_macro,
+            source="yfinance", month="2026-01",
+            extra_meta={"success_count": 2, "expected_count": 2, "failed_indicators": [], "overall_status": "complete"},
+        )
+        check(rE2["status"] == "complete" and rE2["record_count"] == 2, "E2: 0/N 後恢復 2/2 且 record_count=2")
+
+        # ---- 測試 E3: 既有 2 筆資料遇到 0/N，不得刪除歷史 ----
+        print("\\n--- 測試 E3: Macro N/N -> 0/N 保留歷史 ---")
+        rE3 = write_month_file(
+            domain="global-market", category="macro", records={},
+            source="yfinance", month="2026-01",
+            extra_meta={"success_count": 0, "expected_count": 2, "failed_indicators": ["usd_twd", "us10y"], "overall_status": "failed"},
+        )
+        with open(os.path.join(tmpdir, "global-market", "global-market-macro-2026-01.json"), "r", encoding="utf-8") as fh:
+            savedE3 = _json.load(fh)
+        check(rE3["status"] == "complete" and rE3["record_count"] == 2, "E3: 0/N 不刪除既有 2 筆歷史")
+        check(savedE3["meta"]["success_count"] == 0 and savedE3["meta"]["expected_count"] == 2, "E3: 本輪 success/expected 計數正確")
+        check(savedE3["meta"]["failed_indicators"] == ["usd_twd", "us10y"], "E3: failed_indicators 反映本輪失敗")
+        check(savedE3["meta"]["overall_status"] == "failed", "E3: 0/N 狀態標示 failed")
 
         # ---- 測試 F: 無來源不得 complete ----
         print("\n--- 測試 F: 無來源不得 complete ---")
