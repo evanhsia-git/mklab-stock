@@ -2079,12 +2079,12 @@ def run_indices():
     try:
         os.makedirs(_gm_dir, exist_ok=True)
 
-        # 所有 8 個 macro key 分類映射（與 indices.json 保持一致，不可遺漏）
+        # v2.2 分類映射：indices / macro / sentiment / economics（與 v2.2 目標目錄一致）
+        # US10y 為利率資料，歸類於 macro，不得錯誤歸類為匯率（fx）
         _macro_categories = {
-            "fx": ["usd_twd", "dxy", "us10y"],          # 匯率與利率
-            "commodities": ["gold", "oil", "copper"],   # 大宗商品
-            "vix": ["vix"],                             # 波動率
-            "crypto": ["btc"],                          # 虛擬貨幣
+            "macro": ["usd_twd", "dxy", "us10y", "gold", "oil", "copper", "vix", "btc"],
+            "sentiment": [],   # 預留：CNN Fear & Greed 等情緒指標
+            "economics": [],   # 預留：CPI、景氣燈號、GDP 等經濟指標
         }
 
         def _load_existing_month_file(fname):
@@ -2145,60 +2145,53 @@ def run_indices():
             _atomic_write_json(fpath, merged, indent=2)
             LOG.info(f"global-market 月份檔案已 upsert {fname} ({_gm_month}, {len(merged.get('macro', {}))} items)")
 
-        # 1. global-market-index：市場指數 + ETF（分離處理）
-        # P1 指數檔只包含真正的市場指數（21個），ETF 分別歸類（見 P0-3 說明）
+        # 1. global-market-indices：市場指數（ETF 已移出，避免與 P3/P5 重複搬遷）
         _index_payload = {
             "meta": {
                 "data_domain": "global-market",
-                "data_category": "index",
+                "data_category": "indices",
                 "as_of": stamp,
+                "published_at": stamp,
                 "source": meta.get("source", ""),
                 "schema_version": SCHEMA_VERSION,
                 "record_count": len(indices),
                 "index_count": len(indices),
                 "etf_count": len(etfs),
                 "month": _gm_month,
-                "note": "ETF 已從 global-market-index 移出，避免與 P3/P5 重複搬遷。ETF 分類詳見 PR 說明。",
+                "note": "ETF 已從 global-market-indices 移出，避免與 P3/P5 重複搬遷。ETF 分類詳見 PR 說明。",
             },
             "indices": indices,
             "etfs": [],  # P1 不再將 ETF 寫入此檔，避免與 P3/P5 重複搬遷
         }
         _atomic_write_json(
-            os.path.join(_gm_dir, f"global-market-index-{_gm_month}.json"),
+            os.path.join(_gm_dir, f"global-market-indices-{_gm_month}.json"),
             _index_payload,
             indent=2,
         )
 
-        # 2. global-market-fx：匯率與利率 (usd_twd, dxy, us10y)
+        # 2. global-market-macro：宏觀指標（匯率、利率、商品、VIX、虛擬貨幣）
+        # US10y 為利率資料，歸類於 macro，不得錯誤歸類為匯率（fx）
         _write_month_file(
-            f"global-market-fx-{_gm_month}.json",
-            "fx",
-            ["usd_twd", "dxy", "us10y"],
-            "匯率與利率",
+            f"global-market-macro-{_gm_month}.json",
+            "macro",
+            ["usd_twd", "dxy", "us10y", "gold", "oil", "copper", "vix", "btc"],
+            "宏觀指標",
         )
 
-        # 3. global-market-commodities：商品 (gold, oil, copper)
+        # 3. global-market-sentiment：市場情緒（預留，CNN Fear & Greed 等）
         _write_month_file(
-            f"global-market-commodities-{_gm_month}.json",
-            "commodities",
-            ["gold", "oil", "copper"],
-            "大宗商品",
+            f"global-market-sentiment-{_gm_month}.json",
+            "sentiment",
+            [],
+            "市場情緒",
         )
 
-        # 4. global-market-vix：VIX
+        # 4. global-market-economics：經濟指標（預留，CPI、景氣燈號、GDP 等）
         _write_month_file(
-            f"global-market-vix-{_gm_month}.json",
-            "vix",
-            ["vix"],
-            "波動率",
-        )
-
-        # 5. global-market-crypto：虛擬貨幣 (btc)
-        _write_month_file(
-            f"global-market-crypto-{_gm_month}.json",
-            "crypto",
-            ["btc"],
-            "虛擬貨幣",
+            f"global-market-economics-{_gm_month}.json",
+            "economics",
+            [],
+            "經濟指標",
         )
 
         LOG.info(f"global-market 月份檔案已 upsert 完成 data/global-market/ ({_gm_month})")

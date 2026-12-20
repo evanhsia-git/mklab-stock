@@ -134,7 +134,7 @@
    */
   function indices() {
     const curMonth = _taipeiMonth();
-    const newName = `global-market/global-market-index-${curMonth}.json`;
+    const newName = `global-market/global-market-indices-${curMonth}.json`;
     return _fetch(newName).catch(e => {
       console.warn('[data-client] indices 新檔讀取失敗，回退舊檔 indices.json:', e && e.message);
       return json('indices');
@@ -151,7 +151,7 @@
    */
   function macro() {
     const curMonth = _taipeiMonth();
-    const cats = ['fx', 'commodities', 'vix', 'crypto'];
+    const cats = ['macro'];
     const promises = cats.map(c =>
       _fetch(`global-market/global-market-${c}-${curMonth}.json`).catch(e => null)
     );
@@ -195,6 +195,24 @@
       // 所有分類都失敗，回退到舊的 indices.json
       console.warn('[data-client] 所有 global-market 分類讀取失敗，回退到舊檔 indices.json');
       return json('indices').then(d => d && d.macro ? d.macro : {});
+    });
+  }
+
+  /** 讀取市場情緒指標（預留，CNN Fear & Greed 等） */
+  function sentiment() {
+    const curMonth = _taipeiMonth();
+    return _fetch(`global-market/global-market-sentiment-${curMonth}.json`).catch(e => {
+      console.warn('[data-client] sentiment 新檔讀取失敗，回退舊檔 indices.json:', e && e.message);
+      return json('indices').then(d => d && d.sentiment ? d.sentiment : {});
+    });
+  }
+
+  /** 讀取經濟指標（預留，CPI、景氣燈號、GDP 等） */
+  function economics() {
+    const curMonth = _taipeiMonth();
+    return _fetch(`global-market/global-market-economics-${curMonth}.json`).catch(e => {
+      console.warn('[data-client] economics 新檔讀取失敗，回退舊檔 indices.json:', e && e.message);
+      return json('indices').then(d => d && d.economics ? d.economics : {});
     });
   }
 

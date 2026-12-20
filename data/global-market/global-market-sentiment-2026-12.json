@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "sentiment",
+    "as_of": "2026-12-18",
+    "published_at": "2026-12-18",
+    "source": "預留：CNN Fear & Greed 等情緒指標，尚未接入",
+    "schema_version": "1.0.0",
+    "record_count": 0,
+    "month": "2026-12",
+    "note": "市場情緒指標預留檔案，尚未接入資料來源。不建立 latest.json。"
+  },
+  "sentiment": {}
+}
