@@ -401,11 +401,11 @@ def _check_schema_match(py_schema, json_def):
     py_invalid_fields = []
 
     py_dt = py_schema.get("data_type")
-    if py_dt is None or not isinstance(py_dt, str):
+    if not isinstance(py_dt, str) or not py_dt.strip():
         py_invalid_fields.append("data_type")
 
     py_dk = py_schema.get("data_key")
-    if py_dk is None or not isinstance(py_dk, str) or py_dk == "":
+    if not isinstance(py_dk, str) or not py_dk.strip():
         py_invalid_fields.append("data_key")
 
     py_kf = py_schema.get("key_fields")
@@ -495,13 +495,12 @@ def _check_schema_match(py_schema, json_def):
     # P1-6.1: invalid - JSON 必要欄位缺失或型態錯誤（在返回 mismatch/complete 之前）
     json_invalid_fields = []
 
-    # data_type 必須存在且為字符串
-    if not isinstance(json_dt, str):
+    # data_type / data_key 必須存在且為非空白字符串
+    if not isinstance(json_dt, str) or not json_dt.strip():
         json_invalid_fields.append("data_type")
 
-    # data_key 必須存在且為非空字符串
     json_dk = json_def.get("data_key")
-    if not isinstance(json_dk, str) or json_dk == "":
+    if not isinstance(json_dk, str) or not json_dk.strip():
         json_invalid_fields.append("data_key")
 
     # key_fields 必須存在且為 list
@@ -3100,6 +3099,37 @@ if __name__ == "__main__":
         result_python_only = _check_schema_match(py_complete_schema, None)
         check(result_python_only["status"] == "deferred",
               f"P1-9.9: Python-only 應為 deferred (實際: {result_python_only['status']})")
+
+        # P1-10: 核心字串欄位不得為空字串或純空白（Python / JSON 對稱）
+        print("\n--- 測試 P1-10: 核心字串欄位拒絕空白值 ---")
+        for invalid_value in ("", "   ", "\t\n"):
+            py_blank_dtype = dict(py_complete_schema)
+            py_blank_dtype["data_type"] = invalid_value
+            result_py_blank_dtype = _check_schema_match(py_blank_dtype, json_complete_def)
+            check(result_py_blank_dtype["status"] == "invalid" and
+                  "data_type" in result_py_blank_dtype["mismatch_fields"],
+                  f"P1-10: Python data_type={invalid_value!r} 應為 invalid")
+
+            json_blank_dtype = dict(json_complete_def)
+            json_blank_dtype["data_type"] = invalid_value
+            result_json_blank_dtype = _check_schema_match(py_complete_schema, json_blank_dtype)
+            check(result_json_blank_dtype["status"] == "invalid" and
+                  "data_type" in result_json_blank_dtype["mismatch_fields"],
+                  f"P1-10: JSON data_type={invalid_value!r} 應為 invalid")
+
+            py_blank_dkey = dict(py_complete_schema)
+            py_blank_dkey["data_key"] = invalid_value
+            result_py_blank_dkey = _check_schema_match(py_blank_dkey, json_complete_def)
+            check(result_py_blank_dkey["status"] == "invalid" and
+                  "data_key" in result_py_blank_dkey["mismatch_fields"],
+                  f"P1-10: Python data_key={invalid_value!r} 應為 invalid")
+
+            json_blank_dkey = dict(json_complete_def)
+            json_blank_dkey["data_key"] = invalid_value
+            result_json_blank_dkey = _check_schema_match(py_complete_schema, json_blank_dkey)
+            check(result_json_blank_dkey["status"] == "invalid" and
+                  "data_key" in result_json_blank_dkey["mismatch_fields"],
+                  f"P1-10: JSON data_key={invalid_value!r} 應為 invalid")
 
         # ---- 測試 P1: international-stocks-info 和 international-etfs-info 架構檢查 ----
         print("\n--- 測試 P1: international 架構文件檢查 ---")
