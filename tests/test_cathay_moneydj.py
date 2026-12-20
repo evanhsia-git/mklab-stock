@@ -31,6 +31,22 @@ def page(symbol="00878", rows=None, date="2026/12/18", title="全部持股"):
 
 
 class MoneyDJAllHoldingsTests(unittest.TestCase):
+    def test_excludes_bond_leveraged_inverse_and_futures_funds(self):
+        cases = [
+            ("00687B", {"name": "國泰20年美債"}, "債券 ETF"),
+            ("00655L", {"name": "國泰中國A50正2"}, "槓桿／反向 ETF"),
+            ("00656R", {"name": "國泰中國A50反1"}, "槓桿／反向 ETF"),
+            ("00687C", {"name": "國泰20年美債+櫃U"}, "債券"),
+            ("00999", {"name": "國泰股價指數期貨"}, "期貨"),
+        ]
+        for symbol, entry, expected in cases:
+            with self.subTest(symbol=symbol):
+                self.assertIn(expected, module.unsupported_reason(symbol, entry))
+
+    def test_keeps_plain_equity_etf_and_currency_share_class(self):
+        self.assertIsNone(module.unsupported_reason("00878", {"name": "國泰永續高股息"}))
+        self.assertIsNone(module.unsupported_reason("00636K", {"name": "國泰中國A50+U"}))
+
     def test_parses_all_holdings_and_maps_futures_to_existing_tx_code(self):
         asof, items, meta = module.parse_moneydj_all(page(), "00878")
         self.assertEqual(asof, "2026-12-18")
