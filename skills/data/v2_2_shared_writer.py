@@ -126,7 +126,8 @@ SCHEMA_REGISTRY = {
         "data_key": "sentiment",
         "key_fields": [],
         "min_records": 0,
-        "allow_empty": False,
+        "allow_empty": True,
+        # 允許 deferred 狀態下的空物件；完整接入前不得標記為 complete
     },
     ("global-market", "economics"): {
         "type": "object",
@@ -136,7 +137,8 @@ SCHEMA_REGISTRY = {
         "data_key": "economics",
         "key_fields": [],
         "min_records": 0,
-        "allow_empty": False,
+        "allow_empty": True,
+        # 允許 deferred 狀態下的空物件；完整接入前不得標記為 complete
     },
     ("international-market", "stocks"): {
         "type": "object",
