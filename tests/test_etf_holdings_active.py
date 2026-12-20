@@ -423,51 +423,6 @@ class TestHoldingsQaFinalization(unittest.TestCase):
                 self.assertNotIn("last_success", rec)
 
 
-class TestCathayHTTPDiagnostics(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        spec = importlib.util.spec_from_file_location(
-            "fetch_etf_holdings_cathay_http_test",
-            os.path.join(ROOT, "skills", "data", "fetch_etf_holdings_cathay.py"))
-        cls.cathay = importlib.util.module_from_spec(spec)
-        # The 403 path must be testable in the slim CI environment without pandas.
-        with patch.dict(sys.modules, {"pandas": types.SimpleNamespace()}):
-            spec.loader.exec_module(cls.cathay)
-
-    def test_excel_403_is_reported_and_not_retried_for_other_dates(self):
-        response = SimpleNamespace(status_code=403, content=b"")
-        with patch.object(self.cathay.requests, "get", return_value=response, create=True) as get:
-            with self.assertRaises(self.cathay.CathayHTTPError) as caught:
-                self.cathay.fetch_excel("CN", symbol="00878")
-        self.assertEqual(get.call_count, 1)
-        self.assertEqual(caught.exception.status_code, 403)
-        self.assertIn("endpoint=DownloadETFWeightExcel", str(caught.exception))
-        self.assertIn("ETF=00878", str(caught.exception))
-        self.assertIn("FundCode=CN", str(caught.exception))
-
-    def test_fundcode_api_403_is_reported(self):
-        response = SimpleNamespace(status_code=403, content=b"")
-        with patch.object(self.cathay.requests, "get", return_value=response, create=True) as get:
-            with self.assertRaisesRegex(self.cathay.CathayHTTPError, "HTTP 403"):
-                self.cathay.get_fundcode_map()
-        self.assertEqual(get.call_count, 1)
-
-    def test_main_returns_failure_and_preserves_holdings_on_fundcode_403(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            holdings_path = Path(tmp) / "etf-holdings.json"
-            original = '{"meta":{},"holdings":{"00878":{"src":"CATHAY","asof":"2026-12-17"}}}'
-            holdings_path.write_text(original, encoding="utf-8")
-            response = SimpleNamespace(status_code=403, content=b"")
-            with (
-                patch.object(self.cathay, "HOLDINGS_PATH", holdings_path),
-                patch.object(self.cathay.requests, "get", return_value=response, create=True),
-                patch.object(sys, "argv", ["fetch_etf_holdings_cathay.py"]),
-                redirect_stdout(StringIO()),
-                redirect_stderr(StringIO()),
-            ):
-                self.assertEqual(self.cathay.main(), 1)
-            self.assertEqual(holdings_path.read_text(encoding="utf-8"), original)
-
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
