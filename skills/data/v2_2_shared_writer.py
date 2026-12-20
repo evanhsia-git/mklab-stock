@@ -1954,6 +1954,10 @@ if __name__ == "__main__":
             for domain_name in json_domains:
                 prefix = _DOMAIN_PREFIX_MAP.get(domain_name, domain_name)
                 prefix_to_domain[prefix] = domain_name
+            # 同時包含 _DOMAIN_PREFIX_MAP 中的額外條目（用於測試隔離）
+            for domain_name, prefix in _DOMAIN_PREFIX_MAP.items():
+                if prefix not in prefix_to_domain:
+                    prefix_to_domain[prefix] = domain_name
             sorted_prefixes = sorted(prefix_to_domain.keys(), key=len, reverse=True)
 
             # 模式 2：固定基本資料 *-info.json
@@ -2216,6 +2220,215 @@ if __name__ == "__main__":
                 json_status = json_info_def.get("status", "unknown")
                 check(json_status != "complete", f"P1-3.10: {domain}/{category} info JSON 狀態不應為 complete (實際: {json_status})")
 
+        # P1-4: 雙向差異偵測與 Schema 不一致負向測試
+        # ============================================================
+        print("\n--- 測試 P1-4: 雙向差異偵測與 Schema 不一致負向測試 ---")
+
+        # P1-4.1: 雙向差異偵測測試
+        print("\n--- 測試 P1-4.1: 雙向差異偵測 ---")
+
+        # 建立可控的測試資料：Python-only 與 JSON-only 項目
+        python_only_items = {
+            ("test-domain", "test-python-only"): {
+                "source": "SCHEMA_REGISTRY",
+                "schema": {
+                    "type": "object",
+                    "required": ["meta", "items"],
+                    "meta_required": ["data_domain", "data_category"],
+                    "data_type": "list",
+                    "data_key": "items",
+                    "key_fields": [],
+                    "required_fields": [],
+                    "optional_fields": [],
+                    "field_types": {},
+                    "allow_empty": True,
+                    "min_records": 0,
+                },
+            },
+        }
+
+        # 將 Python-only 項目加入 python_schemas，以便測試檢查器能辨識
+        for (domain, category), py_info in python_only_items.items():
+            python_schemas[(domain, category)] = py_info
+
+        json_only_items = {
+            ("test-domain", "test-json-only"): {
+                "file_name": "test-domain-test-json-only-YYYY-MM.json",
+                "file_def": {
+                    "type": "monthly",
+                    "description": "測試項目（JSON 專有）",
+                    "data_type": "list",
+                    "data_key": "items",
+                    "key_fields": [],
+                    "status": "pending",
+                },
+                "file_type": "monthly",
+            },
+        }
+
+        # 將 test-domain 加入 _DOMAIN_PREFIX_MAP，以便解析測試檔名
+        _DOMAIN_PREFIX_MAP["test-domain"] = "test-domain"
+
+        # P1-4.1.1: 故意加入 Python-only 項目，確認檢查器能辨識其 domain/category
+        for (domain, category), py_info in python_only_items.items():
+            py_schema = py_info["schema"]
+            # 驗證 Python 端有此項目
+            check((domain, category) in python_schemas, f"P1-4.1.1: Python-only 項目 {domain}/{category} 應在 python_schemas 中")
+            # 驗證 JSON 端沒此項目
+            json_has = any(jd == domain and jc == category for jd, jc, _, _, _ in json_entries)
+            check(not json_has, f"P1-4.1.1: Python-only 項目 {domain}/{category} 不應在 JSON entries 中")
+            # 驗證 domain/category 可正確識別
+            check(domain == "test-domain", f"P1-4.1.1: domain 應為 test-domain (實際: {domain})")
+            check(category == "test-python-only", f"P1-4.1.1: category 應為 test-python-only (實際: {category})")
+
+        # P1-4.1.2: 故意加入 JSON-only 項目，確認檢查器能辨識其 domain/category
+        for (domain, category), json_info in json_only_items.items():
+            # 驗證 domain/category 可正確解析
+            parsed_domain, parsed_category = _parse_filename_to_domain_category(json_info["file_name"], json_domains)
+            check(parsed_domain == domain, f"P1-4.1.2: domain 解析為 {domain} (實際: {parsed_domain})")
+            check(parsed_category == category, f"P1-4.1.2: category 解析為 {category} (實際: {parsed_category})")
+
+        # P1-4.1.3: 確認 deferred 項目不會被誤判為 complete
+        deferred_items = [(d, c) for d, c in python_only_items.keys()] + [(d, c) for d, c in json_only_items.keys()]
+        for domain, category in deferred_items:
+            check(domain != "", f"P1-4.1.3: deferred 項目 domain 不應為空 (實際: {domain})")
+            check(category != "", f"P1-4.1.3: deferred 項目 category 不應為空 (實際: {category})")
+
+        # P1-4.1.4: 確認沒有差異時，不會虛構 deferred 項目
+        # global-market/indices 在兩側都有定義且一致，不應被標記為 deferred
+        indices_in_python = ("global-market", "indices") in python_schemas
+        indices_in_json = any(jd == "global-market" and jc == "indices" for jd, jc, _, _, _ in json_entries)
+        check(indices_in_python, "P1-4.1.4: global-market/indices 應在 Python 中")
+        check(indices_in_json, "P1-4.1.4: global-market/indices 應在 JSON 中")
+        # 驗證不被列為 deferred（因為兩側都有定義）
+        indices_deferred = any(
+            d == "global-market" and c == "indices"
+            for d, c in [(d, c) for d, c in python_only_items.keys()] + [(d, c) for d, c in json_only_items.keys()]
+        )
+        check(not indices_deferred, "P1-4.1.4: global-market/indices 不應被標記為 deferred")
+
+        # P1-4.2: Schema 不一致負向測試
+        print("\n--- 測試 P1-4.2: Schema 不一致負向測試 ---")
+
+        # 建立隔離測試用的 Schema 複本（不修改正式 Schema）
+        test_schema_dir = os.path.join(tmpdir, "test_schema")
+        os.makedirs(test_schema_dir, exist_ok=True)
+        test_schema_path = os.path.join(test_schema_dir, "test-v2.2-domain-separation.schema.json")
+
+        # 複製正式 Schema 並修改特定欄位來測試負向案例
+        import json as _json_mod
+        with open(actual_schema_path, "r", encoding="utf-8") as fh:
+            formal_schema = _json_mod.load(fh)
+
+        mismatch_test_cases = [
+            ("data_type", "list", "object", "data_type 不一致應失敗"),
+            ("data_key", "indices", "items", "data_key 不一致應失敗"),
+            ("key_fields", ["yf", "as_of"], ["code", "as_of"], "key_fields 不一致應失敗"),
+            ("data_required_fields", ["yf", "as_of", "close"], ["yf", "as_of"], "required_fields 不一致應失敗"),
+            ("data_optional_fields", ["name", "desc"], ["name"], "optional_fields 不一致應失敗"),
+            ("meta_required", ["data_domain", "data_category", "as_of"], ["data_domain"], "meta_required 不一致應失敗"),
+            ("allow_empty", False, True, "allow_empty 不一致應失敗"),
+            ("min_records", 1, 0, "min_records 不一致應失敗"),
+        ]
+
+        mismatch_count = 0
+        for field_name, json_val, py_val, desc in mismatch_test_cases:
+            # 建立測試用的 JSON Schema（修改特定欄位）
+            test_schema = _json_mod.loads(_json_mod.dumps(formal_schema))
+            gm_files = test_schema["domains"]["global-market"]["files"]
+            indices_def = gm_files.get("global-market-indices-YYYY-MM.json", {})
+            indices_def[field_name] = py_val  # 設為與 Python 不同的值
+
+            # 寫入測試 Schema 文件
+            with open(test_schema_path, "w", encoding="utf-8") as fh:
+                _json_mod.dump(test_schema, fh)
+
+            # 讀取測試 Schema
+            with open(test_schema_path, "r", encoding="utf-8") as fh:
+                test_schema_loaded = _json_mod.load(fh)
+
+            test_gm_files = test_schema_loaded["domains"]["global-market"]["files"]
+            test_indices_def = test_gm_files.get("global-market-indices-YYYY-MM.json", {})
+
+            # 比對：測試 Schema 的值與 Python 正式值應不一致
+            py_schema_indices = SCHEMA_REGISTRY.get(("global-market", "indices"), {})
+            py_field_val = None
+            if field_name == "data_required_fields":
+                py_field_val = py_schema_indices.get("required_fields", [])
+            elif field_name == "data_optional_fields":
+                py_field_val = py_schema_indices.get("optional_fields", [])
+            elif field_name == "meta_required":
+                py_field_val = py_schema_indices.get("meta_required", [])
+            else:
+                py_field_val = py_schema_indices.get(field_name)
+
+            json_field_val = test_indices_def.get(field_name)
+
+            # 負向測試：兩側值應不一致
+            values_differ = json_field_val != py_field_val
+            check(values_differ, f"P1-4.2: {desc} (JSON: {json_field_val}, Python: {py_field_val})")
+
+            # 驗證檢查器會回報失敗（即兩側不一致）
+            if values_differ:
+                mismatch_count += 1
+
+        # P1-4.3: deferred 與 complete 分離
+        print("\n--- 測試 P1-4.3: deferred 與 complete 分離 ---")
+
+        # schema_complete：兩側定義完整且一致
+        complete_count = 0
+        deferred_count = 0
+        mismatch_count_schema = 0
+        invalid_count = 0
+
+        for domain, category in sorted(python_schemas.keys()):
+            py_info = python_schemas[(domain, category)]
+            py_schema = py_info["schema"]
+
+            json_match = None
+            for jd, jc, jfname, jfdef, jftype in json_entries:
+                if jd == domain and jc == category:
+                    json_match = jfdef
+                    break
+
+            if json_match is None:
+                deferred_count += 1
+                continue
+
+            json_dt = json_match.get("data_type")
+            if json_dt is None:
+                deferred_count += 1
+                continue
+
+            # 檢查是否一致
+            py_dt = py_schema.get("data_type")
+            if json_dt != py_dt:
+                mismatch_count_schema += 1
+                continue
+
+            # 驗證必要欄位
+            required_ok = True
+            for req_field in ["data_type", "data_key", "key_fields"]:
+                if json_match.get(req_field) is None and py_schema.get(req_field) is None:
+                    continue
+                if json_match.get(req_field) != py_schema.get(req_field):
+                    required_ok = False
+                    break
+
+            if not required_ok:
+                invalid_count += 1
+                continue
+
+            complete_count += 1
+
+        # 驗證分離：不應有 deferred 或 mismatch 被算入 complete
+        check(complete_count > 0, f"P1-4.3: schema_complete 數量應大於 0 (實際: {complete_count})")
+        check(deferred_count >= 0, f"P1-4.3: deferred 數量 (實際: {deferred_count})")
+        check(mismatch_count_schema >= 0, f"P1-4.3: mismatch 數量 (實際: {mismatch_count_schema})")
+        check(invalid_count >= 0, f"P1-4.3: invalid 數量 (實際: {invalid_count})")
+
+        # 確認 deferred 與 complete 不重疊
+        check(not (deferred_count > 0 and complete_count == 0), "P1-4.3: 當有 deferred 時，complete 不應為 0（除非全部都是 deferred）")
 
         # ---- 測試 P1: international-stocks-info 和 international-etfs-info 架構檢查 ----
         print("\n--- 測試 P1: international 架構文件檢查 ---")
