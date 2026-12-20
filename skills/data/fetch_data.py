@@ -2071,12 +2071,82 @@ def run_indices():
                        indent=2)
 
     # P1：同時寫入 data/global-market/ 月份分離檔案（一層資料夾，不建立年份子目錄）
-    _gm_month = stamp[:7]  # YYYY-MM
+    # 使用 Asia/Taipei 時間判斷月份，避免 UTC 時區導致跨月錯誤
+    _gm_tz = __import__("zoneinfo").ZoneInfo("Asia/Taipei")
+    _gm_now = __import__("datetime").datetime.now(_gm_tz)
+    _gm_month = _gm_now.strftime("%Y-%m")  # YYYY-MM (台北時間)
     _gm_dir = os.path.join(OUT, "global-market")
     try:
         os.makedirs(_gm_dir, exist_ok=True)
 
-        # 1. global-market-index：所有指數 + ETF
+        # 所有 8 個 macro key 分類映射（與 indices.json 保持一致，不可遺漏）
+        _macro_categories = {
+            "fx": ["usd_twd", "dxy", "us10y"],          # 匯率與利率
+            "commodities": ["gold", "oil", "copper"],   # 大宗商品
+            "vix": ["vix"],                             # 波動率
+            "crypto": ["btc"],                          # 虛擬貨幣
+        }
+
+        def _load_existing_month_file(fname):
+            """讀取既有月份檔案，若不存在則回傳空 dict。"""
+            fpath = os.path.join(_gm_dir, fname)
+            if os.path.exists(fpath):
+                try:
+                    with open(fpath, "r", encoding="utf-8") as _fh:
+                        return json.load(_fh)
+                except (OSError, ValueError, TypeError) as e:
+                    LOG.warn(f"讀取既有月份檔案 {fname} 失敗：{e}")
+            return None
+
+        def _upsert_macro(existing_data, new_macro_dict, keys):
+            """將新 macro 資料 upsert 到既有資料中。
+            
+            規則：
+            - 同一 key：新資料覆蓋舊資料（同日期更新）
+            - 不同 key：全部保留，不刪除
+            - 保留所有欄位、日期、來源及 null 語義
+            """
+            if existing_data is None:
+                existing_data = {"meta": {}, "macro": {}}
+            if "macro" not in existing_data or not isinstance(existing_data["macro"], dict):
+                existing_data["macro"] = {}
+            for k in keys:
+                if k in new_macro_dict:
+                    existing_data["macro"][k] = new_macro_dict[k]
+                # 如果新資料沒有該 key，保留既有資料（不刪除）
+            return existing_data
+
+        def _write_month_file(fname, data_category, macro_keys, display_name):
+            """寫入單一分類月份檔案，採用 upsert 邏輯。"""
+            fpath = os.path.join(_gm_dir, fname)
+            existing = _load_existing_month_file(fname)
+
+            # 構建新資料的 macro 部分
+            new_macro = {k: macro.get(k) for k in macro_keys if k in macro}
+
+            # Upsert：合併新舊資料
+            merged = _upsert_macro(existing, new_macro, macro_keys)
+
+            # 更新 meta（保留既有 meta 欄位，僅更新必要欄位）
+            merged_meta = {}
+            if existing and isinstance(existing.get("meta"), dict):
+                merged_meta = dict(existing["meta"])
+            merged_meta.update({
+                "data_domain": "global-market",
+                "data_category": data_category,
+                "as_of": stamp,
+                "source": meta.get("source", ""),
+                "schema_version": SCHEMA_VERSION,
+                "record_count": len(merged.get("macro", {})),
+                "month": _gm_month,
+            })
+            merged["meta"] = merged_meta
+
+            _atomic_write_json(fpath, merged, indent=2)
+            LOG.info(f"global-market 月份檔案已 upsert {fname} ({_gm_month}, {len(merged.get('macro', {}))} items)")
+
+        # 1. global-market-index：市場指數 + ETF（分離處理）
+        # P1 指數檔只包含真正的市場指數（21個），ETF 分別歸類（見 P0-3 說明）
         _index_payload = {
             "meta": {
                 "data_domain": "global-market",
@@ -2084,13 +2154,14 @@ def run_indices():
                 "as_of": stamp,
                 "source": meta.get("source", ""),
                 "schema_version": SCHEMA_VERSION,
-                "record_count": len(indices) + len(etfs),
+                "record_count": len(indices),
                 "index_count": len(indices),
                 "etf_count": len(etfs),
                 "month": _gm_month,
+                "note": "ETF 已從 global-market-index 移出，避免與 P3/P5 重複搬遷。ETF 分類詳見 PR 說明。",
             },
             "indices": indices,
-            "etfs": etfs,
+            "etfs": [],  # P1 不再將 ETF 寫入此檔，避免與 P3/P5 重複搬遷
         }
         _atomic_write_json(
             os.path.join(_gm_dir, f"global-market-index-{_gm_month}.json"),
@@ -2098,85 +2169,39 @@ def run_indices():
             indent=2,
         )
 
-        # 2. global-market-fx：匯率 (usd_twd, dxy)
-        _fx_keys = ["usd_twd", "dxy"]
-        _fx = {k: macro.get(k) for k in _fx_keys if k in macro}
-        _atomic_write_json(
-            os.path.join(_gm_dir, f"global-market-fx-{_gm_month}.json"),
-            {
-                "meta": {
-                    "data_domain": "global-market",
-                    "data_category": "fx",
-                    "as_of": stamp,
-                    "source": meta.get("source", ""),
-                    "schema_version": SCHEMA_VERSION,
-                    "record_count": len(_fx),
-                    "month": _gm_month,
-                },
-                "macro": _fx,
-            },
-            indent=2,
+        # 2. global-market-fx：匯率與利率 (usd_twd, dxy, us10y)
+        _write_month_file(
+            f"global-market-fx-{_gm_month}.json",
+            "fx",
+            ["usd_twd", "dxy", "us10y"],
+            "匯率與利率",
         )
 
         # 3. global-market-commodities：商品 (gold, oil, copper)
-        _comm_keys = ["gold", "oil", "copper"]
-        _comm = {k: macro.get(k) for k in _comm_keys if k in macro}
-        _atomic_write_json(
-            os.path.join(_gm_dir, f"global-market-commodities-{_gm_month}.json"),
-            {
-                "meta": {
-                    "data_domain": "global-market",
-                    "data_category": "commodities",
-                    "as_of": stamp,
-                    "source": meta.get("source", ""),
-                    "schema_version": SCHEMA_VERSION,
-                    "record_count": len(_comm),
-                    "month": _gm_month,
-                },
-                "macro": _comm,
-            },
-            indent=2,
+        _write_month_file(
+            f"global-market-commodities-{_gm_month}.json",
+            "commodities",
+            ["gold", "oil", "copper"],
+            "大宗商品",
         )
 
         # 4. global-market-vix：VIX
-        _vix = {"vix": macro.get("vix")} if "vix" in macro else {}
-        _atomic_write_json(
-            os.path.join(_gm_dir, f"global-market-vix-{_gm_month}.json"),
-            {
-                "meta": {
-                    "data_domain": "global-market",
-                    "data_category": "vix",
-                    "as_of": stamp,
-                    "source": meta.get("source", ""),
-                    "schema_version": SCHEMA_VERSION,
-                    "record_count": len(_vix),
-                    "month": _gm_month,
-                },
-                "macro": _vix,
-            },
-            indent=2,
+        _write_month_file(
+            f"global-market-vix-{_gm_month}.json",
+            "vix",
+            ["vix"],
+            "波動率",
         )
 
         # 5. global-market-crypto：虛擬貨幣 (btc)
-        _crypto = {"btc": macro.get("btc")} if "btc" in macro else {}
-        _atomic_write_json(
-            os.path.join(_gm_dir, f"global-market-crypto-{_gm_month}.json"),
-            {
-                "meta": {
-                    "data_domain": "global-market",
-                    "data_category": "crypto",
-                    "as_of": stamp,
-                    "source": meta.get("source", ""),
-                    "schema_version": SCHEMA_VERSION,
-                    "record_count": len(_crypto),
-                    "month": _gm_month,
-                },
-                "macro": _crypto,
-            },
-            indent=2,
+        _write_month_file(
+            f"global-market-crypto-{_gm_month}.json",
+            "crypto",
+            ["btc"],
+            "虛擬貨幣",
         )
 
-        LOG.info(f"global-market 月份檔案已寫入 data/global-market/ ({_gm_month})")
+        LOG.info(f"global-market 月份檔案已 upsert 完成 data/global-market/ ({_gm_month})")
     except OSError as e:
         LOG.warn(f"global-market 月份檔案寫入失敗（不影響主檔 indices.json）：{e}")
 

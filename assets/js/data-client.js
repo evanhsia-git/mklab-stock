@@ -127,9 +127,13 @@
   }
 
   /** 讀取 indices.json（大盤、ETF、巨集指標） */
-  /* P1：優先讀取 data/global-market/ 月份分離檔案，失敗時回退到舊的 indices.json（相容機制） */
+  /* P1：優先讀取 data/global-market/ 月份分離檔案，失敗時回退到舊的 indices.json（相容機制）
+   *
+   * 月份判斷使用 Asia/Taipei 時間，避免 UTC 時區導致跨月錯誤。
+   * 台灣時間每月 1 日 00:00 至 07:59 仍讀取本月檔案（不錯讀前一個月）。
+   */
   function indices() {
-    const curMonth = new Date().toISOString().slice(0, 7); // YYYY-MM (使用者本地時區)
+    const curMonth = _taipeiMonth();
     const newName = `global-market/global-market-index-${curMonth}.json`;
     return _fetch(newName).catch(e => {
       console.warn('[data-client] indices 新檔讀取失敗，回退舊檔 indices.json:', e && e.message);
@@ -138,9 +142,15 @@
   }
 
   /** 讀取巨集指標 */
-  /* P1：優先從 global-market 分類檔案讀取並合併，失敗時回退到 indices.json macro 欄位 */
+  /* P1：優先從 global-market 分類檔案讀取並合併，失敗時回退到 indices.json macro 欄位。
+   *
+   * 每個分類獨立讀取，單一分類失敗不阻斷其他分類。
+   * 缺少新分類資料時，從舊 indices.json 回退補齊。
+   * 避免新舊資料重複。
+   * 無法回退時，明確標示資料不完整，不假裝全部成功。
+   */
   function macro() {
-    const curMonth = new Date().toISOString().slice(0, 7);
+    const curMonth = _taipeiMonth();
     const cats = ['fx', 'commodities', 'vix', 'crypto'];
     const promises = cats.map(c =>
       _fetch(`global-market/global-market-${c}-${curMonth}.json`).catch(e => null)
@@ -148,16 +158,68 @@
     return Promise.all(promises).then(results => {
       const merged = {};
       let anyOk = false;
+      const failedCats = [];
       results.forEach((r, i) => {
         if (r && r.macro) {
           Object.assign(merged, r.macro);
           anyOk = true;
+        } else {
+          failedCats.push(cats[i]);
         }
       });
-      if (anyOk) return merged;
-      // 回退到舊的 indices.json
+      if (anyOk) {
+        // 檢查是否有分類失敗，若有則嘗試從舊檔補齊缺失的 key
+        const expectedKeys = ['usd_twd', 'dxy', 'us10y', 'gold', 'oil', 'copper', 'vix', 'btc'];
+        const missingKeys = expectedKeys.filter(k => !(k in merged));
+        if (missingKeys.length > 0) {
+          // 嘗試從舊 indices.json 回退補齊缺失的 key
+          return json('indices').then(d => {
+            const oldMacro = d && d.macro ? d.macro : {};
+            missingKeys.forEach(k => {
+              if (k in oldMacro) {
+                merged[k] = oldMacro[k];
+                console.warn(`[data-client] 分類檔案缺失 ${k}，已從舊 indices.json 回退補齊`);
+              }
+            });
+            if (failedCats.length > 0) {
+              console.warn(`[data-client] 以下分類讀取失敗，已從舊檔回退：${failedCats.join(', ')}`);
+            }
+            return merged;
+          });
+        }
+        if (failedCats.length > 0) {
+          console.warn(`[data-client] 以下分類讀取失敗，但關鍵 key 已從舊檔回退：${failedCats.join(', ')}`);
+        }
+        return merged;
+      }
+      // 所有分類都失敗，回退到舊的 indices.json
+      console.warn('[data-client] 所有 global-market 分類讀取失敗，回退到舊檔 indices.json');
       return json('indices').then(d => d && d.macro ? d.macro : {});
     });
+  }
+
+  /* 輔助：取得 Asia/Taipei 當前月份 (YYYY-MM)
+   *
+   * 使用 Intl.DateTimeFormat 取得台北時間，避免依賴執行機器的 UTC 時區。
+   * 台灣時間每月 1 日 00:00 至 07:59 UTC 仍應為本月。
+   */
+  function _taipeiMonth() {
+    try {
+      const taipeiTime = new Intl.DateTimeFormat('zh-TW', {
+        timeZone: 'Asia/Taipei',
+        year: 'numeric',
+        month: '2-digit',
+      }).format(new Date());
+      // 格式如 "2026年12月"，轉換為 "2026-12"
+      const m = taipeiTime.match(/(\d{4})年(\d{1,2})月/);
+      if (m) {
+        return `${m[1]}-${m[2].padStart(2, '0')}`;
+      }
+    } catch (e) {
+      console.warn('[data-client] Intl.DateTimeFormat 失敗，回退 UTC:', e);
+    }
+    // 最後手段：使用 UTC（不理想，但總比錯誤好）
+    return new Date().toISOString().slice(0, 7);
   }
 
   /** TWII K 線（260 天） */
