@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "data_domain": "tw-stock",
+    "data_category": "stock-info",
+    "schema_version": "1.0.0",
+    "version": "1.0.0",
+    "description": "台灣股票基本資料（P6 TW Stock）",
+    "status": "pending",
+    "note": "新架構預留結構，尚未接入實際資料來源。不按月份拆分。不得影響既有每日更新功能。"
+  },
+  "items": [],
+  "record_count": 0,
+  "last_updated": null,
+  "source": null
+}

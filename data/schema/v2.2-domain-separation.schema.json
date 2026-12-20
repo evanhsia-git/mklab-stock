@@ -1,0 +1,237 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MKLAB v2.2 Domain Separation Schema",
+  "description": "六大資料領域獨立化計畫 v2.2 統一 Schema 模板",
+  "version": "1.0.0",
+  "domains": {
+    "global-market": {
+      "description": "國際總體市場（指數、宏觀、情緒、經濟）",
+      "files": {
+        "global-market-indices-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "市場指數月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "indices", "etfs"],
+          "key_fields": ["indices[].yf", "indices[].as_of"],
+          "upsert_key": ["yf", "as_of"],
+          "status": "active"
+        },
+        "global-market-macro-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "宏觀指標月份檔（匯率、利率、商品、VIX、虛擬貨幣）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "macro"],
+          "key_fields": ["macro.*.yf", "macro.*.as_of"],
+          "upsert_key": ["key", "as_of"],
+          "status": "active",
+          "note": "us10y 為利率資料，歸類於 macro，不得錯誤歸類為匯率（fx）。"
+        },
+        "global-market-sentiment-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "市場情緒指標月份檔（預留，CNN Fear & Greed 等）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "sentiment"],
+          "key_fields": [],
+          "upsert_key": [],
+          "status": "deferred",
+          "note": "尚未接入資料來源，不得標記為 complete。"
+        },
+        "global-market-economics-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "經濟指標月份檔（預留，CPI、景氣燈號、GDP 等）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "economics"],
+          "key_fields": [],
+          "upsert_key": [],
+          "status": "deferred",
+          "note": "尚未接入資料來源，不得標記為 complete。"
+        }
+      }
+    },
+    "international-market": {
+      "description": "國際市場（股票與 ETF 完全隔離）",
+      "files": {
+        "international-stocks-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "國際股票月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "stocks"],
+          "key_fields": ["stocks[].code", "stocks[].market", "stocks[].as_of"],
+          "upsert_key": ["code", "market", "as_of"],
+          "status": "pending",
+          "note": "股票與 ETF 不可混在同一資料陣列。"
+        },
+        "international-etfs-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "國際 ETF 月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "etfs"],
+          "key_fields": ["etfs[].code", "etfs[].market", "etfs[].as_of"],
+          "upsert_key": ["code", "market", "as_of"],
+          "status": "pending",
+          "note": "國際 ETF 與 US ETF、TW ETF 完全隔離。"
+        },
+        "international-stocks-info.json": {
+          "type": "info",
+          "description": "國際股票基本資料（固定，不按月份拆分）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.schema_version", "items"],
+          "status": "pending"
+        },
+        "international-etfs-info.json": {
+          "type": "info",
+          "description": "國際 ETF 基本資料（固定，不按月份拆分）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.schema_version", "items"],
+          "status": "pending"
+        }
+      }
+    },
+    "us-etf": {
+      "description": "美國 ETF（與 TW ETF 完全隔離）",
+      "files": {
+        "us-etf-info.json": {
+          "type": "info",
+          "description": "美國 ETF 基本資料（固定，不按月份拆分）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.schema_version", "items"],
+          "status": "pending"
+        },
+        "us-etf-market-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "美國 ETF 行情月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "market_data"],
+          "key_fields": ["market_data[].symbol", "market_data[].date"],
+          "upsert_key": ["symbol", "date"],
+          "status": "pending"
+        },
+        "us-etf-holdings-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "美國 ETF 持股月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "holdings"],
+          "key_fields": ["holdings[].etf_symbol", "holdings[].holding_symbol", "holdings[].report_date"],
+          "upsert_key": ["etf_symbol", "holding_symbol", "report_date"],
+          "status": "pending",
+          "note": "持股依官方公告頻率更新，不得假設每日更新。"
+        },
+        "us-etf-corporate-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "美國 ETF 公司事件月份檔（配息、分拆、合併等）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "events"],
+          "key_fields": ["events[].symbol", "events[].event_date"],
+          "upsert_key": ["symbol", "event_date"],
+          "status": "pending"
+        }
+      }
+    },
+    "us-stock": {
+      "description": "美國股票（與 US ETF 完全隔離）",
+      "files": {
+        "us-stock-info.json": {
+          "type": "info",
+          "description": "美國股票基本資料（固定，不按月份拆分）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.schema_version", "items"],
+          "status": "pending"
+        },
+        "us-stock-market-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "美國股票行情月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "market_data"],
+          "key_fields": ["market_data[].symbol", "market_data[].date"],
+          "upsert_key": ["symbol", "date"],
+          "status": "pending"
+        },
+        "us-stock-financial-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "美國股票財務月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "financials"],
+          "key_fields": ["financials[].symbol", "financials[].report_date"],
+          "upsert_key": ["symbol", "report_date"],
+          "status": "pending"
+        },
+        "us-stock-corporate-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "美國股票公司事件月份檔（股利、除權息等）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "events"],
+          "key_fields": ["events[].symbol", "events[].event_date"],
+          "upsert_key": ["symbol", "event_date"],
+          "status": "pending"
+        }
+      }
+    },
+    "tw-etf": {
+      "description": "台灣 ETF（與 US ETF 完全隔離）",
+      "files": {
+        "tw-etf-info.json": {
+          "type": "info",
+          "description": "台灣 ETF 基本資料（固定，不按月份拆分）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.schema_version", "items"],
+          "status": "pending",
+          "note": "保留現有已修正的官方資料來源及錯誤隔離機制。"
+        },
+        "tw-etf-market-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "台灣 ETF 行情及 NAV 月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "market_data"],
+          "key_fields": ["market_data[].symbol", "market_data[].date"],
+          "upsert_key": ["symbol", "date"],
+          "status": "pending"
+        },
+        "tw-etf-holdings-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "台灣 ETF 持股月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "holdings"],
+          "key_fields": ["holdings[].etf_symbol", "holdings[].holding_symbol", "holdings[].report_date"],
+          "upsert_key": ["etf_symbol", "holding_symbol", "report_date"],
+          "status": "pending",
+          "note": "持股更新頻率依各基金實際公告頻率設定，不得為了每日執行而重複抓取沒有更新的資料。"
+        },
+        "tw-etf-corporate-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "台灣 ETF 公司事件月份檔（費率、配息、公告等）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "events"],
+          "key_fields": ["events[].symbol", "events[].event_date"],
+          "upsert_key": ["symbol", "event_date"],
+          "status": "pending"
+        }
+      }
+    },
+    "tw-stock": {
+      "description": "台灣股票（最大且風險最高，最後處理）",
+      "files": {
+        "tw-stock-info.json": {
+          "type": "info",
+          "description": "台灣股票基本資料（固定，不按月份拆分）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.schema_version", "items"],
+          "status": "pending",
+          "note": "不得影響既有每日更新功能。"
+        },
+        "tw-stock-market-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "台灣股票行情月份檔",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "market_data"],
+          "key_fields": ["market_data[].symbol", "market_data[].date"],
+          "upsert_key": ["symbol", "date"],
+          "status": "pending"
+        },
+        "tw-stock-financial-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "台灣股票財務月份檔（月營收、季財報、EPS、ROE 等）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "financials"],
+          "key_fields": ["financials[].symbol", "financials[].report_date"],
+          "upsert_key": ["symbol", "report_date"],
+          "status": "pending"
+        },
+        "tw-stock-corporate-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "台灣股票公司事件月份檔（股利、除權息、停復牌等）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "events"],
+          "key_fields": ["events[].symbol", "events[].event_date"],
+          "upsert_key": ["symbol", "event_date"],
+          "status": "pending"
+        }
+      }
+    }
+  },
+  "common_rules": {
+    "meta_fields": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
+    "upsert_rule": "相同日期及代碼不得重複；不同日期資料不得被覆蓋；跨月建立新月份檔案",
+    "timezone": "Asia/Taipei",
+    "null_semantics": "保留 null 語義，不當 0 不當假值",
+    "no_duplicate_cache": "不建立 latest.json、index.json 或重複 cache",
+    "no_history_duplication": "不強制建立獨立 history 檔；月份檔本身即保存歷史資料",
+    "failure_isolation": "單一分類失敗不得阻斷其他分類；寫入失敗必須回報明確狀態",
+    "atomic_write": "寫入過程具備原子性，避免半寫入檔案"
+  }
+}
