@@ -11,8 +11,29 @@
           "type": "monthly",
           "description": "市場指數月份檔",
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "indices", "etfs"],
-          "key_fields": ["indices[].yf", "indices[].as_of"],
+          "data_type": "list",
+          "data_key": "indices",
+          "key_fields": ["yf", "as_of"],
           "upsert_key": ["yf", "as_of"],
+          "data_required_fields": ["yf", "as_of", "close"],
+          "data_optional_fields": ["name", "desc", "prev_close", "chg_pct", "source", "finalized", "chg_20d", "stale", "market"],
+          "field_types": {
+            "indices": {
+              "market": ["string", "null"],
+              "name": "string",
+              "yf": "string",
+              "desc": "string",
+              "close": "number",
+              "prev_close": "number",
+              "chg_pct": "number",
+              "as_of": "date",
+              "source": "string",
+              "finalized": ["boolean", "null"],
+              "chg_20d": ["number", "null"],
+              "stale": ["boolean", "null"]
+            },
+            "etfs": []
+          },
           "status": "active"
         },
         "global-market-macro-YYYY-MM.json": {
@@ -25,6 +46,8 @@
           "upsert_key": [],
           "min_records": 1,
           "allow_empty": false,
+          "data_required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
+          "data_optional_fields": ["prev_value", "chg_pct", "chg_20d"],
           "field_types": {
             "macro": {
               "label": "string",
@@ -68,6 +91,10 @@
           "type": "info",
           "description": "國際股票固定基本資料（代碼、名稱、市場、發行商、產業等，不按月份拆分）",
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.schema_version", "items"],
+          "data_type": "list",
+          "data_key": "items",
+          "key_fields": [],
+          "upsert_key": [],
           "status": "pending",
           "note": "與 international-stocks-YYYY-MM.json 互補：info.json 存儲靜態基本資料，月份檔存儲時間序列資料（行情、財務等）。兩者透過 code 欄位關聯。國際股票與國際 ETF 不得混在同一資料陣列。"
         },
@@ -75,6 +102,10 @@
           "type": "info",
           "description": "國際 ETF 固定基本資料（代碼、名稱、市場、發行商、追蹤指數等，不按月份拆分）",
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.schema_version", "items"],
+          "data_type": "list",
+          "data_key": "items",
+          "key_fields": [],
+          "upsert_key": [],
           "status": "pending",
           "note": "與 international-etfs-YYYY-MM.json 互補：info.json 存儲靜態基本資料，月份檔存儲時間序列資料。國際 ETF 與 US ETF、TW ETF 完全隔離。"
         },

@@ -59,6 +59,10 @@ SCHEMA_REGISTRY = {
         "key_fields": ["yf", "as_of"],
         "min_records": 1,
         "allow_empty": False,
+        # 必要欄位：每筆記錄必須具備
+        "required_fields": ["yf", "as_of", "close"],
+        # 可選欄位：缺失不導致失敗，但若存在必須符合型態
+        "optional_fields": ["name", "desc", "prev_close", "chg_pct", "source", "finalized", "chg_20d", "stale", "market"],
         "field_types": {
             "indices": {
                 "market": ["string", "null"],
@@ -87,6 +91,10 @@ SCHEMA_REGISTRY = {
         "key_fields": [],
         "min_records": 1,
         "allow_empty": False,
+        # 必要欄位：每個 macro value 必須具備
+        "required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
+        # 可選欄位：缺失不導致失敗，但若存在必須符合型態
+        "optional_fields": ["prev_value", "chg_pct", "chg_20d"],
         "field_types": {
             "macro": {
                 "label": "string",
@@ -478,13 +486,15 @@ def _validate_meta(meta, domain, category):
     return True, None
 
 
-def _validate_field_types(data_value, field_types, data_key, is_object_type=False):
+def _validate_field_types(data_value, field_types, required_fields, optional_fields, data_key, is_object_type=False):
     """
-    驗證欄位類型。
+    驗證欄位類型與必要欄位。
 
     參數：
         data_value: 資料值（list 或 dict）
         field_types: 欄位類型定義字典
+        required_fields: 必要欄位清單（缺失會導致失敗）
+        optional_fields: 可選欄位清單（缺失不導致失敗）
         data_key: 資料鍵名（用於錯誤訊息）
         is_object_type: 是否為 object 類型（dict key 作為識別碼）
 
@@ -540,8 +550,13 @@ def _validate_field_types(data_value, field_types, data_key, is_object_type=Fals
 
         return False, f"{path}.{field_name} 應為 {expected_types}，實際為 {type(val).__name__}"
 
-    if not field_types:
+    if not field_types and not required_fields:
         return True, None
+
+    # 建立所有已知欄位的集合（required + optional + field_types 的 key）
+    all_known_fields = set(field_types.keys()) if field_types else set()
+    all_known_fields.update(required_fields)
+    all_known_fields.update(optional_fields)
 
     if is_object_type:
         # object 類型（如 macro）：data_value 是 dict，key 是指標識別碼（如 "usd_twd"），value 是資料物件
@@ -549,27 +564,43 @@ def _validate_field_types(data_value, field_types, data_key, is_object_type=Fals
         for item_key, item_value in data_value.items():
             if not isinstance(item_value, dict):
                 return False, f"{data_key}.{item_key} 應為物件，實際為 {type(item_value).__name__}"
+            # 檢查必要欄位是否存在
+            for req_field in required_fields:
+                if req_field not in item_value or item_value[req_field] is None:
+                    return False, f"{data_key}.{item_key} 缺少必要欄位：{req_field}"
+            # 檢查已存在欄位的型態
             for field_name, expected_types in field_types.items():
                 if field_name not in item_value:
-                    # 欄位缺失不在此處檢查，由 required 欄位檢查處理
                     continue
                 val = item_value[field_name]
                 ok, err = _check_single_value(val, expected_types, field_name, f"{data_key}.{item_key}")
                 if not ok:
                     return False, err
+            # 檢查未知欄位（不在 required、optional 或 field_types 中的欄位）
+            for field_name in item_value:
+                if field_name not in all_known_fields:
+                    return False, f"{data_key}.{item_key} 包含未定義欄位：{field_name}"
     else:
         # list 類型：data_value 是 list，field_types 是欄位類型定義
         for i, item in enumerate(data_value):
             if not isinstance(item, dict):
                 return False, f"{data_key}[{i}] 應為物件，實際為 {type(item).__name__}"
+            # 檢查必要欄位是否存在
+            for req_field in required_fields:
+                if req_field not in item or item[req_field] is None:
+                    return False, f"{data_key}[{i}] 缺少必要欄位：{req_field}"
+            # 檢查已存在欄位的型態
             for field_name, expected_types in field_types.items():
                 if field_name not in item:
-                    # 欄位缺失不在此處檢查，由 required 欄位檢查處理
                     continue
                 val = item[field_name]
                 ok, err = _check_single_value(val, expected_types, field_name, f"{data_key}[{i}]")
                 if not ok:
                     return False, err
+            # 檢查未知欄位（不在 required、optional 或 field_types 中的欄位）
+            for field_name in item:
+                if field_name not in all_known_fields:
+                    return False, f"{data_key}[{i}] 包含未定義欄位：{field_name}"
 
     return True, None
 
@@ -632,17 +663,18 @@ def _validate_schema(domain, category, data):
         if expected_type == "object" and len(data_value) == 0:
             return False, f"{data_key} 為空物件，但此領域不允許空資料"
 
-    # 驗證欄位類型（P0-1: 真正驗證資料欄位型態）
+    # 驗證欄位類型（P0-1: 真正驗證資料欄位型態）與必要欄位（P0: 必要欄位驗證）
     field_types = schema.get("field_types", {})
-    if field_types:
+    required_fields = schema.get("required_fields", [])
+    optional_fields = schema.get("optional_fields", [])
+    if field_types or required_fields:
         target_types = field_types.get(data_key, {})
-        if target_types:
-            ok, err = _validate_field_types(
-                data_value, target_types, data_key,
-                is_object_type=(expected_type == "object")
-            )
-            if not ok:
-                return False, err
+        ok, err = _validate_field_types(
+            data_value, target_types, required_fields, optional_fields, data_key,
+            is_object_type=(expected_type == "object")
+        )
+        if not ok:
+            return False, err
 
     return True, None
 
@@ -1638,6 +1670,237 @@ if __name__ == "__main__":
         )
         globals()["OUT"] = _orig_out2
         check(rM["status"] == "failed", f"M: 寫入失敗 狀態為 failed (實際: {rM['status']})")
+
+        # ============================================================
+        # P0: 必要欄位驗證新增測試
+        # ============================================================
+
+        # ---- 測試 N1: Macro 缺少 value → failed ----
+        print("\n--- 測試 N1: Macro 缺少 value 欄位 ---")
+        rN1 = write_month_file(
+            domain="global-market",
+            category="macro",
+            records={
+                "usd_twd": {
+                    "label": "USD/TWD",
+                    "unit": "",
+                    "as_of": "2026-12-18",
+                    "yf": "USDTWD=X",
+                    "desc": "美元兌台幣即期匯率"
+                    # 缺少 value 欄位
+                }
+            },
+            key_fields=[],
+            source="TWSE",
+            month="2026-02",
+        )
+        check(rN1["status"] == "failed", f"N1: Macro 缺少 value 狀態為 failed (實際: {rN1['status']})")
+        check("value" in (rN1.get("error") or ""), f"N1: 錯誤訊息應提及 value 欄位 (實際: {rN1.get('error')})")
+
+        # ---- 測試 N2: Macro 缺少 as_of → failed ----
+        print("\n--- 測試 N2: Macro 缺少 as_of 欄位 ---")
+        rN2 = write_month_file(
+            domain="global-market",
+            category="macro",
+            records={
+                "usd_twd": {
+                    "label": "USD/TWD",
+                    "unit": "",
+                    "value": 33.13,
+                    "yf": "USDTWD=X",
+                    "desc": "美元兌台幣即期匯率"
+                    # 缺少 as_of 欄位
+                }
+            },
+            key_fields=[],
+            source="TWSE",
+            month="2026-03",
+        )
+        check(rN2["status"] == "failed", f"N2: Macro 缺少 as_of 狀態為 failed (實際: {rN2['status']})")
+        check("as_of" in (rN2.get("error") or ""), f"N2: 錯誤訊息應提及 as_of 欄位 (實際: {rN2.get('error')})")
+
+        # ---- 測試 N3: Macro 缺少 yf → failed ----
+        print("\n--- 測試 N3: Macro 缺少 yf 欄位 ---")
+        rN3 = write_month_file(
+            domain="global-market",
+            category="macro",
+            records={
+                "usd_twd": {
+                    "label": "USD/TWD",
+                    "unit": "",
+                    "value": 33.13,
+                    "as_of": "2026-12-18",
+                    "desc": "美元兌台幣即期匯率"
+                    # 缺少 yf 欄位
+                }
+            },
+            key_fields=[],
+            source="TWSE",
+            month="2026-04",
+        )
+        check(rN3["status"] == "failed", f"N3: Macro 缺少 yf 狀態為 failed (實際: {rN3['status']})")
+        check("yf" in (rN3.get("error") or ""), f"N3: 錯誤訊息應提及 yf 欄位 (實際: {rN3.get('error')})")
+
+        # ---- 測試 N4: Macro value 不是 object → failed ----
+        print("\n--- 測試 N4: Macro value 不是物件 ---")
+        rN4 = write_month_file(
+            domain="global-market",
+            category="macro",
+            records={
+                "usd_twd": "not_an_object"  # 應該是 dict 但給字串
+            },
+            key_fields=[],
+            source="TWSE",
+            month="2026-05",
+        )
+        check(rN4["status"] == "failed", f"N4: Macro value 非物件 狀態為 failed (實際: {rN4['status']})")
+
+        # ---- 測試 N5: indices 缺少必要欄位 → failed ----
+        print("\n--- 測試 N5: indices 缺少必要欄位 ---")
+        rN5 = write_month_file(
+            domain="global-market",
+            category="indices",
+            records=[
+                {"yf": "^TWII", "as_of": "2026-12-18"}
+                # 缺少 close 欄位
+            ],
+            key_fields=["yf", "as_of"],
+            source="TWSE MI_INDEX",
+            month="2026-06",
+        )
+        check(rN5["status"] == "failed", f"N5: indices 缺少必要欄位 狀態為 failed (實際: {rN5['status']})")
+        check("close" in (rN5.get("error") or ""), f"N5: 錯誤訊息應提及 close 欄位 (實際: {rN5.get('error')})")
+
+        # ---- 測試 N6: optional 欄位缺少但其他資料有效 → 按規格通過 ----
+        print("\n--- 測試 N6: optional 欄位缺少但其他資料有效 ---")
+        rN6 = write_month_file(
+            domain="global-market",
+            category="macro",
+            records={
+                "usd_twd": {
+                    "label": "USD/TWD",
+                    "unit": "",
+                    "value": 33.13,
+                    "as_of": "2026-12-18",
+                    "yf": "USDTWD=X",
+                    "desc": "美元兌台幣即期匯率"
+                    # prev_value, chg_pct, chg_20d 都是 optional，缺少應該通過
+                }
+            },
+            key_fields=[],
+            source="TWSE",
+            month="2026-07",
+        )
+        check(rN6["status"] == "complete", f"N6: optional 欄位缺少 狀態為 complete (實際: {rN6['status']})")
+        check(rN6["schema_valid"] is True, "N6: Schema 驗證通過")
+
+        # 測試 N6b: indices optional 欄位缺少
+        rN6b = write_month_file(
+            domain="global-market",
+            category="indices",
+            records=[
+                {"yf": "^TWII", "as_of": "2026-12-18", "close": 38437.38}
+                # name, desc, prev_close 等都是 optional
+            ],
+            key_fields=["yf", "as_of"],
+            source="TWSE MI_INDEX",
+            month="2026-08",
+        )
+        check(rN6b["status"] == "complete", f"N6b: indices optional 欄位缺少 狀態為 complete (實際: {rN6b['status']})")
+
+        # ============================================================
+        # P1: Schema 同步測試（比對 Python 與 JSON 文件）
+        # ============================================================
+
+        # ---- 測試 O1: Python SCHEMA_REGISTRY 與 JSON Schema Registry 一致性 ----
+        print("\n--- 測試 O1: Python 與 JSON Schema 一致性 ---")
+        import json as _json_mod
+        schema_path = os.path.join(tmpdir, "..", "..", "data", "schema", "v2.2-domain-separation.schema.json")
+        # 使用實際路徑
+        actual_schema_path = "/root/mklab-stock/data/schema/v2.2-domain-separation.schema.json"
+        with open(actual_schema_path, "r", encoding="utf-8") as fh:
+            json_schema = _json_mod.load(fh)
+
+        # 檢查 global-market-macro 定義
+        gm_files = json_schema.get("domains", {}).get("global-market", {}).get("files", {})
+        macro_def = gm_files.get("global-market-macro-YYYY-MM.json", {})
+        indices_def = gm_files.get("global-market-indices-YYYY-MM.json", {})
+
+        # 比對 macro data_type
+        py_macro_schema = SCHEMA_REGISTRY.get(("global-market", "macro"), {})
+        check(macro_def.get("data_type") == py_macro_schema.get("data_type"),
+              f"O1: macro data_type 一致 (JSON: {macro_def.get('data_type')}, Python: {py_macro_schema.get('data_type')})")
+        check(macro_def.get("data_key") == py_macro_schema.get("data_key"),
+              f"O1: macro data_key 一致 (JSON: {macro_def.get('data_key')}, Python: {py_macro_schema.get('data_key')})")
+        check(macro_def.get("key_fields") == py_macro_schema.get("key_fields"),
+              f"O1: macro key_fields 一致 (JSON: {macro_def.get('key_fields')}, Python: {py_macro_schema.get('key_fields')})")
+
+        # 比對 macro field_types
+        json_macro_field_types = macro_def.get("field_types", {}).get("macro", {})
+        py_macro_field_types = py_macro_schema.get("field_types", {}).get("macro", {})
+        check(json_macro_field_types == py_macro_field_types,
+              f"O1: macro field_types 一致 (JSON: {json_macro_field_types}, Python: {py_macro_field_types})")
+
+        # 比對 macro required_fields
+        json_macro_required = macro_def.get("data_required_fields", [])
+        py_macro_required = py_macro_schema.get("required_fields", [])
+        check(json_macro_required == py_macro_required,
+              f"O1: macro data_required_fields 一致 (JSON: {json_macro_required}, Python: {py_macro_required})")
+
+        # 比對 macro optional_fields
+        json_macro_optional = macro_def.get("data_optional_fields", [])
+        py_macro_optional = py_macro_schema.get("optional_fields", [])
+        check(json_macro_optional == py_macro_optional,
+              f"O1: macro data_optional_fields 一致 (JSON: {json_macro_optional}, Python: {py_macro_optional})")
+
+        # 比對 indices required_fields
+        py_indices_schema = SCHEMA_REGISTRY.get(("global-market", "indices"), {})
+        json_indices_required = indices_def.get("data_required_fields", [])
+        py_indices_required = py_indices_schema.get("required_fields", [])
+        check(json_indices_required == py_indices_required,
+              f"O1: indices data_required_fields 一致 (JSON: {json_indices_required}, Python: {py_indices_required})")
+
+        # 比對 indices optional_fields
+        json_indices_optional = indices_def.get("data_optional_fields", [])
+        py_indices_optional = py_indices_schema.get("optional_fields", [])
+        check(json_indices_optional == py_indices_optional,
+              f"O1: indices data_optional_fields 一致 (JSON: {json_indices_optional}, Python: {py_indices_optional})")
+
+        # 比對 indices data_type
+        check(indices_def.get("data_type") == py_indices_schema.get("data_type"),
+              f"O1: indices data_type 一致 (JSON: {indices_def.get('data_type')}, Python: {py_indices_schema.get('data_type')})")
+        check(indices_def.get("data_key") == py_indices_schema.get("data_key"),
+              f"O1: indices data_key 一致 (JSON: {indices_def.get('data_key')}, Python: {py_indices_schema.get('data_key')})")
+        check(indices_def.get("key_fields") == py_indices_schema.get("key_fields"),
+              f"O1: indices key_fields 一致 (JSON: {indices_def.get('key_fields')}, Python: {py_indices_schema.get('key_fields')})")
+
+        # 比對 indices field_types
+        json_indices_field_types = indices_def.get("field_types", {}).get("indices", {})
+        py_indices_field_types = py_indices_schema.get("field_types", {}).get("indices", {})
+        check(json_indices_field_types == py_indices_field_types,
+              f"O1: indices field_types 一致 (JSON: {json_indices_field_types}, Python: {py_indices_field_types})")
+
+        # ============================================================
+        # P1: 架構文件檢查
+        # ============================================================
+
+        # ---- 測試 P1: international-stocks-info 和 international-etfs-info 架構檢查 ----
+        print("\n--- 測試 P1: international 架構文件檢查 ---")
+        im_files = json_schema.get("domains", {}).get("international-market", {}).get("files", {})
+        stocks_info_def = im_files.get("international-stocks-info.json", {})
+        etfs_info_def = im_files.get("international-etfs-info.json", {})
+
+        # 確認這兩個 info 文件存在於架構中
+        check("international-stocks-info.json" in im_files, "P1: international-stocks-info.json 存在於架構中")
+        check("international-etfs-info.json" in im_files, "P1: international-etfs-info.json 存在於架構中")
+
+        # 確認它們被標記為 info 類型（不按月份）
+        check(stocks_info_def.get("type") == "info", f"P1: international-stocks-info.json 類型為 info (實際: {stocks_info_def.get('type')})")
+        check(etfs_info_def.get("type") == "info", f"P1: international-etfs-info.json 類型為 info (實際: {etfs_info_def.get('type')})")
+
+        # 確認它們沒有 key_fields（固定資料，不按月份）
+        check(stocks_info_def.get("key_fields") == [], f"P1: international-stocks-info.json key_fields 為空 (實際: {stocks_info_def.get('key_fields')})")
+        check(etfs_info_def.get("key_fields") == [], f"P1: international-etfs-info.json key_fields 為空 (實際: {etfs_info_def.get('key_fields')})")
 
         print("\n" + "=" * 60)
         print(f"自我驗證完成: {_counter['passed']} 通過, {_counter['failed']} 失敗")
