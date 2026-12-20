@@ -2014,7 +2014,7 @@ def run_indices():
                 "chg_20d": rec.get("chg_20d"),
                 "as_of": rec.get("as_of"),
                 "yf": item.get("yf"),
-                "desc": item.get("desc")
+                "desc": item.get("desc") or item.get("label") or item_id
             }
             LOG.info(f"  {item_id} ({item.get('label')}): {rec['close']} ({rec['chg_pct']}%, as_of={rec['as_of']})")
         else:
@@ -2028,7 +2028,7 @@ def run_indices():
                 "chg_20d": None,
                 "as_of": None,
                 "yf": item.get("yf"),
-                "desc": item.get("desc")
+                "desc": item.get("desc") or item.get("label") or item_id
             }
             LOG.warn(f"  {item_id} ({item.get('label')}): 未取得（留 null）")
     LOG.stats["fetched"] = len(indices) + len(etfs) + len(macro)
