@@ -29,31 +29,38 @@ from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# P1：統一使用 quant venv Python 執行 MKLAB 專屬子程序
-# Hermes execute_code 使用 Python 3.14.9 Hermes venv，缺少 pandas/yfinance/requests；
-# quant venv (Python 3.12.3) 已安裝所有 MKLAB 依賴，子程序呼叫必須指向 quant venv。
-QUANT_PY = "/root/venvs/quant/bin/python3"
+# P1：MKLAB 子程序 Python 解析（GitHub-first，不硬編碼 VPS 路徑）
+# 優先順序：
+#   1. MKLAB_PYTHON 環境變數（VPS 可設為 /root/venvs/quant/bin/python3）
+#   2. sys.executable（目前執行環境的 Python，GitHub Actions Runner 適用）
+# 不將 VPS 絕對路徑寫為所有環境共用的唯一執行路徑。
+MKLAB_PY = os.environ.get("MKLAB_PYTHON") or sys.executable
 
 
-def _ensure_quant_python() -> None:
-    """環境健康檢查：確認 quant venv Python 存在且可執行。
-    
-    缺少套件時明確報錯，不得自動 pip install（P1 限制 #4）。
+def _resolve_mklab_python() -> str:
+    """回傳 MKLAB 子程序應使用的 Python 可執行檔路徑。
+
+    優先使用 MKLAB_PYTHON 環境變數，否則回退到目前執行環境的
+    sys.executable。不檢查、不依賴 VPS 特定路徑。
     """
-    if not os.path.exists(QUANT_PY):
-        raise RuntimeError(
-            f"quant venv Python 不存在：{QUANT_PY}\n"
-            f"請確認 /root/venvs/quant/ 未被刪除或重建。"
-        )
-    # 快速 probe：確認 quant venv 能 import 必要套件
+    return MKLAB_PY
+
+
+def _ensure_mklab_python() -> None:
+    """環境健康檢查：確認目前選定的 MKLAB Python 可執行並載入必要套件。
+
+    檢查對象為 _resolve_mklab_python() 回傳的路徑，而非無條件檢查 VPS 路徑。
+    缺少套件時明確報錯，不得自動 pip install。
+    """
+    py = _resolve_mklab_python()
     import subprocess
     probe = subprocess.run(
-        [QUANT_PY, "-c", "import pandas, requests, yfinance; print('quant venv OK')"],
+        [py, "-c", "import pandas, requests, yfinance; print('mklab python OK')"],
         capture_output=True, text=True, timeout=15,
     )
     if probe.returncode != 0:
         raise RuntimeError(
-            f"quant venv Python 缺少必要套件：{QUANT_PY}\n"
+            f"MKLAB Python 缺少必要套件：{py}\n"
             f"stderr: {probe.stderr.strip()}\n"
             f"請手動安裝依賴，不得自動 pip install。"
         )
@@ -520,7 +527,7 @@ def cmd_holdings_run(args):
             print(f"[holdings] {name}: dry-run 待執行（{script}）")
             ran.append(name)
             continue
-        command = [QUANT_PY, os.path.join(ROOT, script)]
+        command = [MKLAB_PY, os.path.join(ROOT, script)]
         failed_symbols = None
         result_schema_version = None
         if name == "active":
@@ -667,8 +674,8 @@ def main(argv=None):
     sub.add_parser("holdings-finalize", help="QA 通過後提交 ETF holdings 本期最終狀態")
     sub.add_parser("outcome-summary", help="輸出交易日完整性 Job Summary（markdown）")
     args = ap.parse_args(argv)
-    # P1：執行前先確認 quant venv 環境健康，缺少套件時明確報錯，不自動 pip install
-    _ensure_quant_python()
+    # P1：執行前先確認 MKLAB Python 環境健康，缺少套件時明確報錯，不自動 pip install
+    _ensure_mklab_python()
     try:
         if args.cmd == "check":
             return cmd_check(args)
