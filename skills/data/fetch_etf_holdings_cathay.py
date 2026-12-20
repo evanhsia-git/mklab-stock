@@ -144,6 +144,19 @@ def valid_asof(value):
         return False
 
 
+def unsupported_reason(symbol, entry):
+    """只探測一般股票型 ETF；特殊型保留既有來源與資料，不進入 MoneyDJ 通用解析。"""
+    code = str(symbol).upper()
+    name = str(entry.get("name") or "")
+    if code.endswith("B"):
+        return "債券 ETF（代碼尾碼 B）"
+    if code.endswith(("L", "R")):
+        return "槓桿／反向 ETF（代碼尾碼 L/R）"
+    if any(token in name for token in ("債", "期貨", "槓桿", "反向", "正2", "正二", "正一", "反1", "反一", "2倍", "反向")):
+        return "債券／期貨／槓桿／反向特殊型 ETF"
+    return None
+
+
 def main():
     dry = "--dry-run" in sys.argv
     probe = "--probe" in sys.argv
@@ -161,12 +174,19 @@ def main():
     with open(HOLDINGS_PATH, encoding="utf-8") as handle:
         doc = json.load(handle)
     holdings = doc.get("holdings") or {}
-    targets = sorted(
-        sym for sym, entry in holdings.items()
+    cathay_entries = {
+        sym: entry for sym, entry in holdings.items()
         if isinstance(entry, dict) and str(entry.get("issuer", "")).startswith("國泰")
         and (only is None or sym in only)
-    )
-    print(f"[cathay-moneydj] 國泰 ETF 目標 {len(targets)} 檔：{targets}")
+    }
+    excluded = {
+        sym: unsupported_reason(sym, entry)
+        for sym, entry in cathay_entries.items()
+        if unsupported_reason(sym, entry)
+    }
+    targets = sorted(set(cathay_entries) - set(excluded))
+    print(f"[cathay-moneydj] 國泰一般股票型 ETF 目標 {len(targets)} 檔：{targets}")
+    print(f"[cathay-moneydj] 排除特殊型 {len(excluded)} 檔（保留既有資料）：{excluded}")
     if not targets:
         print("[cathay-moneydj] 找不到符合條件的國泰 ETF，拒絕回報成功", file=sys.stderr)
         return 1
