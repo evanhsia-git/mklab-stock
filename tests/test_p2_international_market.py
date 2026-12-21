@@ -42,6 +42,13 @@ class TestP2InternationalMarket(unittest.TestCase):
         data = load_json(INTL_INDICES_FILE)
         indices = data["indices"]
         self.assertEqual(len(indices), 14, f"預期 14 個指數，實際 {len(indices)} 個")
+        # 標的清單完整不代表行情全部有效；缺漏行情必須反映為 partial。
+        self.assertEqual(data["meta"]["status"], "partial")
+        self.assertEqual(data["meta"]["success_count"], 11)
+        self.assertEqual(data["meta"]["expected_count"], 14)
+        self.assertEqual(data["meta"]["failed_indicators"], ["^HSTECH", "^HSCEI", "^TPX"])
+        self.assertEqual(sum(idx.get("data_quality") == "valid" for idx in indices), 11)
+        self.assertEqual(sum(idx.get("data_quality") == "missing" for idx in indices), 3)
         # 驗證市場分佈
         markets = {}
         for idx in indices:
@@ -58,6 +65,13 @@ class TestP2InternationalMarket(unittest.TestCase):
         data = load_json(INTL_ETFS_FILE)
         etfs = data["etfs"]
         self.assertEqual(len(etfs), 8, f"預期 8 檔 ETF，實際 {len(etfs)} 檔")
+        # 標的清單完整不代表行情全部有效；缺漏行情必須反映為 partial。
+        self.assertEqual(data["meta"]["status"], "partial")
+        self.assertEqual(data["meta"]["success_count"], 7)
+        self.assertEqual(data["meta"]["expected_count"], 8)
+        self.assertEqual(data["meta"]["failed_indicators"], ["XDAX.DE"])
+        self.assertEqual(sum(etf.get("data_quality") == "valid" for etf in etfs), 7)
+        self.assertEqual(sum(etf.get("data_quality") == "missing" for etf in etfs), 1)
         markets = {}
         for etf in etfs:
             m = etf["market"]
@@ -139,14 +153,25 @@ class TestP2InternationalMarket(unittest.TestCase):
                     month="2026-12",
                     as_of="2026-12-18",
                     extra_meta={
-                        "success_count": 14,
+                        "status": "partial",
+                        "success_count": 11,
                         "expected_count": 14,
-                        "failed_indicators": [],
-                        "overall_status": "complete",
+                        "failed_indicators": ["^HSTECH", "^HSCEI", "^TPX"],
                     },
                 )
+                # Writer 的 complete 表示本次寫入及 Schema 驗證成功；
+                # 檔案 meta.status 才表示行情資料完整性。
                 self.assertEqual(result["status"], "complete")
                 self.assertEqual(result["record_count"], 14)
+                with open(result["file"], encoding="utf-8") as fh:
+                    written = json.load(fh)
+                self.assertEqual(written["meta"]["status"], "partial")
+                self.assertEqual(written["meta"]["success_count"], 11)
+                self.assertEqual(written["meta"]["expected_count"], 14)
+                self.assertEqual(
+                    written["meta"]["failed_indicators"],
+                    ["^HSTECH", "^HSCEI", "^TPX"],
+                )
             finally:
                 vw.OUT = original_out
         finally:
