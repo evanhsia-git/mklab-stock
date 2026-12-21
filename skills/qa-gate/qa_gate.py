@@ -994,16 +994,69 @@ def _sec_p1p2_monthly_files():
         # 3.8 Macro 新月份檔 QA：驗證 global-market-macro-YYYY-MM.json 存在與結構
         macro_path = os.path.join(ROOT, "data", "global-market", f"global-market-macro-{month}.json")
         if not os.path.isfile(macro_path):
-            c.warn(f"Macro 月份檔缺失：{macro_path}（Macro 仍依賴舊 indices.json.macro）")
+            c.error(f"Macro 月份檔缺失：{macro_path}（Macro 遷移階段必須存在新月份檔）")
         else:
             macro_doc = _load_json_file(macro_path) or {}
-            if not isinstance(macro_doc, dict) or not isinstance(macro_doc.get("macro"), dict):
-                c.warn(f"Macro 月份檔結構不符：{macro_path}（缺少 macro 物件）")
+            # 根節點必須為 dict
+            if not isinstance(macro_doc, dict):
+                c.error(f"Macro 月份檔根節點非 dict：{macro_path}")
+            # meta 必須為 dict
+            elif not isinstance(macro_doc.get("meta"), dict):
+                c.error(f"Macro 月份檔 meta 非 dict：{macro_path}")
+            # data_domain 必須正確
             elif macro_doc.get("meta", {}).get("data_domain") != "global-market":
-                c.warn(f"Macro 月份檔 data_domain 無效：{macro_doc.get('meta', {}).get('data_domain')}，預期 global-market")
+                c.error(f"Macro 月份檔 data_domain 無效：{macro_doc.get('meta', {}).get('data_domain')}，預期 global-market")
+            # data_category 必須為 macro
+            elif macro_doc.get("meta", {}).get("data_category") != "macro":
+                c.error(f"Macro 月份檔 data_category 無效：{macro_doc.get('meta', {}).get('data_category')}，預期 macro")
+            # macro 必須為 dict 且非空
+            elif not isinstance(macro_doc.get("macro"), dict):
+                c.error(f"Macro 月份檔 macro 非 dict：{macro_path}")
+            elif len(macro_doc.get("macro", {})) < 1:
+                c.error(f"Macro 月份檔 macro 為空（缺少有效指標定義）：{macro_path}")
             else:
                 macro_count = len(macro_doc.get("macro", {}))
                 c.ok(f"Macro 月份檔正常：{macro_path}，{macro_count} 個宏觀指標")
+
+        # 3.9 TW ETF 新月份檔 QA
+        tw_etf_path = os.path.join(ROOT, "data", "tw-etf", f"tw-etf-market-{month}.json")
+        if not os.path.isfile(tw_etf_path):
+            c.warn(f"TW ETF 月份檔缺失：{tw_etf_path}（TW ETF 仍依賴舊 indices.json.etfs）")
+        else:
+            tw_etf_doc = _load_json_file(tw_etf_path) or {}
+            if not isinstance(tw_etf_doc, dict):
+                c.warn(f"TW ETF 月份檔根節點非 dict：{tw_etf_path}")
+            elif not isinstance(tw_etf_doc.get("meta"), dict):
+                c.warn(f"TW ETF 月份檔 meta 非 dict：{tw_etf_path}")
+            elif tw_etf_doc.get("meta", {}).get("data_domain") != "tw-etf":
+                c.warn(f"TW ETF 月份檔 data_domain 無效：{tw_etf_doc.get('meta', {}).get('data_domain')}，預期 tw-etf")
+            elif tw_etf_doc.get("meta", {}).get("data_category") != "market":
+                c.warn(f"TW ETF 月份檔 data_category 無效：{tw_etf_doc.get('meta', {}).get('data_category')}，預期 market")
+            elif not isinstance(tw_etf_doc.get("market_data"), list):
+                c.warn(f"TW ETF 月份檔 market_data 非 list：{tw_etf_path}")
+            else:
+                tw_count = len(tw_etf_doc.get("market_data", []))
+                c.ok(f"TW ETF 月份檔正常：{tw_etf_path}，{tw_count} 檔 ETF")
+
+        # 3.10 US ETF 新月份檔 QA
+        us_etf_path = os.path.join(ROOT, "data", "us-etf", f"us-etf-market-{month}.json")
+        if not os.path.isfile(us_etf_path):
+            c.warn(f"US ETF 月份檔缺失：{us_etf_path}（US ETF 仍依賴舊 indices.json.etfs）")
+        else:
+            us_etf_doc = _load_json_file(us_etf_path) or {}
+            if not isinstance(us_etf_doc, dict):
+                c.warn(f"US ETF 月份檔根節點非 dict：{us_etf_path}")
+            elif not isinstance(us_etf_doc.get("meta"), dict):
+                c.warn(f"US ETF 月份檔 meta 非 dict：{us_etf_path}")
+            elif us_etf_doc.get("meta", {}).get("data_domain") != "us-etf":
+                c.warn(f"US ETF 月份檔 data_domain 無效：{us_etf_doc.get('meta', {}).get('data_domain')}，預期 us-etf")
+            elif us_etf_doc.get("meta", {}).get("data_category") != "market":
+                c.warn(f"US ETF 月份檔 data_category 無效：{us_etf_doc.get('meta', {}).get('data_category')}，預期 market")
+            elif not isinstance(us_etf_doc.get("market_data"), list):
+                c.warn(f"US ETF 月份檔 market_data 非 list：{us_etf_path}")
+            else:
+                us_count = len(us_etf_doc.get("market_data", []))
+                c.ok(f"US ETF 月份檔正常：{us_etf_path}，{us_count} 檔 ETF")
     except Exception as e:
         c.error(f"P1/P2 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
     add(c)

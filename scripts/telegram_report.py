@@ -99,6 +99,47 @@ def _validate_etfs_structure(doc) -> bool:
     return True
 
 
+def _validate_macro_structure(doc) -> bool:
+    """驗證 Macro 月份檔結構：根節點為 dict，macro 為 dict，且非空。"""
+    if not isinstance(doc, dict):
+        return False
+    macro = doc.get("macro")
+    if not isinstance(macro, dict):
+        return False
+    if len(macro) < 1:
+        return False
+    return True
+
+
+def _load_latest_macro() -> dict:
+    """優先讀取新 Macro 月份檔，失敗則 fallback 到舊 data/indices.json.macro。
+
+    回傳：{"macro": {...}, "_source": "new-monthly" | "fallback" | "missing"}
+    """
+    month = _current_month()
+    macro_file = f"data/global-market/global-market-macro-{month}.json"
+
+    # 優先讀取新 Macro 月份檔
+    try:
+        data = _fetch_json_or_none(macro_file)
+        if data is not None and _validate_macro_structure(data):
+            return {"macro": data.get("macro", {}), "_source": "new-monthly"}
+    except Exception:
+        pass
+
+    # Fallback 到舊 indices.json.macro
+    try:
+        old = _fetch_json_or_none("data/indices.json") or {}
+        macro = old.get("macro", {})
+        if isinstance(macro, dict) and len(macro) > 0:
+            return {"macro": macro, "_source": "fallback"}
+    except Exception:
+        pass
+
+    # 兩者都失敗，回傳空
+    return {"macro": {}, "_source": "missing"}
+
+
 def _load_latest_indices() -> dict:
     """優先讀取新獨立月份檔（global-market / international-market），
     任一失敗則 fallback 到舊 data/indices.json。
@@ -149,12 +190,26 @@ def _load_latest_indices() -> dict:
         # International Market ETF 優先；舊 etfs 僅補充不重疊項目（統一 code || yf）
         intl_etf_codes = {_canonical_key(e) for e in intl_etfs if _canonical_key(e)}
         other_etfs = [e for e in (old.get("etfs") or []) if _canonical_key(e) not in intl_etf_codes]
-        etfs = intl_etfs + other_etfs
+
+        # P4: TW ETF / US ETF 從新月份檔讀取（獨立，不影響核心邏輯）
+        tw_etf_data = _fetch_json_or_none(f"data/tw-etf/tw-etf-market-{month}.json")
+        us_etf_data = _fetch_json_or_none(f"data/us-etf/us-etf-market-{month}.json")
+
+        tw_etfs = tw_etf_data.get("market_data", []) or [] if isinstance(tw_etf_data, dict) else []
+        us_etfs = us_etf_data.get("market_data", []) or [] if isinstance(us_etf_data, dict) else []
+
+        tw_etf_codes = {_canonical_key(e) for e in tw_etfs if _canonical_key(e)}
+        us_etf_codes = {_canonical_key(e) for e in us_etfs if _canonical_key(e)}
+
+        # 從 other_etfs 中移除已在 TW/US ETF 新檔中的項目
+        other_etfs = [e for e in other_etfs if _canonical_key(e) not in tw_etf_codes and _canonical_key(e) not in us_etf_codes]
+
+        etfs = intl_etfs + tw_etfs + us_etfs + other_etfs
 
         return {
             "meta": {
                 **gm.get("meta", {}),
-                "source": "新月份檔優先（global-market / international-market）+ indices.json fallback",
+                "source": "新月份檔優先（global-market / international-market / tw-etf / us-etf）+ indices.json fallback",
                 "month": month,
             },
             "indices": indices,
