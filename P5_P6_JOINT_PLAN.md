@@ -50,16 +50,16 @@
 | 市場 | 對應 PR | 資料目錄 | Reader | Writer | 驗收證據 | 完成狀態 |
 |------|---------|----------|--------|--------|----------|----------|
 | Global Market | PR #221 (已合併) | `data/global-market/` | telegram_report.py, database_audit.py, build_digest.py | v2_2_shared_writer.py, fetch_data.py (indices) | CI #1448 success, QA Gate ALLOW DEPLOY | ✅ 已完成 |
-| International Market | P3 (待確認 PR) | `data/international-market/` | telegram_report.py, database_audit.py, build_digest.py | v2_2_shared_writer.py, fetch_data.py (indices) | 月份檔存在 (international-etfs-2026-12.json, 8 檔, partial, as_of=2026-12-18, XDAX.DE 缺漏) | ⚠️ 部分完成 (證據不足，待確認) |
+| International Market | P3 (待確認 PR) | `data/international-market/` | telegram_report.py, database_audit.py, build_digest.py | v2_2_shared_writer.py, fetch_data.py (indices) | 架構遷移：月份檔結構已建立 (international-etfs-2026-12.json, international-indices-2026-12.json)；資料完整：8 檔 ETF (partial, 7/8 有效, XDAX.DE 缺漏, as_of=2026-12-18)。架構遷移與資料完整性需分開評估：個別標的缺漏不否定架構遷移，月份檔存在不等於全部完成。 | ⚠️ 架構遷移部分完成，資料完整性待確認 |
 | US ETF | PR #221 (已合併, P4-B) | `data/us-etf/` | telegram_report.py, database_audit.py, build_digest.py | v2_2_shared_writer.py, fetch_data.py (indices) | CI #1448 success, us-etf-market-2026-12.json (7 檔) | ✅ 月份檔產生已驗證 |
 | US Stock | 無 (尚未建立 PR) | `data/us-stock/` (僅 us-stock-info.json) | 待確認 | 待確認 | 無月份檔，無 QA 證據 | ❌ 未開始 (證據不足，待確認) |
-| TW ETF | PR #221 (已合併, P4-A) | `data/tw-etf/` | telegram_report.py, database_audit.py, build_digest.js | v2_2_shared_writer.py | CI #1448 success, tw-etf-market-2026-12.json (4 檔) | ✅ 月份檔產生已驗證 (完整 ETF 遷移待 P5 驗收) |
+| TW ETF | PR #221 (已合併, P4-A) | `data/tw-etf/` | telegram_report.py, database_audit.py, build_digest.py | v2_2_shared_writer.py | CI #1448 success, tw-etf-market-2026-12.json (4 檔) | ✅ 月份檔產生已驗證 (完整 ETF 遷移待 P5 驗收) |
 | TW Stock | 無 (尚未建立 PR) | `data/tw-stock/` (僅 tw-stock-info.json) | 待確認 | 待確認 | 無月份檔，無 QA 證據 | ❌ 未開始 (證據不足，待確認) |
 
 > ⚠️ **重要**：US Stock 與 TW Stock 僅有 info.json 預留結構，尚無月份檔、無 QA Gate 證據、無 CI 執行紀錄。不得因為 Global Market、International Market、US ETF、TW ETF 已有月份檔，就推定 US Stock 或 TW Stock 已完成。兩者均標記為「未開始，證據不足，待確認」。
 
 
-### 1.3 既有資料夾及檔案結構 (與 P5/P6 相關)
+### 1.7 既有資料夾及檔案結構 (與 P5/P6 相關)
 
 | 目錄/檔案 | 用途 | P5/P6 相關性 |
 |-----------|------|-------------|
@@ -73,7 +73,7 @@
 | `data/etf-fees.csv` | ETF 費用 | P5 相關 |
 | `data/tw-etf-fees.json` | TW ETF 費用詳情 | P5 相關 |
 | `data/tw-etf-meta.json` | TW ETF 元資料 | P5 相關 |
-| `data/tw-etf-data-status.json` | TW ETF 狀態 | P5 相關 |
+| `data/tw-etf-data-status.json` | TW ETF 來源及更新狀態追蹤 | P5 相關，需統一路徑說明 |
 | `data/etf-holdings-history/` | ETF 持股歷史 | P5 相關 |
 | `data/etf-nav-history/` | ETF 淨值歷史 | P5 相關 |
 | `data/prices/` | 股票價格 | P6 相關 |
@@ -129,29 +129,29 @@
 
 ### 2.1 P5 TW ETF 檔案與資料清單
 
-| 項目 | 檔案 | 狀態 | 說明 | 遷移處置 |
-|------|------|------|------|----------|
-| ETF 基本資料 | `data/tw-etf/tw-etf-info.json` | pending, items=[] | 新架構預留，尚未接入實際來源 | 遷移至 tw-etf (已建立，需接入實際資料) |
-| ETF 月份檔 | `data/tw-etf/tw-etf-market-2026-12.json` | ✅ 已產生 (4 檔) | P4 已完成 | 遷移至 tw-etf (已在 tw-etf/ 目錄) |
-| ETF 分類 | `data/etf-classified.json` | 現有 (108KB) | ETF 分類資料 | 保留共用 (前端輔助分類仍讀取，tw-etf/ 可參考) |
-| ETF 類別 | `data/etf-categories.json` | 現有 (2KB) | ETF 類別定義 | 保留共用 (分類定義共用) |
-| ETF 收益 | `data/etf-yield.json` | 現有 (22KB) | ETF 收益率資料 | 保留共用 (收益資料共用) |
-| ETF 補充 | `data/etf-supplement.json` | 現有 (3KB) | ETF 補充資訊 | 保留共用 (補充資料共用) |
-| ETF 來源 URL | `data/etf-source-urls.json` | 現有 (12KB) | ETF 資料來源 URL | 保留共用 (來源 URL 共用) |
-| ETF 持股來源 | `data/index-holdings/` | 現有 | US ETF 指數替代持股也使用，跨市場共用 | 保留共用 (跨市場共用，不得移動) |
-| ETF 元資料 | `data/etf-meta.json` | 現有 (382KB) | 前端、後端仍讀取 | 保留共用 (前端、後端仍讀取，tw-etf/ 可參考) |
-| ETF 持股 | `data/etf-holdings.json` | 現有 (686KB) | 13 家主動式投信管線，QA、稽核仍讀取 | 保留共用 (QA、稽核仍讀取) |
-| ETF 淨值 | `data/etf-nav.json` | 現有 (50KB) | 前端、後端仍讀取 | 保留共用 (前端、後端仍讀取) |
-| ETF 費用 | `data/etf-fees.csv` | 現有 (60KB) | ETF 費用率 | 保留共用 (費用率資料共用) |
-| ETF 費用詳情 | `data/tw-etf-fees.json` | 現有 (485KB) | TW ETF 費用詳情 | 遷移至 tw-etf (TW ETF 專用費用資料) |
-| ETF 持股歷史 | `data/etf-holdings-history/` | 現有 | 歷史資料，不應刪除 | 保留共用 (歷史資料，保留舊路徑作為相容層) |
-| ETF 淨值歷史 | `data/etf-nav-history/` | 現有 | 歷史資料，不應刪除 | 保留共用 (歷史資料，保留舊路徑作為相容層) |
-| ETF 公司行動 | `data/corporate-actions.json` | 現有 (30KB) | ETF 公司事件 | 保留共用 (跨市場共用) |
-| 來源及更新狀態 | `data/tw-etf-data-status.json` | 現有 (292KB) | TW ETF 狀態追蹤 | 遷移至 tw-etf (已在 tw-etf/ 目錄外，需評估) |
-| Schema | `data/schema/tw-etf-b.schema.json` | 現有 | TW ETF B 方案 Schema | 保留共用 (Schema 定義共用) |
-| Schema | `data/schema/v2.2-domain-separation.schema.json` (tw-etf 區塊) | pending | 需要從 pending 切換為 active | 遷移至 tw-etf (Schema 狀態需切換為 active) |
+| 項目 | 檔案 | 狀態 | 說明 | 最終資料所有者 | 跨市場共用 | 相容層 | 重複寫入 | 未來需遷移 |
+|------|------|------|------|---------------|------------|--------|----------|------------|
+| ETF 基本資料 | `data/tw-etf/tw-etf-info.json` | pending, items=[] | 新架構預留，尚未接入實際來源 | TW ETF (tw-etf/) | 否 | 否 | 否 | 是 (已在 tw-etf/) |
+| ETF 月份檔 | `data/tw-etf/tw-etf-market-2026-12.json` | ✅ 已產生 (4 檔) | P4 已完成 | TW ETF (tw-etf/) | 否 | 否 | 否 | 是 (已在 tw-etf/) |
+| ETF 分類 | `data/etf-classified.json` | 現有 (108KB) | ETF 分類資料 | 共用 (前端/後端) | 是 | 否 | 否 | 待評估 |
+| ETF 類別 | `data/etf-categories.json` | 現有 (2KB) | ETF 類別定義 | 共用 (前端/後端) | 是 | 否 | 否 | 待評估 |
+| ETF 收益 | `data/etf-yield.json` | 現有 (22KB) | ETF 收益率資料 | 共用 (前端/後端) | 是 | 否 | 否 | 待評估 |
+| ETF 補充 | `data/etf-supplement.json` | 現有 (3KB) | ETF 補充資訊 | 共用 (前端/後端) | 是 | 否 | 否 | 待評估 |
+| ETF 來源 URL | `data/etf-source-urls.json` | 現有 (12KB) | ETF 資料來源 URL | 共用 (前端/後端) | 是 | 否 | 否 | 待評估 |
+| ETF 持股來源 | `data/index-holdings/` | 現有 | US ETF 指數替代持股也使用，跨市場共用 | 共用 (US ETF + TW ETF) | 是 | 否 | 否 | 否 (跨市場必需) |
+| ETF 元資料 | `data/etf-meta.json` | 現有 (382KB) | 前端、後端仍讀取 | 共用 (前端/後端) | 是 | 否 | 否 | 待評估 |
+| ETF 持股 | `data/etf-holdings.json` | 現有 (686KB) | 13 家主動式投信管線，QA、稽核仍讀取 | 共用 (QA/稽核) | 是 | 否 | 否 | 待評估 |
+| ETF 淨值 | `data/etf-nav.json` | 現有 (50KB) | 前端、後端仍讀取 | 共用 (前端/後端) | 是 | 否 | 否 | 待評估 |
+| ETF 費用 | `data/etf-fees.csv` | 現有 (60KB) | ETF 費用率 | 共用 (前端/後端) | 是 | 否 | 否 | 待評估 |
+| ETF 費用詳情 | `data/tw-etf-fees.json` | 現有 (485KB) | TW ETF 費用詳情 | TW ETF (tw-etf/) | 否 | 否 | 否 | 是 (建議遷移) |
+| ETF 持股歷史 | `data/etf-holdings-history/` | 現有 | 歷史資料，不應刪除 | 共用 (歷史) | 是 | 是 (相容層) | 否 | 否 (保留) |
+| ETF 淨值歷史 | `data/etf-nav-history/` | 現有 | 歷史資料，不應刪除 | 共用 (歷史) | 是 | 是 (相容層) | 否 | 否 (保留) |
+| ETF 公司行動 | `data/corporate-actions.json` | 現有 (30KB) | ETF 公司事件 | 共用 (跨市場) | 是 | 否 | 否 | 待評估 |
+| 來源及更新狀態 | `data/tw-etf-data-status.json` | 現有 (292KB) | TW ETF 狀態追蹤 | TW ETF (tw-etf/) | 否 | 否 | 否 | 是 (建議遷移) |
+| Schema | `data/schema/tw-etf-b.schema.json` | 現有 | TW ETF B 方案 Schema | 共用 (Schema) | 是 | 否 | 否 | 待評估 |
+| Schema | `data/schema/v2.2-domain-separation.schema.json` (tw-etf 區塊) | pending | 需要從 pending 切換為 active | 共用 (Schema) | 是 | 否 | 否 | 是 (需切換 active) |
 
-> ⚠️ **重要**：etf-holdings.json、etf-meta.json、etf-nav.json 目前仍被 QA Gate、前端、後端直接讀取，標記為「保留共用」，P5 不得擅自移動或刪除。tw-etf-fees.json、tw-etf-data-status.json 建議遷移至 tw-etf/，因為它們是 TW ETF 專用資料。etf-holdings-history/、etf-nav-history/ 為歷史資料，保留舊路徑作為相容層，不得刪除。
+> ⚠️ **重要**：etf-holdings.json、etf-meta.json、etf-nav.json 目前仍被 QA Gate、前端、後端直接讀取，標記為「保留共用」，P5 不得擅自移動或刪除。tw-etf-fees.json、tw-etf-data-status.json 是 TW ETF 專用資料，建議遷移至 tw-etf/。etf-holdings-history/、etf-nav-history/ 為歷史資料，保留舊路徑作為相容層，不得刪除。未來需遷移的項目必須在 P5 階段完成評估，不得永久留在共用區而沒有合理依據。
 
 ### 2.2 P6 TW Stock 檔案與資料清單
 
@@ -218,10 +218,10 @@
 
 | Schema | 路徑 | 狀態 | P5/P6 |
 |--------|------|------|-------|
-| v2.2 域分離 Schema | `data/schema/v2.2-domain-separation.schema.json` | tw-etf/tw-stock 皆 pending | P5/P6 需要切換為 active |
-| TW ETF B Schema | `data/schema/tw-etf-b.schema.json` | active | P5 相關 |
-| 基本面 Schema | `data/schema/fundamental.schema.json` | active | P6 相關 |
-| 估值 Schema | `data/schema/valuation.schema.json` | active | P6 相關 |
+| v2.2 域分離 Schema | `data/schema/v2.2-domain-separation.schema.json` | tw-etf/tw-stock 皆 pending，僅在實際驗證通過後切換為 active | P5/P6 需要以實際驗證能力為依據切換 |
+| TW ETF B Schema | `data/schema/tw-etf-b.schema.json` | active (已有驗證能力) | P5 相關 |
+| 基本面 Schema | `data/schema/fundamental.schema.json` | active (已有驗證能力) | P6 相關 |
+| 估值 Schema | `data/schema/valuation.schema.json` | active (已有驗證能力) | P6 相關 |
 
 ### 2.8 可能衝突及遷移風險清單
 
@@ -301,9 +301,21 @@
 
 ### 4.6 P5 ETF 完整性驗收 (新增)
 
-#### 4.6.1 完整 ETF 代號清單
+#### 4.6.1 ETF 母體確認 (待確認)
 
-根據 `data/stocks.json` 記錄，TW ETF 總計 **375 支** (stock 1092 / etf 375 / unverified 1)。
+根據 `data/stocks.json` 記錄，ETF 類別記錄計 **375 筆**。但這 375 筆**不得直接視為 375 支 TW ETF**，因為需先完成以下母體確認：
+
+| 確認項目 | 說明 | 狀態 |
+|----------|------|------|
+| 市場分類 | 確認每筆 ETF 記錄的 market 欄位為 TWSE 或 TPEx，未混入 US/International 市場 | 待確認 |
+| ETF 身分 | 確認每筆記錄確實為 ETF (非股票、債券、其他金融商品) | 待確認 |
+| 有效性 | 確認代號格式符合台灣 ETF 規範 (4-6 位數字＋可選字母尾碼) | 待確認 |
+| 重複資料 | 檢查是否有重複代號或重複記錄 | 待確認 |
+| 未驗證資料 | 檢查是否有 unverified 標記的記錄需排除 | 待確認 |
+
+**實際 TW ETF 驗收母體**：待上述確認完成後建立。若無法確認完整清單，標記待確認，**不得自行推定 375 筆皆為有效 TW ETF**。
+
+#### 4.6.2 目前已產生的 TW ETF 月份檔
 
 目前 `data/tw-etf/tw-etf-market-2026-12.json` 僅包含 **4 支 ETF**：
 
@@ -314,17 +326,31 @@
 | 3 | 0056.TW | 元大高股息 | 45.92 | ✅ 有效 |
 | 4 | 00891B.TW | 富邦公司債 | null | ⚠️ 來源缺漏 (close=null，未偽造) |
 
-#### 4.6.2 資料覆蓋率驗證
+#### 4.6.3 ETF 資料完整性驗收標準 (5 分類)
 
-| 指標 | 數值 | 說明 |
-|------|------|------|
-| TW ETF 總數 (stocks.json) | 375 支 | 來自 stocks.json ETF 記錄 |
+每檔 ETF 的資料必須分為以下五類：
+
+| 分類 | 定義 | 驗收要求 |
+|------|------|----------|
+| 1. 必要資料 | ETF 代號、名稱、市場、上市日期、發行商等基本識別資料 | 必須通過驗收，缺漏不得視為完整 |
+| 2. 適用資料 | 行情、NAV、持股、費用等可用資料 | 必須確認來源及更新狀態 |
+| 3. 不適用資料 | 該 ETF 不產生的資料類型 (如債券 ETF 無股息資料) | 可明確標記，不得因此判定失敗 |
+| 4. 來源暫時缺漏 | 資料來源暫時無法取得 (如 00891B.TW close=null) | 不得偽造，不得將 partial 標記為 complete |
+| 5. 待驗證資料 | 資料已取得但尚未完成 Schema/QA 驗證 | 必須完成驗證後才計入有效 |
+
+#### 4.6.4 資料覆蓋率分項統計 (禁止單一總百分比)
+
+| 統計項目 | 數值 | 說明 |
+|----------|------|------|
+| ETF 母體總數 | 待確認 | 需完成 4.6.1 母體確認後確定 |
 | 已產生月份檔 ETF 數 | 4 支 | tw-etf-market-2026-12.json |
-| 資料覆蓋率 | 約 1.07% | 4 / 375 |
-| 有效行情 ETF 數 | 3 支 | 00891B.TW close=null |
-| 行情覆蓋率 | 約 0.80% | 3 / 375 |
+| 必要資料完整 ETF 數 | 待確認 | 需逐檔驗證 |
+| 適用資料有效 ETF 數 | 3 支 | 00891B.TW close=null 不計入 |
+| 不適用資料標記 ETF 數 | 待確認 | 需逐檔標記 |
+| 來源暫時缺漏 ETF 數 | 1 支 | 00891B.TW |
+| 待驗證資料 ETF 數 | 待確認 | 需逐檔驗證 |
 
-> ⚠️ **重要**：4 檔月份資料只代表**產生機制已驗證**（Writer 能正確寫入、Schema 驗證通過、QA Gate 允許部署），**不代表完整 ETF 遷移完成**。P5 完整性驗收必須確認所有 375 支 TW ETF 的資料是否已完整遷移至 tw-etf/ 目錄，且資料覆蓋率達到預期標準。4 支 ETF 的月份檔僅為 P4 階段的機制驗證產物，不得視為 P5 遷移完成。
+> ⚠️ **重要**：4 檔月份資料只代表**產生機制已驗證**（Writer 能正確寫入、Schema 驗證通過、QA Gate 允許部署），**不代表完整 ETF 遷移完成**。P5 完整性驗收必須完成 4.6.1 母體確認，並依 4.6.3 五分類標準逐檔驗收，覆蓋率必須依 4.6.4 分項統計，不可只使用單一總百分比。4 支 ETF 的月份檔僅為 P4 階段的機制驗證產物，不得視為 P5 遷移完成。
 
 
 ## 5. P6：TW Stock 資料獨立化 (規劃)
