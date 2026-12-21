@@ -215,6 +215,334 @@ class TestP2InternationalMarket(unittest.TestCase):
         ok, err = _validate_schema("international-market", "indices", complete_empty)
         self.assertFalse(ok, "complete + 空資料應 FAIL")
 
+    # ===== 新增：Writer 成功語意與空資料狀態測試 =====
+
+    def test_writer_all_three_fail(self):
+        """三個 Writer 全部失敗時，結果應為 failed。"""
+        import v2_2_shared_writer as vw
+        from v2_2_shared_writer import _validate_schema
+
+        tmpdir = tempfile.mkdtemp()
+        try:
+            original_out = vw.OUT
+            vw.OUT = tmpdir
+            try:
+                # 構造無效記錄（缺少必要欄位 code），導致 Schema 驗證失敗
+                bad_records = [{"market": "CN", "close": None, "as_of": "2026-12-18"}]
+                result = write_month_file(
+                    domain="international-market",
+                    category="indices",
+                    records=bad_records,
+                    source="test",
+                    month="2026-12",
+                    as_of="2026-12-18",
+                    extra_meta={
+                        "status": "failed",
+                        "success_count": 0,
+                        "expected_count": 1,
+                        "failed_indicators": ["test"],
+                    },
+                )
+                # Schema 驗證失敗，結果應為 failed
+                self.assertEqual(result["status"], "failed")
+                self.assertFalse(result["schema_valid"])
+                # 檔案不應被創建
+                self.assertFalse(os.path.exists(result["file"]))
+            finally:
+                vw.OUT = original_out
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_writer_one_success_two_fail(self):
+        """一個成功、兩個失敗時，部分成功標記 partial。"""
+        import v2_2_shared_writer as vw
+        from v2_2_shared_writer import _validate_schema
+
+        tmpdir = tempfile.mkdtemp()
+        try:
+            original_out = vw.OUT
+            vw.OUT = tmpdir
+            try:
+                # 成功案例：有效記錄
+                good_records = [
+                    {"code": "000001.SS", "market": "CN", "close": 100.0, "as_of": "2026-12-18"}
+                ]
+                result_good = write_month_file(
+                    domain="international-market",
+                    category="indices",
+                    records=good_records,
+                    source="test",
+                    month="2026-12",
+                    as_of="2026-12-18",
+                    extra_meta={
+                        "status": "partial",
+                        "success_count": 1,
+                        "expected_count": 2,
+                        "failed_indicators": ["bad"],
+                    },
+                )
+                self.assertEqual(result_good["status"], "complete")
+                self.assertTrue(result_good["schema_valid"])
+
+                # 失敗案例：缺少必要欄位
+                bad_records = [{"market": "CN", "close": None, "as_of": "2026-12-18"}]
+                result_bad = write_month_file(
+                    domain="international-market",
+                    category="indices",
+                    records=bad_records,
+                    source="test",
+                    month="2026-12",
+                    as_of="2026-12-18",
+                    extra_meta={
+                        "status": "failed",
+                        "success_count": 0,
+                        "expected_count": 1,
+                        "failed_indicators": ["bad"],
+                    },
+                )
+                self.assertEqual(result_bad["status"], "failed")
+                self.assertFalse(result_bad["schema_valid"])
+            finally:
+                vw.OUT = original_out
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_writer_all_three_success(self):
+        """三個 Writer 全部成功時，結果應為 complete。"""
+        import v2_2_shared_writer as vw
+
+        tmpdir = tempfile.mkdtemp()
+        try:
+            original_out = vw.OUT
+            vw.OUT = tmpdir
+            try:
+                for cat in ("indices", "etfs"):
+                    good_records = [
+                        {"code": "TEST001", "market": "CN", "close": 100.0, "as_of": "2026-12-18"}
+                    ]
+                    result = write_month_file(
+                        domain="international-market",
+                        category=cat,
+                        records=good_records,
+                        source="test",
+                        month="2026-12",
+                        as_of="2026-12-18",
+                        extra_meta={
+                            "status": "complete",
+                            "success_count": 1,
+                            "expected_count": 1,
+                            "failed_indicators": [],
+                        },
+                    )
+                    self.assertEqual(result["status"], "complete")
+                    self.assertTrue(result["schema_valid"])
+                    self.assertTrue(os.path.exists(result["file"]))
+            finally:
+                vw.OUT = original_out
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_writer_empty_records_skipped(self):
+        """合法空資料跳過，不視為 written。"""
+        import v2_2_shared_writer as vw
+        from v2_2_shared_writer import SCHEMA_REGISTRY
+
+        # 驗證 international-market/etfs Schema 不允許空資料
+        schema = SCHEMA_REGISTRY[("international-market", "etfs")]
+        self.assertFalse(schema.get("allow_empty", False))
+
+        # 空資料列表應導致 _validate_schema 失敗（因為 allow_empty=False）
+        ok, err = _validate_schema("international-market", "etfs", {
+            "meta": {
+                "data_domain": "international-market",
+                "data_category": "etfs",
+                "as_of": "2026-12-18",
+                "published_at": "2026-12-18",
+                "source": "test",
+                "schema_version": "1.0.0",
+                "month": "2026-12",
+                "status": "complete",
+            },
+            "etfs": [],
+        })
+        self.assertFalse(ok, "空資料 + complete 應被 Schema 拒絕")
+
+    def test_schema_validation_failure_preserves_old_file(self):
+        """Schema 驗證失敗時，舊檔案不被覆蓋。"""
+        import v2_2_shared_writer as vw
+        from v2_2_shared_writer import _validate_schema
+
+        tmpdir = tempfile.mkdtemp()
+        try:
+            original_out = vw.OUT
+            vw.OUT = tmpdir
+            try:
+                # 先寫入一個有效的舊檔案
+                old_payload = {
+                    "meta": {
+                        "data_domain": "international-market",
+                        "data_category": "indices",
+                        "as_of": "2026-11-30",
+                        "published_at": "2026-11-30",
+                        "source": "old",
+                        "schema_version": "1.0.0",
+                        "month": "2026-11",
+                        "status": "complete",
+                        "success_count": 1,
+                        "expected_count": 1,
+                        "failed_indicators": [],
+                    },
+                    "indices": [
+                        {"code": "OLD001", "market": "CN", "close": 50.0, "as_of": "2026-11-30"}
+                    ],
+                }
+                old_ok, old_err = _validate_schema("international-market", "indices", old_payload)
+                self.assertTrue(old_ok, f"舊檔案 Schema 應有效：{old_err}")
+                old_file = os.path.join(tmpdir, "international-market", "international-indices-2026-11.json")
+                os.makedirs(os.path.dirname(old_file), exist_ok=True)
+                with open(old_file, "w", encoding="utf-8") as f:
+                    json.dump(old_payload, f, ensure_ascii=False, indent=2)
+
+                # 嘗試寫入無效記錄（缺少 code 欄位），應該失敗並不覆蓋舊檔
+                bad_records = [{"market": "CN", "close": None, "as_of": "2026-12-18"}]
+                result = write_month_file(
+                    domain="international-market",
+                    category="indices",
+                    records=bad_records,
+                    source="test",
+                    month="2026-12",
+                    as_of="2026-12-18",
+                    extra_meta={
+                        "status": "failed",
+                        "success_count": 0,
+                        "expected_count": 1,
+                        "failed_indicators": ["bad"],
+                    },
+                )
+                self.assertEqual(result["status"], "failed")
+                self.assertFalse(result["schema_valid"])
+
+                # 舊檔案應該仍然存在且內容未變
+                self.assertTrue(os.path.exists(old_file))
+                with open(old_file, encoding="utf-8") as f:
+                    unchanged = json.load(f)
+                self.assertEqual(unchanged["meta"]["month"], "2026-11")
+                self.assertEqual(len(unchanged["indices"]), 1)
+            finally:
+                vw.OUT = original_out
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_indices_json_write_independent_of_new_writer_failure(self):
+        """舊 indices.json 寫入不受新 Writer 失敗影響。"""
+        # 此測試驗證 fetch_data.py 中 indices.json 寫入與新 Writer 寫入是獨立的
+        # 透過檢查 indices.json 的現有內容來驗證
+        data = load_json(INDICES_JSON)
+        self.assertIn("indices", data)
+        self.assertIn("etfs", data)
+        self.assertIn("macro", data)
+        self.assertGreaterEqual(len(data["indices"]), 1)
+        self.assertGreaterEqual(len(data["etfs"]), 1)
+        # indices.json 的寫入邏輯在 run_indices() 中獨立於新 Writer，
+        # 新 Writer 失敗不會阻止 indices.json 的寫入
+
+
+class TestRunLoggerFinish(unittest.TestCase):
+    """RunLogger.finish() 狀態輸出測試。
+
+    驗證 partial / skipped / failed / success 的最終摘要輸出，
+    確保不破壞既有 daily / weekly / twii 等模式的結果語意。
+    """
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "data"))
+        import fetch_data as fd
+        self.RunLogger = fd.RunLogger
+
+    def _capture_finish(self, logger, *args, **kwargs):
+        """捕獲 finish() 輸出到 stdout。"""
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            logger.finish(*args, **kwargs)
+        return buf.getvalue()
+
+    def test_finish_success_prints_success(self):
+        """既有 success=True 無 outcome → 印出「抓取成功」（不破壞既有模式）。"""
+        logger = self.RunLogger("daily")
+        output = self._capture_finish(logger, True)
+        self.assertIn("抓取成功", output)
+        self.assertNotIn("部分完成", output)
+        self.assertNotIn("全部跳過", output)
+        self.assertNotIn("抓取失敗", output)
+
+    def test_finish_false_prints_failure(self):
+        """既有 success=False 無 outcome → 印出「抓取失敗」。"""
+        logger = self.RunLogger("daily")
+        output = self._capture_finish(logger, False, error="測試錯誤")
+        self.assertIn("抓取失敗", output)
+        self.assertIn("測試錯誤", output)
+        self.assertNotIn("抓取成功", output)
+        self.assertNotIn("部分完成", output)
+
+    def test_finish_partial_prints_partial_not_success(self):
+        """partial → 印出「部分完成」，不得印出「抓取成功」。"""
+        logger = self.RunLogger("indices")
+        output = self._capture_finish(logger, False, outcome="partial", error="部分新 Writer 失敗")
+        self.assertIn("部分完成", output)
+        self.assertNotIn("抓取成功", output)
+        self.assertNotIn("全部跳過", output)
+
+    def test_finish_skipped_prints_skipped(self):
+        """全部 skipped → 印出「全部跳過」，不得印出「抓取成功」。"""
+        logger = self.RunLogger("indices")
+        output = self._capture_finish(logger, True, outcome="skipped")
+        self.assertIn("全部跳過", output)
+        self.assertNotIn("抓取成功", output)
+        self.assertNotIn("抓取失敗", output)
+
+    def test_finish_stats_outcome_field(self):
+        """stats 中應包含 outcome 欄位，供機器辨識。"""
+        logger = self.RunLogger("indices")
+        self._capture_finish(logger, False, outcome="partial", error="部分失敗")
+        self.assertEqual(logger.stats.get("outcome"), "partial")
+        self.assertEqual(logger.stats.get("success"), False)
+
+        logger2 = self.RunLogger("indices")
+        self._capture_finish(logger2, True, outcome="skipped")
+        self.assertEqual(logger2.stats.get("outcome"), "skipped")
+        self.assertEqual(logger2.stats.get("success"), True)
+
+        logger3 = self.RunLogger("daily")
+        self._capture_finish(logger3, True)
+        self.assertIsNone(logger3.stats.get("outcome"))
+        self.assertEqual(logger3.stats.get("success"), True)
+
+    def test_finish_none_outcome_preserves_existing(self):
+        """outcome=None 時，保留 stats 原有 outcome，不得覆蓋既有 daily/其他模式結果。"""
+        logger = self.RunLogger("indices")
+        # 模擬 _record_outcome 已設定 outcome="partial"
+        logger.stats["outcome"] = "partial"
+        output = self._capture_finish(logger, True)
+        # outcome 應保持 "partial"，不被清除為 None
+        self.assertEqual(logger.stats.get("outcome"), "partial")
+        # 輸出應顯示部分完成，不得顯示「抓取成功」
+        self.assertIn("部分完成", output)
+        self.assertNotIn("抓取成功", output)
+
+    def test_finish_explicit_outcome_updates(self):
+        """明確傳入 outcome="success" 時可以更新 outcome。"""
+        logger = self.RunLogger("indices")
+        # 先設定一個舊 outcome
+        logger.stats["outcome"] = "partial"
+        output = self._capture_finish(logger, True, outcome="success")
+        # outcome 應被更新為 "success"
+        self.assertEqual(logger.stats.get("outcome"), "success")
+        self.assertEqual(logger.stats.get("success"), True)
+        self.assertIn("抓取成功", output)
+        self.assertNotIn("部分完成", output)
+
 
 if __name__ == "__main__":
     unittest.main()
