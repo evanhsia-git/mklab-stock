@@ -1023,6 +1023,53 @@ async function t(name, fn) {
     assert.strictEqual(data.etfs.length, 12, 'etfs 總筆數應為 12（8 國際 + 4 舊非國際）');
   });
 
+
+  await t('indices()：指數去重使用一致的 code 優先識別碼（code/yf 不同仍正確去重）', async () => {
+    const gmBody = {
+      meta: { data_domain: 'global-market', data_category: 'indices' },
+      indices: [{ code: '^HSI', yf: '^HSI.GM', name: 'GM 舊紀錄', market: null }],
+      unavailable_indices: [],
+    };
+    const intlIdxBody = {
+      meta: { data_domain: 'international-market', data_category: 'indices' },
+      indices: [{ code: '^HSI', yf: '^HSI', name: '國際市場紀錄', market: 'HK' }],
+    };
+    const intlEtfBody = { meta: {}, etfs: [] };
+    const oldBody = { indices: [], etfs: [], macro: {} };
+    const handler = url => {
+      if (url.includes('global-market-indices')) return ok(gmBody);
+      if (url.includes('international-indices')) return ok(intlIdxBody);
+      if (url.includes('international-etfs')) return ok(intlEtfBody);
+      if (url.includes('indices.json')) return ok(oldBody);
+      return ok({});
+    };
+    const data = await makeEnv(handler).win.MKLAB.data.indices();
+    assert.strictEqual(data.indices.length, 1, '同一 code 不得因 yf 不同而重複');
+    assert.strictEqual(data.indices[0].name, '國際市場紀錄', '重複時應保留 International Market');
+    assert.strictEqual(data.indices[0].market, 'HK', '應保留 International Market 分類');
+  });
+
+  await t('indices()：新檔 JSON 可解析但必要陣列缺失時，必須 fallback 舊 indices.json', async () => {
+    const oldBody = {
+      meta: { legacy: true },
+      indices: [{ code: '^TWII', name: '舊資料' }],
+      etfs: [{ code: '0050.TW', name: '元大50' }],
+      macro: { vix: 19 },
+    };
+    const handler = url => {
+      if (url.includes('global-market-indices')) return ok({ meta: {} });
+      if (url.includes('international-indices')) return ok({ meta: {}, indices: [] });
+      if (url.includes('international-etfs')) return ok({ meta: {}, etfs: [] });
+      if (url.includes('indices.json')) return ok(oldBody);
+      return ok({});
+    };
+    const data = await makeEnv(handler).win.MKLAB.data.indices();
+    assert.strictEqual(data._source, undefined, '結構錯誤不可誤標成新資料成功');
+    assert.strictEqual(data.indices[0].code, '^TWII', '應回傳舊檔 indices');
+    assert.strictEqual(data.etfs[0].code, '0050.TW', '應回傳舊檔 ETFs');
+    assert.strictEqual(data.macro.vix, 19, '應回傳舊檔 macro');
+  });
+
   const fail = results.filter(r => r[0] === 'FAIL');
   results.forEach(r => console.log(r[0], r[1]));
   console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
