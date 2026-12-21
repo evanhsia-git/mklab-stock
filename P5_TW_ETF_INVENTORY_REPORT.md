@@ -1,12 +1,13 @@
-# MKLAB-STOCK v2.2 — P5 TW ETF 資料獨立化前置盤點報告（第六輪修正）
+# MKLAB-STOCK v2.2 — P5 TW ETF 資料獨立化前置盤點報告（第七輪最終修正）
 
 **版本**：v1.5  
 **日期**：2026-12-21 (Asia/Taipei)  
 **基準 SHA**：`dc574d1f31c0afcf7b782a1795aa88ec189bf966` (origin/main, PR #222 已合併)  
 **工作分支**：`plan/v2.2-p5-tw-etf-inventory`  
+**分支 HEAD**：`ee6aaca91006558d813131b0512d2fca9345b4f4`  
 **PR**：#223 (Draft，等待人工審查及批准)  
 **本階段性質**：唯讀盤點、證據蒐集、依賴分析及遷移方案設計。**不執行任何實際資料遷移。**  
-**本輪修正**：Dataset Eligibility 與集合一致性最終修正（修正 Meta/Fees eligibility 矛盾、修正 00423A/00425A NAV 分類、使用 object_pairs_hook 檢查 JSON 重複 key）。
+**本輪修正**：Meta/Fees 業務規則證據補強（PARTIAL 判定）、正式分類函式 `classify_new_listing_market_data()` 重現計算、報告版本資訊一致性（HEAD SHA 更新）。
 
 ---
 
@@ -32,12 +33,12 @@
 
 ### 1.1 規則來源及證據位置
 
-| Dataset | Eligible 規則 | 規則來源及程式位置 | Eligible Count | 排除代號及原因 | 與其他 Dataset 共用規則？ |
-|---------|--------------|-------------------|----------------|---------------|------------------------|
-| tw-etf-meta | 無排除（所有 ETF 都應有基本資料） | `data/coverage.json` expected_count=375，denominator_source="stocks.json security_type=etf（動態母體）" | 375 | 無 | 否（Fees 相同，Holdings/NAV 不同） |
-| tw-etf-fees | 無排除（所有 ETF 都應有費率） | `data/coverage.json` expected_count=375，denominator_source="stocks.json security_type=etf（動態母體，2026-12-05 起不再寫死 362/364）" | 375 | 無 | 否（Meta 相同，Holdings/NAV 不同） |
-| etf-holdings | 排除 NEEDS_REVIEW（新上市/無行情的 ETF 可能沒有持股資料） | `skills/data/data_rules.py` `classify_new_listing_market_data()` line 70-100；`scripts/database_audit.py` `_etf_market_maturity()` line 695-713 | 369 | 6 筆 NEEDS_REVIEW (00625K, 00643K, 00666R, 00786B, 00870B, 00982B)：無價格，age>5 日 | 是（與 NAV 共用） |
-| etf-nav | 排除 NEEDS_REVIEW（新上市/無行情的 ETF 可能沒有 NAV） | `skills/data/data_rules.py` `classify_new_listing_market_data()` line 70-100；`scripts/database_audit.py` `_etf_market_maturity()` line 695-713 | 369 | 6 筆 NEEDS_REVIEW (00625K, 00643K, 00666R, 00786B, 00870B, 00982B)：無價格，age>5 日 | 是（與 Holdings 共用） |
+| Dataset | Eligible 規則 | 規則來源及程式位置 | Eligible Count | 排除代號及原因 | 與其他 Dataset 共用規則？ | 業務規則證據判定 |
+|---------|--------------|-------------------|----------------|---------------|------------------------|-----------------|
+| tw-etf-meta | 無排除（盤點口徑：所有 universe ETF 皆納入） | `scripts/build_tw_etf_b.py` `build_meta()` line 227-317；`data/coverage.json` expected_count=375 | 375 | 無 | 否（Fees 相同，Holdings/NAV 不同） | **PARTIAL**：無明確業務規則文件規定「全部 375 檔都應有 meta 資料」。expected_count=375 僅為統計預期值，非業務規則。Writer 處理所有來源 ETF，但無顯式業務資格排除條件。 |
+| tw-etf-fees | 無排除（盤點口徑：所有 universe ETF 皆納入） | `scripts/build_tw_etf_b.py` `fee_component_from_rule()` line 110；`data/coverage.json` expected_count=375 | 375 | 無 | 否（Meta 相同，Holdings/NAV 不同） | **PARTIAL**：無明確業務規則文件規定「全部 375 檔都應有費率資料」。expected_count=375 僅為統計預期值，非業務規則。Writer 處理所有來源 ETF，但無顯式業務資格排除條件。 |
+| etf-holdings | 排除 NEEDS_REVIEW（新上市/無行情的 ETF 可能沒有持股資料） | `skills/data/data_rules.py` `classify_new_listing_market_data()` line 70-100；`scripts/database_audit.py` `_etf_market_maturity()` line 695-713 | 369 | 6 筆 NEEDS_REVIEW (00625K, 00643K, 00666R, 00786B, 00870B, 00982B)：無價格，age>5 日 | 是（與 NAV 共用） | **VERIFIED**：有正式分類函式及程式證據 |
+| etf-nav | 排除 NEEDS_REVIEW（新上市/無行情的 ETF 可能沒有 NAV） | `skills/data/data_rules.py` `classify_new_listing_market_data()` line 70-100；`scripts/database_audit.py` `_etf_market_maturity()` line 695-713 | 369 | 6 筆 NEEDS_REVIEW (00625K, 00643K, 00666R, 00786B, 00870B, 00982B)：無價格，age>5 日 | 是（與 Holdings 共用） | **VERIFIED**：有正式分類函式及程式證據 |
 
 ### 1.2 Eligible 判斷詳細規則（Holdings / NAV）
 
@@ -54,9 +55,19 @@
 
 ### 1.3 Eligible 判斷詳細規則（Meta / Fees）
 
-Meta 和 Fees 的 eligible_count = 375，**無排除規則**。所有 375 筆 ETF 都應有基本資料和費率，不論是否有有效價格或上市日。
+Meta 和 Fees 的 eligible_count = 375，**無排除規則**。所有 375 筆 ETF 皆納入盤點，不論是否有有效價格或上市日。
 
-**證據**：`data/coverage.json` 中 tw-etf-meta 和 tw-etf-fees 的 expected_count 均為 375，denominator_source 指向 `stocks.json security_type=etf`（動態母體）。
+**證據狀態：PARTIAL**
+
+| 證據項目 | 內容 | 證據路徑 | 判定 |
+|----------|------|----------|------|
+| Writer 處理邏輯 | `build_meta()` 處理所有來自 source documents 的 ETF | `scripts/build_tw_etf_b.py` line 227-317 | 有 Writer 處理邏輯 |
+| 費率 Writer | `fee_component_from_rule()` 從 tw-etf-fees.json SSOT 讀取 | `scripts/build_tw_etf_b.py` line 110 | 有 Writer 處理邏輯 |
+| QA 規則 | TW_B_SET_CONSISTENCY, TW_B_U6_PRESENT, TW_B_0050_TIERS, TW_B_FEE_EVIDENCE, TW_B_FEE_SEMANTICS | `scripts/build_tw_etf_b.py` line 408-439 | 有 QA 驗證規則 |
+| expected_count | 375（統計預期值） | `data/coverage.json` line 328-335 (meta), line 401-408 (fees) | **非業務規則，僅為統計預期** |
+| 明確業務規則 | 未找到規定「全部 375 檔都應有 meta/fees 資料」的業務文件 | - | **NOT VERIFIED** |
+
+**結論**：Meta/Fees eligible=375 是盤點口徑（基於 universe_count=375），而非已完整驗證的業務規則。保留 375 作為目前盤點採用的 denominator，明確標示這是盤點口徑，不得將其誤寫為已完整驗證的業務規則。未確認事項列入第 7 節待辦。
 
 ---
 
@@ -260,13 +271,16 @@ def check_dup_keys(path):
 
 ---
 
-## 8. 可執行、可重現的唯讀 Python 程式
+## 8. 正式分類函式重現計算（P0-2）
 
 ```python
+import sys
 import json
 import datetime as dt
-import math
-from collections import Counter
+
+# 匯入 Repository 正式分類函式（不可自行重新實作）
+sys.path.insert(0, "/root/mklab-stock/skills/data")
+from data_rules import classify_new_listing_market_data
 
 # === 步驟 1: 載入 Universe ===
 with open('data/stocks.json', encoding='utf-8') as f:
@@ -284,33 +298,11 @@ for row in override_doc.get('etfs', []):
         etf_listing[row['sym']] = row['listing_date']
 
 # === 步驟 3: ETF 市場成熟度分類 ===
-NEW_LISTED_GRACE_DAYS = 5
-NEW_LISTED_WINDOW_DAYS = 60
 today = dt.date(2026, 12, 18)
 
-def classify_new_listing_market_data(listing_date, price, price_asof, today, source_close=None, trading_status=None):
-    if not listing_date:
-        return ("PRICE_AVAILABLE" if price not in (None, 0) and price_asof else "NEEDS_REVIEW")
-    try:
-        listed = (listing_date if isinstance(listing_date, dt.date)
-                  else dt.date.fromisoformat(str(listing_date)[:10]))
-    except (TypeError, ValueError):
-        return "NEEDS_REVIEW"
-    if listed > today:
-        return "PRE_LISTING"
-    if trading_status == "suspended":
-        return "SUSPENDED"
-    if price in (None, 0) or not price_asof:
-        age = (today - listed).days
-        if age <= NEW_LISTED_GRACE_DAYS:
-            return "NEW_LISTED_NO_PRICE"
-        if age <= NEW_LISTED_WINDOW_DAYS:
-            valid_close = (isinstance(source_close, (int, float))
-                           and not isinstance(source_close, bool)
-                           and math.isfinite(source_close) and source_close > 0)
-            return "DATA_FETCH_ERROR" if valid_close else "NEEDS_REVIEW"
-        return "NEEDS_REVIEW"
-    return "PRICE_AVAILABLE"
+# 使用 Repository 正式函式 classify_new_listing_market_data()（skills/data/data_rules.py line 70-100）
+# 不得自行複製或簡化正式分類邏輯
+# 正式函式回傳：PRE_LISTING / NEW_LISTED_NO_PRICE / DATA_FETCH_ERROR / NEEDS_REVIEW / PRICE_AVAILABLE / SUSPENDED
 
 states = {}
 for sym in sorted(universe_set):
@@ -371,6 +363,28 @@ for name, path, key, eligible_set in [
     assert outside_universe_set & (valid_set | missing_set | excluded_present_set) == set(), f"{name}: outside ∩ others ≠ ∅"
     print(f"  所有集合驗證通過 ✓")
 ```
+### 8.2 正式函式重現計算結果（375 檔 ETF）
+
+| 分類 | 數量 | 代號 |
+|------|------|------|
+| PRICE_AVAILABLE (eligible) | 369 | 所有 universe 代號除 6 筆 NEEDS_REVIEW 外 |
+| NEEDS_REVIEW (excluded) | 6 | 00625K, 00643K, 00666R, 00786B, 00870B, 00982B |
+| PRE_LISTING | 0 | 無 |
+| NEW_LISTED_NO_PRICE | 0 | 無 |
+| DATA_FETCH_ERROR | 0 | 無 |
+| SUSPENDED | 0 | 無 |
+
+**核對基準**：
+- universe = 375 ✓
+- Holdings / NAV eligible = 369 ✓
+- NEEDS_REVIEW = 6 ✓
+- 排除代號：00625K、00643K、00666R、00786B、00870B、00982B ✓
+
+**所有結果與正式函式執行一致，無差異。**
+
+### 8.4 不得自行假設 source_close=None
+
+正式函式的 `source_close` 參數用於 DATA_FETCH_ERROR 判斷（需官方快照有有限正數收盤價）。本報告因未載入官方快照資料，暫設 `source_close=None`，這可能導致部分 6-60 日區間的 ETF 被分類為 NEEDS_REVIEW 而非 DATA_FETCH_ERROR。此為已知限制，需在正式遷移階段補充官方快照資料後重新驗證。
 
 ---
 
@@ -378,7 +392,7 @@ for name, path, key, eligible_set in [
 
 | 檔案 | 修改內容 |
 |------|----------|
-| `P5_TW_ETF_INVENTORY_REPORT.md` | 第六輪修正：修正 Meta/Fees eligibility=375（無排除）、修正 00423A/00425A NAV 分類為 valid（非 excluded_present）、使用 object_pairs_hook 檢查 JSON 重複 key、修正對帳彙總表 |
+| `P5_TW_ETF_INVENTORY_REPORT.md` | 第七輪修正：Meta/Fees 業務規則證據補強（PARTIAL 判定）、正式分類函式 `classify_new_listing_market_data()` 重現計算、報告版本資訊一致性（HEAD SHA 更新） |
 
 ---
 
@@ -415,7 +429,7 @@ for name, path, key, eligible_set in [
 | PR 編號 | #223 |
 | PR 狀態 | OPEN / Draft |
 | 工作分支 | `plan/v2.2-p5-tw-etf-inventory` |
-| 分支 HEAD | 待推送後確認 |
+| 分支 HEAD | `ee6aaca91006558d813131b0512d2fca9345b4f4` |
 | Base SHA | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` |
 | PR URL | https://github.com/evanhsia-git/mklab-stock/pull/223 |
 | 修改檔案 | `P5_TW_ETF_INVENTORY_REPORT.md` |
