@@ -89,8 +89,9 @@ class RunLogger:
     def warn(self, msg):  self.log("WARN", msg)
     def error(self, msg): self.log("ERROR", msg)
 
-    def finish(self, success, error=None):
+    def finish(self, success, outcome=None, error=None):
         self.stats["success"] = success
+        self.stats["outcome"] = outcome  # "success" | "partial" | "failed" | "skipped"
         self.stats["error"] = error
         self.stats["end"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
         self.stats["duration_sec"] = round((dt.datetime.now(dt.timezone(dt.timedelta(hours=8))) - self.start).total_seconds(), 1)
@@ -98,7 +99,11 @@ class RunLogger:
         # 總結報告
         print("", flush=True)
         print("=" * 56, flush=True)
-        if success:
+        if outcome == "partial":
+            print(f"  ⚠️ 部分完成 | 模式={self.mode}", flush=True)
+        elif outcome == "skipped":
+            print(f"  ⏭️ 全部跳過 | 模式={self.mode}", flush=True)
+        elif success:
             print(f"  ✅ 抓取成功 | 模式={self.mode}", flush=True)
         else:
             print(f"  ❌ 抓取失敗 | 模式={self.mode}", flush=True)
@@ -2266,7 +2271,11 @@ def run_indices():
     _new_writers_written = [w for w in _new_writers if w["ok"] and not w["skipped"] and w["status"] == "complete"]
 
     # 決定 indices 工作最終狀態（新 Writer 失敗不影響舊 indices.json 寫入，但須反映在 summary）
-    if _new_writers_failed and not _new_writers_written and not _new_writers_partial:
+    _all_skipped = len(_new_writers_skipped) == len(_new_writers) and len(_new_writers) > 0
+    if _all_skipped:
+        _indices_final_status = "skipped"
+        _final_error = None
+    elif _new_writers_failed and not _new_writers_written and not _new_writers_partial:
         _indices_final_status = "failed"
         _final_error = f"新 Writer 全部失敗：{', '.join(w['name'] for w in _new_writers_failed)}"
     elif _new_writers_failed or _new_writers_partial:
@@ -2279,8 +2288,8 @@ def run_indices():
         elif _partial_names:
             _final_error = f"部分新 Writer 寫入 partial：{', '.join(_partial_names)}"
     else:
-        # 全部成功或全部 skipped
-        _indices_final_status = "complete"
+        # 全部成功
+        _indices_final_status = "success"
         _final_error = None
 
     # 輸出摘要（不得出現「所有 Writer 寫入成功」卻同時有 failed 狀態）
@@ -2360,8 +2369,9 @@ def run_indices():
     LOG.stats["details"]["etf_count"] = len(etfs)
     LOG.info(f"完成 → data/indices.json (indices={len(indices)}, etfs={len(etfs)})")
     # 新 Writer 全部失敗時，indices 工作不得標記為成功
-    _finish_ok = _indices_final_status != "failed"
-    LOG.finish(_finish_ok, error=_final_error)
+    _finish_success = _indices_final_status not in ("failed", "partial")
+    _finish_outcome = _indices_final_status
+    LOG.finish(_finish_success, outcome=_finish_outcome, error=_final_error)
 
 
 # ===== TWII K 線 =====

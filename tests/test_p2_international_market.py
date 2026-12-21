@@ -447,5 +447,78 @@ class TestP2InternationalMarket(unittest.TestCase):
         # 新 Writer 失敗不會阻止 indices.json 的寫入
 
 
+class TestRunLoggerFinish(unittest.TestCase):
+    """RunLogger.finish() 狀態輸出測試。
+
+    驗證 partial / skipped / failed / success 的最終摘要輸出，
+    確保不破壞既有 daily / weekly / twii 等模式的結果語意。
+    """
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "data"))
+        import fetch_data as fd
+        self.RunLogger = fd.RunLogger
+
+    def _capture_finish(self, logger, *args, **kwargs):
+        """捕獲 finish() 輸出到 stdout。"""
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            logger.finish(*args, **kwargs)
+        return buf.getvalue()
+
+    def test_finish_success_prints_success(self):
+        """既有 success=True 無 outcome → 印出「抓取成功」（不破壞既有模式）。"""
+        logger = self.RunLogger("daily")
+        output = self._capture_finish(logger, True)
+        self.assertIn("抓取成功", output)
+        self.assertNotIn("部分完成", output)
+        self.assertNotIn("全部跳過", output)
+        self.assertNotIn("抓取失敗", output)
+
+    def test_finish_false_prints_failure(self):
+        """既有 success=False 無 outcome → 印出「抓取失敗」。"""
+        logger = self.RunLogger("daily")
+        output = self._capture_finish(logger, False, error="測試錯誤")
+        self.assertIn("抓取失敗", output)
+        self.assertIn("測試錯誤", output)
+        self.assertNotIn("抓取成功", output)
+        self.assertNotIn("部分完成", output)
+
+    def test_finish_partial_prints_partial_not_success(self):
+        """partial → 印出「部分完成」，不得印出「抓取成功」。"""
+        logger = self.RunLogger("indices")
+        output = self._capture_finish(logger, False, outcome="partial", error="部分新 Writer 失敗")
+        self.assertIn("部分完成", output)
+        self.assertNotIn("抓取成功", output)
+        self.assertNotIn("全部跳過", output)
+
+    def test_finish_skipped_prints_skipped(self):
+        """全部 skipped → 印出「全部跳過」，不得印出「抓取成功」。"""
+        logger = self.RunLogger("indices")
+        output = self._capture_finish(logger, True, outcome="skipped")
+        self.assertIn("全部跳過", output)
+        self.assertNotIn("抓取成功", output)
+        self.assertNotIn("抓取失敗", output)
+
+    def test_finish_stats_outcome_field(self):
+        """stats 中應包含 outcome 欄位，供機器辨識。"""
+        logger = self.RunLogger("indices")
+        self._capture_finish(logger, False, outcome="partial", error="部分失敗")
+        self.assertEqual(logger.stats.get("outcome"), "partial")
+        self.assertEqual(logger.stats.get("success"), False)
+
+        logger2 = self.RunLogger("indices")
+        self._capture_finish(logger2, True, outcome="skipped")
+        self.assertEqual(logger2.stats.get("outcome"), "skipped")
+        self.assertEqual(logger2.stats.get("success"), True)
+
+        logger3 = self.RunLogger("daily")
+        self._capture_finish(logger3, True)
+        self.assertIsNone(logger3.stats.get("outcome"))
+        self.assertEqual(logger3.stats.get("success"), True)
+
+
 if __name__ == "__main__":
     unittest.main()
