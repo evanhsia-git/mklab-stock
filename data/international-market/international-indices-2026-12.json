@@ -9,8 +9,15 @@
     "record_count": 14,
     "index_count": 14,
     "month": "2026-12",
-    "status": "complete",
-    "note": "國際指數月份檔（P2 Phase B）：CN(4) + HK(3) + JP(2) + KR(1) + EU(4) = 14 個指數。其中 ^HSTECH、^HSCEI、^TPX 無有效行情（close=null），as_of 採用參考日期 2026-12-18，data_quality 標記為 missing。與 international-stocks、international-etfs 完全隔離。"
+    "status": "partial",
+    "note": "國際指數月份檔（P2 Phase B）：CN(4) + HK(3) + JP(2) + KR(1) + EU(4) = 14 個指數。其中 ^HSTECH、^HSCEI、^TPX 無有效行情（close=null），as_of 採用參考日期 2026-12-18，data_quality 標記為 missing。與 international-stocks、international-etfs 完全隔離。 行情狀態為 partial：有效行情 11/14，缺漏 3 檔；所有標的仍保留於清單。",
+    "success_count": 11,
+    "expected_count": 14,
+    "failed_indicators": [
+      "^HSTECH",
+      "^HSCEI",
+      "^TPX"
+    ]
   },
   "indices": [
     {
@@ -36,7 +43,7 @@
       "desc": "滬深300指數",
       "close": 3990.7,
       "prev_close": 3990.7,
-      "chg_pct": 0.0,
+      "chg_pct": 0,
       "chg_20d": null,
       "as_of": "2026-12-18",
       "source": "yfinance",
@@ -66,7 +73,7 @@
       "desc": "創業板指數",
       "close": 2338.39,
       "prev_close": 2338.39,
-      "chg_pct": 0.0,
+      "chg_pct": 0,
       "chg_20d": null,
       "as_of": "2026-12-18",
       "source": "yfinance",
