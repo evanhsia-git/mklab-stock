@@ -74,20 +74,28 @@ def _canonical_key(item: dict) -> str | None:
 
 
 def _validate_indices_structure(doc) -> bool:
-    """驗證新月份檔結構：根節點為 dict，indices/etfs 為 list。"""
+    """驗證新月份檔結構：根節點為 dict，indices 為 list，且每個元素為 dict。"""
     if not isinstance(doc, dict):
         return False
-    if not isinstance(doc.get("indices"), list):
+    indices = doc.get("indices")
+    if not isinstance(indices, list):
         return False
+    for item in indices:
+        if not isinstance(item, dict):
+            return False
     return True
 
 
 def _validate_etfs_structure(doc) -> bool:
-    """驗證 ETF 月份檔結構：根節點為 dict，etfs 為 list。"""
+    """驗證 ETF 月份檔結構：根節點為 dict，etfs 為 list，且每個元素為 dict。"""
     if not isinstance(doc, dict):
         return False
-    if not isinstance(doc.get("etfs"), list):
+    etfs = doc.get("etfs")
+    if not isinstance(etfs, list):
         return False
+    for item in etfs:
+        if not isinstance(item, dict):
+            return False
     return True
 
 

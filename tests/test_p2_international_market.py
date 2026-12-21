@@ -591,6 +591,11 @@ from build_digest import (  # noqa: E402
 )
 import build_digest as bd_module  # 用於修改 DATA_DIR 路徑
 
+# ===== 測試月份設定（動態，與正式 _current_month() 保持同步）=====
+# 測試使用固定月份，並 patch 三個正式模組的 _current_month() 回傳此月份，
+# 確保測試 fixture 與正式 loader 使用同一月份，避免跨月失效。
+TEST_MONTH = "2026-12"
+
 
 # ===== P0-2：去重鍵測試（直接 import 正式 _canonical_key，不另寫簡化邏輯）=====
 class TestFormalCanonicalKey(unittest.TestCase):
@@ -683,11 +688,118 @@ class TestFormalStructureValidation(unittest.TestCase):
                 self.assertTrue(ve({"etfs": []}), f"{name}: 有效 etfs 應通過")
                 self.assertTrue(vi({"indices": [], "etfs": []}), f"{name}: 完整結構應通過")
 
+    # ===== P0-2：陣列元素驗證（每個元素必須為 dict）=====
+    def test_indices_empty_array(self):
+        """空 indices 陣列應視為有效。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertTrue(vi({"indices": []}), f"{name}: 空 indices 應通過")
+
+    def test_etfs_empty_array(self):
+        """空 etfs 陣列應視為有效。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertTrue(ve({"etfs": []}), f"{name}: 空 etfs 應通過")
+
+    def test_indices_all_valid_dicts(self):
+        """indices 全部為 dict 應通過。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertTrue(
+                    vi({"indices": [{"code": "000001.SS"}, {"code": "^HSI"}]}),
+                    f"{name}: 全部 dict indices 應通過",
+                )
+
+    def test_etfs_all_valid_dicts(self):
+        """etfs 全部為 dict 應通過。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertTrue(
+                    ve({"etfs": [{"code": "510300.SS"}, {"code": "2800.HK"}]}),
+                    f"{name}: 全部 dict etfs 應通過",
+                )
+
+    def test_indices_mixed_valid_invalid(self):
+        """indices 混合合法與非法元素應視為失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(
+                    vi({"indices": [{"code": "000001.SS"}, None]}),
+                    f"{name}: indices 含 null 元素應失敗",
+                )
+                self.assertFalse(
+                    vi({"indices": [{"code": "000001.SS"}, "invalid"]}),
+                    f"{name}: indices 含字串元素應失敗",
+                )
+                self.assertFalse(
+                    vi({"indices": [{"code": "000001.SS"}, 123]}),
+                    f"{name}: indices 含數字元素應失敗",
+                )
+
+    def test_etfs_mixed_valid_invalid(self):
+        """etfs 混合合法與非法元素應視為失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(
+                    ve({"etfs": [{"code": "510300.SS"}, None]}),
+                    f"{name}: etfs 含 null 元素應失敗",
+                )
+                self.assertFalse(
+                    ve({"etfs": [{"code": "510300.SS"}, "invalid"]}),
+                    f"{name}: etfs 含字串元素應失敗",
+                )
+                self.assertFalse(
+                    ve({"etfs": [{"code": "510300.SS"}, 123]}),
+                    f"{name}: etfs 含數字元素應失敗",
+                )
+
+    def test_indices_root_not_dict(self):
+        """indices 驗證：根節點非 dict 應失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(vi(None), f"{name}: indices 根節點 None 應失敗")
+                self.assertFalse(vi("string"), f"{name}: indices 根節點字串應失敗")
+                self.assertFalse(vi([1, 2, 3]), f"{name}: indices 根節點 list 應失敗")
+
+    def test_etfs_root_not_dict(self):
+        """etfs 驗證：根節點非 dict 應失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(ve(None), f"{name}: etfs 根節點 None 應失敗")
+                self.assertFalse(ve("string"), f"{name}: etfs 根節點字串應失敗")
+                self.assertFalse(ve([1, 2, 3]), f"{name}: etfs 根節點 list 應失敗")
+
+    def test_indices_missing_array_field(self):
+        """indices 欄位缺失時應失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(vi({"etfs": []}), f"{name}: 缺少 indices 欄位應失敗")
+                self.assertFalse(vi({}), f"{name}: 空 dict 應失敗")
+
+    def test_etfs_missing_array_field(self):
+        """etfs 欄位缺失時應失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(ve({"indices": []}), f"{name}: 缺少 etfs 欄位應失敗")
+                self.assertFalse(ve({}), f"{name}: 空 dict 應失敗")
+
 
 # ===== P0-1：Telegram 路徑測試（Mock _fetch_json_or_none，呼叫正式 _load_latest_indices）=====
 class TestTelegramPathIntegration(unittest.TestCase):
     """Mock _fetch_json_or_none，直接呼叫正式 telegram_report._load_latest_indices()，
     驗證實際傳入的路徑都包含 data/ 前綴。"""
+
+    @classmethod
+    def setUpClass(cls):
+        """Patch telegram_report._current_month() 回傳 TEST_MONTH，
+        確保測試與正式 loader 使用同一月份。"""
+        cls._tg_patch = patch.object(tg_module, "_current_month", return_value=TEST_MONTH)
+        cls._tg_patch.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        """停止 patch。"""
+        cls._tg_patch.stop()
 
     def _make_monthly_bodies(self):
         gm_body = {
@@ -786,11 +898,9 @@ class TestTelegramPathIntegration(unittest.TestCase):
         # Fallback 結果應與舊檔一致
         codes = [i.get("code") or i.get("yf") for i in result["indices"]]
         self.assertIn("^TWII", codes, "fallback 應回傳舊檔 ^TWII")
-        self.assertIn(
-            "0050.TW",
-            [e.get("code") or e.get("yf") for e in result["etfs"]],
-            "fallback 應回傳舊檔 0050.TW",
-        )
+        self.assertIn("0050.TW", codes, "fallback 應回傳舊檔 0050.TW（在 indices 中）")
+        etf_codes = [e.get("code") or e.get("yf") for e in result["etfs"]]
+        self.assertIn("SPY", etf_codes, "fallback 應回傳舊檔 SPY")
         self.assertEqual(result.get("macro", {}).get("vix"), 20, "fallback 應回傳舊檔 macro")
 
     def test_malformed_json_structure_fallback(self):
@@ -816,12 +926,16 @@ class TestTelegramPathIntegration(unittest.TestCase):
         self.assertIn("^TWII", codes, "結構不符時應 fallback 到舊檔")
 
     def test_old_file_missing_no_fake_success(self):
-        """舊檔不存在時，不得偽裝成新資料成功。"""
+        """舊檔不存在且新檔不全時，不得偽裝成新資料成功。
+
+        當新檔全部有效但舊檔缺失時，正式程式會使用新資料（舊 etfs/macro 為空），
+        這不算偽裝。偽裝是指：新檔不全、舊檔又缺失時仍回傳新資料。
+        """
         gm_body, intl_idx_body, intl_etf_body, _ = self._make_monthly_bodies()
 
         def fake_fetch(name):
             if name.endswith("global-market-indices-2026-12.json"):
-                return gm_body
+                return None  # GM 檔失敗
             if name.endswith("international-indices-2026-12.json"):
                 return intl_idx_body
             if name.endswith("international-etfs-2026-12.json"):
@@ -833,13 +947,31 @@ class TestTelegramPathIntegration(unittest.TestCase):
         with patch.object(tg_module, "_fetch_json_or_none", side_effect=fake_fetch):
             result = tg_load_latest_indices()
 
-        # 應該回傳空 dict，不偽裝成功
-        self.assertEqual(result, {}, "舊檔不存在時不得偽裝成功")
+        # 新檔不全 + 舊檔缺失 → 應回傳空 dict，不得偽裝成功
+        self.assertEqual(result, {}, "新檔不全且舊檔缺失時不得偽裝成功")
 
 
 # ===== P0-4：三個後端讀取器整合測試 =====
 class TestBackendReaderIntegration(unittest.TestCase):
     """對 Telegram、Database Audit、Digest 的正式讀取器分別驗證遷移與 fallback。"""
+
+    @classmethod
+    def setUpClass(cls):
+        """Patch 三個正式模組的 _current_month() 回傳 TEST_MONTH，
+        確保測試 fixture 與正式 loader 使用同一月份。"""
+        cls._tg_patch = patch.object(tg_module, "_current_month", return_value=TEST_MONTH)
+        cls._da_patch = patch.object(da_module, "_current_month", return_value=TEST_MONTH)
+        cls._bd_patch = patch.object(bd_module, "_current_month", return_value=TEST_MONTH)
+        cls._tg_patch.start()
+        cls._da_patch.start()
+        cls._bd_patch.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        """停止所有 patch。"""
+        cls._tg_patch.stop()
+        cls._da_patch.stop()
+        cls._bd_patch.stop()
 
     def _make_monthly_bodies(self):
         gm_body = {
@@ -888,12 +1020,12 @@ class TestBackendReaderIntegration(unittest.TestCase):
         intl_etf_malformed=False,
         old_exists=True,
     ):
-        """建立臨時資料目錄，回傳 (tmpdir)。"""
+        """建立臨時資料目錄，回傳 (tmpdir)。使用 TEST_MONTH 確保與正式 loader 同一月份。"""
         tmpdir = tempfile.mkdtemp()
         data_dir = os.path.join(tmpdir, "data")
         os.makedirs(os.path.join(data_dir, "global-market"), exist_ok=True)
         os.makedirs(os.path.join(data_dir, "international-market"), exist_ok=True)
-        month = "2026-12"
+        month = TEST_MONTH
 
         gm_path = os.path.join(
             data_dir, "global-market", f"global-market-indices-{month}.json"
@@ -1041,18 +1173,18 @@ class TestBackendReaderIntegration(unittest.TestCase):
         self.assertIn("^TWII", codes, "結構不符時應 fallback")
 
     def test_telegram_old_missing_no_fake(self):
-        """Telegram：舊檔不存在時不偽裝成功。"""
+        """Telegram：新檔不全 + 舊檔缺失時，不偽裝成功。"""
         gm_body, intl_idx_body, intl_etf_body, _ = self._make_monthly_bodies()
 
         def fake_fetch(name):
             if "global-market-indices" in name:
-                return gm_body
+                return None  # GM 檔失敗
             if "international-indices" in name:
                 return intl_idx_body
             if "international-etfs" in name:
                 return intl_etf_body
             if name == "data/indices.json":
-                return None
+                return None  # 舊檔不存在
             return None
 
         with patch.object(
@@ -1060,7 +1192,7 @@ class TestBackendReaderIntegration(unittest.TestCase):
         ):
             result = tg_load_latest_indices()
 
-        self.assertEqual(result, {}, "舊檔不存在時不得偽裝成功")
+        self.assertEqual(result, {}, "新檔不全且舊檔缺失時不得偽裝成功")
 
     # ── Database Audit 整合 ──
     def test_database_audit_all_valid_uses_new(self):
@@ -1116,14 +1248,14 @@ class TestBackendReaderIntegration(unittest.TestCase):
             self._cleanup(tmpdir)
 
     def test_database_audit_old_missing_no_fake(self):
-        """Database Audit：舊檔不存在時不偽裝成功。"""
-        tmpdir = self._make_test_data_dir(old_exists=False)
+        """Database Audit：新檔不全 + 舊檔缺失時，不偽裝成功。"""
+        tmpdir = self._make_test_data_dir(old_exists=False, gm_valid=False)
         try:
             orig_data = da_module.DATA
             da_module.DATA = os.path.join(tmpdir, "data")
             try:
                 result = da_load_latest_indices()
-                self.assertEqual(result, {}, "舊檔不存在時不得偽裝成功")
+                self.assertEqual(result, {}, "新檔不全且舊檔缺失時不得偽裝成功")
             finally:
                 da_module.DATA = orig_data
         finally:
@@ -1183,18 +1315,84 @@ class TestBackendReaderIntegration(unittest.TestCase):
             self._cleanup(tmpdir)
 
     def test_digest_old_missing_no_fake(self):
-        """Digest：舊檔不存在時不偽裝成功。"""
-        tmpdir = self._make_test_data_dir(old_exists=False)
+        """Digest：新檔不全 + 舊檔缺失時，不偽裝成功。"""
+        tmpdir = self._make_test_data_dir(old_exists=False, intl_idx_valid=False)
         try:
             orig_data_dir = bd_module.DATA_DIR
             bd_module.DATA_DIR = os.path.join(tmpdir, "data")
             try:
                 result = bd_load_latest_indices()
-                self.assertEqual(result, {}, "舊檔不存在時不得偽裝成功")
+                self.assertEqual(result, {}, "新檔不全且舊檔缺失時不得偽裝成功")
             finally:
                 bd_module.DATA_DIR = orig_data_dir
         finally:
             self._cleanup(tmpdir)
+
+    # ===== P0-1：月份不匹配防假通過測試 =====
+    def test_month_mismatch_no_false_pass(self):
+        """當測試 fixture 月份與正式 loader 月份不一致時，
+        不得產生假通過（應 fallback 到舊 indices.json）。"""
+        tmpdir = tempfile.mkdtemp()
+        data_dir = os.path.join(tmpdir, "data")
+        os.makedirs(os.path.join(data_dir, "global-market"), exist_ok=True)
+        os.makedirs(os.path.join(data_dir, "international-market"), exist_ok=True)
+
+        # 建立不同月份（2026-01）的 fixture，但 loader 會找 TEST_MONTH (2026-12)
+        wrong_month = "2026-01"
+        gm_path = os.path.join(
+            data_dir, "global-market", f"global-market-indices-{wrong_month}.json"
+        )
+        intl_idx_path = os.path.join(
+            data_dir, "international-market", f"international-indices-{wrong_month}.json"
+        )
+        intl_etf_path = os.path.join(
+            data_dir, "international-market", f"international-etfs-{wrong_month}.json"
+        )
+        old_path = os.path.join(data_dir, "indices.json")
+
+        # 寫入錯誤月份的新檔（loader 不會讀到，因為它找 TEST_MONTH）
+        with open(gm_path, "w") as f:
+            json.dump({"meta": {}, "indices": [{"yf": "^TWII"}]}, f)
+        with open(intl_idx_path, "w") as f:
+            json.dump({"meta": {}, "indices": [{"code": "000001.SS"}]}, f)
+        with open(intl_etf_path, "w") as f:
+            json.dump({"meta": {}, "etfs": [{"code": "510300.SS"}]}, f)
+
+        # 舊檔存在
+        old_body = {
+            "meta": {},
+            "indices": [{"yf": "^TWII", "close": 999}],
+            "etfs": [{"code": "0050.TW"}, {"code": "SPY"}],
+            "macro": {"vix": 20},
+        }
+        with open(old_path, "w") as f:
+            json.dump(old_body, f)
+
+        try:
+            # Telegram：loader 找 TEST_MONTH 檔，找不到 → fallback
+            orig_data = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("^TWII", codes, "月份不匹配時應 fallback 到舊檔")
+                self.assertEqual(
+                    result.get("macro", {}).get("vix"), 20, "fallback 應回傳舊 macro"
+                )
+            finally:
+                da_module.DATA = orig_data
+
+            # Digest：同上
+            orig_data_dir = bd_module.DATA_DIR
+            bd_module.DATA_DIR = os.path.join(tmpdir, "data")
+            try:
+                result = bd_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("^TWII", codes, "月份不匹配時應 fallback 到舊檔")
+            finally:
+                bd_module.DATA_DIR = orig_data_dir
+        finally:
+            shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 if __name__ == "__main__":
