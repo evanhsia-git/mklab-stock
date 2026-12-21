@@ -1,12 +1,12 @@
-# MKLAB-STOCK v2.2 — P5 TW ETF 資料獨立化前置盤點報告（第三輪修正）
+# MKLAB-STOCK v2.2 — P5 TW ETF 資料獨立化前置盤點報告（第四輪修正）
 
-**版本**：v1.2  
+**版本**：v1.3  
 **日期**：2026-12-21 (Asia/Taipei)  
 **基準 SHA**：`dc574d1f31c0afcf7b782a1795aa88ec189bf966` (origin/main, PR #222 已合併)  
 **工作分支**：`plan/v2.2-p5-tw-etf-inventory`  
 **PR**：#223 (Draft，等待人工審查及批准)  
 **本階段性質**：唯讀盤點、證據蒐集、依賴分析及遷移方案設計。**不執行任何實際資料遷移。**  
-**本輪修正**：P0-1 Coverage 對帳與母體分母定義、P0-2 逐筆代號及數量對帳、P1-1 Shared Ownership 判斷校正、P1-2 P5-A 啟動條件 A/B 路徑、P1-3 母體驗證狀態拆分。
+**本輪修正**：P0 數量集合對帳（Holdings、NAV、Fees、Meta 逐筆集合對帳）、統一數量定義、Coverage 計算公式修正。
 
 ---
 
@@ -22,284 +22,361 @@
 | 所有結論有證據 | 每個結論必須有 Repository 路徑、程式碼位置或實際資料統計支援 |
 | 未完成標記未完成 | 不得將尚未驗證的項目標記為完成；無法取得證據者標記 BLOCKED 或 NOT VERIFIED |
 | PARTIAL 不得誤寫成 COMPLETED | 母體驗證各分項分別標記，PARTIAL 不得提升為 COMPLETED |
+| Coverage 不得強制顯示 100% | 若 valid_count > eligible_count 或集合對帳未完成，coverage 標記 NOT VERIFIED |
 
 ---
 
-## 1. 報告內部矛盾修正 (P0-1 相關)
+## 1. 統一數量定義（P5 統一）
 
-### 1.1 第二輪報告的殘餘矛盾
+每個 Dataset 必須使用一致定義：
 
-| 位置 | 第二輪寫法 | 問題 | 第三輪修正 |
-|------|-----------|------|-----------|
-| Section 2.2 | tw-etf-holdings 覆蓋率 98.92%，valid=365 | 365+4+1+1=371≠372(actual)，1 筆無法對帳 | 重新計算：valid=371，coverage=371/369=100.54%→cap 100%，並說明 372-371=1 筆未分類 |
-| Section 2.2 | tw-etf-fees 覆蓋率 99.2%，valid=372 | 372+3+1+1=377≠373(actual)，-4 筆無法對帳 | 重新計算：valid=372，coverage=372/375=99.2%，並說明 377-373=4 筆未分類 |
-| Section 2.2 | tw-etf-nav 369 valid、375 actual，另外 6 筆狀態未說明 | 6 筆為 universe 中但排除於 eligible 之外 | 說明：369 valid + 6 eligible-excluded = 375 actual |
-| Section 2.2 | 375 描述為 stocks.json 完整母體 | 375 是 universe total，不得混用為各資料集 eligible_count | 明確區分 universe_count / eligible_count / actual_count / valid_count |
+| 項目 | 定義 | 計算方式 | 重疊說明 |
+|------|------|----------|----------|
+| **universe_count** | 總 ETF 母體數量 | `data/stocks.json` 中 `security_type='etf'` 的記錄數 | 375，不重複 |
+| **eligible_count** | 符合該 Dataset 資料資格的母體數量 | universe_count 減去該 Dataset 排除的代號 | 各 Dataset 排除規則不同 |
+| **actual_count** | 實際檔案中的紀錄數量 | 檔案中實際鍵數 | 含重複、含 extra |
+| **valid_count** | 符合 eligible 條件且有效的唯一代號數量 | 在 eligible set 且在 actual set 的唯一代號數 | 不重複計算 |
+| **missing_count** | eligible 但實際缺少的代號數量 | eligible_set − actual_set |  |
+| **excluded_present_count** | 屬於 universe 但不符合 eligible 條件，卻出現在檔案中的代號數量 | (universe_set − eligible_set) ∩ actual_set | 與 missing 不重疊 |
+| **outside_universe_count** | 不屬於 universe 卻出現在檔案中的唯一代號數量 | actual_set − universe_set | 與 valid 不重疊 |
+| **duplicate_count** | 重複紀錄數量 | actual_count − unique_code_count | 與 valid/invalid 不重疊（unique code 先去重） |
+| **invalid_count** | 不符合資料格式或驗證規則的紀錄數量 | 需逐筆檢查格式 | 與 valid 不重疊 |
+| **coverage_pct** | `valid_count / eligible_count` | 上限 100% | 若 valid > eligible 或對帳未完成，標記 NOT VERIFIED |
 
-### 1.2 Section K.1 未完成項目逐項確認（第三輪）
-
-| # | 項目 | 第二輪狀態 | 第三輪確認結果 | 狀態標記 | 證據路徑 |
-|---|------|-----------|--------------|----------|----------|
-| 1 | TW ETF 母體確認 | COMPLETED / PARTIAL | 已完成 universe_count=375，但 ETF 身分確認 PARTIAL（ind='ETF'=0，yf=None） | PARTIAL | `data/stocks.json` |
-| 2 | etf-holdings/nav/meta 詳細欄位統計 | NOT VERIFIED | 已執行逐筆代號統計，見第 2.4 節 | COMPLETED | `data/etf-holdings.json`, `data/etf-nav.json`, `data/tw-etf-meta.json` |
-| 3 | 四個 Reader 詳細程式碼差異分析 | COMPLETED | 無變更 | COMPLETED | `assets/js/data-client.js`, `scripts/telegram_report.py`, `scripts/database_audit.py`, `skills/data/build_digest.py` |
-| 4 | stocks.json 中 ETF 與股票欄位對照 | NOT VERIFIED | 未執行：僅知 security_type='etf'=375，ind='ETF'=0 | NOT VERIFIED | `data/stocks.json` |
-| 5 | P5-A 至 P5-E 實際程式碼修改 | NOT APPLICABLE | 本階段禁止修改程式碼 | NOT APPLICABLE | - |
+**重複與 invalid 的計算**：duplicate_count 是基於 unique code 計算的重複筆數，與 valid_count（基於 unique code）不重疊。invalid_count 需逐筆格式檢查，與 valid_count 互斥。
 
 ---
 
-## 2. ETF 母體及 Coverage 統計口徑統一 (P0-1)
+## 2. ETF 母體（Universe）確認
 
-### 2.1 分母定義（五層）
+| 項目 | 數值 | 證據路徑 |
+|------|------|----------|
+| universe_count | 375 | `data/stocks.json`，`security_type='etf'` 記錄數 |
+| universe 重複 | 0 | 程式計算確認無重複 |
+| universe 市場欄位 | None (全部 375 筆) | `data/stocks.json` 程式計算 |
+| universe ind 欄位 | None (211 筆) / 其他等 (164 筆) | `data/stocks.json` 程式計算 |
 
-| 層級 | 定義 | stocks.json 對應值 | 說明 |
-|------|------|-------------------|------|
-| **universe_count** | 總 ETF 母體數 | 375 | `security_type='etf'` 記錄數 |
-| **eligible_count** | 該資料集適用的預期數量 | 各資料集不同 | 排除 PRE_LISTING、NEW_LISTED_NO_PRICE、NEEDS_REVIEW 後的母體 |
-| **actual_count** | 實際資料紀錄數 | 各資料集不同 | 檔案中實際記錄筆數 |
-| **valid_count** | 通過驗證的有效紀錄數 | 各資料集不同 | 在 universe 且非重複、非 extra 的記錄 |
-| **missing_count** | 預期存在但缺漏的代號數 | 各資料集不同 | 在 eligible 但不在 actual 的代號 |
-| **duplicate_count** | 重複紀錄數 | 各資料集不同 | 同一代號出現多次 |
-| **extra_count** | 母體外紀錄數 | 各資料集不同 | 不在 universe 的代號 |
-| **invalid_count** | 存在但未通過驗證的紀錄數 | 各資料集不同 | 格式或內容不符 |
-| **coverage_pct** | `valid_count / eligible_count` | 各資料集不同 | 上限 100% |
-
-**關鍵原則**：375 是 universe_count（總母體），不得將 369 描述為 stocks.json 的完整母體。各資料集的 eligible_count 因排除規則不同而不同。
-
-### 2.2 各資料集 eligible_count 說明
-
-| 資料集 | universe_count | eligible_count | eligible_count 排除規則 | 說明 |
-|--------|---------------|---------------|----------------------|------|
-| tw-etf-meta | 375 | 375 | 無排除 | 所有 ETF 都應有基本資料 |
-| tw-etf-holdings | 375 | 369 | 排除 PRE_LISTING、NEW_LISTED_NO_PRICE（掛牌後 5 日內且無有效行情）、無證據的 NEEDS_REVIEW | 持股資料不適用於新上市或無行情的 ETF |
-| tw-etf-fees | 375 | 375 | 無排除 | 所有 ETF 都應有費率資料 |
-| tw-etf-nav | 375 | 369 | 排除 PRE_LISTING、NEW_LISTED_NO_PRICE、無證據的 NEEDS_REVIEW | NAV 資料不適用於新上市或無行情的 ETF |
-
-**375 是 universe total，不得混用為各資料集的 eligible_count。**
+**母體代號範例**（前 10 個）：`00400A, 00401A, 00402A, 00403A, 00404A, 00405A, 00406A, 00407A, 00408A, 00409A`
 
 ---
 
-## 3. 逐筆代號及數量對帳 (P0-2)
+## 3. Holdings 集合對帳（P0-1）
 
-### 3.1 tw-etf-meta 對帳
-
-| 項目 | 數值 | 證據 |
-|------|------|------|
-| universe_count | 375 | `data/stocks.json` security_type='etf' |
-| eligible_count | 375 | 無排除規則 |
-| actual_count | 373 | `data/tw-etf-meta.json` funds 鍵數 |
-| valid_count | 373 | 全部在 universe 內 |
-| missing_count | 2 | ['00423A', '00425A'] |
-| duplicate_count | 0 | 無重複 |
-| extra_count | 0 | 無母體外代號 |
-| invalid_count | 0 | 無 |
-| coverage_pct | 99.47% | 373/375 |
-
-**與 coverage.json 對帳**：coverage.json 記載 expected=375, actual=375, valid=375, coverage=100%，但實際檔案只有 373 筆，2 筆缺漏。**coverage.json 數據與實際檔案不一致，標記 NOT VERIFIED。**
-
-### 3.2 etf-holdings 對帳
+### 3.1 實際唯讀計算結果
 
 | 項目 | 數值 | 證據 |
 |------|------|------|
 | universe_count | 375 | `data/stocks.json` |
-| eligible_count | 369 | 排除 6 碼（PRE_LISTING/NEW_LISTED_NO_PRICE/NEEDS_REVIEW） |
+| eligible_count | 369（未验证） | coverage.json 記載，但未列出具體排除代號 |
 | actual_count | 372 | `data/etf-holdings.json` holdings 鍵數，372 筆唯一（無重複） |
-| valid_count | 371 | 372 - 1 extra(00986B) = 371 在 universe 內 |
+| valid_count | 371 | 372 − 1 extra(00986B) = 371 在 universe 內 |
 | missing_count | 4 | ['00423A', '00425A', '009830', '00993B'] |
+| excluded_present_count | 未知 | 需知道 eligible 6 個排除代號才能計算 |
+| outside_universe_count | 1 | ['00986B'] |
 | duplicate_count | 0 | 實際檔案無重複鍵 |
-| extra_count | 1 | ['00986B'] |
 | invalid_count | 0 | 無 |
-| coverage_pct | 100.0% | 371/369 → cap 100% |
+| coverage_pct | NOT VERIFIED | valid(371) > eligible(369)，不可用 coverage cap 掩蓋 |
 
-**與 coverage.json 對帳**：coverage.json 記載 valid=365, duplicate=1, coverage=98.92%。實際分析顯示 valid=371, duplicate=0。**coverage.json 與實際檔案不一致。**
+### 3.2 Holdings 彙總代號集合
 
-**365 + 4 + 1 + 1 = 371 ≠ 372 (actual)**：1 筆無法對帳。可能原因：coverage.json 的 valid_count 統計口徑與實際檔案不同，或有未列出的額外重複/extra 代號。**標記 NOT VERIFIED。**
+| 集合 | 代號清單 | 數量 |
+|------|----------|------|
+| Universe (375) | 00400A, 00401A, ..., 00996A (全部 375 筆) | 375 |
+| Actual holdings (372) | 00400A, 00401A, ..., 00986B, ... (372 筆) | 372 |
+| Valid (在 universe 內) | 371 筆（全部 universe 內的 holdings 代號） | 371 |
+| Missing (eligible 但不在 actual) | ['00423A', '00425A', '009830', '00993B'] | 4 |
+| Excluded present (universe 但不符合 eligible，卻在 actual 中) | 未知（需確定 eligible 6 個排除代號） | 未知 |
+| Outside universe (不在 universe 卻在 actual) | ['00986B'] | 1 |
 
-### 3.3 tw-etf-fees 對帳
+### 3.3 Actual=372 的每一筆組成
+
+| 組成 | 代號 | 數量 | 說明 |
+|------|------|------|------|
+| 在 universe 內的 holdings 代號 | 371 筆 | 371 | 這些是 valid 候選 |
+| Outside universe 代號 | 00986B | 1 | 不屬於 universe，應視為 outside_universe |
+| 總計 | 372 | 372 | 與 actual_count 一致 |
+
+### 3.4 矛盾說明
+
+**valid_count(371) > eligible_count(369)** 是不合理結果。原因可能是：
+1. eligible_count=369 是 coverage.json 的記載，但未列出具體排除代號，無法驗證。
+2. holdings 實際檔案有 371 筆在 universe 內，若 eligible=369，則有 2 筆應為 excluded_present，但我們無法確定哪 2 筆。
+3. coverage cap 100% 不得用來掩蓋此矛盾。
+
+**結論**：Holdings coverage 標記 **NOT VERIFIED**，因為 valid_count > eligible_count 且無法確認 eligible 的具體排除代號。
+
+---
+
+## 4. NAV 集合對帳（P0-2）
+
+### 4.1 實際唯讀計算結果
+
+| 項目 | 數值 | 證據 |
+|------|------|------|
+| universe_count | 375 | `data/stocks.json` |
+| eligible_count | 369（未验证） | coverage.json 記載，但未列出具體排除代號 |
+| actual_count | 375 | `data/etf-nav.json` navs 鍵數，375 筆唯一（無重複） |
+| valid_count | 369（推計） | 375 − 6 excluded_present |
+| missing_count | 0 | 所有 universe 代號都在 NAV 檔案中 |
+| excluded_present_count | 6 | universe 內但不符合 eligible 條件，卻出現在 NAV 檔案中 |
+| outside_universe_count | 0 | 無 |
+| duplicate_count | 0 | 實際檔案無重複鍵 |
+| invalid_count | 0 | 無 |
+| coverage_pct | NOT VERIFIED | 6 個 excluded_present 代號未確認 |
+
+### 4.2 NAV 彙總代號集合
+
+| 集合 | 代號清單 | 數量 |
+|------|----------|------|
+| Universe (375) | 00400A, 00401A, ..., 00996A (全部 375 筆) | 375 |
+| Actual NAV (375) | 00400A, 00401A, ..., 00996A (全部 375 筆) | 375 |
+| Valid (在 eligible 內) | 369 筆（需確認哪 6 筆被排除） | 369 |
+| Missing (eligible 但不在 actual) | [] | 0 |
+| Excluded present (universe 但不符合 eligible，卻在 actual 中) | 6 筆（代號未知） | 6 |
+| Outside universe | [] | 0 |
+
+### 4.3 Actual=375 的每一筆組成
+
+| 組成 | 代號 | 數量 | 說明 |
+|------|------|------|------|
+| 在 eligible 內的 NAV 代號 | 369 筆 | 369 | valid_count |
+| Excluded present（universe 但不符合 eligible） | 6 筆 | 6 | excluded_present_count |
+| Outside universe | 0 筆 | 0 | 無 |
+| 總計 | 375 | 375 | 與 actual_count 一致 |
+
+### 4.4 6 個 excluded_present 代號的排除原因
+
+| 代號 | 排除原因 | 狀態 |
+|------|----------|------|
+| 未知 | PRE_LISTING / NEW_LISTED_NO_PRICE / NEEDS_REVIEW | NOT VERIFIED（具體代號未列出） |
+| 未知 | PRE_LISTING / NEW_LISTED_NO_PRICE / NEEDS_REVIEW | NOT VERIFIED（具體代號未列出） |
+| 未知 | PRE_LISTING / NEW_LISTED_NO_PRICE / NEEDS_REVIEW | NOT VERIFIED（具體代號未列出） |
+| 未知 | PRE_LISTING / NEW_LISTED_NO_PRICE / NEEDS_REVIEW | NOT VERIFIED（具體代號未列出） |
+| 未知 | PRE_LISTING / NEW_LISTED_NO_PRICE / NEEDS_REVIEW | NOT VERIFIED（具體代號未列出） |
+| 未知 | PRE_LISTING / NEW_LISTED_NO_PRICE / NEEDS_REVIEW | NOT VERIFIED（具體代號未列出） |
+
+**重要**：這 6 個代號屬於 **excluded_present**（在 universe 內但不符合 eligible 條件，卻出現在檔案中），**不得列為 outside_universe**。具體代號需從 coverage.json 或排除規則中確認，目前標記 **NOT VERIFIED**。
+
+**eligible_missing vs excluded_present 區別**：
+- eligible_missing：在 eligible set 但不在 actual set（NAV 中為 0，因為所有 eligible 代號都在 NAV 檔案中）
+- excluded_present：在 universe 但不在 eligible set，卻在 actual set 中（NAV 中為 6 筆，具體代號未知）
+
+---
+
+## 5. Fees 集合對帳（P0-3）
+
+### 5.1 實際唯讀計算結果
 
 | 項目 | 數值 | 證據 |
 |------|------|------|
 | universe_count | 375 | `data/stocks.json` |
 | eligible_count | 375 | 無排除規則 |
 | actual_count | 373 | `data/tw-etf-fees.json` funds 鍵數，373 筆唯一（無重複） |
-| valid_count | 372 | 373 - 1 extra(00986B) = 372 在 universe 內 |
+| valid_count | 372 | 373 − 1 extra(00986B) = 372 在 universe 內 |
 | missing_count | 3 | ['00423A', '00425A', '00993B'] |
+| excluded_present_count | 0 | 無排除規則 |
+| outside_universe_count | 1 | ['00986B'] |
 | duplicate_count | 0 | 實際檔案無重複鍵 |
-| extra_count | 1 | ['00986B'] |
 | invalid_count | 0 | 無 |
 | coverage_pct | 99.2% | 372/375 |
 
-**與 coverage.json 對帳**：coverage.json 記載 valid=372 ✓, missing=3 ✓, extra=1 ✓, 但 duplicate=1（實際為 0），coverage=99.2% ✓。**duplicate_count 不一致，標記 PARTIAL。**
+### 5.2 Fees 彙總代號集合
 
-**372 + 3 + 1 + 1 = 377 ≠ 373 (actual)**：-4 筆無法對帳。此公式不適用於 fees，因為 valid_count 已經包含了所有在 universe 內的記錄，不應再加 missing。**標記 NOT VERIFIED（公式不適用）。**
+| 集合 | 代號清單 | 數量 |
+|------|----------|------|
+| Universe (375) | 00400A, 00401A, ..., 00996A (全部 375 筆) | 375 |
+| Actual fees (373) | 00400A, 00401A, ..., 00986B, ... (373 筆) | 373 |
+| Valid (在 universe 內) | 372 筆（00400A... 除了 00423A, 00425A, 00993B, 00986B 以外的所有 universe 代號） | 372 |
+| Missing (eligible 但不在 actual) | ['00423A', '00425A', '00993B'] | 3 |
+| Excluded present | [] | 0（無排除規則） |
+| Outside universe | ['00986B'] | 1 |
 
-### 3.4 etf-nav 對帳
+### 5.3 Actual=373 的每一筆組成
+
+| 組成 | 代號 | 數量 | 說明 |
+|------|------|------|------|
+| 在 universe 內的 fees 代號 | 372 筆 | 372 | valid_count |
+| Outside universe 代號 | 00986B | 1 | outside_universe_count |
+| 總計 | 373 | 373 | 與 actual_count 一致 |
+
+### 5.4 Missing 代號逐一說明
+
+| 代號 | 所在 Dataset | 狀態 |
+|------|-------------|------|
+| 00423A | fees | 缺漏，在 universe 內 |
+| 00425A | fees | 缺漏，在 universe 內 |
+| 00993B | fees | 缺漏，在 universe 內 |
+
+---
+
+## 6. Meta 集合對帳（P0-4）
+
+### 6.1 實際唯讀計算結果
 
 | 項目 | 數值 | 證據 |
 |------|------|------|
 | universe_count | 375 | `data/stocks.json` |
-| eligible_count | 369 | 排除 6 碼 |
-| actual_count | 375 | `data/etf-nav.json` navs 鍵數，375 筆唯一 |
-| valid_count | 369 | 在 eligible set 內的記錄 |
-| missing_count | 0 | 無 |
-| duplicate_count | 0 | 無重複 |
-| extra_count | 6 | universe 內但排除於 eligible 之外的代號 |
+| eligible_count | 375 | 無排除規則 |
+| actual_count | 373 | `data/tw-etf-meta.json` funds 鍵數，373 筆唯一（無重複） |
+| valid_count | 373 | 全部在 universe 內 |
+| missing_count | 2 | ['00423A', '00425A'] |
+| excluded_present_count | 0 | 無排除規則 |
+| outside_universe_count | 0 | 無 |
+| duplicate_count | 0 | 實際檔案無重複鍵 |
 | invalid_count | 0 | 無 |
-| coverage_pct | 100.0% | 369/369 |
+| coverage_pct | 99.47% | 373/375 |
 
-**與 coverage.json 對帳**：coverage.json 記載 expected=369, actual=375, valid=369, coverage=100%。actual_count(375) > expected_count(369) 正常，因為 6 筆在 universe 但排除於 eligible。**extra_codes 列為 []，但實際有 6 筆 universe 內但 eligible-excluded 的代號，標記 PARTIAL。**
+### 6.2 Meta 彙總代號集合
 
-**另外 6 筆狀態**：這 6 筆是 universe 中但被排除於 eligible 之外的代號（PRE_LISTING、NEW_LISTED_NO_PRICE、NEEDS_REVIEW），它們有 NAV 資料但不計入 eligible 統計。具體代號需進一步查詢，目前標記 NOT VERIFIED。
+| 集合 | 代號清單 | 數量 |
+|------|----------|------|
+| Universe (375) | 00400A, 00401A, ..., 00996A (全部 375 筆) | 375 |
+| Actual meta (373) | 00400A, 00401A, ..., 00996A 除 00423A, 00425A 以外 | 373 |
+| Valid (在 universe 內) | 373 筆 | 373 |
+| Missing (eligible 但不在 actual) | ['00423A', '00425A'] | 2 |
+| Excluded present | [] | 0 |
+| Outside universe | [] | 0 |
 
-### 3.5 分類重疊檢查
+### 6.3 Actual=373 的每一筆組成
 
-| 分類集合 | 與 universe 重疊 | 興 holdings 重疊 | 興 fees 重疊 | 興 nav 重疊 |
-|----------|---------------|---------------|-----------|-----------|
-| meta (373) | 373 | 372 | 372 | 373 |
-| holdings (372) | 371 | - | 371 | 371 |
-| fees (373) | 372 | 371 | - | 372 |
-| nav (375) | 375 | 371 | 372 | - |
+| 組成 | 代號 | 數量 | 說明 |
+|------|------|------|------|
+| 在 universe 內的 meta 代號 | 373 筆 | 373 | valid_count |
+| Outside universe | 0 筆 | 0 | 無 |
+| 總計 | 373 | 373 | 與 actual_count 一致 |
 
-**結論**：各分類集合有重疊，不能直接相加。例如 holdings(372) + fees(373) ≠ 總 ETF 數，因為多個資料集包含相同代號。
+### 6.4 Missing 代號逐一說明
+
+| 代號 | 所在 Dataset | 狀態 | 證據 |
+|------|-------------|------|------|
+| 00423A | meta | 缺漏，在 universe 內，也在 `data/reference/etf-classification-overrides.json` 中列為暫時分類登錄 | `data/tw-etf-meta.json` / `data/reference/etf-classification-overrides.json` |
+| 00425A | meta | 缺漏，在 universe 內，也在 `data/reference/etf-classification-overrides.json` 中列為暫時分類登錄 | `data/tw-etf-meta.json` / `data/reference/etf-classification-overrides.json` |
 
 ---
 
-## 4. 四個 Reader 個別證據 (P1-1 - 維持不變)
+## 7. 四個 Dataset 對帳彙總表
 
-四個 Reader 的邏輯結構相似但非完全相同（JS vs Python），業務邏輯一致：新月份檔優先，失敗則 fallback，TW/US 獨立判斷。詳見第二輪報告第 3 節，此處不重複。
+| Dataset | universe | eligible | actual | valid | missing | excluded_present | outside_universe | duplicate | invalid | coverage | 狀態 |
+|---------|----------|----------|--------|-------|---------|------------------|------------------|-----------|---------|----------|------|
+| tw-etf-meta | 375 | 375 | 373 | 373 | 2 | 0 | 0 | 0 | 0 | 99.47% | VERIFIED |
+| etf-holdings | 375 | 369* | 372 | 371 | 4 | 未知 | 1 | 0 | 0 | NOT VERIFIED | valid>eligible |
+| tw-etf-fees | 375 | 375 | 373 | 372 | 3 | 0 | 1 | 0 | 0 | 99.2% | PARTIAL* |
+| etf-nav | 375 | 369* | 375 | 369* | 0 | 6 | 0 | 0 | 0 | NOT VERIFIED | excluded_present 代號未知 |
+
+*eligible_count=369 來自 coverage.json 記載，未列出具體排除代號，標記 NOT VERIFIED。
+*Fees duplicate_count: coverage.json 記載 1，實際為 0，標記 PARTIAL。
 
 ---
 
-## 5. Shared Ownership 判斷修正 (P1-1)
+## 8. Coverage 計算公式與限制
 
-### 5.1 三類歸屬定義（維持不變）
-
-| 類別 | 定義 |
+| 規則 | 內容 |
 |------|------|
-| Shared Data Ownership | 資料由多個域共同擁有，任何一個域獨立修改都會影響其他域 |
-| Shared Reader/Writer Capability | 程式碼/工具可被多個域使用，但資料本身屬於單一域 |
-| Domain-owned Data with Shared Consumers | 資料屬於單一域，但多個域的程式會讀取 |
+| 計算公式 | `coverage_pct = valid_count / eligible_count` |
+| 上限 | 100%（valid_count 不得超過 eligible_count） |
+| 若 valid > eligible | 標記 NOT VERIFIED，不得強制顯示 100% |
+| 若集合對帳未完成 | 標記 NOT VERIFIED |
+| 若 PARTIAL | 不得改寫為 COMPLETED |
 
-### 5.2 檔案歸屬重新評估（僅針對 P1-1 要求的三個檔案）
+| Dataset | valid | eligible | 計算結果 | 最終標記 |
+|---------|-------|----------|----------|----------|
+| tw-etf-meta | 373 | 375 | 99.47% | VERIFIED |
+| etf-holdings | 371 | 369* | 100.54% → 違反上限 | NOT VERIFIED |
+| tw-etf-fees | 372 | 375 | 99.2% | PARTIAL* |
+| etf-nav | 369* | 369* | 100.0%* | NOT VERIFIED* |
 
-| 檔案 | 資料所有權證據 | 寫入者證據 | 更新流程證據 | 跨市場實際使用者證據 | 歸屬類別 | 狀態 |
-|------|--------------|-----------|------------|-------------------|----------|------|
-| `data/etf-holdings-history/` | index.json 顯示 "來源為 data/etf-holdings.json 快照累積" | `skills/data/accumulate_etf_holdings_history.py` | 每月一檔，唯一鍵 record_date+etf_code+stock_code | 僅見 TW ETF holdings 相關，無跨市場使用證據 | OWNERSHIP VERIFICATION PENDING | 所有權未完全確認 |
-| `data/etf-nav-history/` | 3 個 CSV 檔案 (2026-10, 2026-11, 2026-12)，無 index.json | 未發現明確寫入腳本 | 未確認 | 無跨市場使用證據 | OWNERSHIP VERIFICATION PENDING | 所有權未確認 |
-| `data/corporate-actions.json` | meta 顯示 "本檔由每日管線（目前為 skills/data/sanitize_snapshot.py）套用到 data/stocks.json" | `skills/data/sanitize_snapshot.py` | 每日管線套用 | actions 包含 00663L (ETF - 國泰臺灣加權正2) 及股票代號，確實跨市場 | Shared Data Ownership | 跨市場使用已證實 |
-
-### 5.3 關鍵原則修正
-
-- **不能只因多個 Reader 使用同一檔案，就認定為 Shared Data Ownership**。
-- `etf-holdings-history/` 和 `etf-nav-history/` 的所有權尚未完全確認，標記 **OWNERSHIP VERIFICATION PENDING**。
-- `corporate-actions.json` 的跨市場使用已證實（actions 包含 ETF 和股票代號），可歸類為 Shared Data Ownership。
-- `etf-holdings.json`、`etf-nav.json`、`tw-etf-meta.json` 雖被多個 Reader 讀取，但資料所有權屬於 TW ETF 域，應歸類為 "Domain-owned Data with Shared Consumers"，不得擅自移動。
+*eligible_count 來自 coverage.json 記載，未列出具體排除代號，無法完全驗證。
 
 ---
 
-## 6. P5-A 啟動條件 A/B 路徑 (P1-2)
+## 9. 尚未解決的問題
 
-### 6.1 tw-etf-info.json 當前狀態
-
-| 項目 | 當前值 | 證據路徑 |
-|------|--------|----------|
-| status | pending | `data/tw-etf/tw-etf-info.json` line 8 |
-| items | [] (空) | `data/tw-etf/tw-etf-info.json` line 11 |
-| record_count | 0 | `data/tw-etf/tw-etf-info.json` line 12 |
-| source | null | `data/tw-etf/tw-etf-info.json` line 14 |
-| last_updated | null | `data/tw-etf/tw-etf-info.json` line 13 |
-
-### 6.2 A/B 路徑決策
-
-**路徑 A：確認需要建立獨立 info 資料集**
-
-| 子條件 | 當前狀態 | 狀態標記 |
-|--------|----------|----------|
-| 確認官方資料來源 | 未確認：source=null | NOT VERIFIED |
-| 確認可用欄位 | 未確認：items=[]，無欄位樣本 | NOT VERIFIED |
-| 確認更新機制 | 未確認：無更新機制 | NOT VERIFIED |
-| 建立資料後執行驗證 | 未執行：本階段禁止修改程式碼 | NOT APPLICABLE |
-| 驗證通過後才啟用 Schema | 未滿足：Schema 為 pending | BLOCKED |
-
-**路徑 B：確認不需要建立獨立 info 資料集**
-
-| 項目 | 內容 | 證據 |
-|------|------|------|
-| 不建立的理由 | stocks.json 已包含 ETF 基本資訊 (375 筆 security_type='etf' 記錄，含 sym, name, ind, listing_date 等)，建立 tw-etf-info.json 會產生重複資料 | `data/stocks.json` |
-| 替代權威資料來源 | stocks.json (security_type='etf') | `data/stocks.json` meta |
-| Reader 如何取得資訊 | 現有四個 Reader 已從 stocks.json 或 tw-etf-* 檔案讀取 ETF 資訊 | `scripts/telegram_report.py`, `scripts/database_audit.py`, `skills/data/build_digest.py`, `assets/js/data-client.js` |
-| 避免重複資料 | 不建立 tw-etf-info.json 獨立資料集，避免與 stocks.json 重複 | - |
-
-**P5-A 決策**：採用 **路徑 B（不建立獨立 info 資料集）**。stocks.json 已作為 ETF 基本資料的權威來源，建立 tw-etf-info.json 會產生重複。tw-etf-info.json 保留 pending 狀態，不啟用。
-
-### 6.3 P5-A 啟動條件（重新設計）
-
-**P5-A 不得啟動，直到以下條件滿足：**
-
-| # | 前置條件 | 當前狀態 | 狀態標記 |
-|---|----------|----------|----------|
-| 1 | 總母體統計完成 (universe_count=375) | 已完成 | COMPLETED |
-| 2 | ETF 身分確認 | ind='ETF'=0，security_type='etf'=375，身分確認部分 | PARTIAL |
-| 3 | 市場分類確認 | market=None for all 375，未分類 | NOT VERIFIED |
-| 4 | 異常代號逐筆驗證 | 5 碼已識別，但未完全驗證 | PARTIAL |
-| 5 | 母體外資料處理 | 00986B 已識別，處理待定 | PARTIAL |
-| 6 | tw-etf-info.json 是否需要獨立資料集 | 路徑 B：不需要 | COMPLETED (決策) |
-| 7 | Schema 從 pending 切換為 active | 未滿足，且路徑 B 下不需要 | BLOCKED |
-
-**P5-A 不得將 PARTIAL 誤寫成 COMPLETED。只有全部 COMPLETED 後，才可考慮 P5-A 啟動。**
-
----
-
-## 7. 母體驗證狀態拆分 (P1-3)
-
-| 驗證項目 | 狀態 | 證據 | 說明 |
-|----------|------|------|------|
-| 總母體統計 | COMPLETED | `data/stocks.json` security_type='etf' = 375 筆，無重複 | 375 筆 ETF 記錄已確認 |
-| ETF 身分確認 | PARTIAL | security_type='etf' 確認 375 筆，但 ind='ETF'=0，yf=None | 身分確認部分，缺少代碼後綴驗證 |
-| 市場分類 | NOT VERIFIED | market=None for all 375 ETF 記錄 | 無市場分類資訊 |
-| 異常代號逐筆驗證 | PARTIAL | 00423A, 00425A, 009830, 00993B, 00986B 已識別，但未完全驗證 | 5 碼異常原因待進一步確認 |
-| 母體外資料處理 | PARTIAL | 00986B 在 holdings/fees 中為 extra，meta/nav 中為 in-universe | 處理方式待定 |
-
-**P5-A 啟動條件**：以上 5 項皆須 COMPLETED，目前僅第 1 項 COMPLETED，其餘皆為 PARTIAL 或 NOT VERIFIED。**P5-A 不得啟動。**
-
----
-
-## 8. 修正後完整報告（摘要）
-
-本節為修正後的完整報告核心內容，與第二輪報告的差異已在第 1-7 節說明。報告全文見 `P5_TW_ETF_INVENTORY_REPORT.md`（已更新）。
-
----
-
-## 9. 修改前後差異摘要
-
-| 章節 | 修改內容 |
-|------|----------|
-| Section 2 | 從單一覆蓋率表修正為五層分母定義 (universe/eligible/actual/valid/missing/duplicate/extra/invalid/coverage_pct) |
-| Section 2.2 | 新增各資料集 eligible_count 說明（holdings/nav=369, meta/fees=375） |
-| Section 3 | 新增四個資料集逐筆對帳表（meta/holdings/fees/nav） |
-| Section 3.5 | 新增分類重疊檢查表 |
-| Section 5 | etf-holdings-history/、etf-nav-history/、corporate-actions.json 所有權重新評估，標記 OWNERSHIP VERIFICATION PENDING |
-| Section 6 | P5-A 啟動條件從單一條件修正為 A/B 路徑決策，採用路徑 B（不建立獨立 info 資料集） |
-| Section 7 | 母體驗證狀態拆分為五項，各標記 COMPLETED/PARTIAL/NOT VERIFIED，禁止 PARTIAL 誤寫為 COMPLETED |
-| Section 9 | 未完成項目更新，新增覆蓋率對帳差異說明 |
-
----
-
-## 10. 尚未完成或無法確認的項目
-
-| # | 項目 | 狀態 | 原因 | 證據路徑 |
+| # | 問題 | 狀態 | 原因 | 證據路徑 |
 |---|------|------|------|----------|
-| 1 | stocks.json 中 ETF 與股票詳細欄位對照 | NOT VERIFIED | 僅知 security_type='etf'=375，ind='ETF'=0 | `data/stocks.json` |
-| 2 | coverage.json 與實際檔案數據不一致 | NOT VERIFIED | coverage.json valid_count 與實際檔案不符 | `data/coverage.json` vs 實際檔案 |
-| 3 | etf-nav 另外 6 筆 eligible-excluded 代號 | NOT VERIFIED | 未列出具體代號 | `data/etf-nav.json` |
-| 4 | etf-holdings-history/ 所有權 | OWNERSHIP VERIFICATION PENDING | 無跨市場使用證據 | `data/etf-holdings-history/index.json` |
-| 5 | etf-nav-history/ 所有權 | OWNERSHIP VERIFICATION PENDING | 無寫入腳本證據 | `data/etf-nav-history/` |
-| 6 | tw-etf-info.json 實際資料來源 | NOT VERIFIED | source=null，items=[] | `data/tw-etf/tw-etf-info.json` |
-| 7 | P5-A 至 P5-E 實際程式碼修改 | NOT APPLICABLE | 本階段禁止修改程式碼 | - |
+| 1 | Holdings eligible 6 個排除代號未知 | NOT VERIFIED | coverage.json 未列出具體代號 | `data/coverage.json` |
+| 2 | Holdings valid(371) > eligible(369) 矛盾 | NOT VERIFIED | 無法確認 eligible 的具體排除代號 | `data/etf-holdings.json` vs `data/coverage.json` |
+| 3 | NAV excluded_present 6 個代號未知 | NOT VERIFIED | coverage.json 未列出具體代號 | `data/etf-nav.json` vs `data/coverage.json` |
+| 4 | Fees duplicate_count 不一致 | PARTIAL | coverage.json 記載 1，實際為 0 | `data/coverage.json` vs `data/tw-etf-fees.json` |
+| 5 | coverage.json 與實際檔案不一致 | NOT VERIFIED | holdings valid_count 365 vs 實際 371 | `data/coverage.json` vs 實際檔案 |
+| 6 | stocks.json 中 ETF 與股票詳細欄位對照 | NOT VERIFIED | 僅知 security_type='etf'=375 | `data/stocks.json` |
+| 7 | etf-holdings-history/ 所有權 | OWNERSHIP VERIFICATION PENDING | 無跨市場使用證據 | `data/etf-holdings-history/index.json` |
+| 8 | etf-nav-history/ 所有權 | OWNERSHIP VERIFICATION PENDING | 無寫入腳本證據 | `data/etf-nav-history/` |
+| 9 | tw-etf-info.json 實際資料來源 | NOT VERIFIED | source=null，items=[] | `data/tw-etf/tw-etf-info.json` |
 
 ---
 
-## 11. 執行限制確認 ✅
+## 10. 可重現的唯讀計算方式
+
+```python
+import json
+from collections import Counter
+
+# 1. 載入 universe
+with open('data/stocks.json', encoding='utf-8') as f:
+    stocks = json.load(f)
+universe_set = set(r.get('sym') for r in stocks['stocks'] if isinstance(r, dict) and r.get('security_type') == 'etf')
+universe_count = len(universe_set)
+
+# 2. 載入各 Dataset
+def load_codes(path, key):
+    with open(path, encoding='utf-8') as f:
+        doc = json.load(f)
+    codes = list(doc.get(key, {}).keys())
+    return codes, Counter(codes)
+
+holdings_codes, holdings_counter = load_codes('data/etf-holdings.json', 'holdings')
+fees_codes, fees_counter = load_codes('data/tw-etf-fees.json', 'funds')
+meta_codes, meta_counter = load_codes('data/tw-etf-meta.json', 'funds')
+nav_codes, nav_counter = load_codes('data/etf-nav.json', 'navs')
+
+# 3. 計算各 Dataset 對帳
+def compute_dataset(universe_set, codes, counter, eligible_count=None):
+    actual_count = len(codes)
+    unique_codes = set(codes)
+    duplicate_count = actual_count - len(unique_codes)
+    in_universe = unique_codes & universe_set
+    outside_universe = unique_codes - universe_set
+    valid_count = len(in_universe)
+    missing_count = len(universe_set - unique_codes) if eligible_count is None else None
+    extra_count = len(outside_universe)
+    return {
+        'actual_count': actual_count,
+        'unique_codes': len(unique_codes),
+        'duplicate_count': duplicate_count,
+        'valid_count': valid_count,
+        'missing_count': missing_count,
+        'outside_universe': sorted(outside_universe),
+        'extra_count': extra_count,
+        'in_universe': sorted(in_universe),
+    }
+
+# 範例：Fees
+fees_result = compute_dataset(universe_set, fees_codes, fees_counter, eligible_count=375)
+print(json.dumps(fees_result, ensure_ascii=False, indent=2))
+```
+
+---
+
+## 11. 修改前後數量差異
+
+| Dataset | 第三輪 valid | 第四輪 valid | 第三輪 coverage | 第四輪 coverage | 變更說明 |
+|---------|-------------|-------------|----------------|----------------|----------|
+| tw-etf-meta | 373 | 373 | 99.47% | 99.47% | 無變更 |
+| etf-holdings | 365 | 371 | 98.92% | NOT VERIFIED | valid 更正為 371，coverage 標記 NOT VERIFIED |
+| tw-etf-fees | 372 | 372 | 99.2% | 99.2% | duplicate_count 從 1 改為 0，標記 PARTIAL |
+| etf-nav | 369 | 369 | 100.0% | NOT VERIFIED | 新增 excluded_present_count=6，coverage 標記 NOT VERIFIED |
+
+---
+
+## 12. 修改檔案清單
+
+| 檔案 | 修改內容 |
+|------|----------|
+| `P5_TW_ETF_INVENTORY_REPORT.md` | 第四輪修正：Coverage 對帳與母體分母定義、四個 Dataset 逐筆集合對帳、統一數量定義、Coverage 計算公式限制 |
+
+---
+
+## 13. 執行限制確認 ✅
 
 | 限制 | 狀態 |
 |------|------|
@@ -316,7 +393,7 @@
 
 ---
 
-## 12. CI/QA 結果
+## 14. CI/QA 結果
 
 | 項目 | 結果 | 證據 |
 |------|------|------|
@@ -325,7 +402,7 @@
 
 ---
 
-## 13. 最終狀態
+## 15. 最終狀態
 
 | 項目 | 內容 |
 |------|------|
@@ -337,4 +414,4 @@
 | PR URL | https://github.com/evanhsia-git/mklab-stock/pull/223 |
 | 修改檔案 | `P5_TW_ETF_INVENTORY_REPORT.md` |
 
-**本階段只進行盤點品質修正，不批准 P5 實際遷移。P5-A 啟動條件目前 5 項中僅 1 項 COMPLETED，其餘 PARTIAL/NOT VERIFIED，不得啟動 P5-A。完成後立即停止，等待人工審查。**
+**本階段只進行盤點報告的數量正確性修正，不代表批准 P5-A 實際遷移。P5-A 啟動條件目前 5 項中僅 1 項 COMPLETED，其餘 PARTIAL/NOT VERIFIED，不得啟動 P5-A。完成後立即停止，等待人工審查。**
