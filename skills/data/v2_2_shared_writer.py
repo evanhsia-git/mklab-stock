@@ -953,7 +953,28 @@ def _validate_schema(domain, category, data):
         if expected_type == "object" and len(data_value) == 0:
             return False, f"{data_key} 為空物件，但此領域不允許空資料"
 
-    # 驗證欄位類型（P0-1: 真正驗證資料欄位型態）與必要欄位（P0: 必要欄位驗證）
+    # 狀態語意驗證：空資料、deferred、complete、partial、failed 必須具有一致意義
+    # allow_empty=True 不能單獨決定資料是否有效，必須與 meta.status/overall_status 配合
+    meta_status = meta.get("status") or meta.get("overall_status")
+    data_is_empty = (
+        (expected_type == "list" and len(data_value) == 0) or
+        (expected_type == "object" and len(data_value) == 0)
+    )
+
+    if data_is_empty:
+        if meta_status == "complete":
+            return False, f"{data_key} 為空資料，但 meta.status 標記為 complete（不允許空資料宣稱完成）"
+        if meta_status == "failed":
+            return False, f"{data_key} 為空資料，但 meta.status 標記為 failed（不得偽裝為 complete）"
+        # deferred 或未設定狀態：允許空資料（依允許 empty 的規則處理）
+        # existing files without status field: backward compatible, PASS
+
+    # failed 狀態不得偽裝為 complete（即使資料非空，failed 也應保留）
+    if meta_status == "failed":
+        # 檢查是否有試圖將 failed 標記為 complete 的跡象：已由 meta_status 直接判斷
+        pass  # failed 狀態本身合法，不會因資料非空而自動轉成 complete
+
+    # 驗證欄位類型...
     field_types = schema.get("field_types", {})
     required_fields = schema.get("required_fields", [])
     optional_fields = schema.get("optional_fields", [])

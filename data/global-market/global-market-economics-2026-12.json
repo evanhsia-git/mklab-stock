@@ -8,6 +8,7 @@
     "schema_version": "1.0.0",
     "record_count": 0,
     "month": "2026-12",
+    "status": "deferred",
     "note": "經濟指標預留檔案，尚未接入資料來源。不建立 latest.json。"
   },
   "economics": {}
