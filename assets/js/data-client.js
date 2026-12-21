@@ -149,7 +149,9 @@
         const [gmData, intlIdxData, intlEtfData] = results;
 
         // 三個新月份檔皆可用時，優先使用新資料（舊檔僅作為未遷移類別來源）
-        if (gmData && intlIdxData && intlEtfData) {
+        if (gmData && Array.isArray(gmData.indices) &&
+            intlIdxData && Array.isArray(intlIdxData.indices) &&
+            intlEtfData && Array.isArray(intlEtfData.etfs)) {
           return json('indices').then(old => {
             const gmIndices = gmData.indices || [];
             const intlIndices = intlIdxData.indices || [];
@@ -160,7 +162,7 @@
             // 2. Global Market 僅補充與 International Market 不重疊的項目
             // 3. 代號衝突時以 International Market 紀錄為準
             const intlCodes = new Set(intlIndices.map(i => i.code || i.yf));
-            const gmOnly = gmIndices.filter(i => !intlCodes.has(i.yf || i.code));
+            const gmOnly = gmIndices.filter(i => !intlCodes.has(i.code || i.yf));
             const indices = [...intlIndices, ...gmOnly];
 
             // === ETF 合併規則：International ETF 優先保留 market 分類 ===
