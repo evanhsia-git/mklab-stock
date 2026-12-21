@@ -91,7 +91,9 @@ class RunLogger:
 
     def finish(self, success, outcome=None, error=None):
         self.stats["success"] = success
-        self.stats["outcome"] = outcome  # "success" | "partial" | "failed" | "skipped"
+        # 只有明確傳入 outcome 時才更新；None 時保留原有 outcome（不覆蓋既有 daily/其他模式設定）
+        if outcome is not None:
+            self.stats["outcome"] = outcome  # "success" | "partial" | "failed" | "skipped"
         self.stats["error"] = error
         self.stats["end"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
         self.stats["duration_sec"] = round((dt.datetime.now(dt.timezone(dt.timedelta(hours=8))) - self.start).total_seconds(), 1)
@@ -99,9 +101,11 @@ class RunLogger:
         # 總結報告
         print("", flush=True)
         print("=" * 56, flush=True)
-        if outcome == "partial":
+        # 顯示用 outcome：明確傳入者優先，否則沿用 stats 原有值（不破壞既有模式）
+        _display_outcome = outcome if outcome is not None else self.stats.get("outcome")
+        if _display_outcome == "partial":
             print(f"  ⚠️ 部分完成 | 模式={self.mode}", flush=True)
-        elif outcome == "skipped":
+        elif _display_outcome == "skipped":
             print(f"  ⏭️ 全部跳過 | 模式={self.mode}", flush=True)
         elif success:
             print(f"  ✅ 抓取成功 | 模式={self.mode}", flush=True)

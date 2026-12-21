@@ -519,6 +519,30 @@ class TestRunLoggerFinish(unittest.TestCase):
         self.assertIsNone(logger3.stats.get("outcome"))
         self.assertEqual(logger3.stats.get("success"), True)
 
+    def test_finish_none_outcome_preserves_existing(self):
+        """outcome=None 時，保留 stats 原有 outcome，不得覆蓋既有 daily/其他模式結果。"""
+        logger = self.RunLogger("indices")
+        # 模擬 _record_outcome 已設定 outcome="partial"
+        logger.stats["outcome"] = "partial"
+        output = self._capture_finish(logger, True)
+        # outcome 應保持 "partial"，不被清除為 None
+        self.assertEqual(logger.stats.get("outcome"), "partial")
+        # 輸出應顯示部分完成，不得顯示「抓取成功」
+        self.assertIn("部分完成", output)
+        self.assertNotIn("抓取成功", output)
+
+    def test_finish_explicit_outcome_updates(self):
+        """明確傳入 outcome="success" 時可以更新 outcome。"""
+        logger = self.RunLogger("indices")
+        # 先設定一個舊 outcome
+        logger.stats["outcome"] = "partial"
+        output = self._capture_finish(logger, True, outcome="success")
+        # outcome 應被更新為 "success"
+        self.assertEqual(logger.stats.get("outcome"), "success")
+        self.assertEqual(logger.stats.get("success"), True)
+        self.assertIn("抓取成功", output)
+        self.assertNotIn("部分完成", output)
+
 
 if __name__ == "__main__":
     unittest.main()
