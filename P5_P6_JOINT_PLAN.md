@@ -38,12 +38,12 @@
 |------|------|------|------|
 | P1 | 資料遷移階段 1 | ✅ 已完成 | PR #220 已合併 |
 | P2 | 資料遷移階段 2 | ✅ 已完成 | PR #220 已合併 |
-| P3 | 國際市場獨立化 | ✅ 已完成 | data/international-market/ 已有月份檔 |
+| P3 | 國際市場獨立化 | ⚠️ 部分完成（架構遷移） | PR #221 已合併；data/international-market/ 月份檔結構已建立，但資料完整性待確認（8 檔 ETF 中 7 檔有效，XDAX.DE 缺漏） |
 | P4-A | TW ETF 月份檔產生 | ✅ 已完成 | data/tw-etf/tw-etf-market-2026-12.json (4 檔) |
 | P4-B | US ETF 月份檔產生 | ✅ 已完成 | data/us-etf/us-etf-market-2026-12.json (7 檔) |
 | Phase D | 遷移後整合驗收 | ✅ 已完成 | QA Gate ALLOW DEPLOY, CI #1448 success |
 
-**結論**：Phase D 及 P1~P4 必要驗收已完成，符合 P5 啟動條件。
+**結論**：Phase D 及 P1~P2 必要驗收已完成；P3 架構遷移部分完成（資料完整性待確認）；P4 TW/US ETF 月份檔產生機制已驗證。**已符合 P5 前置盤點及獨立 Draft PR 規劃條件；實際資料遷移須先完成 TW ETF 母體確認、資料來源與 Reader/Writer 依賴盤點，並取得人工批准。** 本階段只建立計畫，不執行實際資料遷移。
 
 ### 1.3 六大市場完成證據矩陣
 
