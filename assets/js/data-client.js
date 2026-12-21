@@ -215,9 +215,21 @@
     // 優先讀取新 Macro 月份檔
     try {
       const data = await json(macroFile);
-      if (data && data.macro && typeof data.macro === 'object' && Object.keys(data.macro).length > 0) {
+      // 驗證：root 為 dict，meta 為 dict，data_domain=global-market，data_category=macro，month 相符，macro 為非空 dict
+      if (
+        data &&
+        typeof data === 'object' &&
+        typeof data.meta === 'object' &&
+        data.meta.data_domain === 'global-market' &&
+        data.meta.data_category === 'macro' &&
+        data.meta.month === month &&
+        typeof data.macro === 'object' &&
+        data.macro !== null &&
+        Object.keys(data.macro).length > 0
+      ) {
         return { ...data.macro, _source: 'new-monthly' };
       }
+      // 新檔無效（錯誤領域/月份/結構），不視為新資料成功，轉 fallback
     } catch (e) {
       // 新檔失敗，fallback 到舊 indices.json
     }
@@ -225,7 +237,7 @@
     // Fallback 到舊 indices.json.macro
     try {
       const old = await json('indices');
-      if (old && old.macro && typeof old.macro === 'object') {
+      if (old && typeof old.macro === 'object' && old.macro !== null && Object.keys(old.macro).length > 0) {
         return { ...old.macro, _source: 'fallback' };
       }
     } catch (e) {

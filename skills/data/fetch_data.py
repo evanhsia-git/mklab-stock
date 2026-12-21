@@ -2353,15 +2353,20 @@ def run_indices():
         LOG.warn(f"Global Macro 月檔寫入例外（舊 indices.json 不受影響）：{_macro_error}")
 
     # ===== P4: TW ETF / US ETF 獨立月檔 =====
-    # 從 etfs 中分離 TW ETF（yf 以 .TW 結尾）與 US ETF（yf 為美股代號，無交易所後綴）
+    # 從 etfs 中分離 TW ETF / US ETF / International ETF
+    # 分類依據（不得僅靠「無後綴=US」的簡化規則）：
+    #   TW: yf 以 .TW 或 .TWO 結尾（台灣上市/興櫃）
+    #   US: yf 為純美股代號（無交易所後綴，如 SPY, IVV, QQQ）
+    #   International: 其他交易所後綴（.SS/.SZ/.HK/.T/.DE/.L/.PA 等），保留在舊 indices.json
     _tw_etfs = []
     _us_etfs = []
     _intl_etf_suffixes = (".SS", ".SZ", ".HK", ".T", ".DE", ".L", ".PA")
     for _e in etfs:
         _yf = _e.get("yf", "")
-        if _yf and _yf.endswith(".TW"):
+        if _yf and (_yf.endswith(".TW") or _yf.endswith(".TWO")):
             _tw_etfs.append(_e)
-        elif _yf and not any(_yf.endswith(s) for s in _intl_etf_suffixes) and "." not in _yf.split("=")[0]:
+        elif _yf and not any(_yf.endswith(s) for s in _intl_etf_suffixes) and _yf.isascii() and _yf.isalpha():
+            # 純英文字母代號，無交易所後綴 → 美股 ETF
             _us_etfs.append(_e)
 
     # TW ETF 月檔：data/tw-etf/tw-etf-market-YYYY-MM.json
@@ -2380,11 +2385,23 @@ def run_indices():
             },
             "market_data": _tw_etfs,
         }
-        _tw_fpath = os.path.join(OUT, "tw-etf", f"tw-etf-market-{stamp[:7]}.json")
         try:
-            os.makedirs(os.path.dirname(_tw_fpath), exist_ok=True)
-            _atomic_write_json(_tw_fpath, _tw_payload, indent=2)
-            LOG.info(f"TW ETF 月檔寫入完成：{_tw_fpath} ({len(_tw_etfs)} 檔)")
+            _tw_write = write_month_file(
+                domain="tw-etf",
+                category="market",
+                records=_tw_etfs,
+                source="yfinance (免 key) + TWSE/TPEx",
+                month=stamp[:7],
+                as_of=stamp,
+                extra_meta={
+                    "record_count": len(_tw_etfs),
+                    "market": "TW",
+                },
+            )
+            if _tw_write.get("status") != "complete":
+                LOG.warn(f"TW ETF 月檔寫入未完成：{_tw_write.get('error') or _tw_write.get('status')}")
+            else:
+                LOG.info(f"TW ETF 月檔寫入完成：{_tw_write.get('file')} ({_tw_write.get('record_count')} 檔)")
         except Exception as _tw_error:
             LOG.warn(f"TW ETF 月檔寫入例外（舊 indices.json 不受影響）：{_tw_error}")
 
@@ -2404,11 +2421,23 @@ def run_indices():
             },
             "market_data": _us_etfs,
         }
-        _us_fpath = os.path.join(OUT, "us-etf", f"us-etf-market-{stamp[:7]}.json")
         try:
-            os.makedirs(os.path.dirname(_us_fpath), exist_ok=True)
-            _atomic_write_json(_us_fpath, _us_payload, indent=2)
-            LOG.info(f"US ETF 月檔寫入完成：{_us_fpath} ({len(_us_etfs)} 檔)")
+            _us_write = write_month_file(
+                domain="us-etf",
+                category="market",
+                records=_us_etfs,
+                source="yfinance (免 key)",
+                month=stamp[:7],
+                as_of=stamp,
+                extra_meta={
+                    "record_count": len(_us_etfs),
+                    "market": "US",
+                },
+            )
+            if _us_write.get("status") != "complete":
+                LOG.warn(f"US ETF 月檔寫入未完成：{_us_write.get('error') or _us_write.get('status')}")
+            else:
+                LOG.info(f"US ETF 月檔寫入完成：{_us_write.get('file')} ({_us_write.get('record_count')} 檔)")
         except Exception as _us_error:
             LOG.warn(f"US ETF 月檔寫入例外（舊 indices.json 不受影響）：{_us_error}")
 

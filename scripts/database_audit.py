@@ -434,8 +434,15 @@ def _validate_etfs_structure(doc) -> bool:
 
 
 def _validate_macro_structure(doc) -> bool:
-    """驗證 Macro 月份檔結構：根節點為 dict，macro 為 dict，且非空。"""
+    """驗證 Macro 月份檔結構：根節點為 dict，meta 為 dict，data_domain=data_category=正確，macro 為非空 dict。"""
     if not isinstance(doc, dict):
+        return False
+    meta = doc.get("meta")
+    if not isinstance(meta, dict):
+        return False
+    if meta.get("data_domain") != "global-market":
+        return False
+    if meta.get("data_category") != "macro":
         return False
     macro = doc.get("macro")
     if not isinstance(macro, dict):
@@ -449,6 +456,7 @@ def _load_latest_macro() -> dict:
     """優先讀取新 Macro 月份檔，失敗則 fallback 到舊 data/indices.json.macro。
 
     回傳：{"macro": {...}, "_source": "new-monthly" | "fallback" | "missing"}
+    新檔無效時（錯誤領域/月份/結構），不視為新資料成功，轉為 fallback。
     """
     month = _current_month()
     macro_file = f"global-market/global-market-macro-{month}.json"
@@ -457,7 +465,13 @@ def _load_latest_macro() -> dict:
     try:
         data = _load(macro_file)
         if data is not None and _validate_macro_structure(data):
-            return {"macro": data.get("macro", {}), "_source": "new-monthly"}
+            # 驗證 meta.month 與讀取月份相符
+            meta_month = data.get("meta", {}).get("month")
+            if meta_month != month:
+                # 月份不符，不視為新資料成功，轉 fallback
+                pass
+            else:
+                return {"macro": data.get("macro", {}), "_source": "new-monthly"}
     except Exception:
         pass
 

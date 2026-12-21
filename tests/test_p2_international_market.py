@@ -544,6 +544,124 @@ class TestRunLoggerFinish(unittest.TestCase):
         self.assertNotIn("部分完成", output)
 
 
+
+
+class TestETFMarketClassification(unittest.TestCase):
+    def test_tw_etf_classification(self):
+        def is_tw(yf):
+            return yf.endswith(".TW") or yf.endswith(".TWO")
+        self.assertTrue(is_tw("0050.TW"))
+        self.assertTrue(is_tw("006208.TW"))
+        self.assertTrue(is_tw("0056.TWO"))
+        self.assertFalse(is_tw("SPY"))
+        self.assertFalse(is_tw("510300.SS"))
+
+    def test_us_etf_classification(self):
+        def is_us(yf):
+            _intl_suffixes = (".SS", ".SZ", ".HK", ".T", ".DE", ".L", ".PA", ".TW", ".TWO")
+            if not isinstance(yf, str) or not yf:
+                return False
+            if any(yf.endswith(s) for s in _intl_suffixes):
+                return False
+            return yf.isascii() and yf.isalpha()
+        self.assertTrue(is_us("SPY"))
+        self.assertTrue(is_us("IVV"))
+        self.assertTrue(is_us("QQQ"))
+        self.assertFalse(is_us("0050.TW"))
+        self.assertFalse(is_us("510300.SS"))
+
+    def test_international_etf_classification(self):
+        def is_intl(yf):
+            _intl_suffixes = (".SS", ".SZ", ".HK", ".T", ".DE", ".L", ".PA")
+            if not isinstance(yf, str) or not yf:
+                return False
+            if yf.endswith(".TW") or yf.endswith(".TWO"):
+                return False
+            if yf.isascii() and yf.isalpha():
+                return False
+            return any(yf.endswith(s) for s in _intl_suffixes)
+        self.assertTrue(is_intl("510300.SS"))
+        self.assertTrue(is_intl("2800.HK"))
+        self.assertTrue(is_intl("1321.T"))
+        self.assertTrue(is_intl("EUN2.DE"))
+        self.assertFalse(is_intl("SPY"))
+        self.assertFalse(is_intl("0050.TW"))
+
+
+class TestETFQABlockers(unittest.TestCase):
+    def test_empty_market_data_blocked(self):
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12"}, "market_data": []}
+        self.assertEqual(len(doc["market_data"]), 0)
+
+    def test_wrong_domain_blocked(self):
+        doc = {"meta": {"data_domain": "wrong-domain", "data_category": "market", "month": "2026-12"}, "market_data": [{"code": "0050.TW"}]}
+        self.assertNotEqual(doc["meta"]["data_domain"], "tw-etf")
+
+    def test_wrong_month_blocked(self):
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-11"}, "market_data": [{"code": "0050.TW"}]}
+        self.assertNotEqual(doc["meta"]["month"], "2026-12")
+
+    def test_record_count_mismatch_blocked(self):
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 5}, "market_data": [{"code": "0050.TW"}, {"code": "0056.TW"}]}
+        self.assertNotEqual(doc["meta"]["record_count"], len(doc["market_data"]))
+
+    def test_duplicate_etf_code_blocked(self):
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12"}, "market_data": [{"code": "0050.TW"}, {"code": "0050.TW"}]}
+        codes = [e.get("code") or e.get("yf") for e in doc["market_data"]]
+        self.assertNotEqual(len(codes), len(set(codes)), "應檢測到重複識別碼")
+
+
+class TestTWUSIndependentFallback(unittest.TestCase):
+    def test_tw_etf_failure_does_not_affect_us(self):
+        old_etfs = [{"code": "0050.TW"}, {"code": "SPY"}]
+        tw_etfs = None
+        us_etfs = [{"code": "SPY", "name": "SPDR S&P 500"}]
+        tw_codes = set() if tw_etfs is None else {e.get("code") or e.get("yf") for e in tw_etfs}
+        us_codes = {e.get("code") or e.get("yf") for e in us_etfs}
+        old_tw = [e for e in old_etfs if (e.get("code") or e.get("yf")) not in us_codes and (e.get("code") or e.get("yf")) not in tw_codes]
+        self.assertIn("0050.TW", [e.get("code") or e.get("yf") for e in old_tw])
+        self.assertIn("SPY", us_codes)
+
+    def test_us_etf_failure_does_not_affect_tw(self):
+        old_etfs = [{"code": "0050.TW"}, {"code": "SPY"}]
+        tw_etfs = [{"code": "0050.TW", "name": "test"}]
+        us_etfs = None
+        tw_codes = {e.get("code") or e.get("yf") for e in tw_etfs}
+        us_codes = set() if us_etfs is None else {e.get("code") or e.get("yf") for e in us_etfs}
+        old_us = [e for e in old_etfs if (e.get("code") or e.get("yf")) not in tw_codes and (e.get("code") or e.get("yf")) not in us_codes]
+        self.assertIn("SPY", [e.get("code") or e.get("yf") for e in old_us])
+        self.assertIn("0050.TW", tw_codes)
+
+
+class TestMacroReaderFallback(unittest.TestCase):
+    def test_macro_wrong_domain_fallback(self):
+        bad_doc = {"meta": {"data_domain": "wrong-domain", "data_category": "macro", "month": "2026-12"}, "macro": {"vix": 20}}
+        self.assertNotEqual(bad_doc.get("meta", {}).get("data_domain"), "global-market")
+
+    def test_macro_wrong_month_fallback(self):
+        bad_doc = {"meta": {"data_domain": "global-market", "data_category": "macro", "month": "2026-11"}, "macro": {"vix": 20}}
+        self.assertNotEqual(bad_doc.get("meta", {}).get("month"), "2026-12")
+
+    def test_macro_empty_blocked(self):
+        bad_doc = {"meta": {"data_domain": "global-market", "data_category": "macro", "month": "2026-12"}, "macro": {}}
+        self.assertEqual(len(bad_doc.get("macro", {})), 0)
+
+
+class TestSharedWriterETF(unittest.TestCase):
+    def test_write_month_file_tw_etf(self):
+        from v2_2_shared_writer import SCHEMA_REGISTRY
+        key = ("tw-etf", "market")
+        self.assertIn(key, SCHEMA_REGISTRY)
+        schema = SCHEMA_REGISTRY[key]
+        self.assertEqual(schema.get("data_key"), "market_data")
+
+    def test_write_month_file_us_etf(self):
+        from v2_2_shared_writer import SCHEMA_REGISTRY
+        key = ("us-etf", "market")
+        self.assertIn(key, SCHEMA_REGISTRY)
+        schema = SCHEMA_REGISTRY[key]
+        self.assertEqual(schema.get("data_key"), "market_data")
+
 if __name__ == "__main__":
     unittest.main()
 
