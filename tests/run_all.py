@@ -60,6 +60,7 @@ NON_CI_CATEGORY = {
     "test_return_periods.py": "local-regression",
     "test_fetch_market_extras.py": "local-regression",
     "test_cathay_moneydj.py": "local-regression",
+    "test_p2_international_market.py": "local-regression",
     "test_sec_edgar_2026_11_24.py": "dated-regression",
 }
 
