@@ -160,6 +160,17 @@ SCHEMA_REGISTRY = {
         "min_records": 1,
         "allow_empty": False,
     },
+    ("international-market", "indices"): {
+        "type": "object",
+        "required": ["meta", "indices"],
+        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
+        "data_type": "list",
+        "data_key": "indices",
+        "key_fields": ["code", "market", "as_of"],
+        "min_records": 0,
+        "allow_empty": True,
+        # 允許 deferred 狀態下的空陣列；完整接入前不得標記為 complete
+    },
     ("us-etf", "market"): {
         "type": "object",
         "required": ["meta", "market_data"],

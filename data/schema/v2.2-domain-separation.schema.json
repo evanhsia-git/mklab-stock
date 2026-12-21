@@ -138,6 +138,17 @@
           "upsert_key": ["code", "market", "as_of"],
           "status": "pending",
           "note": "國際 ETF 與 US ETF、TW ETF 完全隔離。基本資料請參見 international-etfs-info.json。"
+        },
+        "international-indices-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "國際指數月份檔（時間序列資料）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "indices"],
+          "key_fields": ["indices[].code", "indices[].market", "indices[].as_of"],
+          "upsert_key": ["code", "market", "as_of"],
+          "min_records": 0,
+          "allow_empty": true,
+          "status": "pending",
+          "note": "國際指數與股票、ETF 不可混在同一資料陣列。允許 deferred 狀態下的空陣列；完整接入前不得標記為 complete。"
         }
       }
     },
