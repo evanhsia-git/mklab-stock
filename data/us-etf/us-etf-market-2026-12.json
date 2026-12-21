@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "data_domain": "us-etf",
+    "data_category": "market",
+    "as_of": "2026-12-21",
+    "published_at": "2026-12-21T23:40:10+08:00",
+    "source": "yfinance (免 key)",
+    "schema_version": "1.0.0",
+    "record_count": 7,
+    "month": "2026-12",
+    "market": "US"
+  },
+  "market_data": [
+    {
+      "market": "US",
+      "name": "SPDR S&P 500 ETF",
+      "yf": "SPY",
+      "tracks": "S&P500",
+      "since": 1993,
+      "close": 731.19,
+      "prev_close": 727.39,
+      "chg_pct": 0.52,
+      "chg_20d": 1.56,
+      "as_of": "2026-12-21",
+      "symbol": "SPY",
+      "date": "2026-12-21"
+    },
+    {
+      "market": "US",
+      "name": "iShares Core S&P 500",
+      "yf": "IVV",
+      "tracks": "S&P500",
+      "since": 2000,
+      "close": 733.88,
+      "prev_close": 729.86,
+      "chg_pct": 0.55,
+      "chg_20d": 1.56,
+      "as_of": "2026-12-21",
+      "symbol": "IVV",
+      "date": "2026-12-21"
+    },
+    {
+      "market": "US",
+      "name": "Vanguard S&P 500",
+      "yf": "VOO",
+      "tracks": "S&P500",
+      "since": 2010,
+      "close": 672.22,
+      "prev_close": 670.7,
+      "chg_pct": 0.23,
+      "chg_20d": 1.25,
+      "as_of": "2026-12-21",
+      "symbol": "VOO",
+      "date": "2026-12-21"
+    },
+    {
+      "market": "US",
+      "name": "Invesco QQQ",
+      "yf": "QQQ",
+      "tracks": "Nasdaq100",
+      "since": 1999,
+      "close": 675.47,
+      "prev_close": 677.9,
+      "chg_pct": -0.36,
+      "chg_20d": 3.75,
+      "as_of": "2026-12-21",
+      "symbol": "QQQ",
+      "date": "2026-12-21"
+    },
+    {
+      "market": "US",
+      "name": "iShares 20+ Year Treasury",
+      "yf": "TLT",
+      "tracks": "US長債",
+      "since": 2002,
+      "close": 79.88,
+      "prev_close": 80.34,
+      "chg_pct": -0.58,
+      "chg_20d": -1.43,
+      "as_of": "2026-12-21",
+      "symbol": "TLT",
+      "date": "2026-12-21"
+    },
+    {
+      "market": "US",
+      "name": "SPDR Gold Shares",
+      "yf": "GLD",
+      "tracks": "黃金",
+      "since": 2004,
+      "close": 331.32,
+      "prev_close": 333.99,
+      "chg_pct": -0.8,
+      "chg_20d": -0.51,
+      "as_of": "2026-12-21",
+      "symbol": "GLD",
+      "date": "2026-12-21"
+    },
+    {
+      "market": "US",
+      "name": "iShares MSCI Emerging Markets",
+      "yf": "EEM",
+      "tracks": "新興市場",
+      "since": 2003,
+      "close": 57.26,
+      "prev_close": 57.05,
+      "chg_pct": 0.38,
+      "chg_20d": 0.41,
+      "as_of": "2026-12-21",
+      "symbol": "EEM",
+      "date": "2026-12-21"
+    }
+  ]
+}

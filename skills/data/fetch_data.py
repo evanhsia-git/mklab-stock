@@ -2407,8 +2407,14 @@ def run_indices():
     for _e in etfs:
         _market = classify_etf_market(_e.get("yf", ""), _e.get("market"))
         if _market == "TW":
+            _e["symbol"] = _e.get("yf", "")
+            _e["date"] = _e.get("as_of") or stamp
+            _e["market"] = "TW"
             _tw_etfs.append(_e)
         elif _market == "US":
+            _e["symbol"] = _e.get("yf", "")
+            _e["date"] = _e.get("as_of") or stamp
+            _e["market"] = "US"
             _us_etfs.append(_e)
         # International / unclassified：保留在舊 indices.json，不進入獨立月檔
 
