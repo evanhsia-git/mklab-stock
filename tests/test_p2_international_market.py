@@ -547,52 +547,53 @@ class TestRunLoggerFinish(unittest.TestCase):
 
 
 class TestETFMarketClassification(unittest.TestCase):
-    """ETF 市場分類測試：呼叫正式分類邏輯。"""
+    """ETF 市場分類測試：直接呼叫正式 classify_etf_market()。"""
 
     def setUp(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "data"))
-        from v2_2_shared_writer import SCHEMA_REGISTRY
-        # 取得 US ETF allowlist 與 TW 規則（與 fetch_data.py 保持一致）
-        self.us_allowlist = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
-
-    def classify(self, yf, market=None):
-        """模擬 fetch_data.py 的分類邏輯（呼叫正式規則）。"""
-        if market == "TW" or market == "TW-ETF":
-            return "TW"
-        if market == "US" or market == "US-ETF":
-            return "US"
-        if market and market not in ("TW", "US", "TW-ETF", "US-ETF", None):
-            return "International"
-        if yf and (yf.endswith(".TW") or yf.endswith(".TWO")):
-            return "TW"
-        if yf and yf in self.us_allowlist:
-            return "US"
-        return "unclassified"
+        import fetch_data as fd
+        self.classify_etf_market = fd.classify_etf_market
 
     def test_tw_etf_classification(self):
-        self.assertEqual(self.classify("0050.TW"), "TW")
-        self.assertEqual(self.classify("006208.TW"), "TW")
-        self.assertEqual(self.classify("0056.TWO"), "TW")
-        self.assertEqual(self.classify("SPY", market="TW"), "TW")
+        """TW: .TW / .TWO 結尾 → TW"""
+        self.assertEqual(self.classify_etf_market("0050.TW"), "TW")
+        self.assertEqual(self.classify_etf_market("006208.TW"), "TW")
+        self.assertEqual(self.classify_etf_market("0056.TWO"), "TW")
+        # 明確 market 欄位優先於 yf 規則
+        self.assertEqual(self.classify_etf_market("SPY", market="TW"), "TW")
 
     def test_us_etf_classification_allowlist(self):
-        self.assertEqual(self.classify("SPY"), "US")
-        self.assertEqual(self.classify("IVV"), "US")
-        self.assertEqual(self.classify("QQQ"), "US")
-        # 純英文但不在 allowlist 中，不得自動歸類為 US
-        self.assertEqual(self.classify("UNKNOWN"), "unclassified")
-        self.assertEqual(self.classify("FAKE"), "unclassified")
+        """US: 僅限經確認的美股 ETF allowlist → US"""
+        self.assertEqual(self.classify_etf_market("SPY"), "US")
+        self.assertEqual(self.classify_etf_market("IVV"), "US")
+        self.assertEqual(self.classify_etf_market("QQQ"), "US")
+        self.assertEqual(self.classify_etf_market("TLT"), "US")
+        self.assertEqual(self.classify_etf_market("GLD"), "US")
+        self.assertEqual(self.classify_etf_market("EEM"), "US")
+        # 明確 market 欄位優先
+        self.assertEqual(self.classify_etf_market("0050.TW", market="US"), "US")
+        # 純英文但不在 allowlist 中，不得自動歸類為 US → unclassified
+        self.assertEqual(self.classify_etf_market("UNKNOWN"), "unclassified")
+        self.assertEqual(self.classify_etf_market("FAKE"), "unclassified")
 
     def test_international_etf_classification(self):
-        self.assertEqual(self.classify("510300.SS"), "unclassified")
-        self.assertEqual(self.classify("2800.HK"), "unclassified")
-        self.assertEqual(self.classify("1321.T"), "unclassified")
-        self.assertEqual(self.classify("EUN2.DE"), "unclassified")
+        """International: 其他交易所後綴 → International"""
+        self.assertEqual(self.classify_etf_market("510300.SS"), "International")
+        self.assertEqual(self.classify_etf_market("159915.SZ"), "International")
+        self.assertEqual(self.classify_etf_market("2800.HK"), "International")
+        self.assertEqual(self.classify_etf_market("3188.HK"), "International")
+        self.assertEqual(self.classify_etf_market("1321.T"), "International")
+        self.assertEqual(self.classify_etf_market("1348.T"), "International")
+        self.assertEqual(self.classify_etf_market("EUN2.DE"), "International")
+        self.assertEqual(self.classify_etf_market("XDAX.DE"), "International")
+        # 明確 market 欄位為 International 時
+        self.assertEqual(self.classify_etf_market("SPY", market="HK"), "International")
 
-    def test_market_field_priority(self):
-        # 明確 market 欄位優先於 yf 規則
-        self.assertEqual(self.classify("SPY", market="TW"), "TW")
-        self.assertEqual(self.classify("0050.TW", market="US"), "US")
+    def test_unclassified_when_unknown(self):
+        """無法判定的代碼 → unclassified，不自動歸類為 US"""
+        self.assertEqual(self.classify_etf_market(""), "unclassified")
+        self.assertEqual(self.classify_etf_market(None), "unclassified")
+        self.assertEqual(self.classify_etf_market("12345"), "unclassified")
 
 
 class TestETFQABlockers(unittest.TestCase):
@@ -651,68 +652,257 @@ class TestETFQABlockers(unittest.TestCase):
 
 
 class TestTWUSIndependentFallback(unittest.TestCase):
-    """TW/US ETF 獨立 fallback 測試：呼叫正式 Reader 驗證函式。"""
+    """TW/US ETF 獨立 fallback 測試：直接呼叫正式 Reader (tg/da/bd)。"""
 
-    def setUp(self):
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "qa-gate"))
-        import qa_gate
-        self._validate_etf_month_file = qa_gate._validate_etf_month_file
+    @classmethod
+    def setUpClass(cls):
+        """Patch 三個正式模組的 _current_month() 回傳 TEST_MONTH。"""
+        cls._tg_patch = patch.object(tg_module, "_current_month", return_value=TEST_MONTH)
+        cls._da_patch = patch.object(da_module, "_current_month", return_value=TEST_MONTH)
+        cls._bd_patch = patch.object(bd_module, "_current_month", return_value=TEST_MONTH)
+        cls._tg_patch.start()
+        cls._da_patch.start()
+        cls._bd_patch.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tg_patch.stop()
+        cls._da_patch.stop()
+        cls._bd_patch.stop()
+
+    def _make_etf_data_dir(self, tw_valid=True, us_valid=True):
+        """建立臨時資料目錄，包含 TW/US ETF 月檔與舊 indices.json。回傳 tmpdir。"""
+        tmpdir = tempfile.mkdtemp()
+        data_dir = os.path.join(tmpdir, "data")
+        os.makedirs(os.path.join(data_dir, "tw-etf"), exist_ok=True)
+        os.makedirs(os.path.join(data_dir, "us-etf"), exist_ok=True)
+        month = TEST_MONTH
+
+        tw_path = os.path.join(data_dir, "tw-etf", f"tw-etf-market-{month}.json")
+        us_path = os.path.join(data_dir, "us-etf", f"us-etf-market-{month}.json")
+        old_path = os.path.join(data_dir, "indices.json")
+
+        if tw_valid:
+            tw_doc = {
+                "meta": {"data_domain": "tw-etf", "data_category": "market", "month": month, "record_count": 1},
+                "market_data": [{"code": "0050.TW", "yf": "0050.TW", "name": "元大台灣50", "close": 90.0}],
+            }
+        else:
+            tw_doc = {
+                "meta": {"data_domain": "tw-etf", "data_category": "market", "month": month, "record_count": 0},
+                "market_data": [],
+            }
+        with open(tw_path, "w", encoding="utf-8") as f:
+            json.dump(tw_doc, f)
+
+        if us_valid:
+            us_doc = {
+                "meta": {"data_domain": "us-etf", "data_category": "market", "month": month, "record_count": 1},
+                "market_data": [{"code": "SPY", "yf": "SPY", "name": "SPDR S&P 500", "close": 500.0}],
+            }
+        else:
+            us_doc = {
+                "meta": {"data_domain": "us-etf", "data_category": "market", "month": month, "record_count": 0},
+                "market_data": [],
+            }
+        with open(us_path, "w", encoding="utf-8") as f:
+            json.dump(us_doc, f)
+
+        old_doc = {
+            "meta": {},
+            "indices": [{"yf": "^TWII", "close": 100}],
+            "etfs": [
+                {"code": "0050.TW", "yf": "0050.TW", "name": "元大台灣50(舊)", "close": 88.0},
+                {"code": "SPY", "yf": "SPY", "name": "SPDR S&P 500(舊)", "close": 480.0},
+            ],
+            "macro": {"vix": 20},
+        }
+        with open(old_path, "w", encoding="utf-8") as f:
+            json.dump(old_doc, f)
+
+        return tmpdir
+
+    def _cleanup(self, tmpdir):
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+    def test_tw_valid_uses_new_tw(self):
+        """TW 新月檔有效，TW 使用新檔。"""
+        tmpdir = self._make_etf_data_dir(tw_valid=True, us_valid=True)
+        try:
+            orig_da = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                tw_etfs = [e for e in result["etfs"] if e.get("yf", "").endswith((".TW", ".TWO"))]
+                us_etfs = [e for e in result["etfs"] if e.get("yf", "") in {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}]
+                self.assertEqual(len(tw_etfs), 1, "TW 應使用新檔中的 1 筆 ETF")
+                self.assertEqual(tw_etfs[0]["yf"], "0050.TW")
+                self.assertEqual(len(us_etfs), 1, "US 應使用新檔中的 1 筆 ETF")
+                self.assertEqual(us_etfs[0]["yf"], "SPY")
+            finally:
+                da_module.DATA = orig_da
+        finally:
+            self._cleanup(tmpdir)
 
     def test_tw_invalid_fallback_only_tw(self):
-        """TW 月檔無效時，只 fallback TW；US 仍可使用新檔。"""
-        # TW 月檔：market_data 為空 → 驗證失敗
-        bad_tw = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 0}, "market_data": []}
-        # US 月檔：有效
-        good_us = {"meta": {"data_domain": "us-etf", "data_category": "market", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "SPY", "yf": "SPY"}]}
-
-        tw_valid = self._validate_etf_month_file(bad_tw, "tw-etf", "2026-12")
-        us_valid = self._validate_etf_month_file(good_us, "us-etf", "2026-12")
-
-        self.assertFalse(tw_valid, "TW 月檔無效應導致 fallback")
-        self.assertTrue(us_valid, "US 月檔有效應正常使用")
-        # TW 失敗不應影響 US 判斷
-        self.assertFalse(tw_valid and us_valid, "TW 與 US 必須獨立判斷")
+        """TW 新月檔無效，TW 只 fallback 到舊 TW ETF，US 不受影響。"""
+        tmpdir = self._make_etf_data_dir(tw_valid=False, us_valid=True)
+        try:
+            orig_da = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                tw_etfs = [e for e in result["etfs"] if e.get("yf", "").endswith((".TW", ".TWO"))]
+                us_etfs = [e for e in result["etfs"] if e.get("yf", "") in {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}]
+                # TW fallback 到舊資料
+                self.assertEqual(len(tw_etfs), 1, "TW 應 fallback 到舊檔中的 1 筆 ETF")
+                self.assertEqual(tw_etfs[0]["yf"], "0050.TW")
+                # US 使用新檔
+                self.assertEqual(len(us_etfs), 1, "US 應使用新檔中的 1 筆 ETF")
+                self.assertEqual(us_etfs[0]["yf"], "SPY")
+            finally:
+                da_module.DATA = orig_da
+        finally:
+            self._cleanup(tmpdir)
 
     def test_us_invalid_fallback_only_us(self):
-        """US 月檔無效時，只 fallback US；TW 仍可使用新檔。"""
-        good_tw = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
-        bad_us = {"meta": {"data_domain": "us-etf", "data_category": "market", "month": "2026-12", "record_count": 0}, "market_data": []}
+        """US 新月檔無效，US 只 fallback 到舊 US ETF，TW 不受影響。"""
+        tmpdir = self._make_etf_data_dir(tw_valid=True, us_valid=False)
+        try:
+            orig_da = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                tw_etfs = [e for e in result["etfs"] if e.get("yf", "").endswith((".TW", ".TWO"))]
+                us_etfs = [e for e in result["etfs"] if e.get("yf", "") in {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}]
+                # TW 使用新檔
+                self.assertEqual(len(tw_etfs), 1, "TW 應使用新檔中的 1 筆 ETF")
+                self.assertEqual(tw_etfs[0]["yf"], "0050.TW")
+                # US fallback 到舊資料
+                self.assertEqual(len(us_etfs), 1, "US 應 fallback 到舊檔中的 1 筆 ETF")
+                self.assertEqual(us_etfs[0]["yf"], "SPY")
+            finally:
+                da_module.DATA = orig_da
+        finally:
+            self._cleanup(tmpdir)
 
-        tw_valid = self._validate_etf_month_file(good_tw, "tw-etf", "2026-12")
-        us_valid = self._validate_etf_month_file(bad_us, "us-etf", "2026-12")
-
-        self.assertTrue(tw_valid, "TW 月檔有效應正常使用")
-        self.assertFalse(us_valid, "US 月檔無效應導致 fallback")
+    def test_both_invalid_each_fallback(self):
+        """兩邊都失敗時，各自 fallback。"""
+        tmpdir = self._make_etf_data_dir(tw_valid=False, us_valid=False)
+        try:
+            orig_da = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                tw_etfs = [e for e in result["etfs"] if e.get("yf", "").endswith((".TW", ".TWO"))]
+                us_etfs = [e for e in result["etfs"] if e.get("yf", "") in {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}]
+                self.assertEqual(len(tw_etfs), 1, "TW 應 fallback 到舊檔")
+                self.assertEqual(len(us_etfs), 1, "US 應 fallback 到舊檔")
+            finally:
+                da_module.DATA = orig_da
+        finally:
+            self._cleanup(tmpdir)
 
     def test_empty_month_file_does_not_overwrite_old(self):
-        """空月檔不得覆蓋舊資料。"""
-        empty_doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 0}, "market_data": []}
-        self.assertFalse(self._validate_etf_month_file(empty_doc, "tw-etf", "2026-12"))
+        """空月檔不會覆蓋舊資料。"""
+        tmpdir = self._make_etf_data_dir(tw_valid=False, us_valid=False)
+        try:
+            orig_da = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                tw_etfs = [e for e in result["etfs"] if e.get("yf", "").endswith((".TW", ".TWO"))]
+                us_etfs = [e for e in result["etfs"] if e.get("yf", "") in {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}]
+                # 空月檔驗證失敗，fallback 到舊資料
+                self.assertEqual(len(tw_etfs), 1, "TW 應 fallback 到舊資料，不被空月檔覆蓋")
+                self.assertEqual(len(us_etfs), 1, "US 應 fallback 到舊資料，不被空月檔覆蓋")
+            finally:
+                da_module.DATA = orig_da
+        finally:
+            self._cleanup(tmpdir)
 
 
 class TestMacroReaderFallback(unittest.TestCase):
-    """Macro Reader 錯誤 domain/month fallback 測試：呼叫正式 qa_gate 驗證。"""
+    """Macro Reader 錯誤 domain/month fallback 測試：直接呼叫正式 _validate_macro_structure() 和 _load_latest_macro()。"""
 
-    def setUp(self):
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "qa-gate"))
-        import qa_gate
-        self.qa_gate = qa_gate
+    @classmethod
+    def setUpClass(cls):
+        """Patch telegram_report._current_month() 回傳 TEST_MONTH。"""
+        cls._tg_patch = patch.object(tg_module, "_current_month", return_value=TEST_MONTH)
+        cls._tg_patch.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tg_patch.stop()
+
+    def test_macro_normal_valid(self):
+        """正常 Macro 月檔可以被 _validate_macro_structure 通過。"""
+        good_doc = {
+            "meta": {
+                "data_domain": "global-market",
+                "data_category": "macro",
+                "month": "2026-12",
+                "as_of": "2026-12-18",
+            },
+            "macro": {"vix": {"value": 20.0, "unit": "", "label": "VIX", "as_of": "2026-12-18"}},
+        }
+        self.assertTrue(tg_module._validate_macro_structure(good_doc))
 
     def test_macro_wrong_domain_not_valid(self):
-        """錯誤 domain 的 Macro 不得當成有效新資料。"""
-        bad_doc = {"meta": {"data_domain": "wrong-domain", "data_category": "macro", "month": "2026-12"}, "macro": {"vix": 20}}
-        self.assertNotEqual(bad_doc.get("meta", {}).get("data_domain"), "global-market")
-        # 錯誤 domain 應導致 fallback，不使用新檔
+        """錯誤 data_domain 不可視為有效新檔。"""
+        bad_doc = {
+            "meta": {"data_domain": "wrong-domain", "data_category": "macro", "month": "2026-12"},
+            "macro": {"vix": 20},
+        }
+        self.assertFalse(tg_module._validate_macro_structure(bad_doc))
+
+    def test_macro_wrong_category_not_valid(self):
+        """錯誤 data_category 不可視為有效新檔。"""
+        bad_doc = {
+            "meta": {"data_domain": "global-market", "data_category": "indices", "month": "2026-12"},
+            "macro": {"vix": 20},
+        }
+        self.assertFalse(tg_module._validate_macro_structure(bad_doc))
 
     def test_macro_wrong_month_not_valid(self):
-        """錯誤 month 的 Macro 不得當成有效新資料。"""
-        bad_doc = {"meta": {"data_domain": "global-market", "data_category": "macro", "month": "2026-11"}, "macro": {"vix": 20}}
-        self.assertNotEqual(bad_doc.get("meta", {}).get("month"), "2026-12")
+        """錯誤 meta.month 不可視為有效新檔（透過 _load_latest_macro 驗證）。"""
+        def fake_fetch(name):
+            if "global-market-macro" in name:
+                return {
+                    "meta": {"data_domain": "global-market", "data_category": "macro", "month": "2026-11"},
+                    "macro": {"vix": 20},
+                }
+            if name == "data/indices.json":
+                return {"macro": {"vix": 20}}
+            return None
+
+        with patch.object(tg_module, "_fetch_json_or_none", side_effect=fake_fetch):
+            result = tg_module._load_latest_macro()
+        self.assertEqual(result["_source"], "fallback", "錯誤 month 應導致 fallback")
+        self.assertEqual(result["macro"]["vix"], 20, "應回傳舊 Macro")
 
     def test_macro_empty_blocked(self):
-        """空 Macro 應被阻擋。"""
-        bad_doc = {"meta": {"data_domain": "global-market", "data_category": "macro", "month": "2026-12"}, "macro": {}}
-        self.assertEqual(len(bad_doc.get("macro", {})), 0, "空 macro 應被檢測")
+        """空 Macro 不可視為有效遷移資料。"""
+        bad_doc = {
+            "meta": {"data_domain": "global-market", "data_category": "macro", "month": "2026-12"},
+            "macro": {},
+        }
+        self.assertFalse(tg_module._validate_macro_structure(bad_doc))
+
+    def test_macro_fallback_source_marker(self):
+        """新月檔錯誤時，正式 Reader fallback 到舊 Macro，source marker 正確。"""
+        # 模擬：新 Macro 月檔錯誤（錯誤 domain），舊 indices.json.macro 有效
+        def fake_fetch(name):
+            if "global-market-macro" in name:
+                return {"meta": {"data_domain": "wrong-domain"}, "macro": {}}
+            if name == "data/indices.json":
+                return {"macro": {"vix": 20}}
+            return None
+
+        with patch.object(tg_module, "_fetch_json_or_none", side_effect=fake_fetch):
+            result = tg_module._load_latest_macro()
+        self.assertEqual(result["_source"], "fallback", "錯誤新月檔應 fallback 到舊 Macro")
+        self.assertEqual(result["macro"]["vix"], 20, "應回傳舊 Macro 資料")
 
 
 class TestSharedWriterETF(unittest.TestCase):
@@ -749,7 +939,7 @@ class TestSharedWriterETF(unittest.TestCase):
             orig_out = vw.OUT
             vw.OUT = tmpdir
             try:
-                records = [{"code": "0050.TW", "yf": "0050.TW", "name": "元大台灣50", "close": 90.0, "as_of": "2026-12-18"}]
+                records = [{"symbol": "0050.TW", "date": "2026-12-18", "yf": "0050.TW", "name": "元大台灣50", "close": 90.0}]
                 result = self.write_month_file(
                     domain="tw-etf",
                     category="market",
@@ -806,21 +996,6 @@ class TestSharedWriterETF(unittest.TestCase):
         finally:
             shutil.rmtree(tmpdir, ignore_errors=True)
 
-
-class TestSharedWriterETF(unittest.TestCase):
-    def test_write_month_file_tw_etf(self):
-        from v2_2_shared_writer import SCHEMA_REGISTRY
-        key = ("tw-etf", "market")
-        self.assertIn(key, SCHEMA_REGISTRY)
-        schema = SCHEMA_REGISTRY[key]
-        self.assertEqual(schema.get("data_key"), "market_data")
-
-    def test_write_month_file_us_etf(self):
-        from v2_2_shared_writer import SCHEMA_REGISTRY
-        key = ("us-etf", "market")
-        self.assertIn(key, SCHEMA_REGISTRY)
-        schema = SCHEMA_REGISTRY[key]
-        self.assertEqual(schema.get("data_key"), "market_data")
 
 if __name__ == "__main__":
     unittest.main()
