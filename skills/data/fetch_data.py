@@ -2119,10 +2119,12 @@ def run_indices():
     }
     _gm_fpath = os.path.join(OUT, "global-market", f"global-market-indices-{stamp[:7]}.json")
     _gm_write_ok = False
-    # 空資料保護：若無有效索引且 Schema 不允許空資料，則跳過寫入（不產生錯誤）
+    _gm_skipped = False
+    # 空資料保護：若無有效索引且 Schema 不允許空資料，則跳過寫入（不視為失敗）
     if _gm_success_count == 0 and not SCHEMA_REGISTRY[("global-market", "indices")].get("allow_empty", False):
         LOG.info("Global Market indices 無有效資料，跳過月檔寫入（Schema 不允許空資料）")
         _gm_write_ok = True  # 主動跳過，不視為失敗
+        _gm_skipped = True
     else:
         try:
             # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
@@ -2175,10 +2177,12 @@ def run_indices():
     }
     _intl_fpath = os.path.join(OUT, "international-market", f"international-indices-{stamp[:7]}.json")
     _intl_write_ok = False
+    _intl_skipped = False
     # 空資料保護：無國際指數時跳過寫入
     if _intl_expected_count == 0:
         LOG.info("International Market indices 無資料，跳過月檔寫入")
         _intl_write_ok = True  # 主動跳過，不視為失敗
+        _intl_skipped = True
     else:
         try:
             # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
@@ -2231,10 +2235,12 @@ def run_indices():
     }
     _intl_etf_fpath = os.path.join(OUT, "international-market", f"international-etfs-{stamp[:7]}.json")
     _intl_etf_write_ok = False
+    _intl_etf_skipped = False
     # 空資料保護：無國際 ETF 時跳過寫入（Schema 不允許空資料）
     if _intl_etf_expected_count == 0:
         LOG.info("International Market ETFs 無資料，跳過月檔寫入（Schema 不允許空資料）")
         _intl_etf_write_ok = True  # 主動跳過，不視為失敗
+        _intl_etf_skipped = True
     else:
         try:
             # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
@@ -2250,18 +2256,44 @@ def run_indices():
 
     # Workflow 成功語意：新 Writer 失敗不影響舊 indices.json，但須明確回報
     _new_writers = [
-        ("global-market/indices", _gm_write_ok, _gm_status),
-        ("international-market/indices", _intl_write_ok, _intl_status),
-        ("international-market/etfs", _intl_etf_write_ok, _intl_etf_status),
+        {"name": "global-market/indices", "ok": _gm_write_ok, "status": _gm_status, "skipped": _gm_skipped},
+        {"name": "international-market/indices", "ok": _intl_write_ok, "status": _intl_status, "skipped": _intl_skipped},
+        {"name": "international-market/etfs", "ok": _intl_etf_write_ok, "status": _intl_etf_status, "skipped": _intl_etf_skipped},
     ]
-    _new_writers_failed = [name for name, ok, st in _new_writers if not ok]
-    _new_writers_partial = [name for name, ok, st in _new_writers if ok and st == "partial"]
-    if _new_writers_failed:
-        LOG.warn(f"新 Writer 寫入失敗（舊 indices.json 不受影響）：{', '.join(_new_writers_failed)}")
-    elif _new_writers_partial:
-        LOG.info(f"新 Writer 部分成功：{', '.join(_new_writers_partial)}")
+    _new_writers_failed = [w for w in _new_writers if not w["ok"] and not w["skipped"]]
+    _new_writers_partial = [w for w in _new_writers if w["ok"] and not w["skipped"] and w["status"] == "partial"]
+    _new_writers_skipped = [w for w in _new_writers if w["skipped"]]
+    _new_writers_written = [w for w in _new_writers if w["ok"] and not w["skipped"] and w["status"] == "complete"]
+
+    # 決定 indices 工作最終狀態（新 Writer 失敗不影響舊 indices.json 寫入，但須反映在 summary）
+    if _new_writers_failed and not _new_writers_written and not _new_writers_partial:
+        _indices_final_status = "failed"
+        _final_error = f"新 Writer 全部失敗：{', '.join(w['name'] for w in _new_writers_failed)}"
+    elif _new_writers_failed or _new_writers_partial:
+        _indices_final_status = "partial"
+        _failed_names = [w['name'] for w in _new_writers_failed]
+        _partial_names = [w['name'] for w in _new_writers_partial]
+        _final_error = None
+        if _failed_names:
+            _final_error = f"部分新 Writer 失敗：{', '.join(_failed_names)}"
+        elif _partial_names:
+            _final_error = f"部分新 Writer 寫入 partial：{', '.join(_partial_names)}"
     else:
-        LOG.info("所有新 Writer 寫入成功")
+        # 全部成功或全部 skipped
+        _indices_final_status = "complete"
+        _final_error = None
+
+    # 輸出摘要（不得出現「所有 Writer 寫入成功」卻同時有 failed 狀態）
+    if _new_writers_failed:
+        LOG.warn(f"新 Writer 寫入失敗（舊 indices.json 不受影響）：{', '.join(w['name'] for w in _new_writers_failed)}")
+    if _new_writers_partial:
+        LOG.info(f"新 Writer 部分成功（partial）：{', '.join(w['name'] for w in _new_writers_partial)}")
+    if _new_writers_skipped:
+        LOG.info(f"新 Writer 空資料跳過（skipped）：{', '.join(w['name'] for w in _new_writers_skipped)}")
+    if _new_writers_written:
+        LOG.info(f"新 Writer 寫入完成（written）：{', '.join(w['name'] for w in _new_writers_written)}")
+    if not _new_writers_failed and not _new_writers_partial and not _new_writers_written and not _new_writers_skipped:
+        LOG.info("所有新 Writer 已處理（無活動項目）")
 
     # v2.2 Global Macro 獨立月檔：只寫本輪成功取得的指標，避免 null 值混入數值 Schema。
     # legacy indices.json（含 19 ETFs）已先獨立完成；以下任何失敗不得回滾或阻斷舊檔。
@@ -2327,7 +2359,9 @@ def run_indices():
     LOG.stats["details"]["index_count"] = len(indices)
     LOG.stats["details"]["etf_count"] = len(etfs)
     LOG.info(f"完成 → data/indices.json (indices={len(indices)}, etfs={len(etfs)})")
-    LOG.finish(True)
+    # 新 Writer 全部失敗時，indices 工作不得標記為成功
+    _finish_ok = _indices_final_status != "failed"
+    LOG.finish(_finish_ok, error=_final_error)
 
 
 # ===== TWII K 線 =====
