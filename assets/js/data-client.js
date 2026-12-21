@@ -126,9 +126,71 @@
     return json('stocks').then(d => (d && Array.isArray(d.stocks)) ? d.stocks : []);
   }
 
+  /** 目前月份（YYYY-MM，Asia/Taipei，供月份檔名稱解析；不可硬編碼單一固定月份） */
+  function _currentMonth() {
+    const now = new Date();
+    // 以 UTC+8 計算，避免跨時區導致本月／上月錯誤
+    const local = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+    return local.toISOString().slice(0, 7);
+  }
+
   /** 讀取 indices.json（大盤、ETF、巨集指標） */
   function indices() {
-    return json('indices');
+    const month = _currentMonth();
+    const newFiles = [
+      `global-market/global-market-indices-${month}.json`,
+      `international-market/international-indices-${month}.json`,
+      `international-market/international-etfs-${month}.json`,
+    ];
+
+    // 嘗試讀取所有新月份檔；任一失敗即全部 fallback 到舊 indices.json
+    return Promise.all(newFiles.map(name => json(name).catch(() => null)))
+      .then(results => {
+        const [gmData, intlIdxData, intlEtfData] = results;
+
+        // 三個新月份檔皆可用時，優先使用新資料（舊檔僅作為未遷移類別來源）
+        if (gmData && Array.isArray(gmData.indices) &&
+            intlIdxData && Array.isArray(intlIdxData.indices) &&
+            intlEtfData && Array.isArray(intlEtfData.etfs)) {
+          return json('indices').then(old => {
+            const gmIndices = gmData.indices || [];
+            const intlIndices = intlIdxData.indices || [];
+            const intlEtfs = intlEtfData.etfs || [];
+
+            // === 指數合併規則：International Market 優先保留 market 分類 ===
+            // 1. International Market 的 14 個指數全部保留（含 CN/HK/JP/KR/EU 分類）
+            // 2. Global Market 僅補充與 International Market 不重疊的項目
+            // 3. 代號衝突時以 International Market 紀錄為準
+            const intlCodes = new Set(intlIndices.map(i => i.code || i.yf));
+            const gmOnly = gmIndices.filter(i => !intlCodes.has(i.code || i.yf));
+            const indices = [...intlIndices, ...gmOnly];
+
+            // === ETF 合併規則：International ETF 優先保留 market 分類 ===
+            // 1. International Market 的 8 檔 ETF 全部保留（含市場分類）
+            // 2. 舊 etfs 僅補充與 International ETF 不重疊的項目（TW ETF、US 等未遷移類別）
+            // 3. 代號衝突時以 International ETF 紀錄為準
+            const intlEtfCodes = new Set(intlEtfs.map(e => e.code || e.yf));
+            const otherEtfs = (old.etfs || []).filter(e => !intlEtfCodes.has(e.code || e.yf));
+            const etfs = [...intlEtfs, ...otherEtfs];
+
+            return {
+              meta: {
+                ...gmData.meta,
+                source: '新月份檔優先（global-market / international-market）+ indices.json fallback（未遷移類別）',
+                month,
+              },
+              indices,
+              etfs,
+              macro: old.macro || {},
+              unavailable_indices: gmData.unavailable_indices || [],
+              _source: 'new-monthly',
+            };
+          });
+        }
+
+        // 任一新資料失敗 → 全部 fallback 到舊 indices.json（行為與修改前相同）
+        return json('indices');
+      });
   }
 
   /** 讀取巨集指標 */
