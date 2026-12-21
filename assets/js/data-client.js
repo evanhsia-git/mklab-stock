@@ -189,7 +189,7 @@
         }
 
         // 任一新資料失敗 → 全部 fallback 到舊 indices.json（行為與修改前相同）
-        return json('indices');
+        return json('indices').then(old => ({ ...old, _source: 'fallback' }));
       });
   }
 
