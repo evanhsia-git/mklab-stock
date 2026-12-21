@@ -58,7 +58,116 @@ MONITORED = {
 
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
 
-# daily-update 失敗告警的寬限期（秒）：等待 retry-or-report 啟動重試。
+
+# ===== Phase C-3：新月份檔優先讀取輔助 =====
+def _current_month() -> str:
+    """回傳 Asia/Taipei YYYY-MM，供月份檔名稱解析。"""
+    local = dt.datetime.now(TAIPEI)
+    return local.strftime("%Y-%m")
+
+
+def _canonical_key(item: dict) -> str | None:
+    """標的識別鍵：統一使用 code || yf，避免不同檔案採不同順序導致錯誤去重。"""
+    if not isinstance(item, dict):
+        return None
+    return item.get("code") or item.get("yf")
+
+
+def _validate_indices_structure(doc) -> bool:
+    """驗證新月份檔結構：根節點為 dict，indices 為 list，且每個元素為 dict。"""
+    if not isinstance(doc, dict):
+        return False
+    indices = doc.get("indices")
+    if not isinstance(indices, list):
+        return False
+    for item in indices:
+        if not isinstance(item, dict):
+            return False
+    return True
+
+
+def _validate_etfs_structure(doc) -> bool:
+    """驗證 ETF 月份檔結構：根節點為 dict，etfs 為 list，且每個元素為 dict。"""
+    if not isinstance(doc, dict):
+        return False
+    etfs = doc.get("etfs")
+    if not isinstance(etfs, list):
+        return False
+    for item in etfs:
+        if not isinstance(item, dict):
+            return False
+    return True
+
+
+def _load_latest_indices() -> dict:
+    """優先讀取新獨立月份檔（global-market / international-market），
+    任一失敗則 fallback 到舊 data/indices.json。
+
+    合併規則（與 data-client.js indices() 一致）：
+    - International Market 指數/ETF 優先保留（含 CN/HK/JP/KR/EU 分類）
+    - Global Market 僅補充不重疊的項目
+    - macro 與未遷移類別（TW/US ETF）保留自舊 indices.json
+    """
+    month = _current_month()
+    new_files = [
+        f"data/global-market/global-market-indices-{month}.json",
+        f"data/international-market/international-indices-{month}.json",
+        f"data/international-market/international-etfs-{month}.json",
+    ]
+
+    fetched = {}
+    for name in new_files:
+        try:
+            fetched[name] = _fetch_json_or_none(name)
+        except Exception:
+            fetched[name] = None
+
+    # 結構驗證：根節點為 dict，indices/etfs 為 list；不符則視為該檔失敗
+    gm = fetched.get(new_files[0])
+    intl_idx = fetched.get(new_files[1])
+    intl_etf = fetched.get(new_files[2])
+    if gm is not None and not _validate_indices_structure(gm):
+        gm = None
+    if intl_idx is not None and not _validate_indices_structure(intl_idx):
+        intl_idx = None
+    if intl_etf is not None and not _validate_etfs_structure(intl_etf):
+        intl_etf = None
+
+    # 三個新月份檔皆可用時，優先使用新資料
+    if gm is not None and intl_idx is not None and intl_etf is not None:
+        old = _fetch_json_or_none("data/indices.json") or {}
+
+        gm_indices = gm.get("indices", []) or []
+        intl_indices = intl_idx.get("indices", []) or []
+        intl_etfs = intl_etf.get("etfs", []) or []
+
+        # International Market 指數優先；GM 僅補充不重疊項目（統一 code || yf）
+        intl_codes = {_canonical_key(i) for i in intl_indices if _canonical_key(i)}
+        gm_only = [i for i in gm_indices if _canonical_key(i) not in intl_codes]
+        indices = intl_indices + gm_only
+
+        # International Market ETF 優先；舊 etfs 僅補充不重疊項目（統一 code || yf）
+        intl_etf_codes = {_canonical_key(e) for e in intl_etfs if _canonical_key(e)}
+        other_etfs = [e for e in (old.get("etfs") or []) if _canonical_key(e) not in intl_etf_codes]
+        etfs = intl_etfs + other_etfs
+
+        return {
+            "meta": {
+                **gm.get("meta", {}),
+                "source": "新月份檔優先（global-market / international-market）+ indices.json fallback",
+                "month": month,
+            },
+            "indices": indices,
+            "etfs": etfs,
+            "macro": old.get("macro", {}),
+            "unavailable_indices": gm.get("unavailable_indices", []),
+        }
+
+    # 任一新資料失敗 → 全部 fallback 到舊 indices.json
+    return _fetch_json_or_none("data/indices.json") or {}
+
+
+# ===== 現有函數 =====
 RETRY_GRACE_SECONDS = 45
 # QA artifact 上傳可能短暫延遲；只在 workflow 已 completed 且 conclusion=failure 時重試。
 QA_ARTIFACT_ATTEMPTS = 3
@@ -206,7 +315,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     flog = _fetch_json_or_none("data/fetch-log.json") or {}
     emeta_doc = _fetch_json_or_none("data/etf-meta.json") or {}
     usetf = _fetch_json_or_none("data/us/us-etfs.json") or {}
-    idxdoc = _fetch_json_or_none("data/indices.json") or {}
+    idxdoc = _load_latest_indices() or {}
     manifest = _fetch_json_or_none("data/manifest.json") or {}
 
     def _meta(document):

@@ -59,7 +59,7 @@ except Exception as _e:  # pragma: no cover
 
 # 報告完整性契約的單一真相源在 scripts/ci_qa_verdict.py；此處只匯入、不複製。
 from ci_qa_verdict import (SCHEMA_VERSION, EXPECTED_CHECKS_TOTAL, REQUIRED_CHECKS,  # noqa: E402
-                           CONDITIONAL_CHECK_SLACK, effective_check_count)
+                          CONDITIONAL_CHECK_SLACK, effective_check_count)
 
 # ------------------------------------------------------------
 # 常數
@@ -834,6 +834,148 @@ def _sec_digest_provenance(stocks_data):
                  + ("同日官方收盤 finalized" if is_trading_day else "非交易日／日曆未列交易日"))
     except (OSError, UnicodeError, ValueError, TypeError, AttributeError) as e:
         c.error(f"Digest provenance 核驗失敗：{e}", "修復來源檔案後重新產生 Digest", "data/digest/")
+    add(c)
+
+
+# ===== Phase C-3：新月份檔優先讀取輔助（qa-gate 專用）=====
+_TAIPEI = dt.timezone(dt.timedelta(hours=8))
+
+
+def _current_month() -> str:
+    """回傳 Asia/Taipei YYYY-MM，供月份檔名稱解析。"""
+    return dt.datetime.now(_TAIPEI).strftime("%Y-%m")
+
+
+def _load_json_file(rel_path: str) -> dict | None:
+    """讀取 JSON 檔案，失敗回 None。"""
+    full = os.path.join(ROOT, rel_path)
+    try:
+        with open(full, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _canonical_key(item: dict) -> str | None:
+    """標的識別鍵：統一使用 code || yf，避免不同檔案採不同順序導致錯誤去重。"""
+    if not isinstance(item, dict):
+        return None
+    return item.get("code") or item.get("yf")
+
+
+def _validate_indices_structure(doc) -> bool:
+    """驗證新月份檔結構：根節點為 dict，indices 為 list。"""
+    if not isinstance(doc, dict):
+        return False
+    if not isinstance(doc.get("indices"), list):
+        return False
+    return True
+
+
+def _validate_etfs_structure(doc) -> bool:
+    """驗證 ETF 月份檔結構：根節點為 dict，etfs 為 list。"""
+    if not isinstance(doc, dict):
+        return False
+    if not isinstance(doc.get("etfs"), list):
+        return False
+    return True
+
+
+def _sec_p1p2_monthly_files():
+    """驗證 P1/P2 新月份檔存在與內容正確性。
+
+    檢查：
+    - global-market-indices-YYYY-MM.json 存在且有 indices 陣列
+    - international-indices-YYYY-MM.json 存在且有 14 個指數、CN/HK/JP/KR/EU 分類
+    - international-etfs-YYYY-MM.json 存在且有 8 檔 ETF、CN/HK/JP/EU 分類
+    - 舊 indices.json 未被刪除（相容性備援）
+    """
+    c = Check("Data", "P1/P2 新月份檔存在與內容正確性")
+    try:
+        month = _current_month()
+        gm_path = os.path.join(ROOT, "data", "global-market", f"global-market-indices-{month}.json")
+        intl_idx_path = os.path.join(ROOT, "data", "international-market", f"international-indices-{month}.json")
+        intl_etf_path = os.path.join(ROOT, "data", "international-market", f"international-etfs-{month}.json")
+        old_idx_path = os.path.join(ROOT, "data", "indices.json")
+
+        errors = []
+
+        # 1. 新月份檔存在
+        for p in (gm_path, intl_idx_path, intl_etf_path):
+            if not os.path.isfile(p):
+                errors.append(f"缺少新月份檔：{p}")
+
+        # 2. 舊 indices.json 保留（相容性備援，不刪除）
+        if not os.path.isfile(old_idx_path):
+            errors.append("舊 indices.json 已被刪除（相容性備援不可刪除）")
+
+        if errors:
+            c.error("；".join(errors), "執行 Phase C-1/C-2 Writer 遷移；確認新月份檔已產生", "data/")
+            add(c)
+            return
+
+        # 3. 內容正確性
+        gm = _load_json_file(gm_path) or {}
+        intl_idx = _load_json_file(intl_idx_path) or {}
+        intl_etf = _load_json_file(intl_etf_path) or {}
+        old_idx = _load_json_file(old_idx_path) or {}
+
+        # 結構驗證：根節點為 dict，indices/etfs 為 list；不符則視為檔案損壞
+        if not _validate_indices_structure(gm):
+            errors.append("global-market 月份檔結構不符（非 dict 或 indices 非 list）")
+        if not _validate_indices_structure(intl_idx):
+            errors.append("international-indices 月份檔結構不符（非 dict 或 indices 非 list）")
+        if not _validate_etfs_structure(intl_etf):
+            errors.append("international-etfs 月份檔結構不符（非 dict 或 etfs 非 list）")
+
+        gm_indices = gm.get("indices", []) or []
+        intl_indices = intl_idx.get("indices", []) or []
+        intl_etfs = intl_etf.get("etfs", []) or []
+
+        # 3.1 14 個國際指數全部存在
+        if len(intl_indices) != 14:
+            errors.append(f"國際指數數量應為 14，實際 {len(intl_indices)}")
+
+        # 3.2 逐筆驗證 market 分類
+        valid_markets = {"CN", "HK", "JP", "KR", "EU"}
+        for i in intl_indices:
+            m = i.get("market")
+            if m not in valid_markets:
+                errors.append(f"國際指數 {_canonical_key(i)} 市場分類無效：{m}")
+
+        # 3.3 8 檔國際 ETF 全部存在
+        if len(intl_etfs) != 8:
+            errors.append(f"國際 ETF 數量應為 8，實際 {len(intl_etfs)}")
+
+        # 3.4 ETF market 分類
+        etf_valid_markets = {"CN", "HK", "JP", "EU"}
+        for e in intl_etfs:
+            m = e.get("market")
+            if m not in etf_valid_markets:
+                errors.append(f"國際 ETF {_canonical_key(e)} 市場分類無效：{m}")
+
+        # 3.5 Global Market 獨有紀錄保留（不與 Intl 重疊的項目；統一 code || yf）
+        intl_codes = {_canonical_key(i) for i in intl_indices if _canonical_key(i)}
+        gm_only = [i for i in gm_indices if _canonical_key(i) not in intl_codes]
+        if len(gm_only) < 7:  # 預期至少 7 個 GM 獨有指數
+            errors.append(f"Global Market 獨有指數過少，預期 ≥7，實際 {len(gm_only)}")
+
+        # 3.6 舊 indices.json 仍有內容（未被清空）
+        old_indices = old_idx.get("indices", []) or []
+        if len(old_indices) < 1:
+            errors.append("舊 indices.json indices 為空（不應被清空）")
+
+        # 3.7 不產生重複代號（統一 code || yf）
+        merged_codes = [_canonical_key(i) for i in (intl_indices + gm_only) if _canonical_key(i)]
+        if len(merged_codes) != len(set(merged_codes)):
+            errors.append("合併後指數存在重複代號")
+
+        if errors:
+            c.error("；".join(errors), "檢查新月份檔內容與舊檔相容性", "data/")
+        else:
+            c.ok(f"P1/P2 新月份檔正常：GM={len(gm_indices)}指數，Intl={len(intl_indices)}指數/{len(intl_etfs)}ETF，舊indices.json保留")
+    except Exception as e:
+        c.error(f"P1/P2 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
     add(c)
 
 
@@ -1872,6 +2014,7 @@ def run(json_path=None, digest_provenance=False):
     stocks_data, rows = _sec_data()
     if digest_provenance and os.environ.get("DIGEST_REBUILT") == "true":
         _sec_digest_provenance(stocks_data)
+    _sec_p1p2_monthly_files()
     _sec_json_schema(stocks_path, ind_path, rows)
 
     src = _load_sources()

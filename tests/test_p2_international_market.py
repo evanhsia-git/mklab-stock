@@ -546,3 +546,869 @@ class TestRunLoggerFinish(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ===== Phase C-3 P0-1/P0-2/P0-3 後端讀取器整合測試 =====
+# 直接 import 正式讀取器的函式，不在測試檔另寫簡化邏輯冒充正式測試
+import os, sys, json, tempfile, shutil, types, unittest
+from unittest.mock import patch, MagicMock
+
+# ── Mock telegram_notify 才能安全 import telegram_report ──
+_telegram_notify_mock = types.ModuleType("telegram_notify")
+_telegram_notify_mock.send = lambda *a, **k: None
+_telegram_notify_mock.mask_secret = lambda s: s
+_telegram_notify_mock.load_config = lambda: {}
+_telegram_notify_mock.Config = type("Config", (), {})
+sys.modules["telegram_notify"] = _telegram_notify_mock
+
+# ── 將 scripts/ 與 skills/data/ 加入 sys.path ──
+_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(_root_dir, "scripts"))
+sys.path.insert(0, os.path.join(_root_dir, "skills", "data"))
+
+# ── 直接 import 正式讀取器的函式 ──
+from telegram_report import (  # noqa: E402
+    _canonical_key as tg_canonical_key,
+    _validate_indices_structure as tg_validate_indices,
+    _validate_etfs_structure as tg_validate_etfs,
+    _load_latest_indices as tg_load_latest_indices,
+)
+import telegram_report as tg_module  # 用於 patch _fetch_json_or_none
+
+from database_audit import (  # noqa: E402
+    _canonical_key as da_canonical_key,
+    _validate_indices_structure as da_validate_indices,
+    _validate_etfs_structure as da_validate_etfs,
+    _load_latest_indices as da_load_latest_indices,
+)
+import database_audit as da_module  # 用於修改 DATA 路徑
+
+from build_digest import (  # noqa: E402
+    _canonical_key as bd_canonical_key,
+    _validate_indices_structure as bd_validate_indices,
+    _validate_etfs_structure as bd_validate_etfs,
+    _load_latest_indices as bd_load_latest_indices,
+)
+import build_digest as bd_module  # 用於修改 DATA_DIR 路徑
+
+# ===== 測試月份設定（動態，與正式 _current_month() 保持同步）=====
+# 測試使用固定月份，並 patch 三個正式模組的 _current_month() 回傳此月份，
+# 確保測試 fixture 與正式 loader 使用同一月份，避免跨月失效。
+TEST_MONTH = "2026-12"
+
+
+# ===== P0-2：去重鍵測試（直接 import 正式 _canonical_key，不另寫簡化邏輯）=====
+class TestFormalCanonicalKey(unittest.TestCase):
+    """直接驗證正式讀取器的 _canonical_key()，所有三個模組必須一致。"""
+
+    modules = [
+        ("telegram", tg_canonical_key),
+        ("database_audit", da_canonical_key),
+        ("build_digest", bd_canonical_key),
+    ]
+
+    def test_code_priority_all_modules(self):
+        """code 欄位存在時優先使用 code（所有三個模組一致）。"""
+        for name, fn in self.modules:
+            with self.subTest(module=name):
+                self.assertEqual(fn({"code": "000001.SS", "yf": "^SS"}), "000001.SS")
+
+    def test_yf_fallback_all_modules(self):
+        """code 缺失時使用 yf（所有三個模組一致）。"""
+        for name, fn in self.modules:
+            with self.subTest(module=name):
+                self.assertEqual(fn({"yf": "^TWII"}), "^TWII")
+
+    def test_both_missing_all_modules(self):
+        """兩者皆缺失時回傳 None（所有三個模組一致）。"""
+        for name, fn in self.modules:
+            with self.subTest(module=name):
+                self.assertIsNone(fn({"name": "測試"}))
+
+    def test_non_dict_all_modules(self):
+        """非 dict 回傳 None（所有三個模組一致）。"""
+        for name, fn in self.modules:
+            with self.subTest(module=name):
+                self.assertIsNone(fn("string"))
+                self.assertIsNone(fn(None))
+                self.assertIsNone(fn([1, 2]))
+
+
+# ===== P0-3：結構驗證測試（直接呼叫正式驗證函式，不只用 isinstance 測內建行為）=====
+class TestFormalStructureValidation(unittest.TestCase):
+    """直接呼叫正式 _validate_indices_structure() / _validate_etfs_structure()。"""
+
+    modules = [
+        ("telegram", tg_validate_indices, tg_validate_etfs),
+        ("database_audit", da_validate_indices, da_validate_etfs),
+        ("build_digest", bd_validate_indices, bd_validate_etfs),
+    ]
+
+    def test_root_not_dict(self):
+        """根節點為 list 視為失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(vi([1, 2, 3]), f"{name}: 根節點 list 應視為失敗")
+                self.assertFalse(ve([1, 2, 3]), f"{name}: ETF 根節點 list 應視為失敗")
+
+    def test_indices_missing(self):
+        """indices 欄位缺失視為失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(vi({"etfs": []}), f"{name}: indices 缺失應視為失敗")
+                self.assertFalse(vi({}), f"{name}: 空 dict 應視為失敗")
+
+    def test_indices_not_list(self):
+        """indices 非 list 視為失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(vi({"indices": "not_a_list"}), f"{name}: indices 字串應視為失敗")
+                self.assertFalse(vi({"indices": None}), f"{name}: indices None 應視為失敗")
+                self.assertFalse(vi({"indices": 123}), f"{name}: indices 數字應視為失敗")
+
+    def test_etfs_missing(self):
+        """etfs 欄位缺失視為失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(ve({"indices": []}), f"{name}: etfs 缺失應視為失敗")
+                self.assertFalse(ve({}), f"{name}: 空 dict 應視為失敗")
+
+    def test_etfs_not_list(self):
+        """etfs 非 list 視為失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(ve({"etfs": "not_a_list"}), f"{name}: etfs 字串應視為失敗")
+                self.assertFalse(ve({"etfs": None}), f"{name}: etfs None 應視為失敗")
+
+    def test_valid_structure(self):
+        """正確結構通過驗證。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertTrue(vi({"indices": []}), f"{name}: 有效 indices 應通過")
+                self.assertTrue(ve({"etfs": []}), f"{name}: 有效 etfs 應通過")
+                self.assertTrue(vi({"indices": [], "etfs": []}), f"{name}: 完整結構應通過")
+
+    # ===== P0-2：陣列元素驗證（每個元素必須為 dict）=====
+    def test_indices_empty_array(self):
+        """空 indices 陣列應視為有效。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertTrue(vi({"indices": []}), f"{name}: 空 indices 應通過")
+
+    def test_etfs_empty_array(self):
+        """空 etfs 陣列應視為有效。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertTrue(ve({"etfs": []}), f"{name}: 空 etfs 應通過")
+
+    def test_indices_all_valid_dicts(self):
+        """indices 全部為 dict 應通過。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertTrue(
+                    vi({"indices": [{"code": "000001.SS"}, {"code": "^HSI"}]}),
+                    f"{name}: 全部 dict indices 應通過",
+                )
+
+    def test_etfs_all_valid_dicts(self):
+        """etfs 全部為 dict 應通過。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertTrue(
+                    ve({"etfs": [{"code": "510300.SS"}, {"code": "2800.HK"}]}),
+                    f"{name}: 全部 dict etfs 應通過",
+                )
+
+    def test_indices_mixed_valid_invalid(self):
+        """indices 混合合法與非法元素應視為失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(
+                    vi({"indices": [{"code": "000001.SS"}, None]}),
+                    f"{name}: indices 含 null 元素應失敗",
+                )
+                self.assertFalse(
+                    vi({"indices": [{"code": "000001.SS"}, "invalid"]}),
+                    f"{name}: indices 含字串元素應失敗",
+                )
+                self.assertFalse(
+                    vi({"indices": [{"code": "000001.SS"}, 123]}),
+                    f"{name}: indices 含數字元素應失敗",
+                )
+
+    def test_etfs_mixed_valid_invalid(self):
+        """etfs 混合合法與非法元素應視為失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(
+                    ve({"etfs": [{"code": "510300.SS"}, None]}),
+                    f"{name}: etfs 含 null 元素應失敗",
+                )
+                self.assertFalse(
+                    ve({"etfs": [{"code": "510300.SS"}, "invalid"]}),
+                    f"{name}: etfs 含字串元素應失敗",
+                )
+                self.assertFalse(
+                    ve({"etfs": [{"code": "510300.SS"}, 123]}),
+                    f"{name}: etfs 含數字元素應失敗",
+                )
+
+    def test_indices_root_not_dict(self):
+        """indices 驗證：根節點非 dict 應失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(vi(None), f"{name}: indices 根節點 None 應失敗")
+                self.assertFalse(vi("string"), f"{name}: indices 根節點字串應失敗")
+                self.assertFalse(vi([1, 2, 3]), f"{name}: indices 根節點 list 應失敗")
+
+    def test_etfs_root_not_dict(self):
+        """etfs 驗證：根節點非 dict 應失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(ve(None), f"{name}: etfs 根節點 None 應失敗")
+                self.assertFalse(ve("string"), f"{name}: etfs 根節點字串應失敗")
+                self.assertFalse(ve([1, 2, 3]), f"{name}: etfs 根節點 list 應失敗")
+
+    def test_indices_missing_array_field(self):
+        """indices 欄位缺失時應失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(vi({"etfs": []}), f"{name}: 缺少 indices 欄位應失敗")
+                self.assertFalse(vi({}), f"{name}: 空 dict 應失敗")
+
+    def test_etfs_missing_array_field(self):
+        """etfs 欄位缺失時應失敗。"""
+        for name, vi, ve in self.modules:
+            with self.subTest(module=name):
+                self.assertFalse(ve({"indices": []}), f"{name}: 缺少 etfs 欄位應失敗")
+                self.assertFalse(ve({}), f"{name}: 空 dict 應失敗")
+
+
+# ===== P0-1：Telegram 路徑測試（Mock _fetch_json_or_none，呼叫正式 _load_latest_indices）=====
+class TestTelegramPathIntegration(unittest.TestCase):
+    """Mock _fetch_json_or_none，直接呼叫正式 telegram_report._load_latest_indices()，
+    驗證實際傳入的路徑都包含 data/ 前綴。"""
+
+    @classmethod
+    def setUpClass(cls):
+        """Patch telegram_report._current_month() 回傳 TEST_MONTH，
+        確保測試與正式 loader 使用同一月份。"""
+        cls._tg_patch = patch.object(tg_module, "_current_month", return_value=TEST_MONTH)
+        cls._tg_patch.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        """停止 patch。"""
+        cls._tg_patch.stop()
+
+    def _make_monthly_bodies(self):
+        gm_body = {
+            "meta": {"data_domain": "global-market", "month": "2026-12"},
+            "indices": [
+                {"yf": "^TWII", "name": "加權", "market": None, "close": 100},
+                {"yf": "^GSPC", "name": "S&P 500", "market": None, "close": 200},
+            ],
+            "unavailable_indices": [],
+        }
+        intl_idx_body = {
+            "meta": {"data_domain": "international-market", "month": "2026-12"},
+            "indices": [
+                {"code": "000001.SS", "yf": "000001.SS", "name": "上證", "market": "CN", "close": 100},
+                {"code": "^HSI", "yf": "^HSI", "name": "恆生", "market": "HK", "close": 200},
+            ],
+        }
+        intl_etf_body = {
+            "meta": {"data_domain": "international-market", "month": "2026-12"},
+            "etfs": [
+                {"code": "510300.SS", "yf": "510300.SS", "name": "華夏300", "market": "CN", "close": 4},
+            ],
+        }
+        old_body = {
+            "meta": {"index_count": 2, "etf_count": 2, "macro_count": 1},
+            "indices": [
+                {"code": "^TWII", "name": "加權(舊)", "close": 999},
+                {"code": "0050.TW", "name": "元大50(舊)", "close": 5},
+            ],
+            "etfs": [
+                {"code": "510300.SS", "name": "華夏300(舊)", "close": 3},
+                {"code": "SPY", "name": "SPY(舊)", "close": 500},
+            ],
+            "macro": {"vix": 20},
+        }
+        return gm_body, intl_idx_body, intl_etf_body, old_body
+
+    def test_all_new_files_valid_uses_new_data(self):
+        """三個新月份檔皆有效時，優先採用新資料；路徑皆包含 data/。"""
+        gm_body, intl_idx_body, intl_etf_body, old_body = self._make_monthly_bodies()
+
+        captured_urls = []
+
+        def fake_fetch(name):
+            captured_urls.append(name)
+            if name.endswith("global-market-indices-2026-12.json"):
+                return gm_body
+            if name.endswith("international-indices-2026-12.json"):
+                return intl_idx_body
+            if name.endswith("international-etfs-2026-12.json"):
+                return intl_etf_body
+            if name == "data/indices.json":
+                return old_body
+            return None
+
+        with patch.object(tg_module, "_fetch_json_or_none", side_effect=fake_fetch):
+            result = tg_load_latest_indices()
+
+        # 驗證實際傳入的路徑都包含 data/
+        for url in captured_urls:
+            self.assertTrue(
+                url.startswith("data/"), f"Telegram 路徑應以 data/ 開頭：{url}"
+            )
+
+        # 驗證合併結果：Intl 優先，GM 獨有補充，無重複
+        codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+        self.assertIn("000001.SS", codes, "國際指數 000001.SS 應保留")
+        self.assertIn("^HSI", codes, "國際指數 ^HSI 應保留")
+        self.assertIn("^TWII", codes, "GM 獨有 ^TWII 應保留")
+        self.assertIn("^GSPC", codes, "GM 獨有 ^GSPC 應保留")
+        self.assertEqual(
+            len(codes), len(set(codes)), "不應有重複代號"
+        )
+
+        # macro 應來自舊檔
+        self.assertEqual(result.get("macro", {}).get("vix"), 20)
+
+    def test_any_new_file_fallback_all_to_old(self):
+        """任一新月份檔失敗時，全部 fallback 到舊 data/indices.json。"""
+        gm_body, intl_idx_body, intl_etf_body, old_body = self._make_monthly_bodies()
+
+        def fake_fetch(name):
+            if name.endswith("global-market-indices-2026-12.json"):
+                return None  # GM 檔失敗
+            if name.endswith("international-indices-2026-12.json"):
+                return intl_idx_body
+            if name.endswith("international-etfs-2026-12.json"):
+                return intl_etf_body
+            if name == "data/indices.json":
+                return old_body
+            return None
+
+        with patch.object(tg_module, "_fetch_json_or_none", side_effect=fake_fetch):
+            result = tg_load_latest_indices()
+
+        # Fallback 結果應與舊檔一致
+        codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+        self.assertIn("^TWII", codes, "fallback 應回傳舊檔 ^TWII")
+        self.assertIn("0050.TW", codes, "fallback 應回傳舊檔 0050.TW（在 indices 中）")
+        etf_codes = [e.get("code") or e.get("yf") for e in result["etfs"]]
+        self.assertIn("SPY", etf_codes, "fallback 應回傳舊檔 SPY")
+        self.assertEqual(result.get("macro", {}).get("vix"), 20, "fallback 應回傳舊檔 macro")
+
+    def test_malformed_json_structure_fallback(self):
+        """JSON 結構不符（根節點非 dict / indices 非 list）時 fallback。"""
+        gm_body, intl_idx_body, intl_etf_body, old_body = self._make_monthly_bodies()
+
+        def fake_fetch(name):
+            if name.endswith("global-market-indices-2026-12.json"):
+                return [1, 2, 3]  # 根節點不是 dict
+            if name.endswith("international-indices-2026-12.json"):
+                return intl_idx_body
+            if name.endswith("international-etfs-2026-12.json"):
+                return intl_etf_body
+            if name == "data/indices.json":
+                return old_body
+            return None
+
+        with patch.object(tg_module, "_fetch_json_or_none", side_effect=fake_fetch):
+            result = tg_load_latest_indices()
+
+        # 應 fallback 到舊檔
+        codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+        self.assertIn("^TWII", codes, "結構不符時應 fallback 到舊檔")
+
+    def test_old_file_missing_no_fake_success(self):
+        """舊檔不存在且新檔不全時，不得偽裝成新資料成功。
+
+        當新檔全部有效但舊檔缺失時，正式程式會使用新資料（舊 etfs/macro 為空），
+        這不算偽裝。偽裝是指：新檔不全、舊檔又缺失時仍回傳新資料。
+        """
+        gm_body, intl_idx_body, intl_etf_body, _ = self._make_monthly_bodies()
+
+        def fake_fetch(name):
+            if name.endswith("global-market-indices-2026-12.json"):
+                return None  # GM 檔失敗
+            if name.endswith("international-indices-2026-12.json"):
+                return intl_idx_body
+            if name.endswith("international-etfs-2026-12.json"):
+                return intl_etf_body
+            if name == "data/indices.json":
+                return None  # 舊檔不存在
+            return None
+
+        with patch.object(tg_module, "_fetch_json_or_none", side_effect=fake_fetch):
+            result = tg_load_latest_indices()
+
+        # 新檔不全 + 舊檔缺失 → 應回傳空 dict，不得偽裝成功
+        self.assertEqual(result, {}, "新檔不全且舊檔缺失時不得偽裝成功")
+
+
+# ===== P0-4：三個後端讀取器整合測試 =====
+class TestBackendReaderIntegration(unittest.TestCase):
+    """對 Telegram、Database Audit、Digest 的正式讀取器分別驗證遷移與 fallback。"""
+
+    @classmethod
+    def setUpClass(cls):
+        """Patch 三個正式模組的 _current_month() 回傳 TEST_MONTH，
+        確保測試 fixture 與正式 loader 使用同一月份。"""
+        cls._tg_patch = patch.object(tg_module, "_current_month", return_value=TEST_MONTH)
+        cls._da_patch = patch.object(da_module, "_current_month", return_value=TEST_MONTH)
+        cls._bd_patch = patch.object(bd_module, "_current_month", return_value=TEST_MONTH)
+        cls._tg_patch.start()
+        cls._da_patch.start()
+        cls._bd_patch.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        """停止所有 patch。"""
+        cls._tg_patch.stop()
+        cls._da_patch.stop()
+        cls._bd_patch.stop()
+
+    def _make_monthly_bodies(self):
+        gm_body = {
+            "meta": {},
+            "indices": [
+                {"yf": "^TWII", "market": None, "close": 100},
+                {"yf": "^GSPC", "market": None, "close": 200},
+            ],
+            "unavailable_indices": [],
+        }
+        intl_idx_body = {
+            "meta": {},
+            "indices": [
+                {"code": "000001.SS", "yf": "000001.SS", "market": "CN", "close": 100},
+                {"code": "^HSI", "yf": "^HSI", "market": "HK", "close": 200},
+            ],
+        }
+        intl_etf_body = {
+            "meta": {},
+            "etfs": [
+                {"code": "510300.SS", "yf": "510300.SS", "market": "CN", "close": 4},
+            ],
+        }
+        old_body = {
+            "meta": {},
+            "indices": [
+                {"yf": "^TWII", "close": 999},
+                {"yf": "0050.TW", "close": 5},
+            ],
+            "etfs": [
+                {"code": "510300.SS", "close": 3},
+                {"code": "0050.TW", "close": 150},
+                {"code": "SPY", "close": 500},
+            ],
+            "macro": {"vix": 20},
+        }
+        return gm_body, intl_idx_body, intl_etf_body, old_body
+
+    def _make_test_data_dir(
+        self,
+        gm_valid=True,
+        intl_idx_valid=True,
+        intl_etf_valid=True,
+        gm_malformed=False,
+        intl_idx_malformed=False,
+        intl_etf_malformed=False,
+        old_exists=True,
+    ):
+        """建立臨時資料目錄，回傳 (tmpdir)。使用 TEST_MONTH 確保與正式 loader 同一月份。"""
+        tmpdir = tempfile.mkdtemp()
+        data_dir = os.path.join(tmpdir, "data")
+        os.makedirs(os.path.join(data_dir, "global-market"), exist_ok=True)
+        os.makedirs(os.path.join(data_dir, "international-market"), exist_ok=True)
+        month = TEST_MONTH
+
+        gm_path = os.path.join(
+            data_dir, "global-market", f"global-market-indices-{month}.json"
+        )
+        intl_idx_path = os.path.join(
+            data_dir, "international-market", f"international-indices-{month}.json"
+        )
+        intl_etf_path = os.path.join(
+            data_dir, "international-market", f"international-etfs-{month}.json"
+        )
+        old_path = os.path.join(data_dir, "indices.json")
+
+        if gm_valid:
+            gm_body = {
+                "meta": {},
+                "indices": [{"yf": "^TWII", "market": None}],
+                "unavailable_indices": [],
+            }
+            if gm_malformed:
+                gm_body = [1, 2, 3]
+            with open(gm_path, "w") as f:
+                json.dump(gm_body, f)
+
+        if intl_idx_valid:
+            intl_body = {
+                "meta": {},
+                "indices": [{"code": "000001.SS", "market": "CN"}],
+            }
+            if intl_idx_malformed:
+                intl_body = {"indices": "not_a_list"}
+            with open(intl_idx_path, "w") as f:
+                json.dump(intl_body, f)
+
+        if intl_etf_valid:
+            etf_body = {
+                "meta": {},
+                "etfs": [{"code": "510300.SS", "market": "CN"}],
+            }
+            if intl_etf_malformed:
+                etf_body = {"etfs": "not_a_list"}
+            with open(intl_etf_path, "w") as f:
+                json.dump(etf_body, f)
+
+        if old_exists:
+            old_body = {
+                "meta": {},
+                "indices": [{"yf": "^TWII", "close": 999}],
+                "etfs": [{"code": "0050.TW"}, {"code": "SPY"}],
+                "macro": {"vix": 20},
+            }
+            with open(old_path, "w") as f:
+                json.dump(old_body, f)
+
+        return tmpdir
+
+    def _cleanup(self, tmpdir):
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+    # ── Telegram 整合 ──
+    def test_telegram_all_valid_uses_new(self):
+        """Telegram：三個新檔有效時優先採用新資料。"""
+        gm_body, intl_idx_body, intl_etf_body, old_body = self._make_monthly_bodies()
+        captured = []
+
+        def fake_fetch(name):
+            captured.append(name)
+            if "global-market-indices" in name:
+                return gm_body
+            if "international-indices" in name:
+                return intl_idx_body
+            if "international-etfs" in name:
+                return intl_etf_body
+            if name == "data/indices.json":
+                return old_body
+            return None
+
+        with patch.object(
+            tg_module, "_fetch_json_or_none", side_effect=fake_fetch
+        ):
+            result = tg_load_latest_indices()
+
+        codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+        self.assertIn("000001.SS", codes, "國際指數應保留")
+        self.assertIn("^TWII", codes, "GM 獨有指數應保留")
+        self.assertEqual(
+            len(codes), len(set(codes)), "不應有重複代號"
+        )
+        self.assertTrue(
+            all(u.startswith("data/") for u in captured),
+            "所有路徑都應包含 data/",
+        )
+
+    def test_telegram_any_fails_fallback(self):
+        """Telegram：任一新檔失敗時全部 fallback。"""
+        gm_body, intl_idx_body, intl_etf_body, old_body = self._make_monthly_bodies()
+
+        def fake_fetch(name):
+            if "global-market-indices" in name:
+                return None  # GM 檔失敗
+            if "international-indices" in name:
+                return intl_idx_body
+            if "international-etfs" in name:
+                return intl_etf_body
+            if name == "data/indices.json":
+                return old_body
+            return None
+
+        with patch.object(
+            tg_module, "_fetch_json_or_none", side_effect=fake_fetch
+        ):
+            result = tg_load_latest_indices()
+
+        codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+        self.assertIn("^TWII", codes, "fallback 應回傳舊檔")
+        self.assertIn(
+            "SPY",
+            [e.get("code") or e.get("yf") for e in result["etfs"]],
+            "fallback 應回傳舊 ETF",
+        )
+        self.assertEqual(
+            result.get("macro", {}).get("vix"), 20, "fallback 應回傳舊 macro"
+        )
+
+    def test_telegram_malformed_fallback(self):
+        """Telegram：malformed JSON 結構時 fallback。"""
+        gm_body, intl_idx_body, intl_etf_body, old_body = self._make_monthly_bodies()
+
+        def fake_fetch(name):
+            if "global-market-indices" in name:
+                return {"indices": "not_a_list"}  # 結構不符
+            if "international-indices" in name:
+                return intl_idx_body
+            if "international-etfs" in name:
+                return intl_etf_body
+            if name == "data/indices.json":
+                return old_body
+            return None
+
+        with patch.object(
+            tg_module, "_fetch_json_or_none", side_effect=fake_fetch
+        ):
+            result = tg_load_latest_indices()
+
+        codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+        self.assertIn("^TWII", codes, "結構不符時應 fallback")
+
+    def test_telegram_old_missing_no_fake(self):
+        """Telegram：新檔不全 + 舊檔缺失時，不偽裝成功。"""
+        gm_body, intl_idx_body, intl_etf_body, _ = self._make_monthly_bodies()
+
+        def fake_fetch(name):
+            if "global-market-indices" in name:
+                return None  # GM 檔失敗
+            if "international-indices" in name:
+                return intl_idx_body
+            if "international-etfs" in name:
+                return intl_etf_body
+            if name == "data/indices.json":
+                return None  # 舊檔不存在
+            return None
+
+        with patch.object(
+            tg_module, "_fetch_json_or_none", side_effect=fake_fetch
+        ):
+            result = tg_load_latest_indices()
+
+        self.assertEqual(result, {}, "新檔不全且舊檔缺失時不得偽裝成功")
+
+    # ── Database Audit 整合 ──
+    def test_database_audit_all_valid_uses_new(self):
+        """Database Audit：三個新檔有效時優先採用新資料。"""
+        tmpdir = self._make_test_data_dir()
+        try:
+            orig_data = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("000001.SS", codes, "國際指數應保留")
+                self.assertIn("^TWII", codes, "GM 獨有指數應保留")
+                self.assertEqual(
+                    len(codes), len(set(codes)), "不應有重複代號"
+                )
+            finally:
+                da_module.DATA = orig_data
+        finally:
+            self._cleanup(tmpdir)
+
+    def test_database_audit_any_fails_fallback(self):
+        """Database Audit：任一新檔失敗時全部 fallback。"""
+        tmpdir = self._make_test_data_dir(gm_valid=False)
+        try:
+            orig_data = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("^TWII", codes, "fallback 應回傳舊檔")
+                self.assertEqual(
+                    result.get("macro", {}).get("vix"), 20, "fallback 應回傳舊 macro"
+                )
+            finally:
+                da_module.DATA = orig_data
+        finally:
+            self._cleanup(tmpdir)
+
+    def test_database_audit_malformed_fallback(self):
+        """Database Audit：malformed JSON 結構時 fallback。"""
+        tmpdir = self._make_test_data_dir(gm_malformed=True)
+        try:
+            orig_data = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("^TWII", codes, "結構不符時應 fallback")
+            finally:
+                da_module.DATA = orig_data
+        finally:
+            self._cleanup(tmpdir)
+
+    def test_database_audit_old_missing_no_fake(self):
+        """Database Audit：新檔不全 + 舊檔缺失時，不偽裝成功。"""
+        tmpdir = self._make_test_data_dir(old_exists=False, gm_valid=False)
+        try:
+            orig_data = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                self.assertEqual(result, {}, "新檔不全且舊檔缺失時不得偽裝成功")
+            finally:
+                da_module.DATA = orig_data
+        finally:
+            self._cleanup(tmpdir)
+
+    # ── Digest 整合 ──
+    def test_digest_all_valid_uses_new(self):
+        """Digest：三個新檔有效時優先採用新資料。"""
+        tmpdir = self._make_test_data_dir()
+        try:
+            orig_data_dir = bd_module.DATA_DIR
+            bd_module.DATA_DIR = os.path.join(tmpdir, "data")
+            try:
+                result = bd_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("000001.SS", codes, "國際指數應保留")
+                self.assertIn("^TWII", codes, "GM 獨有指數應保留")
+                self.assertEqual(
+                    len(codes), len(set(codes)), "不應有重複代號"
+                )
+            finally:
+                bd_module.DATA_DIR = orig_data_dir
+        finally:
+            self._cleanup(tmpdir)
+
+    def test_digest_any_fails_fallback(self):
+        """Digest：任一新檔失敗時全部 fallback。"""
+        tmpdir = self._make_test_data_dir(intl_idx_valid=False)
+        try:
+            orig_data_dir = bd_module.DATA_DIR
+            bd_module.DATA_DIR = os.path.join(tmpdir, "data")
+            try:
+                result = bd_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("^TWII", codes, "fallback 應回傳舊檔")
+                self.assertEqual(
+                    result.get("macro", {}).get("vix"), 20, "fallback 應回傳舊 macro"
+                )
+            finally:
+                bd_module.DATA_DIR = orig_data_dir
+        finally:
+            self._cleanup(tmpdir)
+
+    def test_digest_malformed_fallback(self):
+        """Digest：malformed JSON 結構時 fallback。"""
+        tmpdir = self._make_test_data_dir(intl_etf_malformed=True)
+        try:
+            orig_data_dir = bd_module.DATA_DIR
+            bd_module.DATA_DIR = os.path.join(tmpdir, "data")
+            try:
+                result = bd_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("^TWII", codes, "結構不符時應 fallback")
+            finally:
+                bd_module.DATA_DIR = orig_data_dir
+        finally:
+            self._cleanup(tmpdir)
+
+    def test_digest_old_missing_no_fake(self):
+        """Digest：新檔不全 + 舊檔缺失時，不偽裝成功。"""
+        tmpdir = self._make_test_data_dir(old_exists=False, intl_idx_valid=False)
+        try:
+            orig_data_dir = bd_module.DATA_DIR
+            bd_module.DATA_DIR = os.path.join(tmpdir, "data")
+            try:
+                result = bd_load_latest_indices()
+                self.assertEqual(result, {}, "新檔不全且舊檔缺失時不得偽裝成功")
+            finally:
+                bd_module.DATA_DIR = orig_data_dir
+        finally:
+            self._cleanup(tmpdir)
+
+    # ===== P0-1：月份不匹配防假通過測試 =====
+    def test_month_mismatch_no_false_pass(self):
+        """當測試 fixture 月份與正式 loader 月份不一致時，
+        不得產生假通過（應 fallback 到舊 indices.json）。"""
+        tmpdir = tempfile.mkdtemp()
+        data_dir = os.path.join(tmpdir, "data")
+        os.makedirs(os.path.join(data_dir, "global-market"), exist_ok=True)
+        os.makedirs(os.path.join(data_dir, "international-market"), exist_ok=True)
+
+        # 建立不同月份（2026-01）的 fixture，但 loader 會找 TEST_MONTH (2026-12)
+        wrong_month = "2026-01"
+        gm_path = os.path.join(
+            data_dir, "global-market", f"global-market-indices-{wrong_month}.json"
+        )
+        intl_idx_path = os.path.join(
+            data_dir, "international-market", f"international-indices-{wrong_month}.json"
+        )
+        intl_etf_path = os.path.join(
+            data_dir, "international-market", f"international-etfs-{wrong_month}.json"
+        )
+        old_path = os.path.join(data_dir, "indices.json")
+
+        # 寫入錯誤月份的新檔（loader 不會讀到，因為它找 TEST_MONTH）
+        with open(gm_path, "w") as f:
+            json.dump({"meta": {}, "indices": [{"yf": "^TWII"}]}, f)
+        with open(intl_idx_path, "w") as f:
+            json.dump({"meta": {}, "indices": [{"code": "000001.SS"}]}, f)
+        with open(intl_etf_path, "w") as f:
+            json.dump({"meta": {}, "etfs": [{"code": "510300.SS"}]}, f)
+
+        # 舊檔存在
+        old_body = {
+            "meta": {},
+            "indices": [{"yf": "^TWII", "close": 999}],
+            "etfs": [{"code": "0050.TW"}, {"code": "SPY"}],
+            "macro": {"vix": 20},
+        }
+        with open(old_path, "w") as f:
+            json.dump(old_body, f)
+
+        try:
+            # Telegram：loader 找 TEST_MONTH 檔，找不到 → fallback
+            def telegram_fetch(name):
+                if name == "data/indices.json":
+                    return old_body
+                return None
+
+            with patch.object(tg_module, "_fetch_json_or_none", side_effect=telegram_fetch):
+                result = tg_load_latest_indices()
+            codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+            self.assertIn("^TWII", codes, "Telegram 月份不匹配時應 fallback 到舊檔")
+            self.assertEqual(
+                result.get("macro", {}).get("vix"), 20,
+                "Telegram fallback 應保留舊 macro",
+            )
+
+            # Database Audit：loader 找 TEST_MONTH 檔，找不到 → fallback
+            orig_data = da_module.DATA
+            da_module.DATA = os.path.join(tmpdir, "data")
+            try:
+                result = da_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("^TWII", codes, "月份不匹配時應 fallback 到舊檔")
+                self.assertEqual(
+                    result.get("macro", {}).get("vix"), 20, "fallback 應回傳舊 macro"
+                )
+            finally:
+                da_module.DATA = orig_data
+
+            # Digest：同上
+            orig_data_dir = bd_module.DATA_DIR
+            bd_module.DATA_DIR = os.path.join(tmpdir, "data")
+            try:
+                result = bd_load_latest_indices()
+                codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+                self.assertIn("^TWII", codes, "月份不匹配時應 fallback 到舊檔")
+            finally:
+                bd_module.DATA_DIR = orig_data_dir
+        finally:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
