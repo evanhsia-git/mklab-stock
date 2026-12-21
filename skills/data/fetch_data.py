@@ -2071,6 +2071,131 @@ def run_indices():
                        {"meta": meta, "indices": indices, "etfs": etfs, "macro": macro},
                        indent=2)
 
+    # ===== P1: Global Market indices 獨立月檔（直接寫入，保持現有格式含 unavailable_indices）=====
+    # 將已抓取的 indices 結果分為有效行情與無有效行情兩組
+    _gm_indices_valid = []
+    _gm_indices_unavailable = []
+    for _r in indices:
+        if _r.get("close") is not None:
+            _gm_indices_valid.append(_r)
+        else:
+            _gm_indices_unavailable.append({
+                "yf": _r.get("yf"),
+                "name": _r.get("name"),
+                "desc": _r.get("desc", ""),
+                "status": "unavailable",
+                "reason": "close_null",
+                "note": "無有效行情資料，保留代碼及追蹤需求",
+            })
+    _gm_success_count = len(_gm_indices_valid)
+    _gm_failed = [r.get("yf") for r in _gm_indices_unavailable]
+    _gm_status = (
+        "complete" if _gm_success_count == len(indices) and len(indices) > 0
+        else "partial" if _gm_success_count > 0
+        else "failed"
+    )
+    _gm_payload = {
+        "meta": {
+            "data_domain": "global-market",
+            "data_category": "indices",
+            "as_of": stamp,
+            "published_at": stamp,
+            "source": "yfinance (免 key, 雲端 pip install) + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）",
+            "schema_version": "1.0.0",
+            "record_count": _gm_success_count,
+            "index_count": _gm_success_count,
+            "etf_count": 0,
+            "month": stamp[:7],
+            "status": _gm_status,
+            "note": "ETF 已從 global-market-indices 移出，避免與 P3/P5 重複搬遷。本檔僅包含有有效行情的市場指數。無有效行情者已移至 unavailable_indices，保留代碼及追蹤需求。etfs 陣列為空。etf_count=0 表示無 ETF 資料，不與索引計數混用。US10y 歸類於 macro（利率），不得錯誤歸類為匯率（fx）。",
+        },
+        "indices": _gm_indices_valid,
+        "etfs": [],
+        "unavailable_indices": _gm_indices_unavailable,
+    }
+    _gm_fpath = os.path.join(OUT, "global-market", f"global-market-indices-{stamp[:7]}.json")
+    try:
+        _atomic_write_json(_gm_fpath, _gm_payload, indent=2)
+        LOG.info(f"Global Market indices 月檔寫入完成：本輪 {_gm_success_count}/{len(indices)}，月檔累積 {_gm_success_count} 筆")
+    except Exception as _gm_error:
+        LOG.warn(f"Global Market indices 月檔寫入例外（舊 indices.json 不受影響）：{_gm_error}")
+
+    # ===== P2: International Market indices 獨立月檔（直接寫入，保持現有文件名）=====
+    _intl_indices = [r for r in indices if r.get("market") in ("CN", "HK", "JP", "KR", "EU")]
+    # Schema 要求 code 欄位（yf 即 code）
+    _intl_indices_for_writer = []
+    for _r in _intl_indices:
+        _r_copy = dict(_r)
+        if "yf" in _r_copy and "code" not in _r_copy:
+            _r_copy["code"] = _r_copy["yf"]
+        _intl_indices_for_writer.append(_r_copy)
+    _intl_success = [r for r in _intl_indices_for_writer if r.get("close") is not None]
+    _intl_failed = [r for r in _intl_indices_for_writer if r.get("close") is None]
+    _intl_status = (
+        "complete" if len(_intl_success) == len(_intl_indices_for_writer) and len(_intl_indices_for_writer) > 0
+        else "partial" if _intl_success
+        else "failed"
+    )
+    _intl_payload = {
+        "meta": {
+            "data_domain": "international-market",
+            "data_category": "indices",
+            "as_of": stamp,
+            "published_at": stamp,
+            "source": "yfinance (免 key)",
+            "schema_version": "1.0.0",
+            "record_count": len(_intl_indices_for_writer),
+            "month": stamp[:7],
+            "status": _intl_status,
+            "note": "國際指數月份檔（P2 Phase B）：CN/HK/JP/KR/EU 指數。與 international-stocks、international-etfs 完全隔離。",
+        },
+        "indices": _intl_indices_for_writer,
+    }
+    _intl_fpath = os.path.join(OUT, "international-market", f"international-indices-{stamp[:7]}.json")
+    try:
+        _atomic_write_json(_intl_fpath, _intl_payload, indent=2)
+        LOG.info(f"International Market indices 月檔寫入完成：本輪 {len(_intl_success)}/{len(_intl_indices_for_writer)}，月檔累積 {len(_intl_indices_for_writer)} 筆")
+    except Exception as _intl_error:
+        LOG.warn(f"International Market indices 月檔寫入例外：{_intl_error}")
+
+    # ===== P2: International Market ETFs 獨立月檔（直接寫入，保持現有文件名）=====
+    _intl_etfs = [r for r in etfs if r.get("market") in ("CN", "HK", "JP", "EU")]
+    # Schema 要求 code 欄位（yf 即 code）
+    _intl_etfs_for_writer = []
+    for _r in _intl_etfs:
+        _r_copy = dict(_r)
+        if "yf" in _r_copy and "code" not in _r_copy:
+            _r_copy["code"] = _r_copy["yf"]
+        _intl_etfs_for_writer.append(_r_copy)
+    _intl_etf_success = [r for r in _intl_etfs_for_writer if r.get("close") is not None]
+    _intl_etf_failed = [r for r in _intl_etfs_for_writer if r.get("close") is None]
+    _intl_etf_status = (
+        "complete" if len(_intl_etf_success) == len(_intl_etfs_for_writer) and len(_intl_etfs_for_writer) > 0
+        else "partial" if _intl_etf_success
+        else "failed"
+    )
+    _intl_etf_payload = {
+        "meta": {
+            "data_domain": "international-market",
+            "data_category": "etfs",
+            "as_of": stamp,
+            "published_at": stamp,
+            "source": "yfinance (免 key)",
+            "schema_version": "1.0.0",
+            "record_count": len(_intl_etfs_for_writer),
+            "month": stamp[:7],
+            "status": _intl_etf_status,
+            "note": "國際 ETF 月份檔（P2 Phase B）：CN/HK/JP/EU ETF。與 US ETF (P3)、TW ETF (P5) 完全隔離。",
+        },
+        "etfs": _intl_etfs_for_writer,
+    }
+    _intl_etf_fpath = os.path.join(OUT, "international-market", f"international-etfs-{stamp[:7]}.json")
+    try:
+        _atomic_write_json(_intl_etf_fpath, _intl_etf_payload, indent=2)
+        LOG.info(f"International Market ETFs 月檔寫入完成：本輪 {len(_intl_etf_success)}/{len(_intl_etfs_for_writer)}，月檔累積 {len(_intl_etfs_for_writer)} 筆")
+    except Exception as _intl_etf_error:
+        LOG.warn(f"International Market ETFs 月檔寫入例外：{_intl_etf_error}")
+
     # v2.2 Global Macro 獨立月檔：只寫本輪成功取得的指標，避免 null 值混入數值 Schema。
     # legacy indices.json（含 19 ETFs）已先獨立完成；以下任何失敗不得回滾或阻斷舊檔。
     _macro_expected = len([item for item in macro_cfg if item.get("id")])
