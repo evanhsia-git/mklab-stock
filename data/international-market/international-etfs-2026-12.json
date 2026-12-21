@@ -9,8 +9,13 @@
     "record_count": 8,
     "etf_count": 8,
     "month": "2026-12",
-    "status": "complete",
-    "note": "國際 ETF 月份檔（P2 Phase B）：CN(2) + HK(2) + JP(2) + EU(2) = 8 檔。其中 XDAX.DE 無有效行情（close=null），as_of 採用參考日期 2026-12-18，data_quality 標記為 missing。與 US ETF (P3)、TW ETF (P5) 完全隔離。"
+    "status": "partial",
+    "note": "國際 ETF 月份檔（P2 Phase B）：CN(2) + HK(2) + JP(2) + EU(2) = 8 檔。其中 XDAX.DE 無有效行情（close=null），as_of 採用參考日期 2026-12-18，data_quality 標記為 missing。與 US ETF (P3)、TW ETF (P5) 完全隔離。 行情狀態為 partial：有效行情 7/8，缺漏 1 檔；所有標的仍保留於清單。",
+    "success_count": 7,
+    "expected_count": 8,
+    "failed_indicators": [
+      "XDAX.DE"
+    ]
   },
   "etfs": [
     {
@@ -67,8 +72,8 @@
       "since": 2012,
       "close": 48.44,
       "prev_close": 48.44,
-      "chg_pct": 0.0,
-      "chg_20d": 1.0,
+      "chg_pct": 0,
+      "chg_20d": 1,
       "as_of": "2026-12-18",
       "source": "yfinance",
       "data_quality": "valid"
@@ -95,8 +100,8 @@
       "yf": "1348.T",
       "tracks": "TOPIX",
       "since": 2006,
-      "close": 4029.0,
-      "prev_close": 3995.0,
+      "close": 4029,
+      "prev_close": 3995,
       "chg_pct": 0.85,
       "chg_20d": 4.46,
       "as_of": "2026-12-18",
