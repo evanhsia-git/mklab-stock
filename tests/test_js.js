@@ -824,27 +824,57 @@ async function t(name, fn) {
 
   // ---------- data-client.js：International Market 市場分類保留 ----------
 
-  await t('indices()：14 個國際指數全部保留且市場分類正確', async () => {
-    // Global Market 與 International Market 有重疊代號（如 000001.SS, ^HSI, ^N225 等）
+  await t('indices()：14 個國際指數全部保留且市場分類正確（實際資料）', async () => {
+    const gmIndices = [
+      { yf: '^TWII', name: '加權股價指數 (TAIEX)', close: 38437.38, market: null },
+      { yf: '^TWIIE', name: '電子指數', close: 2397.44, market: null },
+      { yf: '^TWIIF', name: '金融指數', close: 2953.43, market: null },
+      { yf: '^GSPC', name: 'S&P 500', close: 7196.6, market: null },
+      { yf: '^IXIC', name: 'Nasdaq Composite', close: 24420.18, market: null },
+      { yf: '^DJI', name: 'Dow Jones Industrial Average', close: 48973.79, market: null },
+      { yf: '^RUT', name: 'Russell 2000', close: 2667.86, market: null },
+      { yf: '000001.SS', name: '上海證券綜合指數(GM)', close: 3619.74, market: null },
+      { yf: '000300.SS', name: '滬深300(GM)', close: 3990.7, market: null },
+      { yf: '399001.SZ', name: '深證成指(GM)', close: 10722.55, market: null },
+      { yf: '399006.SZ', name: '創業板指(GM)', close: 2338.39, market: null },
+      { yf: '^HSI', name: '恆生指數(GM)', close: 21976.83, market: null },
+      { yf: '^N225', name: 'Nikkei 225(GM)', close: 60482.35, market: null },
+      { yf: '^KS11', name: 'KOSPI(GM)', close: 5150.48, market: null },
+      { yf: '^STOXX50E', name: 'Euro STOXX 50(GM)', close: 6039.51, market: null },
+      { yf: '^GDAXI', name: 'DAX (德國)(GM)', close: 25167.23, market: null },
+      { yf: '^FCHI', name: 'CAC 40 (法國)(GM)', close: 8071.95, market: null },
+      { yf: '^FTSE', name: 'FTSE 100 (英國)(GM)', close: 10610.82, market: null },
+    ];
     const gmBody = {
-      meta: { data_domain: 'global-market', data_category: 'indices', month: '2026-12', record_count: 4 },
-      indices: [
-        { yf: '^TWII', name: '加權', close: 100, market: null },
-        { yf: '000001.SS', name: '上證(GM)', close: 999, market: null },   // 與 Intl 重疊，GM 版應被替換
-        { yf: '^GSPC', name: 'S&P 500', close: 200, market: null },       // GM 獨有
-        { yf: '^HSI', name: '恆生(GM)', close: 888, market: null },       // 與 Intl 重疊，GM 版應被替換
+      meta: { data_domain: 'global-market', data_category: 'indices', month: '2026-12', record_count: 18 },
+      indices: gmIndices,
+      unavailable_indices: [
+        { yf: '^HSTECH', name: '恆生科技指數', status: 'unavailable', reason: 'close_null' },
+        { yf: '^HSCEI', name: '恆生國企指數', status: 'unavailable', reason: 'close_null' },
+        { yf: '^TPX', name: 'TOPIX', status: 'unavailable', reason: 'close_null' },
       ],
-      unavailable_indices: [],
     };
     const intlIdxBody = {
-      meta: { data_domain: 'international-market', data_category: 'indices', month: '2026-12', record_count: 2 },
+      meta: { data_domain: 'international-market', data_category: 'indices', month: '2026-12', record_count: 14 },
       indices: [
-        { code: '000001.SS', yf: '000001.SS', name: '上證綜指', close: 3619, market: 'CN', data_quality: 'valid' },
-        { code: '^HSI', yf: '^HSI', name: '恆生指數', close: 21976, market: 'HK', data_quality: 'valid' },
+        { code: '000001.SS', yf: '000001.SS', name: '上海證券綜合指數', close: 3619.74, market: 'CN', data_quality: 'valid' },
+        { code: '000300.SS', yf: '000300.SS', name: '滬深300', close: 3990.7, market: 'CN', data_quality: 'valid' },
+        { code: '399001.SZ', yf: '399001.SZ', name: '深證成指', close: 10722.55, market: 'CN', data_quality: 'valid' },
+        { code: '399006.SZ', yf: '399006.SZ', name: '創業板指', close: 2338.39, market: 'CN', data_quality: 'valid' },
+        { code: '^HSI', yf: '^HSI', name: '恆生指數', close: 21976.83, market: 'HK', data_quality: 'valid' },
+        { code: '^HSTECH', yf: '^HSTECH', name: '恆生科技指數', close: null, market: 'HK', data_quality: 'missing' },
+        { code: '^HSCEI', yf: '^HSCEI', name: '恆生國企指數', close: null, market: 'HK', data_quality: 'missing' },
+        { code: '^N225', yf: '^N225', name: 'Nikkei 225', close: 60482.35, market: 'JP', data_quality: 'valid' },
+        { code: '^TPX', yf: '^TPX', name: 'TOPIX', close: null, market: 'JP', data_quality: 'missing' },
+        { code: '^KS11', yf: '^KS11', name: 'KOSPI', close: 5150.48, market: 'KR', data_quality: 'valid' },
+        { code: '^STOXX50E', yf: '^STOXX50E', name: 'Euro STOXX 50', close: 6039.51, market: 'EU', data_quality: 'valid' },
+        { code: '^GDAXI', yf: '^GDAXI', name: 'DAX (德國)', close: 25167.23, market: 'EU', data_quality: 'valid' },
+        { code: '^FCHI', yf: '^FCHI', name: 'CAC 40 (法國)', close: 8071.95, market: 'EU', data_quality: 'valid' },
+        { code: '^FTSE', yf: '^FTSE', name: 'FTSE 100 (英國)', close: 10610.82, market: 'EU', data_quality: 'valid' },
       ],
     };
     const intlEtfBody = {
-      meta: { data_domain: 'international-market', data_category: 'etfs', month: '2026-12', record_count: 0 },
+      meta: { data_domain: 'international-market', data_category: 'etfs', month: '2026-12', record_count: 8 },
       etfs: [],
     };
     const oldBody = {
@@ -864,32 +894,52 @@ async function t(name, fn) {
     const env = makeEnv(handler);
     const data = await env.win.MKLAB.data.indices();
 
-    // 14 個國際指數（這裡模擬 2 個）全部存在
     const codes = data.indices.map(i => i.code || i.yf);
-    assert.ok(codes.includes('000001.SS'), '應包含 000001.SS（來自 International Market）');
-    assert.ok(codes.includes('^HSI'), '應包含 ^HSI（來自 International Market）');
-    assert.ok(codes.includes('^GSPC'), '應包含 ^GSPC（GM 獨有）');
-    assert.ok(codes.includes('^TWII'), '應包含 ^TWII（GM 獨有）');
+    const expectedIntlCodes = [
+      '000001.SS', '000300.SS', '399001.SZ', '399006.SZ',
+      '^HSI', '^HSTECH', '^HSCEI',
+      '^N225', '^TPX',
+      '^KS11',
+      '^STOXX50E', '^GDAXI', '^FCHI', '^FTSE',
+    ];
+    expectedIntlCodes.forEach(function(c) {
+      assert.ok(codes.includes(c), '應包含國際指數 ' + c);
+    });
+    assert.strictEqual(codes.filter(function(c) { return expectedIntlCodes.includes(c); }).length, 14,
+      '國際指數應正好 14 筆');
 
-    // 重疊代號應以 International Market 紀錄為準（市場分類正確）
-    const idx0001 = data.indices.find(i => (i.code || i.yf) === '000001.SS');
-    assert.strictEqual(idx0001.market, 'CN', '000001.SS market 應為 CN（來自 Intl Market，非 GM null）');
-    assert.strictEqual(idx0001.close, 3619, '000001.SS close 應採 Intl Market 資料');
+    const marketMap = {};
+    data.indices.forEach(function(i) { marketMap[i.code || i.yf] = i.market; });
+    assert.strictEqual(marketMap['000001.SS'], 'CN');
+    assert.strictEqual(marketMap['000300.SS'], 'CN');
+    assert.strictEqual(marketMap['399001.SZ'], 'CN');
+    assert.strictEqual(marketMap['399006.SZ'], 'CN');
+    assert.strictEqual(marketMap['^HSI'], 'HK');
+    assert.strictEqual(marketMap['^HSTECH'], 'HK');
+    assert.strictEqual(marketMap['^HSCEI'], 'HK');
+    assert.strictEqual(marketMap['^N225'], 'JP');
+    assert.strictEqual(marketMap['^TPX'], 'JP');
+    assert.strictEqual(marketMap['^KS11'], 'KR');
+    assert.strictEqual(marketMap['^STOXX50E'], 'EU');
+    assert.strictEqual(marketMap['^GDAXI'], 'EU');
+    assert.strictEqual(marketMap['^FCHI'], 'EU');
+    assert.strictEqual(marketMap['^FTSE'], 'EU');
 
-    const idxHSI = data.indices.find(i => (i.code || i.yf) === '^HSI');
-    assert.strictEqual(idxHSI.market, 'HK', '^HSI market 應為 HK（來自 Intl Market，非 GM null）');
-    assert.strictEqual(idxHSI.close, 21976, '^HSI close 應採 Intl Market 資料');
+    expectedIntlCodes.forEach(function(c) {
+      assert.notStrictEqual(marketMap[c], null, c + ' market 不應為 null');
+    });
 
-    // GM 獨有項目不遺失
-    const idxGSPC = data.indices.find(i => (i.code || i.yf) === '^GSPC');
-    assert.ok(idxGSPC, '^GSPC（GM 獨有）不應遺失');
+    const gmOnlyCodes = ['^TWII', '^TWIIE', '^TWIIF', '^GSPC', '^IXIC', '^DJI', '^RUT'];
+    gmOnlyCodes.forEach(function(c) {
+      assert.ok(codes.includes(c), '應保留 GM 獨有指數 ' + c);
+    });
 
-    // 不應有重複紀錄
-    const dupCodes = codes.filter((c, i) => codes.indexOf(c) !== i);
-    assert.strictEqual(dupCodes.length, 0, '不應有重複代號：' + JSON.stringify(dupCodes));
+    const dupCodes = codes.filter(function(c, i) { return codes.indexOf(c) !== i; });
+    assert.strictEqual(dupCodes.length, 0, '不應有重複代號');
+    assert.strictEqual(data.indices.length, 21, 'indices 總筆數應為 21');
   });
 
-  await t('indices()：ETF 合併規則 - International ETF 優先，TW/US ETF 保留', async () => {
+  await t('indices()：ETF 合併規則 - 8 檔 International ETF 全部保留且市場分類正確', async () => {
     const gmBody = {
       meta: { data_domain: 'global-market', data_category: 'indices', month: '2026-12', record_count: 0 },
       indices: [],
@@ -900,19 +950,27 @@ async function t(name, fn) {
       indices: [],
     };
     const intlEtfBody = {
-      meta: { data_domain: 'international-market', data_category: 'etfs', month: '2026-12', record_count: 2 },
+      meta: { data_domain: 'international-market', data_category: 'etfs', month: '2026-12', record_count: 8 },
       etfs: [
-        { code: '510300.SS', yf: '510300.SS', name: '華夏300', close: 4, market: 'CN', data_quality: 'valid' },
-        { code: '2800.HK', yf: '2800.HK', name: 'Tracker Fund', close: 22, market: 'HK', data_quality: 'valid' },
+        { code: '510300.SS', yf: '510300.SS', name: '華夏滬深300 ETF', close: 4.08, market: 'CN', data_quality: 'valid' },
+        { code: '159915.SZ', yf: '159915.SZ', name: '易方達創業板 ETF', close: 2.35, market: 'CN', data_quality: 'valid' },
+        { code: '2800.HK', yf: '2800.HK', name: 'Tracker Fund (02800)', close: 22.18, market: 'HK', data_quality: 'valid' },
+        { code: '3188.HK', yf: '3188.HK', name: 'CSOP 滬深300', close: 48.44, market: 'HK', data_quality: 'valid' },
+        { code: '1321.T', yf: '1321.T', name: 'iShares Core Nikkei 225', close: 628.8, market: 'JP', data_quality: 'valid' },
+        { code: '1348.T', yf: '1348.T', name: 'MAXIS TOPIX', close: 4029, market: 'JP', data_quality: 'valid' },
+        { code: 'EUN2.DE', yf: 'EUN2.DE', name: 'iShares Core EURO STOXX 50', close: 60.64, market: 'EU', data_quality: 'valid' },
+        { code: 'XDAX.DE', yf: 'XDAX.DE', name: 'Xtrackers DAX UCITS ETF', close: null, market: 'EU', data_quality: 'missing' },
       ],
     };
     const oldBody = {
-      meta: { index_count: 0, etf_count: 4, macro_count: 0 },
+      meta: { index_count: 0, etf_count: 5, macro_count: 0 },
       indices: [],
       etfs: [
-        { code: '510300.SS', yf: '510300.SS', name: '華夏300(舊)', close: 999, market: null }, // 與 Intl 重疊，應被替換
-        { code: '0050.TW', yf: '0050.TW', name: '元大50', close: 150, market: null },         // TW ETF 獨有，保留
-        { code: 'SPY', yf: 'SPY', name: 'SPDR S&P 500', close: 500, market: null },           // US ETF 獨有，保留
+        { code: '510300.SS', yf: '510300.SS', name: '華夏300(舊)', close: 999, market: null },
+        { code: '0050.TW', yf: '0050.TW', name: '元大50', close: 150, market: null },
+        { code: 'SPY', yf: 'SPY', name: 'SPDR S&P 500', close: 500, market: null },
+        { code: 'QQQ', yf: 'QQQ', name: 'Invesco QQQ Trust', close: 450, market: null },
+        { code: 'IVV', yf: 'IVV', name: 'iShares Core S&P 500', close: 480, market: null },
       ],
       macro: {},
     };
@@ -927,23 +985,42 @@ async function t(name, fn) {
     const env = makeEnv(handler);
     const data = await env.win.MKLAB.data.indices();
 
-    // International ETF 全部存在且市場分類正確
     const etfCodes = data.etfs.map(e => e.code || e.yf);
-    assert.ok(etfCodes.includes('510300.SS'), '應包含 510300.SS（國際 ETF）');
-    assert.ok(etfCodes.includes('2800.HK'), '應包含 2800.HK（國際 ETF）');
+    const expectedIntlEtfCodes = [
+      '510300.SS', '159915.SZ',
+      '2800.HK', '3188.HK',
+      '1321.T', '1348.T',
+      'EUN2.DE', 'XDAX.DE',
+    ];
+    expectedIntlEtfCodes.forEach(function(c) {
+      assert.ok(etfCodes.includes(c), '應包含國際 ETF ' + c);
+    });
+    assert.strictEqual(etfCodes.filter(function(c) { return expectedIntlEtfCodes.includes(c); }).length, 8,
+      '國際 ETF 應正好 8 筆');
 
-    // 重疊代號應以 International ETF 為準
-    const etf5103 = data.etfs.find(e => (e.code || e.yf) === '510300.SS');
-    assert.strictEqual(etf5103.market, 'CN', '510300.SS market 應為 CN（來自 Intl ETF）');
-    assert.strictEqual(etf5103.close, 4, '510300.SS close 應採 Intl ETF 資料');
+    const etfMarketMap = {};
+    data.etfs.forEach(function(e) { etfMarketMap[e.code || e.yf] = e.market; });
+    assert.strictEqual(etfMarketMap['510300.SS'], 'CN');
+    assert.strictEqual(etfMarketMap['159915.SZ'], 'CN');
+    assert.strictEqual(etfMarketMap['2800.HK'], 'HK');
+    assert.strictEqual(etfMarketMap['3188.HK'], 'HK');
+    assert.strictEqual(etfMarketMap['1321.T'], 'JP');
+    assert.strictEqual(etfMarketMap['1348.T'], 'JP');
+    assert.strictEqual(etfMarketMap['EUN2.DE'], 'EU');
+    assert.strictEqual(etfMarketMap['XDAX.DE'], 'EU');
 
-    // TW/US ETF 不受影響
-    assert.ok(etfCodes.includes('0050.TW'), '應保留 0050.TW（TW ETF）');
-    assert.ok(etfCodes.includes('SPY'), '應保留 SPY（US ETF）');
+    const etf5103 = data.etfs.find(function(e) { return (e.code || e.yf) === '510300.SS'; });
+    assert.strictEqual(etf5103.market, 'CN');
+    assert.strictEqual(etf5103.close, 4.08);
 
-    // 不應有重複代號
-    const dupCodes = etfCodes.filter((c, i) => etfCodes.indexOf(c) !== i);
-    assert.strictEqual(dupCodes.length, 0, 'ETF 不應有重複代號：' + JSON.stringify(dupCodes));
+    assert.ok(etfCodes.includes('0050.TW'), '應保留 0050.TW');
+    assert.ok(etfCodes.includes('SPY'), '應保留 SPY');
+    assert.ok(etfCodes.includes('QQQ'), '應保留 QQQ');
+    assert.ok(etfCodes.includes('IVV'), '應保留 IVV');
+
+    const dupCodes = etfCodes.filter(function(c, i) { return etfCodes.indexOf(c) !== i; });
+    assert.strictEqual(dupCodes.length, 0, 'ETF 不應有重複代號');
+    assert.strictEqual(data.etfs.length, 12, 'etfs 總筆數應為 12（8 國際 + 4 舊非國際）');
   });
 
   const fail = results.filter(r => r[0] === 'FAIL');
