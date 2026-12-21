@@ -1370,6 +1370,21 @@ class TestBackendReaderIntegration(unittest.TestCase):
 
         try:
             # Telegram：loader 找 TEST_MONTH 檔，找不到 → fallback
+            def telegram_fetch(name):
+                if name == "data/indices.json":
+                    return old_body
+                return None
+
+            with patch.object(tg_module, "_fetch_json_or_none", side_effect=telegram_fetch):
+                result = tg_load_latest_indices()
+            codes = [i.get("code") or i.get("yf") for i in result["indices"]]
+            self.assertIn("^TWII", codes, "Telegram 月份不匹配時應 fallback 到舊檔")
+            self.assertEqual(
+                result.get("macro", {}).get("vix"), 20,
+                "Telegram fallback 應保留舊 macro",
+            )
+
+            # Database Audit：loader 找 TEST_MONTH 檔，找不到 → fallback
             orig_data = da_module.DATA
             da_module.DATA = os.path.join(tmpdir, "data")
             try:
