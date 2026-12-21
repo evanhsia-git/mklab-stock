@@ -155,13 +155,21 @@
             const intlIndices = intlIdxData.indices || [];
             const intlEtfs = intlEtfData.etfs || [];
 
-            // 國際指數中不重複於 global-market 的項目（如 ^HSTECH / ^HSCEI / ^TPX）
-            const gmCodes = new Set(gmIndices.map(i => i.yf || i.code));
-            const extraIntl = intlIndices.filter(i => !gmCodes.has(i.code || i.yf));
+            // === 指數合併規則：International Market 優先保留 market 分類 ===
+            // 1. International Market 的 14 個指數全部保留（含 CN/HK/JP/KR/EU 分類）
+            // 2. Global Market 僅補充與 International Market 不重疊的項目
+            // 3. 代號衝突時以 International Market 紀錄為準
+            const intlCodes = new Set(intlIndices.map(i => i.code || i.yf));
+            const gmOnly = gmIndices.filter(i => !intlCodes.has(i.yf || i.code));
+            const indices = [...intlIndices, ...gmOnly];
 
-            // 舊 etfs 中不屬於新國際 ETF 的項目（TW ETF、US ETF 等未遷移類別）
+            // === ETF 合併規則：International ETF 優先保留 market 分類 ===
+            // 1. International Market 的 8 檔 ETF 全部保留（含市場分類）
+            // 2. 舊 etfs 僅補充與 International ETF 不重疊的項目（TW ETF、US 等未遷移類別）
+            // 3. 代號衝突時以 International ETF 紀錄為準
             const intlEtfCodes = new Set(intlEtfs.map(e => e.code || e.yf));
             const otherEtfs = (old.etfs || []).filter(e => !intlEtfCodes.has(e.code || e.yf));
+            const etfs = [...intlEtfs, ...otherEtfs];
 
             return {
               meta: {
@@ -169,8 +177,8 @@
                 source: '新月份檔優先（global-market / international-market）+ indices.json fallback（未遷移類別）',
                 month,
               },
-              indices: [...gmIndices, ...extraIntl],
-              etfs: [...intlEtfs, ...otherEtfs],
+              indices,
+              etfs,
               macro: old.macro || {},
               unavailable_indices: gmData.unavailable_indices || [],
               _source: 'new-monthly',
