@@ -19,6 +19,7 @@ import sys
 import tempfile
 import shutil
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "data"))
 from v2_2_shared_writer import SCHEMA_REGISTRY, _validate_schema, write_month_file
@@ -995,10 +996,6 @@ class TestSharedWriterETF(unittest.TestCase):
                 vw.OUT = orig_out
         finally:
             shutil.rmtree(tmpdir, ignore_errors=True)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 # ===== Phase C-3 P0-1/P0-2/P0-3 後端讀取器整合測試 =====
