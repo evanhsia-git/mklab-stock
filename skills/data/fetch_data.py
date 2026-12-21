@@ -38,7 +38,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（indices chg_20d 語意）
-from v2_2_shared_writer import write_month_file  # noqa: E402  # v2.2 Global Macro 並行月檔寫入
+from v2_2_shared_writer import write_month_file, _validate_schema, SCHEMA_REGISTRY  # noqa: E402  # v2.2 Global Macro 並行月檔寫入 + Schema 驗證 + 註冊表
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
 os.makedirs(OUT, exist_ok=True)
@@ -2088,9 +2088,10 @@ def run_indices():
                 "note": "無有效行情資料，保留代碼及追蹤需求",
             })
     _gm_success_count = len(_gm_indices_valid)
+    _gm_expected_count = len(indices)
     _gm_failed = [r.get("yf") for r in _gm_indices_unavailable]
     _gm_status = (
-        "complete" if _gm_success_count == len(indices) and len(indices) > 0
+        "complete" if _gm_success_count == _gm_expected_count and _gm_expected_count > 0
         else "partial" if _gm_success_count > 0
         else "failed"
     )
@@ -2107,6 +2108,9 @@ def run_indices():
             "etf_count": 0,
             "month": stamp[:7],
             "status": _gm_status,
+            "success_count": _gm_success_count,
+            "expected_count": _gm_expected_count,
+            "failed_indicators": _gm_failed,
             "note": "ETF 已從 global-market-indices 移出，避免與 P3/P5 重複搬遷。本檔僅包含有有效行情的市場指數。無有效行情者已移至 unavailable_indices，保留代碼及追蹤需求。etfs 陣列為空。etf_count=0 表示無 ETF 資料，不與索引計數混用。US10y 歸類於 macro（利率），不得錯誤歸類為匯率（fx）。",
         },
         "indices": _gm_indices_valid,
@@ -2114,11 +2118,23 @@ def run_indices():
         "unavailable_indices": _gm_indices_unavailable,
     }
     _gm_fpath = os.path.join(OUT, "global-market", f"global-market-indices-{stamp[:7]}.json")
-    try:
-        _atomic_write_json(_gm_fpath, _gm_payload, indent=2)
-        LOG.info(f"Global Market indices 月檔寫入完成：本輪 {_gm_success_count}/{len(indices)}，月檔累積 {_gm_success_count} 筆")
-    except Exception as _gm_error:
-        LOG.warn(f"Global Market indices 月檔寫入例外（舊 indices.json 不受影響）：{_gm_error}")
+    _gm_write_ok = False
+    # 空資料保護：若無有效索引且 Schema 不允許空資料，則跳過寫入（不產生錯誤）
+    if _gm_success_count == 0 and not SCHEMA_REGISTRY[("global-market", "indices")].get("allow_empty", False):
+        LOG.info("Global Market indices 無有效資料，跳過月檔寫入（Schema 不允許空資料）")
+        _gm_write_ok = True  # 主動跳過，不視為失敗
+    else:
+        try:
+            # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
+            _gm_schema_ok, _gm_schema_err = _validate_schema("global-market", "indices", _gm_payload)
+            if not _gm_schema_ok:
+                LOG.warn(f"Global Market indices Schema 驗證失敗，拒絕寫入：{_gm_schema_err}")
+            else:
+                _atomic_write_json(_gm_fpath, _gm_payload, indent=2)
+                _gm_write_ok = True
+                LOG.info(f"Global Market indices 月檔寫入完成：本輪 {_gm_success_count}/{_gm_expected_count}，月檔累積 {_gm_success_count} 筆")
+        except Exception as _gm_error:
+            LOG.warn(f"Global Market indices 月檔寫入例外（舊 indices.json 不受影響）：{_gm_error}")
 
     # ===== P2: International Market indices 獨立月檔（直接寫入，保持現有文件名）=====
     _intl_indices = [r for r in indices if r.get("market") in ("CN", "HK", "JP", "KR", "EU")]
@@ -2131,9 +2147,12 @@ def run_indices():
         _intl_indices_for_writer.append(_r_copy)
     _intl_success = [r for r in _intl_indices_for_writer if r.get("close") is not None]
     _intl_failed = [r for r in _intl_indices_for_writer if r.get("close") is None]
+    _intl_success_count = len(_intl_success)
+    _intl_expected_count = len(_intl_indices_for_writer)
+    _intl_failed_codes = [r.get("code") for r in _intl_failed]
     _intl_status = (
-        "complete" if len(_intl_success) == len(_intl_indices_for_writer) and len(_intl_indices_for_writer) > 0
-        else "partial" if _intl_success
+        "complete" if _intl_success_count == _intl_expected_count and _intl_expected_count > 0
+        else "partial" if _intl_success_count > 0
         else "failed"
     )
     _intl_payload = {
@@ -2144,19 +2163,34 @@ def run_indices():
             "published_at": stamp,
             "source": "yfinance (免 key)",
             "schema_version": "1.0.0",
-            "record_count": len(_intl_indices_for_writer),
+            "record_count": _intl_expected_count,
             "month": stamp[:7],
             "status": _intl_status,
-            "note": "國際指數月份檔（P2 Phase B）：CN/HK/JP/KR/EU 指數。與 international-stocks、international-etfs 完全隔離。",
+            "success_count": _intl_success_count,
+            "expected_count": _intl_expected_count,
+            "failed_indicators": _intl_failed_codes,
+            "note": "國際指數月份檔（P2 Phase C-1）：CN/HK/JP/KR/EU 指數。與 international-stocks、international-etfs 完全隔離。",
         },
         "indices": _intl_indices_for_writer,
     }
     _intl_fpath = os.path.join(OUT, "international-market", f"international-indices-{stamp[:7]}.json")
-    try:
-        _atomic_write_json(_intl_fpath, _intl_payload, indent=2)
-        LOG.info(f"International Market indices 月檔寫入完成：本輪 {len(_intl_success)}/{len(_intl_indices_for_writer)}，月檔累積 {len(_intl_indices_for_writer)} 筆")
-    except Exception as _intl_error:
-        LOG.warn(f"International Market indices 月檔寫入例外：{_intl_error}")
+    _intl_write_ok = False
+    # 空資料保護：無國際指數時跳過寫入
+    if _intl_expected_count == 0:
+        LOG.info("International Market indices 無資料，跳過月檔寫入")
+        _intl_write_ok = True  # 主動跳過，不視為失敗
+    else:
+        try:
+            # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
+            _intl_schema_ok, _intl_schema_err = _validate_schema("international-market", "indices", _intl_payload)
+            if not _intl_schema_ok:
+                LOG.warn(f"International Market indices Schema 驗證失敗，拒絕寫入：{_intl_schema_err}")
+            else:
+                _atomic_write_json(_intl_fpath, _intl_payload, indent=2)
+                _intl_write_ok = True
+                LOG.info(f"International Market indices 月檔寫入完成：本輪 {_intl_success_count}/{_intl_expected_count}，月檔累積 {_intl_expected_count} 筆")
+        except Exception as _intl_error:
+            LOG.warn(f"International Market indices 月檔寫入例外：{_intl_error}")
 
     # ===== P2: International Market ETFs 獨立月檔（直接寫入，保持現有文件名）=====
     _intl_etfs = [r for r in etfs if r.get("market") in ("CN", "HK", "JP", "EU")]
@@ -2169,9 +2203,12 @@ def run_indices():
         _intl_etfs_for_writer.append(_r_copy)
     _intl_etf_success = [r for r in _intl_etfs_for_writer if r.get("close") is not None]
     _intl_etf_failed = [r for r in _intl_etfs_for_writer if r.get("close") is None]
+    _intl_etf_success_count = len(_intl_etf_success)
+    _intl_etf_expected_count = len(_intl_etfs_for_writer)
+    _intl_etf_failed_codes = [r.get("code") for r in _intl_etf_failed]
     _intl_etf_status = (
-        "complete" if len(_intl_etf_success) == len(_intl_etfs_for_writer) and len(_intl_etfs_for_writer) > 0
-        else "partial" if _intl_etf_success
+        "complete" if _intl_etf_success_count == _intl_etf_expected_count and _intl_etf_expected_count > 0
+        else "partial" if _intl_etf_success_count > 0
         else "failed"
     )
     _intl_etf_payload = {
@@ -2182,19 +2219,49 @@ def run_indices():
             "published_at": stamp,
             "source": "yfinance (免 key)",
             "schema_version": "1.0.0",
-            "record_count": len(_intl_etfs_for_writer),
+            "record_count": _intl_etf_expected_count,
             "month": stamp[:7],
             "status": _intl_etf_status,
-            "note": "國際 ETF 月份檔（P2 Phase B）：CN/HK/JP/EU ETF。與 US ETF (P3)、TW ETF (P5) 完全隔離。",
+            "success_count": _intl_etf_success_count,
+            "expected_count": _intl_etf_expected_count,
+            "failed_indicators": _intl_etf_failed_codes,
+            "note": "國際 ETF 月份檔（P2 Phase C-1）：CN/HK/JP/EU ETF。與 US ETF (P3)、TW ETF (P5) 完全隔離。",
         },
         "etfs": _intl_etfs_for_writer,
     }
     _intl_etf_fpath = os.path.join(OUT, "international-market", f"international-etfs-{stamp[:7]}.json")
-    try:
-        _atomic_write_json(_intl_etf_fpath, _intl_etf_payload, indent=2)
-        LOG.info(f"International Market ETFs 月檔寫入完成：本輪 {len(_intl_etf_success)}/{len(_intl_etfs_for_writer)}，月檔累積 {len(_intl_etfs_for_writer)} 筆")
-    except Exception as _intl_etf_error:
-        LOG.warn(f"International Market ETFs 月檔寫入例外：{_intl_etf_error}")
+    _intl_etf_write_ok = False
+    # 空資料保護：無國際 ETF 時跳過寫入（Schema 不允許空資料）
+    if _intl_etf_expected_count == 0:
+        LOG.info("International Market ETFs 無資料，跳過月檔寫入（Schema 不允許空資料）")
+        _intl_etf_write_ok = True  # 主動跳過，不視為失敗
+    else:
+        try:
+            # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
+            _intl_etf_schema_ok, _intl_etf_schema_err = _validate_schema("international-market", "etfs", _intl_etf_payload)
+            if not _intl_etf_schema_ok:
+                LOG.warn(f"International Market ETFs Schema 驗證失敗，拒絕寫入：{_intl_etf_schema_err}")
+            else:
+                _atomic_write_json(_intl_etf_fpath, _intl_etf_payload, indent=2)
+                _intl_etf_write_ok = True
+                LOG.info(f"International Market ETFs 月檔寫入完成：本輪 {_intl_etf_success_count}/{_intl_etf_expected_count}，月檔累積 {_intl_etf_expected_count} 筆")
+        except Exception as _intl_etf_error:
+            LOG.warn(f"International Market ETFs 月檔寫入例外：{_intl_etf_error}")
+
+    # Workflow 成功語意：新 Writer 失敗不影響舊 indices.json，但須明確回報
+    _new_writers = [
+        ("global-market/indices", _gm_write_ok, _gm_status),
+        ("international-market/indices", _intl_write_ok, _intl_status),
+        ("international-market/etfs", _intl_etf_write_ok, _intl_etf_status),
+    ]
+    _new_writers_failed = [name for name, ok, st in _new_writers if not ok]
+    _new_writers_partial = [name for name, ok, st in _new_writers if ok and st == "partial"]
+    if _new_writers_failed:
+        LOG.warn(f"新 Writer 寫入失敗（舊 indices.json 不受影響）：{', '.join(_new_writers_failed)}")
+    elif _new_writers_partial:
+        LOG.info(f"新 Writer 部分成功：{', '.join(_new_writers_partial)}")
+    else:
+        LOG.info("所有新 Writer 寫入成功")
 
     # v2.2 Global Macro 獨立月檔：只寫本輪成功取得的指標，避免 null 值混入數值 Schema。
     # legacy indices.json（含 19 ETFs）已先獨立完成；以下任何失敗不得回滾或阻斷舊檔。
