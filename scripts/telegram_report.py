@@ -58,7 +58,75 @@ MONITORED = {
 
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
 
-# daily-update 失敗告警的寬限期（秒）：等待 retry-or-report 啟動重試。
+
+# ===== Phase C-3：新月份檔優先讀取輔助 =====
+def _current_month() -> str:
+    """回傳 Asia/Taipei YYYY-MM，供月份檔名稱解析。"""
+    local = dt.datetime.now(TAIPEI)
+    return local.strftime("%Y-%m")
+
+
+def _load_latest_indices() -> dict:
+    """優先讀取新獨立月份檔（global-market / international-market），
+    任一失敗則 fallback 到舊 data/indices.json。
+
+    合併規則（與 data-client.js indices() 一致）：
+    - International Market 指數/ETF 優先保留（含 CN/HK/JP/KR/EU 分類）
+    - Global Market 僅補充不重疊的項目
+    - macro 與未遷移類別（TW/US ETF）保留自舊 indices.json
+    """
+    month = _current_month()
+    new_files = [
+        f"global-market/global-market-indices-{month}.json",
+        f"international-market/international-indices-{month}.json",
+        f"international-market/international-etfs-{month}.json",
+    ]
+
+    fetched = {}
+    for name in new_files:
+        try:
+            fetched[name] = _fetch_json_or_none(name)
+        except Exception:
+            fetched[name] = None
+
+    # 三個新月份檔皆可用時，優先使用新資料
+    if all(fetched.get(n) is not None for n in new_files):
+        gm = fetched[new_files[0]] or {}
+        intl_idx = fetched[new_files[1]] or {}
+        intl_etf = fetched[new_files[2]] or {}
+        old = _fetch_json_or_none("indices.json") or {}
+
+        gm_indices = gm.get("indices", []) or []
+        intl_indices = intl_idx.get("indices", []) or []
+        intl_etfs = intl_etf.get("etfs", []) or []
+
+        # International Market 指數優先；GM 僅補充不重疊項目
+        intl_codes = {i.get("code") or i.get("yf") for i in intl_indices}
+        gm_only = [i for i in gm_indices if not (i.get("yf") or i.get("code")) in intl_codes]
+        indices = intl_indices + gm_only
+
+        # International Market ETF 優先；舊 etfs 僅補充不重疊項目
+        intl_etf_codes = {e.get("code") or e.get("yf") for e in intl_etfs}
+        other_etfs = [e for e in (old.get("etfs") or []) if not (e.get("code") or e.get("yf")) in intl_etf_codes]
+        etfs = intl_etfs + other_etfs
+
+        return {
+            "meta": {
+                **gm.get("meta", {}),
+                "source": "新月份檔優先（global-market / international-market）+ indices.json fallback",
+                "month": month,
+            },
+            "indices": indices,
+            "etfs": etfs,
+            "macro": old.get("macro", {}),
+            "unavailable_indices": gm.get("unavailable_indices", []),
+        }
+
+    # 任一新資料失敗 → 全部 fallback 到舊 indices.json
+    return _fetch_json_or_none("indices.json") or {}
+
+
+# ===== 現有函數 =====
 RETRY_GRACE_SECONDS = 45
 # QA artifact 上傳可能短暫延遲；只在 workflow 已 completed 且 conclusion=failure 時重試。
 QA_ARTIFACT_ATTEMPTS = 3
@@ -206,7 +274,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     flog = _fetch_json_or_none("data/fetch-log.json") or {}
     emeta_doc = _fetch_json_or_none("data/etf-meta.json") or {}
     usetf = _fetch_json_or_none("data/us/us-etfs.json") or {}
-    idxdoc = _fetch_json_or_none("data/indices.json") or {}
+    idxdoc = _load_latest_indices() or {}
     manifest = _fetch_json_or_none("data/manifest.json") or {}
 
     def _meta(document):
