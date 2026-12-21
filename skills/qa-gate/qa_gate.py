@@ -62,84 +62,6 @@ from ci_qa_verdict import (SCHEMA_VERSION, EXPECTED_CHECKS_TOTAL, REQUIRED_CHECK
                           CONDITIONAL_CHECK_SLACK, effective_check_count)
 
 # ------------------------------------------------------------
-# Phase C-3：新月份檔優先讀取輔助（與 data-client.js / 腳本層一致）
-# ------------------------------------------------------------
-_TAIPEI = dt.timezone(dt.timedelta(hours=8))
-
-
-def _current_month() -> str:
-    """回傳 Asia/Taipei YYYY-MM，供月份檔名稱解析。"""
-    return dt.datetime.now(_TAIPEI).strftime("%Y-%m")
-
-
-def _load_json_file(rel_path: str) -> dict | None:
-    """讀取 JSON 檔案，失敗回 None。"""
-    full = os.path.join(ROOT, rel_path)
-    try:
-        with open(full, encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return None
-
-
-def _load_latest_indices() -> dict:
-    """優先讀取新獨立月份檔（global-market / international-market），
-    任一失敗則 fallback 到舊 data/indices.json。
-
-    合併規則（與 data-client.js indices() 一致）：
-    - International Market 指數/ETF 優先保留（含 CN/HK/JP/KR/EU 分類）
-    - Global Market 僅補充不重疊的項目
-    - macro 與未遷移類別（TW/US ETF）保留自舊 indices.json
-    """
-    month = _current_month()
-    new_files = [
-        f"global-market/global-market-indices-{month}.json",
-        f"international-market/international-indices-{month}.json",
-        f"international-market/international-etfs-{month}.json",
-    ]
-
-    fetched = {}
-    for name in new_files:
-        fetched[name] = _load_json_file(name)
-
-    # 三個新月份檔皆可用時，優先使用新資料
-    if all(fetched.get(n) is not None for n in new_files):
-        gm = fetched[new_files[0]] or {}
-        intl_idx = fetched[new_files[1]] or {}
-        intl_etf = fetched[new_files[2]] or {}
-        old = _load_json_file("data/indices.json") or {}
-
-        gm_indices = gm.get("indices", []) or []
-        intl_indices = intl_idx.get("indices", []) or []
-        intl_etfs = intl_etf.get("etfs", []) or []
-
-        # International Market 指數優先；GM 僅補充不重疊項目
-        intl_codes = {i.get("code") or i.get("yf") for i in intl_indices}
-        gm_only = [i for i in gm_indices if not (i.get("yf") or i.get("code")) in intl_codes]
-        indices = intl_indices + gm_only
-
-        # International Market ETF 優先；舊 etfs 僅補充不重疊項目
-        intl_etf_codes = {e.get("code") or e.get("yf") for e in intl_etfs}
-        other_etfs = [e for e in (old.get("etfs") or []) if not (e.get("code") or e.get("yf")) in intl_etf_codes]
-        etfs = intl_etfs + other_etfs
-
-        return {
-            "meta": {
-                **gm.get("meta", {}),
-                "source": "新月份檔優先（global-market / international-market）+ indices.json fallback",
-                "month": month,
-            },
-            "indices": indices,
-            "etfs": etfs,
-            "macro": old.get("macro", {}),
-            "unavailable_indices": gm.get("unavailable_indices", []),
-        }
-
-    # 任一新資料失敗 → 全部 fallback 到舊 indices.json
-    return _load_json_file("data/indices.json") or {}
-
-
-# ------------------------------------------------------------
 # 常數
 # ------------------------------------------------------------
 DATE_FIELDS = ("as_of", "asof", "date", "last_updated", "updated", "updated_at")
@@ -915,6 +837,50 @@ def _sec_digest_provenance(stocks_data):
     add(c)
 
 
+# ===== Phase C-3：新月份檔優先讀取輔助（qa-gate 專用）=====
+_TAIPEI = dt.timezone(dt.timedelta(hours=8))
+
+
+def _current_month() -> str:
+    """回傳 Asia/Taipei YYYY-MM，供月份檔名稱解析。"""
+    return dt.datetime.now(_TAIPEI).strftime("%Y-%m")
+
+
+def _load_json_file(rel_path: str) -> dict | None:
+    """讀取 JSON 檔案，失敗回 None。"""
+    full = os.path.join(ROOT, rel_path)
+    try:
+        with open(full, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _canonical_key(item: dict) -> str | None:
+    """標的識別鍵：統一使用 code || yf，避免不同檔案採不同順序導致錯誤去重。"""
+    if not isinstance(item, dict):
+        return None
+    return item.get("code") or item.get("yf")
+
+
+def _validate_indices_structure(doc) -> bool:
+    """驗證新月份檔結構：根節點為 dict，indices 為 list。"""
+    if not isinstance(doc, dict):
+        return False
+    if not isinstance(doc.get("indices"), list):
+        return False
+    return True
+
+
+def _validate_etfs_structure(doc) -> bool:
+    """驗證 ETF 月份檔結構：根節點為 dict，etfs 為 list。"""
+    if not isinstance(doc, dict):
+        return False
+    if not isinstance(doc.get("etfs"), list):
+        return False
+    return True
+
+
 def _sec_p1p2_monthly_files():
     """驗證 P1/P2 新月份檔存在與內容正確性。
 
@@ -954,6 +920,14 @@ def _sec_p1p2_monthly_files():
         intl_etf = _load_json_file(intl_etf_path) or {}
         old_idx = _load_json_file(old_idx_path) or {}
 
+        # 結構驗證：根節點為 dict，indices/etfs 為 list；不符則視為檔案損壞
+        if not _validate_indices_structure(gm):
+            errors.append("global-market 月份檔結構不符（非 dict 或 indices 非 list）")
+        if not _validate_indices_structure(intl_idx):
+            errors.append("international-indices 月份檔結構不符（非 dict 或 indices 非 list）")
+        if not _validate_etfs_structure(intl_etf):
+            errors.append("international-etfs 月份檔結構不符（非 dict 或 etfs 非 list）")
+
         gm_indices = gm.get("indices", []) or []
         intl_indices = intl_idx.get("indices", []) or []
         intl_etfs = intl_etf.get("etfs", []) or []
@@ -967,7 +941,7 @@ def _sec_p1p2_monthly_files():
         for i in intl_indices:
             m = i.get("market")
             if m not in valid_markets:
-                errors.append(f"國際指數 {i.get('code') or i.get('yf')} 市場分類無效：{m}")
+                errors.append(f"國際指數 {_canonical_key(i)} 市場分類無效：{m}")
 
         # 3.3 8 檔國際 ETF 全部存在
         if len(intl_etfs) != 8:
@@ -978,11 +952,11 @@ def _sec_p1p2_monthly_files():
         for e in intl_etfs:
             m = e.get("market")
             if m not in etf_valid_markets:
-                errors.append(f"國際 ETF {e.get('code') or e.get('yf')} 市場分類無效：{m}")
+                errors.append(f"國際 ETF {_canonical_key(e)} 市場分類無效：{m}")
 
-        # 3.5 Global Market 獨有紀錄保留（不與 Intl 重疊的項目）
-        intl_codes = {i.get("code") or i.get("yf") for i in intl_indices}
-        gm_only = [i for i in gm_indices if not (i.get("yf") or i.get("code")) in intl_codes]
+        # 3.5 Global Market 獨有紀錄保留（不與 Intl 重疊的項目；統一 code || yf）
+        intl_codes = {_canonical_key(i) for i in intl_indices if _canonical_key(i)}
+        gm_only = [i for i in gm_indices if _canonical_key(i) not in intl_codes]
         if len(gm_only) < 7:  # 預期至少 7 個 GM 獨有指數
             errors.append(f"Global Market 獨有指數過少，預期 ≥7，實際 {len(gm_only)}")
 
@@ -991,8 +965,8 @@ def _sec_p1p2_monthly_files():
         if len(old_indices) < 1:
             errors.append("舊 indices.json indices 為空（不應被清空）")
 
-        # 3.7 不產生重複代號
-        merged_codes = [(i.get("code") or i.get("yf")) for i in (intl_indices + gm_only)]
+        # 3.7 不產生重複代號（統一 code || yf）
+        merged_codes = [_canonical_key(i) for i in (intl_indices + gm_only) if _canonical_key(i)]
         if len(merged_codes) != len(set(merged_codes)):
             errors.append("合併後指數存在重複代號")
 

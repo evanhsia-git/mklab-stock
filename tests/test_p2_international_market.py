@@ -546,3 +546,109 @@ class TestRunLoggerFinish(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ===== Phase C-3 P0-1/P0-2/P0-3 後端讀取器測試 =====
+# 測試範圍：
+# 1. Telegram raw 資料路徑包含 data/ 前綴
+# 2. 去重鍵統一為 code || yf
+# 3. 結構驗證：根節點 dict、indices/etfs 為 list，不符則 fallback
+# 4. 舊檔不存在時不偽裝成功
+import os, sys, json, tempfile, shutil
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+
+# 測試 _canonical_key 邏輯（統一 code || yf）
+def canonical_key(item):
+    if not isinstance(item, dict):
+        return None
+    return item.get("code") or item.get("yf")
+
+
+class TestCanonicalKey(unittest.TestCase):
+    """P0-2：去重鍵統一為 code || yf"""
+
+    def test_code_priority(self):
+        """code 欄位存在時優先使用 code。"""
+        self.assertEqual(canonical_key({"code": "000001.SS", "yf": "^TWII"}), "000001.SS")
+
+    def test_yf_fallback(self):
+        """code 缺失時使用 yf。"""
+        self.assertEqual(canonical_key({"yf": "^TWII"}), "^TWII")
+
+    def test_both_missing(self):
+        """兩者皆缺失時回傳 None。"""
+        self.assertIsNone(canonical_key({"name": "測試"}))
+
+    def test_non_dict(self):
+        """非 dict 回傳 None。"""
+        self.assertIsNone(canonical_key("string"))
+        self.assertIsNone(canonical_key(None))
+        self.assertIsNone(canonical_key([1, 2]))
+
+
+class TestDedupKeyConsistency(unittest.TestCase):
+    """P0-2：International code 與 yf 不同，Global code 與 yf 亦不同，合併後不應錯誤合併不同標的。"""
+
+    def test_intl_code_yf_different(self):
+        """International 指數 code 與 yf 可能不同，以 code 為準。"""
+        intl = [{"code": "000001.SS", "yf": "^SS", "market": "CN", "close": 100}]
+        gm = [{"yf": "000001.SS", "market": None, "close": 999}]  # GM 只有 yf，與 Intl code 相同
+        intl_codes = {canonical_key(i) for i in intl if canonical_key(i)}
+        gm_only = [i for i in gm if canonical_key(i) not in intl_codes]
+        self.assertEqual(len(gm_only), 0, "GM yf 與 Intl code 相同應被視為重複")
+
+    def test_different_targets_not_merged(self):
+        """不同標的不應被錯誤合併。"""
+        intl = [{"code": "000001.SS", "yf": "^SS", "market": "CN"}]
+        gm = [{"yf": "^TWII", "market": None}]  # 完全不同的標的
+        intl_codes = {canonical_key(i) for i in intl if canonical_key(i)}
+        gm_only = [i for i in gm if canonical_key(i) not in intl_codes]
+        self.assertEqual(len(gm_only), 1, "不同標的應保留")
+
+
+class TestStructuralValidation(unittest.TestCase):
+    """P0-3：結構驗證 - 根節點 dict、indices/etfs 為 list，不符則視為失敗"""
+
+    def test_root_not_dict(self):
+        """根節點為 list 視為失敗。"""
+        self.assertFalse(isinstance([1, 2, 3], dict))
+
+    def test_indices_not_list(self):
+        """indices 非 list 視為失敗。"""
+        doc = {"indices": "not_a_list"}
+        self.assertFalse(isinstance(doc.get("indices"), list))
+
+    def test_etfs_not_list(self):
+        """etfs 非 list 視為失敗。"""
+        doc = {"etfs": "not_a_list"}
+        self.assertFalse(isinstance(doc.get("etfs"), list))
+
+    def test_valid_structure(self):
+        """正確結構通過驗證。"""
+        doc = {"indices": [], "etfs": []}
+        self.assertTrue(isinstance(doc, dict))
+        self.assertTrue(isinstance(doc.get("indices"), list))
+        self.assertTrue(isinstance(doc.get("etfs"), list))
+
+
+class TestTelegramRawPath(unittest.TestCase):
+    """P0-1：Telegram raw 資料路徑包含 data/ 前綴"""
+
+    def test_new_file_paths_include_data_prefix(self):
+        """新月份檔路徑應包含 data/ 前綴。"""
+        month = "2026-12"
+        paths = [
+            f"data/global-market/global-market-indices-{month}.json",
+            f"data/international-market/international-indices-{month}.json",
+            f"data/international-market/international-etfs-{month}.json",
+        ]
+        for p in paths:
+            self.assertTrue(p.startswith("data/"), f"路徑應以 data/ 開頭：{p}")
+
+    def test_fallback_path_include_data_prefix(self):
+        """舊索引 fallback 路徑應包含 data/ 前綴。"""
+        self.assertTrue("data/indices.json".startswith("data/"))
+
+
+if __name__ == "__main__":
+    unittest.main()

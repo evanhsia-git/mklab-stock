@@ -160,7 +160,7 @@
             // 2. Global Market 僅補充與 International Market 不重疊的項目
             // 3. 代號衝突時以 International Market 紀錄為準
             const intlCodes = new Set(intlIndices.map(i => i.code || i.yf));
-            const gmOnly = gmIndices.filter(i => !intlCodes.has(i.yf || i.code));
+            const gmOnly = gmIndices.filter(i => !intlCodes.has(i.code || i.yf));
             const indices = [...intlIndices, ...gmOnly];
 
             // === ETF 合併規則：International ETF 優先保留 market 分類 ===

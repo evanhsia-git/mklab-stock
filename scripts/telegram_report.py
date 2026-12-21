@@ -66,6 +66,31 @@ def _current_month() -> str:
     return local.strftime("%Y-%m")
 
 
+def _canonical_key(item: dict) -> str | None:
+    """標的識別鍵：統一使用 code || yf，避免不同檔案採不同順序導致錯誤去重。"""
+    if not isinstance(item, dict):
+        return None
+    return item.get("code") or item.get("yf")
+
+
+def _validate_indices_structure(doc) -> bool:
+    """驗證新月份檔結構：根節點為 dict，indices/etfs 為 list。"""
+    if not isinstance(doc, dict):
+        return False
+    if not isinstance(doc.get("indices"), list):
+        return False
+    return True
+
+
+def _validate_etfs_structure(doc) -> bool:
+    """驗證 ETF 月份檔結構：根節點為 dict，etfs 為 list。"""
+    if not isinstance(doc, dict):
+        return False
+    if not isinstance(doc.get("etfs"), list):
+        return False
+    return True
+
+
 def _load_latest_indices() -> dict:
     """優先讀取新獨立月份檔（global-market / international-market），
     任一失敗則 fallback 到舊 data/indices.json。
@@ -77,9 +102,9 @@ def _load_latest_indices() -> dict:
     """
     month = _current_month()
     new_files = [
-        f"global-market/global-market-indices-{month}.json",
-        f"international-market/international-indices-{month}.json",
-        f"international-market/international-etfs-{month}.json",
+        f"data/global-market/global-market-indices-{month}.json",
+        f"data/international-market/international-indices-{month}.json",
+        f"data/international-market/international-etfs-{month}.json",
     ]
 
     fetched = {}
@@ -89,25 +114,33 @@ def _load_latest_indices() -> dict:
         except Exception:
             fetched[name] = None
 
+    # 結構驗證：根節點為 dict，indices/etfs 為 list；不符則視為該檔失敗
+    gm = fetched.get(new_files[0])
+    intl_idx = fetched.get(new_files[1])
+    intl_etf = fetched.get(new_files[2])
+    if gm is not None and not _validate_indices_structure(gm):
+        gm = None
+    if intl_idx is not None and not _validate_indices_structure(intl_idx):
+        intl_idx = None
+    if intl_etf is not None and not _validate_etfs_structure(intl_etf):
+        intl_etf = None
+
     # 三個新月份檔皆可用時，優先使用新資料
-    if all(fetched.get(n) is not None for n in new_files):
-        gm = fetched[new_files[0]] or {}
-        intl_idx = fetched[new_files[1]] or {}
-        intl_etf = fetched[new_files[2]] or {}
-        old = _fetch_json_or_none("indices.json") or {}
+    if gm is not None and intl_idx is not None and intl_etf is not None:
+        old = _fetch_json_or_none("data/indices.json") or {}
 
         gm_indices = gm.get("indices", []) or []
         intl_indices = intl_idx.get("indices", []) or []
         intl_etfs = intl_etf.get("etfs", []) or []
 
-        # International Market 指數優先；GM 僅補充不重疊項目
-        intl_codes = {i.get("code") or i.get("yf") for i in intl_indices}
-        gm_only = [i for i in gm_indices if not (i.get("yf") or i.get("code")) in intl_codes]
+        # International Market 指數優先；GM 僅補充不重疊項目（統一 code || yf）
+        intl_codes = {_canonical_key(i) for i in intl_indices if _canonical_key(i)}
+        gm_only = [i for i in gm_indices if _canonical_key(i) not in intl_codes]
         indices = intl_indices + gm_only
 
-        # International Market ETF 優先；舊 etfs 僅補充不重疊項目
-        intl_etf_codes = {e.get("code") or e.get("yf") for e in intl_etfs}
-        other_etfs = [e for e in (old.get("etfs") or []) if not (e.get("code") or e.get("yf")) in intl_etf_codes]
+        # International Market ETF 優先；舊 etfs 僅補充不重疊項目（統一 code || yf）
+        intl_etf_codes = {_canonical_key(e) for e in intl_etfs if _canonical_key(e)}
+        other_etfs = [e for e in (old.get("etfs") or []) if _canonical_key(e) not in intl_etf_codes]
         etfs = intl_etfs + other_etfs
 
         return {
@@ -123,7 +156,7 @@ def _load_latest_indices() -> dict:
         }
 
     # 任一新資料失敗 → 全部 fallback 到舊 indices.json
-    return _fetch_json_or_none("indices.json") or {}
+    return _fetch_json_or_none("data/indices.json") or {}
 
 
 # ===== 現有函數 =====
