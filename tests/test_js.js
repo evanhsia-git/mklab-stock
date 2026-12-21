@@ -1023,6 +1023,75 @@ async function t(name, fn) {
     assert.strictEqual(data.etfs.length, 12, 'etfs 總筆數應為 12（8 國際 + 4 舊非國際）');
   });
 
+  // ---------- data-client.js：前端整合測試（P0-2 去重鍵、舊資料保留）----------
+
+  await t('前端整合：code || yf 去重優先順序，International 優先，不同標的不合併', async () => {
+    const gmBody = {
+      meta: { data_domain: 'global-market', data_category: 'indices', month: '2026-12', record_count: 3 },
+      indices: [
+        { yf: '000001.SS', name: '上譀(GM只有yf)', close: 999, market: null },   // GM 只有 yf，與 Intl code 相同
+        { yf: '^TWII', name: '加權(GM)', close: 888, market: null },
+        { yf: '^GSPC', name: 'S&P 500(GM)', close: 777, market: null },
+      ],
+      unavailable_indices: [],
+    };
+    const intlIdxBody = {
+      meta: { data_domain: 'international-market', data_category: 'indices', month: '2026-12', record_count: 2 },
+      indices: [
+        { code: '000001.SS', yf: '^SS', name: '上海綜合(Intl)', close: 100, market: 'CN', data_quality: 'valid' },
+        { code: '^HSI', yf: '^HSI', name: '恆生(Intl)', close: 200, market: 'HK', data_quality: 'valid' },
+      ],
+    };
+    const intlEtfBody = {
+      meta: { data_domain: 'international-market', data_category: 'etfs', month: '2026-12', record_count: 0 },
+      etfs: [],
+    };
+    const oldBody = {
+      meta: { index_count: 0, etf_count: 3, macro_count: 1 },
+      indices: [],
+      etfs: [
+        { code: '0050.TW', yf: '0050.TW', name: '元大50', close: 150, market: null },
+        { code: 'SPY', yf: 'SPY', name: 'SPDR S&P 500', close: 500, market: null },
+        { code: 'QQQ', yf: 'QQQ', name: 'Invesco QQQ', close: 450, market: null },
+      ],
+      macro: { vix: 20 },
+    };
+
+    const handler = (url, opts) => {
+      if (url.includes('global-market-indices')) return ok(gmBody);
+      if (url.includes('international-indices')) return ok(intlIdxBody);
+      if (url.includes('international-etfs')) return ok(intlEtfBody);
+      if (url.includes('indices.json')) return ok(oldBody);
+      return ok({});
+    };
+    const env = makeEnv(handler);
+    const data = await env.win.MKLAB.data.indices();
+
+    const codes = data.indices.map(i => i.code || i.yf);
+
+    // 000001.SS：Intl 有 code，GM 只有 yf 相同 → 應以 Intl 紀錄為準（close=100，非 999）
+    const idx000001 = data.indices.find(i => (i.code || i.yf) === '000001.SS');
+    assert.ok(idx000001, '000001.SS 應存在');
+    assert.strictEqual(idx000001.close, 100, '000001.SS 應採 International 紀錄 close=100');
+    assert.strictEqual(idx000001.market, 'CN', '000001.SS 應保留 International market 分類 CN');
+
+    // ^TWII：GM 獨有，應保留
+    assert.ok(codes.includes('^TWII'), 'GM 獨有 ^TWII 應保留');
+
+    // ^GSPC：GM 獨有，應保留
+    assert.ok(codes.includes('^GSPC'), 'GM 獨有 ^GSPC 應保留');
+
+    // 不應有重複代號
+    const dupCodes = codes.filter(function(c, i) { return codes.indexOf(c) !== i; });
+    assert.strictEqual(dupCodes.length, 0, '不應有重複代號');
+
+    // macro、TW ETF、US ETF 舊資料仍保留
+    assert.strictEqual(data.macro.vix, 20, 'macro 應來自舊 indices.json');
+    assert.ok(data.etfs.some(e => (e.code || e.yf) === '0050.TW'), 'TW ETF 0050.TW 應保留');
+    assert.ok(data.etfs.some(e => (e.code || e.yf) === 'SPY'), 'US ETF SPY 應保留');
+    assert.ok(data.etfs.some(e => (e.code || e.yf) === 'QQQ'), 'US ETF QQQ 應保留');
+  });
+
   const fail = results.filter(r => r[0] === 'FAIL');
   results.forEach(r => console.log(r[0], r[1]));
   console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
