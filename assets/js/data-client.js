@@ -142,50 +142,137 @@
       `international-market/international-indices-${month}.json`,
       `international-market/international-etfs-${month}.json`,
     ];
+    const twEtfFile = `tw-etf/tw-etf-market-${month}.json`;
+    const usEtfFile = `us-etf/us-etf-market-${month}.json`;
 
-    // 嘗試讀取所有新月份檔；任一失敗即全部 fallback 到舊 indices.json
+    // ETF 月份檔驗證：root 為 object，meta 為 object，data_domain 符合預期，
+    // data_category 為 market，month 相符，market_data 為非空 list，
+    // record_count 存在且等於實際筆數，無重複識別碼，市場歸屬正確
+    function validateEtfMonthFile(data, expectedDomain, expectedMonth) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+      if (!data.meta || typeof data.meta !== 'object') return false;
+      if (data.meta.data_domain !== expectedDomain) return false;
+      if (data.meta.data_category !== 'market') return false;
+      if (data.meta.month !== expectedMonth) return false;
+      const md = data.market_data;
+      if (!Array.isArray(md) || md.length < 1) return false;
+      const rc = data.meta.record_count;
+      if (rc === null || rc === undefined || typeof rc !== 'number' || typeof rc === 'boolean') return false;
+      if (rc !== md.length) return false;
+      const codes = md.map(e => e.code || e.yf).filter(Boolean);
+      if (new Set(codes).size !== codes.length) return false;
+      // 市場歸屬
+      if (expectedDomain === 'tw-etf') {
+        for (const e of md) {
+          const yf = e.yf || '';
+          if (!yf.endsWith('.TW') && !yf.endsWith('.TWO')) return false;
+        }
+      } else if (expectedDomain === 'us-etf') {
+        const usAllowlist = new Set(['SPY', 'IVV', 'VOO', 'QQQ', 'TLT', 'GLD', 'EEM']);
+        for (const e of md) {
+          if (!usAllowlist.has(e.yf || '')) return false;
+        }
+      }
+      return true;
+    }
+
+    // 從舊 indices.json 中提取特定市場的 ETF
+    function extractMarketEtfs(oldEtfs, domain) {
+      if (!Array.isArray(oldEtfs)) return [];
+      if (domain === 'tw-etf') {
+        return oldEtfs.filter(e => {
+          const yf = e.yf || '';
+          return yf.endsWith('.TW') || yf.endsWith('.TWO');
+        });
+      }
+      if (domain === 'us-etf') {
+        const usAllowlist = new Set(['SPY', 'IVV', 'VOO', 'QQQ', 'TLT', 'GLD', 'EEM']);
+        return oldEtfs.filter(e => usAllowlist.has(e.yf || ''));
+      }
+      return [];
+    }
+
+    // 3 個核心新月份檔：任一失敗即全部 fallback 到舊 indices.json
     return Promise.all(newFiles.map(name => json(name).catch(() => null)))
       .then(results => {
         const [gmData, intlIdxData, intlEtfData] = results;
 
-        // 三個新月份檔皆可用時，優先使用新資料（舊檔僅作為未遷移類別來源）
+        // 獨立讀取 TW/US ETF 月份檔（失敗不影響核心邏輯）
+        const twEtfPromise = json(twEtfFile).catch(() => null);
+        const usEtfPromise = json(usEtfFile).catch(() => null);
+
+        // 三個新月份檔皆可用時，優先使用新資料
         if (gmData && Array.isArray(gmData.indices) &&
             intlIdxData && Array.isArray(intlIdxData.indices) &&
             intlEtfData && Array.isArray(intlEtfData.etfs)) {
-          return json('indices').then(old => {
-            const gmIndices = gmData.indices || [];
-            const intlIndices = intlIdxData.indices || [];
-            const intlEtfs = intlEtfData.etfs || [];
+          return Promise.all([twEtfPromise, usEtfPromise, json('indices')])
+            .then(([twEtfData, usEtfData, old]) => {
+              const gmIndices = gmData.indices || [];
+              const intlIndices = intlIdxData.indices || [];
+              const intlEtfs = intlEtfData.etfs || [];
 
-            // === 指數合併規則：International Market 優先保留 market 分類 ===
-            // 1. International Market 的 14 個指數全部保留（含 CN/HK/JP/KR/EU 分類）
-            // 2. Global Market 僅補充與 International Market 不重疊的項目
-            // 3. 代號衝突時以 International Market 紀錄為準
-            const intlCodes = new Set(intlIndices.map(i => i.code || i.yf));
-            const gmOnly = gmIndices.filter(i => !intlCodes.has(i.code || i.yf));
-            const indices = [...intlIndices, ...gmOnly];
+              // === 指數合併規則：International Market 優先保留 market 分類 ===
+              const intlCodes = new Set(intlIndices.map(i => i.code || i.yf));
+              const gmOnly = gmIndices.filter(i => !intlCodes.has(i.code || i.yf));
+              const indices = [...intlIndices, ...gmOnly];
 
-            // === ETF 合併規則：International ETF 優先保留 market 分類 ===
-            // 1. International Market 的 8 檔 ETF 全部保留（含市場分類）
-            // 2. 舊 etfs 僅補充與 International ETF 不重疊的項目（TW ETF、US 等未遷移類別）
-            // 3. 代號衝突時以 International ETF 紀錄為準
-            const intlEtfCodes = new Set(intlEtfs.map(e => e.code || e.yf));
-            const otherEtfs = (old.etfs || []).filter(e => !intlEtfCodes.has(e.code || e.yf));
-            const etfs = [...intlEtfs, ...otherEtfs];
+              // === ETF 合併規則：International / TW / US ETF 優先保留 market 分類 ===
+              const intlEtfCodes = new Set(intlEtfs.map(e => e.code || e.yf));
 
-            return {
-              meta: {
-                ...gmData.meta,
-                source: '新月份檔優先（global-market / international-market）+ indices.json fallback（未遷移類別）',
-                month,
-              },
-              indices,
-              etfs,
-              macro: old.macro || {},
-              unavailable_indices: gmData.unavailable_indices || [],
-              _source: 'new-monthly',
-            };
-          });
+              // TW ETF：新檔有效則使用，否則 fallback 到舊資料中的 TW ETF
+              let twEtfs = [];
+              if (twEtfData && validateEtfMonthFile(twEtfData, 'tw-etf', month)) {
+                twEtfs = twEtfData.market_data || [];
+              } else {
+                twEtfs = extractMarketEtfs(old.etfs || [], 'tw-etf');
+              }
+              const twEtfCodes = new Set(twEtfs.map(e => e.code || e.yf));
+
+              // US ETF：新檔有效則使用，否則 fallback 到舊資料中的 US ETF
+              let usEtfs = [];
+              if (usEtfData && validateEtfMonthFile(usEtfData, 'us-etf', month)) {
+                usEtfs = usEtfData.market_data || [];
+              } else {
+                usEtfs = extractMarketEtfs(old.etfs || [], 'us-etf');
+              }
+              const usEtfCodes = new Set(usEtfs.map(e => e.code || e.yf));
+
+              const otherEtfs = (old.etfs || []).filter(e =>
+                  !intlEtfCodes.has(e.code || e.yf) &&
+                  !twEtfCodes.has(e.code || e.yf) &&
+                  !usEtfCodes.has(e.code || e.yf)
+              );
+
+              const etfs = [
+                ...intlEtfs,
+                ...twEtfs,
+                ...usEtfs,
+                ...otherEtfs
+              ];
+
+              // 判定資料來源狀態：三個核心新月份檔可用即為 new-monthly，
+              // TW/US ETF 狀態由 _etf_source 獨立追蹤
+              let sourceStatus = 'new-monthly';
+              const twValid = twEtfData && validateEtfMonthFile(twEtfData, 'tw-etf', month);
+              const usValid = usEtfData && validateEtfMonthFile(usEtfData, 'us-etf', month);
+
+              return {
+                meta: {
+                  ...gmData.meta,
+                  source: '新月份檔優先（global-market / international-market / tw-etf / us-etf）+ indices.json fallback（未遷移類別）',
+                  month,
+                },
+                indices,
+                etfs,
+                macro: old.macro || {},
+                unavailable_indices: gmData.unavailable_indices || [],
+                _source: sourceStatus,
+                _etf_source: {
+                  tw: twValid ? 'new-monthly' : 'fallback',
+                  us: usValid ? 'new-monthly' : 'fallback',
+                },
+              };
+            });
         }
 
         // 任一新資料失敗 → 全部 fallback 到舊 indices.json（行為與修改前相同）
@@ -194,8 +281,44 @@
   }
 
   /** 讀取巨集指標 */
-  function macro() {
-    return json('indices').then(d => d && d.macro ? d.macro : {});
+  async function macro() {
+    const month = _currentMonth();
+    const macroFile = `global-market/global-market-macro-${month}.json`;
+
+    // 優先讀取新 Macro 月份檔
+    try {
+      const data = await json(macroFile);
+      // 驗證：root 為 dict，meta 為 dict，data_domain=global-market，data_category=macro，month 相符，macro 為非空 dict
+      if (
+        data &&
+        typeof data === 'object' &&
+        typeof data.meta === 'object' &&
+        data.meta.data_domain === 'global-market' &&
+        data.meta.data_category === 'macro' &&
+        data.meta.month === month &&
+        typeof data.macro === 'object' &&
+        data.macro !== null &&
+        Object.keys(data.macro).length > 0
+      ) {
+        return { ...data.macro, _source: 'new-monthly' };
+      }
+      // 新檔無效（錯誤領域/月份/結構），不視為新資料成功，轉 fallback
+    } catch (e) {
+      // 新檔失敗，fallback 到舊 indices.json
+    }
+
+    // Fallback 到舊 indices.json.macro
+    try {
+      const old = await json('indices');
+      if (old && typeof old.macro === 'object' && old.macro !== null && Object.keys(old.macro).length > 0) {
+        return { ...old.macro, _source: 'fallback' };
+      }
+    } catch (e) {
+      // 舊檔也失敗
+    }
+
+    // 兩者都失敗，回傳空物件並標記 missing
+    return { _source: 'missing' };
   }
 
   /** TWII K 線（260 天） */

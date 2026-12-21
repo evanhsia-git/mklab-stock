@@ -1803,6 +1803,46 @@ def _fetch_twse_sector_history(today=None):
 
 
 
+def classify_etf_market(yf: str, market: str | None = None) -> str:
+    """正式 ETF 市場分類函式，供 Writer 與測試呼叫。
+
+    分類規則（與 fetch_data.py P4 Writer 一致）：
+      1. 若資料中有明確 market 欄位，優先採用（TW/TW-ETF → TW，US/US-ETF → US，其他 → International）
+      2. TW: yf 以 .TW 或 .TWO 結尾 → TW
+      3. US: 僅限經確認的美股 ETF allowlist → US
+      4. International: 其他交易所後綴（.SS/.SZ/.HK/.T/.DE/.L/.PA 等） → International
+      5. 無法判定的代碼 → unclassified
+
+    回傳值：'TW' | 'US' | 'International' | 'unclassified'
+    """
+    _US_ETF_ALLOWLIST = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
+    _INTL_ETF_SUFFIXES = (".SS", ".SZ", ".HK", ".T", ".DE", ".L", ".PA")
+
+    # 1. 優先使用明確市場資訊
+    if market == "TW" or market == "TW-ETF":
+        return "TW"
+    if market == "US" or market == "US-ETF":
+        return "US"
+    if market and market not in ("TW", "US", "TW-ETF", "US-ETF", None):
+        # 已知非 TW/US 市場，歸為 International
+        return "International"
+
+    # 2. TW: .TW 或 .TWO 結尾
+    if yf and (yf.endswith(".TW") or yf.endswith(".TWO")):
+        return "TW"
+
+    # 3. US: 僅限經確認的美股 ETF allowlist
+    if yf and yf in _US_ETF_ALLOWLIST:
+        return "US"
+
+    # 4. International: 其他交易所後綴
+    if yf and any(yf.endswith(s) for s in _INTL_ETF_SUFFIXES):
+        return "International"
+
+    # 5. 無法判定的代碼
+    return "unclassified"
+
+
 def run_indices():
     """每日：yfinance 抓全球主要指數 + 各國代表 ETF + 巨集經濟指標，寫入 data/indices.json。"""
     try:
@@ -2351,6 +2391,98 @@ def run_indices():
             )
     except Exception as _macro_error:
         LOG.warn(f"Global Macro 月檔寫入例外（舊 indices.json 不受影響）：{_macro_error}")
+
+    # ===== P4: TW ETF / US ETF 獨立月檔 =====
+    # 從 etfs 中分離 TW ETF / US ETF / International ETF
+    # 分類依據（優先使用現有資料中的明確市場資訊，無明確資訊則使用確認的代碼規則）：
+    #   1. 若資料中有明確 market 欄位，優先採用
+    #   2. TW: yf 以 .TW 或 .TWO 結尾（台灣上市/興櫃）
+    #   3. US: 僅限經確認的美股 ETF allowlist（SPY, IVV, VOO, QQQ, TLT, GLD, EEM）
+    #   4. International: 其他交易所後綴（.SS/.SZ/.HK/.T/.DE/.L/.PA 等），保留在舊 indices.json
+    #   5. 無法判定的代碼：標記為 unclassified，不自動歸類為 US，保留在舊 indices.json
+    _US_ETF_ALLOWLIST = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
+    _INTL_ETF_SUFFIXES = (".SS", ".SZ", ".HK", ".T", ".DE", ".L", ".PA")
+    _tw_etfs = []
+    _us_etfs = []
+    for _e in etfs:
+        _market = classify_etf_market(_e.get("yf", ""), _e.get("market"))
+        if _market == "TW":
+            _tw_etfs.append(_e)
+        elif _market == "US":
+            _us_etfs.append(_e)
+        # International / unclassified：保留在舊 indices.json，不進入獨立月檔
+
+    # TW ETF 月檔：data/tw-etf/tw-etf-market-YYYY-MM.json
+    if _tw_etfs:
+        _tw_payload = {
+            "meta": {
+                "data_domain": "tw-etf",
+                "data_category": "market",
+                "as_of": stamp,
+                "published_at": stamp,
+                "source": "yfinance (免 key) + TWSE/TPEx",
+                "schema_version": "1.0.0",
+                "record_count": len(_tw_etfs),
+                "month": stamp[:7],
+                "market": "TW",
+            },
+            "market_data": _tw_etfs,
+        }
+        try:
+            _tw_write = write_month_file(
+                domain="tw-etf",
+                category="market",
+                records=_tw_etfs,
+                source="yfinance (免 key) + TWSE/TPEx",
+                month=stamp[:7],
+                as_of=stamp,
+                extra_meta={
+                    "record_count": len(_tw_etfs),
+                    "market": "TW",
+                },
+            )
+            if _tw_write.get("status") != "complete":
+                LOG.warn(f"TW ETF 月檔寫入未完成：{_tw_write.get('error') or _tw_write.get('status')}")
+            else:
+                LOG.info(f"TW ETF 月檔寫入完成：{_tw_write.get('file')} ({_tw_write.get('record_count')} 檔)")
+        except Exception as _tw_error:
+            LOG.warn(f"TW ETF 月檔寫入例外（舊 indices.json 不受影響）：{_tw_error}")
+
+    # US ETF 月檔：data/us-etf/us-etf-market-YYYY-MM.json
+    if _us_etfs:
+        _us_payload = {
+            "meta": {
+                "data_domain": "us-etf",
+                "data_category": "market",
+                "as_of": stamp,
+                "published_at": stamp,
+                "source": "yfinance (免 key)",
+                "schema_version": "1.0.0",
+                "record_count": len(_us_etfs),
+                "month": stamp[:7],
+                "market": "US",
+            },
+            "market_data": _us_etfs,
+        }
+        try:
+            _us_write = write_month_file(
+                domain="us-etf",
+                category="market",
+                records=_us_etfs,
+                source="yfinance (免 key)",
+                month=stamp[:7],
+                as_of=stamp,
+                extra_meta={
+                    "record_count": len(_us_etfs),
+                    "market": "US",
+                },
+            )
+            if _us_write.get("status") != "complete":
+                LOG.warn(f"US ETF 月檔寫入未完成：{_us_write.get('error') or _us_write.get('status')}")
+            else:
+                LOG.info(f"US ETF 月檔寫入完成：{_us_write.get('file')} ({_us_write.get('record_count')} 檔)")
+        except Exception as _us_error:
+            LOG.warn(f"US ETF 月檔寫入例外（舊 indices.json 不受影響）：{_us_error}")
 
     # 歷史快照（2026-12-02 Ivan 指示：要有記錄數據的功能，可比對歷史）——
     # 每日一份 data/indices-history/<date>.json（indices+etfs+macro 全量），

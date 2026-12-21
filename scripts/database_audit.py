@@ -433,6 +433,125 @@ def _validate_etfs_structure(doc) -> bool:
     return True
 
 
+def _validate_macro_structure(doc) -> bool:
+    """驗證 Macro 月份檔結構：根節點為 dict，meta 為 dict，data_domain=data_category=正確，macro 為非空 dict。"""
+    if not isinstance(doc, dict):
+        return False
+    meta = doc.get("meta")
+    if not isinstance(meta, dict):
+        return False
+    if meta.get("data_domain") != "global-market":
+        return False
+    if meta.get("data_category") != "macro":
+        return False
+    macro = doc.get("macro")
+    if not isinstance(macro, dict):
+        return False
+    if len(macro) < 1:
+        return False
+    return True
+
+
+def _load_latest_macro() -> dict:
+    """優先讀取新 Macro 月份檔，失敗則 fallback 到舊 data/indices.json.macro。
+
+    回傳：{"macro": {...}, "_source": "new-monthly" | "fallback" | "missing"}
+    新檔無效時（錯誤領域/月份/結構），不視為新資料成功，轉為 fallback。
+    """
+    month = _current_month()
+    macro_file = f"global-market/global-market-macro-{month}.json"
+
+    # 優先讀取新 Macro 月份檔
+    try:
+        data = _load(macro_file)
+        if data is not None and _validate_macro_structure(data):
+            # 驗證 meta.month 與讀取月份相符
+            meta_month = data.get("meta", {}).get("month")
+            if meta_month != month:
+                # 月份不符，不視為新資料成功，轉 fallback
+                pass
+            else:
+                return {"macro": data.get("macro", {}), "_source": "new-monthly"}
+    except Exception:
+        pass
+
+    # Fallback 到舊 indices.json.macro
+    try:
+        old = _load("indices.json") or {}
+        macro = old.get("macro", {})
+        if isinstance(macro, dict) and len(macro) > 0:
+            return {"macro": macro, "_source": "fallback"}
+    except Exception:
+        pass
+
+    # 兩者都失敗，回傳空
+    return {"macro": {}, "_source": "missing"}
+
+
+def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> bool:
+    """驗證 TW/US ETF 月份檔結構。
+
+    檢查：root 為 object，meta 為 object，data_domain 符合預期，
+    data_category 為 market，month 相符，market_data 為非空 list，
+    record_count 存在且等於實際筆數，無重複識別碼，市場歸屬正確。
+    """
+    if not isinstance(doc, dict):
+        return False
+    meta = doc.get("meta")
+    if not isinstance(meta, dict):
+        return False
+    if meta.get("data_domain") != expected_domain:
+        return False
+    if meta.get("data_category") != "market":
+        return False
+    if meta.get("month") != expected_month:
+        return False
+    market_data = doc.get("market_data")
+    if not isinstance(market_data, list):
+        return False
+    if len(market_data) < 1:
+        return False
+    # record_count 嚴格驗證
+    record_count = meta.get("record_count")
+    if record_count is None:
+        return False
+    if isinstance(record_count, bool) or not isinstance(record_count, int):
+        return False
+    if record_count != len(market_data):
+        return False
+    # 無重複識別碼
+    codes = [_canonical_key(e) for e in market_data if _canonical_key(e)]
+    if len(codes) != len(set(codes)):
+        return False
+    # 市場歸屬正確
+    if expected_domain == "tw-etf":
+        for e in market_data:
+            yf = e.get("yf", "")
+            if not (yf.endswith(".TW") or yf.endswith(".TWO")):
+                return False
+    elif expected_domain == "us-etf":
+        _us_allowlist = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
+        for e in market_data:
+            yf = e.get("yf", "")
+            if yf not in _us_allowlist:
+                return False
+    return True
+
+
+def _extract_etf_market_data(doc) -> list:
+    """從驗證通過的 ETF 月份檔中提取 market_data。"""
+    if not isinstance(doc, dict):
+        return []
+    return doc.get("market_data", []) or []
+
+
+def _is_tw_etf_yf(yf: str) -> bool:
+    """判斷 yf 代號是否屬於台灣 ETF（.TW 或 .TWO 結尾）。"""
+    if not isinstance(yf, str) or not yf:
+        return False
+    return yf.endswith(".TW") or yf.endswith(".TWO")
+
+
 def _load_latest_indices() -> dict:
     """優先讀取新獨立月份檔（global-market / international-market），
     任一失敗則 fallback 到舊 data/indices.json。
@@ -483,12 +602,42 @@ def _load_latest_indices() -> dict:
         # International Market ETF 優先；舊 etfs 僅補充不重疊項目（統一 code || yf）
         intl_etf_codes = {_canonical_key(e) for e in intl_etfs if _canonical_key(e)}
         other_etfs = [e for e in (old.get("etfs") or []) if _canonical_key(e) not in intl_etf_codes]
-        etfs = intl_etfs + other_etfs
+
+        # P4: TW ETF / US ETF 從新月份檔讀取（獨立驗證，互不影響）
+        tw_etf_data = _load(f"tw-etf/tw-etf-market-{month}.json")
+        us_etf_data = _load(f"us-etf/us-etf-market-{month}.json")
+
+        tw_etfs = []
+        us_etfs = []
+
+        # TW ETF：新檔有效則使用，否則 fallback 到舊資料中的 TW ETF
+        if tw_etf_data is not None and _validate_etf_month_file(tw_etf_data, "tw-etf", month):
+            tw_etfs = _extract_etf_market_data(tw_etf_data)
+        else:
+            # Fallback：僅從舊 indices.json 中提取 TW ETF
+            old_etfs = old.get("etfs", []) or []
+            tw_etfs = [e for e in old_etfs if _is_tw_etf_yf(e.get("yf", ""))]
+
+        # US ETF：新檔有效則使用，否則 fallback 到舊資料中的 US ETF
+        if us_etf_data is not None and _validate_etf_month_file(us_etf_data, "us-etf", month):
+            us_etfs = _extract_etf_market_data(us_etf_data)
+        else:
+            # Fallback：僅從舊 indices.json 中提取 US ETF
+            old_etfs = old.get("etfs", []) or []
+            us_etfs = [e for e in old_etfs if e.get("yf", "") in {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}]
+
+        tw_etf_codes = {_canonical_key(e) for e in tw_etfs if _canonical_key(e)}
+        us_etf_codes = {_canonical_key(e) for e in us_etfs if _canonical_key(e)}
+
+        # 從 other_etfs 中移除已在 TW/US ETF 新檔/fallback 中的項目
+        other_etfs = [e for e in other_etfs if _canonical_key(e) not in tw_etf_codes and _canonical_key(e) not in us_etf_codes]
+
+        etfs = intl_etfs + tw_etfs + us_etfs + other_etfs
 
         return {
             "meta": {
                 **gm.get("meta", {}),
-                "source": "新月份檔優先（global-market / international-market）+ indices.json fallback",
+                "source": "新月份檔優先（global-market / international-market / tw-etf / us-etf）+ indices.json fallback",
                 "month": month,
             },
             "indices": indices,

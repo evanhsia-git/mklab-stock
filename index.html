@@ -162,7 +162,7 @@
       }
     }
 
-    // Macro data (from indices.json macro section)
+    // Macro data (from new Macro monthly file, fallback to indices.json)
     async function loadMacro() {
       const wrap = document.getElementById('macro5');
       if (!wrap) return;
@@ -173,14 +173,14 @@
         { id: 'oil', label: '原油 WTI', unit: 'USD/bbl' },
         { id: 'btc', label: '比特幣', unit: 'USD' }
       ];
-      // 嘗試從 indices.json 的 macro 欄位讀取（若有）
+      // 優先讀取新 Macro 月份檔，fallback 到舊 indices.json.macro
       try {
-        const data = await MKLAB.data.json('indices');
-        if (data && data.macro) {
+        const data = await MKLAB.data.macro();
+        if (data && data._source !== 'missing') {
           items.forEach(d => {
             const el = document.getElementById(`m-${d.id}`);
-            if (el && data.macro[d.id] != null) {
-              const v = data.macro[d.id];
+            if (el && data[d.id] != null) {
+              const v = data[d.id];
               const val = (v && typeof v === 'object' && v.value != null) ? v.value : v;
               el.textContent = typeof val === 'number' ? val.toLocaleString() : (val ?? '—');
               el.className = 'card-val';
