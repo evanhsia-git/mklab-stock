@@ -78,6 +78,8 @@
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "sentiment"],
           "key_fields": [],
           "upsert_key": [],
+          "min_records": 0,
+          "allow_empty": true,
           "status": "deferred",
           "note": "尚未接入資料來源，不得標記為 complete。"
         },
@@ -87,6 +89,8 @@
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "economics"],
           "key_fields": [],
           "upsert_key": [],
+          "min_records": 0,
+          "allow_empty": true,
           "status": "deferred",
           "note": "尚未接入資料來源，不得標記為 complete。"
         }
