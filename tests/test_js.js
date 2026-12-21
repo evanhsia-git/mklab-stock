@@ -727,6 +727,101 @@ async function t(name, fn) {
     assert.strictEqual(env.calls.length, 0, '格式錯誤仍然發出了請求');
   });
 
+  // ---------- data-client.js：indices() 新月份檔優先 + fallback ----------
+
+  await t('indices()：三個新月份檔皆可用時，優先使用新資料', async () => {
+    const gmBody = {
+      meta: { data_domain: 'global-market', data_category: 'indices', month: '2026-12', record_count: 3 },
+      indices: [
+        { code: '^TWII', name: '加權', close: 100, chg_pct: 1 },
+        { code: '^GSPC', name: 'S&P 500', close: 200, chg_pct: 2 },
+      ],
+      unavailable_indices: [{ code: '^HSTECH', name: '恆生科技', status: 'unavailable' }],
+    };
+    const intlIdxBody = {
+      meta: { data_domain: 'international-market', data_category: 'indices', month: '2026-12', record_count: 2 },
+      indices: [
+        { code: '^HSTECH', name: '恆生科技', close: null, chg_pct: null },
+        { code: '^N225', name: '日經', close: 300, chg_pct: 3 },
+      ],
+    };
+    const intlEtfBody = {
+      meta: { data_domain: 'international-market', data_category: 'etfs', month: '2026-12', record_count: 1 },
+      etfs: [{ code: '510300.SS', name: '華夏300', close: 4 }],
+    };
+    const oldBody = {
+      meta: { index_count: 5, etf_count: 3, macro_count: 2 },
+      indices: [
+        { code: '^TWII', name: '加權(舊)', close: 999 },
+        { code: '000001.SS', name: '上證(舊)', close: 888 },
+      ],
+      etfs: [
+        { code: '510300.SS', name: '華夏300(舊)', close: 3 },
+        { code: '0050.TW', name: '元大50(舊)', close: 5 },
+      ],
+      macro: { vix: 20 },
+    };
+
+    const handler = (url, opts) => {
+      if (url.includes('global-market-indices')) return ok(gmBody);
+      if (url.includes('international-indices')) return ok(intlIdxBody);
+      if (url.includes('international-etfs')) return ok(intlEtfBody);
+      if (url.includes('indices.json')) return ok(oldBody);
+      return ok({});
+    };
+    const env = makeEnv(handler);
+    const data = await env.win.MKLAB.data.indices();
+
+    const codes = data.indices.map(i => i.code || i.yf);
+    assert.ok(codes.includes('^TWII'), '應包含 ^TWII（來自 global-market 新檔）');
+    assert.ok(codes.includes('^N225'), '應包含 ^N225（來自 international-indices 新檔）');
+    assert.ok(codes.includes('^HSTECH'), '應包含 ^HSTECH（來自 international-indices，不重複於 global-market）');
+    assert.ok(!codes.includes('000001.SS'), '不應包含舊檔的 000001.SS');
+    const twii = data.indices.find(i => (i.code || i.yf) === '^TWII');
+    assert.strictEqual(twii.close, 100, '^TWII 應採新資料 close=100');
+    const etfCodes = data.etfs.map(e => e.code || e.yf);
+    assert.ok(etfCodes.includes('510300.SS'), '應包含 510300.SS（新國際 ETF）');
+    assert.ok(etfCodes.includes('0050.TW'), '應包含 0050.TW（舊非國際 ETF 保留）');
+    const hsia300 = data.etfs.find(e => (e.code || e.yf) === '510300.SS');
+    assert.strictEqual(hsia300.close, 4, '510300.SS 應採新資料 close=4');
+    assert.strictEqual(data.macro.vix, 20, 'macro 應來自舊 indices.json');
+    assert.strictEqual(data._source, 'new-monthly', '應標記為新月份檔來源');
+    assert.ok(Array.isArray(data.unavailable_indices), '應保留 unavailable_indices');
+    assert.strictEqual(data.unavailable_indices[0].code, '^HSTECH', 'unavailable_indices 應含 ^HSTECH');
+  });
+
+  await t('indices()：任一新月份檔失敗時，全部 fallback 到舊 indices.json', async () => {
+    const oldBody = {
+      meta: { index_count: 2, etf_count: 1, macro_count: 1 },
+      indices: [{ code: '^TWII', name: '加權', close: 100 }],
+      etfs: [{ code: '0050.TW', name: '元大50', close: 5 }],
+      macro: { vix: 20 },
+    };
+    let failAt = null;
+    const handler = (url, opts) => {
+      if (failAt && url.includes(failAt)) return Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+      if (url.includes('indices.json')) return ok(oldBody);
+      return ok({});
+    };
+    failAt = 'global-market-indices';
+    const env = makeEnv(handler);
+    const data = await env.win.MKLAB.data.indices();
+    assert.strictEqual(data._source, undefined, 'fallback 時不應有 _source 標記');
+    assert.strictEqual(data.indices.length, 1, '應回傳舊檔的 indices');
+    assert.strictEqual(data.indices[0].code, '^TWII', '應回傳舊檔的 ^TWII');
+    assert.strictEqual(data.macro.vix, 20, '應回傳舊檔的 macro');
+
+    failAt = 'international-indices';
+    const env2 = makeEnv(handler);
+    const data2 = await env2.win.MKLAB.data.indices();
+    assert.strictEqual(data2.indices[0].code, '^TWII', '國際指數失敗時也應 fallback');
+
+    failAt = 'international-etfs';
+    const env3 = makeEnv(handler);
+    const data3 = await env3.win.MKLAB.data.indices();
+    assert.strictEqual(data3.indices[0].code, '^TWII', '國際 ETF 失敗時也應 fallback');
+  });
+
   const fail = results.filter(r => r[0] === 'FAIL');
   results.forEach(r => console.log(r[0], r[1]));
   console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);

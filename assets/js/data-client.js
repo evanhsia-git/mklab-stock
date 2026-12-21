@@ -126,9 +126,61 @@
     return json('stocks').then(d => (d && Array.isArray(d.stocks)) ? d.stocks : []);
   }
 
+  /** 目前月份（YYYY-MM，Asia/Taipei，供月份檔名稱解析；不可硬編碼單一固定月份） */
+  function _currentMonth() {
+    const now = new Date();
+    // 以 UTC+8 計算，避免跨時區導致本月／上月錯誤
+    const local = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+    return local.toISOString().slice(0, 7);
+  }
+
   /** 讀取 indices.json（大盤、ETF、巨集指標） */
   function indices() {
-    return json('indices');
+    const month = _currentMonth();
+    const newFiles = [
+      `global-market/global-market-indices-${month}.json`,
+      `international-market/international-indices-${month}.json`,
+      `international-market/international-etfs-${month}.json`,
+    ];
+
+    // 嘗試讀取所有新月份檔；任一失敗即全部 fallback 到舊 indices.json
+    return Promise.all(newFiles.map(name => json(name).catch(() => null)))
+      .then(results => {
+        const [gmData, intlIdxData, intlEtfData] = results;
+
+        // 三個新月份檔皆可用時，優先使用新資料（舊檔僅作為未遷移類別來源）
+        if (gmData && intlIdxData && intlEtfData) {
+          return json('indices').then(old => {
+            const gmIndices = gmData.indices || [];
+            const intlIndices = intlIdxData.indices || [];
+            const intlEtfs = intlEtfData.etfs || [];
+
+            // 國際指數中不重複於 global-market 的項目（如 ^HSTECH / ^HSCEI / ^TPX）
+            const gmCodes = new Set(gmIndices.map(i => i.yf || i.code));
+            const extraIntl = intlIndices.filter(i => !gmCodes.has(i.code || i.yf));
+
+            // 舊 etfs 中不屬於新國際 ETF 的項目（TW ETF、US ETF 等未遷移類別）
+            const intlEtfCodes = new Set(intlEtfs.map(e => e.code || e.yf));
+            const otherEtfs = (old.etfs || []).filter(e => !intlEtfCodes.has(e.code || e.yf));
+
+            return {
+              meta: {
+                ...gmData.meta,
+                source: '新月份檔優先（global-market / international-market）+ indices.json fallback（未遷移類別）',
+                month,
+              },
+              indices: [...gmIndices, ...extraIntl],
+              etfs: [...intlEtfs, ...otherEtfs],
+              macro: old.macro || {},
+              unavailable_indices: gmData.unavailable_indices || [],
+              _source: 'new-monthly',
+            };
+          });
+        }
+
+        // 任一新資料失敗 → 全部 fallback 到舊 indices.json（行為與修改前相同）
+        return json('indices');
+      });
   }
 
   /** 讀取巨集指標 */
