@@ -928,9 +928,25 @@ def _sec_p1p2_monthly_files():
         if not _validate_etfs_structure(intl_etf):
             errors.append("international-etfs 月份檔結構不符（非 dict 或 etfs 非 list）")
 
+        # 3.0 data_domain 驗證：meta.data_domain 與檔案領域必須相符
+        if gm.get("meta", {}).get("data_domain") != "global-market":
+            errors.append(f"global-market 月份檔 data_domain 無效：{gm.get('meta', {}).get('data_domain')}，預期 global-market")
+        if intl_idx.get("meta", {}).get("data_domain") != "international-market":
+            errors.append(f"international-indices 月份檔 data_domain 無效：{intl_idx.get('meta', {}).get('data_domain')}，預期 international-market")
+        if intl_etf.get("meta", {}).get("data_domain") != "international-market":
+            errors.append(f"international-etfs 月份檔 data_domain 無效：{intl_etf.get('meta', {}).get('data_domain')}，預期 international-market")
+
         gm_indices = gm.get("indices", []) or []
         intl_indices = intl_idx.get("indices", []) or []
         intl_etfs = intl_etf.get("etfs", []) or []
+
+        # 3.0b 空資料語意驗證：空陣列不應被當成有效資料
+        if len(gm_indices) < 1:
+            errors.append("global-market indices 為空陣列（缺少有效資料）")
+        if len(intl_indices) < 1:
+            errors.append("international-indices 為空陣列（缺少有效資料）")
+        if len(intl_etfs) < 1:
+            errors.append("international-etfs 為空陣列（缺少有效資料）")
 
         # 3.1 14 個國際指數全部存在
         if len(intl_indices) != 14:
@@ -974,6 +990,20 @@ def _sec_p1p2_monthly_files():
             c.error("；".join(errors), "檢查新月份檔內容與舊檔相容性", "data/")
         else:
             c.ok(f"P1/P2 新月份檔正常：GM={len(gm_indices)}指數，Intl={len(intl_indices)}指數/{len(intl_etfs)}ETF，舊indices.json保留")
+
+        # 3.8 Macro 新月份檔 QA：驗證 global-market-macro-YYYY-MM.json 存在與結構
+        macro_path = os.path.join(ROOT, "data", "global-market", f"global-market-macro-{month}.json")
+        if not os.path.isfile(macro_path):
+            c.warn(f"Macro 月份檔缺失：{macro_path}（Macro 仍依賴舊 indices.json.macro）")
+        else:
+            macro_doc = _load_json_file(macro_path) or {}
+            if not isinstance(macro_doc, dict) or not isinstance(macro_doc.get("macro"), dict):
+                c.warn(f"Macro 月份檔結構不符：{macro_path}（缺少 macro 物件）")
+            elif macro_doc.get("meta", {}).get("data_domain") != "global-market":
+                c.warn(f"Macro 月份檔 data_domain 無效：{macro_doc.get('meta', {}).get('data_domain')}，預期 global-market")
+            else:
+                macro_count = len(macro_doc.get("macro", {}))
+                c.ok(f"Macro 月份檔正常：{macro_path}，{macro_count} 個宏觀指標")
     except Exception as e:
         c.error(f"P1/P2 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
     add(c)

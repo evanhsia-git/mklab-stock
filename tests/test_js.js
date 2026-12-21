@@ -806,7 +806,7 @@ async function t(name, fn) {
     failAt = 'global-market-indices';
     const env = makeEnv(handler);
     const data = await env.win.MKLAB.data.indices();
-    assert.strictEqual(data._source, undefined, 'fallback 時不應有 _source 標記');
+    assert.strictEqual(data._source, 'fallback', 'fallback 時應標記為舊檔來源');
     assert.strictEqual(data.indices.length, 1, '應回傳舊檔的 indices');
     assert.strictEqual(data.indices[0].code, '^TWII', '應回傳舊檔的 ^TWII');
     assert.strictEqual(data.macro.vix, 20, '應回傳舊檔的 macro');
@@ -1064,7 +1064,7 @@ async function t(name, fn) {
       return ok({});
     };
     const data = await makeEnv(handler).win.MKLAB.data.indices();
-    assert.strictEqual(data._source, undefined, '結構錯誤不可誤標成新資料成功');
+    assert.strictEqual(data._source, 'fallback', '結構錯誤不可誤標成新資料成功，應標記為 fallback');
     assert.strictEqual(data.indices[0].code, '^TWII', '應回傳舊檔 indices');
     assert.strictEqual(data.etfs[0].code, '0050.TW', '應回傳舊檔 ETFs');
     assert.strictEqual(data.macro.vix, 19, '應回傳舊檔 macro');
