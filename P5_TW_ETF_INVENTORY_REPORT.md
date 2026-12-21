@@ -429,7 +429,7 @@ for name, path, key, eligible_set in [
 | PR 編號 | #223 |
 | PR 狀態 | OPEN / Draft |
 | 工作分支 | `plan/v2.2-p5-tw-etf-inventory` |
-| 分支 HEAD | `64669f92aeb70dd3e0b8fa6caf0c855ec015d47f` |
+| 分支 HEAD | `9569d2cc8aa03038f3dfe61559a47f564ea4923f` |
 | Base SHA | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` |
 | PR URL | https://github.com/evanhsia-git/mklab-stock/pull/223 |
 | 修改檔案 | `P5_TW_ETF_INVENTORY_REPORT.md` |
