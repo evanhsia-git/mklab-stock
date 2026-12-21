@@ -149,7 +149,9 @@
         const [gmData, intlIdxData, intlEtfData] = results;
 
         // 三個新月份檔皆可用時，優先使用新資料（舊檔僅作為未遷移類別來源）
-        if (gmData && intlIdxData && intlEtfData) {
+        if (gmData && Array.isArray(gmData.indices) &&
+            intlIdxData && Array.isArray(intlIdxData.indices) &&
+            intlEtfData && Array.isArray(intlEtfData.etfs)) {
           return json('indices').then(old => {
             const gmIndices = gmData.indices || [];
             const intlIndices = intlIdxData.indices || [];
