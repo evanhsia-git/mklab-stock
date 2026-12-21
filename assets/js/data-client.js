@@ -145,6 +145,53 @@
     const twEtfFile = `tw-etf/tw-etf-market-${month}.json`;
     const usEtfFile = `us-etf/us-etf-market-${month}.json`;
 
+    // ETF 月份檔驗證：root 為 object，meta 為 object，data_domain 符合預期，
+    // data_category 為 market，month 相符，market_data 為非空 list，
+    // record_count 存在且等於實際筆數，無重複識別碼，市場歸屬正確
+    function validateEtfMonthFile(data, expectedDomain, expectedMonth) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+      if (!data.meta || typeof data.meta !== 'object') return false;
+      if (data.meta.data_domain !== expectedDomain) return false;
+      if (data.meta.data_category !== 'market') return false;
+      if (data.meta.month !== expectedMonth) return false;
+      const md = data.market_data;
+      if (!Array.isArray(md) || md.length < 1) return false;
+      const rc = data.meta.record_count;
+      if (rc === null || rc === undefined || typeof rc !== 'number' || typeof rc === 'boolean') return false;
+      if (rc !== md.length) return false;
+      const codes = md.map(e => e.code || e.yf).filter(Boolean);
+      if (new Set(codes).size !== codes.length) return false;
+      // 市場歸屬
+      if (expectedDomain === 'tw-etf') {
+        for (const e of md) {
+          const yf = e.yf || '';
+          if (!yf.endsWith('.TW') && !yf.endsWith('.TWO')) return false;
+        }
+      } else if (expectedDomain === 'us-etf') {
+        const usAllowlist = new Set(['SPY', 'IVV', 'VOO', 'QQQ', 'TLT', 'GLD', 'EEM']);
+        for (const e of md) {
+          if (!usAllowlist.has(e.yf || '')) return false;
+        }
+      }
+      return true;
+    }
+
+    // 從舊 indices.json 中提取特定市場的 ETF
+    function extractMarketEtfs(oldEtfs, domain) {
+      if (!Array.isArray(oldEtfs)) return [];
+      if (domain === 'tw-etf') {
+        return oldEtfs.filter(e => {
+          const yf = e.yf || '';
+          return yf.endsWith('.TW') || yf.endsWith('.TWO');
+        });
+      }
+      if (domain === 'us-etf') {
+        const usAllowlist = new Set(['SPY', 'IVV', 'VOO', 'QQQ', 'TLT', 'GLD', 'EEM']);
+        return oldEtfs.filter(e => usAllowlist.has(e.yf || ''));
+      }
+      return [];
+    }
+
     // 3 個核心新月份檔：任一失敗即全部 fallback 到舊 indices.json
     return Promise.all(newFiles.map(name => json(name).catch(() => null)))
       .then(results => {
@@ -171,8 +218,24 @@
 
               // === ETF 合併規則：International / TW / US ETF 優先保留 market 分類 ===
               const intlEtfCodes = new Set(intlEtfs.map(e => e.code || e.yf));
-              const twEtfCodes = new Set((twEtfData && twEtfData.market_data || []).map(e => e.code || e.yf));
-              const usEtfCodes = new Set((usEtfData && usEtfData.market_data || []).map(e => e.code || e.yf));
+
+              // TW ETF：新檔有效則使用，否則 fallback 到舊資料中的 TW ETF
+              let twEtfs = [];
+              if (twEtfData && validateEtfMonthFile(twEtfData, 'tw-etf', month)) {
+                twEtfs = twEtfData.market_data || [];
+              } else {
+                twEtfs = extractMarketEtfs(old.etfs || [], 'tw-etf');
+              }
+              const twEtfCodes = new Set(twEtfs.map(e => e.code || e.yf));
+
+              // US ETF：新檔有效則使用，否則 fallback 到舊資料中的 US ETF
+              let usEtfs = [];
+              if (usEtfData && validateEtfMonthFile(usEtfData, 'us-etf', month)) {
+                usEtfs = usEtfData.market_data || [];
+              } else {
+                usEtfs = extractMarketEtfs(old.etfs || [], 'us-etf');
+              }
+              const usEtfCodes = new Set(usEtfs.map(e => e.code || e.yf));
 
               const otherEtfs = (old.etfs || []).filter(e =>
                   !intlEtfCodes.has(e.code || e.yf) &&
@@ -182,10 +245,16 @@
 
               const etfs = [
                 ...intlEtfs,
-                ...(twEtfData && twEtfData.market_data || []),
-                ...(usEtfData && usEtfData.market_data || []),
+                ...twEtfs,
+                ...usEtfs,
                 ...otherEtfs
               ];
+
+              // 判定資料來源狀態：三個核心新月份檔可用即為 new-monthly，
+              // TW/US ETF 狀態由 _etf_source 獨立追蹤
+              let sourceStatus = 'new-monthly';
+              const twValid = twEtfData && validateEtfMonthFile(twEtfData, 'tw-etf', month);
+              const usValid = usEtfData && validateEtfMonthFile(usEtfData, 'us-etf', month);
 
               return {
                 meta: {
@@ -197,7 +266,11 @@
                 etfs,
                 macro: old.macro || {},
                 unavailable_indices: gmData.unavailable_indices || [],
-                _source: 'new-monthly',
+                _source: sourceStatus,
+                _etf_source: {
+                  tw: twValid ? 'new-monthly' : 'fallback',
+                  us: usValid ? 'new-monthly' : 'fallback',
+                },
               };
             });
         }

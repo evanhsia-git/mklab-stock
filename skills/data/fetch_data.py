@@ -2354,20 +2354,38 @@ def run_indices():
 
     # ===== P4: TW ETF / US ETF 獨立月檔 =====
     # 從 etfs 中分離 TW ETF / US ETF / International ETF
-    # 分類依據（不得僅靠「無後綴=US」的簡化規則）：
-    #   TW: yf 以 .TW 或 .TWO 結尾（台灣上市/興櫃）
-    #   US: yf 為純美股代號（無交易所後綴，如 SPY, IVV, QQQ）
-    #   International: 其他交易所後綴（.SS/.SZ/.HK/.T/.DE/.L/.PA 等），保留在舊 indices.json
+    # 分類依據（優先使用現有資料中的明確市場資訊，無明確資訊則使用確認的代碼規則）：
+    #   1. 若資料中有明確 market 欄位，優先採用
+    #   2. TW: yf 以 .TW 或 .TWO 結尾（台灣上市/興櫃）
+    #   3. US: 僅限經確認的美股 ETF allowlist（SPY, IVV, VOO, QQQ, TLT, GLD, EEM）
+    #   4. International: 其他交易所後綴（.SS/.SZ/.HK/.T/.DE/.L/.PA 等），保留在舊 indices.json
+    #   5. 無法判定的代碼：標記為 unclassified，不自動歸類為 US，保留在舊 indices.json
+    _US_ETF_ALLOWLIST = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
     _tw_etfs = []
     _us_etfs = []
     _intl_etf_suffixes = (".SS", ".SZ", ".HK", ".T", ".DE", ".L", ".PA")
     for _e in etfs:
         _yf = _e.get("yf", "")
+        _market = _e.get("market")
+        # 1. 優先使用明確市場資訊
+        if _market == "TW" or _market == "TW-ETF":
+            _tw_etfs.append(_e)
+            continue
+        if _market == "US" or _market == "US-ETF":
+            _us_etfs.append(_e)
+            continue
+        if _market and _market not in ("TW", "US", "TW-ETF", "US-ETF", None):
+            # 已知非 TW/US 市場，歸為 International
+            continue
+        # 2. TW: .TW 或 .TWO 結尾
         if _yf and (_yf.endswith(".TW") or _yf.endswith(".TWO")):
             _tw_etfs.append(_e)
-        elif _yf and not any(_yf.endswith(s) for s in _intl_etf_suffixes) and _yf.isascii() and _yf.isalpha():
-            # 純英文字母代號，無交易所後綴 → 美股 ETF
+            continue
+        # 3. US: 僅限經確認的美股 ETF allowlist
+        if _yf and _yf in _US_ETF_ALLOWLIST:
             _us_etfs.append(_e)
+            continue
+        # 4-5. 其他：International 或 unclassified，保留在舊 indices.json，不自動歸類為 US
 
     # TW ETF 月檔：data/tw-etf/tw-etf-market-YYYY-MM.json
     if _tw_etfs:

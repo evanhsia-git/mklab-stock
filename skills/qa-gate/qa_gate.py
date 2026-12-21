@@ -904,6 +904,70 @@ def _validate_etfs_structure(doc) -> bool:
     return True
 
 
+def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> bool:
+    """驗證 TW/US ETF 月份檔結構。
+
+    檢查：root 為 object，meta 為 object，data_domain 符合預期，
+    data_category 為 market，month 相符，market_data 為非空 list，
+    record_count 存在且等於實際筆數，無重複識別碼，市場歸屬正確。
+    """
+    if not isinstance(doc, dict):
+        return False
+    meta = doc.get("meta")
+    if not isinstance(meta, dict):
+        return False
+    if meta.get("data_domain") != expected_domain:
+        return False
+    if meta.get("data_category") != "market":
+        return False
+    if meta.get("month") != expected_month:
+        return False
+    market_data = doc.get("market_data")
+    if not isinstance(market_data, list):
+        return False
+    if len(market_data) < 1:
+        return False
+    # record_count 嚴格驗證
+    record_count = meta.get("record_count")
+    if record_count is None:
+        return False
+    if isinstance(record_count, bool) or not isinstance(record_count, int):
+        return False
+    if record_count != len(market_data):
+        return False
+    # 無重複識別碼
+    codes = [_canonical_key(e) for e in market_data if _canonical_key(e)]
+    if len(codes) != len(set(codes)):
+        return False
+    # 市場歸屬正確
+    if expected_domain == "tw-etf":
+        for e in market_data:
+            yf = e.get("yf", "")
+            if not (yf.endswith(".TW") or yf.endswith(".TWO")):
+                return False
+    elif expected_domain == "us-etf":
+        _us_allowlist = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
+        for e in market_data:
+            yf = e.get("yf", "")
+            if yf not in _us_allowlist:
+                return False
+    return True
+
+
+def _extract_etf_market_data(doc) -> list:
+    """從驗證通過的 ETF 月份檔中提取 market_data。"""
+    if not isinstance(doc, dict):
+        return []
+    return doc.get("market_data", []) or []
+
+
+def _is_tw_etf_yf(yf: str) -> bool:
+    """判斷 yf 代號是否屬於台灣 ETF（.TW 或 .TWO 結尾）。"""
+    if not isinstance(yf, str) or not yf:
+        return False
+    return yf.endswith(".TW") or yf.endswith(".TWO")
+
+
 def _sec_p1p2_monthly_files():
     """驗證 P1/P2 新月份檔存在與內容正確性。
 
@@ -1071,9 +1135,13 @@ def _sec_p1p2_monthly_files():
             else:
                 tw_market_data = tw_etf_doc.get("market_data", [])
                 tw_count = len(tw_market_data)
-                # record_count 與實際筆數不符 → error
+                # record_count 必須存在、為整數（非 bool）、且等於實際筆數
                 tw_record_count = tw_etf_doc.get("meta", {}).get("record_count")
-                if tw_record_count is not None and tw_record_count != tw_count:
+                if tw_record_count is None:
+                    c.error(f"TW ETF 月份檔 record_count 缺失：{tw_etf_path}")
+                elif isinstance(tw_record_count, bool) or not isinstance(tw_record_count, int):
+                    c.error(f"TW ETF 月份檔 record_count 型別錯誤：{tw_record_count}，預期整數")
+                elif tw_record_count != tw_count:
                     c.error(f"TW ETF 月份檔 record_count 不一致：meta.record_count={tw_record_count}，實際={tw_count}")
                 # ETF 識別碼重複 → error
                 tw_codes = [_canonical_key(e) for e in tw_market_data if _canonical_key(e)]
@@ -1116,9 +1184,13 @@ def _sec_p1p2_monthly_files():
             else:
                 us_market_data = us_etf_doc.get("market_data", [])
                 us_count = len(us_market_data)
-                # record_count 與實際筆數不符 → error
+                # record_count 必須存在、為整數（非 bool）、且等於實際筆數
                 us_record_count = us_etf_doc.get("meta", {}).get("record_count")
-                if us_record_count is not None and us_record_count != us_count:
+                if us_record_count is None:
+                    c.error(f"US ETF 月份檔 record_count 缺失：{us_etf_path}")
+                elif isinstance(us_record_count, bool) or not isinstance(us_record_count, int):
+                    c.error(f"US ETF 月份檔 record_count 型別錯誤：{us_record_count}，預期整數")
+                elif us_record_count != us_count:
                     c.error(f"US ETF 月份檔 record_count 不一致：meta.record_count={us_record_count}，實際={us_count}")
                 # ETF 識別碼重複 → error
                 us_codes = [_canonical_key(e) for e in us_market_data if _canonical_key(e)]

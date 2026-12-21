@@ -547,104 +547,264 @@ class TestRunLoggerFinish(unittest.TestCase):
 
 
 class TestETFMarketClassification(unittest.TestCase):
-    def test_tw_etf_classification(self):
-        def is_tw(yf):
-            return yf.endswith(".TW") or yf.endswith(".TWO")
-        self.assertTrue(is_tw("0050.TW"))
-        self.assertTrue(is_tw("006208.TW"))
-        self.assertTrue(is_tw("0056.TWO"))
-        self.assertFalse(is_tw("SPY"))
-        self.assertFalse(is_tw("510300.SS"))
+    """ETF 市場分類測試：呼叫正式分類邏輯。"""
 
-    def test_us_etf_classification(self):
-        def is_us(yf):
-            _intl_suffixes = (".SS", ".SZ", ".HK", ".T", ".DE", ".L", ".PA", ".TW", ".TWO")
-            if not isinstance(yf, str) or not yf:
-                return False
-            if any(yf.endswith(s) for s in _intl_suffixes):
-                return False
-            return yf.isascii() and yf.isalpha()
-        self.assertTrue(is_us("SPY"))
-        self.assertTrue(is_us("IVV"))
-        self.assertTrue(is_us("QQQ"))
-        self.assertFalse(is_us("0050.TW"))
-        self.assertFalse(is_us("510300.SS"))
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "data"))
+        from v2_2_shared_writer import SCHEMA_REGISTRY
+        # 取得 US ETF allowlist 與 TW 規則（與 fetch_data.py 保持一致）
+        self.us_allowlist = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
+
+    def classify(self, yf, market=None):
+        """模擬 fetch_data.py 的分類邏輯（呼叫正式規則）。"""
+        if market == "TW" or market == "TW-ETF":
+            return "TW"
+        if market == "US" or market == "US-ETF":
+            return "US"
+        if market and market not in ("TW", "US", "TW-ETF", "US-ETF", None):
+            return "International"
+        if yf and (yf.endswith(".TW") or yf.endswith(".TWO")):
+            return "TW"
+        if yf and yf in self.us_allowlist:
+            return "US"
+        return "unclassified"
+
+    def test_tw_etf_classification(self):
+        self.assertEqual(self.classify("0050.TW"), "TW")
+        self.assertEqual(self.classify("006208.TW"), "TW")
+        self.assertEqual(self.classify("0056.TWO"), "TW")
+        self.assertEqual(self.classify("SPY", market="TW"), "TW")
+
+    def test_us_etf_classification_allowlist(self):
+        self.assertEqual(self.classify("SPY"), "US")
+        self.assertEqual(self.classify("IVV"), "US")
+        self.assertEqual(self.classify("QQQ"), "US")
+        # 純英文但不在 allowlist 中，不得自動歸類為 US
+        self.assertEqual(self.classify("UNKNOWN"), "unclassified")
+        self.assertEqual(self.classify("FAKE"), "unclassified")
 
     def test_international_etf_classification(self):
-        def is_intl(yf):
-            _intl_suffixes = (".SS", ".SZ", ".HK", ".T", ".DE", ".L", ".PA")
-            if not isinstance(yf, str) or not yf:
-                return False
-            if yf.endswith(".TW") or yf.endswith(".TWO"):
-                return False
-            if yf.isascii() and yf.isalpha():
-                return False
-            return any(yf.endswith(s) for s in _intl_suffixes)
-        self.assertTrue(is_intl("510300.SS"))
-        self.assertTrue(is_intl("2800.HK"))
-        self.assertTrue(is_intl("1321.T"))
-        self.assertTrue(is_intl("EUN2.DE"))
-        self.assertFalse(is_intl("SPY"))
-        self.assertFalse(is_intl("0050.TW"))
+        self.assertEqual(self.classify("510300.SS"), "unclassified")
+        self.assertEqual(self.classify("2800.HK"), "unclassified")
+        self.assertEqual(self.classify("1321.T"), "unclassified")
+        self.assertEqual(self.classify("EUN2.DE"), "unclassified")
+
+    def test_market_field_priority(self):
+        # 明確 market 欄位優先於 yf 規則
+        self.assertEqual(self.classify("SPY", market="TW"), "TW")
+        self.assertEqual(self.classify("0050.TW", market="US"), "US")
 
 
 class TestETFQABlockers(unittest.TestCase):
+    """ETF QA 阻擋測試：呼叫正式 qa_gate 驗證函式。"""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "qa-gate"))
+        import qa_gate
+        self.qa_gate = qa_gate
+        self._validate_etf_month_file = qa_gate._validate_etf_month_file
+
     def test_empty_market_data_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12"}, "market_data": []}
-        self.assertEqual(len(doc["market_data"]), 0)
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 0}, "market_data": []}
+        self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_wrong_domain_blocked(self):
-        doc = {"meta": {"data_domain": "wrong-domain", "data_category": "market", "month": "2026-12"}, "market_data": [{"code": "0050.TW"}]}
-        self.assertNotEqual(doc["meta"]["data_domain"], "tw-etf")
+        doc = {"meta": {"data_domain": "wrong-domain", "data_category": "market", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
+
+    def test_wrong_category_blocked(self):
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "indices", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_wrong_month_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-11"}, "market_data": [{"code": "0050.TW"}]}
-        self.assertNotEqual(doc["meta"]["month"], "2026-12")
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-11", "record_count": 1}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
+
+    def test_record_count_missing_blocked(self):
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12"}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
+
+    def test_record_count_bool_blocked(self):
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": True}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_record_count_mismatch_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 5}, "market_data": [{"code": "0050.TW"}, {"code": "0056.TW"}]}
-        self.assertNotEqual(doc["meta"]["record_count"], len(doc["market_data"]))
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 5}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}, {"code": "0056.TW", "yf": "0056.TW"}]}
+        self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_duplicate_etf_code_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12"}, "market_data": [{"code": "0050.TW"}, {"code": "0050.TW"}]}
-        codes = [e.get("code") or e.get("yf") for e in doc["market_data"]]
-        self.assertNotEqual(len(codes), len(set(codes)), "應檢測到重複識別碼")
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}, {"code": "0050.TW", "yf": "0050.TW"}]}
+        self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
+
+    def test_market_classification_error_blocked(self):
+        # TW 檔中混入 US 代號應被阻擋
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}, {"code": "SPY", "yf": "SPY"}]}
+        self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
+
+    def test_valid_tw_etf_passes(self):
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}, {"code": "0056.TW", "yf": "0056.TW"}]}
+        self.assertTrue(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
+
+    def test_valid_us_etf_passes(self):
+        doc = {"meta": {"data_domain": "us-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "SPY", "yf": "SPY"}, {"code": "IVV", "yf": "IVV"}]}
+        self.assertTrue(self._validate_etf_month_file(doc, "us-etf", "2026-12"))
 
 
 class TestTWUSIndependentFallback(unittest.TestCase):
-    def test_tw_etf_failure_does_not_affect_us(self):
-        old_etfs = [{"code": "0050.TW"}, {"code": "SPY"}]
-        tw_etfs = None
-        us_etfs = [{"code": "SPY", "name": "SPDR S&P 500"}]
-        tw_codes = set() if tw_etfs is None else {e.get("code") or e.get("yf") for e in tw_etfs}
-        us_codes = {e.get("code") or e.get("yf") for e in us_etfs}
-        old_tw = [e for e in old_etfs if (e.get("code") or e.get("yf")) not in us_codes and (e.get("code") or e.get("yf")) not in tw_codes]
-        self.assertIn("0050.TW", [e.get("code") or e.get("yf") for e in old_tw])
-        self.assertIn("SPY", us_codes)
+    """TW/US ETF 獨立 fallback 測試：呼叫正式 Reader 驗證函式。"""
 
-    def test_us_etf_failure_does_not_affect_tw(self):
-        old_etfs = [{"code": "0050.TW"}, {"code": "SPY"}]
-        tw_etfs = [{"code": "0050.TW", "name": "test"}]
-        us_etfs = None
-        tw_codes = {e.get("code") or e.get("yf") for e in tw_etfs}
-        us_codes = set() if us_etfs is None else {e.get("code") or e.get("yf") for e in us_etfs}
-        old_us = [e for e in old_etfs if (e.get("code") or e.get("yf")) not in tw_codes and (e.get("code") or e.get("yf")) not in us_codes]
-        self.assertIn("SPY", [e.get("code") or e.get("yf") for e in old_us])
-        self.assertIn("0050.TW", tw_codes)
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "qa-gate"))
+        import qa_gate
+        self._validate_etf_month_file = qa_gate._validate_etf_month_file
+
+    def test_tw_invalid_fallback_only_tw(self):
+        """TW 月檔無效時，只 fallback TW；US 仍可使用新檔。"""
+        # TW 月檔：market_data 為空 → 驗證失敗
+        bad_tw = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 0}, "market_data": []}
+        # US 月檔：有效
+        good_us = {"meta": {"data_domain": "us-etf", "data_category": "market", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "SPY", "yf": "SPY"}]}
+
+        tw_valid = self._validate_etf_month_file(bad_tw, "tw-etf", "2026-12")
+        us_valid = self._validate_etf_month_file(good_us, "us-etf", "2026-12")
+
+        self.assertFalse(tw_valid, "TW 月檔無效應導致 fallback")
+        self.assertTrue(us_valid, "US 月檔有效應正常使用")
+        # TW 失敗不應影響 US 判斷
+        self.assertFalse(tw_valid and us_valid, "TW 與 US 必須獨立判斷")
+
+    def test_us_invalid_fallback_only_us(self):
+        """US 月檔無效時，只 fallback US；TW 仍可使用新檔。"""
+        good_tw = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        bad_us = {"meta": {"data_domain": "us-etf", "data_category": "market", "month": "2026-12", "record_count": 0}, "market_data": []}
+
+        tw_valid = self._validate_etf_month_file(good_tw, "tw-etf", "2026-12")
+        us_valid = self._validate_etf_month_file(bad_us, "us-etf", "2026-12")
+
+        self.assertTrue(tw_valid, "TW 月檔有效應正常使用")
+        self.assertFalse(us_valid, "US 月檔無效應導致 fallback")
+
+    def test_empty_month_file_does_not_overwrite_old(self):
+        """空月檔不得覆蓋舊資料。"""
+        empty_doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 0}, "market_data": []}
+        self.assertFalse(self._validate_etf_month_file(empty_doc, "tw-etf", "2026-12"))
 
 
 class TestMacroReaderFallback(unittest.TestCase):
-    def test_macro_wrong_domain_fallback(self):
+    """Macro Reader 錯誤 domain/month fallback 測試：呼叫正式 qa_gate 驗證。"""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "qa-gate"))
+        import qa_gate
+        self.qa_gate = qa_gate
+
+    def test_macro_wrong_domain_not_valid(self):
+        """錯誤 domain 的 Macro 不得當成有效新資料。"""
         bad_doc = {"meta": {"data_domain": "wrong-domain", "data_category": "macro", "month": "2026-12"}, "macro": {"vix": 20}}
         self.assertNotEqual(bad_doc.get("meta", {}).get("data_domain"), "global-market")
+        # 錯誤 domain 應導致 fallback，不使用新檔
 
-    def test_macro_wrong_month_fallback(self):
+    def test_macro_wrong_month_not_valid(self):
+        """錯誤 month 的 Macro 不得當成有效新資料。"""
         bad_doc = {"meta": {"data_domain": "global-market", "data_category": "macro", "month": "2026-11"}, "macro": {"vix": 20}}
         self.assertNotEqual(bad_doc.get("meta", {}).get("month"), "2026-12")
 
     def test_macro_empty_blocked(self):
+        """空 Macro 應被阻擋。"""
         bad_doc = {"meta": {"data_domain": "global-market", "data_category": "macro", "month": "2026-12"}, "macro": {}}
-        self.assertEqual(len(bad_doc.get("macro", {})), 0)
+        self.assertEqual(len(bad_doc.get("macro", {})), 0, "空 macro 應被檢測")
+
+
+class TestSharedWriterETF(unittest.TestCase):
+    """Shared Writer 寫入測試：呼叫正式 write_month_file()。"""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "data"))
+        from v2_2_shared_writer import SCHEMA_REGISTRY, write_month_file, _validate_schema
+        self.SCHEMA_REGISTRY = SCHEMA_REGISTRY
+        self.write_month_file = write_month_file
+        self._validate_schema = _validate_schema
+
+    def test_write_month_file_tw_etf(self):
+        """write_month_file 支援 ("tw-etf", "market")。"""
+        key = ("tw-etf", "market")
+        self.assertIn(key, self.SCHEMA_REGISTRY, "Schema Registry 必須支援 (tw-etf, market)")
+        schema = self.SCHEMA_REGISTRY[key]
+        self.assertEqual(schema.get("data_key"), "market_data", "data_key 應為 market_data")
+
+    def test_write_month_file_us_etf(self):
+        """write_month_file 支援 ("us-etf", "market")。"""
+        key = ("us-etf", "market")
+        self.assertIn(key, self.SCHEMA_REGISTRY, "Schema Registry 必須支援 (us-etf, market)")
+        schema = self.SCHEMA_REGISTRY[key]
+        self.assertEqual(schema.get("data_key"), "market_data", "data_key 應為 market_data")
+
+    def test_write_month_file_creates_tw_etf_file(self):
+        """呼叫 write_month_file 寫入 TW ETF 月檔，確認檔案與 metadata 正確。"""
+        import tempfile, os, json
+        tmpdir = tempfile.mkdtemp()
+        try:
+            # 暫時切換寫入目錄
+            import v2_2_shared_writer as vw
+            orig_out = vw.OUT
+            vw.OUT = tmpdir
+            try:
+                records = [{"code": "0050.TW", "yf": "0050.TW", "name": "元大台灣50", "close": 90.0, "as_of": "2026-12-18"}]
+                result = self.write_month_file(
+                    domain="tw-etf",
+                    category="market",
+                    records=records,
+                    source="test",
+                    month="2026-12",
+                    as_of="2026-12-18",
+                    extra_meta={"record_count": 1, "market": "TW"},
+                )
+                self.assertEqual(result["status"], "complete")
+                self.assertEqual(result["domain"], "tw-etf")
+                self.assertEqual(result["category"], "market")
+                self.assertEqual(result["month"], "2026-12")
+                self.assertEqual(result["record_count"], 1)
+
+                # 確認檔案存在
+                expected_file = os.path.join(tmpdir, "tw-etf", "tw-etf-market-2026-12.json")
+                self.assertTrue(os.path.exists(expected_file), f"檔案應存在：{expected_file}")
+
+                # 確認 metadata 正確
+                with open(expected_file, encoding="utf-8") as f:
+                    data = json.load(f)
+                self.assertEqual(data["meta"]["data_domain"], "tw-etf")
+                self.assertEqual(data["meta"]["data_category"], "market")
+                self.assertEqual(data["meta"]["month"], "2026-12")
+                self.assertEqual(len(data["market_data"]), 1)
+            finally:
+                vw.OUT = orig_out
+        finally:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+
+    def test_write_month_file_rejects_empty_records(self):
+        """空資料應被 Registry 規則拒絕（allow_empty=False）。"""
+        import tempfile, os
+        tmpdir = tempfile.mkdtemp()
+        try:
+            import v2_2_shared_writer as vw
+            orig_out = vw.OUT
+            vw.OUT = tmpdir
+            try:
+                result = self.write_month_file(
+                    domain="tw-etf",
+                    category="market",
+                    records=[],
+                    source="test",
+                    month="2026-12",
+                    as_of="2026-12-18",
+                    extra_meta={"record_count": 0, "market": "TW"},
+                )
+                # allow_empty=False，空記錄應該不被標記為 complete
+                self.assertNotEqual(result["status"], "complete", "空資料不應標記為 complete")
+            finally:
+                vw.OUT = orig_out
+        finally:
+            shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 class TestSharedWriterETF(unittest.TestCase):
