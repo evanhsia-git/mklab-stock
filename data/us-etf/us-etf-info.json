@@ -9,8 +9,8 @@
     "record_count": 120,
     "last_updated": "2026-12-22",
     "source": "yfinance (免 key)，從 data/us/us-etfs.json 匯入",
-    "as_of": "2026-12-22",
-    "published_at": "2026-12-22 13:43:01"
+    "as_of": "2026-12-17",
+    "published_at": "2026-12-22 16:41:49"
   },
   "items": [
     {
@@ -2533,8 +2533,5 @@
       "52w_low": 72.04,
       "source": "yfinance (免 key)"
     }
-  ],
-  "record_count": 120,
-  "last_updated": "2026-12-22",
-  "source": "yfinance (免 key)"
+  ]
 }

@@ -48,4 +48,5 @@ TWSE → TPEX → Yahoo Finance (yfinance) → FinMind（選用，不依賴）
 - `data/stocks.json`（含 MA/RSI/MACD/KD 技術指標欄位）/ `data/industry.json` / `data/indices.json`
 - `data/history/YYYYMMDD.json` 每日切片
 - `data/us/us-stocks.json` / `data/us/us-etfs.json`（美股專用，與台股資料完全分開）
+- `data/us-etf/`（P3 US ETF：info、行情月檔、持股月檔；只由 us-etf job 寫入）
 - `data/etf-meta.json`（ETF 上市/上櫃日期、發行人、受益人數；`data/raw/` 底下放人工匯出的原始 CSV）

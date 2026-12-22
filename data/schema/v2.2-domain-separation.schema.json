@@ -177,8 +177,8 @@
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "holdings"],
           "key_fields": ["holdings[].etf_symbol", "holdings[].holding_symbol", "holdings[].report_date"],
           "upsert_key": ["etf_symbol", "holding_symbol", "report_date"],
-          "status": "pending",
-          "note": "持股依官方公告頻率更新，不得假設每日更新。"
+          "status": "active",
+          "note": "由 skills/data/fetch_index_holdings.py 寫入，目前涵蓋 VOO／DIA／QQQ／SOXX，每檔每月更新一次。report_date 為持股基準日，不得假設每日更新。"
         },
         "us-etf-corporate-YYYY-MM.json": {
           "type": "monthly",

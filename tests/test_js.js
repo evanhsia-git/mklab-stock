@@ -822,6 +822,51 @@ async function t(name, fn) {
     assert.strictEqual(data3.indices[0].code, '^TWII', '國際 ETF 失敗時也應 fallback');
   });
 
+  // ---------- data-client.js：P3 US ETF 讀取 ----------
+
+  await t('usEtfs()：基本資料合併最新交易日；當月檔未產生時讀上月；無效時退回舊檔', async () => {
+    const month = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+    const [y, m] = month.split('-').map(Number);
+    const prev = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+    const info = { meta: { data_domain: 'us-etf' }, items: [{ sym: 'VTI', name: 'VTI', price: 1, net_assets: 9 }, { sym: 'VGSH', name: 'VGSH' }] };
+    const monthDoc = (mm, rows) => ({ meta: { data_domain: 'us-etf', data_category: 'market', month: mm, as_of: `${mm}-02`, record_count: rows.length }, market_data: rows });
+    const row = (mm, day, close) => ({ yf: 'VTI', symbol: 'VTI', date: `${mm}-${day}`, close, chg_pct: 3.17 });
+    const load = files => makeEnv(url => {
+      const hit = Object.keys(files).find(k => url.includes(k));
+      return hit ? ok(files[hit]) : Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+    }).win.MKLAB.data.usEtfs();
+    const old = { meta: {}, etfs: [{ sym: 'OLD' }] };
+
+    const now = await load({ 'us-etf-info': info, [`us-etf-market-${month}`]: monthDoc(month, [row(month, '02', 20), row(month, '01', 10)]), 'us/us-etfs': old });
+    assert.strictEqual(now._source, 'new-monthly');
+    assert.strictEqual(now.etfs[0].price, 20, '應取最新交易日，不是最後一列');
+    assert.strictEqual(now.etfs[0].chg, 3.17);
+    assert.strictEqual(now.etfs[0].net_assets, 9);
+    assert.strictEqual(now.etfs[1].price, null, '沒有行情的標的不可補假值');
+
+    const rollover = await load({ 'us-etf-info': info, [`us-etf-market-${prev}`]: monthDoc(prev, [row(prev, '02', 30)]), 'us/us-etfs': old });
+    assert.strictEqual(rollover.etfs[0].price, 30);
+
+    const dup = monthDoc(month, [row(month, '01', 10), row(month, '01', 11)]);
+    const fallback = await load({ 'us-etf-info': info, [`us-etf-market-${month}`]: dup, 'us/us-etfs': old });
+    assert.strictEqual(fallback._source, 'fallback');
+    assert.strictEqual(fallback.etfs[0].sym, 'OLD');
+  });
+
+  await t('indices()：US ETF 月檔累積多個交易日、含 7 檔以外標的時仍使用新檔', async () => {
+    const month = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+    const rows = ['01', '02'].flatMap(d => ['SPY', 'VTI'].map(s => ({ yf: s, date: `${month}-${d}`, close: Number(d) })));
+    const data = await makeEnv(url => {
+      if (url.includes('global-market-indices') || url.includes('international-indices')) return ok({ meta: {}, indices: [] });
+      if (url.includes('international-etfs')) return ok({ meta: {}, etfs: [] });
+      if (url.includes('us-etf-market')) return ok({ meta: { data_domain: 'us-etf', data_category: 'market', month, record_count: 4 }, market_data: rows });
+      if (url.includes('indices.json')) return ok({ indices: [], etfs: [{ yf: 'SPY', close: 99 }], macro: {} });
+      return ok({});
+    }).win.MKLAB.data.indices();
+    assert.strictEqual(data._etf_source.us, 'new-monthly');
+    assert.deepStrictEqual(data.etfs.map(e => [e.yf, e.close]), [['SPY', 2]]);
+  });
+
   // ---------- data-client.js：International Market 市場分類保留 ----------
 
   await t('indices()：14 個國際指數全部保留且市場分類正確（實際資料）', async () => {

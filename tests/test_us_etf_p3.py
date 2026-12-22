@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""P3 US ETF 驗收回歸：行情月檔、Holdings 月檔、到期判斷、讀取端與跨領域隔離。"""
+import copy
+import datetime as dt
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for sub in ("skills/data", "skills/qa-gate", "scripts"):
+    sys.path.insert(0, os.path.join(ROOT, *sub.split("/")))
+
+import build_digest  # noqa: E402
+import database_audit  # noqa: E402
+import fetch_index_holdings as holdings  # noqa: E402
+import fetch_us_data  # noqa: E402
+import fetch_us_etf_market as market  # noqa: E402
+import qa_gate  # noqa: E402
+import telegram_report  # noqa: E402
+import update_state  # noqa: E402
+import v2_2_shared_writer as writer  # noqa: E402
+
+UTC = dt.timezone.utc
+
+
+def etf(sym="SPY", price=101.0, chg=1.0, prev=100.0, date="2026-12-21", **extra):
+    return {"sym": sym, "name": sym, "price": price, "chg": chg, "prev_close": prev,
+            "trade_date": date, "category": "Large Blend", **extra}
+
+
+def source(etfs, as_of="2026-12-21 22:30:00 UTC", **meta):
+    return {"meta": {"as_of": as_of, "trade_date": "2026-12-21", "finalized": True, **meta}, "etfs": etfs}
+
+
+def month_doc(rows, month="2026-12", category="market"):
+    key = "market_data" if category == "market" else "holdings"
+    return {"meta": {"data_domain": "us-etf", "data_category": category, "month": month,
+                     "record_count": len(rows)}, key: rows}
+
+
+def row(sym="SPY", date="2026-12-21", close=101.0, prev=100.0, chg=1.0):
+    return {"symbol": sym, "yf": sym, "date": date, "close": close, "prev_close": prev, "chg_pct": chg}
+
+
+class TempRepo(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = tmp.name
+        self.data = os.path.join(self.root, "data")
+        for name in ("us", "us-etf", "index-holdings"):
+            os.makedirs(os.path.join(self.data, name))
+
+    def write(self, rel, doc):
+        with open(os.path.join(self.data, rel), "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+
+    def read(self, rel):
+        with open(os.path.join(self.data, rel), encoding="utf-8") as f:
+            return json.load(f)
+
+    def patch(self, target, **attrs):
+        for name, value in attrs.items():
+            p = mock.patch.object(target, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+
+
+class MarketWriter(TempRepo):
+    def run_writer(self, doc):
+        self.patch(market, US_ETFS_PATH=os.path.join(self.data, "us", "us-etfs.json"),
+                   US_ETF_DIR=os.path.join(self.data, "us-etf"))
+        self.patch(writer, OUT=self.data)
+        self.write("us/us-etfs.json", doc)
+        return market.main()
+
+    def test_chg_is_percent_and_date_is_trade_date(self):
+        self.assertEqual(self.run_writer(source([etf(price=354.71, chg=3.17, prev=343.82)])), 0)
+        r = self.read("us-etf/us-etf-market-2026-12.json")["market_data"][0]
+        self.assertEqual((r["chg_pct"], r["prev_close"], r["date"], r["finalized"]),
+                         (3.17, 343.82, "2026-12-21", True))
+
+    def test_second_day_accumulates_and_rerun_is_idempotent(self):
+        self.run_writer(source([etf(date="2026-12-18")]))
+        for _ in range(2):
+            self.run_writer(source([etf(price=102.0)]))
+        rows = self.read("us-etf/us-etf-market-2026-12.json")["market_data"]
+        self.assertEqual([(r["date"], r["close"]) for r in rows], [("2026-12-18", 101.0), ("2026-12-21", 102.0)])
+
+    def test_new_year_morning_goes_to_previous_month_file(self):
+        self.run_writer(source([etf(date="2026-12-31")], as_of="2026-12-31 22:30:00 UTC"))
+        self.assertEqual(os.listdir(os.path.join(self.data, "us-etf")).count("us-etf-market-2026-12.json"), 1)
+        self.assertFalse(os.path.exists(os.path.join(self.data, "us-etf", "us-etf-market-2027-01.json")))
+
+    def test_missing_price_keeps_last_valid_row(self):
+        self.run_writer(source([etf(), etf("VGSH")]))
+        self.run_writer(source([etf(), etf("VGSH", price=None, chg=None)]))
+        doc = self.read("us-etf/us-etf-market-2026-12.json")
+        self.assertEqual(doc["meta"]["missing_symbols"], ["VGSH"])
+        self.assertEqual([r["close"] for r in doc["market_data"] if r["symbol"] == "VGSH"], [101.0])
+
+    def test_intraday_quote_is_not_finalized(self):
+        self.run_writer(source([etf()], as_of="2026-12-21 16:00:00 UTC"))
+        self.assertIs(self.read("us-etf/us-etf-market-2026-12.json")["market_data"][0]["finalized"], False)
+
+    def test_legacy_source_without_trade_date(self):
+        legacy = {"as_of": "2026-12-18 02:43:05 UTC"}
+        self.assertEqual(market._default_trade_date(legacy), "2026-12-17")
+        self.assertEqual(market._default_trade_date({"as_of": "2026-12-21 13:00:00 UTC"}), "2026-12-18")
+
+
+class EtfFetch(TempRepo):
+    def run_fetch(self, symbols, failing=()):
+        self.patch(fetch_us_data, OUT_DIR=os.path.join(self.data, "us"), SLEEP_SEC=0, US_ETF_CANDIDATES=symbols)
+        self.patch(fetch_us_data, _fetch_one_etf=lambda _yf, s: None if s in failing else etf(s, net_assets=1))
+        with mock.patch.dict(sys.modules, {"yfinance": mock.Mock()}):
+            return fetch_us_data.run_etfs()
+
+    def test_source_outage_keeps_previous_file(self):
+        symbols = [f"E{c}" for c in "ABCDEFGHIJ"]
+        self.assertTrue(self.run_fetch(symbols))
+        before = self.read("us/us-etfs.json")
+        self.assertEqual(before["meta"]["trade_date"], "2026-12-21")
+        self.assertFalse(self.run_fetch(symbols, failing=symbols[:5]))
+        self.assertEqual(self.read("us/us-etfs.json"), before)
+
+    def test_quote_trade_date_uses_new_york(self):
+        ts = dt.datetime(2026, 12, 22, 0, 30, tzinfo=UTC).timestamp()
+        self.assertEqual(fetch_us_data._quote_trade_date({"regularMarketTime": ts}), "2026-12-21")
+        self.assertIsNone(fetch_us_data._quote_trade_date({}))
+
+
+class DueGate(TempRepo):
+    def due(self, task, now):
+        self.patch(update_state, ROOT=self.root, _now=lambda: now, _today=lambda: now.strftime("%Y-%m-%d"))
+        return update_state.check_due(task, {})[0]
+
+    def test_premarket_fetch_does_not_hide_next_session(self):
+        # 台北 12-21 21:00 抓到的是 12-18 收盤；12-21 收盤後必須再到期
+        self.write("us/us-etfs.json", source([], as_of="2026-12-21 13:00:00 UTC", trade_date="2026-12-18"))
+        now = dt.datetime(2026, 12, 22, 6, 30, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        self.assertTrue(self.due("us-etf-daily", now))
+        self.write("us/us-etfs.json", source([]))
+        self.assertFalse(self.due("us-etf-daily", now))
+        self.write("us/us-etfs.json", source([], finalized=False))
+        self.assertTrue(self.due("us-etf-daily", now))
+
+    def test_holdings_due_once_per_month(self):
+        self.write("index-proxy.json", {"funds": [{"key": "VOO"}, {"key": "DIA"}]})
+        for key in ("VOO", "DIA"):
+            self.write(f"index-holdings/{key}.json", {"fetched_at": "2026-12-01T09:51:15+08:00",
+                                                      "holdings_asof": "2026-10-31"})
+        tz = dt.timezone(dt.timedelta(hours=8))
+        self.assertFalse(self.due("us-etf-holdings", dt.datetime(2026, 12, 22, 21, tzinfo=tz)))
+        self.assertFalse(self.due("us-etf-holdings", dt.datetime(2027, 1, 1, 21, tzinfo=tz)))
+        self.assertTrue(self.due("us-etf-holdings", dt.datetime(2027, 1, 2, 21, tzinfo=tz)))
+
+
+class HoldingsWriter(TempRepo):
+    NOW = dt.datetime(2026, 12, 5, 21, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+
+    def setUp(self):
+        super().setUp()
+        self.patch(holdings, OUT_DIR=os.path.join(self.data, "index-holdings"))
+        self.patch(writer, OUT=self.data)
+
+    def fund(self, key, **extra):
+        self.write(f"index-holdings/{key}.json", {
+            "fund": key, "fetched_at": "2026-12-02T09:00:00+08:00", "weight_total_pct": 100.0, "source": "x",
+            "holdings": [{"ticker": "AAPL", "name": "Apple", "weight_pct": 60.0},
+                         {"ticker": "MSFT", "name": "", "weight_pct": 40.0}], **extra})
+
+    def test_report_dates_and_pending(self):
+        cite = "holdings from SEC Form N-PORT for the period ended 2026-06-30, filed 2026-08-28"
+        self.fund("VOO", holdings_asof="2026-10-31")
+        self.fund("QQQ", holdings_asof="2026-11-27", attribution=cite)
+        self.fund("DIA")
+        self.fund("SOXX", fetched_at="2026-11-30T09:00:00+08:00")
+        cfg = {"funds": [{"key": k} for k in ("VOO", "DIA", "QQQ", "SOXX")]}
+        for _ in range(2):
+            self.assertEqual(holdings.write_us_etf_holdings_month(cfg, self.NOW), 0)
+        doc = self.read("us-etf/us-etf-holdings-2026-12.json")
+        self.assertEqual({k: (v["report_date"], v["report_date_basis"]) for k, v in doc["meta"]["funds"].items()},
+                         {"VOO": ("2026-10-31", "source"), "QQQ": ("2026-06-30", "source"),
+                          "DIA": ("2026-12-02", "fetched_at")})
+        self.assertEqual(doc["meta"]["pending_funds"], ["SOXX"])
+        self.assertEqual(len(doc["holdings"]), 6)
+        self.assertEqual(qa_gate._us_etf_month_errors(doc, "holdings", "2026-12"), [])
+        self.assertEqual(qa_gate._us_etf_holdings_errors(doc["holdings"]), [])
+
+    def test_nothing_fetched_this_month_writes_nothing(self):
+        self.fund("VOO", fetched_at="2026-11-02T09:00:00+08:00")
+        self.assertEqual(holdings.write_us_etf_holdings_month({"funds": [{"key": "VOO"}]}, self.NOW), 0)
+        self.assertEqual(os.listdir(os.path.join(self.data, "us-etf")), [])
+
+    def test_manual_file_age_uses_report_date_not_mtime(self):
+        self.patch(holdings, ROOT=ROOT, source_asof=lambda _data: "2020-01-31")
+        reason = holdings.manual_source_stale(
+            "manual_upload:data/raw/official/SOXX_holdings.xls", {"max_age_days": 45})
+        self.assertIn("跳過", reason or "")
+
+
+class Readers(TempRepo):
+    def test_accumulated_month_file_gives_latest_overview(self):
+        rows = [row(s, d, close=c) for d, c in (("2026-12-18", 1.0), ("2026-12-21", 2.0))
+                for s in ("SPY", "QQQ", "VTI")]
+        doc = month_doc(rows)
+        for mod in (database_audit, telegram_report, build_digest):
+            with self.subTest(mod.__name__):
+                self.assertTrue(mod._validate_etf_month_file(doc, "us-etf", "2026-12"))
+                self.assertEqual({e["yf"]: e["close"] for e in mod._us_etf_overview(doc)}, {"SPY": 2.0, "QQQ": 2.0})
+                self.assertFalse(mod._validate_etf_month_file(month_doc(rows + [rows[0]]), "us-etf", "2026-12"))
+                self.assertFalse(mod._validate_etf_month_file(month_doc([row("0050.TW")]), "us-etf", "2026-12"))
+
+
+class QaGate(unittest.TestCase):
+    def test_structure_errors(self):
+        good = month_doc([row(), row(date="2026-12-18")])
+        self.assertEqual(qa_gate._us_etf_month_errors(good, "market", "2026-12"), [])
+        for label, rows in {"重複": [row(), row()], "日期無效": [row(date="2026-11-30")],
+                            "混入非美股": [row("0050.TW")]}.items():
+            with self.subTest(label):
+                self.assertIn(label, "；".join(qa_gate._us_etf_month_errors(month_doc(rows), "market", "2026-12")))
+        wrong = copy.deepcopy(good)
+        wrong["meta"]["record_count"] = 1
+        self.assertTrue(qa_gate._us_etf_month_errors(wrong, "market", "2026-12"))
+
+    def test_value_reconciliation_and_isolation(self):
+        src = source([etf()])
+        self.assertEqual(qa_gate._us_etf_market_errors([row()], src, {"AAPL"}), [])
+        # 舊寫入器把漲跌幅當成漲跌金額：354.71、+3.17% 被寫成昨收 351.54、+0.9%
+        self.assertTrue(qa_gate._us_etf_market_errors([row(chg=0.9)], source([]), set()))
+        self.assertTrue(qa_gate._us_etf_market_errors([row(close=102.0, chg=2.0)], src, set()))
+        self.assertTrue(qa_gate._us_etf_market_errors([row("AAPL")], source([]), {"AAPL"}))
+
+    def test_repo_data_passes_and_domains_do_not_overlap(self):
+        def load(rel):
+            with open(os.path.join(ROOT, "data", rel), encoding="utf-8") as f:
+                return json.load(f)
+        ours = {i["sym"] for i in load("us-etf/us-etf-info.json")["items"]}
+        self.assertFalse(ours & {s["sym"] for s in load("us-stock/us-stock-info.json")["items"]})
+        self.assertFalse(any("." in s for s in ours))
+
+    def test_only_p3_job_writes_us_etf_domain(self):
+        with open(os.path.join(ROOT, "skills", "data", "fetch_data.py"), encoding="utf-8") as f:
+            self.assertNotIn('domain="us-etf"', f.read())
+
+
+if __name__ == "__main__":
+    unittest.main()

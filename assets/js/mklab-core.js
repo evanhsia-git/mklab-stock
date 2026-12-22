@@ -1319,12 +1319,12 @@
   });
 
   MKLAB.registerExport('下載美股 CSV（ETF）', async function(){
-    const ue = await MKLAB.data.json('us/us-etfs').catch(() => null);
+    const ue = await MKLAB.data.usEtfs().catch(() => null);
     const rows = (ue && ue.etfs) || [];
     exportOne({ title: 'ETF（規模前30大）', rows: rows, ids: US_ETF_IDS }, usOpts('ETF', rows.length, ue), 'csv');
   });
   MKLAB.registerExport('下載美股 JSON（ETF）', async function(){
-    const ue = await MKLAB.data.json('us/us-etfs').catch(() => null);
+    const ue = await MKLAB.data.usEtfs().catch(() => null);
     const rows = (ue && ue.etfs) || [];
     exportOne({ title: 'ETF（規模前30大）', rows: rows, ids: US_ETF_IDS }, usOpts('ETF', rows.length, ue), 'json');
   });
