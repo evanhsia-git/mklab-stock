@@ -26,6 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import fetch_data  # noqa: E402
+import v2_2_shared_writer as shared_writer  # noqa: E402
 import importlib.util
 
 FETCH = os.path.join(ROOT, "skills", "data", "fetch_data.py")
@@ -141,7 +142,9 @@ class FetchOneMockTests(unittest.TestCase):
         log = _FakeLog()
         with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
                 mock.patch.object(fetch_data, "OUT", tmp), \
+                mock.patch.object(shared_writer, "OUT", tmp), \
                 mock.patch.object(fetch_data, "LOG", log):
+            self.assertEqual(shared_writer.OUT, tmp, "Shared Writer 輸出目錄必須與 fetch_data.OUT 同步隔離")
             fetch_data.run_indices()
         out = json.load(open(os.path.join(tmp, "indices.json"), encoding="utf-8"))
         return (out, calls, log) if capture_log else (out, calls)
@@ -422,8 +425,10 @@ class TwseSectorIndexTests(unittest.TestCase):
         fake_yf = types.SimpleNamespace(Ticker=lambda _sym: None)
         with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
                 mock.patch.object(fetch_data, "OUT", tmp), \
+                mock.patch.object(shared_writer, "OUT", tmp), \
                 mock.patch.object(fetch_data, "LOG", _FakeLog()), \
                 mock.patch.object(fetch_data, "_fetch_twse_sector_history", return_value={}):
+            self.assertEqual(shared_writer.OUT, tmp, "Shared Writer 輸出目錄必須與 fetch_data.OUT 同步隔離")
             fetch_data.run_indices()
 
         with open(os.path.join(tmp, "indices.json"), encoding="utf-8") as f:
@@ -634,9 +639,11 @@ class TwseSectorHardeningTests(unittest.TestCase):
                                       "source": "TWSE MI_INDEX type=IND"}}
         with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
                 mock.patch.object(fetch_data, "OUT", tmp), \
+                mock.patch.object(shared_writer, "OUT", tmp), \
                 mock.patch.object(fetch_data, "LOG", _FakeLog()), \
                 mock.patch.object(fetch_data, "_fetch_twse_sector_history",
                                   return_value=partial):
+            self.assertEqual(shared_writer.OUT, tmp, "Shared Writer 輸出目錄必須與 fetch_data.OUT 同步隔離")
             fetch_data.run_indices()
         with open(os.path.join(tmp, "indices.json"), encoding="utf-8") as f:
             out = json.load(f)
@@ -779,9 +786,11 @@ class TwseSectorRound3Tests(unittest.TestCase):
         fake_yf = types.SimpleNamespace(Ticker=lambda _sym: None)
         with mock.patch.dict(sys.modules, {"yfinance": fake_yf}), \
                 mock.patch.object(fetch_data, "OUT", tmp), \
+                mock.patch.object(shared_writer, "OUT", tmp), \
                 mock.patch.object(fetch_data, "LOG", _FakeLog()), \
                 mock.patch.object(fetch_data, "_fetch_twse_sector_history",
                                   return_value=sector_return):
+            self.assertEqual(shared_writer.OUT, tmp, "Shared Writer 輸出目錄必須與 fetch_data.OUT 同步隔離")
             fetch_data.run_indices()
         with open(os.path.join(tmp, "indices.json"), encoding="utf-8") as f:
             out = json.load(f)

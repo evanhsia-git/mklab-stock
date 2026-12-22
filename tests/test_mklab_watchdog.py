@@ -2472,7 +2472,16 @@ class ScheduleAuditTests(unittest.TestCase):
         with open(workflow_path, encoding="utf-8") as f:
             workflow = f.read()
         self.assertIn('cron: "15 11 * * 1-5"', workflow)
-        self.assertIn('09:20:00Z..$(date -u +%F)T10:29:59Z', workflow)
+        audit_section = workflow.split("  schedule-miss-audit:", 1)[1].split(
+            "\n  # P2 失敗班自動重試", 1)[0]
+        self.assertIn('ZoneInfo("Asia/Taipei")', audit_section)
+        self.assertIn("len(eligible) == 5", audit_section)
+        self.assertIn("time(18, 30)", audit_section)
+        self.assertIn("time(9, 20)", audit_section)
+        self.assertIn("time(10, 29, 59)", audit_section)
+        self.assertIn("start_utc:%Y-%m-%dT%H:%M:%SZ", audit_section)
+        self.assertIn("end_utc:%Y-%m-%dT%H:%M:%SZ", audit_section)
+        self.assertNotIn("needs: [schedule-guard]", audit_section)
         self.assertIn("台北 17:20–18:29", workflow)
 
     def test_audit_windows_match_workflow_guard_windows(self):
