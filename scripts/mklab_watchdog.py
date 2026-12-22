@@ -898,7 +898,9 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             if item.get("schedule") != schedule or id(item) in claimed:
                 continue
             created = local_created({"createdAt": item.get("created_at")})
-            if created and start_at <= created < start_at + SLOT_CLAIM_WINDOW:
+            claim_window = (dt.timedelta(hours=48) if schedule == "0 1 1 * *"
+                            else SLOT_CLAIM_WINDOW)
+            if created and start_at <= created < start_at + claim_window:
                 matches.append((created, item))
         if matches:
             created, item = min(matches, key=lambda pair: pair[0])
