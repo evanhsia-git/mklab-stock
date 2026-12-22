@@ -3,6 +3,8 @@
 # - schedule-audit：延遲被 Guard 攔截的 Run（DELAYED_NOOP）與次要班次缺班僅為 warning，維持綠燈；
 #   逾 12 小時未啟動（MISSING）、工作失敗且尚未由補跑補救（RUN_FAILED）、Guard 異常放行、failed 才紅燈。
 #   partial 只代表仍有 Run 執行中，下一次稽核會再查，不告警。
+# - catch-up：daily-update 的排程常晚數小時才建立 Run；班次已到、資料仍過期且沒有 Run 執行中時，
+#   以 workflow_dispatch 啟動一次 due-only 補跑（每班次最多一次，台股盤中不啟動）。只有此 job 有 actions: write。
 # - 唯讀檢查（--mode check，永不帶 --allow-selfheal；自癒維持 SELFHEAL_ENABLED=False）
 # - 路徑全經旗標傳入（--repo/--venv-py/--repo-slug），Actions 執行路徑獨立完整，不依賴 VPS
 # - 健康（exit 0）靜默；退出碼非 0 才呼叫既有 telegram_notify.py 告警（未設定 Secrets 時 SKIPPED）
@@ -96,6 +98,32 @@ jobs:
         run: |
           echo "watchdog exit ${{ steps.wd.outputs.exit_code }} ≠ 0，以失敗結束"
           exit 1
+
+  catch-up:
+    if: github.event_name == 'schedule' && github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: watchdog-catch-up
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: 逾時未更新時啟動補跑
+        run: |
+          python3 scripts/mklab_watchdog.py --mode catch-up \
+            --repo "$GITHUB_WORKSPACE" --venv-py "$(command -v python3)" \
+            --repo-slug "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
 
   schedule-audit:
     if: github.event_name == 'schedule' && github.event.schedule == '*/15 * * * *'
