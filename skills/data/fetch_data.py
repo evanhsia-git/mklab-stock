@@ -2463,41 +2463,8 @@ def run_indices():
         except Exception as _tw_error:
             LOG.warn(f"TW ETF 月檔寫入例外（舊 indices.json 不受影響）：{_tw_error}")
 
-    # US ETF 月檔：data/us-etf/us-etf-market-YYYY-MM.json
-    if _us_etfs:
-        _us_payload = {
-            "meta": {
-                "data_domain": "us-etf",
-                "data_category": "market",
-                "as_of": stamp,
-                "published_at": stamp,
-                "source": "yfinance (免 key)",
-                "schema_version": "1.0.0",
-                "record_count": len(_us_etfs),
-                "month": stamp[:7],
-                "market": "US",
-            },
-            "market_data": _us_etfs,
-        }
-        try:
-            _us_write = write_month_file(
-                domain="us-etf",
-                category="market",
-                records=_us_etfs,
-                source="yfinance (免 key)",
-                month=stamp[:7],
-                as_of=stamp,
-                extra_meta={
-                    "record_count": len(_us_etfs),
-                    "market": "US",
-                },
-            )
-            if _us_write.get("status") != "complete":
-                LOG.warn(f"US ETF 月檔寫入未完成：{_us_write.get('error') or _us_write.get('status')}")
-            else:
-                LOG.info(f"US ETF 月檔寫入完成：{_us_write.get('file')} ({_us_write.get('record_count')} 檔)")
-        except Exception as _us_error:
-            LOG.warn(f"US ETF 月檔寫入例外（舊 indices.json 不受影響）：{_us_error}")
+    # US ETF 月檔由 us-etf job 的 fetch_us_etf_market.py 單一寫入（120 檔，含這裡的 7 檔）。
+    # 這裡不可再寫：欄位格式與日期來源不同，會讓同一檔出現重複或互相覆蓋的列。
 
     # 歷史快照（2026-12-02 Ivan 指示：要有記錄數據的功能，可比對歷史）——
     # 每日一份 data/indices-history/<date>.json（indices+etfs+macro 全量），
