@@ -511,13 +511,12 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-etf-holdings') && steps.holdings.outcome == 'success'
         continue-on-error: true
         run: python scripts/verify_pcf_nav.py
-      - name: ETF 補充資料與分類（規模／受益人數／分類／保管費）
+      - name: ETF 補充資料與分類（規模／受益人數／分類）
         if: contains(env.RAN_TASKS, 'tw-etf-meta')
         run: |
           python skills/data/fetch_etf_meta.py
           python skills/data/classify_etf.py
           python skills/data/compute_indicators.py
-          python skills/data/integrate_etf_extras.py
 
       - name: ETF B 雙寫（隔離草稿→驗證→MUST_ZERO=0→原子寫入→寫後重驗；Phase A2）
         if: contains(env.RAN_TASKS, 'tw-etf-meta')
