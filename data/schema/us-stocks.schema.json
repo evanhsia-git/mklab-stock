@@ -81,6 +81,18 @@
               "null"
             ]
           },
+          "prev_close": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "trade_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "pe": {
             "type": [
               "number",

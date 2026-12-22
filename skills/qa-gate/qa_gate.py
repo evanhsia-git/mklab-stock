@@ -1324,13 +1324,15 @@ def _sec_p1p2_monthly_files():
                             else:  # Tue-Fri
                                 return today - _timedelta(days=1)
                         last_trading = _last_us_trading_day(today_taipei)
-                        gap_days = (last_trading - src_d).days
+                        # source_date 是美東交易日，落後天數只數工作日，週末不算落後
+                        gap_days = sum(1 for n in range(1, (last_trading - src_d).days + 1)
+                                       if (src_d + _timedelta(days=n)).weekday() < 5)
                         if src_d > today_taipei:
                             us_freshness_err.append(f"來源日期 {us_source_date} 晚於台北今日 {today_taipei.isoformat()}")
                         elif gap_days > 3:
-                            us_freshness_err.append(f"來源日期 {us_source_date} 與最後交易日 {last_trading.isoformat()} 相差 {gap_days} 天，資料過舊")
+                            us_freshness_err.append(f"來源日期 {us_source_date} 與最後交易日 {last_trading.isoformat()} 相差 {gap_days} 個工作日，資料過舊")
                         elif gap_days > 0:
-                            us_freshness_warn.append(f"來源日期 {us_source_date} 與最後交易日 {last_trading.isoformat()} 相差 {gap_days} 天（週末/假日寬限）")
+                            us_freshness_warn.append(f"來源日期 {us_source_date} 與最後交易日 {last_trading.isoformat()} 相差 {gap_days} 個工作日（假日寬限）")
                     except (ValueError, TypeError):
                         us_freshness_err.append(f"來源日期 {us_source_date} 格式錯誤，無法進行新鮮度檢查")
                 else:
