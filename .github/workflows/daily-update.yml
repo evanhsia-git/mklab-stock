@@ -1,4 +1,6 @@
 name: daily-update
+# watchdog 以此標題辨識自己啟動過的補跑，同一班次不重複啟動。
+run-name: ${{ inputs.source == 'watchdog' && 'daily-update（watchdog 補跑）' || 'daily-update' }}
 
 # 2026-11-26 五組整合（Phase 5 最終版，詳見 WORKFLOW_CONSOLIDATION_ANALYSIS.md）：
 #   10 個資料 job → 5 個（tw-stock／tw-etf／us-stock／us-etf／global-market）＋ retry-or-report。
@@ -55,6 +57,12 @@ on:
         required: false
         default: '0'
         type: string
+      source:
+        description: '觸發來源（watchdog 補跑時自動帶入，手動執行保持 manual）'
+        required: false
+        default: 'manual'
+        type: choice
+        options: [manual, watchdog]
       cathay_moneydj_probe:
         description: '唯讀驗證國泰 MoneyDJ 全部持股來源（僅 group=tw-etf、mode=dry-run 有效）'
         required: false
