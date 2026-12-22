@@ -122,7 +122,7 @@ python scripts/mklab_db_quality.py --mode user --data-dir /path/to/your/json/db 
 | ETF 費率 | `data/tw-etf-fees.json` | **無專屬 Schema**（NO_SCHEMA） | 無（費率把關由 `tests/test_etf_meta_2026_11_15.py（PR-4 併入）` 承擔） | **SKIPPED**——原誤配 tw-etf-b.schema 已移除 |
 | 美股資料 | `data/us/*.json` | 無 Schema | 無 | 無契約（低優先待辦） |
 
-> 六大領域的新檔案（`data/global-market/`、`data/international-market/`、`data/us-etf/`、`data/us-stock/`、`data/tw-etf/`、`data/tw-stock/`）只有一份規格：`data/schema/v2.2-domain-separation.schema.json`，依 P1～P6 分段，由 `skills/data/v2_2_shared_writer.py` 直接讀取。上表其他 Schema 規範舊檔，等對應舊檔退役後再移除。
+> 其他 Schema 檔（`fundamental.schema.json`、`valuation.schema.json`、`etf.schema.json`）目前**無生產消費者**——為 Phase 3B 設計稿，尚未與實際資料集對齊，不得接入 CI 阻擋鏈（治理計畫見 `docs/plans/SCHEMA_CONTRACT_ALIGNMENT_PLAN.md`）。
 
 ## Telegram 通知（選配）
 
