@@ -117,6 +117,15 @@ class MoneyDJAllHoldingsTests(unittest.TestCase):
         with self.assertRaises(module.MoneyDJError):
             module.parse_moneydj_all(page(rows=rows), "00878")
 
+    def test_accepts_rounded_zero_weight_only_with_shares(self):
+        """實例：00636 因一檔 0.00% 持股（603986.SH）整檔被捨棄。"""
+        base = [("台積電(2330.TW)", "99.90", "1,000")]
+        _, items, _ = module.parse_moneydj_all(page("00636", rows=base + [("兆易創新(603986.SH)", "0.00", "100")]), "00636")
+        self.assertEqual(items[1], ["603986.SH", "兆易創新", 0.0, 100])
+        for shares in ("", "0"):
+            with self.assertRaises(module.MoneyDJError):
+                module.parse_moneydj_all(page("00636", rows=base + [("兆易創新(603986.SH)", "0.00", shares)]), "00636")
+
     def test_rejects_duplicate_ticker_instead_of_silently_overwriting(self):
         rows = [
             ("台積電(2330.TW)", "50.00", "1,000"),

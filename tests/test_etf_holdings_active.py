@@ -285,6 +285,61 @@ class TestActiveSourceRetry(unittest.TestCase):
                 self.assertEqual(len(calls), 2)
 
 
+class TestHoldingsMetaDate(unittest.TestCase):
+    def test_refresh_meta_uses_entry_dates_and_reports_outdated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path, path = Path(tmp) / "fetch-log.json", Path(tmp) / "etf-holdings.json"
+            state_path.write_text('{"update_state": {}}', encoding="utf-8")
+            path.write_text(json.dumps({
+                "meta": {"as_of": "2026-11-05", "count": 4},
+                "holdings": {"A": {"asof": "2026-12-18"}, "B": {"asof": "2026/11/04"},
+                             "C": {"asof": ""}, "D": {"asof": "2026-12-01"}}}), encoding="utf-8")
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "HOLDINGS_PATH", str(path)), \
+                 patch.object(us_mod, "_now", return_value=us_mod.datetime(2026, 12, 22, tzinfo=us_mod._TPEI)), \
+                 redirect_stdout(StringIO()):
+                self.assertEqual(us_mod.cmd_holdings_refresh_meta(None), 0)
+            meta = json.loads(path.read_text(encoding="utf-8"))["meta"]
+            self.assertEqual(meta, {"as_of": "2026-12-18", "as_of_oldest": "2026-11-04", "count": 4,
+                                    "outdated_count": 1, "undated_count": 1})
+            rec = json.loads(state_path.read_text(encoding="utf-8"))["update_state"]["tw-etf-holdings"]
+            self.assertEqual(rec["data_as_of"], "2026-12-18")
+
+
+class TestCathayPartialFailure(unittest.TestCase):
+    def run_cathay(self, writes):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path, path = Path(tmp) / "fetch-log.json", Path(tmp) / "etf-holdings.json"
+            state_path.write_text('{"update_state": {}}', encoding="utf-8")
+            path.write_text(json.dumps({"holdings": {
+                "00636": {"issuer": "國泰投信", "stale": True}, "00878": {"issuer": "國泰投信"},
+                "0050": {"issuer": "元大投信", "stale": True}}}), encoding="utf-8")
+
+            def run(command, **kwargs):
+                if writes:
+                    stat = path.stat()
+                    us_mod.os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000))
+                return SimpleNamespace(returncode=1)
+
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "HOLDINGS_PATH", str(path)), \
+                 patch.object(us_mod, "_today", return_value="2026-12-22"), \
+                 patch.object(us_mod, "HOLDINGS_SOURCES", [("cathay", "cathay.py")]), \
+                 patch.object(us_mod.subprocess, "run", side_effect=run), \
+                 redirect_stdout(StringIO()):
+                us_mod.cmd_holdings_run(SimpleNamespace(dry_run=False, force=False))
+            saved = json.loads(state_path.read_text(encoding="utf-8"))
+            return saved["update_state"]["tw-etf-holdings"]["sources"]["cathay"]
+
+    def test_partial_failure_lists_only_failed_symbols(self):
+        self.assertEqual(self.run_cathay(writes=True)["failed_symbols"], ["00636"])
+
+    def test_total_failure_keeps_whole_source_failed(self):
+        record = self.run_cathay(writes=False)
+        self.assertEqual(record["status"], "failed")
+        self.assertNotIn("failed_symbols", record)
+
+
 class TestActivePartialSuccess(unittest.TestCase):
     def test_partial_symbol_failures_do_not_fail_job_or_lose_retry_list(self):
         with tempfile.TemporaryDirectory() as tmp:

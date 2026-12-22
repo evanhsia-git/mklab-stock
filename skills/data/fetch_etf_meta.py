@@ -357,6 +357,10 @@ def apply_holdings_status(etfs, holdings_doc, fetch_log_doc, today=None, previou
         for name, record in source_states.items():
             if isinstance(record, dict) and record.get("period") == period and record.get("status") == "failed":
                 failed_sources.add(name)
+    # 已列出失敗代碼的來源，只有那些代碼（entry.stale）算失敗，不牽連同一投信的其他 ETF。
+    failed_sources -= {name for name, record in source_states.items()
+                       if name != "active" and isinstance(record, dict)
+                       and record.get("period") == period and record.get("failed_symbols")}
 
     active_record = source_states.get("active") or {}
     active_failed_symbols = set()

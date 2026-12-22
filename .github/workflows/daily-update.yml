@@ -536,7 +536,9 @@ jobs:
       - name: 同步 ETF 持股來源狀態（不阻擋主要資料發布）
         if: always() && contains(env.RAN_TASKS, 'tw-etf-holdings') && steps.ctx.outputs.mode != 'dry-run'
         continue-on-error: true
-        run: python skills/data/fetch_etf_meta.py --status-only
+        run: |
+          python skills/data/fetch_etf_meta.py --status-only
+          python scripts/update_state.py holdings-refresh-meta
 
       - name: 累積 ETF 持股歷史（僅來源任務成功時執行）
         if: contains(env.RAN_TASKS, 'tw-etf-holdings') && steps.holdings.outcome == 'success'

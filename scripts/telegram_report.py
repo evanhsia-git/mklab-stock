@@ -500,6 +500,9 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         failed = holdings_state.get("failed_sources")
         failed = failed if isinstance(failed, list) else []
         data_as_of = str(holdings_state.get("data_as_of") or "未提供")
+        old = (holdings_state.get("outdated_count") or 0) + (holdings_state.get("undated_count") or 0)
+        if old:
+            data_as_of += f"（最新一檔；另有 {old} 檔逾一個月或無日期）"
         last_success = str(holdings_state.get("last_success") or "無")
         holdings_line = (f"週期 {period}／{status}／資料日 {data_as_of}／"
                          f"失敗來源 {','.join(str(x) for x in failed) if failed else '無'}／"
