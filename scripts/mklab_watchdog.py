@@ -1183,6 +1183,80 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
             out["summary"] += f"；次要班次未見 Run {len(warnings)} 筆（僅警示，不視為異常）"
     return out, out["exit_code"]
 
+# ═══════════════ 逾時補跑：排程延遲時，由 watchdog 直接啟動 daily-update（due-only）═══════════════
+# workflow_dispatch 不受 schedule 延遲影響。資料是否真的要抓，仍由 daily-update 的 due-gate 與 QA 決定。
+CATCH_UP_TITLE = "daily-update（watchdog 補跑）"  # 與 daily-update.yml 的 run-name 一致
+CATCH_UP_GRACE = dt.timedelta(minutes=20)         # 班次時間過後先等 GitHub 自己啟動
+CATCH_UP_SHIFTS = ("30 22 * * 1-5", "30 9 * * 1-5", "30 10 * * 6,0", "0 13 * * *", "0 15 * * 1-5")
+CATCH_UP_DAILY_TASKS = ("tw-stock-daily", "tw-etf-nav", "global-indices",
+                        "us-stock-daily", "us-etf-daily", "global-history")
+CATCH_UP_WEEKEND_TASKS = {6: "tw-stock-roe", 7: "tw-etf-meta"}
+
+
+def latest_due_shift(now):
+    """最近一個已過寬限時間的更新班次（台北時間）。"""
+    local = now.astimezone(TAIPEI_TZ)
+    starts = []
+    for back in range(4):
+        day = local.date() - dt.timedelta(days=back)
+        for schedule in CATCH_UP_SHIFTS:
+            days, start, _ = SCHEDULE_AUDIT_WINDOWS[schedule]
+            at = dt.datetime.combine(day, dt.time(), tzinfo=TAIPEI_TZ) + dt.timedelta(minutes=start)
+            if day.isoweekday() in days and at + CATCH_UP_GRACE <= local:
+                starts.append(at)
+    return max(starts)
+
+
+def catch_up_decision(now, runs, is_due):
+    """回傳 (是否啟動, 說明)。runs 為 daily-update 近期所有 Run；is_due(task) 查到期狀態。"""
+    local = now.astimezone(TAIPEI_TZ)
+    minute = local.hour * 60 + local.minute
+    if local.isoweekday() <= 5 and 9 * 60 <= minute < 15 * 60:
+        return False, "台股盤中，不啟動補跑"
+    shift = latest_due_shift(now)
+    if any(r.get("status") != "completed" for r in runs):
+        return False, "daily-update 已在執行或排隊"
+    for r in runs:
+        created = dt.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
+        if r.get("displayTitle") == CATCH_UP_TITLE and created >= shift:
+            return False, f"{shift:%m-%d %H:%M} 班次已補跑過一次"
+    tasks = list(CATCH_UP_DAILY_TASKS)
+    if local.date() == shift.date() and (shift.hour, shift.minute) >= (18, 30) and shift.isoweekday() in CATCH_UP_WEEKEND_TASKS:
+        tasks.append(CATCH_UP_WEEKEND_TASKS[shift.isoweekday()])
+    due = [t for t in tasks if is_due(t)]
+    if not due:
+        return False, f"{shift:%m-%d %H:%M} 班次的資料都已更新"
+    return True, f"{shift:%m-%d %H:%M} 班次尚未更新：{'、'.join(due)}"
+
+
+def run_catch_up():
+    """查詢 Run 與到期狀態，必要時啟動一次補跑。查詢失敗時不啟動，並以非 0 結束。"""
+    query = subprocess.run(
+        ["gh", "run", "list", "-R", REPO_SLUG, "--workflow", "daily-update.yml", "--limit", "50",
+         "--json", "createdAt,status,displayTitle"], capture_output=True, text=True, timeout=30)
+    if query.returncode != 0:
+        print(f"❌ 無法查詢 daily-update 的 Run，不啟動補跑：{query.stderr.strip()[:200]}")
+        return 2
+
+    def is_due(task):
+        # exit 1＝未到期；0＝到期；其他＝檢查器異常，與 due-gate 相同視為到期。
+        return subprocess.run([PY, os.path.join(REPO, "scripts", "update_state.py"), "check", task],
+                              stdout=subprocess.DEVNULL, timeout=60).returncode != 1
+
+    go, reason = catch_up_decision(taipei_now(), json.loads(query.stdout or "[]"), is_due)
+    print(f"{'▶️ 啟動補跑' if go else 'ℹ️ 不需補跑'}：{reason}")
+    if not go:
+        return 0
+    result = subprocess.run(
+        ["gh", "workflow", "run", "daily-update.yml", "-R", REPO_SLUG, "--ref", "main",
+         "-f", "group=all", "-f", "mode=due-only", "-f", "source=watchdog"],
+        capture_output=True, text=True, timeout=30)
+    if result.returncode != 0:
+        print(f"❌ 啟動補跑失敗：{result.stderr.strip()[:200]}")
+        return 2
+    return 0
+
+
 INDICATOR_GRACE_DAYS = 30        # 掛牌後 N 日內歷史尚未累積完整（指標待定）
 
 
@@ -1522,7 +1596,7 @@ def main():
     ap = argparse.ArgumentParser(
         description="mklab-stock 看門狗（哨兵×看門狗單檔整合）\n"
                     "check/summary：永遠唯讀。selfheal：預設停用，需 --allow-selfheal 人工授權。")
-    ap.add_argument("--mode", choices=["check", "selfheal", "summary", "schedule-audit"], default="check")
+    ap.add_argument("--mode", choices=["check", "selfheal", "summary", "schedule-audit", "catch-up"], default="check")
     ap.add_argument("--json", action="store_true", help="統一 JSON Schema 輸出（stdout 同時保留人讀摘要）")
     ap.add_argument("--schedule-audit-limit", type=int, default=30, help="schedule-audit 最多檢查最近 N 筆 Run（1-100）")
     ap.add_argument("--allow-selfheal", action="store_true",
@@ -1542,6 +1616,9 @@ def main():
         audit, audit_code = run_schedule_audit(args.schedule_audit_limit)
         print(json.dumps(audit, ensure_ascii=False, indent=2))
         return audit_code
+
+    if args.mode == "catch-up":
+        return run_catch_up()
 
     allow_selfheal = args.allow_selfheal
 
