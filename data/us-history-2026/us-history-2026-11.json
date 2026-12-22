@@ -1,30 +1,30 @@
 {
   "month": "2026-11",
   "source": "yfinance（非官方備援）",
-  "updated_at": "2026-11-28T12:10:00.509142+08:00",
+  "updated_at": "2026-12-22T16:33:33.823753+08:00",
   "rows": [
     {
       "date": "2026-11-02",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": 52299.26953125
+          "close": 51983.98046875
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": 7625.68994140625
+          "close": 7541.39990234375
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": 25641.291015625
+          "close": 25164.310546875
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": 28561.013671875
+          "close": 27989.8203125
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": 10702.30078125
+          "close": 10328.330078125
         }
       },
       "missing": []
@@ -34,640 +34,494 @@
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 51786.71875
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7568.919921875
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 25372.009765625
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 28180.259765625
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 10600.400390625
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-04",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 53356.12109375
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7688.6201171875
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 25736.509765625
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 28437.169921875
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 10268.650390625
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-05",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 51523.05859375
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7353.72998046875
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 24315.0
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 26629.810546875
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9011.1396484375
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-06",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 51285.73046875
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7376.85986328125
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 24579.4296875
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 26989.990234375
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9390.25
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
-      "date": "2026-11-07",
+      "date": "2026-11-09",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 52389.75
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7549.93994140625
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 25253.140625
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 27907.630859375
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 10033.9296875
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-10",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 52231.890625
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7520.93017578125
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 25065.869140625
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 27740.7890625
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9998.330078125
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-11",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 52486.48828125
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7619.3798828125
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 25466.189453125
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 28374.25
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 10564.1103515625
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-12",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 52297.08984375
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7592.39990234375
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 25366.08984375
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 28289.189453125
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 10506.669921875
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-13",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 52347.55078125
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7561.669921875
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 25136.26953125
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 27943.740234375
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 10146.3203125
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
-      "date": "2026-11-14",
+      "date": "2026-11-16",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 51608.171875
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7416.58984375
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 24509.759765625
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 27197.150390625
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9610.650390625
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-17",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 50759.421875
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7340.52978515625
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 24328.380859375
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 27001.779296875
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9642.8798828125
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-18",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 50198.171875
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7323.6298828125
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 24429.880859375
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 27116.259765625
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9652.7998046875
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-19",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 49097.05859375
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7175.830078125
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 23879.19921875
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 26517.05078125
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9419.7197265625
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-20",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 48147.328125
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 6910.39013671875
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 22617.73046875
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 25028.98046875
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 8408.58984375
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
-      "date": "2026-11-21",
+      "date": "2026-11-23",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 49595.30859375
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7237.169921875
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 24089.560546875
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 26746.099609375
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9588.0498046875
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-24",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 50018.69921875
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7201.08984375
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 23733.5390625
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 26214.169921875
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 8832.5
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-25",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 50182.94921875
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7182.77978515625
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 23585.80078125
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 26046.900390625
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 8774.8603515625
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
-    },
-    {
-      "date": "2026-11-26",
-      "close": {
-        "^DJI": {
-          "name": "道瓊工業",
-          "close": null
-        },
-        "^GSPC": {
-          "name": "S&P 500",
-          "close": null
-        },
-        "^IXIC": {
-          "name": "那斯達克綜合",
-          "close": null
-        },
-        "^NDX": {
-          "name": "那斯達克100",
-          "close": null
-        },
-        "^SOX": {
-          "name": "費城半導體",
-          "close": null
-        }
-      },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
       "date": "2026-11-27",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 50774.94140625
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7297.490234375
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 24129.5
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 26726.390625
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9186.7099609375
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     },
     {
-      "date": "2026-11-28",
+      "date": "2026-11-30",
       "close": {
         "^DJI": {
           "name": "道瓊工業",
-          "close": null
+          "close": 50823.73046875
         },
         "^GSPC": {
           "name": "S&P 500",
-          "close": null
+          "close": 7344.72998046875
         },
         "^IXIC": {
           "name": "那斯達克綜合",
-          "close": null
+          "close": 24479.2109375
         },
         "^NDX": {
           "name": "那斯達克100",
-          "close": null
+          "close": 27065.4296875
         },
         "^SOX": {
           "name": "費城半導體",
-          "close": null
+          "close": 9438.7099609375
         }
       },
-      "missing": [
-        "^DJI",
-        "^GSPC",
-        "^IXIC",
-        "^NDX",
-        "^SOX"
-      ]
+      "missing": []
     }
   ]
 }

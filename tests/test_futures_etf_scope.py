@@ -81,6 +81,19 @@ class FuturesEtfScopeTests(unittest.TestCase):
         self.assertNotIn("00677U", universe)
         self.assertEqual(universe["00635U"]["name"], "期元大S&P黃金")
 
+    def test_tpex_quotes_parse_by_field_name_and_reject_wrong_date(self):
+        raw = {"date": "20261214", "tables": [{
+            "fields": ["代號", "名稱", "收盤", "漲跌", "開盤", "最高", "最低", "成交股數"],
+            "data": [["00679B", "元大美債20年", "27.10", "+0.1", "27.00", "27.20", "26.90", "1,234,000"],
+                     ["00687C", "國泰20年美債+R", "---", "---", "---", "---", "---", "0"]]}]}
+        out = backfill_history.parse_tpex_quotes(raw, "2026-12-14")
+        self.assertEqual([out["00679B"][k] for k in ("open", "high", "low", "close", "volume")],
+                         [27.0, 27.2, 26.9, 27.1, 1234000.0])
+        self.assertIsNone(out["00687C"]["close"])
+        self.assertEqual(out["00687C"]["trading_status"], "untraded")
+        with self.assertRaises(RuntimeError):
+            backfill_history.parse_tpex_quotes(raw, "2026-12-15")
+
 
 if __name__ == "__main__":
     unittest.main()
