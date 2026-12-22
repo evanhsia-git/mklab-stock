@@ -1193,6 +1193,104 @@ async function t(name, fn) {
 })();
 })();
 
+// ═══ 回測／報酬率還原、扣款日排程、macro 匯出 ═══
+(function () {
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const { loadScript, ROOT } = require('./_js');
+const R = loadScript('assets/js/mklab-returns.js').exports;
+const B = loadScript('assets/js/mklab-backtest.js').exports;
+
+let pass = 0, fail = 0;
+async function t(name, fn) {
+  try { await fn(); pass++; console.log('PASS ' + name); }
+  catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); }
+}
+const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} 應接近 ${b}`);
+const list = v => JSON.parse(JSON.stringify(v));   // 去除 vm 沙箱的原型差異
+const ev = o => Object.assign({ sym: 'X', type: 'split', status: 'done', source: '測試', cash_refund: 0 }, o);
+const kl = (pairs, events) => {
+  const actions = R.actionsFor({ actions: events || [] }, 'X');
+  const adj = R.adjustRows(pairs.map(p => ({ d: p[0], c: p[1] })), actions);
+  return { rows: adj.rows, applied: adj.applied, actions };
+};
+const SPLIT = ev({ ratio: 22, halt_from: '2026-03-25', resume_date: '2026-03-31' });
+const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 19.26], ['2026-04-01', 20]];
+
+(async () => {
+  await t('還原：1 拆 22 後單筆報酬為 +100%，不是 -91%', () => {
+    const r = B.lump(kl(SPLIT_ROWS, [SPLIT]), '2025-08-15', 100000);
+    near(r.pnlPct, 100, 1e-6);
+    assert.strictEqual(r.buy.raw, 220);
+    near(r.buy.c, 10);
+  });
+  await t('還原：反分割、彌補虧損減資、現金減資與後端 adjust_rows 同公式', () => {
+    near(kl([['2026-01-02', 7.02], ['2026-01-12', 28.44]], [ev({ ratio: 0.25, resume_date: '2026-01-12' })]).rows[0].c, 28.08);
+    near(kl([['2026-01-02', 7.62], ['2026-01-12', 14.75]], [ev({ ratio: 0.5466640815, resume_date: '2026-01-12' })]).rows[0].c, 7.62 / 0.5466640815);
+    near(kl([['2026-01-02', 81.3], ['2026-01-12', 101.5]], [ev({ ratio: 0.75, cash_refund: 2.5, resume_date: '2026-01-12' })]).rows[0].c, (81.3 - 2.5) / 0.75);
+  });
+  await t('還原：多次事件依序累乘', () => {
+    const k = kl([['2026-01-02', 80], ['2026-02-02', 40], ['2026-03-02', 10]],
+      [ev({ ratio: 4, resume_date: '2026-03-02' }), ev({ ratio: 2, resume_date: '2026-02-02' })]);
+    assert.deepStrictEqual(list(k.rows.map(r => r.c)), [10, 10, 10]);
+  });
+  await t('還原：已還原過的序列、尚未復牌、未確認事件都不調整', () => {
+    assert.strictEqual(kl([['2026-03-24', 20.1], ['2026-03-31', 19.26]], [SPLIT]).rows[0].c, 20.1);
+    assert.strictEqual(kl([['2026-03-23', 440], ['2026-03-24', 443.15]], [SPLIT]).rows[0].c, 440);
+    for (const o of [{ status: 'planned' }, { status: 'cancelled' }, { source: '' }, { ratio: null }]) {
+      assert.strictEqual(kl(SPLIT_ROWS, [Object.assign({}, SPLIT, o)]).applied.length, 0, JSON.stringify(o));
+    }
+  });
+  await t('報酬比較：computeSeries 吃還原後序列，保留原始基準價', () => {
+    const s = R.computeSeries(kl(SPLIT_ROWS, [SPLIT]).rows, '1y', '2025-08-15');
+    assert.strictEqual(s.final, 100);
+    assert.strictEqual(s.baseRaw, 220);
+  });
+  await t('loadKline：自動套用登記表；登記表讀不到時回傳 null，且之後可重試', async () => {
+    let broken = true;
+    const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
+      fetch: async () => ({ ok: true, json: async () => ({ asof: 'x', rows: SPLIT_ROWS.map(r => [r[0], r[1], r[1], r[1], r[1]]) }) }),
+      window: { MKLAB: { data: { json: async () => { if (broken) throw new Error('x'); return { actions: [SPLIT] }; } } } },
+    });
+    assert.strictEqual(await RR.loadKline('X'), null);
+    broken = false;
+    near((await RR.loadKline('X')).rows[0].c, 10);
+  });
+  await t('扣款日：各時區都不漂移（每週同星期、每月同日、月底取當月最後一天）', () => {
+    const old = process.env.TZ;
+    try {
+      for (const tz of ['Asia/Taipei', 'UTC', 'America/New_York']) {
+        process.env.TZ = tz;
+        assert.deepStrictEqual(list(B.buildSchedule('2026-01-05', '2026-01-26', 'weekly')), ['2026-01-05', '2026-01-12', '2026-01-19', '2026-01-26'], tz);
+        assert.deepStrictEqual(list(B.buildSchedule('2025-11-15', '2026-02-15', 'monthly')), ['2025-11-15', '2025-12-15', '2026-01-15', '2026-02-15'], tz);
+        assert.deepStrictEqual(list(B.buildSchedule('2026-01-31', '2026-04-30', 'monthly')), ['2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30'], tz);
+      }
+    } finally { if (old === undefined) delete process.env.TZ; else process.env.TZ = old; }
+  });
+  await t('定期定額：跨分割累計正確，停牌與超出 7 天的扣款日略過', () => {
+    const k = kl(SPLIT_ROWS, [SPLIT]);
+    const r = B.dca(k, ['2025-08-01', '2025-08-17', '2026-03-28', '2026-04-01'], 1000);
+    assert.strictEqual(r.executed, 2);
+    assert.strictEqual(r.skipped, 2);
+    near(r.value, 1000 / 10 * 20 + 1000);
+    assert.strictEqual(B.rowOnOrBefore(k, '2025-08-23', 7), null);
+  });
+  await t('頁面使用的 MKLAB.data.* 都必須由 data-client.js 匯出（曾漏掉 macro）', () => {
+    const data = loadScript('assets/js/data-client.js').window.MKLAB.data;
+    const files = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).map(f => path.join(ROOT, f))
+      .concat(fs.readdirSync(path.join(ROOT, 'assets/js')).filter(f => f.endsWith('.js')).map(f => path.join(ROOT, 'assets/js', f)));
+    const missing = new Set();
+    for (const f of files) {
+      for (const m of fs.readFileSync(f, 'utf8').matchAll(/\bMKLAB\.data\.(\w+)\s*\(/g)) {
+        if (typeof data[m[1]] !== 'function') missing.add(path.basename(f) + ':' + m[1]);
+      }
+    }
+    assert.deepStrictEqual([...missing], []);
+  });
+  console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+  process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
+})();
+
 // ═══ 原檔：test_valuation.js（PR-13 併入）═══
 (function () {
 // 估值指標與 DCF 測試：node tests/test_valuation.js

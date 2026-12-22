@@ -3,7 +3,7 @@
     "data_domain": "us-etf",
     "data_category": "holdings",
     "as_of": "2026-12-01",
-    "published_at": "2026-12-22 16:41:49",
+    "published_at": "2026-12-22 16:46:13",
     "source": "發行人公開持股與備援來源（逐檔見 meta.funds）",
     "schema_version": "1.0.0",
     "record_count": 663,
@@ -54,4641 +54,3978 @@
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AAPL",
-      "holding_name": "Apple Inc",
       "weight_pct": 7.69,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NVDA",
-      "holding_name": "NVIDIA Corp",
       "weight_pct": 7.58,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MSFT",
-      "holding_name": "Microsoft Corp",
       "weight_pct": 5.93,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AMZN",
-      "holding_name": "Amazon.com Inc",
       "weight_pct": 3.61,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GOOGL",
-      "holding_name": "Alphabet Inc",
       "weight_pct": 2.52,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AVGO",
-      "holding_name": "Broadcom Inc",
       "weight_pct": 2.37,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "META",
-      "holding_name": "Meta Platforms Inc",
       "weight_pct": 2.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GOOG",
-      "holding_name": "Alphabet Inc",
       "weight_pct": 2.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LLY",
-      "holding_name": "Eli Lilly & Co",
       "weight_pct": 1.74,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TSLA",
-      "holding_name": "Tesla Inc",
       "weight_pct": 1.72,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MU",
-      "holding_name": "Micron Technology Inc",
       "weight_pct": 1.53,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "JPM",
-      "holding_name": "JPMorgan Chase & Co",
       "weight_pct": 1.37,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AMD",
-      "holding_name": "Advanced Micro Devices Inc",
       "weight_pct": 1.26,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "XOM",
-      "holding_name": "ExxonMobil Holdings Corp",
       "weight_pct": 1.18,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "V",
-      "holding_name": "Visa Inc",
       "weight_pct": 1.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "JNJ",
-      "holding_name": "Johnson & Johnson",
       "weight_pct": 1.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WMT",
-      "holding_name": "Walmart Inc",
       "weight_pct": 0.84,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ABBV",
-      "holding_name": "AbbVie Inc",
       "weight_pct": 0.8,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MA",
-      "holding_name": "Mastercard Inc",
       "weight_pct": 0.79,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CVX",
-      "holding_name": "Chevron Corp",
       "weight_pct": 0.71,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "COST",
-      "holding_name": "Costco Wholesale Corp",
       "weight_pct": 0.69,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PLTR",
-      "holding_name": "Palantir Technologies Inc",
       "weight_pct": 0.65,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CSCO",
-      "holding_name": "Cisco Systems Inc",
       "weight_pct": 0.63,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PG",
-      "holding_name": "Procter & Gamble Co/The",
       "weight_pct": 0.57,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MRK",
-      "holding_name": "Merck & Co Inc",
       "weight_pct": 0.56,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "UNH",
-      "holding_name": "UnitedHealth Group Inc",
       "weight_pct": 0.56,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KO",
-      "holding_name": "Coca-Cola Co/The",
       "weight_pct": 0.56,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HD",
-      "holding_name": "Home Depot Inc/The",
       "weight_pct": 0.5,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "INTC",
-      "holding_name": "Intel Corp",
       "weight_pct": 0.5,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PM",
-      "holding_name": "Philip Morris International Inc",
       "weight_pct": 0.5,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BAC",
-      "holding_name": "Bank of America Corp",
       "weight_pct": 0.5,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GE",
-      "holding_name": "General Electric Co",
       "weight_pct": 0.48,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AMAT",
-      "holding_name": "Applied Materials Inc",
       "weight_pct": 0.47,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LRCX",
-      "holding_name": "Lam Research Corp",
       "weight_pct": 0.46,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PANW",
-      "holding_name": "Palo Alto Networks Inc",
       "weight_pct": 0.46,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CAT",
-      "holding_name": "Caterpillar Inc",
       "weight_pct": 0.44,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TXN",
-      "holding_name": "Texas Instruments Inc",
       "weight_pct": 0.42,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "RTX",
-      "holding_name": "RTX Corp",
       "weight_pct": 0.41,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NFLX",
-      "holding_name": "Netflix Inc",
       "weight_pct": 0.4,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TMO",
-      "holding_name": "Thermo Fisher Scientific Inc",
       "weight_pct": 0.39,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CRWD",
-      "holding_name": "Crowdstrike Holdings Inc",
       "weight_pct": 0.39,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WFC",
-      "holding_name": "Wells Fargo & Co",
       "weight_pct": 0.39,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AMGN",
-      "holding_name": "Amgen Inc",
       "weight_pct": 0.39,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GS",
-      "holding_name": "Goldman Sachs Group Inc/The",
       "weight_pct": 0.38,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IBM",
-      "holding_name": "International Business Machines Corp",
       "weight_pct": 0.37,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LIN",
-      "holding_name": "Linde PLC",
       "weight_pct": 0.36,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GEV",
-      "holding_name": "GE Vernova Inc",
       "weight_pct": 0.35,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ORCL",
-      "holding_name": "Oracle Corp",
       "weight_pct": 0.35,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MS",
-      "holding_name": "Morgan Stanley",
       "weight_pct": 0.34,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GILD",
-      "holding_name": "Gilead Sciences Inc",
       "weight_pct": 0.32,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KLAC",
-      "holding_name": "KLA Corp",
       "weight_pct": 0.32,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "C",
-      "holding_name": "Citigroup Inc",
       "weight_pct": 0.31,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ADI",
-      "holding_name": "Analog Devices Inc",
       "weight_pct": 0.31,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "APH",
-      "holding_name": "Amphenol Corp",
       "weight_pct": 0.3,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DIS",
-      "holding_name": "Walt Disney Co/The",
       "weight_pct": 0.29,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CRM",
-      "holding_name": "Salesforce Inc",
       "weight_pct": 0.29,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PEP",
-      "holding_name": "PepsiCo Inc",
       "weight_pct": 0.29,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VZ",
-      "holding_name": "Verizon Communications Inc",
       "weight_pct": 0.28,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "COP",
-      "holding_name": "ConocoPhillips",
       "weight_pct": 0.28,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ABT",
-      "holding_name": "Abbott Laboratories",
       "weight_pct": 0.28,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MCD",
-      "holding_name": "McDonald's Corp",
       "weight_pct": 0.28,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "UNP",
-      "holding_name": "Union Pacific Corp",
       "weight_pct": 0.28,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ANET",
-      "holding_name": "Arista Networks Inc",
       "weight_pct": 0.27,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "QCOM",
-      "holding_name": "QUALCOMM Inc",
       "weight_pct": 0.27,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NEE",
-      "holding_name": "NextEra Energy Inc",
       "weight_pct": 0.27,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PFE",
-      "holding_name": "Pfizer Inc",
       "weight_pct": 0.27,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MRVL",
-      "holding_name": "Marvell Technology Inc",
       "weight_pct": 0.26,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DE",
-      "holding_name": "Deere & Co",
       "weight_pct": 0.26,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WELL",
-      "holding_name": "Welltower Inc",
       "weight_pct": 0.26,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AXP",
-      "holding_name": "American Express Co",
       "weight_pct": 0.26,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SNDK",
-      "holding_name": "Sandisk Corp",
       "weight_pct": 0.26,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BLK",
-      "holding_name": "Blackrock Inc",
       "weight_pct": 0.25,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ACN",
-      "holding_name": "Accenture PLC",
       "weight_pct": 0.24,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TJX",
-      "holding_name": "TJX Cos Inc/The",
       "weight_pct": 0.24,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ISRG",
-      "holding_name": "Intuitive Surgical Inc",
       "weight_pct": 0.23,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "T",
-      "holding_name": "AT&T Inc",
       "weight_pct": 0.22,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "STX",
-      "holding_name": "Seagate Technology Holdings PLC",
       "weight_pct": 0.22,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DHR",
-      "holding_name": "Danaher Corp",
       "weight_pct": 0.22,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ETN",
-      "holding_name": "Eaton Corp PLC",
       "weight_pct": 0.22,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SCHW",
-      "holding_name": "Charles Schwab Corp/The",
       "weight_pct": 0.22,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VRTX",
-      "holding_name": "Vertex Pharmaceuticals Inc",
       "weight_pct": 0.22,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SPGI",
-      "holding_name": "S&P Global Inc",
       "weight_pct": 0.22,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BA",
-      "holding_name": "Boeing Co/The",
       "weight_pct": 0.21,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PGR",
-      "holding_name": "Progressive Corp/The",
       "weight_pct": 0.21,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "UBER",
-      "holding_name": "Uber Technologies Inc",
       "weight_pct": 0.2,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WDC",
-      "holding_name": "Western Digital Corp",
       "weight_pct": 0.2,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MO",
-      "holding_name": "Altria Group Inc",
       "weight_pct": 0.2,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LMT",
-      "holding_name": "Lockheed Martin Corp",
       "weight_pct": 0.2,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DELL",
-      "holding_name": "Dell Technologies Inc",
       "weight_pct": 0.2,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CB",
-      "holding_name": "Chubb Ltd",
       "weight_pct": 0.2,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BMY",
-      "holding_name": "Bristol-Myers Squibb Co",
       "weight_pct": 0.2,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "COF",
-      "holding_name": "Capital One Financial Corp",
       "weight_pct": 0.19,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MPC",
-      "holding_name": "Marathon Petroleum Corp",
       "weight_pct": 0.19,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PLD",
-      "holding_name": "Prologis Inc",
       "weight_pct": 0.19,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MDT",
-      "holding_name": "Medtronic PLC",
       "weight_pct": 0.18,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SBUX",
-      "holding_name": "Starbucks Corp",
       "weight_pct": 0.18,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LOW",
-      "holding_name": "Lowe's Cos Inc",
       "weight_pct": 0.18,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ADP",
-      "holding_name": "Automatic Data Processing Inc",
       "weight_pct": 0.18,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MCK",
-      "holding_name": "McKesson Corp",
       "weight_pct": 0.18,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CVS",
-      "holding_name": "CVS Health Corp",
       "weight_pct": 0.18,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VLO",
-      "holding_name": "Valero Energy Corp",
       "weight_pct": 0.18,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PH",
-      "holding_name": "Parker-Hannifin Corp",
       "weight_pct": 0.17,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PSX",
-      "holding_name": "Phillips 66",
       "weight_pct": 0.17,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NEM",
-      "holding_name": "Newmont Corp",
       "weight_pct": 0.17,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BKNG",
-      "holding_name": "Booking Holdings Inc",
       "weight_pct": 0.17,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CME",
-      "holding_name": "CME Group Inc",
       "weight_pct": 0.17,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NOW",
-      "holding_name": "ServiceNow Inc",
       "weight_pct": 0.17,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SO",
-      "holding_name": "Southern Co/The",
       "weight_pct": 0.16,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SYK",
-      "holding_name": "Stryker Corp",
       "weight_pct": 0.16,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EQIX",
-      "holding_name": "Equinix Inc",
       "weight_pct": 0.15,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BNY",
-      "holding_name": "Bank of New York Mellon Corp/The",
       "weight_pct": 0.15,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ADBE",
-      "holding_name": "Adobe Inc",
       "weight_pct": 0.15,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DUK",
-      "holding_name": "Duke Energy Corp",
       "weight_pct": 0.15,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GLW",
-      "holding_name": "Corning Inc",
       "weight_pct": 0.15,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CSX",
-      "holding_name": "CSX Corp",
       "weight_pct": 0.15,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MRSH",
-      "holding_name": "Marsh & McLennan Cos Inc",
       "weight_pct": 0.15,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ICE",
-      "holding_name": "Intercontinental Exchange Inc",
       "weight_pct": 0.15,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GD",
-      "holding_name": "General Dynamics Corp",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PWR",
-      "holding_name": "Quanta Services Inc",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "INTU",
-      "holding_name": "Intuit Inc",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "USB",
-      "holding_name": "US Bancorp",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EMR",
-      "holding_name": "Emerson Electric Co",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "REGN",
-      "holding_name": "Regeneron Pharmaceuticals Inc",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WMB",
-      "holding_name": "Williams Cos Inc/The",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PNC",
-      "holding_name": "PNC Financial Services Group Inc/The",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CDNS",
-      "holding_name": "Cadence Design Systems Inc",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "JCI",
-      "holding_name": "Johnson Controls International plc",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TT",
-      "holding_name": "Trane Technologies PLC",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ELV",
-      "holding_name": "Elevance Health Inc",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MMM",
-      "holding_name": "3M Co",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FCX",
-      "holding_name": "Freeport-McMoRan Inc",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SNPS",
-      "holding_name": "Synopsys Inc",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VRT",
-      "holding_name": "Vertiv Holdings Co",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BX",
-      "holding_name": "Blackstone Inc",
       "weight_pct": 0.14,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AMT",
-      "holding_name": "American Tower Corp",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EOG",
-      "holding_name": "EOG Resources Inc",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WM",
-      "holding_name": "Waste Management Inc",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CEG",
-      "holding_name": "Constellation Energy Corp",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MAR",
-      "holding_name": "Marriott International Inc/MD",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FTNT",
-      "holding_name": "Fortinet Inc",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MDLZ",
-      "holding_name": "Mondelez International Inc",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TRV",
-      "holding_name": "Travelers Cos Inc/The",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MRNA",
-      "holding_name": "Moderna Inc",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CMCSA",
-      "holding_name": "Comcast Corp",
       "weight_pct": 0.13,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MSI",
-      "holding_name": "Motorola Solutions Inc",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "UPS",
-      "holding_name": "United Parcel Service Inc",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HLT",
-      "holding_name": "Hilton Worldwide Holdings Inc",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SLB",
-      "holding_name": "SLB Ltd",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HWM",
-      "holding_name": "Howmet Aerospace Inc",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CI",
-      "holding_name": "Cigna Group/The",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DDOG",
-      "holding_name": "Datadog Inc",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NSC",
-      "holding_name": "Norfolk Southern Corp",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GM",
-      "holding_name": "General Motors Co",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ECL",
-      "holding_name": "Ecolab Inc",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "RCL",
-      "holding_name": "Royal Caribbean Cruises Ltd",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CL",
-      "holding_name": "Colgate-Palmolive Co",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SHW",
-      "holding_name": "Sherwin-Williams Co/The",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CTAS",
-      "holding_name": "Cintas Corp",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TMUS",
-      "holding_name": "T-Mobile US Inc",
       "weight_pct": 0.12,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LITE",
-      "holding_name": "Lumentum Holdings Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NOC",
-      "holding_name": "Northrop Grumman Corp",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MCO",
-      "holding_name": "Moody's Corp",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ROST",
-      "holding_name": "Ross Stores Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HPE",
-      "holding_name": "Hewlett Packard Enterprise Co",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "URI",
-      "holding_name": "United Rentals Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ITW",
-      "holding_name": "Illinois Tool Works Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ORLY",
-      "holding_name": "O'Reilly Automotive Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AEP",
-      "holding_name": "American Electric Power Co Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AJG",
-      "holding_name": "Arthur J Gallagher & Co",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "APD",
-      "holding_name": "Air Products and Chemicals Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SPG",
-      "holding_name": "Simon Property Group Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TGT",
-      "holding_name": "Target Corp",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HCA",
-      "holding_name": "HCA Healthcare Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HON",
-      "holding_name": "Honeywell International Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ABNB",
-      "holding_name": "Airbnb Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FDX",
-      "holding_name": "FedEx Corp",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CMI",
-      "holding_name": "Cummins Inc",
       "weight_pct": 0.11,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AON",
-      "holding_name": "Aon PLC",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MNST",
-      "holding_name": "Monster Beverage Corp",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TRGP",
-      "holding_name": "Targa Resources Corp",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DASH",
-      "holding_name": "DoorDash Inc",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HOOD",
-      "holding_name": "Robinhood Markets Inc",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KMI",
-      "holding_name": "Kinder Morgan Inc",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ALL",
-      "holding_name": "Allstate Corp/The",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NXPI",
-      "holding_name": "NXP Semiconductors NV",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KKR",
-      "holding_name": "KKR & Co Inc",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DLR",
-      "holding_name": "Digital Realty Trust Inc",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TDG",
-      "holding_name": "TransDigm Group Inc",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "COR",
-      "holding_name": "Cencora Inc",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NUE",
-      "holding_name": "Nucor Corp",
       "weight_pct": 0.1,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "APP",
-      "holding_name": "AppLovin Corp",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TEL",
-      "holding_name": "TE Connectivity PLC",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "OKE",
-      "holding_name": "ONEOK Inc",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BSX",
-      "holding_name": "Boston Scientific Corp",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CRH",
-      "holding_name": "CRH PLC",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BE",
-      "holding_name": "Bloom Energy Corp",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TFC",
-      "holding_name": "Truist Financial Corp",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FAST",
-      "holding_name": "Fastenal Co",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MPWR",
-      "holding_name": "Monolithic Power Systems Inc",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GWW",
-      "holding_name": "WW Grainger Inc",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "D",
-      "holding_name": "Dominion Energy Inc",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CAH",
-      "holding_name": "Cardinal Health Inc",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DVN",
-      "holding_name": "Devon Energy Corp",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SRE",
-      "holding_name": "Sempra",
       "weight_pct": 0.09,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AFL",
-      "holding_name": "Aflac Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AME",
-      "holding_name": "AMETEK Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BKR",
-      "holding_name": "Baker Hughes Co",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "APO",
-      "holding_name": "Apollo Global Management Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PSA",
-      "holding_name": "Public Storage",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BDX",
-      "holding_name": "Becton Dickinson & Co",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "O",
-      "holding_name": "Realty Income Corp",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PCAR",
-      "holding_name": "PACCAR Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MET",
-      "holding_name": "MetLife Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EW",
-      "holding_name": "Edwards Lifesciences Corp",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ADSK",
-      "holding_name": "Autodesk Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KEYS",
-      "holding_name": "Keysight Technologies Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AZO",
-      "holding_name": "AutoZone Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LHX",
-      "holding_name": "L3Harris Technologies Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ETR",
-      "holding_name": "Entergy Corp",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "XEL",
-      "holding_name": "Xcel Energy Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HUM",
-      "holding_name": "Humana Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "A",
-      "holding_name": "Agilent Technologies Inc",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CVNA",
-      "holding_name": "Carvana Co",
       "weight_pct": 0.08,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HONA",
-      "holding_name": "Honeywell Aerospace Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FITB",
-      "holding_name": "Fifth Third Bancorp",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KDP",
-      "holding_name": "Keurig Dr Pepper Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PYPL",
-      "holding_name": "PayPal Holdings Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EBAY",
-      "holding_name": "eBay Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ROK",
-      "holding_name": "Rockwell Automation Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VYLR",
-      "holding_name": "Vylor Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "F",
-      "holding_name": "Ford Motor Co",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "RSG",
-      "holding_name": "Republic Services Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DAL",
-      "holding_name": "Delta Air Lines Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EXC",
-      "holding_name": "Exelon Corp",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WAB",
-      "holding_name": "Westinghouse Air Brake Technologies Corp",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NDAQ",
-      "holding_name": "Nasdaq Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VEEV",
-      "holding_name": "Veeva Systems Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "OXY",
-      "holding_name": "Occidental Petroleum Corp",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "STT",
-      "holding_name": "State Street Corp",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NKE",
-      "holding_name": "NIKE Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FERG",
-      "holding_name": "Ferguson Enterprises Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ROP",
-      "holding_name": "Roper Technologies Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WAT",
-      "holding_name": "Waters Corp",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CIEN",
-      "holding_name": "Ciena Corp",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MSCI",
-      "holding_name": "MSCI Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GRMN",
-      "holding_name": "Garmin Ltd",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VMRK",
-      "holding_name": "Vivmark Residential",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CARR",
-      "holding_name": "Carrier Global Corp",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IQV",
-      "holding_name": "IQVIA Holdings Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VST",
-      "holding_name": "Vistra Corp",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VTR",
-      "holding_name": "Ventas Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IDXX",
-      "holding_name": "IDEXX Laboratories Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FANG",
-      "holding_name": "Diamondback Energy Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AMP",
-      "holding_name": "Ameriprise Financial Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FIX",
-      "holding_name": "Comfort Systems USA Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ED",
-      "holding_name": "Consolidated Edison Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TER",
-      "holding_name": "Teradyne Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AIG",
-      "holding_name": "American International Group Inc",
       "weight_pct": 0.07,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "YUM",
-      "holding_name": "Yum! Brands Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "P",
-      "holding_name": "Everpure Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MCHP",
-      "holding_name": "Microchip Technology Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "XYZ",
-      "holding_name": "Block Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "COHR",
-      "holding_name": "Coherent Corp",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CMG",
-      "holding_name": "Chipotle Mexican Grill Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PRU",
-      "holding_name": "Prudential Financial Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WDAY",
-      "holding_name": "Workday Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SYY",
-      "holding_name": "Sysco Corp",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NTAP",
-      "holding_name": "NetApp Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WEC",
-      "holding_name": "WEC Energy Group Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CCI",
-      "holding_name": "Crown Castle Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BIIB",
-      "holding_name": "Biogen Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DHI",
-      "holding_name": "DR Horton Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KVUE",
-      "holding_name": "Kenvue Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ADM",
-      "holding_name": "Archer-Daniels-Midland Co",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PEG",
-      "holding_name": "Public Service Enterprise Group Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CCL",
-      "holding_name": "Carnival Corp Ltd",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CBRE",
-      "holding_name": "CBRE Group Inc",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VMC",
-      "holding_name": "Vulcan Materials Co",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ACGL",
-      "holding_name": "Arch Capital Group Ltd",
       "weight_pct": 0.06,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HIG",
-      "holding_name": "Hartford Insurance Group Inc/The",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PAYX",
-      "holding_name": "Paychex Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KMB",
-      "holding_name": "Kimberly-Clark Corp",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ILMN",
-      "holding_name": "Illumina Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KR",
-      "holding_name": "Kroger Co/The",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CBOE",
-      "holding_name": "Cboe Global Markets Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IBKR",
-      "holding_name": "Interactive Brokers Group Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AXON",
-      "holding_name": "Axon Enterprise Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IRM",
-      "holding_name": "Iron Mountain Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EQT",
-      "holding_name": "EQT Corp",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GEHC",
-      "holding_name": "GE HealthCare Technologies Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "UAL",
-      "holding_name": "United Airlines Holdings Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CNC",
-      "holding_name": "Centene Corp",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "STLD",
-      "holding_name": "Steel Dynamics Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MTD",
-      "holding_name": "Mettler-Toledo International Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TTWO",
-      "holding_name": "Take-Two Interactive Software Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "RMD",
-      "holding_name": "ResMed Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ZTS",
-      "holding_name": "Zoetis Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EXPE",
-      "holding_name": "Expedia Group Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MLM",
-      "holding_name": "Martin Marietta Materials Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ODFL",
-      "holding_name": "Old Dominion Freight Line Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "COIN",
-      "holding_name": "Coinbase Global Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EXR",
-      "holding_name": "Extra Space Storage Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FLEX",
-      "holding_name": "Flex Ltd",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HBAN",
-      "holding_name": "Huntington Bancshares Inc/OH",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MTB",
-      "holding_name": "M&T Bank Corp",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TWLO",
-      "holding_name": "Twilio Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DXCM",
-      "holding_name": "Dexcom Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NTRS",
-      "holding_name": "Northern Trust Corp",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AEE",
-      "holding_name": "Ameren Corp",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TDY",
-      "holding_name": "Teledyne Technologies Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WTW",
-      "holding_name": "Willis Towers Watson PLC",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HAL",
-      "holding_name": "Halliburton Co",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EME",
-      "holding_name": "EMCOR Group Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WSM",
-      "holding_name": "Williams-Sonoma Inc",
       "weight_pct": 0.05,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CTSH",
-      "holding_name": "Cognizant Technology Solutions Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LH",
-      "holding_name": "Labcorp Holdings Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DG",
-      "holding_name": "Dollar General Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ATO",
-      "holding_name": "Atmos Energy Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WST",
-      "holding_name": "West Pharmaceutical Services Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PCG",
-      "holding_name": "PG&E Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "OTIS",
-      "holding_name": "Otis Worldwide Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ARES",
-      "holding_name": "Ares Management Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AWK",
-      "holding_name": "American Water Works Co Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "JBL",
-      "holding_name": "Jabil Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DTE",
-      "holding_name": "DTE Energy Co",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LYV",
-      "holding_name": "Live Nation Entertainment Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DOV",
-      "holding_name": "Dover Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CNP",
-      "holding_name": "CenterPoint Energy Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ON",
-      "holding_name": "ON Semiconductor Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CINF",
-      "holding_name": "Cincinnati Financial Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DGX",
-      "holding_name": "Quest Diagnostics Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IR",
-      "holding_name": "Ingersoll Rand Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ULTA",
-      "holding_name": "Ulta Beauty Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VLTO",
-      "holding_name": "Veralto Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EL",
-      "holding_name": "Estee Lauder Cos Inc/The",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VICI",
-      "holding_name": "VICI Properties Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CFG",
-      "holding_name": "Citizens Financial Group Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PPL",
-      "holding_name": "PPL Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FISV",
-      "holding_name": "Fiserv Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PPG",
-      "holding_name": "PPG Industries Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "RJF",
-      "holding_name": "Raymond James Financial Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CPAY",
-      "holding_name": "Corpay Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HPQ",
-      "holding_name": "HP Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EXPD",
-      "holding_name": "Expeditors International of Washington Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ES",
-      "holding_name": "Eversource Energy",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DLTR",
-      "holding_name": "Dollar Tree Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VRSK",
-      "holding_name": "Verisk Analytics Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CHD",
-      "holding_name": "Church & Dwight Co Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CPRT",
-      "holding_name": "Copart Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CASY",
-      "holding_name": "Casey's General Stores Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DOW",
-      "holding_name": "Dow Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DRI",
-      "holding_name": "Darden Restaurants Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VRSN",
-      "holding_name": "VeriSign Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SYF",
-      "holding_name": "Synchrony Financial",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FE",
-      "holding_name": "FirstEnergy Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "Q",
-      "holding_name": "Qnity Electronics Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "RF",
-      "holding_name": "Regions Financial Corp",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HSY",
-      "holding_name": "Hershey Co/The",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IFF",
-      "holding_name": "International Flavors & Fragrances Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PHM",
-      "holding_name": "PulteGroup Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TPR",
-      "holding_name": "Tapestry Inc",
       "weight_pct": 0.04,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PKG",
-      "holding_name": "Packaging Corp of America",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EIX",
-      "holding_name": "Edison International",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SW",
-      "holding_name": "Smurfit Westrock PLC",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HUBB",
-      "holding_name": "Hubbell Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "OMC",
-      "holding_name": "Omnicom Group Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TROW",
-      "holding_name": "T Rowe Price Group Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "STE",
-      "holding_name": "STERIS PLC",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CMS",
-      "holding_name": "CMS Energy Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AMCR",
-      "holding_name": "Amcor PLC",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "VTRS",
-      "holding_name": "Viatris Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PFG",
-      "holding_name": "Principal Financial Group Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EFX",
-      "holding_name": "Equifax Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "XYL",
-      "holding_name": "Xylem Inc/NY",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GPN",
-      "holding_name": "Global Payments Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NI",
-      "holding_name": "NiSource Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PTC",
-      "holding_name": "PTC Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KHC",
-      "holding_name": "Kraft Heinz Co/The",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EXE",
-      "holding_name": "Expand Energy Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LUV",
-      "holding_name": "Southwest Airlines Co",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "INCY",
-      "holding_name": "Incyte Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BR",
-      "holding_name": "Broadridge Financial Solutions Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "STZ",
-      "holding_name": "Constellation Brands Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NRG",
-      "holding_name": "NRG Energy Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BRO",
-      "holding_name": "Brown & Brown Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SWKS",
-      "holding_name": "Skyworks Solutions Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FIS",
-      "holding_name": "Fidelity National Information Services Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SBAC",
-      "holding_name": "SBA Communications Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EVRG",
-      "holding_name": "Evergy Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FTV",
-      "holding_name": "Fortive Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TPL",
-      "holding_name": "Texas Pacific Land Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IP",
-      "holding_name": "International Paper Co",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CDW",
-      "holding_name": "CDW Corp/DE",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KEY",
-      "holding_name": "KeyCorp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FFIV",
-      "holding_name": "F5 Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BBY",
-      "holding_name": "Best Buy Co Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DD",
-      "holding_name": "DuPont de Nemours Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FSLR",
-      "holding_name": "First Solar Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CF",
-      "holding_name": "CF Industries Holdings Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LNT",
-      "holding_name": "Alliant Energy Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SMCI",
-      "holding_name": "Super Micro Computer Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "APA",
-      "holding_name": "Apa Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "L",
-      "holding_name": "Loews Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SNA",
-      "holding_name": "Snap-on Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GIS",
-      "holding_name": "General Mills Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "J",
-      "holding_name": "Jacobs Solutions Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ZBH",
-      "holding_name": "Zimmer Biomet Holdings Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LDOS",
-      "holding_name": "Leidos Holdings Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LYB",
-      "holding_name": "LyondellBasell Industries NV",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TSCO",
-      "holding_name": "Tractor Supply Co",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BALL",
-      "holding_name": "Ball Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "RVTY",
-      "holding_name": "Revvity Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HST",
-      "holding_name": "Host Hotels & Resorts Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IEX",
-      "holding_name": "IDEX Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CRL",
-      "holding_name": "Charles River Laboratories International Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ZBRA",
-      "holding_name": "Zebra Technologies Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NDSN",
-      "holding_name": "Nordson Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ESS",
-      "holding_name": "Essex Property Trust Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LEN",
-      "holding_name": "Lennar Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HAS",
-      "holding_name": "Hasbro Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WRB",
-      "holding_name": "W R Berkley Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GPC",
-      "holding_name": "Genuine Parts Co",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "KIM",
-      "holding_name": "Kimco Realty Corp",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "JBHT",
-      "holding_name": "JB Hunt Transport Services Inc",
       "weight_pct": 0.03,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TSN",
-      "holding_name": "Tyson Foods Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MAS",
-      "holding_name": "Masco Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ALLE",
-      "holding_name": "Allegion plc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GEN",
-      "holding_name": "Gen Digital Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SWK",
-      "holding_name": "Stanley Black & Decker Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FICO",
-      "holding_name": "Fair Isaac Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BG",
-      "holding_name": "Bunge Global SA",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TRMB",
-      "holding_name": "Trimble Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NVR",
-      "holding_name": "NVR Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FDXF",
-      "holding_name": "Fedex Freight Holding Co Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TYL",
-      "holding_name": "Tyler Technologies Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GDDY",
-      "holding_name": "GoDaddy Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "RL",
-      "holding_name": "Ralph Lauren Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TXT",
-      "holding_name": "Textron Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WY",
-      "holding_name": "Weyerhaeuser Co",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "EG",
-      "holding_name": "Everest Group Ltd",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CHRW",
-      "holding_name": "CH Robinson Worldwide Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IT",
-      "holding_name": "Gartner Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AIZ",
-      "holding_name": "Assurant Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "INVH",
-      "holding_name": "Invitation Homes Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SJM",
-      "holding_name": "J M Smucker Co/The",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AVY",
-      "holding_name": "Avery Dennison Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MAA",
-      "holding_name": "Mid-America Apartment Communities Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ECHO",
-      "holding_name": "EchoStar Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "RDDT",
-      "holding_name": "Reddit Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AKAM",
-      "holding_name": "Akamai Technologies Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DOC",
-      "holding_name": "Healthpeak Properties Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PNW",
-      "holding_name": "Pinnacle West Capital Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FOXA",
-      "holding_name": "Fox Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HII",
-      "holding_name": "Huntington Ingalls Industries Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CHTR",
-      "holding_name": "Charter Communications Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "REG",
-      "holding_name": "Regency Centers Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "IVZ",
-      "holding_name": "Invesco Ltd",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CSGP",
-      "holding_name": "CoStar Group Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GL",
-      "holding_name": "Globe Life Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MKC",
-      "holding_name": "McCormick & Co Inc/MD",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BAX",
-      "holding_name": "Baxter International Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SOLV",
-      "holding_name": "Solventum Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FDS",
-      "holding_name": "FactSet Research Systems Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "GNRC",
-      "holding_name": "Generac Holdings Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "COO",
-      "holding_name": "Cooper Cos Inc/The",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "JKHY",
-      "holding_name": "Jack Henry & Associates Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TECH",
-      "holding_name": "Bio-Techne Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LULU",
-      "holding_name": "Lululemon Athletica Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DECK",
-      "holding_name": "Deckers Outdoor Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "TKO",
-      "holding_name": "TKO Group Holdings Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LII",
-      "holding_name": "Lennox International Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ALB",
-      "holding_name": "Albemarle Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CLX",
-      "holding_name": "Clorox Co/The",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AES",
-      "holding_name": "AES Corp/The",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PNR",
-      "holding_name": "Pentair PLC",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NWSA",
-      "holding_name": "News Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "UDR",
-      "holding_name": "UDR Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "PODD",
-      "holding_name": "Insulet Corp",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DPZ",
-      "holding_name": "Domino's Pizza Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ROL",
-      "holding_name": "Rollins Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "CPT",
-      "holding_name": "Camden Property Trust",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BXP",
-      "holding_name": "BXP Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ALGN",
-      "holding_name": "Align Technology Inc",
       "weight_pct": 0.02,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "LVS",
-      "holding_name": "Las Vegas Sands Corp",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "BEN",
-      "holding_name": "Franklin Templeton Inc",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "APTV",
-      "holding_name": "Aptiv PLC",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "UHS",
-      "holding_name": "Universal Health Services Inc",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FRT",
-      "holding_name": "Federal Realty Investment Trust",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HSIC",
-      "holding_name": "Henry Schein Inc",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NCLH",
-      "holding_name": "Norwegian Cruise Line Holdings Ltd",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "FOX",
-      "holding_name": "Fox Corp",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "AOS",
-      "holding_name": "A O Smith Corp",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ERIE",
-      "holding_name": "Erie Indemnity Co",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "DVA",
-      "holding_name": "DaVita Inc",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "ARE",
-      "holding_name": "Alexandria Real Estate Equities Inc",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "HRL",
-      "holding_name": "Hormel Foods Corp",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MOS",
-      "holding_name": "Mosaic Co/The",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "WYNN",
-      "holding_name": "Wynn Resorts Ltd",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "MGM",
-      "holding_name": "MGM Resorts International",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "SKYD",
-      "holding_name": "Skydance Corp",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "VOO",
       "holding_symbol": "NWS",
-      "holding_name": "News Corp",
       "weight_pct": 0.01,
       "report_date": "2026-10-31"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "GS",
-      "holding_name": "GOLDMAN SACHS GROUP INC",
       "weight_pct": 9.508525,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "CAT",
-      "holding_name": "CATERPILLAR INC",
       "weight_pct": 6.570939,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "MSFT",
-      "holding_name": "MICROSOFT CORP",
       "weight_pct": 5.7651,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "AMGN",
-      "holding_name": "AMGEN INC",
       "weight_pct": 5.545538,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "V",
-      "holding_name": "VISA INC CLASS A SHARES",
       "weight_pct": 5.024767,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "TRV",
-      "holding_name": "TRAVELERS COS INC/THE",
       "weight_pct": 4.764264,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "SHW",
-      "holding_name": "SHERWIN WILLIAMS CO/THE",
       "weight_pct": 4.24899,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "HD",
-      "holding_name": "HOME DEPOT INC",
       "weight_pct": 4.23624,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "AAPL",
-      "holding_name": "APPLE INC",
       "weight_pct": 4.194012,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "UNH",
-      "holding_name": "UNITEDHEALTH GROUP INC",
       "weight_pct": 4.110609,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "JPM",
-      "holding_name": "JPMORGAN CHASE + CO",
       "weight_pct": 3.777816,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "AXP",
-      "holding_name": "AMERICAN EXPRESS CO",
       "weight_pct": 3.70108,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "MCD",
-      "holding_name": "MCDONALD S CORP",
       "weight_pct": 3.30594,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "JNJ",
-      "holding_name": "JOHNSON + JOHNSON",
       "weight_pct": 3.222771,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "GOOGL",
-      "holding_name": "ALPHABET INC CL A",
       "weight_pct": 3.216337,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "AMZN",
-      "holding_name": "AMAZON.COM INC",
       "weight_pct": 2.972562,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "IBM",
-      "holding_name": "INTL BUSINESS MACHINES CORP",
       "weight_pct": 2.901909,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "HON",
-      "holding_name": "HONEYWELL INTERNATIONAL INC",
       "weight_pct": 2.672639,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "CVX",
-      "holding_name": "CHEVRON CORP",
       "weight_pct": 2.485128,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "CRM",
-      "holding_name": "SALESFORCE INC",
       "weight_pct": 2.318556,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "MMM",
-      "holding_name": "3M CO",
       "weight_pct": 2.236908,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "PG",
-      "holding_name": "PROCTER + GAMBLE CO/THE",
       "weight_pct": 2.022025,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "BA",
-      "holding_name": "BOEING CO/THE",
       "weight_pct": 1.956285,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "NVDA",
-      "holding_name": "NVIDIA CORP",
       "weight_pct": 1.760353,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "MRK",
-      "holding_name": "MERCK + CO. INC.",
       "weight_pct": 1.653087,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "WMT",
-      "holding_name": "WALMART INC",
       "weight_pct": 1.557285,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "DIS",
-      "holding_name": "WALT DISNEY CO/THE",
       "weight_pct": 1.488386,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "KO",
-      "holding_name": "COCA COLA CO/THE",
       "weight_pct": 1.139334,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "CSCO",
-      "holding_name": "CISCO SYSTEMS INC",
       "weight_pct": 1.135123,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "DIA",
       "holding_symbol": "NKE",
-      "holding_name": "NIKE INC  CL B",
       "weight_pct": 0.43655,
       "report_date": "2026-12-01"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "NVDA",
-      "holding_name": null,
       "weight_pct": 7.5968,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "AAPL",
-      "holding_name": null,
       "weight_pct": 6.6676,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MU",
-      "holding_name": null,
       "weight_pct": 5.638,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MSFT",
-      "holding_name": null,
       "weight_pct": 4.3473,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "AMD",
-      "holding_name": null,
       "weight_pct": 4.1026,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "AMZN",
-      "holding_name": null,
       "weight_pct": 4.0224,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "TSLA",
-      "holding_name": null,
       "weight_pct": 3.2963,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "GOOGL",
-      "holding_name": null,
       "weight_pct": 3.2653,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "INTC",
-      "holding_name": null,
       "weight_pct": 3.0395,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "GOOG",
-      "holding_name": null,
       "weight_pct": 3.0244,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "AVGO",
-      "holding_name": null,
       "weight_pct": 2.8099,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "META",
-      "holding_name": null,
       "weight_pct": 2.617,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "AMAT",
-      "holding_name": null,
       "weight_pct": 2.4862,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "WMT",
-      "holding_name": null,
       "weight_pct": 2.393,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "LRCX",
-      "holding_name": null,
       "weight_pct": 2.3471,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CSCO",
-      "holding_name": null,
       "weight_pct": 2.0052,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "COST",
-      "holding_name": null,
       "weight_pct": 1.7975,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "KLAC",
-      "holding_name": null,
       "weight_pct": 1.707,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "SNDK",
-      "holding_name": null,
       "weight_pct": 1.4584,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "NFLX",
-      "holding_name": null,
       "weight_pct": 1.3022,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "PANW",
-      "holding_name": null,
       "weight_pct": 1.2052,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "TXN",
-      "holding_name": null,
       "weight_pct": 1.1749,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "PLTR",
-      "holding_name": null,
       "weight_pct": 1.1602,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MRVL",
-      "holding_name": null,
       "weight_pct": 1.1287,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "LIN",
-      "holding_name": null,
       "weight_pct": 1.0392,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "WDC",
-      "holding_name": null,
       "weight_pct": 0.9535,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "STX",
-      "holding_name": null,
       "weight_pct": 0.9372,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "AMGN",
-      "holding_name": null,
       "weight_pct": 0.8465,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "QCOM",
-      "holding_name": null,
       "weight_pct": 0.8436,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CRWD",
-      "holding_name": null,
       "weight_pct": 0.8415,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ADI",
-      "holding_name": null,
       "weight_pct": 0.8379,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "PEP",
-      "holding_name": null,
       "weight_pct": 0.8015,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ASML",
-      "holding_name": null,
       "weight_pct": 0.7896,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "TMUS",
-      "holding_name": null,
       "weight_pct": 0.7862,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "APP",
-      "holding_name": null,
       "weight_pct": 0.6823,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "GILD",
-      "holding_name": null,
       "weight_pct": 0.6794,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ARM",
-      "holding_name": null,
       "weight_pct": 0.6512,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ISRG",
-      "holding_name": null,
       "weight_pct": 0.61,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "SHOP",
-      "holding_name": null,
       "weight_pct": 0.6031,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "BKNG",
-      "holding_name": null,
       "weight_pct": 0.5982,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "VRTX",
-      "holding_name": null,
       "weight_pct": 0.546,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "SBUX",
-      "holding_name": null,
       "weight_pct": 0.5044,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "FTNT",
-      "holding_name": null,
       "weight_pct": 0.4875,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CDNS",
-      "holding_name": null,
       "weight_pct": 0.4484,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MAR",
-      "holding_name": null,
       "weight_pct": 0.4232,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MNST",
-      "holding_name": null,
       "weight_pct": 0.4072,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CEG",
-      "holding_name": null,
       "weight_pct": 0.3885,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ADP",
-      "holding_name": null,
       "weight_pct": 0.3877,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CSX",
-      "holding_name": null,
       "weight_pct": 0.3825,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CMCSA",
-      "holding_name": null,
       "weight_pct": 0.3788,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "DDOG",
-      "holding_name": null,
       "weight_pct": 0.3731,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MELI",
-      "holding_name": null,
       "weight_pct": 0.3727,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "SNPS",
-      "holding_name": null,
       "weight_pct": 0.3699,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ADBE",
-      "holding_name": null,
       "weight_pct": 0.3589,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ALAB",
-      "holding_name": null,
       "weight_pct": 0.3586,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ORLY",
-      "holding_name": null,
       "weight_pct": 0.3305,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "DASH",
-      "holding_name": null,
       "weight_pct": 0.3288,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "TER",
-      "holding_name": null,
       "weight_pct": 0.328,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "AEP",
-      "holding_name": null,
       "weight_pct": 0.3224,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MDLZ",
-      "holding_name": null,
       "weight_pct": 0.3216,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "INTU",
-      "holding_name": null,
       "weight_pct": 0.3092,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "NXPI",
-      "holding_name": null,
       "weight_pct": 0.3073,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "HON",
-      "holding_name": null,
       "weight_pct": 0.3072,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "HONA",
-      "holding_name": null,
       "weight_pct": 0.3034,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ROST",
-      "holding_name": null,
       "weight_pct": 0.297,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CTAS",
-      "holding_name": null,
       "weight_pct": 0.2947,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MPWR",
-      "holding_name": null,
       "weight_pct": 0.2942,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "WBD",
-      "holding_name": null,
       "weight_pct": 0.2895,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "LITE",
-      "holding_name": null,
       "weight_pct": 0.2891,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "REGN",
-      "holding_name": null,
       "weight_pct": 0.2782,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "PCAR",
-      "holding_name": null,
       "weight_pct": 0.2738,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "NBIS",
-      "holding_name": null,
       "weight_pct": 0.2636,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ABNB",
-      "holding_name": null,
       "weight_pct": 0.259,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "RKLB",
-      "holding_name": null,
       "weight_pct": 0.2548,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "FAST",
-      "holding_name": null,
       "weight_pct": 0.2388,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "BKR",
-      "holding_name": null,
       "weight_pct": 0.2385,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "EA",
-      "holding_name": null,
       "weight_pct": 0.2227,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "PDD",
-      "holding_name": null,
       "weight_pct": 0.2207,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "XEL",
-      "holding_name": null,
       "weight_pct": 0.2171,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "FANG",
-      "holding_name": null,
       "weight_pct": 0.2142,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MCHP",
-      "holding_name": null,
       "weight_pct": 0.2141,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "FER",
-      "holding_name": null,
       "weight_pct": 0.2138,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "EXC",
-      "holding_name": null,
       "weight_pct": 0.2066,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "TTWO",
-      "holding_name": null,
       "weight_pct": 0.201,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "AXON",
-      "holding_name": null,
       "weight_pct": 0.1957,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ODFL",
-      "holding_name": null,
       "weight_pct": 0.1951,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CCEP",
-      "holding_name": null,
       "weight_pct": 0.1933,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CRWV",
-      "holding_name": null,
       "weight_pct": 0.193,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "KDP",
-      "holding_name": null,
       "weight_pct": 0.1929,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "IDXX",
-      "holding_name": null,
       "weight_pct": 0.1799,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ADSK",
-      "holding_name": null,
       "weight_pct": 0.1777,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ALNY",
-      "holding_name": null,
       "weight_pct": 0.1741,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "PYPL",
-      "holding_name": null,
       "weight_pct": 0.165,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "PAYX",
-      "holding_name": null,
       "weight_pct": 0.1526,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "ROP",
-      "holding_name": null,
       "weight_pct": 0.1479,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "TRI",
-      "holding_name": null,
       "weight_pct": 0.1348,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "GEHC",
-      "holding_name": null,
       "weight_pct": 0.1261,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "MSTR",
-      "holding_name": null,
       "weight_pct": 0.1246,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "KHC",
-      "holding_name": null,
       "weight_pct": 0.1213,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "CPRT",
-      "holding_name": null,
       "weight_pct": 0.113,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "DXCM",
-      "holding_name": null,
       "weight_pct": 0.1126,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "QQQ",
       "holding_symbol": "WDAY",
-      "holding_name": null,
       "weight_pct": 0.1066,
       "report_date": "2026-06-30"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "AMD",
-      "holding_name": "ADVANCED MICRO DEVICES",
       "weight_pct": 8.88037,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "NVDA",
-      "holding_name": "NVIDIA",
       "weight_pct": 8.19481,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "AVGO",
-      "holding_name": "BROADCOM INC",
       "weight_pct": 7.79088,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "MU",
-      "holding_name": "MICRON TECHNOLOGY",
       "weight_pct": 7.78531,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "INTC",
-      "holding_name": "INTEL CORPORATION",
       "weight_pct": 5.99905,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "TXN",
-      "holding_name": "TEXAS INSTRUMENT",
       "weight_pct": 5.1824,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "ADI",
-      "holding_name": "ANALOG DEVICES",
       "weight_pct": 5.10406,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "QCOM",
-      "holding_name": "QUALCOMM",
       "weight_pct": 4.25639,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "KLAC",
-      "holding_name": "KLA",
       "weight_pct": 3.907,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "NXPI",
-      "holding_name": "NXP SEMICONDUCTORS NV",
       "weight_pct": 3.90124,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "AMAT",
-      "holding_name": "APPLIED MATERIAL INC",
       "weight_pct": 3.65799,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "MPWR",
-      "holding_name": "MONOLITHIC POWER SYSTEMS INC",
       "weight_pct": 3.6499,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "MRVL",
-      "holding_name": "MARVELL TECHNOLOGY",
       "weight_pct": 3.62569,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "LRCX",
-      "holding_name": "LAM RESEARCH",
       "weight_pct": 3.37927,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "TSM",
-      "holding_name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
       "weight_pct": 3.28838,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "SKHY",
-      "holding_name": "SK HYNIX AMERICAN DEPOSITARY SHARE",
       "weight_pct": 3.07484,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "MCHP",
-      "holding_name": "MICROCHIP TECHNOLOGY INC",
       "weight_pct": 2.51311,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "TER",
-      "holding_name": "TERADYNE",
       "weight_pct": 2.50762,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "ALAB",
-      "holding_name": "ASTERA LABS",
       "weight_pct": 2.02142,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "ON",
-      "holding_name": "ON SEMICONDUCTOR CORP",
       "weight_pct": 1.67844,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "ASML",
-      "holding_name": "ASML HOLDING ADR REPRESENTING",
       "weight_pct": 1.54133,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "CRDO",
-      "holding_name": "CREDO TECHNOLOGY GROUP HOLDING LTD",
       "weight_pct": 1.46434,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "ENTG",
-      "holding_name": "ENTEGRIS INC",
       "weight_pct": 1.42503,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "TSEM",
-      "holding_name": "TOWER SEMICONDUCTOR",
       "weight_pct": 1.00947,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "ASX",
-      "holding_name": "ASE TECHNOLOGY HOLDING ADR REPRESE",
       "weight_pct": 0.98416,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "MTSI",
-      "holding_name": "MACOM TECHNOLOGY SOLUTIONS",
       "weight_pct": 0.97841,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "CBRS",
-      "holding_name": "CEREBRAS SYSTEMS INC CLASS A",
       "weight_pct": 0.57286,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "UMC",
-      "holding_name": "UNITED MICRO ELECTRONICS ADR REP",
       "weight_pct": 0.56798,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "STM",
-      "holding_name": "STMICROELECTRONICS ADR",
       "weight_pct": 0.46089,
       "report_date": "2026-11-02"
     },
     {
       "etf_symbol": "SOXX",
       "holding_symbol": "ARM",
-      "holding_name": "ARM HOLDINGS AMERICAN DEPOSITARY S",
       "weight_pct": 0.42313,
       "report_date": "2026-11-02"
     }

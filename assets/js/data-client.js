@@ -400,6 +400,7 @@
     stocks,
     usEtfs,
     indices,
+    macro,
     twiiKline,
     historyOn,
     freshness,

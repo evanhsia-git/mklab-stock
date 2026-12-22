@@ -459,6 +459,12 @@ class TestRunLoggerFinish(unittest.TestCase):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "data"))
         import fetch_data as fd
         self.RunLogger = fd.RunLogger
+        # finish() 會寫 OUT/fetch-log.json；導向暫存目錄，不得改寫正式 data/fetch-log.json
+        tmpdir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmpdir)
+        patcher = patch.object(fd, "OUT", tmpdir)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def _capture_finish(self, logger, *args, **kwargs):
         """捕獲 finish() 輸出到 stdout。"""

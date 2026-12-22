@@ -5,6 +5,8 @@
  *   5日   ：以最近 5 個交易日為區間（基準為第 6 日前的收盤）
  *   1個月 / 3個月 / 6個月 / 1年：基準 = 目標日期（回推月數或年數）當日或之前最後一個交易日
  *   YTD   ：基準 = 上一年度 12/31 當日或之前最後一個交易日
+ * 還原：報酬率一律以「還原價」計算（分割／反分割／減資，登記於 data/corporate-actions.json），
+ *   還原公式與 skills/data/corporate_actions.py 的 adjust_rows() 同一口徑；不含現金股利。
  * 若個股歷史不足以涵蓋基準日，該檔標示「資料不足」，不畫線、不估算。
  * 用法：
  *   const st = MKLAB.returns.mount({ controls: el, chart: el2, summary: el3, getItems: () => [{sym, name}] });
@@ -35,6 +37,43 @@
   }
   function setSinceListing(on) { try { localStorage.setItem(SINCE_LISTING_KEY, on ? '1' : '0'); } catch (e) {} }
 
+  // ── 公司行為還原 ─────────────────────────────────────────────
+  // 登記表的 ratio 語意＝新股／舊股；cash_refund＝每舊股退還股款。
+  // 事件前價（還原）=（原始價 − cash_refund）÷ ratio。
+  function eventDate(a) { return a.resume_date || a.halt_from || ''; }
+
+  /** 取出某檔可套用的事件（有來源、有倍數、有日期、狀態為 done／pending），依日期由舊到新 */
+  function actionsFor(registry, sym) {
+    return ((registry && registry.actions) || []).filter(function (a) {
+      return String(a.sym) === String(sym) && (a.status === 'done' || a.status === 'pending') &&
+        String(a.source || '').trim() && Number(a.ratio) > 0 && eventDate(a);
+    }).sort(function (a, b) { return eventDate(a) < eventDate(b) ? -1 : 1; });
+  }
+
+  /**
+   * 把事件日之前的收盤價還原到事件後的基準。rows = [{d, c}]（由舊到新）。
+   * 回傳 { rows: [{d, c: 還原價, raw: 原始價}], applied: [實際套用的事件] }，不改動輸入。
+   */
+  function adjustRows(rows, actions) {
+    const out = rows.map(function (r) { return { d: r.d, c: r.c, raw: r.c }; });
+    const applied = [];
+    actions.forEach(function (a) {
+      const cut = eventDate(a);
+      const ratio = Number(a.ratio);
+      const refund = Number(a.cash_refund) || 0;
+      const first = out.findIndex(function (r) { return r.d >= cut; });
+      if (first <= 0) return;  // 事件前或事件後沒有資料（例如尚未復牌）→ 沒有兩段要接
+      // 回補來源的歷史可能已經還原過：實際跳空比「理論跳空」更接近「無跳空」時不再除一次
+      const prev = out[first - 1].c;
+      const expected = Math.log(prev * ratio / (prev - refund));
+      const observed = Math.log(prev / out[first].c);
+      if (!(Math.abs(observed - expected) < Math.abs(observed))) return;
+      for (let i = 0; i < first; i++) out[i].c = (out[i].c - refund) / ratio;
+      applied.push(a);
+    });
+    return { rows: out, applied: applied };
+  }
+
   function loadKline(sym) {
     if (sym in _klCache) return Promise.resolve(_klCache[sym]);
     // 兩個效率要點（與 assets/js/data-client.js 同一個坑）：
@@ -42,16 +81,21 @@
     //      會再抓一次（原本 _klCache 只在 .then 內才寫）。
     //   ② cache 用 'no-cache'：每次跟伺服器驗證、沒變就回 304 少傳。
     //      不可用 'no-store'（等於關掉瀏覽器快取，每次換頁都重下）。
-    const p = fetch('data/kline/' + encodeURIComponent(sym) + '.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (doc) {
+    // 登記表讀不到時整檔視為載入失敗：寧可不顯示，也不可拿未還原的價格算報酬。
+    const p = Promise.all([fetch('data/kline/' + encodeURIComponent(sym) + '.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+    MK.data.json('corporate-actions')])
+      .then(function (res) {
+        const doc = res[0];
         const rows = (doc.rows || [])
           .filter(function (x) { return x && x[0] && x[4] != null && isFinite(Number(x[4])); })
           .map(function (x) { return { d: String(x[0]), c: Number(x[4]) }; });
-        _klCache[sym] = { rows: rows, asof: doc.asof || '' };
+        const actions = actionsFor(res[1], sym);
+        const adj = adjustRows(rows, actions);
+        _klCache[sym] = { rows: adj.rows, applied: adj.applied, actions: actions, asof: doc.asof || '' };
         return _klCache[sym];
       })
-      .catch(function () { _klCache[sym] = null; return null; });
+      .catch(function () { delete _klCache[sym]; return null; });  // 不快取失敗，下次可重試
     if (!(sym in _klCache)) _klCache[sym] = p;  // 進行中先佔位（解析後會被上面的結果覆蓋）
     return p;
   }
@@ -106,6 +150,7 @@
       endDate: rows[n - 1].d,
       baseClose: base,
       endClose: rows[n - 1].c,
+      baseRaw: rows[bi].raw,
       pts: pts,
       final: pts[pts.length - 1][1],
     };
@@ -185,7 +230,7 @@
 
     const results = loaded.map(function (x, idx) {
       const s = x.k ? computeSeries(x.k.rows, st.period, commonStart) : null;
-      return { sym: x.it.sym, name: x.it.name || '', color: COLORS[idx % COLORS.length], s: s };
+      return { sym: x.it.sym, name: x.it.name || '', color: COLORS[idx % COLORS.length], s: s, failed: !x.k };
     });
     drawChart(st, results);
     drawSummary(st, results);
@@ -236,21 +281,28 @@
   function drawSummary(st, results) {
     const rows = results.map(function (r) {
       if (!r.s) {
-        return '<tr><td>' + r.sym + '</td><td>' + r.name + '</td><td colspan="3" class="text-muted">資料不足（此區間無法取得基準日收盤）</td></tr>';
+        return '<tr><td>' + r.sym + '</td><td>' + r.name + '</td><td colspan="3" class="text-muted">' +
+          (r.failed ? '資料載入失敗，請稍後再試' : '資料不足（此區間無法取得基準日收盤）') + '</td></tr>';
       }
       const cls = r.s.final >= 0 ? 'up' : 'down';
       // 基準日早於該標的資料起點時，改用首個交易日並標註，避免被誤讀成當天就有價格
       const baseCell = r.s.baseDate + (r.s.listedBase ? ' <span class="text-muted">（上市首日）</span>' : '');
+      // 基準日之後有分割／減資：主要顯示還原價，並附上當時的實際收盤
+      const adjusted = r.s.baseRaw != null && r.s.baseRaw !== r.s.baseClose;
+      const baseClose = adjusted
+        ? +r.s.baseClose.toFixed(2) + ' <span class="text-muted">（還原價，原始 ' + r.s.baseRaw + '）</span>'
+        : r.s.baseClose;
       return '<tr><td>' + r.sym + '</td><td>' + r.name + '</td><td>' + baseCell + '</td>' +
         '<td class="' + cls + '"><b>' + pctText(r.s.final) + '</b></td>' +
-        '<td>' + r.s.baseClose + ' → ' + r.s.endClose + '（' + r.s.endDate + '）</td></tr>';
+        '<td>' + baseClose + ' → ' + r.s.endClose + '（' + r.s.endDate + '）</td></tr>';
     }).join('');
     st.opts.summary.innerHTML =
       '<div class="table-wrap"><table><thead><tr><th>代號</th><th>名稱</th><th>基準日</th><th>區間漲跌</th><th>收盤（基準 → 期末）</th></tr></thead><tbody>' +
       rows + '</tbody></table></div>' +
-      '<p class="muted-small-top">區間漲跌以基準日收盤為 0% 計算，僅代表歷史表現，不代表未來報酬。收盤價來自 data/kline，資料為收盤後更新。標註「上市首日」者表示該標的在該區間基準日之前尚無資料，改以其首個交易日為基準。' +
+      '<p class="muted-small-top">區間漲跌以基準日收盤為 0% 計算，僅代表歷史表現，不代表未來報酬。收盤價來自 data/kline，資料為收盤後更新；已還原分割、反分割與減資，未計入現金股利。標註「上市首日」者表示該標的在該區間基準日之前尚無資料，改以其首個交易日為基準。' +
       (getSinceListing() ? ' 目前以「相同上市日期」模式：所有標的共用同一基準日（最晚上市的首個交易日）。' : '') + '</p>';
   }
 
-  MK.returns = { PERIODS: PERIODS, loadKline: loadKline, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
+  MK.returns = { PERIODS: PERIODS, loadKline: loadKline, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
+  if (typeof module !== 'undefined' && module.exports) module.exports = MK.returns;
 })(window);

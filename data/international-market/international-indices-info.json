@@ -1,0 +1,174 @@
+{
+  "meta": {
+    "data_domain": "international-market",
+    "data_category": "indices-info",
+    "schema_version": "1.0.0",
+    "version": "1.0.0",
+    "description": "國際指數基本資料（P2 International Market）",
+    "status": "active",
+    "record_count": 14,
+    "last_updated": "2026-12-22",
+    "source": "data/indices-config.json"
+  },
+  "items": [
+    {
+      "code": "000001.SS",
+      "yf": "000001.SS",
+      "name": "上海證券綜合指數",
+      "desc": "上證綜指",
+      "market": "CN",
+      "market_name": "中國大陸",
+      "provider": "SSE",
+      "currency": "CNY",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "code": "000300.SS",
+      "yf": "000300.SS",
+      "name": "滬深300",
+      "desc": "滬深300指數",
+      "market": "CN",
+      "market_name": "中國大陸",
+      "provider": "CSI",
+      "currency": "CNY",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "code": "399001.SZ",
+      "yf": "399001.SZ",
+      "name": "深證成指",
+      "desc": "深證成份指數",
+      "market": "CN",
+      "market_name": "中國大陸",
+      "provider": "SZSE",
+      "currency": "CNY",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "code": "399006.SZ",
+      "yf": "399006.SZ",
+      "name": "創業板指",
+      "desc": "創業板指數",
+      "market": "CN",
+      "market_name": "中國大陸",
+      "provider": "SZSE",
+      "currency": "CNY",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "code": "^HSI",
+      "yf": "^HSI",
+      "name": "恆生指數",
+      "desc": "香港恆生指數",
+      "market": "HK",
+      "market_name": "香港",
+      "provider": "HSIL",
+      "currency": "HKD",
+      "timezone": "Asia/Hong_Kong"
+    },
+    {
+      "code": "^HSTECH",
+      "yf": "^HSTECH",
+      "fallback_yf": "HSTECH.HK",
+      "name": "恆生科技指數",
+      "desc": "恆生科技指數",
+      "market": "HK",
+      "market_name": "香港",
+      "provider": "HSIL",
+      "currency": "HKD",
+      "timezone": "Asia/Hong_Kong"
+    },
+    {
+      "code": "^HSCEI",
+      "yf": "^HSCEI",
+      "fallback_yf": "^HSCE",
+      "name": "恆生國企指數",
+      "desc": "H股企業指數",
+      "market": "HK",
+      "market_name": "香港",
+      "provider": "HSIL",
+      "currency": "HKD",
+      "timezone": "Asia/Hong_Kong"
+    },
+    {
+      "code": "^N225",
+      "yf": "^N225",
+      "name": "Nikkei 225",
+      "desc": "日本最重要指數",
+      "market": "JP",
+      "market_name": "日本",
+      "provider": "Nikkei",
+      "currency": "JPY",
+      "timezone": "Asia/Tokyo"
+    },
+    {
+      "code": "^TPX",
+      "yf": "^TPX",
+      "name": "TOPIX",
+      "desc": "東京股價指數",
+      "market": "JP",
+      "market_name": "日本",
+      "provider": "JPX",
+      "currency": "JPY",
+      "timezone": "Asia/Tokyo"
+    },
+    {
+      "code": "^KS11",
+      "yf": "^KS11",
+      "name": "KOSPI",
+      "desc": "韓國綜合股價指數",
+      "market": "KR",
+      "market_name": "韓國",
+      "provider": "KRX",
+      "currency": "KRW",
+      "timezone": "Asia/Seoul"
+    },
+    {
+      "code": "^STOXX50E",
+      "yf": "^STOXX50E",
+      "name": "Euro STOXX 50",
+      "desc": "歐元區50大藍籌",
+      "market": "EU",
+      "market_name": "歐洲",
+      "provider": "STOXX",
+      "currency": "EUR",
+      "timezone": "Europe/Berlin"
+    },
+    {
+      "code": "^GDAXI",
+      "yf": "^GDAXI",
+      "name": "DAX (德國)",
+      "desc": "德國法蘭克福40大藍籌",
+      "market": "EU",
+      "market_name": "歐洲",
+      "provider": "STOXX",
+      "currency": "EUR",
+      "timezone": "Europe/Berlin"
+    },
+    {
+      "code": "^FCHI",
+      "yf": "^FCHI",
+      "name": "CAC 40 (法國)",
+      "desc": "法國巴黎40大藍籌",
+      "market": "EU",
+      "market_name": "歐洲",
+      "provider": "Euronext",
+      "currency": "EUR",
+      "timezone": "Europe/Paris"
+    },
+    {
+      "code": "^FTSE",
+      "yf": "^FTSE",
+      "name": "FTSE 100 (英國)",
+      "desc": "英國倫敦藍籌",
+      "market": "EU",
+      "market_name": "歐洲",
+      "provider": "FTSE Russell",
+      "currency": "GBP",
+      "timezone": "Europe/London"
+    }
+  ],
+  "record_count": 14,
+  "last_updated": "2026-12-22",
+  "source": "data/indices-config.json"
+}

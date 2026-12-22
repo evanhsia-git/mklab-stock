@@ -382,6 +382,7 @@ def write_us_etf_holdings_month(cfg, now=None):
     """把本月（台北）已抓取的基金寫入 P3 月份檔。回傳 0＝成功或本月無資料，1＝寫入失敗。
 
     report_date 是持股基準日；來源沒有提供時以抓取日代替，並在 meta.funds 標明 report_date_basis。
+    成分股名稱留在 data/index-holdings/，不在每月每列重複。
     沒有在本月抓取成功的基金列入 meta.pending_funds，不把舊月份的持股冒充成本月資料。
     """
     now = now or dt.datetime.now(TZ)
@@ -404,7 +405,6 @@ def write_us_etf_holdings_month(cfg, now=None):
         records += [{
             "etf_symbol": key,
             "holding_symbol": h["ticker"],
-            "holding_name": h.get("name") or None,
             "weight_pct": h["weight_pct"],
             "report_date": report_date,
         } for h in doc["holdings"]]
