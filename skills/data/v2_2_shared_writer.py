@@ -36,663 +36,61 @@ import tempfile
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from market_months import expand_rows  # noqa: E402
+
 TAIPEI_TZ = ZoneInfo("Asia/Taipei")
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
 
-# ============================================================
-# Schema 定義（嵌入式自訂驗證規格，與 data/schema/ 保持同步）
-#
-# 注意：這是 MKLAB 自訂驗證規格，NOT JSON Schema Draft-07。
-# 使用 type、properties、required 等欄位名稱僅為說明用途，
-# 不宣稱符合正式 JSON Schema Draft-07 規格。
-# ============================================================
-
-SCHEMA_REGISTRY = {
-    ("global-market", "indices"): {
-        "type": "object",
-        "required": ["meta", "indices", "etfs", "unavailable_indices"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "indices",
-        "sibling_keys": {"etfs": [], "unavailable_indices": []},
-        "key_fields": ["yf", "as_of"],
-        "min_records": 1,
-        "allow_empty": False,
-        # 必要欄位：每筆記錄必須具備
-        "required_fields": ["yf", "as_of", "close"],
-        # 可選欄位：缺失不導致失敗，但若存在必須符合型態
-        "optional_fields": ["name", "desc", "prev_close", "chg_pct", "source", "finalized", "chg_20d", "stale", "market", "source_symbol"],
-        "field_types": {
-            "indices": {
-                "market": ["string", "null"],
-                "name": "string",
-                "yf": "string",
-                "desc": "string",
-                "close": "number",
-                "prev_close": ["number", "null"],
-                "chg_pct": ["number", "null"],
-                "as_of": "date",
-                "source": "string",
-                "finalized": ["boolean", "null"],
-                "chg_20d": ["number", "null"],
-                "stale": ["boolean", "null"],
-                "source_symbol": "string",
-            },
-            "etfs": [],
-            "unavailable_indices": {
-                "yf": "string",
-                "name": "string",
-                "desc": "string",
-                "status": "string",
-                "reason": "string",
-                "note": "string",
-            },
-        },
-    },
-    ("global-market", "macro"): {
-        "type": "object",
-        "required": ["meta", "macro"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "object",
-        "data_key": "macro",
-        # macro 使用 dict key 本身作為 upsert 識別碼（如 "usd_twd"），不要求 value 內部有 "key" 欄位
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-        # 允許 Macro 在本輪 0/N 時保存空物件；狀態與失敗清單記錄於 meta。
-        # 必要欄位：每個 macro value 必須具備
-        "required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
-        # history 為當月逐日陣列；頂層欄位等於最新一天。
-        # 可選欄位：缺失不導致失敗，但若存在必須符合型態
-        "optional_fields": ["prev_value", "chg_pct", "chg_20d", "history"],
-        "field_types": {
-            "macro": {
-                "label": "string",
-                "unit": "string",
-                "value": "number",
-                "prev_value": ["number", "null"],
-                "chg_pct": ["number", "null"],
-                "chg_20d": ["number", "null"],
-                "as_of": "date",
-                "yf": "string",
-                "desc": "string",
-                "history": "array",
-            },
-        },
-    },
-    ("global-market", "alternatives"): {
-        "type": "object",
-        "required": ["meta", "alternatives"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "object",
-        "data_key": "alternatives",
-        # alternatives 使用 dict key 本身作為 upsert 識別碼（如 "gold"），不要求 value 內部有 "key" 欄位
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-        # 允許在本輪 0/N 時保存空物件；狀態與失敗清單記錄於 meta。
-        # 必要欄位：每個指標 必須具備
-        "required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
-        # history 為當月逐日陣列；頂層欄位等於最新一天。
-        # 可選欄位：缺失不導致失敗，但若存在必須符合型態
-        "optional_fields": ["prev_value", "chg_pct", "chg_20d", "history"],
-        "field_types": {
-            "alternatives": {
-                "label": "string",
-                "unit": "string",
-                "value": "number",
-                "prev_value": ["number", "null"],
-                "chg_pct": ["number", "null"],
-                "chg_20d": ["number", "null"],
-                "as_of": "date",
-                "yf": "string",
-                "desc": "string",
-                "history": "array",
-            },
-        },
-    },
-    ("global-market", "sentiment"): {
-        "type": "object",
-        "required": ["meta", "sentiment"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "object",
-        "data_key": "sentiment",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-        # 允許 deferred 狀態下的空物件；完整接入前不得標記為 complete
-    },
-    ("global-market", "economics"): {
-        "type": "object",
-        "required": ["meta", "economics"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "object",
-        "data_key": "economics",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-        # 允許 deferred 狀態下的空物件；完整接入前不得標記為 complete
-    },
-    ("international-market", "stocks"): {
-        "type": "object",
-        "required": ["meta", "stocks"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "stocks",
-        "key_fields": ["code", "market", "as_of"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("international-market", "etfs"): {
-        "type": "object",
-        "required": ["meta", "etfs"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "etfs",
-        "key_fields": ["code", "market", "as_of"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("international-market", "indices"): {
-        "type": "object",
-        "required": ["meta", "indices"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "indices",
-        "key_fields": ["code", "market", "as_of"],
-        "min_records": 0,
-        "allow_empty": True,
-        # 允許 deferred 狀態下的空陣列；完整接入前不得標記為 complete
-    },
-    ("us-etf", "market"): {
-        "type": "object",
-        "required": ["meta", "market_data"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "market_data",
-        "key_fields": ["symbol", "date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("us-etf", "holdings"): {
-        "type": "object",
-        "required": ["meta", "holdings"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "holdings",
-        "key_fields": ["etf_symbol", "holding_symbol", "report_date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("us-etf", "corporate"): {
-        "type": "object",
-        "required": ["meta", "events"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "events",
-        "key_fields": ["symbol", "event_date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("us-stock", "market"): {
-        "type": "object",
-        "required": ["meta", "market_data"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "market_data",
-        "key_fields": ["symbol", "date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("us-stock", "financial"): {
-        "type": "object",
-        "required": ["meta", "financials"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "financials",
-        "key_fields": ["symbol", "report_date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("us-stock", "corporate"): {
-        "type": "object",
-        "required": ["meta", "events"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "events",
-        "key_fields": ["symbol", "event_date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("tw-etf", "market"): {
-        "type": "object",
-        "required": ["meta", "market_data"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "market_data",
-        "key_fields": ["symbol", "date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("tw-etf", "holdings"): {
-        "type": "object",
-        "required": ["meta", "holdings"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "holdings",
-        "key_fields": ["etf_symbol", "holding_symbol", "report_date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("tw-etf", "corporate"): {
-        "type": "object",
-        "required": ["meta", "events"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "events",
-        "key_fields": ["symbol", "event_date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("tw-stock", "market"): {
-        "type": "object",
-        "required": ["meta", "market_data"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "market_data",
-        "key_fields": ["symbol", "date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("tw-stock", "financial"): {
-        "type": "object",
-        "required": ["meta", "financials"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "financials",
-        "key_fields": ["symbol", "report_date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-    ("tw-stock", "corporate"): {
-        "type": "object",
-        "required": ["meta", "events"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "events",
-        "key_fields": ["symbol", "event_date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
-}
-
-# Info 檔案 Schema（固定資料，不按月份）
-INFO_SCHEMA_REGISTRY = {
-    ("global-market", "indices-info"): {
-        "type": "object",
-        "required": ["meta", "items"],
-        "meta_required": ["data_domain", "data_category", "schema_version"],
-        "data_type": "list",
-        "data_key": "items",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-    },
-    ("international-market", "stocks-info"): {
-        "type": "object",
-        "required": ["meta", "items"],
-        "meta_required": ["data_domain", "data_category", "schema_version"],
-        "data_type": "list",
-        "data_key": "items",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-    },
-    ("international-market", "etfs-info"): {
-        "type": "object",
-        "required": ["meta", "items"],
-        "meta_required": ["data_domain", "data_category", "schema_version"],
-        "data_type": "list",
-        "data_key": "items",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-    },
-    ("international-market", "indices-info"): {
-        "type": "object",
-        "required": ["meta", "items"],
-        "meta_required": ["data_domain", "data_category", "schema_version"],
-        "data_type": "list",
-        "data_key": "items",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-    },
-    ("us-etf", "etf-info"): {
-        "type": "object",
-        "required": ["meta", "items"],
-        "meta_required": ["data_domain", "data_category", "schema_version"],
-        "data_type": "list",
-        "data_key": "items",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-    },
-    ("us-stock", "stock-info"): {
-        "type": "object",
-        "required": ["meta", "items"],
-        "meta_required": ["data_domain", "data_category", "schema_version"],
-        "data_type": "list",
-        "data_key": "items",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-    },
-    ("tw-etf", "etf-info"): {
-        "type": "object",
-        "required": ["meta", "items"],
-        "meta_required": ["data_domain", "data_category", "schema_version"],
-        "data_type": "list",
-        "data_key": "items",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-    },
-    ("tw-stock", "stock-info"): {
-        "type": "object",
-        "required": ["meta", "items"],
-        "meta_required": ["data_domain", "data_category", "schema_version"],
-        "data_type": "list",
-        "data_key": "items",
-        "key_fields": [],
-        "min_records": 0,
-        "allow_empty": True,
-    },
-}
+# 六大領域的規格只有一份：data/schema/v2.2-domain-separation.schema.json。
+# 這是 MKLAB 自訂驗證規格，不是 JSON Schema Draft-07。
+SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "schema",
+                           "v2.2-domain-separation.schema.json")
 
 # 檔名前綴與領域名稱不同者（international-market/international-stocks-YYYY-MM.json）
 _FILE_PREFIX = {"international-market": "international"}
 
+# 精簡前逐列重複的固定資料：yf 等於 symbol、as_of 等於 date、market 與 source 在 meta，其餘在 *-info.json
+_REDUNDANT_FIELDS = {"yf", "market", "as_of", "source", "name", "tracks", "since", "stale"}
 
-def _check_schema_match(py_schema, json_def):
+
+def _load_registry(path=SCHEMA_PATH):
+    """讀取規格檔，回傳 (月份檔規則 {(領域, 類別): 規則}, 精簡格式的共用欄位)。
+
+    規格檔缺漏或格式錯誤時直接拋出例外：沒有規則就不可寫入。
     """
-    純 Schema 匹配檢查函式（P1-5.1 / P1-6.1 / P1-7.x）。
+    with open(path, encoding="utf-8") as f:
+        spec = json.load(f)
+    common = spec["common_rules"]
+    base = common["compact_row"]
+    registry = {}
+    for domain, section in spec["domains"].items():
+        for name, rule in section["files"].items():
+            if rule["type"] != "monthly":
+                continue
+            if name != f"{_FILE_PREFIX.get(domain, domain)}-{rule['category']}-YYYY-MM.json":
+                raise ValueError(f"{name} 的檔名與 category={rule['category']} 不符")
+            data_key = rule["data_key"]
+            entry = {
+                "required": ["meta", data_key, *rule.get("sibling_keys", {})],
+                "meta_required": common["meta_fields"],
+                **{k: rule[k] for k in ("data_type", "data_key", "key_fields", "min_records", "allow_empty")},
+                **{k: rule[k] for k in ("sibling_keys", "required_fields", "optional_fields", "field_types")
+                   if k in rule},
+            }
+            if rule.get("row_format") == "compact":
+                types = {**base["columns"], **rule.get("extra_columns", {})}
+                entry.update(
+                    required=["meta", "columns", data_key], columns=list(types),
+                    required_fields=base["required_fields"],
+                    optional_fields=[c for c in types if c not in base["required_fields"]],
+                    field_types={data_key: types})
+            registry[(domain, rule["category"])] = entry
+    return registry, list(base["columns"])
 
-    此函式為正式 O1 Schema 同步檢查器的核心邏輯，可供正式流程與測試共用。
-    不直接修改任何正式檔案或 Registry。
 
-    參數：
-        py_schema: Python SCHEMA_REGISTRY / INFO_SCHEMA_REGISTRY 中的 schema 字典
-        json_def: JSON Schema 文件中的 file_def 字典（若不存在則為 None）
-
-    回傳 dict：
-        {
-            "status": "complete" | "deferred" | "mismatch" | "invalid",
-            "mismatch_fields": list[str],
-            "reason": str,
-        }
-
-    分類規則（四種狀態互斥，判定順序：deferred > invalid > mismatch > complete）：
-        - deferred：JSON 定義不存在（Python-only），或 JSON 明確標記 status=pending/deferred
-        - invalid：JSON 或 Python 定義存在，但必要欄位缺失、型態錯誤或格式不合法
-        - mismatch：雙方定義完整，但特定欄位值不一致
-        - complete：雙方定義完整且所有應比對欄位一致
-
-    P1-7.1: 根層 required_fields 比對
-        - JSON Schema 的 required_fields（根層） vs Python Registry 的 required（根層）
-        - JSON Schema 的 data_required_fields vs Python Registry 的 required_fields（資料記錄）
-        兩者不可混為一談。
-
-    P1-7.3: deferred 必須有明確依據
-        - 不得只因 data_type 缺失就直接視為 deferred
-        - 必須檢查明確的 status：pending 或 deferred
-        - status=active 但缺少 data_type：invalid（非 deferred）
-
-    P1-7.4: Python Schema 也必須驗證
-        - Python Schema 必要欄位：data_type, data_key, key_fields, required, meta_required,
-          required_fields, optional_fields, field_types, allow_empty, min_records
-        - min_records 不可接受 True/False（Python bool 是 int 子類別）
-        - JSON 與 Python 任一側格式不合法，都不得回報 complete。
-    """
-    # P1-7.4: Python Schema 必要欄位與型態檢查（先檢查 Python 側）
-    # P1-9: Python 核心欄位 data_type / data_key / key_fields 缺失（None）明確回傳 invalid，
-    # 不得將 None 或不存在的核心欄位當作合法預設值。
-    # 可選欄位（meta_required, required_fields, optional_fields, field_types, allow_empty, min_records）
-    # 繼續保留 None 視為可接受（轉為空列表/字典），不視為 invalid。
-    py_invalid_fields = []
-
-    py_dt = py_schema.get("data_type")
-    if not isinstance(py_dt, str) or not py_dt.strip():
-        py_invalid_fields.append("data_type")
-
-    py_dk = py_schema.get("data_key")
-    if not isinstance(py_dk, str) or not py_dk.strip():
-        py_invalid_fields.append("data_key")
-
-    py_kf = py_schema.get("key_fields")
-    if py_kf is None or not isinstance(py_kf, list):
-        py_invalid_fields.append("key_fields")
-
-    # P1-7.1: Python Schema 的 required（根層）
-    py_required = py_schema.get("required")
-    if py_required is not None and not isinstance(py_required, list):
-        py_invalid_fields.append("required")
-
-    py_mr = py_schema.get("meta_required")
-    if py_mr is not None and not isinstance(py_mr, list):
-        py_invalid_fields.append("meta_required")
-
-    py_rf = py_schema.get("required_fields")
-    if py_rf is not None and not isinstance(py_rf, list):
-        py_invalid_fields.append("required_fields")
-
-    py_of = py_schema.get("optional_fields")
-    if py_of is not None and not isinstance(py_of, list):
-        py_invalid_fields.append("optional_fields")
-
-    py_ft = py_schema.get("field_types")
-    if py_ft is not None and not isinstance(py_ft, dict):
-        py_invalid_fields.append("field_types")
-
-    py_ae = py_schema.get("allow_empty")
-    if py_ae is not None and not isinstance(py_ae, bool):
-        py_invalid_fields.append("allow_empty")
-
-    py_mr2 = py_schema.get("min_records")
-    # P1-7.4: min_records 不可接受 True/False（Python bool 是 int 子類別）
-    if py_mr2 is not None:
-        if isinstance(py_mr2, bool) or not isinstance(py_mr2, int):
-            py_invalid_fields.append("min_records")
-
-    if py_invalid_fields:
-        return {
-            "status": "invalid",
-            "mismatch_fields": py_invalid_fields,
-            "reason": f"Python Schema 必要欄位缺失或型態錯誤：{py_invalid_fields}",
-        }
-
-    # P1-6.1: deferred - JSON 定義不存在（Python-only 項目）
-    if json_def is None:
-        return {
-            "status": "deferred",
-            "mismatch_fields": [],
-            "reason": "JSON 定義不存在",
-        }
-
-    # P1-7.3: deferred 檢查明確的 status，不得只因 data_type 缺失就視為 deferred
-    json_status = json_def.get("status")
-    json_dt = json_def.get("data_type")
-
-    # P1-7.3: status=pending 或 status=deferred → deferred（明確標記尚未實作）
-    if json_status in ("pending", "deferred"):
-        return {
-            "status": "deferred",
-            "mismatch_fields": [],
-            "reason": f"JSON 明確標記 status={json_status}，尚未實作",
-        }
-
-    # P1-7.3: status=active 但缺少 data_type → invalid（非 deferred）
-    if json_status == "active" and json_dt is None:
-        return {
-            "status": "invalid",
-            "mismatch_fields": ["data_type"],
-            "reason": "JSON status=active 但缺少 data_type，格式不合法",
-        }
-
-    # P1-7.2: JSON 必須同步欄位缺失檢查（在 invalid 之前）
-    # 任一必須同步欄位缺失 → invalid，不可 complete
-    json_missing_required = []
-    for field_name in ("data_type", "data_key", "key_fields"):
-        if json_def.get(field_name) is None:
-            json_missing_required.append(field_name)
-
-    if json_missing_required:
-        return {
-            "status": "invalid",
-            "mismatch_fields": json_missing_required,
-            "reason": f"JSON 必須同步欄位缺失：{json_missing_required}",
-        }
-
-    # P1-6.1: invalid - JSON 必要欄位缺失或型態錯誤（在返回 mismatch/complete 之前）
-    json_invalid_fields = []
-
-    # data_type / data_key 必須存在且為非空白字符串
-    if not isinstance(json_dt, str) or not json_dt.strip():
-        json_invalid_fields.append("data_type")
-
-    json_dk = json_def.get("data_key")
-    if not isinstance(json_dk, str) or not json_dk.strip():
-        json_invalid_fields.append("data_key")
-
-    # key_fields 必須存在且為 list
-    json_kf = json_def.get("key_fields")
-    if not isinstance(json_kf, list):
-        json_invalid_fields.append("key_fields")
-
-    # P1-7.1: JSON Schema 的 required_fields（根層）vs Python Registry 的 required（根層）
-    json_required_fields = json_def.get("required_fields")
-    if json_required_fields is not None and not isinstance(json_required_fields, list):
-        json_invalid_fields.append("required_fields")
-
-    # data_required_fields 若存在，必須為 list（區分於 Python 的 required_fields）
-    json_data_rf = json_def.get("data_required_fields")
-    if json_data_rf is not None and not isinstance(json_data_rf, list):
-        json_invalid_fields.append("data_required_fields")
-
-    # data_optional_fields 若存在，必須為 list
-    json_of = json_def.get("data_optional_fields")
-    if json_of is not None and not isinstance(json_of, list):
-        json_invalid_fields.append("data_optional_fields")
-
-    # meta_required 若存在，必須為 list
-    json_mr = json_def.get("meta_required")
-    if json_mr is not None and not isinstance(json_mr, list):
-        json_invalid_fields.append("meta_required")
-
-    # field_types 若存在，必須為 dict
-    json_ft = json_def.get("field_types")
-    if json_ft is not None and not isinstance(json_ft, dict):
-        json_invalid_fields.append("field_types")
-
-    # allow_empty 若存在，必須為 bool
-    json_ae = json_def.get("allow_empty")
-    if json_ae is not None and not isinstance(json_ae, bool):
-        json_invalid_fields.append("allow_empty")
-
-    # min_records 若存在，必須為 int（非 bool）
-    json_mr2 = json_def.get("min_records")
-    if json_mr2 is not None:
-        if isinstance(json_mr2, bool) or not isinstance(json_mr2, int):
-            json_invalid_fields.append("min_records")
-
-    if json_invalid_fields:
-        return {
-            "status": "invalid",
-            "mismatch_fields": json_invalid_fields,
-            "reason": f"JSON Schema 必要欄位缺失或型態錯誤：{json_invalid_fields}",
-        }
-
-    # P1-6.2: mismatch - 雙方定義完整，但特定欄位值不一致
-    mismatch_fields = []
-
-    # data_type 必須一致
-    if json_dt != py_dt:
-        mismatch_fields.append("data_type")
-
-    # data_key 必須一致
-    if json_dk != py_dk:
-        mismatch_fields.append("data_key")
-
-    # key_fields 必須一致
-    if json_kf != py_kf:
-        mismatch_fields.append("key_fields")
-
-    # === 可選同步欄位（缺失時用預設值比較，避免靜默略過） ===
-    # P1-7.1: 根層 required_fields 比對（JSON required_fields vs Python required）
-    # 預設值：[]
-    py_required_default = py_required if py_required is not None else []
-    json_required_default = json_required_fields if json_required_fields is not None else []
-    if json_required_default != py_required_default:
-        mismatch_fields.append("required_fields")
-
-    # data_required_fields / data_required_fields（預設值：[]）
-    py_data_rf = py_schema.get("required_fields")
-    py_data_rf_default = py_data_rf if py_data_rf is not None else []
-    json_data_rf_default = json_data_rf if json_data_rf is not None else []
-    if json_data_rf_default != py_data_rf_default:
-        mismatch_fields.append("data_required_fields")
-
-    # optional_fields / data_optional_fields（預設值：[]）
-    py_of_default = py_of if py_of is not None else []
-    json_of_default = json_of if json_of is not None else []
-    if json_of_default != py_of_default:
-        mismatch_fields.append("data_optional_fields")
-
-    # meta_required（預設值：[]）
-    py_mr_default = py_mr if py_mr is not None else []
-    json_mr_default = json_mr if json_mr is not None else []
-    if json_mr_default != py_mr_default:
-        mismatch_fields.append("meta_required")
-
-    # field_types（預設值：{}）
-    py_ft_default = py_ft if py_ft is not None else {}
-    json_ft_default = json_ft if json_ft is not None else {}
-    if json_ft_default != py_ft_default:
-        mismatch_fields.append("field_types")
-
-    # allow_empty（預設值：False）
-    py_ae_default = py_ae if py_ae is not None else False
-    json_ae_default = json_ae if json_ae is not None else False
-    if json_ae_default != py_ae_default:
-        mismatch_fields.append("allow_empty")
-
-    # min_records（預設值：0）
-    py_mr2_default = py_mr2 if py_mr2 is not None else 0
-    json_mr2_default = json_mr2 if json_mr2 is not None else 0
-    if json_mr2_default != py_mr2_default:
-        mismatch_fields.append("min_records")
-
-    if mismatch_fields:
-        return {
-            "status": "mismatch",
-            "mismatch_fields": mismatch_fields,
-            "reason": f"欄位不一致：{mismatch_fields}",
-        }
-
-    # P1-6.2 / P1-7.2: complete - 兩側定義完整且所有應比對欄位一致
-    # 在回傳 complete 前，必須確認：
-    # 1. Python Schema 存在且所有必要欄位完整（py_invalid_fields 為空）
-    # 2. JSON Schema 定義存在（json_def is not None）
-    # 3. JSON 必要欄位完整且型態合法（json_invalid_fields 為空）
-    # 4. 所有應比對欄位均已檢查（以上 10 個欄位全部比對）
-    # 5. 沒有缺少必要定義（data_type, data_key, key_fields 皆已存在）
-    # 6. 沒有任何 mismatch（mismatch_fields 為空）
-    return {
-        "status": "complete",
-        "mismatch_fields": [],
-        "reason": "兩側定義完整且一致",
-    }
+SCHEMA_REGISTRY, MARKET_COLUMNS = _load_registry()
 
 
 def _taipei_month() -> str:
@@ -700,11 +98,12 @@ def _taipei_month() -> str:
     return datetime.now(TAIPEI_TZ).strftime("%Y-%m")
 
 
-def _atomic_write_json(path, payload, *, indent=2):
-    """以同目錄唯一暫存檔原子替換 JSON，並拒絕 NaN/Infinity。"""
+def _atomic_write_json(path, payload, *, indent=2, encoded=None):
+    """以同目錄唯一暫存檔原子替換 JSON，並拒絕 NaN/Infinity。encoded 為已排版好的文字。"""
     directory = os.path.dirname(os.path.abspath(path))
     os.makedirs(directory, exist_ok=True)
-    encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=indent)
+    if encoded is None:
+        encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=indent)
     fd, tmp_path = tempfile.mkstemp(
         prefix=f".{os.path.basename(path)}.", suffix=".tmp", dir=directory
     )
@@ -720,6 +119,16 @@ def _atomic_write_json(path, payload, *, indent=2):
         except OSError:
             pass
         raise
+
+
+def _dump_compact(payload, key):
+    """精簡格式的文字：meta 縮排，資料一列一行，git 差異只會出現新增的列。"""
+    def dump(value, **kw):
+        return json.dumps(value, ensure_ascii=False, allow_nan=False, **kw)
+
+    head = dump({k: v for k, v in payload.items() if k not in ("columns", key)}, indent=2)
+    rows = ",\n".join(dump(row, separators=(",", ":")) for row in payload[key])
+    return f'{head[:-2]},\n  "columns": {dump(payload["columns"])},\n  "{key}": [\n{rows}\n  ]\n}}\n'
 
 
 def atomic_write_json(path, payload, *, indent=2):
@@ -964,6 +373,17 @@ def _validate_field_types(data_value, field_types, required_fields, optional_fie
     return True, None
 
 
+def _slim_market_row(row, columns, market):
+    """逐列物件 → 只含 columns 的物件；只丟棄確定重複的欄位，其他未定義欄位一律拒絕。"""
+    unknown = set(row) - set(columns) - _REDUNDANT_FIELDS
+    if unknown:
+        raise ValueError(f"{row.get('symbol')} 包含未定義欄位：{sorted(unknown)}")
+    for field, expected in (("yf", row.get("symbol")), ("as_of", row.get("date")), ("market", market)):
+        if row.get(field) is not None and expected is not None and row[field] != expected:
+            raise ValueError(f"{row.get('symbol')} 的 {field}={row[field]} 與 {expected} 不符")
+    return {c: row.get(c) for c in columns}
+
+
 def _validate_schema(domain, category, data):
     """
     根據 SCHEMA_REGISTRY 驗證資料結構。
@@ -984,6 +404,20 @@ def _validate_schema(domain, category, data):
     # 檢查頂層類型
     if not isinstance(data, dict):
         return False, "資料必須是 JSON 物件"
+
+    # 精簡格式：欄名與順序必須與 Schema 一致，展開後再沿用下方的逐列驗證。
+    # 欄位只能往後附加，因此附加欄位之前寫入的月份檔（Schema 的前段）仍然有效。
+    if schema.get("columns") and "columns" in data:
+        found = data["columns"]
+        if (not isinstance(found, list) or len(found) < len(MARKET_COLUMNS)
+                or found != schema["columns"][:len(found)]):
+            return False, f"columns 與 Schema 不符：{found}，預期 {schema['columns']}"
+        data_key = schema["data_key"]
+        try:
+            expand_rows(data, data_key)
+        except ValueError as e:
+            return False, str(e)
+        data = {**data, data_key: [dict(zip(found, row)) for row in data[data_key]]}
 
     # 檢查 required 頂層欄位
     for req in schema.get("required", []):
@@ -1303,6 +737,21 @@ def write_month_file(
             "schema_valid": False,
         }
 
+    columns = schema.get("columns") if schema else None
+    market = (extra_meta or {}).get("market")
+
+    def _failed(message):
+        return {
+            "status": "failed", "domain": domain, "category": category, "month": month, "file": fpath,
+            "record_count": 0, "written": 0, "skipped": 0, "error": message, "schema_valid": False,
+        }
+
+    if columns:
+        try:
+            records = [_slim_market_row(r, columns, market) for r in records]
+        except ValueError as e:
+            return _failed(f"輸入資料不符精簡格式：{e}")
+
     # ---- 步驟 6：讀取既有檔案（若損壞則拒絕覆蓋，回報 failed）----
     existing, read_error = _load_existing_month_file(fpath)
     if read_error is not None:
@@ -1325,6 +774,13 @@ def write_month_file(
     if existing is not None and isinstance(existing, dict):
         existing_meta = existing.get("meta", {}) if isinstance(existing.get("meta"), dict) else {}
         data_key = _get_records_key(domain, category)
+        # 精簡前寫入的檔案：先換成精簡格式再驗證與合併，下一次寫入即完成轉換
+        if columns and "columns" not in existing and isinstance(existing.get(data_key), list):
+            try:
+                rows = [_slim_market_row(r, columns, market) for r in existing[data_key]]
+            except (ValueError, TypeError, AttributeError) as e:
+                return _failed(f"既有檔案無法轉為精簡格式，拒絕覆蓋：{e}")
+            existing = {**existing, "columns": columns, data_key: [[r[c] for c in columns] for r in rows]}
         existing_records = existing.get(data_key)
 
     # ---- P1-1: 既有資料寫入前 Schema 驗證 ----
@@ -1346,6 +802,10 @@ def write_month_file(
                 "error": f"既有檔案 Schema 驗證失敗，拒絕 Upsert：{err}",
                 "schema_valid": False,
             }
+
+        if columns:
+            existing_records = [{**dict.fromkeys(columns), **dict(zip(existing["columns"], row))}
+                                for row in existing_records]
 
     # 檢查既有資料是否有重複 key（異常情況）
     if existing_records is not None and key_fields:
@@ -1449,6 +909,10 @@ def write_month_file(
 
     data_key = _get_records_key(domain, category)
     payload = {"meta": merged_meta, data_key: merged_data}
+    if columns:
+        merged_meta["schema_version"] = "2.0.0"
+        payload = {"meta": merged_meta, "columns": columns,
+                   data_key: [[row[c] for c in columns] for row in merged_data]}
 
     # 加入 sibling_keys（如 indices 檔案需要 etfs: []）
     if schema and schema.get("sibling_keys"):
@@ -1475,7 +939,8 @@ def write_month_file(
     # ---- 步驟 10：原子性寫入 ----
     try:
         os.makedirs(os.path.join(OUT, domain), exist_ok=True)
-        _atomic_write_json(fpath, payload, indent=2)
+        _atomic_write_json(fpath, payload, indent=2,
+                           encoded=_dump_compact(payload, data_key) if columns else None)
     except OSError as e:
         return {
             "status": "failed",
@@ -2313,972 +1778,6 @@ if __name__ == "__main__":
             check(rec.get("yf") is not None, f"O0f: {rec.get('yf')} 代碼已保留")
             check(rec.get("name") is not None, f"O0f: {rec.get('yf')} 名稱已保留")
             check(rec.get("desc") is not None, f"O0f: {rec.get('yf')} 描述已保留")
-
-        # ============================================================
-        # P1: Schema 同步測試（比對 Python 與 JSON 文件）
-        # ============================================================
-
-        # ---- 測試 O1: Python SCHEMA_REGISTRY / INFO_SCHEMA_REGISTRY 與 JSON Schema Registry 一致性 ----
-        print("\n--- 測試 O1: Python 與 JSON Schema 一致性 ---")
-        import json as _json_mod
-        import os as _os_mod
-
-        # 以目前 Python 檔案的 file 定位 Repository 根目錄，再取得 Schema 路徑
-        # 不得依賴 /root/mklab-stock 等固定路徑
-        current_file_dir = _os_mod.path.dirname(_os_mod.path.abspath(__file__))
-        repo_root = _os_mod.path.normpath(_os_mod.path.join(current_file_dir, "..", ".."))
-        actual_schema_path = _os_mod.path.join(repo_root, "data", "schema", "v2.2-domain-separation.schema.json")
-
-        # Schema 不存在時，測試必須明確失敗並指出路徑
-        if not _os_mod.path.exists(actual_schema_path):
-            check(False, f"O1: Schema 檔案不存在：{actual_schema_path}")
-        else:
-            with open(actual_schema_path, "r", encoding="utf-8") as fh:
-                json_schema = _json_mod.load(fh)
-
-        # P1-1: 正確解析檔名（支援 *-YYYY-MM.json 月份資料 和 *-info.json 固定基本資料）
-        # domain 前綴對照表：domain key → 檔名中使用的前綴
-        # 並非所有 domain key 都直接出現在檔名中（例如 international-market 的檔名用 international- 開頭）
-        _DOMAIN_PREFIX_MAP = {
-            "global-market": "global-market",
-            "international-market": "international",
-            "us-etf": "us-etf",
-            "us-stock": "us-stock",
-            "tw-etf": "tw-etf",
-            "tw-stock": "tw-stock",
-        }
-
-        def _parse_filename_to_domain_category(file_name, json_domains):
-            """從檔名解析出 (domain, category)。
-
-            支援兩種模式：
-            1. 月份資料：[prefix]-[category]-YYYY-MM.json
-            2. 固定基本資料：[prefix]-[category]-info.json
-
-            不得單純以最後一個 - 分割字串推斷 domain/category，
-            因為 domain 本身可能包含連字號（如 international-market）。
-            """
-            # 建立前綴 → domain 的反向對照（長度由長到短，避免部分比對）
-            prefix_to_domain = {}
-            for domain_name in json_domains:
-                prefix = _DOMAIN_PREFIX_MAP.get(domain_name, domain_name)
-                prefix_to_domain[prefix] = domain_name
-            # 同時包含 _DOMAIN_PREFIX_MAP 中的額外條目（用於測試隔離）
-            for domain_name, prefix in _DOMAIN_PREFIX_MAP.items():
-                if prefix not in prefix_to_domain:
-                    prefix_to_domain[prefix] = domain_name
-            sorted_prefixes = sorted(prefix_to_domain.keys(), key=len, reverse=True)
-
-            # 模式 2：固定基本資料 *-info.json
-            # 先移除 .json 再移除域前綴，以正確解析類別（例如 us-etf-info.json → etf-info）
-            if file_name.endswith("-info.json"):
-                for prefix in sorted_prefixes:
-                    if file_name.startswith(prefix + "-") and len(file_name) > len(prefix) + 1 + len(".json"):
-                        domain = prefix_to_domain[prefix]
-                        category = file_name.removesuffix(".json")[len(prefix) + 1:]
-                        # 特殊情況：us-etf-info.json 等檔案名不包含獨立類別部分，
-                        # 類別名稱來自域名（us-etf → etf-info, us-stock → stock-info 等）
-                        if category == "info":
-                            if domain.endswith("-etf"):
-                                category = "etf-info"
-                            elif domain.endswith("-stock"):
-                                category = "stock-info"
-                        return domain, category
-                return None, None
-
-            # 模式 1：月份資料 *-YYYY-MM.json
-            if file_name.endswith("-YYYY-MM.json"):
-                for prefix in sorted_prefixes:
-                    if file_name.startswith(prefix + "-"):
-                        domain = prefix_to_domain[prefix]
-                        category = file_name[len(prefix) + 1:].removesuffix("-YYYY-MM.json")
-                        return domain, category
-                return None, None
-
-            return None, None
-
-        # 檢查 global-market-macro 定義
-        gm_files = json_schema.get("domains", {}).get("global-market", {}).get("files", {})
-        macro_def = gm_files.get("global-market-macro-YYYY-MM.json", {})
-        indices_def = gm_files.get("global-market-indices-YYYY-MM.json", {})
-
-        # 收集所有 Python SCHEMA_REGISTRY 中已註冊的 domain/category
-        python_entries = list(SCHEMA_REGISTRY.keys())
-
-        # 收集 JSON Schema 中所有定義的 domain/category
-        json_domains = json_schema.get("domains", {})
-        json_entries = []  # (domain, category, file_name, file_def, file_type)
-        for domain_name, domain_def in json_domains.items():
-            files_def = domain_def.get("files", {})
-            for file_name, file_def in files_def.items():
-                # P1-1: 正確解析檔名（支援 *-YYYY-MM.json 月份資料 和 *-info.json 固定基本資料）
-                # 不得單純以最後一個 - 分割字串推斷 domain/category，
-                # 因為 domain 本身可能包含連字號（如 international-market）。
-                domain, category = _parse_filename_to_domain_category(file_name, json_domains)
-                if domain is not None and category is not None:
-                    file_type = "monthly" if file_name.endswith("-YYYY-MM.json") else "info"
-                    json_entries.append((domain, category, file_name, file_def, file_type))
-
-        # P1-2: 同時檢查 SCHEMA_REGISTRY 和 INFO_SCHEMA_REGISTRY
-        # 建立 Python 所有已註冊的 (domain, category) → schema 映射
-        python_schemas = {}
-        for domain, category in SCHEMA_REGISTRY.keys():
-            python_schemas[(domain, category)] = {
-                "source": "SCHEMA_REGISTRY",
-                "schema": SCHEMA_REGISTRY[(domain, category)],
-            }
-        for domain, category in INFO_SCHEMA_REGISTRY.keys():
-            python_schemas[(domain, category)] = {
-                "source": "INFO_SCHEMA_REGISTRY",
-                "schema": INFO_SCHEMA_REGISTRY[(domain, category)],
-            }
-
-        # 比對所有 Python 已註冊的 domain/category
-        for domain, category in sorted(python_schemas.keys()):
-            py_info = python_schemas[(domain, category)]
-            py_schema = py_info["schema"]
-            py_source = py_info["source"]
-
-            # 在 JSON 中尋找對應定義
-            json_match = None
-            for jd, jc, jfname, jfdef, jftype in json_entries:
-                if jd == domain and jc == category:
-                    json_match = jfdef
-                    break
-
-            if json_match is None:
-                # 尚未有 JSON Schema 定義，標記為 deferred
-                check(True, f"O1: {domain}/{category} ({py_source}) 尚無 JSON Schema 定義，標記為 deferred（Python 有註冊）")
-                continue
-
-            # 只有 JSON 中有 data_type 定義時才進行完整欄位比對
-            json_dt = json_match.get("data_type")
-            if json_dt is None:
-                check(True, f"O1: {domain}/{category} ({py_source}) JSON Schema 定義不完整（缺少 data_type），僅標記存在，跳過詳細比對")
-                continue
-
-            # 比對 data_type
-            py_dt = py_schema.get("data_type")
-            check(json_dt == py_dt, f"O1: {domain}/{category} ({py_source}) data_type 一致 (JSON: {json_dt}, Python: {py_dt})")
-
-            # 比對 data_key
-            json_dk = json_match.get("data_key")
-            py_dk = py_schema.get("data_key")
-            check(json_dk == py_dk, f"O1: {domain}/{category} ({py_source}) data_key 一致 (JSON: {json_dk}, Python: {py_dk})")
-
-            # 比對 key_fields
-            json_kf = json_match.get("key_fields")
-            py_kf = py_schema.get("key_fields")
-            check(json_kf == py_kf, f"O1: {domain}/{category} ({py_source}) key_fields 一致 (JSON: {json_kf}, Python: {py_kf})")
-
-            # 比對 required_fields / data_required_fields（只有 JSON 有定義時才比對）
-            json_rf = json_match.get("data_required_fields")
-            py_rf = py_schema.get("required_fields", [])
-            if json_rf is not None:
-                check(json_rf == py_rf, f"O1: {domain}/{category} ({py_source}) data_required_fields 一致 (JSON: {json_rf}, Python: {py_rf})")
-
-            # 比對 optional_fields / data_optional_fields（只有 JSON 有定義時才比對）
-            json_of = json_match.get("data_optional_fields")
-            py_of = py_schema.get("optional_fields", [])
-            if json_of is not None:
-                check(json_of == py_of, f"O1: {domain}/{category} ({py_source}) data_optional_fields 一致 (JSON: {json_of}, Python: {py_of})")
-
-            # 比對 meta_required（只有 JSON 有定義時才比對）
-            json_mr = json_match.get("meta_required")
-            py_mr = py_schema.get("meta_required", [])
-            if json_mr is not None:
-                check(json_mr == py_mr, f"O1: {domain}/{category} ({py_source}) meta_required 一致 (JSON: {json_mr}, Python: {py_mr})")
-
-            # 比對 field_types（只有 JSON 有定義時才比對）
-            json_ft = json_match.get("field_types")
-            py_ft = py_schema.get("field_types", {})
-            if json_ft is not None:
-                check(json_ft == py_ft, f"O1: {domain}/{category} ({py_source}) field_types 一致 (JSON: {json_ft}, Python: {py_ft})")
-
-            # 比對 allow_empty（只有 JSON 有定義時才比對）
-            json_ae = json_match.get("allow_empty")
-            py_ae = py_schema.get("allow_empty")
-            if json_ae is not None:
-                check(json_ae == py_ae, f"O1: {domain}/{category} ({py_source}) allow_empty 一致 (JSON: {json_ae}, Python: {py_ae})")
-
-            # 比對 min_records（只有 JSON 有定義時才比對）
-            json_mr2 = json_match.get("min_records")
-            py_mr2 = py_schema.get("min_records")
-            if json_mr2 is not None:
-                check(json_mr2 == py_mr2, f"O1: {domain}/{category} ({py_source}) min_records 一致 (JSON: {json_mr2}, Python: {py_mr2})")
-
-        # P1-3: 雙向同步 - 檢查 JSON 中有但 Python 中沒有註冊的項目
-        python_keys = set(python_schemas.keys())
-        json_keys = set((jd, jc) for jd, jc, jfname, jfdef, jftype in json_entries)
-        json_only = json_keys - python_keys
-        for domain, category in sorted(json_only):
-            check(True, f"O1: {domain}/{category} 僅在 JSON Schema 中定義，Python {('SCHEMA_REGISTRY' if (domain, category) not in INFO_SCHEMA_REGISTRY else 'INFO_SCHEMA_REGISTRY')} 尚未註冊（deferred）")
-
-        # P1-3: 檢查 Python 有註冊但 JSON 對應定義不完整的項目（缺少 data_type）
-        for domain, category in sorted(python_schemas.keys()):
-            py_info = python_schemas[(domain, category)]
-            py_schema = py_info["schema"]
-            py_source = py_info["source"]
-
-            json_match = None
-            for jd, jc, jfname, jfdef, jftype in json_entries:
-                if jd == domain and jc == category:
-                    json_match = jfdef
-                    break
-
-            if json_match is not None and json_match.get("data_type") is None:
-                check(True, f"O1: {domain}/{category} ({py_source}) JSON 定義存在但缺少 data_type，標記為 JSON 定義不完整")
-
-        # P1-3: 雙向同步完整性測試 - info 檔名解析與 Schema 同步
-        print("\n--- 測試 P1-3: 雙向同步完整性測試 ---")
-
-        # P1-3.1: 正確解析六大領域 info 檔案
-        info_test_cases = [
-            ("international-stocks-info.json", "international-market", "stocks-info"),
-            ("international-etfs-info.json", "international-market", "etfs-info"),
-            ("international-indices-info.json", "international-market", "indices-info"),
-            ("us-etf-info.json", "us-etf", "etf-info"),
-            ("us-stock-info.json", "us-stock", "stock-info"),
-            ("tw-etf-info.json", "tw-etf", "etf-info"),
-            ("tw-stock-info.json", "tw-stock", "stock-info"),
-        ]
-        for file_name, expected_domain, expected_category in info_test_cases:
-            parsed_domain, parsed_category = _parse_filename_to_domain_category(file_name, json_domains)
-            check(parsed_domain == expected_domain, f"P1-3.1: {file_name} domain 解析為 {expected_domain} (實際: {parsed_domain})")
-            check(parsed_category == expected_category, f"P1-3.1: {file_name} category 解析為 {expected_category} (實際: {parsed_category})")
-
-        # P1-3.2: international-stocks-info.json 不得被解析為 international/stocks-info
-        parsed_domain, parsed_category = _parse_filename_to_domain_category("international-stocks-info.json", json_domains)
-        check(parsed_domain != "international", "P1-3.2: international-stocks-info.json domain 不應為 international")
-        check(parsed_domain == "international-market", "P1-3.2: international-stocks-info.json domain 應為 international-market")
-        check(parsed_category == "stocks-info", "P1-3.2: international-stocks-info.json category 應為 stocks-info")
-
-        # P1-3.3: international-etfs-info.json 不得被解析為 international/etfs-info
-        parsed_domain, parsed_category = _parse_filename_to_domain_category("international-etfs-info.json", json_domains)
-        check(parsed_domain != "international", "P1-3.3: international-etfs-info.json domain 不應為 international")
-        check(parsed_domain == "international-market", "P1-3.3: international-etfs-info.json domain 應為 international-market")
-        check(parsed_category == "etfs-info", "P1-3.3: international-etfs-info.json category 應為 etfs-info")
-
-        # P1-3.4: Python INFO_SCHEMA_REGISTRY 有註冊但 JSON 缺少對應定義時，必須被偵測
-        info_python_keys = set(INFO_SCHEMA_REGISTRY.keys())
-        info_json_keys = set((jd, jc) for jd, jc, jfname, jfdef, jftype in json_entries if jftype == "info")
-        info_python_only = info_python_keys - info_json_keys
-        for domain, category in sorted(info_python_only):
-            check(True, f"P1-3.4: INFO_SCHEMA_REGISTRY {domain}/{category} 缺少 JSON 對應定義，已偵測為 deferred")
-
-        # P1-3.5: JSON 有對應定義但 Python 未註冊時，必須被偵測或明確列為 deferred
-        info_json_only = info_json_keys - info_python_keys
-        for domain, category in sorted(info_json_only):
-            check(True, f"P1-3.5: JSON info {domain}/{category} 缺少 Python 註冊，已偵測為 deferred")
-
-        # P1-3.6: domain/category 不一致時必須失敗（測試錯誤解析不會被誤判為正確）
-        wrong_domain, wrong_category = _parse_filename_to_domain_category("us-etf-info.json", json_domains)
-        check(wrong_domain != "tw-etf", "P1-3.6: us-etf-info.json 不應被解析為 tw-etf domain")
-        check(wrong_category != "stock-info", "P1-3.6: us-etf-info.json 不應被解析為 stock-info category")
-
-        # P1-3.7: data_type/data_key 不一致時必須失敗（驗證 INFO_SCHEMA_REGISTRY 與 JSON 一致）
-        for domain, category in sorted(info_python_keys & info_json_keys):
-            py_info_schema = INFO_SCHEMA_REGISTRY[(domain, category)]
-            json_info_def = None
-            for jd, jc, jfname, jfdef, jftype in json_entries:
-                if jd == domain and jc == category and jftype == "info":
-                    json_info_def = jfdef
-                    break
-            if json_info_def is not None and json_info_def.get("data_type") is not None:
-                check(json_info_def.get("data_type") == py_info_schema.get("data_type"),
-                      f"P1-3.7: {domain}/{category} info data_type 一致")
-                check(json_info_def.get("data_key") == py_info_schema.get("data_key"),
-                      f"P1-3.7: {domain}/{category} info data_key 一致")
-
-        # P1-3.8: required_fields 不一致時必須失敗
-        for domain, category in sorted(info_python_keys & info_json_keys):
-            py_info_schema = INFO_SCHEMA_REGISTRY[(domain, category)]
-            json_info_def = None
-            for jd, jc, jfname, jfdef, jftype in json_entries:
-                if jd == domain and jc == category and jftype == "info":
-                    json_info_def = jfdef
-                    break
-            if json_info_def is not None and json_info_def.get("data_required_fields") is not None:
-                check(json_info_def.get("data_required_fields") == py_info_schema.get("required_fields", []),
-                      f"P1-3.8: {domain}/{category} info required_fields 一致")
-
-        # P1-3.9: allow_empty/min_records 不一致時必須失敗
-        for domain, category in sorted(info_python_keys & info_json_keys):
-            py_info_schema = INFO_SCHEMA_REGISTRY[(domain, category)]
-            json_info_def = None
-            for jd, jc, jfname, jfdef, jftype in json_entries:
-                if jd == domain and jc == category and jftype == "info":
-                    json_info_def = jfdef
-                    break
-            if json_info_def is not None:
-                if json_info_def.get("allow_empty") is not None:
-                    check(json_info_def.get("allow_empty") == py_info_schema.get("allow_empty"),
-                          f"P1-3.9: {domain}/{category} info allow_empty 一致")
-                if json_info_def.get("min_records") is not None:
-                    check(json_info_def.get("min_records") == py_info_schema.get("min_records"),
-                          f"P1-3.9: {domain}/{category} info min_records 一致")
-
-        # P1-3.10: 不得將真正尚未實作的領域誤判為 complete
-        # 所有 info 類別在 JSON 中狀態為 pending，不應被標記為 complete
-        for domain, category in sorted(info_json_keys):
-            json_info_def = None
-            for jd, jc, jfname, jfdef, jftype in json_entries:
-                if jd == domain and jc == category and jftype == "info":
-                    json_info_def = jfdef
-                    break
-            if json_info_def is not None:
-                json_status = json_info_def.get("status", "unknown")
-                check(json_status != "complete", f"P1-3.10: {domain}/{category} info JSON 狀態不應為 complete (實際: {json_status})")
-
-        # P1-4: 雙向差異偵測與 Schema 不一致負向測試
-        # ============================================================
-        print("\n--- 測試 P1-4: 雙向差異偵測與 Schema 不一致負向測試 ---")
-
-        # P1-4.1: 雙向差異偵測測試
-        print("\n--- 測試 P1-4.1: 雙向差異偵測 ---")
-
-        # 建立可控的測試資料：Python-only 與 JSON-only 項目
-        python_only_items = {
-            ("test-domain", "test-python-only"): {
-                "source": "SCHEMA_REGISTRY",
-                "schema": {
-                    "type": "object",
-                    "required": ["meta", "items"],
-                    "meta_required": ["data_domain", "data_category"],
-                    "data_type": "list",
-                    "data_key": "items",
-                    "key_fields": [],
-                    "required_fields": [],
-                    "optional_fields": [],
-                    "field_types": {},
-                    "allow_empty": True,
-                    "min_records": 0,
-                },
-            },
-        }
-
-        # 將 Python-only 項目加入 python_schemas，以便測試檢查器能辨識
-        for (domain, category), py_info in python_only_items.items():
-            python_schemas[(domain, category)] = py_info
-
-        json_only_items = {
-            ("test-domain", "test-json-only"): {
-                "file_name": "test-domain-test-json-only-YYYY-MM.json",
-                "file_def": {
-                    "type": "monthly",
-                    "description": "測試項目（JSON 專有）",
-                    "data_type": "list",
-                    "data_key": "items",
-                    "key_fields": [],
-                    "status": "pending",
-                },
-                "file_type": "monthly",
-            },
-        }
-
-        # 將 test-domain 加入 _DOMAIN_PREFIX_MAP，以便解析測試檔名
-        _DOMAIN_PREFIX_MAP["test-domain"] = "test-domain"
-
-        # P1-4.1.1: 故意加入 Python-only 項目，確認檢查器能辨識其 domain/category
-        for (domain, category), py_info in python_only_items.items():
-            py_schema = py_info["schema"]
-            # 驗證 Python 端有此項目
-            check((domain, category) in python_schemas, f"P1-4.1.1: Python-only 項目 {domain}/{category} 應在 python_schemas 中")
-            # 驗證 JSON 端沒此項目
-            json_has = any(jd == domain and jc == category for jd, jc, _, _, _ in json_entries)
-            check(not json_has, f"P1-4.1.1: Python-only 項目 {domain}/{category} 不應在 JSON entries 中")
-            # 驗證 domain/category 可正確識別
-            check(domain == "test-domain", f"P1-4.1.1: domain 應為 test-domain (實際: {domain})")
-            check(category == "test-python-only", f"P1-4.1.1: category 應為 test-python-only (實際: {category})")
-
-        # P1-4.1.2: 故意加入 JSON-only 項目，確認檢查器能辨識其 domain/category
-        for (domain, category), json_info in json_only_items.items():
-            # 驗證 domain/category 可正確解析
-            parsed_domain, parsed_category = _parse_filename_to_domain_category(json_info["file_name"], json_domains)
-            check(parsed_domain == domain, f"P1-4.1.2: domain 解析為 {domain} (實際: {parsed_domain})")
-            check(parsed_category == category, f"P1-4.1.2: category 解析為 {category} (實際: {parsed_category})")
-
-        # P1-4.1.3: 確認 deferred 項目不會被誤判為 complete
-        deferred_items = [(d, c) for d, c in python_only_items.keys()] + [(d, c) for d, c in json_only_items.keys()]
-        for domain, category in deferred_items:
-            check(domain != "", f"P1-4.1.3: deferred 項目 domain 不應為空 (實際: {domain})")
-            check(category != "", f"P1-4.1.3: deferred 項目 category 不應為空 (實際: {category})")
-
-        # P1-4.1.4: 確認沒有差異時，不會虛構 deferred 項目
-        # global-market/indices 在兩側都有定義且一致，不應被標記為 deferred
-        indices_in_python = ("global-market", "indices") in python_schemas
-        indices_in_json = any(jd == "global-market" and jc == "indices" for jd, jc, _, _, _ in json_entries)
-        check(indices_in_python, "P1-4.1.4: global-market/indices 應在 Python 中")
-        check(indices_in_json, "P1-4.1.4: global-market/indices 應在 JSON 中")
-        # 驗證不被列為 deferred（因為兩側都有定義）
-        indices_deferred = any(
-            d == "global-market" and c == "indices"
-            for d, c in [(d, c) for d, c in python_only_items.keys()] + [(d, c) for d, c in json_only_items.keys()]
-        )
-        check(not indices_deferred, "P1-4.1.4: global-market/indices 不應被標記為 deferred")
-
-        # P1-4.2: Schema 不一致負向測試（P1-5.1、P1-5.2：真正呼叫正式檢查器）
-        print("\n--- 測試 P1-4.2: Schema 不一致負向測試 ---")
-
-        # 建立隔離測試用的 Schema 複本（不修改正式 Schema）
-        test_schema_dir = os.path.join(tmpdir, "test_schema")
-        os.makedirs(test_schema_dir, exist_ok=True)
-        test_schema_path = os.path.join(test_schema_dir, "test-v2.2-domain-separation.schema.json")
-
-        # 複製正式 Schema 並修改特定欄位來測試負向案例
-        import json as _json_mod
-        with open(actual_schema_path, "r", encoding="utf-8") as fh:
-            formal_schema = _json_mod.load(fh)
-
-        # P1-5.2: 九個欄位全部包含 field_types
-        mismatch_test_cases = [
-            ("data_type", "list", "object", "data_type 不一致應失敗"),
-            ("data_key", "indices", "items", "data_key 不一致應失敗"),
-            ("key_fields", ["yf", "as_of"], ["code", "as_of"], "key_fields 不一致應失敗"),
-            ("data_required_fields", ["yf", "as_of", "close"], ["yf", "as_of"], "required_fields 不一致應失敗"),
-            ("data_optional_fields", ["name", "desc"], ["name"], "optional_fields 不一致應失敗"),
-            ("meta_required", ["data_domain", "data_category", "as_of"], ["data_domain"], "meta_required 不一致應失敗"),
-            ("field_types", {"indices": {"market": ["string"]}}, {"indices": {"market": ["number"]}}, "field_types 不一致應失敗"),
-            ("allow_empty", False, True, "allow_empty 不一致應失敗"),
-            ("min_records", 1, 0, "min_records 不一致應失敗"),
-        ]
-
-        mismatch_count = 0
-        py_schema_indices = SCHEMA_REGISTRY.get(("global-market", "indices"), {})
-
-        for field_name, json_val, py_val, desc in mismatch_test_cases:
-            # 建立測試用的 JSON Schema（修改特定欄位）
-            test_schema = _json_mod.loads(_json_mod.dumps(formal_schema))
-            gm_files = test_schema["domains"]["global-market"]["files"]
-            indices_def = gm_files.get("global-market-indices-YYYY-MM.json", {})
-            indices_def[field_name] = py_val  # 設為與 Python 不同的值
-
-            # 寫入測試 Schema 文件
-            with open(test_schema_path, "w", encoding="utf-8") as fh:
-                _json_mod.dump(test_schema, fh)
-
-            # 讀取測試 Schema
-            with open(test_schema_path, "r", encoding="utf-8") as fh:
-                test_schema_loaded = _json_mod.load(fh)
-
-            test_gm_files = test_schema_loaded["domains"]["global-market"]["files"]
-            test_indices_def = test_gm_files.get("global-market-indices-YYYY-MM.json", {})
-
-            # P1-5.1: 真正呼叫正式檢查器 _check_schema_match
-            check_result = _check_schema_match(py_schema_indices, test_indices_def)
-
-            # 驗證：檢查器應回報 mismatch 狀態
-            check(check_result["status"] == "mismatch",
-                  f"P1-5.1: {desc} - 檢查器應回報 mismatch (實際: {check_result['status']})")
-
-            # 驗證：失敗原因應對應到被修改的欄位
-            expected_field = field_name
-            # field_types 在 JSON 中以 "indices" 為 key，Python 中也是以 "indices" 為 key
-            if field_name == "field_types":
-                expected_field = "field_types"
-            check(expected_field in check_result["mismatch_fields"],
-                  f"P1-5.1: {desc} - 錯誤欄位應包含 {expected_field} (實際: {check_result['mismatch_fields']})")
-
-            # 驗證：兩側值確實不同（負向測試前提）
-            py_field_val = None
-            if field_name == "data_required_fields":
-                py_field_val = py_schema_indices.get("required_fields", [])
-            elif field_name == "data_optional_fields":
-                py_field_val = py_schema_indices.get("optional_fields", [])
-            elif field_name == "meta_required":
-                py_field_val = py_schema_indices.get("meta_required", [])
-            elif field_name == "field_types":
-                py_field_val = py_schema_indices.get("field_types", {})
-            else:
-                py_field_val = py_schema_indices.get(field_name)
-
-            json_field_val = test_indices_def.get(field_name)
-            values_differ = json_field_val != py_field_val
-            check(values_differ, f"P1-4.2: {desc} (JSON: {json_field_val}, Python: {py_field_val})")
-
-            if values_differ and check_result["status"] == "mismatch":
-                mismatch_count += 1
-
-        # 驗證所有九個欄位都能被檢查器偵測為 mismatch
-        check(mismatch_count == len(mismatch_test_cases),
-              f"P1-5.2: 所有九個欄位負向測試均應失敗 (實際通過: {mismatch_count}/{len(mismatch_test_cases)})")
-
-        # P1-4.3: deferred 與 complete 分離（P1-5.3：嚴格四種狀態分類）
-        print("\n--- 測試 P1-4.3: deferred 與 complete 分離（P1-5.3：嚴格四種狀態分類）---")
-
-        # 使用正式檢查器 _check_schema_match 進行四種狀態分類
-        complete_count = 0
-        deferred_count = 0
-        mismatch_count_schema = 0
-        invalid_count = 0
-        total_count = 0
-
-        for domain, category in sorted(python_schemas.keys()):
-            total_count += 1
-            py_info = python_schemas[(domain, category)]
-            py_schema = py_info["schema"]
-
-            # 在 JSON 中尋找對應定義
-            json_match = None
-            for jd, jc, jfname, jfdef, jftype in json_entries:
-                if jd == domain and jc == category:
-                    json_match = jfdef
-                    break
-
-            # P1-5.1: 呼叫正式檢查器
-            result = _check_schema_match(py_schema, json_match)
-
-            if result["status"] == "complete":
-                complete_count += 1
-            elif result["status"] == "deferred":
-                deferred_count += 1
-            elif result["status"] == "mismatch":
-                mismatch_count_schema += 1
-            elif result["status"] == "invalid":
-                invalid_count += 1
-
-        # P1-5.3: 四種狀態互斥驗證
-        classified_count = complete_count + deferred_count + mismatch_count_schema + invalid_count
-        check(classified_count == total_count,
-              f"P1-5.3: 四種狀態總數應等於總項目數 (實際: {classified_count} vs {total_count})")
-
-        # deferred 應大於 0（有尚未實作的項目）
-        check(deferred_count > 0, f"P1-5.3: deferred 數量應大於 0 (實際: {deferred_count})")
-
-        # 驗證四種狀態互斥：沒有項目同時被歸類為多種狀態
-        check(not (complete_count > 0 and deferred_count == total_count),
-              "P1-5.3: 當有 complete 時，全部不應為 deferred")
-        check(not (mismatch_count_schema > 0 and complete_count == total_count),
-              "P1-5.3: 當有 mismatch 時，全部不應為 complete")
-        check(not (invalid_count > 0 and complete_count == total_count),
-              "P1-5.3: 當有 invalid 時，全部不應為 complete")
-
-        # deferred 不會計入 schema_complete
-        check(deferred_count + complete_count <= total_count,
-              "P1-5.3: deferred 與 complete 總數不應超過總項目數")
-
-        # mismatch 不會計入 schema_complete
-        check(mismatch_count_schema + complete_count <= total_count,
-              "P1-5.3: mismatch 與 complete 總數不應超過總項目數")
-
-        # invalid 不會計入 schema_complete
-        check(invalid_count + complete_count <= total_count,
-              "P1-5.3: invalid 與 complete 總數不應超過總項目數")
-
-        # 輸出分類統計
-        print(f"  P1-5.3: schema_complete={complete_count}, deferred={deferred_count}, mismatch={mismatch_count_schema}, invalid={invalid_count}")
-
-        # P1-6.3: 四種狀態的真正隔離測試
-        print("\n--- 測試 P1-6.3: 四種狀態隔離測試 ---")
-
-        # 建立隔離測試用的 Python Schema 與 JSON Schema
-        py_complete_schema = {
-            "type": "object",
-            "required": ["meta", "items"],
-            "meta_required": ["data_domain", "data_category", "as_of"],
-            "data_type": "list",
-            "data_key": "items",
-            "key_fields": [],
-            "required_fields": ["yf", "as_of", "close"],
-            "optional_fields": ["name", "desc"],
-            "field_types": {"items": {"yf": "string", "close": "number"}},
-            "allow_empty": False,
-            "min_records": 1,
-        }
-
-        json_complete_def = {
-            "type": "monthly",
-            "description": "完整測試項目",
-            "data_type": "list",
-            "data_key": "items",
-            "key_fields": [],
-            "required_fields": ["meta", "items"],  # 根層 required_fields，與 Python required 對應
-            "data_required_fields": ["yf", "as_of", "close"],
-            "data_optional_fields": ["name", "desc"],
-            "meta_required": ["data_domain", "data_category", "as_of"],
-            "field_types": {"items": {"yf": "string", "close": "number"}},
-            "allow_empty": False,
-            "min_records": 1,
-            "status": "active",
-        }
-
-        # 1. complete：完整且一致
-        result_complete = _check_schema_match(py_complete_schema, json_complete_def)
-        check(result_complete["status"] == "complete",
-              f"P1-6.3.1: complete 狀態應為 complete (實際: {result_complete['status']})")
-        check(result_complete["mismatch_fields"] == [],
-              f"P1-6.3.1: complete 不應有 mismatch_fields (實際: {result_complete['mismatch_fields']})")
-
-        # 2. deferred：明確標記尚未實作（JSON 缺少 data_type）
-        json_deferred_def = {
-            "type": "monthly",
-            "description": "尚未實作項目",
-            "status": "pending",
-        }
-        result_deferred = _check_schema_match(py_complete_schema, json_deferred_def)
-        check(result_deferred["status"] == "deferred",
-              f"P1-6.3.2: deferred 狀態應為 deferred (實際: {result_deferred['status']})")
-        check(result_deferred["mismatch_fields"] == [],
-              f"P1-6.3.2: deferred 不應有 mismatch_fields (實際: {result_deferred['mismatch_fields']})")
-
-        # 3. mismatch：雙方定義完整，但特定欄位不一致
-        json_mismatch_def = {
-            "type": "monthly",
-            "description": "不一致測試項目",
-            "data_type": "object",  # 與 Python 的 "list" 不一致
-            "data_key": "items",
-            "key_fields": [],
-            "data_required_fields": ["yf", "as_of", "close"],
-            "data_optional_fields": ["name", "desc"],
-            "meta_required": ["data_domain", "data_category", "as_of"],
-            "field_types": {"items": {"yf": "string", "close": "number"}},
-            "allow_empty": False,
-            "min_records": 1,
-            "status": "active",
-        }
-        result_mismatch = _check_schema_match(py_complete_schema, json_mismatch_def)
-        check(result_mismatch["status"] == "mismatch",
-              f"P1-6.3.3: mismatch 狀態應為 mismatch (實際: {result_mismatch['status']})")
-        check("data_type" in result_mismatch["mismatch_fields"],
-              f"P1-6.3.3: mismatch_fields 應包含 data_type (實際: {result_mismatch['mismatch_fields']})")
-
-        # 4. invalid：定義存在，但必要欄位缺失或格式錯誤
-        # 4a: data_key 為空字符串（型態錯誤）
-        json_invalid_def = {
-            "type": "monthly",
-            "description": "無效測試項目",
-            "data_type": "list",
-            "data_key": "",  # 無效：空字符串
-            "key_fields": [],
-        }
-        result_invalid = _check_schema_match(py_complete_schema, json_invalid_def)
-        check(result_invalid["status"] == "invalid",
-              f"P1-6.3.4a: invalid 狀態應為 invalid (實際: {result_invalid['status']})")
-        check("data_key" in result_invalid["mismatch_fields"],
-              f"P1-6.3.4a: mismatch_fields 應包含 data_key (實際: {result_invalid['mismatch_fields']})")
-
-        # 4b: key_fields 缺失（不存在於 JSON）
-        json_invalid_def2 = {
-            "type": "monthly",
-            "description": "無效測試項目2",
-            "data_type": "list",
-            "data_key": "items",
-            # 缺少 key_fields
-        }
-        result_invalid2 = _check_schema_match(py_complete_schema, json_invalid_def2)
-        check(result_invalid2["status"] == "invalid",
-              f"P1-6.3.4b: invalid 狀態應為 invalid (實際: {result_invalid2['status']})")
-        check("key_fields" in result_invalid2["mismatch_fields"],
-              f"P1-6.3.4b: mismatch_fields 應包含 key_fields (實際: {result_invalid2['mismatch_fields']})")
-
-        # 5. invalid 不會變成 deferred
-        check(result_invalid["status"] != "deferred",
-              "P1-6.3.5: invalid 不應被誤判為 deferred")
-        check(result_invalid2["status"] != "deferred",
-              "P1-6.3.5: invalid2 不應被誤判為 deferred")
-
-        # 6. 不完整定義不會變成 complete
-        check(result_invalid["status"] != "complete",
-              "P1-6.3.6: invalid 不應被誤判為 complete")
-        check(result_deferred["status"] != "complete",
-              "P1-6.3.6: deferred 不應被誤判為 complete")
-        check(result_mismatch["status"] != "complete",
-              "P1-6.3.6: mismatch 不應被誤判為 complete")
-
-        # 7. JSON-only 項目（Python Schema 為 None/空）
-        # 當 py_schema 為空 dict 時，Python 端缺少 core 欄位（data_type/data_key/key_fields），
-        # 會直接回傳 invalid（P1-9 規則），這是正確行為。
-        result_json_only = _check_schema_match({}, json_complete_def)
-        check(result_json_only["status"] == "invalid",
-              f"P1-6.3.7: Python Schema 為空 dict 應為 invalid (實際: {result_json_only['status']})")
-        check("data_type" in result_json_only["mismatch_fields"],
-              f"P1-6.3.7: 應檢測到 data_type 缺失 (實際: {result_json_only['mismatch_fields']})")
-
-        # 8. Python-only 項目（JSON 定義不存在）
-        result_python_only = _check_schema_match(py_complete_schema, None)
-        check(result_python_only["status"] == "deferred",
-              f"P1-6.3.8: Python-only 應為 deferred (實際: {result_python_only['status']})")
-
-        # 9. 四種狀態互斥：同一輸入不會同時被分類為多種狀態
-        statuses = [
-            result_complete["status"],
-            result_deferred["status"],
-            result_mismatch["status"],
-            result_invalid["status"],
-            result_invalid2["status"],
-            result_json_only["status"],
-            result_python_only["status"],
-        ]
-        # 每個輸入只有一個 status，驗證不會重疊
-        check(len(set([result_complete["status"], result_deferred["status"],
-                        result_mismatch["status"], result_invalid["status"]])) == 4,
-              "P1-6.3.9: 四種主要狀態應互斥")
-
-        # P1-7.1: 根層 required_fields 負向測試
-        print("\n--- 測試 P1-7.1: 根層 required_fields 負向測試 ---")
-
-        # P1-7.1.1: JSON required_fields 與 Python required 不一致 → mismatch
-        json_required_mismatch_def = {
-            "type": "monthly",
-            "description": "根層 required_fields 不一致測試",
-            "data_type": "list",
-            "data_key": "items",
-            "key_fields": [],
-            "required_fields": ["wrong_field"],  # 與 Python required 不一致
-            "data_required_fields": ["yf", "as_of", "close"],
-            "data_optional_fields": ["name", "desc"],
-            "meta_required": ["data_domain", "data_category", "as_of"],
-            "field_types": {"items": {"yf": "string", "close": "number"}},
-            "allow_empty": False,
-            "min_records": 1,
-            "status": "active",
-        }
-        result_required_mismatch = _check_schema_match(py_complete_schema, json_required_mismatch_def)
-        check(result_required_mismatch["status"] == "mismatch",
-              f"P1-7.1.1: JSON required_fields 與 Python required 不一致應為 mismatch (實際: {result_required_mismatch['status']})")
-        check("required_fields" in result_required_mismatch["mismatch_fields"],
-              f"P1-7.1.1: mismatch_fields 應包含 required_fields (實際: {result_required_mismatch['mismatch_fields']})")
-
-        # P1-7.1.2: JSON required_fields 與 Python required 一致 → complete（當其他欄位也一致時）
-        json_required_consistent_def = {
-            "type": "monthly",
-            "description": "根層 required_fields 一致測試",
-            "data_type": "list",
-            "data_key": "items",
-            "key_fields": [],
-            "required_fields": ["meta", "items"],  # 與 Python required 一致（P1-7.1）
-            "data_required_fields": ["yf", "as_of", "close"],
-            "data_optional_fields": ["name", "desc"],
-            "meta_required": ["data_domain", "data_category", "as_of"],
-            "field_types": {"items": {"yf": "string", "close": "number"}},
-            "allow_empty": False,
-            "min_records": 1,
-            "status": "active",
-        }
-        # 更新 py_complete_schema 以包含 required
-        py_complete_with_required = dict(py_complete_schema)
-        py_complete_with_required["required"] = ["meta", "items"]
-        result_required_consistent = _check_schema_match(py_complete_with_required, json_required_consistent_def)
-        check(result_required_consistent["status"] == "complete",
-              f"P1-7.1.2: JSON required 與 Python required 一致應為 complete (實際: {result_required_consistent['status']})")
-
-        # P1-7.3: active 缺少 data_type 測試
-        print("\n--- 測試 P1-7.3: active 缺少 data_type 測試 ---")
-
-        # P1-7.3.1: status=active 但缺少 data_type → invalid
-        json_active_no_dtype_def = {
-            "type": "monthly",
-            "description": "active 但缺少 data_type",
-            "data_key": "items",
-            "key_fields": [],
-            "status": "active",
-            # 缺少 data_type
-        }
-        result_active_no_dtype = _check_schema_match(py_complete_schema, json_active_no_dtype_def)
-        check(result_active_no_dtype["status"] == "invalid",
-              f"P1-7.3.1: status=active 但缺少 data_type 應為 invalid (實際: {result_active_no_dtype['status']})")
-        check("data_type" in result_active_no_dtype["mismatch_fields"],
-              f"P1-7.3.1: mismatch_fields 應包含 data_type (實際: {result_active_no_dtype['mismatch_fields']})")
-
-        # P1-7.3.2: status=pending 且缺少 data_type → deferred（明確標記）
-        json_pending_no_dtype_def = {
-            "type": "monthly",
-            "description": "pending 且缺少 data_type",
-            "status": "pending",
-            # 缺少 data_type，但 status=pending 應優先判定為 deferred
-        }
-        result_pending_no_dtype = _check_schema_match(py_complete_schema, json_pending_no_dtype_def)
-        check(result_pending_no_dtype["status"] == "deferred",
-              f"P1-7.3.2: status=pending 應為 deferred (實際: {result_pending_no_dtype['status']})")
-
-        # P1-7.3.3: status=deferred → deferred
-        json_deferred_def2 = {
-            "type": "monthly",
-            "description": "明確 deferred",
-            "status": "deferred",
-        }
-        result_deferred2 = _check_schema_match(py_complete_schema, json_deferred_def2)
-        check(result_deferred2["status"] == "deferred",
-              f"P1-7.3.3: status=deferred 應為 deferred (實際: {result_deferred2['status']})")
-
-        # P1-7.4: Python Schema 格式錯誤測試
-        print("\n--- 測試 P1-7.4: Python Schema 格式錯誤測試 ---")
-
-        # P1-7.4.1: Python Schema min_records=True → invalid（bool 是 int 子類別，不可接受）
-        py_minrecords_bool = dict(py_complete_schema)
-        py_minrecords_bool["min_records"] = True  # bool，不應接受
-        result_minrecords_bool = _check_schema_match(py_minrecords_bool, json_complete_def)
-        check(result_minrecords_bool["status"] == "invalid",
-              f"P1-7.4.1: Python min_records=True 應為 invalid (實際: {result_minrecords_bool['status']})")
-        check("min_records" in result_minrecords_bool["mismatch_fields"],
-              f"P1-7.4.1: mismatch_fields 應包含 min_records (實際: {result_minrecords_bool['mismatch_fields']})")
-
-        # P1-7.4.2: Python Schema data_type 不是字符串 → invalid
-        py_dtype_not_str = dict(py_complete_schema)
-        py_dtype_not_str["data_type"] = 123  # 不是字符串
-        result_dtype_not_str = _check_schema_match(py_dtype_not_str, json_complete_def)
-        check(result_dtype_not_str["status"] == "invalid",
-              f"P1-7.4.2: Python data_type 不是字符串應為 invalid (實際: {result_dtype_not_str['status']})")
-        check("data_type" in result_dtype_not_str["mismatch_fields"],
-              f"P1-7.4.2: mismatch_fields 應包含 data_type (實際: {result_dtype_not_str['mismatch_fields']})")
-
-        # P1-7.4.3: Python Schema required 不是列表 → invalid
-        py_required_not_list = dict(py_complete_schema)
-        py_required_not_list["required"] = "not_a_list"
-        result_required_not_list = _check_schema_match(py_required_not_list, json_complete_def)
-        check(result_required_not_list["status"] == "invalid",
-              f"P1-7.4.3: Python required 不是列表應為 invalid (實際: {result_required_not_list['status']})")
-        check("required" in result_required_not_list["mismatch_fields"],
-              f"P1-7.4.3: mismatch_fields 應包含 required (實際: {result_required_not_list['mismatch_fields']})")
-
-        # P1-7.4.4: Python Schema allow_errors 不是 bool → invalid
-        py_allow_empty_not_bool = dict(py_complete_schema)
-        py_allow_empty_not_bool["allow_empty"] = "yes"
-        result_ae_not_bool = _check_schema_match(py_allow_empty_not_bool, json_complete_def)
-        check(result_ae_not_bool["status"] == "invalid",
-              f"P1-7.4.4: Python allow_empty 不是 bool 應為 invalid (實際: {result_ae_not_bool['status']})")
-        check("allow_empty" in result_ae_not_bool["mismatch_fields"],
-              f"P1-7.4.4: mismatch_fields 應包含 allow_empty (實際: {result_ae_not_bool['mismatch_fields']})")
-
-        # P1-9: Python 端核心欄位缺失明確回傳 invalid
-        print("\n--- 測試 P1-9: Python 端核心欄位缺失明確回傳 invalid ---")
-
-        # P1-9.1: JSON 缺 data_type → invalid
-        json_no_dtype = dict(json_complete_def)
-        del json_no_dtype["data_type"]
-        result_json_no_dtype = _check_schema_match(py_complete_schema, json_no_dtype)
-        check(result_json_no_dtype["status"] == "invalid",
-              f"P1-9.1: JSON 缺 data_type 應為 invalid (實際: {result_json_no_dtype['status']})")
-        check("data_type" in result_json_no_dtype["mismatch_fields"],
-              f"P1-9.1: mismatch_fields 應包含 data_type (實際: {result_json_no_dtype['mismatch_fields']})")
-
-        # P1-9.2: Python 缺 data_type → invalid
-        py_no_dtype = dict(py_complete_schema)
-        del py_no_dtype["data_type"]
-        result_py_no_dtype = _check_schema_match(py_no_dtype, json_complete_def)
-        check(result_py_no_dtype["status"] == "invalid",
-              f"P1-9.2: Python 缺 data_type 應為 invalid (實際: {result_py_no_dtype['status']})")
-        check("data_type" in result_py_no_dtype["mismatch_fields"],
-              f"P1-9.2: mismatch_fields 應包含 data_type (實際: {result_py_no_dtype['mismatch_fields']})")
-
-        # P1-9.3: JSON 缺 data_key → invalid
-        json_no_dkey = dict(json_complete_def)
-        del json_no_dkey["data_key"]
-        result_json_no_dkey = _check_schema_match(py_complete_schema, json_no_dkey)
-        check(result_json_no_dkey["status"] == "invalid",
-              f"P1-9.3: JSON 缺 data_key 應為 invalid (實際: {result_json_no_dkey['status']})")
-        check("data_key" in result_json_no_dkey["mismatch_fields"],
-              f"P1-9.3: mismatch_fields 應包含 data_key (實際: {result_json_no_dkey['mismatch_fields']})")
-
-        # P1-9.4: Python 缺 data_key → invalid
-        py_no_dkey = dict(py_complete_schema)
-        del py_no_dkey["data_key"]
-        result_py_no_dkey = _check_schema_match(py_no_dkey, json_complete_def)
-        check(result_py_no_dkey["status"] == "invalid",
-              f"P1-9.4: Python 缺 data_key 應為 invalid (實際: {result_py_no_dkey['status']})")
-        check("data_key" in result_py_no_dkey["mismatch_fields"],
-              f"P1-9.4: mismatch_fields 應包含 data_key (實際: {result_py_no_dkey['mismatch_fields']})")
-
-        # P1-9.5: JSON 缺 key_fields → invalid
-        json_no_kf = dict(json_complete_def)
-        del json_no_kf["key_fields"]
-        result_json_no_kf = _check_schema_match(py_complete_schema, json_no_kf)
-        check(result_json_no_kf["status"] == "invalid",
-              f"P1-9.5: JSON 缺 key_fields 應為 invalid (實際: {result_json_no_kf['status']})")
-        check("key_fields" in result_json_no_kf["mismatch_fields"],
-              f"P1-9.5: mismatch_fields 應包含 key_fields (實際: {result_json_no_kf['mismatch_fields']})")
-
-        # P1-9.6: Python 缺 key_fields → invalid
-        py_no_kf = dict(py_complete_schema)
-        del py_no_kf["key_fields"]
-        result_py_no_kf = _check_schema_match(py_no_kf, json_complete_def)
-        check(result_py_no_kf["status"] == "invalid",
-              f"P1-9.6: Python 缺 key_fields 應為 invalid (實際: {result_py_no_kf['status']})")
-        check("key_fields" in result_py_no_kf["mismatch_fields"],
-              f"P1-9.6: mismatch_fields 應包含 key_fields (實際: {result_py_no_kf['mismatch_fields']})")
-
-        # P1-9.7: 確保可選欄位仍然保留預設值規則（不會因核心欄位檢查而誤判）
-        # 確保兩側的根層 required 欄位一致（都預設為 []）
-        py_no_optional = dict(py_complete_schema)
-        py_no_optional.pop("optional_fields", None)
-        py_no_optional.pop("field_types", None)
-        py_no_optional.pop("allow_empty", None)
-        py_no_optional.pop("min_records", None)
-        py_no_optional.pop("required", None)  # 根層 required 也刪除，兩側都預設 []
-        json_no_optional = dict(json_complete_def)
-        json_no_optional.pop("data_optional_fields", None)
-        json_no_optional.pop("field_types", None)
-        json_no_optional.pop("allow_empty", None)
-        json_no_optional.pop("min_records", None)
-        json_no_optional.pop("required_fields", None)  # 根層 required_fields 也刪除，兩側都預設 []
-        result_py_no_optional = _check_schema_match(py_no_optional, json_no_optional)
-        check(result_py_no_optional["status"] == "complete",
-              f"P1-9.7: 兩側缺可選欄位應使用預設值回傳 complete (實際: {result_py_no_optional['status']})")
-
-        # P1-9.8: 確保 deferred 行為不受影響（status=pending 的 JSON 缺 core 欄位仍應為 deferred）
-        json_pending_no_core = {
-            "type": "monthly",
-            "description": "pending 且缺少 core 欄位",
-            "status": "pending",
-            # 故意不包含 data_type, data_key, key_fields
-        }
-        result_pending_no_core = _check_schema_match(py_complete_schema, json_pending_no_core)
-        check(result_pending_no_core["status"] == "deferred",
-              f"P1-9.8: status=pending 缺 core 欄位仍應為 deferred (實際: {result_pending_no_core['status']})")
-
-        # P1-9.9: 確保 Python-only（json_def=None）仍為 deferred，不受 core 欄位檢查影響
-        result_python_only = _check_schema_match(py_complete_schema, None)
-        check(result_python_only["status"] == "deferred",
-              f"P1-9.9: Python-only 應為 deferred (實際: {result_python_only['status']})")
-
-        # P1-10: 核心字串欄位不得為空字串或純空白（Python / JSON 對稱）
-        print("\n--- 測試 P1-10: 核心字串欄位拒絕空白值 ---")
-        for invalid_value in ("", "   ", "\t\n"):
-            py_blank_dtype = dict(py_complete_schema)
-            py_blank_dtype["data_type"] = invalid_value
-            result_py_blank_dtype = _check_schema_match(py_blank_dtype, json_complete_def)
-            check(result_py_blank_dtype["status"] == "invalid" and
-                  "data_type" in result_py_blank_dtype["mismatch_fields"],
-                  f"P1-10: Python data_type={invalid_value!r} 應為 invalid")
-
-            json_blank_dtype = dict(json_complete_def)
-            json_blank_dtype["data_type"] = invalid_value
-            result_json_blank_dtype = _check_schema_match(py_complete_schema, json_blank_dtype)
-            check(result_json_blank_dtype["status"] == "invalid" and
-                  "data_type" in result_json_blank_dtype["mismatch_fields"],
-                  f"P1-10: JSON data_type={invalid_value!r} 應為 invalid")
-
-            py_blank_dkey = dict(py_complete_schema)
-            py_blank_dkey["data_key"] = invalid_value
-            result_py_blank_dkey = _check_schema_match(py_blank_dkey, json_complete_def)
-            check(result_py_blank_dkey["status"] == "invalid" and
-                  "data_key" in result_py_blank_dkey["mismatch_fields"],
-                  f"P1-10: Python data_key={invalid_value!r} 應為 invalid")
-
-            json_blank_dkey = dict(json_complete_def)
-            json_blank_dkey["data_key"] = invalid_value
-            result_json_blank_dkey = _check_schema_match(py_complete_schema, json_blank_dkey)
-            check(result_json_blank_dkey["status"] == "invalid" and
-                  "data_key" in result_json_blank_dkey["mismatch_fields"],
-                  f"P1-10: JSON data_key={invalid_value!r} 應為 invalid")
-
-        # ---- 測試 P1: international-stocks-info 和 international-etfs-info 架構檢查 ----
-        print("\n--- 測試 P1: international 架構文件檢查 ---")
-        im_files = json_schema.get("domains", {}).get("international-market", {}).get("files", {})
-        stocks_info_def = im_files.get("international-stocks-info.json", {})
-        etfs_info_def = im_files.get("international-etfs-info.json", {})
-
-        # 確認這兩個 info 文件存在於架構中
-        check("international-stocks-info.json" in im_files, "P1: international-stocks-info.json 存在於架構中")
-        check("international-etfs-info.json" in im_files, "P1: international-etfs-info.json 存在於架構中")
-
-        # 確認它們被標記為 info 類型（不按月份）
-        check(stocks_info_def.get("type") == "info", f"P1: international-stocks-info.json 類型為 info (實際: {stocks_info_def.get('type')})")
-        check(etfs_info_def.get("type") == "info", f"P1: international-etfs-info.json 類型為 info (實際: {etfs_info_def.get('type')})")
-
-        # 確認它們沒有 key_fields（固定資料，不按月份）
-        check(stocks_info_def.get("key_fields") == [], f"P1: international-stocks-info.json key_fields 為空 (實際: {stocks_info_def.get('key_fields')})")
-        check(etfs_info_def.get("key_fields") == [], f"P1: international-etfs-info.json key_fields 為空 (實際: {etfs_info_def.get('key_fields')})")
 
         print("\n" + "=" * 60)
         print(f"自我驗證完成: {_counter['passed']} 通過, {_counter['failed']} 失敗")

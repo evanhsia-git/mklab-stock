@@ -217,8 +217,8 @@ def _load_latest_indices() -> dict:
         other_etfs = [e for e in (old.get("etfs") or []) if _canonical_key(e) not in intl_etf_codes]
 
         # P4: TW ETF / US ETF 從新月份檔讀取（獨立驗證，互不影響）
-        tw_etf_data = load_json(f"tw-etf/tw-etf-market-{month}.json")
-        us_etf_data = load_json(f"us-etf/us-etf-market-{month}.json")
+        tw_etf_data = market_months.try_expand_rows(load_json(f"tw-etf/tw-etf-market-{month}.json"))
+        us_etf_data = market_months.try_expand_rows(load_json(f"us-etf/us-etf-market-{month}.json"))
 
         tw_etfs = []
         us_etfs = []

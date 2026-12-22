@@ -44,6 +44,7 @@ for _p in (os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "skills", "q
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import v2_2_shared_writer  # noqa: E402  # 月份檔 Schema 的唯一驗證實作
 import market_months  # noqa: E402  # P1／P2 月檔的讀取規則（與讀取端共用）
 
 try:
@@ -853,6 +854,15 @@ def _load_json_file(rel_path: str) -> dict | None:
         return None
 
 
+def _load_compact_month(rel_path: str, domain: str):
+    """讀取精簡格式的行情月份檔；以 Shared Writer 的 Schema 驗證後展開，回傳 (逐列物件文件, 錯誤或 None)。"""
+    raw = _load_json_file(rel_path)
+    valid, error = v2_2_shared_writer._validate_schema(domain, "market", raw)
+    if not valid:
+        return None, f"{domain} 行情月份檔不符 v2.2 Schema：{error}"
+    return market_months.expand_rows(raw), None
+
+
 def _canonical_key(item: dict) -> str | None:
     """標的識別鍵：統一使用 code || yf，避免不同檔案採不同順序導致錯誤去重。"""
     if not isinstance(item, dict):
@@ -1153,8 +1163,10 @@ def _sec_tw_etf_us_stock_monthly_files():
         if not os.path.isfile(us_stock_path):
             c.warn(f"US Stock 月份檔缺失：{us_stock_path}（US Stock 仍依賴舊 us-stocks.json，遷移初期預期）")
         else:
-            us_stock_doc = _load_json_file(us_stock_path) or {}
-            if not isinstance(us_stock_doc, dict):
+            us_stock_doc, us_schema_error = _load_compact_month(us_stock_path, "us-stock")
+            if us_schema_error:
+                c.error(us_schema_error, "以 fetch_us_stock_market.py 重新寫入", us_stock_path)
+            elif not isinstance(us_stock_doc, dict):
                 c.error(f"US Stock 月份檔根節點非 dict：{us_stock_path}")
             elif not isinstance(us_stock_doc.get("meta"), dict):
                 c.error(f"US Stock 月份檔 meta 非 dict：{us_stock_path}")
@@ -1410,8 +1422,8 @@ def _sec_us_etf_files():
 
         market_path = os.path.join(base, f"us-etf-market-{month}.json")
         if os.path.isfile(market_path):
-            doc = _load_json_file(market_path)
-            found = _us_etf_month_errors(doc, "market", month)
+            doc, schema_error = _load_compact_month(market_path, "us-etf")
+            found = [schema_error] if schema_error else _us_etf_month_errors(doc, "market", month)
             errors += found
             if not found:
                 rows = doc["market_data"]

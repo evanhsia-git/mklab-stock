@@ -95,7 +95,7 @@
 
 | 元件 | 路徑 | 說明 |
 |------|------|------|
-| 共用 Writer | `skills/data/v2_2_shared_writer.py` | SCHEMA_REGISTRY 內嵌，支援六大領域 |
+| 共用 Writer | `skills/data/v2_2_shared_writer.py` | 規則讀自 v2.2 Schema 檔，支援六大領域 |
 | QA Gate | `skills/qa-gate/qa_gate.py` | --gate 模式，fail-closed |
 | Schema 定義 | `data/schema/v2.2-domain-separation.schema.json` | 六大領域月份檔 Schema |
 | TW ETF B Schema | `data/schema/tw-etf-b.schema.json` | TW ETF 靜態+動態 Schema |
@@ -165,8 +165,6 @@
 | 財務資料 | `data/official-fundamentals.json` | 現有 (1.1MB) | |
 | 資料缺口 | `data/gaps.json` | 現有 (609KB) | |
 | 覆蓋率 | `data/coverage.json` | 現有 (15KB) | |
-| Schema | `data/schema/fundamental.schema.json` | 現有 | |
-| Schema | `data/schema/valuation.schema.json` | 現有 | |
 | Schema | `data/schema/v2.2-domain-separation.schema.json` (tw-stock 區塊) | pending | 需要從 pending 切換為 active |
 
 ### 2.3 共用模組清單
@@ -220,8 +218,6 @@
 |--------|------|------|-------|
 | v2.2 域分離 Schema | `data/schema/v2.2-domain-separation.schema.json` | tw-etf/tw-stock 皆 pending，僅在實際驗證通過後切換為 active | P5/P6 需要以實際驗證能力為依據切換 |
 | TW ETF B Schema | `data/schema/tw-etf-b.schema.json` | active (已有驗證能力) | P5 相關 |
-| 基本面 Schema | `data/schema/fundamental.schema.json` | active (已有驗證能力) | P6 相關 |
-| 估值 Schema | `data/schema/valuation.schema.json` | active (已有驗證能力) | P6 相關 |
 
 ### 2.8 可能衝突及遷移風險清單
 
