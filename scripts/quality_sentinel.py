@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""品質哨兵 v1.0（2026-11-25）——P0 新鮮度監控＋P1 自癒分級＋P2 依賴健康度。
+"""品質哨兵 v1.0（2026-11-25）——P0 新鮮度監控＋P2 依賴健康度。
 
 背景：2026-11-21~25 資料停更 6 天才被發現（QA 擋下後當天無重跑機會、
 GitHub cron 延遲 10.8h）。本哨兵與 CI 路徑完全獨立（本機 cron），
@@ -11,16 +11,14 @@ GitHub cron 延遲 10.8h）。本哨兵與 CI 路徑完全獨立（本機 cron�
 # ⚠️ cronjob 從 ~/.hermes/scripts/quality_sentinel.py 執行「真實複本」（symlink 會被
 #    traversal 防護拒絕）——本檔（repo）是主檔，任何改動後必須同步該副本。
 
-安全邊界：
-- 自癒只跑既有且冪等的每日管線＋完整 QA 閘門；QA exit 0 才允許推送
-- 動到資料語意的修復（ROE 殘留等）一律不自動做——QA 擋下時僅分類告警
+安全邊界（2026-12-22 使用者決定）：
+- 本哨兵是 VPS 上的選用輔助，只讀取並告警；不重抓資料、不 commit、不 push
+- 資料補跑一律由 GitHub Actions 負責，避免兩邊同時修改 main
 """
 import datetime as dt
 import gzip
 import io
 import json
-import os
-import subprocess
 import sys
 import urllib.request
 
@@ -32,48 +30,6 @@ SENTINEL_ALERT_WORKDAYS = 3
 
 REPO = "/root/mklab-stock"
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
-
-# P1：MKLAB 子程序 Python 解析（GitHub-first，不硬編碼 VPS 路徑）
-# 優先順序：
-#   1. MKLAB_PYTHON 環境變數（VPS 可設為 /root/venvs/quant/bin/python3）
-#   2. sys.executable（目前執行環境的 Python，GitHub Actions Runner 適用）
-# 不將 VPS 絕對路徑寫為所有環境共用的唯一執行路徑。
-MKLAB_PY = os.environ.get("MKLAB_PYTHON") or sys.executable
-PY = MKLAB_PY  # 哨兵使用 MKLAB_PY（環境變數可覆蓋，否則回退 sys.executable）
-
-
-def _resolve_mklab_python() -> str:
-    """回傳 MKLAB 子程序應使用的 Python 可執行檔路徑。
-
-    優先使用 MKLAB_PYTHON 環境變數，否則回退到目前執行環境的
-    sys.executable。不檢查、不依賴 VPS 特定路徑。
-    """
-    return MKLAB_PY
-
-
-def _ensure_mklab_python() -> None:
-    """環境健康檢查：確認目前選定的 MKLAB Python 可執行並載入必要套件。
-
-    僅在 MKLAB_PYTHON 環境變數被明確設定時才進行套件檢查；
-    否則回退到 sys.executable，依賴執行環境（CI Runner）已預先安裝依賴。
-    缺少套件時明確報錯，不得自動 pip install。
-    """
-    import subprocess
-    py = _resolve_mklab_python()
-    # 只有當使用者透過 MKLAB_PYTHON 明確指定 Python 時，才進行套件健康檢查。
-    # 未設定環境變數時，使用 sys.executable，信任執行環境已妥善準備。
-    if "MKLAB_PYTHON" not in os.environ:
-        return
-    probe = subprocess.run(
-        [py, "-c", "import pandas, requests, yfinance; print('mklab python OK')"],
-        capture_output=True, text=True, timeout=15,
-    )
-    if probe.returncode != 0:
-        raise RuntimeError(
-            f"MKLAB Python 缺少必要套件：{py}\n"
-            f"stderr: {probe.stderr.strip()}\n"
-            f"請手動安裝依賴，不得自動 pip install。"
-        )
 
 
 def online_asof():
@@ -92,39 +48,6 @@ def workday_gap(asof_str, today=None):
     a = dt.date.fromisoformat(asof_str)
     return sum(1 for i in range(1, (today - a).days + 1)
                if (a + dt.timedelta(days=i)).weekday() < 5)
-
-
-def selfheal():
-    """P1：重現每日管線（行情主體，不含 15 天制的持股班）→完整 QA 閘門→過了才推。"""
-    steps = [
-        ["skills/data/fetch_data.py", "daily"],
-        ["skills/data/sanitize_snapshot.py"],
-        ["skills/data/repair_history.py"],
-        ["skills/data/detect_corporate_actions.py"],
-        ["skills/data/compute_indicators.py"],
-        ["skills/data/integrate_official_company.py"],
-        ["skills/data/build_kline.py"],
-        ["skills/data/compute_industry.py"],
-        ["skills/data/build_digest.py"],
-    ]
-    for cmd, *args in steps:
-        r = subprocess.run([PY, cmd, *args], cwd=REPO, capture_output=True, text=True, timeout=600)
-        if r.returncode != 0:
-            return (f"🛑 自癒中止：{cmd} 失敗（exit {r.returncode}）——需人工檢查\n"
-                    f"最後輸出：{(r.stdout or r.stderr).strip().splitlines()[-1][:160]}")
-    gate = subprocess.run([MKLAB_PY, "skills/qa-gate/qa_gate.py", "--gate"], cwd=REPO,
-                          capture_output=True, text=True, timeout=900)
-    if gate.returncode != 0:
-        errs = [l for l in (gate.stdout or "").splitlines()
-                if "ERROR" in l or "FAIL" in l][:6]
-        return ("🔴 自癒被 QA 閘門擋下——資料語意問題不自動修，需授權：\n"
-                + "\n".join(errs))
-    push = subprocess.run(
-        ["bash", "scripts/ci_commit_push.sh", f"data: 哨兵自癒 {dt.date.today()}", "data/", "rss.xml"],
-        cwd=REPO, capture_output=True, text=True, timeout=600)
-    if push.returncode != 0:
-        return f"🛑 自癒推送失敗（QA 已過）: {(push.stderr or push.stdout).strip().splitlines()[-1][:200]}"
-    return None  # 靜默＝自癒成功
 
 
 def health_summary():
@@ -154,8 +77,6 @@ def health_summary():
 
 def main():
     lines = []
-    # P1：執行前先確認 MKLAB Python 環境健康，缺少套件時明確報錯，不自動 pip install
-    _ensure_mklab_python()
     try:
         asof = online_asof()
     except Exception as exc:
@@ -170,23 +91,7 @@ def main():
                 print(f"ℹ️ 每週健康度快照: as_of={asof} {hs}")
         return 0  # 靜默
     lines.append(f"🔴 資料新鮮度告警：線上 as_of={asof}，已 {gap} 個工作日未推進（今日 {dt.date.today()}）")
-    # 根因分類：先看本機有沒有未推送的更新（有的話是推送問題，沒有是管線問題）
-    git = subprocess.run(["git", "-C", REPO, "status", "--porcelain"], capture_output=True, text=True)
-    dirty = len([l for l in git.stdout.splitlines() if l and not l.startswith("??")])
-    if dirty > 5:
-        lines.append(f"偵測到本機有 {dirty} 個已修改資料檔未推送——管線有產出但推送被擋，嘗試自癒（重跑 QA＋推送）…")
-        heal = selfheal()
-        if heal:
-            lines.append(heal)
-        else:
-            return 0  # 自癒成功且已推送：靜默
-    else:
-        lines.append("本機無未推送變更——管線可能未跑或 GitHub cron 延遲，觸發自癴重跑每日管線…")
-        heal = selfheal()
-        if heal:
-            lines.append(heal)
-        else:
-            return 0
+    lines.append("GitHub 會由排程自動補跑；哨兵只告警，不修改資料。請查看 GitHub Actions 的 daily-update 與 watchdog。")
     hs = health_summary()
     if hs:
         lines.append(f"資料源健康度: {hs}")
