@@ -55,6 +55,11 @@ MANIFEST_ROOT = "data"  # check-manifest 的 root 語意（正式=data；測試 
 COVERAGE_MIN = 0.95       # 低於此 → partial（部分失敗，exit 2）
 COVERAGE_CRITICAL = 0.50  # 低於此 → failed（完全失敗，exit 3；不得以殘缺來源更新）
 
+# ── 稽核檔成長控制 ──
+AUDIT_FILE_MAX_BYTES = 20 * 1024 * 1024  # US 月份檔達此大小即換下一檔（GitHub 單檔上限 100 MB）
+ADJ_NOISE_REL = 1e-6   # adj_close 相對差低於此＝float32 捨入雜訊，不記錄
+ADJ_RATIO_TOL = 1e-5   # 調整比例差在此以內視為同一次調整
+
 
 def atomic_write(path, doc):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -112,8 +117,71 @@ def expected_syms(market):
 
 
 def corr_log_path(market):
-    """D3：歷史修正持久化稽核（JSONL append-only；沿用 date_utils.ProvenanceLog 檔案管理）。"""
+    """輪替前的單一稽核檔（TW 仍寫入此檔；US 僅供讀取，新紀錄改寫入月份檔）。"""
     return os.path.join(BASE, "data", "tmp", "prices_audit", f"corrections_{market}.jsonl")
+
+
+def corr_log_files(market):
+    """該市場全部稽核檔（輪替前的單一檔＋月份檔）。"""
+    stem = corr_log_path(market)[:-len(".jsonl")]
+    return sorted(glob.glob(stem + ".jsonl") + glob.glob(stem + "-*.jsonl"))
+
+
+def corr_write_path(market, now):
+    """D3：本次稽核紀錄的寫入檔（append-only）。
+    US 依月份輪替為 corrections_us-YYYY-MM.jsonl；達 AUDIT_FILE_MAX_BYTES 後續寫 -2、-3…，
+    單檔不會逼近 GitHub 100 MB 上限。TW 量小，沿用單一檔。"""
+    if market != "us":
+        return corr_log_path(market)
+    stem = corr_log_path(market)[:-len(".jsonl")] + f"-{now[:7]}"
+    path, part = stem + ".jsonl", 1
+    while os.path.exists(path) and os.path.getsize(path) >= AUDIT_FILE_MAX_BYTES:
+        part += 1
+        path = f"{stem}-{part}.jsonl"
+    return path
+
+
+def summarize_adj_drift(diffs):
+    """逐列 adj_close 差異 → 區段摘要，回傳 (segments, 雜訊列數)。
+
+    除息後 yfinance 會以同一比例重算該標的除息日前的整段歷史，逐列記錄等於把同一件事
+    寫數百次。這裡把同一標的依日期排序後比例相同的連續差異併為一段；逐列的既有值仍在
+    prices 年度檔，來源值＝既有值×ratio，可還原。相對差低於 ADJ_NOISE_REL 者為 float32
+    捨入雜訊，不記錄。任一方為 null 或既有值為 0 時 ratio=None，自成一段。"""
+    by_sym, noise = {}, 0
+    for d in diffs:
+        old, new = d["existing_value"], d["source_value"]
+        ratio = new / old if old and new is not None else None
+        if ratio is not None and abs(ratio - 1) < ADJ_NOISE_REL:
+            noise += 1
+            continue
+        by_sym.setdefault(d["sym"], []).append((d["date"], ratio, d))
+    segments = []
+    for sym in sorted(by_sym):
+        cur = None
+        for date, ratio, d in sorted(by_sym[sym], key=lambda x: x[0]):
+            if cur is None or not same_ratio(cur["ratio"], ratio):
+                cur = {"sym": sym, "date": date, "date_to": date, "rows": 0, "ratio": ratio,
+                       "existing_value": d["existing_value"], "source_value": d["source_value"],
+                       "source_file": d["source_file"]}
+                segments.append(cur)
+            cur["date_to"] = date
+            cur["rows"] += 1
+    return segments, noise
+
+
+def rescale_adj(adj, old_close, new_close):
+    """收盤價更正時，adj_close 依相同比例更正，維持該列既有的調整比例（adj/close）。
+    adj 等於舊收盤價（尚無除息調整）→ 等於新收盤價；任一值缺漏或舊收盤價為 0 → 不變。"""
+    if adj is None or not old_close or new_close is None:
+        return adj
+    return new_close if adj == old_close else adj * new_close / old_close
+
+
+def same_ratio(a, b):
+    if a is None or b is None:
+        return a is b
+    return abs(a - b) <= ADJ_RATIO_TOL
 
 
 def run(market, only_date=None, dry_run=False):
@@ -125,7 +193,8 @@ def run(market, only_date=None, dry_run=False):
          "corrections_logged": 0, "touched_years": set(), "new_year_files": [],
          "schema_failures": [], "manifest_updated": False, "manifest_selfheal": [],
          "new_manifest_entries": [], "check_errors": [], "integrity": {},
-         "adj_close_diffs": [], "adj_close_diffs_logged": 0, "adj_close_diffs_skipped": 0}
+         "adj_close_diffs": [], "adj_close_diffs_logged": 0, "adj_close_diffs_skipped": 0,
+         "adj_close_diffs_noise": 0}
 
     # ── 0) D4：來源數量健全性（預期池 vs 實際來源檔）──
     exp = expected_syms(market)
@@ -196,6 +265,27 @@ def run(market, only_date=None, dry_run=False):
                     or seen_paths[rel].get("size_bytes") != info["size_bytes"]):
                 selfheal[rel] = info          # D1：不一致 → 自動重算修復
 
+    # ── 2b) US 稽核檔載入（fail-closed，2026-12-04 Ivan P0-2）：任一稽核檔（含輪替前單一檔與
+    # 月份檔）損壞時，在任何年度檔/manifest 寫入之前中止整個 run——不得視為空紀錄。──
+    adj_seen = {}   # (sym, 區段結束日) -> 已記錄的 ratio 清單（去重用）
+    adj_stale = {}  # (sym, date) -> 過去只更正 close、漏改 adj_close 的紀錄（待補正）
+    if market == "us":
+        for corr_path in corr_log_files(market):
+            try:
+                for rec in ProvenanceLog(corr_path).load():
+                    if rec.get("mode") == "adj_close_drift_segment":
+                        adj_seen.setdefault((rec["sym"], rec["date_to"]), []).append(rec["ratio"])
+                    elif rec.get("mode") == "history_correction" and "close" in rec["cols"]:
+                        if rec["old"][6] == rec["new"][6]:
+                            adj_stale[(rec["sym"], rec["date"])] = (rec["old"], rec["new"])
+            except Exception as ex:
+                R["outcome"] = "failed"
+                R["ok"] = False
+                R["touched_years"] = []
+                R["check_errors"].append(
+                    f"{os.path.basename(corr_path)} 稽核檔無法解析（fail-closed，不得視為空紀錄）: {ex}")
+                return R
+
     # ── 3) 掃來源 kline，分類 ADD/UPDATE/SAME ──
     pending = {}  # year -> {sym: {date: row}}（受影響變更）
     for fp in src_files:
@@ -235,21 +325,23 @@ def run(market, only_date=None, dry_run=False):
                     for i in range(len(cols)):
                         if merged[i] is None and g[i] is not None:
                             merged[i] = g[i]
-                    # US adj_close 保護（2026-12-04 P0，Ivan 授權）：fetch_us_kline 用 yfinance
-                    # auto_adjust，每次 fetch 會歷史回溯重算 adj_close——與 prices 快照的差異屬
-                    # 正常調整漂移，非行情修正。US 路徑 adj_close 一律保留既有年度檔值（不覆寫、
-                    # 不清空、不複製 close），差異記入 ProvenanceLog（corrections_us.jsonl）供
-                    # 未來 adj_close 策略另案處理；OHLCV（前六欄）照常更新。
-                    if market == "us" and len(merged) == 7 and merged[6] != g[6]:
-                        R["adj_close_diffs"].append({
-                            "sym": sym, "date": date, "field": "adj_close",
-                            "existing_value": g[6], "source_value": new_row[6],
-                            "source_file": "data/us/kline/%s.json" % sym,
-                            "reason": "yfinance auto_adjust 歷史回溯重算漂移；本次 OHLCV-only 更新，adj_close 保留既有值",
-                            "batch": now})
-                        merged[6] = g[6]
-                    diff_cols = [cols[i] for i in range(len(cols) if market == "tw" else 6)
-                                 if g[i] != merged[i]]
+                    # US adj_close 保護（2026-12-04 P0，Ivan 授權）：yfinance 每次 fetch 會歷史回溯
+                    # 重算 adj_close，屬正常調整漂移，非行情修正。US 路徑不採用來源的 adj_close，
+                    # 差異以區段摘要記入 ProvenanceLog 供未來 adj_close 策略另案處理。
+                    # 例外（2026-12-22）：close 被更正時，adj_close 依相同比例更正，否則會停在
+                    # 盤中暫存價（實例：2026-12-16 共 640 檔）；過去漏改者依稽核紀錄補正。
+                    if market == "us":
+                        keep = rescale_adj(g[6], g[4], merged[4])
+                        stale = adj_stale.get((sym, date))
+                        if stale and g[4] == stale[1][4] and g[6] == stale[1][6]:
+                            keep = rescale_adj(g[6], stale[0][4], merged[4])
+                        if merged[6] != keep:
+                            R["adj_close_diffs"].append({
+                                "sym": sym, "date": date, "field": "adj_close",
+                                "existing_value": keep, "source_value": new_row[6],
+                                "source_file": "data/us/kline/%s.json" % sym})
+                            merged[6] = keep
+                    diff_cols = [cols[i] for i in range(len(cols)) if g[i] != merged[i]]
                     if not diff_cols:
                         R["same"] += 1
                         continue
@@ -302,26 +394,6 @@ def run(market, only_date=None, dry_run=False):
                         R["added"] += 1
             R["touched_years"].add(year)
 
-    # ── 4b) US adj_close 稽核檔預載（fail-closed，2026-12-04 Ivan P0-2）：
-    # corrections_us.jsonl 無法解析（損壞）時，必須在任何年度檔/manifest 寫入之前
-    # 中止整個 run——不得將損壞稽核檔視為空紀錄（會產生重複記錄），也不得在
-    # 稽核失敗時仍讓本次寫入成功。此處僅讀檔，零落盤，中止即零半套。──
-    adj_corr_seen = set()
-    if market == "us" and R["adj_close_diffs"] and not dry_run:
-        corr_path = corr_log_path(market)
-        if os.path.exists(corr_path):
-            try:
-                for rec in ProvenanceLog(corr_path).load():
-                    adj_corr_seen.add((rec.get("sym"), rec.get("date"),
-                                       rec.get("existing_value"), rec.get("source_value")))
-            except Exception as ex:
-                R["outcome"] = "failed"
-                R["ok"] = False
-                R["touched_years"] = []
-                R["check_errors"].append(
-                    f"corrections_us.jsonl 稽核檔無法解析（fail-closed，不得視為空紀錄）: {ex}")
-                return R   # 任何寫入前中止——不寫年度檔、不更新 manifest
-
     # ── 5) 寫入（dry-run 跳過）：Schema 驗證 → .tmp → replace ──
     touched_files = {}
     for year in sorted(R["touched_years"]):
@@ -344,8 +416,8 @@ def run(market, only_date=None, dry_run=False):
 
     # ── 6) D3：corrections 持久化稽核（JSONL append-only；沿用 ProvenanceLog）──
     if R["corrections"] and not dry_run:
-        pl = ProvenanceLog(corr_log_path(market))
         for c in R["corrections"]:
+            pl = ProvenanceLog(corr_write_path(market, now))
             pl.append_record({"recorded_at": now, "market": market, "sym": c["sym"],
                               "date": c["date"], "cols": c["cols"],
                               "old": c["old"], "new": c["new"],
@@ -356,32 +428,24 @@ def run(market, only_date=None, dry_run=False):
         R["corrections_logged"] = len(R["corrections"])
 
     # ── 6b) US adj_close 漂移稽核（Ivan 授權 2026-12-04）：adj_close 差異只記錄不覆寫 ──
-    # 格式沿用既有 corrections JSONL（recorded_at/market/sym/date/cols/old/new/source_file/mode），
-    # 另附 existing_value/source_value/reason/batch 供 adj_close 策略另案比對。
-    # 去重：同 (sym, date, existing_value, source_value) 已存在於 corrections_us.jsonl → 跳過
-    # （同一漂移狀態不得逐班重複寫入，避免稽核檔膨脹）。
-    # 稽核檔損壞已於 4b 段 fail-closed 中止（不會走到這裡）。
+    # 每個「標的＋連續日期＋相同調整比例」一筆（mode=adj_close_drift_segment）；date/existing_value/
+    # source_value 為區段首列，供 adj_close 策略另案比對。
+    # 去重鍵用 (sym, date_to, ratio)，不含起始日：kline 為滾動一年窗，起始日每天前移，
+    # 納入會使同一狀態逐班重複寫入。輪替前的逐列紀錄（mode=adj_close_drift）保留不動。
+    # 稽核檔損壞已於 2b 段 fail-closed 中止（不會走到這裡）。
     if R["adj_close_diffs"] and market == "us" and not dry_run:
-        corr_path = corr_log_path(market)
-        seen = adj_corr_seen
-        pl = ProvenanceLog(corr_path)
-        for d in R["adj_close_diffs"]:
-            key = (d["sym"], d["date"], d["existing_value"], d["source_value"])
-            if key in seen:
+        segments, R["adj_close_diffs_noise"] = summarize_adj_drift(R["adj_close_diffs"])
+        for d in segments:
+            seen = adj_seen.setdefault((d["sym"], d["date_to"]), [])
+            if any(same_ratio(x, d["ratio"]) for x in seen):
                 R["adj_close_diffs_skipped"] += 1
                 continue
-            seen.add(key)
-            pl.append_record({"recorded_at": now, "market": market,
-                              "sym": d["sym"], "date": d["date"], "field": d["field"],
-                              "cols": ["adj_close"],
-                              "existing_value": d["existing_value"],
-                              "source_value": d["source_value"],
-                              "source": d["source_file"], "source_file": d["source_file"],
-                              "reason": d["reason"], "batch": d["batch"],
-                              "mode": "adj_close_drift"},
-                             required=("recorded_at", "market", "sym", "date", "field",
-                                       "existing_value", "source_value", "source_file",
-                                       "reason", "mode"))
+            seen.append(d["ratio"])
+            pl = ProvenanceLog(corr_write_path(market, now))
+            pl.append_record({"recorded_at": now, "market": market, **d,
+                              "mode": "adj_close_drift_segment"},
+                             required=("recorded_at", "market", "sym", "date", "date_to",
+                                       "rows", "source_file", "mode"))
             R["adj_close_diffs_logged"] += 1
 
     # ── 7) Manifest 更新（D6 新 entry 插入 ＋ D1 自癒 ＋ touched 更新；整份原子寫入）──

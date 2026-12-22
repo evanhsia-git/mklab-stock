@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 import sys
+import textwrap
 import unittest
 from unittest import mock
 import re
@@ -2456,9 +2457,9 @@ class ScheduleAuditTests(unittest.TestCase):
             ("0 13 * * *", "2026-12-15T21:00:00+08:00", True),
             ("0 13 * * *", "2026-12-15T21:59:00+08:00", True),
             ("0 13 * * *", "2026-12-15T22:00:00+08:00", False),
-            ("0 15 * * 0-4", "2026-12-15T23:00:00+08:00", True),
-            ("0 15 * * 0-4", "2026-12-15T23:59:00+08:00", True),
-            ("0 15 * * 0-4", "2026-12-16T00:00:00+08:00", False),
+            ("0 15 * * 1-5", "2026-12-15T23:00:00+08:00", True),
+            ("0 15 * * 1-5", "2026-12-15T23:59:00+08:00", True),
+            ("0 15 * * 1-5", "2026-12-16T00:00:00+08:00", False),
         ]
         for index, (schedule, created_at, expected) in enumerate(cases, 10):
             item = g.audit_schedule_run(
@@ -2510,6 +2511,61 @@ class ScheduleAuditTests(unittest.TestCase):
             raise ValueError(f"workflow windows 含不支援語法：{ast.dump(node)}")
         parsed = safe_literal(ast.parse(match.group(1), mode="eval").body)
         self.assertEqual(parsed, g.SCHEDULE_AUDIT_WINDOWS)
+
+    def test_cron_weekdays_match_guard_taipei_weekdays(self):
+        """cron 的星期以 UTC 計；換算台北後必須等於 guard 允許的星期（曾漏掉週五 23:00）。"""
+        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as source:
+            crons = re.findall(r'^\s+- cron:\s*"([^"]+)"', source.read(), re.M)
+        self.assertEqual(set(crons), set(g.SCHEDULE_AUDIT_WINDOWS))
+        for cron in crons:
+            minute, hour, _dom, _month, dow = cron.split()
+            if dow == "*":
+                utc_days = set(range(7))
+            elif "-" in dow:
+                first, last = map(int, dow.split("-"))
+                utc_days = set(range(first, last + 1))
+            else:
+                utc_days = {int(x) for x in dow.split(",")}
+            taipei_days = set()
+            for day in utc_days:
+                # 2026-12-13 是週日（cron 0）
+                fired = dt.datetime(2026, 12, 13, int(hour), int(minute),
+                                    tzinfo=dt.timezone.utc) + dt.timedelta(days=day)
+                taipei_days.add(fired.astimezone(ZoneInfo("Asia/Taipei")).isoweekday())
+            self.assertEqual(taipei_days, g.SCHEDULE_AUDIT_WINDOWS[cron][0], cron)
+
+    def test_renamed_2300_cron_history_is_still_recognised(self):
+        item = g.audit_schedule_run(
+            {"databaseId": 1, "createdAt": "2026-12-15T15:05:00Z",
+             "status": "completed", "conclusion": "success"},
+            "SCHEDULE: 0 15 * * 0-4\n[schedule-guard] allowed=true")
+        self.assertEqual(item["schedule"], "0 15 * * 1-5")
+        self.assertEqual(item["classification"], "CATCHUP_EXECUTED")
+
+    def test_append_prices_steps_propagate_python_exit_code(self):
+        """以 Actions 預設的 bash -e 實際執行 step；| tee 不得吞掉 partial／failed。"""
+        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as source:
+            workflow = source.read()
+        for market in ("TW", "US"):
+            step = workflow.split(f"- name: append_prices 正式寫入（{market}：", 1)[1]
+            step = step.split("        run: |\n", 1)[1].split("\n      - name:", 1)[0]
+            script = textwrap.dedent(step)
+            for code in (0, 2, 3):
+                with self.subTest(market=market, code=code), tempfile.TemporaryDirectory() as tmp:
+                    fake = os.path.join(tmp, "python")
+                    with open(fake, "w", encoding="utf-8") as f:
+                        f.write(f"#!/bin/sh\nexit {code}\n")
+                    os.chmod(fake, 0o755)
+                    summary = os.path.join(tmp, "summary.md")
+                    env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
+                               GITHUB_STEP_SUMMARY=summary)
+                    done = subprocess.run(["bash", "-e", "-c", script], cwd=tmp, env=env,
+                                          capture_output=True, text=True)
+                    self.assertEqual(done.returncode, code, done.stderr)
+                    with open(summary, encoding="utf-8") as f:
+                        self.assertIn(f"{market} append_prices 正式寫入 exit={code}", f.read())
 
     def test_monthly_p3_audit_occurs_only_on_month_start_and_accepts_next_day_delay(self):
         tz = ZoneInfo("Asia/Taipei")

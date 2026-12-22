@@ -94,14 +94,28 @@
   <p class="muted-small-top" id="dcaSkippedNote"></p>
 </div>
 
-<p class="muted-small-top">⚠️ 此為兩點式／分期式試算（買進日或各期扣款日 vs 最新一日收盤價），非完整走勢回測；資料以收盤為準，僅供教育參考，非投資建議。歷史快照範圍為 2025-07-14 至今，若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日。</p>
+<p class="muted-small-top">⚠️ 此為兩點式／分期式試算（買進日或各期扣款日 vs 最新一日收盤價），非完整走勢回測；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割與減資（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利、手續費與交易稅。歷史資料範圍為 2025-08-01 至今，若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
 </section>
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/mklab-returns.js"></script>
+<script src="assets/js/mklab-backtest.js"></script>
 <script>
+  // 單檔 K 線（已還原分割、反分割、減資）；買進價與目前價取自同一份序列，基準一致
+  async function loadPrices(sym) {
+    const k = await MKLAB.returns.loadKline(sym);
+    if (!k || !k.rows.length) throw new Error('no kline: ' + sym);
+    return k;
+  }
+  function adjustedPriceRow(row) {
+    if (row.c === row.raw) return '';
+    return `
+        <span>買進價（還原分割／減資後）</span><b>${row.c.toLocaleString(undefined, { maximumFractionDigits: 2 })}</b>`;
+  }
+
   async function runBacktest() {
-    const sym = document.getElementById('btSym').value.trim();
+    const sym = document.getElementById('btSym').value.trim().toUpperCase();
     const dateStr = document.getElementById('btDate').value; // YYYY-MM-DD
     const amount = Number(document.getElementById('btAmount').value);
     const msgEl = document.getElementById('btMsg');
@@ -113,33 +127,20 @@
     if (!dateStr) { msgEl.textContent = '請選擇買進日期'; return; }
     if (!amount || amount <= 0) { msgEl.textContent = '請輸入有效的投入金額'; return; }
 
-    const dateKey = dateStr.replace(/-/g, ''); // YYYYMMDD
     msgEl.textContent = '試算中…';
 
     try {
-      const [histRows, latestRows] = await Promise.all([
-        MKLAB.data.historyOn(dateKey),
-        MKLAB.data.stocks(),
-      ]);
-      const buyRow = histRows.find(r => String(r.stock_id) === sym);
-      const nowRow = latestRows.find(r => String(r.sym) === sym);
-      if (!buyRow) { msgEl.textContent = '找不到該日期的資料，可能非交易日或超出資料範圍，請換個日期試試'; return; }
-      if (!nowRow) { msgEl.textContent = '找不到該股票的最新資料，請確認代號正確'; return; }
+      const k = await loadPrices(sym);
+      const res = MKLAB.backtest.lump(k, dateStr, amount);
+      if (!res) { msgEl.textContent = `找不到 ${sym} 在該日期的收盤價，可能非交易日、停牌或超出資料範圍（${k.rows[0].d} 至 ${k.rows[k.rows.length - 1].d}），請換個日期試試`; return; }
 
-      const buyPrice = buyRow.close != null ? buyRow.close : buyRow.price;
-      const nowPrice = nowRow.price;
-      if (!buyPrice || !nowPrice) { msgEl.textContent = '該股票缺少收盤價資料，無法試算'; return; }
-
-      const shares = amount / buyPrice;
-      const mktVal = shares * nowPrice;
-      const pnl = mktVal - amount;
-      const pnlPct = (pnl / amount) * 100;
+      const { buy, now, value: mktVal, pnl, pnlPct } = res;
       const days = Math.round((new Date() - new Date(dateStr)) / 86400000);
       const annualized = days > 0 ? (Math.pow(mktVal / amount, 365 / days) - 1) * 100 : null;
 
       document.getElementById('btResultBody').innerHTML = `
-        <span>買進價</span><b>${buyPrice.toLocaleString()}</b>
-        <span>目前價</span><b>${nowPrice.toLocaleString()}</b>
+        <span>買進價</span><b>${buy.raw.toLocaleString()}</b>${adjustedPriceRow(buy)}
+        <span>目前價（${now.d}）</span><b>${now.c.toLocaleString()}</b>
         <span>持有天數</span><b>${days} 天</b>
         <span>損益金額</span><b class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} 元</b>
         <span>報酬率</span><b class="${pnlPct >= 0 ? 'up' : 'down'}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</b>
@@ -149,7 +150,7 @@
       msgEl.textContent = '';
     } catch (e) {
       console.warn('[backtest] failed:', e);
-      msgEl.textContent = '試算失敗，該日期可能沒有資料快照，請換個日期試試';
+      msgEl.textContent = '找不到該股票的價格資料，請確認代號正確，或稍後再試';
     }
   }
 
@@ -161,34 +162,8 @@
     document.getElementById('dcaResult').style.display = 'none';
   }
 
-  // 找最近一個有資料的交易日快照（扣款日遇到週末/假日時往前找，最多回溯 7 天）
-  async function findNearestHistory(dateStr, maxLookback) {
-    maxLookback = maxLookback == null ? 7 : maxLookback;
-    let d = new Date(dateStr + 'T00:00:00');
-    for (let i = 0; i <= maxLookback; i++) {
-      const dk = d.getFullYear().toString() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-      try {
-        const rows = await MKLAB.data.historyOn(dk);
-        if (rows && rows.length) return { dateKey: dk, dateStr: d.toISOString().slice(0, 10), rows };
-      } catch (e) { /* 該日無快照，繼續往前找 */ }
-      d.setDate(d.getDate() - 1);
-    }
-    return null;
-  }
-
-  function addMonths(dateStr, n) {
-    const d = new Date(dateStr + 'T00:00:00');
-    d.setMonth(d.getMonth() + n);
-    return d.toISOString().slice(0, 10);
-  }
-  function addDays(dateStr, n) {
-    const d = new Date(dateStr + 'T00:00:00');
-    d.setDate(d.getDate() + n);
-    return d.toISOString().slice(0, 10);
-  }
-
   async function runDcaBacktest() {
-    const sym = document.getElementById('dcaSym').value.trim();
+    const sym = document.getElementById('dcaSym').value.trim().toUpperCase();
     const amount = Number(document.getElementById('dcaAmount').value);
     const freq = document.getElementById('dcaFreq').value;
     const startStr = document.getElementById('dcaStart').value;
@@ -204,62 +179,34 @@
     if (startStr > endStr) { msgEl.textContent = '起始日期必須早於結束日期'; return; }
 
     // 產生扣款日期排程
-    const schedule = [];
-    let cur = startStr;
-    let guard = 0;
-    while (cur <= endStr && guard < 500) {
-      schedule.push(cur);
-      cur = freq === 'weekly' ? addDays(cur, 7) : addMonths(cur, 1);
-      guard++;
-    }
+    const schedule = MKLAB.backtest.buildSchedule(startStr, endStr, freq);
     if (!schedule.length) { msgEl.textContent = '期間內沒有任何扣款日'; return; }
 
     msgEl.textContent = `試算中…（共 ${schedule.length} 期）`;
 
     try {
-      const latestRows = await MKLAB.data.stocks();
-      const nowRow = latestRows.find(r => String(r.sym) === sym);
-      if (!nowRow || !nowRow.price) { msgEl.textContent = '找不到該股票的最新資料，請確認代號正確'; return; }
-      const nowPrice = nowRow.price;
+      const k = await loadPrices(sym);
+      const res = MKLAB.backtest.dca(k, schedule, amount);
+      if (!res) { msgEl.textContent = `所有排定的扣款日都找不到 ${sym} 的收盤價，請調整日期範圍（該檔資料自 ${k.rows[0].d} 起）`; return; }
 
-      let totalShares = 0;
-      let totalInvested = 0;
-      let executed = 0;
-      let skipped = 0;
-      for (const schedDate of schedule) {
-        const found = await findNearestHistory(schedDate);
-        if (!found) { skipped++; continue; }
-        const row = found.rows.find(r => String(r.stock_id) === sym);
-        const price = row && (row.close != null ? row.close : row.price);
-        if (!price) { skipped++; continue; }
-        totalShares += amount / price;
-        totalInvested += amount;
-        executed++;
-      }
-
-      if (!executed) { msgEl.textContent = '所有排定的扣款日都找不到資料，請確認股票代號或調整日期範圍（資料範圍為 2025-07-14 至今）'; return; }
-
-      const mktVal = totalShares * nowPrice;
-      const pnl = mktVal - totalInvested;
-      const pnlPct = (pnl / totalInvested) * 100;
-      const avgCost = totalInvested / totalShares;
+      const { executed, skipped, invested: totalInvested, avgCost, now, value: mktVal, pnl, pnlPct } = res;
 
       document.getElementById('dcaResultBody').innerHTML = `
         <span>已執行期數</span><b>${executed} 期</b>
         <span>累計投入</span><b>${Math.round(totalInvested).toLocaleString()} 元</b>
-        <span>平均成本</span><b>${avgCost.toFixed(2)}</b>
-        <span>目前價</span><b>${nowPrice.toLocaleString()}</b>
+        <span>平均成本${k.applied.length ? '（還原分割／減資後）' : ''}</span><b>${avgCost.toFixed(2)}</b>
+        <span>目前價（${now.d}）</span><b>${now.c.toLocaleString()}</b>
         <span>目前市值</span><b>${Math.round(mktVal).toLocaleString()} 元</b>
         <span>損益金額</span><b class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} 元</b>
         <span>報酬率</span><b class="${pnlPct >= 0 ? 'up' : 'down'}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</b>
       `;
       const skipNote = document.getElementById('dcaSkippedNote');
-      skipNote.textContent = skipped > 0 ? `⚠️ 有 ${skipped} 期排定的扣款日在資料範圍外或找不到快照，已略過未計入。` : '';
+      skipNote.textContent = skipped > 0 ? `⚠️ 有 ${skipped} 期排定的扣款日在資料範圍外或停牌期間，已略過未計入。` : '';
       resultEl.style.display = 'block';
       msgEl.textContent = '';
     } catch (e) {
       console.warn('[backtest][dca] failed:', e);
-      msgEl.textContent = '試算失敗，請稍後再試或調整日期範圍';
+      msgEl.textContent = '找不到該股票的價格資料，請確認代號正確，或稍後再試';
     }
   }
 
@@ -268,12 +215,12 @@
     MKLAB.Shell.mount({ active: 'backtest' });
     const todayStr = new Date().toISOString().slice(0, 10);
     document.getElementById('btDate').max = todayStr;
-    document.getElementById('btDate').min = '2025-07-14';
-    document.getElementById('dcaStart').min = '2025-07-14';
+    document.getElementById('btDate').min = '2025-08-01';
+    document.getElementById('dcaStart').min = '2025-08-01';
     document.getElementById('dcaStart').max = todayStr;
-    document.getElementById('dcaEnd').min = '2025-07-14';
+    document.getElementById('dcaEnd').min = '2025-08-01';
     document.getElementById('dcaEnd').max = todayStr;
-    document.getElementById('dcaStart').value = '2025-07-14';
+    document.getElementById('dcaStart').value = '2025-08-01';
     document.getElementById('dcaEnd').value = todayStr;
     await MKLAB.loadFreshness();
   });

@@ -34,7 +34,7 @@ on:
     - cron: "15 11 * * 1-5"   # 17:30 漏跑監控：台北 19:15 查核當日台股晚班是否建立 Run（只告警、不改資料）
     - cron: "30 10 * * 6,0"   # 週末班：台北週六 18:30（tw-stock ROE）／週日 18:30（tw-etf Meta）
     - cron: "0 13 * * *"      # 每日 21:00 到期補跑班：只跑「資料日期落後最近交易日／本期未完成／上次失敗」的子任務
-    - cron: "0 15 * * 0-4"      # 台北週一～五 23:00 最終補跑（UTC 週日～四），避開 21:00 漏跑後再驗一次資料日期
+    - cron: "0 15 * * 1-5"      # 台北週一～五 23:00 最終補跑（UTC 15:00 與台北同日，星期不需位移），避開 21:00 漏跑後再驗一次資料日期
     - cron: "0 1 1 * *"        # 每月 1 日台北 09:00：P3 UNTRADED_CANDIDATE 缺口核實
   workflow_dispatch:
     inputs:
@@ -110,11 +110,11 @@ jobs:
                   "15 11 * * 1-5": ({1, 2, 3, 4, 5}, 19 * 60 + 15, 20 * 60 + 15), # 週一～五 19:15 排程漏跑監控，延遲寬限 60 分
                   "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 19 * 60 + 30), # 週六、日 18:30，延遲寬限 60 分
                   "0 13 * * *":   ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60), # 每日 21:00，延遲寬限 60 分
-                  "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
+                  "0 15 * * 1-5": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
                   "0 1 1 * *":    ({1, 2, 3, 4, 5, 6, 7}, 0, 24 * 60),                     # 每月 1 日 09:00，容忍排程延遲至次日
               }
               spec = windows.get(schedule)
-              CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 0-4"}
+              CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 1-5"}
               minute = now.hour * 60 + now.minute
               if spec:
                   days, start, end = spec
@@ -185,7 +185,7 @@ jobs:
       always() &&
       (
         (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-stock' || inputs.group == 'tw-stock-daily-only'))
-        || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4'))
+        || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
       )
     runs-on: ubuntu-latest
     steps:
@@ -237,7 +237,7 @@ jobs:
             add tw-stock-daily
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
             [[ "$DOW" == "6" ]] && add tw-stock-roe
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd tw-stock-daily; ckd tw-stock-roe; ckd tw-stock-fundamentals
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             add tw-stock-daily; add tw-stock-roe; add tw-stock-fundamentals
@@ -351,8 +351,10 @@ jobs:
       - name: append_prices 正式寫入（TW：prices 年度檔＋manifest）
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |
+          set +e                       # 暫關 errexit：保存 Python 原始 exit code 供 Summary；最後顯式 exit 還原 fail-closed
           python skills/data/append_prices.py --market tw | tee /tmp/append_tw.log
-          echo "### TW append_prices 正式寫入 exit=$?" >> $GITHUB_STEP_SUMMARY
+          rc=${PIPESTATUS[0]}          # 保存 Python 原始 exit code（tee 不吞；exit 0=成功、2=partial、3=failed）
+          echo "### TW append_prices 正式寫入 exit=$rc" >> $GITHUB_STEP_SUMMARY
           if [ -f tmp/append_prices_tw_result.json ]; then
             echo '```json' >> $GITHUB_STEP_SUMMARY
             cat tmp/append_prices_tw_result.json >> $GITHUB_STEP_SUMMARY
@@ -360,6 +362,7 @@ jobs:
           else
             echo "（result JSON 未產生——Python 失敗，完整錯誤見上方 log）" >> $GITHUB_STEP_SUMMARY
           fi
+          exit $rc                     # exit 2/3 → step 失敗 → job 中止（不推送）
       - name: ROE/ROA 補充（yfinance，每檔間隔 3 秒）
         if: contains(env.RAN_TASKS, 'tw-stock-roe')
         run: |
@@ -412,7 +415,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-etf'))
-      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4' || github.event.schedule == '30 22 * * 1-5'))
+      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 22 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -463,7 +466,7 @@ jobs:
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             # 跨市場自癒（2026-12-02 事故）：同 tw-stock——美股班補檢台股 ETF 每日淨值。
             ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-meta; ckd tw-etf-qa
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             add tw-etf-nav; add tw-etf-holdings; add tw-etf-meta; add tw-etf-qa
@@ -578,7 +581,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-stock'))
-      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4'))
+      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -620,7 +623,7 @@ jobs:
           }
           if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-stock-daily"
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd us-stock-daily
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             DUE="us-stock-daily"
@@ -659,7 +662,7 @@ jobs:
       # - 正式寫入：無 --dry-run、無 continue-on-error——exit 2（partial）/exit 3（failed）
       #   直接讓 step 失敗 → errexit 中止 job → 不走到 QA/推送（fail-closed，壞資料不出門）
       # - adj_close 保護：US 路徑僅更新 OHLCV 前六欄，既有 adj_close 不覆寫，
-      #   差異記入 data/tmp/prices_audit/corrections_us.jsonl（mode=adj_close_drift）
+      #   差異以區段摘要記入 data/tmp/prices_audit/corrections_us-YYYY-MM.jsonl（mode=adj_close_drift_segment）
       # - 結果仍寫入 $GITHUB_STEP_SUMMARY 供稽核
       - name: append_prices 正式寫入（US：prices 年度檔＋manifest）
         if: contains(env.RAN_TASKS, 'us-stock-daily')
@@ -693,7 +696,7 @@ jobs:
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
-        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/corrections_us.jsonl'
+        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |
@@ -711,7 +714,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-etf'))
-      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4'))
+      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -754,7 +757,7 @@ jobs:
           if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-etf-daily"
             ckd us-etf-holdings
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd us-etf-daily; ckd us-etf-holdings
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             DUE="us-etf-daily us-etf-holdings"
@@ -821,7 +824,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'global-market'))
-      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 0-4'))
+      || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -865,7 +868,7 @@ jobs:
             DUE="global-indices"
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="global-history"
-          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 0-4" ]]; then
+          elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd global-indices; ckd global-history
           elif [[ "$MODE" == "force" || "$MODE" == "dry-run" ]]; then
             DUE="global-indices global-history"

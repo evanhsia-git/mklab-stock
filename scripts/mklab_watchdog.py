@@ -665,7 +665,7 @@ SCHEDULE_AUDIT_WINDOWS = {
     "15 11 * * 1-5": ({1, 2, 3, 4, 5}, 19 * 60 + 15, 20 * 60 + 15),
     "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 19 * 60 + 30),
     "0 13 * * *": ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60),
-    "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),
+    "0 15 * * 1-5": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),
     "0 1 1 * *": ({1, 2, 3, 4, 5, 6, 7}, 0, 24 * 60),
 }
 # PR #165 merged at 2026-12-16 14:55:13 Asia/Taipei.
@@ -673,9 +673,11 @@ SCHEDULE_AUDIT_WINDOWS = {
 SCHEDULE_AUDIT_START_AT = dt.datetime.fromisoformat("2026-12-16T14:55:13+08:00")
 # 次要班次：17:30 主班之外的監控／補跑班。缺班時只警示，不列為異常（補跑班由 due-gate 負責；
 # 資料是否新鮮由 check 模式的 freshness 檢查把關）。主班（30 9／30 22／30 10）缺班仍為 MISSING。
-SECONDARY_SCHEDULES = {"15 11 * * 1-5", "0 13 * * *", "0 15 * * 0-4"}
+SECONDARY_SCHEDULES = {"15 11 * * 1-5", "0 13 * * *", "0 15 * * 1-5"}
 # 補跑班（改由 due-gate 決定，任意時段可執行；台北平日 09–15 盤中除外）。
-CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 0-4"}
+CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 1-5"}
+# 已改名的 cron：歷史 Run 的 log 仍記錄舊字串，稽核時對應到現行班次，避免誤報 MONITORING_FAILURE。
+LEGACY_SCHEDULE_ALIASES = {"0 15 * * 0-4": "0 15 * * 1-5"}
 # 一個預期班次的認領窗口：自 expected_at 起 24 小時內建立的 Run 都屬於該班次。
 # 舊版以「同一曆日」比對，導致延遲至隔日凌晨建立的 Run 被誤判為 MISSING。
 SLOT_CLAIM_WINDOW = dt.timedelta(hours=24)
@@ -736,6 +738,7 @@ def parse_schedule_guard_window(log_text):
 
 def audit_schedule_run(run, log_text):
     schedule = parse_schedule_from_run_log(log_text)
+    schedule = LEGACY_SCHEDULE_ALIASES.get(schedule, schedule)
     result = {"run_id": str(run.get("databaseId", "")), "created_at": run.get("createdAt"),
               "schedule": schedule, "run_status": run.get("status"),
               "run_conclusion": run.get("conclusion"),
