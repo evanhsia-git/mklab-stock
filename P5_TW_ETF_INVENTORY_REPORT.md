@@ -250,8 +250,11 @@ datasets = {
 for name, path in datasets.items():
     top_dups = check_dup_keys(path)
     print(f"{name}:")
-    print(f"  重複 key 數: {len(top_dups)}")
+    print(f"  有重複 key 的 object 數量: {len(top_dups)}")
     if top_dups:
+        total_dup_keys = sum(len(d) for d in top_dups)
+        total_dup_occurrences = sum(sum(c for c in v.values()) for d in top_dups for v in [d])
+        print(f"  重複 key 總出現次數: {total_dup_occurrences}")
         for d in top_dups:
             print(f"    {d}")
     else:
@@ -491,15 +494,18 @@ for name, path, key, eligible_set in [
 | mergeable | MERGEABLE | GitHub 推送後計算為 MERGEABLE |
 | merged | false | PR 未合併 |
 | base | main | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` |
-| head | plan/v2.2-p5-tw-etf-inventory | `99431ae55c64e75f91c762f493e0b0a57e934323` |
+| head | plan/v2.2-p5-tw-etf-inventory | `99431ae55c64e75f91c762f493e0b0a57e934323`（本輪開始時歷史基準，非目前 HEAD；最新 HEAD 請以 GitHub PR #223 即時資訊為準） |
 | merge conflict | 未知 | GitHub mergeable=MERGEABLE，無衝突 |
 
 ### 11.3 CI/QA 結果
 
 | 項目 | 結果 | 證據 |
 |------|------|------|
-| 本次修正僅涉及 Markdown 報告 | 無需 CI/QA | - |
-| PR #223 為 Draft | CI 未執行 | `gh pr view 223` state=OPEN, isDraft=true |
+| GitHub Pages | SUCCESS | Workflow Run #721，Run ID：50935535139 |
+| QA Gate | NOT RUN | 沒有適用的 QA Gate Workflow |
+| 完整資料 QA | NOT RUN | 本輪只有 Markdown 修改，未執行完整資料 QA |
+
+**說明**：GitHub Pages 成功不代表 QA Gate 通過。本輪只有 Markdown 報告修改，未執行完整資料 QA。QA Gate 與完整資料 QA 均為 NOT RUN。
 
 ---
 
