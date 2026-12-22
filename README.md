@@ -65,7 +65,7 @@
 
 **班次總表（cron）**：台股晚班＋ETF 淨值 週一~五 **17:30**；美股早班 週二~六 06:30；週末班（ROE 週六／ETF Meta 週日）18:30；**每日 21:00 到期補跑班**（只補「資料日期落後最近交易日／本期未完成／上次失敗」的子任務，非全量重試）。
 
-> 註：GitHub Actions 的 schedule 不保證準點（可能延遲或偶爾跳過）；若 17:30 班未觸發，21:00 補跑班會自癒，也可在 Actions UI 手動 Run workflow（`daily-update` → 選 group）。
+> 註：GitHub Actions 的 schedule 不保證準點（可能延遲或偶爾跳過）；主班晚到超過 60 分鐘時改為只更新到期的資料（台股避開平日 09:00–15:00；美股早班限當日 21:00 前）；若 17:30 班未觸發，21:00 補跑班會自癒，也可在 Actions UI 手動 Run workflow（`daily-update` → 選 group）。
 
 ## 品質門禁（QA Gate，Data Protection v2.1）
 
