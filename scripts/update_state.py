@@ -560,6 +560,61 @@ def _auto_data_as_of(task):
     return None  # roe/qa/history 無單一資料日期
 
 
+HOLDINGS_PATH = os.path.join(ROOT, "data", "etf-holdings.json")
+HOLDINGS_OUTDATED_DAYS = 31
+
+
+def _mtime_ns(path):
+    try:
+        return os.stat(path).st_mtime_ns
+    except OSError:
+        return None
+
+
+def _stale_holdings_symbols(issuer_prefix):
+    """持股檔中本輪抓取失敗（stale）的代碼；讀不到時回空清單，由下游視為整個來源失敗。"""
+    try:
+        with open(HOLDINGS_PATH, encoding="utf-8") as f:
+            holdings = json.load(f).get("holdings") or {}
+    except (OSError, ValueError, AttributeError):
+        return []
+    return sorted(sym for sym, v in holdings.items()
+                  if isinstance(v, dict) and v.get("stale") is True
+                  and str(v.get("issuer") or "").startswith(issuer_prefix))
+
+
+def cmd_holdings_refresh_meta(args):
+    """由各檔 asof 重算 etf-holdings.json 的 meta.as_of（最新一檔）與過舊檔數。
+
+    來源腳本只更新各檔 asof；沒有這一步，整份日期會永遠停在建檔時的值。
+    as_of 只代表最新一檔，因此一併記錄逾期與無日期檔數，避免誤認整份都已更新。"""
+    with open(HOLDINGS_PATH, encoding="utf-8") as f:
+        doc = json.load(f)
+    today = _today()
+    dates = [_valid_iso_date(str(v.get("asof") or "").replace("/", "-"))
+             for v in doc["holdings"].values() if isinstance(v, dict)]
+    known = [d for d in dates if d and d <= today]
+    if not known:
+        raise StateFileError("ETF 持股沒有任何有效日期，保留原 meta")
+    cutoff = (_now().date() - timedelta(days=HOLDINGS_OUTDATED_DAYS)).isoformat()
+    summary = {"as_of": max(known), "as_of_oldest": min(known),
+               "outdated_count": sum(d < cutoff for d in known),
+               "undated_count": len(dates) - len(known)}
+    if any(doc["meta"].get(k) != v for k, v in summary.items()):
+        doc["meta"].update(summary)
+        sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+        from data_rules import atomic_write_json
+        atomic_write_json(HOLDINGS_PATH, doc)
+    state_doc, state = _load_state()
+    rec = state.setdefault("tw-etf-holdings", {})
+    rec["data_as_of"] = summary["as_of"]
+    rec["outdated_count"] = summary["outdated_count"]
+    rec["undated_count"] = summary["undated_count"]
+    _save_state(state_doc)
+    print(f"[holdings] 日期摘要：{summary}")
+    return 0
+
+
 def cmd_holdings_run(args):
     """投信持股半月制：本期已成功來源不重抓；只跑失敗與未跑來源。部分失敗不擋 job（狀態記錄供補跑）。"""
     doc, state = _load_state()
@@ -617,8 +672,10 @@ def cmd_holdings_run(args):
             ok = p.returncode == 0 and result_schema_version == 1 and not failed_symbols
         else:
             print(f"[holdings] {name}: 執行 {script}")
+            before = _mtime_ns(HOLDINGS_PATH)
             p = subprocess.run(command)
             ok = p.returncode == 0
+            holdings_written = _mtime_ns(HOLDINGS_PATH) != before
         source_record = {"period": period, "status": "succeeded" if ok else "failed",
                          "last_attempt": _now().isoformat(timespec="seconds")}
         if name == "active":
@@ -628,6 +685,9 @@ def cmd_holdings_run(args):
                 source_record["failed_symbols"] = failed_symbols
             elif not ok:
                 source_record["failed_symbols"] = []
+        # 本輪有寫檔（部分成功）時，stale 標記才是本輪結果；整批失敗則維持整個來源失敗。
+        if name == "cathay" and not ok and holdings_written:
+            source_record["failed_symbols"] = _stale_holdings_symbols("國泰")
         sources[name] = source_record
         ran.append(name)
         if not ok:
@@ -733,6 +793,7 @@ def main(argv=None):
     h.add_argument("--defer-final-status", action="store_true",
                    help="只保存來源級結果；整組 QA 通過後再執行 holdings-finalize")
     sub.add_parser("holdings-finalize", help="QA 通過後提交 ETF holdings 本期最終狀態")
+    sub.add_parser("holdings-refresh-meta", help="由各檔 asof 重算 etf-holdings.json 的整份日期摘要")
     sub.add_parser("outcome-summary", help="輸出交易日完整性 Job Summary（markdown）")
     args = ap.parse_args(argv)
     # P1：執行前先確認 MKLAB Python 環境健康，缺少套件時明確報錯，不自動 pip install
@@ -744,6 +805,8 @@ def main(argv=None):
             return cmd_record(args)
         if args.cmd == "outcome-summary":
             return cmd_outcome_summary(args)
+        if args.cmd == "holdings-refresh-meta":
+            return cmd_holdings_refresh_meta(args)
         if args.cmd == "holdings-finalize":
             return cmd_holdings_finalize(args)
         return cmd_holdings_run(args)

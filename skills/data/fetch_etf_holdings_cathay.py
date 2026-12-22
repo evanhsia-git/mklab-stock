@@ -107,7 +107,8 @@ def parse_moneydj_all(page, symbol):
             shares = int(shares_value)
         except (ValueError, TypeError):
             shares = None
-        if not ticker or not (0 < weight <= 100):
+        # 權重四捨五入到小數兩位，極小部位會顯示 0.00；有股數即為真實持股，不因此捨棄整檔 ETF。
+        if not ticker or not (0 <= weight <= 100) or (weight == 0 and not (shares and shares > 0)):
             raise MoneyDJError(f"持股資料值異常：ticker={ticker!r}, weight={weight!r}")
         if ticker in seen:
             raise MoneyDJError(f"持股代碼重複：{ticker}（拒絕覆蓋或合併）")
