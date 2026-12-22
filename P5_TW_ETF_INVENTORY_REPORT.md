@@ -1,4 +1,4 @@
-# MKLAB-STOCK v2.2 — P5 TW ETF 資料獨立化前置盤點報告（第十輪最終收尾）
+# MKLAB-STOCK v2.2 — P5 TW ETF 資料獨立化前置盤點報告（第十一輪最終收尾）
 
 **版本**：v1.5  
 **日期**：2026-12-21 (Asia/Taipei)  
@@ -452,7 +452,7 @@ for name, path, key, eligible_set in [
 
 | 檔案 | 修改內容 |
 |------|----------|
-| `P5_TW_ETF_INVENTORY_REPORT.md` | 第十輪修正：SHA 自我參照問題永久停止（不寫死本輪完成後 HEAD）、JSON 重複 Key 稽核說明修正（明確 object_pairs_hook 路徑限制）、PR Body 與報告內容一致性檢查。 |
+| `P5_TW_ETF_INVENTORY_REPORT.md` | 第十一輪修正：SHA 自我參照問題永久停止（不寫死本輪完成後 HEAD）、JSON 重複 Key 稽核說明修正（明確 object_pairs_hook 路徑限制）、PR Body 與報告內容一致性檢查。 |
 
 ---
 
@@ -501,7 +501,7 @@ for name, path, key, eligible_set in [
 
 | 項目 | 結果 | 證據 |
 |------|------|------|
-| GitHub Pages | SUCCESS | Workflow Run #721，Run ID：50935535139 |
+| GitHub Pages | SUCCESS | Workflow Run #722，Run ID：50938077015 |
 | QA Gate | NOT RUN | 沒有適用的 QA Gate Workflow |
 | 完整資料 QA | NOT RUN | 本輪只有 Markdown 修改，未執行完整資料 QA |
 
