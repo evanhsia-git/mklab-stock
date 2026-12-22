@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "description": "國際 ETF 基本資料（P2 International Market）。inception_date 為 null 表示來源未提供，不推估。",
     "status": "active",
-    "record_count": 8,
+    "record_count": 9,
     "last_updated": "2026-12-22",
     "source": "data/indices-config.json＋Yahoo Finance 基金資料；159915.SZ 成立日取自同花順基金概況"
   },
@@ -102,6 +102,31 @@
       "inception_year": 2009
     },
     {
+      "code": "1306.T",
+      "yf": "1306.T",
+      "name": "NEXT FUNDS TOPIX ETF",
+      "name_en": "NEXT FUNDS TOPIX Exchange Traded Fund",
+      "market": "JP",
+      "market_name": "日本",
+      "exchange": "TSE",
+      "currency": "JPY",
+      "timezone": "Asia/Tokyo",
+      "issuer": "Nomura Asset Management",
+      "tracks": "TOPIX",
+      "inception_date": null,
+      "inception_year": 2001,
+      "listing_date": "2001-07-13",
+      "splits": [
+        {
+          "effective_date": "2026-04-01",
+          "record_date": "2026-03-31",
+          "ratio": 10,
+          "source": "https://nextfunds.jp/data/2026/td_260217d.pdf"
+        }
+      ],
+      "note": "代替 TOPIX 指數（^TPX）追蹤：數值是 ETF 價格，不是指數點數。2026-03-30、03-31 的 Yahoo 價格重複還原分割，不採用。"
+    },
+    {
       "code": "EUN2.DE",
       "yf": "EUN2.DE",
       "name": "iShares Core EURO STOXX 50 UCITS ETF",
@@ -133,7 +158,7 @@
       "inception_year": 2007
     }
   ],
-  "record_count": 8,
+  "record_count": 9,
   "last_updated": "2026-12-22",
   "source": "data/indices-config.json＋Yahoo Finance 基金資料；159915.SZ 成立日取自同花順基金概況"
 }

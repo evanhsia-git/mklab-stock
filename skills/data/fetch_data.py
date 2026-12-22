@@ -1851,6 +1851,12 @@ def classify_etf_market(yf: str, market: str | None = None) -> str:
 ACCUMULATE_SESSIONS = 10
 
 
+def _drop_excluded_dates(h, dates):
+    """移除已查證為來源錯誤的日期（indices-config.json 的 excluded_dates）；留空，不推估。"""
+    bad = set(dates)
+    return h[[d.date().isoformat() not in bad for d in h.index]]
+
+
 def _daily_rows(h, market, ohlcv=False):
     """把 yfinance 日線轉成最近 ACCUMULATE_SESSIONS 個交易日的逐日列（未四捨五入的收盤價計算漲跌幅）。"""
     valid = h.dropna(subset=["Close"])
@@ -2033,6 +2039,8 @@ def run_indices():
                 if h is None or h.empty:
                     last_err = f"{sym} empty"
                     continue
+                if item.get("excluded_dates"):
+                    h = _drop_excluded_dates(h, item["excluded_dates"])
                 valid = h.dropna(subset=["Close"])
                 if valid.empty:
                     last_err = f"{sym} all NaN"

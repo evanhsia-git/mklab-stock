@@ -73,13 +73,29 @@ class RunIndicesWithRealConfig(unittest.TestCase):
     def test_scheduled_writer_produces_international_files(self):
         self._run(lambda sym: [100.0 + i for i in range(30)])
         idx, etf = _load(self._intl("indices")), _load(self._intl("etfs"))
-        self.assertEqual(len({r["code"] for r in idx["indices"]}), 14)
+        self.assertEqual(len({r["code"] for r in idx["indices"]}), 13)
         self.assertEqual({r["market"] for r in idx["indices"]}, {"CN", "HK", "JP", "KR", "EU"})
-        self.assertEqual(len({r["code"] for r in etf["etfs"]}), 8)
+        self.assertEqual(len({r["code"] for r in etf["etfs"]}), 9)
         self.assertEqual({r["market"] for r in etf["etfs"]}, {"CN", "HK", "JP", "EU"})
         # 領域邊界：台、美標的不得混入 P2
         codes = {r["code"] for r in idx["indices"] + etf["etfs"]}
         self.assertFalse(codes & {"^TWII", "^GSPC", "SPY", "0050.TW"})
+
+    def test_excluded_source_dates_are_left_blank_without_fake_jump(self):
+        """1306.T 分割當週 Yahoo 重複還原：設定列出的日期不入庫，前後日漲跌幅直接銜接。"""
+        path = os.path.join(self.out, "indices-config.json")
+        cfg = _load(path)
+        item = next(e for m in cfg["markets"] for e in m.get("etfs", []) if e["yf"] == "1306.T")
+        self.assertEqual(item["excluded_dates"], ["2026-03-30", "2026-03-31"])
+        bad = [d.date().isoformat() for d in pd.bdate_range(end=TODAY, periods=4)[1:3]]
+        item["excluded_dates"] = bad
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        self._run(lambda sym: [380.0] * 27 + [38.0, 37.0, 383.8] if sym == "1306.T" else [100.0 + i for i in range(30)])
+        month = _load(self._intl("etfs"))["etfs"]
+        rows = [r for r in month if r["code"] == "1306.T"]
+        self.assertFalse({r["as_of"] for r in rows} & set(bad))
+        self.assertEqual((rows[-1]["close"], rows[-1]["prev_close"], rows[-1]["chg_pct"]), (383.8, 380.0, 1.0))
 
     def test_fallback_symbol_is_recorded_and_code_is_stable(self):
         self._run(lambda sym: [] if sym == "^HSCEI" else [100.0 + i for i in range(30)])

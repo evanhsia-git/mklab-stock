@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "description": "國際指數基本資料（P2 International Market）",
     "status": "active",
-    "record_count": 14,
+    "record_count": 13,
     "last_updated": "2026-12-22",
     "source": "data/indices-config.json"
   },
@@ -102,17 +102,6 @@
       "timezone": "Asia/Tokyo"
     },
     {
-      "code": "^TPX",
-      "yf": "^TPX",
-      "name": "TOPIX",
-      "desc": "東京股價指數",
-      "market": "JP",
-      "market_name": "日本",
-      "provider": "JPX",
-      "currency": "JPY",
-      "timezone": "Asia/Tokyo"
-    },
-    {
       "code": "^KS11",
       "yf": "^KS11",
       "name": "KOSPI",
@@ -168,7 +157,7 @@
       "timezone": "Europe/London"
     }
   ],
-  "record_count": 14,
+  "record_count": 13,
   "last_updated": "2026-12-22",
   "source": "data/indices-config.json"
 }

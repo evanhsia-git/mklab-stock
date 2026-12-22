@@ -93,12 +93,6 @@
       "name": "FTSE 100 (英國)",
       "yf": "^FTSE",
       "desc": "英國倫敦藍籌"
-    },
-    {
-      "market": "JP",
-      "name": "TOPIX",
-      "yf": "^TPX",
-      "desc": "東京股價指數"
     }
   ],
   "etfs": [
@@ -481,11 +475,6 @@
           "name": "Nikkei 225",
           "yf": "^N225",
           "desc": "日本最重要指數"
-        },
-        {
-          "name": "TOPIX",
-          "yf": "^TPX",
-          "desc": "東京股價指數"
         }
       ],
       "etfs": [
@@ -500,6 +489,17 @@
           "yf": "1348.T",
           "tracks": "TOPIX",
           "since": 2009
+        },
+        {
+          "name": "NEXT FUNDS TOPIX ETF",
+          "yf": "1306.T",
+          "tracks": "TOPIX",
+          "since": 2001,
+          "excluded_dates": [
+            "2026-03-30",
+            "2026-03-31"
+          ],
+          "excluded_reason": "2026-04-01 生效的 1 拆 10，Yahoo 對這兩天重複還原，收盤價只有前後日的十分之一；不推估，留空"
         }
       ],
       "stocks": [
