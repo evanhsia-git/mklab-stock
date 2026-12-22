@@ -1,5 +1,6 @@
 """已知錯誤防錯測試：直接驗證實際資料與程式碼（不是只檢查程式可執行）。執行：python3 tests/test_known_errors.py"""
 import glob, json, os, re, statistics, subprocess, sys, collections, tempfile
+from types import SimpleNamespace as _SimpleNS
 from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 def _rtext(path):
     """讀取文字（UTF-8，以 with 關閉檔案）。"""
@@ -1523,12 +1524,19 @@ try:
     _t = os.path.getmtime(_mf) - 100 * 86400
     os.utime(_mf, (_t, _t))
     _aged = _fih.manual_source_stale("manual_upload:SOXX_holdings.csv", {"max_age_days": 45})
+    # 台北凌晨（UTC 仍是前一天）：檔案日期須與「今天」用同一時區計算，否則多算一天
+    _midnight = _fih.dt.datetime(2026, 12, 23, 0, 30, tzinfo=_fih.TZ)
+    os.utime(_mf, (_midnight.timestamp() - 45 * 86400,) * 2)
+    _FixedNow = type("_FixedNow", (_fih.dt.datetime,), {"now": classmethod(lambda cls, tz=None: _midnight)})
+    with _mock_digest.patch.object(_fih, "dt", _SimpleNS(date=_fih.dt.date, datetime=_FixedNow)):
+        _edge = _fih.manual_source_stale("manual_upload:SOXX_holdings.csv", {"max_age_days": 45})
     _missing = _fih.manual_source_stale("manual_upload:__不存在__.csv", {"max_age_days": 45})
     _plain = _fih.manual_source_stale("https://example.com/x.csv", {"max_age_days": 45})
 finally:
     setattr(_fih, "ROOT", _old_root)
 check("指數替代 ETF：新鮮的手動檔可用、超過 max_age_days 會被跳過（不擋住自動來源）",
       _fresh is None and _aged and '跳過' in _aged and '100' in _aged, f"fresh={_fresh} aged={_aged}")
+check("指數替代 ETF：台北凌晨不會把手動檔多算一天（剛好 45 天仍可用）", _edge is None, f"{_edge}")
 check("指數替代 ETF：可選手動檔不存在只是跳過（不是錯誤），非手動來源不受影響",
       '不存在' in (_missing or '') and _plain is None, f"missing={_missing} plain={_plain}")
 check("指數替代 ETF：SOXX 設定了官方 CSV 的人工上傳通道（max_age_days=45）",
