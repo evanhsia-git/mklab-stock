@@ -522,9 +522,9 @@ class 每日系統健康檢查(unittest.TestCase):
     def _documents(self):
         return {
             "data/stocks.json": {"meta": {"as_of": "2026-12-04", "count": 2}, "stocks": [{"sym": "2330"}]},
-            "data/us/us-stocks.json": {"meta": {"as_of": "2026-12-04", "count": 2}, "stocks": [{"sym": "AAPL"}]},
+            "data/us/us-stocks.json": {"meta": {"as_of": "2026-12-04", "trade_date": "2026-12-03", "finalized": True, "count": 2}, "stocks": [{"sym": "AAPL"}]},
             "data/etf-meta.json": {"meta": {"as_of": "2026-12-07", "count": 1}, "etfs": [{"sym": "0050", "market": "TWSE"}]},
-            "data/us/us-etfs.json": {"meta": {"as_of": "2026-12-05", "count": 1}, "etfs": [{"sym": "VTI"}]},
+            "data/us/us-etfs.json": {"meta": {"as_of": "2026-12-05", "trade_date": "2026-12-03", "finalized": True, "count": 1}, "etfs": [{"sym": "VTI"}]},
             "data/indices.json": {"meta": {"as_of": "2026-12-05"}, "indices": [{"yf": "^TWII"}]},
             "data/manifest.json": {"markets": {"prices": {
                 "tw": {"2026.json": {"path": "data/prices/tw/2026.json", "records": 10, "symbols": 2, "date_from": "2026-01-01", "date_to": "2026-12-04"}},
@@ -534,7 +534,9 @@ class 每日系統健康檢查(unittest.TestCase):
         }
 
     def _report(self, asset_probe=None, documents=None, qa="success", pages=None, now=None,
-                calendar="known"):
+                calendar="known", us_sessions=None):
+        # 預設：美股資料已是最近一個交易日
+        us_days = [tr.dt.date(2026, 12, 3)] if us_sessions is None else us_sessions
         docs = documents or self._documents()
 
         def fetch(path, token=None):
@@ -561,6 +563,7 @@ class 每日系統健康檢查(unittest.TestCase):
 
         with mock.patch.object(tr, "_fetch_json_or_none", side_effect=fetch), \
              mock.patch.object(tr, "_tw_holiday_knowledge", side_effect=holidays), \
+             mock.patch.object(tr, "_us_sessions", return_value=us_days), \
              mock.patch.object(tr, "_head_site", side_effect=probe), \
              mock.patch.object(tr, "_get", side_effect=api), \
              mock.patch.object(tr.urllib.request, "urlopen", side_effect=OSError("offline")):
@@ -614,6 +617,42 @@ class 每日系統健康檢查(unittest.TestCase):
         partial = (set(), tr.dt.date(2026, 1, 1), tr.dt.date(2026, 12, 18))
         with mock.patch.object(tr, "_tw_holiday_knowledge", return_value=partial):
             self.assertEqual(tr._expected_tw_trade_date(now), ("2026-12-22", "2026-12-18"))
+
+    def _us_report(self, trade_date, now, sessions, finalized=True):
+        docs = self._documents()
+        for path in ("data/us/us-stocks.json", "data/us/us-etfs.json"):
+            docs[path]["meta"].update(trade_date=trade_date, finalized=finalized)
+        docs["data/stocks.json"]["meta"]["as_of"] = now.date().isoformat()
+        return self._report(documents=docs, now=now, us_sessions=sessions)
+
+    def test_H21_美股落後最近交易日為DEGRADED(self):
+        now = tr.dt.datetime(2026, 12, 22, 23, 30, tzinfo=tr.TAIPEI)
+        msg = self._us_report("2026-12-17", now, [tr.dt.date(2026, 12, d) for d in (17, 18, 21, 22)])
+        self.assertIn("美股行情新鮮度：STALE", msg)
+        self.assertIn("應有收盤日 2026-12-21", msg)  # 12-22 美股盤中，不算應有
+        self.assertIn("狀態：DEGRADED", msg)
+
+    def test_H22_美股聖誕休市與報告延遲不誤報(self):
+        sessions = [tr.dt.date(2026, 12, d) for d in (22, 23, 24, 28)]
+        for when in ((2026, 12, 28, 23, 30), (2026, 12, 29, 7, 0)):  # 後者美股剛收盤 1 小時
+            now = tr.dt.datetime(*when, tzinfo=tr.TAIPEI)
+            self.assertIn("美股行情新鮮度：FRESH", self._us_report("2026-12-24", now, sessions))
+        late = tr.dt.datetime(2026, 12, 29, 23, 30, tzinfo=tr.TAIPEI)
+        self.assertIn("美股行情新鮮度：STALE", self._us_report("2026-12-24", late, sessions))
+
+    def test_H24_美股交易日由SPY日線解析且主機失敗時換備援(self):
+        opened = int(tr.dt.datetime(2026, 12, 21, 9, 30, tzinfo=tr.US_EASTERN).timestamp())
+        body = io.BytesIO(tr.json.dumps({"chart": {"result": [{"timestamp": [opened]}]}}).encode())
+        with mock.patch.object(tr.urllib.request, "urlopen", side_effect=[OSError("429"), body]):
+            self.assertEqual(tr._us_sessions(), [tr.dt.date(2026, 12, 21)])
+
+    def test_H23_美股交易日或收盤狀態不明標UNKNOWN(self):
+        now = tr.dt.datetime(2026, 12, 22, 23, 30, tzinfo=tr.TAIPEI)
+        day = [tr.dt.date(2026, 12, 21)]
+        for msg in (self._us_report("2026-12-21", now, []),
+                    self._us_report("2026-12-21", now, day, finalized=False)):
+            self.assertIn("美股行情新鮮度：UNKNOWN", msg)
+            self.assertIn("狀態：UNKNOWN", msg)
 
     def test_H1_完整健康資料與QA成功才是HEALTHY(self):
         msg = self._report()
