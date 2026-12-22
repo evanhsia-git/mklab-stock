@@ -811,6 +811,10 @@ with tempfile.TemporaryDirectory() as _prov_tmp:
           and _prov.get("taiex_as_of") == "2026-12-11"
           and _prov.get("taiex_source") == "TWSE MI_INDEX"
           and _prov.get("taiex_finalized") is True, str(_prov))
+    # 實例：12/23 凌晨補跑時 indices.json 為 12-23、月檔為 12-22，QA 因日期不一致擋下整班台股更新
+    _prov_late = _bd._source_provenance(_indices_path, {"meta": {"as_of": "2026-12-10"}, "indices": _indices_doc["indices"]})
+    check("Digest P1：provenance 日期取自雜湊的同一份 indices.json，不取月檔合併日期",
+          _prov_late.get("indices_meta_as_of") == "2026-12-11", str(_prov_late))
 import unittest.mock as _mock_digest
 
 

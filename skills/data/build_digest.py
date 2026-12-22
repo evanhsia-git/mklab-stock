@@ -131,16 +131,17 @@ def _source_provenance(indices_path=None, indices_data=None):
         with open(indices_path, "rb") as _f:
             raw = _f.read()
         sha256 = hashlib.sha256(raw).hexdigest()
-    except OSError:
-        sha256 = None
+        # 日期必須取自同一份檔案：indices_data 可能是月檔合併結果，跨午夜執行時兩者日期不同。
+        file_as_of = (json.loads(raw).get("meta") or {}).get("as_of")
+    except (OSError, ValueError, AttributeError):
+        sha256 = file_as_of = None
     if indices_data is None:
         indices_data = load_json("indices.json")
     rows = (indices_data or {}).get("indices") or []
     twii = next((r for r in rows if isinstance(r, dict) and r.get("yf") == "^TWII"), None)
-    meta = (indices_data or {}).get("meta") or {}
     return {
         "indices_sha256": sha256,
-        "indices_meta_as_of": meta.get("as_of"),
+        "indices_meta_as_of": file_as_of,
         "taiex_as_of": twii.get("as_of") if twii else None,
         "taiex_source": twii.get("source") if twii else None,
         "taiex_finalized": twii.get("finalized") is True if twii else False,
