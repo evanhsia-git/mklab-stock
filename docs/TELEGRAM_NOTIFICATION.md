@@ -123,7 +123,7 @@ repo 頁面 → **Settings → Secrets and variables → Actions → New reposit
 
 `full-test` **不是另外複製的測試模板**，而是直接呼叫正式每日報告產生器，因此格式與正式每日通知保持一致。報告中的執行時間及 Actions 連結會對應本次手動測試 run；網站、資料與 QA 狀態則依產生報告當下可取得的資料顯示。Pages builds API 若因權限不足回覆 403/404，依正式程式規則顯示 N/A，不會因此誤判網站故障。
 
-原本的 `scripts/db_status_message.py` 暫時保留作為既有工具，但不再列為手動 workflow 的訊息選項；資料庫數量與容量等資訊已由完整健康報告涵蓋。此階段不刪除舊產生器，避免不必要的清理風險。
+資料庫數量與容量等資訊由完整健康報告涵蓋；原本的 `scripts/db_status_message.py` 已移除。
 
 ### 5.6 測試安全範圍
 
