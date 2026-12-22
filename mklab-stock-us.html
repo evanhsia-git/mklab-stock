@@ -56,7 +56,7 @@ let usStockTable = null;
       const stocks = (stockDoc && Array.isArray(stockDoc.stocks)) ? stockDoc.stocks : [];
       // 擴充 US 股票資料：計算 52週位階，加上 N/A 欄位
       const extendedStocks = stocks.map(r => {
-        // 月漲跌% / 年漲跌%：由 fetch_us_returns.py（yfinance 調整後收盤）產生；缺值顯示「-」
+        // 月漲跌% / 年漲跌%：由 fetch_us_data.py returns（yfinance 調整後收盤）產生；缺值顯示「-」
         const chg_1m = r.chg_1m ?? null;
         const chg_1y = r.chg_1y ?? null;
         let pos52 = null;

@@ -977,7 +977,7 @@ class StaleCarrySemantics(unittest.TestCase):
 # ============================================================
 # Cathay ETF MoneyDJ all-holdings adapter tests.
 
-PATH = os.path.join(ROOT, "skills", "data", "fetch_etf_holdings_cathay.py")
+PATH = os.path.join(ROOT, "skills", "data", "fetch_etf_holdings_official.py")
 spec_cathay = importlib.util.spec_from_file_location("fetch_etf_holdings_cathay", PATH)
 module = importlib.util.module_from_spec(spec_cathay)
 spec_cathay.loader.exec_module(module)
@@ -1122,7 +1122,7 @@ def _load_parser(modname, relpath):
 
 def run_ftft():
     """富蘭克林華美月報解析（2026-10-31 月報 fixture）"""
-    m = _load_parser("ftft", "skills/data/fetch_etf_holdings_ftft_monthly.py")
+    m = _load_parser("ftft", "skills/data/fetch_etf_holdings_official.py")
     results = []
 
     def check(name, cond, detail=""):
@@ -1160,7 +1160,7 @@ def run_ftft():
 
 def run_uobam():
     """大華銀投信 PCF XLSX 解析（2026-11-23 實抓結構 fixture）"""
-    m = _load_parser("uobam", "skills/data/fetch_etf_holdings_uobam.py")
+    m = _load_parser("uobam", "skills/data/fetch_etf_holdings_official.py")
     results = []
 
     def check(name, cond, detail=""):
@@ -1217,11 +1217,11 @@ def run_uobam():
           items_b and items_b[0][0] == "US097023DU67", str((items_b or [[]])[0]))
 
     # ── 驗證規則（資料誠信）──
-    ok, msg = m.validate("009815", items)
+    ok, msg = m.uobam_validate("009815", items)
     check("驗證通過（權重合計 46.88+…>50% 需樣本；此處以完整欄位驗證）",
           ok or "超界" in msg, msg)  # 3 筆 fixture 46.88% 會被 50% 下限擋下＝正確行為
     dup = [["AAPL US", "蘋果", 30.0, 100], ["AAPL US", "蘋果", 20.0, 50]]
-    ok2, msg2 = m.validate("X", dup)
+    ok2, msg2 = m.uobam_validate("X", dup)
     check("重複代號擋下", not ok2, msg2)
 
     # ── 壞資料特徵 ──
@@ -1232,7 +1232,7 @@ def run_uobam():
 
 def run_usitc():
     """聯邦投信 PCF 解析（2026-11-24 實抓結構 fixture）"""
-    m = _load_parser("usitc", "skills/data/fetch_etf_holdings_usitc.py")
+    m = _load_parser("usitc", "skills/data/fetch_etf_holdings_official.py")
     results = []
 
     def check(name, cond, detail=""):
@@ -1274,13 +1274,13 @@ def run_usitc():
     check("含點代號不動", m.strip_country("BRK.B US") == "BRK.B")
 
     # 3) 驗證規則（資料誠信）
-    ok, msg = m.validate("009804", items, (extra or {}).get("futures", []))
+    ok, msg = m.usitc_validate("009804", items, (extra or {}).get("futures", []))
     check("驗證通過（權重合計含期貨 99.95%）", ok, msg)
     dup = [["2330", "台積電", 50.0, 100], ["2330", "台積電", 30.0, 50]]
-    ok2, msg2 = m.validate("X", dup, [])
+    ok2, msg2 = m.usitc_validate("X", dup, [])
     check("重複代號擋下", not ok2, msg2)
     over = [["2330", "台積電", 200.0, 100]]
-    ok3, msg3 = m.validate("X", over, [])
+    ok3, msg3 = m.usitc_validate("X", over, [])
     check("權重合計超界擋下", not ok3, msg3)
 
     # 4) 壞資料特徵（「查無任何資料」列不收）

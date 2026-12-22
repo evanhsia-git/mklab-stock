@@ -393,12 +393,12 @@ def _holdings_period(today):
     return f"{today[:7]}-H1" if 1 <= int(today[8:10]) <= 15 else f"{today[:7]}-H2"
 
 
-# 投信持股來源（與 daily 班 workflow 既有 5 支腳本一一對應；順序＝現行順序）
+# 投信持股來源：(名稱, 腳本與參數)；順序＝執行順序
 HOLDINGS_SOURCES = [
-    ("cathay", "skills/data/fetch_etf_holdings_cathay.py"),
-    ("usitc", "skills/data/fetch_etf_holdings_usitc.py"),
-    ("uobam", "skills/data/fetch_etf_holdings_uobam.py"),
-    ("ftft", "skills/data/fetch_etf_holdings_ftft_monthly.py"),
+    ("cathay", "skills/data/fetch_etf_holdings_official.py cathay"),
+    ("usitc", "skills/data/fetch_etf_holdings_official.py usitc"),
+    ("uobam", "skills/data/fetch_etf_holdings_official.py uobam"),
+    ("ftft", "skills/data/fetch_etf_holdings_official.py ftft"),
     ("active", "skills/data/fetch_etf_holdings_active.py"),
 ]
 
@@ -643,7 +643,8 @@ def cmd_holdings_run(args):
             print(f"[holdings] {name}: dry-run 待執行（{script}）")
             ran.append(name)
             continue
-        command = [MKLAB_PY, os.path.join(ROOT, script)]
+        script_path, *script_args = script.split()
+        command = [MKLAB_PY, os.path.join(ROOT, script_path), *script_args]
         failed_symbols = None
         result_schema_version = None
         if name == "active":

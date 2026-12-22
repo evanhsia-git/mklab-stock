@@ -1024,7 +1024,7 @@ def _load(name):
 
 
 fme = _load("fetch_market_extras")
-ime = _load("integrate_market_extras")
+ime = _load("fetch_market_extras")
 
 
 class RocDate(unittest.TestCase):
