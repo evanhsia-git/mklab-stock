@@ -776,17 +776,17 @@ def _sec_digest_provenance(stocks_data):
             c.error("stocks.json meta.as_of 無效，無法核對 Digest 日期", "", "data/stocks.json")
             add(c)
             return
-        digest_path = os.path.join(ROOT, "data", "digest", as_of.replace("-", "") + ".json")
-        if not os.path.isfile(digest_path):
-            c.error(f"本次行情已重建 Digest，但缺少 {digest_path}", "重新執行 build_digest.py", digest_path)
+        digest_path = os.path.join(ROOT, "data", "digest", f"digest-{as_of[:7]}.json")
+        month_digests = _read_json(digest_path).get("digests") or {} if os.path.isfile(digest_path) else {}
+        digest = month_digests.get(as_of.replace("-", ""))
+        if digest is None:
+            c.error(f"本次行情已重建 Digest，但 {digest_path} 缺少 {as_of}", "重新執行 build_digest.py", digest_path)
             add(c)
             return
         indices_path = os.path.join(ROOT, "data", "indices.json")
         with open(indices_path, "rb") as f:
             indices_raw = f.read()
         indices_sha = hashlib.sha256(indices_raw).hexdigest()
-        with open(digest_path, encoding="utf-8") as f:
-            digest = json.load(f)
         indices = json.loads(indices_raw.decode("utf-8"))
         provenance = digest.get("source_provenance")
         errors = []

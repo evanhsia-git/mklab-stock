@@ -510,15 +510,18 @@
     try {
       const idx = await MKLAB.data.json('digest/index');
       // 只接受正式 YYYYMMDD 日期；讀取索引內全部候選，再挑出最近 30 筆有效摘要。
-      // 不讓 backfill/dryrun 或損壞 JSON 佔用前 5 筆名額。
+      // 不讓損壞或缺漏的項目佔用前 5 筆名額。
       const dates = ((idx && Array.isArray(idx.dates)) ? idx.dates : [])
         .filter(d => /^\d{8}$/.test(String(d || '')));
       if (!dates.length) { document.getElementById('digestEmpty').style.display = 'block'; return; }
-      const loaded = await Promise.all(dates.map(d =>
-        MKLAB.data.json('digest/' + d).then(data => ({ requestedDate: d, data })).catch(() => null)
+      // 每日摘要存成月份檔 digest-YYYY-MM.json；同月只下載一次，單月失敗不影響其他月份。
+      const months = {};
+      await Promise.all([...new Set(dates.map(d => d.slice(0, 4) + '-' + d.slice(4, 6)))].map(m =>
+        MKLAB.data.json('digest/digest-' + m).then(doc => { months[m] = (doc && doc.digests) || {}; }).catch(() => { months[m] = {}; })
       ));
+      const loaded = dates.map(d => ({ requestedDate: d, data: months[d.slice(0, 4) + '-' + d.slice(4, 6)][d] }));
       const digests = loaded
-        .filter(x => x && x.data && /^\d{4}-\d{2}-\d{2}$/.test(String(x.data.date || ''))
+        .filter(x => x.data && /^\d{4}-\d{2}-\d{2}$/.test(String(x.data.date || ''))
           && x.data.date.replace(/-/g, '') === x.requestedDate
           && typeof x.data.generated_at === 'string')
         .slice(0, 30)

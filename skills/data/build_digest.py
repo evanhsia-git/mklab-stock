@@ -9,14 +9,14 @@ build_digest.py — 每日市場摘要 + RSS Feed 產生器
   - 零密鑰：完全不需要任何 API key 或第三方服務。
   - Fork First：純 Python stdlib（json / datetime / os / glob / xml escape），
     不需要 pip install 任何套件。
-  - 低維護：RSS 每次執行都從 data/digest/*.json「重新完整產生」，而不是對舊的
+  - 低維護：RSS 每次執行都從 data/digest/ 的月份檔「重新完整產生」，而不是對舊的
     rss.xml 做增量修改，避免累積性的 XML 損毀風險；舊摘要只保留最近 30 篇。
 
 用法：
   python skills/data/build_digest.py
 
 輸出：
-  data/digest/{YYYYMMDD}.json   結構化每日摘要（供未來查詢 / digest 頁使用）
+  data/digest/digest-{YYYY-MM}.json   每日摘要月份檔，digests 以 YYYYMMDD 為鍵（digest 頁與 RSS 使用）
   rss.xml                       repo 根目錄，GitHub Pages 直接可訂閱
 """
 import json
@@ -30,6 +30,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_months  # noqa: E402
+from data_rules import atomic_write_json  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA_DIR = os.path.join(ROOT, 'data')
@@ -397,17 +398,37 @@ def build_digest():
     return digest
 
 
+def month_path(date):
+    """某日（YYYY-MM-DD 或 YYYYMMDD）摘要所在的月份檔路徑。"""
+    key = str(date).replace('-', '')
+    return os.path.join(DIGEST_DIR, f'digest-{key[:4]}-{key[4:6]}.json')
+
+
+def load_month(path):
+    """讀取月份檔；不存在回傳空白月份。
+
+    檔案損壞或結構不符時直接拋出，不當成空白：一個檔案存放整個月，
+    若照常寫回會清掉當月其他日期的摘要。
+    """
+    if not os.path.exists(path):
+        return {'schema_version': '1.0.0', 'month': os.path.basename(path)[7:14], 'digests': {}}
+    with open(path, encoding='utf-8') as f:
+        doc = json.load(f)
+    if not isinstance(doc, dict) or not isinstance(doc.get('digests'), dict):
+        raise ValueError(f'摘要月份檔結構不符：{path}')
+    return doc
+
+
 def save_digest(digest):
-    os.makedirs(DIGEST_DIR, exist_ok=True)
-    fname = digest['date'].replace('-', '') + '.json'
-    path = os.path.join(DIGEST_DIR, fname)
+    key = digest['date'].replace('-', '')
+    path = month_path(key)
+    month_doc = load_month(path)
+    _old = month_doc['digests'].get(key)
     # 同一 Digest 日期重跑時，來源暫時失敗不得清空既有有效 market。
     # 已核驗值原樣保留；舊版未帶定稿證據的有效值也保留原數值，但明確降為未核驗，
     # 不跨日期補值、不把舊版資料升級成官方 finalized。
-    if digest.get("market") is None and os.path.exists(path):
+    if digest.get("market") is None and _old is not None:
         try:
-            with open(path, encoding="utf-8") as _f:
-                _old = json.load(_f)
             _old_market = _old.get("market")
             _close = _old_market.get("close") if isinstance(_old_market, dict) else None
             _chg = _old_market.get("chg_pct") if isinstance(_old_market, dict) else None
@@ -433,7 +454,7 @@ def save_digest(digest):
                     _legacy["verification"] = "legacy-preserved-unverified"
                     digest["market"] = _legacy
                     print("[build_digest] 官方來源暫不可用：保留同日既有 market（標記未重新核驗）")
-        except (OSError, ValueError, TypeError, AttributeError):
+        except (ValueError, TypeError, AttributeError):
             pass
     # 無論 market 是本次新建或沿用舊值，provenance 的 TAIEX 欄位
     # 都必須描述最終寫入的 market；indices SHA/meta 仍保留本次讀取證據。
@@ -443,9 +464,10 @@ def save_digest(digest):
         _provenance["taiex_as_of"] = _final_market.get("as_of") if isinstance(_final_market, dict) else None
         _provenance["taiex_source"] = _final_market.get("source") if isinstance(_final_market, dict) else None
         _provenance["taiex_finalized"] = _final_market.get("finalized") is True if isinstance(_final_market, dict) else False
-    with open(path, 'w', encoding='utf-8') as f:
-        json.dump(digest, f, ensure_ascii=False, indent=2)
-    print(f'[build_digest] 已寫入 {path}')
+    month_doc['digests'][key] = digest
+    month_doc['digests'] = dict(sorted(month_doc['digests'].items()))
+    atomic_write_json(path, month_doc, compact=False)
+    print(f'[build_digest] 已寫入 {path}（{key}）')
     return path
 
 
@@ -467,33 +489,29 @@ def digest_to_text(d):
     return '\n'.join(lines) if lines else '今日無足夠資料產生摘要。'
 
 
-def _official_digest_files():
-    """只回傳檔名與內容日期一致、具有效生成時間的正式 YYYYMMDD 摘要。"""
+def _official_digests():
+    """只回傳鍵與內容日期一致、具有效生成時間的正式摘要，新到舊排序。"""
     valid = []
-    for fp in glob.glob(os.path.join(DIGEST_DIR, '*.json')):
-        stem = os.path.basename(fp)[:-5]
-        if not (len(stem) == 8 and stem.isdigit()):
-            continue  # backfill、dryrun、index 等非正式檔不進索引或 RSS
-        try:
-            file_date = datetime.strptime(stem, '%Y%m%d').date()
-            with open(fp, encoding='utf-8') as f:
-                d = json.load(f)
-            digest_date = datetime.strptime(str(d.get('date') or ''), '%Y-%m-%d').date()
-            generated_at = d.get('generated_at')
-            if digest_date != file_date or not isinstance(generated_at, str):
-                continue
-            datetime.fromisoformat(generated_at.replace('Z', '+00:00'))
-        except (OSError, ValueError, TypeError, json.JSONDecodeError):
-            continue  # 單筆損壞或日期不符不得污染整份索引/RSS
-        valid.append((stem, fp, d))
+    for fp in glob.glob(os.path.join(DIGEST_DIR, 'digest-[0-9][0-9][0-9][0-9]-[0-9][0-9].json')):
+        for key, d in load_month(fp)['digests'].items():
+            try:
+                key_date = datetime.strptime(key, '%Y%m%d').date()
+                digest_date = datetime.strptime(str(d.get('date') or ''), '%Y-%m-%d').date()
+                generated_at = d.get('generated_at')
+                if digest_date != key_date or month_path(key) != fp or not isinstance(generated_at, str):
+                    continue
+                datetime.fromisoformat(generated_at.replace('Z', '+00:00'))
+            except (ValueError, TypeError, AttributeError):
+                continue  # 單筆日期不符或格式錯誤不得污染整份索引／RSS
+            valid.append((key, d))
     return sorted(valid, key=lambda item: item[0], reverse=True)
 
 
 def build_rss():
-    """只從有效正式日期摘要產生 RSS，排除 backfill/dryrun 與損壞檔案。"""
-    records = _official_digest_files()[:MAX_RSS_ITEMS]
+    """只從有效正式日期摘要產生 RSS，排除日期不符的項目。"""
+    records = _official_digests()[:MAX_RSS_ITEMS]
     items = []
-    for date_key, fp, d in records:
+    for date_key, d in records:
         title = f"mklab-stock 每日摘要 {d['date']}"
         desc = digest_to_text(d).replace('\n', ' / ')
         link = f"{SITE_URL}mklab-stock-digest.html?date={date_key}"
@@ -525,9 +543,9 @@ def build_rss():
 
 
 def build_index():
-    """建立最近 60 筆有效正式摘要索引；保留所有歷史 JSON，不刪除舊檔。"""
-    records = _official_digest_files()
-    dates = [date_key for date_key, _, _ in records[:60]]
+    """建立最近 60 筆有效正式摘要索引；不刪除任何月份檔。"""
+    records = _official_digests()
+    dates = [date_key for date_key, _ in records[:60]]
     index_path = os.path.join(DIGEST_DIR, 'index.json')
     with open(index_path, 'w', encoding='utf-8') as f:
         json.dump({'dates': dates}, f, ensure_ascii=False, indent=2)
