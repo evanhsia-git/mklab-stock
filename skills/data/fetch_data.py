@@ -1868,8 +1868,11 @@ def run_indices():
         indices_cfg = []
         etfs_cfg = []
         for m in cfg["markets"]:
-            indices_cfg.extend(m.get("indices", []))
-            etfs_cfg.extend(m.get("etfs", []))
+            # 新結構的市場別記在 markets[].market，標的本身沒有 market 欄位；必須帶入每筆標的，
+            # 否則下游依 market 篩選的 International Market 月檔會永遠判為「無資料」而跳過寫入。
+            for key, bucket in (("indices", indices_cfg), ("etfs", etfs_cfg)):
+                bucket.extend({**item, "market": item.get("market") or m.get("market")}
+                              for item in m.get(key, []))
         macro_cfg = cfg.get("macro", [])
     else:
         LOG.info(f"indices 模式基準日 {stamp}，指數數={len(cfg.get('indices', []))}，ETF數={len(cfg.get('etfs', []))} (舊結構)")
@@ -1880,6 +1883,7 @@ def run_indices():
     sector_cache = {}
     sector_cache_loaded = False
     sector_official_ok = False
+    fallback_used = {}  # 主代號 → 實際取得行情的備援代號（供月檔標示來源）
 
     def fetch_one(item):
         nonlocal sector_cache_loaded, sector_official_ok
@@ -1920,9 +1924,9 @@ def run_indices():
                     last_err = f"{sym} all NaN"
                     continue
                 last = valid.iloc[-1]
-                prev = valid.iloc[-2] if len(valid) > 1 else last
                 close = float(last["Close"])
-                prev_close = float(prev["Close"])
+                # 只有一筆有效收盤時沒有前一日可比：留 null，不可拿自己當前收而算出假的 0%
+                prev_close = float(valid.iloc[-2]["Close"]) if len(valid) > 1 else None
                 chg_pct = round((close - prev_close) / prev_close * 100, 2) if prev_close else None
                 # 20D（月漲跌）：正式計算函式 calc_chg_20d（本檔模組層）——測試直接驗證該函式，
                 # 此處只負責餵入原始 Close 序列（NaN 由函式自行排除）
@@ -1940,11 +1944,13 @@ def run_indices():
                              f"3mo 窗口有效收盤僅 {n_valid} 筆（<20），疑似來源資料洞——明班重抓可對照")
                 rec = {
                     "close": round(close, 2),
-                    "prev_close": round(prev_close, 2),
+                    "prev_close": round(prev_close, 2) if prev_close is not None else None,
                     "chg_pct": chg_pct,
                     "chg_20d": chg_20d,
                     "as_of": str(last.name.date()),
                 }
+                if sym != item.get("yf"):
+                    fallback_used[item.get("yf")] = sym
                 if sym == "^TWII":
                     # 使用台股「最近已完成交易日」而非 yfinance 最新日線日期。
                     # 盤中 yfinance 可能已產生當日 bar，但 TWSE 尚未公布定稿收盤；
@@ -2188,14 +2194,17 @@ def run_indices():
             LOG.warn(f"Global Market indices 月檔寫入例外（舊 indices.json 不受影響）：{_gm_error}")
 
     # ===== P2: International Market indices 獨立月檔（直接寫入，保持現有文件名）=====
-    _intl_indices = [r for r in indices if r.get("market") in ("CN", "HK", "JP", "KR", "EU")]
-    # Schema 要求 code 欄位（yf 即 code）
-    _intl_indices_for_writer = []
-    for _r in _intl_indices:
-        _r_copy = dict(_r)
-        if "yf" in _r_copy and "code" not in _r_copy:
-            _r_copy["code"] = _r_copy["yf"]
-        _intl_indices_for_writer.append(_r_copy)
+    def _intl_record(row):
+        """補上 International Schema 需要的 code 與來源、品質標示；不改動行情值。"""
+        rec = {**row, "code": row.get("code") or row.get("yf")}
+        rec["source"] = row.get("source") or "yfinance"
+        rec["data_quality"] = "valid" if row.get("close") is not None else "missing"
+        if row.get("yf") in fallback_used:
+            rec["source_symbol"] = fallback_used[row["yf"]]
+        return rec
+
+    _intl_indices_for_writer = [
+        _intl_record(r) for r in indices if r.get("market") in ("CN", "HK", "JP", "KR", "EU")]
     _intl_success = [r for r in _intl_indices_for_writer if r.get("close") is not None]
     _intl_failed = [r for r in _intl_indices_for_writer if r.get("close") is None]
     _intl_success_count = len(_intl_success)
@@ -2232,6 +2241,9 @@ def run_indices():
         LOG.info("International Market indices 無資料，跳過月檔寫入")
         _intl_write_ok = True  # 主動跳過，不視為失敗
         _intl_skipped = True
+    elif _intl_success_count == 0:
+        # 全數抓取失敗：不得以整批 null 覆蓋最後有效月檔
+        LOG.warn("International Market indices 本輪 0 筆有效行情，保留既有月檔")
     else:
         try:
             # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
@@ -2246,14 +2258,8 @@ def run_indices():
             LOG.warn(f"International Market indices 月檔寫入例外：{_intl_error}")
 
     # ===== P2: International Market ETFs 獨立月檔（直接寫入，保持現有文件名）=====
-    _intl_etfs = [r for r in etfs if r.get("market") in ("CN", "HK", "JP", "EU")]
-    # Schema 要求 code 欄位（yf 即 code）
-    _intl_etfs_for_writer = []
-    for _r in _intl_etfs:
-        _r_copy = dict(_r)
-        if "yf" in _r_copy and "code" not in _r_copy:
-            _r_copy["code"] = _r_copy["yf"]
-        _intl_etfs_for_writer.append(_r_copy)
+    _intl_etfs_for_writer = [
+        _intl_record(r) for r in etfs if r.get("market") in ("CN", "HK", "JP", "EU")]
     _intl_etf_success = [r for r in _intl_etfs_for_writer if r.get("close") is not None]
     _intl_etf_failed = [r for r in _intl_etfs_for_writer if r.get("close") is None]
     _intl_etf_success_count = len(_intl_etf_success)
@@ -2290,6 +2296,9 @@ def run_indices():
         LOG.info("International Market ETFs 無資料，跳過月檔寫入（Schema 不允許空資料）")
         _intl_etf_write_ok = True  # 主動跳過，不視為失敗
         _intl_etf_skipped = True
+    elif _intl_etf_success_count == 0:
+        # 全數抓取失敗：不得以整批 null 覆蓋最後有效月檔
+        LOG.warn("International Market ETFs 本輪 0 筆有效行情，保留既有月檔")
     else:
         try:
             # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
