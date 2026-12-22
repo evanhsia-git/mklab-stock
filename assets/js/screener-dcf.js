@@ -1,6 +1,6 @@
 /*
  * screener-dcf.js — Screener「DCF 估值」分頁（估值參考表 + 個股細節 + 5 年 DCF 試算）
- * 依賴：mklab-core.js（MKLAB.data、MKLAB.DataTable、MKLAB.exportCSV、MKLAB.registerExport）、valuation.js（MKLAB_VAL）
+ * 依賴：mklab-core.js（MKLAB.data、MKLAB.DataTable、MKLAB.exportCSV、MKLAB.registerExport）、table-views.js（表格欄位）、valuation.js（MKLAB_VAL）
  * 安全：所有使用者可控或資料來源的文字一律以 textContent 寫入，不使用 innerHTML 拼接。
  */
 (function () {
@@ -8,10 +8,9 @@
   const V = window.MKLAB_VAL;
   if (!V || !window.MKLAB) return;
 
-  const PER = 10;
   const PREF_KEY = 'mklab.screener.dcf.params';
   const DEFAULTS = { g: 8, gT: 2, wacc: 9, yield: 5 };
-  const VAL_COLS = ['sym', 'name', 'price', 'val_graham', 'val_pe', 'val_pb', 'val_yield', 'val_ref', 'val_upside', 'val_note'];
+  const VAL_COLS = MKLAB.TABLE_VIEWS.dvTable.cols;   // 顯示與匯出共用同一組欄位
   const cache = {};        // market -> normalized rows
   const valCache = {};     // market -> valuation rows（依目前參數）
   let market = 'tw';
@@ -140,9 +139,7 @@ function num(id) {
     setText('dvCount', `符合 ${rows.length} / ${rows0.length} 檔（${market === 'tw' ? '台股' : '美股'}${tail}）`);
     if (!valTable) {
       // 不使用共用的頁碼列（1000+ 筆會產生 100+ 個按鈕），改用本頁的精簡翻頁
-      valTable = MKLAB.DataTable('dvTable', {
-        cols: VAL_COLS, rows, pageSize: PER, defaultSort: 'val_upside',
-      });
+      valTable = MKLAB.DataTable('dvTable', { rows });
     } else {
       valTable.setRows(rows);
     }
@@ -154,7 +151,7 @@ function num(id) {
     const box = el('dvPager');
     if (!box || !valTable) return;
     box.textContent = '';
-    const total = Math.max(1, Math.ceil(valTable.rows.length / PER));
+    const total = Math.max(1, Math.ceil(valTable.rows.length / valTable.pageSize));
     const cur = Math.min(Math.max(1, valTable.page || 1), total);
     const go = (p) => { valTable.page = p; valTable.render(); renderPager(); };
     const prev = el2('button', 'dv-btn', '‹ 上一頁');

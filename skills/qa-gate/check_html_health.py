@@ -39,6 +39,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CORE_SCRIPT_DEPS = [
     (re.compile(r'\bMKLAB\.data\.'), 'assets/js/data-client.js'),
     (re.compile(r'\bMKLAB\.(DataTable|Drawer|Shell|Watch|Notes|Portfolio|initDrawer|setFreshness|loadFreshness|BreadthPanel|cellPct)\b'), 'assets/js/mklab-core.js'),
+    (re.compile(r'\bMKLAB\.(DataTable|TABLE_VIEWS)\b'), 'assets/js/table-views.js'),
 ]
 
 # 全站共用外框：頁首、抽屜、頁尾只寫在這個檔案，頁面以 <script> 載入
