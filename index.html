@@ -143,16 +143,10 @@
             if (el && v.close != null) {
               el.textContent = Number(v.close).toLocaleString();
               // 2026-12-02（Ivan 指示）：主要數值固定白色（不上色）；漲跌變色只給下方 1D/20D 行
-              const hasPct = typeof v.chg_pct === 'number' && !Number.isNaN(v.chg_pct);
               el.className = 'card-val';
               if (chgEl) {
                 // 1D（日漲跌）＋20D（月漲跌，20 個交易日）——缺值顯示 '-' 不補 0
-                const has20 = typeof v.chg_20d === 'number' && !Number.isNaN(v.chg_20d);
-                const d1 = hasPct ? ((v.chg_pct > 0 ? '+' : '') + v.chg_pct.toFixed(2) + '%') : '-';
-                const d20 = has20 ? ((v.chg_20d > 0 ? '+' : '') + v.chg_20d.toFixed(2) + '%') : '-';
-                chgEl.textContent = '1D ' + d1 + ' · 20D ' + d20;
-                const cls = hasPct ? (v.chg_pct >= 0 ? ' up' : ' down') : '';
-                chgEl.className = 'card-sub' + cls;
+                chgEl.innerHTML = MKLAB.chgLine([['1D', v.chg_pct], ['20D', v.chg_20d]]);
               }
             }
           });
@@ -187,11 +181,7 @@
               // 顯示漲跌幅（1D＋20D，與全球股市卡片一致）
               const chgEl = document.getElementById(`m-chg-${d.id}`);
               if (chgEl && v && typeof v === 'object' && v.chg_pct != null) {
-                const pct = Number(v.chg_pct);
-                const has20 = v.chg_20d != null && !Number.isNaN(Number(v.chg_20d));
-                const d20 = has20 ? ((Number(v.chg_20d) > 0 ? '+' : '') + Number(v.chg_20d).toFixed(2) + '%') : '-';
-                chgEl.textContent = '1D ' + ((pct > 0 ? '+' : '') + pct.toFixed(2) + '%') + ' · 20D ' + d20;
-                chgEl.className = 'card-sub ' + (pct >= 0 ? 'up' : 'down');
+                chgEl.innerHTML = MKLAB.chgLine([['1D', v.chg_pct], ['20D', v.chg_20d]]);
               }
             } else if (el) {
               el.textContent = '暫不提供';
@@ -250,7 +240,7 @@
         ];
         const html = periods.map(p => {
           const v = pctChange(arr, p.back);
-          const cls = v == null ? '' : (v >= 0 ? 'up' : 'down');
+          const cls = MKLAB.chgClass(v);
           const txt = v == null ? '-' : (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
           return `<div class="card"><div class="card-title">${p.label}</div><div class="card-val ${cls}">${txt}</div></div>`;
         }).join('');

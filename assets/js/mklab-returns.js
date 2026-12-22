@@ -291,7 +291,7 @@
         return '<tr><td>' + r.sym + '</td><td>' + r.name + '</td><td colspan="3" class="text-muted">' +
           (r.failed ? '資料載入失敗，請稍後再試' : '資料不足（此區間無法取得基準日收盤）') + '</td></tr>';
       }
-      const cls = r.s.final >= 0 ? 'up' : 'down';
+      const cls = global.MKLAB.chgClass(r.s.final);
       // 基準日早於該標的資料起點時，改用首個交易日並標註，避免被誤讀成當天就有價格
       const baseCell = r.s.baseDate + (r.s.listedBase ? ' <span class="text-muted">（上市首日）</span>' : '');
       // 基準日之後有分割／減資：主要顯示還原價，並附上當時的實際收盤

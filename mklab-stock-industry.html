@@ -150,10 +150,10 @@
         const svg = industrySpark(d);
         const movers = stocksLoaded ? computeMovers(d.nm) : null;
         const moversHtml = movers
-          ? `<span class="up">▲${movers.gainer.sym} ${fmtPct(movers.gainer.chg)}</span> <span class="down">▼${movers.loser.sym} ${fmtPct(movers.loser.chg)}</span>`
+          ? `<span class="${MKLAB.chgClass(movers.gainer.chg)}">▲${movers.gainer.sym} ${fmtPct(movers.gainer.chg)}</span> <span class="${MKLAB.chgClass(movers.loser.chg)}">▼${movers.loser.sym} ${fmtPct(movers.loser.chg)}</span>`
           : '領漲/領跌 資料載入中…';
         return `<div class="icard ${activeInd === i ? 'on' : ''}" onclick="selInd(${i})">
-          <div class="top"><span class="nm text-wrap">${d.nm}</span><span class="chg text-wrap ${d.chg >= 0 ? 'up' : 'down'}">${fmtPct(d.chg)}</span></div>
+          <div class="top"><span class="nm text-wrap">${d.nm}</span><span class="chg text-wrap ${MKLAB.chgClass(d.chg)}">${fmtPct(d.chg)}</span></div>
           <div class="meta text-wrap">${d.cnt} 檔</div>
           <div class="meta text-wrap text-xs">${moversHtml}</div>
           <div class="spark" title="近期報酬率趨勢（5D/20D/60D/120D/1Y 交易日口徑）">${svg}</div>

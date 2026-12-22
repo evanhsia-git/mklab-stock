@@ -233,8 +233,12 @@ html {
  * 原本一般 <a> 沒有任何樣式，會落到瀏覽器預設的深藍色（#0000EE），在深色主題下很不協調。
  * 這裡為深色／淺色主題各定義一組連結色，並統一 hover / visited 狀態。 */
 a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
-a:visited { color: var(--link-visited); }
-a:hover { color: var(--link-hover); }
+/* :where() 不增加權重：一般內文連結才用這兩個顏色，導覽（.nav a）、按鈕（.btn）等自訂顏色的連結
+ * 不會因為「已造訪」或滑過而變成紫色／藍色。 */
+a:where(:visited) { color: var(--link-visited); }
+a:where(:hover) { color: var(--link-hover); }
+/* 漲跌持平（MKLAB.chgClass 回傳 flat）：中性色；漲 .up／跌 .down 定義於 mklab-theme.css */
+.flat { color: var(--muted); }
 a.link, .drawer a, .footer .link, .rss-link { color: var(--link); text-decoration: none; }
 a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var(--link-hover); text-decoration: underline; }
 /* 導覽、品牌、按鈕類連結維持原本的樣式，不被上面的全域連結色覆蓋 */

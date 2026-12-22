@@ -145,7 +145,7 @@ function selectSym(sym) {
   currentSym = sym;
   document.querySelectorAll('#symList div').forEach(d => d.classList.toggle('on', d.dataset.s === sym));
   const m = STOCKS[sym];
-  const chgCls = m.chg >= 0 ? 'up' : 'down', chgTxt = (m.chg > 0 ? '+' : '') + m.chg + '%';
+  const chgCls = MKLAB.chgClass(m.chg), chgTxt = MKLAB.cellPct(m.chg);
   const kv = (k, v) => '<div><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
   // 公司行為標註（分割／反分割／減資）：價格一律顯示原始價，只加標籤。
   // ratio 語意＝新股/舊股：7＝1拆7、0.25＝4併1、0.75＝25%減資。

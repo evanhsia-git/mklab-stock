@@ -1557,3 +1557,38 @@ t('toMillions / ttmSum / fcfFromCashFlow 基本行為', () => {
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+// ═══ 漲跌顏色（全站共用 chgClass／chgLine，台灣慣例：漲紅 up、跌綠 down）═══
+(function () {
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const { loadScript, ROOT } = require('./_js');
+const { chgClass, chgLine, COLUMNS } = loadScript('assets/js/mklab-core.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS', name); } catch (e) { fail++; console.log('FAIL', name, '::', e.message); } }
+
+t('chgClass：漲 up、跌 down、持平 flat、缺值不上色', () => {
+  assert.strictEqual(chgClass(9.39), 'up');
+  assert.strictEqual(chgClass(-0.06), 'down');
+  for (const v of [0, 0.001, -0.001]) assert.strictEqual(chgClass(v), 'flat');
+  for (const v of [null, undefined, NaN, '']) assert.strictEqual(chgClass(v), '');
+});
+
+t('chgLine：1D 與 20D 各自依正負上色（KOSPI 1D 跌、20D 漲）', () => {
+  assert.strictEqual(chgLine([['1D', -0.06], ['20D', 9.39]]),
+    '<span class="down">1D -0.06%</span> · <span class="up">20D +9.39%</span>');
+  assert.strictEqual(chgLine([['1D', 0.48], ['20D', null]]),
+    '<span class="up">1D +0.48%</span> · <span class="">20D -</span>');
+});
+
+t('折溢價欄以實際資料欄取值，才能正確上色與排序', () => {
+  assert.strictEqual(COLUMNS.premium_discount.key, 'premium_discount_pct');
+});
+
+t('已造訪連結的紫色不得蓋過導覽與按鈕的顏色（須以 :where 降低權重）', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'assets/css/component.css'), 'utf8');
+  assert.ok(css.includes('a:where(:visited)') && !/(^|\})\s*a:(visited|hover)\s*\{/m.test(css));
+});
+
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
