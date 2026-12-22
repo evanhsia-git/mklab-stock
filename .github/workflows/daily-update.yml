@@ -35,6 +35,7 @@ on:
     - cron: "30 10 * * 6,0"   # 週末班：台北週六 18:30（tw-stock ROE）／週日 18:30（tw-etf Meta）
     - cron: "0 13 * * *"      # 每日 21:00 到期補跑班：只跑「資料日期落後最近交易日／本期未完成／上次失敗」的子任務
     - cron: "0 15 * * 0-4"      # 台北週一～五 23:00 最終補跑（UTC 週日～四），避開 21:00 漏跑後再驗一次資料日期
+    - cron: "0 1 1 * *"        # 每月 1 日台北 09:00：P3 UNTRADED_CANDIDATE 缺口核實
   workflow_dispatch:
     inputs:
       group:
@@ -110,6 +111,7 @@ jobs:
                   "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 19 * 60 + 30), # 週六、日 18:30，延遲寬限 60 分
                   "0 13 * * *":   ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60), # 每日 21:00，延遲寬限 60 分
                   "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
+                  "0 1 1 * *":    ({1, 2, 3, 4, 5, 6, 7}, 0, 24 * 60),                     # 每月 1 日 09:00，容忍排程延遲至次日
               }
               spec = windows.get(schedule)
               CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 0-4"}
@@ -117,6 +119,8 @@ jobs:
               if spec:
                   days, start, end = spec
                   allowed = now.isoweekday() in days and start <= minute < end
+                  if schedule == "0 1 1 * *":
+                      allowed = now.day in {1, 2} and start <= minute < end
                   if schedule in CATCHUP_SCHEDULES:
                       # 補跑班：延遲數小時屬常態，時段窗口會讓補跑形同虛設。改為任意時段皆可，
                       # 只排除台北平日台股盤中（09:00–15:00，資料尚未定稿）；是否真的抓資料由 due-gate 決定。
@@ -1203,8 +1207,15 @@ jobs:
             -f mode=due-only -f retry="$NEXT_ATTEMPT"
           echo "已觸發受控重試（retry=$NEXT_ATTEMPT；due-only）"
   p3-untreaded-audit:
-    needs: [retry-or-report]
-    if: always() && github.ref_name == 'main' && github.event.inputs.mode != 'dry-run'
+    needs: [schedule-guard, retry-or-report]
+    if: >-
+      always() &&
+      github.ref_name == 'main' &&
+      needs.schedule-guard.outputs.allowed == 'true' &&
+      (
+        (github.event_name == 'schedule' && github.event.schedule == '0 1 1 * *') ||
+        (github.event_name == 'workflow_dispatch' && github.event.inputs.mode != 'dry-run')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:

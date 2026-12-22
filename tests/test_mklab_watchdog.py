@@ -15,6 +15,7 @@ from unittest import mock
 import re
 import ast
 import tempfile
+from zoneinfo import ZoneInfo
 from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -2509,6 +2510,24 @@ class ScheduleAuditTests(unittest.TestCase):
             raise ValueError(f"workflow windows 含不支援語法：{ast.dump(node)}")
         parsed = safe_literal(ast.parse(match.group(1), mode="eval").body)
         self.assertEqual(parsed, g.SCHEDULE_AUDIT_WINDOWS)
+
+    def test_monthly_p3_audit_occurs_only_on_month_start_and_accepts_next_day_delay(self):
+        tz = ZoneInfo("Asia/Taipei")
+        delayed = g.audit_schedule_run(
+            {"databaseId": "monthly-delay", "createdAt": "2026-12-02T09:05:00+08:00",
+             "status": "completed", "conclusion": "success"},
+            "SCHEDULE: 0 1 1 * *\n[schedule-guard] allowed=true")
+        self.assertEqual(delayed["classification"], "IN_WINDOW")
+        occurrences = g.evaluate_expected_schedules(
+            now=dt.datetime(2026, 12, 4, 12, 0, tzinfo=tz),
+            audited_runs=[delayed],
+            incomplete_runs=[],
+            lookback_days=4,
+            audit_start_at=dt.datetime(2026, 1, 1, tzinfo=tz),
+        )
+        monthly = [item for item in occurrences if item.get("schedule") == "0 1 1 * *"]
+        self.assertEqual(len(monthly), 1)
+        self.assertEqual(monthly[0]["classification"], "DELAYED")
 
     def test_blocked_schedule_guard_fails_workflow_instead_of_green_skipped_run(self):
         workflow_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),

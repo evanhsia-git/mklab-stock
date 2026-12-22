@@ -2969,4 +2969,108 @@ except Exception as _us_etf_test_exc:
     check("P3 US ETF：最後有效資料保護回歸測試可執行", False,
           f"{type(_us_etf_test_exc).__name__}: {_us_etf_test_exc}")
 
+
+# P1 Global History：美東交易日、Shared Writer 原子保存、失敗保留 LKG 與重試。
+try:
+    import datetime as _gh_dt
+    from unittest import mock as _gh_mock
+    sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+    import fetch_global_history as _gh
+
+    _gh_now = _gh_dt.datetime(2026, 12, 22, 6, 30, tzinfo=__import__("zoneinfo").ZoneInfo("Asia/Taipei"))
+    class _GHHistory:
+        empty = False
+        index = [_gh_dt.datetime(2026, 12, 18), _gh_dt.datetime(2026, 12, 21)]
+    class _GHTicker:
+        def history(self, period):
+            return _GHHistory()
+    _gh_resolved = _gh.latest_valid_trading_date(
+        now=_gh_now, ticker_factory=lambda _symbol: _GHTicker())
+    check("GLOBAL_HISTORY：台北 06:30 依美東日期解析最近有效交易日",
+          _gh_resolved == _gh_dt.date(2026, 12, 21), str(_gh_resolved))
+    _gh_before_close = _gh.latest_valid_trading_date(
+        now=_gh_dt.datetime(2026, 12, 21, 10, 0, tzinfo=__import__("zoneinfo").ZoneInfo("America/New_York")),
+        ticker_factory=lambda _symbol: _GHTicker())
+    check("GLOBAL_HISTORY：美東收盤前不採用當日未定稿行情",
+          _gh_before_close == _gh_dt.date(2026, 12, 18), str(_gh_before_close))
+
+    with tempfile.TemporaryDirectory() as _gh_tmp:
+        _gh.ROOT = _gh_tmp
+        _gh_date_old = "2026-12-18"
+        _gh_date_new = "2026-12-21"
+        for _gh_prefix, _gh_table in (("us", _gh.US), ("global", _gh.GLOBAL)):
+            _gh_path = _gh.month_path(None, _gh_prefix, _gh_dt.date(2026, 12, 21))
+            _gh.upsert(_gh_path, _gh_date_old,
+                       {"fixture": {"name": "fixture", "close": 1.0}}, [], "fixture")
+        _gh_before = {
+            _p: open(_gh.month_path(None, _p, _gh_dt.date(2026, 12, 21)), "rb").read()
+            for _p in ("us", "global")
+        }
+
+        def _gh_none_fetch(symbols, _date):
+            return {symbol: None for symbol in symbols}
+        _gh_total_failed = False
+        try:
+            _gh.run(_gh_dt.date(2026, 12, 21), fetch=_gh_none_fetch)
+        except RuntimeError:
+            _gh_total_failed = True
+        _gh_after = {
+            _p: open(_gh.month_path(None, _p, _gh_dt.date(2026, 12, 21)), "rb").read()
+            for _p in ("us", "global")
+        }
+        check("GLOBAL_HISTORY：全數缺值時拒絕寫入並保留兩組 LKG",
+              _gh_total_failed and _gh_before == _gh_after,
+              f"failed={_gh_total_failed} preserved={_gh_before == _gh_after}")
+
+        _gh_path = _gh.month_path(None, "us", _gh_dt.date(2026, 12, 21))
+        _gh_bytes_before = open(_gh_path, "rb").read()
+        _gh_atomic_failed = False
+        with _gh_mock.patch.object(_gh, "atomic_write_json",
+                                   side_effect=OSError("simulated atomic write failure")):
+            try:
+                _gh.upsert(_gh_path, _gh_date_new,
+                           {"fixture": {"name": "fixture", "close": 2.0}}, [], "fixture")
+            except OSError:
+                _gh_atomic_failed = True
+        _gh_bytes_after = open(_gh_path, "rb").read()
+        check("GLOBAL_HISTORY：Shared Writer 原子寫入失敗時保留原檔",
+              _gh_atomic_failed and _gh_bytes_before == _gh_bytes_after,
+              f"failed={_gh_atomic_failed} preserved={_gh_bytes_before == _gh_bytes_after}")
+
+        def _gh_partial_fetch(symbols, _date):
+            return {symbol: (100.0 if index == 0 else None)
+                    for index, symbol in enumerate(symbols)}
+        _gh.run(_gh_dt.date(2026, 12, 21), fetch=_gh_partial_fetch)
+        _gh_doc = json.load(open(_gh_path, encoding="utf-8"))
+        _gh_row = next(row for row in _gh_doc["rows"] if row["date"] == _gh_date_new)
+        check("GLOBAL_HISTORY：部分有效資料寫入並明確列出 missing",
+              _gh_row["close"][next(iter(_gh.US))]["close"] == 100.0
+              and len(_gh_row["missing"]) == len(_gh.US) - 1,
+              f"missing={len(_gh_row['missing'])}")
+
+        def _gh_retry_fetch(symbols, _date):
+            return {symbol: 200.0 for symbol in symbols}
+        _gh.run(_gh_dt.date(2026, 12, 21), fetch=_gh_retry_fetch)
+        _gh_retry_doc = json.load(open(_gh_path, encoding="utf-8"))
+        _gh_retry_rows = [row for row in _gh_retry_doc["rows"] if row["date"] == _gh_date_new]
+        check("GLOBAL_HISTORY：重試以同日 Upsert 修復 missing 且不重複日期",
+              len(_gh_retry_rows) == 1 and not _gh_retry_rows[0]["missing"]
+              and any(row["date"] == _gh_date_old for row in _gh_retry_doc["rows"]),
+              f"same_day_rows={len(_gh_retry_rows)} missing={_gh_retry_rows[0]['missing'] if _gh_retry_rows else 'N/A'}")
+
+    _gh_wf = _rtext(".github/workflows/daily-update.yml")
+    _gh_crons = set(re.findall(r'^\s+- cron:\s*"([^"]+)"', _gh_wf, re.M))
+    _gh_p3 = _gh_wf.split("  p3-untreaded-audit:", 1)[1]
+    check("P3 AUDIT：每月 cron 已註冊且排程觸發限定為每月 1 日",
+          "0 1 1 * *" in _gh_crons
+          and "github.event.schedule == '0 1 1 * *'" in _gh_p3
+          and "github.event.inputs.mode != 'dry-run'" in _gh_p3
+          and "now.day in {1, 2}" in _gh_wf,
+          f"registered={'0 1 1 * *' in _gh_crons} scoped={'0 1 1 * *' in _gh_p3}")
+
+except Exception as _gh_exc:
+    check("P1 Global History／P3 monthly audit 回歸測試可執行", False,
+          f"{type(_gh_exc).__name__}: {_gh_exc}")
+
+
 sys.exit(H.report())
