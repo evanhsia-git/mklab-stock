@@ -666,6 +666,7 @@ SCHEDULE_AUDIT_WINDOWS = {
     "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 19 * 60 + 30),
     "0 13 * * *": ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60),
     "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),
+    "0 1 1 * *": ({1, 2, 3, 4, 5, 6, 7}, 0, 24 * 60),
 }
 # PR #165 merged at 2026-12-16 14:55:13 Asia/Taipei.
 # Do not retrospectively audit expected slots from before Guard rollout.
@@ -827,8 +828,13 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
         for schedule, (days, start_minute, end_minute) in SCHEDULE_AUDIT_WINDOWS.items():
             if day.isoweekday() not in days:
                 continue
+            if schedule == "0 1 1 * *" and day.day != 1:
+                continue
             start_at = dt.datetime.combine(day, dt.time(), tzinfo=tz) + dt.timedelta(minutes=start_minute)
             end_at = dt.datetime.combine(day, dt.time(), tzinfo=tz) + dt.timedelta(minutes=end_minute)
+            if schedule == "0 1 1 * *":
+                # Monthly cron: GitHub may delay dispatch into the following Taipei day.
+                end_at += dt.timedelta(days=1)
             # Pre-rollout Runs are intentionally classified as legacy; exclude
             # their expected slots rather than reporting false MISSING incidents.
             if audit_start_at is not None and start_at < audit_start_at:
@@ -853,7 +859,9 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
         pending = []
         for run in incomplete_runs:
             created = local_created(run)
-            if created and start_at <= created < start_at + SLOT_CLAIM_WINDOW:
+            claim_window = (dt.timedelta(hours=48) if schedule == "0 1 1 * *"
+                            else SLOT_CLAIM_WINDOW)
+            if created and start_at <= created < start_at + claim_window:
                 pending.append(run)
         if pending:
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
