@@ -49,7 +49,7 @@ class ClassifyTest(unittest.TestCase):
         updates, traded = v.classify(pending, dict.fromkeys("ABC", "TPEX"), tables)
         self.assertEqual(updates["A"]["no_close"], ["2026-11-12"])  # 11-11 沒有官方表，不登錄
         self.assertEqual(updates["C"]["no_row"], ["2026-11-12"])
-        self.assertNotIn("B", updates)
+        self.assertEqual(updates["B"], {"market": "TPEX", "no_close": [], "no_row": [], "traded": ["2026-11-12"]})
         self.assertEqual(traded, {"2026-11-12": ["B"]})
 
     def test_merge_and_dump_are_idempotent(self):

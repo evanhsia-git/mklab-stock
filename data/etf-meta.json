@@ -189,7 +189,7 @@
     {
       "sym": "00406A",
       "holdings_status": "available",
-      "holdings_asof": "2026-11-20",
+      "holdings_asof": "2026-12-22",
       "name": "主動中信台灣收益",
       "market": "TWSE",
       "listing_date": "2026-06-11",
@@ -5944,8 +5944,8 @@
     },
     {
       "sym": "009830",
-      "holdings_status": "pending_disclosure",
-      "holdings_asof": null,
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-21",
       "name": "中信金屬及礦業",
       "market": "TWSE",
       "listing_date": "2026-12-10",
@@ -6195,7 +6195,7 @@
     {
       "sym": "00983A",
       "holdings_status": "available",
-      "holdings_asof": "2026-11-19",
+      "holdings_asof": "2026-12-21",
       "name": "主動中信ARK創新",
       "market": "TWSE",
       "listing_date": "2025-06-18",
@@ -6579,7 +6579,7 @@
     {
       "sym": "00995A",
       "holdings_status": "available",
-      "holdings_asof": "2026-11-20",
+      "holdings_asof": "2026-12-22",
       "name": "主動中信台灣卓越",
       "market": "TWSE",
       "listing_date": "2026-01-22",
@@ -9546,8 +9546,8 @@
     },
     {
       "sym": "00993B",
-      "holdings_status": "pending_disclosure",
-      "holdings_asof": null,
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-21",
       "name": "匯理A級公司債",
       "market": "TPEx",
       "listing_date": "2026-12-15",
@@ -9629,8 +9629,8 @@
     },
     {
       "sym": "00423A",
-      "holdings_status": "pending_disclosure",
-      "holdings_asof": null,
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-21",
       "name": "主動聯博全球高息",
       "market": "TWSE",
       "listing_date": "2026-12-10",
@@ -9684,8 +9684,8 @@
     },
     {
       "sym": "00425A",
-      "holdings_status": "pending_disclosure",
-      "holdings_asof": null,
+      "holdings_status": "available",
+      "holdings_asof": "2026-12-21",
       "name": "主動聯博未來龍頭",
       "market": "TWSE",
       "listing_date": "2026-12-10",

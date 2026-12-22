@@ -324,7 +324,8 @@ def fetch_allianz(code, name):
 
 
 def _ctbc_post(url, token, payload):
-    r = _post(url, params={"token": token}, json=payload)
+    # 取 token 時網址已帶 token 參數；再附空的 token= 會讓官方 API 回 500
+    r = _post(url, json=payload, **({"params": {"token": token}} if token else {}))
     if is_bot_challenge(r):
         raise AdapterError("ctbc: HTTP 200 回驗證圖片")
     d = r.json()
@@ -1175,6 +1176,37 @@ def fetch_moneydj_top10(code, name):
     }
 
 
+def fetch_moneydj_all(code, name):
+    """MoneyDJ「全部持股」頁（00993B 匯理）。債券列沒有代號，以債券全名（含票息與到期年月）識別。
+
+    第三方轉載，n 依慣例保留 null；基準日只取頁面標示值，表格缺失一律 fail-closed。"""
+    url = f"https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfid={code.lower()}.tw"
+    page = html.unescape(decode_response_text(_get(url)))
+    if f"({code.upper()}.TW)-全部持股" not in page:
+        raise AdapterError(f"moneydj {code}: 頁面標題不符，拒絕串檔")
+    date_match = re.search(r"資料日期\s*[：:]\s*(\d{4})/(\d{1,2})/(\d{1,2})", page)
+    table = re.search(r'<table[^>]*id="[^"]*_stable3"[^>]*>(.*?)</table>', page, re.S)
+    if not date_match or not table:
+        raise AdapterError(f"moneydj {code}: 缺少資料日期或全部持股表")
+    holdings = []
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", table.group(1), re.S):
+        cells = [_strip_tags(c).strip() for c in re.findall(r"<td\b[^>]*>(.*?)</td>", tr, re.S)]
+        if len(cells) != 3:
+            continue  # 表頭
+        weight, shares = to_num(cells[1]), to_num(cells[2])
+        if weight is None:
+            raise AdapterError(f"moneydj {code}: 權重無法解析 {cells}")
+        ticker = re.search(r"\(([0-9A-Z]+)\.[A-Z]+\)$", cells[0])
+        holding_name = re.sub(r"\([^)]*\)$", "", cells[0]).strip() if ticker else cells[0]
+        holdings.append((ticker.group(1) if ticker else cells[0], holding_name, weight,
+                         None if shares is None else int(shares)))
+    y, m, d = (int(x) for x in date_match.groups())
+    return f"{y:04d}-{m:02d}-{d:02d}", validate_holdings(holdings, code, w_min=80.0), {
+        "n": None,
+        "source_note": "MoneyDJ 第三方「全部持股」頁；非投信官方直出，債券以名稱識別，n 保留 null",
+    }
+
+
 FETCHERS = {
     "ESUN": fetch_esun, "FUHHWA": fetch_fuhhwa, "PRESIDENT": fetch_president,
     "CAPITAL": fetch_capital, "ALLIANZ": fetch_allianz, "CTBC": fetch_ctbc,
@@ -1182,7 +1214,7 @@ FETCHERS = {
     "SINOPAC": fetch_sinopac, "AB": fetch_ab, "FIRSTSEC": fetch_firstsec,
     "JPMORGAN": fetch_jpmorgan, "MEGAFUNDS": fetch_megafunds, "FUBON": fetch_fubon,
     "BLACKROCK": fetch_blackrock, "MONEYDJ_TOP10": fetch_moneydj_top10,
-    "POPOSTOCK": fetch_popostock, "NSTOCK": fetch_nstock,
+    "POPOSTOCK": fetch_popostock, "NSTOCK": fetch_nstock, "MONEYDJ_ALL": fetch_moneydj_all,
 }
 # 來源鏈（#395 第三/四階段）：發行商官方站（ISSUER_TO_SRC）失敗時依序嘗試的備援。
 # 00996A：megafunds.com.tw 資料中心 IP 403（多次確認、不繞過）→ popostock.cc
@@ -1197,10 +1229,11 @@ FALLBACK_SRCS = {
 }
 # 主動式 ETF 發行商 → fetcher（issuer 名正規化後的前綴）
 ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT"), ("群益", "CAPITAL"),
-                 ("安聯", "ALLIANZ"), ("中信", "CTBC"), ("野村", "NOMURA"), ("台新", "TAISHIN"),
+                 ("安聯", "ALLIANZ"), ("中信", "CTBC"), ("中國信託", "CTBC"), ("野村", "NOMURA"), ("台新", "TAISHIN"),
                  ("凱基", "KGI"), ("永豐", "SINOPAC"), ("聯博", "AB"), ("第一金", "FIRSTSEC"),
                  ("摩根", "JPMORGAN"), ("兆豐", "MEGAFUNDS"), ("富邦", "FUBON"),
-                  ("貝萊德", "BLACKROCK"), ("施羅德", "MONEYDJ_TOP10")]
+                  ("貝萊德", "BLACKROCK"), ("施羅德", "MONEYDJ_TOP10"),
+                 ("匯理", "MONEYDJ_ALL")]
 ACTIVE_CODE_RE = re.compile(r"^00\d{3}A$")
 
 
@@ -1298,6 +1331,7 @@ def main():
         doc["holdings"] = holdings
         src_count = Counter((v or {}).get("src") for v in holdings.values())
         doc.setdefault("meta", {})["src_counts"] = dict(src_count)
+        doc["meta"]["count"] = len(holdings)
         out_size = _dr.atomic_write_json(HOLDINGS_PATH, doc)
         print(f"[active-etf] ✅ 已寫入 {HOLDINGS_PATH}（{out_size/1024:.0f} KB）src_counts={dict(src_count)}")
     return 1 if fail else 0

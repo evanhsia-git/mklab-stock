@@ -91,7 +91,7 @@ def main():
     with open(args.data, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    etfs = [r for r in data.get("stocks", []) if r.get("is_etf")]
+    etfs = [r for r in data.get("stocks", []) if r.get("security_type") == "etf" or r.get("is_etf")]
     if args.limit > 0:
         etfs = etfs[:args.limit]
     print(f"[fetch_etf_fees] 待處理 ETF: {len(etfs)} 筆")

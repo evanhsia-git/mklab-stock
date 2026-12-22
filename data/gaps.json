@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-22T18:03:48+08:00",
+ "generated_at": "2026-12-22T18:58:44+08:00",
  "audit_cutoff": "2026-12-21",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
@@ -5385,30 +5385,6 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
-   "symbol": "00625K",
-   "missing_date": [
-    "2025-12-05"
-   ],
-   "field": "kline",
-   "gap_type": "UNTRADED_CANDIDATE",
-   "verification_status": "candidate",
-   "priority": "P3",
-   "source": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級",
-   "status": "pending_verification",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null,
-   "evidence": {
-    "close_null": [],
-    "snapshot_absent": [
-     "2025-12-05"
-    ]
-   },
-   "suspended": false
-  },
-  {
-   "dataset": "tw-kline",
-   "market": "TW",
    "symbol": "00631L",
    "missing_date": [
     "2026-03-25",
@@ -6239,36 +6215,6 @@
     ],
     "no_row_dates": []
    }
-  },
-  {
-   "dataset": "tw-kline",
-   "market": "TW",
-   "symbol": "00643K",
-   "missing_date": [
-    "2025-09-12",
-    "2025-09-25",
-    "2025-10-27",
-    "2025-10-31"
-   ],
-   "field": "kline",
-   "gap_type": "UNTRADED_CANDIDATE",
-   "verification_status": "candidate",
-   "priority": "P3",
-   "source": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級",
-   "status": "pending_verification",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null,
-   "evidence": {
-    "close_null": [],
-    "snapshot_absent": [
-     "2025-09-12",
-     "2025-09-25",
-     "2025-10-27",
-     "2025-10-31"
-    ]
-   },
-   "suspended": false
   },
   {
    "dataset": "tw-kline",
@@ -16383,66 +16329,6 @@
    "priority": "P2",
    "source": "最新資料日 2026-12-18 落後 cutoff 2026-12-21 共 1 個交易日——分母維持 cutoff 全區間，缺口獨立呈現不得縮短",
    "status": "open",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "etf-holdings",
-   "market": "TW",
-   "symbol": "00423A",
-   "missing_date": null,
-   "field": "etf-holdings",
-   "gap_type": "PENDING_DISCLOSURE",
-   "verification_status": "confirmed",
-   "priority": "P3",
-   "source": "新上市 ETF，投信尚未揭露首次持股；上市滿 45 天仍無資料才列為缺漏",
-   "status": "deferred",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "etf-holdings",
-   "market": "TW",
-   "symbol": "00425A",
-   "missing_date": null,
-   "field": "etf-holdings",
-   "gap_type": "PENDING_DISCLOSURE",
-   "verification_status": "confirmed",
-   "priority": "P3",
-   "source": "新上市 ETF，投信尚未揭露首次持股；上市滿 45 天仍無資料才列為缺漏",
-   "status": "deferred",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "etf-holdings",
-   "market": "TW",
-   "symbol": "009830",
-   "missing_date": null,
-   "field": "etf-holdings",
-   "gap_type": "PENDING_DISCLOSURE",
-   "verification_status": "confirmed",
-   "priority": "P3",
-   "source": "新上市 ETF，投信尚未揭露首次持股；上市滿 45 天仍無資料才列為缺漏",
-   "status": "deferred",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null
-  },
-  {
-   "dataset": "etf-holdings",
-   "market": "TW",
-   "symbol": "00993B",
-   "missing_date": null,
-   "field": "etf-holdings",
-   "gap_type": "PENDING_DISCLOSURE",
-   "verification_status": "confirmed",
-   "priority": "P3",
-   "source": "新上市 ETF，投信尚未揭露首次持股；上市滿 45 天仍無資料才列為缺漏",
-   "status": "deferred",
    "retry_count": 0,
    "last_attempt": null,
    "resolved_at": null

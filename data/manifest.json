@@ -175,9 +175,9 @@
     },
     "2025.json": {
      "path": "data/prices/tw/2025.json",
-     "size_bytes": 6595201,
-     "sha256": "6943c04bbee90ba80c63c66f1b4e853f0735403a50e6b9bf7b067b1613cfe35d",
-     "records": 153873,
+     "size_bytes": 6595389,
+     "sha256": "8b75c26ebfc76ad766978688e8426c962a293470d0fb17e123273b0963be70b4",
+     "records": 153878,
      "symbols": 1372,
      "status": "provisional",
      "last_updated": "2026-12-22",
@@ -188,7 +188,7 @@
     "2026.json": {
      "path": "data/prices/tw/2026.json",
      "size_bytes": 14010011,
-     "sha256": "7f0a14dfaa2d496c55e972247f06fc897f7ce49ce50c6476b80da9f4eb331553",
+     "sha256": "50962337dcd0fdcc91b8ca1900ba13ecb2b19bcab020e34c4b93716631eb7d3c",
      "records": 329325,
      "symbols": 1468,
      "status": "provisional",
