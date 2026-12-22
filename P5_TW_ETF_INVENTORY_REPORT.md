@@ -461,7 +461,7 @@ for name, path, key, eligible_set in [
 |----------|----------|--------------|-------------|---------|
 | Base SHA | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | ✅ 一致 |
 | Head SHA (本輪開始) | `c6d357000001510f6b6b107f4462dc58a4db9b9e` | `c6d357000001510f6b6b107f4462dc58a4db9b9e` | `c6d357000001510f6b6b107f4462dc58a4db9b9e` | ✅ 一致 |
-| Head SHA (本輪完成後) | `0ce9b4e812bb8d49734327be077673665fe165de` | `0ce9b4e812bb8d49734327be077673665fe165de` | ✅ 一致 |
+| Head SHA (本輪完成後) | `414c544143f96e3508366c3d4fd36295f8b0028b` | `414c544143f96e3508366c3d4fd36295f8b0028b` | ✅ 一致 |
 
 ### 11.2 PR mergeable 調查
 
@@ -493,7 +493,7 @@ for name, path, key, eligible_set in [
 | PR 編號 | #223 |
 | PR 狀態 | OPEN / Draft |
 | 工作分支 | `plan/v2.2-p5-tw-etf-inventory` |
-| 分支 HEAD | `0ce9b4e812bb8d49734327be077673665fe165de`（本輪完成後 HEAD，與開頭一致） |
+| 分支 HEAD | `414c544143f96e3508366c3d4fd36295f8b0028b`（本輪完成後 HEAD，與開頭一致） |
 | Base SHA | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` |
 | PR URL | https://github.com/evanhsia-git/mklab-stock/pull/223 |
 | 修改檔案 | `P5_TW_ETF_INVENTORY_REPORT.md` |
