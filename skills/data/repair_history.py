@@ -148,6 +148,8 @@ def main():
     # ---- E. 中段死值列（2026-11-15 新增；停牌期間的同價同量列，B 類只查開頭故漏掉）----
     dead_rows, dead_detail = find_dead_rows(snaps)
     marked |= dead_rows
+    confirmed = ca.load_confirmed_trades(ROOT)  # 官方證實有成交者不得當死值刪除
+    marked -= confirmed
     print(f"[repair] E 類（中段死值）：{len(dead_rows)} 列，涉及 {len(dead_detail)} 檔標的")
     for x in dead_detail[:8]:
         print(f"   {x['sym']:<8} {x['dead_days']:>3} 天 "
@@ -219,6 +221,7 @@ def main():
         prev_cells = []
     all_cells = {tuple(c) for c in prev_cells if isinstance(c, (list, tuple)) and len(c) == 2}
     all_cells |= {(d, s) for d, s in marked}
+    all_cells = {(d, s) for d, s in all_cells if (d.replace("-", ""), s) not in confirmed}
 
     log = {
         "repaired_at": dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(),

@@ -68,7 +68,15 @@ def load_series(limit: "int | None" = LOOKBACK_DAYS):
             h = h if h is not None else close
             l = l if l is not None else close
             series.setdefault(sym, []).append((date, o, h, l, close))
-    return {sym: clean_spikes(rows) for sym, rows in series.items()}
+    confirmed = ca.load_confirmed_trades(ROOT)
+    out = {}
+    for sym, rows in series.items():
+        out[sym] = clean_spikes(rows, {d for d, s in confirmed if s == sym})
+        for old, new in zip(rows, out[sym]):
+            if old != new:
+                print(f"[load_series] ⚠️ {sym} {old[0]} 收盤 {old[4]} 視為離群值、改用 {new[4]}；"
+                      "若官方證實為真，請登錄 official-no-close-daily.json 的 traded")
+    return out
 
 
 def load_kline_rows(sym):
@@ -89,12 +97,15 @@ def load_kline_rows(sym):
     return [(str(r[0]).replace("-", ""), r[1], r[2], r[3], r[4]) for r in rows]
 
 
-def clean_spikes(rows):
+def clean_spikes(rows, confirmed=frozenset()):
     """過濾歷史收盤的單點離群值（典型錯誤資料：某日與前後兩日都差超過 25%，且前後兩日彼此接近）。
     以前後兩日的平均取代該點。只用於指標計算，不改寫 data/history/ 原始快照。
+    confirmed：官方證實為真的日期（YYYYMMDD），不得改寫。
     rows 為 (date, open, high, low, close) 清單，回傳新的清單。"""
     out = list(rows)
     for i in range(1, len(out) - 1):
+        if out[i][0] in confirmed:
+            continue
         p, x, q = out[i-1][4], out[i][4], out[i+1][4]
         if p and x and q and abs(x/p-1) > 0.25 and abs(x/q-1) > 0.25 and abs(p/q-1) < 0.1:
             d, o, h, l, _ = out[i]

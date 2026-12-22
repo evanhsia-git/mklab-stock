@@ -788,6 +788,11 @@ def run_if_pre_write_passed(precheck, writer):
 
 
 # ---------- 快照驗證（供 qa_gate 與測試共用） ----------
+def is_etf_row(row):
+    """stocks.json 為省容量可能不帶 is_etf，以 security_type 為準、is_etf 為舊格式備援。"""
+    return row.get("security_type") == "etf" or bool(row.get("is_etf"))
+
+
 def select_etf_holding_targets(stocks_doc, holdings_doc, etf_meta_doc,
                                 active_code_re, issuer_to_src, supported_sources, only=None):
     """選出主動式 ETF 與缺少持股資料、且有已支援發行商 adapter 的 ETF。
@@ -801,7 +806,7 @@ def select_etf_holding_targets(stocks_doc, holdings_doc, etf_meta_doc,
     targets, unsupported = [], []
     for row in (stocks_doc or {}).get("stocks") or []:
         sym = row.get("sym") or ""
-        if not row.get("is_etf"):
+        if not is_etf_row(row):
             continue
         missing_entry = sym not in holdings
         if not (active_code_re.match(sym) or missing_entry):

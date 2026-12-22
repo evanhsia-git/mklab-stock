@@ -5,7 +5,8 @@
 分三類：
 - 官方表有列、收盤價為無成交標記 → no_close（登錄）
 - 官方表當日完整、但沒有該代號   → no_row（登錄；停牌或當日無任何成交）
-- 官方表有收盤價                 → 資料真的漏收：不登錄，列出日期供 backfill_history.py --bulk 回補
+- 官方表有收盤價                 → traded（登錄；清理規則不得刪改該格），並列出日期供
+  backfill_history.py --bulk 回補
 
 結果寫入 data/reference/official-no-close-daily.json；database_audit.py 讀取後把已核實日期標為
 resolved。gaps.json 每輪重產，不得手改。抓取失敗的日期不登錄，維持待驗證，下次再試。
@@ -146,8 +147,10 @@ def classify(pending, market_of, tables):
                 continue
             if table.get(sym) is not None:
                 traded[d].append(sym)
+            rec = updates.setdefault(sym, {"market": market, "no_close": [], "no_row": [], "traded": []})
+            if table.get(sym) is not None:
+                rec["traded"].append(d)
                 continue
-            rec = updates.setdefault(sym, {"market": market, "no_close": [], "no_row": []})
             rec["no_close" if sym in table else "no_row"].append(d)
     return updates, dict(sorted(traded.items()))
 
@@ -156,11 +159,15 @@ def merge_registry(doc, updates, today):
     symbols = dict((doc or {}).get("symbols") or {})
     for sym, rec in updates.items():
         old = symbols.get(sym) or {"market": rec["market"], "no_close": [], "no_row": []}
-        no_close = set(old["no_close"]) | set(rec["no_close"])
+        traded = set(old.get("traded") or []) | set(rec.get("traded") or [])
+        no_close = (set(old["no_close"]) | set(rec["no_close"])) - traded
         symbols[sym] = {"market": rec["market"], "no_close": sorted(no_close),
-                        "no_row": sorted((set(old["no_row"]) | set(rec["no_row"])) - no_close)}
+                        "no_row": sorted((set(old["no_row"]) | set(rec["no_row"])) - no_close - traded)}
+        if traded:
+            symbols[sym]["traded"] = sorted(traded)
     return {"schema_version": SCHEMA_VERSION, "verified_at": today, "sources": SOURCES,
-            "note": "官方日行情逐日核對：no_close＝有列但無收盤價；no_row＝當日全市場表沒有該代號。"
+            "note": "官方日行情逐日核對：no_close＝有列但無收盤價；no_row＝當日全市場表沒有該代號；"
+                    "traded＝官方有收盤價，清理規則不得刪改。"
                     "由 skills/data/verify_no_close.py 維護，勿手改。",
             "symbols": dict(sorted(symbols.items()))}
 

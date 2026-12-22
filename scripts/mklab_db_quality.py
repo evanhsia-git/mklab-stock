@@ -259,6 +259,11 @@ def check_regression(doc_cache, prev):
     return msgs
 
 
+def _is_etf(row):
+    """stocks.json 為省容量可能不帶 is_etf，以 security_type 為準。"""
+    return row.get("security_type") == "etf" or bool(row.get("is_etf"))
+
+
 def check_kline_prices_sample(sample_n=50, ohlc_tol=0.01):
     """P2-4FA：K-line↔prices 交叉抽樣（唯讀；尾筆日期＋OHLCV 數值；浮點容差 0.01）。
 
@@ -269,8 +274,8 @@ def check_kline_prices_sample(sample_n=50, ohlc_tol=0.01):
     msgs = {"PASS": [], "WARNING": [], "UNVERIFIED": [], "ERROR": [], "SKIPPED": []}
     try:
         stocks = json.load(open(os.path.join(DATA, "stocks.json"), encoding="utf-8")).get("stocks", [])
-        tw_syms = sorted(r["sym"] for r in stocks if isinstance(r, dict) and r.get("sym") and not r.get("is_etf"))
-        etf_syms = sorted(r["sym"] for r in stocks if isinstance(r, dict) and r.get("sym") and r.get("is_etf"))
+        tw_syms = sorted(r["sym"] for r in stocks if isinstance(r, dict) and r.get("sym") and not _is_etf(r))
+        etf_syms = sorted(r["sym"] for r in stocks if isinstance(r, dict) and r.get("sym") and _is_etf(r))
     except Exception as e:  # noqa: BLE001
         msgs["ERROR"].append(f"stocks.json 讀取失敗（{e}）")
         return msgs
@@ -388,7 +393,7 @@ def check_etf_sets(now=None):
     msgs = {"PASS": [], "WARNING": [], "UNVERIFIED": [], "ERROR": []}
     try:
         stocks = json.load(open(os.path.join(DATA, "stocks.json"), encoding="utf-8")).get("stocks", [])
-        etfs = {r["sym"] for r in stocks if isinstance(r, dict) and r.get("is_etf")}
+        etfs = {r["sym"] for r in stocks if isinstance(r, dict) and _is_etf(r)}
     except Exception as e:
         msgs["ERROR"].append(f"stocks.json 讀取失敗（{e}）——母體無法建立")
         return msgs

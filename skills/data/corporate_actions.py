@@ -439,6 +439,23 @@ def implied_ratio(before_close, after_close):
     return round(b / a, 2)
 
 
+def load_confirmed_trades(root=None):
+    """官方日行情證實有成交的 (YYYYMMDD, 代號)（official-no-close-daily.json 的 traded）。
+
+    死值、補值與離群值規則只看數字形狀，會誤傷真實成交：低流動性 ETF 復牌後首筆與殘值同價同量
+    （00643K 2025-09-12）、無漲跌幅限制的 ETF 單日暴漲暴跌（009828 2026-11-24）。
+    這些格子一律保留官方值。
+    """
+    root = root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    path = os.path.join(root, "data", "reference", "official-no-close-daily.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            symbols = json.load(f).get("symbols") or {}
+    except FileNotFoundError:
+        return set()
+    return {(d.replace("-", ""), s) for s, rec in symbols.items() for d in rec.get("traded") or []}
+
+
 def find_dead_runs(rows, min_run=DEAD_MIN_RUN):
     """找出「連續同價且成交量完全相同」的死值列（停牌期間的補值／殘值）。
 

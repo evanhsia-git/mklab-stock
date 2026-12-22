@@ -6,6 +6,7 @@
 """
 import datetime as dt, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import corporate_actions as ca
 from compute_indicators import load_series
 
 
@@ -47,7 +48,8 @@ def load_purged_cells(root):
         if isinstance(c, (list, tuple)) and len(c) == 2:
             d = str(c[0])
             out.add((f"{d[:4]}-{d[4:6]}-{d[6:8]}" if len(d) == 8 and "-" not in d else d, str(c[1])))
-    return out
+    confirmed = {(f"{d[:4]}-{d[4:6]}-{d[6:8]}", s) for d, s in ca.load_confirmed_trades(root)}
+    return out - confirmed
 
 
 def strip_padded_prefix(rows, min_run=3):
