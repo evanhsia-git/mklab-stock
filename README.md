@@ -174,7 +174,7 @@ mklab-stock/
 │   ├── indices.json              # 全球指數／ETF 收盤
 │   ├── history/                  # 每日股價切片（逐日 JSON）
 │   ├── kline/                    # 個股 K 線（逐檔 JSON）
-│   ├── digest/                   # 每日市場摘要
+│   ├── digest/                   # 每日市場摘要（digest-YYYY-MM.json，一個月一檔）
 │   ├── etf-holdings.json         # 投信持股（13 家＋官方 PCF）
 │   ├── etf-nav.json              # ETF 淨值／折溢價
 │   ├── index-holdings/           # DIA/QQQ/SOXX/VOO 持股

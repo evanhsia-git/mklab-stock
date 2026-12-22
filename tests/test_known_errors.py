@@ -399,16 +399,15 @@ for _sec, _v in _jload('data/official-fundamentals.json').items():
             _ofbad[_sec] = _b
 check("範圍：official-fundamentals.json 不得有範圍外鍵（官方股利檔含特別股，需在寫入端過濾）",
       not _ofbad, f"{_ofbad}")
-_dgbad = {}
-for _p in sorted(glob.glob('data/digest/*.json')):
-    if _p.endswith('index.json'):
-        continue
-    _d = _jload(_p)
-    _b = sorted({x.get('sym') for _k in ('top_gainers', 'top_losers', 'top_score')
-                 for x in (_d.get(_k) or []) if not _scope.in_scope(x.get('sym'))})
-    if _b:
-        _dgbad[os.path.basename(_p)] = _b
-check("範圍：digest 榜單不得出現範圍外證券（ETN／DR）", not _dgbad, f"{_dgbad}")
+_dgbad, _dg_days = {}, 0
+for _p in sorted(glob.glob('data/digest/digest-*.json')):
+    _dg_days += len(_jload(_p)['digests'])
+    for _day, _d in _jload(_p)['digests'].items():
+        _b = sorted({x.get('sym') for _k in ('top_gainers', 'top_losers', 'top_score')
+                     for x in (_d.get(_k) or []) if not _scope.in_scope(x.get('sym'))})
+        if _b:
+            _dgbad[_day] = _b
+check("範圍：digest 榜單不得出現範圍外證券（ETN／DR）", _dg_days > 0 and not _dgbad, f"days={_dg_days} {_dgbad}")
 check("範圍：股利寫入端必須過濾（import_dividends 呼叫 in_scope）",
       'scope_rules.in_scope(sym)' in _rtext('skills/data/import_official_fundamentals.py'))
 
@@ -808,7 +807,23 @@ with tempfile.TemporaryDirectory() as _prov_tmp:
           and _prov.get("taiex_finalized") is True, str(_prov))
 import unittest.mock as _mock_digest
 
-# Digest 索引/RSS：只收正式 YYYYMMDD 檔、檔名日期需與內容一致；backfill/dryrun 不得佔位。
+
+def _put_digest(directory, rows):
+    """以月份檔格式寫入測試用摘要；rows 以 YYYYMMDD 為鍵。"""
+    months = {}
+    for key, row in rows.items():
+        months.setdefault(f"{key[:4]}-{key[4:6]}", {})[key] = row
+    for month, digests in months.items():
+        with open(os.path.join(directory, f"digest-{month}.json"), "w", encoding="utf-8") as f:
+            json.dump({"schema_version": "1.0.0", "month": month, "digests": digests}, f)
+
+
+def _get_digest(directory, key):
+    with open(os.path.join(directory, f"digest-{key[:4]}-{key[4:6]}.json"), encoding="utf-8") as f:
+        return json.load(f)["digests"][key]
+
+
+# Digest 索引/RSS：只收鍵與內容日期一致的正式摘要；backfill/dryrun 檔不得佔位。
 with tempfile.TemporaryDirectory() as _digest_index_tmp:
     _digest_dir = os.path.join(_digest_index_tmp, "digest")
     os.makedirs(_digest_dir)
@@ -821,9 +836,11 @@ with tempfile.TemporaryDirectory() as _digest_index_tmp:
         "20261209": {"date": "2026-12-08", "generated_at": "2026-12-09T02:00:00+00:00"},
         "20261399": {"date": "2026-13-99", "generated_at": "2026-13-99T02:00:00+00:00"},
     }
-    for _name, _row in _digest_rows.items():
+    _put_digest(_digest_dir, {k: v for k, v in _digest_rows.items() if k.isdigit()})
+    for _name in ("backfill-2026-12-04", "backfill-dryrun-2026-11-20"):
         with open(os.path.join(_digest_dir, _name + ".json"), "w", encoding="utf-8") as _f:
-            json.dump(_row, _f)
+            json.dump(_digest_rows[_name], _f)
+    _digest_files_before = set(os.listdir(_digest_dir))
     with _mock_digest.patch.object(_bd, "DIGEST_DIR", _digest_dir), _mock_digest.patch.object(_bd, "RSS_PATH", _rss_path):
         _bd.build_index()
         _bd.build_rss()
@@ -839,14 +856,12 @@ with tempfile.TemporaryDirectory() as _digest_index_tmp:
           and "2026-12-08" not in _digest_rss_text,
           f"items={_digest_rss_text.count('<item>')}")
     check("Digest 索引重建保留 backfill 與舊檔（不做資料刪除）",
-          all(os.path.exists(os.path.join(_digest_dir, _name + ".json"))
-              for _name in _digest_rows), "歷史/暫存來源檔應保留")
+          _digest_files_before <= set(os.listdir(_digest_dir)), "歷史/暫存來源檔應保留")
 
 with tempfile.TemporaryDirectory() as _digest_tmp:
     with _mock_digest.patch.object(_bd, "DIGEST_DIR", _digest_tmp):
         _prior_market = dict(_taiex_official, name="加權股價指數 (TAIEX)")
-        with open(os.path.join(_digest_tmp, "20261211.json"), "w", encoding="utf-8") as _f:
-            json.dump({"date": "2026-12-11", "market": _prior_market}, _f)
+        _put_digest(_digest_tmp, {"20261211": {"date": "2026-12-11", "market": _prior_market}})
         _current_provenance = {
             "indices_sha256": "current-indices-sha256",
             "indices_meta_as_of": "2026-12-16",
@@ -858,8 +873,7 @@ with tempfile.TemporaryDirectory() as _digest_tmp:
                          "market": None, "source_provenance": _current_provenance,
                          "top_gainers": [], "top_losers": [], "top_score": [],
                          "industry_top": [], "industry_bottom": []})
-        with open(os.path.join(_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
-            _saved_digest = json.load(_f)
+        _saved_digest = _get_digest(_digest_tmp, "20261211")
         check("Digest P0：None 重跑保留同日既有已核驗 market",
               _saved_digest.get("market") == _prior_market, str(_saved_digest.get("market")))
         check("Digest P0：保留舊 market 時 provenance TAIEX 欄位同步舊 market、indices SHA/meta 保留本次值",
@@ -872,13 +886,11 @@ with tempfile.TemporaryDirectory() as _digest_tmp:
 with tempfile.TemporaryDirectory() as _legacy_digest_tmp:
     with _mock_digest.patch.object(_bd, "DIGEST_DIR", _legacy_digest_tmp):
         _legacy_market = {"name": "加權股價指數 (TAIEX)", "close": 28000.0, "chg_pct": 0.5}
-        with open(os.path.join(_legacy_digest_tmp, "20261211.json"), "w", encoding="utf-8") as _f:
-            json.dump({"date": "2026-12-11", "market": _legacy_market}, _f)
+        _put_digest(_legacy_digest_tmp, {"20261211": {"date": "2026-12-11", "market": _legacy_market}})
         _bd.save_digest({"date": "2026-12-11", "generated_at": "2026-12-13T00:00:00+00:00",
                          "market": None, "top_gainers": [], "top_losers": [],
                          "top_score": [], "industry_top": [], "industry_bottom": []})
-        with open(os.path.join(_legacy_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
-            _legacy_saved = json.load(_f).get("market") or {}
+        _legacy_saved = _get_digest(_legacy_digest_tmp, "20261211").get("market") or {}
         check("Digest P0：舊版同日有效 market 不被 None 清空，且明確標記未核驗",
               _legacy_saved.get("close") == 28000.0
               and _legacy_saved.get("finalized") is False
@@ -886,16 +898,14 @@ with tempfile.TemporaryDirectory() as _legacy_digest_tmp:
               str(_legacy_saved))
 with tempfile.TemporaryDirectory() as _cross_date_digest_tmp:
     with _mock_digest.patch.object(_bd, "DIGEST_DIR", _cross_date_digest_tmp):
-        with open(os.path.join(_cross_date_digest_tmp, "20261211.json"), "w", encoding="utf-8") as _f:
-            json.dump({"date": "2026-12-11", "market": {
+        _put_digest(_cross_date_digest_tmp, {"20261211": {"date": "2026-12-11", "market": {
                 "name": "加權股價指數 (TAIEX)", "close": 28000.0, "chg_pct": 0.5,
                 "as_of": "2026-12-10",
-            }}, _f)
+            }}})
         _bd.save_digest({"date": "2026-12-11", "generated_at": "2026-12-13T00:00:00+00:00",
                          "market": None, "top_gainers": [], "top_losers": [],
                          "top_score": [], "industry_top": [], "industry_bottom": []})
-        with open(os.path.join(_cross_date_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
-            _cross_date_saved = json.load(_f)
+        _cross_date_saved = _get_digest(_cross_date_digest_tmp, "20261211")
         check("Digest P0：不同日期的既有 market 不得跨日補入",
               _cross_date_saved.get("market") is None, str(_cross_date_saved.get("market")))
 # Digest P0 回歸：本次新建 market 時 provenance 也必須與正規化後的 market 一致。
@@ -913,8 +923,7 @@ with tempfile.TemporaryDirectory() as _fresh_digest_tmp:
                          "market": _fresh_market, "source_provenance": _fresh_provenance,
                          "top_gainers": [], "top_losers": [], "top_score": [],
                          "industry_top": [], "industry_bottom": []})
-        with open(os.path.join(_fresh_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
-            _fresh_saved = json.load(_f)
+        _fresh_saved = _get_digest(_fresh_digest_tmp, "20261211")
         _fresh_saved_prov = _fresh_saved.get("source_provenance", {})
         check("Digest P0 回歸：新建 market 時 provenance TAIEX 欄位同步最終 market",
               _fresh_saved_prov.get("taiex_as_of") == _fresh_market.get("as_of")
@@ -937,8 +946,7 @@ with tempfile.TemporaryDirectory() as _empty_market_digest_tmp:
                          "market": None, "source_provenance": _empty_market_provenance,
                          "top_gainers": [], "top_losers": [], "top_score": [],
                          "industry_top": [], "industry_bottom": []})
-        with open(os.path.join(_empty_market_digest_tmp, "20261211.json"), encoding="utf-8") as _f:
-            _empty_market_saved = json.load(_f)
+        _empty_market_saved = _get_digest(_empty_market_digest_tmp, "20261211")
         _empty_market_saved_prov = _empty_market_saved.get("source_provenance", {})
         check("Digest P0 回歸：market 缺失時 provenance TAIEX 欄位清空但 SHA/meta 保留",
               _empty_market_saved_prov.get("taiex_as_of") is None
@@ -947,6 +955,27 @@ with tempfile.TemporaryDirectory() as _empty_market_digest_tmp:
               and _empty_market_saved_prov.get("indices_sha256") == "empty-market-indices-sha256"
               and _empty_market_saved_prov.get("indices_meta_as_of") == "2026-12-11",
               str(_empty_market_saved_prov))
+# 月份檔：同月其他日期不得因重跑被清掉；損壞的月份檔不得被當成空白覆寫。
+with tempfile.TemporaryDirectory() as _month_digest_tmp:
+    with _mock_digest.patch.object(_bd, "DIGEST_DIR", _month_digest_tmp):
+        for _day in ("2026-12-11", "2026-12-10", "2027-01-04"):
+            _bd.save_digest({"date": _day, "generated_at": "2027-01-05T00:00:00+00:00", "market": None})
+        check("Digest 月份檔：依月份分檔，同月其他日期保留",
+              sorted(os.listdir(_month_digest_tmp)) == ["digest-2026-12.json", "digest-2027-01.json"]
+              and _get_digest(_month_digest_tmp, "20261211")["date"] == "2026-12-11"
+              and _get_digest(_month_digest_tmp, "20261210")["date"] == "2026-12-10",
+              str(os.listdir(_month_digest_tmp)))
+        _broken_month = os.path.join(_month_digest_tmp, "digest-2026-12.json")
+        with open(_broken_month, "w", encoding="utf-8") as _f:
+            _f.write('{"digests": {')
+        try:
+            _bd.save_digest({"date": "2026-12-14", "generated_at": "2027-01-05T00:00:00+00:00", "market": None})
+            _broken_rejected = False
+        except ValueError:
+            _broken_rejected = True
+        with open(_broken_month, encoding="utf-8") as _f:
+            check("Digest 月份檔：檔案損壞時中止寫入並保留原檔",
+                  _broken_rejected and _f.read() == '{"digests": {')
 _e1 = _bd.effective_fundamentals({'eps': 22.08, 'eps_off': 98.66, 'roe': 31.7, 'roe_off': 39.77})
 _e2 = _bd.effective_fundamentals({'eps': 3.0, 'eps_off': None, 'roe': 10.0, 'roe_off': None})
 check("EPS 口徑：後端評分與前端同口徑（有官方年化→用年化；無→None；ROE 有官方→用官方）",
