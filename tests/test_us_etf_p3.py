@@ -191,6 +191,10 @@ class HoldingsWriter(TempRepo):
         self.assertEqual(qa_gate._us_etf_month_errors(doc, "holdings", "2026-12"), [])
         self.assertEqual(qa_gate._us_etf_holdings_errors(doc["holdings"]), [])
 
+    def test_tickerinside_uses_holdings_date_not_page_date(self):
+        doc = {"as_of": "2026-12-21", "holdings_as_of": "2026-12-18", "holdings": {"AMD": 9.0}}
+        self.assertEqual(holdings.source_asof(json.dumps(doc).encode()), "2026-12-18")
+
     def test_nothing_fetched_this_month_writes_nothing(self):
         self.fund("VOO", fetched_at="2026-11-02T09:00:00+08:00")
         self.assertEqual(holdings.write_us_etf_holdings_month({"funds": [{"key": "VOO"}]}, self.NOW), 0)

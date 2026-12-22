@@ -174,8 +174,8 @@ def _json_doc(data):
 def nport_period(text):
     """SEC N-PORT 來源說明中的申報期末日（YYYY-MM-DD），沒有則 None。
 
-    TickerInside 的 QQQ 曾標 holdings_asof 2026-11-27，但內容是期末 2026-06-30 的 N-PORT
-    （以成分股股價回推權重，與 06-30 相符、與 11-27 不符）→ 有申報期末日時以它為準。
+    既有 QQQ 檔標 2026-11-27，內容卻是期末 2026-06-30 的 N-PORT：TickerInside 的基準日欄位是
+    holdings_as_of，舊程式讀不到而誤用頁面日期 as_of → 舊檔以說明中的申報期末日更正。
     """
     m = re.search(r"N-PORT for the period ended (\d{4}-\d{2}-\d{2})", str(text or ""))
     return m.group(1) if m else None
@@ -224,7 +224,7 @@ def source_asof(data):
             return dt.datetime.strptime(s, "%m/%d/%Y").date().isoformat()
         except Exception:
             return None
-    for key in ("effectiveDate", "holdings_asof", "as_of"):
+    for key in ("effectiveDate", "holdings_as_of", "holdings_asof", "as_of"):
         v = str(doc.get(key) or "").strip()
         if v:
             try:
