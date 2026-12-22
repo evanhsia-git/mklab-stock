@@ -826,6 +826,27 @@ def select_etf_holding_targets(stocks_doc, holdings_doc, etf_meta_doc,
     return targets, sorted(unsupported)
 
 
+CAPITAL_PENDING_MAX = 10    # 同時待補超過此檔數，視為來源異常而非新上市
+
+
+def capital_pending_since(capital_stock, prev_row, has_previous, trade_date):
+    """新上市個股尚無官方股本時，回傳首次缺股本的交易日；其餘回 None。
+
+    掛牌首日官方「公司基本資料」可能尚未收錄（實例：7874 禾碩康-KY 於 2026-12-22 掛牌）。
+    只有前次快照沒有的代號才算新上市；既有個股遺失股本不得以此放行。"""
+    if capital_stock:
+        return None
+    if prev_row:
+        return prev_row.get("capital_pending_since")
+    return trade_date if has_previous else None
+
+
+def is_capital_pending(row, as_of):
+    """新上市且仍在 LISTING_GRACE_DAYS 寬限期內：官方股本、上市日期可暫缺。"""
+    since = row.get("capital_pending_since")
+    return bool(since and as_of) and not listing_date_eligible(since, as_of)
+
+
 def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[str, Any]] = None,
                       us_etfs_doc: Optional[Dict[str, Any]] = None,
                       etf_holdings_doc: Optional[Dict[str, Any]] = None,
@@ -842,10 +863,17 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
 
     # 1. 股本
     n_stock = [s for s in stocks if s.get("security_type") == "stock"]
-    zero_cap = [s["sym"] for s in n_stock if not s.get("capital_stock")]
+    no_cap = [s for s in n_stock if not s.get("capital_stock")]
+    pending = [s["sym"] for s in no_cap if is_capital_pending(s, meta.get("as_of"))]
+    if len(pending) > CAPITAL_PENDING_MAX:
+        pending = []
+    zero_cap = [s["sym"] for s in no_cap if s["sym"] not in pending]
     if zero_cap:
         add("ERROR", "CAPITAL_ZERO",
-            f"一般股票股本為空/0：{len(zero_cap)}/{len(n_stock)} 檔（市值無法計算）")
+            f"一般股票股本為空/0：{len(zero_cap)}/{len(n_stock)} 檔（市值無法計算），例 {zero_cap[:5]}")
+    if pending:
+        add("WARNING", "CAPITAL_PENDING",
+            f"新上市股票尚無官方股本：{pending}（市值顯示 —；滿 {LISTING_GRACE_DAYS} 天仍缺即擋下）")
 
     # 2. 負 EPS 仍有 PE
     neg_pe = [s["sym"] for s in stocks if _is_num(s.get("eps")) and s["eps"] <= 0 and _is_num(s.get("pe"))]

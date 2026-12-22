@@ -535,7 +535,10 @@ check("CI 上櫃下載不採用 IncompleteRead partial bytes（程式不存取 .
 check("CI fetch_json 以 Content-Length 驗證完整性且要求 identity 編碼", 'Content-Length' in fd_text and '"Accept-Encoding": "identity"' in fd_text)
 check("CI 上櫃下載使用 5 次重試", 'fetch_json(TPEX_DAILY, timeout=120, attempts=5)' in fd_text)
 # 官方公司資料整合：一般股票具備產業與上市日期
-st_rows = [s for s in S if s.get('security_type') == 'stock']
+# 新上市且官方公司基本資料尚未收錄者，在 3 天寬限期內豁免（滿 3 天仍缺由 CAPITAL_ZERO 擋下）
+import data_rules as _dr_listing  # noqa: E402
+_st_asof = json.load(open('data/stocks.json', encoding='utf-8'))['meta']['as_of']
+st_rows = [s for s in S if s.get('security_type') == 'stock' and not _dr_listing.is_capital_pending(s, _st_asof)]
 check("一般股票具備上市日期（官方）", all(s.get('listing_date') for s in st_rows), f"缺 {sum(1 for s in st_rows if not s.get('listing_date'))} 檔")
 
 # 一般股票一律來自上市（上櫃一般股票不收）。
