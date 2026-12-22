@@ -440,12 +440,6 @@ def _move_reason(ca, quantified):
     return "無公司行為登記"
 
 
-def _registry_syms(ca_path):
-    if not os.path.exists(ca_path):
-        return set()
-    return {a.get("sym") for a in ((_read_json(ca_path) or {}).get("actions") or [])}
-
-
 # ------------------------------------------------------------
 # 行情 OHLC 掃描（唯讀，可單元測試）
 # ------------------------------------------------------------
@@ -1625,10 +1619,11 @@ def _sec_abnormal_moves(rows, stocks_path):
                 else:
                     err_list.append(f"{sym}={chg}%（{_move_reason(ca, quantified)}）")
                 continue
-            if quantified:
-                ca_list.append(f"{sym}={chg}%({ca.get('type')} {ca.get('ratio')})")
-                continue
             if abs(chg) > 10.5:
+                # 只有事件當日的行情能以公司行為解釋；過去事件不可讓該檔永久免檢
+                if quantified and str(ca.get("resume_date") or "") == str(s.get("price_asof") or "-")[:10]:
+                    ca_list.append(f"{sym}={chg}%({ca.get('type')} {ca.get('ratio')})")
+                    continue
                 (planned_list if ca else warn_list).append(f"{sym}={chg}%")
 
         if err_list:
@@ -1809,8 +1804,8 @@ def _sec_corporate_actions(rows, ca_path):
     cand_path = os.path.join(ROOT, "data", "corporate-actions-candidates.json")
     try:
         cands = ((_read_json(cand_path) or {}).get("candidates") or []) if os.path.exists(cand_path) else []
-        reg = _registry_syms(ca_path)
-        pending = [x for x in cands if x.get("sym") not in reg]
+        reg = {(str(a.get("sym")), a.get("resume_date")) for a in (ca_doc or {}).get("actions") or []}
+        pending = [x for x in cands if (str(x.get("sym")), x.get("resume_date")) not in reg]
         if pending:
             top = [f"{x.get('sym')}≈{x.get('implied_ratio')}" for x in pending[:6]]
             c.warn(f"{len(pending)} 檔跳空候選尚未登錄為公司行為（不影響股價顯示，也未套用還原價）: {top}",
@@ -1826,9 +1821,10 @@ def _sec_corporate_actions(rows, ca_path):
     sched_path = os.path.join(ROOT, "data", "corporate-actions-schedule.json")
     try:
         evs = ((_read_json(sched_path) or {}).get("events") or []) if os.path.exists(sched_path) else []
-        reg = _registry_syms(ca_path)
+        reg = (ca_doc or {}).get("actions") or []
         upcoming = [e for e in evs if e.get("when") == "upcoming"]
-        missing = [e for e in upcoming if e.get("sym") not in reg]
+        missing = [e for e in upcoming if not corporate_actions.notice_registered(
+            reg, e.get("sym"), e.get("day_trade_suspend_from"))]
         if missing:
             c.warn(f"官方預告 {len(missing)} 筆公司行為尚未登錄 registry: "
                    + ", ".join(f"{e.get('sym')}({e.get('reason')})" for e in missing[:6]),
