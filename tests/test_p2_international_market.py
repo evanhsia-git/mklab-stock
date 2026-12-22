@@ -119,7 +119,9 @@ class TestP2InternationalMarket(unittest.TestCase):
         data = load_json(INDICES_JSON)
         indices = data.get("indices", [])
         etfs = data.get("etfs", [])
-        self.assertEqual(len(indices), 21, f"indices.json indices 應為 21 筆，實際 {len(indices)}")
+        # 下一次排程更新前仍含已停止追蹤的 ^TPX
+        tracked = [i for i in indices if i["yf"] != "^TPX"]
+        self.assertEqual(len(tracked), 20, f"indices.json 追蹤中的指數應為 20 筆，實際 {len(tracked)}")
         self.assertEqual(len(etfs), 19, f"indices.json etfs 應為 19 筆，實際 {len(etfs)}")
 
     def test_write_month_file_integration(self):
