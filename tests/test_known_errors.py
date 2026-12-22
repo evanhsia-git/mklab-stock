@@ -609,16 +609,27 @@ check("stocks.json 格式：必須為緊湊格式（防縮排回歸）",
 # 防回歸（2026-11-22 瘦身 phase 2）：孤兒／無引用／全 null／重複欄位已移除，不得再出現。
 # official_* 與 data/official-fundamentals.json 逐筆重複；holdings 與 data/etf-holdings.json 重複；
 # 其餘為全 repo 無引用或全 null。
-# 2026-11-23：custody_fee（MoneyDJ 實抓 359 檔，skills/data/integrate_etf_extras.py）與
-# holdings_total_count（官方完整持股來源的真實總數；CMoney 樣本數不填）有真實資料源，正式回歸。
+# ETF 費率已由 data/tw-etf-fees.json（P5-1 後為 data/tw-etf/tw-etf-fees.json）
+# 獨立 SSOT 管理；不得再投影回 stocks.json，避免重複資料與容量膨脹。
 _PRUNED_P2 = ["annualized_return_3y", "annualized_return_5y", "dividend_frequency",
-              "fee_checked_at", "holdings", "holdings_coverage_pct",
+              "fee_checked_at", "management_fee", "custody_fee", "total_fee",
+              "management_fee_src", "custody_fee_src", "holdings", "holdings_coverage_pct",
               "holdings_type", "holdings_verified", "last_distribution_date", "max_drawdown",
               "return_10y", "return_3y", "sharpe_ratio", "volatility_1y"]
 _p2_present = sorted({k for s in _slim_doc['stocks'] for k in s
                       if k in _PRUNED_P2 or k.startswith('official_')})
-check("stocks.json 瘦身 phase 2：已移除欄位不得回歸（official_*、無引用、holdings、custody_fee）",
+check("stocks.json 瘦身 phase 2：已移除欄位不得回歸（official_*、無引用、ETF 費率、holdings）",
       not _p2_present, f"又出現了 {_p2_present[:8]}")
+_fee_writer = _rtext("skills/data/integrate_etf_extras.py")
+check("ETF 費率：整合腳本不得再寫入 stocks.json",
+      not re.search(r"\br\s*\[\s*['\"](?:management_fee|custody_fee|total_fee|management_fee_src|custody_fee_src)['\"]\s*\]\s*=", _fee_writer))
+_screener_source = _rtext("mklab-stock-screener.html")
+check("ETF 費率：Screener 必須從獨立 SSOT 讀取（新路徑優先、舊路徑 fallback）",
+      "MKLAB.data.json('tw-etf/tw-etf-fees')" in _screener_source
+      and "MKLAB.data.json('tw-etf-fees')" in _screener_source
+      and "feeMap[m.sym]" in _screener_source
+      and "live.management_fee" not in _screener_source
+      and "live.custody_fee" not in _screener_source)
 
 # ETF 每日淨值快照（2026-11-22 新增：TWSE MIS 反向 API，每日盤後累積）
 _nav_bytes = open('data/etf-nav.json', 'rb').read()

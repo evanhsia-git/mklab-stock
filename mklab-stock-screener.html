@@ -529,15 +529,19 @@
 
   async function loadEtfScreener(){
     try {
-      const [meta, cls, stockDoc, holdDoc, navDoc, yieldDoc] = await Promise.all([
+      const [meta, cls, stockDoc, holdDoc, navDoc, yieldDoc, feeDoc] = await Promise.all([
         MKLAB.data.json('etf-meta'),
         MKLAB.data.json('etf-classified'),
         MKLAB.data.json('stocks').catch(()=>null),
         MKLAB.data.json('etf-holdings').catch(()=>null),
         MKLAB.data.json('etf-nav').catch(()=>null),
         MKLAB.data.json('etf-yield').catch(()=>null),
+        MKLAB.data.json('tw-etf/tw-etf-fees').catch(() =>
+          MKLAB.data.json('tw-etf-fees').catch(()=>null)
+        ),
       ]);
       const yieldMap = (yieldDoc && yieldDoc.yields) || {};
+      const feeMap = (feeDoc && feeDoc.funds) || {};
       // 優先採用頁面內嵌的完整資料（自帶、不依賴額外請求）；沒有才用外部 JSON
       etfHoldingsDoc = readEmbeddedHoldings() || holdDoc;
       window.MKLAB_ETF_HOLDINGS = etfHoldingsDoc;   // 供檢視／除錯用（畫面不顯示完整清單）
@@ -551,18 +555,32 @@
         .map(m => {
           const live = priceMap[m.sym] || {};
           const navRow = (navDoc && navDoc.navs) ? navDoc.navs[m.sym] : null;
-          // 個別登錄的階梯規則（目前 0050）優先，使用其累進加權平均費率；
-          // 其他 ETF 不套用 0050 規則，缺少個別規則時才顯示 stocks.json 的 MoneyDJ 參考值。
+          // 費率只讀獨立 SSOT；stocks.json 僅保留行情／基本面，不再重複存放 ETF 費率。
+          // P5-1 新路徑優先，舊根目錄檔作遷移期間 fallback。
+          const fee = feeMap[m.sym] || {};
+          const feeLegacy = fee.legacy && fee.legacy.stocks_fee || {};
+          const feeMgmt = fee.management_fee && fee.management_fee.rate_pct != null
+            ? fee.management_fee.rate_pct
+            : (feeLegacy.management_fee != null ? feeLegacy.management_fee : m.management_fee);
+          const feeCustody = fee.custody_fee && fee.custody_fee.rate_pct != null
+            ? fee.custody_fee.rate_pct
+            : (feeLegacy.custody_fee != null ? feeLegacy.custody_fee : m.custody_fee);
+          const feeTotal = feeLegacy.total_fee != null
+            ? feeLegacy.total_fee
+            : (feeMgmt != null && feeCustody != null
+              ? Math.round((feeMgmt + feeCustody) * 10000) / 10000
+              : m.total_fee);
+          // 個別登錄的階梯規則（目前 0050）優先；其他 ETF 顯示費率 SSOT 中的參考值。
           const y = yieldMap[m.sym] || {};
           const useTieredRule = m.fee_type === 'tiered';
           return Object.assign({}, m, {
             price: live.price, chg: live.chg,
             div: y.dividend_yield_pct != null ? y.dividend_yield_pct : null,
             premium_discount_pct: navRow ? navRow.premium_discount_pct : null,
-            management_fee: useTieredRule ? m.management_fee : (live.management_fee != null ? live.management_fee : (m.management_fee != null ? m.management_fee : null)),
-            custody_fee: useTieredRule ? m.custody_fee : (live.custody_fee != null ? live.custody_fee : (m.custody_fee != null ? m.custody_fee : null)),
-            total_fee: useTieredRule ? m.total_fee : (live.total_fee != null ? live.total_fee : (m.total_fee != null ? m.total_fee : null)),
-            fee_verified: m.fee_verified || live.fee_verified || 'pending',
+            management_fee: useTieredRule ? m.management_fee : feeMgmt,
+            custody_fee: useTieredRule ? m.custody_fee : feeCustody,
+            total_fee: useTieredRule ? m.total_fee : feeTotal,
+            fee_verified: m.fee_verified || live.fee_verified || (fee.fee_verified === true ? 'verified' : 'pending'),
             fee_type: m.fee_type || 'unknown',
             fee_tiers: m.fee_tiers || null,
             fee_asof: m.fee_asof || null,
