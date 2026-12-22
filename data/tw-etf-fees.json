@@ -2,7 +2,7 @@
  "schema_version": 1,
  "market": "TW",
  "currency": "TWD",
- "updated_at": "2026-12-12",
+ "updated_at": "2026-12-22",
  "authority": "本檔為台灣 ETF 費率唯一權威來源（Single Source of Truth）；契約費率/當期有效費率/驗證狀態逐項管理",
  "migration": {
   "date": "2026-12-05",
@@ -17537,6 +17537,200 @@
      "management_fee": 0.7,
      "custody_fee": 0.03,
      "total_fee": 0.73
+    }
+   }
+  },
+  "00423A": {
+   "name": "主動聯博全球高息",
+   "issuer": "聯博證券投資信託股份有限公司",
+   "management_fee": {
+    "method": "marginal_cumulative",
+    "rate_pct": null,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": 300,
+      "rate_pct": 0.9
+     },
+     {
+      "min_aum_100m": 300,
+      "max_aum_100m": null,
+      "rate_pct": 0.85
+     }
+    ],
+    "verification_status": "unverified",
+    "source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
+    "source_date": null,
+    "verified_at": null,
+    "notes": "聯博投信官方 00423A 簡式公開說明書（115年10月）：經理費 0.90%（<300億元）/ 0.85%（≥300億元）、保管費 0.15%；沿用 etf-meta.json 登錄，本次無法開啟原檔複核，維持未核實"
+   },
+   "custody_fee": {
+    "method": "fixed",
+    "rate_pct": 0.15,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.15
+     }
+    ],
+    "verification_status": "unverified",
+    "source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
+    "source_date": null,
+    "verified_at": null,
+    "notes": "聯博投信官方 00423A 簡式公開說明書（115年10月）：經理費 0.90%（<300億元）/ 0.85%（≥300億元）、保管費 0.15%；沿用 etf-meta.json 登錄，本次無法開啟原檔複核，維持未核實"
+   },
+   "aum": {
+    "net_assets_100m": 32.967,
+    "as_of": "2026-12-19",
+    "source": "etf-meta.json（投資篩選器）"
+   },
+   "effective_fee": {
+    "as_of": "2026-12-19",
+    "aum_100m": 32.967,
+    "management_fee_pct": null,
+    "custody_fee_pct": null,
+    "total_fee_pct": 1.05,
+    "computed_by": null,
+    "notes": "規模落在第一級距，直接採第一級距費率；來源未複核，僅供顯示"
+   },
+   "fee_verified": false,
+   "legacy": {
+    "stocks_fee": {
+     "management_fee": null,
+     "custody_fee": null,
+     "total_fee": null
+    }
+   }
+  },
+  "00425A": {
+   "name": "主動聯博未來龍頭",
+   "issuer": "聯博證券投資信託股份有限公司",
+   "management_fee": {
+    "method": "marginal_cumulative",
+    "rate_pct": null,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": 300,
+      "rate_pct": 0.95
+     },
+     {
+      "min_aum_100m": 300,
+      "max_aum_100m": null,
+      "rate_pct": 0.9
+     }
+    ],
+    "verification_status": "unverified",
+    "source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
+    "source_date": null,
+    "verified_at": null,
+    "notes": "聯博投信官方 00425A 簡式公開說明書（115年10月）：經理費 0.95%（<300億元）/ 0.90%（≥300億元）、保管費 0.15%；沿用 etf-meta.json 登錄，本次無法開啟原檔複核，維持未核實"
+   },
+   "custody_fee": {
+    "method": "fixed",
+    "rate_pct": 0.15,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.15
+     }
+    ],
+    "verification_status": "unverified",
+    "source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
+    "source_date": null,
+    "verified_at": null,
+    "notes": "聯博投信官方 00425A 簡式公開說明書（115年10月）：經理費 0.95%（<300億元）/ 0.90%（≥300億元）、保管費 0.15%；沿用 etf-meta.json 登錄，本次無法開啟原檔複核，維持未核實"
+   },
+   "aum": {
+    "net_assets_100m": 28.784,
+    "as_of": "2026-12-19",
+    "source": "etf-meta.json（投資篩選器）"
+   },
+   "effective_fee": {
+    "as_of": "2026-12-19",
+    "aum_100m": 28.784,
+    "management_fee_pct": null,
+    "custody_fee_pct": null,
+    "total_fee_pct": 1.1,
+    "computed_by": null,
+    "notes": "規模落在第一級距，直接採第一級距費率；來源未複核，僅供顯示"
+   },
+   "fee_verified": false,
+   "legacy": {
+    "stocks_fee": {
+     "management_fee": null,
+     "custody_fee": null,
+     "total_fee": null
+    }
+   }
+  },
+  "00993B": {
+   "name": "匯理A級公司債",
+   "issuer": "東方匯理投信",
+   "management_fee": {
+    "method": "fixed",
+    "rate_pct": 0.18,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.18
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
+    "source_date": "2026-09-14",
+    "verified_at": "2026-12-22",
+    "notes": "東方匯理投信官方 00993B 公開說明書（115年9月14日）：經理費 0.18%、保管費 0.10%（<200億元）/ 0.08%（200-500億元）/ 0.06%（>500億元）；2026-12-22 重新開啟公開說明書核對相符"
+   },
+   "custody_fee": {
+    "method": "aum_threshold",
+    "rate_pct": null,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": 200,
+      "rate_pct": 0.1
+     },
+     {
+      "min_aum_100m": 200,
+      "max_aum_100m": 500,
+      "rate_pct": 0.08
+     },
+     {
+      "min_aum_100m": 500,
+      "max_aum_100m": null,
+      "rate_pct": 0.06
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
+    "source_date": "2026-09-14",
+    "verified_at": "2026-12-22",
+    "notes": "東方匯理投信官方 00993B 公開說明書（115年9月14日）：經理費 0.18%、保管費 0.10%（<200億元）/ 0.08%（200-500億元）/ 0.06%（>500億元）；2026-12-22 重新開啟公開說明書核對相符"
+   },
+   "aum": {
+    "net_assets_100m": 8.42,
+    "as_of": "2026-12-19",
+    "source": "etf-meta.json（投資篩選器）"
+   },
+   "effective_fee": {
+    "as_of": "2026-12-19",
+    "aum_100m": 8.42,
+    "management_fee_pct": 0.18,
+    "custody_fee_pct": 0.1,
+    "total_fee_pct": 0.28,
+    "computed_by": null,
+    "notes": "規模落在第一級距，直接採第一級距費率"
+   },
+   "fee_verified": true,
+   "legacy": {
+    "stocks_fee": {
+     "management_fee": null,
+     "custody_fee": null,
+     "total_fee": null
     }
    }
   }

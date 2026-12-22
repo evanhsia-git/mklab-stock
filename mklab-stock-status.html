@@ -22,7 +22,7 @@
 .progress{height:8px;border-radius:99px;background:#303744;overflow:hidden;margin-top:6px}.progress>i{display:block;height:100%;background:#4d8fc4;border-radius:99px;width:0}
 .download-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.download{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;cursor:pointer}.download b{font-size:13px}.download small{color:var(--muted)}
 .rows{display:grid;grid-template-columns:1fr 1fr;gap:12px}.list{display:grid;gap:8px}.list-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.list-row:last-child{border:0}.list-row small{display:block;color:var(--muted);font-size:11px}.empty{color:var(--muted);font-size:13px;padding:12px 0}.table-wrap{overflow:auto}
-.notice{border-left:3px solid var(--warn);padding:10px 13px;background:rgba(214,166,76,.08);color:var(--muted);font-size:12px;border-radius:0 8px 8px 0}.admin-gate{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:15px;border:1px dashed var(--border);border-radius:12px;background:var(--surface)}.admin-gate input{min-width:180px;max-width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:inherit;font:inherit}.admin-note{color:var(--muted);font-size:12px}.admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}[hidden]{display:none!important}.foot{margin-top:34px;color:var(--muted);font-size:11px}
+.notice{border-left:3px solid var(--warn);padding:10px 13px;background:rgba(214,166,76,.08);color:var(--muted);font-size:12px;border-radius:0 8px 8px 0}.admin-gate{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:15px;border:1px dashed var(--border);border-radius:12px;background:var(--surface)}.admin-gate input{min-width:180px;max-width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:inherit;font:inherit}.admin-note{color:var(--muted);font-size:12px}.admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#gapRows td:last-child{white-space:normal;text-align:left;min-width:220px}[hidden]{display:none!important}.foot{margin-top:34px;color:var(--muted);font-size:11px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.download-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.market-grid,.rows{grid-template-columns:1fr}.grid{gap:8px}.metric{font-size:27px}.section-head{align-items:flex-start;flex-direction:column}}
 </style>
@@ -45,9 +45,9 @@
  <div class="section-head"><h2>稽核完整性（Build-Time）</h2><p id="auditBuildDates">建置摘要載入中…</p></div>
  <div class="status" role="status"><span class="dot" id="auditBuildDot"></span><div><b id="auditBuildState">稽核狀態未知</b><div class="sub" id="auditBuildReason">尚未讀取建置時稽核摘要。</div></div></div>
  <div class="grid">
-  <article class="card"><div class="metric-label">需要修復（open）</div><div class="metric" id="auditOpen">—</div><div class="metric-note">明確登錄為 open</div></article>
+  <article class="card"><div class="metric-label">需要修復（open）</div><div class="metric" id="auditOpen">—</div><div class="metric-note">已確認缺漏，尚未補齊</div></article>
   <article class="card"><div class="metric-label">待驗證（pending）</div><div class="metric" id="auditPending">—</div><div class="metric-note">不等同已確認錯誤</div></article>
-  <article class="card"><div class="metric-label">暫緩（deferred）</div><div class="metric" id="auditDeferred">—</div><div class="metric-note">保留追蹤，不視為已解決</div></article>
+  <article class="card"><div class="metric-label">暫緩（deferred）</div><div class="metric" id="auditDeferred">—</div><div class="metric-note">等待投信揭露等，逾期轉為需要修復</div></article>
   <article class="card"><div class="metric-label">已解決（resolved）</div><div class="metric" id="auditResolved">—</div><div class="metric-note" id="auditTotal">總登錄數：—</div></article>
  </div>
 </section>
@@ -65,6 +65,12 @@
  <article class="card"><div class="metric-label">美股個股</div><div class="metric" id="usStocks">—</div><div class="metric-note" id="usStocksDate">等待資料</div></article>
  <article class="card"><div class="metric-label">美股 ETF</div><div class="metric" id="usEtfs">—</div><div class="metric-note" id="usEtfsDate">等待資料</div></article>
 </div>
+
+<section id="domainSection">
+ <div class="section-head"><h2>六大領域新架構進度</h2><p id="domainSummary">建置摘要載入中…</p></div>
+ <div class="market-grid" id="domainGrid"><div class="card"><div class="empty">載入中…</div></div></div>
+ <p class="sub">依網站建置當下 main 的檔案內容盤點。「有資料」只代表檔案內有紀錄，不等於該領域已驗收完成；網站部分功能仍讀取舊檔。</p>
+</section>
 
 <section id="visualSummary">
  <div class="section-head"><h2>📊 資料健康視覺總覽</h2><p>以實際稽核結果呈現；無資料時不填入推估值</p></div>
@@ -106,6 +112,7 @@
    <div class="process-item"><b>05. 發布至 GitHub Pages</b><small>Workflow：<code>.github/workflows/github-pages.yml</code>；由 <code>scripts/build_pages.py</code> 建置，再透過 GitHub Actions 發布至 Pages。</small></div>
    <div class="process-item"><b>06. Watchdog 線上監控</b><small>程式：<code>scripts/mklab_watchdog.py</code></small><small>檢查線上快照、資料新鮮度、來源狀態及異常分類。</small></div>
    <div class="process-item"><b>07. 資料庫稽核與缺口登錄</b><small>程式：<code>scripts/database_audit.py</code></small><small>產生 <code>data/coverage.json</code> 與 <code>data/gaps.json</code>；屬稽核／報告流程，不直接修補行情。</small></div>
+   <div class="process-item"><b>07-1. 未成交日期官方核對</b><small>程式：<code>skills/data/verify_no_close.py</code></small><small>逐日比對證交所、櫃買中心日行情，確認沒有收盤價才標為已解決；官方有收盤價則列為漏收。</small></div>
    <div class="process-item"><b>08. 更新狀態分流與來源交叉核對</b><small>程式：<code>scripts/update_state.py</code>、<code>scripts/verify_pcf_nav.py</code></small><small>due-gate 狀態分流；ETF PCF／NAV 第二來源核對與差異警示。</small></div>
    <div class="process-item"><b>09. 推送防護與最後良好版本</b><small>程式：<code>scripts/ci_commit_push.sh</code>、<code>scripts/lkg_manager.py</code></small><small>推送採 fail-closed 防護；LKG 由既有 promotion workflow 管理。</small></div>
   </div><p class="sub">列出已盤點的主要入口／規則檔；實際執行以 workflow 條件、呼叫關係及 Actions Run 為準。</p></article>
@@ -113,7 +120,7 @@
 </section>
 <section>
  <div class="section-head"><h2>待處理缺口／錯誤追蹤</h2><p id="gapSummary">gaps.json</p></div>
- <div class="card"><div id="gapCategorySummary" class="quick-stat" aria-label="缺口分類篩選"></div><p id="gapFilterStatus" class="gap-filter-status" aria-live="polite">點選分類可篩選下方紀錄。</p><div class="table-wrap"><table><thead><tr><th>優先級</th><th>資料集</th><th>代號</th><th>處理分類</th><th>狀態</th><th>缺口類型</th><th>建議處理</th></tr></thead><tbody id="gapRows"><tr><td colspan="7">載入中…</td></tr></tbody></table></div></div>
+ <div class="card"><div id="gapCategorySummary" class="quick-stat" aria-label="缺口分類篩選"></div><p id="gapFilterStatus" class="gap-filter-status" aria-live="polite">點選分類可篩選下方紀錄。</p><div class="table-wrap"><table><thead><tr><th>優先級</th><th>資料集</th><th>代號</th><th>處理分類</th><th>狀態</th><th>缺口類型</th><th>缺日</th><th>說明／建議處理</th></tr></thead><tbody id="gapRows"><tr><td colspan="8">載入中…</td></tr></tbody></table></div></div>
  <p class="sub">目前顯示資料稽核登錄的缺口，不等同所有 GitHub Actions 錯誤；後續需整合 Workflow 失敗事件與 watchdog 告警，建立每日事件歷史。</p>
 </section>
 <section>
@@ -197,23 +204,13 @@
    $('repoStatsAsOf').textContent='GitHub main 最新檔案樹 · '+new Date().toLocaleString('zh-TW');
    const sizeOf=p=>files.find(x=>x.path===p)?.size;
    const human=n=>n==null?'無此檔案':n>=1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB';
-   const rows=[
-    ['stocks.json','data/stocks.json',1300],
-    ['us-stock-daily','data/us/us-stocks.json',null],
-    ['us-etf-daily','data/us/us-etfs.json',null],
-    ['tw-etf-meta','data/etf-meta.json',null],
-    ['tw-etf-holdings','data/etf-holdings.json',null],
-    ['tw-etf-holdings-history','data/etf-holdings-history/2026-12.tsv',null],
-    ['tw-etf-fees','data/tw-etf-fees.json',null],
-    ['global-history','data/global-history-2026/global-history-2026-12.json',null],
-    ['US history','data/us-history-2026/us-history-2026-12.json',null]
-   ];
    document.querySelectorAll('#updateList .list-row').forEach(row=>{
     const label=row.querySelector('span')?.textContent||'';
-    const map={'tw-stock-daily':'data/stocks.json','us-stock-daily':'data/us/us-stocks.json','us-etf-daily':'data/us/us-etfs.json','tw-etf-meta':'data/etf-meta.json','tw-etf-holdings':'data/etf-holdings.json','tw-etf-nav':'data/etf-nav-history/2026-12.csv','global-history':'data/global-history-2026/global-history-2026-12.json','global-indices':'data/indices-history/20261209.json','us-etf-holdings':'data/us-etf/us-etf-holdings-'+new Date(Date.now()+8*3600e3).toISOString().slice(0,7)+'.json'};
+    const latest=(dir,re)=>files.map(x=>x.path).filter(p=>p.startsWith('data/'+dir)&&re.test(p)).sort().pop();
+    const map={'tw-stock-daily':'data/stocks.json','us-stock-daily':'data/us/us-stocks.json','us-etf-daily':'data/us/us-etfs.json','tw-etf-meta':'data/etf-meta.json','tw-etf-holdings':'data/etf-holdings.json','tw-etf-nav':latest('etf-nav-history/',/\d{4}-\d{2}\.csv$/),'global-history':latest('global-history-',/global-history-\d{4}-\d{2}\.json$/),'global-indices':'data/indices.json','us-etf-holdings':latest('us-etf/',/us-etf-holdings-\d{4}-\d{2}\.json$/)};
     const job=Object.keys(map).find(k=>label.startsWith(k));if(!job)return;
-    const path=map[job],n=sizeOf(path),box=document.createElement('small');box.className='file-size';box.textContent=path+' · '+human(n);
-    if(job==='tw-stock-daily'&&n!=null){const kb=n/1024,ratio=Math.min(100,kb/1300*100),bar=document.createElement('div');bar.className='capacity-bar';const fill=document.createElement('i');if(ratio<90)fill.className='ok';fill.style.width=ratio+'%';bar.append(fill);box.textContent+=' / 上限 1,300 KB（'+kb.toFixed(1)+' KB，'+(100-ratio).toFixed(1)+'% 剩餘）';box.append(bar);}
+    const path=map[job];if(!path)return;const n=sizeOf(path),box=document.createElement('small');box.className='file-size';box.textContent=path+' · '+human(n);
+    if(job==='tw-stock-daily'&&n!=null){const kb=n/1024,ratio=Math.min(100,kb/1330*100),bar=document.createElement('div');bar.className='capacity-bar';const fill=document.createElement('i');if(ratio<90)fill.className='ok';fill.style.width=ratio+'%';bar.append(fill);box.textContent+=' / 上限 1,330 KB（'+kb.toFixed(1)+' KB，'+(100-ratio).toFixed(1)+'% 剩餘）';box.append(bar);}
     row.querySelector('span')?.append(box);
    });
    $('repoStatsAsOf').textContent='GitHub main 最新檔案樹 · '+new Date().toLocaleString('zh-TW');
@@ -267,13 +264,21 @@
   $('auditOpen').textContent=fmt(doc.open);$('auditPending').textContent=fmt(doc.pending_verification);$('auditDeferred').textContent=fmt(doc.deferred);$('auditResolved').textContent=fmt(doc.resolved);
   $('auditTotal').textContent='總登錄數：'+fmt(doc.total);
  }
- function gapDisposition(g){const type=String(g.gap_type||'').toUpperCase(),status=String(g.status||'').toLowerCase(),verification=String(g.verification_status||'').toLowerCase();if(type==='SUSPENDED_NOT_APPLICABLE'||status==='suspended')return {key:'deferred',label:'暫不適用',action:'保留停牌監控；恢復交易後再驗證'};if(status==='resolved'||status==='closed')return {key:'resolved',label:'已解決',action:'保留驗收紀錄'};if(verification==='candidate'||status==='pending_verification'||verification==='pending_verification')return {key:'verify',label:'待驗證',action:'先核對官方交易／資料來源，不直接補值'};if(type==='SOURCE_UNAVAILABLE')return {key:'source',label:'等待來源',action:'確認來源可用性；恢復後再重試'};return {key:'repair',label:'需要修復',action:'檢查來源、Parser 與既有補抓流程'};}
-  let gapFilter='all',gapRowsCache=[];
- const gapCategories=[['repair','需要修復'],['source','等待來源'],['verify','待驗證'],['deferred','暫不適用'],['resolved','已解決']];
+ function renderDomains(doc){
+  const list=Array.isArray(doc?.domains)?doc.domains:[];
+  if(!list.length){$('domainSummary').textContent='建置摘要沒有六大領域資料';$('domainGrid').innerHTML='<div class="card"><div class="empty">無法取得盤點結果</div></div>';return;}
+  const labels={ready:['有資料','good'],empty:['空檔','warn'],missing:['尚未建立',''],invalid:['無法讀取','bad']};
+  $('domainSummary').textContent='目標檔案 '+fmt(list.reduce((n,d)=>n+d.total,0))+' 個，已有資料 '+fmt(list.reduce((n,d)=>n+d.ready,0))+' 個 · 建置：'+String(doc.built_at||'—').slice(0,16).replace('T',' ');
+  $('domainGrid').innerHTML=list.map(d=>'<article class="card market-card"><h3>'+safe(d.label)+' · '+fmt(d.ready)+' / '+fmt(d.total)+'</h3>'+d.files.map(f=>{const [label,tone]=labels[f.state]||labels.invalid;return '<div class="list-row"><span>'+safe(f.path.split('/').pop())+'<small>'+(f.state==='ready'?fmt(f.records)+' 筆'+(f.as_of?' · 資料日期 '+safe(f.as_of):''):'—')+'</small></span><span class="pill '+tone+'">'+label+'</span></div>';}).join('')+'</article>').join('');
+ }
+ function gapDisposition(g){const type=String(g.gap_type||'').toUpperCase(),status=String(g.status||'').toLowerCase(),verification=String(g.verification_status||'').toLowerCase();if(type==='SUSPENDED_NOT_APPLICABLE'||status==='suspended')return {key:'deferred',label:'暫不適用',action:'保留停牌監控；恢復交易後再驗證'};if(status==='resolved'||status==='closed')return {key:'resolved',label:'已解決',action:'保留驗收紀錄'};if(status==='deferred')return {key:'deferred',label:'暫緩',action:g.source||'等待來源揭露'};if(verification==='candidate'||status==='pending_verification'||verification==='pending_verification')return {key:'verify',label:'待驗證',action:'先核對官方交易／資料來源，不直接補值'};if(type==='SOURCE_UNAVAILABLE')return {key:'source',label:'等待來源',action:'確認來源可用性；恢復後再重試'};return {key:'repair',label:'需要修復',action:'檢查來源、Parser 與既有補抓流程'};}
+  let gapFilter='pending',gapRowsCache=[];
+ const gapCategories=[['repair','需要修復'],['source','等待來源'],['verify','待驗證'],['deferred','暫緩／不適用'],['resolved','已解決']];
+ const isPending=g=>gapDisposition(g).key!=='resolved';
  function renderGapRows(){
-  const filtered=gapFilter==='all'?gapRowsCache:gapRowsCache.filter(g=>gapDisposition(g).key===gapFilter);
-  $('gapRows').innerHTML=filtered.map(g=>{const d=gapDisposition(g);return '<tr><td>'+safe(g.priority)+'</td><td>'+safe(g.dataset)+'</td><td>'+safe(g.symbol)+'</td><td><span class="pill '+(d.key==='repair'?'bad':d.key==='deferred'||d.key==='resolved'?'good':'warn')+'">'+safe(d.label)+'</span></td><td>'+safe(g.status||g.verification_status)+'</td><td>'+safe(g.gap_type)+'</td><td>'+safe(d.action)+'</td></tr>';}).join('')||'<tr><td colspan="7">此分類目前沒有登錄項目</td></tr>';
-  const label=gapFilter==='all'?'全部分類':gapCategories.find(x=>x[0]===gapFilter)?.[1]||'指定分類';
+  const filtered=gapFilter==='all'?gapRowsCache:gapFilter==='pending'?gapRowsCache.filter(isPending):gapRowsCache.filter(g=>gapDisposition(g).key===gapFilter);
+  $('gapRows').innerHTML=filtered.map(g=>{const d=gapDisposition(g);return '<tr><td>'+safe(g.priority)+'</td><td>'+safe(g.dataset)+'</td><td>'+safe(g.symbol)+'</td><td><span class="pill '+(d.key==='repair'?'bad':d.key==='deferred'||d.key==='resolved'?'good':'warn')+'">'+safe(d.label)+'</span></td><td>'+safe(g.status||g.verification_status)+'</td><td>'+safe(g.gap_type)+'</td><td>'+(Array.isArray(g.missing_date)?fmt(g.missing_date.length)+' 日':safe(g.missing_date))+'</td><td>'+safe(d.key==='resolved'?g.source:d.action)+'</td></tr>';}).join('')||'<tr><td colspan="8">此分類目前沒有登錄項目</td></tr>';
+  const label=gapFilter==='all'?'全部分類':gapFilter==='pending'?'未結案':gapCategories.find(x=>x[0]===gapFilter)?.[1]||'指定分類';
   $('gapFilterStatus').textContent='目前顯示：'+label+' · '+fmt(filtered.length)+' / '+fmt(gapRowsCache.length)+' 筆；點選其他分類即可切換。';
   $('gapCategorySummary').querySelectorAll('[data-gap-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gapFilter===gapFilter)));
  }
@@ -281,8 +286,9 @@
   gapRowsCache=rows(doc,'gaps');
   const counts={repair:0,source:0,verify:0,deferred:0,resolved:0};
   gapRowsCache.forEach(g=>counts[gapDisposition(g).key]++);
-  $('gapSummary').textContent=gapRowsCache.length+' 筆登錄缺口 · 稽核：'+dateOf(doc);
-  $('gapCategorySummary').innerHTML='<button type="button" class="gap-filter" data-gap-filter="all" aria-pressed="true">全部<span class="gap-count">'+fmt(gapRowsCache.length)+'</span></button>'+gapCategories.map(([key,label])=>'<button type="button" class="gap-filter" data-gap-filter="'+key+'" aria-pressed="false">'+label+'<span class="gap-count">'+fmt(counts[key])+'</span></button>').join('');
+  const pending=gapRowsCache.filter(isPending).length;
+  $('gapSummary').textContent='未結案 '+fmt(pending)+' 筆／共登錄 '+fmt(gapRowsCache.length)+' 筆 · 稽核：'+dateOf(doc);
+  $('gapCategorySummary').innerHTML='<button type="button" class="gap-filter" data-gap-filter="pending" aria-pressed="true">未結案<span class="gap-count">'+fmt(pending)+'</span></button><button type="button" class="gap-filter" data-gap-filter="all" aria-pressed="false">全部<span class="gap-count">'+fmt(gapRowsCache.length)+'</span></button>'+gapCategories.map(([key,label])=>'<button type="button" class="gap-filter" data-gap-filter="'+key+'" aria-pressed="false">'+label+'<span class="gap-count">'+fmt(counts[key])+'</span></button>').join('');
   renderGapRows();
  }
  $('gapCategorySummary').addEventListener('click',e=>{
@@ -429,8 +435,9 @@
   if(state.coverageDoc)renderCoverage(state.coverageDoc);else $('coverageList').innerHTML='<div class="empty">coverage.json 載入失敗</div>';
   if(state.coverageDoc)renderEtfCoverage(state.coverageDoc,state.etfFeesDoc,state.etfHoldingsDoc);
   if(state.fetchLogDoc)renderUpdates(state.fetchLogDoc);else $('updateList').innerHTML='<div class="empty">fetch-log.json 載入失敗</div>';
-  if(state.gapsDoc)renderGaps(state.gapsDoc);else $('gapRows').innerHTML='<tr><td colspan="7">gaps.json 載入失敗</td></tr>';
-  try{renderBuildAudit(await get('build-audit-status.json'));}catch(e){renderBuildAudit(null,e.message);}
+  if(state.gapsDoc)renderGaps(state.gapsDoc);else $('gapRows').innerHTML='<tr><td colspan="8">gaps.json 載入失敗</td></tr>';
+  let buildStatus=null,buildError='';try{buildStatus=await get('build-audit-status.json');}catch(e){buildError=e.message;}
+  renderBuildAudit(buildStatus,buildError);renderDomains(buildStatus);
   const failed=networkFailures||results.filter(x=>x.status==='rejected').length;
   const us=state.fetchLogDoc?.update_state||{};
   const issues=Object.entries(us).filter(([,v])=>['stale','failed','error'].includes(String(v.status||'').toLowerCase()));

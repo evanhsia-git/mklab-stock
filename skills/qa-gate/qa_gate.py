@@ -987,11 +987,14 @@ def _p1p2_expected(config: dict) -> dict:
 
 
 def _p1p2_points(doc: dict, data_key: str) -> list:
-    """把月檔攤平為 (代號, 日期, 數值)；macro 類取 history，舊格式沒有 history 時取頂層那一天。"""
+    """把月檔攤平為 (代號, 日期, 數值)；macro 類取 history，舊格式沒有 history 時取頂層那一天。
+
+    舊格式會為抓不到的標的留一列 close 與 as_of 皆為 null 的佔位，不算資料。
+    """
     data = doc[data_key]
     if isinstance(data, dict):
         return [(k, p.get("as_of"), p.get("value")) for k, e in data.items() for p in (e.get("history") or [e])]
-    return [(_canonical_key(r), r.get("as_of"), r.get("close")) for r in data]
+    return [(_canonical_key(r), r.get("as_of"), r.get("close")) for r in data if r.get("close") is not None]
 
 
 def _p1p2_doc_errors(doc, domain: str, category: str, data_key: str, month: str, today: str) -> list:
@@ -1013,7 +1016,7 @@ def _p1p2_doc_errors(doc, domain: str, category: str, data_key: str, month: str,
     bad_date = sorted({f"{k} {d}" for k, d, _ in points if not str(d or "").startswith(month) or str(d) > today})
     if bad_date:
         errors.append(f"日期不屬於 {month} 或晚於今天：{bad_date[:5]}")
-    bad_value = [f"{k} {d}" for k, d, v in points if v is not None and (
+    bad_value = [f"{k} {d}" for k, d, v in points if (
         isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or (not is_object and v <= 0))]
     if bad_value:
         errors.append(f"數值無效：{bad_value[:5]}")
@@ -1055,7 +1058,9 @@ def _p1p2_findings(now=None):
             for key, day, _ in _p1p2_points(doc, data_key):
                 latest[key] = max(day, latest.get(key, ""))
         want = expected[(domain, category)]
-        known_failed = set(docs[0]["meta"].get("failed_indicators") or [])
+        known_failed = {_canonical_key(r) for r in docs[0][data_key] if r.get("close") is None} \
+            if isinstance(docs[0][data_key], list) else set()
+        known_failed |= set(docs[0]["meta"].get("failed_indicators") or [])
         known_failed |= {u.get("yf") for u in docs[0].get("unavailable_indices") or []}
         lacking = want - set(latest) - known_failed
         if lacking:

@@ -128,10 +128,12 @@ class TestP2InternationalMarket(unittest.TestCase):
             original_out = vw.OUT
             vw.OUT = tmpdir
             try:
+                # 舊格式會為抓不到的標的留下沒有日期的佔位列，不是可寫入的資料
+                records = [r for r in load_json(INTL_INDICES_FILE)["indices"] if r.get("as_of")]
                 result = write_month_file(
                     domain="international-market",
                     category="indices",
-                    records=load_json(INTL_INDICES_FILE)["indices"],
+                    records=records,
                     source="test",
                     month="2026-12",
                     as_of="2026-12-18",
@@ -145,7 +147,7 @@ class TestP2InternationalMarket(unittest.TestCase):
                 # Writer 的 complete 表示本次寫入及 Schema 驗證成功；
                 # 檔案 meta.status 才表示行情資料完整性。
                 self.assertEqual(result["status"], "complete")
-                self.assertEqual(result["record_count"], len(load_json(INTL_INDICES_FILE)["indices"]))
+                self.assertEqual(result["record_count"], len(records))
                 with open(result["file"], encoding="utf-8") as fh:
                     written = json.load(fh)
                 self.assertEqual(written["meta"]["status"], "partial")

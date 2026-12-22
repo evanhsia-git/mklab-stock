@@ -169,7 +169,7 @@
         "dataset": { "type": "string" },
         "symbol": { "type": ["string", "null"] },
         "gap_type": { "type": ["string", "null"] },
-        "status": { "type": "string", "enum": ["open", "pending_verification", "suspended", "resolved"] },
+        "status": { "type": "string", "enum": ["open", "pending_verification", "deferred", "suspended", "resolved"] },
         "priority": { "type": ["string", "null"] },
         "detail": { "type": ["string", "null"] }
       },

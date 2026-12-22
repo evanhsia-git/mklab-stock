@@ -274,6 +274,20 @@ class QaFindings(Base):
         self.assertIn("重複資料", errors)
         self.assertIn("日期不屬於 2026-11", errors)
 
+    def test_legacy_placeholder_row_is_not_an_error(self):
+        """舊程式會為抓不到的標的留下 close、as_of 皆為 null 的一列；換版後第一次更新前不可擋下所有領域。"""
+        self.run_until("2026-11-20", empty=("^TPX",))
+
+        def legacy(d):
+            d["indices"].append({"code": "^TPX", "yf": "^TPX", "market": "JP", "close": None, "as_of": None})
+            d["meta"].update(record_count=len(d["indices"]), failed_indicators=[])
+        self._rewrite("international-indices-2026-11.json", legacy)
+        errors, warns, _ = self._findings("2026-11-20")
+        self.assertEqual(errors, [])
+        self.assertNotIn("^TPX", "；".join(w for w in warns if w.startswith("international-indices")))
+        self.run_until("2026-11-23", empty=("^TPX",))
+        self.assertNotIn("^TPX", {r["code"] for r in self.intl("indices", "2026-11")}, "下一次更新時移除佔位列")
+
     def test_few_missing_symbols_warn_and_most_missing_fail(self):
         self.run_until("2026-11-20")
 
@@ -289,6 +303,19 @@ class QaFindings(Base):
         self.assertIn("international-indices 缺少", "；".join(warns))
         self._rewrite("international-indices-2026-11.json", keep(3))
         self.assertTrue(self._findings("2026-11-20")[0])
+
+
+class TelegramCounts(Base):
+    def test_report_counts_come_from_merged_data(self):
+        sys.path.insert(0, os.path.join(REPO, "scripts"))
+        import telegram_report
+        self.run_until("2026-11-20", empty=("^TPX",))
+        with mock.patch.object(telegram_report, "_current_month", return_value="2026-11"), \
+                mock.patch.object(telegram_report, "_fetch_json_or_none", side_effect=lambda p: (
+                    _load(self.out, *p.split("/")[1:]) if os.path.exists(os.path.join(self.out, *p.split("/")[1:])) else None)):
+            meta = telegram_report._load_latest_indices()["meta"]
+        # 21 個指數扣除 TOPIX 與測試中沒有資料的兩個台股類股
+        self.assertEqual((meta["index_count"], meta["etf_count"], meta["macro_count"]), (18, 19, 8))
 
 
 if __name__ == "__main__":
