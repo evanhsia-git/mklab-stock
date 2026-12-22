@@ -90,7 +90,7 @@ def manual_source_stale(src, cfg):
     # 以檔案內的持股基準日計算：CI 每次重新 checkout，mtime 永遠是當天，只看 mtime 會永不過期
     with open(p, "rb") as f:
         asof = source_asof(f.read())
-    since = dt.date.fromisoformat(asof) if asof else dt.date.fromtimestamp(os.path.getmtime(p))
+    since = dt.date.fromisoformat(asof) if asof else dt.datetime.fromtimestamp(os.path.getmtime(p), TZ).date()
     age = (dt.datetime.now(TZ).date() - since).days
     if age > days:
         return f"手動檔已 {age} 天未更新（上限 {days} 天）→ 跳過，改用自動來源"
