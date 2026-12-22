@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import append_prices as ap  # noqa: E402
 import build_pages  # noqa: E402
+import fetch_us_kline  # noqa: E402
 
 DAYS = [(date(2026, 1, 1) + timedelta(days=i)).isoformat() for i in range(200)]
 
@@ -103,12 +104,60 @@ class AuditGrowthTests(unittest.TestCase):
                          [DAYS[149], DAYS[149], DAYS[179]])
 
     def test_history_correction_still_logged_in_full(self):
-        self._kline("AAA", lambda i: 10.0, start=199, close=10.5)
+        self._kline("AAA", lambda i: 10.5, start=199, close=10.5)
         self._kline("BBB", lambda i: 10.0)
         self._run()
         rec, = self._records()
         self.assertEqual((rec["mode"], rec["cols"], rec["old"][4], rec["new"][4]),
-                         ("history_correction", ["close"], 10.0, 10.5))
+                         ("history_correction", ["close", "adj_close"], 10.0, 10.5))
+
+    def _stored(self, sym):
+        doc = json.loads((self.prices / "us" / "2026.json").read_text(encoding="utf-8"))
+        return doc["stocks"][sym]
+
+    def _set_stored(self, sym, row):
+        path = self.prices / "us" / "2026.json"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        doc["stocks"][sym] = [row if r[0] == row[0] else r for r in doc["stocks"][sym]]
+        path.write_text(json.dumps(doc), encoding="utf-8")
+
+    def test_close_correction_moves_adj_close_by_same_ratio(self):
+        day = DAYS[199]
+        for stored_adj, expected in ((10.0, 10.5), (9.0, 9.45), (None, 10.5)):
+            with self.subTest(stored_adj):
+                self._set_stored("AAA", [day, 10.0, 11.0, 9.0, 10.0, 1000, stored_adj])
+                self._kline("AAA", lambda i: 10.5, start=199, close=10.5)
+                self._kline("BBB", lambda i: 10.0)
+                self._run()
+                row = self._stored("AAA")[-1]
+                self.assertEqual(row[4], 10.5)
+                if stored_adj is None:
+                    self.assertIsNone(row[6])  # 既有缺值不自行補造
+                else:
+                    self.assertAlmostEqual(row[6], expected)
+
+    def test_past_correction_that_missed_adj_close_is_repaired_once(self):
+        day = DAYS[150]
+        self._set_stored("AAA", [day, 10.0, 11.0, 9.0, 10.5, 1000, 10.0])
+        self.audit.mkdir(parents=True)
+        (self.audit / "corrections_us.jsonl").write_text(json.dumps({
+            "mode": "history_correction", "sym": "AAA", "date": day, "cols": ["close"],
+            "old": [day, 10.0, 11.0, 9.0, 10.0, 1000, 10.0],
+            "new": [day, 10.0, 11.0, 9.0, 10.5, 1000, 10.0]}) + "\n", encoding="utf-8")
+        # 之後又除息：來源比例已非 1，仍須補回既有口徑（adj == close）
+        self._dump("data/us/kline/AAA.json", {"rows": [[day, 10.0, 11.0, 9.0, 10.5, 1000, 10.29]]})
+        self._kline("BBB", lambda i: 10.0)
+        self.assertEqual(self._run()["updated"], 1)
+        self.assertEqual(self._stored("AAA")[150][6], 10.5)
+        self.assertEqual(self._run()["updated"], 0)
+
+    def test_unfinished_trading_day_is_not_stored(self):
+        import pandas as pd
+        df = pd.DataFrame({k: [10.0, 10.0] for k in
+                           ("Open", "High", "Low", "Close", "Volume", "Adj Close")},
+                          index=pd.to_datetime(["2026-12-15", "2026-12-16"]))
+        rows, _ = fetch_us_kline._build_rows(df, [], "2026-12-15")
+        self.assertEqual([r[0] for r in rows], ["2026-12-15"])
 
     def test_old_file_untouched_and_new_records_go_to_monthly_file(self):
         self.audit.mkdir(parents=True)
