@@ -884,7 +884,7 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
     if not me:
         add("WARNING", "MARKET_EXTRAS_MISSING",
             "stocks.json 的 meta.market_extras 不存在：官方加值資料未整合；"
-            "請確認 fetch_market_extras.py 與 integrate_market_extras.py 有在鏈上執行")
+            "請確認 fetch_market_extras.py（抓取與 integrate 兩步） 有在鏈上執行")
     else:
         _counts = me.get("counts") or {}
         for _n, _k, _floor in (("月營收", "revenue", 900), ("融資融券", "margin", 900),
@@ -1026,7 +1026,7 @@ def validate_snapshot(stocks_doc: Dict[str, Any], us_stocks_doc: Optional[Dict[s
         if trunc:
             add("WARNING", "ETF_HOLDINGS_TRUNCATED",
                 f"ETF 成份股總數仍標成 10（可能被截斷為前 10 大）：{len(trunc)} 檔，例 {trunc[:5]}")
-    # 8. 月漲跌覆蓋率（fetch_us_returns.py 產生；缺漏超過 30% 提醒）
+    # 8. 月漲跌覆蓋率（fetch_us_data.py returns 產生；缺漏超過 30% 提醒）
     for _name, _doc, _key in (("美股個股", us_stocks_doc, "stocks"), ("美股 ETF", us_etfs_doc, "etfs")):
         if not _doc:
             continue

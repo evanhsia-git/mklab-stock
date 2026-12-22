@@ -183,7 +183,7 @@ gh workflow run daily-update --ref <fix-branch> -f group=tw-etf -f mode=force
 
 PDF 文字擷取採低資源三層架構，正式定案：
 
-1. **pypdf（主要）**：原生文字 PDF 直接抽文字層。正式流程僅 FTFT 月報解析（`skills/data/fetch_etf_holdings_ftft_monthly.py`），不改動。實測 0.3–0.8 秒/頁、記憶體 ~35 MB，中文/數字/百分比正確、零缺字。
+1. **pypdf（主要）**：原生文字 PDF 直接抽文字層。正式流程僅 FTFT 月報解析（`skills/data/fetch_etf_holdings_official.py ftft`），不改動。實測 0.3–0.8 秒/頁、記憶體 ~35 MB，中文/數字/百分比正確、零缺字。
 2. **Tesseract（備援）**：文字層失敗才啟用——偵測條件為 `extract_text()` 出現 U+FFFD 缺字（CID 字型，如摩根 DM 費率格數字全滅）或總字數 ≈ 0（掃描件）。`tesseract 5.3.4`，語言包 `chi_tra`＋`eng`。實測（300 dpi 單頁）：FTFT 模擬掃描費率數字 2/2 正確、中文字召回 95.0%；摩根 DM 第 4 頁 `0.6% / 0.12%` 與視覺判讀一致。
 3. **PyMuPDF（按需渲染）**：僅渲染指定頁面（300 dpi PNG）供 OCR／視覺判讀，不批次渲染整份 PDF；裝於 quant venv，未登記 `requirements.txt`（OCR 僅作核實證據，不進 CI 正式管線）。
 

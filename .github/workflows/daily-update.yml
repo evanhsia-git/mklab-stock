@@ -334,7 +334,7 @@ jobs:
           python skills/data/compute_indicators.py
           python skills/data/integrate_official_company.py
           python skills/data/fetch_market_extras.py
-          python skills/data/integrate_market_extras.py
+          python skills/data/fetch_market_extras.py integrate
           python skills/data/compute_industry.py
           # tw-stock-daily-only 是資料恢復隔離入口：不可重建依賴 indices.json
           # 官方 TAIEX finalized 證據的 Digest；避免舊 Digest/provenance 與本次
@@ -515,12 +515,12 @@ jobs:
         run: pip install -r requirements.txt
       - name: 國泰 MoneyDJ 全部持股唯讀探測（全部既有國泰 ETF）
         if: github.event_name == 'workflow_dispatch' && inputs.group == 'tw-etf' && inputs.mode == 'dry-run' && inputs.cathay_moneydj_probe == true
-        run: python skills/data/fetch_etf_holdings_cathay.py --dry-run --probe
+        run: python skills/data/fetch_etf_holdings_official.py cathay --dry-run --probe
       - name: ETF 每日淨值與折溢價（TWSE MIS all_etf.txt 單一請求，與台股行情不同來源）
         if: contains(env.RAN_TASKS, 'tw-etf-nav')
         run: |
           python skills/data/fetch_etf_nav.py
-          python skills/data/fetch_etf_yield.py
+          python skills/data/fetch_etf_nav.py yield
 
       - name: 投信持股半月制（來源失敗隔離；保留狀態並繼續其他 ETF 更新）
         id: holdings
@@ -679,7 +679,7 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-stock-daily')
         run: |
           python skills/data/fetch_us_data.py stocks
-          python skills/data/fetch_us_returns.py
+          python skills/data/fetch_us_data.py returns
           python skills/data/fetch_sec_edgar.py
 
       - name: P4 US Stock 月份檔寫入（v2.2 共用 Writer）

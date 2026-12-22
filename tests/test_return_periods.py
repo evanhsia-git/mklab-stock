@@ -16,7 +16,7 @@ import datetime as dt
 import json
 import tempfile
 import unittest
-import fetch_us_returns as fr
+import fetch_us_data as fr
 from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 
 H = Harness()
@@ -329,7 +329,7 @@ class EndToEnd(unittest.TestCase):
         return self.good
 
     def test_success_updates_and_failure_keeps_old(self):
-        rc = fr.run(self.sp, self.ep, fetch=self.fetch, as_of=AS_OF, sleep_sec=0)
+        rc = fr.run_returns(self.sp, self.ep, fetch=self.fetch, as_of=AS_OF, sleep_sec=0)
         stocks = {x["sym"]: x for x in _rj(self.sp)["stocks"]}
         self.assertIsNotNone(stocks["AAPL"]["chg_1m"])
         self.assertIsNotNone(stocks["AAPL"]["chg_1y"])
@@ -337,7 +337,7 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(rc, 0)  # 1/3 失敗，低於 50%
 
     def test_meta_lists_failures_per_file(self):
-        fr.run(self.sp, self.ep, fetch=self.fetch, as_of=AS_OF, sleep_sec=0)
+        fr.run_returns(self.sp, self.ep, fetch=self.fetch, as_of=AS_OF, sleep_sec=0)
         sm = _rj(self.sp)["meta"]
         em = _rj(self.ep)["meta"]
         self.assertEqual(sm["returns_failed"], ["BAD"])
@@ -345,25 +345,25 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(sm["returns_as_of"], AS_OF.isoformat())
 
     def test_etf_etfs_key_updated(self):
-        fr.run(self.sp, self.ep, fetch=lambda s: self.good, as_of=AS_OF, sleep_sec=0)
+        fr.run_returns(self.sp, self.ep, fetch=lambda s: self.good, as_of=AS_OF, sleep_sec=0)
         voo = _rj(self.ep)["etfs"][0]
         self.assertIsNotNone(voo["chg_1m"])
         self.assertIsNotNone(voo["chg_ytd"])
 
     def test_majority_failure_returns_nonzero(self):
-        rc = fr.run(self.sp, self.ep, fetch=lambda s: (_ for _ in ()).throw(RuntimeError("down")),
+        rc = fr.run_returns(self.sp, self.ep, fetch=lambda s: (_ for _ in ()).throw(RuntimeError("down")),
                     as_of=AS_OF, sleep_sec=0)
         self.assertEqual(rc, 1)
 
     def test_pretty_format_preserved(self):
-        fr.run(self.sp, self.ep, fetch=self.fetch, as_of=AS_OF, sleep_sec=0)
+        fr.run_returns(self.sp, self.ep, fetch=self.fetch, as_of=AS_OF, sleep_sec=0)
         raw = _rt(self.sp)
         self.assertTrue(raw.startswith("{\n"))
         self.assertTrue(raw.endswith("}\n"))
 
     def test_dry_run_does_not_write(self):
         before = _rt(self.sp)
-        fr.run(self.sp, self.ep, fetch=self.fetch, as_of=AS_OF, sleep_sec=0, dry_run=True)
+        fr.run_returns(self.sp, self.ep, fetch=self.fetch, as_of=AS_OF, sleep_sec=0, dry_run=True)
         self.assertEqual(_rt(self.sp), before)
 class CarryOver(unittest.TestCase):
     """fetch_us_data 整檔覆寫時，須保留前次的月／年漲跌欄位。"""

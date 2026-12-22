@@ -7,7 +7,7 @@ mklab-stock GitHub Actions 每日資料抓取腳本（Build-Time, 雲端免 key�
   - 次源 TPEX OpenAPI（官方、免 key）抓上櫃/興櫃
   - ROE/ROA/EPS 由 import_official_fundamentals.py 以官方財報（MOPS，累計年化）寫入；股本取自資產負債表
   - 產業分類用 data/industry-codes.json（33 類官方對照）
-  - 產出 schema 與 data/schema.md 定義一致，確保歷史銜接
+  - 產出 schema 與 skills/data/skill.md「結構定義」 定義一致，確保歷史銜接
   - Graceful Degradation：單檔失敗不中斷，欄位給 null
   - 休市判斷：TWSE 回傳空/非最新交易日 → 標註跳過
 

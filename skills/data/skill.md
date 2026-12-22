@@ -1,7 +1,7 @@
 ---
 name: data
 title: mklab-stock Data Skill
-description: 資料抓取/每日摘要/結構管理。統一所有 JSON 於 data/，Schema 定義於 schema.md。當用戶要求「更新資料/抓收盤/產生每日摘要/調整 schema」時使用。
+description: 資料抓取/每日摘要/結構管理。統一所有 JSON 於 data/，Schema 定義見文末。當用戶要求「更新資料/抓收盤/產生每日摘要/調整 schema」時使用。
 version: 1.0
 ---
 
@@ -50,3 +50,35 @@ TWSE → TPEX → Yahoo Finance (yfinance) → FinMind（選用，不依賴）
 - `data/us/us-stocks.json` / `data/us/us-etfs.json`（美股專用，與台股資料完全分開）
 - `data/us-etf/`（P3 US ETF：info、行情月檔、持股月檔；只由 us-etf job 寫入）
 - `data/etf-meta.json`（ETF 上市/上櫃日期、發行人、受益人數；`data/raw/` 底下放人工匯出的原始 CSV）
+
+## 結構定義（stocks.json）
+
+### stocks.json
+
+```json
+{
+  "meta": { "as_of": "YYYY-MM-DD", "source": "...", "schema_version": "1.0.0", "count": N },
+  "stocks": [
+    {
+      "sym": "2330", "name": "台積電",
+      "price": 1050.0, "open": 1045.0, "high": 1060.0, "low": 1040.0,
+      "volume": 1234567, "pe": 24.1, "pb": 5.2, "div": 1.8,
+      "roe": 28.5, "roa": 15.2, "eps": 43.6, "capital_stock": 259293870000,
+      "market_cap": 2720000000000, "ind": "半導體業", "is_etf": false,
+      "chg": 1.2, "rank": 1, "source": "TWSE", "quality": "official",
+      "last_updated": "YYYY-MM-DD"
+    }
+  ]
+}
+```
+
+### 欄位規則
+
+- OHLC：`price>0`、`high>=low`、`high>=open`、`high>=close`、`low<=open`、`low<=close`、`volume>=0`、`market_cap>0`
+- 可為 null（ETF/外股）：`pe/pb/div/roe/eps/rank/capital_stock`
+- `ind` 用 33 類產業代碼（見 `data/industry-codes.json`）
+
+### 禁止
+
+- 不得建立 `config/`（設定 JSON 統一放 `data/`）
+- 任意修改 JSON Schema 需同步更新本節與 `fetch_data.py`

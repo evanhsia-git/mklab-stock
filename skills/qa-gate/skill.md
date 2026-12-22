@@ -11,7 +11,8 @@ version: 1.0
 
 ## 腳本位置（自包含於本 Skill）
 
-- `qa_gate.py` — 主程式（內嵌 HTML 健康檢查邏輯）
+- `qa_gate.py` — 主程式
+- `check_html_health.py` — HTML 結構檢查（防空白頁），由 `qa_gate.py` 匯入，也可單獨執行
 - `validate_data.py` — 資料欄位驗證（供 QA 參考）
 
 ## 執行方式
@@ -20,6 +21,7 @@ version: 1.0
 python3 skills/qa-gate/qa_gate.py              # 產生 data/qa-report.md 並印出報告
 python3 skills/qa-gate/qa_gate.py --json qa-result.json   # 另存 JSON
 # 退出碼：0 = ALLOW DEPLOY，1 = BLOCK DEPLOY
+python3 skills/qa-gate/check_html_health.py [檔案]   # 只查 HTML 結構（頁面空白、缺標籤）；0 = 健康，1 = 有失敗
 ```
 
 ## 驗證項目

@@ -43,7 +43,6 @@ CI_GATE_FILES = {
     "test_etf_meta_2026_11_15.py", "test_etf_nav.py",
     "test_js.js", "test_futures_etf_scope.py",
     "test_known_errors.py",
-    "test_retry_classifier.py",
     "test_mklab_watchdog.py",
     "test_phase_a2_contracts.py",
     "test_telegram.py",
@@ -52,22 +51,14 @@ CI_GATE_FILES = {
 
 # 非 CI 核心測試的主要分類；新增測試檔必須歸類，否則 --check 會 FAIL。
 NON_CI_CATEGORY = {
-    "test_etf_holdings.py": "local-regression",
-    "test_etf_meta_preservation.py": "local-regression",
     "test_global_index_20d.py": "local-regression",
-    "test_holdings_sources_395.py": "local-regression",
     "test_run_all_wrapper.py": "local-regression",
     "test_return_periods.py": "local-regression",
     "test_us_etf_p3.py": "local-regression",
     "test_append_prices_audit.py": "local-regression",
-    "test_fetch_market_extras.py": "local-regression",
-    "test_cathay_moneydj.py": "local-regression",
     "test_p2_international_market.py": "local-regression",
-    "test_p1p2_acceptance.py": "local-regression",
     "test_market_months.py": "local-regression",
-    "test_us_stock_market.py": "local-regression",
     "test_verify_no_close.py": "local-regression",
-    "test_confirmed_trades.py": "local-regression",
     "test_sec_edgar_2026_11_24.py": "dated-regression",
 }
 

@@ -691,7 +691,7 @@ check("換股比對 scale：共同持股 <3 → insufficient（寧缺勿假）",
 
 # 國泰 ETF MoneyDJ 遷移後日期契約測試（舊官方 Excel 來源已停用）
 import importlib.util as _ilu2
-_spec2 = _ilu2.spec_from_file_location("cathay_moneydj", "skills/data/fetch_etf_holdings_cathay.py")
+_spec2 = _ilu2.spec_from_file_location("cathay_moneydj", "skills/data/fetch_etf_holdings_official.py")
 _cathay = _ilu2.module_from_spec(_spec2)
 _spec2.loader.exec_module(_cathay)
 check("國泰持股：缺少明確基準日不得視為有效", not _cathay.valid_asof(None))
