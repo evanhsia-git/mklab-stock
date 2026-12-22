@@ -25,6 +25,8 @@ def load_fees():
 
 
 def main():
+    stocks_bytes_before = os.path.getsize(STOCKS)
+    print(f"[integrate_etf_extras] stocks.json before={stocks_bytes_before} bytes")
     with open(STOCKS, encoding="utf-8") as f:
         doc = json.load(f)
     stocks = doc["stocks"]
@@ -67,6 +69,11 @@ def main():
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, STOCKS)
+    stocks_bytes_after = os.path.getsize(STOCKS)
+    print(
+        f"[integrate_etf_extras] stocks.json after={stocks_bytes_after} bytes "
+        f"delta={stocks_bytes_after - stocks_bytes_before:+d} bytes"
+    )
     print(f"[integrate_etf_extras] 經理費 +{n_mgmt}、保管費 +{n_custody}、合計費率 +{n_total}")
     return 0
 

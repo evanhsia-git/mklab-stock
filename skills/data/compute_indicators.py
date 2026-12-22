@@ -250,6 +250,8 @@ def calc_pos52(rows):
 
 
 def main():
+    _stocks_bytes_before = os.path.getsize(STOCKS_PATH)
+    print(f"[compute_indicators] stocks.json before={_stocks_bytes_before} bytes")
     print("[compute_indicators] 讀取 data/history/ ...")
     series = load_series()
     print(f"[compute_indicators] 取得 {len(series)} 檔股票的歷史序列（最多回溯 {LOOKBACK_DAYS} 個交易日）")
@@ -361,6 +363,11 @@ def main():
     with open(STOCKS_PATH, "w", encoding="utf-8") as f:
         json.dump(stocks_doc, f, ensure_ascii=False, indent=None, separators=(",", ":"))
 
+    _stocks_bytes_after = os.path.getsize(STOCKS_PATH)
+    print(
+        f"[compute_indicators] stocks.json after={_stocks_bytes_after} bytes "
+        f"delta={_stocks_bytes_after - _stocks_bytes_before:+d} bytes"
+    )
     print(f"[compute_indicators] 已為 {updated} 檔股票寫入 MA/RSI/MACD/KD 欄位（資料不足者為 null）")
     if adjusted_note:
         print(f"[compute_indicators] 使用還原價（公司行為）{len(adjusted_note)} 檔：{'、'.join(adjusted_note)}")
