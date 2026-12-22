@@ -269,19 +269,24 @@ def save_digest(digest):
     return path
 
 
+def _signed_pct(v):
+    """漲跌幅文字：只有正值加「+」（大跌日領漲產業也可能是負值）；缺值為「-」。"""
+    return '-' if v is None else f"{'+' if v > 0 else ''}{v}%"
+
+
 def digest_to_text(d):
     lines = []
     if d.get('market'):
         m = d['market']
         chg = m.get('chg_pct')
         arrow = '📈' if (chg or 0) >= 0 else '📉'
-        lines.append(f"{arrow} {m.get('name','大盤')} {m.get('close','-')}（{'+' if (chg or 0) >= 0 else ''}{chg}%）")
+        lines.append(f"{arrow} {m.get('name','大盤')} {m.get('close','-')}（{_signed_pct(chg)}）")
     if d.get('top_gainers'):
-        lines.append('漲幅前5：' + '、'.join(f"{s['sym']}{s.get('name','')} +{s['chg']}%" for s in d['top_gainers']))
+        lines.append('漲幅前5：' + '、'.join(f"{s['sym']}{s.get('name','')} {_signed_pct(s['chg'])}" for s in d['top_gainers']))
     if d.get('top_losers'):
-        lines.append('跌幅前5：' + '、'.join(f"{s['sym']}{s.get('name','')} {s['chg']}%" for s in d['top_losers']))
+        lines.append('跌幅前5：' + '、'.join(f"{s['sym']}{s.get('name','')} {_signed_pct(s['chg'])}" for s in d['top_losers']))
     if d.get('industry_top'):
-        lines.append('產業領漲：' + '、'.join(f"{i['nm']} +{i.get('chg')}%" for i in d['industry_top']))
+        lines.append('產業領漲：' + '、'.join(f"{i['nm']} {_signed_pct(i.get('chg'))}" for i in d['industry_top']))
     if d.get('top_score'):
         lines.append('綜合評分TOP：' + '、'.join(f"{s['sym']}{s.get('name','')}({s['score']})" for s in d['top_score'][:5]))
     return '\n'.join(lines) if lines else '今日無足夠資料產生摘要。'

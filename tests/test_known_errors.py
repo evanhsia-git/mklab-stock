@@ -738,6 +738,8 @@ check("stocks.json 瘦身：寫入端不得再寫這 9 欄",
       f"寫入端殘留 {[k for k in _SLIM_BANNED if chr(34)+k+chr(34) in _slim_writers]}")
 import importlib.util as _iu
 _spec = _iu.spec_from_file_location('build_digest', 'skills/data/build_digest.py'); _bd = _iu.module_from_spec(_spec); _spec.loader.exec_module(_bd)
+_sign_text = _bd.digest_to_text({"industry_top": [{"nm": "甲", "chg": -1.24}, {"nm": "乙", "chg": 2.5}, {"nm": "丙", "chg": 0}]})
+check("摘要漲跌幅正負號：負值不得顯示成「+-」（RSS）", _sign_text == "產業領漲：甲 -1.24%、乙 +2.5%、丙 0%", _sign_text)
 
 # Digest P0：盤中/未核驗 TAIEX 不得進歷史；同日已核驗值不得被 None 清空。
 _fd_spec = _iu.spec_from_file_location('fetch_data_digest_test', 'skills/data/fetch_data.py')
