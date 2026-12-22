@@ -2923,4 +2923,47 @@ if _ctrl is not None:
         _ok8, _detail8 = _ctrl(_mod8)
         check("P1-FINAL: 正常模組讀檔匯入不被誤擋", _ok8, _detail8[:160])
 
+
+# P3 US ETF Writer：Writer 失敗時必須保留最後有效月份檔（不先刪檔）。
+try:
+    import importlib.util as _ilu_us_etf_lkg
+    from unittest import mock as _mock_us_etf_lkg
+    _us_etf_spec = _ilu_us_etf_lkg.spec_from_file_location(
+        "fetch_us_etf_market_lkg_test",
+        os.path.join(ROOT, "skills", "data", "fetch_us_etf_market.py"))
+    _us_etf_mod = _ilu_us_etf_lkg.module_from_spec(_us_etf_spec)
+    _us_etf_spec.loader.exec_module(_us_etf_mod)
+    with tempfile.TemporaryDirectory() as _us_etf_tmp:
+        _us_etf_source = os.path.join(_us_etf_tmp, "us-etfs.json")
+        _us_etf_dir = os.path.join(_us_etf_tmp, "us-etf")
+        os.makedirs(_us_etf_dir)
+        _us_etf_now = _us_etf_mod.datetime.now(_us_etf_mod.TAIPEI_TZ)
+        _us_etf_month = _us_etf_now.strftime("%Y-%m")
+        _us_etf_target = os.path.join(
+            _us_etf_dir, f"us-etf-market-{_us_etf_month}.json")
+        _us_etf_original = b'{"last_known_good":true}\\n'
+        with open(_us_etf_source, "w", encoding="utf-8") as _f:
+            json.dump({"etfs": [{"sym": "SPY", "name": "SPDR S&P 500",
+                                 "price": 600.0, "chg": 1.0}]}, _f)
+        with open(_us_etf_target, "wb") as _f:
+            _f.write(_us_etf_original)
+        _us_etf_mod.US_ETFS_PATH = _us_etf_source
+        _us_etf_mod.US_ETF_DIR = _us_etf_dir
+        _us_etf_failed = False
+        with _mock_us_etf_lkg.patch.object(
+                _us_etf_mod, "write_month_file",
+                side_effect=RuntimeError("simulated writer failure")):
+            try:
+                _us_etf_mod.main()
+            except RuntimeError:
+                _us_etf_failed = True
+        with open(_us_etf_target, "rb") as _f:
+            _us_etf_after = _f.read()
+        check("P3 US ETF：Shared Writer 失敗時保留最後有效月份檔",
+              _us_etf_failed and _us_etf_after == _us_etf_original,
+              f"writer_failed={_us_etf_failed} original_preserved={_us_etf_after == _us_etf_original}")
+except Exception as _us_etf_test_exc:
+    check("P3 US ETF：最後有效資料保護回歸測試可執行", False,
+          f"{type(_us_etf_test_exc).__name__}: {_us_etf_test_exc}")
+
 sys.exit(H.report())
