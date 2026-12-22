@@ -419,6 +419,9 @@ def _core_json_problems(documents: dict) -> list[str]:
     problems = []
     for name, (key, expected_type) in specs.items():
         doc = documents.get(name)
+        if doc is None:
+            # 規格未在 documents 中提供，跳過（例如 fallback 情況下舊路徑未啟用）
+            continue
         if not isinstance(doc, dict) or not isinstance(doc.get("meta"), dict):
             problems.append(f"{name}：缺檔／meta")
         elif not isinstance(doc.get(key), expected_type) or (expected_type == list and not doc[key]):
@@ -467,8 +470,10 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     us = _fetch_json_or_none("data/us/us-stocks.json") or {}
     flog = _fetch_json_or_none("data/fetch-log.json") or {}
     # P5-1：優先讀取新 TW ETF 獨立結構，失敗則 fallback 到舊 etf-meta.json（不永久依賴舊資料）
-    emeta_doc = _fetch_json_or_none("data/tw-etf/tw-etf-info.json")
-    if emeta_doc is None:
+    _new_etf_meta = _fetch_json_or_none("data/tw-etf/tw-etf-info.json")
+    if _new_etf_meta is not None:
+        emeta_doc = _new_etf_meta
+    else:
         emeta_doc = _fetch_json_or_none("data/etf-meta.json") or {}
     usetf = _fetch_json_or_none("data/us/us-etfs.json") or {}
     idxdoc = _load_latest_indices() or {}
@@ -476,7 +481,12 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
 
     def _meta(document):
         value = document.get("meta") if isinstance(document, dict) else None
-        return value if isinstance(value, dict) else {}
+        meta = value if isinstance(value, dict) else {}
+        # P5-1：新結構的 meta 可能沒有 as_of，從頂層 updated_at 回退（舊結構的 meta 直接有 as_of）
+        if "as_of" not in meta and isinstance(document, dict) and document.get("updated_at"):
+            meta = dict(meta)
+            meta["as_of"] = document.get("updated_at")
+        return meta
 
     smeta, umeta = _meta(stocks), _meta(us)
     emeta, usetf_meta = _meta(emeta_doc), _meta(usetf)
@@ -573,11 +583,14 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
 
     documents = {
         "stocks.json": stocks, "us-stocks.json": us,
-        "etf-meta.json": emeta_doc, "us-etfs.json": usetf,
+        "us-etfs.json": usetf,
         "indices.json": idxdoc, "manifest.json": manifest,
-        # P5-1：新 TW ETF 獨立結構（優先來源；舊 etf-meta.json 保留為 fallback）
-        "data/tw-etf/tw-etf-info.json": emeta_doc if emeta_doc.get("schema_version") else {},
     }
+    # P5-1：新舊 Meta 結構互斥，避免新結構被錯誤檢查為舊 etfs list
+    if _new_etf_meta is not None:
+        documents["data/tw-etf/tw-etf-info.json"] = _new_etf_meta
+    else:
+        documents["etf-meta.json"] = emeta_doc
     json_problems = _core_json_problems(documents)
     history_line = _manifest_history_summary(manifest) if isinstance(manifest, dict) else "未取得"
 

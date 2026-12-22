@@ -523,6 +523,27 @@ class 每日系統健康檢查(unittest.TestCase):
             "data/stocks.json": {"meta": {"as_of": "2026-12-04", "count": 2}, "stocks": [{"sym": "2330"}]},
             "data/us/us-stocks.json": {"meta": {"as_of": "2026-12-04", "count": 2}, "stocks": [{"sym": "AAPL"}]},
             "data/etf-meta.json": {"meta": {"as_of": "2026-12-07", "count": 1}, "etfs": [{"sym": "0050", "market": "TWSE"}]},
+            # P5-1：新 TW ETF 獨立結構（funds dict 而非 etfs list）
+            "data/tw-etf/tw-etf-info.json": {
+                "schema_version": 1,
+                "doc_type": "meta",
+                "market": "TW",
+                "currency": "TWD",
+                "updated_at": "2026-12-07",
+                "meta": {"count": 1, "migration_date": "2026-12-07"},
+                "funds": {
+                    "0050": {
+                        "sym": "0050",
+                        "identification": {
+                            "name": "元大台灣50",
+                            "market": "TWSE",
+                            "listing_date": "2003-06-30",
+                            "issuer": "元大證券投資信託股份有限公司",
+                        },
+                    }
+                },
+                "legacy": {},
+            },
             "data/us/us-etfs.json": {"meta": {"as_of": "2026-12-05", "count": 1}, "etfs": [{"sym": "VTI"}]},
             "data/indices.json": {"meta": {"as_of": "2026-12-05"}, "indices": [{"yf": "^TWII"}]},
             "data/manifest.json": {"markets": {"prices": {
