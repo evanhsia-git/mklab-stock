@@ -104,9 +104,14 @@ validate() {
     [[ $(git rev-parse HEAD) == "$checked" ]] || die 'QA changed HEAD'
 
     # 若 QA 留下 tracked 變更，先列出精確路徑再 fail closed，方便定位副作用來源。
-    local qa_worktree_changes qa_index_changes
-    qa_worktree_changes=$(git diff --name-only)
-    qa_index_changes=$(git diff --cached --name-only)
+    # Match the refreshed porcelain check used by the pre-commit guard.
+    # Bare git diff name-only can produce a racy-stat false positive even when
+    # tracked file contents are unchanged.
+    git update-index -q --refresh >/dev/null 2>&1 || true
+    local qa_status qa_worktree_changes qa_index_changes
+    qa_status=$(git status --porcelain --untracked-files=no)
+    qa_index_changes=$(printf '%s\n' "$qa_status" | grep -E '^[MDARCU]' || true)
+    qa_worktree_changes=$(printf '%s\n' "$qa_status" | grep -E '^.([MDARCU])' || true)
     if [[ -n "$qa_worktree_changes" || -n "$qa_index_changes" ]]; then
         log 'QA modified tracked files (worktree):'
         [[ -z "$qa_worktree_changes" ]] || printf '%s\n' "$qa_worktree_changes" >&2
