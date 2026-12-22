@@ -58,6 +58,7 @@ NON_CI_CATEGORY = {
     "test_holdings_sources_395.py": "local-regression",
     "test_run_all_wrapper.py": "local-regression",
     "test_return_periods.py": "local-regression",
+    "test_us_etf_p3.py": "local-regression",
     "test_append_prices_audit.py": "local-regression",
     "test_fetch_market_extras.py": "local-regression",
     "test_cathay_moneydj.py": "local-regression",

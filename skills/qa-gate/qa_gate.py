@@ -963,8 +963,11 @@ def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> 
         return False
     if record_count != len(market_data):
         return False
-    # 無重複識別碼
-    codes = [_canonical_key(e) for e in market_data if _canonical_key(e)]
+    # 無重複識別碼（US ETF 月檔按交易日累積，識別碼為代號＋日期）
+    if expected_domain == "us-etf":
+        codes = [(_canonical_key(e), e.get("date")) for e in market_data if _canonical_key(e)]
+    else:
+        codes = [_canonical_key(e) for e in market_data if _canonical_key(e)]
     if len(codes) != len(set(codes)):
         return False
     # 市場歸屬正確
@@ -1196,54 +1199,7 @@ def _sec_p1p2_monthly_files():
                 else:
                     c.ok(f"TW ETF 月份檔正常：{tw_etf_path}，{tw_count} 檔 ETF")
 
-        # 3.10 US ETF 新月份檔 QA
-        us_etf_path = os.path.join(ROOT, "data", "us-etf", f"us-etf-market-{month}.json")
-        if not os.path.isfile(us_etf_path):
-            c.warn(f"US ETF 月份檔缺失：{us_etf_path}（US ETF 仍依賴舊 indices.json.etfs，遷移初期預期）")
-        else:
-            us_etf_doc = _load_json_file(us_etf_path) or {}
-            # root 非 dict → error
-            if not isinstance(us_etf_doc, dict):
-                c.error(f"US ETF 月份檔根節點非 dict：{us_etf_path}")
-            # meta 非 dict → error
-            elif not isinstance(us_etf_doc.get("meta"), dict):
-                c.error(f"US ETF 月份檔 meta 非 dict：{us_etf_path}")
-            # data_domain 不符 → error
-            elif us_etf_doc.get("meta", {}).get("data_domain") != "us-etf":
-                c.error(f"US ETF 月份檔 data_domain 無效：{us_etf_doc.get('meta', {}).get('data_domain')}，預期 us-etf")
-            # data_category 不符 → error
-            elif us_etf_doc.get("meta", {}).get("data_category") != "market":
-                c.error(f"US ETF 月份檔 data_category 無效：{us_etf_doc.get('meta', {}).get('data_category')}，預期 market")
-            # meta.month 不符 → error
-            elif us_etf_doc.get("meta", {}).get("month") != month:
-                c.error(f"US ETF 月份檔 meta.month 不一致：{us_etf_doc.get('meta', {}).get('month')}，預期 {month}")
-            # market_data 非 list → error
-            elif not isinstance(us_etf_doc.get("market_data"), list):
-                c.error(f"US ETF 月份檔 market_data 非 list：{us_etf_path}")
-            # market_data 為空 → error
-            elif len(us_etf_doc.get("market_data", [])) < 1:
-                c.error(f"US ETF 月份檔 market_data 為空（缺少有效資料）：{us_etf_path}")
-            else:
-                us_market_data = us_etf_doc.get("market_data", [])
-                us_count = len(us_market_data)
-                # record_count 必須存在、為整數（非 bool）、且等於實際筆數
-                us_record_count = us_etf_doc.get("meta", {}).get("record_count")
-                if us_record_count is None:
-                    c.error(f"US ETF 月份檔 record_count 缺失：{us_etf_path}")
-                elif isinstance(us_record_count, bool) or not isinstance(us_record_count, int):
-                    c.error(f"US ETF 月份檔 record_count 型別錯誤：{us_record_count}，預期整數")
-                elif us_record_count != us_count:
-                    c.error(f"US ETF 月份檔 record_count 不一致：meta.record_count={us_record_count}，實際={us_count}")
-                # ETF 識別碼重複 → error
-                us_codes = [_canonical_key(e) for e in us_market_data if _canonical_key(e)]
-                if len(us_codes) != len(set(us_codes)):
-                    c.error(f"US ETF 月份檔存在重複識別碼：{us_etf_path}")
-                # 市場歸屬錯誤 → error (US ETF 應為純字母代號，無交易所後綴)
-                us_wrong_market = [e for e in us_market_data if not _is_us_etf_yf(e.get("yf", ""))]
-                if us_wrong_market:
-                    c.error(f"US ETF 月份檔市場歸屬錯誤：{[e.get('yf') for e in us_wrong_market]}")
-                else:
-                    c.ok(f"US ETF 月份檔正常：{us_etf_path}，{us_count} 檔 ETF")
+        # 3.10 US ETF 由 _sec_us_etf_files() 獨立檢查，錯誤不會被本項後續的 ok() 蓋掉
 
         # 3.11 US Stock 新月份檔 QA
         us_stock_path = os.path.join(ROOT, "data", "us-stock", f"us-stock-market-{month}.json")
@@ -1418,6 +1374,141 @@ def _sec_p1p2_monthly_files():
                     c.error(f"US Stock 月份檔：必要檢查因資料缺失無法完成，不回報完整通過")
     except Exception as e:
         c.error(f"P1/P2 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
+    add(c)
+
+
+def _us_etf_month_errors(doc, category: str, month: str) -> list:
+    """US ETF 月檔（market／holdings）共通結構與日期檢查，回傳錯誤清單。"""
+    data_key, sym_key, date_key = {
+        "market": ("market_data", "symbol", "date"),
+        "holdings": ("holdings", "etf_symbol", "report_date"),
+    }[category]
+    if not isinstance(doc, dict) or not isinstance(doc.get("meta"), dict):
+        return [f"{category} 根節點或 meta 不是 object"]
+    meta, rows = doc["meta"], doc.get(data_key)
+    errors = [f"{category} meta.{k}={meta.get(k)}，預期 {v}" for k, v in
+              (("data_domain", "us-etf"), ("data_category", category), ("month", month)) if meta.get(k) != v]
+    if not isinstance(rows, list) or not rows:
+        return errors + [f"{category} 沒有資料列"]
+    if meta.get("record_count") != len(rows):
+        errors.append(f"{category} record_count={meta.get('record_count')}，實際 {len(rows)}")
+    bad_symbol = sorted({str(r.get(sym_key)) for r in rows if not _is_us_etf_yf(r.get(sym_key))})
+    if bad_symbol:
+        errors.append(f"{category} 混入非美股 ETF 代號：{bad_symbol[:10]}")
+    # 美東交易日不會晚於台北今日；行情列必須屬於該月份檔
+    today = dt.datetime.now(_TAIPEI).date().isoformat()
+    bad_date = set()
+    for r in rows:
+        value = str(r.get(date_key) or "")
+        try:
+            valid = dt.date.fromisoformat(value).isoformat() == value and value <= today
+        except ValueError:
+            valid = False
+        if not valid or (category == "market" and value[:7] != month):
+            bad_date.add(f"{r.get(sym_key)}({value or '缺日期'})")
+    if bad_date:
+        errors.append(f"{category} 日期無效：{sorted(bad_date)[:10]}")
+    keys = [(r.get(sym_key), r.get("holding_symbol"), r.get(date_key)) for r in rows]
+    if len(keys) != len(set(keys)):
+        errors.append(f"{category} 有 {len(keys) - len(set(keys))} 列重複")
+    return errors
+
+
+def _us_etf_market_errors(rows: list, source: dict, stock_symbols: set) -> list:
+    """US ETF 行情數值、與來源 us-etfs.json 對帳、與美股個股的隔離。"""
+    errors = []
+    leaked = sorted({r.get("symbol") for r in rows} & stock_symbols)
+    if leaked:
+        errors.append(f"market 混入美股個股：{leaked[:10]}")
+    bad_value = []
+    for r in rows:
+        close, prev, chg = r.get("close"), r.get("prev_close"), r.get("chg_pct")
+        if isinstance(close, bool) or not isinstance(close, (int, float)) or close <= 0:
+            bad_value.append(f"{r.get('symbol')} close={close}")
+        elif prev and chg is not None and abs((close / prev - 1) * 100 - chg) > 0.02:
+            bad_value.append(f"{r.get('symbol')} 漲跌幅 {chg}% 與昨收不符")
+    if bad_value:
+        errors.append(f"market 數值無效：{bad_value[:10]}")
+    by_key = {(r.get("symbol"), r.get("date")): r for r in rows}
+    diff = []
+    for e in source.get("etfs") or []:
+        r = by_key.get((e.get("sym"), e.get("trade_date")))
+        if r and e.get("price") is not None and (r.get("close"), r.get("chg_pct")) != (round(e["price"], 4), e.get("chg")):
+            diff.append(e["sym"])
+    if diff:
+        errors.append(f"market 與 us-etfs.json 同日數值不一致：{diff[:10]}")
+    return errors
+
+
+def _us_etf_holdings_errors(rows: list) -> list:
+    """每檔基金每個基準日的權重合計（來源允許只含股票部位，下限同 index-proxy 的最低門檻）。"""
+    totals: dict = {}
+    for r in rows:
+        weight = r.get("weight_pct")
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+            return [f"holdings 權重不是數字：{r.get('etf_symbol')}/{r.get('holding_symbol')}"]
+        key = (r.get("etf_symbol"), r.get("report_date"))
+        totals[key] = totals.get(key, 0) + weight
+    bad = [f"{k[0]}({k[1]})={v:.1f}%" for k, v in totals.items() if not 60 <= v <= 101]
+    return [f"holdings 權重合計異常：{bad}"] if bad else []
+
+
+def _sec_us_etf_files():
+    """P3 US ETF：行情／持股月檔與基本資料的結構、對帳、隔離與新鮮度。"""
+    c = Check("Data", "P3 US ETF 月份檔與基本資料")
+    try:
+        month = _current_month()
+        base = os.path.join(ROOT, "data", "us-etf")
+        errors, warns, notes = [], [], []
+
+        market_path = os.path.join(base, f"us-etf-market-{month}.json")
+        if os.path.isfile(market_path):
+            doc = _load_json_file(market_path)
+            found = _us_etf_month_errors(doc, "market", month)
+            errors += found
+            if not found:
+                rows = doc["market_data"]
+                source = _load_json_file(os.path.join(ROOT, "data", "us", "us-etfs.json")) or {}
+                stocks = _load_json_file(os.path.join(ROOT, "data", "us", "us-stocks.json")) or {}
+                errors += _us_etf_market_errors(rows, source, {s.get("sym") for s in stocks.get("stocks") or []})
+                latest = max(r["date"] for r in rows)
+                symbols = {r["symbol"] for r in rows}
+                notes.append(f"行情 {len(symbols)} 檔、{len(rows)} 列，最新交易日 {latest}")
+                lacking = {e.get("sym") for e in source.get("etfs") or []} - symbols
+                if lacking:
+                    warns.append(f"本月尚無行情：{sorted(lacking)[:10]}")
+                if (dt.datetime.now(_TAIPEI).date() - dt.date.fromisoformat(latest)).days > 5:
+                    warns.append(f"行情停在 {latest}，已超過 5 天")
+        else:
+            warns.append(f"{month} 行情月檔尚未產生（當月第一個美股交易日收盤後才會建立）")
+
+        holdings_path = os.path.join(base, f"us-etf-holdings-{month}.json")
+        if os.path.isfile(holdings_path):
+            doc = _load_json_file(holdings_path)
+            found = _us_etf_month_errors(doc, "holdings", month)
+            errors += found or _us_etf_holdings_errors(doc["holdings"])
+            if not found:
+                notes.append(f"持股 {len({r['etf_symbol'] for r in doc['holdings']})} 檔基金")
+                if doc["meta"].get("pending_funds"):
+                    warns.append(f"本月持股待補：{doc['meta']['pending_funds']}")
+        else:
+            warns.append(f"{month} 持股月檔尚未產生（每月 2 日起抓取）")
+
+        info = _load_json_file(os.path.join(base, "us-etf-info.json"))
+        items = info.get("items") if isinstance(info, dict) else None
+        if not isinstance(items, list) or not items:
+            errors.append("us-etf-info.json 缺失或沒有資料")
+        elif len({i.get("sym") for i in items}) != len(items):
+            errors.append("us-etf-info.json 有重複代號")
+
+        if errors:
+            c.error("；".join(errors), "檢查 fetch_us_etf_market.py／fetch_index_holdings.py 的輸出", "data/us-etf/")
+        elif warns:
+            c.warn("；".join(warns + notes), "確認 daily-update 的 us-etf job", "data/us-etf/")
+        else:
+            c.ok("；".join(notes))
+    except Exception as e:
+        c.error(f"US ETF 檢查執行失敗：{e}", "檢查 data/us-etf/ 檔案內容", "data/us-etf/")
     add(c)
 
 
@@ -2457,6 +2548,7 @@ def run(json_path=None, digest_provenance=False):
     if digest_provenance and os.environ.get("DIGEST_REBUILT") == "true":
         _sec_digest_provenance(stocks_data)
     _sec_p1p2_monthly_files()
+    _sec_us_etf_files()
     _sec_json_schema(stocks_path, ind_path, rows)
 
     src = _load_sources()

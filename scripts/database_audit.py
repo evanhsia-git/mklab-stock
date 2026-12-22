@@ -519,8 +519,11 @@ def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> 
         return False
     if record_count != len(market_data):
         return False
-    # 無重複識別碼
-    codes = [_canonical_key(e) for e in market_data if _canonical_key(e)]
+    # 無重複識別碼（US ETF 月檔按交易日累積，識別碼為代號＋日期）
+    if expected_domain == "us-etf":
+        codes = [(_canonical_key(e), e.get("date")) for e in market_data if _canonical_key(e)]
+    else:
+        codes = [_canonical_key(e) for e in market_data if _canonical_key(e)]
     if len(codes) != len(set(codes)):
         return False
     # 市場歸屬正確
@@ -530,12 +533,25 @@ def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> 
             if not (yf.endswith(".TW") or yf.endswith(".TWO")):
                 return False
     elif expected_domain == "us-etf":
-        _us_allowlist = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
+        # 月檔涵蓋全部美股 ETF，不限總覽的 7 檔；只排除帶交易所後綴的台灣／國際標的
         for e in market_data:
-            yf = e.get("yf", "")
-            if yf not in _us_allowlist:
+            yf = e.get("yf")
+            if not isinstance(yf, str) or not yf or "." in yf:
                 return False
     return True
+
+
+_US_ETF_OVERVIEW = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
+
+
+def _us_etf_overview(doc) -> list:
+    """US ETF 月檔中總覽用的 7 檔，各取最新交易日一列（與 data-client.js 一致）。"""
+    latest = {}
+    for e in _extract_etf_market_data(doc):
+        key = _canonical_key(e)
+        if key in _US_ETF_OVERVIEW and (key not in latest or (e.get("date") or "") > (latest[key].get("date") or "")):
+            latest[key] = e
+    return list(latest.values())
 
 
 def _extract_etf_market_data(doc) -> list:
@@ -620,11 +636,11 @@ def _load_latest_indices() -> dict:
 
         # US ETF：新檔有效則使用，否則 fallback 到舊資料中的 US ETF
         if us_etf_data is not None and _validate_etf_month_file(us_etf_data, "us-etf", month):
-            us_etfs = _extract_etf_market_data(us_etf_data)
+            us_etfs = _us_etf_overview(us_etf_data)
         else:
             # Fallback：僅從舊 indices.json 中提取 US ETF
             old_etfs = old.get("etfs", []) or []
-            us_etfs = [e for e in old_etfs if e.get("yf", "") in {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}]
+            us_etfs = [e for e in old_etfs if e.get("yf", "") in _US_ETF_OVERVIEW]
 
         tw_etf_codes = {_canonical_key(e) for e in tw_etfs if _canonical_key(e)}
         us_etf_codes = {_canonical_key(e) for e in us_etfs if _canonical_key(e)}

@@ -134,6 +134,76 @@
     return local.toISOString().slice(0, 7);
   }
 
+  // 首頁總覽（indices()）只呈現這 7 檔美股 ETF；完整清單由 usEtfs() 提供
+  const US_ETF_OVERVIEW = new Set(['SPY', 'IVV', 'VOO', 'QQQ', 'TLT', 'GLD', 'EEM']);
+
+  /** 檢查 TW/US ETF 月份檔：領域、類別、月份、筆數、重複識別碼、市場歸屬 */
+  function _validEtfMonthFile(data, expectedDomain, expectedMonth) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+    const meta = data.meta;
+    if (!meta || typeof meta !== 'object') return false;
+    if (meta.data_domain !== expectedDomain || meta.data_category !== 'market' || meta.month !== expectedMonth) return false;
+    const md = data.market_data;
+    if (!Array.isArray(md) || md.length < 1 || meta.record_count !== md.length) return false;
+    const isUs = expectedDomain === 'us-etf';
+    // US ETF 月檔按交易日累積，識別碼為代號＋日期
+    const codes = md.filter(e => e.code || e.yf).map(e => (e.code || e.yf) + (isUs ? '|' + e.date : ''));
+    if (new Set(codes).size !== codes.length) return false;
+    return md.every(e => {
+      const yf = e.yf || '';
+      return isUs ? (yf !== '' && !yf.includes('.')) : /\.TWO?$/.test(yf);
+    });
+  }
+
+  /** 月份檔內每檔取最新交易日一列 */
+  function _latestBySymbol(rows) {
+    const latest = new Map();
+    rows.forEach(r => {
+      const key = r.code || r.yf;
+      const prev = latest.get(key);
+      if (!prev || String(r.date || '') > String(prev.date || '')) latest.set(key, r);
+    });
+    return latest;
+  }
+
+  function _previousMonth(month) {
+    const [y, m] = month.split('-').map(Number);
+    return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0');
+  }
+
+  /**
+   * 美股 ETF 清單：基本資料（us-etf-info）＋最新行情（us-etf-market 月檔）。
+   * 回傳與舊 us/us-etfs.json 相同的 {meta, etfs}；新檔缺失或無效時才讀舊檔。
+   * 月初第一個美股交易日收盤前，當月檔尚未產生，改讀上個月。
+   */
+  async function usEtfs() {
+    const quiet = name => json(name).catch(() => null);
+    const month = _currentMonth();
+    const [info, current] = await Promise.all([
+      quiet('us-etf/us-etf-info'), quiet(`us-etf/us-etf-market-${month}`),
+    ]);
+    let market = _validEtfMonthFile(current, 'us-etf', month) ? current : null;
+    if (!market) {
+      const prev = _previousMonth(month);
+      const data = await quiet(`us-etf/us-etf-market-${prev}`);
+      if (_validEtfMonthFile(data, 'us-etf', prev)) market = data;
+    }
+    const infoOk = info && info.meta && info.meta.data_domain === 'us-etf' && Array.isArray(info.items) && info.items.length > 0;
+    if (!infoOk || !market) {
+      const old = await json('us/us-etfs');
+      return { ...old, _source: 'fallback' };
+    }
+    const latest = _latestBySymbol(market.market_data);
+    return {
+      meta: { ...market.meta, count: info.items.length },
+      etfs: info.items.map(item => {
+        const q = latest.get(item.sym);
+        return { ...item, price: q ? q.close : null, chg: q ? q.chg_pct : null, trade_date: q ? q.date : null };
+      }),
+      _source: 'new-monthly',
+    };
+  }
+
   /** 讀取 indices.json（大盤、ETF、巨集指標） */
   function indices() {
     const month = _currentMonth();
@@ -145,37 +215,6 @@
     const twEtfFile = `tw-etf/tw-etf-market-${month}.json`;
     const usEtfFile = `us-etf/us-etf-market-${month}.json`;
 
-    // ETF 月份檔驗證：root 為 object，meta 為 object，data_domain 符合預期，
-    // data_category 為 market，month 相符，market_data 為非空 list，
-    // record_count 存在且等於實際筆數，無重複識別碼，市場歸屬正確
-    function validateEtfMonthFile(data, expectedDomain, expectedMonth) {
-      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
-      if (!data.meta || typeof data.meta !== 'object') return false;
-      if (data.meta.data_domain !== expectedDomain) return false;
-      if (data.meta.data_category !== 'market') return false;
-      if (data.meta.month !== expectedMonth) return false;
-      const md = data.market_data;
-      if (!Array.isArray(md) || md.length < 1) return false;
-      const rc = data.meta.record_count;
-      if (rc === null || rc === undefined || typeof rc !== 'number' || typeof rc === 'boolean') return false;
-      if (rc !== md.length) return false;
-      const codes = md.map(e => e.code || e.yf).filter(Boolean);
-      if (new Set(codes).size !== codes.length) return false;
-      // 市場歸屬
-      if (expectedDomain === 'tw-etf') {
-        for (const e of md) {
-          const yf = e.yf || '';
-          if (!yf.endsWith('.TW') && !yf.endsWith('.TWO')) return false;
-        }
-      } else if (expectedDomain === 'us-etf') {
-        const usAllowlist = new Set(['SPY', 'IVV', 'VOO', 'QQQ', 'TLT', 'GLD', 'EEM']);
-        for (const e of md) {
-          if (!usAllowlist.has(e.yf || '')) return false;
-        }
-      }
-      return true;
-    }
-
     // 從舊 indices.json 中提取特定市場的 ETF
     function extractMarketEtfs(oldEtfs, domain) {
       if (!Array.isArray(oldEtfs)) return [];
@@ -186,8 +225,7 @@
         });
       }
       if (domain === 'us-etf') {
-        const usAllowlist = new Set(['SPY', 'IVV', 'VOO', 'QQQ', 'TLT', 'GLD', 'EEM']);
-        return oldEtfs.filter(e => usAllowlist.has(e.yf || ''));
+        return oldEtfs.filter(e => US_ETF_OVERVIEW.has(e.yf || ''));
       }
       return [];
     }
@@ -221,7 +259,7 @@
 
               // TW ETF：新檔有效則使用，否則 fallback 到舊資料中的 TW ETF
               let twEtfs = [];
-              if (twEtfData && validateEtfMonthFile(twEtfData, 'tw-etf', month)) {
+              if (twEtfData && _validEtfMonthFile(twEtfData, 'tw-etf', month)) {
                 twEtfs = twEtfData.market_data || [];
               } else {
                 twEtfs = extractMarketEtfs(old.etfs || [], 'tw-etf');
@@ -230,8 +268,8 @@
 
               // US ETF：新檔有效則使用，否則 fallback 到舊資料中的 US ETF
               let usEtfs = [];
-              if (usEtfData && validateEtfMonthFile(usEtfData, 'us-etf', month)) {
-                usEtfs = usEtfData.market_data || [];
+              if (usEtfData && _validEtfMonthFile(usEtfData, 'us-etf', month)) {
+                usEtfs = [..._latestBySymbol(usEtfData.market_data).values()].filter(e => US_ETF_OVERVIEW.has(e.yf));
               } else {
                 usEtfs = extractMarketEtfs(old.etfs || [], 'us-etf');
               }
@@ -253,8 +291,8 @@
               // 判定資料來源狀態：三個核心新月份檔可用即為 new-monthly，
               // TW/US ETF 狀態由 _etf_source 獨立追蹤
               let sourceStatus = 'new-monthly';
-              const twValid = twEtfData && validateEtfMonthFile(twEtfData, 'tw-etf', month);
-              const usValid = usEtfData && validateEtfMonthFile(usEtfData, 'us-etf', month);
+              const twValid = twEtfData && _validEtfMonthFile(twEtfData, 'tw-etf', month);
+              const usValid = usEtfData && _validEtfMonthFile(usEtfData, 'us-etf', month);
 
               return {
                 meta: {
@@ -360,6 +398,7 @@
     json,
     jsData,
     stocks,
+    usEtfs,
     indices,
     macro,
     twiiKline,
