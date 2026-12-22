@@ -2515,7 +2515,7 @@ class ScheduleAuditTests(unittest.TestCase):
         delayed = g.audit_schedule_run(
             {"databaseId": "monthly-delay", "createdAt": "2026-12-02T09:05:00+08:00",
              "status": "completed", "conclusion": "success"},
-            "SCHEDULE: 0 1 1 * *\\n[schedule-guard] allowed=true")
+            "SCHEDULE: 0 1 1 * *\n[schedule-guard] allowed=true")
         self.assertEqual(delayed["classification"], "IN_WINDOW")
         occurrences = g.evaluate_expected_schedules(
             now=dt.datetime(2026, 12, 4, 12, 0, tzinfo=tz),
