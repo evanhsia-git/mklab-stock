@@ -408,16 +408,20 @@ def _manifest_history_summary(manifest: dict) -> str:
 def _core_json_problems(documents: dict) -> list[str]:
     """檢查每日網站核心資料 JSON 的解析結果及必要結構。"""
     specs = {
-        "stocks.json": "stocks", "us-stocks.json": "stocks",
-        "etf-meta.json": "etfs", "us-etfs.json": "etfs",
-        "indices.json": "indices",
+        "stocks.json": ("stocks", list),
+        "us-stocks.json": ("stocks", list),
+        "etf-meta.json": ("etfs", list),
+        "us-etfs.json": ("etfs", list),
+        "indices.json": ("indices", list),
+        # P5-1：新 TW ETF 獨立結構，funds 為 dict 而非 list
+        "data/tw-etf/tw-etf-info.json": ("funds", dict),
     }
     problems = []
-    for name, key in specs.items():
+    for name, (key, expected_type) in specs.items():
         doc = documents.get(name)
         if not isinstance(doc, dict) or not isinstance(doc.get("meta"), dict):
             problems.append(f"{name}：缺檔／meta")
-        elif not isinstance(doc.get(key), list) or not doc[key]:
+        elif not isinstance(doc.get(key), expected_type) or (expected_type == list and not doc[key]):
             problems.append(f"{name}：{key} 缺失或空值")
     manifest = documents.get("manifest.json")
     markets = manifest.get("markets") if isinstance(manifest, dict) else None
@@ -462,7 +466,10 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     stocks = _fetch_json_or_none("data/stocks.json") or {}
     us = _fetch_json_or_none("data/us/us-stocks.json") or {}
     flog = _fetch_json_or_none("data/fetch-log.json") or {}
-    emeta_doc = _fetch_json_or_none("data/etf-meta.json") or {}
+    # P5-1：優先讀取新 TW ETF 獨立結構，失敗則 fallback 到舊 etf-meta.json（不永久依賴舊資料）
+    emeta_doc = _fetch_json_or_none("data/tw-etf/tw-etf-info.json")
+    if emeta_doc is None:
+        emeta_doc = _fetch_json_or_none("data/etf-meta.json") or {}
     usetf = _fetch_json_or_none("data/us/us-etfs.json") or {}
     idxdoc = _load_latest_indices() or {}
     manifest = _fetch_json_or_none("data/manifest.json") or {}
@@ -508,11 +515,21 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         holdings_line = "未取得週期狀態（UNKNOWN）"
 
     emarkets = {}
-    etf_rows = emeta_doc.get("etfs") if isinstance(emeta_doc, dict) else []
-    for etf in etf_rows if isinstance(etf_rows, list) else []:
-        market = etf.get("market") if isinstance(etf, dict) else None
-        if market:
-            emarkets[market] = emarkets.get(market, 0) + 1
+    # P5-1：優先從新 tw-etf-info.json 的 funds dict 讀取；fallback 到舊 etf-meta.json 的 etfs list
+    etf_funds = emeta_doc.get("funds") if isinstance(emeta_doc, dict) else None
+    if isinstance(etf_funds, dict):
+        for _sym, etf in etf_funds.items():
+            if not isinstance(etf, dict):
+                continue
+            market = etf.get("identification", {}).get("market") or etf.get("market")
+            if market:
+                emarkets[market] = emarkets.get(market, 0) + 1
+    else:
+        etf_rows = emeta_doc.get("etfs") if isinstance(emeta_doc, dict) else []
+        for etf in etf_rows if isinstance(etf_rows, list) else []:
+            market = etf.get("market") if isinstance(etf, dict) else None
+            if market:
+                emarkets[market] = emarkets.get(market, 0) + 1
 
     qa_line = "UNKNOWN（無法取得 QA 執行結果）"
     try:
@@ -558,6 +575,8 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         "stocks.json": stocks, "us-stocks.json": us,
         "etf-meta.json": emeta_doc, "us-etfs.json": usetf,
         "indices.json": idxdoc, "manifest.json": manifest,
+        # P5-1：新 TW ETF 獨立結構（優先來源；舊 etf-meta.json 保留為 fallback）
+        "data/tw-etf/tw-etf-info.json": emeta_doc if emeta_doc.get("schema_version") else {},
     }
     json_problems = _core_json_problems(documents)
     history_line = _manifest_history_summary(manifest) if isinstance(manifest, dict) else "未取得"

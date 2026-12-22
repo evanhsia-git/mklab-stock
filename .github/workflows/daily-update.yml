@@ -522,6 +522,120 @@ jobs:
       - name: ETF B 雙寫（隔離草稿→驗證→MUST_ZERO=0→原子寫入→寫後重驗；Phase A2）
         if: contains(env.RAN_TASKS, 'tw-etf-meta')
         run: python scripts/build_tw_etf_b.py --safe-write
+      - name: P5-1：寫入新 TW ETF 獨立結構（data/tw-etf/）
+        if: contains(env.RAN_TASKS, 'tw-etf-meta')
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+          from zoneinfo import ZoneInfo
+          TPE = ZoneInfo("Asia/Taipei")
+          now = datetime.datetime.now(TPE)
+          month = now.strftime("%Y-%m")
+          ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+          DATA = os.path.join(ROOT, "data")
+          TW_ETF_DIR = os.path.join(DATA, "tw-etf")
+          os.makedirs(TW_ETF_DIR, exist_ok=True)
+
+          def _load(rel):
+              p = os.path.join(DATA, rel)
+              try:
+                  with open(p, encoding="utf-8") as f:
+                      return json.load(f)
+              except (OSError, ValueError):
+                  return None
+
+          def _save(rel, doc):
+              p = os.path.join(DATA, rel)
+              os.makedirs(os.path.dirname(p), exist_ok=True)
+              tmp = p + ".tmp"
+              with open(tmp, "w", encoding="utf-8") as f:
+                  json.dump(doc, f, ensure_ascii=False, indent=2)
+                  f.flush()
+                  os.fsync(f.fileno())
+              os.replace(tmp, p)
+
+          # 1. tw-etf-info.json：從 build_tw_etf_b.py 產出的 tw-etf-meta.json 轉換
+          meta_doc = _load("tw-etf-meta.json")
+          if meta_doc:
+              info_doc = {
+                  "schema_version": 1,
+                  "doc_type": "meta",
+                  "market": "TW",
+                  "currency": "TWD",
+                  "updated_at": now.strftime("%Y-%m-%d"),
+                  "authority": "台灣 ETF 靜態主資料（P5-1 遷移，從 build_tw_etf_b.py 產出）",
+                  "meta": {
+                      "count": len(meta_doc.get("funds", {})),
+                      "migration_date": now.strftime("%Y-%m-%d"),
+                      "source": "data/tw-etf-meta.json (build_tw_etf_b.py --safe-write)"
+                  },
+                  "funds": meta_doc.get("funds", {}),
+                  "legacy": {"source": "build_tw_etf_b.py", "generated_at": now.isoformat()}
+              }
+              _save("tw-etf/tw-etf-info.json", info_doc)
+              print(f"[P5-1] 已寫入 tw-etf/tw-etf-info.json ({len(info_doc['funds'])} 筆)")
+
+          # 2. tw-etf-fees.json：從 SSOT 複製
+          fees_doc = _load("tw-etf-fees.json")
+          if fees_doc:
+              _save("tw-etf/tw-etf-fees.json", fees_doc)
+              print(f"[P5-1] 已寫入 tw-etf/tw-etf-fees.json ({len(fees_doc.get('funds', {}))} 筆)")
+
+          # 3. tw-etf-nav-YYYY-MM.json：從 etf-nav.json 轉換
+          nav_doc = _load("etf-nav.json")
+          if nav_doc:
+              nav_meta = nav_doc.get("meta", {})
+              navs = nav_doc.get("navs", {})
+              out = {
+                  "schema_version": 1,
+                  "doc_type": "data_status",
+                  "market": "TW",
+                  "currency": "TWD",
+                  "generated_at": now.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
+                  "month": month,
+                  "authority": "台灣 ETF 淨值資料（P5-1 遷移，從 etf-nav.json）",
+                  "meta": {
+                      "count": len(navs),
+                      "record_dates": nav_meta.get("record_dates", []),
+                      "source": nav_meta.get("source", ""),
+                      "migration_date": now.strftime("%Y-%m-%d"),
+                      "migration_source": "data/etf-nav.json"
+                  },
+                  "funds": {sym: {"sym": sym, **v} for sym, v in navs.items() if isinstance(v, dict)}
+              }
+              _save(f"tw-etf/tw-etf-nav-{month}.json", out)
+              print(f"[P5-1] 已寫入 tw-etf/tw-etf-nav-{month}.json ({len(out['funds'])} 筆)")
+
+          # 4. tw-etf-holdings-YYYY-MM.json：從 etf-holdings.json 轉換
+          holdings_doc = _load("etf-holdings.json")
+          if holdings_doc:
+              h_meta = holdings_doc.get("meta", {})
+              holdings = holdings_doc.get("holdings", {})
+              half_month = "H1" if now.day <= 15 else "H2"
+              period = f"{month}-{half_month}"
+              out = {
+                  "schema_version": 1,
+                  "doc_type": "holdings",
+                  "market": "TW",
+                  "currency": "TWD",
+                  "generated_at": now.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
+                  "period": period,
+                  "month": month,
+                  "half_month": half_month,
+                  "authority": "台灣 ETF 持股資料（P5-1 遷移，從 etf-holdings.json，半月制）",
+                  "meta": {
+                      "count": len(holdings),
+                      "as_of": h_meta.get("as_of"),
+                      "source": h_meta.get("source", ""),
+                      "update_frequency": "半月制 (上半月 1-15 日 / 下半月 16-月底)",
+                      "migration_date": now.strftime("%Y-%m-%d"),
+                      "migration_source": "data/etf-holdings.json"
+                  },
+                  "holdings": {sym: {"sym": sym, **v} for sym, v in holdings.items() if isinstance(v, dict)}
+              }
+              _save(f"tw-etf/tw-etf-holdings-{month}.json", out)
+              print(f"[P5-1] 已寫入 tw-etf/tw-etf-holdings-{month}.json ({len(out['holdings'])} 筆，半月期 {period})")
+          PY
       - name: ETF QA 稽核（Phase 4，唯讀不改資料）
         if: contains(env.RAN_TASKS, 'tw-etf-qa')
         run: |

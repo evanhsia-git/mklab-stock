@@ -713,6 +713,38 @@ def _etf_market_maturity(stocks, etf_listing, today=None, latest_closes=None, et
     return states
 
 
+def _load_tw_etf_meta_doc():
+    """P5-1：優先從新 tw-etf/tw-etf-info.json 讀取 TW ETF Meta，失敗則 fallback 到舊 etf-meta.json。
+
+    新結構：{schema_version, doc_type, market, currency, updated_at, authority, meta, funds: {sym: {...}}, legacy}
+    舊結構：{meta, etfs: [...]}
+    轉換新結構為舊結構（etfs list），以供 _etf_listing_dates 與現有邏輯相容。
+    舊資料永不成為主要來源，僅作相容性 fallback。
+    """
+    new_doc = _load("tw-etf/tw-etf-info.json")
+    if isinstance(new_doc, dict) and isinstance(new_doc.get("funds"), dict):
+        etfs_list = []
+        for sym, fund in new_doc["funds"].items():
+            if not isinstance(fund, dict):
+                continue
+            ident = fund.get("identification", {})
+            etfs_list.append({
+                "sym": sym,
+                "name": ident.get("name") or fund.get("name"),
+                "market": ident.get("market") or fund.get("market"),
+                "listing_date": ident.get("listing_date"),
+                "issuer": ident.get("issuer"),
+                "category": ident.get("category"),
+                "tracking_index": ident.get("tracking_index"),
+                "beneficiaries": ident.get("beneficiaries"),
+                "official_url": ident.get("official_url"),
+                "official_url_type": ident.get("official_url_type"),
+            })
+        return {"meta": new_doc.get("meta", {}), "etfs": etfs_list}
+    # Fallback 到舊 etf-meta.json（相容性，非主要來源）
+    return _load("etf-meta.json") or {}
+
+
 def _etf_listing_dates(etf_meta_doc, supplement_doc=None, override_doc=None):
     """合併 ETF 主清單、既有補充來源及暫時分類 override 的上市日；主資料優先。"""
     out = {}
@@ -901,7 +933,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     sym_meta = {s.get("sym"): s for s in stocks if s.get("sym")}
     twse_ld = {k: (v or {}).get("listing_date") for k, v in listing.items() if isinstance(v, dict)}
     etf_ld = _etf_listing_dates(
-        _load("etf-meta.json") or {}, _load("etf-supplement.json") or {},
+        _load_tw_etf_meta_doc() or {}, _load("etf-supplement.json") or {},
         _load("reference/etf-classification-overrides.json") or {})
     # 官方退市生效日只停止該日及之後的 UNKNOWN_MARKET 期待，不回溯改寫歷史母體。
     delisted_dates = _official_delisting_dates(_load("reference/delisted-securities.json") or {})
@@ -1010,7 +1042,8 @@ def audit(mode="full", cutoff_override=None, now=None):
                          "breakdown": miss_breakdown})
 
     # ── 2. 台股 K 線（四類缺口；上市日＝官方 listing-dates 或 etf-meta；無者 UNKNOWN）──
-    etf_meta = _load("etf-meta.json") or {}
+    # P5-1：優先從新 TW ETF 獨立結構讀取 Meta，fallback 到舊 etf-meta.json
+    etf_meta = _load_tw_etf_meta_doc() or {}
     etf_supplement = _load("etf-supplement.json") or {}
     etf_classification = _load("reference/etf-classification-overrides.json") or {}
     etf_listing = _etf_listing_dates(etf_meta, etf_supplement, etf_classification)
@@ -1164,11 +1197,16 @@ def audit(mode="full", cutoff_override=None, now=None):
                                vstatus="VERIFIED"))
 
     # ── 4. 台股 ETF 資料集集合 ──
-    # etf_set 已含官方上市日來源與暫時分類 override，與個股母體使用同一分類口徑。
-    H = (_load("etf-holdings.json") or {}).get("holdings", {})
-    nav = (_load("etf-nav.json") or {}).get("navs", {})
+    # P5-1：優先從新 tw-etf/ 獨立結構讀取，fallback 到舊路徑（不永久依賴舊資料）
+    _cur_month = _current_month()
+    H = (_load(f"tw-etf/tw-etf-holdings-{_cur_month}.json") or {}).get("holdings", {})
+    if not H:
+        H = (_load("etf-holdings.json") or {}).get("holdings", {})
+    nav = (_load(f"tw-etf/tw-etf-nav-{_cur_month}.json") or {}).get("navs", {})
+    if not nav:
+        nav = (_load("etf-nav.json") or {}).get("navs", {})
     # 費率資料集存在性以已定案的 SSOT 為準；MoneyDJ CSV 僅供歷史比對，不可作為正式母體。
-    fees = _etf_fee_symbols(_load("tw-etf-fees.json"))
+    fees = _etf_fee_symbols(_load("tw-etf/tw-etf-fees.json") or _load("tw-etf-fees.json"))
     meta_set = {e.get("sym") for e in etf_meta.get("etfs", [])}
     # 共用 data_rules 成熟度契約，避免「預上市／新掛牌尚無行情」被當成 NAV/持股故障。
     # 使用台北日期；listing_date 優先 stocks.json，缺值時回退官方 etf-meta。
