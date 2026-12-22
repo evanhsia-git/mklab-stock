@@ -674,6 +674,12 @@ def _atomic_write_json(path, payload, *, indent=2):
         raise
 
 
+def atomic_write_json(path, payload, *, indent=2):
+    """公開的共用 JSON 原子寫入介面，供尚未遷移資料格式的舊月份檔安全沿用。"""
+    return _atomic_write_json(path, payload, indent=indent)
+
+
+
 def _load_existing_month_file(fpath: str):
     """
     讀取既有月份檔案。
