@@ -659,7 +659,7 @@ jobs:
       # - 正式寫入：無 --dry-run、無 continue-on-error——exit 2（partial）/exit 3（failed）
       #   直接讓 step 失敗 → errexit 中止 job → 不走到 QA/推送（fail-closed，壞資料不出門）
       # - adj_close 保護：US 路徑僅更新 OHLCV 前六欄，既有 adj_close 不覆寫，
-      #   差異記入 data/tmp/prices_audit/corrections_us.jsonl（mode=adj_close_drift）
+      #   差異以區段摘要記入 data/tmp/prices_audit/corrections_us-YYYY-MM.jsonl（mode=adj_close_drift_segment）
       # - 結果仍寫入 $GITHUB_STEP_SUMMARY 供稽核
       - name: append_prices 正式寫入（US：prices 年度檔＋manifest）
         if: contains(env.RAN_TASKS, 'us-stock-daily')
@@ -693,7 +693,7 @@ jobs:
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
-        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/corrections_us.jsonl'
+        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |

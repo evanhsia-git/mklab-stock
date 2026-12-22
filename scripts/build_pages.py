@@ -114,6 +114,15 @@ def write_audit_status(output_dir: Path) -> dict:
     target.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return status
 
+
+def ignore_unpublished(directory: str, names: list[str]) -> set[str]:
+    """copytree filter: drop caches and data/tmp (internal audit logs, not read by any page)."""
+    ignored = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")(directory, names)
+    if Path(directory) == ROOT / "data":
+        ignored |= {"tmp"} & set(names)
+    return ignored
+
+
 def main() -> None:
     password = os.environ.get("ADMIN_PASSWORD", "")
     if len(password) < 12:
@@ -132,9 +141,7 @@ def main() -> None:
         if item.is_file() and item.suffix.lower() == ".html":
             shutil.copy2(item, OUTPUT / item.name)
         elif item.is_dir() and item.name in {"assets", "data", "vendor"}:
-            shutil.copytree(item, OUTPUT / item.name, ignore=shutil.ignore_patterns(
-                "__pycache__", "*.pyc", ".DS_Store"
-            ))
+            shutil.copytree(item, OUTPUT / item.name, ignore=ignore_unpublished)
         elif item.is_file() and item.name in {"rss.xml", "robots.txt", "sitemap.xml", "CNAME"}:
             shutil.copy2(item, OUTPUT / item.name)
 
@@ -148,7 +155,7 @@ def main() -> None:
     missing = [str(path.relative_to(OUTPUT)) for path in required if not path.is_file()]
     if missing:
         raise SystemExit("Pages website payload is incomplete: " + ", ".join(missing))
-    forbidden = ("scripts", "skills", "tests", "docs", ".github")
+    forbidden = ("scripts", "skills", "tests", "docs", ".github", "data/tmp")
     leaked = [name for name in forbidden if (OUTPUT / name).exists()]
     if leaked:
         raise SystemExit("Non-website repository content found in Pages output: " + ", ".join(leaked))
