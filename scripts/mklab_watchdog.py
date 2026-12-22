@@ -685,6 +685,9 @@ LEGACY_SCHEDULE_ALIASES = {"0 15 * * 0-4": "0 15 * * 1-5"}
 # 一個預期班次的認領窗口：自 expected_at 起 24 小時內建立的 Run 都屬於該班次。
 # 舊版以「同一曆日」比對，導致延遲至隔日凌晨建立的 Run 被誤判為 MISSING。
 SLOT_CLAIM_WINDOW = dt.timedelta(hours=24)
+# GitHub 延遲 3～11 小時屬常態（2026-12-16～22 實測最長 11.4 小時）；超過此時間仍無 Run 才算漏班。
+MISSING_GRACE = dt.timedelta(hours=12)
+RUN_FAILED_CONCLUSIONS = {"failure", "timed_out", "startup_failure"}
 
 
 def parse_schedule_from_run_log(log_text):
@@ -863,6 +866,11 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
         except (TypeError, ValueError):
             return None
 
+    # 21:00／23:00 補跑班會對所有資料重做到期判斷；其後有任一補跑成功，先前班次的失敗即已補救。
+    catchup_ok = [c for c in (local_created({"createdAt": x.get("created_at")}) for x in audited_runs
+                              if x.get("schedule") in CATCHUP_SCHEDULES and x.get("guard_allowed") is True
+                              and x.get("run_conclusion") == "success") if c]
+
     output = []
     claimed = set()  # 每筆 audited Run 只能認領給一個預期班次
     for start_at, end_at, schedule in occurrences:
@@ -918,7 +926,15 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
             created, item = min(matches, key=lambda pair: pair[0])
             claimed.add(id(item))
             kind = item.get("classification")
-            if schedule == "0 13 * * *" and is_accepted_us_early_recovery(item):
+            if (item.get("run_conclusion") in RUN_FAILED_CONCLUSIONS
+                    and kind not in ("MONITORING_FAILURE", "GUARD_RESULT_CONFLICT")):
+                if any(c > created for c in catchup_ok):
+                    classification = "RECOVERED"
+                    note = "Run 內有工作失敗，但其後的補跑班已成功完成"
+                else:
+                    classification = "RUN_FAILED"
+                    note = "Run 已啟動但有工作失敗，且尚無成功的補跑；資料可能未更新"
+            elif schedule == "0 13 * * *" and is_accepted_us_early_recovery(item):
                 classification = "RECOVERY_EXECUTED"
                 note = "21:00 cron 延遲至隔日美股早班窗口；Guard 放行且 workflow success"
             elif kind == "IN_WINDOW":
@@ -956,6 +972,10 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
                            "note": "隔日 05:30–08:00 的 21:00 cron 已由 Guard 放行並成功完成，覆蓋美股早班 recovery"})
             continue
 
+        if local_now < start_at + MISSING_GRACE:
+            output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
+                           "classification": "PENDING", "note": "GitHub 尚未啟動；延遲仍在常見範圍內"})
+            continue
         if schedule in SECONDARY_SCHEDULES:
             output.append({"schedule": schedule, "expected_at": start_at.isoformat(),
                            "classification": "MISSING_SECONDARY",
@@ -1133,7 +1153,7 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
         audit_now, out["runs"], incomplete_runs, expected_lookback_days,
         audit_start_at=SCHEDULE_AUDIT_START_AT)
     incidents = [x for x in out["expected_schedules"]
-                 if x["classification"] in ("MISSING", "OUT_OF_WINDOW", "MONITORING_FAILURE")]
+                 if x["classification"] in ("MISSING", "RUN_FAILED", "OUT_OF_WINDOW", "MONITORING_FAILURE")]
     out["schedule_incidents"] = incidents
     warnings = [x for x in out["expected_schedules"] if x["classification"] == "MISSING_SECONDARY"]
     out["schedule_warnings"] = warnings

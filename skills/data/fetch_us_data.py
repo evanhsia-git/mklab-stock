@@ -275,9 +275,14 @@ def run_stocks():
     results.sort(key=lambda r: r["market_cap"], reverse=True)
     top = results[:TOP_N_STOCKS]
 
+    dates = Counter(r["trade_date"] for r in top if r.get("trade_date"))
+    trade_date = dates.most_common(1)[0][0] if dates else None
+
     doc = {
         "meta": {
             "as_of": stamp,
+            "trade_date": trade_date,  # 行情所屬美東交易日；as_of 只是抓取時間
+            "finalized": session_finalized(trade_date) if trade_date else None,
             "source": "Yahoo Finance (yfinance)",
             "note": "候選池=index-universe(S&P500)＋index-holdings(VOO/QQQ/SOXX/DIA) 成分股，抓即時市值後本機排序取前 600 大；非官方交易所資料，僅供研究參考，非投資建議。",
             "candidate_pool_size": len(candidates),
