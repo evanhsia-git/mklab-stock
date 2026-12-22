@@ -1238,6 +1238,7 @@ def _sec_p1p2_monthly_files():
                 us_market_data = us_stock_doc.get("market_data", [])
                 us_count = len(us_market_data)
                 us_record_count = us_stock_doc.get("meta", {}).get("record_count")
+                us_meta_as_of = (us_stock_doc.get("meta", {}) or {}).get("as_of", "")
                 if us_record_count is None:
                     c.error(f"US Stock 月份檔 record_count 缺失：{us_stock_path}")
                 elif isinstance(us_record_count, bool) or not isinstance(us_record_count, int):
@@ -1249,12 +1250,14 @@ def _sec_p1p2_monthly_files():
                 if len(us_keys) != len(set(us_keys)):
                     dup_keys = [k for k in set(us_keys) if us_keys.count(k) > 1]
                     c.error(f"US Stock 月份檔存在重複 symbol+date：{dup_keys[:10]}")
-                # 市場歸屬：不得為 TW/TWO，不得為已知 ETF 代號
-                us_wrong_market = [e for e in us_market_data if not _is_us_stock_yf(e.get("yf", ""))]
-                if us_wrong_market:
-                    c.error(f"US Stock 月份檔市場歸屬錯誤（含 TW/TWO 或非個股代號）：{[e.get('yf') for e in us_wrong_market][:10]}")
-                # 日期合理性：必須為當月，不得為未來或過舊
-                from datetime import date as _date
+                # symbol 與 yf 必須一致
+                us_sym_yf_mismatch = [e.get("symbol", "?") for e in us_market_data if e.get("symbol") and e.get("yf") and e.get("symbol") != e.get("yf")]
+                if us_sym_yf_mismatch:
+                    c.error(f"US Stock 月份檔 symbol 與 yf 不一致：{us_sym_yf_mismatch[:10]}")
+                # 日期與 meta.as_of 合理性：每筆 date 不得晚於來源 meta.as_of，且不得為未來
+                from datetime import date as _date, datetime as _dt
+                from zoneinfo import ZoneInfo as _ZoneInfo
+                today_taipei = _dt.now(_ZoneInfo("Asia/Taipei")).date()
                 us_bad_date = []
                 for e in us_market_data:
                     d = e.get("date")
@@ -1263,37 +1266,54 @@ def _sec_p1p2_monthly_files():
                         continue
                     try:
                         d_parsed = _date.fromisoformat(str(d))
+                        # 必須與月份檔名及 meta.month 一致
                         if d_parsed.month != int(month.split("-")[1]) or d_parsed.year != int(month.split("-")[0]):
-                            us_bad_date.append(f"{e.get('symbol', '?')}({d})")
+                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 非當月")
+                        # 不得晚於台北今日（未來日期）
+                        elif d_parsed > today_taipei:
+                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 未來日期")
+                        # 每筆 date 與 meta.as_of 關係：date 不得晚於 meta.as_of（若 meta.as_of 可解析）
+                        elif us_meta_as_of:
+                            try:
+                                src_d = _date.fromisoformat(str(us_meta_as_of)[:10])
+                                if d_parsed > src_d:
+                                    us_bad_date.append(f"{e.get('symbol', '?')}({d}) 晚於來源 as_of {us_meta_as_of[:10]}")
+                            except (ValueError, TypeError):
+                                pass
                     except (ValueError, TypeError):
-                        us_bad_date.append(f"{e.get('symbol', '?')}({d})")
+                        us_bad_date.append(f"{e.get('symbol', '?')}({d}) 格式錯誤")
                 if us_bad_date:
-                    c.error(f"US Stock 月份檔日期不在當月或格式錯誤：{us_bad_date[:10]}")
+                    c.error(f"US Stock 月份檔日期不合理：{us_bad_date[:10]}")
                 # close 數值有效性：不得為 None、必須為正數
                 us_bad_close = [e.get("symbol", "?") for e in us_market_data if e.get("close") is None or not isinstance(e.get("close"), (int, float)) or e.get("close") <= 0]
                 if us_bad_close:
                     c.error(f"US Stock 月份檔 close 數值無效（None/非數字/非正數）：{us_bad_close[:10]}")
-                # ETF 混入防護：yf 不得出現在已知 ETF 清單
-                us_etf_syms = set()
-                try:
-                    _us_etf_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-etfs.json")) or {}
-                    us_etf_syms = {s.get("sym") for s in (_us_etf_doc.get("etfs") or []) if s.get("sym")}
-                except Exception:
-                    pass
-                us_etf_mixed = [e for e in us_market_data if e.get("yf") in us_etf_syms]
-                if us_etf_mixed:
-                    c.error(f"US Stock 月份檔混入 ETF 代號：{[e.get('yf') for e in us_etf_mixed][:10]}")
-                # 母體對照：月份檔 symbol 必須存在於 us-stocks.json
-                us_mother_syms = set()
-                try:
-                    _us_mother_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-stocks.json")) or {}
-                    us_mother_syms = {s.get("sym") for s in (_us_mother_doc.get("stocks") or []) if s.get("sym")}
-                except Exception:
-                    pass
-                us_missing_mother = [e.get("symbol") for e in us_market_data if e.get("symbol") and e.get("symbol") not in us_mother_syms]
-                if us_missing_mother:
-                    c.error(f"US Stock 月份檔 symbol 不在母體 us-stocks.json 中：{us_missing_mother[:10]}")
-                if (not us_wrong_market and not us_bad_date and not us_bad_close and not us_etf_mixed and not us_missing_mother):
+                # ETF 混入防護：讀取失敗不得靜默略過
+                us_etf_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-etfs.json"))
+                if us_etf_doc is None:
+                    c.error(f"US Stock QA：無法讀取 ETF 母體 us-etfs.json，ETF 混入檢查無法完成")
+                else:
+                    us_etf_syms = {s.get("sym") for s in (us_etf_doc.get("etfs") or []) if s.get("sym")}
+                    us_etf_mixed = [e.get("yf", "?") for e in us_market_data if e.get("yf") in us_etf_syms]
+                    if us_etf_mixed:
+                        c.error(f"US Stock 月份檔混入 ETF 代號：{us_etf_mixed[:10]}")
+                # 母體對照：讀取失敗不得靜默略過
+                us_mother_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-stocks.json"))
+                if us_mother_doc is None:
+                    c.error(f"US Stock QA：無法讀取母體 us-stocks.json，母體對照檢查無法完成")
+                else:
+                    us_mother_syms = {s.get("sym") for s in (us_mother_doc.get("stocks") or []) if s.get("sym")}
+                    us_missing_mother = [e.get("symbol", "?") for e in us_market_data if e.get("symbol") and e.get("symbol") not in us_mother_syms]
+                    if us_missing_mother:
+                        c.error(f"US Stock 月份檔 symbol 不在母體 us-stocks.json 中：{us_missing_mother[:10]}")
+                # 綜合判定：所有檢查皆通過才標記正常
+                all_checks_pass = (
+                    not us_bad_date
+                    and not us_bad_close
+                    and (us_etf_doc is not None and not [e for e in us_market_data if e.get("yf") in {s.get("sym") for s in (us_etf_doc.get("etfs") or []) if s.get("sym")}])
+                    and (us_mother_doc is not None and not [e for e in us_market_data if e.get("symbol") and e.get("symbol") not in {s.get("sym") for s in (us_mother_doc.get("stocks") or []) if s.get("sym")}])
+                )
+                if all_checks_pass:
                     c.ok(f"US Stock 月份檔正常：{us_stock_path}，{us_count} 檔個股")
     except Exception as e:
         c.error(f"P1/P2 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
