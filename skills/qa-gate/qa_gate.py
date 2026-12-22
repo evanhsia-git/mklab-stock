@@ -956,6 +956,15 @@ def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> 
     return True
 
 
+def _is_us_stock_yf(yf: str) -> bool:
+    """判斷 yf 代號是否屬於美國個股（非空字串，且不以 .TW/.TWO 結尾）。"""
+    if not yf or not isinstance(yf, str):
+        return False
+    if yf.endswith(".TW") or yf.endswith(".TWO"):
+        return False
+    return True
+
+
 def _extract_etf_market_data(doc) -> list:
     """從驗證通過的 ETF 月份檔中提取 market_data。"""
     if not isinstance(doc, dict):
@@ -1204,6 +1213,45 @@ def _sec_p1p2_monthly_files():
                     c.error(f"US ETF 月份檔市場歸屬錯誤：{[e.get('yf') for e in us_wrong_market]}")
                 else:
                     c.ok(f"US ETF 月份檔正常：{us_etf_path}，{us_count} 檔 ETF")
+
+        # 3.11 US Stock 新月份檔 QA
+        us_stock_path = os.path.join(ROOT, "data", "us-stock", f"us-stock-market-{month}.json")
+        if not os.path.isfile(us_stock_path):
+            c.warn(f"US Stock 月份檔缺失：{us_stock_path}（US Stock 仍依賴舊 us-stocks.json，遷移初期預期）")
+        else:
+            us_stock_doc = _load_json_file(us_stock_path) or {}
+            if not isinstance(us_stock_doc, dict):
+                c.error(f"US Stock 月份檔根節點非 dict：{us_stock_path}")
+            elif not isinstance(us_stock_doc.get("meta"), dict):
+                c.error(f"US Stock 月份檔 meta 非 dict：{us_stock_path}")
+            elif us_stock_doc.get("meta", {}).get("data_domain") != "us-stock":
+                c.error(f"US Stock 月份檔 data_domain 無效：{us_stock_doc.get('meta', {}).get('data_domain')}，預期 us-stock")
+            elif us_stock_doc.get("meta", {}).get("data_category") != "market":
+                c.error(f"US Stock 月份檔 data_category 無效：{us_stock_doc.get('meta', {}).get('data_category')}，預期 market")
+            elif us_stock_doc.get("meta", {}).get("month") != month:
+                c.error(f"US Stock 月份檔 meta.month 不一致：{us_stock_doc.get('meta', {}).get('month')}，預期 {month}")
+            elif not isinstance(us_stock_doc.get("market_data"), list):
+                c.error(f"US Stock 月份檔 market_data 非 list：{us_stock_path}")
+            elif len(us_stock_doc.get("market_data", [])) < 1:
+                c.error(f"US Stock 月份檔 market_data 為空（缺少有效資料）：{us_stock_path}")
+            else:
+                us_market_data = us_stock_doc.get("market_data", [])
+                us_count = len(us_market_data)
+                us_record_count = us_stock_doc.get("meta", {}).get("record_count")
+                if us_record_count is None:
+                    c.error(f"US Stock 月份檔 record_count 缺失：{us_stock_path}")
+                elif isinstance(us_record_count, bool) or not isinstance(us_record_count, int):
+                    c.error(f"US Stock 月份檔 record_count 型別錯誤：{us_record_count}，預期整數")
+                elif us_record_count != us_count:
+                    c.error(f"US Stock 月份檔 record_count 不一致：meta.record_count={us_record_count}，實際={us_count}")
+                us_codes = [_canonical_key(e) for e in us_market_data if _canonical_key(e)]
+                if len(us_codes) != len(set(us_codes)):
+                    c.error(f"US Stock 月份檔存在重複識別碼：{us_stock_path}")
+                us_wrong_market = [e for e in us_market_data if not _is_us_stock_yf(e.get("yf", ""))]
+                if us_wrong_market:
+                    c.error(f"US Stock 月份檔市場歸屬錯誤：{[e.get('yf') for e in us_wrong_market]}")
+                else:
+                    c.ok(f"US Stock 月份檔正常：{us_stock_path}，{us_count} 檔個股")
     except Exception as e:
         c.error(f"P1/P2 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
     add(c)
