@@ -128,7 +128,7 @@ python scripts/mklab_db_quality.py --mode user --data-dir /path/to/your/json/db 
 
 GitHub Actions 原生通知，零第三方套件、零修改既有 workflow：
 
-- `telegram-test.yml`：手動測試（dry-run／real／db-status 資料庫狀態報告）
+- `telegram-test.yml`：手動測試（模式 dry-run／real；訊息 test／full-test 完整健康報告）
 - `telegram-notify.yml`：workflow_run 監聽器——每日報告（P2）、QA 異常／更新失敗／Pages 部署失敗（P0 即時告警），防濫發（成功常態靜默、失敗彙整一則）
 - 核心模組 `scripts/telegram_notify.py`（SENT/SKIPPED/FAILED 三態、4096 分段、有限重試、遮蔽）
 - 文檔與 Bot 設定教學：`docs/TELEGRAM_NOTIFICATION.md`
