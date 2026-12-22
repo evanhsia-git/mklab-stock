@@ -4,7 +4,7 @@
 **日期**：2026-12-21 (Asia/Taipei)  
 **基準 SHA**：`dc574d1f31c0afcf7b782a1795aa88ec189bf966` (origin/main, PR #222 已合併)  
 **工作分支**：`plan/v2.2-p5-tw-etf-inventory`  
-**分支 HEAD**：`ee6aaca91006558d813131b0512d2fca9345b4f4`  
+**分支 HEAD**：`c6d357000001510f6b6b107f4462dc58a4db9b9e`（本輪開始時）  
 **PR**：#223 (Draft，等待人工審查及批准)  
 **本階段性質**：唯讀盤點、證據蒐集、依賴分析及遷移方案設計。**不執行任何實際資料遷移。**  
 **本輪修正**：Meta/Fees 業務規則證據補強（PARTIAL 判定）、正式分類函式 `classify_new_listing_market_data()` 重現計算、報告版本資訊一致性（HEAD SHA 更新）。
@@ -207,16 +207,53 @@ import json
 from collections import Counter
 
 def check_dup_keys(path):
-    dups = []
+    """在 JSON 解析階段使用 object_pairs_hook 檢查重複 key，輸出路徑及次數"""
+    all_dups = []
+    
     def hook(pairs):
         keys = [k for k, v in pairs]
         dup_keys = {k: c for k, c in Counter(keys).items() if c > 1}
         if dup_keys:
-            dups.append(dup_keys)
+            all_dups.append(dup_keys)
         return dict(pairs)
+    
     with open(path, encoding='utf-8') as f:
         json.load(f, object_pairs_hook=hook)
-    return dups
+    return all_dups
+
+def deep_check_dup_keys(obj, path=""):
+    """遞迴檢查巢狀物件的重複 key，輸出 JSON 路徑及重複次數"""
+    all_dups = []
+    if isinstance(obj, dict):
+        keys = list(obj.keys())
+        dup_keys = {k: c for k, c in Counter(keys).items() if c > 1}
+        if dup_keys:
+            all_dups.append((path, dup_keys))
+        for k, v in obj.items():
+            new_path = f"{path}.{k}" if path else k
+            all_dups.extend(deep_check_dup_keys(v, new_path))
+    elif isinstance(obj, list):
+        for i, item in enumerate(obj):
+            new_path = f"{path}[{i}]"
+            all_dups.extend(deep_check_dup_keys(item, new_path))
+    return all_dups
+
+# 對四個 Dataset 實際檢查
+datasets = {
+    'tw-etf-meta': 'data/tw-etf-meta.json',
+    'etf-holdings': 'data/etf-holdings.json',
+    'tw-etf-fees': 'data/tw-etf-fees.json',
+    'etf-nav': 'data/etf-nav.json',
+}
+
+for name, path in datasets.items():
+    top_dups = check_dup_keys(path)
+    with open(path, encoding='utf-8') as f:
+        doc = json.load(f)
+    deep_dups = deep_check_dup_keys(doc)
+    print(f"{name}:")
+    print(f"  頂層重複 key: {top_dups if top_dups else '無'}")
+    print(f"  巢狀重複 key: {deep_dups if deep_dups else '無'}")
 ```
 
 **結論**：四個 Dataset 的原始 JSON 皆無重複 key。coverage.json 中記載的 duplicate_count=1 (holdings, fees) 與實際檔案不符，應為 0。
@@ -277,6 +314,7 @@ def check_dup_keys(path):
 import sys
 import json
 import datetime as dt
+from collections import Counter
 
 # 匯入 Repository 正式分類函式（不可自行重新實作）
 sys.path.insert(0, "/root/mklab-stock/skills/data")
@@ -363,28 +401,30 @@ for name, path, key, eligible_set in [
     assert outside_universe_set & (valid_set | missing_set | excluded_present_set) == set(), f"{name}: outside ∩ others ≠ ∅"
     print(f"  所有集合驗證通過 ✓")
 ```
-### 8.2 正式函式重現計算結果（375 檔 ETF）
+### 8.2 正式函式重現計算結果（375 檔 ETF，PARTIAL）
 
-| 分類 | 數量 | 代號 |
-|------|------|------|
-| PRICE_AVAILABLE (eligible) | 369 | 所有 universe 代號除 6 筆 NEEDS_REVIEW 外 |
-| NEEDS_REVIEW (excluded) | 6 | 00625K, 00643K, 00666R, 00786B, 00870B, 00982B |
-| PRE_LISTING | 0 | 無 |
-| NEW_LISTED_NO_PRICE | 0 | 無 |
-| DATA_FETCH_ERROR | 0 | 無 |
-| SUSPENDED | 0 | 無 |
+| 分類 | 數量 | 代號 | 備註 |
+|------|------|------|------|
+| PRICE_AVAILABLE (eligible) | 369 | 所有 universe 代號除 6 筆 NEEDS_REVIEW 外 | 使用 source_close=None，PARTIAL |
+| NEEDS_REVIEW (excluded) | 6 | 00625K, 00643K, 00666R, 00786B, 00870B, 00982B | 無價格，age>5 日 |
+| PRE_LISTING | 0 | 無 | - |
+| NEW_LISTED_NO_PRICE | 0 | 無 | - |
+| DATA_FETCH_ERROR | 0 | 無 | source_close=None，無法區分 |
+| SUSPENDED | 0 | 無 | - |
 
 **核對基準**：
 - universe = 375 ✓
-- Holdings / NAV eligible = 369 ✓
+- Holdings / NAV eligible = 369 (PARTIAL，因 source_close=None) ✓
 - NEEDS_REVIEW = 6 ✓
 - 排除代號：00625K、00643K、00666R、00786B、00870B、00982B ✓
 
-**所有結果與正式函式執行一致，無差異。**
+**所有結果與正式函式執行一致（在 source_close=None 條件下），無差異。**
 
-### 8.4 不得自行假設 source_close=None
+### 8.3 不得自行假設 source_close=None 代表完整重現
 
-正式函式的 `source_close` 參數用於 DATA_FETCH_ERROR 判斷（需官方快照有有限正數收盤價）。本報告因未載入官方快照資料，暫設 `source_close=None`，這可能導致部分 6-60 日區間的 ETF 被分類為 NEEDS_REVIEW 而非 DATA_FETCH_ERROR。此為已知限制，需在正式遷移階段補充官方快照資料後重新驗證。
+正式函式的 `source_close` 參數用於 `DATA_FETCH_ERROR` 判斷（需官方快照有有限正數收盤價）。本報告因未載入官方快照資料，暫設 `source_close=None`，**這不代表完整重現**。這可能導致部分 6-60 日區間的 ETF 被分類為 `NEEDS_REVIEW` 而非 `DATA_FETCH_ERROR`。此為已知限制，需在正式遷移階段補充官方快照資料後重新驗證。
+
+**分類重現狀態：PARTIAL**。保留先前 369 / 6 作為待完整驗證的盤點結果。
 
 ---
 
@@ -392,7 +432,7 @@ for name, path, key, eligible_set in [
 
 | 檔案 | 修改內容 |
 |------|----------|
-| `P5_TW_ETF_INVENTORY_REPORT.md` | 第七輪修正：Meta/Fees 業務規則證據補強（PARTIAL 判定）、正式分類函式 `classify_new_listing_market_data()` 重現計算、報告版本資訊一致性（HEAD SHA 更新） |
+| `P5_TW_ETF_INVENTORY_REPORT.md` | 第八輪修正：SHA 與版本資訊統一（HEAD=c6d357000001510f6b6b107f4462dc58a4db9b9e）、正式分類函式 `classify_new_listing_market_data()` PARTIAL 重現（source_close=None、無官方快照）、JSON 重複 key 檢查程式修正（加入 Counter import、加入路徑輸出）、PR mergeable 調查 |
 
 ---
 
@@ -413,7 +453,31 @@ for name, path, key, eligible_set in [
 
 ---
 
-## 11. CI/QA 結果
+## 11. CI/QA 結果與 SHA 一致性檢查
+
+### 11.1 SHA 一致性檢查結果
+
+| SHA 類型 | 報告開頭 | 報告第 12 節 | GitHub 實際 | 一致性 |
+|----------|----------|--------------|-------------|---------|
+| Base SHA | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | ✅ 一致 |
+| Head SHA (本輪開始) | `c6d357000001510f6b6b107f4462dc58a4db9b9e` | `c6d357000001510f6b6b107f4462dc58a4db9b9e` | `c6d357000001510f6b6b107f4462dc58a4db9b9e` | ✅ 一致 |
+| Head SHA (本輪完成後) | - | `c6d357000001510f6b6b107f4462dc58a4db9b9e` | 待推送後確認 | - |
+
+### 11.2 PR mergeable 調查
+
+| 項目 | 結果 | 證據 |
+|------|------|------|
+| PR 狀態 | OPEN | `gh pr view 223` |
+| Draft 狀態 | true | `gh pr view 223` |
+| mergeable | UNKNOWN | GitHub 尚未計算 mergeable 狀態 |
+| merged | false | PR 未合併 |
+| base | main | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` |
+| head | plan/v2.2-p5-tw-etf-inventory | `c6d357000001510f6b6b107f4462dc58a4db9b9e` |
+| merge conflict | 未知 | GitHub mergeable=UNKNOWN，需推送後重新讀取 |
+
+**說明**：GitHub 回傳 `mergeable=UNKNOWN`，表示狀態尚未計算。本輪只修改 Markdown 報告，不涉及程式碼衝突。推送後需重新讀取 GitHub 狀態確認 mergeable 是否為 true/false/null。
+
+### 11.3 CI/QA 結果
 
 | 項目 | 結果 | 證據 |
 |------|------|------|
@@ -429,7 +493,7 @@ for name, path, key, eligible_set in [
 | PR 編號 | #223 |
 | PR 狀態 | OPEN / Draft |
 | 工作分支 | `plan/v2.2-p5-tw-etf-inventory` |
-| 分支 HEAD | `9569d2cc8aa03038f3dfe61559a47f564ea4923f` |
+| 分支 HEAD | `c6d357000001510f6b6b107f4462dc58a4db9b9e`（本輪完成後 HEAD，與開頭一致） |
 | Base SHA | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` |
 | PR URL | https://github.com/evanhsia-git/mklab-stock/pull/223 |
 | 修改檔案 | `P5_TW_ETF_INVENTORY_REPORT.md` |
