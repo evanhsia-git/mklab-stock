@@ -211,12 +211,18 @@ function selectSym(sym) {
 
 <script>
   // 個股 K 線（data/kline/{代號}.json，Build-Time 產生；取代大盤走勢顯示）
+  // klReq：每次選股遞增。較慢的舊請求（含大盤檔）不得蓋掉目前選取的個股圖。
+  let klReq = 0;
+  let klShowIndex = true;  // 目前應顯示大盤（未選個股，或個股沒有走勢檔）
   function loadStockKLine(sym, name) {
+    const req = ++klReq;
+    klShowIndex = false;
     const el = document.getElementById('tvChart');
     const title = document.getElementById('chartTitle');
     fetch('data/kline/' + encodeURIComponent(sym) + '.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (doc) {
+        if (req !== klReq) return;
         const data = doc.rows.map(function (x) { return { time: x[0], open: x[1], high: x[2], low: x[3], close: x[4] }; });
         // 標題依檔案實際涵蓋範圍顯示，不硬寫「近 1 年」——部分 ETF 已回補上市以來全歷史
         if (title) {
@@ -226,9 +232,11 @@ function selectSym(sym) {
         }
         if (klInst) { klInst.dispose(); klInst = null; }
         el.innerHTML = '';
-        klInst = MKLAB.chart.createKline(el, data, { indicators: klIndState, onBrush: klShowBrush });
+        klInst = MKLAB.chart.createKline(el, data, { name: '日K', indicators: klIndState, onBrush: klShowBrush });
       })
       .catch(function () {
+        if (req !== klReq) return;
+        klShowIndex = true;
         if (title) title.textContent = '大盤走勢參考（TWII 加權指數 · 近 1 年，無此個股走勢檔）';
         loadKLine();
       });
@@ -276,7 +284,7 @@ function selectSym(sym) {
   // 原本從未載入 twii_kdata.js，導致 K 線與 KD/MACD 按鈕都沒有資料可用；這裡在頁面就緒後先載入再繪圖
   window.addEventListener('DOMContentLoaded', function () {
     MKLAB.data.jsData('twii_kdata.js', 'TWII_KDATA')
-      .then(function () { loadKLine(); })
+      .then(function () { if (klShowIndex) loadKLine(); })  // 已選個股時不可用大盤覆蓋
       .catch(function (e) { console.warn('[research] K 線資料載入失敗:', e); });
   });
 </script>

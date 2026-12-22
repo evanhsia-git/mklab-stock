@@ -44,6 +44,7 @@
   // 建立圖表。回傳 { setIndicator(name,on), dispose(), chart }
   function createKline(el, data, opts) {
     opts = opts || {};
+    const mainName = opts.name || '大盤';
     const chart = echarts.init(el, null, { renderer: 'canvas' });
     const dates = data.map(d => d.time);
     const ohlc = data.map(d => [d.open, d.close, d.low, d.high]); // ECharts candlestick: [open, close, low, high]
@@ -85,7 +86,7 @@
         yAxes.push({ scale: true, gridIndex: gi, splitNumber: 3, axisLine: { show: false }, axisTick: { show: false },
           axisLabel: { color: txt }, splitLine: { lineStyle: { color: split } } });
       });
-      series.push({ name: '大盤', type: 'candlestick', xAxisIndex: 0, yAxisIndex: 0, data: ohlc,
+      series.push({ name: mainName, type: 'candlestick', xAxisIndex: 0, yAxisIndex: 0, data: ohlc,
         itemStyle: { color: up, color0: down, borderColor: up, borderColor0: down } });
       [['MA5', tok('--warn', '#fbbf24')], ['MA20', tok('--series-ma20', '#60a5fa')], ['MA60', tok('--series-ma60', '#c084fc')]].forEach(([k, col]) => {
         series.push({ name: k, type: 'line', xAxisIndex: 0, yAxisIndex: 0, data: ma[k], showSymbol: false, smooth: false, lineStyle: { width: 1, color: col }, itemStyle: { color: col } });
@@ -109,7 +110,7 @@
         axisPointer: { link: [{ xAxisIndex: 'all' }] },
         toolbox: { right: 4, top: 0, itemSize: narrow ? 14 : 16, itemGap: narrow ? 6 : 10, feature: { brush: { type: ['lineX', 'clear'] }, restore: {} } },
         brush: { xAxisIndex: all, brushLink: 'all', outOfBrush: { colorAlpha: 0.35 } },
-        legend: { top: legendTop, left: narrow ? 4 : 60, right: narrow ? 4 : undefined, itemWidth: narrow ? 14 : 25, itemHeight: narrow ? 8 : 14, itemGap: narrow ? 8 : 10, textStyle: { color: txt, fontSize: narrow ? 11 : 12 }, data: ['大盤', 'MA5', 'MA20', 'MA60'].concat(panels.includes('KD') ? ['K', 'D'] : []).concat(panels.includes('MACD') ? ['DIF', 'DEA'] : []) },
+        legend: { top: legendTop, left: narrow ? 4 : 60, right: narrow ? 4 : undefined, itemWidth: narrow ? 14 : 25, itemHeight: narrow ? 8 : 14, itemGap: narrow ? 8 : 10, textStyle: { color: txt, fontSize: narrow ? 11 : 12 }, data: [mainName, 'MA5', 'MA20', 'MA60'].concat(panels.includes('KD') ? ['K', 'D'] : []).concat(panels.includes('MACD') ? ['DIF', 'DEA'] : []) },
         grid: grids, xAxis: xAxes, yAxis: yAxes,
         dataZoom: [
           { type: 'inside', xAxisIndex: all, start: 60, end: 100 },
