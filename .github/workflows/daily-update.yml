@@ -770,6 +770,10 @@ jobs:
         run: |
           python skills/data/fetch_us_data.py etfs
 
+      - name: P3 US ETF 月份檔寫入（v2.2 共用 Writer）
+        if: contains(env.RAN_TASKS, 'us-etf-daily')
+        run: python skills/data/fetch_us_etf_market.py
+
       - name: 指數替代 ETF 持股（DIA/QQQ/SOXX/VOO，每月 2 日起）
         if: contains(env.RAN_TASKS, 'us-etf-holdings')
         run: |
@@ -792,7 +796,7 @@ jobs:
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
-        run: 'bash scripts/ci_commit_push.sh "data: 美股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/index-holdings/ data/fetch-log.json'
+        run: 'bash scripts/ci_commit_push.sh "data: 美股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-etf/ data/index-holdings/ data/fetch-log.json'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |
