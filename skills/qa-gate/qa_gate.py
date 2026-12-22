@@ -1244,13 +1244,56 @@ def _sec_p1p2_monthly_files():
                     c.error(f"US Stock 月份檔 record_count 型別錯誤：{us_record_count}，預期整數")
                 elif us_record_count != us_count:
                     c.error(f"US Stock 月份檔 record_count 不一致：meta.record_count={us_record_count}，實際={us_count}")
-                us_codes = [_canonical_key(e) for e in us_market_data if _canonical_key(e)]
-                if len(us_codes) != len(set(us_codes)):
-                    c.error(f"US Stock 月份檔存在重複識別碼：{us_stock_path}")
+                # symbol + date 複合鍵唯一性（支援同月多交易日累積）
+                us_keys = [(e.get("symbol"), e.get("date")) for e in us_market_data if e.get("symbol") and e.get("date")]
+                if len(us_keys) != len(set(us_keys)):
+                    dup_keys = [k for k in set(us_keys) if us_keys.count(k) > 1]
+                    c.error(f"US Stock 月份檔存在重複 symbol+date：{dup_keys[:10]}")
+                # 市場歸屬：不得為 TW/TWO，不得為已知 ETF 代號
                 us_wrong_market = [e for e in us_market_data if not _is_us_stock_yf(e.get("yf", ""))]
                 if us_wrong_market:
-                    c.error(f"US Stock 月份檔市場歸屬錯誤：{[e.get('yf') for e in us_wrong_market]}")
-                else:
+                    c.error(f"US Stock 月份檔市場歸屬錯誤（含 TW/TWO 或非個股代號）：{[e.get('yf') for e in us_wrong_market][:10]}")
+                # 日期合理性：必須為當月，不得為未來或過舊
+                from datetime import date as _date
+                us_bad_date = []
+                for e in us_market_data:
+                    d = e.get("date")
+                    if not d:
+                        us_bad_date.append(e.get("symbol", "?"))
+                        continue
+                    try:
+                        d_parsed = _date.fromisoformat(str(d))
+                        if d_parsed.month != int(month.split("-")[1]) or d_parsed.year != int(month.split("-")[0]):
+                            us_bad_date.append(f"{e.get('symbol', '?')}({d})")
+                    except (ValueError, TypeError):
+                        us_bad_date.append(f"{e.get('symbol', '?')}({d})")
+                if us_bad_date:
+                    c.error(f"US Stock 月份檔日期不在當月或格式錯誤：{us_bad_date[:10]}")
+                # close 數值有效性：不得為 None、必須為正數
+                us_bad_close = [e.get("symbol", "?") for e in us_market_data if e.get("close") is None or not isinstance(e.get("close"), (int, float)) or e.get("close") <= 0]
+                if us_bad_close:
+                    c.error(f"US Stock 月份檔 close 數值無效（None/非數字/非正數）：{us_bad_close[:10]}")
+                # ETF 混入防護：yf 不得出現在已知 ETF 清單
+                us_etf_syms = set()
+                try:
+                    _us_etf_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-etfs.json")) or {}
+                    us_etf_syms = {s.get("sym") for s in (_us_etf_doc.get("etfs") or []) if s.get("sym")}
+                except Exception:
+                    pass
+                us_etf_mixed = [e for e in us_market_data if e.get("yf") in us_etf_syms]
+                if us_etf_mixed:
+                    c.error(f"US Stock 月份檔混入 ETF 代號：{[e.get('yf') for e in us_etf_mixed][:10]}")
+                # 母體對照：月份檔 symbol 必須存在於 us-stocks.json
+                us_mother_syms = set()
+                try:
+                    _us_mother_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-stocks.json")) or {}
+                    us_mother_syms = {s.get("sym") for s in (_us_mother_doc.get("stocks") or []) if s.get("sym")}
+                except Exception:
+                    pass
+                us_missing_mother = [e.get("symbol") for e in us_market_data if e.get("symbol") and e.get("symbol") not in us_mother_syms]
+                if us_missing_mother:
+                    c.error(f"US Stock 月份檔 symbol 不在母體 us-stocks.json 中：{us_missing_mother[:10]}")
+                if (not us_wrong_market and not us_bad_date and not us_bad_close and not us_etf_mixed and not us_missing_mother):
                     c.ok(f"US Stock 月份檔正常：{us_stock_path}，{us_count} 檔個股")
     except Exception as e:
         c.error(f"P1/P2 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")

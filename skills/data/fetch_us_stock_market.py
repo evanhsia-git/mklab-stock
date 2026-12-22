@@ -2,16 +2,17 @@
 """
 P4 US Stock 月份檔 Writer（v2.2 共用 Writer）。
 
-從 data/us/us-stocks.json 讀取 527 檔美股個股基本資料與行情，
+從 data/us/us-stocks.json 讀取美股個股基本資料與行情，
 透過 v2_2_shared_writer.write_month_file 寫入
 data/us-stock/us-stock-market-YYYY-MM.json。
 
-設計原則：
+設計原則（資料安全第一）：
 - 僅使用 v2_2_shared_writer，不新增第二套寫入框架。
-- 單一檔案失敗不阻斷整體（partial 語義）。
-- 重複執行冪等（先刪除既有月份檔，重新寫入完整資料）。
-- 失敗時不覆蓋最後有效資料（atomic write）。
+- 禁止先刪除既有有效檔案；先產生新資料、驗證後再透過 Shared Writer 原子寫入。
+- 寫入失敗必須保留原有有效檔案（Shared Writer 會拒絕覆蓋損壞或 Schema 錯誤的既有檔案）。
+- 同一月份內累積不同交易日資料，以 symbol + date 作為唯一鍵 upsert。
 - 不動 US ETF、TW ETF 或 TW Stock 資料。
+- 不將舊資料日期偽裝成新日期；來源日期必須是真實資料日期。
 """
 
 import json
@@ -47,7 +48,7 @@ def _convert_to_market_data(stocks, as_of, stamp):
       price      -> close
       chg        -> chg_pct (百分比)
       sector     -> tracks (產業分類)
-      as_of      -> as_of, date
+      as_of      -> as_of, date（真實資料日期，不得偽裝）
     """
     market_data = []
     for stk in stocks:
@@ -106,14 +107,10 @@ def main():
     print(f"📊 從 us-stocks.json 讀取 {len(stocks)} 檔個股")
 
     market_data = _convert_to_market_data(stocks, as_of, stamp)
-    print(f"🔄 轉換完成：{len(market_data)} 筆 market_data 記錄")
+    print(f"🔄 轉換完成：{len(market_data)} 筆 market_data 記錄（本日 {as_of}）")
 
-    # 刪除既有月份檔，確保冪等（同一 symbol 僅保留最新日期）
-    target_path = os.path.join(US_STOCK_DIR, f"us-stock-market-{month}.json")
-    if os.path.exists(target_path):
-        os.remove(target_path)
-        print(f"🗑️ 已移除既有月份檔：{target_path}")
-
+    # ⚠️ 禁止先刪除既有檔案。交給 Shared Writer 以 symbol + date 做 upsert，
+    # 同一月份內累積不同交易日；寫入失敗時原有檔案完整保留。
     result = write_month_file(
         domain="us-stock",
         category="market",
