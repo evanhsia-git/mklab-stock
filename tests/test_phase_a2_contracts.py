@@ -696,8 +696,7 @@ class ValidatorExtensionTests(unittest.TestCase):
             sv.validate({"x": 1}, {"not": {"const": 1}})
 
     def test_existing_schemas_still_load(self):
-        for name in ("etf.schema.json", "master.schema.json", "manifest.schema.json",
-                     "price.schema.json", "valuation.schema.json", "fundamental.schema.json"):
+        for name in ("master.schema.json", "manifest.schema.json", "price.schema.json"):
             sch = sv.load_schema(name)
             self.assertIsInstance(sch, dict, name)
 

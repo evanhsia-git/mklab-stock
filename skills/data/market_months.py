@@ -38,6 +38,42 @@ def session_final(market, bar_date, now=None):
     return local >= local.replace(hour=hour, minute=minute, second=0, microsecond=0) + _CLOSE_BUFFER
 
 
+# ===== 精簡格式：欄名只在 columns 寫一次，每列只放數值 =====
+def expand_rows(doc, key="market_data"):
+    """精簡格式 → 逐列物件；舊格式（列已是物件）與非月檔內容原樣回傳。
+
+    symbol 補回 yf、meta.market 補回 market，讓讀取端不必分辨新舊格式。
+    columns 或列寬不符時拋出 ValueError，不猜測欄位位置。
+    """
+    if not isinstance(doc, dict) or "columns" not in doc:
+        return doc
+    columns, rows = doc["columns"], doc.get(key)
+    if (not isinstance(columns, list) or not all(isinstance(c, str) for c in columns)
+            or not columns or len(set(columns)) != len(columns)):
+        raise ValueError("columns 必須是不重複的欄名陣列")
+    if not isinstance(rows, list):
+        raise ValueError(f"{key} 必須是陣列")
+    meta = doc.get("meta")
+    market = meta.get("market") if isinstance(meta, dict) else None
+    out = []
+    for i, values in enumerate(rows):
+        if not isinstance(values, list) or len(values) != len(columns):
+            raise ValueError(f"{key}[{i}] 欄位數與 columns 不符")
+        row = dict(zip(columns, values))
+        if "symbol" in row:
+            row = {"yf": row["symbol"], **({"market": market} if market else {}), **row}
+        out.append(row)
+    return {**{k: v for k, v in doc.items() if k != "columns"}, key: out}
+
+
+def try_expand_rows(doc, key="market_data"):
+    """讀取端用：格式損壞時回傳 None，視同檔案無效而走既有 fallback。"""
+    try:
+        return expand_rows(doc, key)
+    except ValueError:
+        return None
+
+
 # ===== 寫入：合併規則 =====
 def slim_row(row, id_field):
     """月檔的列只留每日會變的欄位；desc、tracks、since 等固定資料在 *-info.json。"""
