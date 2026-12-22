@@ -654,10 +654,20 @@ class P0SchemaCompat(unittest.TestCase):
 
     def test_registry_loads_and_all_33_have_required_fields(self):
         reg = load_json("data/corporate-actions.json")
-        self.assertEqual(len(reg["actions"]), 33)
+        self.assertGreaterEqual(len(reg["actions"]), 33)
         for a in reg["actions"]:
             errs = mod_ca.validate_action(a)
             self.assertEqual(errs, [], f"{a.get('sym')} 應通過 schema 驗證: {errs}")
+
+    def test_stock_dividend_adjusts_like_split(self):
+        """配股：6669 每仟股配 1,982.8 股，官方除權參考價 2,614.99。"""
+        a = {"sym": "6669", "type": "stock_dividend", "ratio": 2.9828, "cash_refund": 0,
+             "halt_from": None, "resume_date": "2026-09-02", "status": "done", "source": "TWSE"}
+        self.assertEqual(mod_ca.validate_action(a), [])
+        rows = [("20260901", 7095, 7800, 7000, 7800), ("20260902", 2600, 2700, 2500, 2610)]
+        out, applied = mod_ca.adjust_rows("6669", rows, [a])
+        self.assertEqual(len(applied), 1)
+        self.assertAlmostEqual(out[0][4], 2614.99, places=2)
 
     def test_invalid_type_rejected(self):
         a = {"sym": "9999", "name": "測試", "type": "merger", "status": "planned", "source": "x"}
@@ -690,11 +700,14 @@ class P0SchemaCompat(unittest.TestCase):
              "source": "x", "resume_date": "2025-13"}
         self.assertTrue(any("resume_date" in e for e in mod_ca.validate_action(b)))
 
-    def test_6108_marked_day_trade_only(self):
+    def test_6108_completed_with_official_ratio(self):
+        """6108 於 2026-12-18 減資復牌：由當沖預告補登為 done；預告語意由下方合成案例把關。"""
         reg = load_json("data/corporate-actions.json")
         a = next(x for x in reg["actions"] if x["sym"] == "6108")
-        self.assertTrue(a.get("day_trade_only"), "6108 應標 day_trade_only（當沖限制預告）")
-        self.assertEqual(a["type"], "capital_reduction")  # 既有 type 相容保留
+        self.assertFalse(a.get("day_trade_only"))
+        self.assertEqual((a["status"], a["ratio"], a["cash_refund"]), ("done", 0.7, 3.0))
+        self.assertEqual((a["halt_from"], a["resume_date"]), ("2026-12-10", "2026-12-18"))
+        self.assertAlmostEqual((33.60 - a["cash_refund"]) / a["ratio"], 43.71, places=2)  # 官方參考價
 
     def test_done_actions_keep_price_adjust_semantics(self):
         # done/pending（有 ratio）事件才允許套用價格還原；planned 一律不套用
@@ -790,7 +803,7 @@ class P0SchemaGateFailClosed(unittest.TestCase):
         real = os.path.join(ROOT, "data", "corporate-actions.json")
         state, msg, invalid = mod_ca.schema_gate_from_file(real)
         self.assertEqual(state, "ok")
-        self.assertIn("33 筆", msg)
+        self.assertIn(f"{len(load_json('data/corporate-actions.json')['actions'])} 筆", msg)
         self.assertEqual(invalid, [])
 
     def test_schema_gate_exception_converted_to_error(self):

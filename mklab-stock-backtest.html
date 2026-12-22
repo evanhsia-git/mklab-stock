@@ -94,7 +94,7 @@
   <p class="muted-small-top" id="dcaSkippedNote"></p>
 </div>
 
-<p class="muted-small-top">⚠️ 此為兩點式／分期式試算（買進日或各期扣款日 vs 最新一日收盤價），非完整走勢回測；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割與減資（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利、手續費與交易稅。歷史資料範圍為 2025-08-01 至今，若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
+<p class="muted-small-top">⚠️ 此為兩點式／分期式試算（買進日或各期扣款日 vs 最新一日收盤價），非完整走勢回測；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割、減資與已登記的配股（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利、手續費與交易稅。歷史資料範圍為 2025-08-01 至今，若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
 </section>
 
 <script src="assets/js/data-client.js"></script>
@@ -111,7 +111,7 @@
   function adjustedPriceRow(row) {
     if (row.c === row.raw) return '';
     return `
-        <span>買進價（還原分割／減資後）</span><b>${row.c.toLocaleString(undefined, { maximumFractionDigits: 2 })}</b>`;
+        <span>買進價（還原後）</span><b>${row.c.toLocaleString(undefined, { maximumFractionDigits: 2 })}</b>`;
   }
 
   async function runBacktest() {
@@ -194,7 +194,7 @@
       document.getElementById('dcaResultBody').innerHTML = `
         <span>已執行期數</span><b>${executed} 期</b>
         <span>累計投入</span><b>${Math.round(totalInvested).toLocaleString()} 元</b>
-        <span>平均成本${k.applied.length ? '（還原分割／減資後）' : ''}</span><b>${avgCost.toFixed(2)}</b>
+        <span>平均成本${k.applied.length ? '（還原後）' : ''}</span><b>${avgCost.toFixed(2)}</b>
         <span>目前價（${now.d}）</span><b>${now.c.toLocaleString()}</b>
         <span>目前市值</span><b>${Math.round(mktVal).toLocaleString()} 元</b>
         <span>損益金額</span><b class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} 元</b>
