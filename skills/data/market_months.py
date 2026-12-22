@@ -144,7 +144,57 @@ def merge_entries(existing, new, drop=()):
     return out
 
 
+# ===== 讀取：結構驗證 =====
+def valid_rows_doc(doc, key):
+    """list 型月檔：根節點為物件，doc[key] 為陣列且每列都是物件（空陣列合法）。"""
+    rows = doc.get(key) if isinstance(doc, dict) else None
+    return isinstance(rows, list) and all(isinstance(r, dict) for r in rows)
+
+
+def valid_entries_doc(doc, category, month):
+    """object 型月檔（macro、alternatives）：領域、類別、月份相符，且內容為非空物件。"""
+    if not isinstance(doc, dict) or not isinstance(doc.get("meta"), dict):
+        return False
+    data, meta = doc.get(category), doc["meta"]
+    return (isinstance(data, dict) and bool(data) and meta.get("data_domain") == "global-market"
+            and meta.get("data_category") == category and meta.get("month") == month)
+
+
+def canonical_key(item):
+    """標的識別鍵：統一使用 code || yf，避免不同檔案採不同順序導致錯誤去重。"""
+    return (item.get("code") or item.get("yf")) if isinstance(item, dict) else None
+
+
+def valid_etf_month(doc, domain, month):
+    """TW／US ETF 月檔：領域、類別、月份與筆數相符，識別碼不重複，市場歸屬正確。"""
+    if not valid_rows_doc(doc, "market_data") or not isinstance(doc.get("meta"), dict):
+        return False
+    meta, rows = doc["meta"], doc["market_data"]
+    if (meta.get("data_domain"), meta.get("data_category"), meta.get("month")) != (domain, "market", month):
+        return False
+    count = meta.get("record_count")
+    if not rows or isinstance(count, bool) or not isinstance(count, int) or count != len(rows):
+        return False
+    # US ETF 月檔按交易日累積，識別碼為代號＋日期
+    keys = [(canonical_key(r), r.get("date") if domain == "us-etf" else None) for r in rows if canonical_key(r)]
+    if len(keys) != len(set(keys)):
+        return False
+    if domain == "tw-etf":
+        return all(is_tw_yf(r.get("yf")) for r in rows)
+    # 月檔涵蓋全部美股 ETF，不限總覽的 7 檔；只排除帶交易所後綴的台灣／國際標的
+    return all(isinstance(r.get("yf"), str) and r["yf"] and "." not in r["yf"] for r in rows)
+
+
+def is_tw_yf(yf):
+    return isinstance(yf, str) and yf.endswith((".TW", ".TWO"))
+
+
 # ===== 讀取：每檔最新一列 =====
+def current_month():
+    """Asia/Taipei 的 YYYY-MM，供月份檔名稱解析。"""
+    return dt.datetime.now(TAIPEI).strftime("%Y-%m")
+
+
 def previous_month(month):
     return (dt.date.fromisoformat(month + "-01") - dt.timedelta(days=1)).strftime("%Y-%m")
 
@@ -173,14 +223,7 @@ def _month_docs(load, stem, category, data_key, month, now):
             doc = load(f"{stem}-{m}.json")
         except (OSError, ValueError):
             doc = None
-        if not isinstance(doc, dict):
-            continue
-        data, meta = doc.get(data_key), doc.get("meta")
-        if category is not None:
-            if (isinstance(data, dict) and data and isinstance(meta, dict) and meta.get("data_domain") == "global-market"
-                    and meta.get("data_category") == category and meta.get("month") == m):
-                docs.append(doc)
-        elif isinstance(data, list) and all(isinstance(r, dict) for r in data):
+        if valid_rows_doc(doc, data_key) if category is None else valid_entries_doc(doc, category, m):
             docs.append(doc)
     return docs
 
@@ -230,3 +273,56 @@ def read_macro(load, month, now=None):
     values = {**old, **macro, **alternatives}
     source = "new-monthly" if macro else "fallback" if values else "missing"
     return {"macro": values, "_source": source}
+
+
+# 總覽只列這 7 檔美股 ETF（與 data-client.js 一致）
+US_ETF_OVERVIEW = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
+
+
+def us_etf_overview(rows):
+    """US ETF 月檔中總覽用的 7 檔，各取最新交易日一列。"""
+    latest = {}
+    for row in rows:
+        key = canonical_key(row)
+        if key in US_ETF_OVERVIEW and (key not in latest or (row.get("date") or "") > (latest[key].get("date") or "")):
+            latest[key] = row
+    return list(latest.values())
+
+
+def read_overview(load, month, now=None):
+    """市場總覽（指數、ETF、總經）：新月份檔優先，P1／P2 任一類別不可用時整份退回 indices.json。
+
+    - International Market 的指數與 ETF 優先；Global Market 只補不重疊的項目
+    - TW／US ETF 各自驗證月檔，無效者只有該市場退回 indices.json，互不影響
+    - macro 取自 indices.json
+    """
+    core = read_core(load, month, now)
+    old = load("indices.json") or {}
+    if core is None:
+        return old
+    old_etfs = old.get("etfs") or []
+
+    def market_etfs(domain, pick, is_member):
+        doc = try_expand_rows(load(f"{domain}/{domain}-market-{month}.json"))
+        if valid_etf_month(doc, domain, month):
+            return pick(doc["market_data"])
+        return [e for e in old_etfs if is_member(e.get("yf"))]
+
+    etfs = (core["etfs"] + market_etfs("tw-etf", list, is_tw_yf)
+            + market_etfs("us-etf", us_etf_overview, US_ETF_OVERVIEW.__contains__))
+    known = {canonical_key(e) for e in etfs} - {None}
+    etfs += [e for e in old_etfs if canonical_key(e) not in known]
+    return {
+        "meta": {
+            **core["meta"],
+            "source": "新月份檔優先（global-market / international-market / tw-etf / us-etf）+ indices.json fallback",
+            "month": month,
+            "index_count": sum(1 for i in core["indices"] if i.get("close") is not None),
+            "etf_count": sum(1 for e in etfs if e.get("close") is not None),
+            "macro_count": len(old.get("macro") or {}),
+        },
+        "indices": core["indices"],
+        "etfs": etfs,
+        "macro": old.get("macro", {}),
+        "unavailable_indices": core["unavailable_indices"],
+    }

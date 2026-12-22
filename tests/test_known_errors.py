@@ -986,6 +986,29 @@ check("EPS 口徑：摘要只計一般股票（不含 ETF／DR／特別股／權
 check("共用：市場寬度面板只存在 mklab-core.js（industry 頁不得重寫）",
       'const BreadthPanel' in _rtext('assets/js/mklab-core.js')
       and 'const BUCKETS' not in _rtext('mklab-stock-industry.html'))
+_shell_pages = {f: _rtext(f) for f in glob.glob('*.html')}
+check("共用：每頁的頁首／抽屜／頁尾都來自 assets/js/page-shell.js（頁面不得另寫一份）",
+      all('<script src="assets/js/page-shell.js"' in t and 'id="utilbar"' not in t
+          and 'id="drawer"' not in t and 'class="footer"' not in t for t in _shell_pages.values()),
+      ",".join(f for f, t in _shell_pages.items() if 'page-shell.js' not in t))
+sys.path.insert(0, os.path.join(ROOT, "skills", "qa-gate"))
+from check_html_health import StructureChecker as _ShellHealth
+
+
+def _shell_msgs(body):
+    _h = _ShellHealth()
+    _src = f"<html><head></head><body>{body}<main><table></table></main></body></html>"
+    _h.feed(_src)
+    return _h.report("fake.html", _src)
+
+
+_shell_tag = '<script src="assets/js/page-shell.js"></script>'
+check("HTML 健康檢查：共用外框可通過；位置錯、加 defer、重複寫或完全沒有外框都要擋下",
+      not _shell_msgs(_shell_tag) and _shell_msgs("<p></p>" + _shell_tag)
+      and _shell_msgs('<script src="assets/js/page-shell.js" defer></script>')
+      and _shell_msgs(_shell_tag + '<nav></nav>') and _shell_msgs(""))
+check("共用：ETF 成份股只讀 data/etf-holdings.json（頁面不得內嵌一份會過期的副本）",
+      not any('etfHoldingsEmbedded' in t for t in _shell_pages.values()))
 check("共用：黃標資料日期由 MKLAB.loadFreshness 統一載入，且失敗不顯示『示意資料』",
       'async function loadFreshness' in _rtext('assets/js/mklab-core.js')
       and '示意資料' not in _rtext('assets/js/mklab-core.js'))

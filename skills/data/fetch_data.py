@@ -31,7 +31,6 @@ import time
 import datetime as dt
 import urllib.request
 import urllib.error
-import tempfile
 # 站內資料範圍的唯一來源（同目錄）。自帶 os/sys 並動態加路徑，這樣不論是
 # `python3 skills/data/xxx.py` 直跑、由其他程式 import、或從別的 cwd 執行，都找得到。
 import os as _os, sys as _sys
@@ -39,7 +38,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（indices chg_20d 語意）
 import market_months as _mm  # noqa: E402  # P1／P2 月檔逐日累積的列格式與合併規則
-from v2_2_shared_writer import write_month_file  # noqa: E402
+from v2_2_shared_writer import _atomic_write_json as _shared_atomic_write_json, write_month_file  # noqa: E402
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
 os.makedirs(OUT, exist_ok=True)
@@ -47,27 +46,12 @@ os.makedirs(os.path.join(OUT, "history"), exist_ok=True)
 
 
 def _atomic_write_json(path, payload, *, indent=None, separators=None):
-    """以同目錄唯一暫存檔原子替換 JSON，並拒絕任何未清理的 NaN/Infinity。"""
-    directory = os.path.dirname(os.path.abspath(path))
-    os.makedirs(directory, exist_ok=True)
+    """清理 NaN/Infinity 後，交由共用 Shared Writer 以暫存檔原子替換。"""
     sanitizer = globals().get("_sanitize_nan")
     safe_payload = sanitizer(payload) if callable(sanitizer) else payload
     encoded = json.dumps(safe_payload, ensure_ascii=False, allow_nan=False,
                          indent=indent, separators=separators)
-    fd, tmp_path = tempfile.mkstemp(prefix=f".{os.path.basename(path)}.",
-                                    suffix=".tmp", dir=directory)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-            f.write(encoded)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp_path, path)
-    except BaseException:
-        try:
-            os.unlink(tmp_path)
-        except OSError:
-            pass
-        raise
+    _shared_atomic_write_json(path, None, encoded=encoded)
 
 # ===== 結構化 Log 系統（供 GitHub Actions 留存 + 使用者確認抓取成功）=====
 class RunLogger:
@@ -475,13 +459,7 @@ def fetch_company_capital():
     return out
 
 
-def _to_num(v):
-    if v in (None, "", "-", "--"):
-        return None
-    try:
-        return float(str(v).replace(",", ""))
-    except (ValueError, TypeError):
-        return None
+_to_num = _mi_num
 
 
 # ===== TPEX BWIBBU (上櫃 PE/PB/殖利率) =====

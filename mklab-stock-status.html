@@ -28,13 +28,7 @@
 </style>
 </head>
 <body>
-<header class="sticky-header" role="banner">
-  <div id="utilbar" class="utilbar"><a class="brand" id="brand" href="index.html" aria-label="回首頁"></a><span class="spacer"></span><button class="mobile-menu-btn" onclick="MKLAB.Drawer.toggle()" aria-label="開啟選單"><span class="hamburger">☰</span></button></div>
-  <nav id="mainNav" class="nav" aria-label="主導覽"></nav>
-  <div class="freshness" aria-live="polite">資料載入中…</div>
-</header>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><button class="close-x" onclick="MKLAB.Drawer.close()" aria-label="關閉抽屜">×</button><div class="drawer-content" id="drawerContent"></div></aside>
-<div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
+<script src="assets/js/page-shell.js" data-footer-note="資料庫狀態以已發布資料及 QA 產物為準；管理員驗證僅為前端 UI 門檻。"></script>
 <main class="wrap">
 <header class="top">
  <div><div class="status-brand">MKLAB-STOCK / OPERATIONS</div><h1 class="title">資料庫管理中心</h1><div class="sub">Database Control Center · Read-only</div></div>
@@ -298,7 +292,7 @@
   renderGapRows();
  });
   function toCsv(data){if(!data.length)return '';const keys=[...new Set(data.flatMap(x=>Object.keys(x)))];const q=v=>{if(v==null)return '';const s=typeof v==='object'?JSON.stringify(v):String(v);return '"'+s.replace(/"/g,'""')+'"';};return '\ufeff'+[keys.map(q).join(','),...data.map(r=>keys.map(k=>q(r[k])).join(','))].join('\r\n');}
- function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+ const download=(name,content,type)=>MKLAB.downloadText(content,type,name);
  const exports={
   twStocks:()=>download('mklab-tw-stocks.csv',toCsv(state.twStocks),'text/csv;charset=utf-8'),
   twStocksJson:()=>download('mklab-tw-stocks.json',JSON.stringify(state.twStocksDoc,null,2),'application/json'),
@@ -472,6 +466,5 @@
 <script>
 window.addEventListener("DOMContentLoaded",()=>{if(window.MKLAB){MKLAB.Shell?.mount({active:"market"});MKLAB.initDrawer?.();MKLAB.Drawer?.close();}document.querySelector(".drawer-mask")?.classList.remove("open");});
 </script>
-<footer class="footer" role="contentinfo"><div class="footer-inner"><span class="disclaimer-footer">資料庫狀態以已發布資料及 QA 產物為準；管理員驗證僅為前端 UI 門檻。</span><a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a></div></footer>
 </body>
 </html>
