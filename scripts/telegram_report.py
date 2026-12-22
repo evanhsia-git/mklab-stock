@@ -461,15 +461,44 @@ def _core_json_problems(documents: dict) -> list[str]:
     return problems
 
 
-def _expected_tw_trade_date(now: dt.datetime) -> str:
-    """估算最近應有台股收盤日期；零依賴版本不含國定休市日曆。"""
+def _tw_holiday_knowledge(year: int):
+    """該年台股休市日：回 (休市日集合, 已知起日, 已知迄日)；無法取得回 None。
+
+    重用 mklab_watchdog 的休市日曆（TWSE 官方端點，備援 data/reference/trade-calendar.json），
+    不另建日曆。延遲載入：看門狗模組載入失敗時，報告仍須能發送。
+    """
+    try:
+        import mklab_watchdog
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        return mklab_watchdog.holiday_knowledge(year, repo=repo_root)
+    except Exception as exc:  # noqa: BLE001 — 日曆不可用＝未知，由呼叫端標示 UNKNOWN
+        print(f"[warn] tw holiday calendar: {mask_secret(str(exc))[:60]}", file=sys.stderr)
+        return None
+
+
+def _expected_tw_trade_date(now: dt.datetime) -> tuple[str, str | None]:
+    """最近應有台股收盤日，扣除週末與國定休市日。
+
+    回 (expected, confirmed)：expected 把日曆未涵蓋的工作日當成交易日；
+    confirmed 是日曆能證實的最近交易日（15 天內找不到為 None）。兩者相同代表日曆已涵蓋。
+    """
     local = now.astimezone(TAIPEI)
     day = local.date()
     if local.time() < dt.time(13, 30):
         day -= dt.timedelta(days=1)
-    while day.weekday() >= 5:
+    expected, knowledge = None, {}
+    for _ in range(15):  # 長於農曆春節連假
+        if day.weekday() < 5:
+            if day.year not in knowledge:
+                knowledge[day.year] = _tw_holiday_knowledge(day.year)
+            known = knowledge[day.year]
+            covered = known is not None and known[1] <= day <= known[2]
+            if not (covered and day in known[0]):
+                expected = expected or day.isoformat()
+                if covered:
+                    return expected, day.isoformat()
         day -= dt.timedelta(days=1)
-    return day.isoformat()
+    return expected, None
 
 
 def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -> str:
@@ -492,13 +521,17 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     idx_meta = _meta(idxdoc)
 
     # 行情新鮮度獨立於 JSON 結構與 QA PASS；不得只因網站/QA 正常就回報 HEALTHY。
-    tw_expected = _expected_tw_trade_date(now)
+    tw_expected, tw_confirmed = _expected_tw_trade_date(now)
     tw_actual = smeta.get("as_of")
-    tw_stale = isinstance(tw_actual, str) and len(tw_actual) >= 10 and tw_actual[:10] < tw_expected
-    tw_freshness_unknown = not isinstance(tw_actual, str) or len(tw_actual) < 10
+    tw_has_date = isinstance(tw_actual, str) and len(tw_actual) >= 10
+    tw_stale = tw_has_date and tw_confirmed is not None and tw_actual[:10] < tw_confirmed
+    tw_calendar_unknown = tw_has_date and not tw_stale and tw_actual[:10] < tw_expected
+    tw_freshness_unknown = not tw_has_date or tw_calendar_unknown
     if tw_stale:
-        tw_freshness_line = (f"STALE（資料 {tw_actual[:10]} < 應有收盤日 {tw_expected}；"
-                             "估算未納入國定休市日，請核對交易所行事曆）")
+        tw_freshness_line = f"STALE（資料 {tw_actual[:10]} < 應有收盤日 {tw_confirmed}）"
+    elif tw_calendar_unknown:
+        tw_freshness_line = (f"UNKNOWN（資料 {tw_actual[:10]}；無法取得休市日曆，"
+                             f"不能確認 {tw_expected} 是否為交易日）")
     elif tw_freshness_unknown:
         tw_freshness_line = f"UNKNOWN（無有效 as_of；預期至少 {tw_expected}）"
     else:
