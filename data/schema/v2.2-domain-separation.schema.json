@@ -16,7 +16,7 @@
           "key_fields": ["yf", "as_of"],
           "upsert_key": ["yf", "as_of"],
           "data_required_fields": ["yf", "as_of", "close"],
-          "data_optional_fields": ["name", "desc", "prev_close", "chg_pct", "source", "finalized", "chg_20d", "stale", "market"],
+          "data_optional_fields": ["name", "desc", "prev_close", "chg_pct", "source", "finalized", "chg_20d", "stale", "market", "source_symbol"],
           "field_types": {
             "indices": {
               "market": ["string", "null"],
@@ -30,7 +30,8 @@
               "source": "string",
               "finalized": ["boolean", "null"],
               "chg_20d": ["number", "null"],
-              "stale": ["boolean", "null"]
+              "stale": ["boolean", "null"],
+              "source_symbol": "string"
             },
             "etfs": [],
             "unavailable_indices": {
@@ -46,7 +47,7 @@
         },
         "global-market-macro-YYYY-MM.json": {
           "type": "monthly",
-          "description": "宏觀指標月份檔（匯率、利率、商品、VIX、虛擬貨幣）",
+          "description": "宏觀指標月份檔（匯率、利率、債券殖利率）",
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "macro"],
           "data_type": "object",
           "data_key": "macro",
@@ -55,7 +56,7 @@
           "min_records": 0,
           "allow_empty": true,
           "data_required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
-          "data_optional_fields": ["prev_value", "chg_pct", "chg_20d"],
+          "data_optional_fields": ["prev_value", "chg_pct", "chg_20d", "history"],
           "field_types": {
             "macro": {
               "label": "string",
@@ -66,11 +67,41 @@
               "chg_20d": ["number", "null"],
               "as_of": "date",
               "yf": "string",
-              "desc": "string"
+              "desc": "string",
+              "history": "array"
             }
           },
           "status": "active",
-          "note": "us10y 為利率資料，歸類於 macro，不得錯誤歸類為匯率（fx）。macro 使用 dict key 作為 Upsert 識別碼，不強制每個 value 包含 key 欄位。"
+          "note": "us10y 為利率資料，歸類於 macro，不得錯誤歸類為匯率（fx）。history 為當月逐日陣列，頂層欄位等於最新一天。商品、VIX、虛擬貨幣在 global-market-alternatives。macro 使用 dict key 作為 Upsert 識別碼，不強制每個 value 包含 key 欄位。"
+        },
+        "global-market-alternatives-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "另類指標月份檔（黃金、原油、銅、VIX、虛擬貨幣）",
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "alternatives"],
+          "data_type": "object",
+          "data_key": "alternatives",
+          "key_fields": [],
+          "upsert_key": [],
+          "min_records": 0,
+          "allow_empty": true,
+          "data_required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
+          "data_optional_fields": ["prev_value", "chg_pct", "chg_20d", "history"],
+          "field_types": {
+            "alternatives": {
+              "label": "string",
+              "unit": "string",
+              "value": "number",
+              "prev_value": ["number", "null"],
+              "chg_pct": ["number", "null"],
+              "chg_20d": ["number", "null"],
+              "as_of": "date",
+              "yf": "string",
+              "desc": "string",
+              "history": "array"
+            }
+          },
+          "status": "active",
+          "note": "欄位與 global-market-macro 相同；history 為當月逐日陣列，頂層欄位等於最新一天。"
         },
         "global-market-sentiment-YYYY-MM.json": {
           "type": "monthly",
@@ -107,7 +138,7 @@
           "data_key": "items",
           "key_fields": [],
           "upsert_key": [],
-          "status": "pending",
+          "status": "active",
           "note": "與 international-stocks-YYYY-MM.json 互補：info.json 存儲靜態基本資料，月份檔存儲時間序列資料（行情、財務等）。兩者透過 code 欄位關聯。國際股票與國際 ETF 不得混在同一資料陣列。"
         },
         "international-etfs-info.json": {
@@ -136,29 +167,35 @@
           "type": "monthly",
           "description": "國際股票月份檔（時間序列資料）",
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "stocks"],
-          "key_fields": ["stocks[].code", "stocks[].market", "stocks[].as_of"],
+          "data_type": "list",
+          "data_key": "stocks",
+          "key_fields": ["code", "market", "as_of"],
           "upsert_key": ["code", "market", "as_of"],
-          "status": "pending",
+          "status": "active",
           "note": "股票與 ETF 不可混在同一資料陣列。基本資料請參見 international-stocks-info.json。"
         },
         "international-etfs-YYYY-MM.json": {
           "type": "monthly",
           "description": "國際 ETF 月份檔（時間序列資料）",
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "etfs"],
-          "key_fields": ["etfs[].code", "etfs[].market", "etfs[].as_of"],
+          "data_type": "list",
+          "data_key": "etfs",
+          "key_fields": ["code", "market", "as_of"],
           "upsert_key": ["code", "market", "as_of"],
-          "status": "pending",
+          "status": "active",
           "note": "國際 ETF 與 US ETF、TW ETF 完全隔離。基本資料請參見 international-etfs-info.json。"
         },
         "international-indices-YYYY-MM.json": {
           "type": "monthly",
           "description": "國際指數月份檔（時間序列資料）",
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "indices"],
-          "key_fields": ["indices[].code", "indices[].market", "indices[].as_of"],
+          "data_type": "list",
+          "data_key": "indices",
+          "key_fields": ["code", "market", "as_of"],
           "upsert_key": ["code", "market", "as_of"],
           "min_records": 0,
           "allow_empty": true,
-          "status": "pending",
+          "status": "active",
           "note": "國際指數與股票、ETF 不可混在同一資料陣列。允許 deferred 狀態下的空陣列；完整接入前不得標記為 complete。"
         }
       }

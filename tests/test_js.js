@@ -822,6 +822,38 @@ async function t(name, fn) {
     assert.strictEqual(data3.indices[0].code, '^TWII', '國際 ETF 失敗時也應 fallback');
   });
 
+  // ---------- data-client.js：P1／P2 月檔逐日累積 ----------
+
+  await t('indices()／macro()：逐日累積取最新一天，alternatives 併入，缺檔時逐項備援', async () => {
+    const month = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+    const day = d => `${month}-${d}`;
+    const meta = category => ({ data_domain: 'global-market', data_category: category, month });
+    const files = {
+      [`global-market-indices-${month}`]: { meta: meta('indices'), indices: [{ yf: '^TWII', close: 2, as_of: day('02') }, { yf: '^TWII', close: 1, as_of: day('01') }] },
+      [`international-indices-${month}`]: { meta: {}, indices: [{ code: '^HSI', close: 3, as_of: day('01') }, { code: '^HSI', close: 4, as_of: day('02') }] },
+      [`international-etfs-${month}`]: { meta: {}, etfs: [{ code: '2800.HK', close: 5, as_of: day('01') }, { code: '2800.HK', close: 6, as_of: day('02') }] },
+      [`global-market-macro-${month}`]: { meta: meta('macro'), macro: { usd_twd: { value: 33 }, gold: { value: 1 } } },
+      [`global-market-alternatives-${month}`]: { meta: meta('alternatives'), alternatives: { gold: { value: 2 } } },
+      'data/indices.json': { indices: [], etfs: [], macro: { usd_twd: { value: 0 }, gold: { value: 0 }, vix: { value: 9 } } },
+    };
+    const env = without => makeEnv(url => {
+      const hit = Object.keys(files).find(k => url.includes(k) && k !== without);
+      return hit ? ok(files[hit]) : Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+    }).win.MKLAB.data;
+
+    const data = await env().indices();
+    assert.strictEqual(data._source, 'new-monthly');
+    assert.deepStrictEqual(Array.from(data.indices, i => [i.yf, i.close]), [['^HSI', 4], ['^TWII', 2]], '每檔一列、取最新日期，並補上首頁比對用的 yf');
+    assert.deepStrictEqual(Array.from(data.etfs, e => [e.yf, e.close]), [['2800.HK', 6]]);
+
+    const macro = await env().macro();
+    assert.strictEqual(macro.gold.value, 2, '已搬到 alternatives 的指標不可採 macro 的舊值');
+    assert.strictEqual(macro._source, 'new-monthly');
+    const partial = await env(`global-market-alternatives-${month}`).macro();
+    assert.strictEqual(partial.usd_twd.value, 33);
+    assert.strictEqual(partial.vix.value, 9, 'alternatives 缺檔時由 indices.json 補上');
+  });
+
   // ---------- data-client.js：P3 US ETF 讀取 ----------
 
   await t('usEtfs()：基本資料合併最新交易日；當月檔未產生時讀上月；無效時退回舊檔', async () => {
