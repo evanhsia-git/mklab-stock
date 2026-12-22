@@ -96,7 +96,7 @@ mklab-stock/
 │   ├── digest/                     # 每日摘要 digest-YYYY-MM.json
 │   ├── reference/                  # 交易日曆、上市與下市日期
 │   ├── raw/                        # 官方原始檔
-│   └── schema/                     # 資料格式規格
+│   └── schema/                     # 資料格式規格，共 11 份（新架構共用 1 份）
 ├── skills/
 │   ├── data/                       # 抓取、計算與寫入資料
 │   ├── qa-gate/                    # 品質檢查
@@ -115,7 +115,7 @@ mklab-stock/
 
 ### 六大領域新架構
 
-資料正逐步搬到以下檔案，舊檔在新架構完成並驗證後才會退役。格式統一由 `data/schema/v2.2-domain-separation.schema.json` 規範。
+資料正逐步搬到以下檔案，舊檔在新架構完成並驗證後才會退役。六個領域共用一份規格 `data/schema/v2.2-domain-separation.schema.json`，`data/schema/` 其餘規格用於舊檔與參考資料。
 
 ✅ 已有資料　🟡 只有部分或空檔　⬜ 規劃中，檔案尚未產生（2026-12-22）
 
