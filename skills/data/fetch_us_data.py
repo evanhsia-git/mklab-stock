@@ -30,6 +30,8 @@ import os
 import sys
 import time
 import datetime as dt
+from collections import Counter
+from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import data_rules  # 2026-11-13 共用資料品質規則
 
@@ -79,6 +81,8 @@ US_ETF_CANDIDATES = [
 
 
 UNIVERSE_PATH = os.path.join(OUT_DIR, "index-universe.json")
+NY_TZ = ZoneInfo("America/New_York")
+MIN_ETF_KEEP_RATIO = 0.8  # 本輪有效檔數低於上一版的 80% 視為來源異常，保留上一版
 
 
 def _log(msg):
@@ -167,6 +171,21 @@ def _fetch_one_stock(yf, sym):
         return None
 
 
+def _quote_trade_date(info):
+    """行情所屬的美東交易日（取自 regularMarketTime）；來源沒提供時回 None，不以執行日期代替。"""
+    ts = info.get("regularMarketTime")
+    if isinstance(ts, bool) or not isinstance(ts, (int, float)):
+        return None
+    return dt.datetime.fromtimestamp(ts, NY_TZ).date().isoformat()
+
+
+def session_finalized(trade_date, now=None):
+    """trade_date 的美股正常盤是否已收盤（美東 16:00）；盤中價不可當成收盤價。"""
+    now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(NY_TZ)
+    today = now.date().isoformat()
+    return trade_date < today or (trade_date == today and now.hour >= 16)
+
+
 def _fetch_one_etf(yf, sym):
     try:
         t = yf.Ticker(sym)
@@ -177,6 +196,7 @@ def _fetch_one_etf(yf, sym):
         # previousClose 算的，價格與漲跌幅口徑不一致。淨值改存 nav 欄位供參考。
         price = info.get("currentPrice") or info.get("regularMarketPrice")
         prev_close = info.get("previousClose") or info.get("regularMarketPreviousClose")
+        trade_date = _quote_trade_date(info)
         # 2026-11-27 修正（daily-update run 45940073429 事故）：Schwab/SPDR 等 ETF 在
         # 盤後／iNAV 換算時段，yfinance 的 currentPrice／regularMarketPrice 會回傳與
         # navPrice 位元級相同的值 → price 欄實際上是淨值（QA US_ETF_PRICE_IS_NAV 攔截）。
@@ -190,6 +210,7 @@ def _fetch_one_etf(yf, sym):
                     closes = h5.dropna(subset=["Close"])["Close"]
                     if len(closes):
                         price = float(closes.iloc[-1])
+                        trade_date = closes.index[-1].date().isoformat()
                         _log(f"ℹ️ {sym} info 價格等於淨值，改用日 K 收盤 {price}")
             except Exception as e:
                 _log(f"⚠️ {sym} 日 K 收盤備援失敗：{e}")
@@ -211,7 +232,9 @@ def _fetch_one_etf(yf, sym):
             "name": info.get("shortName") or info.get("longName") or sym,
             "price": price,
             "nav": info.get("navPrice"),  # 淨值（僅供參考，不用於 price）
-            "chg": chg,
+            "chg": chg,  # 漲跌幅（%），不是漲跌金額
+            "prev_close": prev_close,
+            "trade_date": trade_date,
             "net_assets": info.get("totalAssets"),  # 基金規模（近似市值，用於排序前 120 大）
             # 2026-11-13：改用 netExpenseRatio（annualReportExpenseRatio 實測 30/30 都回 None）
             "expense_ratio": data_rules.us_expense_ratio_pct(info),
@@ -290,9 +313,19 @@ def run_etfs():
     results.sort(key=lambda r: r["net_assets"], reverse=True)
     top = results[:TOP_N_ETFS]
 
+    out_path = os.path.join(OUT_DIR, "us-etfs.json")
+    previous = _previous_etf_count(out_path)
+    if not top or len(top) < previous * MIN_ETF_KEEP_RATIO:
+        _log(f"❌ 本輪只取得 {len(top)} 檔有效 ETF（上一版 {previous} 檔），保留上一版不覆寫")
+        return False
+    dates = Counter(r["trade_date"] for r in top if r["trade_date"])
+    trade_date = dates.most_common(1)[0][0] if dates else None
+
     doc = {
         "meta": {
             "as_of": stamp,
+            "trade_date": trade_date,  # 行情所屬美東交易日；as_of 只是抓取時間
+            "finalized": session_finalized(trade_date) if trade_date else None,
             "source": "Yahoo Finance (yfinance)",
             "note": "候選池=規模前 130 大美國 ETF 清單（含債券/商品/國際型），抓 net_assets 後本機排序取前 120 大；非官方交易所資料，僅供研究參考，非投資建議。",
             "candidate_pool_size": len(etf_syms),
@@ -300,12 +333,19 @@ def run_etfs():
         },
         "etfs": top,
     }
-    out_path = os.path.join(OUT_DIR, "us-etfs.json")
     carry_return_fields(out_path, top)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=2)
     _log(f"✅ 已寫入 {out_path}（{len(top)} 檔，候選池 {len(results)} 檔取得有效規模）")
     return True
+
+
+def _previous_etf_count(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return len(json.load(f).get("etfs") or [])
+    except (OSError, ValueError):
+        return 0
 
 
 RETURN_FIELDS = ("chg_1m", "chg_ytd", "chg_1y")

@@ -109,9 +109,9 @@ let usStockTable = null;
     }
 
     try {
-      const etfDoc = await MKLAB.data.json('us/us-etfs');
+      const etfDoc = await MKLAB.data.usEtfs();
       const etfs = (etfDoc && Array.isArray(etfDoc.etfs)) ? etfDoc.etfs : [];
-      // 美股 ETF 同樣擴充 pos52；us-etfs 沒有 chg_1m/chg_1y -> null
+      // 美股 ETF 同樣擴充 pos52；月／年漲跌由 ...r 帶入
       const extendedEtfs = etfs.map(r => {
         const chg_1m = null;
         const chg_1y = null;

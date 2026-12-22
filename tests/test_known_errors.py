@@ -2946,7 +2946,8 @@ try:
             _us_etf_dir, f"us-etf-market-{_us_etf_month}.json")
         _us_etf_original = b'{"last_known_good":true}\\n'
         with open(_us_etf_source, "w", encoding="utf-8") as _f:
-            json.dump({"etfs": [{"sym": "SPY", "name": "SPDR S&P 500",
+            json.dump({"meta": {"as_of": "2026-12-18 02:43:05 UTC"},
+                       "etfs": [{"sym": "SPY", "name": "SPDR S&P 500",
                                  "price": 600.0, "chg": 1.0}]}, _f)
         with open(_us_etf_target, "wb") as _f:
             _f.write(_us_etf_original)
@@ -3057,6 +3058,27 @@ try:
               len(_gh_retry_rows) == 1 and not _gh_retry_rows[0]["missing"]
               and any(row["date"] == _gh_date_old for row in _gh_retry_doc["rows"]),
               f"same_day_rows={len(_gh_retry_rows)} missing={_gh_retry_rows[0]['missing'] if _gh_retry_rows else 'N/A'}")
+
+    with tempfile.TemporaryDirectory() as _gh_tmp:
+        _gh.ROOT = _gh_tmp
+        _gh_d = _gh_dt.date
+        _gh_us_path = _gh.month_path(None, "us", _gh_d(2026, 12, 1))
+        _gh_empty = {s: {"name": n, "close": None} for s, n in _gh.US.items()}
+        _gh_kept = {s: {"name": n, "close": 1.0} for s, n in _gh.US.items()}
+        for _gh_day, _gh_close in (("2026-12-03", _gh_empty), ("2026-12-04", _gh_kept), ("2026-12-05", _gh_empty)):
+            _gh.upsert(_gh_us_path, _gh_day, _gh_close, [], "fixture")
+
+        def _gh_range(symbols, _start, _end):
+            return {s: {_gh_d(2026, 12, 2): 7.0, _gh_d(2026, 12, 3): 8.0, _gh_d(2026, 12, 4): 9.0} for s in symbols}
+        _gh_report = _gh.backfill(_gh_d(2026, 12, 1), _gh_d(2026, 12, 5), fetch=_gh_range,
+                                  last_session=_gh_d(2026, 12, 4))
+        _gh.backfill(_gh_d(2026, 12, 5), _gh_d(2026, 12, 5), fetch=lambda s, *_a: {
+            x: {_gh_d(2026, 12, 5): None} for x in s}, last_session=_gh_d(2026, 12, 5))
+        _gh_rows = {r["date"]: r["close"]["^GSPC"]["close"]
+                    for r in json.load(open(_gh_us_path, encoding="utf-8"))["rows"]}
+        check("GLOBAL_HISTORY：回補補齊缺日與空列、保留既有值、移除非交易日空列",
+              _gh_rows == {"2026-12-02": 7.0, "2026-12-03": 8.0, "2026-12-04": 1.0}
+              and _gh_report["us"]["filled"] == ["2026-12-02", "2026-12-03"], str(_gh_rows))
 
     _gh_wf = _rtext(".github/workflows/daily-update.yml")
     _gh_crons = set(re.findall(r'^\s+- cron:\s*"([^"]+)"', _gh_wf, re.M))

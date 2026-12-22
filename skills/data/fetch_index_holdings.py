@@ -3,6 +3,9 @@
 四大指數替代 ETF 的持股自動抓取（GitHub Actions 每日執行）。
 流程：依 data/index-proxy.json 逐一嘗試來源 → 解析 → 驗證（檔數範圍、權重加總 90~101%、代號格式）
 → 通過才寫入 data/index-holdings/{基金}.json；任何一步失敗都保留上一版，並在日誌中說明原因。
+最後把本月已抓取的基金透過 v2.2 Shared Writer 寫入 data/us-etf/us-etf-holdings-YYYY-MM.json（P3）。
+更新頻率：每檔每個台北月份成功抓取一次（每月 2 日起由 update_state 判斷到期，失敗的基金隔次補抓）。
+用法：--month-only 只從既有 data/index-holdings/ 重建本月月份檔，不連網。
 不寫入假資料。手動檔（manual_upload:）存在時才會使用。
 exit code：只要有任一基金「所有來源皆失敗且沒有既有版本」→ 回傳 1（job 變紅），
 避免像 2026-11-02 之前那樣產出 0 檔卻仍顯示 success。
@@ -15,6 +18,8 @@ CFG = os.path.join(ROOT, "data", "index-proxy.json")
 OUT_DIR = os.path.join(ROOT, "data", "index-holdings")
 UA = {"User-Agent": "Mozilla/5.0 (mklab-stock; GitHub Actions) contact: github.com/evanhsia-git/mklab-stock"}
 TZ = dt.timezone(dt.timedelta(hours=8))
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+from v2_2_shared_writer import write_month_file  # noqa: E402
 
 def log(msg): print(f"[holdings] {msg}", flush=True)
 
@@ -82,7 +87,11 @@ def manual_source_stale(src, cfg):
         return f"可選手動檔不存在（{rel}）→ 跳過"
     if days <= 0:
         return None
-    age = (dt.datetime.now() - dt.datetime.fromtimestamp(os.path.getmtime(p))).days
+    # 以檔案內的持股基準日計算：CI 每次重新 checkout，mtime 永遠是當天，只看 mtime 會永不過期
+    with open(p, "rb") as f:
+        asof = source_asof(f.read())
+    since = dt.date.fromisoformat(asof) if asof else dt.date.fromtimestamp(os.path.getmtime(p))
+    age = (dt.datetime.now(TZ).date() - since).days
     if age > days:
         return f"手動檔已 {age} 天未更新（上限 {days} 天）→ 跳過，改用自動來源"
     return None
@@ -162,6 +171,15 @@ def _json_doc(data):
         return None
     return doc if isinstance(doc, dict) else None
 
+def nport_period(text):
+    """SEC N-PORT 來源說明中的申報期末日（YYYY-MM-DD），沒有則 None。
+
+    既有 QQQ 檔標 2026-11-27，內容卻是期末 2026-06-30 的 N-PORT：TickerInside 的基準日欄位是
+    holdings_as_of，舊程式讀不到而誤用頁面日期 as_of → 舊檔以說明中的申報期末日更正。
+    """
+    m = re.search(r"N-PORT for the period ended (\d{4}-\d{2}-\d{2})", str(text or ""))
+    return m.group(1) if m else None
+
 def source_asof(data):
     """來源自帶的持股基準日 → ISO 日期。
 
@@ -184,16 +202,29 @@ def source_asof(data):
         except Exception:
             return None
         return None
+    if data[:2] == b"PK":  # SSGA 的 XLSX：表頭前有「Holdings:｜As of 30-Nov-2026」
+        try:
+            import pandas as pd
+            for r in pd.read_excel(io.BytesIO(data), header=None, nrows=10).fillna("").values.tolist():
+                m = re.search(r"as of\s+(\d{1,2}-[A-Za-z]{3}-\d{4})", " ".join(map(str, r)), re.I)
+                if m:
+                    return dt.datetime.strptime(m.group(1), "%d-%b-%Y").date().isoformat()
+        except Exception:
+            return None
+        return None
     doc = _json_doc(data)
     if not doc:
         return None
+    period = nport_period(doc.get("cite_as"))
+    if period:
+        return period
     s = str((doc.get("holdingDetails") or {}).get("asOfDate") or "").strip()
     if s:
         try:
             return dt.datetime.strptime(s, "%m/%d/%Y").date().isoformat()
         except Exception:
             return None
-    for key in ("effectiveDate", "holdings_asof", "as_of"):
+    for key in ("effectiveDate", "holdings_as_of", "holdings_asof", "as_of"):
         v = str(doc.get(key) or "").strip()
         if v:
             try:
@@ -347,6 +378,65 @@ def validate(fund, holdings):
     if len({h['ticker'] for h in holdings}) != n:
         raise ValueError("代號重複")
 
+def write_us_etf_holdings_month(cfg, now=None):
+    """把本月（台北）已抓取的基金寫入 P3 月份檔。回傳 0＝成功或本月無資料，1＝寫入失敗。
+
+    report_date 是持股基準日；來源沒有提供時以抓取日代替，並在 meta.funds 標明 report_date_basis。
+    成分股名稱留在 data/index-holdings/，不在每月每列重複。
+    沒有在本月抓取成功的基金列入 meta.pending_funds，不把舊月份的持股冒充成本月資料。
+    """
+    now = now or dt.datetime.now(TZ)
+    month = now.strftime("%Y-%m")
+    records, funds, pending = [], {}, []
+    for fund in cfg["funds"]:
+        key = fund["key"]
+        try:
+            with open(os.path.join(OUT_DIR, f"{key}.json"), encoding="utf-8") as f:
+                doc = json.load(f)
+        except (OSError, ValueError):
+            doc = {}
+        fetched = str(doc.get("fetched_at") or "")[:10]
+        if fetched[:7] != month or not doc.get("holdings"):
+            pending.append(key)
+            continue
+        report_date = nport_period(doc.get("attribution")) or doc.get("holdings_asof")
+        basis = "source" if report_date else "fetched_at"
+        report_date = report_date or fetched
+        records += [{
+            "etf_symbol": key,
+            "holding_symbol": h["ticker"],
+            "weight_pct": h["weight_pct"],
+            "report_date": report_date,
+        } for h in doc["holdings"]]
+        funds[key] = {
+            "report_date": report_date, "report_date_basis": basis, "fetched_at": fetched,
+            "count": len(doc["holdings"]), "weight_total_pct": doc.get("weight_total_pct"),
+            "source": doc.get("source"), "attribution": doc.get("attribution"),
+        }
+    if not records:
+        log(f"{month} 尚無本月抓取的持股，不寫入月份檔")
+        return 0
+    result = write_month_file(
+        domain="us-etf", category="holdings", records=records,
+        source="發行人公開持股與備援來源（逐檔見 meta.funds）", month=month,
+        as_of=max(f["report_date"] for f in funds.values()),
+        published_at=now.strftime("%Y-%m-%d %H:%M:%S"),
+        extra_meta={"market": "US", "update_frequency": "monthly", "funds": funds, "pending_funds": pending},
+    )
+    if result["status"] != "complete":
+        log(f"❌ US ETF Holdings 月份檔寫入失敗：{result.get('error')}")
+        return 1
+    log(f"✅ US ETF Holdings 月份檔：{len(funds)} 檔基金、{result['record_count']} 列"
+        + (f"，本月待補 {'、'.join(pending)}" if pending else ""))
+    return 0
+
+def run(argv):
+    """命令列入口：抓取發行人持股後更新 P3 月份檔；即使有基金抓取失敗，成功的部分仍寫入。"""
+    fetched = 0 if "--month-only" in argv else main()
+    with open(CFG, encoding="utf-8") as f:
+        written = write_us_etf_holdings_month(json.load(f))
+    return fetched or written
+
 def main():
     cfg = json.load(open(CFG, encoding="utf-8"))
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -357,7 +447,7 @@ def main():
         out_path = os.path.join(OUT_DIR, f"{key}.json")
         if fund.get("freq") == "monthly" and os.path.exists(out_path):
             last = json.load(open(out_path, encoding="utf-8")).get("fetched_at", "")[:10]
-            if last and (dt.date.today() - dt.date.fromisoformat(last)).days < 25:
+            if last[:7] == dt.datetime.now(TZ).strftime("%Y-%m"):
                 log(f"⏭ {key}：每月更新，{last} 已抓過，略過")
                 ok += 1
                 continue
@@ -408,4 +498,4 @@ def main():
     return 0
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run(sys.argv[1:]))

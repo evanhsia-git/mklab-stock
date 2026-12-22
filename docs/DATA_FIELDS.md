@@ -177,7 +177,6 @@ Screener「DCF 估值」分頁使用，計算邏輯集中在 `assets/js/valuatio
 
 - `scripts/fetch_data.py` - 主抓取腳本 (daily/weekly/indices)
 - `scripts/validate_data.py` - 資料驗證 (必填欄位、數值範圍、新鮮度、來源品質)
-- `data/symbol-map.json` - 統一代碼映射表 (TWSE/TPEX/Yahoo)
 - `data/industry-codes.json` - 33 大產業代碼表
 - `assets/css/component.css` - UI 元件樣式 (Design Token 化)
 

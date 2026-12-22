@@ -210,7 +210,7 @@
    ];
    document.querySelectorAll('#updateList .list-row').forEach(row=>{
     const label=row.querySelector('span')?.textContent||'';
-    const map={'tw-stock-daily':'data/stocks.json','us-stock-daily':'data/us/us-stocks.json','us-etf-daily':'data/us/us-etfs.json','tw-etf-meta':'data/etf-meta.json','tw-etf-holdings':'data/etf-holdings.json','tw-etf-nav':'data/etf-nav-history/2026-12.csv','global-history':'data/global-history-2026/global-history-2026-12.json','global-indices':'data/indices-history/20261209.json','us-etf-holdings':'data/us-etf-holdings.json'};
+    const map={'tw-stock-daily':'data/stocks.json','us-stock-daily':'data/us/us-stocks.json','us-etf-daily':'data/us/us-etfs.json','tw-etf-meta':'data/etf-meta.json','tw-etf-holdings':'data/etf-holdings.json','tw-etf-nav':'data/etf-nav-history/2026-12.csv','global-history':'data/global-history-2026/global-history-2026-12.json','global-indices':'data/indices-history/20261209.json','us-etf-holdings':'data/us-etf/us-etf-holdings-'+new Date(Date.now()+8*3600e3).toISOString().slice(0,7)+'.json'};
     const job=Object.keys(map).find(k=>label.startsWith(k));if(!job)return;
     const path=map[job],n=sizeOf(path),box=document.createElement('small');box.className='file-size';box.textContent=path+' · '+human(n);
     if(job==='tw-stock-daily'&&n!=null){const kb=n/1024,ratio=Math.min(100,kb/1300*100),bar=document.createElement('div');bar.className='capacity-bar';const fill=document.createElement('i');if(ratio<90)fill.className='ok';fill.style.width=ratio+'%';bar.append(fill);box.textContent+=' / 上限 1,300 KB（'+kb.toFixed(1)+' KB，'+(100-ratio).toFixed(1)+'% 剩餘）';box.append(bar);}

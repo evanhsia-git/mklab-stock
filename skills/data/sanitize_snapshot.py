@@ -146,6 +146,8 @@ def apply_corporate_actions(doc, notes, today=None):
             "status": a.get("status"),
             "source": a.get("source"),
         }
+        # 省略 null（parity 視缺欄為 null），控制 stocks.json 大小
+        s["corporate_action"] = {k: v for k, v in s["corporate_action"].items() if v is not None}
         # P0-2（PR #90 Phase 1，2026-12-11）：day_trade_only＝當沖限制預告（TWTBAU1 等來源），
         # 是交易限制、不是全面停牌——絕不標 suspended／清價，即使日期欄位被誤填也防禦到底
         # （6108 案例）。內嵌補 day_trade_only 標示供前端／QA 區分語意。

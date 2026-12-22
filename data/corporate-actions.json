@@ -9,7 +9,8 @@
       "status": "planned→pending→done／cancelled；done 為終態；cancelled 可重新排程回 planned/pending；pending→done 收斂須符合 collapse_resumed 條件（ratio 已量化＋復牌日已過＋快照行情已恢復且 price_asof 晚於復牌日）",
       "cash_refund": "每股退還股款（元／舊股），僅現金減資有；事件前價 = (前收 − cash_refund) ÷ ratio",
       "day_trade_only": "true＝事件來自「暫停先賣後買當日沖銷交易」預告（TWTBAU1/TWTBAU2/tpex_intraday_trading_*），屬交易限制而非全面停牌：不得填 halt_from/resume_date、不得標 suspended、不得清現價（P0-2，6108 案例）",
-      "pre_close": "官方公布的事件前收盤價（元，未還原）；用來判斷某份價格序列是否已還原過，小幅事件必填"
+      "pre_close": "官方公布的事件前收盤價（元，未還原）；用來判斷某份價格序列是否已還原過，小幅事件必填",
+      "source_url": "官方明細網址（只存於本檔，不內嵌到 stocks.json 以控制檔案大小）"
     }
   },
   "actions": [
@@ -53,8 +54,9 @@
       "status": "done",
       "official_ratio": 1.2,
       "pre_close": 186.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2597&T1=20250801&response=json",
-      "source_note": "無償配股每仟股 200 股；除權前收盤 186.00，官方參考價 155.00。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 200 股；除權前收盤 186.00，官方參考價 155.00。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2597&T1=20250801&response=json"
     },
     {
       "sym": "4912",
@@ -67,8 +69,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 81.1,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4912&T1=20250804&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 81.10，官方參考價 77.23。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 81.10，官方參考價 77.23。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4912&T1=20250804&response=json"
     },
     {
       "sym": "6472",
@@ -81,8 +84,9 @@
       "status": "done",
       "official_ratio": 1.1998,
       "pre_close": 827.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6472&T1=20250804&response=json",
-      "source_note": "無償配股每仟股 199.8 股；除權前收盤 827.00，官方參考價 689.28。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 199.8 股；除權前收盤 827.00，官方參考價 689.28。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6472&T1=20250804&response=json"
     },
     {
       "sym": "1464",
@@ -95,8 +99,9 @@
       "status": "done",
       "official_ratio": 1.044,
       "pre_close": 13.55,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1464&T1=20250805&response=json",
-      "source_note": "無償配股每仟股 44 股；除權前收盤 13.55，官方參考價 12.50。同日現金股利 0.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 44 股；除權前收盤 13.55，官方參考價 12.50。同日現金股利 0.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1464&T1=20250805&response=json"
     },
     {
       "sym": "2520",
@@ -109,8 +114,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 50.7,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2520&T1=20250805&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 50.70，官方參考價 43.27。同日現金股利 3.1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 50.70，官方參考價 43.27。同日現金股利 3.1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2520&T1=20250805&response=json"
     },
     {
       "sym": "2546",
@@ -123,8 +129,9 @@
       "status": "done",
       "official_ratio": 1.06,
       "pre_close": 84.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2546&T1=20250805&response=json",
-      "source_note": "無償配股每仟股 60 股；除權前收盤 84.50，官方參考價 76.69。同日現金股利 3.2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 60 股；除權前收盤 84.50，官方參考價 76.69。同日現金股利 3.2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2546&T1=20250805&response=json"
     },
     {
       "sym": "2834",
@@ -137,8 +144,9 @@
       "status": "done",
       "official_ratio": 1.06,
       "pre_close": 16.25,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2834&T1=20250805&response=json",
-      "source_note": "無償配股每仟股 60 股；除權前收盤 16.25，官方參考價 15.14。同日現金股利 0.2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 60 股；除權前收盤 16.25，官方參考價 15.14。同日現金股利 0.2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2834&T1=20250805&response=json"
     },
     {
       "sym": "6177",
@@ -151,8 +159,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 46.8,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6177&T1=20250805&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 46.80，官方參考價 41.23。同日現金股利 3.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 46.80，官方參考價 41.23。同日現金股利 3.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6177&T1=20250805&response=json"
     },
     {
       "sym": "2892",
@@ -165,8 +174,9 @@
       "status": "done",
       "official_ratio": 1.025,
       "pre_close": 30.75,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2892&T1=20250807&response=json",
-      "source_note": "無償配股每仟股 25 股；除權前收盤 30.75，官方參考價 29.07。同日現金股利 0.95 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 25 股；除權前收盤 30.75，官方參考價 29.07。同日現金股利 0.95 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2892&T1=20250807&response=json"
     },
     {
       "sym": "3056",
@@ -179,8 +189,9 @@
       "status": "done",
       "official_ratio": 1.35,
       "pre_close": 33.25,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3056&T1=20250807&response=json",
-      "source_note": "無償配股每仟股 350 股；除權前收盤 33.25，官方參考價 23.14。同日現金股利 2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 350 股；除權前收盤 33.25，官方參考價 23.14。同日現金股利 2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3056&T1=20250807&response=json"
     },
     {
       "sym": "2885",
@@ -193,8 +204,9 @@
       "status": "done",
       "official_ratio": 1.03,
       "pre_close": 33.2,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2885&T1=20250812&response=json",
-      "source_note": "無償配股每仟股 30 股；除權前收盤 33.20，官方參考價 32.23。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 30 股；除權前收盤 33.20，官方參考價 32.23。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2885&T1=20250812&response=json"
     },
     {
       "sym": "2812",
@@ -207,8 +219,9 @@
       "status": "done",
       "official_ratio": 1.073,
       "pre_close": 23.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2812&T1=20250813&response=json",
-      "source_note": "無償配股每仟股 73 股；除權前收盤 23.40，官方參考價 21.44。同日現金股利 0.39 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 73 股；除權前收盤 23.40，官方參考價 21.44。同日現金股利 0.39 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2812&T1=20250813&response=json"
     },
     {
       "sym": "2880",
@@ -221,8 +234,9 @@
       "status": "done",
       "official_ratio": 1.01,
       "pre_close": 29.35,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2880&T1=20250813&response=json",
-      "source_note": "無償配股每仟股 10 股；除權前收盤 29.35，官方參考價 27.82。同日現金股利 1.25 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 10 股；除權前收盤 29.35，官方參考價 27.82。同日現金股利 1.25 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2880&T1=20250813&response=json"
     },
     {
       "sym": "5880",
@@ -235,8 +249,9 @@
       "status": "done",
       "official_ratio": 1.03,
       "pre_close": 25.95,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5880&T1=20250813&response=json",
-      "source_note": "無償配股每仟股 30 股；除權前收盤 25.95，官方參考價 24.51。同日現金股利 0.7 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 30 股；除權前收盤 25.95，官方參考價 24.51。同日現金股利 0.7 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5880&T1=20250813&response=json"
     },
     {
       "sym": "4148",
@@ -249,8 +264,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 45.9,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4148&T1=20250814&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 45.90，官方參考價 43.23。同日現金股利 0.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 45.90，官方參考價 43.23。同日現金股利 0.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4148&T1=20250814&response=json"
     },
     {
       "sym": "1615",
@@ -263,8 +279,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 54.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1615&T1=20250815&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 54.30，官方參考價 49.80。同日現金股利 2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 54.30，官方參考價 49.80。同日現金股利 2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1615&T1=20250815&response=json"
     },
     {
       "sym": "5222",
@@ -277,8 +294,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 138.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5222&T1=20250815&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 138.50，官方參考價 125.90。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 138.50，官方參考價 125.90。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5222&T1=20250815&response=json"
     },
     {
       "sym": "9933",
@@ -291,8 +309,9 @@
       "status": "done",
       "official_ratio": 1.1002,
       "pre_close": 32.25,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9933&T1=20250815&response=json",
-      "source_note": "無償配股每仟股 100.2 股；除權前收盤 32.25，官方參考價 28.40。同日現金股利 1.00188 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100.2 股；除權前收盤 32.25，官方參考價 28.40。同日現金股利 1.00188 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9933&T1=20250815&response=json"
     },
     {
       "sym": "6796",
@@ -305,8 +324,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 80.6,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6796&T1=20250819&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 80.60，官方參考價 72.81。同日現金股利 0.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 80.60，官方參考價 72.81。同日現金股利 0.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6796&T1=20250819&response=json"
     },
     {
       "sym": "1231",
@@ -319,8 +339,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 149.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1231&T1=20250821&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 149.50，官方參考價 134.45。同日現金股利 1.6 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 149.50，官方參考價 134.45。同日現金股利 1.6 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1231&T1=20250821&response=json"
     },
     {
       "sym": "2890",
@@ -333,8 +354,9 @@
       "status": "done",
       "official_ratio": 1.034,
       "pre_close": 25.85,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2890&T1=20250821&response=json",
-      "source_note": "無償配股每仟股 34 股；除權前收盤 25.85，官方參考價 24.11。同日現金股利 0.91 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 34 股；除權前收盤 25.85，官方參考價 24.11。同日現金股利 0.91 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2890&T1=20250821&response=json"
     },
     {
       "sym": "8454",
@@ -347,8 +369,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 272.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=8454&T1=20250821&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 272.00，官方參考價 259.04。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 272.00，官方參考價 259.04。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=8454&T1=20250821&response=json"
     },
     {
       "sym": "2250",
@@ -361,8 +384,9 @@
       "status": "done",
       "official_ratio": 1.0478,
       "pre_close": 105.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2250&T1=20250825&response=json",
-      "source_note": "無償配股每仟股 47.8 股；除權前收盤 105.50，官方參考價 97.49。同日現金股利 3.34637 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 47.8 股；除權前收盤 105.50，官方參考價 97.49。同日現金股利 3.34637 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2250&T1=20250825&response=json"
     },
     {
       "sym": "2327",
@@ -390,8 +414,9 @@
       "status": "done",
       "official_ratio": 1.15,
       "pre_close": 193.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6955&T1=20250825&response=json",
-      "source_note": "無償配股每仟股 150 股；除權前收盤 193.50，官方參考價 168.26。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 150 股；除權前收盤 193.50，官方參考價 168.26。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6955&T1=20250825&response=json"
     },
     {
       "sym": "1453",
@@ -404,8 +429,9 @@
       "status": "done",
       "official_ratio": 1.03,
       "pre_close": 13.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1453&T1=20250828&response=json",
-      "source_note": "無償配股每仟股 30 股；除權前收盤 13.00，官方參考價 12.62。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 30 股；除權前收盤 13.00，官方參考價 12.62。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1453&T1=20250828&response=json"
     },
     {
       "sym": "2038",
@@ -418,8 +444,9 @@
       "status": "done",
       "official_ratio": 1.02,
       "pre_close": 15.55,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2038&T1=20250828&response=json",
-      "source_note": "無償配股每仟股 20 股；除權前收盤 15.55，官方參考價 15.24。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 20 股；除權前收盤 15.55，官方參考價 15.24。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2038&T1=20250828&response=json"
     },
     {
       "sym": "2364",
@@ -432,8 +459,9 @@
       "status": "done",
       "official_ratio": 1.3,
       "pre_close": 99.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2364&T1=20250828&response=json",
-      "source_note": "無償配股每仟股 300 股；除權前收盤 99.30，官方參考價 76.38。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 300 股；除權前收盤 99.30，官方參考價 76.38。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2364&T1=20250828&response=json"
     },
     {
       "sym": "2539",
@@ -446,8 +474,9 @@
       "status": "done",
       "official_ratio": 1.2,
       "pre_close": 60.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2539&T1=20250828&response=json",
-      "source_note": "無償配股每仟股 200 股；除權前收盤 60.50，官方參考價 50.00。同日現金股利 0.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 200 股；除權前收盤 60.50，官方參考價 50.00。同日現金股利 0.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2539&T1=20250828&response=json"
     },
     {
       "sym": "3706",
@@ -460,8 +489,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 100.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3706&T1=20250828&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 100.50，官方參考價 90.45。同日現金股利 1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 100.50，官方參考價 90.45。同日現金股利 1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3706&T1=20250828&response=json"
     },
     {
       "sym": "5525",
@@ -474,8 +504,9 @@
       "status": "done",
       "official_ratio": 1.07,
       "pre_close": 31.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5525&T1=20250828&response=json",
-      "source_note": "無償配股每仟股 70 股；除權前收盤 31.30，官方參考價 29.25。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 70 股；除權前收盤 31.30，官方參考價 29.25。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5525&T1=20250828&response=json"
     },
     {
       "sym": "2883",
@@ -488,8 +519,9 @@
       "status": "done",
       "official_ratio": 1.01,
       "pre_close": 15.55,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2883&T1=20250829&response=json",
-      "source_note": "無償配股每仟股 10 股；除權前收盤 15.55，官方參考價 15.39。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 10 股；除權前收盤 15.55，官方參考價 15.39。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2883&T1=20250829&response=json"
     },
     {
       "sym": "4306",
@@ -502,8 +534,9 @@
       "status": "done",
       "official_ratio": 1.02,
       "pre_close": 15.8,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4306&T1=20250901&response=json",
-      "source_note": "無償配股每仟股 20 股；除權前收盤 15.80，官方參考價 14.50。同日現金股利 1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 20 股；除權前收盤 15.80，官方參考價 14.50。同日現金股利 1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4306&T1=20250901&response=json"
     },
     {
       "sym": "1734",
@@ -516,8 +549,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 32.55,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1734&T1=20250902&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 32.55，官方參考價 31.00。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 32.55，官方參考價 31.00。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1734&T1=20250902&response=json"
     },
     {
       "sym": "2543",
@@ -530,8 +564,9 @@
       "status": "done",
       "official_ratio": 1.17,
       "pre_close": 85.2,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2543&T1=20250902&response=json",
-      "source_note": "無償配股每仟股 170 股；除權前收盤 85.20，官方參考價 72.56。同日現金股利 0.3 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 170 股；除權前收盤 85.20，官方參考價 72.56。同日現金股利 0.3 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2543&T1=20250902&response=json"
     },
     {
       "sym": "2845",
@@ -544,8 +579,9 @@
       "status": "done",
       "official_ratio": 1.025,
       "pre_close": 13.6,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2845&T1=20250902&response=json",
-      "source_note": "無償配股每仟股 25 股；除權前收盤 13.60，官方參考價 12.60。同日現金股利 0.5 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 90.3775 股、每股 11.06 元），參考價含此因素；本站只還原無償配股。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 25 股；除權前收盤 13.60，官方參考價 12.60。同日現金股利 0.5 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 90.3775 股、每股 11.06 元），參考價含此因素；本站只還原無償配股。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2845&T1=20250902&response=json"
     },
     {
       "sym": "9941",
@@ -558,8 +594,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 104.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9941&T1=20250902&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 104.00，官方參考價 94.87。同日現金股利 4.38 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 104.00，官方參考價 94.87。同日現金股利 4.38 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9941&T1=20250902&response=json"
     },
     {
       "sym": "2493",
@@ -572,8 +609,9 @@
       "status": "done",
       "official_ratio": 1.108,
       "pre_close": 159.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2493&T1=20250904&response=json",
-      "source_note": "無償配股每仟股 108 股；除權前收盤 159.50，官方參考價 140.34。同日現金股利 4 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 108 股；除權前收盤 159.50，官方參考價 140.34。同日現金股利 4 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2493&T1=20250904&response=json"
     },
     {
       "sym": "4737",
@@ -586,8 +624,9 @@
       "status": "done",
       "official_ratio": 1.0999,
       "pre_close": 78.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4737&T1=20250908&response=json",
-      "source_note": "無償配股每仟股 99.9 股；除權前收盤 78.30，官方參考價 71.19。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 99.9 股；除權前收盤 78.30，官方參考價 71.19。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4737&T1=20250908&response=json"
     },
     {
       "sym": "1514",
@@ -600,8 +639,9 @@
       "status": "done",
       "official_ratio": 1.02,
       "pre_close": 107.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1514&T1=20250909&response=json",
-      "source_note": "無償配股每仟股 20 股；除權前收盤 107.00，官方參考價 103.23。同日現金股利 1.69949 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 20 股；除權前收盤 107.00，官方參考價 103.23。同日現金股利 1.69949 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1514&T1=20250909&response=json"
     },
     {
       "sym": "2442",
@@ -614,8 +654,9 @@
       "status": "done",
       "official_ratio": 1.0158,
       "pre_close": 26.8,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2442&T1=20250909&response=json",
-      "source_note": "無償配股每仟股 15.8 股；除權前收盤 26.80，官方參考價 26.30。同日現金股利 0.079124 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 15.8 股；除權前收盤 26.80，官方參考價 26.30。同日現金股利 0.079124 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2442&T1=20250909&response=json"
     },
     {
       "sym": "4104",
@@ -628,8 +669,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 88.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4104&T1=20250909&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 88.40，官方參考價 84.19。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 88.40，官方參考價 84.19。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4104&T1=20250909&response=json"
     },
     {
       "sym": "5906",
@@ -642,8 +684,9 @@
       "status": "done",
       "official_ratio": 1.02,
       "pre_close": 50.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5906&T1=20250911&response=json",
-      "source_note": "無償配股每仟股 20 股；除權前收盤 50.50，官方參考價 48.72。同日現金股利 0.8 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 20 股；除權前收盤 50.50，官方參考價 48.72。同日現金股利 0.8 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5906&T1=20250911&response=json"
     },
     {
       "sym": "6446",
@@ -656,8 +699,9 @@
       "status": "done",
       "official_ratio": 1.1097,
       "pre_close": 538.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6446&T1=20250911&response=json",
-      "source_note": "無償配股每仟股 109.7 股；除權前收盤 538.00，官方參考價 484.80。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 109.7 股；除權前收盤 538.00，官方參考價 484.80。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6446&T1=20250911&response=json"
     },
     {
       "sym": "2101",
@@ -670,8 +714,9 @@
       "status": "done",
       "official_ratio": 0.880086564,
       "pre_close": 40.0,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2101&FILE_DATE=20250902&response=json",
-      "source_note": "退還股款：每仟股換發 880.087 股、每股退還 1.19913 元；停止前收盤 40.00，官方參考價 44.08。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 880.087 股、每股退還 1.19913 元；停止前收盤 40.00，官方參考價 44.08。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2101&FILE_DATE=20250902&response=json"
     },
     {
       "sym": "3321",
@@ -699,8 +744,9 @@
       "status": "done",
       "official_ratio": 1.01,
       "pre_close": 40.1,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=8104&T1=20250916&response=json",
-      "source_note": "無償配股每仟股 10 股；除權前收盤 40.10，官方參考價 38.69。同日現金股利 0.1 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 103.418 股、每股 32 元），參考價含此因素；本站只還原無償配股。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 10 股；除權前收盤 40.10，官方參考價 38.69。同日現金股利 0.1 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 103.418 股、每股 32 元），參考價含此因素；本站只還原無償配股。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=8104&T1=20250916&response=json"
     },
     {
       "sym": "2374",
@@ -713,8 +759,9 @@
       "status": "done",
       "official_ratio": 1.1198,
       "pre_close": 107.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2374&T1=20250917&response=json",
-      "source_note": "無償配股每仟股 119.8 股；除權前收盤 107.00，官方參考價 95.01。同日現金股利 0.598981 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 119.8 股；除權前收盤 107.00，官方參考價 95.01。同日現金股利 0.598981 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2374&T1=20250917&response=json"
     },
     {
       "sym": "1225",
@@ -727,8 +774,9 @@
       "status": "done",
       "official_ratio": 1.055,
       "pre_close": 31.65,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1225&T1=20250924&response=json",
-      "source_note": "無償配股每仟股 55 股；除權前收盤 31.65，官方參考價 29.86。同日現金股利 0.14 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 55 股；除權前收盤 31.65，官方參考價 29.86。同日現金股利 0.14 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1225&T1=20250924&response=json"
     },
     {
       "sym": "2542",
@@ -741,8 +789,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 44.75,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2542&T1=20250925&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 44.75，官方參考價 40.71。同日現金股利 2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 44.75，官方參考價 40.71。同日現金股利 2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2542&T1=20250925&response=json"
     },
     {
       "sym": "2881",
@@ -755,8 +804,9 @@
       "status": "done",
       "official_ratio": 1.025,
       "pre_close": 89.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2881&T1=20250925&response=json",
-      "source_note": "無償配股每仟股 25 股；除權前收盤 89.00，官方參考價 86.82。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 25 股；除權前收盤 89.00，官方參考價 86.82。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2881&T1=20250925&response=json"
     },
     {
       "sym": "2540",
@@ -768,9 +818,10 @@
       "resume_date": "2025-09-30",
       "status": "done",
       "official_ratio": 1.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2540&T1=20250930&response=json",
+      "source": "TWSE TWT49UDetail",
       "source_note": "無償配股每仟股 400 股（1 股變 1.4 股）；除權息日 2025-09-30，無停止交易。同日另配現金股利 1 元，依本站口徑（不含現金股利）不計入還原。",
-      "evidence": "官方除權息前收盤 79.50、參考價 56.07 =(79.50 − 1) ÷ 1.4；本站 K 線 79.5→56.8。"
+      "evidence": "官方除權息前收盤 79.50、參考價 56.07 =(79.50 − 1) ÷ 1.4；本站 K 線 79.5→56.8。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2540&T1=20250930&response=json"
     },
     {
       "sym": "6120",
@@ -783,8 +834,9 @@
       "status": "done",
       "official_ratio": 0.9,
       "pre_close": 10.9,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=6120&FILE_DATE=20250917&response=json",
-      "source_note": "退還股款：每仟股換發 900 股、每股退還 1 元；停止前收盤 10.90，官方參考價 11.00。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 900 股、每股退還 1 元；停止前收盤 10.90，官方參考價 11.00。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=6120&FILE_DATE=20250917&response=json"
     },
     {
       "sym": "2352",
@@ -797,8 +849,9 @@
       "status": "done",
       "official_ratio": 0.82,
       "pre_close": 30.15,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2352&FILE_DATE=20250924&response=json",
-      "source_note": "退還股款：每仟股換發 820 股、每股退還 1.8 元；停止前收盤 30.15，官方參考價 34.57。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 820 股、每股退還 1.8 元；停止前收盤 30.15，官方參考價 34.57。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2352&FILE_DATE=20250924&response=json"
     },
     {
       "sym": "2489",
@@ -811,8 +864,9 @@
       "status": "done",
       "official_ratio": 0.89705882353,
       "pre_close": 13.35,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2489&FILE_DATE=20250924&response=json",
-      "source_note": "退還股款：每仟股換發 897.059 股、每股退還 1.02941 元；停止前收盤 13.35，官方參考價 13.73。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 897.059 股、每股退還 1.02941 元；停止前收盤 13.35，官方參考價 13.73。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2489&FILE_DATE=20250924&response=json"
     },
     {
       "sym": "2607",
@@ -855,8 +909,9 @@
       "status": "done",
       "official_ratio": 0.8,
       "pre_close": 44.8,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=9924&FILE_DATE=20250924&response=json",
-      "source_note": "退還股款：每仟股換發 800 股、每股退還 2 元；停止前收盤 44.80，官方參考價 53.50。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 800 股、每股退還 2 元；停止前收盤 44.80，官方參考價 53.50。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=9924&FILE_DATE=20250924&response=json"
     },
     {
       "sym": "1235",
@@ -869,8 +924,9 @@
       "status": "done",
       "official_ratio": 1.2,
       "pre_close": 67.6,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1235&T1=20251008&response=json",
-      "source_note": "無償配股每仟股 200 股；除權前收盤 67.60，官方參考價 55.91。同日現金股利 0.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 200 股；除權前收盤 67.60，官方參考價 55.91。同日現金股利 0.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1235&T1=20251008&response=json"
     },
     {
       "sym": "1449",
@@ -883,8 +939,9 @@
       "status": "done",
       "official_ratio": 1.0327,
       "pre_close": 12.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1449&T1=20251013&response=json",
-      "source_note": "無償配股每仟股 32.7 股；除權前收盤 12.50，官方參考價 12.10。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 32.7 股；除權前收盤 12.50，官方參考價 12.10。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1449&T1=20251013&response=json"
     },
     {
       "sym": "2314",
@@ -942,8 +999,9 @@
       "status": "done",
       "official_ratio": 1.2,
       "pre_close": 73.9,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5283&T1=20251031&response=json",
-      "source_note": "無償配股每仟股 200 股；除權前收盤 73.90，官方參考價 61.16。同日現金股利 0.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 200 股；除權前收盤 73.90，官方參考價 61.16。同日現金股利 0.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5283&T1=20251031&response=json"
     },
     {
       "sym": "2832",
@@ -971,8 +1029,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 543.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3563&T1=20251104&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 543.00，官方參考價 492.72。同日現金股利 1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 543.00，官方參考價 492.72。同日現金股利 1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3563&T1=20251104&response=json"
     },
     {
       "sym": "2515",
@@ -985,8 +1044,9 @@
       "status": "done",
       "official_ratio": 1.0503,
       "pre_close": 17.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2515&T1=20251110&response=json",
-      "source_note": "無償配股每仟股 50.3 股；除權前收盤 17.00，官方參考價 16.18。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50.3 股；除權前收盤 17.00，官方參考價 16.18。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2515&T1=20251110&response=json"
     },
     {
       "sym": "6464",
@@ -999,8 +1059,9 @@
       "status": "done",
       "official_ratio": 1.0301,
       "pre_close": 75.1,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6464&T1=20251117&response=json",
-      "source_note": "無償配股每仟股 30.1 股；除權前收盤 75.10，官方參考價 72.90。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 30.1 股；除權前收盤 75.10，官方參考價 72.90。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6464&T1=20251117&response=json"
     },
     {
       "sym": "8422",
@@ -1028,8 +1089,9 @@
       "status": "done",
       "official_ratio": 0.9,
       "pre_close": 34.45,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1808&FILE_DATE=20251112&response=json",
-      "source_note": "退還股款：每仟股換發 900 股、每股退還 1 元；停止前收盤 34.45，官方參考價 37.16。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 900 股、每股退還 1 元；停止前收盤 34.45，官方參考價 37.16。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1808&FILE_DATE=20251112&response=json"
     },
     {
       "sym": "9927",
@@ -1072,8 +1134,9 @@
       "status": "done",
       "official_ratio": 0.85,
       "pre_close": 74.7,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=8103&FILE_DATE=20251126&response=json",
-      "source_note": "退還股款：每仟股換發 850 股、每股退還 1.5 元；停止前收盤 74.70，官方參考價 86.11。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 850 股、每股退還 1.5 元；停止前收盤 74.70，官方參考價 86.11。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=8103&FILE_DATE=20251126&response=json"
     },
     {
       "sym": "00715L",
@@ -1101,8 +1164,9 @@
       "status": "done",
       "official_ratio": 1.031,
       "pre_close": 116.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2236&T1=20251210&response=json",
-      "source_note": "無償配股每仟股 31 股；除權前收盤 116.00，官方參考價 112.21。同日現金股利 0.309967 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 31 股；除權前收盤 116.00，官方參考價 112.21。同日現金股利 0.309967 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2236&T1=20251210&response=json"
     },
     {
       "sym": "3593",
@@ -1130,8 +1194,9 @@
       "status": "done",
       "official_ratio": 0.9,
       "pre_close": 17.45,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1414&FILE_DATE=20251230&response=json",
-      "source_note": "退還股款：每仟股換發 900 股、每股退還 1 元；停止前收盤 17.45，官方參考價 18.27。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 900 股、每股退還 1 元；停止前收盤 17.45，官方參考價 18.27。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1414&FILE_DATE=20251230&response=json"
     },
     {
       "sym": "7780",
@@ -1204,8 +1269,9 @@
       "status": "done",
       "official_ratio": 1.03,
       "pre_close": 64.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6592&T1=20260630&response=json",
-      "source_note": "無償配股每仟股 30 股；除權前收盤 64.00，官方參考價 59.22。同日現金股利 3 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 30 股；除權前收盤 64.00，官方參考價 59.22。同日現金股利 3 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6592&T1=20260630&response=json"
     },
     {
       "sym": "00685L",
@@ -1233,8 +1299,9 @@
       "status": "done",
       "official_ratio": 1.02,
       "pre_close": 42.7,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1229&T1=20260708&response=json",
-      "source_note": "無償配股每仟股 20 股；除權前收盤 42.70，官方參考價 40.09。同日現金股利 1.80117 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 20 股；除權前收盤 42.70，官方參考價 40.09。同日現金股利 1.80117 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1229&T1=20260708&response=json"
     },
     {
       "sym": "5292",
@@ -1247,8 +1314,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 223.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5292&T1=20260709&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 223.50，官方參考價 198.18。同日現金股利 5.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 223.50，官方參考價 198.18。同日現金股利 5.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5292&T1=20260709&response=json"
     },
     {
       "sym": "6446",
@@ -1261,8 +1329,9 @@
       "status": "done",
       "official_ratio": 1.1093,
       "pre_close": 1530.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6446&T1=20260709&response=json",
-      "source_note": "無償配股每仟股 109.3 股；除權前收盤 1,530.00，官方參考價 1,377.93。同日現金股利 1.49015 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 109.3 股；除權前收盤 1,530.00，官方參考價 1,377.93。同日現金股利 1.49015 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6446&T1=20260709&response=json"
     },
     {
       "sym": "5519",
@@ -1275,8 +1344,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 34.45,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5519&T1=20260710&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 34.45，官方參考價 29.66。同日現金股利 3.3 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 34.45，官方參考價 29.66。同日現金股利 3.3 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5519&T1=20260710&response=json"
     },
     {
       "sym": "6951",
@@ -1289,8 +1359,9 @@
       "status": "done",
       "official_ratio": 1.1304,
       "pre_close": 78.7,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6951&T1=20260713&response=json",
-      "source_note": "無償配股每仟股 130.4 股；除權前收盤 78.70，官方參考價 69.61。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 130.4 股；除權前收盤 78.70，官方參考價 69.61。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6951&T1=20260713&response=json"
     },
     {
       "sym": "7610",
@@ -1303,8 +1374,9 @@
       "status": "done",
       "official_ratio": 1.2001,
       "pre_close": 2650.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=7610&T1=20260713&response=json",
-      "source_note": "無償配股每仟股 200.1 股；除權前收盤 2,650.00，官方參考價 2,181.01。同日現金股利 0.5 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 30.8734 股、每股 1400 元），參考價含此因素；本站只還原無償配股。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 200.1 股；除權前收盤 2,650.00，官方參考價 2,181.01。同日現金股利 0.5 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 30.8734 股、每股 1400 元），參考價含此因素；本站只還原無償配股。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=7610&T1=20260713&response=json"
     },
     {
       "sym": "2838",
@@ -1317,8 +1389,9 @@
       "status": "done",
       "official_ratio": 1.06,
       "pre_close": 22.95,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2838&T1=20260715&response=json",
-      "source_note": "無償配股每仟股 60 股；除權前收盤 22.95，官方參考價 21.21。同日現金股利 0.46 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 60 股；除權前收盤 22.95，官方參考價 21.21。同日現金股利 0.46 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2838&T1=20260715&response=json"
     },
     {
       "sym": "2515",
@@ -1331,8 +1404,9 @@
       "status": "done",
       "official_ratio": 1.0501,
       "pre_close": 13.9,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2515&T1=20260716&response=json",
-      "source_note": "無償配股每仟股 50.1 股；除權前收盤 13.90，官方參考價 13.23。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50.1 股；除權前收盤 13.90，官方參考價 13.23。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2515&T1=20260716&response=json"
     },
     {
       "sym": "6464",
@@ -1345,8 +1419,9 @@
       "status": "done",
       "official_ratio": 1.04,
       "pre_close": 78.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6464&T1=20260717&response=json",
-      "source_note": "無償配股每仟股 40 股；除權前收盤 78.40，官方參考價 74.10。同日現金股利 1.33 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 40 股；除權前收盤 78.40，官方參考價 74.10。同日現金股利 1.33 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6464&T1=20260717&response=json"
     },
     {
       "sym": "1529",
@@ -1359,8 +1434,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 20.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1529&T1=20260721&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 20.40，官方參考價 18.17。同日現金股利 0.5 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 193.43 股、每股 15 元），參考價含此因素；本站只還原無償配股。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 20.40，官方參考價 18.17。同日現金股利 0.5 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 193.43 股、每股 15 元），參考價含此因素；本站只還原無償配股。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1529&T1=20260721&response=json"
     },
     {
       "sym": "1615",
@@ -1373,8 +1449,9 @@
       "status": "done",
       "official_ratio": 1.01,
       "pre_close": 46.55,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1615&T1=20260721&response=json",
-      "source_note": "無償配股每仟股 10 股；除權前收盤 46.55，官方參考價 43.61。同日現金股利 2.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 10 股；除權前收盤 46.55，官方參考價 43.61。同日現金股利 2.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1615&T1=20260721&response=json"
     },
     {
       "sym": "2887",
@@ -1387,8 +1464,9 @@
       "status": "done",
       "official_ratio": 1.01,
       "pre_close": 35.15,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2887&T1=20260721&response=json",
-      "source_note": "無償配股每仟股 10 股；除權前收盤 35.15，官方參考價 33.81。同日現金股利 1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 10 股；除權前收盤 35.15，官方參考價 33.81。同日現金股利 1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2887&T1=20260721&response=json"
     },
     {
       "sym": "2548",
@@ -1401,8 +1479,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 102.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2548&T1=20260722&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 102.00，官方參考價 97.14。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 102.00，官方參考價 97.14。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2548&T1=20260722&response=json"
     },
     {
       "sym": "1720",
@@ -1415,8 +1494,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 63.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1720&T1=20260723&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 63.50，官方參考價 55.90。同日現金股利 2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 63.50，官方參考價 55.90。同日現金股利 2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1720&T1=20260723&response=json"
     },
     {
       "sym": "2890",
@@ -1429,8 +1509,9 @@
       "status": "done",
       "official_ratio": 1.02,
       "pre_close": 40.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2890&T1=20260723&response=json",
-      "source_note": "無償配股每仟股 20 股；除權前收盤 40.40，官方參考價 38.52。同日現金股利 1.1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 20 股；除權前收盤 40.40，官方參考價 38.52。同日現金股利 1.1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2890&T1=20260723&response=json"
     },
     {
       "sym": "6944",
@@ -1443,8 +1524,9 @@
       "status": "done",
       "official_ratio": 1.3,
       "pre_close": 1030.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6944&T1=20260723&response=json",
-      "source_note": "無償配股每仟股 300 股；除權前收盤 1,030.00，官方參考價 779.23。同日現金股利 17 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 300 股；除權前收盤 1,030.00，官方參考價 779.23。同日現金股利 17 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6944&T1=20260723&response=json"
     },
     {
       "sym": "7722",
@@ -1457,8 +1539,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 312.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=7722&T1=20260723&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 312.50，官方參考價 297.61。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 312.50，官方參考價 297.61。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=7722&T1=20260723&response=json"
     },
     {
       "sym": "7740",
@@ -1471,8 +1554,9 @@
       "status": "done",
       "official_ratio": 1.1278,
       "pre_close": 157.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=7740&T1=20260724&response=json",
-      "source_note": "無償配股每仟股 127.8 股；除權前收盤 157.00，官方參考價 137.38。同日現金股利 2.05 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 127.8 股；除權前收盤 157.00，官方參考價 137.38。同日現金股利 2.05 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=7740&T1=20260724&response=json"
     },
     {
       "sym": "1530",
@@ -1485,8 +1569,9 @@
       "status": "done",
       "official_ratio": 1.09,
       "pre_close": 31.1,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1530&T1=20260727&response=json",
-      "source_note": "無償配股每仟股 90 股；除權前收盤 31.10，官方參考價 28.44。同日現金股利 0.1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 90 股；除權前收盤 31.10，官方參考價 28.44。同日現金股利 0.1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1530&T1=20260727&response=json"
     },
     {
       "sym": "2449",
@@ -1499,8 +1584,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 276.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2449&T1=20260728&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 276.00，官方參考價 261.90。同日現金股利 1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 276.00，官方參考價 261.90。同日現金股利 1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2449&T1=20260728&response=json"
     },
     {
       "sym": "2528",
@@ -1513,8 +1599,9 @@
       "status": "done",
       "official_ratio": 1.15,
       "pre_close": 22.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2528&T1=20260728&response=json",
-      "source_note": "無償配股每仟股 150 股；除權前收盤 22.00，官方參考價 19.13。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 150 股；除權前收盤 22.00，官方參考價 19.13。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2528&T1=20260728&response=json"
     },
     {
       "sym": "5876",
@@ -1527,8 +1614,9 @@
       "status": "done",
       "official_ratio": 1.01,
       "pre_close": 47.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5876&T1=20260728&response=json",
-      "source_note": "無償配股每仟股 10 股；除權前收盤 47.00，官方參考價 44.75。同日現金股利 1.8 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 10 股；除權前收盤 47.00，官方參考價 44.75。同日現金股利 1.8 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5876&T1=20260728&response=json"
     },
     {
       "sym": "2836",
@@ -1541,8 +1629,9 @@
       "status": "done",
       "official_ratio": 1.01,
       "pre_close": 13.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2836&T1=20260729&response=json",
-      "source_note": "無償配股每仟股 10 股；除權前收盤 13.00，官方參考價 12.47。同日現金股利 0.4 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 10 股；除權前收盤 13.00，官方參考價 12.47。同日現金股利 0.4 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2836&T1=20260729&response=json"
     },
     {
       "sym": "5871",
@@ -1555,8 +1644,9 @@
       "status": "done",
       "official_ratio": 1.02,
       "pre_close": 120.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5871&T1=20260729&response=json",
-      "source_note": "無償配股每仟股 20 股；除權前收盤 120.00，官方參考價 111.96。同日現金股利 5.8 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 20 股；除權前收盤 120.00，官方參考價 111.96。同日現金股利 5.8 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5871&T1=20260729&response=json"
     },
     {
       "sym": "1231",
@@ -1569,8 +1659,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 90.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1231&T1=20260730&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 90.30，官方參考價 80.72。同日現金股利 1.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 90.30，官方參考價 80.72。同日現金股利 1.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1231&T1=20260730&response=json"
     },
     {
       "sym": "1514",
@@ -1583,8 +1674,9 @@
       "status": "done",
       "official_ratio": 1.02,
       "pre_close": 98.7,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1514&T1=20260730&response=json",
-      "source_note": "無償配股每仟股 20 股；除權前收盤 98.70，官方參考價 94.80。同日現金股利 2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 20 股；除權前收盤 98.70，官方參考價 94.80。同日現金股利 2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1514&T1=20260730&response=json"
     },
     {
       "sym": "6024",
@@ -1597,8 +1689,9 @@
       "status": "done",
       "official_ratio": 1.067,
       "pre_close": 62.9,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6024&T1=20260731&response=json",
-      "source_note": "無償配股每仟股 67 股；除權前收盤 62.90，官方參考價 56.32。同日現金股利 2.8 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 67 股；除權前收盤 62.90，官方參考價 56.32。同日現金股利 2.8 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6024&T1=20260731&response=json"
     },
     {
       "sym": "1459",
@@ -1611,8 +1704,9 @@
       "status": "done",
       "official_ratio": 0.75,
       "pre_close": 11.85,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1459&FILE_DATE=20260722&response=json",
-      "source_note": "退還股款：每仟股換發 750 股、每股退還 2.5 元；停止前收盤 11.85，官方參考價 12.46。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 750 股、每股退還 2.5 元；停止前收盤 11.85，官方參考價 12.46。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1459&FILE_DATE=20260722&response=json"
     },
     {
       "sym": "2348",
@@ -1625,8 +1719,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 74.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2348&T1=20260804&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 74.40，官方參考價 66.09。同日現金股利 5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 74.40，官方參考價 66.09。同日現金股利 5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2348&T1=20260804&response=json"
     },
     {
       "sym": "2812",
@@ -1639,8 +1734,9 @@
       "status": "done",
       "official_ratio": 1.067,
       "pre_close": 20.65,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2812&T1=20260804&response=json",
-      "source_note": "無償配股每仟股 67 股；除權前收盤 20.65，官方參考價 18.98。同日現金股利 0.39 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 67 股；除權前收盤 20.65，官方參考價 18.98。同日現金股利 0.39 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2812&T1=20260804&response=json"
     },
     {
       "sym": "2834",
@@ -1653,8 +1749,9 @@
       "status": "done",
       "official_ratio": 1.07,
       "pre_close": 18.2,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2834&T1=20260804&response=json",
-      "source_note": "無償配股每仟股 70 股；除權前收盤 18.20，官方參考價 16.72。同日現金股利 0.3 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 70 股；除權前收盤 18.20，官方參考價 16.72。同日現金股利 0.3 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2834&T1=20260804&response=json"
     },
     {
       "sym": "1519",
@@ -1667,8 +1764,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 713.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1519&T1=20260805&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 713.00，官方參考價 638.18。同日現金股利 11 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 713.00，官方參考價 638.18。同日現金股利 11 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1519&T1=20260805&response=json"
     },
     {
       "sym": "2801",
@@ -1681,8 +1779,9 @@
       "status": "done",
       "official_ratio": 1.025,
       "pre_close": 25.2,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2801&T1=20260805&response=json",
-      "source_note": "無償配股每仟股 25 股；除權前收盤 25.20，官方參考價 23.80。同日現金股利 0.8 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 25 股；除權前收盤 25.20，官方參考價 23.80。同日現金股利 0.8 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2801&T1=20260805&response=json"
     },
     {
       "sym": "2546",
@@ -1695,8 +1794,9 @@
       "status": "done",
       "official_ratio": 1.12,
       "pre_close": 99.1,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2546&T1=20260810&response=json",
-      "source_note": "無償配股每仟股 120 股；除權前收盤 99.10，官方參考價 84.19。同日現金股利 4.8 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 120 股；除權前收盤 99.10，官方參考價 84.19。同日現金股利 4.8 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2546&T1=20260810&response=json"
     },
     {
       "sym": "5880",
@@ -1709,8 +1809,9 @@
       "status": "done",
       "official_ratio": 1.025,
       "pre_close": 26.1,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5880&T1=20260811&response=json",
-      "source_note": "無償配股每仟股 25 股；除權前收盤 26.10，官方參考價 24.68。同日現金股利 0.8 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 25 股；除權前收盤 26.10，官方參考價 24.68。同日現金股利 0.8 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5880&T1=20260811&response=json"
     },
     {
       "sym": "6005",
@@ -1723,8 +1824,9 @@
       "status": "done",
       "official_ratio": 1.131,
       "pre_close": 33.8,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6005&T1=20260811&response=json",
-      "source_note": "無償配股每仟股 131 股；除權前收盤 33.80，官方參考價 29.53。同日現金股利 0.4 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 131 股；除權前收盤 33.80，官方參考價 29.53。同日現金股利 0.4 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6005&T1=20260811&response=json"
     },
     {
       "sym": "6958",
@@ -1737,8 +1839,9 @@
       "status": "done",
       "official_ratio": 1.0502,
       "pre_close": 18.65,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6958&T1=20260811&response=json",
-      "source_note": "無償配股每仟股 50.2 股；除權前收盤 18.65，官方參考價 17.75。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50.2 股；除權前收盤 18.65，官方參考價 17.75。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6958&T1=20260811&response=json"
     },
     {
       "sym": "2880",
@@ -1751,8 +1854,9 @@
       "status": "done",
       "official_ratio": 1.01,
       "pre_close": 43.2,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2880&T1=20260813&response=json",
-      "source_note": "無償配股每仟股 10 股；除權前收盤 43.20，官方參考價 41.43。同日現金股利 1.35 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 10 股；除權前收盤 43.20，官方參考價 41.43。同日現金股利 1.35 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2880&T1=20260813&response=json"
     },
     {
       "sym": "2885",
@@ -1765,8 +1869,9 @@
       "status": "done",
       "official_ratio": 1.04,
       "pre_close": 68.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2885&T1=20260818&response=json",
-      "source_note": "無償配股每仟股 40 股；除權前收盤 68.30，官方參考價 65.67。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 40 股；除權前收盤 68.30，官方參考價 65.67。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2885&T1=20260818&response=json"
     },
     {
       "sym": "2496",
@@ -1779,8 +1884,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 59.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2496&T1=20260819&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 59.40，官方參考價 55.14。同日現金股利 1.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 59.40，官方參考價 55.14。同日現金股利 1.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2496&T1=20260819&response=json"
     },
     {
       "sym": "2539",
@@ -1793,8 +1899,9 @@
       "status": "done",
       "official_ratio": 1.22,
       "pre_close": 41.25,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2539&T1=20260820&response=json",
-      "source_note": "無償配股每仟股 220 股；除權前收盤 41.25，官方參考價 33.31。同日現金股利 0.6 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 220 股；除權前收盤 41.25，官方參考價 33.31。同日現金股利 0.6 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2539&T1=20260820&response=json"
     },
     {
       "sym": "5222",
@@ -1807,8 +1914,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 117.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5222&T1=20260820&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 117.50，官方參考價 106.82。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 117.50，官方參考價 106.82。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5222&T1=20260820&response=json"
     },
     {
       "sym": "6691",
@@ -1821,8 +1929,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 706.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6691&T1=20260820&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 706.00，官方參考價 622.72。同日現金股利 21 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 706.00，官方參考價 622.72。同日現金股利 21 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6691&T1=20260820&response=json"
     },
     {
       "sym": "6176",
@@ -1850,8 +1959,9 @@
       "status": "done",
       "official_ratio": 1.09,
       "pre_close": 51.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1583&T1=20260826&response=json",
-      "source_note": "無償配股每仟股 90 股；除權前收盤 51.30，官方參考價 46.97。同日現金股利 0.1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 90 股；除權前收盤 51.30，官方參考價 46.97。同日現金股利 0.1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1583&T1=20260826&response=json"
     },
     {
       "sym": "2753",
@@ -1864,8 +1974,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 188.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2753&T1=20260826&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 188.50，官方參考價 179.52。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 188.50，官方參考價 179.52。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2753&T1=20260826&response=json"
     },
     {
       "sym": "6914",
@@ -1878,8 +1989,9 @@
       "status": "done",
       "official_ratio": 1.2,
       "pre_close": 148.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6914&T1=20260826&response=json",
-      "source_note": "無償配股每仟股 200 股；除權前收盤 148.50，官方參考價 118.75。同日現金股利 6 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 200 股；除權前收盤 148.50，官方參考價 118.75。同日現金股利 6 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6914&T1=20260826&response=json"
     },
     {
       "sym": "6955",
@@ -1892,8 +2004,9 @@
       "status": "done",
       "official_ratio": 1.225,
       "pre_close": 120.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6955&T1=20260826&response=json",
-      "source_note": "無償配股每仟股 225 股；除權前收盤 120.00，官方參考價 97.95。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 225 股；除權前收盤 120.00，官方參考價 97.95。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6955&T1=20260826&response=json"
     },
     {
       "sym": "1734",
@@ -1906,8 +2019,9 @@
       "status": "done",
       "official_ratio": 1.06,
       "pre_close": 32.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1734&T1=20260827&response=json",
-      "source_note": "無償配股每仟股 60 股；除權前收盤 32.50，官方參考價 30.66。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 60 股；除權前收盤 32.50，官方參考價 30.66。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1734&T1=20260827&response=json"
     },
     {
       "sym": "2415",
@@ -1920,8 +2034,9 @@
       "status": "done",
       "official_ratio": 1.1111,
       "pre_close": 30.8,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2415&T1=20260827&response=json",
-      "source_note": "無償配股每仟股 111.1 股；除權前收盤 30.80，官方參考價 27.28。同日現金股利 0.48 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 111.1 股；除權前收盤 30.80，官方參考價 27.28。同日現金股利 0.48 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2415&T1=20260827&response=json"
     },
     {
       "sym": "4736",
@@ -1934,8 +2049,9 @@
       "status": "done",
       "official_ratio": 1.1014,
       "pre_close": 139.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4736&T1=20260827&response=json",
-      "source_note": "無償配股每仟股 101.4 股；除權前收盤 139.00，官方參考價 121.59。同日現金股利 5.07093 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 101.4 股；除權前收盤 139.00，官方參考價 121.59。同日現金股利 5.07093 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=4736&T1=20260827&response=json"
     },
     {
       "sym": "1453",
@@ -1948,8 +2064,9 @@
       "status": "done",
       "official_ratio": 1.03,
       "pre_close": 11.7,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1453&T1=20260828&response=json",
-      "source_note": "無償配股每仟股 30 股；除權前收盤 11.70，官方參考價 11.35。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 30 股；除權前收盤 11.70，官方參考價 11.35。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1453&T1=20260828&response=json"
     },
     {
       "sym": "2364",
@@ -1962,8 +2079,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 76.8,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2364&T1=20260828&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 76.80，官方參考價 68.00。同日現金股利 2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 76.80，官方參考價 68.00。同日現金股利 2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2364&T1=20260828&response=json"
     },
     {
       "sym": "5283",
@@ -1976,8 +2094,9 @@
       "status": "done",
       "official_ratio": 1.16,
       "pre_close": 61.1,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5283&T1=20260828&response=json",
-      "source_note": "無償配股每仟股 160 股；除權前收盤 61.10，官方參考價 52.50。同日現金股利 0.2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 160 股；除權前收盤 61.10，官方參考價 52.50。同日現金股利 0.2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5283&T1=20260828&response=json"
     },
     {
       "sym": "7730",
@@ -1990,8 +2109,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 185.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=7730&T1=20260828&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 185.00，官方參考價 175.23。同日現金股利 1 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 185.00，官方參考價 175.23。同日現金股利 1 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=7730&T1=20260828&response=json"
     },
     {
       "sym": "1795",
@@ -2004,8 +2124,9 @@
       "status": "done",
       "official_ratio": 1.013,
       "pre_close": 193.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1795&T1=20260831&response=json",
-      "source_note": "無償配股每仟股 13 股；除權前收盤 193.00，官方參考價 187.98。同日現金股利 2.56532 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 13 股；除權前收盤 193.00，官方參考價 187.98。同日現金股利 2.56532 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1795&T1=20260831&response=json"
     },
     {
       "sym": "3209",
@@ -2018,8 +2139,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 51.9,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3209&T1=20260831&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 51.90，官方參考價 47.52。同日現金股利 2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 51.90，官方參考價 47.52。同日現金股利 2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3209&T1=20260831&response=json"
     },
     {
       "sym": "9917",
@@ -2032,8 +2154,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 111.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9917&T1=20260831&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 111.00，官方參考價 105.71。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 111.00，官方參考價 105.71。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9917&T1=20260831&response=json"
     },
     {
       "sym": "2889",
@@ -2046,8 +2169,9 @@
       "status": "done",
       "official_ratio": 1.0089,
       "pre_close": 15.95,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2889&T1=20260901&response=json",
-      "source_note": "無償配股每仟股 8.9 股；除權前收盤 15.95，官方參考價 15.31。同日現金股利 0.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 8.9 股；除權前收盤 15.95，官方參考價 15.31。同日現金股利 0.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2889&T1=20260901&response=json"
     },
     {
       "sym": "3135",
@@ -2060,8 +2184,9 @@
       "status": "done",
       "official_ratio": 1.0477,
       "pre_close": 182.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3135&T1=20260901&response=json",
-      "source_note": "無償配股每仟股 47.7 股；除權前收盤 182.50，官方參考價 171.08。同日現金股利 3.25858 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 47.7 股；除權前收盤 182.50，官方參考價 171.08。同日現金股利 3.25858 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3135&T1=20260901&response=json"
     },
     {
       "sym": "3416",
@@ -2074,8 +2199,9 @@
       "status": "done",
       "official_ratio": 1.0498,
       "pre_close": 182.0,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3416&T1=20260901&response=json",
-      "source_note": "無償配股每仟股 49.8 股；除權前收盤 182.00，官方參考價 173.37。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 49.8 股；除權前收盤 182.00，官方參考價 173.37。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3416&T1=20260901&response=json"
     },
     {
       "sym": "9941",
@@ -2088,8 +2214,9 @@
       "status": "done",
       "official_ratio": 1.02,
       "pre_close": 86.9,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9941&T1=20260901&response=json",
-      "source_note": "無償配股每仟股 20 股；除權前收盤 86.90，官方參考價 80.90。同日現金股利 4.38 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 20 股；除權前收盤 86.90，官方參考價 80.90。同日現金股利 4.38 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9941&T1=20260901&response=json"
     },
     {
       "sym": "2845",
@@ -2102,8 +2229,9 @@
       "status": "done",
       "official_ratio": 1.012,
       "pre_close": 13.65,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2845&T1=20260902&response=json",
-      "source_note": "無償配股每仟股 12 股；除權前收盤 13.65，官方參考價 12.98。同日現金股利 0.514 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 12 股；除權前收盤 13.65，官方參考價 12.98。同日現金股利 0.514 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2845&T1=20260902&response=json"
     },
     {
       "sym": "3013",
@@ -2116,8 +2244,9 @@
       "status": "done",
       "official_ratio": 1.04,
       "pre_close": 92.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3013&T1=20260902&response=json",
-      "source_note": "無償配股每仟股 40 股；除權前收盤 92.40，官方參考價 88.84。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 40 股；除權前收盤 92.40，官方參考價 88.84。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3013&T1=20260902&response=json"
     },
     {
       "sym": "6669",
@@ -2129,9 +2258,10 @@
       "resume_date": "2026-09-02",
       "status": "done",
       "official_ratio": 2.9828,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6669&T1=20260902&response=json",
+      "source": "TWSE TWT49UDetail",
       "source_note": "無償配股每仟股 1,982.8 股（1 股變 2.9828 股），無現金股利；除權日 2026-09-02，無停止交易。",
-      "evidence": "官方除權前收盤 7,800、參考價 2,614.99 = 7,800 ÷ 2.9828；本站 K 線 7800.0→2610.0。"
+      "evidence": "官方除權前收盤 7,800、參考價 2,614.99 = 7,800 ÷ 2.9828；本站 K 線 7800.0→2610.0。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=6669&T1=20260902&response=json"
     },
     {
       "sym": "1563",
@@ -2174,8 +2304,9 @@
       "status": "done",
       "official_ratio": 1.0711,
       "pre_close": 19.45,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2442&T1=20260908&response=json",
-      "source_note": "無償配股每仟股 71.1 股；除權前收盤 19.45，官方參考價 16.26。同日現金股利 2.03186 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 71.1 股；除權前收盤 19.45，官方參考價 16.26。同日現金股利 2.03186 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2442&T1=20260908&response=json"
     },
     {
       "sym": "8473",
@@ -2188,8 +2319,9 @@
       "status": "done",
       "official_ratio": 1.1059,
       "pre_close": 45.5,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=8473&T1=20260908&response=json",
-      "source_note": "無償配股每仟股 105.9 股；除權前收盤 45.50，官方參考價 40.43。同日現金股利 0.782345 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 105.9 股；除權前收盤 45.50，官方參考價 40.43。同日現金股利 0.782345 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=8473&T1=20260908&response=json"
     },
     {
       "sym": "9933",
@@ -2202,8 +2334,9 @@
       "status": "done",
       "official_ratio": 1.0191,
       "pre_close": 40.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9933&T1=20260908&response=json",
-      "source_note": "無償配股每仟股 19.1 股；除權前收盤 40.30，官方參考價 38.79。同日現金股利 0.763056 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 19.1 股；除權前收盤 40.30，官方參考價 38.79。同日現金股利 0.763056 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9933&T1=20260908&response=json"
     },
     {
       "sym": "1438",
@@ -2216,8 +2349,9 @@
       "status": "done",
       "official_ratio": 1.08,
       "pre_close": 23.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1438&T1=20260909&response=json",
-      "source_note": "無償配股每仟股 80 股；除權前收盤 23.30，官方參考價 21.38。同日現金股利 0.2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 80 股；除權前收盤 23.30，官方參考價 21.38。同日現金股利 0.2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1438&T1=20260909&response=json"
     },
     {
       "sym": "3706",
@@ -2230,8 +2364,9 @@
       "status": "done",
       "official_ratio": 1.1,
       "pre_close": 91.3,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3706&T1=20260909&response=json",
-      "source_note": "無償配股每仟股 100 股；除權前收盤 91.30，官方參考價 80.27。同日現金股利 3 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 100 股；除權前收盤 91.30，官方參考價 80.27。同日現金股利 3 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=3706&T1=20260909&response=json"
     },
     {
       "sym": "5906",
@@ -2244,8 +2379,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 41.55,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5906&T1=20260910&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 41.55，官方參考價 39.38。同日現金股利 0.2 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 41.55，官方參考價 39.38。同日現金股利 0.2 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=5906&T1=20260910&response=json"
     },
     {
       "sym": "9906",
@@ -2258,8 +2394,9 @@
       "status": "done",
       "official_ratio": 1.0085,
       "pre_close": 41.4,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9906&T1=20260910&response=json",
-      "source_note": "無償配股每仟股 8.5 股；除權前收盤 41.40，官方參考價 41.05。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 8.5 股；除權前收盤 41.40，官方參考價 41.05。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=9906&T1=20260910&response=json"
     },
     {
       "sym": "2321",
@@ -2287,8 +2424,9 @@
       "status": "done",
       "official_ratio": 0.851117444,
       "pre_close": 59.4,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=3356&FILE_DATE=20260909&response=json",
-      "source_note": "退還股款：每仟股換發 851.117 股、每股退還 1.48883 元；停止前收盤 59.40，官方參考價 68.04。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 851.117 股、每股退還 1.48883 元；停止前收盤 59.40，官方參考價 68.04。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=3356&FILE_DATE=20260909&response=json"
     },
     {
       "sym": "3591",
@@ -2301,8 +2439,9 @@
       "status": "done",
       "official_ratio": 0.896826972,
       "pre_close": 23.65,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=3591&FILE_DATE=20260909&response=json",
-      "source_note": "退還股款：每仟股換發 896.827 股、每股退還 1.03173 元；停止前收盤 23.65，官方參考價 25.22。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 896.827 股、每股退還 1.03173 元；停止前收盤 23.65，官方參考價 25.22。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=3591&FILE_DATE=20260909&response=json"
     },
     {
       "sym": "1235",
@@ -2315,8 +2454,9 @@
       "status": "done",
       "official_ratio": 1.05,
       "pre_close": 41.15,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1235&T1=20260924&response=json",
-      "source_note": "無償配股每仟股 50 股；除權前收盤 41.15，官方參考價 38.71。同日現金股利 0.5 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 50 股；除權前收盤 41.15，官方參考價 38.71。同日現金股利 0.5 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1235&T1=20260924&response=json"
     },
     {
       "sym": "1441",
@@ -2329,8 +2469,9 @@
       "status": "done",
       "official_ratio": 0.861,
       "pre_close": 8.72,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1441&FILE_DATE=20260916&response=json",
-      "source_note": "彌補虧損：每仟股換發 861 股、每股退還 0 元；停止前收盤 8.72，官方參考價 10.13。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "彌補虧損：每仟股換發 861 股、每股退還 0 元；停止前收盤 8.72，官方參考價 10.13。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1441&FILE_DATE=20260916&response=json"
     },
     {
       "sym": "6550",
@@ -2358,8 +2499,9 @@
       "status": "done",
       "official_ratio": 0.837050247,
       "pre_close": 5.91,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2601&FILE_DATE=20260922&response=json",
-      "source_note": "彌補虧損：每仟股換發 837.05 股、每股退還 0 元；停止前收盤 5.91，官方參考價 7.06。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "彌補虧損：每仟股換發 837.05 股、每股退還 0 元；停止前收盤 5.91，官方參考價 7.06。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2601&FILE_DATE=20260922&response=json"
     },
     {
       "sym": "2614",
@@ -2372,8 +2514,9 @@
       "status": "done",
       "official_ratio": 1.08,
       "pre_close": 19.1,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2614&T1=20261006&response=json",
-      "source_note": "無償配股每仟股 80 股；除權前收盤 19.10，官方參考價 16.13。同日現金股利 0.4 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 305.563 股、每股 12.8 元），參考價含此因素；本站只還原無償配股。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 80 股；除權前收盤 19.10，官方參考價 16.13。同日現金股利 0.4 元，依本站口徑不計入還原。同時辦理有償現金增資（原股東每仟股認購 305.563 股、每股 12.8 元），參考價含此因素；本站只還原無償配股。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2614&T1=20261006&response=json"
     },
     {
       "sym": "1449",
@@ -2386,8 +2529,9 @@
       "status": "done",
       "official_ratio": 1.01,
       "pre_close": 13.2,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1449&T1=20261012&response=json",
-      "source_note": "無償配股每仟股 10 股；除權前收盤 13.20，官方參考價 13.06。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 10 股；除權前收盤 13.20，官方參考價 13.06。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=1449&T1=20261012&response=json"
     },
     {
       "sym": "2323",
@@ -2400,8 +2544,9 @@
       "status": "done",
       "official_ratio": 0.9,
       "pre_close": 11.0,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2323&FILE_DATE=20260930&response=json",
-      "source_note": "退還股款：每仟股換發 900 股、每股退還 1 元；停止前收盤 11.00，官方參考價 10.88。另配現金股利 0.200000 元/股，依本站口徑不計入還原。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 900 股、每股退還 1 元；停止前收盤 11.00，官方參考價 10.88。另配現金股利 0.200000 元/股，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=2323&FILE_DATE=20260930&response=json"
     },
     {
       "sym": "4155",
@@ -2414,8 +2559,9 @@
       "status": "done",
       "official_ratio": 0.8963157411,
       "pre_close": 14.2,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=4155&FILE_DATE=20261005&response=json",
-      "source_note": "退還股款：每仟股換發 896.316 股、每股退還 1.03684 元；停止前收盤 14.20，官方參考價 14.68。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 896.316 股、每股退還 1.03684 元；停止前收盤 14.20，官方參考價 14.68。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=4155&FILE_DATE=20261005&response=json"
     },
     {
       "sym": "1516",
@@ -2443,8 +2589,9 @@
       "status": "done",
       "official_ratio": 0.91966689926,
       "pre_close": 8.71,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=6142&FILE_DATE=20261014&response=json",
-      "source_note": "彌補虧損：每仟股換發 919.667 股、每股退還 0 元；停止前收盤 8.71，官方參考價 9.47。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "彌補虧損：每仟股換發 919.667 股、每股退還 0 元；停止前收盤 8.71，官方參考價 9.47。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=6142&FILE_DATE=20261014&response=json"
     },
     {
       "sym": "3714",
@@ -2486,8 +2633,9 @@
       "status": "done",
       "official_ratio": 0.8,
       "pre_close": 31.0,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1808&FILE_DATE=20261111&response=json",
-      "source_note": "退還股款：每仟股換發 800 股、每股退還 2 元；停止前收盤 31.00，官方參考價 36.25。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "退還股款：每仟股換發 800 股、每股退還 2 元；停止前收盤 31.00，官方參考價 36.25。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=1808&FILE_DATE=20261111&response=json"
     },
     {
       "sym": "0053",
@@ -2514,8 +2662,9 @@
       "status": "done",
       "official_ratio": 1.0242,
       "pre_close": 89.9,
-      "source": "TWSE 除權除息計算結果明細：https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2236&T1=20261211&response=json",
-      "source_note": "無償配股每仟股 24.2 股；除權前收盤 89.90，官方參考價 87.40。同日現金股利 0.386678 元，依本站口徑不計入還原。"
+      "source": "TWSE TWT49UDetail",
+      "source_note": "無償配股每仟股 24.2 股；除權前收盤 89.90，官方參考價 87.40。同日現金股利 0.386678 元，依本站口徑不計入還原。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/exRight/TWT49UDetail?STK_NO=2236&T1=20261211&response=json"
     },
     {
       "sym": "2431",
@@ -2556,8 +2705,9 @@
       "status": "done",
       "official_ratio": 0.79397283,
       "pre_close": 26.75,
-      "source": "TWSE 減資恢復買賣參考價格明細：https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=6141&FILE_DATE=20261209&response=json",
-      "source_note": "彌補虧損：每仟股換發 793.973 股、每股退還 0 元；停止前收盤 26.75，官方參考價 33.69。"
+      "source": "TWSE TWTAVUDetail",
+      "source_note": "彌補虧損：每仟股換發 793.973 股、每股退還 0 元；停止前收盤 26.75，官方參考價 33.69。",
+      "source_url": "https://www.twse.com.tw/rwd/zh/reducation/TWTAVUDetail?STK_NO=6141&FILE_DATE=20261209&response=json"
     },
     {
       "sym": "006208",

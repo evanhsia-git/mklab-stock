@@ -130,6 +130,42 @@ def _read_meta_date(rel, keys=("as_of", "date", "last_updated")):
     return None
 
 
+def _us_etf_trade_date():
+    """us-etfs.json 已收盤行情的美東交易日。
+
+    meta.as_of 是抓取時間：台北 21:00 補跑時美股尚未開盤，as_of 已是當天、行情卻是前一交易日，
+    用它判斷會誤判為「已更新」。盤中抓取（finalized=false）也不算完成。
+    回傳 (交易日或 None, 是否有 trade_date 欄位)；舊格式沒有該欄位時由呼叫端沿用 as_of。"""
+    try:
+        with open(os.path.join(ROOT, "data", "us", "us-etfs.json"), encoding="utf-8") as f:
+            meta = json.load(f).get("meta") or {}
+    except (OSError, ValueError):
+        return None, False
+    if "trade_date" not in meta:
+        return None, False
+    return (_valid_iso_date(meta["trade_date"]) if meta.get("finalized") else None), True
+
+
+def _index_holdings_pending(month):
+    """本月（台北）尚未成功抓取的指數替代 ETF。以 fetched_at 判斷：發行人公布的持股基準日
+    必然落在上個月或更早，用基準日判斷會每天都到期。"""
+    try:
+        with open(os.path.join(ROOT, "data", "index-proxy.json"), encoding="utf-8") as f:
+            funds = [x["key"] for x in json.load(f)["funds"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return ["index-proxy.json 無法讀取"]
+    pending = []
+    for key in funds:
+        try:
+            with open(os.path.join(ROOT, "data", "index-holdings", f"{key}.json"), encoding="utf-8") as f:
+                fetched = str(json.load(f).get("fetched_at") or "")
+        except (OSError, ValueError):
+            fetched = ""
+        if fetched[:7] != month:
+            pending.append(key)
+    return pending
+
+
 def _latest_index_holdings_month():
     """data/index-holdings/*.json 的最大 holdings_asof 月份。"""
     import glob as _glob
@@ -294,6 +330,12 @@ def check_due(task, state):
         data_date = None
         if info.get("file") and info["file"].startswith("data/") and not info["file"].endswith("/"):
             data_date = _read_meta_date(info["file"])
+        if task == "us-etf-daily":
+            trade_date, has_trade_date = _us_etf_trade_date()
+            if has_trade_date:
+                if not trade_date:
+                    return True, "美股 ETF 行情缺少交易日或仍是盤中價"
+                data_date = trade_date
         if not data_date:
             data_date = (last_success or "")[:10] or None
         if not data_date or data_date < lw:
@@ -307,15 +349,13 @@ def check_due(task, state):
             return False, f"本月 {today[5:7]} 月尚未到 20 日"
         return True, f"{today[5:7]} 月財報未更新"
     if task == "us-etf-holdings":
-        # 每月 2 日起（台北）：index-holdings 的最大 holdings_asof 月份 < 本月 → due
+        # 每月 2 日起（台北）：任一基金本月尚未成功抓取 → due；全部完成後本月不再執行
         if int(today[8:10]) < 2:
             return False, "本月尚未到 2 日"
-        latest = _latest_index_holdings_month()
-        if latest is None:
-            return True, "index-holdings 無資料"
-        if latest < today[:7]:
-            return True, f"最新持股月份 {latest} < 本月 {today[:7]}"
-        return False, f"本月持股已更新（{latest}）"
+        pending = _index_holdings_pending(today[:7])
+        if pending:
+            return True, f"本月尚未抓取：{'、'.join(pending)}"
+        return False, "本月持股已全部抓取"
     if task in ("tw-etf-nav", "tw-etf-meta", "us-stock-daily", "us-etf-daily", "global-indices", "tw-stock-daily"):
         # 每日班：資料日期落後今天 → due（不假設成功日期＝資料日期）
         data_date = _read_meta_date(info["file"])
@@ -496,6 +536,10 @@ def _current_period(task):
 def _auto_data_as_of(task):
     info = TASKS.get(task) or {}
     f = info.get("file")
+    if task == "us-etf-daily":
+        trade_date, has_trade_date = _us_etf_trade_date()
+        if has_trade_date:
+            return trade_date
     if f and f.startswith("data/") and not f.endswith("/"):
         return _read_meta_date(f)
     if task == "us-etf-holdings":
