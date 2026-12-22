@@ -20,6 +20,7 @@ OUTPUT = Path(os.environ.get("PAGES_OUTPUT_DIR", ROOT.parent / (ROOT.name + "-pa
 ITERATIONS = 600_000
 SALT_BYTES = 16
 KEY_BYTES = 32
+MIN_PASSWORD_LENGTH = 12
 # Repository data that no page reads (checked 2026-12-22). A page that starts
 # fetching one of these must remove it from this list first.
 UNPUBLISHED_DATA = ("data/tmp", "data/prices", "data/us/kline", "data/raw")
@@ -167,10 +168,25 @@ def ignore_unpublished(directory: str, names: list[str]) -> set[str]:
                       {ROOT / rel for rel in UNPUBLISHED_DATA}}
 
 
+def build_admin_auth(password: str) -> dict:
+    """Return the public verifier, or a disabled marker without a usable password."""
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return {"enabled": False}
+    salt = secrets.token_bytes(SALT_BYTES)
+    verifier = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt, ITERATIONS, dklen=KEY_BYTES
+    )
+    return {
+        "algorithm": "PBKDF2-HMAC-SHA256",
+        "iterations": ITERATIONS,
+        "salt": salt.hex(),
+        "verifier": verifier.hex(),
+    }
+
+
 def main() -> None:
+    # Optional: without a usable password only the admin download section is off.
     password = os.environ.get("ADMIN_PASSWORD", "")
-    if len(password) < 12:
-        raise SystemExit("ADMIN_PASSWORD must be set and contain at least 12 characters.")
 
     if OUTPUT == ROOT or ROOT in OUTPUT.parents:
         raise SystemExit("PAGES_OUTPUT_DIR must not be the repository root or a child of it.")
@@ -207,16 +223,7 @@ def main() -> None:
     audit_status = write_audit_status(OUTPUT)
     print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")
 
-    salt = secrets.token_bytes(SALT_BYTES)
-    verifier = hashlib.pbkdf2_hmac(
-        "sha256", password.encode("utf-8"), salt, ITERATIONS, dklen=KEY_BYTES
-    )
-    auth = {
-        "algorithm": "PBKDF2-HMAC-SHA256",
-        "iterations": ITERATIONS,
-        "salt": salt.hex(),
-        "verifier": verifier.hex(),
-    }
+    auth = build_admin_auth(password)
     auth_path = OUTPUT / "assets" / "admin-auth.json"
     auth_path.parent.mkdir(parents=True, exist_ok=True)
     auth_path.write_text(json.dumps(auth, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -227,7 +234,12 @@ def main() -> None:
         raise SystemExit("Build output unexpectedly contains a hard-coded ADMIN_PASSWORD.")
     if "assets/admin-auth.json" not in html:
         raise SystemExit("Status page does not load the generated verifier.")
-    print(f"Built Pages site at {OUTPUT}; generated salted verifier ({ITERATIONS} PBKDF2 iterations).")
+    if auth.get("enabled") is False:
+        reason = "is shorter than %d characters" % MIN_PASSWORD_LENGTH if password else "is not set"
+        print(f"::warning::ADMIN_PASSWORD {reason}; the admin download section is disabled.")
+        print(f"Built Pages site at {OUTPUT}; admin download section disabled.")
+    else:
+        print(f"Built Pages site at {OUTPUT}; generated salted verifier ({ITERATIONS} PBKDF2 iterations).")
 
 
 if __name__ == "__main__":
