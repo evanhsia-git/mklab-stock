@@ -275,15 +275,18 @@
 
   const DIGEST_SHOW = 10;  // 每日市場摘要顯示份數（以摘要份數計，不是日曆日）
 
+  // 摘要數值原樣呈現（不補小數位），只有正值加「+」；大跌日領漲產業也可能是負值
+  function signedPct(v) { return v == null ? '-' : (v > 0 ? '+' : '') + v + '%'; }
+
   function digestCard(d) {
     const m = d.market;
     const arrow = m ? MKLAB.chgClass(m.chg_pct) : '';
     return `<div class="card">
       <h3>${d.date}</h3>
-      ${m ? `<div class="kv"><span>${m.name || '大盤'}</span><b class="${arrow}">${m.close} (${m.chg_pct >= 0 ? '+' : ''}${m.chg_pct}%)</b></div>` : ''}
-      ${d.top_gainers && d.top_gainers.length ? `<p class="text-sm" style="margin-top:8px;"><b>漲幅前5：</b>${d.top_gainers.map(s => `${s.sym}${s.name || ''} <span class="up">+${s.chg}%</span>`).join('、')}</p>` : ''}
-      ${d.top_losers && d.top_losers.length ? `<p class="text-sm"><b>跌幅前5：</b>${d.top_losers.map(s => `${s.sym}${s.name || ''} <span class="down">${s.chg}%</span>`).join('、')}</p>` : ''}
-      ${d.industry_top && d.industry_top.length ? `<p class="text-sm"><b>產業領漲：</b>${d.industry_top.map(i => `${i.nm} +${i.chg}%`).join('、')}</p>` : ''}
+      ${m ? `<div class="kv"><span>${m.name || '大盤'}</span><b class="${arrow}">${m.close} (${signedPct(m.chg_pct)})</b></div>` : ''}
+      ${d.top_gainers && d.top_gainers.length ? `<p class="text-sm" style="margin-top:8px;"><b>漲幅前5：</b>${d.top_gainers.map(s => `${s.sym}${s.name || ''} <span class="${MKLAB.chgClass(s.chg)}">${signedPct(s.chg)}</span>`).join('、')}</p>` : ''}
+      ${d.top_losers && d.top_losers.length ? `<p class="text-sm"><b>跌幅前5：</b>${d.top_losers.map(s => `${s.sym}${s.name || ''} <span class="${MKLAB.chgClass(s.chg)}">${signedPct(s.chg)}</span>`).join('、')}</p>` : ''}
+      ${d.industry_top && d.industry_top.length ? `<p class="text-sm"><b>產業領漲：</b>${d.industry_top.map(i => `${i.nm} ${signedPct(i.chg)}`).join('、')}</p>` : ''}
       ${d.top_score && d.top_score.length ? `<p class="text-sm"><b>綜合評分 TOP5：</b>${d.top_score.slice(0, 5).map(s => `${s.sym}${s.name || ''}(${s.score})`).join('、')}</p>` : ''}
     </div>`;
   }
