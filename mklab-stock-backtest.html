@@ -13,22 +13,7 @@
 <link rel="stylesheet" href="assets/css/mobile.css">
 </head>
 <body>
-<header class="sticky-header" role="banner">
-    <div id="utilbar" class="utilbar">
-    <a class="brand" id="brand" href="index.html" aria-label="回首頁"></a>
-    <span class="spacer"></span>
-    <button class="mobile-menu-btn" onclick="MKLAB.Drawer.toggle()" aria-label="開啟選單">
-      <span class="hamburger">☰</span>
-    </button>
-  </div>
-<nav id="mainNav" class="nav" aria-label="主導覽"></nav>
-  <div class="freshness" aria-live="polite">資料載入中…</div>
-</header>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-  <button class="close-x" onclick="MKLAB.Drawer.close()" aria-label="關閉抽屜">×</button>
-  <div class="drawer-content" id="drawerContent"></div>
-</aside>
-<div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
+<script src="assets/js/page-shell.js" data-footer-note=""></script>
 <main class="wrap">
 <section id="backtestSection">
 <div class="section-title">歷史試算模擬器（兩點式／定期定額）</div>
@@ -226,10 +211,5 @@
   });
 </script>
 </main>
-<footer class="footer" role="contentinfo">
-  <div class="footer-inner">
-    <a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a>
-  </div>
-</footer>
 </body>
 </html>

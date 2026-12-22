@@ -703,8 +703,7 @@
       if(!bar) return;
       const active = opts.active || '';
       const navHtml = NAV.map(n=>`<a href="${n.href}" class="${n.key===active?'active':''}">${n.label}</a>`).join('');
-      // 靜態殼由 HTML 提供（<div id="utilbar" class="utilbar"><nav id="mainNav" class="nav"></nav>...），
-      // 此處只填充導覽連結與右側工具鈕，保留 <nav> 與 .utilbar 在靜態 DOM（QA 靜態掃描可見）。
+      // 頁首、抽屜、頁尾的標記由 page-shell.js 提供（全站唯一來源），此處只填充導覽連結與右側工具鈕。
       const nav = document.getElementById('mainNav');
       if(nav) nav.innerHTML = navHtml;
       // 品牌（靜態殼的 #brand，保持 SHELL_CFG.brand 單一來源）
@@ -1048,6 +1047,7 @@
     const base = opts.filename || 'mklab-stock';
     downloadText('\uFEFF' + sections.map(s => buildCSVSection(s)).join(''), 'text/csv;charset=utf-8;', base + '.csv');
   }
+  global.MKLAB.downloadText = downloadText;
   global.MKLAB.exportSections = exportSections;
   global.MKLAB.exportOne = exportOne;
   global.MKLAB.buildCSVSection = buildCSVSection;
