@@ -710,6 +710,20 @@ class HoldingsStatusDerivation(unittest.TestCase):
             "00636": "source_failed", "0050": "available", "009830": "pending_disclosure"
         })
 
+    def test_cathay_partial_failure_marks_only_failed_symbols(self):
+        def entry(**extra):
+            return dict({"src": "MONEYDJ_ALL", "asof": "2026-12-18", "n": 1,
+                         "n_listed": 1, "items": [["AAA", "A", 100]]}, **extra)
+        etfs = [{"sym": "00636", "issuer": "國泰投信"}, {"sym": "00878", "issuer": "國泰投信"}]
+        holdings = {"holdings": {"00636": entry(stale=True), "00878": entry()}}
+        fetch_log = {"update_state": {"tw-etf-holdings": {
+            "period": "2026-12-H2", "failed_sources": ["cathay"],
+            "sources": {"cathay": {"period": "2026-12-H2", "status": "failed", "failed_symbols": ["00636"]}}
+        }}}
+        fme.apply_holdings_status(etfs, holdings, fetch_log, today="2026-12-20")
+        self.assertEqual(etfs[0]["holdings_status"], "source_failed")
+        self.assertNotEqual(etfs[1]["holdings_status"], "source_failed")
+
     def test_active_failure_marks_only_reported_symbols(self):
         etfs = [
             {"sym": "00419A", "issuer": "施羅德投信"},
