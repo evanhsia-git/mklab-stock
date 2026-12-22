@@ -15,6 +15,7 @@ from unittest import mock
 import re
 import ast
 import tempfile
+from zoneinfo import ZoneInfo
 from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
