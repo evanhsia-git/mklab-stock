@@ -45,7 +45,7 @@ stocks.json 的 `meta.count`、`stocks.length`、ETF 母體及市場分類應分
 - GitHub Actions 從 Repository Secret `ADMIN_PASSWORD` 讀取密碼。
 - Python 標準庫產生隨機 salt 與 PBKDF2-HMAC-SHA256 verifier（600,000 iterations），輸出為 `assets/admin-auth.json`。
 - 前端 Web Crypto 使用同一演算法驗證密碼；解鎖狀態存於 sessionStorage，限目前分頁工作階段。
-- 密碼至少 12 字元才能建置；建議實際設定至少 16 字元的高強度隨機密碼。
+- 密碼至少 12 字元；未設定或過短時網站照常建置，只停用下載區（`admin-auth.json` 為 `{"enabled":false}`）。建議實際設定至少 16 字元的高強度隨機密碼。
 - PR 建置使用一次性測試密碼，不使用真實 Secret。
 
 ### 必須明確揭露的安全限制

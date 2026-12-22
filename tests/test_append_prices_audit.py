@@ -237,6 +237,15 @@ class PagesPayloadTests(unittest.TestCase):
             self.assertTrue((out / "data" / "stocks.json").is_file())
             self.assertTrue((out / "data" / "us" / "tmp" / "keep.json").is_file())
 
+    def test_admin_password_is_optional(self):
+        """未設定或過短的 ADMIN_PASSWORD 只停用下載區，不得中斷建置。"""
+        for password in ("", "short"):
+            self.assertEqual(build_pages.build_admin_auth(password), {"enabled": False})
+        with mock.patch.object(build_pages, "ITERATIONS", 1):
+            auth = build_pages.build_admin_auth("fixture-password")
+        self.assertEqual(len(auth["verifier"]), 64)
+        self.assertNotIn("enabled", auth)
+
     def test_no_page_reads_unpublished_data(self):
         """頁面若開始讀取未發布的資料，這裡先失敗，避免上線後才 404。"""
         dirs = "|".join(re.escape(d.removeprefix("data/")) for d in build_pages.UNPUBLISHED_DATA)

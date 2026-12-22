@@ -174,10 +174,12 @@ python scripts/mklab_db_quality.py --mode user --data-dir data    # 資料庫檢
 ## 部署
 
 1. 在 GitHub 的 Settings → Pages，將 Source 設為 **GitHub Actions**。
-2. 新增 Repository secret `ADMIN_PASSWORD`，至少 12 個字元，供資料庫管理中心的下載區使用。未設定時網站無法建置。
-3. 推送到 `main`，或等 `daily-update` 完成後，`github-pages.yml` 會自動部署。
+2. 推送到 `main`，或等 `daily-update` 完成後，`github-pages.yml` 會自動部署。
 
-Telegram 通知為選用功能，設定 `TELEGRAM_BOT_TOKEN` 與 `TELEGRAM_CHAT_ID` 後啟用，見 [Telegram 設定說明](docs/TELEGRAM_NOTIFICATION.md)。
+以下 Repository secret 都是選用，未設定時只停用該項功能，網站與資料更新照常運作：
+
+- `ADMIN_PASSWORD`（至少 12 個字元）：啟用資料庫管理中心的下載區。
+- `TELEGRAM_BOT_TOKEN` 與 `TELEGRAM_CHAT_ID`：啟用 Telegram 通知，見[設定說明](docs/TELEGRAM_NOTIFICATION.md)。
 
 ## 更多文件
 
