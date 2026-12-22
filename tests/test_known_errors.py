@@ -622,7 +622,7 @@ check("stocks.json 瘦身 phase 2：已移除欄位不得回歸（official_*、�
       not _p2_present, f"又出現了 {_p2_present[:8]}")
 _fee_writer = _rtext("skills/data/integrate_etf_extras.py")
 check("ETF 費率：整合腳本不得再寫入 stocks.json",
-      not re.search(r"\\br\\s*\\[\\s*['\\\"](?:management_fee|custody_fee|total_fee|management_fee_src|custody_fee_src)['\\\"]\\s*\\]\\s*=", _fee_writer))
+      not re.search(r"\br\s*\[\s*['\"](?:management_fee|custody_fee|total_fee|management_fee_src|custody_fee_src)['\"]\s*\]\s*=", _fee_writer))
 _screener_source = _rtext("mklab-stock-screener.html")
 check("ETF 費率：Screener 必須從獨立 SSOT 讀取（新路徑優先、舊路徑 fallback）",
       "MKLAB.data.json('tw-etf/tw-etf-fees')" in _screener_source
