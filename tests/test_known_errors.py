@@ -309,10 +309,13 @@ check("P1-2 手動執行條件涵蓋 workflow_dispatch",
       f"{len(jobs_if)} 個非 always() 的 schedule 條件 job")
 audit_section = wf.split("  schedule-miss-audit:", 1)[1].split(chr(10) + "  retry-or-report:", 1)[0] if "  schedule-miss-audit:" in wf and chr(10) + "  retry-or-report:" in wf else ""
 audit_condition = audit_section.split("    if: >-" + chr(10), 1)[1].split(chr(10) + "    runs-on:", 1)[0] if "    if: >-" + chr(10) in audit_section and chr(10) + "    runs-on:" in audit_section else ""
-check("P1-2 schedule-miss-audit 僅限 19:15 schedule 且通過 guard",
+check("P1-2 schedule-miss-audit 僅限 19:15 schedule，且不受資料 Guard 延遲阻擋",
       "github.event_name == 'schedule'" in audit_condition
       and "github.event.schedule == '15 11 * * 1-5'" in audit_condition
-      and "needs.schedule-guard.outputs.allowed == 'true'" in audit_condition,
+      and "needs.schedule-guard.outputs.allowed" not in audit_condition
+      and "needs: [schedule-guard]" not in audit_section
+      and "Asia/Taipei" in audit_section
+      and "len(eligible) == 5" in audit_section,
       audit_condition.strip() or "schedule-miss-audit condition 未找到")
 check("Digest P1：tw-stock 與 global-market 獨立執行，仍保留 schedule-guard 與班次限制",
       re.search(r"needs:\s*\[\s*schedule-guard\s*\]", wf) is not None

@@ -913,44 +913,97 @@ jobs:
   # 只偵測、不 dispatch、不碰資料；未見 Run 僅以 warning 呈現（GitHub 延遲屬常態，不應讓每日紅燈）。
   # 真正補跑仍交由既有 21:00／23:00 due-only catch-up，避免重複更新。
   schedule-miss-audit:
-    needs: [schedule-guard]
+    # 唯讀監控獨立於資料更新 Guard：即使 GitHub 將 schedule 延遲到跨日，
+    # 仍要查核最近已過 18:30 的台北工作日；不可因資料 Guard BLOCKED 而跳過監控。
     if: >-
       github.event_name == 'schedule' &&
-      github.event.schedule == '15 11 * * 1-5' &&
-      needs.schedule-guard.outputs.allowed == 'true' ||
-      (github.event_name == 'workflow_dispatch' && false)
+      github.event.schedule == '15 11 * * 1-5'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     steps:
-      - name: 查核今日 17:30 台股晚班是否有自動 Run
+      - name: 查核最近五個台北工作日 17:30 台股晚班是否準時建立 Run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          WINDOW="$(date -u +%F)T09:20:00Z..$(date -u +%F)T10:29:59Z"
-          echo "查核 UTC 建立窗口：$WINDOW（台北 17:20–18:29）"
-          if ! gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/daily-update.yml/runs?event=schedule&created=${WINDOW}&per_page=100" > "$RUNNER_TEMP/schedule-runs.json"; then
-            echo "::error::無法查詢 GitHub Actions runs API；監控結果未知，不得回報正常"
-            exit 1
-          fi
-          python3 - "$RUNNER_TEMP/schedule-runs.json" "$GITHUB_STEP_SUMMARY" <<'PY'
-          import json, sys
-          with open(sys.argv[1], encoding="utf-8") as f:
-              runs = json.load(f).get("workflow_runs", [])
-          runs.sort(key=lambda x: x.get("created_at", ""), reverse=True)
-          with open(sys.argv[2], "a", encoding="utf-8") as summary:
-              summary.write("### 17:30 台股晚班排程監控\n\n")
-              if runs:
-                  run = runs[0]
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          from datetime import datetime, timedelta, time, timezone
+          from zoneinfo import ZoneInfo
+
+          taipei = ZoneInfo("Asia/Taipei")
+          now = datetime.now(taipei)
+          eligible = []
+          day = now.date()
+          # 最多回看 10 個日曆日，取最近 5 個「已過 18:30」的台北工作日。
+          # 因此監控事件即使延遲跨日，仍會查核前一工作日，不會查錯 UTC 日期。
+          for _ in range(10):
+              cutoff = datetime.combine(day, time(18, 30), tzinfo=taipei)
+              if day.weekday() < 5 and cutoff <= now:
+                  eligible.append(day)
+                  if len(eligible) == 5:
+                      break
+              day -= timedelta(days=1)
+
+          if not eligible:
+              print("[schedule-miss-audit] 尚無已過 18:30 的台北工作日，無需查核。")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write("### 17:30 台股晚班排程監控\\n\\n- 結果：目前沒有已過查核截止時間的台北工作日。\\n")
+              raise SystemExit(0)
+
+          start_utc = datetime.combine(min(eligible), time.min, tzinfo=timezone.utc)
+          end_utc = now.astimezone(timezone.utc)
+          url = (
+              f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/"
+              f"daily-update.yml/runs?event=schedule&created="
+              f"{start_utc:%Y-%m-%dT%H:%M:%SZ}..{end_utc:%Y-%m-%dT%H:%M:%SZ}&per_page=100"
+          )
+          result = subprocess.run(["gh", "api", url], capture_output=True, text=True)
+          if result.returncode != 0:
+              print("::error::無法查詢 GitHub Actions runs API；監控結果未知，不得回報正常。")
+              print(result.stderr, file=sys.stderr)
+              raise SystemExit(1)
+
+          runs = json.loads(result.stdout).get("workflow_runs", [])
+          found_by_day = {}
+          for run in runs:
+              created = run.get("created_at")
+              if not created:
+                  continue
+              stamp = datetime.fromisoformat(created.replace("Z", "+00:00"))
+              local_day = stamp.astimezone(taipei).date()
+              # 台北 17:20–18:29 = UTC 同日 09:20–10:29；只計準時建立的 schedule Run。
+              start = datetime.combine(local_day, time(9, 20), tzinfo=timezone.utc)
+              end = datetime.combine(local_day, time(10, 29, 59), tzinfo=timezone.utc)
+              if start <= stamp <= end and local_day in eligible:
+                  found_by_day.setdefault(local_day, []).append(run)
+
+          missing = []
+          lines = ["### 17:30 台股晚班排程監控", ""]
+          for day in sorted(eligible):
+              matches = sorted(found_by_day.get(day, []),
+                               key=lambda item: item.get("created_at", ""), reverse=True)
+              if matches:
+                  run = matches[0]
                   state = run.get("conclusion") or run.get("status") or "unknown"
-                  line = f"找到自動排程 Run：{run.get('html_url')}（{state}）"
-                  print("[schedule-miss-audit] " + line)
-                  summary.write("- 結果：**已找到自動排程 Run**\n- " + line + "\n")
+                  lines.append(f"- {day}: **已找到準時 Run**（{state}）— {run.get('html_url')}")
+                  print(f"[schedule-miss-audit] {day}: found {run.get('html_url')} ({state})")
               else:
-                  msg = "未找到今日 17:30 台股晚班 schedule Run（查核窗口：台北 17:20–18:29）。"
-                  # GitHub 排程可延遲數小時；19:15 查核時 Run 可能尚未建立，屬預期內。
-                  # 僅警示、不以失敗結束；資料缺口由 21:00／23:00 補跑班與 check 模式的新鮮度檢查負責。
+                  missing.append(day)
+                  msg = f"{day}: 未找到台北 17:20–18:29 期間建立的 17:30 schedule Run。"
+                  lines.append(f"- {msg} **需留意**")
                   print("::warning::" + msg)
-                  summary.write("- 結果：**未見 Run（僅警示）**\n- " + msg + "\n- 復原：21:00／23:00 補跑班的 due 判斷會補齊未完成子任務；延遲的 Run 若晚到，會由 schedule-guard 成功 no-op。\n")
+
+          if missing:
+              lines.append("")
+              lines.append("資料工作仍由既有 21:00／23:00 due-only 補跑；本監控只讀取 Actions 紀錄，不啟動或修改資料工作。")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\\n".join(lines) + "\\n")
           PY
   # P2 失敗班自動重試：等全部 job 結束後判定（skipped 不算 failure）。
   # 有失敗且本次不是重試（inputs.retry != '1'）→ 重觸發自身一次（retry=1 防循環）。
