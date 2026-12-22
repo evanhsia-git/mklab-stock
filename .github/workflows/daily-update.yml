@@ -953,7 +953,7 @@ jobs:
           if not eligible:
               print("[schedule-miss-audit] 尚無已過 18:30 的台北工作日，無需查核。")
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-                  f.write("### 17:30 台股晚班排程監控\\n\\n- 結果：目前沒有已過查核截止時間的台北工作日。\\n")
+                  f.write("### 17:30 台股晚班排程監控\n\n- 結果：目前沒有已過查核截止時間的台北工作日。\n")
               raise SystemExit(0)
 
           start_utc = datetime.combine(min(eligible), time.min, tzinfo=timezone.utc)
@@ -1003,7 +1003,7 @@ jobs:
               lines.append("")
               lines.append("資料工作仍由既有 21:00／23:00 due-only 補跑；本監控只讀取 Actions 紀錄，不啟動或修改資料工作。")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-              f.write("\\n".join(lines) + "\\n")
+              f.write("\n".join(lines) + "\n")
           PY
   # P2 失敗班自動重試：等全部 job 結束後判定（skipped 不算 failure）。
   # 有失敗且本次不是重試（inputs.retry != '1'）→ 重觸發自身一次（retry=1 防循環）。

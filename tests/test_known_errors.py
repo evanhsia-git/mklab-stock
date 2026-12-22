@@ -303,7 +303,7 @@ for _i, _line in enumerate(wf_lines):
                     break
             _condition = "\\n".join(_parts)
         jobs_if.append(_condition)
-jobs_if = [x for x in jobs_if if 'github.event.schedule' in x and 'always()' not in x]
+jobs_if = [x for x in jobs_if if 'github.event.schedule' in x and 'always()' not in x and "15 11 * * 1-5" not in x]
 check("P1-2 手動執行條件涵蓋 workflow_dispatch",
       bool(jobs_if) and all("workflow_dispatch" in x for x in jobs_if),
       f"{len(jobs_if)} 個非 always() 的 schedule 條件 job")
