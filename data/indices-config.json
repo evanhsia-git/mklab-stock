@@ -400,7 +400,7 @@
       ],
       "etfs": [
         {
-          "name": "華夏滬深300 ETF",
+          "name": "華泰柏瑞滬深300 ETF",
           "yf": "510300.SS",
           "tracks": "CSI300",
           "since": 2012
@@ -409,7 +409,7 @@
           "name": "易方達創業板 ETF",
           "yf": "159915.SZ",
           "tracks": "創業板",
-          "since": 2015
+          "since": 2011
         }
       ]
     },
@@ -427,11 +427,13 @@
         {
           "name": "恆生科技指數",
           "yf": "^HSTECH",
+          "fallback_yf": "HSTECH.HK",
           "desc": "恆生科技指數"
         },
         {
           "name": "恆生國企指數",
           "yf": "^HSCEI",
+          "fallback_yf": "^HSCE",
           "desc": "H股企業指數"
         }
       ],
@@ -443,7 +445,7 @@
           "since": 1999
         },
         {
-          "name": "CSOP 滬深300",
+          "name": "華夏滬深300指數 ETF",
           "yf": "3188.HK",
           "tracks": "CSI300",
           "since": 2012
@@ -469,16 +471,16 @@
       ],
       "etfs": [
         {
-          "name": "iShares Core Nikkei 225",
+          "name": "NEXT FUNDS 日經225 ETF",
           "yf": "1321.T",
           "tracks": "Nikkei225",
-          "since": 2008
+          "since": 2001
         },
         {
-          "name": "MAXIS TOPIX",
+          "name": "MAXIS TOPIX ETF",
           "yf": "1348.T",
           "tracks": "TOPIX",
-          "since": 2006
+          "since": 2009
         }
       ]
     },
@@ -525,14 +527,15 @@
       ],
       "etfs": [
         {
-          "name": "iShares Core EURO STOXX 50",
+          "name": "iShares Core EURO STOXX 50 UCITS ETF",
           "yf": "EUN2.DE",
           "tracks": "EURO STOXX 50",
-          "since": 2010
+          "since": 2000
         },
         {
           "name": "Xtrackers DAX UCITS ETF",
           "yf": "XDAX.DE",
+          "fallback_yf": "DBXD.DE",
           "tracks": "DAX",
           "since": 2007
         }

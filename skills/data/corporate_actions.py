@@ -39,7 +39,8 @@ def _registry_path(root=None):
 # P0-1：合法事件類型與狀態。day_trade_only＝true 的事件來自「暫停先賣後買當沖交易
 # 預告」（TWTBAU1/TWTBAU2/tpex_intraday_trading_*），是交易限制、不是全面停牌：
 # 不得據此填 halt_from/resume_date、不得標 suspended、不得清現價（P0-2，6108 案例）。
-LEGAL_TYPES = ("split", "reverse_split", "capital_reduction")
+# stock_dividend＝無償配股（除權）：持股變多、股價等比例下修，還原方式與分割相同。
+LEGAL_TYPES = ("split", "reverse_split", "capital_reduction", "stock_dividend")
 LEGAL_STATUSES = ("planned", "pending", "done", "cancelled")
 # 合法狀態轉換（P0-1）：planned 經人工補登量化資料後轉 pending；done 只能由
 # pending（事件已生效）或明確收斂（collapse_resumed，P1-2）進入；cancelled 表取消/延期。

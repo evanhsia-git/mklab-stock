@@ -81,6 +81,8 @@ jobs:
       reason: ${{ steps.guard.outputs.reason }}
       taipei_now: ${{ steps.guard.outputs.taipei_now }}
       schedule: ${{ steps.guard.outputs.schedule }}
+      late: ${{ steps.guard.outputs.late }}
+      tw_session: ${{ steps.guard.outputs.tw_session }}
     steps:
       - name: 驗證排程實際時段（Asia/Taipei）
         id: guard
@@ -96,6 +98,8 @@ jobs:
           event = os.environ.get("EVENT_NAME", "")
           schedule = os.environ.get("SCHEDULE", "")
           allowed = False
+          late = False        # 主班晚到：放行，但所有子任務改由 due-gate 判斷是否需要更新
+          tw_session = False  # 台北平日 09:00–15:00：台股資料尚未定稿，不得更新台股
           reason = "unsupported event"
           now = datetime.now(ZoneInfo("Asia/Taipei"))
 
@@ -116,6 +120,7 @@ jobs:
               spec = windows.get(schedule)
               CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 1-5"}
               minute = now.hour * 60 + now.minute
+              tw_session = now.isoweekday() <= 5 and 9 * 60 <= minute < 15 * 60
               if spec:
                   days, start, end = spec
                   allowed = now.isoweekday() in days and start <= minute < end
@@ -124,8 +129,7 @@ jobs:
                   if schedule in CATCHUP_SCHEDULES:
                       # 補跑班：延遲數小時屬常態，時段窗口會讓補跑形同虛設。改為任意時段皆可，
                       # 只排除台北平日台股盤中（09:00–15:00，資料尚未定稿）；是否真的抓資料由 due-gate 決定。
-                      in_session = now.isoweekday() <= 5 and 9 * 60 <= minute < 15 * 60
-                      allowed = not in_session
+                      allowed = not tw_session
                   if schedule in CATCHUP_SCHEDULES:
                       reason = (f"now={now:%Y-%m-%d %H:%M:%S %Z}, dow={now.isoweekday()}, "
                                 f"schedule={schedule}, window=catchup-anytime-excl-session, "
@@ -134,6 +138,17 @@ jobs:
                       reason = (f"now={now:%Y-%m-%d %H:%M:%S %Z}, "
                                 f"dow={now.isoweekday()}, schedule={schedule}, "
                                 f"window={start:04d}-{end:04d}")
+
+                  # 主班晚到（GitHub 延遲數小時屬常態）：不再整班跳過，改為 due-only。
+                  # 台股主班與週末班避開台股盤中；美股早班只收當日 21:00 前，避開美股盤中。
+                  if not allowed:
+                      if schedule in {"30 9 * * 1-5", "30 10 * * 6,0"}:
+                          late = not tw_session
+                      elif schedule == "30 22 * * 1-5":
+                          late = now.isoweekday() in days and end <= minute < 21 * 60
+                      if late:
+                          allowed = True
+                          reason += "; late-due-only"
 
                   # P0 recovery: GitHub may deliver the prior-day 21:00 catch-up
                   # cron during the next Taiwan trading morning (e.g. 05:32).
@@ -153,6 +168,8 @@ jobs:
               out.write(f"reason={reason}\n")
               out.write(f"taipei_now={now.isoformat(timespec='seconds')}\n")
               out.write(f"schedule={schedule or 'manual'}\n")
+              out.write(f"late={str(late).lower()}\n")
+              out.write(f"tw_session={str(tw_session).lower()}\n")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("### daily-update 排程 Guard\n\n")
               summary.write(f"- 結果：**{'ALLOWED' if allowed else 'BLOCKED'}**\n")
@@ -212,6 +229,7 @@ jobs:
         id: due
         run: |
           SCHED="${{ steps.ctx.outputs.sched }}"
+          LATE="${{ needs.schedule-guard.outputs.late }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DOW="${{ steps.ctx.outputs.dow }}"
           DUE=""
@@ -233,6 +251,10 @@ jobs:
           if [[ "${{ inputs.group }}" == "tw-stock-daily-only" ]]; then
             # 專用手動驗證入口：只執行台股每日行情鏈，不觸發 ROE／財報／其他市場。
             add tw-stock-daily
+          elif [[ "$LATE" == "true" && "$SCHED" == "30 9 * * 1-5" ]]; then
+            ckd tw-stock-daily
+          elif [[ "$LATE" == "true" && "$SCHED" == "30 10 * * 6,0" ]]; then
+            ckd tw-stock-roe  # 晚到可能已跨日，不以星期判斷
           elif [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             add tw-stock-daily
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
@@ -440,6 +462,7 @@ jobs:
         id: due
         run: |
           SCHED="${{ steps.ctx.outputs.sched }}"
+          LATE="${{ needs.schedule-guard.outputs.late }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DOW="${{ steps.ctx.outputs.dow }}"
           DUE=""
@@ -458,7 +481,13 @@ jobs:
               fi
             fi
           }
-          if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
+          if [[ "$LATE" == "true" && "${{ needs.schedule-guard.outputs.tw_session }}" == "true" ]]; then
+            echo "美股早班於台股盤中晚到：略過台股 ETF，由後續班次更新"
+          elif [[ "$LATE" == "true" && "$SCHED" == "30 9 * * 1-5" ]]; then
+            ckd tw-etf-nav; ckd tw-etf-holdings; ckd tw-etf-qa
+          elif [[ "$LATE" == "true" && "$SCHED" == "30 10 * * 6,0" ]]; then
+            ckd tw-etf-meta  # 晚到可能已跨日，不以星期判斷
+          elif [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             add tw-etf-nav; add tw-etf-holdings
             [[ "$DOW" == "1" ]] && add tw-etf-qa
           elif [[ "$SCHED" == "30 10 * * 6,0" ]]; then
@@ -605,6 +634,7 @@ jobs:
         id: due
         run: |
           SCHED="${{ steps.ctx.outputs.sched }}"
+          LATE="${{ needs.schedule-guard.outputs.late }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
           # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
@@ -621,7 +651,9 @@ jobs:
               fi
             fi
           }
-          if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
+          if [[ "$LATE" == "true" ]]; then
+            ckd us-stock-daily
+          elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-stock-daily"
           elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
             ckd us-stock-daily
@@ -738,6 +770,7 @@ jobs:
         id: due
         run: |
           SCHED="${{ steps.ctx.outputs.sched }}"
+          LATE="${{ needs.schedule-guard.outputs.late }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
           # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
@@ -754,7 +787,9 @@ jobs:
               fi
             fi
           }
-          if [[ "$SCHED" == "30 22 * * 1-5" ]]; then
+          if [[ "$LATE" == "true" ]]; then
+            ckd us-etf-daily; ckd us-etf-holdings
+          elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="us-etf-daily"
             ckd us-etf-holdings
           elif [[ "$SCHED" == "0 13 * * *" || "$SCHED" == "0 15 * * 1-5" ]]; then
@@ -848,6 +883,7 @@ jobs:
         id: due
         run: |
           SCHED="${{ steps.ctx.outputs.sched }}"
+          LATE="${{ needs.schedule-guard.outputs.late }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
           # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
@@ -864,7 +900,11 @@ jobs:
               fi
             fi
           }
-          if [[ "$SCHED" == "30 9 * * 1-5" ]]; then
+          if [[ "$LATE" == "true" && "$SCHED" == "30 9 * * 1-5" ]]; then
+            ckd global-indices
+          elif [[ "$LATE" == "true" && "$SCHED" == "30 22 * * 1-5" ]]; then
+            ckd global-history
+          elif [[ "$SCHED" == "30 9 * * 1-5" ]]; then
             DUE="global-indices"
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
             DUE="global-history"
@@ -1115,6 +1155,12 @@ jobs:
         run: |
           if [[ "${{ github.event.inputs.group }}" == "tw-stock-daily-only" ]]; then
             echo "單一台股行情手動驗證模式：停用整組 workflow 自動重觸發，避免重跑其他任務"
+            exit 0
+          fi
+
+          # 自動重試會以 group=all 重跑（含台股）；台股盤中不得觸發，交由後續班次補齊。
+          if [[ "${{ github.event_name }}" == "schedule" && "${{ needs.schedule-guard.outputs.tw_session }}" == "true" ]]; then
+            echo "台股盤中：不自動重試，由後續班次的到期判斷補齊"
             exit 0
           fi
 

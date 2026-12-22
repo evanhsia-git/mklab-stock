@@ -2567,6 +2567,104 @@ class ScheduleAuditTests(unittest.TestCase):
                     with open(summary, encoding="utf-8") as f:
                         self.assertIn(f"{market} append_prices 正式寫入 exit={code}", f.read())
 
+    def _run_guard(self, schedule, taipei):
+        """執行 workflow 內的 guard 程式本體，以固定台北時間取代 now()。"""
+        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as source:
+            body = source.read().split("python3 - <<'PY'\n", 1)[1].split("\n          PY\n", 1)[0]
+        code = textwrap.dedent(body)
+        self.assertIn("from datetime import datetime\n", code)
+        code = code.replace("from datetime import datetime\n",
+                            "import datetime as _d\n"
+                            "class datetime(_d.datetime):\n"
+                            "    @classmethod\n"
+                            "    def now(cls, tz=None):\n"
+                            f"        return cls.fromisoformat({taipei!r}).replace(tzinfo=tz)\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "out")
+            env = dict(os.environ, EVENT_NAME="schedule", SCHEDULE=schedule,
+                       GITHUB_OUTPUT=out, GITHUB_STEP_SUMMARY=os.path.join(tmp, "summary"))
+            done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            with open(out, encoding="utf-8") as f:
+                values = dict(line.rstrip("\n").split("=", 1) for line in f)
+        return values, done.stdout
+
+    def test_late_primary_shifts_are_admitted_as_due_only(self):
+        tw, us, weekend = "30 9 * * 1-5", "30 22 * * 1-5", "30 10 * * 6,0"
+        cases = [  # (cron, 台北時間, allowed, late, tw_session)
+            (tw, "2026-12-22T17:40:00", "true", "false", "false"),
+            (tw, "2026-12-22T03:16:00", "true", "true", "false"),
+            (tw, "2026-12-19T09:30:00", "true", "true", "false"),   # 週六非盤中
+            (tw, "2026-12-22T10:00:00", "false", "false", "true"),
+            (weekend, "2026-12-20T23:46:00", "true", "true", "false"),
+            (weekend, "2026-12-21T09:30:00", "false", "false", "true"),
+            (us, "2026-12-22T06:40:00", "true", "false", "false"),
+            (us, "2026-12-22T11:27:00", "true", "true", "true"),
+            (us, "2026-12-16T17:56:00", "true", "true", "false"),
+            (us, "2026-12-22T21:00:00", "false", "false", "false"),  # 接近美股開盤
+            (us, "2026-12-23T00:30:00", "false", "false", "false"),
+            ("0 15 * * 1-5", "2026-12-22T06:27:00", "true", "false", "false"),
+            ("0 15 * * 1-5", "2026-12-22T10:00:00", "false", "false", "true"),
+        ]
+        for cron, at, allowed, late, tw_session in cases:
+            with self.subTest(cron=cron, at=at):
+                values, _ = self._run_guard(cron, at)
+                self.assertEqual((values["allowed"], values["late"], values["tw_session"]),
+                                 (allowed, late, tw_session))
+
+    def test_late_primary_shift_is_benign_in_watchdog(self):
+        _, stdout = self._run_guard("30 9 * * 1-5", "2026-12-22T03:16:00")
+        run = {"databaseId": 1, "createdAt": "2026-12-21T19:16:00Z",
+               "status": "completed", "conclusion": "success"}
+        item = g.audit_schedule_run(run, "SCHEDULE: 30 9 * * 1-5\n" + stdout)
+        self.assertEqual(item["classification"], "CATCHUP_EXECUTED")
+        unmarked = g.audit_schedule_run(
+            run, "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=true")
+        self.assertEqual(unmarked["classification"], "OUT_OF_WINDOW_EXECUTED")
+
+    def _run_due_gate(self, job, sched, late, tw_session="false", dow="2", not_due=()):
+        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as source:
+            section = source.read().split(f"\n  {job}:\n", 1)[1]
+        step = section.split("- name: 到期判斷（due-gate）", 1)[1]
+        script = textwrap.dedent(step.split("        run: |\n", 1)[1].split("\n      - ", 1)[0])
+        values = {"steps.ctx.outputs.sched": sched, "steps.ctx.outputs.mode": "scheduled",
+                  "steps.ctx.outputs.dow": dow, "needs.schedule-guard.outputs.late": late,
+                  "needs.schedule-guard.outputs.tw_session": tw_session}
+        script = re.sub(r"\$\{\{\s*(.*?)\s*\}\}", lambda m: values.get(m.group(1), ""), script)
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = os.path.join(tmp, "python")
+            with open(fake, "w", encoding="utf-8") as f:
+                f.write("#!/bin/sh\ncase \" $NOT_DUE \" in *\" $3 \"*) exit 1;; esac\nexit 0\n")
+            os.chmod(fake, 0o755)
+            out = os.path.join(tmp, "env")
+            env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
+                       GITHUB_ENV=out, NOT_DUE=" ".join(not_due))
+            done = subprocess.run(["bash", "-e", "-c", script], env=env, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            with open(out, encoding="utf-8") as f:
+                return f.read().strip().split("=", 1)[1].split()
+
+    def test_late_shift_tasks_go_through_due_gate(self):
+        tw, us, weekend = "30 9 * * 1-5", "30 22 * * 1-5", "30 10 * * 6,0"
+        run = self._run_due_gate
+        # 準時：維持原行為，直接執行
+        self.assertEqual(run("tw-stock", tw, "false", not_due=["tw-stock-daily"]), ["tw-stock-daily"])
+        # 晚到：到期才跑
+        self.assertEqual(run("tw-stock", tw, "true"), ["tw-stock-daily"])
+        self.assertEqual(run("tw-stock", tw, "true", not_due=["tw-stock-daily"]), [])
+        self.assertEqual(run("us-stock", us, "true", not_due=["us-stock-daily"]), [])
+        self.assertEqual(run("us-etf", us, "true", not_due=["us-etf-daily"]), ["us-etf-holdings"])
+        self.assertEqual(run("global-market", tw, "true"), ["global-indices"])
+        self.assertEqual(run("global-market", us, "true"), ["global-history"])
+        # 週末班跨日後仍執行原班任務
+        self.assertEqual(run("tw-stock", weekend, "true", dow="7"), ["tw-stock-roe"])
+        self.assertEqual(run("tw-etf", weekend, "true", dow="1"), ["tw-etf-meta"])
+        # 美股早班在台股盤中晚到：不碰台股 ETF
+        self.assertEqual(run("tw-etf", us, "true", tw_session="true"), [])
+        self.assertIn("tw-etf-nav", run("tw-etf", us, "true", tw_session="false"))
+
     def test_monthly_p3_audit_occurs_only_on_month_start_and_accepts_next_day_delay(self):
         tz = ZoneInfo("Asia/Taipei")
         delayed = g.audit_schedule_run(

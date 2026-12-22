@@ -676,6 +676,8 @@ SCHEDULE_AUDIT_START_AT = dt.datetime.fromisoformat("2026-12-16T14:55:13+08:00")
 SECONDARY_SCHEDULES = {"15 11 * * 1-5", "0 13 * * *", "0 15 * * 1-5"}
 # 補跑班（改由 due-gate 決定，任意時段可執行；台北平日 09–15 盤中除外）。
 CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 1-5"}
+# 主班晚到時 guard 以此標記放行，僅執行 due-gate 判定到期的子任務。
+LATE_DUE_MARKER = "; late-due-only"
 # 已改名的 cron：歷史 Run 的 log 仍記錄舊字串，稽核時對應到現行班次，避免誤報 MONITORING_FAILURE。
 LEGACY_SCHEDULE_ALIASES = {"0 15 * * 0-4": "0 15 * * 1-5"}
 # 一個預期班次的認領窗口：自 expected_at 起 24 小時內建立的 Run 都屬於該班次。
@@ -786,6 +788,11 @@ def audit_schedule_run(run, log_text):
     if schedule in CATCHUP_SCHEDULES and result["run_conclusion"] == "success" and result["guard_allowed"] is not None:
         result["classification"] = "CATCHUP_EXECUTED" if result["guard_allowed"] else "DELAYED_NOOP"
         result["note"] = "補跑班依 due-gate 判定執行（任意時段，台股盤中除外）" if result["guard_allowed"] else "補跑班被 Guard 攔截並以成功 no-op 結束（非故障）"
+        return result
+    if (not in_window and result["guard_allowed"] is True
+            and result["run_conclusion"] == "success" and LATE_DUE_MARKER in (log_text or "")):
+        result["classification"] = "CATCHUP_EXECUTED"
+        result["note"] = "主班晚到；Guard 放行並依 due-gate 判定執行（不代表資料完整）"
         return result
     if in_window:
         if result["guard_allowed"] is None:
