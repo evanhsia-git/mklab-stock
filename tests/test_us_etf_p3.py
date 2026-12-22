@@ -213,12 +213,13 @@ class Readers(TempRepo):
         rows = [row(s, d, close=c) for d, c in (("2026-12-18", 1.0), ("2026-12-21", 2.0))
                 for s in ("SPY", "QQQ", "VTI")]
         doc = month_doc(rows)
-        for mod in (database_audit, telegram_report, build_digest):
-            with self.subTest(mod.__name__):
-                self.assertTrue(mod._validate_etf_month_file(doc, "us-etf", "2026-12"))
-                self.assertEqual({e["yf"]: e["close"] for e in mod._us_etf_overview(doc)}, {"SPY": 2.0, "QQQ": 2.0})
-                self.assertFalse(mod._validate_etf_month_file(month_doc(rows + [rows[0]]), "us-etf", "2026-12"))
-                self.assertFalse(mod._validate_etf_month_file(month_doc([row("0050.TW")]), "us-etf", "2026-12"))
+        for mod in (database_audit, telegram_report, build_digest):  # 三個讀取端共用同一份規則
+            self.assertIs(mod.market_months, market_months)
+        self.assertTrue(market_months.valid_etf_month(doc, "us-etf", "2026-12"))
+        self.assertEqual({e["yf"]: e["close"] for e in market_months.us_etf_overview(doc["market_data"])},
+                         {"SPY": 2.0, "QQQ": 2.0})
+        self.assertFalse(market_months.valid_etf_month(month_doc(rows + [rows[0]]), "us-etf", "2026-12"))
+        self.assertFalse(market_months.valid_etf_month(month_doc([row("0050.TW")]), "us-etf", "2026-12"))
 
 
 class CompactFormat(TempRepo):

@@ -821,7 +821,7 @@ class TestTWUSIndependentFallback(unittest.TestCase):
 
 
 class TestMacroReaderFallback(unittest.TestCase):
-    """Macro Reader 錯誤 domain/month fallback 測試：直接呼叫正式 _validate_macro_structure() 和 _load_latest_macro()。"""
+    """Macro Reader 錯誤 domain/month fallback 測試：直接呼叫正式 valid_entries_doc() 和 _load_latest_macro()。"""
 
     @classmethod
     def setUpClass(cls):
@@ -834,7 +834,7 @@ class TestMacroReaderFallback(unittest.TestCase):
         cls._tg_patch.stop()
 
     def test_macro_normal_valid(self):
-        """正常 Macro 月檔可以被 _validate_macro_structure 通過。"""
+        """正常 Macro 月檔可以被 valid_entries_doc 通過。"""
         good_doc = {
             "meta": {
                 "data_domain": "global-market",
@@ -844,7 +844,7 @@ class TestMacroReaderFallback(unittest.TestCase):
             },
             "macro": {"vix": {"value": 20.0, "unit": "", "label": "VIX", "as_of": "2026-12-18"}},
         }
-        self.assertTrue(tg_module._validate_macro_structure(good_doc))
+        self.assertTrue(market_months.valid_entries_doc(good_doc, "macro", TEST_MONTH))
 
     def test_macro_wrong_domain_not_valid(self):
         """錯誤 data_domain 不可視為有效新檔。"""
@@ -852,7 +852,7 @@ class TestMacroReaderFallback(unittest.TestCase):
             "meta": {"data_domain": "wrong-domain", "data_category": "macro", "month": "2026-12"},
             "macro": {"vix": 20},
         }
-        self.assertFalse(tg_module._validate_macro_structure(bad_doc))
+        self.assertFalse(market_months.valid_entries_doc(bad_doc, "macro", TEST_MONTH))
 
     def test_macro_wrong_category_not_valid(self):
         """錯誤 data_category 不可視為有效新檔。"""
@@ -860,7 +860,7 @@ class TestMacroReaderFallback(unittest.TestCase):
             "meta": {"data_domain": "global-market", "data_category": "indices", "month": "2026-12"},
             "macro": {"vix": 20},
         }
-        self.assertFalse(tg_module._validate_macro_structure(bad_doc))
+        self.assertFalse(market_months.valid_entries_doc(bad_doc, "macro", TEST_MONTH))
 
     def test_macro_wrong_month_not_valid(self):
         """錯誤 meta.month 不可視為有效新檔（透過 _load_latest_macro 驗證）。"""
@@ -885,7 +885,7 @@ class TestMacroReaderFallback(unittest.TestCase):
             "meta": {"data_domain": "global-market", "data_category": "macro", "month": "2026-12"},
             "macro": {},
         }
-        self.assertFalse(tg_module._validate_macro_structure(bad_doc))
+        self.assertFalse(market_months.valid_entries_doc(bad_doc, "macro", TEST_MONTH))
 
     def test_macro_fallback_source_marker(self):
         """新月檔錯誤時，正式 Reader fallback 到舊 Macro，source marker 正確。"""
@@ -1014,29 +1014,16 @@ sys.path.insert(0, os.path.join(_root_dir, "scripts"))
 sys.path.insert(0, os.path.join(_root_dir, "skills", "data"))
 
 # ── 直接 import 正式讀取器的函式 ──
-from telegram_report import (  # noqa: E402
-    _canonical_key as tg_canonical_key,
-    _validate_indices_structure as tg_validate_indices,
-    _validate_etfs_structure as tg_validate_etfs,
-    _load_latest_indices as tg_load_latest_indices,
-)
+from telegram_report import _load_latest_indices as tg_load_latest_indices  # noqa: E402
 import telegram_report as tg_module  # 用於 patch _fetch_json_or_none
 
-from database_audit import (  # noqa: E402
-    _canonical_key as da_canonical_key,
-    _validate_indices_structure as da_validate_indices,
-    _validate_etfs_structure as da_validate_etfs,
-    _load_latest_indices as da_load_latest_indices,
-)
+from database_audit import _load_latest_indices as da_load_latest_indices  # noqa: E402
 import database_audit as da_module  # 用於修改 DATA 路徑
 
-from build_digest import (  # noqa: E402
-    _canonical_key as bd_canonical_key,
-    _validate_indices_structure as bd_validate_indices,
-    _validate_etfs_structure as bd_validate_etfs,
-    _load_latest_indices as bd_load_latest_indices,
-)
+from build_digest import _load_latest_indices as bd_load_latest_indices  # noqa: E402
 import build_digest as bd_module  # 用於修改 DATA_DIR 路徑
+
+import market_months  # 三個讀取器共用的規則
 
 # ===== 測試月份設定（動態，與正式 _current_month() 保持同步）=====
 # 測試使用固定月份，並 patch 三個正式模組的 _current_month() 回傳此月份，
@@ -1044,14 +1031,12 @@ import build_digest as bd_module  # 用於修改 DATA_DIR 路徑
 TEST_MONTH = "2026-12"
 
 
-# ===== P0-2：去重鍵測試（直接 import 正式 _canonical_key，不另寫簡化邏輯）=====
+# ===== P0-2：去重鍵測試（三個讀取器共用 market_months.canonical_key）=====
 class TestFormalCanonicalKey(unittest.TestCase):
-    """直接驗證正式讀取器的 _canonical_key()，所有三個模組必須一致。"""
+    """直接驗證三個讀取器共用的 canonical_key()。"""
 
     modules = [
-        ("telegram", tg_canonical_key),
-        ("database_audit", da_canonical_key),
-        ("build_digest", bd_canonical_key),
+        ("market_months", market_months.canonical_key),
     ]
 
     def test_code_priority_all_modules(self):
@@ -1083,12 +1068,11 @@ class TestFormalCanonicalKey(unittest.TestCase):
 
 # ===== P0-3：結構驗證測試（直接呼叫正式驗證函式，不只用 isinstance 測內建行為）=====
 class TestFormalStructureValidation(unittest.TestCase):
-    """直接呼叫正式 _validate_indices_structure() / _validate_etfs_structure()。"""
+    """直接呼叫三個讀取器共用的 valid_rows_doc()。"""
 
     modules = [
-        ("telegram", tg_validate_indices, tg_validate_etfs),
-        ("database_audit", da_validate_indices, da_validate_etfs),
-        ("build_digest", bd_validate_indices, bd_validate_etfs),
+        ("market_months", lambda doc: market_months.valid_rows_doc(doc, "indices"),
+         lambda doc: market_months.valid_rows_doc(doc, "etfs")),
     ]
 
     def test_root_not_dict(self):

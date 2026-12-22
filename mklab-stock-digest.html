@@ -14,23 +14,15 @@
 <link rel="stylesheet" href="assets/css/mobile.css">
 </head>
 <body>
-<header class="sticky-header" role="banner">
-    <div id="utilbar" class="utilbar">
-    <a class="brand" id="brand" href="index.html" aria-label="回首頁"></a>
-    <span class="spacer"></span>
-    <button class="mobile-menu-btn" onclick="MKLAB.Drawer.toggle()" aria-label="開啟選單">
-      <span class="hamburger">☰</span>
-    </button>
-  </div>
-<nav id="mainNav" class="nav" aria-label="主導覽"></nav>
-  <div class="freshness" aria-live="polite">資料載入中…</div>
-</header>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-  <button class="close-x" onclick="MKLAB.Drawer.close()" aria-label="關閉抽屜">×</button>
-  <div class="drawer-content" id="drawerContent"></div>
-</aside>
-<div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
+<script src="assets/js/page-shell.js"></script>
 <main class="wrap">
+
+<section id="digestSection">
+<div class="section-title">每日市場摘要 <a class="link rss-link" href="rss.xml">訂閱 RSS ↗</a></div>
+<div id="digestList"></div>
+<p class="muted-small-top" id="digestEmpty" style="display:none;">目前還沒有任何每日摘要，需等待 GitHub Actions 排程首次執行後才會有資料。</p>
+<p class="muted-small-top">本頁顯示最近 10 份摘要（由新到舊），較舊的摘要保留於資料檔。摘要每個交易日收盤後自動產生，僅供研究參考，非投資建議。</p>
+</section>
 
 <section id="eventSection">
 <div class="section-title" id="evTitle">大盤重大事件時間軸（加權指數 5 日累積漲跌 ±15%）</div>
@@ -63,12 +55,6 @@
   <div id="annualTable" style="margin-top:12px;"></div>
 </section>
 
-<section id="digestSection">
-<div class="section-title">每日市場摘要 <a class="link rss-link" href="rss.xml">訂閱 RSS ↗</a></div>
-<div id="digestList"></div>
-<p class="muted-small-top" id="digestEmpty" style="display:none;">目前還沒有任何每日摘要，需等待 GitHub Actions 排程首次執行後才會有資料。</p>
-<p class="muted-small-top">摘要每個交易日收盤後自動產生，僅供研究參考，非投資建議。</p>
-</section>
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
@@ -286,6 +272,8 @@
       document.getElementById('annualNote').textContent = '年度統計資料載入失敗，請稍後重新整理。';
     }
   }
+
+  const DIGEST_SHOW = 10;  // 每日市場摘要顯示份數（以摘要份數計，不是日曆日）
 
   function digestCard(d) {
     const m = d.market;
@@ -509,23 +497,24 @@
     renderAnnualFromSeries();
     try {
       const idx = await MKLAB.data.json('digest/index');
-      // 只接受正式 YYYYMMDD 日期；讀取索引內全部候選，再挑出最近 30 筆有效摘要。
-      // 不讓損壞或缺漏的項目佔用前 5 筆名額。
-      const dates = ((idx && Array.isArray(idx.dates)) ? idx.dates : [])
-        .filter(d => /^\d{8}$/.test(String(d || '')));
+      // 只接受正式 YYYYMMDD 日期，去重後由新到舊排列。
+      const dates = [...new Set(((idx && Array.isArray(idx.dates)) ? idx.dates : []).map(d => String(d || '')))]
+        .filter(d => /^\d{8}$/.test(d)).sort().reverse();
       if (!dates.length) { document.getElementById('digestEmpty').style.display = 'block'; return; }
-      // 每日摘要存成月份檔 digest-YYYY-MM.json；同月只下載一次，單月失敗不影響其他月份。
-      const months = {};
-      await Promise.all([...new Set(dates.map(d => d.slice(0, 4) + '-' + d.slice(4, 6)))].map(m =>
-        MKLAB.data.json('digest/digest-' + m).then(doc => { months[m] = (doc && doc.digests) || {}; }).catch(() => { months[m] = {}; })
-      ));
-      const loaded = dates.map(d => ({ requestedDate: d, data: months[d.slice(0, 4) + '-' + d.slice(4, 6)][d] }));
-      const digests = loaded
-        .filter(x => x.data && /^\d{4}-\d{2}-\d{2}$/.test(String(x.data.date || ''))
-          && x.data.date.replace(/-/g, '') === x.requestedDate
-          && typeof x.data.generated_at === 'string')
-        .slice(0, 30)
-        .map(x => x.data);
+      // 每日摘要存成月份檔 digest-YYYY-MM.json；由最新月份往前讀，湊滿 DIGEST_SHOW 份有效摘要即停。
+      // 損壞或缺漏的項目不佔名額；單月讀取失敗不影響其他月份。較舊的摘要只保留在月份檔，不顯示。
+      const digests = [];
+      const months = [...new Set(dates.map(d => d.slice(0, 4) + '-' + d.slice(4, 6)))];
+      for (const m of months) {
+        if (digests.length >= DIGEST_SHOW) break;
+        const doc = await MKLAB.data.json('digest/digest-' + m).catch(() => null);
+        const byDate = (doc && doc.digests) || {};
+        dates.filter(d => d.startsWith(m.replace('-', ''))).forEach(d => {
+          const x = byDate[d];
+          if (digests.length < DIGEST_SHOW && x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || ''))
+            && x.date.replace(/-/g, '') === d && typeof x.generated_at === 'string') digests.push(x);
+        });
+      }
       document.getElementById('digestList').innerHTML = digests.map(digestCard).join('');
       if (!digests.length) document.getElementById('digestEmpty').style.display = 'block';
       await MKLAB.loadFreshness();
@@ -537,11 +526,5 @@
   });
 </script>
 </main>
-<footer class="footer" role="contentinfo">
-  <div class="footer-inner">
-    <span class="disclaimer-footer">免責聲明：本網站所有資料與評分僅供研究與教育參考，不構成任何投資建議。使用者應自行判斷並承擔投資風險。</span>
-    <a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a>
-  </div>
-</footer>
 </body>
 </html>

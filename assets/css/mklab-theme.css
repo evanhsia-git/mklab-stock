@@ -73,9 +73,10 @@ a.fab-btn:hover, a.fab-btn:active, a.fab-btn:focus, a.fab-btn:visited{
 }
 
 /* Noto Sans TC (Traditional Chinese) - OFL licensed */
+/* 400 與 700 共用 noto-700.woff2：原 noto-400.woff2 內容與它完全相同（皆為 Bold），瀏覽器只需下載一次 */
 @font-face {
   font-family: 'Noto Sans TC';
-  src: url('../fonts/noto-400.woff2') format('woff2');
+  src: url('../fonts/noto-700.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

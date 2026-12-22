@@ -29,4 +29,4 @@ version: 1.0
 - `qa-gate.yml`：push／PR 時跑測試與 `skills/qa-gate/qa_gate.py`（含 HTML 結構檢查）
 - `github-pages.yml`：PR 只做建置檢查（build-check），main 才部署
 
-每頁共用的導覽列／抽屜由 `assets/js/mklab-core.js` 在瀏覽器端注入，不需要同步腳本。
+每頁共用的頁首／抽屜／頁尾由 `assets/js/page-shell.js` 與 `assets/js/mklab-core.js` 在瀏覽器端注入，不需要同步腳本。
