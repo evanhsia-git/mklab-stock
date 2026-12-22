@@ -18,6 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
+import corporate_actions  # noqa: E402
 import data_rules  # noqa: E402
 import scope_rules  # noqa: E402
 
@@ -125,7 +126,8 @@ def apply_corporate_actions(doc, notes, today=None):
     # 2026-11-15：已完成（done）的分割也要標示，否則 0052／00631L 的 K 線跳空
     # 在畫面上沒有「已分割 N:1」可解釋。未確認的自動偵測（detected）一律不寫入
     # ——避免把真實崩跌標成公司行為。
-    acts = [a for a in reg.get("actions", []) if a.get("status") != "detected"]
+    # 同一檔有多次事件時只內嵌最新一筆（與 QA parity 同一挑選規則）
+    acts = corporate_actions.snapshot_actions(reg.get("actions", []))
     if not acts:
         return []
     today = today or dt.date.today().isoformat()

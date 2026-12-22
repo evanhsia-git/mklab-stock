@@ -242,9 +242,13 @@ class TestDetectorScript(unittest.TestCase):
                 {"sym": "9999", "before_date": "20260102", "before_close": 100,
                  "after_date": "20260105", "after_close": 20, "implied_ratio": 5.0,
                  "drop_pct": -80.0}]
-        confirmed = [{"sym": "0052", "status": "done", "ratio": 7.0, "source": "x"}]
+        confirmed = [{"sym": "0052", "status": "done", "ratio": 7.0, "source": "x",
+                      "resume_date": "2025-11-26"}]
         out = dc.build_candidates(hits, confirmed)
         self.assertEqual([c["sym"] for c in out], ["9999"])
+        # 同一檔的另一次跳空（登記的是別的日期）仍須回報，不可只因代號登記過就略過
+        old = [dict(confirmed[0], resume_date="2025-08-01")]
+        self.assertEqual([c["sym"] for c in dc.build_candidates(hits, old)], ["0052", "9999"])
 
     def test_candidate_has_no_ratio_until_confirmed(self):
         """候選不得帶倍數——帶了就會被 load_actions 拿去還原（可能把崩跌還原掉）。"""
@@ -668,6 +672,29 @@ class P0SchemaCompat(unittest.TestCase):
         out, applied = mod_ca.adjust_rows("6669", rows, [a])
         self.assertEqual(len(applied), 1)
         self.assertAlmostEqual(out[0][4], 2614.99, places=2)
+
+    def test_small_event_uses_official_pre_close(self):
+        """配股 2%：跳空小於日常波動，須以官方 pre_close 判斷原始價或已還原。"""
+        a = {"sym": "X", "type": "stock_dividend", "ratio": 1.02, "cash_refund": 0, "pre_close": 102.0,
+             "resume_date": "2026-09-02", "status": "done", "source": "TWSE"}
+        raw = [("20260901", 102, 102, 102, 102.0), ("20260902", 102, 102, 102, 102.5)]
+        out, applied = mod_ca.adjust_rows("X", raw, [a])
+        self.assertEqual((len(applied), out[0][4]), (1, 100.0))
+        self.assertEqual(mod_ca.adjust_rows("X", out, [a])[1], [])      # 冪等：不二次還原
+
+    def test_multiple_events_per_symbol(self):
+        """同一檔多次事件：快照內嵌最新一筆、parity 只比該筆；舊事件不擋新預告。"""
+        def ev(day, status="done", ratio=1.1):
+            return {"sym": "X", "type": "stock_dividend", "ratio": ratio, "cash_refund": 0, "halt_from": None,
+                    "resume_date": day, "status": status, "source": "TWSE"}
+        a, b = ev("2025-09-01"), ev("2026-09-01", ratio=1.2)
+        self.assertEqual(mod_ca.snapshot_actions([b, a]), [b])
+        self.assertEqual(mod_ca.parity_diffs({"actions": [b, a]}, [{"sym": "X", "corporate_action": dict(b)}]), [])
+        p = ev("2026-01-01", status="pending")
+        self.assertEqual(mod_ca.snapshot_actions([p, b]), [p])           # 停牌狀態依 pending 判定
+        self.assertFalse(mod_ca.notice_registered([a, b], "X", "2026-12-07"))
+        self.assertTrue(mod_ca.notice_registered([a, b], "X", "2026-08-28"))
+        self.assertTrue(mod_ca.notice_registered([p], "X", "2026-12-07"))
 
     def test_invalid_type_rejected(self):
         a = {"sym": "9999", "name": "測試", "type": "merger", "status": "planned", "source": "x"}

@@ -50,6 +50,17 @@
     }).sort(function (a, b) { return eventDate(a) < eventDate(b) ? -1 : 1; });
   }
 
+  /** 回補來源的歷史可能已經還原過，不可再除一次。prev／next＝事件前最後一根、事件後第一根收盤 */
+  function alreadyAdjusted(prev, next, a, ratio, refund) {
+    const pre = Number(a.pre_close);
+    // 有官方事件前收盤：直接比對（小幅配股的跳空小於日常波動，無法從跳空判斷）
+    if (pre > 0) return Math.abs(prev - (pre - refund) / ratio) < Math.abs(prev - pre);
+    // 沒有時：實際跳空比「理論跳空」更接近「無跳空」即視為已還原
+    const expected = Math.log(prev * ratio / (prev - refund));
+    const observed = Math.log(prev / next);
+    return !(Math.abs(observed - expected) < Math.abs(observed));
+  }
+
   /**
    * 把事件日之前的收盤價還原到事件後的基準。rows = [{d, c}]（由舊到新）。
    * 回傳 { rows: [{d, c: 還原價, raw: 原始價}], applied: [實際套用的事件] }，不改動輸入。
@@ -63,11 +74,7 @@
       const refund = Number(a.cash_refund) || 0;
       const first = out.findIndex(function (r) { return r.d >= cut; });
       if (first <= 0) return;  // 事件前或事件後沒有資料（例如尚未復牌）→ 沒有兩段要接
-      // 回補來源的歷史可能已經還原過：實際跳空比「理論跳空」更接近「無跳空」時不再除一次
-      const prev = out[first - 1].c;
-      const expected = Math.log(prev * ratio / (prev - refund));
-      const observed = Math.log(prev / out[first].c);
-      if (!(Math.abs(observed - expected) < Math.abs(observed))) return;
+      if (alreadyAdjusted(out[first - 1].c, out[first].c, a, ratio, refund)) return;
       for (let i = 0; i < first; i++) out[i].c = (out[i].c - refund) / ratio;
       applied.push(a);
     });

@@ -29,6 +29,9 @@ import os
 import sys
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import corporate_actions as ca  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCHEDULE = os.path.join(ROOT, "data", "corporate-actions-schedule.json")
 REGISTRY = os.path.join(ROOT, "data", "corporate-actions.json")
@@ -153,7 +156,7 @@ def write_schedule(path, events, sources=None, today=None):
 def register_planned(registry_path, events, today=None):
     """把尚未登錄的預告事件以 status=planned、ratio=None 寫進 registry。
 
-    回傳新加入的代號（排序）。已存在者（任何 status）一律不覆寫——人工登錄的
+    回傳新加入的代號（排序）。同一事件已存在者一律不覆寫（更早已完成的事件不算同一事件）——人工登錄的
     比率與停牌日比預告精確，不可被預告蓋掉。
     """
     today = today or dt.date.today().isoformat()
@@ -162,10 +165,9 @@ def register_planned(registry_path, events, today=None):
             reg = json.load(f)
     except (OSError, json.JSONDecodeError):
         reg = {"meta": {}, "actions": []}
-    have = {str(a.get("sym")) for a in reg.get("actions", [])}
     added = []
     for e in events:
-        if e["sym"] in have:
+        if ca.notice_registered(reg.get("actions", []), e["sym"], e.get("day_trade_suspend_from")):
             continue
         if (e.get("day_trade_suspend_to") or e.get("day_trade_suspend_from") or "") < today:
             continue          # 已過去的預告不補登（事件已完成者另有偵測器負責）
@@ -186,7 +188,6 @@ def register_planned(registry_path, events, today=None):
                             f"（民國，＝{e['day_trade_suspend_from']}~{e.get('day_trade_suspend_to')}）。"
                             "**尚未有官方比率**；事件完成後補登 ratio／cash_refund 與停牌日，才會套用還原價。"),
         })
-        have.add(e["sym"])
         added.append(e["sym"])
     if added:
         reg.setdefault("meta", {})["updated"] = today
