@@ -31,7 +31,11 @@ def latest_valid_trading_date(now=None, ticker_factory=None):
     now = now or dt.datetime.now(NY_TZ)
     if now.tzinfo is None:
         raise ValueError("now 必須包含時區資訊")
-    cutoff = now.astimezone(NY_TZ).date()
+    market_now = now.astimezone(NY_TZ)
+    cutoff = market_now.date()
+    # 手動或補跑若在美東收盤前執行，不得把當日尚未定稿的盤中 K 線當成收盤。
+    if market_now.time().replace(tzinfo=None) < dt.time(16, 15):
+        cutoff -= dt.timedelta(days=1)
     if ticker_factory is None:
         import yfinance as yf
         ticker_factory = yf.Ticker
