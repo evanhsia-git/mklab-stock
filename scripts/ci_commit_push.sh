@@ -109,9 +109,9 @@ validate() {
     qa_index_changes=$(git diff --cached --name-only)
     if [[ -n "$qa_worktree_changes" || -n "$qa_index_changes" ]]; then
         log 'QA modified tracked files (worktree):'
-        [[ -z "$qa_worktree_changes" ]] || printf '%s\\n' "$qa_worktree_changes" >&2
+        [[ -z "$qa_worktree_changes" ]] || printf '%s\n' "$qa_worktree_changes" >&2
         log 'QA modified tracked files (index):'
-        [[ -z "$qa_index_changes" ]] || printf '%s\\n' "$qa_index_changes" >&2
+        [[ -z "$qa_index_changes" ]] || printf '%s\n' "$qa_index_changes" >&2
         die 'QA modified tracked files'
     fi
     [[ -z $(git ls-files -u) ]] || die 'Unmerged paths after QA'
