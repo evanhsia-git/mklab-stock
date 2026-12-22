@@ -17,6 +17,7 @@ mklab-stock QA Gate — 品質門禁（零依賴、純 Python）
 """
 import ast
 import datetime as dt
+from datetime import date as _date
 import functools
 import glob
 import gzip
@@ -956,6 +957,15 @@ def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> 
     return True
 
 
+def _is_us_stock_yf(yf: str) -> bool:
+    """判斷 yf 代號是否屬於美國個股（非空字串，且不以 .TW/.TWO 結尾）。"""
+    if not yf or not isinstance(yf, str):
+        return False
+    if yf.endswith(".TW") or yf.endswith(".TWO"):
+        return False
+    return True
+
+
 def _extract_etf_market_data(doc) -> list:
     """從驗證通過的 ETF 月份檔中提取 market_data。"""
     if not isinstance(doc, dict):
@@ -1204,6 +1214,176 @@ def _sec_p1p2_monthly_files():
                     c.error(f"US ETF 月份檔市場歸屬錯誤：{[e.get('yf') for e in us_wrong_market]}")
                 else:
                     c.ok(f"US ETF 月份檔正常：{us_etf_path}，{us_count} 檔 ETF")
+
+        # 3.11 US Stock 新月份檔 QA
+        us_stock_path = os.path.join(ROOT, "data", "us-stock", f"us-stock-market-{month}.json")
+        if not os.path.isfile(us_stock_path):
+            c.warn(f"US Stock 月份檔缺失：{us_stock_path}（US Stock 仍依賴舊 us-stocks.json，遷移初期預期）")
+        else:
+            us_stock_doc = _load_json_file(us_stock_path) or {}
+            if not isinstance(us_stock_doc, dict):
+                c.error(f"US Stock 月份檔根節點非 dict：{us_stock_path}")
+            elif not isinstance(us_stock_doc.get("meta"), dict):
+                c.error(f"US Stock 月份檔 meta 非 dict：{us_stock_path}")
+            elif us_stock_doc.get("meta", {}).get("data_domain") != "us-stock":
+                c.error(f"US Stock 月份檔 data_domain 無效：{us_stock_doc.get('meta', {}).get('data_domain')}，預期 us-stock")
+            elif us_stock_doc.get("meta", {}).get("data_category") != "market":
+                c.error(f"US Stock 月份檔 data_category 無效：{us_stock_doc.get('meta', {}).get('data_category')}，預期 market")
+            elif us_stock_doc.get("meta", {}).get("month") != month:
+                c.error(f"US Stock 月份檔 meta.month 不一致：{us_stock_doc.get('meta', {}).get('month')}，預期 {month}")
+            elif not isinstance(us_stock_doc.get("market_data"), list):
+                c.error(f"US Stock 月份檔 market_data 非 list：{us_stock_path}")
+            elif len(us_stock_doc.get("market_data", [])) < 1:
+                c.error(f"US Stock 月份檔 market_data 為空（缺少有效資料）：{us_stock_path}")
+            else:
+                us_market_data = us_stock_doc.get("market_data", [])
+                us_count = len(us_market_data)
+                us_record_count = us_stock_doc.get("meta", {}).get("record_count")
+                us_meta_as_of = (us_stock_doc.get("meta", {}) or {}).get("as_of", "")
+                us_source_date = us_stock_doc.get("meta", {}).get("source_date", "")
+                us_errors = []
+                # ---- P1: meta.as_of 必須存在、非空、為有效日期格式（fail-closed）----
+                us_meta_as_of_parsed = None
+                if not us_meta_as_of or not str(us_meta_as_of).strip():
+                    us_errors.append("meta.as_of 缺失或為空字串，無法進行日期比較驗證")
+                else:
+                    try:
+                        us_meta_as_of_parsed = _date.fromisoformat(str(us_meta_as_of).strip()[:10])
+                    except (ValueError, TypeError):
+                        us_errors.append(f"meta.as_of 日期格式錯誤：{us_meta_as_of}，預期 YYYY-MM-DD 或 YYYY-MM-DD HH:MM:SS UTC")
+                # ---- P1: 每筆記錄必須具有非空 symbol、yf、date，且 symbol 必須等於 yf ----
+                us_missing_symbol = []
+                us_missing_yf = []
+                us_missing_date = []
+                us_sym_yf_mismatch = []
+                us_bad_close = []
+                us_keys = []
+                for i, e in enumerate(us_market_data):
+                    sym = e.get("symbol")
+                    yf = e.get("yf")
+                    d = e.get("date")
+                    close = e.get("close")
+                    if not sym or not str(sym).strip():
+                        us_missing_symbol.append(f"第{i+1}筆")
+                    if not yf or not str(yf).strip():
+                        us_missing_yf.append(f"第{i+1}筆")
+                    if sym and yf and str(sym).strip() != str(yf).strip():
+                        us_sym_yf_mismatch.append(f"第{i+1}筆(sym={sym}, yf={yf})")
+                    if not d or not str(d).strip():
+                        us_missing_date.append(f"第{i+1}筆")
+                    if close is None or not isinstance(close, (int, float)) or close <= 0:
+                        us_bad_close.append(e.get("symbol", f"第{i+1}筆"))
+                    if sym and str(sym).strip() and d and str(d).strip():
+                        us_keys.append((str(sym).strip(), str(d).strip()))
+                if us_missing_symbol:
+                    us_errors.append(f"缺少 symbol：{us_missing_symbol[:10]}")
+                if us_missing_yf:
+                    us_errors.append(f"缺少 yf：{us_missing_yf[:10]}")
+                if us_sym_yf_mismatch:
+                    us_errors.append(f"symbol 與 yf 不一致：{us_sym_yf_mismatch[:10]}")
+                if us_missing_date:
+                    us_errors.append(f"缺少 date：{us_missing_date[:10]}")
+                if us_bad_close:
+                    us_errors.append(f"close 數值無效：{us_bad_close[:10]}")
+                # ---- P1: symbol + date 必須完整且唯一 ----
+                if len(us_keys) != len(set(us_keys)):
+                    dup_keys = [k for k in set(us_keys) if us_keys.count(k) > 1]
+                    us_errors.append(f"重複 symbol+date：{dup_keys[:10]}")
+                # ---- P1: record_count 與實際筆數一致 ----
+                if us_record_count is None:
+                    us_errors.append("record_count 缺失")
+                elif isinstance(us_record_count, bool) or not isinstance(us_record_count, int):
+                    us_errors.append(f"record_count 型別錯誤：{us_record_count}，預期整數")
+                elif us_record_count != us_count:
+                    us_errors.append(f"record_count 不一致：meta.record_count={us_record_count}，實際={us_count}")
+                # ---- P1: 每筆 date 與 meta.as_of 的合理關係；date 不得晚於台北今日；date 與月份檔名一致；date 不得晚於 meta.as_of（fail-closed）----
+                from datetime import datetime as _dt, timedelta as _timedelta
+                from zoneinfo import ZoneInfo as _ZoneInfo
+                today_taipei = _dt.now(_ZoneInfo("Asia/Taipei")).date()
+                us_bad_date = []
+                for e in us_market_data:
+                    d = e.get("date")
+                    if not d or not str(d).strip():
+                        continue  # 已由缺少 date 檢查捕捉
+                    try:
+                        d_parsed = _date.fromisoformat(str(d).strip())
+                        if d_parsed.month != int(month.split("-")[1]) or d_parsed.year != int(month.split("-")[0]):
+                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 非當月")
+                        elif d_parsed > today_taipei:
+                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 未來日期")
+                        # Fail-closed：meta.as_of 必須有效才能比較；若 meta.as_of 無效，所有記錄日期比較皆失敗
+                        elif us_meta_as_of_parsed is None:
+                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 無法與 meta.as_of 比較（meta.as_of 無效）")
+                        elif d_parsed > us_meta_as_of_parsed:
+                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 晚於來源 as_of {us_meta_as_of_parsed.isoformat()}")
+                    except (ValueError, TypeError):
+                        us_bad_date.append(f"{e.get('symbol', '?')}({d}) 格式錯誤")
+                if us_bad_date:
+                    us_errors.append(f"日期不合理：{us_bad_date[:10]}")
+                # ---- P4: 獨立資料新鮮度檢查（考慮美股週末與休市日，不得把正常休市誤判為異常） ----
+                us_freshness_warn = []
+                us_freshness_err = []
+                if us_source_date:
+                    try:
+                        src_d = _date.fromisoformat(str(us_source_date)[:10])
+                        # 計算美股最後交易日（僅考慮週末，假日寬限 3 天）
+                        def _last_us_trading_day(today):
+                            wd = today.weekday()
+                            if wd == 5:  # Saturday
+                                return today - _timedelta(days=1)
+                            elif wd == 6:  # Sunday
+                                return today - _timedelta(days=2)
+                            elif wd == 0:  # Monday
+                                return today - _timedelta(days=3)
+                            else:  # Tue-Fri
+                                return today - _timedelta(days=1)
+                        last_trading = _last_us_trading_day(today_taipei)
+                        gap_days = (last_trading - src_d).days
+                        if src_d > today_taipei:
+                            us_freshness_err.append(f"來源日期 {us_source_date} 晚於台北今日 {today_taipei.isoformat()}")
+                        elif gap_days > 3:
+                            us_freshness_err.append(f"來源日期 {us_source_date} 與最後交易日 {last_trading.isoformat()} 相差 {gap_days} 天，資料過舊")
+                        elif gap_days > 0:
+                            us_freshness_warn.append(f"來源日期 {us_source_date} 與最後交易日 {last_trading.isoformat()} 相差 {gap_days} 天（週末/假日寬限）")
+                    except (ValueError, TypeError):
+                        us_freshness_err.append(f"來源日期 {us_source_date} 格式錯誤，無法進行新鮮度檢查")
+                else:
+                    us_freshness_err.append("月份檔 meta 缺少 source_date，無法進行新鮮度檢查")
+                if us_freshness_err:
+                    us_errors.extend(us_freshness_err)
+                if us_freshness_warn:
+                    for w in us_freshness_warn:
+                        c.warn(f"US Stock 月份檔資料新鮮度：{w}")
+                # ---- P6: ETF 母體讀取失敗不得靜默略過 ----
+                us_etf_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-etfs.json"))
+                us_etf_check_ok = False
+                if us_etf_doc is None:
+                    us_errors.append("無法讀取 ETF 母體 us-etfs.json，ETF 混入檢查無法完成")
+                else:
+                    us_etf_syms = {s.get("sym") for s in (us_etf_doc.get("etfs") or []) if s.get("sym")}
+                    us_etf_mixed = [e.get("yf", "?") for e in us_market_data if e.get("yf") in us_etf_syms]
+                    if us_etf_mixed:
+                        us_errors.append(f"混入 ETF 代號：{us_etf_mixed[:10]}")
+                    us_etf_check_ok = True
+                # ---- P6: 母體 us-stocks.json 讀取失敗不得靜默略過 ----
+                us_mother_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-stocks.json"))
+                us_mother_check_ok = False
+                if us_mother_doc is None:
+                    us_errors.append("無法讀取母體 us-stocks.json，母體對照檢查無法完成")
+                else:
+                    us_mother_syms = {s.get("sym") for s in (us_mother_doc.get("stocks") or []) if s.get("sym")}
+                    us_missing_mother = [e.get("symbol", "?") for e in us_market_data if e.get("symbol") and e.get("symbol") not in us_mother_syms]
+                    if us_missing_mother:
+                        us_errors.append(f"symbol 不在母體 us-stocks.json 中：{us_missing_mother[:10]}")
+                    us_mother_check_ok = True
+                # ---- 綜合判定：所有檢查皆通過且必要資料未缺失才標記正常 ----
+                if us_errors:
+                    for err in us_errors:
+                        c.error(f"US Stock 月份檔：{err}")
+                elif us_etf_check_ok and us_mother_check_ok:
+                    c.ok(f"US Stock 月份檔正常：{us_stock_path}，{us_count} 檔個股")
+                else:
+                    c.error(f"US Stock 月份檔：必要檢查因資料缺失無法完成，不回報完整通過")
     except Exception as e:
         c.error(f"P1/P2 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
     add(c)

@@ -641,6 +641,10 @@ jobs:
           python skills/data/fetch_us_returns.py
           python skills/data/fetch_sec_edgar.py
 
+      - name: P4 US Stock 月份檔寫入（v2.2 共用 Writer）
+        if: contains(env.RAN_TASKS, 'us-stock-daily')
+        run: python skills/data/fetch_us_stock_market.py
+
       # ── 美股一年 K 緿（Phase 8B P2）：651 檔增量更新（as_of 達最近美東完成交易日即跳過），
       #    Adj Close 分離第 7 欄；失敗不擋主流程（K 緿為歷史擴充，非當日發布必需）。
       - name: 美股一年 K 緿（增量）
@@ -685,7 +689,7 @@ jobs:
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
-        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/corrections_us.jsonl'
+        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/corrections_us.jsonl'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: |
