@@ -3064,7 +3064,8 @@ try:
     check("P3 AUDIT：每月 cron 已註冊且排程觸發限定為每月 1 日",
           "0 1 1 * *" in _gh_crons
           and "github.event.schedule == '0 1 1 * *'" in _gh_p3
-          and "github.event.inputs.mode != 'dry-run'" in _gh_p3,
+          and "github.event.inputs.mode != 'dry-run'" in _gh_p3
+          and "now.day in {1, 2}" in _gh_wf,
           f"registered={'0 1 1 * *' in _gh_crons} scoped={'0 1 1 * *' in _gh_p3}")
 
 except Exception as _gh_exc:
