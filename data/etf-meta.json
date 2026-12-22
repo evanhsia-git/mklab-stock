@@ -30,8 +30,8 @@
   "etfs": [
     {
       "sym": "00400A",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-03",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-22",
       "name": "主動國泰動能高息",
       "market": "TWSE",
       "listing_date": "2026-04-09",
@@ -1182,8 +1182,8 @@
     },
     {
       "sym": "00636",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-03",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-22",
       "name": "國泰中國A50(新臺幣)",
       "market": "TWSE",
       "listing_date": "2015-04-01",
@@ -1206,7 +1206,7 @@
     },
     {
       "sym": "00636K",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-03",
       "name": "國泰中國A50+U(美元)",
       "market": "TWSE",
@@ -1653,7 +1653,7 @@
     },
     {
       "sym": "00655L",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-03",
       "name": "國泰中國A50正2",
       "market": "TWSE",
@@ -1677,7 +1677,7 @@
     },
     {
       "sym": "00656R",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-03",
       "name": "國泰中國A50反1",
       "market": "TWSE",
@@ -1701,7 +1701,7 @@
     },
     {
       "sym": "00657",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-03",
       "name": "國泰日經225(新臺幣)",
       "market": "TWSE",
@@ -1725,7 +1725,7 @@
     },
     {
       "sym": "00657K",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-03",
       "name": "國泰日經225+U(美元)",
       "market": "TWSE",
@@ -1817,7 +1817,7 @@
     },
     {
       "sym": "00663L",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-03",
       "name": "國泰臺灣加權正2",
       "market": "TWSE",
@@ -1841,7 +1841,7 @@
     },
     {
       "sym": "00664R",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-03",
       "name": "國泰臺灣加權反一",
       "market": "TWSE",
@@ -1913,8 +1913,8 @@
     },
     {
       "sym": "00668",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-02",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-21",
       "name": "國泰美國道瓊(新臺幣)",
       "market": "TWSE",
       "listing_date": "2016-10-17",
@@ -1937,7 +1937,7 @@
     },
     {
       "sym": "00668K",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰美國道瓊+U(美元)",
       "market": "TWSE",
@@ -1957,7 +1957,7 @@
     },
     {
       "sym": "00669R",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰美國道瓊反1",
       "market": "TWSE",
@@ -2324,7 +2324,7 @@
     },
     {
       "sym": "00688L",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰20年美債正2",
       "market": "TWSE",
@@ -2348,7 +2348,7 @@
     },
     {
       "sym": "00689R",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰20年美債反1",
       "market": "TWSE",
@@ -2491,8 +2491,8 @@
     },
     {
       "sym": "00701",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-03",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-22",
       "name": "國泰股利精選30",
       "market": "TWSE",
       "listing_date": "2017-08-17",
@@ -2515,8 +2515,8 @@
     },
     {
       "sym": "00702",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-02",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-21",
       "name": "國泰標普低波高息",
       "market": "TWSE",
       "listing_date": "2017-08-17",
@@ -2944,8 +2944,8 @@
     },
     {
       "sym": "00735",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-03",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-22",
       "name": "國泰臺韓科技",
       "market": "TWSE",
       "listing_date": "2018-06-11",
@@ -2968,7 +2968,7 @@
     },
     {
       "sym": "00736",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰新興市場",
       "market": "TWSE",
@@ -2992,7 +2992,7 @@
     },
     {
       "sym": "00737",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰AI機器人",
       "market": "TWSE",
@@ -3231,7 +3231,7 @@
     },
     {
       "sym": "00770",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰北美科技",
       "market": "TWSE",
@@ -3327,8 +3327,8 @@
     },
     {
       "sym": "00830",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-02",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-21",
       "name": "國泰費城半導體",
       "market": "TWSE",
       "listing_date": "2019-05-03",
@@ -3401,7 +3401,7 @@
     },
     {
       "sym": "00852L",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰美國道瓊正2",
       "market": "TWSE",
@@ -3449,7 +3449,7 @@
     },
     {
       "sym": "00865B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰US短期公債",
       "market": "TWSE",
@@ -3473,7 +3473,7 @@
     },
     {
       "sym": "00875",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰網路資安",
       "market": "TWSE",
@@ -3521,8 +3521,8 @@
     },
     {
       "sym": "00878",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-03",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-22",
       "name": "國泰永續高股息",
       "market": "TWSE",
       "listing_date": "2020-07-20",
@@ -3576,8 +3576,8 @@
     },
     {
       "sym": "00881",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-03",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-22",
       "name": "國泰台灣科技龍頭",
       "market": "TWSE",
       "listing_date": "2020-12-10",
@@ -3696,7 +3696,7 @@
     },
     {
       "sym": "00893",
-      "holdings_status": "source_failed",
+      "holdings_status": "available",
       "holdings_asof": "2026-12-02",
       "name": "國泰智能電動車",
       "market": "TWSE",
@@ -3816,8 +3816,8 @@
     },
     {
       "sym": "00898",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-02",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-21",
       "name": "國泰基因免疫革命",
       "market": "TWSE",
       "listing_date": "2021-11-22",
@@ -4056,8 +4056,8 @@
     },
     {
       "sym": "00909",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-02",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-21",
       "name": "國泰數位支付服務",
       "market": "TWSE",
       "listing_date": "2022-07-13",
@@ -4200,8 +4200,8 @@
     },
     {
       "sym": "00916",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-02",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-21",
       "name": "國泰全球品牌50",
       "market": "TWSE",
       "listing_date": "2022-09-26",
@@ -4370,8 +4370,8 @@
     },
     {
       "sym": "00922",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-03",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-22",
       "name": "國泰台灣領袖50",
       "market": "TWSE",
       "listing_date": "2023-03-27",
@@ -5563,8 +5563,8 @@
     },
     {
       "sym": "009817",
-      "holdings_status": "source_failed",
-      "holdings_asof": "2026-12-03",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-22",
       "name": "國泰日本不動產",
       "market": "TWSE",
       "listing_date": "2026-02-06",
@@ -6745,7 +6745,7 @@
     },
     {
       "sym": "00687B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰20年美債",
       "market": "TPEx",
@@ -6770,7 +6770,7 @@
     },
     {
       "sym": "00687C",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰20年美債+櫃U(美元)",
       "market": "TPEx",
@@ -7020,7 +7020,7 @@
     },
     {
       "sym": "00725B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰投資級公司債",
       "market": "TPEx",
@@ -7045,7 +7045,7 @@
     },
     {
       "sym": "00726B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰新興投等債",
       "market": "TPEx",
@@ -7070,7 +7070,7 @@
     },
     {
       "sym": "00727B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰優選非投等債",
       "market": "TPEx",
@@ -7420,7 +7420,7 @@
     },
     {
       "sym": "00761B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰A級公司債",
       "market": "TPEx",
@@ -7620,7 +7620,7 @@
     },
     {
       "sym": "00780B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰A級金融債",
       "market": "TPEx",
@@ -7645,7 +7645,7 @@
     },
     {
       "sym": "00781B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰A級科技債",
       "market": "TPEx",
@@ -7670,7 +7670,7 @@
     },
     {
       "sym": "00782B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰A級公用債",
       "market": "TPEx",
@@ -7895,7 +7895,7 @@
     },
     {
       "sym": "00799B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰A級醫療債",
       "market": "TPEx",
@@ -8645,7 +8645,7 @@
     },
     {
       "sym": "00933B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰10Y+金融債",
       "market": "TPEx",
@@ -9504,7 +9504,7 @@
     },
     {
       "sym": "00990B",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "holdings_asof": null,
       "name": "國泰收益非投等債",
       "market": "TPEx",
