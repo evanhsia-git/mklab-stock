@@ -164,6 +164,40 @@ def _norm(v):
         return str(v)
 
 
+def snapshot_actions(actions):
+    """每檔挑一筆寫入 stocks.json 內嵌 corporate_action（該欄位只能放一筆）。
+
+    同一檔可有多次事件（例如逐年配股）：未完成的 pending 優先（停牌狀態依它判定），
+    其次取事件日最新者；尚無日期的預告視為最新。
+    其餘事件仍保留在 registry，還原價一律讀 registry 全部事件，不受此挑選影響。
+    """
+    def rank(a):
+        return (a.get("status") == "pending", event_date(a) or "9999")
+
+    best = {}
+    for a in actions:
+        if a.get("status") == "detected":
+            continue
+        sym = str(a.get("sym"))
+        if sym not in best or rank(a) >= rank(best[sym]):
+            best[sym] = a
+    return list(best.values())
+
+
+def notice_registered(actions, sym, suspend_from):
+    """官方預告（當沖暫停起日 suspend_from）是否已有對應登記。
+
+    進行中（planned／pending）的事件，或事件日不早於預告起日者，視為同一事件；
+    更早已完成的事件是另一次，不可擋掉新預告。
+    """
+    for a in actions_for(sym, actions):
+        if a.get("status") in ("planned", "pending"):
+            return True
+        if (event_date(a) or "") >= str(suspend_from or ""):
+            return True
+    return False
+
+
 def parity_diffs(reg, stocks):
     """P0-3：registry ↔ stocks.json 內嵌 corporate_action 欄位級比對。
 
@@ -176,7 +210,7 @@ def parity_diffs(reg, stocks):
     """
     smap = {str(s.get("sym")): s for s in stocks}
     out = []
-    for a in reg.get("actions", []):
+    for a in snapshot_actions(reg.get("actions", [])):
         sym = str(a.get("sym"))
         s = smap.get(sym)
         if not s:
@@ -281,8 +315,11 @@ def actions_for(sym, actions):
     return [a for a in actions if str(a.get("sym")) == str(sym)]
 
 
-def _boundary_already_continuous(rows, cut, tol=1.2):
+def _boundary_already_continuous(rows, cut, tol=1.2, action=None):
     """事件邊界（事件日前最後一根 vs 事件日起第一根）是否已無跳空 → 序列已還原過。
+
+    登記了 pre_close（官方事件前收盤）時直接比對：事件前最後一根較接近 pre_close＝原始價，
+    較接近還原後的值＝已還原過。配股 2% 這類小幅事件的跳空小於日常波動，只能這樣判斷。
 
     還原後 0052：35.04 → 35.35（比值 1.009）；未還原：245.3 → 35.35（6.94）。
     找不到邊界（序列缺該段）時回 False＝照常套用。
@@ -296,6 +333,10 @@ def _boundary_already_continuous(rows, cut, tol=1.2):
             break
     if not prev or not cur:
         return False
+    pre = (action or {}).get("pre_close")
+    if pre:
+        ref = (float(pre) - _cash_refund(action)) / float(action["ratio"])
+        return abs(prev - ref) < abs(prev - float(pre))
     return max(prev / cur, cur / prev) < tol
 
 
@@ -349,7 +390,7 @@ def adjust_rows(sym, rows, actions):
             continue
         refund = _cash_refund(a)
         cut = str(event_date(a)).replace("-", "")
-        if _boundary_already_continuous(out, cut):
+        if _boundary_already_continuous(out, cut, action=a):
             # 事件邊界已無跳空 → 這份序列已還原過，不再二次除（冪等守門）
             continue
         if not _has_post_event_rows(out, cut):

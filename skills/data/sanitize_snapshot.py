@@ -18,6 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
+import corporate_actions  # noqa: E402
 import data_rules  # noqa: E402
 import scope_rules  # noqa: E402
 
@@ -125,7 +126,8 @@ def apply_corporate_actions(doc, notes, today=None):
     # 2026-11-15：已完成（done）的分割也要標示，否則 0052／00631L 的 K 線跳空
     # 在畫面上沒有「已分割 N:1」可解釋。未確認的自動偵測（detected）一律不寫入
     # ——避免把真實崩跌標成公司行為。
-    acts = [a for a in reg.get("actions", []) if a.get("status") != "detected"]
+    # 同一檔有多次事件時只內嵌最新一筆（與 QA parity 同一挑選規則）
+    acts = corporate_actions.snapshot_actions(reg.get("actions", []))
     if not acts:
         return []
     today = today or dt.date.today().isoformat()
@@ -144,6 +146,8 @@ def apply_corporate_actions(doc, notes, today=None):
             "status": a.get("status"),
             "source": a.get("source"),
         }
+        # 省略 null（parity 視缺欄為 null），控制 stocks.json 大小
+        s["corporate_action"] = {k: v for k, v in s["corporate_action"].items() if v is not None}
         # P0-2（PR #90 Phase 1，2026-12-11）：day_trade_only＝當沖限制預告（TWTBAU1 等來源），
         # 是交易限制、不是全面停牌——絕不標 suspended／清價，即使日期欄位被誤填也防禦到底
         # （6108 案例）。內嵌補 day_trade_only 標示供前端／QA 區分語意。

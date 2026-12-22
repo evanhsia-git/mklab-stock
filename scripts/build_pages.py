@@ -20,6 +20,9 @@ OUTPUT = Path(os.environ.get("PAGES_OUTPUT_DIR", ROOT.parent / (ROOT.name + "-pa
 ITERATIONS = 600_000
 SALT_BYTES = 16
 KEY_BYTES = 32
+# Repository data that no page reads (checked 2026-12-22). A page that starts
+# fetching one of these must remove it from this list first.
+UNPUBLISHED_DATA = ("data/tmp", "data/prices", "data/us/kline", "data/raw")
 
 
 
@@ -116,11 +119,10 @@ def write_audit_status(output_dir: Path) -> dict:
 
 
 def ignore_unpublished(directory: str, names: list[str]) -> set[str]:
-    """copytree filter: drop caches and data/tmp (internal audit logs, not read by any page)."""
+    """copytree filter: drop caches and the directories in UNPUBLISHED_DATA."""
     ignored = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")(directory, names)
-    if Path(directory) == ROOT / "data":
-        ignored |= {"tmp"} & set(names)
-    return ignored
+    return ignored | {name for name in names if Path(directory, name) in
+                      {ROOT / rel for rel in UNPUBLISHED_DATA}}
 
 
 def main() -> None:
@@ -155,7 +157,7 @@ def main() -> None:
     missing = [str(path.relative_to(OUTPUT)) for path in required if not path.is_file()]
     if missing:
         raise SystemExit("Pages website payload is incomplete: " + ", ".join(missing))
-    forbidden = ("scripts", "skills", "tests", "docs", ".github", "data/tmp")
+    forbidden = ("scripts", "skills", "tests", "docs", ".github", *UNPUBLISHED_DATA)
     leaked = [name for name in forbidden if (OUTPUT / name).exists()]
     if leaked:
         raise SystemExit("Non-website repository content found in Pages output: " + ", ".join(leaked))

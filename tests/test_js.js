@@ -1240,6 +1240,11 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
       assert.strictEqual(kl(SPLIT_ROWS, [Object.assign({}, SPLIT, o)]).applied.length, 0, JSON.stringify(o));
     }
   });
+  await t('還原：小幅配股以官方 pre_close 判斷，波動蓋過跳空仍正確、不二次還原', () => {
+    const e = ev({ type: 'stock_dividend', ratio: 1.02, pre_close: 102, resume_date: '2026-09-02' });
+    near(kl([['2026-09-01', 102], ['2026-09-02', 102.5]], [e]).rows[0].c, 100);
+    near(kl([['2026-09-01', 100], ['2026-09-02', 102.5]], [e]).rows[0].c, 100);
+  });
   await t('報酬比較：computeSeries 吃還原後序列，保留原始基準價', () => {
     const s = R.computeSeries(kl(SPLIT_ROWS, [SPLIT]).rows, '1y', '2025-08-15');
     assert.strictEqual(s.final, 100);

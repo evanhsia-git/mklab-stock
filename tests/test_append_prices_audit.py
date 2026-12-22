@@ -213,11 +213,13 @@ class AuditGrowthTests(unittest.TestCase):
 
 
 class PagesPayloadTests(unittest.TestCase):
-    def test_data_tmp_is_not_published(self):
+    def test_unused_data_is_not_published(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, out = Path(tmp, "repo").resolve(), Path(tmp, "site").resolve()
             for rel in ("index.html", "assets/css/mklab-theme.css", "assets/js/mklab-core.js",
-                        "data/stocks.json", "data/us/tmp/keep.json",
+                        "data/stocks.json", "data/us/tmp/keep.json", "data/kline/2330.json",
+                        "data/history/20261218.json", "data/prices/us/2026.json",
+                        "data/us/kline/AAPL.json", "data/raw/official/x.json",
                         "data/tmp/prices_audit/corrections_us.jsonl"):
                 path = root / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -228,9 +230,21 @@ class PagesPayloadTests(unittest.TestCase):
                     mock.patch.object(build_pages, "ITERATIONS", 1), \
                     mock.patch.dict(os.environ, {"ADMIN_PASSWORD": "fixture-password"}):
                 build_pages.main()
-            self.assertFalse((out / "data" / "tmp").exists())
+            for rel in build_pages.UNPUBLISHED_DATA:
+                self.assertFalse((out / rel).exists(), rel)
+            for rel in ("data/kline/2330.json", "data/history/20261218.json"):
+                self.assertTrue((out / rel).is_file(), rel)
             self.assertTrue((out / "data" / "stocks.json").is_file())
             self.assertTrue((out / "data" / "us" / "tmp" / "keep.json").is_file())
+
+    def test_no_page_reads_unpublished_data(self):
+        """頁面若開始讀取未發布的資料，這裡先失敗，避免上線後才 404。"""
+        dirs = "|".join(re.escape(d.removeprefix("data/")) for d in build_pages.UNPUBLISHED_DATA)
+        pattern = re.compile(r"""['"`](?:[\w./-]*/)?(?:%s)/""" % dirs)
+        files = [*Path(ROOT).glob("*.html"), *Path(ROOT, "assets").rglob("*.js")]
+        self.assertGreater(len(files), 10)
+        hits = [f.name for f in files if pattern.search(f.read_text(encoding="utf-8"))]
+        self.assertEqual(hits, [])
 
 
 if __name__ == "__main__":

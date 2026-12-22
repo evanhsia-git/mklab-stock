@@ -96,14 +96,19 @@ def load_reviewed_non_actions(root=ROOT):
 
 def build_candidates(hits, confirmed, names=None, reviewed_non_actions=None):
     """把跳空清單轉成候選，排除已登記事件及精確日期區間已確認無公司行為者。"""
-    have = {str(a.get("sym")) for a in confirmed}
+    # 以「事件日落在跳空區間內」比對，不可只看代號：同一檔可有多次事件
+    def registered(h):
+        lo, hi = str(h.get("before_date")), str(h.get("after_date"))
+        return any(lo < str(ca.event_date(a) or "").replace("-", "") <= hi
+                   for a in ca.actions_for(h["sym"], confirmed))
+
     reviewed = {
         (str(x.get("sym")), str(x.get("before_date")), str(x.get("after_date")))
         for x in (reviewed_non_actions or [])
     }
     out = []
     for h in hits:
-        if str(h["sym"]) in have:
+        if registered(h):
             continue
         key = (str(h["sym"]), str(h.get("before_date")), str(h.get("after_date")))
         if key in reviewed:
