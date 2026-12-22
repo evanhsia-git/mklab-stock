@@ -1,0 +1,484 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "alternatives",
+    "as_of": "2026-12-22",
+    "published_at": "2026-12-23",
+    "source": "yfinance (免 key)",
+    "schema_version": "1.0.0",
+    "record_count": 5,
+    "month": "2026-12",
+    "status": "complete",
+    "success_count": 5,
+    "expected_count": 5,
+    "failed_indicators": [],
+    "note": "黃金、原油、銅、VIX、比特幣。history 為當月逐日數值，頂層欄位等於最新一天。"
+  },
+  "alternatives": {
+    "vix": {
+      "label": "VIX 恐慌指數",
+      "unit": "",
+      "yf": "^VIX",
+      "desc": "CBOE 波動率指數，衡量市場恐慌程度",
+      "value": 17.83,
+      "prev_value": 17.0,
+      "chg_pct": 4.88,
+      "chg_20d": -36.97,
+      "as_of": "2026-12-22",
+      "history": [
+        {
+          "as_of": "2026-12-09",
+          "value": 20.73,
+          "prev_value": 21.83,
+          "chg_pct": -5.04,
+          "chg_20d": 10.86,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-10",
+          "value": 26.23,
+          "prev_value": 20.73,
+          "chg_pct": 26.53,
+          "chg_20d": 35.91,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-11",
+          "value": 23.25,
+          "prev_value": 26.23,
+          "chg_pct": -11.36,
+          "chg_20d": 1.48,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-14",
+          "value": 24.61,
+          "prev_value": 23.25,
+          "chg_pct": 5.85,
+          "chg_20d": -3.34,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-15",
+          "value": 25.4,
+          "prev_value": 24.61,
+          "chg_pct": 3.21,
+          "chg_20d": 3.42,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-16",
+          "value": 23.77,
+          "prev_value": 25.4,
+          "chg_pct": -6.42,
+          "chg_20d": -16.42,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-17",
+          "value": 20.38,
+          "prev_value": 23.77,
+          "chg_pct": -14.26,
+          "chg_20d": -43.22,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-18",
+          "value": 17.39,
+          "prev_value": 20.38,
+          "chg_pct": -14.67,
+          "chg_20d": -34.67,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-21",
+          "value": 17.0,
+          "prev_value": 17.39,
+          "chg_pct": -2.24,
+          "chg_20d": -35.51,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-22",
+          "value": 17.83,
+          "prev_value": 17.0,
+          "chg_pct": 4.88,
+          "chg_20d": -36.97,
+          "finalized": false
+        }
+      ]
+    },
+    "gold": {
+      "label": "黃金",
+      "unit": "USD/oz",
+      "yf": "GC=F",
+      "desc": "COMEX 黃金期貨近月合約",
+      "value": 3610.8,
+      "prev_value": 3635.9,
+      "chg_pct": -0.69,
+      "chg_20d": 1.37,
+      "as_of": "2026-12-22",
+      "history": [
+        {
+          "as_of": "2026-12-09",
+          "value": 3801.8,
+          "prev_value": 3797.1,
+          "chg_pct": 0.12,
+          "chg_20d": -4.97,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-10",
+          "value": 3745.8,
+          "prev_value": 3801.8,
+          "chg_pct": -1.47,
+          "chg_20d": -3.59,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-11",
+          "value": 3743.7,
+          "prev_value": 3745.8,
+          "chg_pct": -0.06,
+          "chg_20d": -3.67,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-14",
+          "value": 3689.6,
+          "prev_value": 3743.7,
+          "chg_pct": -1.45,
+          "chg_20d": -4.24,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-15",
+          "value": 3738.1,
+          "prev_value": 3689.6,
+          "chg_pct": 1.31,
+          "chg_20d": -3.26,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-16",
+          "value": 3638.8,
+          "prev_value": 3738.1,
+          "chg_pct": -2.66,
+          "chg_20d": -2.76,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-17",
+          "value": 3734.6,
+          "prev_value": 3638.8,
+          "chg_pct": 2.63,
+          "chg_20d": 1.33,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-18",
+          "value": 3677.9,
+          "prev_value": 3734.6,
+          "chg_pct": -1.52,
+          "chg_20d": 4.62,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-21",
+          "value": 3635.9,
+          "prev_value": 3677.9,
+          "chg_pct": -1.14,
+          "chg_20d": -0.42,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-22",
+          "value": 3610.8,
+          "prev_value": 3635.9,
+          "chg_pct": -0.69,
+          "chg_20d": 1.37,
+          "finalized": false
+        }
+      ]
+    },
+    "oil": {
+      "label": "原油 WTI",
+      "unit": "USD/bbl",
+      "yf": "CL=F",
+      "desc": "NYMEX WTI 原油期貨近月合約",
+      "value": 84.07,
+      "prev_value": 81.94,
+      "chg_pct": 2.6,
+      "chg_20d": 2.46,
+      "as_of": "2026-12-22",
+      "history": [
+        {
+          "as_of": "2026-12-09",
+          "value": 82.01,
+          "prev_value": 82.29,
+          "chg_pct": -0.34,
+          "chg_20d": -5.22,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-10",
+          "value": 81.91,
+          "prev_value": 82.01,
+          "chg_pct": -0.12,
+          "chg_20d": -7.7,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-11",
+          "value": 77.2,
+          "prev_value": 81.91,
+          "chg_pct": -5.75,
+          "chg_20d": -12.83,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-14",
+          "value": 77.52,
+          "prev_value": 77.2,
+          "chg_pct": 0.41,
+          "chg_20d": -9.57,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-15",
+          "value": 76.08,
+          "prev_value": 77.52,
+          "chg_pct": -1.86,
+          "chg_20d": -11.55,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-16",
+          "value": 78.34,
+          "prev_value": 76.08,
+          "chg_pct": 2.97,
+          "chg_20d": -5.91,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-17",
+          "value": 81.51,
+          "prev_value": 78.34,
+          "chg_pct": 4.05,
+          "chg_20d": -2.04,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-18",
+          "value": 81.25,
+          "prev_value": 81.51,
+          "chg_pct": -0.32,
+          "chg_20d": -3.25,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-21",
+          "value": 81.94,
+          "prev_value": 81.25,
+          "chg_pct": 0.85,
+          "chg_20d": 2.21,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-22",
+          "value": 84.07,
+          "prev_value": 81.94,
+          "chg_pct": 2.6,
+          "chg_20d": 2.46,
+          "finalized": false
+        }
+      ]
+    },
+    "btc": {
+      "label": "比特幣",
+      "unit": "USD",
+      "yf": "BTC-USD",
+      "desc": "比特幣兌美元現貨價格",
+      "value": 45059.21,
+      "prev_value": 44984.32,
+      "chg_pct": 0.17,
+      "chg_20d": -14.6,
+      "as_of": "2026-12-22",
+      "history": [
+        {
+          "as_of": "2026-12-13",
+          "value": 47585.77,
+          "prev_value": 47602.06,
+          "chg_pct": -0.03,
+          "chg_20d": -20.36,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-14",
+          "value": 45696.64,
+          "prev_value": 47585.77,
+          "chg_pct": -3.97,
+          "chg_20d": -24.32,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-15",
+          "value": 44234.39,
+          "prev_value": 45696.64,
+          "chg_pct": -3.2,
+          "chg_20d": -26.88,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-16",
+          "value": 43988.54,
+          "prev_value": 44234.39,
+          "chg_pct": -0.56,
+          "chg_20d": -26.52,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-17",
+          "value": 44772.54,
+          "prev_value": 43988.54,
+          "chg_pct": 1.78,
+          "chg_20d": -24.53,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-18",
+          "value": 45702.83,
+          "prev_value": 44772.54,
+          "chg_pct": 2.08,
+          "chg_20d": -23.78,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-19",
+          "value": 47046.84,
+          "prev_value": 45702.83,
+          "chg_pct": 2.94,
+          "chg_20d": -20.98,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-20",
+          "value": 46406.33,
+          "prev_value": 47046.84,
+          "chg_pct": -1.36,
+          "chg_20d": -22.17,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-21",
+          "value": 44984.32,
+          "prev_value": 46406.33,
+          "chg_pct": -3.06,
+          "chg_20d": -23.58,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-22",
+          "value": 45059.21,
+          "prev_value": 44984.32,
+          "chg_pct": 0.17,
+          "chg_20d": -14.6,
+          "finalized": false
+        }
+      ]
+    },
+    "copper": {
+      "label": "銅期貨",
+      "unit": "USD/lb",
+      "yf": "HG=F",
+      "desc": "COMEX 銅期貨近月合約 (領先經濟指標)",
+      "value": 5.45,
+      "prev_value": 5.42,
+      "chg_pct": 0.66,
+      "chg_20d": 1.67,
+      "as_of": "2026-12-22",
+      "history": [
+        {
+          "as_of": "2026-12-09",
+          "value": 5.5785,
+          "prev_value": 5.5025,
+          "chg_pct": 1.38,
+          "chg_20d": -11.09,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-10",
+          "value": 5.475,
+          "prev_value": 5.5785,
+          "chg_pct": -1.86,
+          "chg_20d": -11.44,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-11",
+          "value": 5.389,
+          "prev_value": 5.475,
+          "chg_pct": -1.57,
+          "chg_20d": -11.36,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-14",
+          "value": 5.235,
+          "prev_value": 5.389,
+          "chg_pct": -2.86,
+          "chg_20d": -12.71,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-15",
+          "value": 5.2435,
+          "prev_value": 5.235,
+          "chg_pct": 0.16,
+          "chg_20d": -12.26,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-16",
+          "value": 5.2225,
+          "prev_value": 5.2435,
+          "chg_pct": -0.4,
+          "chg_20d": -7.72,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-17",
+          "value": 5.4115,
+          "prev_value": 5.2225,
+          "chg_pct": 3.62,
+          "chg_20d": -3.8,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-18",
+          "value": 5.383,
+          "prev_value": 5.4115,
+          "chg_pct": -0.53,
+          "chg_20d": -1.72,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-21",
+          "value": 5.416,
+          "prev_value": 5.383,
+          "chg_pct": 0.61,
+          "chg_20d": -3.75,
+          "finalized": true
+        },
+        {
+          "as_of": "2026-12-22",
+          "value": 5.452,
+          "prev_value": 5.416,
+          "chg_pct": 0.66,
+          "chg_20d": 1.67,
+          "finalized": false
+        }
+      ]
+    }
+  }
+}

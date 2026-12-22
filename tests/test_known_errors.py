@@ -1,5 +1,6 @@
 """已知錯誤防錯測試：直接驗證實際資料與程式碼（不是只檢查程式可執行）。執行：python3 tests/test_known_errors.py"""
 import glob, json, os, re, statistics, subprocess, sys, collections, tempfile
+from types import SimpleNamespace as _SimpleNS
 from _checks import Harness  # 統一 CHECK 框架（tests/_checks.py）
 def _rtext(path):
     """讀取文字（UTF-8，以 with 關閉檔案）。"""
@@ -737,6 +738,8 @@ check("stocks.json 瘦身：寫入端不得再寫這 9 欄",
       f"寫入端殘留 {[k for k in _SLIM_BANNED if chr(34)+k+chr(34) in _slim_writers]}")
 import importlib.util as _iu
 _spec = _iu.spec_from_file_location('build_digest', 'skills/data/build_digest.py'); _bd = _iu.module_from_spec(_spec); _spec.loader.exec_module(_bd)
+_sign_text = _bd.digest_to_text({"industry_top": [{"nm": "甲", "chg": -1.24}, {"nm": "乙", "chg": 2.5}, {"nm": "丙", "chg": 0}]})
+check("摘要漲跌幅正負號：負值不得顯示成「+-」（RSS）", _sign_text == "產業領漲：甲 -1.24%、乙 +2.5%、丙 0%", _sign_text)
 
 # Digest P0：盤中/未核驗 TAIEX 不得進歷史；同日已核驗值不得被 None 清空。
 _fd_spec = _iu.spec_from_file_location('fetch_data_digest_test', 'skills/data/fetch_data.py')
@@ -985,6 +988,29 @@ check("EPS 口徑：摘要只計一般股票（不含 ETF／DR／特別股／權
 check("共用：市場寬度面板只存在 mklab-core.js（industry 頁不得重寫）",
       'const BreadthPanel' in _rtext('assets/js/mklab-core.js')
       and 'const BUCKETS' not in _rtext('mklab-stock-industry.html'))
+_shell_pages = {f: _rtext(f) for f in glob.glob('*.html')}
+check("共用：每頁的頁首／抽屜／頁尾都來自 assets/js/page-shell.js（頁面不得另寫一份）",
+      all('<script src="assets/js/page-shell.js"' in t and 'id="utilbar"' not in t
+          and 'id="drawer"' not in t and 'class="footer"' not in t for t in _shell_pages.values()),
+      ",".join(f for f, t in _shell_pages.items() if 'page-shell.js' not in t))
+sys.path.insert(0, os.path.join(ROOT, "skills", "qa-gate"))
+from check_html_health import StructureChecker as _ShellHealth
+
+
+def _shell_msgs(body):
+    _h = _ShellHealth()
+    _src = f"<html><head></head><body>{body}<main><table></table></main></body></html>"
+    _h.feed(_src)
+    return _h.report("fake.html", _src)
+
+
+_shell_tag = '<script src="assets/js/page-shell.js"></script>'
+check("HTML 健康檢查：共用外框可通過；位置錯、加 defer、重複寫或完全沒有外框都要擋下",
+      not _shell_msgs(_shell_tag) and _shell_msgs("<p></p>" + _shell_tag)
+      and _shell_msgs('<script src="assets/js/page-shell.js" defer></script>')
+      and _shell_msgs(_shell_tag + '<nav></nav>') and _shell_msgs(""))
+check("共用：ETF 成份股只讀 data/etf-holdings.json（頁面不得內嵌一份會過期的副本）",
+      not any('etfHoldingsEmbedded' in t for t in _shell_pages.values()))
 check("共用：黃標資料日期由 MKLAB.loadFreshness 統一載入，且失敗不顯示『示意資料』",
       'async function loadFreshness' in _rtext('assets/js/mklab-core.js')
       and '示意資料' not in _rtext('assets/js/mklab-core.js'))
@@ -1523,12 +1549,19 @@ try:
     _t = os.path.getmtime(_mf) - 100 * 86400
     os.utime(_mf, (_t, _t))
     _aged = _fih.manual_source_stale("manual_upload:SOXX_holdings.csv", {"max_age_days": 45})
+    # 台北凌晨（UTC 仍是前一天）：檔案日期須與「今天」用同一時區計算，否則多算一天
+    _midnight = _fih.dt.datetime(2026, 12, 23, 0, 30, tzinfo=_fih.TZ)
+    os.utime(_mf, (_midnight.timestamp() - 45 * 86400,) * 2)
+    _FixedNow = type("_FixedNow", (_fih.dt.datetime,), {"now": classmethod(lambda cls, tz=None: _midnight)})
+    with _mock_digest.patch.object(_fih, "dt", _SimpleNS(date=_fih.dt.date, datetime=_FixedNow)):
+        _edge = _fih.manual_source_stale("manual_upload:SOXX_holdings.csv", {"max_age_days": 45})
     _missing = _fih.manual_source_stale("manual_upload:__不存在__.csv", {"max_age_days": 45})
     _plain = _fih.manual_source_stale("https://example.com/x.csv", {"max_age_days": 45})
 finally:
     setattr(_fih, "ROOT", _old_root)
 check("指數替代 ETF：新鮮的手動檔可用、超過 max_age_days 會被跳過（不擋住自動來源）",
       _fresh is None and _aged and '跳過' in _aged and '100' in _aged, f"fresh={_fresh} aged={_aged}")
+check("指數替代 ETF：台北凌晨不會把手動檔多算一天（剛好 45 天仍可用）", _edge is None, f"{_edge}")
 check("指數替代 ETF：可選手動檔不存在只是跳過（不是錯誤），非手動來源不受影響",
       '不存在' in (_missing or '') and _plain is None, f"missing={_missing} plain={_plain}")
 check("指數替代 ETF：SOXX 設定了官方 CSV 的人工上傳通道（max_age_days=45）",

@@ -2,18 +2,14 @@
  * mklab-core.js — 全站唯一表格模組（配置驅動）
  * 零依賴、plain <script>（可 file:// 直接開，無 ES module CORS 問題）
  *
- * 設計：22 欄一次定義於 COLUMNS，每頁只選「要哪幾欄」+ 資料陣列。
+ * 設計：欄位一次定義於 COLUMNS；每張表顯示哪些欄位寫在 table-views.js；頁面只給資料陣列。
  *       排序 / 格式化 / 分頁 / 箭頭 全部集中在此，避免多份拷貝漂移。
  *
  * 用法：
- *   const t = new DataTable('tblId', {
- *     cols: ['sym','price','chg','score','pe',...],   // 欄位 id 順序
+ *   const t = MKLAB.DataTable('tblId', {              // tblId 的 cols、排序、分頁設定來自 table-views.js
  *     rows: [...],                                    // 資料陣列（物件）
- *     pageSize: 10,                                   // 0 = 不分頁
- *     fieldMap: { ind:'nm' },                         // 選用：欄位 id → 實際資料鍵
- *     ctx: { del:(sym)=>... },                        // 選用：給 'act' 類欄位用
- *     defaultSort: 'score',                           // 選用
- *   });
+ *     onDel: sym => ...,                              // 選用：給 'act' 類欄位用
+ *   });                                               // 其他選項也可在此覆寫 table-views.js 的設定
  *   t.setRows(newRows);  // 更新資料後重渲染
  */
 (function (global) {
@@ -64,8 +60,8 @@
     chg_1y: { label:'年漲跌%', type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_1y!=null?(r.chg_1y>0?'+':'')+Number(r.chg_1y).toFixed(2)+'%':'-' },
     rsi:   { label:'RSI',     type:'num', sortable:true,  fmt:r=>r.rsi!=null?r.rsi:'-' },
     cap:   { label:'市值(億)',type:'num', sortable:true,  fmt:r=>{ const v = r.market_cap!=null ? r.market_cap/1e8 : (r.cap!=null?r.cap:null); return v!=null ? Number(v).toFixed(2) : '-'; } },
-    cap_fmt:    { label:'市值(USD)', type:'num', sortable:true, defDir:-1, fmt:r=>r.market_cap!=null?fmtUsdCap(r.market_cap):'-' },
-    assets_fmt: { label:'規模(USD)', type:'num', sortable:true, defDir:-1, fmt:r=>r.net_assets!=null?fmtUsdCap(r.net_assets):'-' },
+    cap_fmt:    { label:'市值(USD)', key:'market_cap', type:'num', sortable:true, defDir:-1, fmt:r=>r.market_cap!=null?fmtUsdCap(r.market_cap):'-' },
+    assets_fmt: { label:'規模(USD)', key:'net_assets', type:'num', sortable:true, defDir:-1, fmt:r=>r.net_assets!=null?fmtUsdCap(r.net_assets):'-' },
     expense_ratio: { label:'內扣費用率', type:'num', sortable:true, fmt:r=>r.expense_ratio!=null?Number(r.expense_ratio).toFixed(2)+'%':'-' },
     yield: { label:'配息率', type:'num', sortable:true, defDir:-1, fmt:r=>r.yield!=null?Number(r.yield).toFixed(2)+'%':'-' },
     listing_date: { label:'上市/上櫃日期', type:'str', sortable:true, fmt:r=>r.listing_date||'-' },
@@ -97,7 +93,7 @@
     chg1y:   { label:'1Y',  type:'pct', sortable:true, key:'chg_1y', defDir:-1, fmt:r=>r.chg_1y!=null?(r.chg_1y>0?'+':'')+Number(r.chg_1y).toFixed(2)+'%':'-' },  // industry 表專用標籤（既有 chg_1y label='年漲跌%' 留給原頁面）；key 指向實際資料欄
     chg_3y:  { label:'3Y',  type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_3y!=null?(r.chg_3y>0?'+':'')+Number(r.chg_3y).toFixed(2)+'%':'-' },
     // 52 週位階：5 個等寬區間（0-20/20-40/40-60/60-80/80-100%），以 5 格小方塊顯示目前所在區間
-    pos52: { label:'52週位階', type:'html', sortable:true, defDir:-1, fmt:r=>{
+    pos52: { label:'52週位階', key:'pos52w_level', type:'html', sortable:true, defDir:-1, fmt:r=>{
       if (r.pos52w_level==null) return '<span class="text-muted">-</span>';
       const lv = Number(r.pos52w_level);
       const cells = [1,2,3,4,5].map(i => `<i class="${i<=lv?'on':''}"></i>`).join('');
@@ -129,7 +125,7 @@
     beneficiaries: { label:'受益人數', type:'num', sortable:true, defDir:-1, fmt:r=>r.beneficiaries!=null?Number(r.beneficiaries).toLocaleString():'-' },
     net_assets_100m: { label:'資產規模(億元)', type:'num', sortable:true, defDir:-1, fmt:r=>r.net_assets_100m!=null?Number(r.net_assets_100m).toLocaleString():'-' },
     // 折溢價%＝(市價−淨值)/淨值（2026-11-22 新增，來源 data/etf-nav.json：TWSE MIS 每日淨值）
-    premium_discount: { label:'折溢價%', type:'pct', sortable:true, fmt:r=>r.premium_discount_pct!=null?cellPct(r.premium_discount_pct):'-' },
+    premium_discount: { label:'折溢價%', key:'premium_discount_pct', type:'pct', sortable:true, fmt:r=>r.premium_discount_pct!=null?cellPct(r.premium_discount_pct):'-' },
     w1:    { label:'1週',     type:'pct', sortable:true,  fmt:r=>cellPct(r.w1) },
     m1:    { label:'1月',     type:'pct', sortable:true,  fmt:r=>cellPct(r.m1) },
     m3:    { label:'3月',     type:'pct', sortable:true,  fmt:r=>cellPct(r.m3) },
@@ -209,6 +205,20 @@
     adj_close: { label:'還原收盤', type:'num', sortable:true, fmt:r=>r.adj_close!=null?Number(r.adj_close).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
   };
 
+  // 漲跌顏色（全站唯一來源，台灣慣例）：漲＝up（紅）、跌＝down（綠）、持平＝flat（中性）、無資料＝''。
+  // 以顯示的小數兩位判斷，避免畫面寫 0.00% 卻上色。
+  function chgClass(v){
+    if(v==null || v==='' || Number.isNaN(Number(v))) return '';
+    const n = Number(Number(v).toFixed(2));
+    return n>0 ? 'up' : (n<0 ? 'down' : 'flat');
+  }
+  // 多個期間並列的漲跌（例：1D -0.06% · 20D +9.39%），每一段各自依正負上色。items＝[[標籤, 數值], …]
+  function chgLine(items){
+    return items.map(([label, v]) => {
+      const x = (v==null || v==='' || Number.isNaN(Number(v))) ? null : v;
+      return `<span class="${chgClass(x)}">${label ? label + ' ' : ''}${cellPct(x)}</span>`;
+    }).join(' · ');
+  }
   function cellPct(v){
     if(v==null) return '-';
     const n=Number(v);
@@ -224,6 +234,7 @@
     return '$' + n.toLocaleString();
   }
 
+  const DAILY_CHG = ['chg', 'chg_pct', 'chg1d'];
   function getVal(col, row, fieldMap){
     const key = (fieldMap && fieldMap[col.id]) || col.key || col.id;
     return row[key];
@@ -245,14 +256,18 @@
     this.tableId = tableId;
     this.table = document.getElementById(tableId);
     if(!this.table) throw new Error('DataTable: #'+tableId+' 不存在');
-    this.opts = opts || {};
-    this.cols = (opts.cols||[]).map(id=>{
+    // 顯示設定以 table-views.js 為準，頁面只補上資料與必要的覆寫；未登錄的表格則由頁面自行傳入 cols
+    opts = Object.assign({}, (global.MKLAB.TABLE_VIEWS||{})[tableId], opts);
+    if(!opts.cols) throw new Error('DataTable: #'+tableId+' 沒有顯示設定，請確認已載入 table-views.js 並登錄此表格');
+    this.opts = opts;
+    this.cols = opts.cols.map(id=>{
       const def = COLUMNS[id];
       if(!def) throw new Error('DataTable: 未知欄位 "'+id+'"');
       return Object.assign({ id:id }, def);
     });
     this.rows = opts.rows || [];
     this.fieldMap = opts.fieldMap || {};
+    this.dailyLimit = opts.dailyLimit !== false;
     this.pageSize = opts.pageSize || 0;
     this.page = 1;
     this.sortKey = opts.defaultSort || (this.cols.find(c=>c.sortable)||{}).id || null;
@@ -361,9 +376,10 @@
       const tds = this.cols.map(c=>{
         const rawVal = getVal(c,r,this.fieldMap);
         const v = (typeof c.fmt === 'function') ? c.fmt(r, ctx) : (rawVal!=null?rawVal:'-');
-        let cls = (c.type==='pct') ? ((rawVal>=0)?'up':'down') : '';
-        // 異常漲跌幅防禦：台股漲停限制 ±10%，槓桿ETF ±20%；超過視為資料異常標紅
-        if(c.type==='pct' && typeof rawVal==='number' && Math.abs(rawVal) > 10){
+        let cls = (c.type==='pct') ? chgClass(rawVal) : '';
+        // 單日漲跌超過台股 ±10% 漲跌停限制時改用警示色。只適用單日欄位：
+        // 20D／1Y 等多日報酬超過 10% 很正常，仍依漲紅跌綠；美股無漲跌停，以 dailyLimit:false 關閉。
+        if(this.dailyLimit && DAILY_CHG.includes(c.id) && typeof rawVal==='number' && Math.abs(rawVal) > 10){
           cls = 'warn';
         }
         return `<td class="${cls}">${v}</td>`;
@@ -686,8 +702,7 @@
       if(!bar) return;
       const active = opts.active || '';
       const navHtml = NAV.map(n=>`<a href="${n.href}" class="${n.key===active?'active':''}">${n.label}</a>`).join('');
-      // 靜態殼由 HTML 提供（<div id="utilbar" class="utilbar"><nav id="mainNav" class="nav"></nav>...），
-      // 此處只填充導覽連結與右側工具鈕，保留 <nav> 與 .utilbar 在靜態 DOM（QA 靜態掃描可見）。
+      // 頁首、抽屜、頁尾的標記由 page-shell.js 提供（全站唯一來源），此處只填充導覽連結與右側工具鈕。
       const nav = document.getElementById('mainNav');
       if(nav) nav.innerHTML = navHtml;
       // 品牌（靜態殼的 #brand，保持 SHELL_CFG.brand 單一來源）
@@ -837,7 +852,7 @@
       let html = '<thead><tr><th>產業</th><th>上漲家數</th><th>有效行情</th><th>成分股</th><th>上漲比例</th></tr></thead><tbody>';
       rows.forEach(r => {
         const ratio = r.upRatio == null ? '-' : r.upRatio.toFixed(1) + '%';
-        const cls = r.upRatio == null ? '' : (r.upRatio >= 50 ? 'up' : 'down');
+        const cls = r.upRatio == null ? '' : chgClass(r.upRatio - 50);
         html += `<tr><td>${r.ind}</td><td>${r.up}</td><td>${r.valid}</td><td>${r.members}</td><td class="${cls}">${ratio}</td></tr>`;
       });
       html += '</tbody>';
@@ -958,6 +973,8 @@
   global.MKLAB.COLUMNS = COLUMNS;
   global.MKLAB.DataTable = create;
   global.MKLAB.cellPct = cellPct;
+  global.MKLAB.chgClass = chgClass;
+  global.MKLAB.chgLine = chgLine;
   global.MKLAB.drawerHTML = drawerHTML;
   // 全站共用的 CSV 匯出（screener 篩選結果／DCF 分頁使用）：rows=資料陣列，colIds=欄位 id。
   // 2026-12-02 匯出標準化：移除前置 # 說明列（第一列直接是欄位標題），內部轉調共用
@@ -1029,6 +1046,7 @@
     const base = opts.filename || 'mklab-stock';
     downloadText('\uFEFF' + sections.map(s => buildCSVSection(s)).join(''), 'text/csv;charset=utf-8;', base + '.csv');
   }
+  global.MKLAB.downloadText = downloadText;
   global.MKLAB.exportSections = exportSections;
   global.MKLAB.exportOne = exportOne;
   global.MKLAB.buildCSVSection = buildCSVSection;
@@ -1345,7 +1363,7 @@
 
   // 測試用匯出（PR-14）：瀏覽器沒有 module 時完全不執行，不影響頁面。
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { COLUMNS, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
+    module.exports = { COLUMNS, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
   }
 
 })(window);

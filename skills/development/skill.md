@@ -20,7 +20,7 @@ version: 1.0
 1. 判斷是否可重複利用的 Skill
 2. 是 → 建立 `skills/xxx/`（skill.md + Python 同資料夾；檢查清單與規則寫在 skill.md）
 3. 否 → 放入最相關的現有 Skill
-4. 修改根目錄 HTML（唯一來源；共用導覽列/抽屜由 `assets/js/mklab-core.js` 的 Shell.mount() 統一注入，不需另外同步）
+4. 修改根目錄 HTML（唯一來源；頁首／抽屜／頁尾只寫在 `assets/js/page-shell.js`，導覽連結由 `assets/js/mklab-core.js` 填入，不需另外同步）
 5. 跑 QA（qa-gate）
 6. 產生 Repository Health Report
 

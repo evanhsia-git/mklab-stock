@@ -253,10 +253,12 @@ class ComputeReturns(unittest.TestCase):
         expect = round((self.last / self.closes[-1 - 21] - 1) * 100, 2)
         self.assertEqual(r["chg_1m"], expect)
 
-    def test_one_year_uses_252_sessions(self):
+    def test_periods_match_home_page_definition(self):
+        """5D～1Y 與首頁台股同定義：含最新一筆在內的第 N 筆有效收盤為基準。"""
         r = fr.compute_returns(self.s, AS_OF)
-        expect = round((self.last / self.closes[-1 - 252] - 1) * 100, 2)
-        self.assertEqual(r["chg_1y"], expect)
+        for field, n in (("chg_5d", 5), ("chg_20d", 20), ("chg_60d", 60),
+                         ("chg_120d", 120), ("chg_180d", 180), ("chg_1y", 250)):
+            self.assertEqual(r[field], round((self.last / self.closes[-n] - 1) * 100, 2), field)
 
     def test_ytd_uses_last_close_of_previous_year(self):
         r = fr.compute_returns(self.s, AS_OF)
@@ -270,7 +272,7 @@ class ComputeReturns(unittest.TestCase):
 
     def test_stale_data_returns_all_none(self):
         r = fr.compute_returns(self.s, AS_OF + dt.timedelta(days=10))
-        self.assertEqual(r, {"chg_1m": None, "chg_ytd": None, "chg_1y": None})
+        self.assertEqual(r, dict.fromkeys(fr.RETURN_FIELDS))
 
     def test_seven_day_gap_still_accepted(self):
         r = fr.compute_returns(self.s, AS_OF + dt.timedelta(days=7))
@@ -280,7 +282,9 @@ class ComputeReturns(unittest.TestCase):
         short = _series(dt.date(2026, 10, 1), AS_OF)  # 約 30 個交易日、無前一年資料
         r = fr.compute_returns(short, AS_OF)
         self.assertIsNotNone(r["chg_1m"])
-        self.assertIsNone(r["chg_1y"])
+        self.assertIsNotNone(r["chg_20d"])
+        for field in ("chg_60d", "chg_120d", "chg_180d", "chg_1y"):  # 不足不以較短期間代替
+            self.assertIsNone(r[field], field)
         self.assertIsNone(r["chg_ytd"])
 
     def test_empty_or_bad_rows_ignored(self):
@@ -349,6 +353,12 @@ class EndToEnd(unittest.TestCase):
         voo = _rj(self.ep)["etfs"][0]
         self.assertIsNotNone(voo["chg_1m"])
         self.assertIsNotNone(voo["chg_ytd"])
+
+    def test_only_updates_requested_file(self):
+        before = _rt(self.sp)
+        fr.run_returns(self.sp, self.ep, fetch=lambda s: self.good, as_of=AS_OF, sleep_sec=0, only="etfs")
+        self.assertEqual(_rt(self.sp), before)
+        self.assertIsNotNone(_rj(self.ep)["etfs"][0]["chg_5d"])
 
     def test_majority_failure_returns_nonzero(self):
         rc = fr.run_returns(self.sp, self.ep, fetch=lambda s: (_ for _ in ()).throw(RuntimeError("down")),

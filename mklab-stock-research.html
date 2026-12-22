@@ -13,26 +13,7 @@
 <link rel="stylesheet" href="assets/css/mobile.css">
 </head>
 <body>
-<header class="sticky-header" role="banner">
-    <div id="utilbar" class="utilbar">
-    <a class="brand" id="brand" href="index.html" aria-label="回首頁"></a>
-    <span class="spacer"></span>
-    <!-- 手機導航按鈕 - 由 CSS media query 控制顯示/隱藏 -->
-    <button class="mobile-menu-btn" onclick="MKLAB.Drawer.toggle()" aria-label="開啟選單">
-      <span class="hamburger">☰</span>
-    </button>
-  </div>
-<nav id="mainNav" class="nav" aria-label="主導覽"></nav>
-  <div class="freshness" aria-live="polite">資料載入中…</div>
-</header>
-<!-- Mobile navigation placeholder -->
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-  <button class="close-x" onclick="MKLAB.Drawer.close()" aria-label="關閉抽屜">×</button>
-  <div class="drawer-content" id="drawerContent">
-    <!-- 由 MKLAB.Drawer.init() 動態注入 drawerHTML() -->
-  </div>
-</aside>
-<div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
+<script src="assets/js/page-shell.js" data-footer-note=""></script>
 <main class="wrap">
 
 
@@ -90,6 +71,7 @@
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
 <script>
@@ -145,7 +127,7 @@ function selectSym(sym) {
   currentSym = sym;
   document.querySelectorAll('#symList div').forEach(d => d.classList.toggle('on', d.dataset.s === sym));
   const m = STOCKS[sym];
-  const chgCls = m.chg >= 0 ? 'up' : 'down', chgTxt = (m.chg > 0 ? '+' : '') + m.chg + '%';
+  const chgCls = MKLAB.chgClass(m.chg), chgTxt = MKLAB.cellPct(m.chg);
   const kv = (k, v) => '<div><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
   // 公司行為標註（分割／反分割／減資）：價格一律顯示原始價，只加標籤。
   // ratio 語意＝新股/舊股：7＝1拆7、0.25＝4併1、0.75＝25%減資。
@@ -187,11 +169,7 @@ function selectSym(sym) {
   loadStockKLine(sym, STOCKS[sym] && STOCKS[sym].name);
   const finRow = Object.assign({ sym: sym }, m);
   if (!finTable) {
-    finTable = MKLAB.DataTable('finTable', {
-      cols: ['sym', 'name', 'price', 'chg', 'pe', 'pb', 'roe', 'roa', 'eps'],
-      rows: [finRow],
-      pageSize: 0,
-    });
+    finTable = MKLAB.DataTable('finTable', { rows: [finRow] });
   } else {
     finTable.setRows([finRow]);
   }
@@ -202,12 +180,6 @@ function selectSym(sym) {
 
 </script>
 </main>
-<!-- Mobile navigation placeholder -->
-<footer class="footer" role="contentinfo">
-  <div class="footer-inner">
-    <a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a>
-  </div>
-</footer>
 
 <script>
   // 個股 K 線（data/kline/{代號}.json，Build-Time 產生；取代大盤走勢顯示）

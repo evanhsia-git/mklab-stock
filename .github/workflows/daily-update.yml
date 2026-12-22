@@ -687,7 +687,7 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-stock-daily')
         run: |
           python skills/data/fetch_us_data.py stocks
-          python skills/data/fetch_us_data.py returns
+          python skills/data/fetch_us_data.py returns stocks
           python skills/data/fetch_sec_edgar.py
 
       - name: P4 US Stock 月份檔寫入（v2.2 共用 Writer）
@@ -824,6 +824,7 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-etf-daily')
         run: |
           python skills/data/fetch_us_data.py etfs
+          python skills/data/fetch_us_data.py returns etfs
 
       - name: P3 US ETF 月份檔寫入（v2.2 共用 Writer）
         if: contains(env.RAN_TASKS, 'us-etf-daily')

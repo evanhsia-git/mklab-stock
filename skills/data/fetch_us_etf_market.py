@@ -26,7 +26,7 @@ TAIPEI_TZ = ZoneInfo("Asia/Taipei")
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
-from fetch_us_data import NY_TZ, session_finalized  # noqa: E402
+from fetch_us_data import NY_TZ, RETURN_FIELDS, session_finalized  # noqa: E402
 from v2_2_shared_writer import atomic_write_json, write_month_file  # noqa: E402
 
 US_ETFS_PATH = os.path.join(ROOT, "data", "us", "us-etfs.json")
@@ -35,7 +35,7 @@ SOURCE = "yfinance (免 key)"
 
 INFO_FIELDS = (
     "category", "currency", "exchange", "price", "nav", "net_assets", "expense_ratio", "yield",
-    "ytd_return", "chg_1m", "chg_ytd", "chg_1y", "52w_high", "52w_low",
+    "ytd_return", *RETURN_FIELDS, "52w_high", "52w_low",
 )
 
 

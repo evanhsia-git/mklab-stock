@@ -31,7 +31,6 @@ import time
 import datetime as dt
 import urllib.request
 import urllib.error
-import tempfile
 # 站內資料範圍的唯一來源（同目錄）。自帶 os/sys 並動態加路徑，這樣不論是
 # `python3 skills/data/xxx.py` 直跑、由其他程式 import、或從別的 cwd 執行，都找得到。
 import os as _os, sys as _sys
@@ -39,7 +38,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（indices chg_20d 語意）
 import market_months as _mm  # noqa: E402  # P1／P2 月檔逐日累積的列格式與合併規則
-from v2_2_shared_writer import write_month_file  # noqa: E402
+from v2_2_shared_writer import _atomic_write_json as _shared_atomic_write_json, write_month_file  # noqa: E402
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
 os.makedirs(OUT, exist_ok=True)
@@ -47,27 +46,12 @@ os.makedirs(os.path.join(OUT, "history"), exist_ok=True)
 
 
 def _atomic_write_json(path, payload, *, indent=None, separators=None):
-    """以同目錄唯一暫存檔原子替換 JSON，並拒絕任何未清理的 NaN/Infinity。"""
-    directory = os.path.dirname(os.path.abspath(path))
-    os.makedirs(directory, exist_ok=True)
+    """清理 NaN/Infinity 後，交由共用 Shared Writer 以暫存檔原子替換。"""
     sanitizer = globals().get("_sanitize_nan")
     safe_payload = sanitizer(payload) if callable(sanitizer) else payload
     encoded = json.dumps(safe_payload, ensure_ascii=False, allow_nan=False,
                          indent=indent, separators=separators)
-    fd, tmp_path = tempfile.mkstemp(prefix=f".{os.path.basename(path)}.",
-                                    suffix=".tmp", dir=directory)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-            f.write(encoded)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp_path, path)
-    except BaseException:
-        try:
-            os.unlink(tmp_path)
-        except OSError:
-            pass
-        raise
+    _shared_atomic_write_json(path, None, encoded=encoded)
 
 # ===== 結構化 Log 系統（供 GitHub Actions 留存 + 使用者確認抓取成功）=====
 class RunLogger:
@@ -274,6 +258,42 @@ def fetch_json(url, timeout=60, attempts=5):
     raise last
 
 
+TWSE_ETF_BASIC = "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
+
+
+def refresh_etf_shares(path, fetch=None):
+    """以證交所基金基本資料更新 etf-shares.json 的上市 ETF 發行單位數，回傳更新檔數。
+
+    單位數隨申購贖回每日變動，沿用舊值會讓 ETF 市值失準。來源失敗或筆數異常時保留既有檔案；
+    單位數空白或為 0 的個別 ETF 保留舊值。上櫃 ETF 不在此來源內，原樣保留。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        rows = (fetch or fetch_json)(TWSE_ETF_BASIC, attempts=2)
+        etf = doc["etf"]
+        units = {}
+        for r in rows:
+            sym = str(r.get("基金代號") or "").strip()
+            raw = str(r.get("發行單位數/轉換數") or "").replace(",", "").strip()
+            if scope_rules.in_scope(sym) and raw.isdigit() and int(raw) > 0:
+                units[sym] = (int(raw), r)
+        known = sum(1 for v in etf.values() if v.get("market") == "TWSE" and v.get("shares_stock"))
+        if len(units) < known * 0.8:
+            raise ValueError(f"僅 {len(units)} 檔有單位數，少於既有 {known} 檔的八成")
+    except Exception as e:  # noqa: BLE001 — 補充資料失敗不阻擋行情更新
+        LOG.warn(f"ETF 發行單位數更新失敗，沿用既有資料：{e}")
+        return 0
+    for sym, (n, r) in units.items():
+        etf.setdefault(sym, {}).update({
+            "name": r.get("基金簡稱") or "", "full_name": r.get("基金中文名稱") or "", "market": "TWSE",
+            "shares": n // 1000, "unit": "張", "shares_stock": n, "source_url": TWSE_ETF_BASIC})
+    doc["etf"] = dict(sorted(etf.items()))
+    doc["updated"] = _taipei_today().isoformat()
+    _atomic_write_json(path, doc, indent=2)
+    LOG.info(f"ETF 發行單位數已更新 {len(units)} 檔")
+    return len(units)
+
+
 def parse_date(roc_str):
     roc = int(roc_str[:3])
     y = roc + 1911
@@ -439,13 +459,7 @@ def fetch_company_capital():
     return out
 
 
-def _to_num(v):
-    if v in (None, "", "-", "--"):
-        return None
-    try:
-        return float(str(v).replace(",", ""))
-    except (ValueError, TypeError):
-        return None
+_to_num = _mi_num
 
 
 # ===== TPEX BWIBBU (上櫃 PE/PB/殖利率) =====
@@ -954,6 +968,7 @@ def run_daily():
 
     # 載入 ETF 發行張數，用於補算 ETF market_cap
     etf_shares_path = os.path.join(OUT, "etf-shares.json")
+    refresh_etf_shares(etf_shares_path)
     etf_shares = {}
     if os.path.exists(etf_shares_path):
         try:

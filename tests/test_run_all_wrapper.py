@@ -9,11 +9,13 @@
 - skip 案例名稱+原因由同一次執行取得（slipTest 與 @skip 皆然）
 所有情境以暫存檔實跑 run_all.run_one，不修改正式測試與資料。
 """
+import contextlib
 import io
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TESTS_DIR)
@@ -120,6 +122,34 @@ class WrapperSystemExitTests(unittest.TestCase):
         self.assertIn("理由：缺少資料", joined)
         self.assertIn("test_skip_decorator", joined)
         self.assertIn("理由：停用展示", joined)
+
+
+class ParallelRunTests(unittest.TestCase):
+    def _main(self, sources, *argv):
+        with tempfile.TemporaryDirectory() as d:
+            for name, code in sources.items():
+                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                    f.write(code)
+            out = io.StringIO()
+            with mock.patch.object(run_all, "TESTS_DIR", d), mock.patch.object(sys, "argv", ["run_all.py", *argv]), \
+                    contextlib.redirect_stdout(out):
+                return run_all.main(), out.getvalue()
+
+    def test_one_failure_fails_run_and_order_is_stable(self):
+        slow = "import time\ntime.sleep(0.5)\n"
+        for jobs in ("1", "4"):
+            rc, out = self._main({"test_a.py": slow, "test_b.py": NORMAL_FAIL, "test_c.py": NORMAL_PASS}, "--jobs", jobs)
+            self.assertEqual(rc, 1)
+            self.assertIn("檔案 PASS 2  FAIL 1", out)
+            self.assertLess(out.index("test_a.py"), out.index("test_b.py"))
+            self.assertLess(out.index("test_b.py"), out.index("test_c.py"))
+
+    def test_timeout_and_no_match_fail(self):
+        rc, out = self._main({"test_a.py": "import time\ntime.sleep(30)\n", "test_b.py": NORMAL_PASS}, "--timeout", "1")
+        self.assertEqual(rc, 1)
+        self.assertIn("TIMEOUT 1", out)
+        self.assertEqual(self._main({"test_a.py": NORMAL_PASS}, "--only", "zzz")[0], 1)
+        self.assertEqual(self._main({})[0], 1)
 
 
 class HarnessTests(unittest.TestCase):

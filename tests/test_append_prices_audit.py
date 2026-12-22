@@ -216,7 +216,7 @@ class PagesPayloadTests(unittest.TestCase):
     def test_unused_data_is_not_published(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, out = Path(tmp, "repo").resolve(), Path(tmp, "site").resolve()
-            for rel in ("index.html", "assets/css/mklab-theme.css", "assets/js/mklab-core.js",
+            for rel in ("index.html", "assets/css/mklab-theme.css", "assets/js/mklab-core.js", "assets/js/table-views.js",
                         "data/stocks.json", "data/us/tmp/keep.json", "data/kline/2330.json",
                         "data/history/20261218.json", "data/prices/us/2026.json",
                         "data/us/kline/AAPL.json", "data/raw/official/x.json",

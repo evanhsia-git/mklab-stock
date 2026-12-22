@@ -13,26 +13,7 @@
 <link rel="stylesheet" href="assets/css/mobile.css">
 </head>
 <body>
-<header class="sticky-header" role="banner">
-    <div id="utilbar" class="utilbar">
-    <a class="brand" id="brand" href="index.html" aria-label="回首頁"></a>
-    <span class="spacer"></span>
-    <!-- 手機導航按鈕 - 由 CSS media query 控制顯示/隱藏 -->
-    <button class="mobile-menu-btn" onclick="MKLAB.Drawer.toggle()" aria-label="開啟選單">
-      <span class="hamburger">☰</span>
-    </button>
-  </div>
-<nav id="mainNav" class="nav" aria-label="主導覽"></nav>
-  <div class="freshness" aria-live="polite">資料載入中…</div>
-</header>
-<!-- Mobile navigation placeholder -->
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-  <button class="close-x" onclick="MKLAB.Drawer.close()" aria-label="關閉抽屜">×</button>
-  <div class="drawer-content" id="drawerContent">
-    <!-- 由 MKLAB.Drawer.init() 動態注入 drawerHTML() -->
-  </div>
-</aside>
-<div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
+<script src="assets/js/page-shell.js" data-footer-note=""></script>
 <main class="wrap">
 
 
@@ -72,6 +53,7 @@
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
 <script>
   // 產業清單不在此硬寫：唯一來源為 data/industry-codes.json
   // 與 data/industry.json 的實際聚合結果。舊版本曾硬寫 33 個名稱且把「通信網路業」誤寫成「通訊網路業」，
@@ -150,10 +132,10 @@
         const svg = industrySpark(d);
         const movers = stocksLoaded ? computeMovers(d.nm) : null;
         const moversHtml = movers
-          ? `<span class="up">▲${movers.gainer.sym} ${fmtPct(movers.gainer.chg)}</span> <span class="down">▼${movers.loser.sym} ${fmtPct(movers.loser.chg)}</span>`
+          ? `<span class="${MKLAB.chgClass(movers.gainer.chg)}">▲${movers.gainer.sym} ${fmtPct(movers.gainer.chg)}</span> <span class="${MKLAB.chgClass(movers.loser.chg)}">▼${movers.loser.sym} ${fmtPct(movers.loser.chg)}</span>`
           : '領漲/領跌 資料載入中…';
         return `<div class="icard ${activeInd === i ? 'on' : ''}" onclick="selInd(${i})">
-          <div class="top"><span class="nm text-wrap">${d.nm}</span><span class="chg text-wrap ${d.chg >= 0 ? 'up' : 'down'}">${fmtPct(d.chg)}</span></div>
+          <div class="top"><span class="nm text-wrap">${d.nm}</span><span class="chg text-wrap ${MKLAB.chgClass(d.chg)}">${fmtPct(d.chg)}</span></div>
           <div class="meta text-wrap">${d.cnt} 檔</div>
           <div class="meta text-wrap text-xs">${moversHtml}</div>
           <div class="spark" title="近期報酬率趨勢（5D/20D/60D/120D/1Y 交易日口徑）">${svg}</div>
@@ -208,13 +190,7 @@
   let perfTable = null;
   function renderPerf() {
     if (!perfTable) {
-      perfTable = MKLAB.DataTable('indPerfTable', {
-        cols: ['ind', 'chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'cnt'],
-        rows: data,
-        pageSize: 10, pagerId: 'indPerfPager',
-        fieldMap: { ind: 'nm' },
-        defaultSort: 'chg',
-      });
+      perfTable = MKLAB.DataTable('indPerfTable', { rows: data });
       // tbody 元素本身不會被 render() 重建（只換 innerHTML），故只需綁一次委託即可持續生效（含換頁/排序後）
       const table = document.getElementById('indPerfTable');
       if (table) {
@@ -242,15 +218,7 @@
       : `${d.nm} · 成分股績效（資料載入中…）`;
     document.getElementById('detailWrap').style.display = 'block';
     if (!detailTable) {
-      detailTable = MKLAB.DataTable('indDetailTable', {
-        // 2026-12-09（Ivan）：欄位重排＋漲跌家族——1D/5D/20D/60D/120D/180D/1Y/3Y 為交易日口徑
-        // （1Y=250、3Y=750 筆有效收盤，compute_periods.TRADING_DAY_PERIODS 單一來源——詳
-        // mklab-core.js COLUMNS 註解）；YTD 為年初至今；資料不足顯示 '-'。
-        cols: ['sym', 'name', 'price', 'chg1d', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'chg_3y', 'pe', 'pb', 'roe', 'cap'],
-        rows: real, pageSize: 10, pagerId: 'indDetailPager',
-        defaultSort: 'chg1d',
-        fieldMap: { cap: 'market_cap' },
-      });
+      detailTable = MKLAB.DataTable('indDetailTable', { rows: real });
     } else {
       detailTable.setRows(real);
     }
@@ -272,11 +240,5 @@
   });
 </script>
 </main>
-<!-- Mobile navigation placeholder -->
-<footer class="footer" role="contentinfo">
-  <div class="footer-inner">
-    <a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a>
-  </div>
-</footer>
 </body>
 </html>

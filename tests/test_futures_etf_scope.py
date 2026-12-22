@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -93,6 +94,50 @@ class FuturesEtfScopeTests(unittest.TestCase):
         self.assertEqual(out["00687C"]["trading_status"], "untraded")
         with self.assertRaises(RuntimeError):
             backfill_history.parse_tpex_quotes(raw, "2026-12-15")
+
+
+class EtfSharesRefreshTests(unittest.TestCase):
+    """上市 ETF 發行單位數由每日更新自行抓取，不依賴外部主機。"""
+
+    def refresh(self, rows):
+        etf = {s: {"market": "TWSE", "shares_stock": 1000, "shares": 1} for s in ("0050", "0056")}
+        etf["00679B"] = {"market": "TPEx", "shares_stock": None}
+
+        def fetch(url, attempts):
+            if isinstance(rows, Exception):
+                raise rows
+            return [{"基金代號": s, "基金簡稱": s, "發行單位數/轉換數": n} for s, n in rows]
+
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "etf-shares.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"updated": "2026-11-17", "etf": etf}, f)
+            count = fetch_data.refresh_etf_shares(path, fetch)
+            with open(path, encoding="utf-8") as f:
+                return count, json.load(f)
+
+    def test_updates_units_adds_new_etf_and_keeps_tpex(self):
+        count, doc = self.refresh([("0050", "27,059,000"), ("0056", "2000"), ("00419A", "5000"), ("00700U", "9")])
+        self.assertEqual(count, 3)
+        self.assertEqual(doc["etf"]["0050"]["shares_stock"], 27059000)
+        self.assertEqual(doc["etf"]["0050"]["shares"], 27059)
+        self.assertEqual(doc["etf"]["00419A"]["shares_stock"], 5000)
+        self.assertEqual(doc["etf"]["00679B"], {"market": "TPEx", "shares_stock": None})
+        self.assertNotIn("00700U", doc["etf"])
+        self.assertNotEqual(doc["updated"], "2026-11-17")
+
+    def test_blank_or_zero_units_are_not_written(self):
+        rows = [("0050", "27059000"), ("0056", "3000")] + [("00419A", ""), ("009830", "0")]
+        _, doc = self.refresh(rows)
+        self.assertNotIn("00419A", doc["etf"])
+        self.assertNotIn("009830", doc["etf"])
+
+    def test_source_failure_or_short_list_keeps_file(self):
+        for rows in (OSError("offline"), [], [("0050", "27059000")]):
+            with self.subTest(rows=rows):
+                count, doc = self.refresh(rows)
+                self.assertEqual((count, doc["updated"]), (0, "2026-11-17"))
+                self.assertEqual(doc["etf"]["0050"]["shares_stock"], 1000)
 
 
 if __name__ == "__main__":

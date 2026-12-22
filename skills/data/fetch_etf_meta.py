@@ -263,10 +263,7 @@ def load_prev():
         return {}
 
 
-def compute_etf_fees(net_assets_100m, sym=None):
-    """相容舊呼叫介面；只依 sym 對應的個別規則計算，未知 ETF 不套用預設費率。"""
-    fields = compute_fee_fields(sym, net_assets_100m)
-    return fields["management_fee"], fields["custody_fee"], fields["total_fee"]
+compute_etf_fees = pem.compute_etf_fees  # 相容舊呼叫介面，實作只在 parse_etf_meta
 
 
 # P0-4 人工驗證欄位（2026-12-05 補入 data/etf-meta.json；不在 CSV 來源、不在 etf_fee_rules 規則內）。

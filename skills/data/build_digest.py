@@ -25,7 +25,7 @@ import glob
 import hashlib
 import math
 import sys
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from xml.sax.saxutils import escape as xml_escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -49,218 +49,16 @@ def load_json(path):
         return json.load(f)
 
 
-# ===== Phase C-3：新月份檔優先讀取輔助 =====
-def _current_month() -> str:
-    """回傳 Asia/Taipei YYYY-MM，供月份檔名稱解析。"""
-    return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m")
-
-
-def _canonical_key(item: dict) -> str | None:
-    """標的識別鍵：統一使用 code || yf，避免不同檔案採不同順序導致錯誤去重。"""
-    if not isinstance(item, dict):
-        return None
-    return item.get("code") or item.get("yf")
-
-
-def _validate_indices_structure(doc) -> bool:
-    """驗證新月份檔結構：根節點為 dict，indices 為 list，且每個元素為 dict。"""
-    if not isinstance(doc, dict):
-        return False
-    indices = doc.get("indices")
-    if not isinstance(indices, list):
-        return False
-    for item in indices:
-        if not isinstance(item, dict):
-            return False
-    return True
-
-
-def _validate_etfs_structure(doc) -> bool:
-    """驗證 ETF 月份檔結構：根節點為 dict，etfs 為 list，且每個元素為 dict。"""
-    if not isinstance(doc, dict):
-        return False
-    etfs = doc.get("etfs")
-    if not isinstance(etfs, list):
-        return False
-    for item in etfs:
-        if not isinstance(item, dict):
-            return False
-    return True
-
-
-def _validate_macro_structure(doc) -> bool:
-    """驗證 Macro 月份檔結構：根節點為 dict，meta 為 dict，data_domain=data_category=正確，macro 為非空 dict。"""
-    if not isinstance(doc, dict):
-        return False
-    meta = doc.get("meta")
-    if not isinstance(meta, dict):
-        return False
-    if meta.get("data_domain") != "global-market":
-        return False
-    if meta.get("data_category") != "macro":
-        return False
-    macro = doc.get("macro")
-    if not isinstance(macro, dict):
-        return False
-    if len(macro) < 1:
-        return False
-    return True
+# ===== 新月份檔優先讀取：規則全在 market_months（每日摘要、資料庫稽核、Telegram 共用同一份）=====
+_current_month = market_months.current_month
 
 
 def _load_latest_macro() -> dict:
-    """讀取 macro＋alternatives 月檔最新值，缺漏時由舊 indices.json.macro 補上。
-
-    回傳：{"macro": {...}, "_source": "new-monthly" | "fallback" | "missing"}
-    """
     return market_months.read_macro(load_json, _current_month())
 
 
-def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> bool:
-    """驗證 TW/US ETF 月份檔結構。
-
-    檢查：root 為 object，meta 為 object，data_domain 符合預期，
-    data_category 為 market，month 相符，market_data 為非空 list，
-    record_count 存在且等於實際筆數，無重複識別碼，市場歸屬正確。
-    """
-    if not isinstance(doc, dict):
-        return False
-    meta = doc.get("meta")
-    if not isinstance(meta, dict):
-        return False
-    if meta.get("data_domain") != expected_domain:
-        return False
-    if meta.get("data_category") != "market":
-        return False
-    if meta.get("month") != expected_month:
-        return False
-    market_data = doc.get("market_data")
-    if not isinstance(market_data, list):
-        return False
-    if len(market_data) < 1:
-        return False
-    # record_count 嚴格驗證
-    record_count = meta.get("record_count")
-    if record_count is None:
-        return False
-    if isinstance(record_count, bool) or not isinstance(record_count, int):
-        return False
-    if record_count != len(market_data):
-        return False
-    # 無重複識別碼（US ETF 月檔按交易日累積，識別碼為代號＋日期）
-    if expected_domain == "us-etf":
-        codes = [(_canonical_key(e), e.get("date")) for e in market_data if _canonical_key(e)]
-    else:
-        codes = [_canonical_key(e) for e in market_data if _canonical_key(e)]
-    if len(codes) != len(set(codes)):
-        return False
-    # 市場歸屬正確
-    if expected_domain == "tw-etf":
-        for e in market_data:
-            yf = e.get("yf", "")
-            if not (yf.endswith(".TW") or yf.endswith(".TWO")):
-                return False
-    elif expected_domain == "us-etf":
-        # 月檔涵蓋全部美股 ETF，不限總覽的 7 檔；只排除帶交易所後綴的台灣／國際標的
-        for e in market_data:
-            yf = e.get("yf")
-            if not isinstance(yf, str) or not yf or "." in yf:
-                return False
-    return True
-
-
-_US_ETF_OVERVIEW = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
-
-
-def _us_etf_overview(doc) -> list:
-    """US ETF 月檔中總覽用的 7 檔，各取最新交易日一列（與 data-client.js 一致）。"""
-    latest = {}
-    for e in _extract_etf_market_data(doc):
-        key = _canonical_key(e)
-        if key in _US_ETF_OVERVIEW and (key not in latest or (e.get("date") or "") > (latest[key].get("date") or "")):
-            latest[key] = e
-    return list(latest.values())
-
-
-def _extract_etf_market_data(doc) -> list:
-    """從驗證通過的 ETF 月份檔中提取 market_data。"""
-    if not isinstance(doc, dict):
-        return []
-    return doc.get("market_data", []) or []
-
-
-def _is_tw_etf_yf(yf: str) -> bool:
-    """判斷 yf 代號是否屬於台灣 ETF（.TW 或 .TWO 結尾）。"""
-    if not isinstance(yf, str) or not yf:
-        return False
-    return yf.endswith(".TW") or yf.endswith(".TWO")
-
-
 def _load_latest_indices() -> dict:
-    """優先讀取新獨立月份檔（global-market / international-market），
-    任一失敗則 fallback 到舊 data/indices.json。
-
-    合併規則（與 data-client.js indices() 一致）：
-    - International Market 指數/ETF 優先保留（含 CN/HK/JP/KR/EU 分類）
-    - Global Market 僅補充不重疊的項目
-    - macro 與未遷移類別（TW/US ETF）保留自舊 indices.json
-    """
-    month = _current_month()
-    core = market_months.read_core(load_json, month)
-
-    # 三類新月份檔皆可用時，優先使用新資料
-    if core is not None:
-        old = load_json("indices.json") or {}
-        indices, intl_etfs = core["indices"], core["etfs"]
-
-        # International Market ETF 優先；舊 etfs 僅補充不重疊項目（統一 code || yf）
-        intl_etf_codes = {_canonical_key(e) for e in intl_etfs if _canonical_key(e)}
-        other_etfs = [e for e in (old.get("etfs") or []) if _canonical_key(e) not in intl_etf_codes]
-
-        # P4: TW ETF / US ETF 從新月份檔讀取（獨立驗證，互不影響）
-        tw_etf_data = market_months.try_expand_rows(load_json(f"tw-etf/tw-etf-market-{month}.json"))
-        us_etf_data = market_months.try_expand_rows(load_json(f"us-etf/us-etf-market-{month}.json"))
-
-        tw_etfs = []
-        us_etfs = []
-
-        # TW ETF：新檔有效則使用，否則 fallback 到舊資料中的 TW ETF
-        if tw_etf_data is not None and _validate_etf_month_file(tw_etf_data, "tw-etf", month):
-            tw_etfs = _extract_etf_market_data(tw_etf_data)
-        else:
-            # Fallback：僅從舊 indices.json 中提取 TW ETF
-            old_etfs = old.get("etfs", []) or []
-            tw_etfs = [e for e in old_etfs if _is_tw_etf_yf(e.get("yf", ""))]
-
-        # US ETF：新檔有效則使用，否則 fallback 到舊資料中的 US ETF
-        if us_etf_data is not None and _validate_etf_month_file(us_etf_data, "us-etf", month):
-            us_etfs = _us_etf_overview(us_etf_data)
-        else:
-            # Fallback：僅從舊 indices.json 中提取 US ETF
-            old_etfs = old.get("etfs", []) or []
-            us_etfs = [e for e in old_etfs if e.get("yf", "") in _US_ETF_OVERVIEW]
-
-        tw_etf_codes = {_canonical_key(e) for e in tw_etfs if _canonical_key(e)}
-        us_etf_codes = {_canonical_key(e) for e in us_etfs if _canonical_key(e)}
-
-        # 從 other_etfs 中移除已在 TW/US ETF 新檔/fallback 中的項目
-        other_etfs = [e for e in other_etfs if _canonical_key(e) not in tw_etf_codes and _canonical_key(e) not in us_etf_codes]
-
-        etfs = intl_etfs + tw_etfs + us_etfs + other_etfs
-
-        return {
-            "meta": {
-                **core["meta"],
-                "source": "新月份檔優先（global-market / international-market / tw-etf / us-etf）+ indices.json fallback",
-                "month": month,
-            },
-            "indices": indices,
-            "etfs": etfs,
-            "macro": old.get("macro", {}),
-            "unavailable_indices": core["unavailable_indices"],
-        }
-
-    # 任一新資料失敗 → 全部 fallback 到舊 indices.json
-    return load_json("indices.json") or {}
+    return market_months.read_overview(load_json, _current_month())
 
 
 # 綜合評分公式的唯一來源：data/scoring-config.json
@@ -471,19 +269,24 @@ def save_digest(digest):
     return path
 
 
+def _signed_pct(v):
+    """漲跌幅文字：只有正值加「+」（大跌日領漲產業也可能是負值）；缺值為「-」。"""
+    return '-' if v is None else f"{'+' if v > 0 else ''}{v}%"
+
+
 def digest_to_text(d):
     lines = []
     if d.get('market'):
         m = d['market']
         chg = m.get('chg_pct')
         arrow = '📈' if (chg or 0) >= 0 else '📉'
-        lines.append(f"{arrow} {m.get('name','大盤')} {m.get('close','-')}（{'+' if (chg or 0) >= 0 else ''}{chg}%）")
+        lines.append(f"{arrow} {m.get('name','大盤')} {m.get('close','-')}（{_signed_pct(chg)}）")
     if d.get('top_gainers'):
-        lines.append('漲幅前5：' + '、'.join(f"{s['sym']}{s.get('name','')} +{s['chg']}%" for s in d['top_gainers']))
+        lines.append('漲幅前5：' + '、'.join(f"{s['sym']}{s.get('name','')} {_signed_pct(s['chg'])}" for s in d['top_gainers']))
     if d.get('top_losers'):
-        lines.append('跌幅前5：' + '、'.join(f"{s['sym']}{s.get('name','')} {s['chg']}%" for s in d['top_losers']))
+        lines.append('跌幅前5：' + '、'.join(f"{s['sym']}{s.get('name','')} {_signed_pct(s['chg'])}" for s in d['top_losers']))
     if d.get('industry_top'):
-        lines.append('產業領漲：' + '、'.join(f"{i['nm']} +{i.get('chg')}%" for i in d['industry_top']))
+        lines.append('產業領漲：' + '、'.join(f"{i['nm']} {_signed_pct(i.get('chg'))}" for i in d['industry_top']))
     if d.get('top_score'):
         lines.append('綜合評分TOP：' + '、'.join(f"{s['sym']}{s.get('name','')}({s['score']})" for s in d['top_score'][:5]))
     return '\n'.join(lines) if lines else '今日無足夠資料產生摘要。'

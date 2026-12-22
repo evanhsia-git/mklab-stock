@@ -9,7 +9,8 @@ mklab-stock HTML 結構健康檢查
   2. <head> / <body> / <script> 配對
   3. 解析後 <body> 必須有子元素（抓出「載入後空白」的實質失效）
   4. <style> 必須在 <body> 之前關閉（否則 body 被吞）
-  5. 關鍵區塊存在（nav / utilbar / drawer / 至少一個 table 或 section 或 mklab-*）
+  5. 關鍵區塊存在（nav / utilbar / drawer / 至少一個 table 或 section 或 mklab-*）；
+     前三者可由共用的 assets/js/page-shell.js 提供
   6. 【多餘的閉合標籤】例如 research.html 曾經多寫 3 個 </div>，把 <footer>
      擠出 <main> 的巢狀結構外。舊版邏輯遇到「找不到對應開標籤的 </div>」時
      會靜默忽略（迴圈跑完沒找到就直接放過），完全偵測不到——現在會立刻報錯。
@@ -38,7 +39,13 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CORE_SCRIPT_DEPS = [
     (re.compile(r'\bMKLAB\.data\.'), 'assets/js/data-client.js'),
     (re.compile(r'\bMKLAB\.(DataTable|Drawer|Shell|Watch|Notes|Portfolio|initDrawer|setFreshness|loadFreshness|BreadthPanel|cellPct)\b'), 'assets/js/mklab-core.js'),
+    (re.compile(r'\bMKLAB\.(DataTable|TABLE_VIEWS)\b'), 'assets/js/table-views.js'),
 ]
+
+# 全站共用外框：頁首、抽屜、頁尾只寫在這個檔案，頁面以 <script> 載入
+PAGE_SHELL = "assets/js/page-shell.js"
+PAGE_SHELL_MARKUP = ('id="mainNav" class="nav"', 'id="utilbar" class="utilbar"', 'class="drawer" id="drawer"')
+PAGE_SHELL_TAG_RE = re.compile(r'<body[^>]*>\s*<script src="' + re.escape(PAGE_SHELL) + r'"[^>]*></script>')
 
 PLACEHOLDER_RE = re.compile(r'\{\{[A-Z0-9_]+\}\}')
 
@@ -190,6 +197,9 @@ class StructureChecker(HTMLParser):
             if pattern.search(src) and not any(s.endswith(required_src) for s in loaded_scripts):
                 msgs.append(f"用到 {pattern.pattern!r} 但沒有載入 <script src=\"{required_src}\">")
 
+        if any(s.endswith(PAGE_SHELL) for s in loaded_scripts):
+            msgs.extend(self._check_page_shell(src))
+
         if is_help:
             return msgs
 
@@ -201,6 +211,27 @@ class StructureChecker(HTMLParser):
             msgs.append("缺少 .drawer 設定抽屜")
         if not self.saw_content:
             msgs.append("缺少 table/section/mklab-* 主要內容區塊")
+        return msgs
+
+
+    def _check_page_shell(self, src):
+        """頁面載入共用外框時：位置正確、沒有另寫一份，且共用檔本身完整。通過後視同頁面具備外框。"""
+        msgs = []
+        tag = PAGE_SHELL_TAG_RE.search(src)
+        if not tag or re.search(r"\b(defer|async)\b", tag.group(0)):
+            msgs.append(f"{PAGE_SHELL} 必須是 <body> 內第一個元素，且不可加 defer/async")
+        if self.saw_nav or self.saw_utilbar or self.saw_drawer:
+            msgs.append(f"已載入 {PAGE_SHELL}，頁面不得再寫一份 nav／utilbar／drawer")
+        try:
+            with open(os.path.join(ROOT, PAGE_SHELL), encoding="utf-8") as f:
+                shell = f.read()
+        except OSError:
+            shell = ""
+        missing = [m for m in PAGE_SHELL_MARKUP if m not in shell]
+        if missing:
+            msgs.append(f"{PAGE_SHELL} 缺少必要標記: {', '.join(missing)}")
+        else:
+            self.saw_nav = self.saw_utilbar = self.saw_drawer = True
         return msgs
 
 

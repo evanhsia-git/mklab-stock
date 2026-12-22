@@ -13,25 +13,7 @@
 <link rel="stylesheet" href="assets/css/mobile.css">
 </head>
 <body>
-<header class="sticky-header" role="banner">
-    <div id="utilbar" class="utilbar">
-    <a class="brand" id="brand" href="index.html" aria-label="回首頁"></a>
-    <span class="spacer"></span>
-    <!-- 手機導航按鈕 - 由 CSS media query 控制顯示/隱藏 -->
-    <button class="mobile-menu-btn" onclick="MKLAB.Drawer.toggle()" aria-label="開啟選單">
-      <span class="hamburger">☰</span>
-    </button>
-  </div>
-<nav id="mainNav" class="nav" aria-label="主導覽"></nav>
-  <div class="freshness" aria-live="polite">資料載入中…</div>
-</header>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-  <button class="close-x" onclick="MKLAB.Drawer.close()" aria-label="關閉抽屜">×</button>
-  <div class="drawer-content" id="drawerContent">
-    <!-- 由 MKLAB.Drawer.init() 動態注入 drawerHTML() -->
-  </div>
-</aside>
-<div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
+<script src="assets/js/page-shell.js"></script>
 <main class="wrap">
 
 <div class="section-title">全球主要股市</div>
@@ -88,6 +70,7 @@
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
 <script>
@@ -143,16 +126,10 @@
             if (el && v.close != null) {
               el.textContent = Number(v.close).toLocaleString();
               // 2026-12-02（Ivan 指示）：主要數值固定白色（不上色）；漲跌變色只給下方 1D/20D 行
-              const hasPct = typeof v.chg_pct === 'number' && !Number.isNaN(v.chg_pct);
               el.className = 'card-val';
               if (chgEl) {
                 // 1D（日漲跌）＋20D（月漲跌，20 個交易日）——缺值顯示 '-' 不補 0
-                const has20 = typeof v.chg_20d === 'number' && !Number.isNaN(v.chg_20d);
-                const d1 = hasPct ? ((v.chg_pct > 0 ? '+' : '') + v.chg_pct.toFixed(2) + '%') : '-';
-                const d20 = has20 ? ((v.chg_20d > 0 ? '+' : '') + v.chg_20d.toFixed(2) + '%') : '-';
-                chgEl.textContent = '1D ' + d1 + ' · 20D ' + d20;
-                const cls = hasPct ? (v.chg_pct >= 0 ? ' up' : ' down') : '';
-                chgEl.className = 'card-sub' + cls;
+                chgEl.innerHTML = MKLAB.chgLine([['1D', v.chg_pct], ['20D', v.chg_20d]]);
               }
             }
           });
@@ -187,11 +164,7 @@
               // 顯示漲跌幅（1D＋20D，與全球股市卡片一致）
               const chgEl = document.getElementById(`m-chg-${d.id}`);
               if (chgEl && v && typeof v === 'object' && v.chg_pct != null) {
-                const pct = Number(v.chg_pct);
-                const has20 = v.chg_20d != null && !Number.isNaN(Number(v.chg_20d));
-                const d20 = has20 ? ((Number(v.chg_20d) > 0 ? '+' : '') + Number(v.chg_20d).toFixed(2) + '%') : '-';
-                chgEl.textContent = '1D ' + ((pct > 0 ? '+' : '') + pct.toFixed(2) + '%') + ' · 20D ' + d20;
-                chgEl.className = 'card-sub ' + (pct >= 0 ? 'up' : 'down');
+                chgEl.innerHTML = MKLAB.chgLine([['1D', v.chg_pct], ['20D', v.chg_20d]]);
               }
             } else if (el) {
               el.textContent = '暫不提供';
@@ -250,7 +223,7 @@
         ];
         const html = periods.map(p => {
           const v = pctChange(arr, p.back);
-          const cls = v == null ? '' : (v >= 0 ? 'up' : 'down');
+          const cls = MKLAB.chgClass(v);
           const txt = v == null ? '-' : (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
           return `<div class="card"><div class="card-title">${p.label}</div><div class="card-val ${cls}">${txt}</div></div>`;
         }).join('');
@@ -292,7 +265,7 @@
           .sort((a, b) => b.score - a.score)
           .slice(0, 10);
         if (!dailyPicksTable) {
-          dailyPicksTable = MKLAB.DataTable('dailyPicks', { cols: ['sym', 'name', 'price', 'chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'pos52', 'pe', 'pb', 'roe', 'score'], rows: scored, pageSize: 0, defaultSort: 'score', fieldMap: { pos52: 'pos52w_level' } });
+          dailyPicksTable = MKLAB.DataTable('dailyPicks', { rows: scored });
         } else {
           dailyPicksTable.setRows(scored);
         }
@@ -311,7 +284,7 @@
           .sort((a, b) => (b.market_cap || 0) - (a.market_cap || 0))
           .slice(0, 30);
         if (!cap10Table) {
-          cap10Table = MKLAB.DataTable('cap10', { cols: ['sym', 'name', 'price', 'chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'pos52', 'pe', 'pb', 'roe', 'cap'], rows, pageSize: 10, pagerId: 'cap10Pager', defaultSort: 'cap', fieldMap: { cap: 'market_cap', pos52: 'pos52w_level' } });
+          cap10Table = MKLAB.DataTable('cap10', { rows });
         } else {
           cap10Table.setRows(rows);
         }
@@ -334,8 +307,7 @@
       const countEl = document.getElementById('etfCatCount');
       if (countEl) countEl.textContent = `符合：${rows.length} / ${etfAllRows.length} 檔`;
       if (!etf10Table) {
-        // 2026-12-02（Ivan 指示）：殖利率% 欄隱藏——來源資料尚未完整且未驗證，準備好再開放
-        etf10Table = MKLAB.DataTable('etf10', { cols: ['sym', 'name', 'price', 'chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'pos52', 'net_assets_100m', 'listing_date'], rows, pageSize: 10, pagerId: 'etf10Pager', defaultSort: 'net_assets_100m', fieldMap: { pos52: 'pos52w_level' } });
+        etf10Table = MKLAB.DataTable('etf10', { rows });
       } else {
         etf10Table.setRows(rows);
       }
@@ -433,11 +405,5 @@
   });
 </script>
 </main>
-<footer class="footer" role="contentinfo">
-  <div class="footer-inner">
-    <span class="disclaimer-footer">免責聲明：本網站所有資料與評分僅供研究與教育參考，不構成任何投資建議。使用者應自行判斷並承擔投資風險。</span>
-    <a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a>
-  </div>
-</footer>
 </body>
 </html>

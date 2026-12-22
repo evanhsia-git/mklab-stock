@@ -13,22 +13,7 @@
 <link rel="stylesheet" href="assets/css/mobile.css">
 </head>
 <body class="page-compare">
-<header class="sticky-header" role="banner">
-    <div id="utilbar" class="utilbar">
-    <a class="brand" id="brand" href="index.html" aria-label="回首頁"></a>
-    <span class="spacer"></span>
-    <button class="mobile-menu-btn" onclick="MKLAB.Drawer.toggle()" aria-label="開啟選單">
-      <span class="hamburger">☰</span>
-    </button>
-  </div>
-<nav id="mainNav" class="nav" aria-label="主導覽"></nav>
-  <div class="freshness" aria-live="polite">資料載入中…</div>
-</header>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-  <button class="close-x" onclick="MKLAB.Drawer.close()" aria-label="關閉抽屜">×</button>
-  <div class="drawer-content" id="drawerContent"></div>
-</aside>
-<div class="drawer-mask" onclick="MKLAB.Drawer.close()" aria-hidden="true"></div>
+<script src="assets/js/page-shell.js"></script>
 <main class="wrap">
 
 <div class="section-title">個股比較（最多 4 檔）</div>
@@ -68,21 +53,15 @@
 <script src="assets/js/mklab-returns.js"></script>
 <script>
   const CMP_KEY = 'mk_compare';
+  // 名稱與格式沿用全站欄位定義（mklab-core.js 的 COLUMNS），這裡只決定比較哪些指標、哪一邊較佳
   const METRICS = [
-    { key: 'price', label: '股價',    fmt: r => r.price != null ? Number(r.price).toLocaleString() : '-', better: null },
-    { key: 'chg',   label: '漲跌%',   fmt: r => MKLAB.cellPct(r.chg), better: 'max' },
-    { key: 'pe',    label: 'PE',      fmt: r => r.pe != null ? Number(r.pe).toFixed(2) : '-', better: 'min' },
-    { key: 'pb',    label: 'PB',      fmt: r => r.pb != null ? Number(r.pb).toFixed(2) : '-', better: 'min' },
-    { key: 'roe',   label: 'ROE',     fmt: r => r.roe != null ? Number(r.roe).toFixed(2) : '-', better: 'max' },
-    { key: 'roa',   label: 'ROA',     fmt: r => r.roa != null ? Number(r.roa).toFixed(2) : '-', better: 'max' },
-    { key: 'eps',   label: 'EPS(年化)', fmt: r => r.eps != null ? Number(r.eps).toFixed(2) : '-', better: 'max' },
-    { key: 'div',   label: '殖利率%', fmt: r => r.div != null ? Number(r.div).toFixed(2) + '%' : '-', better: 'max' },
-    { key: 'market_cap', label: '市值(億)', fmt: r => r.market_cap != null ? (Number(r.market_cap) / 1e8).toFixed(1) : '-', better: 'max' },
-    { key: 'chg_1m', label: '月漲跌%', fmt: r => MKLAB.cellPct(r.chg_1m), better: 'max' },
-    { key: 'chg_1y', label: '年漲跌%', fmt: r => MKLAB.cellPct(r.chg_1y), better: 'max' },
-    { key: 'pos52w_level', label: '52週位階(1-5)', fmt: r => r.pos52w_level != null ? r.pos52w_level : '-', better: 'max' },
-    { key: 'ind',   label: '產業',    fmt: r => r.ind || '-', better: null },
-  ];
+    ['price', null, '股價'], ['chg', 'max'], ['pe', 'min'], ['pb', 'min'], ['roe', 'max'], ['roa', 'max'], ['eps', 'max'],
+    ['div', 'max'], ['market_cap', 'max'], ['chg_1m', 'max'], ['chg_1y', 'max'], ['pos52w_level', 'max'], ['ind', null],
+  ].map(([key, better, label]) => {
+    const col = MKLAB.COLUMNS[key];
+    if (key === 'market_cap') return { key, better, label: MKLAB.COLUMNS.cap.label, fmt: r => r.market_cap != null ? (Number(r.market_cap) / 1e8).toFixed(1) : '-' };
+    return { key, better, label: label || col.label, fmt: col.type === 'pct' ? r => MKLAB.chgLine([['', r[key]]]) : col.fmt };
+  });
   // 勾選欄位：使用者勾選要比較的指標（記在本機瀏覽器），預設勾選常用的前八項
   const METRIC_KEY = 'mklab-cmp-metrics';
   const DEFAULT_METRICS = ['price','chg','pe','pb','roe','div','chg_1y','market_cap'];
@@ -545,11 +524,5 @@
   });
 </script>
 </main>
-<footer class="footer" role="contentinfo">
-  <div class="footer-inner">
-    <span class="disclaimer-footer">免責聲明：本網站所有資料與評分僅供研究與教育參考，不構成任何投資建議。使用者應自行判斷並承擔投資風險。</span>
-    <a class="link" href="https://github.com/evanhsia-git/mklab-stock" target="_blank" rel="noopener">GitHub 倉庫 ↗</a>
-  </div>
-</footer>
 </body>
 </html>
