@@ -50,19 +50,22 @@ class TestP2InternationalMarket(unittest.TestCase):
         meta, rows = data["meta"], data[kind]
         priced = {r["code"] for r in rows if r.get("close") is not None}
         self.assertEqual({r["code"]: r["market"] for r in rows},
-                         {i["code"]: i["market"] for i in info if i["code"] in {r["code"] for r in rows}})
-        self.assertFalse(codes - priced - set(meta["failed_indicators"]), "缺漏的標的必須列在 failed_indicators")
-        self.assertEqual(meta["expected_count"], len(codes))
-        self.assertEqual(meta["success_count"], len(codes) - len(meta["failed_indicators"]))
+                         {i["code"]: i["market"] for i in [*info, {"code": "^TPX", "market": "JP"}]
+                          if i["code"] in {r["code"] for r in rows}})
+        # ^TPX 改以 1306.T 代替（2026-12-22）：清單先改，已提交的月檔要到下一次排程才更新，兩種狀態都合法
+        listed = priced | set(meta["failed_indicators"])
+        self.assertFalse((codes ^ listed) - {"^TPX", "1306.T"}, "缺漏的標的必須列在 failed_indicators")
+        self.assertEqual(meta["expected_count"], len(listed))
+        self.assertEqual(meta["success_count"], len(listed) - len(meta["failed_indicators"]))
         self.assertEqual(meta["status"], "partial" if meta["failed_indicators"] else "complete")
 
-    def test_14_indices_complete_migration(self):
-        """1. 14 個國際指數完整遷移。"""
-        self._assert_complete(INTL_INDICES_FILE, "indices", {"CN": 4, "HK": 3, "JP": 2, "KR": 1, "EU": 4})
+    def test_indices_complete_migration(self):
+        """1. 國際指數完整遷移。"""
+        self._assert_complete(INTL_INDICES_FILE, "indices", {"CN": 4, "HK": 3, "JP": 1, "KR": 1, "EU": 4})
 
-    def test_8_etfs_complete_migration(self):
-        """2. 8 檔國際 ETF 完整遷移。"""
-        self._assert_complete(INTL_ETFS_FILE, "etfs", {"CN": 2, "HK": 2, "JP": 2, "EU": 2})
+    def test_etfs_complete_migration(self):
+        """2. 國際 ETF 完整遷移。"""
+        self._assert_complete(INTL_ETFS_FILE, "etfs", {"CN": 2, "HK": 2, "JP": 3, "EU": 2})
 
     def test_indices_and_etfs_not_confused(self):
         """3. 指數與 ETF 不混淆。"""
@@ -116,8 +119,12 @@ class TestP2InternationalMarket(unittest.TestCase):
         data = load_json(INDICES_JSON)
         indices = data.get("indices", [])
         etfs = data.get("etfs", [])
-        self.assertEqual(len(indices), 21, f"indices.json indices 應為 21 筆，實際 {len(indices)}")
-        self.assertEqual(len(etfs), 19, f"indices.json etfs 應為 19 筆，實際 {len(etfs)}")
+        # 下一次排程更新前仍含已停止追蹤的 ^TPX
+        tracked = [i for i in indices if i["yf"] != "^TPX"]
+        self.assertEqual(len(tracked), 20, f"indices.json 追蹤中的指數應為 20 筆，實際 {len(tracked)}")
+        # 同理，1306.T 要到下一次排程更新才會出現
+        existing = [e for e in etfs if e["yf"] != "1306.T"]
+        self.assertEqual(len(existing), 19, f"1306.T 以外的 etfs 應為 19 筆，實際 {len(existing)}")
 
     def test_write_month_file_integration(self):
         """D. Shared Writer 整合 - 寫入並驗證。"""

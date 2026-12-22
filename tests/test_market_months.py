@@ -314,8 +314,8 @@ class TelegramCounts(Base):
                 mock.patch.object(telegram_report, "_fetch_json_or_none", side_effect=lambda p: (
                     _load(self.out, *p.split("/")[1:]) if os.path.exists(os.path.join(self.out, *p.split("/")[1:])) else None)):
             meta = telegram_report._load_latest_indices()["meta"]
-        # 21 個指數扣除 TOPIX 與測試中沒有資料的兩個台股類股
-        self.assertEqual((meta["index_count"], meta["etf_count"], meta["macro_count"]), (18, 19, 8))
+        # 20 個指數扣除測試中沒有資料的兩個台股類股；^TPX 已不在設定中
+        self.assertEqual((meta["index_count"], meta["etf_count"], meta["macro_count"]), (18, 20, 8))
 
 
 if __name__ == "__main__":
