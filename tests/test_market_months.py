@@ -462,6 +462,56 @@ class QaGate(unittest.TestCase):
             qa._sec_tw_etf_us_stock_monthly_files()
             self.assertEqual(qa.checks[0].status, "ERROR")
 
+    def _run(self, section, *args, **patches):
+        with mock.patch.object(qa, "checks", []), mock.patch.object(qa, "executed_names", set()), \
+                mock.patch.multiple(qa, **patches):
+            section(*args)
+            return {c.name: c for c in qa.checks}
+
+    def test_later_ok_does_not_mask_error_or_warning(self):
+        c = qa.Check("Data", "x").warn("w1")
+        self.assertEqual((c.ok("fine").status, c.detail), ("WARNING", "w1"))
+        self.assertEqual((c.error("e1").error("e2").ok("fine").status, c.detail), ("ERROR", "e1；e2"))
+
+    def test_tw_etf_month_errors(self):
+        month = "2026-12"
+
+        def row(yf="0050.TW", date="2026-12-01"):
+            return {"yf": yf, "symbol": yf, "date": date, "close": 1.0}
+        cases = {
+            "正常": ([row(), row("006208.TW")], {}, "PASS"),
+            "逐日累積": ([row(), row(date="2026-12-02")], {}, "PASS"),
+            "月初帶入上月": ([row(date="2026-11-30")], {}, "WARNING"),
+            "筆數不符": ([row()], {"record_count": 9}, "ERROR"),
+            "月份錯誤": ([row()], {"month": "2026-11"}, "ERROR"),
+            "代號重複": ([row(), row()], {}, "ERROR"),
+            "混入美股": ([row(), row("SPY")], {}, "ERROR"),
+            "日期在未來": ([row(date="2099-12-01")], {}, "ERROR"),
+            "缺日期": ([row(date=None)], {}, "ERROR"),
+        }
+        for label, (rows, meta, want) in cases.items():
+            doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": month,
+                            "record_count": len(rows), **meta}, "market_data": rows}
+            with self.subTest(label), mock.patch.object(qa, "_load_json_file", return_value=doc), \
+                    mock.patch.object(qa.os.path, "isfile", return_value=True):
+                c = qa.Check("Data", "x")
+                qa._check_tw_etf_month(c, month)
+                self.assertEqual(c.ok("US Stock 正常").status, want, c.detail)
+
+    def test_dead_value_run_compares_consecutive_snapshots(self):
+        def status(volumes):
+            with tempfile.TemporaryDirectory() as root:
+                os.makedirs(os.path.join(root, "data", "history"))
+                for i, v in enumerate(volumes):
+                    bar = dict.fromkeys(("open", "high", "low", "close"), 10.0)
+                    with open(os.path.join(root, "data", "history", f"2026120{i + 1}.json"), "w") as f:
+                        json.dump({"stocks": [{"stock_id": "2330", "volume": v, **bar}]}, f)
+                out = self._run(qa._sec_corporate_actions, [], os.path.join(root, "none.json"), ROOT=root)
+                return out["歷史快照死值列 (DEAD_VALUE_RUN)"].status
+        self.assertEqual(status([500, 500, 500]), "WARNING")
+        self.assertEqual(status([500, 500, 501]), "PASS")
+        self.assertEqual(status([0, 0, 0]), "PASS")  # 無成交不是死值
+
 
 if __name__ == "__main__":
     unittest.main()

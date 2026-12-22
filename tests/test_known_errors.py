@@ -1093,27 +1093,23 @@ check("一致性：錯誤 schema_version → 拒",
       _v(json.dumps(_mk_report(_E, schema="9.9")).encode()) == 1, "拒")
 check("一致性：未知 status 字串 → 拒",
       _v(json.dumps(_mk_report(_E, statuses=["OK!"])).encode()) == 1, "拒")
-check(f"一致性：{_E - 2} 項（高於契約下限 {_E}-3={_E - 3}）→ 依下限判定",
-      _v(json.dumps(_mk_report(_E - 2)).encode()) == 0, f"≥{_E - 3} 過")
-check(f"一致性：{_E - 4} 項（低於下限 {_E}-3={_E - 3}）→ 拒（漏跑防護）",
-      _v(json.dumps(_mk_report(_E - 4)).encode()) == 1, "拒")
+check(f"一致性：少跑一項（{_E - 1}/{_E}）→ 拒（漏跑防護）",
+      _v(json.dumps(_mk_report(_E - 1)).encode()) == 1, "拒")
 check(f"一致性：{_E + 2} 項（條件式項合法增加，上限不設）→ ALLOW",
       _v(json.dumps(_mk_report(_E + 2)).encode()) == 0, "ALLOW")
 
-def _dynamic_data_report(n):
-    report = _mk_report(n)
-    for i in range(4):
-        idx = len(_verdict.REQUIRED_CHECKS) + i
-        report["checks"][idx]["cat"] = "Data"
-        report["checks"][idx]["name"] = f"[DYNAMIC_{i}] 動態資料警告"
+def _grouped_report(fixed, dynamic, scripts):
+    """fixed 項固定檢查＋dynamic 條資料規則警告＋scripts 個頁面 JS 語法項。"""
+    names = [f"[DYNAMIC_{i}] 動態資料警告" for i in range(dynamic)] + [f"syntax: p{i}.html#0" for i in range(scripts)]
+    report = _mk_report(fixed + len(names), names=[f"c{i}" for i in range(fixed)] + names)
+    for row in report["checks"][fixed:]:
+        row["cat"] = "Data" if row["name"].startswith("[") else "JS"
     return report
 
-check("一致性：動態資料警告多寡不影響固定檢查完整性",
-      _v(json.dumps(_dynamic_data_report(_E)).encode()) == 0,
-      f"dynamic=4 normalized={_verdict.effective_check_count(_dynamic_data_report(_E)['checks'])}")
-check("一致性：固定檢查少一項仍拒絕（即使有動態資料警告）",
-      _v(json.dumps(_dynamic_data_report(_E - 1)).encode()) == 1,
-      "拒")
+check("一致性：資料警告與頁面 script 數量不影響固定檢查完整性",
+      all(_v(json.dumps(_grouped_report(_E - 2, d, j)).encode()) == 0 for d, j in ((1, 1), (4, 21), (9, 2))), "ALLOW")
+check("一致性：固定檢查少一項仍拒絕（即使有資料警告與多個頁面 script）",
+      _v(json.dumps(_grouped_report(_E - 3, 9, 30)).encode()) == 1, "拒")
 check("一致性：報告損壞（非法 JSON）→ 拒", _v(b"{broken") == 1, "拒")
 check("一致性：重複 JSON key → 拒", _v(b'{"a":1,"a":2}') == 1, "拒")
 check("一致性：NaN 常數 → 拒", _v(b'{"schema_version":"2.0","x":NaN}') == 1, "拒")

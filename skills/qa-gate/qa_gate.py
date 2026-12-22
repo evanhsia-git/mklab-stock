@@ -354,6 +354,9 @@ def apply_recovery(restores):
 # ------------------------------------------------------------
 # 報告模型
 # ------------------------------------------------------------
+_SEVERITY = ("PASS", "MANUAL", "WARNING", "ERROR")
+
+
 @dataclass
 class Check:
     cat: str
@@ -364,7 +367,13 @@ class Check:
     loc: str = ""
 
     def _set(self, status, detail="", fix="", loc=""):
-        self.status, self.detail, self.fix, self.loc = status, detail, fix, loc
+        """同一項目只升級、不降級：先記錄的 ERROR／WARNING 不會被後面的 ok() 蓋掉；同級訊息合併。"""
+        old, new = _SEVERITY.index(self.status), _SEVERITY.index(status)
+        if new > old:
+            self.status, self.detail, self.fix, self.loc = status, detail, fix, loc
+        elif new == old:
+            self.detail = "；".join(x for x in (self.detail, detail) if x)
+            self.fix, self.loc = self.fix or fix, self.loc or loc
         return self
 
     def ok(self, detail=""):
@@ -1102,59 +1111,71 @@ def _sec_p1p2_monthly_files():
     add(c)
 
 
+def _check_tw_etf_month(c, month: str):
+    """P5 TW ETF 行情月檔的結構、筆數、唯一性、日期與市場歸屬，結果記入 c。"""
+    tw_etf_path = os.path.join(ROOT, "data", "tw-etf", f"tw-etf-market-{month}.json")
+    if not os.path.isfile(tw_etf_path):
+        c.warn(f"TW ETF 月份檔缺失：{tw_etf_path}（TW ETF 仍依賴舊 indices.json.etfs，遷移初期預期）")
+    else:
+        tw_etf_doc = _load_json_file(tw_etf_path) or {}
+        # root 非 dict → error
+        if not isinstance(tw_etf_doc, dict):
+            c.error(f"TW ETF 月份檔根節點非 dict：{tw_etf_path}")
+        # meta 非 dict → error
+        elif not isinstance(tw_etf_doc.get("meta"), dict):
+            c.error(f"TW ETF 月份檔 meta 非 dict：{tw_etf_path}")
+        # data_domain 不符 → error
+        elif tw_etf_doc.get("meta", {}).get("data_domain") != "tw-etf":
+            c.error(f"TW ETF 月份檔 data_domain 無效：{tw_etf_doc.get('meta', {}).get('data_domain')}，預期 tw-etf")
+        # data_category 不符 → error
+        elif tw_etf_doc.get("meta", {}).get("data_category") != "market":
+            c.error(f"TW ETF 月份檔 data_category 無效：{tw_etf_doc.get('meta', {}).get('data_category')}，預期 market")
+        # meta.month 不符 → error
+        elif tw_etf_doc.get("meta", {}).get("month") != month:
+            c.error(f"TW ETF 月份檔 meta.month 不一致：{tw_etf_doc.get('meta', {}).get('month')}，預期 {month}")
+        # market_data 非 list → error
+        elif not isinstance(tw_etf_doc.get("market_data"), list):
+            c.error(f"TW ETF 月份檔 market_data 非 list：{tw_etf_path}")
+        # market_data 為空 → error
+        elif len(tw_etf_doc.get("market_data", [])) < 1:
+            c.error(f"TW ETF 月份檔 market_data 為空（缺少有效資料）：{tw_etf_path}")
+        else:
+            tw_market_data = tw_etf_doc.get("market_data", [])
+            tw_count = len(tw_market_data)
+            # record_count 必須存在、為整數（非 bool）、且等於實際筆數
+            tw_record_count = tw_etf_doc.get("meta", {}).get("record_count")
+            if tw_record_count is None:
+                c.error(f"TW ETF 月份檔 record_count 缺失：{tw_etf_path}")
+            elif isinstance(tw_record_count, bool) or not isinstance(tw_record_count, int):
+                c.error(f"TW ETF 月份檔 record_count 型別錯誤：{tw_record_count}，預期整數")
+            elif tw_record_count != tw_count:
+                c.error(f"TW ETF 月份檔 record_count 不一致：meta.record_count={tw_record_count}，實際={tw_count}")
+            # 月檔逐日累積：同一檔同一天重複才是錯誤
+            tw_codes = [(_canonical_key(e), e.get("date")) for e in tw_market_data if _canonical_key(e)]
+            if len(tw_codes) != len(set(tw_codes)):
+                c.error(f"TW ETF 月份檔存在重複識別碼：{tw_etf_path}")
+            # 日期必須有效且不晚於台北今日；月初休市時寫入端會帶入上月最後交易日，只警告
+            today = dt.datetime.now(_TAIPEI).date().isoformat()
+            tw_bad_date = [f"{_canonical_key(e)}({e.get('date')})" for e in tw_market_data
+                           if normalize_date(e.get("date")) != e.get("date") or not e.get("date") or e["date"] > today]
+            if tw_bad_date:
+                c.error(f"TW ETF 月份檔日期無效：{tw_bad_date[:10]}")
+            elif any(e["date"][:7] != month for e in tw_market_data):
+                c.warn("TW ETF 月份檔含其他月份的行情列（月初休市時帶入上月最後交易日）")
+            # 市場歸屬錯誤 → error (TW ETF 應為 .TW 或 .TWO)
+            tw_wrong_market = [e for e in tw_market_data if not _is_tw_etf_yf(e.get("yf", ""))]
+            if tw_wrong_market:
+                c.error(f"TW ETF 月份檔市場歸屬錯誤：{[e.get('yf') for e in tw_wrong_market]}")
+            else:
+                c.ok(f"TW ETF 月份檔正常：{tw_etf_path}，{tw_count} 檔 ETF")
+
+
 def _sec_tw_etf_us_stock_monthly_files():
     """驗證 P5 TW ETF、P4 US Stock 月份檔。"""
     c = Check("Data", "TW ETF／US Stock 月份檔內容正確性")
     try:
         month = _current_month()
-        # 3.9 TW ETF 新月份檔 QA
-        tw_etf_path = os.path.join(ROOT, "data", "tw-etf", f"tw-etf-market-{month}.json")
-        if not os.path.isfile(tw_etf_path):
-            c.warn(f"TW ETF 月份檔缺失：{tw_etf_path}（TW ETF 仍依賴舊 indices.json.etfs，遷移初期預期）")
-        else:
-            tw_etf_doc = _load_json_file(tw_etf_path) or {}
-            # root 非 dict → error
-            if not isinstance(tw_etf_doc, dict):
-                c.error(f"TW ETF 月份檔根節點非 dict：{tw_etf_path}")
-            # meta 非 dict → error
-            elif not isinstance(tw_etf_doc.get("meta"), dict):
-                c.error(f"TW ETF 月份檔 meta 非 dict：{tw_etf_path}")
-            # data_domain 不符 → error
-            elif tw_etf_doc.get("meta", {}).get("data_domain") != "tw-etf":
-                c.error(f"TW ETF 月份檔 data_domain 無效：{tw_etf_doc.get('meta', {}).get('data_domain')}，預期 tw-etf")
-            # data_category 不符 → error
-            elif tw_etf_doc.get("meta", {}).get("data_category") != "market":
-                c.error(f"TW ETF 月份檔 data_category 無效：{tw_etf_doc.get('meta', {}).get('data_category')}，預期 market")
-            # meta.month 不符 → error
-            elif tw_etf_doc.get("meta", {}).get("month") != month:
-                c.error(f"TW ETF 月份檔 meta.month 不一致：{tw_etf_doc.get('meta', {}).get('month')}，預期 {month}")
-            # market_data 非 list → error
-            elif not isinstance(tw_etf_doc.get("market_data"), list):
-                c.error(f"TW ETF 月份檔 market_data 非 list：{tw_etf_path}")
-            # market_data 為空 → error
-            elif len(tw_etf_doc.get("market_data", [])) < 1:
-                c.error(f"TW ETF 月份檔 market_data 為空（缺少有效資料）：{tw_etf_path}")
-            else:
-                tw_market_data = tw_etf_doc.get("market_data", [])
-                tw_count = len(tw_market_data)
-                # record_count 必須存在、為整數（非 bool）、且等於實際筆數
-                tw_record_count = tw_etf_doc.get("meta", {}).get("record_count")
-                if tw_record_count is None:
-                    c.error(f"TW ETF 月份檔 record_count 缺失：{tw_etf_path}")
-                elif isinstance(tw_record_count, bool) or not isinstance(tw_record_count, int):
-                    c.error(f"TW ETF 月份檔 record_count 型別錯誤：{tw_record_count}，預期整數")
-                elif tw_record_count != tw_count:
-                    c.error(f"TW ETF 月份檔 record_count 不一致：meta.record_count={tw_record_count}，實際={tw_count}")
-                # ETF 識別碼重複 → error
-                tw_codes = [_canonical_key(e) for e in tw_market_data if _canonical_key(e)]
-                if len(tw_codes) != len(set(tw_codes)):
-                    c.error(f"TW ETF 月份檔存在重複識別碼：{tw_etf_path}")
-                # 市場歸屬錯誤 → error (TW ETF 應為 .TW 或 .TWO)
-                tw_wrong_market = [e for e in tw_market_data if not _is_tw_etf_yf(e.get("yf", ""))]
-                if tw_wrong_market:
-                    c.error(f"TW ETF 月份檔市場歸屬錯誤：{[e.get('yf') for e in tw_wrong_market]}")
-                else:
-                    c.ok(f"TW ETF 月份檔正常：{tw_etf_path}，{tw_count} 檔 ETF")
+        _check_tw_etf_month(c, month)
 
         # 3.10 US ETF 由 _sec_us_etf_files() 獨立檢查，錯誤不會被本項後續的 ok() 蓋掉
 
@@ -1725,43 +1746,25 @@ def _sec_corporate_actions(rows, ca_path):
             c.error(f"讀取失敗: {e}", "修復 JSON 格式", ca_path)
     add(c)
 
-    # 2) DEAD_VALUE_RUN（WARNING）：最近 20 個快照中，連續三列同價同量（成交量一字不差）即疑似死值列
+    # 2) DEAD_VALUE_RUN（WARNING）：最近 20 個快照中，同一檔連續三個快照同價同量（有成交量）即疑似死值
     c = Check("Data", "歷史快照死值列 (DEAD_VALUE_RUN)")
+    hist = os.path.join(ROOT, "data", "history")
     try:
-        snaps = sorted(glob.glob(os.path.join(ROOT, "data", "history", "*.json")))[-20:]
-        dead_syms, dead_cells, worst = [], 0, []
+        snaps, runs, dead = sorted(glob.glob(os.path.join(hist, "*.json")))[-20:], {}, []
         for sf in snaps:
-            try:
-                snap_rows = (_read_json(sf) or {}).get("stocks") or []
-            except Exception:
-                continue
-            by_sym = {}
-            for r in snap_rows:
-                by_sym.setdefault(str(r.get("stock_id")), []).append(r)
-            for sym, rs in by_sym.items():
-                if len(rs) < 3:
-                    continue
-                run = 1
-                for i in range(1, len(rs)):
-                    a_, b_ = rs[i - 1], rs[i]
-                    same = (a_.get("open") == b_.get("open") == a_.get("high") == b_.get("high")
-                            == a_.get("low") == b_.get("low") == a_.get("close") == b_.get("close")
-                            and a_.get("volume") == b_.get("volume") and a_.get("close") is not None)
-                    run = run + 1 if same else 1
-                    if run >= 3:
-                        dead_cells += 1
-                        if sym not in dead_syms:
-                            dead_syms.append(sym)
-                        if len(worst) < 5:
-                            worst.append(f"{sym}@{os.path.basename(sf)[:8]}")
-        if dead_syms:
-            c.warn(f"最近 {len(snaps)} 個快照仍有疑似死值列：{len(dead_syms)} 檔、{dead_cells} 格（例：{worst}）",
-                   "執行 skills/data/repair_history.py 剔除後重跑 build_kline.py 與 compute_indicators.py",
-                   os.path.join(ROOT, "data", "history"))
+            for r in _read_json(sf).get("stocks") or []:
+                sym, bar = r.get("stock_id"), tuple(r.get(k) for k in ("open", "high", "low", "close", "volume"))
+                prev, n = runs.get(sym, (None, 0))
+                runs[sym] = (bar, n + 1 if bar == prev and bar[4] else 1)
+                if runs[sym][1] >= 3:
+                    dead.append(f"{sym}@{os.path.basename(sf)[:8]}")
+        if dead:
+            c.warn(f"最近 {len(snaps)} 個快照有疑似死值 {len(dead)} 筆（例：{dead[:5]}）",
+                   "執行 skills/data/repair_history.py 剔除後重跑 build_kline.py 與 compute_indicators.py", hist)
         else:
-            c.ok(f"最近 {len(snaps)} 個快照無連續同價同量的死值列")
+            c.ok(f"最近 {len(snaps)} 個快照無連續三日同價同量")
     except Exception as e:
-        c.warn(f"檢查失敗: {e}", "人工確認 history 快照", "")
+        c.warn(f"檢查失敗: {e}", "人工確認 history 快照", hist)
     add(c)
 
     # 3) DETECTED（WARNING）：自動偵測到的跳空候選尚未人工登錄
