@@ -170,6 +170,14 @@ def summarize_adj_drift(diffs):
     return segments, noise
 
 
+def rescale_adj(adj, old_close, new_close):
+    """收盤價更正時，adj_close 依相同比例更正，維持該列既有的調整比例（adj/close）。
+    adj 等於舊收盤價（尚無除息調整）→ 等於新收盤價；任一值缺漏或舊收盤價為 0 → 不變。"""
+    if adj is None or not old_close or new_close is None:
+        return adj
+    return new_close if adj == old_close else adj * new_close / old_close
+
+
 def same_ratio(a, b):
     if a is None or b is None:
         return a is b
@@ -257,6 +265,27 @@ def run(market, only_date=None, dry_run=False):
                     or seen_paths[rel].get("size_bytes") != info["size_bytes"]):
                 selfheal[rel] = info          # D1：不一致 → 自動重算修復
 
+    # ── 2b) US 稽核檔載入（fail-closed，2026-12-04 Ivan P0-2）：任一稽核檔（含輪替前單一檔與
+    # 月份檔）損壞時，在任何年度檔/manifest 寫入之前中止整個 run——不得視為空紀錄。──
+    adj_seen = {}   # (sym, 區段結束日) -> 已記錄的 ratio 清單（去重用）
+    adj_stale = {}  # (sym, date) -> 過去只更正 close、漏改 adj_close 的紀錄（待補正）
+    if market == "us":
+        for corr_path in corr_log_files(market):
+            try:
+                for rec in ProvenanceLog(corr_path).load():
+                    if rec.get("mode") == "adj_close_drift_segment":
+                        adj_seen.setdefault((rec["sym"], rec["date_to"]), []).append(rec["ratio"])
+                    elif rec.get("mode") == "history_correction" and "close" in rec["cols"]:
+                        if rec["old"][6] == rec["new"][6]:
+                            adj_stale[(rec["sym"], rec["date"])] = (rec["old"], rec["new"])
+            except Exception as ex:
+                R["outcome"] = "failed"
+                R["ok"] = False
+                R["touched_years"] = []
+                R["check_errors"].append(
+                    f"{os.path.basename(corr_path)} 稽核檔無法解析（fail-closed，不得視為空紀錄）: {ex}")
+                return R
+
     # ── 3) 掃來源 kline，分類 ADD/UPDATE/SAME ──
     pending = {}  # year -> {sym: {date: row}}（受影響變更）
     for fp in src_files:
@@ -296,19 +325,23 @@ def run(market, only_date=None, dry_run=False):
                     for i in range(len(cols)):
                         if merged[i] is None and g[i] is not None:
                             merged[i] = g[i]
-                    # US adj_close 保護（2026-12-04 P0，Ivan 授權）：fetch_us_kline 用 yfinance
-                    # auto_adjust，每次 fetch 會歷史回溯重算 adj_close——與 prices 快照的差異屬
-                    # 正常調整漂移，非行情修正。US 路徑 adj_close 一律保留既有年度檔值（不覆寫、
-                    # 不清空、不複製 close），差異以區段摘要記入 ProvenanceLog 供
-                    # 未來 adj_close 策略另案處理；OHLCV（前六欄）照常更新。
-                    if market == "us" and len(merged) == 7 and merged[6] != g[6]:
-                        R["adj_close_diffs"].append({
-                            "sym": sym, "date": date, "field": "adj_close",
-                            "existing_value": g[6], "source_value": new_row[6],
-                            "source_file": "data/us/kline/%s.json" % sym})
-                        merged[6] = g[6]
-                    diff_cols = [cols[i] for i in range(len(cols) if market == "tw" else 6)
-                                 if g[i] != merged[i]]
+                    # US adj_close 保護（2026-12-04 P0，Ivan 授權）：yfinance 每次 fetch 會歷史回溯
+                    # 重算 adj_close，屬正常調整漂移，非行情修正。US 路徑不採用來源的 adj_close，
+                    # 差異以區段摘要記入 ProvenanceLog 供未來 adj_close 策略另案處理。
+                    # 例外（2026-12-22）：close 被更正時，adj_close 依相同比例更正，否則會停在
+                    # 盤中暫存價（實例：2026-12-16 共 640 檔）；過去漏改者依稽核紀錄補正。
+                    if market == "us":
+                        keep = rescale_adj(g[6], g[4], merged[4])
+                        stale = adj_stale.get((sym, date))
+                        if stale and g[4] == stale[1][4] and g[6] == stale[1][6]:
+                            keep = rescale_adj(g[6], stale[0][4], merged[4])
+                        if merged[6] != keep:
+                            R["adj_close_diffs"].append({
+                                "sym": sym, "date": date, "field": "adj_close",
+                                "existing_value": keep, "source_value": new_row[6],
+                                "source_file": "data/us/kline/%s.json" % sym})
+                            merged[6] = keep
+                    diff_cols = [cols[i] for i in range(len(cols)) if g[i] != merged[i]]
                     if not diff_cols:
                         R["same"] += 1
                         continue
@@ -361,25 +394,6 @@ def run(market, only_date=None, dry_run=False):
                         R["added"] += 1
             R["touched_years"].add(year)
 
-    # ── 4b) US adj_close 稽核檔預載（fail-closed，2026-12-04 Ivan P0-2）：
-    # 任一 US 稽核檔（含輪替前單一檔與月份檔）無法解析（損壞）時，必須在任何年度檔/manifest 寫入之前
-    # 中止整個 run——不得將損壞稽核檔視為空紀錄（會產生重複記錄），也不得在
-    # 稽核失敗時仍讓本次寫入成功。此處僅讀檔，零落盤，中止即零半套。──
-    adj_seen = {}  # (sym, 區段結束日) -> 已記錄的 ratio 清單
-    if market == "us" and R["adj_close_diffs"] and not dry_run:
-        for corr_path in corr_log_files(market):
-            try:
-                for rec in ProvenanceLog(corr_path).load():
-                    if rec.get("mode") == "adj_close_drift_segment":
-                        adj_seen.setdefault((rec["sym"], rec["date_to"]), []).append(rec["ratio"])
-            except Exception as ex:
-                R["outcome"] = "failed"
-                R["ok"] = False
-                R["touched_years"] = []
-                R["check_errors"].append(
-                    f"{os.path.basename(corr_path)} 稽核檔無法解析（fail-closed，不得視為空紀錄）: {ex}")
-                return R   # 任何寫入前中止——不寫年度檔、不更新 manifest
-
     # ── 5) 寫入（dry-run 跳過）：Schema 驗證 → .tmp → replace ──
     touched_files = {}
     for year in sorted(R["touched_years"]):
@@ -418,7 +432,7 @@ def run(market, only_date=None, dry_run=False):
     # source_value 為區段首列，供 adj_close 策略另案比對。
     # 去重鍵用 (sym, date_to, ratio)，不含起始日：kline 為滾動一年窗，起始日每天前移，
     # 納入會使同一狀態逐班重複寫入。輪替前的逐列紀錄（mode=adj_close_drift）保留不動。
-    # 稽核檔損壞已於 4b 段 fail-closed 中止（不會走到這裡）。
+    # 稽核檔損壞已於 2b 段 fail-closed 中止（不會走到這裡）。
     if R["adj_close_diffs"] and market == "us" and not dry_run:
         segments, R["adj_close_diffs_noise"] = summarize_adj_drift(R["adj_close_diffs"])
         for d in segments:

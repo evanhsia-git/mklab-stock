@@ -55,8 +55,9 @@ def _finite_float(value):
     return number if math.isfinite(number) else None
 
 
-def _build_rows(df, existing_rows=None):
-    """整理 yfinance K 線；不完整 OHLC 不新增，且保留同日既有有效列。"""
+def _build_rows(df, existing_rows=None, last_day=None):
+    """整理 yfinance K 線；不完整 OHLC 不新增，且保留同日既有有效列。
+    晚於 last_day（最近已完成交易日）的列是盤中暫存價，一律不收。"""
     old_by_date = {
         str(row[0]): list(row)
         for row in (existing_rows or [])
@@ -66,6 +67,8 @@ def _build_rows(df, existing_rows=None):
     rejected_ohlc = 0
     for idx, record in df.iterrows():
         day = str(idx)[:10]
+        if last_day and day > last_day:
+            continue
         ohlc = [_finite_float(record[key]) for key in ("Open", "High", "Low", "Close")]
         old = old_by_date.get(day)
         if any(value is None for value in ohlc):
@@ -136,7 +139,7 @@ def main(argv=None):
                 continue
             if isinstance(df.columns, __import__("pandas").MultiIndex):
                 df.columns = [c[0] for c in df.columns]
-            rows, rejected_ohlc = _build_rows(df, (doc or {}).get("rows", []))
+            rows, rejected_ohlc = _build_rows(df, (doc or {}).get("rows", []), target_day)
             if rejected_ohlc:
                 print(f"[us-kline] {sym}: 排除 {rejected_ohlc} 筆非有限／缺漏 OHLC；"
                       "同日有舊有效列則保留，無舊值不新增")
