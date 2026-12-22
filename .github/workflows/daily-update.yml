@@ -111,7 +111,7 @@ jobs:
                   "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 19 * 60 + 30), # 週六、日 18:30，延遲寬限 60 分
                   "0 13 * * *":   ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60), # 每日 21:00，延遲寬限 60 分
                   "0 15 * * 0-4": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
-                  "0 1 1 * *":    (set(range(1, 8)), 9 * 60, 11 * 60),             # 每月 1 日 09:00，延遲寬限至 11:00
+                  "0 1 1 * *":    (set(range(1, 8)), 0, 24 * 60),                     # 每月 1 日 09:00，容忍排程延遲至次日
               }
               spec = windows.get(schedule)
               CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 0-4"}
@@ -120,7 +120,7 @@ jobs:
                   days, start, end = spec
                   allowed = now.isoweekday() in days and start <= minute < end
                   if schedule == "0 1 1 * *":
-                      allowed = now.day == 1 and start <= minute < end
+                      allowed = now.day in {1, 2} and start <= minute < end
                   if schedule in CATCHUP_SCHEDULES:
                       # 補跑班：延遲數小時屬常態，時段窗口會讓補跑形同虛設。改為任意時段皆可，
                       # 只排除台北平日台股盤中（09:00–15:00，資料尚未定稿）；是否真的抓資料由 due-gate 決定。
