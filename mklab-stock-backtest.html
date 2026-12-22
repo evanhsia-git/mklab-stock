@@ -127,9 +127,9 @@
         <span>買進價</span><b>${buy.raw.toLocaleString()}</b>${adjustedPriceRow(buy)}
         <span>目前價（${now.d}）</span><b>${now.c.toLocaleString()}</b>
         <span>持有天數</span><b>${days} 天</b>
-        <span>損益金額</span><b class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} 元</b>
-        <span>報酬率</span><b class="${pnlPct >= 0 ? 'up' : 'down'}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</b>
-        <span>年化報酬率</span><b class="${annualized != null && annualized >= 0 ? 'up' : 'down'}">${annualized != null ? (annualized >= 0 ? '+' : '') + annualized.toFixed(2) + '%' : '-'}</b>
+        <span>損益金額</span><b class="${MKLAB.chgClass(pnl)}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} 元</b>
+        <span>報酬率</span><b class="${MKLAB.chgClass(pnlPct)}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</b>
+        <span>年化報酬率</span><b class="${MKLAB.chgClass(annualized)}">${annualized != null ? (annualized >= 0 ? '+' : '') + annualized.toFixed(2) + '%' : '-'}</b>
       `;
       resultEl.style.display = 'block';
       msgEl.textContent = '';
@@ -182,8 +182,8 @@
         <span>平均成本${k.applied.length ? '（還原後）' : ''}</span><b>${avgCost.toFixed(2)}</b>
         <span>目前價（${now.d}）</span><b>${now.c.toLocaleString()}</b>
         <span>目前市值</span><b>${Math.round(mktVal).toLocaleString()} 元</b>
-        <span>損益金額</span><b class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} 元</b>
-        <span>報酬率</span><b class="${pnlPct >= 0 ? 'up' : 'down'}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</b>
+        <span>損益金額</span><b class="${MKLAB.chgClass(pnl)}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} 元</b>
+        <span>報酬率</span><b class="${MKLAB.chgClass(pnlPct)}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</b>
       `;
       const skipNote = document.getElementById('dcaSkippedNote');
       skipNote.textContent = skipped > 0 ? `⚠️ 有 ${skipped} 期排定的扣款日在資料範圍外或停牌期間，已略過未計入。` : '';

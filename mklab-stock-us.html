@@ -77,7 +77,7 @@ let usStockTable = null;
       });
       usStockTable = MKLAB.DataTable('usStockTable', {
         cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_ytd', 'chg_1y', 'pos52', 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
-        rows: extendedStocks, pageSize: 10, pagerId: 'usStockPager',
+        dailyLimit: false, rows: extendedStocks, pageSize: 10, pagerId: 'usStockPager',
         defaultSort: 'cap_fmt', fieldMap: { cap_fmt: 'market_cap' },
       });
       // 標題動態檔數（Phase 5 前端需求 #3：美國個股 N 檔）
@@ -130,7 +130,7 @@ let usStockTable = null;
       });
       usEtfTable = MKLAB.DataTable('usEtfTable', {
         cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_1y', 'pos52', 'div', 'yield', 'expense_ratio', 'assets_fmt'],
-        rows: extendedEtfs, pageSize: 10, pagerId: 'usEtfPager',
+        dailyLimit: false, rows: extendedEtfs, pageSize: 10, pagerId: 'usEtfPager',
         defaultSort: 'assets_fmt', fieldMap: { assets_fmt: 'net_assets' },
       });
       // 標題動態檔數（Phase 5 前端需求 #4：美股ETF N 檔）

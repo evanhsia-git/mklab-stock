@@ -206,7 +206,7 @@
       return `<div style="padding:10px 0;border-bottom:1px solid var(--border);">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
           <b>${x.year} 年</b>
-          <b class="${x.returnPct == null ? '' : (x.returnPct >= 0 ? 'up' : 'down')}">${retText}</b>
+          <b class="${MKLAB.chgClass(x.returnPct)}">${retText}</b>
         </div>
         <p class="text-sm" style="margin:6px 0;">${x.context}</p>
         <p class="muted-small-top">年度內最大收盤回撤：${ddText}</p>
@@ -219,7 +219,7 @@
     const rows = (selectedYear === 'all' ? stats : selectedYear === 'last5' ? stats.slice().reverse().slice(0, 5) : stats.filter(x => x.year === selectedYear)).slice().reverse();
     const html = rows.map(x => `<tr>
       <td>${x.year}${x.yearToDate ? ' YTD' : ''}</td>
-      <td class="${x.returnPct == null ? '' : (x.returnPct >= 0 ? 'up' : 'down')}"><b>${fmtPct(x.returnPct)}</b></td>
+      <td class="${MKLAB.chgClass(x.returnPct)}"><b>${fmtPct(x.returnPct)}</b></td>
       <td class="down">${fmtPct(x.maxDrawdown)}</td>
       <td>${x.ddFrom ? x.ddFrom + ' → ' + x.ddTo : '-'}</td>
       <td>${x.context}</td>
@@ -239,9 +239,9 @@
     const latest = stats[stats.length - 1];
     const summary = document.getElementById('annualSummary');
     summary.innerHTML = [
-      best ? { label:'完整年度最大漲幅', year:best.year, value:fmtPct(best.returnPct), cls:'up' } : null,
-      worst ? { label:'完整年度最大跌幅', year:worst.year, value:fmtPct(worst.returnPct), cls:'down' } : null,
-      latest ? { label:latest.year + (latest.yearToDate ? ' 年初至今' : ' 年度報酬'), year:latest.lastDate, value:fmtPct(latest.returnPct), cls:latest.returnPct == null ? '' : (latest.returnPct >= 0 ? 'up' : 'down') } : null
+      best ? { label:'完整年度最大漲幅', year:best.year, value:fmtPct(best.returnPct), cls:MKLAB.chgClass(best.returnPct) } : null,
+      worst ? { label:'完整年度最大跌幅', year:worst.year, value:fmtPct(worst.returnPct), cls:MKLAB.chgClass(worst.returnPct) } : null,
+      latest ? { label:latest.year + (latest.yearToDate ? ' 年初至今' : ' 年度報酬'), year:latest.lastDate, value:fmtPct(latest.returnPct), cls:MKLAB.chgClass(latest.returnPct) } : null
     ].filter(Boolean).map(x => `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;"><div class="muted-small-top">${x.label}</div><div class="digest-stat-value ${x.cls}">${x.value}</div><div class="muted-small-top">${x.year}</div></div>`).join('');
     document.getElementById('annualNote').textContent = '資料來源：' + source + '。年度報酬以當年最後交易日收盤相較前一年度最後交易日收盤計算；第一個不完整年度不列入年度報酬排名。';
     drawAnnualChart(stats);
@@ -274,7 +274,7 @@
 
   function digestCard(d) {
     const m = d.market;
-    const arrow = m ? (m.chg_pct >= 0 ? 'up' : 'down') : '';
+    const arrow = m ? MKLAB.chgClass(m.chg_pct) : '';
     return `<div class="card">
       <h3>${d.date}</h3>
       ${m ? `<div class="kv"><span>${m.name || '大盤'}</span><b class="${arrow}">${m.close} (${m.chg_pct >= 0 ? '+' : ''}${m.chg_pct}%)</b></div>` : ''}
@@ -432,7 +432,7 @@
       <td>${e.from} → ${e.date}</td>
       <td class="${e.type}"><b>${fmtPct(e.pct)}</b></td>
       <td>${e.close.toLocaleString()}</td>
-      <td class="${e.fwd == null ? '' : (e.fwd >= 0 ? 'up' : 'down')}">${e.fwd == null ? '資料不足' : fmtPct(e.fwd)}</td>
+      <td class="${MKLAB.chgClass(e.fwd)}">${e.fwd == null ? '資料不足' : fmtPct(e.fwd)}</td>
     </tr>`).join('');
     box.innerHTML = `<div class="card"><h3>事件明細（共 ${events.length} 次，新到舊）</h3>
       <div class="table-wrap"><table><thead><tr><th>事件日</th><th>${W}區間</th><th>${W}累積漲跌</th><th>事件日收盤</th><th>事件後約 3 個月（60 交易日）</th></tr></thead><tbody>${rows}</tbody></table></div>

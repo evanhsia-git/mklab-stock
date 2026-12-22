@@ -129,7 +129,7 @@
     beneficiaries: { label:'受益人數', type:'num', sortable:true, defDir:-1, fmt:r=>r.beneficiaries!=null?Number(r.beneficiaries).toLocaleString():'-' },
     net_assets_100m: { label:'資產規模(億元)', type:'num', sortable:true, defDir:-1, fmt:r=>r.net_assets_100m!=null?Number(r.net_assets_100m).toLocaleString():'-' },
     // 折溢價%＝(市價−淨值)/淨值（2026-11-22 新增，來源 data/etf-nav.json：TWSE MIS 每日淨值）
-    premium_discount: { label:'折溢價%', type:'pct', sortable:true, fmt:r=>r.premium_discount_pct!=null?cellPct(r.premium_discount_pct):'-' },
+    premium_discount: { label:'折溢價%', key:'premium_discount_pct', type:'pct', sortable:true, fmt:r=>r.premium_discount_pct!=null?cellPct(r.premium_discount_pct):'-' },
     w1:    { label:'1週',     type:'pct', sortable:true,  fmt:r=>cellPct(r.w1) },
     m1:    { label:'1月',     type:'pct', sortable:true,  fmt:r=>cellPct(r.m1) },
     m3:    { label:'3月',     type:'pct', sortable:true,  fmt:r=>cellPct(r.m3) },
@@ -209,6 +209,20 @@
     adj_close: { label:'還原收盤', type:'num', sortable:true, fmt:r=>r.adj_close!=null?Number(r.adj_close).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
   };
 
+  // 漲跌顏色（全站唯一來源，台灣慣例）：漲＝up（紅）、跌＝down（綠）、持平＝flat（中性）、無資料＝''。
+  // 以顯示的小數兩位判斷，避免畫面寫 0.00% 卻上色。
+  function chgClass(v){
+    if(v==null || v==='' || Number.isNaN(Number(v))) return '';
+    const n = Number(Number(v).toFixed(2));
+    return n>0 ? 'up' : (n<0 ? 'down' : 'flat');
+  }
+  // 多個期間並列的漲跌（例：1D -0.06% · 20D +9.39%），每一段各自依正負上色。items＝[[標籤, 數值], …]
+  function chgLine(items){
+    return items.map(([label, v]) => {
+      const x = (v==null || v==='' || Number.isNaN(Number(v))) ? null : v;
+      return `<span class="${chgClass(x)}">${label ? label + ' ' : ''}${cellPct(x)}</span>`;
+    }).join(' · ');
+  }
   function cellPct(v){
     if(v==null) return '-';
     const n=Number(v);
@@ -224,6 +238,7 @@
     return '$' + n.toLocaleString();
   }
 
+  const DAILY_CHG = ['chg', 'chg_pct', 'chg1d'];
   function getVal(col, row, fieldMap){
     const key = (fieldMap && fieldMap[col.id]) || col.key || col.id;
     return row[key];
@@ -253,6 +268,7 @@
     });
     this.rows = opts.rows || [];
     this.fieldMap = opts.fieldMap || {};
+    this.dailyLimit = opts.dailyLimit !== false;
     this.pageSize = opts.pageSize || 0;
     this.page = 1;
     this.sortKey = opts.defaultSort || (this.cols.find(c=>c.sortable)||{}).id || null;
@@ -361,9 +377,10 @@
       const tds = this.cols.map(c=>{
         const rawVal = getVal(c,r,this.fieldMap);
         const v = (typeof c.fmt === 'function') ? c.fmt(r, ctx) : (rawVal!=null?rawVal:'-');
-        let cls = (c.type==='pct') ? ((rawVal>=0)?'up':'down') : '';
-        // 異常漲跌幅防禦：台股漲停限制 ±10%，槓桿ETF ±20%；超過視為資料異常標紅
-        if(c.type==='pct' && typeof rawVal==='number' && Math.abs(rawVal) > 10){
+        let cls = (c.type==='pct') ? chgClass(rawVal) : '';
+        // 單日漲跌超過台股 ±10% 漲跌停限制時改用警示色。只適用單日欄位：
+        // 20D／1Y 等多日報酬超過 10% 很正常，仍依漲紅跌綠；美股無漲跌停，以 dailyLimit:false 關閉。
+        if(this.dailyLimit && DAILY_CHG.includes(c.id) && typeof rawVal==='number' && Math.abs(rawVal) > 10){
           cls = 'warn';
         }
         return `<td class="${cls}">${v}</td>`;
@@ -836,7 +853,7 @@
       let html = '<thead><tr><th>產業</th><th>上漲家數</th><th>有效行情</th><th>成分股</th><th>上漲比例</th></tr></thead><tbody>';
       rows.forEach(r => {
         const ratio = r.upRatio == null ? '-' : r.upRatio.toFixed(1) + '%';
-        const cls = r.upRatio == null ? '' : (r.upRatio >= 50 ? 'up' : 'down');
+        const cls = r.upRatio == null ? '' : chgClass(r.upRatio - 50);
         html += `<tr><td>${r.ind}</td><td>${r.up}</td><td>${r.valid}</td><td>${r.members}</td><td class="${cls}">${ratio}</td></tr>`;
       });
       html += '</tbody>';
@@ -957,6 +974,8 @@
   global.MKLAB.COLUMNS = COLUMNS;
   global.MKLAB.DataTable = create;
   global.MKLAB.cellPct = cellPct;
+  global.MKLAB.chgClass = chgClass;
+  global.MKLAB.chgLine = chgLine;
   global.MKLAB.drawerHTML = drawerHTML;
   // 全站共用的 CSV 匯出（screener 篩選結果／DCF 分頁使用）：rows=資料陣列，colIds=欄位 id。
   // 2026-12-02 匯出標準化：移除前置 # 說明列（第一列直接是欄位標題），內部轉調共用
@@ -1345,7 +1364,7 @@
 
   // 測試用匯出（PR-14）：瀏覽器沒有 module 時完全不執行，不影響頁面。
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { COLUMNS, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
+    module.exports = { COLUMNS, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
   }
 
 })(window);
