@@ -847,6 +847,33 @@ def _current_month() -> str:
     return dt.datetime.now(_TAIPEI).strftime("%Y-%m")
 
 
+# 月初寬限天數：涵蓋元旦與週末，等 global-indices 本月第一次成功寫檔。
+_MONTH_ROLLOVER_GRACE_DAYS = 5
+
+
+def _p1p2_month_paths(month: str) -> list:
+    return [os.path.join(ROOT, "data", *parts) for parts in (
+        ("global-market", f"global-market-indices-{month}.json"),
+        ("global-market", f"global-market-macro-{month}.json"),
+        ("international-market", f"international-indices-{month}.json"),
+        ("international-market", f"international-etfs-{month}.json"),
+    )]
+
+
+def _monthly_files_month(now=None) -> str:
+    """P1/P2 月檔應驗證的月份。
+
+    這道閘門由所有資料 job 共用，但月檔只由 global-market job 產生。月初若直接要求當月檔，
+    在它第一次寫檔前，其他 job 都會被擋下。因此當月檔「全部」尚未產生且在寬限期內時，
+    改驗證上個月；只缺一部分代表寫入器異常，仍依當月判定為錯誤。
+    """
+    now = now or dt.datetime.now(_TAIPEI)
+    month = now.strftime("%Y-%m")
+    if now.day > _MONTH_ROLLOVER_GRACE_DAYS or any(map(os.path.isfile, _p1p2_month_paths(month))):
+        return month
+    return (now.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+
+
 def _load_json_file(rel_path: str) -> dict | None:
     """讀取 JSON 檔案，失敗回 None。"""
     full = os.path.join(ROOT, rel_path)
@@ -991,7 +1018,7 @@ def _sec_p1p2_monthly_files():
     """
     c = Check("Data", "P1/P2 新月份檔存在與內容正確性")
     try:
-        month = _current_month()
+        month = _monthly_files_month()
         gm_path = os.path.join(ROOT, "data", "global-market", f"global-market-indices-{month}.json")
         intl_idx_path = os.path.join(ROOT, "data", "international-market", f"international-indices-{month}.json")
         intl_etf_path = os.path.join(ROOT, "data", "international-market", f"international-etfs-{month}.json")
@@ -1087,6 +1114,9 @@ def _sec_p1p2_monthly_files():
 
         if errors:
             c.error("；".join(errors), "檢查新月份檔內容與舊檔相容性", "data/")
+            add(c)
+            # 先定案，避免下方 Macro／ETF／個股檢查的 ok() 蓋掉 P1/P2 的錯誤
+            c = Check("Data", "Macro／ETF／US Stock 月份檔內容正確性")
         else:
             c.ok(f"P1/P2 新月份檔正常：GM={len(gm_indices)}指數，Intl={len(intl_indices)}指數/{len(intl_etfs)}ETF，舊indices.json保留")
 

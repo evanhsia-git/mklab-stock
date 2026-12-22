@@ -64,6 +64,19 @@ def month_path(base, prefix, date):
     return os.path.join(folder, f"{prefix}-history-{date.year}-{date.month:02d}.json")
 
 
+def _normalize_non_finite(row):
+    """舊版曾把 NaN 寫進月檔；NaN 不是合法 JSON，原子寫入器會拒絕整份檔案。
+    視為缺值：close 改 null 並列入 missing，其餘內容不變。"""
+    for symbol, item in (row.get("close") or {}).items():
+        value = item.get("close") if isinstance(item, dict) else None
+        if isinstance(value, float) and not math.isfinite(value):
+            item["close"] = None
+            missing = row.setdefault("missing", [])
+            if symbol not in missing:
+                missing.append(symbol)
+    return row
+
+
 def upsert(path, date_str, tickers, missing, source):
     """保留既有月份其他日期；驗證舊檔後以 Shared Writer 原子替換。"""
     if os.path.exists(path):
@@ -86,7 +99,7 @@ def upsert(path, date_str, tickers, missing, source):
             if row["date"] in seen_dates:
                 raise ValueError(f"既有月份檔含重複日期，拒絕覆蓋：{row['date']}")
             seen_dates.add(row["date"])
-        rows = [row for row in existing["rows"] if row["date"] != date_str]
+        rows = [_normalize_non_finite(row) for row in existing["rows"] if row["date"] != date_str]
     else:
         rows = []
     rows.append({"date": date_str, "close": tickers, "missing": missing})
