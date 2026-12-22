@@ -53,21 +53,15 @@
 <script src="assets/js/mklab-returns.js"></script>
 <script>
   const CMP_KEY = 'mk_compare';
+  // 名稱與格式沿用全站欄位定義（mklab-core.js 的 COLUMNS），這裡只決定比較哪些指標、哪一邊較佳
   const METRICS = [
-    { key: 'price', label: '股價',    fmt: r => r.price != null ? Number(r.price).toLocaleString() : '-', better: null },
-    { key: 'chg',   label: '漲跌%',   fmt: r => MKLAB.chgLine([['', r.chg]]), better: 'max' },
-    { key: 'pe',    label: 'PE',      fmt: r => r.pe != null ? Number(r.pe).toFixed(2) : '-', better: 'min' },
-    { key: 'pb',    label: 'PB',      fmt: r => r.pb != null ? Number(r.pb).toFixed(2) : '-', better: 'min' },
-    { key: 'roe',   label: 'ROE',     fmt: r => r.roe != null ? Number(r.roe).toFixed(2) : '-', better: 'max' },
-    { key: 'roa',   label: 'ROA',     fmt: r => r.roa != null ? Number(r.roa).toFixed(2) : '-', better: 'max' },
-    { key: 'eps',   label: 'EPS(年化)', fmt: r => r.eps != null ? Number(r.eps).toFixed(2) : '-', better: 'max' },
-    { key: 'div',   label: '殖利率%', fmt: r => r.div != null ? Number(r.div).toFixed(2) + '%' : '-', better: 'max' },
-    { key: 'market_cap', label: '市值(億)', fmt: r => r.market_cap != null ? (Number(r.market_cap) / 1e8).toFixed(1) : '-', better: 'max' },
-    { key: 'chg_1m', label: '月漲跌%', fmt: r => MKLAB.chgLine([['', r.chg_1m]]), better: 'max' },
-    { key: 'chg_1y', label: '年漲跌%', fmt: r => MKLAB.chgLine([['', r.chg_1y]]), better: 'max' },
-    { key: 'pos52w_level', label: '52週位階(1-5)', fmt: r => r.pos52w_level != null ? r.pos52w_level : '-', better: 'max' },
-    { key: 'ind',   label: '產業',    fmt: r => r.ind || '-', better: null },
-  ];
+    ['price', null, '股價'], ['chg', 'max'], ['pe', 'min'], ['pb', 'min'], ['roe', 'max'], ['roa', 'max'], ['eps', 'max'],
+    ['div', 'max'], ['market_cap', 'max'], ['chg_1m', 'max'], ['chg_1y', 'max'], ['pos52w_level', 'max'], ['ind', null],
+  ].map(([key, better, label]) => {
+    const col = MKLAB.COLUMNS[key];
+    if (key === 'market_cap') return { key, better, label: MKLAB.COLUMNS.cap.label, fmt: r => r.market_cap != null ? (Number(r.market_cap) / 1e8).toFixed(1) : '-' };
+    return { key, better, label: label || col.label, fmt: col.type === 'pct' ? r => MKLAB.chgLine([['', r[key]]]) : col.fmt };
+  });
   // 勾選欄位：使用者勾選要比較的指標（記在本機瀏覽器），預設勾選常用的前八項
   const METRIC_KEY = 'mklab-cmp-metrics';
   const DEFAULT_METRICS = ['price','chg','pe','pb','roe','div','chg_1y','market_cap'];

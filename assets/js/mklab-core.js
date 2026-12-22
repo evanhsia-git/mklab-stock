@@ -2,18 +2,14 @@
  * mklab-core.js — 全站唯一表格模組（配置驅動）
  * 零依賴、plain <script>（可 file:// 直接開，無 ES module CORS 問題）
  *
- * 設計：22 欄一次定義於 COLUMNS，每頁只選「要哪幾欄」+ 資料陣列。
+ * 設計：欄位一次定義於 COLUMNS；每張表顯示哪些欄位寫在 table-views.js；頁面只給資料陣列。
  *       排序 / 格式化 / 分頁 / 箭頭 全部集中在此，避免多份拷貝漂移。
  *
  * 用法：
- *   const t = new DataTable('tblId', {
- *     cols: ['sym','price','chg','score','pe',...],   // 欄位 id 順序
+ *   const t = MKLAB.DataTable('tblId', {              // tblId 的 cols、排序、分頁設定來自 table-views.js
  *     rows: [...],                                    // 資料陣列（物件）
- *     pageSize: 10,                                   // 0 = 不分頁
- *     fieldMap: { ind:'nm' },                         // 選用：欄位 id → 實際資料鍵
- *     ctx: { del:(sym)=>... },                        // 選用：給 'act' 類欄位用
- *     defaultSort: 'score',                           // 選用
- *   });
+ *     onDel: sym => ...,                              // 選用：給 'act' 類欄位用
+ *   });                                               // 其他選項也可在此覆寫 table-views.js 的設定
  *   t.setRows(newRows);  // 更新資料後重渲染
  */
 (function (global) {
@@ -64,8 +60,8 @@
     chg_1y: { label:'年漲跌%', type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_1y!=null?(r.chg_1y>0?'+':'')+Number(r.chg_1y).toFixed(2)+'%':'-' },
     rsi:   { label:'RSI',     type:'num', sortable:true,  fmt:r=>r.rsi!=null?r.rsi:'-' },
     cap:   { label:'市值(億)',type:'num', sortable:true,  fmt:r=>{ const v = r.market_cap!=null ? r.market_cap/1e8 : (r.cap!=null?r.cap:null); return v!=null ? Number(v).toFixed(2) : '-'; } },
-    cap_fmt:    { label:'市值(USD)', type:'num', sortable:true, defDir:-1, fmt:r=>r.market_cap!=null?fmtUsdCap(r.market_cap):'-' },
-    assets_fmt: { label:'規模(USD)', type:'num', sortable:true, defDir:-1, fmt:r=>r.net_assets!=null?fmtUsdCap(r.net_assets):'-' },
+    cap_fmt:    { label:'市值(USD)', key:'market_cap', type:'num', sortable:true, defDir:-1, fmt:r=>r.market_cap!=null?fmtUsdCap(r.market_cap):'-' },
+    assets_fmt: { label:'規模(USD)', key:'net_assets', type:'num', sortable:true, defDir:-1, fmt:r=>r.net_assets!=null?fmtUsdCap(r.net_assets):'-' },
     expense_ratio: { label:'內扣費用率', type:'num', sortable:true, fmt:r=>r.expense_ratio!=null?Number(r.expense_ratio).toFixed(2)+'%':'-' },
     yield: { label:'配息率', type:'num', sortable:true, defDir:-1, fmt:r=>r.yield!=null?Number(r.yield).toFixed(2)+'%':'-' },
     listing_date: { label:'上市/上櫃日期', type:'str', sortable:true, fmt:r=>r.listing_date||'-' },
@@ -97,7 +93,7 @@
     chg1y:   { label:'1Y',  type:'pct', sortable:true, key:'chg_1y', defDir:-1, fmt:r=>r.chg_1y!=null?(r.chg_1y>0?'+':'')+Number(r.chg_1y).toFixed(2)+'%':'-' },  // industry 表專用標籤（既有 chg_1y label='年漲跌%' 留給原頁面）；key 指向實際資料欄
     chg_3y:  { label:'3Y',  type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_3y!=null?(r.chg_3y>0?'+':'')+Number(r.chg_3y).toFixed(2)+'%':'-' },
     // 52 週位階：5 個等寬區間（0-20/20-40/40-60/60-80/80-100%），以 5 格小方塊顯示目前所在區間
-    pos52: { label:'52週位階', type:'html', sortable:true, defDir:-1, fmt:r=>{
+    pos52: { label:'52週位階', key:'pos52w_level', type:'html', sortable:true, defDir:-1, fmt:r=>{
       if (r.pos52w_level==null) return '<span class="text-muted">-</span>';
       const lv = Number(r.pos52w_level);
       const cells = [1,2,3,4,5].map(i => `<i class="${i<=lv?'on':''}"></i>`).join('');
@@ -239,8 +235,6 @@
   }
 
   const DAILY_CHG = ['chg', 'chg_pct', 'chg1d'];
-  // 股票／ETF 排行表的漲跌與位階欄（首頁與 US 頁共用，順序即顯示順序）
-  const PERIOD_COLS = ['chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'pos52'];
   function getVal(col, row, fieldMap){
     const key = (fieldMap && fieldMap[col.id]) || col.key || col.id;
     return row[key];
@@ -262,8 +256,11 @@
     this.tableId = tableId;
     this.table = document.getElementById(tableId);
     if(!this.table) throw new Error('DataTable: #'+tableId+' 不存在');
-    this.opts = opts || {};
-    this.cols = (opts.cols||[]).map(id=>{
+    // 顯示設定以 table-views.js 為準，頁面只補上資料與必要的覆寫；未登錄的表格則由頁面自行傳入 cols
+    opts = Object.assign({}, (global.MKLAB.TABLE_VIEWS||{})[tableId], opts);
+    if(!opts.cols) throw new Error('DataTable: #'+tableId+' 沒有顯示設定，請確認已載入 table-views.js 並登錄此表格');
+    this.opts = opts;
+    this.cols = opts.cols.map(id=>{
       const def = COLUMNS[id];
       if(!def) throw new Error('DataTable: 未知欄位 "'+id+'"');
       return Object.assign({ id:id }, def);
@@ -975,7 +972,6 @@
   global.MKLAB = global.MKLAB || {};
   global.MKLAB.COLUMNS = COLUMNS;
   global.MKLAB.DataTable = create;
-  global.MKLAB.PERIOD_COLS = PERIOD_COLS;
   global.MKLAB.cellPct = cellPct;
   global.MKLAB.chgClass = chgClass;
   global.MKLAB.chgLine = chgLine;
@@ -1367,7 +1363,7 @@
 
   // 測試用匯出（PR-14）：瀏覽器沒有 module 時完全不執行，不影響頁面。
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { COLUMNS, PERIOD_COLS, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
+    module.exports = { COLUMNS, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
   }
 
 })(window);

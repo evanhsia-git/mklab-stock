@@ -196,14 +196,10 @@ tags: [mklab-stock, schema, 規範, 運維, 文檔]
 
 ### 3.1 共用 DataTable 模組
 ```js
-MKLAB.DataTable(tableId, {
-  cols: ['sym','price','chg','score','pe','pb','eps','roe','roa','trend','ind'],
-  rows: [...],
-  pageSize: 10,           // 每頁上限（用戶規格：最多 10）
-  pagerId: 'indPager',    // 分頁容器 id（對應 HTML <div class="pager" id="...">）
-  defaultSort: 'score',
-})
+// 顯示設定（cols、defaultSort、pageSize、pagerId…）集中在 assets/js/table-views.js，以 <table> 的 id 對應
+MKLAB.DataTable('cap10', { rows })
 ```
+- **要改某張表顯示哪些欄位**：只改 `assets/js/table-views.js` 的 `cols`；欄位代號須存在於 `mklab-core.js` 的 `COLUMNS`
 - **COLUMNS 定義**（格式化契約）：
   - `sym` → `代號<small>名稱</small>`（代號緊接名稱，再價格）
   - `pe/pb/eps/roe/roa` → `.toFixed(2)`（用戶規格：最多 2 位小數）

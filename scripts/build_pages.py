@@ -210,6 +210,7 @@ def main() -> None:
         OUTPUT / "mklab-stock-status.html",
         OUTPUT / "assets" / "css" / "mklab-theme.css",
         OUTPUT / "assets" / "js" / "mklab-core.js",
+        OUTPUT / "assets" / "js" / "table-views.js",
         OUTPUT / "data" / "stocks.json",
     )
     missing = [str(path.relative_to(OUTPUT)) for path in required if not path.is_file()]

@@ -28,6 +28,7 @@
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
 <script>
 let usStockTable = null;
   let usEtfTable = null;
@@ -46,11 +47,7 @@ let usStockTable = null;
     try {
       const stockDoc = await MKLAB.data.json('us/us-stocks');
       const stocks = (stockDoc && Array.isArray(stockDoc.stocks)) ? stockDoc.stocks : [];
-      usStockTable = MKLAB.DataTable('usStockTable', {
-        cols: ['sym', 'name', 'price', ...MKLAB.PERIOD_COLS, 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
-        dailyLimit: false, rows: stocks.map(toRow), pageSize: 10, pagerId: 'usStockPager',
-        defaultSort: 'cap_fmt', fieldMap: { cap_fmt: 'market_cap', pos52: 'pos52w_level' },
-      });
+      usStockTable = MKLAB.DataTable('usStockTable', { rows: stocks.map(toRow) });
       // 標題動態檔數（Phase 5 前端需求 #3：美國個股 N 檔）
       const _sc = document.getElementById('usStockCount');
       if (_sc && stockDoc) {
@@ -67,11 +64,7 @@ let usStockTable = null;
     try {
       const etfDoc = await MKLAB.data.usEtfs();
       const etfs = (etfDoc && Array.isArray(etfDoc.etfs)) ? etfDoc.etfs : [];
-      usEtfTable = MKLAB.DataTable('usEtfTable', {
-        cols: ['sym', 'name', 'price', ...MKLAB.PERIOD_COLS, 'yield', 'expense_ratio', 'assets_fmt'],
-        dailyLimit: false, rows: etfs.map(toRow), pageSize: 10, pagerId: 'usEtfPager',
-        defaultSort: 'assets_fmt', fieldMap: { assets_fmt: 'net_assets', pos52: 'pos52w_level' },
-      });
+      usEtfTable = MKLAB.DataTable('usEtfTable', { rows: etfs.map(toRow) });
       // 標題動態檔數（Phase 5 前端需求 #4：美股ETF N 檔）
       const _ec = document.getElementById('usEtfCount');
       if (_ec && etfDoc) {

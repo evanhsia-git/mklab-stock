@@ -97,6 +97,7 @@
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
 <script>
   let ALL = [];
   let HOLD = null;
@@ -265,8 +266,7 @@
     document.getElementById('pfEmpty').style.display = rows.length ? 'none' : 'block';
     if (!pfTable) {
       pfTable = MKLAB.DataTable('pfTable', {
-        cols: ['sym', 'name', 'shares', 'cost', 'price', 'mktVal', 'pnl', 'pnlPct', 'weight', 'del'],
-        rows, pageSize: 0,
+        rows,
         onDel: sym => { MKLAB.Portfolio.remove(sym); refresh(); },
       });
     } else {

@@ -223,6 +223,7 @@
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
 <script src="assets/js/valuation.js"></script>
 <script src="assets/js/screener-dcf.js"></script>
 <script>
@@ -323,7 +324,6 @@
       if(fn&&fu) fn.textContent=`財報（ROE/ROA/EPS）來源：TWSE 官方，${fu.financial_period||''}累計數年化，出表日 ${fu.financial_asof_roc_date||''}，匯入時間 ${fu.imported_at||''}。股利欄位來源：TWSE 股利分派（股利年度 ${(fu.dividend_years||'見資料檔')}）。`;
     }).catch(()=>{ MKLAB.setFreshness(null); });
   }
-  const PER=10;
   function loadSymbol(){
     const v=document.getElementById('symInput').value.trim(); if(!v) return;
     const hit=current.find(x=>String(x.sym)===v);
@@ -343,7 +343,7 @@
     // 放在最後一組是刻意的——上面的群組順序被 tests/test_screener_cols.js 用索引斷言，插入中間會讓測試失效。
     ['官方加值', [['rev_yoy','月營收年增%'],['rev_ytd_yoy','累計營收年增%'],['margin_fin','融資餘額(張)'],['margin_sec','融券餘額(張)']]]
   ];
-  const COL_DEFAULT = ['price','chg','chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg1y','pos52','pe','pb','roe','div','div_cash','cap'];
+  const COL_DEFAULT = MKLAB.TABLE_VIEWS.resTable.cols.filter(id=>id!=='sym'&&id!=='name'); // 預設欄位在 table-views.js
   // 暫不開放：連續配息年數。資料庫的配息歷史年數不完整（div_years_available 不足），顯示會誤導。
   // 欄位定義（COLUMNS.div_streak）與資料欄位（div_streak_years）都保留，資料補齊後把 OPEN_DIV_STREAK 改成 true
   // 並把下面這行的 ['div_streak','連續配息(年)'] 放進「股利與規模」群組即可開放。
@@ -404,7 +404,7 @@
     const label = dataLoaded ? `符合：${rows.length} / ${current.length} 檔` : '資料載入中…';
     document.getElementById('count').textContent=label;
     if(!resTable){
-      resTable = MKLAB.DataTable('resTable', { cols:visibleCols(), rows:rows, pageSize:PER, pagerId:'pager', defaultSort:'roe', fieldMap:{pos52:'pos52w_level'} });
+      resTable = MKLAB.DataTable('resTable', { cols:visibleCols(), rows:rows });
     } else {
       resTable.setRows(rows);
     }
@@ -480,13 +480,13 @@
     // 成份股與費用率是選用欄位：勾選時才加入欄位並附上文字（預設不顯示；其他頁面完全沒有此欄位）
     // 費率來源：個別 ETF 級距規則優先；未登錄規則者不套用通用 AUM 級距，MoneyDJ 值僅作待核對參考。
     // 殖利率資料源 data/etf-yield.json（yfinance trailing 12m），缺值顯示 '-'。
-    const baseCols = ['sym','name','price','chg','div','net_assets_100m','premium_discount','management_fee','custody_fee','total_fee','listing_date'];
+    const baseCols = MKLAB.TABLE_VIEWS.etfScrTable.cols;
     const cols = etfShowHoldings ? baseCols.concat(['holdings10']) : baseCols;
     if (etfShowHoldings) rows = rows.map(r => Object.assign({}, r, { holdings10: holdingsText(r.sym) }));
     const countEl = document.getElementById('etfScrCount');
     if (countEl) countEl.textContent = `符合：${rows.length} / ${etfScrAll.length} 檔`;
     if (!etfScrTable){
-      etfScrTable = MKLAB.DataTable('etfScrTable', { cols, rows, pageSize:PER, pagerId:'etfScrPager', defaultSort:'net_assets_100m' });
+      etfScrTable = MKLAB.DataTable('etfScrTable', { cols, rows });
     } else {
       etfScrTable.setCols(cols);
       etfScrTable.setRows(rows);

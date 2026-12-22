@@ -53,6 +53,7 @@
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
 <script>
   // 產業清單不在此硬寫：唯一來源為 data/industry-codes.json
   // 與 data/industry.json 的實際聚合結果。舊版本曾硬寫 33 個名稱且把「通信網路業」誤寫成「通訊網路業」，
@@ -189,13 +190,7 @@
   let perfTable = null;
   function renderPerf() {
     if (!perfTable) {
-      perfTable = MKLAB.DataTable('indPerfTable', {
-        cols: ['ind', 'chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'cnt'],
-        rows: data,
-        pageSize: 10, pagerId: 'indPerfPager',
-        fieldMap: { ind: 'nm' },
-        defaultSort: 'chg',
-      });
+      perfTable = MKLAB.DataTable('indPerfTable', { rows: data });
       // tbody 元素本身不會被 render() 重建（只換 innerHTML），故只需綁一次委託即可持續生效（含換頁/排序後）
       const table = document.getElementById('indPerfTable');
       if (table) {
@@ -223,15 +218,7 @@
       : `${d.nm} · 成分股績效（資料載入中…）`;
     document.getElementById('detailWrap').style.display = 'block';
     if (!detailTable) {
-      detailTable = MKLAB.DataTable('indDetailTable', {
-        // 2026-12-09（Ivan）：欄位重排＋漲跌家族——1D/5D/20D/60D/120D/180D/1Y/3Y 為交易日口徑
-        // （1Y=250、3Y=750 筆有效收盤，compute_periods.TRADING_DAY_PERIODS 單一來源——詳
-        // mklab-core.js COLUMNS 註解）；YTD 為年初至今；資料不足顯示 '-'。
-        cols: ['sym', 'name', 'price', 'chg1d', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'chg_3y', 'pe', 'pb', 'roe', 'cap'],
-        rows: real, pageSize: 10, pagerId: 'indDetailPager',
-        defaultSort: 'chg1d',
-        fieldMap: { cap: 'market_cap' },
-      });
+      detailTable = MKLAB.DataTable('indDetailTable', { rows: real });
     } else {
       detailTable.setRows(real);
     }
