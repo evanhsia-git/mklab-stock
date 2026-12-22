@@ -2973,11 +2973,9 @@ except Exception as _us_etf_test_exc:
 # P1 Global History：美東交易日、Shared Writer 原子保存、失敗保留 LKG 與重試。
 try:
     import datetime as _gh_dt
-    import importlib
     from unittest import mock as _gh_mock
     sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
     import fetch_global_history as _gh
-    from v2_2_shared_writer import atomic_write_json as _shared_atomic_write_json
 
     _gh_now = _gh_dt.datetime(2026, 12, 22, 6, 30, tzinfo=__import__("zoneinfo").ZoneInfo("Asia/Taipei"))
     class _GHHistory:
@@ -2990,6 +2988,11 @@ try:
         now=_gh_now, ticker_factory=lambda _symbol: _GHTicker())
     check("GLOBAL_HISTORY：台北 06:30 依美東日期解析最近有效交易日",
           _gh_resolved == _gh_dt.date(2026, 12, 21), str(_gh_resolved))
+    _gh_before_close = _gh.latest_valid_trading_date(
+        now=_gh_dt.datetime(2026, 12, 21, 10, 0, tzinfo=__import__("zoneinfo").ZoneInfo("America/New_York")),
+        ticker_factory=lambda _symbol: _GHTicker())
+    check("GLOBAL_HISTORY：美東收盤前不採用當日未定稿行情",
+          _gh_before_close == _gh_dt.date(2026, 12, 18), str(_gh_before_close))
 
     with tempfile.TemporaryDirectory() as _gh_tmp:
         _gh.ROOT = _gh_tmp
@@ -3056,7 +3059,7 @@ try:
               f"same_day_rows={len(_gh_retry_rows)} missing={_gh_retry_rows[0]['missing'] if _gh_retry_rows else 'N/A'}")
 
     _gh_wf = _rtext(".github/workflows/daily-update.yml")
-    _gh_crons = set(re.findall(r'^\\s+- cron:\\s*"([^"]+)"', _gh_wf, re.M))
+    _gh_crons = set(re.findall(r'^\s+- cron:\s*"([^"]+)"', _gh_wf, re.M))
     _gh_p3 = _gh_wf.split("  p3-untreaded-audit:", 1)[1]
     check("P3 AUDIT：每月 cron 已註冊且排程觸發限定為每月 1 日",
           "0 1 1 * *" in _gh_crons
