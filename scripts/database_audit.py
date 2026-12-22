@@ -876,14 +876,17 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
     return stats, incomplete, exp_stk, exp_etf, unknown_first_seen
 
 
-def audit(mode="full", cutoff_override=None, now=None):
+def audit(mode="full", cutoff_override=None, now=None, output_dir=None):
     """稽核模式（Phase 8 稽核自動化）：
     daily   = 最新交易日快照＋欄位＋NAV 新鮮度（增量抽查，跳過 1,450 檔 K 線掃描）
     weekly  = daily＋全 K 線歷史缺口＋ETF 資料集合
     monthly = 完整（全項＋官方來源核對清單）（預設）
 
     cutoff：人工 --cutoff 優先（validate_cutoff 驗證）；否則 resolve_cutoff 依官方交易日曆
-    推導最近已完成批次日。單一 cutoff 契約：coverage/gaps/K 緿 expected/valid/missing 全用此值。"""
+    推導最近已完成批次日。單一 cutoff 契約：coverage/gaps/K 緿 expected/valid/missing 全用此值。
+
+    output_dir：若指定，coverage.json 與 gaps.json 寫入該目錄而非 DATA 目錄。
+    用於 QA Gate 唯讀掃描，避免覆寫 tracked files。"""
     coverage, gaps = [], []
 
     # ── 基準：交易日曆（官方代理＋交叉驗證）──
@@ -1379,8 +1382,9 @@ def audit(mode="full", cutoff_override=None, now=None):
     gaps_doc = {"schema_version": SCHEMA, "generated_at": NOW, "audit_cutoff": cutoff,
                 "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
                 "gaps": gaps}
+    out_dir = output_dir if output_dir else DATA
     for rel, doc in (("coverage.json", cov_doc), ("gaps.json", gaps_doc)):
-        p = os.path.join(DATA, rel)
+        p = os.path.join(out_dir, rel)
         tmp = p + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False, indent=1)
@@ -1419,9 +1423,12 @@ if __name__ == "__main__":
     ap.add_argument("--cutoff", default=None,
                     help="人工指定稽核截止日 YYYY-MM-DD（預設：依官方交易日曆推導最近已完成批次日；"
                          "無效日期明確報錯，不靜默 fallback）")
+    ap.add_argument("--output-dir", default=None,
+                    help="稽核輸出目錄（coverage.json/gaps.json 寫入此處，預設為 DATA 目錄；"
+                         "QA Gate 唯讀掃描時使用，避免覆寫 tracked files）")
     a = ap.parse_args()
     try:
-        audit(mode=a.mode, cutoff_override=a.cutoff)
+        audit(mode=a.mode, cutoff_override=a.cutoff, output_dir=a.output_dir)
     except ValueError as exc:
         print(f"[audit] {exc}", file=sys.stderr)
         sys.exit(2)
