@@ -355,12 +355,38 @@
     for (const k in _inflight) delete _inflight[k];
   }
 
+  /** TW ETF 靜態主資料（P5-1 獨立化） */
+  function twEtfInfo() {
+    return json('tw-etf/tw-etf-info.json').then(d => (d && d.funds) ? d.funds : {});
+  }
+
+  /** TW ETF 費率（P5-1 獨立化，SSOT） */
+  function twEtfFees() {
+    return json('tw-etf/tw-etf-fees.json').then(d => (d && d.funds) ? d.funds : {});
+  }
+
+  /** TW ETF 淨值（P5-1 獨立化，月份檔） */
+  function twEtfNav(month) {
+    const m = month || _currentMonth();
+    return json(`tw-etf/tw-etf-nav-${m}.json`).then(d => (d && d.funds) ? d.funds : {});
+  }
+
+  /** TW ETF 持股（P5-1 獨立化，月份檔，半月制） */
+  function twEtfHoldings(month) {
+    const m = month || _currentMonth();
+    return json(`tw-etf/tw-etf-holdings-${m}.json`).then(d => (d && d.holdings) ? d.holdings : {});
+  }
+
   global.MKLAB = global.MKLAB || {};
   global.MKLAB.data = {
     json,
     jsData,
     stocks,
     indices,
+    twEtfInfo,
+    twEtfFees,
+    twEtfNav,
+    twEtfHoldings,
     twiiKline,
     historyOn,
     freshness,

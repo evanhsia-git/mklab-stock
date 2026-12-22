@@ -1,0 +1,3467 @@
+{
+  "schema_version": 1,
+  "doc_type": "data_status",
+  "market": "TW",
+  "currency": "TWD",
+  "generated_at": "2026-12-22T10:31:38+08:00",
+  "month": "2026-12",
+  "authority": "台灣 ETF 淨值資料（P5-1 遷移）；NAV 與 Daily Price 語意明確區分",
+  "meta": {
+    "count": 375,
+    "record_dates": [
+      "2026-12-17",
+      "2026-12-18"
+    ],
+    "source": "https://mis.twse.com.tw/stock/data/all_etf.txt",
+    "source_counts": {
+      "TWSE_MIS": 366,
+      "MONEYDJ": 9
+    },
+    "fallback_symbols": [
+      "00690",
+      "00911",
+      "00913",
+      "00921",
+      "00932",
+      "00943",
+      "00957B",
+      "00982T",
+      "00996A"
+    ],
+    "fallback_diagnostics": {
+      "00690": {
+        "status": "FALLBACK_ACCEPTED",
+        "record_date": "2026-12-18",
+        "target_date": "2026-12-18",
+        "age_days": 0
+      },
+      "00911": {
+        "status": "FALLBACK_ACCEPTED",
+        "record_date": "2026-12-17",
+        "target_date": "2026-12-18",
+        "age_days": 1
+      },
+      "00913": {
+        "status": "FALLBACK_ACCEPTED",
+        "record_date": "2026-12-18",
+        "target_date": "2026-12-18",
+        "age_days": 0
+      },
+      "00921": {
+        "status": "FALLBACK_ACCEPTED",
+        "record_date": "2026-12-18",
+        "target_date": "2026-12-18",
+        "age_days": 0
+      },
+      "00932": {
+        "status": "FALLBACK_ACCEPTED",
+        "record_date": "2026-12-18",
+        "target_date": "2026-12-18",
+        "age_days": 0
+      },
+      "00943": {
+        "status": "FALLBACK_ACCEPTED",
+        "record_date": "2026-12-18",
+        "target_date": "2026-12-18",
+        "age_days": 0
+      },
+      "00982T": {
+        "status": "FALLBACK_ACCEPTED",
+        "record_date": "2026-12-17",
+        "target_date": "2026-12-18",
+        "age_days": 1
+      },
+      "00996A": {
+        "status": "FALLBACK_ACCEPTED",
+        "record_date": "2026-12-18",
+        "target_date": "2026-12-18",
+        "age_days": 0
+      },
+      "00957B": {
+        "status": "FALLBACK_ACCEPTED",
+        "record_date": "2026-12-17",
+        "target_date": "2026-12-18",
+        "age_days": 1
+      }
+    },
+    "migration_date": "2026-12-22",
+    "migration_source": "data/etf-nav.json"
+  },
+  "funds": {
+    "00400A": {
+      "sym": "00400A",
+      "nav": 10.94,
+      "close": 10.87,
+      "premium_discount_pct": -0.64,
+      "prev_nav": 11.04,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00401A": {
+      "sym": "00401A",
+      "nav": 10.99,
+      "close": 10.93,
+      "premium_discount_pct": -0.57,
+      "prev_nav": 10.96,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00402A": {
+      "sym": "00402A",
+      "nav": 8.94,
+      "close": 8.8,
+      "premium_discount_pct": -1.57,
+      "prev_nav": 8.94,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00403A": {
+      "sym": "00403A",
+      "nav": 7.78,
+      "close": 7.73,
+      "premium_discount_pct": -0.64,
+      "prev_nav": 7.87,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00404A": {
+      "sym": "00404A",
+      "nav": 7.4362,
+      "close": 7.42,
+      "premium_discount_pct": -0.22,
+      "prev_nav": 7.4,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00405A": {
+      "sym": "00405A",
+      "nav": 6.38,
+      "close": 6.34,
+      "premium_discount_pct": -0.63,
+      "prev_nav": 6.44,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00406A": {
+      "sym": "00406A",
+      "nav": 6.35,
+      "close": 6.34,
+      "premium_discount_pct": -0.16,
+      "prev_nav": 6.45,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00407A": {
+      "sym": "00407A",
+      "nav": 7.08,
+      "close": 7.04,
+      "premium_discount_pct": -0.56,
+      "prev_nav": 7.19,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00408A": {
+      "sym": "00408A",
+      "nav": 7.27,
+      "close": 7.23,
+      "premium_discount_pct": -0.55,
+      "prev_nav": 7.31,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00409A": {
+      "sym": "00409A",
+      "nav": 7.14,
+      "close": 7.08,
+      "premium_discount_pct": -0.84,
+      "prev_nav": 7.17,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00410A": {
+      "sym": "00410A",
+      "nav": 9.7,
+      "close": 9.68,
+      "premium_discount_pct": -0.21,
+      "prev_nav": 9.7,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00411A": {
+      "sym": "00411A",
+      "nav": 9.43,
+      "close": 9.34,
+      "premium_discount_pct": -0.95,
+      "prev_nav": 9.43,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00412A": {
+      "sym": "00412A",
+      "nav": 7.14,
+      "close": 7.09,
+      "premium_discount_pct": -0.7,
+      "prev_nav": 7.18,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00413A": {
+      "sym": "00413A",
+      "nav": 8.96,
+      "close": 8.93,
+      "premium_discount_pct": -0.33,
+      "prev_nav": 9.15,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00415A": {
+      "sym": "00415A",
+      "nav": 6.78,
+      "close": 6.76,
+      "premium_discount_pct": -0.29,
+      "prev_nav": 6.95,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00416A": {
+      "sym": "00416A",
+      "nav": 7.61,
+      "close": 7.6,
+      "premium_discount_pct": -0.13,
+      "prev_nav": 7.78,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00418A": {
+      "sym": "00418A",
+      "nav": 8.06,
+      "close": 8.05,
+      "premium_discount_pct": -0.12,
+      "prev_nav": 8.25,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00419A": {
+      "sym": "00419A",
+      "nav": 10.06,
+      "close": 10.04,
+      "premium_discount_pct": -0.2,
+      "prev_nav": 10.3,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00420A": {
+      "sym": "00420A",
+      "nav": 10.1,
+      "close": 10.1,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 10.2,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00421A": {
+      "sym": "00421A",
+      "nav": 9.86,
+      "close": 9.85,
+      "premium_discount_pct": -0.11,
+      "prev_nav": 9.73,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00422A": {
+      "sym": "00422A",
+      "nav": 9.74,
+      "close": 9.69,
+      "premium_discount_pct": -0.48,
+      "prev_nav": 9.69,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00423A": {
+      "sym": "00423A",
+      "nav": 9.8899,
+      "close": 9.88,
+      "premium_discount_pct": -0.1,
+      "prev_nav": 9.88,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00425A": {
+      "sym": "00425A",
+      "nav": 10.2676,
+      "close": 10.22,
+      "premium_discount_pct": -0.46,
+      "prev_nav": 10.33,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "0050": {
+      "sym": "0050",
+      "nav": 90.19,
+      "close": 90.0,
+      "premium_discount_pct": -0.21,
+      "prev_nav": 89.55,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "0051": {
+      "sym": "0051",
+      "nav": 113.95,
+      "close": 114.6,
+      "premium_discount_pct": 0.57,
+      "prev_nav": 113.92,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "0052": {
+      "sym": "0052",
+      "nav": 52.72,
+      "close": 52.5,
+      "premium_discount_pct": -0.42,
+      "prev_nav": 52.24,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "0053": {
+      "sym": "0053",
+      "nav": 24.72,
+      "close": 24.68,
+      "premium_discount_pct": -0.16,
+      "prev_nav": 24.56,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "0055": {
+      "sym": "0055",
+      "nav": 38.15,
+      "close": 38.32,
+      "premium_discount_pct": 0.45,
+      "prev_nav": 38.39,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "0056": {
+      "sym": "0056",
+      "nav": 44.74,
+      "close": 44.97,
+      "premium_discount_pct": 0.51,
+      "prev_nav": 45.23,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "0057": {
+      "sym": "0057",
+      "nav": 268.25,
+      "close": 266.8,
+      "premium_discount_pct": -0.54,
+      "prev_nav": 266.53,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "0061": {
+      "sym": "0061",
+      "nav": 22.28,
+      "close": 22.03,
+      "premium_discount_pct": -1.12,
+      "prev_nav": 22.28,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "006201": {
+      "sym": "006201",
+      "nav": 30.49,
+      "close": 30.51,
+      "premium_discount_pct": 0.07,
+      "prev_nav": 31.11,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "006203": {
+      "sym": "006203",
+      "nav": 163.07,
+      "close": 163.45,
+      "premium_discount_pct": 0.23,
+      "prev_nav": 162.03,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "006204": {
+      "sym": "006204",
+      "nav": 193.43,
+      "close": 192.95,
+      "premium_discount_pct": -0.25,
+      "prev_nav": 193.24,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "006205": {
+      "sym": "006205",
+      "nav": 39.22,
+      "close": 39.15,
+      "premium_discount_pct": -0.18,
+      "prev_nav": 38.99,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "006206": {
+      "sym": "006206",
+      "nav": 37.56,
+      "close": 37.45,
+      "premium_discount_pct": -0.29,
+      "prev_nav": 37.32,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "006207": {
+      "sym": "006207",
+      "nav": 29.45,
+      "close": 29.43,
+      "premium_discount_pct": -0.07,
+      "prev_nav": 29.4,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "006208": {
+      "sym": "006208",
+      "nav": 202.92,
+      "close": 202.55,
+      "premium_discount_pct": -0.18,
+      "prev_nav": 201.49,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00625K": {
+      "sym": "00625K",
+      "nav": 7.94,
+      "close": 8.0,
+      "premium_discount_pct": 0.76,
+      "prev_nav": 7.92,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00631L": {
+      "sym": "00631L",
+      "nav": 23.83,
+      "close": 23.79,
+      "premium_discount_pct": -0.17,
+      "prev_nav": 23.7,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00632R": {
+      "sym": "00632R",
+      "nav": 11.36,
+      "close": 11.37,
+      "premium_discount_pct": 0.09,
+      "prev_nav": 11.36,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00633L": {
+      "sym": "00633L",
+      "nav": 39.14,
+      "close": 38.7,
+      "premium_discount_pct": -1.12,
+      "prev_nav": 38.61,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00634R": {
+      "sym": "00634R",
+      "nav": 3.48,
+      "close": 3.47,
+      "premium_discount_pct": -0.29,
+      "prev_nav": 3.5,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00635U": {
+      "sym": "00635U",
+      "nav": 37.45,
+      "close": 37.6,
+      "premium_discount_pct": 0.4,
+      "prev_nav": 37.97,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00636": {
+      "sym": "00636",
+      "nav": 25.1,
+      "close": 25.02,
+      "premium_discount_pct": -0.32,
+      "prev_nav": 24.99,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00636K": {
+      "sym": "00636K",
+      "nav": 7.58,
+      "close": 7.59,
+      "premium_discount_pct": 0.13,
+      "prev_nav": 7.54,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00637L": {
+      "sym": "00637L",
+      "nav": 16.38,
+      "close": 16.22,
+      "premium_discount_pct": -0.98,
+      "prev_nav": 16.17,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00638R": {
+      "sym": "00638R",
+      "nav": 7.51,
+      "close": 7.53,
+      "premium_discount_pct": 0.27,
+      "prev_nav": 7.57,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00639": {
+      "sym": "00639",
+      "nav": 12.98,
+      "close": 12.96,
+      "premium_discount_pct": -0.15,
+      "prev_nav": 13.01,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00640L": {
+      "sym": "00640L",
+      "nav": 94.08,
+      "close": 94.1,
+      "premium_discount_pct": 0.02,
+      "prev_nav": 92.93,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00641R": {
+      "sym": "00641R",
+      "nav": 3.84,
+      "close": 3.84,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 3.87,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00642U": {
+      "sym": "00642U",
+      "nav": 28.92,
+      "close": 29.04,
+      "premium_discount_pct": 0.41,
+      "prev_nav": 29.22,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00643": {
+      "sym": "00643",
+      "nav": 15.23,
+      "close": 15.24,
+      "premium_discount_pct": 0.07,
+      "prev_nav": 15.34,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00643K": {
+      "sym": "00643K",
+      "nav": 3.08,
+      "close": 3.1,
+      "premium_discount_pct": 0.65,
+      "prev_nav": 3.09,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00645": {
+      "sym": "00645",
+      "nav": 54.55,
+      "close": 54.6,
+      "premium_discount_pct": 0.09,
+      "prev_nav": 54.15,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00646": {
+      "sym": "00646",
+      "nav": 74.79,
+      "close": 74.8,
+      "premium_discount_pct": 0.01,
+      "prev_nav": 74.98,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00647L": {
+      "sym": "00647L",
+      "nav": 121.29,
+      "close": 121.3,
+      "premium_discount_pct": 0.01,
+      "prev_nav": 122.15,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00648R": {
+      "sym": "00648R",
+      "nav": 4.23,
+      "close": 4.23,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 4.21,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00650L": {
+      "sym": "00650L",
+      "nav": 13.13,
+      "close": 13.09,
+      "premium_discount_pct": -0.3,
+      "prev_nav": 12.99,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00651R": {
+      "sym": "00651R",
+      "nav": 5.96,
+      "close": 5.89,
+      "premium_discount_pct": -1.17,
+      "prev_nav": 5.99,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00652": {
+      "sym": "00652",
+      "nav": 38.02,
+      "close": 37.6,
+      "premium_discount_pct": -1.1,
+      "prev_nav": 37.87,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00653L": {
+      "sym": "00653L",
+      "nav": 52.24,
+      "close": 51.9,
+      "premium_discount_pct": -0.65,
+      "prev_nav": 51.73,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00654R": {
+      "sym": "00654R",
+      "nav": 6.4,
+      "close": 6.44,
+      "premium_discount_pct": 0.63,
+      "prev_nav": 6.43,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00655L": {
+      "sym": "00655L",
+      "nav": 27.19,
+      "close": 26.85,
+      "premium_discount_pct": -1.25,
+      "prev_nav": 26.82,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00656R": {
+      "sym": "00656R",
+      "nav": 6.64,
+      "close": 6.62,
+      "premium_discount_pct": -0.3,
+      "prev_nav": 6.69,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00657": {
+      "sym": "00657",
+      "nav": 71.81,
+      "close": 72.0,
+      "premium_discount_pct": 0.26,
+      "prev_nav": 70.97,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00657K": {
+      "sym": "00657K",
+      "nav": 21.69,
+      "close": 21.74,
+      "premium_discount_pct": 0.23,
+      "prev_nav": 21.4,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00660": {
+      "sym": "00660",
+      "nav": 44.32,
+      "close": 44.49,
+      "premium_discount_pct": 0.38,
+      "prev_nav": 44.22,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00661": {
+      "sym": "00661",
+      "nav": 78.55,
+      "close": 78.5,
+      "premium_discount_pct": -0.06,
+      "prev_nav": 77.6,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00662": {
+      "sym": "00662",
+      "nav": 23.26,
+      "close": 23.05,
+      "premium_discount_pct": -0.9,
+      "prev_nav": 23.24,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00663L": {
+      "sym": "00663L",
+      "nav": 68.13,
+      "close": 66.55,
+      "premium_discount_pct": -2.32,
+      "prev_nav": 66.65,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00664R": {
+      "sym": "00664R",
+      "nav": 1.81,
+      "close": 1.83,
+      "premium_discount_pct": 1.1,
+      "prev_nav": 1.83,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00665L": {
+      "sym": "00665L",
+      "nav": 7.6,
+      "close": 7.58,
+      "premium_discount_pct": -0.26,
+      "prev_nav": 7.55,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00666R": {
+      "sym": "00666R",
+      "nav": 10.14,
+      "close": 10.13,
+      "premium_discount_pct": -0.1,
+      "prev_nav": 10.17,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00668": {
+      "sym": "00668",
+      "nav": 59.23,
+      "close": 59.4,
+      "premium_discount_pct": 0.29,
+      "prev_nav": 59.32,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00668K": {
+      "sym": "00668K",
+      "nav": 17.89,
+      "close": 17.91,
+      "premium_discount_pct": 0.11,
+      "prev_nav": 17.89,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00669R": {
+      "sym": "00669R",
+      "nav": 5.76,
+      "close": 5.76,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 5.76,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00670L": {
+      "sym": "00670L",
+      "nav": 161.65,
+      "close": 160.5,
+      "premium_discount_pct": -0.71,
+      "prev_nav": 163.56,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00671R": {
+      "sym": "00671R",
+      "nav": 2.6,
+      "close": 2.6,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 2.58,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00673R": {
+      "sym": "00673R",
+      "nav": 11.49,
+      "close": 11.45,
+      "premium_discount_pct": -0.35,
+      "prev_nav": 11.36,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00674R": {
+      "sym": "00674R",
+      "nav": 33.39,
+      "close": 33.3,
+      "premium_discount_pct": -0.27,
+      "prev_nav": 32.91,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00675L": {
+      "sym": "00675L",
+      "nav": 201.88,
+      "close": 200.05,
+      "premium_discount_pct": -0.91,
+      "prev_nav": 199.89,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00676R": {
+      "sym": "00676R",
+      "nav": 6.21,
+      "close": 6.25,
+      "premium_discount_pct": 0.64,
+      "prev_nav": 6.24,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00678": {
+      "sym": "00678",
+      "nav": 47.8,
+      "close": 47.97,
+      "premium_discount_pct": 0.36,
+      "prev_nav": 47.87,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00679B": {
+      "sym": "00679B",
+      "nav": 26.4679,
+      "close": 26.5,
+      "premium_discount_pct": 0.12,
+      "prev_nav": 26.4277,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00680L": {
+      "sym": "00680L",
+      "nav": 6.2606,
+      "close": 6.28,
+      "premium_discount_pct": 0.31,
+      "prev_nav": 6.2661,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00681R": {
+      "sym": "00681R",
+      "nav": 22.3974,
+      "close": 22.36,
+      "premium_discount_pct": -0.17,
+      "prev_nav": 22.3857,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00682U": {
+      "sym": "00682U",
+      "nav": 22.1,
+      "close": 21.94,
+      "premium_discount_pct": -0.72,
+      "prev_nav": 22.09,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00683L": {
+      "sym": "00683L",
+      "nav": 24.67,
+      "close": 24.52,
+      "premium_discount_pct": -0.61,
+      "prev_nav": 24.65,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00684R": {
+      "sym": "00684R",
+      "nav": 14.24,
+      "close": 14.18,
+      "premium_discount_pct": -0.42,
+      "prev_nav": 14.25,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00685L": {
+      "sym": "00685L",
+      "nav": 7.75,
+      "close": 7.66,
+      "premium_discount_pct": -1.16,
+      "prev_nav": 7.68,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00686R": {
+      "sym": "00686R",
+      "nav": 1.13,
+      "close": 1.14,
+      "premium_discount_pct": 0.88,
+      "prev_nav": 1.13,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00687B": {
+      "sym": "00687B",
+      "nav": 27.4491,
+      "close": 27.5,
+      "premium_discount_pct": 0.19,
+      "prev_nav": 27.4509,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00687C": {
+      "sym": "00687C",
+      "nav": 9.0483,
+      "close": 9.04,
+      "premium_discount_pct": -0.09,
+      "prev_nav": 9.035,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00688L": {
+      "sym": "00688L",
+      "nav": 6.2429,
+      "close": 6.25,
+      "premium_discount_pct": 0.11,
+      "prev_nav": 6.2502,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00689R": {
+      "sym": "00689R",
+      "nav": 23.5205,
+      "close": 23.44,
+      "premium_discount_pct": -0.34,
+      "prev_nav": 23.507,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00690": {
+      "sym": "00690",
+      "nav": 61.18,
+      "close": 61.15,
+      "premium_discount_pct": -0.05,
+      "prev_nav": null,
+      "record_date": "2026-12-18",
+      "source": "MONEYDJ"
+    },
+    "00692": {
+      "sym": "00692",
+      "nav": 76.67,
+      "close": 76.7,
+      "premium_discount_pct": 0.04,
+      "prev_nav": 76.19,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00693U": {
+      "sym": "00693U",
+      "nav": 22.99,
+      "close": 22.96,
+      "premium_discount_pct": -0.14,
+      "prev_nav": 22.87,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00694B": {
+      "sym": "00694B",
+      "nav": 43.3646,
+      "close": 43.37,
+      "premium_discount_pct": 0.01,
+      "prev_nav": 43.2834,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00695B": {
+      "sym": "00695B",
+      "nav": 35.7167,
+      "close": 35.75,
+      "premium_discount_pct": 0.09,
+      "prev_nav": 35.6117,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00696B": {
+      "sym": "00696B",
+      "nav": 28.8094,
+      "close": 28.85,
+      "premium_discount_pct": 0.14,
+      "prev_nav": 28.7274,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00697B": {
+      "sym": "00697B",
+      "nav": 36.3065,
+      "close": 36.35,
+      "premium_discount_pct": 0.12,
+      "prev_nav": 36.2509,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00700": {
+      "sym": "00700",
+      "nav": 16.27,
+      "close": 16.25,
+      "premium_discount_pct": -0.12,
+      "prev_nav": 16.17,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00701": {
+      "sym": "00701",
+      "nav": 38.07,
+      "close": 38.15,
+      "premium_discount_pct": 0.21,
+      "prev_nav": 37.9,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00702": {
+      "sym": "00702",
+      "nav": 25.05,
+      "close": 25.01,
+      "premium_discount_pct": -0.16,
+      "prev_nav": 25.09,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00703": {
+      "sym": "00703",
+      "nav": 17.56,
+      "close": 17.51,
+      "premium_discount_pct": -0.26,
+      "prev_nav": 17.5,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00706L": {
+      "sym": "00706L",
+      "nav": 18.17,
+      "close": 18.26,
+      "premium_discount_pct": 0.5,
+      "prev_nav": 18.15,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00707R": {
+      "sym": "00707R",
+      "nav": 33.23,
+      "close": 32.97,
+      "premium_discount_pct": -0.78,
+      "prev_nav": 33.25,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00708L": {
+      "sym": "00708L",
+      "nav": 54.01,
+      "close": 54.4,
+      "premium_discount_pct": 0.72,
+      "prev_nav": 55.5,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00709": {
+      "sym": "00709",
+      "nav": 38.92,
+      "close": 38.61,
+      "premium_discount_pct": -0.8,
+      "prev_nav": 38.59,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00710B": {
+      "sym": "00710B",
+      "nav": 18.6,
+      "close": 18.63,
+      "premium_discount_pct": 0.16,
+      "prev_nav": 18.6,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00711B": {
+      "sym": "00711B",
+      "nav": 15.21,
+      "close": 15.19,
+      "premium_discount_pct": -0.13,
+      "prev_nav": 15.21,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00712": {
+      "sym": "00712",
+      "nav": 6.46,
+      "close": 6.43,
+      "premium_discount_pct": -0.46,
+      "prev_nav": 6.47,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00713": {
+      "sym": "00713",
+      "nav": 58.95,
+      "close": 59.1,
+      "premium_discount_pct": 0.25,
+      "prev_nav": 58.62,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00714": {
+      "sym": "00714",
+      "nav": 22.43,
+      "close": 22.44,
+      "premium_discount_pct": 0.04,
+      "prev_nav": 22.47,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00715L": {
+      "sym": "00715L",
+      "nav": 58.43,
+      "close": 59.1,
+      "premium_discount_pct": 1.14,
+      "prev_nav": 59.7,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00717": {
+      "sym": "00717",
+      "nav": 13.7,
+      "close": 13.6,
+      "premium_discount_pct": -0.73,
+      "prev_nav": 13.69,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00719B": {
+      "sym": "00719B",
+      "nav": 32.2746,
+      "close": 32.33,
+      "premium_discount_pct": 0.17,
+      "prev_nav": 32.259,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00720B": {
+      "sym": "00720B",
+      "nav": 32.2042,
+      "close": 32.26,
+      "premium_discount_pct": 0.17,
+      "prev_nav": 32.1976,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00722B": {
+      "sym": "00722B",
+      "nav": 34.1679,
+      "close": 34.29,
+      "premium_discount_pct": 0.36,
+      "prev_nav": 34.2148,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00723B": {
+      "sym": "00723B",
+      "nav": 28.9291,
+      "close": 29.0,
+      "premium_discount_pct": 0.25,
+      "prev_nav": 28.9689,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00724B": {
+      "sym": "00724B",
+      "nav": 33.067,
+      "close": 33.15,
+      "premium_discount_pct": 0.25,
+      "prev_nav": 33.1125,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00725B": {
+      "sym": "00725B",
+      "nav": 34.1103,
+      "close": 34.22,
+      "premium_discount_pct": 0.32,
+      "prev_nav": 34.1728,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00726B": {
+      "sym": "00726B",
+      "nav": 32.095,
+      "close": 32.12,
+      "premium_discount_pct": 0.08,
+      "prev_nav": 32.1494,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00727B": {
+      "sym": "00727B",
+      "nav": 39.5946,
+      "close": 39.71,
+      "premium_discount_pct": 0.29,
+      "prev_nav": 39.681,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00728": {
+      "sym": "00728",
+      "nav": 49.17,
+      "close": 48.96,
+      "premium_discount_pct": -0.43,
+      "prev_nav": 51.59,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00730": {
+      "sym": "00730",
+      "nav": 26.16,
+      "close": 26.03,
+      "premium_discount_pct": -0.5,
+      "prev_nav": 25.96,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00731": {
+      "sym": "00731",
+      "nav": 83.43,
+      "close": 83.45,
+      "premium_discount_pct": 0.02,
+      "prev_nav": 83.63,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00733": {
+      "sym": "00733",
+      "nav": 52.41,
+      "close": 52.4,
+      "premium_discount_pct": -0.02,
+      "prev_nav": 52.83,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00734B": {
+      "sym": "00734B",
+      "nav": 15.41,
+      "close": 15.38,
+      "premium_discount_pct": -0.21,
+      "prev_nav": 15.42,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00735": {
+      "sym": "00735",
+      "nav": 81.81,
+      "close": 81.6,
+      "premium_discount_pct": -0.26,
+      "prev_nav": 81.88,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00736": {
+      "sym": "00736",
+      "nav": 29.48,
+      "close": 29.04,
+      "premium_discount_pct": -1.49,
+      "prev_nav": 29.38,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00737": {
+      "sym": "00737",
+      "nav": 38.41,
+      "close": 38.31,
+      "premium_discount_pct": -0.26,
+      "prev_nav": 38.32,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00738U": {
+      "sym": "00738U",
+      "nav": 33.44,
+      "close": 33.52,
+      "premium_discount_pct": 0.24,
+      "prev_nav": 34.12,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00739": {
+      "sym": "00739",
+      "nav": 24.91,
+      "close": 24.86,
+      "premium_discount_pct": -0.2,
+      "prev_nav": 24.88,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00740B": {
+      "sym": "00740B",
+      "nav": 37.2953,
+      "close": 37.32,
+      "premium_discount_pct": 0.07,
+      "prev_nav": 37.1868,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00741B": {
+      "sym": "00741B",
+      "nav": 37.3489,
+      "close": 37.32,
+      "premium_discount_pct": -0.08,
+      "prev_nav": 37.2947,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00746B": {
+      "sym": "00746B",
+      "nav": 35.1385,
+      "close": 35.11,
+      "premium_discount_pct": -0.08,
+      "prev_nav": 35.0248,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00749B": {
+      "sym": "00749B",
+      "nav": 30.45,
+      "close": 30.56,
+      "premium_discount_pct": 0.36,
+      "prev_nav": 30.44,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00750B": {
+      "sym": "00750B",
+      "nav": 31.51,
+      "close": 31.58,
+      "premium_discount_pct": 0.22,
+      "prev_nav": 31.5,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00751B": {
+      "sym": "00751B",
+      "nav": 30.8978,
+      "close": 31.0,
+      "premium_discount_pct": 0.33,
+      "prev_nav": 30.8916,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00752": {
+      "sym": "00752",
+      "nav": 20.45,
+      "close": 20.41,
+      "premium_discount_pct": -0.2,
+      "prev_nav": 20.42,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00753L": {
+      "sym": "00753L",
+      "nav": 6.92,
+      "close": 6.89,
+      "premium_discount_pct": -0.43,
+      "prev_nav": 6.92,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00754B": {
+      "sym": "00754B",
+      "nav": 31.8001,
+      "close": 31.89,
+      "premium_discount_pct": 0.28,
+      "prev_nav": 31.8438,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00755B": {
+      "sym": "00755B",
+      "nav": 32.1369,
+      "close": 32.24,
+      "premium_discount_pct": 0.32,
+      "prev_nav": 32.1814,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00756B": {
+      "sym": "00756B",
+      "nav": 29.5702,
+      "close": 29.65,
+      "premium_discount_pct": 0.27,
+      "prev_nav": 29.6106,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00757": {
+      "sym": "00757",
+      "nav": 133.42,
+      "close": 133.4,
+      "premium_discount_pct": -0.01,
+      "prev_nav": 135.01,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00758B": {
+      "sym": "00758B",
+      "nav": 50.74,
+      "close": 50.8,
+      "premium_discount_pct": 0.12,
+      "prev_nav": 50.73,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00759B": {
+      "sym": "00759B",
+      "nav": 53.92,
+      "close": 54.0,
+      "premium_discount_pct": 0.15,
+      "prev_nav": 53.91,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00760B": {
+      "sym": "00760B",
+      "nav": 51.27,
+      "close": 51.4,
+      "premium_discount_pct": 0.25,
+      "prev_nav": 51.26,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00761B": {
+      "sym": "00761B",
+      "nav": 33.5876,
+      "close": 33.69,
+      "premium_discount_pct": 0.3,
+      "prev_nav": 33.6527,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00762": {
+      "sym": "00762",
+      "nav": 98.3,
+      "close": 97.55,
+      "premium_discount_pct": -0.76,
+      "prev_nav": 99.67,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00763U": {
+      "sym": "00763U",
+      "nav": 28.18,
+      "close": 28.21,
+      "premium_discount_pct": 0.1,
+      "prev_nav": 28.36,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00764B": {
+      "sym": "00764B",
+      "nav": 27.3595,
+      "close": 27.46,
+      "premium_discount_pct": 0.37,
+      "prev_nav": 27.3788,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00768B": {
+      "sym": "00768B",
+      "nav": 48.8313,
+      "close": 48.96,
+      "premium_discount_pct": 0.26,
+      "prev_nav": 48.8211,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00770": {
+      "sym": "00770",
+      "nav": 59.14,
+      "close": 58.35,
+      "premium_discount_pct": -1.34,
+      "prev_nav": 59.18,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00771": {
+      "sym": "00771",
+      "nav": 14.75,
+      "close": 14.57,
+      "premium_discount_pct": -1.22,
+      "prev_nav": 14.75,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00772B": {
+      "sym": "00772B",
+      "nav": 32.9661,
+      "close": 33.01,
+      "premium_discount_pct": 0.13,
+      "prev_nav": 33.013,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00773B": {
+      "sym": "00773B",
+      "nav": 35.1422,
+      "close": 35.2,
+      "premium_discount_pct": 0.16,
+      "prev_nav": 35.1886,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00775B": {
+      "sym": "00775B",
+      "nav": 31.57,
+      "close": 31.38,
+      "premium_discount_pct": -0.61,
+      "prev_nav": 31.43,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00777B": {
+      "sym": "00777B",
+      "nav": 31.63,
+      "close": 31.74,
+      "premium_discount_pct": 0.33,
+      "prev_nav": 31.63,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00778B": {
+      "sym": "00778B",
+      "nav": 33.4,
+      "close": 33.48,
+      "premium_discount_pct": 0.25,
+      "prev_nav": 33.39,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00779B": {
+      "sym": "00779B",
+      "nav": 27.61,
+      "close": 27.67,
+      "premium_discount_pct": 0.2,
+      "prev_nav": 27.57,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00780B": {
+      "sym": "00780B",
+      "nav": 37.0828,
+      "close": 37.05,
+      "premium_discount_pct": -0.09,
+      "prev_nav": 37.0981,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00781B": {
+      "sym": "00781B",
+      "nav": 26.7145,
+      "close": 26.81,
+      "premium_discount_pct": 0.36,
+      "prev_nav": 26.8061,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00782B": {
+      "sym": "00782B",
+      "nav": 29.8348,
+      "close": 29.88,
+      "premium_discount_pct": 0.15,
+      "prev_nav": 29.8451,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00783": {
+      "sym": "00783",
+      "nav": 24.53,
+      "close": 24.41,
+      "premium_discount_pct": -0.49,
+      "prev_nav": 24.66,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00785B": {
+      "sym": "00785B",
+      "nav": 34.4947,
+      "close": 34.49,
+      "premium_discount_pct": -0.01,
+      "prev_nav": 34.381,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00786B": {
+      "sym": "00786B",
+      "nav": 32.1954,
+      "close": 32.19,
+      "premium_discount_pct": -0.02,
+      "prev_nav": 32.1891,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00787B": {
+      "sym": "00787B",
+      "nav": 32.4693,
+      "close": 32.46,
+      "premium_discount_pct": -0.03,
+      "prev_nav": 32.4628,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00788B": {
+      "sym": "00788B",
+      "nav": 29.7615,
+      "close": 29.7,
+      "premium_discount_pct": -0.21,
+      "prev_nav": 29.7558,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00789B": {
+      "sym": "00789B",
+      "nav": 46.9032,
+      "close": 46.89,
+      "premium_discount_pct": -0.03,
+      "prev_nav": 46.8935,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00791B": {
+      "sym": "00791B",
+      "nav": 58.3325,
+      "close": 58.4,
+      "premium_discount_pct": 0.12,
+      "prev_nav": 58.3204,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00792B": {
+      "sym": "00792B",
+      "nav": 30.8163,
+      "close": 30.9,
+      "premium_discount_pct": 0.27,
+      "prev_nav": 30.8591,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00795B": {
+      "sym": "00795B",
+      "nav": 26.5599,
+      "close": 26.6,
+      "premium_discount_pct": 0.15,
+      "prev_nav": 26.5945,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00799B": {
+      "sym": "00799B",
+      "nav": 29.142,
+      "close": 29.15,
+      "premium_discount_pct": 0.03,
+      "prev_nav": 29.1542,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00830": {
+      "sym": "00830",
+      "nav": 74.44,
+      "close": 71.85,
+      "premium_discount_pct": -3.48,
+      "prev_nav": 74.56,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00834B": {
+      "sym": "00834B",
+      "nav": 33.7428,
+      "close": 33.58,
+      "premium_discount_pct": -0.48,
+      "prev_nav": 33.69,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00836B": {
+      "sym": "00836B",
+      "nav": 28.3,
+      "close": 28.3,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 28.27,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00840B": {
+      "sym": "00840B",
+      "nav": 29.07,
+      "close": 29.14,
+      "premium_discount_pct": 0.23,
+      "prev_nav": 29.07,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00841B": {
+      "sym": "00841B",
+      "nav": 27.76,
+      "close": 27.83,
+      "premium_discount_pct": 0.24,
+      "prev_nav": 27.76,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00842B": {
+      "sym": "00842B",
+      "nav": 29.38,
+      "close": 29.33,
+      "premium_discount_pct": -0.18,
+      "prev_nav": 29.4,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00844B": {
+      "sym": "00844B",
+      "nav": 30.82,
+      "close": 30.77,
+      "premium_discount_pct": -0.15,
+      "prev_nav": 30.77,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00845B": {
+      "sym": "00845B",
+      "nav": 32.7367,
+      "close": 32.74,
+      "premium_discount_pct": 0.01,
+      "prev_nav": 32.6589,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00846B": {
+      "sym": "00846B",
+      "nav": 35.6614,
+      "close": 35.55,
+      "premium_discount_pct": -0.31,
+      "prev_nav": 35.5667,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00848B": {
+      "sym": "00848B",
+      "nav": 33.2814,
+      "close": 33.36,
+      "premium_discount_pct": 0.24,
+      "prev_nav": 33.3367,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00849B": {
+      "sym": "00849B",
+      "nav": 38.6631,
+      "close": 38.71,
+      "premium_discount_pct": 0.12,
+      "prev_nav": 38.7013,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00850": {
+      "sym": "00850",
+      "nav": 74.92,
+      "close": 75.15,
+      "premium_discount_pct": 0.31,
+      "prev_nav": 74.76,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00851": {
+      "sym": "00851",
+      "nav": 64.11,
+      "close": 64.15,
+      "premium_discount_pct": 0.06,
+      "prev_nav": 64.71,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00852L": {
+      "sym": "00852L",
+      "nav": 29.62,
+      "close": 29.62,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 29.66,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00853B": {
+      "sym": "00853B",
+      "nav": 26.96,
+      "close": 27.0,
+      "premium_discount_pct": 0.15,
+      "prev_nav": 26.96,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00856B": {
+      "sym": "00856B",
+      "nav": 39.29,
+      "close": 39.11,
+      "premium_discount_pct": -0.46,
+      "prev_nav": 39.25,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00857B": {
+      "sym": "00857B",
+      "nav": 23.08,
+      "close": 23.13,
+      "premium_discount_pct": 0.22,
+      "prev_nav": 23.06,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00858": {
+      "sym": "00858",
+      "nav": 34.85,
+      "close": 34.7,
+      "premium_discount_pct": -0.43,
+      "prev_nav": 34.82,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00859B": {
+      "sym": "00859B",
+      "nav": 42.0717,
+      "close": 42.21,
+      "premium_discount_pct": 0.33,
+      "prev_nav": 42.1312,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00860B": {
+      "sym": "00860B",
+      "nav": 39.0702,
+      "close": 39.16,
+      "premium_discount_pct": 0.23,
+      "prev_nav": 39.1245,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00861": {
+      "sym": "00861",
+      "nav": 77.27,
+      "close": 76.6,
+      "premium_discount_pct": -0.87,
+      "prev_nav": 77.36,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00862B": {
+      "sym": "00862B",
+      "nav": 30.4295,
+      "close": 30.51,
+      "premium_discount_pct": 0.26,
+      "prev_nav": 30.4803,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00863B": {
+      "sym": "00863B",
+      "nav": 30.568,
+      "close": 30.61,
+      "premium_discount_pct": 0.14,
+      "prev_nav": 30.6285,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00864B": {
+      "sym": "00864B",
+      "nav": 47.8634,
+      "close": 48.0,
+      "premium_discount_pct": 0.29,
+      "prev_nav": 47.8838,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00865B": {
+      "sym": "00865B",
+      "nav": 51.2798,
+      "close": 51.4,
+      "premium_discount_pct": 0.23,
+      "prev_nav": 51.3504,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00867B": {
+      "sym": "00867B",
+      "nav": 29.67,
+      "close": 29.56,
+      "premium_discount_pct": -0.38,
+      "prev_nav": 29.64,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00870B": {
+      "sym": "00870B",
+      "nav": 27.1638,
+      "close": 27.2,
+      "premium_discount_pct": 0.13,
+      "prev_nav": 27.1583,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00875": {
+      "sym": "00875",
+      "nav": 71.31,
+      "close": 71.05,
+      "premium_discount_pct": -0.36,
+      "prev_nav": 71.21,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00876": {
+      "sym": "00876",
+      "nav": 73.52,
+      "close": 72.8,
+      "premium_discount_pct": -0.98,
+      "prev_nav": 73.76,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00877": {
+      "sym": "00877",
+      "nav": 24.32,
+      "close": 24.31,
+      "premium_discount_pct": -0.04,
+      "prev_nav": 24.69,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00878": {
+      "sym": "00878",
+      "nav": 27.63,
+      "close": 27.66,
+      "premium_discount_pct": 0.11,
+      "prev_nav": 27.65,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00881": {
+      "sym": "00881",
+      "nav": 38.1,
+      "close": 38.04,
+      "premium_discount_pct": -0.16,
+      "prev_nav": 37.91,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00882": {
+      "sym": "00882",
+      "nav": 15.42,
+      "close": 15.38,
+      "premium_discount_pct": -0.26,
+      "prev_nav": 15.35,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00884B": {
+      "sym": "00884B",
+      "nav": 28.1785,
+      "close": 28.25,
+      "premium_discount_pct": 0.25,
+      "prev_nav": 28.223,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00885": {
+      "sym": "00885",
+      "nav": 16.9,
+      "close": 16.95,
+      "premium_discount_pct": 0.3,
+      "prev_nav": 16.91,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00886": {
+      "sym": "00886",
+      "nav": 47.93,
+      "close": 47.62,
+      "premium_discount_pct": -0.65,
+      "prev_nav": 47.89,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00887": {
+      "sym": "00887",
+      "nav": 12.94,
+      "close": 12.87,
+      "premium_discount_pct": -0.54,
+      "prev_nav": 12.94,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00888": {
+      "sym": "00888",
+      "nav": 25.81,
+      "close": 25.79,
+      "premium_discount_pct": -0.08,
+      "prev_nav": 25.81,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00890B": {
+      "sym": "00890B",
+      "nav": 31.15,
+      "close": 31.23,
+      "premium_discount_pct": 0.25,
+      "prev_nav": 31.15,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00891": {
+      "sym": "00891",
+      "nav": 27.58,
+      "close": 27.5,
+      "premium_discount_pct": -0.29,
+      "prev_nav": 27.57,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00892": {
+      "sym": "00892",
+      "nav": 28.81,
+      "close": 28.76,
+      "premium_discount_pct": -0.17,
+      "prev_nav": 28.92,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00893": {
+      "sym": "00893",
+      "nav": 39.07,
+      "close": 38.56,
+      "premium_discount_pct": -1.31,
+      "prev_nav": 39.1,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00894": {
+      "sym": "00894",
+      "nav": 35.63,
+      "close": 35.58,
+      "premium_discount_pct": -0.14,
+      "prev_nav": 36.15,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00895": {
+      "sym": "00895",
+      "nav": 43.44,
+      "close": 42.88,
+      "premium_discount_pct": -1.29,
+      "prev_nav": 43.25,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00896": {
+      "sym": "00896",
+      "nav": 21.87,
+      "close": 21.81,
+      "premium_discount_pct": -0.27,
+      "prev_nav": 21.85,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00897": {
+      "sym": "00897",
+      "nav": 13.81,
+      "close": 13.77,
+      "premium_discount_pct": -0.29,
+      "prev_nav": 13.76,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00898": {
+      "sym": "00898",
+      "nav": 10.94,
+      "close": 10.91,
+      "premium_discount_pct": -0.27,
+      "prev_nav": 10.93,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00899": {
+      "sym": "00899",
+      "nav": 21.49,
+      "close": 21.24,
+      "premium_discount_pct": -1.16,
+      "prev_nav": 21.42,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00900": {
+      "sym": "00900",
+      "nav": 16.41,
+      "close": 16.39,
+      "premium_discount_pct": -0.12,
+      "prev_nav": 16.36,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00901": {
+      "sym": "00901",
+      "nav": 29.1,
+      "close": 28.95,
+      "premium_discount_pct": -0.52,
+      "prev_nav": 29.1,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00902": {
+      "sym": "00902",
+      "nav": 10.76,
+      "close": 10.76,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 10.82,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00903": {
+      "sym": "00903",
+      "nav": 17.65,
+      "close": 17.47,
+      "premium_discount_pct": -1.02,
+      "prev_nav": 17.62,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00904": {
+      "sym": "00904",
+      "nav": 31.35,
+      "close": 31.17,
+      "premium_discount_pct": -0.58,
+      "prev_nav": 31.4,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00905": {
+      "sym": "00905",
+      "nav": 20.76,
+      "close": 20.77,
+      "premium_discount_pct": 0.05,
+      "prev_nav": 20.8,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00907": {
+      "sym": "00907",
+      "nav": 16.13,
+      "close": 16.18,
+      "premium_discount_pct": 0.31,
+      "prev_nav": 16.13,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00908": {
+      "sym": "00908",
+      "nav": 15.0,
+      "close": 14.9,
+      "premium_discount_pct": -0.67,
+      "prev_nav": 14.83,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00909": {
+      "sym": "00909",
+      "nav": 28.9,
+      "close": 28.17,
+      "premium_discount_pct": -2.53,
+      "prev_nav": 28.94,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00910": {
+      "sym": "00910",
+      "nav": 48.5845,
+      "close": 48.34,
+      "premium_discount_pct": -0.5,
+      "prev_nav": 48.94,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00911": {
+      "sym": "00911",
+      "nav": 46.82,
+      "close": 43.7,
+      "premium_discount_pct": -6.66,
+      "prev_nav": null,
+      "record_date": "2026-12-17",
+      "source": "MONEYDJ"
+    },
+    "00912": {
+      "sym": "00912",
+      "nav": 26.3,
+      "close": 26.28,
+      "premium_discount_pct": -0.08,
+      "prev_nav": 26.42,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00913": {
+      "sym": "00913",
+      "nav": 36.65,
+      "close": 36.61,
+      "premium_discount_pct": -0.11,
+      "prev_nav": null,
+      "record_date": "2026-12-18",
+      "source": "MONEYDJ"
+    },
+    "00915": {
+      "sym": "00915",
+      "nav": 27.69,
+      "close": 27.61,
+      "premium_discount_pct": -0.29,
+      "prev_nav": 27.61,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00916": {
+      "sym": "00916",
+      "nav": 27.08,
+      "close": 27.02,
+      "premium_discount_pct": -0.22,
+      "prev_nav": 27.1,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00917": {
+      "sym": "00917",
+      "nav": 22.21,
+      "close": 22.28,
+      "premium_discount_pct": 0.32,
+      "prev_nav": 22.19,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00918": {
+      "sym": "00918",
+      "nav": 27.27,
+      "close": 27.36,
+      "premium_discount_pct": 0.33,
+      "prev_nav": 28.79,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00919": {
+      "sym": "00919",
+      "nav": 25.62,
+      "close": 25.64,
+      "premium_discount_pct": 0.08,
+      "prev_nav": 25.51,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00920": {
+      "sym": "00920",
+      "nav": 22.1,
+      "close": 21.94,
+      "premium_discount_pct": -0.72,
+      "prev_nav": 22.01,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00921": {
+      "sym": "00921",
+      "nav": 19.5,
+      "close": 19.54,
+      "premium_discount_pct": 0.21,
+      "prev_nav": null,
+      "record_date": "2026-12-18",
+      "source": "MONEYDJ"
+    },
+    "00922": {
+      "sym": "00922",
+      "nav": 32.83,
+      "close": 32.77,
+      "premium_discount_pct": -0.18,
+      "prev_nav": 32.68,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00923": {
+      "sym": "00923",
+      "nav": 32.5,
+      "close": 32.52,
+      "premium_discount_pct": 0.06,
+      "prev_nav": 32.35,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00924": {
+      "sym": "00924",
+      "nav": 31.08,
+      "close": 31.01,
+      "premium_discount_pct": -0.23,
+      "prev_nav": 31.26,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00926": {
+      "sym": "00926",
+      "nav": 24.68,
+      "close": 24.66,
+      "premium_discount_pct": -0.08,
+      "prev_nav": 24.94,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00927": {
+      "sym": "00927",
+      "nav": 28.22,
+      "close": 28.22,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 28.3,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00928": {
+      "sym": "00928",
+      "nav": 22.25,
+      "close": 22.26,
+      "premium_discount_pct": 0.04,
+      "prev_nav": 22.71,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00929": {
+      "sym": "00929",
+      "nav": 22.64,
+      "close": 22.61,
+      "premium_discount_pct": -0.13,
+      "prev_nav": 22.53,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00930": {
+      "sym": "00930",
+      "nav": 21.07,
+      "close": 20.96,
+      "premium_discount_pct": -0.52,
+      "prev_nav": 21.07,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00931B": {
+      "sym": "00931B",
+      "nav": 13.38,
+      "close": 13.41,
+      "premium_discount_pct": 0.15,
+      "prev_nav": 13.38,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00932": {
+      "sym": "00932",
+      "nav": 15.23,
+      "close": 15.21,
+      "premium_discount_pct": -0.13,
+      "prev_nav": null,
+      "record_date": "2026-12-18",
+      "source": "MONEYDJ"
+    },
+    "00933B": {
+      "sym": "00933B",
+      "nav": 15.6667,
+      "close": 15.73,
+      "premium_discount_pct": 0.4,
+      "prev_nav": 15.7054,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00934": {
+      "sym": "00934",
+      "nav": 25.28,
+      "close": 25.28,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 25.19,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00935": {
+      "sym": "00935",
+      "nav": 44.27,
+      "close": 44.22,
+      "premium_discount_pct": -0.11,
+      "prev_nav": 44.29,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00936": {
+      "sym": "00936",
+      "nav": 18.9,
+      "close": 18.84,
+      "premium_discount_pct": -0.32,
+      "prev_nav": 18.83,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00937B": {
+      "sym": "00937B",
+      "nav": 14.2496,
+      "close": 14.28,
+      "premium_discount_pct": 0.21,
+      "prev_nav": 14.2692,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00938": {
+      "sym": "00938",
+      "nav": 22.75,
+      "close": 22.78,
+      "premium_discount_pct": 0.13,
+      "prev_nav": 22.58,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00939": {
+      "sym": "00939",
+      "nav": 20.37,
+      "close": 20.44,
+      "premium_discount_pct": 0.34,
+      "prev_nav": 20.35,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00940": {
+      "sym": "00940",
+      "nav": 11.19,
+      "close": 11.15,
+      "premium_discount_pct": -0.36,
+      "prev_nav": 11.18,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00941": {
+      "sym": "00941",
+      "nav": 22.58,
+      "close": 22.3,
+      "premium_discount_pct": -1.24,
+      "prev_nav": 22.48,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00942B": {
+      "sym": "00942B",
+      "nav": 13.93,
+      "close": 13.96,
+      "premium_discount_pct": 0.2,
+      "prev_nav": 13.94,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00943": {
+      "sym": "00943",
+      "nav": 18.25,
+      "close": 18.28,
+      "premium_discount_pct": 0.16,
+      "prev_nav": null,
+      "record_date": "2026-12-18",
+      "source": "MONEYDJ"
+    },
+    "00944": {
+      "sym": "00944",
+      "nav": 18.19,
+      "close": 18.21,
+      "premium_discount_pct": 0.11,
+      "prev_nav": 18.14,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00945B": {
+      "sym": "00945B",
+      "nav": 14.5,
+      "close": 14.54,
+      "premium_discount_pct": 0.24,
+      "prev_nav": 14.5,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00946": {
+      "sym": "00946",
+      "nav": 13.0,
+      "close": 12.95,
+      "premium_discount_pct": -0.38,
+      "prev_nav": 12.92,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00947": {
+      "sym": "00947",
+      "nav": 28.16,
+      "close": 28.1,
+      "premium_discount_pct": -0.21,
+      "prev_nav": 28.6,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00948B": {
+      "sym": "00948B",
+      "nav": 9.186,
+      "close": 9.2,
+      "premium_discount_pct": 0.15,
+      "prev_nav": 9.2004,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00949": {
+      "sym": "00949",
+      "nav": 19.19,
+      "close": 19.2,
+      "premium_discount_pct": 0.05,
+      "prev_nav": 18.89,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00950B": {
+      "sym": "00950B",
+      "nav": 13.86,
+      "close": 13.89,
+      "premium_discount_pct": 0.25,
+      "prev_nav": 13.85,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00951": {
+      "sym": "00951",
+      "nav": 11.28,
+      "close": 11.3,
+      "premium_discount_pct": 0.15,
+      "prev_nav": 11.22,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00952": {
+      "sym": "00952",
+      "nav": 13.71,
+      "close": 13.69,
+      "premium_discount_pct": -0.15,
+      "prev_nav": 13.57,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00953B": {
+      "sym": "00953B",
+      "nav": 9.55,
+      "close": 9.56,
+      "premium_discount_pct": 0.1,
+      "prev_nav": 9.5627,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00954": {
+      "sym": "00954",
+      "nav": 14.24,
+      "close": 14.27,
+      "premium_discount_pct": 0.21,
+      "prev_nav": 14.14,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00955": {
+      "sym": "00955",
+      "nav": 14.53,
+      "close": 14.62,
+      "premium_discount_pct": 0.62,
+      "prev_nav": 14.33,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00956": {
+      "sym": "00956",
+      "nav": 13.05,
+      "close": 13.12,
+      "premium_discount_pct": 0.54,
+      "prev_nav": 12.89,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00957B": {
+      "sym": "00957B",
+      "nav": 13.039,
+      "close": 13.01,
+      "premium_discount_pct": -0.22,
+      "prev_nav": null,
+      "record_date": "2026-12-17",
+      "source": "MONEYDJ"
+    },
+    "00958B": {
+      "sym": "00958B",
+      "nav": 9.07,
+      "close": 9.08,
+      "premium_discount_pct": 0.11,
+      "prev_nav": 9.06,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00959B": {
+      "sym": "00959B",
+      "nav": 9.06,
+      "close": 9.08,
+      "premium_discount_pct": 0.19,
+      "prev_nav": 9.05,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00960": {
+      "sym": "00960",
+      "nav": 21.22,
+      "close": 21.28,
+      "premium_discount_pct": 0.28,
+      "prev_nav": 21.16,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00961": {
+      "sym": "00961",
+      "nav": 11.96,
+      "close": 11.93,
+      "premium_discount_pct": -0.25,
+      "prev_nav": 11.89,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00962": {
+      "sym": "00962",
+      "nav": 11.95,
+      "close": 11.86,
+      "premium_discount_pct": -0.79,
+      "prev_nav": 11.81,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00963": {
+      "sym": "00963",
+      "nav": 11.8,
+      "close": 11.81,
+      "premium_discount_pct": 0.08,
+      "prev_nav": 11.77,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00964": {
+      "sym": "00964",
+      "nav": 12.93,
+      "close": 12.92,
+      "premium_discount_pct": -0.08,
+      "prev_nav": 12.83,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00965": {
+      "sym": "00965",
+      "nav": 23.3,
+      "close": 23.26,
+      "premium_discount_pct": -0.17,
+      "prev_nav": 23.13,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00966B": {
+      "sym": "00966B",
+      "nav": 13.54,
+      "close": 13.55,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 13.55,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00967B": {
+      "sym": "00967B",
+      "nav": 9.1389,
+      "close": 9.14,
+      "premium_discount_pct": 0.01,
+      "prev_nav": 9.1272,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00968B": {
+      "sym": "00968B",
+      "nav": 9.0713,
+      "close": 9.08,
+      "premium_discount_pct": 0.1,
+      "prev_nav": 9.0693,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00969B": {
+      "sym": "00969B",
+      "nav": 8.2749,
+      "close": 8.3,
+      "premium_discount_pct": 0.3,
+      "prev_nav": 8.2654,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00970B": {
+      "sym": "00970B",
+      "nav": 9.02,
+      "close": 9.02,
+      "premium_discount_pct": -0.03,
+      "prev_nav": 9.01,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00971": {
+      "sym": "00971",
+      "nav": 16.06,
+      "close": 15.92,
+      "premium_discount_pct": -0.87,
+      "prev_nav": 16.07,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00972": {
+      "sym": "00972",
+      "nav": 21.71,
+      "close": 21.69,
+      "premium_discount_pct": -0.09,
+      "prev_nav": 21.46,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009800": {
+      "sym": "009800",
+      "nav": 12.61,
+      "close": 12.5,
+      "premium_discount_pct": -0.87,
+      "prev_nav": 12.62,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009801": {
+      "sym": "009801",
+      "nav": 10.71,
+      "close": 10.56,
+      "premium_discount_pct": -1.4,
+      "prev_nav": 10.72,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009802": {
+      "sym": "009802",
+      "nav": 15.69,
+      "close": 15.63,
+      "premium_discount_pct": -0.38,
+      "prev_nav": 15.51,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009803": {
+      "sym": "009803",
+      "nav": 16.89,
+      "close": 16.86,
+      "premium_discount_pct": -0.18,
+      "prev_nav": 16.78,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009804": {
+      "sym": "009804",
+      "nav": 18.57,
+      "close": 18.58,
+      "premium_discount_pct": 0.05,
+      "prev_nav": 18.56,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009805": {
+      "sym": "009805",
+      "nav": 14.14,
+      "close": 14.1,
+      "premium_discount_pct": -0.3,
+      "prev_nav": 14.26,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009806": {
+      "sym": "009806",
+      "nav": 12.89,
+      "close": 12.84,
+      "premium_discount_pct": -0.42,
+      "prev_nav": 12.94,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009807": {
+      "sym": "009807",
+      "nav": 14.9,
+      "close": 14.83,
+      "premium_discount_pct": -0.46,
+      "prev_nav": 15.06,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009808": {
+      "sym": "009808",
+      "nav": 25.45,
+      "close": 25.44,
+      "premium_discount_pct": -0.04,
+      "prev_nav": 25.27,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009809": {
+      "sym": "009809",
+      "nav": 15.19,
+      "close": 15.15,
+      "premium_discount_pct": -0.26,
+      "prev_nav": 15.04,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00980A": {
+      "sym": "00980A",
+      "nav": 17.19,
+      "close": 17.18,
+      "premium_discount_pct": -0.06,
+      "prev_nav": 17.57,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00980B": {
+      "sym": "00980B",
+      "nav": 9.15,
+      "close": 9.16,
+      "premium_discount_pct": 0.09,
+      "prev_nav": 9.16,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00980D": {
+      "sym": "00980D",
+      "nav": 19.4622,
+      "close": 19.48,
+      "premium_discount_pct": 0.09,
+      "prev_nav": 19.45,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00980T": {
+      "sym": "00980T",
+      "nav": 11.07,
+      "close": 11.04,
+      "premium_discount_pct": -0.27,
+      "prev_nav": 11.13,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009810": {
+      "sym": "009810",
+      "nav": 19.97,
+      "close": 19.82,
+      "premium_discount_pct": -0.75,
+      "prev_nav": 19.95,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009811": {
+      "sym": "009811",
+      "nav": 12.65,
+      "close": 12.59,
+      "premium_discount_pct": -0.47,
+      "prev_nav": 12.73,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009812": {
+      "sym": "009812",
+      "nav": 12.46,
+      "close": 12.49,
+      "premium_discount_pct": 0.24,
+      "prev_nav": 12.29,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009813": {
+      "sym": "009813",
+      "nav": 10.78,
+      "close": 10.77,
+      "premium_discount_pct": -0.08,
+      "prev_nav": 10.84,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009814": {
+      "sym": "009814",
+      "nav": 11.06,
+      "close": 11.01,
+      "premium_discount_pct": -0.45,
+      "prev_nav": 11.03,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009815": {
+      "sym": "009815",
+      "nav": 10.8,
+      "close": 10.65,
+      "premium_discount_pct": -1.39,
+      "prev_nav": 10.79,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009816": {
+      "sym": "009816",
+      "nav": 13.19,
+      "close": 13.2,
+      "premium_discount_pct": 0.08,
+      "prev_nav": 13.16,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009817": {
+      "sym": "009817",
+      "nav": 8.57,
+      "close": 8.57,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 8.49,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009818": {
+      "sym": "009818",
+      "nav": 18.67,
+      "close": 18.32,
+      "premium_discount_pct": -1.87,
+      "prev_nav": 18.67,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009819": {
+      "sym": "009819",
+      "nav": 9.64,
+      "close": 9.49,
+      "premium_discount_pct": -1.56,
+      "prev_nav": 9.65,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00981A": {
+      "sym": "00981A",
+      "nav": 20.88,
+      "close": 20.75,
+      "premium_discount_pct": -0.62,
+      "prev_nav": 21.21,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00981B": {
+      "sym": "00981B",
+      "nav": 8.908,
+      "close": 8.9,
+      "premium_discount_pct": -0.09,
+      "prev_nav": 8.97,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00981D": {
+      "sym": "00981D",
+      "nav": 10.0342,
+      "close": 10.05,
+      "premium_discount_pct": 0.16,
+      "prev_nav": 10.0519,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00981T": {
+      "sym": "00981T",
+      "nav": 11.01,
+      "close": 11.02,
+      "premium_discount_pct": 0.09,
+      "prev_nav": 10.99,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009820": {
+      "sym": "009820",
+      "nav": 9.48,
+      "close": 9.44,
+      "premium_discount_pct": -0.42,
+      "prev_nav": 9.57,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009821": {
+      "sym": "009821",
+      "nav": 10.75,
+      "close": 10.68,
+      "premium_discount_pct": -0.65,
+      "prev_nav": 10.75,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009822": {
+      "sym": "009822",
+      "nav": 7.91,
+      "close": 7.85,
+      "premium_discount_pct": -0.76,
+      "prev_nav": 7.91,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009823": {
+      "sym": "009823",
+      "nav": 10.12,
+      "close": 10.12,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 10.17,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009824": {
+      "sym": "009824",
+      "nav": 9.24,
+      "close": 9.2,
+      "premium_discount_pct": -0.43,
+      "prev_nav": 9.35,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009825": {
+      "sym": "009825",
+      "nav": 8.96,
+      "close": 8.81,
+      "premium_discount_pct": -1.67,
+      "prev_nav": 9.0,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009826": {
+      "sym": "009826",
+      "nav": 9.63,
+      "close": 9.64,
+      "premium_discount_pct": 0.07,
+      "prev_nav": 9.65,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009827": {
+      "sym": "009827",
+      "nav": 9.46,
+      "close": 9.28,
+      "premium_discount_pct": -1.9,
+      "prev_nav": 9.45,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009828": {
+      "sym": "009828",
+      "nav": 6.52,
+      "close": 6.51,
+      "premium_discount_pct": -0.15,
+      "prev_nav": 6.66,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009829": {
+      "sym": "009829",
+      "nav": 8.23,
+      "close": 8.24,
+      "premium_discount_pct": 0.12,
+      "prev_nav": 8.22,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00982A": {
+      "sym": "00982A",
+      "nav": 15.89,
+      "close": 15.84,
+      "premium_discount_pct": -0.31,
+      "prev_nav": 16.04,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00982B": {
+      "sym": "00982B",
+      "nav": 9.57,
+      "close": 9.4,
+      "premium_discount_pct": -1.79,
+      "prev_nav": 9.57,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00982D": {
+      "sym": "00982D",
+      "nav": 9.5669,
+      "close": 9.57,
+      "premium_discount_pct": 0.03,
+      "prev_nav": 9.5625,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00982T": {
+      "sym": "00982T",
+      "nav": 12.7156,
+      "close": 12.68,
+      "premium_discount_pct": -0.28,
+      "prev_nav": null,
+      "record_date": "2026-12-17",
+      "source": "MONEYDJ"
+    },
+    "009830": {
+      "sym": "009830",
+      "nav": 9.45,
+      "close": 9.41,
+      "premium_discount_pct": -0.42,
+      "prev_nav": 9.45,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009831": {
+      "sym": "009831",
+      "nav": 8.88,
+      "close": 8.76,
+      "premium_discount_pct": -1.35,
+      "prev_nav": 8.88,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009832": {
+      "sym": "009832",
+      "nav": 9.36,
+      "close": 9.27,
+      "premium_discount_pct": -0.96,
+      "prev_nav": 9.36,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009833": {
+      "sym": "009833",
+      "nav": 10.28,
+      "close": 10.25,
+      "premium_discount_pct": -0.29,
+      "prev_nav": 10.28,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009834": {
+      "sym": "009834",
+      "nav": 14.64,
+      "close": 14.72,
+      "premium_discount_pct": 0.55,
+      "prev_nav": 14.87,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "009835": {
+      "sym": "009835",
+      "nav": 14.79,
+      "close": 14.74,
+      "premium_discount_pct": -0.36,
+      "prev_nav": 14.68,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00983A": {
+      "sym": "00983A",
+      "nav": 11.49,
+      "close": 11.37,
+      "premium_discount_pct": -1.04,
+      "prev_nav": 11.49,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00983B": {
+      "sym": "00983B",
+      "nav": 15.47,
+      "close": 15.5,
+      "premium_discount_pct": 0.19,
+      "prev_nav": 15.45,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00983D": {
+      "sym": "00983D",
+      "nav": 9.8519,
+      "close": 9.86,
+      "premium_discount_pct": 0.08,
+      "prev_nav": 9.8432,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00984A": {
+      "sym": "00984A",
+      "nav": 11.79,
+      "close": 11.79,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 11.91,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00984B": {
+      "sym": "00984B",
+      "nav": 15.93,
+      "close": 15.94,
+      "premium_discount_pct": 0.03,
+      "prev_nav": 15.92,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00984D": {
+      "sym": "00984D",
+      "nav": 9.5458,
+      "close": 9.57,
+      "premium_discount_pct": 0.25,
+      "prev_nav": 9.5443,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00985A": {
+      "sym": "00985A",
+      "nav": 17.03,
+      "close": 17.05,
+      "premium_discount_pct": 0.12,
+      "prev_nav": 17.19,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00985B": {
+      "sym": "00985B",
+      "nav": 10.3749,
+      "close": 10.4,
+      "premium_discount_pct": 0.24,
+      "prev_nav": 10.3892,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00985D": {
+      "sym": "00985D",
+      "nav": 9.91,
+      "close": 9.93,
+      "premium_discount_pct": 0.15,
+      "prev_nav": 9.9,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00986A": {
+      "sym": "00986A",
+      "nav": 12.95,
+      "close": 12.88,
+      "premium_discount_pct": -0.51,
+      "prev_nav": 13.05,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00986D": {
+      "sym": "00986D",
+      "nav": 14.23,
+      "close": 14.22,
+      "premium_discount_pct": -0.07,
+      "prev_nav": 14.23,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00987A": {
+      "sym": "00987A",
+      "nav": 11.37,
+      "close": 11.34,
+      "premium_discount_pct": -0.26,
+      "prev_nav": 11.63,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00987B": {
+      "sym": "00987B",
+      "nav": 15.43,
+      "close": 15.46,
+      "premium_discount_pct": 0.19,
+      "prev_nav": 15.37,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00987D": {
+      "sym": "00987D",
+      "nav": 9.96,
+      "close": 9.95,
+      "premium_discount_pct": -0.1,
+      "prev_nav": 9.95,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00988A": {
+      "sym": "00988A",
+      "nav": 13.11,
+      "close": 12.97,
+      "premium_discount_pct": -1.07,
+      "prev_nav": 13.18,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00988B": {
+      "sym": "00988B",
+      "nav": 18.61,
+      "close": 18.66,
+      "premium_discount_pct": 0.27,
+      "prev_nav": 18.63,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00989A": {
+      "sym": "00989A",
+      "nav": 15.7,
+      "close": 15.69,
+      "premium_discount_pct": -0.04,
+      "prev_nav": 15.84,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00989B": {
+      "sym": "00989B",
+      "nav": 9.82,
+      "close": 9.82,
+      "premium_discount_pct": 0.03,
+      "prev_nav": 9.81,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00990A": {
+      "sym": "00990A",
+      "nav": 13.07,
+      "close": 12.94,
+      "premium_discount_pct": -0.99,
+      "prev_nav": 13.11,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00990B": {
+      "sym": "00990B",
+      "nav": 9.8447,
+      "close": 9.88,
+      "premium_discount_pct": 0.36,
+      "prev_nav": 9.8599,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00991A": {
+      "sym": "00991A",
+      "nav": 11.65,
+      "close": 11.63,
+      "premium_discount_pct": -0.17,
+      "prev_nav": 11.94,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00991B": {
+      "sym": "00991B",
+      "nav": 15.12,
+      "close": 15.12,
+      "premium_discount_pct": 0.02,
+      "prev_nav": 15.09,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00992A": {
+      "sym": "00992A",
+      "nav": 12.1,
+      "close": 12.08,
+      "premium_discount_pct": -0.17,
+      "prev_nav": 12.3,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00992B": {
+      "sym": "00992B",
+      "nav": 9.87,
+      "close": 9.87,
+      "premium_discount_pct": -0.05,
+      "prev_nav": 9.87,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00993A": {
+      "sym": "00993A",
+      "nav": 9.18,
+      "close": 9.19,
+      "premium_discount_pct": 0.11,
+      "prev_nav": 9.38,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00993B": {
+      "sym": "00993B",
+      "nav": 9.91,
+      "close": 9.87,
+      "premium_discount_pct": -0.36,
+      "prev_nav": 9.87,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00994A": {
+      "sym": "00994A",
+      "nav": 11.76,
+      "close": 11.73,
+      "premium_discount_pct": -0.26,
+      "prev_nav": 11.9,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00995A": {
+      "sym": "00995A",
+      "nav": 11.88,
+      "close": 11.87,
+      "premium_discount_pct": -0.08,
+      "prev_nav": 12.09,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00996A": {
+      "sym": "00996A",
+      "nav": 9.12,
+      "close": 9.13,
+      "premium_discount_pct": 0.11,
+      "prev_nav": null,
+      "record_date": "2026-12-18",
+      "source": "MONEYDJ"
+    },
+    "00997A": {
+      "sym": "00997A",
+      "nav": 9.29,
+      "close": 9.17,
+      "premium_discount_pct": -1.29,
+      "prev_nav": 9.41,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00998A": {
+      "sym": "00998A",
+      "nav": 14.97,
+      "close": 14.9,
+      "premium_discount_pct": -0.47,
+      "prev_nav": 14.88,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    },
+    "00999A": {
+      "sym": "00999A",
+      "nav": 8.16,
+      "close": 8.16,
+      "premium_discount_pct": 0.0,
+      "prev_nav": 8.25,
+      "record_date": "2026-12-18",
+      "source": "TWSE_MIS"
+    }
+  }
+}
