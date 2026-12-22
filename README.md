@@ -54,7 +54,7 @@
 | 21:00 | 每日 | 補跑過期或失敗的項目 |
 | 23:00 | 週一至週五 | 最後一次補跑 |
 
-投信 ETF 持股每半個月更新一次，官方財報每月更新一次。GitHub 排程不保證準時，可能延遲數小時；班次逾時 20 分鐘且資料過期時，watchdog 執行時會啟動一次補跑。需要立即更新時，可在 Actions 頁面手動執行 `daily-update`。
+投信 ETF 持股每半個月更新一次，官方財報每月更新一次。GitHub 排程不保證準時，可能延遲數小時；需要立即更新時，可在 Actions 頁面手動執行 `daily-update`。
 
 ## 檔案結構
 
@@ -108,7 +108,7 @@ mklab-stock/
     ├── daily-update.yml            # 每日資料更新
     ├── qa-gate.yml                 # 品質檢查與測試
     ├── github-pages.yml            # 建置與部署網站
-    ├── watchdog.yml                # 檢查排程是否漏跑，逾時時啟動補跑
+    ├── watchdog.yml                # 檢查排程是否漏跑
     ├── telegram-notify.yml、telegram-test.yml   # 通知
     └── lkg-promote.yml、backfill-futures-etf.yml   # 手動維護工具
 ```

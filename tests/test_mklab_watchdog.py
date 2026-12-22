@@ -2214,60 +2214,6 @@ class RuntimePathsTests(unittest.TestCase):
         self.assertEqual(p["repo_slug"], "owner/flagrepo")
 
 
-class CatchUpDispatchTests(unittest.TestCase):
-    """排程延遲時由 watchdog 啟動補跑：每班次最多一次、盤中不啟動、資料已更新不啟動。"""
-
-    def decide(self, when, runs=(), due=("tw-stock-daily",)):
-        now = dt.datetime.fromisoformat(when + "+08:00")
-        return g.catch_up_decision(now, list(runs), lambda task: task in due)[0]
-
-    @staticmethod
-    def run_at(when, title="daily-update", status="completed"):
-        utc = dt.datetime.fromisoformat(when + "+08:00").astimezone(dt.timezone.utc)
-        return {"createdAt": utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": status, "displayTitle": title}
-
-    def test_dispatches_when_evening_shift_is_overdue(self):
-        # 實例：12/21（一）17:30 班延到隔日 03:16 才建立，watchdog 於 21:23 就已執行。
-        self.assertTrue(self.decide("2026-12-21T21:23"))
-
-    def test_skips_when_data_is_current_or_run_active(self):
-        self.assertFalse(self.decide("2026-12-21T21:23", due=()))
-        self.assertFalse(self.decide("2026-12-21T21:23", [self.run_at("2026-12-21T21:20", status="queued")]))
-
-    def test_dispatches_once_per_shift(self):
-        done = self.run_at("2026-12-21T18:05", g.CATCH_UP_TITLE)
-        self.assertFalse(self.decide("2026-12-21T20:50", [done]))
-        self.assertTrue(self.decide("2026-12-21T21:23", [done]))
-        # 其他手動 Run 可能只更新單一市場，不算補跑過
-        self.assertTrue(self.decide("2026-12-21T18:30", [self.run_at("2026-12-21T18:05")]))
-
-    def test_never_dispatches_during_tw_session(self):
-        for when in ("2026-12-21T09:00", "2026-12-22T14:59"):
-            self.assertFalse(self.decide(when), when)
-        self.assertTrue(self.decide("2026-12-20T10:00"))  # 週日非盤中
-
-    def test_grace_and_weekend_shift(self):
-        at = lambda s: g.latest_due_shift(dt.datetime.fromisoformat(s + "+08:00")).strftime("%m-%d %H:%M")
-        self.assertEqual(at("2026-12-22T17:49"), "12-22 06:30")
-        self.assertEqual(at("2026-12-22T17:50"), "12-22 17:30")
-        self.assertEqual(at("2026-12-21T05:00"), "12-20 21:00")
-        self.assertTrue(self.decide("2026-12-19T19:00", due=("tw-stock-roe",)))
-        self.assertFalse(self.decide("2026-12-20T00:30", due=("tw-stock-roe",)))  # 跨日後不重跑
-
-    def test_failed_query_does_not_dispatch(self):
-        with mock.patch.object(g.subprocess, "run", return_value=mock.Mock(returncode=1, stderr="x")) as run, \
-                mock.patch("builtins.print"):
-            self.assertEqual(g.run_catch_up(), 2)
-        self.assertEqual(run.call_count, 1)
-
-    def test_workflow_contract(self):
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        read = lambda n: open(os.path.join(root, ".github", "workflows", n), encoding="utf-8").read()
-        self.assertIn(f"'{g.CATCH_UP_TITLE}'", read("daily-update.yml"))
-        self.assertIn("options: [manual, watchdog]", read("daily-update.yml"))
-        self.assertEqual(read("watchdog.yml").count("      actions: write"), 1)  # 只有 catch-up job
-
-
 class WatchdogWorkflowTests(unittest.TestCase):
     """PR2：排程 workflow 契約（台北 18:30 工作日、check 唯讀、異常才通知）。"""
 

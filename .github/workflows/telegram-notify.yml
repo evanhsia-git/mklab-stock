@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      WF_RUN_NAME: ${{ github.event_name == 'schedule' && 'health-check' || github.event.workflow.name }}  # 用 workflow 名稱：daily-update 的 run-name 會隨觸發來源改變
+      WF_RUN_NAME: ${{ github.event_name == 'schedule' && 'health-check' || github.event.workflow_run.name }}
       WF_RUN_EVENT: ${{ github.event.workflow_run.event || '' }}
       WF_RUN_ID: ${{ github.event.workflow_run.id || github.run_id }}
       WF_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }}

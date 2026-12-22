@@ -162,6 +162,25 @@ class ValidateSnapshotRules(unittest.TestCase):
         st = {"stocks": [{"sym": "2330", "security_type": "stock", "capital_stock": 0, "price": 1}]}
         self.assertIn("CAPITAL_ZERO", self._codes(dr.validate_snapshot(st)))
 
+    def test_new_listing_without_capital_is_warning_until_grace_ends(self):
+        # 實例：7874 於 2026-12-22 掛牌，官方公司基本資料當日尚未收錄，整班台股更新被擋下。
+        def codes(as_of, n=1, since="2026-12-22"):
+            rows = [{"sym": f"78{i:02d}", "security_type": "stock", "capital_stock": None,
+                     "capital_pending_since": since} for i in range(n)]
+            return self._codes(dr.validate_snapshot({"meta": {"as_of": as_of}, "stocks": rows}))
+        self.assertEqual(codes("2026-12-22") & {"CAPITAL_ZERO", "CAPITAL_PENDING"}, {"CAPITAL_PENDING"})
+        self.assertIn("CAPITAL_ZERO", codes("2026-12-25"))          # 滿 3 天仍缺
+        self.assertIn("CAPITAL_ZERO", codes("2026-12-22", n=11))    # 大量缺漏＝來源異常
+        self.assertIn("CAPITAL_ZERO", codes("2026-12-22", since=None))
+
+    def test_capital_pending_only_for_symbols_absent_from_previous_snapshot(self):
+        f = dr.capital_pending_since
+        self.assertEqual(f(None, {}, True, "2026-12-22"), "2026-12-22")
+        self.assertEqual(f(None, {"capital_pending_since": "2026-12-22"}, True, "2026-12-24"), "2026-12-22")
+        self.assertIsNone(f(None, {"sym": "2330"}, True, "2026-12-22"))  # 既有個股遺失股本仍擋下
+        self.assertIsNone(f(None, {}, False, "2026-12-22"))              # 沒有前次快照無從判斷
+        self.assertIsNone(f(1e9, {}, True, "2026-12-22"))
+
     def test_neg_eps_with_pe_is_error(self):
         st = {"stocks": [{"sym": "1225", "security_type": "stock", "eps": -1.3, "pe": 120.48,
                           "capital_stock": 1, "price": 25}]}
