@@ -9,7 +9,7 @@ data/us-etf/us-etf-market-YYYY-MM.json。
 設計原則：
 - 僅使用 v2_2_shared_writer，不新增第二套寫入框架。
 - 單一檔案失敗不阻斷整體（partial 語義）。
-- 重複執行冪等（先刪除既有月份檔，重新寫入完整資料）。
+- 重複執行冪等（交由 Shared Writer 以 symbol + date upsert，不先刪除既有月份檔）。
 - 失敗時不覆蓋最後有效資料（atomic write）。
 - 不動 US Stock 或 TW ETF 資料。
 """
@@ -108,12 +108,6 @@ def main():
 
     market_data = _convert_to_market_data(etfs, as_of, stamp)
     print(f"🔄 轉換完成：{len(market_data)} 筆 market_data 記錄")
-
-    # 刪除既有月份檔，確保冪等（同一 symbol 僅保留最新日期）
-    target_path = os.path.join(US_ETF_DIR, f"us-etf-market-{month}.json")
-    if os.path.exists(target_path):
-        os.remove(target_path)
-        print(f"🗑️ 已移除既有月份檔：{target_path}")
 
     result = write_month_file(
         domain="us-etf",
