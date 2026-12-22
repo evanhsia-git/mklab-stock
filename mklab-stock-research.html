@@ -71,6 +71,7 @@
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
 <script>
@@ -168,11 +169,7 @@ function selectSym(sym) {
   loadStockKLine(sym, STOCKS[sym] && STOCKS[sym].name);
   const finRow = Object.assign({ sym: sym }, m);
   if (!finTable) {
-    finTable = MKLAB.DataTable('finTable', {
-      cols: ['sym', 'name', 'price', 'chg', 'pe', 'pb', 'roe', 'roa', 'eps'],
-      rows: [finRow],
-      pageSize: 0,
-    });
+    finTable = MKLAB.DataTable('finTable', { rows: [finRow] });
   } else {
     finTable.setRows([finRow]);
   }

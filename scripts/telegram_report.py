@@ -375,7 +375,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         "assets/css/mklab-theme.css", "assets/css/layout.css",
         "assets/css/component.css", "assets/css/mobile.css",
         "assets/js/page-shell.js", "assets/js/data-client.js", "assets/js/mklab-core.js",
-        "vendor/echarts.min.js", "assets/js/mklab-chart.js",
+        "assets/js/table-views.js", "vendor/echarts.min.js", "assets/js/mklab-chart.js",
     )
     asset_failures, asset_unknown = [], []
     if site_state == "UP":

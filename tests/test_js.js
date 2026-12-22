@@ -179,13 +179,14 @@ const core = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'mklab-c
 const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const s = html.indexOf('// ===== 顯示欄位勾選器 ====='), e = html.indexOf('  let resTable=null;');
 assert(s > 0 && e > s, '找不到欄位勾選器區塊');
+const { PERIOD_COLS, TABLE_VIEWS } = require('./_js').loadScript('assets/js/table-views.js').exports;
 const results = [];
 const t = (n, f) => { try { f(); results.push(['PASS', n]); } catch (x) { results.push(['FAIL', n + '：' + x.message]); } };
 function load(stored) {
   const store = stored ? { 'mklab.screener.cols.v2': JSON.stringify(stored) } : {};
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } };
-  const api = new Function('localStorage', 'document', html.slice(s, e) +
-    '\nreturn {visibleCols, colPickPreset: (k)=>{colSel = k===\'all\'?COL_ALL.slice():k===\'none\'?[]:COL_DEFAULT.slice();saveColSel();}, COL_ALL, COL_DEFAULT, setSel:(v)=>{colSel=v;saveColSel();}};')(localStorage, {});
+  const api = new Function('localStorage', 'document', 'MKLAB', html.slice(s, e) +
+    '\nreturn {visibleCols, colPickPreset: (k)=>{colSel = k===\'all\'?COL_ALL.slice():k===\'none\'?[]:COL_DEFAULT.slice();saveColSel();}, COL_ALL, COL_DEFAULT, setSel:(v)=>{colSel=v;saveColSel();}};')(localStorage, {}, { TABLE_VIEWS });
   return { api, store };
 }
 t('預設：代號、名稱固定在前，且含 5D/20D/60D/120D/180D/YTD/1Y 新規範', () => {
@@ -227,11 +228,12 @@ t('所有可選欄位都在 COLUMNS 登錄（否則 DataTable 會拋錯）', () 
 // ── Phase 4（Ivan）：前端欄位切換一致性（industry 交易日欄／美股 YTD／compare.html w1 保護）──
 const industry = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-industry.html'), 'utf8');
 const screener = html;
+const views = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'table-views.js'), 'utf8');
 const us = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-us.html'), 'utf8');
 const compare = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-compare.html'), 'utf8');
 
 // PR-14：直接讀取 COLUMNS 登錄表（取代正規表示式比對原始碼）
-const { COLUMNS, PERIOD_COLS } = require('./_js').loadScript('assets/js/mklab-core.js').exports;
+const { COLUMNS } = require('./_js').loadScript('assets/js/mklab-core.js').exports;
 
 t('COLUMNS 登錄 chg_120d（120D 交易日欄，label 一致）', () => {
   assert(COLUMNS.chg_120d, 'COLUMNS 缺 chg_120d');
@@ -243,17 +245,14 @@ t('COLUMNS 登錄 chg_ytd（美股 YTD，label 與全站統一）', () => {
   assert.strictEqual(COLUMNS.chg_ytd.label, 'YTD', 'chg_ytd label 必須為 YTD');
 });
 t('industry 成分股表含 chg_120d（5D/20D/60D/120D/180D 完整交易日家族）', () => {
-  const m = industry.match(/cols:\s*\['sym',\s*'name',[^\]]*\]/);
-  assert(m, '找不到成分股表 cols');
-  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d'].forEach(c => assert(m[0].includes("'" + c + "'"), c));
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d'].forEach(c => assert(TABLE_VIEWS.indDetailTable.cols.includes(c), c));
 });
 
 t('industry 產業主表與熱力圖切換交易日欄位（不再顯示 w1/m1/m3/m6/y1 舊欄）', () => {
-  const perf = industry.match(/perfTable = MKLAB\.DataTable\('indPerfTable',\s*\{[^}]*cols:\s*\[[^\]]*\]/);
-  assert(perf, '找不到 perfTable');
-  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d'].forEach(c => assert(perf[0].includes("'" + c + "'"), c));
-  assert(perf[0].includes("'chg1y'"), 'chg1y（顯示 1Y，key 映射 chg_1y）');
-  ['w1', 'm1', 'm3', 'm6', 'y1'].forEach(c => assert(!perf[0].includes("'" + c + "'"), '舊欄 ' + c + ' 仍在 perfTable'));
+  const perf = TABLE_VIEWS.indPerfTable.cols;
+  ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d'].forEach(c => assert(perf.includes(c), c));
+  assert(perf.includes('chg1y'), 'chg1y（顯示 1Y，key 映射 chg_1y）');
+  ['w1', 'm1', 'm3', 'm6', 'y1'].forEach(c => assert(!perf.includes(c), '舊欄 ' + c + ' 仍在 perfTable'));
   const heat = industry.match(/const HEAT_COLS\s*=\s*\[[^\]]*\]/);
   assert(heat, '找不到 HEAT_COLS');
   assert(heat[0].includes("chg_120d") && heat[0].includes("chg_180d"), 'HEAT_COLS 未含交易日欄');
@@ -270,7 +269,7 @@ t('industry 資料映射帶交易日欄位（data map 來源為 industry.json �
 t('US 頁股票與 ETF 表：YTD、52 週位階由共用列轉換補上', () => {
   assert(us.includes('ytd: r.chg_ytd ?? null'), 'YTD 映射缺 chg_ytd');
   assert.strictEqual((us.match(/\.map\(toRow\)/g) || []).length, 2, '股票與 ETF 應共用 toRow');
-  assert.strictEqual((us.match(/pos52: 'pos52w_level'/g) || []).length, 2, '52 週位階需對應資料欄才能排序');
+  assert.strictEqual(COLUMNS.pos52.key, 'pos52w_level', '52 週位階需對應資料欄才能排序');
 });
 
 t('compare.html 的 w1（ETF 持股變動欄）完全未受影響', () => {
@@ -283,12 +282,12 @@ t('compare.html 的 w1（ETF 持股變動欄）完全未受影響', () => {
 
 t('漲跌家族口徑註解無「日曆天」過時說明殘留（1Y/3Y=250/750 交易日）', () => {
   // Phase 2 起 1Y/3Y 已切交易日口徑——頁面/COLUMNS 註解不得再寫「1Y/3Y 為日曆天」
-  for (const [name, src] of [['industry.html', industry], ['mklab-core.js', core]]) {
+  for (const [name, src] of [['industry.html', industry], ['mklab-core.js', core], ['table-views.js', views]]) {
     assert(!/1Y\/3Y[^\n]*日曆天/.test(src), name + ' 殘留「1Y/3Y 為日曆天」過時註解');
     assert(!/1Y\s*=\s*365/.test(src), name + ' 殘留「1Y=365」過時說明');
   }
   assert(/1Y=250、3Y=750/.test(core), 'COLUMNS 註解應含「1Y=250、3Y=750」交易日說明');
-  assert(/1Y=250、3Y=750 筆有效收盤/.test(industry), 'industry 註解應含「1Y=250、3Y=750 筆有效收盤」');
+  assert(/1Y=250、3Y=750 筆有效收盤/.test(views), 'table-views 註解應含「1Y=250、3Y=750 筆有效收盤」');
 });
 
 t('Screener rows map all seven unified periods from stocks.json', () => {
@@ -299,9 +298,27 @@ t('Screener rows map all seven unified periods from stocks.json', () => {
 t('首頁三張表與 US 頁兩張表共用同一組期間欄位', () => {
   assert.strictEqual(PERIOD_COLS.join(), 'chg,chg_5d,chg_20d,chg_60d,chg_120d,chg_180d,ytd,chg1y,pos52');
   PERIOD_COLS.forEach(c => assert(COLUMNS[c], c + ' 未登錄'));
-  [[index, ['dailyPicks', 'cap10', 'etf10']], [us, ['usStockTable', 'usEtfTable']]].forEach(([src, ids]) => ids.forEach(id =>
-    assert(new RegExp("DataTable\\('" + id + "',\\s*\\{\\s*cols: \\['sym', 'name', 'price', \\.\\.\\.MKLAB\\.PERIOD_COLS,").test(src), id + ' 未使用共用期間欄位')));
+  ['dailyPicks', 'cap10', 'etf10', 'usStockTable', 'usEtfTable'].forEach(id =>
+    assert.strictEqual(TABLE_VIEWS[id].cols.slice(3, 3 + PERIOD_COLS.length).join(), PERIOD_COLS.join(), id + ' 未使用共用期間欄位'));
   assert(index.includes('ytd: live.ytd') && index.includes('chg_180d: live.chg_180d'), '首頁 ETF live row map 缺少期間欄位');
+});
+
+t('每張表格的顯示設定都有效：欄位已登錄且不重複、預設排序欄在表內可排序', () => {
+  Object.entries(TABLE_VIEWS).forEach(([id, v]) => {
+    v.cols.forEach(c => assert(COLUMNS[c], id + ' 使用未登錄欄位 ' + c));
+    assert.strictEqual(new Set(v.cols).size, v.cols.length, id + ' 欄位重複');
+    if (v.defaultSort) assert(v.cols.includes(v.defaultSort) && COLUMNS[v.defaultSort].sortable, id + ' 預設排序欄無效');
+  });
+});
+
+t('頁面上每張 DataTable 都登錄在 table-views.js，且頁面不自行寫死欄位', () => {
+  const root = path.join(__dirname, '..'), used = new Set();
+  fs.readdirSync(root).filter(f => f.endsWith('.html')).concat('assets/js/screener-dcf.js').forEach(f => {
+    const src = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const m of src.matchAll(/MKLAB\.DataTable\('(\w+)'/g)) used.add(m[1]);
+    assert(!/\bcols\s*:\s*\[/.test(src), f + ' 仍寫死 cols');
+  });
+  assert.deepStrictEqual([...used].sort(), Object.keys(TABLE_VIEWS).sort());
 });
 
 const fail = results.filter(r => r[0] === 'FAIL');
@@ -371,7 +388,8 @@ const tables = {};
 const exportCalls = [], registered = {};
 const MKLAB = {
   data: { json: (name) => Promise.resolve(fixtures[name]) },
-  DataTable(id, opts) { tables[id] = { id, cols: opts.cols, rows: opts.rows, page: 1, render() {}, setRows(r) { this.rows = r; this.page = 1; } }; return tables[id]; },
+  DataTable(id, opts) { tables[id] = { id, cols: opts.cols, rows: opts.rows, page: 1, pageSize: 10, render() {}, setRows(r) { this.rows = r; this.page = 1; } }; return tables[id]; },
+  TABLE_VIEWS: require('./_js').loadScript('assets/js/table-views.js').exports.TABLE_VIEWS,
   exportCSV(rows, cols, opts) { exportCalls.push({ rows, cols, opts }); },
   registerExport(label, fn) { registered[label] = fn; },
 };

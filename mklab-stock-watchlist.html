@@ -61,6 +61,7 @@
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
 <script>
   let priceMap = {};
   let wlTable = null;
@@ -87,9 +88,7 @@
     });
     if (!wlTable) {
       wlTable = MKLAB.DataTable('wlTable', {
-        cols: ['sym', 'name', 'price', 'chg', 'pe', 'pb', 'roe', 'alert', 'notesBadge', 'del'],
         rows: rows,
-        pageSize: 10, pagerId: 'wlPager',
         onDel: function(sym) { MKLAB.Watch.remove(sym); render(); },
         ctx: {},
       });
