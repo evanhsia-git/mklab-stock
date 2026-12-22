@@ -2372,9 +2372,11 @@ class HolidayCalendarTests(unittest.TestCase):
             know = g.holiday_knowledge(2026)
         self.assertIsNotNone(know, "專案交易日曆備援應可用")
         hol, lo, hi = know
-        self.assertEqual(hi, dt.date(2026, 12, 18))
+        with open(os.path.join(repo_root, "data", "reference", "trade-calendar.json"), encoding="utf-8") as f:
+            last = json.load(f)["tw"]["trading_days"][-1]  # 日曆每日自動延伸，不寫死末日
+        self.assertEqual(hi, min(dt.date.fromisoformat(last), dt.date(2026, 12, 31)))
         self.assertIn(dt.date(2026, 2, 16), hol)       # 春節工作日休市有推導出
-        self.assertNotIn(dt.date(2026, 12, 25), hol)   # 區間外（12-25）不宣稱已知
+        self.assertFalse([d for d in hol if d > hi])   # 區間外不宣稱已知
 
     def test_h6_unknown_beyond_known_range(self):
         # 區間跨出已知範圍（12-15 起未知）→ 未知降級，不以未完整扣除假日的工作日判定

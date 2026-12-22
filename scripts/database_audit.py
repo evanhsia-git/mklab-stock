@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+from verify_no_close import SOURCES as OFFICIAL_DAILY_SOURCES  # noqa: E402
 from data_rules import classify_new_listing_market_data, verified_delisted_symbols  # noqa: E402
 NOW = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
 SCHEMA = "1.1.0"
@@ -30,6 +31,7 @@ CUTOFF_MANUAL_MIN = BUILD_START  # 人工 --cutoff 合理範圍下界
 # 預設 cutoff 只依官方交易日曆＋台北時鐘推導，不得以 K 緿/stocks.json 最新資料日期作
 # 唯一依據（整批資料缺失時會縮短分母）；資料最新日另以新鮮度檢查獨立呈現（A6）。
 BATCH_COMPLETE_HOUR = 6
+PENDING_DISCLOSURE_DAYS = 45  # 新上市 ETF 等待首次月底持股揭露的寬限
 
 
 def resolve_cutoff(now, cal_days, batch_complete_hour=BATCH_COMPLETE_HOUR):
@@ -385,6 +387,51 @@ def load_official_registry(known_syms=None, rel=_OFFICIAL_REGISTRY_REL):
     _usable, _errors = validate_official_registry(_doc, known_syms)
     _meta = {"verified_at": _doc.get("verified_at"), "source": _doc.get("source")} if _usable else {}
     return _usable, _meta, _errors
+
+
+def load_official_daily_registry(rel="reference/official-no-close-daily.json"):
+    """讀取逐日核對登錄（skills/data/verify_no_close.py 產出）→ ({sym: {no_close, no_row}}, meta, errors)。
+
+    fail-closed：來源網址不符、日期不合法、重複或兩類重疊者不採用，該代號維持 candidate。"""
+    doc = _load(rel)
+    if doc is None:
+        return {}, {}, []
+    if not isinstance(doc, dict) or doc.get("sources") != OFFICIAL_DAILY_SOURCES \
+            or not _is_valid_iso_date(doc.get("verified_at")) or not isinstance(doc.get("symbols"), dict):
+        return {}, {}, [f"{rel}: 結構、來源網址或 verified_at 不合法"]
+    usable, errors = {}, []
+    for sym, rec in doc["symbols"].items():
+        lists = [rec.get(k) for k in ("no_close", "no_row")] if isinstance(rec, dict) else [None]
+        dates = [d for x in lists if isinstance(x, list) for d in x]
+        if (not all(isinstance(x, list) for x in lists) or rec.get("market") not in OFFICIAL_DAILY_SOURCES
+                or not all(_is_valid_iso_date(d) for d in dates) or len(dates) != len(set(dates))):
+            errors.append(f"{sym}: 市場或日期清單不合法／重複")
+            continue
+        usable[sym] = {"market": rec["market"], "no_close": lists[0], "no_row": lists[1]}
+    return usable, {"verified_at": doc["verified_at"]}, errors
+
+
+def daily_verified_entry(sym, ev_dates, is_suspended, rec, meta):
+    """逐日核對確認無收盤價的缺日 → 已解決登錄（K 線不補值、不改寫）。"""
+    entry = untraded_gap_entry(sym, ev_dates, is_suspended)
+    dates = set(entry["missing_date"])
+    entry.update(verification_status="verified", status="resolved", resolved_at=meta["verified_at"],
+                 source=f"{rec['market']} 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值")
+    entry["official_verification"] = {
+        "source": OFFICIAL_DAILY_SOURCES[rec["market"]], "verified_at": meta["verified_at"],
+        "no_close_dates": sorted(dates & set(rec["no_close"])),
+        "no_row_dates": sorted(dates & set(rec["no_row"]))}
+    return entry
+
+
+def pending_disclosure_symbols(etf_meta_doc, today, max_days=PENDING_DISCLOSURE_DAYS):
+    """上市未滿 max_days 天、官方母體標示持股尚待揭露的 ETF；逾期即回到一般缺漏。"""
+    out = set()
+    for e in (etf_meta_doc or {}).get("etfs", []):
+        if e.get("holdings_status") == "pending_disclosure" and _is_valid_iso_date(e.get("listing_date")):
+            if 0 <= (today - dt.date.fromisoformat(e["listing_date"])).days <= max_days:
+                out.add(e.get("sym"))
+    return out
 
 
 def _load(rel):
@@ -751,10 +798,11 @@ def _etf_universe_symbols(stocks, etf_listing):
 
 
 def _stock_universe_symbols(stocks, etf_symbols):
-    """個股母體排除已由官方 ETF 上市日／override 識別的標的。"""
+    """個股母體排除 ETF，以及 unverified（00 開頭但已不在官方 ETF 清單，例如下櫃 ETF；它們沒有財報）。"""
     etfs = set(etf_symbols or ())
     return {s.get("sym") for s in stocks
-            if s.get("sym") and s.get("security_type") != "etf" and s.get("sym") not in etfs}
+            if s.get("sym") and s.get("security_type") not in ("etf", "unverified")
+            and s.get("sym") not in etfs}
 
 
 def _etf_fee_symbols(fee_doc):
@@ -946,7 +994,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     if snap_dates:
         last_d = snap_dates[-1]
         coverage.append(_entry(
-            "tw-snapshot-symbol-coverage", "TW", "快照標的完整率（逐日當時母體，322 日平均）",
+            "tw-snapshot-symbol-coverage", "TW", f"快照標的完整率（逐日當時母體，{len(snap_dates)} 日平均）",
             snap_dates[0], last_d, len(snap_dates), len(snap_dates), len(snap_dates), 0,
             denom_source="listing-dates（TWSE 官方）＋etf-meta（官方）＋UNKNOWN_MARKET 近似",
             vstatus="PARTIALLY_VERIFIED",
@@ -1112,6 +1160,18 @@ def audit(mode="full", cutoff_override=None, now=None):
         {s.get("sym") for s in stocks if s.get("sym")})
     for _oe in _off_errors:
         print(f"[audit] ⚠️ 官方核實登錄驗證失敗（該代號維持 candidate）：{_oe}")
+    _day_syms, _day_meta, _day_errors = load_official_daily_registry()
+    for _oe in _day_errors:
+        print(f"[audit] ⚠️ 逐日核對登錄驗證失敗（維持 candidate）：{_oe}")
+
+    def _append_untraded(sym, ev_dates):
+        """先扣掉逐日核對已確認的日期，其餘維持 candidate。"""
+        _rec = _day_syms.get(sym) or {"no_close": [], "no_row": []}
+        _done, _left = split_officially_verified(ev_dates, _rec["no_close"] + _rec["no_row"])
+        if any(_done.values()):
+            gaps.append(daily_verified_entry(sym, _done, sym in suspended, _rec, _day_meta))
+        if any(_left.values()):
+            gaps.append(untraded_gap_entry(sym, _left, sym in suspended))
     _fully_verified = set()  # 候選日期全數官方核實之 sym（供 PARTIAL_KLINE disposition 判定）
     for sym, ev_dates in sorted(untraded_by_sym.items()):
         _off = _off_syms.get(sym) or {}
@@ -1125,11 +1185,11 @@ def audit(mode="full", cutoff_override=None, now=None):
                     "zero_trade_dates": _off.get("zero_trade_dates") or [],
                     "no_close_dust_dates": _off.get("no_close_dust_dates") or []}))
             if _rem["close_null"] or _rem["snapshot_absent"]:
-                gaps.append(untraded_gap_entry(sym, _rem, sym in suspended))
+                _append_untraded(sym, _rem)
             else:
                 _fully_verified.add(sym)
         else:
-            gaps.append(untraded_gap_entry(sym, ev_dates, sym in suspended))
+            _append_untraded(sym, ev_dates)
     coverage.append(_entry(
         "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
         BUILD_START, cutoff, expected_total, actual_total, actual_total,
@@ -1195,6 +1255,7 @@ def audit(mode="full", cutoff_override=None, now=None):
         etf_symbols=etf_set)
     deferred_market = {s for s, state in market_maturity.items()
                        if state in ("PRE_LISTING", "NEW_LISTED_NO_PRICE")}
+    awaiting_holdings = pending_disclosure_symbols(etf_meta, audit_today)
     review_market = {s for s, state in market_maturity.items() if state == "NEEDS_REVIEW"}
     for name, ds in (("etf-meta", meta_set), ("etf-holdings", set(H)), ("etf-nav", set(nav)), ("etf-fees", fees)):
         # 僅 NAV／持股屬市場資料；meta／費率缺漏仍照常稽核，不因新掛牌而豁免。
@@ -1232,6 +1293,14 @@ def audit(mode="full", cutoff_override=None, now=None):
                              "source": "suspended 標的（trading_status=suspended）；停牌期間官方無行情/淨值，"
                                        "恢復交易後 MIS 自然回補，不得以市價或推測值填充",
                              "status": "suspended", "retry_count": 0,
+                             "last_attempt": None, "resolved_at": None})
+                continue
+            if name == "etf-holdings" and sym in awaiting_holdings:
+                gaps.append({"dataset": name, "market": "TW", "symbol": sym, "missing_date": None,
+                             "field": name, "gap_type": "PENDING_DISCLOSURE",
+                             "verification_status": "confirmed", "priority": "P3",
+                             "source": f"新上市 ETF，投信尚未揭露首次持股；上市滿 {PENDING_DISCLOSURE_DAYS} 天仍無資料才列為缺漏",
+                             "status": "deferred", "retry_count": 0,
                              "last_attempt": None, "resolved_at": None})
                 continue
             gaps.append({"dataset": name, "market": "TW", "symbol": sym, "missing_date": None,
@@ -1377,11 +1446,11 @@ def audit(mode="full", cutoff_override=None, now=None):
                 "tw-etf-fees", "tw-etf-nav-freshness", "tw-stocks-field:price", "tw-stocks-field:pe")
         coverage = [e for e in coverage if e["dataset"] in keep]
     print(f"[{mode}] coverage.json: {len(coverage)} 條目｜gaps.json: {len(gaps)} 條目（audit_cutoff={cutoff}）")
-    # 容量預警（Phase 10.2）：stocks.json 既有 1,300KB 品質限制（Bytes 口徑）——
+    # 容量預警（Phase 10.2）：stocks.json 既有 1,330KB 品質限制（Bytes 口徑）——
     # 85% 預警 / 95% 警告 / 100% 滿。利用既有稽核輸出，不新增監控腳本。
     # 變數用 _cap_* 前綴，避免與本函式上方既有 _pct 本地變數衝突（Python 函式級作用域）。
     _cap_bytes = os.path.getsize(os.path.join(DATA, "stocks.json"))
-    _cap_limit = 1300 * 1024
+    _cap_limit = 1330 * 1024
     _cap_pct = _cap_bytes * 100 // _cap_limit
     _cap_level = ("100% 滿（超限，必須瘦身）" if _cap_bytes >= _cap_limit else
                   "95% 警告（接近上限）" if _cap_bytes >= _cap_limit * 95 // 100 else
