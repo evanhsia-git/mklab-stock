@@ -902,6 +902,16 @@ async function t(name, fn) {
     assert.strictEqual(now.etfs[0].net_assets, 9);
     assert.strictEqual(now.etfs[1].price, null, '沒有行情的標的不可補假值');
 
+    // 精簡格式：columns 寫一次、每列只放數值；列寬不符時不可猜測，退回舊檔
+    const compact = rows => {
+      const { market_data, meta: m2 } = monthDoc(month, rows);
+      return { meta: { ...m2, market: 'US' }, columns: ['symbol', 'date', 'close', 'prev_close', 'chg_pct', 'finalized'], market_data };
+    };
+    const slim = await load({ 'us-etf-info': info, [`us-etf-market-${month}`]: compact([['VTI', `${month}-01`, 10, null, 1, true], ['VTI', `${month}-02`, 20, 10, 3.17, true]]), 'us/us-etfs': old });
+    assert.deepStrictEqual([slim._source, slim.etfs[0].price, slim.etfs[0].chg, slim.etfs[0].trade_date], ['new-monthly', 20, 3.17, `${month}-02`]);
+    const broken = await load({ 'us-etf-info': info, [`us-etf-market-${month}`]: compact([['VTI', `${month}-01`, 10]]), 'us/us-etfs': old });
+    assert.strictEqual(broken._source, 'fallback');
+
     const rollover = await load({ 'us-etf-info': info, [`us-etf-market-${prev}`]: monthDoc(prev, [row(prev, '02', 30)]), 'us/us-etfs': old });
     assert.strictEqual(rollover.etfs[0].price, 30);
 

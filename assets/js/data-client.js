@@ -137,6 +137,26 @@
   // 首頁總覽（indices()）只呈現這 7 檔美股 ETF；完整清單由 usEtfs() 提供
   const US_ETF_OVERVIEW = new Set(['SPY', 'IVV', 'VOO', 'QQQ', 'TLT', 'GLD', 'EEM']);
 
+  /**
+   * 精簡格式（columns 寫一次、每列只放數值）→ 逐列物件；舊格式原樣回傳，格式損壞回傳 null。
+   * 規則與 skills/data/market_months.py 的 expand_rows() 相同。
+   */
+  function _expandRows(doc) {
+    if (!doc || typeof doc !== 'object' || !('columns' in doc)) return doc;
+    const { columns, ...rest } = doc;
+    const rows = doc.market_data;
+    if (!Array.isArray(columns) || !columns.length || new Set(columns).size !== columns.length || !Array.isArray(rows)) return null;
+    if (!rows.every(r => Array.isArray(r) && r.length === columns.length)) return null;
+    const market = doc.meta && doc.meta.market;
+    return {
+      ...rest,
+      market_data: rows.map(values => {
+        const row = Object.fromEntries(columns.map((c, i) => [c, values[i]]));
+        return { ...(row.symbol ? { yf: row.symbol } : {}), ...(market ? { market } : {}), ...row };
+      }),
+    };
+  }
+
   /** 檢查 TW/US ETF 月份檔：領域、類別、月份、筆數、重複識別碼、市場歸屬 */
   function _validEtfMonthFile(data, expectedDomain, expectedMonth) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
@@ -180,12 +200,12 @@
     const quiet = name => json(name).catch(() => null);
     const month = _currentMonth();
     const [info, current] = await Promise.all([
-      quiet('us-etf/us-etf-info'), quiet(`us-etf/us-etf-market-${month}`),
+      quiet('us-etf/us-etf-info'), quiet(`us-etf/us-etf-market-${month}`).then(_expandRows),
     ]);
     let market = _validEtfMonthFile(current, 'us-etf', month) ? current : null;
     if (!market) {
       const prev = _previousMonth(month);
-      const data = await quiet(`us-etf/us-etf-market-${prev}`);
+      const data = _expandRows(await quiet(`us-etf/us-etf-market-${prev}`));
       if (_validEtfMonthFile(data, 'us-etf', prev)) market = data;
     }
     const infoOk = info && info.meta && info.meta.data_domain === 'us-etf' && Array.isArray(info.items) && info.items.length > 0;
@@ -259,8 +279,8 @@
       .then(([gmDocs, intlIdxDocs, intlEtfDocs]) => {
 
         // 獨立讀取 TW/US ETF 月份檔（失敗不影響核心邏輯）
-        const twEtfPromise = json(twEtfFile).catch(() => null);
-        const usEtfPromise = json(usEtfFile).catch(() => null);
+        const twEtfPromise = json(twEtfFile).then(_expandRows).catch(() => null);
+        const usEtfPromise = json(usEtfFile).then(_expandRows).catch(() => null);
 
         // 三個新月份檔皆可用時，優先使用新資料
         if (gmDocs.length && intlIdxDocs.length && intlEtfDocs.length) {

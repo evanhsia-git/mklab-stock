@@ -21,6 +21,7 @@ import fetch_us_etf_market as market  # noqa: E402
 import qa_gate  # noqa: E402
 import telegram_report  # noqa: E402
 import update_state  # noqa: E402
+import market_months  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
 
 UTC = dt.timezone.utc
@@ -60,7 +61,7 @@ class TempRepo(unittest.TestCase):
 
     def read(self, rel):
         with open(os.path.join(self.data, rel), encoding="utf-8") as f:
-            return json.load(f)
+            return market_months.expand_rows(json.load(f))
 
     def patch(self, target, **attrs):
         for name, value in attrs.items():
@@ -220,6 +221,94 @@ class Readers(TempRepo):
                 self.assertFalse(mod._validate_etf_month_file(month_doc([row("0050.TW")]), "us-etf", "2026-12"))
 
 
+class CompactFormat(TempRepo):
+    REL = "us-stock/us-stock-market-2026-12.json"
+
+    def setUp(self):
+        super().setUp()
+        os.makedirs(os.path.join(self.data, "us-stock"))
+        self.patch(writer, OUT=self.data)
+
+    def write_month(self, rows):
+        return writer.write_month_file("us-stock", "market", rows, source="x", month="2026-12",
+                                       as_of="2026-12-21", extra_meta={"market": "US"})
+
+    def raw(self):
+        with open(os.path.join(self.data, self.REL), encoding="utf-8") as f:
+            return json.load(f)
+
+    def legacy(self, **extra):
+        rows = [{**row("AAPL", d), "market": "US", "name": "Apple", "tracks": "Technology", "since": None,
+                 "as_of": d, "source": "x", "finalized": None, "stale": None, "chg_20d": 1.5, **extra}
+                for d in ("2026-12-17", "2026-12-18")]
+        meta = {"data_domain": "us-stock", "data_category": "market", "month": "2026-12", "record_count": 2,
+                "as_of": "2026-12-18", "published_at": "p", "source": "x", "schema_version": "1.0.0", "market": "US"}
+        self.write(self.REL, {"meta": meta, "market_data": rows})
+
+    def test_verbose_file_is_converted_on_next_write_without_losing_rows(self):
+        self.legacy()
+        self.assertEqual(self.write_month([row("AAPL")])["status"], "complete")
+        self.assertEqual(self.raw()["market_data"], [
+            ["AAPL", "2026-12-17", 101.0, 100.0, 1.0, None, 1.5],
+            ["AAPL", "2026-12-18", 101.0, 100.0, 1.0, None, 1.5],
+            ["AAPL", "2026-12-21", 101.0, 100.0, 1.0, None, None]])
+
+    def test_conversion_refuses_to_drop_unknown_or_conflicting_values(self):
+        for extra in ({"volume": 5}, {"as_of": "2026-12-01"}, {"yf": "MSFT"}, {"market": "TW"}):
+            with self.subTest(extra):
+                self.legacy(**extra)
+                before = self.raw()
+                self.assertEqual(self.write_month([row("AAPL")])["status"], "failed")
+                self.assertEqual(self.raw(), before)
+
+    def test_schema_rejects_bad_columns_width_and_types(self):
+        self.write_month([row("AAPL")])
+        good = self.raw()
+        self.assertEqual(writer._validate_schema("us-stock", "market", good), (True, None))
+        swapped = ["symbol", "date", "prev_close", "close", "chg_pct", "finalized", "chg_20d"]
+        for label, change in {
+            "欄位順序": {"columns": swapped},
+            "列寬": {"market_data": [good["market_data"][0][:-1]]},
+            "型別": {"market_data": [["AAPL", "2026-12-21", "101", 100.0, 1.0, None, None]]},
+            "日期": {"market_data": [["AAPL", "12/21", 101.0, 100.0, 1.0, None, None]]},
+            "缺收盤": {"market_data": [["AAPL", "2026-12-21", None, 100.0, 1.0, None, None]]},
+        }.items():
+            with self.subTest(label):
+                self.assertFalse(writer._validate_schema("us-stock", "market", {**good, **change})[0])
+        verbose = {k: v for k, v in good.items() if k != "columns"}
+        self.assertFalse(writer._validate_schema("us-stock", "market", verbose)[0])
+
+    def test_file_written_before_a_column_was_appended_stays_valid(self):
+        self.write_month([row("AAPL")])
+        old = self.raw()
+        old["columns"].pop()
+        old["market_data"][0].pop()
+        self.write(self.REL, old)
+        self.assertTrue(writer._validate_schema("us-stock", "market", old)[0])
+        self.assertEqual(self.write_month([row("MSFT")])["status"], "complete")
+        self.assertEqual([len(r) for r in self.raw()["market_data"]], [7, 7])
+
+    def test_readers_expand_compact_and_reject_corrupt_files(self):
+        self.write_month([row("AAPL")])
+        doc = self.raw()
+        self.assertEqual(market_months.expand_rows(doc)["market_data"][0]["yf"], "AAPL")
+        self.assertIsNone(market_months.try_expand_rows({**doc, "market_data": [["AAPL"]]}))
+        self.assertIsNone(market_months.try_expand_rows(None))
+
+    def test_json_schema_document_matches_writer(self):
+        with open(os.path.join(ROOT, "data", "schema", "v2.2-domain-separation.schema.json"), encoding="utf-8") as f:
+            domains = json.load(f)["domains"]
+        for domain in ("us-etf", "us-stock", "tw-stock"):
+            spec = domains[domain]["files"][f"{domain}-market-YYYY-MM.json"]
+            registry = writer.SCHEMA_REGISTRY[(domain, "market")]
+            with self.subTest(domain):
+                self.assertEqual(registry["columns"][:6], writer.MARKET_COLUMNS)
+                for ours, theirs in (("columns", "columns"), ("key_fields", "key_fields"), ("data_key", "data_key"),
+                                     ("required_fields", "data_required_fields"),
+                                     ("optional_fields", "data_optional_fields"), ("field_types", "field_types")):
+                    self.assertEqual(registry[ours], spec[theirs], ours)
+
+
 class QaGate(unittest.TestCase):
     def test_structure_errors(self):
         good = month_doc([row(), row(date="2026-12-18")])
@@ -262,9 +351,6 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import fetch_us_stock_market as market_stock  # noqa: E402
 
-ROW_FIELDS = {"market", "name", "yf", "tracks", "since", "close", "prev_close", "chg_pct", "chg_20d",
-              "as_of", "symbol", "date", "source", "finalized", "stale"}
-
 
 def stock(sym="AAPL", price=328.73, chg=0.66, prev=326.57, date="2026-12-17", **extra):
     return {"sym": sym, "name": sym, "sector": "Technology", "chg_1m": -7.43,
@@ -301,7 +387,7 @@ class MarketWriter_stock(unittest.TestCase):
 
     def month(self, month="2026-12"):
         with open(os.path.join(self.out, f"us-stock-market-{month}.json"), encoding="utf-8") as f:
-            return json.load(f)
+            return market_months.expand_rows(json.load(f))
 
     def test_chg_is_percent_and_prev_close_comes_from_source(self):
         self.assertEqual(self.run_writer([stock()]), 0)
@@ -312,11 +398,15 @@ class MarketWriter_stock(unittest.TestCase):
         self.run_writer([stock()])
         doc = self.month()
         r = doc["market_data"][0]
-        self.assertEqual({r["date"], r["as_of"], doc["meta"]["as_of"], doc["meta"]["source_date"]}, {"2026-12-17"})
+        self.assertEqual({r["date"], doc["meta"]["as_of"], doc["meta"]["source_date"]}, {"2026-12-17"})
 
-    def test_row_format_is_unchanged(self):
-        self.run_writer([stock()])
-        self.assertEqual(set(self.month()["market_data"][0]), ROW_FIELDS)
+    def test_file_is_compact_with_one_line_per_row(self):
+        self.run_writer([stock(), stock("MSFT")])
+        with open(os.path.join(self.out, "us-stock-market-2026-12.json"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual(json.loads(text)["columns"],
+                         ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d"])
+        self.assertIn('\n["AAPL","2026-12-17",328.73,326.57,0.66,null,-7.43],\n', text)
 
     def test_days_accumulate_and_rerun_is_idempotent(self):
         self.run_writer([stock()])

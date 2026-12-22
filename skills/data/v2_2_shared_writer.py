@@ -36,6 +36,9 @@ import tempfile
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from market_months import expand_rows  # noqa: E402
+
 TAIPEI_TZ = ZoneInfo("Asia/Taipei")
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
@@ -47,6 +50,39 @@ OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"
 # 使用 type、properties、required 等欄位名稱僅為說明用途，
 # 不宣稱符合正式 JSON Schema Draft-07 規格。
 # ============================================================
+
+# 行情月份檔的共用精簡格式：前六欄各領域相同且順序固定，領域專屬欄位只能往後附加。
+MARKET_COLUMNS = ["symbol", "date", "close", "prev_close", "chg_pct", "finalized"]
+MARKET_FIELD_TYPES = {
+    "symbol": "string",
+    "date": "date",
+    "close": "number",
+    "prev_close": ["number", "null"],
+    "chg_pct": ["number", "null"],
+    "finalized": ["boolean", "null"],
+}
+# 精簡前逐列重複的固定資料：yf 等於 symbol、as_of 等於 date、market 與 source 在 meta，其餘在 *-info.json
+_REDUNDANT_FIELDS = {"yf", "market", "as_of", "source", "name", "tracks", "since", "stale"}
+
+
+def _compact_market_schema(extra_types=None):
+    extra_types = extra_types or {}
+    columns = MARKET_COLUMNS + list(extra_types)
+    return {
+        "type": "object",
+        "required": ["meta", "columns", "market_data"],
+        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
+        "data_type": "list",
+        "data_key": "market_data",
+        "key_fields": ["symbol", "date"],
+        "min_records": 1,
+        "allow_empty": False,
+        "columns": columns,
+        "required_fields": ["symbol", "date", "close"],
+        "optional_fields": [c for c in columns if c not in ("symbol", "date", "close")],
+        "field_types": {"market_data": {**MARKET_FIELD_TYPES, **extra_types}},
+    }
+
 
 SCHEMA_REGISTRY = {
     ("global-market", "indices"): {
@@ -205,16 +241,7 @@ SCHEMA_REGISTRY = {
         "allow_empty": True,
         # 允許 deferred 狀態下的空陣列；完整接入前不得標記為 complete
     },
-    ("us-etf", "market"): {
-        "type": "object",
-        "required": ["meta", "market_data"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "market_data",
-        "key_fields": ["symbol", "date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
+    ("us-etf", "market"): _compact_market_schema(),
     ("us-etf", "holdings"): {
         "type": "object",
         "required": ["meta", "holdings"],
@@ -235,16 +262,7 @@ SCHEMA_REGISTRY = {
         "min_records": 1,
         "allow_empty": False,
     },
-    ("us-stock", "market"): {
-        "type": "object",
-        "required": ["meta", "market_data"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "market_data",
-        "key_fields": ["symbol", "date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
+    ("us-stock", "market"): _compact_market_schema({"chg_20d": ["number", "null"]}),
     ("us-stock", "financial"): {
         "type": "object",
         "required": ["meta", "financials"],
@@ -295,16 +313,7 @@ SCHEMA_REGISTRY = {
         "min_records": 1,
         "allow_empty": False,
     },
-    ("tw-stock", "market"): {
-        "type": "object",
-        "required": ["meta", "market_data"],
-        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
-        "data_type": "list",
-        "data_key": "market_data",
-        "key_fields": ["symbol", "date"],
-        "min_records": 1,
-        "allow_empty": False,
-    },
+    ("tw-stock", "market"): _compact_market_schema(),
     ("tw-stock", "financial"): {
         "type": "object",
         "required": ["meta", "financials"],
@@ -700,11 +709,12 @@ def _taipei_month() -> str:
     return datetime.now(TAIPEI_TZ).strftime("%Y-%m")
 
 
-def _atomic_write_json(path, payload, *, indent=2):
-    """以同目錄唯一暫存檔原子替換 JSON，並拒絕 NaN/Infinity。"""
+def _atomic_write_json(path, payload, *, indent=2, encoded=None):
+    """以同目錄唯一暫存檔原子替換 JSON，並拒絕 NaN/Infinity。encoded 為已排版好的文字。"""
     directory = os.path.dirname(os.path.abspath(path))
     os.makedirs(directory, exist_ok=True)
-    encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=indent)
+    if encoded is None:
+        encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=indent)
     fd, tmp_path = tempfile.mkstemp(
         prefix=f".{os.path.basename(path)}.", suffix=".tmp", dir=directory
     )
@@ -720,6 +730,16 @@ def _atomic_write_json(path, payload, *, indent=2):
         except OSError:
             pass
         raise
+
+
+def _dump_compact(payload, key):
+    """精簡格式的文字：meta 縮排，資料一列一行，git 差異只會出現新增的列。"""
+    def dump(value, **kw):
+        return json.dumps(value, ensure_ascii=False, allow_nan=False, **kw)
+
+    head = dump({k: v for k, v in payload.items() if k not in ("columns", key)}, indent=2)
+    rows = ",\n".join(dump(row, separators=(",", ":")) for row in payload[key])
+    return f'{head[:-2]},\n  "columns": {dump(payload["columns"])},\n  "{key}": [\n{rows}\n  ]\n}}\n'
 
 
 def atomic_write_json(path, payload, *, indent=2):
@@ -964,6 +984,17 @@ def _validate_field_types(data_value, field_types, required_fields, optional_fie
     return True, None
 
 
+def _slim_market_row(row, columns, market):
+    """逐列物件 → 只含 columns 的物件；只丟棄確定重複的欄位，其他未定義欄位一律拒絕。"""
+    unknown = set(row) - set(columns) - _REDUNDANT_FIELDS
+    if unknown:
+        raise ValueError(f"{row.get('symbol')} 包含未定義欄位：{sorted(unknown)}")
+    for field, expected in (("yf", row.get("symbol")), ("as_of", row.get("date")), ("market", market)):
+        if row.get(field) is not None and expected is not None and row[field] != expected:
+            raise ValueError(f"{row.get('symbol')} 的 {field}={row[field]} 與 {expected} 不符")
+    return {c: row.get(c) for c in columns}
+
+
 def _validate_schema(domain, category, data):
     """
     根據 SCHEMA_REGISTRY 驗證資料結構。
@@ -984,6 +1015,20 @@ def _validate_schema(domain, category, data):
     # 檢查頂層類型
     if not isinstance(data, dict):
         return False, "資料必須是 JSON 物件"
+
+    # 精簡格式：欄名與順序必須與 Schema 一致，展開後再沿用下方的逐列驗證。
+    # 欄位只能往後附加，因此附加欄位之前寫入的月份檔（Schema 的前段）仍然有效。
+    if schema.get("columns") and "columns" in data:
+        found = data["columns"]
+        if (not isinstance(found, list) or len(found) < len(MARKET_COLUMNS)
+                or found != schema["columns"][:len(found)]):
+            return False, f"columns 與 Schema 不符：{found}，預期 {schema['columns']}"
+        data_key = schema["data_key"]
+        try:
+            expand_rows(data, data_key)
+        except ValueError as e:
+            return False, str(e)
+        data = {**data, data_key: [dict(zip(found, row)) for row in data[data_key]]}
 
     # 檢查 required 頂層欄位
     for req in schema.get("required", []):
@@ -1303,6 +1348,21 @@ def write_month_file(
             "schema_valid": False,
         }
 
+    columns = schema.get("columns") if schema else None
+    market = (extra_meta or {}).get("market")
+
+    def _failed(message):
+        return {
+            "status": "failed", "domain": domain, "category": category, "month": month, "file": fpath,
+            "record_count": 0, "written": 0, "skipped": 0, "error": message, "schema_valid": False,
+        }
+
+    if columns:
+        try:
+            records = [_slim_market_row(r, columns, market) for r in records]
+        except ValueError as e:
+            return _failed(f"輸入資料不符精簡格式：{e}")
+
     # ---- 步驟 6：讀取既有檔案（若損壞則拒絕覆蓋，回報 failed）----
     existing, read_error = _load_existing_month_file(fpath)
     if read_error is not None:
@@ -1325,6 +1385,13 @@ def write_month_file(
     if existing is not None and isinstance(existing, dict):
         existing_meta = existing.get("meta", {}) if isinstance(existing.get("meta"), dict) else {}
         data_key = _get_records_key(domain, category)
+        # 精簡前寫入的檔案：先換成精簡格式再驗證與合併，下一次寫入即完成轉換
+        if columns and "columns" not in existing and isinstance(existing.get(data_key), list):
+            try:
+                rows = [_slim_market_row(r, columns, market) for r in existing[data_key]]
+            except (ValueError, TypeError, AttributeError) as e:
+                return _failed(f"既有檔案無法轉為精簡格式，拒絕覆蓋：{e}")
+            existing = {**existing, "columns": columns, data_key: [[r[c] for c in columns] for r in rows]}
         existing_records = existing.get(data_key)
 
     # ---- P1-1: 既有資料寫入前 Schema 驗證 ----
@@ -1346,6 +1413,10 @@ def write_month_file(
                 "error": f"既有檔案 Schema 驗證失敗，拒絕 Upsert：{err}",
                 "schema_valid": False,
             }
+
+        if columns:
+            existing_records = [{**dict.fromkeys(columns), **dict(zip(existing["columns"], row))}
+                                for row in existing_records]
 
     # 檢查既有資料是否有重複 key（異常情況）
     if existing_records is not None and key_fields:
@@ -1449,6 +1520,10 @@ def write_month_file(
 
     data_key = _get_records_key(domain, category)
     payload = {"meta": merged_meta, data_key: merged_data}
+    if columns:
+        merged_meta["schema_version"] = "2.0.0"
+        payload = {"meta": merged_meta, "columns": columns,
+                   data_key: [[row[c] for c in columns] for row in merged_data]}
 
     # 加入 sibling_keys（如 indices 檔案需要 etfs: []）
     if schema and schema.get("sibling_keys"):
@@ -1475,7 +1550,8 @@ def write_month_file(
     # ---- 步驟 10：原子性寫入 ----
     try:
         os.makedirs(os.path.join(OUT, domain), exist_ok=True)
-        _atomic_write_json(fpath, payload, indent=2)
+        _atomic_write_json(fpath, payload, indent=2,
+                           encoded=_dump_compact(payload, data_key) if columns else None)
     except OSError as e:
         return {
             "status": "failed",

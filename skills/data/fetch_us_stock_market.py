@@ -97,6 +97,7 @@ def _convert_to_market_data(stocks, trade_dates, month):
     """將 us-stocks.json 轉換為月份檔 market_data；回傳 (records, 未寫入的代號)。
 
     chg 已是漲跌幅（%），直接對應 chg_pct；昨收取來源的 prev_close，不由漲跌幅反推。
+    每列只放逐日變動的欄位；名稱、產業在 us-stock-info.json，來源與市場在 meta。
     沒有有效價格、沒有交易日，或交易日不在本月份檔的個股不寫入，保留既有列。
     """
     market_data, skipped = [], []
@@ -109,21 +110,13 @@ def _convert_to_market_data(stocks, trade_dates, month):
             skipped.append(sym)
             continue
         market_data.append({
-            "market": "US",
-            "name": stk.get("name"),
-            "yf": sym,
-            "tracks": stk.get("sector"),
-            "since": None,
+            "symbol": sym,
+            "date": trade_date,
             "close": stk["price"],
             "prev_close": stk.get("prev_close"),
             "chg_pct": stk.get("chg"),
-            "chg_20d": stk.get("chg_1m"),
-            "as_of": trade_date,
-            "symbol": sym,
-            "date": trade_date,
-            "source": SOURCE,
             "finalized": None,
-            "stale": None,
+            "chg_20d": stk.get("chg_1m"),
         })
     return market_data, skipped
 

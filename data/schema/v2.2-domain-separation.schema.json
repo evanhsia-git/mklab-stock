@@ -213,9 +213,25 @@
         "us-etf-market-YYYY-MM.json": {
           "type": "monthly",
           "description": "美國 ETF 行情月份檔",
-          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "market_data"],
-          "key_fields": ["market_data[].symbol", "market_data[].date"],
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "columns", "market_data"],
+          "row_format": "compact",
+          "data_type": "list",
+          "data_key": "market_data",
+          "columns": ["symbol", "date", "close", "prev_close", "chg_pct", "finalized"],
+          "key_fields": ["symbol", "date"],
           "upsert_key": ["symbol", "date"],
+          "data_required_fields": ["symbol", "date", "close"],
+          "data_optional_fields": ["prev_close", "chg_pct", "finalized"],
+          "field_types": {
+            "market_data": {
+              "symbol": "string",
+              "date": "date",
+              "close": "number",
+              "prev_close": ["number", "null"],
+              "chg_pct": ["number", "null"],
+              "finalized": ["boolean", "null"]
+            }
+          },
           "status": "active",
           "note": "已接入 yfinance 資料來源，透過 skills/data/fetch_us_etf_market.py 寫入"
         },
@@ -251,9 +267,26 @@
         "us-stock-market-YYYY-MM.json": {
           "type": "monthly",
           "description": "美國股票行情月份檔",
-          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "market_data"],
-          "key_fields": ["market_data[].symbol", "market_data[].date"],
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "columns", "market_data"],
+          "row_format": "compact",
+          "data_type": "list",
+          "data_key": "market_data",
+          "columns": ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d"],
+          "key_fields": ["symbol", "date"],
           "upsert_key": ["symbol", "date"],
+          "data_required_fields": ["symbol", "date", "close"],
+          "data_optional_fields": ["prev_close", "chg_pct", "finalized", "chg_20d"],
+          "field_types": {
+            "market_data": {
+              "symbol": "string",
+              "date": "date",
+              "close": "number",
+              "prev_close": ["number", "null"],
+              "chg_pct": ["number", "null"],
+              "finalized": ["boolean", "null"],
+              "chg_20d": ["number", "null"]
+            }
+          },
           "status": "active",
           "note": "已接入 yfinance 資料來源，透過 skills/data/fetch_us_stock_market.py 寫入"
         },
@@ -325,9 +358,25 @@
         "tw-stock-market-YYYY-MM.json": {
           "type": "monthly",
           "description": "台灣股票行情月份檔",
-          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "market_data"],
-          "key_fields": ["market_data[].symbol", "market_data[].date"],
+          "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "columns", "market_data"],
+          "row_format": "compact",
+          "data_type": "list",
+          "data_key": "market_data",
+          "columns": ["symbol", "date", "close", "prev_close", "chg_pct", "finalized"],
+          "key_fields": ["symbol", "date"],
           "upsert_key": ["symbol", "date"],
+          "data_required_fields": ["symbol", "date", "close"],
+          "data_optional_fields": ["prev_close", "chg_pct", "finalized"],
+          "field_types": {
+            "market_data": {
+              "symbol": "string",
+              "date": "date",
+              "close": "number",
+              "prev_close": ["number", "null"],
+              "chg_pct": ["number", "null"],
+              "finalized": ["boolean", "null"]
+            }
+          },
           "status": "pending"
         },
         "tw-stock-financial-YYYY-MM.json": {
@@ -350,6 +399,7 @@
     }
   },
   "common_rules": {
+    "compact_row_format": "行情月份檔（row_format=compact）：頂層 columns 只寫一次欄名，market_data 每列為同順序的數值陣列。前六欄固定為 symbol, date, close, prev_close, chg_pct, finalized；領域專屬欄位只能往後附加，不得插入、改名或改變順序。名稱、產業等固定資料放 *-info.json，市場與來源放 meta。寫入與 QA 皆由 skills/data/v2_2_shared_writer.py 驗證。",
     "meta_fields": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
     "upsert_rule": "相同日期及代碼不得重複；不同日期資料不得被覆蓋；跨月建立新月份檔案",
     "timezone": "Asia/Taipei",
