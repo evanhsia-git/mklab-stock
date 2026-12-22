@@ -14,6 +14,9 @@
 
 用法：
   python skills/data/backfill_history.py --date 2026-11-20 [--dry-run] [--limit N] [--sleep 1.2]
+  python skills/data/backfill_history.py --date 2026-11-20 --bulk [--dry-run]
+      整日快照缺失時使用：TWSE MI_INDEX＋TPEx dailyQuotes 指定日全市場行情，各一次請求；
+      只寫 data/history/，K 線、指標與年度檔由每日流程（build_kline 等）自快照重建。
 """
 import argparse
 import datetime as dt
@@ -94,6 +97,59 @@ def fetch_month(sym, ym):
     return out, None
 
 
+TPEX_QUOTES_URL = "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date={d}&response=json"
+BULK_MIN_ROWS = {"TWSE": 1000, "TPEX": 80}  # 收錄範圍內的筆數下限；低於此視為來源不完整
+
+
+def _bulk_record(target, source, o, h, l, c, vol):
+    untraded = o is None or c is None
+    return {"date": target, "open": o, "high": h, "low": l, "close": c,
+            "volume": 0.0 if untraded else (vol or 0.0),
+            "trading_status": "untraded" if untraded else "active", "source": source}
+
+
+def parse_tpex_quotes(raw, target):
+    """TPEx 指定日行情 → {代號: record}；回傳日期不符或缺欄位一律中止，不得錯置日期。"""
+    import fetch_data
+    if str(raw.get("date") or "") != target.replace("-", ""):
+        raise RuntimeError(f"TPEx 回傳日期不符：預期 {target}，實際 {raw.get('date')!r}")
+    out = {}
+    for table in raw.get("tables") or []:
+        fields = [re.sub(r"<[^>]*>|\s", "", str(f)) for f in table.get("fields") or []]
+        if "代號" not in fields:
+            continue
+        ix = {k: next(i for i, f in enumerate(fields) if f.startswith(k))
+              for k in ("代號", "開盤", "最高", "最低", "收盤", "成交股數")}
+        for row in table.get("data") or []:
+            num = {k: fetch_data._mi_num(str(row[i]).strip("- ") or None) for k, i in ix.items() if k != "代號"}
+            out[str(row[ix["代號"]]).strip()] = _bulk_record(
+                target, "TPEX_DAILY_QUOTES", num["開盤"], num["最高"], num["最低"], num["收盤"], num["成交股數"])
+    return out
+
+
+def fetch_bulk(target, symbols_meta):
+    """單日全市場官方行情 → {代號: record}；任一市場缺資料即中止，不寫半套快照。"""
+    import fetch_data
+    records = {}
+    for row in fetch_data._mi_index_rows(target) or []:
+        records[row["Code"]] = _bulk_record(
+            target, "TWSE_MI_INDEX", row["OpeningPrice"], row["HighestPrice"], row["LowestPrice"],
+            row["ClosingPrice"], row["TradeVolume"])
+    tpex = parse_tpex_quotes(
+        fetch_data.fetch_json(TPEX_QUOTES_URL.format(d=target.replace("-", "/"))), target)
+    for sym, rec in tpex.items():
+        if (symbols_meta.get(sym) or {}).get("source") == "TPEX":  # 上櫃只收站內既有 ETF
+            records.setdefault(sym, rec)
+    records = {sym: rec for sym, rec in records.items() if sym in symbols_meta}
+    counts = {"TWSE": 0, "TPEX": 0}
+    for rec in records.values():
+        counts[rec["source"].split("_")[0]] += 1
+    for market, minimum in BULK_MIN_ROWS.items():
+        if counts[market] < minimum:
+            raise RuntimeError(f"{market} {target} 僅 {counts[market]} 檔（下限 {minimum}），拒絕寫入")
+    return records
+
+
 def load_json(path, default):
     try:
         return json.load(open(path, encoding="utf-8"))
@@ -132,7 +188,7 @@ def atomic_write(path, doc):
     os.replace(tmp, path)
 
 
-def merge_snapshot(target_date, records, symbols_meta):
+def merge_snapshot(target_date, records, symbols_meta, source="TWSE_STOCK_DAY"):
     """合併指定日期快照：保留既有有效紀錄、只新增缺失；PE/PB/殖利率/產業=null（歷史不可得）。"""
     path = os.path.join(DATA, "history", f"{target_date.replace('-', '')}.json")
     doc = load_json(path, None)
@@ -160,7 +216,7 @@ def merge_snapshot(target_date, records, symbols_meta):
     out = {"trade_date": target_date, "schema_version": "1.0.0",
            "count": len(existing), "stocks": [existing[k] for k in sorted(existing)],
            "backfill": {"performed_at": dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds"),
-                        "source": "TWSE_STOCK_DAY", "added": added, "kept_existing": kept}}
+                        "source": source, "added": added, "kept_existing": kept}}
     return path, out, added, kept, skipped_suspended
 
 
@@ -220,13 +276,27 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0, help="只回補前 N 檔（小批量測試用）")
     ap.add_argument("--sleep", type=float, default=1.2, help="循序請求間隔秒數（預設 1.2，約 29 分/1450 檔）")
     ap.add_argument("--symbols", default="", help="僅回補指定代號（逗號分隔，小批量用）")
+    ap.add_argument("--bulk", action="store_true",
+                    help="整日快照缺失時：以單日全市場官方行情補快照（只寫 data/history/）")
     args = ap.parse_args(argv)
+    if args.bulk and (args.limit or args.symbols):
+        ap.error("--bulk 為整日回補，不可搭配 --limit／--symbols")
 
     target = args.date
     ym = target.replace("-", "")[:6]
     stocks_doc = load_json(os.path.join(DATA, "stocks.json"), {}) or {}
     symbols_meta = build_symbol_universe(stocks_doc)
     universe = sorted(symbols_meta.keys())
+    if args.bulk:
+        records = fetch_bulk(target, symbols_meta)
+        path, doc, added, kept, untraded = merge_snapshot(
+            target, records, symbols_meta, source="TWSE_MI_INDEX+TPEX_DAILY_QUOTES")
+        absent = sorted(set(symbols_meta) - {r["stock_id"] for r in doc["stocks"]})
+        if not args.dry_run:
+            atomic_write(path, doc)
+        print(f"[backfill] {target} 快照：新增 {added}／保留既有 {kept}／其中無成交 {untraded}"
+              f"／官方當日無列 {len(absent)} 檔 {absent}｜dry-run={args.dry_run}")
+        return 0
     if args.symbols:
         want = {x.strip() for x in args.symbols.split(",") if x.strip()}
         universe = [s for s in universe if s in want]

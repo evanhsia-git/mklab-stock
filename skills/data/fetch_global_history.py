@@ -7,7 +7,9 @@
 資料日期以美東最近有效交易日為準，避免台北日期跨日造成美股日期錯位。
 月份檔由 v2.2 Shared Writer 的原子寫入介面保存；保留既有 JSON 格式。
 來源：yfinance（非官方備援）。缺值保留 missing，不填假值；全數失敗不覆蓋舊資料。
-用法：python3 skills/data/fetch_global_history.py [YYYY-MM-DD]（省略則自動判斷美東最近有效交易日）
+用法：
+  python3 skills/data/fetch_global_history.py [YYYY-MM-DD]（省略則自動判斷美東最近有效交易日）
+  python3 skills/data/fetch_global_history.py --backfill START END（回補區間：只填缺值，不覆蓋既有有效值）
 """
 import datetime as dt
 import json
@@ -155,6 +157,84 @@ def run(date=None, fetch=fetch_closes, session_resolver=latest_valid_trading_dat
     return date_str
 
 
+def fetch_range(symbols, start, end):
+    """一次取得區間日線：{代號: {date: 收盤}}；下載失敗的代號直接中止，不得當成缺值。"""
+    import yfinance as yf
+    out = {}
+    for sym in symbols:
+        history = yf.Ticker(sym).history(start=start.isoformat(), end=(end + dt.timedelta(days=1)).isoformat())
+        if history is None or history.empty:
+            raise RuntimeError(f"{sym}: {start}～{end} 查無任何行情，中止回補")
+        out[sym] = {
+            stamp.date(): float(value)
+            for stamp, value in history["Close"].items()
+            if value is not None and math.isfinite(float(value))
+        }
+    return out
+
+
+def _is_valid(value):
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def backfill(start, end, fetch=fetch_range, last_session=None):
+    """回補 [start, end] 月檔：只填缺值，既有有效值一律保留。
+
+    交易日以 ^GSPC 實際有行情的日期為準；填補後仍整列無值的列（舊邏輯以台北日期寫入的
+    週末／美股休市日）移除。回傳 {prefix: {"filled": [...], "removed": [...], "missing": {...}}}。
+    """
+    end = min(end, last_session or latest_valid_trading_date())
+    if start > end:
+        raise ValueError(f"回補區間無效：{start}～{end}")
+    prices = {prefix: fetch(list(table), start, end) for prefix, table in (("us", US), ("global", GLOBAL))}
+    sessions = {day for day in prices["us"]["^GSPC"] if start <= day <= end}
+    if not sessions:
+        raise RuntimeError(f"^GSPC 於 {start}～{end} 沒有交易日，拒絕回補")
+    source = "yfinance（非官方備援）"
+    docs, report = [], {}
+    for prefix, table in (("us", US), ("global", GLOBAL)):
+        result = report[prefix] = {"filled": [], "removed": [], "missing": {}}
+        for year, month in sorted({(day.year, day.month) for day in sessions}):
+            path = month_path(None, prefix, dt.date(year, month, 1))
+            rows = {}
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as handle:
+                    rows = {row["date"]: row for row in json.load(handle)["rows"]}
+            targets = {day.isoformat() for day in sessions if (day.year, day.month) == (year, month)}
+            targets |= {day for day in rows if start.isoformat() <= day <= end.isoformat()}
+            for day in sorted(targets):
+                old = (rows.get(day) or {}).get("close") or {}
+                close, filled = {}, False
+                for sym, name in table.items():
+                    value = (old.get(sym) or {}).get("close")
+                    if not _is_valid(value):
+                        value = prices[prefix][sym].get(dt.date.fromisoformat(day))
+                        filled = filled or value is not None
+                    close[sym] = {"name": name, "close": value}
+                missing = [sym for sym in table if close[sym]["close"] is None]
+                if len(missing) == len(table):
+                    if rows.pop(day, None) is not None:
+                        result["removed"].append(day)
+                    continue
+                rows[day] = {"date": day, "close": close, "missing": missing}
+                if filled:
+                    result["filled"].append(day)
+                if missing:
+                    result["missing"][day] = missing
+            docs.append((path, {
+                "month": f"{year}-{month:02d}",
+                "source": source,
+                "updated_at": dt.datetime.now(TZ).isoformat(),
+                "rows": [rows[day] for day in sorted(rows)],
+            }))
+    for path, doc in docs:
+        atomic_write_json(path, doc, indent=2)
+    return report
+
+
 if __name__ == "__main__":
-    requested = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else None
-    print("寫入", run(requested))
+    if sys.argv[1:2] == ["--backfill"]:
+        print(json.dumps(backfill(*map(dt.date.fromisoformat, sys.argv[2:4])), ensure_ascii=False, indent=1))
+    else:
+        requested = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else None
+        print("寫入", run(requested))
