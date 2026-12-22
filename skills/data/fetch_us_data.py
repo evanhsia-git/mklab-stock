@@ -24,7 +24,7 @@ mklab-stock 美股資料抓取腳本（Build-Time, 雲端免 key，僅用 yfinan
   python3 skills/data/fetch_us_data.py stocks   # 美股市值前 600 大個股（2026-11-25 擴充）
   python3 skills/data/fetch_us_data.py etfs     # 美股 ETF 規模前 120 大（2026-11-25 擴充）
   python3 skills/data/fetch_us_data.py all      # 兩者都跑
-  python3 skills/data/fetch_us_data.py returns [--dry-run]  # 月／年初至今／年漲跌（接在 stocks、etfs 之後）
+  python3 skills/data/fetch_us_data.py returns [stocks|etfs] [--dry-run]  # 各期間漲跌（接在 stocks、etfs 之後）
 """
 import json
 import os
@@ -34,6 +34,7 @@ import datetime as dt
 from collections import Counter
 from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import compute_periods as cp  # 全站漲跌期間定義（單一來源）
 import data_rules  # 2026-11-13 共用資料品質規則
 
 OUT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "us"))
@@ -356,7 +357,10 @@ def _previous_etf_count(path):
         return 0
 
 
-RETURN_FIELDS = ("chg_1m", "chg_ytd", "chg_1y")
+# 與台股（首頁）同名、同定義的交易日期間；筆數由 compute_periods 提供，不在此另訂
+PERIOD_FIELDS = {"chg_5d": "5D", "chg_20d": "20D", "chg_60d": "60D",
+                 "chg_120d": "120D", "chg_180d": "180D", "chg_1y": "1Y"}
+RETURN_FIELDS = ("chg_1m", "chg_ytd", *PERIOD_FIELDS)
 
 
 def carry_return_fields(out_path, rows):
@@ -377,16 +381,16 @@ def carry_return_fields(out_path, rows):
 
 
 # ======================================================================
-# 月／年漲跌（returns 子指令）
+# 各期間漲跌（returns 子指令）
 # ======================================================================
-# fetch_us_data.py returns — 美股個股／ETF 的月漲跌（chg_1m）、年初至今（chg_ytd）、年漲跌（chg_1y）
+# fetch_us_data.py returns — 美股個股／ETF 的 5D/20D/60D/120D/180D/1Y、月漲跌（chg_1m）、年初至今（chg_ytd）
 #
 # 資料來源：yfinance Ticker.history（auto_adjust=True，已含除權息調整，ETF 與高配息股報酬才正確）。
 # 輸出：直接更新 data/us/us-stocks.json 與 data/us/us-etfs.json 的每一筆，欄位名稱與台股一致。
 #
 # 定義（以交易日計）：
 #   chg_1m  : 最後收盤 ÷ 21 個交易日前收盤 − 1
-#   chg_1y  : 最後收盤 ÷ 252 個交易日前收盤 − 1
+#   chg_5d/20d/60d/120d/180d/1y : 與首頁台股相同，含最新一筆在內的第 N 筆有效收盤為基準（1Y=250 筆）
 #   chg_ytd : 最後收盤 ÷ 上一年度最後一個收盤 − 1（年初至今）
 #
 # 失敗處理（寧缺勿錯）：
@@ -397,7 +401,6 @@ def carry_return_fields(out_path, rows):
 STOCKS_PATH = os.path.join(OUT_DIR, "us-stocks.json")
 ETFS_PATH = os.path.join(OUT_DIR, "us-etfs.json")
 MONTH_SESSIONS = 21
-YEAR_SESSIONS = 252
 MAX_STALE_DAYS = 7
 MAX_ABS_PCT = 1000.0
 FAIL_RATIO_LIMIT = 0.5
@@ -414,9 +417,9 @@ def _return_pct(last, base):
 
 def compute_returns(series, as_of):
     """series: [(date, close)] 任意順序；as_of: date。
-    回傳 {chg_1m, chg_ytd, chg_1y}；資料不足或過舊的欄位為 None。
-    若整體過舊（最後一根距 as_of 超過 MAX_STALE_DAYS），三欄全為 None。"""
-    out = {"chg_1m": None, "chg_ytd": None, "chg_1y": None}
+    回傳 RETURN_FIELDS 各欄；歷史筆數不足的期間為 None，不以較短期間代替。
+    若整體過舊（最後一根距 as_of 超過 MAX_STALE_DAYS），所有欄位皆為 None。"""
+    out = dict.fromkeys(RETURN_FIELDS)
     rows = sorted((d, float(c)) for d, c in series if c is not None and c == c and c > 0 and d <= as_of)
     if not rows:
         return out
@@ -427,8 +430,9 @@ def compute_returns(series, as_of):
     n = len(closes)
     if n > MONTH_SESSIONS:
         out["chg_1m"] = _return_pct(last_c, closes[n - 1 - MONTH_SESSIONS])
-    if n > YEAR_SESSIONS:
-        out["chg_1y"] = _return_pct(last_c, closes[n - 1 - YEAR_SESSIONS])
+    for field, label in PERIOD_FIELDS.items():
+        v = cp.calc_chg_td_closes(closes, cp.TRADING_DAY_PERIODS[label])
+        out[field] = None if v is None or abs(v) > MAX_ABS_PCT else v
     prev_year = [c for d, c in rows if d.year < last_d.year]
     if prev_year:
         out["chg_ytd"] = _return_pct(last_c, prev_year[-1])
@@ -481,10 +485,13 @@ def update_returns_file(path, key, fetch, as_of, sleep_sec, failed, stats):
 
 
 def run_returns(stocks_path=STOCKS_PATH, etfs_path=ETFS_PATH, fetch=fetch_closes_yf,
-                as_of=None, sleep_sec=1.2, dry_run=False):
+                as_of=None, sleep_sec=1.2, dry_run=False, only=None):
+    """only="stocks"／"etfs" 時只更新該檔；None 為兩者都更新。"""
     as_of = as_of or dt.date.today()
     total = fail = 0
     for path, key in ((stocks_path, "stocks"), (etfs_path, "etfs")):
+        if only and key != only:
+            continue
         failed = []
         stats = {"total": 0, "fail": 0}
         doc, raw = update_returns_file(path, key, fetch, as_of, sleep_sec, failed, stats)
@@ -507,7 +514,10 @@ def run_returns(stocks_path=STOCKS_PATH, etfs_path=ETFS_PATH, fetch=fetch_closes
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
     if mode == "returns":
-        sys.exit(run_returns(dry_run="--dry-run" in sys.argv))
+        targets = [a for a in sys.argv[2:] if a != "--dry-run"]
+        if targets not in ([], ["stocks"], ["etfs"]):
+            sys.exit(f"returns 只接受 stocks 或 etfs：{targets}")
+        sys.exit(run_returns(dry_run="--dry-run" in sys.argv, only=targets[0] if targets else None))
     ok = True
     if mode in ("stocks", "all"):
         ok = run_stocks() and ok

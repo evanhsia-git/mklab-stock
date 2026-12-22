@@ -231,7 +231,7 @@ const us = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-us.html'), 'u
 const compare = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-compare.html'), 'utf8');
 
 // PR-14：直接讀取 COLUMNS 登錄表（取代正規表示式比對原始碼）
-const { COLUMNS } = require('./_js').loadScript('assets/js/mklab-core.js').exports;
+const { COLUMNS, PERIOD_COLS } = require('./_js').loadScript('assets/js/mklab-core.js').exports;
 
 t('COLUMNS 登錄 chg_120d（120D 交易日欄，label 一致）', () => {
   assert(COLUMNS.chg_120d, 'COLUMNS 缺 chg_120d');
@@ -267,17 +267,10 @@ t('industry 資料映射帶交易日欄位（data map 來源為 industry.json �
   assert(!/\bw1: x\.w1\b/.test(map[0]), 'map 仍取 w1（應已切換）');
 });
 
-t('美股股票表含 YTD（chg_ytd）——顯示名與全站統一', () => {
-  const m = us.match(/usStockTable',\s*\{[^}]*cols:\s*\[[^\]]*\]/);
-  assert(m, '找不到 usStockTable');
-  assert(m[0].includes("'chg_ytd'"), '美股表缺 chg_ytd');
-  assert(us.includes('chg_ytd: r.chg_ytd ?? null'), 'row 映射缺 chg_ytd');
-});
-
-t('美股 ETF 表不加 chg_ytd（us-etfs.json 無此欄，顯示全空無意義）', () => {
-  const m = us.match(/usEtfTable',\s*\{[^}]*cols:\s*\[[^\]]*\]/);
-  assert(m, '找不到 usEtfTable');
-  assert(!m[0].includes("'chg_ytd'"), 'ETF 表不應有 chg_ytd');
+t('US 頁股票與 ETF 表：YTD、52 週位階由共用列轉換補上', () => {
+  assert(us.includes('ytd: r.chg_ytd ?? null'), 'YTD 映射缺 chg_ytd');
+  assert.strictEqual((us.match(/\.map\(toRow\)/g) || []).length, 2, '股票與 ETF 應共用 toRow');
+  assert.strictEqual((us.match(/pos52: 'pos52w_level'/g) || []).length, 2, '52 週位階需對應資料欄才能排序');
 });
 
 t('compare.html 的 w1（ETF 持股變動欄）完全未受影響', () => {
@@ -303,17 +296,11 @@ t('Screener rows map all seven unified periods from stocks.json', () => {
   assert(screener.includes("const COL_KEY = 'mklab.screener.cols.v2';"), 'Screener 欄位偏好版本需升級，讓舊使用者套用新預設');
 });
 
-t('首頁個股、ETF 三張表統一使用七個期間欄位', () => {
-  const expected = ['chg_5d','chg_20d','chg_60d','chg_120d','chg_180d','ytd','chg1y'];
-  const tables = ['dailyPicks','cap10','etf10'].map(id => {
-    const start = index.indexOf("MKLAB.DataTable('" + id + "'");
-    assert(start >= 0, '找不到首頁表格 ' + id);
-    const colsStart = index.indexOf('cols: [', start);
-    const colsEnd = index.indexOf(']', colsStart);
-    assert(colsStart > start && colsEnd > colsStart, '找不到首頁表格欄位 ' + id);
-    return index.slice(colsStart, colsEnd + 1);
-  });
-  tables.forEach((cols, i) => expected.forEach(c => assert(cols.includes("'" + c + "'"), '首頁表格 ' + i + ' 缺 ' + c)));
+t('首頁三張表與 US 頁兩張表共用同一組期間欄位', () => {
+  assert.strictEqual(PERIOD_COLS.join(), 'chg,chg_5d,chg_20d,chg_60d,chg_120d,chg_180d,ytd,chg1y,pos52');
+  PERIOD_COLS.forEach(c => assert(COLUMNS[c], c + ' 未登錄'));
+  [[index, ['dailyPicks', 'cap10', 'etf10']], [us, ['usStockTable', 'usEtfTable']]].forEach(([src, ids]) => ids.forEach(id =>
+    assert(new RegExp("DataTable\\('" + id + "',\\s*\\{\\s*cols: \\['sym', 'name', 'price', \\.\\.\\.MKLAB\\.PERIOD_COLS,").test(src), id + ' 未使用共用期間欄位')));
   assert(index.includes('ytd: live.ytd') && index.includes('chg_180d: live.chg_180d'), '首頁 ETF live row map 缺少期間欄位');
 });
 

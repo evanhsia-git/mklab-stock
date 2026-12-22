@@ -358,7 +358,7 @@ import fetch_us_stock_market as market_stock  # noqa: E402
 
 
 def stock(sym="AAPL", price=328.73, chg=0.66, prev=326.57, date="2026-12-17", **extra):
-    return {"sym": sym, "name": sym, "sector": "Technology", "chg_1m": -7.43,
+    return {"sym": sym, "name": sym, "sector": "Technology", "chg_20d": -7.43,
             "price": price, "chg": chg, "prev_close": prev, "trade_date": date, **extra}
 
 

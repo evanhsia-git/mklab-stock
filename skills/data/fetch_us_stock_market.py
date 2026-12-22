@@ -116,7 +116,7 @@ def _convert_to_market_data(stocks, trade_dates, month):
             "prev_close": stk.get("prev_close"),
             "chg_pct": stk.get("chg"),
             "finalized": None,
-            "chg_20d": stk.get("chg_1m"),
+            "chg_20d": stk.get("chg_20d"),
         })
     return market_data, skipped
 
