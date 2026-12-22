@@ -2512,32 +2512,21 @@ class ScheduleAuditTests(unittest.TestCase):
 
     def test_monthly_p3_audit_occurs_only_on_month_start_and_accepts_next_day_delay(self):
         tz = ZoneInfo("Asia/Taipei")
-        runs = []
-        start = dt.datetime(2026, 12, 1, 0, 0, tzinfo=tz)
-        # Include two dates and a run delayed to the following day.
-        for offset in range(3):
-            day = start.date() + dt.timedelta(days=offset)
-            run = {
-                "databaseId": str(offset + 1),
-                "createdAt": dt.datetime.combine(day, dt.time(9, 5), tzinfo=tz).isoformat(),
-                "status": "COMPLETED",
-                "conclusion": "success",
-            }
-            runs.append(run)
-        occurrences = g.expected_schedule_occurrences(
+        delayed = g.audit_schedule_run(
+            {"databaseId": "monthly-delay", "createdAt": "2026-12-02T09:05:00+08:00",
+             "status": "completed", "conclusion": "success"},
+            "SCHEDULE: 0 1 1 * *\\n[schedule-guard] allowed=true")
+        self.assertEqual(delayed["classification"], "IN_WINDOW")
+        occurrences = g.evaluate_expected_schedules(
             now=dt.datetime(2026, 12, 4, 12, 0, tzinfo=tz),
-            lookback_days=4,
+            audited_runs=[delayed],
             incomplete_runs=[],
+            lookback_days=4,
             audit_start_at=dt.datetime(2026, 1, 1, tzinfo=tz),
         )
         monthly = [item for item in occurrences if item.get("schedule") == "0 1 1 * *"]
-        self.assertEqual([item["expected_at"] for item in monthly],
-                         ["2026-12-01T00:00:00+08:00"])
-        delayed = g.audit_schedule_run(
-            {"databaseId": "monthly-delay", "createdAt": "2026-12-02T09:05:00+08:00",
-             "status": "COMPLETED", "conclusion": "success"},
-            "SCHEDULE: 0 1 1 * *\\n[schedule-guard] allowed=true\\n")
-        self.assertEqual(delayed["classification"], "IN_WINDOW")
+        self.assertEqual(len(monthly), 1)
+        self.assertEqual(monthly[0]["classification"], "DELAYED")
 
     def test_blocked_schedule_guard_fails_workflow_instead_of_green_skipped_run(self):
         workflow_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
