@@ -4,7 +4,7 @@
 整合來源（行為逐項保留，判斷不刪減不放寬）：
   - scripts/mklab_staleness_watch.sh（curl→HTTP 檢查→Exit 契約）→ fetch_online_snapshot()
   - scripts/mklab_staleness_check.py（v3 七大不變量）→ analyse() 原樣移植
-  - scripts/quality_sentinel.py（P0 workday_gap／P1 selfheal／P2 health_summary）→ 原樣移植（原檔已移除）
+  - scripts/quality_sentinel.py（P0 workday_gap／P1 selfheal／P2 health_summary）→ 原樣移植
 
 新增保護（核准書 C 節）：
   - Git Guard：staged/unstaged/untracked=0、HEAD==origin/main、branch==main
@@ -51,7 +51,7 @@ from data_rules import (NEW_LISTED_GRACE_DAYS, NEW_LISTED_WINDOW_DAYS,
                           classify_new_listing_market_data)  # noqa: E402
 
 # ── 常數（兩套門檻並存＋環境）──
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 本檔所在的儲存庫
+REPO = "/root/mklab-stock"
 REPO_SLUG = "evanhsia-git/mklab-stock"  # GitHub owner/repo 預設值（gh api 用；旗標/環境變數可覆寫，見 resolve_runtime_paths）
 # PR #165（35929bd）首次將 schedule-guard 納入 daily-update；用 Git ancestry 區分歷史 Run。
 SCHEDULE_GUARD_INTRODUCED_SHA = "35929bd08e943013a4802045fdbac396859bded9"
@@ -73,14 +73,14 @@ SELFHEAL_ENABLED = False               # 預設停用（本階段）；啟用需
 CLI_ALLOW_SELFHEAL = "--allow-selfheal"  # 人工授權旗標（預設關閉，僅手動帶入）
 VERIFY_WAIT_MAX_S = 600                # 修復驗證等待上限（10 分）
 VERIFY_POLL_INTERVAL_S = 60
-VENV_PY = sys.executable
-PY = VENV_PY  # 管線/QA 沿用目前的直譯器
+VENV_PY = "/root/venvs/quant/bin/python3"
+PY = VENV_PY if os.path.exists(VENV_PY) else sys.executable  # 管線/QA 固定直譯器（修哨兵 #4 地雷）
 
 
 def resolve_runtime_paths(cli_repo=None, cli_venv_py=None, cli_slug=None):
     """路徑參數化解析：命令列旗標 > 環境變數（MKLAB_REPO/MKLAB_VENV_PY/MKLAB_REPO_SLUG）> 預設常數。
 
-    純函式（不改全域），供 main() 套用與單元測試；預設為本檔所在儲存庫與目前直譯器，
+    純函式（不改全域），供 main() 套用與單元測試；預設值維持本機 VPS 佈局，
     Actions/他機以旗標或環境變數覆寫，不需改碼（fork 友善）。
     """
     return {
@@ -1527,7 +1527,7 @@ def main():
     ap.add_argument("--schedule-audit-limit", type=int, default=30, help="schedule-audit 最多檢查最近 N 筆 Run（1-100）")
     ap.add_argument("--allow-selfheal", action="store_true",
                     help="明確人工授權自癒（預設關閉；Cron/排程不得使用）")
-    ap.add_argument("--repo", help="repo 工作目錄（優先於 MKLAB_REPO 環境變數與預設的本檔所在儲存庫）")
+    ap.add_argument("--repo", help="repo 工作目錄（優先於 MKLAB_REPO 環境變數與預設 /root/mklab-stock）")
     ap.add_argument("--venv-py", help="管線/QA 直譯器路徑（優先於 MKLAB_VENV_PY 環境變數與預設值）")
     ap.add_argument("--repo-slug", help="GitHub owner/repo（優先於 MKLAB_REPO_SLUG 環境變數與預設值）")
     args = ap.parse_args()
