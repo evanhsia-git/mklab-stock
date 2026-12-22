@@ -532,7 +532,8 @@ class 每日系統健康檢查(unittest.TestCase):
             "data/fetch-log.json": {"details": {}, "written": 2, "error": None},
         }
 
-    def _report(self, asset_probe=None, documents=None, qa="success", pages=None, now=None):
+    def _report(self, asset_probe=None, documents=None, qa="success", pages=None, now=None,
+                calendar="known"):
         docs = documents or self._documents()
 
         def fetch(path, token=None):
@@ -550,7 +551,15 @@ class 每日系統健康檢查(unittest.TestCase):
                 return pages if pages is not None else {"status": "built", "commit": "abcdef123456"}
             return {}
 
+        def holidays(year):
+            if calendar is None:
+                return None
+            closed = {tr.dt.date(2027, 1, 1)} | {tr.dt.date(2027, 2, d) for d in range(2, 11)}
+            return ({d for d in closed if d.year == year},
+                    tr.dt.date(year, 1, 1), tr.dt.date(year, 12, 31))
+
         with mock.patch.object(tr, "_fetch_json_or_none", side_effect=fetch), \
+             mock.patch.object(tr, "_tw_holiday_knowledge", side_effect=holidays), \
              mock.patch.object(tr, "_head_site", side_effect=probe), \
              mock.patch.object(tr, "_get", side_effect=api), \
              mock.patch.object(tr.urllib.request, "urlopen", side_effect=OSError("offline")):
@@ -569,6 +578,41 @@ class 每日系統健康檢查(unittest.TestCase):
         msg = self._report(now=now)
         self.assertIn("台股行情新鮮度：FRESH（2026-12-04", msg)
         self.assertIn("狀態：HEALTHY", msg)
+
+    def _tw_as_of(self, as_of):
+        docs = self._documents()
+        docs["data/stocks.json"]["meta"]["as_of"] = as_of
+        return docs
+
+    def test_H16_元旦休市不誤報資料過期(self):
+        for day in (1, 2, 3):
+            now = tr.dt.datetime(2027, 1, day, 23, 30, tzinfo=tr.TAIPEI)
+            msg = self._report(documents=self._tw_as_of("2026-12-31"), now=now)
+            self.assertIn("台股行情新鮮度：FRESH（2026-12-31", msg)
+            self.assertIn("狀態：HEALTHY", msg)
+
+    def test_H17_元旦連假後開盤日未更新仍須報STALE(self):
+        now = tr.dt.datetime(2027, 1, 4, 23, 30, tzinfo=tr.TAIPEI)
+        msg = self._report(documents=self._tw_as_of("2026-12-31"), now=now)
+        self.assertIn("STALE（資料 2026-12-31 < 應有收盤日 2027-01-04", msg)
+        self.assertIn("狀態：DEGRADED", msg)
+
+    def test_H18_農曆春節長假以封關日判斷(self):
+        now = tr.dt.datetime(2027, 2, 10, 23, 30, tzinfo=tr.TAIPEI)
+        self.assertIn("FRESH", self._report(documents=self._tw_as_of("2027-02-01"), now=now))
+        self.assertIn("STALE", self._report(documents=self._tw_as_of("2027-01-29"), now=now))
+
+    def test_H19_休市日曆不可用時標UNKNOWN而非誤報過期(self):
+        now = tr.dt.datetime(2027, 1, 1, 23, 30, tzinfo=tr.TAIPEI)
+        msg = self._report(documents=self._tw_as_of("2026-12-31"), now=now, calendar=None)
+        self.assertIn("台股行情新鮮度：UNKNOWN", msg)
+        self.assertIn("狀態：UNKNOWN", msg)
+
+    def test_H20_日曆只涵蓋部分日期時已證實落後仍報STALE(self):
+        now = tr.dt.datetime(2026, 12, 22, 23, 30, tzinfo=tr.TAIPEI)
+        partial = (set(), tr.dt.date(2026, 1, 1), tr.dt.date(2026, 12, 18))
+        with mock.patch.object(tr, "_tw_holiday_knowledge", return_value=partial):
+            self.assertEqual(tr._expected_tw_trade_date(now), ("2026-12-22", "2026-12-18"))
 
     def test_H1_完整健康資料與QA成功才是HEALTHY(self):
         msg = self._report()

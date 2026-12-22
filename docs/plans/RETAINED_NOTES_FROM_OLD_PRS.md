@@ -59,9 +59,9 @@ L1、L2 執行前要確認沒有同一工作正在排隊或執行，執行後要
 
 `mklab_watchdog.py` 的自癒功能依賴特定主機路徑，目前預設關閉，不可直接打開給雲端環境使用。
 
-### 尚未補上的監控缺口
+### 監控缺口
 
-- [ ] `scripts/telegram_report.py` 的 `_expected_tw_trade_date()` 只排除週末，國定休市日可能誤報資料過期。`mklab_watchdog.py` 已有休市日曆可重用。
+- [x] 每日報告的台股預期收盤日原本只排除週末，國定休市日會誤報資料過期。2026-12-22 已改用 `mklab_watchdog.py` 的休市日曆，與本文件在同一個 PR。
 - [ ] 每日報告只用 HTTP HEAD 檢查網站與核心檔案，沒有用瀏覽器確認頁面能正常顯示。
 - [ ] 每日報告沒有下載 QA artifact，檢查總數與缺漏欄位顯示為未取得。
 - [ ] 沒有獨立於 GitHub Actions 的網站可用性檢查；Telegram 通知 workflow 自己故障時，缺少另一條告警路徑。
