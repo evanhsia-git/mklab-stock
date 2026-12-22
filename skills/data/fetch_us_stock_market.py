@@ -13,18 +13,20 @@ data/us-stock/us-stock-market-YYYY-MM.json。
 - 同一月份內累積不同交易日資料，以 symbol + date 作為唯一鍵 upsert。
 - 不動 US ETF、TW ETF 或 TW Stock 資料。
 - 不將舊資料日期偽裝成新日期；來源日期必須是真實資料日期。
-- 行情日期必須來自來源 us-stocks.json 的 meta.as_of，不得使用程式執行日期。
+- 行情日期必須是美東交易日（us-stocks.json 每檔的 trade_date），不得使用抓取時間或程式執行日期。
 - 若來源日期過舊，停止寫入並回報 deferred。
 """
 
 import json
 import os
 import sys
+from collections import Counter
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
 
 TAIPEI_TZ = ZoneInfo("Asia/Taipei")
 UTC_TZ = ZoneInfo("UTC")
+NY_TZ = ZoneInfo("America/New_York")
 
 # 來源資料新鮮度上限：來源日期與台北今日相差超過此天數視為過舊
 MAX_SOURCE_AGE_DAYS = 10
@@ -45,34 +47,31 @@ def _load_us_stocks(path):
     return doc.get("stocks", []), doc.get("meta", {})
 
 
-def _parse_source_date(meta):
-    """從來源 meta 中解析真實行情日期。
+def _legacy_trade_date(meta):
+    """舊格式的 us-stocks.json 沒有逐檔 trade_date，以抓取當下最近一個已收盤的美東工作日推定。
 
-    優先順序：
-    1. meta.as_of (格式如 "2026-12-18 01:44:53 UTC") — 取其日期部分
-    2. meta.returns_as_of (格式如 "2026-12-18") — 直接為日期
-
-    回傳 (date_obj, date_str)；若無法解析則回傳 (None, None)。
+    meta.as_of 是抓取時間（UTC），不是行情日期：台北早上抓到的是前一個美東交易日的收盤。
     """
-    as_of = meta.get("as_of") or ""
-    if as_of:
-        try:
-            # 格式：2026-12-18 01:44:53 UTC
-            dt_val = datetime.strptime(as_of.strip(), "%Y-%m-%d %H:%M:%S UTC")
-            d = dt_val.replace(tzinfo=UTC_TZ).astimezone(TAIPEI_TZ).date()
-            return d, d.isoformat()
-        except (ValueError, TypeError):
-            pass
+    try:
+        fetched = datetime.strptime(str(meta.get("as_of") or "").strip(), "%Y-%m-%d %H:%M:%S UTC")
+    except ValueError:
+        return None
+    local = fetched.replace(tzinfo=UTC_TZ).astimezone(NY_TZ)
+    day = local.date() if local.hour >= 16 else local.date() - timedelta(days=1)
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    return day.isoformat()
 
-    returns_as_of = meta.get("returns_as_of") or ""
-    if returns_as_of:
-        try:
-            d = date.fromisoformat(returns_as_of.strip())
-            return d, d.isoformat()
-        except (ValueError, TypeError):
-            pass
 
-    return None, None
+def _resolve_trade_dates(stocks, meta):
+    """回傳 ({sym: 美東交易日或 None}, 整批交易日或 None)；整批交易日取最多檔的日期。"""
+    if any("trade_date" in stk for stk in stocks):
+        dates = {stk["sym"]: stk.get("trade_date") for stk in stocks if stk.get("sym")}
+    else:
+        legacy = _legacy_trade_date(meta)
+        dates = {stk["sym"]: legacy for stk in stocks if stk.get("sym")}
+    counts = Counter(d for d in dates.values() if d)
+    return dates, (counts.most_common(1)[0][0] if counts else None)
 
 
 def _check_source_freshness(source_date):
@@ -94,49 +93,39 @@ def _check_source_freshness(source_date):
     return "complete", f"來源日期 {source_date.isoformat()} 新鮮（與台北今日相差 {age_days} 天）"
 
 
-def _convert_to_market_data(stocks, as_of_date, as_of_str, published_at):
-    """將 us-stocks.json 格式轉換為月份檔 market_data 格式。
+def _convert_to_market_data(stocks, trade_dates, month):
+    """將 us-stocks.json 轉換為月份檔 market_data；回傳 (records, 未寫入的代號)。
 
-    date / as_of 欄位一律使用來源真實交易日期，不得使用程式執行日期。
+    chg 已是漲跌幅（%），直接對應 chg_pct；昨收取來源的 prev_close，不由漲跌幅反推。
+    沒有有效價格、沒有交易日，或交易日不在本月份檔的個股不寫入，保留既有列。
     """
-    market_data = []
+    market_data, skipped = [], []
     for stk in stocks:
         sym = stk.get("sym")
         if not sym:
             continue
-        price = stk.get("price")
-        chg = stk.get("chg")
-        prev_close = None
-        if price is not None and chg is not None:
-            try:
-                prev_close = round(price - chg, 4)
-            except (TypeError, ValueError):
-                prev_close = None
-        chg_pct = None
-        if price is not None and prev_close is not None and prev_close != 0:
-            try:
-                chg_pct = round((chg / prev_close) * 100, 2)
-            except (TypeError, ValueError):
-                chg_pct = None
-        record = {
+        trade_date = trade_dates.get(sym)
+        if stk.get("price") is None or not trade_date or trade_date[:7] != month:
+            skipped.append(sym)
+            continue
+        market_data.append({
             "market": "US",
             "name": stk.get("name"),
             "yf": sym,
             "tracks": stk.get("sector"),
             "since": None,
-            "close": price,
-            "prev_close": prev_close,
-            "chg_pct": chg_pct,
+            "close": stk["price"],
+            "prev_close": stk.get("prev_close"),
+            "chg_pct": stk.get("chg"),
             "chg_20d": stk.get("chg_1m"),
-            "as_of": as_of_str,
+            "as_of": trade_date,
             "symbol": sym,
-            "date": as_of_str,
+            "date": trade_date,
             "source": SOURCE,
             "finalized": None,
             "stale": None,
-        }
-        market_data.append(record)
-    return market_data
+        })
+    return market_data, skipped
 
 
 def main():
@@ -152,10 +141,12 @@ def main():
         print("❌ us-stocks.json 內容為空")
         return 1
 
-    # P0：從來源 meta 取得真實行情日期，不得使用程式執行日期
-    source_date, source_date_str = _parse_source_date(meta)
-    if source_date is None or source_date_str is None:
-        print("❌ 無法從來源 meta 解析行情日期（as_of / returns_as_of 皆缺失或格式錯誤）")
+    # P0：取得行情所屬的美東交易日，不得使用抓取時間或程式執行日期
+    trade_dates, source_date_str = _resolve_trade_dates(stocks, meta)
+    try:
+        source_date = date.fromisoformat(source_date_str or "")
+    except ValueError:
+        print("❌ 來源沒有可用的行情交易日（trade_date 與 meta.as_of 皆缺失或格式錯誤）")
         return 1
 
     # P0：檢查來源新鮮度
@@ -175,8 +166,10 @@ def main():
     print(f"📊 從 us-stocks.json 讀取 {len(stocks)} 檔個股")
     print(f"📅 行情日期：{as_of}，月份檔：{month}")
 
-    market_data = _convert_to_market_data(stocks, as_of, as_of, stamp)
+    market_data, skipped = _convert_to_market_data(stocks, trade_dates, month)
     print(f"🔄 轉換完成：{len(market_data)} 筆 market_data 記錄（行情日期 {as_of}）")
+    if skipped:
+        print(f"⚠️ 無有效價格或本月交易日，未寫入：{'、'.join(skipped)}")
 
     # ⚠️ 禁止先刪除既有檔案。交給 Shared Writer 以 symbol + date 做 upsert，
     # 同一月份內累積不同交易日；寫入失敗時原有檔案完整保留。

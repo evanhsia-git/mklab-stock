@@ -20,6 +20,7 @@ fetch_data.py / fetch_us_data.py / sanitize_snapshot.py / qa_gate.py 共用，
 import datetime as dt
 import math
 import os
+from zoneinfo import ZoneInfo
 from urllib.parse import urlparse
 from collections import Counter
 from typing import Any, Dict, List, Optional
@@ -263,6 +264,14 @@ def us_ytd_pct(raw: Any) -> Optional[float]:
     if v is None or not (US_YTD_RANGE_PCT[0] <= v <= US_YTD_RANGE_PCT[1]):
         return None
     return round(v, 2)
+
+
+def us_quote_trade_date(info: Dict[str, Any]) -> Optional[str]:
+    """行情所屬的美東交易日（regularMarketTime）。來源沒提供時回 None，不以抓取日期代替。"""
+    ts = info.get("regularMarketTime")
+    if isinstance(ts, bool) or not isinstance(ts, (int, float)):
+        return None
+    return dt.datetime.fromtimestamp(ts, ZoneInfo("America/New_York")).date().isoformat()
 
 
 def us_expense_ratio_pct(info: Dict[str, Any]) -> Optional[float]:
