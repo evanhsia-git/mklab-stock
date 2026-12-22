@@ -40,7 +40,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SCRIPTS = os.path.join(ROOT, "scripts")
 
 # 匯入順序與原版一致（scripts 最後插入 → 優先權最高）
-for _p in (os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "skills", "html-health"), SCRIPTS):
+for _p in (os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "skills", "qa-gate"), SCRIPTS):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -109,7 +109,7 @@ PY_FILES = [
     "skills/data/append_prices.py",
     "skills/data/sanitize_snapshot.py",
     "skills/data/compute_indicators.py",
-    "skills/html-health/check_html_health.py",
+    "skills/qa-gate/check_html_health.py",
     "skills/qa-gate/qa_gate.py",
 ]
 
@@ -2080,7 +2080,7 @@ def _sec_html(html):
     """四、HTML 結構健康（StructureChecker：未閉合標籤、重複 id、未替換樣板、漏載 MKLAB script）。"""
     if _Health is None:
         add(Check("HTML", "載入 check_html_health.py").error(
-            f"import 失敗: {_HEALTH_IMPORT_ERROR}", "確認 skills/html-health/check_html_health.py 存在且語法正確", ""))
+            f"import 失敗: {_HEALTH_IMPORT_ERROR}", "確認 skills/qa-gate/check_html_health.py 存在且語法正確", ""))
         return
     fails = 0
     for hf, text in html.items():

@@ -13,7 +13,7 @@ version: 1.0
 
 1. 資料更新：`skills/data/fetch_data.py`、`skills/data/build_digest.py`
 2. 品質門禁：`skills/qa-gate/qa_gate.py` → ALLOW DEPLOY
-3. 推送 main → GitHub Pages 依 Settings → Pages 設定自動發布（無需額外部署腳本）
+3. 推送 main → `github-pages.yml` 執行 `scripts/build_pages.py` 建置並部署
 4. 手動項目（Chart/視覺）由 Agent 以瀏覽器確認
 
 ## 原則
@@ -22,3 +22,11 @@ version: 1.0
 - 根目錄 HTML 即正式網站
 - 不得依賴 Node.js Production Build
 - 不得破壞 GitHub Pages / Fork First
+
+## Workflow 職責
+
+- `daily-update.yml`：定時抓資料 → 更新 data/ → 提交。以 GITHUB_TOKEN 提交不會觸發 push workflow，因此由 `github-pages.yml` 在它成功結束後接著部署
+- `qa-gate.yml`：push／PR 時跑測試與 `skills/qa-gate/qa_gate.py`（含 HTML 結構檢查）
+- `github-pages.yml`：PR 只做建置檢查（build-check），main 才部署
+
+每頁共用的導覽列／抽屜由 `assets/js/mklab-core.js` 在瀏覽器端注入，不需要同步腳本。

@@ -9,6 +9,7 @@ import sys
 import tempfile
 import types
 import unittest
+import datetime as dt
 from pathlib import Path
 from unittest.mock import patch
 from contextlib import redirect_stdout, redirect_stderr
@@ -16,6 +17,8 @@ from io import StringIO
 from types import SimpleNamespace
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
+from _checks import Harness  # noqa: E402  # tests/_checks.py
 try:
     import requests as _requests  # noqa: F401
 except ImportError:
@@ -478,6 +481,948 @@ class TestHoldingsQaFinalization(unittest.TestCase):
                 self.assertNotIn("last_success", rec)
 
 
+# ============================================================
+# ETF 持股來源修復（原 test_holdings_sources_395.py）
+# ============================================================
+# daily-update #395/#396 五檔主動式 ETF 持股來源修復測試。
+#
+# 涵蓋（task #395 修復規格）：
+# - 00422A JPMorgan：跨交易所 ticker 撞號（SAN=Banco Santander NYSE vs Sanofi 巴黎；
+#   UNI=Unipol vs Unicaja）——為不同證券，非重複列，保留兩筆；同 ticker 同名稱才是真重複。
+# - 009834/009835 BlackRock：CSV 分類統計（證券行 vs 現金/衍生品行）與產品頁標示數對照。
+# - 00419A MoneyDJ：頁面健康診斷（bot challenge／缺日期時的上下文）。
+# - 00996A Megafunds：不得以系統日期冒充基準日（today() fallback 移除）。
+# - 通用：--only 選擇性更新、stale carry（來源成功才移除 stale、失敗保留舊資料）。
+
+spec_395 = importlib.util.spec_from_file_location(
+    "fetch_etf_holdings_active", os.path.join(ROOT, "skills", "data", "fetch_etf_holdings_active.py"))
+fea = importlib.util.module_from_spec(spec_395)
+try:
+    spec_395.loader.exec_module(fea)
+except Exception as _e:  # requests 等依賴在 sandbox 可能缺——標記後跳過需要網路的測試
+    fea = None
+    _FEA_LOAD_ERR = str(_e)
+
+
+def _need_fea(test):
+    if fea is None:
+        test.skipTest(f"模組載入失敗: {_FEA_LOAD_ERR}")
+
+
+class JpmCrossExchangeTicker(unittest.TestCase):
+    """00422A：跨交易所 ticker 撞號＝不同證券，保留兩筆。"""
+
+    def test_same_ticker_different_name_kept(self):
+        _need_fea(self)
+        # 12-10 實錄（GHA #395 Excel）：SAN×2 / UNI×2——不同公司、各自真實股數與權重
+        holdings = [
+            ("SAN", "BANCO SANTANDER SA", 1.19, 10755),
+            ("SAN", "SANOFI", 1.08, 1054),
+            ("UNI", "UNIPOL ASSICURAZIONI", 0.28, 1022),
+            ("UNI", "UNICAJA BANCO SA", 0.13, 3780),
+            ("2330", "台積電", 60.0, 1000),
+        ]
+        out = fea.validate_holdings(holdings, "00422A")
+        self.assertEqual(len(out), 5, "撞號但不同名稱＝不同證券，應全部保留")
+        by_ticker = {}
+        for c, name, w, sh in out:
+            by_ticker.setdefault(c, []).append((name, w, sh))
+        self.assertEqual(len(by_ticker["SAN"]), 2)
+        self.assertEqual(sorted(n for n, _, _ in by_ticker["SAN"]),
+                         ["BANCO SANTANDER SA", "SANOFI"])
+        self.assertEqual(len(by_ticker["UNI"]), 2)
+
+    def test_same_ticker_same_name_is_real_duplicate(self):
+        _need_fea(self)
+        # 真 re-duplicated（同 ticker 同名稱）仍必須拒絕——不得放寬重複檢查
+        # （權重先拉到合計門檻內，確定被拒的是「重複」而非合計）
+        holdings = [("SAN", "BANCO SANTANDER SA", 51.19, 10755),
+                    ("SAN", "BANCO SANTANDER SA", 51.08, 1054)]
+        with self.assertRaises(fea.AdapterError) as cm:
+            fea.validate_holdings(holdings, "00422A")
+        self.assertIn("重複", str(cm.exception))
+
+    def test_weight_total_still_validated_with_ticker_clash(self):
+        _need_fea(self)
+        # 撞號列各自貢獻權重；合計驗證照常運作（不因撞號調整權重）
+        holdings = [("SAN", "BANCO SANTANDER SA", 1.19, 10755),
+                    ("SAN", "SANOFI", 1.08, 1054)]
+        with self.assertRaises(fea.AdapterError) as cm:
+            fea.validate_holdings(holdings, "00422A")  # 合計 2.27% 太低
+        self.assertIn("權重合計", str(cm.exception))
+
+
+class BlackrockCsvClassification(unittest.TestCase):
+    """009834/009835：CSV 行分類（證券 vs 現金/衍生品）與產品頁標示數對照。"""
+
+    def test_classify_securities_excludes_cash_and_blank_ticker(self):
+        _need_fea(self)
+        rows = [
+            {"ticker": "NEM", "name": "NEWMONT CORP", "weight": "5.0", "shares": "1000"},
+            {"ticker": "GOLD", "name": "BARRICK GOLD", "weight": "4.0", "shares": "2000"},
+            {"ticker": "", "name": "CASH AND/OR DERIVATIVES", "weight": "2.0", "shares": ""},
+            {"ticker": "CASH", "name": "USD CASH", "weight": "1.0", "shares": ""},
+        ]
+        sec, non = fea.classify_blackrock_rows(rows)
+        self.assertEqual(len(sec), 2)
+        self.assertEqual(len(non), 2)
+
+    def test_gate_matches_page_count_with_classification(self):
+        _need_fea(self)
+        # 62 證券行 + 11 非證券行（CASH 等）＝CSV 73 行——與頁面標示 62 一致 → 放行
+        sec = [("T%02d" % i, "N%d" % i, 1.0, 100) for i in range(62)]
+        rows = [{"ticker": c, "name": n, "weight": str(w), "shares": "100"} for c, n, w, _ in sec]
+        rows.append({"ticker": "", "name": "CASH AND/OR DERIVATIVES", "weight": "5.0", "shares": ""})
+        state, detail = fea.blackrock_count_gate(rows, expected_count=62)
+        self.assertEqual(state, "ok")
+        self.assertEqual(detail["securities"], 62)
+        self.assertEqual(detail["non_securities"], 1)
+
+    def test_row_type_classification_details(self):
+        _need_fea(self)
+        # 第二階段：細化分類（CASH/期貨/選擇權/其他）——每筆帶判定理由
+        cases = [
+            ({"ticker": "", "name": "USD CASH"}, "cash"),
+            ({"ticker": "CASH", "name": "USD CASH"}, "cash"),
+            ({"ticker": "", "name": "CASH AND/OR DERIVATIVES"}, "cash"),
+            ({"ticker": "", "name": "GOLD FUTURE DEC 26"}, "futures"),
+            ({"ticker": "", "name": "S&P500 INDEX OPTION"}, "options"),
+            ({"ticker": "", "name": "OTHER ASSETS"}, "other"),
+            ({"ticker": "NEM", "name": "NEWMONT CORP"}, "security"),
+        ]
+        for row, expected in cases:
+            rtype, reason = fea.blackrock_row_type(row)
+            self.assertEqual(rtype, expected, f"{row} 應為 {expected}")
+            if expected != "security":
+                self.assertTrue(reason)  # 非證券行必須附判定理由
+
+    def test_genuine_shortfall_still_rejected(self):
+        _need_fea(self)
+        # 62 證券行（扣除現金後仍 62）＝真缺漏 → 仍拒絕，不得放寬
+        rows = [{"ticker": "T%02d" % i, "name": "N%d" % i, "weight": "1.0", "shares": "100"}
+                for i in range(55)]
+        rows.append({"ticker": "", "name": "CASH AND/OR DERIVATIVES", "weight": "5.0", "shares": ""})
+        state, detail = fea.blackrock_count_gate(rows, expected_count=62)
+        self.assertEqual(state, "error")
+        self.assertLess(detail["securities"], 62)
+
+
+class BlackrockDualListingDisambiguation(unittest.TestCase):
+    """009835 RIO×2（取證 run #48718514069 決定性證據）：Rio Tinto PLC（倫敦 LSE，
+    GBP）與 Rio Tinto Ltd（雪梨 ASX，AUD）——不同上市實體共用 NYSE ticker RIO，
+    CSV Name 無區分＝雙重上市拆列，不可合併、不可丟行。"""
+
+    @staticmethod
+    def _mock(code, page_count, csv_text):
+        page = f"""<html><div>投資標的數</div><div>截至 2026年12月9日</div><div>{page_count}</div></html>"""
+        original_get = getattr(fea, "_get", None)
+
+        class FakeResp:
+            def __init__(self, text):
+                self.text = text
+                self.status_code = 200
+
+        fea._get = lambda url, **kw: FakeResp(page if "products" in url and "ajax" not in url
+                                              else csv_text)
+        try:
+            return fea.fetch_blackrock(code, "貝萊德世界礦業")
+        finally:
+            if original_get is not None:
+                fea._get = original_get
+
+    def test_dual_listed_plc_ltd_kept_as_two_rows(self):
+        _need_fea(self)
+        csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares,Location,Exchange
+RIO,RIO TINTO,原物料,指數股票型,20611526.09,51.41,7716.00,英國,London Stock Exchange
+RIO,RIO TINTO,原物料,指數股票型,9025548.61,22.81,2759.00,澳洲,Asx - All Markets
+BHP,BHP GROUP,原物料,指數股票型,1000000,25.78,1000.00,澳洲,Asx - All Markets
+"""
+        data_date, items, extra = self._mock("009835", 3, csv_text)
+        self.assertEqual(len(items), 3)  # 兩行 RIO 皆保留＋BHP
+        self.assertEqual(data_date, "2026-12-09")
+        names = sorted((i[1] for i in items if i[0] == "RIO"))
+        self.assertEqual(names, ["RIO TINTO（澳洲）", "RIO TINTO（英國）"])  # Location 消歧
+        self.assertEqual(extra["n"], 3)
+
+    def test_true_duplicate_after_disambiguation_rejected(self):
+        _need_fea(self)
+        # 同 ticker 同 name 同 Location＝真重複列 → 消歧無效 → fail-closed
+        csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares,Location,Exchange
+RIO,RIO TINTO,原物料,指數股票型,20611526.09,51.41,7716.00,英國,London Stock Exchange
+RIO,RIO TINTO,原物料,指數股票型,9025548.61,22.81,2759.00,英國,London Stock Exchange
+"""
+        with self.assertRaises(fea.AdapterError):
+            self._mock("009835", 2, csv_text)
+
+    def test_missing_location_still_fail_closed(self):
+        _need_fea(self)
+        # Location 缺失＝無法消歧 → 複合判重擋下（不得猜測或合併）
+        csv_text = """Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Shares,Location,Exchange
+RIO,RIO TINTO,原物料,指數股票型,20611526.09,51.41,7716.00,,
+RIO,RIO TINTO,原物料,指數股票型,9025548.61,22.81,2759.00,,
+"""
+        with self.assertRaises(fea.AdapterError):
+            self._mock("009835", 2, csv_text)
+
+
+class MoneydjDiagnostics(unittest.TestCase):
+    """00419A：頁面健康診斷（VPS 實測 200＋日期＋持股表正常；GHA 失敗需可判別）。"""
+
+    def test_page_health_ok(self):
+        _need_fea(self)
+        page = ("<html>持股明細 資料日期：2026/12/10 台光電(2383.TW) 6.22 4,000.00</html>")
+        state, info = fea.moneydj_page_health(page)
+        self.assertEqual(state, "ok")
+        self.assertEqual(info["data_date"], "2026/12/10")
+
+    def test_bot_challenge_page_reported(self):
+        _need_fea(self)
+        page = "<html>請完成人機驗證 Access denied captcha</html>"
+        state, info = fea.moneydj_page_health(page)
+        self.assertEqual(state, "challenge")
+
+    def test_empty_table_page_reported(self):
+        _need_fea(self)
+        page = "<html>持股明細 資料日期：2026/12/10（表格為空）</html>"
+        state, info = fea.moneydj_page_health(page)
+        self.assertEqual(state, "no_table")
+
+
+class MegafundsNoFakeDate(unittest.TestCase):
+    """00996A：不得以系統日期冒充持股基準日（today() fallback 移除）。"""
+
+    def test_no_dates_raises_instead_of_today_fallback(self):
+        _need_fea(self)
+        # 缺日期情境：不得用 today() 充當基準日 → AdapterError（fail closed）
+        with self.assertRaises(fea.AdapterError):
+            fea.megafunds_resolve_date([], None)   # 無任何日期
+
+
+class MoneydjUtf8Decoding(unittest.TestCase):
+    """00419A（第二階段）：GHA 環境 UTF-8 誤解碼修復——fixture 測試。
+
+    GHA force run #48708625382 取證：GHA 拿到的頁面是
+    ' ä¸»åå¯æ½ç¾ å¾·AIå°è‚¡-ETF' ＝ ' 主動式施羅德AI台股-ETF'
+    的 UTF-8 bytes 被以 latin-1 解碼的 mojibake——「資料日期」因此匹配失敗。
+    """
+
+    # 正常頁 fixture（VPS 實測同頁結構：標題＋資料日期＋持股表）
+    NORMAL_PAGE = (
+        "<html><head><meta charset=\"utf-8\">"
+        "<title>主動式施羅德AI台股ETF持股狀況 - MoneyDJ理財網</title></head><body>"
+        "持股明細 資料日期：2026/12/10"
+        "<table>"
+        "<tr><th>標的名稱</th><th>持股權重%</th><th>持股單位數</th></tr>"
+        + "".join(
+            f"<tr><td>標的{i}({1000 + i}.TW)</td><td>{6.5 - i * 0.3:.2f}</td>"
+            f"<td>{4000 - i * 100}.00</td></tr>"
+            for i in range(10))  # 合計 50.0% ≥ 門檻
+        + "</table></body></html>"
+    )
+
+    @staticmethod
+    def _fake_resp(body, encoding=None, status_code=200):
+        class R:
+            def __init__(self):
+                self.content = body.encode("utf-8") if isinstance(body, str) else body
+                self.status_code = status_code
+                self.encoding = encoding  # 模擬 MoneyDJ 回應缺 charset
+
+            @property
+            def text(self):  # 模擬 requests：.text 依 .encoding 從 .content 解碼
+                return self.content.decode(self.encoding or "utf-8")
+        return R()
+
+    def test_mojibake_bytes_recovered_by_explicit_utf8(self):
+        _need_fea(self)
+        # GHA 實錄重現：UTF-8 bytes → requests 依 latin-1 解碼＝亂碼
+        mojibake = "主動式施羅德AI台股ETF持股狀況".encode("utf-8").decode("latin-1")
+        self.assertNotIn("主動式", mojibake)  # 前置確認：誤解碼後中文確實消失
+        # 修復：明確 UTF-8 重解碼 → 中文還原
+        resp = self._fake_resp(self.NORMAL_PAGE, encoding="latin-1")
+        text = fea.decode_response_text(resp)
+        self.assertIn("主動式施羅德", text)
+        self.assertIn("資料日期", text)
+
+    def test_decode_sets_encoding_not_touching_other_sources(self):
+        _need_fea(self)
+        # decode_response_text 只設定傳入 resp 的 encoding——無全域副作用
+        resp = self._fake_resp(self.NORMAL_PAGE, encoding="latin-1")
+        before = dict(fea.FETCHERS)  # 模組層其他元件不受影響
+        fea.decode_response_text(resp)
+        self.assertEqual(dict(fea.FETCHERS), before)
+
+    def test_mojibake_page_detected_as_challenge_not_faked(self):
+        _need_fea(self)
+        # 亂碼頁（修復前的 GHA 情境）→ health 判 challenge，不得用 today() 充當日期
+        mojibake = self.NORMAL_PAGE.encode("utf-8").decode("latin-1")
+        state, info = fea.moneydj_page_health(mojibake)
+        self.assertEqual(state, "challenge")
+        self.assertIn("無資料日期", info["reason"])
+
+    def test_fetch_parses_real_date_and_holdings(self):
+        _need_fea(self)
+        # end-to-end：mock _get 回正常頁（缺 charset 情境）→ 解析出頁面日期（非 today()）與持股
+        holder = {}
+
+        normal_body = self.NORMAL_PAGE
+
+        class FakeResp:
+            def __init__(self):
+                self.content = normal_body.encode("utf-8")
+                self.status_code = 200
+                self.encoding = None
+
+            @property
+            def text(self):  # 模擬 requests：.text 依 .encoding 從 .content 解碼
+                return self.content.decode(self.encoding or "utf-8")
+
+        original_get = getattr(fea, "_get", None)
+
+        def fake_get(url, **kw):
+            holder["url"] = url
+            return FakeResp()
+
+        fea._get = fake_get
+        try:
+            data_date, items, extra = fea.fetch_moneydj_top10("00419A", "施羅德AI台股")
+        finally:
+            if original_get is not None:
+                fea._get = original_get
+        self.assertEqual(holder["url"],
+                         "https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid=00419a.tw&topc=")
+        self.assertEqual(data_date, "2026-12-10")  # 來自頁面「資料日期」，非系統日期
+        self.assertEqual(len(items), 10)
+        self.assertEqual(list(items[0]), ["1000", "標的0", 6.5, 4000])
+        self.assertIsNone(extra["n"])  # 前十大來源：n 必須保留 null
+        self.assertIn("前十大", extra["source_note"])
+
+    def test_fetch_rejects_non_200(self):
+        _need_fea(self)
+        original_get = getattr(fea, "_get", None)
+        fea._get = lambda url, **kw: self._fake_resp("denied", status_code=403)
+        try:
+            with self.assertRaises(fea.AdapterError):
+                fea.fetch_moneydj_top10("00419A", "施羅德AI台股")
+        finally:
+            if original_get is not None:
+                fea._get = original_get
+
+
+class PopostockAdapter(unittest.TestCase):
+    """00996A（第三階段）：popostock.cc 備援 adapter——fixture 測試。
+
+    VPS 實測（2026-12-11）：popostock.cc/etf/00996A/ HTTP 200（VPS 可達），
+    meta description「官方最新持股（2026/12/10）共 52 檔」＋持股表
+    （# / 股票 / 代號 / 權重 / 股數），52 檔權重合計 94.22%（餘為現金）。
+    """
+
+    PAGE = (
+        "<html><head><meta charset=\"utf-8\">"
+        "<meta name=\"description\" content=\"00996A 主動兆豐台灣豐收…"
+        "官方最新持股（2026/12/10）共 3 檔，前三大是台積電 8.57%…\" /></head><body>"
+        "<table><tr><th>#</th><th>股票</th><th>代號</th><th>權重</th><th>股數</th></tr>"
+        "<tr><td>1</td><td>台積電</td><td>2330</td><td>45.57%</td><td>189,000</td></tr>"
+        "<tr><td>2</td><td>聯發科</td><td>2454</td><td>40.1%</td><td>87,000</td></tr>"
+        "<tr><td>3</td><td>臻鼎-KY</td><td>4958</td><td>6.15%</td><td>831,000</td></tr>"
+        "</table></body></html>"
+    )
+
+    @staticmethod
+    def _fake_get(url, **kw):
+        class R:
+            status_code = 200
+            text = PopostockAdapter.PAGE
+        return R()
+
+    def setUp(self):
+        _need_fea(self)
+        self._orig_get = fea._get
+
+    def tearDown(self):
+        fea._get = self._orig_get
+
+    def test_normal_page(self):
+        fea._get = self._fake_get
+        date, items, meta = fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+        self.assertEqual(date, "2026-12-10")  # 頁面聲明日，非 today()
+        self.assertEqual(len(items), 3)
+        self.assertEqual(list(items[0]), ["2330", "台積電", 45.57, 189000])
+        self.assertEqual(meta["n"], 3)
+        self.assertIn("第三方轉載", meta["source_note"])
+
+    def test_no_date_fail_closed(self):
+        fea._get = lambda url, **kw: type("R", (), {
+            "status_code": 200,
+            "text": "<html><body><table><tr><th>代號</th><th>權重</th><th>股數</th></tr>"
+                    "<tr><td>2330</td><td>8.5%</td><td>100</td></tr></table></body></html>",
+        })()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+
+    def test_claimed_count_mismatch_fail_closed(self):
+        bad = self.PAGE.replace("共 3 檔", "共 99 檔")
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 200, "text": bad})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+
+    def test_source_rejected(self):
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 404, "text": "not found"})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+
+    def test_fallback_chain_mega_fail_popostock_wins(self):
+        # 來源鏈：MEGAFUNDS 失敗（403）→ POPOSTOCK 成功；src 標記真實成功來源
+        fea._get = lambda url, **kw: (
+            self._fake_get(url) if "popostock" in url else _raise_403(url))
+        data_date, items, meta = fea.fetch_popostock("00996A", "主動兆豐台灣豐收")
+        self.assertEqual(data_date, "2026-12-10")
+        # FALLBACK_SRCS 契約：00996A 鏈首＝官方 MEGAFUNDS、備援＝POPOSTOCK
+        self.assertEqual(fea.FALLBACK_SRCS["00996A"], ["MEGAFUNDS", "POPOSTOCK", "NSTOCK"])
+        self.assertIn("POPOSTOCK", fea.FETCHERS)
+
+
+def _raise_403(url):
+    raise RuntimeError("403 Forbidden")
+
+
+class NstockAdapter(unittest.TestCase):
+    """00996A（第四階段）：nStock 鏈尾備援——fixture 測試。
+
+    VPS 實測（2026-12-11）：__NUXT__ payload 成分明細 51 檔、更新日期
+    2026-10-31；持股(張) 有 Nuxt 變數壓縮（:D）——shares=null 不猜測。
+    """
+
+    PAGE = (
+        "<html><body><script>window.__NUXT__=(function(a,b){return {x:1};}(1,2));</script>"
+        "<script>window.__NUXT__=JSON 資料："
+        '成分股":{"更新日期":"20261031","成分股明細":['
+        '{"股票代號":"2330","股票名稱":"台積電","持股(張)":D,"持股比例":"40.07","持股比例增減":"-0.38","種類":a},'
+        '{"股票代號":"4958","股票名稱":"臻鼎-KY","持股(張)":"735","持股比例":"30.7","持股比例增減":"0.83","種類":a},'
+        '{"股票代號":"3443","股票名稱":"創意","持股(張)":"100","持股比例":"4.9","持股比例增減":"0","種類":a}'
+        ']}</script></body></html>'
+    )
+
+    @staticmethod
+    def _fake_get(url, **kw):
+        return type("R", (), {"status_code": 200, "text": NstockAdapter.PAGE})()
+
+    def setUp(self):
+        _need_fea(self)
+        self._orig_get = fea._get
+
+    def tearDown(self):
+        fea._get = self._orig_get
+
+    def test_normal_page_var_compressed_shares_null(self):
+        fea._get = self._fake_get
+        date, items, meta = fea.fetch_nstock("00996A", "主動兆豐台灣豐收")
+        self.assertEqual(date, "2026-10-31")  # payload 更新日期，非 today()
+        self.assertEqual(len(items), 3)
+        # 台積電 持股(張)=D（Nuxt 變數）→ null 不猜測
+        self.assertEqual(list(items[0]), ["2330", "台積電", 40.07, None])
+        # 臻鼎 張數為字面量 → 正確解出
+        self.assertEqual(list(items[1]), ["4958", "臻鼎-KY", 30.7, 735])
+        self.assertIsNone(meta["n"])  # 站方無完整清單聲明，不冒充總數
+
+    def test_no_date_fail_closed(self):
+        bad = self.PAGE.replace('"更新日期":"20261031"', '"更新日期":""')
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 200, "text": bad})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_nstock("00996A", "主動兆豐台灣豐收")
+
+    def test_missing_detail_fail_closed(self):
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 200, "text": "<html>無資料</html>"})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_nstock("00996A", "主動兆豐台灣豐收")
+
+    def test_source_rejected(self):
+        fea._get = lambda url, **kw: type("R", (), {"status_code": 503, "text": "unavailable"})()
+        with self.assertRaises(fea.AdapterError):
+            fea.fetch_nstock("00996A", "主動兆豐台灣豐收")
+
+    def test_fallback_chain_contract(self):
+        # 鏈契約：官方恆為鏈首；POPOSTOCK 中繼（每日更新）；NSTOCK 鏈尾（更新停滯）
+        self.assertEqual(fea.FALLBACK_SRCS["00996A"], ["MEGAFUNDS", "POPOSTOCK", "NSTOCK"])
+        self.assertIn("NSTOCK", fea.FETCHERS)
+        # CMoney 評估不合格（無持股基準日＋僅前十大）——不得出現在鏈上
+        self.assertNotIn("CMONEY_TWETF", fea.FALLBACK_SRCS.get("00996A", []))
+
+
+class StaleCarrySemantics(unittest.TestCase):
+    """通用：失敗保留舊資料＋stale:true；來源成功才移除 stale。"""
+
+    def test_stale_set_on_failure_only_when_prior_exists(self):
+        _need_fea(self)
+        holdings = {"00996A": {"name": "兆豐", "src": "MEGA", "asof": "2026-11-24",
+                               "n": 49, "items": [["2330", "台積電", 5.0, 1000]]}}
+        # 失敗：00996A 有舊資料 → stale 標記；00419A 無舊資料 → 不新增
+        fea.mark_stale_on_failure(holdings, ["00996A", "00419A"])
+        self.assertTrue(holdings["00996A"].get("stale"))
+        self.assertNotIn("00419A", holdings)
+
+    def test_success_removes_stale(self):
+        _need_fea(self)
+        holdings = {"00996A": {"name": "兆豐", "src": "MEGA", "asof": "2026-11-24",
+                               "n": 49, "items": [], "stale": True}}
+        new = {"name": "兆豐", "src": "MEGA", "asof": "2026-12-10", "n": 49,
+               "items": [["2330", "台積電", 5.0, 1000]]}
+        fea.apply_success(holdings, "00996A", new)
+        self.assertNotIn("stale", holdings["00996A"])
+        self.assertEqual(holdings["00996A"]["asof"], "2026-12-10")
+
+
+# ============================================================
+# 國泰 ETF 的 MoneyDJ 來源（原 test_cathay_moneydj.py）
+# ============================================================
+# Cathay ETF MoneyDJ all-holdings adapter tests.
+
+PATH = os.path.join(ROOT, "skills", "data", "fetch_etf_holdings_cathay.py")
+spec_cathay = importlib.util.spec_from_file_location("fetch_etf_holdings_cathay", PATH)
+module = importlib.util.module_from_spec(spec_cathay)
+spec_cathay.loader.exec_module(module)
+
+
+def page(symbol="00878", rows=None, date="2026/12/18", title="全部持股"):
+    rows = rows or [
+        ("台積電(2330.TW)", "40.00", "1,000"),
+        ("聯發科(2454.TW)", "35.00", "2,000"),
+        ("台股期貨 2027/01(FITXN01.TF)", "25.00", "3"),
+    ]
+    body = "".join(
+        f"<tr><td><a>{name}</a></td><td>{weight}</td><td>{shares}</td></tr>"
+        for name, weight, shares in rows
+    )
+    return (
+        "<html><body>"
+        f"<h1>國泰測試 ETF({symbol}.TW)-{title}</h1>"
+        f"<div>資料日期：{date}</div>"
+        f"<table>{body}</table>"
+        "</body></html>"
+    )
+
+
+class MoneyDJAllHoldingsTests(unittest.TestCase):
+    def test_excludes_bond_leveraged_inverse_and_futures_funds(self):
+        cases = [
+            ("00687B", {"name": "國泰20年美債"}, "債券 ETF"),
+            ("00636K", {"name": "國泰中國A50+U"}, "尾碼 K"),
+            ("00655L", {"name": "國泰中國A50正2"}, "槓桿／反向 ETF"),
+            ("00656R", {"name": "國泰中國A50反1"}, "槓桿／反向 ETF"),
+            ("00687C", {"name": "國泰20年美債+櫃U"}, "債券"),
+            ("00999", {"name": "國泰股價指數期貨"}, "期貨"),
+        ]
+        for symbol, entry, expected in cases:
+            with self.subTest(symbol=symbol):
+                self.assertIn(expected, module.unsupported_reason(symbol, entry))
+
+    def test_keeps_plain_equity_etf(self):
+        self.assertIsNone(module.unsupported_reason("00878", {"name": "國泰永續高股息"}))
+
+    def test_failed_symbols_are_permanently_routed_to_manual_holdings(self):
+        expected = {"00657", "00736", "00737", "00770", "00875", "00893"}
+        self.assertEqual(set(module.MANUAL_HOLDINGS_REQUIRED), expected)
+        for symbol in expected:
+            with self.subTest(symbol=symbol):
+                reason = module.unsupported_reason(symbol, {"name": "國泰一般股票型 ETF"})
+                self.assertIn("人工提供成分股", reason)
+                self.assertIn("停止自動探測", reason)
+
+    def test_manual_holdings_notes_keep_etf_holdings_json_valid(self):
+        path = os.path.join(ROOT, "data", "etf-holdings.json")
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        expected = {"00657", "00736", "00737", "00770", "00875", "00893"}
+        holdings = doc.get("holdings") or {}
+        for symbol in expected:
+            with self.subTest(symbol=symbol):
+                entry = holdings[symbol]
+                self.assertIn("人工提供成分股", entry["source_note"])
+                self.assertIsInstance(entry.get("items"), list)
+                self.assertTrue(entry["items"])
+
+    def test_holdings_source_failure_cannot_block_etf_nav_or_publish(self):
+        workflow = open(os.path.join(ROOT, ".github", "workflows", "daily-update.yml"),
+                        encoding="utf-8").read()
+        start = workflow.index("id: holdings")
+        end = workflow.index("name: ETF 補充資料與分類", start)
+        block = workflow[start:end]
+        self.assertIn("continue-on-error: true", block)
+        self.assertIn("steps.holdings.outcome == 'success'", block)
+        self.assertIn("if: always() && contains(env.RAN_TASKS, 'tw-etf-holdings')", block)
+        self.assertIn("保留 ETF 持股來源級結果", workflow)
+        # Failure of holdings skips only derived holdings history / PCF checks;
+        # NAV and the shared QA/push path remain independent.
+        nav = workflow.index("ETF 每日淨值與折溢價")
+        holdings = workflow.index("id: holdings", nav)
+        self.assertLess(nav, holdings)
+        self.assertIn("steps.qa.outcome == 'success'", workflow)
+
+    def test_parses_all_holdings_and_maps_futures_to_existing_tx_code(self):
+        asof, items, meta = module.parse_moneydj_all(page(), "00878")
+        self.assertEqual(asof, "2026-12-18")
+        self.assertEqual(len(items), 3)
+        self.assertEqual(items[0], ["2330", "台積電", 40.0, 1000])
+        self.assertEqual(items[2], ["TX", "台股期貨 2027/01", 25.0, 3])
+        self.assertEqual(meta["n"], 3)
+        self.assertIn("第三方", meta["source_note"])
+        self.assertIn("非國泰官方", meta["source_note"])
+
+    def test_rejects_top10_or_non_all_holdings_page(self):
+        with self.assertRaises(module.MoneyDJError):
+            module.parse_moneydj_all(page(title="持股狀況"), "00878")
+
+    def test_rejects_wrong_etf_symbol(self):
+        with self.assertRaises(module.MoneyDJError):
+            module.parse_moneydj_all(page(symbol="00881"), "00878")
+
+    def test_rejects_missing_asof_instead_of_using_system_date(self):
+        with self.assertRaises(module.MoneyDJError):
+            module.parse_moneydj_all(page(date=""), "00878")
+
+    def test_rejects_incomplete_or_unreasonable_weight_total(self):
+        rows = [
+            ("台積電(2330.TW)", "8.00", "1,000"),
+            ("聯發科(2454.TW)", "7.00", "2,000"),
+        ]
+        with self.assertRaises(module.MoneyDJError):
+            module.parse_moneydj_all(page(rows=rows), "00878")
+
+    def test_accepts_rounded_zero_weight_only_with_shares(self):
+        """實例：00636 因一檔 0.00% 持股（603986.SH）整檔被捨棄。"""
+        base = [("台積電(2330.TW)", "99.90", "1,000")]
+        _, items, _ = module.parse_moneydj_all(page("00636", rows=base + [("兆易創新(603986.SH)", "0.00", "100")]), "00636")
+        self.assertEqual(items[1], ["603986.SH", "兆易創新", 0.0, 100])
+        for shares in ("", "0"):
+            with self.assertRaises(module.MoneyDJError):
+                module.parse_moneydj_all(page("00636", rows=base + [("兆易創新(603986.SH)", "0.00", shares)]), "00636")
+
+    def test_rejects_duplicate_ticker_instead_of_silently_overwriting(self):
+        rows = [
+            ("台積電(2330.TW)", "50.00", "1,000"),
+            ("台積電(2330.TW)", "50.00", "2,000"),
+        ]
+        with self.assertRaises(module.MoneyDJError):
+            module.parse_moneydj_all(page(rows=rows), "00878")
+
+
+# ============================================================
+# 富蘭克林華美／大華銀／聯邦持股解析與持股檔結構（原 test_etf_holdings.py）
+# ============================================================
+
+ROOT_PATH = Path(ROOT)
+
+
+def _load_parser(modname, relpath):
+    spec = importlib.util.spec_from_file_location(modname, ROOT_PATH / relpath)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def run_ftft():
+    """富蘭克林華美月報解析（2026-10-31 月報 fixture）"""
+    m = _load_parser("ftft", "skills/data/fetch_etf_holdings_ftft_monthly.py")
+    results = []
+
+    def check(name, cond, detail=""):
+        results.append((name, cond, detail))
+
+    # 2026/10/31 00905 月報真實文字（縮樣：7 筆＋尾部雜訊）
+    SAMPLE = """前十大投資標的(%) 權重 產業分類 國家 台積電 30.19 半導體 臺灣 聯發科 5.89 半導體 臺灣 鴻海 4.38 其他電子 臺灣 南亞 4.02 塑膠工業 臺灣 日月光投控 4.01 半導體 臺灣 台達電 3.81 電子零組件 臺灣 富邦金 3.77 金融保險 臺灣 222.275.20 15.20 57.76 商品名稱 2026年10月 三個月"""
+
+    # 海外型（00899 樣本節錄）——國家非臺灣，應全數排除
+    SAMPLE_FOREIGN = """前十大投資標的(%) 權重 產業 國家 Verbund AG 5.07 公用事業 奧地利 Nordex SE 4.90 工業 德國 Clearway能源公司 4.88 公用事業 美國 子午線能源有限公司 4.77 公用事業 紐西蘭"""
+
+
+    NAME_MAP = {"台積電": "2330", "聯發科": "2454", "鴻海": "2317", "南亞": "1303",
+                "日月光投控": "3711", "台達電": "2308", "富邦金": "2881",
+                "鈊象電子": "8941", "南亞科": "2408"}
+
+    items, asof, stats = m.parse_top10_text(SAMPLE, NAME_MAP)
+    check("解析 7 筆（雜訊排除）", items and len(items) == 7, f"{len(items or [])}")
+    check("首筆 [代號,名稱,權重]", items and items[0] == ["2330", "台積電", 30.19], str((items or [[]])[0]))
+    check("asof 抽取", asof is None or asof == "2026-10-31", str(asof))  # SAMPLE 無日期→None
+
+    items_f, _, stats_f = m.parse_top10_text(SAMPLE_FOREIGN, NAME_MAP)
+    check("海外型全濾（0 筆臺灣列）", items_f == [], f"{items_f}")
+
+    # 唯一字首匹配：鈊象 → 鈊象電子/8941
+    s2 = SAMPLE.replace("富邦金 3.77 金融保險 臺灣", "鈊象 3.77 文化創意 臺灣")
+    items2, _, _ = m.parse_top10_text(s2, NAME_MAP)
+    check("唯一字首匹配（鈊象→8941）", items2 and any(i[0] == "8941" for i in items2),
+          str([i for i in (items2 or []) if i[1] == "鈊象"]))
+
+    # 驗證閾值：3 筆 < MIN_MATCH(5) → 不足
+    check("MIN_MATCH 邏輯（3<5 跳過）", len(items_f or []) < m.MIN_MATCH)
+    return results
+
+
+def run_uobam():
+    """大華銀投信 PCF XLSX 解析（2026-11-23 實抓結構 fixture）"""
+    m = _load_parser("uobam", "skills/data/fetch_etf_holdings_uobam.py")
+    results = []
+
+    def check(name, cond, detail=""):
+        results.append((name, cond, detail))
+
+    try:
+        from openpyxl import Workbook
+    except ImportError:
+        sys.exit("需要 openpyxl")
+
+
+    def build_xlsx(kind):
+        """重建 2026-11-23 實抓的 PCF Excel 結構。"""
+        wb = Workbook()
+        ws = wb.active
+        ws.append(["大華美國MAG7+（證券代碼：009815）" if kind == "stock" else "大華投等美債15Y+（證券代碼：00959B）"])
+        ws.append(["每申購基數之預收申購總價金(元)", "NT$ 5,510,000"])
+        ws.append(["2026/11/23 基金凈資產價值", "NT$ 4,303,168,188"])
+        ws.append(["2026/11/23 已發行受益權單位數", "430,316,818"])
+        ws.append(["2026/11/23 每受益權單位淨值", "NT$ 10.01"])
+        ws.append([])  # 空列
+        if kind == "stock":
+            ws.append(["股票代號", "股票名稱", "佔基金淨資產之權重(%)", "股數", "金額(元)"])
+            ws.append(["AAPL US", "蘋果公司", 17.58, 62536, "NT$ 706,422,825"])
+            ws.append(["MSFT US", "微軟公司", 15.20, 21000, "NT$ 610,000,000"])
+            ws.append(["NVDA US", "輝達公司", 14.10, 12000, "NT$ 560,000,000"])
+            # 尾部小計列（代號不合 regex，應排除）
+            ws.append(["合計", "", 46.88, "", ""])
+        else:
+            ws.append(["債券代號", "債券名稱", "持股權重(%)", "面額", "市值(元)"])
+            ws.append(["US097023DU67", "BA 7.008 05/01/64", 4.7, 6050000, "NT$ 208,821,674"])
+            ws.append(["US912810UW61", "T 5 1/8 08/15/56", 10.38, 1015000, "NT$ 32,531,789"])
+            ws.append(["合計", "", 15.08, "", ""])
+        buf = io.BytesIO()
+        wb.save(buf)
+        return buf.getvalue()
+
+
+
+    # ── 股票型 ──
+    items, asof, extra, kind = m.parse_xlsx(build_xlsx("stock"))
+    check("股票型：kind=stock", kind == "stock", str(kind))
+    check("股票型：3 筆（小計列排除）", items and len(items) == 3, f"{len(items or [])}")
+    check("股票型：首筆結構 [代號,名稱,權重,股數]",
+          items and items[0] == ["AAPL US", "蘋果公司", 17.58, 62536], str((items or [[]])[0]))
+    check("股票型：asof 自表頭區", asof == "2026-11-23", str(asof))
+    check("股票型：官方淨資產抽取", extra and extra.get("aum") == 4303168188.0, str(extra))
+
+    # ── 債券型 ──
+    items_b, asof_b, extra_b, kind_b = m.parse_xlsx(build_xlsx("bond"))
+    check("債券型：kind=bond", kind_b == "bond", str(kind_b))
+    check("債券型：2 筆", items_b and len(items_b) == 2, f"{len(items_b or [])}")
+    check("債券型：首筆 US 債券代號",
+          items_b and items_b[0][0] == "US097023DU67", str((items_b or [[]])[0]))
+
+    # ── 驗證規則（資料誠信）──
+    ok, msg = m.validate("009815", items)
+    check("驗證通過（權重合計 46.88+…>50% 需樣本；此處以完整欄位驗證）",
+          ok or "超界" in msg, msg)  # 3 筆 fixture 46.88% 會被 50% 下限擋下＝正確行為
+    dup = [["AAPL US", "蘋果", 30.0, 100], ["AAPL US", "蘋果", 20.0, 50]]
+    ok2, msg2 = m.validate("X", dup)
+    check("重複代號擋下", not ok2, msg2)
+
+    # ── 壞資料特徵 ──
+    check("面額欄無股數誤導（qty 為 62536 而非金額 706422825）",
+          items and items[0][3] == 62536, str((items or [[]])[0]))
+    return results
+
+
+def run_usitc():
+    """聯邦投信 PCF 解析（2026-11-24 實抓結構 fixture）"""
+    m = _load_parser("usitc", "skills/data/fetch_etf_holdings_usitc.py")
+    results = []
+
+    def check(name, cond, detail=""):
+        results.append((name, cond, detail))
+
+    # ── 真實頁面結構 fixture（2026-11-24 實抓縮樣）──
+    HTML = """
+    <table><tr><td>現金申購買回清單公告</td></tr>
+    <tr><td>基金淨資產價值(元)</td><td>NT$ 2,779,169,815</td></tr></table>
+    <table><tr><td>基金淨資產價值</td><td>基金在外流通單位數</td><td>基金每單位淨值</td></tr>
+    <tr><td>NT$ 2,779,169,815</td><td>159,392,000</td><td>NT$ 17.44</td></tr></table>
+    <table><tr><td>期貨代碼</td><td>期貨名稱</td><td>口數</td><td>權重(%)</td><td>契約年月</td></tr>
+    <tr><td>TX</td><td>台指期貨</td><td>2</td><td>0.5153</td><td>202612</td></tr></table>
+    <table><tr><td>股票代號</td><td>股票名稱</td><td>股數</td><td>權重(%)</td></tr>
+    <tr><td>2330</td><td>台積電</td><td>453,653</td><td>32.6467</td></tr>
+    <tr><td>2454</td><td>聯發科</td><td>83,665</td><td>10.0849</td></tr>
+    <tr><td>2317</td><td>鴻海</td><td>703,887</td><td>5.3187</td></tr>
+    <tr><td>2308</td><td>台達電</td><td>111,322</td><td>3.6050</td></tr>
+    <tr><td>查無任何資料</td></tr></table>
+    <p>資料日期：2026-11-20</p>
+    """
+
+
+    # 1) 解析：成分股＋期貨分離、淨值/單位數入 extra
+    items, asof, extra = m.parse(HTML)
+    check("成分股 4 筆", items and len(items) == 4, f"{len(items or [])}")
+    check("items 首筆結構 [代號,名稱,權重,股數]",
+          items and items[0] == ["2330", "台積電", 32.6467, 453653], str((items or [[]])[0]))
+    check("期貨不混入持股", items and all(i[0] != "TX" for i in items))
+    check("期貨入 extra", extra and extra.get("futures") and extra["futures"][0][0] == "TX",
+          str(extra.get("futures") if extra else None))
+    check("官方淨值/單位數", extra and extra.get("nav") == 17.44 and extra.get("units") == 159392000.0,
+          str({k: v for k, v in (extra or {}).items() if k != "futures"}))
+    check("asof 取頁面日期", asof == "2026-11-20", str(asof))
+
+    # 2) 海外代號剝國別後綴（同台新規則）
+    check("CHYM US → CHYM", m.strip_country("CHYM US") == "CHYM")
+    check("本國代號不動", m.strip_country("2330") == "2330")
+    check("含點代號不動", m.strip_country("BRK.B US") == "BRK.B")
+
+    # 3) 驗證規則（資料誠信）
+    ok, msg = m.validate("009804", items, (extra or {}).get("futures", []))
+    check("驗證通過（權重合計含期貨 99.95%）", ok, msg)
+    dup = [["2330", "台積電", 50.0, 100], ["2330", "台積電", 30.0, 50]]
+    ok2, msg2 = m.validate("X", dup, [])
+    check("重複代號擋下", not ok2, msg2)
+    over = [["2330", "台積電", 200.0, 100]]
+    ok3, msg3 = m.validate("X", over, [])
+    check("權重合計超界擋下", not ok3, msg3)
+
+    # 4) 壞資料特徵（「查無任何資料」列不收）
+    check("查無列不收", all(i[0] != "查無任何資料" for i in items))
+    return results
+
+
+
+# ── 併入 test_etf_holdings_dates.py（PR-9）──
+ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+def _run_dates_checks(H):
+    check = H.check
+
+    with open(os.path.join(ROOT, "data", "etf-holdings.json"), encoding="utf-8") as _f:
+        doc = json.load(_f)
+    hs = doc.get("holdings") or doc.get("etfs") or {}
+
+    # ── 1) 格式：ISO 或空白，禁止斜線 ──
+    slash = [s for s, e in hs.items() if e and e.get("asof") and "/" in str(e["asof"])]
+    bad_fmt = [s for s, e in hs.items()
+               if e and e.get("asof") and not ISO_RE.match(str(e["asof"]))]
+    check("holdings asof 無斜線格式", not slash, f"{len(slash)} 筆 {slash[:4]}")
+    check("holdings asof 全為 ISO 或空白", not bad_fmt, f"{len(bad_fmt)} 筆 {bad_fmt[:4]}")
+
+    # ── 2) 過期判定（>120 天＝來源可能停更）：如實報告清單，不擋 CI ──
+    # 過期是「來源現實」（投信未更新申報），非本管線錯誤；asof 如實記錄即透明。
+    # 管線錯誤（格式/冒充）才會讓本測試紅燈。
+    today = dt.date.today()
+    stale, severe, unparsable = [], [], []
+    for sym, e in hs.items():
+        a = (e or {}).get("asof")
+        if not a:
+            continue
+        try:
+            d = dt.date.fromisoformat(str(a)[:10])
+            days = (today - d).days
+            if days > 365:
+                severe.append((sym, a, f"{days}天"))
+            elif days > 120:
+                stale.append((sym, a, f"{days}天"))
+        except ValueError:
+            unparsable.append((sym, a))
+    print(f"[報告] 持股申報過期 >120 天：{len(stale)} 檔 {stale[:8]}")
+    print(f"[報告] 持股申報嚴重過期 >365 天：{len(severe)} 檔 {severe[:8]}（建議家用 IP 向投信官網重抓）")
+    check("holdings asof 無不可解析日期", not unparsable, f"{unparsable[:4]}")
+
+    # ── 3/4) stocks.json 不重複保存持股日期／總數；正規來源保留於 etf-holdings.json ──
+    with open(os.path.join(ROOT, "data", "stocks.json"), encoding="utf-8") as _f:
+        sdoc = json.load(_f)
+    redundant = [
+        (x.get("sym"), key)
+        for x in sdoc["stocks"]
+        for key in ("holdings_date", "holdings_total_count")
+        if key in x
+    ]
+    check("stocks.json 不重複投影 holdings_date / holdings_total_count", not redundant,
+          f"{redundant[:8]}")
+
+    # etf-holdings.json 的 n 依 src 可能是原始樣本數；不可在此假設第三方 n 必為 null。
+    # 完整總數的消費端不得從 stocks.json 讀取重複投影，應依 canonical source 的 src 語義判斷。
+
+    # ── 5) 原始資料保護：中繼資料分離不得動持股明細 ──
+    checked = 0
+    bad_items = []
+    for sym, e in hs.items():
+        if not isinstance(e, dict):
+            continue
+        items = e.get("items")
+        if isinstance(items, list):
+            checked += 1
+            for it in items:
+                if not (isinstance(it, (list, tuple)) and len(it) >= 3):
+                    bad_items.append((sym, it))
+                    break
+        if checked >= 100:
+            break
+    check("holdings items 結構抽驗（100 檔，[代碼,名稱,權重] 形態）", not bad_items, f"{bad_items[:2]}")
+
+
+def run_holdings_schema():
+    """ETF holdings root contract and shared atomic JSON writer."""
+    sys.path.insert(0, str(ROOT_PATH / "skills" / "data"))
+    import data_rules
+    import schema_validator as sv
+    results = []
+    def check(name, cond, detail=""):
+        results.append((name, cond, detail))
+    doc = json.loads((ROOT_PATH / "data" / "etf-holdings.json").read_text(encoding="utf-8"))
+    schema = sv.load_schema("etf-holdings.schema.json")
+    errors = sv.validate(doc, schema)
+    check("etf-holdings root schema 0 errors", not errors, str(errors[:3]))
+    blank_date = json.loads(json.dumps(doc))
+    blank_symbol = next((s for s, e in blank_date["holdings"].items() if e.get("asof") == ""), None)
+    blank_errors = sv.validate(blank_date, schema)
+    check("unknown holdings asof blank string is allowed", blank_symbol is not None and not blank_errors,
+          f"symbol={blank_symbol}; errors={blank_errors[:2]}")
+    invalid_date = json.loads(json.dumps(doc))
+    invalid_symbol = next(iter(invalid_date["holdings"]))
+    invalid_date["holdings"][invalid_symbol]["asof"] = "unknown-date"
+    invalid_errors = sv.validate(invalid_date, schema)
+    check("non-empty malformed holdings asof is rejected", bool(invalid_errors), str(invalid_errors[:2]))
+    broken = json.loads(json.dumps(doc))
+    first = next(iter(broken["holdings"]))
+    del broken["holdings"][first]["items"]
+    broken_errors = sv.validate(broken, schema)
+    check("holdings entry missing items is rejected", bool(broken_errors), str(broken_errors[:2]))
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "atomic.json"
+        size = data_rules.atomic_write_json(target, {"ok": True})
+        check("shared atomic JSON writer writes valid document", json.loads(target.read_text(encoding="utf-8")) == {"ok": True}, f"bytes={size}")
+        check("shared atomic JSON writer leaves no temp file", list(Path(tmp).iterdir()) == [target])
+    return results
+
+
+class ParserAndSchemaChecks(unittest.TestCase):
+    """每一項檢查各自以 subTest 回報，任一項不符即失敗。"""
+
+    def _verify(self, results, expected):
+        self.assertEqual(len(results), expected, "檢查項目數改變")
+        for name, ok, *detail in results:
+            with self.subTest(name):
+                self.assertTrue(ok, detail[0] if detail else "")
+
+    def test_ftft_monthly(self):
+        self._verify(run_ftft(), 6)
+
+    def test_uobam(self):
+        self._verify(run_uobam(), 11)
+
+    def test_usitc(self):
+        self._verify(run_usitc(), 13)
+
+    def test_holdings_schema(self):
+        self._verify(run_holdings_schema(), 6)
+
+    def test_holdings_dates(self):
+        harness = Harness()
+        _run_dates_checks(harness)
+        self._verify(harness.results, 5)
+
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main()

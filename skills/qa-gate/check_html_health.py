@@ -22,7 +22,7 @@ mklab-stock HTML 結構健康檢查
      全部靜默失效。只要 inline script 用到 MKLAB.xxx，就必須先載入對應核心檔。
 
 用法：
-  python3 skills/html-health/check_html_health.py [檔案或目錄...]
+  python3 skills/qa-gate/check_html_health.py [檔案或目錄...]
   預設檢查 repo 根目錄下的 *.html（不含 vendor/、node_modules/）
 退出碼：0=全部健康，1=有失敗
 """
