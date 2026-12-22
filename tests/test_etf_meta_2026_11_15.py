@@ -780,7 +780,9 @@ class HoldingsStatusDerivation(unittest.TestCase):
                 self.assertEqual(meta[sym]["holdings_status"], "available_partial")
                 self.assertEqual(meta[sym]["holdings_asof"], row["asof"])
                 self.assertEqual(status[sym]["holdings"]["asof"], row["asof"])
-                self.assertIsNone(status[sym]["holdings"]["complete"])
+                # ETF B complete semantics: true=verified complete, false=known incomplete,
+                # null=insufficient evidence. MoneyDJ fallback must never be marked complete.
+                self.assertIsNot(status[sym]["holdings"]["complete"], True)
 
 
     def test_status_only_refreshes_dynamic_fields_without_refetching_metadata(self):
