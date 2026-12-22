@@ -17,6 +17,7 @@ mklab-stock QA Gate — 品質門禁（零依賴、純 Python）
 """
 import ast
 import datetime as dt
+from datetime import date as _date
 import functools
 import glob
 import gzip
@@ -1241,6 +1242,15 @@ def _sec_p1p2_monthly_files():
                 us_meta_as_of = (us_stock_doc.get("meta", {}) or {}).get("as_of", "")
                 us_source_date = us_stock_doc.get("meta", {}).get("source_date", "")
                 us_errors = []
+                # ---- P1: meta.as_of 必須存在、非空、為有效日期格式（fail-closed）----
+                us_meta_as_of_parsed = None
+                if not us_meta_as_of or not str(us_meta_as_of).strip():
+                    us_errors.append("meta.as_of 缺失或為空字串，無法進行日期比較驗證")
+                else:
+                    try:
+                        us_meta_as_of_parsed = _date.fromisoformat(str(us_meta_as_of).strip()[:10])
+                    except (ValueError, TypeError):
+                        us_errors.append(f"meta.as_of 日期格式錯誤：{us_meta_as_of}，預期 YYYY-MM-DD 或 YYYY-MM-DD HH:MM:SS UTC")
                 # ---- P1: 每筆記錄必須具有非空 symbol、yf、date，且 symbol 必須等於 yf ----
                 us_missing_symbol = []
                 us_missing_yf = []
@@ -1286,8 +1296,8 @@ def _sec_p1p2_monthly_files():
                     us_errors.append(f"record_count 型別錯誤：{us_record_count}，預期整數")
                 elif us_record_count != us_count:
                     us_errors.append(f"record_count 不一致：meta.record_count={us_record_count}，實際={us_count}")
-                # ---- P1: 每筆 date 與 meta.as_of 的合理關係；date 不得晚於台北今日；date 與月份檔名一致 ----
-                from datetime import date as _date, datetime as _dt, timedelta as _timedelta
+                # ---- P1: 每筆 date 與 meta.as_of 的合理關係；date 不得晚於台北今日；date 與月份檔名一致；date 不得晚於 meta.as_of（fail-closed）----
+                from datetime import datetime as _dt, timedelta as _timedelta
                 from zoneinfo import ZoneInfo as _ZoneInfo
                 today_taipei = _dt.now(_ZoneInfo("Asia/Taipei")).date()
                 us_bad_date = []
@@ -1301,13 +1311,11 @@ def _sec_p1p2_monthly_files():
                             us_bad_date.append(f"{e.get('symbol', '?')}({d}) 非當月")
                         elif d_parsed > today_taipei:
                             us_bad_date.append(f"{e.get('symbol', '?')}({d}) 未來日期")
-                        elif us_meta_as_of:
-                            try:
-                                src_d = _date.fromisoformat(str(us_meta_as_of)[:10])
-                                if d_parsed > src_d:
-                                    us_bad_date.append(f"{e.get('symbol', '?')}({d}) 晚於來源 as_of {us_meta_as_of[:10]}")
-                            except (ValueError, TypeError):
-                                pass
+                        # Fail-closed：meta.as_of 必須有效才能比較；若 meta.as_of 無效，所有記錄日期比較皆失敗
+                        elif us_meta_as_of_parsed is None:
+                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 無法與 meta.as_of 比較（meta.as_of 無效）")
+                        elif d_parsed > us_meta_as_of_parsed:
+                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 晚於來源 as_of {us_meta_as_of_parsed.isoformat()}")
                     except (ValueError, TypeError):
                         us_bad_date.append(f"{e.get('symbol', '?')}({d}) 格式錯誤")
                 if us_bad_date:
