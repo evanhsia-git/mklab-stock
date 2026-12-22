@@ -159,7 +159,8 @@
           "type": "info",
           "description": "美國 ETF 基本資料（固定，不按月份拆分）",
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.schema_version", "items"],
-          "status": "pending"
+          "status": "active",
+          "note": "已接入 yfinance 資料來源，從 data/us/us-etfs.json 匯入 120 檔 ETF"
         },
         "us-etf-market-YYYY-MM.json": {
           "type": "monthly",
@@ -167,7 +168,8 @@
           "required_fields": ["meta.data_domain", "meta.data_category", "meta.as_of", "meta.published_at", "meta.source", "meta.schema_version", "meta.month", "market_data"],
           "key_fields": ["market_data[].symbol", "market_data[].date"],
           "upsert_key": ["symbol", "date"],
-          "status": "pending"
+          "status": "active",
+          "note": "已接入 yfinance 資料來源，透過 skills/data/fetch_us_etf_market.py 寫入"
         },
         "us-etf-holdings-YYYY-MM.json": {
           "type": "monthly",

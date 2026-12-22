@@ -946,10 +946,12 @@ def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> 
             if not (yf.endswith(".TW") or yf.endswith(".TWO")):
                 return False
     elif expected_domain == "us-etf":
-        _us_allowlist = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
+        # US ETF yf 代號應為非空字串，且不得為台灣 ETF 格式（.TW / .TWO 結尾）
         for e in market_data:
             yf = e.get("yf", "")
-            if yf not in _us_allowlist:
+            if not yf or not isinstance(yf, str):
+                return False
+            if yf.endswith(".TW") or yf.endswith(".TWO"):
                 return False
     return True
 
