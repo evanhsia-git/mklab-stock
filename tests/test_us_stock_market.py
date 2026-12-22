@@ -11,7 +11,6 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
-import data_rules  # noqa: E402
 import fetch_us_data  # noqa: E402
 import fetch_us_stock_market as market  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
@@ -111,11 +110,11 @@ class MarketWriter(unittest.TestCase):
 class StockFetch(unittest.TestCase):
     def test_trade_date_uses_new_york_time(self):
         close = dt.datetime(2026, 12, 17, 21, 0, tzinfo=dt.timezone.utc).timestamp()
-        self.assertEqual(data_rules.us_quote_trade_date({"regularMarketTime": close}), "2026-12-17")
+        self.assertEqual(fetch_us_data._quote_trade_date({"regularMarketTime": close}), "2026-12-17")
         # 台北與 UTC 已是隔天，美東仍是 12-17
         late = dt.datetime(2026, 12, 18, 1, 0, tzinfo=dt.timezone.utc).timestamp()
-        self.assertEqual(data_rules.us_quote_trade_date({"regularMarketTime": late}), "2026-12-17")
-        self.assertIsNone(data_rules.us_quote_trade_date({}))
+        self.assertEqual(fetch_us_data._quote_trade_date({"regularMarketTime": late}), "2026-12-17")
+        self.assertIsNone(fetch_us_data._quote_trade_date({}))
 
     def test_fetch_keeps_prev_close_and_trade_date(self):
         close = dt.datetime(2026, 12, 17, 21, 0, tzinfo=dt.timezone.utc).timestamp()

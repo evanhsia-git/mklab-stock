@@ -152,7 +152,7 @@ def _fetch_one_stock(yf, sym):
             "price": price,
             "chg": chg,  # 漲跌幅（%），不是漲跌金額
             "prev_close": prev_close,  # chg 的基準；除息日 Yahoo 會先扣除股利
-            "trade_date": data_rules.us_quote_trade_date(info),
+            "trade_date": _quote_trade_date(info),
             "pe": info.get("trailingPE"),
             "pb": data_rules.us_price_to_book(info),  # 2026-11-13：舊值 priceToBook 對 BRK-B 等會失真
             "roe": round(info["returnOnEquity"] * 100, 2) if info.get("returnOnEquity") is not None else None,
