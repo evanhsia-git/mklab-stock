@@ -87,8 +87,6 @@ def _convert_to_market_data(etfs, meta):
             continue
         records.append({
             "symbol": sym,
-            "yf": sym,
-            "market": "US",
             "date": date,
             "close": round(etf["price"], 4),
             "prev_close": etf.get("prev_close"),

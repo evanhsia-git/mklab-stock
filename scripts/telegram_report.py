@@ -39,9 +39,11 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from telegram_notify import send, mask_secret, load_config, Config  # noqa: E402
+import update_state  # noqa: E402
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "data"))
 import market_months  # noqa: E402
 
@@ -234,8 +236,8 @@ def _load_latest_indices() -> dict:
         other_etfs = [e for e in (old.get("etfs") or []) if _canonical_key(e) not in intl_etf_codes]
 
         # P4: TW ETF / US ETF 從新月份檔讀取（獨立驗證，互不影響）
-        tw_etf_data = _fetch_json_or_none(f"data/tw-etf/tw-etf-market-{month}.json")
-        us_etf_data = _fetch_json_or_none(f"data/us-etf/us-etf-market-{month}.json")
+        tw_etf_data = market_months.try_expand_rows(_fetch_json_or_none(f"data/tw-etf/tw-etf-market-{month}.json"))
+        us_etf_data = market_months.try_expand_rows(_fetch_json_or_none(f"data/us-etf/us-etf-market-{month}.json"))
 
         tw_etfs = []
         us_etfs = []
@@ -452,6 +454,40 @@ def _expected_tw_trade_date(now: dt.datetime) -> tuple[str, str | None]:
     return expected, None
 
 
+US_EASTERN = ZoneInfo("America/New_York")
+US_UPDATE_GRACE = dt.timedelta(hours=12)  # 收盤後 12 小時仍未入庫才算落後（涵蓋早班與 GitHub 延遲）
+
+
+def _us_sessions() -> list[dt.date]:
+    """近一個月實際有交易的美東日期（SPY 日線，自然排除美股假日）；取不到回空清單。"""
+    for host in ("query1", "query2"):
+        url = f"https://{host}.finance.yahoo.com/v8/finance/chart/SPY?range=1mo&interval=1d"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                stamps = json.load(resp)["chart"]["result"][0]["timestamp"]
+            return sorted({dt.datetime.fromtimestamp(t, US_EASTERN).date() for t in stamps})
+        except Exception as exc:  # noqa: BLE001 — 取不到＝未知，由呼叫端標示 UNKNOWN
+            print(f"[warn] us sessions {host}: {mask_secret(str(exc))[:60]}", file=sys.stderr)
+    return []
+
+
+def _us_freshness(now: dt.datetime, metas: dict) -> tuple[str, str]:
+    """美股行情新鮮度：回 (FRESH／STALE／UNKNOWN, 顯示文字)。metas＝{名稱: meta}。"""
+    dates = {name: update_state.us_trade_date_from_meta(meta) for name, meta in metas.items()}
+    shown = "、".join(f"{name} {date or '無有效交易日'}" for name, date in dates.items())
+    due = [day for day in _us_sessions()
+           if dt.datetime.combine(day, dt.time(16), US_EASTERN) + US_UPDATE_GRACE <= now]
+    if not due:
+        return "UNKNOWN", f"UNKNOWN（{shown}；無法取得美股交易日）"
+    expected = due[-1].isoformat()
+    if any(date and date < expected for date in dates.values()):
+        return "STALE", f"STALE（{shown}；應有收盤日 {expected}）"
+    if not all(dates.values()):
+        return "UNKNOWN", f"UNKNOWN（{shown}；應有收盤日 {expected}）"
+    return "FRESH", f"FRESH（{shown}；應有收盤日 {expected}）"
+
+
 def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -> str:
     """每日系統健康報告：服務、資料、QA、部署維運分層；缺資料不猜測。"""
     now = now or dt.datetime.now(TAIPEI)
@@ -487,6 +523,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         tw_freshness_line = f"UNKNOWN（無有效 as_of；預期至少 {tw_expected}）"
     else:
         tw_freshness_line = f"FRESH（{tw_actual[:10]}，應有收盤日 {tw_expected}）"
+    us_freshness, us_freshness_line = _us_freshness(now, {"個股": umeta, "ETF": usetf_meta})
     det = flog.get("details") if isinstance(flog, dict) else {}
     det = det if isinstance(det, dict) else {}
 
@@ -604,9 +641,9 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         overall = "DOWN"
     elif site_state == "UNKNOWN":
         overall = "UNKNOWN"
-    elif asset_failures or json_problems or tw_stale or qa_line in ("FAIL", "CANCELLED"):
+    elif asset_failures or json_problems or tw_stale or us_freshness == "STALE" or qa_line in ("FAIL", "CANCELLED"):
         overall = "DEGRADED"
-    elif asset_unknown or tw_freshness_unknown or qa_line != "PASS":
+    elif asset_unknown or tw_freshness_unknown or us_freshness == "UNKNOWN" or qa_line != "PASS":
         overall = "UNKNOWN"
     else:
         overall = "HEALTHY"
@@ -671,6 +708,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         f"台股：{smeta.get('as_of', '未取得')}（{smeta.get('count', '未取得')} 檔）",
         f"台股行情新鮮度：{tw_freshness_line}",
         f"美股：{umeta.get('as_of', '未取得')}（{umeta.get('count', '未取得')} 檔）",
+        f"美股行情新鮮度：{us_freshness_line}",
         f"台股 ETF：{emeta.get('as_of', '未取得')}（上市 {emarkets.get('TWSE', 0)}／上櫃 {emarkets.get('TPEx', 0)} 檔）",
         f"台股 ETF 持股：{holdings_line}",
         f"美股 ETF：{usetf_meta.get('as_of', '未取得')}（{usetf_meta.get('count', '未取得')} 檔）",

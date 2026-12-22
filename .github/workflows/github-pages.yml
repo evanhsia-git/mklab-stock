@@ -37,6 +37,13 @@ jobs:
           python scripts/build_pages.py
           python -m json.tool "${{ runner.temp }}/pages-site/assets/admin-auth.json" > /dev/null
           ! grep -R "PR-only-test-password-123" "${{ runner.temp }}/pages-site"
+      - name: Build check without ADMIN_PASSWORD (only the download section is disabled)
+        env:
+          ADMIN_PASSWORD: ""
+          PAGES_OUTPUT_DIR: ${{ runner.temp }}/pages-site-no-password
+        run: |
+          python scripts/build_pages.py
+          grep -q '"enabled":false' "${{ runner.temp }}/pages-site-no-password/assets/admin-auth.json"
 
   detect-published-content:
     # A failed/cancelled daily-update must never publish a new site snapshot.

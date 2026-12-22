@@ -141,6 +141,11 @@ def _us_trade_date(rel):
             meta = json.load(f).get("meta") or {}
     except (OSError, ValueError):
         return None
+    return us_trade_date_from_meta(meta)
+
+
+def us_trade_date_from_meta(meta):
+    """同 _us_trade_date，直接吃已載入的 meta（telegram_report 讀線上檔案時共用）。"""
     if "trade_date" in meta:
         return _valid_iso_date(meta["trade_date"]) if meta.get("finalized") else None
     try:

@@ -319,6 +319,7 @@
   const r=await fetch(ADMIN_AUTH_URL,{cache:'no-store'});
   if(!r.ok)throw new Error('管理員驗證設定尚未部署（HTTP '+r.status+'）。');
   const d=await r.json();
+  if(d.enabled===false)return d;
   if(d.algorithm!=='PBKDF2-HMAC-SHA256'||!Number.isInteger(d.iterations)||d.iterations<100000||!/^[0-9a-f]{32}$/.test(d.salt)||!/^[0-9a-f]{64}$/.test(d.verifier))throw new Error('管理員驗證設定格式錯誤。');
   return d;
  }
@@ -357,7 +358,19 @@
    else sessionStorage.removeItem(ADMIN_SESSION_KEY);
   }catch(_){sessionStorage.removeItem(ADMIN_SESSION_KEY);}
  }
- restoreAdminSession();
+ // 未設定 ADMIN_PASSWORD 時只停用下載區，頁面其他功能照常。
+ async function initAdminGate(){
+  try{adminAuth=await loadAdminAuth();}catch(_){return;}
+  if(adminAuth.enabled===false){
+   sessionStorage.removeItem(ADMIN_SESSION_KEY);
+   $('adminPassword').disabled=true;$('adminUnlock').disabled=true;
+   $('adminPassword').placeholder='未啟用';
+   $('adminMessage').textContent='網站尚未設定管理員密碼，下載區停用；其他功能不受影響。';
+   return;
+  }
+  restoreAdminSession();
+ }
+ initAdminGate();
  const CACHE_DB='mklab-status-cache',CACHE_STORE='snapshots',CACHE_KEY='dashboard-v1',CACHE_TTL=60*60*1000;
  function openDashboardCache(){
   return new Promise((resolve,reject)=>{

@@ -137,7 +137,7 @@
 | `corporate-actions-candidates.json`、`corporate-actions-schedule.json` | 事件偵測與預告的工作檔，目前都是空清單 |
 | `reference/`、`raw/`、`etf-source-urls.json`、`ETF_SOURCE_REGISTRY.md` | 參考資料、原始來源與來源登記；`raw/official` 內有人工備援檔 |
 | `schema/`、`fetch-log.json`、`history-repair-log.json` | 驗證規格、更新狀態與修復紀錄 |
-| `digest/` | 每日摘要，另含使用者家用電腦執行的 `fetch_mega_nav_home.py` |
+| `digest/` | 每日摘要 |
 | `ETF_DATA_ENHANCEMENT_PLAN.md`、`ETF_FEE_CORRECTION_LIST.csv` | 文件與費率更正紀錄，可另行封存 |
 | `tmp/` | 價格稽核檔，由美股稽核檔的工作另行決定 |
 
