@@ -360,7 +360,7 @@ git push 到 main
 | 30 9 * * 1-5 | 週一~五 17:30 | tw-etf-nav, tw-etf-holdings (+ tw-etf-qa 如果週一) | 台股晚班 |
 | 30 10 * * 6,0 | 週六 18:30 / 週日 18:30 | tw-etf-meta (如果週日) | 週末班 (週日更新 ETF Meta) |
 | 0 13 * * * | 每日 21:00 | ckd tw-etf-nav/holdings/meta/qa | 到期補跑班 |
-| 0 15 * * 0-4 | 週一~五 23:00 | ckd tw-etf-nav/holdings/meta/qa | 最終補跑 |
+| 0 15 * * 1-5 | 週一~五 23:00 | ckd tw-etf-nav/holdings/meta/qa | 最終補跑 |
 | 30 22 * * 1-5 | 週二~六 06:30 | ckd tw-etf-nav/holdings/meta/qa | 跨市場自癒 (美股班補檢台股 ETF NAV) |
 
 ### 7.2 tw-etf 資料流 (依序)
