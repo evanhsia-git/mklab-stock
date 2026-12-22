@@ -1,14 +1,14 @@
-# MKLAB-STOCK v2.2 — P5 TW ETF 資料獨立化前置盤點報告（第九輪最終修正）
+# MKLAB-STOCK v2.2 — P5 TW ETF 資料獨立化前置盤點報告（第十輪最終收尾）
 
 **版本**：v1.5  
 **日期**：2026-12-21 (Asia/Taipei)  
 **基準 SHA**：`dc574d1f31c0afcf7b782a1795aa88ec189bf966` (origin/main, PR #222 已合併)  
 **工作分支**：`plan/v2.2-p5-tw-etf-inventory`  
-**分支 HEAD（本輪開始時）**：`6b11b2c9cbafb2787ec9e0343da68614c365b45d`  
-**分支 HEAD（本輪完成後）**：待推送後確認  
+**分支 HEAD（本輪開始時）**：`99431ae55c64e75f91c762f493e0b0a57e934323`（與 GitHub 實際一致）  
+**分支 HEAD（本輪完成後）**：不寫入本報告，避免報告提交造成自我參照循環。最新 HEAD 請以 GitHub PR #223 即時資訊為準。  
 **PR**：#223 (Draft，等待人工審查及批准)  
 **本階段性質**：唯讀盤點、證據蒐集、依賴分析及遷移方案設計。**不執行任何實際資料遷移。**  
-**本輪修正**：SHA 與版本資訊統一、JSON 重複 Key 稽核程式路徑追蹤修正、PR Body 與報告內容一致性檢查。
+**本輪修正**：SHA 自我參照問題永久停止、JSON 重複 Key 稽核說明修正、PR Body 與報告內容一致性檢查。
 
 ---
 
@@ -449,7 +449,7 @@ for name, path, key, eligible_set in [
 
 | 檔案 | 修改內容 |
 |------|----------|
-| `P5_TW_ETF_INVENTORY_REPORT.md` | 第八輪修正：SHA 與版本資訊統一（HEAD=c6d357000001510f6b6b107f4462dc58a4db9b9e）、正式分類函式 `classify_new_listing_market_data()` PARTIAL 重現（source_close=None、無官方快照）、JSON 重複 key 檢查程式修正（加入 Counter import、加入路徑輸出）、PR mergeable 調查 |
+| `P5_TW_ETF_INVENTORY_REPORT.md` | 第十輪修正：SHA 自我參照問題永久停止（不寫死本輪完成後 HEAD）、JSON 重複 Key 稽核說明修正（明確 object_pairs_hook 路徑限制）、PR Body 與報告內容一致性檢查。 |
 
 ---
 
@@ -474,11 +474,13 @@ for name, path, key, eligible_set in [
 
 ### 11.1 SHA 一致性檢查結果
 
-| SHA 類型 | 報告開頭 | 報告第 12 節 | GitHub 實際 | 一致性 |
-|----------|----------|--------------|-------------|---------|
-| Base SHA | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | ✅ 一致 |
-| Head SHA (本輪開始時) | `6b11b2c9cbafb2787ec9e0343da68614c365b45d` | `6b11b2c9cbafb2787ec9e0343da68614c365b45d` | `6b11b2c9cbafb2787ec9e0343da68614c365b45d` | ✅ 一致 |
-| Head SHA (本輪完成後) | `847319ce5dc9b26837c8938ff976151531b55195` | `847319ce5dc9b26837c8938ff976151531b55195` | ✅ 一致 |
+| SHA 類型 | 報告開頭 | GitHub 實際 | 一致性 |
+|----------|----------|-------------|---------|
+| Base SHA | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` | ✅ 一致 |
+| Head SHA (本輪開始時) | `99431ae55c64e75f91c762f493e0b0a57e934323` | `99431ae55c64e75f91c762f493e0b0a57e934323` | ✅ 一致 |
+| Head SHA (本輪完成後) | 不寫入本報告 | 以 GitHub PR #223 即時資訊為準 | 避免自我參照循環 |
+
+**說明**：本報告不再寫死「本輪完成後 HEAD SHA」，避免報告提交後因產生新 commit 而導致報告內 SHA 與 GitHub 實際不一致。最新 HEAD 請以 GitHub PR #223 頁面顯示為準。
 
 ### 11.2 PR mergeable 調查
 
@@ -489,7 +491,7 @@ for name, path, key, eligible_set in [
 | mergeable | MERGEABLE | GitHub 推送後計算為 MERGEABLE |
 | merged | false | PR 未合併 |
 | base | main | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` |
-| head | plan/v2.2-p5-tw-etf-inventory | `6b11b2c9cbafb2787ec9e0343da68614c365b45d` |
+| head | plan/v2.2-p5-tw-etf-inventory | `99431ae55c64e75f91c762f493e0b0a57e934323` |
 | merge conflict | 未知 | GitHub mergeable=MERGEABLE，無衝突 |
 
 ### 11.3 CI/QA 結果
@@ -508,7 +510,7 @@ for name, path, key, eligible_set in [
 | PR 編號 | #223 |
 | PR 狀態 | OPEN / Draft |
 | 工作分支 | `plan/v2.2-p5-tw-etf-inventory` |
-| 分支 HEAD | `847319ce5dc9b26837c8938ff976151531b55195`（本輪完成後 HEAD，與開頭一致） |
+| 分支 HEAD | 不寫入本報告，避免報告提交造成自我參照循環。最新 HEAD 請以 GitHub PR #223 即時資訊為準。 |
 | Base SHA | `dc574d1f31c0afcf7b782a1795aa88ec189bf966` |
 | PR URL | https://github.com/evanhsia-git/mklab-stock/pull/223 |
 | 修改檔案 | `P5_TW_ETF_INVENTORY_REPORT.md` |
