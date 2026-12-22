@@ -122,7 +122,9 @@ class TestP2InternationalMarket(unittest.TestCase):
         # 下一次排程更新前仍含已停止追蹤的 ^TPX
         tracked = [i for i in indices if i["yf"] != "^TPX"]
         self.assertEqual(len(tracked), 20, f"indices.json 追蹤中的指數應為 20 筆，實際 {len(tracked)}")
-        self.assertEqual(len(etfs), 19, f"indices.json etfs 應為 19 筆，實際 {len(etfs)}")
+        # 同理，1306.T 要到下一次排程更新才會出現
+        existing = [e for e in etfs if e["yf"] != "1306.T"]
+        self.assertEqual(len(existing), 19, f"1306.T 以外的 etfs 應為 19 筆，實際 {len(existing)}")
 
     def test_write_month_file_integration(self):
         """D. Shared Writer 整合 - 寫入並驗證。"""
