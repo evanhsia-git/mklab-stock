@@ -361,6 +361,7 @@
     jsData,
     stocks,
     indices,
+    macro,
     twiiKline,
     historyOn,
     freshness,
