@@ -37,17 +37,17 @@ def reject_constant(value):
 
 # 報告完整性契約（Data Protection v2.1）— 單一真相源（2026-11-26 七檔併四檔：
 # qa_checks.json 移入本檔，qa_gate.py 匯入本模組的常數；verdict 不 import qa_gate，無循環）。
-# 新增/移除檢查時更新 EXPECTED_CHECKS_TOTAL 與 REQUIRED_CHECKS；條件式項
-#（TWSE_T_MINUS_1/US_RETURNS_MISSING 等）只在特定資料條件出現，執行數允許浮動：
-# 下限 TOTAL-CONDITIONAL_CHECK_SLACK 檢查漏跑，上限不設（資料品質規則有問題時
+# 新增/移除檢查時更新 EXPECTED_CHECKS_TOTAL 與 REQUIRED_CHECKS；資料規則的
+# 條件式項（TWSE_T_MINUS_1/US_RETURNS_MISSING 等）與逐頁的 JS 語法檢查數量會浮動，各以一個群組計數；
+# 其餘少跑任何一項即拒絕，上限不設（資料品質規則有問題時
 # 拆多條動態名屬合法增加，交由 verdict 判定）。required 只列 name 恆穩定項
 #（禁止動態/條件式 name——通過時為聚合名，有問題時以 [CODE] 動態名呈現，故不列入；
 # 其保護由 expected_checks_total 總數涵蓋——漏跑任何一項都會被攔）。
 # 報告自報的 required_checks 僅資訊性，且必須與此契約一致（防縮減宣告）。
 _CONTRACT = {
     "schema_version": "2.0",
-    "expected_checks_total": 72,  # 固定檢查 69 項＋3 個條件式項；Data [CODE] 動態警告以一個檢查群組計數
-    "conditional_check_slack": 3,
+    "expected_checks_total": 61,  # 固定檢查 59 項＋資料規則群組＋JS 語法群組
+    "conditional_check_slack": 0,
     "required_checks": [
         "股票代號唯一",
         "無髒值 (NaN/null/undefined/Infinity/空字串/非法'-')",
@@ -85,21 +85,26 @@ EXPECTED_CHECKS_FLOOR = EXPECTED_CHECKS_TOTAL - CONDITIONAL_CHECK_SLACK
 REQUIRED_CHECKS = tuple(_CONTRACT["required_checks"])
 
 
-def effective_check_count(checks):
-    """資料品質動態警告以一個群組計數，避免修好警告反而觸發掃描不足。
+def _group(item):
+    """數量會隨資料或頁面增減的檢查所屬群組；固定檢查回傳 None。"""
+    cat, name = (item.get("cat"), item.get("name")) if isinstance(item, dict) else (None, None)
+    if not isinstance(name, str):
+        return None
+    if cat == "Data" and name.startswith("[") and "]" in name:
+        return "data-rules"
+    if cat == "JS" and name.startswith("syntax:"):
+        return "js-syntax"
+    return None
 
-    qa_gate 有資料問題時會把 Data [CODE] 拆成多列；無問題時則輸出一列聚合 PASS。
-    完整性契約應計算固定檢查＋一個資料規則群組，而不是把每個警告都當成固定項。
+
+def effective_check_count(checks):
+    """固定檢查數＋浮動群組數（每群組計一項）。
+
+    資料規則有問題時拆成多列 [CODE]，JS 語法依頁面的 <script> 區塊逐列；
+    修好警告或增減頁面都不該被誤判為漏跑，也不該掩蓋其他檢查漏跑。
     """
-    dynamic_count = sum(
-        1 for item in checks
-        if isinstance(item, dict)
-        and item.get("cat") == "Data"
-        and isinstance(item.get("name"), str)
-        and item["name"].startswith("[")
-        and "]" in item["name"]
-    )
-    return len(checks) - max(0, dynamic_count - 1)
+    groups = [_group(item) for item in checks]
+    return groups.count(None) + len(set(groups) - {None})
 
 
 # 2026-11-25 整合 ChatGPT v2.1：status 枚舉常數化（產生端 qa_gate.py 的四值對應）
