@@ -1064,7 +1064,7 @@ jobs:
     needs: [schedule-guard, tw-stock, tw-etf, us-stock, us-etf, global-market]
     if: always() && needs.schedule-guard.outputs.allowed == 'true' && github.event.schedule != '15 11 * * 1-5'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       # ── 每日統一稽核（Phase 8B P0-5）：五個資料 job 併發 push 完成後，在資料合併後的
       #    main 上跑 database_audit.py（唯讀掃描）→ 產生/推送 coverage.json＋gaps.json。
@@ -1093,12 +1093,20 @@ jobs:
           if [ "$DW" = "6" ] || [ "$DW" = "7" ]; then MODE=weekly; fi
           if [ "$DOM" = "01" ]; then MODE=full; fi
           echo "稽核模式: $MODE（台北週$DW／日$DOM）"
-          python3 scripts/database_audit.py --mode "$MODE"
+          # 稽核 → 向官方日行情核對新的未成交候選並延伸交易日曆 → 以核對結果重跑稽核。
+          # 核對失敗只代表候選維持待驗證，不影響稽核本身。
+          audit() {
+            python3 scripts/database_audit.py --mode "$MODE" || return 1
+            timeout 300 python3 skills/data/verify_no_close.py --max-days 20 \
+              || echo "::warning::未成交候選官方核對未完成，維持待驗證"
+            python3 scripts/database_audit.py --mode "$MODE"
+          }
+          audit
 
           ok=0
           changed=0
           for attempt in 1 2; do
-            git add data/coverage.json data/gaps.json
+            git add data/coverage.json data/gaps.json data/reference/official-no-close-daily.json data/reference/trade-calendar.json
 
             # 先檢查 staged diff；只有確定無變更才可視為正常 no-op。
             if git diff --cached --quiet; then
@@ -1128,7 +1136,7 @@ jobs:
             fi
             git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
             git checkout -B main refs/remotes/origin/main
-            python3 scripts/database_audit.py --mode "$MODE"
+            audit
           done
 
           if [ "$ok" != "1" ]; then

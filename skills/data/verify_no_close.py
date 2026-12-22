@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""向官方全市場日行情逐日核對「K 線缺日是否真的沒有收盤價」。
+
+讀 data/gaps.json 的 UNTRADED_CANDIDATE（待驗證）→ 每個日期各抓一次官方日行情表 →
+分三類：
+- 官方表有列、收盤價為無成交標記 → no_close（登錄）
+- 官方表當日完整、但沒有該代號   → no_row（登錄；停牌或當日無任何成交）
+- 官方表有收盤價                 → 資料真的漏收：不登錄，列出日期供 backfill_history.py --bulk 回補
+
+結果寫入 data/reference/official-no-close-daily.json；database_audit.py 讀取後把已核實日期標為
+resolved。gaps.json 每輪重產，不得手改。抓取失敗的日期不登錄，維持待驗證，下次再試。
+
+另外以同一張證交所表延伸 data/reference/trade-calendar.json 的台股交易日。
+
+用法：
+  python skills/data/verify_no_close.py [--max-days 40] [--dry-run] [--cache DIR]
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.request
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.abspath(os.path.join(HERE, "..", "..", "data"))
+REGISTRY = os.path.join(DATA, "reference", "official-no-close-daily.json")
+SCHEMA_VERSION = "1.0.0"
+SOURCES = {
+    "TWSE": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=ALLBUT0999",
+    "TPEX": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
+}
+MIN_ROWS = {"TWSE": 1000, "TPEX": 600}  # 低於此視為表格不完整，不得據以判定「無此代號」
+NO_CLOSE = {"--", "---", "----", "—", ""}
+
+
+def _num(value):
+    text = str(value if value is not None else "").replace(",", "").strip()
+    if text in NO_CLOSE:
+        return None
+    return float(text)  # 其他非數字內容直接報錯，不猜測
+
+
+def parse_table(market, raw, date):
+    """官方日行情 → {代號: 收盤價或 None}；日期不符、缺欄位或筆數不足一律報錯。"""
+    compact = date.replace("-", "")
+    if market == "TWSE" and "沒有符合條件的資料" in str(raw.get("stat") or ""):
+        raise NoTrading(date)
+    if str(raw.get("date") or "") != compact:
+        raise ValueError(f"{market} 回傳日期 {raw.get('date')!r} 與 {date} 不符")
+    code_name, close_name = ("證券代號", "收盤價") if market == "TWSE" else ("代號", "收盤")
+    out = {}
+    for table in raw.get("tables") or []:
+        fields = [str(f).strip() for f in table.get("fields") or []]
+        if code_name in fields and close_name in fields:
+            ci, pi = fields.index(code_name), fields.index(close_name)
+            for row in table.get("data") or []:
+                out[str(row[ci]).strip()] = _num(row[pi])
+    if len(out) < MIN_ROWS[market]:
+        raise ValueError(f"{market} {date} 僅 {len(out)} 筆，表格不完整")
+    return out
+
+
+def fetch_table(market, date, cache=None, attempts=4, timeout=25):
+    path = os.path.join(cache, f"{market}-{date}.json") if cache else None
+    if path and os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    url = SOURCES[market].format(date=date.replace("-", "" if market == "TWSE" else "/"))
+    last = None
+    for i in range(attempts):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "mklab-stock/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                out = parse_table(market, json.loads(r.read().decode("utf-8")), date)
+            if path:
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(out, f)
+            return out
+        except NoTrading:
+            raise
+        except Exception as e:  # noqa: BLE001 — 單日失敗只代表該日維持待驗證
+            last = e
+            time.sleep(3 * (i + 1))
+    raise RuntimeError(f"{market} {date} 抓取失敗：{last}")
+
+
+class NoTrading(Exception):
+    """證交所明確回覆該日沒有行情（休市）。"""
+
+
+def is_trading_day(date, attempts=4, timeout=25):
+    """證交所當日全市場表：完整→True；明確查無資料→False；其他狀況報錯，不猜測。"""
+    try:
+        fetch_table("TWSE", date, attempts=attempts, timeout=timeout)
+        return True
+    except NoTrading:
+        return False
+
+
+def extend_calendar(doc, now, probe=is_trading_day):
+    """把日曆末日之後、已過隔日 06:00 定稿期限的工作日逐日向證交所確認後補進台股日曆。
+
+    遇到無法確認的日期即停止：日曆不可跳過未確認日，否則漏收的交易日會被當成休市。
+    回傳新增的交易日。"""
+    tw = doc["tw"]
+    days = tw["trading_days"]
+    day, added = dt.date.fromisoformat(days[-1]) + dt.timedelta(days=1), []
+    last_final = (now - dt.timedelta(hours=30)).date()  # D 日於 D+1 06:00 定稿
+    while day <= last_final:
+        if day.weekday() < 5:
+            try:
+                trading = probe(day.isoformat())
+            except RuntimeError as e:
+                print(f"[calendar] ⚠️ {day} 無法確認，停止延伸：{e}")
+                break
+            if trading:
+                added.append(day.isoformat())
+            else:
+                print(f"[calendar] {day} 證交所無行情，視為休市")
+        day += dt.timedelta(days=1)
+    days.extend(added)
+    return added
+
+
+def pending_dates(gaps_doc):
+    """{代號: {日期}}：尚未核實的未成交候選。"""
+    out = defaultdict(set)
+    for g in gaps_doc.get("gaps") or []:
+        if g.get("gap_type") == "UNTRADED_CANDIDATE" and g.get("status") == "pending_verification":
+            out[g["symbol"]].update(g.get("missing_date") or [])
+    return out
+
+
+def classify(pending, market_of, tables):
+    """→ (registry_updates, traded)；沒有官方表的日期不出現在任何一邊。"""
+    updates, traded = {}, defaultdict(list)
+    for sym, dates in sorted(pending.items()):
+        market = market_of.get(sym)
+        for d in sorted(dates):
+            table = tables.get((market, d))
+            if table is None:
+                continue
+            if table.get(sym) is not None:
+                traded[d].append(sym)
+                continue
+            rec = updates.setdefault(sym, {"market": market, "no_close": [], "no_row": []})
+            rec["no_close" if sym in table else "no_row"].append(d)
+    return updates, dict(sorted(traded.items()))
+
+
+def merge_registry(doc, updates, today):
+    symbols = dict((doc or {}).get("symbols") or {})
+    for sym, rec in updates.items():
+        old = symbols.get(sym) or {"market": rec["market"], "no_close": [], "no_row": []}
+        no_close = set(old["no_close"]) | set(rec["no_close"])
+        symbols[sym] = {"market": rec["market"], "no_close": sorted(no_close),
+                        "no_row": sorted((set(old["no_row"]) | set(rec["no_row"])) - no_close)}
+    return {"schema_version": SCHEMA_VERSION, "verified_at": today, "sources": SOURCES,
+            "note": "官方日行情逐日核對：no_close＝有列但無收盤價；no_row＝當日全市場表沒有該代號。"
+                    "由 skills/data/verify_no_close.py 維護，勿手改。",
+            "symbols": dict(sorted(symbols.items()))}
+
+
+def dump_registry(doc, path=REGISTRY):
+    """一個代號一行：每日新增日期時 diff 只動到該行。"""
+    head = {k: v for k, v in doc.items() if k != "symbols"}
+    text = json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ',\n "symbols": {\n'
+    text += ",\n".join(f"  {json.dumps(s)}: {json.dumps(r, separators=(',', ':'))}"
+                       for s, r in doc["symbols"].items()) + "\n }\n}\n"
+    json.loads(text)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(path + ".tmp", path)
+
+
+def _load(rel):
+    try:
+        with open(os.path.join(DATA, rel), encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="官方逐日核對未成交候選")
+    ap.add_argument("--max-days", type=int, default=0, help="最多抓幾張日行情表（新日期優先；0＝不限）")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--cache", help="已抓表格的暫存目錄，可中斷續跑")
+    args = ap.parse_args(argv)
+    if args.cache:
+        os.makedirs(args.cache, exist_ok=True)
+
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+    today = now.date().isoformat()
+    cal_path = os.path.join(DATA, "reference", "trade-calendar.json")
+    calendar = _load("reference/trade-calendar.json")
+    added = extend_calendar(calendar, now) if calendar.get("tw") else []
+    if added:
+        print(f"[calendar] 台股交易日曆新增 {added}")
+        if not args.dry_run:
+            calendar["generated_at"] = today
+            with open(cal_path + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(calendar, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+            os.replace(cal_path + ".tmp", cal_path)
+
+    pending = pending_dates(_load("gaps.json"))
+    market_of = {s: ("TPEX" if str(r.get("market")).upper() == "TPEX" else "TWSE")
+                 for s, r in (_load("reference/delisted-securities.json").get("securities") or {}).items()}
+    market_of.update({r["sym"]: r.get("source") for r in _load("stocks.json").get("stocks", [])
+                      if r.get("source") in SOURCES})
+    keys = sorted({(market_of[s], d) for s, ds in pending.items() if s in market_of for d in ds},
+                  key=lambda k: k[1], reverse=True)
+    if args.max_days:
+        keys = keys[:args.max_days]
+
+    tables, failed = {}, []
+
+    def job(key):
+        try:
+            tables[key] = fetch_table(*key, cache=args.cache)
+        except (RuntimeError, NoTrading) as e:
+            failed.append(key)
+            print(f"[verify] ⚠️ {e}（維持待驗證）", flush=True)
+        if not args.cache:
+            time.sleep(0.5)
+
+    with ThreadPoolExecutor(2) as twse, ThreadPoolExecutor(2) as tpex:
+        for key in keys:
+            (twse if key[0] == "TWSE" else tpex).submit(job, key)
+
+    updates, traded = classify(pending, market_of, tables)
+    n = sum(len(r["no_close"]) + len(r["no_row"]) for r in updates.values())
+    print(f"[verify] 核對 {len(tables)}/{len(keys)} 張官方表：{len(updates)} 檔、{n} 筆確認無收盤價；"
+          f"{sum(map(len, traded.values()))} 筆官方有收盤價（資料漏收）；{len(failed)} 張抓取失敗")
+    for d, syms in traded.items():
+        print(f"[verify] 需回補 {d}：{len(syms)} 檔 {syms[:6]}{'…' if len(syms) > 6 else ''}")
+    if updates and not args.dry_run:
+        dump_registry(merge_registry(_load("reference/official-no-close-daily.json"), updates, today))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

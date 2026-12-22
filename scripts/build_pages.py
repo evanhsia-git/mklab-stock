@@ -109,9 +109,51 @@ def build_audit_status(data_dir: Path, now: datetime | None = None,
     return result
 
 
+# v2.2 六大領域目標檔案（使用者 2026-12-22 確認的樹狀圖）：領域 → (名稱, [(分類, 是否為月份檔)])
+DOMAIN_FILES = {
+    "global-market": ("P1 國際總體市場", [("indices", True), ("macro", True), ("alternatives", True)]),
+    "international-market": ("P2 國際股票及 ETF", [("indices", True), ("stocks", True), ("etfs", True)]),
+    **{domain: (label, [("info", False), ("market", True), (extra, True), ("corporate", True)])
+       for domain, label, extra in (
+           ("us-etf", "P3 美國 ETF", "holdings"), ("us-stock", "P4 美國個股", "financial"),
+           ("tw-etf", "P5 台灣 ETF", "holdings"), ("tw-stock", "P6 台灣個股", "financial"))},
+}
+
+
+def build_domain_status(data_dir: Path) -> list[dict]:
+    """盤點六大領域目標檔案：以檔內實際筆數判定，不採信檔案自述的狀態。
+
+    state：ready 有資料／empty 空殼／missing 尚未建立／invalid 無法讀取。"""
+    domains = []
+    for domain, (label, categories) in DOMAIN_FILES.items():
+        prefix = "international" if domain == "international-market" else domain
+        files = []
+        for category, monthly in categories:
+            base = f"{prefix}-{category}"
+            found = sorted((data_dir / domain).glob(f"{base}-[0-9][0-9][0-9][0-9]-[0-9][0-9].json"
+                                                    if monthly else f"{base}.json"))
+            entry = {"category": category, "state": "missing", "records": None, "as_of": None,
+                     "path": f"data/{domain}/{base}{'-YYYY-MM' if monthly else ''}.json"}
+            if found:
+                entry["path"] = f"data/{domain}/{found[-1].name}"
+                try:
+                    doc = json.loads(found[-1].read_text(encoding="utf-8"))
+                    rows = max((len(v) for k, v in doc.items() if k != "meta" and isinstance(v, (list, dict))),
+                               default=0)
+                    entry.update(state="ready" if rows else "empty", records=rows,
+                                 as_of=str((doc.get("meta") or {}).get("as_of") or "")[:10] or None)
+                except (OSError, UnicodeError, ValueError, AttributeError):
+                    entry["state"] = "invalid"
+            files.append(entry)
+        domains.append({"domain": domain, "label": label, "files": files,
+                        "ready": sum(f["state"] == "ready" for f in files), "total": len(files)})
+    return domains
+
+
 def write_audit_status(output_dir: Path) -> dict:
     """Write the build-time audit snapshot into the Pages data payload."""
     status = build_audit_status(ROOT / "data")
+    status["domains"] = build_domain_status(ROOT / "data")
     target = output_dir / "data" / "build-audit-status.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
