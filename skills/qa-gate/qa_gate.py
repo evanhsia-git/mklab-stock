@@ -44,6 +44,8 @@ for _p in (os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "skills", "h
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import market_months  # noqa: E402  # P1／P2 月檔的讀取規則（與讀取端共用）
+
 try:
     import corporate_actions  # 公司行為單一邏輯源（skills/data）
     _CA_IMPORT_ERROR = None
@@ -841,33 +843,6 @@ def _current_month() -> str:
     return dt.datetime.now(_TAIPEI).strftime("%Y-%m")
 
 
-# 月初寬限天數：涵蓋元旦與週末，等 global-indices 本月第一次成功寫檔。
-_MONTH_ROLLOVER_GRACE_DAYS = 5
-
-
-def _p1p2_month_paths(month: str) -> list:
-    return [os.path.join(ROOT, "data", *parts) for parts in (
-        ("global-market", f"global-market-indices-{month}.json"),
-        ("global-market", f"global-market-macro-{month}.json"),
-        ("international-market", f"international-indices-{month}.json"),
-        ("international-market", f"international-etfs-{month}.json"),
-    )]
-
-
-def _monthly_files_month(now=None) -> str:
-    """P1/P2 月檔應驗證的月份。
-
-    這道閘門由所有資料 job 共用，但月檔只由 global-market job 產生。月初若直接要求當月檔，
-    在它第一次寫檔前，其他 job 都會被擋下。因此當月檔「全部」尚未產生且在寬限期內時，
-    改驗證上個月；只缺一部分代表寫入器異常，仍依當月判定為錯誤。
-    """
-    now = now or dt.datetime.now(_TAIPEI)
-    month = now.strftime("%Y-%m")
-    if now.day > _MONTH_ROLLOVER_GRACE_DAYS or any(map(os.path.isfile, _p1p2_month_paths(month))):
-        return month
-    return (now.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
-
-
 def _load_json_file(rel_path: str) -> dict | None:
     """讀取 JSON 檔案，失敗回 None。"""
     full = os.path.join(ROOT, rel_path)
@@ -906,24 +881,6 @@ def _is_us_etf_yf(yf: str) -> bool:
         return False
     # 必須是純英文字母代號
     return yf.isascii() and yf.isalpha()
-
-
-def _validate_indices_structure(doc) -> bool:
-    """驗證新月份檔結構：根節點為 dict，indices 為 list。"""
-    if not isinstance(doc, dict):
-        return False
-    if not isinstance(doc.get("indices"), list):
-        return False
-    return True
-
-
-def _validate_etfs_structure(doc) -> bool:
-    """驗證 ETF 月份檔結構：根節點為 dict，etfs 為 list。"""
-    if not isinstance(doc, dict):
-        return False
-    if not isinstance(doc.get("etfs"), list):
-        return False
-    return True
 
 
 def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> bool:
@@ -1004,146 +961,142 @@ def _is_tw_etf_yf(yf: str) -> bool:
     return yf.endswith(".TW") or yf.endswith(".TWO")
 
 
-def _sec_p1p2_monthly_files():
-    """驗證 P1/P2 新月份檔存在與內容正確性。
+# P1／P2 月檔：(領域, 類別, 資料鍵, 檔名開頭, 是否必備)。不必備者缺漏只警告：
+# alternatives 缺漏時讀取端會改用 macro 舊格式或 indices.json；國際個股網站尚未使用。
+_P1P2_FILES = (
+    ("global-market", "indices", "indices", "global-market/global-market-indices", True),
+    ("global-market", "macro", "macro", "global-market/global-market-macro", True),
+    ("global-market", "alternatives", "alternatives", "global-market/global-market-alternatives", False),
+    ("international-market", "indices", "indices", "international-market/international-indices", True),
+    ("international-market", "etfs", "etfs", "international-market/international-etfs", True),
+    ("international-market", "stocks", "stocks", "international-market/international-stocks", False),
+)
 
-    檢查：
-    - global-market-indices-YYYY-MM.json 存在且有 indices 陣列
-    - international-indices-YYYY-MM.json 存在且有 14 個指數、CN/HK/JP/KR/EU 分類
-    - international-etfs-YYYY-MM.json 存在且有 8 檔 ETF、CN/HK/JP/EU 分類
-    - 舊 indices.json 未被刪除（相容性備援）
+
+def _p1p2_expected(config: dict) -> dict:
+    """依 indices-config.json 列出每個月檔應有的代號。"""
+    markets = config.get("markets") or []
+    intl = [m for m in markets if m.get("market") not in ("TW", "US")]
+    macro = config.get("macro") or []
+    return {
+        ("global-market", "indices"): {i["yf"] for m in markets for i in m.get("indices") or []},
+        ("global-market", "macro"): {i["id"] for i in macro if i.get("group") != "alternatives"},
+        ("global-market", "alternatives"): {i["id"] for i in macro if i.get("group") == "alternatives"},
+        **{("international-market", k): {i["yf"] for m in intl for i in m.get(k) or []} for k in ("indices", "etfs", "stocks")},
+    }
+
+
+def _p1p2_points(doc: dict, data_key: str) -> list:
+    """把月檔攤平為 (代號, 日期, 數值)；macro 類取 history，舊格式沒有 history 時取頂層那一天。
+
+    舊格式會為抓不到的標的留一列 close 與 as_of 皆為 null 的佔位，不算資料。
     """
+    data = doc[data_key]
+    if isinstance(data, dict):
+        return [(k, p.get("as_of"), p.get("value")) for k, e in data.items() for p in (e.get("history") or [e])]
+    return [(_canonical_key(r), r.get("as_of"), r.get("close")) for r in data if r.get("close") is not None]
+
+
+def _p1p2_doc_errors(doc, domain: str, category: str, data_key: str, month: str, today: str) -> list:
+    if not isinstance(doc, dict) or not isinstance(doc.get("meta"), dict):
+        return ["不是有效的月份檔（讀不到或缺少 meta）"]
+    meta, data = doc["meta"], doc.get(data_key)
+    is_object = category in ("macro", "alternatives")
+    if not isinstance(data, dict if is_object else list) or not data:
+        return [f"{data_key} 為空或型態錯誤"]
+    if not all(isinstance(r, dict) for r in (data.values() if is_object else data)):
+        return [f"{data_key} 含有非物件的資料"]
+    errors = [f"meta.{k} 為 {meta.get(k)}，預期 {want}" for k, want in (
+        ("data_domain", domain), ("data_category", category), ("month", month), ("record_count", len(data)))
+        if meta.get(k) != want]
+    points = _p1p2_points(doc, data_key)
+    keys = [(k, d) for k, d, _ in points]
+    if len(keys) != len(set(keys)):
+        errors.append("同一標的同一天出現重複資料")
+    bad_date = sorted({f"{k} {d}" for k, d, _ in points if not str(d or "").startswith(month) or str(d) > today})
+    if bad_date:
+        errors.append(f"日期不屬於 {month} 或晚於今天：{bad_date[:5]}")
+    bad_value = [f"{k} {d}" for k, d, v in points if (
+        isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or (not is_object and v <= 0))]
+    if bad_value:
+        errors.append(f"數值無效：{bad_value[:5]}")
+    if domain == "international-market":
+        wrong = [_canonical_key(r) for r in data if r.get("market") not in ("CN", "HK", "JP", "KR", "EU")]
+        if wrong:
+            errors.append(f"市場分類無效：{wrong[:5]}")
+    return errors
+
+
+def _p1p2_findings(now=None):
+    """檢查 P1／P2 月檔，回傳 (errors, warns, notes)。
+
+    這道閘門由所有資料 job 共用，但月檔只由 global-market job 產生，且各市場開市日不同（元旦當天只有加密貨幣）。
+    因此月初與讀取端一樣合併上個月一起看，不要求本月檔已經齊全。
+    """
+    now = now or dt.datetime.now(_TAIPEI)
+    today, month = now.strftime("%Y-%m-%d"), now.strftime("%Y-%m")
+    stale_before = (now - dt.timedelta(days=10)).strftime("%Y-%m-%d")
+    expected = _p1p2_expected(_load_json_file(os.path.join("data", "indices-config.json")) or {})
+    errors, warns, notes = [], [], []
+    for domain, category, data_key, stem, required in _P1P2_FILES:
+        name = os.path.basename(stem)
+        docs = []
+        for m in market_months.months_to_read(month, now):
+            rel = os.path.join("data", f"{stem}-{m}.json")
+            if not os.path.isfile(os.path.join(ROOT, rel)):
+                continue
+            doc = _load_json_file(rel)
+            found = _p1p2_doc_errors(doc, domain, category, data_key, m, today)
+            errors += [f"{name}-{m}：{e}" for e in found]
+            if not found:
+                docs.append(doc)
+        if not docs:
+            (errors if required else warns).append(f"沒有可用的 {name} 月檔")
+            continue
+        latest = {}
+        for doc in docs:
+            for key, day, _ in _p1p2_points(doc, data_key):
+                latest[key] = max(day, latest.get(key, ""))
+        want = expected[(domain, category)]
+        known_failed = {_canonical_key(r) for r in docs[0][data_key] if r.get("close") is None} \
+            if isinstance(docs[0][data_key], list) else set()
+        known_failed |= set(docs[0]["meta"].get("failed_indicators") or [])
+        known_failed |= {u.get("yf") for u in docs[0].get("unavailable_indices") or []}
+        lacking = want - set(latest) - known_failed
+        if lacking:
+            # 只缺少數標的時警告即可，不因單一來源問題擋下其他五個領域的更新
+            (errors if required and len(lacking) * 2 > len(want) else warns).append(f"{name} 缺少 {sorted(lacking)}")
+        stale = sorted(k for k, d in latest.items() if k in want and d < stale_before)
+        if stale:
+            warns.append(f"{name} 超過 10 天沒有新資料：{stale}")
+        notes.append(f"{name} {len(want & set(latest))}/{len(want)} 檔、{sum(len(_p1p2_points(d, data_key)) for d in docs)} 筆")
+    # indices.json 仍是所有讀取端的備援，不可刪除或清空
+    if not (_load_json_file(os.path.join("data", "indices.json")) or {}).get("indices"):
+        errors.append("備援檔 data/indices.json 不存在或沒有指數")
+    return errors, warns, notes
+
+
+def _sec_p1p2_monthly_files():
+    """驗證 P1／P2 月檔（逐日累積）的結構、對帳、涵蓋與新鮮度。"""
     c = Check("Data", "P1/P2 新月份檔存在與內容正確性")
     try:
-        month = _monthly_files_month()
-        gm_path = os.path.join(ROOT, "data", "global-market", f"global-market-indices-{month}.json")
-        intl_idx_path = os.path.join(ROOT, "data", "international-market", f"international-indices-{month}.json")
-        intl_etf_path = os.path.join(ROOT, "data", "international-market", f"international-etfs-{month}.json")
-        old_idx_path = os.path.join(ROOT, "data", "indices.json")
-
-        errors = []
-
-        # 1. 新月份檔存在
-        for p in (gm_path, intl_idx_path, intl_etf_path):
-            if not os.path.isfile(p):
-                errors.append(f"缺少新月份檔：{p}")
-
-        # 2. 舊 indices.json 保留（相容性備援，不刪除）
-        if not os.path.isfile(old_idx_path):
-            errors.append("舊 indices.json 已被刪除（相容性備援不可刪除）")
-
+        errors, warns, notes = _p1p2_findings()
         if errors:
-            c.error("；".join(errors), "執行 Phase C-1/C-2 Writer 遷移；確認新月份檔已產生", "data/")
-            add(c)
-            return
-
-        # 3. 內容正確性
-        gm = _load_json_file(gm_path) or {}
-        intl_idx = _load_json_file(intl_idx_path) or {}
-        intl_etf = _load_json_file(intl_etf_path) or {}
-        old_idx = _load_json_file(old_idx_path) or {}
-
-        # 結構驗證：根節點為 dict，indices/etfs 為 list；不符則視為檔案損壞
-        if not _validate_indices_structure(gm):
-            errors.append("global-market 月份檔結構不符（非 dict 或 indices 非 list）")
-        if not _validate_indices_structure(intl_idx):
-            errors.append("international-indices 月份檔結構不符（非 dict 或 indices 非 list）")
-        if not _validate_etfs_structure(intl_etf):
-            errors.append("international-etfs 月份檔結構不符（非 dict 或 etfs 非 list）")
-
-        # 3.0 data_domain 驗證：meta.data_domain 與檔案領域必須相符
-        if gm.get("meta", {}).get("data_domain") != "global-market":
-            errors.append(f"global-market 月份檔 data_domain 無效：{gm.get('meta', {}).get('data_domain')}，預期 global-market")
-        if intl_idx.get("meta", {}).get("data_domain") != "international-market":
-            errors.append(f"international-indices 月份檔 data_domain 無效：{intl_idx.get('meta', {}).get('data_domain')}，預期 international-market")
-        if intl_etf.get("meta", {}).get("data_domain") != "international-market":
-            errors.append(f"international-etfs 月份檔 data_domain 無效：{intl_etf.get('meta', {}).get('data_domain')}，預期 international-market")
-
-        gm_indices = gm.get("indices", []) or []
-        intl_indices = intl_idx.get("indices", []) or []
-        intl_etfs = intl_etf.get("etfs", []) or []
-
-        # 3.0b 空資料語意驗證：空陣列不應被當成有效資料
-        if len(gm_indices) < 1:
-            errors.append("global-market indices 為空陣列（缺少有效資料）")
-        if len(intl_indices) < 1:
-            errors.append("international-indices 為空陣列（缺少有效資料）")
-        if len(intl_etfs) < 1:
-            errors.append("international-etfs 為空陣列（缺少有效資料）")
-
-        # 3.1 14 個國際指數全部存在
-        if len(intl_indices) != 14:
-            errors.append(f"國際指數數量應為 14，實際 {len(intl_indices)}")
-
-        # 3.2 逐筆驗證 market 分類
-        valid_markets = {"CN", "HK", "JP", "KR", "EU"}
-        for i in intl_indices:
-            m = i.get("market")
-            if m not in valid_markets:
-                errors.append(f"國際指數 {_canonical_key(i)} 市場分類無效：{m}")
-
-        # 3.3 8 檔國際 ETF 全部存在
-        if len(intl_etfs) != 8:
-            errors.append(f"國際 ETF 數量應為 8，實際 {len(intl_etfs)}")
-
-        # 3.4 ETF market 分類
-        etf_valid_markets = {"CN", "HK", "JP", "EU"}
-        for e in intl_etfs:
-            m = e.get("market")
-            if m not in etf_valid_markets:
-                errors.append(f"國際 ETF {_canonical_key(e)} 市場分類無效：{m}")
-
-        # 3.5 Global Market 獨有紀錄保留（不與 Intl 重疊的項目；統一 code || yf）
-        intl_codes = {_canonical_key(i) for i in intl_indices if _canonical_key(i)}
-        gm_only = [i for i in gm_indices if _canonical_key(i) not in intl_codes]
-        if len(gm_only) < 7:  # 預期至少 7 個 GM 獨有指數
-            errors.append(f"Global Market 獨有指數過少，預期 ≥7，實際 {len(gm_only)}")
-
-        # 3.6 舊 indices.json 仍有內容（未被清空）
-        old_indices = old_idx.get("indices", []) or []
-        if len(old_indices) < 1:
-            errors.append("舊 indices.json indices 為空（不應被清空）")
-
-        # 3.7 不產生重複代號（統一 code || yf）
-        merged_codes = [_canonical_key(i) for i in (intl_indices + gm_only) if _canonical_key(i)]
-        if len(merged_codes) != len(set(merged_codes)):
-            errors.append("合併後指數存在重複代號")
-
-        if errors:
-            c.error("；".join(errors), "檢查新月份檔內容與舊檔相容性", "data/")
-            add(c)
-            # 先定案，避免下方 Macro／ETF／個股檢查的 ok() 蓋掉 P1/P2 的錯誤
-            c = Check("Data", "Macro／ETF／US Stock 月份檔內容正確性")
+            c.error("；".join(errors), "檢查 fetch_data.py run_indices() 與 global-market job", "data/")
+        elif warns:
+            c.warn("；".join(warns))
         else:
-            c.ok(f"P1/P2 新月份檔正常：GM={len(gm_indices)}指數，Intl={len(intl_indices)}指數/{len(intl_etfs)}ETF，舊indices.json保留")
+            c.ok("；".join(notes))
+    except Exception as e:
+        c.error(f"P1／P2 月份檔檢查失敗：{type(e).__name__}: {e}")
+    add(c)
 
-        # 3.8 Macro 新月份檔 QA：驗證 global-market-macro-YYYY-MM.json 存在與結構
-        macro_path = os.path.join(ROOT, "data", "global-market", f"global-market-macro-{month}.json")
-        if not os.path.isfile(macro_path):
-            c.error(f"Macro 月份檔缺失：{macro_path}（Macro 遷移階段必須存在新月份檔）")
-        else:
-            macro_doc = _load_json_file(macro_path) or {}
-            # 根節點必須為 dict
-            if not isinstance(macro_doc, dict):
-                c.error(f"Macro 月份檔根節點非 dict：{macro_path}")
-            # meta 必須為 dict
-            elif not isinstance(macro_doc.get("meta"), dict):
-                c.error(f"Macro 月份檔 meta 非 dict：{macro_path}")
-            # data_domain 必須正確
-            elif macro_doc.get("meta", {}).get("data_domain") != "global-market":
-                c.error(f"Macro 月份檔 data_domain 無效：{macro_doc.get('meta', {}).get('data_domain')}，預期 global-market")
-            # data_category 必須為 macro
-            elif macro_doc.get("meta", {}).get("data_category") != "macro":
-                c.error(f"Macro 月份檔 data_category 無效：{macro_doc.get('meta', {}).get('data_category')}，預期 macro")
-            # macro 必須為 dict 且非空
-            elif not isinstance(macro_doc.get("macro"), dict):
-                c.error(f"Macro 月份檔 macro 非 dict：{macro_path}")
-            elif len(macro_doc.get("macro", {})) < 1:
-                c.error(f"Macro 月份檔 macro 為空（缺少有效指標定義）：{macro_path}")
-            else:
-                macro_count = len(macro_doc.get("macro", {}))
-                c.ok(f"Macro 月份檔正常：{macro_path}，{macro_count} 個宏觀指標")
 
+def _sec_tw_etf_us_stock_monthly_files():
+    """驗證 P5 TW ETF、P4 US Stock 月份檔。"""
+    c = Check("Data", "TW ETF／US Stock 月份檔內容正確性")
+    try:
+        month = _current_month()
         # 3.9 TW ETF 新月份檔 QA
         tw_etf_path = os.path.join(ROOT, "data", "tw-etf", f"tw-etf-market-{month}.json")
         if not os.path.isfile(tw_etf_path):
@@ -1367,7 +1320,7 @@ def _sec_p1p2_monthly_files():
                 else:
                     c.error(f"US Stock 月份檔：必要檢查因資料缺失無法完成，不回報完整通過")
     except Exception as e:
-        c.error(f"P1/P2 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
+        c.error(f"TW ETF／US Stock 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
     add(c)
 
 
@@ -2544,6 +2497,7 @@ def run(json_path=None, digest_provenance=False):
     if digest_provenance and os.environ.get("DIGEST_REBUILT") == "true":
         _sec_digest_provenance(stocks_data)
     _sec_p1p2_monthly_files()
+    _sec_tw_etf_us_stock_monthly_files()
     _sec_us_etf_files()
     _sec_json_schema(stocks_path, ind_path, rows)
 

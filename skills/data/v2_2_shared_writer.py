@@ -62,7 +62,7 @@ SCHEMA_REGISTRY = {
         # 必要欄位：每筆記錄必須具備
         "required_fields": ["yf", "as_of", "close"],
         # 可選欄位：缺失不導致失敗，但若存在必須符合型態
-        "optional_fields": ["name", "desc", "prev_close", "chg_pct", "source", "finalized", "chg_20d", "stale", "market"],
+        "optional_fields": ["name", "desc", "prev_close", "chg_pct", "source", "finalized", "chg_20d", "stale", "market", "source_symbol"],
         "field_types": {
             "indices": {
                 "market": ["string", "null"],
@@ -77,6 +77,7 @@ SCHEMA_REGISTRY = {
                 "finalized": ["boolean", "null"],
                 "chg_20d": ["number", "null"],
                 "stale": ["boolean", "null"],
+                "source_symbol": "string",
             },
             "etfs": [],
             "unavailable_indices": {
@@ -102,8 +103,9 @@ SCHEMA_REGISTRY = {
         # 允許 Macro 在本輪 0/N 時保存空物件；狀態與失敗清單記錄於 meta。
         # 必要欄位：每個 macro value 必須具備
         "required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
+        # history 為當月逐日陣列；頂層欄位等於最新一天。
         # 可選欄位：缺失不導致失敗，但若存在必須符合型態
-        "optional_fields": ["prev_value", "chg_pct", "chg_20d"],
+        "optional_fields": ["prev_value", "chg_pct", "chg_20d", "history"],
         "field_types": {
             "macro": {
                 "label": "string",
@@ -115,6 +117,38 @@ SCHEMA_REGISTRY = {
                 "as_of": "date",
                 "yf": "string",
                 "desc": "string",
+                "history": "array",
+            },
+        },
+    },
+    ("global-market", "alternatives"): {
+        "type": "object",
+        "required": ["meta", "alternatives"],
+        "meta_required": ["data_domain", "data_category", "as_of", "published_at", "source", "schema_version", "month"],
+        "data_type": "object",
+        "data_key": "alternatives",
+        # alternatives 使用 dict key 本身作為 upsert 識別碼（如 "gold"），不要求 value 內部有 "key" 欄位
+        "key_fields": [],
+        "min_records": 0,
+        "allow_empty": True,
+        # 允許在本輪 0/N 時保存空物件；狀態與失敗清單記錄於 meta。
+        # 必要欄位：每個指標 必須具備
+        "required_fields": ["label", "unit", "value", "as_of", "yf", "desc"],
+        # history 為當月逐日陣列；頂層欄位等於最新一天。
+        # 可選欄位：缺失不導致失敗，但若存在必須符合型態
+        "optional_fields": ["prev_value", "chg_pct", "chg_20d", "history"],
+        "field_types": {
+            "alternatives": {
+                "label": "string",
+                "unit": "string",
+                "value": "number",
+                "prev_value": ["number", "null"],
+                "chg_pct": ["number", "null"],
+                "chg_20d": ["number", "null"],
+                "as_of": "date",
+                "yf": "string",
+                "desc": "string",
+                "history": "array",
             },
         },
     },
@@ -376,6 +410,10 @@ INFO_SCHEMA_REGISTRY = {
         "allow_empty": True,
     },
 }
+
+# 檔名前綴與領域名稱不同者（international-market/international-stocks-YYYY-MM.json）
+_FILE_PREFIX = {"international-market": "international"}
+
 
 def _check_schema_match(py_schema, json_def):
     """
@@ -822,6 +860,7 @@ def _validate_field_types(data_value, field_types, required_fields, optional_fie
         - "boolean": 必須是布林值
         - "date": 必須是 YYYY-MM-DD 格式的字串
         - "null": 必須是 null
+        - "array": 必須是陣列（不檢查元素）
         - 列表形式 ["type1", "type2"]: 可以是任一類型
     """
     import re
@@ -864,6 +903,9 @@ def _validate_field_types(data_value, field_types, required_fields, optional_fie
             if "string" in expected_types:
                 return True, None
             return False, f"{path}.{field_name} 應為 {expected_types}，實際為 string"
+
+        if isinstance(val, list) and "array" in expected_types:
+            return True, None
 
         return False, f"{path}.{field_name} 應為 {expected_types}，實際為 {type(val).__name__}"
 
@@ -1110,6 +1152,8 @@ def write_month_file(
     as_of: str | None = None,
     published_at: str | None = None,
     extra_meta: dict | None = None,
+    merge=None,
+    siblings: dict | None = None,
 ):
     """
     寫入單一領域月份檔案，採用 Upsert 邏輯，並執行完整 Schema 驗證。
@@ -1124,6 +1168,8 @@ def write_month_file(
         as_of: 資料日期，預設為今日
         published_at: 發布時間，預設為目前 ISO 時間
         extra_meta: 額外 meta 欄位
+        merge: 自訂合併函式 merge(既有資料, 新資料) → 合併結果；未提供時同 key 以新資料整筆覆蓋
+        siblings: 與資料鍵並列的陣列（如 unavailable_indices）；未提供時採 Schema 預設值
 
     回傳 dict：
         {
@@ -1161,7 +1207,7 @@ def write_month_file(
     schema = SCHEMA_REGISTRY.get((domain, category))
     expected_type = schema.get("data_type", "list") if schema else "list"
 
-    fname = f"{domain}-{category}-{month}.json"
+    fname = f"{_FILE_PREFIX.get(domain, domain)}-{category}-{month}.json"
     fpath = os.path.join(OUT, domain, fname)
 
     # ---- 步驟 1：驗證 key_fields ----
@@ -1335,7 +1381,7 @@ def write_month_file(
                     "error": f"{domain}/{category} 預期物件類型，實際為 {type(records).__name__}",
                     "schema_valid": False,
                 }
-            merged_data = _upsert_object_records(existing_records, records)
+            merged_data = (merge or _upsert_object_records)(existing_records, records)
         else:
             # indices 等陣列類型：records 應為 list
             if not isinstance(records, list):
@@ -1351,7 +1397,8 @@ def write_month_file(
                     "error": f"{domain}/{category} 預期陣列類型，實際為 {type(records).__name__}",
                     "schema_valid": False,
                 }
-            merged_data = _upsert_list_records(existing_records, records, key_fields)
+            merged_data = (merge(existing_records, records) if merge
+                           else _upsert_list_records(existing_records, records, key_fields))
     except Exception as e:
         return {
             "status": "failed",
@@ -1395,7 +1442,9 @@ def write_month_file(
         }
 
     # ---- 步驟 9：建立 payload 並執行 Schema 驗證 ----
-    merged_meta = _build_meta(domain, category, source, month, as_of, published_at, extra_meta, existing_meta)
+    # 自訂合併時 meta 全部由本輪提供，不沿用舊格式留下的統計欄位
+    merged_meta = _build_meta(domain, category, source, month, as_of, published_at, extra_meta,
+                              {} if merge else existing_meta)
     merged_meta["record_count"] = len(merged_data)
 
     data_key = _get_records_key(domain, category)
@@ -1405,7 +1454,7 @@ def write_month_file(
     if schema and schema.get("sibling_keys"):
         for key, default_val in schema["sibling_keys"].items():
             if key not in payload:
-                payload[key] = default_val
+                payload[key] = (siblings or {}).get(key, default_val)
 
     # Schema 驗證（寫入前）
     ok, err = _validate_schema(domain, category, payload)
@@ -1598,7 +1647,7 @@ def deferred_structure(domain: str, category: str, month: str | None = None, sou
         month = _taipei_month()
 
     now_taipei = datetime.now(TAIPEI_TZ)
-    fname = f"{domain}-{category}-{month}.json"
+    fname = f"{_FILE_PREFIX.get(domain, domain)}-{category}-{month}.json"
     fpath = os.path.join(OUT, domain, fname)
 
     # 檢查既有檔案

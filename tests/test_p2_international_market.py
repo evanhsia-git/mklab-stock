@@ -38,49 +38,31 @@ def load_json(path):
 class TestP2InternationalMarket(unittest.TestCase):
     """P2 International Market 資料獨立化測試。"""
 
+    def _assert_complete(self, path, kind, expected_markets):
+        """月檔逐日累積，同一檔有多列；以代號計算涵蓋，缺漏的代號必須如實列在 failed_indicators。"""
+        data = load_json(path)
+        info = load_json(os.path.join(ROOT, "international-market", f"international-{kind}-info.json"))["items"]
+        codes = {i["code"] for i in info}
+        markets = {}
+        for item in info:
+            markets[item["market"]] = markets.get(item["market"], 0) + 1
+        self.assertEqual(markets, expected_markets)
+        meta, rows = data["meta"], data[kind]
+        priced = {r["code"] for r in rows if r.get("close") is not None}
+        self.assertEqual({r["code"]: r["market"] for r in rows},
+                         {i["code"]: i["market"] for i in info if i["code"] in {r["code"] for r in rows}})
+        self.assertFalse(codes - priced - set(meta["failed_indicators"]), "缺漏的標的必須列在 failed_indicators")
+        self.assertEqual(meta["expected_count"], len(codes))
+        self.assertEqual(meta["success_count"], len(codes) - len(meta["failed_indicators"]))
+        self.assertEqual(meta["status"], "partial" if meta["failed_indicators"] else "complete")
+
     def test_14_indices_complete_migration(self):
         """1. 14 個國際指數完整遷移。"""
-        data = load_json(INTL_INDICES_FILE)
-        indices = data["indices"]
-        self.assertEqual(len(indices), 14, f"預期 14 個指數，實際 {len(indices)} 個")
-        # 標的清單完整不代表行情全部有效；缺漏行情必須反映為 partial。
-        self.assertEqual(data["meta"]["status"], "partial")
-        self.assertEqual(data["meta"]["success_count"], 11)
-        self.assertEqual(data["meta"]["expected_count"], 14)
-        self.assertEqual(data["meta"]["failed_indicators"], ["^HSTECH", "^HSCEI", "^TPX"])
-        self.assertEqual(sum(idx.get("data_quality") == "valid" for idx in indices), 11)
-        self.assertEqual(sum(idx.get("data_quality") == "missing" for idx in indices), 3)
-        # 驗證市場分佈
-        markets = {}
-        for idx in indices:
-            m = idx["market"]
-            markets[m] = markets.get(m, 0) + 1
-        self.assertEqual(markets.get("CN", 0), 4, f"CN 應有 4 個指數，實際 {markets.get('CN', 0)}")
-        self.assertEqual(markets.get("HK", 0), 3, f"HK 應有 3 個指數，實際 {markets.get('HK', 0)}")
-        self.assertEqual(markets.get("JP", 0), 2, f"JP 應有 2 個指數，實際 {markets.get('JP', 0)}")
-        self.assertEqual(markets.get("KR", 0), 1, f"KR 應有 1 個指數，實際 {markets.get('KR', 0)}")
-        self.assertEqual(markets.get("EU", 0), 4, f"EU 應有 4 個指數，實際 {markets.get('EU', 0)}")
+        self._assert_complete(INTL_INDICES_FILE, "indices", {"CN": 4, "HK": 3, "JP": 2, "KR": 1, "EU": 4})
 
     def test_8_etfs_complete_migration(self):
         """2. 8 檔國際 ETF 完整遷移。"""
-        data = load_json(INTL_ETFS_FILE)
-        etfs = data["etfs"]
-        self.assertEqual(len(etfs), 8, f"預期 8 檔 ETF，實際 {len(etfs)} 檔")
-        # 標的清單完整不代表行情全部有效；缺漏行情必須反映為 partial。
-        self.assertEqual(data["meta"]["status"], "partial")
-        self.assertEqual(data["meta"]["success_count"], 7)
-        self.assertEqual(data["meta"]["expected_count"], 8)
-        self.assertEqual(data["meta"]["failed_indicators"], ["XDAX.DE"])
-        self.assertEqual(sum(etf.get("data_quality") == "valid" for etf in etfs), 7)
-        self.assertEqual(sum(etf.get("data_quality") == "missing" for etf in etfs), 1)
-        markets = {}
-        for etf in etfs:
-            m = etf["market"]
-            markets[m] = markets.get(m, 0) + 1
-        self.assertEqual(markets.get("CN", 0), 2)
-        self.assertEqual(markets.get("HK", 0), 2)
-        self.assertEqual(markets.get("JP", 0), 2)
-        self.assertEqual(markets.get("EU", 0), 2)
+        self._assert_complete(INTL_ETFS_FILE, "etfs", {"CN": 2, "HK": 2, "JP": 2, "EU": 2})
 
     def test_indices_and_etfs_not_confused(self):
         """3. 指數與 ETF 不混淆。"""
@@ -146,10 +128,12 @@ class TestP2InternationalMarket(unittest.TestCase):
             original_out = vw.OUT
             vw.OUT = tmpdir
             try:
+                # 舊格式會為抓不到的標的留下沒有日期的佔位列，不是可寫入的資料
+                records = [r for r in load_json(INTL_INDICES_FILE)["indices"] if r.get("as_of")]
                 result = write_month_file(
                     domain="international-market",
                     category="indices",
-                    records=load_json(INTL_INDICES_FILE)["indices"],
+                    records=records,
                     source="test",
                     month="2026-12",
                     as_of="2026-12-18",
@@ -163,7 +147,7 @@ class TestP2InternationalMarket(unittest.TestCase):
                 # Writer 的 complete 表示本次寫入及 Schema 驗證成功；
                 # 檔案 meta.status 才表示行情資料完整性。
                 self.assertEqual(result["status"], "complete")
-                self.assertEqual(result["record_count"], 14)
+                self.assertEqual(result["record_count"], len(records))
                 with open(result["file"], encoding="utf-8") as fh:
                     written = json.load(fh)
                 self.assertEqual(written["meta"]["status"], "partial")

@@ -38,7 +38,8 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（indices chg_20d 語意）
-from v2_2_shared_writer import write_month_file, _validate_schema, SCHEMA_REGISTRY  # noqa: E402  # v2.2 Global Macro 並行月檔寫入 + Schema 驗證 + 註冊表
+import market_months as _mm  # noqa: E402  # P1／P2 月檔逐日累積的列格式與合併規則
+from v2_2_shared_writer import write_month_file  # noqa: E402
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
 os.makedirs(OUT, exist_ok=True)
@@ -1797,6 +1798,9 @@ def _fetch_twse_sector_history(today=None):
             "source": "TWSE MI_INDEX type=IND",
             "chg_20d": calc_chg_20d(closes),
         }
+        result[name]["daily"] = [
+            {**r, "source": "TWSE MI_INDEX type=IND", "chg_20d": calc_chg_20d(closes[:i + 1])}
+            for i, r in enumerate(rows)][-ACCUMULATE_SESSIONS:]
         if result[name]["chg_20d"] is None:
             LOG.warn(f"TWSE 類股指數 {name} 有效收盤僅 {len(closes)} 筆，chg_20d 留 null")
     return result
@@ -1843,6 +1847,100 @@ def classify_etf_market(yf: str, market: str | None = None) -> str:
     return "unclassified"
 
 
+# 每次更新都重送最近幾個交易日：盤中抓到的值會在下一班被正式收盤價更正，漏跑的日子也會自動補上。
+ACCUMULATE_SESSIONS = 10
+
+
+def _daily_rows(h, market, ohlcv=False):
+    """把 yfinance 日線轉成最近 ACCUMULATE_SESSIONS 個交易日的逐日列（未四捨五入的收盤價計算漲跌幅）。"""
+    valid = h.dropna(subset=["Close"])
+    valid = valid[~valid.index.duplicated(keep="last")]
+    closes = [float(v) for v in valid["Close"]]
+
+    def price(v):
+        # 低價標的（匯率、銅、歐元計價 ETF）保留 4 位小數，避免累積的歷史失真
+        return round(v, 2 if abs(v) >= 100 else 4) if _cp.is_finite_number(v) else None
+
+    rows = []
+    for i in range(max(0, len(closes) - ACCUMULATE_SESSIONS), len(closes)):
+        close, prev = closes[i], closes[i - 1] if i else None
+        if not _cp.is_finite_number(close):
+            continue
+        day = valid.index[i].date().isoformat()
+        row = {
+            "close": price(close),
+            "prev_close": price(prev) if prev is not None else None,
+            "chg_pct": round((close - prev) / prev * 100, 2) if prev else None,
+            "chg_20d": calc_chg_20d(closes[:i + 1]),
+            "as_of": day,
+            "finalized": _mm.session_final(market, day),
+        }
+        if ohlcv:
+            bar = valid.iloc[i]
+            row.update({k.lower(): price(float(bar[k])) for k in ("Open", "High", "Low") if k in valid})
+            if "Volume" in valid and _cp.is_finite_number(float(bar["Volume"])):
+                row["volume"] = int(bar["Volume"])
+        rows.append(row)
+    return rows
+
+
+def _accumulate_month_files(domain, category, records, expected, stamp, note, siblings=None, drop=()):
+    """把本輪逐日資料依日期寫入各自月份的檔案（一個月一檔）。
+
+    records：list 型為逐日列；object 型（macro、alternatives）為 {id: {..., "history": [...]}}。
+    expected：本類別應有的代號，用來計算缺漏。回傳 {"name", "ok", "status", "skipped"}。
+    """
+    name = f"{domain}/{category}"
+    is_object = isinstance(records, dict)
+    id_field = "yf" if domain == "global-market" else "code"
+    got = set(records) if is_object else {r[id_field] for r in records}
+    failed = [c for c in expected if c not in got]
+    status = "failed" if not got else "partial" if failed else "complete"
+    if not expected:
+        LOG.info(f"{name} 無設定標的，跳過月檔寫入")
+        return {"name": name, "ok": True, "status": status, "skipped": True}
+    if not got:
+        LOG.warn(f"{name} 本輪 0 筆有效行情，保留既有月檔")
+        return {"name": name, "ok": False, "status": status, "skipped": False}
+
+    by_month = {}
+    if is_object:
+        for key, entry in records.items():
+            for point in entry["history"]:
+                month_entry = by_month.setdefault(point["as_of"][:7], {}).setdefault(key, {**entry, "history": []})
+                month_entry["history"].append(point)
+
+        def merge(old, new):
+            return _mm.merge_entries(old, new, drop)
+    else:
+        for row in records:
+            by_month.setdefault(row["as_of"][:7], []).append(row)
+
+        def merge(old, new):
+            return _mm.merge_rows(old, new, id_field)
+
+    ok = True
+    for month, chunk in sorted(by_month.items()):
+        days = [p["as_of"] for e in chunk.values() for p in e["history"]] if is_object else [r["as_of"] for r in chunk]
+        try:
+            result = write_month_file(
+                domain=domain, category=category, records=chunk, source="yfinance (免 key)",
+                month=month, as_of=max(days), published_at=stamp, merge=merge, siblings=siblings,
+                extra_meta={
+                    "status": status, "success_count": len(expected) - len(failed),
+                    "expected_count": len(expected), "failed_indicators": failed, "note": note,
+                },
+            )
+        except Exception as e:
+            result = {"status": "failed", "error": str(e)}
+        if result["status"] == "complete":
+            LOG.info(f"{name} {month} 月檔寫入完成：本輪 {len(got)}/{len(expected)} 檔，月檔累積 {result['record_count']} 筆")
+        else:
+            ok = False
+            LOG.warn(f"{name} {month} 月檔寫入失敗（舊 indices.json 不受影響）：{result.get('error')}")
+    return {"name": name, "ok": ok, "status": status, "skipped": False}
+
+
 def run_indices():
     """每日：yfinance 抓全球主要指數 + 各國代表 ETF + 巨集經濟指標，寫入 data/indices.json。"""
     try:
@@ -1867,10 +1965,11 @@ def run_indices():
         # 扁平化所有市場的 indices/etfs
         indices_cfg = []
         etfs_cfg = []
+        stocks_cfg = []
         for m in cfg["markets"]:
             # 新結構的市場別記在 markets[].market，標的本身沒有 market 欄位；必須帶入每筆標的，
             # 否則下游依 market 篩選的 International Market 月檔會永遠判為「無資料」而跳過寫入。
-            for key, bucket in (("indices", indices_cfg), ("etfs", etfs_cfg)):
+            for key, bucket in (("indices", indices_cfg), ("etfs", etfs_cfg), ("stocks", stocks_cfg)):
                 bucket.extend({**item, "market": item.get("market") or m.get("market")}
                               for item in m.get(key, []))
         macro_cfg = cfg.get("macro", [])
@@ -1878,12 +1977,19 @@ def run_indices():
         LOG.info(f"indices 模式基準日 {stamp}，指數數={len(cfg.get('indices', []))}，ETF數={len(cfg.get('etfs', []))} (舊結構)")
         indices_cfg = cfg.get("indices", [])
         etfs_cfg = cfg.get("etfs", [])
+        stocks_cfg = []
         macro_cfg = cfg.get("macro", [])
 
     sector_cache = {}
     sector_cache_loaded = False
     sector_official_ok = False
     fallback_used = {}  # 主代號 → 實際取得行情的備援代號（供月檔標示來源）
+    daily = {}  # 代號 → 最近數個交易日的逐日列（供月檔累積）
+
+    # 國際 ETF 與個股累積未還原收盤價。還原價會隨日後配息回頭改變，先存與後存的日子會對不起來。
+    unadjusted = {i.get("yf") for i in stocks_cfg}
+    unadjusted |= {i.get("yf") for i in etfs_cfg if classify_etf_market(i.get("yf", ""), i.get("market")) == "International"}
+    stock_symbols = {i.get("yf") for i in stocks_cfg}
 
     def fetch_one(item):
         nonlocal sector_cache_loaded, sector_official_ok
@@ -1898,7 +2004,13 @@ def run_indices():
                     sector_official_ok = False
                 sector_cache_loaded = True
             try:
-                return sector_cache.get(item.get("official_name"))
+                rec = sector_cache.get(item.get("official_name"))
+                if not rec:
+                    return None
+                rec = dict(rec)
+                rows = rec.pop("daily", None) or [rec]
+                daily[item.get("yf")] = [{**r, "finalized": True} for r in rows if r.get("as_of")]
+                return rec
             except Exception as e:
                 LOG.warn(f"TWSE 類股指數 {item.get('official_name')} 解析異常：{e}")
                 return None
@@ -1915,7 +2027,9 @@ def run_indices():
                 # 2026-12-09（Ivan 授權 PR）：period 1mo→3mo——1mo 窗口在月初/含假日市場（日經等）
                 # 常不足 21 個交易日，導致 chg_20d 幾乎全數為 None（實查 2026-12-08：21 檔僅 FTSE 達標）。
                 # 3mo 提供足夠窗深；chg_pct 仍取最後兩筆，不受窗深影響。
-                h = t.history(period="3mo", interval="1d")
+                raw = item.get("yf") in unadjusted
+                h = (t.history(period="3mo", interval="1d", auto_adjust=False) if raw
+                     else t.history(period="3mo", interval="1d"))
                 if h is None or h.empty:
                     last_err = f"{sym} empty"
                     continue
@@ -1923,6 +2037,11 @@ def run_indices():
                 if valid.empty:
                     last_err = f"{sym} all NaN"
                     continue
+                daily[item.get("yf")] = _daily_rows(h, item.get("market"), ohlcv=item.get("yf") in stock_symbols)
+                if raw and "Adj Close" in h:
+                    # indices.json 的漲跌幅維持原本的還原價口徑
+                    h = h.assign(Close=h["Adj Close"])
+                    valid = h.dropna(subset=["Close"])
                 last = valid.iloc[-1]
                 close = float(last["Close"])
                 # 只有一筆有效收盤時沒有前一日可比：留 null，不可拿自己當前收而算出假的 0%
@@ -1974,9 +2093,13 @@ def run_indices():
                         _target_history = h.loc[h.index.date <= _target_date]
                         official["chg_20d"] = calc_chg_20d(_target_history["Close"].tolist())
                         LOG.info(f"TAIEX 官方收盤已對齊最近完成交易日：{target_as_of}")
+                        daily[sym] = [r for r in daily[sym] if r["as_of"] < target_as_of] + [dict(official)]
                         return official
                     rec["source"] = "yfinance"
                     rec["finalized"] = False
+                    # 月檔不收未完成交易日；目標日沒有官方證據時標為未定稿，下一班取得官方值後更正
+                    daily[sym] = [{**r, "finalized": False} if r["as_of"] == target_as_of else r
+                                  for r in daily[sym] if r["as_of"] <= target_as_of]
                     LOG.warn(f"^TWII 最近已完成交易日 {target_as_of} 未取得 TWSE 官方收盤證據；"
                              f"yfinance 參考日期={rec['as_of']}，不得進入正式 Digest")
                 return rec
@@ -2126,198 +2249,50 @@ def run_indices():
                        {"meta": meta, "indices": indices, "etfs": etfs, "macro": macro},
                        indent=2)
 
-    # ===== P1: Global Market indices 獨立月檔（直接寫入，保持現有格式含 unavailable_indices）=====
-    # 將已抓取的 indices 結果分為有效行情與無有效行情兩組
-    _gm_indices_valid = []
-    _gm_indices_unavailable = []
-    for _r in indices:
-        if _r.get("close") is not None:
-            _gm_indices_valid.append(_r)
-        else:
-            _gm_indices_unavailable.append({
-                "yf": _r.get("yf"),
-                "name": _r.get("name"),
-                "desc": _r.get("desc", ""),
-                "status": "unavailable",
-                "reason": "close_null",
-                "note": "無有效行情資料，保留代碼及追蹤需求",
-            })
-    _gm_success_count = len(_gm_indices_valid)
-    _gm_expected_count = len(indices)
-    _gm_failed = [r.get("yf") for r in _gm_indices_unavailable]
-    _gm_status = (
-        "complete" if _gm_success_count == _gm_expected_count and _gm_expected_count > 0
-        else "partial" if _gm_success_count > 0
-        else "failed"
-    )
-    _gm_payload = {
-        "meta": {
-            "data_domain": "global-market",
-            "data_category": "indices",
-            "as_of": stamp,
-            "published_at": stamp,
-            "source": "yfinance (免 key, 雲端 pip install) + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）",
-            "schema_version": "1.0.0",
-            "record_count": _gm_success_count,
-            "index_count": _gm_success_count,
-            "etf_count": 0,
-            "month": stamp[:7],
-            "status": _gm_status,
-            "success_count": _gm_success_count,
-            "expected_count": _gm_expected_count,
-            "failed_indicators": _gm_failed,
-            "note": "ETF 已從 global-market-indices 移出，避免與 P3/P5 重複搬遷。本檔僅包含有有效行情的市場指數。無有效行情者已移至 unavailable_indices，保留代碼及追蹤需求。etfs 陣列為空。etf_count=0 表示無 ETF 資料，不與索引計數混用。US10y 歸類於 macro（利率），不得錯誤歸類為匯率（fx）。",
-        },
-        "indices": _gm_indices_valid,
-        "etfs": [],
-        "unavailable_indices": _gm_indices_unavailable,
-    }
-    _gm_fpath = os.path.join(OUT, "global-market", f"global-market-indices-{stamp[:7]}.json")
-    _gm_write_ok = False
-    _gm_skipped = False
-    # 空資料保護：若無有效索引且 Schema 不允許空資料，則跳過寫入（不視為失敗）
-    if _gm_success_count == 0 and not SCHEMA_REGISTRY[("global-market", "indices")].get("allow_empty", False):
-        LOG.info("Global Market indices 無有效資料，跳過月檔寫入（Schema 不允許空資料）")
-        _gm_write_ok = True  # 主動跳過，不視為失敗
-        _gm_skipped = True
-    else:
-        try:
-            # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
-            _gm_schema_ok, _gm_schema_err = _validate_schema("global-market", "indices", _gm_payload)
-            if not _gm_schema_ok:
-                LOG.warn(f"Global Market indices Schema 驗證失敗，拒絕寫入：{_gm_schema_err}")
-            else:
-                _atomic_write_json(_gm_fpath, _gm_payload, indent=2)
-                _gm_write_ok = True
-                LOG.info(f"Global Market indices 月檔寫入完成：本輪 {_gm_success_count}/{_gm_expected_count}，月檔累積 {_gm_success_count} 筆")
-        except Exception as _gm_error:
-            LOG.warn(f"Global Market indices 月檔寫入例外（舊 indices.json 不受影響）：{_gm_error}")
+    # ===== P1／P2 月檔：一個月一檔，逐日累積 =====
+    def _month_rows(cfg_items, id_field):
+        rows = []
+        for item in cfg_items:
+            sym = item.get("yf")
+            extra = {"source_symbol": fallback_used[sym]} if sym in fallback_used else {}
+            rows.extend({id_field: sym, "market": item.get("market"), "name": item.get("name"), **extra, **r}
+                        for r in daily.get(sym, []))
+        return rows
 
-    # ===== P2: International Market indices 獨立月檔（直接寫入，保持現有文件名）=====
-    def _intl_record(row):
-        """補上 International Schema 需要的 code 與來源、品質標示；不改動行情值。"""
-        rec = {**row, "code": row.get("code") or row.get("yf")}
-        rec["source"] = row.get("source") or "yfinance"
-        rec["data_quality"] = "valid" if row.get("close") is not None else "missing"
-        if row.get("yf") in fallback_used:
-            rec["source_symbol"] = fallback_used[row["yf"]]
-        return rec
+    def _symbols(cfg_items):
+        return [i["yf"] for i in cfg_items if i.get("yf")]
 
-    _intl_indices_for_writer = [
-        _intl_record(r) for r in indices if r.get("market") in ("CN", "HK", "JP", "KR", "EU")]
-    _intl_success = [r for r in _intl_indices_for_writer if r.get("close") is not None]
-    _intl_failed = [r for r in _intl_indices_for_writer if r.get("close") is None]
-    _intl_success_count = len(_intl_success)
-    _intl_expected_count = len(_intl_indices_for_writer)
-    _intl_failed_codes = [r.get("code") for r in _intl_failed]
-    _intl_status = (
-        "complete" if _intl_success_count == _intl_expected_count and _intl_expected_count > 0
-        else "partial" if _intl_success_count > 0
-        else "failed"
-    )
-    _intl_payload = {
-        "meta": {
-            "data_domain": "international-market",
-            "data_category": "indices",
-            "as_of": stamp,
-            "published_at": stamp,
-            "source": "yfinance (免 key)",
-            "schema_version": "1.0.0",
-            "record_count": _intl_expected_count,
-            "month": stamp[:7],
-            "status": _intl_status,
-            "success_count": _intl_success_count,
-            "expected_count": _intl_expected_count,
-            "failed_indicators": _intl_failed_codes,
-            "note": "國際指數月份檔（P2 Phase C-1）：CN/HK/JP/KR/EU 指數。與 international-stocks、international-etfs 完全隔離。",
-        },
-        "indices": _intl_indices_for_writer,
-    }
-    _intl_fpath = os.path.join(OUT, "international-market", f"international-indices-{stamp[:7]}.json")
-    _intl_write_ok = False
-    _intl_skipped = False
-    # 空資料保護：無國際指數時跳過寫入
-    if _intl_expected_count == 0:
-        LOG.info("International Market indices 無資料，跳過月檔寫入")
-        _intl_write_ok = True  # 主動跳過，不視為失敗
-        _intl_skipped = True
-    elif _intl_success_count == 0:
-        # 全數抓取失敗：不得以整批 null 覆蓋最後有效月檔
-        LOG.warn("International Market indices 本輪 0 筆有效行情，保留既有月檔")
-    else:
-        try:
-            # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
-            _intl_schema_ok, _intl_schema_err = _validate_schema("international-market", "indices", _intl_payload)
-            if not _intl_schema_ok:
-                LOG.warn(f"International Market indices Schema 驗證失敗，拒絕寫入：{_intl_schema_err}")
-            else:
-                _atomic_write_json(_intl_fpath, _intl_payload, indent=2)
-                _intl_write_ok = True
-                LOG.info(f"International Market indices 月檔寫入完成：本輪 {_intl_success_count}/{_intl_expected_count}，月檔累積 {_intl_expected_count} 筆")
-        except Exception as _intl_error:
-            LOG.warn(f"International Market indices 月檔寫入例外：{_intl_error}")
+    # 國際個股只寫入 P2 月檔預存，不進 indices.json，網站目前也不顯示。
+    for item in stocks_cfg:
+        fetch_one(item)
 
-    # ===== P2: International Market ETFs 獨立月檔（直接寫入，保持現有文件名）=====
-    _intl_etfs_for_writer = [
-        _intl_record(r) for r in etfs if r.get("market") in ("CN", "HK", "JP", "EU")]
-    _intl_etf_success = [r for r in _intl_etfs_for_writer if r.get("close") is not None]
-    _intl_etf_failed = [r for r in _intl_etfs_for_writer if r.get("close") is None]
-    _intl_etf_success_count = len(_intl_etf_success)
-    _intl_etf_expected_count = len(_intl_etfs_for_writer)
-    _intl_etf_failed_codes = [r.get("code") for r in _intl_etf_failed]
-    _intl_etf_status = (
-        "complete" if _intl_etf_success_count == _intl_etf_expected_count and _intl_etf_expected_count > 0
-        else "partial" if _intl_etf_success_count > 0
-        else "failed"
-    )
-    _intl_etf_payload = {
-        "meta": {
-            "data_domain": "international-market",
-            "data_category": "etfs",
-            "as_of": stamp,
-            "published_at": stamp,
-            "source": "yfinance (免 key)",
-            "schema_version": "1.0.0",
-            "record_count": _intl_etf_expected_count,
-            "month": stamp[:7],
-            "status": _intl_etf_status,
-            "success_count": _intl_etf_success_count,
-            "expected_count": _intl_etf_expected_count,
-            "failed_indicators": _intl_etf_failed_codes,
-            "note": "國際 ETF 月份檔（P2 Phase C-1）：CN/HK/JP/EU ETF。與 US ETF (P3)、TW ETF (P5) 完全隔離。",
-        },
-        "etfs": _intl_etfs_for_writer,
-    }
-    _intl_etf_fpath = os.path.join(OUT, "international-market", f"international-etfs-{stamp[:7]}.json")
-    _intl_etf_write_ok = False
-    _intl_etf_skipped = False
-    # 空資料保護：無國際 ETF 時跳過寫入（Schema 不允許空資料）
-    if _intl_etf_expected_count == 0:
-        LOG.info("International Market ETFs 無資料，跳過月檔寫入（Schema 不允許空資料）")
-        _intl_etf_write_ok = True  # 主動跳過，不視為失敗
-        _intl_etf_skipped = True
-    elif _intl_etf_success_count == 0:
-        # 全數抓取失敗：不得以整批 null 覆蓋最後有效月檔
-        LOG.warn("International Market ETFs 本輪 0 筆有效行情，保留既有月檔")
-    else:
-        try:
-            # 等效 Schema 驗證（與 write_month_file 相同的 _validate_schema）
-            _intl_etf_schema_ok, _intl_etf_schema_err = _validate_schema("international-market", "etfs", _intl_etf_payload)
-            if not _intl_etf_schema_ok:
-                LOG.warn(f"International Market ETFs Schema 驗證失敗，拒絕寫入：{_intl_etf_schema_err}")
-            else:
-                _atomic_write_json(_intl_etf_fpath, _intl_etf_payload, indent=2)
-                _intl_etf_write_ok = True
-                LOG.info(f"International Market ETFs 月檔寫入完成：本輪 {_intl_etf_success_count}/{_intl_etf_expected_count}，月檔累積 {_intl_etf_expected_count} 筆")
-        except Exception as _intl_etf_error:
-            LOG.warn(f"International Market ETFs 月檔寫入例外：{_intl_etf_error}")
+    _intl_indices_cfg = [i for i in indices_cfg if i.get("market") in ("CN", "HK", "JP", "KR", "EU")]
+    _intl_etfs_cfg = [i for i in etfs_cfg if i.get("market") in ("CN", "HK", "JP", "EU")]
+    _gm_unavailable = [{
+        "yf": r.get("yf"), "name": r.get("name"), "market": r.get("market"), "desc": r.get("desc", ""),
+        "status": "unavailable", "reason": "close_null", "note": "無有效行情資料，保留代碼及追蹤需求",
+    } for r in indices if r.get("close") is None]
+    _new_writers = [
+        _accumulate_month_files(
+            "global-market", "indices", _month_rows(indices_cfg, "yf"), _symbols(indices_cfg), stamp,
+            "全球股價指數，每檔每個交易日一列。台股指數採 TWSE 官方收盤（列內標示 source）；"
+            "finalized=false 為盤中或未核驗，下次更新時更正。無行情者列於 unavailable_indices。",
+            siblings={"unavailable_indices": _gm_unavailable}),
+        _accumulate_month_files(
+            "international-market", "indices", _month_rows(_intl_indices_cfg, "code"), _symbols(_intl_indices_cfg), stamp,
+            "國際指數（CN／HK／JP／KR／EU），每檔每個交易日一列。固定資料見 international-indices-info.json。"),
+        _accumulate_month_files(
+            "international-market", "etfs", _month_rows(_intl_etfs_cfg, "code"), _symbols(_intl_etfs_cfg), stamp,
+            "國際 ETF（CN／HK／JP／EU），每檔每個交易日一列，收盤價未還原配息。固定資料見 international-etfs-info.json。"),
+    ]
+    if stocks_cfg:
+        _new_writers.append(_accumulate_month_files(
+            "international-market", "stocks",
+            [{k: v for k, v in r.items() if k != "name"} for r in _month_rows(stocks_cfg, "code")], _symbols(stocks_cfg), stamp,
+            "國際個股，每檔每個交易日一列，價格未還原配息，以當地交易幣別計價（AZN.L 為便士）。"
+            "名稱等固定資料見 international-stocks-info.json。"))
 
     # Workflow 成功語意：新 Writer 失敗不影響舊 indices.json，但須明確回報
-    _new_writers = [
-        {"name": "global-market/indices", "ok": _gm_write_ok, "status": _gm_status, "skipped": _gm_skipped},
-        {"name": "international-market/indices", "ok": _intl_write_ok, "status": _intl_status, "skipped": _intl_skipped},
-        {"name": "international-market/etfs", "ok": _intl_etf_write_ok, "status": _intl_etf_status, "skipped": _intl_etf_skipped},
-    ]
     _new_writers_failed = [w for w in _new_writers if not w["ok"] and not w["skipped"]]
     _new_writers_partial = [w for w in _new_writers if w["ok"] and not w["skipped"] and w["status"] == "partial"]
     _new_writers_skipped = [w for w in _new_writers if w["skipped"]]
@@ -2357,49 +2332,32 @@ def run_indices():
     if not _new_writers_failed and not _new_writers_partial and not _new_writers_written and not _new_writers_skipped:
         LOG.info("所有新 Writer 已處理（無活動項目）")
 
-    # v2.2 Global Macro 獨立月檔：只寫本輪成功取得的指標，避免 null 值混入數值 Schema。
-    # legacy indices.json（含 19 ETFs）已先獨立完成；以下任何失敗不得回滾或阻斷舊檔。
-    _macro_expected = len([item for item in macro_cfg if item.get("id")])
-    _macro_success = {
-        key: value for key, value in macro.items()
-        if isinstance(value, dict) and isinstance(value.get("value"), (int, float))
-        and not isinstance(value.get("value"), bool) and math.isfinite(value.get("value"))
-        and value.get("as_of")
-    }
-    _macro_failed = [
-        item.get("id") for item in macro_cfg
-        if item.get("id") not in _macro_success
-    ]
-    _macro_success_count = len(_macro_success)
-    _macro_status = (
-        "complete" if _macro_success_count == _macro_expected and _macro_expected > 0
-        else "partial" if _macro_success_count > 0
-        else "failed"
-    )
-    try:
-        _macro_write = write_month_file(
-            domain="global-market",
-            category="macro",
-            records=_macro_success,
-            source="yfinance (免 key)",
-            month=stamp[:7],
-            as_of=stamp,
-            extra_meta={
-                "success_count": _macro_success_count,
-                "expected_count": _macro_expected,
-                "failed_indicators": _macro_failed,
-                "overall_status": _macro_status,
-            },
-        )
-        if _macro_write.get("status") != "complete":
-            LOG.warn(f"Global Macro 月檔寫入未完成：{_macro_write.get('error') or _macro_write.get('status')}")
-        else:
-            LOG.info(
-                f"Global Macro 月檔寫入完成：本輪 {_macro_success_count}/{_macro_expected}，"
-                f"月檔累積 {_macro_write.get('record_count', 0)} 筆"
-            )
-    except Exception as _macro_error:
-        LOG.warn(f"Global Macro 月檔寫入例外（舊 indices.json 不受影響）：{_macro_error}")
+    # 總經（匯率、利率）與 alternatives（黃金、原油、銅、VIX、比特幣）月檔；分類依 indices-config.json 的 group。
+    # 失敗只記警告，不影響已寫入的 indices.json。alternatives 寫入成功後，才從 macro 月檔移除已搬走的指標。
+    _group_ids = {"macro": [], "alternatives": []}
+    for item in macro_cfg:
+        if item.get("id"):
+            _group_ids["alternatives" if item.get("group") == "alternatives" else "macro"].append(item["id"])
+    _macro_entries = {}
+    for item in macro_cfg:
+        if item.get("id") and daily.get(item.get("yf")):
+            _macro_entries[item["id"]] = {
+                "label": item.get("label"), "unit": item.get("unit"), "yf": item.get("yf"),
+                "desc": item.get("desc") or item.get("label") or item["id"],
+                "history": [{"as_of": r["as_of"], "value": r["close"], "prev_value": r["prev_close"],
+                             "chg_pct": r["chg_pct"], "chg_20d": r["chg_20d"], "finalized": r["finalized"]}
+                            for r in daily[item["yf"]]],
+            }
+    _moved = ()
+    for _category, _note in (
+            ("alternatives", "黃金、原油、銅、VIX、比特幣。history 為當月逐日數值，頂層欄位等於最新一天。"),
+            ("macro", "匯率與利率。us10y 為美國 10 年期公債殖利率，屬利率，不是匯率。history 為當月逐日數值，頂層欄位等於最新一天。")):
+        _ids = _group_ids[_category]
+        _result = _accumulate_month_files(
+            "global-market", _category, {k: v for k, v in _macro_entries.items() if k in _ids},
+            _ids, stamp, _note, drop=_moved)
+        if _category == "alternatives" and _result["ok"]:
+            _moved = tuple(k for k in _ids if k in _macro_entries)
 
     # ===== P4: TW ETF / US ETF 獨立月檔 =====
     # 從 etfs 中分離 TW ETF / US ETF / International ETF

@@ -204,14 +204,34 @@
     };
   }
 
+  /**
+   * P1／P2 月檔（一個月一檔、逐日累積）：回傳可用的 [本月, 上月] 文件，新的在前。
+   * 每月 1～10 日各市場陸續開市，本月檔可能缺某些標的，因此一併讀上個月。
+   * 規則與 skills/data/market_months.py 相同。
+   */
+  async function _monthDocs(stem, isValid) {
+    const month = _currentMonth();
+    const day = new Date(Date.now() + 8 * 3600e3).getUTCDate();
+    const months = day <= 10 ? [month, _previousMonth(month)] : [month];
+    const docs = await Promise.all(months.map(m => json(`${stem}-${m}`).catch(() => null)));
+    return docs.filter((d, i) => d && isValid(d, months[i]));
+  }
+
+  /** 每檔取最新一天；同一天時有收盤價的優先。補上 yf，首頁以 yf 對應卡片 */
+  function _latestRows(docs, key) {
+    const latest = new Map();
+    docs.flatMap(d => d[key]).forEach(r => {
+      const id = r.code || r.yf;
+      const prev = latest.get(id);
+      const day = String(r.as_of || ''), prevDay = prev ? String(prev.as_of || '') : '';
+      if (!prev || day > prevDay || (day === prevDay && prev.close == null && r.close != null)) latest.set(id, { ...r, yf: r.yf || id });
+    });
+    return [...latest.values()];
+  }
+
   /** 讀取 indices.json（大盤、ETF、巨集指標） */
   function indices() {
     const month = _currentMonth();
-    const newFiles = [
-      `global-market/global-market-indices-${month}.json`,
-      `international-market/international-indices-${month}.json`,
-      `international-market/international-etfs-${month}.json`,
-    ];
     const twEtfFile = `tw-etf/tw-etf-market-${month}.json`;
     const usEtfFile = `us-etf/us-etf-market-${month}.json`;
 
@@ -231,23 +251,25 @@
     }
 
     // 3 個核心新月份檔：任一失敗即全部 fallback 到舊 indices.json
-    return Promise.all(newFiles.map(name => json(name).catch(() => null)))
-      .then(results => {
-        const [gmData, intlIdxData, intlEtfData] = results;
+    return Promise.all([
+      _monthDocs('global-market/global-market-indices', d => Array.isArray(d.indices)),
+      _monthDocs('international-market/international-indices', d => Array.isArray(d.indices)),
+      _monthDocs('international-market/international-etfs', d => Array.isArray(d.etfs)),
+    ])
+      .then(([gmDocs, intlIdxDocs, intlEtfDocs]) => {
 
         // 獨立讀取 TW/US ETF 月份檔（失敗不影響核心邏輯）
         const twEtfPromise = json(twEtfFile).catch(() => null);
         const usEtfPromise = json(usEtfFile).catch(() => null);
 
         // 三個新月份檔皆可用時，優先使用新資料
-        if (gmData && Array.isArray(gmData.indices) &&
-            intlIdxData && Array.isArray(intlIdxData.indices) &&
-            intlEtfData && Array.isArray(intlEtfData.etfs)) {
+        if (gmDocs.length && intlIdxDocs.length && intlEtfDocs.length) {
           return Promise.all([twEtfPromise, usEtfPromise, json('indices')])
             .then(([twEtfData, usEtfData, old]) => {
-              const gmIndices = gmData.indices || [];
-              const intlIndices = intlIdxData.indices || [];
-              const intlEtfs = intlEtfData.etfs || [];
+              const gmData = gmDocs[0];
+              const gmIndices = _latestRows(gmDocs, 'indices');
+              const intlIndices = _latestRows(intlIdxDocs, 'indices');
+              const intlEtfs = _latestRows(intlEtfDocs, 'etfs');
 
               // === 指數合併規則：International Market 優先保留 market 分類 ===
               const intlCodes = new Set(intlIndices.map(i => i.code || i.yf));
@@ -318,45 +340,28 @@
       });
   }
 
-  /** 讀取巨集指標 */
+  /**
+   * 讀取巨集指標：macro（匯率、利率）＋ alternatives（黃金、原油、銅、VIX、比特幣）月檔。
+   * 其中一個月檔讀不到時，缺少的指標由舊 indices.json 補上。
+   */
   async function macro() {
-    const month = _currentMonth();
-    const macroFile = `global-market/global-market-macro-${month}.json`;
-
-    // 優先讀取新 Macro 月份檔
-    try {
-      const data = await json(macroFile);
-      // 驗證：root 為 dict，meta 為 dict，data_domain=global-market，data_category=macro，month 相符，macro 為非空 dict
-      if (
-        data &&
-        typeof data === 'object' &&
-        typeof data.meta === 'object' &&
-        data.meta.data_domain === 'global-market' &&
-        data.meta.data_category === 'macro' &&
-        data.meta.month === month &&
-        typeof data.macro === 'object' &&
-        data.macro !== null &&
-        Object.keys(data.macro).length > 0
-      ) {
-        return { ...data.macro, _source: 'new-monthly' };
-      }
-      // 新檔無效（錯誤領域/月份/結構），不視為新資料成功，轉 fallback
-    } catch (e) {
-      // 新檔失敗，fallback 到舊 indices.json
+    const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+    const read = async category => {
+      const docs = await _monthDocs(`global-market/global-market-${category}`, (d, m) =>
+        isObject(d.meta) && d.meta.data_domain === 'global-market' && d.meta.data_category === category &&
+        d.meta.month === m && isObject(d[category]) && Object.keys(d[category]).length > 0);
+      return Object.assign({}, ...docs.reverse().map(d => d[category]));
+    };
+    const [main, alternatives] = await Promise.all([read('macro'), read('alternatives')]);
+    const mainOk = Object.keys(main).length > 0;
+    let old = {};
+    if (!mainOk || !Object.keys(alternatives).length) {
+      const legacy = await json('indices').catch(() => null);
+      if (legacy && isObject(legacy.macro)) old = legacy.macro;
     }
-
-    // Fallback 到舊 indices.json.macro
-    try {
-      const old = await json('indices');
-      if (old && typeof old.macro === 'object' && old.macro !== null && Object.keys(old.macro).length > 0) {
-        return { ...old.macro, _source: 'fallback' };
-      }
-    } catch (e) {
-      // 舊檔也失敗
-    }
-
-    // 兩者都失敗，回傳空物件並標記 missing
-    return { _source: 'missing' };
+    const values = { ...old, ...main, ...alternatives };
+    const source = mainOk ? 'new-monthly' : Object.keys(values).length ? 'fallback' : 'missing';
+    return { ...values, _source: source };
   }
 
   /** TWII K 線（260 天） */

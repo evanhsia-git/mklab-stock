@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+import market_months  # noqa: E402
 from verify_no_close import SOURCES as OFFICIAL_DAILY_SOURCES  # noqa: E402
 from data_rules import classify_new_listing_market_data, verified_delisted_symbols  # noqa: E402
 NOW = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
@@ -500,39 +501,11 @@ def _validate_macro_structure(doc) -> bool:
 
 
 def _load_latest_macro() -> dict:
-    """優先讀取新 Macro 月份檔，失敗則 fallback 到舊 data/indices.json.macro。
+    """讀取 macro＋alternatives 月檔最新值，缺漏時由舊 indices.json.macro 補上。
 
     回傳：{"macro": {...}, "_source": "new-monthly" | "fallback" | "missing"}
-    新檔無效時（錯誤領域/月份/結構），不視為新資料成功，轉為 fallback。
     """
-    month = _current_month()
-    macro_file = f"global-market/global-market-macro-{month}.json"
-
-    # 優先讀取新 Macro 月份檔
-    try:
-        data = _load(macro_file)
-        if data is not None and _validate_macro_structure(data):
-            # 驗證 meta.month 與讀取月份相符
-            meta_month = data.get("meta", {}).get("month")
-            if meta_month != month:
-                # 月份不符，不視為新資料成功，轉 fallback
-                pass
-            else:
-                return {"macro": data.get("macro", {}), "_source": "new-monthly"}
-    except Exception:
-        pass
-
-    # Fallback 到舊 indices.json.macro
-    try:
-        old = _load("indices.json") or {}
-        macro = old.get("macro", {})
-        if isinstance(macro, dict) and len(macro) > 0:
-            return {"macro": macro, "_source": "fallback"}
-    except Exception:
-        pass
-
-    # 兩者都失敗，回傳空
-    return {"macro": {}, "_source": "missing"}
+    return market_months.read_macro(_load, _current_month())
 
 
 def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> bool:
@@ -625,42 +598,12 @@ def _load_latest_indices() -> dict:
     - macro 與未遷移類別（TW/US ETF）保留自舊 indices.json
     """
     month = _current_month()
-    new_files = [
-        f"global-market/global-market-indices-{month}.json",
-        f"international-market/international-indices-{month}.json",
-        f"international-market/international-etfs-{month}.json",
-    ]
+    core = market_months.read_core(_load, month)
 
-    fetched = {}
-    for name in new_files:
-        try:
-            fetched[name] = _load(name)
-        except Exception:
-            fetched[name] = None
-
-    # 結構驗證：根節點為 dict，indices/etfs 為 list；不符則視為該檔失敗
-    gm = fetched.get(new_files[0])
-    intl_idx = fetched.get(new_files[1])
-    intl_etf = fetched.get(new_files[2])
-    if gm is not None and not _validate_indices_structure(gm):
-        gm = None
-    if intl_idx is not None and not _validate_indices_structure(intl_idx):
-        intl_idx = None
-    if intl_etf is not None and not _validate_etfs_structure(intl_etf):
-        intl_etf = None
-
-    # 三個新月份檔皆可用時，優先使用新資料
-    if gm is not None and intl_idx is not None and intl_etf is not None:
+    # 三類新月份檔皆可用時，優先使用新資料
+    if core is not None:
         old = _load("indices.json") or {}
-
-        gm_indices = gm.get("indices", []) or []
-        intl_indices = intl_idx.get("indices", []) or []
-        intl_etfs = intl_etf.get("etfs", []) or []
-
-        # International Market 指數優先；GM 僅補充不重疊項目（統一 code || yf）
-        intl_codes = {_canonical_key(i) for i in intl_indices if _canonical_key(i)}
-        gm_only = [i for i in gm_indices if _canonical_key(i) not in intl_codes]
-        indices = intl_indices + gm_only
+        indices, intl_etfs = core["indices"], core["etfs"]
 
         # International Market ETF 優先；舊 etfs 僅補充不重疊項目（統一 code || yf）
         intl_etf_codes = {_canonical_key(e) for e in intl_etfs if _canonical_key(e)}
@@ -699,14 +642,14 @@ def _load_latest_indices() -> dict:
 
         return {
             "meta": {
-                **gm.get("meta", {}),
+                **core["meta"],
                 "source": "新月份檔優先（global-market / international-market / tw-etf / us-etf）+ indices.json fallback",
                 "month": month,
             },
             "indices": indices,
             "etfs": etfs,
             "macro": old.get("macro", {}),
-            "unavailable_indices": gm.get("unavailable_indices", []),
+            "unavailable_indices": core["unavailable_indices"],
         }
 
     # 任一新資料失敗 → 全部 fallback 到舊 indices.json

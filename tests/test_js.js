@@ -589,7 +589,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'data-client.js'), 'utf8');
 
 /** 建立沙箱：回傳 { win, calls, setFetch } — calls 記錄每次 fetch 的 url 與 options */
-function makeEnv(handler) {
+function makeEnv(handler, now) {
   const calls = [];
   const win = {};
   let current = handler;
@@ -600,8 +600,10 @@ function makeEnv(handler) {
   // jsData 內部用 new Function(text) 執行動態載入的 .js，那個函式活在「真正的全域」裡，
   // 看不到這裡的參數 window → 測試時要把假 window 掛上全域，否則掛全域的斷言會失敗。
   globalThis.window = win;
-  new Function('window', 'fetch', 'console', SRC)(
-    win, fetchStub, { warn() {}, log() {}, error() {} }
+  // now：固定目前時間，用來測試跨月
+  const FakeDate = now ? class extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } } : Date;
+  new Function('window', 'fetch', 'console', 'Date', SRC)(
+    win, fetchStub, { warn() {}, log() {}, error() {} }, FakeDate
   );
   return {
     win, calls,
@@ -820,6 +822,62 @@ async function t(name, fn) {
     const env3 = makeEnv(handler);
     const data3 = await env3.win.MKLAB.data.indices();
     assert.strictEqual(data3.indices[0].code, '^TWII', '國際 ETF 失敗時也應 fallback');
+  });
+
+  // ---------- data-client.js：P1／P2 月檔逐日累積 ----------
+
+  await t('indices()／macro()：逐日累積取最新一天，alternatives 併入，缺檔時逐項備援', async () => {
+    const month = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+    const day = d => `${month}-${d}`;
+    const meta = category => ({ data_domain: 'global-market', data_category: category, month });
+    const files = {
+      [`global-market-indices-${month}`]: { meta: meta('indices'), indices: [{ yf: '^TWII', close: 2, as_of: day('02') }, { yf: '^TWII', close: 1, as_of: day('01') }] },
+      [`international-indices-${month}`]: { meta: {}, indices: [{ code: '^HSI', close: 3, as_of: day('01') }, { code: '^HSI', close: 4, as_of: day('02') }] },
+      [`international-etfs-${month}`]: { meta: {}, etfs: [{ code: '2800.HK', close: 5, as_of: day('01') }, { code: '2800.HK', close: 6, as_of: day('02') }] },
+      [`global-market-macro-${month}`]: { meta: meta('macro'), macro: { usd_twd: { value: 33 }, gold: { value: 1 } } },
+      [`global-market-alternatives-${month}`]: { meta: meta('alternatives'), alternatives: { gold: { value: 2 } } },
+      'data/indices.json': { indices: [], etfs: [], macro: { usd_twd: { value: 0 }, gold: { value: 0 }, vix: { value: 9 } } },
+    };
+    const env = without => makeEnv(url => {
+      const hit = Object.keys(files).find(k => url.includes(k) && k !== without);
+      return hit ? ok(files[hit]) : Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+    }).win.MKLAB.data;
+
+    const data = await env().indices();
+    assert.strictEqual(data._source, 'new-monthly');
+    assert.deepStrictEqual(Array.from(data.indices, i => [i.yf, i.close]), [['^HSI', 4], ['^TWII', 2]], '每檔一列、取最新日期，並補上首頁比對用的 yf');
+    assert.deepStrictEqual(Array.from(data.etfs, e => [e.yf, e.close]), [['2800.HK', 6]]);
+
+    const macro = await env().macro();
+    assert.strictEqual(macro.gold.value, 2, '已搬到 alternatives 的指標不可採 macro 的舊值');
+    assert.strictEqual(macro._source, 'new-monthly');
+    const partial = await env(`global-market-alternatives-${month}`).macro();
+    assert.strictEqual(partial.usd_twd.value, 33);
+    assert.strictEqual(partial.vix.value, 9, 'alternatives 缺檔時由 indices.json 補上');
+  });
+
+  await t('indices()／macro()：元旦本月檔只有部分標的時併讀上月；11 日起不再使用上月', async () => {
+    const meta = (category, month) => ({ data_domain: 'global-market', data_category: category, month });
+    const files = {
+      'global-market-indices-2026-12': { meta: {}, indices: [{ yf: '^TWII', close: 1, as_of: '2026-12-31' }] },
+      'international-indices-2026-12': { meta: {}, indices: [{ code: '^HSI', close: 2, as_of: '2026-12-31' }, { code: '^N225', close: 3, as_of: '2026-12-30' }] },
+      'international-indices-2027-01': { meta: {}, indices: [{ code: '^HSI', close: 9, as_of: '2027-01-04' }] },
+      'international-etfs-2026-12': { meta: {}, etfs: [{ code: '2800.HK', close: 4, as_of: '2026-12-31' }] },
+      'global-market-macro-2026-12': { meta: meta('macro', '2026-12'), macro: { usd_twd: { value: 33 } } },
+      'global-market-alternatives-2026-12': { meta: meta('alternatives', '2026-12'), alternatives: { btc: { value: 1 }, gold: { value: 7 } } },
+      'global-market-alternatives-2027-01': { meta: meta('alternatives', '2027-01'), alternatives: { btc: { value: 2 } } },
+      'data/indices.json': { indices: [{ yf: 'OLD', close: 0 }], etfs: [], macro: {} },
+    };
+    const at = iso => makeEnv(url => {
+      const hit = Object.keys(files).find(k => url.includes(k));
+      return hit ? ok(files[hit]) : Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+    }, Date.parse(iso)).win.MKLAB.data;
+    const early = at('2027-01-04T20:00:00+08:00');
+    const data = await early.indices();
+    assert.deepStrictEqual(Array.from(data.indices, i => [i.yf, i.close]).sort(), [['^HSI', 9], ['^N225', 3], ['^TWII', 1]]);
+    const macro = await early.macro();
+    assert.deepStrictEqual([macro.btc.value, macro.gold.value, macro.usd_twd.value], [2, 7, 33]);
+    assert.strictEqual((await at('2027-01-11T09:00:00+08:00').indices())._source, 'fallback');
   });
 
   // ---------- data-client.js：P3 US ETF 讀取 ----------
