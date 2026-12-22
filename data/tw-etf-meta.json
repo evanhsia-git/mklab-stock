@@ -3,11 +3,11 @@
  "doc_type": "meta",
  "market": "TW",
  "currency": "TWD",
- "updated_at": "2026-12-19",
+ "updated_at": "2026-12-22",
  "authority": "台灣 ETF 靜態主資料（B 方案）；費率權威來源＝tw-etf-fees.json，FEE_RULES 僅 fallback",
  "meta": {
   "count": 373,
-  "migration_date": "2026-12-19",
+  "migration_date": "2026-12-22",
   "sources": [
    "etf-meta.json",
    "tw-etf-fees.json",
@@ -39,7 +39,7 @@
     "establish_date": "2026-03-30",
     "manager": "梁恩溢",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "2545640000"
+    "units_issued": "2513140000"
    },
    "supplement": null,
    "identification": {
@@ -76,7 +76,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 274,
+    "net_assets_100m": 268,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -110,7 +110,7 @@
     "establish_date": "2026-03-31",
     "manager": "沈馨",
     "custodian": "國泰世華商業銀行股份有限公司",
-    "units_issued": "375395000"
+    "units_issued": "389895000"
    },
    "supplement": null,
    "identification": {
@@ -160,7 +160,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 43,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -195,7 +195,7 @@
     "establish_date": "2026-05-29",
     "manager": "洪華珍",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "568127000"
+    "units_issued": "565627000"
    },
    "supplement": null,
    "identification": {
@@ -232,7 +232,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 51,
+    "net_assets_100m": 52,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -266,7 +266,7 @@
     "establish_date": "2026-04-28",
     "manager": "張哲瑋",
     "custodian": "彰化商業銀行股份有限公司",
-    "units_issued": "14819019000"
+    "units_issued": "14402019000"
    },
    "supplement": null,
    "identification": {
@@ -303,7 +303,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1120,
+    "net_assets_100m": 1091,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -337,7 +337,7 @@
     "establish_date": "2026-05-28",
     "manager": "黃靜怡",
     "custodian": "台北富邦商業銀行股份有限公司",
-    "units_issued": "441795000"
+    "units_issued": "472295000"
    },
    "supplement": null,
    "identification": {
@@ -408,7 +408,7 @@
     "establish_date": "2026-05-25",
     "manager": "高日告欣",
     "custodian": "彰化商業銀行股份有限公司",
-    "units_issued": "2913245000"
+    "units_issued": "2827245000"
    },
    "supplement": null,
    "identification": {
@@ -445,7 +445,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 180,
+    "net_assets_100m": 174,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -479,7 +479,7 @@
     "establish_date": "2026-06-02",
     "manager": "張書廷",
     "custodian": "合作金庫商業銀行股份有限公司",
-    "units_issued": "26786562000"
+    "units_issued": "30184062000"
    },
    "supplement": null,
    "identification": {
@@ -516,7 +516,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1921,
+    "net_assets_100m": 1895,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -550,7 +550,7 @@
     "establish_date": "2026-06-12",
     "manager": "趙偉志",
     "custodian": "彰化銀行股份有限公司",
-    "units_issued": "2659239000"
+    "units_issued": "2629739000"
    },
    "supplement": null,
    "identification": {
@@ -587,7 +587,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 186,
+    "net_assets_100m": 181,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -621,7 +621,7 @@
     "establish_date": "2026-07-06",
     "manager": "張正中",
     "custodian": "臺灣中小企業銀行股份有限公司",
-    "units_issued": "161634000"
+    "units_issued": "161134000"
    },
    "supplement": null,
    "identification": {
@@ -658,7 +658,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 12,
+    "net_assets_100m": 11,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -694,7 +694,7 @@
     "establish_date": "2026-08-20",
     "manager": "胡家菱",
     "custodian": "國泰世華商業銀行股份有限公司",
-    "units_issued": "1449948000"
+    "units_issued": "1435448000"
    },
    "supplement": null,
    "identification": {
@@ -731,7 +731,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 103,
+    "net_assets_100m": 106,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -767,7 +767,7 @@
     "establish_date": "2026-07-23",
     "manager": "周力行",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "204360000"
+    "units_issued": "206860000"
    },
    "supplement": null,
    "identification": {
@@ -868,7 +868,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 42.6,
+    "net_assets_100m": 46.31,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -904,7 +904,7 @@
     "establish_date": "2026-09-23",
     "manager": "蕭惠中",
     "custodian": "元大商業銀行股份有限公司",
-    "units_issued": "968988000"
+    "units_issued": "944988000"
    },
    "supplement": {
     "listing_date": null,
@@ -983,7 +983,7 @@
     "establish_date": "2026-11-03",
     "manager": "郭明玉",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "141650000"
+    "units_issued": "134150000"
    },
    "supplement": null,
    "identification": {
@@ -1054,7 +1054,7 @@
     "establish_date": "2026-10-06",
     "manager": "許育誌",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "1602190000"
+    "units_issued": "1595190000"
    },
    "supplement": {
     "listing_date": "2026-10-20",
@@ -1097,7 +1097,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 108,
+    "net_assets_100m": 106,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1131,7 +1131,7 @@
     "establish_date": "2026-10-14",
     "manager": "沈建宏",
     "custodian": "陽信商業銀行信託部",
-    "units_issued": "841597000"
+    "units_issued": "815097000"
    },
    "supplement": null,
    "identification": {
@@ -1168,7 +1168,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 62,
+    "net_assets_100m": 61,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1202,7 +1202,7 @@
     "establish_date": "2026-10-29",
     "manager": "戎宜蘋",
     "custodian": "國泰世華商業銀行",
-    "units_issued": "973118000"
+    "units_issued": "940118000"
    },
    "supplement": null,
    "identification": {
@@ -1239,7 +1239,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 76,
+    "net_assets_100m": 73,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1273,7 +1273,7 @@
     "establish_date": "2026-11-13",
     "manager": "游信凱",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "25009000"
+    "units_issued": "24509000"
    },
    "supplement": null,
    "identification": {
@@ -1323,7 +1323,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1363,7 +1363,7 @@
     "establish_date": "2026-11-09",
     "manager": "王柏強",
     "custodian": "合作金庫商業銀行股份有限公司",
-    "units_issued": "60436000"
+    "units_issued": "51436000"
    },
    "supplement": null,
    "identification": {
@@ -1413,7 +1413,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1445,7 +1445,16 @@
     },
     "pay_frequency": null
    },
-   "official": null,
+   "official": {
+    "fund_type": "國外成分證券主動式交易所交易基金(股票)",
+    "full_name": "摩根收益傘型證券投資信託基金之摩根日本鑫收益主動式ETF證券投資信託基金",
+    "tracking_index": "不適用",
+    "listing_date": "2026-12-09",
+    "establish_date": "2026-11-30",
+    "manager": "吳昱聰",
+    "custodian": "元大商業銀行股份有限公司",
+    "units_issued": "34334000"
+   },
    "supplement": null,
    "identification": {
     "sym": "00421A",
@@ -1494,7 +1503,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1521,7 +1530,16 @@
     },
     "pay_frequency": null
    },
-   "official": null,
+   "official": {
+    "fund_type": "國外成分證券主動式交易所交易基金(股票)",
+    "full_name": "摩根收益傘型證券投資信託基金之摩根歐洲鑫收益主動式ETF證券投資信託基金",
+    "tracking_index": "不適用",
+    "listing_date": "2026-12-09",
+    "establish_date": "2026-11-30",
+    "manager": "吳昱聰",
+    "custodian": "華南商業銀行股份有限公司",
+    "units_issued": "34229000"
+   },
    "supplement": null,
    "identification": {
     "sym": "00422A",
@@ -1570,7 +1588,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1601,7 +1619,7 @@
     "establish_date": "2003-06-25",
     "manager": "陳重銓",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "26556500000"
+    "units_issued": "27059000000"
    },
    "supplement": null,
    "identification": {
@@ -1670,8 +1688,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 24406,
-    "as_of": "2026-12-19",
+    "net_assets_100m": 24532,
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1742,7 +1760,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 30,
+    "net_assets_100m": 31,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1776,7 +1794,7 @@
     "establish_date": "2006-08-28",
     "manager": "洪珮甄",
     "custodian": "台新國際商業銀行股份有限公司",
-    "units_issued": "2714000000"
+    "units_issued": "2675500000"
    },
    "supplement": null,
    "identification": {
@@ -1813,7 +1831,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1411,
+    "net_assets_100m": 1420,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1847,7 +1865,7 @@
     "establish_date": "2007-07-04",
     "manager": "陳威志",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "23488000"
+    "units_issued": "231404000"
    },
    "supplement": null,
    "identification": {
@@ -1884,7 +1902,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 64,
+    "net_assets_100m": 66,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1916,7 +1934,7 @@
     "establish_date": "2007-07-04",
     "manager": "程惇亞",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "120654000"
+    "units_issued": "165154000"
    },
    "supplement": null,
    "identification": {
@@ -1985,7 +2003,7 @@
     "establish_date": "2007-12-13",
     "manager": "陳威志",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "15703034000"
+    "units_issued": "15945034000"
    },
    "supplement": null,
    "identification": {
@@ -2044,8 +2062,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 7135,
-    "as_of": "2026-12-19",
+    "net_assets_100m": 7202,
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2150,7 +2168,7 @@
     "establish_date": "2009-08-04",
     "manager": "張克豪",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "90616000"
+    "units_issued": "90116000"
    },
    "supplement": null,
    "identification": {
@@ -2247,7 +2265,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 10.09,
+    "net_assets_100m": 10.19,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2398,7 +2416,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2431,7 +2449,7 @@
     "establish_date": "2011-08-30",
     "manager": "林旻致",
     "custodian": "台新國際商業銀行股份有限公司",
-    "units_issued": "94272000"
+    "units_issued": "93772000"
    },
    "supplement": null,
    "identification": {
@@ -2500,7 +2518,7 @@
     "establish_date": "2012-04-25",
     "manager": "李舒禾",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "25778000"
+    "units_issued": "25278000"
    },
    "supplement": null,
    "identification": {
@@ -2537,7 +2555,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 10,
+    "net_assets_100m": 9,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2638,7 +2656,7 @@
     "establish_date": "2012-06-22",
     "manager": "洪珮甄",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "1967040000"
+    "units_issued": "1980540000"
    },
    "supplement": null,
    "identification": {
@@ -2675,7 +2693,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 4019,
+    "net_assets_100m": 4038,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2779,7 +2797,7 @@
     "establish_date": "2014-10-23",
     "manager": "曾逸江",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "11027848000"
+    "units_issued": "11618848000"
    },
    "supplement": null,
    "identification": {
@@ -2816,7 +2834,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 2773,
+    "net_assets_100m": 2770,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2848,7 +2866,7 @@
     "establish_date": "2014-10-23",
     "manager": "陳威志",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "2136707730"
+    "units_issued": "2068207730"
    },
    "supplement": null,
    "identification": {
@@ -2885,7 +2903,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 235,
+    "net_assets_100m": 242,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -3055,7 +3073,7 @@
     "establish_date": "2015-04-01",
     "manager": "洪佑銘",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "366014000"
+    "units_issued": "339514000"
    },
    "supplement": {
     "listing_date": null,
@@ -3110,8 +3128,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 129,
-    "as_of": "2026-12-19",
+    "net_assets_100m": 125,
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -3149,7 +3167,7 @@
     "establish_date": "2015-03-20",
     "manager": "楊庭杰",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "97946000"
+    "units_issued": "96446000"
    },
    "supplement": null,
    "identification": {
@@ -3289,7 +3307,7 @@
     "establish_date": "2015-05-06",
     "manager": "李舒禾",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "814606000"
+    "units_issued": "808606000"
    },
    "supplement": null,
    "identification": {
@@ -3326,7 +3344,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 132,
+    "net_assets_100m": 130,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -3569,7 +3587,7 @@
     "establish_date": "2015-08-27",
     "manager": "林威宇",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "75258000"
+    "units_issued": "77758000"
    },
    "supplement": null,
    "identification": {
@@ -3638,7 +3656,7 @@
     "establish_date": "2015-08-27",
     "manager": "黃議玄",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "45821000"
+    "units_issued": "45321000"
    },
    "supplement": {
     "listing_date": null,
@@ -3694,7 +3712,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 13,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -3730,7 +3748,7 @@
     "establish_date": "2015-11-12",
     "manager": "洪祥益",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "71700000"
+    "units_issued": "71200000"
    },
    "supplement": null,
    "identification": {
@@ -3870,7 +3888,7 @@
     "establish_date": "2015-10-28",
     "manager": "陳意雯",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "45997000"
+    "units_issued": "45497000"
    },
    "supplement": null,
    "identification": {
@@ -3941,7 +3959,7 @@
     "establish_date": "2015-12-02",
     "manager": "盧永 祥",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "646985000"
+    "units_issued": "656485000"
    },
    "supplement": null,
    "identification": {
@@ -3978,7 +3996,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 492,
+    "net_assets_100m": 503,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -4010,7 +4028,7 @@
     "establish_date": "2015-12-02",
     "manager": "方雅婷",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "4916000"
+    "units_issued": "5416000"
    },
    "supplement": null,
    "identification": {
@@ -4292,7 +4310,7 @@
     "establish_date": "2016-03-16",
     "manager": "溫芳儀",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "52035000"
+    "units_issued": "51035000"
    },
    "supplement": null,
    "identification": {
@@ -4363,7 +4381,7 @@
     "establish_date": "2016-03-16",
     "manager": "林旻致",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "9403000"
+    "units_issued": "8403000"
    },
    "supplement": null,
    "identification": {
@@ -4647,7 +4665,7 @@
     "establish_date": "2016-04-25",
     "manager": "游凱卉",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "7113000"
+    "units_issued": "6613000"
    },
    "supplement": null,
    "identification": {
@@ -4897,7 +4915,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 18,
+    "net_assets_100m": 19,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -4931,7 +4949,7 @@
     "establish_date": "2016-06-03",
     "manager": "洪珮甄",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "5176145000"
+    "units_issued": "5087145000"
    },
    "supplement": null,
    "identification": {
@@ -4968,7 +4986,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1182,
+    "net_assets_100m": 1200,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -5000,7 +5018,7 @@
     "establish_date": "2016-07-01",
     "manager": "蘇鼎宇",
     "custodian": "台灣集中保管結算所託股份有限公",
-    "units_issued": "181663000"
+    "units_issued": "183663000"
    },
    "supplement": null,
    "identification": {
@@ -5037,7 +5055,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 124,
+    "net_assets_100m": 125,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -5069,7 +5087,7 @@
     "establish_date": "2016-07-01",
     "manager": "蘇鼎宇",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "675075000"
+    "units_issued": "712575000"
    },
    "supplement": null,
    "identification": {
@@ -5138,7 +5156,7 @@
     "establish_date": "2016-07-21",
     "manager": "陳仲愷",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "406965000"
+    "units_issued": "404465000"
    },
    "supplement": null,
    "identification": {
@@ -5489,7 +5507,7 @@
     "establish_date": "2017-02-14",
     "manager": "陳婉寧",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "92645000"
+    "units_issued": "93145000"
    },
    "supplement": null,
    "identification": {
@@ -5526,7 +5544,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 152,
+    "net_assets_100m": 157,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -5627,7 +5645,7 @@
     "establish_date": "2016-09-30",
     "manager": "洪佑銘",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "864550646"
+    "units_issued": "739550646"
    },
    "supplement": null,
    "identification": {
@@ -5765,7 +5783,7 @@
     "establish_date": "2016-09-23",
     "manager": "林威宇",
     "custodian": "華南商業銀行股份有限公司",
-    "units_issued": "128786000"
+    "units_issued": "128286000"
    },
    "supplement": null,
    "identification": {
@@ -5802,7 +5820,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 259,
+    "net_assets_100m": 271,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -5871,7 +5889,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 11,
+    "net_assets_100m": 12,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -5905,7 +5923,7 @@
     "establish_date": "2017-01-09",
     "manager": "張晏禎",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "11948000"
+    "units_issued": "10948000"
    },
    "supplement": null,
    "identification": {
@@ -6002,7 +6020,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1510.42,
+    "net_assets_100m": 1494.57,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6034,7 +6052,7 @@
     "establish_date": "2017-01-11",
     "manager": "蕭開豪",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "1157576000"
+    "units_issued": "1135576000"
    },
    "supplement": null,
    "identification": {
@@ -6071,7 +6089,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 71,
+    "net_assets_100m": 70,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6228,7 +6246,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -6402,7 +6420,7 @@
     "establish_date": "2017-03-23",
     "manager": "洪祥益",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "11583336000"
+    "units_issued": "12241336000"
    },
    "supplement": null,
    "identification": {
@@ -6439,7 +6457,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 945,
+    "net_assets_100m": 938,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6568,7 +6586,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1042.45,
+    "net_assets_100m": 1031.45,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6628,7 +6646,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 0.19,
+    "net_assets_100m": 0.18,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6660,7 +6678,7 @@
     "establish_date": "2017-04-06",
     "manager": "林淑娟",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "464115000"
+    "units_issued": "447615000"
    },
    "supplement": null,
    "identification": {
@@ -6904,7 +6922,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 474,
+    "net_assets_100m": 477,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6936,7 +6954,7 @@
     "establish_date": "2017-04-17",
     "manager": "鍾元怡",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "44166000"
+    "units_issued": "40666000"
    },
    "supplement": {
     "listing_date": null,
@@ -6991,8 +7009,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 9,
-    "as_of": "2026-12-19",
+    "net_assets_100m": 10,
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -7056,7 +7074,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 12.61,
+    "net_assets_100m": 11.52,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7116,7 +7134,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 13.34,
+    "net_assets_100m": 13.1,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7176,7 +7194,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 174.84,
+    "net_assets_100m": 172.76,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7236,7 +7254,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 23.61,
+    "net_assets_100m": 24.04,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7337,7 +7355,7 @@
     "establish_date": "2017-08-09",
     "manager": "張辰煜",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "172391000"
+    "units_issued": "173891000"
    },
    "supplement": null,
    "identification": {
@@ -7374,7 +7392,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 66,
+    "net_assets_100m": 65,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7408,7 +7426,7 @@
     "establish_date": "2017-08-09",
     "manager": "林淑娟",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "6688000"
+    "units_issued": "7188000"
    },
    "supplement": null,
    "identification": {
@@ -7548,7 +7566,7 @@
     "establish_date": "2017-08-23",
     "manager": "陳易廷",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "109270853"
+    "units_issued": "109770853"
    },
    "supplement": null,
    "identification": {
@@ -7686,7 +7704,7 @@
     "establish_date": "2017-08-23",
     "manager": "潘昶安",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "159073000"
+    "units_issued": "154073000"
    },
    "supplement": null,
    "identification": {
@@ -7723,7 +7741,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 86,
+    "net_assets_100m": 82,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7934,7 +7952,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 133,
+    "net_assets_100m": 132,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7966,7 +7984,7 @@
     "establish_date": "2017-08-09",
     "manager": "曹君龍",
     "custodian": "玉山商業銀行股份有限公司",
-    "units_issued": "6262011000"
+    "units_issued": "6247011000"
    },
    "supplement": null,
    "identification": {
@@ -8003,7 +8021,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 404,
+    "net_assets_100m": 418,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8042,7 +8060,7 @@
     "establish_date": "2017-09-19",
     "manager": "蔡宗勳",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "1685012000"
+    "units_issued": "1701512000"
    },
    "supplement": null,
    "identification": {
@@ -8101,8 +8119,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1003,
-    "as_of": "2026-12-19",
+    "net_assets_100m": 988,
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -8140,7 +8158,7 @@
     "establish_date": "2017-10-20",
     "manager": "李鈺涵",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "17567000"
+    "units_issued": "17067000"
    },
    "supplement": null,
    "identification": {
@@ -8209,7 +8227,7 @@
     "establish_date": "2017-11-08",
     "manager": "林泳光",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "46191793"
+    "units_issued": "45691793"
    },
    "supplement": null,
    "identification": {
@@ -8375,7 +8393,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 94.94,
+    "net_assets_100m": 94.93,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8435,7 +8453,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1286.73,
+    "net_assets_100m": 1291.8,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8495,7 +8513,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 496.01,
+    "net_assets_100m": 496.39,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8559,7 +8577,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 440.14,
+    "net_assets_100m": 442.2,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8621,7 +8639,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1001.96,
+    "net_assets_100m": 1001.74,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8681,7 +8699,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1269.87,
+    "net_assets_100m": 1273.53,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8743,7 +8761,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 383.9,
+    "net_assets_100m": 382.74,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8803,7 +8821,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 22.4,
+    "net_assets_100m": 22.9,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8835,7 +8853,7 @@
     "establish_date": "2018-04-10",
     "manager": "曾萬勝",
     "custodian": "玉山商業銀行股份有限公司",
-    "units_issued": "40423000"
+    "units_issued": "44423000"
    },
    "supplement": null,
    "identification": {
@@ -8904,7 +8922,7 @@
     "establish_date": "2018-01-30",
     "manager": "林旻致",
     "custodian": "臺灣新光商業銀行股份有限公司",
-    "units_issued": "68044000"
+    "units_issued": "67544000"
    },
    "supplement": null,
    "identification": {
@@ -8973,7 +8991,7 @@
     "establish_date": "2018-04-12",
     "manager": "劉昌祚",
     "custodian": "臺灣新光商業銀行股份有限公司",
-    "units_issued": "20100000"
+    "units_issued": "19600000"
    },
    "supplement": null,
    "identification": {
@@ -9010,7 +9028,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 16,
+    "net_assets_100m": 17,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9042,7 +9060,7 @@
     "establish_date": "2018-05-04",
     "manager": "蘇筱婷",
     "custodian": "彰化商業銀行股份有限公司",
-    "units_issued": "62466000"
+    "units_issued": "61966000"
    },
    "supplement": null,
    "identification": {
@@ -9141,7 +9159,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 3.86,
+    "net_assets_100m": 3.85,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9315,7 +9333,7 @@
     "establish_date": "2018-05-29",
     "manager": "游凱卉",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "23538000"
+    "units_issued": "24038000"
    },
    "supplement": null,
    "identification": {
@@ -9386,7 +9404,7 @@
     "establish_date": "2018-05-23",
     "manager": "潘昶安",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "255299000"
+    "units_issued": "253799000"
    },
    "supplement": {
     "listing_date": null,
@@ -9441,8 +9459,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 87,
-    "as_of": "2026-12-19",
+    "net_assets_100m": 84,
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -9478,7 +9496,7 @@
     "establish_date": "2018-06-19",
     "manager": "李舒禾",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "24988000"
+    "units_issued": "24488000"
    },
    "supplement": null,
    "identification": {
@@ -9577,7 +9595,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 856,
+    "net_assets_100m": 869.03,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9639,7 +9657,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 4.88,
+    "net_assets_100m": 4.91,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9699,7 +9717,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 913.75,
+    "net_assets_100m": 914.45,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9761,7 +9779,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 293.2,
+    "net_assets_100m": 292.26,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9825,7 +9843,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 51.19,
+    "net_assets_100m": 51.4,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9885,7 +9903,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1570.95,
+    "net_assets_100m": 1571.01,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9919,7 +9937,7 @@
     "establish_date": "2018-10-24",
     "manager": "陳雯卿",
     "custodian": "兆豐國際商業銀行股份有限公司",
-    "units_issued": "243216000"
+    "units_issued": "233716000"
    },
    "supplement": null,
    "identification": {
@@ -9990,7 +10008,7 @@
     "establish_date": "2018-10-24",
     "manager": "陳雯卿",
     "custodian": "台北富邦商業銀行股份有限公司",
-    "units_issued": "784157000"
+    "units_issued": "777157000"
    },
    "supplement": null,
    "identification": {
@@ -10027,7 +10045,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 54,
+    "net_assets_100m": 55,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10087,7 +10105,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 421.65,
+    "net_assets_100m": 421.49,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10147,7 +10165,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 95.66,
+    "net_assets_100m": 95.7,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10209,7 +10227,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 365.38,
+    "net_assets_100m": 363.88,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10243,7 +10261,7 @@
     "establish_date": "2018-11-27",
     "manager": "林良一",
     "custodian": "玉山商業銀行",
-    "units_issued": "270994000"
+    "units_issued": "266994000"
    },
    "supplement": null,
    "identification": {
@@ -10280,7 +10298,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 360,
+    "net_assets_100m": 368,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10340,7 +10358,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 2.81,
+    "net_assets_100m": 2.82,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10400,7 +10418,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 25.75,
+    "net_assets_100m": 25.74,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10462,7 +10480,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 224.05,
+    "net_assets_100m": 223.36,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10522,7 +10540,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 904.41,
+    "net_assets_100m": 903.99,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10683,7 +10701,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 11,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -10747,7 +10765,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 417.81,
+    "net_assets_100m": 422.21,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10807,7 +10825,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 382.64,
+    "net_assets_100m": 377.95,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10841,7 +10859,7 @@
     "establish_date": "2019-01-22",
     "manager": "林淑娟",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "100458000"
+    "units_issued": "100958000"
    },
    "supplement": null,
    "identification": {
@@ -10878,7 +10896,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 60,
+    "net_assets_100m": 61,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11007,7 +11025,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1091.43,
+    "net_assets_100m": 1090.99,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11069,7 +11087,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 888.67,
+    "net_assets_100m": 889.3,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11198,7 +11216,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 685.26,
+    "net_assets_100m": 685.73,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11260,7 +11278,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 510.63,
+    "net_assets_100m": 510.95,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11320,7 +11338,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 339.35,
+    "net_assets_100m": 335.85,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11382,7 +11400,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 91.11,
+    "net_assets_100m": 91.01,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11506,7 +11524,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 6.13,
+    "net_assets_100m": 5.83,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11538,7 +11556,7 @@
     "establish_date": "2019-03-20",
     "manager": "陳又又吉",
     "custodian": "彰化商業銀行股份有限公司",
-    "units_issued": "7531000"
+    "units_issued": "7031000"
    },
    "supplement": null,
    "identification": {
@@ -11637,7 +11655,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 366.89,
+    "net_assets_100m": 367.19,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11757,7 +11775,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 3.69,
+    "net_assets_100m": 3.52,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11817,7 +11835,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 6.79,
+    "net_assets_100m": 6.35,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11877,7 +11895,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 234.11,
+    "net_assets_100m": 234.29,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11937,7 +11955,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 164,
+    "net_assets_100m": 164.1,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11997,7 +12015,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 755.75,
+    "net_assets_100m": 755.56,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12057,7 +12075,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 379.14,
+    "net_assets_100m": 374.78,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12117,7 +12135,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 6.89,
+    "net_assets_100m": 6.88,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12153,7 +12171,7 @@
     "establish_date": "2019-04-23",
     "manager": "李翰林",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "1062465000"
+    "units_issued": "1055465000"
    },
    "supplement": null,
    "identification": {
@@ -12190,7 +12208,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 787,
+    "net_assets_100m": 770,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12312,7 +12330,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 189.18,
+    "net_assets_100m": 189.28,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12372,7 +12390,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 17.36,
+    "net_assets_100m": 17.37,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12432,7 +12450,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 19.65,
+    "net_assets_100m": 19.64,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12492,7 +12510,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 6.26,
+    "net_assets_100m": 6.27,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12554,7 +12572,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 75.73,
+    "net_assets_100m": 75.66,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12616,7 +12634,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 77.74,
+    "net_assets_100m": 77.6,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12678,7 +12696,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 26.55,
+    "net_assets_100m": 26.53,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12740,7 +12758,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 45.45,
+    "net_assets_100m": 45.29,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12800,7 +12818,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 188.01,
+    "net_assets_100m": 187.94,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12834,7 +12852,7 @@
     "establish_date": "2019-08-15",
     "manager": "邱鉦淵",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "421444000"
+    "units_issued": "422444000"
    },
    "supplement": null,
    "identification": {
@@ -12981,7 +12999,7 @@
     "establish_date": "2019-08-15",
     "manager": "蘇鼎宇",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "5365000"
+    "units_issued": "5865000"
    },
    "supplement": null,
    "identification": {
@@ -13078,7 +13096,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 47.8,
+    "net_assets_100m": 47.77,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13198,7 +13216,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 110.9,
+    "net_assets_100m": 109.8,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13258,7 +13276,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 38.18,
+    "net_assets_100m": 40.15,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13318,7 +13336,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 16.2,
+    "net_assets_100m": 15.78,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13449,7 +13467,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 52,
+    "net_assets_100m": 53,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13509,7 +13527,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 283.5,
+    "net_assets_100m": 284.42,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13571,7 +13589,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 156.91,
+    "net_assets_100m": 157.14,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13631,7 +13649,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 51.51,
+    "net_assets_100m": 51.29,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13663,7 +13681,7 @@
     "establish_date": "2019-11-15",
     "manager": "陳韻竹",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "336244000"
+    "units_issued": "338744000"
    },
    "supplement": null,
    "identification": {
@@ -13700,7 +13718,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 174,
+    "net_assets_100m": 177,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13760,7 +13778,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 168.11,
+    "net_assets_100m": 168.3,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13820,7 +13838,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 153.92,
+    "net_assets_100m": 153.23,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13852,7 +13870,7 @@
     "establish_date": "2020-03-23",
     "manager": "沈廷陽",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "20488000"
+    "units_issued": "29488000"
    },
    "supplement": null,
    "identification": {
@@ -13889,7 +13907,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 21,
+    "net_assets_100m": 27,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13923,7 +13941,7 @@
     "establish_date": "2020-06-22",
     "manager": "李政剛",
     "custodian": "臺灣集中保管結算股份有限公司",
-    "units_issued": "95524000"
+    "units_issued": "96024000"
    },
    "supplement": null,
    "identification": {
@@ -14022,7 +14040,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 45.01,
+    "net_assets_100m": 44.47,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14054,7 +14072,7 @@
     "establish_date": "2020-07-10",
     "manager": "江宇騰",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "20363790000"
+    "units_issued": "20705290000"
    },
    "supplement": null,
    "identification": {
@@ -14108,8 +14126,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 5726,
-    "as_of": "2026-12-19",
+    "net_assets_100m": 5787,
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -14147,7 +14165,7 @@
     "establish_date": "2020-12-01",
     "manager": "蘇鼎宇",
     "custodian": "台灣集中保管結算所股份有限公司",
-    "units_issued": "3127903000"
+    "units_issued": "3129903000"
    },
    "supplement": null,
    "identification": {
@@ -14184,7 +14202,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1192,
+    "net_assets_100m": 1190,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14218,7 +14236,7 @@
     "establish_date": "2021-01-27",
     "manager": "葉松炫",
     "custodian": "兆豐國際商業銀行股份有限公司",
-    "units_issued": "1762349000"
+    "units_issued": "1719849000"
    },
    "supplement": null,
    "identification": {
@@ -14255,7 +14273,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 264,
+    "net_assets_100m": 263,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14317,7 +14335,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 21.49,
+    "net_assets_100m": 21.39,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14351,7 +14369,7 @@
     "establish_date": "2021-03-30",
     "manager": "陳仲愷",
     "custodian": "臺灣新光商業銀行股份有限公司",
-    "units_issued": "549238000"
+    "units_issued": "537738000"
    },
    "supplement": null,
    "identification": {
@@ -14388,7 +14406,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 91,
+    "net_assets_100m": 89,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14450,7 +14468,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 2.05,
+    "net_assets_100m": 2.18,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14514,7 +14532,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 59.11,
+    "net_assets_100m": 59.02,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14574,7 +14592,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 200.75,
+    "net_assets_100m": 206.94,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14636,7 +14654,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 5.55,
+    "net_assets_100m": 5.57,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14670,7 +14688,7 @@
     "establish_date": "2021-05-20",
     "manager": "張圭慧",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "2343090000"
+    "units_issued": "2345090000"
    },
    "supplement": null,
    "identification": {
@@ -14707,7 +14725,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 647,
+    "net_assets_100m": 653,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14741,7 +14759,7 @@
     "establish_date": "2021-06-02",
     "manager": "陳又又吉",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "429292000"
+    "units_issued": "425292000"
    },
    "supplement": null,
    "identification": {
@@ -14778,7 +14796,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 123,
+    "net_assets_100m": 126,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14810,7 +14828,7 @@
     "establish_date": "2021-06-21",
     "manager": "游凱卉",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "351884000"
+    "units_issued": "350884000"
    },
    "supplement": null,
    "identification": {
@@ -14847,7 +14865,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 137,
+    "net_assets_100m": 140,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14948,7 +14966,7 @@
     "establish_date": "2021-08-02",
     "manager": "林威宇",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "140416000"
+    "units_issued": "139916000"
    },
    "supplement": null,
    "identification": {
@@ -14985,7 +15003,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 61,
+    "net_assets_100m": 62,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15017,7 +15035,7 @@
     "establish_date": "2021-09-09",
     "manager": "張苡琤",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "520880000"
+    "units_issued": "487880000"
    },
    "supplement": null,
    "identification": {
@@ -15054,7 +15072,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 106,
+    "net_assets_100m": 107,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15086,7 +15104,7 @@
     "establish_date": "2021-09-24",
     "manager": "陳婉寧",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "116512000"
+    "units_issued": "113012000"
    },
    "supplement": null,
    "identification": {
@@ -15123,7 +15141,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 16,
+    "net_assets_100m": 15,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15155,7 +15173,7 @@
     "establish_date": "2021-11-11",
     "manager": "林淑娟",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "102976000"
+    "units_issued": "101976000"
    },
    "supplement": null,
    "identification": {
@@ -15293,7 +15311,7 @@
     "establish_date": "2021-12-14",
     "manager": "林旻致",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "1398525000"
+    "units_issued": "1396525000"
    },
    "supplement": null,
    "identification": {
@@ -15330,7 +15348,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 229,
+    "net_assets_100m": 233,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15362,7 +15380,7 @@
     "establish_date": "2021-12-06",
     "manager": "王茗冠",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "89849000"
+    "units_issued": "88849000"
    },
    "supplement": null,
    "identification": {
@@ -15608,7 +15626,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 65,
+    "net_assets_100m": 66,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15640,7 +15658,7 @@
     "establish_date": "2022-04-13",
     "manager": "江明鴻",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "365827000"
+    "units_issued": "365327000"
    },
    "supplement": null,
    "identification": {
@@ -15746,7 +15764,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 24,
+    "net_assets_100m": 25,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15778,7 +15796,7 @@
     "establish_date": "2022-05-10",
     "manager": "蘇筱婷",
     "custodian": "彰化商業銀行股份有限公司",
-    "units_issued": "32416000"
+    "units_issued": "31916000"
    },
    "supplement": null,
    "identification": {
@@ -15916,7 +15934,7 @@
     "establish_date": "2022-07-12",
     "manager": "曾萬勝",
     "custodian": "臺灣中小企業銀行股份有限公司",
-    "units_issued": "107939000"
+    "units_issued": "105439000"
    },
    "supplement": null,
    "identification": {
@@ -15953,7 +15971,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 52,
+    "net_assets_100m": 56,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15987,7 +16005,7 @@
     "establish_date": "2022-06-17",
     "manager": "詹佳",
     "custodian": "華南商業銀行",
-    "units_issued": "26903000"
+    "units_issued": "25903000"
    },
    "supplement": null,
    "identification": {
@@ -16056,7 +16074,7 @@
     "establish_date": "2022-06-22",
     "manager": "韓聖弘",
     "custodian": "彰化商業銀行股份有限公司",
-    "units_issued": "83753000"
+    "units_issued": "84253000"
    },
    "supplement": null,
    "identification": {
@@ -16194,7 +16212,7 @@
     "establish_date": "2022-08-01",
     "manager": "李郁馨",
     "custodian": "彰化商業銀行",
-    "units_issued": "485483000"
+    "units_issued": "480983000"
    },
    "supplement": null,
    "identification": {
@@ -16231,7 +16249,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 133,
+    "net_assets_100m": 135,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16265,7 +16283,7 @@
     "establish_date": "2022-09-16",
     "manager": "李翰林",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "81419000"
+    "units_issued": "79919000"
    },
    "supplement": null,
    "identification": {
@@ -16334,7 +16352,7 @@
     "establish_date": "2022-08-18",
     "manager": "張苡琤",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "66478000"
+    "units_issued": "66978000"
    },
    "supplement": null,
    "identification": {
@@ -16403,7 +16421,7 @@
     "establish_date": "2022-11-15",
     "manager": "郭修誠",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "4933264000"
+    "units_issued": "5330264000"
    },
    "supplement": null,
    "identification": {
@@ -16440,7 +16458,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1459,
+    "net_assets_100m": 1491,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16472,7 +16490,7 @@
     "establish_date": "2022-10-13",
     "manager": "謝明志",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "20322635000"
+    "units_issued": "21680135000"
    },
    "supplement": null,
    "identification": {
@@ -16521,8 +16539,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 5556,
-    "as_of": "2026-12-19",
+    "net_assets_100m": 5666,
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -16558,7 +16576,7 @@
     "establish_date": "2022-10-12",
     "manager": "陳婉寧",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "19780000"
+    "units_issued": "18780000"
    },
    "supplement": null,
    "identification": {
@@ -16733,7 +16751,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 716,
+    "net_assets_100m": 718,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16767,7 +16785,7 @@
     "establish_date": "2023-02-24",
     "manager": "邱郁茹",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "983923000"
+    "units_issued": "988423000"
    },
    "supplement": null,
    "identification": {
@@ -16804,7 +16822,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 321,
+    "net_assets_100m": 323,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16838,7 +16856,7 @@
     "establish_date": "2023-04-12",
     "manager": "吳允翔",
     "custodian": "台北富邦商業銀行股份有限公司",
-    "units_issued": "433603000"
+    "units_issued": "435603000"
    },
    "supplement": null,
    "identification": {
@@ -16875,7 +16893,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 136,
+    "net_assets_100m": 139,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16909,7 +16927,7 @@
     "establish_date": "2023-05-26",
     "manager": "李郁馨",
     "custodian": "華南商業銀行",
-    "units_issued": "114982000"
+    "units_issued": "107982000"
    },
    "supplement": null,
    "identification": {
@@ -16982,7 +17000,7 @@
     "establish_date": "2023-05-29",
     "manager": "謝明志",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "2341897000"
+    "units_issued": "2352397000"
    },
    "supplement": null,
    "identification": {
@@ -17019,7 +17037,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 664,
+    "net_assets_100m": 692,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17079,7 +17097,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 11.78,
+    "net_assets_100m": 11.75,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17113,7 +17131,7 @@
     "establish_date": "2023-06-01",
     "manager": "許忠成",
     "custodian": "台北富邦商業銀行股份有限公司",
-    "units_issued": "6302139000"
+    "units_issued": "6502139000"
    },
    "supplement": null,
    "identification": {
@@ -17150,7 +17168,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1472,
+    "net_assets_100m": 1518,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17184,7 +17202,7 @@
     "establish_date": "2023-07-07",
     "manager": "林永祥",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "161279000"
+    "units_issued": "159779000"
    },
    "supplement": null,
    "identification": {
@@ -17281,7 +17299,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 297.34,
+    "net_assets_100m": 293.9,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17350,7 +17368,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 15,
+    "net_assets_100m": 16,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17412,7 +17430,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1065.44,
+    "net_assets_100m": 1065.18,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17444,7 +17462,7 @@
     "establish_date": "2023-10-25",
     "manager": "張圭慧",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "550526000"
+    "units_issued": "557026000"
    },
    "supplement": null,
    "identification": {
@@ -17481,7 +17499,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 141,
+    "net_assets_100m": 145,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17515,7 +17533,7 @@
     "establish_date": "2023-10-23",
     "manager": "林怡君",
     "custodian": "野村證券投資信託股份有限公司",
-    "units_issued": "1053504000"
+    "units_issued": "1062004000"
    },
    "supplement": null,
    "identification": {
@@ -17552,7 +17570,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 470,
+    "net_assets_100m": 473,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17584,7 +17602,7 @@
     "establish_date": "2023-10-30",
     "manager": "黃鈺民",
     "custodian": "兆豐國際商業銀行股份有限公司",
-    "units_issued": "184297000"
+    "units_issued": "182797000"
    },
    "supplement": null,
    "identification": {
@@ -17683,7 +17701,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 2284.21,
+    "net_assets_100m": 2294.47,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17715,7 +17733,7 @@
     "establish_date": "2024-10-14",
     "manager": "李郁馨",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "114516000"
+    "units_issued": "115516000"
    },
    "supplement": null,
    "identification": {
@@ -17752,7 +17770,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 26,
+    "net_assets_100m": 27,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17821,7 +17839,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 236,
+    "net_assets_100m": 238,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17853,7 +17871,7 @@
     "establish_date": "2024-03-18",
     "manager": "邱鉦淵",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "4936365000"
+    "units_issued": "4920365000"
    },
    "supplement": null,
    "identification": {
@@ -17890,7 +17908,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 551,
+    "net_assets_100m": 566,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17924,7 +17942,7 @@
     "establish_date": "2024-03-06",
     "manager": "葉松炫",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "432791000"
+    "units_issued": "420291000"
    },
    "supplement": null,
    "identification": {
@@ -17961,7 +17979,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 94,
+    "net_assets_100m": 93,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18021,7 +18039,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 293.01,
+    "net_assets_100m": 302.94,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18055,7 +18073,7 @@
     "establish_date": "2024-05-09",
     "manager": "吳朋鴻",
     "custodian": "臺灣土地銀行股份有限公司",
-    "units_issued": "68389000"
+    "units_issued": "67889000"
    },
    "supplement": null,
    "identification": {
@@ -18092,7 +18110,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 12,
+    "net_assets_100m": 13,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18193,7 +18211,7 @@
     "establish_date": "2024-04-22",
     "manager": "王韻茹",
     "custodian": "永豐商業銀行",
-    "units_issued": "812318000"
+    "units_issued": "773318000"
    },
    "supplement": null,
    "identification": {
@@ -18266,7 +18284,7 @@
     "establish_date": "2024-04-29",
     "manager": "洪祥益",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "386746000"
+    "units_issued": "382746000"
    },
    "supplement": null,
    "identification": {
@@ -18303,7 +18321,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 50,
+    "net_assets_100m": 51,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18335,7 +18353,7 @@
     "establish_date": "2024-05-31",
     "manager": "黃鈺民",
     "custodian": "合作金庫商業銀行股份有限公司",
-    "units_issued": "425864000"
+    "units_issued": "435364000"
    },
    "supplement": null,
    "identification": {
@@ -18372,7 +18390,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 122,
+    "net_assets_100m": 129,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18432,7 +18450,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 394.85,
+    "net_assets_100m": 396.02,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18466,7 +18484,7 @@
     "establish_date": "2024-06-20",
     "manager": "劉昌祚",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "185928000"
+    "units_issued": "183428000"
    },
    "supplement": null,
    "identification": {
@@ -18503,7 +18521,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 35,
+    "net_assets_100m": 36,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18563,7 +18581,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 578.69,
+    "net_assets_100m": 580.23,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18599,7 +18617,7 @@
     "establish_date": "2024-07-16",
     "manager": "邱麒安",
     "custodian": "兆豐國際商業銀行股份有限公司",
-    "units_issued": "262042000"
+    "units_issued": "260042000"
    },
    "supplement": null,
    "identification": {
@@ -18705,7 +18723,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 34,
+    "net_assets_100m": 35,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18737,7 +18755,7 @@
     "establish_date": "2024-08-12",
     "manager": "李忠泰",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "4423675000"
+    "units_issued": "4477175000"
    },
    "supplement": null,
    "identification": {
@@ -18774,7 +18792,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 428,
+    "net_assets_100m": 429,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18810,7 +18828,7 @@
     "establish_date": "2024-08-09",
     "manager": "許家瑜",
     "custodian": "華南商業銀行股份有限公司",
-    "units_issued": "150247000"
+    "units_issued": "143247000"
    },
    "supplement": null,
    "identification": {
@@ -18909,7 +18927,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 61.69,
+    "net_assets_100m": 63.36,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19040,7 +19058,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 23.05,
+    "net_assets_100m": 23.09,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19102,7 +19120,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 10.67,
+    "net_assets_100m": 10.68,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19162,7 +19180,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 43.28,
+    "net_assets_100m": 43.29,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19196,7 +19214,7 @@
     "establish_date": "2024-09-09",
     "manager": "張怡琳",
     "custodian": "野村證券投資信託股份有限公司",
-    "units_issued": "60495000"
+    "units_issued": "60995000"
    },
    "supplement": null,
    "identification": {
@@ -19265,7 +19283,7 @@
     "establish_date": "2024-10-04",
     "manager": "江明鴻",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "784011000"
+    "units_issued": "758011000"
    },
    "supplement": null,
    "identification": {
@@ -19302,7 +19320,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 90,
+    "net_assets_100m": 92,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19334,7 +19352,7 @@
     "establish_date": "2024-11-27",
     "manager": "王惜安",
     "custodian": "兆豐國際商業銀行股份有限公司",
-    "units_issued": "217420000"
+    "units_issued": "205420000"
    },
    "supplement": null,
    "identification": {
@@ -19371,7 +19389,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 24,
+    "net_assets_100m": 25,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19405,7 +19423,7 @@
     "establish_date": "2024-11-05",
     "manager": "施絜心",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "128433000"
+    "units_issued": "133433000"
    },
    "supplement": null,
    "identification": {
@@ -19476,7 +19494,7 @@
     "establish_date": "2024-11-05",
     "manager": "張苡琤",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "106124000"
+    "units_issued": "100124000"
    },
    "supplement": null,
    "identification": {
@@ -19547,7 +19565,7 @@
     "establish_date": "2024-11-05",
     "manager": "李政剛",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "353492000"
+    "units_issued": "346992000"
    },
    "supplement": null,
    "identification": {
@@ -19584,7 +19602,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 80,
+    "net_assets_100m": 84,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19646,7 +19664,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 15.91,
+    "net_assets_100m": 15.95,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19706,7 +19724,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 15.21,
+    "net_assets_100m": 15.08,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19766,7 +19784,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 73.49,
+    "net_assets_100m": 73.6,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19826,7 +19844,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 7.57,
+    "net_assets_100m": 7.3,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19886,7 +19904,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 32.86,
+    "net_assets_100m": 32.96,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20058,7 +20076,7 @@
     "establish_date": "2025-01-20",
     "manager": "張圭慧",
     "custodian": "合作金庫商業銀行股份有限公司",
-    "units_issued": "315391000"
+    "units_issued": "313891000"
    },
    "supplement": null,
    "identification": {
@@ -20129,7 +20147,7 @@
     "establish_date": "2025-01-20",
     "manager": "張苡琤",
     "custodian": "元大商業銀行股份有限公司",
-    "units_issued": "89119000"
+    "units_issued": "88119000"
    },
    "supplement": null,
    "identification": {
@@ -20166,7 +20184,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 9,
+    "net_assets_100m": 10,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20198,7 +20216,7 @@
     "establish_date": "2025-03-06",
     "manager": "林威宇",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "490495000"
+    "units_issued": "489995000"
    },
    "supplement": null,
    "identification": {
@@ -20235,7 +20253,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 77,
+    "net_assets_100m": 78,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20267,7 +20285,7 @@
     "establish_date": "2025-03-03",
     "manager": "蔡長琛",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "374328000"
+    "units_issued": "390328000"
    },
    "supplement": null,
    "identification": {
@@ -20336,7 +20354,7 @@
     "establish_date": "2025-03-31",
     "manager": "周彥名",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "156392000"
+    "units_issued": "173392000"
    },
    "supplement": null,
    "identification": {
@@ -20373,7 +20391,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 34,
+    "net_assets_100m": 37,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20405,7 +20423,7 @@
     "establish_date": "2025-05-02",
     "manager": "劉恆誌",
     "custodian": "臺灣土地銀行",
-    "units_issued": "571316000"
+    "units_issued": "540316000"
    },
    "supplement": null,
    "identification": {
@@ -20442,7 +20460,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 77,
+    "net_assets_100m": 78,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20504,7 +20522,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1.4,
+    "net_assets_100m": 1.46,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20568,7 +20586,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 1.32,
+    "net_assets_100m": 1.42,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20600,7 +20618,7 @@
     "establish_date": "2025-05-06",
     "manager": "蔣松原",
     "custodian": "元大銀行",
-    "units_issued": "38511000"
+    "units_issued": "38011000"
    },
    "supplement": null,
    "identification": {
@@ -20665,7 +20683,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 10,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -20772,7 +20790,7 @@
     "establish_date": "2025-04-22",
     "manager": "游景德",
     "custodian": "華南商業銀行股份有限公司",
-    "units_issued": "873730000"
+    "units_issued": "859730000"
    },
    "supplement": null,
    "identification": {
@@ -20809,7 +20827,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 148,
+    "net_assets_100m": 145,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20869,7 +20887,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 4.31,
+    "net_assets_100m": 4.33,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20929,7 +20947,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 19.07,
+    "net_assets_100m": 19.09,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20989,7 +21007,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 8.23,
+    "net_assets_100m": 8.63,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21023,7 +21041,7 @@
     "establish_date": "2025-07-07",
     "manager": "蔡長琛",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "18154000"
+    "units_issued": "16654000"
    },
    "supplement": null,
    "identification": {
@@ -21163,7 +21181,7 @@
     "establish_date": "2025-09-08",
     "manager": "張怡琳",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "90382000"
+    "units_issued": "89382000"
    },
    "supplement": null,
    "identification": {
@@ -21234,7 +21252,7 @@
     "establish_date": "2025-10-08",
     "manager": "楊貽甯",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "286324000"
+    "units_issued": "286824000"
    },
    "supplement": null,
    "identification": {
@@ -21271,7 +21289,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 31,
+    "net_assets_100m": 32,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21333,7 +21351,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 16.31,
+    "net_assets_100m": 17.22,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21393,7 +21411,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 40.86,
+    "net_assets_100m": 43.75,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21425,7 +21443,7 @@
     "establish_date": "2026-01-22",
     "manager": "葉菀婷",
     "custodian": "兆豐國際商業銀行股份有限公司",
-    "units_issued": "15682844000"
+    "units_issued": "16237844000"
    },
    "supplement": null,
    "identification": {
@@ -21462,7 +21480,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 2143,
+    "net_assets_100m": 2164,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21496,7 +21514,7 @@
     "establish_date": "2026-01-26",
     "manager": "游凱卉",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "198936000"
+    "units_issued": "196936000"
    },
    "supplement": null,
    "identification": {
@@ -21565,7 +21583,7 @@
     "establish_date": "2026-03-11",
     "manager": "蔣松原",
     "custodian": "彰化銀行",
-    "units_issued": "42652000"
+    "units_issued": "41652000"
    },
    "supplement": null,
    "identification": {
@@ -21615,7 +21633,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 8,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -21646,7 +21664,7 @@
     "establish_date": "2026-04-14",
     "manager": "陳雯卿",
     "custodian": "臺灣中小企業銀行股份有限公司",
-    "units_issued": "559245000"
+    "units_issued": "552745000"
    },
    "supplement": null,
    "identification": {
@@ -21717,7 +21735,7 @@
     "establish_date": "2025-05-15",
     "manager": "陳釧瑤",
     "custodian": "彰化商業銀行股份有限公司",
-    "units_issued": "12428209000"
+    "units_issued": "12094209000"
    },
    "supplement": null,
    "identification": {
@@ -21754,7 +21772,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 2526,
+    "net_assets_100m": 2439,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21814,7 +21832,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 130.72,
+    "net_assets_100m": 130.33,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21874,7 +21892,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 45.93,
+    "net_assets_100m": 46.17,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21906,7 +21924,7 @@
     "establish_date": "2025-09-06",
     "manager": "張意聆",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "265761000"
+    "units_issued": "271261000"
    },
    "supplement": null,
    "identification": {
@@ -21975,7 +21993,7 @@
     "establish_date": "2026-04-15",
     "manager": "方雅婷",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "925702000"
+    "units_issued": "930702000"
    },
    "supplement": null,
    "identification": {
@@ -22012,7 +22030,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 89,
+    "net_assets_100m": 90,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22044,7 +22062,7 @@
     "establish_date": "2026-06-08",
     "manager": "張怡琳",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "584340000"
+    "units_issued": "576840000"
    },
    "supplement": null,
    "identification": {
@@ -22141,7 +22159,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 4.89,
+    "net_assets_100m": 5.21,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22201,7 +22219,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 31.02,
+    "net_assets_100m": 32.49,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22235,7 +22253,7 @@
     "establish_date": "2026-06-15",
     "manager": "李晉含",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "447847000"
+    "units_issued": "445847000"
    },
    "supplement": null,
    "identification": {
@@ -22332,7 +22350,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 9.29,
+    "net_assets_100m": 9.7,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22366,7 +22384,7 @@
     "establish_date": "2026-07-22",
     "manager": "楊貽甯",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "943804000"
+    "units_issued": "992804000"
    },
    "supplement": null,
    "identification": {
@@ -22403,7 +22421,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 96,
+    "net_assets_100m": 98,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22437,7 +22455,7 @@
     "establish_date": "2026-08-24",
     "manager": "楊立楷",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "222450000"
+    "units_issued": "220950000"
    },
    "supplement": null,
    "identification": {
@@ -22506,7 +22524,7 @@
     "establish_date": "2026-08-24",
     "manager": "葉松炫",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "1774045000"
+    "units_issued": "1763545000"
    },
    "supplement": null,
    "identification": {
@@ -22543,7 +22561,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 117,
+    "net_assets_100m": 115,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22577,7 +22595,7 @@
     "establish_date": "2026-08-12",
     "manager": "郭修誠",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "532370000"
+    "units_issued": "487870000"
    },
    "supplement": null,
    "identification": {
@@ -22614,7 +22632,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 40,
+    "net_assets_100m": 42,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22648,7 +22666,7 @@
     "establish_date": "2025-05-13",
     "manager": "陳沅易",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "2464436000"
+    "units_issued": "2455936000"
    },
    "supplement": null,
    "identification": {
@@ -22750,7 +22768,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 2.39,
+    "net_assets_100m": 2.4,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22782,7 +22800,7 @@
     "establish_date": "2025-09-30",
     "manager": "黃詩紋",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "66729000"
+    "units_issued": "64229000"
    },
    "supplement": null,
    "identification": {
@@ -22851,7 +22869,7 @@
     "establish_date": "2025-12-16",
     "manager": "陳彥諦",
     "custodian": "元大商業銀行",
-    "units_issued": "17597000"
+    "units_issued": "16597000"
    },
    "supplement": null,
    "identification": {
@@ -22895,7 +22913,7 @@
    "fee_verified": false,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -22921,7 +22939,16 @@
     },
     "pay_frequency": null
    },
-   "official": null,
+   "official": {
+    "fund_type": "國外成分證券指數股票型基金",
+    "full_name": "中國信託標普金屬及礦業ETF證券投資信託基金",
+    "tracking_index": "標普金屬及礦業精選行業指數",
+    "listing_date": "2026-12-10",
+    "establish_date": "2026-12-01",
+    "manager": "施絜心",
+    "custodian": "臺灣中小企業銀行股份有限公司",
+    "units_issued": "31673000"
+   },
    "supplement": null,
    "identification": {
     "sym": "009830",
@@ -22975,7 +23002,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -23006,7 +23033,7 @@
     "establish_date": "2026-10-19",
     "manager": "江明鴻",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "140249000"
+    "units_issued": "142249000"
    },
    "supplement": null,
    "identification": {
@@ -23075,7 +23102,7 @@
     "establish_date": "2026-10-16",
     "manager": "吳朋鴻",
     "custodian": "臺灣土地銀行",
-    "units_issued": "87166000"
+    "units_issued": "82666000"
    },
    "supplement": null,
    "identification": {
@@ -23148,7 +23175,7 @@
     "establish_date": "2026-11-09",
     "manager": "林亮妤",
     "custodian": "合作金庫商業銀行股份有限公司",
-    "units_issued": "33543000"
+    "units_issued": "23543000"
    },
    "supplement": null,
    "identification": {
@@ -23198,7 +23225,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -23236,7 +23263,7 @@
     "establish_date": "2026-11-20",
     "manager": "楊貽甯",
     "custodian": "元大商業銀行股份有限公司",
-    "units_issued": "31486000"
+    "units_issued": "39486000"
    },
    "supplement": null,
    "identification": {
@@ -23296,7 +23323,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 6,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -23334,7 +23361,7 @@
     "establish_date": "2026-11-20",
     "manager": "楊貽甯",
     "custodian": "元大商業銀行股份有限公司",
-    "units_issued": "21879000"
+    "units_issued": "20379000"
    },
    "supplement": null,
    "identification": {
@@ -23394,7 +23421,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-19",
+    "as_of": "2026-12-23",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -23434,7 +23461,7 @@
     "establish_date": "2025-06-10",
     "manager": "唐祖蔭、王建武",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "72186000"
+    "units_issued": "71186000"
    },
    "supplement": null,
    "identification": {
@@ -23471,7 +23498,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 8,
+    "net_assets_100m": 9,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23531,7 +23558,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 2.92,
+    "net_assets_100m": 2.89,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23565,7 +23592,7 @@
     "establish_date": "2025-09-30",
     "manager": "游陳達",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "89197000"
+    "units_issued": "88197000"
    },
    "supplement": null,
    "identification": {
@@ -23636,7 +23663,7 @@
     "establish_date": "2025-07-03",
     "manager": "廖本隆",
     "custodian": "國泰世華商業銀行股份有限公司",
-    "units_issued": "726958000"
+    "units_issued": "723958000"
    },
    "supplement": null,
    "identification": {
@@ -23673,7 +23700,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 85,
+    "net_assets_100m": 86,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23733,7 +23760,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 15.02,
+    "net_assets_100m": 14.96,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23767,7 +23794,7 @@
     "establish_date": "2026-01-22",
     "manager": "陳俊憲",
     "custodian": "玉山商業銀行股份有限公司",
-    "units_issued": "1179057000"
+    "units_issued": "1175057000"
    },
    "supplement": null,
    "identification": {
@@ -23838,7 +23865,7 @@
     "establish_date": "2025-07-08",
     "manager": "林浩詳",
     "custodian": "台北富邦商業銀行股份有限公司",
-    "units_issued": "1480789000"
+    "units_issued": "1457789000"
    },
    "supplement": null,
    "identification": {
@@ -23875,7 +23902,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 248,
+    "net_assets_100m": 246,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23909,7 +23936,7 @@
     "establish_date": "2025-09-02",
     "manager": "呂汶芳",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "753001000"
+    "units_issued": "793501000"
    },
    "supplement": null,
    "identification": {
@@ -23946,7 +23973,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 82,
+    "net_assets_100m": 83,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24006,7 +24033,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 11.2,
+    "net_assets_100m": 11.19,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24141,7 +24168,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 18.69,
+    "net_assets_100m": 18.56,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24175,7 +24202,7 @@
     "establish_date": "2025-12-16",
     "manager": "魏永祥",
     "custodian": "彰化商業銀行股份有限公司",
-    "units_issued": "173143000"
+    "units_issued": "148643000"
    },
    "supplement": null,
    "identification": {
@@ -24212,7 +24239,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 17,
+    "net_assets_100m": 16,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24272,7 +24299,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 10.75,
+    "net_assets_100m": 10.76,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24332,7 +24359,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 5.65,
+    "net_assets_100m": 5.57,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24368,7 +24395,7 @@
     "establish_date": "2025-10-21",
     "manager": "陳意婷",
     "custodian": "元大商業銀行股份有限公司",
-    "units_issued": "2861437000"
+    "units_issued": "2771437000"
    },
    "supplement": null,
    "identification": {
@@ -24405,7 +24432,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 365,
+    "net_assets_100m": 375,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24467,7 +24494,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 27.88,
+    "net_assets_100m": 28.03,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24503,7 +24530,7 @@
     "establish_date": "2025-10-14",
     "manager": "蓋欣聖",
     "custodian": "中國信託商業銀行股份有限公司",
-    "units_issued": "60117000"
+    "units_issued": "58617000"
    },
    "supplement": null,
    "identification": {
@@ -24540,7 +24567,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 9,
+    "net_assets_100m": 10,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24600,7 +24627,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 9.09,
+    "net_assets_100m": 9.14,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24634,7 +24661,7 @@
     "establish_date": "2025-12-02",
     "manager": "吳昭豪",
     "custodian": "臺灣銀行股份有限公司",
-    "units_issued": "2174022000"
+    "units_issued": "1992522000"
    },
    "supplement": null,
    "identification": {
@@ -24671,7 +24698,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 261,
+    "net_assets_100m": 270,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24733,7 +24760,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 10.79,
+    "net_assets_100m": 10.9,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24767,7 +24794,7 @@
     "establish_date": "2025-12-09",
     "manager": "呂宏宇",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "4825916000"
+    "units_issued": "4561416000"
    },
    "supplement": null,
    "identification": {
@@ -24804,7 +24831,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 532,
+    "net_assets_100m": 511,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24836,7 +24863,7 @@
     "establish_date": "2026-07-22",
     "manager": "楊貽甯",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "408828000"
+    "units_issued": "460328000"
    },
    "supplement": null,
    "identification": {
@@ -24909,7 +24936,7 @@
     "establish_date": "2025-12-16",
     "manager": "陳朝政",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "3214455000"
+    "units_issued": "3234955000"
    },
    "supplement": null,
    "identification": {
@@ -24946,7 +24973,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 391,
+    "net_assets_100m": 377,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25045,7 +25072,7 @@
     "establish_date": "2026-01-20",
     "manager": "郭勁甫",
     "custodian": "中國信託商業銀行",
-    "units_issued": "771591000"
+    "units_issued": "776091000"
    },
    "supplement": null,
    "identification": {
@@ -25082,7 +25109,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 72,
+    "net_assets_100m": 70,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25121,26 +25148,48 @@
     "official_url_type": "issuer_site"
    },
    "management_fee": {
-    "method": "unknown",
-    "rate_pct": null,
-    "tiers": [],
-    "verification_status": "unknown",
-    "source_url": null,
-    "source_date": null,
-    "verified_at": null,
-    "notes": null
+    "method": "fixed",
+    "rate_pct": 0.18,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.18
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
+    "source_date": "2026-09-14",
+    "verified_at": "2026-12-22",
+    "notes": "東方匯理投信官方 00993B 公開說明書（115年9月14日）：經理費 0.18%、保管費 0.10%（<200億元）/ 0.08%（200-500億元）/ 0.06%（>500億元）；2026-12-22 重新開啟公開說明書核對相符"
    },
    "custody_fee": {
-    "method": "unknown",
+    "method": "aum_threshold",
     "rate_pct": null,
-    "tiers": [],
-    "verification_status": "unknown",
-    "source_url": null,
-    "source_date": null,
-    "verified_at": null,
-    "notes": null
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": 200,
+      "rate_pct": 0.1
+     },
+     {
+      "min_aum_100m": 200,
+      "max_aum_100m": 500,
+      "rate_pct": 0.08
+     },
+     {
+      "min_aum_100m": 500,
+      "max_aum_100m": null,
+      "rate_pct": 0.06
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
+    "source_date": "2026-09-14",
+    "verified_at": "2026-12-22",
+    "notes": "東方匯理投信官方 00993B 公開說明書（115年9月14日）：經理費 0.18%、保管費 0.10%（<200億元）/ 0.08%（200-500億元）/ 0.06%（>500億元）；2026-12-22 重新開啟公開說明書核對相符"
    },
-   "fee_verified": false,
+   "fee_verified": true,
    "aum": {
     "net_assets_100m": 8.42,
     "as_of": null,
@@ -25153,7 +25202,12 @@
     "source_url": null,
     "asof": null
    },
-   "meta_scope": null
+   "meta_scope": null,
+   "legacy": {
+    "fee_verified_url": "https://www.amundietf.com.tw/pdfDocuments/prospectus/TW00000993B5/ZHO/TWN/20261124",
+    "fee_verified_at": "2026-12-19",
+    "fee_verified_source": "未登錄 FEE_RULES，費率來自官方公開說明書但未通過規則驗證"
+   }
   },
   "00994A": {
    "sym": "00994A",
@@ -25176,7 +25230,7 @@
     "establish_date": "2025-12-26",
     "manager": "張正中",
     "custodian": "永豐商業銀行股份有限公司",
-    "units_issued": "231190000"
+    "units_issued": "220690000"
    },
    "supplement": null,
    "identification": {
@@ -25213,7 +25267,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 26,
+    "net_assets_100m": 25,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25247,7 +25301,7 @@
     "establish_date": "2026-01-13",
     "manager": "林奕邦",
     "custodian": "元大商業銀行股份有限公司",
-    "units_issued": "292535000"
+    "units_issued": "293035000"
    },
    "supplement": null,
    "identification": {
@@ -25284,7 +25338,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 35,
+    "net_assets_100m": 34,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25318,7 +25372,7 @@
     "establish_date": "2026-03-16",
     "manager": "王仲良",
     "custodian": "元大商業銀行",
-    "units_issued": "493399000"
+    "units_issued": "487399000"
    },
    "supplement": null,
    "identification": {
@@ -25389,7 +25443,7 @@
     "establish_date": "2026-03-30",
     "manager": "吳承恕",
     "custodian": "臺灣集中保管結算所股份有限公司",
-    "units_issued": "1000377000"
+    "units_issued": "985377000"
    },
    "supplement": null,
    "identification": {
@@ -25488,7 +25542,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 62.68,
+    "net_assets_100m": 64.24,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25522,7 +25576,7 @@
     "establish_date": "2026-04-21",
     "manager": "游景德",
     "custodian": "第一商業銀行股份有限公司",
-    "units_issued": "1072017000"
+    "units_issued": "1061017000"
    },
    "supplement": null,
    "identification": {
@@ -25559,7 +25613,7 @@
    },
    "fee_verified": false,
    "aum": {
-    "net_assets_100m": 87,
+    "net_assets_100m": 86,
     "as_of": null,
     "source": "etf-meta.json"
    },
