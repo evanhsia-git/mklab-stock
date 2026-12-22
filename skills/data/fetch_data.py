@@ -274,6 +274,42 @@ def fetch_json(url, timeout=60, attempts=5):
     raise last
 
 
+TWSE_ETF_BASIC = "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
+
+
+def refresh_etf_shares(path, fetch=None):
+    """以證交所基金基本資料更新 etf-shares.json 的上市 ETF 發行單位數，回傳更新檔數。
+
+    單位數隨申購贖回每日變動，沿用舊值會讓 ETF 市值失準。來源失敗或筆數異常時保留既有檔案；
+    單位數空白或為 0 的個別 ETF 保留舊值。上櫃 ETF 不在此來源內，原樣保留。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        rows = (fetch or fetch_json)(TWSE_ETF_BASIC, attempts=2)
+        etf = doc["etf"]
+        units = {}
+        for r in rows:
+            sym = str(r.get("基金代號") or "").strip()
+            raw = str(r.get("發行單位數/轉換數") or "").replace(",", "").strip()
+            if scope_rules.in_scope(sym) and raw.isdigit() and int(raw) > 0:
+                units[sym] = (int(raw), r)
+        known = sum(1 for v in etf.values() if v.get("market") == "TWSE" and v.get("shares_stock"))
+        if len(units) < known * 0.8:
+            raise ValueError(f"僅 {len(units)} 檔有單位數，少於既有 {known} 檔的八成")
+    except Exception as e:  # noqa: BLE001 — 補充資料失敗不阻擋行情更新
+        LOG.warn(f"ETF 發行單位數更新失敗，沿用既有資料：{e}")
+        return 0
+    for sym, (n, r) in units.items():
+        etf.setdefault(sym, {}).update({
+            "name": r.get("基金簡稱") or "", "full_name": r.get("基金中文名稱") or "", "market": "TWSE",
+            "shares": n // 1000, "unit": "張", "shares_stock": n, "source_url": TWSE_ETF_BASIC})
+    doc["etf"] = dict(sorted(etf.items()))
+    doc["updated"] = _taipei_today().isoformat()
+    _atomic_write_json(path, doc, indent=2)
+    LOG.info(f"ETF 發行單位數已更新 {len(units)} 檔")
+    return len(units)
+
+
 def parse_date(roc_str):
     roc = int(roc_str[:3])
     y = roc + 1911
@@ -954,6 +990,7 @@ def run_daily():
 
     # 載入 ETF 發行張數，用於補算 ETF market_cap
     etf_shares_path = os.path.join(OUT, "etf-shares.json")
+    refresh_etf_shares(etf_shares_path)
     etf_shares = {}
     if os.path.exists(etf_shares_path):
         try:
