@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from scripts import telegram_notify as tn  # noqa: E402
 from scripts import telegram_report as tr  # noqa: E402
+from scripts import watchdog_telegram as wt  # noqa: E402
 
 
 def make_response(status: int, body: bytes | dict):
@@ -713,6 +714,22 @@ class 每日系統健康檢查(unittest.TestCase):
         self.assertIn("台股 ETF 持股：週期 2026-12-H1／partial", msg)
         self.assertIn("失敗來源 active", msg)
         self.assertIn("狀態：HEALTHY", msg)
+
+
+class WatchdogAuditMessageTests(unittest.TestCase):
+    OLD = {"schedule": "0 13 * * *", "expected_at": "2026-12-19T21:00:00+08:00", "classification": "RUN_FAILED"}
+    NEW = {"schedule": "30 9 * * 1-5", "expected_at": "2026-12-21T17:30:00+08:00", "classification": "MISSING"}
+
+    def test_message_uses_shift_names_newest_first(self):
+        text = wt.audit_summary({"schedule_incidents": [self.OLD, self.NEW]}, "https://example.test/1")
+        self.assertIn("• 12-21 17:30 台股行情主班：逾 12 小時未啟動\n• 12-19 21:00 到期補跑：已啟動但有工作失敗", text)
+        self.assertNotIn("* *", text)
+
+    def test_key_changes_only_for_new_incident(self):
+        both = wt.audit_key({"schedule_incidents": [self.OLD, self.NEW]})
+        self.assertEqual(both, wt.audit_key({"schedule_incidents": [self.NEW]}), "舊班次移出回看範圍不重新通知")
+        self.assertNotEqual(both, wt.audit_key({"schedule_incidents": [self.OLD]}))
+        self.assertNotEqual(both, wt.audit_key({"schedule_incidents": [self.NEW], "monitoring_failures": ["x"]}))
 
 
 if __name__ == "__main__":

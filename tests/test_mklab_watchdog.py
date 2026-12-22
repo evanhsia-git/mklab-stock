@@ -2856,12 +2856,77 @@ class ScheduleAuditTests(unittest.TestCase):
                      and x["expected_at"].startswith("2026-12-16"))
         self.assertEqual(first["classification"], "MISSING")
 
-    def test_expected_schedule_missing_only_after_guard_window(self):
-        now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
-        rows = g.evaluate_expected_schedules(now, [])
-        target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
-                      and x["expected_at"].startswith("2026-12-15"))
-        self.assertEqual(target["classification"], "MISSING")
+    def test_expected_schedule_missing_only_after_grace(self):
+        """GitHub 延遲數小時屬常態：12 小時內為 PENDING，之後才是 MISSING。"""
+        tz = dt.timezone(dt.timedelta(hours=8))
+        for now, expected in ((dt.datetime(2026, 12, 15, 20, 0, tzinfo=tz), "PENDING"),
+                              (dt.datetime(2026, 12, 16, 5, 29, tzinfo=tz), "PENDING"),
+                              (dt.datetime(2026, 12, 16, 5, 30, tzinfo=tz), "MISSING")):
+            rows = g.evaluate_expected_schedules(now, [])
+            target = next(x for x in rows if x["schedule"] == "30 9 * * 1-5"
+                          and x["expected_at"].startswith("2026-12-15"))
+            self.assertEqual(target["classification"], expected, now)
+
+    def test_failed_run_alerts_until_later_catchup_succeeds(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        now = dt.datetime(2026, 12, 23, 12, 0, tzinfo=tz)
+
+        def run(schedule, created, conclusion, kind, allowed=True):
+            return {"schedule": schedule, "created_at": created, "run_id": created,
+                    "classification": kind, "guard_allowed": allowed, "run_conclusion": conclusion}
+
+        def classify(runs):
+            rows = g.evaluate_expected_schedules(now, runs, lookback_days=2)
+            return {(x["schedule"], x["expected_at"][:10]): x["classification"] for x in rows}
+
+        failed = [run("30 9 * * 1-5", "2026-12-22T17:40:00+08:00", "failure", "IN_WINDOW"),
+                  run("0 13 * * *", "2026-12-23T02:00:00+08:00", "failure", "OUT_OF_WINDOW_EXECUTED")]
+        got = classify(failed)
+        self.assertEqual(got[("30 9 * * 1-5", "2026-12-22")], "RUN_FAILED", "準時啟動但失敗也必須告警")
+        self.assertEqual(got[("0 13 * * *", "2026-12-22")], "RUN_FAILED")
+
+        # 晚到主班成功不代表所有資料都已重新檢查
+        got = classify(failed + [run("30 22 * * 1-5", "2026-12-23T09:00:00+08:00", "success", "CATCHUP_EXECUTED")])
+        self.assertEqual(got[("0 13 * * *", "2026-12-22")], "RUN_FAILED")
+
+        # 被 Guard 擋下的補跑沒有更新資料
+        got = classify(failed + [run("0 15 * * 1-5", "2026-12-23T10:00:00+08:00", "success", "DELAYED_NOOP", False)])
+        self.assertEqual(got[("0 13 * * *", "2026-12-22")], "RUN_FAILED")
+
+        got = classify(failed + [run("0 15 * * 1-5", "2026-12-23T04:00:00+08:00", "success", "CATCHUP_EXECUTED")])
+        self.assertEqual(got[("30 9 * * 1-5", "2026-12-22")], "RECOVERED")
+        self.assertEqual(got[("0 13 * * *", "2026-12-22")], "RECOVERED")
+
+    def _due_with_us_meta(self, task, meta, now, state=None):
+        path = os.path.join(HERE, "..", "scripts", "update_state.py")
+        spec = importlib.util.spec_from_file_location("update_state_us_due_test", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "data", "us"))
+            for name in ("us-stocks.json", "us-etfs.json"):
+                with open(os.path.join(tmp, "data", "us", name), "w", encoding="utf-8") as f:
+                    json.dump({"meta": meta}, f)
+            with mock.patch.object(mod, "ROOT", tmp), mock.patch.object(mod, "_now", lambda: now):
+                return mod.check_due(task, state or {})[0]
+
+    def test_us_due_uses_session_date_not_fetch_date(self):
+        """實例：12/18 台北早上抓到 12/17 收盤，12/20 補跑卻判定 12/18 已更新而略過。"""
+        tz = dt.timezone(dt.timedelta(hours=8))
+        sunday = dt.datetime(2026, 12, 20, 1, 27, tzinfo=tz)
+        for task in ("us-stock-daily", "us-etf-daily"):
+            with self.subTest(task=task):
+                due = lambda meta, now=sunday: self._due_with_us_meta(task, meta, now)
+                self.assertTrue(due({"as_of": "2026-12-18 01:44:53 UTC"}))
+                self.assertFalse(due({"as_of": "2026-12-19 01:44:53 UTC"}))
+                stamp = "2026-12-19 01:44:53 UTC"
+                self.assertTrue(due({"as_of": stamp, "trade_date": "2026-12-17", "finalized": True}))
+                self.assertFalse(due({"as_of": stamp, "trade_date": "2026-12-18", "finalized": True}))
+                self.assertTrue(due({"as_of": stamp, "trade_date": "2026-12-18", "finalized": False}))
+        state = {"global-history": {"last_success": "2026-12-18T09:42:35+08:00", "status": "succeeded"}}
+        self.assertTrue(self._due_with_us_meta("global-history", {}, sunday, state))
+        state["global-history"]["last_success"] = "2026-12-19T09:42:35+08:00"
+        self.assertFalse(self._due_with_us_meta("global-history", {}, sunday, state))
 
     def test_expected_schedule_on_time(self):
         now = dt.datetime(2026, 12, 15, 20, 0, tzinfo=dt.timezone(dt.timedelta(hours=8)))
@@ -2912,7 +2977,7 @@ class ScheduleAuditTests(unittest.TestCase):
 
     def test_delayed_2100_cron_blocked_does_not_recover_us_early_schedule(self):
         tz = dt.timezone(dt.timedelta(hours=8))
-        now = dt.datetime(2026, 12, 16, 13, 0, tzinfo=tz)
+        now = dt.datetime(2026, 12, 16, 19, 0, tzinfo=tz)
         blocked = {
             "schedule": "0 13 * * *",
             "created_at": "2026-12-16T05:32:00+08:00",
@@ -2928,7 +2993,7 @@ class ScheduleAuditTests(unittest.TestCase):
 
     def test_delayed_2100_cron_failed_workflow_does_not_recover_us_early_schedule(self):
         tz = dt.timezone(dt.timedelta(hours=8))
-        now = dt.datetime(2026, 12, 16, 13, 0, tzinfo=tz)
+        now = dt.datetime(2026, 12, 16, 19, 0, tzinfo=tz)
         failed = {
             "schedule": "0 13 * * *",
             "created_at": "2026-12-16T05:32:00+08:00",

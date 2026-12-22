@@ -130,20 +130,33 @@ def _read_meta_date(rel, keys=("as_of", "date", "last_updated")):
     return None
 
 
-def _us_etf_trade_date():
-    """us-etfs.json 已收盤行情的美東交易日。
+def _us_trade_date(rel):
+    """美股行情檔（us-stocks.json／us-etfs.json）已收盤行情的美東交易日。
 
     meta.as_of 是抓取時間：台北 21:00 補跑時美股尚未開盤，as_of 已是當天、行情卻是前一交易日，
     用它判斷會誤判為「已更新」。盤中抓取（finalized=false）也不算完成。
-    回傳 (交易日或 None, 是否有 trade_date 欄位)；舊格式沒有該欄位時由呼叫端沿用 as_of。"""
+    舊格式沒有 trade_date 時，以抓取當下最近一個已收盤的美東工作日推定。無法判斷時回 None。"""
     try:
-        with open(os.path.join(ROOT, "data", "us", "us-etfs.json"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
             meta = json.load(f).get("meta") or {}
     except (OSError, ValueError):
-        return None, False
-    if "trade_date" not in meta:
-        return None, False
-    return (_valid_iso_date(meta["trade_date"]) if meta.get("finalized") else None), True
+        return None
+    if "trade_date" in meta:
+        return _valid_iso_date(meta["trade_date"]) if meta.get("finalized") else None
+    try:
+        fetched = datetime.strptime(str(meta.get("as_of") or ""), "%Y-%m-%d %H:%M:%S UTC")
+    except ValueError:
+        return None
+    return _last_workday("us", fetched.replace(tzinfo=timezone.utc))
+
+
+def _fetched_us_session(last_success):
+    """由抓取成功的時間推定當時最近一個已收盤的美東交易日。"""
+    try:
+        at = datetime.fromisoformat(str(last_success))
+    except ValueError:
+        return None
+    return _last_workday("us", at) if at.tzinfo else None
 
 
 def _index_holdings_pending(month):
@@ -330,12 +343,13 @@ def check_due(task, state):
         data_date = None
         if info.get("file") and info["file"].startswith("data/") and not info["file"].endswith("/"):
             data_date = _read_meta_date(info["file"])
-        if task == "us-etf-daily":
-            trade_date, has_trade_date = _us_etf_trade_date()
-            if has_trade_date:
-                if not trade_date:
-                    return True, "美股 ETF 行情缺少交易日或仍是盤中價"
-                data_date = trade_date
+        if task in ("us-stock-daily", "us-etf-daily"):
+            data_date = _us_trade_date(info["file"])
+            if not data_date:
+                return True, "美股行情缺少交易日或仍是盤中價"
+        elif task == "global-history":
+            # 台北早上抓到的是前一個美東交易日；直接用抓取日期會讓下一個交易日被略過。
+            data_date = _fetched_us_session(last_success)
         if not data_date:
             data_date = (last_success or "")[:10] or None
         if not data_date or data_date < lw:
@@ -536,10 +550,8 @@ def _current_period(task):
 def _auto_data_as_of(task):
     info = TASKS.get(task) or {}
     f = info.get("file")
-    if task == "us-etf-daily":
-        trade_date, has_trade_date = _us_etf_trade_date()
-        if has_trade_date:
-            return trade_date
+    if task in ("us-stock-daily", "us-etf-daily"):
+        return _us_trade_date(f)
     if f and f.startswith("data/") and not f.endswith("/"):
         return _read_meta_date(f)
     if task == "us-etf-holdings":
