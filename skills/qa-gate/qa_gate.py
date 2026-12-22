@@ -121,7 +121,7 @@ BUDGETS = [
     ("data/market-extras.json", 1200, 1800),
     ("data/twii-long.json", 500, 800),
     ("data/etf-holdings.json", 300, 800),
-    ("data/us/us-stocks.json", 500, 800),
+    ("data/us/us-stocks.json", 650, 800),
     ("data/us/us-etfs.json", 150, 250),
     ("data/etf-price-history-bfill.json", 3400, 4500),
 ]

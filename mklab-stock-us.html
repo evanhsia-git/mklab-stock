@@ -47,6 +47,13 @@
 let usStockTable = null;
   let usEtfTable = null;
 
+  // 補上首頁共用欄位：YTD 欄名與 52 週位階（1-5 級，由 52 週高低點換算）；其餘漲跌欄位資料已同名
+  function toRow(r) {
+    const high = r['52w_high'], low = r['52w_low'];
+    const pos = (high != null && low != null && low < high && r.price != null) ? (r.price - low) / (high - low) * 100 : null;
+    return { ...r, ytd: r.chg_ytd ?? null, pos52w_level: pos == null ? null : Math.min(5, Math.max(1, Math.ceil(pos / 20))) };
+  }
+
   window.addEventListener('DOMContentLoaded', async function () {
     MKLAB.initDrawer();
     MKLAB.Shell.mount({ active: 'us' });
@@ -54,46 +61,10 @@ let usStockTable = null;
     try {
       const stockDoc = await MKLAB.data.json('us/us-stocks');
       const stocks = (stockDoc && Array.isArray(stockDoc.stocks)) ? stockDoc.stocks : [];
-      // 擴充 US 股票資料：計算 52週位階，加上 N/A 欄位
-      const extendedStocks = stocks.map(r => {
-        // 月漲跌% / 年漲跌%：由 fetch_us_data.py returns（yfinance 調整後收盤）產生；缺值顯示「-」
-        const chg_1m = r.chg_1m ?? null;
-        const chg_1y = r.chg_1y ?? null;
-        let pos52 = null;
-        // 利用 52w_high / 52w_low 計算（公開欄位）；若遺失則為 null
-        const high = r['52w_high'];
-        const low = r['52w_low'];
-        const price = r.price;
-        if (high != null && low != null && low < high && price != null) {
-          const range = high - low; // 可能為 0
-          if (range > 0) {
-            pos52 = Math.round((price - low) / range * 100);
-          }
-        }
-        // 將 0-100 的位階轉成 1-5 等級（與台股 pos52w_level 同一顯示邏輯）
-        const pos52w_level = pos52 == null ? null : Math.min(5, Math.max(1, Math.ceil(pos52 / 20)));
-        return {
-          sym: r.sym,
-          name: r.name,
-          price: r.price,
-          chg: r.chg,
-          chg_1m: chg_1m,
-          chg_ytd: r.chg_ytd ?? null,
-          chg_1y: chg_1y,
-          pos52w_level: pos52w_level,
-          pe: r.pe,
-          pb: r.pb,
-          roe: r.roe,
-          div: r.div,
-          cap_fmt: r.cap_fmt,
-          // 保留原始欄位以備其他使用
-          ...r,
-        };
-      });
       usStockTable = MKLAB.DataTable('usStockTable', {
-        cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_ytd', 'chg_1y', 'pos52', 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
-        dailyLimit: false, rows: extendedStocks, pageSize: 10, pagerId: 'usStockPager',
-        defaultSort: 'cap_fmt', fieldMap: { cap_fmt: 'market_cap' },
+        cols: ['sym', 'name', 'price', ...MKLAB.PERIOD_COLS, 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
+        dailyLimit: false, rows: stocks.map(toRow), pageSize: 10, pagerId: 'usStockPager',
+        defaultSort: 'cap_fmt', fieldMap: { cap_fmt: 'market_cap', pos52: 'pos52w_level' },
       });
       // 標題動態檔數（Phase 5 前端需求 #3：美國個股 N 檔）
       const _sc = document.getElementById('usStockCount');
@@ -111,42 +82,10 @@ let usStockTable = null;
     try {
       const etfDoc = await MKLAB.data.usEtfs();
       const etfs = (etfDoc && Array.isArray(etfDoc.etfs)) ? etfDoc.etfs : [];
-      // 美股 ETF 同樣擴充 pos52；月／年漲跌由 ...r 帶入
-      const extendedEtfs = etfs.map(r => {
-        const chg_1m = null;
-        const chg_1y = null;
-        let pos52 = null;
-        const high = r['52w_high'];
-        const low = r['52w_low'];
-        const price = r.price;
-        if (high != null && low != null && low < high && price != null) {
-          const range = high - low;
-          if (range > 0) pos52 = Math.round((price - low) / range * 100);
-        }
-        // 將 0-100 的位階轉成 1-5 等級（與台股 pos52w_level 同一顯示邏輯）
-        const pos52w_level = pos52 == null ? null : Math.min(5, Math.max(1, Math.ceil(pos52 / 20)));
-        return {
-          sym: r.sym,
-          name: r.name,
-          price: r.price,
-          chg: r.chg,
-          chg_1m: chg_1m,
-          chg_1y: chg_1y,
-          pos52w_level: pos52w_level,
-          pe: r.pe,
-          pb: r.pb,
-          roe: r.roe,
-          div: r.div,
-          expense_ratio: r.expense_ratio,
-          yield: r.yield,
-          assets_fmt: r.assets_fmt,
-          ...r,
-        };
-      });
       usEtfTable = MKLAB.DataTable('usEtfTable', {
-        cols: ['sym', 'name', 'price', 'chg', 'chg_1m', 'chg_1y', 'pos52', 'div', 'yield', 'expense_ratio', 'assets_fmt'],
-        dailyLimit: false, rows: extendedEtfs, pageSize: 10, pagerId: 'usEtfPager',
-        defaultSort: 'assets_fmt', fieldMap: { assets_fmt: 'net_assets' },
+        cols: ['sym', 'name', 'price', ...MKLAB.PERIOD_COLS, 'yield', 'expense_ratio', 'assets_fmt'],
+        dailyLimit: false, rows: etfs.map(toRow), pageSize: 10, pagerId: 'usEtfPager',
+        defaultSort: 'assets_fmt', fieldMap: { assets_fmt: 'net_assets', pos52: 'pos52w_level' },
       });
       // 標題動態檔數（Phase 5 前端需求 #4：美股ETF N 檔）
       const _ec = document.getElementById('usEtfCount');

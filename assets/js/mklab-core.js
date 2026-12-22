@@ -239,6 +239,8 @@
   }
 
   const DAILY_CHG = ['chg', 'chg_pct', 'chg1d'];
+  // 股票／ETF 排行表的漲跌與位階欄（首頁與 US 頁共用，順序即顯示順序）
+  const PERIOD_COLS = ['chg', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'pos52'];
   function getVal(col, row, fieldMap){
     const key = (fieldMap && fieldMap[col.id]) || col.key || col.id;
     return row[key];
@@ -974,6 +976,7 @@
   global.MKLAB = global.MKLAB || {};
   global.MKLAB.COLUMNS = COLUMNS;
   global.MKLAB.DataTable = create;
+  global.MKLAB.PERIOD_COLS = PERIOD_COLS;
   global.MKLAB.cellPct = cellPct;
   global.MKLAB.chgClass = chgClass;
   global.MKLAB.chgLine = chgLine;
@@ -1364,7 +1367,7 @@
 
   // 測試用匯出（PR-14）：瀏覽器沒有 module 時完全不執行，不影響頁面。
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { COLUMNS, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
+    module.exports = { COLUMNS, PERIOD_COLS, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
   }
 
 })(window);

@@ -216,6 +216,36 @@
               "null"
             ]
           },
+          "chg_5d": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "chg_20d": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "chg_60d": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "chg_120d": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "chg_180d": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "chg_1y": {
             "type": [
               "number",
