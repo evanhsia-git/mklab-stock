@@ -52,8 +52,6 @@ jobs:
         run: python3 -m pip install -r requirements.txt
       - name: Quality Gate
         run: python skills/qa-gate/qa_gate.py --json qa-result.json
-      - name: ETF schema JSON 有效性
-        run: python3 -m json.tool data/schema/etf.schema.json > /dev/null
       - name: 測試分類清單驗證（run_all --check）
         run: python3 tests/run_all.py --check
       - name: 全部測試（tests/run_all.py 自動探索 test_*.py／*.js，逐檔隔離，PR-3）

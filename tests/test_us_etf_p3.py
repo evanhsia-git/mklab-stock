@@ -295,18 +295,22 @@ class CompactFormat(TempRepo):
         self.assertIsNone(market_months.try_expand_rows({**doc, "market_data": [["AAPL"]]}))
         self.assertIsNone(market_months.try_expand_rows(None))
 
-    def test_json_schema_document_matches_writer(self):
-        with open(os.path.join(ROOT, "data", "schema", "v2.2-domain-separation.schema.json"), encoding="utf-8") as f:
-            domains = json.load(f)["domains"]
+    def test_spec_file_is_the_only_source_of_rules(self):
         for domain in ("us-etf", "us-stock", "tw-stock"):
-            spec = domains[domain]["files"][f"{domain}-market-YYYY-MM.json"]
-            registry = writer.SCHEMA_REGISTRY[(domain, "market")]
-            with self.subTest(domain):
-                self.assertEqual(registry["columns"][:6], writer.MARKET_COLUMNS)
-                for ours, theirs in (("columns", "columns"), ("key_fields", "key_fields"), ("data_key", "data_key"),
-                                     ("required_fields", "data_required_fields"),
-                                     ("optional_fields", "data_optional_fields"), ("field_types", "field_types")):
-                    self.assertEqual(registry[ours], spec[theirs], ours)
+            self.assertEqual(writer.SCHEMA_REGISTRY[(domain, "market")]["columns"][:6],
+                             ["symbol", "date", "close", "prev_close", "chg_pct", "finalized"])
+        with open(writer.SCHEMA_PATH, encoding="utf-8") as f:
+            spec = json.load(f)
+        self.assertEqual([d["phase"] for d in spec["domains"].values()], ["P1", "P2", "P3", "P4", "P5", "P6"])
+        rule = spec["domains"]["us-stock"]["files"]["us-stock-market-YYYY-MM.json"]
+        rule["extra_columns"]["volume"] = ["number", "null"]
+        self.write("spec.json", spec)
+        registry, _ = writer._load_registry(os.path.join(self.data, "spec.json"))
+        self.assertEqual(registry[("us-stock", "market")]["columns"][-2:], ["chg_20d", "volume"])
+        del rule["data_key"]
+        self.write("spec.json", spec)
+        with self.assertRaises(KeyError):
+            writer._load_registry(os.path.join(self.data, "spec.json"))
 
 
 class QaGate(unittest.TestCase):
