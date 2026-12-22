@@ -484,13 +484,14 @@ def fetch_twse_holidays(year, timeout=10):
     return result
 
 
-def _project_calendar_holidays(year):
+def _project_calendar_holidays(year, repo=None):
     """備援：專案交易日曆推導該年休市日（工作日且非交易日），回 (set, known_start, known_end) 或 None。
 
     已知區間＝該年與日曆涵蓋（首末交易日）的交集；區間外日期不可宣稱已知（降級 MONITORING）。
+    repo 供其他腳本指定 repo 根目錄；未指定沿用 REPO。
     """
     try:
-        with open(os.path.join(REPO, "data", "reference", "trade-calendar.json"),
+        with open(os.path.join(repo or REPO, "data", "reference", "trade-calendar.json"),
                   encoding="utf-8") as f:
             doc = json.load(f)
         days = sorted(str(d)[:10] for d in ((doc.get("tw") or {}).get("trading_days") or []) if d)
@@ -511,17 +512,18 @@ def _project_calendar_holidays(year):
         return None
 
 
-def holiday_knowledge(year, holidays_by_year=None):
+def holiday_knowledge(year, holidays_by_year=None, repo=None):
     """該年休市日知識：回 (holiday_set, known_start, known_end)；無法覆蓋回 None。
 
     holidays_by_year 為測試注入（{year: 上述 tuple 或 None}），直接取用不連網。
+    repo 為備援日曆所在的 repo 根目錄，未指定沿用 REPO。
     """
     if holidays_by_year is not None:
         return holidays_by_year.get(year)
     twse = fetch_twse_holidays(year)
     if twse is not None:
         return twse, dt.date(year, 1, 1), dt.date(year, 12, 31)
-    return _project_calendar_holidays(year)
+    return _project_calendar_holidays(year, repo)
 
 
 def trading_workday_gap(asof_d, today, holidays_by_year=None):
