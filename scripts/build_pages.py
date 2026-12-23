@@ -169,6 +169,34 @@ def ignore_unpublished(directory: str, names: list[str]) -> set[str]:
                       {ROOT / rel for rel in UNPUBLISHED_DATA}}
 
 
+def write_us_closes(output_dir: Path) -> int:
+    """由年度股價檔產生美股逐檔收盤序列 data/us/closes/{代號}.json，供回測頁使用。
+
+    只寫入網站輸出，不存進儲存庫。收盤價已含來源的分割還原，不含股息。
+    """
+    series: dict[str, dict[str, float]] = {}
+    for path in sorted((ROOT / "data" / "prices" / "us").glob("*.json")):
+        for sym, rows in json.loads(path.read_text(encoding="utf-8"))["stocks"].items():
+            series.setdefault(sym, {}).update({r[0]: r[4] for r in rows if r[4]})
+    target = output_dir / "data" / "us" / "closes"
+    target.mkdir(parents=True, exist_ok=True)
+    for sym, closes in series.items():
+        rows = [[day, round(closes[day], 4)] for day in sorted(closes)]
+        # 來源只回溯還原最近一年；分割後，更早的列仍是舊股數基準，接縫處會出現倍數跳動，捨棄較早的部分
+        try:
+            window = json.loads((ROOT / "data" / "us" / "kline" / f"{sym}.json").read_text(encoding="utf-8"))["rows"]
+            seam = next((i for i, r in enumerate(rows) if r[0] >= window[0][0]), 0)
+        except (OSError, ValueError, KeyError, IndexError):
+            seam = 0
+        if seam and not 0.67 < rows[seam][1] / rows[seam - 1][1] < 1.5:
+            rows = rows[seam:]
+        if rows:
+            (target / f"{sym}.json").write_text(
+                json.dumps({"sym": sym, "asof": rows[-1][0], "currency": "USD", "rows": rows},
+                           separators=(",", ":")), encoding="utf-8")
+    return len(series)
+
+
 def build_admin_auth(password: str) -> dict:
     """Return the public verifier, or a disabled marker without a usable password."""
     if len(password) < MIN_PASSWORD_LENGTH:
@@ -222,6 +250,7 @@ def main() -> None:
     if leaked:
         raise SystemExit("Non-website repository content found in Pages output: " + ", ".join(leaked))
 
+    print(f"US close series: {write_us_closes(OUTPUT)} symbols.")
     audit_status = write_audit_status(OUTPUT)
     print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")
 

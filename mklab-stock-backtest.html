@@ -26,14 +26,14 @@
 <div class="card" id="btLumpForm">
   <div class="kv">
     <span>股票代號</span>
-    <input id="btSym" placeholder="如 2330" class="field-input">
+    <input id="btSym" placeholder="如 2330 或 AAPL" class="field-input">
   </div>
   <div class="kv" style="margin-top:10px;">
     <span>買進日期</span>
     <input id="btDate" type="date" class="field-input">
   </div>
   <div class="kv" style="margin-top:10px;">
-    <span>投入金額（元）</span>
+    <span>投入金額（台股：台幣／美股：美元）</span>
     <input id="btAmount" type="number" value="100000" class="field-input">
   </div>
   <button class="btn-primary mt" onclick="runBacktest()">開始試算</button>
@@ -43,10 +43,10 @@
 <div class="card" id="btDcaForm" style="display:none;">
   <div class="kv">
     <span>股票代號</span>
-    <input id="dcaSym" placeholder="如 0050" class="field-input">
+    <input id="dcaSym" placeholder="如 0050 或 VOO" class="field-input">
   </div>
   <div class="kv" style="margin-top:10px;">
-    <span>每期投入金額（元）</span>
+    <span>每期投入金額（台股：台幣／美股：美元）</span>
     <input id="dcaAmount" type="number" value="10000" class="field-input">
   </div>
   <div class="kv" style="margin-top:10px;">
@@ -79,7 +79,7 @@
   <p class="muted-small-top" id="dcaSkippedNote"></p>
 </div>
 
-<p class="muted-small-top">⚠️ 此為兩點式／分期式試算（買進日或各期扣款日 vs 最新一日收盤價），非完整走勢回測；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割、減資與已登記的配股（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利、手續費與交易稅。歷史資料範圍為 2025-08-01 至今，若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
+<p class="muted-small-top">⚠️ 此為兩點式／分期式試算（買進日或各期扣款日 vs 最新一日收盤價），非完整走勢回測；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割、減資與已登記的配股（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利、手續費與交易稅。歷史資料範圍：台股自 2025-08-01、美股自 2025-11-28 至今。美股以美元計算，已還原分割，不含股息與匯率變動，若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
 </section>
 
 <script src="assets/js/data-client.js"></script>
@@ -99,8 +99,10 @@
         <span>買進價（還原後）</span><b>${row.c.toLocaleString(undefined, { maximumFractionDigits: 2 })}</b>`;
   }
 
+  const unitOf = sym => MKLAB.returns.isUs(sym) ? '美元' : '元';
+
   async function runBacktest() {
-    const sym = document.getElementById('btSym').value.trim().toUpperCase();
+    const sym = document.getElementById('btSym').value.trim().toUpperCase().replace('.', '-');
     const dateStr = document.getElementById('btDate').value; // YYYY-MM-DD
     const amount = Number(document.getElementById('btAmount').value);
     const msgEl = document.getElementById('btMsg');
@@ -127,7 +129,7 @@
         <span>買進價</span><b>${buy.raw.toLocaleString()}</b>${adjustedPriceRow(buy)}
         <span>目前價（${now.d}）</span><b>${now.c.toLocaleString()}</b>
         <span>持有天數</span><b>${days} 天</b>
-        <span>損益金額</span><b class="${MKLAB.chgClass(pnl)}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} 元</b>
+        <span>損益金額</span><b class="${MKLAB.chgClass(pnl)}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} ${unitOf(sym)}</b>
         <span>報酬率</span><b class="${MKLAB.chgClass(pnlPct)}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</b>
         <span>年化報酬率</span><b class="${MKLAB.chgClass(annualized)}">${annualized != null ? (annualized >= 0 ? '+' : '') + annualized.toFixed(2) + '%' : '-'}</b>
       `;
@@ -148,7 +150,7 @@
   }
 
   async function runDcaBacktest() {
-    const sym = document.getElementById('dcaSym').value.trim().toUpperCase();
+    const sym = document.getElementById('dcaSym').value.trim().toUpperCase().replace('.', '-');
     const amount = Number(document.getElementById('dcaAmount').value);
     const freq = document.getElementById('dcaFreq').value;
     const startStr = document.getElementById('dcaStart').value;
@@ -178,11 +180,11 @@
 
       document.getElementById('dcaResultBody').innerHTML = `
         <span>已執行期數</span><b>${executed} 期</b>
-        <span>累計投入</span><b>${Math.round(totalInvested).toLocaleString()} 元</b>
+        <span>累計投入</span><b>${Math.round(totalInvested).toLocaleString()} ${unitOf(sym)}</b>
         <span>平均成本${k.applied.length ? '（還原後）' : ''}</span><b>${avgCost.toFixed(2)}</b>
         <span>目前價（${now.d}）</span><b>${now.c.toLocaleString()}</b>
-        <span>目前市值</span><b>${Math.round(mktVal).toLocaleString()} 元</b>
-        <span>損益金額</span><b class="${MKLAB.chgClass(pnl)}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} 元</b>
+        <span>目前市值</span><b>${Math.round(mktVal).toLocaleString()} ${unitOf(sym)}</b>
+        <span>損益金額</span><b class="${MKLAB.chgClass(pnl)}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} ${unitOf(sym)}</b>
         <span>報酬率</span><b class="${MKLAB.chgClass(pnlPct)}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</b>
       `;
       const skipNote = document.getElementById('dcaSkippedNote');

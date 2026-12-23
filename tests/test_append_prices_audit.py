@@ -224,6 +224,15 @@ class PagesPayloadTests(unittest.TestCase):
                 path = root / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("{}", encoding="utf-8")
+            def bar(day, close):
+                return [day, close, close, close, close, 1, close]
+            (root / "data/prices/us/2025.json").write_text(json.dumps({"stocks": {
+                "AAPL": [bar("2025-12-30", 100), bar("2025-12-31", 101)], "SPLT": [bar("2025-12-31", 400)]}}), encoding="utf-8")
+            (root / "data/prices/us/2026.json").write_text(json.dumps({"stocks": {
+                "AAPL": [bar("2026-01-05", 103), bar("2026-01-02", 102), bar("2026-01-05", 103)],
+                "SPLT": [bar("2026-01-02", 101)]}}), encoding="utf-8")
+            for sym in ("AAPL", "SPLT"):
+                (root / f"data/us/kline/{sym}.json").write_text(json.dumps({"rows": [bar("2026-01-02", 1)]}), encoding="utf-8")
             (root / "mklab-stock-status.html").write_text("assets/admin-auth.json", encoding="utf-8")
             with mock.patch.object(build_pages, "ROOT", root), \
                     mock.patch.object(build_pages, "OUTPUT", out), \
@@ -232,6 +241,10 @@ class PagesPayloadTests(unittest.TestCase):
                 build_pages.main()
             for rel in build_pages.UNPUBLISHED_DATA:
                 self.assertFalse((out / rel).exists(), rel)
+            closes = {s: json.loads((out / f"data/us/closes/{s}.json").read_text(encoding="utf-8"))["rows"] for s in ("AAPL", "SPLT")}
+            self.assertEqual(closes["AAPL"], [["2025-12-30", 100], ["2025-12-31", 101], ["2026-01-02", 102], ["2026-01-05", 103]],
+                             "跨年度合併、排序並去除重複日期")
+            self.assertEqual(closes["SPLT"], [["2026-01-02", 101]], "未還原的分割前價格不得混入")
             for rel in ("data/kline/2330.json", "data/history/20261218.json"):
                 self.assertTrue((out / rel).is_file(), rel)
             self.assertTrue((out / "data" / "stocks.json").is_file())
