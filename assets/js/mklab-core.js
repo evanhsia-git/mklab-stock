@@ -27,8 +27,6 @@
     name:  { label:'名稱',    type:'str', sortable:true,  fmt:r=>(r.name||r.nm||'-') },
     price: { label:'價格',    type:'num', sortable:true,  fmt:r=>r.price!=null?Number(r.price).toLocaleString():'-' },
     chg:   { label:'漲跌%',   type:'pct', sortable:true,  fmt:r=>cellPct(r.chg) },
-    close: { label:'收盤',    type:'num', sortable:true,  fmt:r=>r.close!=null?Number(r.close).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-    chg_pct: { label:'漲跌%', type:'pct', sortable:true,  fmt:r=>cellPct(r.chg_pct) },
     score: { label:'綜合評分',type:'num', sortable:true, defDir:-1, fmt:r=>r.score!=null?r.score:'-' },
     pe:    { label:'PE',      type:'num', sortable:true,  fmt:r=>r.pe!=null?Number(r.pe).toFixed(2):'-' },
     pb:    { label:'PB',      type:'num', sortable:true,  fmt:r=>r.pb!=null?Number(r.pb).toFixed(2):'-' },
@@ -54,11 +52,8 @@
       const c=(global.MKLAB && global.MKLAB.Notes ? global.MKLAB.Notes.get(r.sym) : []).length;
       return c ? '<span class="badge-notes" title="'+c+' 篇筆記" onclick="location.href=\'mklab-stock-research.html?sym='+r.sym+'\'">📝'+c+'</span>' : '<span class="text-muted">-</span>';
     } },
-    trend: { label:'趨勢',    type:'str', sortable:true,  fmt:r=>(r.trend!=null?r.trend:(r.spct!=null?(r.spct>0?'+':'')+r.spct+'%':'-')) },
-    spk:   { label:'趨勢',    type:'spark',sortable:false, fmt:r=>{ if(!r.spark||!r.spark.length) return '-'; const data=r.spark,min=Math.min(...data),max=Math.max(...data),rn=(max-min)||1; const p=data.map((d,i)=>`${(i/(data.length-1)*80).toFixed(1)},${(30-((d-min)/rn*30)).toFixed(1)}`).join(' '); const col=data[data.length-1]>=data[0]?'var(--up)':'var(--down)'; return `<div style="display:flex;justify-content:center"><svg viewBox="0 0 80 30" style="width:80px;height:30px;display:block"><polyline points="${p}" fill="none" stroke="${col}" stroke-width="1.5"/></svg></div>`; } },
     ind:   { label:'產業',    type:'str', sortable:true,  key:'ind', fmt:r=>(r.ind||r.nm||'-') },
     chg_1y: { label:'年漲跌%', type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_1y!=null?(r.chg_1y>0?'+':'')+Number(r.chg_1y).toFixed(2)+'%':'-' },
-    rsi:   { label:'RSI',     type:'num', sortable:true,  fmt:r=>r.rsi!=null?r.rsi:'-' },
     cap:   { label:'市值(億)',type:'num', sortable:true,  fmt:r=>{ const v = r.market_cap!=null ? r.market_cap/1e8 : (r.cap!=null?r.cap:null); return v!=null ? Number(v).toFixed(2) : '-'; } },
     cap_fmt:    { label:'市值(USD)', key:'market_cap', type:'num', sortable:true, defDir:-1, fmt:r=>r.market_cap!=null?fmtUsdCap(r.market_cap):'-' },
     assets_fmt: { label:'規模(USD)', key:'net_assets', type:'num', sortable:true, defDir:-1, fmt:r=>r.net_assets!=null?fmtUsdCap(r.net_assets):'-' },
@@ -79,7 +74,7 @@
     //   chg_120d / chg_180d / chg_1y / chg_3y，由 compute_indicators.CHG_TD_PERIODS ←
     //   compute_periods.TRADING_DAY_PERIODS 單一來源計算——回看 N 筆有效收盤，基準=含最新在內的
     //   第 N 筆有效收盤；1Y=250、3Y=750 交易日，非日曆天，PR #71/#72）；YTD = 年初至今（calc_ytd）；
-    //   chg_ytd = 美股年初至今（us-stocks.json chg_ytd）；chg_1m/3m/6m = 舊日曆天家族（保留相容）。
+    //   美股的 chg_ytd 由 US 頁轉成 ytd；chg_1m/3m/6m = 舊日曆天家族（保留相容）。
     //   資料不足一律 '-'（null），不補 0 不推測。
     chg1d:   { label:'1D',  type:'pct', sortable:true, key:'chg', fmt:r=>r.chg!=null?(r.chg>0?'+':'')+Number(r.chg).toFixed(2)+'%':'-' },  // key 指向實際資料欄——getVal 以 col.key||col.id 取值，缺 key 會排序靜默失效（2026-12-09 Ivan 實測發現）
     chg_5d:  { label:'5D',  type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_5d!=null?(r.chg_5d>0?'+':'')+Number(r.chg_5d).toFixed(2)+'%':'-' },
@@ -87,9 +82,6 @@
     chg_60d: { label:'60D', type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_60d!=null?(r.chg_60d>0?'+':'')+Number(r.chg_60d).toFixed(2)+'%':'-' },
     chg_120d: { label:'120D',type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_120d!=null?(r.chg_120d>0?'+':'')+Number(r.chg_120d).toFixed(2)+'%':'-' },
     chg_180d:{ label:'180D',type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_180d!=null?(r.chg_180d>0?'+':'')+Number(r.chg_180d).toFixed(2)+'%':'-' },
-    // chg_ytd：美股 us-stocks.json 的年初至今欄（TW 用 ytd key）——顯示名與全站統一為 YTD
-    chg_ytd: { label:'YTD', type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_ytd!=null?(r.chg_ytd>0?'+':'')+Number(r.chg_ytd).toFixed(2)+'%':'-' },
-    // YTD 沿用上方既有 ytd 欄位定義（label:'YTD'＋cellPct），此處不重複註冊（2026-12-09 第二輪修正）
     chg1y:   { label:'1Y',  type:'pct', sortable:true, key:'chg_1y', defDir:-1, fmt:r=>r.chg_1y!=null?(r.chg_1y>0?'+':'')+Number(r.chg_1y).toFixed(2)+'%':'-' },  // industry 表專用標籤（既有 chg_1y label='年漲跌%' 留給原頁面）；key 指向實際資料欄
     chg_3y:  { label:'3Y',  type:'pct', sortable:true, defDir:-1, fmt:r=>r.chg_3y!=null?(r.chg_3y>0?'+':'')+Number(r.chg_3y).toFixed(2)+'%':'-' },
     // 52 週位階：5 個等寬區間（0-20/20-40/40-60/60-80/80-100%），以 5 格小方塊顯示目前所在區間
@@ -126,32 +118,15 @@
     net_assets_100m: { label:'資產規模(億元)', type:'num', sortable:true, defDir:-1, fmt:r=>r.net_assets_100m!=null?Number(r.net_assets_100m).toLocaleString():'-' },
     // 折溢價%＝(市價−淨值)/淨值（2026-11-22 新增，來源 data/etf-nav.json：TWSE MIS 每日淨值）
     premium_discount: { label:'折溢價%', key:'premium_discount_pct', type:'pct', sortable:true, fmt:r=>r.premium_discount_pct!=null?cellPct(r.premium_discount_pct):'-' },
-    w1:    { label:'1週',     type:'pct', sortable:true,  fmt:r=>cellPct(r.w1) },
-    m1:    { label:'1月',     type:'pct', sortable:true,  fmt:r=>cellPct(r.m1) },
-    m3:    { label:'3月',     type:'pct', sortable:true,  fmt:r=>cellPct(r.m3) },
-    m6:    { label:'6月',     type:'pct', sortable:true,  fmt:r=>cellPct(r.m6) },
     ytd:   { label:'YTD',     type:'pct', sortable:true,  fmt:r=>cellPct(r.ytd) },
-    y1:    { label:'1年',     type:'pct', sortable:true,  fmt:r=>cellPct(r.y1) },
     cnt:   { label:'檔數',    type:'num', sortable:true,  fmt:r=>r.cnt!=null?r.cnt:'-' },
     alert: { label:'提醒',    type:'html',sortable:false, fmt:r=>r.alert?`<span class="alert">${r.alert}</span>`:'—' },
     del:   { label:'移除',    type:'act', sortable:false, fmt:(r,ctx)=>`<span class="del" onclick="${ctx.__cb}('${r.sym}')">✕</span>` },
 
-    // ============================================================
-    // 以下為預留欄位（2026-08）：資料管線尚未產出對應資料，
-    // 目前沒有任何頁面的 cols:[...] 引用它們，不會顯示在畫面上。
-    // 之後資料到位（GitHub fetch_data.py 補抓 / VPS 同步過來），
-    // 只要在想顯示的頁面的 cols 陣列加上對應欄位名稱即可開放，
-    // 不需要再回來改這裡的定義。
-    // ============================================================
-
-    // ── 財務體質（health_score 計算所需原料，MOPS 損益表/資產負債表）──
+    // ── 財務體質：資料已在 stocks.json，目前沒有表格顯示；要開放時加到 table-views.js 即可 ──
     debt_ratio:    { label:'負債比%',  type:'num', sortable:true, fmt:r=>r.debt_ratio!=null?Number(r.debt_ratio).toFixed(2)+'%':'-' },
     gross_margin:  { label:'毛利率%',  type:'num', sortable:true, defDir:-1, fmt:r=>r.gross_margin!=null?Number(r.gross_margin).toFixed(2)+'%':'-' },
     net_margin:    { label:'淨利率%',  type:'num', sortable:true, defDir:-1, fmt:r=>r.net_margin!=null?Number(r.net_margin).toFixed(2)+'%':'-' },
-
-    // ── 股票健康度（VPS compute_health_score.py 同一套公式移植）──
-    health_score:  { label:'健康度',   type:'num', sortable:true, defDir:-1, fmt:r=>r.health_score!=null?Number(r.health_score).toFixed(1):'-' },
-    health_grade:  { label:'健康等級', type:'str', sortable:true, fmt:r=>r.health_grade||'-' },
 
     // ── KD ──
     k_value: { label:'K值', type:'num', sortable:true, fmt:r=>r.k_value!=null?Number(r.k_value).toFixed(1):'-' },
@@ -163,46 +138,12 @@
     macd_hist: { label:'MACD 柱狀', type:'num', sortable:true, fmt:r=>r.macd_hist!=null?Number(r.macd_hist).toFixed(3):'-' },
 
     // ── RSI（雙週期，跟既有的通用 rsi 欄位分開，避免混用）──
-    rsi_6:  { label:'RSI(6)',  type:'num', sortable:true, fmt:r=>r.rsi_6!=null?Number(r.rsi_6).toFixed(1):'-' },
-    rsi_14: { label:'RSI(14)', type:'num', sortable:true, fmt:r=>r.rsi_14!=null?Number(r.rsi_14).toFixed(1):'-' },
 
     // ── 均線 ──
     ma5:   { label:'MA5',   type:'num', sortable:true, fmt:r=>r.ma5!=null?Number(r.ma5).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
     ma10:  { label:'MA10',  type:'num', sortable:true, fmt:r=>r.ma10!=null?Number(r.ma10).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
     ma30:  { label:'MA30',  type:'num', sortable:true, fmt:r=>r.ma30!=null?Number(r.ma30).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
     ma20:  { label:'MA20',  type:'num', sortable:true, fmt:r=>r.ma20!=null?Number(r.ma20).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-    ma60:  { label:'MA60',  type:'num', sortable:true, fmt:r=>r.ma60!=null?Number(r.ma60).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-    ma120: { label:'MA120', type:'num', sortable:true, fmt:r=>r.ma120!=null?Number(r.ma120).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-    ma240: { label:'MA240(年線)', type:'num', sortable:true, fmt:r=>r.ma240!=null?Number(r.ma240).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-
-    // ── 布林通道 ──
-    boll_upper: { label:'布林上軌', type:'num', sortable:true, fmt:r=>r.boll_upper!=null?Number(r.boll_upper).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-    boll_mid:   { label:'布林中軌', type:'num', sortable:true, fmt:r=>r.boll_mid!=null?Number(r.boll_mid).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-    boll_lower: { label:'布林下軌', type:'num', sortable:true, fmt:r=>r.boll_lower!=null?Number(r.boll_lower).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-
-    // ── 乖離率 ──
-    bias_6:  { label:'乖離率(6)%',  type:'pct', sortable:true, fmt:r=>cellPct(r.bias_6) },
-    bias_20: { label:'乖離率(20)%', type:'pct', sortable:true, fmt:r=>cellPct(r.bias_20) },
-
-    // ── 均量 ──
-    vol_ma5:  { label:'均量(5)',  type:'num', sortable:true, defDir:-1, fmt:r=>r.vol_ma5!=null?Math.round(r.vol_ma5).toLocaleString():'-' },
-    vol_ma20: { label:'均量(20)', type:'num', sortable:true, defDir:-1, fmt:r=>r.vol_ma20!=null?Math.round(r.vol_ma20).toLocaleString():'-' },
-
-    // ── 波動度／量能／其他技術指標 ──
-    atr_14:     { label:'ATR(14)',   type:'num', sortable:true, defDir:-1, fmt:r=>r.atr_14!=null?Number(r.atr_14).toFixed(2):'-' },
-    obv:        { label:'OBV',       type:'num', sortable:true, defDir:-1, fmt:r=>r.obv!=null?Math.round(r.obv).toLocaleString():'-' },
-    williams_r: { label:'威廉指標',   type:'num', sortable:true, fmt:r=>r.williams_r!=null?Number(r.williams_r).toFixed(1):'-' },
-
-    // ── 52 週高低 ──
-    high_52w: { label:'52週高', type:'num', sortable:true, defDir:-1, fmt:r=>r.high_52w!=null?Number(r.high_52w).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-    low_52w:  { label:'52週低', type:'num', sortable:true, fmt:r=>r.low_52w!=null?Number(r.low_52w).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
-
-    // ── 當日極端標記 ──
-    limit_up:   { label:'漲停', type:'html', sortable:false, fmt:r=>r.limit_up?'<span class="up">漲停</span>':'-' },
-    limit_down: { label:'跌停', type:'html', sortable:false, fmt:r=>r.limit_down?'<span class="down">跌停</span>':'-' },
-
-    // ── 除權息還原價 ──
-    adj_close: { label:'還原收盤', type:'num', sortable:true, fmt:r=>r.adj_close!=null?Number(r.adj_close).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
   };
 
   // 漲跌顏色（全站唯一來源，台灣慣例）：漲＝up（紅）、跌＝down（綠）、持平＝flat（中性）、無資料＝''。
@@ -234,7 +175,7 @@
     return '$' + n.toLocaleString();
   }
 
-  const DAILY_CHG = ['chg', 'chg_pct', 'chg1d'];
+  const DAILY_CHG = ['chg', 'chg1d'];
   function getVal(col, row, fieldMap){
     const key = (fieldMap && fieldMap[col.id]) || col.key || col.id;
     return row[key];
