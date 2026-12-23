@@ -2820,6 +2820,22 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertIn("--job", commands[2])
         self.assertEqual(commands[2][commands[2].index("--job") + 1], "99")
 
+    def test_schedule_audit_refetches_when_filtered_run_list_is_stale(self):
+        """2026-12-24 00:13 實例：--event schedule 清單停在 12-20，誤報之後的班次都未啟動。"""
+        old = {"databaseId": 1, "createdAt": "2026-12-20T15:46:29Z", "status": "in_progress"}
+        new = {"databaseId": 2, "createdAt": "2026-12-23T02:49:02Z", "status": "in_progress", "event": "schedule"}
+        manual = {**new, "databaseId": 3, "event": "workflow_dispatch"}
+        lists = [subprocess.CompletedProcess([], 0, json.dumps(rows), "")
+                 for rows in ([old], [manual, new, {**old, "event": "schedule"}])]
+        now = dt.datetime(2026, 12, 24, 0, 13, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        with mock.patch.object(g.subprocess, "run", side_effect=lists) as mocked, \
+                mock.patch.object(g, "fetch_dispatch_runs", return_value=[]):
+            result, _ = g.run_schedule_audit(now=now, expected_lookback_days=0)
+        self.assertEqual(result["skipped_incomplete_run_ids"], ["2", "1"])
+        self.assertNotIn("--event", mocked.call_args_list[1].args[0])
+        self.assertFalse(g.run_list_is_stale([new], now))
+        self.assertFalse(g.run_list_is_stale([], now))
+
     def test_schedule_audit_skips_legacy_run_without_guard_only_when_sha_is_ancestor(self):
         runs = [{"databaseId": 10, "createdAt": "2026-12-14T04:08:59Z",
                  "status": "completed", "conclusion": "success",
@@ -2913,7 +2929,7 @@ class ScheduleAuditTests(unittest.TestCase):
             '{"jobs":[{"name":"schedule-guard","databaseId":99,"status":"completed"}]}', "")
         bad = subprocess.CompletedProcess([], 1, "", "log unavailable")
         with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, bad]):
-            result, code = g.run_schedule_audit()
+            result, code = g.run_schedule_audit(now=dt.datetime(2026, 12, 15, 12, tzinfo=dt.timezone.utc))
         self.assertEqual(code, 2)
         self.assertEqual(result["runs_checked"], 0)
         self.assertTrue(any("schedule-guard log 下載失敗" in x for x in result["monitoring_failures"]))
