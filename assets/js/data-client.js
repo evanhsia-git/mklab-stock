@@ -144,16 +144,46 @@
   function _expandRows(doc) {
     if (!doc || typeof doc !== 'object' || !('columns' in doc)) return doc;
     const { columns, ...rest } = doc;
-    const rows = doc.market_data;
-    if (!Array.isArray(columns) || !columns.length || new Set(columns).size !== columns.length || !Array.isArray(rows)) return null;
-    if (!rows.every(r => Array.isArray(r) && r.length === columns.length)) return null;
+    const rows = _namedRows(columns, doc.market_data);
+    if (!rows) return null;
     const market = doc.meta && doc.meta.market;
     return {
       ...rest,
-      market_data: rows.map(values => {
-        const row = Object.fromEntries(columns.map((c, i) => [c, values[i]]));
-        return { ...(row.symbol ? { yf: row.symbol } : {}), ...(market ? { market } : {}), ...row };
-      }),
+      market_data: rows.map(row => ({ ...(row.symbol ? { yf: row.symbol } : {}), ...(market ? { market } : {}), ...row })),
+    };
+  }
+
+  /** 每一列配上欄名；columns 或列寬不符時回傳 null */
+  function _namedRows(columns, rows) {
+    if (!Array.isArray(columns) || !columns.length || new Set(columns).size !== columns.length || !Array.isArray(rows)) return null;
+    if (!rows.every(r => Array.isArray(r) && r.length === columns.length)) return null;
+    return rows.map(values => Object.fromEntries(columns.map((c, i) => [c, values[i]])));
+  }
+
+  /**
+   * P1／P2 月檔的精簡格式 → 逐列物件（指數、ETF）或指標物件（macro、alternatives，取最新一天）。
+   * 名稱、市場等固定資料在頂層 symbols。舊格式原樣回傳，格式損壞回傳 null。
+   * 規則與 skills/data/market_months.py 的 expand_month() 相同。
+   */
+  function _expandMonth(doc) {
+    if (!doc || typeof doc !== 'object' || !('columns' in doc)) return doc;
+    const { columns, symbols, ...rest } = doc;
+    const category = doc.meta && doc.meta.data_category;
+    const rows = _namedRows(columns, doc[category]);
+    if (!rows || !symbols || typeof symbols !== 'object' || !rows.every(r => symbols[r.symbol])) return null;
+    if (category !== 'macro' && category !== 'alternatives') {
+      const id = doc.meta.data_domain === 'global-market' ? 'yf' : 'code';
+      return { ...rest, [category]: rows.map(({ symbol, date, ...row }) => ({ [id]: symbol, ...symbols[symbol], as_of: date, ...row })) };
+    }
+    const round2 = v => (v == null ? null : Math.round(v * 100) / 100);
+    const latest = new Map();
+    rows.forEach(r => { if (!latest.has(r.symbol) || r.date > latest.get(r.symbol).date) latest.set(r.symbol, r); });
+    return {
+      ...rest,
+      [category]: Object.fromEntries([...latest].map(([id, r]) => [id, {
+        ...symbols[id], value: round2(r.close), prev_value: round2(r.prev_close),
+        chg_pct: r.chg_pct, chg_20d: r.chg_20d, as_of: r.date,
+      }])),
     };
   }
 
@@ -233,7 +263,7 @@
     const month = _currentMonth();
     const day = new Date(Date.now() + 8 * 3600e3).getUTCDate();
     const months = day <= 10 ? [month, _previousMonth(month)] : [month];
-    const docs = await Promise.all(months.map(m => json(`${stem}-${m}`).catch(() => null)));
+    const docs = await Promise.all(months.map(m => json(`${stem}-${m}`).then(_expandMonth).catch(() => null)));
     return docs.filter((d, i) => d && isValid(d, months[i]));
   }
 

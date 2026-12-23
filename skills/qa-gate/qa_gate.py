@@ -863,13 +863,13 @@ def _load_json_file(rel_path: str) -> dict | None:
         return None
 
 
-def _load_compact_month(rel_path: str, domain: str):
-    """讀取精簡格式的行情月份檔；以 Shared Writer 的 Schema 驗證後展開，回傳 (逐列物件文件, 錯誤或 None)。"""
+def _load_compact_month(rel_path: str, domain: str, category: str = "market"):
+    """讀取精簡格式的月份檔；以 Shared Writer 的 Schema 驗證後展開，回傳 (逐列物件文件, 錯誤或 None)。"""
     raw = _load_json_file(rel_path)
-    valid, error = v2_2_shared_writer._validate_schema(domain, "market", raw)
+    valid, error = v2_2_shared_writer._validate_schema(domain, category, raw)
     if not valid:
-        return None, f"{domain} 行情月份檔不符 v2.2 Schema：{error}"
-    return market_months.expand_rows(raw), None
+        return None, f"{domain} 月份檔不符 v2.2 Schema：{error}"
+    return (market_months.expand_rows if category == "market" else market_months.expand_month)(raw), None
 
 
 def _canonical_key(item: dict) -> str | None:
@@ -1006,29 +1006,23 @@ def _p1p2_expected(config: dict) -> dict:
 
 
 def _p1p2_points(doc: dict, data_key: str) -> list:
-    """把月檔攤平為 (代號, 日期, 數值)；macro 類取 history，舊格式沒有 history 時取頂層那一天。
-
-    舊格式會為抓不到的標的留一列 close 與 as_of 皆為 null 的佔位，不算資料。
-    """
+    """把展開後的月檔攤平為 (代號, 日期, 數值)；macro 類取 history。"""
     data = doc[data_key]
     if isinstance(data, dict):
-        return [(k, p.get("as_of"), p.get("value")) for k, e in data.items() for p in (e.get("history") or [e])]
-    return [(_canonical_key(r), r.get("as_of"), r.get("close")) for r in data if r.get("close") is not None]
+        return [(k, p.get("as_of"), p.get("value")) for k, e in data.items() for p in e["history"]]
+    return [(_canonical_key(r), r.get("as_of"), r.get("close")) for r in data]
 
 
 def _p1p2_doc_errors(doc, domain: str, category: str, data_key: str, month: str, today: str) -> list:
-    if not isinstance(doc, dict) or not isinstance(doc.get("meta"), dict):
-        return ["不是有效的月份檔（讀不到或缺少 meta）"]
-    meta, data = doc["meta"], doc.get(data_key)
-    is_object = category in ("macro", "alternatives")
-    if not isinstance(data, dict if is_object else list) or not data:
-        return [f"{data_key} 為空或型態錯誤"]
-    if not all(isinstance(r, dict) for r in (data.values() if is_object else data)):
-        return [f"{data_key} 含有非物件的資料"]
-    errors = [f"meta.{k} 為 {meta.get(k)}，預期 {want}" for k, want in (
-        ("data_domain", domain), ("data_category", category), ("month", month), ("record_count", len(data)))
-        if meta.get(k) != want]
+    """結構與型別已由 _load_compact_month() 依 Schema 驗證，這裡檢查內容。"""
+    meta, data = doc["meta"], doc[data_key]
+    is_object = market_months.is_entries(category)
+    if not data:
+        return [f"{data_key} 為空"]
     points = _p1p2_points(doc, data_key)
+    errors = [f"meta.{k} 為 {meta.get(k)}，預期 {want}" for k, want in (
+        ("data_domain", domain), ("data_category", category), ("month", month), ("record_count", len(points)))
+        if meta.get(k) != want]
     keys = [(k, d) for k, d, _ in points]
     if len(keys) != len(set(keys)):
         errors.append("同一標的同一天出現重複資料")
@@ -1064,8 +1058,8 @@ def _p1p2_findings(now=None):
             rel = os.path.join("data", f"{stem}-{m}.json")
             if not os.path.isfile(os.path.join(ROOT, rel)):
                 continue
-            doc = _load_json_file(rel)
-            found = _p1p2_doc_errors(doc, domain, category, data_key, m, today)
+            doc, invalid = _load_compact_month(rel, domain, category)
+            found = [invalid] if invalid else _p1p2_doc_errors(doc, domain, category, data_key, m, today)
             errors += [f"{name}-{m}：{e}" for e in found]
             if not found:
                 docs.append(doc)
@@ -1077,9 +1071,7 @@ def _p1p2_findings(now=None):
             for key, day, _ in _p1p2_points(doc, data_key):
                 latest[key] = max(day, latest.get(key, ""))
         want = expected[(domain, category)]
-        known_failed = {_canonical_key(r) for r in docs[0][data_key] if r.get("close") is None} \
-            if isinstance(docs[0][data_key], list) else set()
-        known_failed |= set(docs[0]["meta"].get("failed_indicators") or [])
+        known_failed = set(docs[0]["meta"].get("failed_indicators") or [])
         known_failed |= {u.get("yf") for u in docs[0].get("unavailable_indices") or []}
         lacking = want - set(latest) - known_failed
         if lacking:

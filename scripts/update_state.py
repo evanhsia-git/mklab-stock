@@ -194,7 +194,7 @@ def _unsettled_index_rows(now):
         for m in (month, mm.previous_month(month)):
             try:
                 with open(os.path.join(ROOT, "data", f"{stem}-{m}.json"), encoding="utf-8") as f:
-                    doc = json.load(f)
+                    doc = mm.expand_month(json.load(f))
             except (OSError, ValueError):
                 continue
             if mm.valid_rows_doc(doc, key):
