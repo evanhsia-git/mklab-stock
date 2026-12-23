@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-20T01:28:36.662255+08:00",
+  "fetched_at": "2026-12-23T09:42:25.840798+08:00",
   "sources": [
     {
       "prefix": "t187ap03_L",
@@ -11,11 +11,11 @@
       "parts": [
         {
           "url": "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
-          "rows": 1102
+          "rows": 1101
         }
       ],
       "base_rows": 0,
-      "rows": 1102,
+      "rows": 1101,
       "file": "t187ap03_L_latest.csv"
     },
     {
@@ -57,7 +57,7 @@
         }
       ],
       "base_rows": 1092,
-      "rows": 1092,
+      "rows": 1093,
       "file": "t187ap06_L_latest.csv"
     },
     {
@@ -99,7 +99,7 @@
         }
       ],
       "base_rows": 1092,
-      "rows": 1092,
+      "rows": 1093,
       "file": "t187ap07_L_latest.csv"
     },
     {
