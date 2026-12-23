@@ -277,11 +277,12 @@ class CompactFormat(TempRepo):
 
     def test_verbose_file_is_converted_on_next_write_without_losing_rows(self):
         self.legacy()
+        blank = [None] * 3  # 估值欄位
         self.assertEqual(self.write_month([row("AAPL")])["status"], "complete")
         self.assertEqual(self.raw()["market_data"], [
-            ["AAPL", "2026-12-17", 101.0, 100.0, 1.0, None, 1.5],
-            ["AAPL", "2026-12-18", 101.0, 100.0, 1.0, None, 1.5],
-            ["AAPL", "2026-12-21", 101.0, 100.0, 1.0, None, None]])
+            ["AAPL", "2026-12-17", 101.0, 100.0, 1.0, None, 1.5, *blank],
+            ["AAPL", "2026-12-18", 101.0, 100.0, 1.0, None, 1.5, *blank],
+            ["AAPL", "2026-12-21", 101.0, 100.0, 1.0, None, None, *blank]])
 
     def test_conversion_refuses_to_drop_unknown_or_conflicting_values(self):
         for extra in ({"volume": 5}, {"as_of": "2026-12-01"}, {"yf": "MSFT"}, {"market": "TW"}):
@@ -295,13 +296,14 @@ class CompactFormat(TempRepo):
         self.write_month([row("AAPL")])
         good = self.raw()
         self.assertEqual(writer._validate_schema("us-stock", "market", good), (True, None))
-        swapped = ["symbol", "date", "prev_close", "close", "chg_pct", "finalized", "chg_20d"]
+        swapped = ["symbol", "date", "prev_close", "close", *good["columns"][4:]]
+        rest = [None] * (len(good["columns"]) - 6)
         for label, change in {
             "欄位順序": {"columns": swapped},
             "列寬": {"market_data": [good["market_data"][0][:-1]]},
-            "型別": {"market_data": [["AAPL", "2026-12-21", "101", 100.0, 1.0, None, None]]},
-            "日期": {"market_data": [["AAPL", "12/21", 101.0, 100.0, 1.0, None, None]]},
-            "缺收盤": {"market_data": [["AAPL", "2026-12-21", None, 100.0, 1.0, None, None]]},
+            "型別": {"market_data": [["AAPL", "2026-12-21", "101", 100.0, 1.0, None, *rest]]},
+            "日期": {"market_data": [["AAPL", "12/21", 101.0, 100.0, 1.0, None, *rest]]},
+            "缺收盤": {"market_data": [["AAPL", "2026-12-21", None, 100.0, 1.0, None, *rest]]},
         }.items():
             with self.subTest(label):
                 self.assertFalse(writer._validate_schema("us-stock", "market", {**good, **change})[0])
@@ -316,7 +318,7 @@ class CompactFormat(TempRepo):
         self.write(self.REL, old)
         self.assertTrue(writer._validate_schema("us-stock", "market", old)[0])
         self.assertEqual(self.write_month([row("MSFT")])["status"], "complete")
-        self.assertEqual([len(r) for r in self.raw()["market_data"]], [7, 7])
+        self.assertEqual([len(r) for r in self.raw()["market_data"]], [10, 10])
 
     def test_readers_expand_compact_and_reject_corrupt_files(self):
         self.write_month([row("AAPL")])
@@ -336,7 +338,7 @@ class CompactFormat(TempRepo):
         rule["extra_columns"]["volume"] = ["number", "null"]
         self.write("spec.json", spec)
         registry, _ = writer._load_registry(os.path.join(self.data, "spec.json"))
-        self.assertEqual(registry[("us-stock", "market")]["columns"][-2:], ["chg_20d", "volume"])
+        self.assertEqual(registry[("us-stock", "market")]["columns"][-2:], ["market_cap_musd", "volume"])
         del rule["data_key"]
         self.write("spec.json", spec)
         with self.assertRaises(KeyError):
@@ -380,6 +382,15 @@ class MonthRepair(TempRepo):
         self.assertEqual((rows["2026-12-18"]["prev_close"], rows["2026-12-18"]["chg_pct"]), (98.0, 3.06))
         self.assertTrue(all(r["finalized"] is True for r in rows.values()))
         self.assertEqual(self.repair(), 0)
+
+    def test_repair_keeps_valuation_in_line_with_the_final_close(self):
+        self.write_rows({**row("AAPL", "2026-12-17", close=80.0, prev=97.0), "finalized": False,
+                         "pe": 20.0, "pb": None, "market_cap_musd": 4000},
+                        {**row("AAPL", "2026-12-21", close=105.0, prev=101.0), "finalized": True})
+        self.repair()
+        got = {d: (r["pe"], r["pb"], r["market_cap_musd"]) for d, r in self.rows().items()}
+        self.assertEqual(got["2026-12-17"], (25.0, None, 5000))        # 收盤價 80 更正為 100
+        self.assertEqual(got["2026-12-18"], (None, None, None))        # 當天沒有抓到，不推算
 
     def test_price_is_restored_to_the_pre_split_level(self):
         bars = [("2026-12-17", 50.0, 50.0, 0.0, 0.0), ("2026-12-18", 51.0, 51.0, 0.0, 0.0),
@@ -504,8 +515,15 @@ class MarketWriter_stock(unittest.TestCase):
         with open(os.path.join(self.out, "us-stock-market-2026-12.json"), encoding="utf-8") as f:
             text = f.read()
         self.assertEqual(json.loads(text)["columns"],
-                         ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d"])
-        self.assertIn('\n["AAPL","2026-12-17",328.73,326.57,0.66,true,-7.43],\n', text)
+                         ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d",
+                          "pe", "pb", "market_cap_musd"])
+        self.assertIn('\n["AAPL","2026-12-17",328.73,326.57,0.66,true,-7.43,null,null,null],\n', text)
+
+    def test_valuation_is_saved_every_day(self):
+        self.run_writer([stock(pe=36.60690, pb=42.62012, market_cap=4777123456789), stock("LOSS", pe="Infinity")])
+        a, loss = self.month()["market_data"]
+        self.assertEqual((a["pe"], a["pb"], a["market_cap_musd"]), (36.61, 42.62, 4777123))
+        self.assertEqual((loss["pe"], loss["pb"], loss["market_cap_musd"]), (None, None, None))
 
     def test_days_accumulate_and_rerun_is_idempotent(self):
         self.run_writer([stock()])

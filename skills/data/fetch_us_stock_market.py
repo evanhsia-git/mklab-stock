@@ -34,6 +34,7 @@ MAX_SOURCE_AGE_DAYS = 10
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
+import data_rules  # noqa: E402
 import us_month_repair  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
 from fetch_us_data import session_finalized  # noqa: E402
@@ -103,6 +104,13 @@ def _check_source_freshness(source_date):
     return "complete", f"來源日期 {source_date.isoformat()} 新鮮（與台北今日相差 {age_days} 天）"
 
 
+def _valuation(stk):
+    """當天的本益比、股價淨值比與市值（百萬美元）；過去的數值無法回頭抓，因此逐日保存。"""
+    pe, pb, cap = (data_rules._num_or_none(stk.get(k)) for k in ("pe", "pb", "market_cap"))
+    return {"pe": None if pe is None else round(pe, 2), "pb": None if pb is None else round(pb, 3),
+            "market_cap_musd": None if cap is None else round(cap / 1e6)}
+
+
 def _convert_to_market_data(stocks, trade_dates, month, fetched=None):
     """將 us-stocks.json 轉換為月份檔 market_data；回傳 (records, 未寫入的代號)。
 
@@ -127,6 +135,7 @@ def _convert_to_market_data(stocks, trade_dates, month, fetched=None):
             "chg_pct": stk.get("chg"),
             "finalized": session_finalized(trade_date, fetched) if fetched else None,
             "chg_20d": stk.get("chg_20d"),
+            **_valuation(stk),
         })
     return market_data, skipped
 

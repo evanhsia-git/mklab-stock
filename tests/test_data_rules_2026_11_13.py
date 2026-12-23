@@ -119,6 +119,10 @@ class UsUnits(unittest.TestCase):
 
     def test_pb_absurd_is_none(self):
         self.assertIsNone(dr.us_price_to_book({"priceToBook": -113.5}))
+        # 每股淨值為外幣時不可與美元股價相除
+        adr = {"currentPrice": 347.09, "bookValue": 5.206, "currency": "USD"}
+        self.assertIsNone(dr.us_price_to_book({**adr, "financialCurrency": "TWD"}))
+        self.assertIsNotNone(dr.us_price_to_book({**adr, "financialCurrency": "USD"}))
 
 
 class SnapshotSanitizeIdempotent(unittest.TestCase):
