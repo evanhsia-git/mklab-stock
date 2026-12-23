@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""P4 美股個股財務月份檔：SEC companyfacts → data/us-stock/us-stock-financial-YYYY-MM.json。
+"""P4 美股個股的 SEC 資料：財務月份檔（季報、年報）與公司事件月份檔中的 8-K 公告。
 
 每份季報、年報一列，依申報日歸月：新申報只會寫進當月檔，舊月份不再變動。
-companyfacts 由每日的 SEC 抓取流程取得後傳入，這裡不連線、不重複抓取。
+8-K 公告依申報日歸月。連線由每日的 SEC 抓取流程負責，這裡只整理與寫入。
 欄位定義見 data/schema/v2.2-domain-separation.schema.json。
 """
 import datetime as dt
+import glob
 import json
 import os
 from collections import defaultdict
@@ -15,6 +16,7 @@ import v2_2_shared_writer as writer
 
 START = "2025-07-14"  # 使用者決定的保存起始日，更早的申報不回補
 SOURCE = "SEC EDGAR companyfacts"
+EVENT_SOURCE = "Yahoo Finance（股利、分割）、SEC EDGAR（8-K 公告）"
 ANNUAL_FORMS = ("10-K", "20-F", "40-F")
 QUARTER_DAYS = (75, 120)  # 12～16 週的財季
 ANNUAL_DAYS = (300, 400)  # 52／53 週的財年
@@ -157,6 +159,55 @@ def collect(rows, symbol, companyfacts):
         rows += filing_rows(symbol, companyfacts)
     except (KeyError, ValueError, TypeError, AttributeError) as e:
         print(f"::warning::{symbol} 財務申報解析失敗：{type(e).__name__}: {e}")
+
+
+def announcement_rows(symbol, columns, start):
+    """SEC submissions 的一頁申報清單（各欄為等長陣列）→ start 之後的 8-K 公告。"""
+    return [{"symbol": symbol, "event_date": filed, "event_type": "filing", "ref": accn, "value": None,
+             "detail": items or None}
+            for form, filed, accn, items in zip(columns["form"], columns["filingDate"],
+                                                columns["accessionNumber"], columns["items"], strict=True)
+            if form in ("8-K", "8-K/A") and filed >= start]
+
+
+def announcement_starts(today=None):
+    """回傳 起始日(代號)：已有較早公告的個股只檢查上個月以後；其餘（首次執行、新加入）從 START 起。"""
+    today = today or dt.datetime.now(market_months.TAIPEI).date().isoformat()
+    recent = f"{market_months.previous_month(today[:7])}-01"
+    known = set()
+    for path in glob.glob(os.path.join(writer.OUT, "us-stock", "us-stock-corporate-????-??.json")):
+        if os.path.basename(path)[-12:-5] < recent[:7]:
+            rows = _existing("corporate", os.path.basename(path)[-12:-5], ("symbol", "event_type", "ref")).values()
+            known |= {r["symbol"] for r in rows if r["event_type"] == "filing"}
+    return lambda symbol: recent if symbol in known else START
+
+
+def collect_announcements(rows, symbol, cik, fetch, start):
+    """每日流程用：把一家公司的 8-K 公告加入 rows；失敗只警告，下次執行會再抓。
+
+    fetch(檔名) 回傳 SEC submissions 的 JSON。申報量大的公司，較早的清單分在其他頁。
+    """
+    try:
+        filings = fetch(f"CIK{cik:010d}.json")["filings"]
+        found = announcement_rows(symbol, filings["recent"], start)
+        for page in filings.get("files") or []:
+            if page["filingTo"] >= start:
+                found += announcement_rows(symbol, fetch(page["name"]), start)
+        rows += found
+    except Exception as e:  # noqa: BLE001  單一公司失敗不可中斷整批
+        print(f"::warning::{symbol} 8-K 公告抓取失敗：{type(e).__name__}: {str(e)[:60]}")
+
+
+def write_announcements(rows):
+    """每日流程用：寫入失敗只警告。"""
+    try:
+        written, errors = write_months("corporate", rows, EVENT_SOURCE)
+    except Exception as e:  # noqa: BLE001
+        written, errors = 0, [f"{type(e).__name__}: {e}"]
+    for error in errors:
+        print(f"::warning::美股 8-K 公告寫入失敗，下次執行再補：{error}")
+    print(f"[us-stock-corporate] {len(rows)} 筆 8-K 公告，新增或更新 {written} 筆")
+    return written
 
 
 def _existing(category, month, key_fields):

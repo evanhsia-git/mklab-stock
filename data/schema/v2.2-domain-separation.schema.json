@@ -382,7 +382,7 @@
             "detail": ["string", "null"]
           },
           "required_fields": ["symbol", "event_date", "event_type", "ref"],
-          "note": "由 skills/data/fetch_us_stock_corporate.py 寫入。event_type：dividend 為現金股利，event_date 是除息日，value 是每股金額（除息當時的股數口徑，不因日後分割而調整）；split 為股票分割，value 是每 1 股換成的股數；adjustment 為 Yahoo 列在分割裡、但比例不整齊的價格調整，多半是分拆子公司，value 是調整比例；filing 為 SEC 8-K 公告（尚未接入），event_date 是申報日，detail 是公告項目代碼（例如 2.02 為營運結果）。ref：公告為 SEC 申報編號，股利與分割為 yahoo。"
+          "note": "由 skills/data/fetch_us_stock_corporate.py 寫入。event_type：dividend 為現金股利，event_date 是除息日，value 是每股金額（除息當時的股數口徑，不因日後分割而調整）；split 為股票分割，value 是每 1 股換成的股數；adjustment 為 Yahoo 列在分割裡、但比例不整齊的價格調整，多半是分拆子公司，value 是調整比例；filing 為 SEC 8-K 公告（us_stock_filings.py 寫入），event_date 是申報日，detail 是公告項目代碼（例如 2.02 為營運結果）。ref：公告為 SEC 申報編號，股利與分割為 yahoo。"
         }
       }
     },

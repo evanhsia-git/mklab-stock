@@ -210,6 +210,46 @@ class CorporateMonths(TempUsStock):
             self.assertIn(word, text)
 
 
+class Announcements(TempUsStock):
+    @staticmethod
+    def page(*rows):
+        return dict(zip(("form", "filingDate", "accessionNumber", "items"), map(list, zip(*rows))))
+
+    def test_8k_from_all_needed_pages(self):
+        pages = {
+            "CIK0000000007.json": {"filings": {
+                "recent": self.page(("8-K", "2026-12-01", "a1", "2.02,9.01"), ("10-Q", "2026-12-01", "a2", "")),
+                "files": [{"name": "p1.json", "filingTo": "2026-01-31"}, {"name": "p2.json", "filingTo": "2025-01-31"}]}},
+            "p1.json": self.page(("8-K", "2026-01-05", "b1", "5.02"), ("8-K", "2025-07-01", "b2", "5.02"))}
+        rows = []
+        filings.collect_announcements(rows, "AAA", 7, pages.__getitem__, filings.START)  # 不需要的 p2 不抓
+        self.assertEqual([(r["event_date"], r["ref"], r["detail"]) for r in rows],
+                         [("2026-12-01", "a1", "2.02,9.01"), ("2026-01-05", "b1", "5.02")])
+        filings.collect_announcements(rows, "BBB", 8, pages.__getitem__, filings.START)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(filings.write_announcements(rows), 2)
+        self.assertEqual(qa_gate._us_stock_event_errors("corporate", "event_date"), [])
+        starts = filings.announcement_starts(TODAY)
+        self.assertEqual((starts("AAA"), starts("BBB")), ("2026-11-01", filings.START))
+
+    def test_contact_goes_only_to_sec_and_missing_secret_skips(self):
+        import fetch_sec_edgar as sec
+        seen = []
+
+        def opened(req, timeout):
+            seen.append(req.get_header("User-agent"))
+            raise ValueError
+        with mock.patch.object(sec, "CONTACT", "someone@example.com"), \
+                mock.patch.object(sec.urllib.request, "urlopen", opened):
+            for url in ("https://data.sec.gov/x", sec.TICKERS_MIRROR):
+                with self.assertRaises(ValueError):
+                    sec.http_json(url)
+        self.assertEqual(seen, ["mklab-stock someone@example.com", "mklab-stock"])
+        with mock.patch.object(sec, "CONTACT", ""), mock.patch.object(sec, "get_tickers") as tickers:
+            self.assertEqual(sec.main(), 0)
+            tickers.assert_not_called()
+
+
 class StockReader(TempUsStock):
     """網頁、資料稽核與 Telegram 共用的個股清單。"""
     OLD = {"meta": {}, "stocks": [{"sym": "OLD"}]}
