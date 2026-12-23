@@ -77,7 +77,7 @@ class MarketWriter(TempRepo):
         self.patch(market, US_ETFS_PATH=os.path.join(self.data, "us", "us-etfs.json"),
                    US_ETF_DIR=os.path.join(self.data, "us-etf"))
         self.patch(writer, OUT=self.data)
-        self.patch(us_month_repair, PRICES_DIR=self.data)
+        self.patch(us_month_repair, PRICES_DIR=self.data, fill_ohlcv=mock.Mock(return_value=0))  # 不連網
         self.write("us/us-etfs.json", doc)
         return market.main()
 
@@ -278,7 +278,7 @@ class CompactFormat(TempRepo):
 
     def test_verbose_file_is_converted_on_next_write_without_losing_rows(self):
         self.legacy()
-        blank = [None] * 3  # 估值欄位
+        blank = [None] * 7  # 估值與開高低量
         self.assertEqual(self.write_month([row("AAPL")])["status"], "complete")
         self.assertEqual(self.raw()["market_data"], [
             ["AAPL", "2026-12-17", 101.0, 100.0, 1.0, None, 1.5, *blank],
@@ -286,7 +286,7 @@ class CompactFormat(TempRepo):
             ["AAPL", "2026-12-21", 101.0, 100.0, 1.0, None, None, *blank]])
 
     def test_conversion_refuses_to_drop_unknown_or_conflicting_values(self):
-        for extra in ({"volume": 5}, {"as_of": "2026-12-01"}, {"yf": "MSFT"}, {"market": "TW"}):
+        for extra in ({"turnover": 5}, {"as_of": "2026-12-01"}, {"yf": "MSFT"}, {"market": "TW"}):
             with self.subTest(extra):
                 self.legacy(**extra)
                 before = self.raw()
@@ -314,12 +314,13 @@ class CompactFormat(TempRepo):
     def test_file_written_before_a_column_was_appended_stays_valid(self):
         self.write_month([row("AAPL")])
         old = self.raw()
+        full = len(old["columns"])
         old["columns"].pop()
         old["market_data"][0].pop()
         self.write(self.REL, old)
         self.assertTrue(writer._validate_schema("us-stock", "market", old)[0])
         self.assertEqual(self.write_month([row("MSFT")])["status"], "complete")
-        self.assertEqual([len(r) for r in self.raw()["market_data"]], [10, 10])
+        self.assertEqual([len(r) for r in self.raw()["market_data"]], [full, full])
 
     def test_readers_expand_compact_and_reject_corrupt_files(self):
         self.write_month([row("AAPL")])
@@ -336,10 +337,10 @@ class CompactFormat(TempRepo):
             spec = json.load(f)
         self.assertEqual([d["phase"] for d in spec["domains"].values()], ["P1", "P2", "P3", "P4", "P5", "P6"])
         rule = spec["domains"]["us-stock"]["files"]["us-stock-market-YYYY-MM.json"]
-        rule["extra_columns"]["volume"] = ["number", "null"]
+        rule["extra_columns"]["turnover"] = ["number", "null"]
         self.write("spec.json", spec)
         registry, _ = writer._load_registry(os.path.join(self.data, "spec.json"))
-        self.assertEqual(registry[("us-stock", "market")]["columns"][-2:], ["market_cap_musd", "volume"])
+        self.assertEqual(registry[("us-stock", "market")]["columns"][-2:], ["volume", "turnover"])
         del rule["data_key"]
         self.write("spec.json", spec)
         with self.assertRaises(KeyError):
@@ -399,6 +400,40 @@ class MonthRepair(TempRepo):
         r = us_month_repair.build_row("AAPL", "2026-12-18", bars)
         self.assertEqual((r["close"], r["prev_close"], r["chg_pct"]), (102.0, 100.0, 2.0))
         self.assertIsNone(us_month_repair.build_row("AAPL", "2026-12-17", bars))
+
+    def fill(self, *bars, through="2026-12-21"):
+        return us_month_repair.fill_ohlcv("us-stock", through, fetch=lambda *_: {"AAPL": list(bars)})
+
+    def ohlcv(self, day="2026-12-21"):
+        return [self.rows()[day][k] for k in us_month_repair.OHLCV]
+
+    def test_ohlcv_is_filled_corrected_and_never_lost(self):
+        self.write_rows({**row("AAPL", close=105.0), "finalized": True, "pe": 20.0})
+        self.assertEqual(self.fill(("2026-12-21", 105.0, 105.0, 0.0, 0.0, 101.0, 106.0, 100.0, 900.0)), 1)
+        self.assertEqual(self.ohlcv(), [101.0, 106.0, 100.0, 900])
+        final = ("2026-12-21", 105.0, 105.0, 0.0, 0.0, 101.0, 106.0, 100.0, 1000.0)
+        self.assertEqual((self.fill(final), self.fill(final)), (1, 0), "當晚的成交量之後要更正，相同就不重寫")
+        self.assertEqual(self.fill(), 0)
+        self.assertEqual((self.ohlcv(), self.rows()["2026-12-21"]["pe"]), ([101.0, 106.0, 100.0, 1000], 20.0))
+
+    def test_ohlcv_that_disagrees_with_the_saved_close_is_not_stored(self):
+        self.write_rows({**row("AAPL", close=105.0), "finalized": True})
+        nan = float("nan")
+        for bar in ((104.0, 101.0, 106.0, 100.0, 9.0), (105.0, 101.0, 104.0, 100.0, 9.0), (105.0, nan, 106.0, 100.0, 9.0)):
+            with self.subTest(bar):
+                self.assertEqual(self.fill(("2026-12-21", bar[0], bar[0], 0.0, 0.0, *bar[1:])), 0)
+        self.assertEqual(self.ohlcv(), [None] * 4)
+
+    def test_ohlcv_is_restored_to_the_pre_split_level(self):
+        self.write_rows({**row("AAPL", close=105.0), "finalized": True})
+        self.fill(("2026-12-21", 52.5, 52.5, 0.0, 0.0, 50.0, 53.0, 49.0, 200.0), ("2026-12-22", 53.0, 53.0, 0.0, 2.0, 53.0, 53.0, 53.0, 1.0))
+        self.assertEqual(self.ohlcv(), [100.0, 106.0, 98.0, 100])
+
+    def test_qa_rejects_prices_outside_the_day_range(self):
+        good = {"symbol": "A", "date": "2026-12-21", "close": 5, "open": 4, "high": 6, "low": 3, "volume": 1}
+        self.assertEqual(qa_gate._ohlc_errors([good, {**good, "open": None, "high": None, "low": None, "volume": None}]), [])
+        for change in ({"open": 7}, {"close": 2}, {"volume": -1}):
+            self.assertTrue(qa_gate._ohlc_errors([{**good, **change}]))
 
     def test_intraday_price_cannot_replace_a_final_close(self):
         final = {**row("AAPL", close=105.0), "finalized": True}
@@ -485,7 +520,8 @@ class MarketWriter_stock(unittest.TestCase):
         os.makedirs(self.out)
         for target, name, value in ((market_stock, "US_STOCKS_PATH", self.source),
                                     (market_stock, "datetime", FixedNow), (writer, "OUT", self.data),
-                                    (us_month_repair, "PRICES_DIR", self.data)):
+                                    (us_month_repair, "PRICES_DIR", self.data),
+                                    (us_month_repair, "fill_ohlcv", lambda *_: 0)):
             p = mock.patch.object(target, name, value)
             p.start()
             self.addCleanup(p.stop)
@@ -517,8 +553,8 @@ class MarketWriter_stock(unittest.TestCase):
             text = f.read()
         self.assertEqual(json.loads(text)["columns"],
                          ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d",
-                          "pe", "pb", "market_cap_musd"])
-        self.assertIn('\n["AAPL","2026-12-17",328.73,326.57,0.66,true,-7.43,null,null,null],\n', text)
+                          "pe", "pb", "market_cap_musd", "open", "high", "low", "volume"])
+        self.assertIn('\n["AAPL","2026-12-17",328.73,326.57,0.66,true,-7.43,null,null,null,null,null,null,null],\n', text)
 
     def test_valuation_is_saved_every_day(self):
         self.run_writer([stock(pe=36.60690, pb=42.62012, market_cap=4777123456789), stock("LOSS", pe="Infinity")])
