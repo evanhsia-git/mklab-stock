@@ -714,6 +714,7 @@ def _sec_data():
 
     _sec_manifest()
     _sec_prices()
+    _sec_history_parallel()
 
     # OHLC 合理性（快照）
     with checking("Data", "OHLC 合理性 (L<=O,C<=H, H>=L, 價格>0, 成交量>=0, 市值>0)", stocks_path) as c:
@@ -1381,6 +1382,22 @@ def _sec_prices():
             c.warn(f"OHLC 邏輯違反 ≥1% 共 {len(res['macro'])} 筆（{note}）: {'; '.join(res['macro'][:8])}",
                    "逐筆以來源定稿檔對照；修復須人工授權（定稿對照＋記錄），不得自行補值", "data/prices/")
         c.ok(note)
+
+
+def _sec_history_parallel():
+    """並行期間：行情月份檔產生的個股檔與舊日線逐筆比對。網頁改讀個股檔、舊檔退役後移除。"""
+    import price_history
+    with checking("Data", "個股檔與舊日線逐筆一致（並行比對）", "data/", fix="月份檔與舊日線的寫入程式擇一修正，以官方數據為準") as c:
+        notes, problems = [], []
+        for domain in price_history.CURRENCY:
+            same, *found = price_history.compare(domain, ROOT)
+            notes.append(f"{_DOMAIN_LABEL[domain]} {same} 筆")
+            problems += [f"{_DOMAIN_LABEL[domain]}{label} {len(bad)} 筆，例 {bad[:3]}" for label, bad in
+                         zip(("月份檔缺少", "收盤價不同", "開高低不同"), found) if bad]
+        if problems:
+            c.warn("；".join(problems))
+        else:
+            c.ok("全部相同：" + "、".join(notes))
 
 
 def _sec_abnormal_moves(rows, stocks_path):

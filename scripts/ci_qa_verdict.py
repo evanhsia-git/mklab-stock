@@ -46,7 +46,7 @@ def reject_constant(value):
 # 報告自報的 required_checks 僅資訊性，且必須與此契約一致（防縮減宣告）。
 _CONTRACT = {
     "schema_version": "2.0",
-    "expected_checks_total": 41,  # 固定檢查 40 項＋資料規則群組
+    "expected_checks_total": 42,  # 固定檢查 41 項＋資料規則群組
     "conditional_check_slack": 0,
     "required_checks": [
         "股票代號唯一",

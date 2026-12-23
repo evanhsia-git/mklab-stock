@@ -33,7 +33,7 @@ from fetch_split_schedule import fetch_json  # noqa: E402
 from fetch_us_stock_corporate import start_date  # noqa: E402
 
 DOMAIN = "tw-etf"
-START_MONTH = "2026-12"   # 行情月份檔開始累積的月份；更早的歷史由舊資料轉換處理
+START_MONTH = "2026-12"   # 每日重算的起點；更早的月份已由舊檔轉入並與官方核對，不重算
 LOOKBACK_FILES = 40       # 往前找前一個成交日收盤價時，最多讀幾天的快照
 PRICE_SOURCE = "TWSE／TPEx 每日收盤行情；預估淨值為 TWSE 基本市況報導"
 EVENT_SOURCE = "TWSE／TPEx 除權除息計算結果、TWSE ETF 分割(反分割)恢復買賣參考價格"
