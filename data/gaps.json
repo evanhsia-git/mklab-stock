@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-23T10:36:34+08:00",
+ "generated_at": "2026-12-23T10:55:17+08:00",
  "audit_cutoff": "2026-12-22",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
@@ -4647,6 +4647,7 @@
    "symbol": "00986B",
    "missing_date": [
     "2025-11-11",
+    "2026-07-09",
     "2026-07-21",
     "2026-07-24",
     "2026-08-11",
@@ -4689,6 +4690,7 @@
    "resolved_at": "2026-12-23",
    "evidence": {
     "close_null": [
+     "2026-07-09",
      "2026-07-21",
      "2026-07-24",
      "2026-08-11",
@@ -4729,6 +4731,7 @@
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2026-07-09",
      "2026-07-21",
      "2026-07-24",
      "2026-08-11",
@@ -4764,30 +4767,6 @@
      "2026-12-22"
     ]
    }
-  },
-  {
-   "dataset": "tw-kline",
-   "market": "TW",
-   "symbol": "00986B",
-   "missing_date": [
-    "2026-07-09"
-   ],
-   "field": "kline",
-   "gap_type": "UNTRADED_CANDIDATE",
-   "verification_status": "candidate",
-   "priority": "P3",
-   "source": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級",
-   "status": "pending_verification",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null,
-   "evidence": {
-    "close_null": [
-     "2026-07-09"
-    ],
-    "snapshot_absent": []
-   },
-   "suspended": false
   },
   {
    "dataset": "tw-kline",
