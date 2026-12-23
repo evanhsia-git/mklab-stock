@@ -1452,7 +1452,7 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
   });
   await t('策略：未來的價格不影響過去的交易；最大回撤與買進後持有', () => {
     const base = Array.from({ length: 120 }, (_, i) => 100 + 20 * Math.sin(i / 7) + (i % 5));
-    for (const key of Object.keys(B.STRATEGIES)) {
+    for (const key of Object.keys(B.STRATEGIES).filter(x => x !== 'dip')) {
       const p = Object.fromEntries(B.STRATEGIES[key].params.map(x => [x.key, x.value]));
       const cut = run(key, base.slice(0, 90), p), full = run(key, base, p);
       assert.ok(full.trades.length > 0, key + ' 應有交易');
@@ -1469,6 +1469,31 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     assert.ok(run('ma', flat, { fast: 5, slow: 20 }, { start: '2027-01-01' }).error);
     const r = run('ma', flat, { fast: 5, slow: 20 });
     assert.strictEqual(r.trades.length, 0); assert.strictEqual(r.strategy.value, 1000); assert.strictEqual(r.strategy.drawdown, 0);
+  });
+  await t('策略：逢跌加碼以上次買進價為準，有次數上限，未用完的保留現金', () => {
+    const r = run('dip', [10, 10, 9, 8, 8, 7, 5, 5, 5], { drop: 20, times: 3 }, { fee: 1 });
+    // 首日開盤 11；收盤 8 ≤ 8.8 → 隔日開盤 9；收盤 7 ≤ 7.2 → 隔日開盤 6；之後已達上限
+    assert.deepStrictEqual(list(r.buys.map(x => [x.date, x.price])), [['2026-01-01', 11], ['2026-01-05', 9], ['2026-01-07', 6]]);
+    near(r.strategy.value, 1000 / 3 / 1.01 * (5 / 11 + 5 / 9 + 5 / 6));
+    near(r.avgCost, 1000 / r.buys.reduce((s, x) => s + x.shares, 0));
+    const up = run('dip', [10, 11, 12, 13], { drop: 20, times: 2 });
+    near(up.strategy.value, 500 + 500 / 11 * 13); near(up.hold.value, 1000 / 11 * 13);
+  });
+  await t('再平衡：每月調回比例、計入費用、停牌日順延、對照組不調整', () => {
+    const k = rows => ({ rows: rows.map(([d, o, c]) => ({ d, o, h: c, l: c, c, raw: c })), applied: [], actions: [] });
+    const a = k([['2026-01-05', 10, 10], ['2026-01-30', 20, 20], ['2026-02-02', 20, 20], ['2026-02-03', 20, 20], ['2026-02-27', 10, 10]]);
+    const b = k([['2026-01-05', 10, 10], ['2026-01-30', 10, 10], ['2026-02-03', 10, 10], ['2026-02-27', 10, 10]]);
+    const items = (fee, tax) => [{ sym: 'A', k: a, weight: 50, fee, tax }, { sym: 'B', k: b, weight: 50, fee, tax }];
+    const o = { start: '2026-01-01', end: '2026-12-31', amount: 1000, freq: 'monthly' };
+    const r = B.rebalance(items(0, 0), o);
+    assert.deepStrictEqual(list(r.events.map(e => [e.date, e.value, e.moved])), [['2026-02-03', 1500, 250]]);
+    near(r.strategy.value, 1125); near(r.hold.value, 1000);
+    near(r.parts[0].now, 375 / 1125 * 100);
+    const c = B.rebalance(items(1, 2), o), v0 = 1000 / 1.01, before = v0 * 1.5, e = c.events[0];
+    near(e.value + (v0 - e.value / 2) * 0.03 + (e.value / 2 - v0 / 2) * 0.01, before, 1e-6);
+    near(c.costs, 1000 - v0 + e.cost, 1e-6);
+    assert.strictEqual(B.rebalance(items(0, 0), Object.assign({}, o, { freq: 'quarterly' })).events.length, 0);
+    assert.ok(B.rebalance(items(0, 0), Object.assign({}, o, { start: '2027-01-01' })).error);
   });
   await t('策略：預設費率依市場與商品類型', () => {
     const c = s => { const x = B.defaultCosts(s); return [x.fee, x.tax]; };
