@@ -22,7 +22,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "data"))
-from v2_2_shared_writer import SCHEMA_REGISTRY, _validate_schema, write_month_file
+from v2_2_shared_writer import SCHEMA_REGISTRY, _validate_schema, expand_month, write_month_file
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "data")
 INDICES_JSON = os.path.join(ROOT, "indices.json")
@@ -30,9 +30,14 @@ INTL_INDICES_FILE = os.path.join(ROOT, "international-market", "international-in
 INTL_ETFS_FILE = os.path.join(ROOT, "international-market", "international-etfs-2026-12.json")
 
 
-def load_json(path):
+def load_raw(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_json(path):
+    """讀取 JSON；精簡格式的月檔展開為逐列物件。"""
+    return expand_month(load_raw(path))
 
 
 class TestP2InternationalMarket(unittest.TestCase):
@@ -93,13 +98,13 @@ class TestP2InternationalMarket(unittest.TestCase):
 
     def test_schema_validation_indices(self):
         """7. Schema 驗證成功 - indices。"""
-        data = load_json(INTL_INDICES_FILE)
+        data = load_raw(INTL_INDICES_FILE)
         ok, err = _validate_schema("international-market", "indices", data)
         self.assertTrue(ok, f"indices Schema 驗證失敗：{err}")
 
     def test_schema_validation_etfs(self):
         """7. Schema 驗證成功 - etfs。"""
-        data = load_json(INTL_ETFS_FILE)
+        data = load_raw(INTL_ETFS_FILE)
         ok, err = _validate_schema("international-market", "etfs", data)
         self.assertTrue(ok, f"etfs Schema 驗證失敗：{err}")
 
@@ -185,6 +190,7 @@ class TestP2InternationalMarket(unittest.TestCase):
                 "month": "2026-12",
                 "status": "deferred",
             },
+            "symbols": {}, "columns": SCHEMA_REGISTRY[("international-market", "indices")]["columns"],
             "indices": [],
         }
         ok, err = _validate_schema("international-market", "indices", deferred_empty)
@@ -202,6 +208,7 @@ class TestP2InternationalMarket(unittest.TestCase):
                 "month": "2026-12",
                 "status": "complete",
             },
+            "symbols": {}, "columns": SCHEMA_REGISTRY[("international-market", "indices")]["columns"],
             "indices": [],
         }
         ok, err = _validate_schema("international-market", "indices", complete_empty)
@@ -355,6 +362,7 @@ class TestP2InternationalMarket(unittest.TestCase):
                 "month": "2026-12",
                 "status": "complete",
             },
+            "symbols": {}, "columns": schema["columns"],
             "etfs": [],
         })
         self.assertFalse(ok, "空資料 + complete 應被 Schema 拒絕")
@@ -384,9 +392,9 @@ class TestP2InternationalMarket(unittest.TestCase):
                         "expected_count": 1,
                         "failed_indicators": [],
                     },
-                    "indices": [
-                        {"code": "OLD001", "market": "CN", "close": 50.0, "as_of": "2026-11-30"}
-                    ],
+                    "symbols": {"OLD001": {"market": "CN"}},
+                    "columns": SCHEMA_REGISTRY[("international-market", "indices")]["columns"][:6],
+                    "indices": [["OLD001", "2026-11-30", 50.0, None, None, None]],
                 }
                 old_ok, old_err = _validate_schema("international-market", "indices", old_payload)
                 self.assertTrue(old_ok, f"舊檔案 Schema 應有效：{old_err}")

@@ -28,9 +28,14 @@ ALTERNATIVES = {"vix", "gold", "oil", "btc", "copper"}
 MACRO = {"usd_twd", "us10y", "dxy"}
 
 
-def _load(*parts):
+def _raw(*parts):
     with open(os.path.join(*parts), encoding="utf-8") as f:
         return json.load(f)
+
+
+def _load(*parts):
+    """讀取 JSON；P1／P2 月檔展開為程式內的物件格式。"""
+    return mm.expand_month(_raw(*parts))
 
 
 class Base(unittest.TestCase):
@@ -230,6 +235,42 @@ class Stocks(Base):
         self.assertAlmostEqual(old["prev_close"], row["close"] * 0.9, places=2)
 
 
+class CompactFormat(Base):
+    def test_written_files_match_schema_and_round_trip(self):
+        self.run_until("2026-11-20")
+        for (domain, category), schema in shared_writer.SCHEMA_REGISTRY.items():
+            if "symbol_fields" not in schema:
+                continue
+            name = f"{shared_writer._FILE_PREFIX.get(domain, domain)}-{category}"
+            with self.subTest(name):
+                raw = _raw(self.out, domain, f"{name}-2026-11.json")
+                self.assertEqual(shared_writer._validate_schema(domain, category, raw), (True, None))
+                self.assertEqual(raw["columns"][:6], shared_writer.MARKET_COLUMNS)
+                self.assertEqual((raw["meta"]["schema_version"], raw["meta"]["record_count"]), ("2.0.0", len(raw[category])))
+                again = mm.pack_month(mm.expand_month(raw), schema["columns"], schema["symbol_fields"])
+                self.assertEqual(again, raw)
+
+    def test_damaged_file_is_rejected(self):
+        self.run_until("2026-11-20")
+        raw = _raw(self.out, "global-market", "global-market-indices-2026-11.json")
+        symbols = dict(raw["symbols"])
+        symbols.pop("^GSPC")
+        for label, change in (("欄位順序", {"columns": raw["columns"][::-1]}), ("少一欄", {"indices": [raw["indices"][0][:-1]]}),
+                              ("代號沒有 symbols", {"symbols": symbols}), ("沒有 symbols", {"symbols": None}),
+                              ("未定義的固定欄位", {"symbols": {**raw["symbols"], "^GSPC": {"name": "x", "desc": "y"}}})):
+            with self.subTest(label):
+                self.assertFalse(shared_writer._validate_schema("global-market", "indices", {**raw, **change})[0])
+        self.assertIsNone(mm.try_expand_month({**raw, "symbols": symbols}))
+        self.assertIsNone(mm.try_expand_month({**raw, "indices": [[1]]}))
+
+    def test_unknown_field_is_not_dropped_silently(self):
+        with mock.patch.object(shared_writer, "OUT", self.out):
+            row = {"code": "^HSI", "market": "HK", "close": 1.0, "as_of": "2026-11-20", "surprise": 1}
+            result = shared_writer.write_month_file("international-market", "indices", [row], source="t", month="2026-11")
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("surprise", result["error"])
+
+
 class SessionFinal(unittest.TestCase):
     def test_close_times(self):
         def at(text):
@@ -276,10 +317,13 @@ class QaFindings(Base):
         with mock.patch.object(qa, "ROOT", link):
             return qa._p1p2_findings(dt.datetime.fromisoformat(now + "T18:00+08:00"))
 
-    def _rewrite(self, name, change):
+    def _rewrite(self, name, change, legacy=False):
         path = os.path.join(self.out, "international-market", name)
         doc = _load(path)
         change(doc)
+        if not legacy:
+            schema = shared_writer.SCHEMA_REGISTRY[("international-market", doc["meta"]["data_category"])]
+            doc = mm.pack_month(doc, schema["columns"], schema["symbol_fields"])
         with open(path, "w", encoding="utf-8") as f:
             json.dump(doc, f)
 
@@ -297,18 +341,19 @@ class QaFindings(Base):
         self.assertIn("重複資料", errors)
         self.assertIn("日期不屬於 2026-11", errors)
 
-    def test_legacy_placeholder_row_is_not_an_error(self):
-        """舊程式會為抓不到的標的留下 close、as_of 皆為 null 的一列；換版後第一次更新前不可擋下所有領域。"""
+    def test_legacy_file_is_reported_then_converted_on_next_write(self):
+        """舊的逐列格式（含 close、as_of 皆為 null 的佔位列）不符 Schema；下一次更新自動轉換並移除佔位列。"""
         self.run_until("2026-11-20", empty=("^TPX",))
 
         def legacy(d):
             d["indices"].append({"code": "^TPX", "yf": "^TPX", "market": "JP", "close": None, "as_of": None})
             d["meta"].update(record_count=len(d["indices"]), failed_indicators=[])
-        self._rewrite("international-indices-2026-11.json", legacy)
-        errors, warns, _ = self._findings("2026-11-20")
-        self.assertEqual(errors, [])
-        self.assertNotIn("^TPX", "；".join(w for w in warns if w.startswith("international-indices")))
+        before = len(self.intl("indices", "2026-11"))
+        self._rewrite("international-indices-2026-11.json", legacy, legacy=True)
+        self.assertIn("不符 v2.2 Schema", "；".join(self._findings("2026-11-20")[0]))
         self.run_until("2026-11-23", empty=("^TPX",))
+        self.assertEqual(self._findings("2026-11-23")[0], [])
+        self.assertGreater(len(self.intl("indices", "2026-11")), before)
         self.assertNotIn("^TPX", {r["code"] for r in self.intl("indices", "2026-11")}, "下一次更新時移除佔位列")
 
     def test_few_missing_symbols_warn_and_most_missing_fail(self):

@@ -863,6 +863,36 @@ async function t(name, fn) {
     assert.strictEqual(partial.vix.value, 9, 'alternatives 缺檔時由 indices.json 補上');
   });
 
+  await t('indices()／macro()：精簡格式展開為逐列與指標物件；檔案損壞時走備援', async () => {
+    const month = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+    const columns = ['symbol', 'date', 'close', 'prev_close', 'chg_pct', 'finalized', 'chg_20d'];
+    const doc = (domain, category, symbols, rows) => ({ meta: { data_domain: domain, data_category: category, month }, symbols, columns, [category]: rows });
+    const row = (symbol, day, close) => [symbol, `${month}-${day}`, close, 1, 0.5, true, null];
+    const files = {
+      [`global-market-indices-${month}`]: doc('global-market', 'indices', { '^GSPC': { name: 'S&P 500', market: 'US' } }, [row('^GSPC', '01', 1), row('^GSPC', '02', 2)]),
+      [`international-indices-${month}`]: doc('international-market', 'indices', { '^HSI': { name: '恆生', market: 'HK' } }, [row('^HSI', '01', 3)]),
+      [`international-etfs-${month}`]: doc('international-market', 'etfs', { '2800.HK': { name: '盈富', market: 'HK' } }, [row('2800.HK', '01', 5)]),
+      [`global-market-macro-${month}`]: doc('global-market', 'macro', { usd_twd: { label: 'USD/TWD', unit: '', yf: 'USDTWD=X', desc: 'd' } }, [row('usd_twd', '02', 33.1089), row('usd_twd', '01', 32)]),
+      [`global-market-alternatives-${month}`]: doc('global-market', 'alternatives', { gold: { label: '黃金' } }, [row('gold', '01', 7)]),
+      'data/indices.json': { indices: [{ yf: 'OLD', close: 0 }], etfs: [], macro: { usd_twd: { value: 0 } } },
+    };
+    const env = change => makeEnv(url => {
+      const all = { ...files, ...change };
+      const hit = Object.keys(all).find(k => url.includes(k));
+      return hit ? ok(all[hit]) : Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+    }).win.MKLAB.data;
+    const data = await env().indices();
+    assert.strictEqual(data._source, 'new-monthly');
+    assert.deepStrictEqual(Array.from(data.indices, i => [i.yf, i.name, i.market, i.close, i.as_of]),
+      [['^HSI', '恆生', 'HK', 3, `${month}-01`], ['^GSPC', 'S&P 500', 'US', 2, `${month}-02`]]);
+    const macro = await env().macro();
+    assert.deepStrictEqual({ ...macro.usd_twd }, { label: 'USD/TWD', unit: '', yf: 'USDTWD=X', desc: 'd', value: 33.11, prev_value: 1, chg_pct: 0.5, chg_20d: null, as_of: `${month}-02` });
+    assert.strictEqual(macro.gold.value, 7);
+    const key = `international-indices-${month}`;
+    assert.strictEqual((await env({ [key]: { ...files[key], symbols: {} } }).indices())._source, 'fallback', '代號不在 symbols 時不可使用');
+    assert.strictEqual((await env({ [key]: { ...files[key], indices: [['^HSI']] } }).indices())._source, 'fallback', '欄位數不符時不可使用');
+  });
+
   await t('indices()／macro()：元旦本月檔只有部分標的時併讀上月；11 日起不再使用上月', async () => {
     const meta = (category, month) => ({ data_domain: 'global-market', data_category: category, month });
     const files = {
