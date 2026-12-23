@@ -215,7 +215,7 @@ class ConfirmedTradesTest(unittest.TestCase):
         rows = [{"stock_id": "00687C", "open": 9.16, "high": 9.16, "low": 9.16, "close": 9.16, "volume": 25000}]
         snaps = [(f"/x/{d}.json", {}, rows) for d in ("20260827", "20260828", "20260831")]
         tables = {"2026-08-27": {"00687C": 9.19}, "2026-08-28": {"00687C": 9.16}, "2026-08-31": {}}
-        saved, lines = [], []
+        saved, fixed = [], []
         with mock.patch.object(rh, "load_all", return_value=snaps), \
                 mock.patch.object(ca, "load_official_no_trades", return_value=set()), \
                 mock.patch.object(ca, "load_confirmed_trades", return_value=set()), \
@@ -223,11 +223,27 @@ class ConfirmedTradesTest(unittest.TestCase):
                                   if rel == "stocks.json" else {}), \
                 mock.patch.object(v, "fetch_table", side_effect=lambda m, d, cache=None: tables[d]), \
                 mock.patch.object(v.time, "sleep"), mock.patch.object(v, "dump_registry", side_effect=saved.append), \
-                mock.patch("builtins.print", side_effect=lambda *a, **k: lines.append(" ".join(map(str, a)))):
+                mock.patch.object(v, "correct_rows", side_effect=fixed.append), mock.patch("builtins.print"):
             self.assertEqual(v.main(["--suspects"]), 0)
         self.assertEqual(saved[0]["symbols"]["00687C"], {"market": "TPEX", "no_close": [], "no_row": ["2026-08-31"],
                                                          "traded": ["2026-08-27", "2026-08-28"]})
-        self.assertEqual([l for l in lines if "不符" in l], ["::warning::00687C 2026-08-27 站內收盤 9.16 與官方 9.19 不符，需更正"])
+        self.assertEqual(fixed, [{("00687C", "2026-08-27"): 9.19}])
+
+    def test_wrong_rows_become_official_values(self):
+        """錯誤數據不得留在資料庫：採官方整列；取不到開高低量時留空，不沿用站內舊值。"""
+        bar = {"open": 9.2, "high": 9.3, "low": 9.1, "close": 9.19, "volume": 25000.0}
+        blank = dict(bar, open=None, high=None, low=None, volume=None)
+        for found, want in ((bar, bar), (None, blank), (dict(bar, close=9.5), blank)):
+            with tempfile.TemporaryDirectory() as td:
+                path = Path(td, "history", "20260827.json")
+                path.parent.mkdir()
+                old = {"open": 9.16, "high": 9.16, "low": 9.16, "close": 9.16, "volume": 1.0}
+                path.write_text(json.dumps({"stocks": [{"stock_id": "00687C", **old}, {"stock_id": "0050", **old}]}),
+                                encoding="utf-8")
+                with mock.patch.object(v, "DATA", td), mock.patch("builtins.print"):
+                    v.correct_rows({("00687C", "2026-08-27"): 9.19}, bars=lambda d, s: {"00687C": found} if found else {})
+                rows = json.loads(path.read_text(encoding="utf-8"))["stocks"]
+            self.assertEqual(rows, [{"stock_id": "00687C", **want}, {"stock_id": "0050", **old}])
 
     def test_kline_prefix_rule_never_drops_history_rows(self):
         import ast
