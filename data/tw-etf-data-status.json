@@ -28,8 +28,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.87,
-    "price_asof": "2026-12-18",
+    "close": 10.65,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -58,8 +58,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.93,
-    "price_asof": "2026-12-18",
+    "close": 11.03,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -88,8 +88,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.8,
-    "price_asof": "2026-12-18",
+    "close": 9.03,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -118,8 +118,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.73,
-    "price_asof": "2026-12-18",
+    "close": 7.55,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -148,8 +148,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.42,
-    "price_asof": "2026-12-18",
+    "close": 7.48,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -178,8 +178,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.34,
-    "price_asof": "2026-12-18",
+    "close": 6.16,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -208,8 +208,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.34,
-    "price_asof": "2026-12-18",
+    "close": 6.2,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -238,8 +238,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.04,
-    "price_asof": "2026-12-18",
+    "close": 6.9,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -268,8 +268,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.23,
-    "price_asof": "2026-12-18",
+    "close": 7.09,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -298,8 +298,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.08,
-    "price_asof": "2026-12-18",
+    "close": 7.29,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -328,8 +328,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.68,
-    "price_asof": "2026-12-18",
+    "close": 9.64,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -358,8 +358,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.34,
-    "price_asof": "2026-12-18",
+    "close": 9.68,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -388,8 +388,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.09,
-    "price_asof": "2026-12-18",
+    "close": 6.99,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -418,8 +418,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.93,
-    "price_asof": "2026-12-18",
+    "close": 8.74,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -448,8 +448,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.76,
-    "price_asof": "2026-12-18",
+    "close": 6.61,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -478,8 +478,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.6,
-    "price_asof": "2026-12-18",
+    "close": 7.44,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -508,8 +508,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.05,
-    "price_asof": "2026-12-18",
+    "close": 7.71,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -538,8 +538,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.04,
-    "price_asof": "2026-12-18",
+    "close": 9.62,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -568,8 +568,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.1,
-    "price_asof": "2026-12-18",
+    "close": 9.86,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -598,8 +598,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.85,
-    "price_asof": "2026-12-18",
+    "close": 9.99,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -628,8 +628,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.69,
-    "price_asof": "2026-12-18",
+    "close": 9.84,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -658,8 +658,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.88,
-    "price_asof": "2026-12-18",
+    "close": 10.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -697,8 +697,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.22,
-    "price_asof": "2026-12-18",
+    "close": 10.5,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -736,8 +736,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 90.0,
-    "price_asof": "2026-12-18",
+    "close": 90.45,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -766,8 +766,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 114.6,
-    "price_asof": "2026-12-18",
+    "close": 116.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -796,8 +796,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 52.5,
-    "price_asof": "2026-12-18",
+    "close": 53.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -835,8 +835,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 24.68,
-    "price_asof": "2026-12-18",
+    "close": 24.88,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -874,8 +874,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.32,
-    "price_asof": "2026-12-18",
+    "close": 38.28,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -904,8 +904,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 44.97,
-    "price_asof": "2026-12-18",
+    "close": 45.23,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -934,8 +934,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 266.8,
-    "price_asof": "2026-12-18",
+    "close": 269.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -964,8 +964,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.03,
-    "price_asof": "2026-12-18",
+    "close": 21.85,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -994,8 +994,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 30.51,
-    "price_asof": "2026-12-18",
+    "close": 30.53,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1024,8 +1024,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 163.45,
-    "price_asof": "2026-12-18",
+    "close": 164.55,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1054,8 +1054,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 192.95,
-    "price_asof": "2026-12-18",
+    "close": 195.4,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1093,8 +1093,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 39.15,
-    "price_asof": "2026-12-18",
+    "close": 38.84,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1123,8 +1123,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.45,
-    "price_asof": "2026-12-18",
+    "close": 37.15,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1153,8 +1153,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.43,
-    "price_asof": "2026-12-18",
+    "close": 29.16,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1183,8 +1183,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 202.55,
-    "price_asof": "2026-12-18",
+    "close": 203.55,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1214,7 +1214,7 @@
    },
    "price": {
     "close": null,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1252,8 +1252,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.79,
-    "price_asof": "2026-12-18",
+    "close": 24.16,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1291,8 +1291,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.37,
-    "price_asof": "2026-12-18",
+    "close": 11.27,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1321,8 +1321,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.7,
-    "price_asof": "2026-12-18",
+    "close": 38.43,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1351,8 +1351,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 3.47,
-    "price_asof": "2026-12-18",
+    "close": 3.48,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1381,8 +1381,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.6,
-    "price_asof": "2026-12-18",
+    "close": 36.84,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1411,8 +1411,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.02,
-    "price_asof": "2026-12-18",
+    "close": 24.85,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1441,8 +1441,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.59,
-    "price_asof": "2026-12-18",
+    "close": 7.54,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1480,8 +1480,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.22,
-    "price_asof": "2026-12-18",
+    "close": 16.06,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1510,8 +1510,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.53,
-    "price_asof": "2026-12-18",
+    "close": 7.54,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1549,8 +1549,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.96,
-    "price_asof": "2026-12-18",
+    "close": 12.78,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1579,8 +1579,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 94.1,
-    "price_asof": "2026-12-18",
+    "close": 97.7,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1609,8 +1609,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 3.84,
-    "price_asof": "2026-12-18",
+    "close": 3.78,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1639,8 +1639,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.04,
-    "price_asof": "2026-12-18",
+    "close": 29.35,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1669,8 +1669,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.24,
-    "price_asof": "2026-12-18",
+    "close": 15.11,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1700,7 +1700,7 @@
    },
    "price": {
     "close": null,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1738,8 +1738,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 54.6,
-    "price_asof": "2026-12-18",
+    "close": 55.65,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1768,8 +1768,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 74.8,
-    "price_asof": "2026-12-18",
+    "close": 76.65,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1798,8 +1798,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 121.3,
-    "price_asof": "2026-12-18",
+    "close": 127.3,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1837,8 +1837,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 4.23,
-    "price_asof": "2026-12-18",
+    "close": 4.13,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1867,8 +1867,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.09,
-    "price_asof": "2026-12-18",
+    "close": 13.4,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1897,8 +1897,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 5.89,
-    "price_asof": "2026-12-18",
+    "close": null,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1909,7 +1909,16 @@
     "items_count": 2,
     "complete": false
    },
-   "gaps": [],
+   "gaps": [
+    {
+     "dataset": "tw-kline",
+     "symbol": "00651R",
+     "gap_type": "UNTRADED_CANDIDATE",
+     "status": "resolved",
+     "priority": "P3",
+     "detail": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
+    }
+   ],
    "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
@@ -1927,8 +1936,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.6,
-    "price_asof": "2026-12-18",
+    "close": 37.06,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1957,8 +1966,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 51.9,
-    "price_asof": "2026-12-18",
+    "close": 50.7,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -1987,8 +1996,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.44,
-    "price_asof": "2026-12-18",
+    "close": 6.51,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2026,8 +2035,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.85,
-    "price_asof": "2026-12-18",
+    "close": 26.64,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2056,8 +2065,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.62,
-    "price_asof": "2026-12-18",
+    "close": null,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2095,8 +2104,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 72.0,
-    "price_asof": "2026-12-18",
+    "close": 72.65,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2125,8 +2134,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.74,
-    "price_asof": "2026-12-18",
+    "close": 21.93,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2164,8 +2173,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 44.49,
-    "price_asof": "2026-12-18",
+    "close": 45.36,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2194,8 +2203,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 78.5,
-    "price_asof": "2026-12-18",
+    "close": 79.2,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2224,8 +2233,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.05,
-    "price_asof": "2026-12-18",
+    "close": 23.58,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2263,8 +2272,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 66.55,
-    "price_asof": "2026-12-18",
+    "close": 67.55,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2293,8 +2302,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 1.83,
-    "price_asof": "2026-12-18",
+    "close": 1.8,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2323,8 +2332,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.58,
-    "price_asof": "2026-12-18",
+    "close": 7.75,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2353,8 +2362,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": null,
-    "price_asof": "2026-12-18",
+    "close": 9.98,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2392,8 +2401,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 59.4,
-    "price_asof": "2026-12-18",
+    "close": 60.45,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2422,8 +2431,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.91,
-    "price_asof": "2026-12-18",
+    "close": 18.23,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2461,8 +2470,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 5.76,
-    "price_asof": "2026-12-18",
+    "close": 5.65,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2491,8 +2500,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 160.5,
-    "price_asof": "2026-12-18",
+    "close": 168.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2521,8 +2530,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 2.6,
-    "price_asof": "2026-12-18",
+    "close": 2.55,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2551,8 +2560,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.45,
-    "price_asof": "2026-12-18",
+    "close": 11.32,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2590,8 +2599,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.3,
-    "price_asof": "2026-12-18",
+    "close": 33.97,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2629,8 +2638,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 200.05,
-    "price_asof": "2026-12-18",
+    "close": 202.75,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2659,8 +2668,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.25,
-    "price_asof": "2026-12-18",
+    "close": 6.18,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2689,8 +2698,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 47.97,
-    "price_asof": "2026-12-18",
+    "close": 47.94,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2719,8 +2728,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.5,
-    "price_asof": "2026-12-18",
+    "close": 26.35,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2749,8 +2758,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.28,
-    "price_asof": "2026-12-18",
+    "close": 6.21,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2779,8 +2788,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.36,
-    "price_asof": "2026-12-18",
+    "close": 22.44,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2818,8 +2827,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.94,
-    "price_asof": "2026-12-18",
+    "close": null,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2842,10 +2851,18 @@
     {
      "dataset": "tw-kline",
      "symbol": "00682U",
-     "gap_type": "PARTIAL_KLINE_CANDIDATE",
+     "gap_type": "UNTRADED_CANDIDATE",
      "status": "resolved",
      "priority": "P3",
-     "detail": "六檔 U 尾 K 線根數不一致（{'00635U': 337, '00642U': 337, '00682U': 250, '00693U': 337, '00738U': 337, '00763U': 337}）已定性：00682U 候選缺日全數經官方逐日核實無收盤價（TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實，登錄 2026-12-12，data/reference/official-no-close-verified.json），屬低流動性無成交常態，非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線"
+     "detail": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
+    },
+    {
+     "dataset": "tw-kline",
+     "symbol": "00682U",
+     "gap_type": "PARTIAL_KLINE_CANDIDATE",
+     "status": "pending_verification",
+     "priority": "P3",
+     "detail": "六檔 U 尾 K 線根數不一致（{'00635U': 338, '00642U': 338, '00682U': 250, '00693U': 338, '00738U': 338, '00763U': 338}）；可能為低流動性無成交日（11-29 定案方法論）或母庫覆蓋缺失，需以 MI_INDEX type=00 逐日核實後定性；本階段禁止重寫行情，僅登錄待驗"
     }
    ],
    "quality_grade": "B",
@@ -2865,8 +2882,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 24.52,
-    "price_asof": "2026-12-18",
+    "close": 24.66,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2904,8 +2921,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.18,
-    "price_asof": "2026-12-18",
+    "close": 14.17,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2943,8 +2960,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.66,
-    "price_asof": "2026-12-18",
+    "close": 7.79,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -2982,8 +2999,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 1.14,
-    "price_asof": "2026-12-18",
+    "close": 1.13,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3012,8 +3029,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.5,
-    "price_asof": "2026-12-18",
+    "close": 27.34,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3042,8 +3059,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.04,
-    "price_asof": "2026-12-18",
+    "close": 9.01,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3062,6 +3079,14 @@
      "status": "resolved",
      "priority": "P3",
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
+    },
+    {
+     "dataset": "tw-kline",
+     "symbol": "00687C",
+     "gap_type": "UNTRADED_CANDIDATE",
+     "status": "pending_verification",
+     "priority": "P3",
+     "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
     }
    ],
    "quality_grade": "unknown",
@@ -3081,8 +3106,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.25,
-    "price_asof": "2026-12-18",
+    "close": 6.18,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3111,8 +3136,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.44,
-    "price_asof": "2026-12-18",
+    "close": 23.54,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3150,8 +3175,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 61.15,
-    "price_asof": "2026-12-18",
+    "close": 61.3,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3180,8 +3205,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 76.7,
-    "price_asof": "2026-12-18",
+    "close": 77.2,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3210,8 +3235,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.96,
-    "price_asof": "2026-12-18",
+    "close": 23.49,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3240,8 +3265,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 43.37,
-    "price_asof": "2026-12-18",
+    "close": 43.35,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3270,8 +3295,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.75,
-    "price_asof": "2026-12-18",
+    "close": 35.62,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3300,8 +3325,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.85,
-    "price_asof": "2026-12-18",
+    "close": 28.67,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3330,8 +3355,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 36.35,
-    "price_asof": "2026-12-18",
+    "close": 35.95,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3360,8 +3385,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.25,
-    "price_asof": "2026-12-18",
+    "close": 16.4,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3390,8 +3415,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.15,
-    "price_asof": "2026-12-18",
+    "close": 37.77,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3420,8 +3445,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.01,
-    "price_asof": "2026-12-18",
+    "close": 24.93,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3450,8 +3475,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.49,
-    "price_asof": "2026-12-18",
+    "close": 17.67,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3480,8 +3505,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.26,
-    "price_asof": "2026-12-18",
+    "close": 18.12,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3519,8 +3544,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.97,
-    "price_asof": "2026-12-18",
+    "close": null,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3558,8 +3583,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 54.4,
-    "price_asof": "2026-12-18",
+    "close": 52.1,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3588,8 +3613,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.61,
-    "price_asof": "2026-12-18",
+    "close": 39.37,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3618,8 +3643,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.63,
-    "price_asof": "2026-12-18",
+    "close": 18.65,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3648,8 +3673,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.19,
-    "price_asof": "2026-12-18",
+    "close": 15.18,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3678,8 +3703,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.43,
-    "price_asof": "2026-12-18",
+    "close": 6.66,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3708,8 +3733,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 59.1,
-    "price_asof": "2026-12-18",
+    "close": 58.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3738,8 +3763,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.44,
-    "price_asof": "2026-12-18",
+    "close": 22.57,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3768,8 +3793,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 59.1,
-    "price_asof": "2026-12-18",
+    "close": 60.35,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3807,8 +3832,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.6,
-    "price_asof": "2026-12-18",
+    "close": 13.76,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3837,8 +3862,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.33,
-    "price_asof": "2026-12-18",
+    "close": 32.28,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3867,8 +3892,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.26,
-    "price_asof": "2026-12-18",
+    "close": 32.28,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3897,8 +3922,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 34.29,
-    "price_asof": "2026-12-18",
+    "close": 34.27,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3927,8 +3952,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.0,
-    "price_asof": "2026-12-18",
+    "close": 29.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3957,8 +3982,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.15,
-    "price_asof": "2026-12-18",
+    "close": 33.09,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -3987,8 +4012,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 34.22,
-    "price_asof": "2026-12-18",
+    "close": 34.25,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4017,8 +4042,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.12,
-    "price_asof": "2026-12-18",
+    "close": 32.11,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4047,8 +4072,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 39.71,
-    "price_asof": "2026-12-18",
+    "close": 39.81,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4077,8 +4102,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 48.96,
-    "price_asof": "2026-12-18",
+    "close": 49.59,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4107,8 +4132,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.03,
-    "price_asof": "2026-12-18",
+    "close": 26.83,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4137,8 +4162,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 83.45,
-    "price_asof": "2026-12-18",
+    "close": 84.5,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4167,8 +4192,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 52.4,
-    "price_asof": "2026-12-18",
+    "close": 52.25,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4197,8 +4222,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.38,
-    "price_asof": "2026-12-18",
+    "close": 15.35,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4236,8 +4261,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 81.6,
-    "price_asof": "2026-12-18",
+    "close": 81.3,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4266,8 +4291,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.04,
-    "price_asof": "2026-12-18",
+    "close": 29.46,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4296,8 +4321,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.31,
-    "price_asof": "2026-12-18",
+    "close": 39.34,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4326,8 +4351,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.52,
-    "price_asof": "2026-12-18",
+    "close": 32.72,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4356,8 +4381,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 24.86,
-    "price_asof": "2026-12-18",
+    "close": 24.59,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4387,7 +4412,7 @@
    },
    "price": {
     "close": 37.32,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4416,8 +4441,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.32,
-    "price_asof": "2026-12-18",
+    "close": 37.4,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4446,8 +4471,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.11,
-    "price_asof": "2026-12-18",
+    "close": 35.07,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4476,8 +4501,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 30.56,
-    "price_asof": "2026-12-18",
+    "close": 30.55,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4506,8 +4531,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.58,
-    "price_asof": "2026-12-18",
+    "close": 31.63,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4518,7 +4543,16 @@
     "items_count": 10,
     "complete": false
    },
-   "gaps": [],
+   "gaps": [
+    {
+     "dataset": "tw-kline",
+     "symbol": "00750B",
+     "gap_type": "UNTRADED_CANDIDATE",
+     "status": "pending_verification",
+     "priority": "P3",
+     "detail": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級"
+    }
+   ],
    "quality_grade": "unknown",
    "qa_status": {
     "last_gate_allow_deploy": null,
@@ -4536,8 +4570,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.0,
-    "price_asof": "2026-12-18",
+    "close": 30.51,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4566,8 +4600,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.41,
-    "price_asof": "2026-12-18",
+    "close": 20.72,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4596,8 +4630,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.89,
-    "price_asof": "2026-12-18",
+    "close": 7.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4626,8 +4660,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.89,
-    "price_asof": "2026-12-18",
+    "close": 31.83,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4656,8 +4690,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.24,
-    "price_asof": "2026-12-18",
+    "close": 32.22,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4686,8 +4720,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.65,
-    "price_asof": "2026-12-18",
+    "close": 29.61,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4716,8 +4750,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 133.4,
-    "price_asof": "2026-12-18",
+    "close": 137.9,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4746,8 +4780,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 50.8,
-    "price_asof": "2026-12-18",
+    "close": 50.95,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4785,8 +4819,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 54.0,
-    "price_asof": "2026-12-18",
+    "close": 53.95,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4824,8 +4858,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 51.4,
-    "price_asof": "2026-12-18",
+    "close": 51.15,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4854,8 +4888,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.69,
-    "price_asof": "2026-12-18",
+    "close": 33.65,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4884,8 +4918,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 97.55,
-    "price_asof": "2026-12-18",
+    "close": 99.5,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4914,8 +4948,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.21,
-    "price_asof": "2026-12-18",
+    "close": 28.34,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4944,8 +4978,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.46,
-    "price_asof": "2026-12-18",
+    "close": 27.3,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -4974,8 +5008,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 48.96,
-    "price_asof": "2026-12-18",
+    "close": 48.74,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5004,8 +5038,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 58.35,
-    "price_asof": "2026-12-18",
+    "close": 59.85,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5034,8 +5068,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.57,
-    "price_asof": "2026-12-18",
+    "close": 14.45,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5064,8 +5098,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.01,
-    "price_asof": "2026-12-18",
+    "close": 32.98,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5094,8 +5128,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.2,
-    "price_asof": "2026-12-18",
+    "close": 35.14,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5124,8 +5158,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.38,
-    "price_asof": "2026-12-18",
+    "close": 31.44,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5163,8 +5197,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.74,
-    "price_asof": "2026-12-18",
+    "close": 31.71,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5193,8 +5227,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.48,
-    "price_asof": "2026-12-18",
+    "close": 33.45,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5223,8 +5257,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.67,
-    "price_asof": "2026-12-18",
+    "close": 27.52,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5253,8 +5287,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 37.05,
-    "price_asof": "2026-12-18",
+    "close": 37.1,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5283,8 +5317,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.81,
-    "price_asof": "2026-12-18",
+    "close": 26.79,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5313,8 +5347,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.88,
-    "price_asof": "2026-12-18",
+    "close": 29.91,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5343,8 +5377,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 24.41,
-    "price_asof": "2026-12-18",
+    "close": 24.4,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5374,7 +5408,7 @@
    },
    "price": {
     "close": 34.49,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5403,8 +5437,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": null,
-    "price_asof": "2026-12-18",
+    "close": 32.17,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5442,8 +5476,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.46,
-    "price_asof": "2026-12-18",
+    "close": 32.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5481,8 +5515,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.7,
-    "price_asof": "2026-12-18",
+    "close": null,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5493,8 +5527,17 @@
     "items_count": 225,
     "complete": true
    },
-   "gaps": [],
-   "quality_grade": "A",
+   "gaps": [
+    {
+     "dataset": "tw-kline",
+     "symbol": "00788B",
+     "gap_type": "UNTRADED_CANDIDATE",
+     "status": "resolved",
+     "priority": "P3",
+     "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
+    }
+   ],
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
@@ -5512,7 +5555,7 @@
    },
    "price": {
     "close": 46.89,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5541,8 +5584,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 58.4,
-    "price_asof": "2026-12-18",
+    "close": 58.3,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5572,7 +5615,7 @@
    },
    "price": {
     "close": 30.9,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5601,8 +5644,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.6,
-    "price_asof": "2026-12-18",
+    "close": 26.44,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5631,8 +5674,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.15,
-    "price_asof": "2026-12-18",
+    "close": 29.11,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5661,8 +5704,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 71.85,
-    "price_asof": "2026-12-18",
+    "close": 72.4,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5691,8 +5734,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.58,
-    "price_asof": "2026-12-18",
+    "close": 33.55,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5721,8 +5764,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.3,
-    "price_asof": "2026-12-18",
+    "close": 28.29,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5760,8 +5803,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.14,
-    "price_asof": "2026-12-18",
+    "close": 29.13,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5790,8 +5833,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.83,
-    "price_asof": "2026-12-18",
+    "close": 27.77,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5821,7 +5864,7 @@
    },
    "price": {
     "close": 29.33,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5850,8 +5893,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 30.77,
-    "price_asof": "2026-12-18",
+    "close": 30.78,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5889,8 +5932,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.74,
-    "price_asof": "2026-12-18",
+    "close": 32.7,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5919,8 +5962,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.55,
-    "price_asof": "2026-12-18",
+    "close": 35.51,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5949,8 +5992,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 33.36,
-    "price_asof": "2026-12-18",
+    "close": 33.22,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -5979,8 +6022,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.71,
-    "price_asof": "2026-12-18",
+    "close": 38.68,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6009,8 +6052,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 75.15,
-    "price_asof": "2026-12-18",
+    "close": 75.3,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6039,8 +6082,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 64.15,
-    "price_asof": "2026-12-18",
+    "close": 65.6,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6069,8 +6112,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.62,
-    "price_asof": "2026-12-18",
+    "close": 30.69,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6108,8 +6151,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.0,
-    "price_asof": "2026-12-18",
+    "close": 26.94,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6138,8 +6181,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 39.11,
-    "price_asof": "2026-12-18",
+    "close": 38.99,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6177,8 +6220,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.13,
-    "price_asof": "2026-12-18",
+    "close": 23.03,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6207,8 +6250,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 34.7,
-    "price_asof": "2026-12-18",
+    "close": 35.62,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6237,8 +6280,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 42.21,
-    "price_asof": "2026-12-18",
+    "close": 42.14,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6267,8 +6310,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 39.16,
-    "price_asof": "2026-12-18",
+    "close": 39.07,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6297,8 +6340,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 76.6,
-    "price_asof": "2026-12-18",
+    "close": 77.65,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6327,8 +6370,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 30.51,
-    "price_asof": "2026-12-18",
+    "close": 30.5,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6357,8 +6400,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 30.61,
-    "price_asof": "2026-12-18",
+    "close": 30.63,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6387,8 +6430,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 48.0,
-    "price_asof": "2026-12-18",
+    "close": 47.94,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6417,8 +6460,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 51.4,
-    "price_asof": "2026-12-18",
+    "close": 51.3,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6447,8 +6490,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 29.56,
-    "price_asof": "2026-12-18",
+    "close": 29.58,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6487,7 +6530,7 @@
    },
    "price": {
     "close": null,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6525,8 +6568,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 71.05,
-    "price_asof": "2026-12-18",
+    "close": 75.5,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6556,7 +6599,7 @@
    },
    "price": {
     "close": 72.8,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6585,8 +6628,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 24.31,
-    "price_asof": "2026-12-18",
+    "close": 23.43,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6615,8 +6658,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.66,
-    "price_asof": "2026-12-18",
+    "close": 27.97,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6645,8 +6688,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.04,
-    "price_asof": "2026-12-18",
+    "close": 37.95,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6675,8 +6718,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.38,
-    "price_asof": "2026-12-18",
+    "close": 15.51,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6705,8 +6748,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.25,
-    "price_asof": "2026-12-18",
+    "close": 28.16,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6735,8 +6778,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.95,
-    "price_asof": "2026-12-18",
+    "close": 16.64,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6765,8 +6808,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 47.62,
-    "price_asof": "2026-12-18",
+    "close": 49.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6804,8 +6847,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.87,
-    "price_asof": "2026-12-18",
+    "close": 12.59,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6834,8 +6877,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.79,
-    "price_asof": "2026-12-18",
+    "close": 26.01,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6864,8 +6907,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.23,
-    "price_asof": "2026-12-18",
+    "close": 31.22,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6894,8 +6937,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.5,
-    "price_asof": "2026-12-18",
+    "close": 27.8,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6924,8 +6967,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.76,
-    "price_asof": "2026-12-18",
+    "close": 29.53,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6954,8 +6997,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 38.56,
-    "price_asof": "2026-12-18",
+    "close": 39.43,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -6984,8 +7027,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 35.58,
-    "price_asof": "2026-12-18",
+    "close": 35.09,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7014,8 +7057,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 42.88,
-    "price_asof": "2026-12-18",
+    "close": 43.94,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7044,8 +7087,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.81,
-    "price_asof": "2026-12-18",
+    "close": 21.9,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7074,8 +7117,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.77,
-    "price_asof": "2026-12-18",
+    "close": 13.74,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7104,8 +7147,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.91,
-    "price_asof": "2026-12-18",
+    "close": 10.96,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7134,8 +7177,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.24,
-    "price_asof": "2026-12-18",
+    "close": 21.3,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7164,8 +7207,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.39,
-    "price_asof": "2026-12-18",
+    "close": 16.63,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7194,8 +7237,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.95,
-    "price_asof": "2026-12-18",
+    "close": 29.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7224,8 +7267,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.76,
-    "price_asof": "2026-12-18",
+    "close": 10.73,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7254,8 +7297,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.47,
-    "price_asof": "2026-12-18",
+    "close": 18.16,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7284,8 +7327,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.17,
-    "price_asof": "2026-12-18",
+    "close": 32.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7314,8 +7357,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.77,
-    "price_asof": "2026-12-18",
+    "close": 21.02,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7344,8 +7387,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.18,
-    "price_asof": "2026-12-18",
+    "close": 16.31,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7374,8 +7417,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.9,
-    "price_asof": "2026-12-18",
+    "close": 15.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7404,8 +7447,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.17,
-    "price_asof": "2026-12-18",
+    "close": 29.09,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7434,8 +7477,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 48.34,
-    "price_asof": "2026-12-18",
+    "close": 52.7,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7464,8 +7507,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 45.27,
-    "price_asof": "2026-12-18",
+    "close": 45.2,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7494,8 +7537,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 26.28,
-    "price_asof": "2026-12-18",
+    "close": 26.31,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7524,8 +7567,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 36.61,
-    "price_asof": "2026-12-18",
+    "close": 37.08,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7554,8 +7597,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.61,
-    "price_asof": "2026-12-18",
+    "close": 28.11,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7584,8 +7627,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.02,
-    "price_asof": "2026-12-18",
+    "close": 27.83,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7614,8 +7657,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.28,
-    "price_asof": "2026-12-18",
+    "close": 22.64,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7644,8 +7687,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 27.36,
-    "price_asof": "2026-12-18",
+    "close": 27.85,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7674,8 +7717,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.64,
-    "price_asof": "2026-12-18",
+    "close": 26.15,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7704,8 +7747,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.94,
-    "price_asof": "2026-12-18",
+    "close": 21.91,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7734,8 +7777,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 19.54,
-    "price_asof": "2026-12-18",
+    "close": 19.75,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7764,8 +7807,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.77,
-    "price_asof": "2026-12-18",
+    "close": 33.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7794,8 +7837,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 32.52,
-    "price_asof": "2026-12-18",
+    "close": 32.71,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7824,8 +7867,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 31.01,
-    "price_asof": "2026-12-18",
+    "close": 31.84,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7854,8 +7897,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 24.66,
-    "price_asof": "2026-12-18",
+    "close": 25.21,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7884,8 +7927,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.22,
-    "price_asof": "2026-12-18",
+    "close": 29.33,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7914,8 +7957,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.26,
-    "price_asof": "2026-12-18",
+    "close": 22.43,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7944,8 +7987,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.61,
-    "price_asof": "2026-12-18",
+    "close": 23.29,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -7974,8 +8017,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.96,
-    "price_asof": "2026-12-18",
+    "close": 21.48,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8004,8 +8047,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.41,
-    "price_asof": "2026-12-18",
+    "close": 13.32,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8034,8 +8077,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 15.21,
-    "price_asof": "2026-12-18",
+    "close": 15.52,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8064,8 +8107,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.73,
-    "price_asof": "2026-12-18",
+    "close": 15.71,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8094,8 +8137,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.28,
-    "price_asof": "2026-12-18",
+    "close": 26.03,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8124,8 +8167,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 44.22,
-    "price_asof": "2026-12-18",
+    "close": 44.56,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8154,8 +8197,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.84,
-    "price_asof": "2026-12-18",
+    "close": 19.25,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8184,8 +8227,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.28,
-    "price_asof": "2026-12-18",
+    "close": 14.31,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8214,8 +8257,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.78,
-    "price_asof": "2026-12-18",
+    "close": 23.16,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8244,8 +8287,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.44,
-    "price_asof": "2026-12-18",
+    "close": 20.58,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8274,8 +8317,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.15,
-    "price_asof": "2026-12-18",
+    "close": 11.45,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8304,8 +8347,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 22.3,
-    "price_asof": "2026-12-18",
+    "close": 22.21,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8335,7 +8378,7 @@
    },
    "price": {
     "close": 13.96,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8364,8 +8407,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 18.28,
-    "price_asof": "2026-12-18",
+    "close": 19.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8394,8 +8437,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.21,
-    "price_asof": "2026-12-18",
+    "close": 18.43,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8424,8 +8467,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.54,
-    "price_asof": "2026-12-18",
+    "close": 14.57,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8454,8 +8497,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.95,
-    "price_asof": "2026-12-18",
+    "close": 13.4,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8484,8 +8527,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 28.0,
-    "price_asof": "2026-12-18",
+    "close": 28.96,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8515,7 +8558,7 @@
    },
    "price": {
     "close": 9.2,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8544,8 +8587,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 19.2,
-    "price_asof": "2026-12-18",
+    "close": 19.61,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8575,7 +8618,7 @@
    },
    "price": {
     "close": 13.89,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8604,8 +8647,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.3,
-    "price_asof": "2026-12-18",
+    "close": 11.06,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8634,8 +8677,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.69,
-    "price_asof": "2026-12-18",
+    "close": 14.15,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8664,8 +8707,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.56,
-    "price_asof": "2026-12-18",
+    "close": 9.6,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8694,8 +8737,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.27,
-    "price_asof": "2026-12-18",
+    "close": 13.96,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8724,8 +8767,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.62,
-    "price_asof": "2026-12-18",
+    "close": 14.98,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8754,8 +8797,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.12,
-    "price_asof": "2026-12-18",
+    "close": 13.34,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8784,8 +8827,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 13.06,
-    "price_asof": "2026-12-18",
+    "close": 13.07,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8814,8 +8857,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.08,
-    "price_asof": "2026-12-18",
+    "close": 9.09,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8845,7 +8888,7 @@
    },
    "price": {
     "close": 9.08,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8874,8 +8917,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.28,
-    "price_asof": "2026-12-18",
+    "close": 21.93,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8904,8 +8947,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.93,
-    "price_asof": "2026-12-18",
+    "close": 12.19,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8934,8 +8977,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.86,
-    "price_asof": "2026-12-18",
+    "close": 12.35,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8964,8 +9007,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.81,
-    "price_asof": "2026-12-18",
+    "close": 12.01,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -8994,8 +9037,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.92,
-    "price_asof": "2026-12-18",
+    "close": 13.12,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9024,8 +9067,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 23.26,
-    "price_asof": "2026-12-18",
+    "close": 24.43,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9054,8 +9097,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.55,
-    "price_asof": "2026-12-18",
+    "close": 13.58,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9084,8 +9127,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.14,
-    "price_asof": "2026-12-18",
+    "close": 9.07,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9114,8 +9157,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.08,
-    "price_asof": "2026-12-18",
+    "close": 9.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9144,8 +9187,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.3,
-    "price_asof": "2026-12-18",
+    "close": 8.24,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9174,8 +9217,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.03,
-    "price_asof": "2026-12-18",
+    "close": 9.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9204,8 +9247,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.92,
-    "price_asof": "2026-12-18",
+    "close": 16.29,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9234,8 +9277,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 21.69,
-    "price_asof": "2026-12-18",
+    "close": 22.17,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9273,8 +9316,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.5,
-    "price_asof": "2026-12-18",
+    "close": 12.81,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9303,8 +9346,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.56,
-    "price_asof": "2026-12-18",
+    "close": 10.85,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9333,8 +9376,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.63,
-    "price_asof": "2026-12-18",
+    "close": 15.8,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9363,8 +9406,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 16.86,
-    "price_asof": "2026-12-18",
+    "close": 17.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9393,8 +9436,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.58,
-    "price_asof": "2026-12-18",
+    "close": 18.64,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9423,8 +9466,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.09,
-    "price_asof": "2026-12-18",
+    "close": 14.3,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9453,8 +9496,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.84,
-    "price_asof": "2026-12-18",
+    "close": 13.17,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9492,8 +9535,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.86,
-    "price_asof": "2026-12-18",
+    "close": 15.23,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9531,8 +9574,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 25.44,
-    "price_asof": "2026-12-18",
+    "close": 25.65,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9561,8 +9604,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.15,
-    "price_asof": "2026-12-18",
+    "close": 15.38,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9591,8 +9634,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.18,
-    "price_asof": "2026-12-18",
+    "close": 16.79,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9621,8 +9664,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.16,
-    "price_asof": "2026-12-18",
+    "close": 9.18,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9651,8 +9694,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 19.48,
-    "price_asof": "2026-12-18",
+    "close": 19.47,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9681,8 +9724,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.04,
-    "price_asof": "2026-12-18",
+    "close": 11.31,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9711,8 +9754,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 19.82,
-    "price_asof": "2026-12-18",
+    "close": 20.4,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9741,8 +9784,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.59,
-    "price_asof": "2026-12-18",
+    "close": 12.96,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9771,8 +9814,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.49,
-    "price_asof": "2026-12-18",
+    "close": 12.67,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9801,8 +9844,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.77,
-    "price_asof": "2026-12-18",
+    "close": 11.04,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9831,8 +9874,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.01,
-    "price_asof": "2026-12-18",
+    "close": 11.26,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9861,8 +9904,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.65,
-    "price_asof": "2026-12-18",
+    "close": 11.02,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9891,8 +9934,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 13.2,
-    "price_asof": "2026-12-18",
+    "close": 13.23,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9921,8 +9964,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.57,
-    "price_asof": "2026-12-18",
+    "close": 8.64,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9951,8 +9994,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 18.32,
-    "price_asof": "2026-12-18",
+    "close": 18.9,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -9981,8 +10024,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.49,
-    "price_asof": "2026-12-18",
+    "close": 9.69,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10011,8 +10054,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 20.75,
-    "price_asof": "2026-12-18",
+    "close": 20.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10041,8 +10084,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.9,
-    "price_asof": "2026-12-18",
+    "close": 8.92,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10071,8 +10114,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.05,
-    "price_asof": "2026-12-18",
+    "close": 10.09,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10101,8 +10144,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.02,
-    "price_asof": "2026-12-18",
+    "close": 11.05,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10131,8 +10174,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.44,
-    "price_asof": "2026-12-18",
+    "close": 9.67,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10161,8 +10204,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.68,
-    "price_asof": "2026-12-18",
+    "close": 10.82,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10191,8 +10234,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 7.85,
-    "price_asof": "2026-12-18",
+    "close": 7.96,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10221,8 +10264,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.12,
-    "price_asof": "2026-12-18",
+    "close": 10.34,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10251,8 +10294,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.2,
-    "price_asof": "2026-12-18",
+    "close": 9.45,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10281,8 +10324,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.81,
-    "price_asof": "2026-12-18",
+    "close": 9.0,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10311,8 +10354,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.64,
-    "price_asof": "2026-12-18",
+    "close": 9.84,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10341,8 +10384,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.28,
-    "price_asof": "2026-12-18",
+    "close": 9.54,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10371,8 +10414,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 6.51,
-    "price_asof": "2026-12-18",
+    "close": 6.23,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10401,8 +10444,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.24,
-    "price_asof": "2026-12-18",
+    "close": 8.28,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10432,7 +10475,7 @@
    },
    "price": {
     "close": 15.84,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10462,7 +10505,7 @@
    },
    "price": {
     "close": null,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10501,7 +10544,7 @@
    },
    "price": {
     "close": 9.57,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10530,8 +10573,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 12.76,
-    "price_asof": "2026-12-18",
+    "close": 12.87,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10560,8 +10603,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.41,
-    "price_asof": "2026-12-18",
+    "close": 9.77,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10590,8 +10633,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.76,
-    "price_asof": "2026-12-18",
+    "close": 9.01,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10620,8 +10663,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.27,
-    "price_asof": "2026-12-18",
+    "close": 9.28,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10650,8 +10693,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.25,
-    "price_asof": "2026-12-18",
+    "close": 10.23,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10680,8 +10723,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.72,
-    "price_asof": "2026-12-18",
+    "close": 14.78,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10710,8 +10753,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.74,
-    "price_asof": "2026-12-18",
+    "close": 14.93,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10740,8 +10783,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.37,
-    "price_asof": "2026-12-18",
+    "close": 11.82,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10770,8 +10813,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.5,
-    "price_asof": "2026-12-18",
+    "close": 15.38,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10801,7 +10844,7 @@
    },
    "price": {
     "close": 9.86,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10830,8 +10873,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.79,
-    "price_asof": "2026-12-18",
+    "close": 11.82,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10860,8 +10903,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.94,
-    "price_asof": "2026-12-18",
+    "close": 15.95,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10890,8 +10933,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.57,
-    "price_asof": "2026-12-18",
+    "close": 9.62,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10920,8 +10963,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 17.05,
-    "price_asof": "2026-12-18",
+    "close": 16.88,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10950,8 +10993,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 10.4,
-    "price_asof": "2026-12-18",
+    "close": 10.42,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -10981,7 +11024,7 @@
    },
    "price": {
     "close": 9.93,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11010,8 +11053,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.88,
-    "price_asof": "2026-12-18",
+    "close": 13.21,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11040,8 +11083,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.22,
-    "price_asof": "2026-12-18",
+    "close": 14.23,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11070,8 +11113,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.34,
-    "price_asof": "2026-12-18",
+    "close": 10.99,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11100,8 +11143,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.46,
-    "price_asof": "2026-12-18",
+    "close": 15.45,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11130,8 +11173,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.95,
-    "price_asof": "2026-12-18",
+    "close": 9.9,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11160,8 +11203,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.97,
-    "price_asof": "2026-12-18",
+    "close": 13.39,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11191,7 +11234,7 @@
    },
    "price": {
     "close": 18.66,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11220,8 +11263,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 15.69,
-    "price_asof": "2026-12-18",
+    "close": 16.25,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11250,8 +11293,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.81,
-    "price_asof": "2026-12-18",
+    "close": 9.85,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11280,8 +11323,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.94,
-    "price_asof": "2026-12-18",
+    "close": 13.48,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11310,8 +11353,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.88,
-    "price_asof": "2026-12-18",
+    "close": 9.92,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11340,8 +11383,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.63,
-    "price_asof": "2026-12-18",
+    "close": 11.18,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11371,7 +11414,7 @@
    },
    "price": {
     "close": 15.12,
-    "price_asof": "2026-12-18",
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11400,8 +11443,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 12.08,
-    "price_asof": "2026-12-18",
+    "close": 11.6,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11430,8 +11473,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.87,
-    "price_asof": "2026-12-18",
+    "close": 9.91,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11460,8 +11503,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.19,
-    "price_asof": "2026-12-18",
+    "close": 8.98,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11490,8 +11533,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.87,
-    "price_asof": "2026-12-18",
+    "close": 9.88,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11520,8 +11563,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.73,
-    "price_asof": "2026-12-18",
+    "close": 11.37,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11550,8 +11593,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 11.87,
-    "price_asof": "2026-12-18",
+    "close": 11.58,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11580,8 +11623,8 @@
     "source": "MONEYDJ"
    },
    "price": {
-    "close": 9.13,
-    "price_asof": "2026-12-18",
+    "close": 8.99,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11610,8 +11653,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 9.17,
-    "price_asof": "2026-12-18",
+    "close": 9.42,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11640,8 +11683,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 14.9,
-    "price_asof": "2026-12-18",
+    "close": 15.17,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
@@ -11670,8 +11713,8 @@
     "source": "TWSE_MIS"
    },
    "price": {
-    "close": 8.16,
-    "price_asof": "2026-12-18",
+    "close": 8.08,
+    "price_asof": "2026-12-22",
     "trading_status": "active"
    },
    "holdings": {
