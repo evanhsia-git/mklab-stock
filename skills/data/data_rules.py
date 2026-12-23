@@ -62,6 +62,23 @@ def filter_delisted_symbols(symbols, registry_doc, market):
             if str(sym).strip().upper() not in excluded]
 
 
+UNVERIFIED_CARRY_DAYS = 30
+
+
+def keep_unverified_etf(prev_row, trade_date, delisted):
+    """官方 ETF 清單尚未收錄（unverified）的 ETF，當日無成交時是否沿用前次紀錄。
+
+    實例：00986B 連兩日無成交，因不在清單而整檔從快照消失。
+    已登錄下市，或超過 UNVERIFIED_CARRY_DAYS 天沒有行情者不沿用。"""
+    if prev_row.get("security_type") != "unverified" or prev_row.get("sym") in delisted:
+        return False
+    try:
+        age = dt.date.fromisoformat(str(trade_date)[:10]) - dt.date.fromisoformat(str(prev_row.get("price_asof"))[:10])
+    except ValueError:
+        return False
+    return age.days <= UNVERIFIED_CARRY_DAYS
+
+
 # ---------- 新上市商品成熟度共用契約 ----------
 NEW_LISTED_GRACE_DAYS = 5
 NEW_LISTED_WINDOW_DAYS = 60

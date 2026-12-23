@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-14",
+  "generated_at": "2026-12-23",
   "note": "官方退市／終止櫃檯買賣日期登錄。delisting_date 為正式退場生效日；自該日起不再納入 UNKNOWN_MARKET 快照期待母體。僅登錄具官方公告證據的代號，不依連續缺席自行推定退市。",
   "securities": {
     "00793B": {
@@ -30,6 +30,20 @@
       "delisting_date": "2026-06-23",
       "source_url": "https://www.twse.com.tw/rwd/en/company/suspendListing?response=html",
       "source_note": "證交所官方終止上市公司清單列示 2026-06-23。"
+    },
+    "00986B": {
+      "market": "TPEx",
+      "name": "FT金融債10+",
+      "delisting_date": "2026-12-18",
+      "source_url": "https://www.tpex.org.tw/storage/eb_data/11511/11500809721.html",
+      "source_note": "櫃買中心公告：終止櫃檯買賣日期 2026-12-18；最後交易日 2026-12-17。"
+    },
+    "2314": {
+      "market": "TWSE",
+      "name": "台揚",
+      "delisting_date": "2026-12-21",
+      "source_url": "https://www.twse.com.tw/rwd/zh/company/suspendListing?response=json",
+      "source_note": "證交所官方終止上市公司清單列示 2026-12-21。"
     }
   }
 }

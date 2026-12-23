@@ -912,6 +912,19 @@ class U6MetaPreservationTests(unittest.TestCase):
         self.assertNotEqual(by["00635U"].get("meta_scope"), "previous_preserved")
         self.assertEqual(sorted(preserved), [s for s in U6 if s != "00635U"])
 
+    def test_pending_new_etf_preserved_until_listed(self):
+        """官方已公告上市、篩選器尚未收錄的新 ETF 要保留；篩選器收錄後改用官方資料。"""
+        prev = [{"sym": "00423A", "name": "舊名稱", "market": "TWSE", "total_fee": 1.2},
+                {"sym": "00999Z", "name": "已下市", "market": "TWSE"}]
+        etfs, preserved = build_etfs(make_endpoint_rows(["0050"]), [], prev, None, {"00423A"})
+        by = {e["sym"]: e for e in etfs}
+        self.assertEqual(preserved, ["00423A"])
+        self.assertEqual(by["00423A"]["total_fee"], 1.2)
+        self.assertNotIn("00999Z", by)  # 未登錄者不保留
+        etfs, preserved = build_etfs(make_endpoint_rows(["0050", "00423A"]), [], prev, None, {"00423A"})
+        self.assertEqual(preserved, [])
+        self.assertEqual(sum(e["sym"] == "00423A" for e in etfs), 1)
+
     def test_c_normal_etfs_unaffected(self):
         """測試 C：一般 ETF 新增/更新/缺漏行為不變；非 allowlist U 尾與已下架標的不復活。"""
         prev = (make_u6_prev()
