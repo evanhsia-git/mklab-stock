@@ -609,7 +609,10 @@ class TestETFQABlockers(unittest.TestCase):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "qa-gate"))
         import qa_gate
         self.qa_gate = qa_gate
-        self._validate_etf_month_file = qa_gate._validate_etf_month_file
+
+    def _validate_etf_month_file(self, doc, domain, month):
+        rows = [{"symbol": r["yf"], "date": f"{month}-01", **r} for r in doc["market_data"]]
+        return not self.qa_gate._month_errors({**doc, "market_data": rows}, domain, "market", month)
 
     def test_empty_market_data_blocked(self):
         doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 0}, "market_data": []}
