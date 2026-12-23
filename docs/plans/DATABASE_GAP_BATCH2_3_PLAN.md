@@ -53,7 +53,7 @@
 
 1. 重新確認 EA、KVUE、WBD 的正式公司名稱、SEC CIK 與資料涵蓋期間；以 SEC 官方公司資料交叉核對，不以 ticker 猜 CIK。
 2. 檢查既有 SEC EDGAR 擷取程式、年度 fundamentals 檔案、錯誤紀錄與現有排程，先定位先前阻塞原因。
-3. 檢查 SEC 要求的 User-Agent 聯絡資訊與請求節流。UA 已設定且管線可正常執行（`fetch_sec_edgar.py`：`UA = "Ivan Admin evan.hsia@gmail.com"`，2026-12-10 成功抓取 527 家公司）；EA、KVUE、WBD 缺席原因尚未確認，後續應調查 SEC CIK 映射及抓取清單涵蓋，不應再歸因於 UA 未設定。
+3. 檢查 SEC 要求的 User-Agent 聯絡資訊與請求節流。UA 已設定且管線可正常執行（`fetch_sec_edgar.py`：`UA = "Ivan Admin （信箱改存密鑰 SEC_CONTACT）"`，2026-12-10 成功抓取 527 家公司）；EA、KVUE、WBD 缺席原因尚未確認，後續應調查 SEC CIK 映射及抓取清單涵蓋，不應再歸因於 UA 未設定。
 4. 評估能否沿用現有 GitHub Actions secrets/variables 或既有設定注入方式；不得把私人 email、token 或其他憑證硬編碼進 repository。
 5. 以低頻率、可重試且符合 SEC 政策的方式測試官方 submissions/companyfacts 等可用端點；記錄 HTTP 狀態、限流、欄位可用性與更新日期。
 6. 若 SEC 官方來源仍不可用，保留 SOURCE_UNAVAILABLE/unknown，說明具體阻塞原因，不以空值假裝成功。

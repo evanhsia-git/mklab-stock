@@ -686,8 +686,10 @@ jobs:
       - name: 安裝依賴
         if: env.RAN_TASKS != ''
         run: pip install -r requirements.txt
-      - name: 美股個股行情與漲跌＋SEC EDGAR Company Facts
+      - name: 美股個股行情與漲跌＋SEC EDGAR 財報與 8-K 公告
         if: contains(env.RAN_TASKS, 'us-stock-daily')
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}  # 未設定時只略過 SEC 資料
         run: |
           python skills/data/fetch_us_data.py stocks
           python skills/data/fetch_us_data.py returns stocks

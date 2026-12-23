@@ -178,6 +178,7 @@ python scripts/mklab_db_quality.py --mode user --data-dir data    # 資料庫檢
 
 以下 Repository secret 都是選用，未設定時只停用該項功能，網站與資料更新照常運作：
 
+- `SEC_CONTACT`（聯絡信箱）：啟用美股財報與 8-K 公告。SEC 要求抓取程式附上信箱。
 - `ADMIN_PASSWORD`（至少 12 個字元）：啟用資料庫管理中心的下載區。
 - `TELEGRAM_BOT_TOKEN` 與 `TELEGRAM_CHAT_ID`：啟用 Telegram 通知，見[設定說明](docs/TELEGRAM_NOTIFICATION.md)。
 

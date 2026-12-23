@@ -21,7 +21,6 @@ import us_stock_filings  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
 
 US_STOCKS_PATH = os.path.join(ROOT, "data", "us", "us-stocks.json")
-SOURCE = "Yahoo Finance (yfinance)"
 REF = "yahoo"
 
 
@@ -86,7 +85,7 @@ def main(fetch=us_month_repair.fetch_bars, now=None):
         print(f"❌ 只取得 {len(bars)}/{len(symbols)} 檔日線，視為來源失敗，不寫入")
         return 1
     events = [e for s in symbols for e in events_from_bars(s, bars.get(s, []), start)]
-    written, errors = us_stock_filings.write_months("corporate", events, SOURCE)
+    written, errors = us_stock_filings.write_months("corporate", events, us_stock_filings.EVENT_SOURCE)
     print(f"[us-stock-corporate] {start} 起 {len(bars)}/{len(symbols)} 檔，"
           f"{len(events)} 筆股利與分割，新增或更新 {written} 筆")
     for error in errors:

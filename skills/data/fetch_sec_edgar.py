@@ -21,6 +21,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 # skills/data/fetch_sec_edgar.py → repo 根（parents[2] 慣例；2026-11-24 #311 修正）
@@ -34,7 +35,8 @@ TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 TICKERS_MIRROR = ("https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/resolve/main/"
                   "data/US/company_tickers.json")
 FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
-UA = "Ivan Admin evan.hsia@gmail.com"  # SEC 要求名稱＋信箱；不得含 URL
+SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"
+CONTACT = os.environ.get("SEC_CONTACT", "").strip()  # SEC 要求的聯絡信箱，存在 GitHub 密鑰，不寫進程式碼
 SLEEP = 0.27  # ~4 req/s（SEC 自限 5 req/s 內）
 MIN_PLAUSIBLE_SHARES = 10_000
 ANNUAL_FORMS = ("10-K", "20-F", "40-F")
@@ -94,7 +96,10 @@ def http_json(url, timeout=30, retries=3):
     last = None
     for i in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+            # 聯絡信箱只給 SEC，不附在鏡像等其他網站的請求；名稱與信箱以外不得含 URL
+            is_sec = urllib.parse.urlsplit(url).hostname in ("www.sec.gov", "data.sec.gov")
+            req = urllib.request.Request(url, headers={
+                "User-Agent": f"mklab-stock {CONTACT}" if is_sec else "mklab-stock", "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.load(r)
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
@@ -303,6 +308,9 @@ def compute_scores(years, price):
 
 def main():
     dry = "--dry-run" in sys.argv
+    if not CONTACT:
+        print("::warning::未設定密鑰 SEC_CONTACT，略過 SEC 財報與公告，保留既有資料")
+        return 0
     if not os.path.exists(US_STOCKS):
         print(f"⚠️ {US_STOCKS} 不存在，SEC EDGAR 跳過（缺清單不擋 job）")
         return 0
@@ -327,7 +335,8 @@ def main():
             old = {}
 
     tickers = get_tickers()
-    out_rows, fail, filings = [], [], []
+    out_rows, fail, filings, events = [], [], [], []
+    event_start = us_stock_filings.announcement_starts()
     for sym in syms:
         cik = tickers.get(sym.upper())
         if not cik:
@@ -357,12 +366,16 @@ def main():
             if sym in old:
                 out_rows.append(old[sym])
         time.sleep(SLEEP)
+        us_stock_filings.collect_announcements(
+            events, sym, cik, lambda name: http_json(SUBMISSIONS_URL.format(name=name)), event_start(sym))
+        time.sleep(SLEEP)
 
     print(f"\n[sec-edgar] 成功 {len(syms) - len(fail)}/{len(syms)}，fail={fail or '無'}")
     if dry:
         print("[sec-edgar] --dry-run：未寫入")
         return 0
     us_stock_filings.write_financials(filings)  # P4 財務月份檔（us-stock-financial-YYYY-MM.json）
+    us_stock_filings.write_announcements(events)  # P4 公司事件月份檔的 8-K 公告
     if not out_rows:
         print("[sec-edgar] 全部失敗——不覆寫既有檔案")
         return 0
