@@ -45,7 +45,7 @@ let usStockTable = null;
     MKLAB.Shell.mount({ active: 'us' });
 
     try {
-      const stockDoc = await MKLAB.data.json('us/us-stocks');
+      const stockDoc = await MKLAB.data.usStocks();
       const stocks = (stockDoc && Array.isArray(stockDoc.stocks)) ? stockDoc.stocks : [];
       usStockTable = MKLAB.DataTable('usStockTable', { rows: stocks.map(toRow) });
       // 標題動態檔數（Phase 5 前端需求 #3：美國個股 N 檔）

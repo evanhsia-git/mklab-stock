@@ -389,7 +389,7 @@ const fixtures = {
 const tables = {};
 const exportCalls = [], registered = {};
 const MKLAB = {
-  data: { json: (name) => Promise.resolve(fixtures[name]) },
+  data: { json: (name) => Promise.resolve(fixtures[name]), usStocks: () => Promise.resolve(fixtures['us/us-stocks']) },
   DataTable(id, opts) { tables[id] = { id, cols: opts.cols, rows: opts.rows, page: 1, pageSize: 10, render() {}, setRows(r) { this.rows = r; this.page = 1; } }; return tables[id]; },
   TABLE_VIEWS: require('./_js').loadScript('assets/js/table-views.js').exports.TABLE_VIEWS,
   exportCSV(rows, cols, opts) { exportCalls.push({ rows, cols, opts }); },
@@ -956,6 +956,32 @@ async function t(name, fn) {
     const fallback = await load({ 'us-etf-info': info, [`us-etf-market-${month}`]: dup, 'us/us-etfs': old });
     assert.strictEqual(fallback._source, 'fallback');
     assert.strictEqual(fallback.etfs[0].sym, 'OLD');
+  });
+
+  await t('usStocks()：基本資料合併月檔最新行情；月檔或基本資料無效時退回舊檔', async () => {
+    const month = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+    const info = { meta: { data_domain: 'us-stock', fetched_at: '2026-12-22 21:00:25 UTC' }, items: [{ sym: 'BRK-B', pe: 15 }, { sym: 'AES', pe: 9 }] };
+    const file = (rows, count = rows.length) => ({
+      meta: { data_domain: 'us-stock', data_category: 'market', month, record_count: count, market: 'US' },
+      columns: ['symbol', 'date', 'close', 'prev_close', 'chg_pct', 'finalized', 'chg_20d'], market_data: rows,
+    });
+    const rows = [['BRK-B', `${month}-02`, 20, 10, 3.1, true, 5], ['BRK-B', `${month}-01`, 10, null, 1, true, 4]];
+    const load = files => makeEnv(url => {
+      const hit = Object.keys(files).find(k => url.includes(k));
+      return hit ? ok(files[hit]) : Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+    }).win.MKLAB.data.usStocks();
+    const old = { meta: {}, stocks: [{ sym: 'OLD' }] };
+    const now = await load({ 'us-stock-info': info, [`us-stock-market-${month}`]: file(rows), 'us/us-stocks': old });
+    assert.strictEqual(now._source, 'new-monthly');
+    const [brk, aes] = now.stocks;
+    assert.deepStrictEqual([brk.price, brk.chg, brk.prev_close, brk.trade_date, brk.chg_20d, brk.pe], [20, 3.1, 10, `${month}-02`, 5, 15]);
+    assert.strictEqual(aes.price, null, '沒有行情的標的不可補假值');
+    assert.deepStrictEqual([now.meta.as_of, now.meta.trade_date, now.meta.count], ['2026-12-22 21:00:25 UTC', `${month}-02`, 2]);
+    for (const files of [{ 'us-stock-info': info }, { [`us-stock-market-${month}`]: file(rows) },
+      { 'us-stock-info': info, [`us-stock-market-${month}`]: file(rows, 9) }]) {
+      const back = await load({ ...files, 'us/us-stocks': old });
+      assert.deepStrictEqual([back._source, back.stocks[0].sym], ['fallback', 'OLD']);
+    }
   });
 
   await t('indices()：US ETF 月檔累積多個交易日、含 7 檔以外標的時仍使用新檔', async () => {

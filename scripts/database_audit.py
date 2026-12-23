@@ -1118,7 +1118,7 @@ def audit(mode="full", cutoff_override=None, now=None):
                      "status": "open", "retry_count": 0, "last_attempt": None, "resolved_at": None})
 
     # ── 5. 美股 ──
-    us = _load("us/us-stocks.json") or {}
+    us = market_months.read_us_stocks(_load, _current_month())
     us_stocks = us.get("stocks", [])
     ue = _load("us/us-etfs.json") or {}
     ed = _load("us/us-edgar.json") or {}
@@ -1128,9 +1128,9 @@ def audit(mode="full", cutoff_override=None, now=None):
     us_delisted = verified_delisted_symbols(
         _load("reference/us-delisted-securities.json") or {}, market="US")
     us_syms = us_all_syms - us_delisted
-    coverage.append(_entry("us-stocks", "US", "美股個股", None, (us.get("meta") or {}).get("as_of"),
+    coverage.append(_entry("us-stocks", "US", "美股個股", None, (us.get("meta") or {}).get("trade_date") or (us.get("meta") or {}).get("as_of"),
                            len(us_stocks), len(us_stocks), len(us_all_syms), 0, 0,
-                           len(us_stocks) - len(us_all_syms), denom_source="us-stocks.json", vstatus="VERIFIED"))
+                           len(us_stocks) - len(us_all_syms), denom_source="us-stock-info.json", vstatus="VERIFIED"))
     coverage.append(_entry("us-etfs", "US", "美股 ETF", None, (ue.get("meta") or {}).get("as_of"),
                            len(ue.get("etfs", [])), len(ue.get("etfs", [])), len(ue.get("etfs", [])), 0,
                            denom_source="us-etfs.json", vstatus="VERIFIED"))

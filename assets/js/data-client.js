@@ -187,7 +187,7 @@
     };
   }
 
-  /** 檢查 TW/US ETF 月份檔：領域、類別、月份、筆數、重複識別碼、市場歸屬 */
+  /** 檢查台股 ETF、美股 ETF 與美股個股的行情月份檔：領域、類別、月份、筆數、重複識別碼、市場歸屬 */
   function _validEtfMonthFile(data, expectedDomain, expectedMonth) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
     const meta = data.meta;
@@ -195,8 +195,8 @@
     if (meta.data_domain !== expectedDomain || meta.data_category !== 'market' || meta.month !== expectedMonth) return false;
     const md = data.market_data;
     if (!Array.isArray(md) || md.length < 1 || meta.record_count !== md.length) return false;
-    const isUs = expectedDomain === 'us-etf';
-    // US ETF 月檔按交易日累積，識別碼為代號＋日期
+    const isUs = expectedDomain !== 'tw-etf';
+    // 美股月檔按交易日累積，識別碼為代號＋日期
     const codes = md.filter(e => e.code || e.yf).map(e => (e.code || e.yf) + (isUs ? '|' + e.date : ''));
     if (new Set(codes).size !== codes.length) return false;
     return md.every(e => {
@@ -255,15 +255,41 @@
   }
 
   /**
+   * 美股個股清單：基本資料（us-stock-info）＋各檔最新行情（us-stock-market 月檔）。
+   * 回傳與舊 us/us-stocks.json 相同的 {meta, stocks}；新檔缺失或無效時才讀舊檔。
+   * 規則與 skills/data/market_months.py 的 read_us_stocks() 相同。
+   */
+  async function usStocks() {
+    const [info, docs] = await Promise.all([
+      json('us-stock/us-stock-info').catch(() => null),
+      _monthDocs('us-stock/us-stock-market', (d, m) => _validEtfMonthFile(d, 'us-stock', m), _expandRows),
+    ]);
+    const meta = info && info.meta;
+    if (!docs.length || !meta || meta.data_domain !== 'us-stock' || !meta.fetched_at || !Array.isArray(info.items) || !info.items.length) {
+      return { ...await json('us/us-stocks'), _source: 'fallback' };
+    }
+    const latest = _latestBySymbol(docs.flatMap(d => d.market_data));
+    const day = [...latest.values()].reduce((max, r) => (r.date > max ? r.date : max), '');
+    return {
+      meta: { as_of: meta.fetched_at, trade_date: day, count: info.items.length, returns_as_of: meta.returns_as_of, source: meta.source },
+      stocks: info.items.map(item => {
+        const q = latest.get(item.sym) || {};
+        return { ...item, price: q.close ?? null, chg: q.chg_pct ?? null, prev_close: q.prev_close ?? null, trade_date: q.date ?? null, chg_20d: q.chg_20d ?? null };
+      }),
+      _source: 'new-monthly',
+    };
+  }
+
+  /**
    * P1／P2 月檔（一個月一檔、逐日累積）：回傳可用的 [本月, 上月] 文件，新的在前。
    * 每月 1～10 日各市場陸續開市，本月檔可能缺某些標的，因此一併讀上個月。
    * 規則與 skills/data/market_months.py 相同。
    */
-  async function _monthDocs(stem, isValid) {
+  async function _monthDocs(stem, isValid, expand = _expandMonth) {
     const month = _currentMonth();
     const day = new Date(Date.now() + 8 * 3600e3).getUTCDate();
     const months = day <= 10 ? [month, _previousMonth(month)] : [month];
-    const docs = await Promise.all(months.map(m => json(`${stem}-${m}`).then(_expandMonth).catch(() => null)));
+    const docs = await Promise.all(months.map(m => json(`${stem}-${m}`).then(expand).catch(() => null)));
     return docs.filter((d, i) => d && isValid(d, months[i]));
   }
 
@@ -454,6 +480,7 @@
     jsData,
     stocks,
     usEtfs,
+    usStocks,
     indices,
     macro,
     twiiKline,

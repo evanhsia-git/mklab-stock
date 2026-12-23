@@ -1267,12 +1267,12 @@
 
   // 美股：個股與 ETF 各自獨立匯出（CSV/JSON 共用同一 rows 與欄集）
   MKLAB.registerExport('下載美股 CSV（個股）', async function(){
-    const us = await MKLAB.data.json('us/us-stocks').catch(() => null);
+    const us = await MKLAB.data.usStocks().catch(() => null);
     const rows = (us && us.stocks) || [];
     exportOne({ title: '個股（市值前30大）', rows: rows, ids: US_STOCK_IDS }, usOpts('個股', rows.length, us), 'csv');
   });
   MKLAB.registerExport('下載美股 JSON（個股）', async function(){
-    const us = await MKLAB.data.json('us/us-stocks').catch(() => null);
+    const us = await MKLAB.data.usStocks().catch(() => null);
     const rows = (us && us.stocks) || [];
     exportOne({ title: '個股（市值前30大）', rows: rows, ids: US_STOCK_IDS }, usOpts('個股', rows.length, us), 'json');
   });

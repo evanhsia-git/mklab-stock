@@ -90,7 +90,7 @@ function num(id) {
   }
   function loadMarket(m) {
     if (cache[m]) return Promise.resolve(cache[m]);
-    const p = (m === 'tw') ? MKLAB.data.json('stocks').then(normTw) : MKLAB.data.json('us/us-stocks').then(normUs);
+    const p = (m === 'tw') ? MKLAB.data.json('stocks').then(normTw) : MKLAB.data.usStocks().then(normUs);
     return p.then(rows => (cache[m] = rows));
   }
 

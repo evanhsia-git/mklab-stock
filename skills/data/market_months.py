@@ -380,6 +380,45 @@ def read_macro(load, month, now=None):
     return {"macro": values, "_source": source}
 
 
+def read_us_stocks(load, month, now=None):
+    """美股個股清單：基本資料（us-stock-info）＋各檔最新行情（us-stock-market 月檔）。
+
+    回傳與舊 us/us-stocks.json 相同的 {meta, stocks}；新檔缺少或無效時才讀舊檔。
+    前端對應實作為 data-client.js 的 usStocks()。
+    """
+    def quiet(rel):
+        try:
+            return load(rel)
+        except (OSError, ValueError):
+            return None
+
+    info = quiet("us-stock/us-stock-info.json")
+    docs = []
+    for m in months_to_read(month, now):
+        doc = try_expand_rows(quiet(f"us-stock/us-stock-market-{m}.json"))
+        meta = doc.get("meta") if isinstance(doc, dict) else None
+        if (valid_rows_doc(doc, "market_data") and doc["market_data"] and isinstance(meta, dict)
+                and (meta.get("data_domain"), meta.get("month")) == ("us-stock", m)
+                and meta.get("record_count") == len(doc["market_data"])):
+            docs.append(doc)
+    if (not docs or not valid_rows_doc(info, "items") or not info["items"]
+            or not (info.get("meta") or {}).get("fetched_at")):
+        return quiet("us/us-stocks.json") or {}
+    latest = {}
+    for row in (r for d in docs for r in d["market_data"]):
+        if row["symbol"] not in latest or row["date"] > latest[row["symbol"]]["date"]:
+            latest[row["symbol"]] = row
+    day = max(r["date"] for r in latest.values())
+    return {
+        "meta": {"as_of": info["meta"]["fetched_at"], "trade_date": day, "count": len(info["items"]),
+                 "finalized": all(r.get("finalized") is not False for r in latest.values() if r["date"] == day),
+                 "returns_as_of": info["meta"].get("returns_as_of"), "source": info["meta"].get("source")},
+        "stocks": [{**item, "price": q.get("close"), "chg": q.get("chg_pct"), "prev_close": q.get("prev_close"),
+                    "trade_date": q.get("date"), "chg_20d": q.get("chg_20d")}
+                   for item in info["items"] for q in [latest.get(item.get("sym")) or {}]],
+    }
+
+
 # 總覽只列這 7 檔美股 ETF（與 data-client.js 一致）
 US_ETF_OVERVIEW = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
 
