@@ -1338,9 +1338,9 @@ async function t(name, fn) {
 }
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} 應接近 ${b}`);
 const list = v => JSON.parse(JSON.stringify(v));   // 去除 vm 沙箱的原型差異
-const ev = o => Object.assign({ sym: 'X', type: 'split', status: 'done', source: '測試', cash_refund: 0 }, o);
+const ev = o => Object.assign({ sym: '0000', type: 'split', status: 'done', source: '測試', cash_refund: 0 }, o);
 const kl = (pairs, events) => {
-  const actions = R.actionsFor({ actions: events || [] }, 'X');
+  const actions = R.actionsFor({ actions: events || [] }, '0000');
   const adj = R.adjustRows(pairs.map(p => ({ d: p[0], c: p[1] })), actions);
   return { rows: adj.rows, applied: adj.applied, actions };
 };
@@ -1387,9 +1387,20 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
       fetch: async () => ({ ok: true, json: async () => ({ asof: 'x', rows: SPLIT_ROWS.map(r => [r[0], r[1], r[1], r[1], r[1]]) }) }),
       window: { MKLAB: { data: { json: async () => { if (broken) throw new Error('x'); return { actions: [SPLIT] }; } } } },
     });
-    assert.strictEqual(await RR.loadKline('X'), null);
+    assert.strictEqual(await RR.loadKline('0000'), null);
     broken = false;
-    near((await RR.loadKline('X')).rows[0].c, 10);
+    near((await RR.loadKline('0000')).rows[0].c, 10);
+  });
+  await t('loadKline：美股代號讀建置時產生的收盤檔，台股讀 K 線', async () => {
+    const urls = [];
+    const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
+      fetch: async u => { urls.push(u); return { ok: true, json: async () => ({ asof: 'x', rows: [['2026-12-21', 100], ['2026-12-22', 110]] }) }; },
+      window: { MKLAB: { data: { json: async () => ({ actions: [] }) } } },
+    });
+    const k = await RR.loadKline('BRK-B');
+    near(B.lump(k, '2026-12-21', 1000).pnl, 100);
+    await RR.loadKline('00878');
+    assert.deepStrictEqual(urls, ['data/us/closes/BRK-B.json', 'data/kline/00878.json']);
   });
   await t('扣款日：各時區都不漂移（每週同星期、每月同日、月底取當月最後一天）', () => {
     const old = process.env.TZ;

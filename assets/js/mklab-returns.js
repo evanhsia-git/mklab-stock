@@ -1,6 +1,7 @@
 /*
  * mklab-returns.js — 多股區間報酬率比較（共用：compare / research 兩頁）
  * 資料來源：data/kline/{代號}.json（逐日收盤，rows = [日期, 開, 高, 低, 收]）
+ *   美股（英文字母開頭）讀 data/us/closes/{代號}.json（rows = [日期, 收]），由 scripts/build_pages.py 建置網站時產生
  * 計算方式：基準 = 區間起算日「前一個」交易日收盤（基準 = 0%），之後每日顯示相對基準的累積漲跌%。
  *   5日   ：以最近 5 個交易日為區間（基準為第 6 日前的收盤）
  *   1個月 / 3個月 / 6個月 / 1年：基準 = 目標日期（回推月數或年數）當日或之前最後一個交易日
@@ -81,6 +82,9 @@
     return { rows: out, applied: applied };
   }
 
+  /** 台股代號以數字開頭，美股以英文字母開頭 */
+  function isUs(sym) { return /^[A-Z]/i.test(sym); }
+
   function loadKline(sym) {
     if (sym in _klCache) return Promise.resolve(_klCache[sym]);
     // 兩個效率要點（與 assets/js/data-client.js 同一個坑）：
@@ -89,14 +93,15 @@
     //   ② cache 用 'no-cache'：每次跟伺服器驗證、沒變就回 304 少傳。
     //      不可用 'no-store'（等於關掉瀏覽器快取，每次換頁都重下）。
     // 登記表讀不到時整檔視為載入失敗：寧可不顯示，也不可拿未還原的價格算報酬。
-    const p = Promise.all([fetch('data/kline/' + encodeURIComponent(sym) + '.json', { cache: 'no-cache' })
+    const us = isUs(sym), ci = us ? 1 : 4;  // 收盤價所在欄
+    const p = Promise.all([fetch((us ? 'data/us/closes/' : 'data/kline/') + encodeURIComponent(sym) + '.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
     MK.data.json('corporate-actions')])
       .then(function (res) {
         const doc = res[0];
         const rows = (doc.rows || [])
-          .filter(function (x) { return x && x[0] && x[4] != null && isFinite(Number(x[4])); })
-          .map(function (x) { return { d: String(x[0]), c: Number(x[4]) }; });
+          .filter(function (x) { return x && x[0] && x[ci] != null && isFinite(Number(x[ci])); })
+          .map(function (x) { return { d: String(x[0]), c: Number(x[ci]) }; });
         const actions = actionsFor(res[1], sym);
         const adj = adjustRows(rows, actions);
         _klCache[sym] = { rows: adj.rows, applied: adj.applied, actions: actions, asof: doc.asof || '' };
@@ -310,6 +315,6 @@
       (getSinceListing() ? ' 目前以「相同上市日期」模式：所有標的共用同一基準日（最晚上市的首個交易日）。' : '') + '</p>';
   }
 
-  MK.returns = { PERIODS: PERIODS, loadKline: loadKline, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
+  MK.returns = { PERIODS: PERIODS, loadKline: loadKline, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
   if (typeof module !== 'undefined' && module.exports) module.exports = MK.returns;
 })(window);
