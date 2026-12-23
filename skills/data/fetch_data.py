@@ -1082,9 +1082,6 @@ def run_daily():
             elif capital_stock:
                 mc = data_rules.market_cap_from_capital(close, capital_stock) or mc
 
-        # ETF 標記
-        is_etf = bool(re.search(r"ETF|基金|指數|正[0-9]|反[0-9]|槓桿|反向|期貨|配息|高息|優息|收益", name or ""))
-
         # EPS 來源標記（沿用既有；每月官方匯入會寫 TWSE_OFFICIAL）
         eps_src = ex.get("eps_src")
         # 沒有 EPS 時，用官方 PE 反推 TTM EPS（TWSE 的 PE 定義＝收盤 ÷ 最近四季 EPS，反推即還原）。
@@ -1121,7 +1118,6 @@ def run_daily():
             "roe": roe, "roa": roa, "eps": eps, "eps_src": eps_src, "capital_stock": capital_stock,
             "shares": shares,
             "market_cap": mc, "ind": ex.get("ind"),
-            "is_etf": is_etf,
             "chg": chg,
             "rank": ex.get("rank"), **{k: ex.get(k) for k in OFFICIAL_KEYS},
             "source": source,
@@ -1238,8 +1234,6 @@ def run_daily():
         pe_val = pe_calc if pe_calc is not None else pe_off
         pe_src = "computed" if pe_calc is not None else ("official" if pe_off is not None else None)
 
-        is_etf = classify_security(sid, etf_ref) == "etf"
-
         source = "TPEX"
         quality = "official"
 
@@ -1252,7 +1246,6 @@ def run_daily():
             "pb": bb_tpex.get("pb"), "div": bb_tpex.get("div"),
             "roe": roe, "roa": roa, "eps": eps, "capital_stock": capital_stock,
             "market_cap": mc, "ind": ex.get("ind"),
-            "is_etf": is_etf,
             "chg": chg,
             "rank": ex.get("rank"), **{k: ex.get(k) for k in OFFICIAL_KEYS},
             "source": source,
@@ -1286,7 +1279,7 @@ def run_daily():
     for s in all_stocks:
         sec = classify_security(s.get("sym", ""), etf_ref)
         s["security_type"] = sec
-        s["is_etf"] = sec == "etf"
+        s.pop("is_etf", None)  # 與 security_type 重複，不寫入
 
     # 規矩：本站只收 上市一般股票 / 上市 ETF / 上櫃 ETF。
     # 特別股（2881A）、DR（91xxxx）、受益證券（01xxxT）、ETN（02xxxx）、權證等 other 類一律不收。

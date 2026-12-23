@@ -344,7 +344,7 @@ def main():
         sym = str(row.get("sym", "")).strip().upper()
         sec = scope_rules.classify_security(sym, etf_official)
         row["security_type"] = sec
-        row["is_etf"] = sec == "etf"
+        row.pop("is_etf", None)  # 與 security_type 重複，不寫入 stocks.json（單檔大小預算）
 
     # 規矩：只留 上市一般股票 / 上市 ETF / 上櫃 ETF；特別股、DR、受益證券、ETN、權證等（other）一律不收
     _before = len(stocks_doc.get("stocks", []))
