@@ -16,11 +16,12 @@ daily-update / qa-gate / pages-build-deployment 三個 workflow 的完成事件�
 
 資料誠信：
 - 所有數值來自線上真實檔案（raw.githubusercontent）與 GitHub API
-- 取不到的欄位標 N/A / UNKNOWN / NOT_RUN，禁止猜測
+- 取不到的欄位標「未取得」或「無法確認」，禁止猜測
+- 每日報告給人看：不出現英文狀態碼；沒有資料可報的欄位不列出
 - SKIPPED/CANCELLED/UNKNOWN 一律不當作 PASS
 - 每日系統健康分層檢查（v1.3）：主判定＝公開網站 HEAD 可達性（零權限，
   驗證使用者實際能否開啟網站）；補充＝官方 Pages builds API（需 pages
-  權限，查不到時僅標 N/A，不得反轉主判定——GITHUB_TOKEN 無 pages:read
+  權限，查不到時僅標「查不到」，不得反轉主判定——GITHUB_TOKEN 無 pages:read
   時該 API 回 404，不得誤報為「部署不正常」）
 
 安全：
@@ -122,24 +123,12 @@ def _fetch_json_or_none(path: str, token: str | None = None):
 
 def _fmt_dt(iso: str | None) -> str:
     if not iso:
-        return "UNKNOWN"
+        return "未取得"
     try:
         t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(TAIPEI)
         return t.strftime("%Y-%m-%d %H:%M:%S 台北")
     except (ValueError, TypeError):
-        return "UNKNOWN"
-
-
-def _duration(start: str | None, end: str | None) -> str:
-    try:
-        if not start or not end:
-            return "N/A"
-        s = dt.datetime.fromisoformat(start.replace("Z", "+00:00"))
-        e = dt.datetime.fromisoformat(end.replace("Z", "+00:00"))
-        secs = int((e - s).total_seconds())
-        return f"{secs // 60}分{secs % 60:02d}秒" if secs >= 60 else f"{secs}秒"
-    except (ValueError, TypeError, AttributeError):
-        return "N/A"
+        return "未取得"
 
 
 # ------------------------------------------------------------ 每日報告 ----
@@ -148,24 +137,24 @@ def _manifest_history_summary(manifest: dict) -> str:
     """以 manifest 的年度檔案索引呈現歷史行情，不從 fetch-log 猜測。"""
     markets = manifest.get("markets")
     if not isinstance(markets, dict) or not isinstance(markets.get("prices"), dict):
-        return "未取得（Manifest 結構錯誤）"
+        return "未取得（歷史索引格式錯誤）"
     markets = markets["prices"]
     parts = []
-    for market, label in (("tw", "TW"), ("us", "US")):
+    for market, label in (("tw", "台股"), ("us", "美股")):
         years = markets.get(market)
         if not isinstance(years, dict) or not years:
-            parts.append(f"{label}：未取得")
+            parts.append(f"{label} 未取得")
             continue
         valid = [v for v in years.values() if isinstance(v, dict)
                  and v.get("date_from") and v.get("date_to")
                  and isinstance(v.get("records"), int)]
         if not valid:
-            parts.append(f"{label}：未取得")
+            parts.append(f"{label} 未取得")
             continue
         start, end = min(v["date_from"] for v in valid), max(v["date_to"] for v in valid)
         records = sum(v["records"] for v in valid)
         latest = max(valid, key=lambda v: str(v.get("date_to", "")))
-        parts.append(f"{label}：{start}～{end}／{len(valid)} 年檔／{records:,} 筆／最新年度 {latest.get('symbols', 'UNKNOWN')} 檔")
+        parts.append(f"{label} {start}～{end}（{records:,} 筆，最新年度 {latest.get('symbols', '未取得')} 檔）")
     return "；".join(parts)
 
 
@@ -192,7 +181,7 @@ def _core_json_problems(documents: dict) -> list[str]:
     for market in ("tw", "us"):
         years = prices.get(market)
         if not isinstance(years, dict) or not years:
-            problems.append(f"manifest.json：{market.upper()} 歷史索引缺失")
+            problems.append(f"manifest.json：{'台股' if market == 'tw' else '美股'}歷史索引缺失")
             continue
         for year, item in years.items():
             valid = (
@@ -274,13 +263,37 @@ def _us_freshness(now: dt.datetime, metas: dict) -> tuple[str, str]:
     due = [day for day in _us_sessions()
            if dt.datetime.combine(day, dt.time(16), US_EASTERN) + US_UPDATE_GRACE <= now]
     if not due:
-        return "UNKNOWN", f"UNKNOWN（{shown}；無法取得美股交易日）"
+        return "UNKNOWN", f"無法確認是否最新（{shown}；查不到美股交易日）"
     expected = due[-1].isoformat()
     if any(date and date < expected for date in dates.values()):
-        return "STALE", f"STALE（{shown}；應有收盤日 {expected}）"
+        return "STALE", f"落後（{shown}；應該要有 {expected}）"
     if not all(dates.values()):
-        return "UNKNOWN", f"UNKNOWN（{shown}；應有收盤日 {expected}）"
-    return "FRESH", f"FRESH（{shown}；應有收盤日 {expected}）"
+        return "UNKNOWN", f"無法確認是否最新（{shown}；應該要有 {expected}）"
+    return "FRESH", f"已是最新（{shown}）"
+
+
+HOLDINGS_STATUS = {"succeeded": "已更新", "partial": "只更新了一部分", "failed": "更新失敗", "attempted": "更新中"}
+
+
+def _updated(meta: dict) -> str:
+    """meta.as_of → 台北時間「YYYY-MM-DD HH:MM 更新」；只有日期時原樣顯示。"""
+    raw = str(meta.get("as_of") or "")
+    if not raw:
+        return "更新時間未取得"
+    try:
+        utc = dt.datetime.strptime(raw, "%Y-%m-%d %H:%M:%S UTC").replace(tzinfo=dt.timezone.utc)
+        raw = utc.astimezone(TAIPEI).strftime("%Y-%m-%d %H:%M")
+    except ValueError:
+        pass
+    return f"{raw} 更新"
+
+
+def _half_month(period) -> str:
+    """「2026-12-H1」→「12 月上半月」；格式不符時原樣顯示。"""
+    parts = str(period or "").split("-")
+    if len(parts) == 3 and parts[1].isdigit() and parts[2] in ("H1", "H2"):
+        return f"{int(parts[1])} 月{'上' if parts[2] == 'H1' else '下'}半月"
+    return str(period or "本期")
 
 
 def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -> str:
@@ -302,7 +315,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     emeta, usetf_meta = _meta(emeta_doc), _meta(usetf)
     idx_meta = _meta(idxdoc)
 
-    # 行情新鮮度獨立於 JSON 結構與 QA PASS；不得只因網站/QA 正常就回報 HEALTHY。
+    # 行情新鮮度獨立於 JSON 結構與 QA PASS；不得只因網站/QA 正常就回報正常。
     tw_expected, tw_confirmed = _expected_tw_trade_date(now)
     tw_actual = smeta.get("as_of")
     tw_has_date = isinstance(tw_actual, str) and len(tw_actual) >= 10
@@ -310,14 +323,14 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     tw_calendar_unknown = tw_has_date and not tw_stale and tw_actual[:10] < tw_expected
     tw_freshness_unknown = not tw_has_date or tw_calendar_unknown
     if tw_stale:
-        tw_freshness_line = f"STALE（資料 {tw_actual[:10]} < 應有收盤日 {tw_confirmed}）"
+        tw_freshness_line = f"落後（資料日 {tw_actual[:10]}，應該要有 {tw_confirmed}）"
     elif tw_calendar_unknown:
-        tw_freshness_line = (f"UNKNOWN（資料 {tw_actual[:10]}；無法取得休市日曆，"
+        tw_freshness_line = (f"無法確認是否最新（資料日 {tw_actual[:10]}；查不到休市日曆，"
                              f"不能確認 {tw_expected} 是否為交易日）")
     elif tw_freshness_unknown:
-        tw_freshness_line = f"UNKNOWN（無有效 as_of；預期至少 {tw_expected}）"
+        tw_freshness_line = f"無法確認是否最新（沒有資料日期，應該要有 {tw_expected}）"
     else:
-        tw_freshness_line = f"FRESH（{tw_actual[:10]}，應有收盤日 {tw_expected}）"
+        tw_freshness_line = f"已是最新（資料日 {tw_actual[:10]}）"
     us_freshness, us_freshness_line = _us_freshness(now, {"個股": umeta, "ETF": usetf_meta})
     det = flog.get("details") if isinstance(flog, dict) else {}
     det = det if isinstance(det, dict) else {}
@@ -327,20 +340,19 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     update_state = update_state if isinstance(update_state, dict) else {}
     holdings_state = update_state.get("tw-etf-holdings")
     if isinstance(holdings_state, dict):
-        period = str(holdings_state.get("period") or "UNKNOWN")
-        status = str(holdings_state.get("status") or "UNKNOWN")
+        status = HOLDINGS_STATUS.get(holdings_state.get("status"), "狀態不明")
         failed = holdings_state.get("failed_sources")
         failed = failed if isinstance(failed, list) else []
-        data_as_of = str(holdings_state.get("data_as_of") or "未提供")
         old = (holdings_state.get("outdated_count") or 0) + (holdings_state.get("undated_count") or 0)
-        if old:
-            data_as_of += f"（最新一檔；另有 {old} 檔逾一個月或無日期）"
-        last_success = str(holdings_state.get("last_success") or "無")
-        holdings_line = (f"週期 {period}／{status}／資料日 {data_as_of}／"
-                         f"失敗來源 {','.join(str(x) for x in failed) if failed else '無'}／"
-                         f"最近成功 {last_success}")
+        holdings_line = "，".join([
+            f"{_half_month(holdings_state.get('period'))}{status}",
+            *([f"失敗來源 {'、'.join(str(x) for x in failed)}"] if failed else []),
+            f"最新一檔的資料日 {holdings_state.get('data_as_of') or '未取得'}",
+            *([f"{old} 檔超過一個月沒更新或沒有日期"] if old else []),
+            f"上次成功 {str(holdings_state.get('last_success') or '無')[:16].replace('T', ' ')}",
+        ])
     else:
-        holdings_line = "未取得週期狀態（UNKNOWN）"
+        holdings_line = "未取得更新狀態"
 
     emarkets = {}
     etf_rows = emeta_doc.get("etfs") if isinstance(emeta_doc, dict) else []
@@ -349,18 +361,19 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         if market:
             emarkets[market] = emarkets.get(market, 0) + 1
 
-    qa_line = "UNKNOWN（無法取得 QA 執行結果）"
+    qa_state, qa_line = "UNKNOWN", "無法確認（查不到檢查結果）"
     try:
         runs = _get(f"{API}/actions/workflows/qa-gate.yml/runs?per_page=5", token)
         for item in runs.get("workflow_runs", []):
             conclusion = item.get("conclusion")
             if conclusion in ("success", "failure", "cancelled"):
-                qa_line = {"success": "PASS", "failure": "FAIL", "cancelled": "CANCELLED"}[conclusion]
+                qa_state = conclusion
+                qa_line = {"success": "通過", "failure": "沒有通過", "cancelled": "已取消，沒有結果"}[conclusion]
                 break
         else:
-            qa_line = "NOT_RUN（尚無已完成的 QA 執行）"
+            qa_line = "無法確認（還沒有跑完的檢查）"
     except Exception as exc:
-        qa_line = f"UNKNOWN（{mask_secret(str(exc))[:60]}）"
+        qa_line = f"無法確認（{mask_secret(str(exc))[:60]}）"
 
     # 首頁與實際首頁載入的核心 CSS/JS 分開檢查。
     site_state = "UNKNOWN"
@@ -415,33 +428,55 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         print(f"[warn] pages api: {mask_secret(str(exc))[:60]}", file=sys.stderr)
 
     pages_line = {
-        "UP": "正常（首頁可達）",
-        "DOWN": "不正常（首頁不可達）",
-        "UNKNOWN": "UNKNOWN（首頁可達性無法確認）",
+        "UP": "可以正常開啟",
+        "DOWN": "打不開",
+        "UNKNOWN": "無法確認能不能開啟",
     }[site_state]
     if api_unavailable:
-        publish_line = "N/A（Pages API 403/404／權限不足）"
+        publish_line = "查不到（沒有讀取權限，不影響網站）"
     elif api_unknown:
-        publish_line = "UNKNOWN（Pages API 網路或服務狀態無法確認）"
+        publish_line = "無法確認（查詢失敗）"
     elif api_status == "built":
-        publish_line = f"成功（build built@{api_commit or 'commit 未提供'}）"
+        publish_line = f"成功（版本 {api_commit or '未提供'}）"
     elif api_status == "errored":
-        publish_line = f"失敗（最新 Pages build errored@{api_commit or 'commit 未提供'}）"
+        publish_line = f"失敗（版本 {api_commit or '未提供'}），網站可能停在舊版"
     else:
-        publish_line = f"UNKNOWN（未識別的 build 狀態：{str(api_status)[:30] if api_status else 'status 缺失'}）"
+        publish_line = f"無法確認（狀態：{str(api_status)[:30] if api_status else '未提供'}）"
 
-    # 首頁不可達優先 DOWN；資源/資料或 QA 明確失敗為 DEGRADED；
-    # 無法確認必要狀態則 UNKNOWN；只有全部必要層級 PASS 才 HEALTHY。
+    # 首頁不可達優先；資源/資料或 QA 明確失敗為有問題；
+    # 無法確認必要狀態則標無法確認；只有全部必要層級通過才算正常。
+    problems = [text for bad, text in (
+        (asset_failures, "網頁檔案讀不到"),
+        (json_problems, "資料檔不完整"),
+        (tw_stale, "台股行情落後"),
+        (us_freshness == "STALE", "美股行情落後"),
+        (qa_state in ("failure", "cancelled"), "品質檢查沒有通過"),
+    ) if bad]
+    unsure = [text for bad, text in (
+        (asset_unknown, "網頁檔案"),
+        (tw_freshness_unknown, "台股行情日期"),
+        (us_freshness == "UNKNOWN", "美股行情日期"),
+        (qa_state == "UNKNOWN", "品質檢查"),
+    ) if bad]
     if site_state == "DOWN":
-        overall = "DOWN"
+        overall = "🚨 網站打不開"
     elif site_state == "UNKNOWN":
-        overall = "UNKNOWN"
-    elif asset_failures or json_problems or tw_stale or us_freshness == "STALE" or qa_line in ("FAIL", "CANCELLED"):
-        overall = "DEGRADED"
-    elif asset_unknown or tw_freshness_unknown or us_freshness == "UNKNOWN" or qa_line != "PASS":
-        overall = "UNKNOWN"
+        overall = "❔ 無法確認網站能不能開啟"
+    elif problems:
+        overall = "⚠️ 有問題：" + "、".join(problems)
+    elif unsure:
+        overall = "❔ 無法確認：" + "、".join(unsure)
     else:
-        overall = "HEALTHY"
+        overall = "✅ 正常"
+
+    if site_state != "UP":
+        assets_line = "沒有檢查（網站沒有回應）"
+    elif asset_failures:
+        assets_line = "讀不到 " + "、".join(asset_failures)
+    elif asset_unknown:
+        assets_line = "無法確認 " + "、".join(asset_unknown)
+    else:
+        assets_line = "正常"
 
     def _size(path):
         try:
@@ -453,88 +488,66 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
             return None
 
     def _kb(number):
-        return f"{number:,} bytes（{number // 1024} KB）" if number else "未取得"
+        return f"{number / 1024:,.0f} KB" if number else "未取得"
 
     sz_stocks, sz_us = _size("data/stocks.json"), _size("data/us/us-stocks.json")
-    old_stocks = 1_331_022
-    var = f"{sz_stocks - old_stocks:+,} bytes vs 11-25 基準" if sz_stocks else "未取得"
-
-    written = flog.get("written") if isinstance(flog, dict) else None
     err = flog.get("error") if isinstance(flog, dict) else None
-    fallback = ("已使用" if det.get("twse_stale_vs_tpex") else
-                "未使用" if "twse_stale_vs_tpex" in det else "未記錄（fetch-log 無此欄位）")
 
     tw_daily_state = update_state.get("tw-stock-daily")
     tw_daily_state = tw_daily_state if isinstance(tw_daily_state, dict) else {}
     partial_lines = []
     if flog.get("outcome") == "partial":
         partial_lines.append(
-            f"台股行情：PARTIAL／目標日 {flog.get('target_trade_date', 'UNKNOWN')}／"
-            f"連續 {tw_daily_state.get('consecutive_partial', tw_daily_state.get('attempts', 1))} 輪")
+            f"台股行情只更新了一部分：目標日 {flog.get('target_trade_date', '未取得')}，"
+            f"連續 {tw_daily_state.get('consecutive_partial', tw_daily_state.get('attempts', 1))} 次")
         markets = flog.get("markets") if isinstance(flog.get("markets"), dict) else {}
-        for market in ("TWSE", "TPEX"):
+        for market, label in (("TWSE", "上市"), ("TPEX", "上櫃")):
             detail = markets.get(market) if isinstance(markets.get(market), dict) else {}
             symbols = detail.get("pending_symbols")
             if isinstance(symbols, list) and symbols:
                 codes = "、".join(str(x.get("sym") or "?") for x in symbols
                                   if isinstance(x, dict))
                 partial_lines.append(
-                    f"待補代碼 {market}（{len(symbols)}）：{codes or '明細未提供'}")
+                    f"{label}待補 {len(symbols)} 檔：{codes or '沒有明細'}")
             elif detail.get("pending_rows"):
                 partial_lines.append(
-                    f"待補代碼 {market}：明細未提供（待補 {detail.get('pending_rows')} 檔）")
+                    f"{label}待補 {detail.get('pending_rows')} 檔（沒有明細）")
     elif flog.get("outcome") == "complete" and tw_daily_state.get("last_attempt_result") == "complete":
-        partial_lines.append("台股行情：已恢復 complete（前次 partial 缺口已結束）")
+        partial_lines.append("台股行情已全部更新，先前的缺漏已補齊")
 
     lines = [
         "【MKLAB-STOCK 每日系統健康報告】",
+        f"{now.astimezone(TAIPEI).strftime('%Y-%m-%d %H:%M')}（台北）",
         "",
-        f"日期：{now.strftime('%Y-%m-%d')}",
-        f"執行時間：{_fmt_dt(run.get('run_started_at'))}",
-        f"總耗時：{_duration(run.get('run_started_at'), run.get('updated_at'))}",
-        "",
-        "【整體健康】",
         f"狀態：{overall}",
-        f"網站服務：{pages_line}",
-        f"核心資源：{'SKIPPED（首頁不可達）' if site_state == 'DOWN' else 'UNKNOWN（首頁狀態未確認）' if site_state == 'UNKNOWN' else 'FAIL ' + ', '.join(asset_failures) if asset_failures else 'PASS' if not asset_unknown else 'UNKNOWN ' + ', '.join(asset_unknown)}",
-        f"核心資料 JSON：{'FAIL ' + '；'.join(json_problems) if json_problems else 'PASS（6 類核心 JSON 結構完整）'}",
         "",
-        "【資料更新】",
-        f"台股：{smeta.get('as_of', '未取得')}（{smeta.get('count', '未取得')} 檔）",
-        f"台股行情新鮮度：{tw_freshness_line}",
-        f"美股：{umeta.get('as_of', '未取得')}（{umeta.get('count', '未取得')} 檔）",
-        f"美股行情新鮮度：{us_freshness_line}",
-        f"台股 ETF：{emeta.get('as_of', '未取得')}（上市 {emarkets.get('TWSE', 0)}／上櫃 {emarkets.get('TPEx', 0)} 檔）",
-        f"台股 ETF 持股：{holdings_line}",
-        f"美股 ETF：{usetf_meta.get('as_of', '未取得')}（{usetf_meta.get('count', '未取得')} 檔）",
-        f"全球指數：{idx_meta.get('as_of', '未取得')}（指數 {idx_meta.get('index_count', '未取得')}／ETF {idx_meta.get('etf_count', '未取得')}／總經 {idx_meta.get('macro_count', '未取得')}）",
-        f"歷史行情：{history_line}",
+        "【網站】",
+        f"首頁：{pages_line}",
+        f"網頁檔案：{assets_line}",
+        f"資料檔：{'；'.join(json_problems) if json_problems else '6 類都完整'}",
+        f"最近一次部署：{publish_line}",
         "",
-        "【資料品質】",
+        "【行情是否最新】",
+        f"台股：{tw_freshness_line}",
+        f"美股：{us_freshness_line}",
         *partial_lines,
-        f"資料筆數：{smeta.get('count', '未取得')}",
-        f"更新成功筆數：{written if written is not None else '未提供（fetch-log 無此欄位）'}",
-        f"更新失敗：{str(err)[:80] if err else '無錯誤紀錄'}",
-        "缺漏欄位：未提供（每日報告未下載 qa-result artifact）",
-        f"備援來源：{fallback}",
+        *([f"最近一次更新的錯誤：{mask_secret(str(err))[:80]}"] if err else []),
         "",
-        "【QA 品質閘門】",
-        f"執行結果：{qa_line}",
-        "檢查總數：未取得（每日報告未下載 qa-result artifact）",
+        "【各類資料】",
+        f"台股個股：{smeta.get('count', '未取得')} 檔",
+        f"台股 ETF：{_updated(emeta)}（上市 {emarkets.get('TWSE', 0)} 檔、上櫃 {emarkets.get('TPEx', 0)} 檔）",
+        f"台股 ETF 持股：{holdings_line}",
+        f"美股個股：{_updated(umeta)}（{umeta.get('count', '未取得')} 檔）",
+        f"美股 ETF：{_updated(usetf_meta)}（{usetf_meta.get('count', '未取得')} 檔）",
+        f"全球市場：{_updated(idx_meta)}（指數 {idx_meta.get('index_count', '未取得')}、"
+        f"ETF {idx_meta.get('etf_count', '未取得')}、總經 {idx_meta.get('macro_count', '未取得')}）",
+        f"歷史行情：{history_line}",
+        f"檔案大小：台股個股 {_kb(sz_stocks)}、美股個股 {_kb(sz_us)}",
         "",
-        "【資料庫容量】",
-        f"stocks.json：{_kb(sz_stocks)}（容量變化：{var}）",
-        f"us-stocks.json：{_kb(sz_us)}",
-        "容量門檻：未納入每日監控（以既有 qa-gate 規則為準）",
+        f"品質檢查：{qa_line}",
         "",
-        "【部署維運（輔助）】",
-        f"GitHub Pages：{pages_line}",
-        f"最新發布：{publish_line}",
-        "LKG 狀態：未啟用（依專案規劃，P3 保留介面）",
-        "",
-        "【相關連結】",
-        f"GitHub Actions：{run.get('html_url', '未提供')}",
-        f"MKLAB-STOCK 網站：{SITE_URL}",
+        f"執行紀錄：{run.get('html_url', '未提供')}",
+        f"網站：{SITE_URL}",
     ]
     return "\n".join(lines)
 
@@ -542,17 +555,17 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
 # ------------------------------------------------------------ QA 異常 ----
 
 def build_qa_alert(run, token: str | None) -> str:
-    """QA failure 分類：有明確 ERROR 才是 P0；報告缺失/無 ERROR 是執行故障 P1。"""
+    """QA failure 分類：有明確 ERROR 才說沒有通過；報告缺失/無 ERROR 只說沒有完成。"""
     run_id = run.get("id")
     report = None
-    artifact_problem = "找不到 qa-report artifact"
+    artifact_problem = "找不到報告檔"
     for attempt in range(1, QA_ARTIFACT_ATTEMPTS + 1):
         try:
             arts = _get(f"{API}/actions/runs/{run_id}/artifacts", token)
             qa_art = next((a for a in arts.get("artifacts", [])
                            if a.get("name") == "qa-report"), None)
             if not qa_art:
-                artifact_problem = "找不到 qa-report artifact"
+                artifact_problem = "找不到報告檔"
             else:
                 # GitHub archive_download_url 先回 302；簽名 Blob URL 不帶 GitHub Authorization。
                 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -590,41 +603,35 @@ def build_qa_alert(run, token: str | None) -> str:
               if isinstance(report, dict) else [])
     confirmed_quality_failure = bool(errors) and report.get("allow_deploy") is False
     if confirmed_quality_failure:
-        severity = "P0 Critical"
-        summary = (f"{len(errors)} 項 QA ERROR／"
-                   f"{report.get('warnings', '?')} 項 WARNING／allow_deploy=False")
-        block_reason = "是（已確認 QA ERROR，fail closed）"
+        headline = "資料檢查沒有通過"
+        summary = f"{len(errors)} 項錯誤、{report.get('warnings', '?')} 項提醒"
+        block_reason = "已暫停發布，網站維持原本的內容"
     elif report is None:
-        severity = "P1 QA 執行故障"
-        summary = f"無法取得有效 QA 報告：{artifact_problem}"
-        block_reason = "是（QA 結果未知，fail closed；不是已確認的品質錯誤）"
+        headline = "資料檢查沒有完成"
+        summary = f"無法取得檢查報告：{artifact_problem}"
+        block_reason = "已暫停發布；目前沒有證據顯示資料有錯"
     else:
-        severity = "P1 QA 執行故障"
-        summary = (f"workflow failure，但報告未確認品質 ERROR；"
-                   f"allow_deploy={report.get('allow_deploy')}／"
-                   f"ERROR={len(errors)}")
-        block_reason = "是（QA 未成功完成，fail closed；請檢查 Actions 日誌）"
+        headline = "資料檢查沒有完成"
+        summary = f"檢查流程失敗，但報告中有 {len(errors)} 項錯誤，無法確認原因"
+        block_reason = "已暫停發布，請查看執行紀錄"
 
     lines = [
-        "🚨 MKLAB-STOCK QA 異常通知",
+        f"🚨 MKLAB-STOCK {headline}",
+        f"開始時間：{_fmt_dt(run.get('run_started_at'))}",
         "",
-        f"嚴重程度：{severity}",
-        f"發生時間：{_fmt_dt(run.get('run_started_at'))}",
-        f"Workflow 名稱：{run.get('name')}",
-        f"Git commit：{str(run.get('head_sha'))[:8]}",
-        f"GitHub Actions Run URL：{run.get('html_url')}",
-        "",
-        f"總結：{summary}",
+        f"結果：{summary}",
+        f"影響：{block_reason}",
     ]
     for check in errors[:10]:
-        lines.append("")
-        lines.append(f"• 規則：[{check.get('cat', 'N/A')}] {check.get('name', 'N/A')}")
+        lines += ["", f"• {check.get('name') or '未命名的檢查'}"]
         detail = str(check.get("detail") or "")[:220]
-        lines.append(f"  明細：{detail if detail else 'N/A'}")
+        if detail:
+            lines.append(f"  {detail}")
     if len(errors) > 10:
-        lines.append(f"  …另有 {len(errors) - 10} 項，見 artifact")
-    lines.extend(["", f"是否阻擋發布：{block_reason}"])
+        lines.append(f"…另有 {len(errors) - 10} 項，請看執行紀錄")
+    lines += ["", f"詳情：{run.get('html_url')}"]
     return "\n".join(lines)
+
 
 # ------------------------------------------------------------ 失敗彙整 ----
 
@@ -658,14 +665,11 @@ def build_failure_summary(run, token: str | None) -> str:
 
 def build_pages_alert(run, token: str | None) -> str:
     return "\n".join([
-        "🚨 MKLAB-STOCK GitHub Pages 部署失敗",
+        "🚨 MKLAB-STOCK 網站部署失敗",
+        f"開始時間：{_fmt_dt(run.get('run_started_at'))}",
         "",
-        f"嚴重程度：P0 Critical",
-        f"發生時間：{_fmt_dt(run.get('run_started_at'))}",
-        f"Git commit：{str(run.get('head_sha'))[:8]}",
-        f"Run URL：{run.get('html_url')}",
-        "",
-        "網站可能停留在舊版本。請檢查 Pages workflow 日誌。",
+        "網站可能停留在舊版本。",
+        f"詳情：{run.get('html_url')}",
     ])
 
 
