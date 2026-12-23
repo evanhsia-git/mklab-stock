@@ -132,6 +132,9 @@ def run_one(path, timeout):
     key = next((l for l in lines if re.match(r"^\s*FAIL(?:\s|$)", l)), None)
     if key is None:
         key = next((l for l in lines if "Traceback" in l or re.search(r"\b[A-Za-z]+Error:", l)), None)
+    fails = [l.strip() for l in lines if re.match(r"^\s*FAIL(?:\s|$)", l)]
+    if len(fails) > 1:  # 一次列出全部失敗項，避免修一項才看到下一項
+        key = f"共 {len(fails)} 項失敗\n" + "\n".join(f[:300] for f in fails)
     # 子程序輸出在失敗時不可只留 160 字：保留最後 80 行供 CI 直接定位根因。
     tail = "\n".join(lines[-80:])
     note = (key or (lines[-1] if lines else ""))

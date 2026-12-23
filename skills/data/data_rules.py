@@ -585,7 +585,9 @@ def sanitize_etf_holdings_doc(doc: Dict[str, Any]) -> List[str]:
     unknown = complete = changed = 0
     for _sym, h in hold.items():
         items = h.get("items") or []
-        n_new = etf_holdings_n(len(items), h.get("src"))
+        # MoneyDJ 為第三方頁面，總數是否可證實由抓取程式依頁面聲明決定，這裡不得自行補成筆數。
+        n_new = (h.get("n") if str(h.get("src") or "").upper().startswith("MONEYDJ")
+                 else etf_holdings_n(len(items), h.get("src")))
         if h.get("n_listed") != len(items):
             h["n_listed"] = len(items)
             changed += 1

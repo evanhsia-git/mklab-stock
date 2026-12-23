@@ -392,6 +392,16 @@ class EtfHoldingsCountSemantics(unittest.TestCase):
         for n in (1, 2, 3, 6, 8, 9):
             self.assertEqual(dr.etf_holdings_n(n, "CMONEY"), n)
 
+    def test_sanitize_never_promotes_moneydj_rows_to_verified_total(self):
+        # 實例 2026-12-23：009818（MONEYDJ_ALL、47 筆）的 n 由 null 被補成 47，台股更新因此被測試擋下
+        doc = {"meta": {}, "holdings": {
+            "009818": {"src": "MONEYDJ_ALL", "n": None, "items": [["2330", "台積電", 1.0]] * 47},
+            "00636": {"src": "MONEYDJ_ALL", "n": 50, "items": [["600519", "貴州茅台", 1.0]] * 50}}}
+        dr.sanitize_etf_holdings_doc(doc)
+        self.assertIsNone(doc["holdings"]["009818"]["n"])
+        self.assertEqual(doc["holdings"]["009818"]["n_listed"], 47)
+        self.assertEqual(doc["holdings"]["00636"]["n"], 50)
+
     def test_sanitize_sets_n_listed_and_is_idempotent(self):
         doc = {"meta": {}, "holdings": {
             "0050": {"src": "YUANTA+CMONEY", "n": 10, "items": [["2330", "台積電", 58.0]] * 10},
