@@ -287,7 +287,7 @@ t('compare.html 前 N 大：合計權重正確，只排除現金與期貨，不�
   assert(topNWeight({ items: [{ c: 'A', w: 10 }, { c: 'B', w: 5 }, { c: 'C', w: null }, { c: 'D', w: 1 }] }, 3) === 15, '合計權重');
 });
 t('管理中心持股卡：另列基準日在 10 天內的檔數', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'mklab-stock-status.html'), 'utf8').match(/function datedHoldings\([\s\S]*?\n }/);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-status.html'), 'utf8').match(/function datedHoldings\([\s\S]*?\n }/);
   assert(src, '找不到 datedHoldings');
   const datedHoldings = new Function('fmt', src[0] + '; return datedHoldings;')(String);
   const today = new Date().toISOString().slice(0, 10);
