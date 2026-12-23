@@ -1,0 +1,2210 @@
+{
+ "_note": "交易所商品頁只列級距、未寫算法的 ETF：依公開資訊觀測站公開說明書原文登錄。「規模…時，按…計算」為 aum_threshold（整體適用）；「…之部分／其超過部分」為 marginal_cumulative。tiers＝[級距上限（億元，null 為無上限）, 年費率 %]，須與交易所現行級距完全相同才套用；公開說明書也沒寫算法者不登錄。",
+ "verified_at": "2026-12-23",
+ "funds": {
+  "00646": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.5
+     ],
+     [
+      50,
+      0.4
+     ],
+     [
+      null,
+      0.3
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E134_4.pdf"
+   }
+  },
+  "00662": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      200,
+      0.21
+     ],
+     [
+      400,
+      0.18
+     ],
+     [
+      null,
+      0.16
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00010&filename=202611_A00010_E60_9.pdf"
+   }
+  },
+  "00679B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      200,
+      0.07
+     ],
+     [
+      500,
+      0.06
+     ],
+     [
+      null,
+      0.04
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E149_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      200,
+      0.12
+     ],
+     [
+      null,
+      0.1
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E149_4.pdf"
+   }
+  },
+  "00680L": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      1,
+      0.38
+     ],
+     [
+      null,
+      0.75
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E150_4.pdf"
+   }
+  },
+  "00687B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.17
+     ],
+     [
+      50,
+      0.1
+     ],
+     [
+      200,
+      0.07
+     ],
+     [
+      500,
+      0.06
+     ],
+     [
+      null,
+      0.04
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202611_A00037_E100_9.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.2
+     ],
+     [
+      100,
+      0.12
+     ],
+     [
+      null,
+      0.1
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202611_A00037_E100_9.pdf"
+   }
+  },
+  "00696B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      50,
+      0.07
+     ],
+     [
+      300,
+      0.06
+     ],
+     [
+      null,
+      0.055
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00010&filename=202611_A00010_E74_9.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.2
+     ],
+     [
+      100,
+      0.12
+     ],
+     [
+      null,
+      0.1
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00010&filename=202611_A00010_E74_9.pdf"
+   }
+  },
+  "00719B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      200,
+      0.06
+     ],
+     [
+      null,
+      0.04
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E166_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.12
+     ],
+     [
+      50,
+      0.08
+     ],
+     [
+      null,
+      0.07
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E166_4.pdf"
+   }
+  },
+  "00720B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.14
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      500,
+      0.06
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E165_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      null,
+      0.3
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E165_4.pdf"
+   }
+  },
+  "00722B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.17
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E53_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.5
+     ],
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E53_4.pdf"
+   }
+  },
+  "00723B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.17
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E54_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.5
+     ],
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E54_4.pdf"
+   }
+  },
+  "00724B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.17
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E55_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.5
+     ],
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E55_4.pdf"
+   }
+  },
+  "00725B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      500,
+      0.06
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202611_A00037_E106_9.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.45
+     ],
+     [
+      60,
+      0.4
+     ],
+     [
+      100,
+      0.35
+     ],
+     [
+      300,
+      0.3
+     ],
+     [
+      null,
+      0.28
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202611_A00037_E106_9.pdf"
+   }
+  },
+  "00726B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.16
+     ],
+     [
+      100,
+      0.12
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.07
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202611_A00037_E107_9.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.45
+     ],
+     [
+      60,
+      0.4
+     ],
+     [
+      100,
+      0.35
+     ],
+     [
+      300,
+      0.3
+     ],
+     [
+      400,
+      0.25
+     ],
+     [
+      null,
+      0.23
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202611_A00037_E107_9.pdf"
+   }
+  },
+  "00740B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.14
+     ],
+     [
+      150,
+      0.12
+     ],
+     [
+      null,
+      0.08
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00010&filename=202612_A00010_E81_2.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      200,
+      0.3
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00010&filename=202612_A00010_E81_2.pdf"
+   }
+  },
+  "00746B": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.25
+     ],
+     [
+      300,
+      0.2
+     ],
+     [
+      null,
+      0.18
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00010&filename=202611_A00010_E84_9.pdf"
+   }
+  },
+  "00749B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      40,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      400,
+      0.08
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E57_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      40,
+      0.4
+     ],
+     [
+      100,
+      0.35
+     ],
+     [
+      200,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E57_4.pdf"
+   }
+  },
+  "00750B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      40,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E58_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      40,
+      0.4
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E58_4.pdf"
+   }
+  },
+  "00751B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      200,
+      0.1
+     ],
+     [
+      500,
+      0.06
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E171_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.25
+     ],
+     [
+      300,
+      0.2
+     ],
+     [
+      null,
+      0.18
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E171_4.pdf"
+   }
+  },
+  "00754B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E57_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E57_4.pdf"
+   }
+  },
+  "00755B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E58_4.pdf"
+   }
+  },
+  "00756B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E59_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.45
+     ],
+     [
+      200,
+      0.35
+     ],
+     [
+      null,
+      0.25
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E59_4.pdf"
+   }
+  },
+  "00761B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      500,
+      0.06
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202611_A00037_E61_9.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.28
+     ],
+     [
+      900,
+      0.2
+     ],
+     [
+      null,
+      0.18
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202611_A00037_E61_9.pdf"
+   }
+  },
+  "00764B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.09
+     ],
+     [
+      100,
+      0.08
+     ],
+     [
+      200,
+      0.07
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E62_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      100,
+      0.12
+     ],
+     [
+      200,
+      0.11
+     ],
+     [
+      null,
+      0.1
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E62_4.pdf"
+   }
+  },
+  "00772B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.14
+     ],
+     [
+      200,
+      0.12
+     ],
+     [
+      null,
+      0.08
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E36_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      200,
+      0.3
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E36_4.pdf"
+   }
+  },
+  "00773B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.17
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E37_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      200,
+      0.3
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E37_4.pdf"
+   }
+  },
+  "00775B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.16
+     ],
+     [
+      100,
+      0.14
+     ],
+     [
+      200,
+      0.12
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E67_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      200,
+      0.3
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E67_4.pdf"
+   }
+  },
+  "00777B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      40,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E59_9.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      40,
+      0.4
+     ],
+     [
+      100,
+      0.25
+     ],
+     [
+      300,
+      0.2
+     ],
+     [
+      null,
+      0.18
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E59_9.pdf"
+   }
+  },
+  "00778B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      40,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E60_9.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      40,
+      0.4
+     ],
+     [
+      100,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E60_9.pdf"
+   }
+  },
+  "00779B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.07
+     ],
+     [
+      200,
+      0.06
+     ],
+     [
+      500,
+      0.05
+     ],
+     [
+      null,
+      0.04
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E61_9.pdf"
+   }
+  },
+  "00792B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.15
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E65_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E65_4.pdf"
+   }
+  },
+  "00795B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.07
+     ],
+     [
+      200,
+      0.06
+     ],
+     [
+      500,
+      0.05
+     ],
+     [
+      null,
+      0.04
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E38_4.pdf"
+   }
+  },
+  "00830": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.11
+     ],
+     [
+      100,
+      0.1
+     ],
+     [
+      200,
+      0.08
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202612_A00037_E98_3.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.45
+     ],
+     [
+      100,
+      0.4
+     ],
+     [
+      null,
+      0.35
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202612_A00037_E98_3.pdf"
+   }
+  },
+  "00836B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.15
+     ],
+     [
+      100,
+      0.09
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202609_A00025_E41_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.35
+     ],
+     [
+      50,
+      0.3
+     ],
+     [
+      100,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202609_A00025_E41_4.pdf"
+   }
+  },
+  "00844B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.13
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.08
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E64_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.3
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E64_4.pdf"
+   }
+  },
+  "00848B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      200,
+      0.09
+     ],
+     [
+      null,
+      0.08
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E42_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      200,
+      0.35
+     ],
+     [
+      null,
+      0.3
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E42_4.pdf"
+   }
+  },
+  "00849B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      200,
+      0.09
+     ],
+     [
+      null,
+      0.08
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E43_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.3
+     ],
+     [
+      200,
+      0.28
+     ],
+     [
+      null,
+      0.26
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E43_4.pdf"
+   }
+  },
+  "00850": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.45
+     ],
+     [
+      50,
+      0.35
+     ],
+     [
+      null,
+      0.3
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E181_4.pdf"
+   }
+  },
+  "00853B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.15
+     ],
+     [
+      200,
+      0.09
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00009&filename=202609_A00009_E38_4.pdf"
+   }
+  },
+  "00857B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.09
+     ],
+     [
+      200,
+      0.06
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202609_A00025_E45_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.11
+     ],
+     [
+      null,
+      0.1
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202609_A00025_E45_4.pdf"
+   }
+  },
+  "00858": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.35
+     ],
+     [
+      50,
+      0.3
+     ],
+     [
+      null,
+      0.25
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202609_A00025_E46_4.pdf"
+   }
+  },
+  "00862B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      200,
+      0.09
+     ],
+     [
+      null,
+      0.08
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E44_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.32
+     ],
+     [
+      200,
+      0.3
+     ],
+     [
+      null,
+      0.28
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E44_4.pdf"
+   }
+  },
+  "00863B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      200,
+      0.09
+     ],
+     [
+      null,
+      0.08
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E45_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.3
+     ],
+     [
+      200,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E45_4.pdf"
+   }
+  },
+  "00867B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E65_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.3
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E65_4.pdf"
+   }
+  },
+  "00870B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.16
+     ],
+     [
+      200,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E184_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.3
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E184_4.pdf"
+   }
+  },
+  "00882": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.18
+     ],
+     [
+      null,
+      0.16
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E50_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.5
+     ],
+     [
+      null,
+      0.45
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E50_4.pdf"
+   }
+  },
+  "00887": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.9
+     ],
+     [
+      null,
+      0.75
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202609_A00025_E49_4.pdf"
+   }
+  },
+  "00888": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.04
+     ],
+     [
+      50,
+      0.035
+     ],
+     [
+      null,
+      0.03
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202609_A00025_E50_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.3
+     ],
+     [
+      null,
+      0.25
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202609_A00025_E50_4.pdf"
+   }
+  },
+  "00901": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.04
+     ],
+     [
+      50,
+      0.035
+     ],
+     [
+      null,
+      0.03
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202609_A00025_E52_4.pdf"
+   }
+  },
+  "00905": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.45
+     ],
+     [
+      50,
+      0.35
+     ],
+     [
+      null,
+      0.3
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00045&filename=202610_A00045_E31_4.pdf"
+   }
+  },
+  "00907": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.04
+     ],
+     [
+      50,
+      0.035
+     ],
+     [
+      null,
+      0.03
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00025&filename=202611_A00025_E53_3.pdf"
+   }
+  },
+  "00912": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.4
+     ],
+     [
+      50,
+      0.35
+     ],
+     [
+      null,
+      0.3
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00026&filename=202609_A00026_E60_4.pdf"
+   }
+  },
+  "00913": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.04
+     ],
+     [
+      50,
+      0.035
+     ],
+     [
+      null,
+      0.03
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00001&filename=202612_A00001_E50_3.pdf"
+   }
+  },
+  "00915": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.3
+     ],
+     [
+      null,
+      0.25
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202611_A00041_E52_9.pdf"
+   }
+  },
+  "00931B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.07
+     ],
+     [
+      200,
+      0.06
+     ],
+     [
+      500,
+      0.05
+     ],
+     [
+      null,
+      0.04
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00009&filename=202609_A00009_E40_4.pdf"
+   }
+  },
+  "00933B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.15
+     ],
+     [
+      150,
+      0.1
+     ],
+     [
+      300,
+      0.06
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202610_A00037_E84_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.3
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202610_A00037_E84_4.pdf"
+   }
+  },
+  "00937B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      200,
+      0.08
+     ],
+     [
+      300,
+      0.06
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E79_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.28
+     ],
+     [
+      300,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E79_4.pdf"
+   }
+  },
+  "00942B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.13
+     ],
+     [
+      150,
+      0.09
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E51_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.25
+     ],
+     [
+      null,
+      0.18
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E51_4.pdf"
+   }
+  },
+  "00945B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.16
+     ],
+     [
+      100,
+      0.1
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E56_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.4
+     ],
+     [
+      null,
+      0.3
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E56_4.pdf"
+   }
+  },
+  "00950B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      200,
+      0.08
+     ],
+     [
+      300,
+      0.06
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E64_9.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      100,
+      0.3
+     ],
+     [
+      200,
+      0.28
+     ],
+     [
+      300,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202610_A00041_E64_9.pdf"
+   }
+  },
+  "00953B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.12
+     ],
+     [
+      200,
+      0.08
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E82_4.pdf"
+   },
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      300,
+      0.35
+     ],
+     [
+      null,
+      0.3
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E82_4.pdf"
+   }
+  },
+  "00959B": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      30,
+      0.1
+     ],
+     [
+      200,
+      0.08
+     ],
+     [
+      300,
+      0.06
+     ],
+     [
+      null,
+      0.05
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00049&filename=202609_A00049_E17_4.pdf"
+   }
+  },
+  "00961": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.45
+     ],
+     [
+      50,
+      0.35
+     ],
+     [
+      null,
+      0.3
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00045&filename=202610_A00045_E35_4.pdf"
+   }
+  },
+  "00965": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.16
+     ],
+     [
+      null,
+      0.14
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E195_4.pdf"
+   }
+  },
+  "00970B": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      20,
+      0.3
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E66_4.pdf"
+   }
+  },
+  "009805": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.16
+     ],
+     [
+      null,
+      0.15
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00047&filename=202610_A00047_E69_4.pdf"
+   }
+  },
+  "009814": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      10,
+      0.3
+     ],
+     [
+      30,
+      0.25
+     ],
+     [
+      null,
+      0.2
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00010&filename=202611_A00010_E138_9.pdf"
+   }
+  },
+  "009820": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.11
+     ],
+     [
+      100,
+      0.1
+     ],
+     [
+      200,
+      0.08
+     ],
+     [
+      null,
+      0.06
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202611_A00005_E202_3.pdf"
+   }
+  },
+  "009826": {
+   "custody_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      50,
+      0.15
+     ],
+     [
+      100,
+      0.12
+     ],
+     [
+      null,
+      0.1
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00031&filename=202610_A00031_E25_10.pdf"
+   }
+  },
+  "00992A": {
+   "management_fee": {
+    "method": "aum_threshold",
+    "tiers": [
+     [
+      200,
+      1.2
+     ],
+     [
+      null,
+      1.0
+     ]
+    ],
+    "source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00016&filename=202609_A00016_E86_4.pdf"
+   }
+  }
+ }
+}

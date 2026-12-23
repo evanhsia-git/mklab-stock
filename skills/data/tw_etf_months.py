@@ -42,9 +42,6 @@ EVENT_URLS = {
     "TPEX": "https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?startDate={0:%Y/%m/%d}&endDate={1:%Y/%m/%d}&response=json",
     "SPLIT": "https://www.twse.com.tw/rwd/zh/split/TWTCAU?startDate={0:%Y%m%d}&endDate={1:%Y%m%d}&response=json",
 }
-# 權重合計上限（%）。超過代表來源重複列出或單位錯誤；槓桿與反向 ETF 以期貨曝險計算
-WEIGHT_LIMITS = {"L": 220, "R": 120}
-WEIGHT_LIMIT = 105
 
 
 def _load(rel):
@@ -186,7 +183,9 @@ def holdings_problem(symbol, entry, today):
         return "沒有持股權重"
     if len(set(keys)) != len(keys):
         return "同一持股重複列出"
-    total, limit = sum(weights), WEIGHT_LIMITS.get(symbol[-1], WEIGHT_LIMIT)
+    total, limit = sum(weights), data_rules.etf_weight_limit(symbol)
+    if symbol.endswith("R"):
+        total = abs(total)  # 反向 ETF 的空方部位，有的投信以負權重列示（00651R）
     if not 0 < total <= limit:
         return f"權重合計 {total:.1f}% 不合理"
     return None

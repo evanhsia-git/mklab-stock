@@ -129,7 +129,7 @@
     <div class="grp" style="margin-top:12px;">
       <div class="lab">說明</div>
       <p class="muted-small-top">同一檔 ETF 可同時屬於多個類型（如 00937B 同時是債券型與…）。代碼：L 槓桿、R 反向、B 債券、C 債券外幣、T 平衡、A 主動式、D 主動債券、市值型、高股息型、主題型。已排除 U 尾期貨型。</p>
-      <p class="muted-small-top">費用率來源：MoneyDJ 逐檔實抓。合計費率標示「（估算·待核實）」＝尚未經發行商公告核實、「（官方）」＝已核實。保管費目前無可靠公開來源，暫不顯示。「—」＝MoneyDJ 亦無該檔資料（多為主動式 ETF）。</p>
+      <p class="muted-small-top">經理費、保管費來源：證交所與櫃買中心的 ETF 商品資訊、公開說明書，依最新規模計算當期費率。官方列出級距但沒寫明算法者，顯示可能範圍；「—」＝尚無官方核實資料。</p>
     </div>
   </div>
   <div>
@@ -478,7 +478,7 @@
       );
     }
     // 成份股與費用率是選用欄位：勾選時才加入欄位並附上文字（預設不顯示；其他頁面完全沒有此欄位）
-    // 費率來源：個別 ETF 級距規則優先；未登錄規則者不套用通用 AUM 級距，MoneyDJ 值僅作待核對參考。
+    // 費率由 MKLAB.etfFee 提供，只有官方核實值。
     // 殖利率資料源 data/etf-yield.json（yfinance trailing 12m），缺值顯示 '-'。
     const baseCols = MKLAB.TABLE_VIEWS.etfScrTable.cols;
     const cols = etfShowHoldings ? baseCols.concat(['holdings10']) : baseCols;
@@ -505,9 +505,7 @@
         MKLAB.data.json('etf-holdings').catch(()=>null),
         MKLAB.data.json('etf-nav').catch(()=>null),
         MKLAB.data.json('etf-yield').catch(()=>null),
-        MKLAB.data.json('tw-etf/tw-etf-fees').catch(() =>
-          MKLAB.data.json('tw-etf-fees').catch(()=>null)
-        ),
+        MKLAB.data.json('tw-etf-fees').catch(()=>null),
       ]);
       const yieldMap = (yieldDoc && yieldDoc.yields) || {};
       const feeMap = (feeDoc && feeDoc.funds) || {};
@@ -522,37 +520,11 @@
         .map(m => {
           const live = priceMap[m.sym] || {};
           const navRow = (navDoc && navDoc.navs) ? navDoc.navs[m.sym] : null;
-          // 費率只讀獨立 SSOT；stocks.json 僅保留行情／基本面，不再重複存放 ETF 費率。
-          // P5-1 新路徑優先，舊根目錄檔作遷移期間 fallback。
-          const fee = feeMap[m.sym] || {};
-          const feeLegacy = fee.legacy && fee.legacy.stocks_fee || {};
-          const feeMgmt = fee.management_fee && fee.management_fee.rate_pct != null
-            ? fee.management_fee.rate_pct
-            : (feeLegacy.management_fee != null ? feeLegacy.management_fee : m.management_fee);
-          const feeCustody = fee.custody_fee && fee.custody_fee.rate_pct != null
-            ? fee.custody_fee.rate_pct
-            : (feeLegacy.custody_fee != null ? feeLegacy.custody_fee : m.custody_fee);
-          const feeTotal = feeLegacy.total_fee != null
-            ? feeLegacy.total_fee
-            : (feeMgmt != null && feeCustody != null
-              ? Math.round((feeMgmt + feeCustody) * 10000) / 10000
-              : m.total_fee);
-          // 個別登錄的階梯規則（目前 0050）優先；其他 ETF 顯示費率 SSOT 中的參考值。
           const y = yieldMap[m.sym] || {};
-          const useTieredRule = m.fee_type === 'tiered';
-          return Object.assign({}, m, {
+          return Object.assign({}, m, MKLAB.etfFee(feeMap[m.sym]), {  // 費率只讀 tw-etf-fees.json
             price: live.price, chg: live.chg,
             div: y.dividend_yield_pct != null ? y.dividend_yield_pct : null,
             premium_discount_pct: navRow ? navRow.premium_discount_pct : null,
-            management_fee: useTieredRule ? m.management_fee : feeMgmt,
-            custody_fee: useTieredRule ? m.custody_fee : feeCustody,
-            total_fee: useTieredRule ? m.total_fee : feeTotal,
-            fee_verified: m.fee_verified || live.fee_verified || (fee.fee_verified === true ? 'verified' : 'pending'),
-            fee_type: m.fee_type || 'unknown',
-            fee_tiers: m.fee_tiers || null,
-            fee_asof: m.fee_asof || null,
-            fee_source: m.fee_source || null,
-            fee_source_url: m.fee_source_url || null,
             categories: catMap[m.sym]
           });
         });

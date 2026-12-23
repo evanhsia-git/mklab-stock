@@ -71,7 +71,6 @@
       <tr><td>TAIFEX OpenAPI</td><td>spec 已解析（135 端點）；資料端點從境外 VPS 一律回 Swagger UI 殼</td><td>自台灣網路環境驗證資料端點（集保同 IP 可通，非普遍封鎖）</td></tr>
       <tr><td>TDCC 集保 OpenAPI</td><td>134 端點；1-5 股權分散表、2-41 ETF 月分析表已實測可通</td><td>整合進管線（籌碼面資料源）</td></tr>
       <tr><td>換股比對歷史深度</td><td>A 尾官方持股 2026-11-22 起累積，多數 ETF 僅 1 個快照 → 顯示「單快照無法比對」屬正常</td><td>等歷史自然累積 2+ 快照後，scale 校正與 ADD/REMOVE/INCREASE/DECREASE 事件才完整生效</td></tr>
-      <tr><td>ETF 費用率 fee_verified 人工複核</td><td>MoneyDJ 實抓已上線（359 檔），逐檔人工確認未做</td><td>分批抽查（優先大流量 ETF）</td></tr>
       <tr><td>受益人數交叉驗證</td><td>官方（投信 PCF，每日）與 TWSE ETFortune（日更）兩口徑並存</td><td>差異大時以官方 PCF 為準；建立比對檢查</td></tr>
       <tr><td>official-fundamentals 班</td><td>11-20 曾因 NEG_EPS_PE 26 檔 BLOCK（根因已修：虧損公司 pe=None）</td><td>下次班（11-27）確認綠燈</td></tr>
     </tbody>

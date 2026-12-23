@@ -546,6 +546,11 @@ jobs:
           python skills/data/classify_etf.py
           python skills/data/compute_indicators.py
 
+      # 官方費率：新 ETF 與逾 30 天未核對者向交易所查詢，並依最新規模重算；失敗保留既有值，下次再補
+      - name: ETF 經理費、保管費（交易所官方商品規格）
+        if: contains(env.RAN_TASKS, 'tw-etf-meta')
+        run: python skills/data/fetch_etf_contract_fees.py || echo "::warning::ETF 費率更新失敗，沿用既有官方費率"
+
       - name: ETF B 雙寫（隔離草稿→驗證→MUST_ZERO=0→原子寫入→寫後重驗；Phase A2）
         if: contains(env.RAN_TASKS, 'tw-etf-meta')
         run: python scripts/build_tw_etf_b.py --safe-write

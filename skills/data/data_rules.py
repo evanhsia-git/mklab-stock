@@ -602,6 +602,27 @@ def etf_holdings_n(items_len: int, src: Any) -> Optional[int]:
     return None
 
 
+# 持股權重合計上限（%）。超過代表來源重複列出或單位錯誤；槓桿、反向、主動式債券 ETF 含期貨曝險，可超過 100
+ETF_WEIGHT_LIMITS = {"L": 220, "R": 120, "D": 130}
+
+
+def etf_weight_limit(symbol: str) -> int:
+    return ETF_WEIGHT_LIMITS.get(symbol[-1:], 105)
+
+
+def is_holding_outdated(entry: Any, today: str, max_days: int = 10) -> bool:
+    """持股沒有基準日、沒有任何權重，或基準日距今超過 max_days 天。"""
+    import datetime as _dt
+    entry = entry or {}
+    asof = str(entry.get("asof") or "").replace("/", "-")
+    if not any(len(i) > 2 and i[2] is not None for i in entry.get("items") or []):
+        return True
+    try:
+        return (_dt.date.fromisoformat(today) - _dt.date.fromisoformat(asof)).days > max_days
+    except ValueError:
+        return True
+
+
 def clean_holding_items(items: Any, src: Any) -> List[List[Any]]:
     """排除已知錯誤的持股權重，其餘列原樣保留。冪等。
 
