@@ -1262,6 +1262,13 @@ _queue_ct = len(re.findall(r'^\s+queue:\s*max\s*$', wf2, re.M))
 check("CI：job 級 concurrency 每個 group 都必須有 queue: max（否則 sibling job 互相取消）",
       _group_ct == _job_ct and _queue_ct == _job_ct, f"jobs={_job_ct} group={_group_ct} queue:max={_queue_ct}")
 
+# 五個資料 job 共用同一把推送鎖：到期判斷只留一份，且每個 job 都要有執行上限（否則卡住會占鎖 6 小時）
+_data_jobs = ("tw-stock", "tw-etf", "us-stock", "us-etf", "global-market")
+_job_bodies = [re.split(r'\n  [a-z0-9-]+:\n', wf2.split(f"\n  {j}:\n", 1)[1], maxsplit=1)[0] for j in _data_jobs]
+check("CI：資料 job 都用共用 scripts/due_gate.sh 且設定 timeout-minutes",
+      "ckd(){" not in wf2 and all("source scripts/due_gate.sh" in b and re.search(r"^    timeout-minutes: \d+", b, re.M)
+                                    for b in _job_bodies))
+
 # 推送腳本會 git merge 遠端分岔歷史 → 淺層 checkout（預設 depth=1）合併必定失敗，必須 fetch-depth: 0
 # 2026-11-30 修正：原斷言「fetch-depth:0 次數 == concurrency 數」在 retry-or-report 補 checkout 後誤報
 # （該 job 無 job 級 concurrency 但也需要完整歷史）——改為「每個 actions/checkout 都配 fetch-depth: 0，
@@ -3145,6 +3152,9 @@ try:
           "0 1 1 * *" in _gh_crons
           and "github.event.schedule == '0 1 1 * *'" in _gh_p3
           and "github.event.inputs.mode != 'dry-run'" in _gh_p3
+          and "github.event.inputs.group == 'all'" in _gh_p3
+          and "github.event.inputs.source != 'watchdog'" in _gh_p3
+          and "github.event.inputs.retry == '0'" in _gh_p3
           and "now.day in {1, 2}" in _gh_wf,
           f"registered={'0 1 1 * *' in _gh_crons} scoped={'0 1 1 * *' in _gh_p3}")
 

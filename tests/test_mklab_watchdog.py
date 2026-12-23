@@ -2699,6 +2699,40 @@ class ScheduleAuditTests(unittest.TestCase):
             run, "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=true")
         self.assertEqual(unmarked["classification"], "OUT_OF_WINDOW_EXECUTED")
 
+    def test_audit_push_race_regenerates_and_publishes(self):
+        """稽核推送被插隊時要重新生成再推，不得把「沒有新變更」誤判成已發布。"""
+        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as source:
+            step = source.read().split("- name: 每日統一稽核（資料合併後", 1)[1].split("\n      - name:", 1)[0]
+        script = textwrap.dedent(step.split("        run: |\n", 1)[1])
+        # 只替換稽核本身：每次產生不同內容；第一次產生後模擬別人先推了新 commit
+        head, rest = script.split("audit() {", 1)
+        rest = rest.split("\n}\n", 1)[1]
+        stub = ('N=0\naudit() {\n  N=$((N+1))\n'
+                '  for f in $FILES; do echo "$N" > "$f"; done\n}\n'
+                'git() {\n  if [ "$1" = push ] && [ ! -e ../raced ]; then touch ../raced; '
+                '(cd ../other && command git commit -q --allow-empty -m race && command git push -q origin HEAD:main); fi\n'
+                '  command git "$@"\n}\n')
+        files = ("data/coverage.json data/gaps.json data/reference/official-no-close-daily.json "
+                 "data/reference/trade-calendar.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, FILES=files, **{f"GIT_{who}_{key}": "t@example.com"
+                       for who in ("AUTHOR", "COMMITTER") for key in ("NAME", "EMAIL")})
+
+            def sh(cmd, cwd=tmp):
+                done = subprocess.run(["bash", "-e", "-c", cmd], cwd=cwd, env=env, capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                return done.stdout
+            sh("git init -q --bare -b main remote.git; git clone -q remote.git work 2>/dev/null; cd work; "
+               "git checkout -q -B main; mkdir -p data/reference; for f in $FILES; do echo 0 > $f; done; "
+               "git add .; git commit -qm init; git push -q origin main; cd ..; git clone -q remote.git other")
+            out = sh(stub.join([head, rest]), cwd=os.path.join(tmp, "work"))
+            self.assertIn("第 1 次", out)
+            log = sh("git log --format=%s main", cwd=os.path.join(tmp, "remote.git"))
+            self.assertIn("race", log)
+            self.assertIn("audit: 統一稽核", log)
+            self.assertEqual(sh("git show main:data/gaps.json", cwd=os.path.join(tmp, "remote.git")).strip(), "2")
+
     def _run_due_gate(self, job, sched, late, tw_session="false", dow="2", not_due=()):
         workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
         with open(workflow_path, encoding="utf-8") as source:
