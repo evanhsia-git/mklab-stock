@@ -284,6 +284,79 @@
   }
 
   /**
+   * 換股後的總值 = 換股前總值 − 費用，而費用又取決於調整量：反覆代入即收斂。
+   * before = 各標的目前市值，ratios = 目標比例（合計 1），rates = [{ fee, tax }]
+   */
+  function settle(value, before, ratios, rates) {
+    let after = value;
+    for (let t = 0; t < 40; t++) {
+      after = value - ratios.reduce(function (s, ratio, j) {
+        const diff = after * ratio - before[j];
+        return s + (diff > 0 ? diff * rates[j].fee : -diff * (rates[j].fee + rates[j].tax)) / 100;
+      }, 0);
+    }
+    return after;
+  }
+
+  /**
+   * 強勢股輪動。market = MKLAB.returns.loadMarket() 的結果（可先篩選 stocks）。
+   * 每月第一個交易日，依前一日收盤計算的近 n 日漲幅，買進最強的 top 檔並平均分配；以當日收盤價成交。
+   * 持股當日沒有成交時無法賣出，保留到下次換股，並占用一個名額。
+   * o = { start, end, amount, n, top, rate: 代號 → { fee, tax } }
+   */
+  function rotate(market, o) {
+    const dates = market.dates, all = market.stocks;
+    if (!(o.n >= 1 && o.n <= 240) || o.n % 1) return { error: '漲幅天數請輸入 1 到 240 的整數' };
+    if (!(o.top >= 1 && o.top <= 50) || o.top % 1) return { error: '持有檔數請輸入 1 到 50 的整數' };
+    const first = dates.findIndex(function (d) { return d >= o.start; });
+    let last = dates.length - 1;
+    while (last >= 0 && dates[last] > o.end) last--;
+    const from = Math.max(first, o.n + 1);
+    if (first < 0 || from >= last) return { error: '此區間的交易日不足，請拉長區間或縮短漲幅天數' };
+
+    const price = new Map();  // 持股最近一次成交價
+    let held = new Map(), cash = o.amount, costs = 0, month = null;
+    const equity = [o.amount], events = [];
+    for (let i = from; i <= last; i++) {
+      held.forEach(function (n, s) { if (s.closes[i] != null) price.set(s, s.closes[i]); });
+      if (dates[i].slice(0, 7) !== month) {
+        month = dates[i].slice(0, 7);
+        const locked = new Map(Array.from(held).filter(function (h) { return h[0].closes[i] == null; }));
+        const picks = all.filter(function (s) { return s.closes[i] != null && s.closes[i - 1] != null && s.closes[i - 1 - o.n] != null; })
+          .map(function (s) { return { s: s, gain: (s.closes[i - 1] / s.closes[i - 1 - o.n] - 1) * 100 }; })
+          .sort(function (a, b) { return b.gain - a.gain || (a.s.sym < b.s.sym ? -1 : 1); })
+          .slice(0, Math.max(0, o.top - locked.size));
+        if (picks.length) {
+          const chosen = new Set(picks.map(function (x) { return x.s; }));
+          const sold = Array.from(held.keys()).filter(function (s) { return !locked.has(s) && !chosen.has(s); });
+          const list = picks.map(function (x) { return x.s; }).concat(sold);
+          const before = list.map(function (s) { return (held.get(s) || 0) * s.closes[i]; });
+          const value = cash + before.reduce(function (a, b) { return a + b; }, 0);
+          const after = settle(value, before, list.map(function (s) { return chosen.has(s) ? 1 / picks.length : 0; }), list.map(function (s) { return o.rate(s.sym); }));
+          const bought = picks.filter(function (x) { return !held.has(x.s); }).length;
+          held = locked;
+          picks.forEach(function (x) { held.set(x.s, after / picks.length / x.s.closes[i]); price.set(x.s, x.s.closes[i]); });
+          cash = 0;
+          costs += value - after;
+          events.push({ date: dates[i], picks: picks.map(function (x) { return { sym: x.s.sym, name: x.s.name, gain: x.gain }; }), locked: held.size - picks.length, bought: bought, value: 0 });
+        }
+      }
+      let worth = cash;
+      held.forEach(function (n, s) { worth += n * price.get(s); });
+      equity.push(worth);
+      if (events.length) events[events.length - 1].value = worth;
+    }
+    // 對照：起始日平均買進範圍內全部標的後不動
+    const pool = all.filter(function (s) { return s.closes[from] != null; }), latest = pool.map(function () { return 1; });
+    const average = [o.amount];
+    for (let i = from; i <= last; i++) {
+      pool.forEach(function (s, j) { if (s.closes[i] != null) latest[j] = s.closes[i] / s.closes[from]; });
+      average.push(o.amount * latest.reduce(function (a, b) { return a + b; }, 0) / pool.length);
+    }
+    return { from: dates[from], delayed: from > first, to: dates[last], events: events, costs: costs, pool: pool.length, strategy: summary(equity), hold: summary(average) };
+  }
+
+  /**
    * 固定比例再平衡。items = [{ sym, k, weight, fee, tax }]，權重為相對比例（不必剛好 100）。
    * 起始日開盤依比例買進，之後每月或每季第一個「全部標的都有成交」的交易日，以開盤價調回原比例。
    * o = { start, end, amount, freq: 'monthly'｜'quarterly' }；對照組為相同比例買進後不再調整。
@@ -306,15 +379,7 @@
         const open = maps.map(function (m) { return m.get(d).o; });
         const before = held ? shares.map(function (n, j) { return n * open[j]; }) : items.map(function () { return 0; });
         const value = held ? before.reduce(function (a, b) { return a + b; }, 0) : o.amount;
-        // 調整後總值 = 調整前總值 − 費用，而費用又取決於調整量：反覆代入即收斂
-        let after = value, cost = 0;
-        for (let t = 0; t < 40; t++) {
-          cost = items.reduce(function (s, x, j) {
-            const diff = after * x.weight / total - before[j];
-            return s + (diff > 0 ? diff * x.fee : -diff * (x.fee + x.tax)) / 100;
-          }, 0);
-          after = value - cost;
-        }
+        const after = settle(value, before, items.map(function (x) { return x.weight / total; }), items), cost = value - after;
         if (held) {
           const moved = items.reduce(function (s, x, j) { return s + Math.max(0, before[j] - after * x.weight / total); }, 0);
           events.push({ date: d, value: after, moved: moved, cost: cost, weights: before.map(function (v) { return v / value * 100; }) });
@@ -340,7 +405,7 @@
   }
 
   const api = {
-    STRATEGIES: STRATEGIES, runStrategy: runStrategy, rebalance: rebalance, defaultCosts: defaultCosts, rsi: rsi,
+    STRATEGIES: STRATEGIES, runStrategy: runStrategy, rebalance: rebalance, rotate: rotate, defaultCosts: defaultCosts, rsi: rsi,
     addDays: addDays, addMonths: addMonths, buildSchedule: buildSchedule, rowOnOrBefore: rowOnOrBefore, lump: lump, dca: dca };
   global.MKLAB = global.MKLAB || {};
   global.MKLAB.backtest = api;

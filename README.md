@@ -19,7 +19,7 @@
 | US 美股 | `mklab-stock-us.html` | 美國大型股與 ETF 行情 |
 | Watchlist 自選 | `mklab-stock-watchlist.html` | 自選股追蹤、目標價與停損價提醒 |
 | Compare 比較 | `mklab-stock-compare.html` | 最多 4 檔個股的指標與報酬率比較 |
-| Backtest 回測 | `mklab-stock-backtest.html` | 台股、美股的單筆、定期定額試算、策略回測與固定比例再平衡 |
+| Backtest 回測 | `mklab-stock-backtest.html` | 台股、美股的單筆、定期定額試算、策略回測、固定比例再平衡與強勢股輪動 |
 | Portfolio 投資組合 | `mklab-stock-portfolio.html` | 持股損益、持股佔比、ETF 成分股、個股筆記 |
 | Digest 每日摘要 | `mklab-stock-digest.html` | 每日市場摘要、年度報酬率、RSS（`rss.xml`） |
 | 資料庫管理中心 | `mklab-stock-status.html` | 資料健康、覆蓋率、更新狀態、待處理缺口 |
