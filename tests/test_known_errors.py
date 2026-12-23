@@ -333,11 +333,11 @@ pages_wf = _rtext('.github/workflows/github-pages.yml')
 _deploy_job = pages_wf.split("\n  deploy:\n", 1)[1]
 check("部署必須等同一版本的 QA 通過",
       "uses: ./.github/workflows/qa-gate.yml" in pages_wf and "\n  workflow_call:\n" in qa
-      and _deploy_job.startswith("    needs: qa-gate")
+      and _deploy_job.startswith("    needs: verify ")
       and not re.search(r"^    if:", _deploy_job, re.M)
       and not re.search(r"^\s+ref:", pages_wf + qa, re.M)
       and "continue-on-error" not in pages_wf + qa,
-      "github-pages 的 deploy 必須 needs: qa-gate、不得加 if 或 ref，否則未檢查的內容可能上線")
+      "github-pages 的 deploy 必須 needs: verify、不得加 if 或 ref，否則未檢查的內容可能上線")
 check("P1-1 QA 觸發涵蓋 assets/js 與 assets/css", "assets/js/**" in qa and "assets/css/**" in qa)
 
 # P1 頁面標題不得重複

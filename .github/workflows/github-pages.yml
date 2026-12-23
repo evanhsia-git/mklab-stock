@@ -47,14 +47,14 @@ jobs:
 
   # 正式版本先跑完整的資料檢查與程式測試，沒有通過就不部署，網站停在上一版。
   # 檢查與部署都用 github.sha（同一個 commit），不可改成 ref: main，否則可能部署到沒檢查過的版本。
-  qa-gate:
+  verify:
     if: >-
       github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     uses: ./.github/workflows/qa-gate.yml
 
   deploy:
-    needs: qa-gate  # 不加 if：檢查失敗、取消或略過時，部署一律不執行
+    needs: verify  # 不加 if：檢查失敗、取消或略過時，部署一律不執行
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -431,7 +431,7 @@ class 分派規則(unittest.TestCase):
     def test_04c_正式版本檢查沒過與部署失敗分開通知(self):
         def notice(qa, deploy):
             jobs = {"jobs": [
-                {"id": 1, "name": "qa-gate / qa-gate", "conclusion": qa, "steps": [
+                {"id": 1, "name": "verify / qa-gate", "conclusion": qa, "steps": [
                     {"name": "判定結果", "conclusion": qa}]},
                 {"id": 2, "name": "deploy", "conclusion": deploy, "steps": []}]}
             report = {"allow_deploy": False, "checks": [{"status": "ERROR", "name": "股票代號唯一", "detail": "2330 重複"}]}
@@ -610,7 +610,7 @@ class 每日系統健康檢查(unittest.TestCase):
                                           {"id": 2, "conclusion": "success", "event": "pull_request"},
                                           {"id": 3, "conclusion": qa, "event": "push"}]}
             if url.endswith("/actions/runs/3/jobs"):
-                return {"jobs": [{"name": "qa-gate / qa-gate", "conclusion": qa},
+                return {"jobs": [{"name": "verify / qa-gate", "conclusion": qa},
                                  {"name": "deploy", "conclusion": "success" if qa == "success" else "skipped"}]}
             if "/pages/builds/latest" in url:
                 if isinstance(pages, Exception):

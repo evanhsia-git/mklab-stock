@@ -632,10 +632,10 @@ def _failed_tests(log: str) -> list[tuple[str, list[str]]]:
 
 
 def _qa_conclusion(run_id, token: str | None) -> str | None:
-    """github-pages run 內檢查工作（qa-gate）的結果；沒有這個工作時回 None。"""
+    """github-pages run 內檢查工作（verify，呼叫 qa-gate.yml）的結果；沒有這個工作時回 None。"""
     jobs = _get(f"{API}/actions/runs/{run_id}/jobs", token).get("jobs", [])
     conclusion = next((j.get("conclusion") for j in jobs
-                       if str(j.get("name")).startswith("qa-gate")), None)
+                       if str(j.get("name")).startswith("verify")), None)
     return "failure" if conclusion in FAILED_CONCLUSIONS else conclusion
 
 
