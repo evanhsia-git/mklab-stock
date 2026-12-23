@@ -154,9 +154,9 @@ data/
     ├── ✅ market/tw-stock-twse-market-YYYY-MM.json               # 每日行情、本益比、股價淨值比、殖利率
     ├── ⬜ financial/tw-stock-twse-financial-YYYY-MM.json         # 月營收、財報、EPS、ROE
     └── ⬜ corporate/tw-stock-twse-corporate-YYYY-MM.json         # 股利、除權息、重大訊息
-
-網站建置時由 market 月份檔另外產生 data/{領域}/history/{代號}.json（一檔標的一個檔），不存進儲存庫。
 ```
+
+網站建置時由 `market` 月份檔另外產生 `data/{領域}/history/{代號}.json`（一檔標的一個檔），不存進儲存庫。
 
 ## 本機使用
 
