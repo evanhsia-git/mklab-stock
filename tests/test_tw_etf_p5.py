@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for sub in ("skills/data", "skills/qa-gate"):
     sys.path.insert(0, os.path.join(ROOT, *sub.split("/")))
 
+import data_rules  # noqa: E402
 import market_months  # noqa: E402
 import qa_gate  # noqa: E402
 import tw_etf_months as p5  # noqa: E402
@@ -140,6 +141,28 @@ class Holdings(TempData):
     def test_cathay_futures_contracts_are_not_weights(self):
         self.write(s00893=self.fund(["TSLA", "TESLA", 98.9, 100], ["NQ", "小型那斯達克100指數", 9, None], src="CATHAY"))
         self.assertEqual([r["weight_pct"] for r in self.rows("holdings").values()], [98.9, None])
+
+    def test_known_wrong_weights_are_removed_from_website_file(self):
+        doc = {"holdings": {
+            "00893": self.fund(["NQ", "小型那斯達克100指數", 9, None], ["TSLA", "TESLA", 98.9, 100], src="CATHAY"),
+            "00633L": self.fund(["SFCX6F", "2026/11富時中國A50指數", 189.3], ["202611SFCX6F", "富時中國A50指數", 189.3],
+                                ["202611WOAFX6F", "富邦上証ETF期貨", 4.6], ["RP_NTD", "RP", None], src="FUBON+CMONEY"),
+            "0050": self.fund(["2330", "台積電", 60, 1], ["RP", "RP", None], src="MONEYDJ_ALL")}}
+        kept = json.loads(json.dumps(doc["holdings"]["0050"]["items"]))
+        self.assertTrue(data_rules.sanitize_etf_holdings_doc(doc))
+        self.assertEqual(data_rules.sanitize_etf_holdings_doc(doc), [])
+        items = {k: v["items"] for k, v in doc["holdings"].items()}
+        self.assertEqual(items["00893"], [["TSLA", "TESLA", 98.9, 100], ["NQ", "小型那斯達克100指數", None, None]])
+        self.assertEqual([i[0] for i in items["00633L"]], ["SFCX6F", "202611WOAFX6F", "RP_NTD"])
+        self.assertEqual(doc["holdings"]["00633L"]["n_listed"], 3)
+        self.assertEqual(items["0050"], kept)
+
+    def test_top10_with_duplicate_removed_is_not_reported_as_total(self):
+        rows = [[f"S{i}", f"股{i}", 1.0 + i] for i in range(8)] + [["NQZ6F", "期貨", 5.5], ["202612NQZ6F", "期貨", 5.5]]
+        doc = {"holdings": {"00783": self.fund(*rows, n=0, src="FUBON+CMONEY")}}
+        for _ in range(2):
+            data_rules.sanitize_etf_holdings_doc(doc)
+            self.assertEqual((doc["holdings"]["00783"]["n"], doc["holdings"]["00783"]["n_listed"]), (None, 9))
 
     def test_group_is_replaced_whole_and_partial_never_overwrites_complete(self):
         self.write(s0050=self.fund(["2330", "台積電", 50, 1], ["2454", "聯發科", 5, 1]))

@@ -20,6 +20,9 @@ import sys
 import datetime as dt
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from data_rules import clean_holding_items  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 HIST_DIR = ROOT / "data" / "etf-holdings-history"
@@ -36,7 +39,7 @@ def main():
     skipped = []
     for sym, e in sorted(holdings.items()):
         asof = (e or {}).get("asof")
-        items = (e or {}).get("items") or []
+        items = clean_holding_items((e or {}).get("items"), (e or {}).get("src"))
         if not asof or not items:
             skipped.append(sym)
             continue

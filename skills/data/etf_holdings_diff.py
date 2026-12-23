@@ -45,7 +45,7 @@ def load_etf_rows(etf_code):
                             shares = int(float(row[5]))
                         except ValueError:
                             shares = None
-                    by_date.setdefault(row[0], {})[row[2]] = (row[3], float(row[4]), shares)
+                    by_date.setdefault(row[0], {})[row[2]] = (row[3], float(row[4] or "nan"), shares)
     return by_date
 
 

@@ -1017,6 +1017,11 @@ def _check_tw_etf(c, month: str):
     base = os.path.join(ROOT, "data", "tw-etf")
     errors = (_event_month_errors("tw-etf", "holdings", "report_date", "etf_symbol")
               + _event_month_errors("tw-etf", "corporate", "event_date"))
+    import data_rules
+    funds = (_load_json_file(os.path.join(ROOT, "data", "etf-holdings.json")) or {}).get("holdings") or {}
+    wrong = sorted(k for k, v in funds.items() if data_rules.clean_holding_items(v.get("items"), v.get("src")) != v.get("items"))
+    if wrong:
+        errors.append(f"etf-holdings.json 有期貨口數或重複期貨 {len(wrong)} 檔，例 {wrong[:5]}（重跑 sanitize_snapshot.py）")
     items = (_load_json_file(os.path.join(base, "tw-etf-info.json")) or {}).get("items") or []
     if not items or len({i.get("sym") for i in items}) != len(items):
         errors.append("tw-etf-info.json 沒有資料或有重複代號")

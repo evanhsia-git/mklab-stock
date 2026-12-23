@@ -25,6 +25,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import corporate_actions  # noqa: E402
+import data_rules  # noqa: E402
 import market_months  # noqa: E402
 import us_stock_filings  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
@@ -165,13 +166,9 @@ def write_market(now):
 
 # ===== 持股 =====
 def holding_items(entry):
-    """[(代號, 名稱, 權重, 股數)]。國泰官方檔的期貨列沒有股數，權重欄放的是口數（例如 3471），不是百分比，因此留空。"""
-    out = []
-    for code, name, weight, *rest in entry.get("items") or []:
-        shares = rest[0] if rest else None
-        contracts = entry.get("src") == "CATHAY" and shares is None
-        out.append((str(code), str(name or code), None if contracts else weight, shares))
-    return out
+    """[(代號, 名稱, 權重, 股數)]，已排除已知錯誤的權重。"""
+    return [(str(code), str(name or code), weight, rest[0] if rest else None)
+            for code, name, weight, *rest in data_rules.clean_holding_items(entry.get("items"), entry.get("src"))]
 
 
 def holdings_problem(symbol, entry, today):
@@ -209,7 +206,7 @@ def holdings_groups(doc, today):
             continue
         rows = [{"etf_symbol": symbol, "report_date": day, "holding_symbol": code, "holding_name": name,
                  "weight_pct": weight, "shares": shares} for code, name, weight, shares in items]
-        months[day[:7]][(symbol, day)] = (rows, entry.get("src") or "未註明", entry.get("n") == len(items))
+        months[day[:7]][(symbol, day)] = (rows, entry.get("src") or "未註明", entry.get("n") == len(entry["items"]))
     return months, rejected
 
 
