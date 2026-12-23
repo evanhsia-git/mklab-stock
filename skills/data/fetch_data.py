@@ -1304,9 +1304,15 @@ def run_daily():
     # 因此把「官方基金清單（etf_ref，來自 t187ap47_L／ETF 篩選器）」一起納入，
     # ETF 在下市前都會留在清單裡，於是能被正常沿用。
     _listed = set(capital_stock_map.keys()) | set(etf_ref or ())
+    try:
+        with open(os.path.join(OUT, "reference", "delisted-securities.json"), encoding="utf-8") as _f:
+            _delisted = set(json.load(_f).get("securities") or {})
+    except (OSError, ValueError):
+        _delisted = set()
     _susp = []
     for _sym, _prev in existing.items():
-        if _sym in _fresh or _sym not in _listed:
+        if _sym in _fresh or (_sym not in _listed
+                              and not data_rules.keep_unverified_etf(_prev, trade_date, _delisted)):
             continue
         if classify_security(_sym, etf_ref) == "other":
             continue
