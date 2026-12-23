@@ -27,6 +27,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import data_rules  # noqa: E402
+import us_stock_filings  # noqa: E402
 OUT = os.path.join(ROOT, "data", "us", "us-edgar.json")
 US_STOCKS = os.path.join(ROOT, "data", "us", "us-stocks.json")
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
@@ -326,7 +327,7 @@ def main():
             old = {}
 
     tickers = get_tickers()
-    out_rows, fail = [], []
+    out_rows, fail, filings = [], [], []
     for sym in syms:
         cik = tickers.get(sym.upper())
         if not cik:
@@ -349,6 +350,7 @@ def main():
             z = scores.get("altman_z")
             print(f"  {sym} ✅ {len(years)} 個年度，Piotroski={p}（{scores.get('piotroski_covered')}）"
                   f"，Altman Z={z if z is not None else 'null'}，missing={len(missing)}")
+            us_stock_filings.collect(filings, sym, cf)
         except Exception as ex:
             fail.append(sym)
             print(f"  {sym} ⚠️ {type(ex).__name__}: {str(ex)[:60]}（保留 last-good）")
@@ -360,6 +362,7 @@ def main():
     if dry:
         print("[sec-edgar] --dry-run：未寫入")
         return 0
+    us_stock_filings.write_financials(filings)  # P4 財務月份檔（us-stock-financial-YYYY-MM.json）
     if not out_rows:
         print("[sec-edgar] 全部失敗——不覆寫既有檔案")
         return 0

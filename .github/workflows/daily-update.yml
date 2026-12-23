@@ -697,6 +697,11 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-stock-daily')
         run: python skills/data/fetch_us_stock_market.py
 
+      # 股利與分割一次批次下載；失敗不擋行情，下次執行會自動補上缺少的月份
+      - name: P4 US Stock 公司事件月份檔（股利、分割）
+        if: contains(env.RAN_TASKS, 'us-stock-daily')
+        run: python skills/data/fetch_us_stock_corporate.py || echo "::warning::美股公司事件更新失敗（不阻擋主流程）"
+
       # ── 美股一年 K 緿（Phase 8B P2）：651 檔增量更新（as_of 達最近美東完成交易日即跳過），
       #    Adj Close 分離第 7 欄；失敗不擋主流程（K 緿為歷史擴充，非當日發布必需）。
       - name: 美股一年 K 緿（增量）

@@ -139,7 +139,8 @@ def build_domain_status(data_dir: Path) -> list[dict]:
                 entry["path"] = f"data/{domain}/{found[-1].name}"
                 try:
                     doc = json.loads(found[-1].read_text(encoding="utf-8"))
-                    rows = max((len(v) for k, v in doc.items() if k != "meta" and isinstance(v, (list, dict))),
+                    rows = max((len(v) for k, v in doc.items()
+                                if k not in ("meta", "columns", "symbols") and isinstance(v, (list, dict))),
                                default=0)
                     entry.update(state="ready" if rows else "empty", records=rows,
                                  as_of=str((doc.get("meta") or {}).get("as_of") or "")[:10] or None)
