@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-23T12:16:24+08:00",
+ "generated_at": "2026-12-23T12:35:27+08:00",
  "audit_cutoff": "2026-12-22",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
@@ -3725,6 +3725,13 @@
    "market": "TW",
    "symbol": "00734B",
    "missing_date": [
+    "2025-12-17",
+    "2026-03-09",
+    "2026-03-12",
+    "2026-03-30",
+    "2026-04-07",
+    "2026-06-09",
+    "2026-06-10",
     "2026-07-16",
     "2026-07-17",
     "2026-07-23",
@@ -3768,6 +3775,13 @@
      "2026-12-15"
     ],
     "snapshot_absent": [
+     "2025-12-17",
+     "2026-03-09",
+     "2026-03-12",
+     "2026-03-30",
+     "2026-04-07",
+     "2026-06-09",
+     "2026-06-10",
      "2026-07-23"
     ]
    },
@@ -3776,6 +3790,13 @@
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2025-12-17",
+     "2026-03-09",
+     "2026-03-12",
+     "2026-03-30",
+     "2026-04-07",
+     "2026-06-09",
+     "2026-06-10",
      "2026-07-16",
      "2026-07-17",
      "2026-07-23",
@@ -3791,6 +3812,38 @@
      "2026-12-07",
      "2026-12-09",
      "2026-12-15"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
+   "symbol": "00750B",
+   "missing_date": [
+    "2026-01-02"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-23",
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-01-02"
+    ]
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
+    "verified_at": "2026-12-23",
+    "no_close_dates": [
+     "2026-01-02"
     ],
     "no_row_dates": []
    }
@@ -3990,8 +4043,73 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
+   "symbol": "00778B",
+   "missing_date": [
+    "2026-01-02"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-23",
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-01-02"
+    ]
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
+    "verified_at": "2026-12-23",
+    "no_close_dates": [
+     "2026-01-02"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
+   "symbol": "00780B",
+   "missing_date": [
+    "2026-01-02"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-23",
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-01-02"
+    ]
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
+    "verified_at": "2026-12-23",
+    "no_close_dates": [
+     "2026-01-02"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
    "symbol": "00786B",
    "missing_date": [
+    "2026-06-04",
     "2026-12-18"
    ],
    "field": "kline",
@@ -4007,13 +4125,16 @@
     "close_null": [
      "2026-12-18"
     ],
-    "snapshot_absent": []
+    "snapshot_absent": [
+     "2026-06-04"
+    ]
    },
    "suspended": false,
    "official_verification": {
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2026-06-04",
      "2026-12-18"
     ],
     "no_row_dates": []
@@ -4024,6 +4145,10 @@
    "market": "TW",
    "symbol": "00787B",
    "missing_date": [
+    "2025-10-31",
+    "2026-04-01",
+    "2026-04-09",
+    "2026-06-11",
     "2026-09-10",
     "2026-11-20",
     "2026-12-09"
@@ -4043,13 +4168,22 @@
      "2026-11-20",
      "2026-12-09"
     ],
-    "snapshot_absent": []
+    "snapshot_absent": [
+     "2025-10-31",
+     "2026-04-01",
+     "2026-04-09",
+     "2026-06-11"
+    ]
    },
    "suspended": false,
    "official_verification": {
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2025-10-31",
+     "2026-04-01",
+     "2026-04-09",
+     "2026-06-11",
      "2026-09-10",
      "2026-11-20",
      "2026-12-09"
@@ -4092,8 +4226,112 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
+   "symbol": "00789B",
+   "missing_date": [
+    "2026-01-02"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-23",
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-01-02"
+    ]
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
+    "verified_at": "2026-12-23",
+    "no_close_dates": [
+     "2026-01-02"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
+   "symbol": "00791B",
+   "missing_date": [
+    "2026-01-02",
+    "2026-05-22"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-23",
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-01-02",
+     "2026-05-22"
+    ]
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
+    "verified_at": "2026-12-23",
+    "no_close_dates": [
+     "2026-01-02",
+     "2026-05-22"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
+   "symbol": "00834B",
+   "missing_date": [
+    "2025-09-11",
+    "2026-05-22"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-23",
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2025-09-11",
+     "2026-05-22"
+    ]
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
+    "verified_at": "2026-12-23",
+    "no_close_dates": [
+     "2025-09-11",
+     "2026-05-22"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
    "symbol": "00836B",
    "missing_date": [
+    "2026-06-11",
+    "2026-07-03",
     "2026-07-14",
     "2026-08-21"
    ],
@@ -4111,13 +4349,18 @@
      "2026-07-14",
      "2026-08-21"
     ],
-    "snapshot_absent": []
+    "snapshot_absent": [
+     "2026-06-11",
+     "2026-07-03"
+    ]
    },
    "suspended": false,
    "official_verification": {
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2026-06-11",
+     "2026-07-03",
      "2026-07-14",
      "2026-08-21"
     ],
@@ -4127,8 +4370,103 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
+   "symbol": "00840B",
+   "missing_date": [
+    "2026-01-02",
+    "2026-05-22"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-23",
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-01-02",
+     "2026-05-22"
+    ]
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
+    "verified_at": "2026-12-23",
+    "no_close_dates": [
+     "2026-01-02",
+     "2026-05-22"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
+   "symbol": "00841B",
+   "missing_date": [
+    "2026-01-02",
+    "2026-05-22"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-23",
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-01-02",
+     "2026-05-22"
+    ]
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
+    "verified_at": "2026-12-23",
+    "no_close_dates": [
+     "2026-01-02",
+     "2026-05-22"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
    "symbol": "00844B",
    "missing_date": [
+    "2025-09-08",
+    "2025-09-15",
+    "2025-09-22",
+    "2025-09-23",
+    "2025-09-25",
+    "2025-09-26",
+    "2025-10-07",
+    "2025-10-29",
+    "2025-11-03",
+    "2025-11-10",
+    "2025-11-11",
+    "2025-12-02",
+    "2025-12-03",
+    "2025-12-04",
+    "2025-12-05",
+    "2025-12-10",
+    "2025-12-12",
+    "2025-12-15",
+    "2025-12-19",
+    "2025-12-22",
+    "2025-12-23",
+    "2025-12-24",
+    "2025-12-26",
+    "2025-12-29",
+    "2026-07-07",
     "2026-07-24",
     "2026-08-04",
     "2026-11-16"
@@ -4148,13 +4486,64 @@
      "2026-08-04",
      "2026-11-16"
     ],
-    "snapshot_absent": []
+    "snapshot_absent": [
+     "2025-09-08",
+     "2025-09-15",
+     "2025-09-22",
+     "2025-09-23",
+     "2025-09-25",
+     "2025-09-26",
+     "2025-10-07",
+     "2025-10-29",
+     "2025-11-03",
+     "2025-11-10",
+     "2025-11-11",
+     "2025-12-02",
+     "2025-12-03",
+     "2025-12-04",
+     "2025-12-05",
+     "2025-12-10",
+     "2025-12-12",
+     "2025-12-15",
+     "2025-12-19",
+     "2025-12-22",
+     "2025-12-23",
+     "2025-12-24",
+     "2025-12-26",
+     "2025-12-29",
+     "2026-07-07"
+    ]
    },
    "suspended": false,
    "official_verification": {
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2025-09-08",
+     "2025-09-15",
+     "2025-09-22",
+     "2025-09-23",
+     "2025-09-25",
+     "2025-09-26",
+     "2025-10-07",
+     "2025-10-29",
+     "2025-11-03",
+     "2025-11-10",
+     "2025-11-11",
+     "2025-12-02",
+     "2025-12-03",
+     "2025-12-04",
+     "2025-12-05",
+     "2025-12-10",
+     "2025-12-12",
+     "2025-12-15",
+     "2025-12-19",
+     "2025-12-22",
+     "2025-12-23",
+     "2025-12-24",
+     "2025-12-26",
+     "2025-12-29",
+     "2026-07-07",
      "2026-07-24",
      "2026-08-04",
      "2026-11-16"
@@ -4231,6 +4620,9 @@
    "market": "TW",
    "symbol": "00856B",
    "missing_date": [
+    "2026-06-11",
+    "2026-06-24",
+    "2026-06-25",
     "2026-08-21",
     "2026-08-25",
     "2026-09-11",
@@ -4252,13 +4644,20 @@
      "2026-09-11",
      "2026-10-07"
     ],
-    "snapshot_absent": []
+    "snapshot_absent": [
+     "2026-06-11",
+     "2026-06-24",
+     "2026-06-25"
+    ]
    },
    "suspended": false,
    "official_verification": {
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2026-06-11",
+     "2026-06-24",
+     "2026-06-25",
      "2026-08-21",
      "2026-08-25",
      "2026-09-11",
@@ -4272,6 +4671,35 @@
    "market": "TW",
    "symbol": "00867B",
    "missing_date": [
+    "2025-11-27",
+    "2025-11-28",
+    "2025-12-02",
+    "2025-12-03",
+    "2025-12-04",
+    "2025-12-09",
+    "2025-12-10",
+    "2025-12-12",
+    "2025-12-16",
+    "2025-12-17",
+    "2025-12-19",
+    "2025-12-22",
+    "2025-12-23",
+    "2025-12-26",
+    "2025-12-31",
+    "2026-01-02",
+    "2026-01-19",
+    "2026-01-21",
+    "2026-02-02",
+    "2026-03-03",
+    "2026-03-04",
+    "2026-03-05",
+    "2026-03-17",
+    "2026-05-07",
+    "2026-05-19",
+    "2026-05-26",
+    "2026-06-15",
+    "2026-06-17",
+    "2026-07-07",
     "2026-07-17",
     "2026-07-20",
     "2026-07-31",
@@ -4304,6 +4732,35 @@
      "2026-11-06"
     ],
     "snapshot_absent": [
+     "2025-11-27",
+     "2025-11-28",
+     "2025-12-02",
+     "2025-12-03",
+     "2025-12-04",
+     "2025-12-09",
+     "2025-12-10",
+     "2025-12-12",
+     "2025-12-16",
+     "2025-12-17",
+     "2025-12-19",
+     "2025-12-22",
+     "2025-12-23",
+     "2025-12-26",
+     "2025-12-31",
+     "2026-01-02",
+     "2026-01-19",
+     "2026-01-21",
+     "2026-02-02",
+     "2026-03-03",
+     "2026-03-04",
+     "2026-03-05",
+     "2026-03-17",
+     "2026-05-07",
+     "2026-05-19",
+     "2026-05-26",
+     "2026-06-15",
+     "2026-06-17",
+     "2026-07-07",
      "2026-07-20",
      "2026-09-03"
     ]
@@ -4313,6 +4770,35 @@
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2025-11-27",
+     "2025-11-28",
+     "2025-12-02",
+     "2025-12-03",
+     "2025-12-04",
+     "2025-12-09",
+     "2025-12-10",
+     "2025-12-12",
+     "2025-12-16",
+     "2025-12-17",
+     "2025-12-19",
+     "2025-12-22",
+     "2025-12-23",
+     "2025-12-26",
+     "2025-12-31",
+     "2026-01-02",
+     "2026-01-19",
+     "2026-01-21",
+     "2026-02-02",
+     "2026-03-03",
+     "2026-03-04",
+     "2026-03-05",
+     "2026-03-17",
+     "2026-05-07",
+     "2026-05-19",
+     "2026-05-26",
+     "2026-06-15",
+     "2026-06-17",
+     "2026-07-07",
      "2026-07-17",
      "2026-07-20",
      "2026-07-31",
@@ -4332,6 +4818,27 @@
    "market": "TW",
    "symbol": "00870B",
    "missing_date": [
+    "2025-08-05",
+    "2025-08-18",
+    "2025-08-19",
+    "2025-08-20",
+    "2025-08-21",
+    "2025-09-19",
+    "2025-10-08",
+    "2025-11-03",
+    "2025-11-05",
+    "2025-11-07",
+    "2025-11-11",
+    "2025-11-13",
+    "2025-11-21",
+    "2025-11-24",
+    "2025-11-28",
+    "2025-12-05",
+    "2025-12-15",
+    "2025-12-22",
+    "2026-01-07",
+    "2026-04-23",
+    "2026-04-24",
     "2026-07-14",
     "2026-07-17",
     "2026-07-21",
@@ -4393,6 +4900,27 @@
      "2026-12-22"
     ],
     "snapshot_absent": [
+     "2025-08-05",
+     "2025-08-18",
+     "2025-08-19",
+     "2025-08-20",
+     "2025-08-21",
+     "2025-09-19",
+     "2025-10-08",
+     "2025-11-03",
+     "2025-11-05",
+     "2025-11-07",
+     "2025-11-11",
+     "2025-11-13",
+     "2025-11-21",
+     "2025-11-24",
+     "2025-11-28",
+     "2025-12-05",
+     "2025-12-15",
+     "2025-12-22",
+     "2026-01-07",
+     "2026-04-23",
+     "2026-04-24",
      "2026-12-04"
     ]
    },
@@ -4401,6 +4929,27 @@
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2025-08-05",
+     "2025-08-18",
+     "2025-08-19",
+     "2025-08-20",
+     "2025-08-21",
+     "2025-09-19",
+     "2025-10-08",
+     "2025-11-03",
+     "2025-11-05",
+     "2025-11-07",
+     "2025-11-11",
+     "2025-11-13",
+     "2025-11-21",
+     "2025-11-24",
+     "2025-11-28",
+     "2025-12-05",
+     "2025-12-15",
+     "2025-12-22",
+     "2026-01-07",
+     "2026-04-23",
+     "2026-04-24",
      "2026-07-14",
      "2026-07-17",
      "2026-07-21",
@@ -4646,7 +5195,7 @@
    "market": "TW",
    "symbol": "00986B",
    "missing_date": [
-    "2025-11-11",
+    "2026-07-02",
     "2026-07-09",
     "2026-07-21",
     "2026-07-24",
@@ -4720,7 +5269,7 @@
      "2026-12-17"
     ],
     "snapshot_absent": [
-     "2025-11-11",
+     "2026-07-02",
      "2026-12-18",
      "2026-12-21",
      "2026-12-22"
@@ -4731,6 +5280,7 @@
     "source": "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={date}&type=EW&response=json",
     "verified_at": "2026-12-23",
     "no_close_dates": [
+     "2026-07-02",
      "2026-07-09",
      "2026-07-21",
      "2026-07-24",
@@ -4761,7 +5311,6 @@
      "2026-12-17"
     ],
     "no_row_dates": [
-     "2025-11-11",
      "2026-12-18",
      "2026-12-21",
      "2026-12-22"
