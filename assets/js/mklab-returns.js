@@ -1,6 +1,6 @@
 /*
  * mklab-returns.js — 多股區間報酬率比較（共用：compare / research 兩頁）
- * 資料來源：data/kline/{代號}.json（逐日收盤，rows = [日期, 開, 高, 低, 收]）
+ * 資料來源：data/kline/{代號}.json（逐日收盤，rows = [日期, 開, 高, 低, 收, 成交量]；成交量由建置時加入，可能為 null）
  *   美股（英文字母開頭）讀 data/us/ohlc/{代號}.json（rows 格式相同），由 scripts/build_pages.py 建置網站時產生
  * 計算方式：基準 = 區間起算日「前一個」交易日收盤（基準 = 0%），之後每日顯示相對基準的累積漲跌%。
  *   5日   ：以最近 5 個交易日為區間（基準為第 6 日前的收盤）
@@ -63,7 +63,7 @@
   }
 
   /**
-   * 把事件日之前的價格還原到事件後的基準。rows = [{d, c, o?, h?, l?}]（由舊到新）。
+   * 把事件日之前的價格還原到事件後的基準。rows = [{d, c, o?, h?, l?, v?}]（由舊到新）。
    * 回傳 { rows: [{d, c／o／h／l: 還原價, raw: 原始收盤}], applied: [實際套用的事件] }，不改動輸入。
    */
   function adjustRows(rows, actions) {
@@ -75,6 +75,8 @@
       const refund = Number(a.cash_refund) || 0;
       const first = out.findIndex(function (r) { return r.d >= cut; });
       if (first <= 0) return;  // 事件前或事件後沒有資料（例如尚未復牌）→ 沒有兩段要接
+      // 成交量一律為官方當時的股數，換算成事件後的股數才能前後比較
+      for (let i = 0; i < first; i++) if (out[i].v) out[i].v *= ratio;
       if (alreadyAdjusted(out[first - 1].c, out[first].c, a, ratio, refund)) return;
       for (let i = 0; i < first; i++) {
         ['o', 'h', 'l', 'c'].forEach(function (f) { if (f in out[i]) out[i][f] = (out[i][f] - refund) / ratio; });
@@ -104,7 +106,7 @@
           .filter(function (x) { return x && x[0] && x[4] != null && isFinite(Number(x[4])); })
           .map(function (x) { 
             const c = Number(x[4]), or = function (v) { return Number(v) > 0 ? Number(v) : c; };  // 開高低缺值時以收盤代替
-            return { d: String(x[0]), o: or(x[1]), h: or(x[2]), l: or(x[3]), c: c };
+            return { d: String(x[0]), o: or(x[1]), h: or(x[2]), l: or(x[3]), c: c, v: x[5] == null ? null : Number(x[5]) };
           });
         const actions = actionsFor(res[1], sym);
         const adj = adjustRows(rows, actions);

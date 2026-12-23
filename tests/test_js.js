@@ -1395,14 +1395,15 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
   await t('loadKline：美股讀建置時產生的日線，台股讀 K 線；開高低一併還原，缺值以收盤代替', async () => {
     const urls = [];
     const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
-      fetch: async u => { urls.push(u); return { ok: true, json: async () => ({ asof: 'x', rows: [['2026-12-21', null, 102, 98, 100], ['2026-12-22', 108, 112, 106, 110]] }) }; },
+      fetch: async u => { urls.push(u); return { ok: true, json: async () => ({ asof: 'x', rows: [['2026-12-21', null, 102, 98, 100, 500], ['2026-12-22', 108, 112, 106, 110]] }) }; },
       window: { MKLAB: { data: { json: async () => ({ actions: [] }) } } },
     });
     const k = await RR.loadKline('BRK-B');
     near(B.lump(k, '2026-12-21', 1000).pnl, 100);
-    assert.deepStrictEqual(list(k.rows[0]), { d: '2026-12-21', o: 100, h: 102, l: 98, c: 100, raw: 100 });
-    const adj = R.adjustRows([{ d: '2026-03-24', o: 220, h: 440, l: 110, c: 440 }, { d: '2026-03-31', o: 20, h: 20, l: 20, c: 20 }], [SPLIT]).rows[0];
-    assert.deepStrictEqual(list(adj), { d: '2026-03-24', o: 10, h: 20, l: 5, c: 20, raw: 440 });
+    assert.deepStrictEqual(list(k.rows[0]), { d: '2026-12-21', o: 100, h: 102, l: 98, c: 100, v: 500, raw: 100 });
+    assert.strictEqual(k.rows[1].v, null);
+    const adj = R.adjustRows([{ d: '2026-03-24', o: 220, h: 440, l: 110, c: 440, v: 10 }, { d: '2026-03-31', o: 20, h: 20, l: 20, c: 20 }], [SPLIT]).rows[0];
+    assert.deepStrictEqual(list(adj), { d: '2026-03-24', o: 10, h: 20, l: 5, c: 20, v: 220, raw: 440 });
     await RR.loadKline('00878');
     assert.deepStrictEqual(urls, ['data/us/ohlc/BRK-B.json', 'data/kline/00878.json']);
   });
@@ -1427,6 +1428,7 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
   });
   // 策略回測：開盤價刻意與收盤價不同，才驗得出成交在隔日開盤
   const bars = closes => ({ actions: [], applied: [], rows: closes.map((c, i) => ({ d: B.addDays('2026-01-01', i), o: c + 1, h: c + 2, l: c - 2, c, raw: c })) });
+  const vols = v => { const k = bars([10, 10, 10, 10, 13, 13, 14, 15, 15]); k.rows.forEach((r, i) => { r.v = v[i]; }); return B.runStrategy(k, 'volume', { n: 3, mult: 2, stop: 10, take: 50 }, { start: '2026-01-01', end: '2026-12-31', amount: 1000, fee: 0, tax: 0 }); };
   const run = (key, closes, p, o) => B.runStrategy(bars(closes), key, p, Object.assign({ start: '2026-01-01', end: '2026-12-31', amount: 1000, fee: 0, tax: 0 }, o));
   await t('策略：均線交叉以收盤判斷、隔日開盤成交，並計入手續費與交易稅', () => {
     const closes = [10, 10, 10, 9, 12, 14, 15, 9, 8, 8];
@@ -1450,9 +1452,16 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     assert.strictEqual(open.trades.length, 0); assert.strictEqual(open.winRate, null);
     near(open.open.pnlPct, (15 / 14 - 1) * 100); near(open.strategy.value, 1000 / 14 * 15);
   });
+  await t('策略：成交量突破需價量同時成立；缺成交量時不買進也不估算', () => {
+    assert.strictEqual(vols([5, 5, 5, 5, 10, 5, 5, 5, 5]).open.buyDate, '2026-01-06');
+    assert.strictEqual(vols([5, 5, 5, 5, 9, 5, 5, 5, 5]).open, null);
+    const gap = vols([5, 5, null, 5, 10, 5, 5, 5, 5]);
+    assert.strictEqual(gap.open, null);
+    assert.strictEqual(vols([5, 5, 5, 5, null, 5, 5, 5, 5]).noVolume, 1);
+  });
   await t('策略：未來的價格不影響過去的交易；最大回撤與買進後持有', () => {
     const base = Array.from({ length: 120 }, (_, i) => 100 + 20 * Math.sin(i / 7) + (i % 5));
-    for (const key of Object.keys(B.STRATEGIES).filter(x => x !== 'dip')) {
+    for (const key of Object.keys(B.STRATEGIES).filter(x => x !== 'dip' && x !== 'volume')) {
       const p = Object.fromEntries(B.STRATEGIES[key].params.map(x => [x.key, x.value]));
       const cut = run(key, base.slice(0, 90), p), full = run(key, base, p);
       assert.ok(full.trades.length > 0, key + ' 應有交易');

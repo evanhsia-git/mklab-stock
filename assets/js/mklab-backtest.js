@@ -1,7 +1,7 @@
 /*
  * mklab-backtest.js — 回測試算的純計算（無 DOM、無網路；mklab-stock-backtest.html 使用）
  * 輸入的 k 為 MKLAB.returns.loadKline() 的結果：
- *   k.rows    = [{ d: 'YYYY-MM-DD', c: 還原價, o, h, l: 還原開高低, raw: 原始收盤 }, ...]（由舊到新）
+ *   k.rows    = [{ d: 'YYYY-MM-DD', c: 還原價, o, h, l: 還原開高低, v: 成交股數或 null, raw: 原始收盤 }, ...]（由舊到新）
  *   k.actions = 該檔已登記的分割／反分割／減資事件（供判斷停牌期間）
  * 策略回測的指標公式與 K 線圖共用（mklab-chart.js 的 sma／kd／macd）。
  * 日期一律以 'YYYY-MM-DD' 字串 + UTC 運算，結果與瀏覽器時區無關。
@@ -102,6 +102,22 @@
 
   function param(key, label, value, min, max) { return { key: key, label: label, value: value, min: min, max: max }; }
 
+  /** 突破前 n 日最高價（並通過 confirm）買進，達停損或停利賣出 */
+  function breakoutSignals(rows, p, confirm) {
+    return {
+      ready: p.n,
+      at: function (i, entry) {
+        if (entry !== null) {
+          const chg = (rows[i].c / entry - 1) * 100;
+          return chg <= -p.stop + EPS || chg >= p.take - EPS ? 'sell' : null;
+        }
+        let high = 0;
+        for (let j = i - p.n; j < i; j++) high = Math.max(high, rows[j].h);
+        return rows[i].c > high && confirm(i) ? 'buy' : null;
+      },
+    };
+  }
+
   const STRATEGIES = {
     ma: {
       label: '均線交叉', rule: '短期均線由下往上穿越長期均線時買進，由上往下跌破時賣出。',
@@ -149,19 +165,18 @@
       label: '突破與停損停利', rule: '收盤價高於前幾日的最高價時買進；收盤價相對買進價達到停損或停利幅度時賣出。',
       params: [param('n', '突破天數', 20, 2, 240), param('stop', '停損（%）', 8, 0.1, 99), param('take', '停利（%）', 20, 0.1, 1000)],
       check: function () { return ''; },
+      signals: function (rows, p) { return breakoutSignals(rows, p, function () { return true; }); },
+    },
+    volume: {
+      label: '成交量突破', rule: '收盤價高於前幾日的最高價，且當日成交量達到前幾日平均的設定倍數時買進；收盤價相對買進價達到停損或停利幅度時賣出。',
+      params: [param('n', '突破與均量天數', 20, 2, 240), param('mult', '成交量倍數', 1.5, 0.1, 50), param('stop', '停損（%）', 8, 0.1, 99), param('take', '停利（%）', 20, 0.1, 1000)],
+      check: function () { return ''; }, needsVolume: true,
       signals: function (rows, p) {
-        return {
-          ready: p.n,
-          at: function (i, entry) {
-            if (entry !== null) {
-              const chg = (rows[i].c / entry - 1) * 100;
-              return chg <= -p.stop + EPS || chg >= p.take - EPS ? 'sell' : null;
-            }
-            let high = 0;
-            for (let j = i - p.n; j < i; j++) high = Math.max(high, rows[j].h);
-            return rows[i].c > high ? 'buy' : null;
-          },
-        };
+        return breakoutSignals(rows, p, function (i) {
+          let sum = 0;
+          for (let j = i - p.n; j < i; j++) { if (rows[j].v == null) return false; sum += rows[j].v; }  // 缺成交量就不判斷，不估算
+          return rows[i].v > 0 && rows[i].v >= sum / p.n * p.mult * (1 - EPS);
+        });
       },
     },
     dip: {
@@ -186,7 +201,7 @@
   /**
    * 策略回測：每次以全部資金進出，允許零股與小數股。
    * o = { start, end, amount, fee: 單邊手續費 %, tax: 賣出交易稅 % }
-   * 逢跌加碼（dip）改回傳 buys、invested、avgCost，沒有 trades 與勝率。
+   * 逢跌加碼（dip）改回傳 buys、invested、avgCost，沒有 trades 與勝率。需要成交量的策略另回傳 noVolume：缺成交量的天數。
    * 回傳 { error } 或 { from, to, delayed: 是否因指標天數不足而晚於起始日, trades, open, wins, winRate, costs, strategy, hold }；strategy／hold = { value, pnlPct, drawdown }。
    * 期末仍持有時以收盤價計市值，未扣賣出費用；買進後持有的比較口徑相同。
    */
@@ -206,6 +221,7 @@
     if (first < 0 || from >= last) return { error: '此區間的交易日不足以計算這個策略，請拉長區間或縮短天數' };
 
     const base = { from: rows[from].d, delayed: from > first, to: rows[last].d };
+    if (def.needsVolume) base.noVolume = rows.slice(from - 1, last).filter(function (r) { return r.v == null; }).length;
     if (def.run) return Object.assign(base, def.run(rows, p, o, from, last));
     const buyRate = 1 + o.fee / 100, sellRate = 1 - (o.fee + o.tax) / 100;
     let cash = o.amount, shares = 0, trade = null, costs = 0;

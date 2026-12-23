@@ -169,16 +169,45 @@ def ignore_unpublished(directory: str, names: list[str]) -> set[str]:
                       {ROOT / rel for rel in UNPUBLISHED_DATA}}
 
 
+def add_tw_volume(output_dir: Path) -> int:
+    """在網站輸出的 data/kline/*.json 每列末端加上成交量（股），供回測頁的成交量策略使用。
+
+    儲存庫的 K 線檔不變。來源為 data/history 每日快照，快照沒有收錄的日期取官方補充檔；都沒有時為 null。
+    """
+    volume: dict[str, dict[str, int]] = {}
+    extra = ROOT / "data" / "reference" / "official-volume-supplement.json"
+    if extra.is_file():
+        doc = json.loads(extra.read_text(encoding="utf-8"))
+        for sym, values in doc["stocks"].items():
+            volume[sym] = {day: v for day, v in zip(doc["dates"], values) if v is not None}
+    for path in (ROOT / "data" / "history").glob("2*.json"):
+        day = f"{path.stem[:4]}-{path.stem[4:6]}-{path.stem[6:8]}"
+        for row in json.loads(path.read_text(encoding="utf-8")).get("stocks", []):
+            if row.get("volume") is not None:
+                volume.setdefault(row["stock_id"], {})[day] = int(row["volume"])
+    count = 0
+    for path in (output_dir / "data" / "kline").glob("*.json"):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if not doc.get("rows"):
+            continue
+        days = volume.get(path.stem, {})
+        doc["fields"] = ["date", "open", "high", "low", "close", "volume"]
+        doc["rows"] = [[*row[:5], days.get(row[0])] for row in doc["rows"]]
+        path.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        count += 1
+    return count
+
+
 def write_us_ohlc(output_dir: Path) -> int:
     """由年度股價檔產生美股逐檔日線 data/us/ohlc/{代號}.json，供回測頁使用。
 
-    rows 與 data/kline/ 同格式：[日期, 開, 高, 低, 收]。
+    rows 與 data/kline/ 網站輸出同格式：[日期, 開, 高, 低, 收, 成交量]。
     只寫入網站輸出，不存進儲存庫。價格已含來源的分割還原，不含股息。
     """
     series: dict[str, dict[str, list]] = {}
     for path in sorted((ROOT / "data" / "prices" / "us").glob("*.json")):
         for sym, rows in json.loads(path.read_text(encoding="utf-8"))["stocks"].items():
-            series.setdefault(sym, {}).update({r[0]: r[1:5] for r in rows if r[4]})
+            series.setdefault(sym, {}).update({r[0]: r[1:6] for r in rows if r[4]})
     target = output_dir / "data" / "us" / "ohlc"
     target.mkdir(parents=True, exist_ok=True)
     for sym, bars in series.items():
@@ -251,6 +280,7 @@ def main() -> None:
     if leaked:
         raise SystemExit("Non-website repository content found in Pages output: " + ", ".join(leaked))
 
+    print(f"TW daily volume added: {add_tw_volume(OUTPUT)} symbols.")
     print(f"US OHLC series: {write_us_ohlc(OUTPUT)} symbols.")
     audit_status = write_audit_status(OUTPUT)
     print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")
