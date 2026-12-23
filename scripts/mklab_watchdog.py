@@ -49,6 +49,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
                                 "skills", "data"))
 from data_rules import (NEW_LISTED_GRACE_DAYS, NEW_LISTED_WINDOW_DAYS,
                           classify_new_listing_market_data)  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from watchdog_telegram import check_report  # noqa: E402
 
 # ── 常數（兩套門檻並存＋環境）──
 REPO = "/root/mklab-stock"
@@ -1044,6 +1046,7 @@ def apply_job_recovery(expected, runs):
     - 失敗的每個工作，在其後任一 daily-update（排程或手動／watchdog 補跑）都已成功 → RECOVERED。
     - 失敗的只有不更新行情的輔助工作 → AUX_JOB_FAILED（不算資料異常）。
     - 沒有工作明細時維持 RUN_FAILED。
+    open_jobs 記錄該班次失敗後仍未成功的工作，供通知指出哪類資料還沒更新。
     """
     by_id = {str(x.get("run_id")): x for x in runs}
 
@@ -1057,13 +1060,14 @@ def apply_job_recovery(expected, runs):
         failed = {j["name"] for j in run.get("jobs") or [] if j["conclusion"] not in ("success", "skipped", "neutral")}
         if not failed:
             continue
+        later_ok = {j["name"] for x in runs if created(x) > created(run)
+                    for j in x.get("jobs") or [] if j["conclusion"] == "success"}
+        slot["open_jobs"] = sorted(failed - later_ok)
         data_failed = failed - AUX_JOBS
         if not data_failed:
             slot["classification"] = "AUX_JOB_FAILED"
             slot["note"] = f"只有輔助工作失敗（{'、'.join(sorted(failed))}），不影響行情資料"
             continue
-        later_ok = {j["name"] for x in runs if created(x) > created(run)
-                    for j in x.get("jobs") or [] if j["conclusion"] == "success"}
         if data_failed <= later_ok:
             slot["classification"] = "RECOVERED"
             slot["note"] = "Run 內有工作失敗，但相同工作其後已成功完成"
@@ -1852,8 +1856,7 @@ def main():
     if args.json:
         print(build_json(args.mode, exit_code, classes, payload))
     else:
-        for ln in payload["lines"]:
-            print(ln)
+        print("\n".join(check_report({**payload, "classification": classes})))
     # flock 由 lock_f 生命週期自動釋放
     return exit_code
 
