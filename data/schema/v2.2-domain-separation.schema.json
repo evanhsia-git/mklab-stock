@@ -479,22 +479,22 @@
         }
       }
     },
-    "tw-stock": {
+    "tw-stock-twse": {
       "phase": "P6",
-      "description": "台灣股票（最大且風險最高，最後處理）",
+      "description": "台灣上市股票。上櫃個股目前不收錄，日後另立 tw-stock-tpex",
       "files": {
-        "tw-stock-info.json": {
+        "tw-stock-twse-info.json": {
           "type": "info",
-          "description": "台灣股票基本資料（固定，不按月份拆分）",
-          "status": "pending",
+          "description": "台灣上市股票基本資料（固定，不按月份拆分）",
+          "status": "active",
           "data_type": "list",
           "data_key": "items",
-          "note": "不得影響既有每日更新功能。"
+          "note": "由 skills/data/tw_stock_months.py 從 stocks.json 整理：名稱、產業、上市日、股本、股數、交易狀態。"
         },
-        "tw-stock-market-YYYY-MM.json": {
+        "tw-stock-twse-market-YYYY-MM.json": {
           "type": "monthly",
-          "description": "台灣股票行情月份檔",
-          "status": "pending",
+          "description": "台灣上市股票行情月份檔",
+          "status": "active",
           "category": "market",
           "data_type": "list",
           "data_key": "market_data",
@@ -502,11 +502,20 @@
           "min_records": 1,
           "allow_empty": false,
           "row_format": "compact",
-          "extra_columns": {}
+          "extra_columns": {
+            "open": ["number", "null"],
+            "high": ["number", "null"],
+            "low": ["number", "null"],
+            "volume": ["number", "null"],
+            "pe": ["number", "null"],
+            "pb": ["number", "null"],
+            "yield_pct": ["number", "null"]
+          },
+          "note": "由 skills/data/tw_stock_months.py 寫入。價量為證交所每日收盤行情，volume 單位為股；沒有成交的日子不寫列。prev_close 是前一個有成交日的收盤價，遇分割或減資時換算；chg_pct 為價格漲跌，不含配息。pe、pb、yield_pct（%）是證交所公布的當日數值，虧損公司沒有 pe。"
         },
-        "tw-stock-financial-YYYY-MM.json": {
+        "tw-stock-twse-financial-YYYY-MM.json": {
           "type": "monthly",
-          "description": "台灣股票財務月份檔（月營收、季財報、EPS、ROE 等）",
+          "description": "台灣上市股票財務月份檔（月營收、季財報、EPS、ROE 等）",
           "status": "pending",
           "category": "financial",
           "data_type": "list",
@@ -515,9 +524,9 @@
           "min_records": 1,
           "allow_empty": false
         },
-        "tw-stock-corporate-YYYY-MM.json": {
+        "tw-stock-twse-corporate-YYYY-MM.json": {
           "type": "monthly",
-          "description": "台灣股票公司事件月份檔（股利、除權息、停復牌等）",
+          "description": "台灣上市股票公司事件月份檔（股利、除權息、停復牌等）",
           "status": "pending",
           "category": "corporate",
           "data_type": "list",

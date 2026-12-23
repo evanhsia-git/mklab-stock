@@ -349,6 +349,10 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: python skills/data/tw_etf_months.py market || true
 
+      - name: P6 台灣上市個股月份檔（v2.2 共用 Writer）
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: python skills/data/tw_stock_months.py info market || true
+
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |

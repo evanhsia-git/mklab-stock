@@ -78,7 +78,7 @@ mklab-stock/
 │   ├── us-etf/                     # P3 美國 ETF
 │   ├── us-stock/                   # P4 美國個股
 │   ├── tw-etf/                     # P5 台灣 ETF
-│   ├── tw-stock/                   # P6 台灣個股
+│   ├── tw-stock-twse/              # P6 台灣上市個股
 │   │
 │   │   # 現行資料，新架構完成並驗證前持續使用
 │   ├── stocks.json                 # 台股個股與 ETF 最新行情
@@ -149,11 +149,11 @@ data/
 │   ├── ✅ market/tw-etf-market-YYYY-MM.json                      # 行情、預估淨值、折溢價
 │   ├── ✅ holdings/tw-etf-holdings-YYYY-MM.json                  # 成分股與權重
 │   └── ✅ corporate/tw-etf-corporate-YYYY-MM.json                # 配息、分割
-└── tw-stock/
-    ├── 🟡 tw-stock-info.json                                     # 基本資料
-    ├── ⬜ market/tw-stock-market-YYYY-MM.json                    # 每日行情、本益比、股價淨值比、殖利率
-    ├── ⬜ financial/tw-stock-financial-YYYY-MM.json              # 月營收、財報、EPS、ROE
-    └── ⬜ corporate/tw-stock-corporate-YYYY-MM.json              # 股利、除權息、重大訊息
+└── tw-stock-twse/   # 上市個股；上櫃日後放 tw-stock-tpex
+    ├── ✅ tw-stock-twse-info.json                                # 基本資料
+    ├── ✅ market/tw-stock-twse-market-YYYY-MM.json               # 每日行情、本益比、股價淨值比、殖利率
+    ├── ⬜ financial/tw-stock-twse-financial-YYYY-MM.json         # 月營收、財報、EPS、ROE
+    └── ⬜ corporate/tw-stock-twse-corporate-YYYY-MM.json         # 股利、除權息、重大訊息
 ```
 
 ## 本機使用
