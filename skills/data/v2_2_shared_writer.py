@@ -80,11 +80,14 @@ def _load_registry(path=SCHEMA_PATH):
                    if k in rule},
             }
             if rule.get("row_format") == "compact":
-                types = {**base["columns"], **rule.get("extra_columns", {})}
+                own = rule.get("columns")  # 財務、公司事件不是每日行情，欄位由該檔自訂
+                types = own or {**base["columns"], **rule.get("extra_columns", {})}
+                required = rule["required_fields"] if own else base["required_fields"]
                 entry.update(
                     required=["meta", "columns", data_key], columns=list(types),
-                    required_fields=base["required_fields"],
-                    optional_fields=[c for c in types if c not in base["required_fields"]],
+                    base_columns=len(own or base["columns"]), date_field=rule.get("date_field", "date"),
+                    required_fields=required,
+                    optional_fields=[c for c in types if c not in required],
                     field_types={data_key: types})
                 if "symbol_fields" in rule:  # P1、P2：各標的的固定資料寫在頂層 symbols
                     entry["required"] += ["symbols", *rule.get("sibling_keys", {})]
@@ -418,7 +421,7 @@ def _validate_schema(domain, category, data):
     # 欄位只能往後附加，因此附加欄位之前寫入的月份檔（Schema 的前段）仍然有效。
     if schema.get("columns") and "columns" in data:
         found = data["columns"]
-        if (not isinstance(found, list) or len(found) < len(MARKET_COLUMNS)
+        if (not isinstance(found, list) or len(found) < schema["base_columns"]
                 or found != schema["columns"][:len(found)]):
             return False, f"columns 與 Schema 不符：{found}，預期 {schema['columns']}"
         data_key = schema["data_key"]
@@ -894,14 +897,14 @@ def write_month_file(
                     "error": f"{domain}/{category} 預期陣列類型，實際為 {type(records).__name__}",
                     "schema_valid": False,
                 }
-            if columns:  # 已定稿的收盤價不可被盤中價蓋回去
+            if columns and "finalized" in columns:  # 已定稿的收盤價不可被盤中價蓋回去
                 final = {tuple(r[k] for k in key_fields) for r in existing_records or [] if r["finalized"] is True}
                 records = [r for r in records
                            if r["finalized"] is not False or tuple(r[k] for k in key_fields) not in final]
             merged_data = (merge(existing_records, records) if merge
                            else _upsert_list_records(existing_records, records, key_fields))
             if columns:  # 補上的日期插回原位；同一天維持原本的順序
-                merged_data.sort(key=lambda r: r["date"])
+                merged_data.sort(key=lambda r: r[schema["date_field"]])
     except Exception as e:
         return {
             "status": "failed",
