@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "audited_at": "2026-12-23T17:05:36+08:00",
+ "audited_at": "2026-12-24T00:50:00+08:00",
  "audit_cutoff": "2026-12-22",
  "calendar_source": "reference/trade-calendar.json（PROXY_EXTENDED）",
  "coverage": [
@@ -9,107 +9,56 @@
    "market": "TW",
    "scope": "history 每日快照（建置範圍 2025-08-01 起）",
    "start_date": "2025-08-01",
-   "end_date": "2026-12-22",
+   "end_date": "2026-12-23",
    "expected_count": 339,
-   "actual_count": 339,
-   "valid_count": 339,
+   "actual_count": 340,
+   "valid_count": 340,
    "missing_count": 0,
    "invalid_count": 0,
    "duplicate_count": 0,
    "coverage_pct": 100.0,
    "denominator_source": "reference trade-calendar（PROXY_EXTENDED）",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "missing_dates": []
   },
   {
    "dataset": "tw-snapshot-symbol-coverage",
    "market": "TW",
-   "scope": "快照標的完整率（逐日當時母體，339 日平均）",
+   "scope": "快照標的完整率（逐日當時母體，340 日平均）",
    "start_date": "2025-08-01",
-   "end_date": "2026-12-22",
-   "expected_count": 339,
-   "actual_count": 339,
-   "valid_count": 339,
+   "end_date": "2026-12-23",
+   "expected_count": 340,
+   "actual_count": 340,
+   "valid_count": 340,
    "missing_count": 0,
    "invalid_count": 0,
    "duplicate_count": 0,
    "coverage_pct": 100.0,
    "denominator_source": "listing-dates（TWSE 官方）＋etf-meta（官方）＋UNKNOWN_MARKET 近似",
    "verification_status": "PARTIALLY_VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
-   "avg_symbol_coverage_pct": 94.84,
-   "min_days_below_99": 268,
-   "incomplete_days": [
-    {
-     "date": "2026-10-15",
-     "expected": 1442,
-     "actual": 1426,
-     "coverage_pct": 98.82,
-     "missing_stock": 3,
-     "missing_etf": 14,
-     "missing_unknown_market": 0,
-     "total_missing": 17
-    },
-    {
-     "date": "2026-10-20",
-     "expected": 1445,
-     "actual": 1430,
-     "coverage_pct": 98.89,
-     "missing_stock": 2,
-     "missing_etf": 14,
-     "missing_unknown_market": 0,
-     "total_missing": 16
-    },
-    {
-     "date": "2026-10-21",
-     "expected": 1445,
-     "actual": 1430,
-     "coverage_pct": 98.89,
-     "missing_stock": 2,
-     "missing_etf": 14,
-     "missing_unknown_market": 0,
-     "total_missing": 16
-    },
-    {
-     "date": "2026-10-22",
-     "expected": 1445,
-     "actual": 1430,
-     "coverage_pct": 98.89,
-     "missing_stock": 2,
-     "missing_etf": 14,
-     "missing_unknown_market": 0,
-     "total_missing": 16
-    },
-    {
-     "date": "2026-10-30",
-     "expected": 1449,
-     "actual": 1328,
-     "coverage_pct": 91.58,
-     "missing_stock": 0,
-     "missing_etf": 122,
-     "missing_unknown_market": 0,
-     "total_missing": 122
-    }
-   ],
-   "unknown_market_count": 10
+   "audited_at": "2026-12-24T00:50:00+08:00",
+   "avg_symbol_coverage_pct": 99.92,
+   "min_days_below_99": 0,
+   "incomplete_days": [],
+   "unknown_market_count": 11
   },
   {
    "dataset": "tw-snapshot-stock-coverage",
    "market": "TW",
    "scope": "快照個股完整率（TWSE 官方母體逐日）",
    "start_date": "2025-08-01",
-   "end_date": "2026-12-22",
-   "expected_count": 339,
-   "actual_count": 339,
-   "valid_count": 339,
+   "end_date": "2026-12-23",
+   "expected_count": 340,
+   "actual_count": 340,
+   "valid_count": 340,
    "missing_count": 0,
    "invalid_count": 0,
    "duplicate_count": 0,
    "coverage_pct": 100.0,
    "denominator_source": "listing-dates-twse（官方）",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "avg_stock_coverage_pct": 99.92
   },
   {
@@ -117,42 +66,42 @@
    "market": "TW",
    "scope": "快照 ETF 完整率（etf-meta 官方母體逐日）",
    "start_date": "2025-08-01",
-   "end_date": "2026-12-22",
-   "expected_count": 339,
-   "actual_count": 339,
-   "valid_count": 339,
+   "end_date": "2026-12-23",
+   "expected_count": 340,
+   "actual_count": 340,
+   "valid_count": 340,
    "missing_count": 0,
    "invalid_count": 0,
    "duplicate_count": 0,
    "coverage_pct": 100.0,
    "denominator_source": "etf-meta.json listing_date",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
-   "avg_etf_coverage_pct": 77.9
+   "audited_at": "2026-12-24T00:50:00+08:00",
+   "avg_etf_coverage_pct": 99.96
   },
   {
    "dataset": "tw-snapshot-field-coverage",
    "market": "TW",
    "scope": "最新快照欄位完整率（行情欄位）",
-   "start_date": "2026-12-22",
-   "end_date": "2026-12-22",
+   "start_date": "2026-12-23",
+   "end_date": "2026-12-23",
    "expected_count": 8802,
    "actual_count": 8802,
-   "valid_count": 7262,
-   "missing_count": 1540,
+   "valid_count": 7279,
+   "missing_count": 1523,
    "invalid_count": 0,
    "duplicate_count": 0,
-   "coverage_pct": 82.5,
+   "coverage_pct": 82.7,
    "denominator_source": "最新快照 rows",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "fields": {
     "price": 0,
-    "open": 1450,
-    "high": 1450,
-    "low": 1450,
-    "close": 1450,
-    "volume": 1462
+    "open": 1453,
+    "high": 1453,
+    "low": 1453,
+    "close": 1453,
+    "volume": 1467
    }
   },
   {
@@ -160,19 +109,19 @@
    "market": "TW",
    "scope": "完整快照天數比例（標的完整率 ≥99%）",
    "start_date": "2025-08-01",
-   "end_date": "2026-12-22",
-   "expected_count": 339,
-   "actual_count": 339,
-   "valid_count": 71,
-   "missing_count": 268,
+   "end_date": "2026-12-23",
+   "expected_count": 340,
+   "actual_count": 340,
+   "valid_count": 340,
+   "missing_count": 0,
    "invalid_count": 0,
    "duplicate_count": 0,
-   "coverage_pct": 20.94,
+   "coverage_pct": 100.0,
    "denominator_source": "同 tw-snapshot-symbol-coverage",
    "verification_status": "PARTIALLY_VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
-   "complete_days": 71,
-   "incomplete_days_total": 268,
+   "audited_at": "2026-12-24T00:50:00+08:00",
+   "complete_days": 340,
+   "incomplete_days_total": 0,
    "extra": {
     "latest_snapshot_gap_breakdown": {
      "stock_twse_listed": 0,
@@ -185,7 +134,7 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
-   "scope": "kline 1469 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
+   "scope": "kline 1470 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
    "start_date": "2025-08-01",
    "end_date": "2026-12-22",
    "expected_count": 474170,
@@ -197,7 +146,7 @@
    "coverage_pct": 99.52,
    "denominator_source": "listing-dates-twse（官方上市日）＋建置起點 2025-08-01",
    "verification_status": "VERIFIED_WITH_APPROX",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "gaps_by_category": {
     "HEAD": 0,
     "MIDDLE": 0,
@@ -205,11 +154,11 @@
     "FULL_MISSING": 0,
     "UNTRADED": 2296
    },
-   "unknown_listing_count": 6,
-   "data_latest": "2026-12-22",
+   "unknown_listing_count": 7,
+   "data_latest": "2026-12-23",
    "untraded_evidence": {
-    "close_null": 1702,
-    "snapshot_absent": 594
+    "close_null": 1957,
+    "snapshot_absent": 339
    },
    "reconciliation": "missing 2,296 ＝ HEAD 0 ＋ MIDDLE 0 ＋ TAIL 0 ＋ FULL_MISSING 0 ＋ UNTRADED 2,296"
   },
@@ -218,41 +167,41 @@
    "market": "TW",
    "scope": "欄位完整率（全檔口徑）",
    "start_date": null,
-   "end_date": "2026-12-22",
-   "expected_count": 1467,
-   "actual_count": 1467,
-   "valid_count": 1450,
-   "missing_count": 17,
+   "end_date": "2026-12-23",
+   "expected_count": 1468,
+   "actual_count": 1468,
+   "valid_count": 1453,
+   "missing_count": 15,
    "invalid_count": 0,
    "duplicate_count": 0,
-   "coverage_pct": 98.84,
+   "coverage_pct": 98.98,
    "denominator_source": "stocks.json 全檔",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00"
+   "audited_at": "2026-12-24T00:50:00+08:00"
   },
   {
    "dataset": "tw-stocks-field:market_cap",
    "market": "TW",
    "scope": "欄位完整率（全檔口徑）",
    "start_date": null,
-   "end_date": "2026-12-22",
-   "expected_count": 1467,
-   "actual_count": 1467,
-   "valid_count": 1349,
-   "missing_count": 118,
+   "end_date": "2026-12-23",
+   "expected_count": 1468,
+   "actual_count": 1468,
+   "valid_count": 1351,
+   "missing_count": 117,
    "invalid_count": 0,
    "duplicate_count": 0,
-   "coverage_pct": 91.96,
+   "coverage_pct": 92.03,
    "denominator_source": "stocks.json 全檔",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00"
+   "audited_at": "2026-12-24T00:50:00+08:00"
   },
   {
    "dataset": "tw-stocks-field:pe",
    "market": "TW",
    "scope": "欄位完整率（個股口徑）",
    "start_date": null,
-   "end_date": "2026-12-22",
+   "end_date": "2026-12-23",
    "expected_count": 1092,
    "actual_count": 1092,
    "valid_count": 875,
@@ -262,14 +211,14 @@
    "coverage_pct": 80.13,
    "denominator_source": "個股總數（ETF 無此數值不計入）",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00"
+   "audited_at": "2026-12-24T00:50:00+08:00"
   },
   {
    "dataset": "tw-stocks-field:pb",
    "market": "TW",
    "scope": "欄位完整率（個股口徑）",
    "start_date": null,
-   "end_date": "2026-12-22",
+   "end_date": "2026-12-23",
    "expected_count": 1092,
    "actual_count": 1092,
    "valid_count": 1092,
@@ -279,14 +228,14 @@
    "coverage_pct": 100.0,
    "denominator_source": "個股總數（ETF 無此數值不計入）",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00"
+   "audited_at": "2026-12-24T00:50:00+08:00"
   },
   {
    "dataset": "tw-stocks-field:roe",
    "market": "TW",
    "scope": "欄位完整率（個股口徑）",
    "start_date": null,
-   "end_date": "2026-12-22",
+   "end_date": "2026-12-23",
    "expected_count": 1092,
    "actual_count": 1092,
    "valid_count": 999,
@@ -296,14 +245,14 @@
    "coverage_pct": 91.48,
    "denominator_source": "個股總數（ETF 無此數值不計入）",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00"
+   "audited_at": "2026-12-24T00:50:00+08:00"
   },
   {
    "dataset": "tw-stocks-field:div",
    "market": "TW",
    "scope": "欄位完整率（個股口徑）",
    "start_date": null,
-   "end_date": "2026-12-22",
+   "end_date": "2026-12-23",
    "expected_count": 1092,
    "actual_count": 1092,
    "valid_count": 855,
@@ -313,7 +262,7 @@
    "coverage_pct": 78.3,
    "denominator_source": "個股總數（ETF 無此數值不計入）",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00"
+   "audited_at": "2026-12-24T00:50:00+08:00"
   },
   {
    "dataset": "tw-etf-meta",
@@ -330,7 +279,7 @@
    "coverage_pct": 100.0,
    "denominator_source": "stocks.json security_type=etf（動態母體，2026-12-05 起不再寫死 362/364）",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "missing_codes": [],
    "deferred_codes": [],
    "review_codes": [],
@@ -343,16 +292,16 @@
    "scope": "ETF 母體 375 檔集合比對（本站母體＝stocks.json security_type=etf，動態；各資料集實收 376；etf-meta 抓取範圍為投資篩選器端點，結構性不含 U 尾期貨 ETF）",
    "start_date": null,
    "end_date": null,
-   "expected_count": 366,
+   "expected_count": 371,
    "actual_count": 376,
-   "valid_count": 366,
+   "valid_count": 371,
    "missing_count": 0,
    "invalid_count": 0,
    "duplicate_count": 1,
    "coverage_pct": 100.0,
    "denominator_source": "stocks.json security_type=etf；NAV/持股分母排除 PRE_LISTING 與 NEW_LISTED_NO_PRICE（掛牌後 5 日內且無有效行情）及無證據的 NEEDS_REVIEW",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "missing_codes": [],
    "deferred_codes": [],
    "review_codes": [],
@@ -364,24 +313,26 @@
   {
    "dataset": "tw-etf-nav",
    "market": "TW",
-   "scope": "ETF 母體 375 檔集合比對（本站母體＝stocks.json security_type=etf，動態；各資料集實收 375；etf-meta 抓取範圍為投資篩選器端點，結構性不含 U 尾期貨 ETF）",
+   "scope": "ETF 母體 375 檔集合比對（本站母體＝stocks.json security_type=etf，動態；各資料集實收 376；etf-meta 抓取範圍為投資篩選器端點，結構性不含 U 尾期貨 ETF）",
    "start_date": null,
    "end_date": null,
-   "expected_count": 366,
-   "actual_count": 375,
-   "valid_count": 366,
+   "expected_count": 371,
+   "actual_count": 376,
+   "valid_count": 371,
    "missing_count": 0,
    "invalid_count": 0,
-   "duplicate_count": 0,
+   "duplicate_count": 1,
    "coverage_pct": 100.0,
    "denominator_source": "stocks.json security_type=etf；NAV/持股分母排除 PRE_LISTING 與 NEW_LISTED_NO_PRICE（掛牌後 5 日內且無有效行情）及無證據的 NEEDS_REVIEW",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "missing_codes": [],
    "deferred_codes": [],
    "review_codes": [],
    "deferred_present_codes": [],
-   "extra_codes": []
+   "extra_codes": [
+    "009836"
+   ]
   },
   {
    "dataset": "tw-etf-fees",
@@ -398,7 +349,7 @@
    "coverage_pct": 100.0,
    "denominator_source": "stocks.json security_type=etf（動態母體，2026-12-05 起不再寫死 362/364）",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "missing_codes": [],
    "deferred_codes": [],
    "review_codes": [],
@@ -413,24 +364,20 @@
    "scope": "NAV record_date 分布（最新）",
    "start_date": null,
    "end_date": null,
-   "expected_count": 375,
-   "actual_count": 375,
-   "valid_count": 375,
+   "expected_count": 376,
+   "actual_count": 376,
+   "valid_count": 376,
    "missing_count": 0,
    "invalid_count": 0,
    "duplicate_count": 0,
    "coverage_pct": 100.0,
    "denominator_source": "etf-nav.json record_date",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "record_date_top": [
     [
-     "2026-12-22",
-     372
-    ],
-    [
-     "2026-12-21",
-     3
+     "2026-12-23",
+     376
     ]
    ]
   },
@@ -449,7 +396,7 @@
    "coverage_pct": 100.0,
    "denominator_source": "stocks.json 個股母體",
    "verification_status": "PARTIALLY_VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "missing_codes": []
   },
   {
@@ -467,7 +414,7 @@
    "coverage_pct": 100.0,
    "denominator_source": "us-stock-info.json",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00"
+   "audited_at": "2026-12-24T00:50:00+08:00"
   },
   {
    "dataset": "us-etfs",
@@ -484,7 +431,7 @@
    "coverage_pct": 100.0,
    "denominator_source": "us-etfs.json",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00"
+   "audited_at": "2026-12-24T00:50:00+08:00"
   },
   {
    "dataset": "us-edgar",
@@ -501,7 +448,7 @@
    "coverage_pct": 100.0,
    "denominator_source": "us-stocks.json 母體－SEC 官方退市登錄",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "not_applicable_codes": []
   },
   {
@@ -519,7 +466,7 @@
    "coverage_pct": 100.0,
    "denominator_source": "indices-config.json",
    "verification_status": "VERIFIED",
-   "audited_at": "2026-12-23T17:05:36+08:00",
+   "audited_at": "2026-12-24T00:50:00+08:00",
    "missing_symbols": []
   }
  ]

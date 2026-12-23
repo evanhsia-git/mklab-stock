@@ -119,7 +119,7 @@ BUDGETS = [
     ("data/official-fundamentals.json", 1500, 2200),
     ("data/market-extras.json", 1200, 1800),
     ("data/twii-long.json", 500, 800),
-    ("data/etf-holdings.json", 300, 800),
+    ("data/etf-holdings.json", 1250, 1800),  # 2026-12-23：過期的前 10 大改為有基準日的前 100 大
     ("data/us/us-stocks.json", 650, 800),
     ("data/us/us-etfs.json", 150, 250),
     ("data/etf-price-history-bfill.json", 3400, 4500),
@@ -939,6 +939,10 @@ def _p1p2_findings(now=None):
         for doc in docs:
             for key, day, _ in _p1p2_points(doc, data_key):
                 latest[key] = max(day, latest.get(key, ""))
+        if not market_months.is_entries(category):
+            skipped = market_months.skipped_previous([r for d in docs for r in d[data_key]])
+            if skipped:
+                warns.append(f"{name} 昨收不是前一交易日：{skipped[:5]}")
         want = expected[(domain, category)]
         known_failed = set(docs[0]["meta"].get("failed_indicators") or [])
         known_failed |= {u.get("yf") for u in docs[0].get("unavailable_indices") or []}

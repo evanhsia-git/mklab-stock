@@ -37,6 +37,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（indices chg_20d 語意）
+import session_prices as _sp  # noqa: E402  # 補齊來源缺少的收盤價與昨收
 import market_months as _mm  # noqa: E402  # P1／P2 月檔逐日累積的列格式與合併規則
 from v2_2_shared_writer import _atomic_write_json as _shared_atomic_write_json, write_month_file  # noqa: E402
 
@@ -1939,10 +1940,16 @@ def classify_etf_market(yf: str, market: str | None = None) -> str:
 ACCUMULATE_SESSIONS = 10
 
 
-def _drop_excluded_dates(h, dates):
-    """移除已查證為來源錯誤的日期（indices-config.json 的 excluded_dates）；留空，不推估。"""
+def _blank_dates(h, dates):
+    """清空已知錯誤的日線（佔位值、indices-config.json 的 excluded_dates）。
+
+    保留該列代表當天有開市，隔天才不會誤用更早的收盤價當昨收。"""
     bad = set(dates)
-    return h[[d.date().isoformat() not in bad for d in h.index]]
+    if not bad:
+        return h
+    h = h.astype(float)
+    h.loc[[d.date().isoformat() in bad for d in h.index]] = math.nan
+    return h
 
 
 def _placeholder_days(h):
@@ -1953,11 +1960,21 @@ def _placeholder_days(h):
     return sorted({i.date().isoformat() for i in h.index[flat]})
 
 
-def _daily_rows(h, market, ohlcv=False):
-    """把 yfinance 日線轉成最近 ACCUMULATE_SESSIONS 個交易日的逐日列（未四捨五入的收盤價計算漲跌幅）。"""
-    valid = h.dropna(subset=["Close"])
-    valid = valid[~valid.index.duplicated(keep="last")]
-    closes = [float(v) for v in valid["Close"]]
+def _previous_close(closes, i, day, quote):
+    """前一交易日的收盤價；當天缺值時，只有最新交易日可改用報價公布的昨收，否則回 None。"""
+    prev = closes[i - 1] if i else None
+    if prev is None and quote and quote[0] == day:
+        prev = quote[2]
+    return prev
+
+
+def _daily_rows(h, market, ohlcv=False, quote=None, filled=None):
+    """把日線轉成最近 ACCUMULATE_SESSIONS 個交易日的逐日列（未四捨五入的收盤價計算漲跌幅）。
+
+    h 保留沒有收盤價的交易日；前一交易日缺值時昨收與漲跌幅留空，不以更早的收盤價代替。
+    """
+    closes = [float(v) if _cp.is_valid_price(v) else None for v in h["Close"].tolist()]
+    days = [d.date().isoformat() for d in h.index]
 
     def price(v):
         # 低價標的（匯率、銅、歐元計價 ETF）保留 4 位小數，避免累積的歷史失真
@@ -1965,33 +1982,38 @@ def _daily_rows(h, market, ohlcv=False):
 
     rows = []
     for i in range(max(0, len(closes) - ACCUMULATE_SESSIONS), len(closes)):
-        close, prev = closes[i], closes[i - 1] if i else None
-        if not _cp.is_finite_number(close):
+        close, day = closes[i], days[i]
+        if close is None:
             continue
-        day = valid.index[i].date().isoformat()
+        prev = _previous_close(closes, i, day, quote)
         row = {
             "close": price(close),
-            "prev_close": price(prev) if prev is not None else None,
+            "prev_close": price(prev),
             "chg_pct": round((close - prev) / prev * 100, 2) if prev else None,
             "chg_20d": calc_chg_20d(closes[:i + 1]),
             "as_of": day,
             "finalized": _mm.session_final(market, day),
+            # 昨收取自哪一天；同交易所其他標的證實中間還有交易日時，據此清除（不寫入檔案）
+            "prev_day": days[i - 1] if i and closes[i - 1] is not None else None,
         }
+        if day in (filled or {}):
+            row["source"] = filled[day]
         if ohlcv:
-            bar = valid.iloc[i]
-            row.update({k.lower(): price(float(bar[k])) for k in ("Open", "High", "Low") if k in valid})
-            if "Volume" in valid and _cp.is_finite_number(float(bar["Volume"])):
+            bar = h.iloc[i]
+            row.update({k.lower(): price(float(bar[k])) for k in ("Open", "High", "Low") if k in h})
+            if "Volume" in h and _cp.is_finite_number(float(bar["Volume"])):
                 row["volume"] = int(bar["Volume"])
         rows.append(row)
     return rows
 
 
-def _accumulate_month_files(domain, category, records, expected, stamp, note, siblings=None, drop=()):
+def _accumulate_month_files(domain, category, records, expected, stamp, note, siblings=None, drop=(), sessions=None):
     """把本輪逐日資料依日期寫入各自月份的檔案（一個月一檔）。
 
     records：list 型為逐日列；object 型（macro、alternatives）為 {id: {..., "history": [...]}}。
     expected：本類別應有的代號，用來計算缺漏。
-    drop：從既有月檔移除的項目，list 型為 (代號, 日期)，object 型為指標代號。回傳 {"name", "ok", "status", "skipped"}。
+    drop：從既有月檔移除的項目，list 型為 (代號, 日期)，object 型為指標代號。
+    sessions：{交易所: 開市日集合}，用來核對昨收是否為前一交易日。回傳 {"name", "ok", "status", "skipped"}。
     """
     name = f"{domain}/{category}"
     is_object = isinstance(records, dict)
@@ -2021,7 +2043,7 @@ def _accumulate_month_files(domain, category, records, expected, stamp, note, si
 
         def merge(old, new):
             kept = [r for r in old or [] if (r.get(id_field) or r.get("yf"), r.get("as_of")) not in drop]
-            return _mm.merge_rows(kept, new, id_field)
+            return _mm.merge_rows(kept, new, id_field, sessions)
 
     ok = True
     for month, chunk in sorted(by_month.items()):
@@ -2089,6 +2111,7 @@ def run_indices():
     sector_official_ok = False
     fallback_used = {}  # 主代號 → 實際取得行情的備援代號（供月檔標示來源）
     daily = {}  # 代號 → 最近數個交易日的逐日列（供月檔累積）
+    sessions = {}  # 交易所 → 本輪資料中的開市日
     placeholders = set()  # (代號, 日期)：來源的無成交佔位值，不寫入，並從既有月檔移除
 
     # 國際 ETF 與個股累積未還原收盤價。還原價會隨日後配息回頭改變，先存與後存的日子會對不起來。
@@ -2133,30 +2156,49 @@ def run_indices():
                 # 常不足 21 個交易日，導致 chg_20d 幾乎全數為 None（實查 2026-12-08：21 檔僅 FTSE 達標）。
                 # 3mo 提供足夠窗深；chg_pct 仍取最後兩筆，不受窗深影響。
                 raw = item.get("yf") in unadjusted
-                h = (t.history(period="3mo", interval="1d", auto_adjust=False) if raw
-                     else t.history(period="3mo", interval="1d"))
+                # keepna：保留沒有收盤價的交易日，昨收才不會誤取更早的一天
+                h = (t.history(period="3mo", interval="1d", auto_adjust=False, keepna=True) if raw
+                     else t.history(period="3mo", interval="1d", keepna=True))
                 if h is None or h.empty:
                     last_err = f"{sym} empty"
                     continue
                 if raw:
                     fake = _placeholder_days(h)
                     placeholders.update((item.get("yf"), day) for day in fake)
-                    h = _drop_excluded_dates(h, fake)
-                if item.get("excluded_dates"):
-                    h = _drop_excluded_dates(h, item["excluded_dates"])
+                    h = _blank_dates(h, fake)
+                h = _sp.sessions_only(_blank_dates(h, item.get("excluded_dates") or ()))
                 valid = h.dropna(subset=["Close"])
                 if valid.empty:
                     last_err = f"{sym} all NaN"
                     continue
-                daily[item.get("yf")] = _daily_rows(h, item.get("market"), ohlcv=item.get("yf") in stock_symbols)
+                filled = {}
+                quote = _sp.quote_previous(h, getattr(t, "history_metadata", None))
+                h = _sp.fill_from_quote(h, quote, filled)
+                if raw and sym not in stock_symbols and h["Close"].tail(ACCUMULATE_SESSIONS).isna().any():
+                    try:
+                        h = _sp.fill_from_moneydj(h, _sp.fetch_moneydj(sym), ACCUMULATE_SESSIONS, filled)
+                    except Exception as e:
+                        LOG.warn(f"{sym} MoneyDJ 備援取得失敗，缺少的日期留空：{e}")
+                if filled:
+                    LOG.info(f"{sym} 日線缺收盤價，已補：" + "、".join(f"{d}（{s}）" for d, s in sorted(filled.items())))
+                still_missing = [str(d.date()) for d, c in h["Close"].tail(ACCUMULATE_SESSIONS).items() if c != c]
+                if still_missing:
+                    LOG.info(f"{sym} 來源沒有收盤價，留空：{'、'.join(still_missing)}")
+                sessions.setdefault(_mm.exchange_of(sym), set()).update(str(d.date()) for d in h.index)
+                daily[item.get("yf")] = _daily_rows(h, item.get("market"), ohlcv=item.get("yf") in stock_symbols,
+                                                    quote=quote, filled=filled)
                 if raw and "Adj Close" in h:
                     # indices.json 的漲跌幅維持原本的還原價口徑
                     h = h.assign(Close=h["Adj Close"])
                     valid = h.dropna(subset=["Close"])
+                valid = h.dropna(subset=["Close"])  # 含剛補上的交易日
                 last = valid.iloc[-1]
                 close = float(last["Close"])
                 # 只有一筆有效收盤時沒有前一日可比：留 null，不可拿自己當前收而算出假的 0%
-                prev_close = float(valid.iloc[-2]["Close"]) if len(valid) > 1 else None
+                # 前一交易日缺收盤價時同樣留空，不以更早的收盤價代替
+                closes = [float(c) if _cp.is_valid_price(c) else None for c in h["Close"].tolist()]
+                last_i = max(i for i, c in enumerate(closes) if c is not None)
+                prev_close = _previous_close(closes, last_i, str(last.name.date()), quote)
                 chg_pct = round((close - prev_close) / prev_close * 100, 2) if prev_close else None
                 # 20D（月漲跌）：正式計算函式 calc_chg_20d（本檔模組層）——測試直接驗證該函式，
                 # 此處只負責餵入原始 Close 序列（NaN 由函式自行排除）
@@ -2388,21 +2430,22 @@ def run_indices():
             "global-market", "indices", _month_rows(indices_cfg, "yf"), _symbols(indices_cfg), stamp,
             "全球股價指數，每檔每個交易日一列。台股指數採 TWSE 官方收盤（標示於 source 欄）；"
             "finalized=false 為盤中或未核驗，下次更新時更正。無行情者列於 unavailable_indices。",
-            siblings={"unavailable_indices": _gm_unavailable}),
+            siblings={"unavailable_indices": _gm_unavailable}, sessions=sessions),
         _accumulate_month_files(
             "international-market", "indices", _month_rows(_intl_indices_cfg, "code"), _symbols(_intl_indices_cfg), stamp,
-            "國際指數（CN／HK／JP／KR／EU），每檔每個交易日一列。固定資料見 international-indices-info.json。"),
+            "國際指數（CN／HK／JP／KR／EU），每檔每個交易日一列。固定資料見 international-indices-info.json。",
+            sessions=sessions),
         _accumulate_month_files(
             "international-market", "etfs", _month_rows(_intl_etfs_cfg, "code"), _symbols(_intl_etfs_cfg), stamp,
             "國際 ETF（CN／HK／JP／EU），每檔每個交易日一列，收盤價未還原配息。固定資料見 international-etfs-info.json。",
-            drop=placeholders),
+            drop=placeholders, sessions=sessions),
     ]
     if stocks_cfg:
         _new_writers.append(_accumulate_month_files(
             "international-market", "stocks",
             [{k: v for k, v in r.items() if k != "name"} for r in _month_rows(stocks_cfg, "code")], _symbols(stocks_cfg), stamp,
             "國際個股，每檔每個交易日一列，價格未還原配息，以當地交易幣別計價（AZN.L 為便士）。"
-            "名稱等固定資料見 international-stocks-info.json。", drop=placeholders))
+            "名稱等固定資料見 international-stocks-info.json。", drop=placeholders, sessions=sessions))
 
     # Workflow 成功語意：新 Writer 失敗不影響舊 indices.json，但須明確回報
     _new_writers_failed = [w for w in _new_writers if not w["ok"] and not w["skipped"]]

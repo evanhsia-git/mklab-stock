@@ -1,5 +1,5 @@
 {
-  "repaired_at": "2026-12-23T16:58:47.503288+08:00",
+  "repaired_at": "2026-12-24T00:38:52.596763+08:00",
   "rules": {
     "A": "high 缺失超過 50% 且交易日曆沒有這一天的快照，整檔刪除",
     "B": "代號開頭連續 >=3 天 o=h=l=c 且 volume 與首列相同 → 可疑；官方證實當日無收盤價才逐列刪除",
@@ -11,7 +11,7 @@
   "padded_symbols": 0,
   "padded_detail": [],
   "removed_dead_rows": 0,
-  "dead_symbols": 2,
+  "dead_symbols": 4,
   "dead_detail": [
     {
       "sym": "00687C",
@@ -24,6 +24,30 @@
       "dead_volume": 25000.0,
       "next_real_date": "20260707",
       "next_real_close": 9.37
+    },
+    {
+      "sym": "00791B",
+      "name": "復華信用債1-5",
+      "kind": "dead_run_mid_series",
+      "dead_days": 3,
+      "first_dead": "20251118",
+      "last_dead": "20251120",
+      "dead_close": 56.35,
+      "dead_volume": 100000.0,
+      "next_real_date": "20251121",
+      "next_real_close": 56.5
+    },
+    {
+      "sym": "00834B",
+      "name": "第一金金融債10+",
+      "kind": "dead_run_mid_series",
+      "dead_days": 3,
+      "first_dead": "20260512",
+      "last_dead": "20260514",
+      "dead_close": 33.96,
+      "dead_volume": 100000.0,
+      "next_real_date": "20260515",
+      "next_real_close": 33.75
     },
     {
       "sym": "00870B",

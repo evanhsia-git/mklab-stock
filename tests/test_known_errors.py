@@ -51,7 +51,7 @@ def _test_us_etf_nav_fallback():
         def __init__(self, info, closes):
             self._info, self._closes = info, closes
         info = property(lambda self: self._info)
-        def history(self, period=None, interval=None):
+        def history(self, period=None, interval=None, keepna=False):
             return _FakeHist(self._closes)
     fu._yf_ticker_factory = getattr(fu, "_yf_ticker_factory", None)
     orig = fu.yf.Ticker if hasattr(fu, "yf") and fu.yf else None
@@ -467,6 +467,8 @@ _snaps2 = {}
 for _p in sorted(glob.glob('data/history/*.json')):
     _dt = os.path.basename(_p)[:-5]
     for _r in _jload(_p).get('stocks', []):
+        if _r.get('close') is None:
+            continue  # 官方當日無成交的紀錄（00625K），沒有價格可言，不是補值
         _snaps2.setdefault(str(_r.get('stock_id')), []).append((_dt, _r))
 _hpad = []
 for _sym, _items in _snaps2.items():
@@ -648,7 +650,7 @@ check("stocks.json 格式：必須為緊湊格式（防縮排回歸）",
 # 防回歸（2026-11-22 瘦身 phase 2）：孤兒／無引用／全 null／重複欄位已移除，不得再出現。
 # official_* 與 data/official-fundamentals.json 逐筆重複；holdings 與 data/etf-holdings.json 重複；
 # 其餘為全 repo 無引用或全 null。
-# ETF 費率已由 data/tw-etf-fees.json（P5-1 後為 data/tw-etf/tw-etf-fees.json）
+# ETF 費率已由 data/tw-etf-fees.json
 # 獨立 SSOT 管理；不得再投影回 stocks.json，避免重複資料與容量膨脹。
 _PRUNED_P2 = ["annualized_return_3y", "annualized_return_5y", "dividend_frequency",
               "fee_checked_at", "management_fee", "custody_fee", "total_fee",
@@ -663,10 +665,9 @@ _fee_writer = _rtext("skills/data/integrate_etf_extras.py")
 check("ETF 費率：整合腳本不得再寫入 stocks.json",
       not re.search(r"\br\s*\[\s*['\"](?:management_fee|custody_fee|total_fee|management_fee_src|custody_fee_src)['\"]\s*\]\s*=", _fee_writer))
 _screener_source = _rtext("mklab-stock-screener.html")
-check("ETF 費率：Screener 必須從獨立 SSOT 讀取（新路徑優先、舊路徑 fallback）",
-      "MKLAB.data.json('tw-etf/tw-etf-fees')" in _screener_source
-      and "MKLAB.data.json('tw-etf-fees')" in _screener_source
-      and "feeMap[m.sym]" in _screener_source
+check("ETF 費率：Screener 必須從獨立 SSOT 讀取，並用共用的 MKLAB.etfFee",
+      "MKLAB.data.json('tw-etf-fees')" in _screener_source
+      and "MKLAB.etfFee(feeMap[m.sym])" in _screener_source
       and "live.management_fee" not in _screener_source
       and "live.custody_fee" not in _screener_source)
 
@@ -1268,6 +1269,13 @@ _group_ct = len(re.findall(r'^\s+group:\s*mklab-git-push\s*$', wf2, re.M))
 _queue_ct = len(re.findall(r'^\s+queue:\s*max\s*$', wf2, re.M))
 check("CI：job 級 concurrency 每個 group 都必須有 queue: max（否則 sibling job 互相取消）",
       _group_ct == _job_ct and _queue_ct == _job_ct, f"jobs={_job_ct} group={_group_ct} queue:max={_queue_ct}")
+
+# 五個資料 job 共用同一把推送鎖：到期判斷只留一份，且每個 job 都要有執行上限（否則卡住會占鎖 6 小時）
+_data_jobs = ("tw-stock", "tw-etf", "us-stock", "us-etf", "global-market")
+_job_bodies = [re.split(r'\n  [a-z0-9-]+:\n', wf2.split(f"\n  {j}:\n", 1)[1], maxsplit=1)[0] for j in _data_jobs]
+check("CI：資料 job 都用共用 scripts/due_gate.sh 且設定 timeout-minutes",
+      "ckd(){" not in wf2 and all("source scripts/due_gate.sh" in b and re.search(r"^    timeout-minutes: \d+", b, re.M)
+                                    for b in _job_bodies))
 
 # 推送腳本會 git merge 遠端分岔歷史 → 淺層 checkout（預設 depth=1）合併必定失敗，必須 fetch-depth: 0
 # 2026-11-30 修正：原斷言「fetch-depth:0 次數 == concurrency 數」在 retry-or-report 補 checkout 後誤報
@@ -3152,6 +3160,9 @@ try:
           "0 1 1 * *" in _gh_crons
           and "github.event.schedule == '0 1 1 * *'" in _gh_p3
           and "github.event.inputs.mode != 'dry-run'" in _gh_p3
+          and "github.event.inputs.group == 'all'" in _gh_p3
+          and "github.event.inputs.source != 'watchdog'" in _gh_p3
+          and "github.event.inputs.retry == '0'" in _gh_p3
           and "now.day in {1, 2}" in _gh_wf,
           f"registered={'0 1 1 * *' in _gh_crons} scoped={'0 1 1 * *' in _gh_p3}")
 

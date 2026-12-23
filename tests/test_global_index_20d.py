@@ -118,7 +118,7 @@ class FetchOneMockTests(unittest.TestCase):
         calls = []
 
         class RecordingTicker(ticker_cls):
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 calls.append((self.sym, period, interval))
                 return super().history(period=period, interval=interval)
 
@@ -155,7 +155,7 @@ class FetchOneMockTests(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 return _mk_hist([100.0 + i for i in range(63)])
 
         out, calls = self._run(T)
@@ -172,7 +172,7 @@ class FetchOneMockTests(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 return _mk_hist(closes)
 
         out, _ = self._run(T)
@@ -189,7 +189,7 @@ class FetchOneMockTests(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 if self.sym == "^N225":
                     return _mk_hist([])  # empty
                 return _mk_hist([100.0] * 20 + [120.0])  # fallback 1329.T
@@ -208,7 +208,7 @@ class FetchOneMockTests(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 if self.sym == "USDJPY=X":
                     return _mk_hist([float("nan")] * 30)  # 全 NaN
                 return _mk_hist([])  # 其餘 empty
@@ -229,7 +229,7 @@ class FetchOneMockTests(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 return _mk_hist([100.0 + i for i in range(19)])
 
         out, _ = self._run(T)
@@ -246,7 +246,7 @@ class FetchOneMockTests(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 if self.sym == "^VIX":
                     return _mk_hist(closes)
                 return _mk_hist([])
@@ -266,7 +266,7 @@ class FetchOneMockTests(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 return _mk_hist([100.0 + i for i in range(19)])
 
         out, _calls, log = self._run(T, capture_log=True)
@@ -281,7 +281,7 @@ class FetchOneMockTests(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 return _mk_hist([100.0 + i for i in range(63)])
 
         out, _calls, log = self._run(T, capture_log=True)
@@ -296,7 +296,7 @@ class FetchOneMockTests(unittest.TestCase):
         for i in range(19, 63):
             closes[i] = float("nan")
         cls = type("T", (), {"__init__": lambda s, sym: setattr(s, "sym", sym),
-                             "history": lambda s, period=None, interval=None: _mk_hist(closes)})
+                             "history": lambda s, period=None, interval=None, keepna=False: _mk_hist(closes)})
         out, _calls, log = self._run(cls, capture_log=True)
         n225 = [w for w in log.warnings if "^N225" in w]
         self.assertEqual(len(n225), 1, f"warnings={log.warnings}")
@@ -317,7 +317,7 @@ class FetchOneMockTests(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None):
+            def history(self, period=None, interval=None, keepna=False):
                 return _mk_hist([100.0 + i for i in range(19)])
 
         out, _calls, log = self._run(T, capture_log=True)
@@ -995,7 +995,7 @@ class SourceContractTests(unittest.TestCase):
 
     def test_02_fetch_one_uses_3mo_window(self):
         src = open(FETCH, encoding="utf-8").read()
-        self.assertIn('t.history(period="3mo", interval="1d")', src,
+        self.assertIn('t.history(period="3mo", interval="1d", keepna=True)', src,
                       "fetch_one 必須使用 3mo 窗口（1mo 在月初/含假日市場不足 21 個交易日）")
         self.assertNotIn('period="1mo"', src,
                          "不得殘留 1mo 窗口（會讓 chg_20d 在月初幾乎全數為 None）")

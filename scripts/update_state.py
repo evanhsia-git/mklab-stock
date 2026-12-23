@@ -58,7 +58,6 @@ def _ensure_mklab_python() -> None:
     # 未設定環境變數時，使用 sys.executable，信任執行環境已妥善準備。
     if "MKLAB_PYTHON" not in os.environ:
         return
-    import subprocess
     probe = subprocess.run(
         [py, "-c", "import pandas, requests, yfinance; print('mklab python OK')"],
         capture_output=True, text=True, timeout=15,
@@ -407,7 +406,7 @@ def check_due(task, state):
             return True, f"資料日期 {data_date or '無'} < 最近交易日 {lw}（{DAILY_TASK_MARKET[task].upper()} 曆）"
         return False, f"資料已達最近交易日（{data_date} = {lw}）"
 
-    # 子任務級週期判斷
+    # 其餘任務（每日行情類已在上面全部回傳）
     if task == "tw-stock-fundamentals":
         # 每月 20 日起：本月尚無 succeeded 紀錄 → due
         if int(today[8:10]) < 20:
@@ -421,7 +420,7 @@ def check_due(task, state):
         if pending:
             return True, f"本月尚未抓取：{'、'.join(pending)}"
         return False, "本月持股已全部抓取"
-    if task in ("tw-etf-nav", "tw-etf-meta", "us-stock-daily", "us-etf-daily", "global-indices", "tw-stock-daily"):
+    if task in ("tw-etf-nav", "tw-etf-meta"):
         # 每日班：資料日期落後今天 → due（不假設成功日期＝資料日期）
         data_date = _read_meta_date(info["file"])
         if data_date is None:

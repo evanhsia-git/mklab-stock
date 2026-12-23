@@ -2699,6 +2699,40 @@ class ScheduleAuditTests(unittest.TestCase):
             run, "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=true")
         self.assertEqual(unmarked["classification"], "OUT_OF_WINDOW_EXECUTED")
 
+    def test_audit_push_race_regenerates_and_publishes(self):
+        """稽核推送被插隊時要重新生成再推，不得把「沒有新變更」誤判成已發布。"""
+        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
+        with open(workflow_path, encoding="utf-8") as source:
+            step = source.read().split("- name: 每日統一稽核（資料合併後", 1)[1].split("\n      - name:", 1)[0]
+        script = textwrap.dedent(step.split("        run: |\n", 1)[1])
+        # 只替換稽核本身：每次產生不同內容；第一次產生後模擬別人先推了新 commit
+        head, rest = script.split("audit() {", 1)
+        rest = rest.split("\n}\n", 1)[1]
+        stub = ('N=0\naudit() {\n  N=$((N+1))\n'
+                '  for f in $FILES; do echo "$N" > "$f"; done\n}\n'
+                'git() {\n  if [ "$1" = push ] && [ ! -e ../raced ]; then touch ../raced; '
+                '(cd ../other && command git commit -q --allow-empty -m race && command git push -q origin HEAD:main); fi\n'
+                '  command git "$@"\n}\n')
+        files = ("data/coverage.json data/gaps.json data/reference/official-no-close-daily.json "
+                 "data/reference/trade-calendar.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, FILES=files, **{f"GIT_{who}_{key}": "t@example.com"
+                       for who in ("AUTHOR", "COMMITTER") for key in ("NAME", "EMAIL")})
+
+            def sh(cmd, cwd=tmp):
+                done = subprocess.run(["bash", "-e", "-c", cmd], cwd=cwd, env=env, capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                return done.stdout
+            sh("git init -q --bare -b main remote.git; git clone -q remote.git work 2>/dev/null; cd work; "
+               "git checkout -q -B main; mkdir -p data/reference; for f in $FILES; do echo 0 > $f; done; "
+               "git add .; git commit -qm init; git push -q origin main; cd ..; git clone -q remote.git other")
+            out = sh(stub.join([head, rest]), cwd=os.path.join(tmp, "work"))
+            self.assertIn("第 1 次", out)
+            log = sh("git log --format=%s main", cwd=os.path.join(tmp, "remote.git"))
+            self.assertIn("race", log)
+            self.assertIn("audit: 統一稽核", log)
+            self.assertEqual(sh("git show main:data/gaps.json", cwd=os.path.join(tmp, "remote.git")).strip(), "2")
+
     def _run_due_gate(self, job, sched, late, tw_session="false", dow="2", not_due=()):
         workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
         with open(workflow_path, encoding="utf-8") as source:
@@ -2820,6 +2854,22 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertIn("--job", commands[2])
         self.assertEqual(commands[2][commands[2].index("--job") + 1], "99")
 
+    def test_schedule_audit_refetches_when_filtered_run_list_is_stale(self):
+        """2026-12-24 00:13 實例：--event schedule 清單停在 12-20，誤報之後的班次都未啟動。"""
+        old = {"databaseId": 1, "createdAt": "2026-12-20T15:46:29Z", "status": "in_progress"}
+        new = {"databaseId": 2, "createdAt": "2026-12-23T02:49:02Z", "status": "in_progress", "event": "schedule"}
+        manual = {**new, "databaseId": 3, "event": "workflow_dispatch"}
+        lists = [subprocess.CompletedProcess([], 0, json.dumps(rows), "")
+                 for rows in ([old], [manual, new, {**old, "event": "schedule"}])]
+        now = dt.datetime(2026, 12, 24, 0, 13, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        with mock.patch.object(g.subprocess, "run", side_effect=lists) as mocked, \
+                mock.patch.object(g, "fetch_dispatch_runs", return_value=[]):
+            result, _ = g.run_schedule_audit(now=now, expected_lookback_days=0)
+        self.assertEqual(result["skipped_incomplete_run_ids"], ["2", "1"])
+        self.assertNotIn("--event", mocked.call_args_list[1].args[0])
+        self.assertFalse(g.run_list_is_stale([new], now))
+        self.assertFalse(g.run_list_is_stale([], now))
+
     def test_schedule_audit_skips_legacy_run_without_guard_only_when_sha_is_ancestor(self):
         runs = [{"databaseId": 10, "createdAt": "2026-12-14T04:08:59Z",
                  "status": "completed", "conclusion": "success",
@@ -2913,7 +2963,7 @@ class ScheduleAuditTests(unittest.TestCase):
             '{"jobs":[{"name":"schedule-guard","databaseId":99,"status":"completed"}]}', "")
         bad = subprocess.CompletedProcess([], 1, "", "log unavailable")
         with mock.patch.object(g.subprocess, "run", side_effect=[listed, jobs, bad]):
-            result, code = g.run_schedule_audit()
+            result, code = g.run_schedule_audit(now=dt.datetime(2026, 12, 15, 12, tzinfo=dt.timezone.utc))
         self.assertEqual(code, 2)
         self.assertEqual(result["runs_checked"], 0)
         self.assertTrue(any("schedule-guard log 下載失敗" in x for x in result["monitoring_failures"]))

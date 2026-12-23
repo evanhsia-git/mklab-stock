@@ -188,14 +188,16 @@ class ContractsTests(unittest.TestCase):
 
     def test_07_holdings_na_group_protected(self):
         # 172 檔空值群（舊無 asof）不得被標記有資料
+        old_h = json.loads(json.dumps(self.old_h))
+        old_h["holdings"]["006207"] = {"asof": "", "n": None, "src": "CMONEY", "items": []}
         s = json.loads(json.dumps(self.status))
         s["funds"]["006207"]["holdings"] = {"asof": "2026-12-05", "n": 50, "src": "CMONEY", "complete": True}
-        f = B.qa_contract_failures(self.meta, s, self.old_meta, self.old_nav, self.old_h, self.ssot)
+        f = B.qa_contract_failures(self.meta, s, self.old_meta, self.old_nav, old_h, self.ssot)
         self.assertTrue(any("TW_B_HOLDINGS_NA" in x and "006207" in x for x in f))
         # 正常（asof=None/complete 非 true）不誤報
         s2 = json.loads(json.dumps(self.status))
         s2["funds"]["006207"]["holdings"] = {"asof": None, "n": None, "src": None, "complete": False}
-        self.assertEqual([x for x in B.qa_contract_failures(self.meta, s2, self.old_meta, self.old_nav, self.old_h, self.ssot)
+        self.assertEqual([x for x in B.qa_contract_failures(self.meta, s2, self.old_meta, self.old_nav, old_h, self.ssot)
                           if "HOLDINGS_NA" in x], [])
 
     def test_08_set_consistency(self):

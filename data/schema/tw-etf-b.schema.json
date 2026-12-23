@@ -20,7 +20,7 @@
       "type": "object",
       "required": ["method", "verification_status"],
       "properties": {
-        "method": { "enum": ["fixed", "marginal_cumulative", "aum_threshold", "unknown", "not_applicable"] },
+        "method": { "enum": ["fixed", "marginal_cumulative", "aum_threshold", "tier_basis_unstated", "unknown", "not_applicable"], "description": "tier_basis_unstated＝官方列出級距，但未寫明分段累進或整體適用單一費率" },
         "rate_pct": { "type": ["number", "null"], "exclusiveMinimum": 0, "description": "固定費率%（契約）；unknown/unverified 且無可靠值時為 null" },
         "tiers": { "type": "array", "items": { "$ref": "#/$defs/tier" }, "description": "級距（marginal_cumulative/aum_threshold 必備且有序；fixed 為單一 0→null 級距）" },
         "verification_status": { "enum": ["verified", "unverified", "unknown", "partial", "not_applicable"] },

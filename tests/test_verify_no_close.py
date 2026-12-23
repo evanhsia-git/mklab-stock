@@ -202,6 +202,20 @@ class ConfirmedTradesTest(unittest.TestCase):
         self.assertEqual(list(log["quarantined_rows"]), ["20260901"])
         self.assertNotIn(["2026-08-27", "00687C"], log["removed_cells"])  # 非官方證實者不得留在 K 線剔除清單
 
+    def test_untraded_null_rows_are_records_not_padding(self):
+        """00625K 2025-08-01 起官方無成交（收盤價 null）：是官方紀錄，不是補值，不得刪除。"""
+        def snaps(**bar):
+            row = {"stock_id": "00625K", "open": None, "high": None, "low": None, "close": None, "volume": 0, **bar}
+            return [(f"2025080{d}.json", {}, [row]) for d in range(4, 9)]
+        self.assertEqual(rh.find_padded_rows(snaps()), (set(), []))
+        self.assertEqual(len(rh.find_padded_rows(snaps(open=9, high=9, low=9, close=9, volume=7))[0]), 5)  # 真補值仍抓得到
+
+    def test_009816_genuine_day_survives_fake_row_rule(self):
+        """偽行是開高低收全為 15.0；2026-06-26 官方真的收 15.00 且同成交量，不得誤刪。"""
+        fake = {"stock_id": "009816", "open": 15.0, "high": 15.0, "low": 15.0, "close": 15.0, "volume": 367256179}
+        self.assertEqual(self._repair(["20250801"], **fake)[0], {"20250801": 0})
+        self.assertEqual(self._repair(["20260626"], **{**fake, "open": 15.38, "high": 15.44, "low": 14.98})[0], {"20260626": 1})
+
     def test_unverified_rows_are_parked_then_restored(self):
         """使用者原則：未證實先移出、原始列保存；官方證實有成交（00687C、00750B 實例）後原樣補回。"""
         days = ["20260827", "20260828", "20260831"]
@@ -323,6 +337,21 @@ class HoldingsSourceTest(unittest.TestCase):
         self.assertEqual(asof, "2026-12-18")
         self.assertEqual(items, [["META PLATFORM 6.3% MAY56", "META PLATFORM 6.3% May56", 52.2, 630000], ["AA", "Alcoa", 40.5, 10]])
         self.assertIsNone(meta["n"])
+
+    def test_moneydj_all_leveraged_duplicate_and_unpriced_rows(self):
+        merged = self.PAGE.replace("Alcoa(AA.US)", "META PLATFORM 6.3% May56")
+        self.assertEqual(self.fetch(merged)[1], [["META PLATFORM 6.3% MAY56", "META PLATFORM 6.3% May56", 92.7, 630010]])
+        unpriced = self.fetch(self.PAGE.replace("40.5", "N/A").replace("52.20", "90"))[1]
+        self.assertEqual(unpriced[-1], ["AA", "Alcoa", None, 10])
+        short = self.PAGE.replace("00993B", "00632R").replace("52.20", "100.6").replace("630,000", "-3,530").replace("40.5", "0")
+        with mock.patch.object(active, "_get", return_value=SimpleNamespace(text=short, encoding=None)):
+            self.assertEqual(active.fetch_moneydj_all("00632R", "")[1][0][2:], [100.6, -3530])
+
+    def test_outdated_holdings(self):
+        row = lambda asof, w=5: {"asof": asof, "items": [["1", "a", w]]}  # noqa: E731
+        for entry, expected in ((None, True), (row(""), True), (row("2026-12-20", None), True),
+                                (row("2026-12-12"), True), (row("2026-12-13"), False)):
+            self.assertEqual(dr.is_holding_outdated(entry, "2026-12-23"), expected, entry)
 
     def test_moneydj_all_fails_closed(self):
         for page in (self.PAGE.replace("00993B", "00994B"), self.PAGE.replace("資料日期", ""),

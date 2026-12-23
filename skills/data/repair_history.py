@@ -115,7 +115,8 @@ def find_padded_rows(snaps):
             by_sym.setdefault(str(r.get("stock_id")), []).append((date, r))
     marked, detail = set(), []
     for sym, items in by_sym.items():
-        items.sort(key=lambda x: x[0])
+        # 收盤價為 null 的列是「官方當天無成交」的紀錄，不是補值，不列入判斷
+        items = sorted((x for x in items if x[1].get("close") is not None), key=lambda x: x[0])
         if len(items) < PAD_MIN_RUN:
             continue
         c0, v0 = items[0][1].get("close"), items[0][1].get("volume")
@@ -229,10 +230,15 @@ def main():
         return
 
     # ---- D. 009816 特例：移除 close=15.0, vol=367256179 的偽行 ----
+    # 2026-06-26 官方真的收 15.00、成交 367,256,179 股（開高低不同價），只有開高低收全同的才是偽行
+    def is_009816_fake(r):
+        return (str(r.get("stock_id")) == "009816" and r.get("volume") == 367256179
+                and r.get("open") == r.get("high") == r.get("low") == r.get("close") == 15.0)
+
     nine_816_fake = []
     for fp, d, rows in snaps:
         for r in rows:
-            if str(r.get("stock_id")) == "009816" and r.get("close") == 15.0 and r.get("volume") == 367256179:
+            if is_009816_fake(r):
                 nine_816_fake.append((os.path.basename(fp), r))
                 break
     if nine_816_fake:
@@ -240,7 +246,7 @@ def main():
         for fname, r in nine_816_fake:
             fp = os.path.join(HIST, fname)
             d = json.load(open(fp, encoding="utf-8"))
-            keep = [x for x in d["stocks"] if not (str(x.get("stock_id")) == "009816" and x.get("close") == 15.0 and x.get("volume") == 367256179)]
+            keep = [x for x in d["stocks"] if not is_009816_fake(x)]
             if len(keep) != len(d["stocks"]):
                 d["stocks"] = keep
                 if "count" in d:
