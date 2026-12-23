@@ -122,12 +122,13 @@ class DomainStatusTest(unittest.TestCase):
     def test_states_come_from_file_contents(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td, "tw-etf")
-            root.mkdir()
+            for folder in ("market", "holdings"):
+                Path(root, folder).mkdir(parents=True)
             Path(root, "tw-etf-info.json").write_text('{"meta":{"status":"active"},"items":[]}', encoding="utf-8")
             for month, n in (("2026-11", 1), ("2026-12", 2)):
-                Path(root, f"tw-etf-market-{month}.json").write_text(
+                Path(root, "market", f"tw-etf-market-{month}.json").write_text(
                     json.dumps({"meta": {"as_of": f"{month}-18"}, "market_data": [{}] * n}), encoding="utf-8")
-            Path(root, "tw-etf-holdings-2026-12.json").write_text("{", encoding="utf-8")
+            Path(root, "holdings", "tw-etf-holdings-2026-12.json").write_text("{", encoding="utf-8")
             tw = next(d for d in build_pages.build_domain_status(Path(td)) if d["domain"] == "tw-etf")
         self.assertEqual([f["state"] for f in tw["files"]], ["empty", "ready", "invalid", "missing"])
         self.assertEqual((tw["files"][1]["records"], tw["files"][1]["as_of"]), (2, "2026-12-18"))

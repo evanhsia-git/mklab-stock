@@ -3,7 +3,7 @@
 四大指數替代 ETF 的持股自動抓取（GitHub Actions 每日執行）。
 流程：依 data/index-proxy.json 逐一嘗試來源 → 解析 → 驗證（檔數範圍、權重加總 90~101%、代號格式）
 → 通過才寫入 data/index-holdings/{基金}.json；任何一步失敗都保留上一版，並在日誌中說明原因。
-最後把本月已抓取的基金透過 v2.2 Shared Writer 寫入 data/us-etf/us-etf-holdings-YYYY-MM.json（P3）。
+最後把本月已抓取的基金透過 v2.2 Shared Writer 寫入 data/us-etf/holdings/us-etf-holdings-YYYY-MM.json（P3）。
 更新頻率：每檔每個台北月份成功抓取一次（每月 2 日起由 update_state 判斷到期，失敗的基金隔次補抓）。
 用法：--month-only 只從既有 data/index-holdings/ 重建本月月份檔，不連網。
 不寫入假資料。手動檔（manual_upload:）存在時才會使用。

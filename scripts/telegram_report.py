@@ -494,7 +494,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     def _kb(number):
         return f"{number / 1024:,.0f} KB" if number else "未取得"
 
-    sz_stocks, sz_us = _size("data/stocks.json"), _size(f"data/us-stock/us-stock-market-{_current_month()}.json")
+    sz_stocks, sz_us = _size("data/stocks.json"), _size(f"data/us-stock/market/us-stock-market-{_current_month()}.json")
     err = flog.get("error") if isinstance(flog, dict) else None
 
     tw_daily_state = update_state.get("tw-stock-daily")

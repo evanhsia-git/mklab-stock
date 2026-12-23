@@ -13,6 +13,12 @@ from zoneinfo import ZoneInfo
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
 DEFAULT_SOURCE = "yfinance"  # 檔案層級 meta.source 已載明，列內只在來源不同時才寫 source
 
+# 檔名開頭與領域名稱不同者（international-market 的檔名是 international-stocks-YYYY-MM.json）
+FILE_PREFIX = {"international-market": "international"}
+
+# 市場總覽必備的三個月份檔
+CORE_FILES = (("global-market", "indices"), ("international-market", "indices"), ("international-market", "etfs"))
+
 # 月初各市場陸續開市前，本月檔還沒有某些標的，讀取端在這幾天內一併參考上個月的檔案。
 ROLLOVER_DAYS = 10
 
@@ -27,6 +33,11 @@ _CLOSE_BUFFER = dt.timedelta(minutes=60)
 _ROW_FIELDS = ("market", "name", "open", "high", "low", "close", "prev_close", "chg_pct", "chg_20d",
                "volume", "as_of", "finalized", "source", "source_symbol")
 _POINT_FIELDS = ("as_of", "value", "prev_value", "chg_pct", "chg_20d", "finalized")
+
+
+def month_path(domain, category, month):
+    """月份檔在 data/ 底下的位置：各類別各一個子資料夾；month 可用 "????-??" 搭配 glob。"""
+    return f"{domain}/{category}/{FILE_PREFIX.get(domain, domain)}-{category}-{month}.json"
 
 
 def session_final(market, bar_date, now=None):
@@ -402,14 +413,14 @@ def latest_rows(rows):
     return [{**row, "yf": row.get("yf") or key} for key, (_, row) in latest.items()]
 
 
-def _month_docs(load, stem, category, data_key, month, now):
+def _month_docs(load, domain, category, month, now):
     docs = []
     for m in months_to_read(month, now):
         try:
-            doc = try_expand_month(load(f"{stem}-{m}.json"))
+            doc = try_expand_month(load(month_path(domain, category, m)))
         except (OSError, ValueError):
             doc = None
-        if valid_rows_doc(doc, data_key) if category is None else valid_entries_doc(doc, category, m):
+        if valid_rows_doc(doc, category) if not is_entries(category) else valid_entries_doc(doc, category, m):
             docs.append(doc)
     return docs
 
@@ -419,10 +430,7 @@ def read_core(load, month, now=None):
 
     load(rel_path) 回傳 data/ 底下的 JSON，讀不到時回 None 或拋出 OSError／ValueError。
     """
-    sets = [_month_docs(load, stem, None, key, month, now) for stem, key in (
-        ("global-market/global-market-indices", "indices"),
-        ("international-market/international-indices", "indices"),
-        ("international-market/international-etfs", "etfs"))]
+    sets = [_month_docs(load, domain, category, month, now) for domain, category in CORE_FILES]
     if not all(sets):
         return None
     gm, intl, etf = (latest_rows([r for d in docs for r in d[key]])
@@ -446,7 +454,7 @@ def read_macro(load, month, now=None):
     alternatives 讀不到時，缺少的指標由 macro 舊格式或 indices.json 補上。
     """
     def merged(category):
-        docs = _month_docs(load, f"global-market/global-market-{category}", category, category, month, now)
+        docs = _month_docs(load, "global-market", category, month, now)
         return {k: v for d in reversed(docs) for k, v in d[category].items()}
 
     macro, alternatives = merged("macro"), merged("alternatives")
@@ -476,7 +484,7 @@ def read_us_stocks(load, month, now=None):
     info = quiet("us-stock/us-stock-info.json")
     docs = []
     for m in months_to_read(month, now):
-        doc = try_expand_rows(quiet(f"us-stock/us-stock-market-{m}.json"))
+        doc = try_expand_rows(quiet(month_path("us-stock", "market", m)))
         meta = doc.get("meta") if isinstance(doc, dict) else None
         if (valid_rows_doc(doc, "market_data") and doc["market_data"] and isinstance(meta, dict)
                 and (meta.get("data_domain"), meta.get("month")) == ("us-stock", m)
@@ -542,7 +550,7 @@ def read_overview(load, month, now=None):
     old_etfs = old.get("etfs") or []
 
     def market_etfs(domain, pick, is_member):
-        doc = try_expand_rows(load(f"{domain}/{domain}-market-{month}.json"))
+        doc = try_expand_rows(load(month_path(domain, "market", month)))
         if valid_etf_month(doc, domain, month):
             return pick(doc["market_data"])
         return [e for e in old_etfs if is_member(e.get("yf"))]

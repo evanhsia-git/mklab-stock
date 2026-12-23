@@ -232,12 +232,12 @@
     const quiet = name => json(name).catch(() => null);
     const month = _currentMonth();
     const [info, current] = await Promise.all([
-      quiet('us-etf/us-etf-info'), quiet(`us-etf/us-etf-market-${month}`).then(_expandRows),
+      quiet('us-etf/us-etf-info'), quiet(`us-etf/market/us-etf-market-${month}`).then(_expandRows),
     ]);
     let market = _validEtfMonthFile(current, 'us-etf', month) ? current : null;
     if (!market) {
       const prev = _previousMonth(month);
-      const data = _expandRows(await quiet(`us-etf/us-etf-market-${prev}`));
+      const data = _expandRows(await quiet(`us-etf/market/us-etf-market-${prev}`));
       if (_validEtfMonthFile(data, 'us-etf', prev)) market = data;
     }
     const infoOk = info && info.meta && info.meta.data_domain === 'us-etf' && Array.isArray(info.items) && info.items.length > 0;
@@ -264,7 +264,7 @@
   async function usStocks() {
     const [info, docs] = await Promise.all([
       json('us-stock/us-stock-info').catch(() => null),
-      _monthDocs('us-stock/us-stock-market', (d, m) => _validEtfMonthFile(d, 'us-stock', m), _expandRows),
+      _monthDocs('us-stock/market/us-stock-market', (d, m) => _validEtfMonthFile(d, 'us-stock', m), _expandRows),
     ]);
     const meta = info && info.meta;
     if (!docs.length || !meta || meta.data_domain !== 'us-stock' || !meta.fetched_at || !Array.isArray(info.items) || !info.items.length) {
@@ -310,8 +310,8 @@
   /** 讀取 indices.json（大盤、ETF、巨集指標） */
   function indices() {
     const month = _currentMonth();
-    const twEtfFile = `tw-etf/tw-etf-market-${month}.json`;
-    const usEtfFile = `us-etf/us-etf-market-${month}.json`;
+    const twEtfFile = `tw-etf/market/tw-etf-market-${month}.json`;
+    const usEtfFile = `us-etf/market/us-etf-market-${month}.json`;
 
     // 從舊 indices.json 中提取特定市場的 ETF
     function extractMarketEtfs(oldEtfs, domain) {
@@ -330,9 +330,9 @@
 
     // 3 個核心新月份檔：任一失敗即全部 fallback 到舊 indices.json
     return Promise.all([
-      _monthDocs('global-market/global-market-indices', d => Array.isArray(d.indices)),
-      _monthDocs('international-market/international-indices', d => Array.isArray(d.indices)),
-      _monthDocs('international-market/international-etfs', d => Array.isArray(d.etfs)),
+      _monthDocs('global-market/indices/global-market-indices', d => Array.isArray(d.indices)),
+      _monthDocs('international-market/indices/international-indices', d => Array.isArray(d.indices)),
+      _monthDocs('international-market/etfs/international-etfs', d => Array.isArray(d.etfs)),
     ])
       .then(([gmDocs, intlIdxDocs, intlEtfDocs]) => {
 
@@ -426,7 +426,7 @@
   async function macro() {
     const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
     const read = async category => {
-      const docs = await _monthDocs(`global-market/global-market-${category}`, (d, m) =>
+      const docs = await _monthDocs(`global-market/${category}/global-market-${category}`, (d, m) =>
         isObject(d.meta) && d.meta.data_domain === 'global-market' && d.meta.data_category === category &&
         d.meta.month === m && isObject(d[category]) && Object.keys(d[category]).length > 0);
       return Object.assign({}, ...docs.reverse().map(d => d[category]));

@@ -218,7 +218,7 @@ def write_holdings(now):
             old[(row["etf_symbol"], row["report_date"])].append(row)
         meta = {}
         if old:
-            meta = _load(f"{DOMAIN}/{DOMAIN}-holdings-{month}.json")["meta"]
+            meta = _load(writer.month_path(DOMAIN, "holdings", month))["meta"]
         sources = {s: dict(days) for s, days in (meta.get("sources") or {}).items()}
         partial = {s: set(days) for s, days in (meta.get("partial") or {}).items()}
         merged, changed = dict(old), False

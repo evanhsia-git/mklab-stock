@@ -24,7 +24,7 @@ HISTORY_DAYS = 45     # 足以涵蓋 20 個交易日，用來計算 chg_20d
 
 
 def _month_path(domain, month):
-    return os.path.join(writer.OUT, domain, f"{domain}-market-{month}.json")
+    return os.path.join(writer.OUT, writer.month_path(domain, "market", month))
 
 
 def _load(path):

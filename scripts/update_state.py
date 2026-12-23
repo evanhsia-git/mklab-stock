@@ -186,18 +186,16 @@ def _unsettled_index_rows(now):
     since = (now - timedelta(days=UNSETTLED_LOOKBACK_DAYS)).strftime("%Y-%m-%d")
     month = now.strftime("%Y-%m")
     codes = set()
-    for stem, key in (("global-market/global-market-indices", "indices"),
-                      ("international-market/international-indices", "indices"),
-                      ("international-market/international-etfs", "etfs")):
+    for domain, category in mm.CORE_FILES:
         rows = []
         for m in (month, mm.previous_month(month)):
             try:
-                with open(os.path.join(ROOT, "data", f"{stem}-{m}.json"), encoding="utf-8") as f:
+                with open(os.path.join(ROOT, "data", mm.month_path(domain, category, m)), encoding="utf-8") as f:
                     doc = mm.expand_month(json.load(f))
             except (OSError, ValueError):
                 continue
-            if mm.valid_rows_doc(doc, key):
-                rows += doc[key]
+            if mm.valid_rows_doc(doc, category):
+                rows += doc[category]
         codes |= {r["yf"] for r in mm.latest_rows(rows)
                   if r.get("finalized") is False and _valid_iso_date(r.get("as_of"))
                   and r["as_of"] >= since and mm.session_final(r.get("market"), r["as_of"], now)}

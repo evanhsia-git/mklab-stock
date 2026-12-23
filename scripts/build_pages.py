@@ -132,12 +132,13 @@ def build_domain_status(data_dir: Path) -> list[dict]:
         files = []
         for category, monthly in categories:
             base = f"{prefix}-{category}"
-            found = sorted((data_dir / domain).glob(f"{base}-[0-9][0-9][0-9][0-9]-[0-9][0-9].json"
+            folder = f"{domain}/{category}" if monthly else domain  # 月份檔依類別放子資料夾，info 在外層
+            found = sorted((data_dir / folder).glob(f"{base}-[0-9][0-9][0-9][0-9]-[0-9][0-9].json"
                                                     if monthly else f"{base}.json"))
             entry = {"category": category, "state": "missing", "records": None, "as_of": None,
-                     "path": f"data/{domain}/{base}{'-YYYY-MM' if monthly else ''}.json"}
+                     "path": f"data/{folder}/{base}{'-YYYY-MM' if monthly else ''}.json"}
             if found:
-                entry["path"] = f"data/{domain}/{found[-1].name}"
+                entry["path"] = f"data/{folder}/{found[-1].name}"
                 try:
                     doc = json.loads(found[-1].read_text(encoding="utf-8"))
                     rows = max((len(v) for k, v in doc.items()

@@ -117,39 +117,43 @@ mklab-stock/
 
 資料正逐步搬到以下檔案，舊檔在新架構完成並驗證後才會退役。六個領域共用一份規格 `data/schema/v2.2-domain-separation.schema.json`，`data/schema/` 其餘規格用於舊檔與參考資料。
 
-✅ 已有資料　🟡 只有部分或空檔　⬜ 規劃中，檔案尚未產生（2026-12-22）
+每種資料各有一個子資料夾，一個月一個檔案；基本資料（`*-info.json`）放在領域外層。路徑由 `skills/data/market_months.py` 的 `month_path()` 統一產生。
+
+✅ 已有資料　🟡 只有部分或空檔　⬜ 規劃中，檔案尚未產生（2026-12-23）
 
 ```text
 data/
 ├── global-market/
-│   ├── ✅ global-market-indices-YYYY-MM.json        # 股價指數
-│   ├── ✅ global-market-macro-YYYY-MM.json          # 匯率、利率（目前仍含下列 alternatives 項目）
-│   └── ⬜ global-market-alternatives-YYYY-MM.json   # 黃金、原油、銅、VIX、比特幣
+│   ├── ✅ indices/global-market-indices-YYYY-MM.json             # 股價指數
+│   ├── ✅ macro/global-market-macro-YYYY-MM.json                 # 匯率、利率
+│   ├── ✅ alternatives/global-market-alternatives-YYYY-MM.json   # 黃金、原油、銅、VIX、比特幣
+│   ├── 🟡 economics/global-market-economics-YYYY-MM.json         # 經濟數據（來源尚未接入）
+│   └── 🟡 sentiment/global-market-sentiment-YYYY-MM.json         # 市場情緒（來源尚未接入）
 ├── international-market/
-│   ├── ✅ international-{indices,stocks,etfs}-info.json   # 基本資料
-│   ├── ✅ international-indices-YYYY-MM.json        # 國際指數
-│   ├── ✅ international-etfs-YYYY-MM.json           # 國際 ETF 行情
-│   └── ⬜ international-stocks-YYYY-MM.json         # 國際個股行情
+│   ├── ✅ international-{indices,stocks,etfs}-info.json          # 基本資料
+│   ├── ✅ indices/international-indices-YYYY-MM.json             # 國際指數
+│   ├── ✅ stocks/international-stocks-YYYY-MM.json               # 國際個股行情
+│   └── ✅ etfs/international-etfs-YYYY-MM.json                   # 國際 ETF 行情
 ├── us-etf/
-│   ├── ✅ us-etf-info.json                          # 基本資料
-│   ├── ✅ us-etf-market-YYYY-MM.json                # 每日行情
-│   ├── ✅ us-etf-holdings-YYYY-MM.json              # 成分股與權重
-│   └── ⬜ us-etf-corporate-YYYY-MM.json             # 配息、費率、公告
+│   ├── ✅ us-etf-info.json                                       # 基本資料
+│   ├── ✅ market/us-etf-market-YYYY-MM.json                      # 每日行情
+│   ├── ✅ holdings/us-etf-holdings-YYYY-MM.json                  # 成分股與權重
+│   └── ⬜ corporate/us-etf-corporate-YYYY-MM.json                # 配息、費率、公告
 ├── us-stock/
-│   ├── ✅ us-stock-info.json                        # 基本資料
-│   ├── ✅ us-stock-market-YYYY-MM.json              # 每日行情
-│   ├── ✅ us-stock-financial-YYYY-MM.json           # 營收、財報、EPS、ROE
-│   └── ✅ us-stock-corporate-YYYY-MM.json           # 股利、分割、8-K 公告
+│   ├── ✅ us-stock-info.json                                     # 基本資料
+│   ├── ✅ market/us-stock-market-YYYY-MM.json                    # 每日行情、本益比、股價淨值比、市值
+│   ├── ✅ financial/us-stock-financial-YYYY-MM.json              # 營收、財報、EPS、ROE
+│   └── ✅ corporate/us-stock-corporate-YYYY-MM.json              # 股利、分割、8-K 公告
 ├── tw-etf/
-│   ├── ✅ tw-etf-info.json                          # 基本資料
-│   ├── ✅ tw-etf-market-YYYY-MM.json                # 行情、預估淨值、折溢價
-│   ├── ✅ tw-etf-holdings-YYYY-MM.json              # 成分股與權重
-│   └── ✅ tw-etf-corporate-YYYY-MM.json             # 配息、分割
+│   ├── ✅ tw-etf-info.json                                       # 基本資料
+│   ├── ✅ market/tw-etf-market-YYYY-MM.json                      # 行情、預估淨值、折溢價
+│   ├── ✅ holdings/tw-etf-holdings-YYYY-MM.json                  # 成分股與權重
+│   └── ✅ corporate/tw-etf-corporate-YYYY-MM.json                # 配息、分割
 └── tw-stock/
-    ├── 🟡 tw-stock-info.json                        # 基本資料
-    ├── ⬜ tw-stock-market-YYYY-MM.json              # 行情、法人、融資融券
-    ├── ⬜ tw-stock-financial-YYYY-MM.json           # 月營收、財報、EPS、ROE
-    └── ⬜ tw-stock-corporate-YYYY-MM.json           # 股利、除權息、重大訊息
+    ├── 🟡 tw-stock-info.json                                     # 基本資料
+    ├── ⬜ market/tw-stock-market-YYYY-MM.json                    # 每日行情、本益比、股價淨值比、殖利率
+    ├── ⬜ financial/tw-stock-financial-YYYY-MM.json              # 月營收、財報、EPS、ROE
+    └── ⬜ corporate/tw-stock-corporate-YYYY-MM.json              # 股利、除權息、重大訊息
 ```
 
 ## 本機使用

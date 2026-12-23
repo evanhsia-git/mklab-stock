@@ -115,7 +115,7 @@ class TempUsStock(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def path(self, category, month):
-        return os.path.join(self.data, "us-stock", f"us-stock-{category}-{month}.json")
+        return os.path.join(self.data, market_months.month_path("us-stock", category, month))
 
     def read(self, category, month):
         with open(self.path(category, month), encoding="utf-8") as f:
@@ -147,6 +147,7 @@ class FinancialMonths(TempUsStock):
         filings.collect(out, "AAA", {"facts": {"us-gaap": {"Assets": {"units": {"USD": [{"end": 1}]}}}}})
         filings.collect(out, "BBB", {"facts": []})
         self.assertEqual(out, [])
+        os.makedirs(os.path.dirname(self.path("financial", "2026-08")), exist_ok=True)
         with open(self.path("financial", "2026-08"), "w", encoding="utf-8") as f:
             f.write("{broken")
         rows = filings.filing_rows("AAA", company(quarter()), today=TODAY)
@@ -303,8 +304,8 @@ class StockReader(TempUsStock):
     def test_missing_or_corrupt_new_files_fall_back(self):
         self.assertEqual(self.get("2026-12", "23"), self.OLD)
         self.month(("AAA", "2026-12-22", 11.0, True))
-        doc = self.load("us-stock/us-stock-market-2026-12.json")
-        self.save("us-stock/us-stock-market-2026-12.json", {**doc, "market_data": [["AAA"]]})
+        doc = self.load("us-stock/market/us-stock-market-2026-12.json")
+        self.save("us-stock/market/us-stock-market-2026-12.json", {**doc, "market_data": [["AAA"]]})
         self.assertEqual(self.get("2026-12", "23"), self.OLD)
 
 

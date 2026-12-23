@@ -37,7 +37,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from market_months import expand_month, expand_rows, id_name, is_entries, merge_entries, pack_month  # noqa: E402
+from market_months import expand_month, expand_rows, id_name, is_entries, merge_entries, month_path, pack_month  # noqa: E402
 
 TAIPEI_TZ = ZoneInfo("Asia/Taipei")
 
@@ -47,9 +47,6 @@ OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"
 # 這是 MKLAB 自訂驗證規格，不是 JSON Schema Draft-07。
 SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "schema",
                            "v2.2-domain-separation.schema.json")
-
-# 檔名前綴與領域名稱不同者（international-market/international-stocks-YYYY-MM.json）
-_FILE_PREFIX = {"international-market": "international"}
 
 # 精簡前逐列重複的固定資料：yf 等於 symbol、as_of 等於 date、market 與 source 在 meta，其餘在 *-info.json
 _REDUNDANT_FIELDS = {"yf", "market", "as_of", "source", "name", "tracks", "since", "stale"}
@@ -69,7 +66,7 @@ def _load_registry(path=SCHEMA_PATH):
         for name, rule in section["files"].items():
             if rule["type"] != "monthly":
                 continue
-            if name != f"{_FILE_PREFIX.get(domain, domain)}-{rule['category']}-YYYY-MM.json":
+            if name != os.path.basename(month_path(domain, rule["category"], "YYYY-MM")):
                 raise ValueError(f"{name} 的檔名與 category={rule['category']} 不符")
             data_key = rule["data_key"]
             entry = {
@@ -665,8 +662,7 @@ def write_month_file(
     if key_fields is None:
         key_fields = [id_name(domain), "as_of"] if packed else _get_key_fields(domain, category)
 
-    fname = f"{_FILE_PREFIX.get(domain, domain)}-{category}-{month}.json"
-    fpath = os.path.join(OUT, domain, fname)
+    fpath = os.path.join(OUT, month_path(domain, category, month))
 
     # ---- 步驟 1：驗證 key_fields ----
     ok, err = (True, None) if packed and expected_type == "object" else _validate_key_fields(key_fields, domain, category)
@@ -1165,8 +1161,7 @@ def deferred_structure(domain: str, category: str, month: str | None = None, sou
         month = _taipei_month()
 
     now_taipei = datetime.now(TAIPEI_TZ)
-    fname = f"{_FILE_PREFIX.get(domain, domain)}-{category}-{month}.json"
-    fpath = os.path.join(OUT, domain, fname)
+    fpath = os.path.join(OUT, month_path(domain, category, month))
 
     # 檢查既有檔案
     existing, read_error = _load_existing_month_file(fpath)
@@ -1310,7 +1305,7 @@ if __name__ == "__main__":
         check(rB["schema_valid"] is True, "B: Schema 驗證通過")
         check(rB["record_count"] == 2, f"B: record_count=2 (實際: {rB['record_count']})")
         # 驗證 macro 為物件，dict key 作為識別碼
-        macro_path = os.path.join(tmpdir, "global-market", "global-market-macro-2026-12.json")
+        macro_path = os.path.join(tmpdir, "global-market", "macro", "global-market-macro-2026-12.json")
         with open(macro_path, "r", encoding="utf-8") as fh:
             savedB = expand_month(_json.load(fh))
         check("macro" in savedB and isinstance(savedB["macro"], dict), "B: macro 為物件 (dict)")
@@ -1372,7 +1367,7 @@ if __name__ == "__main__":
         )
         check(rE["status"] == "complete", f"E: Macro 空 object 狀態可保存為 complete（狀態另由 meta 表示，實際: {rE['status']}）")
         check(rE["schema_valid"] is True, "E: Macro 空 object 仍通過完整 Schema 驗證")
-        with open(os.path.join(tmpdir, "global-market", "global-market-macro-2026-01.json"), "r", encoding="utf-8") as fh:
+        with open(os.path.join(tmpdir, "global-market", "macro", "global-market-macro-2026-01.json"), "r", encoding="utf-8") as fh:
             savedE = expand_month(_json.load(fh))
         check(savedE["macro"] == {}, "E: 首次 0/N 建立合法空 macro 物件")
 
@@ -1396,7 +1391,7 @@ if __name__ == "__main__":
             source="yfinance", month="2026-01",
             extra_meta={"success_count": 0, "expected_count": 2, "failed_indicators": ["usd_twd", "us10y"], "overall_status": "failed"},
         )
-        with open(os.path.join(tmpdir, "global-market", "global-market-macro-2026-01.json"), "r", encoding="utf-8") as fh:
+        with open(os.path.join(tmpdir, "global-market", "macro", "global-market-macro-2026-01.json"), "r", encoding="utf-8") as fh:
             savedE3 = expand_month(_json.load(fh))
         check(rE3["status"] == "complete" and rE3["record_count"] == 2, "E3: 0/N 不刪除既有 2 筆歷史")
         check(savedE3["meta"]["success_count"] == 0 and savedE3["meta"]["expected_count"] == 2, "E3: 本輪 success/expected 計數正確")
@@ -1462,7 +1457,7 @@ if __name__ == "__main__":
         # ---- 測試 H4: 既有檔案 Schema 錯誤時拒絕 Upsert (P1-1) ----
         print("\n--- 測試 H4: 既有檔案 Schema 錯誤時拒絕 Upsert (P1-1) ---")
         # 創建一個 JSON 語法正確但 Schema 錯誤的檔案（macro value 的 value 是字串而非數字）
-        p11_dir = os.path.join(tmpdir, "global-market")
+        p11_dir = os.path.join(tmpdir, "global-market", "macro")
         os.makedirs(p11_dir, exist_ok=True)
         p11_path = os.path.join(p11_dir, f"global-market-macro-{_taipei_month()}.json")
         bad_macro = {
@@ -1513,7 +1508,7 @@ if __name__ == "__main__":
 
         # ---- 測試 I: 損壞 JSON 不得覆蓋 ----
         print("\n--- 測試 I: 損壞 JSON 不得覆蓋 ---")
-        corrupt_dir = os.path.join(tmpdir, "global-market")
+        corrupt_dir = os.path.join(tmpdir, "global-market", "macro")
         os.makedirs(corrupt_dir, exist_ok=True)
         corrupt_path = os.path.join(corrupt_dir, f"global-market-macro-2026-01.json")
         with open(corrupt_path, "w") as fh:
@@ -1566,7 +1561,7 @@ if __name__ == "__main__":
         check(rKb["status"] == "deferred", f"K: deferred 狀態為 deferred (實際: {rKb['status']})")
         check(rKb.get("skipped") is True, "K: skipped=True (因既有檔案存在)")
         # 驗證檔案內容未被取代
-        sent_path = os.path.join(tmpdir, "global-market", "global-market-sentiment-2026-12.json")
+        sent_path = os.path.join(tmpdir, "global-market", "sentiment", "global-market-sentiment-2026-12.json")
         with open(sent_path, "r", encoding="utf-8") as fh:
             savedK = _json.load(fh)
         check("fear_greed" in savedK.get("sentiment", {}), "K: 既有 sentiment 資料未被覆蓋")
@@ -1587,7 +1582,7 @@ if __name__ == "__main__":
         print("\n--- 測試 M: 寫入失敗狀態判斷 ---")
         # 使用不存在的父目錄路徑，確保寫入失敗
         bad_parent = os.path.join(tmpdir, "nonexistent_parent_dir")
-        bad_path = os.path.join(bad_parent, "global-market", "global-market-indices-2026-12.json")
+        bad_path = os.path.join(bad_parent, "global-market", "indices", "global-market-indices-2026-12.json")
         # 不創建 bad_parent 目錄，確保 os.makedirs 會失敗（因為父目錄不存在且權限限制）
         # 實際上 os.makedirs 會嘗試創建，如果 tmpdir 存在，它可以創建子目錄。
         # 為了確保失敗，我們使用一個絕對路徑在只讀檔案系統中
@@ -1795,7 +1790,7 @@ if __name__ == "__main__":
         # ---- 測試 O0d: 無行情項目不得混入有效行情 records ----
         print("\n--- 測試 O0d: 無行情項目不得混入有效行情 records ---")
         # 讀取實際的 indices 檔案，驗證 unavailable_indices 已分離
-        actual_indices_path = _os_mod_o0.path.join(_repo_root_o0, "data", "global-market", "global-market-indices-2026-12.json")
+        actual_indices_path = _os_mod_o0.path.join(_repo_root_o0, "data", "global-market", "indices", "global-market-indices-2026-12.json")
         with open(actual_indices_path, "r", encoding="utf-8") as fh:
             actual_indices = expand_month(json.load(fh))
         indices_records = actual_indices.get("indices", [])

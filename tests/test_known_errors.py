@@ -3012,11 +3012,11 @@ try:
     with tempfile.TemporaryDirectory() as _us_etf_tmp:
         _us_etf_source = os.path.join(_us_etf_tmp, "us-etfs.json")
         _us_etf_dir = os.path.join(_us_etf_tmp, "us-etf")
-        os.makedirs(_us_etf_dir)
+        os.makedirs(os.path.join(_us_etf_dir, "market"))
         _us_etf_now = _us_etf_mod.datetime.now(_us_etf_mod.TAIPEI_TZ)
         _us_etf_month = _us_etf_now.strftime("%Y-%m")
         _us_etf_target = os.path.join(
-            _us_etf_dir, f"us-etf-market-{_us_etf_month}.json")
+            _us_etf_dir, "market", f"us-etf-market-{_us_etf_month}.json")
         _us_etf_original = b'{"last_known_good":true}\\n'
         with open(_us_etf_source, "w", encoding="utf-8") as _f:
             json.dump({"meta": {"as_of": "2026-12-18 02:43:05 UTC"},

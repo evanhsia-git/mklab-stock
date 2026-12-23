@@ -858,11 +858,11 @@ async function t(name, fn) {
     const day = d => `${month}-${d}`;
     const meta = category => ({ data_domain: 'global-market', data_category: category, month });
     const files = {
-      [`global-market-indices-${month}`]: { meta: meta('indices'), indices: [{ yf: '^TWII', close: 2, as_of: day('02') }, { yf: '^TWII', close: 1, as_of: day('01') }] },
-      [`international-indices-${month}`]: { meta: {}, indices: [{ code: '^HSI', close: 3, as_of: day('01') }, { code: '^HSI', close: 4, as_of: day('02') }] },
-      [`international-etfs-${month}`]: { meta: {}, etfs: [{ code: '2800.HK', close: 5, as_of: day('01') }, { code: '2800.HK', close: 6, as_of: day('02') }] },
-      [`global-market-macro-${month}`]: { meta: meta('macro'), macro: { usd_twd: { value: 33 }, gold: { value: 1 } } },
-      [`global-market-alternatives-${month}`]: { meta: meta('alternatives'), alternatives: { gold: { value: 2 } } },
+      [`data/global-market/indices/global-market-indices-${month}.json`]: { meta: meta('indices'), indices: [{ yf: '^TWII', close: 2, as_of: day('02') }, { yf: '^TWII', close: 1, as_of: day('01') }] },
+      [`data/international-market/indices/international-indices-${month}.json`]: { meta: {}, indices: [{ code: '^HSI', close: 3, as_of: day('01') }, { code: '^HSI', close: 4, as_of: day('02') }] },
+      [`data/international-market/etfs/international-etfs-${month}.json`]: { meta: {}, etfs: [{ code: '2800.HK', close: 5, as_of: day('01') }, { code: '2800.HK', close: 6, as_of: day('02') }] },
+      [`data/global-market/macro/global-market-macro-${month}.json`]: { meta: meta('macro'), macro: { usd_twd: { value: 33 }, gold: { value: 1 } } },
+      [`data/global-market/alternatives/global-market-alternatives-${month}.json`]: { meta: meta('alternatives'), alternatives: { gold: { value: 2 } } },
       'data/indices.json': { indices: [], etfs: [], macro: { usd_twd: { value: 0 }, gold: { value: 0 }, vix: { value: 9 } } },
     };
     const env = without => makeEnv(url => {
@@ -878,7 +878,7 @@ async function t(name, fn) {
     const macro = await env().macro();
     assert.strictEqual(macro.gold.value, 2, '已搬到 alternatives 的指標不可採 macro 的舊值');
     assert.strictEqual(macro._source, 'new-monthly');
-    const partial = await env(`global-market-alternatives-${month}`).macro();
+    const partial = await env(`data/global-market/alternatives/global-market-alternatives-${month}.json`).macro();
     assert.strictEqual(partial.usd_twd.value, 33);
     assert.strictEqual(partial.vix.value, 9, 'alternatives 缺檔時由 indices.json 補上');
   });

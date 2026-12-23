@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P4 美股個股公司事件：現金股利與股票分割 → data/us-stock/us-stock-corporate-YYYY-MM.json。
+"""P4 美股個股公司事件：現金股利與股票分割 → data/us-stock/corporate/us-stock-corporate-YYYY-MM.json。
 
 來源為 Yahoo 日線附帶的股利與分割紀錄，一次批次下載全部個股。
 每天檢查上個月 1 日至今；月份檔中還沒有股利的月份（首次執行或曾經失敗）會自動往前補，
@@ -52,7 +52,7 @@ def events_from_bars(symbol, bars, start):
 def start_date(today, domain="us-stock"):
     """要檢查的起始日：上個月 1 日，或最早一個還沒有股利紀錄的月份。"""
     done = set()
-    for path in glob.glob(os.path.join(writer.OUT, domain, f"{domain}-corporate-????-??.json")):
+    for path in glob.glob(os.path.join(writer.OUT, writer.month_path(domain, "corporate", "????-??"))):
         try:
             with open(path, encoding="utf-8") as f:
                 doc = json.load(f)
