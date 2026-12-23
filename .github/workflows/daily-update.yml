@@ -213,6 +213,7 @@ jobs:
         || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
       )
     runs-on: ubuntu-latest
+    timeout-minutes: 90  # 不含排隊；避免卡住的 job 長時間占用推送鎖
     steps:
       - uses: actions/checkout@v5
         with:
@@ -241,21 +242,7 @@ jobs:
           MODE="${{ steps.ctx.outputs.mode }}"
           DOW="${{ steps.ctx.outputs.dow }}"
           DUE=""
-          add(){ DUE="$DUE $1"; }
-          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
-          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
-          ckd(){
-            local rc=0
-            if python scripts/update_state.py check "$1"; then
-              add "$1"
-            else
-              rc=$?
-              if [[ "$rc" -ne 1 ]]; then
-                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
-                add "$1"
-              fi
-            fi
-          }
+          source scripts/due_gate.sh
           if [[ "${{ inputs.group }}" == "tw-stock-daily-only" ]]; then
             # 專用手動驗證入口：只執行台股每日行情鏈，不觸發 ROE／財報／其他市場。
             add tw-stock-daily
@@ -338,9 +325,9 @@ jobs:
           python skills/data/repair_history.py && python skills/data/detect_corporate_actions.py
           # 2026-12-10（Ivan）：順序修正——build_kline 必須在 compute_indicators 之前。
           # 原順序 compute_indicators(L156) → build_kline(L161) 使 stocks.json 的 chg_*
-          # 用舊 K 緿計算，K 緿更新（抓到 12-09 行情）後指標未同步重算——
-          # QA 的 PR70 一致性檢查（stocks.json vs K 緿重算）炸出 2454 存 -5.39 vs 算 -6.36
-          # （daily-update #387/#388）。K 緿先重建，指標與 QA 重算才同源。
+          # 用舊 K 線計算，K 線更新（抓到 12-09 行情）後指標未同步重算——
+          # QA 的 PR70 一致性檢查（stocks.json vs K 線重算）炸出 2454 存 -5.39 vs 算 -6.36
+          # （daily-update #387/#388）。K 線先重建，指標與 QA 重算才同源。
           python skills/data/build_kline.py
           python skills/data/compute_indicators.py
           python skills/data/integrate_official_company.py
@@ -455,6 +442,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'tw-etf'))
       || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 10 * * 6,0' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 22 * * 1-5'))
     runs-on: ubuntu-latest
+    timeout-minutes: 90  # 不含排隊；避免卡住的 job 長時間占用推送鎖
     steps:
       - uses: actions/checkout@v5
         with:
@@ -482,21 +470,7 @@ jobs:
           MODE="${{ steps.ctx.outputs.mode }}"
           DOW="${{ steps.ctx.outputs.dow }}"
           DUE=""
-          add(){ DUE="$DUE $1"; }
-          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
-          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
-          ckd(){
-            local rc=0
-            if python scripts/update_state.py check "$1"; then
-              add "$1"
-            else
-              rc=$?
-              if [[ "$rc" -ne 1 ]]; then
-                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
-                add "$1"
-              fi
-            fi
-          }
+          source scripts/due_gate.sh
           if [[ "$LATE" == "true" && "${{ needs.schedule-guard.outputs.tw_session }}" == "true" ]]; then
             echo "美股早班於台股盤中晚到：略過台股 ETF，由後續班次更新"
           elif [[ "$LATE" == "true" && "$SCHED" == "30 9 * * 1-5" ]]; then
@@ -634,6 +608,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-stock'))
       || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
     runs-on: ubuntu-latest
+    timeout-minutes: 120  # 不含排隊；避免卡住的 job 長時間占用推送鎖
     steps:
       - uses: actions/checkout@v5
         with:
@@ -659,20 +634,7 @@ jobs:
           LATE="${{ needs.schedule-guard.outputs.late }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
-          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
-          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
-          ckd(){
-            local rc=0
-            if python scripts/update_state.py check "$1"; then
-              DUE="$DUE $1"
-            else
-              rc=$?
-              if [[ "$rc" -ne 1 ]]; then
-                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
-                DUE="$DUE $1"
-              fi
-            fi
-          }
+          source scripts/due_gate.sh
           if [[ "$LATE" == "true" ]]; then
             ckd us-stock-daily
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
@@ -713,11 +675,11 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-stock-daily')
         run: python skills/data/fetch_us_stock_corporate.py || echo "::warning::美股公司事件更新失敗（不阻擋主流程）"
 
-      # ── 美股一年 K 緿（Phase 8B P2）：651 檔增量更新（as_of 達最近美東完成交易日即跳過），
-      #    Adj Close 分離第 7 欄；失敗不擋主流程（K 緿為歷史擴充，非當日發布必需）。
-      - name: 美股一年 K 緿（增量）
+      # ── 美股一年 K 線（Phase 8B P2）：651 檔增量更新（as_of 達最近美東完成交易日即跳過），
+      #    Adj Close 分離第 7 欄；失敗不擋主流程（K 線為歷史擴充，非當日發布必需）。
+      - name: 美股一年 K 線（增量）
         if: contains(env.RAN_TASKS, 'us-stock-daily')
-        run: python skills/data/fetch_us_kline.py || echo "::warning::美股 K 緿更新失敗（不阻擋主流程）"
+        run: python skills/data/fetch_us_kline.py || echo "::warning::美股 K 線更新失敗（不阻擋主流程）"
       # ── append_prices 正式寫入（US，3B-2B-1 影子期結束轉正，2026-12-04 Ivan 授權）──
       # - 掛在 fetch_us_kline.py 之後（kline 產生後立即合併進 prices 年度檔）
       # - 正式寫入：無 --dry-run、無 continue-on-error——exit 2（partial）/exit 3（failed）
@@ -777,6 +739,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'us-etf'))
       || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
     runs-on: ubuntu-latest
+    timeout-minutes: 90  # 不含排隊；避免卡住的 job 長時間占用推送鎖
     steps:
       - uses: actions/checkout@v5
         with:
@@ -802,20 +765,7 @@ jobs:
           LATE="${{ needs.schedule-guard.outputs.late }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
-          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
-          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
-          ckd(){
-            local rc=0
-            if python scripts/update_state.py check "$1"; then
-              DUE="$DUE $1"
-            else
-              rc=$?
-              if [[ "$rc" -ne 1 ]]; then
-                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
-                DUE="$DUE $1"
-              fi
-            fi
-          }
+          source scripts/due_gate.sh
           if [[ "$LATE" == "true" ]]; then
             ckd us-etf-daily; ckd us-etf-holdings
           elif [[ "$SCHED" == "30 22 * * 1-5" ]]; then
@@ -891,6 +841,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && (inputs.group == 'all' || inputs.group == 'global-market'))
       || (github.event_name == 'schedule' && needs.schedule-guard.outputs.allowed == 'true' && (github.event.schedule == '30 9 * * 1-5' || github.event.schedule == '30 22 * * 1-5' || github.event.schedule == '0 13 * * *' || github.event.schedule == '0 15 * * 1-5'))
     runs-on: ubuntu-latest
+    timeout-minutes: 90  # 不含排隊；避免卡住的 job 長時間占用推送鎖
     steps:
       - uses: actions/checkout@v5
         with:
@@ -916,20 +867,7 @@ jobs:
           LATE="${{ needs.schedule-guard.outputs.late }}"
           MODE="${{ steps.ctx.outputs.mode }}"
           DUE=""
-          # exit 0=到期、1=未到期、2+=檢查器異常。異常時 fail-open 執行更新，
-          # 絕不可把 checker error 靜默當成 NOT-DUE，避免過期行情被永久跳過。
-          ckd(){
-            local rc=0
-            if python scripts/update_state.py check "$1"; then
-              DUE="$DUE $1"
-            else
-              rc=$?
-              if [[ "$rc" -ne 1 ]]; then
-                echo "::warning::due-gate 檢查 $1 失敗（exit=$rc），採 fail-open 執行更新"
-                DUE="$DUE $1"
-              fi
-            fi
-          }
+          source scripts/due_gate.sh
           if [[ "$LATE" == "true" && "$SCHED" == "30 9 * * 1-5" ]]; then
             ckd global-indices
           elif [[ "$LATE" == "true" && "$SCHED" == "30 22 * * 1-5" ]]; then
@@ -1136,7 +1074,7 @@ jobs:
 
           ok=0
           changed=0
-          for attempt in 1 2; do
+          for attempt in 1 2 3; do
             git add data/coverage.json data/gaps.json data/reference/official-no-close-daily.json data/reference/trade-calendar.json
 
             # 先檢查 staged diff；只有確定無變更才可視為正常 no-op。
@@ -1153,16 +1091,17 @@ jobs:
               exit 1
             fi
 
-            if git pull --rebase -q origin main; then
+            # 取得最新 main 後立刻推送；推送前又有新 commit 進 main 時，與 rebase 衝突一樣重新生成。
+            if git pull --rebase -q origin main && git push origin HEAD:refs/heads/main; then
               ok=1
               changed=1
               break
             fi
 
-            echo "::warning::rebase 衝突（第 ${attempt} 次），abort 後重抓 origin/main 重新生成稽核再試"
-            git rebase --abort || true
-            if [ "$attempt" -eq 2 ]; then
-              echo "::error::稽核 rebase 連續兩次失敗，中止"
+            echo "::warning::rebase 或 push 失敗（第 ${attempt} 次），重抓 origin/main 重新生成稽核再試"
+            git rebase --abort 2>/dev/null || true
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::稽核連續三次無法推送，中止"
               exit 1
             fi
             git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
@@ -1176,7 +1115,6 @@ jobs:
           fi
 
           if [ "$changed" = "1" ]; then
-            git push
             LOCAL_SHA=$(git rev-parse HEAD)
             git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
             if ! git merge-base --is-ancestor "$LOCAL_SHA" refs/remotes/origin/main; then
@@ -1197,7 +1135,7 @@ jobs:
             exit 0
           fi
 
-          # 自動重試會以 group=all 重跑（含台股）；台股盤中不得觸發，交由後續班次補齊。
+          # 自動重試可能重跑台股；台股盤中不得觸發，交由後續班次補齊。
           if [[ "${{ github.event_name }}" == "schedule" && "${{ needs.schedule-guard.outputs.tw_session }}" == "true" ]]; then
             echo "台股盤中：不自動重試，由後續班次的到期判斷補齊"
             exit 0
@@ -1291,9 +1229,21 @@ jobs:
           fi
           echo "確認暫時性錯誤；第 $NEXT_ATTEMPT 次重試前等待 ${WAIT_SECONDS} 秒"
           sleep "$WAIT_SECONDS"
+          # 只有一個資料 job 失敗時，只重跑該組（job 名稱即 group 名稱）；多個失敗才重跑全部到期任務。
+          RETRY_GROUP=all
+          if [[ "$FAILED_COUNT" == "1" ]]; then
+            case "$(jq -r '.[0].name' <<< "$FAILED_JOBS")" in
+              tw-stock) RETRY_GROUP=tw-stock ;;
+              tw-etf) RETRY_GROUP=tw-etf ;;
+              us-stock) RETRY_GROUP=us-stock ;;
+              us-etf) RETRY_GROUP=us-etf ;;
+              global-market) RETRY_GROUP=global-market ;;
+            esac
+          fi
           gh workflow run daily-update.yml --ref "${{ github.ref_name }}" \
-            -f mode=due-only -f retry="$NEXT_ATTEMPT"
-          echo "已觸發受控重試（retry=$NEXT_ATTEMPT；due-only）"
+            -f group="$RETRY_GROUP" -f mode=due-only -f retry="$NEXT_ATTEMPT"
+          echo "已觸發受控重試（group=$RETRY_GROUP；retry=$NEXT_ATTEMPT；due-only）"
+  # 每月 1 日核實；手動只在 group=all 時執行，單一組別、watchdog 補跑與自動重試都不跑。
   p3-untreaded-audit:
     needs: [schedule-guard, retry-or-report]
     if: >-
@@ -1302,7 +1252,8 @@ jobs:
       needs.schedule-guard.outputs.allowed == 'true' &&
       (
         (github.event_name == 'schedule' && github.event.schedule == '0 1 1 * *') ||
-        (github.event_name == 'workflow_dispatch' && github.event.inputs.mode != 'dry-run')
+        (github.event_name == 'workflow_dispatch' && github.event.inputs.mode != 'dry-run' &&
+         github.event.inputs.group == 'all' && github.event.inputs.source != 'watchdog' && github.event.inputs.retry == '0')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 15
