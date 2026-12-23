@@ -906,13 +906,14 @@ def audit(mode="full", cutoff_override=None, now=None):
         print(f"[audit] ⚠️ 逐日核對登錄驗證失敗（維持 candidate）：{_oe}")
 
     def _append_untraded(sym, ev_dates):
-        """先扣掉逐日核對已確認的日期，其餘維持 candidate。"""
+        """先扣掉逐日核對已確認的日期，其餘維持 candidate；回傳是否已全數核實。"""
         _rec = _day_syms.get(sym) or {"no_close": [], "no_row": []}
         _done, _left = split_officially_verified(ev_dates, _rec["no_close"] + _rec["no_row"])
         if any(_done.values()):
             gaps.append(daily_verified_entry(sym, _done, sym in suspended, _rec, _day_meta))
         if any(_left.values()):
             gaps.append(untraded_gap_entry(sym, _left, sym in suspended))
+        return not any(_left.values())
     _fully_verified = set()  # 候選日期全數官方核實之 sym（供 PARTIAL_KLINE disposition 判定）
     for sym, ev_dates in sorted(untraded_by_sym.items()):
         _off = _off_syms.get(sym) or {}
@@ -926,11 +927,13 @@ def audit(mode="full", cutoff_override=None, now=None):
                     "zero_trade_dates": _off.get("zero_trade_dates") or [],
                     "no_close_dust_dates": _off.get("no_close_dust_dates") or []}))
             if _rem["close_null"] or _rem["snapshot_absent"]:
-                _append_untraded(sym, _rem)
+                _done_all = _append_untraded(sym, _rem)
             else:
-                _fully_verified.add(sym)
+                _done_all = True
         else:
-            _append_untraded(sym, ev_dates)
+            _done_all = _append_untraded(sym, ev_dates)
+        if _done_all:
+            _fully_verified.add(sym)
     coverage.append(_entry(
         "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
         BUILD_START, cutoff, expected_total, actual_total, actual_total,

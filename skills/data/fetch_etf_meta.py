@@ -35,7 +35,7 @@ import scope_rules  # noqa: E402  六檔期貨 ETF allowlist——與 fetch_data
 from etf_fee_rules import compute_fee_fields  # noqa: E402  個別 ETF 規則；禁止套用通用級距
 
 
-def build_etfs(twse, tpex, prev_etfs, notes=None):
+def build_etfs(twse, tpex, prev_etfs, notes=None, pending_syms=()):
     """合併端點資料與上次結果，套用 U 尾 allowlist 保留機制（純函式，便於回歸測試）。
 
     2026-12-05 修復（取代 2026-12-02 的「U 尾排除」——該指示已由 2026-12-04 PR #32
@@ -45,6 +45,8 @@ def build_etfs(twse, tpex, prev_etfs, notes=None):
       B. 官方投資篩選器端點結構性不含 U 尾期貨 ETF——上次 etf-meta.json 已存在的六檔，
          必須「完整原紀錄」保留（費率、來源 URL、驗證狀態等全部既有欄位，不得只重建
          代碼與名稱），加 meta_scope="previous_preserved" 標記，防止每日重建洗掉已驗證資料。
+      D. 官方已公告上市、但篩選器尚未收錄的新 ETF（pending_syms＝etf-classification-overrides.json）
+         比照 B 保留上次紀錄；篩選器收錄後自動改用官方資料。實例：2026-12-23 週更洗掉 00423A、00425A。
       C. 一般 U 尾代號（7xxxxU 權證等）仍排除，與 fetch_data.py 口徑一致。
     """
     notes = notes if notes is not None else []
@@ -59,7 +61,7 @@ def build_etfs(twse, tpex, prev_etfs, notes=None):
     # B) U 尾六檔保留：端點未回傳、但上次結果已存在 → 完整原紀錄保留（含費率與 provenance）
     present = {str(r.get("sym", "")) for r in etfs}
     preserved_syms = []
-    for sym in sorted(scope_rules.FUTURES_ETF_SYMBOLS):
+    for sym in sorted(set(scope_rules.FUTURES_ETF_SYMBOLS) | set(pending_syms)):
         if sym in present or sym not in prev_by_sym:
             continue
         preserved = dict(prev_by_sym[sym])
@@ -67,7 +69,7 @@ def build_etfs(twse, tpex, prev_etfs, notes=None):
         etfs.append(preserved)
         preserved_syms.append(sym)
     if preserved_syms:
-        notes.append("端點未含 U 尾期貨 ETF，從上次結果完整保留 "
+        notes.append("端點未含 U 尾期貨 ETF 或新上市 ETF，從上次結果完整保留 "
                      f"{len(preserved_syms)} 檔：{'/'.join(preserved_syms)}")
     return etfs, preserved_syms
 
@@ -252,6 +254,16 @@ def fetch_twse():
     if not rows:
         raise ValueError("TWSE CSV 解析後 0 檔")
     return rows, "auto"
+
+
+def load_pending_syms():
+    """官方已公告上市、篩選器尚未收錄的 ETF 代號；登錄檔缺失或格式錯誤時回空集合並警告。"""
+    try:
+        with open(os.path.join(DATA, "reference", "etf-classification-overrides.json"), encoding="utf-8") as f:
+            return {e["sym"] for e in json.load(f)["etfs"]}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"[warn] 新上市 ETF 登錄讀取失敗（{e}），本輪不保留", file=sys.stderr)
+        return set()
 
 
 def load_prev():
@@ -540,7 +552,7 @@ def main(argv=None):
         return 2
 
     # U 尾處理改由 build_etfs()（2026-12-05）：移除 2026-12-02 舊排除、改 allowlist 保留機制
-    etfs, preserved_syms = build_etfs(twse, tpex, prev_etfs, notes)
+    etfs, preserved_syms = build_etfs(twse, tpex, prev_etfs, notes, load_pending_syms())
     # ETF Holdings 狀態必須以同一輪的 holdings 與來源狀態推導；讀取失敗即停止，不得發布假狀態。
     try:
         with open(os.path.join(DATA, "etf-holdings.json"), encoding="utf-8") as f:
@@ -557,7 +569,7 @@ def main(argv=None):
         f"{key}={value}" for key, value in sorted(holdings_status_counts.items())
     ))
     if preserved_syms:
-        print(f"[fetch_etf_meta] U 尾期貨 ETF 保留 {len(preserved_syms)} 檔（meta_scope=previous_preserved）")
+        print(f"[fetch_etf_meta] U 尾期貨與新上市 ETF 保留 {len(preserved_syms)} 檔（meta_scope=previous_preserved）")
     try:
         sitca_distribution = fetch_sitca_distribution()
         sitca_matched = 0

@@ -218,6 +218,9 @@ def main(argv=None):
     pending = pending_dates(_load("gaps.json"))
     market_of = {s: ("TPEX" if str(r.get("market")).upper() == "TPEX" else "TWSE")
                  for s, r in (_load("reference/delisted-securities.json").get("securities") or {}).items()}
+    # 當日無列的代號（停牌等）會暫離 stocks.json；市場別沿用先前核實的登錄
+    market_of.update({s: r["market"] for s, r in (_load("reference/official-no-close-daily.json").get("symbols") or {}).items()
+                      if r.get("market") in SOURCES})
     market_of.update({r["sym"]: r.get("source") for r in _load("stocks.json").get("stocks", [])
                       if r.get("source") in SOURCES})
     keys = sorted({(market_of[s], d) for s, ds in pending.items() if s in market_of for d in ds},
