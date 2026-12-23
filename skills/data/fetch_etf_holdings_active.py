@@ -1188,20 +1188,30 @@ def fetch_moneydj_all(code, name):
     table = re.search(r'<table[^>]*id="[^"]*_stable3"[^>]*>(.*?)</table>', page, re.S)
     if not date_match or not table:
         raise AdapterError(f"moneydj {code}: 缺少資料日期或全部持股表")
-    holdings = []
+    rows = {}
     for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", table.group(1), re.S):
         cells = [_strip_tags(c).strip() for c in re.findall(r"<td\b[^>]*>(.*?)</td>", tr, re.S)]
         if len(cells) != 3:
             continue  # 表頭
         weight, shares = to_num(cells[1]), to_num(cells[2])
-        if weight is None:
+        if weight is None and cells[1] != "N/A":
             raise AdapterError(f"moneydj {code}: 權重無法解析 {cells}")
         ticker = re.search(r"\(([0-9A-Z]+)\.[A-Z]+\)$", cells[0])
         holding_name = re.sub(r"\([^)]*\)$", "", cells[0]).strip() if ticker else cells[0]
-        holdings.append((ticker.group(1) if ticker else cells[0], holding_name, weight,
-                         None if shares is None else int(shares)))
+        key = ((ticker.group(1) if ticker else cells[0]).upper(), holding_name)
+        # 頁面未列 ISIN：同名的不同券次（144A／Reg S）或股別會重複出現，合併權重與股數
+        old = rows.get(key, (None, None))
+        rows[key] = tuple(b if a is None else a if b is None else a + b for a, b in zip(old, (weight, shares)))
+    weights = [w for w, _ in rows.values() if w is not None]
+    limit = _dr.etf_weight_limit(code.upper())
+    if not weights or not 80 <= abs(sum(weights)) <= limit or max(map(abs, weights)) > limit:
+        raise AdapterError(f"moneydj {code}: 權重合計 {sum(weights):.2f} 超出 80-{limit}")
+    # 期貨空頭的口數、權重可為負；沒有市值的列權重留空，排在最後
+    holdings = [[c, n, None if w is None else round(w, 4), None if s is None else int(s)]
+                for (c, n), (w, s) in rows.items()]
+    holdings.sort(key=lambda h: h[2] is None)
     y, m, d = (int(x) for x in date_match.groups())
-    return f"{y:04d}-{m:02d}-{d:02d}", validate_holdings(holdings, code, w_min=80.0), {
+    return f"{y:04d}-{m:02d}-{d:02d}", holdings, {
         "n": None,
         "source_note": "MoneyDJ 第三方「全部持股」頁；非投信官方直出，債券以名稱識別，n 保留 null",
     }
@@ -1267,6 +1277,16 @@ def main():
     targets, unsupported = _dr.select_etf_holding_targets(
         sdoc, doc, mdoc, ACTIVE_CODE_RE, ISSUER_TO_SRC, set(FETCHERS), only)
     print(f"[active-etf] 目標 {len(targets)} 檔：{[s for s, _, _, _ in targets]}")
+    # 其餘來源都沒更新到的 ETF（沒有基準日、沒有權重或過期）改用有日期的 MoneyDJ 全部持股頁；
+    # 失敗時保留既有資料，下一期再試，不影響本來源的成敗
+    chosen = {t[0] for t in targets}
+    today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
+    outdated = [(m["sym"], "MONEYDJ_ALL", m.get("name") or m["sym"], m.get("issuer") or "")
+                for m in mdoc.get("etfs") or [] if m.get("sym") in holdings and m["sym"] not in chosen
+                and (not only or m["sym"] in only) and _dr.is_holding_outdated(holdings[m["sym"]], today)]
+    refresh = {t[0] for t in outdated}
+    print(f"[active-etf] 另更新過期或無基準日的持股 {len(outdated)} 檔")
+    targets = targets + outdated
     if unsupported:
         print(f"[active-etf] 缺持股且尚無支援 adapter 的 ETF：{unsupported}")
 
@@ -1313,15 +1333,16 @@ def main():
             extra = "；受益人數 " + str(meta.get("holders")) if meta.get("holders") else ""
             print(f"  [{i}/{len(targets)}] {sym}（{src}）✅ {len(items)} 檔持股, asof={data_date}{extra}")
         except Exception as ex:  # 單檔例外必須轉成可重試的失敗，不得中止後回報成功
-            fail.append(sym)
-            if not dry:
-                mark_stale_on_failure(holdings, [sym])
+            if sym not in refresh:
+                fail.append(sym)
+                if not dry:
+                    mark_stale_on_failure(holdings, [sym])
             print(f"  [{i}/{len(targets)}] {sym}（{src}）❌ {type(ex).__name__}: {ex}")
         time.sleep(0.6)
 
     print(f"\n[active-etf] 成功 {len(ok)}／失敗 {len(fail)}；失敗清單 {fail}")
-    result = {"schema_version": 1, "requested_symbols": [sym for sym, _, _, _ in targets],
-              "succeeded_symbols": ok, "failed_symbols": fail, "unsupported_symbols": unsupported}
+    result = {"schema_version": 1, "requested_symbols": [sym for sym, _, _, _ in targets if sym not in refresh],
+              "succeeded_symbols": [sym for sym in ok if sym not in refresh], "failed_symbols": fail, "unsupported_symbols": unsupported}
     print("RESULT_JSON=" + json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     if dry:
         print("[active-etf] --dry-run：未寫入")

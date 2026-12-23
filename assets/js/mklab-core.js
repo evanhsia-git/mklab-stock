@@ -15,6 +15,37 @@
 (function (global) {
   'use strict';
 
+  // ---------- ETF 費率（全站唯一口徑；來源 data/tw-etf-fees.json）----------
+  // 只採用已由官方核實的費率；未核實者一律留空，不以第三方參考值代替。
+  // 官方列出級距、但未寫明分段累進或整體適用時，有效費率給範圍 [低, 高]。
+  function etfFee(fund){
+    const f = fund || {}, m = f.management_fee || {}, c = f.custody_fee || {}, e = f.effective_fee || {};
+    if (f.fee_verified !== true) return {
+      management_fee: null, custody_fee: null, total_fee: null, fee_type: 'unknown', fee_verified: 'pending',
+      management_fee_range: null, custody_fee_range: null, total_fee_range: null, fee_tiers: null,
+      management_fee_method: null, custody_fee_method: null, fee_calculation_basis_aum_100m: null,
+      fee_asof: null, fee_source: null, fee_source_url: null };
+    const mr = e.management_fee_range_pct || null, cr = e.custody_fee_range_pct || null;
+    const lo = (r, v) => r ? r[0] : v, hi = (r, v) => r ? r[1] : v, sum = (a, b) => Number((a + b).toFixed(6));
+    const mv = e.management_fee_pct, cv = e.custody_fee_pct;
+    const known = (mr || mv != null) && (cr || cv != null);
+    return {
+      management_fee: mv != null ? mv : null, custody_fee: cv != null ? cv : null,
+      total_fee: e.total_fee_pct != null ? e.total_fee_pct : null,
+      management_fee_range: mr, custody_fee_range: cr,
+      total_fee_range: (mr || cr) && known ? [sum(lo(mr, mv), lo(cr, cv)), sum(hi(mr, mv), hi(cr, cv))] : null,
+      fee_type: m.method === 'fixed' && c.method === 'fixed' ? 'fixed' : 'tiered', fee_verified: true,
+      management_fee_method: m.method, custody_fee_method: c.method,
+      fee_tiers: { management_fee: m.tiers, custody_fee: c.tiers },
+      fee_calculation_basis_aum_100m: e.aum_100m != null ? e.aum_100m : null, fee_asof: e.as_of || null,
+      fee_source: m.notes || null, fee_source_url: m.source_url || null };
+  }
+  function feeText(r, key){
+    const range = r[key + '_range'];
+    if (r[key] != null) return Number(r[key]).toFixed(Math.abs(r[key] * 100 - Math.round(r[key] * 100)) < 1e-6 ? 2 : 3) + '%';
+    return Array.isArray(range) ? Number(range[0]).toFixed(3) + '～' + Number(range[1]).toFixed(3) + '%' : '-';
+  }
+
   // ---------- 欄位註冊表（全站唯一來源）----------
   // type: num | pct | str | html | act
   //   num  : 數值排序，(v==null?-Infinity:v) 比較；格式化交給 fmt
@@ -101,17 +132,18 @@
     div_cash: { label:'最近現金股利(元)', type:'num', sortable:true, defDir:-1, fmt:r=>r.div_cash_latest!=null?Number(r.div_cash_latest).toFixed(2):'-' },
     rsi14: { label:'RSI(14)', type:'num', sortable:true, fmt:r=>r.rsi14!=null?r.rsi14:'-' },
     pos52w_level: { label:'52週位階(1-5)', type:'num', sortable:true, fmt:r=>r.pos52w_level!=null?r.pos52w_level:'-' },
-    // ETF 經理費／保管費：依個別基金規則或第三方參考資料；來源與驗證狀態由 fee_verified 標示。
-    management_fee: { label:'經理費%', type:'num', sortable:true, fmt:r=>r.management_fee!=null?Number(r.management_fee).toFixed(2)+'%':'-' },
-    custody_fee:    { label:'保管費%', type:'num', sortable:true, fmt:r=>r.custody_fee!=null?Number(r.custody_fee).toFixed(2)+'%':'-' },
+    // ETF 經理費／保管費：由 etfFee() 提供，只有官方核實值；級距算法未寫明者顯示範圍。
+    management_fee: { label:'經理費%', type:'num', sortable:true, fmt:r=>feeText(r,'management_fee') },
+    custody_fee:    { label:'保管費%', type:'num', sortable:true, fmt:r=>feeText(r,'custody_fee') },
     // 合計費率來源徽章：true/'official'=官方已驗證；false=未通過；pending=待核實。
     // 無 fee_verified 的其他表格仍不顯示來源標籤。
     total_fee:      { label:'合計費率%', type:'num', sortable:true, defDir:-1, fmt:r=>{
-                        if (r.total_fee==null) return '-';
+                        const text = feeText(r,'total_fee');
+                        if (text==='-') return text;
                         const tag = (r.fee_verified === true || r.fee_verified === 'official') ? '（官方）'
                                   : r.fee_verified === false ? '（未通過）'
                                   : (r.fee_verified === 'pending' || r.fee_verified) ? '（估算·待核實）' : '';
-                        return Number(r.total_fee).toFixed(2)+'%'+tag;
+                        return text+tag;
                       }},
     market_cap: { label:'市值(元)', type:'num', sortable:true, fmt:r=>r.market_cap!=null?r.market_cap:'-' },
     beneficiaries: { label:'受益人數', type:'num', sortable:true, defDir:-1, fmt:r=>r.beneficiaries!=null?Number(r.beneficiaries).toLocaleString():'-' },
@@ -913,6 +945,7 @@
   global.MKLAB = global.MKLAB || {};
   global.MKLAB.COLUMNS = COLUMNS;
   global.MKLAB.DataTable = create;
+  global.MKLAB.etfFee = etfFee;
   global.MKLAB.cellPct = cellPct;
   global.MKLAB.chgClass = chgClass;
   global.MKLAB.chgLine = chgLine;
@@ -1026,10 +1059,8 @@
     const etfSet = new Set(((cls && cls.etfs) || []).map(e => e.sym));
     const meta = await MKLAB.data.json('stocks').catch(() => null);
     const isEtf = r => r.security_type ? r.security_type === 'etf' : etfSet.has(String(r.sym));
-    // ETF 費率由個別規則（etf-meta.json）或 stocks.json 第三方參考值提供；未知規則不套用通用級距。
-    const em = await MKLAB.data.json('etf-meta').catch(() => null);
-    const feeMap = {};
-    ((em && em.etfs) || []).forEach(m => { feeMap[m.sym] = m; });
+    const fees = await MKLAB.data.json('tw-etf-fees').catch(() => null);
+    const feeMap = (fees && fees.funds) || {};
     // 2026-12-02：ETF 殖利率在 etf-yield.json（yfinance trailing 12m，與 mark/screener 表格同源）
     // ——stocks.json 的 div 欄對 ETF 一律 null（BWIBBU 不含 ETF），匯出與表格顯示保持一致。
     let yieldMap = {};
@@ -1040,25 +1071,9 @@
     return {
       stock: rows.filter(r => !isEtf(r)),
       etf: rows.filter(isEtf).map(r => {
-        const f = feeMap[r.sym] || {};
         const y = yieldMap[r.sym] || {};
-        // 個別階梯規則優先於 MoneyDJ 值；其他 ETF 保留 MoneyDJ 值作交叉參考，並標示待核對。
-        const useTieredRule = f.fee_type === 'tiered';
-        return Object.assign({}, r, {
+        return Object.assign({}, r, etfFee(feeMap[r.sym]), {
           div: y.dividend_yield_pct != null ? y.dividend_yield_pct : r.div,
-          // 已登錄的個別階梯規則優先；其他 ETF 保留 MoneyDJ 原值供交叉參考，不再套用 0050 規則。
-          management_fee: useTieredRule ? f.management_fee : (r.management_fee != null ? r.management_fee : (f.management_fee != null ? f.management_fee : null)),
-          custody_fee: useTieredRule ? f.custody_fee : (r.custody_fee != null ? r.custody_fee : (f.custody_fee != null ? f.custody_fee : null)),
-          total_fee: useTieredRule ? f.total_fee : (r.total_fee != null ? r.total_fee : (f.total_fee != null ? f.total_fee : null)),
-          fee_type: f.fee_type || 'unknown',
-          management_fee_method: f.management_fee_method || null,
-          custody_fee_method: f.custody_fee_method || null,
-          fee_tiers: f.fee_tiers || null,
-          fee_calculation_basis_aum_100m: f.fee_calculation_basis_aum_100m != null ? f.fee_calculation_basis_aum_100m : null,
-          fee_asof: f.fee_asof || null,
-          fee_source: f.fee_source || r.management_fee_src || r.custody_fee_src || null,
-          fee_source_url: f.fee_source_url || null,
-          fee_verified: f.fee_verified || r.fee_verified || 'pending',
         });
       }),
       asof: (meta && meta.meta && meta.meta.as_of) || '未知',
@@ -1111,6 +1126,7 @@
   const TW_ETF_IDS = TW_IDS.filter(id => !['pe', 'pb', 'roe', 'roa', 'ind'].includes(id));
   // 費率欄 CSV 專屬 fmt：有值填入（etf-meta 官方公告口徑），缺值顯示「待確認」（需求 2）
   const _feeFmt = key => r => {
+    if (Array.isArray(r[key + '_range'])) return r[key + '_range'].join('～') + '%';
     if (r.security_type === 'etf' || r.management_fee != null || r.custody_fee != null || r.total_fee != null)
       return r[key] != null ? Number(r[key]).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + '%' : '待確認';
     return '-';
@@ -1119,13 +1135,13 @@
     const v = r[key];
     if (v === 'marginal_cumulative') return '依規模分段累進';
     if (v === 'fixed') return '固定費率';
+    if (v === 'aum_threshold') return '依總規模適用單一費率';
+    if (v === 'tier_basis_unstated') return '官方未寫明級距算法';
     return v || '待確認';
   };
-  const _feeTierFmt = (key, rawKey) => r => {
+  const _feeTierFmt = key => r => {
     const tiers = r.fee_tiers && r.fee_tiers[key];
-    const raw = r[rawKey];
-    return Array.isArray(tiers) && tiers.length ? JSON.stringify(tiers) :
-      (raw ? JSON.stringify(raw) : '');
+    return Array.isArray(tiers) && tiers.length ? JSON.stringify(tiers) : '';
   };
   const TW_ETF_FEE_COLS = [
     { id: 'management_fee', label: '經理費%', fmt: _feeFmt('management_fee') },
@@ -1134,10 +1150,10 @@
     { id: 'fee_type', label: '費率類型', fmt: r => r.fee_type === 'tiered' ? '階梯式' : r.fee_type === 'fixed' ? '固定式' : r.fee_type === 'range' ? '區間式' : r.fee_type === 'reported' ? '已取得費率(待核對)' : '待確認' },
     { id: 'management_fee_method', label: '經理費計算方式', fmt: _feeMethodFmt('management_fee_method') },
     { id: 'custody_fee_method', label: '保管費計算方式', fmt: _feeMethodFmt('custody_fee_method') },
-    { id: 'management_fee_range', label: '經理費率範圍' },
-    { id: 'management_fee_tiers', label: '經理費級距規則(JSON)', fmt: _feeTierFmt('management_fee', 'management_fee_tiers_raw') },
-    { id: 'custody_fee_range', label: '保管費率範圍' },
-    { id: 'custody_fee_tiers', label: '保管費級距規則(JSON)', fmt: _feeTierFmt('custody_fee', 'custody_fee_tiers_raw') },
+    { id: 'management_fee_range', label: '經理費率範圍', fmt: r => (r.management_fee_range || []).join('～') },
+    { id: 'management_fee_tiers', label: '經理費級距規則(JSON)', fmt: _feeTierFmt('management_fee') },
+    { id: 'custody_fee_range', label: '保管費率範圍', fmt: r => (r.custody_fee_range || []).join('～') },
+    { id: 'custody_fee_tiers', label: '保管費級距規則(JSON)', fmt: _feeTierFmt('custody_fee') },
     { id: 'fee_calculation_basis_aum_100m', label: '費率計算基準規模(億元)' },
     { id: 'fee_asof', label: '費率計算基準日' },
     { id: 'fee_source', label: '費率資料來源' },
@@ -1201,25 +1217,6 @@
         distribution_frequency: feeMeta.distribution_frequency || feeMeta.distribution || e.distribution_frequency || '',
         distribution_months: feeMeta.distribution_months || feeMeta.pay_months || e.distribution_months || '',
         custodian_bank: feeMeta.custodian || e.custodian_bank || '',
-        fee_source: e.fee_source || feeMeta.fee_source || feeMeta.source || '',
-        fee_source_url: e.fee_source_url || feeMeta.source_url || feeMeta.official_url || '',
-        fee_type: e.fee_type && e.fee_type !== 'unknown' ? e.fee_type :
-          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' ? 'tiered' :
-            (feeMeta.mgmt_range || feeMeta.cust_range ? 'range' :
-              (typeof feeMeta.management_fee === 'number' || typeof feeMeta.custody_fee === 'number' ? 'reported' : 'unknown'))),
-        fee_verified: e.fee_verified || feeMeta.fee_verified || 'pending',
-        management_fee: typeof feeMeta.management_fee === 'number' ? feeMeta.management_fee :
-          (feeMeta.mgmt_fee_schedule || feeMeta.management_fee === 'TIERED' || feeMeta.mgmt_range ? null : e.management_fee),
-        custody_fee: typeof feeMeta.custody_fee === 'number' ? feeMeta.custody_fee :
-          (feeMeta.cust_fee_schedule || feeMeta.cust_range ? null : e.custody_fee),
-        total_fee: typeof feeMeta.management_fee === 'number' && typeof feeMeta.custody_fee === 'number' ?
-          Number((feeMeta.management_fee + feeMeta.custody_fee).toFixed(6)) :
-          (feeMeta.mgmt_fee_schedule || feeMeta.cust_fee_schedule || feeMeta.management_fee === 'TIERED' || feeMeta.mgmt_range || feeMeta.cust_range ? null : e.total_fee),
-        fee_tiers: e.fee_tiers || null,
-        management_fee_range: feeMeta.mgmt_range || '',
-        custody_fee_range: feeMeta.cust_range || '',
-        management_fee_tiers_raw: feeMeta.mgmt_fee_schedule || null,
-        custody_fee_tiers_raw: feeMeta.cust_fee_schedule || null,
       });
       for (let i = 0; i < TW_ETF_HOLD_N; i++) {
         const it = (!bond && items[i]) || null;
@@ -1304,7 +1301,7 @@
 
   // 測試用匯出（PR-14）：瀏覽器沒有 module 時完全不執行，不影響頁面。
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { COLUMNS, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
+    module.exports = { COLUMNS, etfFee, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
   }
 
 })(window);

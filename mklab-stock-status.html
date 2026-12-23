@@ -81,7 +81,7 @@
   <article class="card"><div class="metric-label">經理費已核實覆蓋率</div><div class="metric" id="etfManagementCoverage">—</div><div class="metric-note" id="etfManagementDetail">—</div></article>
   <article class="card"><div class="metric-label">保管費已核實覆蓋率</div><div class="metric" id="etfCustodyCoverage">—</div><div class="metric-note" id="etfCustodyDetail">—</div></article>
   <article class="card"><div class="metric-label">經理費＋保管費均已核實</div><div class="metric" id="etfFeeVerified">—</div><div class="metric-note" id="etfFeeDetail">—</div></article>
-  <article class="card"><div class="metric-label">ETF 淨值資料覆蓋率</div><div class="metric" id="etfNavCoverage">—</div><div class="metric-note">依官方母體稽核紀錄</div></article>
+  <article class="card"><div class="metric-label">ETF 淨值資料覆蓋率</div><div class="metric" id="etfNavCoverage">—</div><div class="metric-note">依官方母體稽核紀錄 · 多為證交所公告的投信預估淨值，非結算淨值</div></article>
  </div>
  <p class="sub">「資料存在」不等於「費率已核實」；未經官方來源核實的費率不計入已核實覆蓋率。各項母體依 coverage.json 的稽核定義。</p>
 </section>
@@ -170,7 +170,7 @@
   const e=find('tw-snapshot-etf-coverage'),hold=find('tw-etf-holdings'),nav=find('tw-etf-nav');
   $('etfHistoryCoverage').textContent=e?pctText(e.avg_etf_coverage_pct):'—';
   $('etfHoldingsCoverage').textContent=hold?pctText(hold.coverage_pct):'—';
-  $('etfHoldingsDetail').textContent=hold?fmt(hold.valid_count)+' / '+fmt(hold.expected_count)+' 檔有效持股資料 · 缺 '+fmt(hold.missing_count)+' 檔':'稽核資料未提供';
+  $('etfHoldingsDetail').textContent=hold?fmt(hold.valid_count)+' / '+fmt(hold.expected_count)+' 檔有效持股資料 · 缺 '+fmt(hold.missing_count)+' 檔'+datedHoldings(holdDoc):'稽核資料未提供';
   $('etfNavCoverage').textContent=nav?pctText(nav.coverage_pct):'—';
   const funds=Object.values(feeDoc?.funds||{}),denom=find('tw-etf-meta')?.expected_count||funds.length;
   const mg=funds.filter(x=>x.management_fee?.verification_status==='verified').length;

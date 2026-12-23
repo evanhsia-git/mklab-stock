@@ -24,17 +24,58 @@ YUANTA_0050_URL = (
 FEE_RULES = {
     "00878": {
         "fee_type": "tiered",
-        "management_fee_method": "marginal_cumulative",
+        "management_fee_method": "aum_threshold",
         "custody_fee_method": "fixed",
         "management_fee_tiers": [
             {"min_aum_100m": 0, "max_aum_100m": 50, "rate_pct": 0.30},
             {"min_aum_100m": 50, "max_aum_100m": None, "rate_pct": 0.25},
         ],
         "custody_fee_tiers": [
-            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.03},
+            {"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035},
         ],
-        "fee_source": "國泰投信官方 00878 ETF 商品頁（費率級距、保管費、保管銀行）",
-        "fee_source_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
+        "fee_source": "國泰投信 00878 公開說明書（2026-12，公開資訊觀測站）：淨資產 50 億元以下時 0.30%、超過時 0.25%"
+                      "（整體適用）；保管費 0.035%。2026-12-23 更正原登錄的保管費 0.03% 與分段累進",
+        "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202612_A00037_E73_9.pdf",
+        "fee_verified": True,
+    },
+    "00408A": {
+        "fee_type": "fixed",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.75}],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035}],
+        "fee_source": "第一金投信 00408A 公開說明書（2026-10，公開資訊觀測站）：經理費 0.75%、保管費 0.035%；"
+                      "證交所商品頁的中文「零點柒」為誤植",
+        "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=5801&filename=202610_5801_E77_4.pdf",
+        "fee_verified": True,
+    },
+    "00733": {
+        "fee_type": "tiered",
+        "management_fee_method": "aum_threshold",
+        "custody_fee_method": "fixed",
+        "management_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 20, "rate_pct": 0.40},
+            {"min_aum_100m": 20, "max_aum_100m": 50, "rate_pct": 0.34},
+            {"min_aum_100m": 50, "max_aum_100m": None, "rate_pct": 0.30},
+        ],
+        "custody_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.035}],
+        "fee_source": "富邦投信 00733 公開說明書（2026-11，公開資訊觀測站）；證交所商品頁仍列 0.45%／0.35%／0.30%，"
+                      "以公開說明書為準",
+        "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00010&filename=202611_A00010_E80_9.pdf",
+        "fee_verified": True,
+    },
+    "00926": {
+        "fee_type": "tiered",
+        "management_fee_method": "fixed",
+        "custody_fee_method": "aum_threshold",
+        "management_fee_tiers": [{"min_aum_100m": 0, "max_aum_100m": None, "rate_pct": 0.65}],
+        "custody_fee_tiers": [
+            {"min_aum_100m": 0, "max_aum_100m": 50, "rate_pct": 0.18},
+            {"min_aum_100m": 50, "max_aum_100m": 100, "rate_pct": 0.16},
+            {"min_aum_100m": 100, "max_aum_100m": None, "rate_pct": 0.14},
+        ],
+        "fee_source": "凱基投信 00926 公開說明書（2026-11，公開資訊觀測站）；證交所商品頁最後一級的「50 億以上」為誤植",
+        "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202611_A00041_E54_9.pdf",
         "fee_verified": True,
     },
     "00919": {
@@ -402,7 +443,17 @@ def calculate_threshold_fee(aum_100m, tiers):
     return None
 
 
+def fee_range(aum_100m, tiers):
+    """官方有級距、但沒寫明「分段累進」或「整體適用單一費率」時，兩種算法的結果 [低, 高]。"""
+    pair = [calculate_threshold_fee(aum_100m, tiers), calculate_effective_fee(aum_100m, tiers)]
+    return None if None in pair else sorted(pair)
+
+
 def _calculate_rule_fee(aum_100m, tiers, method):
+    if method == "tier_basis_unstated":
+        # 規模還在第一級時兩種算法相同，可以確定；超過第一級就不猜
+        low_high = fee_range(aum_100m, tiers)
+        return low_high[0] if low_high and low_high[0] == low_high[1] else None
     if method == "aum_threshold":
         return calculate_threshold_fee(aum_100m, tiers)
     if method == "fixed":

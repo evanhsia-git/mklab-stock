@@ -1803,6 +1803,20 @@ t('折溢價欄以實際資料欄取值，才能正確上色與排序', () => {
   assert.strictEqual(COLUMNS.premium_discount.key, 'premium_discount_pct');
 });
 
+t('ETF 費率：只採官方核實值，級距算法未寫明者顯示範圍', () => {
+  const { etfFee } = loadScript('assets/js/mklab-core.js').exports;
+  const part = method => ({ method, tiers: [], notes: '官方', source_url: 'https://www.twse.com.tw/' });
+  const fund = (e, verified = true) => ({ fee_verified: verified, management_fee: part('tier_basis_unstated'),
+    custody_fee: part('fixed'), effective_fee: e, legacy: { stocks_fee: { total_fee: 9 } } });
+  const show = r => ['management_fee', 'custody_fee', 'total_fee'].map(k => COLUMNS[k].fmt(r));
+  assert.deepStrictEqual(show(etfFee(fund({ management_fee_pct: 0.3, custody_fee_pct: 0.035, total_fee_pct: 0.335 }))),
+    ['0.30%', '0.035%', '0.335%（官方）']);
+  assert.deepStrictEqual(show(etfFee(fund({ management_fee_pct: null, management_fee_range_pct: [0.2, 0.21], custody_fee_pct: 0.05, total_fee_pct: null }))),
+    ['0.200～0.210%', '0.05%', '0.250～0.260%（官方）']);
+  assert.deepStrictEqual(show(etfFee(fund({ management_fee_pct: 0.3 }, false))), ['-', '-', '-']);
+  assert.deepStrictEqual(show(etfFee(undefined)), ['-', '-', '-']);
+});
+
 t('已造訪連結的紫色不得蓋過導覽與按鈕的顏色（須以 :where 降低權重）', () => {
   const css = fs.readFileSync(path.join(ROOT, 'assets/css/component.css'), 'utf8');
   assert.ok(css.includes('a:where(:visited)') && !/(^|\})\s*a:(visited|hover)\s*\{/m.test(css));

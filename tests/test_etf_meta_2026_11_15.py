@@ -323,9 +323,10 @@ class TieredFeeTests(unittest.TestCase):
 
     def test_00878_and_00919_official_fee_rules(self):
         a = compute_fee_fields("00878", 3000, "2026-12-03")
-        self.assertEqual(a["management_fee"], 0.250833)
-        self.assertEqual(a["custody_fee"], 0.03)
-        self.assertEqual(a["total_fee"], 0.280833)
+        # 2026-12-23 依公開說明書更正：逾 50 億元時整體適用 0.25%（非分段累進），保管費 0.035%
+        self.assertEqual(a["management_fee"], 0.25)
+        self.assertEqual(a["custody_fee"], 0.035)
+        self.assertEqual(a["total_fee"], 0.285)
         self.assertEqual(a["fee_type"], "tiered")
         self.assertIs(a["fee_verified"], True)
 
