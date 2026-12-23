@@ -3,11 +3,11 @@
  "doc_type": "meta",
  "market": "TW",
  "currency": "TWD",
- "updated_at": "2026-12-22",
+ "updated_at": "2026-12-23",
  "authority": "台灣 ETF 靜態主資料（B 方案）；費率權威來源＝tw-etf-fees.json，FEE_RULES 僅 fallback",
  "meta": {
-  "count": 373,
-  "migration_date": "2026-12-22",
+  "count": 375,
+  "migration_date": "2026-12-23",
   "sources": [
    "etf-meta.json",
    "tw-etf-fees.json",
@@ -1599,6 +1599,194 @@
     "asof": null
    },
    "meta_scope": null
+  },
+  "00423A": {
+   "sym": "00423A",
+   "classification": {
+    "categories": [
+     "active",
+     "dividend_high",
+     "global"
+    ],
+    "category_reasons": {
+     "active": "尾碼 A",
+     "dividend_high": "名稱含「高息」",
+     "global": "名稱含「全球」"
+    },
+    "pay_frequency": null
+   },
+   "official": {
+    "fund_type": "國外成分證券主動式交易所交易基金(股票)",
+    "full_name": "聯博全球股票ETF傘型證券投資信託基金之聯博全球高息增長主動式ETF證券投資信託基金",
+    "tracking_index": "不適用",
+    "listing_date": "2026-12-10",
+    "establish_date": "2026-12-01",
+    "manager": "黃靜怡",
+    "custodian": "第一商業銀行股份有限公司",
+    "units_issued": "33352000"
+   },
+   "supplement": null,
+   "identification": {
+    "sym": "00423A",
+    "name": "主動聯博全球高息",
+    "market": "TWSE",
+    "listing_date": "2026-12-10",
+    "issuer": "聯博證券投資信託股份有限公司",
+    "category": null,
+    "tracking_index": null,
+    "beneficiaries": 0,
+    "official_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
+    "official_url_type": "issuer_product"
+   },
+   "management_fee": {
+    "method": "marginal_cumulative",
+    "rate_pct": null,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": 300,
+      "rate_pct": 0.9
+     },
+     {
+      "min_aum_100m": 300,
+      "max_aum_100m": null,
+      "rate_pct": 0.85
+     }
+    ],
+    "verification_status": "unverified",
+    "source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
+    "source_date": null,
+    "verified_at": "2026-12-19",
+    "notes": "聯博投信官方 00423A 簡式公開說明書（115年10月）：經理費 0.90%（<300億元）/ 0.85%（≥300億元）、保管費 0.15%；沿用 etf-meta.json 登錄，本次無法開啟原檔複核，維持未核實"
+   },
+   "custody_fee": {
+    "method": "fixed",
+    "rate_pct": 0.15,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.15
+     }
+    ],
+    "verification_status": "unverified",
+    "source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
+    "source_date": null,
+    "verified_at": "2026-12-19",
+    "notes": "聯博投信官方 00423A 簡式公開說明書（115年10月）：經理費 0.90%（<300億元）/ 0.85%（≥300億元）、保管費 0.15%；沿用 etf-meta.json 登錄，本次無法開啟原檔複核，維持未核實"
+   },
+   "fee_verified": false,
+   "aum": {
+    "net_assets_100m": 32.967,
+    "as_of": "2026-12-19",
+    "source": "etf-meta.json"
+   },
+   "distribution": {
+    "frequency": "月配",
+    "months": null,
+    "policy_raw": "月配（聯博投信官方簡式公開說明書）",
+    "source_url": null,
+    "asof": null
+   },
+   "meta_scope": "previous_preserved",
+   "legacy": {
+    "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00423a.pdf",
+    "fee_verified_at": "2026-12-19",
+    "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
+   }
+  },
+  "00425A": {
+   "sym": "00425A",
+   "classification": {
+    "categories": [
+     "active",
+     "active_cap"
+    ],
+    "category_reasons": {
+     "active": "尾碼 A",
+     "active_cap": "主動且寬基（A 尾碼）"
+    },
+    "pay_frequency": null
+   },
+   "official": {
+    "fund_type": "國外成分證券主動式交易所交易基金(股票)",
+    "full_name": "聯博全球股票ETF傘型證券投資信託基金之聯博未來趨勢創新龍頭主動式ETF證券投資信託基金",
+    "tracking_index": "不適用",
+    "listing_date": "2026-12-10",
+    "establish_date": "2026-12-01",
+    "manager": "郭又語",
+    "custodian": "國泰世華商業銀行股份有限公司",
+    "units_issued": "27874000"
+   },
+   "supplement": null,
+   "identification": {
+    "sym": "00425A",
+    "name": "主動聯博未來龍頭",
+    "market": "TWSE",
+    "listing_date": "2026-12-10",
+    "issuer": "聯博證券投資信託股份有限公司",
+    "category": null,
+    "tracking_index": null,
+    "beneficiaries": 0,
+    "official_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
+    "official_url_type": "issuer_product"
+   },
+   "management_fee": {
+    "method": "marginal_cumulative",
+    "rate_pct": null,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": 300,
+      "rate_pct": 0.95
+     },
+     {
+      "min_aum_100m": 300,
+      "max_aum_100m": null,
+      "rate_pct": 0.9
+     }
+    ],
+    "verification_status": "unverified",
+    "source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
+    "source_date": null,
+    "verified_at": "2026-12-19",
+    "notes": "聯博投信官方 00425A 簡式公開說明書（115年10月）：經理費 0.95%（<300億元）/ 0.90%（≥300億元）、保管費 0.15%；沿用 etf-meta.json 登錄，本次無法開啟原檔複核，維持未核實"
+   },
+   "custody_fee": {
+    "method": "fixed",
+    "rate_pct": 0.15,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.15
+     }
+    ],
+    "verification_status": "unverified",
+    "source_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
+    "source_date": null,
+    "verified_at": "2026-12-19",
+    "notes": "聯博投信官方 00425A 簡式公開說明書（115年10月）：經理費 0.95%（<300億元）/ 0.90%（≥300億元）、保管費 0.15%；沿用 etf-meta.json 登錄，本次無法開啟原檔複核，維持未核實"
+   },
+   "fee_verified": false,
+   "aum": {
+    "net_assets_100m": 28.784,
+    "as_of": "2026-12-19",
+    "source": "etf-meta.json"
+   },
+   "distribution": {
+    "frequency": "年配",
+    "months": null,
+    "policy_raw": "年配（聯博投信官方簡式公開說明書）",
+    "source_url": null,
+    "asof": null
+   },
+   "meta_scope": "previous_preserved",
+   "legacy": {
+    "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
+    "fee_verified_at": "2026-12-19",
+    "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證"
+   }
   },
   "0050": {
    "sym": "0050",
