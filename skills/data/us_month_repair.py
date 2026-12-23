@@ -21,7 +21,7 @@ import market_months  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
 
 PRICES_DIR = os.path.join(ROOT, "data", "prices", "us")
-START = "2026-12-17"  # 月份檔開始累積的日期；更早的歷史由舊資料轉換處理
+START = "2026-12-17"  # 每日補缺的起點；更早的歷史已由舊檔轉入並核對（OLD_DATA_CONVERSION_CHECKLIST.md）
 HISTORY_DAYS = 45     # 足以涵蓋 20 個交易日，用來計算 chg_20d
 OHLCV = ("open", "high", "low", "volume")
 RECENT_DAYS = 2       # 收盤當晚的成交量還不是最終值，最近兩個交易日每次重抓

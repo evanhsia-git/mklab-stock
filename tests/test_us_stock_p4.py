@@ -218,6 +218,24 @@ class CorporateMonths(TempUsStock):
             self.assertIn(word, text)
 
 
+class PastMarketMonths(TempUsStock):
+    def write(self, **changes):
+        columns = writer.SCHEMA_REGISTRY[("us-stock", "market")]["columns"]
+        row = {**dict.fromkeys(columns), "symbol": "AAPL", "date": "2026-10-01", "close": 102.0, "prev_close": 100.0,
+               "chg_pct": 2.0, "finalized": True, "open": 101.0, "high": 103.0, "low": 99.0, "volume": 10, **changes}
+        result = writer.write_month_file("us-stock", "market", [row], source="test", month="2026-10",
+                                         as_of="2026-10-31", merge=lambda _old, new: new)
+        self.assertEqual(result["status"], "complete", result)
+
+    def test_history_months_are_checked_every_time(self):
+        self.write()
+        self.assertEqual(qa_gate._past_market_errors("us-stock", "2026-12"), [])
+        for wrong in ({"high": 101.5}, {"chg_pct": 5.0}, {"close": 0.0}):
+            self.write(**wrong)
+            self.assertEqual(len(qa_gate._past_market_errors("us-stock", "2026-12")), 1, wrong)
+        self.assertEqual(qa_gate._past_market_errors("us-stock", "2026-10"), [])  # 當月由各領域的檢查負責
+
+
 class Announcements(TempUsStock):
     @staticmethod
     def page(*rows):

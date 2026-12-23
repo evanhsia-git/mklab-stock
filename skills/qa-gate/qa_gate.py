@@ -1028,6 +1028,7 @@ def _tw_market_findings(domain: str, month: str):
     errors, warns = [], []
     if not items or len({i.get("sym") for i in items}) != len(items):
         errors.append(f"{domain}-info.json 沒有資料或有重複代號")
+    errors += _past_market_errors(domain, month)
     path = os.path.join(ROOT, "data", market_months.month_path(domain, "market", month))
     if not os.path.isfile(path):
         return errors, [f"{month} 行情月檔尚未產生（當月第一個交易日收盤後才會建立）"], ""
@@ -1085,6 +1086,26 @@ def _ohlc_errors(rows: list) -> list:
             or (r.get("volume") or 0) < 0]
 
 
+def _past_market_errors(domain: str, current: str) -> list:
+    """current 以外的行情月檔。月檔是歷史行情的正本，每次都檢查格式、日期、漲跌幅與高低價。"""
+    errors = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "data", market_months.month_path(domain, "market", "????-??")))):
+        month = os.path.basename(path)[-12:-5]
+        if month == current:
+            continue
+        doc, schema_error = _load_compact_month(path, domain)
+        found = [schema_error] if schema_error else _month_errors(doc, domain, "market", month)
+        if not found:
+            rows = doc["market_data"]
+            found = [f"{r['symbol']} {r['date']} 收盤無效或漲跌幅與昨收不符" for r in rows
+                     if not _num(r["close"]) or r["close"] <= 0
+                     or r["prev_close"] and abs((r["close"] / r["prev_close"] - 1) * 100 - (r["chg_pct"] or 0)) > 0.02]
+            found += _ohlc_errors(rows)
+        if found:
+            errors.append(f"{month} 行情月檔：{found[:5]}")
+    return errors
+
+
 def _lacking_ohlcv(rows: list) -> list:
     """最新交易日以前仍沒有成交量的列（當晚沒抓到，隔天會補）；停止交易的少數代號不提醒。"""
     latest = max(r["date"] for r in rows)
@@ -1126,7 +1147,10 @@ def _check_us_stock_month(c, month: str):
     doc, schema_error = _load_compact_month(path, "us-stock")
     errors = [schema_error] if schema_error else _month_errors(doc, "us-stock", "market", month)
     if not errors:
-        rows, symbols = doc["market_data"], {r["symbol"] for r in doc["market_data"]}
+        rows = doc["market_data"]
+        # 月檔保留已移出母體的個股歷史，母體只對照最新一天
+        latest = max(r["date"] for r in rows)
+        symbols = {r["symbol"] for r in rows if r["date"] == latest}
         bad_close = [r["symbol"] for r in rows if not _num(r.get("close")) or r["close"] <= 0]
         if bad_close:
             errors.append(f"close 數值無效：{bad_close[:10]}")
@@ -1192,7 +1216,8 @@ def _event_month_errors(domain: str, category: str, date_field: str, symbol_fiel
 def _check_us_stock(c, month: str):
     """P4 美股個股：財務與公司事件月檔、行情月檔，結果記入同一項檢查。"""
     errors = (_event_month_errors("us-stock", "financial", "filed")
-              + _event_month_errors("us-stock", "corporate", "event_date"))
+              + _event_month_errors("us-stock", "corporate", "event_date")
+              + _past_market_errors("us-stock", month))
     if errors:
         c.error("；".join(errors), "檢查 us_stock_filings.py／fetch_us_stock_corporate.py 的輸出", "data/us-stock/")
     else:
@@ -1290,6 +1315,7 @@ def _sec_us_etf_files():
         else:
             warns.append(f"{month} 持股月檔尚未產生（每月 2 日起抓取）")
 
+        errors += _past_market_errors("us-etf", month)
         info = _load_json_file(os.path.join(base, "us-etf-info.json"))
         items = info.get("items") if isinstance(info, dict) else None
         if not isinstance(items, list) or not items:
