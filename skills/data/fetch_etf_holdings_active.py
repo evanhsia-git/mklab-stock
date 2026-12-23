@@ -1245,6 +1245,8 @@ ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT
                   ("貝萊德", "BLACKROCK"), ("施羅德", "MONEYDJ_TOP10"),
                  ("匯理", "MONEYDJ_ALL")]
 ACTIVE_CODE_RE = re.compile(r"^00\d{3}A$")
+# 補更新過期持股時每檔最多保留的檔數：債券與全球型 ETF 可達上千檔，全存會讓網頁讀的檔案與月檔過大
+REFRESH_MAX_ITEMS = 100
 
 
 def mark_stale_on_failure(holdings, failed_syms):
@@ -1316,6 +1318,9 @@ def main():
             if prev_asof and data_date < prev_asof:
                 # 來源回舊不能覆蓋較新資料（stale carry 原則）
                 raise AdapterError(f"來源基準日 {data_date} 較現有 {prev_asof} 舊，不覆蓋")
+            if sym in refresh and len(items) > REFRESH_MAX_ITEMS:
+                meta = {**meta, "source_note": f"{meta['source_note']}；全部 {len(items)} 列只保存權重前 {REFRESH_MAX_ITEMS} 大"}
+                items = sorted(items, key=lambda h: (h[2] is None, -(h[2] or 0)))[:REFRESH_MAX_ITEMS]
             if not dry:
                 new_e = dict(e)
                 new_e.update({"n": meta.get("n", len(items)), "src": src, "asof": data_date,

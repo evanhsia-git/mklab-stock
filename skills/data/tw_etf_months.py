@@ -184,6 +184,8 @@ def holdings_problem(symbol, entry, today):
     if len(set(keys)) != len(keys):
         return "同一持股重複列出"
     total, limit = sum(weights), data_rules.etf_weight_limit(symbol)
+    if symbol.endswith("R"):
+        total = abs(total)  # 反向 ETF 的空方部位，有的投信以負權重列示（00651R）
     if not 0 < total <= limit:
         return f"權重合計 {total:.1f}% 不合理"
     return None

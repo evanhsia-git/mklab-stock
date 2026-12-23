@@ -467,6 +467,8 @@ _snaps2 = {}
 for _p in sorted(glob.glob('data/history/*.json')):
     _dt = os.path.basename(_p)[:-5]
     for _r in _jload(_p).get('stocks', []):
+        if _r.get('close') is None:
+            continue  # 官方當日無成交的紀錄（00625K），沒有價格可言，不是補值
         _snaps2.setdefault(str(_r.get('stock_id')), []).append((_dt, _r))
 _hpad = []
 for _sym, _items in _snaps2.items():
