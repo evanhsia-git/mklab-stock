@@ -978,7 +978,7 @@ def _sec_p1p2_monthly_files():
             c.ok("；".join(notes))
 
 
-_DOMAIN_LABEL = {"tw-etf": "台股 ETF", "us-etf": "美股 ETF", "us-stock": "美股個股"}
+_DOMAIN_LABEL = {"tw-etf": "台股 ETF", "tw-stock-twse": "台灣上市個股", "us-etf": "美股 ETF", "us-stock": "美股個股"}
 
 
 def _month_errors(doc, domain: str, category: str, month: str) -> list:
@@ -995,7 +995,7 @@ def _month_errors(doc, domain: str, category: str, month: str) -> list:
     count = meta.get("record_count")
     if type(count) is not int or count != len(rows):
         errors.append(f"{category} record_count={count}，實際 {len(rows)}")
-    owns = {"tw-etf": market_months.is_tw_etf, "us-etf": _is_us_etf_yf}.get(
+    owns = {"tw-etf": market_months.is_tw_etf, "tw-stock-twse": market_months.is_tw_stock, "us-etf": _is_us_etf_yf}.get(
         domain, lambda s: isinstance(s, str) and bool(s.strip()) and not market_months.is_tw_yf(s))
     bad_symbol = sorted({str(r.get(sym_key)) for r in rows if not owns(r.get(sym_key))})
     if bad_symbol:
@@ -1022,43 +1022,60 @@ def _us_etf_month_errors(doc, category: str, month: str) -> list:
     return _month_errors(doc, "us-etf", category, month)
 
 
+def _tw_market_findings(domain: str, month: str):
+    """台股 ETF、上市個股的基本資料與行情月檔（算法相同），回傳 (errors, warns, 摘要)。"""
+    items = (_load_json_file(os.path.join("data", domain, f"{domain}-info.json")) or {}).get("items") or []
+    errors, warns = [], []
+    if not items or len({i.get("sym") for i in items}) != len(items):
+        errors.append(f"{domain}-info.json 沒有資料或有重複代號")
+    path = os.path.join(ROOT, "data", market_months.month_path(domain, "market", month))
+    if not os.path.isfile(path):
+        return errors, [f"{month} 行情月檔尚未產生（當月第一個交易日收盤後才會建立）"], ""
+    doc, schema_error = _load_compact_month(path, domain)
+    if found := [schema_error] if schema_error else _month_errors(doc, domain, "market", month):
+        return errors + found, warns, ""
+    rows = doc["market_data"]
+    latest = max(r["date"] for r in rows)
+    errors += _tw_market_errors(rows, latest)
+    snapshots = [n for n in sorted(os.listdir(os.path.join(ROOT, "data", "history"))) if re.fullmatch(r"\d{8}\.json", n)]
+    if snapshots and snapshots[-1][:8] > latest.replace("-", ""):
+        warns.append(f"行情停在 {latest}，每日快照已到 {snapshots[-1][:8]}")
+    traded = {r["symbol"] for r in rows}
+    lacking = sorted(i["sym"] for i in items if i.get("sym") not in traded)
+    if len(lacking) * 10 > len(items):
+        warns.append(f"本月沒有行情：{len(lacking)} 檔，例 {lacking[:5]}")
+    if domain == "tw-stock-twse":  # 官方估值通常當晚公布，隔天仍缺才提醒
+        no_valuation = sorted({r["date"] for r in rows} - {r["date"] for r in rows if r.get("pb") is not None} - {latest})
+        if no_valuation:
+            warns.append(f"缺少官方本益比等估值：{no_valuation[:5]}")
+    return errors, warns, f"基本資料 {len(items)} 檔；行情 {len(traded)} 檔、{len(rows)} 列，最新 {latest}"
+
+
+def _report(c, errors: list, warns: list, note: str, script: str, folder: str):
+    if errors:
+        c.error("；".join(errors), f"檢查 {script} 的輸出", folder)
+    elif warns:
+        c.warn("；".join(warns))
+    else:
+        c.ok(note)
+
+
 def _check_tw_etf(c, month: str):
     """P5 台股 ETF：基本資料、行情、持股、配息與分割，結果記入 c。"""
-    base = os.path.join(ROOT, "data", "tw-etf")
-    errors = (_event_month_errors("tw-etf", "holdings", "report_date", "etf_symbol")
-              + _event_month_errors("tw-etf", "corporate", "event_date"))
     import data_rules
+    errors, warns, note = _tw_market_findings("tw-etf", month)
+    errors += (_event_month_errors("tw-etf", "holdings", "report_date", "etf_symbol")
+               + _event_month_errors("tw-etf", "corporate", "event_date"))
     funds = (_load_json_file(os.path.join(ROOT, "data", "etf-holdings.json")) or {}).get("holdings") or {}
     wrong = sorted(k for k, v in funds.items() if data_rules.clean_holding_items(v.get("items"), v.get("src")) != v.get("items"))
     if wrong:
         errors.append(f"etf-holdings.json 有期貨口數或重複期貨 {len(wrong)} 檔，例 {wrong[:5]}（重跑 sanitize_snapshot.py）")
-    items = (_load_json_file(os.path.join(base, "tw-etf-info.json")) or {}).get("items") or []
-    if not items or len({i.get("sym") for i in items}) != len(items):
-        errors.append("tw-etf-info.json 沒有資料或有重複代號")
-    warns, path = [], os.path.join(ROOT, "data", market_months.month_path("tw-etf", "market", month))
-    if os.path.isfile(path):
-        doc, schema_error = _load_compact_month(path, "tw-etf")
-        found = [schema_error] if schema_error else _month_errors(doc, "tw-etf", "market", month)
-        errors += found
-        if not found:
-            rows = doc["market_data"]
-            latest = max(r["date"] for r in rows)
-            snapshots = [n for n in sorted(os.listdir(os.path.join(ROOT, "data", "history"))) if re.fullmatch(r"\d{8}\.json", n)]
-            errors += _tw_etf_market_errors(rows, latest)
-            if snapshots and snapshots[-1][:8] > latest.replace("-", ""):
-                warns.append(f"行情停在 {latest}，每日快照已到 {snapshots[-1][:8]}")
-            traded = {r["symbol"] for r in rows}
-            lacking = sorted(i["sym"] for i in items if i.get("sym") not in traded)
-            if len(lacking) * 10 > len(items):
-                warns.append(f"本月沒有行情：{len(lacking)} 檔，例 {lacking[:5]}")
-    else:
-        warns.append(f"{month} 行情月檔尚未產生（當月第一個交易日收盤後才會建立）")
-    if errors:
-        c.error("；".join(errors), "檢查 tw_etf_months.py 的輸出", "data/tw-etf/")
-    elif warns:
-        c.warn("；".join(warns))
-    else:
-        c.ok(f"基本資料 {len(items)} 檔；行情 {len(traded)} 檔、{len(rows)} 列，最新 {latest}")
+    _report(c, errors, warns, note, "tw_etf_months.py", "data/tw-etf/")
+
+
+def _check_tw_stock(c, month: str):
+    """P6 台灣上市個股：基本資料與行情，結果記入 c。"""
+    _report(c, *_tw_market_findings("tw-stock-twse", month), "tw_stock_months.py", "data/tw-stock-twse/")
 
 
 def _ohlc_errors(rows: list) -> list:
@@ -1075,8 +1092,8 @@ def _lacking_ohlcv(rows: list) -> list:
     return lacking if len(lacking) * 100 > len(rows) else []
 
 
-def _tw_etf_market_errors(rows: list, latest: str) -> list:
-    """台股 ETF 行情：價格與漲跌幅自洽，最新一天與每日快照一致。"""
+def _tw_market_errors(rows: list, latest: str) -> list:
+    """台股行情：價格與漲跌幅自洽，最新一天與每日快照一致。"""
     bad = []
     for r in rows:
         close, prev, chg = r["close"], r["prev_close"], r["chg_pct"]
@@ -1183,8 +1200,9 @@ def _check_us_stock(c, month: str):
 
 
 def _sec_tw_etf_us_stock_monthly_files():
-    """P5 台股 ETF、P4 美股個股月檔。"""
+    """P5 台股 ETF、P6 台灣上市個股、P4 美股個股月檔。"""
     for name, check in (("TW ETF 月份檔內容正確性", _check_tw_etf),
+                        ("TW Stock 月份檔內容正確性", _check_tw_stock),
                         ("US Stock 月份檔內容正確性", _check_us_stock)):
         with checking("Data", name, "data/") as c:
             check(c, market_months.current_month())

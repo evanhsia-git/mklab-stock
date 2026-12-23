@@ -330,7 +330,7 @@ class CompactFormat(TempRepo):
         self.assertIsNone(market_months.try_expand_rows(None))
 
     def test_spec_file_is_the_only_source_of_rules(self):
-        for domain in ("us-etf", "us-stock", "tw-stock"):
+        for domain in ("us-etf", "us-stock", "tw-stock-twse"):
             self.assertEqual(writer.SCHEMA_REGISTRY[(domain, "market")]["columns"][:6],
                              ["symbol", "date", "close", "prev_close", "chg_pct", "finalized"])
         with open(writer.SCHEMA_PATH, encoding="utf-8") as f:

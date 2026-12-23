@@ -516,6 +516,11 @@ US_ETF_OVERVIEW = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
 TW_ETF_OVERVIEW = {"0050": "元大台灣50", "006208": "富邦台50", "0056": "元大高股息"}
 
 
+def is_tw_stock(symbol):
+    """台灣交易所的普通股代號：四碼、開頭不是 0，例如 2330。"""
+    return isinstance(symbol, str) and re.fullmatch(r"[1-9]\d{3}", symbol) is not None
+
+
 def tw_etf_overview(rows):
     """TW ETF 月檔中總覽用的 3 檔；總覽以 Yahoo 代號對應，因此補上 .TW。"""
     return [{**r, "yf": f"{r['symbol']}.TW", "name": TW_ETF_OVERVIEW[r["symbol"]], "as_of": r["date"]}

@@ -118,7 +118,7 @@ DOMAIN_FILES = {
     **{domain: (label, [("info", False), ("market", True), (extra, True), ("corporate", True)])
        for domain, label, extra in (
            ("us-etf", "P3 美國 ETF", "holdings"), ("us-stock", "P4 美國個股", "financial"),
-           ("tw-etf", "P5 台灣 ETF", "holdings"), ("tw-stock", "P6 台灣個股", "financial"))},
+           ("tw-etf", "P5 台灣 ETF", "holdings"), ("tw-stock-twse", "P6 台灣上市個股", "financial"))},
 }
 
 

@@ -49,15 +49,15 @@ def _load(rel):
         return json.load(f)
 
 
-def _month_rows(category, month):
+def _month_rows(category, month, domain=DOMAIN):
     """既有月份檔的逐列物件；沒有檔案時為空。損壞的檔案由 Shared Writer 拒絕覆蓋。"""
-    keys = writer.SCHEMA_REGISTRY[(DOMAIN, category)]["key_fields"]
-    return us_stock_filings._existing(category, month, keys, DOMAIN)
+    keys = writer.SCHEMA_REGISTRY[(domain, category)]["key_fields"]
+    return us_stock_filings._existing(category, month, keys, domain)
 
 
-# ===== 行情 =====
-def _snapshots(first_day, last_day):
-    """[(日期, {代號: 列})]：first_day 前 LOOKBACK_FILES 天到 last_day 的官方快照，只留 ETF。"""
+# ===== 行情（上市個股的 tw_stock_months.py 也使用） =====
+def _snapshots(first_day, last_day, belongs):
+    """[(日期, {代號: 列})]：first_day 前 LOOKBACK_FILES 天到 last_day 的官方快照，只留 belongs(代號) 的列。"""
     paths = sorted(glob.glob(os.path.join(writer.OUT, "history", "[0-9]*.json")))
     days = [(f"{n[:4]}-{n[4:6]}-{n[6:8]}", p) for p in paths for n in [os.path.basename(p)]]
     before = [d for d in days if d[0] < first_day][-LOOKBACK_FILES:]
@@ -65,7 +65,7 @@ def _snapshots(first_day, last_day):
     for day, path in before + [d for d in days if first_day <= d[0] <= last_day]:
         with open(path, encoding="utf-8") as f:
             rows = json.load(f)["stocks"]
-        out.append((day, {r["stock_id"]: r for r in rows if market_months.is_tw_etf(r.get("stock_id"))}))
+        out.append((day, {r["stock_id"]: r for r in rows if belongs(r.get("stock_id"))}))
     return out
 
 
@@ -90,18 +90,31 @@ def _removed_cells():
     return {(f"{d[:4]}-{d[4:6]}-{d[6:8]}" if len(d) == 8 else d, s) for d, s in cells}
 
 
-def market_rows(month, today):
+def etf_extra(month, existing):
+    """ETF 專屬欄位：預估淨值與折溢價。盤中擷取的淨值與收盤價不是同一時點，不採用。"""
+    navs = _estimated_navs(month)
+
+    def extra(symbol, day, close):
+        nav, premium, price = navs.get((day, symbol), (None, None, None))
+        ok = price == close and nav
+        return {"nav_est": nav if ok else None, "premium_pct": premium if ok else None}
+    return extra
+
+
+def market_rows(month, today, domain=DOMAIN, belongs=market_months.is_tw_etf, extra_columns=etf_extra):
     """重算一個月的行情。回傳 {(代號, 日期): 列}。
 
-    快照沒有的列（當時尚未收錄的 ETF）沿用月份檔既有內容；快照中沒有收盤價或已移出的列不保留。
+    快照沒有的列（當時尚未收錄的標的）沿用月份檔既有內容；快照中沒有收盤價或已移出的列不保留。
+    extra_columns(month, 既有列) 回傳產生領域專屬欄位的函式 (代號, 日期, 收盤價) → dict。
     """
-    existing, navs, removed = _month_rows("market", month), _estimated_navs(month), _removed_cells()
+    existing, removed = _month_rows("market", month, domain), _removed_cells()
+    extra = extra_columns(month, existing)
     splits, halts = defaultdict(list), defaultdict(list)
     for a in corporate_actions.load_actions(statuses=("done",)):
         splits[str(a["sym"])].append((corporate_actions.event_date(a), a["ratio"]))
         halts[str(a["sym"])].append((a.get("halt_from") or "", a.get("resume_date") or ""))
     last, rows = {}, {}
-    for day, quotes in _snapshots(f"{month}-01", min(today, f"{month}-31")):
+    for day, quotes in _snapshots(f"{month}-01", min(today, f"{month}-31"), belongs):
         in_month = day[:7] == month
         kept = {s: r for (s, d), r in existing.items() if d == day and s not in quotes and (d, s) not in removed}
         for symbol in set(last) - set(quotes) - set(kept):
@@ -122,8 +135,6 @@ def market_rows(month, today):
             for cut, ratio in splits[symbol]:
                 if prev and prev_day < cut <= day:
                     prev /= ratio
-            nav, premium, price = navs.get((day, symbol), (None, None, None))
-            same_price = price == close  # 盤中擷取的淨值與收盤價不是同一時點
             volume = quote.get("volume")
             rows[(symbol, day)] = {
                 "symbol": symbol, "date": day, "close": close,
@@ -131,33 +142,35 @@ def market_rows(month, today):
                 "chg_pct": round((close / prev - 1) * 100, 2) if prev else None,
                 "finalized": True, **{k: quote.get(k) for k in ("open", "high", "low")},
                 "volume": int(volume) if volume is not None else None,
-                "nav_est": nav if same_price and nav else None, "premium_pct": premium if same_price and nav else None,
+                **extra(symbol, day, close),
             }
     return rows
 
 
-def write_market(now):
+def write_market(now, domain=DOMAIN, source=PRICE_SOURCE, **options):
+    """重算並寫入本月（月初含上月）行情；options 轉交 market_rows()。"""
     today, errors = now.date().isoformat(), []
     for month in market_months.months_to_read(today[:7], now):
         if month < START_MONTH:
             continue
-        rows = market_rows(month, today)
+        rows = market_rows(month, today, domain, **options)
         if not rows:
-            print(f"[tw-etf-market] {month} 還沒有交易日資料")
+            print(f"[{domain}-market] {month} 還沒有交易日資料")
             continue
         ordered = sorted(rows.values(), key=lambda r: (r["date"], r["symbol"]))
-        if rows == _month_rows("market", month):
-            print(f"[tw-etf-market] {month} 沒有變動")
+        if rows == _month_rows("market", month, domain):
+            print(f"[{domain}-market] {month} 沒有變動")
             continue
         result = writer.write_month_file(
-            DOMAIN, "market", ordered, source=PRICE_SOURCE, month=month, as_of=ordered[-1]["date"],
+            domain, "market", ordered, source=source, month=month, as_of=ordered[-1]["date"],
             extra_meta={"market": "TW"}, merge=lambda _old, new: new)
         if result["status"] != "complete":
             errors.append(f"{month} 行情：{result['error']}")
             continue
         latest = [r for r in ordered if r["date"] == ordered[-1]["date"]]
-        print(f"✅ tw-etf-market-{month}：{len(rows)} 列，{latest[0]['date']} 有 {len(latest)} 檔、"
-              f"預估淨值 {sum(r['nav_est'] is not None for r in latest)} 檔")
+        own = "nav_est" if domain == DOMAIN else "pb"
+        print(f"✅ {domain}-market-{month}：{len(rows)} 列，{latest[0]['date']} 有 {len(latest)} 檔、"
+              f"{own} 有值 {sum(r[own] is not None for r in latest)} 檔")
     return errors
 
 
@@ -360,45 +373,52 @@ def info_items(meta_doc, official_doc, classified_doc):
 def write_info(now):
     meta_doc = _load("etf-meta.json")
     items = info_items(meta_doc, _load("tw-etf-meta.json"), _load("etf-classified.json"))
-    path = os.path.join(writer.OUT, DOMAIN, f"{DOMAIN}-info.json")
+    return save_info(now, DOMAIN, items, {
+        "data_category": "etf-info", "description": "台灣 ETF 基本資料（P5 TW ETF）",
+        "as_of": meta_doc["meta"]["as_of"], "source": meta_doc["meta"]["source"]})
+
+
+def save_info(now, domain, items, meta):
+    """寫入基本資料；代號重複或數量異常減少時不覆蓋既有檔案，內容沒有變動時不重寫。"""
+    rel = f"{domain}/{domain}-info.json"
     try:
-        old = _load(f"{DOMAIN}/{DOMAIN}-info.json").get("items") or []
+        old = _load(rel).get("items") or []
     except (OSError, ValueError):
         old = []
-    if len(items) < len(old) * 0.95 or len({i["sym"] for i in items}) != len(items):
+    if not items or len(items) < len(old) * 0.95 or len({i["sym"] for i in items}) != len(items):
         return [f"基本資料：{len(items)} 檔（原有 {len(old)} 檔），數量異常減少或代號重複，不寫入"]
     if items == old:
-        print("[tw-etf-info] 沒有變動")
+        print(f"[{domain}-info] 沒有變動")
         return []
-    writer.atomic_write_json(path, {
+    writer.atomic_write_json(os.path.join(writer.OUT, *rel.split("/")), {
         "meta": {
-            "data_domain": DOMAIN, "data_category": "etf-info", "schema_version": "1.0.0", "version": "1.0.0",
-            "description": "台灣 ETF 基本資料（P5 TW ETF）", "status": "active", "record_count": len(items),
-            "last_updated": now.date().isoformat(), "as_of": meta_doc["meta"]["as_of"],
-            "published_at": now.isoformat(timespec="seconds"), "source": meta_doc["meta"]["source"],
+            "data_domain": domain, "data_category": meta["data_category"], "schema_version": "1.0.0", "version": "1.0.0",
+            "description": meta["description"], "status": "active", "record_count": len(items),
+            "last_updated": now.date().isoformat(), "as_of": meta["as_of"],
+            "published_at": now.isoformat(timespec="seconds"), "source": meta["source"],
         },
         "items": items,
     })
-    print(f"✅ tw-etf-info：{len(items)} 檔")
+    print(f"✅ {domain}-info：{len(items)} 檔")
     return []
 
 
 STEPS = {"info": write_info, "market": write_market, "holdings": write_holdings, "corporate": write_corporate}
 
 
-def main(argv=None):
+def main(argv=None, steps=STEPS, label="台股 ETF"):
     names = sys.argv[1:] if argv is None else argv
-    if not names or set(names) - set(STEPS):
-        print(f"用法：tw_etf_months.py {{{'|'.join(STEPS)}}} ...")
+    if not names or set(names) - set(steps):
+        print(f"用法：{os.path.basename(sys.argv[0])} {{{'|'.join(steps)}}} ...")
         return 2
     now, errors = dt.datetime.now(market_months.TAIPEI), []
     for name in names:
         try:
-            errors += STEPS[name](now)
+            errors += steps[name](now)
         except Exception as e:  # noqa: BLE001 — 單一類別失敗不可影響其他類別
             errors.append(f"{name}：{type(e).__name__}: {e}")
     for error in errors:
-        print(f"::warning::台股 ETF 月份檔寫入失敗，下次執行再補：{error}")
+        print(f"::warning::{label}月份檔寫入失敗，下次執行再補：{error}")
     return 1 if errors else 0
 
 
