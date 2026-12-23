@@ -239,7 +239,7 @@ def link_previous(merged, fresh, sessions):
     """核對昨收是否為前一交易日的收盤價，不是就更正；前一交易日沒有收盤價時留空，不推估。
 
     merged：{(代號, 日期): 列}；fresh：本輪抓到的列（prev_day 為昨收所屬日期）；sessions：{交易所: 開市日}。
-    TWSE 官方列附有官方昨收，不處理。前一交易日在上個月時，本檔沒有資料可核對，維持原值。
+    TWSE 官方列附有官方昨收，不處理。本檔最早的一列沒有更早的資料可核對，維持原值。
     """
     for (code, day), row in merged.items():
         if _is_official(row):
@@ -258,7 +258,7 @@ def link_previous(merged, fresh, sessions):
             if not _same_price(row.get("prev_close"), stored["close"]):
                 row["prev_close"] = stored["close"]
                 row["chg_pct"] = round((row["close"] / stored["close"] - 1) * 100, 2)
-        elif previous[:7] == day[:7] or used:
+        elif used or any(c == code and d < day for c, d in merged):
             row["prev_close"] = row["chg_pct"] = None
 
 
@@ -299,7 +299,7 @@ def merge_rows(existing, new, id_field, sessions=None):
         for code, day in fresh:
             latest[code] = max(day, latest.get(code, ""))
         merged = {(code, day): r for (code, day), r in merged.items()
-                  if r.get("finalized") is not False or (code, day) in fresh or day >= latest.get(code, "")}
+                  if r.get("finalized") is True or (code, day) in fresh or day >= latest.get(code, "")}
         link_previous(merged, fresh, sessions)
     return sorted(merged.values(), key=lambda r: r["as_of"])
 
