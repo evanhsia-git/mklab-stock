@@ -107,11 +107,11 @@
 | 編號 | 舊來源 | 新檔 | 實測內容 | 對帳與注意事項 | 轉換 | 退役 |
 |---|---|---|---|---|---|---|
 | P5-1 | `prices/tw/` 的 ETF | `tw-etf-market` | 375 檔、148,320 筆，最早 2011-01-27 | 2024 年以前只有少數 ETF；成交量多為 null，由 P6-2 補 | [ ] | 隨 P6-1 |
-| P5-2 | `etf-nav-history/`、`etf-nav.json` | `tw-etf-market` | 歷史 5,807 筆，2026-10-15 起；最新 375 檔 | NAV、折溢價依淨值日期併入同一列 | [ ] | [ ] |
+| P5-2 | `etf-nav-history/`、`etf-nav.json` | `tw-etf-market` | 歷史 5,807 筆，2026-10-15 起；最新 375 檔 | NAV、折溢價依淨值日期併入同一列。`nav` 是投信預估淨值，要與官方收盤價同時點才可併入 `nav_est`；`MONEYDJ` 來源是結算淨值，口徑不同，不可混入 | [ ] | [ ] |
 | P5-3 | `etf-price-history-bfill.json` | `tw-etf-market` | 102 檔、65,907 筆，2023-12-11 至 2026-12-09 | 有 3,968 筆不在 `prices/tw/`，其中 3,932 筆在 2025-07-14 以後，屬於保全範圍。另有 6,779 筆收盤價不同，中位數約低 1.5%，可能是還原配息後的價格，尚未證實。確認前不可覆蓋既有值，也不可直接混入；PR #212 漏列 | [ ] | [ ] |
 | P5-4 | `etf-holdings-history/`、`etf-holdings.json` | `tw-etf-holdings` | 歷史 31,265 筆；最新 372 檔、14,047 筆 | 部分檔缺持股基準日，不可用抓取日冒充 | [ ] | [ ] |
 | P5-5 | `etf-meta.json`、`etf-official.json`、`etf-supplement.json`、`etf-shares.json`、`etf-classified.json`、`tw-etf-meta.json` | `tw-etf-info` | 375、289、8、395、375、373 檔 | 欄位重疊，先定每欄的優先來源；檔數不同要逐檔說明 | [ ] | [ ] |
-| P5-6 | `tw-etf-fees.json`、`etf-fees.csv` | `tw-etf-corporate` | 373 檔 | `tw-etf-fees.json` 是費率單一來源，新檔接手並驗證前必須保留 | [ ] | [ ] |
+| P5-6 | `tw-etf-fees.json`、`etf-fees.csv` | `tw-etf-info` | 373 檔 | `tw-etf-fees.json` 是費率單一來源，新檔接手並驗證前必須保留 | [ ] | [ ] |
 | P5-7 | `etf-yield.json` | `tw-etf-corporate` | 258 檔有近 12 個月配息率 | 只有配息率，沒有逐次配息；逐次配息需要新的來源 | [ ] | [ ] |
 | P5-8 | `corporate-actions.json` 的 ETF | `tw-etf-corporate` | 13 筆 | 與 P6-5 合計 182 筆 | [ ] | 隨 P6-5 |
 

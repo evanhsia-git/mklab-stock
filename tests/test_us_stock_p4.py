@@ -130,7 +130,7 @@ class FinancialMonths(TempUsStock):
         self.assertEqual(filings.write_financials(rows), 2)
         self.assertEqual([r["report_date"] for r in self.read("financial", "2026-02")], ["2025-12-31"])
         self.assertEqual([r["report_date"] for r in self.read("financial", "2026-08")], ["2026-06-30"])
-        self.assertEqual(qa_gate._us_stock_event_errors("financial", "filed"), [])
+        self.assertEqual(qa_gate._event_month_errors("us-stock", "financial", "filed"), [])
         before = os.stat(self.path("financial", "2026-08")).st_mtime_ns
         self.assertEqual(filings.write_financials(rows), 0)
         self.assertEqual(os.stat(self.path("financial", "2026-08")).st_mtime_ns, before)
@@ -187,7 +187,7 @@ class CorporateMonths(TempUsStock):
         self.assertEqual(corporate.main(self.fetch, self.NOW), 0)
         self.assertEqual(self.starts, ["2025-07-14"])
         self.assertEqual([r["value"] for r in self.read("corporate", "2026-12")], [4.0, 0.3])
-        self.assertEqual(qa_gate._us_stock_event_errors("corporate", "event_date"), [])
+        self.assertEqual(qa_gate._event_month_errors("us-stock", "corporate", "event_date"), [])
         month = "2025-07"
         while month <= "2026-12":  # 每個月都有股利時，只檢查上個月與本月
             filings.write_months("corporate", [{"symbol": "BBB", "event_date": f"{month}-20", "event_type": "dividend",
@@ -212,7 +212,7 @@ class CorporateMonths(TempUsStock):
             json.dump(doc, f)
         with open(os.path.join(self.data, "us", "us-etfs.json"), "w", encoding="utf-8") as f:
             json.dump({"etfs": [{"sym": "SPY"}]}, f)
-        text = "；".join(qa_gate._us_stock_event_errors("corporate", "event_date"))
+        text = "；".join(qa_gate._event_month_errors("us-stock", "corporate", "event_date"))
         for word in ("筆數", "重複", "日期", "混入 ETF"):
             self.assertIn(word, text)
 
@@ -235,7 +235,7 @@ class Announcements(TempUsStock):
         filings.collect_announcements(rows, "BBB", 8, pages.__getitem__, filings.START)
         self.assertEqual(len(rows), 2)
         self.assertEqual(filings.write_announcements(rows), 2)
-        self.assertEqual(qa_gate._us_stock_event_errors("corporate", "event_date"), [])
+        self.assertEqual(qa_gate._event_month_errors("us-stock", "corporate", "event_date"), [])
         starts = filings.announcement_starts(TODAY)
         self.assertEqual((starts("AAA"), starts("BBB")), ("2026-11-01", filings.START))
 

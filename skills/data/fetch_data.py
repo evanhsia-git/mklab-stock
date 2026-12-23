@@ -2405,70 +2405,8 @@ def run_indices():
         if _category == "alternatives" and _result["ok"]:
             _moved = tuple(k for k in _ids if k in _macro_entries)
 
-    # ===== P4: TW ETF / US ETF 獨立月檔 =====
-    # 從 etfs 中分離 TW ETF / US ETF / International ETF
-    # 分類依據（優先使用現有資料中的明確市場資訊，無明確資訊則使用確認的代碼規則）：
-    #   1. 若資料中有明確 market 欄位，優先採用
-    #   2. TW: yf 以 .TW 或 .TWO 結尾（台灣上市/興櫃）
-    #   3. US: 僅限經確認的美股 ETF allowlist（SPY, IVV, VOO, QQQ, TLT, GLD, EEM）
-    #   4. International: 其他交易所後綴（.SS/.SZ/.HK/.T/.DE/.L/.PA 等），保留在舊 indices.json
-    #   5. 無法判定的代碼：標記為 unclassified，不自動歸類為 US，保留在舊 indices.json
-    _US_ETF_ALLOWLIST = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
-    _INTL_ETF_SUFFIXES = (".SS", ".SZ", ".HK", ".T", ".DE", ".L", ".PA")
-    _tw_etfs = []
-    _us_etfs = []
-    for _e in etfs:
-        _market = classify_etf_market(_e.get("yf", ""), _e.get("market"))
-        if _market == "TW":
-            _e["symbol"] = _e.get("yf", "")
-            _e["date"] = _e.get("as_of") or stamp
-            _e["market"] = "TW"
-            _tw_etfs.append(_e)
-        elif _market == "US":
-            _e["symbol"] = _e.get("yf", "")
-            _e["date"] = _e.get("as_of") or stamp
-            _e["market"] = "US"
-            _us_etfs.append(_e)
-        # International / unclassified：保留在舊 indices.json，不進入獨立月檔
-
-    # TW ETF 月檔：data/tw-etf/tw-etf-market-YYYY-MM.json
-    if _tw_etfs:
-        _tw_payload = {
-            "meta": {
-                "data_domain": "tw-etf",
-                "data_category": "market",
-                "as_of": stamp,
-                "published_at": stamp,
-                "source": "yfinance (免 key) + TWSE/TPEx",
-                "schema_version": "1.0.0",
-                "record_count": len(_tw_etfs),
-                "month": stamp[:7],
-                "market": "TW",
-            },
-            "market_data": _tw_etfs,
-        }
-        try:
-            _tw_write = write_month_file(
-                domain="tw-etf",
-                category="market",
-                records=_tw_etfs,
-                source="yfinance (免 key) + TWSE/TPEx",
-                month=stamp[:7],
-                as_of=stamp,
-                extra_meta={
-                    "record_count": len(_tw_etfs),
-                    "market": "TW",
-                },
-            )
-            if _tw_write.get("status") != "complete":
-                LOG.warn(f"TW ETF 月檔寫入未完成：{_tw_write.get('error') or _tw_write.get('status')}")
-            else:
-                LOG.info(f"TW ETF 月檔寫入完成：{_tw_write.get('file')} ({_tw_write.get('record_count')} 檔)")
-        except Exception as _tw_error:
-            LOG.warn(f"TW ETF 月檔寫入例外（舊 indices.json 不受影響）：{_tw_error}")
-
-    # US ETF 月檔由 us-etf job 的 fetch_us_etf_market.py 單一寫入（120 檔，含這裡的 7 檔）。
-    # 這裡不可再寫：欄位格式與日期來源不同，會讓同一檔出現重複或互相覆蓋的列。
+    # 台股、美股 ETF 月檔各由 tw_etf_months.py、fetch_us_etf_market.py 單一寫入，這裡不可再寫：
+    # 欄位格式與日期來源不同，會讓同一檔出現重複或互相覆蓋的列。
 
     # 歷史快照（2026-12-02 Ivan 指示：要有記錄數據的功能，可比對歷史）——
     # 每日一份 data/indices-history/<date>.json（indices+etfs+macro 全量），

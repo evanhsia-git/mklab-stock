@@ -619,40 +619,40 @@ class TestETFQABlockers(unittest.TestCase):
         self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_wrong_domain_blocked(self):
-        doc = {"meta": {"data_domain": "wrong-domain", "data_category": "market", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        doc = {"meta": {"data_domain": "wrong-domain", "data_category": "market", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "0050", "yf": "0050"}]}
         self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_wrong_category_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "indices", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "indices", "month": "2026-12", "record_count": 1}, "market_data": [{"code": "0050", "yf": "0050"}]}
         self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_wrong_month_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-11", "record_count": 1}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-11", "record_count": 1}, "market_data": [{"code": "0050", "yf": "0050"}]}
         self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_record_count_missing_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12"}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12"}, "market_data": [{"code": "0050", "yf": "0050"}]}
         self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_record_count_bool_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": True}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}]}
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": True}, "market_data": [{"code": "0050", "yf": "0050"}]}
         self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_record_count_mismatch_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 5}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}, {"code": "0056.TW", "yf": "0056.TW"}]}
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 5}, "market_data": [{"code": "0050", "yf": "0050"}, {"code": "0056", "yf": "0056"}]}
         self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_duplicate_etf_code_blocked(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}, {"code": "0050.TW", "yf": "0050.TW"}]}
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "0050", "yf": "0050"}, {"code": "0050", "yf": "0050"}]}
         self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_market_classification_error_blocked(self):
         # TW 檔中混入 US 代號應被阻擋
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}, {"code": "SPY", "yf": "SPY"}]}
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "0050", "yf": "0050"}, {"code": "SPY", "yf": "SPY"}]}
         self.assertFalse(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_valid_tw_etf_passes(self):
-        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "0050.TW", "yf": "0050.TW"}, {"code": "0056.TW", "yf": "0056.TW"}]}
+        doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": "2026-12", "record_count": 2}, "market_data": [{"code": "0050", "yf": "0050"}, {"code": "0056", "yf": "0056"}]}
         self.assertTrue(self._validate_etf_month_file(doc, "tw-etf", "2026-12"))
 
     def test_valid_us_etf_passes(self):
@@ -694,7 +694,7 @@ class TestTWUSIndependentFallback(unittest.TestCase):
         if tw_valid:
             tw_doc = {
                 "meta": {"data_domain": "tw-etf", "data_category": "market", "month": month, "record_count": 1},
-                "market_data": [{"code": "0050.TW", "yf": "0050.TW", "name": "元大台灣50", "close": 90.0}],
+                "market_data": [{"symbol": "0050", "yf": "0050", "date": f"{month}-01", "close": 90.0}],
             }
         else:
             tw_doc = {
@@ -948,7 +948,7 @@ class TestSharedWriterETF(unittest.TestCase):
             orig_out = vw.OUT
             vw.OUT = tmpdir
             try:
-                records = [{"symbol": "0050.TW", "date": "2026-12-18", "yf": "0050.TW", "name": "元大台灣50", "close": 90.0}]
+                records = [{"symbol": "0050", "date": "2026-12-18", "close": 90.0}]
                 result = self.write_month_file(
                     domain="tw-etf",
                     category="market",
