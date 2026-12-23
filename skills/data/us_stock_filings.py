@@ -24,7 +24,10 @@ MIN_PLAUSIBLE_SHARES = 10_000  # 低於此數是申報單位錯誤
 
 # 欄位 → us-gaap 概念，依優先順序取第一個有值的
 INCOME = {
-    "revenue": ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet"),
+    "revenue": ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
+                # 含稅營收（零售、運輸）、扣除利息支出後的淨收益（銀行）、公用事業營收
+                "RevenueFromContractWithCustomerIncludingAssessedTax", "RevenuesNetOfInterestExpense",
+                "RegulatedAndUnregulatedOperatingRevenue"),
     "cost_of_revenue": ("CostOfRevenue", "CostOfGoodsAndServicesSold"),
     "gross_profit": ("GrossProfit",),
     "operating_income": ("OperatingIncomeLoss",),
