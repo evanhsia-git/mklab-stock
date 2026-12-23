@@ -1338,9 +1338,9 @@ async function t(name, fn) {
 }
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} 應接近 ${b}`);
 const list = v => JSON.parse(JSON.stringify(v));   // 去除 vm 沙箱的原型差異
-const ev = o => Object.assign({ sym: 'X', type: 'split', status: 'done', source: '測試', cash_refund: 0 }, o);
+const ev = o => Object.assign({ sym: '0000', type: 'split', status: 'done', source: '測試', cash_refund: 0 }, o);
 const kl = (pairs, events) => {
-  const actions = R.actionsFor({ actions: events || [] }, 'X');
+  const actions = R.actionsFor({ actions: events || [] }, '0000');
   const adj = R.adjustRows(pairs.map(p => ({ d: p[0], c: p[1] })), actions);
   return { rows: adj.rows, applied: adj.applied, actions };
 };
