@@ -336,7 +336,8 @@ check("部署必須等同一版本的 QA 通過",
       and _deploy_job.startswith("    needs: verify ")
       and not re.search(r"^    if:", _deploy_job, re.M)
       and not re.search(r"^\s+ref:", pages_wf + qa, re.M)
-      and "continue-on-error" not in pages_wf + qa,
+      and "continue-on-error" not in pages_wf + qa
+      and "cancel-in-progress: true" not in pages_wf,
       "github-pages 的 deploy 必須 needs: verify、不得加 if 或 ref，否則未檢查的內容可能上線")
 check("P1-1 QA 觸發涵蓋 assets/js 與 assets/css", "assets/js/**" in qa and "assets/css/**" in qa)
 
