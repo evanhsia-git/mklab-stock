@@ -1027,10 +1027,11 @@ def audit(mode="full", cutoff_override=None, now=None):
     for col, scope in (("price", "全檔"), ("market_cap", "全檔"), ("pe", "個股"), ("pb", "個股"),
                        ("roe", "個股"), ("div", "個股")):
         pool = stocks if scope == "全檔" else stk
-        # 不適用者另計、不列為缺漏：price／market_cap＝官方證實當日無收盤價；pe＝官方每股盈餘 ≤ 0
+        # 不適用者另計、不列為缺漏：price／market_cap＝停牌或官方證實當日無收盤價；pe＝官方每股盈餘 ≤ 0
         if col in ("price", "market_cap"):
             na, reason = {s.get("sym") for s in stocks if s.get("price") is None
-                          and s.get("price_asof") in untraded_dates.get(s.get("sym"), ())}, "官方日行情證實當日無收盤價"
+                          and (s.get("trading_status") == "suspended"
+                               or s.get("price_asof") in untraded_dates.get(s.get("sym"), ()))}, "停牌或官方日行情證實當日無收盤價"
         elif col == "pe":
             na, reason = {s.get("sym") for s in stk
                           if pe_not_applicable(s, financials.get(s.get("sym")))}, "官方累計每股盈餘 ≤ 0，本益比無意義"
