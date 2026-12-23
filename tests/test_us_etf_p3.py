@@ -519,7 +519,7 @@ class MarketWriter_stock(unittest.TestCase):
 
     def test_new_year_morning_goes_to_previous_month_file(self):
         self.run_writer([stock(date="2026-12-31")], now="2026-12-31T22:30:00+00:00")
-        self.assertEqual(os.listdir(self.out), ["us-stock-market-2026-12.json"])
+        self.assertEqual(sorted(os.listdir(self.out)), ["us-stock-info.json", "us-stock-market-2026-12.json"])
 
     def test_stock_without_trade_date_is_not_given_the_batch_date(self):
         self.assertEqual(self.run_writer([stock(), stock("AES", price=15.04, chg=0.0, prev=15.04, date=None)]), 0)
@@ -527,7 +527,7 @@ class MarketWriter_stock(unittest.TestCase):
 
     def test_suspended_stock_does_not_touch_an_older_month_file(self):
         self.run_writer([stock(), stock("OLD", date="2026-11-20")])
-        self.assertEqual(os.listdir(self.out), ["us-stock-market-2026-12.json"])
+        self.assertEqual(sorted(os.listdir(self.out)), ["us-stock-info.json", "us-stock-market-2026-12.json"])
 
     def test_no_trade_date_at_all_fails_without_writing(self):
         self.assertEqual(self.run_writer([stock(date=None)]), 1)

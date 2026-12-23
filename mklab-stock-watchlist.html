@@ -149,8 +149,8 @@
     if (d && Array.isArray(d)) {
       d.forEach(s => { priceMap[s.sym] = { price: s.price, chg: s.chg, pe: s.pe, pb: s.pb, roe: s.roe, alert: null, name: s.name, market: 'TW' }; });
     }
-    // 美股：獨立檔案 data/us/us-stocks.json，只加入「台股沒有的代號」，避免蓋掉台股同代號資料
-    return MKLAB.data.json('us/us-stocks').catch(() => null).then(us => {
+    // 美股：data/us-stock/ 的個股資料，只加入「台股沒有的代號」，避免蓋掉台股同代號資料
+    return MKLAB.data.usStocks().catch(() => null).then(us => {
       const ud = us && Array.isArray(us.stocks) ? us.stocks : [];
       ud.forEach(s => {
         if (!priceMap[s.sym]) priceMap[s.sym] = { price: s.price, chg: s.chg, pe: s.pe, pb: s.pb, roe: s.roe, alert: null, name: s.name, market: 'US', currency: s.currency || 'USD' };

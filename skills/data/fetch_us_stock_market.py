@@ -35,11 +35,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import us_month_repair  # noqa: E402
+import v2_2_shared_writer as writer  # noqa: E402
 from fetch_us_data import session_finalized  # noqa: E402
 from v2_2_shared_writer import write_month_file  # noqa: E402
 
 US_STOCKS_PATH = os.path.join(ROOT, "data", "us", "us-stocks.json")
-US_STOCK_DIR = os.path.join(ROOT, "data", "us-stock")
 SOURCE = "yfinance (免 key)"
 
 
@@ -131,6 +131,32 @@ def _convert_to_market_data(stocks, trade_dates, month, fetched=None):
     return market_data, skipped
 
 
+# 逐日行情在月份檔，不重複放進基本資料
+MARKET_FIELDS = ("price", "chg", "prev_close", "trade_date", "chg_20d")
+
+
+def write_info(stocks, meta, trade_date, stamp):
+    """更新 us-stock-info.json：名稱、產業與估值、期間報酬等每檔一列的最新值，與行情同一批來源。"""
+    items = [{k: v for k, v in s.items() if k not in MARKET_FIELDS} for s in stocks if s.get("sym")]
+    writer.atomic_write_json(os.path.join(writer.OUT, "us-stock", "us-stock-info.json"), {
+        "meta": {
+            "data_domain": "us-stock",
+            "data_category": "stock-info",
+            "schema_version": "1.1.0",
+            "description": "美國股票基本資料（P4 US Stock）",
+            "status": "active",
+            "record_count": len(items),
+            "source": f"{SOURCE}，從 data/us/us-stocks.json 匯入",
+            "as_of": trade_date,
+            "fetched_at": meta.get("as_of"),
+            "returns_as_of": meta.get("returns_as_of"),
+            "published_at": stamp,
+        },
+        "items": items,
+    }, indent=1)
+    print(f"✅ US Stock 基本資料更新完成（{len(items)} 檔）")
+
+
 def main():
     now_taipei = datetime.now(TAIPEI_TZ)
     stamp = now_taipei.strftime("%Y-%m-%d %H:%M:%S")
@@ -198,6 +224,7 @@ def main():
             f"✅ US Stock 月檔寫入完成：{result.get('file')} "
             f"({result.get('record_count')} 檔，寫入 {result.get('written')} 筆)"
         )
+        write_info(stocks, meta, as_of, stamp)
         us_month_repair.repair_quietly("us-stock", as_of)
         return 0
     elif status == "partial":

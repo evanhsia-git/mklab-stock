@@ -300,7 +300,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     """每日系統健康報告：服務、資料、QA、部署維運分層；缺資料不猜測。"""
     now = now or dt.datetime.now(TAIPEI)
     stocks = _fetch_json_or_none("data/stocks.json") or {}
-    us = _fetch_json_or_none("data/us/us-stocks.json") or {}
+    us = market_months.read_us_stocks(_load_data, _current_month())
     flog = _fetch_json_or_none("data/fetch-log.json") or {}
     emeta_doc = _fetch_json_or_none("data/etf-meta.json") or {}
     usetf = _fetch_json_or_none("data/us/us-etfs.json") or {}
@@ -490,7 +490,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     def _kb(number):
         return f"{number / 1024:,.0f} KB" if number else "未取得"
 
-    sz_stocks, sz_us = _size("data/stocks.json"), _size("data/us/us-stocks.json")
+    sz_stocks, sz_us = _size("data/stocks.json"), _size(f"data/us-stock/us-stock-market-{_current_month()}.json")
     err = flog.get("error") if isinstance(flog, dict) else None
 
     tw_daily_state = update_state.get("tw-stock-daily")

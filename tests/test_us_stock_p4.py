@@ -13,6 +13,8 @@ for sub in ("skills/data", "skills/qa-gate"):
     sys.path.insert(0, os.path.join(ROOT, *sub.split("/")))
 
 import fetch_us_stock_corporate as corporate  # noqa: E402
+import fetch_us_stock_market as market  # noqa: E402
+import market_months  # noqa: E402
 import qa_gate  # noqa: E402
 import us_stock_filings as filings  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
@@ -206,6 +208,57 @@ class CorporateMonths(TempUsStock):
         text = "；".join(qa_gate._us_stock_event_errors("corporate", "event_date"))
         for word in ("筆數", "重複", "日期", "混入 ETF"):
             self.assertIn(word, text)
+
+
+class StockReader(TempUsStock):
+    """網頁、資料稽核與 Telegram 共用的個股清單。"""
+    OLD = {"meta": {}, "stocks": [{"sym": "OLD"}]}
+
+    def setUp(self):
+        super().setUp()
+        self.save("us/us-stocks.json", self.OLD)
+        stocks = [{"sym": s, "name": s, "pe": 9, "price": 1.0, "chg": 1.0, "trade_date": "2026-12-22"} for s in ("AAA", "BBB", "CCC")]
+        market.write_info(stocks, {"as_of": "2026-12-22 21:00:25 UTC"}, "2026-12-22", "stamp")
+
+    def save(self, rel, doc):
+        with open(os.path.join(self.data, rel), "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+
+    def load(self, rel):
+        with open(os.path.join(self.data, rel), encoding="utf-8") as f:
+            return json.load(f)
+
+    def month(self, *rows):
+        result = writer.write_month_file("us-stock", "market", [
+            {"symbol": s, "date": d, "close": c, "prev_close": None, "chg_pct": 2.0, "finalized": f, "chg_20d": None}
+            for s, d, c, f in rows], source="x", month=rows[0][1][:7], as_of=rows[-1][1], extra_meta={"market": "US"})
+        self.assertEqual(result["status"], "complete")
+
+    def get(self, month, day):
+        return market_months.read_us_stocks(self.load, month, dt.datetime.fromisoformat(f"{month}-{day}"))
+
+    def test_latest_quote_joins_basic_data(self):
+        self.month(("AAA", "2026-12-21", 10.0, True), ("AAA", "2026-12-22", 11.0, True), ("BBB", "2026-12-04", 5.0, None))
+        doc = self.get("2026-12", "23")
+        self.assertEqual([(s["price"], s["trade_date"], s["pe"]) for s in doc["stocks"]],
+                         [(11.0, "2026-12-22", 9), (5.0, "2026-12-04", 9), (None, None, 9)])
+        self.assertEqual((doc["meta"]["trade_date"], doc["meta"]["finalized"], doc["meta"]["count"]), ("2026-12-22", True, 3))
+        self.assertNotIn("price", self.load("us-stock/us-stock-info.json")["items"][0])
+
+    def test_start_of_month_also_reads_the_previous_month(self):
+        self.month(("AAA", "2026-12-31", 10.0, True), ("BBB", "2026-12-31", 5.0, True))
+        self.assertEqual(self.get("2027-01", "02")["stocks"][0]["price"], 10.0)
+        self.month(("AAA", "2027-01-04", 12.0, False))
+        doc = self.get("2027-01", "05")
+        self.assertEqual([s["price"] for s in doc["stocks"]], [12.0, 5.0, None])
+        self.assertFalse(doc["meta"]["finalized"])
+
+    def test_missing_or_corrupt_new_files_fall_back(self):
+        self.assertEqual(self.get("2026-12", "23"), self.OLD)
+        self.month(("AAA", "2026-12-22", 11.0, True))
+        doc = self.load("us-stock/us-stock-market-2026-12.json")
+        self.save("us-stock/us-stock-market-2026-12.json", {**doc, "market_data": [["AAA"]]})
+        self.assertEqual(self.get("2026-12", "23"), self.OLD)
 
 
 if __name__ == "__main__":

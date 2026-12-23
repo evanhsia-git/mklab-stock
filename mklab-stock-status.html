@@ -139,8 +139,8 @@
   <button class="download" data-download="twStocksJson" disabled><b>↓ 台股 JSON（個股）</b><small>stocks.json</small></button>
   <button class="download" data-download="twEtfs" disabled><b>↓ 台股 CSV（ETF）</b><small>etf-meta.json → CSV</small></button>
   <button class="download" data-download="twEtfsJson" disabled><b>↓ 台股 JSON（ETF）</b><small>etf-meta.json</small></button>
-  <button class="download" data-download="usStocks" disabled><b>↓ 美股 CSV（個股）</b><small>us/us-stocks.json → CSV</small></button>
-  <button class="download" data-download="usStocksJson" disabled><b>↓ 美股 JSON（個股）</b><small>us/us-stocks.json</small></button>
+  <button class="download" data-download="usStocks" disabled><b>↓ 美股 CSV（個股）</b><small>us-stock/ 基本資料＋最新行情 → CSV</small></button>
+  <button class="download" data-download="usStocksJson" disabled><b>↓ 美股 JSON（個股）</b><small>us-stock/ 基本資料＋最新行情</small></button>
   <button class="download" data-download="usEtfs" disabled><b>↓ 美股 CSV（ETF）</b><small>us/us-etfs.json → CSV</small></button>
   <button class="download" data-download="usEtfsJson" disabled><b>↓ 美股 JSON（ETF）</b><small>us/us-etfs.json</small></button>
  </div>
@@ -201,7 +201,7 @@
    document.querySelectorAll('#updateList .list-row').forEach(row=>{
     const label=row.querySelector('span')?.textContent||'';
     const latest=(dir,re)=>files.map(x=>x.path).filter(p=>p.startsWith('data/'+dir)&&re.test(p)).sort().pop();
-    const map={'tw-stock-daily':'data/stocks.json','us-stock-daily':'data/us/us-stocks.json','us-etf-daily':'data/us/us-etfs.json','tw-etf-meta':'data/etf-meta.json','tw-etf-holdings':'data/etf-holdings.json','tw-etf-nav':latest('etf-nav-history/',/\d{4}-\d{2}\.csv$/),'global-history':latest('global-history-',/global-history-\d{4}-\d{2}\.json$/),'global-indices':'data/indices.json','us-etf-holdings':latest('us-etf/',/us-etf-holdings-\d{4}-\d{2}\.json$/)};
+    const map={'tw-stock-daily':'data/stocks.json','us-stock-daily':latest('us-stock/',/us-stock-market-\d{4}-\d{2}\.json$/),'us-etf-daily':'data/us/us-etfs.json','tw-etf-meta':'data/etf-meta.json','tw-etf-holdings':'data/etf-holdings.json','tw-etf-nav':latest('etf-nav-history/',/\d{4}-\d{2}\.csv$/),'global-history':latest('global-history-',/global-history-\d{4}-\d{2}\.json$/),'global-indices':'data/indices.json','us-etf-holdings':latest('us-etf/',/us-etf-holdings-\d{4}-\d{2}\.json$/)};
     const job=Object.keys(map).find(k=>label.startsWith(k));if(!job)return;
     const path=map[job];if(!path)return;const n=sizeOf(path),box=document.createElement('small');box.className='file-size';box.textContent=path+' · '+human(n);
     if(job==='tw-stock-daily'&&n!=null){const kb=n/1024,ratio=Math.min(100,kb/1330*100),bar=document.createElement('div');bar.className='capacity-bar';const fill=document.createElement('i');if(ratio<90)fill.className='ok';fill.style.width=ratio+'%';bar.append(fill);box.textContent+=' / 上限 1,330 KB（'+kb.toFixed(1)+' KB，'+(100-ratio).toFixed(1)+'% 剩餘）';box.append(bar);}
@@ -408,7 +408,7 @@
    results=keys.map(k=>cache.data[k]?({status:'fulfilled',value:cache.data[k]}):({status:'rejected',reason:new Error('快取中沒有此資料')}));
    mode='使用一小時內的本機快取';
   }else{
-   const fetched=await Promise.allSettled(paths.map(get));
+   MKLAB.data.clearCache();const fetched=await Promise.allSettled(paths.map(p=>p==='us/us-stocks.json'?MKLAB.data.usStocks():get(p)));
    networkFailures=fetched.filter(x=>x.status==='rejected').length;
    const data={...(cache?.data||{})};
    fetched.forEach((r,i)=>{if(r.status==='fulfilled')data[keys[i]]=r.value;});
