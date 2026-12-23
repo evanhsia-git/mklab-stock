@@ -384,10 +384,49 @@ class 分派規則(unittest.TestCase):
              mock.patch.object(tr.time, "sleep"):
             notify, msg = tr.decide_and_build("qa-gate", "failure", dict(RUN), self.token)
         self.assertTrue(notify)
-        self.assertIn("資料檢查沒有完成", msg)
+        self.assertIn("正式版本的檢查沒有跑完", msg)
         self.assertIn("找不到報告檔", msg)
         self.assertNotIn("沒有通過", msg)
-        self.assertIn("已暫停發布", msg)
+        self.assertNotIn("暫停發布", msg, "部署不等 qa-gate，不得宣稱已暫停")
+
+    def test_04a_程式測試失敗寫出測試名稱與PR(self):
+        log = "\n".join("2026-12-23T04:28:00.0000000Z " + line for line in (
+            "PASS        1.0s  tests/test_a.py",
+            "FAIL       12.7s  tests/test_js.js  — exit=1 FAIL loadKline：可重試 :: 220 應接近 10",
+            "--- 子程序輸出尾段（最多 80 行）---",
+            "FAIL loadKline：可重試 :: 220 應接近 10",
+            "合計 11 項，PASS 10，FAIL 1",
+            "FAIL        2.0s  tests/test_b.py  — exit=1 Traceback (most recent call last):",
+            "ERROR: test_x (__main__.T.test_x)",
+            "TIMEOUT   600.0s  tests/test_c.py  — 超過 600 秒",
+            "PASS       44.7s  tests/test_d.py",
+            "檔案層級合計 5 檔：檔案 PASS 2  FAIL 2  SKIP 0  TIMEOUT 1"))
+        jobs = {"jobs": [{"id": 9, "steps": [
+            {"name": "Quality Gate", "conclusion": "success"},
+            {"name": "全部測試（tests/run_all.py）", "conclusion": "failure"}]}]}
+        run = dict(RUN, event="pull_request", title="回測頁支援美股", pr_number="299")
+        with mock.patch.object(tr, "_get", return_value=jobs), \
+             mock.patch.object(tr, "_fetch_qa_report", return_value=({"checks": [], "allow_deploy": True}, "")), \
+             mock.patch.object(tr, "_download", return_value=log.encode()):
+            _, msg = tr.decide_and_build("qa-gate", "failure", run, self.token)
+        self.assertIn("PR 的程式測試沒有通過\n修改中的 PR 299：回測頁支援美股\n", msg)
+        self.assertIn("正式網站和資料不受影響", msg)
+        self.assertIn("• test_js.js\n  - loadKline：可重試（220 應接近 10）\n"
+                      "• test_b.py\n  - test_x\n• test_c.py\n  - 執行太久，沒有跑完\n", msg)
+        self.assertNotIn("0 項錯誤", msg)
+
+    def test_04b_正式版本資料檢查失敗列出項目(self):
+        report = {"allow_deploy": False, "checks": [{"status": "ERROR", "name": "股票代號唯一", "detail": "2330 重複"}]}
+        with mock.patch.object(tr, "_fetch_qa_report", return_value=(report, "")), \
+             mock.patch.object(tr, "_failed_step", return_value=("判定結果", [])):
+            _, msg = tr.decide_and_build("qa-gate", "failure", dict(RUN, event="push"), self.token)
+        self.assertIn("正式版本的資料檢查沒有通過", msg)
+        self.assertIn("• 股票代號唯一\n  2330 重複", msg)
+
+    def test_06a_PR建置失敗不得說成網站部署失敗(self):
+        _, msg = tr.decide_and_build("github-pages", "failure", dict(RUN, event="pull_request"), self.token)
+        self.assertIn("網站建置測試沒有通過", msg)
+        self.assertNotIn("舊版本", msg)
 
     def test_05_qa_gate_success靜默(self):
         notify, _ = tr.decide_and_build("qa-gate", "success", dict(RUN), self.token)
