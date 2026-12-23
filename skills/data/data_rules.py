@@ -20,6 +20,7 @@ fetch_data.py / fetch_us_data.py / sanitize_snapshot.py / qa_gate.py 共用，
 import datetime as dt
 import math
 import os
+import re
 from urllib.parse import urlparse
 from collections import Counter
 from typing import Any, Dict, List, Optional
@@ -601,15 +602,39 @@ def etf_holdings_n(items_len: int, src: Any) -> Optional[int]:
     return None
 
 
+def clean_holding_items(items: Any, src: Any) -> List[List[Any]]:
+    """排除已知錯誤的持股權重，其餘列原樣保留。冪等。
+
+    - CATHAY（國泰舊官方檔）：期貨列沒有股數，權重欄放的是口數（例如 3471），不是百分比 → 權重留空並移到最後
+    - FUBON+CMONEY：同一期貨以 SFCX6F 與 202611SFCX6F 重複列出 → 只留前者
+    """
+    rows = [list(i) for i in items or []]
+    if src == "CATHAY":
+        contracts = [r for r in rows if len(r) < 4 or r[3] is None]
+        rows = [r for r in rows if not (len(r) < 4 or r[3] is None)]
+        rows += [r[:2] + [None] + r[3:] for r in contracts]
+    elif src == "FUBON+CMONEY":
+        listed = {(str(r[0]), r[2]) for r in rows}
+        rows = [r for r in rows if r[2] is None or not re.match(r"20\d{4}\D", str(r[0]))
+                or (str(r[0])[6:], r[2]) not in listed]
+    return rows
+
+
 def sanitize_etf_holdings_doc(doc: Dict[str, Any]) -> List[str]:
-    """修正 etf-holdings.json 的 n 語意（見 etf_holdings_n）。冪等。"""
+    """排除已知錯誤的權重（見 clean_holding_items），並修正 n 語意（見 etf_holdings_n）。冪等。"""
     notes: List[str] = []
     hold = doc.get("holdings") or {}
     unknown = complete = changed = 0
-    for _sym, h in hold.items():
-        items = h.get("items") or []
+    cleaned = []
+    for sym, h in hold.items():
+        items = clean_holding_items(h.get("items"), h.get("src"))
+        if items != (h.get("items") or []):
+            h["items"] = items
+            cleaned.append(sym)
         # MoneyDJ 為第三方頁面，總數是否可證實由抓取程式依頁面聲明決定，這裡不得自行補成筆數。
+        # 前 10 大去除重複期貨後剩 9 檔，仍不是總數：FUBON+CMONEY 的 n 已是 None 者維持 None。
         n_new = (h.get("n") if str(h.get("src") or "").upper().startswith("MONEYDJ")
+                 else None if h.get("src") == "FUBON+CMONEY" and h.get("n") is None
                  else etf_holdings_n(len(items), h.get("src")))
         if h.get("n_listed") != len(items):
             h["n_listed"] = len(items)
@@ -627,6 +652,8 @@ def sanitize_etf_holdings_doc(doc: Dict[str, Any]) -> List[str]:
     if meta.get("note") != note:
         meta["note"] = note
         changed += 1
+    if cleaned:
+        notes.append(f"排除錯誤的持股權重（期貨口數、重複期貨）{len(cleaned)} 檔：{'、'.join(cleaned)}")
     if changed:
         notes.append(f"n 語意修正：可證實 {complete} 檔、無法證實改 null {unknown} 檔（{changed} 處變更）")
     return notes

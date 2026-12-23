@@ -153,7 +153,7 @@
   // 產業別比率 = 各產業權重 ÷ 該 ETF 前 N 大（已排除現金/期貨）權重合計
   const CMP_HOLD_KEY = 'mklab-cmp-holdings';
   const HOLD_N_KEY = 'mklab-cmp-holdN';
-  const NOISE = /CASH|現金|期貨|TX|權證|^C_/i;
+  const NOISE = /\bCASH\b|現金|期貨|^台指$|^TX$|權證|^C_/i;  // 不可只比對 TX、CASH 字樣，否則會誤刪 TXN、VRTX、STX、LANCASHIRE 等個股
   let HOLD = null;
   // 2026-11-11 使用者指定：預設「開啟」成份股比較；仍保留勾選框可隨時關閉。
   // 只有在使用者「明確關閉過」時才記住 '0'（未設定過 → 維持預設開啟）。
@@ -184,7 +184,7 @@
   }
   function isNoise(code, name) { return NOISE.test(String(code)) || NOISE.test(String(name || '')); }
   function indOf(code) {
-    if (/\s[A-Z]{2}$/.test(code)) return '海外股票';
+    if (/[\s.][A-Z]{2}$/.test(code)) return '海外股票';
     if (/^\d{4,6}[A-Z]?$/.test(code)) return IND.get(code) || '未分類';
     return '其他';
   }
@@ -193,7 +193,7 @@
     if (!h || !h.items || !h.items.length) return null;
     const items = h.items.filter(x => !isNoise(x[0], x[1])).slice(0, holdN)
       .map(([c, n, w]) => ({ c: String(c), n: n, w: w == null ? null : Number(w) }));
-    if (!items.length) return null;
+    if (!items.some(x => x.w != null)) return null;
     // n 可能為 null（只取得權重前 10 大、無法證實成份股總數）→ 保留 null，顯示層再處理，
     // 不可用 h.items.length 回填，否則又會把「列出 10 檔」謊稱成「總共 10 檔」。
     return { name: h.name || '', src: h.src || '', asof: h.asof || '',
@@ -214,16 +214,15 @@
   // 前 N 大權重直和（Phase 5 修正：合計權重欄改用此值——
   // 原 industryAlloc(h).tot 是全部 items 的總和且未切前 N 大，導致合計顯示錯誤）
   function topNWeight(h, n) {
-    return (h.items || []).filter(x => !isNoise(x[0], x[1])).slice(0, n)
-      .reduce((a, x) => a + (x[2] || 0), 0);
+    return h.items.slice(0, n).reduce((a, x) => a + (x.w || 0), 0);  // items 已由 hset 轉成 {c, n, w} 並排除雜訊
   }
 
   function industryAlloc(h, n) {
     const m = new Map();
     let tot = 0;
     // 佔前 N 大權重%（與標題一致）：n 為 null 時用全部 items
-    (h.items || []).filter(x => !isNoise(x[0], x[1])).slice(0, n || undefined)
-      .forEach(x => { const k = indOf(x[0]); const w = x[2] || 0; m.set(k, (m.get(k) || 0) + w); tot += w; });
+    h.items.slice(0, n || undefined)
+      .forEach(x => { const k = indOf(x.c); const w = x.w || 0; m.set(k, (m.get(k) || 0) + w); tot += w; });
     return { map: m, tot: tot };
   }
 
@@ -385,6 +384,7 @@
       '</div><div id="cmpDiffOut"></div>';
     onDiffCtl();
   }
+  const pct2 = w => isFinite(w) ? w.toFixed(2) : '—';  // 現金、期貨等列沒有權重
   function onDiffCtl() {
     const sym = document.getElementById('cmpDiffSym').value;
     const d1 = document.getElementById('cmpDiffD1').value;
@@ -453,11 +453,11 @@
       }
       if (added.length) {
         html += '<p><b>＋ 新增 ' + added.length + ' 檔</b></p><div class="table-wrap"><table><thead><tr><th>代號</th><th>名稱</th><th>新權重%</th></tr></thead><tbody>' +
-          added.map(c => '<tr><td>' + c + '</td><td>' + h2[c].name + '</td><td>' + h2[c].w.toFixed(2) + '</td></tr>').join('') + '</tbody></table></div>';
+          added.map(c => '<tr><td>' + c + '</td><td>' + h2[c].name + '</td><td>' + pct2(h2[c].w) + '</td></tr>').join('') + '</tbody></table></div>';
       }
       if (removed.length) {
         html += '<p><b>－ 移除 ' + removed.length + ' 檔</b></p><div class="table-wrap"><table><thead><tr><th>代號</th><th>名稱</th><th>原權重%</th></tr></thead><tbody>' +
-          removed.map(c => '<tr><td>' + c + '</td><td>' + h1[c].name + '</td><td>' + h1[c].w.toFixed(2) + '</td></tr>').join('') + '</tbody></table></div>';
+          removed.map(c => '<tr><td>' + c + '</td><td>' + h1[c].name + '</td><td>' + pct2(h1[c].w) + '</td></tr>').join('') + '</tbody></table></div>';
       }
       if (events.length) {
         html += '<p><b>Δ 主動加減碼 ' + events.length + ' 檔</b>（校正後股數 ≥5% 且權重 ≥0.1pp，依變動量排序' + (events.length > 20 ? '，顯示前 20' : '') + '）</p>' +

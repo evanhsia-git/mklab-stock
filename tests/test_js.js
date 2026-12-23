@@ -274,6 +274,18 @@ t('US 頁股票與 ETF 表：YTD、52 週位階由共用列轉換補上', () => 
   assert.strictEqual(COLUMNS.pos52.key, 'pos52w_level', '52 週位階需對應資料欄才能排序');
 });
 
+t('compare.html 前 N 大：合計權重正確，只排除現金與期貨，不誤刪個股', () => {
+  const pick = re => { const m = compare.match(re); assert(m, '找不到 ' + re); return m[0]; };
+  const fns = pick(/const NOISE = .*;/) + pick(/function isNoise\([\s\S]*?\n  }|function isNoise\(.*}/) + pick(/function topNWeight\([\s\S]*?\n  }/);
+  const [isNoise, topNWeight] = new Function(fns + '; return [isNoise, topNWeight];')();
+  for (const [c, n] of [['TXN.US', 'TEXAS INSTRUMENTS INC'], ['VRTX', 'VERTEX'], ['STX US', '希捷'], ['LRE LN', 'Lancashire Holdings Ltd']]) {
+    assert(!isNoise(c, n), c + ' 是個股');
+  }
+  for (const [c, n] of [['TX', '台股期貨'], ['202611FTX6', '台指'], ['C_NTD', 'CASH'], ['202611WTX', '115/11台股期貨']]) {
+    assert(isNoise(c, n), c + ' 不是個股');
+  }
+  assert(topNWeight({ items: [{ c: 'A', w: 10 }, { c: 'B', w: 5 }, { c: 'C', w: null }, { c: 'D', w: 1 }] }, 3) === 15, '合計權重');
+});
 t('compare.html 的 w1（ETF 持股變動欄）完全未受影響', () => {
   // compare.html 的 w1 是持股比較的「期初權重」（h1[c].w → w1），與漲跌幅無關
   assert(compare.includes('w1: h1[c].w, w2: h2[c].w'), 'compare.html w1 語意（期初持股權重）');
