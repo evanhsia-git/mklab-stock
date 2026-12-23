@@ -384,10 +384,10 @@ class 分派規則(unittest.TestCase):
              mock.patch.object(tr.time, "sleep"):
             notify, msg = tr.decide_and_build("qa-gate", "failure", dict(RUN), self.token)
         self.assertTrue(notify)
-        self.assertIn("P1 QA 執行故障", msg)
-        self.assertIn("找不到 qa-report artifact", msg)
-        self.assertNotIn("P0 Critical", msg)
-        self.assertIn("fail closed", msg)
+        self.assertIn("資料檢查沒有完成", msg)
+        self.assertIn("找不到報告檔", msg)
+        self.assertNotIn("沒有通過", msg)
+        self.assertIn("已暫停發布", msg)
 
     def test_05_qa_gate_success靜默(self):
         notify, _ = tr.decide_and_build("qa-gate", "success", dict(RUN), self.token)
@@ -396,7 +396,7 @@ class 分派規則(unittest.TestCase):
     def test_06_pages_failure告警與success靜默(self):
         n1, m1 = tr.decide_and_build("pages build and deployment", "failure", dict(RUN), self.token)
         self.assertTrue(n1)
-        self.assertIn("Pages 部署失敗", m1)
+        self.assertIn("網站部署失敗", m1)
         n2, _ = tr.decide_and_build("pages build and deployment", "success", dict(RUN), self.token)
         self.assertFalse(n2)
 
@@ -432,10 +432,10 @@ class 資料誠信(unittest.TestCase):
              mock.patch.object(tr, "_head_site", return_value=200), \
              mock.patch.object(tr.urllib.request, "urlopen", side_effect=OSError("offline")):
             msg = tr.build_daily_report(dict(RUN), None)
-        self.assertIn("UNKNOWN", msg)
-        self.assertIn("DEGRADED", msg)
+        self.assertIn("無法確認", msg)
+        self.assertIn("狀態：⚠️ 有問題", msg)
         self.assertIn("未取得", msg)
-        self.assertIn("LKG 狀態：未啟用", msg)  # 不得宣稱 LKG 可用
+        self.assertNotRegex(msg, r"UNKNOWN|N/A|STALE|LKG", "不得出現英文狀態碼")
 
     def test_12_錯誤訊息遮蔽token(self):
         masked = tr.mask_secret("artifact 下載失敗 Bearer github_pat_ABCDEF1234567890xyz")
@@ -466,34 +466,34 @@ class 部署狀態檢查(unittest.TestCase):
 
     def test_D1_網站可達且API_built_顯示build元資料(self):
         msg = self._build(200, {"status": "built", "commit": "efce0fd8a94ac137d4c596705601080d5540b0f4"})
-        self.assertIn("GitHub Pages：正常（首頁可達）", msg)
-        self.assertIn("最新發布：成功（build built@efce0fd）", msg)
+        self.assertIn("首頁：可以正常開啟", msg)
+        self.assertIn("最近一次部署：成功（版本 efce0fd）", msg)
 
     def test_D2_核心回歸_網站可達但API_404_不得誤報不正常(self):
         # 無 pages 權限→API 404；主判定（網站 200）不得被反轉
         err = urllib.error.HTTPError("pages api", 404, "Not Found", {}, io.BytesIO(b"{}"))
         msg = self._build(200, err)
-        self.assertIn("GitHub Pages：正常", msg)
-        self.assertNotIn("不正常", msg)
-        self.assertIn("最新發布：N/A", msg, "API 查不到應標 N/A 而非部署失敗")
+        self.assertIn("首頁：可以正常開啟", msg)
+        self.assertNotIn("打不開", msg)
+        self.assertIn("最近一次部署：查不到", msg, "API 查不到不得報成部署失敗")
 
     def test_D3_網站404_如實回報不正常(self):
         err = urllib.error.HTTPError("site", 404, "Not Found", {}, io.BytesIO(b""))
         msg = self._build(err, {"status": "built", "commit": "efce0fd8"})
-        self.assertIn("不正常（首頁不可達）", msg)
-        self.assertIn("核心資源：SKIPPED（首頁不可達）", msg)
+        self.assertIn("首頁：打不開", msg)
+        self.assertIn("網頁檔案：沒有檢查", msg)
 
     def test_D4_網路逾時_標UNKNOWN不謊稱正常(self):
         msg = self._build(urllib.error.URLError("timed out"), {"status": "built", "commit": "efce0fd8"})
-        self.assertIn("UNKNOWN（首頁可達性無法確認）", msg)
-        self.assertNotIn("正常", msg.split("UNKNOWN")[0])
+        self.assertIn("首頁：無法確認能不能開啟", msg)
+        self.assertNotIn("正常", msg)
 
     def test_D5_兩行語義分離_不再是同一變數複寫(self):
         msg = self._build(200, {"status": "built", "commit": "efce0fd8a94ac137d4c596705601080d5540b0f4"})
-        gh_line = [l for l in msg.split("\n") if l.startswith("GitHub Pages：")][0]
-        pub_line = [l for l in msg.split("\n") if l.startswith("最新發布：")][0]
-        self.assertTrue(gh_line.startswith("GitHub Pages：正常"))
-        self.assertTrue(pub_line.startswith("最新發布：成功"))
+        gh_line = [l for l in msg.split("\n") if l.startswith("首頁：")][0]
+        pub_line = [l for l in msg.split("\n") if l.startswith("最近一次部署：")][0]
+        self.assertTrue(gh_line.startswith("首頁：可以正常開啟"))
+        self.assertTrue(pub_line.startswith("最近一次部署：成功"))
         self.assertNotEqual(gh_line, pub_line, "兩行各自語義，不得複寫同一變數")
 
     def test_D6_無token情境_網站主判定仍有效(self):
@@ -505,13 +505,13 @@ class 部署狀態檢查(unittest.TestCase):
              mock.patch.object(tr, "_fetch_json_or_none", return_value=None), \
              mock.patch.object(tr.urllib.request, "urlopen", side_effect=OSError("offline")):
             msg = tr.build_daily_report(dict(RUN), None)
-        self.assertIn("GitHub Pages：正常", msg)
-        self.assertNotIn("不正常", msg)
+        self.assertIn("首頁：可以正常開啟", msg)
+        self.assertNotIn("打不開", msg)
 
     def test_D7_網站5xx_視為不正常_真實部署問題(self):
         err = urllib.error.HTTPError("site", 503, "Service Unavailable", {}, io.BytesIO(b""))
         msg = self._build(err, {"status": "built", "commit": "efce0fd8"})
-        self.assertIn("不正常", msg)
+        self.assertIn("打不開", msg)
 
 
 
@@ -572,15 +572,15 @@ class 每日系統健康檢查(unittest.TestCase):
     def test_H14_個股行情落後最近應有交易日不得標HEALTHY(self):
         now = tr.dt.datetime(2026, 12, 7, 23, 23, tzinfo=tr.TAIPEI)
         msg = self._report(now=now)
-        self.assertIn("狀態：DEGRADED", msg)
-        self.assertIn("台股行情新鮮度：STALE", msg)
-        self.assertIn("2026-12-04 < 應有收盤日 2026-12-07", msg)
+        self.assertIn("狀態：⚠️ 有問題", msg)
+        self.assertIn("台股：落後", msg)
+        self.assertIn("資料日 2026-12-04，應該要有 2026-12-07", msg)
 
     def test_H15_週末以最近工作日判斷不誤報(self):
         now = tr.dt.datetime(2026, 12, 5, 23, 23, tzinfo=tr.TAIPEI)
         msg = self._report(now=now)
-        self.assertIn("台股行情新鮮度：FRESH（2026-12-04", msg)
-        self.assertIn("狀態：HEALTHY", msg)
+        self.assertIn("台股：已是最新（資料日 2026-12-04", msg)
+        self.assertIn("狀態：✅ 正常", msg)
 
     def _tw_as_of(self, as_of):
         docs = self._documents()
@@ -591,25 +591,25 @@ class 每日系統健康檢查(unittest.TestCase):
         for day in (1, 2, 3):
             now = tr.dt.datetime(2027, 1, day, 23, 30, tzinfo=tr.TAIPEI)
             msg = self._report(documents=self._tw_as_of("2026-12-31"), now=now)
-            self.assertIn("台股行情新鮮度：FRESH（2026-12-31", msg)
-            self.assertIn("狀態：HEALTHY", msg)
+            self.assertIn("台股：已是最新（資料日 2026-12-31", msg)
+            self.assertIn("狀態：✅ 正常", msg)
 
     def test_H17_元旦連假後開盤日未更新仍須報STALE(self):
         now = tr.dt.datetime(2027, 1, 4, 23, 30, tzinfo=tr.TAIPEI)
         msg = self._report(documents=self._tw_as_of("2026-12-31"), now=now)
-        self.assertIn("STALE（資料 2026-12-31 < 應有收盤日 2027-01-04", msg)
-        self.assertIn("狀態：DEGRADED", msg)
+        self.assertIn("落後（資料日 2026-12-31，應該要有 2027-01-04", msg)
+        self.assertIn("狀態：⚠️ 有問題", msg)
 
     def test_H18_農曆春節長假以封關日判斷(self):
         now = tr.dt.datetime(2027, 2, 10, 23, 30, tzinfo=tr.TAIPEI)
-        self.assertIn("FRESH", self._report(documents=self._tw_as_of("2027-02-01"), now=now))
-        self.assertIn("STALE", self._report(documents=self._tw_as_of("2027-01-29"), now=now))
+        self.assertIn("台股：已是最新", self._report(documents=self._tw_as_of("2027-02-01"), now=now))
+        self.assertIn("台股：落後", self._report(documents=self._tw_as_of("2027-01-29"), now=now))
 
     def test_H19_休市日曆不可用時標UNKNOWN而非誤報過期(self):
         now = tr.dt.datetime(2027, 1, 1, 23, 30, tzinfo=tr.TAIPEI)
         msg = self._report(documents=self._tw_as_of("2026-12-31"), now=now, calendar=None)
-        self.assertIn("台股行情新鮮度：UNKNOWN", msg)
-        self.assertIn("狀態：UNKNOWN", msg)
+        self.assertIn("台股：無法確認是否最新", msg)
+        self.assertIn("狀態：❔ 無法確認", msg)
 
     def test_H20_日曆只涵蓋部分日期時已證實落後仍報STALE(self):
         now = tr.dt.datetime(2026, 12, 22, 23, 30, tzinfo=tr.TAIPEI)
@@ -627,17 +627,17 @@ class 每日系統健康檢查(unittest.TestCase):
     def test_H21_美股落後最近交易日為DEGRADED(self):
         now = tr.dt.datetime(2026, 12, 22, 23, 30, tzinfo=tr.TAIPEI)
         msg = self._us_report("2026-12-17", now, [tr.dt.date(2026, 12, d) for d in (17, 18, 21, 22)])
-        self.assertIn("美股行情新鮮度：STALE", msg)
-        self.assertIn("應有收盤日 2026-12-21", msg)  # 12-22 美股盤中，不算應有
-        self.assertIn("狀態：DEGRADED", msg)
+        self.assertIn("美股：落後", msg)
+        self.assertIn("應該要有 2026-12-21", msg)  # 12-22 美股盤中，不算應有
+        self.assertIn("狀態：⚠️ 有問題", msg)
 
     def test_H22_美股聖誕休市與報告延遲不誤報(self):
         sessions = [tr.dt.date(2026, 12, d) for d in (22, 23, 24, 28)]
         for when in ((2026, 12, 28, 23, 30), (2026, 12, 29, 7, 0)):  # 後者美股剛收盤 1 小時
             now = tr.dt.datetime(*when, tzinfo=tr.TAIPEI)
-            self.assertIn("美股行情新鮮度：FRESH", self._us_report("2026-12-24", now, sessions))
+            self.assertIn("美股：已是最新", self._us_report("2026-12-24", now, sessions))
         late = tr.dt.datetime(2026, 12, 29, 23, 30, tzinfo=tr.TAIPEI)
-        self.assertIn("美股行情新鮮度：STALE", self._us_report("2026-12-24", late, sessions))
+        self.assertIn("美股：落後", self._us_report("2026-12-24", late, sessions))
 
     def test_H24_美股交易日由SPY日線解析且主機失敗時換備援(self):
         opened = int(tr.dt.datetime(2026, 12, 21, 9, 30, tzinfo=tr.US_EASTERN).timestamp())
@@ -650,14 +650,14 @@ class 每日系統健康檢查(unittest.TestCase):
         day = [tr.dt.date(2026, 12, 21)]
         for msg in (self._us_report("2026-12-21", now, []),
                     self._us_report("2026-12-21", now, day, finalized=False)):
-            self.assertIn("美股行情新鮮度：UNKNOWN", msg)
-            self.assertIn("狀態：UNKNOWN", msg)
+            self.assertIn("美股：無法確認是否最新", msg)
+            self.assertIn("狀態：❔ 無法確認", msg)
 
     def test_H1_完整健康資料與QA成功才是HEALTHY(self):
         msg = self._report()
-        self.assertIn("狀態：HEALTHY", msg)
-        self.assertIn("核心資源：PASS", msg)
-        self.assertIn("核心資料 JSON：PASS", msg)
+        self.assertIn("狀態：✅ 正常", msg)
+        self.assertIn("網頁檔案：正常", msg)
+        self.assertIn("資料檔：6 類都完整", msg)
 
     def test_H2_首頁200但核心JS失敗為DEGRADED(self):
         def probe(url):
@@ -665,58 +665,58 @@ class 每日系統健康檢查(unittest.TestCase):
                 raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO(b""))
             return 200
         msg = self._report(asset_probe=probe)
-        self.assertIn("狀態：DEGRADED", msg)
+        self.assertIn("狀態：⚠️ 有問題", msg)
         self.assertIn("assets/js/mklab-core.js", msg)
 
     def test_H3_核心JSON缺必要欄位為DEGRADED(self):
         docs = self._documents()
         docs["data/us/us-etfs.json"] = {"meta": {"as_of": "2026-12-05"}, "funds": []}
         msg = self._report(documents=docs)
-        self.assertIn("狀態：DEGRADED", msg)
+        self.assertIn("狀態：⚠️ 有問題", msg)
         self.assertIn("us-etfs.json", msg)
 
     def test_H4_首頁明確不可達為DOWN(self):
         def probe(url):
             raise urllib.error.HTTPError(url or tr.SITE_URL, 503, "Unavailable", {}, io.BytesIO(b""))
         msg = self._report(asset_probe=probe)
-        self.assertIn("狀態：DOWN", msg)
+        self.assertIn("狀態：🚨 網站打不開", msg)
 
     def test_H5_首頁逾時為UNKNOWN(self):
         def probe(url):
             raise urllib.error.URLError("timed out")
         msg = self._report(asset_probe=probe)
-        self.assertIn("狀態：UNKNOWN", msg)
+        self.assertIn("狀態：❔ 無法確認", msg)
 
     def test_H6_QA失敗不得標HEALTHY(self):
         msg = self._report(qa="failure")
-        self.assertIn("狀態：DEGRADED", msg)
-        self.assertIn("執行結果：FAIL", msg)
+        self.assertIn("狀態：⚠️ 有問題", msg)
+        self.assertIn("品質檢查：沒有通過", msg)
 
     def test_H7_QA未執行不得標HEALTHY(self):
         msg = self._report(qa="skipped")
-        self.assertIn("狀態：UNKNOWN", msg)
-        self.assertIn("NOT_RUN", msg)
+        self.assertIn("狀態：❔ 無法確認", msg)
+        self.assertIn("還沒有跑完的檢查", msg)
 
     def test_H8_日期讀取正確且歷史來自Manifest(self):
         msg = self._report()
-        self.assertIn("美股：2026-12-04", msg)
+        self.assertIn("美股個股：2026-12-04 更新", msg)
         self.assertIn("美股 ETF：2026-12-05", msg)
         self.assertIn("台股 ETF：2026-12-07", msg)
-        self.assertIn("TW：2026-01-01～2026-12-04", msg)
-        self.assertIn("US：2026-01-02～2026-12-03", msg)
+        self.assertIn("台股 2026-01-01～2026-12-04", msg)
+        self.assertIn("美股 2026-01-02～2026-12-03", msg)
         self.assertNotIn("歷史行情：未取得", msg)
 
     def test_H9_PagesErrored只影響發布結果不反轉網站健康(self):
         msg = self._report(pages={"status": "errored", "commit": "deadbeef"})
-        self.assertIn("狀態：HEALTHY", msg)
-        self.assertIn("GitHub Pages：正常（首頁可達）", msg)
-        self.assertIn("最新發布：失敗", msg)
+        self.assertIn("狀態：✅ 正常", msg)
+        self.assertIn("首頁：可以正常開啟", msg)
+        self.assertIn("最近一次部署：失敗", msg)
 
     def test_H10_PagesAPI403或404為N_A(self):
         err = urllib.error.HTTPError("pages", 403, "Forbidden", {}, io.BytesIO(b""))
         msg = self._report(pages=err)
-        self.assertIn("狀態：HEALTHY", msg)
-        self.assertIn("最新發布：N/A", msg)
+        self.assertIn("狀態：✅ 正常", msg)
+        self.assertIn("最近一次部署：查不到", msg)
 
 
 
@@ -724,18 +724,18 @@ class 每日系統健康檢查(unittest.TestCase):
         docs = self._documents()
         docs["data/manifest.json"] = {"markets": {"prices": {"tw": [], "us": {}}}}
         msg = self._report(documents=docs)
-        self.assertIn("狀態：DEGRADED", msg)
-        self.assertIn("TW 歷史索引缺失", msg)
+        self.assertIn("狀態：⚠️ 有問題", msg)
+        self.assertIn("台股歷史索引缺失", msg)
 
     def test_H12_PagesAPI逾時標UNKNOWN但不影響網站健康(self):
         msg = self._report(pages=urllib.error.URLError("timed out"))
-        self.assertIn("狀態：HEALTHY", msg)
-        self.assertIn("最新發布：UNKNOWN", msg)
+        self.assertIn("狀態：✅ 正常", msg)
+        self.assertIn("最近一次部署：無法確認", msg)
 
     def test_H11_Pages未知狀態為UNKNOWN但不改網站健康(self):
         msg = self._report(pages={"status": "queued"})
-        self.assertIn("狀態：HEALTHY", msg)
-        self.assertIn("最新發布：UNKNOWN", msg)
+        self.assertIn("狀態：✅ 正常", msg)
+        self.assertIn("最近一次部署：無法確認", msg)
 
     def test_H16_ETF持股半月狀態顯示但不影響每日健康判定(self):
         docs = self._documents()
@@ -749,9 +749,9 @@ class 每日系統健康檢查(unittest.TestCase):
             }
         }
         msg = self._report(documents=docs)
-        self.assertIn("台股 ETF 持股：週期 2026-12-H1／partial", msg)
+        self.assertIn("台股 ETF 持股：12 月上半月只更新了一部分", msg)
         self.assertIn("失敗來源 active", msg)
-        self.assertIn("狀態：HEALTHY", msg)
+        self.assertIn("狀態：✅ 正常", msg)
 
 
 class WatchdogAuditMessageTests(unittest.TestCase):

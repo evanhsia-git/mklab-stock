@@ -2733,7 +2733,9 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertEqual(run("us-stock", us, "true", not_due=["us-stock-daily"]), [])
         self.assertEqual(run("us-etf", us, "true", not_due=["us-etf-daily"]), ["us-etf-holdings"])
         self.assertEqual(run("global-market", tw, "true"), ["global-indices"])
-        self.assertEqual(run("global-market", us, "true"), ["global-history"])
+        self.assertEqual(run("global-market", us, "true"), ["global-history", "global-indices"])
+        for late in ("true", "false"):
+            self.assertEqual(run("global-market", us, late, not_due=["global-indices"]), ["global-history"])
         # 週末班跨日後仍執行原班任務
         self.assertEqual(run("tw-stock", weekend, "true", dow="7"), ["tw-stock-roe"])
         self.assertEqual(run("tw-etf", weekend, "true", dow="1"), ["tw-etf-meta"])

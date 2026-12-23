@@ -53,7 +53,7 @@ class TempRepo(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = tmp.name
         self.data = os.path.join(self.root, "data")
-        for name in ("us", "us-etf", "index-holdings"):
+        for name in ("us", "us-etf", "index-holdings", "global-market"):
             os.makedirs(os.path.join(self.data, name))
 
     def write(self, rel, doc):
@@ -150,6 +150,33 @@ class DueGate(TempRepo):
         self.assertFalse(self.due("us-etf-daily", now))
         self.write("us/us-etfs.json", source([], finalized=False))
         self.assertTrue(self.due("us-etf-daily", now))
+
+    def test_intraday_indices_are_refetched_after_close(self):
+        """實例：12/23 01:22 抓到 S&P 500 盤中價，之後兩班都判定已更新，盤中價留了一整天。"""
+        tz = dt.timezone(dt.timedelta(hours=8))
+        night, morning = dt.datetime(2026, 12, 23, 1, 30, tzinfo=tz), dt.datetime(2026, 12, 23, 6, 30, tzinfo=tz)
+        self.write("indices.json", {"meta": {"as_of": "2026-12-23"}, "indices": [{"yf": "^TWII", "as_of": "2026-12-22"}]})
+
+        def month_file(finalized, as_of="2026-12-22"):
+            self.write("global-market/global-market-indices-2026-12.json", {"indices": [
+                {"yf": "^GSPC", "market": "US", "as_of": as_of, "finalized": finalized}]})
+        month_file(False)
+        self.assertFalse(self.due("global-indices", night), "美股還沒收盤")
+        self.assertTrue(self.due("global-indices", morning))
+        month_file(True)
+        self.assertFalse(self.due("global-indices", morning))
+        month_file(False, "2026-12-10")
+        self.assertFalse(self.due("global-indices", morning), "來源長期沒補上的舊資料不應一直重跑")
+
+    def test_morning_index_update_does_not_hide_taiwan_close(self):
+        tz = dt.timezone(dt.timedelta(hours=8))
+        doc = {"meta": {"as_of": "2026-12-23"}, "indices": [{"yf": "^TWII", "as_of": "2026-12-22"}]}
+        self.write("indices.json", doc)
+        self.assertTrue(self.due("global-indices", dt.datetime(2026, 12, 23, 21, tzinfo=tz)))
+        self.assertEqual(update_state._auto_data_as_of("global-indices"), "2026-12-22")
+        doc["indices"][0]["as_of"] = "2026-12-23"
+        self.write("indices.json", doc)
+        self.assertFalse(self.due("global-indices", dt.datetime(2026, 12, 23, 21, tzinfo=tz)))
 
     def test_holdings_due_once_per_month(self):
         self.write("index-proxy.json", {"funds": [{"key": "VOO"}, {"key": "DIA"}]})

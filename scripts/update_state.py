@@ -164,6 +164,47 @@ def _fetched_us_session(last_success):
     return _last_workday("us", at) if at.tzinfo else None
 
 
+def _taiex_date():
+    """indices.json 中加權指數的交易日。meta.as_of 是執行日，清晨更新過就會讓當天傍晚的台股指數被略過。"""
+    try:
+        with open(os.path.join(ROOT, "data", "indices.json"), encoding="utf-8") as f:
+            rows = json.load(f)["indices"]
+        return next((_valid_iso_date(r.get("as_of")) for r in rows if r.get("yf") == "^TWII"), None)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+# 只看最近幾天：來源若一直沒有補上某一天，不會因此無限期重跑
+UNSETTLED_LOOKBACK_DAYS = 5
+
+
+def _unsettled_index_rows(now):
+    """國際指數與 ETF 月檔中，最新一筆在盤中抓取、現在已經收盤的標的（應重抓收盤價）。"""
+    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "data")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    import market_months as mm
+    since = (now - timedelta(days=UNSETTLED_LOOKBACK_DAYS)).strftime("%Y-%m-%d")
+    month = now.strftime("%Y-%m")
+    codes = set()
+    for stem, key in (("global-market/global-market-indices", "indices"),
+                      ("international-market/international-indices", "indices"),
+                      ("international-market/international-etfs", "etfs")):
+        rows = []
+        for m in (month, mm.previous_month(month)):
+            try:
+                with open(os.path.join(ROOT, "data", f"{stem}-{m}.json"), encoding="utf-8") as f:
+                    doc = json.load(f)
+            except (OSError, ValueError):
+                continue
+            if mm.valid_rows_doc(doc, key):
+                rows += doc[key]
+        codes |= {r["yf"] for r in mm.latest_rows(rows)
+                  if r.get("finalized") is False and _valid_iso_date(r.get("as_of"))
+                  and r["as_of"] >= since and mm.session_final(r.get("market"), r["as_of"], now)}
+    return sorted(codes)
+
+
 def _index_holdings_pending(month):
     """本月（台北）尚未成功抓取的指數替代 ETF。以 fetched_at 判斷：發行人公布的持股基準日
     必然落在上個月或更早，用基準日判斷會每天都到期。"""
@@ -228,7 +269,7 @@ DAILY_TASK_MARKET = {
     "tw-stock-daily": "tw",
     "us-stock-daily": "us",
     "us-etf-daily": "us",
-    "global-indices": "tw",      # indices.json 的 as_of 為台北更新日
+    "global-indices": "tw",      # 以加權指數交易日判斷；歐美盤中價另由 _unsettled_index_rows 觸發重抓
     "global-history": "us",      # 美股週期月檔（無單一日期欄位，以 last_success 代替）
 }
 
@@ -352,6 +393,11 @@ def check_due(task, state):
             data_date = _us_trade_date(info["file"])
             if not data_date:
                 return True, "美股行情缺少交易日或仍是盤中價"
+        elif task == "global-indices":
+            data_date = _taiex_date() or data_date
+            unsettled = _unsettled_index_rows(_now())
+            if unsettled:
+                return True, f"{len(unsettled)} 檔仍是盤中價，已收盤待更正：{'、'.join(unsettled[:5])}"
         elif task == "global-history":
             # 台北早上抓到的是前一個美東交易日；直接用抓取日期會讓下一個交易日被略過。
             data_date = _fetched_us_session(last_success)
@@ -557,6 +603,8 @@ def _auto_data_as_of(task):
     f = info.get("file")
     if task in ("us-stock-daily", "us-etf-daily"):
         return _us_trade_date(f)
+    if task == "global-indices":
+        return _taiex_date() or _read_meta_date(f)
     if f and f.startswith("data/") and not f.endswith("/"):
         return _read_meta_date(f)
     if task == "us-etf-holdings":

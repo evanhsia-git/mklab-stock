@@ -1304,9 +1304,15 @@ def run_daily():
     # 因此把「官方基金清單（etf_ref，來自 t187ap47_L／ETF 篩選器）」一起納入，
     # ETF 在下市前都會留在清單裡，於是能被正常沿用。
     _listed = set(capital_stock_map.keys()) | set(etf_ref or ())
+    try:
+        with open(os.path.join(OUT, "reference", "delisted-securities.json"), encoding="utf-8") as _f:
+            _delisted = set(json.load(_f).get("securities") or {})
+    except (OSError, ValueError):
+        _delisted = set()
     _susp = []
     for _sym, _prev in existing.items():
-        if _sym in _fresh or _sym not in _listed:
+        if _sym in _fresh or (_sym not in _listed
+                              and not data_rules.keep_unverified_etf(_prev, trade_date, _delisted)):
             continue
         if classify_security(_sym, etf_ref) == "other":
             continue
@@ -1873,6 +1879,14 @@ def _drop_excluded_dates(h, dates):
     return h[[d.date().isoformat() not in bad for d in h.index]]
 
 
+def _placeholder_days(h):
+    """無成交且開高低收全同的日線：來源的佔位值，不是成交價（實例：2026-12-18 港、中 ETF）。"""
+    if not {"Open", "High", "Low", "Close", "Volume"} <= set(h.columns):
+        return []
+    flat = (h["Volume"] == 0) & (h["Open"] == h["Close"]) & (h["High"] == h["Close"]) & (h["Low"] == h["Close"])
+    return sorted({i.date().isoformat() for i in h.index[flat]})
+
+
 def _daily_rows(h, market, ohlcv=False):
     """把 yfinance 日線轉成最近 ACCUMULATE_SESSIONS 個交易日的逐日列（未四捨五入的收盤價計算漲跌幅）。"""
     valid = h.dropna(subset=["Close"])
@@ -1910,7 +1924,8 @@ def _accumulate_month_files(domain, category, records, expected, stamp, note, si
     """把本輪逐日資料依日期寫入各自月份的檔案（一個月一檔）。
 
     records：list 型為逐日列；object 型（macro、alternatives）為 {id: {..., "history": [...]}}。
-    expected：本類別應有的代號，用來計算缺漏。回傳 {"name", "ok", "status", "skipped"}。
+    expected：本類別應有的代號，用來計算缺漏。
+    drop：從既有月檔移除的項目，list 型為 (代號, 日期)，object 型為指標代號。回傳 {"name", "ok", "status", "skipped"}。
     """
     name = f"{domain}/{category}"
     is_object = isinstance(records, dict)
@@ -1939,7 +1954,8 @@ def _accumulate_month_files(domain, category, records, expected, stamp, note, si
             by_month.setdefault(row["as_of"][:7], []).append(row)
 
         def merge(old, new):
-            return _mm.merge_rows(old, new, id_field)
+            kept = [r for r in old or [] if (r.get(id_field) or r.get("yf"), r.get("as_of")) not in drop]
+            return _mm.merge_rows(kept, new, id_field)
 
     ok = True
     for month, chunk in sorted(by_month.items()):
@@ -2007,6 +2023,7 @@ def run_indices():
     sector_official_ok = False
     fallback_used = {}  # 主代號 → 實際取得行情的備援代號（供月檔標示來源）
     daily = {}  # 代號 → 最近數個交易日的逐日列（供月檔累積）
+    placeholders = set()  # (代號, 日期)：來源的無成交佔位值，不寫入，並從既有月檔移除
 
     # 國際 ETF 與個股累積未還原收盤價。還原價會隨日後配息回頭改變，先存與後存的日子會對不起來。
     unadjusted = {i.get("yf") for i in stocks_cfg}
@@ -2055,6 +2072,10 @@ def run_indices():
                 if h is None or h.empty:
                     last_err = f"{sym} empty"
                     continue
+                if raw:
+                    fake = _placeholder_days(h)
+                    placeholders.update((item.get("yf"), day) for day in fake)
+                    h = _drop_excluded_dates(h, fake)
                 if item.get("excluded_dates"):
                     h = _drop_excluded_dates(h, item["excluded_dates"])
                 valid = h.dropna(subset=["Close"])
@@ -2307,14 +2328,15 @@ def run_indices():
             "國際指數（CN／HK／JP／KR／EU），每檔每個交易日一列。固定資料見 international-indices-info.json。"),
         _accumulate_month_files(
             "international-market", "etfs", _month_rows(_intl_etfs_cfg, "code"), _symbols(_intl_etfs_cfg), stamp,
-            "國際 ETF（CN／HK／JP／EU），每檔每個交易日一列，收盤價未還原配息。固定資料見 international-etfs-info.json。"),
+            "國際 ETF（CN／HK／JP／EU），每檔每個交易日一列，收盤價未還原配息。固定資料見 international-etfs-info.json。",
+            drop=placeholders),
     ]
     if stocks_cfg:
         _new_writers.append(_accumulate_month_files(
             "international-market", "stocks",
             [{k: v for k, v in r.items() if k != "name"} for r in _month_rows(stocks_cfg, "code")], _symbols(stocks_cfg), stamp,
             "國際個股，每檔每個交易日一列，價格未還原配息，以當地交易幣別計價（AZN.L 為便士）。"
-            "名稱等固定資料見 international-stocks-info.json。"))
+            "名稱等固定資料見 international-stocks-info.json。", drop=placeholders))
 
     # Workflow 成功語意：新 Writer 失敗不影響舊 indices.json，但須明確回報
     _new_writers_failed = [w for w in _new_writers if not w["ok"] and not w["skipped"]]
