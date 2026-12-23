@@ -164,6 +164,11 @@
         };
       },
     },
+    dip: {
+      label: '逢跌加碼', rule: '資金平均分成數份。起始日先買一份，之後收盤價比上次買進價再跌一定幅度就加買一份，直到用完；期間不賣出。',
+      params: [param('drop', '每跌多少加買（%）', 10, 0.1, 90), param('times', '最多買進次數', 5, 2, 50)],
+      check: function () { return ''; }, run: runDip,
+    },
   };
 
   /** 各市場的預設費率（%）：台股手續費 0.1425，賣出交易稅股票 0.3、ETF 等 0.1、債券 ETF（代號結尾 B）停徵 */
@@ -181,6 +186,7 @@
   /**
    * 策略回測：每次以全部資金進出，允許零股與小數股。
    * o = { start, end, amount, fee: 單邊手續費 %, tax: 賣出交易稅 % }
+   * 逢跌加碼（dip）改回傳 buys、invested、avgCost，沒有 trades 與勝率。
    * 回傳 { error } 或 { from, to, delayed: 是否因指標天數不足而晚於起始日, trades, open, wins, winRate, costs, strategy, hold }；strategy／hold = { value, pnlPct, drawdown }。
    * 期末仍持有時以收盤價計市值，未扣賣出費用；買進後持有的比較口徑相同。
    */
@@ -188,17 +194,19 @@
     const def = STRATEGIES[key], rows = k.rows;
     for (const x of def.params) {
       if (!(p[x.key] >= x.min && p[x.key] <= x.max)) return { error: x.label + '請輸入 ' + x.min + ' 到 ' + x.max };
-      if (x.key !== 'stop' && x.key !== 'take' && x.label.indexOf('門檻') < 0 && p[x.key] % 1) return { error: x.label + '請輸入整數' };
+      if (/天數|（日）|次數/.test(x.label) && p[x.key] % 1) return { error: x.label + '請輸入整數' };
     }
     const bad = def.check(p);
     if (bad) return { error: bad };
-    const sig = def.signals(rows, p);
+    const sig = def.run ? { ready: -1 } : def.signals(rows, p);
     const first = rows.findIndex(function (r) { return r.d >= o.start; });
     let last = rows.length - 1;
     while (last >= 0 && rows[last].d > o.end) last--;
     const from = Math.max(first, sig.ready + 1);  // 前一日收盤就要有可用的指標
     if (first < 0 || from >= last) return { error: '此區間的交易日不足以計算這個策略，請拉長區間或縮短天數' };
 
+    const base = { from: rows[from].d, delayed: from > first, to: rows[last].d };
+    if (def.run) return Object.assign(base, def.run(rows, p, o, from, last));
     const buyRate = 1 + o.fee / 100, sellRate = 1 - (o.fee + o.tax) / 100;
     let cash = o.amount, shares = 0, trade = null, costs = 0;
     const trades = [], equity = [o.amount];
@@ -219,21 +227,104 @@
     }
     const value = equity[equity.length - 1];
     const open = trade && Object.assign(trade, { price: rows[last].c, pnl: value - trade.cost, pnlPct: (value / trade.cost - 1) * 100 });
-    const holdShares = o.amount / (rows[from].o * buyRate);
-    const hold = [o.amount].concat(rows.slice(from, last + 1).map(function (r) { return holdShares * r.c; }));
     const wins = trades.filter(function (t) { return t.pnl > 0; }).length;
-    const sum = function (eq) {
-      const v = eq[eq.length - 1];
-      return { value: v, pnlPct: (v / o.amount - 1) * 100, drawdown: maxDrawdown(eq) };
-    };
+    return Object.assign(base, {
+      trades: trades, open: open, wins: wins, winRate: trades.length ? wins / trades.length * 100 : null,
+      costs: costs, strategy: summary(equity), hold: holdSummary(rows, o, from, last),
+    });
+  }
+
+  /** 資產序列（第一個值為投入金額）→ 期末市值、報酬率、最大回撤 */
+  function summary(equity) {
+    const v = equity[equity.length - 1];
+    return { value: v, pnlPct: (v / equity[0] - 1) * 100, drawdown: maxDrawdown(equity) };
+  }
+
+  /** 買進後持有：第一天開盤投入全部資金 */
+  function holdSummary(rows, o, from, last) {
+    const shares = o.amount / (rows[from].o * (1 + o.fee / 100));
+    return summary([o.amount].concat(rows.slice(from, last + 1).map(function (r) { return shares * r.c; })));
+  }
+
+  /** 逢跌加碼：buys = 每次買進與期末損益；未用完的資金保留現金 */
+  function runDip(rows, p, o, from, last) {
+    const part = o.amount / p.times, buys = [], equity = [o.amount];
+    let shares = 0, cash = o.amount;
+    for (let i = from; i <= last; i++) {
+      const prev = buys[buys.length - 1];
+      if (!prev || (buys.length < p.times && (rows[i - 1].c / prev.price - 1) * 100 <= -p.drop + EPS)) {
+        const got = part / (rows[i].o * (1 + o.fee / 100));
+        buys.push({ date: rows[i].d, price: rows[i].o, shares: got });
+        shares += got;
+        cash = o.amount - part * buys.length;
+      }
+      equity.push(cash + shares * rows[i].c);
+    }
+    buys.forEach(function (b) { b.pnl = b.shares * rows[last].c - part; b.pnlPct = b.pnl / part * 100; });
     return {
-      from: rows[from].d, delayed: from > first, to: rows[last].d, trades: trades, open: open, wins: wins,
-      winRate: trades.length ? wins / trades.length * 100 : null, costs: costs, strategy: sum(equity), hold: sum(hold),
+      buys: buys, invested: part * buys.length, avgCost: part * buys.length / shares,
+      costs: part * buys.length * (1 - 1 / (1 + o.fee / 100)), strategy: summary(equity), hold: holdSummary(rows, o, from, last),
+    };
+  }
+
+  /**
+   * 固定比例再平衡。items = [{ sym, k, weight, fee, tax }]，權重為相對比例（不必剛好 100）。
+   * 起始日開盤依比例買進，之後每月或每季第一個「全部標的都有成交」的交易日，以開盤價調回原比例。
+   * o = { start, end, amount, freq: 'monthly'｜'quarterly' }；對照組為相同比例買進後不再調整。
+   */
+  function rebalance(items, o) {
+    const total = items.reduce(function (s, x) { return s + x.weight; }, 0);
+    const maps = items.map(function (x) { return new Map(x.k.rows.map(function (r) { return [r.d, r]; })); });
+    const dates = Array.from(new Set([].concat.apply([], items.map(function (x) { return x.k.rows.map(function (r) { return r.d; }); }))))
+      .filter(function (d) { return d >= o.start && d <= o.end; }).sort();
+    const tradable = function (d) { return maps.every(function (m) { return m.has(d); }); };
+    const from = dates.findIndex(tradable);
+    if (from < 0 || from >= dates.length - 1) return { error: '所選標的在此區間沒有足夠的共同交易日' };
+    const period = function (d) { return o.freq === 'quarterly' ? d.slice(0, 4) + Math.ceil(Number(d.slice(5, 7)) / 3) : d.slice(0, 7); };
+
+    let shares = items.map(function () { return 0; }), held = null, done = null, costs = 0;
+    const close = [], equity = [o.amount], holdEquity = [o.amount], events = [];
+    for (let i = from; i < dates.length; i++) {
+      const d = dates[i];
+      if (tradable(d) && period(d) !== done) {
+        const open = maps.map(function (m) { return m.get(d).o; });
+        const before = held ? shares.map(function (n, j) { return n * open[j]; }) : items.map(function () { return 0; });
+        const value = held ? before.reduce(function (a, b) { return a + b; }, 0) : o.amount;
+        // 調整後總值 = 調整前總值 − 費用，而費用又取決於調整量：反覆代入即收斂
+        let after = value, cost = 0;
+        for (let t = 0; t < 40; t++) {
+          cost = items.reduce(function (s, x, j) {
+            const diff = after * x.weight / total - before[j];
+            return s + (diff > 0 ? diff * x.fee : -diff * (x.fee + x.tax)) / 100;
+          }, 0);
+          after = value - cost;
+        }
+        if (held) {
+          const moved = items.reduce(function (s, x, j) { return s + Math.max(0, before[j] - after * x.weight / total); }, 0);
+          events.push({ date: d, value: after, moved: moved, cost: cost, weights: before.map(function (v) { return v / value * 100; }) });
+        }
+        shares = items.map(function (x, j) { return after * x.weight / total / open[j]; });
+        held = held || shares;
+        costs += cost;
+        done = period(d);
+      }
+      maps.forEach(function (m, j) { if (m.has(d)) close[j] = m.get(d).c; });
+      const worth = function (list) { return list.reduce(function (s, n, j) { return s + n * close[j]; }, 0); };
+      equity.push(worth(shares));
+      holdEquity.push(worth(held));
+    }
+    const final = equity[equity.length - 1];
+    return {
+      from: dates[from], delayed: from > 0, to: dates[dates.length - 1], events: events, costs: costs,
+      strategy: summary(equity), hold: summary(holdEquity),
+      parts: items.map(function (x, j) {
+        return { sym: x.sym, target: x.weight / total * 100, now: shares[j] * close[j] / final * 100, pnlPct: (close[j] / maps[j].get(dates[from]).o - 1) * 100 };
+      }),
     };
   }
 
   const api = {
-    STRATEGIES: STRATEGIES, runStrategy: runStrategy, defaultCosts: defaultCosts, rsi: rsi,
+    STRATEGIES: STRATEGIES, runStrategy: runStrategy, rebalance: rebalance, defaultCosts: defaultCosts, rsi: rsi,
     addDays: addDays, addMonths: addMonths, buildSchedule: buildSchedule, rowOnOrBefore: rowOnOrBefore, lump: lump, dca: dca };
   global.MKLAB = global.MKLAB || {};
   global.MKLAB.backtest = api;
