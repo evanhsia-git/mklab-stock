@@ -6,6 +6,7 @@
 前端對應實作在 assets/js/data-client.js。
 """
 import datetime as dt
+import math
 import re
 from zoneinfo import ZoneInfo
 
@@ -218,14 +219,88 @@ def _prefer(old, new, value_field):
     return new
 
 
-def merge_rows(existing, new, id_field):
-    """list 型月檔（指數、ETF、個股）：以代號＋日期合併，並把舊格式的列轉成精簡格式。"""
+_INDEX_EXCHANGE = {"^HSI": "HK", "^HSTECH": "HK", "^HSCEI": "HK", "^HSCE": "HK", "^N225": "T", "^KS11": "KS",
+                   "^GDAXI": "DE", "^FCHI": "PA", "^FTSE": "L", "^GSPC": "US", "^IXIC": "US", "^DJI": "US", "^RUT": "US"}
+
+
+def exchange_of(symbol):
+    """開市日相同的標的歸為同一交易所；無法歸類者（匯率、期貨、跨國指數）自成一類。"""
+    if symbol in _INDEX_EXCHANGE:
+        return _INDEX_EXCHANGE[symbol]
+    suffix = symbol.rpartition(".")[2] if "." in symbol else ""
+    return {"SS": "CN", "SZ": "CN", "HK": "HK", "T": "T", "KS": "KS", "DE": "DE", "PA": "PA", "L": "L"}.get(suffix, symbol)
+
+
+def _same_price(a, b):
+    return a is not None and b is not None and math.isclose(a, b, rel_tol=5e-5)
+
+
+def link_previous(merged, fresh, sessions):
+    """核對昨收是否為前一交易日的收盤價，不是就更正；前一交易日沒有收盤價時留空，不推估。
+
+    merged：{(代號, 日期): 列}；fresh：本輪抓到的列（prev_day 為昨收所屬日期）；sessions：{交易所: 開市日}。
+    TWSE 官方列附有官方昨收，不處理。本檔最早的一列沒有更早的資料可核對，維持原值。
+    """
+    for (code, day), row in merged.items():
+        if _is_official(row):
+            continue
+        before = [d for d in sessions.get(exchange_of(code), ()) if d < day]
+        if not before:
+            continue
+        previous = max(before)
+        new = fresh.get((code, day))
+        used = new.get("prev_day") if new and new.get("close") == row.get("close") else None
+        # 昨收由報價公布（有昨收但沒有所屬日期）或確實取自前一交易日者，可直接採用
+        if new and new.get("close") == row.get("close") and row.get("prev_close") is not None and used in (None, previous):
+            continue
+        stored = merged.get((code, previous))
+        if stored and stored.get("finalized") is not False:
+            if not _same_price(row.get("prev_close"), stored["close"]):
+                row["prev_close"] = stored["close"]
+                row["chg_pct"] = round((row["close"] / stored["close"] - 1) * 100, 2)
+        elif used or any(c == code and d < day for c, d in merged):
+            row["prev_close"] = row["chg_pct"] = None
+
+
+def skipped_previous(rows):
+    """昨收等於更早一天的收盤價、而同交易所在中間還有開市日的列（多日漲跌被當成單日），供 QA 使用。"""
+    sessions, closes = {}, {}
+    for r in rows:
+        code = canonical_key(r)
+        sessions.setdefault(exchange_of(code), set()).add(r["as_of"])
+        closes.setdefault(code, {})[r["as_of"]] = r["close"]
+    found = []
+    for r in rows:
+        code, day = canonical_key(r), r["as_of"]
+        earlier = [d for d in closes[code] if d < day]
+        if not earlier or r.get("prev_close") is None:
+            continue
+        previous = max(d for d in sessions[exchange_of(code)] if d < day)
+        if max(earlier) < previous and _same_price(r["prev_close"], closes[code][max(earlier)]):
+            found.append(f"{code} {day}")
+    return found
+
+
+def merge_rows(existing, new, id_field, sessions=None):
+    """list 型月檔（指數、ETF、個股）：以代號＋日期合併，並把舊格式的列轉成精簡格式。
+
+    sessions：{交易所: 開市日}，有提供時核對每一列的昨收。
+    """
     merged = {}
+    fresh = {(r.get(id_field) or r.get("yf"), r["as_of"]): r for r in new}
     for row in (slim_row(r, id_field) for r in existing or [] if r.get("close") is not None):
         merged[(row[id_field], row["as_of"])] = row
     for row in (slim_row(r, id_field) for r in new):
         key = (row[id_field], row["as_of"])
         merged[key] = _prefer(merged[key], row, "close") if key in merged else row
+    if sessions:
+        # 盤中價在下一個交易日之後仍無法更正（來源不再提供該日）就移除，不留未證實的數字
+        latest = {}
+        for code, day in fresh:
+            latest[code] = max(day, latest.get(code, ""))
+        merged = {(code, day): r for (code, day), r in merged.items()
+                  if r.get("finalized") is True or (code, day) in fresh or day >= latest.get(code, "")}
+        link_previous(merged, fresh, sessions)
     return sorted(merged.values(), key=lambda r: r["as_of"])
 
 
