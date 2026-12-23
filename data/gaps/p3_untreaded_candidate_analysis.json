@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-23T01:48:23.310642",
+  "generated_at": "2026-12-23T04:17:17.557591",
   "source": "TWSE STOCK_DAY_ALL 官方 API",
-  "total_symbols": 189,
+  "total_symbols": 193,
   "stats": {
-    "verified_no_trade": 2022,
-    "all_verified_no_trade": 172,
-    "needs_manual": 119
+    "verified_no_trade": 2055,
+    "all_verified_no_trade": 174,
+    "needs_manual": 156
   },
   "results": [
     {
@@ -316,6 +316,7 @@
         "2026-07-06",
         "2026-07-07",
         "2026-07-08",
+        "2026-07-13",
         "2026-07-15",
         "2026-07-16",
         "2026-07-23",
@@ -389,6 +390,7 @@
         "2026-11-18",
         "2026-11-19",
         "2026-11-20",
+        "2026-11-23",
         "2026-11-24",
         "2026-11-25",
         "2026-11-26",
@@ -405,7 +407,9 @@
         "2026-12-15",
         "2026-12-16",
         "2026-12-17",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2025-08-14",
@@ -538,6 +542,7 @@
         "2026-07-06",
         "2026-07-07",
         "2026-07-08",
+        "2026-07-13",
         "2026-07-15",
         "2026-07-16",
         "2026-07-24",
@@ -608,6 +613,7 @@
         "2026-11-18",
         "2026-11-19",
         "2026-11-20",
+        "2026-11-23",
         "2026-11-24",
         "2026-11-25",
         "2026-11-26",
@@ -624,7 +630,9 @@
         "2026-12-15",
         "2026-12-16",
         "2026-12-17",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [
         "2025-08-01",
@@ -1757,6 +1765,12 @@
           "conclusion": "verified_no_trade"
         },
         {
+          "date": "2026-07-13",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
           "date": "2026-07-15",
           "has_official_trade": false,
           "source": null,
@@ -2195,6 +2209,12 @@
           "conclusion": "verified_no_trade"
         },
         {
+          "date": "2026-11-23",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
           "date": "2026-11-24",
           "has_official_trade": false,
           "source": null,
@@ -2292,6 +2312,18 @@
         },
         {
           "date": "2026-12-18",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-21",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -2637,7 +2669,9 @@
         "2026-12-15",
         "2026-12-16",
         "2026-12-17",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2025-08-04",
@@ -2830,7 +2864,9 @@
         "2026-12-15",
         "2026-12-16",
         "2026-12-17",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [
         "2025-09-01",
@@ -4268,6 +4304,18 @@
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-21",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
         }
       ],
       "summary": {
@@ -4288,6 +4336,29 @@
       "date_results": [
         {
           "date": "2026-10-28",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        }
+      ],
+      "summary": {
+        "overall": "all_verified_no_trade"
+      }
+    },
+    {
+      "symbol": "00651R",
+      "market": "TW",
+      "missing_dates": [
+        "2026-12-22"
+      ],
+      "evidence_close_null": [
+        "2026-12-22"
+      ],
+      "evidence_snapshot_absent": [],
+      "verification_status": "verified",
+      "date_results": [
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -4326,12 +4397,14 @@
       "missing_dates": [
         "2026-09-08",
         "2026-09-21",
-        "2026-12-17"
+        "2026-12-17",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2026-09-08",
         "2026-09-21",
-        "2026-12-17"
+        "2026-12-17",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
@@ -4350,6 +4423,12 @@
         },
         {
           "date": "2026-12-17",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -4446,7 +4525,8 @@
         "2026-10-13",
         "2026-11-03",
         "2026-11-10",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21"
       ],
       "evidence_close_null": [
         "2026-04-07",
@@ -4454,7 +4534,8 @@
         "2026-10-13",
         "2026-11-03",
         "2026-11-10",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
@@ -4491,6 +4572,12 @@
         },
         {
           "date": "2026-12-18",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-21",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -4651,7 +4738,8 @@
         "2026-07-17",
         "2026-07-20",
         "2026-11-12",
-        "2026-11-20"
+        "2026-11-20",
+        "2026-12-21"
       ],
       "evidence_close_null": [
         "2025-10-29",
@@ -4659,7 +4747,8 @@
         "2026-04-27",
         "2026-07-17",
         "2026-11-12",
-        "2026-11-20"
+        "2026-11-20",
+        "2026-12-21"
       ],
       "evidence_snapshot_absent": [
         "2026-07-20"
@@ -4704,6 +4793,12 @@
         },
         {
           "date": "2026-11-20",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-21",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -5426,6 +5521,37 @@
       }
     },
     {
+      "symbol": "00682U",
+      "market": "TW",
+      "missing_dates": [
+        "2026-07-13",
+        "2026-12-22"
+      ],
+      "evidence_close_null": [
+        "2026-07-13",
+        "2026-12-22"
+      ],
+      "evidence_snapshot_absent": [],
+      "verification_status": "verified",
+      "date_results": [
+        {
+          "date": "2026-07-13",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        }
+      ],
+      "summary": {
+        "overall": "all_verified_no_trade"
+      }
+    },
+    {
       "symbol": "00683L",
       "market": "TW",
       "missing_dates": [
@@ -5486,6 +5612,7 @@
         "2026-07-02",
         "2026-07-06",
         "2026-07-08",
+        "2026-07-13",
         "2026-07-14",
         "2026-07-16",
         "2026-07-20",
@@ -5539,6 +5666,7 @@
         "2026-07-02",
         "2026-07-06",
         "2026-07-08",
+        "2026-07-13",
         "2026-07-14",
         "2026-07-16",
         "2026-07-21",
@@ -5721,6 +5849,12 @@
         },
         {
           "date": "2026-07-08",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-07-13",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -6269,6 +6403,8 @@
         "2026-07-02",
         "2026-07-03",
         "2026-07-07",
+        "2026-07-09",
+        "2026-07-13",
         "2026-07-14",
         "2026-07-16",
         "2026-07-20",
@@ -6330,6 +6466,7 @@
         "2026-11-18",
         "2026-11-19",
         "2026-11-20",
+        "2026-11-23",
         "2026-11-24",
         "2026-11-25",
         "2026-11-26",
@@ -6343,7 +6480,9 @@
         "2026-12-10",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-17"
+        "2026-12-17",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2025-08-01",
@@ -6487,6 +6626,8 @@
         "2026-07-02",
         "2026-07-03",
         "2026-07-07",
+        "2026-07-09",
+        "2026-07-13",
         "2026-07-14",
         "2026-07-16",
         "2026-07-21",
@@ -6545,6 +6686,7 @@
         "2026-11-18",
         "2026-11-19",
         "2026-11-20",
+        "2026-11-23",
         "2026-11-24",
         "2026-11-25",
         "2026-11-26",
@@ -6558,7 +6700,9 @@
         "2026-12-10",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-17"
+        "2026-12-17",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [
         "2026-07-20",
@@ -7414,6 +7558,18 @@
           "conclusion": "verified_no_trade"
         },
         {
+          "date": "2026-07-09",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-07-13",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
           "date": "2026-07-14",
           "has_official_trade": false,
           "source": null,
@@ -7780,6 +7936,12 @@
           "conclusion": "verified_no_trade"
         },
         {
+          "date": "2026-11-23",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
           "date": "2026-11-24",
           "has_official_trade": false,
           "source": null,
@@ -7862,6 +8024,18 @@
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-21",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
         }
       ],
       "summary": {
@@ -7928,9 +8102,12 @@
       "market": "TW",
       "missing_dates": [
         "2026-07-16",
+        "2026-07-17",
         "2026-07-23",
         "2026-08-06",
         "2026-08-07",
+        "2026-08-14",
+        "2026-10-07",
         "2026-11-13",
         "2026-11-18",
         "2026-11-24",
@@ -7942,8 +8119,11 @@
       ],
       "evidence_close_null": [
         "2026-07-16",
+        "2026-07-17",
         "2026-08-06",
         "2026-08-07",
+        "2026-08-14",
+        "2026-10-07",
         "2026-11-13",
         "2026-11-18",
         "2026-11-24",
@@ -7965,6 +8145,12 @@
           "conclusion": "needs_manual"
         },
         {
+          "date": "2026-07-17",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
           "date": "2026-07-23",
           "has_official_trade": false,
           "source": null,
@@ -7978,6 +8164,18 @@
         },
         {
           "date": "2026-08-07",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-08-14",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-10-07",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -8423,19 +8621,50 @@
       }
     },
     {
+      "symbol": "00788B",
+      "market": "TW",
+      "missing_dates": [
+        "2026-12-22"
+      ],
+      "evidence_close_null": [
+        "2026-12-22"
+      ],
+      "evidence_snapshot_absent": [],
+      "verification_status": "verified",
+      "date_results": [
+        {
+          "date": "2026-12-22",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        }
+      ],
+      "summary": {
+        "overall": "needs_manual"
+      }
+    },
+    {
       "symbol": "00836B",
       "market": "TW",
       "missing_dates": [
-        "2026-07-14"
+        "2026-07-14",
+        "2026-08-21"
       ],
       "evidence_close_null": [
-        "2026-07-14"
+        "2026-07-14",
+        "2026-08-21"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
       "date_results": [
         {
           "date": "2026-07-14",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-08-21",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -8449,16 +8678,55 @@
       "symbol": "00844B",
       "market": "TW",
       "missing_dates": [
+        "2026-07-24",
+        "2026-08-04",
         "2026-11-16"
       ],
       "evidence_close_null": [
+        "2026-07-24",
+        "2026-08-04",
         "2026-11-16"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
       "date_results": [
         {
+          "date": "2026-07-24",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-08-04",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
           "date": "2026-11-16",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        }
+      ],
+      "summary": {
+        "overall": "needs_manual"
+      }
+    },
+    {
+      "symbol": "00848B",
+      "market": "TW",
+      "missing_dates": [
+        "2026-07-31"
+      ],
+      "evidence_close_null": [
+        "2026-07-31"
+      ],
+      "evidence_snapshot_absent": [],
+      "verification_status": "verified",
+      "date_results": [
+        {
+          "date": "2026-07-31",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -8495,16 +8763,40 @@
       "symbol": "00856B",
       "market": "TW",
       "missing_dates": [
-        "2026-08-25"
+        "2026-08-21",
+        "2026-08-25",
+        "2026-09-11",
+        "2026-10-07"
       ],
       "evidence_close_null": [
-        "2026-08-25"
+        "2026-08-21",
+        "2026-08-25",
+        "2026-09-11",
+        "2026-10-07"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
       "date_results": [
         {
+          "date": "2026-08-21",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
           "date": "2026-08-25",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-09-11",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-10-07",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -8520,15 +8812,21 @@
       "missing_dates": [
         "2026-07-17",
         "2026-07-20",
+        "2026-07-31",
+        "2026-08-27",
         "2026-08-31",
         "2026-09-03",
+        "2026-09-14",
         "2026-09-21",
         "2026-10-13",
         "2026-11-06"
       ],
       "evidence_close_null": [
         "2026-07-17",
+        "2026-07-31",
+        "2026-08-27",
         "2026-08-31",
+        "2026-09-14",
         "2026-09-21",
         "2026-10-13",
         "2026-11-06"
@@ -8552,6 +8850,18 @@
           "conclusion": "needs_manual"
         },
         {
+          "date": "2026-07-31",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-08-27",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
           "date": "2026-08-31",
           "has_official_trade": false,
           "source": null,
@@ -8559,6 +8869,12 @@
         },
         {
           "date": "2026-09-03",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-09-14",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -8591,8 +8907,11 @@
       "market": "TW",
       "missing_dates": [
         "2026-07-14",
+        "2026-07-17",
         "2026-07-21",
+        "2026-08-03",
         "2026-10-27",
+        "2026-10-28",
         "2026-11-12",
         "2026-11-16",
         "2026-11-17",
@@ -8609,12 +8928,16 @@
         "2026-12-14",
         "2026-12-15",
         "2026-12-16",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2026-07-14",
+        "2026-07-17",
         "2026-07-21",
+        "2026-08-03",
         "2026-10-27",
+        "2026-10-28",
         "2026-11-12",
         "2026-11-16",
         "2026-11-17",
@@ -8630,7 +8953,8 @@
         "2026-12-14",
         "2026-12-15",
         "2026-12-16",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [
         "2026-12-04"
@@ -8644,13 +8968,31 @@
           "conclusion": "needs_manual"
         },
         {
+          "date": "2026-07-17",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
           "date": "2026-07-21",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
         },
         {
+          "date": "2026-08-03",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
           "date": "2026-10-27",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-10-28",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -8753,6 +9095,12 @@
         },
         {
           "date": "2026-12-18",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -8869,16 +9217,24 @@
       "symbol": "009806",
       "market": "TW",
       "missing_dates": [
-        "2026-11-18"
+        "2026-11-18",
+        "2026-11-23"
       ],
       "evidence_close_null": [
-        "2026-11-18"
+        "2026-11-18",
+        "2026-11-23"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
       "date_results": [
         {
           "date": "2026-11-18",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-11-23",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -8892,16 +9248,24 @@
       "symbol": "009807",
       "market": "TW",
       "missing_dates": [
-        "2026-09-07"
+        "2026-09-07",
+        "2026-10-30"
       ],
       "evidence_close_null": [],
       "evidence_snapshot_absent": [
-        "2026-09-07"
+        "2026-09-07",
+        "2026-10-30"
       ],
       "verification_status": "verified",
       "date_results": [
         {
           "date": "2026-09-07",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-10-30",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -8915,24 +9279,36 @@
       "symbol": "00982B",
       "market": "TW",
       "missing_dates": [
+        "2026-07-24",
         "2026-08-26",
         "2026-11-02",
         "2026-11-09",
         "2026-12-01",
         "2026-12-10",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_close_null": [
+        "2026-07-24",
         "2026-08-26",
         "2026-11-02",
         "2026-11-09",
         "2026-12-01",
         "2026-12-10",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
       "date_results": [
+        {
+          "date": "2026-07-24",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
         {
           "date": "2026-08-26",
           "has_official_trade": false,
@@ -8968,6 +9344,18 @@
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-12-21",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-12-22",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
         }
       ],
       "summary": {
@@ -8979,10 +9367,17 @@
       "market": "TW",
       "missing_dates": [
         "2025-11-11",
+        "2026-07-09",
         "2026-07-21",
+        "2026-07-24",
         "2026-08-11",
+        "2026-08-21",
         "2026-08-25",
+        "2026-09-09",
+        "2026-09-14",
+        "2026-09-16",
         "2026-09-18",
+        "2026-09-22",
         "2026-10-14",
         "2026-10-28",
         "2026-10-29",
@@ -8997,15 +9392,25 @@
         "2026-11-18",
         "2026-11-19",
         "2026-11-20",
+        "2026-11-23",
         "2026-11-30",
         "2026-12-17",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_close_null": [
+        "2026-07-09",
         "2026-07-21",
+        "2026-07-24",
         "2026-08-11",
+        "2026-08-21",
         "2026-08-25",
+        "2026-09-09",
+        "2026-09-14",
+        "2026-09-16",
         "2026-09-18",
+        "2026-09-22",
         "2026-10-14",
         "2026-10-28",
         "2026-10-29",
@@ -9020,17 +9425,26 @@
         "2026-11-18",
         "2026-11-19",
         "2026-11-20",
+        "2026-11-23",
         "2026-11-30",
         "2026-12-17"
       ],
       "evidence_snapshot_absent": [
         "2025-11-11",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "verification_status": "verified",
       "date_results": [
         {
           "date": "2025-11-11",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-07-09",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -9042,7 +9456,19 @@
           "conclusion": "needs_manual"
         },
         {
+          "date": "2026-07-24",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
           "date": "2026-08-11",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-08-21",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -9054,7 +9480,31 @@
           "conclusion": "needs_manual"
         },
         {
+          "date": "2026-09-09",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-09-14",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-09-16",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
           "date": "2026-09-18",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-09-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -9144,6 +9594,12 @@
           "conclusion": "needs_manual"
         },
         {
+          "date": "2026-11-23",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
           "date": "2026-11-30",
           "has_official_trade": false,
           "source": null,
@@ -9157,6 +9613,18 @@
         },
         {
           "date": "2026-12-18",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-12-21",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -9584,6 +10052,7 @@
         "2025-11-27",
         "2025-12-29",
         "2026-07-02",
+        "2026-07-13",
         "2026-08-21",
         "2026-08-24",
         "2026-09-14",
@@ -9598,6 +10067,7 @@
         "2025-11-27",
         "2025-12-29",
         "2026-07-02",
+        "2026-07-13",
         "2026-08-21",
         "2026-08-24",
         "2026-09-14",
@@ -9635,6 +10105,12 @@
         },
         {
           "date": "2026-07-02",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-07-13",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -9731,12 +10207,14 @@
       "missing_dates": [
         "2025-11-27",
         "2026-04-27",
-        "2026-11-03"
+        "2026-11-03",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2025-11-27",
         "2026-04-27",
-        "2026-11-03"
+        "2026-11-03",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
@@ -9755,6 +10233,12 @@
         },
         {
           "date": "2026-11-03",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -9843,14 +10327,16 @@
         "2025-12-29",
         "2026-12-08",
         "2026-12-10",
-        "2026-12-15"
+        "2026-12-15",
+        "2026-12-21"
       ],
       "evidence_close_null": [
         "2025-12-10",
         "2025-12-29",
         "2026-12-08",
         "2026-12-10",
-        "2026-12-15"
+        "2026-12-15",
+        "2026-12-21"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
@@ -9884,6 +10370,12 @@
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-21",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
         }
       ],
       "summary": {
@@ -9903,7 +10395,8 @@
         "2026-11-30",
         "2026-12-04",
         "2026-12-07",
-        "2026-12-10"
+        "2026-12-10",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2026-01-23",
@@ -9914,7 +10407,8 @@
         "2026-11-30",
         "2026-12-04",
         "2026-12-07",
-        "2026-12-10"
+        "2026-12-10",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [
         "2026-09-03"
@@ -9977,6 +10471,12 @@
         },
         {
           "date": "2026-12-10",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -10045,7 +10545,8 @@
         "2026-09-16",
         "2026-10-12",
         "2026-12-14",
-        "2026-12-15"
+        "2026-12-15",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2025-08-15",
@@ -10068,7 +10569,8 @@
         "2026-09-16",
         "2026-10-12",
         "2026-12-14",
-        "2026-12-15"
+        "2026-12-15",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [
         "2026-04-29",
@@ -10441,6 +10943,12 @@
         },
         {
           "date": "2026-12-15",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -11373,10 +11881,12 @@
         "2026-10-19",
         "2026-10-20",
         "2026-10-21",
-        "2026-10-22"
+        "2026-10-22",
+        "2026-12-21"
       ],
       "evidence_close_null": [
-        "2026-08-18"
+        "2026-08-18",
+        "2026-12-21"
       ],
       "evidence_snapshot_absent": [
         "2026-10-15",
@@ -11429,6 +11939,12 @@
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-21",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
         }
       ],
       "summary": {
@@ -11471,11 +11987,13 @@
       "market": "TW",
       "missing_dates": [
         "2026-09-22",
-        "2026-12-04"
+        "2026-12-04",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2026-09-22",
-        "2026-12-04"
+        "2026-12-04",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
@@ -11488,6 +12006,12 @@
         },
         {
           "date": "2026-12-04",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -11589,11 +12113,13 @@
         "2026-11-18",
         "2026-11-19",
         "2026-11-20",
+        "2026-11-23",
         "2026-11-25",
         "2026-12-08",
         "2026-12-10",
         "2026-12-14",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2025-08-01",
@@ -11682,11 +12208,13 @@
         "2026-11-18",
         "2026-11-19",
         "2026-11-20",
+        "2026-11-23",
         "2026-11-25",
         "2026-12-08",
         "2026-12-10",
         "2026-12-14",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [
         "2026-08-05",
@@ -12223,6 +12751,12 @@
           "conclusion": "verified_no_trade"
         },
         {
+          "date": "2026-11-23",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
           "date": "2026-11-25",
           "has_official_trade": false,
           "source": null,
@@ -12248,6 +12782,12 @@
         },
         {
           "date": "2026-12-18",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -12373,12 +12913,14 @@
       "missing_dates": [
         "2025-12-12",
         "2026-10-22",
-        "2026-11-30"
+        "2026-11-30",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2025-12-12",
         "2026-10-22",
-        "2026-11-30"
+        "2026-11-30",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
@@ -12397,6 +12939,12 @@
         },
         {
           "date": "2026-11-30",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -12936,6 +13484,7 @@
       "market": "TW",
       "missing_dates": [
         "2025-12-10",
+        "2026-07-13",
         "2026-07-21",
         "2026-08-05",
         "2026-08-07",
@@ -12943,6 +13492,7 @@
       ],
       "evidence_close_null": [
         "2025-12-10",
+        "2026-07-13",
         "2026-07-21",
         "2026-08-07",
         "2026-08-18"
@@ -12954,6 +13504,12 @@
       "date_results": [
         {
           "date": "2025-12-10",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-07-13",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -12998,7 +13554,9 @@
         "2025-10-15",
         "2025-10-16",
         "2025-10-17",
-        "2026-11-10"
+        "2026-11-10",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "evidence_close_null": [
         "2026-11-10"
@@ -13010,7 +13568,9 @@
         "2025-10-14",
         "2025-10-15",
         "2025-10-16",
-        "2025-10-17"
+        "2025-10-17",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "verification_status": "verified",
       "date_results": [
@@ -13058,6 +13618,18 @@
         },
         {
           "date": "2026-11-10",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-12-21",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "needs_manual"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "needs_manual"
@@ -16181,7 +16753,8 @@
         "2026-11-03",
         "2026-11-05",
         "2026-11-06",
-        "2026-11-12"
+        "2026-11-12",
+        "2026-12-21"
       ],
       "evidence_close_null": [
         "2025-08-04",
@@ -16259,7 +16832,8 @@
         "2026-11-03",
         "2026-11-05",
         "2026-11-06",
-        "2026-11-12"
+        "2026-11-12",
+        "2026-12-21"
       ],
       "evidence_snapshot_absent": [
         "2026-07-20"
@@ -16724,6 +17298,12 @@
         },
         {
           "date": "2026-11-12",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-21",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -17737,7 +18317,8 @@
         "2026-12-02",
         "2026-12-03",
         "2026-12-04",
-        "2026-12-14"
+        "2026-12-14",
+        "2026-12-21"
       ],
       "evidence_close_null": [
         "2026-10-07",
@@ -17747,7 +18328,8 @@
         "2026-12-02",
         "2026-12-03",
         "2026-12-04",
-        "2026-12-14"
+        "2026-12-14",
+        "2026-12-21"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
@@ -17796,6 +18378,12 @@
         },
         {
           "date": "2026-12-14",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-21",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -18600,16 +19188,24 @@
       "symbol": "7760",
       "market": "TW",
       "missing_dates": [
-        "2026-12-14"
+        "2026-12-14",
+        "2026-12-22"
       ],
       "evidence_close_null": [
-        "2026-12-14"
+        "2026-12-14",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
       "date_results": [
         {
           "date": "2026-12-14",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
@@ -19033,16 +19629,24 @@
       "symbol": "8467",
       "market": "TW",
       "missing_dates": [
-        "2026-06-12"
+        "2026-06-12",
+        "2026-12-22"
       ],
       "evidence_close_null": [
-        "2026-06-12"
+        "2026-06-12",
+        "2026-12-22"
       ],
       "evidence_snapshot_absent": [],
       "verification_status": "verified",
       "date_results": [
         {
           "date": "2026-06-12",
+          "has_official_trade": false,
+          "source": null,
+          "conclusion": "verified_no_trade"
+        },
+        {
+          "date": "2026-12-22",
           "has_official_trade": false,
           "source": null,
           "conclusion": "verified_no_trade"
