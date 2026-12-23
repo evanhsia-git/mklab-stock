@@ -11375,11 +11375,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 32,
-    "n_listed": 32,
-    "src": "YUANTA_PCF",
-    "items_count": 32,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 33,
+    "src": "MONEYDJ_ALL",
+    "items_count": 33,
     "complete": false
    },
    "gaps": [],
