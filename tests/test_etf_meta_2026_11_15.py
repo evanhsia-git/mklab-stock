@@ -95,7 +95,7 @@ class IndividualFeeRules(unittest.TestCase):
     def test_only_registered_symbol_receives_tiered_fee(self):
         fields = fme.compute_etf_fees(24361.001, "0050")
         self.assertEqual(fields, (0.068472, 0.027052, 0.095524))
-        self.assertEqual(fme.compute_etf_fees(24361.001, "0056"), (0.300739, 0.035, 0.335739))
+        self.assertEqual(fme.compute_etf_fees(24361.001, "0056"), (0.3, 0.035, 0.335))
         self.assertEqual(fme.compute_etf_fees(24361.001, "99999"), (None, None, None))
 
     def test_legacy_call_without_symbol_does_not_apply_generic_rate(self):
@@ -323,9 +323,10 @@ class TieredFeeTests(unittest.TestCase):
 
     def test_00878_and_00919_official_fee_rules(self):
         a = compute_fee_fields("00878", 3000, "2026-12-03")
-        self.assertEqual(a["management_fee"], 0.250833)
-        self.assertEqual(a["custody_fee"], 0.03)
-        self.assertEqual(a["total_fee"], 0.280833)
+        # 2026-12-23 依公開說明書更正：逾 50 億元時整體適用 0.25%（非分段累進），保管費 0.035%
+        self.assertEqual(a["management_fee"], 0.25)
+        self.assertEqual(a["custody_fee"], 0.035)
+        self.assertEqual(a["total_fee"], 0.285)
         self.assertEqual(a["fee_type"], "tiered")
         self.assertIs(a["fee_verified"], True)
 
@@ -337,17 +338,18 @@ class TieredFeeTests(unittest.TestCase):
         self.assertIs(b["fee_verified"], True)
 
     def test_0056_and_00713_yuanta_tiered_fees(self):
+        # 公開說明書（2026-09）寫「逾…億元時，按…計算」：整體適用該級費率，不是分段累進
         a = compute_fee_fields("0056", 7550, "2026-12-03")
-        self.assertEqual(a["management_fee"], 0.302384)
+        self.assertEqual(a["management_fee"], 0.30)
         self.assertEqual(a["custody_fee"], 0.035)
-        self.assertEqual(a["total_fee"], 0.337384)
+        self.assertEqual(a["total_fee"], 0.335)
         self.assertEqual(a["fee_type"], "tiered")
         self.assertIs(a["fee_verified"], True)
 
         b = compute_fee_fields("00713", 1003.38, "2026-12-03")
-        self.assertEqual(b["management_fee"], 0.304485)
+        self.assertEqual(b["management_fee"], 0.30)
         self.assertEqual(b["custody_fee"], 0.035)
-        self.assertEqual(b["total_fee"], 0.339485)
+        self.assertEqual(b["total_fee"], 0.335)
         self.assertEqual(b["fee_type"], "tiered")
         self.assertIs(b["fee_verified"], True)
 

@@ -204,6 +204,30 @@ def run():
     check("Batch 0：目前停牌 ETF 只從最新日分母排除",
           suspended_stats[0]["etf"] == [50.0, 100.0])
 
+    # ── 官方已核實無成交的日期不列缺漏；未核實者仍列缺漏 ──
+    _na = da.official_untraded_dates(
+        {"E2": {"zero_trade_dates": [days[1]], "no_close_dust_dates": []}},
+        {"S2": {"no_close": [], "no_row": [days[0]]}})
+    check("官方核實無成交：合併兩份登錄", _na == {"E2": {days[1]}, "S2": {days[0]}})
+    _na_stats = da._snapshot_symbol_coverage(
+        days, snap_ids, {"S1": days[0], "S2": days[0]}, {"E1": days[0], "E2": days[0]},
+        {"S1", "S2"}, {"E1", "E2"}, {"U1"}, sym_meta, untraded=_na)[0]
+    check("官方核實無成交：快照沒有該列時不計入應有筆數",
+          _na_stats["etf"] == [100.0, 100.0] and _na_stats["not_applicable"] == 1
+          and _na_stats["expected"]["etf"] == _na_stats["valid"]["etf"] == 3)
+    check("未核實的缺列仍計為缺漏",
+          stats["expected"]["etf"] - stats["valid"]["etf"] == 1 and stats["not_applicable"] == 0)
+    check("本益比不適用：只認官方每股盈餘 ≤ 0，無官方數字者仍算缺漏",
+          da.pe_not_applicable({"pe": None}, {"eps_ytd": -1.2})
+          and da.pe_not_applicable({"pe": None}, {"eps_ytd": 0.0})
+          and not da.pe_not_applicable({"pe": None}, {"eps_ytd": 1.2})
+          and not da.pe_not_applicable({"pe": None}, None)
+          and not da.pe_not_applicable({"pe": 10.0}, {"eps_ytd": -1.2}))
+    check("美股行情：停在舊交易日或沒有價格者列為缺漏",
+          da.stale_quotes([{"sym": "A", "price": 1, "trade_date": "2026-12-22"},
+                           {"sym": "B", "price": 1, "trade_date": "2026-12-04"},
+                           {"sym": "C", "price": None, "trade_date": "2026-12-22"}], "2026-12-22") == ["B", "C"])
+
     # ── Batch 1：費率存在性必須讀取 tw-etf-fees.json SSOT ──
     fee_symbols = da._etf_fee_symbols({"funds": {
         "0050": {"fee_verified": True},

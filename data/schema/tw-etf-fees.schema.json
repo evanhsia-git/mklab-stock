@@ -48,6 +48,8 @@
               "management_fee_pct": {"type": ["number", "null"], "minimum": 0},
               "custody_fee_pct": {"type": ["number", "null"], "minimum": 0},
               "total_fee_pct": {"type": ["number", "null"], "minimum": 0},
+              "management_fee_range_pct": {"$ref": "#/$defs/feeRange"},
+              "custody_fee_range_pct": {"$ref": "#/$defs/feeRange"},
               "computed_by": {"type": ["string", "null"]},
               "notes": {"type": "string"}
             }
@@ -72,11 +74,15 @@
     }
   },
   "$defs": {
+    "feeRange": {
+      "description": "官方未寫明級距算法時，兩種算法的結果 [低, 高]",
+      "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}
+    },
     "contractFee": {
       "type": "object",
       "required": ["method", "rate_pct", "tiers", "verification_status", "source_url", "source_date", "verified_at", "notes"],
       "properties": {
-        "method": {"type": "string", "enum": ["aum_threshold", "fixed", "marginal_cumulative", "unknown"]},
+        "method": {"type": "string", "enum": ["aum_threshold", "fixed", "marginal_cumulative", "tier_basis_unstated", "unknown"]},
         "rate_pct": {"type": ["number", "null"], "minimum": 0},
         "tiers": {
           "type": "array",

@@ -140,5 +140,47 @@ class EtfSharesRefreshTests(unittest.TestCase):
                 self.assertEqual(doc["etf"]["0050"]["shares_stock"], 1000)
 
 
+class TpexEtfMarketCapTests(unittest.TestCase):
+    """上櫃 ETF 單位數與市值；殖利率 0 與空白的區分。"""
+
+    def refresh(self, rows, syms=("00679B", "00772B")):
+        def fetch():
+            if isinstance(rows, Exception):
+                raise rows
+            return [{"a": s, "b": s, "c": n} for s, n in rows]
+
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "etf-shares.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"updated": "2026-11-17", "etf": {"0050": {"market": "TWSE", "shares_stock": 1000}}}, f)
+            count = fetch_data.refresh_tpex_etf_shares(path, set(syms), fetch)
+            with open(path, encoding="utf-8") as f:
+                return count, json.load(f)
+
+    def test_updates_only_tpex_symbols_in_any_number_format(self):
+        count, doc = self.refresh([("00679B", 5628692000), ("00772B", "3297790000.000000"), ("0050", 9)])
+        self.assertEqual(count, 2)
+        self.assertEqual(doc["etf"]["00772B"]["shares_stock"], 3297790000)
+        self.assertEqual(doc["etf"]["0050"]["shares_stock"], 1000)
+
+    def test_source_failure_or_short_list_keeps_file(self):
+        for rows in (OSError("offline"), [], [("00679B", 1000), ("00772B", 0)]):
+            with self.subTest(rows=rows):
+                count, doc = self.refresh(rows)
+                self.assertEqual((count, doc["updated"], "00679B" in doc["etf"]), (0, "2026-11-17", False))
+
+    def test_market_cap_rejects_foreign_currency_and_outliers(self):
+        self.assertEqual(fetch_data.etf_market_cap("00679B", 26.0, 1_000_000_000, 250), 26_000_000_000)
+        self.assertIsNone(fetch_data.etf_market_cap("00687C", 9.01, 2_000_000, 0.18))
+        self.assertIsNone(fetch_data.etf_market_cap("00679B", 26.0, 1_000_000_000, 10))
+        self.assertIsNone(fetch_data.etf_market_cap("00679B", None, 1_000_000_000))
+
+    def test_blank_yield_becomes_zero_only_when_report_says_zero(self):
+        report = {"fields": ["證券代號", "殖利率(%)"], "data": [["6770", "0.00"], ["1101", "3.38"]]}
+        out = {"6770": {"div": None}, "1101": {"div": None}, "9999": {"div": None}, "2330": {"div": 1.03}}
+        self.assertEqual(fetch_data.fill_zero_yield(out, "20261222", lambda *a, **k: report), 1)
+        self.assertEqual([v["div"] for v in out.values()], [0.0, None, None, 1.03])
+
+
 if __name__ == "__main__":
     unittest.main()

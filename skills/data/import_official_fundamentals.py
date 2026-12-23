@@ -105,7 +105,6 @@ def import_income_balance(stamp_info):
     c_date_i = find_col(ih, exact="出表日期")
     c_rev = find_col(ih, exact="營業收入")
     c_ni_total = find_col(ih, exact="本期淨利（淨損）")
-    c_ni_parent = find_col(ih, exact="淨利（淨損）歸屬於母公司業主")
     c_eps = find_col(ih, contains="基本每股盈餘")
 
     def _opt(h, **kw):
@@ -127,7 +126,6 @@ def import_income_balance(stamp_info):
 
     c_sym_b = find_col(bh, exact="公司代號")
     c_assets = find_col(bh, exact="資產總計")
-    c_eq_parent = find_col(bh, exact="歸屬於母公司業主之權益合計")
     c_liab = _opt(bh, exact="負債總計")
     # Piotroski 台股層（2026-11-24）：流動資產/流動負債/股本（CSV 既有欄，僅 import 取用）
     c_ca = _opt(bh, exact="流動資產")
@@ -153,10 +151,11 @@ def import_income_balance(stamp_info):
             period = f"{y}Q{q}"
         asof = roc_to_iso(r[c_date_i].strip())
         periods[period] = periods.get(period, 0) + 1
-        ni_p, ni_t = num(r[c_ni_parent]), num(r[c_ni_total])
+        ni_t = num(r[c_ni_total])
+        ni_p = parent_amount(dict(zip(ih, r)), NI_PARENT_COLS, NI_MINORITY_COLS, NI_TOTAL_COLS)
         eps_ytd = num(r[c_eps])
         b = bal.get(sym)
-        eq_p = num(b[c_eq_parent]) if b else None
+        eq_p = parent_amount(dict(zip(bh, b)), EQ_PARENT_COLS, EQ_MINORITY_COLS, EQ_TOTAL_COLS) if b else None
         assets = num(b[c_assets]) if b else None
         liab = num(b[c_liab]) if b and c_liab is not None else None
         rev = num(r[c_rev])
@@ -209,6 +208,27 @@ def _read_mops_csv(fname):
         return None
     rows = list(csv.DictReader(open(paths[0], encoding="utf-8-sig")))
     return {str(r.get("公司代號", "")).strip(): r for r in rows if str(r.get("公司代號", "")).strip()}
+
+
+# 官方依產業拆檔，同一個項目的欄名不同（金控、銀行、證券各有寫法）
+NI_PARENT_COLS = ("淨利（淨損）歸屬於母公司業主", "淨利（損）歸屬於母公司業主")
+NI_MINORITY_COLS = ("淨利（淨損）歸屬於非控制權益", "淨利（損）歸屬於非控制權益")
+NI_TOTAL_COLS = ("本期淨利（淨損）", "本期稅後淨利（淨損）")
+EQ_PARENT_COLS = ("歸屬於母公司業主之權益合計", "歸屬於母公司業主權益合計", "歸屬於母公司業主之權益")
+EQ_MINORITY_COLS = ("非控制權益", "共同控制下前手權益")
+EQ_TOTAL_COLS = ("權益總計", "權益總額")
+
+
+def parent_amount(row, parent_cols, minority_cols, total_cols):
+    """母公司業主應占金額。沒有子公司的公司只公布合計、不拆母公司與非控制權益，合計即母公司金額；
+    只要申報了非零的非控制權益卻沒有母公司金額，就回傳 None，不推算。"""
+    def first(cols):
+        return next((v for v in (num(row.get(c) or "") for c in cols) if v is not None), None)
+
+    parent = first(parent_cols)
+    if parent is not None or first(minority_cols):
+        return parent
+    return first(total_cols)
 
 
 def compute_piotroski(cur, prev_year, prev_period_ok):

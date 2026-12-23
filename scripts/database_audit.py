@@ -20,7 +20,7 @@ DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import market_months  # noqa: E402
 from verify_no_close import SOURCES as OFFICIAL_DAILY_SOURCES  # noqa: E402
-from data_rules import classify_new_listing_market_data, verified_delisted_symbols  # noqa: E402
+from data_rules import classify_new_listing_market_data, is_foreign_currency_etf, verified_delisted_symbols  # noqa: E402
 NOW = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
 SCHEMA = "1.1.0"
 TPE = dt.timezone(dt.timedelta(hours=8))
@@ -602,9 +602,36 @@ def _official_delisting_dates(doc):
     return out
 
 
+def official_untraded_dates(fixed_syms, daily_syms):
+    """合併兩份官方核實登錄 → {sym: {日期}}：官方證實當日無收盤價或無該代號（停牌、無成交）。
+
+    只收登錄檔已驗證的日期；沒有登錄的缺日一律仍算缺漏（fail-closed）。"""
+    out = defaultdict(set)
+    for sym, rec in (fixed_syms or {}).items():
+        out[sym].update(rec.get("zero_trade_dates") or [], rec.get("no_close_dust_dates") or [])
+    for sym, rec in (daily_syms or {}).items():
+        out[sym].update(rec.get("no_close") or [], rec.get("no_row") or [])
+    return dict(out)
+
+
+def pe_not_applicable(row, official_financial):
+    """官方財報累計每股盈餘 ≤ 0 → 本益比無意義（不適用）。沒有官方每股盈餘者不得豁免。"""
+    eps = (official_financial or {}).get("eps_ytd")
+    return row.get("pe") is None and isinstance(eps, (int, float)) and eps <= 0
+
+
+def stale_quotes(rows, trade_date):
+    """沒有價格、或行情日期落後全檔最新交易日的代號。沒有逐檔日期的舊格式只檢查價格。"""
+    return sorted(r.get("sym") or "" for r in rows
+                  if r.get("price") is None or (trade_date and r.get("trade_date") and r["trade_date"] < trade_date))
+
+
 def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
-                             stock_universe, etf_universe, unknown_market, sym_meta, delisted_dates=None):
-    """逐日計算個股/ETF/未知市場覆蓋率；官方退市生效日起停止期待。"""
+                             stock_universe, etf_universe, unknown_market, sym_meta, delisted_dates=None, untraded=None):
+    """逐日計算個股/ETF/未知市場覆蓋率；官方退市生效日起停止期待。
+
+    untraded＝{sym: {日期}}（official_untraded_dates）：官方證實當日無成交或停牌且快照無該列者，
+    不列入當日應有母體，另計入 stats["not_applicable"]。"""
     unknown_first_seen = {}
     for day in snap_dates:
         for sym in (snap_ids.get(day) or set()) & unknown_market:
@@ -612,7 +639,9 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
 
     delisted_dates = delisted_dates or {}
     exp_stk, exp_etf = set(), set()
-    stats = {"all": [], "stock": [], "etf": []}
+    untraded = untraded or {}
+    stats = {"all": [], "stock": [], "etf": [], "not_applicable": 0,
+             "expected": Counter(), "valid": Counter()}
     incomplete = []
     for day in snap_dates:
         ids = snap_ids.get(day) or set()
@@ -628,9 +657,15 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
         exp_unknown = {s for s, first in unknown_first_seen.items()
                        if first and day >= first and s not in current_suspended
                        and (not delisted_dates.get(s) or day < delisted_dates[s])}
-        expected_all = exp_stk | exp_etf | exp_unknown
-        p_stk = _pct(len(exp_stk & ids), len(exp_stk))
-        p_etf = _pct(len(exp_etf & ids), len(exp_etf))
+        exempt = {s for s in (exp_stk | exp_etf | exp_unknown) - ids if day in untraded.get(s, ())}
+        stats["not_applicable"] += len(exempt)
+        day_stk, day_etf = exp_stk - exempt, exp_etf - exempt
+        expected_all = day_stk | day_etf | (exp_unknown - exempt)
+        for key, group in (("stock", day_stk), ("etf", day_etf), ("all", expected_all)):
+            stats["expected"][key] += len(group)
+            stats["valid"][key] += len(group & ids)
+        p_stk = _pct(len(day_stk & ids), len(day_stk))
+        p_etf = _pct(len(day_etf & ids), len(day_etf))
         p_all = _pct(len(expected_all & ids), len(expected_all))
         for key, value in (("stock", p_stk), ("etf", p_etf), ("all", p_all)):
             if value is not None:
@@ -726,41 +761,62 @@ def audit(mode="full", cutoff_override=None, now=None):
         snap_close[d_iso] = {r.get("stock_id"): r.get("close") for r in rows}
     universe_seen = set().union(*snap_ids.values()) if snap_ids else set()
     unknown_market = universe_seen - set(twse_ld) - etf_universe
+    _off_syms, _off_meta, _off_errors = load_official_registry(
+        {s.get("sym") for s in stocks if s.get("sym")})
+    for _oe in _off_errors:
+        print(f"[audit] ⚠️ 官方核實登錄驗證失敗（該代號維持 candidate）：{_oe}")
+    _day_syms, _day_meta, _day_errors = load_official_daily_registry()
+    for _oe in _day_errors:
+        print(f"[audit] ⚠️ 逐日核對登錄驗證失敗（維持 candidate）：{_oe}")
+    untraded_dates = official_untraded_dates(_off_syms, _day_syms)
     # 個股與 ETF 使用獨立分母；UNKNOWN_MARKET 只從首次在快照出現日起納入。
     stats, incomplete, exp_stk, exp_etf, unknown_first_seen = _snapshot_symbol_coverage(
         snap_dates, snap_ids, twse_ld, etf_ld, stock_universe, etf_universe, unknown_market, sym_meta,
-        delisted_dates=delisted_dates)
+        delisted_dates=delisted_dates, untraded=untraded_dates)
+
+    def _day_counts(key):
+        """逐日加總的（應有, 實際, 有效, 缺漏）標的日數。"""
+        exp, val = stats["expected"][key], stats["valid"][key]
+        return exp, val, val, exp - val
+
     def _avg(xs):
         return round(sum(xs) / len(xs), 2) if xs else None
     if snap_dates:
         last_d = snap_dates[-1]
         coverage.append(_entry(
             "tw-snapshot-symbol-coverage", "TW", f"快照標的完整率（逐日當時母體，{len(snap_dates)} 日平均）",
-            snap_dates[0], last_d, len(snap_dates), len(snap_dates), len(snap_dates), 0,
+            snap_dates[0], last_d, *_day_counts("all"),
             denom_source="listing-dates（TWSE 官方）＋etf-meta（官方）＋UNKNOWN_MARKET 近似",
             vstatus="PARTIALLY_VERIFIED",
-            extra={"avg_symbol_coverage_pct": _avg(stats["all"]), "min_days_below_99": len(incomplete),
+            extra={"not_applicable_count": stats["not_applicable"],
+                   "not_applicable_reason": "官方日行情證實當日停牌或無成交",
+                   "avg_symbol_coverage_pct": _avg(stats["all"]), "min_days_below_99": len(incomplete),
                    "incomplete_days": incomplete[-5:], "unknown_market_count": len(unknown_market)}))
         coverage.append(_entry(
             "tw-snapshot-stock-coverage", "TW", "快照個股完整率（TWSE 官方母體逐日）",
-            snap_dates[0], last_d, len(snap_dates), len(snap_dates), len(snap_dates), 0,
+            snap_dates[0], last_d, *_day_counts("stock"),
             denom_source="listing-dates-twse（官方）", vstatus="VERIFIED",
             extra={"avg_stock_coverage_pct": _avg(stats["stock"])}))
         coverage.append(_entry(
             "tw-snapshot-etf-coverage", "TW", "快照 ETF 完整率（etf-meta 官方母體逐日）",
-            snap_dates[0], last_d, len(snap_dates), len(snap_dates), len(snap_dates), 0,
+            snap_dates[0], last_d, *_day_counts("etf"),
             denom_source="etf-meta.json listing_date", vstatus="VERIFIED",
             extra={"avg_etf_coverage_pct": _avg(stats["etf"])}))
         # 最新快照欄位完整率（快照紀錄內欄位非 null 比例）
         last_rows = [r for r in (_load(os.path.relpath(snaps[-1], DATA)) or {}).get("stocks", []) if isinstance(r, dict)]
-        n = len(last_rows)
-        fstats = {c: sum(1 for r in last_rows if r.get(c) is not None)
-                  for c in ("price", "open", "high", "low", "close", "volume")}
+        # 快照的價格欄位是 close；官方證實當日無收盤價的列沒有行情可填，不計入應有筆數
+        priced = [r for r in last_rows
+                  if r.get("close") is not None or last_d not in untraded_dates.get(r.get("stock_id"), ())]
+        fstats = {c: sum(1 for r in priced if r.get(c) is not None)
+                  for c in ("open", "high", "low", "close", "volume")}
+        n = len(priced) * len(fstats)
         coverage.append(_entry(
-            "tw-snapshot-field-coverage", "TW", "最新快照欄位完整率（行情欄位）",
-            last_d, last_d, n * len(fstats), n * len(fstats), sum(fstats.values()),
-            n * len(fstats) - sum(fstats.values()),
-            denom_source="最新快照 rows", vstatus="VERIFIED", extra={"fields": fstats}))
+            "tw-snapshot-field-coverage", "TW", "最新快照欄位完整率（開高低收與成交量）",
+            last_d, last_d, n, n, sum(fstats.values()), n - sum(fstats.values()),
+            denom_source="最新快照 rows（扣除官方證實當日無收盤價者）", vstatus="VERIFIED",
+            extra={"fields": fstats,
+                   "not_applicable_count": (len(last_rows) - len(priced)) * len(fstats),
+                   "not_applicable_reason": "官方日行情證實當日無收盤價"}))
         # complete_snapshot_rate：標的完整率 ≥99% 的天數比例（母體含 UNKNOWN_MARKET 近似 → 閾值制）
         cdays = sum(1 for d in snap_dates if d not in {x["date"] for x in incomplete})
         coverage.append(_entry(
@@ -828,7 +884,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     # P0-2（Phase 8B）：逐類收集受影響標的與缺日明細（gaps 不得只報數量）
     ksyms = {"HEAD": {}, "MIDDLE": {}, "TAIL": {}, "FULL_MISSING": {}, "UNTRADED": {}}  # cat → sym → [dates]
     kfiles = sorted(glob.glob(os.path.join(DATA, "kline", "*.json")))
-    expected_total = actual_total = missing_total = 0
+    expected_total = actual_total = missing_total = verified_untraded = 0
     unknown_listing = 0
     per_dataset_first = None
     kline_latest = None  # 資料新鮮度獨立檢查用（A6：與 cutoff 的落差另外呈現，不縮短分母）
@@ -853,6 +909,7 @@ def audit(mode="full", cutoff_override=None, now=None):
         expected_total += len(exp)
         actual_total += len(valid_set)
         missing_total += len(miss)
+        verified_untraded += len(set(miss) & untraded_dates.get(sym, set()))
         if not dates:
             # 全檔無資料：以「缺日數」計入 FULL_MISSING——對帳單位＝日（與其他分類一致）；
             # 原以檔數計入會使 missing_total 對帳等式在混合情境失效（PR #100 最終輪修正）
@@ -897,14 +954,6 @@ def audit(mode="full", cutoff_override=None, now=None):
     # 第二輪補強：登錄檔經 schema＋語意驗證（validate_official_registry）——
     # 不存在／損毀／驗證失敗 → 可用集為空（全數維持 candidate）並印出明確錯誤。
     # gaps.json 每輪整份重產——disposition 只能存於登錄檔，禁止手改 gaps.json 標記。
-    _off_syms, _off_meta, _off_errors = load_official_registry(
-        {s.get("sym") for s in stocks if s.get("sym")})
-    for _oe in _off_errors:
-        print(f"[audit] ⚠️ 官方核實登錄驗證失敗（該代號維持 candidate）：{_oe}")
-    _day_syms, _day_meta, _day_errors = load_official_daily_registry()
-    for _oe in _day_errors:
-        print(f"[audit] ⚠️ 逐日核對登錄驗證失敗（維持 candidate）：{_oe}")
-
     def _append_untraded(sym, ev_dates):
         """先扣掉逐日核對已確認的日期，其餘維持 candidate；回傳是否已全數核實。"""
         _rec = _day_syms.get(sym) or {"no_close": [], "no_row": []}
@@ -936,10 +985,13 @@ def audit(mode="full", cutoff_override=None, now=None):
             _fully_verified.add(sym)
     coverage.append(_entry(
         "tw-kline", "TW", f"kline {len(kfiles)} 檔（HEAD/MIDDLE/TAIL/UNTRADED 分類，valid 只數目標區間內）",
-        BUILD_START, cutoff, expected_total, actual_total, actual_total,
-        missing_total, denom_source="listing-dates-twse（官方上市日）＋建置起點 2025-08-01",
+        BUILD_START, cutoff, expected_total - verified_untraded, actual_total, actual_total,
+        missing_total - verified_untraded,
+        denom_source="listing-dates-twse（官方上市日）＋建置起點 2025-08-01，扣除官方證實無成交日",
         vstatus="VERIFIED_WITH_APPROX" if unknown_listing else "VERIFIED",
-        extra={"gaps_by_category": kstat, "unknown_listing_count": unknown_listing,
+        extra={"not_applicable_count": verified_untraded,
+               "not_applicable_reason": "官方日行情證實當日停牌或無成交",
+               "gaps_by_category": kstat, "unknown_listing_count": unknown_listing,
                "data_latest": kline_latest, "untraded_evidence": untraded_evidence,
                "reconciliation": kline_reconciliation(kstat, missing_total)}))
 
@@ -971,17 +1023,34 @@ def audit(mode="full", cutoff_override=None, now=None):
     etf_set = _etf_universe_symbols(stocks, etf_listing)
     stk_syms = _stock_universe_symbols(stocks, etf_set)
     stk = [s for s in stocks if s.get("sym") in stk_syms]
-    n_stk = len(stk)
+    financials = (_load("official-fundamentals.json") or {}).get("financial") or {}
     for col, scope in (("price", "全檔"), ("market_cap", "全檔"), ("pe", "個股"), ("pb", "個股"),
                        ("roe", "個股"), ("div", "個股")):
         pool = stocks if scope == "全檔" else stk
-        n = len(pool)
-        v = sum(1 for s in pool if s.get(col) is not None)
+        # 不適用者另計、不列為缺漏：price／market_cap＝停牌或官方證實當日無收盤價；pe＝官方每股盈餘 ≤ 0
+        if col in ("price", "market_cap"):
+            na, reason = {s.get("sym") for s in stocks if s.get("price") is None
+                          and (s.get("trading_status") == "suspended"
+                               or s.get("price_asof") in untraded_dates.get(s.get("sym"), ()))}, "停牌或官方日行情證實當日無收盤價"
+        elif col == "pe":
+            na, reason = {s.get("sym") for s in stk
+                          if pe_not_applicable(s, financials.get(s.get("sym")))}, "官方累計每股盈餘 ≤ 0，本益比無意義"
+        else:
+            na, reason = set(), None
+        if col == "market_cap":
+            na |= {s.get("sym") for s in stocks if is_foreign_currency_etf(s.get("sym"))}
+            reason += "，或以外幣計價、無台幣市值"
+        applicable = [s for s in pool if s.get(col) is not None or s.get("sym") not in na]
+        n_na = len(pool) - len(applicable)
+        n = len(applicable)
+        v = sum(1 for s in applicable if s.get(col) is not None)
         coverage.append(_entry(f"tw-stocks-field:{col}", "TW", f"欄位完整率（{scope}口徑）",
                                None, (stocks_doc.get("meta") or {}).get("as_of"),
                                n, n, v, n - v,
                                denom_source="個股總數（ETF 無此數值不計入）" if scope == "個股" else "stocks.json 全檔",
-                               vstatus="VERIFIED"))
+                               vstatus="VERIFIED",
+                               extra={"not_applicable_count": n_na, "not_applicable_reason": reason}
+                               if n_na else None))
 
     # ── 4. 台股 ETF 資料集集合 ──
     # etf_set 已含官方上市日來源與暫時分類 override，與個股母體使用同一分類口徑。
@@ -1054,9 +1123,12 @@ def audit(mode="full", cutoff_override=None, now=None):
                          "retry_count": 0, "last_attempt": None, "resolved_at": None})
     # NAV 新鮮度（record_date）
     rds = Counter(str(v.get("record_date"))[:10] for v in nav.values() if isinstance(v, dict))
-    coverage.append(_entry("tw-etf-nav-freshness", "TW", "NAV record_date 分布（最新）",
-                           None, None, len(nav), len(nav), sum(v for k, v in rds.items() if k >= "2026-11-20"),
-                           len(nav) - sum(v for k, v in rds.items() if k >= "2026-11-20"),
+    # 新鮮＝淨值日期不早於 cutoff 的前一個交易日（備援來源晚一日公布）
+    _done = [c for c in cal if c <= cutoff]
+    nav_floor = _done[-2] if len(_done) > 1 else cutoff
+    nav_fresh = sum(v for k, v in rds.items() if _is_valid_iso_date(k) and k >= nav_floor)
+    coverage.append(_entry("tw-etf-nav-freshness", "TW", f"NAV 日期在 {nav_floor} 以後",
+                           nav_floor, cutoff, len(nav), len(nav), nav_fresh, len(nav) - nav_fresh,
                            denom_source="etf-nav.json record_date", vstatus="VERIFIED",
                            extra={"record_date_top": rds.most_common(3)}))
 
@@ -1128,12 +1200,20 @@ def audit(mode="full", cutoff_override=None, now=None):
     us_delisted = verified_delisted_symbols(
         _load("reference/us-delisted-securities.json") or {}, market="US")
     us_syms = us_all_syms - us_delisted
-    coverage.append(_entry("us-stocks", "US", "美股個股", None, (us.get("meta") or {}).get("trade_date") or (us.get("meta") or {}).get("as_of"),
-                           len(us_stocks), len(us_stocks), len(us_all_syms), 0, 0,
-                           len(us_stocks) - len(us_all_syms), denom_source="us-stock-info.json", vstatus="VERIFIED"))
-    coverage.append(_entry("us-etfs", "US", "美股 ETF", None, (ue.get("meta") or {}).get("as_of"),
-                           len(ue.get("etfs", [])), len(ue.get("etfs", [])), len(ue.get("etfs", [])), 0,
-                           denom_source="us-etfs.json", vstatus="VERIFIED"))
+    us_active = [s for s in us_stocks if s.get("sym") in us_syms]
+    ue_rows = ue.get("etfs", [])
+    for name, scope, rows_, as_of, src in (
+            ("us-stocks", "美股個股", us_active, (us.get("meta") or {}).get("trade_date") or (us.get("meta") or {}).get("as_of"),
+             "us-stock-info.json，扣除 SEC 官方退市登錄"),
+            ("us-etfs", "美股 ETF", ue_rows, (ue.get("meta") or {}).get("as_of"), "us-etfs.json")):
+        # 有效＝有價格且行情日期為該檔資料的最新交易日；停在舊日期的代號列為缺漏
+        latest = max((r.get("trade_date") or "" for r in rows_), default="")
+        stale_codes = stale_quotes(rows_, latest)
+        coverage.append(_entry(name, "US", scope, None, as_of, len(rows_), len(rows_),
+                               len(rows_) - len(stale_codes), len(stale_codes), 0,
+                               len(rows_) - len({r.get("sym") for r in rows_}), denom_source=src,
+                               vstatus="PARTIAL" if stale_codes else "VERIFIED",
+                               extra={"stale_codes": stale_codes}))
     ed_active_keys = ed_keys - us_delisted
     cov_ed = _entry("us-edgar", "US", "SEC EDGAR 財報評分", None, None, len(us_syms),
                     len(ed_active_keys), len(us_syms & ed_active_keys), len(us_syms - ed_active_keys),

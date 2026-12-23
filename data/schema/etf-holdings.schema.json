@@ -38,7 +38,7 @@
                 {"type": "string"},
                 {"type": "string"},
                 {"type": ["number", "null"]},
-                {"type": ["integer", "null"], "minimum": 0}
+                {"type": ["integer", "null"], "description": "股數或口數；期貨空方部位為負"}
               ],
               "items": false
             }

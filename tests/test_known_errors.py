@@ -467,6 +467,8 @@ _snaps2 = {}
 for _p in sorted(glob.glob('data/history/*.json')):
     _dt = os.path.basename(_p)[:-5]
     for _r in _jload(_p).get('stocks', []):
+        if _r.get('close') is None:
+            continue  # 官方當日無成交的紀錄（00625K），沒有價格可言，不是補值
         _snaps2.setdefault(str(_r.get('stock_id')), []).append((_dt, _r))
 _hpad = []
 for _sym, _items in _snaps2.items():
@@ -648,7 +650,7 @@ check("stocks.json 格式：必須為緊湊格式（防縮排回歸）",
 # 防回歸（2026-11-22 瘦身 phase 2）：孤兒／無引用／全 null／重複欄位已移除，不得再出現。
 # official_* 與 data/official-fundamentals.json 逐筆重複；holdings 與 data/etf-holdings.json 重複；
 # 其餘為全 repo 無引用或全 null。
-# ETF 費率已由 data/tw-etf-fees.json（P5-1 後為 data/tw-etf/tw-etf-fees.json）
+# ETF 費率已由 data/tw-etf-fees.json
 # 獨立 SSOT 管理；不得再投影回 stocks.json，避免重複資料與容量膨脹。
 _PRUNED_P2 = ["annualized_return_3y", "annualized_return_5y", "dividend_frequency",
               "fee_checked_at", "management_fee", "custody_fee", "total_fee",
@@ -663,10 +665,9 @@ _fee_writer = _rtext("skills/data/integrate_etf_extras.py")
 check("ETF 費率：整合腳本不得再寫入 stocks.json",
       not re.search(r"\br\s*\[\s*['\"](?:management_fee|custody_fee|total_fee|management_fee_src|custody_fee_src)['\"]\s*\]\s*=", _fee_writer))
 _screener_source = _rtext("mklab-stock-screener.html")
-check("ETF 費率：Screener 必須從獨立 SSOT 讀取（新路徑優先、舊路徑 fallback）",
-      "MKLAB.data.json('tw-etf/tw-etf-fees')" in _screener_source
-      and "MKLAB.data.json('tw-etf-fees')" in _screener_source
-      and "feeMap[m.sym]" in _screener_source
+check("ETF 費率：Screener 必須從獨立 SSOT 讀取，並用共用的 MKLAB.etfFee",
+      "MKLAB.data.json('tw-etf-fees')" in _screener_source
+      and "MKLAB.etfFee(feeMap[m.sym])" in _screener_source
       and "live.management_fee" not in _screener_source
       and "live.custody_fee" not in _screener_source)
 
@@ -741,8 +742,8 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import data_rules as _dr  # noqa: E402
 _us_delisted_doc = _jload("data/reference/us-delisted-securities.json")
 _us_delisted = _dr.verified_delisted_symbols(_us_delisted_doc, market="US")
-check("SEC 退市登錄：EA/KVUE/WBD 三檔均有官方文件與有效日期",
-      _us_delisted == {"EA", "KVUE", "WBD"}, f"delisted={sorted(_us_delisted)}")
+check("SEC 退市登錄：每檔均有官方文件與有效日期",
+      _us_delisted == set(_us_delisted_doc["securities"]) and {"EA", "KVUE", "WBD"} <= _us_delisted, f"delisted={sorted(_us_delisted)}")
 check("美股候選池：排除已退市代號但保留仍在市股票",
       _dr.filter_delisted_symbols(["EA", "AAPL", "KVUE", "MSFT", "WBD"],
                                   _us_delisted_doc, market="US") == ["AAPL", "MSFT"])
@@ -753,6 +754,13 @@ _fake_delisted = {"schema_version": "1.0.0", "market": "US", "securities": {
 }}
 check("SEC 退市登錄：非 SEC 網域不得排除代號",
       _dr.verified_delisted_symbols(_fake_delisted, market="US") == set())
+import import_official_fundamentals as _iof  # noqa: E402
+_pa = lambda **row: _iof.parent_amount(row, _iof.EQ_PARENT_COLS, _iof.EQ_MINORITY_COLS, _iof.EQ_TOTAL_COLS)
+check("母公司權益：各產業欄名皆可讀，無子公司者用合計，有非控制權益卻缺母公司金額則不推算",
+      _pa(歸屬於母公司業主權益合計="50", 權益總計="60", 非控制權益="10") == 50
+      and _pa(歸屬於母公司業主之權益="70", 權益總額="80") == 70
+      and _pa(權益總計="60", 非控制權益="") == 60 and _pa(權益總計="60", 非控制權益="0.00") == 60
+      and _pa(權益總計="60", 非控制權益="10") is None)
 _r = {"price": 20.0, "eps": -1.5, "pe_official": 15.0}
 _dr.apply_pe_from_eps(_r)
 check("虧損公司（EPS≤0）pe 必為 null（不退回官方公告 PE）",

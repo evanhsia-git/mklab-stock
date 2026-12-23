@@ -65,6 +65,35 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
                         if x.startswith("RESULT_JSON="))
             return rc, json.loads(line), json.loads(hp.read_text(encoding="utf-8"))
 
+    def test_outdated_holdings_are_refreshed_without_affecting_source_result(self):
+        """沒有基準日的舊資料改用有日期的全部持股頁並限制檔數；失敗只保留舊資料，不算本來源失敗。"""
+        rows = [[f"B{i}", f"債券{i}", 0.5 + i / 1000, 1] for i in range(150)] + [["N", "無市值", None, 1]]
+
+        def fetch(sym, name):
+            if sym == "00002":
+                raise mod.AdapterError("fixture failure")
+            return "2026-12-22", rows, {"n": None, "source_note": "第三方"}
+        old = {"asof": "", "items": [["1", "a", 5.0]]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            hp = root / "data" / "etf-holdings.json"
+            hp.write_text(json.dumps({"holdings": {"00001B": dict(old), "00002": dict(old), "00770": dict(old)}}), encoding="utf-8")
+            (root / "data" / "stocks.json").write_text('{"stocks":[]}', encoding="utf-8")
+            (root / "data" / "etf-meta.json").write_text('{"etfs":[{"sym":"00001B"},{"sym":"00002"},{"sym":"00003"},{"sym":"00770"}]}', encoding="utf-8")
+            with patch.object(mod, "ROOT", root), patch.object(mod, "HOLDINGS_PATH", hp), \
+                    patch.object(mod._dr, "select_etf_holding_targets", return_value=([], [])), \
+                    patch.dict(mod.FETCHERS, {"MONEYDJ_ALL": fetch}), patch.object(mod.time, "sleep"), \
+                    patch.object(sys, "argv", ["x"]), patch("sys.stdout", io.StringIO()):
+                self.assertEqual(mod.main(), 0)
+            held = json.loads(hp.read_text(encoding="utf-8"))["holdings"]
+        self.assertEqual((held["00001B"]["asof"], len(held["00001B"]["items"]), held["00001B"]["items"][0][0]),
+                         ("2026-12-22", mod.REFRESH_MAX_ITEMS, "B149"))
+        self.assertIn("全部 151 列", held["00001B"]["source_note"])
+        self.assertEqual(held["00002"], old)
+        self.assertEqual(held["00770"], old)  # 使用者決定等人工名單，不自動更新
+        self.assertNotIn("00003", held)
+
     def test_partial_failure_is_nonzero_and_symbol_is_reported(self):
         rc, result, doc = self._run_main({"00419A"})
         self.assertEqual(rc, 1)

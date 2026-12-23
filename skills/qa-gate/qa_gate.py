@@ -119,7 +119,7 @@ BUDGETS = [
     ("data/official-fundamentals.json", 1500, 2200),
     ("data/market-extras.json", 1200, 1800),
     ("data/twii-long.json", 500, 800),
-    ("data/etf-holdings.json", 300, 800),
+    ("data/etf-holdings.json", 1250, 1800),  # 2026-12-23：過期的前 10 大改為有基準日的前 100 大
     ("data/us/us-stocks.json", 650, 800),
     ("data/us/us-etfs.json", 150, 250),
     ("data/etf-price-history-bfill.json", 3400, 4500),

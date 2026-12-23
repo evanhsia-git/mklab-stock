@@ -21,6 +21,7 @@ repair_history.py 標出的可疑列（連續多日同價同量）也一併核�
 """
 import argparse
 import datetime as dt
+import glob
 import json
 import os
 import sys
@@ -136,6 +137,36 @@ def pending_dates(gaps_doc):
     for g in gaps_doc.get("gaps") or []:
         if g.get("gap_type") == "UNTRADED_CANDIDATE" and g.get("status") == "pending_verification":
             out[g["symbol"]].update(g.get("missing_date") or [])
+    return out
+
+
+def snapshot_candidates(snapshots, registry, delisted):
+    """{代號: {日期}}：快照裡尚待官方核對的無價日期。
+
+    snapshots＝[(YYYY-MM-DD, {代號: 收盤價或 None})]，由舊到新。收兩類：
+    - 最新快照中沒有收盤價的列：K 線稽核隔日才涵蓋，先核對可避免當晚誤列為缺漏
+    - 已下市代號在下市日之前沒有出現的日期（K 線已不維護，稽核不會提出候選）"""
+    out = defaultdict(set)
+    if snapshots:
+        day, rows = snapshots[-1]
+        for sym, close in rows.items():
+            if close is None:
+                out[sym].add(day)
+    for sym, rec in delisted.items():
+        listed = [(d, rows) for d, rows in snapshots if d < str(rec.get("delisting_date") or "")]
+        first = next((i for i, (_, rows) in enumerate(listed) if sym in rows), len(listed))
+        out[sym].update(d for d, rows in listed[first:] if sym not in rows)
+    done = {s: {d for k in ("no_close", "no_row", "traded") for d in r.get(k) or []}
+            for s, r in (registry.get("symbols") or {}).items()}
+    return {s: left for s, ds in out.items() if (left := ds - done.get(s, set()))}
+
+
+def load_snapshots():
+    out = []
+    for path in sorted(glob.glob(os.path.join(DATA, "history", "*.json"))):
+        d = os.path.basename(path)[:8]
+        with open(path, encoding="utf-8") as f:
+            out.append((f"{d[:4]}-{d[4:6]}-{d[6:]}", {r["stock_id"]: r.get("close") for r in json.load(f)["stocks"]}))
     return out
 
 
@@ -277,11 +308,16 @@ def main(argv=None):
             os.replace(cal_path + ".tmp", cal_path)
 
     pending = defaultdict(set) if args.suspects else pending_dates(_load("gaps.json"))
+    delisted = _load("reference/delisted-securities.json").get("securities") or {}
+    if not args.suspects:
+        for sym, dates in snapshot_candidates(
+                load_snapshots(), _load("reference/official-no-close-daily.json"), delisted).items():
+            pending[sym] |= dates
     ours = suspect_closes()
     for sym, d in ours:
         pending[sym].add(d)
     market_of = {s: ("TPEX" if str(r.get("market")).upper() == "TPEX" else "TWSE")
-                 for s, r in (_load("reference/delisted-securities.json").get("securities") or {}).items()}
+                 for s, r in delisted.items()}
     # 當日無列的代號（停牌等）會暫離 stocks.json；市場別沿用先前核實的登錄
     market_of.update({s: r["market"] for s, r in (_load("reference/official-no-close-daily.json").get("symbols") or {}).items()
                       if r.get("market") in SOURCES})
