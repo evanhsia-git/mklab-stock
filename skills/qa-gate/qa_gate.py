@@ -1073,10 +1073,45 @@ def _check_us_stock_month(c, month: str):
         c.ok(f"{len(symbols)} 檔個股")
 
 
+def _us_stock_event_errors(category: str, date_field: str) -> list:
+    """P4 財務、公司事件月檔：欄位型別依 Schema，另查歸屬月份、重複與 ETF 混入。"""
+    errors, today = [], dt.datetime.now(_TAIPEI).date().isoformat()
+    rule = v2_2_shared_writer.SCHEMA_REGISTRY[("us-stock", category)]
+    etfs = {e.get("sym") for e in (_load_json_file(os.path.join(ROOT, "data", "us", "us-etfs.json")) or {}).get("etfs") or []}
+    for path in sorted(glob.glob(os.path.join(ROOT, "data", "us-stock", f"us-stock-{category}-????-??.json"))):
+        name = os.path.basename(path)[:-5]
+        raw = _load_json_file(path)
+        valid, error = v2_2_shared_writer._validate_schema("us-stock", category, raw)
+        if not valid:
+            errors.append(f"{name} 不符 v2.2 Schema：{error}")
+            continue
+        rows = market_months.expand_rows(raw, rule["data_key"])[rule["data_key"]]
+        if raw["meta"]["month"] != name[-7:] or raw["meta"].get("record_count") != len(rows):
+            errors.append(f"{name} meta 的月份或筆數與內容不符")
+        if len({tuple(r[k] for k in rule["key_fields"]) for r in rows}) != len(rows):
+            errors.append(f"{name} 有重複列")
+        bad = [f"{r['symbol']} {r[date_field]}" for r in rows if r[date_field][:7] != name[-7:] or r[date_field] > today]
+        if bad:
+            errors.append(f"{name} 日期不屬於該月或晚於今天：{bad[:5]}")
+        mixed = sorted({r["symbol"] for r in rows} & etfs)
+        if mixed:
+            errors.append(f"{name} 混入 ETF：{mixed[:5]}")
+    return errors
+
+
+def _check_us_stock(c, month: str):
+    """P4 美股個股：財務與公司事件月檔、行情月檔，結果記入同一項檢查。"""
+    errors = _us_stock_event_errors("financial", "filed") + _us_stock_event_errors("corporate", "event_date")
+    if errors:
+        c.error("；".join(errors), "檢查 us_stock_filings.py／fetch_us_stock_corporate.py 的輸出", "data/us-stock/")
+    else:
+        _check_us_stock_month(c, month)
+
+
 def _sec_tw_etf_us_stock_monthly_files():
-    """P5 台股 ETF、P4 美股個股行情月檔。"""
+    """P5 台股 ETF、P4 美股個股月檔。"""
     for name, check in (("TW ETF 月份檔內容正確性", _check_tw_etf_month),
-                        ("US Stock 月份檔內容正確性", _check_us_stock_month)):
+                        ("US Stock 月份檔內容正確性", _check_us_stock)):
         with checking("Data", name, "data/") as c:
             check(c, market_months.current_month())
 

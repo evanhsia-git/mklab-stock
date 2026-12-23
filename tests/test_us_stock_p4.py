@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""P4 美股個股財務與公司事件月份檔回歸。"""
+import datetime as dt
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for sub in ("skills/data", "skills/qa-gate"):
+    sys.path.insert(0, os.path.join(ROOT, *sub.split("/")))
+
+import fetch_us_stock_corporate as corporate  # noqa: E402
+import qa_gate  # noqa: E402
+import us_stock_filings as filings  # noqa: E402
+import v2_2_shared_writer as writer  # noqa: E402
+
+TODAY = "2026-12-23"
+QUARTER, HALF, YEAR = ("2026-04-01", "2026-06-30"), ("2026-01-01", "2026-06-30"), ("2025-01-01", "2025-12-31")
+
+
+def facts(form, filed, accn, *items, fy=2026, fp="Q2"):
+    """items：(概念, 單位, 起日或 None, 迄日, 數值)。"""
+    return [(c, u, {"end": e, "val": v, "accn": accn, "fy": fy, "fp": fp, "form": form, "filed": filed,
+                    **({"start": s} if s else {})}) for c, u, s, e, v in items]
+
+
+def company(*groups):
+    gaap = {}
+    for concept, unit, fact in (f for g in groups for f in g):
+        gaap.setdefault(concept, {"units": {}})["units"].setdefault(unit, []).append(fact)
+    return {"facts": {"us-gaap": gaap}}
+
+
+def quarter(filed="2026-08-01", accn="q2", form="10-Q", income=30):
+    return facts(form, filed, accn,
+                 ("NetIncomeLoss", "USD", *HALF, 55), ("NetIncomeLoss", "USD", *QUARTER, income),
+                 ("NetIncomeLoss", "USD", "2025-04-01", "2025-06-30", 20),
+                 ("Revenues", "USD", *QUARTER, 200), ("Revenues", "USD", *HALF, 390),
+                 ("EarningsPerShareDiluted", "USD/shares", *QUARTER, 1.5),
+                 ("NetCashProvidedByUsedInOperatingActivities", "USD", *HALF, 70),
+                 ("Assets", "USD", None, "2026-06-30", 1000), ("Assets", "USD", None, "2025-12-31", 900),
+                 # 會計準則採用日晚於期末，不可被當成財報期末
+                 ("StockholdersEquity", "USD", None, "2026-07-01", 1), ("StockholdersEquity", "USD", None, "2026-06-30", 400),
+                 ("CommonStockSharesOutstanding", "shares", None, "2026-06-30", 713))
+
+
+def annual(filed="2026-02-10", form="10-K", equity=500):
+    return facts(form, filed, "fy25",
+                 ("NetIncomeLoss", "USD", *YEAR, 100), ("NetIncomeLoss", "USD", "2025-10-01", "2025-12-31", 25),
+                 ("NetCashProvidedByUsedInOperatingActivities", "USD", *YEAR, 130),
+                 ("Assets", "USD", None, "2025-12-31", 900), ("StockholdersEquity", "USD", None, "2025-12-31", equity),
+                 fy=2025, fp="FY")
+
+
+class FilingRows(unittest.TestCase):
+    def rows(self, *groups):
+        return filings.filing_rows("AAA", company(*groups), today=TODAY)
+
+    def test_quarter_uses_single_quarter_income_and_year_to_date_cash_flow(self):
+        [r] = self.rows(quarter())
+        self.assertEqual((r["report_date"], r["form"], r["filed"], r["fiscal_period"]), ("2026-06-30", "10-Q", "2026-08-01", "Q2"))
+        self.assertEqual((r["net_income"], r["revenue"], r["eps_diluted"], r["operating_cash_flow"]), (30, 200, 1.5, 70))
+        self.assertEqual((r["total_assets"], r["equity"], r["currency"]), (1000, 400, "USD"))
+        self.assertIsNone(r["shares_outstanding"])  # 713 股是申報單位錯誤
+        self.assertIsNone(r["roe"])                 # 單季不算 ROE
+        self.assertIsNone(r["goodwill"])            # 未申報留 null
+
+    def test_annual_uses_full_year_and_roe_needs_positive_equity(self):
+        [r] = self.rows(annual())
+        self.assertEqual((r["net_income"], r["operating_cash_flow"], r["roe"]), (100, 130, 20.0))
+        self.assertIsNone(self.rows(annual(equity=-5))[0]["roe"])
+
+    def test_scope_and_amendments(self):
+        self.assertEqual(self.rows(annual(filed="2025-07-13")), [])           # 早於保存起始日
+        self.assertEqual(self.rows(quarter(filed="2026-12-24")), [])          # 晚於今天
+        self.assertEqual(self.rows(quarter(form="8-K")), [])
+        both = self.rows(quarter(), quarter("2026-09-01", "fix", "10-Q/A", income=31))
+        self.assertEqual([(r["form"], r["net_income"]) for r in both], [("10-Q", 30), ("10-Q/A", 31)])
+        exhibits = facts("10-K/A", "2026-03-01", "x", ("Assets", "USD", None, "2025-12-31", 900))
+        self.assertEqual(len(self.rows(annual(), exhibits)), 1)               # 只補附件的更正沒有財報內容
+
+    def test_foreign_company_uses_reporting_currency(self):
+        local = [(c, "CNY" if u == "USD" else u, f) for c, u, f in annual(form="20-F")]
+        translated = facts("20-F", "2026-02-10", "fy25", ("NetIncomeLoss", "USD", *YEAR, 14))
+        prior = facts("20-F", "2026-02-10", "fy25", ("Assets", "CNY", None, "2024-12-31", 800))
+        [r] = self.rows(translated, local, prior)
+        self.assertEqual((r["currency"], r["net_income"]), ("CNY", 100))
+
+
+class TempUsStock(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.data = os.path.join(tmp.name, "data")
+        os.makedirs(os.path.join(self.data, "us-stock"))
+        os.makedirs(os.path.join(self.data, "us"))
+        self.patch(writer, OUT=self.data)
+        self.patch(qa_gate, ROOT=tmp.name)
+
+    def patch(self, target, **attrs):
+        p = mock.patch.multiple(target, **attrs)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def path(self, category, month):
+        return os.path.join(self.data, "us-stock", f"us-stock-{category}-{month}.json")
+
+    def read(self, category, month):
+        with open(self.path(category, month), encoding="utf-8") as f:
+            doc = json.load(f)
+        key = writer.SCHEMA_REGISTRY[("us-stock", category)]["data_key"]
+        return [dict(zip(doc["columns"], r)) for r in doc[key]]
+
+
+class FinancialMonths(TempUsStock):
+    def test_filings_are_split_by_filing_month_and_unchanged_files_are_not_rewritten(self):
+        rows = filings.filing_rows("AAA", company(annual(), quarter()), today=TODAY)
+        self.assertEqual(filings.write_financials(rows), 2)
+        self.assertEqual([r["report_date"] for r in self.read("financial", "2026-02")], ["2025-12-31"])
+        self.assertEqual([r["report_date"] for r in self.read("financial", "2026-08")], ["2026-06-30"])
+        self.assertEqual(qa_gate._us_stock_event_errors("financial", "filed"), [])
+        before = os.stat(self.path("financial", "2026-08")).st_mtime_ns
+        self.assertEqual(filings.write_financials(rows), 0)
+        self.assertEqual(os.stat(self.path("financial", "2026-08")).st_mtime_ns, before)
+
+    def test_incomplete_response_does_not_erase_saved_values(self):
+        [row] = filings.filing_rows("AAA", company(quarter()), today=TODAY)
+        filings.write_financials([row])
+        filings.write_financials([{**row, "revenue": None, "net_income": 31}])
+        [saved] = self.read("financial", "2026-08")
+        self.assertEqual((saved["revenue"], saved["net_income"]), (200, 31))
+
+    def test_failures_never_stop_the_daily_job(self):
+        out = []
+        filings.collect(out, "AAA", {"facts": {"us-gaap": {"Assets": {"units": {"USD": [{"end": 1}]}}}}})
+        filings.collect(out, "BBB", {"facts": []})
+        self.assertEqual(out, [])
+        with open(self.path("financial", "2026-08"), "w", encoding="utf-8") as f:
+            f.write("{broken")
+        rows = filings.filing_rows("AAA", company(quarter()), today=TODAY)
+        self.assertEqual(filings.write_financials(rows), 0)
+        with open(self.path("financial", "2026-08"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "{broken")  # 損壞的檔案保留原狀，不覆蓋
+
+
+class CorporateMonths(TempUsStock):
+    NOW = dt.datetime(2026, 12, 23, 6, 30)
+    BARS = [("2025-08-11", 1, 1, 0.5, 0.0), ("2026-11-10", 1, 1, 0.25, 0.0),
+            ("2026-12-01", 1, 1, 0.0, 4.0), ("2026-12-10", 1, 1, 0.3, 0.0)]
+
+    def setUp(self):
+        super().setUp()
+        self.patch(corporate, US_STOCKS_PATH=os.path.join(self.data, "us", "us-stocks.json"))
+        with open(corporate.US_STOCKS_PATH, "w", encoding="utf-8") as f:
+            json.dump({"stocks": [{"sym": "AAA"}]}, f)
+        self.starts = []
+
+    def fetch(self, symbols, start, end):
+        self.starts.append(start)
+        return {"AAA": [b for b in self.BARS if b[0] >= start]}
+
+    def test_dividends_keep_the_amount_paid_at_the_time(self):
+        events = corporate.events_from_bars("AAA", self.BARS, "2025-07-14")
+        self.assertEqual([(e["event_date"], e["event_type"], e["value"]) for e in events], [
+            ("2025-08-11", "dividend", 2.0), ("2026-11-10", "dividend", 1.0),
+            ("2026-12-01", "split", 4.0), ("2026-12-10", "dividend", 0.3)])
+
+    def test_spin_off_adjustment_is_not_reported_as_a_split(self):
+        for ratio in (4.0, 1.5, 1.25, 0.2, 0.333333, 25.0):
+            self.assertEqual(corporate.split_type(ratio), "split", ratio)
+        for ratio in (1.061, 2.39, 1.241, 0.9535, 1.118):
+            self.assertEqual(corporate.split_type(ratio), "adjustment", ratio)
+
+    def test_first_run_starts_from_the_retention_date_then_only_recent_months(self):
+        self.assertEqual(corporate.main(self.fetch, self.NOW), 0)
+        self.assertEqual(self.starts, ["2025-07-14"])
+        self.assertEqual([r["value"] for r in self.read("corporate", "2026-12")], [4.0, 0.3])
+        self.assertEqual(qa_gate._us_stock_event_errors("corporate", "event_date"), [])
+        month = "2025-07"
+        while month <= "2026-12":  # 每個月都有股利時，只檢查上個月與本月
+            filings.write_months("corporate", [{"symbol": "BBB", "event_date": f"{month}-20", "event_type": "dividend",
+                                               "ref": "yahoo", "value": 1.0}], "x")
+            y, m = map(int, month.split("-"))
+            month = f"{y + m // 12}-{m % 12 + 1:02d}"
+        self.assertEqual(corporate.start_date(TODAY), "2026-11-01")
+        os.remove(self.path("corporate", "2026-05"))
+        self.assertEqual(corporate.start_date(TODAY), "2026-05-01")
+
+    def test_source_failure_writes_nothing(self):
+        self.assertEqual(corporate.main(lambda *_: {}, self.NOW), 1)
+        self.assertEqual(os.listdir(os.path.join(self.data, "us-stock")), [])
+
+    def test_qa_reports_wrong_month_duplicates_and_etfs(self):
+        corporate.main(self.fetch, self.NOW)
+        with open(self.path("corporate", "2026-12"), encoding="utf-8") as f:
+            doc = json.load(f)
+        doc["events"].append(["SPY", "2026-11-30", "dividend", "yahoo", 1.0, None])
+        doc["events"].append(doc["events"][0])
+        with open(self.path("corporate", "2026-12"), "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+        with open(os.path.join(self.data, "us", "us-etfs.json"), "w", encoding="utf-8") as f:
+            json.dump({"etfs": [{"sym": "SPY"}]}, f)
+        text = "；".join(qa_gate._us_stock_event_errors("corporate", "event_date"))
+        for word in ("筆數", "重複", "日期", "混入 ETF"):
+            self.assertIn(word, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
