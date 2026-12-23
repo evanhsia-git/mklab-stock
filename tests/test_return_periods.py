@@ -77,17 +77,21 @@ _d = seq("2026-12-01", 5, start_close=100, step=1)
 exp1d = round((_d[-1][4] / _d[-2][4] - 1) * 100, 2)
 check("1D 正常（最新 vs 前一筆有效收盤）", cp.calc_daily(_d) == exp1d, f"實際 {cp.calc_daily(_d)} vs 期望 {exp1d}")
 _ytd_seq = [kr("20251230", 90.0), kr("20251231", 95.0), kr("20260105", 100.0), kr("20260106", 120.0)]
-check("YTD 跨年（基準=2026 首筆有效收盤）", cp.calc_ytd(_ytd_seq) == 20.0, f"實際 {cp.calc_ytd(_ytd_seq)}")
-# 獨立情境：當年 1/1 起連續休市，第一筆有效交易日為 1/5——基準必須是 1/5 收盤
+check("YTD 跨年（基準=2025 最後一筆有效收盤 95）", cp.calc_ytd(_ytd_seq) == 26.32, f"實際 {cp.calc_ytd(_ytd_seq)}")
+# 獨立情境：當年 1/1 起連續休市，第一筆有效交易日為 1/5——基準必須是前一年 12/31 收盤
 _jan5 = [kr("20251230", 100.0), kr("20251231", 102.0),
          kr("20260101", None), kr("20260102", None), kr("20260103", None),
          kr("20260105", 110.0), kr("20260106", 115.0)]
-_exp_jan5 = round((115.0 / 110.0 - 1) * 100, 2)
-check("YTD 1/1 無交易 → 基準採當年第一筆有效交易日 1/5 收盤",
+_exp_jan5 = round((115.0 / 102.0 - 1) * 100, 2)
+check("YTD 1/1 無交易 → 基準採前一年最後交易日 12/31 收盤",
       cp.calc_ytd(_jan5) == _exp_jan5,
-      f"實際 {cp.calc_ytd(_jan5)} vs 期望 {_exp_jan5}（基準 110）")
-check("YTD 基準日期追蹤 = 2026-01-05",
-      cp.get_period_baseline(_jan5, "YTD")[1].isoformat() == "2026-01-05",
+      f"實際 {cp.calc_ytd(_jan5)} vs 期望 {_exp_jan5}（基準 102）")
+check("YTD 當年才掛牌（無前一年收盤）→ None，不以首日代替",
+      cp.calc_ytd(_jan5[5:]) is None and cp.get_period_baseline(_jan5[5:], "YTD") == (None, None))
+check("YTD 當年首個交易日＝當日漲跌（不為 0）", cp.calc_ytd(_ytd_seq[:3]) == 5.26,
+      f"實際 {cp.calc_ytd(_ytd_seq[:3])}")
+check("YTD 基準日期追蹤 = 2025-12-31",
+      cp.get_period_baseline(_jan5, "YTD")[1].isoformat() == "2025-12-31",
       f"baseline_date={cp.get_period_baseline(_jan5, 'YTD')[1]}")
 
 # ── C. 跨市場連續假期（序列中段洞＝日/美/台連假情境同構：洞後自動回溯）──
@@ -264,6 +268,8 @@ class ComputeReturns(unittest.TestCase):
         r = fr.compute_returns(self.s, AS_OF)
         prev = [c for d, c in self.s if d.year == 2025][-1]
         self.assertEqual(r["chg_ytd"], round((self.last / prev - 1) * 100, 2))
+        # 台股（compute_periods.calc_ytd）與美股同一算式
+        self.assertEqual(r["chg_ytd"], cp.calc_ytd([(d, None, None, None, c) for d, c in self.s]))
 
     def test_unsorted_input_is_handled(self):
         r1 = fr.compute_returns(self.s, AS_OF)

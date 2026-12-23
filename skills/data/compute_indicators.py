@@ -229,10 +229,9 @@ def calc_chg_td(rows, n):
 
 
 def calc_ytd(rows):
-    """年初至今漲跌幅（%）：最新收盤 vs 當年內第一筆有效收盤（1/1 後首個交易日）。
+    """年初至今漲跌幅（%）：最新收盤 vs 前一年度最後一筆有效收盤。
 
-    Phase 2：委派 compute_periods.calc_ytd（單一來源）——語意不變（當年首筆
-    有效收盤為基準；序列不含今年資料或基準無效 → None）。"""
+    委派 compute_periods.calc_ytd（單一來源，與美股相同）；當年才掛牌 → None。"""
     return cp.calc_ytd(rows)
 
 
