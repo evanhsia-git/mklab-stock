@@ -1130,7 +1130,9 @@ def run_daily():
             "trading_status": "active",
         })
         if classify_security(sid, etf_ref) == "stock":
-            pending_since = data_rules.capital_pending_since(capital_stock, ex, bool(existing), trade_date)
+            # 股本可能先由資產負債表取得；產業別與上市日期仍要等公司基本資料收錄。
+            pending_since = data_rules.capital_pending_since(
+                capital_stock and ex.get("ind"), ex, bool(existing), trade_date)
             if pending_since:
                 stocks[-1]["capital_pending_since"] = pending_since
         sources["TWSE"] += 1
@@ -1335,7 +1337,8 @@ def run_daily():
         _ci = capital_stock_map.get(_sym) or {}
         if _ci.get("capital_stock"):
             c["capital_stock"] = _ci["capital_stock"]
-            c.pop("capital_pending_since", None)
+            if c.get("ind"):
+                c.pop("capital_pending_since", None)
         if _ci.get("shares"):
             c["shares"] = _ci["shares"]
         c["trading_status"] = "suspended"

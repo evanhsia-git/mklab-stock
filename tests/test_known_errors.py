@@ -345,7 +345,10 @@ check("產業頁資料日期改用股票行情日期", "MKLAB.data.json('stocks'
 # 產業與行情日期一致
 check("產業統計日期與行情日期一致", ind['meta']['as_of'] == stocks_doc['meta']['as_of'])
 # 產業補值：一般股票不得出現空產業（ETF 不適用）
-empty_stock = [s['sym'] for s in S if s.get('security_type') == 'stock' and not s.get('ind')]
+# 新掛牌 3 天內官方公司基本資料可能尚未收錄（實例：7874 於 2026-12-22 掛牌）
+from data_rules import is_capital_pending as _is_new_listing_pending  # noqa: E402
+empty_stock = [s['sym'] for s in S if s.get('security_type') == 'stock' and not s.get('ind')
+               and not _is_new_listing_pending(s, stocks_doc['meta'].get('as_of'))]
 check("一般股票產業分類完整", len(empty_stock) == 0, f"缺 {len(empty_stock)} 檔：{empty_stock}")
 
 

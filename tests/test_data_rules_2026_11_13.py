@@ -181,6 +181,14 @@ class ValidateSnapshotRules(unittest.TestCase):
         self.assertIsNone(f(None, {}, False, "2026-12-22"))              # 沒有前次快照無從判斷
         self.assertIsNone(f(1e9, {}, True, "2026-12-22"))
 
+    def test_new_listing_without_official_industry_gets_same_grace(self):
+        # 實例 2026-12-23：7874 已由資產負債表取得股本，但公司基本資料未收錄、缺產業別，整班台股更新被擋下
+        src = (Path(__file__).resolve().parents[1] / "skills/data/fetch_data.py").read_text(encoding="utf-8")
+        self.assertIn('capital_stock and ex.get("ind"), ex, bool(existing), trade_date', src)
+        since = dr.capital_pending_since(1e9 and None, {}, True, "2026-12-22")
+        self.assertTrue(dr.is_capital_pending({"capital_pending_since": since}, "2026-12-24"))
+        self.assertFalse(dr.is_capital_pending({"capital_pending_since": since}, "2026-12-25"), "滿 3 天仍缺即擋下")
+
     def test_neg_eps_with_pe_is_error(self):
         st = {"stocks": [{"sym": "1225", "security_type": "stock", "eps": -1.3, "pe": 120.48,
                           "capital_stock": 1, "price": 25}]}
