@@ -44,6 +44,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from telegram_notify import send, mask_secret, load_config, Config  # noqa: E402
 import update_state  # noqa: E402
+from watchdog_telegram import CONCLUSION_NAMES, FAILED as FAILED_CONCLUSIONS, failure_reason, job_name  # noqa: E402
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "data"))
 import market_months  # noqa: E402
 
@@ -634,20 +635,24 @@ def build_failure_summary(run, token: str | None) -> str:
     try:
         jobs = _get(f"{API}/actions/runs/{run_id}/jobs", token)
         for j in jobs.get("jobs", []):
-            if j.get("conclusion") not in ("success", "skipped"):
-                failed_jobs.append(f"• {j.get('name')}（{j.get('conclusion')}）")
+            conclusion = j.get("conclusion")
+            if conclusion in ("success", "skipped"):
+                continue
+            step = next((x.get("name") for x in j.get("steps") or []
+                         if x.get("conclusion") in FAILED_CONCLUSIONS), None)
+            reason = (failure_reason(step, conclusion) if conclusion in FAILED_CONCLUSIONS
+                      else CONCLUSION_NAMES.get(conclusion, "沒有結果"))
+            failed_jobs.append(f"• {job_name(j.get('name'))}：{reason}")
     except Exception as exc:
-        failed_jobs.append(f"• （無法列舉 jobs：{mask_secret(str(exc))[:60]}）")
+        failed_jobs.append(f"• 無法取得工作清單：{mask_secret(str(exc))[:60]}")
     return "\n".join([
         "🚨 MKLAB-STOCK 每日更新失敗",
+        f"開始時間：{_fmt_dt(run.get('run_started_at'))}",
         "",
-        f"嚴重程度：P0 Critical",
-        f"發生時間：{_fmt_dt(run.get('run_started_at'))}",
-        f"Git commit：{str(run.get('head_sha'))[:8]}",
-        f"Run URL：{run.get('html_url')}",
+        "沒有完成的工作：",
+        *(failed_jobs or ["• 無法取得工作清單"]),
         "",
-        "失敗／非正常結束的 job：",
-        *(failed_jobs or ["• （清單取得失敗）"]),
+        f"詳情：{run.get('html_url')}",
     ])
 
 
@@ -666,6 +671,10 @@ def build_pages_alert(run, token: str | None) -> str:
 
 # -------------------------------------------------------------- 分派 ----
 
+def _result_name(conclusion: str) -> str:
+    return CONCLUSION_NAMES.get(conclusion, "結果不明")
+
+
 def build_no_data_execution_summary(run: dict, token: str | None) -> str:
     """排程 Run 整體 success 但五個資料群組全部未成功執行時，明確通知而非靜默。"""
     data_jobs = {"tw-stock", "tw-etf", "us-stock", "us-etf", "global-market"}
@@ -678,35 +687,30 @@ def build_no_data_execution_summary(run: dict, token: str | None) -> str:
         by_name = {j.get("name"): j.get("conclusion") or "UNKNOWN" for j in selected}
         guard = next((j.get("conclusion") or "UNKNOWN" for j in jobs
                       if j.get("name") == "schedule-guard"), "UNKNOWN")
-        details = [f"• {name}：{by_name.get(name, 'NOT_FOUND')}"
+        details = [f"• {job_name(name)}：{_result_name(by_name.get(name, 'NOT_FOUND'))}"
                    for name in sorted(data_jobs)]
         evidence_complete = (
             len(selected) == len(data_jobs)
             and set(by_name) == data_jobs
             and all(by_name[name] in {"skipped", "failure", "cancelled"} for name in data_jobs)
         )
-        evidence = ("五個資料群組 Job 均已取得非成功結果"
-                    if evidence_complete else "資料群組 Job 證據不完整，無法確認五組均未成功")
-        classification = "NO_DATA_EXECUTED" if evidence_complete else "EXECUTION_STATUS_UNKNOWN"
+        headline = ("排程有啟動，但五類資料都沒有更新" if evidence_complete
+                    else "排程有啟動，但無法確認資料是否更新")
     except Exception as exc:
-        details = [f"• Jobs 查詢失敗：{mask_secret(str(exc))[:100]}"]
+        details = [f"• 無法取得工作結果：{mask_secret(str(exc))[:100]}"]
         guard = "UNKNOWN"
-        evidence = "監控證據不足"
-        classification = "EXECUTION_STATUS_UNKNOWN"
+        headline = "排程有啟動，但無法確認資料是否更新"
     return "\n".join([
-        "⚠️ MKLAB-STOCK 排程執行狀態需確認",
+        f"⚠️ MKLAB-STOCK {headline}",
+        f"開始時間：{_fmt_dt(run.get('run_started_at'))}",
         "",
-        f"分類：{classification}",
-        f"發生時間：{_fmt_dt(run.get('run_started_at'))}",
-        f"Run URL：{run.get('html_url')}",
-        f"schedule-guard Job：{guard}",
-        f"證據：{evidence}",
-        "",
-        "資料群組 Job 結果：",
         *details,
+        f"• {job_name('schedule-guard')}：{_result_name(guard)}",
         "",
-        "請檢查 Guard 的台北時間／schedule／拒絕原因與各 Job 的 if 條件；本通知不會觸發補抓。",
+        "這則通知不會觸發補抓。",
+        f"詳情：{run.get('html_url')}",
     ])
+
 
 def _has_successful_data_job(run: dict, token: str | None) -> bool:
     """成功的 daily-update 只有在至少一個資料群組 job 成功時才發每日報告。

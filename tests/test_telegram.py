@@ -334,9 +334,9 @@ class 分派規則(unittest.TestCase):
             notify, msg = tr.decide_and_build("daily-update", "success",
                                                dict(RUN, event="schedule"), self.token)
         self.assertTrue(notify)
-        self.assertIn("NO_DATA_EXECUTED", msg)
-        self.assertIn("schedule-guard Job：success", msg)
-        self.assertIn("tw-stock：skipped", msg)
+        self.assertIn("五類資料都沒有更新", msg)
+        self.assertIn("班次時段檢查：成功", msg)
+        self.assertIn("台股個股：未執行", msg)
         self.assertIn("不會觸發補抓", msg)
 
     def test_02c_schedule_jobs證據不完整應分類為未知(self):
@@ -348,9 +348,8 @@ class 分派規則(unittest.TestCase):
             notify, msg = tr.decide_and_build("daily-update", "success",
                                                dict(RUN, event="schedule"), self.token)
         self.assertTrue(notify)
-        self.assertIn("EXECUTION_STATUS_UNKNOWN", msg)
-        self.assertIn("資料群組 Job 證據不完整", msg)
-        self.assertIn("NOT_FOUND", msg)
+        self.assertIn("無法確認資料是否更新", msg)
+        self.assertIn("美股個股：查不到結果", msg)
 
     def test_02b_schedule有資料群組成功則維持靜默(self):
         payload = {"jobs": [
@@ -758,6 +757,51 @@ class 每日系統健康檢查(unittest.TestCase):
 class WatchdogAuditMessageTests(unittest.TestCase):
     OLD = {"schedule": "0 13 * * *", "expected_at": "2026-12-19T21:00:00+08:00", "classification": "RUN_FAILED"}
     NEW = {"schedule": "30 9 * * 1-5", "expected_at": "2026-12-21T17:30:00+08:00", "classification": "MISSING"}
+
+    @staticmethod
+    def _run(run_id, **jobs):
+        return {"run_id": run_id, "jobs": [
+            {"name": name.replace("_", "-"), "conclusion": "failure" if step else "success", "failed_steps": [step] if step else []}
+            for name, step in jobs.items()]}
+
+    def test_failures_grouped_by_data_with_recovery(self):
+        inc = [dict(self.OLD, run_id="1", open_jobs=["tw-stock"]),
+               dict(self.OLD, expected_at="2026-12-20T21:00:00+08:00", run_id="2", open_jobs=["tw-stock"])]
+        runs = [self._run("2", tw_stock="QA 閘門（提交前）", us_etf="推送"),
+                self._run("1", tw_stock="QA 閘門（提交前）", us_etf="推送", tw_etf=None)]
+        text = wt.audit_summary({"schedule_incidents": inc, "runs": runs}, "u")
+        self.assertIn("台股個股還沒更新成功", text.splitlines()[0])
+        self.assertEqual(text.count("• 台股個股：資料檢查沒通過"), 1, "同一原因只列一次")
+        self.assertIn("近 3 天失敗 2 次，最近一次是 12-20 21:00 到期補跑", text)
+        self.assertIn("之後已恢復：美股 ETF", text)
+        self.assertNotRegex(text, r"tw-stock|QA|RUN_FAILED")
+
+    def test_helper_failure_not_reported_as_missing_data(self):
+        text = wt.audit_summary({"schedule_incidents": [dict(self.OLD, run_id="1")], "runs": [
+            self._run("1", p3_untreaded_audit="Commit 並推送 gaps.json")]}, "u")
+        self.assertIn("行情資料目前正常", text)
+        self.assertIn("輔助工作失敗（不影響行情）：\n• 資料缺口核實", text)
+
+    def test_check_report_is_readable(self):
+        text = wt.check_summary({"exit_code": 0, "classification": ["HEALTHY"], "checks": {
+            "freshness": {"online_asof": "2026-12-18", "workday_gap": 2},
+            "sources": {"TWSE": "2026-12-21", "TPEX": "2026-12-22"},
+            "maturity": {"counts": {"PRICE_AVAILABLE": 1460, "NEEDS_REVIEW": 8}}}, "lines": [
+            "mklab-stock 資料檢查｜線上 as_of=2026-12-18｜1468 檔｜落後 5 天",
+            "price_asof 分布：2026-12-18×1466, 2026-12-16×1, 2026-12-09×1",
+            "　 ℹ️ TWSE 停牌保留最後成交日：6141(2026-12-09)",
+            "　 ℹ️ TWSE 同來源 2 個 price_asof 日期：2026-12-18×1348, 2026-12-09×1（<as_of 者…）",
+            "來源公告日：TWSE 公告 2026-12-21／記錄 2026-12-18（健康：1405 列）",
+            "　 ⚠️ NEEDS_REVIEW 8 檔（證據不足列人工複查，不豁免也不誤判）: ['00625K', '1538']"]}, "", "u")
+        self.assertIn("網站上的台股資料：2026-12-18（落後 2 個交易日）", text)
+        self.assertIn("官方最新公告日：上市 2026-12-21、上櫃 2026-12-22", text)
+        self.assertIn("• 8 檔資料不足，需要人工確認：00625K、1538", text)
+        self.assertIn("• 上市停牌保留最後成交日：6141(2026-12-09)", text)
+        self.assertNotRegex(text, r"as_of|NEEDS_REVIEW|TWSE|TPEX|\[")
+
+    def test_check_key_uses_classification(self):
+        self.assertNotEqual(wt.check_key({"exit_code": 1, "classification": ["DATA_ERROR"]}, ""),
+                            wt.check_key({"exit_code": 1, "classification": ["FRESHNESS"]}, ""))
 
     def test_message_uses_shift_names_newest_first(self):
         text = wt.audit_summary({"schedule_incidents": [self.OLD, self.NEW]}, "https://example.test/1")
