@@ -110,7 +110,7 @@ mklab-stock/
     ├── github-pages.yml            # 檢查通過後建置與部署網站
     ├── watchdog.yml                # 檢查排程是否漏跑，逾時時啟動補跑
     ├── telegram-notify.yml、telegram-test.yml   # 通知
-    └── lkg-promote.yml、backfill-futures-etf.yml   # 手動維護工具
+    └── lkg-promote.yml             # 手動維護工具
 ```
 
 ### 六大領域新架構

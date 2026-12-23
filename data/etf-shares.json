@@ -1,6 +1,6 @@
 {
   "source": "TWSE openapi t187ap47_L（官方，含發行單位數）＋ TPEx api/etfFilter（官方宣告，無單位數，shares_stock=null）",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "note": "ETF market_cap（億元）= 收盤價 × shares_stock / 100,000,000，由 fetch_data.py 計算。TPEx ETF 暫無官方發行單位數 API，shares_stock 為 null，market_cap 待補充；本檔案僅紀錄官方可驗證之發行張數，絕不捏造。",
   "etf": {
     "00400A": {
