@@ -17,6 +17,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(REPO, "skills", "data"))
 import fetch_data  # noqa: E402
 import market_months as mm  # noqa: E402
+import session_prices as sp  # noqa: E402
 import v2_2_shared_writer as shared_writer  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("qa_gate_mm", os.path.join(REPO, "skills", "qa-gate", "qa_gate.py"))
@@ -52,7 +53,7 @@ class Base(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None, auto_adjust=True):
+            def history(self, period=None, interval=None, auto_adjust=True, keepna=False):
                 calls[self.sym] = auto_adjust
                 if self.sym in empty or "*" in empty:
                     return pd.DataFrame()
@@ -171,6 +172,80 @@ class PlaceholderBars(unittest.TestCase):
                     _load(out, "international-market", "international-etfs-2026-12.json")["etfs"]]
         write("2026-12-18", 41.5)
         self.assertEqual(write("2026-12-17", 48.38, {("3188.HK", "2026-12-18")}), [("2026-12-17", 48.38)])
+
+
+class MissingCloses(unittest.TestCase):
+    """實例：2026-12-23 的 2800.HK 以 12-17 收盤當昨收，寫成單日 +3.36%，實際為 +1.52%。"""
+    NAN = float("nan")
+
+    def frame(self, closes, start="2026-12-15"):
+        idx = pd.bdate_range(start, periods=len(closes), tz="Asia/Hong_Kong")
+        return pd.DataFrame({"Close": closes, "Adj Close": closes, "Dividends": 0.0, "Stock Splits": 0.0}, index=idx)
+
+    @staticmethod
+    def quote(price, change, at):
+        return {"regularMarketPrice": price, "fulldayChange": change, "regularMarketTime": pd.Timestamp(at, tz="Asia/Hong_Kong")}
+
+    def rows(self, h, meta=None):
+        filled = {}
+        quote = sp.quote_previous(h, meta)
+        h = sp.fill_from_quote(h, quote, filled)
+        return [(r["as_of"][8:], r["close"], r["prev_close"], r["chg_pct"], r.get("source"))
+                for r in fetch_data._daily_rows(h, "HK", quote=quote, filled=filled)]
+
+    def test_missing_previous_session_is_left_blank_or_taken_from_quote(self):
+        h = self.frame([100.0, 102.0, self.NAN, 110.0])
+        self.assertEqual(self.rows(h)[-1], ("18", 110.0, None, None, None))
+        rows = self.rows(h, self.quote(110.0, 5.0, "2026-12-18 16:08"))
+        self.assertEqual(rows[-2:], [("17", 105.0, 102.0, 2.94, sp.QUOTE_SOURCE), ("18", 110.0, 105.0, 4.76, None)])
+
+    def test_ambiguous_or_unusable_quote_is_not_assigned_to_a_day(self):
+        at = "2026-12-18 16:08"
+        two_missing = self.frame([100.0, self.NAN, self.NAN, 110.0])
+        self.assertEqual([r[0] for r in self.rows(two_missing, self.quote(110.0, 5.0, at))], ["15", "18"])
+        h = self.frame([100.0, 102.0, self.NAN, 110.0])
+        self.assertEqual([r[0] for r in self.rows(h, self.quote(110.0, 8.0, at))], ["15", "16", "18"], "昨收等於再前一日：可能是休市")
+        self.assertIsNone(sp.quote_previous(h, self.quote(110.0, 5.0, "2026-12-17 16:08")), "報價不是最新交易日")
+        self.assertIsNone(sp.quote_previous(h, {"regularMarketPrice": 110.0}))
+        h.iloc[-1, h.columns.get_loc("Dividends")] = 1.0
+        self.assertIsNone(sp.quote_previous(h, self.quote(110.0, 5.0, at)), "除息日的昨收口徑不同")
+
+    def test_weekend_blank_rows_are_not_sessions(self):
+        idx = pd.to_datetime(["2026-12-18", "2026-12-20", "2026-12-21"])
+        h = sp.sessions_only(pd.DataFrame({"Close": [100.0, self.NAN, 101.0]}, index=idx))
+        self.assertEqual(self.rows(h)[-1][1:4], (101.0, 100.0, 1.0))
+
+    def test_moneydj_fills_only_when_every_shared_day_matches(self):
+        page = "".join(f"<tr><td>2026/12/{d}</td><td>22.1</td><td>{p}</td><td>-0.1</td></tr>" for d, p in
+                       (("15", "1,001.0"), ("16", "1,002.0"), ("17", "1,003.0"), ("18", "1,004.0"), ("21", "1,005.0"), ("22", "1,006.0")))
+        page = "<tr><td>2026/12/23</td><td>N/A</td><td>1,007.0</td><td>N/A</td></tr>" + page
+        prices = sp.parse_moneydj(page)
+        self.assertEqual((len(prices), prices["2026-12-23"], prices["2026-12-22"]), (7, 1007.0, 1006.0))
+        h, filled = self.frame([1001.0, 1002.0, 1003.0, 1004.0, self.NAN, 1006.0]), {}
+        self.assertEqual(sp.fill_from_moneydj(h, prices, 10, filled)["Close"].iloc[4], 1005.0)
+        self.assertEqual(filled, {"2026-12-21": sp.MONEYDJ_SOURCE})
+        self.assertTrue(pd.isna(sp.fill_from_moneydj(h, {**prices, "2026-12-16": 999.0}, 10, {})["Close"].iloc[4]))
+
+    def test_stored_rows_are_relinked_or_cleared(self):
+        def row(day, close, prev, final=True, code="^HSI"):
+            return {"code": code, "market": "HK", "name": "x", "close": close, "prev_close": prev, "chg_pct": 9.99,
+                    "chg_20d": 1.0, "as_of": f"2026-12-{day}", "finalized": final}
+        sessions = {"HK": {f"2026-12-{d}" for d in (17, 18, 21, 22, 23)}}
+        stored = [row(17, 100.0, 99.0), row(18, 101.0, 100.0), row(22, 110.0, 101.0), row(23, 111.0, 101.0)]
+        out = {r["as_of"][8:]: r for r in mm.merge_rows(stored, [], "code", sessions)}
+        self.assertEqual((out["22"]["prev_close"], out["22"]["chg_pct"]), (None, None), "12-21 沒有收盤價")
+        self.assertEqual((out["23"]["prev_close"], out["23"]["chg_pct"]), (110.0, 0.91))
+        self.assertEqual((out["18"]["prev_close"], out["18"]["chg_pct"]), (100.0, 9.99), "正確的列不變")
+        self.assertEqual(mm.skipped_previous([*stored, row(21, 5.0, 4.0, code="0700.HK")]), ["^HSI 2026-12-22"])
+        # 本輪昨收取自更早一天，但同交易所其他標的證實中間有開市
+        fresh = {**row(22, 110.0, 101.0), "prev_day": "2026-12-18"}
+        self.assertIsNone(mm.merge_rows([], [fresh], "code", sessions)[0]["prev_close"])
+
+    def test_unconfirmed_intraday_row_is_removed_after_next_session(self):
+        base = {"code": "000300.SS", "market": "CN", "name": "x", "prev_close": None, "chg_pct": None, "chg_20d": None}
+        old = {**base, "close": 3990.7, "as_of": "2026-12-18", "finalized": False}
+        new = {**base, "close": 3956.55, "as_of": "2026-12-22", "finalized": True}
+        self.assertEqual([r["as_of"] for r in mm.merge_rows([old], [new], "code", {"CN": {"2026-12-22"}})], ["2026-12-22"])
 
 
 class Alternatives(Base):
@@ -416,7 +491,7 @@ class RunIndicesWithRealConfig(unittest.TestCase):
             def __init__(self, sym):
                 self.sym = sym
 
-            def history(self, period=None, interval=None, auto_adjust=True):
+            def history(self, period=None, interval=None, auto_adjust=True, keepna=False):
                 closes = closes_for(self.sym)
                 return pd.DataFrame({"Close": closes}, index=pd.bdate_range(end=TODAY, periods=len(closes)))
 
@@ -444,7 +519,7 @@ class RunIndicesWithRealConfig(unittest.TestCase):
         self.assertFalse(codes & {"^TWII", "^GSPC", "SPY", "0050.TW"})
 
     def test_excluded_source_dates_are_left_blank_without_fake_jump(self):
-        """1306.T 分割當週 Yahoo 重複還原：設定列出的日期不入庫，前後日漲跌幅直接銜接。"""
+        """1306.T 分割當週 Yahoo 重複還原：設定列出的日期不入庫，隔天昨收留空，不以更早的收盤價代替。"""
         path = os.path.join(self.out, "indices-config.json")
         cfg = _load(path)
         item = next(e for m in cfg["markets"] for e in m.get("etfs", []) if e["yf"] == "1306.T")
@@ -457,7 +532,7 @@ class RunIndicesWithRealConfig(unittest.TestCase):
         month = _load(self._intl("etfs"))["etfs"]
         rows = [r for r in month if r["code"] == "1306.T"]
         self.assertFalse({r["as_of"] for r in rows} & set(bad))
-        self.assertEqual((rows[-1]["close"], rows[-1]["prev_close"], rows[-1]["chg_pct"]), (383.8, 380.0, 1.0))
+        self.assertEqual((rows[-1]["close"], rows[-1]["prev_close"], rows[-1]["chg_pct"]), (383.8, None, None))
 
     def test_fallback_symbol_is_recorded_and_code_is_stable(self):
         self._run(lambda sym: [] if sym == "^HSCEI" else [100.0 + i for i in range(30)])

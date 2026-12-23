@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-23T17:05:36+08:00",
+ "generated_at": "2026-12-24T00:24:48+08:00",
  "audit_cutoff": "2026-12-22",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
@@ -12772,7 +12772,7 @@
    "gap_type": "PARTIAL_KLINE_CANDIDATE",
    "verification_status": "verified",
    "priority": "P3",
-   "source": "六檔 U 尾 K 線根數不一致（{'00635U': 339, '00642U': 339, '00682U': 250, '00693U': 339, '00738U': 339, '00763U': 339}）已定性：00682U 候選缺日全數經官方逐日核實無收盤價（TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實，登錄 2026-12-12，data/reference/official-no-close-verified.json），屬低流動性無成交常態，非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線",
+   "source": "六檔 U 尾 K 線根數不一致（{'00635U': 340, '00642U': 340, '00682U': 251, '00693U': 340, '00738U': 340, '00763U': 340}）已定性：00682U 候選缺日全數經官方逐日核實無收盤價（TWSE MI_INDEX type=00（rwd/zh/afterTrading/MI_INDEX）逐日核實，登錄 2026-12-12，data/reference/official-no-close-verified.json），屬低流動性無成交常態，非母庫覆蓋缺失；不回補價格、不改寫歷史 K 線",
    "status": "resolved",
    "retry_count": 0,
    "last_attempt": null,

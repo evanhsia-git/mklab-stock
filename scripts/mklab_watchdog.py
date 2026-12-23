@@ -706,6 +706,8 @@ LEGACY_SCHEDULE_ALIASES = {"0 15 * * 0-4": "0 15 * * 1-5"}
 SLOT_CLAIM_WINDOW = dt.timedelta(hours=24)
 # GitHub 延遲 3～11 小時屬常態（2026-12-16～22 實測最長 11.4 小時）；超過此時間仍無 Run 才算漏班。
 MISSING_GRACE = dt.timedelta(hours=12)
+# 每天都有 21:00 班次，加上 GitHub 延遲仍應在此時間內看到新 Run；更舊代表清單可能是過期快取。
+RUN_LIST_STALE_AFTER = dt.timedelta(hours=36)
 RUN_FAILED_CONCLUSIONS = {"failure", "timed_out", "startup_failure"}
 AUX_JOBS = {"p3-untreaded-audit"}  # 不更新行情的工作；單獨失敗不代表資料沒更新
 
@@ -1074,6 +1076,15 @@ def apply_job_recovery(expected, runs):
     return expected
 
 
+def run_list_is_stale(runs, now):
+    """清單中最新的 schedule Run 早於 RUN_LIST_STALE_AFTER 之前；空清單交由班次判斷處理。"""
+    created = [str(run.get("createdAt") or "") for run in runs]
+    if not any(created):
+        return False
+    newest = dt.datetime.fromisoformat(max(created).replace("Z", "+00:00"))
+    return newest < now - RUN_LIST_STALE_AFTER
+
+
 def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_days=3):
     """唯讀稽核已建立的 schedule Runs。
 
@@ -1142,6 +1153,18 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
         out["status"] = "failed"
         out["summary"] = "稽核失敗：GitHub Run 清單格式無效"
         return out, 2
+
+    # GitHub 依事件篩選的清單曾少回傳三天的 Run（2026-12-24 00:13），造成「未啟動」誤報；改用未篩選清單補齊。
+    if run_list_is_stale(runs, now or taipei_now()):
+        try:
+            full = run_gh([a for a in cmd[:-1] if a not in ("--event", "schedule")] + [cmd[-1] + ",event"], 30)
+            known = {run.get("databaseId") for run in runs}
+            runs += [run for run in json.loads(full.stdout or "[]")
+                     if run.get("event") == "schedule" and run.get("databaseId") not in known]
+            runs.sort(key=lambda run: str(run.get("createdAt")), reverse=True)
+        except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError) as exc:
+            out["monitoring_failures"].append(f"GitHub Run 清單疑似過期，補查失敗：{exc}")
+            out["coverage_complete"] = False
 
     out["runs_seen"] = len(runs)
     incomplete_runs = [run for run in runs if run.get("status") != "completed"]
