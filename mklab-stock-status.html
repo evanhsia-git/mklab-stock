@@ -165,6 +165,12 @@
  function safe(v){return String(v??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
  function drawBars(id,items){const el=$(id);if(!el)return;el.innerHTML=items.map(x=>{const v=Number(x.value);const ok=Number.isFinite(v);const p=ok?Math.max(0,Math.min(100,v)):0;return '<div class="chart-row"><span>'+safe(x.label)+'</span><div class="chart-track"><i style="width:'+p+'%"></i></div><b class="chart-value">'+(ok?p.toFixed(1)+'%':'—')+'</b></div>';}).join('');}
  function pctText(x){return Number.isFinite(Number(x))?Number(x).toFixed(2)+'%':'—';}
+ // 「有持股資料」不等於「資料夠新」：另列基準日在 10 天內的檔數（與 data_rules.is_holding_outdated 同一標準）
+ function datedHoldings(doc){
+  const all=Object.values(doc?.holdings||{});if(!all.length)return '';
+  const from=new Date(Date.now()-10*864e5).toISOString().slice(0,10);
+  return ' · 已存 '+fmt(all.length)+' 檔中 '+fmt(all.filter(x=>(x.asof||'')>=from).length)+' 檔基準日在 10 天內';
+ }
  function renderEtfCoverage(doc,feeDoc,holdDoc){
   const list=rows(doc,'coverage'),find=k=>list.find(x=>x.dataset===k);
   const e=find('tw-snapshot-etf-coverage'),hold=find('tw-etf-holdings'),nav=find('tw-etf-nav');
