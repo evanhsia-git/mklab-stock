@@ -166,7 +166,7 @@ python -m http.server 8000    # 開啟 http://localhost:8000/
 
 ```bash
 pip install -r requirements.txt
-python skills/qa-gate/qa_gate.py    # 品質檢查
+python skills/qa-gate/qa_gate.py --json qa-result.json    # 品質檢查
 python tests/run_all.py             # 全部測試
 python scripts/mklab_db_quality.py --mode user --data-dir data    # 資料庫檢查，唯讀
 ```

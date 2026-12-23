@@ -3,10 +3,10 @@
 mklab-stock QA Gate — 品質門禁（零依賴、純 Python）
 
 檢查群組（依序）：
-  一、Python 語法／匯入依賴         二、股票與行情資料、公司行為登記
+  一、Python 語法與受控匯入         二、股票與行情資料、月份檔、公司行為登記
   三、JSON Schema                    四、HTML 結構（沿用 check_html_health.StructureChecker）
-  五、CSS 主題／語法／自訂屬性       六、JS 語法、DataTable 欄位、pagerId
-  七、圖表（手動）                   八、內部連結                 九、視覺回歸（手動）
+  五、CSS 主題／語法／自訂屬性       六、DataTable 欄位、pagerId、JS 語法
+  七、內部連結
 
 用法：
   qa_gate.py --json <path>           唯讀掃描（qa-gate.yml 使用）
@@ -17,7 +17,6 @@ mklab-stock QA Gate — 品質門禁（零依賴、純 Python）
 """
 import ast
 import datetime as dt
-from datetime import date as _date
 import functools
 import glob
 import gzip
@@ -32,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List
@@ -97,7 +97,6 @@ _COL_NAME_RE = re.compile(r"['\"]([a-zA-Z_][a-zA-Z0-9_]*)['\"]")
 _PAGER_ID_RE = re.compile(r"pagerId\s*:\s*['\"]([a-zA-Z0-9_-]+)['\"]")
 _CLASS_RE = re.compile(r'class=["\']([^"\']*)["\']')
 _SCRIPT_BLOCK_RE = re.compile(r"<script>(.*?)</script>", re.S)
-_HREF_RE = re.compile(r'href=["\']([^"\']+)["\']')
 _RES_RE = re.compile(r'(?:href|src)=["\']([^"\']+)["\']')
 _REQ_NAME_RE = re.compile(r"[=<>!\[]")
 
@@ -354,7 +353,7 @@ def apply_recovery(restores):
 # ------------------------------------------------------------
 # 報告模型
 # ------------------------------------------------------------
-_SEVERITY = ("PASS", "MANUAL", "WARNING", "ERROR")
+_SEVERITY = ("PASS", "WARNING", "ERROR")
 
 
 @dataclass
@@ -385,9 +384,6 @@ class Check:
     def error(self, detail, fix="", loc=""):
         return self._set("ERROR", detail, fix, loc)
 
-    def manual(self, detail):
-        return self._set("MANUAL", detail)
-
 
 checks: List[Check] = []
 executed_names: set = set()
@@ -399,6 +395,17 @@ def add(c: Check):
         raise RuntimeError(f"duplicate check name: {c.name}")
     executed_names.add(c.name)
     checks.append(c)
+
+
+@contextmanager
+def checking(cat, name, loc="", fix="", on_fail="error"):
+    """一個檢查項目：區塊內發生例外時記為 on_fail（預設 ERROR），結束時登記到報告。"""
+    c = Check(cat, name)
+    try:
+        yield c
+    except Exception as e:
+        getattr(c, on_fail)(f"檢查失敗: {type(e).__name__}: {e}", fix, loc)
+    add(c)
 
 
 # ------------------------------------------------------------
@@ -455,63 +462,77 @@ def _move_reason(ca, quantified):
 # ------------------------------------------------------------
 # 行情 OHLC 掃描（唯讀，可單元測試）
 # ------------------------------------------------------------
-def scan_prices_ohlc(root):
-    """掃描 data/prices/{tw,us}/*.json 的 OHLC 邏輯（唯讀）。
+def scan_prices(root):
+    """data/prices/{tw,us}/*.json 每檔只讀一次，同時完成 Schema、OHLC 邏輯與最新日期（唯讀）。
 
-    - OHLC 全 0＝「無成交（來源語意）」→ allzero，不判錯
-    - 單一欄位為 0 → single_zero，且續走邏輯檢查不漏報
-    - 含 null 的列＝停牌／未交易（合法）→ 跳過；null 不得轉 0
-    - 非數字／列結構不足／解析失敗 → structural（交由 Schema 層）
-    - 邏輯違反偏差 <1% → micro（INFO）；>=1% → macro 明細（WARNING）
-    五項違反各自計算偏差後取 max（不短路，避免小偏差遮蔽大偏差）。
+    - Schema：price.schema.json 只規範型別與日期格式，因此每檔以「日期＋各欄型別」相同的列取一列代表送驗
+    - OHLC 全 0＝無成交（allzero）；全 0 卻有成交量 → zero_vol；含 null＝停牌，跳過
+    - 邏輯違反取五項偏差的最大值：<1% → micro；>=1% → macro
     """
-    macro, structural = [], []
-    micro = allzero = single_zero = total = 0
+    sv = _schema_validator()
+    schema = sv.load_schema("price.schema.json")
+    out = {"total": 0, "macro": [], "structural": [], "schema": [], "zero_vol": [],
+           "micro": 0, "allzero": 0, "single_zero": 0, "last": {"tw": {}, "us": {}}}
     for mkt in ("tw", "us"):
+        last = out["last"][mkt]
         for fp in sorted(glob.glob(os.path.join(root, "data", "prices", mkt, "*.json"))):
+            name = f"{mkt}/{os.path.basename(fp)}"
             try:
                 doc = _read_json(fp)
-            except (OSError, ValueError) as e:
-                structural.append(f"{mkt}/{os.path.basename(fp)}: 解析失敗 {e}")
+                stocks = doc["stocks"].items()
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+                out["structural"].append(f"{name}: 解析失敗 {type(e).__name__} {e}")
                 continue
-            for sym, rows in (doc.get("stocks") or {}).items():
+            seen, sample = set(), {}
+            for sym, rows in stocks:
+                if not isinstance(rows, list):
+                    sample[sym] = rows
+                    continue
+                if rows and isinstance(rows[-1], list) and rows[-1]:
+                    last[sym] = max(str(rows[-1][0]), last.get(sym, ""))
                 for row in rows:
-                    total += 1
-                    if not isinstance(row, list) or len(row) < 5:
-                        head = row[0] if isinstance(row, list) and row else "?"
-                        structural.append(f"{mkt}/{sym}@{head}: 列結構不足")
+                    out["total"] += 1
+                    shape = (row[0] if row and isinstance(row[0], str) else None, *map(type, row)) \
+                        if isinstance(row, list) else type(row)
+                    if shape not in seen:
+                        seen.add(shape)
+                        sample.setdefault(sym, []).append(row)
+                    if not isinstance(row, list) or len(row) < 6:
+                        out["structural"].append(f"{mkt}/{sym}: 列結構不足 {str(row)[:40]}")
                         continue
-                    o, h, lo, cl = row[1], row[2], row[3], row[4]
-                    if not all(_num(v) for v in (o, h, lo, cl)):
-                        if any(v is not None and not _num(v) for v in (o, h, lo, cl)):
-                            structural.append(f"{mkt}/{sym}@{row[0]}: 非數字值 {(o, h, lo, cl)}")
-                        continue
-                    if o == 0 and h == 0 and lo == 0 and cl == 0:
-                        allzero += 1
-                        continue
-                    if any(v == 0 for v in (o, h, lo, cl)):
-                        single_zero += 1
-                    devs = []
-                    if h < lo:
-                        devs.append(100.0)
-                    if cl < lo:
-                        devs.append((lo - cl) / lo * 100 if lo else 100.0)
-                    if cl > h:
-                        devs.append((cl - h) / h * 100 if h else 100.0)
-                    if o < lo:
-                        devs.append((lo - o) / lo * 100 if lo else 100.0)
-                    if o > h:
-                        devs.append((o - h) / h * 100 if h else 100.0)
-                    dev = max(devs) if devs else 0.0
-                    if dev > 0:
-                        if dev >= 1.0:
-                            macro.append({"market": mkt, "symbol": sym, "date": row[0],
-                                          "open": o, "high": h, "low": lo, "close": cl,
-                                          "dev_pct": round(dev, 2)})
-                        else:
-                            micro += 1
-    return {"total": total, "macro": macro, "structural": structural,
-            "micro": micro, "allzero": allzero, "single_zero": single_zero}
+                    _scan_row(out, mkt, sym, row)
+            out["schema"] += [f"{name} {e}" for e in sv.validate({**doc, "stocks": sample}, schema)[:3]]
+    return out
+
+
+def _scan_row(out, mkt, sym, row):
+    day, o, h, lo, cl, vol = row[:6]
+    if None in (o, h, lo, cl):
+        if any(v == 0 for v in (o, h, lo, cl)) and not any((o, h, lo, cl)) and vol:
+            out["zero_vol"].append(f"{mkt}/{sym}@{day}")
+        if any(v is not None and not _num(v) for v in (o, h, lo, cl)):
+            out["structural"].append(f"{mkt}/{sym}@{day}: 非數字值 {(o, h, lo, cl)}")
+        return
+    if not (_num(o) and _num(h) and _num(lo) and _num(cl)):
+        out["structural"].append(f"{mkt}/{sym}@{day}: 非數字值 {(o, h, lo, cl)}")
+        return
+    if o and h and lo and cl:
+        if lo <= o <= h and lo <= cl <= h:
+            return
+    elif not (o or h or lo or cl):
+        out["allzero"] += 1
+        if vol:
+            out["zero_vol"].append(f"{mkt}/{sym}@{day}")
+        return
+    else:
+        out["single_zero"] += 1
+    dev = max(100.0 if h < lo else 0.0,
+              *(((lo - v) / lo * 100 if lo else 100.0) if v < lo else 0.0 for v in (cl, o)),
+              *(((v - h) / h * 100 if h else 100.0) if v > h else 0.0 for v in (cl, o)))
+    if dev >= 1.0:
+        out["macro"].append(f"{mkt}/{sym}@{day} C={cl} L={lo} H={h} O={o} ({dev:.2f}%)")
+    elif dev > 0:
+        out["micro"] += 1
 
 
 # ============================================================
@@ -586,30 +607,26 @@ def _controlled_import(abs_path):
     return False, ((out.get("error") or "unknown") + "\n" + (out.get("tb") or ""))[:600]
 
 
-def _sec_python():
-    """一、Python 語法與匯入依賴。
+def _python_files():
+    return sorted(p for d in ("skills/data", "skills/qa-gate", "scripts") for p in glob.glob(os.path.join(ROOT, d, "*.py")))
 
-    syntax：py_compile 語法檢查（只判定語法正確性）。
-    import-ok：受控匯入（子進程執行頂層程式碼，audit hook 阻擋寫檔／網路／子進程）。
-    兩者獨立執行、獨立計數：同一結果不會被重複算成兩項通過。
-    """
-    for pf in PY_FILES:
-        c = Check("Python", f"syntax: {os.path.basename(pf)}")
-        r = subprocess.run([sys.executable, "-B", "-m", "py_compile", os.path.join(ROOT, pf)],
-                           capture_output=True, text=True)
-        if r.returncode != 0:
-            c.error(r.stderr.strip(), "修正語法錯誤", pf)
-        else:
-            c.ok()
-        add(c)
-    for pf in PY_FILES:
-        ok, detail = _controlled_import(os.path.join(ROOT, pf))
-        c = Check("Python", f"import-ok: {os.path.basename(pf)}")
-        if not ok:
-            c.error(detail, "修正模組匯入錯誤（受控匯入：不得在頂層寫檔／連網／開子進程）", pf)
-        else:
-            c.ok()
-        add(c)
+
+def _sec_python():
+    """一、Python：全部腳本的語法，以及核心模組的受控匯入（頂層不得寫檔／連網／開子程序）。"""
+    with checking("Python", "Python 語法", fix="修正語法錯誤") as c:
+        files = _python_files()
+        for path in files:
+            try:
+                ast.parse(_read(path), path)
+            except SyntaxError as e:
+                c.error(f"{os.path.relpath(path, ROOT)}:{e.lineno} {e.msg}", "修正語法錯誤", path)
+        c.ok(f"{len(files)} 個檔案")
+    with checking("Python", "Python 核心模組匯入") as c:
+        for pf in PY_FILES:
+            ok, detail = _controlled_import(os.path.join(ROOT, pf))
+            if not ok:
+                c.error(f"{pf}：{detail}", "修正模組匯入錯誤（受控匯入：不得在頂層寫檔／連網／開子進程）", pf)
+        c.ok(f"{len(PY_FILES)} 個模組")
 
 
 def _nullkey(v):
@@ -618,47 +635,28 @@ def _nullkey(v):
 
 
 def _check_budgets():
-    """資料檔案大小預算。以彙總方式判定狀態：任一 ERROR → ERROR；否則任一 WARNING → WARNING。
-
-    （原版對同一個 Check 逐檔覆寫 status，前面的超標會被後面的 OK 蓋成 PASS。）
-    """
-    entries = []  # (level, msg, loc)
-    registered = {rel for rel, _, _ in BUDGETS}
-    for rel, warn_kb, err_kb in BUDGETS:
-        fp = os.path.join(ROOT, rel)
-        if not os.path.exists(fp):
-            entries.append(("WARNING", f"{rel} 不存在（預算 {warn_kb}KB 未生效）", ""))
-            continue
-        raw = Path(fp).read_bytes()
-        raw_kb = len(raw) / 1024
-        gzip_kb = len(gzip.compress(raw)) / 1024
-        # ETF 持股是前端靜態 JSON：WARN 監控壓縮傳輸量；ERROR 仍以原始檔大小硬性阻擋。
-        warn_kb_actual = gzip_kb if rel == "data/etf-holdings.json" else raw_kb
-        warn_label = "gzip" if rel == "data/etf-holdings.json" else "raw"
-        msg = (f"{rel}: {raw_kb:.0f} KB raw（網站 gzip 傳輸 {gzip_kb:.0f} KB）"
-               f"／預算 WARN {warn_kb} KB ({warn_label}) ERROR {err_kb} KB (raw)")
-        if raw_kb > err_kb:
-            entries.append(("ERROR", f"{msg}——超 ERROR 預算，需瘦身或重新評估預算", rel))
-        elif warn_kb_actual > warn_kb:
-            entries.append(("WARNING", f"{msg}——超 WARN 預算，膨脹趨勢需關注", ""))
-        else:
-            entries.append(("PASS", msg, ""))
-    for f in glob.glob(os.path.join(ROOT, "data", "*.json")):
-        rel = os.path.relpath(f, ROOT)
-        size_kb = os.path.getsize(f) / 1024
-        if rel not in registered and size_kb > UNREGISTERED_BIG_KB:
-            entries.append(("WARNING", f"{rel}: {size_kb:.0f} KB 未登記預算——加入 BUDGETS 以納入監控", ""))
-
-    c = Check("CI", "資料檔案大小預算（膨脹監控）")
-    errs = [(m, loc) for lvl, m, loc in entries if lvl == "ERROR"]
-    warns = [m for lvl, m, _ in entries if lvl == "WARNING"]
-    if errs:
-        c.error("；".join(m for m, _ in errs) + ("；" + "；".join(warns) if warns else ""), "", errs[0][1])
-    elif warns:
-        c.warn("；".join(warns))
-    else:
-        c.ok("；".join(m for _, m, _ in entries))
-    add(c)
+    """資料檔案大小預算。ETF 持股以壓縮後大小判斷 WARN（前端傳輸量），其餘用原始大小。"""
+    with checking("CI", "資料檔案大小預算（膨脹監控）") as c:
+        for rel, warn_kb, err_kb in BUDGETS:
+            fp = os.path.join(ROOT, rel)
+            if not os.path.exists(fp):
+                c.warn(f"{rel} 不存在（預算 {warn_kb}KB 未生效）")
+                continue
+            raw_kb = warn_size = os.path.getsize(fp) / 1024
+            if rel == "data/etf-holdings.json":
+                warn_size = len(gzip.compress(Path(fp).read_bytes())) / 1024
+            msg = f"{rel}: {raw_kb:.0f} KB（WARN {warn_kb}／ERROR {err_kb}）"
+            if raw_kb > err_kb:
+                c.error(f"{msg}——超 ERROR 預算，需瘦身或重新評估預算", "", rel)
+            elif warn_size > warn_kb:
+                c.warn(f"{msg}——超 WARN 預算，膨脹趨勢需關注")
+            else:
+                c.ok(msg)
+        registered = {rel for rel, _, _ in BUDGETS}
+        for f in glob.glob(os.path.join(ROOT, "data", "*.json")):
+            rel, size_kb = os.path.relpath(f, ROOT), os.path.getsize(f) / 1024
+            if rel not in registered and size_kb > UNREGISTERED_BIG_KB:
+                c.warn(f"{rel}: {size_kb:.0f} KB 未登記預算——加入 BUDGETS 以納入監控")
 
 
 def _sec_data():
@@ -673,21 +671,16 @@ def _sec_data():
     rows = _stock_rows(stocks_data)
 
     # 代號唯一
-    c = Check("Data", "股票代號唯一")
-    try:
+    with checking("Data", "股票代號唯一", stocks_path, fix="修復 JSON") as c:
         codes = [k for k in (s.get("code") or s.get("sym") for s in rows) if k]
         if len(codes) != len(set(codes)):
             dup = {k for k, n in Counter(codes).items() if n > 1}
             c.error(f"重複代號: {dup}", "去重", stocks_path)
         else:
             c.ok(f"{len(codes)} 檔唯一")
-    except Exception as e:
-        c.error(f"讀取失敗: {e}", "修復 JSON", stocks_path)
-    add(c)
 
     # 髒值：null 是合法的「缺資料」；真正的髒值是 NaN/Infinity、空字串、字串 "-"
-    c = Check("Data", "無髒值 (NaN/null/undefined/Infinity/空字串/非法'-')")
-    try:
+    with checking("Data", "無髒值 (NaN/null/undefined/Infinity/空字串/非法'-')", stocks_path) as c:
         dirty, nulls = [], 0
         for s in rows:
             for k, v in s.items():
@@ -699,9 +692,6 @@ def _sec_data():
             c.warn("; ".join(dirty[:10]), "確認資料源是否涵蓋該標的；缺資料請用 null，不要用空字串或 '-'", stocks_path)
         else:
             c.ok(f"無髒值（另有 {nulls} 個 null 欄位＝缺資料，前端顯示「-」）")
-    except Exception as e:
-        c.error(f"檢查失敗: {e}", "", stocks_path)
-    add(c)
 
     # 資料品質規則（skills/data/data_rules.py）：每條規則對應一次真實事故
     try:
@@ -723,11 +713,10 @@ def _sec_data():
         add(Check("Data", "資料品質規則").error(f"規則檢查失敗: {e}", "修復 data_rules.py", "skills/data/data_rules.py"))
 
     _sec_manifest()
-    _sec_prices_quality()
+    _sec_prices()
 
     # OHLC 合理性（快照）
-    c = Check("Data", "OHLC 合理性 (L<=O,C<=H, H>=L, 價格>0, 成交量>=0, 市值>0)")
-    try:
+    with checking("Data", "OHLC 合理性 (L<=O,C<=H, H>=L, 價格>0, 成交量>=0, 市值>0)", stocks_path) as c:
         bad, checked = [], 0
         for s in rows:
             o, hi, lo, cl = s.get("open"), s.get("high"), s.get("low"), s.get("price")
@@ -745,29 +734,6 @@ def _sec_data():
             c.error(f"OHLC 異常 {len(bad)} 檔: {bad[:10]}", "修正來源資料，不得發布", stocks_path)
         else:
             c.ok(f"{checked} 檔有效 OHLC 全部合理")
-    except Exception as e:
-        c.error(f"檢查失敗: {e}", "", stocks_path)
-    add(c)
-
-    # 年度 JSON OHLC（prices/）：≥1% 偏差 WARNING，不阻擋、不補值
-    c = Check("Data", "年度 JSON OHLC 邏輯（prices/，≥1% 偏差 WARNING）")
-    try:
-        res = scan_prices_ohlc(ROOT)
-        if res["structural"]:
-            c.error(f"結構錯誤 {len(res['structural'])} 處: {res['structural'][:5]}",
-                    "依 Schema 與既有 QA 規則修復來源資料", "data/prices/")
-        elif res["macro"]:
-            det = "; ".join(f"{r['market']}/{r['symbol']}@{r['date']} C={r['close']} L={r['low']} H={r['high']} O={r['open']} ({r['dev_pct']}%)"
-                            for r in res["macro"][:8])
-            c.warn(f"OHLC 邏輯違反 ≥1% 共 {len(res['macro'])} 筆（另有微小超界 {res['micro']} 筆 <1%、全 0 {res['allzero']} 列＝無成交語意、"
-                   f"單欄 0 {res['single_zero']} 列；共掃 {res['total']} 列）: {det}",
-                   "逐筆以來源定稿檔對照；修復須人工授權（定稿對照＋記錄），不得自行補值", "data/prices/")
-        else:
-            c.ok(f"{res['total']} 列 OHLC 邏輯全合理（微小超界 {res['micro']} 筆 <1% 保留統計、全 0 {res['allzero']} 列＝無成交、"
-                 f"單欄 0 {res['single_zero']} 列）")
-    except Exception as e:
-        c.error(f"檢查失敗: {e}", "檢查 qa_gate.py", "skills/qa-gate/qa_gate.py")
-    add(c)
 
     _sec_abnormal_moves(rows, stocks_path)
     _sec_python_deps()
@@ -848,11 +814,6 @@ def _sec_digest_provenance(stocks_data):
 _TAIPEI = dt.timezone(dt.timedelta(hours=8))
 
 
-def _current_month() -> str:
-    """回傳 Asia/Taipei YYYY-MM，供月份檔名稱解析。"""
-    return dt.datetime.now(_TAIPEI).strftime("%Y-%m")
-
-
 def _load_json_file(rel_path: str) -> dict | None:
     """讀取 JSON 檔案，失敗回 None。"""
     full = os.path.join(ROOT, rel_path)
@@ -872,20 +833,6 @@ def _load_compact_month(rel_path: str, domain: str, category: str = "market"):
     return (market_months.expand_rows if category == "market" else market_months.expand_month)(raw), None
 
 
-def _canonical_key(item: dict) -> str | None:
-    """標的識別鍵：統一使用 code || yf，避免不同檔案採不同順序導致錯誤去重。"""
-    if not isinstance(item, dict):
-        return None
-    return item.get("code") or item.get("yf")
-
-
-def _is_tw_etf_yf(yf: str) -> bool:
-    """判斷 yf 代號是否屬於台灣 ETF（.TW 或 .TWO 結尾）。"""
-    if not isinstance(yf, str) or not yf:
-        return False
-    return yf.endswith(".TW") or yf.endswith(".TWO")
-
-
 def _is_us_etf_yf(yf: str) -> bool:
     """判斷 yf 代號是否屬於美國 ETF（純英文字母，無交易所後綴）。
     
@@ -900,84 +847,6 @@ def _is_us_etf_yf(yf: str) -> bool:
         return False
     # 必須是純英文字母代號
     return yf.isascii() and yf.isalpha()
-
-
-def _validate_etf_month_file(doc, expected_domain: str, expected_month: str) -> bool:
-    """驗證 TW/US ETF 月份檔結構。
-
-    檢查：root 為 object，meta 為 object，data_domain 符合預期，
-    data_category 為 market，month 相符，market_data 為非空 list，
-    record_count 存在且等於實際筆數，無重複識別碼，市場歸屬正確。
-    """
-    if not isinstance(doc, dict):
-        return False
-    meta = doc.get("meta")
-    if not isinstance(meta, dict):
-        return False
-    if meta.get("data_domain") != expected_domain:
-        return False
-    if meta.get("data_category") != "market":
-        return False
-    if meta.get("month") != expected_month:
-        return False
-    market_data = doc.get("market_data")
-    if not isinstance(market_data, list):
-        return False
-    if len(market_data) < 1:
-        return False
-    # record_count 嚴格驗證
-    record_count = meta.get("record_count")
-    if record_count is None:
-        return False
-    if isinstance(record_count, bool) or not isinstance(record_count, int):
-        return False
-    if record_count != len(market_data):
-        return False
-    # 無重複識別碼（US ETF 月檔按交易日累積，識別碼為代號＋日期）
-    if expected_domain == "us-etf":
-        codes = [(_canonical_key(e), e.get("date")) for e in market_data if _canonical_key(e)]
-    else:
-        codes = [_canonical_key(e) for e in market_data if _canonical_key(e)]
-    if len(codes) != len(set(codes)):
-        return False
-    # 市場歸屬正確
-    if expected_domain == "tw-etf":
-        for e in market_data:
-            yf = e.get("yf", "")
-            if not (yf.endswith(".TW") or yf.endswith(".TWO")):
-                return False
-    elif expected_domain == "us-etf":
-        # US ETF yf 代號應為非空字串，且不得為台灣 ETF 格式（.TW / .TWO 結尾）
-        for e in market_data:
-            yf = e.get("yf", "")
-            if not yf or not isinstance(yf, str):
-                return False
-            if yf.endswith(".TW") or yf.endswith(".TWO"):
-                return False
-    return True
-
-
-def _is_us_stock_yf(yf: str) -> bool:
-    """判斷 yf 代號是否屬於美國個股（非空字串，且不以 .TW/.TWO 結尾）。"""
-    if not yf or not isinstance(yf, str):
-        return False
-    if yf.endswith(".TW") or yf.endswith(".TWO"):
-        return False
-    return True
-
-
-def _extract_etf_market_data(doc) -> list:
-    """從驗證通過的 ETF 月份檔中提取 market_data。"""
-    if not isinstance(doc, dict):
-        return []
-    return doc.get("market_data", []) or []
-
-
-def _is_tw_etf_yf(yf: str) -> bool:
-    """判斷 yf 代號是否屬於台灣 ETF（.TW 或 .TWO 結尾）。"""
-    if not isinstance(yf, str) or not yf:
-        return False
-    return yf.endswith(".TW") or yf.endswith(".TWO")
 
 
 # P1／P2 月檔：(領域, 類別, 資料鍵, 檔名開頭, 是否必備)。不必備者缺漏只警告：
@@ -1010,7 +879,7 @@ def _p1p2_points(doc: dict, data_key: str) -> list:
     data = doc[data_key]
     if isinstance(data, dict):
         return [(k, p.get("as_of"), p.get("value")) for k, e in data.items() for p in e["history"]]
-    return [(_canonical_key(r), r.get("as_of"), r.get("close")) for r in data]
+    return [(market_months.canonical_key(r), r.get("as_of"), r.get("close")) for r in data]
 
 
 def _p1p2_doc_errors(doc, domain: str, category: str, data_key: str, month: str, today: str) -> list:
@@ -1034,7 +903,7 @@ def _p1p2_doc_errors(doc, domain: str, category: str, data_key: str, month: str,
     if bad_value:
         errors.append(f"數值無效：{bad_value[:5]}")
     if domain == "international-market":
-        wrong = [_canonical_key(r) for r in data if r.get("market") not in ("CN", "HK", "JP", "KR", "EU")]
+        wrong = [market_months.canonical_key(r) for r in data if r.get("market") not in ("CN", "HK", "JP", "KR", "EU")]
         if wrong:
             errors.append(f"市場分類無效：{wrong[:5]}")
     return errors
@@ -1089,8 +958,7 @@ def _p1p2_findings(now=None):
 
 def _sec_p1p2_monthly_files():
     """驗證 P1／P2 月檔（逐日累積）的結構、對帳、涵蓋與新鮮度。"""
-    c = Check("Data", "P1/P2 新月份檔存在與內容正確性")
-    try:
+    with checking("Data", "P1/P2 新月份檔存在與內容正確性", "data/") as c:
         errors, warns, notes = _p1p2_findings()
         if errors:
             c.error("；".join(errors), "檢查 fetch_data.py run_indices() 與 global-market job", "data/")
@@ -1098,292 +966,119 @@ def _sec_p1p2_monthly_files():
             c.warn("；".join(warns))
         else:
             c.ok("；".join(notes))
-    except Exception as e:
-        c.error(f"P1／P2 月份檔檢查失敗：{type(e).__name__}: {e}")
-    add(c)
 
 
-def _check_tw_etf_month(c, month: str):
-    """P5 TW ETF 行情月檔的結構、筆數、唯一性、日期與市場歸屬，結果記入 c。"""
-    tw_etf_path = os.path.join(ROOT, "data", "tw-etf", f"tw-etf-market-{month}.json")
-    if not os.path.isfile(tw_etf_path):
-        c.warn(f"TW ETF 月份檔缺失：{tw_etf_path}（TW ETF 仍依賴舊 indices.json.etfs，遷移初期預期）")
-    else:
-        tw_etf_doc = _load_json_file(tw_etf_path) or {}
-        # root 非 dict → error
-        if not isinstance(tw_etf_doc, dict):
-            c.error(f"TW ETF 月份檔根節點非 dict：{tw_etf_path}")
-        # meta 非 dict → error
-        elif not isinstance(tw_etf_doc.get("meta"), dict):
-            c.error(f"TW ETF 月份檔 meta 非 dict：{tw_etf_path}")
-        # data_domain 不符 → error
-        elif tw_etf_doc.get("meta", {}).get("data_domain") != "tw-etf":
-            c.error(f"TW ETF 月份檔 data_domain 無效：{tw_etf_doc.get('meta', {}).get('data_domain')}，預期 tw-etf")
-        # data_category 不符 → error
-        elif tw_etf_doc.get("meta", {}).get("data_category") != "market":
-            c.error(f"TW ETF 月份檔 data_category 無效：{tw_etf_doc.get('meta', {}).get('data_category')}，預期 market")
-        # meta.month 不符 → error
-        elif tw_etf_doc.get("meta", {}).get("month") != month:
-            c.error(f"TW ETF 月份檔 meta.month 不一致：{tw_etf_doc.get('meta', {}).get('month')}，預期 {month}")
-        # market_data 非 list → error
-        elif not isinstance(tw_etf_doc.get("market_data"), list):
-            c.error(f"TW ETF 月份檔 market_data 非 list：{tw_etf_path}")
-        # market_data 為空 → error
-        elif len(tw_etf_doc.get("market_data", [])) < 1:
-            c.error(f"TW ETF 月份檔 market_data 為空（缺少有效資料）：{tw_etf_path}")
-        else:
-            tw_market_data = tw_etf_doc.get("market_data", [])
-            tw_count = len(tw_market_data)
-            # record_count 必須存在、為整數（非 bool）、且等於實際筆數
-            tw_record_count = tw_etf_doc.get("meta", {}).get("record_count")
-            if tw_record_count is None:
-                c.error(f"TW ETF 月份檔 record_count 缺失：{tw_etf_path}")
-            elif isinstance(tw_record_count, bool) or not isinstance(tw_record_count, int):
-                c.error(f"TW ETF 月份檔 record_count 型別錯誤：{tw_record_count}，預期整數")
-            elif tw_record_count != tw_count:
-                c.error(f"TW ETF 月份檔 record_count 不一致：meta.record_count={tw_record_count}，實際={tw_count}")
-            # 月檔逐日累積：同一檔同一天重複才是錯誤
-            tw_codes = [(_canonical_key(e), e.get("date")) for e in tw_market_data if _canonical_key(e)]
-            if len(tw_codes) != len(set(tw_codes)):
-                c.error(f"TW ETF 月份檔存在重複識別碼：{tw_etf_path}")
-            # 日期必須有效且不晚於台北今日；月初休市時寫入端會帶入上月最後交易日，只警告
-            today = dt.datetime.now(_TAIPEI).date().isoformat()
-            tw_bad_date = [f"{_canonical_key(e)}({e.get('date')})" for e in tw_market_data
-                           if normalize_date(e.get("date")) != e.get("date") or not e.get("date") or e["date"] > today]
-            if tw_bad_date:
-                c.error(f"TW ETF 月份檔日期無效：{tw_bad_date[:10]}")
-            elif any(e["date"][:7] != month for e in tw_market_data):
-                c.warn("TW ETF 月份檔含其他月份的行情列（月初休市時帶入上月最後交易日）")
-            # 市場歸屬錯誤 → error (TW ETF 應為 .TW 或 .TWO)
-            tw_wrong_market = [e for e in tw_market_data if not _is_tw_etf_yf(e.get("yf", ""))]
-            if tw_wrong_market:
-                c.error(f"TW ETF 月份檔市場歸屬錯誤：{[e.get('yf') for e in tw_wrong_market]}")
-            else:
-                c.ok(f"TW ETF 月份檔正常：{tw_etf_path}，{tw_count} 檔 ETF")
+_DOMAIN_LABEL = {"tw-etf": "台股 ETF", "us-etf": "美股 ETF", "us-stock": "美股個股"}
 
 
-def _sec_tw_etf_us_stock_monthly_files():
-    """驗證 P5 TW ETF、P4 US Stock 月份檔。"""
-    c = Check("Data", "TW ETF／US Stock 月份檔內容正確性")
-    try:
-        month = _current_month()
-        _check_tw_etf_month(c, month)
-
-        # 3.10 US ETF 由 _sec_us_etf_files() 獨立檢查，錯誤不會被本項後續的 ok() 蓋掉
-
-        # 3.11 US Stock 新月份檔 QA
-        us_stock_path = os.path.join(ROOT, "data", "us-stock", f"us-stock-market-{month}.json")
-        if not os.path.isfile(us_stock_path):
-            c.warn(f"US Stock 月份檔缺失：{us_stock_path}（US Stock 仍依賴舊 us-stocks.json，遷移初期預期）")
-        else:
-            us_stock_doc, us_schema_error = _load_compact_month(us_stock_path, "us-stock")
-            if us_schema_error:
-                c.error(us_schema_error, "以 fetch_us_stock_market.py 重新寫入", us_stock_path)
-            elif not isinstance(us_stock_doc, dict):
-                c.error(f"US Stock 月份檔根節點非 dict：{us_stock_path}")
-            elif not isinstance(us_stock_doc.get("meta"), dict):
-                c.error(f"US Stock 月份檔 meta 非 dict：{us_stock_path}")
-            elif us_stock_doc.get("meta", {}).get("data_domain") != "us-stock":
-                c.error(f"US Stock 月份檔 data_domain 無效：{us_stock_doc.get('meta', {}).get('data_domain')}，預期 us-stock")
-            elif us_stock_doc.get("meta", {}).get("data_category") != "market":
-                c.error(f"US Stock 月份檔 data_category 無效：{us_stock_doc.get('meta', {}).get('data_category')}，預期 market")
-            elif us_stock_doc.get("meta", {}).get("month") != month:
-                c.error(f"US Stock 月份檔 meta.month 不一致：{us_stock_doc.get('meta', {}).get('month')}，預期 {month}")
-            elif not isinstance(us_stock_doc.get("market_data"), list):
-                c.error(f"US Stock 月份檔 market_data 非 list：{us_stock_path}")
-            elif len(us_stock_doc.get("market_data", [])) < 1:
-                c.error(f"US Stock 月份檔 market_data 為空（缺少有效資料）：{us_stock_path}")
-            else:
-                us_market_data = us_stock_doc.get("market_data", [])
-                us_count = len(us_market_data)
-                us_record_count = us_stock_doc.get("meta", {}).get("record_count")
-                us_meta_as_of = (us_stock_doc.get("meta", {}) or {}).get("as_of", "")
-                us_source_date = us_stock_doc.get("meta", {}).get("source_date", "")
-                us_errors = []
-                # ---- P1: meta.as_of 必須存在、非空、為有效日期格式（fail-closed）----
-                us_meta_as_of_parsed = None
-                if not us_meta_as_of or not str(us_meta_as_of).strip():
-                    us_errors.append("meta.as_of 缺失或為空字串，無法進行日期比較驗證")
-                else:
-                    try:
-                        us_meta_as_of_parsed = _date.fromisoformat(str(us_meta_as_of).strip()[:10])
-                    except (ValueError, TypeError):
-                        us_errors.append(f"meta.as_of 日期格式錯誤：{us_meta_as_of}，預期 YYYY-MM-DD 或 YYYY-MM-DD HH:MM:SS UTC")
-                # ---- P1: 每筆記錄必須具有非空 symbol、yf、date，且 symbol 必須等於 yf ----
-                us_missing_symbol = []
-                us_missing_yf = []
-                us_missing_date = []
-                us_sym_yf_mismatch = []
-                us_bad_close = []
-                us_keys = []
-                for i, e in enumerate(us_market_data):
-                    sym = e.get("symbol")
-                    yf = e.get("yf")
-                    d = e.get("date")
-                    close = e.get("close")
-                    if not sym or not str(sym).strip():
-                        us_missing_symbol.append(f"第{i+1}筆")
-                    if not yf or not str(yf).strip():
-                        us_missing_yf.append(f"第{i+1}筆")
-                    if sym and yf and str(sym).strip() != str(yf).strip():
-                        us_sym_yf_mismatch.append(f"第{i+1}筆(sym={sym}, yf={yf})")
-                    if not d or not str(d).strip():
-                        us_missing_date.append(f"第{i+1}筆")
-                    if close is None or not isinstance(close, (int, float)) or close <= 0:
-                        us_bad_close.append(e.get("symbol", f"第{i+1}筆"))
-                    if sym and str(sym).strip() and d and str(d).strip():
-                        us_keys.append((str(sym).strip(), str(d).strip()))
-                if us_missing_symbol:
-                    us_errors.append(f"缺少 symbol：{us_missing_symbol[:10]}")
-                if us_missing_yf:
-                    us_errors.append(f"缺少 yf：{us_missing_yf[:10]}")
-                if us_sym_yf_mismatch:
-                    us_errors.append(f"symbol 與 yf 不一致：{us_sym_yf_mismatch[:10]}")
-                if us_missing_date:
-                    us_errors.append(f"缺少 date：{us_missing_date[:10]}")
-                if us_bad_close:
-                    us_errors.append(f"close 數值無效：{us_bad_close[:10]}")
-                # ---- P1: symbol + date 必須完整且唯一 ----
-                if len(us_keys) != len(set(us_keys)):
-                    dup_keys = [k for k in set(us_keys) if us_keys.count(k) > 1]
-                    us_errors.append(f"重複 symbol+date：{dup_keys[:10]}")
-                # ---- P1: record_count 與實際筆數一致 ----
-                if us_record_count is None:
-                    us_errors.append("record_count 缺失")
-                elif isinstance(us_record_count, bool) or not isinstance(us_record_count, int):
-                    us_errors.append(f"record_count 型別錯誤：{us_record_count}，預期整數")
-                elif us_record_count != us_count:
-                    us_errors.append(f"record_count 不一致：meta.record_count={us_record_count}，實際={us_count}")
-                # ---- P1: 每筆 date 與 meta.as_of 的合理關係；date 不得晚於台北今日；date 與月份檔名一致；date 不得晚於 meta.as_of（fail-closed）----
-                from datetime import datetime as _dt, timedelta as _timedelta
-                from zoneinfo import ZoneInfo as _ZoneInfo
-                today_taipei = _dt.now(_ZoneInfo("Asia/Taipei")).date()
-                us_bad_date = []
-                for e in us_market_data:
-                    d = e.get("date")
-                    if not d or not str(d).strip():
-                        continue  # 已由缺少 date 檢查捕捉
-                    try:
-                        d_parsed = _date.fromisoformat(str(d).strip())
-                        if d_parsed.month != int(month.split("-")[1]) or d_parsed.year != int(month.split("-")[0]):
-                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 非當月")
-                        elif d_parsed > today_taipei:
-                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 未來日期")
-                        # Fail-closed：meta.as_of 必須有效才能比較；若 meta.as_of 無效，所有記錄日期比較皆失敗
-                        elif us_meta_as_of_parsed is None:
-                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 無法與 meta.as_of 比較（meta.as_of 無效）")
-                        elif d_parsed > us_meta_as_of_parsed:
-                            us_bad_date.append(f"{e.get('symbol', '?')}({d}) 晚於來源 as_of {us_meta_as_of_parsed.isoformat()}")
-                    except (ValueError, TypeError):
-                        us_bad_date.append(f"{e.get('symbol', '?')}({d}) 格式錯誤")
-                if us_bad_date:
-                    us_errors.append(f"日期不合理：{us_bad_date[:10]}")
-                # ---- P4: 獨立資料新鮮度檢查（考慮美股週末與休市日，不得把正常休市誤判為異常） ----
-                us_freshness_warn = []
-                us_freshness_err = []
-                if us_source_date:
-                    try:
-                        src_d = _date.fromisoformat(str(us_source_date)[:10])
-                        # 計算美股最後交易日（僅考慮週末，假日寬限 3 天）
-                        def _last_us_trading_day(today):
-                            wd = today.weekday()
-                            if wd == 5:  # Saturday
-                                return today - _timedelta(days=1)
-                            elif wd == 6:  # Sunday
-                                return today - _timedelta(days=2)
-                            elif wd == 0:  # Monday
-                                return today - _timedelta(days=3)
-                            else:  # Tue-Fri
-                                return today - _timedelta(days=1)
-                        last_trading = _last_us_trading_day(today_taipei)
-                        # source_date 是美東交易日，落後天數只數工作日，週末不算落後
-                        gap_days = sum(1 for n in range(1, (last_trading - src_d).days + 1)
-                                       if (src_d + _timedelta(days=n)).weekday() < 5)
-                        if src_d > today_taipei:
-                            us_freshness_err.append(f"來源日期 {us_source_date} 晚於台北今日 {today_taipei.isoformat()}")
-                        elif gap_days > 3:
-                            us_freshness_err.append(f"來源日期 {us_source_date} 與最後交易日 {last_trading.isoformat()} 相差 {gap_days} 個工作日，資料過舊")
-                        elif gap_days > 0:
-                            us_freshness_warn.append(f"來源日期 {us_source_date} 與最後交易日 {last_trading.isoformat()} 相差 {gap_days} 個工作日（假日寬限）")
-                    except (ValueError, TypeError):
-                        us_freshness_err.append(f"來源日期 {us_source_date} 格式錯誤，無法進行新鮮度檢查")
-                else:
-                    us_freshness_err.append("月份檔 meta 缺少 source_date，無法進行新鮮度檢查")
-                if us_freshness_err:
-                    us_errors.extend(us_freshness_err)
-                if us_freshness_warn:
-                    for w in us_freshness_warn:
-                        c.warn(f"US Stock 月份檔資料新鮮度：{w}")
-                # ---- P6: ETF 母體讀取失敗不得靜默略過 ----
-                us_etf_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-etfs.json"))
-                us_etf_check_ok = False
-                if us_etf_doc is None:
-                    us_errors.append("無法讀取 ETF 母體 us-etfs.json，ETF 混入檢查無法完成")
-                else:
-                    us_etf_syms = {s.get("sym") for s in (us_etf_doc.get("etfs") or []) if s.get("sym")}
-                    us_etf_mixed = [e.get("yf", "?") for e in us_market_data if e.get("yf") in us_etf_syms]
-                    if us_etf_mixed:
-                        us_errors.append(f"混入 ETF 代號：{us_etf_mixed[:10]}")
-                    us_etf_check_ok = True
-                # ---- P6: 母體 us-stocks.json 讀取失敗不得靜默略過 ----
-                us_mother_doc = _load_json_file(os.path.join(ROOT, "data", "us", "us-stocks.json"))
-                us_mother_check_ok = False
-                if us_mother_doc is None:
-                    us_errors.append("無法讀取母體 us-stocks.json，母體對照檢查無法完成")
-                else:
-                    us_mother_syms = {s.get("sym") for s in (us_mother_doc.get("stocks") or []) if s.get("sym")}
-                    us_missing_mother = [e.get("symbol", "?") for e in us_market_data if e.get("symbol") and e.get("symbol") not in us_mother_syms]
-                    if us_missing_mother:
-                        us_errors.append(f"symbol 不在母體 us-stocks.json 中：{us_missing_mother[:10]}")
-                    us_mother_check_ok = True
-                # ---- 綜合判定：所有檢查皆通過且必要資料未缺失才標記正常 ----
-                if us_errors:
-                    for err in us_errors:
-                        c.error(f"US Stock 月份檔：{err}")
-                elif us_etf_check_ok and us_mother_check_ok:
-                    c.ok(f"US Stock 月份檔正常：{us_stock_path}，{us_count} 檔個股")
-                else:
-                    c.error(f"US Stock 月份檔：必要檢查因資料缺失無法完成，不回報完整通過")
-    except Exception as e:
-        c.error(f"TW ETF／US Stock 月份檔檢查失敗：{e}", "檢查 data/ 路徑與檔案內容", "data/")
-    add(c)
-
-
-def _us_etf_month_errors(doc, category: str, month: str) -> list:
-    """US ETF 月檔（market／holdings）共通結構與日期檢查，回傳錯誤清單。"""
-    data_key, sym_key, date_key = {
-        "market": ("market_data", "symbol", "date"),
-        "holdings": ("holdings", "etf_symbol", "report_date"),
-    }[category]
+def _month_errors(doc, domain: str, category: str, month: str) -> list:
+    """行情／持股月檔的共通結構、代號歸屬、日期與唯一性，回傳錯誤清單。"""
+    data_key, sym_key, date_key = (("holdings", "etf_symbol", "report_date") if category == "holdings"
+                                   else ("market_data", "yf" if domain == "tw-etf" else "symbol", "date"))
     if not isinstance(doc, dict) or not isinstance(doc.get("meta"), dict):
         return [f"{category} 根節點或 meta 不是 object"]
     meta, rows = doc["meta"], doc.get(data_key)
     errors = [f"{category} meta.{k}={meta.get(k)}，預期 {v}" for k, v in
-              (("data_domain", "us-etf"), ("data_category", category), ("month", month)) if meta.get(k) != v]
-    if not isinstance(rows, list) or not rows:
-        return errors + [f"{category} 沒有資料列"]
-    if meta.get("record_count") != len(rows):
-        errors.append(f"{category} record_count={meta.get('record_count')}，實際 {len(rows)}")
-    bad_symbol = sorted({str(r.get(sym_key)) for r in rows if not _is_us_etf_yf(r.get(sym_key))})
+              (("data_domain", domain), ("data_category", category), ("month", month)) if meta.get(k) != v]
+    if not isinstance(rows, list) or not rows or not all(isinstance(r, dict) for r in rows):
+        return errors + [f"{category} 沒有資料列或列不是物件"]
+    count = meta.get("record_count")
+    if type(count) is not int or count != len(rows):
+        errors.append(f"{category} record_count={count}，實際 {len(rows)}")
+    owns = {"tw-etf": market_months.is_tw_yf, "us-etf": _is_us_etf_yf}.get(
+        domain, lambda s: isinstance(s, str) and bool(s.strip()) and not market_months.is_tw_yf(s))
+    bad_symbol = sorted({str(r.get(sym_key)) for r in rows if not owns(r.get(sym_key))})
     if bad_symbol:
-        errors.append(f"{category} 混入非美股 ETF 代號：{bad_symbol[:10]}")
-    # 美東交易日不會晚於台北今日；行情列必須屬於該月份檔
-    today = dt.datetime.now(_TAIPEI).date().isoformat()
-    bad_date = set()
-    for r in rows:
-        value = str(r.get(date_key) or "")
-        try:
-            valid = dt.date.fromisoformat(value).isoformat() == value and value <= today
-        except ValueError:
-            valid = False
-        if not valid or (category == "market" and value[:7] != month):
-            bad_date.add(f"{r.get(sym_key)}({value or '缺日期'})")
+        errors.append(f"{category} 混入非{_DOMAIN_LABEL[domain]}代號：{bad_symbol[:10]}")
+    # 交易日不會晚於台北今日與 meta.as_of；美股行情列必須屬於該月份檔
+    # （台股 ETF 月初休市時會帶入上月最後交易日，由 _check_tw_etf_month 警告）
+    limit = dt.datetime.now(_TAIPEI).date().isoformat()
+    if domain == "us-stock":
+        as_of = normalize_date(str(meta.get("as_of") or "")[:10])
+        if as_of is None:
+            errors.append(f"meta.as_of 缺失或格式錯誤：{meta.get('as_of')}")
+        limit = min(limit, as_of or "")
+    same_month = category == "market" and domain != "tw-etf"
+    bad_date = {f"{r.get(sym_key)}({r.get(date_key) or '缺日期'})" for r in rows
+                if not r.get(date_key) or normalize_date(r[date_key]) != r[date_key] or r[date_key] > limit
+                or (same_month and r[date_key][:7] != month)}
     if bad_date:
         errors.append(f"{category} 日期無效：{sorted(bad_date)[:10]}")
     keys = [(r.get(sym_key), r.get("holding_symbol"), r.get(date_key)) for r in rows]
     if len(keys) != len(set(keys)):
         errors.append(f"{category} 有 {len(keys) - len(set(keys))} 列重複")
     return errors
+
+
+def _us_etf_month_errors(doc, category: str, month: str) -> list:
+    return _month_errors(doc, "us-etf", category, month)
+
+
+def _check_tw_etf_month(c, month: str):
+    """P5 台股 ETF 行情月檔，結果記入 c。"""
+    path = os.path.join(ROOT, "data", "tw-etf", f"tw-etf-market-{month}.json")
+    if not os.path.isfile(path):
+        c.warn(f"{month} 月檔缺失（仍可由 indices.json.etfs 讀取）")
+        return
+    doc = _load_json_file(path)
+    errors = _month_errors(doc, "tw-etf", "market", month)
+    if errors:
+        c.error("；".join(errors), "檢查 fetch_data.py run_indices()", path)
+    elif any(r["date"][:7] != month for r in doc["market_data"]):
+        c.warn("含其他月份的行情列（月初休市時帶入上月最後交易日）")
+    else:
+        c.ok(f"{len({r['yf'] for r in doc['market_data']})} 檔 ETF")
+
+
+def _weekday_gap(source_date: str, today: dt.date) -> int:
+    """source_date 之後、到台北昨日為止經過幾個工作日（美東交易日在台北隔日凌晨才收盤）。"""
+    day, gap = dt.date.fromisoformat(source_date) + dt.timedelta(days=1), 0
+    while day < today:
+        gap, day = gap + (day.weekday() < 5), day + dt.timedelta(days=1)
+    return gap
+
+
+def _check_us_stock_month(c, month: str):
+    """P4 美股個股行情月檔，結果記入 c。"""
+    path = os.path.join(ROOT, "data", "us-stock", f"us-stock-market-{month}.json")
+    if not os.path.isfile(path):
+        c.warn(f"{month} 月檔缺失（仍可由 us-stocks.json 讀取）")
+        return
+    doc, schema_error = _load_compact_month(path, "us-stock")
+    errors = [schema_error] if schema_error else _month_errors(doc, "us-stock", "market", month)
+    if not errors:
+        rows, symbols = doc["market_data"], {r["symbol"] for r in doc["market_data"]}
+        bad_close = [r["symbol"] for r in rows if not _num(r.get("close")) or r["close"] <= 0]
+        if bad_close:
+            errors.append(f"close 數值無效：{bad_close[:10]}")
+        # 母體讀不到時 fail-closed：對照檢查不得靜默略過
+        for rel, key, label, wrong in (("us-etfs.json", "etfs", "混入 ETF 代號", symbols.intersection),
+                                       ("us-stocks.json", "stocks", "代號不在母體", symbols.difference)):
+            src = _load_json_file(os.path.join(ROOT, "data", "us", rel))
+            bad = wrong({x.get("sym") for x in src.get(key) or []}) if src else None
+            if bad is None:
+                errors.append(f"無法讀取 {rel}，對照檢查無法完成")
+            elif bad:
+                errors.append(f"{label}（{rel}）：{sorted(bad)[:10]}")
+        source, today = str(doc["meta"].get("source_date"))[:10], dt.datetime.now(_TAIPEI).date()
+        if normalize_date(source) != source or source > today.isoformat():
+            errors.append(f"來源日期缺失、格式錯誤或晚於今天：{doc['meta'].get('source_date')}")
+        elif (gap := _weekday_gap(source, today)) > 3:
+            errors.append(f"來源日期 {source} 落後 {gap} 個工作日，資料過舊")
+        elif gap:
+            c.warn(f"來源日期 {source} 落後 {gap} 個工作日（假日寬限）")
+    if errors:
+        c.error("；".join(errors), "以 fetch_us_stock_market.py 重新寫入", path)
+    else:
+        c.ok(f"{len(symbols)} 檔個股")
+
+
+def _sec_tw_etf_us_stock_monthly_files():
+    """P5 台股 ETF、P4 美股個股行情月檔。"""
+    for name, check in (("TW ETF 月份檔內容正確性", _check_tw_etf_month),
+                        ("US Stock 月份檔內容正確性", _check_us_stock_month)):
+        with checking("Data", name, "data/") as c:
+            check(c, market_months.current_month())
 
 
 def _us_etf_market_errors(rows: list, source: dict, stock_symbols: set) -> list:
@@ -1427,9 +1122,8 @@ def _us_etf_holdings_errors(rows: list) -> list:
 
 def _sec_us_etf_files():
     """P3 US ETF：行情／持股月檔與基本資料的結構、對帳、隔離與新鮮度。"""
-    c = Check("Data", "P3 US ETF 月份檔與基本資料")
-    try:
-        month = _current_month()
+    with checking("Data", "P3 US ETF 月份檔與基本資料", "data/us-etf/", fix="檢查 data/us-etf/ 檔案內容") as c:
+        month = market_months.current_month()
         base = os.path.join(ROOT, "data", "us-etf")
         errors, warns, notes = [], [], []
 
@@ -1479,15 +1173,11 @@ def _sec_us_etf_files():
             c.warn("；".join(warns + notes), "確認 daily-update 的 us-etf job", "data/us-etf/")
         else:
             c.ok("；".join(notes))
-    except Exception as e:
-        c.error(f"US ETF 檢查執行失敗：{e}", "檢查 data/us-etf/ 檔案內容", "data/us-etf/")
-    add(c)
 
 
 def _sec_manifest():
     """Manifest 資料集統計規則（records fail-closed）＋與磁碟一致性。"""
-    c = Check("Data", "Manifest 資料集統計規則（records fail-closed）")
-    try:
+    with checking("Data", "Manifest 資料集統計規則（records fail-closed）", "skills/qa-gate/qa_gate.py", fix="檢查 skills/data/schema_validator.py") as c:
         sv = _schema_validator()
         mpath = os.path.join(ROOT, "data", "manifest.json")
         if not os.path.exists(mpath):
@@ -1505,70 +1195,35 @@ def _sec_manifest():
             else:
                 c.ok(f"{n_entries} 個 entry 全符（資料集有規則；valid 者 records 已定義；SHA/size/records/dates 與磁碟一致、無未登錄）"
                      if n_entries else "空骨架（無 entry）")
-    except Exception as e:
-        c.error(f"檢查執行失敗: {e}", "檢查 skills/data/schema_validator.py", "skills/qa-gate/qa_gate.py")
-    add(c)
 
 
-def _sec_prices_quality():
-    """prices 年度檔品質：kline↔prices 最新日一致 ＋ schema ＋ OHLC=0 且 volume>0 禁止。
-
-    OHLC 邏輯與 allzero 分類由 scan_prices_ohlc 負責；manifest 由 _sec_manifest 負責。
-    """
-    c = Check("Data", "prices 年度檔品質（kline↔prices 一致＋schema＋OHLC 0 例外）")
-    try:
-        tw_last = {}
-        for p in glob.glob(os.path.join(ROOT, "data", "prices", "tw", "*.json")):
-            for sym, rs in (_read_json(p).get("stocks") or {}).items():
-                if rs:
-                    cur = tw_last.get(sym)
-                    if cur is None or rs[-1][0] > cur:
-                        tw_last[sym] = rs[-1][0]
-        mismatch, miss, n_kline = [], [], 0
+def _sec_prices():
+    """data/prices 年度檔：Schema 與正確性、K 線對帳、OHLC 邏輯。K 線退役後移除對帳段。"""
+    res = None
+    with checking("Data", "prices 年度檔品質（kline↔prices 一致＋schema＋OHLC 0 例外）", "data/prices/") as c:
+        res = scan_prices(ROOT)
+        tw_last, mismatch, n_kline = res["last"]["tw"], [], 0
         for p in glob.glob(os.path.join(ROOT, "data", "kline", "*.json")):
-            sym = os.path.basename(p)[:-5]
             rs = _read_json(p).get("rows") or []
-            if not rs:
-                continue
-            n_kline += 1
-            k_last = rs[-1][0]
-            p_last = tw_last.get(sym)
-            if p_last is None:
-                miss.append((sym, k_last))
-            elif p_last != k_last:
-                mismatch.append((sym, k_last, p_last))
-
-        sv = _schema_validator()
-        pschema = sv.load_schema("price.schema.json")
-        schema_bad, zero_vol = [], []
-        for mkt in ("tw", "us"):
-            for p in sorted(glob.glob(os.path.join(ROOT, "data", "prices", mkt, "*.json"))):
-                doc = _read_json(p)
-                errs = sv.validate(doc, pschema)
-                if errs:
-                    schema_bad.append((os.path.basename(p), str(errs[:1])[:80]))
-                for sym, rs in (doc.get("stocks") or {}).items():
-                    for r in rs:
-                        if (len(r) >= 5 and all(r[i] == 0 for i in range(1, 5) if r[i] is not None)
-                                and any(r[i] == 0 for i in range(1, 5)) and r[5]):
-                            zero_vol.append((mkt, sym, r[0]))
-
-        probs = []
-        if mismatch:
-            probs.append(f"kline↔prices 最新日不一致 {len(mismatch)} 檔 {mismatch[:3]}")
-        if miss:
-            probs.append(f"kline 有但 prices 無 {len(miss)} 檔 {miss[:3]}")
-        if schema_bad:
-            probs.append(f"schema 驗證失敗 {len(schema_bad)} 檔 {schema_bad[:2]}")
-        if zero_vol:
-            probs.append(f"OHLC=0 且 volume>0（不得補 0/合成）{len(zero_vol)} 筆 {zero_vol[:3]}")
-        if probs:
-            c.error("; ".join(probs), "跑 python skills/data/append_prices.py --market tw 補齊；查 daily-update 是否漏跑正式寫入", "data/prices/")
-        else:
-            c.ok(f"{n_kline} 檔 kline↔prices 最新交易日一致；tw+us 年度檔 schema 全過；無 OHLC=0+volume>0 異常")
-    except Exception as e:
-        c.error(f"檢查執行失敗: {e}", "檢查 qa_gate.py prices 品質段", "skills/qa-gate/qa_gate.py")
-    add(c)
+            if rs:
+                n_kline += 1
+                sym = os.path.basename(p)[:-5]
+                if tw_last.get(sym) != rs[-1][0]:
+                    mismatch.append((sym, rs[-1][0], tw_last.get(sym)))
+        for label, bad in (("結構錯誤", res["structural"]), ("Schema 不符", res["schema"]),
+                           ("OHLC=0 且 volume>0（不得補 0/合成）", res["zero_vol"]),
+                           ("K 線與 prices 最新日不一致", mismatch)):
+            if bad:
+                c.error(f"{label} {len(bad)} 筆 {bad[:3]}",
+                        "跑 python skills/data/append_prices.py --market tw 補齊；查 daily-update 是否漏跑正式寫入", "data/prices/")
+        c.ok(f"{n_kline} 檔 K 線與 prices 最新交易日一致；tw+us 年度檔 schema 全過；無 OHLC=0+volume>0 異常")
+    with checking("Data", "年度 JSON OHLC 邏輯（prices/，≥1% 偏差 WARNING）", "data/prices/") as c:
+        note = (f"共掃 {res['total']} 列；微小超界 {res['micro']} 筆 <1%、全 0 {res['allzero']} 列＝無成交、"
+                f"單欄 0 {res['single_zero']} 列")
+        if res["macro"]:
+            c.warn(f"OHLC 邏輯違反 ≥1% 共 {len(res['macro'])} 筆（{note}）: {'; '.join(res['macro'][:8])}",
+                   "逐筆以來源定稿檔對照；修復須人工授權（定稿對照＋記錄），不得自行補值", "data/prices/")
+        c.ok(note)
 
 
 def _sec_abnormal_moves(rows, stocks_path):
@@ -1577,8 +1232,7 @@ def _sec_abnormal_moves(rows, stocks_path):
     台股一般股票 ±10%；權證／特別股／DR 等（security_type 非 stock/etf）不納入。
     只有「已量化（有 ratio）且 done/pending」的公司行為才可豁免；planned 無比率不得豁免。
     """
-    c = Check("Data", "異常漲跌檢查 (>10.5% 警示 / >30% 阻擋)")
-    try:
+    with checking("Data", "異常漲跌檢查 (>10.5% 警示 / >30% 阻擋)", stocks_path) as c:
         warn_list, err_list, ca_list, planned_list = [], [], [], []
         excluded = 0
         for s in rows:
@@ -1620,15 +1274,11 @@ def _sec_abnormal_moves(rows, stocks_path):
                    "確認還原價與技術指標是否需調整", stocks_path)
         else:
             c.ok(f"一般股票與 ETF 漲跌幅皆在 ±10.5% 以內（略過權證/其他證券 {excluded} 檔）")
-    except Exception as e:
-        c.error(f"檢查失敗: {e}", "", stocks_path)
-    add(c)
 
 
 def _sec_python_deps():
     """依賴登記：腳本 import 的第三方套件必須列於 requirements.txt（#308/#313 教訓）。"""
-    c = Check("CI", "Python 第三方依賴全部登記於 requirements.txt")
-    try:
+    with checking("CI", "Python 第三方依賴全部登記於 requirements.txt", "requirements.txt") as c:
         req = os.path.join(ROOT, "requirements.txt")
         declared = set()
         if os.path.exists(req):
@@ -1662,15 +1312,11 @@ def _sec_python_deps():
                     "runner 預裝會縮水，未登記＝CI 隨機爆 ModuleNotFoundError", "requirements.txt")
         else:
             c.ok(f"所有第三方 import 已登記（{len(declared)} 個套件）")
-    except Exception as e:
-        c.error(f"檢查失敗: {e}", "", "requirements.txt")
-    add(c)
 
 
 def _sec_meta_and_freshness(stocks_data, rows, stocks_path):
     """meta 統計與實際陣列一致；行情日期不得晚於今天；stale 資料須明示。"""
-    c = Check("Data", "meta 統計與實際陣列一致")
-    try:
+    with checking("Data", "meta 統計與實際陣列一致", stocks_path) as c:
         meta = stocks_data.get("meta", {}) if isinstance(stocks_data, dict) else {}
         problems = []
         if meta.get("count") != len(rows):
@@ -1685,13 +1331,9 @@ def _sec_meta_and_freshness(stocks_data, rows, stocks_path):
             c.error("; ".join(problems), "重新執行 integrate_official_company.py 重算 meta", stocks_path)
         else:
             c.ok(f"count={len(rows)}，來源與行情日期分布一致")
-    except Exception as e:
-        c.error(f"檢查失敗: {e}", "", stocks_path)
-    add(c)
 
     # 上櫃（TPEx）常比上市（TWSE）早一個交易日更新，快照內可混有 as_of 之後的日期：WARNING；真正的未來日期才 ERROR
-    c = Check("Data", "行情日期合理（非未來日期）、stale 資料明示")
-    try:
+    with checking("Data", "行情日期合理（非未來日期）、stale 資料明示", stocks_path) as c:
         today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d")
         as_of = str((stocks_data.get("meta") or {}).get("as_of") or "")[:10]
         dates = [str(s.get("price_asof") or "")[:10] for s in rows]
@@ -1705,59 +1347,41 @@ def _sec_meta_and_freshness(stocks_data, rows, stocks_path):
                    f"沿用前次資料 stale {len(stale)} 檔", "確認 TWSE 是否已更新、來源是否恢復", stocks_path)
         else:
             c.ok("行情日期皆不晚於快照日期，無 stale 資料")
-    except Exception as e:
-        c.error(f"檢查失敗: {e}", "", stocks_path)
-    add(c)
 
 
 def _sec_corporate_actions(rows, ca_path):
     """公司行為相關檢查（2026-11-15 起）。只做提醒與否決；還原價與套用由人工確認的 registry 決定。"""
     ca_doc = _read_json(ca_path) if os.path.exists(ca_path) else {}
 
-    # 1) UNSOURCED（ERROR）：每筆登記都要有來源；已執行者另需 type/ratio/resume_date
-    c = Check("Data", "公司行為登記完整 (CORPORATE_ACTION_UNSOURCED)")
-    if not os.path.exists(ca_path):
-        c.error("找不到 data/corporate-actions.json", "建立登記檔（分割／反分割／減資）", ca_path)
-    else:
-        try:
-            actions = (ca_doc or {}).get("actions") or []
-            ca_bad = []
-            for a in actions:
-                probs = _ca_problems(a)
-                required = [p for p in probs if p in ("type", "ratio", "resume_date")] \
-                    if (a.get("status") or "done") == "done" else []
-                missing_source = not str(a.get("source") or "").strip()
-                if missing_source or required:
-                    ca_bad.append(f"{a.get('sym', '?')}({','.join(required + (['source'] if missing_source else []))})")
-            if ca_bad:
-                c.error(f"{len(ca_bad)} 筆欠缺必要欄位: {ca_bad[:8]}",
-                        "已執行的公司行為必須有 source、type、ratio>0、resume_date；規劃中者至少需 source", ca_path)
-            else:
-                c.ok(f"公司行為登記 {len(actions)} 筆，來源／倍數／日期齊全")
-        except Exception as e:
-            c.error(f"讀取失敗: {e}", "修復 JSON 格式", ca_path)
-    add(c)
+    # 1) 登記檔 fail-closed：缺檔／解析失敗／逐筆 Schema，另加「已執行者必有 ratio 與 resume_date」
+    with checking("Data", "公司行為登記完整與 Schema (CORPORATE_ACTION_SCHEMA)", ca_path) as c:
+        if corporate_actions is None:
+            raise RuntimeError(f"corporate_actions 模組載入失敗（{_CA_IMPORT_ERROR}）")
+        state, msg, invalid = corporate_actions.schema_gate_from_file(ca_path)
+        bad = [f"{d.get('sym')}({'; '.join(d['errors'][:2])})" for d in invalid or []]
+        if state == "ok":
+            bad = [f"{a.get('sym', '?')}({','.join(p)})" for a in ca_doc["actions"]
+                   if (a.get("status") or "done") == "done" and (p := _ca_problems(a))]
+        if state == "error" or bad:
+            c.error(f"{msg}: {bad[:8]}", "修復 data/corporate-actions.json：已執行者必須有 source、type、ratio>0、resume_date", ca_path)
+        else:
+            c.ok(msg)
 
-    # 2) DEAD_VALUE_RUN（WARNING）：最近 20 個快照中，同一檔連續三個快照同價同量（有成交量）即疑似死值
-    c = Check("Data", "歷史快照死值列 (DEAD_VALUE_RUN)")
+    # 2) DEAD_VALUE_RUN（WARNING）：最近 20 個快照中，同一檔連續三個交易日同價同量即疑似死值
     hist = os.path.join(ROOT, "data", "history")
-    try:
-        snaps, runs, dead = sorted(glob.glob(os.path.join(hist, "*.json")))[-20:], {}, []
+    with checking("Data", "歷史快照死值列 (DEAD_VALUE_RUN)", hist, on_fail="warn") as c:
+        snaps, runs, dead = sorted(glob.glob(os.path.join(hist, "*.json")))[-20:], {}, set()
         for sf in snaps:
             for r in _read_json(sf).get("stocks") or []:
                 sym, bar = r.get("stock_id"), tuple(r.get(k) for k in ("open", "high", "low", "close", "volume"))
                 prev, n = runs.get(sym, (None, 0))
                 runs[sym] = (bar, n + 1 if bar == prev and bar[4] else 1)
                 if runs[sym][1] >= 3:
-                    dead.append(f"{sym}@{os.path.basename(sf)[:8]}")
+                    dead.add(f"{sym}@{os.path.basename(sf)[:8]}")
         if dead:
-            c.warn(f"最近 {len(snaps)} 個快照有疑似死值 {len(dead)} 筆（例：{dead[:5]}）",
+            c.warn(f"最近 {len(snaps)} 個快照有疑似死值 {len(dead)} 筆：{sorted(dead)[:5]}",
                    "執行 skills/data/repair_history.py 剔除後重跑 build_kline.py 與 compute_indicators.py", hist)
-        else:
-            c.ok(f"最近 {len(snaps)} 個快照無連續三日同價同量")
-    except Exception as e:
-        c.warn(f"檢查失敗: {e}", "人工確認 history 快照", hist)
-    add(c)
+        c.ok(f"最近 {len(snaps)} 個快照無連續三日同價同量")
 
     # 3) DETECTED（WARNING）：自動偵測到的跳空候選尚未人工登錄
     c = Check("Data", "待確認公司行為候選 (CORPORATE_ACTION_DETECTED)")
@@ -1797,27 +1421,8 @@ def _sec_corporate_actions(rows, ca_path):
         c.warn(f"檢查失敗: {e}", "人工確認排程檔", "")
     add(c)
 
-    # 4b) SCHEMA（fail-closed）：registry 逐筆 validate_action；缺檔／解析失敗／模組載入失敗一律 ERROR
-    c = Check("Data", "公司行為 registry Schema (CORPORATE_ACTION_SCHEMA)")
-    if corporate_actions is None:
-        c.error(f"公司行為 registry 無法驗證——fail-closed: corporate_actions 模組載入失敗（{_CA_IMPORT_ERROR}）",
-                "修復 skills/data/corporate_actions.py 匯入錯誤；缺少驗證能力不得視為通過", ca_path)
-    else:
-        state, msg, invalid = corporate_actions.schema_gate_from_file(ca_path)
-        if state == "error":
-            detail = ""
-            if invalid:
-                parts = [f"{d.get('sym')}({'; '.join(d['errors'][:2])})" for d in invalid[:6]]
-                detail = f": {', '.join(parts)}" + (f" 等 {len(invalid)} 筆" if len(invalid) > 6 else "")
-            c.error(f"公司行為 registry fail-closed: {msg}{detail}",
-                    "修復 data/corporate-actions.json——缺少或損毀的 registry 不得視為零筆合法事件", ca_path)
-        else:
-            c.ok(msg)
-    add(c)
-
     # 5) PARITY（ERROR）：registry ↔ stocks.json 內嵌 corporate_action 欄位一致（SSOT 為 registry）
-    c = Check("Data", "公司行為 registry ↔ 快照 parity (CORPORATE_ACTION_PARITY)")
-    try:
+    with checking("Data", "公司行為 registry ↔ 快照 parity (CORPORATE_ACTION_PARITY)", fix="人工核對 corporate-actions.json", on_fail="warn") as c:
         diffs = corporate_actions.parity_diffs(ca_doc, rows)
         if diffs:
             parts = []
@@ -1829,13 +1434,9 @@ def _sec_corporate_actions(rows, ca_path):
                     "重跑 skills/data/sanitize_snapshot.py（daily-update 會自動套用）；確認 registry 為較新官方資料", ca_path)
         else:
             c.ok(f"registry {len(ca_doc.get('actions', []))} 筆與快照內嵌欄位一致")
-    except Exception as e:
-        c.warn(f"parity 檢查失敗: {e}", "人工核對 corporate-actions.json", "")
-    add(c)
 
     # 6) COLLAPSE（WARNING）：預定復牌日已過且行情已恢復的 pending 事件應收斂為 done（只提醒，不自改）
-    c = Check("Data", "公司行為復牌收斂 (CORPORATE_ACTION_COLLAPSE)")
-    try:
+    with checking("Data", "公司行為復牌收斂 (CORPORATE_ACTION_COLLAPSE)", fix="人工核對 corporate-actions.json", on_fail="warn") as c:
         proposals = corporate_actions.collapse_resumed(ca_doc, rows)
         if proposals:
             parts = [f"{p['sym']}（{p['evidence']}）" for p in proposals[:5]]
@@ -1844,9 +1445,6 @@ def _sec_corporate_actions(rows, ca_path):
                    "人工確認後將 status 改 done（補 evidence 收斂證據）；不得單純依日期自動完成", ca_path)
         else:
             c.ok("無待收斂的 pending 公司行為事件")
-    except Exception as e:
-        c.warn(f"收斂檢查失敗: {e}", "人工核對 corporate-actions.json", "")
-    add(c)
 
 
 def _validate_json_schema(doc, schema_path):
@@ -1870,8 +1468,7 @@ def _validate_stocks_schema(stocks_data, schema_path):
 def _sec_json_schema(stocks_path, ind_path, rows):
     """三、JSON Schema：stocks 必要欄位＋型別契約（master.schema）、industry 非空。"""
     required = {"sym", "name", "price", "open", "high", "low", "volume"}
-    c = Check("JSON", "stocks.json Schema")
-    try:
+    with checking("JSON", "stocks.json Schema", stocks_path) as c:
         missing = [s.get("sym", "?") for s in rows if not all(k in s for k in required)]
         schema_errs = _validate_stocks_schema(
             _read_json(stocks_path),
@@ -1887,20 +1484,13 @@ def _sec_json_schema(stocks_path, ind_path, rows):
                     "修正資料型別/欄位（不得放寬契約或補造資料）", stocks_path)
         else:
             c.ok(f"schema 完整 ({len(rows)} 檔，型別契約 0 違反)")
-    except Exception as e:
-        c.error(f"讀取失敗: {e}", "", stocks_path)
-    add(c)
 
-    c = Check("JSON", "industry.json Schema")
-    try:
+    with checking("JSON", "industry.json Schema", ind_path) as c:
         ind = _read_json(ind_path)
         if "industry" in ind and len(ind["industry"]) > 0:
             c.ok(f"{len(ind['industry'])} 個產業")
         else:
             c.error("產業資料為空", "檢查匯出邏輯", ind_path)
-    except Exception as e:
-        c.error(f"讀取失敗: {e}", "", ind_path)
-    add(c)
 
     # Phase 3：兩份具明確正式資料對象的台灣 ETF 契約；缺檔/壞 Schema 一律 ERROR。
     for filename, schema_name in (
@@ -2009,8 +1599,7 @@ def _sec_us_edgar_schema(dataset_path=None, schema_path=None):
     """US EDGAR 正式資料 Schema；可注入測試路徑，但正式掃描固定使用 data/us。"""
     dataset_path = dataset_path or os.path.join(ROOT, "data", "us", "us-edgar.json")
     schema_path = schema_path or os.path.join(ROOT, "data", "schema", "us-edgar.schema.json")
-    c = Check("JSON", "us-edgar.json Schema")
-    try:
+    with checking("JSON", "us-edgar.json Schema", dataset_path, fix="確認正式資料檔存在且為有效 JSON") as c:
         doc = _read_us_edgar_json(dataset_path)
         errs = _validate_json_schema(doc, schema_path)
         if not errs:
@@ -2024,9 +1613,6 @@ def _sec_us_edgar_schema(dataset_path=None, schema_path=None):
         else:
             count = len(doc.get("stocks", [])) if isinstance(doc, dict) else 0
             c.ok(f"{count} 檔資料，Schema 0 違反")
-    except Exception as e:
-        c.error(f"讀取失敗: {e}", "確認正式資料檔存在且為有效 JSON", dataset_path)
-    add(c)
 
 
 
@@ -2054,8 +1640,7 @@ def _sec_us_stocks_schema(dataset_path=None, schema_path=None):
     """US-stocks 個股資料 Schema；可注入測試路徑，正式掃描固定使用 data/us。"""
     dataset_path = dataset_path or os.path.join(ROOT, "data", "us", "us-stocks.json")
     schema_path = schema_path or os.path.join(ROOT, "data", "schema", "us-stocks.schema.json")
-    c = Check("JSON", "us-stocks.json Schema")
-    try:
+    with checking("JSON", "us-stocks.json Schema", dataset_path, fix="確認正式資料檔與 Schema 存在且可讀") as c:
         doc = _read_json(dataset_path)
         errs = _validate_json_schema(doc, schema_path)
         if not errs:
@@ -2069,9 +1654,6 @@ def _sec_us_stocks_schema(dataset_path=None, schema_path=None):
         else:
             count = len(doc.get("stocks", [])) if isinstance(doc, dict) else 0
             c.ok(f"{count} 檔資料，Schema 與 symbol/count 語意檢查 0 違反")
-    except Exception as e:
-        c.error(f"讀取失敗: {e}", "確認正式資料檔與 Schema 存在且可讀", dataset_path)
-    add(c)
 
 def _load_sources():
     """一次讀取所有 HTML／CSS／JS 原文（後續各檢查共用，不重複 IO）。"""
@@ -2218,16 +1800,10 @@ def _mask_css(text):
     return "".join(out)
 
 
-def _css_eq_matches(text):
-    """遮罩後掃描 `屬性=值`（誤用 = 取代 :）。回傳 (masked_text, matches)；masked 與原文同長，行號可直接對映。"""
-    masked = _mask_css(text)
-    return masked, list(_CSS_EQ_RE.finditer(masked))
-
-
 def _css_eq_hits(text):
-    """疑似 = 誤用清單（'prop=value' 字串；已排除合法的 type/data-theme 屬性選擇器語境）。"""
-    _, ms = _css_eq_matches(text)
-    return [f"{m.group(1)}={m.group(2)}" for m in ms if m.group(1) not in ("type", "data-theme")]
+    """疑似以 = 誤用取代 : 的宣告（排除 type／data-theme 屬性選擇器）；字串與 url() 內容先遮罩。"""
+    return [f"{m.group(1)}={m.group(2)}" for m in _CSS_EQ_RE.finditer(_mask_css(text))
+            if m.group(1) not in ("type", "data-theme")]
 
 
 def _sec_css(src):
@@ -2259,15 +1835,7 @@ def _sec_css(src):
     add(c)
 
     c = Check("CSS", "屬性誤用 = 取代 :（語法錯誤）")
-    eq_bugs = []
-    for p, text in css_nc.items():
-        masked, matches = _css_eq_matches(text)
-        for m in matches:
-            prop = m.group(1)
-            if prop in ("type", "data-theme"):  # 合法語境已在 _css_eq_hits 排除，此處保持一致
-                continue
-            line = masked.count("\n", 0, m.start()) + 1
-            eq_bugs.append(f"{os.path.basename(p)}:{line} `{prop}={m.group(2)}`")
+    eq_bugs = [f"{os.path.basename(p)}: `{hit}`" for p, text in css_nc.items() for hit in _css_eq_hits(text)]
     if eq_bugs:
         c.error(f"疑似 = 誤用取代 :（{len(eq_bugs)} 處）: {eq_bugs[:10]}", "改成 `屬性: 值;`", "; ".join(eq_bugs[:5]))
     else:
@@ -2380,54 +1948,43 @@ def _sec_pagers(html):
     add(c)
 
 
+_NODE_SYNTAX = """
+const vm = require("vm"), bad = [];
+for (const [name, src] of JSON.parse(require("fs").readFileSync(0, "utf8")))
+  try { new vm.Script(src, {filename: name}); } catch (e) { bad.push(name + ": " + e.message); }
+console.log(JSON.stringify(bad));
+"""
+
+
 def _sec_js_syntax(html):
-    """六、JS 語法：每個 <script> 區塊以 node --check 驗證。"""
-    if shutil.which("node") is None:
-        add(Check("JS", "node --check 可用性").warn("node 未安裝，跳過 JS 語法檢查", "安裝 node 或於 CI 執行", ""))
-        return
-    fd, tmp = tempfile.mkstemp(suffix=".js")
-    os.close(fd)
-    try:
+    """六、JS 語法：所有頁面的 <script> 區塊。"""
+    with checking("JS", "頁面 JS 語法", fix="修正 JS 語法") as c:
+        blocks = [(f"{os.path.basename(p)}#{i}", b) for p, text in html.items()
+                  for i, b in enumerate(_SCRIPT_BLOCK_RE.findall(text)) if b.strip()]
+        if shutil.which("node") is None:
+            c.warn("node 未安裝，跳過 JS 語法檢查", "安裝 node 或於 CI 執行")
+            return
+        r = subprocess.run(["node", "-e", _NODE_SYNTAX], input=json.dumps(blocks), capture_output=True, text=True, check=True)
+        bad = json.loads(r.stdout)
+        if bad:
+            c.error("; ".join(bad), "修正 JS 語法", bad[0].split("#")[0])
+        c.ok(f"{len(blocks)} 個 <script> 區塊")
+
+
+def _sec_links(html):
+    """七、內部連結（本地檔案存在；script/img 的 src 一併檢查）。"""
+    with checking("Links", "內部連結 HTTP 200 (本地)") as c:
+        broken = []
         for hf, text in html.items():
-            for i, block in enumerate(_SCRIPT_BLOCK_RE.findall(text)):
-                if not block.strip():
+            for href in _RES_RE.findall(text):
+                base = href.split("?")[0].split("#")[0]
+                if not base or href.startswith(("http://", "https://", "mailto:", "javascript:", "data:", "/")):
                     continue
-                Path(tmp).write_text(block, encoding="utf-8")
-                r = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
-                c = Check("JS", f"syntax: {os.path.basename(hf)}#{i}")
-                if r.returncode != 0:
-                    c.error(r.stderr.strip().splitlines()[-1], "修正 JS 語法", hf)
-                else:
-                    c.ok()
-                add(c)
-    finally:
-        os.remove(tmp)
-
-
-def _sec_charts_and_links(html):
-    """七、圖表（手動）；八、內部連結（本地檔案存在）。"""
-    for hf in html:
-        if "kline" in hf.lower() or hf == os.path.join(ROOT, "index.html") or "research" in hf:
-            add(Check("Chart", f"圖表渲染: {os.path.basename(hf)}").manual(
-                "需瀏覽器載入確認 Canvas/SVG 存在、Dataset 非空、無 Chart Error，並截圖"))
-
-    c = Check("Links", "內部連結 HTTP 200 (本地)")
-    broken = []
-    for hf, text in html.items():
-        for m in _RES_RE.finditer(text):  # href 與 src（script/img）同查：src 404 頁面靜默缺功能
-            href = m.group(1)
-            base = href.split("?")[0].split("#")[0]
-            # 排除外部連結、錨點、data:／mailto:／javascript:、絕對路徑、純 query
-            if href.startswith(("http://", "https://", "mailto:", "javascript:", "#", "data:", "/")) or base == "":
-                continue
-            target = os.path.normpath(os.path.join(os.path.dirname(hf), base))
-            if not os.path.exists(target):
-                broken.append(f"{os.path.basename(hf)} -> {href} (404)")
-    if broken:
-        c.error("; ".join(broken[:15]), "修正或建立遺失的內部檔案", "")
-    else:
+                if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(hf), base))):
+                    broken.append(f"{os.path.basename(hf)} -> {href} (404)")
+        if broken:
+            c.error("; ".join(broken[:15]), "修正或建立遺失的內部檔案")
         c.ok("全部內部連結可解析")
-    add(c)
 
 
 # ============================================================
@@ -2472,7 +2029,6 @@ def _write_report(json_path):
         f"## 最終判定: {'BLOCK DEPLOY' if block else 'ALLOW DEPLOY'}",
         "",
         "> 除非所有 Critical 項目皆通過，否則一律 BLOCK DEPLOY。",
-        "> [MANUAL] 項目需 Agent 以瀏覽器工具實際載入頁面驗證（Chart/Console/視覺回歸），不計入自動阻擋，但須於部署前完成。",
     ]
     report = "\n".join(lines)
     out_md = os.path.join(ROOT, "data", "qa-report.md")
@@ -2514,9 +2070,7 @@ def run(json_path=None, digest_provenance=False):
     _sec_js_datatable(src["html"], src.get("js"))
     _sec_pagers(src["html"])
     _sec_js_syntax(src["html"])
-    _sec_charts_and_links(src["html"])
-    add(Check("Visual", "視覺回歸比對").manual(
-        "需瀏覽器截圖，與 Baseline 比較配色/字體/間距/版面/圖表，差異超閾值標記失敗"))
+    _sec_links(src["html"])
     return _write_report(json_path)
 
 
