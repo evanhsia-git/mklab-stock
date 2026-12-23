@@ -241,10 +241,10 @@ class PagesPayloadTests(unittest.TestCase):
                 build_pages.main()
             for rel in build_pages.UNPUBLISHED_DATA:
                 self.assertFalse((out / rel).exists(), rel)
-            closes = {s: json.loads((out / f"data/us/closes/{s}.json").read_text(encoding="utf-8"))["rows"] for s in ("AAPL", "SPLT")}
-            self.assertEqual(closes["AAPL"], [["2025-12-30", 100], ["2025-12-31", 101], ["2026-01-02", 102], ["2026-01-05", 103]],
+            closes = {s: json.loads((out / f"data/us/ohlc/{s}.json").read_text(encoding="utf-8"))["rows"] for s in ("AAPL", "SPLT")}
+            self.assertEqual(closes["AAPL"], [[d, c, c, c, c] for d, c in (("2025-12-30", 100), ("2025-12-31", 101), ("2026-01-02", 102), ("2026-01-05", 103))],
                              "跨年度合併、排序並去除重複日期")
-            self.assertEqual(closes["SPLT"], [["2026-01-02", 101]], "未還原的分割前價格不得混入")
+            self.assertEqual(closes["SPLT"], [["2026-01-02", 101, 101, 101, 101]], "未還原的分割前價格不得混入")
             for rel in ("data/kline/2330.json", "data/history/20261218.json"):
                 self.assertTrue((out / rel).is_file(), rel)
             self.assertTrue((out / "data" / "stocks.json").is_file())

@@ -1329,7 +1329,8 @@ async function t(name, fn) {
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const { loadScript, ROOT } = require('./_js');
 const R = loadScript('assets/js/mklab-returns.js').exports;
-const B = loadScript('assets/js/mklab-backtest.js').exports;
+const CHART = loadScript('assets/js/mklab-chart.js').window.MKLAB.chart;
+const B = loadScript('assets/js/mklab-backtest.js', { window: { MKLAB: { chart: CHART } } }).exports;
 
 let pass = 0, fail = 0;
 async function t(name, fn) {
@@ -1391,16 +1392,19 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     broken = false;
     near((await RR.loadKline('0000')).rows[0].c, 10);
   });
-  await t('loadKline：美股代號讀建置時產生的收盤檔，台股讀 K 線', async () => {
+  await t('loadKline：美股讀建置時產生的日線，台股讀 K 線；開高低一併還原，缺值以收盤代替', async () => {
     const urls = [];
     const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
-      fetch: async u => { urls.push(u); return { ok: true, json: async () => ({ asof: 'x', rows: [['2026-12-21', 100], ['2026-12-22', 110]] }) }; },
+      fetch: async u => { urls.push(u); return { ok: true, json: async () => ({ asof: 'x', rows: [['2026-12-21', null, 102, 98, 100], ['2026-12-22', 108, 112, 106, 110]] }) }; },
       window: { MKLAB: { data: { json: async () => ({ actions: [] }) } } },
     });
     const k = await RR.loadKline('BRK-B');
     near(B.lump(k, '2026-12-21', 1000).pnl, 100);
+    assert.deepStrictEqual(list(k.rows[0]), { d: '2026-12-21', o: 100, h: 102, l: 98, c: 100, raw: 100 });
+    const adj = R.adjustRows([{ d: '2026-03-24', o: 220, h: 440, l: 110, c: 440 }, { d: '2026-03-31', o: 20, h: 20, l: 20, c: 20 }], [SPLIT]).rows[0];
+    assert.deepStrictEqual(list(adj), { d: '2026-03-24', o: 10, h: 20, l: 5, c: 20, raw: 440 });
     await RR.loadKline('00878');
-    assert.deepStrictEqual(urls, ['data/us/closes/BRK-B.json', 'data/kline/00878.json']);
+    assert.deepStrictEqual(urls, ['data/us/ohlc/BRK-B.json', 'data/kline/00878.json']);
   });
   await t('扣款日：各時區都不漂移（每週同星期、每月同日、月底取當月最後一天）', () => {
     const old = process.env.TZ;
@@ -1420,6 +1424,55 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     assert.strictEqual(r.skipped, 2);
     near(r.value, 1000 / 10 * 20 + 1000);
     assert.strictEqual(B.rowOnOrBefore(k, '2025-08-23', 7), null);
+  });
+  // 策略回測：開盤價刻意與收盤價不同，才驗得出成交在隔日開盤
+  const bars = closes => ({ actions: [], applied: [], rows: closes.map((c, i) => ({ d: B.addDays('2026-01-01', i), o: c + 1, h: c + 2, l: c - 2, c, raw: c })) });
+  const run = (key, closes, p, o) => B.runStrategy(bars(closes), key, p, Object.assign({ start: '2026-01-01', end: '2026-12-31', amount: 1000, fee: 0, tax: 0 }, o));
+  await t('策略：均線交叉以收盤判斷、隔日開盤成交，並計入手續費與交易稅', () => {
+    const closes = [10, 10, 10, 9, 12, 14, 15, 9, 8, 8];
+    const r = run('ma', closes, { fast: 1, slow: 3 });
+    assert.deepStrictEqual(list(r.trades.map(x => [x.buyDate, x.buyPrice, x.sellDate, x.sellPrice])), [['2026-01-06', 15, '2026-01-09', 9]]);
+    near(r.strategy.value, 600); near(r.strategy.pnlPct, -40);
+    assert.strictEqual(r.open, null); assert.strictEqual(r.winRate, 0);
+    near(r.hold.value, 1000 / 13 * 8);
+    const cost = run('ma', closes, { fast: 1, slow: 3 }, { fee: 1, tax: 2 });
+    near(cost.strategy.value, 1000 / 1.01 / 15 * 9 * 0.97, 1e-9);
+    near(cost.costs, 1000 - 1000 / 1.01 + 1000 / 1.01 / 15 * 9 * 0.03, 1e-9);
+  });
+  await t('策略：突破買進、停損與停利，期末持有以收盤計價', () => {
+    const p = { n: 3, stop: 10, take: 20 };
+    const win = run('breakout', [10, 10, 10, 10, 13, 13, 18, 18, 18], p);
+    assert.deepStrictEqual(list(win.trades.map(x => [x.buyPrice, x.sellPrice])), [[14, 19]]);
+    assert.strictEqual(win.winRate, 100);
+    const lose = run('breakout', [10, 10, 10, 10, 13, 13, 12, 12, 12], p);
+    assert.deepStrictEqual(list(lose.trades.map(x => [x.buyPrice, x.sellPrice])), [[14, 13]]);
+    const open = run('breakout', [10, 10, 10, 10, 13, 13, 14, 15, 15], p);
+    assert.strictEqual(open.trades.length, 0); assert.strictEqual(open.winRate, null);
+    near(open.open.pnlPct, (15 / 14 - 1) * 100); near(open.strategy.value, 1000 / 14 * 15);
+  });
+  await t('策略：未來的價格不影響過去的交易；最大回撤與買進後持有', () => {
+    const base = Array.from({ length: 120 }, (_, i) => 100 + 20 * Math.sin(i / 7) + (i % 5));
+    for (const key of Object.keys(B.STRATEGIES)) {
+      const p = Object.fromEntries(B.STRATEGIES[key].params.map(x => [x.key, x.value]));
+      const cut = run(key, base.slice(0, 90), p), full = run(key, base, p);
+      assert.ok(full.trades.length > 0, key + ' 應有交易');
+      assert.deepStrictEqual(list(full.trades.filter(x => x.sellDate <= cut.to)), list(cut.trades), key);
+    }
+    const h = run('ma', [10, 10, 10, 20, 10, 15], { fast: 1, slow: 2 }).hold;
+    near(h.drawdown, (10 / 21 - 1) * 100); near(h.value, 1000 / 21 * 15);
+  });
+  await t('策略：參數不合理、天數不足時回傳錯誤；期間沒有訊號時保留現金', () => {
+    const flat = Array(60).fill(10);
+    for (const [key, p] of [['ma', { fast: 20, slow: 5 }], ['ma', { fast: 5.5, slow: 20 }], ['ma', { fast: NaN, slow: 20 }], ['ma', { fast: 5, slow: 100 }], ['rsi', { n: 14, low: 70, high: 30 }]]) {
+      assert.ok(run(key, flat, p).error, JSON.stringify(p));
+    }
+    assert.ok(run('ma', flat, { fast: 5, slow: 20 }, { start: '2027-01-01' }).error);
+    const r = run('ma', flat, { fast: 5, slow: 20 });
+    assert.strictEqual(r.trades.length, 0); assert.strictEqual(r.strategy.value, 1000); assert.strictEqual(r.strategy.drawdown, 0);
+  });
+  await t('策略：預設費率依市場與商品類型', () => {
+    const c = s => { const x = B.defaultCosts(s); return [x.fee, x.tax]; };
+    assert.deepStrictEqual([c('2330'), c('0050'), c('00679B'), c('9105'), c('AAPL')], [[0.1425, 0.3], [0.1425, 0.1], [0.1425, 0], [0.1425, 0.1], [0, 0]]);
   });
   await t('頁面使用的 MKLAB.data.* 都必須由 data-client.js 匯出（曾漏掉 macro）', () => {
     const data = loadScript('assets/js/data-client.js').window.MKLAB.data;

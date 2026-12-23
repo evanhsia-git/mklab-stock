@@ -12,33 +12,39 @@
     for (let i = 1; i < values.length; i++) out.push(values[i] * k + out[i - 1] * (1 - k));
     return out;
   }
-  function sma(values, n) {
-    const out = [];
-    for (let i = 0; i < values.length; i++) {
-      if (i + 1 < n) { out.push(null); continue; }
+  // 以下三個為未四捨五入的指標序列，回測策略（mklab-backtest.js）與圖表共用；圖表顯示時才取兩位小數
+  function smaRaw(values, n) {
+    return values.map(function (_, i) {
+      if (i + 1 < n) return null;
       let s = 0; for (let j = i - n + 1; j <= i; j++) s += values[j];
-      out.push(+(s / n).toFixed(2));
-    }
-    return out;
+      return s / n;
+    });
   }
-  function calcKD(d) {
+  function kdRaw(d, n) {
     const K = [], D = []; let pk = 50, pd = 50;
     for (let i = 0; i < d.length; i++) {
-      const lo = Math.min(...d.slice(Math.max(0, i - 8), i + 1).map(x => x.low));
-      const hi = Math.max(...d.slice(Math.max(0, i - 8), i + 1).map(x => x.high));
+      const win = d.slice(Math.max(0, i - n + 1), i + 1);
+      const lo = Math.min(...win.map(x => x.low)), hi = Math.max(...win.map(x => x.high));
       const rsv = hi === lo ? 50 : (d[i].close - lo) / (hi - lo) * 100;
       pk = pk * 2 / 3 + rsv / 3; pd = pd * 2 / 3 + pk / 3;
-      K.push(+pk.toFixed(2)); D.push(+pd.toFixed(2));
+      K.push(pk); D.push(pd);
     }
     return { K, D };
   }
+  function macdRaw(closes, fast, slow, signal) {
+    const ef = ema(closes, fast), es = ema(closes, slow);
+    const dif = ef.map((v, i) => v - es[i]);
+    return { DIF: dif, DEA: ema(dif, signal) };
+  }
+  const r2 = v => v === null ? null : +v.toFixed(2);
+  function sma(values, n) { return smaRaw(values, n).map(r2); }
+  function calcKD(d) {
+    const kd = kdRaw(d, 9);
+    return { K: kd.K.map(r2), D: kd.D.map(r2) };
+  }
   function calcMACD(d) {
-    const c = d.map(x => x.close);
-    const e12 = ema(c, 12), e26 = ema(c, 26);
-    const dif = e12.map((v, i) => v - e26[i]);
-    const dea = ema(dif, 9);
-    const hist = dif.map((v, i) => +((v - dea[i]) * 1).toFixed(2));
-    return { DIF: dif.map(v => +v.toFixed(2)), DEA: dea.map(v => +v.toFixed(2)), HIST: hist };
+    const m = macdRaw(d.map(x => x.close), 12, 26, 9);
+    return { DIF: m.DIF.map(r2), DEA: m.DEA.map(r2), HIST: m.DIF.map((v, i) => r2(v - m.DEA[i])) };
   }
 
   // 建立圖表。回傳 { setIndicator(name,on), dispose(), chart }
@@ -147,5 +153,5 @@
   }
 
   global.MKLAB = global.MKLAB || {};
-  global.MKLAB.chart = { createKline: createKline, calcKD: calcKD, calcMACD: calcMACD };
+  global.MKLAB.chart = { createKline: createKline, calcKD: calcKD, calcMACD: calcMACD, sma: smaRaw, kd: kdRaw, macd: macdRaw };
 })(window);
