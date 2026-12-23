@@ -11,8 +11,8 @@
 結果寫入 data/reference/official-no-close-daily.json；database_audit.py 讀取後把已核實日期標為
 resolved。gaps.json 每輪重產，不得手改。抓取失敗的日期不登錄，維持待驗證，下次再試。
 
-repair_history.py 標出的可疑列（連續多日同價同量）也一併核對：官方證實無收盤價者才會被刪除，
-官方有收盤價者登錄為 traded 永久保留。--suspects 只核對這些列，供每日更新在清理前執行。
+repair_history.py 標出的可疑列（連續多日同價同量）也一併核對：官方證實無收盤價者才會被刪除；
+官方有收盤價者登錄為 traded 永久保留，站內值不符時先改為官方值。未核對到的先移出，證實後補回。--suspects 只核對這些列，供每日更新在清理前執行。
 
 另外以同一張證交所表延伸 data/reference/trade-calendar.json 的台股交易日。
 
@@ -150,6 +150,52 @@ def suspect_closes():
             for r in rows if (d, str(r.get("stock_id"))) in cells}
 
 
+def official_bars(date, syms):
+    """指定日官方開高低收量 {代號: record}；抓取失敗回空字典（呼叫端只採用已核對的收盤價）。"""
+    import backfill_history as bh
+    meta = bh.build_symbol_universe(_load("stocks.json"))
+    try:
+        return {s: rec for s, rec in bh.fetch_bulk(date, meta).items() if s in syms}
+    except Exception as e:  # noqa: BLE001 — 失敗時不沿用站內的錯誤開高低量
+        print(f"::warning::{date} 官方開高低量抓取失敗：{e}")
+        return {}
+
+
+def correct_rows(wrong, bars=official_bars):
+    """把官方證實錯誤的快照列改成官方值：wrong＝{(代號, YYYY-MM-DD): 官方收盤價}。
+
+    錯誤數據不得留在資料庫：官方開高低量取不到，或與已核對的收盤價不一致時設為空值，不沿用站內舊值。
+    """
+    by_date = defaultdict(dict)
+    for (sym, d), close in wrong.items():
+        by_date[d][sym] = close
+    log_path = os.path.join(DATA, "history-repair-log.json")
+    log = _load("history-repair-log.json")
+    held, held_changed = log.get("quarantined_rows") or {}, False
+    for d, closes in sorted(by_date.items()):
+        path = os.path.join(DATA, "history", d.replace("-", "") + ".json")
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        found = bars(d, set(closes))
+        parked = held.get(d.replace("-", "")) or []
+        held_changed |= any(str(r.get("stock_id")) in closes for r in parked)
+        for row in (doc.get("stocks") or []) + parked:
+            sym = str(row.get("stock_id"))
+            if sym not in closes:
+                continue
+            rec = found.get(sym) or {}
+            rec = rec if rec.get("close") == closes[sym] else {}
+            print(f"::warning::{sym} {d} 站內收盤 {row.get('close')} 與官方 {closes[sym]} 不符，已改為官方值")
+            row.update({k: rec.get(k) for k in ("open", "high", "low", "volume")}, close=closes[sym])
+        with open(path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(path + ".tmp", path)
+    if held_changed:  # 暫時移出的列補回前同樣要先更正
+        with open(log_path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(log, f, ensure_ascii=False, indent=2)
+        os.replace(log_path + ".tmp", log_path)
+
+
 def classify(pending, market_of, tables):
     """→ (registry_updates, traded)；沒有官方表的日期不出現在任何一邊。"""
     updates, traded = {}, defaultdict(list)
@@ -265,11 +311,13 @@ def main(argv=None):
     n = sum(len(r["no_close"]) + len(r["no_row"]) for r in updates.values())
     print(f"[verify] 核對 {len(tables)}/{len(keys)} 張官方表：{len(updates)} 檔、{n} 筆確認無收盤價；"
           f"{sum(map(len, traded.values()))} 筆官方有收盤價；{len(failed)} 張抓取失敗")
+    official = {(s, d): tables[(market_of[s], d)][s] for d, syms in traded.items() for s in syms}
+    wrong = {k: close for k, close in official.items() if k in ours and close != ours[k]}
+    if wrong and args.dry_run:
+        print(f"[verify] 站內收盤與官方不符：{sorted(wrong)}")
+    elif wrong:
+        correct_rows(wrong)  # 先更正快照再登錄 traded：登錄後的格子受保護，不可帶著錯誤值
     for d, syms in traded.items():
-        for s in [s for s in syms if (s, d) in ours]:
-            official = tables[(market_of[s], d)][s]
-            if official != ours[(s, d)]:
-                print(f"::warning::{s} {d} 站內收盤 {ours[(s, d)]} 與官方 {official} 不符，需更正")
         syms = [s for s in syms if (s, d) not in ours]
         if not syms:
             continue

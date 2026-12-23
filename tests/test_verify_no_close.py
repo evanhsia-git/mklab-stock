@@ -172,38 +172,58 @@ class ConfirmedTradesTest(unittest.TestCase):
                 encoding="utf-8")
             self.assertEqual(ca.load_confirmed_trades(td), {("20261112", "A")})
 
-    def _repair(self, days, no_trades=(), traded=(), calendar=(), cells=(), **bar):
-        """對暫存快照執行 repair_history → (各日剩餘列數或 None＝檔案已刪, 紀錄檔)。"""
+    def _repair(self, days, no_trades=(), traded=(), calendar=(), cells=(), held=(), stocks=None, **bar):
+        """對暫存快照執行 repair_history → (各日剩餘列數或 None＝檔案已刪, 紀錄檔)。held＝先前已移出的日期。"""
         with tempfile.TemporaryDirectory() as td:
             hist, log = Path(td, "history"), Path(td, "log.json")
             hist.mkdir()
             row = {"stock_id": "00687C", "open": 9.16, "high": 9.16, "low": 9.16, "close": 9.16, "volume": 25000, **bar}
             for d in days:
-                (hist / f"{d}.json").write_text(json.dumps({"stocks": [row]}), encoding="utf-8")
-            log.write_text(json.dumps({"removed_cells": list(cells)}), encoding="utf-8")
-            with mock.patch.multiple(rh, HIST=str(hist), LOG=str(log), load_trading_days=lambda: set(calendar)), \
+                (hist / f"{d}.json").write_text(json.dumps({"stocks": [] if d in held else [row]}), encoding="utf-8")
+            log.write_text(json.dumps({"removed_cells": list(cells), "quarantined_rows": {d: [row] for d in held}}),
+                           encoding="utf-8")
+            quotes = Path(td, "stocks.json")
+            quotes.write_text(json.dumps({"meta": {}, "stocks": stocks or []}), encoding="utf-8")
+            with mock.patch.multiple(rh, HIST=str(hist), LOG=str(log), STOCKS=str(quotes), load_trading_days=lambda: set(calendar)), \
                     mock.patch.object(rh.ca, "load_official_no_trades", return_value={(d, "00687C") for d in no_trades}), \
                     mock.patch.object(rh.ca, "load_confirmed_trades", return_value={(d, "00687C") for d in traded}), \
                     mock.patch.object(sys, "argv", ["repair_history.py"]), mock.patch("builtins.print"):
                 rh.main()
             left = {d: len(json.loads(f.read_text(encoding="utf-8"))["stocks"]) if f.exists() else None
                     for d in days for f in [hist / f"{d}.json"]}
+            self.quotes = json.loads(quotes.read_text(encoding="utf-8"))["stocks"]
             return left, json.loads(log.read_text(encoding="utf-8"))
 
     def test_repair_removes_only_officially_untraded_rows(self):
         days = ["20260827", "20260828", "20260831", "20260901"]
         left, log = self._repair(days, no_trades=days[1:3], traded=days[:1],
                                  cells=[["2026-08-27", "00687C"], ["2026-08-28", "00687C"]])
-        self.assertEqual(left, {"20260827": 1, "20260828": 0, "20260831": 0, "20260901": 1})
-        self.assertEqual(log["unverified_cells"], [["20260901", "00687C"]])
+        self.assertEqual(left, {"20260827": 1, "20260828": 0, "20260831": 0, "20260901": 0})
+        self.assertEqual(list(log["quarantined_rows"]), ["20260901"])
         self.assertNotIn(["2026-08-27", "00687C"], log["removed_cells"])  # 非官方證實者不得留在 K 線剔除清單
 
-    def test_repair_keeps_unverified_identical_days(self):
-        """00687C、00750B 實例：連續三日同價同量是真實成交，未核對前不得刪除。"""
+    def test_unverified_rows_are_parked_then_restored(self):
+        """使用者原則：未證實先移出、原始列保存；官方證實有成交（00687C、00750B 實例）後原樣補回。"""
         days = ["20260827", "20260828", "20260831"]
         left, log = self._repair(days)
-        self.assertEqual(set(left.values()), {1})
-        self.assertEqual((log["removed_cells"], len(log["unverified_cells"])), ([], 3))
+        self.assertEqual(set(left.values()), {0})
+        self.assertEqual(log["removed_cells"], [])
+        self.assertEqual([log["quarantined_rows"][d][0]["close"] for d in days], [9.16] * 3)
+        # 仍未核對 → 續存；第四天同價同量也要一起移出，不因前三天已移出而漏判
+        left, log = self._repair(days + ["20260901"], held=days)
+        self.assertEqual((set(left.values()), len(log["quarantined_rows"])), ({0}, 4))
+        left, log = self._repair(days, held=days, traded=days[:2], no_trades=days[2:])
+        self.assertEqual(left, {"20260827": 1, "20260828": 1, "20260831": 0})
+        self.assertEqual((log["quarantined_rows"], log["removed_cells"]), ({}, [["20260831", "00687C"]]))
+
+    def test_unverified_latest_quote_is_blank(self):
+        days = ["20260826", "20260827", "20260828", "20260831"]
+        quote = {"sym": "00687C", "price": 9.16, "volume": 25000, "price_asof": "2026-08-31", "source": "TPEX"}
+        self._repair(days, traded=days[:3], stocks=[quote, {**quote, "sym": "0050"}])
+        q, other = self.quotes
+        self.assertEqual((q["price"], q["last_close"], q["price_asof"], q["suspended_reason"]),
+                         (None, 9.16, "2026-08-28", "unverified_quote"))
+        self.assertEqual(other["price"], 9.16)
 
     def test_repair_keeps_july_2025_and_trading_day_files(self):
         days = ["20250714", "20250715"]
@@ -215,7 +235,7 @@ class ConfirmedTradesTest(unittest.TestCase):
         rows = [{"stock_id": "00687C", "open": 9.16, "high": 9.16, "low": 9.16, "close": 9.16, "volume": 25000}]
         snaps = [(f"/x/{d}.json", {}, rows) for d in ("20260827", "20260828", "20260831")]
         tables = {"2026-08-27": {"00687C": 9.19}, "2026-08-28": {"00687C": 9.16}, "2026-08-31": {}}
-        saved, lines = [], []
+        saved, fixed = [], []
         with mock.patch.object(rh, "load_all", return_value=snaps), \
                 mock.patch.object(ca, "load_official_no_trades", return_value=set()), \
                 mock.patch.object(ca, "load_confirmed_trades", return_value=set()), \
@@ -223,11 +243,27 @@ class ConfirmedTradesTest(unittest.TestCase):
                                   if rel == "stocks.json" else {}), \
                 mock.patch.object(v, "fetch_table", side_effect=lambda m, d, cache=None: tables[d]), \
                 mock.patch.object(v.time, "sleep"), mock.patch.object(v, "dump_registry", side_effect=saved.append), \
-                mock.patch("builtins.print", side_effect=lambda *a, **k: lines.append(" ".join(map(str, a)))):
+                mock.patch.object(v, "correct_rows", side_effect=fixed.append), mock.patch("builtins.print"):
             self.assertEqual(v.main(["--suspects"]), 0)
         self.assertEqual(saved[0]["symbols"]["00687C"], {"market": "TPEX", "no_close": [], "no_row": ["2026-08-31"],
                                                          "traded": ["2026-08-27", "2026-08-28"]})
-        self.assertEqual([l for l in lines if "不符" in l], ["::warning::00687C 2026-08-27 站內收盤 9.16 與官方 9.19 不符，需更正"])
+        self.assertEqual(fixed, [{("00687C", "2026-08-27"): 9.19}])
+
+    def test_wrong_rows_become_official_values(self):
+        """錯誤數據不得留在資料庫：採官方整列；取不到開高低量時留空，不沿用站內舊值。"""
+        bar = {"open": 9.2, "high": 9.3, "low": 9.1, "close": 9.19, "volume": 25000.0}
+        blank = dict(bar, open=None, high=None, low=None, volume=None)
+        for found, want in ((bar, bar), (None, blank), (dict(bar, close=9.5), blank)):
+            with tempfile.TemporaryDirectory() as td:
+                path = Path(td, "history", "20260827.json")
+                path.parent.mkdir()
+                old = {"open": 9.16, "high": 9.16, "low": 9.16, "close": 9.16, "volume": 1.0}
+                path.write_text(json.dumps({"stocks": [{"stock_id": "00687C", **old}, {"stock_id": "0050", **old}]}),
+                                encoding="utf-8")
+                with mock.patch.object(v, "DATA", td), mock.patch("builtins.print"):
+                    v.correct_rows({("00687C", "2026-08-27"): 9.19}, bars=lambda d, s: {"00687C": found} if found else {})
+                rows = json.loads(path.read_text(encoding="utf-8"))["stocks"]
+            self.assertEqual(rows, [{"stock_id": "00687C", **want}, {"stock_id": "0050", **old}])
 
     def test_kline_prefix_rule_never_drops_history_rows(self):
         import ast

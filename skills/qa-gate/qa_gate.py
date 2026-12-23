@@ -1416,7 +1416,7 @@ def _sec_corporate_actions(rows, ca_path):
                     dead.add(f"{sym}@{os.path.basename(sf)[:8]}")
         if dead:
             c.warn(f"最近 {len(snaps)} 個快照有疑似死值 {len(dead)} 筆：{sorted(dead)[:5]}",
-                   "執行 skills/data/verify_no_close.py --suspects 向官方核對；證實無成交者才由 repair_history.py 剔除", hist)
+                   "執行 skills/data/verify_no_close.py --suspects 向官方核對；再執行 repair_history.py：證實無成交者剔除，未核對者先移出", hist)
         c.ok(f"最近 {len(snaps)} 個快照無連續三日同價同量")
 
     # 3) DETECTED（WARNING）：自動偵測到的跳空候選尚未人工登錄

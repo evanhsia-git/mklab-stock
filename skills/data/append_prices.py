@@ -351,6 +351,25 @@ def run(market, only_date=None, dry_run=False):
                 else:
                     R["same"] += 1
 
+    # ── 3b) 台股：官方尚未核對而移出快照的列，年度檔也不得保留（證實後由 K 線重新加入）──
+    if market == "tw":
+        import corporate_actions
+        held = {}
+        for d, sym in corporate_actions.load_quarantined(os.path.join(BASE, "data", "history-repair-log.json")):
+            held.setdefault((int(d[:4]), sym), set()).add(f"{d[:4]}-{d[4:6]}-{d[6:8]}")
+        for (year, sym), dates in sorted(held.items()):
+            rows = (prices.get(year) or {}).get("stocks", {}).get(sym) or []
+            keep = [r for r in rows if r[0] not in dates]
+            if len(keep) == len(rows):
+                continue
+            R["quarantined"] = R.get("quarantined", 0) + len(rows) - len(keep)
+            if keep:
+                prices[year]["stocks"][sym] = keep
+            else:
+                del prices[year]["stocks"][sym]
+            prices[year]["updated_at"] = now
+            R["touched_years"].add(year)
+
     # ── 4) 套用變更（記憶體中）並計數 ──
     for year, syms in sorted(pending.items()):
         doc = prices.get(year)

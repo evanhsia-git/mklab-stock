@@ -30,7 +30,7 @@ def merge_kline_rows(path, new_rows):
         by_date[r[0]] = r  # 重建結果來自官方歷史快照，優先於既有值
     return [by_date[d] for d in sorted(by_date)]
 def load_purged_cells(root):
-    """讀 data/history-repair-log.json 的 removed_cells → {(YYYY-MM-DD, 代號)}。
+    """讀 data/history-repair-log.json 的 removed_cells 與 quarantined_rows → {(YYYY-MM-DD, 代號)}。
 
     為什麼需要：merge_kline_rows() 為了保住「回補的長歷史」會保留既有 K 線列，
     但那樣也讓**已被 repair_history 判定為死值／補值而刪掉的列在 K 線檔裡存活**
@@ -43,7 +43,8 @@ def load_purged_cells(root):
             cells = json.load(f).get("removed_cells") or []
     except (OSError, json.JSONDecodeError):
         return set()
-    out = set()
+    # 尚未核對而暫時移出的列也要剔除；官方證實後會回到 history/，自然重新納入
+    out = {(f"{d[:4]}-{d[4:6]}-{d[6:8]}", s) for d, s in ca.load_quarantined(path)}
     for c in cells:
         if isinstance(c, (list, tuple)) and len(c) == 2:
             d = str(c[0])
