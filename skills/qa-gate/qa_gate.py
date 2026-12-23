@@ -1207,9 +1207,10 @@ def _event_month_errors(domain: str, category: str, date_field: str, symbol_fiel
         if bad:
             errors.append(f"{name} 日期不屬於該月或晚於今天：{bad[:5]}")
         symbols = {r[symbol_field] for r in rows}
-        mixed = sorted(symbols & etfs if domain == "us-stock" else {s for s in symbols if not market_months.is_tw_etf(s)})
+        mixed = sorted(symbols & etfs if domain == "us-stock" else
+                       {s for s in symbols if not (_is_us_etf_yf if domain == "us-etf" else market_months.is_tw_etf)(s)})
         if mixed:
-            errors.append(f"{name} 混入{' ETF' if domain == 'us-stock' else '非台股 ETF 代號'}：{mixed[:5]}")
+            errors.append(f"{name} 混入{' ETF' if domain == 'us-stock' else f'非{_DOMAIN_LABEL[domain]}代號'}：{mixed[:5]}")
     return errors
 
 
@@ -1315,7 +1316,7 @@ def _sec_us_etf_files():
         else:
             warns.append(f"{month} 持股月檔尚未產生（每月 2 日起抓取）")
 
-        errors += _past_market_errors("us-etf", month)
+        errors += _past_market_errors("us-etf", month) + _event_month_errors("us-etf", "corporate", "event_date")
         info = _load_json_file(os.path.join(base, "us-etf-info.json"))
         items = info.get("items") if isinstance(info, dict) else None
         if not isinstance(items, list) or not items:

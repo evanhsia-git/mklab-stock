@@ -138,7 +138,7 @@ data/
 │   ├── ✅ us-etf-info.json                                       # 基本資料
 │   ├── ✅ market/us-etf-market-YYYY-MM.json                      # 每日行情
 │   ├── ✅ holdings/us-etf-holdings-YYYY-MM.json                  # 成分股與權重
-│   └── ⬜ corporate/us-etf-corporate-YYYY-MM.json                # 配息、費率、公告
+│   └── ✅ corporate/us-etf-corporate-YYYY-MM.json                # 配息、分割
 ├── us-stock/
 │   ├── ✅ us-stock-info.json                                     # 基本資料
 │   ├── ✅ market/us-stock-market-YYYY-MM.json                    # 每日行情、本益比、股價淨值比、市值

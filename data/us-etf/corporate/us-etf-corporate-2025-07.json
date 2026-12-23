@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "data_domain": "us-etf",
+    "data_category": "corporate",
+    "as_of": "2025-07-21",
+    "published_at": "2026-12-24T02:03:58+08:00",
+    "source": "Yahoo Finance（配息、分割）",
+    "schema_version": "2.0.0",
+    "record_count": 2,
+    "month": "2025-07",
+    "market": "US"
+  },
+  "columns": ["symbol", "event_date", "event_type", "ref", "value", "detail"],
+  "events": [
+["DIA","2025-07-18","dividend","yahoo",0.181,null],
+["SPHD","2025-07-21","dividend","yahoo",0.157,null]
+  ]
+}
