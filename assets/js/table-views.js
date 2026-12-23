@@ -59,7 +59,7 @@
       defaultSort: 'chg', pageSize: 10, pagerId: 'indPerfPager', fieldMap: { ind: 'nm' },
     },
     indDetailTable: {
-      // 漲跌欄位為交易日口徑（1Y=250、3Y=750 筆有效收盤），YTD 為年初至今；資料不足顯示「-」
+      // 漲跌欄位為交易日口徑（1Y=250、3Y=750 筆有效收盤），YTD 以前一年最後收盤為基準（台股、美股相同）；資料不足顯示「-」
       title: '產業成分股績效',
       cols: ['sym', 'name', 'price', 'chg1d', 'chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d', 'ytd', 'chg1y', 'chg_3y', 'pe', 'pb', 'roe', 'cap'],
       defaultSort: 'chg1d', pageSize: 10, pagerId: 'indDetailPager', fieldMap: { cap: 'market_cap' },

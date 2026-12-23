@@ -391,7 +391,7 @@ def carry_return_fields(out_path, rows):
 # 定義（以交易日計）：
 #   chg_1m  : 最後收盤 ÷ 21 個交易日前收盤 − 1
 #   chg_5d/20d/60d/120d/180d/1y : 與首頁台股相同，含最新一筆在內的第 N 筆有效收盤為基準（1Y=250 筆）
-#   chg_ytd : 最後收盤 ÷ 上一年度最後一個收盤 − 1（年初至今）
+#   chg_ytd : 最後收盤 ÷ 上一年度最後一個收盤 − 1（年初至今；與台股共用 compute_periods.calc_ytd）
 #
 # 失敗處理（寧缺勿錯）：
 #   - 抓取失敗或資料過舊（最後一根 K 棒距 as_of 超過 7 天）→ 保留該檔「前次」數值，並記入 meta.returns_failed
@@ -433,9 +433,8 @@ def compute_returns(series, as_of):
     for field, label in PERIOD_FIELDS.items():
         v = cp.calc_chg_td_closes(closes, cp.TRADING_DAY_PERIODS[label])
         out[field] = None if v is None or abs(v) > MAX_ABS_PCT else v
-    prev_year = [c for d, c in rows if d.year < last_d.year]
-    if prev_year:
-        out["chg_ytd"] = _return_pct(last_c, prev_year[-1])
+    ytd = cp.calc_ytd([(d, None, None, None, c) for d, c in rows])
+    out["chg_ytd"] = None if ytd is None or abs(ytd) > MAX_ABS_PCT else ytd
     return out
 
 

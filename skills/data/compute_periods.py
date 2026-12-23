@@ -6,7 +6,8 @@ Phase 1（2026-12-09 Ivan 正式決策）：
   - 新增長期績效：1Y=250 / 3Y=750 / 5Y=1250 / 10Y=2500 筆有效交易資料。
   - 所有交易日週期採「有效收盤筆數」計算，**不採日曆天**——跨市場連續假期、
     停牌、資料缺漏時自動向歷史回溯，不因日曆窗口內筆數不足而失真。
-  - 特殊期間：1D（當日 vs 前一筆有效收盤）、YTD（當年首筆有效收盤至最新）。
+  - 特殊期間：1D（當日 vs 前一筆有效收盤）、YTD（前一年度最後一筆有效收盤至最新）；
+    YTD 自 2026-12-23 起台股、美股、產業共用 calc_ytd 同一算式。
 
 計算語意（Phase 1 正式定案，2026-12-09）：
   - N 筆交易資料**包含最新交易日**：chg_N% = (closes[-1] / closes[-N] - 1) * 100
@@ -198,19 +199,25 @@ def calc_daily(rows):
     return round((closes[-1][1] / prev - 1) * 100, 2)
 
 
-def calc_ytd(rows):
-    """YTD：最新有效收盤 vs 資料最新年度的首筆有效收盤（沿用既有語意）。
-
-    基準 <= 0 或當年無有效收盤 → None。
-    """
-    closes = _valid_closes(rows)
+def _ytd_base(closes):
+    """YTD 基準：前一年度最後一筆 (date, close)；closes 為 _valid_closes 的結果，無則 None。"""
     if not closes:
         return None
     year = closes[-1][0].year
-    base = next((c for d, c in closes if d.year == year), None)
-    if base is None or base <= 0:
+    return next(((d, c) for d, c in reversed(closes) if d.year < year), None)
+
+
+def calc_ytd(rows):
+    """YTD：最新有效收盤 vs 前一年度最後一筆有效收盤（台股、美股、產業共用）。
+
+    包含當年第一個交易日的漲跌。前一年度無有效收盤（當年才掛牌）→ None，
+    不以當年首日代替。
+    """
+    closes = _valid_closes(rows)
+    base = _ytd_base(closes)
+    if base is None:
         return None
-    return round((closes[-1][1] / base - 1) * 100, 2)
+    return round((closes[-1][1] / base[1] - 1) * 100, 2)
 
 
 def get_period_baseline(rows, label):
@@ -222,10 +229,7 @@ def get_period_baseline(rows, label):
     if label == "1D":
         return (closes[-2][1], closes[-2][0]) if len(closes) >= 2 else (None, None)
     if label == "YTD":
-        if not closes:
-            return (None, None)
-        year = closes[-1][0].year
-        base = next(((d, c) for d, c in closes if d.year == year), None)
+        base = _ytd_base(closes)
         return (base[1], base[0]) if base else (None, None)
     n = TRADING_DAY_PERIODS.get(label)
     if n is None or len(closes) < n:
@@ -260,7 +264,7 @@ def validate_period_data(rows, label):
     if label == "1D":
         required = 2
     elif label == "YTD":
-        required = 1
+        required = 2
     else:
         required = TRADING_DAY_PERIODS.get(label, 0)
     base_c, base_d = get_period_baseline(rows, label)

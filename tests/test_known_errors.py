@@ -2478,17 +2478,14 @@ check("PR70 calc_chg_td 無效日期排除後正常計算（n=4）",
 _rv = _cimod.calc_chg_td(_td_seq, 7)
 check("PR70 calc_chg_td 四捨五入 2 位小數", _rv == round(_rv, 2) and isinstance(_rv, float), f"實際 {_rv}")
 
-# YTD：跨年（2025 尾 → 2026 首）；1/1 無交易時取當年度第一筆有效收盤
+# YTD：基準為前一年度最後一筆有效收盤（2026-12-23 起與美股統一）
 _ytd_seq = [_kr("20251230", 90.0), _kr("20251231", 95.0), _kr("20260105", 100.0), _kr("20260106", 120.0)]
-check("PR70 calc_ytd 跨年（基準=2026 首筆有效收盤 100）",
-      _cimod.calc_ytd(_ytd_seq) == 20.0, f"實際 {_cimod.calc_ytd(_ytd_seq)}")
-check("PR70 calc_ytd 1/1 無交易 → 用當年度第一筆有效收盤（1/5 的 100）",
-      _cimod.calc_ytd(_ytd_seq) == 20.0)
-# 當年只有 1/1 假日、首筆即最新 → 0.0（同日基準）
-check("PR70 calc_ytd 當年首筆=最新收盤 → 0.0", _cimod.calc_ytd([_kr("20260102", 50.0)]) == 0.0)
-# Phase 2 語意：收盤 0 不佔有效筆數——0 被排除後當年首筆有效收盤=60 → 0.0（同筆基準）
-check("PR70 calc_ytd 年初基準 0 不佔有效筆數（排除後以 60 為基準 → 0.0）",
-      _cimod.calc_ytd([_kr("20260102", 0.0), _kr("20261209", 60.0)]) == 0.0)
+check("PR70 calc_ytd 跨年（基準=2025 最後一筆有效收盤 95）",
+      _cimod.calc_ytd(_ytd_seq) == 26.32, f"實際 {_cimod.calc_ytd(_ytd_seq)}")
+check("PR70 calc_ytd 當年才掛牌（無前一年收盤）→ None", _cimod.calc_ytd([_kr("20260102", 50.0)]) is None)
+# 收盤 0 不佔有效筆數——前一年最後一筆為 0 時回溯到前一筆有效收盤
+check("PR70 calc_ytd 年底收盤 0 被排除（回溯以 50 為基準 → 20.0）",
+      _cimod.calc_ytd([_kr("20251230", 50.0), _kr("20251231", 0.0), _kr("20261209", 60.0)]) == 20.0)
 check("PR70 calc_ytd 無資料 → None", _cimod.calc_ytd([]) is None)
 # 與正式 stocks.json 一致性：任取 3 檔用 K 線重算 20D 應與 stocks.json 完全一致
 _kl_ok, _kl_note = 0, ""

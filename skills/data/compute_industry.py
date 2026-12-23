@@ -19,15 +19,12 @@ STOCKS = os.path.join(ROOT, "data", "stocks.json")
 OUT = os.path.join(ROOT, "data", "industry.json")
 
 
-def ret_since(rows, days=None, ytd=False):
+def ret_since(rows, days):
     """rows 依日期排序 (date, o, h, l, close)。回傳最新收盤相對於基準日收盤的報酬(%)。"""
     if not rows:
         return None
     latest_d = dt.datetime.strptime(rows[-1][0], "%Y%m%d").date()
-    if ytd:
-        target = dt.date(latest_d.year, 1, 1) - dt.timedelta(days=1)
-    else:
-        target = latest_d - dt.timedelta(days=days)
+    target = latest_d - dt.timedelta(days=days)
     base = None
     for r in rows:
         if dt.datetime.strptime(r[0], "%Y%m%d").date() <= target:
@@ -123,7 +120,7 @@ def main():
             "m1": avg_of(lambda sym: ret_since(series.get(sym), days=30)),
             "m3": avg_of(lambda sym: ret_since(series.get(sym), days=91)),
             "m6": avg_of(lambda sym: ret_since(series.get(sym), days=182)),
-            "ytd": avg_of(lambda sym: ret_since(series.get(sym), ytd=True)),
+            "ytd": avg_of(lambda sym: cp.calc_ytd(series.get(sym) or [])),
             "y1": avg_of(lambda sym: ret_since(series.get(sym), days=365)),
             "y5": None,
         })
