@@ -150,7 +150,7 @@ repo 頁面 → **Actions → Telegram Notification Test → Run workflow**。
 
 | 級別 | 事件 | 通知與否 |
 |---|---|---|
-| P0 Critical | QA 閘門失敗、資料驗證失敗、Pages 部署失敗、發布遭阻擋 | 每事件即時單發 |
+| P0 Critical | QA 閘門失敗（正式版本的檢查在 github-pages 內執行，沒過就不部署）、資料驗證失敗、Pages 部署失敗 | 每事件即時單發 |
 | P1 Warning | 資料源失效、備援啟用、欄位缺漏、更新停滯、容量近檻、QA Warning | 同 workflow 彙整成一則 |
 | P2 Info | 每日更新成功、QA 通過、部署成功、每月稽核 | 每日一則彙總報告 |
 | P3 Future | LKG 啟動／回退／版本差異 | 僅保留介面，現階段不啟用 |

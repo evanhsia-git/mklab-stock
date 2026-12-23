@@ -103,7 +103,7 @@
    <div class="process-item"><b>02. 資料結構與 Schema 驗證</b><small>程式：<code>skills/data/schema_validator.py</code></small><small>規格：<code>data/schema/*.schema.json</code></small></div>
    <div class="process-item"><b>03. 資料品質規則</b><small>程式：<code>skills/data/data_rules.py</code></small><small>共用資料規則、快照完整性及寫入前檢查。</small></div>
    <div class="process-item"><b>04. QA Gate／部署判定</b><small>Workflow：<code>.github/workflows/qa-gate.yml</code></small><small>程式：<code>skills/qa-gate/qa_gate.py</code>、<code>scripts/ci_qa_verdict.py</code></small></div>
-   <div class="process-item"><b>05. 發布至 GitHub Pages</b><small>Workflow：<code>.github/workflows/github-pages.yml</code>；由 <code>scripts/build_pages.py</code> 建置，再透過 GitHub Actions 發布至 Pages。</small></div>
+   <div class="process-item"><b>05. 發布至 GitHub Pages</b><small>Workflow：<code>.github/workflows/github-pages.yml</code>；步驟 04 通過才會發布，沒通過時網站停在上一版。由 <code>scripts/build_pages.py</code> 建置，再透過 GitHub Actions 發布至 Pages。</small></div>
    <div class="process-item"><b>06. Watchdog 線上監控</b><small>程式：<code>scripts/mklab_watchdog.py</code></small><small>檢查線上快照、資料新鮮度、來源狀態及異常分類。</small></div>
    <div class="process-item"><b>07. 資料庫稽核與缺口登錄</b><small>程式：<code>scripts/database_audit.py</code></small><small>產生 <code>data/coverage.json</code> 與 <code>data/gaps.json</code>；屬稽核／報告流程，不直接修補行情。</small></div>
    <div class="process-item"><b>07-1. 未成交日期官方核對</b><small>程式：<code>skills/data/verify_no_close.py</code></small><small>逐日比對證交所、櫃買中心日行情，確認沒有收盤價才標為已解決；官方有收盤價則列為漏收。</small></div>
