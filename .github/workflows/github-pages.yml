@@ -15,10 +15,11 @@ on:
 permissions:
   contents: read
 
-# 新版本會取代還沒部署完的舊版本；失敗的 daily-update 不部署，自成一組，不得取消進行中的部署。
+# 進行中的檢查與部署一律做完，不被新版本取消（否則連續合併時網站會一直等不到更新）；
+# 等待中的只留最新版本。失敗的 daily-update 不部署，自成一組，不得擠掉等待中的部署。
 concurrency:
   group: pages-${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && github.run_id || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-check:
