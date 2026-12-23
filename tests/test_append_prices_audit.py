@@ -218,12 +218,19 @@ class PagesPayloadTests(unittest.TestCase):
             root, out = Path(tmp, "repo").resolve(), Path(tmp, "site").resolve()
             for rel in ("index.html", "assets/css/mklab-theme.css", "assets/js/mklab-core.js", "assets/js/table-views.js",
                         "data/stocks.json", "data/us/tmp/keep.json", "data/kline/2330.json",
-                        "data/history/20261218.json", "data/prices/us/2026.json",
+                        "data/prices/us/2026.json",
                         "data/us/kline/AAPL.json", "data/raw/official/x.json",
                         "data/tmp/prices_audit/corrections_us.jsonl"):
                 path = root / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("{}", encoding="utf-8")
+            (root / "data/history").mkdir()
+            (root / "data/history/20261218.json").write_text(json.dumps({"stocks": [{"stock_id": "2330", "volume": 5000.0}]}), encoding="utf-8")
+            (root / "data/reference").mkdir()
+            (root / "data/reference/official-volume-supplement.json").write_text(
+                json.dumps({"dates": ["2026-12-17", "2026-12-18"], "stocks": {"2330": [3000, 1]}}), encoding="utf-8")
+            (root / "data/kline/2330.json").write_text(json.dumps({"rows": [
+                [d, 1, 2, 1, 2] for d in ("2026-12-16", "2026-12-17", "2026-12-18")]}), encoding="utf-8")
             def bar(day, close):
                 return [day, close, close, close, close, 1, close]
             (root / "data/prices/us/2025.json").write_text(json.dumps({"stocks": {
@@ -242,9 +249,11 @@ class PagesPayloadTests(unittest.TestCase):
             for rel in build_pages.UNPUBLISHED_DATA:
                 self.assertFalse((out / rel).exists(), rel)
             closes = {s: json.loads((out / f"data/us/ohlc/{s}.json").read_text(encoding="utf-8"))["rows"] for s in ("AAPL", "SPLT")}
-            self.assertEqual(closes["AAPL"], [[d, c, c, c, c] for d, c in (("2025-12-30", 100), ("2025-12-31", 101), ("2026-01-02", 102), ("2026-01-05", 103))],
+            self.assertEqual(closes["AAPL"], [[d, c, c, c, c, 1] for d, c in (("2025-12-30", 100), ("2025-12-31", 101), ("2026-01-02", 102), ("2026-01-05", 103))],
                              "跨年度合併、排序並去除重複日期")
-            self.assertEqual(closes["SPLT"], [["2026-01-02", 101, 101, 101, 101]], "未還原的分割前價格不得混入")
+            self.assertEqual(closes["SPLT"], [["2026-01-02", 101, 101, 101, 101, 1]], "未還原的分割前價格不得混入")
+            self.assertEqual([r[5] for r in json.loads((out / "data/kline/2330.json").read_text(encoding="utf-8"))["rows"]],
+                             [None, 3000, 5000], "成交量以快照優先，缺的取官方補充檔，都沒有為 null")
             for rel in ("data/kline/2330.json", "data/history/20261218.json"):
                 self.assertTrue((out / rel).is_file(), rel)
             self.assertTrue((out / "data" / "stocks.json").is_file())

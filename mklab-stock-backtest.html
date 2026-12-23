@@ -151,7 +151,7 @@
   <p class="muted-small-top" id="dcaSkippedNote"></p>
 </div>
 
-<p class="muted-small-top">⚠️ 單筆與定期定額為買進日或各期扣款日與最新收盤價的比較；策略回測以每日收盤判斷訊號、隔一個交易日的開盤價成交，除逢跌加碼外每次投入全部資金；再平衡以開盤價調整；皆允許零股，期末仍持有時以收盤價計算市值。策略的過去表現不代表未來結果；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割、減資與已登記的配股（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利；手續費與交易稅只在策略回測與再平衡計入，未計最低手續費。歷史資料範圍：台股自 2025-08-01、美股自 2025-11-28 至今。美股以美元計算，已還原分割，不含股息與匯率變動。若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
+<p class="muted-small-top">⚠️ 單筆與定期定額為買進日或各期扣款日與最新收盤價的比較；策略回測以每日收盤判斷訊號、隔一個交易日的開盤價成交，除逢跌加碼外每次投入全部資金；再平衡以開盤價調整；皆允許零股，期末仍持有時以收盤價計算市值。策略的過去表現不代表未來結果；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割、減資與已登記的配股（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利；手續費與交易稅只在策略回測與再平衡計入，未計最低手續費。歷史資料範圍：台股自 2025-08-01、美股自 2025-11-28 至今；部分 ETF 有更早的股價，但沒有成交量。美股以美元計算，已還原分割，不含股息與匯率變動。若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
 </section>
 
 <script src="assets/js/data-client.js"></script>
@@ -265,7 +265,8 @@
     const line = (name, v) => [name, pctCell(v.pnlPct), `${v.drawdown.toFixed(2)}%`, money(v.value)];
     document.getElementById('stTitle').textContent = x.title;
     document.getElementById('stRange').textContent = `回測區間 ${x.r.from} 至 ${x.r.to}` +
-      (x.r.delayed ? '（更早的資料不足）' : '') + (x.adjusted ? '。價格已還原分割、減資與配股，可能與當時報價不同' : '');
+      (x.r.delayed ? '（更早的資料不足）' : '') +
+      (x.r.noVolume ? `。其中 ${x.r.noVolume} 天沒有成交量資料，不產生買進訊號` : '') + (x.adjusted ? '。價格已還原分割、減資與配股，可能與當時報價不同' : '');
     document.getElementById('stCompare').innerHTML = tableHtml(['方式', '報酬率', '最大回撤', '期末市值'], [line('此策略', x.r.strategy), line(x.holdName, x.r.hold)]);
     document.getElementById('stStats').innerHTML = Object.entries(Object.assign({}, x.stats, { '手續費與稅': x.r.costs }))
       .map(([name, v]) => `<span>${name}</span><b>${typeof v === 'number' ? money(v) : v}</b>`).join('');
