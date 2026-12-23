@@ -9,8 +9,8 @@ daily-update / qa-gate / pages-build-deployment 三個 workflow 的完成事件�
 - daily-update success：僅當「daily」job 為 success 時發每日報告（一則彙總）；
   其他班（weekly-roe/us-market/…）的 run 一律靜默
 - daily-update failure/cancelled：一則 P0 彙整告警（列所有非成功 job）
-- qa-gate failure：一則 P0 QA 異常告警（artifact 下載 qa-result.json，
-  列 ERROR 檢查明細）；success 靜默（每日報告的 QA 欄已涵蓋）
+- qa-gate failure：一則告警，分清楚是修改中的 PR 或正式版本，並列出沒過的測試
+  （job log）與資料檢查（artifact 的 qa-result.json）；success 靜默（每日報告的 QA 欄已涵蓋）
 - pages-build-deployment：success 靜默（常態）；failure 一則 P0
 - 通知模組自身失敗不再觸發通知（本 workflow 不被自己監聽，無循環）
 
@@ -35,6 +35,7 @@ import datetime as dt
 import io
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -554,81 +555,148 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
 
 # ------------------------------------------------------------ QA 異常 ----
 
-def build_qa_alert(run, token: str | None) -> str:
-    """QA failure 分類：有明確 ERROR 才說沒有通過；報告缺失/無 ERROR 只說沒有完成。"""
-    run_id = run.get("id")
-    report = None
-    artifact_problem = "找不到報告檔"
+def _download(url: str, token: str | None) -> bytes:
+    """下載 artifact／job log。GitHub 先回 302；簽名 Blob URL 不帶 GitHub Authorization。"""
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    first = urllib.request.Request(url, headers={
+        "User-Agent": "mklab-notify/1.1",
+        "Authorization": f"Bearer {token}",
+    })
+    try:
+        urllib.request.build_opener(_NoRedirect).open(first, timeout=40)
+        raise ValueError("預期 302 redirect，但直接拿到 200")
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (301, 302, 303, 307, 308):
+            raise
+        location = exc.headers.get("Location")
+    if not location:
+        raise ValueError("302 回應缺少 Location")
+    with urllib.request.urlopen(location, timeout=60) as response:
+        return response.read()
+
+
+def _fetch_qa_report(run_id, token: str | None) -> tuple[dict | None, str]:
+    """下載 qa-result.json；回 (報告, 取不到的原因)。"""
+    problem = "找不到報告檔"
     for attempt in range(1, QA_ARTIFACT_ATTEMPTS + 1):
         try:
             arts = _get(f"{API}/actions/runs/{run_id}/artifacts", token)
             qa_art = next((a for a in arts.get("artifacts", [])
                            if a.get("name") == "qa-report"), None)
-            if not qa_art:
-                artifact_problem = "找不到報告檔"
-            else:
-                # GitHub archive_download_url 先回 302；簽名 Blob URL 不帶 GitHub Authorization。
-                class _NoRedirect(urllib.request.HTTPRedirectHandler):
-                    def redirect_request(self, req, fp, code, msg, headers, newurl):
-                        return None
-
-                first = urllib.request.Request(qa_art["archive_download_url"], headers={
-                    "User-Agent": "mklab-notify/1.1",
-                    "Authorization": f"Bearer {token}",
-                })
-                opener = urllib.request.build_opener(_NoRedirect)
-                try:
-                    opener.open(first, timeout=40)
-                    raise ValueError("預期 302 redirect，但直接拿到 200")
-                except urllib.error.HTTPError as exc:
-                    if exc.code not in (301, 302, 303, 307, 308):
-                        raise
-                    location = exc.headers.get("Location")
-                if not location:
-                    raise ValueError("302 回應缺少 Location")
-                with urllib.request.urlopen(location, timeout=60) as response:
-                    with zipfile.ZipFile(io.BytesIO(response.read())) as zf:
-                        name = next((n for n in zf.namelist()
-                                     if n.endswith("qa-result.json")), None)
-                        if not name:
-                            raise ValueError("qa-result.json 不在 qa-report artifact")
-                        report = json.loads(zf.read(name).decode("utf-8"))
-                break
+            if qa_art:
+                with zipfile.ZipFile(io.BytesIO(_download(qa_art["archive_download_url"], token))) as zf:
+                    name = next((n for n in zf.namelist() if n.endswith("qa-result.json")), None)
+                    if not name:
+                        raise ValueError("報告檔裡沒有檢查結果")
+                    return json.loads(zf.read(name).decode("utf-8")), ""
+            problem = "找不到報告檔"
         except Exception as exc:
-            artifact_problem = mask_secret(str(exc))[:100]
+            problem = mask_secret(str(exc))[:100]
         if attempt < QA_ARTIFACT_ATTEMPTS:
             time.sleep(QA_ARTIFACT_RETRY_SECONDS)
+    return None, problem
 
+
+TEST_STEP = "全部測試"  # qa-gate.yml 執行 tests/run_all.py 的步驟名稱開頭
+_TEST_FILE_RE = re.compile(r"^(PASS|FAIL|SKIP|TIMEOUT)\s+[\d.]+s\s+tests/(\S+)")
+_TEST_CASE_RE = re.compile(r"^\s*(?:FAIL\s+(.+)|(?:FAIL|ERROR): (\S+).*)$")
+
+
+def _failed_tests(log: str) -> list[tuple[str, list[str]]]:
+    """tests/run_all.py 的 job log → [(測試檔, [沒過的項目])]。"""
+    found, cases = [], None
+    for line in log.splitlines():
+        line = re.sub(r"^\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z ", "", line)
+        header = _TEST_FILE_RE.match(line)
+        if header:
+            cases = None
+            if header[1] in ("FAIL", "TIMEOUT"):
+                cases = ["執行太久，沒有跑完"] if header[1] == "TIMEOUT" else []
+                found.append((header[2], cases))
+            continue
+        if line.startswith("檔案層級合計"):
+            break
+        case = _TEST_CASE_RE.match(line) if cases is not None else None
+        if case:
+            text = (case[1] or case[2]).strip().replace(" :: ", "（", 1)
+            text += "）" if case[1] and " :: " in case[1] else ""
+            if text not in cases:
+                cases.append(text)
+    return found
+
+
+def _failed_step(run_id, token: str | None) -> tuple[str, list[tuple[str, list[str]]]]:
+    """失敗的步驟名稱；若是程式測試，另附沒過的測試。查不到時回空值。"""
+    try:
+        jobs = _get(f"{API}/actions/runs/{run_id}/jobs", token).get("jobs", [])
+        job, step = next((j, x["name"]) for j in jobs for x in j.get("steps") or []
+                         if x.get("conclusion") in FAILED_CONCLUSIONS)
+    except Exception as exc:  # noqa: BLE001 — 查不到＝未知，訊息仍須能發送
+        print(f"[warn] 失敗步驟查詢: {mask_secret(str(exc))[:80]}", file=sys.stderr)
+        return "", []
+    if not step.startswith(TEST_STEP):
+        return step, []
+    try:
+        log = _download(f"{API}/actions/jobs/{job['id']}/logs", token).decode("utf-8", "replace")
+        return step, _failed_tests(log)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] 測試紀錄下載: {mask_secret(str(exc))[:80]}", file=sys.stderr)
+        return step, []
+
+
+def _scope_lines(run) -> list[str]:
+    """失敗發生在修改中的 PR 時，說明是哪個 PR；正式版本回空清單。"""
+    if run.get("event") != "pull_request":
+        return []
+    number = f" {run['pr_number']}" if run.get("pr_number") else ""
+    title = run.get("title") or run.get("head_branch") or ""
+    return [f"修改中的 PR{number}{'：' + title if title else ''}",
+            "影響：只有這個 PR 還不能合併，正式網站和資料不受影響"]
+
+
+def build_qa_alert(run, token: str | None) -> str:
+    """QA failure：說明是修改中的 PR 還是正式版本，以及沒過的是程式測試或資料檢查。"""
+    report, problem = _fetch_qa_report(run.get("id"), token)
+    step, tests = _failed_step(run.get("id"), token)
     errors = ([c for c in report.get("checks", []) if c.get("status") == "ERROR"]
               if isinstance(report, dict) else [])
-    confirmed_quality_failure = bool(errors) and report.get("allow_deploy") is False
-    if confirmed_quality_failure:
-        headline = "資料檢查沒有通過"
-        summary = f"{len(errors)} 項錯誤、{report.get('warnings', '?')} 項提醒"
-        block_reason = "已暫停發布，網站維持原本的內容"
-    elif report is None:
-        headline = "資料檢查沒有完成"
-        summary = f"無法取得檢查報告：{artifact_problem}"
-        block_reason = "已暫停發布；目前沒有證據顯示資料有錯"
+    if errors and report.get("allow_deploy") is False:
+        what = "資料檢查沒有通過"
+    elif step.startswith(TEST_STEP):
+        what = "程式測試沒有通過"
     else:
-        headline = "資料檢查沒有完成"
-        summary = f"檢查流程失敗，但報告中有 {len(errors)} 項錯誤，無法確認原因"
-        block_reason = "已暫停發布，請查看執行紀錄"
+        what = "檢查沒有跑完"
 
-    lines = [
-        f"🚨 MKLAB-STOCK {headline}",
-        f"開始時間：{_fmt_dt(run.get('run_started_at'))}",
-        "",
-        f"結果：{summary}",
-        f"影響：{block_reason}",
-    ]
-    for check in errors[:10]:
-        lines += ["", f"• {check.get('name') or '未命名的檢查'}"]
-        detail = str(check.get("detail") or "")[:220]
-        if detail:
-            lines.append(f"  {detail}")
-    if len(errors) > 10:
-        lines.append(f"…另有 {len(errors) - 10} 項，請看執行紀錄")
+    scope = _scope_lines(run)
+    # 部署（github-pages.yml）不等 qa-gate，正式版本失敗時不可寫成已暫停發布。
+    lines = [f"🔧 MKLAB-STOCK PR 的{what}" if scope else f"🚨 MKLAB-STOCK 正式版本的{what}",
+             *(scope or ["影響：網站部署不會因此停止，新內容可能已經上線，請儘快確認"]),
+             f"開始時間：{_fmt_dt(run.get('run_started_at'))}", ""]
+    if tests:
+        lines.append("沒通過的測試：")
+        for name, cases in tests[:5]:
+            lines.append(f"• {name}")
+            lines += [f"  - {case[:200]}" for case in cases[:5]]
+            if len(cases) > 5:
+                lines.append(f"  …另有 {len(cases) - 5} 項")
+        if len(tests) > 5:
+            lines.append(f"…另有 {len(tests) - 5} 個測試檔")
+    if errors:
+        lines.append(f"沒通過的資料檢查（{len(errors)} 項）：")
+        for check in errors[:10]:
+            lines.append(f"• {check.get('name') or '未命名的檢查'}")
+            detail = str(check.get("detail") or "")[:220]
+            if detail:
+                lines.append(f"  {detail}")
+        if len(errors) > 10:
+            lines.append(f"…另有 {len(errors) - 10} 項，請看執行紀錄")
+    if not tests and not errors:
+        reason = f"在「{step.split('（')[0]}」這一步失敗" if step else (
+            f"無法取得檢查報告（{problem}）" if report is None else "原因請看執行紀錄")
+        lines.append(f"原因：{reason}")
     lines += ["", f"詳情：{run.get('html_url')}"]
     return "\n".join(lines)
 
@@ -664,6 +732,11 @@ def build_failure_summary(run, token: str | None) -> str:
 
 
 def build_pages_alert(run, token: str | None) -> str:
+    scope = _scope_lines(run)
+    if scope:
+        return "\n".join(["🔧 MKLAB-STOCK PR 的網站建置測試沒有通過", *scope,
+                          f"開始時間：{_fmt_dt(run.get('run_started_at'))}", "",
+                          f"詳情：{run.get('html_url')}"])
     return "\n".join([
         "🚨 MKLAB-STOCK 網站部署失敗",
         f"開始時間：{_fmt_dt(run.get('run_started_at'))}",
@@ -814,6 +887,9 @@ def main() -> int:
         "conclusion": conclusion,
         "head_sha": os.environ.get("WF_RUN_HEAD_SHA", ""),
         "html_url": os.environ.get("WF_RUN_URL", ""),
+        "head_branch": os.environ.get("WF_RUN_HEAD_BRANCH", ""),
+        "title": os.environ.get("WF_RUN_TITLE", ""),
+        "pr_number": os.environ.get("WF_RUN_PR", ""),
         "run_started_at": os.environ.get("WF_RUN_STARTED_AT", ""),
         "updated_at": os.environ.get("WF_RUN_UPDATED_AT", ""),
     }
