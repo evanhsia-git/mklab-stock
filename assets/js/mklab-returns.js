@@ -118,6 +118,30 @@
     return p;
   }
 
+  /** 全市場收盤價（建置網站時產生），還原口徑與 loadKline 相同；讀取失敗回傳 null */
+  const _marketCache = {};
+  function loadMarket(market) {
+    if (!_marketCache[market]) {
+      _marketCache[market] = Promise.all([fetch('data/market-closes/' + market + '.json', { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), MK.data.json('corporate-actions')])
+        .then(function (res) {
+          const doc = res[0], etf = new Set(doc.etf), touched = new Set(((res[1] && res[1].actions) || []).map(function (a) { return String(a.sym); }));
+          const stocks = Object.keys(doc.stocks).map(function (sym) {
+            const closes = doc.stocks[sym];
+            if (touched.has(sym)) {
+              const at = [], rows = [];
+              closes.forEach(function (c, i) { if (c != null) { at.push(i); rows.push({ d: doc.dates[i], c: c }); } });
+              adjustRows(rows, actionsFor(res[1], sym)).rows.forEach(function (r, j) { closes[at[j]] = r.c; });
+            }
+            return { sym: sym, name: doc.names[sym] || '', etf: etf.has(sym), closes: closes };
+          });
+          return { dates: doc.dates, stocks: stocks };
+        })
+        .catch(function () { delete _marketCache[market]; return null; });
+    }
+    return _marketCache[market];
+  }
+
   // 日期字串 YYYY-MM-DD 往前推 months 個月 / years 年（UTC 計算，避免時區飄移）
   function shiftDate(s, months, years) {
     const p = s.split('-').map(Number);
@@ -321,6 +345,6 @@
       (getSinceListing() ? ' 目前以「相同上市日期」模式：所有標的共用同一基準日（最晚上市的首個交易日）。' : '') + '</p>';
   }
 
-  MK.returns = { PERIODS: PERIODS, loadKline: loadKline, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
+  MK.returns = { PERIODS: PERIODS, loadKline: loadKline, loadMarket: loadMarket, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
   if (typeof module !== 'undefined' && module.exports) module.exports = MK.returns;
 })(window);

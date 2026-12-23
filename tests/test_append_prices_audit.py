@@ -254,6 +254,9 @@ class PagesPayloadTests(unittest.TestCase):
             self.assertEqual(closes["SPLT"], [["2026-01-02", 101, 101, 101, 101, 1]], "未還原的分割前價格不得混入")
             self.assertEqual([r[5] for r in json.loads((out / "data/kline/2330.json").read_text(encoding="utf-8"))["rows"]],
                              [None, 3000, 5000], "成交量以快照優先，缺的取官方補充檔，都沒有為 null")
+            market = json.loads((out / "data/market-closes/us.json").read_text(encoding="utf-8"))
+            self.assertEqual(market["dates"], ["2025-12-30", "2025-12-31", "2026-01-02", "2026-01-05"])
+            self.assertEqual(market["stocks"], {"AAPL": [100, 101, 102, 103], "SPLT": [None, None, 101, None]})
             for rel in ("data/kline/2330.json", "data/history/20261218.json"):
                 self.assertTrue((out / rel).is_file(), rel)
             self.assertTrue((out / "data" / "stocks.json").is_file())

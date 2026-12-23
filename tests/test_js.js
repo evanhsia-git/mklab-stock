@@ -1504,6 +1504,34 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     assert.strictEqual(B.rebalance(items(0, 0), Object.assign({}, o, { freq: 'quarterly' })).events.length, 0);
     assert.ok(B.rebalance(items(0, 0), Object.assign({}, o, { start: '2027-01-01' })).error);
   });
+  await t('輪動：依前一日排名、當月首日收盤換股；停止交易的持股保留', () => {
+    const dates = ['2026-01-29', '2026-01-30', '2026-02-02', '2026-02-27', '2026-03-02', '2026-03-31'];
+    const mk = o => ({ dates, stocks: Object.entries(o).map(([sym, closes]) => ({ sym, name: '', etf: false, closes })) });
+    const o = { start: '2026-01-01', end: '2026-12-31', amount: 1000, n: 1, top: 1, rate: () => ({ fee: 0, tax: 0 }) };
+    // 1/30 排名 A 最強（2/2 才變強的 B 不可提前選到）；2/27 排名 B 最強
+    const r = B.rotate(mk({ A: [10, 12, 10, 10, 20, 20], B: [10, 10, 20, 30, 30, 60] }), o);
+    assert.deepStrictEqual(list(r.events.map(e => [e.date, e.picks[0].sym])), [['2026-02-02', 'A'], ['2026-03-02', 'B']]);
+    near(r.strategy.value, 1000 / 10 * 20 / 30 * 60);
+    near(r.hold.value, 500 * 2 + 500 * 3);
+    const fee = B.rotate(mk({ A: [10, 12, 10, 10, 20, 20], B: [10, 10, 20, 30, 30, 60] }), Object.assign({}, o, { rate: () => ({ fee: 1, tax: 2 }) }));
+    near(fee.strategy.value, 1000 / 1.01 * 2 * 0.97 / 1.01 * 2, 1e-6);
+    const halt = B.rotate(mk({ A: [10, 12, 10, 10, null, null], B: [10, 10, 20, 30, 30, 60] }), o);
+    assert.strictEqual(halt.events.length, 1); near(halt.strategy.value, 1000);
+    const halt2 = B.rotate(mk({ A: [10, 13, 10, 10, null, null], C: [10, 12, 10, 10, 10, 10], B: [10, 10, 20, 30, 30, 60] }), Object.assign({}, o, { top: 2 }));
+    assert.deepStrictEqual(list(halt2.events[1].picks.map(x => x.sym)), ['B']); assert.strictEqual(halt2.events[1].locked, 1);
+    near(halt2.strategy.value, 500 + 500 * 2);
+    assert.ok(B.rotate(mk({ A: [1, 1, 1, 1, 1, 1] }), Object.assign({}, o, { n: 100 })).error);
+  });
+  await t('loadMarket：全市場收盤價套用分割還原，讀取失敗回傳 null 且可重試', async () => {
+    let ok = false;
+    const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
+      fetch: async () => ({ ok, status: 500, json: async () => ({ dates: ['2026-03-24', '2026-03-25', '2026-03-31'], etf: ['0000'], names: { '0000': '測' }, stocks: { '0000': [440, null, 20], A1: [1, 2, 3] } }) }),
+      window: { MKLAB: { data: { json: async () => ({ actions: [SPLIT] }) } } },
+    });
+    assert.strictEqual(await RR.loadMarket('tw'), null);
+    ok = true;
+    assert.deepStrictEqual(list((await RR.loadMarket('tw')).stocks), [{ sym: '0000', name: '測', etf: true, closes: [20, null, 20] }, { sym: 'A1', name: '', etf: false, closes: [1, 2, 3] }]);
+  });
   await t('策略：預設費率依市場與商品類型', () => {
     const c = s => { const x = B.defaultCosts(s); return [x.fee, x.tax]; };
     assert.deepStrictEqual([c('2330'), c('0050'), c('00679B'), c('9105'), c('AAPL')], [[0.1425, 0.3], [0.1425, 0.1], [0.1425, 0], [0.1425, 0.1], [0, 0]]);

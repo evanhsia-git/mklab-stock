@@ -23,6 +23,7 @@ KEY_BYTES = 32
 MIN_PASSWORD_LENGTH = 12
 # Repository data that no page reads (checked 2026-12-22). A page that starts
 # fetching one of these must remove it from this list first.
+MARKET_CLOSES_START = "2025-08-01"  # 台股全市場快照的起始日
 UNPUBLISHED_DATA = ("data/tmp", "data/prices", "data/us/kline", "data/raw")
 
 
@@ -227,6 +228,40 @@ def write_us_ohlc(output_dir: Path) -> int:
     return len(series)
 
 
+def write_market_closes(output_dir: Path) -> dict[str, int]:
+    """把各市場全部標的的收盤價整理成一檔 data/market-closes/{tw,us}.json，供強勢股輪動回測一次讀取。
+
+    取自網站輸出的日線（須在 add_tw_volume、write_us_ohlc 之後執行），只寫入網站輸出。
+    stocks 為 {代號: 與 dates 對齊的收盤價}，沒有成交的日期為 null；etf 列出屬於 ETF 等非個股的代號。
+    """
+    def load(rel: str, key: str) -> list:
+        try:
+            return json.loads((ROOT / rel).read_text(encoding="utf-8"))[key]
+        except (OSError, ValueError, KeyError):
+            return []
+    us_etf = {r["sym"].replace(".", "-") for r in load("data/us/us-etfs.json", "etfs")}
+    names = {r["sym"]: r["name"] for r in load("data/stocks.json", "stocks")}
+    target = output_dir / "data" / "market-closes"
+    target.mkdir(parents=True, exist_ok=True)
+    counts = {}
+    for market, rel in (("tw", "data/kline"), ("us", "data/us/ohlc")):
+        closes = {}
+        for path in sorted((output_dir / rel).glob("*.json")):
+            rows = json.loads(path.read_text(encoding="utf-8")).get("rows") or []
+            closes[path.stem] = {r[0]: r[4] for r in rows if r[0] >= MARKET_CLOSES_START and r[4]}
+        closes = {sym: days for sym, days in closes.items() if days}
+        dates = sorted({day for days in closes.values() for day in days})
+        doc = {
+            "dates": dates,
+            "etf": [s for s in closes if (s.startswith("0") if market == "tw" else s in us_etf)],
+            "names": {s: names[s] for s in closes if s in names} if market == "tw" else {},
+            "stocks": {s: [days.get(d) for d in dates] for s, days in closes.items()},
+        }
+        (target / f"{market}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        counts[market] = len(closes)
+    return counts
+
+
 def build_admin_auth(password: str) -> dict:
     """Return the public verifier, or a disabled marker without a usable password."""
     if len(password) < MIN_PASSWORD_LENGTH:
@@ -282,6 +317,7 @@ def main() -> None:
 
     print(f"TW daily volume added: {add_tw_volume(OUTPUT)} symbols.")
     print(f"US OHLC series: {write_us_ohlc(OUTPUT)} symbols.")
+    print(f"Market closes: {write_market_closes(OUTPUT)}.")
     audit_status = write_audit_status(OUTPUT)
     print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")
 
