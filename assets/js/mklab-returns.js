@@ -1,7 +1,7 @@
 /*
  * mklab-returns.js — 多股區間報酬率比較（共用：compare / research 兩頁）
  * 資料來源：data/kline/{代號}.json（逐日收盤，rows = [日期, 開, 高, 低, 收]）
- *   美股（英文字母開頭）讀 data/us/closes/{代號}.json（rows = [日期, 收]），由 scripts/build_pages.py 建置網站時產生
+ *   美股（英文字母開頭）讀 data/us/ohlc/{代號}.json（rows 格式相同），由 scripts/build_pages.py 建置網站時產生
  * 計算方式：基準 = 區間起算日「前一個」交易日收盤（基準 = 0%），之後每日顯示相對基準的累積漲跌%。
  *   5日   ：以最近 5 個交易日為區間（基準為第 6 日前的收盤）
  *   1個月 / 3個月 / 6個月 / 1年：基準 = 目標日期（回推月數或年數）當日或之前最後一個交易日
@@ -63,11 +63,11 @@
   }
 
   /**
-   * 把事件日之前的收盤價還原到事件後的基準。rows = [{d, c}]（由舊到新）。
-   * 回傳 { rows: [{d, c: 還原價, raw: 原始價}], applied: [實際套用的事件] }，不改動輸入。
+   * 把事件日之前的價格還原到事件後的基準。rows = [{d, c, o?, h?, l?}]（由舊到新）。
+   * 回傳 { rows: [{d, c／o／h／l: 還原價, raw: 原始收盤}], applied: [實際套用的事件] }，不改動輸入。
    */
   function adjustRows(rows, actions) {
-    const out = rows.map(function (r) { return { d: r.d, c: r.c, raw: r.c }; });
+    const out = rows.map(function (r) { return Object.assign({}, r, { raw: r.c }); });
     const applied = [];
     actions.forEach(function (a) {
       const cut = eventDate(a);
@@ -76,7 +76,9 @@
       const first = out.findIndex(function (r) { return r.d >= cut; });
       if (first <= 0) return;  // 事件前或事件後沒有資料（例如尚未復牌）→ 沒有兩段要接
       if (alreadyAdjusted(out[first - 1].c, out[first].c, a, ratio, refund)) return;
-      for (let i = 0; i < first; i++) out[i].c = (out[i].c - refund) / ratio;
+      for (let i = 0; i < first; i++) {
+        ['o', 'h', 'l', 'c'].forEach(function (f) { if (f in out[i]) out[i][f] = (out[i][f] - refund) / ratio; });
+      }
       applied.push(a);
     });
     return { rows: out, applied: applied };
@@ -93,15 +95,17 @@
     //   ② cache 用 'no-cache'：每次跟伺服器驗證、沒變就回 304 少傳。
     //      不可用 'no-store'（等於關掉瀏覽器快取，每次換頁都重下）。
     // 登記表讀不到時整檔視為載入失敗：寧可不顯示，也不可拿未還原的價格算報酬。
-    const us = isUs(sym), ci = us ? 1 : 4;  // 收盤價所在欄
-    const p = Promise.all([fetch((us ? 'data/us/closes/' : 'data/kline/') + encodeURIComponent(sym) + '.json', { cache: 'no-cache' })
+    const p = Promise.all([fetch((isUs(sym) ? 'data/us/ohlc/' : 'data/kline/') + encodeURIComponent(sym) + '.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
     MK.data.json('corporate-actions')])
       .then(function (res) {
         const doc = res[0];
         const rows = (doc.rows || [])
-          .filter(function (x) { return x && x[0] && x[ci] != null && isFinite(Number(x[ci])); })
-          .map(function (x) { return { d: String(x[0]), c: Number(x[ci]) }; });
+          .filter(function (x) { return x && x[0] && x[4] != null && isFinite(Number(x[4])); })
+          .map(function (x) { 
+            const c = Number(x[4]), or = function (v) { return Number(v) > 0 ? Number(v) : c; };  // 開高低缺值時以收盤代替
+            return { d: String(x[0]), o: or(x[1]), h: or(x[2]), l: or(x[3]), c: c };
+          });
         const actions = actionsFor(res[1], sym);
         const adj = adjustRows(rows, actions);
         _klCache[sym] = { rows: adj.rows, applied: adj.applied, actions: actions, asof: doc.asof || '' };

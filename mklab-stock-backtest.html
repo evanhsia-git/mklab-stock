@@ -16,11 +16,12 @@
 <script src="assets/js/page-shell.js" data-footer-note=""></script>
 <main class="wrap">
 <section id="backtestSection">
-<div class="section-title">歷史試算模擬器（兩點式／定期定額）</div>
+<div class="section-title">歷史試算模擬器（單筆／定期定額／策略回測）</div>
 
-<div class="seg" id="btModeTabs" style="max-width:280px;">
+<div class="seg" id="btModeTabs" style="max-width:380px;">
   <button class="on" data-mode="lump" onclick="setBtMode('lump',this)">單筆投入</button>
   <button data-mode="dca" onclick="setBtMode('dca',this)">定期定額</button>
+  <button data-mode="strat" onclick="setBtMode('strat',this)">策略回測</button>
 </div>
 
 <div class="card" id="btLumpForm">
@@ -68,6 +69,50 @@
   <p class="muted-small-top" id="dcaMsg"></p>
 </div>
 
+<div class="card" id="btStratForm" style="display:none;">
+  <div class="kv">
+    <span>股票代號</span>
+    <input id="stSym" placeholder="如 2330 或 AAPL" class="field-input" onchange="fillStratCosts()">
+  </div>
+  <div class="kv" style="margin-top:10px;">
+    <span>策略</span>
+    <select id="stKey" class="field-input" onchange="renderStratParams()"></select>
+  </div>
+  <p class="muted-small-top" id="stRule" style="margin-top:8px;"></p>
+  <div id="stParams"></div>
+  <div class="kv" style="margin-top:10px;">
+    <span>起始日期</span>
+    <input id="stStart" type="date" class="field-input">
+  </div>
+  <div class="kv" style="margin-top:10px;">
+    <span>結束日期</span>
+    <input id="stEnd" type="date" class="field-input">
+  </div>
+  <div class="kv" style="margin-top:10px;">
+    <span>投入金額（台股：台幣／美股：美元）</span>
+    <input id="stAmount" type="number" value="100000" class="field-input">
+  </div>
+  <div class="kv" style="margin-top:10px;">
+    <span>手續費（%，買賣各計一次）</span>
+    <input id="stFee" type="number" step="any" min="0" value="0.1425" class="field-input">
+  </div>
+  <div class="kv" style="margin-top:10px;">
+    <span>交易稅（%，賣出時）</span>
+    <input id="stTax" type="number" step="any" min="0" value="0.3" class="field-input">
+  </div>
+  <button class="btn-primary mt" onclick="runStrategyBacktest()">開始回測</button>
+  <p class="muted-small-top" id="stMsg"></p>
+</div>
+
+<div class="card" id="stResult" style="display:none;">
+  <h3 id="stTitle">策略回測結果</h3>
+  <p class="muted-small-top" id="stRange"></p>
+  <div class="table-wrap"><table id="stCompare"></table></div>
+  <div class="kv" id="stStats" style="margin:12px 0;"></div>
+  <h3>買賣明細</h3>
+  <div class="table-wrap"><table id="stTrades"></table></div>
+</div>
+
 <div class="card" id="btResult" style="display:none;">
   <h3>試算結果</h3>
   <div class="kv" id="btResultBody"></div>
@@ -79,12 +124,13 @@
   <p class="muted-small-top" id="dcaSkippedNote"></p>
 </div>
 
-<p class="muted-small-top">⚠️ 此為兩點式／分期式試算（買進日或各期扣款日 vs 最新一日收盤價），非完整走勢回測；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割、減資與已登記的配股（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利、手續費與交易稅。歷史資料範圍：台股自 2025-08-01、美股自 2025-11-28 至今。美股以美元計算，已還原分割，不含股息與匯率變動。若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
+<p class="muted-small-top">⚠️ 單筆與定期定額為買進日或各期扣款日與最新收盤價的比較；策略回測以每日收盤判斷訊號、隔一個交易日的開盤價成交，每次投入全部資金並允許零股，期末仍持有時以收盤價計算市值。策略的過去表現不代表未來結果；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割、減資與已登記的配股（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利；手續費與交易稅只在策略回測計入，費率可自行調整，未計最低手續費。歷史資料範圍：台股自 2025-08-01、美股自 2025-11-28 至今。美股以美元計算，已還原分割，不含股息與匯率變動。若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
 </section>
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
 <script src="assets/js/mklab-returns.js"></script>
+<script src="assets/js/mklab-chart.js"></script>
 <script src="assets/js/mklab-backtest.js"></script>
 <script>
   // 單檔 K 線（已還原分割、反分割、減資）；買進價與目前價取自同一份序列，基準一致
@@ -145,8 +191,87 @@
     document.querySelectorAll('#btModeTabs button').forEach(b => b.classList.toggle('on', b === btn));
     document.getElementById('btLumpForm').style.display = mode === 'lump' ? 'block' : 'none';
     document.getElementById('btDcaForm').style.display = mode === 'dca' ? 'block' : 'none';
+    document.getElementById('btStratForm').style.display = mode === 'strat' ? 'block' : 'none';
     document.getElementById('btResult').style.display = 'none';
     document.getElementById('dcaResult').style.display = 'none';
+    document.getElementById('stResult').style.display = 'none';
+  }
+
+  // ── 策略回測 ──
+  const symOf = id => document.getElementById(id).value.trim().toUpperCase().replace('.', '-');
+
+  function renderStratParams() {
+    const def = MKLAB.backtest.STRATEGIES[document.getElementById('stKey').value];
+    document.getElementById('stRule').textContent = def.rule;
+    document.getElementById('stParams').innerHTML = def.params.map(p => `
+      <div class="kv" style="margin-top:10px;">
+        <span>${p.label}</span>
+        <input type="number" step="any" min="${p.min}" max="${p.max}" value="${p.value}" data-param="${p.key}" class="field-input">
+      </div>`).join('');
+  }
+
+  // 換股票時帶入該市場與類型的預設費率，使用者可再修改
+  function fillStratCosts() {
+    const sym = symOf('stSym');
+    if (!sym) return;
+    const c = MKLAB.backtest.defaultCosts(sym);
+    document.getElementById('stFee').value = c.fee;
+    document.getElementById('stTax').value = c.tax;
+  }
+
+  const pctCell = v => `<b class="${MKLAB.chgClass(v)}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</b>`;
+  const priceText = v => v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+  async function runStrategyBacktest() {
+    const sym = symOf('stSym');
+    const key = document.getElementById('stKey').value;
+    const num = id => { const v = document.getElementById(id).value; return v === '' ? NaN : Number(v); };
+    const o = {
+      start: document.getElementById('stStart').value, end: document.getElementById('stEnd').value,
+      amount: num('stAmount'), fee: num('stFee'), tax: num('stTax'),
+    };
+    const msgEl = document.getElementById('stMsg');
+    const resultEl = document.getElementById('stResult');
+    resultEl.style.display = 'none';
+    if (!sym) { msgEl.textContent = '請輸入股票代號'; return; }
+    if (!o.start || !o.end || o.start >= o.end) { msgEl.textContent = '請選擇起始與結束日期，且起始日期必須早於結束日期'; return; }
+    if (!(o.amount > 0)) { msgEl.textContent = '請輸入有效的投入金額'; return; }
+    if (!(o.fee >= 0 && o.fee <= 10 && o.tax >= 0 && o.tax <= 10)) { msgEl.textContent = '手續費與交易稅請輸入 0 到 10'; return; }
+    const params = {};
+    document.querySelectorAll('#stParams [data-param]').forEach(el => { params[el.dataset.param] = el.value === '' ? NaN : Number(el.value); });
+
+    msgEl.textContent = '回測中…';
+    try {
+      const k = await loadPrices(sym);
+      const r = MKLAB.backtest.runStrategy(k, key, params, o);
+      if (r.error) { msgEl.textContent = `${r.error}（${sym} 的資料為 ${k.rows[0].d} 至 ${k.rows[k.rows.length - 1].d}）`; return; }
+      const unit = unitOf(sym);
+      const money = v => `${(Math.round(v) || 0).toLocaleString()} ${unit}`;
+      document.getElementById('stTitle').textContent = `${sym} ${MKLAB.backtest.STRATEGIES[key].label}`;
+      document.getElementById('stRange').textContent = `回測區間 ${r.from} 至 ${r.to}` +
+        (r.delayed ? '（更早的資料天數不足以計算指標）' : '') +
+        (k.applied.length ? '。價格已還原分割、減資與配股，可能與當時報價不同' : '');
+      const line = (name, x) => `<tr><td>${name}</td><td>${pctCell(x.pnlPct)}</td><td>${x.drawdown.toFixed(2)}%</td><td>${money(x.value)}</td></tr>`;
+      document.getElementById('stCompare').innerHTML =
+        '<thead><tr><th>方式</th><th>報酬率</th><th>最大回撤</th><th>期末市值</th></tr></thead><tbody>' +
+        line('此策略', r.strategy) + line('買進後持有', r.hold) + '</tbody>';
+      document.getElementById('stStats').innerHTML = `
+        <span>完成交易</span><b>${r.trades.length} 次</b>
+        <span>勝率</span><b>${r.winRate === null ? '-' : `${r.winRate.toFixed(1)}%（${r.wins} 勝）`}</b>
+        <span>手續費與稅</span><b>${money(r.costs)}</b>`;
+      const rows = r.trades.concat(r.open || []);
+      document.getElementById('stTrades').innerHTML = rows.length
+        ? '<thead><tr><th>買進</th><th>賣出</th><th>報酬率</th><th>損益</th></tr></thead><tbody>' + rows.map(t => `
+          <tr><td>${t.buyDate}<br>${priceText(t.buyPrice)}</td>
+          <td>${t.sellDate ? `${t.sellDate}<br>${priceText(t.sellPrice)}` : `持有中<br>${priceText(t.price)}`}</td>
+          <td>${pctCell(t.pnlPct)}</td><td class="${MKLAB.chgClass(t.pnl)}">${t.pnl > 0 ? '+' : ''}${Math.round(t.pnl).toLocaleString()}</td></tr>`).join('') + '</tbody>'
+        : '<tbody><tr><td>這段期間沒有出現買進訊號，資金全程保留現金。</td></tr></tbody>';
+      resultEl.style.display = 'block';
+      msgEl.textContent = '';
+    } catch (e) {
+      console.warn('[backtest][strategy] failed:', e);
+      msgEl.textContent = '找不到該股票的價格資料，請確認代號正確，或稍後再試';
+    }
   }
 
   async function runDcaBacktest() {
@@ -209,6 +334,11 @@
     document.getElementById('dcaEnd').max = todayStr;
     document.getElementById('dcaStart').value = '2025-08-01';
     document.getElementById('dcaEnd').value = todayStr;
+    ['stStart', 'stEnd'].forEach(id => { document.getElementById(id).max = todayStr; });
+    document.getElementById('stStart').value = '2025-08-01';
+    document.getElementById('stEnd').value = todayStr;
+    document.getElementById('stKey').innerHTML = Object.entries(MKLAB.backtest.STRATEGIES).map(([key, s]) => `<option value="${key}">${s.label}</option>`).join('');
+    renderStratParams();
     await MKLAB.loadFreshness();
   });
 </script>
