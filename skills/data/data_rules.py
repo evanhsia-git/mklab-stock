@@ -829,12 +829,12 @@ def select_etf_holding_targets(stocks_doc, holdings_doc, etf_meta_doc,
 CAPITAL_PENDING_MAX = 10    # 同時待補超過此檔數，視為來源異常而非新上市
 
 
-def capital_pending_since(capital_stock, prev_row, has_previous, trade_date):
-    """新上市個股尚無官方股本時，回傳首次缺股本的交易日；其餘回 None。
+def capital_pending_since(official_ready, prev_row, has_previous, trade_date):
+    """新上市個股的官方股本或產業別未齊（official_ready 為空值）時，回傳首次缺漏的交易日；其餘回 None。
 
     掛牌首日官方「公司基本資料」可能尚未收錄（實例：7874 禾碩康-KY 於 2026-12-22 掛牌）。
     只有前次快照沒有的代號才算新上市；既有個股遺失股本不得以此放行。"""
-    if capital_stock:
+    if official_ready:
         return None
     if prev_row:
         return prev_row.get("capital_pending_since")
@@ -842,7 +842,7 @@ def capital_pending_since(capital_stock, prev_row, has_previous, trade_date):
 
 
 def is_capital_pending(row, as_of):
-    """新上市且仍在 LISTING_GRACE_DAYS 寬限期內：官方股本、上市日期可暫缺。"""
+    """新上市且仍在 LISTING_GRACE_DAYS 寬限期內：官方股本、產業別、上市日期可暫缺。"""
     since = row.get("capital_pending_since")
     return bool(since and as_of) and not listing_date_eligible(since, as_of)
 
