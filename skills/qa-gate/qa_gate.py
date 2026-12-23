@@ -1746,21 +1746,22 @@ def _sec_corporate_actions(rows, ca_path):
             c.error(f"讀取失敗: {e}", "修復 JSON 格式", ca_path)
     add(c)
 
-    # 2) DEAD_VALUE_RUN（WARNING）：最近 20 個快照中，同一檔連續三個快照同價同量（有成交量）即疑似死值
+    # 2) DEAD_VALUE_RUN（WARNING）：最近 20 個快照中，同一檔連續三個快照同價同量（有成交量）即疑似死值；官方證實有成交者除外
     c = Check("Data", "歷史快照死值列 (DEAD_VALUE_RUN)")
     hist = os.path.join(ROOT, "data", "history")
     try:
         snaps, runs, dead = sorted(glob.glob(os.path.join(hist, "*.json")))[-20:], {}, []
+        traded = corporate_actions.load_confirmed_trades(ROOT)
         for sf in snaps:
             for r in _read_json(sf).get("stocks") or []:
                 sym, bar = r.get("stock_id"), tuple(r.get(k) for k in ("open", "high", "low", "close", "volume"))
                 prev, n = runs.get(sym, (None, 0))
                 runs[sym] = (bar, n + 1 if bar == prev and bar[4] else 1)
-                if runs[sym][1] >= 3:
+                if runs[sym][1] >= 3 and (os.path.basename(sf)[:8], sym) not in traded:
                     dead.append(f"{sym}@{os.path.basename(sf)[:8]}")
         if dead:
             c.warn(f"最近 {len(snaps)} 個快照有疑似死值 {len(dead)} 筆（例：{dead[:5]}）",
-                   "執行 skills/data/repair_history.py 剔除後重跑 build_kline.py 與 compute_indicators.py", hist)
+                   "執行 skills/data/verify_no_close.py --suspects 向官方核對；證實無成交者才由 repair_history.py 剔除", hist)
         else:
             c.ok(f"最近 {len(snaps)} 個快照無連續三日同價同量")
     except Exception as e:

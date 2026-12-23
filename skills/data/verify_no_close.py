@@ -11,10 +11,13 @@
 結果寫入 data/reference/official-no-close-daily.json；database_audit.py 讀取後把已核實日期標為
 resolved。gaps.json 每輪重產，不得手改。抓取失敗的日期不登錄，維持待驗證，下次再試。
 
+repair_history.py 標出的可疑列（連續多日同價同量）也一併核對：官方證實無收盤價者才會被刪除，
+官方有收盤價者登錄為 traded 永久保留。--suspects 只核對這些列，供每日更新在清理前執行。
+
 另外以同一張證交所表延伸 data/reference/trade-calendar.json 的台股交易日。
 
 用法：
-  python skills/data/verify_no_close.py [--max-days 40] [--dry-run] [--cache DIR]
+  python skills/data/verify_no_close.py [--max-days 40] [--dry-run] [--cache DIR] [--suspects]
 """
 import argparse
 import datetime as dt
@@ -136,6 +139,17 @@ def pending_dates(gaps_doc):
     return out
 
 
+def suspect_closes():
+    """repair_history 標出、官方尚未核對的列 → {(代號, YYYY-MM-DD): 站內收盤價}。"""
+    import corporate_actions as ca
+    import repair_history as rh
+    snaps = rh.load_all()
+    cells = rh.find_suspects(snaps) - ca.load_official_no_trades() - ca.load_confirmed_trades()
+    return {(str(r.get("stock_id")), f"{d[:4]}-{d[4:6]}-{d[6:8]}"): r.get("close")
+            for fp, _, rows in snaps for d in [os.path.basename(fp)[:8]]
+            for r in rows if (d, str(r.get("stock_id"))) in cells}
+
+
 def classify(pending, market_of, tables):
     """→ (registry_updates, traded)；沒有官方表的日期不出現在任何一邊。"""
     updates, traded = {}, defaultdict(list)
@@ -197,6 +211,7 @@ def main(argv=None):
     ap.add_argument("--max-days", type=int, default=0, help="最多抓幾張日行情表（新日期優先；0＝不限）")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--cache", help="已抓表格的暫存目錄，可中斷續跑")
+    ap.add_argument("--suspects", action="store_true", help="只核對歷史快照中同價同量的可疑列")
     args = ap.parse_args(argv)
     if args.cache:
         os.makedirs(args.cache, exist_ok=True)
@@ -205,7 +220,7 @@ def main(argv=None):
     today = now.date().isoformat()
     cal_path = os.path.join(DATA, "reference", "trade-calendar.json")
     calendar = _load("reference/trade-calendar.json")
-    added = extend_calendar(calendar, now) if calendar.get("tw") else []
+    added = extend_calendar(calendar, now) if calendar.get("tw") and not args.suspects else []
     if added:
         print(f"[calendar] 台股交易日曆新增 {added}")
         if not args.dry_run:
@@ -215,7 +230,10 @@ def main(argv=None):
                 f.write("\n")
             os.replace(cal_path + ".tmp", cal_path)
 
-    pending = pending_dates(_load("gaps.json"))
+    pending = defaultdict(set) if args.suspects else pending_dates(_load("gaps.json"))
+    ours = suspect_closes()
+    for sym, d in ours:
+        pending[sym].add(d)
     market_of = {s: ("TPEX" if str(r.get("market")).upper() == "TPEX" else "TWSE")
                  for s, r in (_load("reference/delisted-securities.json").get("securities") or {}).items()}
     # 當日無列的代號（停牌等）會暫離 stocks.json；市場別沿用先前核實的登錄
@@ -246,8 +264,15 @@ def main(argv=None):
     updates, traded = classify(pending, market_of, tables)
     n = sum(len(r["no_close"]) + len(r["no_row"]) for r in updates.values())
     print(f"[verify] 核對 {len(tables)}/{len(keys)} 張官方表：{len(updates)} 檔、{n} 筆確認無收盤價；"
-          f"{sum(map(len, traded.values()))} 筆官方有收盤價（資料漏收）；{len(failed)} 張抓取失敗")
+          f"{sum(map(len, traded.values()))} 筆官方有收盤價；{len(failed)} 張抓取失敗")
     for d, syms in traded.items():
+        for s in [s for s in syms if (s, d) in ours]:
+            official = tables[(market_of[s], d)][s]
+            if official != ours[(s, d)]:
+                print(f"::warning::{s} {d} 站內收盤 {ours[(s, d)]} 與官方 {official} 不符，需更正")
+        syms = [s for s in syms if (s, d) not in ours]
+        if not syms:
+            continue
         print(f"[verify] 需回補 {d}：{len(syms)} 檔 {syms[:6]}{'…' if len(syms) > 6 else ''}")
     if updates and not args.dry_run:
         dump_registry(merge_registry(_load("reference/official-no-close-daily.json"), updates, today))

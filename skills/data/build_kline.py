@@ -52,7 +52,7 @@ def load_purged_cells(root):
     return out - confirmed
 
 
-def strip_padded_prefix(rows, min_run=3):
+def strip_padded_prefix(rows, min_run=3, keep=frozenset()):
     """移除開頭「連續同價且完全平盤」的補值列（2026-11-12 新增）。
 
     為什麼需要：merge_kline_rows() 會保留既有 K 線檔內、history/ 已經沒有的更早資料
@@ -62,16 +62,16 @@ def strip_padded_prefix(rows, min_run=3):
     close=15.0 的假列 → research 頁 YTD 基準價算成 15 元。
 
     判定：開頭連續 >= min_run 天都 o=h=l=c 且 close 與首列完全相同 → 視為補值。
-    ⚠️ K 線檔沒有 volume 欄，只能用價格形狀判斷；真實的一字漲/跌停連續天數
-      價格會逐日變動（天天漲停＝每天不同價），不會「同價」連續 3 天以上，
-      所以不會誤殺。全部為 null 的空佔位列也適用（None == None）。
+    keep：history/ 現有的日期。那些列的去留由 repair_history 依官方核對決定，這裡不得
+      只憑價格形狀刪除（低成交量標的可以連續多日同價）。
+    全部為 null 的空佔位列也適用（None == None）。
     """
     if len(rows) < min_run:
         return rows
     c0 = rows[0][4]
     n = 0
     for r in rows:
-        if r[1] == r[2] == r[3] == r[4] == c0:
+        if r[0] not in keep and r[1] == r[2] == r[3] == r[4] == c0:
             n += 1
         else:
             break
@@ -100,8 +100,9 @@ for s in doc["stocks"]:
     if not out:
         continue
     path = os.path.join(OUT, f"{s['sym']}.json")
+    in_history = {r[0] for r in out}
     out = merge_kline_rows(path, out)  # 不讓只有近一年的重建結果截短既有長歷史
-    out = strip_padded_prefix(out)     # 但 merge 保留的舊資料也要剔除「前導補值列」
+    out = strip_padded_prefix(out, keep=in_history)  # 但 merge 保留的舊資料也要剔除「前導補值列」
     before = len(out)
     out = [r for r in out if (r[0], s["sym"]) not in purged]   # 死值列／補值列一併剔除
     dropped += before - len(out)

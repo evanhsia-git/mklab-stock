@@ -441,6 +441,17 @@ check("範圍：kline 不得有範圍外證券的檔案", not _kbad, f"{len(_kba
 # 實測曾被補 26,905 列——14 份快照（2025-07-14~07-31）每份 1309/1311 列，
 # 另有 73 檔 ETF／個股在「上市前」被補了最多 226 天，導致 research 頁的 YTD
 # 基準價算成假值（009816 凱基台灣TOP50 顯示 15.0，實際首日 2026-02-03 為 10.27）。
+# 官方核對為準：任一天已證實無成交卻仍在庫 → 失敗；尚未核對者保留待核對，但大量出現仍視為補值。
+from corporate_actions import load_official_no_trades as _load_no_trades
+_no_trades = _load_no_trades(ROOT)
+
+
+def _pad_report(found):
+    """[(代號, 日期清單)] → 應判失敗的項目。"""
+    proven = [(s, len(ds)) for s, ds in found if any((d.replace("-", ""), s) in _no_trades for d in ds)]
+    return proven or ([(s, len(ds)) for s, ds in found] if len(found) > 10 else [])
+
+
 _snaps2 = {}
 for _p in sorted(glob.glob('data/history/*.json')):
     _dt = os.path.basename(_p)[:-5]
@@ -460,7 +471,8 @@ for _sym, _items in _snaps2.items():
         else:
             break
     if _n >= 3:
-        _hpad.append((_sym, _n))
+        _hpad.append((_sym, [_x[0] for _x in _items[:_n]]))
+_hpad = _pad_report(_hpad)
 check("真實性：history 不得有『前導同價同量』補值列（真實平盤的量會變動）",
       not _hpad, f"{len(_hpad)} 檔：{_hpad[:5]}")
 _kpad = []
@@ -475,12 +487,13 @@ for _p in sorted(glob.glob('data/kline/*.json')):
         else:
             break
     if _n >= 3:
-        _kpad.append((os.path.basename(_p)[:-5], _n))
+        _kpad.append((os.path.basename(_p)[:-5], [_x[0] for _x in _rr[:_n]]))
+_kpad = _pad_report(_kpad)
 check("真實性：kline 不得有『前導同價』補值列（history 清掉後 kline 也不得殘留）",
       not _kpad, f"{len(_kpad)} 檔：{_kpad[:5]}")
 check("真實性：build_kline 必須剔除 merge 保留下來的前導補值（防回退）",
       'def strip_padded_prefix' in _rtext('skills/data/build_kline.py')
-      and 'strip_padded_prefix(out)' in _rtext('skills/data/build_kline.py'))
+      and 'strip_padded_prefix(out, keep=in_history)' in _rtext('skills/data/build_kline.py'))
 check("真實性：repair_history 必須以『同價且同量』偵測補值（只同價會誤殺 OHLC 回填日）",
       'PAD_MIN_RUN' in _rtext('skills/data/repair_history.py')
       and 'volume' in _rtext('skills/data/repair_history.py'))
@@ -1905,48 +1918,13 @@ finally:
 #    納入後成為正式 QA 流程的一部分；全部測試行為與歷史錯誤樣本原封保留。──
 import glob as _glob
 
-# (1) 偽造補值列偵測（原 fake_data_regression 的 4 項，邏輯原封）
-_snaps = {}
-for _fp in sorted(_glob.glob("data/history/*.json")):
-    _d = _jload(_fp)
-    for _r in _d.get("stocks", []):
-        _snaps.setdefault(str(_r.get("stock_id")), []).append((os.path.basename(_fp), _r))
-_hpad = []
-for _sym, _items in _snaps.items():
-    _items.sort(key=lambda x: x[0])
-    if len(_items) < 3:
-        continue
-    _c0, _v0 = _items[0][1].get("close"), _items[0][1].get("volume")
-    _n = 0
-    for _, _r in _items:
-        if (_r.get("open") == _r.get("high") == _r.get("low") == _r.get("close") == _c0
-                and _r.get("volume") == _v0):
-            _n += 1
-        else:
-            break
-    if _n >= 3:
-        _hpad.append((_sym, _n))
+# (1) 偽造補值列偵測（原 fake_data_regression；掃描結果沿用上方 _hpad／_kpad）
 check("歷史回歸：History 無前導同價同量補值列", not _hpad, f"{len(_hpad)} 檔: {_hpad[:3]}")
-
-_kpad = []
-for _fp in sorted(_glob.glob("data/kline/*.json")):
-    _rows = _jload(_fp).get("rows", [])
-    if len(_rows) < 3:
-        continue
-    _c0 = _rows[0][4]
-    _n = 0
-    for _r in _rows:
-        if _r[1] == _r[2] == _r[3] == _r[4] == _c0:
-            _n += 1
-        else:
-            break
-    if _n >= 3:
-        _kpad.append((os.path.basename(_fp)[:-5], _n))
 check("歷史回歸：Kline 無前導同價補值列", not _kpad, f"{len(_kpad)} 檔: {_kpad[:3]}")
 
-_faked = [f for f in sorted(_glob.glob("data/history/*.json"))
-          if "20250714" <= os.path.basename(f)[:8] <= "20250731"]
-check("歷史回歸：無 2025-07-14~07-31 全假快照檔", len(_faked) == 0, f"殘留 {len(_faked)} 檔")
+_rh_src = _rtext("skills/data/repair_history.py")
+check("歷史保全：不得依日期整批刪除 2025-07-14~07-31 快照（日後回補的真實資料會被刪）",
+      "202507" not in _rh_src.split("def load_all", 1)[1], "repair_history 仍有依日期刪檔的規則")
 try:
     _d98 = _jload("data/kline/009816.json")
     _f0 = _d98["rows"][0]

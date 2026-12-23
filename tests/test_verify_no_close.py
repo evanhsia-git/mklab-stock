@@ -172,24 +172,72 @@ class ConfirmedTradesTest(unittest.TestCase):
                 encoding="utf-8")
             self.assertEqual(ca.load_confirmed_trades(td), {("20261112", "A")})
 
-    def test_repair_keeps_confirmed_row_and_removes_the_rest(self):
-        days = ["20250912", "20250915", "20250916", "20250917"]
+    def _repair(self, days, no_trades=(), traded=(), calendar=(), cells=(), **bar):
+        """對暫存快照執行 repair_history → (各日剩餘列數或 None＝檔案已刪, 紀錄檔)。"""
         with tempfile.TemporaryDirectory() as td:
-            hist = Path(td, "history")
+            hist, log = Path(td, "history"), Path(td, "log.json")
             hist.mkdir()
+            row = {"stock_id": "00687C", "open": 9.16, "high": 9.16, "low": 9.16, "close": 9.16, "volume": 25000, **bar}
             for d in days:
-                row = {"stock_id": "00643K", "open": 3.64, "high": 3.64, "low": 3.64, "close": 3.64, "volume": 1000}
                 (hist / f"{d}.json").write_text(json.dumps({"stocks": [row]}), encoding="utf-8")
-            log = Path(td, "log.json")
-            log.write_text(json.dumps({"removed_cells": [["2025-09-12", "00643K"]]}), encoding="utf-8")
-            with mock.patch.multiple(rh, HIST=str(hist), LOG=str(log)), \
-                    mock.patch.object(rh.ca, "load_confirmed_trades", return_value={("20250912", "00643K")}), \
+            log.write_text(json.dumps({"removed_cells": list(cells)}), encoding="utf-8")
+            with mock.patch.multiple(rh, HIST=str(hist), LOG=str(log), load_trading_days=lambda: set(calendar)), \
+                    mock.patch.object(rh.ca, "load_official_no_trades", return_value={(d, "00687C") for d in no_trades}), \
+                    mock.patch.object(rh.ca, "load_confirmed_trades", return_value={(d, "00687C") for d in traded}), \
                     mock.patch.object(sys, "argv", ["repair_history.py"]), mock.patch("builtins.print"):
                 rh.main()
-            left = {d: len(json.loads((hist / f"{d}.json").read_text(encoding="utf-8"))["stocks"]) for d in days}
-            cells = json.loads(log.read_text(encoding="utf-8"))["removed_cells"]
-        self.assertEqual(left, {"20250912": 1, "20250915": 0, "20250916": 0, "20250917": 0})
-        self.assertEqual(cells, [["20250915", "00643K"], ["20250916", "00643K"], ["20250917", "00643K"]])
+            left = {d: len(json.loads(f.read_text(encoding="utf-8"))["stocks"]) if f.exists() else None
+                    for d in days for f in [hist / f"{d}.json"]}
+            return left, json.loads(log.read_text(encoding="utf-8"))
+
+    def test_repair_removes_only_officially_untraded_rows(self):
+        days = ["20260827", "20260828", "20260831", "20260901"]
+        left, log = self._repair(days, no_trades=days[1:3], traded=days[:1],
+                                 cells=[["2026-08-27", "00687C"], ["2026-08-28", "00687C"]])
+        self.assertEqual(left, {"20260827": 1, "20260828": 0, "20260831": 0, "20260901": 1})
+        self.assertEqual(log["unverified_cells"], [["20260901", "00687C"]])
+        self.assertNotIn(["2026-08-27", "00687C"], log["removed_cells"])  # 非官方證實者不得留在 K 線剔除清單
+
+    def test_repair_keeps_unverified_identical_days(self):
+        """00687C、00750B 實例：連續三日同價同量是真實成交，未核對前不得刪除。"""
+        days = ["20260827", "20260828", "20260831"]
+        left, log = self._repair(days)
+        self.assertEqual(set(left.values()), {1})
+        self.assertEqual((log["removed_cells"], len(log["unverified_cells"])), ([], 3))
+
+    def test_repair_keeps_july_2025_and_trading_day_files(self):
+        days = ["20250714", "20250715"]
+        self.assertEqual(set(self._repair(days)[0].values()), {1})
+        left, _ = self._repair(days, calendar=days[:1], high=None)
+        self.assertEqual(left, {"20250714": 1, "20250715": None})  # 交易日保留、非交易日刪檔
+
+    def test_suspects_are_verified_and_registered(self):
+        rows = [{"stock_id": "00687C", "open": 9.16, "high": 9.16, "low": 9.16, "close": 9.16, "volume": 25000}]
+        snaps = [(f"/x/{d}.json", {}, rows) for d in ("20260827", "20260828", "20260831")]
+        tables = {"2026-08-27": {"00687C": 9.19}, "2026-08-28": {"00687C": 9.16}, "2026-08-31": {}}
+        saved, lines = [], []
+        with mock.patch.object(rh, "load_all", return_value=snaps), \
+                mock.patch.object(ca, "load_official_no_trades", return_value=set()), \
+                mock.patch.object(ca, "load_confirmed_trades", return_value=set()), \
+                mock.patch.object(v, "_load", side_effect=lambda rel: {"stocks": [{"sym": "00687C", "source": "TPEX"}]}
+                                  if rel == "stocks.json" else {}), \
+                mock.patch.object(v, "fetch_table", side_effect=lambda m, d, cache=None: tables[d]), \
+                mock.patch.object(v.time, "sleep"), mock.patch.object(v, "dump_registry", side_effect=saved.append), \
+                mock.patch("builtins.print", side_effect=lambda *a, **k: lines.append(" ".join(map(str, a)))):
+            self.assertEqual(v.main(["--suspects"]), 0)
+        self.assertEqual(saved[0]["symbols"]["00687C"], {"market": "TPEX", "no_close": [], "no_row": ["2026-08-31"],
+                                                         "traded": ["2026-08-27", "2026-08-28"]})
+        self.assertEqual([l for l in lines if "不符" in l], ["::warning::00687C 2026-08-27 站內收盤 9.16 與官方 9.19 不符，需更正"])
+
+    def test_kline_prefix_rule_never_drops_history_rows(self):
+        import ast
+        tree = ast.parse(Path(ROOT, "skills/data/build_kline.py").read_text(encoding="utf-8"))
+        ns = {}
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "strip_padded_prefix")
+        exec(compile(ast.Module([fn], []), "build_kline", "exec"), ns)
+        rows = [[f"2026-08-2{i}", 9.16, 9.16, 9.16, 9.16] for i in range(3)]
+        self.assertEqual(ns["strip_padded_prefix"](rows), [])
+        self.assertEqual(ns["strip_padded_prefix"](rows, keep={r[0] for r in rows}), rows)
 
     def test_spike_filter_skips_confirmed_day_only(self):
         rows = [("20261123", 5.7, 6.28, 5.66, 6.28), ("20261124", 7.55, 8.45, 7.55, 8.05), ("20261125", 6.47, 6.65, 6.03, 6.21)]
