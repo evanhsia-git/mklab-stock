@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """P6 台灣上市個股月份檔：行情、官方估值、基本資料與 QA。不連網。"""
+import os
+import sys
 import unittest
 from unittest import mock
 
-import test_tw_etf_p5 as base
-import tw_stock_months as p6  # base 已把 skills/data 加入路徑
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import test_tw_etf_p5 as base  # noqa: E402
+import tw_stock_months as p6  # noqa: E402  base 已把 skills/data 加入路徑
 
 NOW, quote, qa_gate = base.NOW, base.quote, base.qa_gate
 
