@@ -51,7 +51,7 @@ def _test_us_etf_nav_fallback():
         def __init__(self, info, closes):
             self._info, self._closes = info, closes
         info = property(lambda self: self._info)
-        def history(self, period=None, interval=None):
+        def history(self, period=None, interval=None, keepna=False):
             return _FakeHist(self._closes)
     fu._yf_ticker_factory = getattr(fu, "_yf_ticker_factory", None)
     orig = fu.yf.Ticker if hasattr(fu, "yf") and fu.yf else None
