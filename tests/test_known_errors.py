@@ -608,6 +608,10 @@ _slim_bytes = open('data/stocks.json', 'rb').read()
 _slim_doc = json.loads(_slim_bytes)
 _slim_present = sorted({k for s in _slim_doc['stocks'] for k in s if k in _SLIM_BANNED})
 check("stocks.json 瘦身：9 個未使用欄位不得回歸", not _slim_present, f"又出現了 {_slim_present}")
+# 2026-12-23：is_etf 與 security_type 重複，逐列寫入約 21 KB，曾使台股更新超過預算而被擋下
+check("stocks.json 瘦身：指標計算不寫入 is_etf（分類以 security_type 為準）",
+      'row["is_etf"] =' not in _rtext('skills/data/compute_indicators.py')
+      and '"is_etf":' not in _rtext('skills/data/fetch_data.py'))
 # Phase 2（2026-12-09）：+chg_120d（120D 半年新欄，全站期間統一）——預算 1300→1330 KB
 # （qa_gate 官方預算 WARN 1500 KB 不變；此處是瘦身防回退的更緊警戒線）
 check("stocks.json 瘦身：單檔預算 1,330 KB（Phase 2 +chg_120d 後調升）", len(_slim_bytes) < 1330 * 1024,
