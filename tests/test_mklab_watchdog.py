@@ -1622,6 +1622,26 @@ class EtfMaturityTests(unittest.TestCase):
         self.assertEqual(m["counts"].get("NEEDS_REVIEW"), 1)
         self.assertTrue(m["missing_fields"].get("T1"), "上市>60天無價須列缺證據說明")
 
+    def test_b7b_official_no_trade_is_not_needs_review(self):
+        # 實例 2026-12-18：00625K 等 8 檔官方有列但無收盤價（當日無成交），不需人工複查
+        rows = {"stocks": [self._etf(listing_date="2016-08-08", price=None, price_asof="2026-12-04")]}
+        m = g.classify_maturity(rows, today=self.TODAY, no_close={"T1": {"2026-12-04"}})
+        self.assertEqual(m["counts"], {"NO_TRADE": 1})
+        m = g.classify_maturity(rows, today=self.TODAY, no_close={"T1": {"2026-12-03"}})
+        self.assertEqual(m["counts"], {"NEEDS_REVIEW": 1}, "其他日期的核對結果不得沿用")
+
+    def test_b7c_no_trade_is_not_called_suspended(self):
+        # 實例：00986B 連日無成交被寫成停牌；6141 減資停止買賣才是停牌
+        base = {"source": "TPEX", "price": None, "trading_status": "suspended", "listing_date": "2016-08-08"}
+        doc = {"meta": {"as_of": "2026-12-18", "count": 2}, "stocks": [
+            dict(base, sym="00986B", price_asof="2026-12-16"),
+            dict(base, sym="6141", price_asof="2026-12-09", corporate_action={"halt_from": "2026-12-10"})]}
+        src = {"TWSE": None, "TPEX": "2026-12-18", "feed": {}, "health": {}}
+        known = {"00986B": {"2026-12-18"}, "6141": {"2026-12-18"}}
+        lines = g.analyse(doc, src, today=dt.date(2026, 12, 18), holidays_by_year={2026: None}, no_close=known)[0]
+        self.assertTrue(any("官方無成交" in x and "00986B" in x and "6141" not in x for x in lines), lines)
+        self.assertTrue(any("停牌保留" in x and "6141" in x and "00986B" not in x for x in lines), lines)
+
     def test_b8_no_listing_date_but_has_price(self):
         # 實況：8 檔 U 尾無 listing_date 但有價＝仍可判 PRICE_AVAILABLE
         m = self._cls(self._etf(listing_date=None))
@@ -2950,6 +2970,48 @@ class ScheduleAuditTests(unittest.TestCase):
         got = classify(failed + [run("0 15 * * 1-5", "2026-12-23T04:00:00+08:00", "success", "CATCHUP_EXECUTED")])
         self.assertEqual(got[("30 9 * * 1-5", "2026-12-22")], "RECOVERED")
         self.assertEqual(got[("0 13 * * *", "2026-12-22")], "RECOVERED")
+
+    def _slot_and_run(self, failed_jobs, run_id="1", created="2026-12-22T19:48:00Z"):
+        slot = {"schedule": "0 13 * * *", "expected_at": "2026-12-22T21:00:00+08:00",
+                "run_id": run_id, "classification": "RUN_FAILED", "note": ""}
+        jobs = [{"name": n, "conclusion": "failure", "failed_steps": ["推送"]} for n in failed_jobs]
+        return slot, {"run_id": run_id, "created_at": created, "jobs": jobs}
+
+    def test_failed_jobs_recovered_by_any_later_success(self):
+        """實例 2026-12-22：21:00 班只有台股失敗，之後的補跑班或手動補跑成功即已補救。"""
+        ok = lambda name, at: {"run_id": at, "created_at": at, "jobs": [{"name": name, "conclusion": "success"}]}
+
+        def classify(failed, *later):
+            slot, run = self._slot_and_run(failed)
+            return g.apply_job_recovery([slot], [run, *later])[0]["classification"]
+
+        self.assertEqual(classify(["tw-stock"]), "RUN_FAILED")
+        self.assertEqual(classify(["tw-stock"], ok("tw-stock", "2026-12-23T00:20:00Z")), "RECOVERED")
+        self.assertEqual(classify(["tw-stock"], ok("tw-stock", "2026-12-22T10:00:00Z")), "RUN_FAILED", "較早的成功不算補救")
+        self.assertEqual(classify(["tw-stock"], ok("us-stock", "2026-12-23T00:20:00Z")), "RUN_FAILED", "其他資料成功不算補救")
+        self.assertEqual(classify(["tw-stock", "us-etf"], ok("tw-stock", "2026-12-23T00:20:00Z")), "RUN_FAILED")
+        self.assertEqual(classify(["tw-stock", "us-etf"], ok("tw-stock", "2026-12-23T00:20:00Z"),
+                                  ok("us-etf", "2026-12-23T01:00:00Z")), "RECOVERED")
+        self.assertEqual(classify(["p3-untreaded-audit"]), "AUX_JOB_FAILED")
+        self.assertEqual(classify(["schedule-guard"]), "RUN_FAILED", "Guard 失敗代表整班沒更新")
+        self.assertEqual(classify([]), "RUN_FAILED", "沒有工作明細時維持告警")
+
+    def test_dispatch_dry_run_is_not_recovery(self):
+        def job(*steps):
+            return {"name": "tw-stock", "conclusion": "success",
+                    "steps": [{"name": n, "conclusion": c} for n, c in steps]}
+
+        def fetch(j):
+            def run_gh(cmd, timeout):
+                body = ([{"databaseId": 5, "createdAt": "2026-12-23T00:20:00Z", "status": "completed"}]
+                        if cmd[2] == "list" else {"jobs": [j]})
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(body), "")
+            return g.fetch_dispatch_runs(run_gh)[0]["jobs"]
+
+        self.assertEqual(fetch(job(("QA 閘門（提交前）", "success"), ("推送", "skipped"))), [])
+        self.assertEqual(len(fetch(job(("QA 閘門（提交前）", "success"), ("推送", "success")))), 1)
+        self.assertEqual(len(fetch(job(("QA 閘門（提交前）", "skipped"), ("推送", "skipped")))), 1, "資料未到期＝已是最新")
+        self.assertEqual(g.fetch_dispatch_runs(lambda c, t: subprocess.CompletedProcess(c, 1, "", "err")), [])
 
     def _due_with_us_meta(self, task, meta, now, state=None):
         path = os.path.join(HERE, "..", "scripts", "update_state.py")
