@@ -22,6 +22,7 @@ import qa_gate  # noqa: E402
 import telegram_report  # noqa: E402
 import update_state  # noqa: E402
 import market_months  # noqa: E402
+import us_month_repair  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
 
 UTC = dt.timezone.utc
@@ -75,6 +76,7 @@ class MarketWriter(TempRepo):
         self.patch(market, US_ETFS_PATH=os.path.join(self.data, "us", "us-etfs.json"),
                    US_ETF_DIR=os.path.join(self.data, "us-etf"))
         self.patch(writer, OUT=self.data)
+        self.patch(us_month_repair, PRICES_DIR=self.data)
         self.write("us/us-etfs.json", doc)
         return market.main()
 
@@ -314,6 +316,70 @@ class CompactFormat(TempRepo):
             writer._load_registry(os.path.join(self.data, "spec.json"))
 
 
+class MonthRepair(TempRepo):
+    """漏抓的交易日與盤中價由日線補上。日線格式：(日期, 收盤, 還原收盤, 股利, 分割比例)。"""
+    REL = "us-stock/us-stock-market-2026-12.json"
+
+    def setUp(self):
+        super().setUp()
+        os.makedirs(os.path.join(self.data, "us-stock"))
+        self.patch(writer, OUT=self.data)
+        self.patch(us_month_repair, PRICES_DIR=self.data)
+        days = ("2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21")
+        self.write("2026.json", {"stocks": {"AAPL": [[d] for d in days]}})
+
+    def write_rows(self, *rows):
+        result = writer.write_month_file("us-stock", "market", list(rows), source="x", month="2026-12",
+                                         as_of="2026-12-21", extra_meta={"market": "US"})
+        self.assertEqual(result["status"], "complete")
+
+    def rows(self):
+        return {r["date"]: r for r in self.read(self.REL)["market_data"]}
+
+    BARS = [("2026-12-16", 98.0, 98.0, 0.0, 0.0), ("2026-12-17", 100.0, 100.0, 0.0, 0.0),
+            ("2026-12-18", 101.0, 101.0, 2.0, 0.0), ("2026-12-21", 105.0, 105.0, 0.0, 0.0)]
+
+    def repair(self, through="2026-12-21"):
+        return us_month_repair.repair("us-stock", through, fetch=lambda *_: {"AAPL": self.BARS})
+
+    def test_missing_day_and_intraday_row_are_filled_in_date_order(self):
+        self.write_rows({**row("AAPL", "2026-12-17", close=99.5, prev=97.0), "finalized": False},
+                        {**row("AAPL", "2026-12-21", close=105.0, prev=101.0), "finalized": True})
+        self.assertEqual(self.repair(), 2)
+        rows = self.rows()
+        self.assertEqual(list(rows), ["2026-12-17", "2026-12-18", "2026-12-21"])  # 12-16 早於累積起始日
+        self.assertEqual((rows["2026-12-17"]["close"], rows["2026-12-17"]["prev_close"]), (100.0, 97.0))
+        # 除息日昨收先扣股利：101 ÷ (100 − 2) − 1
+        self.assertEqual((rows["2026-12-18"]["prev_close"], rows["2026-12-18"]["chg_pct"]), (98.0, 3.06))
+        self.assertTrue(all(r["finalized"] is True for r in rows.values()))
+        self.assertEqual(self.repair(), 0)
+
+    def test_price_is_restored_to_the_pre_split_level(self):
+        bars = [("2026-12-17", 50.0, 50.0, 0.0, 0.0), ("2026-12-18", 51.0, 51.0, 0.0, 0.0),
+                ("2026-12-21", 52.0, 52.0, 0.0, 2.0)]
+        r = us_month_repair.build_row("AAPL", "2026-12-18", bars)
+        self.assertEqual((r["close"], r["prev_close"], r["chg_pct"]), (102.0, 100.0, 2.0))
+        self.assertIsNone(us_month_repair.build_row("AAPL", "2026-12-17", bars))
+
+    def test_intraday_price_cannot_replace_a_final_close(self):
+        final = {**row("AAPL", close=105.0), "finalized": True}
+        self.write_rows(final)
+        self.write_rows({**row("AAPL", close=104.0), "finalized": False})
+        self.assertEqual(self.rows()["2026-12-21"]["close"], 105.0)
+
+    def test_daily_run_survives_source_failure(self):
+        self.write_rows({**row("AAPL", "2026-12-21"), "finalized": True})
+        self.patch(us_month_repair, repair=mock.Mock(side_effect=OSError("down")))
+        self.assertEqual(us_month_repair.repair_quietly("us-stock", "2026-12-21"), 0)
+
+    def test_quote_right_after_the_bell_is_not_final(self):
+        def at(hour, minute):
+            return dt.datetime(2026, 12, 22, hour, minute, tzinfo=UTC)
+        self.assertFalse(fetch_us_data.session_finalized("2026-12-22", at(21, 0)))
+        self.assertTrue(fetch_us_data.session_finalized("2026-12-22", at(22, 0)))
+        self.assertTrue(fetch_us_data.session_finalized("2026-12-21", at(15, 0)))
+
+
 class QaGate(unittest.TestCase):
     def test_structure_errors(self):
         good = month_doc([row(), row(date="2026-12-18")])
@@ -379,7 +445,8 @@ class MarketWriter_stock(unittest.TestCase):
         self.out = os.path.join(self.data, "us-stock")
         os.makedirs(self.out)
         for target, name, value in ((market_stock, "US_STOCKS_PATH", self.source),
-                                    (market_stock, "datetime", FixedNow), (writer, "OUT", self.data)):
+                                    (market_stock, "datetime", FixedNow), (writer, "OUT", self.data),
+                                    (us_month_repair, "PRICES_DIR", self.data)):
             p = mock.patch.object(target, name, value)
             p.start()
             self.addCleanup(p.stop)
@@ -411,7 +478,7 @@ class MarketWriter_stock(unittest.TestCase):
             text = f.read()
         self.assertEqual(json.loads(text)["columns"],
                          ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d"])
-        self.assertIn('\n["AAPL","2026-12-17",328.73,326.57,0.66,null,-7.43],\n', text)
+        self.assertIn('\n["AAPL","2026-12-17",328.73,326.57,0.66,true,-7.43],\n', text)
 
     def test_days_accumulate_and_rerun_is_idempotent(self):
         self.run_writer([stock()])

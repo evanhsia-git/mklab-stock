@@ -36,6 +36,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compute_periods as cp  # 全站漲跌期間定義（單一來源）
 import data_rules  # 2026-11-13 共用資料品質規則
+import market_months  # 收盤定稿判斷（與 P1／P2 共用）
 
 OUT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "us"))
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -184,10 +185,11 @@ def _quote_trade_date(info):
 
 
 def session_finalized(trade_date, now=None):
-    """trade_date 的美股正常盤是否已收盤（美東 16:00）；盤中價不可當成收盤價。"""
-    now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(NY_TZ)
-    today = now.date().isoformat()
-    return trade_date < today or (trade_date == today and now.hour >= 16)
+    """now 抓到的 trade_date 行情是否為正式收盤價。
+
+    16:00 收盤後還有收盤競價與來源延遲，剛收盤抓到的多半不是正式收盤價，因此 17:00（美東）起才算定稿。
+    """
+    return market_months.session_final("US", trade_date, now)
 
 
 def _fetch_one_etf(yf, sym):
@@ -263,7 +265,8 @@ def run_stocks():
         return False
 
     candidates = _load_stock_candidates()
-    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    started = dt.datetime.now(dt.timezone.utc)  # 逐檔抓取要十多分鐘，是否定稿以開始時間判斷
+    stamp = started.strftime("%Y-%m-%d %H:%M:%S UTC")
     _log(f"開始抓美股個股候選池（{len(candidates)} 檔候選，取市值前 {TOP_N_STOCKS} 大）")
 
     results = []
@@ -284,7 +287,7 @@ def run_stocks():
         "meta": {
             "as_of": stamp,
             "trade_date": trade_date,  # 行情所屬美東交易日；as_of 只是抓取時間
-            "finalized": session_finalized(trade_date) if trade_date else None,
+            "finalized": session_finalized(trade_date, started) if trade_date else None,
             "source": "Yahoo Finance (yfinance)",
             "note": "候選池=index-universe(S&P500)＋index-holdings(VOO/QQQ/SOXX/DIA) 成分股，抓即時市值後本機排序取前 600 大；非官方交易所資料，僅供研究參考，非投資建議。",
             "candidate_pool_size": len(candidates),
@@ -307,7 +310,8 @@ def run_etfs():
         _log("❌ yfinance 未安裝，無法抓美股 ETF 資料")
         return False
 
-    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    started = dt.datetime.now(dt.timezone.utc)  # 逐檔抓取要十多分鐘，是否定稿以開始時間判斷
+    stamp = started.strftime("%Y-%m-%d %H:%M:%S UTC")
     _log(f"開始抓美股 ETF 候選池（{len(US_ETF_CANDIDATES)} 檔候選，取規模前 {TOP_N_ETFS} 大）")
 
     results = []
@@ -334,7 +338,7 @@ def run_etfs():
         "meta": {
             "as_of": stamp,
             "trade_date": trade_date,  # 行情所屬美東交易日；as_of 只是抓取時間
-            "finalized": session_finalized(trade_date) if trade_date else None,
+            "finalized": session_finalized(trade_date, started) if trade_date else None,
             "source": "Yahoo Finance (yfinance)",
             "note": "候選池=規模前 130 大美國 ETF 清單（含債券/商品/國際型），抓 net_assets 後本機排序取前 120 大；非官方交易所資料，僅供研究參考，非投資建議。",
             "candidate_pool_size": len(etf_syms),
