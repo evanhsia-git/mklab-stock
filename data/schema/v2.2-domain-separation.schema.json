@@ -249,8 +249,13 @@
           "min_records": 1,
           "allow_empty": false,
           "row_format": "compact",
-          "extra_columns": {},
-          "note": "已接入 yfinance 資料來源，透過 skills/data/fetch_us_etf_market.py 寫入"
+          "extra_columns": {
+            "open": ["number", "null"],
+            "high": ["number", "null"],
+            "low": ["number", "null"],
+            "volume": ["number", "null"]
+          },
+          "note": "已接入 yfinance 資料來源，透過 skills/data/fetch_us_etf_market.py 寫入。open、high、low、volume（股）由 us_month_repair.fill_ohlcv() 取自 Yahoo 日線，當天實際價格、不隨之後的分割調整；日線收盤價與 close 不同時為 null"
         },
         "us-etf-holdings-YYYY-MM.json": {
           "type": "monthly",
@@ -304,9 +309,13 @@
             "chg_20d": ["number", "null"],
             "pe": ["number", "null"],
             "pb": ["number", "null"],
-            "market_cap_musd": ["number", "null"]
+            "market_cap_musd": ["number", "null"],
+            "open": ["number", "null"],
+            "high": ["number", "null"],
+            "low": ["number", "null"],
+            "volume": ["number", "null"]
           },
-          "note": "已接入 yfinance 資料來源，透過 skills/data/fetch_us_stock_market.py 寫入。pe（近四季本益比，虧損時為 null）、pb（股價淨值比）、market_cap_musd（市值，百萬美元）是當天抓到的值，自 2026-12-22 起每日保存，事後補上的交易日為 null"
+          "note": "已接入 yfinance 資料來源，透過 skills/data/fetch_us_stock_market.py 寫入。pe（近四季本益比，虧損時為 null）、pb（股價淨值比）、market_cap_musd（市值，百萬美元）是當天抓到的值，自 2026-12-22 起每日保存，事後補上的交易日為 null。open、high、low、volume（股）由 us_month_repair.fill_ohlcv() 取自 Yahoo 日線，當天實際價格、不隨之後的分割調整；日線收盤價與 close 不同時為 null"
         },
         "us-stock-financial-YYYY-MM.json": {
           "type": "monthly",

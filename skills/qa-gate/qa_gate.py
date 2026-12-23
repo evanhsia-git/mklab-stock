@@ -1061,6 +1061,20 @@ def _check_tw_etf(c, month: str):
         c.ok(f"基本資料 {len(items)} 檔；行情 {len(traded)} 檔、{len(rows)} 列，最新 {latest}")
 
 
+def _ohlc_errors(rows: list) -> list:
+    """開盤與收盤價必須在當天高低價之內，成交量不可為負；沒有開高低量的列不檢查。"""
+    return [f"{r['symbol']} {r['date']} 開高低收或成交量不合理" for r in rows
+            if (r.get("high") and r.get("low") and not all(r["low"] <= p <= r["high"] for p in (r["close"], r.get("open")) if p))
+            or (r.get("volume") or 0) < 0]
+
+
+def _lacking_ohlcv(rows: list) -> list:
+    """最新交易日以前仍沒有成交量的列（當晚沒抓到，隔天會補）；停止交易的少數代號不提醒。"""
+    latest = max(r["date"] for r in rows)
+    lacking = [f"{r['symbol']} {r['date']}" for r in rows if r["date"] < latest and r.get("volume") is None]
+    return lacking if len(lacking) * 100 > len(rows) else []
+
+
 def _tw_etf_market_errors(rows: list, latest: str) -> list:
     """台股 ETF 行情：價格與漲跌幅自洽，最新一天與每日快照一致。"""
     bad = []
@@ -1070,8 +1084,7 @@ def _tw_etf_market_errors(rows: list, latest: str) -> list:
             bad.append(f"{r['symbol']} {r['date']} close={close}")
         elif prev and abs((close / prev - 1) * 100 - (chg or 0)) > 0.02:
             bad.append(f"{r['symbol']} {r['date']} 漲跌幅 {chg}% 與昨收不符")
-        elif r["high"] and r["low"] and not r["low"] <= close <= r["high"]:
-            bad.append(f"{r['symbol']} {r['date']} 收盤價超出高低價")
+    bad += _ohlc_errors(rows)
     snapshot = _load_json_file(os.path.join(ROOT, "data", "history", f"{latest.replace('-', '')}.json")) or {}
     official = {s.get("stock_id"): s.get("close") for s in snapshot.get("stocks") or []}
     bad += [f"{r['symbol']} {latest} 收盤 {r['close']}，快照為 {official[r['symbol']]}" for r in rows
@@ -1100,6 +1113,10 @@ def _check_us_stock_month(c, month: str):
         bad_close = [r["symbol"] for r in rows if not _num(r.get("close")) or r["close"] <= 0]
         if bad_close:
             errors.append(f"close 數值無效：{bad_close[:10]}")
+        elif bad_price := _ohlc_errors(rows):
+            errors.append(f"行情數值不一致：{bad_price[:10]}")
+        if no_volume := _lacking_ohlcv(rows):
+            c.warn(f"{len(no_volume)} 列沒有開高低量，例 {no_volume[:5]}")
         # 母體讀不到時 fail-closed：對照檢查不得靜默略過
         for rel, key, label, wrong in (("us-etfs.json", "etfs", "混入 ETF 代號", symbols.intersection),
                                        ("us-stocks.json", "stocks", "代號不在母體", symbols.difference)):
@@ -1186,6 +1203,7 @@ def _us_etf_market_errors(rows: list, source: dict, stock_symbols: set) -> list:
             bad_value.append(f"{r.get('symbol')} close={close}")
         elif prev and chg is not None and abs((close / prev - 1) * 100 - chg) > 0.02:
             bad_value.append(f"{r.get('symbol')} 漲跌幅 {chg}% 與昨收不符")
+    bad_value = bad_value or _ohlc_errors(rows)
     if bad_value:
         errors.append(f"market 數值無效：{bad_value[:10]}")
     by_key = {(r.get("symbol"), r.get("date")): r for r in rows}
@@ -1232,6 +1250,8 @@ def _sec_us_etf_files():
                 latest = max(r["date"] for r in rows)
                 symbols = {r["symbol"] for r in rows}
                 notes.append(f"行情 {len(symbols)} 檔、{len(rows)} 列，最新交易日 {latest}")
+                if no_volume := _lacking_ohlcv(rows):
+                    warns.append(f"{len(no_volume)} 列沒有開高低量，例 {no_volume[:5]}")
                 lacking = {e.get("sym") for e in source.get("etfs") or []} - symbols
                 if lacking:
                     warns.append(f"本月尚無行情：{sorted(lacking)[:10]}")
