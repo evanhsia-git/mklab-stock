@@ -240,9 +240,11 @@ t('COLUMNS 登錄 chg_120d（120D 交易日欄，label 一致）', () => {
   assert.strictEqual(COLUMNS.chg_120d.label, '120D', 'chg_120d label 必須為 120D');
 });
 
-t('COLUMNS 登錄 chg_ytd（美股 YTD，label 與全站統一）', () => {
-  assert(COLUMNS.chg_ytd, 'COLUMNS 缺 chg_ytd');
-  assert.strictEqual(COLUMNS.chg_ytd.label, 'YTD', 'chg_ytd label 必須為 YTD');
+t('COLUMNS 不登錄重複欄位：同一欄的舊代號不得加回', () => {
+  // 右邊是現行代號；美股 YTD 由 US 頁轉成 ytd
+  const old = { chg_pct: 'chg', close: 'price', rsi: 'rsi14', rsi_14: 'rsi14', chg_ytd: 'ytd', w1: 'chg_5d', m1: 'chg_1m', m3: 'chg_3m', m6: 'chg_6m', y1: 'chg_1y' };
+  Object.entries(old).forEach(([o, now]) => { assert(!COLUMNS[o], o + ' 應使用 ' + now); assert(COLUMNS[now], now + ' 未登錄'); });
+  assert.strictEqual(COLUMNS.ytd.label, 'YTD');
 });
 t('industry 成分股表含 chg_120d（5D/20D/60D/120D/180D 完整交易日家族）', () => {
   ['chg_5d', 'chg_20d', 'chg_60d', 'chg_120d', 'chg_180d'].forEach(c => assert(TABLE_VIEWS.indDetailTable.cols.includes(c), c));
