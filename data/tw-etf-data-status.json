@@ -2092,12 +2092,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-23",
-    "n": null,
-    "n_listed": 100,
-    "src": "MONEYDJ_ALL",
-    "items_count": 100,
-    "complete": false
+    "asof": "2026-12-03",
+    "n": 226,
+    "n_listed": 226,
+    "src": "CATHAY",
+    "items_count": 226,
+    "complete": true
    },
    "gaps": [],
    "quality_grade": "A",
@@ -4271,11 +4271,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-22",
-    "n": null,
-    "n_listed": 100,
-    "src": "MONEYDJ_ALL",
-    "items_count": 100,
+    "asof": "2026-12-02",
+    "n": 213,
+    "n_listed": 213,
+    "src": "CATHAY",
+    "items_count": 213,
     "complete": false
    },
    "gaps": [],
@@ -4301,11 +4301,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-22",
-    "n": null,
-    "n_listed": 100,
-    "src": "MONEYDJ_ALL",
-    "items_count": 100,
+    "asof": "2026-12-02",
+    "n": 112,
+    "n_listed": 112,
+    "src": "CATHAY",
+    "items_count": 112,
     "complete": false
    },
    "gaps": [],
@@ -5018,12 +5018,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-22",
-    "n": null,
-    "n_listed": 100,
-    "src": "MONEYDJ_ALL",
-    "items_count": 100,
-    "complete": false
+    "asof": "2026-12-02",
+    "n": 279,
+    "n_listed": 279,
+    "src": "CATHAY",
+    "items_count": 279,
+    "complete": true
    },
    "gaps": [],
    "quality_grade": "A",
@@ -6620,11 +6620,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-22",
-    "n": null,
-    "n_listed": 64,
-    "src": "MONEYDJ_ALL",
-    "items_count": 64,
+    "asof": "2026-12-02",
+    "n": 62,
+    "n_listed": 62,
+    "src": "CATHAY",
+    "items_count": 62,
     "complete": false
    },
    "gaps": [],
@@ -7049,12 +7049,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-22",
-    "n": null,
+    "asof": "2026-12-02",
+    "n": 31,
     "n_listed": 31,
-    "src": "MONEYDJ_ALL",
+    "src": "CATHAY",
     "items_count": 31,
-    "complete": false
+    "complete": true
    },
    "gaps": [],
    "quality_grade": "A",

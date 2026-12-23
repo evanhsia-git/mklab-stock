@@ -7,6 +7,7 @@
 import os
 import sys
 import unittest
+import unittest.mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
@@ -108,8 +109,10 @@ class TwEtfBSchemaTests(unittest.TestCase):
         self.assertEqual(_v({**self.status, "funds": {"0050": stat_fund}}, STAT_DEF), [])
 
     def test_05b_unverified_fee_must_not_claim_source(self):
-        # 無契約標的：method=unknown、rate=null、不得帶 verified 來源
-        fund = self.meta["funds"]["00400A"]
+        # 無契約標的：method=unknown、rate=null、不得帶 verified 來源（2026-12-23 起全數已核實，改用移除費率的 SSOT 驗證）
+        ssot = _load_fee_ssot()
+        ssot.pop("00400A")
+        fund = build_meta(self.meta_doc, ssot, self.classified_doc, self.official_doc, self.supplement_doc)[0]["funds"]["00400A"]
         self.assertEqual(fund["management_fee"]["method"], "unknown")
         self.assertIsNone(fund["management_fee"]["rate_pct"])
         self.assertNotEqual(fund["management_fee"]["verification_status"], "verified")
@@ -162,9 +165,9 @@ class TwEtfBSchemaTests(unittest.TestCase):
     # 9. 成份股完整性（證據化判定：true=全證據通過／false=確認缺漏／null=證據不足）
     def test_09_holdings_completeness(self):
         from build_tw_etf_b import holdings_complete, NON_OFFICIAL_SRC
+        # 0050 目前可能是官方清單或第三方頁面：只有官方來源可主張完整，第三方不得宣稱
         s50 = self.status["funds"]["0050"]["holdings"]
-        self.assertEqual(int(s50["n"]), 50)
-        self.assertTrue(s50["complete"])  # 元大 PCF 官方完整清單：日期有效＋代碼唯一＋數量一致
+        self.assertEqual(s50["complete"] is True, s50["src"] == "YUANTA_PCF")
         # 00989A：JPMorgan 官方清單——非 PCF 固定檔數，持股數隨官方異動（PR #40 入庫時 63 筆、
         # 2026-12-10 起為 61 筆），故不硬編碼某日筆數（方案 B，Ivan 定案），改驗「記錄自洽」：
         # ① 非空清單（防空資料被誤當完整）；② items_count 與 n 一致（防截斷）；
@@ -433,12 +436,11 @@ class CompareEtfBTests(unittest.TestCase):
         nm = {"funds": {"00635U": _fund(mgmt=comp)}}
         diffs, _, _ = self._compare(nm, {})
         self.assertTrue(any("費率降級" in d for d in diffs))
-        sym_unknown = next(s for s, f in self.ssot.items()
-                           if f.get("management_fee", {}).get("verification_status") == "unknown")
-        comp2 = dict(self.ssot[sym_unknown]["management_fee"])
-        comp2["verification_status"] = "verified"  # SSOT=unknown → 升級必須被抓
-        nm2 = {"funds": {sym_unknown: _fund(mgmt=comp2)}}
-        diffs2, _, _ = self._compare(nm2, {})
+        comp2 = self.ssot["00635U"]["management_fee"]  # SSOT=unknown → 升級必須被抓
+        unknown = {"00635U": {**self.ssot["00635U"], "management_fee": {**comp2, "verification_status": "unknown"}}}
+        nm2 = {"funds": {"00635U": _fund(mgmt=comp2)}}
+        with unittest.mock.patch.dict(self.ssot, unknown):
+            diffs2, _, _ = self._compare(nm2, {})
         self.assertTrue(any("不得將未驗證當已驗證" in d for d in diffs2))
 
     def test_06_u6_and_0050(self):
@@ -476,7 +478,8 @@ class CompareEtfBTests(unittest.TestCase):
         # 舊 holdings 無 asof/items（172 檔空值群）＝不適用，不得誤報缺漏
         nm = {"funds": {"006207": _fund()}}
         st = {"funds": {"006207": {"nav": {}, "holdings": {"asof": None, "n": None, "src": None}}}}
-        diffs, _, _ = self._compare(nm, st)
+        with unittest.mock.patch.dict(self.old_h["holdings"], {"006207": {"asof": "", "n": None, "src": "CMONEY", "items": []}}):
+            diffs, _, _ = self._compare(nm, st)
         self.assertEqual([d for d in diffs if "holdings" in d], [], diffs[:3])
 
     def test_09_cli_readonly_subprocess(self):

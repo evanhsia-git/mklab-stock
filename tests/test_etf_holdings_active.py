@@ -78,9 +78,9 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
             root = Path(tmp)
             (root / "data").mkdir()
             hp = root / "data" / "etf-holdings.json"
-            hp.write_text(json.dumps({"holdings": {"00001B": dict(old), "00002": dict(old)}}), encoding="utf-8")
+            hp.write_text(json.dumps({"holdings": {"00001B": dict(old), "00002": dict(old), "00770": dict(old)}}), encoding="utf-8")
             (root / "data" / "stocks.json").write_text('{"stocks":[]}', encoding="utf-8")
-            (root / "data" / "etf-meta.json").write_text('{"etfs":[{"sym":"00001B"},{"sym":"00002"},{"sym":"00003"}]}', encoding="utf-8")
+            (root / "data" / "etf-meta.json").write_text('{"etfs":[{"sym":"00001B"},{"sym":"00002"},{"sym":"00003"},{"sym":"00770"}]}', encoding="utf-8")
             with patch.object(mod, "ROOT", root), patch.object(mod, "HOLDINGS_PATH", hp), \
                     patch.object(mod._dr, "select_etf_holding_targets", return_value=([], [])), \
                     patch.dict(mod.FETCHERS, {"MONEYDJ_ALL": fetch}), patch.object(mod.time, "sleep"), \
@@ -91,6 +91,7 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
                          ("2026-12-22", mod.REFRESH_MAX_ITEMS, "B149"))
         self.assertIn("全部 151 列", held["00001B"]["source_note"])
         self.assertEqual(held["00002"], old)
+        self.assertEqual(held["00770"], old)  # 使用者決定等人工名單，不自動更新
         self.assertNotIn("00003", held)
 
     def test_partial_failure_is_nonzero_and_symbol_is_reported(self):
