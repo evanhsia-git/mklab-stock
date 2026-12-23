@@ -178,7 +178,7 @@ def announcement_starts(today=None):
     today = today or dt.datetime.now(market_months.TAIPEI).date().isoformat()
     recent = f"{market_months.previous_month(today[:7])}-01"
     known = set()
-    for path in glob.glob(os.path.join(writer.OUT, "us-stock", "us-stock-corporate-????-??.json")):
+    for path in glob.glob(os.path.join(writer.OUT, writer.month_path("us-stock", "corporate", "????-??"))):
         if os.path.basename(path)[-12:-5] < recent[:7]:
             rows = _existing("corporate", os.path.basename(path)[-12:-5], ("symbol", "event_type", "ref")).values()
             known |= {r["symbol"] for r in rows if r["event_type"] == "filing"}
@@ -214,7 +214,7 @@ def write_announcements(rows):
 
 
 def _existing(category, month, key_fields, domain="us-stock"):
-    path = os.path.join(writer.OUT, domain, f"{domain}-{category}-{month}.json")
+    path = os.path.join(writer.OUT, writer.month_path(domain, category, month))
     try:
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)

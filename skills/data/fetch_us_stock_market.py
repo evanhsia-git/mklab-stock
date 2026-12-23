@@ -4,7 +4,7 @@ P4 US Stock 月份檔 Writer（v2.2 共用 Writer）。
 
 從 data/us/us-stocks.json 讀取美股個股基本資料與行情，
 透過 v2_2_shared_writer.write_month_file 寫入
-data/us-stock/us-stock-market-YYYY-MM.json。
+data/us-stock/market/us-stock-market-YYYY-MM.json。
 
 設計原則（資料安全第一）：
 - 僅使用 v2_2_shared_writer，不新增第二套寫入框架。

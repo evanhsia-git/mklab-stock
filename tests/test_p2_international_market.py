@@ -26,8 +26,8 @@ from v2_2_shared_writer import SCHEMA_REGISTRY, _validate_schema, expand_month, 
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "data")
 INDICES_JSON = os.path.join(ROOT, "indices.json")
-INTL_INDICES_FILE = os.path.join(ROOT, "international-market", "international-indices-2026-12.json")
-INTL_ETFS_FILE = os.path.join(ROOT, "international-market", "international-etfs-2026-12.json")
+INTL_INDICES_FILE = os.path.join(ROOT, "international-market", "indices", "international-indices-2026-12.json")
+INTL_ETFS_FILE = os.path.join(ROOT, "international-market", "etfs", "international-etfs-2026-12.json")
 
 
 def load_raw(path):
@@ -398,7 +398,7 @@ class TestP2InternationalMarket(unittest.TestCase):
                 }
                 old_ok, old_err = _validate_schema("international-market", "indices", old_payload)
                 self.assertTrue(old_ok, f"舊檔案 Schema 應有效：{old_err}")
-                old_file = os.path.join(tmpdir, "international-market", "international-indices-2026-11.json")
+                old_file = os.path.join(tmpdir, "international-market", "indices", "international-indices-2026-11.json")
                 os.makedirs(os.path.dirname(old_file), exist_ok=True)
                 with open(old_file, "w", encoding="utf-8") as f:
                     json.dump(old_payload, f, ensure_ascii=False, indent=2)
@@ -683,12 +683,12 @@ class TestTWUSIndependentFallback(unittest.TestCase):
         """建立臨時資料目錄，包含 TW/US ETF 月檔與舊 indices.json。回傳 tmpdir。"""
         tmpdir = tempfile.mkdtemp()
         data_dir = os.path.join(tmpdir, "data")
-        os.makedirs(os.path.join(data_dir, "tw-etf"), exist_ok=True)
-        os.makedirs(os.path.join(data_dir, "us-etf"), exist_ok=True)
+        os.makedirs(os.path.join(data_dir, "tw-etf", "market"), exist_ok=True)
+        os.makedirs(os.path.join(data_dir, "us-etf", "market"), exist_ok=True)
         month = TEST_MONTH
 
-        tw_path = os.path.join(data_dir, "tw-etf", f"tw-etf-market-{month}.json")
-        us_path = os.path.join(data_dir, "us-etf", f"us-etf-market-{month}.json")
+        tw_path = os.path.join(data_dir, "tw-etf", "market", f"tw-etf-market-{month}.json")
+        us_path = os.path.join(data_dir, "us-etf", "market", f"us-etf-market-{month}.json")
         old_path = os.path.join(data_dir, "indices.json")
 
         if tw_valid:
@@ -965,7 +965,7 @@ class TestSharedWriterETF(unittest.TestCase):
                 self.assertEqual(result["record_count"], 1)
 
                 # 確認檔案存在
-                expected_file = os.path.join(tmpdir, "tw-etf", "tw-etf-market-2026-12.json")
+                expected_file = os.path.join(tmpdir, "tw-etf", "market", "tw-etf-market-2026-12.json")
                 self.assertTrue(os.path.exists(expected_file), f"檔案應存在：{expected_file}")
 
                 # 確認 metadata 正確
@@ -1465,18 +1465,19 @@ class TestBackendReaderIntegration(unittest.TestCase):
         """建立臨時資料目錄，回傳 (tmpdir)。使用 TEST_MONTH 確保與正式 loader 同一月份。"""
         tmpdir = tempfile.mkdtemp()
         data_dir = os.path.join(tmpdir, "data")
-        os.makedirs(os.path.join(data_dir, "global-market"), exist_ok=True)
-        os.makedirs(os.path.join(data_dir, "international-market"), exist_ok=True)
+        os.makedirs(os.path.join(data_dir, "global-market", "indices"), exist_ok=True)
+        for category in ("indices", "etfs"):
+            os.makedirs(os.path.join(data_dir, "international-market", category), exist_ok=True)
         month = TEST_MONTH
 
         gm_path = os.path.join(
-            data_dir, "global-market", f"global-market-indices-{month}.json"
+            data_dir, "global-market", "indices", f"global-market-indices-{month}.json"
         )
         intl_idx_path = os.path.join(
-            data_dir, "international-market", f"international-indices-{month}.json"
+            data_dir, "international-market", "indices", f"international-indices-{month}.json"
         )
         intl_etf_path = os.path.join(
-            data_dir, "international-market", f"international-etfs-{month}.json"
+            data_dir, "international-market", "etfs", f"international-etfs-{month}.json"
         )
         old_path = os.path.join(data_dir, "indices.json")
 
@@ -1776,19 +1777,20 @@ class TestBackendReaderIntegration(unittest.TestCase):
         不得產生假通過（應 fallback 到舊 indices.json）。"""
         tmpdir = tempfile.mkdtemp()
         data_dir = os.path.join(tmpdir, "data")
-        os.makedirs(os.path.join(data_dir, "global-market"), exist_ok=True)
-        os.makedirs(os.path.join(data_dir, "international-market"), exist_ok=True)
+        os.makedirs(os.path.join(data_dir, "global-market", "indices"), exist_ok=True)
+        for category in ("indices", "etfs"):
+            os.makedirs(os.path.join(data_dir, "international-market", category), exist_ok=True)
 
         # 建立不同月份（2026-01）的 fixture，但 loader 會找 TEST_MONTH (2026-12)
         wrong_month = "2026-01"
         gm_path = os.path.join(
-            data_dir, "global-market", f"global-market-indices-{wrong_month}.json"
+            data_dir, "global-market", "indices", f"global-market-indices-{wrong_month}.json"
         )
         intl_idx_path = os.path.join(
-            data_dir, "international-market", f"international-indices-{wrong_month}.json"
+            data_dir, "international-market", "indices", f"international-indices-{wrong_month}.json"
         )
         intl_etf_path = os.path.join(
-            data_dir, "international-market", f"international-etfs-{wrong_month}.json"
+            data_dir, "international-market", "etfs", f"international-etfs-{wrong_month}.json"
         )
         old_path = os.path.join(data_dir, "indices.json")
 

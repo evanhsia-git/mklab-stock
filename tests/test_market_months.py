@@ -70,11 +70,11 @@ class Base(unittest.TestCase):
                 mock.patch.object(fetch_data, "_fetch_twse_sector_history", return_value={}):
             fetch_data.run_indices()
 
-    def month(self, domain, stem, month):
-        return _load(self.out, domain, f"{stem}-{month}.json")
+    def month(self, domain, category, month):
+        return _load(self.out, mm.month_path(domain, category, month))
 
     def intl(self, kind, month):
-        return self.month("international-market", f"international-{kind}", month)[kind]
+        return self.month("international-market", kind, month)[kind]
 
     def days(self, rows, code):
         return [r["as_of"] for r in rows if r.get("code", r.get("yf")) == code]
@@ -89,8 +89,8 @@ class Accumulate(Base):
         october, november = (self.days(self.intl("indices", m), "^HSI") for m in ("2026-10", "2026-11"))
         self.assertEqual(october, first, "跨月後上個月的資料必須完整保留")
         self.assertEqual(november, ["2026-11-02", "2026-11-03"])
-        for doc, rows in ((self.month("global-market", "global-market-indices", "2026-11"), "indices"),
-                          (self.month("international-market", "international-etfs", "2026-11"), "etfs")):
+        for doc, rows in ((self.month("global-market", "indices", "2026-11"), "indices"),
+                          (self.month("international-market", "etfs", "2026-11"), "etfs")):
             self.assertEqual(doc["meta"]["record_count"], len(doc[rows]))
             self.assertEqual(doc["meta"]["as_of"], "2026-11-03")
 
@@ -116,7 +116,7 @@ class Accumulate(Base):
                     "source": "TWSE MI_INDEX", "finalized": True}
         self.run_until("2026-11-17", official=official)
         self.run_until("2026-11-18")
-        rows = {r["as_of"]: r for r in self.month("global-market", "global-market-indices", "2026-11")["indices"]
+        rows = {r["as_of"]: r for r in self.month("global-market", "indices", "2026-11")["indices"]
                 if r["yf"] == "^TWII"}
         self.assertEqual((rows["2026-11-17"]["close"], rows["2026-11-17"]["source"]), (9999.99, "TWSE MI_INDEX"))
         self.assertFalse(rows["2026-11-18"]["finalized"], "沒有官方證據的當日值不可標為定稿")
@@ -125,7 +125,7 @@ class Accumulate(Base):
         self.run_until("2026-11-17")
         before = self.days(self.intl("indices", "2026-11"), "^HSI")
         self.run_until("2026-11-18", empty=("^HSI",))
-        doc = self.month("international-market", "international-indices", "2026-11")
+        doc = self.month("international-market", "indices", "2026-11")
         self.assertEqual(self.days(doc["indices"], "^HSI"), before)
         self.assertEqual((doc["meta"]["status"], doc["meta"]["failed_indicators"]), ("partial", ["^HSI"]))
 
@@ -147,7 +147,7 @@ class Accumulate(Base):
                     "global-market", "indices", rows, source="t", month="2020-03", as_of="2020-03-03",
                     merge=lambda old, new: mm.merge_rows(old, new, "yf"))
                 self.assertEqual(result["status"], "complete", result["error"])
-        self.assertEqual([r["close"] for r in self.month("global-market", "global-market-indices", "2020-03")["indices"]], [5.0, 6.0])
+        self.assertEqual([r["close"] for r in self.month("global-market", "indices", "2020-03")["indices"]], [5.0, 6.0])
 
 
 class PlaceholderBars(unittest.TestCase):
@@ -168,26 +168,26 @@ class PlaceholderBars(unittest.TestCase):
                 self.assertTrue(fetch_data._accumulate_month_files(
                     "international-market", "etfs", [row], ["3188.HK"], "2026-12-23", "n", drop=drop)["ok"])
             return [(r["as_of"], r["close"]) for r in
-                    _load(out, "international-market", "international-etfs-2026-12.json")["etfs"]]
+                    _load(out, "international-market", "etfs", "international-etfs-2026-12.json")["etfs"]]
         write("2026-12-18", 41.5)
         self.assertEqual(write("2026-12-17", 48.38, {("3188.HK", "2026-12-18")}), [("2026-12-17", 48.38)])
 
 
 class Alternatives(Base):
     def _legacy_macro(self):
-        os.makedirs(os.path.join(self.out, "global-market"))
+        os.makedirs(os.path.join(self.out, "global-market", "macro"))
         entry = {"label": "L", "unit": "", "value": 7.0, "as_of": "2026-11-02", "yf": "X", "desc": "D"}
         doc = {"meta": {"data_domain": "global-market", "data_category": "macro", "as_of": "2026-11-02", "published_at": "2026-11-02",
                         "source": "t", "schema_version": "1.0.0", "month": "2026-11", "record_count": 8},
                "macro": {k: dict(entry) for k in ALTERNATIVES | MACRO}}
-        with open(os.path.join(self.out, "global-market", "global-market-macro-2026-11.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(self.out, "global-market", "macro", "global-market-macro-2026-11.json"), "w", encoding="utf-8") as f:
             json.dump(doc, f)
 
     def test_split_moves_five_indicators(self):
         self._legacy_macro()
         self.run_until("2026-11-20")
-        macro = self.month("global-market", "global-market-macro", "2026-11")["macro"]
-        alternatives = self.month("global-market", "global-market-alternatives", "2026-11")["alternatives"]
+        macro = self.month("global-market", "macro", "2026-11")["macro"]
+        alternatives = self.month("global-market", "alternatives", "2026-11")["alternatives"]
         self.assertEqual((set(macro), set(alternatives)), (MACRO, ALTERNATIVES))
         history = macro["usd_twd"]["history"]
         self.assertEqual((history[0]["as_of"], history[0]["value"]), ("2026-11-02", 7.0), "舊格式的那一天要保留")
@@ -202,14 +202,19 @@ class Alternatives(Base):
             return {"status": "failed", "error": "x"} if kw["category"] == "alternatives" else real(**kw)
         with mock.patch.object(fetch_data, "write_month_file", side_effect=fail):
             self.run_until("2026-11-20")
-        self.assertEqual(set(self.month("global-market", "global-market-macro", "2026-11")["macro"]), ALTERNATIVES | MACRO)
+        self.assertEqual(set(self.month("global-market", "macro", "2026-11")["macro"]), ALTERNATIVES | MACRO)
 
     def test_total_failure_keeps_files(self):
         self.run_until("2026-11-20")
         path = os.path.join(self.out, "global-market")
-        before = {f: _load(path, f) for f in os.listdir(path)}
+
+        def files():
+            return {f: _load(folder, f) for folder, _, names in os.walk(path) for f in names}
+
+        before = files()
+        self.assertTrue(before)
         self.run_until("2026-11-23", empty=("*",))
-        self.assertEqual(before, {f: _load(path, f) for f in os.listdir(path)})
+        self.assertEqual(before, files())
 
 
 class Stocks(Base):
@@ -241,9 +246,8 @@ class CompactFormat(Base):
         for (domain, category), schema in shared_writer.SCHEMA_REGISTRY.items():
             if "symbol_fields" not in schema:
                 continue
-            name = f"{shared_writer._FILE_PREFIX.get(domain, domain)}-{category}"
-            with self.subTest(name):
-                raw = _raw(self.out, domain, f"{name}-2026-11.json")
+            with self.subTest(f"{domain} {category}"):
+                raw = _raw(self.out, mm.month_path(domain, category, "2026-11"))
                 self.assertEqual(shared_writer._validate_schema(domain, category, raw), (True, None))
                 self.assertEqual(raw["columns"][:6], shared_writer.MARKET_COLUMNS)
                 self.assertEqual((raw["meta"]["schema_version"], raw["meta"]["record_count"]), ("2.0.0", len(raw[category])))
@@ -252,7 +256,7 @@ class CompactFormat(Base):
 
     def test_damaged_file_is_rejected(self):
         self.run_until("2026-11-20")
-        raw = _raw(self.out, "global-market", "global-market-indices-2026-11.json")
+        raw = _raw(self.out, "global-market", "indices", "global-market-indices-2026-11.json")
         symbols = dict(raw["symbols"])
         symbols.pop("^GSPC")
         for label, change in (("欄位順序", {"columns": raw["columns"][::-1]}), ("少一欄", {"indices": [raw["indices"][0][:-1]]}),
@@ -305,7 +309,7 @@ class Readers(Base):
         result = mm.read_macro(self._read, "2026-12", self.NOW)
         self.assertEqual((set(result["macro"]), result["_source"]), (ALTERNATIVES | MACRO, "new-monthly"))
         for m in ("2026-11", "2026-12"):
-            os.remove(os.path.join(self.out, "global-market", f"global-market-alternatives-{m}.json"))
+            os.remove(os.path.join(self.out, "global-market", "alternatives", f"global-market-alternatives-{m}.json"))
         self.assertEqual(set(mm.read_macro(self._read, "2026-12", self.NOW)["macro"]), ALTERNATIVES | MACRO)
 
 
@@ -317,8 +321,14 @@ class QaFindings(Base):
         with mock.patch.object(qa, "ROOT", link):
             return qa._p1p2_findings(dt.datetime.fromisoformat(now + "T18:00+08:00"))
 
+    def test_month_file_outside_its_category_folder_is_an_error(self):
+        self.run_until("2026-11-20")
+        name = "global-market-indices-2026-11.json"
+        shutil.copy(os.path.join(self.out, "global-market", "indices", name), os.path.join(self.out, "global-market", name))
+        self.assertIn(f"月份檔沒有放在類別子資料夾：['{name}']", self._findings("2026-11-20")[0])
+
     def _rewrite(self, name, change, legacy=False):
-        path = os.path.join(self.out, "international-market", name)
+        path = os.path.join(self.out, "international-market", name.split("-")[1], name)
         doc = _load(path)
         change(doc)
         if not legacy:
@@ -430,7 +440,7 @@ class RunIndicesWithRealConfig(unittest.TestCase):
             fetch_data.run_indices()
 
     def _intl(self, kind):
-        return os.path.join(self.out, "international-market", f"international-{kind}-{LAST_BDAY:%Y-%m}.json")
+        return os.path.join(self.out, mm.month_path("international-market", kind, f"{LAST_BDAY:%Y-%m}"))
 
     def test_scheduled_writer_produces_international_files(self):
         self._run(lambda sym: [100.0 + i for i in range(30)])
@@ -475,9 +485,9 @@ class RunIndicesWithRealConfig(unittest.TestCase):
         row = next(r for r in _load(self._intl("indices"))["indices"] if r["code"] == "000300.SS")
         self.assertEqual((row["close"], row["prev_close"], row["chg_pct"]), (100.0, None, None))
         month = f"{LAST_BDAY:%Y-%m}"
-        gm = _load(self.out, "global-market", f"global-market-indices-{month}.json")
+        gm = _load(self.out, "global-market", "indices", f"global-market-indices-{month}.json")
         self.assertIn("000300.SS", {r["yf"] for r in gm["indices"]})
-        self.assertIn("btc", _load(self.out, "global-market", f"global-market-alternatives-{month}.json")["alternatives"])
+        self.assertIn("btc", _load(self.out, "global-market", "alternatives", f"global-market-alternatives-{month}.json")["alternatives"])
 
 
 class GlobalHistoryLegacyNaN(unittest.TestCase):

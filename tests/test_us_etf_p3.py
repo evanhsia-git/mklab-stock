@@ -57,6 +57,7 @@ class TempRepo(unittest.TestCase):
             os.makedirs(os.path.join(self.data, name))
 
     def write(self, rel, doc):
+        os.makedirs(os.path.dirname(os.path.join(self.data, rel)), exist_ok=True)
         with open(os.path.join(self.data, rel), "w", encoding="utf-8") as f:
             json.dump(doc, f)
 
@@ -82,7 +83,7 @@ class MarketWriter(TempRepo):
 
     def test_chg_is_percent_and_date_is_trade_date(self):
         self.assertEqual(self.run_writer(source([etf(price=354.71, chg=3.17, prev=343.82)])), 0)
-        r = self.read("us-etf/us-etf-market-2026-12.json")["market_data"][0]
+        r = self.read("us-etf/market/us-etf-market-2026-12.json")["market_data"][0]
         self.assertEqual((r["chg_pct"], r["prev_close"], r["date"], r["finalized"]),
                          (3.17, 343.82, "2026-12-21", True))
 
@@ -90,24 +91,24 @@ class MarketWriter(TempRepo):
         self.run_writer(source([etf(date="2026-12-18")]))
         for _ in range(2):
             self.run_writer(source([etf(price=102.0)]))
-        rows = self.read("us-etf/us-etf-market-2026-12.json")["market_data"]
+        rows = self.read("us-etf/market/us-etf-market-2026-12.json")["market_data"]
         self.assertEqual([(r["date"], r["close"]) for r in rows], [("2026-12-18", 101.0), ("2026-12-21", 102.0)])
 
     def test_new_year_morning_goes_to_previous_month_file(self):
         self.run_writer(source([etf(date="2026-12-31")], as_of="2026-12-31 22:30:00 UTC"))
-        self.assertEqual(os.listdir(os.path.join(self.data, "us-etf")).count("us-etf-market-2026-12.json"), 1)
-        self.assertFalse(os.path.exists(os.path.join(self.data, "us-etf", "us-etf-market-2027-01.json")))
+        self.assertEqual(os.listdir(os.path.join(self.data, "us-etf", "market")).count("us-etf-market-2026-12.json"), 1)
+        self.assertFalse(os.path.exists(os.path.join(self.data, "us-etf", "market", "us-etf-market-2027-01.json")))
 
     def test_missing_price_keeps_last_valid_row(self):
         self.run_writer(source([etf(), etf("VGSH")]))
         self.run_writer(source([etf(), etf("VGSH", price=None, chg=None)]))
-        doc = self.read("us-etf/us-etf-market-2026-12.json")
+        doc = self.read("us-etf/market/us-etf-market-2026-12.json")
         self.assertEqual(doc["meta"]["missing_symbols"], ["VGSH"])
         self.assertEqual([r["close"] for r in doc["market_data"] if r["symbol"] == "VGSH"], [101.0])
 
     def test_intraday_quote_is_not_finalized(self):
         self.run_writer(source([etf()], as_of="2026-12-21 16:00:00 UTC"))
-        self.assertIs(self.read("us-etf/us-etf-market-2026-12.json")["market_data"][0]["finalized"], False)
+        self.assertIs(self.read("us-etf/market/us-etf-market-2026-12.json")["market_data"][0]["finalized"], False)
 
     def test_legacy_source_without_trade_date(self):
         legacy = {"as_of": "2026-12-18 02:43:05 UTC"}
@@ -158,7 +159,7 @@ class DueGate(TempRepo):
         self.write("indices.json", {"meta": {"as_of": "2026-12-23"}, "indices": [{"yf": "^TWII", "as_of": "2026-12-22"}]})
 
         def month_file(finalized, as_of="2026-12-22"):
-            self.write("global-market/global-market-indices-2026-12.json", {"indices": [
+            self.write("global-market/indices/global-market-indices-2026-12.json", {"indices": [
                 {"yf": "^GSPC", "market": "US", "as_of": as_of, "finalized": finalized}]})
         month_file(False)
         self.assertFalse(self.due("global-indices", night), "美股還沒收盤")
@@ -212,7 +213,7 @@ class HoldingsWriter(TempRepo):
         cfg = {"funds": [{"key": k} for k in ("VOO", "DIA", "QQQ", "SOXX")]}
         for _ in range(2):
             self.assertEqual(holdings.write_us_etf_holdings_month(cfg, self.NOW), 0)
-        doc = self.read("us-etf/us-etf-holdings-2026-12.json")
+        doc = self.read("us-etf/holdings/us-etf-holdings-2026-12.json")
         self.assertEqual({k: (v["report_date"], v["report_date_basis"]) for k, v in doc["meta"]["funds"].items()},
                          {"VOO": ("2026-10-31", "source"), "QQQ": ("2026-06-30", "source"),
                           "DIA": ("2026-12-02", "fetched_at")})
@@ -252,7 +253,7 @@ class Readers(TempRepo):
 
 
 class CompactFormat(TempRepo):
-    REL = "us-stock/us-stock-market-2026-12.json"
+    REL = "us-stock/market/us-stock-market-2026-12.json"
 
     def setUp(self):
         super().setUp()
@@ -347,7 +348,7 @@ class CompactFormat(TempRepo):
 
 class MonthRepair(TempRepo):
     """漏抓的交易日與盤中價由日線補上。日線格式：(日期, 收盤, 還原收盤, 股利, 分割比例)。"""
-    REL = "us-stock/us-stock-market-2026-12.json"
+    REL = "us-stock/market/us-stock-market-2026-12.json"
 
     def setUp(self):
         super().setUp()
@@ -496,7 +497,7 @@ class MarketWriter_stock(unittest.TestCase):
             return market_stock.main()
 
     def month(self, month="2026-12"):
-        with open(os.path.join(self.out, f"us-stock-market-{month}.json"), encoding="utf-8") as f:
+        with open(os.path.join(self.out, "market", f"us-stock-market-{month}.json"), encoding="utf-8") as f:
             return market_months.expand_rows(json.load(f))
 
     def test_chg_is_percent_and_prev_close_comes_from_source(self):
@@ -512,7 +513,7 @@ class MarketWriter_stock(unittest.TestCase):
 
     def test_file_is_compact_with_one_line_per_row(self):
         self.run_writer([stock(), stock("MSFT")])
-        with open(os.path.join(self.out, "us-stock-market-2026-12.json"), encoding="utf-8") as f:
+        with open(os.path.join(self.out, "market", "us-stock-market-2026-12.json"), encoding="utf-8") as f:
             text = f.read()
         self.assertEqual(json.loads(text)["columns"],
                          ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d",
@@ -537,7 +538,8 @@ class MarketWriter_stock(unittest.TestCase):
 
     def test_new_year_morning_goes_to_previous_month_file(self):
         self.run_writer([stock(date="2026-12-31")], now="2026-12-31T22:30:00+00:00")
-        self.assertEqual(sorted(os.listdir(self.out)), ["us-stock-info.json", "us-stock-market-2026-12.json"])
+        self.assertEqual(sorted(os.listdir(self.out)), ["market", "us-stock-info.json"])
+        self.assertEqual(os.listdir(os.path.join(self.out, "market")), ["us-stock-market-2026-12.json"])
 
     def test_stock_without_trade_date_is_not_given_the_batch_date(self):
         self.assertEqual(self.run_writer([stock(), stock("AES", price=15.04, chg=0.0, prev=15.04, date=None)]), 0)
@@ -545,7 +547,8 @@ class MarketWriter_stock(unittest.TestCase):
 
     def test_suspended_stock_does_not_touch_an_older_month_file(self):
         self.run_writer([stock(), stock("OLD", date="2026-11-20")])
-        self.assertEqual(sorted(os.listdir(self.out)), ["us-stock-info.json", "us-stock-market-2026-12.json"])
+        self.assertEqual(sorted(os.listdir(self.out)), ["market", "us-stock-info.json"])
+        self.assertEqual(os.listdir(os.path.join(self.out, "market")), ["us-stock-market-2026-12.json"])
 
     def test_no_trade_date_at_all_fails_without_writing(self):
         self.assertEqual(self.run_writer([stock(date=None)]), 1)

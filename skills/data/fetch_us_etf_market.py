@@ -3,7 +3,7 @@
 P3 US ETF 月份檔 Writer（v2.2 共用 Writer）。
 
 從 data/us/us-etfs.json 讀取美股 ETF 行情與基本資料，寫入：
-- data/us-etf/us-etf-market-YYYY-MM.json：每檔每交易日一列（symbol + date upsert）
+- data/us-etf/market/us-etf-market-YYYY-MM.json：每檔每交易日一列（symbol + date upsert）
 - data/us-etf/us-etf-info.json：每檔一列的最新基本資料
 
 設計原則：

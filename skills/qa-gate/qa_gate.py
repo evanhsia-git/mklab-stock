@@ -849,15 +849,15 @@ def _is_us_etf_yf(yf: str) -> bool:
     return yf.isascii() and yf.isalpha()
 
 
-# P1／P2 月檔：(領域, 類別, 資料鍵, 檔名開頭, 是否必備)。不必備者缺漏只警告：
+# P1／P2 月檔：(領域, 類別（也是資料鍵）, 是否必備)。不必備者缺漏只警告：
 # alternatives 缺漏時讀取端會改用 macro 舊格式或 indices.json；國際個股網站尚未使用。
 _P1P2_FILES = (
-    ("global-market", "indices", "indices", "global-market/global-market-indices", True),
-    ("global-market", "macro", "macro", "global-market/global-market-macro", True),
-    ("global-market", "alternatives", "alternatives", "global-market/global-market-alternatives", False),
-    ("international-market", "indices", "indices", "international-market/international-indices", True),
-    ("international-market", "etfs", "etfs", "international-market/international-etfs", True),
-    ("international-market", "stocks", "stocks", "international-market/international-stocks", False),
+    ("global-market", "indices", True),
+    ("global-market", "macro", True),
+    ("global-market", "alternatives", False),
+    ("international-market", "indices", True),
+    ("international-market", "etfs", True),
+    ("international-market", "stocks", False),
 )
 
 
@@ -920,11 +920,12 @@ def _p1p2_findings(now=None):
     stale_before = (now - dt.timedelta(days=10)).strftime("%Y-%m-%d")
     expected = _p1p2_expected(_load_json_file(os.path.join("data", "indices-config.json")) or {})
     errors, warns, notes = [], [], []
-    for domain, category, data_key, stem, required in _P1P2_FILES:
-        name = os.path.basename(stem)
+    for domain, category, required in _P1P2_FILES:
+        data_key = category
+        name = os.path.basename(market_months.month_path(domain, category, ""))[:-6]
         docs = []
         for m in market_months.months_to_read(month, now):
-            rel = os.path.join("data", f"{stem}-{m}.json")
+            rel = os.path.join("data", market_months.month_path(domain, category, m))
             if not os.path.isfile(os.path.join(ROOT, rel)):
                 continue
             doc, invalid = _load_compact_month(rel, domain, category)
@@ -950,6 +951,11 @@ def _p1p2_findings(now=None):
         if stale:
             warns.append(f"{name} 超過 10 天沒有新資料：{stale}")
         notes.append(f"{name} {len(want & set(latest))}/{len(want)} 檔、{sum(len(_p1p2_points(d, data_key)) for d in docs)} 筆")
+    # 月份檔必須在類別子資料夾，放在外層的檔案沒有程式會讀
+    misplaced = sorted(os.path.basename(p) for domain in {d for d, _ in v2_2_shared_writer.SCHEMA_REGISTRY}
+                       for p in glob.glob(os.path.join(ROOT, "data", domain, "*-????-??.json")))
+    if misplaced:
+        errors.append(f"月份檔沒有放在類別子資料夾：{misplaced[:5]}")
     # indices.json 仍是所有讀取端的備援，不可刪除或清空
     if not (_load_json_file(os.path.join("data", "indices.json")) or {}).get("indices"):
         errors.append("備援檔 data/indices.json 不存在或沒有指數")
@@ -1025,7 +1031,7 @@ def _check_tw_etf(c, month: str):
     items = (_load_json_file(os.path.join(base, "tw-etf-info.json")) or {}).get("items") or []
     if not items or len({i.get("sym") for i in items}) != len(items):
         errors.append("tw-etf-info.json 沒有資料或有重複代號")
-    warns, path = [], os.path.join(base, f"tw-etf-market-{month}.json")
+    warns, path = [], os.path.join(ROOT, "data", market_months.month_path("tw-etf", "market", month))
     if os.path.isfile(path):
         doc, schema_error = _load_compact_month(path, "tw-etf")
         found = [schema_error] if schema_error else _month_errors(doc, "tw-etf", "market", month)
@@ -1079,7 +1085,7 @@ def _weekday_gap(source_date: str, today: dt.date) -> int:
 
 def _check_us_stock_month(c, month: str):
     """P4 美股個股行情月檔，結果記入 c。"""
-    path = os.path.join(ROOT, "data", "us-stock", f"us-stock-market-{month}.json")
+    path = os.path.join(ROOT, "data", market_months.month_path("us-stock", "market", month))
     if not os.path.isfile(path):
         c.warn(f"{month} 月檔缺失（仍可由 us-stocks.json 讀取）")
         return
@@ -1123,7 +1129,7 @@ def _event_month_errors(domain: str, category: str, date_field: str, symbol_fiel
     errors, today = [], dt.datetime.now(_TAIPEI).date().isoformat()
     rule = v2_2_shared_writer.SCHEMA_REGISTRY[(domain, category)]
     etfs = {e.get("sym") for e in (_load_json_file(os.path.join(ROOT, "data", "us", "us-etfs.json")) or {}).get("etfs") or []}
-    for path in sorted(glob.glob(os.path.join(ROOT, "data", domain, f"{domain}-{category}-????-??.json"))):
+    for path in sorted(glob.glob(os.path.join(ROOT, "data", market_months.month_path(domain, category, "????-??")))):
         name = os.path.basename(path)[:-5]
         raw = _load_json_file(path)
         valid, error = v2_2_shared_writer._validate_schema(domain, category, raw)
@@ -1209,7 +1215,7 @@ def _sec_us_etf_files():
         base = os.path.join(ROOT, "data", "us-etf")
         errors, warns, notes = [], [], []
 
-        market_path = os.path.join(base, f"us-etf-market-{month}.json")
+        market_path = os.path.join(ROOT, "data", market_months.month_path("us-etf", "market", month))
         if os.path.isfile(market_path):
             doc, schema_error = _load_compact_month(market_path, "us-etf")
             found = [schema_error] if schema_error else _us_etf_month_errors(doc, "market", month)
@@ -1230,7 +1236,7 @@ def _sec_us_etf_files():
         else:
             warns.append(f"{month} 行情月檔尚未產生（當月第一個美股交易日收盤後才會建立）")
 
-        holdings_path = os.path.join(base, f"us-etf-holdings-{month}.json")
+        holdings_path = os.path.join(ROOT, "data", market_months.month_path("us-etf", "holdings", month))
         if os.path.isfile(holdings_path):
             doc = _load_json_file(holdings_path)
             found = _us_etf_month_errors(doc, "holdings", month)

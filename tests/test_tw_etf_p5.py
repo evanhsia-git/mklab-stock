@@ -94,7 +94,7 @@ class Market(TempData):
     def test_rerun_keeps_uncovered_rows_and_drops_removed_ones(self):
         self.snapshot("20261201", quote("0050", 10), quote("0056", 20), quote("00690", 30))
         p5.write_market(NOW)
-        path = os.path.join(self.out, "tw-etf", "tw-etf-market-2026-12.json")
+        path = os.path.join(self.out, "tw-etf", "market", "tw-etf-market-2026-12.json")
         before = os.stat(path).st_mtime_ns
         p5.write_market(NOW)
         self.assertEqual(os.stat(path).st_mtime_ns, before, "沒有變動不可重寫")
@@ -108,7 +108,7 @@ class Market(TempData):
         self.snapshot("20261130", quote("0050", 10))
         self.snapshot("20261201", quote("0050", 10))
         p5.write_market(NOW.replace(day=5))
-        self.assertEqual(os.listdir(os.path.join(self.out, "tw-etf")), ["tw-etf-market-2026-12.json"])
+        self.assertEqual(os.listdir(os.path.join(self.out, "tw-etf", "market")), ["tw-etf-market-2026-12.json"])
 
 
 class Holdings(TempData):
@@ -171,7 +171,7 @@ class Holdings(TempData):
         self.write(s0050=self.fund(["2330", "台積電", 9], n=0, src="C"))
         self.assertEqual([r["weight_pct"] for r in self.rows("holdings").values()], [51])
         self.write(s0050=self.fund(["2330", "台積電", 9], day="2026-12-23", n=0, src="C"))
-        meta = p5._load("tw-etf/tw-etf-holdings-2026-12.json")["meta"]
+        meta = p5._load("tw-etf/holdings/tw-etf-holdings-2026-12.json")["meta"]
         self.assertEqual(meta["sources"], {"0050": {"2026-12-22": "B", "2026-12-23": "C"}})
         self.assertEqual(meta["partial"], {"0050": ["2026-12-23"]})
 
@@ -222,7 +222,7 @@ class ReaderAndQa(unittest.TestCase):
         self.assertEqual([(r["yf"], r["close"], r["name"]) for r in out], [("0050.TW", 2, "元大台灣50")])
 
     def check(self, edit=lambda doc: None):
-        month = max(n[-12:-5] for n in os.listdir(os.path.join(ROOT, "data", "tw-etf")) if "-market-" in n)
+        month = max(n[-12:-5] for n in os.listdir(os.path.join(ROOT, "data", "tw-etf", "market")))
         real = qa_gate._load_json_file
 
         def load(path):
