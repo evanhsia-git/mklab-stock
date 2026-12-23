@@ -188,6 +188,17 @@ def _num(v):
         return None
 
 
+def load_no_close_registry():
+    """官方逐日核對結果 → {代號: 官方無收盤價或未列行情的日期集合}；讀不到時回空字典（維持待複查）。"""
+    try:
+        with open(f"{REPO}/data/reference/official-no-close-daily.json", encoding="utf-8") as f:
+            symbols = json.load(f)["symbols"]
+        return {sym: set(rec.get("no_close") or []) | set(rec.get("no_row") or [])
+                for sym, rec in symbols.items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
 def fetch_source_dates(timeout=30):
     """取各來源公告的最新資料日與最新日逐檔成交快照；逐來源記錄健康狀態。
 
@@ -282,7 +293,7 @@ def _tpex_traded_on_latest(feed_tpex: dict, sym: str) -> bool | None:
 
 # ═══════════════ 七大不變量（analyse 原樣移植；判斷不刪減不放寬）═══════════════
 
-def analyse(doc, src_dates=None, today=None, now=None, holidays_by_year=None):
+def analyse(doc, src_dates=None, today=None, now=None, holidays_by_year=None, no_close=None):
     """回傳 (lines, data_errors, mon_warns, monitoring_failure, stale)。
 
     data_errors：確定資料錯誤；mon_warns：監控降級警告；
@@ -375,7 +386,7 @@ def analyse(doc, src_dates=None, today=None, now=None, holidays_by_year=None):
                                  f"但 MI_INDEX {mine[0]} 已有個股行情（快照滯後備援，合法）：{bad}")
                 else:
                     errs.append(f"❌ {src} 宣稱比公告日更新的日期 {mine[0]} > {sd}：{bad}")
-            suspended, unexplained, no_trade, resume_due = [], [], [], []
+            suspended, unexplained, no_trade, resume_due, not_quoted = [], [], [], [], []
             for d, recs in groups[src].items():
                 if asof_d is None or d >= as_of:
                     continue
@@ -384,7 +395,10 @@ def analyse(doc, src_dates=None, today=None, now=None, holidays_by_year=None):
                     if resume_date_missed(ca, today=today, now=now):
                         resume_due.append(f"{r.get('sym')}(預定復牌 {ca.get('resume_date')})")
                         continue
-                    if r.get("trading_status") == "suspended" or r.get("price") is None:
+                    halted = ca.get("halt_from") or r.get("suspended_reason") == "halt"
+                    if not halted and r.get("price") is None and as_of in (no_close or {}).get(r.get("sym"), ()):
+                        not_quoted.append(f"{r.get('sym')}({d})")
+                    elif r.get("trading_status") == "suspended" or r.get("price") is None:
                         suspended.append(f"{r.get('sym')}({d})")
                     elif (src == "TPEX"
                           and _tpex_traded_on_latest(feed.get("TPEX") or {}, r.get("sym")) is False):
@@ -396,6 +410,9 @@ def analyse(doc, src_dates=None, today=None, now=None, holidays_by_year=None):
             if suspended:
                 lines.append(f"　 ℹ️ {src} 停牌保留最後成交日：{', '.join(sorted(suspended)[:5])}"
                              + (f" 等 {len(suspended)} 檔" if len(suspended) > 5 else ""))
+            if not_quoted:
+                lines.append(f"　 ℹ️ {src} {as_of} 官方無成交，保留最後成交日 {len(not_quoted)} 檔："
+                             f"{', '.join(sorted(not_quoted)[:5])}")
             if no_trade:
                 lines.append(f"　 ℹ️ {src} 最新公告日無成交，保留最後成交日 {len(no_trade)} 檔："
                              f"{', '.join(sorted(no_trade)[:5])}")
@@ -688,6 +705,7 @@ SLOT_CLAIM_WINDOW = dt.timedelta(hours=24)
 # GitHub 延遲 3～11 小時屬常態（2026-12-16～22 實測最長 11.4 小時）；超過此時間仍無 Run 才算漏班。
 MISSING_GRACE = dt.timedelta(hours=12)
 RUN_FAILED_CONCLUSIONS = {"failure", "timed_out", "startup_failure"}
+AUX_JOBS = {"p3-untreaded-audit"}  # 不更新行情的工作；單獨失敗不代表資料沒更新
 
 
 def parse_schedule_from_run_log(log_text):
@@ -986,6 +1004,72 @@ def evaluate_expected_schedules(now, audited_runs, incomplete_runs=None, lookbac
     return output
 
 
+def summarize_jobs(jobs):
+    """各工作的結論與失敗步驟，供補救判斷與通知使用。"""
+    return [{"name": j.get("name"), "conclusion": j.get("conclusion"),
+             "failed_steps": [st.get("name") for st in j.get("steps") or []
+                              if st.get("conclusion") in RUN_FAILED_CONCLUSIONS]}
+            for j in jobs if isinstance(j, dict)]
+
+
+def fetch_dispatch_runs(run_gh, limit=10):
+    """近期由 workflow_dispatch 啟動且已完成的 daily-update。
+
+    dry-run 會通過 QA 但不推送，資料沒有更新，這種工作不列入。
+    """
+    def published(job):
+        ok = [st.get("name") or "" for st in job.get("steps") or [] if st.get("conclusion") == "success"]
+        return any(n.startswith("推送") for n in ok) or not any(n.startswith("QA 閘門") for n in ok)
+
+    found = []
+    try:
+        query = run_gh(["gh", "run", "list", "-R", REPO_SLUG, "--workflow", "daily-update.yml", "--branch", "main",
+                        "--event", "workflow_dispatch", "--limit", str(limit),
+                        "--json", "databaseId,createdAt,status"], 30)
+        for run in json.loads(query.stdout or "[]"):
+            if run.get("status") != "completed":
+                continue
+            view = run_gh(["gh", "run", "view", str(run["databaseId"]), "-R", REPO_SLUG, "--json", "jobs"], 30)
+            jobs = [j for j in json.loads(view.stdout or "{}").get("jobs", []) if published(j)]
+            found.append({"run_id": str(run["databaseId"]), "created_at": run["createdAt"],
+                          "jobs": summarize_jobs(jobs)})
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return found
+
+
+def apply_job_recovery(expected, runs):
+    """就地更新 RUN_FAILED 班次：以工作為單位判斷是否已補救。
+
+    - 失敗的每個工作，在其後任一 daily-update（排程或手動／watchdog 補跑）都已成功 → RECOVERED。
+    - 失敗的只有不更新行情的輔助工作 → AUX_JOB_FAILED（不算資料異常）。
+    - 沒有工作明細時維持 RUN_FAILED。
+    """
+    by_id = {str(x.get("run_id")): x for x in runs}
+
+    def created(item):
+        return dt.datetime.fromisoformat(str(item["created_at"]).replace("Z", "+00:00"))
+
+    for slot in expected:
+        run = by_id.get(str(slot.get("run_id")))
+        if slot["classification"] != "RUN_FAILED" or not run:
+            continue
+        failed = {j["name"] for j in run.get("jobs") or [] if j["conclusion"] not in ("success", "skipped", "neutral")}
+        if not failed:
+            continue
+        data_failed = failed - AUX_JOBS
+        if not data_failed:
+            slot["classification"] = "AUX_JOB_FAILED"
+            slot["note"] = f"只有輔助工作失敗（{'、'.join(sorted(failed))}），不影響行情資料"
+            continue
+        later_ok = {j["name"] for x in runs if created(x) > created(run)
+                    for j in x.get("jobs") or [] if j["conclusion"] == "success"}
+        if data_failed <= later_ok:
+            slot["classification"] = "RECOVERED"
+            slot["note"] = "Run 內有工作失敗，但相同工作其後已成功完成"
+    return expected
+
+
 def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_days=3):
     """唯讀稽核已建立的 schedule Runs。
 
@@ -1142,6 +1226,7 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
             out["coverage_complete"] = False
             continue
         item = audit_schedule_run(run, log.stdout)
+        item["jobs"] = summarize_jobs(jobs)
         out["runs"].append(item)
         out["runs_checked"] += 1
         if item["classification"] == "MONITORING_FAILURE":
@@ -1152,6 +1237,10 @@ def run_schedule_audit(limit=30, total_timeout=180, now=None, expected_lookback_
     out["expected_schedules"] = evaluate_expected_schedules(
         audit_now, out["runs"], incomplete_runs, expected_lookback_days,
         audit_start_at=SCHEDULE_AUDIT_START_AT)
+    apply_job_recovery(out["expected_schedules"], out["runs"])
+    if any(x["classification"] == "RUN_FAILED" for x in out["expected_schedules"]):
+        # 手動與 watchdog 補跑不是 schedule Run；有未補救的失敗時才查，查不到就維持告警。
+        apply_job_recovery(out["expected_schedules"], out["runs"] + fetch_dispatch_runs(run_gh))
     incidents = [x for x in out["expected_schedules"]
                  if x["classification"] in ("MISSING", "RUN_FAILED", "OUT_OF_WINDOW", "MONITORING_FAILURE")]
     out["schedule_incidents"] = incidents
@@ -1260,13 +1349,14 @@ def run_catch_up():
 INDICATOR_GRACE_DAYS = 30        # 掛牌後 N 日內歷史尚未累積完整（指標待定）
 
 
-def classify_maturity(doc, today=None, source_feed=None):
+def classify_maturity(doc, today=None, source_feed=None, no_close=None):
     """上市櫃股票＋ETF **共用**成熟度分類（補充修正：擴大至所有提前取得代號的新上市櫃商品）。
 
     依 stocks.json 現有欄位（listing_date/price/price_asof/trading_status/指標/security_type/
     source）分類；七分類＋SUSPENDED＋NEEDS_REVIEW。證據不足→NEEDS_REVIEW（不猜測、不補值、null 不當 0）。
     DATA_FETCH_ERROR 需官方證據（核准書四節）：掛牌 6-60 天無行情**且**官方來源 feed 確實已提供
     該商品行情（source_feed 中有該代號）才判定；缺任何證據→NEEDS_REVIEW。
+    - NO_TRADE：掛牌逾 60 天無收盤價，且官方逐日核對（no_close）證實該日無成交——不需人工複查。
     - 市場轉換（上市↔上櫃、興櫃轉上市）：stocks.json 無轉換欄位——listing_date 保留原值（歷史不重置），
       轉換商品為長齡商品，缺行情歸 NEEDS_REVIEW（不誤判全新）；
       興櫃/創櫃非本平台收錄範圍——混入時由 analyse() UNKNOWN source（P1-D）攔截為資料錯誤。
@@ -1312,6 +1402,9 @@ def classify_maturity(doc, today=None, source_feed=None):
                     feed = (source_feed or {}).get(s.get("source")) or {}
                     c = classify_new_listing_market_data(
                         ld_d, px, pasof, today, source_close=feed.get(sym), trading_status=status)
+                    if (c == "NEEDS_REVIEW" and age > NEW_LISTED_WINDOW_DAYS
+                            and pasof in (no_close or {}).get(sym, ())):
+                        c = "NO_TRADE"
                     if c == "NEEDS_REVIEW" and age > NEW_LISTED_WINDOW_DAYS:
                         out["missing_fields"].setdefault(sym, []).append(
                             f"掛牌 {age} 天仍無 price（特殊商品／資料來源待查證）")
@@ -1646,7 +1739,8 @@ def main():
     else:
         # ── 2) 七大不變量（原樣）＋來源公告日 ──
         src_dates = fetch_source_dates(timeout=30)
-        lines, errs, mon_warns, mon_fail, stale = analyse(doc, src_dates)
+        no_close = load_no_close_registry()
+        lines, errs, mon_warns, mon_fail, stale = analyse(doc, src_dates, no_close=no_close)
         payload["lines"].extend(lines)
         payload["checks"]["integrity"] = {"data_errors": len(errs), "monitoring_warnings": mon_warns}
         payload["checks"]["sources"] = {s: src_dates.get(s) for s in VALID_SOURCES}
@@ -1661,7 +1755,8 @@ def main():
         classes, exit_code = classify_incident(errs, mon_warns, mon_fail, stale, False)
         # ── 5) 新上市（櫃）商品成熟度——股票＋ETF 共用（資訊層；缺行情者豁免整體停更誤判）──
         # DATA_FETCH_ERROR 判定需官方證據：帶入來源 feed（官方已提供行情的商品代號集合）
-        maturity = classify_maturity(doc, source_feed=(src_dates or {}).get("feed"))
+        maturity = classify_maturity(doc, source_feed=(src_dates or {}).get("feed"),
+                                     no_close=no_close)
         payload["checks"]["maturity"] = maturity
         pending_n = maturity.get("counts", {}).get("NEW_LISTED_NO_PRICE", 0) + \
             maturity.get("counts", {}).get("PRE_LISTING", 0)
@@ -1669,10 +1764,14 @@ def main():
             payload["lines"].append(f"　 ℹ️ 新上市（櫃）/預上市商品 {pending_n} 檔尚無行情（成熟度豁免，"
                                     f"不計整體停更證據）：{maturity.get('symbols', {}).get('NEW_LISTED_NO_PRICE', [])[:4]}"
                                     f"{maturity.get('symbols', {}).get('PRE_LISTING', [])[:2]}")
+        no_trade_syms = maturity.get("symbols", {}).get("NO_TRADE", [])
+        if no_trade_syms:
+            payload["lines"].append(f"　 ℹ️ 官方已核實當日無成交 {len(no_trade_syms)} 檔（無收盤價，不需處理）："
+                                    f"{no_trade_syms[:10]}")
         if maturity.get("counts", {}).get("NEEDS_REVIEW"):
             payload["lines"].append(f"　 ⚠️ NEEDS_REVIEW {maturity['counts']['NEEDS_REVIEW']} 檔"
                                     f"（證據不足列人工複查，不豁免也不誤判）: "
-                                    f"{maturity.get('symbols', {}).get('NEEDS_REVIEW', [])[:4]}")
+                                    f"{maturity.get('symbols', {}).get('NEEDS_REVIEW', [])[:10]}")
         # ── 6) Repo/Actions/ETF 健康（三模式皆查——唯讀）──
         git_status = check_repo_status()
         actions = check_actions_running()
