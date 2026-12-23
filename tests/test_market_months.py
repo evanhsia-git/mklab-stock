@@ -145,6 +145,29 @@ class Accumulate(Base):
         self.assertEqual([r["close"] for r in self.month("global-market", "global-market-indices", "2020-03")["indices"]], [5.0, 6.0])
 
 
+class PlaceholderBars(unittest.TestCase):
+    def test_zero_volume_flat_bar_is_dropped_and_removed_from_existing_file(self):
+        """實例：3188.HK 在 2026-12-18 無成交、開高低收同為 41.5，被當成單日下跌 14%。"""
+        idx = pd.to_datetime(["2026-12-16", "2026-12-17", "2026-12-18"])
+        h = pd.DataFrame({"Open": [48.1, 48.5, 41.5], "High": [48.7, 48.7, 41.5], "Low": [48.0, 48.3, 41.5],
+                          "Close": [48.44, 48.38, 41.5], "Volume": [604420, 1057800, 0]}, index=idx)
+        self.assertEqual(fetch_data._placeholder_days(h), ["2026-12-18"])
+        self.assertEqual(fetch_data._placeholder_days(h.drop(columns="Volume")), [])
+
+        out = tempfile.mkdtemp(prefix="placeholder_")
+        self.addCleanup(shutil.rmtree, out)
+
+        def write(day, close, drop=()):
+            row = {"code": "3188.HK", "market": "HK", "name": "x", "close": close, "as_of": day, "finalized": True}
+            with mock.patch.object(shared_writer, "OUT", out):
+                self.assertTrue(fetch_data._accumulate_month_files(
+                    "international-market", "etfs", [row], ["3188.HK"], "2026-12-23", "n", drop=drop)["ok"])
+            return [(r["as_of"], r["close"]) for r in
+                    _load(out, "international-market", "international-etfs-2026-12.json")["etfs"]]
+        write("2026-12-18", 41.5)
+        self.assertEqual(write("2026-12-17", 48.38, {("3188.HK", "2026-12-18")}), [("2026-12-17", 48.38)])
+
+
 class Alternatives(Base):
     def _legacy_macro(self):
         os.makedirs(os.path.join(self.out, "global-market"))
