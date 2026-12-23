@@ -3,7 +3,7 @@
  "doc_type": "data_status",
  "market": "TW",
  "currency": "TWD",
- "generated_at": "2026-12-23",
+ "generated_at": "2026-12-24",
  "sources": {
   "nav": "data/etf-nav.json",
   "price": "data/stocks.json",
@@ -47,7 +47,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00401A": {
    "sym": "00401A",
@@ -77,7 +77,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00402A": {
    "sym": "00402A",
@@ -107,7 +107,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00403A": {
    "sym": "00403A",
@@ -137,7 +137,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00404A": {
    "sym": "00404A",
@@ -167,7 +167,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00405A": {
    "sym": "00405A",
@@ -197,7 +197,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00406A": {
    "sym": "00406A",
@@ -227,7 +227,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00407A": {
    "sym": "00407A",
@@ -257,7 +257,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00408A": {
    "sym": "00408A",
@@ -287,7 +287,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00409A": {
    "sym": "00409A",
@@ -317,7 +317,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00410A": {
    "sym": "00410A",
@@ -347,7 +347,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00411A": {
    "sym": "00411A",
@@ -377,7 +377,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00412A": {
    "sym": "00412A",
@@ -407,7 +407,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00413A": {
    "sym": "00413A",
@@ -437,7 +437,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00415A": {
    "sym": "00415A",
@@ -467,7 +467,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00416A": {
    "sym": "00416A",
@@ -497,7 +497,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00418A": {
    "sym": "00418A",
@@ -527,7 +527,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00419A": {
    "sym": "00419A",
@@ -557,7 +557,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00420A": {
    "sym": "00420A",
@@ -587,7 +587,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00421A": {
    "sym": "00421A",
@@ -617,7 +617,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00422A": {
    "sym": "00422A",
@@ -647,7 +647,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00423A": {
    "sym": "00423A",
@@ -677,7 +677,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00425A": {
    "sym": "00425A",
@@ -707,7 +707,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "0050": {
    "sym": "0050",
@@ -724,12 +724,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 50,
-    "n_listed": 50,
-    "src": "YUANTA_PCF",
-    "items_count": 50,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 52,
+    "src": "MONEYDJ_ALL",
+    "items_count": 52,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -737,7 +737,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "0051": {
    "sym": "0051",
@@ -754,12 +754,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 100,
+    "asof": "2026-12-23",
+    "n": null,
     "n_listed": 100,
-    "src": "YUANTA_PCF",
+    "src": "MONEYDJ_ALL",
     "items_count": 100,
-    "complete": true
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -767,7 +767,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "0052": {
    "sym": "0052",
@@ -784,12 +784,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 72,
-    "n_listed": 72,
-    "src": "FUBON",
-    "items_count": 72,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 75,
+    "src": "MONEYDJ_ALL",
+    "items_count": 75,
+    "complete": null
    },
    "gaps": [
     {
@@ -806,7 +806,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "0053": {
    "sym": "0053",
@@ -823,12 +823,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 366,
-    "n_listed": 366,
-    "src": "YUANTA_PCF",
-    "items_count": 366,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": null
    },
    "gaps": [
     {
@@ -845,7 +845,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "0055": {
    "sym": "0055",
@@ -862,12 +862,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 15,
+    "asof": "2026-12-23",
+    "n": null,
     "n_listed": 15,
-    "src": "YUANTA_PCF",
+    "src": "MONEYDJ_ALL",
     "items_count": 15,
-    "complete": true
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -875,7 +875,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "0056": {
    "sym": "0056",
@@ -892,12 +892,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 50,
-    "n_listed": 50,
-    "src": "YUANTA_PCF",
-    "items_count": 50,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 56,
+    "src": "MONEYDJ_ALL",
+    "items_count": 56,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -905,7 +905,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "0057": {
    "sym": "0057",
@@ -922,12 +922,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 74,
-    "n_listed": 74,
-    "src": "FUBON",
-    "items_count": 74,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 73,
+    "src": "MONEYDJ_ALL",
+    "items_count": 73,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -935,7 +935,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "0061": {
    "sym": "0061",
@@ -952,11 +952,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 1,
-    "n_listed": 1,
-    "src": "YUANTA_PCF",
-    "items_count": 1,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 2,
+    "src": "MONEYDJ_ALL",
+    "items_count": 2,
     "complete": false
    },
    "gaps": [],
@@ -965,7 +965,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "006201": {
    "sym": "006201",
@@ -982,12 +982,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 50,
-    "n_listed": 50,
-    "src": "YUANTA_PCF",
-    "items_count": 50,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 53,
+    "src": "MONEYDJ_ALL",
+    "items_count": 53,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -995,7 +995,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "006203": {
    "sym": "006203",
@@ -1012,12 +1012,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 74,
-    "n_listed": 74,
-    "src": "YUANTA_PCF",
-    "items_count": 74,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 73,
+    "src": "MONEYDJ_ALL",
+    "items_count": 73,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -1025,7 +1025,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "006204": {
    "sym": "006204",
@@ -1042,12 +1042,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-04",
-    "n": 277,
-    "n_listed": 277,
-    "src": "SINOPAC",
-    "items_count": 277,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": null
    },
    "gaps": [
     {
@@ -1064,7 +1064,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "006205": {
    "sym": "006205",
@@ -1081,11 +1081,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 9,
-    "src": "FUBON+CMONEY",
-    "items_count": 9,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -1094,7 +1094,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "006206": {
    "sym": "006206",
@@ -1111,11 +1111,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 43,
-    "n_listed": 43,
-    "src": "YUANTA_PCF",
-    "items_count": 43,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 46,
+    "src": "MONEYDJ_ALL",
+    "items_count": 46,
     "complete": false
    },
    "gaps": [],
@@ -1124,7 +1124,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "006207": {
    "sym": "006207",
@@ -1141,20 +1141,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "006208": {
    "sym": "006208",
@@ -1171,12 +1171,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 50,
-    "n_listed": 50,
-    "src": "FUBON",
-    "items_count": 50,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -1184,7 +1184,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00625K": {
    "sym": "00625K",
@@ -1201,12 +1201,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "YFINANCE",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [
     {
@@ -1223,7 +1223,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00631L": {
    "sym": "00631L",
@@ -1240,12 +1240,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 1,
-    "n_listed": 1,
-    "src": "YUANTA_PCF",
-    "items_count": 1,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 4,
+    "src": "MONEYDJ_ALL",
+    "items_count": 4,
+    "complete": false
    },
    "gaps": [
     {
@@ -1262,7 +1262,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00632R": {
    "sym": "00632R",
@@ -1279,12 +1279,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 6,
-    "n_listed": 6,
-    "src": "CMONEY",
-    "items_count": 6,
-    "complete": false
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -1292,7 +1292,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00633L": {
    "sym": "00633L",
@@ -1309,11 +1309,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 5,
-    "n_listed": 5,
-    "src": "FUBON+CMONEY",
-    "items_count": 5,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 4,
+    "src": "MONEYDJ_ALL",
+    "items_count": 4,
     "complete": false
    },
    "gaps": [],
@@ -1322,7 +1322,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00634R": {
    "sym": "00634R",
@@ -1339,11 +1339,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 3,
-    "n_listed": 3,
-    "src": "FUBON+CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 2,
+    "src": "MONEYDJ_ALL",
+    "items_count": 2,
     "complete": false
    },
    "gaps": [],
@@ -1352,7 +1352,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00635U": {
    "sym": "00635U",
@@ -1369,11 +1369,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 4,
-    "n_listed": 4,
-    "src": "CMONEY",
-    "items_count": 4,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [],
@@ -1382,7 +1382,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00636": {
    "sym": "00636",
@@ -1412,7 +1412,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00636K": {
    "sym": "00636K",
@@ -1429,12 +1429,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-03",
-    "n": 49,
-    "n_listed": 49,
-    "src": "CATHAY",
-    "items_count": 49,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 48,
+    "src": "MONEYDJ_ALL",
+    "items_count": 48,
+    "complete": false
    },
    "gaps": [
     {
@@ -1451,7 +1451,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00637L": {
    "sym": "00637L",
@@ -1468,11 +1468,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 2,
-    "n_listed": 2,
-    "src": "YUANTA_PCF",
-    "items_count": 2,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 3,
+    "src": "MONEYDJ_ALL",
+    "items_count": 3,
     "complete": false
    },
    "gaps": [],
@@ -1481,7 +1481,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00638R": {
    "sym": "00638R",
@@ -1498,11 +1498,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 2,
-    "n_listed": 2,
-    "src": "CMONEY",
-    "items_count": 2,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -1520,7 +1520,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00639": {
    "sym": "00639",
@@ -1537,11 +1537,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "FUBON+CMONEY",
-    "items_count": 10,
+    "n_listed": 95,
+    "src": "MONEYDJ_ALL",
+    "items_count": 95,
     "complete": false
    },
    "gaps": [],
@@ -1550,7 +1550,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00640L": {
    "sym": "00640L",
@@ -1567,12 +1567,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 4,
-    "n_listed": 4,
-    "src": "FUBON+CMONEY",
-    "items_count": 4,
-    "complete": false
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 2,
+    "src": "MONEYDJ_ALL",
+    "items_count": 2,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -1580,7 +1580,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00641R": {
    "sym": "00641R",
@@ -1597,11 +1597,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 5,
-    "n_listed": 5,
-    "src": "CMONEY",
-    "items_count": 5,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 2,
+    "src": "MONEYDJ_ALL",
+    "items_count": 2,
     "complete": false
    },
    "gaps": [],
@@ -1610,7 +1610,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00642U": {
    "sym": "00642U",
@@ -1627,11 +1627,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 2,
-    "n_listed": 2,
-    "src": "CMONEY",
-    "items_count": 2,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [],
@@ -1640,7 +1640,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00643": {
    "sym": "00643",
@@ -1657,20 +1657,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 97,
+    "src": "MONEYDJ_ALL",
+    "items_count": 97,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00643K": {
    "sym": "00643K",
@@ -1687,11 +1687,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "YFINANCE",
-    "items_count": 10,
+    "n_listed": 97,
+    "src": "MONEYDJ_ALL",
+    "items_count": 97,
     "complete": false
    },
    "gaps": [
@@ -1704,12 +1704,12 @@
      "detail": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00645": {
    "sym": "00645",
@@ -1726,12 +1726,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 1031,
-    "n_listed": 1031,
-    "src": "FUBON",
-    "items_count": 1031,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -1739,7 +1739,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00646": {
    "sym": "00646",
@@ -1756,11 +1756,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 503,
-    "n_listed": 503,
-    "src": "YUANTA_PCF",
-    "items_count": 503,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -1769,7 +1769,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00647L": {
    "sym": "00647L",
@@ -1786,10 +1786,10 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 1,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 1,
-    "src": "CMONEY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
     "complete": false
    },
@@ -1808,7 +1808,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00648R": {
    "sym": "00648R",
@@ -1825,11 +1825,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 2,
-    "n_listed": 2,
-    "src": "CMONEY",
-    "items_count": 2,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [],
@@ -1838,7 +1838,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00650L": {
    "sym": "00650L",
@@ -1855,20 +1855,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 3,
-    "n_listed": 3,
-    "src": "CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 2,
+    "src": "MONEYDJ_ALL",
+    "items_count": 2,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00651R": {
    "sym": "00651R",
@@ -1885,11 +1885,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 2,
-    "n_listed": 2,
-    "src": "CMONEY",
-    "items_count": 2,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -1902,12 +1902,12 @@
      "detail": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00652": {
    "sym": "00652",
@@ -1924,12 +1924,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 43,
-    "n_listed": 43,
-    "src": "FUBON",
-    "items_count": 43,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -1937,7 +1937,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00653L": {
    "sym": "00653L",
@@ -1954,11 +1954,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 3,
-    "n_listed": 3,
-    "src": "CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 2,
+    "src": "MONEYDJ_ALL",
+    "items_count": 2,
     "complete": false
    },
    "gaps": [],
@@ -1967,7 +1967,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00654R": {
    "sym": "00654R",
@@ -1984,11 +1984,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 2,
-    "n_listed": 2,
-    "src": "CMONEY",
-    "items_count": 2,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -2006,7 +2006,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00655L": {
    "sym": "00655L",
@@ -2023,12 +2023,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-03",
-    "n": 2,
+    "asof": "2026-12-23",
+    "n": null,
     "n_listed": 2,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 2,
-    "complete": true
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -2036,7 +2036,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00656R": {
    "sym": "00656R",
@@ -2053,12 +2053,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-03",
-    "n": 1,
+    "asof": "2026-12-23",
+    "n": null,
     "n_listed": 1,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
-    "complete": true
+    "complete": false
    },
    "gaps": [
     {
@@ -2075,7 +2075,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00657": {
    "sym": "00657",
@@ -2092,12 +2092,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-03",
-    "n": 226,
-    "n_listed": 226,
-    "src": "CATHAY",
-    "items_count": 226,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -2105,7 +2105,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00657K": {
    "sym": "00657K",
@@ -2122,12 +2122,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-03",
-    "n": 226,
-    "n_listed": 226,
-    "src": "CATHAY",
-    "items_count": 226,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [
     {
@@ -2144,7 +2144,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00660": {
    "sym": "00660",
@@ -2161,11 +2161,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 50,
-    "n_listed": 50,
-    "src": "YUANTA_PCF",
-    "items_count": 50,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
     "complete": false
    },
    "gaps": [],
@@ -2174,7 +2174,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00661": {
    "sym": "00661",
@@ -2191,11 +2191,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 225,
-    "n_listed": 225,
-    "src": "YUANTA_PCF",
-    "items_count": 225,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -2204,7 +2204,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00662": {
    "sym": "00662",
@@ -2221,11 +2221,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "FUBON+CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -2243,7 +2243,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00663L": {
    "sym": "00663L",
@@ -2260,12 +2260,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-03",
-    "n": 1,
+    "asof": "2026-12-23",
+    "n": null,
     "n_listed": 1,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
-    "complete": true
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -2273,7 +2273,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00664R": {
    "sym": "00664R",
@@ -2290,12 +2290,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-03",
-    "n": 1,
+    "asof": "2026-12-23",
+    "n": null,
     "n_listed": 1,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
-    "complete": true
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -2303,7 +2303,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00665L": {
    "sym": "00665L",
@@ -2320,11 +2320,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 3,
-    "n_listed": 3,
-    "src": "CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [],
@@ -2333,7 +2333,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00666R": {
    "sym": "00666R",
@@ -2350,11 +2350,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 2,
-    "n_listed": 2,
-    "src": "CMONEY",
-    "items_count": 2,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -2372,7 +2372,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00668": {
    "sym": "00668",
@@ -2402,7 +2402,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00668K": {
    "sym": "00668K",
@@ -2419,12 +2419,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 31,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 31,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 31,
-    "complete": true
+    "complete": false
    },
    "gaps": [
     {
@@ -2441,7 +2441,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00669R": {
    "sym": "00669R",
@@ -2458,12 +2458,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 1,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 1,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
-    "complete": true
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -2471,7 +2471,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00670L": {
    "sym": "00670L",
@@ -2488,11 +2488,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 3,
-    "n_listed": 3,
-    "src": "FUBON+CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [],
@@ -2501,7 +2501,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00671R": {
    "sym": "00671R",
@@ -2518,11 +2518,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 3,
-    "n_listed": 3,
-    "src": "FUBON+CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [],
@@ -2531,7 +2531,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00673R": {
    "sym": "00673R",
@@ -2548,11 +2548,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 3,
-    "n_listed": 3,
-    "src": "CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -2570,7 +2570,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00674R": {
    "sym": "00674R",
@@ -2587,11 +2587,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 2,
-    "n_listed": 2,
-    "src": "CMONEY",
-    "items_count": 2,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -2609,7 +2609,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00675L": {
    "sym": "00675L",
@@ -2626,11 +2626,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 5,
-    "n_listed": 5,
-    "src": "CMONEY",
-    "items_count": 5,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 2,
+    "src": "MONEYDJ_ALL",
+    "items_count": 2,
     "complete": false
    },
    "gaps": [],
@@ -2639,7 +2639,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00676R": {
    "sym": "00676R",
@@ -2656,12 +2656,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
-    "n": 4,
-    "n_listed": 4,
-    "src": "CMONEY",
-    "items_count": 4,
-    "complete": false
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -2669,7 +2669,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00678": {
    "sym": "00678",
@@ -2686,20 +2686,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00679B": {
    "sym": "00679B",
@@ -2716,12 +2716,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 40,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 40,
-    "src": "YUANTA_PCF",
+    "src": "MONEYDJ_ALL",
     "items_count": 40,
-    "complete": true
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -2729,7 +2729,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00680L": {
    "sym": "00680L",
@@ -2746,11 +2746,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 5,
-    "n_listed": 5,
-    "src": "CMONEY",
-    "items_count": 5,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [],
@@ -2759,7 +2759,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00681R": {
    "sym": "00681R",
@@ -2776,10 +2776,10 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 1,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 1,
-    "src": "CMONEY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
     "complete": false
    },
@@ -2798,7 +2798,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00682U": {
    "sym": "00682U",
@@ -2815,11 +2815,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 2,
-    "n_listed": 2,
-    "src": "CMONEY",
-    "items_count": 2,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -2853,7 +2853,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00683L": {
    "sym": "00683L",
@@ -2870,11 +2870,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 3,
-    "n_listed": 3,
-    "src": "CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -2892,7 +2892,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00684R": {
    "sym": "00684R",
@@ -2909,11 +2909,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 3,
-    "n_listed": 3,
-    "src": "CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -2931,7 +2931,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00685L": {
    "sym": "00685L",
@@ -2948,12 +2948,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
+    "complete": null
    },
    "gaps": [
     {
@@ -2965,12 +2965,12 @@
      "detail": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00686R": {
    "sym": "00686R",
@@ -2987,20 +2987,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 9,
-    "n_listed": 9,
-    "src": "CMONEY",
-    "items_count": 9,
-    "complete": false
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00687B": {
    "sym": "00687B",
@@ -3017,20 +3017,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00687C": {
    "sym": "00687C",
@@ -3047,11 +3047,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
     "complete": false
    },
    "gaps": [
@@ -3064,12 +3064,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00688L": {
    "sym": "00688L",
@@ -3086,12 +3086,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 1,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 1,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
-    "complete": true
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3099,7 +3099,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00689R": {
    "sym": "00689R",
@@ -3116,12 +3116,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 1,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 1,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
-    "complete": true
+    "complete": false
    },
    "gaps": [
     {
@@ -3138,7 +3138,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00690": {
    "sym": "00690",
@@ -3155,12 +3155,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 30,
-    "n_listed": 30,
-    "src": "MEGA",
-    "items_count": 30,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3168,7 +3168,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00692": {
    "sym": "00692",
@@ -3185,12 +3185,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 100,
+    "asof": "2026-12-23",
+    "n": null,
     "n_listed": 100,
-    "src": "FUBON",
+    "src": "MONEYDJ_ALL",
     "items_count": 100,
-    "complete": true
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3198,7 +3198,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00693U": {
    "sym": "00693U",
@@ -3215,20 +3215,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 1,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 1,
-    "src": "CMONEY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00694B": {
    "sym": "00694B",
@@ -3245,12 +3245,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 87,
+    "src": "MONEYDJ_ALL",
+    "items_count": 87,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3258,7 +3258,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00695B": {
    "sym": "00695B",
@@ -3275,12 +3275,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 12,
+    "src": "MONEYDJ_ALL",
+    "items_count": 12,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3288,7 +3288,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00696B": {
    "sym": "00696B",
@@ -3305,12 +3305,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3318,7 +3318,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00697B": {
    "sym": "00697B",
@@ -3335,12 +3335,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 13,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 13,
-    "src": "YUANTA_PCF",
+    "src": "MONEYDJ_ALL",
     "items_count": 13,
-    "complete": true
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3348,7 +3348,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00700": {
    "sym": "00700",
@@ -3365,12 +3365,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 46,
-    "n_listed": 46,
-    "src": "FUBON",
-    "items_count": 46,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 47,
+    "src": "MONEYDJ_ALL",
+    "items_count": 47,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3378,7 +3378,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00701": {
    "sym": "00701",
@@ -3408,7 +3408,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00702": {
    "sym": "00702",
@@ -3438,7 +3438,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00703": {
    "sym": "00703",
@@ -3455,20 +3455,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00706L": {
    "sym": "00706L",
@@ -3485,11 +3485,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 3,
-    "n_listed": 3,
-    "src": "CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -3507,7 +3507,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00707R": {
    "sym": "00707R",
@@ -3524,11 +3524,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 2,
-    "n_listed": 2,
-    "src": "CMONEY",
-    "items_count": 2,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [
@@ -3546,7 +3546,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00708L": {
    "sym": "00708L",
@@ -3563,11 +3563,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 3,
-    "n_listed": 3,
-    "src": "CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [],
@@ -3576,7 +3576,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00709": {
    "sym": "00709",
@@ -3593,11 +3593,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 416,
-    "n_listed": 416,
-    "src": "FUBON",
-    "items_count": 416,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -3606,7 +3606,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00710B": {
    "sym": "00710B",
@@ -3623,20 +3623,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00711B": {
    "sym": "00711B",
@@ -3653,20 +3653,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00712": {
    "sym": "00712",
@@ -3683,20 +3683,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 29,
+    "src": "MONEYDJ_ALL",
+    "items_count": 29,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00713": {
    "sym": "00713",
@@ -3713,12 +3713,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 50,
-    "n_listed": 50,
-    "src": "YUANTA_PCF",
-    "items_count": 50,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 66,
+    "src": "MONEYDJ_ALL",
+    "items_count": 66,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3726,7 +3726,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00714": {
    "sym": "00714",
@@ -3743,20 +3743,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 58,
+    "src": "MONEYDJ_ALL",
+    "items_count": 58,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00715L": {
    "sym": "00715L",
@@ -3773,12 +3773,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 1,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 1,
-    "src": "CMONEY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
-    "complete": false
+    "complete": null
    },
    "gaps": [
     {
@@ -3790,12 +3790,12 @@
      "detail": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00717": {
    "sym": "00717",
@@ -3812,11 +3812,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 230,
-    "n_listed": 230,
-    "src": "FUBON",
-    "items_count": 230,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -3825,7 +3825,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00719B": {
    "sym": "00719B",
@@ -3842,12 +3842,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 72,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 72,
-    "src": "YUANTA_PCF",
+    "src": "MONEYDJ_ALL",
     "items_count": 72,
-    "complete": true
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3855,7 +3855,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00720B": {
    "sym": "00720B",
@@ -3872,12 +3872,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 293,
-    "n_listed": 293,
-    "src": "YUANTA_PCF",
-    "items_count": 293,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -3885,7 +3885,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00722B": {
    "sym": "00722B",
@@ -3902,20 +3902,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 88,
+    "src": "MONEYDJ_ALL",
+    "items_count": 88,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00723B": {
    "sym": "00723B",
@@ -3932,20 +3932,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00724B": {
    "sym": "00724B",
@@ -3962,20 +3962,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00725B": {
    "sym": "00725B",
@@ -3992,20 +3992,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00726B": {
    "sym": "00726B",
@@ -4022,20 +4022,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00727B": {
    "sym": "00727B",
@@ -4052,20 +4052,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00728": {
    "sym": "00728",
@@ -4082,20 +4082,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 32,
+    "src": "MONEYDJ_ALL",
+    "items_count": 32,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00730": {
    "sym": "00730",
@@ -4112,12 +4112,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 30,
-    "n_listed": 30,
-    "src": "FUBON",
-    "items_count": 30,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -4125,7 +4125,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00731": {
    "sym": "00731",
@@ -4142,20 +4142,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 36,
+    "src": "MONEYDJ_ALL",
+    "items_count": 36,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00733": {
    "sym": "00733",
@@ -4172,12 +4172,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 50,
-    "n_listed": 50,
-    "src": "FUBON",
-    "items_count": 50,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -4185,7 +4185,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00734B": {
    "sym": "00734B",
@@ -4202,11 +4202,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 58,
+    "src": "MONEYDJ_ALL",
+    "items_count": 58,
     "complete": false
    },
    "gaps": [
@@ -4219,12 +4219,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00735": {
    "sym": "00735",
@@ -4254,7 +4254,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00736": {
    "sym": "00736",
@@ -4271,11 +4271,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 213,
-    "n_listed": 213,
-    "src": "CATHAY",
-    "items_count": 213,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -4284,7 +4284,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00737": {
    "sym": "00737",
@@ -4301,11 +4301,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 112,
-    "n_listed": 112,
-    "src": "CATHAY",
-    "items_count": 112,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -4314,7 +4314,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00738U": {
    "sym": "00738U",
@@ -4331,11 +4331,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-05",
-    "n": 3,
-    "n_listed": 3,
-    "src": "CMONEY",
-    "items_count": 3,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 1,
+    "src": "MONEYDJ_ALL",
+    "items_count": 1,
     "complete": false
    },
    "gaps": [],
@@ -4344,7 +4344,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00739": {
    "sym": "00739",
@@ -4361,11 +4361,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 384,
-    "n_listed": 384,
-    "src": "YUANTA_PCF",
-    "items_count": 384,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -4374,7 +4374,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00740B": {
    "sym": "00740B",
@@ -4391,12 +4391,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -4404,7 +4404,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00741B": {
    "sym": "00741B",
@@ -4421,12 +4421,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -4434,7 +4434,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00746B": {
    "sym": "00746B",
@@ -4451,12 +4451,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -4464,7 +4464,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00749B": {
    "sym": "00749B",
@@ -4481,20 +4481,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00750B": {
    "sym": "00750B",
@@ -4511,11 +4511,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -4528,12 +4528,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00751B": {
    "sym": "00751B",
@@ -4550,12 +4550,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 352,
-    "n_listed": 352,
-    "src": "YUANTA_PCF",
-    "items_count": 352,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -4563,7 +4563,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00752": {
    "sym": "00752",
@@ -4580,20 +4580,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00753L": {
    "sym": "00753L",
@@ -4610,20 +4610,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 2,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 2,
-    "src": "CMONEY",
+    "src": "MONEYDJ_ALL",
     "items_count": 2,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00754B": {
    "sym": "00754B",
@@ -4640,20 +4640,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00755B": {
    "sym": "00755B",
@@ -4670,20 +4670,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00756B": {
    "sym": "00756B",
@@ -4700,20 +4700,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 79,
+    "src": "MONEYDJ_ALL",
+    "items_count": 79,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00757": {
    "sym": "00757",
@@ -4730,20 +4730,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 11,
+    "src": "MONEYDJ_ALL",
+    "items_count": 11,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00758B": {
    "sym": "00758B",
@@ -4760,11 +4760,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -4777,12 +4777,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00759B": {
    "sym": "00759B",
@@ -4799,11 +4799,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -4816,12 +4816,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00760B": {
    "sym": "00760B",
@@ -4838,20 +4838,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00761B": {
    "sym": "00761B",
@@ -4868,20 +4868,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00762": {
    "sym": "00762",
@@ -4898,11 +4898,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 84,
-    "n_listed": 84,
-    "src": "YUANTA_PCF",
-    "items_count": 84,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 85,
+    "src": "MONEYDJ_ALL",
+    "items_count": 85,
     "complete": false
    },
    "gaps": [],
@@ -4911,7 +4911,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00763U": {
    "sym": "00763U",
@@ -4928,20 +4928,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 1,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 1,
-    "src": "CMONEY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00764B": {
    "sym": "00764B",
@@ -4958,20 +4958,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 20,
+    "src": "MONEYDJ_ALL",
+    "items_count": 20,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00768B": {
    "sym": "00768B",
@@ -4988,20 +4988,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00770": {
    "sym": "00770",
@@ -5018,12 +5018,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 279,
-    "n_listed": 279,
-    "src": "CATHAY",
-    "items_count": 279,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -5031,7 +5031,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00771": {
    "sym": "00771",
@@ -5048,11 +5048,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 89,
-    "n_listed": 89,
-    "src": "YUANTA_PCF",
-    "items_count": 89,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 86,
+    "src": "MONEYDJ_ALL",
+    "items_count": 86,
     "complete": false
    },
    "gaps": [],
@@ -5061,7 +5061,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00772B": {
    "sym": "00772B",
@@ -5078,20 +5078,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00773B": {
    "sym": "00773B",
@@ -5108,20 +5108,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 87,
+    "src": "MONEYDJ_ALL",
+    "items_count": 87,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00775B": {
    "sym": "00775B",
@@ -5138,11 +5138,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -5155,12 +5155,12 @@
      "detail": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00777B": {
    "sym": "00777B",
@@ -5177,20 +5177,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00778B": {
    "sym": "00778B",
@@ -5207,11 +5207,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 28,
+    "src": "MONEYDJ_ALL",
+    "items_count": 28,
     "complete": false
    },
    "gaps": [
@@ -5224,12 +5224,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00779B": {
    "sym": "00779B",
@@ -5246,20 +5246,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 20,
+    "src": "MONEYDJ_ALL",
+    "items_count": 20,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00780B": {
    "sym": "00780B",
@@ -5276,11 +5276,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 48,
+    "src": "MONEYDJ_ALL",
+    "items_count": 48,
     "complete": false
    },
    "gaps": [
@@ -5293,12 +5293,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00781B": {
    "sym": "00781B",
@@ -5315,20 +5315,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 95,
+    "src": "MONEYDJ_ALL",
+    "items_count": 95,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00782B": {
    "sym": "00782B",
@@ -5345,20 +5345,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00783": {
    "sym": "00783",
@@ -5375,11 +5375,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 9,
-    "src": "FUBON+CMONEY",
-    "items_count": 9,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -5388,7 +5388,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00785B": {
    "sym": "00785B",
@@ -5405,12 +5405,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -5418,7 +5418,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00786B": {
    "sym": "00786B",
@@ -5435,12 +5435,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 87,
-    "n_listed": 87,
-    "src": "YUANTA_PCF",
-    "items_count": 87,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 85,
+    "src": "MONEYDJ_ALL",
+    "items_count": 85,
+    "complete": false
    },
    "gaps": [
     {
@@ -5457,7 +5457,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00787B": {
    "sym": "00787B",
@@ -5474,12 +5474,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 131,
-    "n_listed": 131,
-    "src": "YUANTA_PCF",
-    "items_count": 131,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [
     {
@@ -5496,7 +5496,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00788B": {
    "sym": "00788B",
@@ -5513,12 +5513,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 225,
-    "n_listed": 225,
-    "src": "YUANTA_PCF",
-    "items_count": 225,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [
     {
@@ -5535,7 +5535,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00789B": {
    "sym": "00789B",
@@ -5552,11 +5552,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -5569,12 +5569,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00791B": {
    "sym": "00791B",
@@ -5591,11 +5591,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 87,
+    "src": "MONEYDJ_ALL",
+    "items_count": 87,
     "complete": false
    },
    "gaps": [
@@ -5608,12 +5608,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00792B": {
    "sym": "00792B",
@@ -5630,20 +5630,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00795B": {
    "sym": "00795B",
@@ -5660,20 +5660,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00799B": {
    "sym": "00799B",
@@ -5690,20 +5690,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00830": {
    "sym": "00830",
@@ -5733,7 +5733,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00834B": {
    "sym": "00834B",
@@ -5750,11 +5750,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 62,
+    "src": "MONEYDJ_ALL",
+    "items_count": 62,
     "complete": false
    },
    "gaps": [
@@ -5767,12 +5767,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00836B": {
    "sym": "00836B",
@@ -5789,11 +5789,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -5806,12 +5806,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00840B": {
    "sym": "00840B",
@@ -5828,11 +5828,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -5845,12 +5845,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00841B": {
    "sym": "00841B",
@@ -5867,11 +5867,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -5884,12 +5884,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00842B": {
    "sym": "00842B",
@@ -5906,20 +5906,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 39,
+    "src": "MONEYDJ_ALL",
+    "items_count": 39,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00844B": {
    "sym": "00844B",
@@ -5936,11 +5936,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 86,
+    "src": "MONEYDJ_ALL",
+    "items_count": 86,
     "complete": false
    },
    "gaps": [
@@ -5953,12 +5953,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00845B": {
    "sym": "00845B",
@@ -5975,12 +5975,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -5988,7 +5988,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00846B": {
    "sym": "00846B",
@@ -6005,12 +6005,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 71,
+    "src": "MONEYDJ_ALL",
+    "items_count": 71,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -6018,7 +6018,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00848B": {
    "sym": "00848B",
@@ -6035,11 +6035,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -6052,12 +6052,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00849B": {
    "sym": "00849B",
@@ -6074,20 +6074,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00850": {
    "sym": "00850",
@@ -6104,12 +6104,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 110,
-    "n_listed": 110,
-    "src": "YUANTA_PCF",
-    "items_count": 110,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -6117,7 +6117,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00851": {
    "sym": "00851",
@@ -6134,20 +6134,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 59,
+    "src": "MONEYDJ_ALL",
+    "items_count": 59,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00852L": {
    "sym": "00852L",
@@ -6164,12 +6164,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 1,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 1,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 1,
-    "complete": true
+    "complete": false
    },
    "gaps": [
     {
@@ -6186,7 +6186,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00853B": {
    "sym": "00853B",
@@ -6203,20 +6203,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00856B": {
    "sym": "00856B",
@@ -6233,11 +6233,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
     "complete": false
    },
    "gaps": [
@@ -6250,12 +6250,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00857B": {
    "sym": "00857B",
@@ -6272,20 +6272,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00858": {
    "sym": "00858",
@@ -6302,20 +6302,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00859B": {
    "sym": "00859B",
@@ -6332,20 +6332,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 38,
+    "src": "MONEYDJ_ALL",
+    "items_count": 38,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00860B": {
    "sym": "00860B",
@@ -6362,20 +6362,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00861": {
    "sym": "00861",
@@ -6392,11 +6392,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 49,
-    "n_listed": 49,
-    "src": "YUANTA_PCF",
-    "items_count": 49,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
     "complete": false
    },
    "gaps": [],
@@ -6405,7 +6405,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00862B": {
    "sym": "00862B",
@@ -6422,20 +6422,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00863B": {
    "sym": "00863B",
@@ -6452,20 +6452,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 91,
+    "src": "MONEYDJ_ALL",
+    "items_count": 91,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00864B": {
    "sym": "00864B",
@@ -6482,20 +6482,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00865B": {
    "sym": "00865B",
@@ -6512,20 +6512,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00867B": {
    "sym": "00867B",
@@ -6542,11 +6542,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 93,
+    "src": "MONEYDJ_ALL",
+    "items_count": 93,
     "complete": false
    },
    "gaps": [
@@ -6559,12 +6559,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00870B": {
    "sym": "00870B",
@@ -6581,12 +6581,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 80,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 80,
-    "src": "YUANTA_PCF",
+    "src": "MONEYDJ_ALL",
     "items_count": 80,
-    "complete": true
+    "complete": false
    },
    "gaps": [
     {
@@ -6603,7 +6603,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00875": {
    "sym": "00875",
@@ -6620,11 +6620,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 62,
-    "n_listed": 62,
-    "src": "CATHAY",
-    "items_count": 62,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 64,
+    "src": "MONEYDJ_ALL",
+    "items_count": 64,
     "complete": false
    },
    "gaps": [],
@@ -6633,7 +6633,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00876": {
    "sym": "00876",
@@ -6650,11 +6650,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 99,
-    "n_listed": 99,
-    "src": "YUANTA_PCF",
-    "items_count": 99,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -6663,7 +6663,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00877": {
    "sym": "00877",
@@ -6680,20 +6680,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 48,
+    "src": "MONEYDJ_ALL",
+    "items_count": 48,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00878": {
    "sym": "00878",
@@ -6723,7 +6723,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00881": {
    "sym": "00881",
@@ -6753,7 +6753,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00882": {
    "sym": "00882",
@@ -6770,20 +6770,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 49,
+    "src": "MONEYDJ_ALL",
+    "items_count": 49,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00884B": {
    "sym": "00884B",
@@ -6800,20 +6800,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 98,
+    "src": "MONEYDJ_ALL",
+    "items_count": 98,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00885": {
    "sym": "00885",
@@ -6830,11 +6830,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 28,
+    "src": "MONEYDJ_ALL",
+    "items_count": 28,
     "complete": false
    },
    "gaps": [],
@@ -6843,7 +6843,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00886": {
    "sym": "00886",
@@ -6860,11 +6860,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -6877,12 +6877,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00887": {
    "sym": "00887",
@@ -6899,20 +6899,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 45,
+    "src": "MONEYDJ_ALL",
+    "items_count": 45,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00888": {
    "sym": "00888",
@@ -6929,20 +6929,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 56,
+    "src": "MONEYDJ_ALL",
+    "items_count": 56,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00890B": {
    "sym": "00890B",
@@ -6959,20 +6959,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00891": {
    "sym": "00891",
@@ -6989,20 +6989,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 32,
+    "src": "MONEYDJ_ALL",
+    "items_count": 32,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00892": {
    "sym": "00892",
@@ -7019,12 +7019,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 30,
-    "n_listed": 30,
-    "src": "FUBON",
-    "items_count": 30,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 32,
+    "src": "MONEYDJ_ALL",
+    "items_count": 32,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -7032,7 +7032,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00893": {
    "sym": "00893",
@@ -7049,12 +7049,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-02",
-    "n": 31,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 31,
-    "src": "CATHAY",
+    "src": "MONEYDJ_ALL",
     "items_count": 31,
-    "complete": true
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -7062,7 +7062,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00894": {
    "sym": "00894",
@@ -7079,20 +7079,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00895": {
    "sym": "00895",
@@ -7109,11 +7109,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "FUBON+CMONEY",
-    "items_count": 10,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
     "complete": false
    },
    "gaps": [],
@@ -7122,7 +7122,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00896": {
    "sym": "00896",
@@ -7139,20 +7139,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00897": {
    "sym": "00897",
@@ -7169,12 +7169,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 47,
-    "n_listed": 47,
-    "src": "FUBON",
-    "items_count": 47,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -7182,7 +7182,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00898": {
    "sym": "00898",
@@ -7212,7 +7212,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00899": {
    "sym": "00899",
@@ -7229,20 +7229,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00900": {
    "sym": "00900",
@@ -7259,12 +7259,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 30,
-    "n_listed": 30,
-    "src": "FUBON",
-    "items_count": 30,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -7272,7 +7272,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00901": {
    "sym": "00901",
@@ -7289,20 +7289,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00902": {
    "sym": "00902",
@@ -7319,20 +7319,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 30,
+    "src": "MONEYDJ_ALL",
+    "items_count": 30,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00903": {
    "sym": "00903",
@@ -7349,11 +7349,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "FUBON+CMONEY",
-    "items_count": 10,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
     "complete": false
    },
    "gaps": [],
@@ -7362,7 +7362,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00904": {
    "sym": "00904",
@@ -7379,20 +7379,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00905": {
    "sym": "00905",
@@ -7409,11 +7409,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-10-31",
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "FTFT_MONTHLY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": null
    },
    "gaps": [],
@@ -7422,7 +7422,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00907": {
    "sym": "00907",
@@ -7439,20 +7439,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00908": {
    "sym": "00908",
@@ -7469,12 +7469,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 30,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 30,
-    "src": "FUBON",
+    "src": "MONEYDJ_ALL",
     "items_count": 30,
-    "complete": true
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -7482,7 +7482,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00909": {
    "sym": "00909",
@@ -7512,7 +7512,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00910": {
    "sym": "00910",
@@ -7529,20 +7529,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 33,
+    "src": "MONEYDJ_ALL",
+    "items_count": 33,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00911": {
    "sym": "00911",
@@ -7559,12 +7559,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 30,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 30,
-    "src": "MEGA",
+    "src": "MONEYDJ_ALL",
     "items_count": 30,
-    "complete": true
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -7572,7 +7572,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00912": {
    "sym": "00912",
@@ -7589,20 +7589,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00913": {
    "sym": "00913",
@@ -7619,12 +7619,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 30,
-    "n_listed": 30,
-    "src": "MEGA",
-    "items_count": 30,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -7632,7 +7632,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00915": {
    "sym": "00915",
@@ -7649,20 +7649,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00916": {
    "sym": "00916",
@@ -7692,7 +7692,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00917": {
    "sym": "00917",
@@ -7709,20 +7709,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 49,
+    "src": "MONEYDJ_ALL",
+    "items_count": 49,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00918": {
    "sym": "00918",
@@ -7752,7 +7752,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00919": {
    "sym": "00919",
@@ -7769,20 +7769,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 49,
+    "src": "MONEYDJ_ALL",
+    "items_count": 49,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00920": {
    "sym": "00920",
@@ -7799,11 +7799,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "FUBON+CMONEY",
-    "items_count": 10,
+    "n_listed": 34,
+    "src": "MONEYDJ_ALL",
+    "items_count": 34,
     "complete": false
    },
    "gaps": [],
@@ -7812,7 +7812,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00921": {
    "sym": "00921",
@@ -7829,12 +7829,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 33,
-    "n_listed": 33,
-    "src": "MEGA",
-    "items_count": 33,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 34,
+    "src": "MONEYDJ_ALL",
+    "items_count": 34,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -7842,7 +7842,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00922": {
    "sym": "00922",
@@ -7872,7 +7872,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00923": {
    "sym": "00923",
@@ -7889,20 +7889,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00924": {
    "sym": "00924",
@@ -7919,20 +7919,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 8,
-    "n_listed": 8,
-    "src": "CMONEY",
-    "items_count": 8,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00926": {
    "sym": "00926",
@@ -7949,20 +7949,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 56,
+    "src": "MONEYDJ_ALL",
+    "items_count": 56,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00927": {
    "sym": "00927",
@@ -7979,20 +7979,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00928": {
    "sym": "00928",
@@ -8009,20 +8009,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00929": {
    "sym": "00929",
@@ -8039,20 +8039,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00930": {
    "sym": "00930",
@@ -8069,20 +8069,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00931B": {
    "sym": "00931B",
@@ -8099,20 +8099,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00932": {
    "sym": "00932",
@@ -8129,12 +8129,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 50,
-    "n_listed": 50,
-    "src": "MEGA",
-    "items_count": 50,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -8142,7 +8142,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00933B": {
    "sym": "00933B",
@@ -8159,20 +8159,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00934": {
    "sym": "00934",
@@ -8189,20 +8189,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00935": {
    "sym": "00935",
@@ -8219,20 +8219,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00936": {
    "sym": "00936",
@@ -8249,20 +8249,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00937B": {
    "sym": "00937B",
@@ -8279,20 +8279,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00938": {
    "sym": "00938",
@@ -8309,20 +8309,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00939": {
    "sym": "00939",
@@ -8339,20 +8339,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 41,
+    "src": "MONEYDJ_ALL",
+    "items_count": 41,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00940": {
    "sym": "00940",
@@ -8369,12 +8369,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 51,
+    "asof": "2026-12-23",
+    "n": null,
     "n_listed": 51,
-    "src": "YUANTA_PCF",
+    "src": "MONEYDJ_ALL",
     "items_count": 51,
-    "complete": true
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -8382,7 +8382,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00941": {
    "sym": "00941",
@@ -8399,20 +8399,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00942B": {
    "sym": "00942B",
@@ -8429,20 +8429,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00943": {
    "sym": "00943",
@@ -8459,12 +8459,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 50,
-    "n_listed": 50,
-    "src": "MEGA",
-    "items_count": 50,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -8472,7 +8472,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00944": {
    "sym": "00944",
@@ -8489,20 +8489,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00945B": {
    "sym": "00945B",
@@ -8519,20 +8519,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00946": {
    "sym": "00946",
@@ -8549,20 +8549,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00947": {
    "sym": "00947",
@@ -8579,20 +8579,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00948B": {
    "sym": "00948B",
@@ -8609,20 +8609,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00949": {
    "sym": "00949",
@@ -8639,20 +8639,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00950B": {
    "sym": "00950B",
@@ -8669,20 +8669,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00951": {
    "sym": "00951",
@@ -8699,20 +8699,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00952": {
    "sym": "00952",
@@ -8729,20 +8729,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00953B": {
    "sym": "00953B",
@@ -8759,20 +8759,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00954": {
    "sym": "00954",
@@ -8789,20 +8789,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00955": {
    "sym": "00955",
@@ -8819,20 +8819,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00956": {
    "sym": "00956",
@@ -8849,20 +8849,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00957B": {
    "sym": "00957B",
@@ -8879,12 +8879,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 168,
-    "n_listed": 168,
-    "src": "MEGA",
-    "items_count": 168,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -8892,7 +8892,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00958B": {
    "sym": "00958B",
@@ -8909,20 +8909,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 66,
+    "src": "MONEYDJ_ALL",
+    "items_count": 66,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00959B": {
    "sym": "00959B",
@@ -8952,7 +8952,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00960": {
    "sym": "00960",
@@ -8969,20 +8969,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00961": {
    "sym": "00961",
@@ -8999,12 +8999,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-10-31",
-    "n": 9,
-    "n_listed": 9,
-    "src": "FTFT_MONTHLY",
-    "items_count": 9,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -9012,7 +9012,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00962": {
    "sym": "00962",
@@ -9029,20 +9029,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00963": {
    "sym": "00963",
@@ -9059,20 +9059,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00964": {
    "sym": "00964",
@@ -9089,20 +9089,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00965": {
    "sym": "00965",
@@ -9119,11 +9119,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 50,
-    "n_listed": 50,
-    "src": "YUANTA_PCF",
-    "items_count": 50,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 52,
+    "src": "MONEYDJ_ALL",
+    "items_count": 52,
     "complete": false
    },
    "gaps": [],
@@ -9132,7 +9132,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00966B": {
    "sym": "00966B",
@@ -9149,20 +9149,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 77,
+    "src": "MONEYDJ_ALL",
+    "items_count": 77,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00967B": {
    "sym": "00967B",
@@ -9179,12 +9179,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 30,
-    "n_listed": 30,
-    "src": "YUANTA_PCF",
-    "items_count": 30,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 29,
+    "src": "MONEYDJ_ALL",
+    "items_count": 29,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -9192,7 +9192,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00968B": {
    "sym": "00968B",
@@ -9209,12 +9209,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 168,
-    "n_listed": 168,
-    "src": "YUANTA_PCF",
-    "items_count": 168,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -9222,7 +9222,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00969B": {
    "sym": "00969B",
@@ -9239,12 +9239,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 28,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 28,
-    "src": "YUANTA_PCF",
+    "src": "MONEYDJ_ALL",
     "items_count": 28,
-    "complete": true
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -9252,7 +9252,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00970B": {
    "sym": "00970B",
@@ -9269,20 +9269,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00971": {
    "sym": "00971",
@@ -9299,20 +9299,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00972": {
    "sym": "00972",
@@ -9329,11 +9329,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
     "complete": false
    },
    "gaps": [
@@ -9346,12 +9346,12 @@
      "detail": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009800": {
    "sym": "009800",
@@ -9368,20 +9368,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009801": {
    "sym": "009801",
@@ -9398,20 +9398,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009802": {
    "sym": "009802",
@@ -9428,12 +9428,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 50,
-    "n_listed": 50,
-    "src": "FUBON",
-    "items_count": 50,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -9441,7 +9441,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009803": {
    "sym": "009803",
@@ -9458,20 +9458,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009804": {
    "sym": "009804",
@@ -9501,7 +9501,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009805": {
    "sym": "009805",
@@ -9518,20 +9518,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009806": {
    "sym": "009806",
@@ -9548,11 +9548,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -9565,12 +9565,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009807": {
    "sym": "009807",
@@ -9587,12 +9587,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 64,
+    "src": "MONEYDJ_ALL",
+    "items_count": 64,
+    "complete": null
    },
    "gaps": [
     {
@@ -9604,12 +9604,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009808": {
    "sym": "009808",
@@ -9639,7 +9639,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009809": {
    "sym": "009809",
@@ -9656,12 +9656,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 34,
-    "n_listed": 34,
-    "src": "FUBON",
-    "items_count": 34,
-    "complete": true
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
    "quality_grade": "A",
@@ -9669,7 +9669,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00980A": {
    "sym": "00980A",
@@ -9699,7 +9699,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00980B": {
    "sym": "00980B",
@@ -9716,20 +9716,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00980D": {
    "sym": "00980D",
@@ -9746,20 +9746,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00980T": {
    "sym": "00980T",
@@ -9776,20 +9776,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 56,
+    "src": "MONEYDJ_ALL",
+    "items_count": 56,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009810": {
    "sym": "009810",
@@ -9806,20 +9806,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 8,
-    "n_listed": 8,
-    "src": "CMONEY",
-    "items_count": 8,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009811": {
    "sym": "009811",
@@ -9836,20 +9836,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 53,
+    "src": "MONEYDJ_ALL",
+    "items_count": 53,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009812": {
    "sym": "009812",
@@ -9866,20 +9866,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 5,
-    "n_listed": 5,
-    "src": "CMONEY",
-    "items_count": 5,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 2,
+    "src": "MONEYDJ_ALL",
+    "items_count": 2,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009813": {
    "sym": "009813",
@@ -9896,20 +9896,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 54,
+    "src": "MONEYDJ_ALL",
+    "items_count": 54,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009814": {
    "sym": "009814",
@@ -9926,11 +9926,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 472,
-    "n_listed": 472,
-    "src": "FUBON",
-    "items_count": 472,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
@@ -9939,7 +9939,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009815": {
    "sym": "009815",
@@ -9969,7 +9969,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009816": {
    "sym": "009816",
@@ -9986,20 +9986,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-23",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009817": {
    "sym": "009817",
@@ -10029,7 +10029,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009818": {
    "sym": "009818",
@@ -10059,7 +10059,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009819": {
    "sym": "009819",
@@ -10076,20 +10076,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 30,
+    "src": "MONEYDJ_ALL",
+    "items_count": 30,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00981A": {
    "sym": "00981A",
@@ -10119,7 +10119,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00981B": {
    "sym": "00981B",
@@ -10136,20 +10136,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00981D": {
    "sym": "00981D",
@@ -10166,20 +10166,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00981T": {
    "sym": "00981T",
@@ -10196,20 +10196,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 78,
+    "src": "MONEYDJ_ALL",
+    "items_count": 78,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009820": {
    "sym": "009820",
@@ -10226,11 +10226,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-23",
-    "n": 51,
-    "n_listed": 51,
-    "src": "YUANTA_PCF",
-    "items_count": 51,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 52,
+    "src": "MONEYDJ_ALL",
+    "items_count": 52,
     "complete": false
    },
    "gaps": [],
@@ -10239,7 +10239,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009821": {
    "sym": "009821",
@@ -10256,20 +10256,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009822": {
    "sym": "009822",
@@ -10299,7 +10299,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009823": {
    "sym": "009823",
@@ -10316,20 +10316,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009824": {
    "sym": "009824",
@@ -10346,20 +10346,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 52,
+    "src": "MONEYDJ_ALL",
+    "items_count": 52,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009825": {
    "sym": "009825",
@@ -10389,7 +10389,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009826": {
    "sym": "009826",
@@ -10406,20 +10406,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009827": {
    "sym": "009827",
@@ -10436,20 +10436,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 50,
+    "src": "MONEYDJ_ALL",
+    "items_count": 50,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009828": {
    "sym": "009828",
@@ -10466,20 +10466,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": false
+    "n_listed": 30,
+    "src": "MONEYDJ_ALL",
+    "items_count": 30,
+    "complete": null
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009829": {
    "sym": "009829",
@@ -10509,7 +10509,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00982A": {
    "sym": "00982A",
@@ -10539,7 +10539,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00982B": {
    "sym": "00982B",
@@ -10556,11 +10556,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [
@@ -10573,12 +10573,12 @@
      "detail": "TPEX 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值"
     }
    ],
-   "quality_grade": "unknown",
+   "quality_grade": "B",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00982D": {
    "sym": "00982D",
@@ -10595,12 +10595,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 9,
-    "src": "FUBON+CMONEY",
-    "items_count": 9,
-    "complete": null
+    "n_listed": 64,
+    "src": "MONEYDJ_ALL",
+    "items_count": 64,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -10608,7 +10608,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00982T": {
    "sym": "00982T",
@@ -10625,12 +10625,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 30,
-    "n_listed": 30,
-    "src": "MEGA",
-    "items_count": 30,
-    "complete": true
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 40,
+    "src": "MONEYDJ_ALL",
+    "items_count": 40,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -10638,7 +10638,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009830": {
    "sym": "009830",
@@ -10668,7 +10668,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009831": {
    "sym": "009831",
@@ -10685,20 +10685,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 51,
+    "src": "MONEYDJ_ALL",
+    "items_count": 51,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009832": {
    "sym": "009832",
@@ -10715,10 +10715,10 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-24",
-    "n": 58,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 58,
-    "src": "MEGA",
+    "src": "MONEYDJ_ALL",
     "items_count": 58,
     "complete": false
    },
@@ -10728,7 +10728,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009833": {
    "sym": "009833",
@@ -10745,11 +10745,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-09",
-    "n": 30,
-    "n_listed": 30,
-    "src": "NOMURA",
-    "items_count": 30,
+    "asof": "2026-12-23",
+    "n": null,
+    "n_listed": 31,
+    "src": "MONEYDJ_ALL",
+    "items_count": 31,
     "complete": false
    },
    "gaps": [],
@@ -10758,7 +10758,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009834": {
    "sym": "009834",
@@ -10775,11 +10775,11 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-10",
-    "n": 62,
-    "n_listed": 62,
-    "src": "BLACKROCK",
-    "items_count": 62,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 65,
+    "src": "MONEYDJ_ALL",
+    "items_count": 65,
     "complete": false
    },
    "gaps": [],
@@ -10788,7 +10788,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "009835": {
    "sym": "009835",
@@ -10805,10 +10805,10 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-12-10",
-    "n": 100,
+    "asof": "2026-12-22",
+    "n": null,
     "n_listed": 100,
-    "src": "BLACKROCK",
+    "src": "MONEYDJ_ALL",
     "items_count": 100,
     "complete": false
    },
@@ -10818,7 +10818,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00983A": {
    "sym": "00983A",
@@ -10848,7 +10848,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00983B": {
    "sym": "00983B",
@@ -10878,7 +10878,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00983D": {
    "sym": "00983D",
@@ -10895,12 +10895,12 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": "2026-11-04",
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
-    "complete": null
+    "n_listed": 80,
+    "src": "MONEYDJ_ALL",
+    "items_count": 80,
+    "complete": false
    },
    "gaps": [],
    "quality_grade": "A",
@@ -10908,7 +10908,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00984A": {
    "sym": "00984A",
@@ -10938,7 +10938,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00984B": {
    "sym": "00984B",
@@ -10968,7 +10968,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00984D": {
    "sym": "00984D",
@@ -10985,20 +10985,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00985A": {
    "sym": "00985A",
@@ -11028,7 +11028,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00985B": {
    "sym": "00985B",
@@ -11045,20 +11045,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00985D": {
    "sym": "00985D",
@@ -11075,20 +11075,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00986A": {
    "sym": "00986A",
@@ -11118,7 +11118,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00986D": {
    "sym": "00986D",
@@ -11135,20 +11135,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 21,
+    "src": "MONEYDJ_ALL",
+    "items_count": 21,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00987A": {
    "sym": "00987A",
@@ -11178,7 +11178,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00987B": {
    "sym": "00987B",
@@ -11195,20 +11195,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 37,
+    "src": "MONEYDJ_ALL",
+    "items_count": 37,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00987D": {
    "sym": "00987D",
@@ -11225,20 +11225,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 6,
-    "n_listed": 6,
-    "src": "CMONEY",
-    "items_count": 6,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 3,
+    "src": "MONEYDJ_ALL",
+    "items_count": 3,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00988A": {
    "sym": "00988A",
@@ -11268,7 +11268,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00988B": {
    "sym": "00988B",
@@ -11285,20 +11285,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00989A": {
    "sym": "00989A",
@@ -11328,7 +11328,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00989B": {
    "sym": "00989B",
@@ -11345,20 +11345,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00990A": {
    "sym": "00990A",
@@ -11388,7 +11388,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00990B": {
    "sym": "00990B",
@@ -11405,20 +11405,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 87,
+    "src": "MONEYDJ_ALL",
+    "items_count": 87,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00991A": {
    "sym": "00991A",
@@ -11448,7 +11448,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00991B": {
    "sym": "00991B",
@@ -11465,20 +11465,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
-    "n": 8,
-    "n_listed": 8,
-    "src": "CMONEY",
-    "items_count": 8,
+    "asof": "2026-12-22",
+    "n": null,
+    "n_listed": 100,
+    "src": "MONEYDJ_ALL",
+    "items_count": 100,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00992A": {
    "sym": "00992A",
@@ -11508,7 +11508,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00992B": {
    "sym": "00992B",
@@ -11525,20 +11525,20 @@
     "trading_status": "active"
    },
    "holdings": {
-    "asof": null,
+    "asof": "2026-12-22",
     "n": null,
-    "n_listed": 10,
-    "src": "CMONEY",
-    "items_count": 10,
+    "n_listed": 55,
+    "src": "MONEYDJ_ALL",
+    "items_count": 55,
     "complete": false
    },
    "gaps": [],
-   "quality_grade": "unknown",
+   "quality_grade": "A",
    "qa_status": {
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00993A": {
    "sym": "00993A",
@@ -11568,7 +11568,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00993B": {
    "sym": "00993B",
@@ -11598,7 +11598,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00994A": {
    "sym": "00994A",
@@ -11628,7 +11628,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00995A": {
    "sym": "00995A",
@@ -11658,7 +11658,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00996A": {
    "sym": "00996A",
@@ -11688,7 +11688,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00997A": {
    "sym": "00997A",
@@ -11718,7 +11718,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00998A": {
    "sym": "00998A",
@@ -11748,7 +11748,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   },
   "00999A": {
    "sym": "00999A",
@@ -11778,7 +11778,7 @@
     "last_gate_allow_deploy": null,
     "last_gate_at": null
    },
-   "last_updated": "2026-12-23"
+   "last_updated": "2026-12-24"
   }
  }
 }
