@@ -39,6 +39,20 @@ def session_final(market, bar_date, now=None):
 
 
 # ===== 精簡格式：欄名只在 columns 寫一次，每列只放數值 =====
+def _named_rows(doc, key):
+    """精簡格式的每一列配上欄名；columns 或列寬不符時拋出 ValueError。"""
+    columns, rows = doc["columns"], doc.get(key)
+    if (not isinstance(columns, list) or not all(isinstance(c, str) for c in columns)
+            or not columns or len(set(columns)) != len(columns)):
+        raise ValueError("columns 必須是不重複的欄名陣列")
+    if not isinstance(rows, list):
+        raise ValueError(f"{key} 必須是陣列")
+    for i, values in enumerate(rows):
+        if not isinstance(values, list) or len(values) != len(columns):
+            raise ValueError(f"{key}[{i}] 欄位數與 columns 不符")
+    return [dict(zip(columns, values)) for values in rows]
+
+
 def expand_rows(doc, key="market_data"):
     """精簡格式 → 逐列物件；舊格式（列已是物件）與非月檔內容原樣回傳。
 
@@ -47,19 +61,10 @@ def expand_rows(doc, key="market_data"):
     """
     if not isinstance(doc, dict) or "columns" not in doc:
         return doc
-    columns, rows = doc["columns"], doc.get(key)
-    if (not isinstance(columns, list) or not all(isinstance(c, str) for c in columns)
-            or not columns or len(set(columns)) != len(columns)):
-        raise ValueError("columns 必須是不重複的欄名陣列")
-    if not isinstance(rows, list):
-        raise ValueError(f"{key} 必須是陣列")
     meta = doc.get("meta")
     market = meta.get("market") if isinstance(meta, dict) else None
     out = []
-    for i, values in enumerate(rows):
-        if not isinstance(values, list) or len(values) != len(columns):
-            raise ValueError(f"{key}[{i}] 欄位數與 columns 不符")
-        row = dict(zip(columns, values))
+    for row in _named_rows(doc, key):
         if "symbol" in row:
             row = {"yf": row["symbol"], **({"market": market} if market else {}), **row}
         out.append(row)
@@ -71,6 +76,114 @@ def try_expand_rows(doc, key="market_data"):
     try:
         return expand_rows(doc, key)
     except ValueError:
+        return None
+
+
+# ===== P1／P2 月檔：檔案內是精簡格式，程式內沿用逐列物件與指標物件 =====
+# 檔案內欄名各領域一致（symbol、date、close）；程式內 P1 用 yf、P2 用 code，指標（macro、alternatives）用 value。
+_KEEP_NULL = ("prev_close", "chg_pct", "chg_20d")  # 沒有值時仍保留 null 的欄位，其餘 null 視為沒有這個欄位
+_POINT_COLUMNS = {"as_of": "date", "value": "close", "prev_value": "prev_close"}
+
+
+def is_entries(category):
+    """這個類別在程式內是否為 {指標代號: {..., history}}。"""
+    return category in ("macro", "alternatives")
+
+
+def id_name(domain):
+    """程式內逐列物件的代號欄名。"""
+    return "yf" if domain == "global-market" else "code"
+
+
+def _points(entry):
+    """指標的逐日數值；沒有 history 的舊格式，把頂層那一天當成一筆。"""
+    if entry.get("history"):
+        return entry["history"]
+    return [{k: entry[k] for k in _POINT_FIELDS if k in entry}] if entry.get("as_of") else []
+
+
+def _entry(static, history):
+    """指標物件：頂層數值等於 history 最新一天，四捨五入到小數 2 位。"""
+    last = history[-1]
+    return {
+        **static,
+        "value": round(last["value"], 2),
+        "prev_value": None if last.get("prev_value") is None else round(last["prev_value"], 2),
+        "chg_pct": last.get("chg_pct"), "chg_20d": last.get("chg_20d"), "as_of": last["as_of"],
+        "history": history,
+    }
+
+
+def pack_month(doc, columns, symbol_fields):
+    """P1／P2 月檔 → 精簡格式：固定資料移到 symbols（每個代號一次），每列只放 columns 的數值。
+
+    出現規格以外的欄位時拋出 ValueError，不默默丟棄資料。
+    """
+    category = doc["meta"]["data_category"]
+    data, items = doc[category], []
+    if is_entries(category):
+        for key, entry in data.items():
+            if not isinstance(entry, dict):
+                raise ValueError(f"{key} 應為物件，實際為 {type(entry).__name__}")
+            static = {k: v for k, v in entry.items() if k not in _POINT_FIELDS and k != "history"}
+            points = _points(entry)
+            if not points:
+                raise ValueError(f"{key} 缺少必要欄位：as_of")
+            for p in points:
+                if p.get("value") is None:
+                    raise ValueError(f"{key} 缺少必要欄位：value")
+                items.append((key, static, {_POINT_COLUMNS.get(k, k): v for k, v in p.items()}))
+        items.sort(key=lambda item: str(item[2].get("date")))
+    else:
+        for row in data:
+            static = {k: row[k] for k in symbol_fields if k in row}
+            values = {"date" if k == "as_of" else k: v for k, v in row.items()
+                      if k not in symbol_fields and k not in ("code", "yf")}
+            items.append((row.get("code") or row.get("yf"), static, values))
+    symbols = {key: {} for key in data} if is_entries(category) else {}
+    rows = []
+    for symbol, static, values in items:
+        unknown = (set(static) - set(symbol_fields)) | (set(values) - set(columns))
+        if unknown:
+            raise ValueError(f"{symbol} 包含未定義欄位：{sorted(unknown)}")
+        symbols.setdefault(symbol, {}).update((k, v) for k, v in static.items() if v is not None)
+        rows.append([symbol if c == "symbol" else values.get(c) for c in columns])
+    rest = {k: v for k, v in doc.items() if k not in ("meta", category)}
+    return {"meta": {**doc["meta"], "record_count": len(rows)}, **rest,
+            "symbols": symbols, "columns": list(columns), category: rows}
+
+
+def expand_month(doc):
+    """pack_month 的反向：精簡格式 → 程式內的逐列物件或指標物件；舊格式原樣回傳。"""
+    if not isinstance(doc, dict) or "columns" not in doc:
+        return doc
+    meta, symbols = doc.get("meta"), doc.get("symbols")
+    if not isinstance(meta, dict) or not isinstance(symbols, dict) or not all(isinstance(v, dict) for v in symbols.values()):
+        raise ValueError("meta 或 symbols 不是物件")
+    category = meta.get("data_category")
+    rows = _named_rows(doc, category)
+    if not {"symbol", "date", "close"} <= set(doc["columns"]) or not all(r["symbol"] in symbols for r in rows):
+        raise ValueError("缺少必要欄位，或有代號不在 symbols")
+    if is_entries(category):
+        history = {}
+        for row in rows:
+            point = {k: row.get(_POINT_COLUMNS.get(k, k)) for k in _POINT_FIELDS}
+            history.setdefault(row["symbol"], []).append(point)
+        data = {k: _entry(static, sorted(history[k], key=lambda p: p["as_of"]))
+                for k, static in symbols.items() if k in history}
+    else:
+        name = id_name(meta.get("data_domain"))
+        data = [{name: row["symbol"], **symbols[row["symbol"]], "as_of": row["date"],
+                 **{k: v for k, v in row.items()
+                    if k not in ("symbol", "date") and (v is not None or k in _KEEP_NULL)}} for row in rows]
+    return {**{k: v for k, v in doc.items() if k not in ("columns", "symbols")}, category: data}
+
+
+def try_expand_month(doc):
+    """讀取端用：格式損壞時回傳 None，視同檔案無效而走既有 fallback。"""
+    try:
+        return expand_month(doc)
+    except (ValueError, TypeError):
         return None
 
 
@@ -126,21 +239,13 @@ def merge_entries(existing, new, drop=()):
         if key in drop:
             continue
         old, cur = (existing or {}).get(key) or {}, new.get(key) or {}
-        points = {p["as_of"]: p for p in old.get("history") or
-                  ([{k: old[k] for k in _POINT_FIELDS if k in old}] if old.get("as_of") else [])}
-        for p in cur.get("history") or []:
+        points = {p["as_of"]: p for p in _points(old)}
+        for p in _points(cur):
             points[p["as_of"]] = _prefer(points[p["as_of"]], p, "value") if p["as_of"] in points else p
         if not points:
             continue
-        history = [points[d] for d in sorted(points)]
-        last = history[-1]
-        out[key] = {
-            **{k: (cur or old).get(k) for k in ("label", "unit", "yf", "desc")},
-            "value": round(last["value"], 2),
-            "prev_value": None if last.get("prev_value") is None else round(last["prev_value"], 2),
-            "chg_pct": last.get("chg_pct"), "chg_20d": last.get("chg_20d"), "as_of": last["as_of"],
-            "history": history,
-        }
+        out[key] = _entry({k: (cur or old).get(k) for k in ("label", "unit", "yf", "desc")},
+                          [points[d] for d in sorted(points)])
     return out
 
 
@@ -220,7 +325,7 @@ def _month_docs(load, stem, category, data_key, month, now):
     docs = []
     for m in months_to_read(month, now):
         try:
-            doc = load(f"{stem}-{m}.json")
+            doc = try_expand_month(load(f"{stem}-{m}.json"))
         except (OSError, ValueError):
             doc = None
         if valid_rows_doc(doc, data_key) if category is None else valid_entries_doc(doc, category, m):

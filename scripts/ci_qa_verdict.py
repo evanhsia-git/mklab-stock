@@ -38,7 +38,7 @@ def reject_constant(value):
 # 報告完整性契約（Data Protection v2.1）— 單一真相源（2026-11-26 七檔併四檔：
 # qa_checks.json 移入本檔，qa_gate.py 匯入本模組的常數；verdict 不 import qa_gate，無循環）。
 # 新增/移除檢查時更新 EXPECTED_CHECKS_TOTAL 與 REQUIRED_CHECKS；資料規則的
-# 條件式項（TWSE_T_MINUS_1/US_RETURNS_MISSING 等）與逐頁的 JS 語法檢查數量會浮動，各以一個群組計數；
+# 條件式項（TWSE_T_MINUS_1/US_RETURNS_MISSING 等）數量會浮動，以一個群組計數；
 # 其餘少跑任何一項即拒絕，上限不設（資料品質規則有問題時
 # 拆多條動態名屬合法增加，交由 verdict 判定）。required 只列 name 恆穩定項
 #（禁止動態/條件式 name——通過時為聚合名，有問題時以 [CODE] 動態名呈現，故不列入；
@@ -46,7 +46,7 @@ def reject_constant(value):
 # 報告自報的 required_checks 僅資訊性，且必須與此契約一致（防縮減宣告）。
 _CONTRACT = {
     "schema_version": "2.0",
-    "expected_checks_total": 61,  # 固定檢查 59 項＋資料規則群組＋JS 語法群組
+    "expected_checks_total": 40,  # 固定檢查 39 項＋資料規則群組
     "conditional_check_slack": 0,
     "required_checks": [
         "股票代號唯一",
@@ -86,29 +86,26 @@ REQUIRED_CHECKS = tuple(_CONTRACT["required_checks"])
 
 
 def _group(item):
-    """數量會隨資料或頁面增減的檢查所屬群組；固定檢查回傳 None。"""
+    """數量會隨資料增減的檢查所屬群組；固定檢查回傳 None。"""
     cat, name = (item.get("cat"), item.get("name")) if isinstance(item, dict) else (None, None)
     if not isinstance(name, str):
         return None
     if cat == "Data" and name.startswith("[") and "]" in name:
         return "data-rules"
-    if cat == "JS" and name.startswith("syntax:"):
-        return "js-syntax"
     return None
 
 
 def effective_check_count(checks):
     """固定檢查數＋浮動群組數（每群組計一項）。
 
-    資料規則有問題時拆成多列 [CODE]，JS 語法依頁面的 <script> 區塊逐列；
-    修好警告或增減頁面都不該被誤判為漏跑，也不該掩蓋其他檢查漏跑。
+    資料規則有問題時拆成多列 [CODE]；修好警告不該被誤判為漏跑，也不該掩蓋其他檢查漏跑。
     """
     groups = [_group(item) for item in checks]
     return groups.count(None) + len(set(groups) - {None})
 
 
-# 2026-11-25 整合 ChatGPT v2.1：status 枚舉常數化（產生端 qa_gate.py 的四值對應）
-STATUSES = ("PASS", "WARNING", "ERROR", "MANUAL")
+# 2026-11-25 整合 ChatGPT v2.1：status 枚舉常數化（與產生端 qa_gate.py 相同）
+STATUSES = ("PASS", "WARNING", "ERROR")
 
 
 def validate(report):
@@ -143,9 +140,6 @@ def validate(report):
     reported_required = report.get("required_checks")
     if sorted(reported_required or []) != sorted(REQUIRED_CHECKS):
         raise ValueError("報告自報 required_checks 與契約設定檔不一致（不得縮減）")
-    # 2026-11-25 驗收修正：qa_gate.py 的 Check.manual() 產生合法的 MANUAL status
-    # （Chart/Console/視覺回歸等人工驗證項，不計入自動阻擋）——原版會把正式報告
-    # 全數誤擋（實證：現有 qa-result.json → "未知 status: 'MANUAL'"）。
     counts = {status: 0 for status in STATUSES}
     for i, check in enumerate(checks):
         if not isinstance(check, dict):
@@ -182,17 +176,15 @@ def main(argv=None):
         print(f"🔴 BLOCK：QA 報告無效 {path}: {exc}", file=sys.stderr)
         return 1
     allow = report["allow_deploy"]
-    # 2026-11-25 整合 ChatGPT v2.1 的呈現強化：WARNING 逐項列出＋MANUAL 計數提示
+    # 2026-11-25 整合 ChatGPT v2.1 的呈現強化：WARNING 逐項列出
     print(f"allow_deploy={allow} critical_errors={counts['ERROR']} "
-          f"warnings={counts['WARNING']} manual={counts['MANUAL']}")
+          f"warnings={counts['WARNING']}")
     for check in report["checks"]:
         if check["status"] == "ERROR":
             print(f"  ERROR   {check['cat']} / {check['name']}: {check['detail']}")
     for check in report["checks"]:
         if check["status"] == "WARNING":
             print(f"  WARNING {check['cat']} / {check['name']}: {check['detail']}")
-    if counts["MANUAL"]:
-        print(f"  NOTE    {counts['MANUAL']} 項需人工驗證（不阻擋自動發布）")
     if not allow:
         print("🔴 BLOCK：存在 Critical ERROR，禁止提交／發布")
         return 1

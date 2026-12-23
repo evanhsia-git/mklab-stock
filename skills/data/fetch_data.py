@@ -2320,7 +2320,7 @@ def run_indices():
     _new_writers = [
         _accumulate_month_files(
             "global-market", "indices", _month_rows(indices_cfg, "yf"), _symbols(indices_cfg), stamp,
-            "全球股價指數，每檔每個交易日一列。台股指數採 TWSE 官方收盤（列內標示 source）；"
+            "全球股價指數，每檔每個交易日一列。台股指數採 TWSE 官方收盤（標示於 source 欄）；"
             "finalized=false 為盤中或未核驗，下次更新時更正。無行情者列於 unavailable_indices。",
             siblings={"unavailable_indices": _gm_unavailable}),
         _accumulate_month_files(
@@ -2396,8 +2396,8 @@ def run_indices():
             }
     _moved = ()
     for _category, _note in (
-            ("alternatives", "黃金、原油、銅、VIX、比特幣。history 為當月逐日數值，頂層欄位等於最新一天。"),
-            ("macro", "匯率與利率。us10y 為美國 10 年期公債殖利率，屬利率，不是匯率。history 為當月逐日數值，頂層欄位等於最新一天。")):
+            ("alternatives", "黃金、原油、銅、VIX、比特幣。每個指標每日一列，close 為指標數值。"),
+            ("macro", "匯率與利率。us10y 為美國 10 年期公債殖利率，屬利率，不是匯率。每個指標每日一列，close 為指標數值。")):
         _ids = _group_ids[_category]
         _result = _accumulate_month_files(
             "global-market", _category, {k: v for k, v in _macro_entries.items() if k in _ids},

@@ -863,7 +863,7 @@ class UsEdgarQaGateIntegrationTests(unittest.TestCase):
             os.path.join(DATA, "us", "missing-us-edgar.json"), self.schema_path)
         check = self._last_check()
         self.assertEqual(check.status, "ERROR")
-        self.assertIn("讀取失敗", check.detail)
+        self.assertIn("檢查失敗", check.detail)
 
     def _assert_fixture_blocks(self, doc, expected_text):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1007,7 +1007,7 @@ class UsStocksQaGateIntegrationTests(unittest.TestCase):
             os.path.join(DATA, "us", "missing-us-stocks.json"), self.schema_path)
         check = self._last_check()
         self.assertEqual(check.status, "ERROR")
-        self.assertIn("讀取失敗", check.detail)
+        self.assertIn("檢查失敗", check.detail)
 
 
 if __name__ == "__main__":

@@ -1128,8 +1128,6 @@ _E = _verdict.EXPECTED_CHECKS_TOTAL  # 契約單一真相源（2026-11-29 起不
 check(f"一致性：{_E} 項全 PASS → verdict ALLOW", _v(json.dumps(_mk_report(_E)).encode()) == 0, "ALLOW")
 check("一致性：WARNING-only → verdict ALLOW（allow_deploy 不誤擋）",
       _v(json.dumps(_mk_report(_E, statuses=["WARNING"])).encode()) == 0, "ALLOW")
-check("一致性：含 MANUAL 項 → verdict ALLOW（合法狀態不誤擋）",
-      _v(json.dumps(_mk_report(_E, statuses=["PASS", "MANUAL"])).encode()) == 0, "ALLOW")
 check("一致性：ERROR 報告 → verdict BLOCK（fail closed）",
       _v(json.dumps(_mk_report(_E, statuses=["ERROR"])).encode()) == 1, "BLOCK")
 check("一致性：偽造縮減 required_checks → 拒（契約真值比對）",
@@ -1151,18 +1149,18 @@ check(f"一致性：少跑一項（{_E - 1}/{_E}）→ 拒（漏跑防護）",
 check(f"一致性：{_E + 2} 項（條件式項合法增加，上限不設）→ ALLOW",
       _v(json.dumps(_mk_report(_E + 2)).encode()) == 0, "ALLOW")
 
-def _grouped_report(fixed, dynamic, scripts):
-    """fixed 項固定檢查＋dynamic 條資料規則警告＋scripts 個頁面 JS 語法項。"""
-    names = [f"[DYNAMIC_{i}] 動態資料警告" for i in range(dynamic)] + [f"syntax: p{i}.html#0" for i in range(scripts)]
-    report = _mk_report(fixed + len(names), names=[f"c{i}" for i in range(fixed)] + names)
+def _grouped_report(fixed, dynamic):
+    """fixed 項固定檢查＋dynamic 條資料規則警告。"""
+    names = [f"[DYNAMIC_{i}] 動態資料警告" for i in range(dynamic)]
+    report = _mk_report(fixed + dynamic, names=[f"c{i}" for i in range(fixed)] + names)
     for row in report["checks"][fixed:]:
-        row["cat"] = "Data" if row["name"].startswith("[") else "JS"
+        row["cat"] = "Data"
     return report
 
-check("一致性：資料警告與頁面 script 數量不影響固定檢查完整性",
-      all(_v(json.dumps(_grouped_report(_E - 2, d, j)).encode()) == 0 for d, j in ((1, 1), (4, 21), (9, 2))), "ALLOW")
-check("一致性：固定檢查少一項仍拒絕（即使有資料警告與多個頁面 script）",
-      _v(json.dumps(_grouped_report(_E - 3, 9, 30)).encode()) == 1, "拒")
+check("一致性：資料警告數量不影響固定檢查完整性",
+      all(_v(json.dumps(_grouped_report(_E - 1, d)).encode()) == 0 for d in (1, 4, 9)), "ALLOW")
+check("一致性：固定檢查少一項仍拒絕（即使有多條資料警告）",
+      _v(json.dumps(_grouped_report(_E - 2, 9)).encode()) == 1, "拒")
 check("一致性：報告損壞（非法 JSON）→ 拒", _v(b"{broken") == 1, "拒")
 check("一致性：重複 JSON key → 拒", _v(b'{"a":1,"a":2}') == 1, "拒")
 check("一致性：NaN 常數 → 拒", _v(b'{"schema_version":"2.0","x":NaN}') == 1, "拒")
@@ -2861,7 +2859,7 @@ _saved_checks3 = list(_qg.checks)
 _saved_names3 = set(_qg.executed_names)
 _qg.checks.clear(); _qg.executed_names.clear()
 try:
-    _qg._sec_charts_and_links({os.path.join(ROOT, "fake.html"):
+    _qg._sec_links({os.path.join(ROOT, "fake.html"):
         '<script src="missing-xyz.js"></script>'
         '<script src="assets/js/mklab-core.js"></script>'
         '<img src="assets/css/nope-img.png">'})

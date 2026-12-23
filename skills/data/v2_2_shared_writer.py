@@ -37,7 +37,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from market_months import expand_rows  # noqa: E402
+from market_months import expand_month, expand_rows, id_name, is_entries, merge_entries, pack_month  # noqa: E402
 
 TAIPEI_TZ = ZoneInfo("Asia/Taipei")
 
@@ -86,6 +86,10 @@ def _load_registry(path=SCHEMA_PATH):
                     required_fields=base["required_fields"],
                     optional_fields=[c for c in types if c not in base["required_fields"]],
                     field_types={data_key: types})
+                if "symbol_fields" in rule:  # P1、P2：各標的的固定資料寫在頂層 symbols
+                    entry["required"] += ["symbols", *rule.get("sibling_keys", {})]
+                    entry["symbol_fields"] = rule["symbol_fields"]
+                    entry["required_symbol_fields"] = rule.get("required_symbol_fields", [])
             registry[(domain, rule["category"])] = entry
     return registry, list(base["columns"])
 
@@ -122,11 +126,16 @@ def _atomic_write_json(path, payload, *, indent=2, encoded=None):
 
 
 def _dump_compact(payload, key):
-    """精簡格式的文字：meta 縮排，資料一列一行，git 差異只會出現新增的列。"""
+    """精簡格式的文字：meta 縮排，symbols 與資料一列一行，git 差異只會出現新增的列。"""
     def dump(value, **kw):
         return json.dumps(value, ensure_ascii=False, allow_nan=False, **kw)
 
-    head = dump({k: v for k, v in payload.items() if k not in ("columns", key)}, indent=2)
+    head = dump({k: v for k, v in payload.items() if k not in ("symbols", "columns", key)}, indent=2)
+    if payload.get("symbols"):
+        symbols = ",\n".join(f"    {dump(k)}: {dump(v)}" for k, v in payload["symbols"].items())
+        head = f'{head[:-2]},\n  "symbols": {{\n{symbols}\n  }}\n}}'
+    elif "symbols" in payload:
+        head = f'{head[:-2]},\n  "symbols": {{}}\n}}'
     rows = ",\n".join(dump(row, separators=(",", ":")) for row in payload[key])
     return f'{head[:-2]},\n  "columns": {dump(payload["columns"])},\n  "{key}": [\n{rows}\n  ]\n}}\n'
 
@@ -417,6 +426,14 @@ def _validate_schema(domain, category, data):
             expand_rows(data, data_key)
         except ValueError as e:
             return False, str(e)
+        if "symbol_fields" in schema:
+            symbols, used = data.get("symbols"), [r[0] for r in data[data_key]]
+            if not isinstance(symbols, dict) or set(symbols) != set(used):
+                return False, "symbols 必須是物件，且代號與資料列一致"
+            ok, err = _validate_field_types(symbols, schema["symbol_fields"], schema["required_symbol_fields"],
+                                            [], "symbols", is_object_type=True)
+            if not ok:
+                return False, err
         data = {**data, data_key: [dict(zip(found, row)) for row in data[data_key]]}
 
     # 檢查 required 頂層欄位
@@ -634,18 +651,22 @@ def write_month_file(
     if published_at is None:
         published_at = now_taipei.isoformat(timespec="seconds")
 
-    # 使用 Schema 預設 key_fields（若未提供）
-    if key_fields is None:
-        key_fields = _get_key_fields(domain, category)
-
     schema = SCHEMA_REGISTRY.get((domain, category))
     expected_type = schema.get("data_type", "list") if schema else "list"
+    # P1、P2：呼叫端與合併函式使用逐列物件或指標物件，只有檔案內容是精簡格式
+    packed = bool(schema) and "symbol_fields" in schema
+    if packed and is_entries(category):
+        expected_type, key_fields, merge = "object", [], merge or merge_entries
+
+    # 使用 Schema 預設 key_fields（若未提供）
+    if key_fields is None:
+        key_fields = [id_name(domain), "as_of"] if packed else _get_key_fields(domain, category)
 
     fname = f"{_FILE_PREFIX.get(domain, domain)}-{category}-{month}.json"
     fpath = os.path.join(OUT, domain, fname)
 
     # ---- 步驟 1：驗證 key_fields ----
-    ok, err = _validate_key_fields(key_fields, domain, category)
+    ok, err = (True, None) if packed and expected_type == "object" else _validate_key_fields(key_fields, domain, category)
     if not ok:
         return {
             "status": "failed",
@@ -737,7 +758,7 @@ def write_month_file(
             "schema_valid": False,
         }
 
-    columns = schema.get("columns") if schema else None
+    columns = schema.get("columns") if schema and not packed else None
     market = (extra_meta or {}).get("market")
 
     def _failed(message):
@@ -781,6 +802,14 @@ def write_month_file(
             except (ValueError, TypeError, AttributeError) as e:
                 return _failed(f"既有檔案無法轉為精簡格式，拒絕覆蓋：{e}")
             existing = {**existing, "columns": columns, data_key: [[r[c] for c in columns] for r in rows]}
+        if packed and "columns" not in existing:
+            try:
+                old = existing[data_key]
+                if expected_type == "list":  # 舊格式會為抓不到的標的留一列沒有收盤價的佔位，不是資料
+                    old = [r for r in old if r.get("close") is not None]
+                existing = pack_month({**existing, data_key: old}, schema["columns"], schema["symbol_fields"])
+            except (KeyError, ValueError, TypeError, AttributeError) as e:
+                return _failed(f"既有檔案無法轉為精簡格式，拒絕覆蓋：{e}")
         existing_records = existing.get(data_key)
 
     # ---- P1-1: 既有資料寫入前 Schema 驗證 ----
@@ -803,9 +832,17 @@ def write_month_file(
                 "schema_valid": False,
             }
 
+        if packed:
+            existing_records = expand_month(existing)[data_key]
         if columns:
             existing_records = [{**dict.fromkeys(columns), **dict(zip(existing["columns"], row))}
                                 for row in existing_records]
+
+    if packed and expected_type == "object":  # 缺日期或數值的指標，合併時會被略過，因此先檢查輸入
+        try:
+            pack_month({"meta": {"data_category": category}, category: records}, schema["columns"], schema["symbol_fields"])
+        except (ValueError, TypeError, AttributeError) as e:
+            return _failed(f"輸入資料不符精簡格式：{e}")
 
     # 檢查既有資料是否有重複 key（異常情況）
     if existing_records is not None and key_fields:
@@ -920,6 +957,13 @@ def write_month_file(
         payload = {"meta": merged_meta, "columns": columns,
                    data_key: [[row[c] for c in columns] for row in merged_data]}
 
+    if packed:
+        merged_meta["schema_version"] = "2.0.0"
+        try:
+            payload = pack_month(payload, schema["columns"], schema["symbol_fields"])
+        except ValueError as e:
+            return _failed(f"合併後無法寫成精簡格式：{e}")
+
     # 加入 sibling_keys（如 indices 檔案需要 etfs: []）
     if schema and schema.get("sibling_keys"):
         for key, default_val in schema["sibling_keys"].items():
@@ -946,7 +990,7 @@ def write_month_file(
     try:
         os.makedirs(os.path.join(OUT, domain), exist_ok=True)
         _atomic_write_json(fpath, payload, indent=2,
-                           encoded=_dump_compact(payload, data_key) if columns else None)
+                           encoded=_dump_compact(payload, data_key) if "columns" in payload else None)
     except OSError as e:
         return {
             "status": "failed",
@@ -1265,7 +1309,7 @@ if __name__ == "__main__":
         # 驗證 macro 為物件，dict key 作為識別碼
         macro_path = os.path.join(tmpdir, "global-market", "global-market-macro-2026-12.json")
         with open(macro_path, "r", encoding="utf-8") as fh:
-            savedB = _json.load(fh)
+            savedB = expand_month(_json.load(fh))
         check("macro" in savedB and isinstance(savedB["macro"], dict), "B: macro 為物件 (dict)")
         check("usd_twd" in savedB["macro"], "B: macro 包含 usd_twd key")
         check("us10y" in savedB["macro"], "B: macro 包含 us10y key")
@@ -1285,7 +1329,7 @@ if __name__ == "__main__":
         check(rC["status"] == "complete", f"C: 狀態為 complete (實際: {rC['status']})")
         check(rC["record_count"] == 2, f"C: 記錄數仍為 2 (usd_twd 更新，us10y 保留) (實際: {rC['record_count']})")
         with open(macro_path, "r", encoding="utf-8") as fh:
-            savedC = _json.load(fh)
+            savedC = expand_month(_json.load(fh))
         check(savedC["macro"]["usd_twd"]["value"] == 33.50, "C: usd_twd 值已更新為 33.50")
         check(savedC["macro"]["us10y"]["value"] == 4.97, "C: us10y 值未遺失，仍為 4.97")
         # 新增 macro key
@@ -1326,7 +1370,7 @@ if __name__ == "__main__":
         check(rE["status"] == "complete", f"E: Macro 空 object 狀態可保存為 complete（狀態另由 meta 表示，實際: {rE['status']}）")
         check(rE["schema_valid"] is True, "E: Macro 空 object 仍通過完整 Schema 驗證")
         with open(os.path.join(tmpdir, "global-market", "global-market-macro-2026-01.json"), "r", encoding="utf-8") as fh:
-            savedE = _json.load(fh)
+            savedE = expand_month(_json.load(fh))
         check(savedE["macro"] == {}, "E: 首次 0/N 建立合法空 macro 物件")
 
         # ---- 測試 E2: 0/N -> N/N 後可正常補入資料 ----
@@ -1350,7 +1394,7 @@ if __name__ == "__main__":
             extra_meta={"success_count": 0, "expected_count": 2, "failed_indicators": ["usd_twd", "us10y"], "overall_status": "failed"},
         )
         with open(os.path.join(tmpdir, "global-market", "global-market-macro-2026-01.json"), "r", encoding="utf-8") as fh:
-            savedE3 = _json.load(fh)
+            savedE3 = expand_month(_json.load(fh))
         check(rE3["status"] == "complete" and rE3["record_count"] == 2, "E3: 0/N 不刪除既有 2 筆歷史")
         check(savedE3["meta"]["success_count"] == 0 and savedE3["meta"]["expected_count"] == 2, "E3: 本輪 success/expected 計數正確")
         check(savedE3["meta"]["failed_indicators"] == ["usd_twd", "us10y"], "E3: failed_indicators 反映本輪失敗")
@@ -1750,7 +1794,7 @@ if __name__ == "__main__":
         # 讀取實際的 indices 檔案，驗證 unavailable_indices 已分離
         actual_indices_path = _os_mod_o0.path.join(_repo_root_o0, "data", "global-market", "global-market-indices-2026-12.json")
         with open(actual_indices_path, "r", encoding="utf-8") as fh:
-            actual_indices = json.load(fh)
+            actual_indices = expand_month(json.load(fh))
         indices_records = actual_indices.get("indices", [])
         unavailable_records = actual_indices.get("unavailable_indices", [])
         # 驗證所有 indices 記錄都有有效 close
