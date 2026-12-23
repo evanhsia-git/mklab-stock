@@ -808,6 +808,10 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-etf-daily')
         run: python skills/data/fetch_us_etf_market.py
 
+      - name: P3 US ETF 公司事件月份檔（配息、分割）
+        if: contains(env.RAN_TASKS, 'us-etf-daily')
+        run: python skills/data/fetch_us_stock_corporate.py us-etf || echo "::warning::美股 ETF 公司事件更新失敗（不阻擋主流程）"
+
       - name: 指數替代 ETF 持股（DIA/QQQ/SOXX/VOO，每月 2 日起）
         if: contains(env.RAN_TASKS, 'us-etf-holdings')
         run: |

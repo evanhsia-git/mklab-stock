@@ -271,14 +271,26 @@
         },
         "us-etf-corporate-YYYY-MM.json": {
           "type": "monthly",
-          "description": "美國 ETF 公司事件月份檔（配息、分拆、合併等）",
-          "status": "pending",
+          "description": "美國 ETF 公司事件月份檔（配息、分割）",
+          "status": "active",
           "category": "corporate",
           "data_type": "list",
           "data_key": "events",
-          "key_fields": ["symbol", "event_date"],
+          "key_fields": ["symbol", "event_date", "event_type", "ref"],
           "min_records": 1,
-          "allow_empty": false
+          "allow_empty": false,
+          "row_format": "compact",
+          "date_field": "event_date",
+          "columns": {
+            "symbol": "string",
+            "event_date": "date",
+            "event_type": "string",
+            "ref": "string",
+            "value": ["number", "null"],
+            "detail": ["string", "null"]
+          },
+          "required_fields": ["symbol", "event_date", "event_type", "ref"],
+          "note": "由 skills/data/fetch_us_stock_corporate.py us-etf 寫入，欄位與 us-stock-corporate 相同，沒有 filing。費率在 info。"
         }
       }
     },

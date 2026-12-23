@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""P4 美股個股公司事件：現金股利與股票分割 → data/us-stock/corporate/us-stock-corporate-YYYY-MM.json。
+"""美股公司事件：現金股利與股票分割 → data/{us-stock,us-etf}/corporate/ 月份檔。
 
-來源為 Yahoo 日線附帶的股利與分割紀錄，一次批次下載全部個股。
+    python3 skills/data/fetch_us_stock_corporate.py            # P4 美股個股
+    python3 skills/data/fetch_us_stock_corporate.py us-etf     # P3 美股 ETF
+
+來源為 Yahoo 日線附帶的股利與分割紀錄，一次批次下載全部標的。
 每天檢查上個月 1 日至今；月份檔中還沒有股利的月份（首次執行或曾經失敗）會自動往前補，
 最早到 us_stock_filings.START。欄位定義見 v2.2-domain-separation.schema.json。
 """
@@ -20,7 +23,9 @@ import us_month_repair  # noqa: E402
 import us_stock_filings  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
 
-US_STOCKS_PATH = os.path.join(ROOT, "data", "us", "us-stocks.json")
+US_DIR = os.path.join(ROOT, "data", "us")
+POOLS = {"us-stock": ("us-stocks.json", "stocks", us_stock_filings.EVENT_SOURCE),
+         "us-etf": ("us-etfs.json", "etfs", "Yahoo Finance（配息、分割）")}
 REF = "yahoo"
 
 
@@ -32,12 +37,12 @@ def split_type(ratio):
 
 
 def events_from_bars(symbol, bars, start):
-    """日線 [(日期, 收盤, 還原收盤, 股利, 分割比例)] → 事件。
+    """日線（us_month_repair.fetch_bars 的格式）→ 事件。
 
     Yahoo 的歷史股利會隨之後的分割調整，這裡還原成除息當時的每股金額。
     """
     events, factor = [], 1.0
-    for day, _, _, dividend, split in reversed(bars):
+    for day, _, _, dividend, split, *_ in reversed(bars):
         if day < start:
             break
         base = {"symbol": symbol, "event_date": day, "ref": REF, "detail": None}
@@ -70,23 +75,24 @@ def start_date(today, domain="us-stock"):
     return max(f"{previous}-01", us_stock_filings.START)
 
 
-def main(fetch=us_month_repair.fetch_bars, now=None):
+def main(fetch=us_month_repair.fetch_bars, now=None, domain="us-stock"):
+    filename, key, source = POOLS[domain]
     try:
-        with open(US_STOCKS_PATH, encoding="utf-8") as f:
-            symbols = [s["sym"] for s in json.load(f)["stocks"] if s.get("sym")]
+        with open(os.path.join(US_DIR, filename), encoding="utf-8") as f:
+            symbols = [s["sym"] for s in json.load(f)[key] if s.get("sym")]
     except (OSError, ValueError, KeyError) as e:
-        print(f"❌ 無法讀取個股清單：{e}")
+        print(f"❌ 無法讀取 {filename} 的代號清單：{e}")
         return 1
     now = now or dt.datetime.now(market_months.TAIPEI)
     today = now.date().isoformat()
-    start = start_date(today)
+    start = start_date(today, domain)
     bars = fetch(symbols, start, (now.date() + dt.timedelta(days=1)).isoformat())
     if len(bars) * 2 < len(symbols):
         print(f"❌ 只取得 {len(bars)}/{len(symbols)} 檔日線，視為來源失敗，不寫入")
         return 1
     events = [e for s in symbols for e in events_from_bars(s, bars.get(s, []), start)]
-    written, errors = us_stock_filings.write_months("corporate", events, us_stock_filings.EVENT_SOURCE)
-    print(f"[us-stock-corporate] {start} 起 {len(bars)}/{len(symbols)} 檔，"
+    written, errors = us_stock_filings.write_months("corporate", events, source, domain)
+    print(f"[{domain}-corporate] {start} 起 {len(bars)}/{len(symbols)} 檔，"
           f"{len(events)} 筆股利與分割，新增或更新 {written} 筆")
     for error in errors:
         print(f"❌ 公司事件月份檔寫入失敗：{error}")
@@ -94,4 +100,4 @@ def main(fetch=us_month_repair.fetch_bars, now=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(domain=(sys.argv[1:] or ["us-stock"])[0]))

@@ -158,19 +158,20 @@ class FinancialMonths(TempUsStock):
 
 class CorporateMonths(TempUsStock):
     NOW = dt.datetime(2026, 12, 23, 6, 30)
-    BARS = [("2025-08-11", 1, 1, 0.5, 0.0), ("2026-11-10", 1, 1, 0.25, 0.0),
-            ("2026-12-01", 1, 1, 0.0, 4.0), ("2026-12-10", 1, 1, 0.3, 0.0)]
+    BARS = [(day, 1, 1, dividend, split, 1, 1, 1, 100) for day, dividend, split in (
+        ("2025-08-11", 0.5, 0.0), ("2026-11-10", 0.25, 0.0), ("2026-12-01", 0.0, 4.0), ("2026-12-10", 0.3, 0.0))]
 
     def setUp(self):
         super().setUp()
-        self.patch(corporate, US_STOCKS_PATH=os.path.join(self.data, "us", "us-stocks.json"))
-        with open(corporate.US_STOCKS_PATH, "w", encoding="utf-8") as f:
-            json.dump({"stocks": [{"sym": "AAA"}]}, f)
+        self.patch(corporate, US_DIR=os.path.join(self.data, "us"))
+        for name, key, sym in (("us-stocks.json", "stocks", "AAA"), ("us-etfs.json", "etfs", "ZZZ")):
+            with open(os.path.join(self.data, "us", name), "w", encoding="utf-8") as f:
+                json.dump({key: [{"sym": sym}]}, f)
         self.starts = []
 
     def fetch(self, symbols, start, end):
         self.starts.append(start)
-        return {"AAA": [b for b in self.BARS if b[0] >= start]}
+        return {s: [b for b in self.BARS if b[0] >= start] for s in symbols}
 
     def test_dividends_keep_the_amount_paid_at_the_time(self):
         events = corporate.events_from_bars("AAA", self.BARS, "2025-07-14")
@@ -198,6 +199,13 @@ class CorporateMonths(TempUsStock):
         self.assertEqual(corporate.start_date(TODAY), "2026-11-01")
         os.remove(self.path("corporate", "2026-05"))
         self.assertEqual(corporate.start_date(TODAY), "2026-05-01")
+
+    def test_etf_events_use_the_same_steps_in_their_own_folder(self):
+        self.assertEqual(corporate.main(self.fetch, self.NOW, "us-etf"), 0)
+        self.assertEqual(self.starts, ["2025-07-14"])
+        self.assertTrue(os.path.isfile(os.path.join(self.data, market_months.month_path("us-etf", "corporate", "2026-12"))))
+        self.assertFalse(os.path.isdir(os.path.join(self.data, "us-stock", "corporate")))
+        self.assertEqual(qa_gate._event_month_errors("us-etf", "corporate", "event_date"), [])
 
     def test_source_failure_writes_nothing(self):
         self.assertEqual(corporate.main(lambda *_: {}, self.NOW), 1)
