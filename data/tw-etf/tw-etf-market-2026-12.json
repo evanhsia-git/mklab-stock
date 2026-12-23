@@ -3,10 +3,10 @@
     "data_domain": "tw-etf",
     "data_category": "market",
     "as_of": "2026-12-23",
-    "published_at": "2026-12-23T01:23:21+08:00",
+    "published_at": "2026-12-23T10:51:59+08:00",
     "source": "yfinance (免 key) + TWSE/TPEx",
     "schema_version": "1.0.0",
-    "record_count": 8,
+    "record_count": 11,
     "month": "2026-12",
     "market": "TW"
   },
@@ -121,6 +121,48 @@
       "chg_20d": null,
       "as_of": null,
       "symbol": "00891B.TW",
+      "date": "2026-12-23"
+    },
+    {
+      "market": "TW",
+      "name": "元大台灣50",
+      "yf": "0050.TW",
+      "tracks": "TW50",
+      "since": 2003,
+      "close": 87.4,
+      "prev_close": 90.0,
+      "chg_pct": -2.89,
+      "chg_20d": -8.67,
+      "as_of": "2026-12-23",
+      "symbol": "0050.TW",
+      "date": "2026-12-23"
+    },
+    {
+      "market": "TW",
+      "name": "富邦台50",
+      "yf": "006208.TW",
+      "tracks": "TW50",
+      "since": 2017,
+      "close": 196.75,
+      "prev_close": 202.55,
+      "chg_pct": -2.86,
+      "chg_20d": -8.53,
+      "as_of": "2026-12-23",
+      "symbol": "006208.TW",
+      "date": "2026-12-23"
+    },
+    {
+      "market": "TW",
+      "name": "元大高股息",
+      "yf": "0056.TW",
+      "tracks": "高股息",
+      "since": 2008,
+      "close": 44.36,
+      "prev_close": 44.97,
+      "chg_pct": -1.36,
+      "chg_20d": -11.17,
+      "as_of": "2026-12-23",
+      "symbol": "0056.TW",
       "date": "2026-12-23"
     }
   ]
