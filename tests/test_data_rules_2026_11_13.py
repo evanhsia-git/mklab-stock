@@ -189,6 +189,14 @@ class ValidateSnapshotRules(unittest.TestCase):
         self.assertTrue(dr.is_capital_pending({"capital_pending_since": since}, "2026-12-24"))
         self.assertFalse(dr.is_capital_pending({"capital_pending_since": since}, "2026-12-25"), "滿 3 天仍缺即擋下")
 
+    def test_unverified_etf_without_trade_is_kept(self):
+        # 實例 2026-12-22：00986B 連兩日無成交，因官方 ETF 清單未收錄而整檔消失
+        row = {"sym": "00986B", "security_type": "unverified", "price_asof": "2026-12-16"}
+        self.assertTrue(dr.keep_unverified_etf(row, "2026-12-22", set()))
+        self.assertFalse(dr.keep_unverified_etf(row, "2026-12-22", {"00986B"}), "已下市不沿用")
+        self.assertFalse(dr.keep_unverified_etf(row, "2027-02-01", set()), "過久無行情不沿用")
+        self.assertFalse(dr.keep_unverified_etf(dict(row, security_type="stock"), "2026-12-22", set()), "一般股票仍依官方清單")
+
     def test_neg_eps_with_pe_is_error(self):
         st = {"stocks": [{"sym": "1225", "security_type": "stock", "eps": -1.3, "pe": 120.48,
                           "capital_stock": 1, "price": 25}]}
