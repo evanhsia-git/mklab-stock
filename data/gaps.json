@@ -1,34 +1,9 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-23T10:00:05+08:00",
+ "generated_at": "2026-12-23T10:02:09+08:00",
  "audit_cutoff": "2026-12-22",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
-  {
-   "dataset": "tw-snapshot",
-   "market": "TW",
-   "symbol": null,
-   "missing_date": "2026-12-22",
-   "field": "snapshot_symbols",
-   "gap_type": "NEEDS_REVIEW",
-   "verification_status": "candidate",
-   "priority": "P2",
-   "source": "最新快照母體差額含 UNKNOWN_MARKET 類別（快照存在但不在 TWSE 上市名單／etf-meta 官方母體：OTC／興櫃／待確認或退場待查代號）——非行情缺漏，須人工分類核實（查官方上市／退場名單後另行登錄）；不得自動刪除代號、不得自動恢復歷史期待（第一階段治理 2026-12-12）",
-   "status": "pending_verification",
-   "retry_count": 0,
-   "last_attempt": null,
-   "resolved_at": null,
-   "affected_symbols": 1,
-   "unknown_symbols": [
-    "00986B"
-   ],
-   "breakdown": {
-    "stock_twse_listed": 0,
-    "etf": 0,
-    "unknown_market_otc_etc": 1,
-    "total": 1
-   }
-  },
   {
    "dataset": "tw-kline",
    "market": "TW",
