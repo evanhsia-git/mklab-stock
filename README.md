@@ -156,6 +156,8 @@ data/
     └── ⬜ corporate/tw-stock-twse-corporate-YYYY-MM.json         # 股利、除權息、重大訊息
 ```
 
+網站建置時由 `market` 月份檔另外產生 `data/{領域}/history/{代號}.json`（一檔標的一個檔），不存進儲存庫。
+
 ## 本機使用
 
 預覽網站不需安裝套件：

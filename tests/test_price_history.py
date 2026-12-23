@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""由行情月份檔產生個股檔，以及與舊日線的逐筆比對（price_history）。"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+
+import market_months  # noqa: E402
+import price_history  # noqa: E402
+
+COLUMNS = ["symbol", "date", "close", "open", "high", "low", "volume"]
+
+
+class PriceHistory(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = tmp.name
+        self.market("tw-etf", "2026-11", [["0050", "2026-11-30", 100, 99, 101, 98, 10]])
+        self.market("tw-etf", "2026-12", [["0050", "2026-12-02", 26, 25, 27, 24, 40], ["0050", "2026-12-01", 25, 25, 25, 25, 40]])
+        self.market("us-stock", "2026-12", [["SPLT", "2026-12-01", 400, 390, 410, 380, 5], ["SPLT", "2026-12-02", 101, 100, 102, 99, 20]])
+        self.write(market_months.month_path("us-stock", "corporate", "2026-12"), {
+            "columns": ["symbol", "event_date", "event_type", "ref", "value", "detail"],
+            "events": [["SPLT", "2026-12-02", "split", "yahoo", 4.0, None], ["SPLT", "2026-12-02", "dividend", "yahoo", 1.0, None]]})
+        self.write("corporate-actions.json", {"actions": [
+            {"sym": "0050", "type": "split", "ratio": 4, "resume_date": "2026-12-01", "status": "done", "source": "TWSE"}]})
+        self.write("kline/0050.json", {"rows": [["2026-11-30", 99, 101, 98, 100], ["2026-12-01", 25, 25, 25, 25], ["2026-12-02", 25, 27, 24, 26]]})
+        self.write("prices/us/2026.json", {"stocks": {"SPLT": [
+            ["2026-12-01", 97.5, 102.5, 95, 100, 20, 99], ["2026-12-02", 100, 102, 99, 101, 20, 101]]}})
+        self.write("us-etf/us-etf-info.json", {"items": [{"sym": "VOO"}]})
+
+    def write(self, rel, doc):
+        path = os.path.join(self.root, "data", rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+
+    def market(self, domain, month, rows):
+        self.write(market_months.month_path(domain, "market", month), {"columns": COLUMNS, "market_data": rows})
+
+    def read(self, rel):
+        with open(os.path.join(self.root, "site", "data", rel), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_all_domains_share_one_format_with_actual_prices_and_actions(self):
+        counts = price_history.write_site(os.path.join(self.root, "site"), self.root)
+        self.assertEqual(counts, {"tw-stock-twse": 0, "tw-etf": 1, "us-stock": 1, "us-etf": 0})
+        tw, us = self.read("tw-etf/history/0050.json"), self.read("us-stock/history/SPLT.json")
+        self.assertEqual(list(tw), list(us))
+        self.assertEqual(tw["fields"], ["date", "open", "high", "low", "close", "volume"])
+        self.assertEqual(tw["rows"], [["2026-11-30", 99, 101, 98, 100, 10], ["2026-12-01", 25, 25, 25, 25, 40], ["2026-12-02", 25, 27, 24, 26, 40]])
+        self.assertEqual((tw["asof"], tw["currency"], us["currency"]), ("2026-12-02", "TWD", "USD"))
+        self.assertEqual([(a["ratio"], a["resume_date"]) for a in tw["actions"]], [(4, "2026-12-01")])
+        self.assertEqual(us["actions"], [{"type": "split", "ratio": 4.0, "pre_close": 400, "resume_date": "2026-12-02",
+                                          "status": "done", "source": "yahoo"}])
+
+    def test_compare_restores_splits_and_reports_every_difference(self):
+        self.assertEqual(price_history.compare("tw-etf", self.root), (3, [], [], []))
+        self.assertEqual(price_history.compare("us-stock", self.root), (2, [], [], []))
+        self.market("tw-etf", "2026-12", [["0050", "2026-12-01", 25.5, 25, 25.5, 25, 40]])
+        self.assertEqual(price_history.compare("tw-etf", self.root), (1, ["0050 2026-12-02"], ["0050 2026-12-01"], []))
+        self.market("us-stock", "2026-12", [["SPLT", "2026-12-01", 400, 390, 420, 380, 5], ["SPLT", "2026-12-02", 101, None, None, None, None]])
+        self.assertEqual(price_history.compare("us-stock", self.root), (1, [], [], ["SPLT 2026-12-01"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

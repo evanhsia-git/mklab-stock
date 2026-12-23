@@ -11,11 +11,16 @@ import os
 import re
 import secrets
 import shutil
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "skills" / "data"))
+
+import price_history  # noqa: E402
+
 OUTPUT = Path(os.environ.get("PAGES_OUTPUT_DIR", ROOT.parent / (ROOT.name + "-pages-site"))).resolve()
 ITERATIONS = 600_000
 SALT_BYTES = 16
@@ -319,6 +324,7 @@ def main() -> None:
     print(f"TW daily volume added: {add_tw_volume(OUTPUT)} symbols.")
     print(f"US OHLC series: {write_us_ohlc(OUTPUT)} symbols.")
     print(f"Market closes: {write_market_closes(OUTPUT)}.")
+    print(f"Per-symbol history: {price_history.write_site(OUTPUT, ROOT)}.")
     audit_status = write_audit_status(OUTPUT)
     print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")
 
