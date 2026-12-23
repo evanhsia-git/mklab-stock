@@ -70,6 +70,13 @@ class FilingRows(unittest.TestCase):
         self.assertIsNone(r["roe"])                 # 單季不算 ROE
         self.assertIsNone(r["goodwill"])            # 未申報留 null
 
+    def test_revenue_reported_under_industry_specific_concepts(self):
+        for concept in ("RevenueFromContractWithCustomerIncludingAssessedTax", "RevenuesNetOfInterestExpense",
+                        "RegulatedAndUnregulatedOperatingRevenue"):
+            only = facts("10-Q", "2026-08-01", "q2", ("NetIncomeLoss", "USD", *QUARTER, 30), (concept, "USD", *QUARTER, 80))
+            self.assertEqual(self.rows(only)[0]["revenue"], 80)
+            self.assertEqual(self.rows(quarter(), facts("10-Q", "2026-08-01", "q2", (concept, "USD", *QUARTER, 80)))[0]["revenue"], 200)
+
     def test_annual_uses_full_year_and_roe_needs_positive_equity(self):
         [r] = self.rows(annual())
         self.assertEqual((r["net_income"], r["operating_cash_flow"], r["roe"]), (100, 130, 20.0))

@@ -138,8 +138,8 @@ data/
 ├── us-stock/
 │   ├── ✅ us-stock-info.json                        # 基本資料
 │   ├── ✅ us-stock-market-YYYY-MM.json              # 每日行情
-│   ├── ⬜ us-stock-financial-YYYY-MM.json           # 營收、財報、EPS、ROE
-│   └── ✅ us-stock-corporate-YYYY-MM.json           # 股利、分割（8-K 公告待接入）
+│   ├── ✅ us-stock-financial-YYYY-MM.json           # 營收、財報、EPS、ROE
+│   └── ✅ us-stock-corporate-YYYY-MM.json           # 股利、分割、8-K 公告
 ├── tw-etf/
 │   ├── 🟡 tw-etf-info.json                          # 基本資料
 │   ├── 🟡 tw-etf-market-YYYY-MM.json                # 行情、淨值、折溢價
