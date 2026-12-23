@@ -80,6 +80,16 @@ def build_row(sym, day, bars, quoted_prev=None):
             "chg_20d": compute_periods.calc_chg_td_closes([b[2] for b in bars[:i + 1]], 20)}
 
 
+def keep_valuation(row, old, columns):
+    """補列時保留當天已抓到的估值。三者都與股價成正比，收盤價更正時同比例調整；沒有抓過就是 null。"""
+    ratio = row["close"] / old["close"] if old and old["close"] else None
+    for field, digits in (("pe", 2), ("pb", 3), ("market_cap_musd", 0)):
+        if field in columns:
+            value = old.get(field) if ratio else None
+            row[field] = None if value is None else round(value * ratio, digits or None)
+    return row
+
+
 def repair(domain, through, fetch=fetch_bars):
     """補齊 through（含）以前的本月與上月月份檔；回傳補上的列數。"""
     columns = writer.SCHEMA_REGISTRY[(domain, "market")]["columns"]
@@ -98,8 +108,9 @@ def repair(domain, through, fetch=fetch_bars):
         start = dt.date.fromisoformat(days[0]) - dt.timedelta(days=HISTORY_DAYS)
         end = dt.datetime.now(market_months.TAIPEI).date() + dt.timedelta(days=1)
         bars = fetch({s for s, _ in gaps}, start.isoformat(), end.isoformat())
-        quoted = {(r["symbol"], r["date"]): r["prev_close"] for r in rows}
-        new = [r for r in (build_row(s, d, bars.get(s, []), quoted.get((s, d)))
+        saved = {(r["symbol"], r["date"]): r for r in rows}
+        new = [keep_valuation(r, saved.get((r["symbol"], r["date"])), columns)
+               for r in (build_row(s, d, bars.get(s, []), saved.get((s, d), {}).get("prev_close"))
                            for s, d in sorted(gaps, key=lambda g: g[::-1])) if r]
         if not new:
             print(f"⚠️ {domain} {month} 有 {len(gaps)} 列待補，但來源沒有資料")

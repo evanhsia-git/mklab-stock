@@ -358,7 +358,13 @@ def apply_pe_from_eps(rec: Dict[str, Any]) -> None:
 
 
 def us_price_to_book(info: Dict[str, Any]) -> Optional[float]:
-    """優先 price / bookValue（每股淨值，單位明確）；退回 priceToBook；超範圍 → None。"""
+    """優先 price / bookValue（每股淨值，單位明確）；退回 priceToBook；超範圍 → None。
+
+    以外幣編製財報的公司（例如台積電 ADR）每股淨值是外幣，不能和美元股價相除 → None。
+    """
+    reported, quoted = info.get("financialCurrency"), info.get("currency")
+    if reported and quoted and reported != quoted:
+        return None
     price = _num_or_none(info.get("currentPrice") or info.get("regularMarketPrice"))
     bv = _num_or_none(info.get("bookValue"))
     if price and bv and bv > 0:

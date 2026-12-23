@@ -1101,6 +1101,12 @@ def _check_us_stock_month(c, month: str):
             errors.append(f"來源日期 {source} 落後 {gap} 個工作日，資料過舊")
         elif gap:
             c.warn(f"來源日期 {source} 落後 {gap} 個工作日（假日寬限）")
+        # 估值無法回補，來源欄位改名或限流而大量缺值時要能發現（正常約 100%／94%／92% 有值）
+        today_rows = [r for r in rows if r["date"] == source]
+        lost = [k for k in ("market_cap_musd", "pe", "pb")
+                if sum(r.get(k) is not None for r in today_rows) < 0.8 * len(today_rows)]
+        if lost:
+            c.warn(f"{source} 的估值大量缺值：{'、'.join(lost)}")
     if errors:
         c.error("；".join(errors), "以 fetch_us_stock_market.py 重新寫入", path)
     else:
