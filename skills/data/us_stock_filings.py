@@ -213,30 +213,30 @@ def write_announcements(rows):
     return written
 
 
-def _existing(category, month, key_fields):
-    path = os.path.join(writer.OUT, "us-stock", f"us-stock-{category}-{month}.json")
+def _existing(category, month, key_fields, domain="us-stock"):
+    path = os.path.join(writer.OUT, domain, f"{domain}-{category}-{month}.json")
     try:
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
-        rule = writer.SCHEMA_REGISTRY[("us-stock", category)]
+        rule = writer.SCHEMA_REGISTRY[(domain, category)]
         rows = [dict(zip(doc["columns"], values)) for values in doc[rule["data_key"]]]
         return {tuple(r[k] for k in key_fields): r for r in rows}
     except (OSError, ValueError, KeyError, TypeError):
         return {}  # 沒有檔案，或內容損壞；損壞的檔案由 Shared Writer 拒絕覆蓋
 
 
-def write_months(category, rows, source):
+def write_months(category, rows, source, domain="us-stock", market="US"):
     """依 date_field 分月寫入；內容沒有變動的月份不重寫。回傳 (寫入列數, 錯誤清單)。
 
     來源偶爾只回傳部分內容，因此新值為 null 時保留檔案裡的既有值。
     """
-    rule = writer.SCHEMA_REGISTRY[("us-stock", category)]
+    rule = writer.SCHEMA_REGISTRY[(domain, category)]
     by_month = defaultdict(list)
     for row in rows:
         by_month[row[rule["date_field"]][:7]].append(row)
     written, errors = 0, []
     for month, items in sorted(by_month.items()):
-        old = _existing(category, month, rule["key_fields"])
+        old = _existing(category, month, rule["key_fields"], domain)
         changed = []
         for row in items:
             before = old.get(tuple(row[k] for k in rule["key_fields"])) or {}
@@ -246,11 +246,11 @@ def write_months(category, rows, source):
         if not changed:
             continue
         latest = max(r[rule["date_field"]] for r in [*items, *old.values()])
-        result = writer.write_month_file("us-stock", category, changed, source=source, month=month,
-                                         as_of=latest, extra_meta={"market": "US"})
+        result = writer.write_month_file(domain, category, changed, source=source, month=month,
+                                         as_of=latest, extra_meta={"market": market})
         if result["status"] == "complete":
             written += len(changed)
-            print(f"✅ us-stock-{category}-{month}：新增或更新 {len(changed)} 列，共 {result['record_count']} 列")
+            print(f"✅ {domain}-{category}-{month}：新增或更新 {len(changed)} 列，共 {result['record_count']} 列")
         else:
             errors.append(f"{month}：{result['error']}")
     return written, errors

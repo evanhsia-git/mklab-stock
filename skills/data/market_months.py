@@ -6,6 +6,7 @@
 前端對應實作在 assets/js/data-client.js。
 """
 import datetime as dt
+import re
 from zoneinfo import ZoneInfo
 
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
@@ -280,18 +281,23 @@ def valid_etf_month(doc, domain, month):
     count = meta.get("record_count")
     if not rows or isinstance(count, bool) or not isinstance(count, int) or count != len(rows):
         return False
-    # US ETF 月檔按交易日累積，識別碼為代號＋日期
-    keys = [(canonical_key(r), r.get("date") if domain == "us-etf" else None) for r in rows if canonical_key(r)]
+    # 月檔按交易日累積，識別碼為代號＋日期
+    keys = [(canonical_key(r), r.get("date")) for r in rows if canonical_key(r)]
     if len(keys) != len(set(keys)):
         return False
     if domain == "tw-etf":
-        return all(is_tw_yf(r.get("yf")) for r in rows)
+        return all(is_tw_etf(r.get("symbol")) for r in rows)
     # 月檔涵蓋全部美股 ETF，不限總覽的 7 檔；只排除帶交易所後綴的台灣／國際標的
     return all(isinstance(r.get("yf"), str) and r["yf"] and "." not in r["yf"] for r in rows)
 
 
 def is_tw_yf(yf):
     return isinstance(yf, str) and yf.endswith((".TW", ".TWO"))
+
+
+def is_tw_etf(symbol):
+    """台灣交易所的 ETF 代號：00 開頭，例如 0050、006208、00679B。個股不使用 00 開頭。"""
+    return isinstance(symbol, str) and re.fullmatch(r"00\d{2,4}[A-Z]?", symbol) is not None
 
 
 # ===== 讀取：每檔最新一列 =====
@@ -423,12 +429,26 @@ def read_us_stocks(load, month, now=None):
 US_ETF_OVERVIEW = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
 
 
+# 總覽只列這 3 檔台股 ETF（都在證交所上市，與 data-client.js 一致）
+TW_ETF_OVERVIEW = {"0050": "元大台灣50", "006208": "富邦台50", "0056": "元大高股息"}
+
+
+def tw_etf_overview(rows):
+    """TW ETF 月檔中總覽用的 3 檔；總覽以 Yahoo 代號對應，因此補上 .TW。"""
+    return [{**r, "yf": f"{r['symbol']}.TW", "name": TW_ETF_OVERVIEW[r["symbol"]], "as_of": r["date"]}
+            for r in _latest_of(rows, TW_ETF_OVERVIEW)]
+
+
 def us_etf_overview(rows):
     """US ETF 月檔中總覽用的 7 檔，各取最新交易日一列。"""
+    return _latest_of(rows, US_ETF_OVERVIEW)
+
+
+def _latest_of(rows, wanted):
     latest = {}
     for row in rows:
         key = canonical_key(row)
-        if key in US_ETF_OVERVIEW and (key not in latest or (row.get("date") or "") > (latest[key].get("date") or "")):
+        if key in wanted and (key not in latest or (row.get("date") or "") > (latest[key].get("date") or "")):
             latest[key] = row
     return list(latest.values())
 
@@ -452,7 +472,7 @@ def read_overview(load, month, now=None):
             return pick(doc["market_data"])
         return [e for e in old_etfs if is_member(e.get("yf"))]
 
-    etfs = (core["etfs"] + market_etfs("tw-etf", list, is_tw_yf)
+    etfs = (core["etfs"] + market_etfs("tw-etf", tw_etf_overview, is_tw_yf)
             + market_etfs("us-etf", us_etf_overview, US_ETF_OVERVIEW.__contains__))
     known = {canonical_key(e) for e in etfs} - {None}
     etfs += [e for e in old_etfs if canonical_key(e) not in known]

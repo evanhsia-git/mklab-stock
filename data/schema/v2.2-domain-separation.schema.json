@@ -388,49 +388,82 @@
     },
     "tw-etf": {
       "phase": "P5",
-      "description": "台灣 ETF（與 US ETF 完全隔離）",
+      "description": "台灣 ETF（與 US ETF 完全隔離）。代號一律為交易所代號（例如 0050），Yahoo 代號在 info 的 yf",
       "files": {
         "tw-etf-info.json": {
           "type": "info",
           "description": "台灣 ETF 基本資料（固定，不按月份拆分）",
-          "status": "pending",
+          "status": "active",
           "data_type": "list",
           "data_key": "items",
-          "note": "保留現有已修正的官方資料來源及錯誤隔離機制。"
+          "note": "由 skills/data/tw_etf_months.py 從 etf-meta.json（證交所、櫃買中心篩選器）整理，另加官方全名、經理人、保管銀行與分類。費率只有依官方契約計算者才有值。"
         },
         "tw-etf-market-YYYY-MM.json": {
           "type": "monthly",
-          "description": "台灣 ETF 行情及 NAV 月份檔",
-          "status": "pending",
+          "description": "台灣 ETF 行情及預估淨值月份檔",
+          "status": "active",
           "category": "market",
           "data_type": "list",
           "data_key": "market_data",
           "key_fields": ["symbol", "date"],
           "min_records": 1,
-          "allow_empty": false
+          "allow_empty": false,
+          "row_format": "compact",
+          "extra_columns": {
+            "open": ["number", "null"],
+            "high": ["number", "null"],
+            "low": ["number", "null"],
+            "volume": ["number", "null"],
+            "nav_est": ["number", "null"],
+            "premium_pct": ["number", "null"]
+          },
+          "note": "由 skills/data/tw_etf_months.py 寫入。價量為證交所、櫃買中心每日收盤行情，volume 單位為股；沒有成交的日子不寫列。prev_close 是前一個有成交日的收盤價，遇分割時換算成分割後的價格；chg_pct 為價格漲跌，不含配息。nav_est、premium_pct 是證交所基本市況報導的投信預估淨值與預估折溢價（%），不是結算淨值；只採用市價與當日官方收盤價相同的紀錄，其餘為 null。"
         },
         "tw-etf-holdings-YYYY-MM.json": {
           "type": "monthly",
           "description": "台灣 ETF 持股月份檔",
-          "status": "pending",
+          "status": "active",
           "category": "holdings",
           "data_type": "list",
           "data_key": "holdings",
-          "key_fields": ["etf_symbol", "holding_symbol", "report_date"],
+          "key_fields": ["etf_symbol", "report_date", "holding_symbol", "holding_name"],
           "min_records": 1,
           "allow_empty": false,
-          "note": "持股更新頻率依各基金實際公告頻率設定，不得為了每日執行而重複抓取沒有更新的資料。"
+          "row_format": "compact",
+          "date_field": "report_date",
+          "columns": {
+            "etf_symbol": "string",
+            "report_date": "date",
+            "holding_symbol": "string",
+            "holding_name": "string",
+            "weight_pct": ["number", "null"],
+            "shares": ["number", "null"]
+          },
+          "required_fields": ["etf_symbol", "report_date", "holding_symbol", "holding_name"],
+          "note": "由 skills/data/tw_etf_months.py 從 etf-holdings.json 整理，依持股基準日（report_date）歸月；更新頻率依各基金實際公告。同一檔、同一基準日整批取代，部分持股不可覆蓋完整持股。meta.sources 為各檔各基準日的來源，meta.partial 列出只取得部分持股者。沒有基準日、重複列出或權重合計不合理的持股不寫入；來源只給期貨口數、沒有權重者，weight_pct 為 null。不同市場的證券可能代號相同，因此名稱也是識別鍵。"
         },
         "tw-etf-corporate-YYYY-MM.json": {
           "type": "monthly",
-          "description": "台灣 ETF 公司事件月份檔（費率、配息、公告等）",
-          "status": "pending",
+          "description": "台灣 ETF 公司事件月份檔（配息、分割）",
+          "status": "active",
           "category": "corporate",
           "data_type": "list",
           "data_key": "events",
-          "key_fields": ["symbol", "event_date"],
+          "key_fields": ["symbol", "event_date", "event_type", "ref"],
           "min_records": 1,
-          "allow_empty": false
+          "allow_empty": false,
+          "row_format": "compact",
+          "date_field": "event_date",
+          "columns": {
+            "symbol": "string",
+            "event_date": "date",
+            "event_type": "string",
+            "ref": "string",
+            "value": ["number", "null"],
+            "detail": ["string", "null"]
+          },
+          "required_fields": ["symbol", "event_date", "event_type", "ref"],
+          "note": "由 skills/data/tw_etf_months.py 寫入，欄位與 us-stock-corporate 相同。event_type：dividend 為收益分配，event_date 是除息日，value 是每單位金額（元）；split 為分割或反分割，event_date 是恢復買賣日，value 是每 1 單位換成的單位數（反分割小於 1）。ref 為 TWSE 或 TPEX。費率在 info。"
         }
       }
     },

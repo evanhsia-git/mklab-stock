@@ -998,6 +998,24 @@ async function t(name, fn) {
     assert.deepStrictEqual(data.etfs.map(e => [e.yf, e.close]), [['SPY', 2]]);
   });
 
+  await t('indices()：TW ETF 精簡月檔取最新交易日並補上 Yahoo 代號；混入其他市場時退回舊檔', async () => {
+    const month = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
+    const load = rows => makeEnv(url => {
+      if (url.includes('global-market-indices') || url.includes('international-indices')) return ok({ meta: {}, indices: [] });
+      if (url.includes('international-etfs')) return ok({ meta: {}, etfs: [] });
+      if (url.includes('tw-etf-market')) return ok({
+        meta: { data_domain: 'tw-etf', data_category: 'market', month, record_count: rows.length, market: 'TW' },
+        columns: ['symbol', 'date', 'close'], market_data: rows });
+      if (url.includes('indices.json')) return ok({ indices: [], etfs: [{ yf: '0050.TW', close: 99 }], macro: {} });
+      return ok({});
+    }).win.MKLAB.data.indices();
+    const good = await load([['0050', `${month}-01`, 1], ['0050', `${month}-02`, 2], ['00679B', `${month}-02`, 3]]);
+    assert.strictEqual(good._etf_source.tw, 'new-monthly');
+    assert.deepStrictEqual(good.etfs.map(e => [e.yf, e.name, e.close]), [['0050.TW', '元大台灣50', 2]]);
+    const bad = await load([['0050', `${month}-01`, 1], ['SPY', `${month}-01`, 1]]);
+    assert.deepStrictEqual([bad._etf_source.tw, bad.etfs[0].close], ['fallback', 99]);
+  });
+
   // ---------- data-client.js：International Market 市場分類保留 ----------
 
   await t('indices()：14 個國際指數全部保留且市場分類正確（實際資料）', async () => {

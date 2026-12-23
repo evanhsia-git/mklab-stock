@@ -357,6 +357,11 @@ jobs:
             echo "::notice::tw-stock-daily-only：略過 Digest/RSS 重建，保留既有官方市場摘要"
           fi
 
+      # 失敗不擋個股行情；下次執行會重算當月，自動補上
+      - name: P5 台股 ETF 行情月份檔（v2.2 共用 Writer）
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: python skills/data/tw_etf_months.py market || true
+
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |
@@ -570,6 +575,10 @@ jobs:
       - name: ETF B 雙寫（隔離草稿→驗證→MUST_ZERO=0→原子寫入→寫後重驗；Phase A2）
         if: contains(env.RAN_TASKS, 'tw-etf-meta')
         run: python scripts/build_tw_etf_b.py --safe-write
+      # 各類別互不影響，沒有變動的檔案不重寫；失敗只警告，下次執行再補
+      - name: P5 台股 ETF 月份檔（基本資料、行情與預估淨值、持股、配息與分割）
+        if: env.RAN_TASKS != ''
+        run: python skills/data/tw_etf_months.py info market holdings corporate || true
       - name: ETF QA 稽核（Phase 4，唯讀不改資料）
         if: contains(env.RAN_TASKS, 'tw-etf-qa')
         run: |

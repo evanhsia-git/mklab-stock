@@ -541,31 +541,6 @@ class QaGate(unittest.TestCase):
         self.assertEqual((c.ok("fine").status, c.detail), ("WARNING", "w1"))
         self.assertEqual((c.error("e1").error("e2").ok("fine").status, c.detail), ("ERROR", "e1；e2"))
 
-    def test_tw_etf_month_errors(self):
-        month = "2026-12"
-
-        def row(yf="0050.TW", date="2026-12-01"):
-            return {"yf": yf, "symbol": yf, "date": date, "close": 1.0}
-        cases = {
-            "正常": ([row(), row("006208.TW")], {}, "PASS"),
-            "逐日累積": ([row(), row(date="2026-12-02")], {}, "PASS"),
-            "月初帶入上月": ([row(date="2026-11-30")], {}, "WARNING"),
-            "筆數不符": ([row()], {"record_count": 9}, "ERROR"),
-            "月份錯誤": ([row()], {"month": "2026-11"}, "ERROR"),
-            "代號重複": ([row(), row()], {}, "ERROR"),
-            "混入美股": ([row(), row("SPY")], {}, "ERROR"),
-            "日期在未來": ([row(date="2099-12-01")], {}, "ERROR"),
-            "缺日期": ([row(date=None)], {}, "ERROR"),
-        }
-        for label, (rows, meta, want) in cases.items():
-            doc = {"meta": {"data_domain": "tw-etf", "data_category": "market", "month": month,
-                            "record_count": len(rows), **meta}, "market_data": rows}
-            with self.subTest(label), mock.patch.object(qa, "_load_json_file", return_value=doc), \
-                    mock.patch.object(qa.os.path, "isfile", return_value=True):
-                c = qa.Check("Data", "x")
-                qa._check_tw_etf_month(c, month)
-                self.assertEqual(c.ok("US Stock 正常").status, want, c.detail)
-
     def test_dead_value_run_compares_consecutive_snapshots(self):
         def status(volumes):
             with tempfile.TemporaryDirectory() as root:

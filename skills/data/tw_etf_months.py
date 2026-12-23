@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""P5 台灣 ETF 月份檔：基本資料、行情、持股、配息與分割 → data/tw-etf/。
+
+    python3 skills/data/tw_etf_months.py market              # 台股行情更新後
+    python3 skills/data/tw_etf_months.py info market holdings corporate
+
+- market：data/history 的官方每日快照＋etf-nav-history 的預估淨值。每次重算當月（1～10 日含上月），漏跑會自動補上
+- holdings：data/etf-holdings.json，依各檔持股基準日歸月
+- corporate：證交所與櫃買中心的除權息計算結果、證交所 ETF 分割，直接向官方查詢
+- info：data/etf-meta.json 等基本資料
+
+各類別互不影響；內容沒有變動的檔案不重寫。欄位定義見 v2.2-domain-separation.schema.json。
+"""
+import csv
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+import time
+from collections import defaultdict
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+
+import corporate_actions  # noqa: E402
+import market_months  # noqa: E402
+import us_stock_filings  # noqa: E402
+import v2_2_shared_writer as writer  # noqa: E402
+from fetch_split_schedule import fetch_json  # noqa: E402
+from fetch_us_stock_corporate import start_date  # noqa: E402
+
+DOMAIN = "tw-etf"
+START_MONTH = "2026-12"   # 行情月份檔開始累積的月份；更早的歷史由舊資料轉換處理
+LOOKBACK_FILES = 40       # 往前找前一個成交日收盤價時，最多讀幾天的快照
+PRICE_SOURCE = "TWSE／TPEx 每日收盤行情；預估淨值為 TWSE 基本市況報導"
+EVENT_SOURCE = "TWSE／TPEx 除權除息計算結果、TWSE ETF 分割(反分割)恢復買賣參考價格"
+EVENT_URLS = {
+    "TWSE": "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate={0:%Y%m%d}&endDate={1:%Y%m%d}&response=json",
+    "TPEX": "https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?startDate={0:%Y/%m/%d}&endDate={1:%Y/%m/%d}&response=json",
+    "SPLIT": "https://www.twse.com.tw/rwd/zh/split/TWTCAU?startDate={0:%Y%m%d}&endDate={1:%Y%m%d}&response=json",
+}
+# 權重合計上限（%）。超過代表來源重複列出或單位錯誤；槓桿與反向 ETF 以期貨曝險計算
+WEIGHT_LIMITS = {"L": 220, "R": 120}
+WEIGHT_LIMIT = 105
+
+
+def _load(rel):
+    with open(os.path.join(writer.OUT, *rel.split("/")), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _month_rows(category, month):
+    """既有月份檔的逐列物件；沒有檔案時為空。損壞的檔案由 Shared Writer 拒絕覆蓋。"""
+    keys = writer.SCHEMA_REGISTRY[(DOMAIN, category)]["key_fields"]
+    return us_stock_filings._existing(category, month, keys, DOMAIN)
+
+
+# ===== 行情 =====
+def _snapshots(first_day, last_day):
+    """[(日期, {代號: 列})]：first_day 前 LOOKBACK_FILES 天到 last_day 的官方快照，只留 ETF。"""
+    paths = sorted(glob.glob(os.path.join(writer.OUT, "history", "[0-9]*.json")))
+    days = [(f"{n[:4]}-{n[4:6]}-{n[6:8]}", p) for p in paths for n in [os.path.basename(p)]]
+    before = [d for d in days if d[0] < first_day][-LOOKBACK_FILES:]
+    out = []
+    for day, path in before + [d for d in days if first_day <= d[0] <= last_day]:
+        with open(path, encoding="utf-8") as f:
+            rows = json.load(f)["stocks"]
+        out.append((day, {r["stock_id"]: r for r in rows if market_months.is_tw_etf(r.get("stock_id"))}))
+    return out
+
+
+def _estimated_navs(month):
+    """{(日期, 代號): (預估淨值, 折溢價, 當時市價)}；只採用證交所基本市況報導，第三方來源是結算淨值，口徑不同。"""
+    try:
+        with open(os.path.join(writer.OUT, "etf-nav-history", f"{month}.csv"), encoding="utf-8-sig", newline="") as f:
+            return {(r["record_date"], r["etf_code"]): tuple(float(r[k]) for k in ("nav", "premium_discount_pct", "close"))
+                    for r in csv.DictReader(f)
+                    if r["source"] == "TWSE_MIS" and r["nav"] and r["premium_discount_pct"] and r["close"]}
+    except OSError:
+        return {}
+
+
+def _removed_cells():
+    """官方證實無成交而刪除，或尚未核對而先移出快照的 (日期, 代號)；月份檔也不可保留。"""
+    try:
+        cells = {(d, s) for d, s in _load("history-repair-log.json").get("removed_cells") or []}
+    except (OSError, ValueError):
+        cells = set()
+    cells |= set(corporate_actions.load_quarantined(os.path.join(writer.OUT, "history-repair-log.json")))
+    return {(f"{d[:4]}-{d[4:6]}-{d[6:8]}" if len(d) == 8 else d, s) for d, s in cells}
+
+
+def market_rows(month, today):
+    """重算一個月的行情。回傳 {(代號, 日期): 列}。
+
+    快照沒有的列（當時尚未收錄的 ETF）沿用月份檔既有內容；快照中沒有收盤價或已移出的列不保留。
+    """
+    existing, navs, removed = _month_rows("market", month), _estimated_navs(month), _removed_cells()
+    splits, halts = defaultdict(list), defaultdict(list)
+    for a in corporate_actions.load_actions(statuses=("done",)):
+        splits[str(a["sym"])].append((corporate_actions.event_date(a), a["ratio"]))
+        halts[str(a["sym"])].append((a.get("halt_from") or "", a.get("resume_date") or ""))
+    last, rows = {}, {}
+    for day, quotes in _snapshots(f"{month}-01", min(today, f"{month}-31")):
+        in_month = day[:7] == month
+        kept = {s: r for (s, d), r in existing.items() if d == day and s not in quotes and (d, s) not in removed}
+        for symbol in set(last) - set(quotes) - set(kept):
+            # 快照整列缺漏時不知道當天有沒有成交，之後不可拿更早的價格當昨收；停牌與官方證實無成交除外
+            if (day, symbol) not in removed and not any(a <= day < b for a, b in halts[symbol]):
+                del last[symbol]
+        for symbol, quote in {**quotes, **kept}.items():
+            close = quote.get("close")
+            if not close:
+                continue
+            prev_day, prev = last.get(symbol, (None, None))
+            last[symbol] = (day, close)
+            if not in_month:
+                continue
+            if symbol in kept:
+                rows[(symbol, day)] = quote
+                continue
+            for cut, ratio in splits[symbol]:
+                if prev and prev_day < cut <= day:
+                    prev /= ratio
+            nav, premium, price = navs.get((day, symbol), (None, None, None))
+            same_price = price == close  # 盤中擷取的淨值與收盤價不是同一時點
+            volume = quote.get("volume")
+            rows[(symbol, day)] = {
+                "symbol": symbol, "date": day, "close": close,
+                "prev_close": round(prev, 4) if prev else None,
+                "chg_pct": round((close / prev - 1) * 100, 2) if prev else None,
+                "finalized": True, **{k: quote.get(k) for k in ("open", "high", "low")},
+                "volume": int(volume) if volume is not None else None,
+                "nav_est": nav if same_price and nav else None, "premium_pct": premium if same_price and nav else None,
+            }
+    return rows
+
+
+def write_market(now):
+    today, errors = now.date().isoformat(), []
+    for month in market_months.months_to_read(today[:7], now):
+        if month < START_MONTH:
+            continue
+        rows = market_rows(month, today)
+        if not rows:
+            print(f"[tw-etf-market] {month} 還沒有交易日資料")
+            continue
+        ordered = sorted(rows.values(), key=lambda r: (r["date"], r["symbol"]))
+        if rows == _month_rows("market", month):
+            print(f"[tw-etf-market] {month} 沒有變動")
+            continue
+        result = writer.write_month_file(
+            DOMAIN, "market", ordered, source=PRICE_SOURCE, month=month, as_of=ordered[-1]["date"],
+            extra_meta={"market": "TW"}, merge=lambda _old, new: new)
+        if result["status"] != "complete":
+            errors.append(f"{month} 行情：{result['error']}")
+            continue
+        latest = [r for r in ordered if r["date"] == ordered[-1]["date"]]
+        print(f"✅ tw-etf-market-{month}：{len(rows)} 列，{latest[0]['date']} 有 {len(latest)} 檔、"
+              f"預估淨值 {sum(r['nav_est'] is not None for r in latest)} 檔")
+    return errors
+
+
+# ===== 持股 =====
+def holding_items(entry):
+    """[(代號, 名稱, 權重, 股數)]。國泰官方檔的期貨列沒有股數，權重欄放的是口數（例如 3471），不是百分比，因此留空。"""
+    out = []
+    for code, name, weight, *rest in entry.get("items") or []:
+        shares = rest[0] if rest else None
+        contracts = entry.get("src") == "CATHAY" and shares is None
+        out.append((str(code), str(name or code), None if contracts else weight, shares))
+    return out
+
+
+def holdings_problem(symbol, entry, today):
+    """這份持股不可寫入的原因；可以寫入時為 None。"""
+    day, items = entry.get("asof"), holding_items(entry)
+    try:
+        valid_day = bool(day) and dt.date.fromisoformat(day).isoformat() == day and day <= today
+    except ValueError:
+        valid_day = False
+    if not valid_day:
+        return "沒有有效的持股基準日"
+    keys = [i[:2] for i in items]
+    weights = [i[2] for i in items if i[2] is not None]
+    if not items or not any(weights):
+        return "沒有持股權重"
+    if len(set(keys)) != len(keys):
+        return "同一持股重複列出"
+    total, limit = sum(weights), WEIGHT_LIMITS.get(symbol[-1], WEIGHT_LIMIT)
+    if not 0 < total <= limit:
+        return f"權重合計 {total:.1f}% 不合理"
+    return None
+
+
+def holdings_groups(doc, today):
+    """etf-holdings.json → ({月份: {(代號, 基準日): (列, 來源, 是否完整)}}, {代號: 不採用的原因})。"""
+    months, rejected = defaultdict(dict), {}
+    for symbol, entry in sorted((doc.get("holdings") or {}).items()):
+        problem = holdings_problem(symbol, entry, today)
+        if problem:
+            rejected[symbol] = problem
+            continue
+        day, items = entry["asof"], holding_items(entry)
+        if day < us_stock_filings.START:
+            rejected[symbol] = f"基準日 {day} 早於保存起始日"
+            continue
+        rows = [{"etf_symbol": symbol, "report_date": day, "holding_symbol": code, "holding_name": name,
+                 "weight_pct": weight, "shares": shares} for code, name, weight, shares in items]
+        months[day[:7]][(symbol, day)] = (rows, entry.get("src") or "未註明", entry.get("n") == len(items))
+    return months, rejected
+
+
+def write_holdings(now):
+    months, rejected = holdings_groups(_load("etf-holdings.json"), now.date().isoformat())
+    errors = []
+    for month, groups in sorted(months.items()):
+        old = defaultdict(list)
+        for row in _month_rows("holdings", month).values():
+            old[(row["etf_symbol"], row["report_date"])].append(row)
+        meta = {}
+        if old:
+            meta = _load(f"{DOMAIN}/{DOMAIN}-holdings-{month}.json")["meta"]
+        sources = {s: dict(days) for s, days in (meta.get("sources") or {}).items()}
+        partial = {s: set(days) for s, days in (meta.get("partial") or {}).items()}
+        merged, changed = dict(old), False
+        for (symbol, day), (rows, source, complete) in groups.items():
+            before = old.get((symbol, day))
+            if before and not complete and day not in partial.get(symbol, ()):
+                continue  # 部分持股不可覆蓋完整持股
+            if before == rows and sources.get(symbol, {}).get(day) == source:
+                continue
+            merged[(symbol, day)], changed = rows, True
+            sources.setdefault(symbol, {})[day] = source
+            partial.setdefault(symbol, set())
+            (partial[symbol].discard if complete else partial[symbol].add)(day)
+        if not changed:
+            continue
+        flat = [r for key in sorted(merged, key=lambda k: (k[1], k[0])) for r in merged[key]]
+        result = writer.write_month_file(
+            DOMAIN, "holdings", flat, source="投信官方持股與備援來源（逐檔見 meta.sources）", month=month,
+            as_of=flat[-1]["report_date"], merge=lambda _old, new: new,
+            extra_meta={"market": "TW", "sources": {s: dict(sorted(d.items())) for s, d in sorted(sources.items())},
+                        "partial": {s: sorted(d) for s, d in sorted(partial.items()) if d}})
+        if result["status"] == "complete":
+            print(f"✅ tw-etf-holdings-{month}：{len({k[0] for k in merged})} 檔、{len(flat)} 列")
+        else:
+            errors.append(f"{month} 持股：{result['error']}")
+    undated = sum("基準日" in why and "早於" not in why for why in rejected.values())
+    wrong = {s: why for s, why in rejected.items() if "基準日" not in why}
+    print(f"[tw-etf-holdings] 不寫入：{undated} 檔沒有基準日；資料不合理 {wrong or '無'}")
+    return errors
+
+
+# ===== 配息與分割 =====
+def _roc_date(text):
+    parts = re.findall(r"\d+", str(text))
+    return dt.date(int(parts[0]) + 1911, int(parts[1]), int(parts[2])).isoformat() if len(parts) == 3 else None
+
+
+def _number(text):
+    return float(str(text).replace(",", ""))
+
+
+def _table(doc, source):
+    """官方回應 → 逐列物件。查無資料時為空陣列；格式不符拋出 ValueError。"""
+    if source == "TPEX":
+        doc = (doc.get("tables") or [None])[0] if isinstance(doc, dict) else None
+        if not isinstance(doc, dict) or "fields" not in doc:
+            raise ValueError("櫃買中心回應沒有表格")
+    elif not isinstance(doc, dict) or "stat" not in doc:
+        raise ValueError("證交所回應格式不符")
+    elif "fields" not in doc:
+        if "沒有符合" in doc["stat"]:
+            return []
+        raise ValueError(f"證交所回應：{doc['stat']}")
+    return [dict(zip(doc["fields"], (str(v).strip() for v in row))) for row in doc.get("data") or []]
+
+
+def dividend_events(rows, source):
+    """除權息計算結果 → 收益分配。ETF 只會除息；出現除權時停止，不猜測金額。"""
+    code, day, kinds = ("股票代號", "資料日期", "息") if source == "TWSE" else ("代號", "除權息日期", "除息")
+    events = []
+    for r in rows:
+        if not market_months.is_tw_etf(r[code]):
+            continue
+        if r["權/息"] != kinds:
+            raise ValueError(f"{r[code]} {r[day]} 的權/息為「{r['權/息']}」，不是單純除息")
+        events.append({"symbol": r[code], "event_date": _roc_date(r[day]), "event_type": "dividend", "ref": source,
+                       "value": _number(r["權值+息值"]), "detail": None})
+    return events
+
+
+def split_events(rows):
+    """證交所分割恢復買賣參考價 → 每 1 單位換成的單位數。參考價有四捨五入，比例取最接近的整數或整數分之一。"""
+    events = []
+    for r in rows:
+        ratio = _number(r["停止買賣前收盤價格"]) / _number(r["恢復買賣參考價"])
+        neat = round(ratio) if ratio >= 1 else 1 / round(1 / ratio)
+        if abs(ratio / neat - 1) > 0.01:
+            raise ValueError(f"{r['ETF代號']} 分割比例 {ratio:.4f} 不是整數倍")
+        events.append({"symbol": r["ETF代號"], "event_date": _roc_date(r["恢復買賣日期"]), "event_type": "split",
+                       "ref": "TWSE", "value": round(neat, 6), "detail": None})
+    return events
+
+
+def _retry(fetch, url, attempts=3):
+    """櫃買中心常逾時；fetch 失敗時回傳空值，稍候再試。"""
+    for left in range(attempts - 1, -1, -1):
+        doc = fetch(url)
+        if doc or not left:
+            return doc
+        time.sleep(3)
+
+
+def _months(start, end):
+    """把日期區間切成逐月的 (起日, 迄日)。"""
+    while start <= end:
+        last = min(end, (start.replace(day=1) + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1))
+        yield start, last
+        start = last + dt.timedelta(days=1)
+
+
+def write_corporate(now, fetch=fetch_json):
+    """任一官方來源失敗就整批不寫：缺少一個市場的月份會被當成已完成，之後不再補。"""
+    today = now.date()
+    start = dt.date.fromisoformat(start_date(today.isoformat(), DOMAIN))
+    events = []
+    try:
+        for name, url in EVENT_URLS.items():
+            # 櫃買中心查詢區間太長會逾時，逐月查詢；證交所連續查詢會被擋，一次查完
+            for first, last in _months(start, today) if name == "TPEX" else [(start, today)]:
+                rows = _table(_retry(fetch, url.format(first, last)), name)
+                events += split_events(rows) if name == "SPLIT" else dividend_events(rows, name)
+    except (ValueError, KeyError, ZeroDivisionError) as e:
+        return [f"配息與分割：{e}，本次不寫入"]
+    events.sort(key=lambda e: (e["event_date"], e["symbol"]))
+    written, errors = us_stock_filings.write_months("corporate", events, EVENT_SOURCE, DOMAIN, "TW")
+    print(f"[tw-etf-corporate] 查得 {len(events)} 筆配息與分割，新增或更新 {written} 筆")
+    return errors
+
+
+# ===== 基本資料 =====
+_VOLATILE = ("holdings_asof", "holdings_status")  # 持股狀態在持股月份檔
+
+
+def info_items(meta_doc, official_doc, classified_doc):
+    official = {s: f.get("official") or {} for s, f in (official_doc.get("funds") or {}).items()}
+    categories = {c["sym"]: c.get("categories") or [] for c in classified_doc.get("etfs") or []}
+    items = []
+    for etf in meta_doc["etfs"]:
+        sym, extra = etf["sym"], official.get(etf["sym"], {})
+        items.append({
+            "sym": sym, "yf": f"{sym}.TW" if etf["market"] == "TWSE" else f"{sym}.TWO", "currency": "TWD",
+            **{k: v for k, v in etf.items() if k != "sym" and k not in _VOLATILE},
+            "categories": categories.get(sym, []),
+            **{k: extra.get(k) for k in ("fund_type", "full_name", "establish_date", "manager", "custodian")},
+        })
+    return items
+
+
+def write_info(now):
+    meta_doc = _load("etf-meta.json")
+    items = info_items(meta_doc, _load("tw-etf-meta.json"), _load("etf-classified.json"))
+    path = os.path.join(writer.OUT, DOMAIN, f"{DOMAIN}-info.json")
+    try:
+        old = _load(f"{DOMAIN}/{DOMAIN}-info.json").get("items") or []
+    except (OSError, ValueError):
+        old = []
+    if len(items) < len(old) * 0.95 or len({i["sym"] for i in items}) != len(items):
+        return [f"基本資料：{len(items)} 檔（原有 {len(old)} 檔），數量異常減少或代號重複，不寫入"]
+    if items == old:
+        print("[tw-etf-info] 沒有變動")
+        return []
+    writer.atomic_write_json(path, {
+        "meta": {
+            "data_domain": DOMAIN, "data_category": "etf-info", "schema_version": "1.0.0", "version": "1.0.0",
+            "description": "台灣 ETF 基本資料（P5 TW ETF）", "status": "active", "record_count": len(items),
+            "last_updated": now.date().isoformat(), "as_of": meta_doc["meta"]["as_of"],
+            "published_at": now.isoformat(timespec="seconds"), "source": meta_doc["meta"]["source"],
+        },
+        "items": items,
+    })
+    print(f"✅ tw-etf-info：{len(items)} 檔")
+    return []
+
+
+STEPS = {"info": write_info, "market": write_market, "holdings": write_holdings, "corporate": write_corporate}
+
+
+def main(argv=None):
+    names = sys.argv[1:] if argv is None else argv
+    if not names or set(names) - set(STEPS):
+        print(f"用法：tw_etf_months.py {{{'|'.join(STEPS)}}} ...")
+        return 2
+    now, errors = dt.datetime.now(market_months.TAIPEI), []
+    for name in names:
+        try:
+            errors += STEPS[name](now)
+        except Exception as e:  # noqa: BLE001 — 單一類別失敗不可影響其他類別
+            errors.append(f"{name}：{type(e).__name__}: {e}")
+    for error in errors:
+        print(f"::warning::台股 ETF 月份檔寫入失敗，下次執行再補：{error}")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

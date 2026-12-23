@@ -136,6 +136,8 @@
 
   // 首頁總覽（indices()）只呈現這 7 檔美股 ETF；完整清單由 usEtfs() 提供
   const US_ETF_OVERVIEW = new Set(['SPY', 'IVV', 'VOO', 'QQQ', 'TLT', 'GLD', 'EEM']);
+  // 台股 ETF 只呈現這 3 檔（都在證交所上市，與 market_months.py 一致）
+  const TW_ETF_OVERVIEW = { '0050': '元大台灣50', '006208': '富邦台50', '0056': '元大高股息' };
 
   /**
    * 精簡格式（columns 寫一次、每列只放數值）→ 逐列物件；舊格式原樣回傳，格式損壞回傳 null。
@@ -196,12 +198,12 @@
     const md = data.market_data;
     if (!Array.isArray(md) || md.length < 1 || meta.record_count !== md.length) return false;
     const isUs = expectedDomain !== 'tw-etf';
-    // 美股月檔按交易日累積，識別碼為代號＋日期
-    const codes = md.filter(e => e.code || e.yf).map(e => (e.code || e.yf) + (isUs ? '|' + e.date : ''));
+    // 月檔按交易日累積，識別碼為代號＋日期
+    const codes = md.filter(e => e.code || e.yf).map(e => (e.code || e.yf) + '|' + e.date);
     if (new Set(codes).size !== codes.length) return false;
     return md.every(e => {
       const yf = e.yf || '';
-      return isUs ? (yf !== '' && !yf.includes('.')) : /\.TWO?$/.test(yf);
+      return isUs ? (yf !== '' && !yf.includes('.')) : /^00\d{2,4}[A-Z]?$/.test(e.symbol || '');
     });
   }
 
@@ -358,7 +360,8 @@
               // TW ETF：新檔有效則使用，否則 fallback 到舊資料中的 TW ETF
               let twEtfs = [];
               if (twEtfData && _validEtfMonthFile(twEtfData, 'tw-etf', month)) {
-                twEtfs = twEtfData.market_data || [];
+                twEtfs = [..._latestBySymbol(twEtfData.market_data).values()].filter(e => TW_ETF_OVERVIEW[e.symbol])
+                  .map(e => ({ ...e, yf: e.symbol + '.TW', name: TW_ETF_OVERVIEW[e.symbol], as_of: e.date }));
               } else {
                 twEtfs = extractMarketEtfs(old.etfs || [], 'tw-etf');
               }

@@ -49,10 +49,10 @@ def events_from_bars(symbol, bars, start):
     return events[::-1]
 
 
-def start_date(today):
+def start_date(today, domain="us-stock"):
     """要檢查的起始日：上個月 1 日，或最早一個還沒有股利紀錄的月份。"""
     done = set()
-    for path in glob.glob(os.path.join(writer.OUT, "us-stock", "us-stock-corporate-????-??.json")):
+    for path in glob.glob(os.path.join(writer.OUT, domain, f"{domain}-corporate-????-??.json")):
         try:
             with open(path, encoding="utf-8") as f:
                 doc = json.load(f)
