@@ -26,6 +26,7 @@ TAIPEI_TZ = ZoneInfo("Asia/Taipei")
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
+import us_month_repair  # noqa: E402
 from fetch_us_data import NY_TZ, RETURN_FIELDS, session_finalized  # noqa: E402
 from v2_2_shared_writer import atomic_write_json, write_month_file  # noqa: E402
 
@@ -168,7 +169,9 @@ def main():
         print(f"✅ US ETF 月檔寫入完成：{result.get('file')} "
               f"（累積 {result.get('record_count')} 列，本次寫入 {result.get('written')} 列）")
 
-    _write_info(etfs, Counter(row["date"] for row in records).most_common(1)[0][0], stamp)
+    trade_date = Counter(row["date"] for row in records).most_common(1)[0][0]
+    us_month_repair.repair_quietly("us-etf", trade_date)
+    _write_info(etfs, trade_date, stamp)
     return 0
 
 

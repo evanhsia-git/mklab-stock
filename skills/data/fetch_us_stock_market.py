@@ -34,6 +34,8 @@ MAX_SOURCE_AGE_DAYS = 10
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
+import us_month_repair  # noqa: E402
+from fetch_us_data import session_finalized  # noqa: E402
 from v2_2_shared_writer import write_month_file  # noqa: E402
 
 US_STOCKS_PATH = os.path.join(ROOT, "data", "us", "us-stocks.json")
@@ -47,16 +49,24 @@ def _load_us_stocks(path):
     return doc.get("stocks", []), doc.get("meta", {})
 
 
+def _fetched_at(meta):
+    """us-stocks.json 的抓取時間（UTC）；格式不符回 None。"""
+    try:
+        fetched = datetime.strptime(str(meta.get("as_of") or "").strip(), "%Y-%m-%d %H:%M:%S UTC")
+    except ValueError:
+        return None
+    return fetched.replace(tzinfo=UTC_TZ)
+
+
 def _legacy_trade_date(meta):
     """舊格式的 us-stocks.json 沒有逐檔 trade_date，以抓取當下最近一個已收盤的美東工作日推定。
 
     meta.as_of 是抓取時間（UTC），不是行情日期：台北早上抓到的是前一個美東交易日的收盤。
     """
-    try:
-        fetched = datetime.strptime(str(meta.get("as_of") or "").strip(), "%Y-%m-%d %H:%M:%S UTC")
-    except ValueError:
+    fetched = _fetched_at(meta)
+    if fetched is None:
         return None
-    local = fetched.replace(tzinfo=UTC_TZ).astimezone(NY_TZ)
+    local = fetched.astimezone(NY_TZ)
     day = local.date() if local.hour >= 16 else local.date() - timedelta(days=1)
     while day.weekday() >= 5:
         day -= timedelta(days=1)
@@ -93,7 +103,7 @@ def _check_source_freshness(source_date):
     return "complete", f"來源日期 {source_date.isoformat()} 新鮮（與台北今日相差 {age_days} 天）"
 
 
-def _convert_to_market_data(stocks, trade_dates, month):
+def _convert_to_market_data(stocks, trade_dates, month, fetched=None):
     """將 us-stocks.json 轉換為月份檔 market_data；回傳 (records, 未寫入的代號)。
 
     chg 已是漲跌幅（%），直接對應 chg_pct；昨收取來源的 prev_close，不由漲跌幅反推。
@@ -115,7 +125,7 @@ def _convert_to_market_data(stocks, trade_dates, month):
             "close": stk["price"],
             "prev_close": stk.get("prev_close"),
             "chg_pct": stk.get("chg"),
-            "finalized": None,
+            "finalized": session_finalized(trade_date, fetched) if fetched else None,
             "chg_20d": stk.get("chg_20d"),
         })
     return market_data, skipped
@@ -159,7 +169,7 @@ def main():
     print(f"📊 從 us-stocks.json 讀取 {len(stocks)} 檔個股")
     print(f"📅 行情日期：{as_of}，月份檔：{month}")
 
-    market_data, skipped = _convert_to_market_data(stocks, trade_dates, month)
+    market_data, skipped = _convert_to_market_data(stocks, trade_dates, month, _fetched_at(meta))
     print(f"🔄 轉換完成：{len(market_data)} 筆 market_data 記錄（行情日期 {as_of}）")
     if skipped:
         print(f"⚠️ 無有效價格或本月交易日，未寫入：{'、'.join(skipped)}")
@@ -188,6 +198,7 @@ def main():
             f"✅ US Stock 月檔寫入完成：{result.get('file')} "
             f"({result.get('record_count')} 檔，寫入 {result.get('written')} 筆)"
         )
+        us_month_repair.repair_quietly("us-stock", as_of)
         return 0
     elif status == "partial":
         print(
