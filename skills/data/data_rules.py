@@ -214,6 +214,12 @@ def capital_unit_plausible(capitals_twd: List[float]) -> bool:
     return 1e7 <= med <= 5e10
 
 
+def is_foreign_currency_etf(sym: Any) -> bool:
+    """外幣計價的 ETF 級別（代號第 6 碼為 K、M、S、C）：價格是美元或人民幣，不可直接當成台幣市值。"""
+    text = str(sym or "")
+    return len(text) == 6 and text.startswith("00") and text[-1] in "KMSC"
+
+
 def market_cap_from_shares(price: Any, shares: Any) -> Optional[float]:
     """市值 = 收盤 × 已發行普通股數。任一無效回傳 None（不補 0）。
 

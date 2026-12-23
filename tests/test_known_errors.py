@@ -742,8 +742,8 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import data_rules as _dr  # noqa: E402
 _us_delisted_doc = _jload("data/reference/us-delisted-securities.json")
 _us_delisted = _dr.verified_delisted_symbols(_us_delisted_doc, market="US")
-check("SEC 退市登錄：EA/KVUE/WBD 三檔均有官方文件與有效日期",
-      _us_delisted == {"EA", "KVUE", "WBD"}, f"delisted={sorted(_us_delisted)}")
+check("SEC 退市登錄：每檔均有官方文件與有效日期",
+      _us_delisted == set(_us_delisted_doc["securities"]) and {"EA", "KVUE", "WBD"} <= _us_delisted, f"delisted={sorted(_us_delisted)}")
 check("美股候選池：排除已退市代號但保留仍在市股票",
       _dr.filter_delisted_symbols(["EA", "AAPL", "KVUE", "MSFT", "WBD"],
                                   _us_delisted_doc, market="US") == ["AAPL", "MSFT"])
@@ -754,6 +754,13 @@ _fake_delisted = {"schema_version": "1.0.0", "market": "US", "securities": {
 }}
 check("SEC 退市登錄：非 SEC 網域不得排除代號",
       _dr.verified_delisted_symbols(_fake_delisted, market="US") == set())
+import import_official_fundamentals as _iof  # noqa: E402
+_pa = lambda **row: _iof.parent_amount(row, _iof.EQ_PARENT_COLS, _iof.EQ_MINORITY_COLS, _iof.EQ_TOTAL_COLS)
+check("母公司權益：各產業欄名皆可讀，無子公司者用合計，有非控制權益卻缺母公司金額則不推算",
+      _pa(歸屬於母公司業主權益合計="50", 權益總計="60", 非控制權益="10") == 50
+      and _pa(歸屬於母公司業主之權益="70", 權益總額="80") == 70
+      and _pa(權益總計="60", 非控制權益="") == 60 and _pa(權益總計="60", 非控制權益="0.00") == 60
+      and _pa(權益總計="60", 非控制權益="10") is None)
 _r = {"price": 20.0, "eps": -1.5, "pe_official": 15.0}
 _dr.apply_pe_from_eps(_r)
 check("虧損公司（EPS≤0）pe 必為 null（不退回官方公告 PE）",

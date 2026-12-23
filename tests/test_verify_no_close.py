@@ -360,5 +360,15 @@ class HoldingsSourceTest(unittest.TestCase):
                 self.fetch(page)
 
 
+class SnapshotCandidateTests(unittest.TestCase):
+    def test_latest_null_close_and_pre_delisting_absence(self):
+        snaps = [("2026-12-17", {"A": 1.0, "X": 2.0, "N": None}), ("2026-12-18", {"A": 1.0}),
+                 ("2026-12-21", {"A": None, "B": None, "C": 3.0})]
+        registry = {"symbols": {"B": {"no_close": ["2026-12-21"], "no_row": []}}}
+        got = v.snapshot_candidates(snaps, registry, {"X": {"delisting_date": "2026-12-21"},
+                                                      "Y": {"delisting_date": "2026-12-21"}})
+        self.assertEqual(got, {"A": {"2026-12-21"}, "X": {"2026-12-18"}})
+
+
 if __name__ == "__main__":
     unittest.main()

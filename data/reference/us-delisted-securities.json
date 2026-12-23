@@ -3,6 +3,15 @@
   "market": "US",
   "note": "只登錄有 SEC 官方文件證明已自交易所下市的美股代號。用途：排除現行個股候選池、SEC EDGAR 審計分母與抓取任務；不刪除任何既有歷史 K 線或歷史紀錄。",
   "securities": {
+    "AES": {
+      "name": "The AES Corporation",
+      "cik": "0000874761",
+      "status": "delisted",
+      "delisting_date": "2026-12-12",
+      "filing_form": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/0000874761/000114036126046491/ef20086799_8k.htm",
+      "source_note": "SEC Form 8-K dated 2026-12-02 states NYSE filed Form 25 on 2026-12-02 and the company expects the common stock to be delisted on 2026-12-12."
+    },
     "EA": {
       "name": "Electronic Arts Inc.",
       "cik": "0000712515",
@@ -20,6 +29,15 @@
       "filing_form": "8-K",
       "source_url": "https://www.sec.gov/Archives/edgar/data/1944048/000110465926122777/tm2628620d5_8k.htm",
       "source_note": "SEC Form 8-K dated 2026-11-04 states NYSE filed Form 25-NSE on 2026-11-02 and the KVUE common stock delisting date is 2026-11-12."
+    },
+    "TECH": {
+      "name": "Bio-Techne Corporation",
+      "cik": "0000842023",
+      "status": "delisted",
+      "delisting_date": "2026-12-02",
+      "filing_form": "8-K",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/842023/000114036126046493/ef20086889_8k.htm",
+      "source_note": "SEC Form 8-K dated 2026-12-02, Item 3.01: common stock ceased trading before the Nasdaq opening on 2026-12-02 after the merger closed, and Nasdaq was asked to file Form 25. delisting_date is the date trading ceased."
     },
     "WBD": {
       "name": "Warner Bros. Discovery, Inc.",

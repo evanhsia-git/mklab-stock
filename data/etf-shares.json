@@ -1,7 +1,7 @@
 {
-  "source": "TWSE openapi t187ap47_L（官方，含發行單位數）＋ TPEx api/etfFilter（官方宣告，無單位數，shares_stock=null）",
+  "source": "上市：TWSE openapi t187ap47_L 發行單位數；上櫃：TWSE 基本市況報導 all_etf.txt 已發行受益權單位數（皆為官方資料）",
   "updated": "2026-12-24",
-  "note": "ETF market_cap（億元）= 收盤價 × shares_stock / 100,000,000，由 fetch_data.py 計算。TPEx ETF 暫無官方發行單位數 API，shares_stock 為 null，market_cap 待補充；本檔案僅紀錄官方可驗證之發行張數，絕不捏造。",
+  "note": "ETF 市值（元）= 收盤價 × shares_stock，由 fetch_data.py 計算；外幣計價級別不計台幣市值。",
   "etf": {
     "00400A": {
       "name": "主動國泰動能高息",
@@ -106,11 +106,11 @@
       "name": "主動統一前沿科技",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 477576,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 477576000,
       "net_assets_100m": 43.08,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00412A": {
       "name": "主動安聯亞半導體",
@@ -323,11 +323,11 @@
       "name": "元大富櫃50",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 32946,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 32946000,
       "net_assets_100m": 9.04,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "006203": {
       "name": "元大MSCI台灣",
@@ -846,11 +846,11 @@
       "name": "元大美債20年",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 5628692,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 5628692000,
       "net_assets_100m": 1531.67,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00680L": {
       "name": "元大美債20正2",
@@ -919,21 +919,21 @@
       "name": "國泰20年美債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 3757380,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 3757380380,
       "net_assets_100m": 1055.59,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00687C": {
       "name": "國泰20年美債+櫃U(美元)",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2034,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2034986,
       "net_assets_100m": 0.18,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00688L": {
       "name": "國泰20年美債正2",
@@ -993,41 +993,41 @@
       "name": "富邦美債1-3",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 26576,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 26576000,
       "net_assets_100m": 13.73,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00695B": {
       "name": "富邦美債7-10",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 36686,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 36686000,
       "net_assets_100m": 13.83,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00696B": {
       "name": "富邦美債20年",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 599681,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 599681000,
       "net_assets_100m": 171.25,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00697B": {
       "name": "元大美債7-10",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 66712,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 66712000,
       "net_assets_100m": 23.11,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00698L": {
       "name": "元大美債7-10正2",
@@ -1213,81 +1213,81 @@
       "name": "元大美債1-3",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 296014,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 296014000,
       "net_assets_100m": 96.23,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00720B": {
       "name": "元大投資級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 4028109,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 4028109000,
       "net_assets_100m": 1286.25,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00722B": {
       "name": "群益投資級電信債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1445739,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1445739000,
       "net_assets_100m": 490.08,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00723B": {
       "name": "群益投資級科技債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1537083,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1537083000,
       "net_assets_100m": 434.19,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00724B": {
       "name": "群益投資級金融債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 3049775,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 3049775000,
       "net_assets_100m": 986.24,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00725B": {
       "name": "國泰投資級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 3711706,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 3711706000,
       "net_assets_100m": 1275.45,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00726B": {
       "name": "國泰新興投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1190989,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1190989000,
       "net_assets_100m": 379.81,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00727B": {
       "name": "國泰優選非投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 57689,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 57689000,
       "net_assets_100m": 22.39,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00728": {
       "name": "第一金工業30",
@@ -1347,11 +1347,11 @@
       "name": "台新JPM新興債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 24979,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 24979000,
       "net_assets_100m": 3.84,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00735": {
       "name": "國泰臺韓科技",
@@ -1402,21 +1402,21 @@
       "name": "富邦全球投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2330971,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2330971000,
       "net_assets_100m": 834.13,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00741B": {
       "name": "富邦全球非投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 13128,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 13128000,
       "net_assets_100m": 4.94,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00742": {
       "name": "新光內需收益",
@@ -1440,41 +1440,41 @@
       "name": "富邦A級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2596464,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2596464000,
       "net_assets_100m": 896.39,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00749B": {
       "name": "凱基新興債10+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 958000,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 958000000,
       "net_assets_100m": 303.6,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00750B": {
       "name": "凱基科技債10+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 162000,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 162000000,
       "net_assets_100m": 50.46,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00751B": {
       "name": "元大AAA至A公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 5062603,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 5062603000,
       "net_assets_100m": 1542.1,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00752": {
       "name": "中信中國50",
@@ -1498,31 +1498,31 @@
       "name": "群益AAA-AA公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1320400,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1320400000,
       "net_assets_100m": 413.33,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00755B": {
       "name": "群益投資級公用債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 296230,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 296230000,
       "net_assets_100m": 94.82,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00756B": {
       "name": "群益投等新興公債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1230800,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1230800000,
       "net_assets_100m": 372.18,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00757": {
       "name": "統一FANG+",
@@ -1537,41 +1537,41 @@
       "name": "復華能源債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 5525,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 5525000,
       "net_assets_100m": 2.8,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00759B": {
       "name": "復華製藥債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 47525,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 47525000,
       "net_assets_100m": 25.39,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00760B": {
       "name": "復華新興企業債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 435020,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 435020000,
       "net_assets_100m": 228.85,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00761B": {
       "name": "國泰A級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2679089,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2679089000,
       "net_assets_100m": 911.25,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00762": {
       "name": "元大全球AI",
@@ -1595,11 +1595,11 @@
       "name": "群益25年美債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1548500,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1548500000,
       "net_assets_100m": 412.22,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00766L": {
       "name": "台新MSCI中國正2",
@@ -1623,11 +1623,11 @@
       "name": "復華20年美債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 771600,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 771600000,
       "net_assets_100m": 377.84,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00770": {
       "name": "國泰標普北美科技ETF基金",
@@ -1651,21 +1651,21 @@
       "name": "中信高評級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 3297790,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 3297790000,
       "net_assets_100m": 1085.03,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00773B": {
       "name": "中信優先金融債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2525790,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2525790000,
       "net_assets_100m": 882.27,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00774B": {
       "name": "新光中國政金綠債",
@@ -1707,61 +1707,61 @@
       "name": "凱基AAA至A公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2155650,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2155650000,
       "net_assets_100m": 674.18,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00778B": {
       "name": "凱基金融債20+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1522650,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1522650000,
       "net_assets_100m": 508.44,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00779B": {
       "name": "凱基美債25+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1214650,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1214650000,
       "net_assets_100m": 330.45,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00780B": {
       "name": "國泰A級金融債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 245102,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 245102000,
       "net_assets_100m": 90.5,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00781B": {
       "name": "國泰A級科技債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 14836,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 14836000,
       "net_assets_100m": 2.37,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00782B": {
       "name": "國泰A級公用債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 19467,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 19467000,
       "net_assets_100m": 6.14,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00783": {
       "name": "富邦中証500",
@@ -1776,91 +1776,91 @@
       "name": "富邦金融投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1062966,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1062966000,
       "net_assets_100m": 360.51,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00786B": {
       "name": "元大10年IG銀行債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 18066,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 18066000,
       "net_assets_100m": 6.13,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00787B": {
       "name": "元大10年IG醫療債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 10806,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 10806000,
       "net_assets_100m": 3.6,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00788B": {
       "name": "元大10年IG電能債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 20706,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 20706000,
       "net_assets_100m": 6.64,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00789B": {
       "name": "復華公司債A3",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 497100,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 497100000,
       "net_assets_100m": 211.4,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00791B": {
       "name": "復華信用債1-5Y",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 281100,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 281100000,
       "net_assets_100m": 162.22,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00792B": {
       "name": "群益A級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2441115,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2441115000,
       "net_assets_100m": 698.37,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00795B": {
       "name": "中信美國公債20年",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1424098,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1424098000,
       "net_assets_100m": 378.72,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00799B": {
       "name": "國泰A級醫療債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 23536,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 23536000,
       "net_assets_100m": 7.09,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "0080": {
       "name": "恒中國",
@@ -1902,101 +1902,101 @@
       "name": "第一金金融債10+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 18198,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 18198000,
       "net_assets_100m": 6.03,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00836B": {
       "name": "永豐10年A公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 665541,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 665541000,
       "net_assets_100m": 185.33,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00840B": {
       "name": "凱基IG精選15+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 59431,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 59431000,
       "net_assets_100m": 17.12,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00841B": {
       "name": "凱基AAA-AA公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 70440,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 70440000,
       "net_assets_100m": 19.4,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00842B": {
       "name": "台新美元銀行債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 21267,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 21267000,
       "net_assets_100m": 6.6,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00844B": {
       "name": "台新15年IG金融債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 245175,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 245175000,
       "net_assets_100m": 75.45,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00845B": {
       "name": "富邦新興投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 237051,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 237051000,
       "net_assets_100m": 78.04,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00846B": {
       "name": "富邦歐洲銀行債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 74350,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 74350000,
       "net_assets_100m": 26.45,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00848B": {
       "name": "中信新興亞洲債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 136066,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 136066000,
       "net_assets_100m": 45.06,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00849B": {
       "name": "中信EM主權債0-5",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 486106,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 486106000,
       "net_assets_100m": 185.71,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00850": {
       "name": "元大臺灣ESG永續",
@@ -2029,61 +2029,61 @@
       "name": "統一美債10年Aa-A",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 176634,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 176634000,
       "net_assets_100m": 47.28,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00856B": {
       "name": "永豐1-3年美公債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 3792,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 3792000,
       "net_assets_100m": 1.47,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00857B": {
       "name": "永豐20年美公債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 471268,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 471268000,
       "net_assets_100m": 109.66,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00858": {
       "name": "永豐美國500大",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 112874,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 112874000,
       "net_assets_100m": 41.5,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00859B": {
       "name": "群益0-1年美債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 38511,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 38511000,
       "net_assets_100m": 13.49,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00860B": {
       "name": "群益1-5Y投資級債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2171,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2171000,
       "net_assets_100m": 1.04,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00861": {
       "name": "元大全球未來通訊",
@@ -2098,31 +2098,31 @@
       "name": "中信投資級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 930381,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 930381000,
       "net_assets_100m": 268.42,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00863B": {
       "name": "中信全球電信債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 511964,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 511964000,
       "net_assets_100m": 154.94,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00864B": {
       "name": "中信美國公債0-1",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 111222,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 111222000,
       "net_assets_100m": 48.9,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00865B": {
       "name": "國泰US短期公債",
@@ -2146,21 +2146,21 @@
       "name": "台新A-BBB電信債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 565150,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 565150000,
       "net_assets_100m": 165.91,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00870B": {
       "name": "元大15年EM主權債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 564151,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 564151000,
       "net_assets_100m": 153.11,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00875": {
       "name": "國泰網路資安ETF",
@@ -2184,11 +2184,11 @@
       "name": "復華中國5G",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 182288,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 182288000,
       "net_assets_100m": 42.13,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00878": {
       "name": "國泰永續高股息",
@@ -2221,11 +2221,11 @@
       "name": "中信低碳新興債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 75940,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 75940000,
       "net_assets_100m": 21.29,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00885": {
       "name": "富邦越南",
@@ -2240,41 +2240,41 @@
       "name": "永豐美國科技",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 4451,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 4451000,
       "net_assets_100m": 2.12,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00887": {
       "name": "永豐中國科技50大",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 455851,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 455851000,
       "net_assets_100m": 60.22,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00888": {
       "name": "永豐台灣ESG",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 778978,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 778978000,
       "net_assets_100m": 211.44,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00890B": {
       "name": "凱基ESG BBB債15+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 17764,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 17764000,
       "net_assets_100m": 5.67,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00891": {
       "name": "中信關鍵半導體",
@@ -2604,11 +2604,11 @@
       "name": "中信上櫃ESG30",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 51856,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 51856000,
       "net_assets_100m": 12.66,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00929": {
       "name": "復華台灣科技優息",
@@ -2632,11 +2632,11 @@
       "name": "統一美債20年",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2419398,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2419398000,
       "net_assets_100m": 290.05,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00932": {
       "name": "兆豐永續高息等權",
@@ -2651,11 +2651,11 @@
       "name": "國泰10Y+金融債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 6766958,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 6766958000,
       "net_assets_100m": 1059.79,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00934": {
       "name": "中信成長高股息",
@@ -2688,11 +2688,11 @@
       "name": "群益ESG投等債20+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 16015305,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 16015305000,
       "net_assets_100m": 2320.72,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00938": {
       "name": "凱基優選30",
@@ -2734,11 +2734,11 @@
       "name": "台新美A公司債20+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 2200459,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 2200459000,
       "net_assets_100m": 280.16,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00943": {
       "name": "兆豐電子高息等權",
@@ -2789,11 +2789,11 @@
       "name": "中信優息投資級債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 4279427,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 4279427000,
       "net_assets_100m": 395.3,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00949": {
       "name": "復華日本龍頭",
@@ -2808,11 +2808,11 @@
       "name": "凱基A級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 4165309,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 4165309000,
       "net_assets_100m": 558.59,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00951": {
       "name": "台新日本半導體ETF",
@@ -2854,11 +2854,11 @@
       "name": "中信日本商社",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 437431,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 437431000,
       "net_assets_100m": 75.58,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00956": {
       "name": "中信日經高股息",
@@ -2873,31 +2873,31 @@
       "name": "兆豐US優選投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 176263,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 176263000,
       "net_assets_100m": 23.58,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00958B": {
       "name": "永豐ESG銀行債15+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 117271,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 117271000,
       "net_assets_100m": 10.43,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00959B": {
       "name": "大華投等美債15Y+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 475336,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 475336000,
       "net_assets_100m": 44.3,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00960": {
       "name": "野村全球航運龍頭",
@@ -2957,51 +2957,51 @@
       "name": "統一ESG投等債15+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 102732,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 102732000,
       "net_assets_100m": 15.43,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00967B": {
       "name": "元大優息美債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 164907,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 164907000,
       "net_assets_100m": 15.17,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00968B": {
       "name": "元大優息投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 807511,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 807511000,
       "net_assets_100m": 74.63,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00969B": {
       "name": "元大零息超長美債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 88133,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 88133000,
       "net_assets_100m": 9.63,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00970B": {
       "name": "台新BBB投等債20+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 363729,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 363729000,
       "net_assets_100m": 33.45,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00971": {
       "name": "野村美國研發龍頭",
@@ -3079,21 +3079,21 @@
       "name": "台新標普500",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 11161,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 11161000,
       "net_assets_100m": 1.55,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "009807": {
       "name": "台新標普科技精選",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 9260,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 9260000,
       "net_assets_100m": 1.64,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "009808": {
       "name": "華南永昌優選50",
@@ -3126,31 +3126,31 @@
       "name": "台新特選IG債10+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 47069,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 47069000,
       "net_assets_100m": 4.61,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00980D": {
       "name": "主動聯博投等入息",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 97957,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 97957000,
       "net_assets_100m": 19.09,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00980T": {
       "name": "平衡凱基美國TOP",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 75918,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 75918000,
       "net_assets_100m": 8.83,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "009810": {
       "name": "玉山全球藍籌100",
@@ -3192,21 +3192,21 @@
       "name": "富邦標普500",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 153576,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 153576000,
       "net_assets_100m": 17.53,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "009815": {
       "name": "大華美國MAG7+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 393170,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 393170000,
       "net_assets_100m": 45.82,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "009816": {
       "name": "凱基台灣TOP50",
@@ -3257,21 +3257,21 @@
       "name": "第一金優選非投債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 1462613,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 1462613000,
       "net_assets_100m": 136.74,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00981D": {
       "name": "主動中信非投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 458800,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 458800000,
       "net_assets_100m": 48.61,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00981T": {
       "name": "平衡凱基雙核收息",
@@ -3304,21 +3304,21 @@
       "name": "華南永昌未來金融",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 64556,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 64556000,
       "net_assets_100m": 5.71,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "009823": {
       "name": "群益 S&P500",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 315317,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 315317000,
       "net_assets_100m": 33.94,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "009824": {
       "name": "群益美國科技巨頭ETF基金",
@@ -3333,11 +3333,11 @@
       "name": "聯邦美國金融創新",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 105708,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 105708000,
       "net_assets_100m": 10.51,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "009826": {
       "name": "貝萊德世界股票",
@@ -3388,11 +3388,11 @@
       "name": "FT投資級債20+",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 24900,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 24900000,
       "net_assets_100m": 2.37,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00982D": {
       "name": "主動富邦動態入息",
@@ -3488,11 +3488,11 @@
       "name": "大華優利美公債20",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 18653,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 18653000,
       "net_assets_100m": 3.05,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00983D": {
       "name": "主動富邦複合收益",
@@ -3516,11 +3516,11 @@
       "name": "大華優利美A債15",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 93433,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 93433000,
       "net_assets_100m": 17.31,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00984D": {
       "name": "主動聯博全球非投",
@@ -3553,11 +3553,11 @@
       "name": "主動貝萊德優投等",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 112732,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 112732000,
       "net_assets_100m": 11.63,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00986A": {
       "name": "主動台新龍頭成長",
@@ -3582,11 +3582,11 @@
       "name": "主動復華金融債息",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 130177,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 130177000,
       "net_assets_100m": 19.36,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00987A": {
       "name": "主動台新優勢成長",
@@ -3601,21 +3601,21 @@
       "name": "野村10+澳洲公債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 69827,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 69827000,
       "net_assets_100m": 10.93,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00987D": {
       "name": "主動統一美債量化",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 56023,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 56023000,
       "net_assets_100m": 7.68,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00988A": {
       "name": "主動統一全球創新",
@@ -3630,11 +3630,11 @@
       "name": "玉山嚴選非投債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 150333,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 150333000,
       "net_assets_100m": 29.57,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00989A": {
       "name": "主動摩根美國科技",
@@ -3649,11 +3649,11 @@
       "name": "台新美國非投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 92952,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 92952000,
       "net_assets_100m": 11.11,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00990A": {
       "name": "主動元大AI新經濟",
@@ -3668,11 +3668,11 @@
       "name": "國泰收益非投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 110350,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 110350000,
       "net_assets_100m": 10.35,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00991A": {
       "name": "主動復華未來50",
@@ -3705,11 +3705,11 @@
       "name": "街口優息非投債",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 31614,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 31614000,
       "net_assets_100m": 3.15,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00993A": {
       "name": "主動安聯台灣",
@@ -3719,6 +3719,15 @@
       "unit": "張",
       "shares_stock": 779591000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
+    },
+    "00993B": {
+      "name": "匯理A級公司債",
+      "full_name": "",
+      "market": "TPEx",
+      "shares": 149822,
+      "unit": "張",
+      "shares_stock": 149822000,
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00994A": {
       "name": "主動第一金台股優",
@@ -3760,11 +3769,11 @@
       "name": "主動復華金融股息",
       "full_name": "",
       "market": "TPEx",
-      "shares": null,
+      "shares": 425609,
       "unit": "張",
-      "shares_stock": null,
+      "shares_stock": 425609000,
       "net_assets_100m": 66.54,
-      "source_url": "https://info.tpex.org.tw/api/etfFilter"
+      "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
     "00999A": {
       "name": "主動野村臺灣高息",
