@@ -332,6 +332,9 @@ jobs:
           # 注意：預告只代表暫停先賣後買當沖，不代表全面停牌；planned 不會清除行情。
           python skills/data/fetch_split_schedule.py --register
           python skills/data/sanitize_snapshot.py
+          # 清理前先向官方核對同價同量的可疑列；核對失敗時該列保留，不會被刪除
+          timeout 240 python skills/data/verify_no_close.py --suspects --max-days 20 \
+            || echo "::warning::同價同量可疑列官方核對未完成，本次保留不刪"
           python skills/data/repair_history.py && python skills/data/detect_corporate_actions.py
           # 2026-12-10（Ivan）：順序修正——build_kline 必須在 compute_indicators 之前。
           # 原順序 compute_indicators(L156) → build_kline(L161) 使 stocks.json 的 chg_*
