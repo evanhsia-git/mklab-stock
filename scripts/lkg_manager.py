@@ -71,11 +71,11 @@ def verify_evidence(sha):
     Returns dict(evidence_ok, qa_run_id, pages_id, pages_sha, details)。
     """
     ev = {"qa_ok": False, "pages_ok": False, "details": []}
-    # 1) QA run：qa-gate workflow 對本 SHA 最新一次 conclusion=success
-    r = gh("run", "list", "--workflow=qa-gate.yml", "--limit", "20", "--json",
-           "headSha,conclusion,databaseId,status")
+    # 1) QA run：github-pages 先跑 qa-gate 再部署，成功即代表本 SHA 通過檢查（PR 只做建置，不算）
+    r = gh("run", "list", "--workflow=github-pages.yml", "--limit", "20", "--json",
+           "headSha,conclusion,databaseId,status,event")
     if r.returncode == 0 and r.stdout.strip():
-        runs = [x for x in json.loads(r.stdout) if x.get("headSha") == sha]
+        runs = [x for x in json.loads(r.stdout) if x.get("headSha") == sha and x.get("event") != "pull_request"]
         good = [x for x in runs if x.get("conclusion") == "success"]
         if good:
             ev["qa_ok"] = True

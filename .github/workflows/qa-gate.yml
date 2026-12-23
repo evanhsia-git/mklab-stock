@@ -1,20 +1,8 @@
 name: qa-gate
 
+# 正式版本（main）的檢查由 github-pages.yml 呼叫本檔執行，通過才部署；PR 由本檔直接觸發。
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - '**.py'
-      - '**.html'
-      - 'data/**'
-      - 'skills/**'
-      - 'assets/js/**'
-      - 'assets/css/**'
-      - '**.json'
-      - '**.js'
-      - '**.css'
-      - '.github/workflows/**'
+  workflow_call:
   pull_request:
     branches:
       - main
@@ -31,7 +19,7 @@ on:
       - '.github/workflows/**'
 
 concurrency:
-  group: qa-gate-${{ github.event.pull_request.number || github.ref }}
+  group: qa-gate-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -40,6 +28,7 @@ permissions:
 jobs:
   qa-gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # 此 job 即 status check「qa-gate / qa-gate」。
     # 若要讓它真正「阻擋不合規的 push/merge」，請在分支保護規則加入此 status check：
     #   Settings → Branches → main → Require status checks to pass before merging → 勾選 "qa-gate / qa-gate"

@@ -107,7 +107,7 @@ mklab-stock/
 └── .github/workflows/
     ├── daily-update.yml            # 每日資料更新
     ├── qa-gate.yml                 # 品質檢查與測試
-    ├── github-pages.yml            # 建置與部署網站
+    ├── github-pages.yml            # 檢查通過後建置與部署網站
     ├── watchdog.yml                # 檢查排程是否漏跑，逾時時啟動補跑
     ├── telegram-notify.yml、telegram-test.yml   # 通知
     └── lkg-promote.yml、backfill-futures-etf.yml   # 手動維護工具
@@ -174,7 +174,7 @@ python scripts/mklab_db_quality.py --mode user --data-dir data    # 資料庫檢
 ## 部署
 
 1. 在 GitHub 的 Settings → Pages，將 Source 設為 **GitHub Actions**。
-2. 推送到 `main`，或等 `daily-update` 完成後，`github-pages.yml` 會自動部署。
+2. 推送到 `main`，或等 `daily-update` 完成後，`github-pages.yml` 會先跑品質檢查與測試，通過才部署；沒通過時網站停在上一版。
 
 以下 Repository secret 都是選用，未設定時只停用該項功能，網站與資料更新照常運作：
 

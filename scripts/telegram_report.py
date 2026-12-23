@@ -9,9 +9,10 @@ daily-update / qa-gate / pages-build-deployment 三個 workflow 的完成事件�
 - daily-update success：僅當「daily」job 為 success 時發每日報告（一則彙總）；
   其他班（weekly-roe/us-market/…）的 run 一律靜默
 - daily-update failure/cancelled：一則 P0 彙整告警（列所有非成功 job）
-- qa-gate failure：一則告警，分清楚是修改中的 PR 或正式版本，並列出沒過的測試
+- qa-gate failure（PR 與正式版本）：一則告警，分清楚是修改中的 PR 或正式版本，並列出沒過的測試
   （job log）與資料檢查（artifact 的 qa-result.json）；success 靜默（每日報告的 QA 欄已涵蓋）
-- pages-build-deployment：success 靜默（常態）；failure 一則 P0
+- github-pages（正式版本先檢查再部署）：success 靜默；檢查沒過發上述檢查告警，
+  部署本身失敗發部署告警，兩者都是一則 P0
 - 通知模組自身失敗不再觸發通知（本 workflow 不被自己監聽，無循環）
 
 資料誠信：
@@ -364,9 +365,11 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
 
     qa_state, qa_line = "UNKNOWN", "無法確認（查不到檢查結果）"
     try:
-        runs = _get(f"{API}/actions/workflows/qa-gate.yml/runs?per_page=5", token)
+        runs = _get(f"{API}/actions/workflows/github-pages.yml/runs?branch=main&per_page=10", token)
         for item in runs.get("workflow_runs", []):
-            conclusion = item.get("conclusion")
+            if item.get("event") == "pull_request" or item.get("conclusion") in (None, "skipped"):
+                continue
+            conclusion = _qa_conclusion(item.get("id"), token)
             if conclusion in ("success", "failure", "cancelled"):
                 qa_state = conclusion
                 qa_line = {"success": "通過", "failure": "沒有通過", "cancelled": "已取消，沒有結果"}[conclusion]
@@ -628,6 +631,14 @@ def _failed_tests(log: str) -> list[tuple[str, list[str]]]:
     return found
 
 
+def _qa_conclusion(run_id, token: str | None) -> str | None:
+    """github-pages run 內檢查工作（qa-gate）的結果；沒有這個工作時回 None。"""
+    jobs = _get(f"{API}/actions/runs/{run_id}/jobs", token).get("jobs", [])
+    conclusion = next((j.get("conclusion") for j in jobs
+                       if str(j.get("name")).startswith("qa-gate")), None)
+    return "failure" if conclusion in FAILED_CONCLUSIONS else conclusion
+
+
 def _failed_step(run_id, token: str | None) -> tuple[str, list[tuple[str, list[str]]]]:
     """失敗的步驟名稱；若是程式測試，另附沒過的測試。查不到時回空值。"""
     try:
@@ -671,9 +682,8 @@ def build_qa_alert(run, token: str | None) -> str:
         what = "檢查沒有跑完"
 
     scope = _scope_lines(run)
-    # 部署（github-pages.yml）不等 qa-gate，正式版本失敗時不可寫成已暫停發布。
     lines = [f"🔧 MKLAB-STOCK PR 的{what}" if scope else f"🚨 MKLAB-STOCK 正式版本的{what}",
-             *(scope or ["影響：網站部署不會因此停止，新內容可能已經上線，請儘快確認"]),
+             *(scope or ["影響：這個版本不會上線，網站停在上一個通過檢查的版本"]),
              f"開始時間：{_fmt_dt(run.get('run_started_at'))}", ""]
     if tests:
         lines.append("沒通過的測試：")
@@ -871,7 +881,13 @@ def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
         # success / skipped / neutral 等狀態靜默；非 success 仍由 branch protection 擋住。
         return False, ""
     if key == "pages":
-        if conclusion == "failure":
+        if conclusion in FAILED_CONCLUSIONS:
+            if run.get("event") != "pull_request":
+                try:
+                    if _qa_conclusion(run.get("id"), token) == "failure":
+                        return True, build_qa_alert(run, token)
+                except Exception as exc:  # noqa: BLE001 — 分不出原因時仍要告警
+                    print(f"[warn] 檢查工作查詢: {mask_secret(str(exc))[:80]}", file=sys.stderr)
             return True, build_pages_alert(run, token)
         return False, ""
     return False, ""

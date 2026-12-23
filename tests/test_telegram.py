@@ -387,7 +387,7 @@ class 分派規則(unittest.TestCase):
         self.assertIn("正式版本的檢查沒有跑完", msg)
         self.assertIn("找不到報告檔", msg)
         self.assertNotIn("沒有通過", msg)
-        self.assertNotIn("暫停發布", msg, "部署不等 qa-gate，不得宣稱已暫停")
+        self.assertIn("網站停在上一個通過檢查的版本", msg)
 
     def test_04a_程式測試失敗寫出測試名稱與PR(self):
         log = "\n".join("2026-12-23T04:28:00.0000000Z " + line for line in (
@@ -427,6 +427,26 @@ class 分派規則(unittest.TestCase):
         _, msg = tr.decide_and_build("github-pages", "failure", dict(RUN, event="pull_request"), self.token)
         self.assertIn("網站建置測試沒有通過", msg)
         self.assertNotIn("舊版本", msg)
+
+    def test_04c_正式版本檢查沒過與部署失敗分開通知(self):
+        def notice(qa, deploy):
+            jobs = {"jobs": [
+                {"id": 1, "name": "qa-gate / qa-gate", "conclusion": qa, "steps": [
+                    {"name": "判定結果", "conclusion": qa}]},
+                {"id": 2, "name": "deploy", "conclusion": deploy, "steps": []}]}
+            report = {"allow_deploy": False, "checks": [{"status": "ERROR", "name": "股票代號唯一", "detail": "2330 重複"}]}
+            with mock.patch.object(tr, "_get", return_value=jobs), \
+                 mock.patch.object(tr, "_fetch_qa_report", return_value=(report, "")):
+                return tr.decide_and_build("github-pages", "failure", dict(RUN, event="push"), self.token)
+        notify, msg = notice("failure", "skipped")
+        self.assertTrue(notify)
+        self.assertIn("正式版本的資料檢查沒有通過", msg)
+        self.assertIn("這個版本不會上線", msg)
+        self.assertIn("• 股票代號唯一\n  2330 重複", msg)
+        notify, msg = notice("success", "failure")
+        self.assertTrue(notify)
+        self.assertIn("網站部署失敗", msg)
+        self.assertNotIn("檢查沒有通過", msg)
 
     def test_05_qa_gate_success靜默(self):
         notify, _ = tr.decide_and_build("qa-gate", "success", dict(RUN), self.token)
@@ -584,8 +604,14 @@ class 每日系統健康檢查(unittest.TestCase):
             return asset_probe(url) if asset_probe else 200
 
         def api(url, token=None, timeout=25):
-            if "/qa-gate.yml/" in url:
-                return {"workflow_runs": [{"conclusion": qa}]}
+            if "/github-pages.yml/" in url:
+                # 略過的 run（失敗的 daily-update）與 PR 建置檢查都不是正式版本的檢查結果
+                return {"workflow_runs": [{"id": 1, "conclusion": "skipped", "event": "workflow_run"},
+                                          {"id": 2, "conclusion": "success", "event": "pull_request"},
+                                          {"id": 3, "conclusion": qa, "event": "push"}]}
+            if url.endswith("/actions/runs/3/jobs"):
+                return {"jobs": [{"name": "qa-gate / qa-gate", "conclusion": qa},
+                                 {"name": "deploy", "conclusion": "success" if qa == "success" else "skipped"}]}
             if "/pages/builds/latest" in url:
                 if isinstance(pages, Exception):
                     raise pages
