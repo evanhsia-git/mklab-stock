@@ -466,6 +466,20 @@ def load_confirmed_trades(root=None):
     return _official_daily_cells(root, "traded")
 
 
+def load_quarantined(path=None):
+    """官方尚未核對的可疑列 {(YYYYMMDD, 代號): 原始列}（history-repair-log.json 的 quarantined_rows）。
+
+    使用者原則（2026-12-23）：未證實的數據先移出資料庫，原始列完整保存，官方證實後補回。
+    """
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        with open(path or os.path.join(root, "data", "history-repair-log.json"), encoding="utf-8") as f:
+            rows = json.load(f).get("quarantined_rows") or {}
+    except FileNotFoundError:
+        return {}
+    return {(d, str(r.get("stock_id"))): r for d, items in rows.items() for r in items}
+
+
 def find_dead_runs(rows, min_run=DEAD_MIN_RUN):
     """找出「連續同價且成交量完全相同」的死值列（停牌期間的補值／殘值）。
 

@@ -5,8 +5,9 @@
 
 刪除原則（2026-12-23 起）：B、E 只找出「可疑列」，**官方日行情證實當日沒有收盤價才刪除**。
 低成交量標的可以連續多日同價同量（00687C、00750B 都是每天剛好一筆 25,000／100,000 股），
-只看數字形狀會誤刪真實成交。未經核對的列一律保留，記在 unverified_cells，
-由 verify_no_close.py --suspects 向官方核對後，下一次執行才決定去留。
+只看數字形狀會誤刪真實成交。未經核對的列先移出快照、K 線與年度檔（使用者原則：
+未證實的數據不留在資料庫），原始列完整保存在紀錄檔的 quarantined_rows；
+verify_no_close.py --suspects 每輪向官方核對，證實有成交者下一次執行自動補回，證實無成交者才刪除。
 
 A. 「高低價整日缺失」的快照檔（檔案層規則，既有）
    休市日或來源不完整時寫入（TWSE 回傳舊資料、缺 high/low）→ 不是真實交易日，
@@ -37,10 +38,12 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import corporate_actions as ca  # noqa: E402
+import data_rules  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HIST = os.path.join(ROOT, "data", "history")
 LOG = os.path.join(ROOT, "data", "history-repair-log.json")
+STOCKS = os.path.join(ROOT, "data", "stocks.json")
 PAD_MIN_RUN = 3          # 連續幾天同價同量才視為補值
 
 
@@ -55,14 +58,51 @@ def load_trading_days():
 
 def find_suspects(snaps):
     """B＋E 類可疑列 {(YYYYMMDD, 代號)}；只代表形狀可疑，不代表可以刪除。"""
-    return find_padded_rows(snaps)[0] | find_dead_rows(snaps)[0]
+    return find_padded_rows(snaps)[0] | find_dead_rows(snaps)[0] | set(ca.load_quarantined(LOG))
+
+
+def hide_unverified_quotes(cells):
+    """最新行情就是未核對列時，stocks.json 的現價也留空，另存前一筆已核對的收盤價。"""
+    with open(STOCKS, encoding="utf-8") as f:
+        doc = json.load(f)
+    hidden = []
+    for s in doc.get("stocks") or []:
+        day = str(s.get("price_asof") or "").replace("-", "")
+        if s.get("price") is None or (day, s.get("sym")) not in cells:
+            continue
+        s["last_close"], s["price_asof"] = None, None
+        for fp in sorted(glob.glob(os.path.join(HIST, "*.json")), reverse=True):
+            d = os.path.basename(fp)[:8]
+            if d >= day:
+                continue
+            with open(fp, encoding="utf-8") as f:
+                row = next((r for r in json.load(f).get("stocks") or [] if r.get("stock_id") == s["sym"]), None)
+            if row and row.get("close") is not None:
+                s["last_close"], s["price_asof"] = row["close"], f"{d[:4]}-{d[4:6]}-{d[6:]}"
+                break
+        for k in ("price", "open", "high", "low", "volume", "chg", "market_cap"):
+            s[k] = None
+        s["trading_status"], s["suspended_reason"] = "suspended", "unverified_quote"
+        hidden.append(s["sym"])
+    if hidden:
+        data_rules.recompute_meta(doc)
+        with open(STOCKS + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(STOCKS + ".tmp", STOCKS)
+    return hidden
 
 
 def load_all():
-    snaps = []
+    """全部快照；暫時移出的列也放回記憶體，連續天數的判斷才不會因移出而中斷。"""
+    snaps, held = [], {}
+    for (day, _), row in ca.load_quarantined(LOG).items():
+        held.setdefault(day, []).append(row)
     for fp in sorted(glob.glob(os.path.join(HIST, "*.json"))):
         d = json.load(open(fp, encoding="utf-8"))
-        snaps.append((fp, d, d.get("stocks", [])))
+        rows = d.get("stocks", [])
+        have = {str(r.get("stock_id")) for r in rows}
+        extra = [r for r in held.get(os.path.basename(fp)[:8], []) if str(r.get("stock_id")) not in have]
+        snaps.append((fp, d, rows + extra))
     return snaps
 
 
@@ -171,7 +211,7 @@ def main():
 
     # ---- E. 中段死值列（2026-11-15 新增；停牌期間的同價同量列，B 類只查開頭故漏掉）----
     dead_rows, dead_detail = find_dead_rows(snaps)
-    suspects = marked | dead_rows
+    suspects = marked | dead_rows | set(ca.load_quarantined(LOG))
     no_trades = ca.load_official_no_trades(ROOT)
     marked = suspects & no_trades
     unverified = suspects - no_trades - ca.load_confirmed_trades(ROOT)
@@ -182,7 +222,7 @@ def main():
               f"vol={x['dead_volume']} → 次一真實日 {x['next_real_date']} close={x['next_real_close']}")
     if len(dead_detail) > 8:
         print(f"   …另有 {len(dead_detail) - 8} 檔")
-    print(f"[repair] 可疑列共 {len(suspects)}：官方證實無成交、可刪 {len(marked)}；尚未核對、保留 {len(unverified)}")
+    print(f"[repair] 可疑列共 {len(suspects)}：官方證實無成交、可刪 {len(marked)}；尚未核對、先移出 {len(unverified)}")
 
     if dry:
         print("[repair] --dry-run：不修改任何檔案")
@@ -209,13 +249,18 @@ def main():
                     json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
                 print(f"   已移除: {fname} 中 009816 的 close=15.0/vol=367256179 行")
 
+    quarantined, restored = {}, 0
     for fp, d, rows in snaps:
         if os.path.basename(fp) in {x["file"] for x in dead}:
             os.remove(fp)
             continue
         date = os.path.basename(fp)[:-5]
-        keep = [r for r in rows if (date, str(r.get("stock_id"))) not in marked]
-        if len(keep) != len(rows):
+        keep = [r for r in rows if (date, str(r.get("stock_id"))) not in marked | unverified]
+        held = [r for r in rows if (date, str(r.get("stock_id"))) in unverified]
+        if held:
+            quarantined[date] = held
+        if len(keep) != len(d.get("stocks", [])):  # 少了＝移出或刪除；多了＝官方證實後補回
+            restored += max(0, len(keep) - len(d.get("stocks", [])))
             d["stocks"] = keep
             if "count" in d:
                 d["count"] = len(keep)
@@ -253,11 +298,15 @@ def main():
         # 沒有這個，K 線檔會因為「以日期為鍵合併、保住既有列」而讓死值列存活下來
         # （2026-11-15 實測：history 刪掉 0052 的 5 天死值後，kline 仍留著）。
         "removed_cells": sorted([d, s] for d, s in all_cells),
-        # 形狀可疑但官方尚未核對：保留在快照裡，不得刪除
-        "unverified_cells": sorted([d, s] for d, s in unverified),
+        # 形狀可疑但官方尚未核對：已移出快照，原始列保存在此，官方證實有成交後自動補回
+        "quarantined_rows": quarantined,
     }
     json.dump(log, open(LOG, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print(f"[repair] 完成：刪除 {len(dead)} 檔、{len(marked)} 列；紀錄於 {LOG}")
+    hidden = hide_unverified_quotes(unverified) if unverified else []
+    print(f"[repair] 完成：刪除 {len(dead)} 檔、{len(marked)} 列；移出待核對 {len(unverified)} 列、"
+          f"官方證實後補回 {restored} 列；紀錄於 {LOG}")
+    if unverified:
+        print(f"::warning::官方尚未核對、先移出 {len(unverified)} 列：{sorted(unverified)[:8]}；現價留空：{hidden}")
     print("[repair] 請接著重跑 build_kline.py 與 compute_indicators.py")
 
 

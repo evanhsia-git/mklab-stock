@@ -11,8 +11,8 @@
 結果寫入 data/reference/official-no-close-daily.json；database_audit.py 讀取後把已核實日期標為
 resolved。gaps.json 每輪重產，不得手改。抓取失敗的日期不登錄，維持待驗證，下次再試。
 
-repair_history.py 標出的可疑列（連續多日同價同量）也一併核對（站內值與官方不符時直接改為官方值）：官方證實無收盤價者才會被刪除，
-官方有收盤價者登錄為 traded 永久保留。--suspects 只核對這些列，供每日更新在清理前執行。
+repair_history.py 標出的可疑列（連續多日同價同量）也一併核對：官方證實無收盤價者才會被刪除；
+官方有收盤價者登錄為 traded 永久保留，站內值不符時先改為官方值。未核對到的先移出，證實後補回。--suspects 只核對這些列，供每日更新在清理前執行。
 
 另外以同一張證交所表延伸 data/reference/trade-calendar.json 的台股交易日。
 
@@ -169,12 +169,17 @@ def correct_rows(wrong, bars=official_bars):
     by_date = defaultdict(dict)
     for (sym, d), close in wrong.items():
         by_date[d][sym] = close
+    log_path = os.path.join(DATA, "history-repair-log.json")
+    log = _load("history-repair-log.json")
+    held, held_changed = log.get("quarantined_rows") or {}, False
     for d, closes in sorted(by_date.items()):
         path = os.path.join(DATA, "history", d.replace("-", "") + ".json")
         with open(path, encoding="utf-8") as f:
             doc = json.load(f)
         found = bars(d, set(closes))
-        for row in doc.get("stocks") or []:
+        parked = held.get(d.replace("-", "")) or []
+        held_changed |= any(str(r.get("stock_id")) in closes for r in parked)
+        for row in (doc.get("stocks") or []) + parked:
             sym = str(row.get("stock_id"))
             if sym not in closes:
                 continue
@@ -185,6 +190,10 @@ def correct_rows(wrong, bars=official_bars):
         with open(path + ".tmp", "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
         os.replace(path + ".tmp", path)
+    if held_changed:  # 暫時移出的列補回前同樣要先更正
+        with open(log_path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(log, f, ensure_ascii=False, indent=2)
+        os.replace(log_path + ".tmp", log_path)
 
 
 def classify(pending, market_of, tables):
