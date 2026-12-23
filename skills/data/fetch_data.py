@@ -145,6 +145,7 @@ class RunLogger:
 # ===== API 端點 =====
 TWSE_DAILY       = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TWSE_BWIBBU      = "https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL"
+TWSE_BWIBBU_REPORT = "https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d?date={date}&selectType=ALL&response=json"
 TWSE_BALANCE     = data_rules.TWSE_BALANCE_ENDPOINTS  # 2026-11-13：舊值 t187ap05_L 是「月營收」非資產負債表，股本永遠為 0
 
 # TPEX：只保留上櫃 ETF（上櫃一般股票不納入，為本站原始設計；其餘上櫃證券如權證亦不收）
@@ -294,6 +295,59 @@ def refresh_etf_shares(path, fetch=None):
     return len(units)
 
 
+def _fetch_mis_etf():
+    """證交所基本市況報導 all_etf.txt 原始列（上市與上櫃 ETF 同一份），與淨值更新同一來源。"""
+    import fetch_etf_nav
+    req = urllib.request.Request(fetch_etf_nav.URL, headers=fetch_etf_nav.HEADERS)
+    with urllib.request.urlopen(req, timeout=40) as r:
+        doc = json.loads(r.read().decode("utf-8"))
+    return [row for group in doc.get("a1", []) for row in group.get("msgArray", [])]
+
+
+def refresh_tpex_etf_shares(path, syms, fetch=None):
+    """以證交所基本市況報導的「已發行受益權單位數」更新上櫃 ETF，回傳更新檔數。
+
+    證交所基金基本資料（refresh_etf_shares）只有上市 ETF；本來源補上櫃部分。
+    來源失敗或有值檔數不到八成時保留既有檔案，不寫入部分結果。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        etf, units = doc["etf"], {}
+        for r in (fetch or _fetch_mis_etf)():
+            sym = str(r.get("a") or "").strip().upper()
+            n = _mi_num(r.get("c"))
+            if sym in syms and n and n > 0:
+                units[sym] = (round(n), str(r.get("b") or "").strip())
+        if len(units) < len(syms) * 0.8:
+            raise ValueError(f"僅 {len(units)}/{len(syms)} 檔有單位數")
+    except Exception as e:  # noqa: BLE001 — 補充資料失敗不阻擋行情更新
+        LOG.warn(f"上櫃 ETF 發行單位數更新失敗，沿用既有資料：{e}")
+        return 0
+    for sym, (n, name) in units.items():
+        rec = etf.setdefault(sym, {"name": name, "full_name": ""})
+        rec.update({"market": "TPEx", "shares": n // 1000, "unit": "張", "shares_stock": n,
+                    "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"})
+    doc["etf"] = dict(sorted(etf.items()))
+    doc["updated"] = _taipei_today().isoformat()
+    doc["source"] = ("上市：TWSE openapi t187ap47_L 發行單位數；上櫃：TWSE 基本市況報導 all_etf.txt "
+                     "已發行受益權單位數（皆為官方資料）")
+    doc["note"] = "ETF 市值（元）= 收盤價 × shares_stock，由 fetch_data.py 計算；外幣計價級別不計台幣市值。"
+    _atomic_write_json(path, doc, indent=2)
+    LOG.info(f"上櫃 ETF 發行單位數已更新 {len(units)} 檔")
+    return len(units)
+
+
+def etf_market_cap(sid, close, shares, net_assets_100m=None):
+    """ETF 市值（新台幣）＝收盤 × 發行單位數。無法計算、外幣計價，或與官方淨資產偏離超過 3 倍 → None。"""
+    if not close or not shares or data_rules.is_foreign_currency_etf(sid):
+        return None
+    mc = round(close * shares)
+    if net_assets_100m and net_assets_100m > 0 and abs(mc / 1e8 - net_assets_100m) / net_assets_100m > 3.0:
+        LOG.info(f"ETF {sid} 市值 {mc / 1e8:.1f} 億與淨資產 {net_assets_100m:.1f} 億偏離超過 3 倍，標記為缺失")
+        return None
+    return mc
+
+
 def parse_date(roc_str):
     roc = int(roc_str[:3])
     y = roc + 1911
@@ -366,6 +420,28 @@ def load_existing_stocks():
 
 
 # ===== TWSE BWIBBU (PE/PB/殖利率) =====
+def fill_zero_yield(out, date="", fetch=None):
+    """殖利率空白者以證交所「個股日殖利率」報表核對；官方明載 0.00（近一年未配息）才填 0.0，回傳填入檔數。
+
+    OpenAPI 對未配息的公司給空白，與「沒有資料」無法區分；報表明確列出 0.00。
+    date＝YYYYMMDD，與 OpenAPI 同一天；報表抓取失敗則維持空白。"""
+    blank = [sid for sid, v in out.items() if v.get("div") is None]
+    if not blank:
+        return 0
+    try:
+        doc = (fetch or fetch_json)(TWSE_BWIBBU_REPORT.format(date=date), timeout=60, attempts=2)
+        fields = doc["fields"]
+        code, dy = fields.index("證券代號"), fields.index("殖利率(%)")
+        zero = {str(r[code]).strip() for r in doc["data"] if str(r[dy]).strip() == "0.00"}
+    except Exception as e:  # noqa: BLE001 — 補充資料失敗不阻擋行情更新
+        LOG.warn(f"殖利率報表核對失敗，未配息者維持空白：{e}")
+        return 0
+    filled = [sid for sid in blank if sid in zero]
+    for sid in filled:
+        out[sid]["div"] = 0.0
+    return len(filled)
+
+
 def fetch_bwibbu():
     """抓 TWSE 本益比/淨值比/殖利率，回傳 {sid: {pe, pb, div}}。失敗回傳 None（graceful）。"""
     try:
@@ -387,6 +463,8 @@ def fetch_bwibbu():
                     return None
             out[sid] = {"pe": _f("PEratio"), "pb": _f("PBratio"),
                         "div": _f("DividendYield")}
+        day = parse_date(str(raw[0]["Date"])).replace("-", "") if raw and raw[0].get("Date") else ""
+        LOG.info(f"殖利率：官方明載未配息 {fill_zero_yield(out, day)} 檔，填 0")
         return out
     except Exception as e:
         LOG.warn(f"BWIBBU 抓取失敗（沿用前次 PE/PB/殖利率，不中斷）：{e}")
@@ -968,7 +1046,10 @@ def run_daily():
 
     # 載入 ETF 發行張數，用於補算 ETF market_cap
     etf_shares_path = os.path.join(OUT, "etf-shares.json")
+    existing = load_existing_stocks()
     refresh_etf_shares(etf_shares_path)
+    refresh_tpex_etf_shares(etf_shares_path, {
+        sid for sid, v in existing.items() if v.get("source") == "TPEX" and v.get("security_type") == "etf"})
     etf_shares = {}
     if os.path.exists(etf_shares_path):
         try:
@@ -992,7 +1073,6 @@ def run_daily():
             LOG.warn(f"etf-meta.json 載入失敗：{e}")
 
     # 保留既有 ROE/ROA/EPS/market_cap/ind（這些由 weekly/官方 API 更新，daily 不覆寫）
-    existing = load_existing_stocks()
     etf_ref = load_etf_reference()
 
     stocks = []
@@ -1054,19 +1134,8 @@ def run_daily():
 
         # ETF market_cap：有收盤價且有官方發行單位數時，直接用 price * shares_stock 重新計算
         # （不沿用既有值，避免 1 億元等預設值長期殘留）
-        mc = None
-        if close is not None and sid in etf_shares:
-            shares = etf_shares[sid].get("shares_stock")
-            if shares:
-                mc = round(close * shares)
-        # 安全護欄：若官方 NAV 存在且與估算市值偏離 >3 倍 → 視為異常，不顯示錯誤數字（前端顯示 —）
-        # etf_nav 來自 etf-meta.json（官方淨資產，單位億元）
-        nav_100m = etf_nav.get(sid, None)
-        if mc is not None and nav_100m is not None and nav_100m > 0:
-            mc_100m = mc / 100_000_000
-            if abs(mc_100m - nav_100m) / nav_100m > 3.0:
-                LOG.info(f"ETF {sid} market_cap({mc_100m:.1f}B) vs NAV({nav_100m:.1f}B) 偏離>3倍，標記為缺失")
-                mc = None
+        mc = (etf_market_cap(sid, close, etf_shares[sid].get("shares_stock"), etf_nav.get(sid))
+              if sid in etf_shares else None)
 
         # ROE/ROA/EPS 不在每日行情抓取：沿用既有值（由 import_official_fundamentals.py 以官方年化值同步）
         roe, roa, eps = ex.get("roe"), ex.get("roa"), ex.get("eps")
@@ -1222,11 +1291,8 @@ def run_daily():
         roa = ex.get("roa")
         eps = ex.get("eps")
         capital_stock = ex.get("capital_stock")
-        mc = ex.get("market_cap") or None  # 0 視為缺漏（null 不得轉成 0）
-        if mc is None and sid in etf_shares and close is not None:
-            shares = etf_shares[sid].get("shares_stock")
-            if shares:
-                mc = round(close * shares)
+        # 市值每天依當日收盤重算；不沿用舊值，否則會停在第一次算出的數字
+        mc = etf_market_cap(sid, close, (etf_shares.get(sid) or {}).get("shares_stock"), etf_nav.get(sid))
 
         # 本益比統一口徑（同 TWSE）：pe = 收盤 ÷ EPS；無 EPS 才退回交易所公告值並以 pe_src 標示
         pe_calc = data_rules.price_eps_consistent_pe(close, eps)

@@ -92,7 +92,7 @@
 <section id="fieldCompleteness">
  <div class="section-head"><h2>個股欄位完整率</h2><p id="fieldCompletenessDate">以 stocks.json 實際資料計算</p></div>
  <div class="grid" id="fieldCompletenessGrid"><div class="card"><div class="empty">欄位完整率載入中…</div></div></div>
- <p class="sub">PE、PB、ROE、殖利率以非 ETF 個股為分母；Price、Market Cap 以 stocks.json 全部標的為分母。此處表示欄位有值比例，不把合理無值判定為資料錯誤。</p>
+ <p class="sub">PE、PB、ROE、殖利率以非 ETF 個股為分母；Price、Market Cap 以 stocks.json 全部標的為分母。此處表示欄位有值比例；虧損公司沒有本益比、當日無成交沒有價格，這些不適用的檔數已在上方「資料覆蓋率與品質」排除。</p>
 </section>
 <section>
  <div class="section-head"><h2>網站更新與品質閘門</h2><p>唯讀呈現，不在瀏覽器執行 Actions</p></div>
@@ -223,7 +223,7 @@
    const range=x.start_date||x.end_date?(String(x.start_date||'未提供')+' ～ '+String(x.end_date||'未提供')):'日期範圍未提供';
    const counts='實際 '+count(x.actual_count)+' / 應有 '+count(x.expected_count)+' · 有效 '+count(x.valid_count)+' · 缺漏 '+count(x.missing_count)+' · 無效 '+count(x.invalid_count)+' · 重複 '+count(x.duplicate_count);
    const averages=[['平均標的',x.avg_symbol_coverage_pct],['平均個股',x.avg_stock_coverage_pct],['平均 ETF',x.avg_etf_coverage_pct]].filter(([,v])=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(([k,v])=>k+' '+Number(v).toFixed(2)+'%').join(' · ');
-   const details=[counts,range,'稽核 '+auditDate(x.audited_at),x.denominator_source?'分母：'+x.denominator_source:'',averages].filter(Boolean).join(' · ');
+   const details=[counts,range,'稽核 '+auditDate(x.audited_at),x.denominator_source?'分母：'+x.denominator_source:'',averages,x.not_applicable_count?'不適用 '+fmt(x.not_applicable_count)+'（'+(x.not_applicable_reason||'')+'，不列為缺漏）':''].filter(Boolean).join(' · ');
    return '<div class="coverage-item"><div class="list-row"><span>'+safe(x.dataset)+'<small>'+safe(x.market||'市場未標示')+' · '+safe(x.scope||'範圍未提供')+' · '+safe(x.verification_status||'未驗證')+'</small><small>'+safe(details)+'</small></span><b>'+(valid?pct.toFixed(2)+'%':'—')+'</b></div>'+(valid?'<div class="progress"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>':'')+'</div>';
   }).join('')||'<div class="empty">沒有覆蓋率資料</div>';
   const s=list.find(x=>x.dataset==='tw-snapshot-days');
