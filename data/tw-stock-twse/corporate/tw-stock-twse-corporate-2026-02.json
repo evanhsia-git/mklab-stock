@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "data_domain": "tw-stock-twse",
+    "data_category": "corporate",
+    "as_of": "2026-02-26",
+    "published_at": "2026-12-24T12:22:30+08:00",
+    "source": "TWSE 除權除息、減資、變更股票面額、暫停交易；公開資訊觀測站重大訊息",
+    "schema_version": "2.0.0",
+    "record_count": 6,
+    "month": "2026-02",
+    "market": "TW"
+  },
+  "columns": ["symbol", "event_date", "event_type", "ref", "value", "detail"],
+  "events": [
+["2374","2026-02-04","rights","TWSE",66.0,"per_1000=27.72898392"],
+["6969","2026-02-04","rights","TWSE",28.0,"per_1000=119.85002819"],
+["5534","2026-02-05","rights","TWSE",60.0,"per_1000=64.58"],
+["2338","2026-02-09","rights","TWSE",32.0,"per_1000=144.38726472"],
+["2421","2026-02-24","rights","TWSE",125.0,"per_1000=37.15055513"],
+["3545","2026-02-26","halt","TWSE",null,"resume=2026-03-02"]
+  ]
+}

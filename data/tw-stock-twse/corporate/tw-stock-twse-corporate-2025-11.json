@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "data_domain": "tw-stock-twse",
+    "data_category": "corporate",
+    "as_of": "2025-11-27",
+    "published_at": "2026-12-24T12:22:30+08:00",
+    "source": "TWSE 除權除息、減資、變更股票面額、暫停交易；公開資訊觀測站重大訊息",
+    "schema_version": "2.0.0",
+    "record_count": 17,
+    "month": "2025-11",
+    "market": "TW"
+  },
+  "columns": ["symbol", "event_date", "event_type", "ref", "value", "detail"],
+  "events": [
+["2832","2025-11-03","capital_reduction","TWSE",0.7,"halt_from=2025-10-22;cash_refund=3.0;reason=退還股款"],
+["3563","2025-11-04","dividend","TWSE",1.0,null],
+["3563","2025-11-04","stock_dividend","TWSE",1.1,null],
+["2867","2025-11-05","halt","TWSE",null,"resume=2025-11-06"],
+["2884","2025-11-05","halt","TWSE",null,"resume=2025-11-06"],
+["2905","2025-11-05","halt","TWSE",null,"resume=2025-11-06"],
+["2515","2025-11-10","stock_dividend","TWSE",1.0503,null],
+["2392","2025-11-13","halt","TWSE",null,"resume=2025-11-14"],
+["3712","2025-11-13","halt","TWSE",null,"resume=2025-11-14"],
+["6806","2025-11-13","halt","TWSE",null,"resume=2025-11-14"],
+["3037","2025-11-14","rights","TWSE",116.0,"per_1000=22.55491341"],
+["6464","2025-11-17","stock_dividend","TWSE",1.0301,null],
+["8422","2025-11-17","split","TWSE",10,null],
+["1808","2025-11-24","capital_reduction","TWSE",0.9,"halt_from=2025-11-13;cash_refund=1.0;reason=退還股款"],
+["7780","2025-11-24","dividend","TWSE",0.847863,null],
+["9927","2025-11-24","capital_reduction","TWSE",0.717194904,"halt_from=2025-11-13;cash_refund=2.82805;reason=退還股款"],
+["2762","2025-11-27","dividend","TWSE",0.932591,null]
+  ]
+}

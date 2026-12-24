@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "data_domain": "tw-stock-twse",
+    "data_category": "corporate",
+    "as_of": "2026-05-28",
+    "published_at": "2026-12-24T12:22:30+08:00",
+    "source": "TWSE 除權除息、減資、變更股票面額、暫停交易；公開資訊觀測站重大訊息",
+    "schema_version": "2.0.0",
+    "record_count": 16,
+    "month": "2026-05",
+    "market": "TW"
+  },
+  "columns": ["symbol", "event_date", "event_type", "ref", "value", "detail"],
+  "events": [
+["4977","2026-05-08","halt","TWSE",null,"resume=2026-05-11"],
+["2392","2026-05-13","halt","TWSE",null,"resume=2026-05-14"],
+["3712","2026-05-13","halt","TWSE",null,"resume=2026-05-14"],
+["6806","2026-05-13","halt","TWSE",null,"resume=2026-05-14"],
+["8033","2026-05-14","rights","TWSE",108.0,"per_1000=62.8972951"],
+["3257","2026-05-22","dividend","TWSE",2.8,null],
+["2426","2026-05-25","dividend","TWSE",0.1,null],
+["2486","2026-05-25","dividend","TWSE",0.49846,null],
+["1215","2026-05-27","dividend","TWSE",7.0,null],
+["1568","2026-05-27","dividend","TWSE",1.0,null],
+["3413","2026-05-27","dividend","TWSE",10.983792,null],
+["1459","2026-05-28","dividend","TWSE",0.2,null],
+["1702","2026-05-28","dividend","TWSE",1.6,null],
+["1708","2026-05-28","dividend","TWSE",1.6,null],
+["3717","2026-05-28","rights","TWSE",20.0,"per_1000=127.9934552"],
+["4585","2026-05-28","dividend","TWSE",1.0,null]
+  ]
+}

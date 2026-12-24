@@ -30,7 +30,7 @@ import csv, datetime as dt, glob, io, json, os, re, sys, urllib.parse, urllib.re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "data", "raw", "official")
 OPENAPI = "https://openapi.twse.com.tw/v1/opendata/"
-MOPS_OLD = "https://mopsov.twse.com.tw/mops/web/"
+MOPS_HOST = "https://mopsov.twse.com.tw/"
 UA = {"User-Agent": "mklab-stock/1.0 (GitHub Actions) contact: github.com/evanhsia-git/mklab-stock"}
 
 # 官方財報按產業拆檔，必須全抓（缺一類就會有一整個產業沒有官方財報）
@@ -168,35 +168,49 @@ def detect_current_period():
     return int(y), int(q)
 
 
-def parse_mops_summary(html):
-    """MOPS 彙總表 HTML → (欄位順序, [dict,...])。取「含最多 4 位代號列」的 table，
+def parse_mops_tables(html):
+    """MOPS 彙總表 HTML → [(欄位順序, [dict,...])]，一個產業別一個表格，欄位各不相同。
     表頭 tr.tblHead 的 th 與資料列 td 對齊（td[0]=公司代號、td[1]=名稱、td[2:]=數值）。"""
-    tables = re.findall(r"<table class='hasBorder'.*?</table>", html, re.S)
-    best, best_n, best_headers = None, 0, None
-    for tbl in tables:
+    out = []
+    for tbl in re.findall(r"<table class='hasBorder'.*?</table>", html, re.S):
         m = re.search(r"<tr class='tblHead'>(.*?)</tr>", tbl, re.S)
         if not m:
             continue
         headers = [re.sub(r"[\s\xa0]+", "", x.replace("<br>", "")) for x in re.findall(r"<th[^>]*>(.*?)</th>", m.group(1), re.S)]
-        n = len(re.findall(r"<td[^>]*>\s*\d{4}[A-Z]{0,2}\s*</td>", tbl))
-        if n > best_n:
-            best, best_n, best_headers = tbl, n, headers
-    if best is None:
-        raise ValueError("頁面無 hasBorder 資料表（MOPS 版面變更？）")
-    keys = [k for k in best_headers if k]
-    rows = []
-    for tr in re.findall(r"<tr class='(?:even|odd)'>(.*?)</tr>", best, re.S):
-        tds = [re.sub(r"[\s\xa0]+", "", x) for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
-        if not tds or not re.fullmatch(r"\d{4}[A-Z]{0,2}", tds[0]):
-            continue
-        rec = {"公司代號": tds[0]}
-        for i, h in enumerate(best_headers):
-            if i >= 2 and h and i < len(tds):
-                rec[h] = tds[i]  # 原始字串（千分位/--），import 層 num() 統一處理
-        rows.append(rec)
-    if not rows:
-        raise ValueError("資料表無有效公司列")
-    return keys, rows
+        rows = []
+        for tr in re.findall(r"<tr class='(?:even|odd)'>(.*?)</tr>", tbl, re.S):
+            tds = [re.sub(r"[\s\xa0]+", "", x) for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+            if not tds or not re.fullmatch(r"\d{4}[A-Z]{0,2}", tds[0]):
+                continue
+            rec = {"公司代號": tds[0]}
+            for i, h in enumerate(headers):
+                if i >= 2 and h and i < len(tds):
+                    rec[h] = tds[i]  # 原始字串（千分位/--），import 層 num() 統一處理
+            rows.append(rec)
+        if rows:
+            out.append(([k for k in headers if k], rows))
+    if not out:
+        raise ValueError("頁面沒有公司資料表（MOPS 版面變更？）")
+    return out
+
+
+def parse_mops_summary(html):
+    """MOPS 彙總表 HTML → (欄位順序, [dict,...])。只取公司最多的表格（一般業）。"""
+    return max(parse_mops_tables(html), key=lambda table: len(table[1]))
+
+
+def download_mops_summary(tag, roc_year, quarter):
+    """MOPS 上市公司彙總表（t163sb04 損益、05 資產負債、20 現金流量）某一季的 HTML。"""
+    form = {"encodeURIComponent": "1", "step": "1", "firstin": "1", "off": "1",
+            "year": str(roc_year), "season": str(quarter), "TYPEK": "sii"}
+    return post_mops("mops/web/" + tag, form).decode("utf-8", errors="replace")
+
+
+def post_mops(path, form):
+    req = urllib.request.Request(MOPS_HOST + path, data=urllib.parse.urlencode(form).encode(),
+                                 headers={**UA, "Content-Type": "application/x-www-form-urlencoded"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read()
 
 
 def fetch_mops_piotroski_inputs():
@@ -218,14 +232,7 @@ def fetch_mops_piotroski_inputs():
     for tag, yy, qq, fname, needed in plan:
         label = f"{tag} {yy}Q{qq}"
         try:
-            form = {"encodeURIComponent": "1", "step": "1", "firstin": "1", "off": "1",
-                    "year": str(yy), "season": str(qq), "TYPEK": "sii"}
-            req = urllib.request.Request(MOPS_OLD + tag,
-                                         data=urllib.parse.urlencode(form).encode(),
-                                         headers={**UA, "Content-Type": "application/x-www-form-urlencoded"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                html = r.read().decode("utf-8", errors="replace")
-            keys, rows = parse_mops_summary(html)
+            keys, rows = parse_mops_summary(download_mops_summary(tag, yy, qq))
             missing_cols = [c for c in needed if c not in keys]
             if missing_cols:
                 raise ValueError(f"表頭缺欄位 {missing_cols}（實際 th 前 12：{keys[:12]}）")
