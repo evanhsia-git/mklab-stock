@@ -1869,6 +1869,159 @@
           "chg": -3.74
         }
       ]
+    },
+    "20261224": {
+      "date": "2026-12-24",
+      "generated_at": "2026-12-24T16:44:11.028763+00:00",
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 38040.02,
+        "chg_pct": 2.06,
+        "as_of": "2026-12-24",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
+      "source_provenance": {
+        "indices_sha256": "f50a4c085a5cc2a8298ad2c2b0ea2c9f2137d8f8088672001a1709dbcf7af071",
+        "indices_meta_as_of": "2026-12-24",
+        "taiex_as_of": "2026-12-24",
+        "taiex_source": "TWSE MI_INDEX",
+        "taiex_finalized": true
+      },
+      "top_gainers": [
+        {
+          "sym": "6108",
+          "name": "競國",
+          "chg": 10.0
+        },
+        {
+          "sym": "4195",
+          "name": "基米-創",
+          "chg": 10.0
+        },
+        {
+          "sym": "6142",
+          "name": "友勁",
+          "chg": 9.98
+        },
+        {
+          "sym": "6541",
+          "name": "泰福-KY",
+          "chg": 9.96
+        },
+        {
+          "sym": "1325",
+          "name": "恆大",
+          "chg": 9.96
+        }
+      ],
+      "top_losers": [
+        {
+          "sym": "5203",
+          "name": "訊連",
+          "chg": -9.87
+        },
+        {
+          "sym": "6550",
+          "name": "北極星藥業-KY",
+          "chg": -8.85
+        },
+        {
+          "sym": "2485",
+          "name": "兆赫",
+          "chg": -7.76
+        },
+        {
+          "sym": "1213",
+          "name": "大飲",
+          "chg": -7.7
+        },
+        {
+          "sym": "4583",
+          "name": "台灣精銳",
+          "chg": -7.66
+        }
+      ],
+      "top_score": [
+        {
+          "sym": "4967",
+          "name": "十銓",
+          "score": 84.2
+        },
+        {
+          "sym": "2376",
+          "name": "技嘉",
+          "score": 83.6
+        },
+        {
+          "sym": "3702",
+          "name": "大聯大",
+          "score": 83.4
+        },
+        {
+          "sym": "2451",
+          "name": "創見",
+          "score": 82.5
+        },
+        {
+          "sym": "3006",
+          "name": "晶豪科",
+          "score": 82.0
+        },
+        {
+          "sym": "3135",
+          "name": "凌航",
+          "score": 81.8
+        },
+        {
+          "sym": "2851",
+          "name": "中再保",
+          "score": 81.6
+        },
+        {
+          "sym": "6669",
+          "name": "緯穎",
+          "score": 81.4
+        },
+        {
+          "sym": "7711",
+          "name": "永擎",
+          "score": 81.4
+        },
+        {
+          "sym": "8112",
+          "name": "至上",
+          "score": 81.3
+        }
+      ],
+      "industry_top": [
+        {
+          "nm": "橡膠工業",
+          "chg": 2.08
+        },
+        {
+          "nm": "生技醫療業",
+          "chg": 1.6
+        },
+        {
+          "nm": "電子通路業",
+          "chg": 1.55
+        }
+      ],
+      "industry_bottom": [
+        {
+          "nm": "資訊服務業",
+          "chg": -3.33
+        },
+        {
+          "nm": "食品工業",
+          "chg": -0.13
+        },
+        {
+          "nm": "半導體業",
+          "chg": -0.1
+        }
+      ]
     }
   }
 }
