@@ -907,8 +907,8 @@ async function t(name, fn) {
     assert.strictEqual((good.match(/class="bs-lamp/g) || []).length, 3);
     assert.strictEqual((good.match(/bs-main/g) || []).length, 1);
     assert.ok(/<span class="bs-yellow-red">37<\/span>/.test(good) && /<span class="bs-red">40<\/span>/.test(good));
-    assert.ok(good.includes('2026 年 10 月') && good.includes('較 9 月<br>增加 9 分') && good.includes('left:85.1%'));
-    assert.ok(html([row('09', 40, '紅'), row('10', 40, '紅')]).includes('與 9 月<br>相同'));
+    assert.ok(good.includes('2026 年 10 月') && good.includes('較 9 月增加 9 分') && good.includes('left:85.1%'));
+    assert.ok(html([row('09', 40, '紅'), row('10', 40, '紅')]).includes('與 9 月相同'));
     for (const bad of [[], null, [row('10', 40, '綠')], [row('10', 46, '紅')], [row('10', null, '紅')]]) {
       assert.ok(html(bad).includes('暫不提供'), JSON.stringify(bad));
     }
@@ -922,7 +922,7 @@ async function t(name, fn) {
     const { gaugeHtml, vixHtml } = exports;
     const day = i => `2026-11-${String(i + 1).padStart(2, '0')}`;
     const rows = Array.from({ length: 30 }, (_, i) => ({ date: day(i), score: i, vix: 10 + i }));
-    const mood = score => gaugeHtml([{ date: day(0), score, vix: 15 }]).match(/font-size="16">(.+?)</)[1];
+    const mood = score => gaugeHtml([{ date: day(0), score, vix: 15 }]).match(/font-size="20">(.+?)</)[1];
     assert.deepStrictEqual([24.4, 24.5, 44.4, 44.5, 55.4, 55.5, 75.4, 75.5].map(mood),
       ['極度恐懼', '恐懼', '恐懼', '中性', '中性', '貪婪', '貪婪', '極度貪婪']);
     const gauge = gaugeHtml(rows);
@@ -937,6 +937,44 @@ async function t(name, fn) {
     assert.ok(vixHtml({ ...latest, value: 19.99 }, []).includes('平靜') && vixHtml({ ...latest, value: 20 }, []).includes('警戒'));
     assert.ok(!vixHtml(latest, []).includes('polyline'), '沒有歷史時只顯示數值');
     for (const bad of [undefined, { value: null, as_of: day(0) }, { value: 15 }]) assert.ok(vixHtml(bad, rows).includes('暫不提供'));
+  });
+
+  await t('美國總經：近 6 個月、沒有數據的月份顯示「無」、下次時間；資料缺漏時不顯示數值', async () => {
+    const { fedHtml, cpiHtml, fedPageHtml, cpiPageHtml, fedMonths, cpiMonths, barsSvg, nextText } =
+      require('./_js').loadScript('assets/js/us-macro.js').exports;
+    const now = '2026-12-24T23:00';
+    const meet = (date, upper, change, against, dissent) =>
+      ({ date, lower: upper - 0.25, upper, change, votes_for: 12 - against, votes_against: against, dissent });
+    const rows = [meet('2026-06-17', 3.75, 0, 0, null), meet('2026-07-29', 3.75, 0, 3, 'A、B、C 主張升息 1 碼'), meet('2026-09-16', 4, 0.25, 0, null),
+      meet('2026-10-28', 4, 0, 2, null), meet('2026-12-09', 4.25, 0.25, 0, null)];
+    const meetings = [{ start: '2026-12-08', end: '2026-12-09', at: '2026-12-10T03:00+08:00' },
+      { start: '2027-01-26', end: '2027-01-27', projections: true, at: '2027-01-28T03:00+08:00' }];
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(fedMonths(rows, now))),
+      [['2026-07', 3.75], ['2026-08', 3.75], ['2026-09', 4], ['2026-10', 4], ['2026-11', 4], ['2026-12', 4.25]]);
+    const fed = fedHtml(rows, meetings, now);
+    assert.ok(fed.includes('4.00–4.25<small>%') && fed.includes('class="up">升息 1 碼') && fed.includes('12 比 0 通過'));
+    assert.ok(fed.includes('2027/01/28 03:00') && fed.includes('距今 35 天') && fed.includes('mklab-stock-macro.html#fed'));
+    assert.ok(nextText('下次決議', meetings, '2027-01-28T02:59').includes('今天'));
+    assert.strictEqual(nextText('下次決議', meetings, '2027-01-28T03:00'), '下次決議時間尚未公布');
+    const page = fedPageHtml(rows, meetings, now);
+    assert.ok(!page.includes('2026/06/17') && page.includes('2026/07/29') && page.includes('A、B、C 主張升息 1 碼') && page.includes('見聲明'));
+    assert.ok(page.includes('2026 年升息 2 次，共 2 碼') && page.includes('1/26–27，經濟預測') && !page.includes('12/8–9'));
+    assert.ok(fedHtml([meet('2026-12-09', 3.5, -0.5, 0, null)], [], now).includes('class="down">降息 2 碼'));
+
+    const series = values => values.map(([m, yoy, mom]) => ({ date: `2026-${m}-01`, yoy, mom }));
+    const cpi = { us_cpi: series([['05', 9, 9], ['06', 3.5, -0.4], ['07', 3.4, 0.1], ['08', 3.4, 0.4], ['09', 3.7, 0.6], ['10', null, 0.4], ['11', 3.7, -0.1]]),
+      us_cpi_core: series([['05', 9, 9], ['06', 2.6, 0], ['07', 2.5, 0.2], ['08', 2.4, 0.3], ['09', 2.6, 0.3], ['10', null, 0.3], ['11', 2.9, 0.2]]),
+      us_cpi_energy: series([['11', 13.9, null]]), us_cpi_used_vehicles: series([['11', -4.9, null]]) };
+    const card = cpiHtml(cpi, [{ month: '2026-12', at: '2027-01-13T21:30+08:00' }], now);
+    assert.ok(card.includes('2026 年 11 月') && card.includes('3.7<small>% 年增') && card.includes('核心 2.9%') && card.includes('月增 −0.1%'));
+    assert.ok(card.includes('10 月 無') && card.includes('距今 20 天') && !card.includes('9.0%'));
+    const bars = barsSvg(cpiMonths(cpi), { width: 340, height: 240, digits: 1, axis: true });
+    assert.strictEqual((bars.match(/<rect/g) || []).length, 10);
+    assert.strictEqual((bars.match(/>無</g) || []).length, 1);
+    assert.ok(!/NaN|undefined|null/.test(bars + card + fed + page + cpiPageHtml(cpi, [], now)));
+    assert.ok(cpiPageHtml(cpi, [], now).includes('2026 年 10 月的年增率') && cpiPageHtml(cpi, [], now).includes('−4.9%'));
+    for (const bad of [[], null, [{ date: '2026-12-09', upper: null }]]) assert.ok(fedHtml(bad, [], now).includes('暫不提供'));
+    for (const bad of [{}, null, { us_cpi: cpi.us_cpi }, { ...cpi, us_cpi_core: cpi.us_cpi_core.slice(0, -1) }]) assert.ok(cpiHtml(bad, [], now).includes('暫不提供'));
   });
 
   await t('indices()／macro()：精簡格式展開為逐列與指標物件；檔案損壞時走備援', async () => {

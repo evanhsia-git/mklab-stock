@@ -168,7 +168,7 @@
             "dissent": ["string", "null"]
           },
           "required_fields": ["symbol", "date", "lower", "upper", "change", "votes_for", "votes_against"],
-          "note": "symbol 為 us_fomc；date 為決議日（美國日期）。lower、upper 為聯邦資金利率目標區間（%），change 為與前一次相比的變動（百分點，維持為 0）。dissent 為反對者姓氏與主張，沒有反對或無法核對姓名時為 null。每個月份檔都存最近 8 次決議。"
+          "note": "symbol 為 us_fomc；date 為決議日（美國日期）。lower、upper 為聯邦資金利率目標區間（%），change 為與前一次相比的變動（百分點，維持為 0）。dissent 為反對者姓氏與主張，沒有反對或無法核對姓名時為 null。每個月份檔都存最近 10 次決議。"
         },
         "global-market-cpi-YYYY-MM.json": {
           "type": "monthly",

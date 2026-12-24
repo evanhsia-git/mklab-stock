@@ -452,7 +452,7 @@
   /** 美股恐懼與貪婪（本站自算）：最近至少 30 個交易日 [{ date, score, 各項百分位, vix }]，舊的在前；沒有資料時回傳 [] */
   const usSentiment = () => _rollingRows('sentiment', 'us_fear_greed');
 
-  /** 美國 FOMC 決議：最近 8 次 [{ date, lower, upper, change, votes_for, votes_against, dissent }]，舊的在前 */
+  /** 美國 FOMC 決議：最近 10 次 [{ date, lower, upper, change, votes_for, votes_against, dissent }]，舊的在前 */
   const fomc = () => _rollingRows('fomc', 'us_fomc');
 
   /** 美國 CPI：{ 代號: [{ date, yoy, mom, … }] }，最近 13 個月、舊的在前；官方沒有數據的月份為 null */

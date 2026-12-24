@@ -34,7 +34,7 @@ HEADERS = {"User-Agent": "mklab-stock-updater/1.0"}
 NEW_YORK = ZoneInfo("America/New_York")
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December")
-KEEP_MEETINGS = 8
+KEEP_MEETINGS = 10
 KEEP_MONTHS = 13
 # 代號 → (未季調系列, 季調系列)；分項只顯示年增率，不抓季調
 CPI_SERIES = {

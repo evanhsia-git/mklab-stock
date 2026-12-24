@@ -980,6 +980,8 @@ def _us_macro_findings(now) -> tuple:
         if rows[-1]["date"] > now.strftime("%Y-%m-%d"):
             errors.append(f"{label}的日期在未來：{rows[-1]['date']}")
     calendar = _load_json_file(os.path.join("data", "reference", "us-macro-calendar.json"))
+    if calendar is None:
+        return errors, [*warns, "沒有可用的 FOMC 與 CPI 時程檔 us-macro-calendar.json"]
     try:
         # 公布後給一天緩衝，讓下一班更新有機會抓到
         due = {key: [i for i in calendar[key] if dt.datetime.fromisoformat(i["at"]) + dt.timedelta(days=1) <= now]
