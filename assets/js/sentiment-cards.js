@@ -46,6 +46,9 @@
     return [110 + radius * Math.cos(angle), 108 - radius * Math.sin(angle)].map(v => v.toFixed(1));
   }
 
+  /** 儀表兩端的說明分兩行放在圓弧外側，圖形才能佔滿欄寬又不增加高度 */
+  const sideLabel = (x, mood) => `<text x="${x}" y="88" font-size="16">極度</text><text x="${x}" y="108" font-size="16">${mood}</text>`;
+
   function gaugeHtml(rows) {
     const list = rows || [], now = list[list.length - 1];
     if (!now || !isDay(now.date) || !isNumber(now.score) || now.score < 0 || now.score > 100) return missing('美股恐懼與貪婪');
@@ -60,12 +63,12 @@
     }).join('');
     return card('美股（恐懼與貪婪/本站自算）', now.date, NOTE, `
       <div class="sg-body">
-        <svg class="sg-gauge" viewBox="0 0 220 134" role="img" aria-label="本站自算 ${score} 分，${mood.name}；0 是極度恐懼，100 是極度貪婪">
+        <div class="sg-past">${past}</div>
+        <svg class="sg-gauge" viewBox="-42 6 304 118" role="img" aria-label="本站自算 ${score} 分，${mood.name}；0 是極度恐懼，100 是極度貪婪">
           <g class="sg-arcs">${arcs}</g><circle class="sg-knob sg-${mood.cls}" cx="${x}" cy="${y}" r="11"/>
-          <g class="sg-label"><text x="32" y="131" font-size="16">極度恐懼</text><text x="188" y="131" font-size="16">極度貪婪</text></g>
+          <g class="sg-label">${sideLabel(-16, '恐懼')}${sideLabel(236, '貪婪')}</g>
           <g class="sg-value"><text x="110" y="92" font-size="46">${score}</text><text x="110" y="116" font-size="20">${mood.name}</text></g>
         </svg>
-        <div class="sg-past">${past}</div>
       </div>`);
   }
 
