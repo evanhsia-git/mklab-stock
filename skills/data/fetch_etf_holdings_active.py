@@ -1281,9 +1281,7 @@ def main():
     print(f"[active-etf] 目標 {len(targets)} 檔：{[s for s, _, _, _ in targets]}")
     # 其餘來源都沒更新到的 ETF（沒有基準日、沒有權重或過期）改用有日期的 MoneyDJ 全部持股頁；
     # 失敗時保留既有資料，下一期再試，不影響本來源的成敗
-    # 依使用者決定等人工名單的 ETF 不在此列
-    from fetch_etf_holdings_official import MANUAL_HOLDINGS_REQUIRED
-    chosen = {t[0] for t in targets} | set(MANUAL_HOLDINGS_REQUIRED)
+    chosen = {t[0] for t in targets}
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
     outdated = [(m["sym"], "MONEYDJ_ALL", m.get("name") or m["sym"], m.get("issuer") or "")
                 for m in mdoc.get("etfs") or [] if m.get("sym") in holdings and m["sym"] not in chosen
