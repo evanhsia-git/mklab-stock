@@ -67,6 +67,11 @@ CASH_FLOW = {
     "stock_issued": ("ProceedsFromIssuanceOfCommonStock",),
 }
 SHARE_FIELDS = ("shares_basic", "shares_outstanding")
+# 只申報「含非控制權益」總額的公司（例如 V、PG、UNH），扣除非控制權益後才是股東權益
+TOTAL_EQUITY = ("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",)
+MINORITY = ("MinorityInterest",)
+CONCEPTS = tuple(dict.fromkeys(c for names in (*INCOME.values(), *BALANCE.values(), *CASH_FLOW.values(),
+                                               TOTAL_EQUITY, MINORITY) for c in names))
 
 
 def _days(fact):
@@ -145,6 +150,10 @@ def filing_rows(symbol, companyfacts, start=START, today=None):
                 unit = ("shares" if field in SHARE_FIELDS else
                         f"{currency}/shares" if field.startswith("eps_") else currency)
                 row[field] = _pick(concepts, names, unit, end, choose)
+        if row["equity"] is None:
+            total = _pick(concepts, TOTAL_EQUITY, currency, end, instant)
+            if total is not None:
+                row["equity"] = total - (_pick(concepts, MINORITY, currency, end, instant) or 0)
         for field in SHARE_FIELDS:
             if row[field] is not None and abs(row[field]) < MIN_PLAUSIBLE_SHARES:
                 row[field] = None
