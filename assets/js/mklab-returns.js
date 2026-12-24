@@ -1,12 +1,12 @@
 /*
  * mklab-returns.js — 多股區間報酬率比較（共用：compare / research 兩頁）
- * 資料來源：data/kline/{代號}.json（逐日收盤，rows = [日期, 開, 高, 低, 收, 成交量]；成交量由建置時加入，可能為 null）
- *   美股（英文字母開頭）讀 data/us/ohlc/{代號}.json（rows 格式相同），由 scripts/build_pages.py 建置網站時產生
+ * 資料來源：data/{領域}/history/{代號}.json，由 skills/data/price_history.py 建置網站時從行情月份檔產生。
+ *   四類格式相同：rows = [日期, 開, 高, 低, 收, 成交量]（當天實際價格，缺值為 null），actions = 還原所需的事件
  * 計算方式：基準 = 區間起算日「前一個」交易日收盤（基準 = 0%），之後每日顯示相對基準的累積漲跌%。
  *   5日   ：以最近 5 個交易日為區間（基準為第 6 日前的收盤）
  *   1個月 / 3個月 / 6個月 / 1年：基準 = 目標日期（回推月數或年數）當日或之前最後一個交易日
  *   YTD   ：基準 = 上一年度 12/31 當日或之前最後一個交易日
- * 還原：報酬率一律以「還原價」計算（分割／反分割／減資，登記於 data/corporate-actions.json），
+ * 還原：報酬率一律以「還原價」計算（分割／反分割／減資，列在個股檔的 actions），
  *   還原公式與 skills/data/corporate_actions.py 的 adjust_rows() 同一口徑；不含現金股利。
  * 若個股歷史不足以涵蓋基準日，該檔標示「資料不足」，不畫線、不估算。
  * 用法：
@@ -43,10 +43,10 @@
   // 事件前價（還原）=（原始價 − cash_refund）÷ ratio。
   function eventDate(a) { return a.resume_date || a.halt_from || ''; }
 
-  /** 取出某檔可套用的事件（有來源、有倍數、有日期、狀態為 done／pending），依日期由舊到新 */
-  function actionsFor(registry, sym) {
-    return ((registry && registry.actions) || []).filter(function (a) {
-      return String(a.sym) === String(sym) && (a.status === 'done' || a.status === 'pending') &&
+  /** 取出可套用的事件（有來源、有倍數、有日期、狀態為 done／pending），依日期由舊到新 */
+  function actionsFor(actions) {
+    return actions.filter(function (a) {
+      return (a.status === 'done' || a.status === 'pending') &&
         String(a.source || '').trim() && Number(a.ratio) > 0 && eventDate(a);
     }).sort(function (a, b) { return eventDate(a) < eventDate(b) ? -1 : 1; });
   }
@@ -89,6 +89,15 @@
   /** 台股代號以數字開頭，美股以英文字母開頭 */
   function isUs(sym) { return /^[A-Z]/i.test(sym); }
 
+  /** 個股檔的網址。台股 ETF 為 00 開頭；美股 ETF 依基本資料判斷，其餘為個股 */
+  function historyUrl(sym) {
+    const at = function (domain) { return 'data/' + domain + '/history/' + encodeURIComponent(sym) + '.json'; };
+    if (!isUs(sym)) return Promise.resolve(at(/^00/.test(sym) ? 'tw-etf' : 'tw-stock-twse'));
+    return MK.data.json('us-etf/us-etf-info').then(function (info) {
+      return at(info.items.some(function (x) { return x.sym === sym; }) ? 'us-etf' : 'us-stock');
+    });
+  }
+
   function loadKline(sym) {
     if (sym in _klCache) return Promise.resolve(_klCache[sym]);
     // 兩個效率要點（與 assets/js/data-client.js 同一個坑）：
@@ -96,19 +105,17 @@
     //      會再抓一次（原本 _klCache 只在 .then 內才寫）。
     //   ② cache 用 'no-cache'：每次跟伺服器驗證、沒變就回 304 少傳。
     //      不可用 'no-store'（等於關掉瀏覽器快取，每次換頁都重下）。
-    // 登記表讀不到時整檔視為載入失敗：寧可不顯示，也不可拿未還原的價格算報酬。
-    const p = Promise.all([fetch((isUs(sym) ? 'data/us/ohlc/' : 'data/kline/') + encodeURIComponent(sym) + '.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
-    MK.data.json('corporate-actions')])
-      .then(function (res) {
-        const doc = res[0];
+    // 檔案沒有 actions 時整檔視為載入失敗：寧可不顯示，也不可拿未還原的價格算報酬。
+    const p = historyUrl(sym).then(function (url) { return fetch(url, { cache: 'no-cache' }); })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (doc) {
         const rows = (doc.rows || [])
           .filter(function (x) { return x && x[0] && x[4] != null && isFinite(Number(x[4])); })
           .map(function (x) { 
             const c = Number(x[4]), or = function (v) { return Number(v) > 0 ? Number(v) : c; };  // 開高低缺值時以收盤代替
             return { d: String(x[0]), o: or(x[1]), h: or(x[2]), l: or(x[3]), c: c, v: x[5] == null ? null : Number(x[5]) };
           });
-        const actions = actionsFor(res[1], sym);
+        const actions = actionsFor(doc.actions);
         const adj = adjustRows(rows, actions);
         _klCache[sym] = { rows: adj.rows, applied: adj.applied, actions: actions, asof: doc.asof || '' };
         return _klCache[sym];
@@ -122,16 +129,16 @@
   const _marketCache = {};
   function loadMarket(market) {
     if (!_marketCache[market]) {
-      _marketCache[market] = Promise.all([fetch('data/market-closes/' + market + '.json', { cache: 'no-cache' })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), MK.data.json('corporate-actions')])
-        .then(function (res) {
-          const doc = res[0], etf = new Set(doc.etf), touched = new Set(((res[1] && res[1].actions) || []).map(function (a) { return String(a.sym); }));
+      _marketCache[market] = fetch('data/market-closes/' + market + '.json', { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (doc) {
+          const etf = new Set(doc.etf);
           const stocks = Object.keys(doc.stocks).map(function (sym) {
             const closes = doc.stocks[sym];
-            if (touched.has(sym)) {
+            if (doc.actions[sym]) {
               const at = [], rows = [];
               closes.forEach(function (c, i) { if (c != null) { at.push(i); rows.push({ d: doc.dates[i], c: c }); } });
-              adjustRows(rows, actionsFor(res[1], sym)).rows.forEach(function (r, j) { closes[at[j]] = r.c; });
+              adjustRows(rows, actionsFor(doc.actions[sym])).rows.forEach(function (r, j) { closes[at[j]] = r.c; });
             }
             return { sym: sym, name: doc.names[sym] || '', etf: etf.has(sym), closes: closes };
           });
@@ -345,6 +352,6 @@
       (getSinceListing() ? ' 目前以「相同上市日期」模式：所有標的共用同一基準日（最晚上市的首個交易日）。' : '') + '</p>';
   }
 
-  MK.returns = { PERIODS: PERIODS, loadKline: loadKline, loadMarket: loadMarket, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
+  MK.returns = { PERIODS: PERIODS, historyUrl: historyUrl, loadKline: loadKline, loadMarket: loadMarket, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
   if (typeof module !== 'undefined' && module.exports) module.exports = MK.returns;
 })(window);
