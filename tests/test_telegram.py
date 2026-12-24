@@ -819,6 +819,51 @@ class 每日系統健康檢查(unittest.TestCase):
         self.assertIn("狀態：✅ 正常", msg)
 
 
+class 自動啟動的執行(unittest.TestCase):
+    """看門狗補跑與自動重試由 GITHUB_TOKEN 啟動，完成後不會有 workflow_run，部署與通知須自行啟動。"""
+
+    ENV = {"WF_RUN_NAME": "github-pages", "WF_RUN_ID": "42", "WF_RUN_EVENT": "workflow_dispatch",
+           "WF_RUN_CONCLUSION": "failure", "WF_RUN_STARTED_AT": "", "WF_RUN_UPDATED_AT": ""}
+
+    def _run_main(self, **get):
+        with mock.patch.dict(os.environ, self.ENV), mock.patch.object(tr, "_get", **get) as api, \
+             mock.patch.object(tr, "decide_and_build", return_value=(False, "")) as decide:
+            self.assertEqual(tr.main(), 0)
+        self.assertTrue(api.call_args.args[0].endswith("/actions/runs/42"))
+        return decide.call_args.args
+
+    def test_向API補查執行時間(self):
+        name, conclusion, run, _ = self._run_main(return_value={
+            "run_started_at": "2026-12-24T07:51:49Z", "updated_at": "2026-12-24T08:14:17Z"})
+        self.assertEqual((name, conclusion), ("github-pages", "failure"))
+        self.assertEqual(run["run_started_at"], "2026-12-24T07:51:49Z")
+
+    def test_查不到時間仍照常通知(self):
+        run = self._run_main(side_effect=OSError("boom"))[2]
+        self.assertEqual(run["run_started_at"], "")
+
+    def test_補跑與重試後啟動部署與失敗通知(self):
+        def read(name):
+            with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows", name), encoding="utf-8") as fh:
+                return fh.read()
+
+        job = read("daily-update.yml").split("\n  follow-up:\n", 1)[1].split("\n  p3-untreaded-audit:\n", 1)[0]
+        needs = job.split("\n", 1)[0]
+        for name in ("tw-stock", "tw-etf", "us-stock", "us-etf", "global-market", "retry-or-report"):
+            self.assertIn(name, needs, "所有資料工作與稽核結束後才能部署")
+        self.assertIn("github.actor == 'github-actions[bot]'", job, "排程與手動執行由 workflow_run 接手，不可重複部署")
+        self.assertIn("inputs.mode != 'dry-run'", job)
+        deploy, notify = job.split("- name: 失敗且不再重試時發送通知")
+        self.assertIn("!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')", deploy)
+        self.assertIn("gh workflow run github-pages.yml --ref main", deploy)
+        self.assertIn("retried != 'true'", notify)
+        self.assertIn("gh workflow run telegram-notify.yml", notify)
+        pages = read("github-pages.yml").split("\n  notify-failure:\n", 1)[1].split("\n  deploy:\n", 1)[0]
+        self.assertIn("needs: [verify, deploy]", pages)
+        self.assertIn("gh workflow run telegram-notify.yml", pages)
+        self.assertIn("workflow_dispatch:", read("telegram-notify.yml"))
+
+
 class WatchdogAuditMessageTests(unittest.TestCase):
     OLD = {"schedule": "0 13 * * *", "expected_at": "2026-12-19T21:00:00+08:00", "classification": "RUN_FAILED"}
     NEW = {"schedule": "30 9 * * 1-5", "expected_at": "2026-12-21T17:30:00+08:00", "classification": "MISSING"}

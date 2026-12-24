@@ -20,6 +20,18 @@ on:
       - "pages build and deployment"
     types:
       - completed
+  # GITHUB_TOKEN 啟動的執行（看門狗補跑、自動重試與其後的部署）不會發出 workflow_run，失敗時由該執行自行啟動這裡。
+  workflow_dispatch:
+    inputs:
+      workflow:
+        description: '失敗的 workflow'
+        required: true
+        type: choice
+        options: [daily-update, github-pages]
+      run_id:
+        description: '失敗的執行編號'
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -31,15 +43,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      WF_RUN_NAME: ${{ github.event_name == 'schedule' && 'health-check' || github.event.workflow.name }}  # 用 workflow 名稱：daily-update 的 run-name 會隨觸發來源改變
-      WF_RUN_EVENT: ${{ github.event.workflow_run.event || '' }}
-      WF_RUN_ID: ${{ github.event.workflow_run.id || github.run_id }}
-      WF_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }}
+      WF_RUN_NAME: ${{ github.event_name == 'schedule' && 'health-check' || inputs.workflow || github.event.workflow.name }}  # 用 workflow 名稱：daily-update 的 run-name 會隨觸發來源改變
+      WF_RUN_EVENT: ${{ github.event.workflow_run.event || (inputs.run_id && 'workflow_dispatch') || '' }}
+      WF_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id || github.run_id }}
+      WF_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion || (inputs.run_id && 'failure') || 'success' }}
       WF_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       WF_RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch || '' }}
       WF_RUN_TITLE: ${{ github.event.workflow_run.display_title || '' }}
       WF_RUN_PR: ${{ github.event.workflow_run.pull_requests[0].number || '' }}
-      WF_RUN_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+      WF_RUN_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, inputs.run_id || github.run_id) }}
       WF_RUN_STARTED_AT: ${{ github.event.workflow_run.run_started_at || '' }}
       WF_RUN_UPDATED_AT: ${{ github.event.workflow_run.updated_at || '' }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

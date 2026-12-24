@@ -3045,6 +3045,7 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertEqual(classify(["tw-stock", "us-etf"], ok("tw-stock", "2026-12-23T00:20:00Z"),
                                   ok("us-etf", "2026-12-23T01:00:00Z")), "RECOVERED")
         self.assertEqual(classify(["p3-untreaded-audit"]), "AUX_JOB_FAILED")
+        self.assertEqual(classify(["follow-up"]), "AUX_JOB_FAILED")
         self.assertEqual(classify(["schedule-guard"]), "RUN_FAILED", "Guard 失敗代表整班沒更新")
         self.assertEqual(classify([]), "RUN_FAILED", "沒有工作明細時維持告警")
 
