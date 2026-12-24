@@ -60,12 +60,12 @@
     }).join('');
     return card('美股（恐懼與貪婪/本站自算）', now.date, NOTE, `
       <div class="sg-body">
+        <div class="sg-past">${past}</div>
         <svg class="sg-gauge" viewBox="0 0 220 134" role="img" aria-label="本站自算 ${score} 分，${mood.name}；0 是極度恐懼，100 是極度貪婪">
           <g class="sg-arcs">${arcs}</g><circle class="sg-knob sg-${mood.cls}" cx="${x}" cy="${y}" r="11"/>
           <g class="sg-label"><text x="32" y="131" font-size="16">極度恐懼</text><text x="188" y="131" font-size="16">極度貪婪</text></g>
           <g class="sg-value"><text x="110" y="92" font-size="46">${score}</text><text x="110" y="116" font-size="20">${mood.name}</text></g>
         </svg>
-        <div class="sg-past">${past}</div>
       </div>`);
   }
 
