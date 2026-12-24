@@ -65,6 +65,47 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
                         if x.startswith("RESULT_JSON="))
             return rc, json.loads(line), json.loads(hp.read_text(encoding="utf-8"))
 
+    def test_refresh_prefers_issuer_site_and_falls_back(self):
+        """官網優先；官網失敗、權重不足或有疑義的 ETF 用 MoneyDJ；已是官網且未過期者不重抓。"""
+        today = (mod.dt.datetime.now(mod.dt.timezone.utc) + mod.dt.timedelta(hours=8)).date().isoformat()
+        issuer = {"00891": "中信投信", "00892": "中信投信", "00893": "中信投信", "00960": "野村投信",
+                  "00772B": "中信投信", "00894": "中信投信", "00895": "中信投信"}
+        calls = []
+
+        def official(sym, name):
+            calls.append(sym)
+            if sym == "00892":
+                raise mod.AdapterError("fixture failure")
+            weight = 40.0 if sym == "00893" else 0.8
+            return today, [[f"S{i}", f"股{i}", weight, 1] for i in range(2 if sym == "00893" else 120)], {}
+
+        def moneydj(sym, name):
+            return today, [["M", "備援", 99.0, 1]], {"n": None, "source_note": "第三方"}
+        fresh = {"asof": today, "src": "MONEYDJ_ALL", "items": [["1", "a", 95.0]]}
+        held0 = {s: dict(fresh) for s in issuer}
+        held0["00894"]["src"] = "CTBC"
+        held0["00895"].update(src="CTBC", asof="2020-01-01")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            hp = root / "data" / "etf-holdings.json"
+            hp.write_text(json.dumps({"holdings": held0}), encoding="utf-8")
+            (root / "data" / "stocks.json").write_text('{"stocks":[]}', encoding="utf-8")
+            (root / "data" / "etf-meta.json").write_text(
+                json.dumps({"etfs": [{"sym": s, "issuer": v} for s, v in issuer.items()]}), encoding="utf-8")
+            with patch.object(mod, "ROOT", root), patch.object(mod, "HOLDINGS_PATH", hp), \
+                    patch.object(mod._dr, "select_etf_holding_targets", return_value=([], [])), \
+                    patch.dict(mod.FETCHERS, {"MONEYDJ_ALL": moneydj, "CTBC": official, "NOMURA": official}), \
+                    patch.object(mod.time, "sleep"), patch.object(sys, "argv", ["x"]), patch("sys.stdout", io.StringIO()):
+                self.assertEqual(mod.main(), 0)
+            held = json.loads(hp.read_text(encoding="utf-8"))["holdings"]
+        self.assertEqual(calls, ["00891", "00892", "00893", "00895"])
+        self.assertEqual({s: held[s]["src"] for s in issuer}, {
+            "00891": "CTBC", "00892": "MONEYDJ_ALL", "00893": "MONEYDJ_ALL", "00960": "MONEYDJ_ALL",
+            "00772B": "MONEYDJ_ALL", "00894": "CTBC", "00895": "CTBC"})
+        self.assertEqual((held["00891"]["n"], held["00891"]["n_listed"]), (120, mod.REFRESH_MAX_ITEMS))
+        self.assertEqual(held["00894"], held0["00894"])
+
     def test_outdated_holdings_are_refreshed_without_affecting_source_result(self):
         """沒有基準日的舊資料改用有日期的全部持股頁並限制檔數；失敗只保留舊資料，不算本來源失敗。"""
         rows = [[f"B{i}", f"債券{i}", 0.5 + i / 1000, 1] for i in range(150)] + [["N", "無市值", None, 1]]
