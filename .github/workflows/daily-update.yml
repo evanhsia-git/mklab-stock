@@ -1062,6 +1062,8 @@ jobs:
     if: always() && needs.schedule-guard.outputs.allowed == 'true' && github.event.schedule != '15 11 * * 1-5'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      retried: ${{ steps.retry.outputs.retried }}
     steps:
       # ── 每日統一稽核（Phase 8B P0-5）：五個資料 job 併發 push 完成後，在資料合併後的
       #    main 上跑 database_audit.py（唯讀掃描）→ 產生/推送 coverage.json＋gaps.json。
@@ -1154,6 +1156,7 @@ jobs:
             echo "稽核結果無變更；已確認無 staged diff，無需推送"
           fi
       - name: 分類失敗並執行受控重試（P2：最多初次＋兩次）
+        id: retry
         env:
           GH_TOKEN: ${{ github.token }}
           RETRY_FLAG: ${{ github.event.inputs.retry || '0' }}
@@ -1270,7 +1273,34 @@ jobs:
           fi
           gh workflow run daily-update.yml --ref "${{ github.ref_name }}" \
             -f group="$RETRY_GROUP" -f mode=due-only -f retry="$NEXT_ATTEMPT"
+          echo "retried=true" >> "$GITHUB_OUTPUT"
           echo "已觸發受控重試（group=$RETRY_GROUP；retry=$NEXT_ATTEMPT；due-only）"
+  # 由 GITHUB_TOKEN 啟動的執行（看門狗補跑、自動重試）完成後，GitHub 不會發出 workflow_run，
+  # 部署與通知都不會自己啟動，因此在這裡明確啟動。排程與手動執行仍由 workflow_run 接手。
+  # 部署一律經過 github-pages.yml 的 verify，資料檢查沒通過就不會上線。
+  follow-up:
+    needs: [schedule-guard, tw-stock, tw-etf, us-stock, us-etf, global-market, retry-or-report]
+    if: >-
+      always() &&
+      github.ref_name == 'main' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == 'github-actions[bot]' &&
+      github.event.inputs.mode != 'dry-run' &&
+      needs.schedule-guard.outputs.allowed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: 全部成功時啟動網站檢查與部署
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        run: gh workflow run github-pages.yml --ref main
+      - name: 失敗且不再重試時發送通知
+        if: >-
+          (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) &&
+          needs.retry-or-report.outputs.retried != 'true'
+        run: gh workflow run telegram-notify.yml --ref main -f workflow=daily-update -f run_id="$GITHUB_RUN_ID"
   # 每月 1 日核實；手動只在 group=all 時執行，單一組別、watchdog 補跑與自動重試都不跑。
   p3-untreaded-audit:
     needs: [schedule-guard, retry-or-report]

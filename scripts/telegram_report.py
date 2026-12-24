@@ -914,6 +914,14 @@ def main() -> int:
         started = dt.datetime.now(TAIPEI).isoformat(timespec="seconds")
         run["run_started_at"] = started
         run["updated_at"] = started
+    elif run["event"] == "workflow_dispatch" and not run["run_started_at"]:
+        # 由失敗的執行自行啟動（沒有 workflow_run 事件內容），時間向 API 補查；查不到仍照常通知。
+        try:
+            found = _get(f"{API}/actions/runs/{run['id']}", token)
+            run["run_started_at"] = found.get("run_started_at") or ""
+            run["updated_at"] = found.get("updated_at") or ""
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] 執行時間查詢: {mask_secret(str(exc))[:80]}", file=sys.stderr)
     if name not in MONITORED:
         print(f"[skip] 未監聽的 workflow: {name}")
         return 0

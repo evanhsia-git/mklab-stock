@@ -180,7 +180,7 @@ python scripts/mklab_db_quality.py --mode user --data-dir data    # 資料庫檢
 ## 部署
 
 1. 在 GitHub 的 Settings → Pages，將 Source 設為 **GitHub Actions**。
-2. 推送到 `main`，或等 `daily-update` 完成後，`github-pages.yml` 會先跑品質檢查與測試，通過才部署；沒通過時網站停在上一版。
+2. 推送到 `main`，或等 `daily-update` 成功後（包括看門狗補跑與自動重試），`github-pages.yml` 會先跑品質檢查與測試，通過才部署；沒通過時網站停在上一版。
 
 以下 Repository secret 都是選用，未設定時只停用該項功能，網站與資料更新照常運作：
 

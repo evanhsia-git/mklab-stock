@@ -54,6 +54,21 @@ jobs:
       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     uses: ./.github/workflows/qa-gate.yml
 
+  # 由 daily-update 的 follow-up 啟動時，完成後不會發出 workflow_run，失敗要在這裡啟動通知。
+  notify-failure:
+    needs: [verify, deploy]
+    if: failure() && github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: 啟動 Telegram 失敗通知
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run telegram-notify.yml --ref main -f workflow=github-pages -f run_id="$GITHUB_RUN_ID"
+
   deploy:
     needs: verify  # 不加 if：檢查失敗、取消或略過時，部署一律不執行
     runs-on: ubuntu-latest
