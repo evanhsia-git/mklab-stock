@@ -79,9 +79,10 @@
     if (!values.length) return '';
     const max = axis ? Math.ceil(Math.max(...values) * 1.05 / 2) * 2 || 2 : Math.max(...values, 0.1) * 1.05;
     const series = rows[0].length - 1, left = axis ? 30 : 0, base = height - (axis ? 24 : 18), top = axis ? 22 : 16;
-    const slot = (width - left) / rows.length, narrow = series > 1 ? slot < 80 : slot < 31;
-    const bar = Math.min(48, slot * (series > 1 && narrow ? .88 : .69) / series);
-    const size = narrow ? (series > 1 ? 11 : 10.5) : 12, unit = axis && !narrow ? '%' : '';
+    const slot = (width - left) / rows.length, narrow = series > 1 && slot < 80;
+    const bar = Math.min(48, slot * (narrow ? .88 : .69) / series);
+    // 首頁卡片固定用 11，Fed 與 CPI 的數字才會一樣大
+    const size = narrow || !axis ? 11 : 12, unit = axis && !narrow ? '%' : '';
     const y = v => base - Math.max(0, v) / max * (base - top);
     const text = (x, at, body, extra = '') => `<text x="${x.toFixed(1)}" y="${at.toFixed(1)}" font-size="12"${extra}>${body}</text>`;
     const grid = (axis ? [0, max / 2, max] : [0]).map(v =>
