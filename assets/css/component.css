@@ -355,8 +355,10 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
   position: absolute; z-index: 2; top: 34px; left: 10px; right: 10px; margin: 0; padding: 10px 12px; white-space: normal;
   font-size: 13px; line-height: 1.6; color: var(--ink); background: var(--surface); border: 1px solid var(--bs-edge); border-radius: 10px; box-shadow: var(--shadow);
 }
-.bs-body { flex: 1; display: flex; flex-wrap: wrap; align-items: center; align-content: space-between; gap: 8px 14px; }
-.bs-housing { flex: 1; display: flex; justify-content: space-evenly; gap: 8px; padding: 4px 10px 5px; border: 1px solid var(--border); border-radius: 18px; background: var(--bs-housing); }
+/* 所有指標卡片共用同一組欄寬：左邊文字、右邊圖形，圖形才會一樣寬 */
+.bs-body, .sg-body, .sg-vix, .um-row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px; align-items: center; }
+.bs-body { flex: 1; align-content: space-between; }
+.bs-housing { display: flex; justify-content: space-evenly; gap: 8px; padding: 4px 10px 5px; border: 1px solid var(--border); border-radius: 18px; background: var(--bs-housing); }
 .bs-lamp { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .bs-light { display: flex; align-items: center; height: 56px; }
 .bs-light span {
@@ -376,7 +378,7 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .bs-text strong { font-size: 20px; line-height: 1.2; }
 .bs-text span { font-size: 14px; }
 .bs-text small { font-size: 12px; color: var(--muted); }
-.bs-scale { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.bs-scale { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .bs-bar, .bs-ticks { position: relative; display: flex; gap: 3px; }
 .bs-bar i { --bs-dir: 90deg; flex: 1 1 0; height: 8px; border-radius: 4px; background: var(--bs-lamp); opacity: .45; }
 .bs-bar i.on { opacity: 1; }
@@ -385,17 +387,17 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .bs-ticks .on { color: var(--ink); font-weight: 700; }
 /* 恐懼與貪婪、VIX 卡片（sentiment-cards.js）；藍到橘代表恐懼到貪婪，與漲跌色無關 */
 .sg-fear2 { --sg: #5b9bf0; } .sg-fear { --sg: #9cc3f3; } .sg-neutral { --sg: #b6bbc7; } .sg-greed { --sg: #f4b795; } .sg-greed2 { --sg: #ee8a5c; }
-.sg-body { display: flex; align-items: center; gap: 16px; margin: auto 0; }
-.sg-gauge { display: block; flex: 0 0 150px; width: 150px; }
+.sg-body { margin: auto 0; }
+.sg-gauge { display: block; width: 100%; max-width: 300px; margin: 0 auto; }
 .sg-arcs path { fill: none; stroke: var(--sg); stroke-width: 16; }
 .sg-knob { fill: var(--sg, #5b9bf0); stroke: var(--bs-knob); stroke-width: 4; }
 .sg-label text { fill: var(--muted); text-anchor: middle; }
 .sg-value text { fill: var(--ink); font-weight: 700; text-anchor: middle; }
-.sg-past { flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
-.sg-past div { display: flex; align-items: baseline; gap: 6px; }
-.sg-past small { flex: 0 0 5em; font-size: 12px; color: var(--muted); }
+.sg-past { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.sg-past div { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.sg-past small { flex: 0 0 4.2em; font-size: 12px; color: var(--muted); }
 .sg-past b { font-size: 14px; }
-.sg-vix { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 16px; margin: auto 0; }
+.sg-vix { row-gap: 2px; margin: auto 0; }
 .sg-vix .bs-text { align-self: start; gap: 1px; }
 .sg-vix .bs-text strong { font-size: 15px; }
 .sg-vix .bs-text small { font-size: 11px; line-height: 1.4; white-space: nowrap; }
@@ -437,8 +439,6 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 /* 美國總經：首頁卡片與歷史頁（us-macro.js）；藍、橘只區分序列與最新月份，與漲跌色無關 */
 .um-bars, .um-chart, .um-legend { --um-past: #4a7fd0; --um-now: #ee8a5c; --um-s1: #4f8ef7; --um-s2: #ea580c; }
 [data-theme="light"] :is(.um-bars, .um-chart, .um-legend) { --um-past: #7ea9ec; --um-now: #ea580c; --um-s1: #2563eb; }
-/* 文字欄固定寬度，兩張卡片的柱狀圖才會一樣寬、位置對齊 */
-.um-row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px; align-items: center; }
 .um-num { font-size: 23px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .um-num small { font-size: 13px; }
 .um-side { font-size: 12px; color: var(--muted); }
