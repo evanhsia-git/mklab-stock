@@ -977,6 +977,32 @@ async function t(name, fn) {
     for (const bad of [{}, null, { us_cpi: cpi.us_cpi }, { ...cpi, us_cpi_core: cpi.us_cpi_core.slice(0, -1) }]) assert.ok(cpiHtml(bad, [], now).includes('暫不提供'));
   });
 
+  await t('大盤 K 線卡片：漲跌文字、均線設定讀取與圖表範圍', async () => {
+    const { loadScript, makeLocalStorage } = require('./_js');
+    const load = saved => loadScript('assets/js/market-card.js', { localStorage: makeLocalStorage(saved) }).exports;
+    const plain = v => JSON.parse(JSON.stringify(v));
+    const { html, option, loadMa, changeOf, tooltip } = load({});
+    const days = Array.from({ length: 30 }, (_, i) => ({ time: `2026-11-${String(i + 1).padStart(2, '0')}`, open: 100, high: 112, low: 90, close: 100 + i % 2 * 10 }));
+    assert.deepStrictEqual(plain(changeOf(days)), { text: '+10.00（+10.00%）', cls: 'up' });
+    assert.deepStrictEqual(plain(changeOf(days.slice(0, 3))), { text: '−10.00（−9.09%）', cls: 'down' });
+    assert.deepStrictEqual(plain(changeOf(days.slice(0, 1))), { text: '', cls: '' });
+    const ma = loadMa();
+    assert.deepStrictEqual(Object.values(plain(ma)).map(m => m.on), [true, true, false]);
+    const kept = plain(load({ mk_twii_ma: '{"5":{"on":false,"color":"#123456"},"20":{"color":"red;x"}}' }).loadMa());
+    assert.deepStrictEqual([kept[5], kept[20].color, kept[60].on], [{ on: false, color: '#123456' }, '#60a5fa', false], '不合格的顏色用預設值');
+    assert.deepStrictEqual(plain(load({ mk_twii_ma: '壞掉' }).loadMa()), plain(ma));
+    const card = html(days, ma);
+    assert.deepStrictEqual([...card.matchAll(/data-days="(\d+)"/g)].map(m => m[1]), ['5', '10', '20', '60', '180']);
+    assert.ok(card.includes('2026/11/30') && card.includes('110.00') && (card.match(/type="color"/g) || []).length === 3);
+    const lines = { 5: days.map(() => 1), 20: days.map((_, i) => i < 19 ? null : 2), 60: days.map(() => null) };
+    const chart = option(days, lines, ma, { from: 10, to: 29 }, {});
+    assert.strictEqual(chart.series.length, 3, 'K 線加上開啟的兩條均線');
+    assert.ok(chart.dataZoom.every(z => z.startValue === 10 && z.endValue === 29));
+    assert.deepStrictEqual(plain(chart.series[0].data[1]), [100, 110, 90, 112], 'ECharts 順序為開、收、低、高');
+    assert.ok(!chart.tooltip.formatter([{ dataIndex: 5 }]).includes('20MA') && chart.tooltip.formatter([{ dataIndex: 25 }]).includes('20MA 2.00'));
+    assert.ok(tooltip(days[0], []).includes('收 100.00'));
+  });
+
   await t('indices()／macro()：精簡格式展開為逐列與指標物件；檔案損壞時走備援', async () => {
     const month = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
     const columns = ['symbol', 'date', 'close', 'prev_close', 'chg_pct', 'finalized', 'chg_20d'];
