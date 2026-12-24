@@ -1247,6 +1247,20 @@ ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT
 ACTIVE_CODE_RE = re.compile(r"^00\d{3}A$")
 # 補更新過期持股時每檔最多保留的檔數：債券與全球型 ETF 可達上千檔，全存會讓網頁讀的檔案與月檔過大
 REFRESH_MAX_ITEMS = 100
+# 持股排程每半個月才跑一次，基準日超過這個天數就更新，否則會等到下一期
+REFRESH_AFTER_DAYS = 3
+# 非主動式 ETF 也能從官網取得完整股票持股的投信（2026-12-24 於 GitHub Runner 實測）；其餘用 MoneyDJ
+OFFICIAL_REFRESH_SRCS = {"CTBC", "FUBON", "TAISHIN", "CAPITAL", "NOMURA", "FUHHWA", "PRESIDENT", "SINOPAC"}
+OFFICIAL_REFRESH_EXCLUDED = {"00960"}  # 官網與 MoneyDJ 同日權重不同，查明前維持 MoneyDJ
+OFFICIAL_MIN_WEIGHT = 90.0  # 官網 adapter 只讀股票；低於此值代表另有大量期貨或債券，改用 MoneyDJ 全部持股
+
+
+def refresh_source(sym, issuer):
+    """更新既有持股時優先使用的來源：官網只用於代號為純數字或 K 尾的股票型 ETF。"""
+    src = next((v for k, v in ISSUER_TO_SRC if (issuer or "").startswith(k)), None)
+    if src in OFFICIAL_REFRESH_SRCS and sym not in OFFICIAL_REFRESH_EXCLUDED and re.fullmatch(r"\d+K?", sym):
+        return src
+    return "MONEYDJ_ALL"
 
 
 def mark_stale_on_failure(holdings, failed_syms):
@@ -1279,15 +1293,22 @@ def main():
     targets, unsupported = _dr.select_etf_holding_targets(
         sdoc, doc, mdoc, ACTIVE_CODE_RE, ISSUER_TO_SRC, set(FETCHERS), only)
     print(f"[active-etf] 目標 {len(targets)} 檔：{[s for s, _, _, _ in targets]}")
-    # 其餘來源都沒更新到的 ETF（沒有基準日、沒有權重或過期）改用有日期的 MoneyDJ 全部持股頁；
-    # 失敗時保留既有資料，下一期再試，不影響本來源的成敗
+    # 其餘來源都沒更新到的 ETF（沒有基準日、沒有權重或過期，或官網可取得卻仍用 MoneyDJ）：
+    # 投信官網優先，失敗時改用有日期的 MoneyDJ 全部持股頁；都失敗則保留既有資料，不影響本來源的成敗
     chosen = {t[0] for t in targets}
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
-    outdated = [(m["sym"], "MONEYDJ_ALL", m.get("name") or m["sym"], m.get("issuer") or "")
-                for m in mdoc.get("etfs") or [] if m.get("sym") in holdings and m["sym"] not in chosen
-                and (not only or m["sym"] in only) and _dr.is_holding_outdated(holdings[m["sym"]], today)]
+    outdated = []
+    for m in mdoc.get("etfs") or []:
+        sym, entry = m.get("sym"), holdings.get(m.get("sym"))
+        if entry is None or sym in chosen or (only and sym not in only):
+            continue
+        issuer = m.get("issuer") or entry.get("issuer") or ""
+        src = refresh_source(sym, issuer)
+        if _dr.is_holding_outdated(entry, today, REFRESH_AFTER_DAYS) or (
+                src != "MONEYDJ_ALL" and entry.get("src") == "MONEYDJ_ALL"):
+            outdated.append((sym, src, m.get("name") or sym, issuer))
     refresh = {t[0] for t in outdated}
-    print(f"[active-etf] 另更新過期或無基準日的持股 {len(outdated)} 檔")
+    print(f"[active-etf] 另更新過期、無基準日或可改用官網的持股 {len(outdated)} 檔")
     targets = targets + outdated
     if unsupported:
         print(f"[active-etf] 缺持股且尚無支援 adapter 的 ETF：{unsupported}")
@@ -1296,14 +1317,22 @@ def main():
     for i, (sym, src, name, issuer) in enumerate(targets, 1):
         e = holdings.get(sym) or {"name": name, "market": "TWSE", "issuer": issuer}
         # 來源鏈：預設來源在前，FALLBACK_SRCS 備援在後；第一個成功者定案（src 標記真實成功來源）
-        chain = [src] + [s for s in FALLBACK_SRCS.get(sym, []) if s != src]
+        backups = ["MONEYDJ_ALL"] if sym in refresh else FALLBACK_SRCS.get(sym, [])
+        chain = [src] + [s for s in backups if s != src]
         chain_errs = []
         try:
             data_date = items = meta = None
             used_src = src
             for s in chain:
                 try:
-                    data_date, items, meta = FETCHERS[s](sym, e.get("name") or sym)
+                    found = FETCHERS[s](sym, e.get("name") or sym)
+                    if sym in refresh and s != "MONEYDJ_ALL":
+                        total = sum(h[2] or 0 for h in found[1])
+                        if total < OFFICIAL_MIN_WEIGHT:
+                            raise AdapterError(f"官網股票權重合計 {total:.2f}%，不足以代表整體持股")
+                        found = (found[0], found[1], {
+                            **found[2], "n": len(found[1]), "source_note": "投信官網每日持股，只含股票，不含期貨與現金"})
+                    data_date, items, meta = found
                     used_src = s
                     break
                 except Exception as ex:  # 鏈內單一來源失敗：記錄原因後嘗試下一個
