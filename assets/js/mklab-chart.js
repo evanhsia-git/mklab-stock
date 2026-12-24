@@ -128,7 +128,7 @@
           axisLabel: Object.assign({ show: i === last, color: txt, fontSize: 12 }, dateAxis(dates, range)), axisPointer: { label: { show: false } } })),
         yAxis: all.map(i => Object.assign({ scale: true, position: 'right', min: v => v.min - (v.max - v.min) * 0.04, max: v => v.max + (v.max - v.min) * 0.04, gridIndex: i, splitNumber: i ? 2 : (mini ? 3 : 5), axisLine: { show: false }, axisTick: { show: false },
           axisLabel: { color: txt, fontSize: 12, showMinLabel: false, showMaxLabel: false }, splitLine: { show: i !== 1, lineStyle: { color: split, opacity: 0.6 } } },
-          i === 1 ? { scale: false, min: 0, max: 'dataMax', axisLabel: { show: !mini, color: txt, fontSize: 12, showMinLabel: false, formatter: v => volumeText(v) }, splitNumber: 1, axisPointer: { label: { formatter: p => volumeText(p.value) } } } : {},
+          i === 1 ? { scale: false, min: 0, max: 'dataMax', axisLabel: { show: !mini, color: txt, fontSize: 12, showMinLabel: false, formatter: v => volumeText(v) }, interval: Infinity, axisPointer: { label: { formatter: p => volumeText(p.value) } } } : {},
           panels[i - 1] === 'KD' ? { min: 0, max: 100, axisLabel: { color: txt, fontSize: 12 } } : {})),
         // 滑鼠滾輪保留給頁面捲動；按住 Ctrl 才縮放，拖曳可左右移動
         dataZoom: [{ type: 'inside', xAxisIndex: all, startValue: n - range, endValue: n - 1, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, disabled: mini }],

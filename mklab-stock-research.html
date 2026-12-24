@@ -34,7 +34,7 @@
 <div class="card rk-main" id="rkMain">
   <div class="rk-top">
     <div><div class="rk-name" id="rkName">載入中…</div><div id="rkPrice"></div></div>
-    <div>
+    <div class="rk-tools">
       <div class="kline-toolbar" id="rkRange"><button data-v="22">1月</button><button data-v="65">3月</button><button data-v="130">半年</button><button data-v="260">1年</button><button data-v="99999">全部</button></div>
       <div class="kline-toolbar" id="rkInd"><button data-v="MA">均線</button><button data-v="KD">KD</button><button data-v="MACD">MACD</button></div>
     </div>
@@ -96,7 +96,7 @@
   let signals = null;  // data/strategy-signals.json；讀不到時只顯示自選與市值清單
   let strat = '';      // 目前選的策略，空字串為自選與市值清單
   const listed = { tw: [], us: [] };  // 依市值排序的代號
-  const HINT = '點圖右上角 ▭ 可框選區間查看漲跌；價格已還原分割與減資';
+  const HINT = '點圖右上角的框選圖示，可拖曳選取區間查看漲跌；價格已還原分割與減資';
   const view = { range: 65, MA: true, KD: false, MACD: false };
   let main = null;     // 目前的大圖
   let minis = [];      // 小卡的圖
