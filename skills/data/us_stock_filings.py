@@ -257,7 +257,10 @@ def write_months(category, rows, source, domain="us-stock", market="US"):
 
 
 def write_financials(rows):
-    """每日流程用：寫入失敗只警告，不可影響同一批的其他美股資料，下次執行會再寫。"""
+    """每日流程用：寫入失敗只警告，不可影響同一批的其他美股資料。
+
+    回傳新增或更新的列數；有月份寫入失敗則回傳 None。
+    """
     try:
         written, errors = write_months("financial", rows, SOURCE)
     except Exception as e:  # noqa: BLE001
@@ -265,4 +268,4 @@ def write_financials(rows):
     for error in errors:
         print(f"::warning::美股財務月份檔寫入失敗，下次執行再補：{error}")
     print(f"[us-stock-financial] {len(rows)} 份申報，新增或更新 {written} 列")
-    return written
+    return None if errors else written

@@ -35,7 +35,7 @@
 |---|---|---|
 | 台股個股 | 上市一般股票約 1,090 檔（不含上櫃個股、特別股、DR、權證） | TWSE OpenAPI、MOPS；ROE／ROA 缺值以 yfinance 補充 |
 | 台股 ETF | 上市與上櫃約 375 檔 | TWSE、TPEx、各投信官網；持股缺漏時用 CMoney、MoneyDJ 備援 |
-| 美股個股 | 市值較大的 527 檔 | yfinance；財報取自 SEC EDGAR |
+| 美股個股 | 市值較大的 527 檔 | yfinance；財報取自 SEC EDGAR（每 15 天更新） |
 | 美股 ETF | 規模前 120 大 | yfinance |
 | 全球市場 | 21 個指數、19 檔 ETF、8 項匯率與原物料等指標 | yfinance；台股指數取自 TWSE |
 | 指數 ETF 持股 | VOO、QQQ、SOXX、DIA | 發行商官網；QQQ 目前使用 TickerInside 備援，SOXX 需人工下載 |

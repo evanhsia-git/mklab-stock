@@ -673,7 +673,10 @@ jobs:
         run: |
           python skills/data/fetch_us_data.py stocks
           python skills/data/fetch_us_data.py returns stocks
-          python skills/data/fetch_sec_edgar.py
+          # 財報每家每 15 天抓一次、8-K 公告每次都查；force 時財報全部重抓
+          EXTRA=""
+          if [[ "${{ steps.ctx.outputs.mode }}" == "force" ]]; then EXTRA="--full"; fi
+          python skills/data/fetch_sec_edgar.py $EXTRA
 
       - name: P4 US Stock 月份檔寫入（v2.2 共用 Writer）
         if: contains(env.RAN_TASKS, 'us-stock-daily')
