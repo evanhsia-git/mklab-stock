@@ -11,6 +11,7 @@ import os
 import re
 import secrets
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -324,6 +325,7 @@ def main() -> None:
     print(f"US OHLC series: {write_us_ohlc(OUTPUT)} symbols.")
     print(f"Market closes: {write_market_closes(OUTPUT)}.")
     print(f"Per-symbol history: {price_history.write_site(OUTPUT, ROOT)}.")
+    subprocess.run(["node", str(Path(__file__).with_name("build_strategy_signals.js")), str(OUTPUT)], check=True)
     audit_status = write_audit_status(OUTPUT)
     print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")
 

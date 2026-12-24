@@ -1484,6 +1484,24 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     doc.actions = [SPLIT];
     near((await RR.loadKline('0000')).rows[0].c, 10);
   });
+  await t('策略掃描：signalsToday 與回測使用同一套訊號，天數不足時為 false', () => {
+    const rows = Array.from({ length: 60 }, (_, i) => ({ d: `d${i}`, o: 100, h: 101, l: 99, c: 100, v: 1000 }));
+    assert.deepStrictEqual(list(B.signalsToday(rows)), { ma: false, rsi: false, kd: false, macd: false, breakout: false, volume: false });
+    const up = rows.concat({ d: 'd60', o: 100, h: 110, l: 100, c: 110, v: 1500 });
+    assert.deepStrictEqual(list(B.signalsToday(up)), { ma: true, rsi: false, kd: false, macd: true, breakout: true, volume: true });
+    up[60].v = 1400;
+    assert.strictEqual(B.signalsToday(up).volume, false);
+    up[60].v = null;
+    assert.strictEqual(B.signalsToday(up).volume, false);
+    assert.ok(Object.values(B.signalsToday(up.slice(-10))).every(x => x === false));
+  });
+  await t('卡片圖：開盤等於收盤（漲跌停鎖死）時依前一日收盤決定漲跌色', () => {
+    const d = (open, close) => ({ open, close });
+    assert.strictEqual(CHART.isUp([d(9, 10), d(11, 11)], 1), true);
+    assert.strictEqual(CHART.isUp([d(9, 10), d(9, 9)], 1), false);
+    assert.strictEqual(CHART.isUp([d(9, 10), d(12, 11)], 1), false);
+    assert.ok(CHART.sparkline([1, 2, 3]).includes('--up') && CHART.sparkline([3, 2]).includes('--down'));
+  });
   await t('loadKline：四類讀各自資料夾、格式相同；開高低一併還原，缺值以收盤代替', async () => {
     const urls = [];
     const { exports: RR } = loadScript('assets/js/mklab-returns.js', {

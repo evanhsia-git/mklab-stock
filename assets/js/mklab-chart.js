@@ -3,6 +3,8 @@
  * 功能：K 線、MA5/MA20/MA60、KD(9,3,3)、MACD(12,26,9) 副圖切換、框選區間統計、縮放拖曳。
  * 依賴：vendor/echarts.min.js（ECharts 5.5.1，Apache-2.0）。
  * 資料格式：[{time:'YYYY-MM-DD', open, high, low, close}, ...]（與 twii_kdata.js 相同）。
+ * 卡片版面（研究頁）：createCard 畫 K 線＋5／20 日均線＋成交量，資料另需 volume（可為 null）；
+ *   opts = { mini, range, ma, indicators, volumeText, onBrush, onHover }。mini 為小卡，只供瀏覽、沒有互動。
  */
 (function (global) {
   'use strict';
@@ -45,6 +47,120 @@
   function calcMACD(d) {
     const m = macdRaw(d.map(x => x.close), 12, 26, 9);
     return { DIF: m.DIF.map(r2), DEA: m.DEA.map(r2), HIST: m.DIF.map((v, i) => r2(v - m.DEA[i])) };
+  }
+
+  const token = function (name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); };
+
+  /** 框選區間統計（對應 Candlestick Brush 的 brushSelected 事件） */
+  function bindBrush(chart, data, onBrush) {
+    chart.on('brushSelected', function (p) {
+      const b = p.batch && p.batch[0];
+      const idx = b && b.selected && b.selected[0] ? b.selected[0].dataIndex : [];
+      if (!idx || !idx.length) { onBrush(null); return; }
+      const rows = idx.map(i => data[i]);
+      const first = rows[0].close, last = rows[rows.length - 1].close;
+      onBrush({
+        from: rows[0].time, to: rows[rows.length - 1].time, days: rows.length,
+        change: +((last / first - 1) * 100).toFixed(2),
+        high: Math.max(...rows.map(r => r.high)), low: Math.min(...rows.map(r => r.low)),
+      });
+    });
+  }
+
+  /** 日期刻度：1 個月內標月/日，其餘只標每月第一個交易日 */
+  function dateAxis(dates, range) {
+    const daily = range <= 23;
+    return {
+      hideOverlap: true, alignMinLabel: 'left',
+      interval: daily ? 4 : function (i, v) { return i > 0 && v.slice(0, 7) !== dates[i - 1].slice(0, 7); },
+      formatter: v => (daily ? v.slice(5) : v.slice(0, 7)).replace('-', '/'),
+    };
+  }
+
+  /** 收盤高於開盤為漲；開盤等於收盤（例如漲跌停鎖死）時與前一日收盤比較，與 ECharts 的 K 棒同規則 */
+  function isUp(data, i) {
+    const d = data[i];
+    return d.close === d.open ? i === 0 || d.close >= data[i - 1].close : d.close > d.open;
+  }
+
+  /** 卡片版面：K 線在上、成交量在下，價格刻度在右。回傳 { setIndicator, setMA, setRange, dispose, chart } */
+  function createCard(el, data, opts) {
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+    const mini = !!opts.mini, n = data.length, dates = data.map(d => d.time), closes = data.map(d => d.close);
+    const volumeText = opts.volumeText || String;
+    const state = Object.assign({ KD: false, MACD: false }, opts.indicators, { ma: opts.ma !== false, range: opts.range || 65 });
+    const ma = { 5: sma(closes, 5), 20: sma(closes, 20) };
+    const sub = { KD: () => calcKD(data), MACD: () => calcMACD(data) };
+
+    function build() {
+      const up = token('--up'), down = token('--down'), txt = token('--muted'), split = token('--border');
+      const range = Math.min(state.range, n), panels = ['成交量'].concat(['KD', 'MACD'].filter(k => state[k]));
+      const top = mini ? 6 : 26, gap = mini ? 8 : 24, usable = el.clientHeight - top - 22 - gap * panels.length;
+      const subH = usable * [0, 0.24, 0.2, 0.17][panels.length], right = mini ? 46 : 62;
+      const heights = [usable - subH * panels.length].concat(panels.map(() => subH));
+      const grids = [], series = [], titles = [];
+      let y = top;
+      heights.forEach(function (h, i) {
+        grids.push({ left: 2, right: right, top: y, height: h });
+        if (i && !mini) titles.push({ text: panels[i - 1], left: 0, top: y - 19, padding: 0, textStyle: { color: txt, fontSize: 12, fontWeight: 'normal' } });
+        y += h + gap;
+      });
+      const line = (name, values, color, at) => ({ name: name, type: 'line', xAxisIndex: at, yAxisIndex: at, data: values, showSymbol: false, silent: true, lineStyle: { width: 1.5, color: color }, itemStyle: { color: color } });
+      const bar = (name, values, at) => ({ name: name, type: 'bar', xAxisIndex: at, yAxisIndex: at, barWidth: '68%', data: values });
+      series.push({ name: '日K', type: 'candlestick', data: data.map(d => [d.open, d.close, d.low, d.high]), barWidth: '68%',
+        itemStyle: { color: up, color0: down, borderColor: up, borderColor0: down } });
+      if (state.ma) series.push(line('MA5', ma[5], token('--warn'), 0), line('MA20', ma[20], token('--series-ma20'), 0));
+      series.push(bar('成交量', data.map((d, i) => ({ value: d.volume, itemStyle: { color: isUp(data, i) ? up : down, opacity: 0.6 } })), 1));
+      panels.slice(1).forEach(function (p, i) {
+        const v = sub[p](), at = i + 2;
+        if (p === 'KD') series.push(line('K', v.K, token('--series-k'), at), line('D', v.D, token('--series-d'), at));
+        else series.push(bar('MACD柱', v.HIST.map(x => ({ value: x, itemStyle: { color: x >= 0 ? up : down } })), at),
+          line('DIF', v.DIF, token('--accent'), at), line('DEA', v.DEA, token('--series-dea'), at));
+      });
+      const all = grids.map((_, i) => i), last = all.length - 1;
+      return {
+        animation: false, textStyle: { fontFamily: getComputedStyle(el).fontFamily }, title: titles, grid: grids, series: series,
+        tooltip: mini ? undefined : { trigger: 'axis', showContent: false, axisPointer: { type: 'cross', label: { precision: 2 } } },
+        axisPointer: { link: [{ xAxisIndex: 'all' }] },
+        toolbox: mini ? undefined : { right: right, top: 0, itemSize: 14, feature: { brush: { type: ['lineX', 'clear'], title: { lineX: '框選區間', clear: '清除框選' } } } },
+        brush: mini ? undefined : { xAxisIndex: all, brushLink: 'all', outOfBrush: { colorAlpha: 0.35 } },
+        xAxis: all.map(i => ({ type: 'category', data: dates, gridIndex: i, axisTick: { show: false }, axisLine: { onZero: false, lineStyle: { color: split } },
+          axisLabel: Object.assign({ show: i === last, color: txt, fontSize: 12 }, dateAxis(dates, range)), axisPointer: { label: { show: false } } })),
+        yAxis: all.map(i => Object.assign({ scale: true, position: 'right', min: v => v.min - (v.max - v.min) * 0.04, max: v => v.max + (v.max - v.min) * 0.04, gridIndex: i, splitNumber: i ? 2 : (mini ? 3 : 5), axisLine: { show: false }, axisTick: { show: false },
+          axisLabel: { color: txt, fontSize: 12, showMinLabel: false, showMaxLabel: false }, splitLine: { show: i !== 1, lineStyle: { color: split, opacity: 0.6 } } },
+          i === 1 ? { scale: false, min: 0, max: 'dataMax', axisLabel: { show: !mini, color: txt, fontSize: 12, showMinLabel: false, formatter: v => volumeText(v) }, splitNumber: 1, axisPointer: { label: { formatter: p => volumeText(p.value) } } } : {},
+          panels[i - 1] === 'KD' ? { min: 0, max: 100, axisLabel: { color: txt, fontSize: 12 } } : {})),
+        // 滑鼠滾輪保留給頁面捲動；按住 Ctrl 才縮放，拖曳可左右移動
+        dataZoom: [{ type: 'inside', xAxisIndex: all, startValue: n - range, endValue: n - 1, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, disabled: mini }],
+      };
+    }
+    const render = function () { chart.setOption(build(), true); };
+    const resize = function () { chart.resize(); render(); };
+    // 圖表顏色取自網站主題，切換深色／淺色時重畫
+    const theme = new MutationObserver(render);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.addEventListener('resize', resize);
+    render();
+    if (opts.onBrush) bindBrush(chart, data, opts.onBrush);
+    if (opts.onHover) {
+      chart.on('updateAxisPointer', function (e) { const a = e.axesInfo && e.axesInfo[0]; opts.onHover(a ? a.value : null); });
+      chart.on('globalout', function () { opts.onHover(null); });
+    }
+    return {
+      chart: chart,
+      setIndicator: function (name, on) { state[name] = !!on; render(); },
+      setMA: function (on) { state.ma = !!on; render(); },
+      setRange: function (days) { state.range = days; render(); },
+      dispose: function () { theme.disconnect(); window.removeEventListener('resize', resize); chart.dispose(); },
+    };
+  }
+
+  /** 簡易折線（SVG 文字）：最後一天高於第一天用漲色，否則用跌色 */
+  function sparkline(closes) {
+    const lo = Math.min(...closes), span = Math.max(...closes) - lo || 1, w = closes.length - 1 || 1;
+    const points = closes.map((c, i) => (4 + i / w * 92).toFixed(1) + ',' + (54 - (c - lo) / span * 48).toFixed(1)).join(' ');
+    return '<svg class="rk-spark" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + points +
+      '" style="stroke:var(--' + (closes[closes.length - 1] >= closes[0] ? 'up' : 'down') + ')"/></svg>';
   }
 
   // 建立圖表。回傳 { setIndicator(name,on), dispose(), chart }
@@ -128,20 +244,7 @@
 
     function render() { chart.setOption(build(), true); }
 
-    // 框選區間統計（對應 Candlestick Brush 的 brushSelected 事件）
-    chart.on('brushSelected', function (p) {
-      const b = p.batch && p.batch[0];
-      const idx = b && b.selected && b.selected[0] ? b.selected[0].dataIndex : [];
-      if (!idx || !idx.length || !opts.onBrush) { if (opts.onBrush) opts.onBrush(null); return; }
-      const rows = idx.map(i => data[i]);
-      const first = rows[0].close, last = rows[rows.length - 1].close;
-      opts.onBrush({
-        from: rows[0].time, to: rows[rows.length - 1].time, days: rows.length,
-        change: +((last / first - 1) * 100).toFixed(2),
-        high: Math.max(...rows.map(r => r.high)), low: Math.min(...rows.map(r => r.low)),
-      });
-    });
-
+    if (opts.onBrush) bindBrush(chart, data, opts.onBrush);
     render();
     window.addEventListener('resize', () => chart.resize());
     return {
@@ -153,5 +256,5 @@
   }
 
   global.MKLAB = global.MKLAB || {};
-  global.MKLAB.chart = { createKline: createKline, calcKD: calcKD, calcMACD: calcMACD, sma: smaRaw, kd: kdRaw, macd: macdRaw };
+  global.MKLAB.chart = { createKline: createKline, createCard: createCard, sparkline: sparkline, isUp: isUp, calcKD: calcKD, calcMACD: calcMACD, sma: smaRaw, kd: kdRaw, macd: macdRaw };
 })(window);

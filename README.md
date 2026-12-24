@@ -14,7 +14,7 @@
 |---|---|---|
 | Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、景氣信號與市場情緒、匯率與原物料、市值與 ETF 前 10 大、每日精選 TOP 10 |
 | Screener 篩選 | `mklab-stock-screener.html` | 多條件篩選、策略模板、個股估值與 DCF 試算 |
-| Research 研究 | `mklab-stock-research.html` | 個股 K 線、技術指標、基本面、區間報酬率比較 |
+| Research 研究 | `mklab-stock-research.html` | 台股／美股個股 K 線與成交量、策略訊號、技術指標、基本面、區間報酬率比較 |
 | Industry 產業 | `mklab-stock-industry.html` | 33 個官方產業大類的績效與成分股 |
 | US 美股 | `mklab-stock-us.html` | 美國大型股與 ETF 行情 |
 | Watchlist 自選 | `mklab-stock-watchlist.html` | 自選股追蹤、目標價與停損價提醒 |
