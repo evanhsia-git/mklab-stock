@@ -351,7 +351,7 @@ jobs:
 
       - name: P6 台灣上市個股月份檔（v2.2 共用 Writer）
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
-        run: python skills/data/tw_stock_months.py info market || true
+        run: python skills/data/tw_stock_months.py info market financial corporate filing || true
 
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
@@ -403,6 +403,8 @@ jobs:
           python skills/data/fetch_official_fundamentals.py
           python skills/data/import_official_fundamentals.py
           python skills/data/integrate_official_company.py
+          # P6 財務月份檔：重新下載最近一季，補上較晚申報或更正的公司；失敗不擋既有財報更新
+          python skills/data/tw_stock_months.py quarter || true
 
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa

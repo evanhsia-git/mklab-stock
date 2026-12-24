@@ -1076,8 +1076,57 @@ def _check_tw_etf(c, month: str):
 
 
 def _check_tw_stock(c, month: str):
-    """P6 台灣上市個股：基本資料與行情，結果記入 c。"""
-    _report(c, *_tw_market_findings("tw-stock-twse", month), "tw_stock_months.py", "data/tw-stock-twse/")
+    """P6 台灣上市個股：基本資料、行情、財務與公司事件，結果記入 c。"""
+    errors, warns, note = _tw_market_findings("tw-stock-twse", month)
+    shape = (_event_month_errors("tw-stock-twse", "financial", "report_date")
+             + _event_month_errors("tw-stock-twse", "corporate", "event_date"))
+    errors += shape
+    if not shape:
+        rows = {k: _all_rows("tw-stock-twse", k, key) for k, key in (("financial", "financials"), ("corporate", "events"))}
+        errors += _tw_financial_errors(rows["financial"])
+        found, missing = _tw_action_findings(rows["corporate"])
+        errors += found
+        if missing:
+            warns.append(f"官方已有、公司行為登記表沒有的事件 {len(missing)} 筆（還原報酬率會不準），例 {missing[:5]}")
+    _report(c, errors, warns, note, "tw_stock_months.py", "data/tw-stock-twse/")
+
+
+def _all_rows(domain: str, category: str, key: str) -> list:
+    """某類別所有月份檔的逐列資料；呼叫前須先通過 _event_month_errors。"""
+    paths = sorted(glob.glob(os.path.join(ROOT, "data", market_months.month_path(domain, category, "????-??"))))
+    return [r for p in paths for r in market_months.expand_rows(_load_json_file(p), key)[key]]
+
+
+def _tw_financial_errors(rows: list) -> list:
+    """上市個股財務：資產等於負債加權益，月營收不可大於累計營收過多（欄位錯位時會不成立）。"""
+    bad = [f"{r['symbol']} {r['report_date']} 資產不等於負債加權益" for r in rows
+           if None not in (r["total_assets"], r["total_liabilities"], r["equity"])
+           and abs(r["total_assets"] - r["total_liabilities"] - r["equity"]) > 2]
+    bad += [f"{r['symbol']} {r['report_date']} 一月的當月與累計營收不同" for r in rows
+            if r["report_date"][5:7] == "01" and r["revenue_month"] != r["revenue_cum"]]
+    return [f"財務數值不一致 {len(bad)} 筆：{bad[:5]}"] if bad else []
+
+
+_TW_ACTION_TYPES = {"stock_dividend": "stock_dividend", "capital_reduction": "capital_reduction", "split": "split",
+                    "reverse_split": "split"}
+
+
+def _tw_action_findings(events: list):
+    """公司事件與公司行為登記表（還原報酬率使用）互相核對：(比例不同, 登記表缺少的事件)。"""
+    actions = (_load_json_file(os.path.join(ROOT, "data", "corporate-actions.json")) or {}).get("actions") or []
+    registry = {(str(a["sym"]), a.get("resume_date"), _TW_ACTION_TYPES[a["type"]]): a.get("ratio") for a in actions
+                if a.get("status") == "done" and a.get("type") in _TW_ACTION_TYPES}
+    first = min((k[1] for k in registry if k[2] == "stock_dividend"), default="")
+    errors, missing = [], []
+    for e in events:
+        if e["event_type"] not in ("stock_dividend", "capital_reduction", "split"):
+            continue
+        key = (e["symbol"], e["event_date"], e["event_type"])
+        if key not in registry:
+            missing += [" ".join(key)] if e["event_date"] >= first else []
+        elif registry[key] and abs(registry[key] / e["value"] - 1) > 0.001:
+            errors.append(f"{' '.join(key)} 官方比例 {e['value']}，登記表 {registry[key]}")
+    return ([f"公司事件比例不一致：{errors[:5]}"] if errors else []), missing
 
 
 def _ohlc_errors(rows: list) -> list:
@@ -1208,8 +1257,8 @@ def _event_month_errors(domain: str, category: str, date_field: str, symbol_fiel
         if bad:
             errors.append(f"{name} 日期不屬於該月或晚於今天：{bad[:5]}")
         symbols = {r[symbol_field] for r in rows}
-        mixed = sorted(symbols & etfs if domain == "us-stock" else
-                       {s for s in symbols if not (_is_us_etf_yf if domain == "us-etf" else market_months.is_tw_etf)(s)})
+        owns = {"us-etf": _is_us_etf_yf, "tw-etf": market_months.is_tw_etf, "tw-stock-twse": market_months.is_tw_stock}
+        mixed = sorted(symbols & etfs if domain == "us-stock" else {s for s in symbols if not owns[domain](s)})
         if mixed:
             errors.append(f"{name} 混入{' ETF' if domain == 'us-stock' else f'非{_DOMAIN_LABEL[domain]}代號'}：{mixed[:5]}")
     return errors
