@@ -383,7 +383,7 @@
             "roe": ["number", "null"]
           },
           "required_fields": ["symbol", "report_date", "form", "filed"],
-          "note": "來源為 SEC EDGAR companyfacts，由 skills/data/us_stock_filings.py 整理寫入。檔案月份是申報日（filed）的月份，report_date 是財報期末日；更正申報（10-K/A、10-Q/A）另成一列。損益欄位：10-Q 為單季，10-K、20-F、40-F 為全年；現金流欄位（operating_cash_flow 至 stock_issued）為會計年度累計。金額單位見 currency，未申報的項目為 null。roe 只算年報：net_income ÷ 期末 equity × 100，equity 不為正時為 null。"
+          "note": "來源為 SEC EDGAR companyfacts，由 skills/data/us_stock_filings.py 整理寫入。檔案月份是申報日（filed）的月份，report_date 是財報期末日；更正申報（10-K/A、10-Q/A）另成一列。損益欄位：10-Q 為單季，10-K、20-F、40-F 為全年；現金流欄位（operating_cash_flow 至 stock_issued）為會計年度累計。金額單位見 currency，未申報的項目為 null。equity 為母公司股東權益，只申報含非控制權益總額的公司則扣除非控制權益。roe 只算年報：net_income ÷ 期末 equity × 100，equity 不為正時為 null。"
         },
         "us-stock-corporate-YYYY-MM.json": {
           "type": "monthly",

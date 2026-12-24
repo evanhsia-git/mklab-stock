@@ -148,7 +148,7 @@ def fetch_companyconcepts(cik):
     回應結構與 companyfacts 相容（parse_companyfacts 只讀 us-gaap[concept].units）。"""
     print("    ↳ 降級：逐概念 companyconcept 抓取")
     out = {"facts": {"us-gaap": {}}}
-    for concept in CONCEPT_MAP:
+    for concept in dict.fromkeys((*CONCEPT_MAP, *us_stock_filings.CONCEPTS)):
         try:
             j = http_json(f"https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/us-gaap/{concept}.json")
             if j.get("units"):

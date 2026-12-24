@@ -77,6 +77,16 @@ class FilingRows(unittest.TestCase):
             self.assertEqual(self.rows(only)[0]["revenue"], 80)
             self.assertEqual(self.rows(quarter(), facts("10-Q", "2026-08-01", "q2", (concept, "USD", *QUARTER, 80)))[0]["revenue"], 200)
 
+    def test_equity_excludes_noncontrolling_interest_when_only_the_total_is_reported(self):
+        total = "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+        def only(*more):
+            return facts("10-K", "2026-02-10", "fy25", ("NetIncomeLoss", "USD", *YEAR, 100),
+                         (total, "USD", None, "2025-12-31", 520), *more, fy=2025, fp="FY")
+        [r] = self.rows(only(("MinorityInterest", "USD", None, "2025-12-31", 20)))
+        self.assertEqual((r["equity"], r["roe"]), (500, 20.0))
+        self.assertEqual(self.rows(only())[0]["equity"], 520)
+        self.assertEqual(self.rows(only(("StockholdersEquity", "USD", None, "2025-12-31", 400)))[0]["equity"], 400)
+
     def test_annual_uses_full_year_and_roe_needs_positive_equity(self):
         [r] = self.rows(annual())
         self.assertEqual((r["net_income"], r["operating_cash_flow"], r["roe"]), (100, 130, 20.0))
