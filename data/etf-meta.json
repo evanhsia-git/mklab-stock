@@ -3045,7 +3045,7 @@
       "distribution_frequency_source_url": "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605",
       "distribution_frequency_asof": "2026-05",
       "holdings_asof": "2026-12-22",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null
@@ -3069,7 +3069,7 @@
       "distribution_frequency_source_url": "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605",
       "distribution_frequency_asof": "2026-05",
       "holdings_asof": "2026-12-22",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null
@@ -3308,7 +3308,7 @@
       "distribution_frequency_source_url": "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605",
       "distribution_frequency_asof": "2026-05",
       "holdings_asof": "2026-12-22",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null
@@ -3773,7 +3773,7 @@
       "distribution_frequency_source_url": "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605",
       "distribution_frequency_asof": "2026-05",
       "holdings_asof": "2026-12-22",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null
@@ -3892,8 +3892,8 @@
       "distribution_policy_raw": "不分級別/不分配",
       "distribution_frequency_source_url": "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605",
       "distribution_frequency_asof": "2026-05",
-      "holdings_asof": "2026-12-21",
-      "holdings_status": "source_failed",
+      "holdings_asof": "2026-12-22",
+      "holdings_status": "available_partial",
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null
@@ -3917,7 +3917,7 @@
       "distribution_frequency_source_url": "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605",
       "distribution_frequency_asof": "2026-05",
       "holdings_asof": "2026-12-22",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null
@@ -4061,7 +4061,7 @@
       "distribution_frequency_source_url": "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605",
       "distribution_frequency_asof": "2026-05",
       "holdings_asof": "2026-12-23",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null
@@ -5130,7 +5130,7 @@
       "distribution_frequency_source_url": "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605",
       "distribution_frequency_asof": "2026-05",
       "holdings_asof": "2026-12-23",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null
@@ -6100,7 +6100,7 @@
       "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009831",
       "official_url_type": "exchange_product",
       "holdings_asof": "2026-12-22",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "management_fee": null,
       "custody_fee": null,
       "total_fee": null
@@ -9393,7 +9393,7 @@
       "distribution_frequency_source_url": "https://www.sitca.org.tw/ROC/SITCA_ETF/etf_statement2.aspx?txtR1=0&txtYM=202605",
       "distribution_frequency_asof": "2026-05",
       "holdings_asof": "2026-12-22",
-      "holdings_status": "source_failed",
+      "holdings_status": "available_partial",
       "official_url": "https://www.ftft.com.tw/",
       "official_url_type": "issuer_site",
       "management_fee": null,

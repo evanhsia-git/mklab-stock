@@ -23,7 +23,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "skills" / "data"))
-from data_rules import atomic_write_json  # noqa: E402
+from data_rules import atomic_write_json, is_holding_outdated  # noqa: E402
 
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 BACK_DAYS = 4
@@ -212,6 +212,7 @@ def cathay_main():
         print("[cathay-moneydj] 找不到符合條件的國泰 ETF，拒絕回報成功", file=sys.stderr)
         return 1
 
+    today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
     ok, failed = [], []
     total_rows = 0
     for index, symbol in enumerate(targets, 1):
@@ -240,7 +241,8 @@ def cathay_main():
             print(f"  [{index}/{len(targets)}] {symbol} OK rows={len(items)} asof={asof}")
         except Exception as exc:
             failed.append(symbol)
-            if symbol in holdings:
+            # 資料仍在期限內（例如已由其他來源更新）時不標失敗，避免把新資料顯示成來源失敗
+            if symbol in holdings and is_holding_outdated(holdings[symbol], today):
                 holdings[symbol]["stale"] = True
             print(f"  [{index}/{len(targets)}] {symbol} FAIL {type(exc).__name__}: {exc}", file=sys.stderr)
         if index < len(targets):

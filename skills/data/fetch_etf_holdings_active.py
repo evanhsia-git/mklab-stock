@@ -1406,7 +1406,7 @@ def main():
     targets, unsupported = _dr.select_etf_holding_targets(
         sdoc, doc, mdoc, ACTIVE_CODE_RE, ISSUER_TO_SRC, set(FETCHERS), only)
     print(f"[active-etf] 目標 {len(targets)} 檔：{[s for s, _, _, _ in targets]}")
-    # 其餘來源都沒更新到的 ETF（沒有基準日、沒有權重或過期，或官網可取得卻仍用 MoneyDJ）：
+    # 其餘來源都沒更新到的 ETF（沒有基準日、沒有權重、過期或前一來源失敗，或官網可取得卻仍用 MoneyDJ）：
     # 投信官網優先，失敗時改用有日期的 MoneyDJ 全部持股頁；都失敗則保留既有資料，不影響本來源的成敗
     chosen = {t[0] for t in targets}
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
@@ -1417,7 +1417,7 @@ def main():
             continue
         issuer = m.get("issuer") or entry.get("issuer") or ""
         src = refresh_source(sym, issuer)
-        if _dr.is_holding_outdated(entry, today, REFRESH_AFTER_DAYS) or (
+        if entry.get("stale") or _dr.is_holding_outdated(entry, today, REFRESH_AFTER_DAYS) or (
                 src != "MONEYDJ_ALL" and entry.get("src") == "MONEYDJ_ALL"):
             outdated.append((sym, src, m.get("name") or sym, issuer))
     refresh = {t[0] for t in outdated}
