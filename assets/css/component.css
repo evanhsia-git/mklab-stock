@@ -406,6 +406,34 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .sg-chart polyline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .sg-zones rect { fill: var(--sg); opacity: .16; }
 .sg-zones text { fill: var(--muted); }
+/* 台股加權指數 K 線卡片（market-card.js） */
+.mc-card { gap: 6px; }
+.mc-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; }
+.mc-title h2 { margin: 0; font-size: 15px; }
+.mc-title h2 small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.mc-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 14px; font-weight: 600; }
+.mc-line b { font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.mc-seg { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--bs-housing); }
+.mc-seg button { min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.mc-seg button.on { background: var(--accent); color: #fff; }
+.mc-ma { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
+.mc-ma span { display: inline-flex; align-items: center; gap: 6px; }
+.mc-ma input {
+  appearance: none; -webkit-appearance: none; width: 20px; height: 20px; padding: 0; overflow: hidden;
+  border: 1px solid var(--bs-edge); border-radius: 50%; background: none; cursor: pointer;
+}
+.mc-ma input::-webkit-color-swatch-wrapper { padding: 0; }
+.mc-ma input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.mc-ma input::-moz-color-swatch { border: 0; border-radius: 50%; }
+.mc-ma button { min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: line-through; cursor: pointer; }
+.mc-ma .on button { color: var(--ink); text-decoration: none; }
+.mc-ma span:not(.on) input { opacity: .35; }
+.mc-chart { flex: 1 0 252px; min-height: 252px; overflow: hidden; }
+@media (max-width: 600px) {
+  .mc-chart { flex-basis: 226px; min-height: 226px; }
+  .mc-title, .mc-seg { flex: 1 1 100%; }
+  .mc-seg button { flex: 1; padding: 0; }
+}
 /* 美國總經：首頁卡片與歷史頁（us-macro.js）；藍、橘只區分序列與最新月份，與漲跌色無關 */
 .um-bars, .um-chart, .um-legend { --um-past: #4a7fd0; --um-now: #ee8a5c; --um-s1: #4f8ef7; --um-s2: #ea580c; }
 [data-theme="light"] :is(.um-bars, .um-chart, .um-legend) { --um-past: #7ea9ec; --um-now: #ea580c; --um-s1: #2563eb; }

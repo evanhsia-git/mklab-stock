@@ -20,13 +20,11 @@
 <div class="cards" id="indices5"></div>
 
 <div class="mh-headers">
-  <div class="section-title">Market Health & Exposure（^TWII · 近 1 年）</div>
+  <div class="section-title">台股大盤走勢</div>
   <div class="section-title mh-perf-title">績效表現（台灣加權指數 ^TWII）</div>
 </div>
 <div class="mh-layout">
-  <div class="tv-box">
-    <div id="marketKline" style="height:330px;"></div>
-  </div>
+  <div id="marketKline"></div>
   <div class="perf">
     <div class="cards" id="perfTable"></div>
   </div>
@@ -82,6 +80,7 @@
 <script src="assets/js/us-macro.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
+<script src="assets/js/market-card.js"></script>
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
     // Market page specific logic
@@ -382,9 +381,9 @@
     }
 
 
-    // 市場 K 線（ECharts，資料為 TWII 加權指數歷史 K 線）
+    // 台股大盤 K 線卡片（資料為 TWII 加權指數歷史 K 線）
     MKLAB.data.jsData('twii_kdata.js', 'TWII_KDATA')
-      .then(raw => { if (raw && raw.length) MKLAB.chart.createKline(document.getElementById('marketKline'), raw, {}); })
+      .then(raw => MKLAB.MarketCard.render(document.getElementById('marketKline'), raw))
       .catch(e => console.warn('[Market] K 線載入失敗:', e));
     // Initialize
     // Shell/Drawer 要優先掛載（不等資料 fetch），避免手機網路較慢時
