@@ -929,6 +929,11 @@ jobs:
         run: |
           python skills/data/fetch_global_history.py
 
+      # 每班都算：只採用已收盤的美股交易日，內容沒變就不改檔。失敗時保留既有資料
+      - name: 美股恐懼與貪婪（本站自算）
+        if: env.RAN_TASKS != ''
+        run: python skills/data/fetch_us_sentiment.py || echo "::warning::美股恐懼與貪婪更新失敗，保留既有資料"
+
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
         if: env.RAN_TASKS != ''

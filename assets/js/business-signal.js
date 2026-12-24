@@ -28,7 +28,7 @@
 
   function changeText(now, before) {
     const diff = now.score - before.score;
-    return diff === 0 ? `與 ${monthOf(before)} 月相同` : `較 ${monthOf(before)} 月${diff > 0 ? '增加' : '減少'} ${Math.abs(diff)} 分`;
+    return diff === 0 ? `與 ${monthOf(before)} 月<br>相同` : `較 ${monthOf(before)} 月<br>${diff > 0 ? '增加' : '減少'} ${Math.abs(diff)} 分`;
   }
 
   function html(rows) {
@@ -49,7 +49,7 @@
           <div class="bs-text">
             <strong>${band.signal}燈</strong>
             <span>景氣${band.mood}</span>
-            <small>${now.score} 分${before ? '，' + changeText(now, before) : ''}</small>
+            <small>${before ? changeText(now, before) : ''}</small>
           </div>
           <div class="bs-scale" aria-hidden="true">
             <div class="bs-bar">${BANDS.map(b => `<i class="bs-${b.cls}${b === band ? ' on' : ''}" style="flex-grow:${b.high - b.low + 1}"></i>`).join('')}<b class="bs-${band.cls}" style="left:${position}%"></b></div>

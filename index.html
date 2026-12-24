@@ -33,9 +33,9 @@
 </div>
 
 <div class="section-title">景氣與市場情緒</div>
-<div class="signal-cards"><div id="businessSignal"></div></div>
+<div class="signal-cards"><div id="businessSignal"></div><div id="usSentiment"></div><div id="vixCard"></div></div>
 
-<div class="section-title">市場情緒與原物料</div>
+<div class="section-title">匯率與原物料</div>
 <div class="cards" id="macro5"></div>
 
 <div class="section-title">台股市值前 10 大</div>
@@ -75,6 +75,7 @@
 <script src="assets/js/mklab-core.js"></script>
 <script src="assets/js/table-views.js"></script>
 <script src="assets/js/business-signal.js"></script>
+<script src="assets/js/sentiment-cards.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
 <script>
@@ -102,7 +103,6 @@
       const wrap = document.getElementById('macro5');
       if (!wrap) return;
       const items = [
-        { id: 'vix', label: 'VIX 恐慌指數', unit: '' },
         { id: 'usd_twd', label: 'USD/TWD', unit: '' },
         { id: 'gold', label: '黃金', unit: 'USD/oz' },
         { id: 'oil', label: '原油 WTI', unit: 'USD/bbl' },
@@ -148,7 +148,6 @@
       const wrap = document.getElementById('macro5');
       if (!wrap) return;
       const items = [
-        { id: 'vix', label: 'VIX 恐慌指數', unit: '' },
         { id: 'usd_twd', label: 'USD/TWD', unit: '' },
         { id: 'gold', label: '黃金', unit: 'USD/oz' },
         { id: 'oil', label: '原油 WTI', unit: 'USD/bbl' },
@@ -401,6 +400,10 @@
     loadMacro();
     MKLAB.data.businessSignal().catch(() => [])
       .then(rows => MKLAB.BusinessSignal.render(document.getElementById('businessSignal'), rows));
+    Promise.all([MKLAB.data.usSentiment().catch(() => []), MKLAB.data.macro().catch(() => ({}))]).then(([rows, macro]) => {
+      MKLAB.SentimentCards.renderGauge(document.getElementById('usSentiment'), rows);
+      MKLAB.SentimentCards.renderVix(document.getElementById('vixCard'), macro.vix, rows);
+    });
     loadPerfTable();
     loadCap10();
     loadDailyPicks();

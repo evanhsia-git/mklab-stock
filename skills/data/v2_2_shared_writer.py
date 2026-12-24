@@ -171,7 +171,7 @@ def _load_existing_month_file(fpath: str):
 def _validate_key_fields(key_fields, domain, category):
     """驗證 key_fields 不得為空（list 類型），所有必要欄位必須存在。
 
-    當 Schema 的 key_fields 為空列表（如 macro、sentiment、economics）時，
+    當 Schema 的 key_fields 為空列表（如 macro）時，
     允許傳入空列表，因為這類資料使用 dict key 或不需要 Upsert key。
     """
     schema = SCHEMA_REGISTRY.get((domain, category), {})
@@ -1550,21 +1550,21 @@ if __name__ == "__main__":
         rKa = write_month_file(
             domain="global-market",
             category="sentiment",
-            records={"fear_greed": {"value": 50}},
-            key_fields=[],
+            records=[{"symbol": "us_fear_greed", "date": "2026-12-18", "score": 50.0, "momentum": 50.0, "volatility": 50.0,
+                      "safe_haven": 50.0, "junk_bond": 50.0, "breadth": 50.0, "vix": 17.4}],
             source="測試",
             month="2026-12",
         )
         check(rKa["status"] == "complete", "K: 初始寫入成功")
         # 再次呼叫 deferred_structure，不應覆蓋
-        rKb = deferred_structure("global-market", "sentiment", source="CNN Fear & Greed", month="2026-12")
+        rKb = deferred_structure("global-market", "sentiment", source="測試", month="2026-12")
         check(rKb["status"] == "deferred", f"K: deferred 狀態為 deferred (實際: {rKb['status']})")
         check(rKb.get("skipped") is True, "K: skipped=True (因既有檔案存在)")
         # 驗證檔案內容未被取代
         sent_path = os.path.join(tmpdir, "global-market", "sentiment", "global-market-sentiment-2026-12.json")
         with open(sent_path, "r", encoding="utf-8") as fh:
             savedK = _json.load(fh)
-        check("fear_greed" in savedK.get("sentiment", {}), "K: 既有 sentiment 資料未被覆蓋")
+        check(savedK.get("sentiment") and savedK["sentiment"][0][0] == "us_fear_greed", "K: 既有 sentiment 資料未被覆蓋")
 
         # ---- 測試 L: 寫入後 Schema 驗證 ----
         print("\n--- 測試 L: 寫入後 Schema 驗證 ---")

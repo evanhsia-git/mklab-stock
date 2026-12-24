@@ -907,11 +907,36 @@ async function t(name, fn) {
     assert.strictEqual((good.match(/class="bs-lamp/g) || []).length, 3);
     assert.strictEqual((good.match(/bs-main/g) || []).length, 1);
     assert.ok(/<span class="bs-yellow-red">37<\/span>/.test(good) && /<span class="bs-red">40<\/span>/.test(good));
-    assert.ok(good.includes('2026 年 10 月') && good.includes('較 9 月增加 9 分') && good.includes('left:85.1%'));
-    assert.ok(html([row('09', 40, '紅'), row('10', 40, '紅')]).includes('與 9 月相同'));
+    assert.ok(good.includes('2026 年 10 月') && good.includes('較 9 月<br>增加 9 分') && good.includes('left:85.1%'));
+    assert.ok(html([row('09', 40, '紅'), row('10', 40, '紅')]).includes('與 9 月<br>相同'));
     for (const bad of [[], null, [row('10', 40, '綠')], [row('10', 46, '紅')], [row('10', null, '紅')]]) {
       assert.ok(html(bad).includes('暫不提供'), JSON.stringify(bad));
     }
+  });
+
+  await t('恐懼與貪婪、VIX 卡片：區間、備註與走勢；資料有疑慮時不顯示分數', async () => {
+    const { ctx, exports } = require('./_js').loadScript('assets/js/sentiment-cards.js', { globals: {
+      MKLAB: { chgLine: items => items.map(i => i.join(' ')).join(' · ') },
+    } });
+    assert.ok(ctx.MKLAB.SentimentCards);
+    const { gaugeHtml, vixHtml } = exports;
+    const day = i => `2026-11-${String(i + 1).padStart(2, '0')}`;
+    const rows = Array.from({ length: 30 }, (_, i) => ({ date: day(i), score: i, vix: 10 + i }));
+    const mood = score => gaugeHtml([{ date: day(0), score, vix: 15 }]).match(/font-size="16">(.+?)</)[1];
+    assert.deepStrictEqual([24.4, 24.5, 44.4, 44.5, 55.4, 55.5, 75.4, 75.5].map(mood),
+      ['極度恐懼', '恐懼', '恐懼', '中性', '中性', '貪婪', '貪婪', '極度貪婪']);
+    const gauge = gaugeHtml(rows);
+    assert.ok(gauge.includes('本站自算') && gauge.includes('不是 CNN 的分數'), '必須標明不是 CNN 指數');
+    assert.deepStrictEqual([...gauge.matchAll(/<b>(.+?)<\/b>/g)].map(m => m[1]), ['28', '24', '8']);
+    assert.ok(gaugeHtml(rows.slice(-3)).includes('<b>-</b>'), '歷史不足顯示 -');
+    for (const bad of [[], null, [{ date: day(0), score: null }], [{ date: day(0), score: 101 }]]) assert.ok(gaugeHtml(bad).includes('暫不提供'));
+
+    const latest = { value: 30, chg_pct: 1, chg_20d: 2, as_of: day(29) };
+    const vix = vixHtml(latest, rows);
+    assert.ok(vix.includes('<strong>恐慌</strong>') && vix.includes('由 19 到 30') && vix.includes('近 20 個交易日'), '最後一點用最新值');
+    assert.ok(vixHtml({ ...latest, value: 19.99 }, []).includes('平靜') && vixHtml({ ...latest, value: 20 }, []).includes('警戒'));
+    assert.ok(!vixHtml(latest, []).includes('polyline'), '沒有歷史時只顯示數值');
+    for (const bad of [undefined, { value: null, as_of: day(0) }, { value: 15 }]) assert.ok(vixHtml(bad, rows).includes('暫不提供'));
   });
 
   await t('indices()／macro()：精簡格式展開為逐列與指標物件；檔案損壞時走備援', async () => {

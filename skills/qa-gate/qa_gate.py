@@ -46,6 +46,7 @@ for _p in (os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "skills", "q
 
 import v2_2_shared_writer  # noqa: E402  # 月份檔 Schema 的唯一驗證實作
 import fetch_business_signal  # noqa: E402  # 景氣燈號與分數區間的對應
+import fetch_us_sentiment  # noqa: E402  # 美股恐懼與貪婪的指標項目
 import market_months  # noqa: E402  # P1／P2 月檔的讀取規則（與讀取端共用）
 
 try:
@@ -911,20 +912,45 @@ def _p1p2_doc_errors(doc, domain: str, category: str, data_key: str, month: str,
     return errors
 
 
-def _economics_findings(now) -> tuple:
-    """景氣對策信號月檔：分數與官方燈號一致、月份連續。每月才發布一次，過舊只警告。"""
+def _latest_rolling_rows(category, label, now) -> tuple:
+    """「每個月份檔都帶最近一段期間」的類別：讀本月檔，沒有就讀上個月，回傳 (資料列, errors, warns)。"""
     month = now.strftime("%Y-%m")
     for m in (month, market_months.previous_month(month)):
-        rel = os.path.join("data", market_months.month_path("global-market", "economics", m))
+        rel = os.path.join("data", market_months.month_path("global-market", category, m))
         if os.path.isfile(os.path.join(ROOT, rel)):
             break
     else:
-        return [], ["沒有可用的景氣對策信號月檔"]
+        return [], [], [f"沒有可用的{label}月檔"]
     raw = _load_json_file(rel)
-    valid, error = v2_2_shared_writer._validate_schema("global-market", "economics", raw)
+    valid, error = v2_2_shared_writer._validate_schema("global-market", category, raw)
     if not valid:
-        return [f"景氣對策信號月檔不符 v2.2 Schema：{error}"], []
-    rows = market_months.expand_rows(raw, "economics")["economics"]
+        return [], [f"{label}月檔不符 v2.2 Schema：{error}"], []
+    return market_months.expand_rows(raw, category)[category], [], []
+
+
+def _sentiment_findings(now) -> tuple:
+    """美股恐懼與貪婪（本站自算）：分數等於各項平均、日期遞增；過舊只警告。"""
+    rows, errors, warns = _latest_rolling_rows("sentiment", "美股恐懼與貪婪", now)
+    if not rows:
+        return errors, warns
+    for r in rows:
+        parts = [r[name] for name in fetch_us_sentiment.COMPONENTS]
+        if not all(0 <= v <= 100 for v in parts) or abs(sum(parts) / len(parts) - r["score"]) > 0.051 or r["vix"] <= 0:
+            errors.append(f"美股恐懼與貪婪 {r['date']} 的分數與各項指標不符")
+    days = [r["date"] for r in rows]
+    if days != sorted(set(days)) or days[-1] > now.strftime("%Y-%m-%d"):
+        errors.append(f"美股恐懼與貪婪的日期重複、順序錯誤或在未來：{days[-3:]}")
+    if days[-1] < (now - dt.timedelta(days=7)).strftime("%Y-%m-%d"):
+        warns.append(f"美股恐懼與貪婪停在 {days[-1]}")
+    return errors, warns
+
+
+def _economics_findings(now) -> tuple:
+    """景氣對策信號月檔：分數與官方燈號一致、月份連續。每月才發布一次，過舊只警告。"""
+    rows, errors, warns = _latest_rolling_rows("economics", "景氣對策信號", now)
+    if not rows:
+        return errors, warns
+    month = now.strftime("%Y-%m")
     days = [r["date"] for r in rows]
     errors = [f"景氣對策信號 {r['date']} 的分數 {r['score']} 與燈號「{r['signal']}」不符"
               for r in rows if fetch_business_signal.signal_of(r["score"]) != r["signal"]]
@@ -981,9 +1007,10 @@ def _p1p2_findings(now=None):
         if stale:
             warns.append(f"{name} 超過 10 天沒有新資料：{stale}")
         notes.append(f"{name} {len(want & set(latest))}/{len(want)} 檔、{sum(len(_p1p2_points(d, data_key)) for d in docs)} 筆")
-    economics_errors, economics_warns = _economics_findings(now)
-    errors += economics_errors
-    warns += economics_warns
+    for findings in (_economics_findings, _sentiment_findings):
+        found_errors, found_warns = findings(now)
+        errors += found_errors
+        warns += found_warns
     # 月份檔必須在類別子資料夾，放在外層的檔案沒有程式會讀
     misplaced = sorted(os.path.basename(p) for domain in {d for d, _ in v2_2_shared_writer.SCHEMA_REGISTRY}
                        for p in glob.glob(os.path.join(ROOT, "data", domain, "*-????-??.json")))
