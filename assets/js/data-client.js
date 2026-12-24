@@ -443,6 +443,20 @@
     return { ...values, _source: source };
   }
 
+  /**
+   * 國發會景氣對策信號：最近 13 個月 [{ symbol, date, score, signal }]，舊的在前；沒有資料時回傳 []。
+   * 每月才更新一次，且每個月份檔都有完整 13 個月，因此本月檔還沒產生時直接用上個月的。
+   */
+  async function businessSignal() {
+    const month = _currentMonth();
+    for (const m of [month, _previousMonth(month)]) {
+      const doc = await json(`global-market/economics/global-market-economics-${m}`).catch(() => null);
+      const rows = doc && _namedRows(doc.columns, doc.economics);
+      if (rows && rows.length) return rows.filter(r => r.symbol === 'tw_business_signal');
+    }
+    return [];
+  }
+
   /** TWII K 線（260 天） */
   function twiiKline() {
     // twii_kdata.js 已掛 window.TWII_KDATA（fetch_data.py 產出保證）
@@ -486,6 +500,7 @@
     usStocks,
     indices,
     macro,
+    businessSignal,
     twiiKline,
     historyOn,
     freshness,

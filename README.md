@@ -127,7 +127,7 @@ data/
 │   ├── ✅ indices/global-market-indices-YYYY-MM.json             # 股價指數
 │   ├── ✅ macro/global-market-macro-YYYY-MM.json                 # 匯率、利率
 │   ├── ✅ alternatives/global-market-alternatives-YYYY-MM.json   # 黃金、原油、銅、VIX、比特幣
-│   ├── 🟡 economics/global-market-economics-YYYY-MM.json         # 經濟數據（來源尚未接入）
+│   ├── ✅ economics/global-market-economics-YYYY-MM.json         # 景氣對策信號（國發會）
 │   └── 🟡 sentiment/global-market-sentiment-YYYY-MM.json         # 市場情緒（來源尚未接入）
 ├── international-market/
 │   ├── ✅ international-{indices,stocks,etfs}-info.json          # 基本資料

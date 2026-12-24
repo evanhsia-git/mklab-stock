@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "economics",
+    "as_of": "2026-10-01",
+    "published_at": "2026-12-24T14:27:53+08:00",
+    "source": "國家發展委員會「景氣指標及燈號」（政府資料開放平臺 dataset/6099）",
+    "schema_version": "2.0.0",
+    "record_count": 13,
+    "month": "2026-12",
+    "status": "complete",
+    "note": "date 為資料所屬月份的第一天；發布時會回溯修正前幾個月。"
+  },
+  "columns": ["symbol", "date", "score", "signal"],
+  "economics": [
+["tw_business_signal","2025-10-01",35,"黃紅"],
+["tw_business_signal","2025-11-01",37,"黃紅"],
+["tw_business_signal","2025-12-01",38,"紅"],
+["tw_business_signal","2026-01-01",39,"紅"],
+["tw_business_signal","2026-02-01",41,"紅"],
+["tw_business_signal","2026-03-01",39,"紅"],
+["tw_business_signal","2026-04-01",40,"紅"],
+["tw_business_signal","2026-05-01",39,"紅"],
+["tw_business_signal","2026-06-01",41,"紅"],
+["tw_business_signal","2026-07-01",41,"紅"],
+["tw_business_signal","2026-08-01",40,"紅"],
+["tw_business_signal","2026-09-01",41,"紅"],
+["tw_business_signal","2026-10-01",40,"紅"]
+  ]
+}

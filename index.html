@@ -32,6 +32,9 @@
   </div>
 </div>
 
+<div class="section-title">景氣與市場情緒</div>
+<div class="signal-cards"><div id="businessSignal"></div></div>
+
 <div class="section-title">市場情緒與原物料</div>
 <div class="cards" id="macro5"></div>
 
@@ -71,6 +74,7 @@
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
 <script src="assets/js/table-views.js"></script>
+<script src="assets/js/business-signal.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
 <script>
@@ -395,6 +399,8 @@
     renderMacro();
     loadIndices();
     loadMacro();
+    MKLAB.data.businessSignal().catch(() => [])
+      .then(rows => MKLAB.BusinessSignal.render(document.getElementById('businessSignal'), rows));
     loadPerfTable();
     loadCap10();
     loadDailyPicks();
