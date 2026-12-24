@@ -97,6 +97,8 @@
       const range = Math.min(state.range, n), panels = ['成交量'].concat(['KD', 'MACD'].filter(k => state[k]));
       const top = mini ? 6 : 26, gap = mini ? 8 : 24, usable = el.clientHeight - top - 22 - gap * panels.length;
       const subH = usable * [0, 0.24, 0.2, 0.17][panels.length], right = mini ? 46 : 62;
+      // 每根佔 68% 的寬度，天數少時最寬約 16px；K 棒與成交量同寬
+      const barWidth = Math.min(68, 1600 * range / (el.clientWidth - right)).toFixed(1) + '%';
       const heights = [usable - subH * panels.length].concat(panels.map(() => subH));
       const grids = [], series = [], titles = [];
       let y = top;
@@ -106,8 +108,8 @@
         y += h + gap;
       });
       const line = (name, values, color, at) => ({ name: name, type: 'line', xAxisIndex: at, yAxisIndex: at, data: values, showSymbol: false, silent: true, lineStyle: { width: 1.5, color: color }, itemStyle: { color: color } });
-      const bar = (name, values, at) => ({ name: name, type: 'bar', xAxisIndex: at, yAxisIndex: at, barWidth: '68%', data: values });
-      series.push({ name: '日K', type: 'candlestick', data: data.map(d => [d.open, d.close, d.low, d.high]), barWidth: '68%',
+      const bar = (name, values, at) => ({ name: name, type: 'bar', xAxisIndex: at, yAxisIndex: at, barWidth: barWidth, data: values });
+      series.push({ name: '日K', type: 'candlestick', data: data.map(d => [d.open, d.close, d.low, d.high]), barWidth: barWidth,
         itemStyle: { color: up, color0: down, borderColor: up, borderColor0: down } });
       if (state.ma) series.push(line('MA5', ma[5], token('--warn'), 0), line('MA20', ma[20], token('--series-ma20'), 0));
       series.push(bar('成交量', data.map((d, i) => ({ value: d.volume, itemStyle: { color: isUp(data, i) ? up : down, opacity: 0.6 } })), 1));

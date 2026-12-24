@@ -97,7 +97,7 @@
   let strat = '';      // 目前選的策略，空字串為自選與市值清單
   const listed = { tw: [], us: [] };  // 依市值排序的代號
   const HINT = '點圖右上角的框選圖示，可拖曳選取區間查看漲跌；價格已還原分割與減資';
-  const view = { range: 65, MA: true, KD: false, MACD: false };
+  const view = { range: 22, MA: true, KD: false, MACD: false };
   let main = null;     // 目前的大圖
   let minis = [];      // 小卡的圖
   let seen = null;     // 小卡捲動到畫面附近才載入
@@ -262,7 +262,7 @@
           const rows = doc.rows, last = rows[rows.length - 1];
           box.innerHTML = priceHtml(rows) + `<div class="rk-body"><div>${MKLAB.chart.sparkline(rows.slice(-20).map(r => r.c))}</div>` +
             `<div><div class="rk-key">${last.d.slice(5).replace('-', '/')} 量 ${volumeText(last.v, us)}</div><div class="rk-chart"></div></div></div>`;
-          minis.push(MKLAB.chart.createCard(box.querySelector('.rk-chart'), toChart(rows), { mini: true, range: 60 }));
+          minis.push(MKLAB.chart.createCard(box.querySelector('.rk-chart'), toChart(rows), { mini: true, range: 22 }));
         });
       });
     }, { rootMargin: '300px' });
