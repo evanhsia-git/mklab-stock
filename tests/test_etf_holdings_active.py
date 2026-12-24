@@ -91,7 +91,7 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
                          ("2026-12-22", mod.REFRESH_MAX_ITEMS, "B149"))
         self.assertIn("全部 151 列", held["00001B"]["source_note"])
         self.assertEqual(held["00002"], old)
-        self.assertEqual(held["00770"], old)  # 使用者決定等人工名單，不自動更新
+        self.assertEqual(held["00770"]["asof"], "2026-12-22")  # 原本等人工名單的 ETF 也自動更新
         self.assertNotIn("00003", held)
 
     def test_partial_failure_is_nonzero_and_symbol_is_reported(self):
@@ -1048,27 +1048,15 @@ class MoneyDJAllHoldingsTests(unittest.TestCase):
     def test_keeps_plain_equity_etf(self):
         self.assertIsNone(module.unsupported_reason("00878", {"name": "國泰永續高股息"}))
 
-    def test_failed_symbols_are_permanently_routed_to_manual_holdings(self):
-        expected = {"00657", "00736", "00737", "00770", "00875", "00893"}
-        self.assertEqual(set(module.MANUAL_HOLDINGS_REQUIRED), expected)
-        for symbol in expected:
+    def test_former_manual_symbols_are_updated_automatically(self):
+        """原本等人工名單的 6 檔改為自動更新，持股檔不再標示人工提供。"""
+        with open(os.path.join(ROOT, "data", "etf-holdings.json"), encoding="utf-8") as fh:
+            holdings = json.load(fh)["holdings"]
+        for symbol in ("00657", "00736", "00737", "00770", "00875", "00893"):
             with self.subTest(symbol=symbol):
-                reason = module.unsupported_reason(symbol, {"name": "國泰一般股票型 ETF"})
-                self.assertIn("人工提供成分股", reason)
-                self.assertIn("停止自動探測", reason)
-
-    def test_manual_holdings_notes_keep_etf_holdings_json_valid(self):
-        path = os.path.join(ROOT, "data", "etf-holdings.json")
-        with open(path, encoding="utf-8") as fh:
-            doc = json.load(fh)
-        expected = {"00657", "00736", "00737", "00770", "00875", "00893"}
-        holdings = doc.get("holdings") or {}
-        for symbol in expected:
-            with self.subTest(symbol=symbol):
-                entry = holdings[symbol]
-                self.assertIn("人工提供成分股", entry["source_note"])
-                self.assertIsInstance(entry.get("items"), list)
-                self.assertTrue(entry["items"])
+                self.assertIsNone(module.unsupported_reason(symbol, {"name": "國泰一般股票型 ETF"}))
+                self.assertNotIn("人工提供", holdings[symbol].get("source_note") or "")
+                self.assertTrue(holdings[symbol]["items"])
 
     def test_holdings_source_failure_cannot_block_etf_nav_or_publish(self):
         workflow = open(os.path.join(ROOT, ".github", "workflows", "daily-update.yml"),
