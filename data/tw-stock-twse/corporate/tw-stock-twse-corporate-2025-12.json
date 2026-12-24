@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "data_domain": "tw-stock-twse",
+    "data_category": "corporate",
+    "as_of": "2025-12-30",
+    "published_at": "2026-12-24T12:22:30+08:00",
+    "source": "TWSE 除權除息、減資、變更股票面額、暫停交易；公開資訊觀測站重大訊息",
+    "schema_version": "2.0.0",
+    "record_count": 26,
+    "month": "2025-12",
+    "market": "TW"
+  },
+  "columns": ["symbol", "event_date", "event_type", "ref", "value", "detail"],
+  "events": [
+["3135","2025-12-03","dividend","TWSE",1.322667,null],
+["3004","2025-12-04","rights","TWSE",80.0,"per_1000=106.66504535"],
+["3321","2025-12-05","rights","TWSE",12.5,"per_1000=497.04625555"],
+["8103","2025-12-08","capital_reduction","TWSE",0.85,"halt_from=2025-11-27;cash_refund=1.5;reason=退還股款"],
+["2530","2025-12-09","dividend","TWSE",0.748869,null],
+["3715","2025-12-09","rights","TWSE",105.0,"per_1000=16.99831483"],
+["6277","2025-12-09","dividend","TWSE",1.0,null],
+["2236","2025-12-10","dividend","TWSE",0.309967,null],
+["2236","2025-12-10","stock_dividend","TWSE",1.031,null],
+["6949","2025-12-10","rights","TWSE",310.0,"per_1000=76.53380115"],
+["2330","2025-12-11","dividend","TWSE",5.000011,null],
+["6438","2025-12-11","dividend","TWSE",3.0,null],
+["3543","2025-12-17","rights","TWSE",35.0,"per_1000=178.44366533"],
+["2207","2025-12-18","halt","TWSE",null,"resume=2025-12-19"],
+["4739","2025-12-18","rights","TWSE",58.0,"per_1000=40.6863192"],
+["8070","2025-12-18","dividend","TWSE",0.71,null],
+["8467","2025-12-19","dividend","TWSE",2.0,null],
+["3593","2025-12-22","capital_reduction","TWSE",0.5999999936,"halt_from=2025-12-11;reason=彌補虧損"],
+["5306","2025-12-22","dividend","TWSE",0.86182,null],
+["6931","2025-12-22","dividend","TWSE",0.12,null],
+["2474","2025-12-23","dividend","TWSE",3.159582,null],
+["4912","2025-12-23","dividend","TWSE",0.303,null],
+["2753","2025-12-24","dividend","TWSE",4.0,null],
+["6796","2025-12-29","rights","TWSE",67.2,"per_1000=41.847603"],
+["2497","2025-12-30","halt","TWSE",null,"resume=2025-12-31"],
+["7631","2025-12-30","dividend","TWSE",0.737265,null]
+  ]
+}

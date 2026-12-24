@@ -1719,7 +1719,7 @@
     },
     "20261223": {
       "date": "2026-12-23",
-      "generated_at": "2026-12-23T16:08:32.630562+00:00",
+      "generated_at": "2026-12-24T08:00:30.123626+00:00",
       "market": {
         "name": "加權股價指數 (TAIEX)",
         "close": 37271.13,
@@ -1729,8 +1729,8 @@
         "finalized": true
       },
       "source_provenance": {
-        "indices_sha256": "9336af24c0ac9c8233f47fe605c63161a9b0f9309048169afff0d93780a2093d",
-        "indices_meta_as_of": "2026-12-23",
+        "indices_sha256": "cdd18b5a8d59c2fc29c5c79a453fab57a09248320831719a6439ca06fdabaa3f",
+        "indices_meta_as_of": "2026-12-24",
         "taiex_as_of": "2026-12-23",
         "taiex_source": "TWSE MI_INDEX",
         "taiex_finalized": true
@@ -1811,6 +1811,11 @@
           "score": 81.9
         },
         {
+          "sym": "2851",
+          "name": "中再保",
+          "score": 80.6
+        },
+        {
           "sym": "8112",
           "name": "至上",
           "score": 79.5
@@ -1826,19 +1831,14 @@
           "score": 77.7
         },
         {
+          "sym": "3135",
+          "name": "凌航",
+          "score": 77.5
+        },
+        {
           "sym": "3702",
           "name": "大聯大",
           "score": 77.3
-        },
-        {
-          "sym": "2408",
-          "name": "南亞科",
-          "score": 77.0
-        },
-        {
-          "sym": "7711",
-          "name": "永擎",
-          "score": 75.4
         }
       ],
       "industry_top": [

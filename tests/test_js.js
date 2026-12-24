@@ -276,15 +276,19 @@ t('US 頁股票與 ETF 表：YTD、52 週位階由共用列轉換補上', () => 
 
 t('compare.html 前 N 大：合計權重正確，只排除現金與期貨，不誤刪個股', () => {
   const pick = re => { const m = compare.match(re); assert(m, '找不到 ' + re); return m[0]; };
-  const fns = pick(/const NOISE = .*;/) + pick(/function isNoise\([\s\S]*?\n  }|function isNoise\(.*}/) + pick(/function topNWeight\([\s\S]*?\n  }/);
-  const [isNoise, topNWeight] = new Function(fns + '; return [isNoise, topNWeight];')();
+  const fns = pick(/const NOISE = .*;/) + pick(/const FUT_MONTH = .*;/) + pick(/function holdKey\([\s\S]*?\n  }/) + pick(/function isNoise\([\s\S]*?\n  }|function isNoise\(.*}/) + pick(/function topNWeight\([\s\S]*?\n  }/);
+  const [isNoise, topNWeight, holdKey] = new Function(fns + '; return [isNoise, topNWeight, holdKey];')();
   for (const [c, n] of [['TXN.US', 'TEXAS INSTRUMENTS INC'], ['VRTX', 'VERTEX'], ['STX US', '希捷'], ['LRE LN', 'Lancashire Holdings Ltd']]) {
     assert(!isNoise(c, n), c + ' 是個股');
   }
-  for (const [c, n] of [['TX', '台股期貨'], ['202611FTX6', '台指'], ['C_NTD', 'CASH'], ['202611WTX', '115/11台股期貨']]) {
+  for (const [c, n] of [['TX', '台股期貨'], ['202611FTX6', '台指'], ['C_NTD', 'CASH'], ['202611WTX', '115/11台股期貨'],
+    ['SFCZ6F', '2026/12富時中國A50指數'], ['X', '小型那斯達克100指數 2027/03']]) {
     assert(isNoise(c, n), c + ' 不是個股');
   }
   assert(topNWeight({ items: [{ c: 'A', w: 10 }, { c: 'B', w: 5 }, { c: 'C', w: null }, { c: 'D', w: 1 }] }, 3) === 15, '合計權重');
+  assert(!isNoise('912810UG1', 'US TREASURY N/B 4.625% 02/15/2055'), '債券到期日不是期貨月份');
+  assert.deepStrictEqual(['AAPL', 'AAPL US', 'AAPL.US', 'AAPL UW', '6857 JT', '6857.JP', '9101', '9101 JP', '2330'].map(holdKey),
+    ['AAPL', 'AAPL', 'AAPL', 'AAPL', '6857 JP', '6857 JP', '9101', '9101 JP', '2330'], '海外代號統一，且不與台股代號相撞');
 });
 t('管理中心持股卡：另列基準日在 10 天內的檔數', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-status.html'), 'utf8').match(/function datedHoldings\([\s\S]*?\n }/);
@@ -881,6 +885,58 @@ async function t(name, fn) {
     const partial = await env(`data/global-market/alternatives/global-market-alternatives-${month}.json`).macro();
     assert.strictEqual(partial.usd_twd.value, 33);
     assert.strictEqual(partial.vix.value, 9, 'alternatives 缺檔時由 indices.json 補上');
+  });
+
+  await t('businessSignal()：本月檔缺漏時讀上個月，都沒有時回傳空陣列', async () => {
+    const now = new Date(Date.now() + 8 * 3600e3);
+    const stamp = back => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toISOString().slice(0, 7);
+    const doc = score => ({ columns: ['symbol', 'date', 'score', 'signal'], economics: [['tw_business_signal', '2026-10-01', score, '紅']] });
+    const read = files => makeEnv(url => {
+      const hit = Object.keys(files).find(m => url.includes(`global-market-economics-${m}`));
+      return hit ? ok(files[hit]) : Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+    }).win.MKLAB.data.businessSignal();
+    assert.strictEqual((await read({ [stamp(0)]: doc(40), [stamp(1)]: doc(41) }))[0].score, 40);
+    assert.strictEqual((await read({ [stamp(1)]: doc(41) }))[0].score, 41);
+    assert.strictEqual((await read({ [stamp(0)]: { columns: ['a'], economics: [[1, 2]] } })).length, 0, '格式損壞不可顯示');
+  });
+
+  await t('景氣信號卡片：1 主燈 2 副燈、燈號與增減文字；資料有疑慮時不顯示分數', async () => {
+    const { html } = require('./_js').loadScript('assets/js/business-signal.js').exports;
+    const row = (month, score, signal) => ({ date: `2026-${month}-01`, score, signal });
+    const good = html([row('07', 41, '紅'), row('08', 37, '黃紅'), row('09', 31, '綠'), row('10', 40, '紅')]);
+    assert.strictEqual((good.match(/class="bs-lamp/g) || []).length, 3);
+    assert.strictEqual((good.match(/bs-main/g) || []).length, 1);
+    assert.ok(/<span class="bs-yellow-red">37<\/span>/.test(good) && /<span class="bs-red">40<\/span>/.test(good));
+    assert.ok(good.includes('2026 年 10 月') && good.includes('較 9 月<br>增加 9 分') && good.includes('left:85.1%'));
+    assert.ok(html([row('09', 40, '紅'), row('10', 40, '紅')]).includes('與 9 月<br>相同'));
+    for (const bad of [[], null, [row('10', 40, '綠')], [row('10', 46, '紅')], [row('10', null, '紅')]]) {
+      assert.ok(html(bad).includes('暫不提供'), JSON.stringify(bad));
+    }
+  });
+
+  await t('恐懼與貪婪、VIX 卡片：區間、備註與走勢；資料有疑慮時不顯示分數', async () => {
+    const { ctx, exports } = require('./_js').loadScript('assets/js/sentiment-cards.js', { globals: {
+      MKLAB: { chgLine: items => items.map(i => i.join(' ')).join(' · ') },
+    } });
+    assert.ok(ctx.MKLAB.SentimentCards);
+    const { gaugeHtml, vixHtml } = exports;
+    const day = i => `2026-11-${String(i + 1).padStart(2, '0')}`;
+    const rows = Array.from({ length: 30 }, (_, i) => ({ date: day(i), score: i, vix: 10 + i }));
+    const mood = score => gaugeHtml([{ date: day(0), score, vix: 15 }]).match(/font-size="16">(.+?)</)[1];
+    assert.deepStrictEqual([24.4, 24.5, 44.4, 44.5, 55.4, 55.5, 75.4, 75.5].map(mood),
+      ['極度恐懼', '恐懼', '恐懼', '中性', '中性', '貪婪', '貪婪', '極度貪婪']);
+    const gauge = gaugeHtml(rows);
+    assert.ok(gauge.includes('本站自算') && gauge.includes('不是 CNN 的分數'), '必須標明不是 CNN 指數');
+    assert.deepStrictEqual([...gauge.matchAll(/<b>(.+?)<\/b>/g)].map(m => m[1]), ['28', '24', '8']);
+    assert.ok(gaugeHtml(rows.slice(-3)).includes('<b>-</b>'), '歷史不足顯示 -');
+    for (const bad of [[], null, [{ date: day(0), score: null }], [{ date: day(0), score: 101 }]]) assert.ok(gaugeHtml(bad).includes('暫不提供'));
+
+    const latest = { value: 30, chg_pct: 1, chg_20d: 2, as_of: day(29) };
+    const vix = vixHtml(latest, rows);
+    assert.ok(vix.includes('<strong>恐慌</strong>') && vix.includes('由 19 到 30') && vix.includes('近 20 個交易日'), '最後一點用最新值');
+    assert.ok(vixHtml({ ...latest, value: 19.99 }, []).includes('平靜') && vixHtml({ ...latest, value: 20 }, []).includes('警戒'));
+    assert.ok(!vixHtml(latest, []).includes('polyline'), '沒有歷史時只顯示數值');
+    for (const bad of [undefined, { value: null, as_of: day(0) }, { value: 15 }]) assert.ok(vixHtml(bad, rows).includes('暫不提供'));
   });
 
   await t('indices()／macro()：精簡格式展開為逐列與指標物件；檔案損壞時走備援', async () => {

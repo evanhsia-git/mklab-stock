@@ -640,8 +640,13 @@ check("stocks.json 瘦身：指標計算不寫入 is_etf（分類以 security_ty
       and '"is_etf":' not in _rtext('skills/data/fetch_data.py'))
 # Phase 2（2026-12-09）：+chg_120d（120D 半年新欄，全站期間統一）——預算 1300→1330 KB
 # （qa_gate 官方預算 WARN 1500 KB 不變；此處是瘦身防回退的更緊警戒線）
-check("stocks.json 瘦身：單檔預算 1,330 KB（Phase 2 +chg_120d 後調升）", len(_slim_bytes) < 1330 * 1024,
+# 2026-12-24：1330→1450 KB，使用者同意暫時調高，到新架構取代 stocks.json 為止
+_slim_limit = _dr_listing.STOCKS_JSON_LIMIT_KB
+check(f"stocks.json 瘦身：單檔預算 {_slim_limit:,} KB", len(_slim_bytes) < _slim_limit * 1024,
       f"目前 {len(_slim_bytes)/1024:.0f} KB")
+_status_html = _rtext('mklab-stock-status.html')
+check("stocks.json 瘦身：管理中心顯示的上限與 data_rules 一致",
+      f'kb/{_slim_limit}*100' in _status_html and f'上限 {_slim_limit:,} KB' in _status_html)
 # 防縮排回歸（2026-11-22）：檔案必須與緊湊序列化逐位元組一致。
 # 考古：11-10 瘦身後為緊湊格式，但 agent session 的臨時腳本用 json.dump(indent=2)
 # 重寫（11-21 c4533446、11-22 3236efea），使檔案膨脹回 3,103 KB。
@@ -761,6 +766,10 @@ check("母公司權益：各產業欄名皆可讀，無子公司者用合計，�
       and _pa(歸屬於母公司業主之權益="70", 權益總額="80") == 70
       and _pa(權益總計="60", 非控制權益="") == 60 and _pa(權益總計="60", 非控制權益="0.00") == 60
       and _pa(權益總計="60", 非控制權益="10") is None)
+_rev = lambda *v: _iof.revenue_amount(dict(zip(("營業收入", "營業成本", "營業費用", "營業利益（損失）"), v)))
+check("營收：產險的保險服務結果被放在營業收入欄時不採用，一般公司與缺成本者照常",
+      _rev("1527731", "1380306", "-350598", "2557439") is None
+      and _rev("100", "60", "10", "30") == 100 and _rev("100", "0", "0", "100") == 100 and _rev("100", "", "10", "90") == 100)
 _r = {"price": 20.0, "eps": -1.5, "pe_official": 15.0}
 _dr.apply_pe_from_eps(_r)
 check("虧損公司（EPS≤0）pe 必為 null（不退回官方公告 PE）",

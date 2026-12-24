@@ -709,7 +709,7 @@ MISSING_GRACE = dt.timedelta(hours=12)
 # 每天都有 21:00 班次，加上 GitHub 延遲仍應在此時間內看到新 Run；更舊代表清單可能是過期快取。
 RUN_LIST_STALE_AFTER = dt.timedelta(hours=36)
 RUN_FAILED_CONCLUSIONS = {"failure", "timed_out", "startup_failure"}
-AUX_JOBS = {"p3-untreaded-audit"}  # 不更新行情的工作；單獨失敗不代表資料沒更新
+AUX_JOBS = {"p3-untreaded-audit", "follow-up"}  # 不更新行情的工作；單獨失敗不代表資料沒更新
 
 
 def parse_schedule_from_run_log(log_text):

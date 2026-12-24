@@ -19,7 +19,7 @@
 <div class="section-title">台股官方資料來源與 API 整理</div>
 <div class="card src-card">
 <strong>使用目的</strong>
-<p>整理可供 MKLAB Stock、GitHub Actions、Hermes Agent 或其他程式自動取得的台股官方資料入口，包含股票基本資料、財務報表、營收、股利、估值、交易、籌碼、ETF 與 ESG。</p>
+<p>整理可供 MKLAB Stock、GitHub Actions 或其他程式自動取得的台股官方資料入口，包含股票基本資料、財務報表、營收、股利、估值、交易、籌碼、ETF 與 ESG。</p>
 <strong>「本站應用」欄位怎麼看（每個表格都有）</strong>
 <ul class="muted-small-top" style="margin:6px 0 0;padding-left:20px;">
 <li><span class="ap-applied">✅ 已應用</span> — 已進本站資料管線，且站台或資料庫實際使用（欄位說明用在哪裡）。</li>
@@ -39,6 +39,61 @@
 <strong>重要：使用前請實測驗證</strong>
 <p>本文件彙整先前整理的官方資料端點與入口，並非官方保證的永久 API 清單。端點可能改版、移除、調整欄位或限制存取。正式納入 MKLAB 前，請逐一測試 HTTP 狀態、Content-Type、回應本文、欄位、資料期間及上市/上櫃涵蓋範圍。HTTP 200 不代表內容一定是有效資料。若端點無法使用，請以官方 Swagger/網站當期文件重新確認，不要直接假設 URL 正確或資料完整。</p>
 </div>
+<div class="card src-card"><h2>GitHub 自動取得實測（2026-12-24）</h2>
+<p>以下都是在 GitHub Actions 上實際連線的結果。「成功」表示 GitHub 能直接取得資料，不需要其他主機或金鑰。</p>
+<h3>官方證券網站</h3>
+<div class="table-wrap"><table><thead><tr><th>官方單位</th><th>測試範圍</th><th>結果</th><th>GitHub 自動取得方式</th><th>說明</th></tr></thead><tbody>
+<tr><td>證交所 TWSE OpenAPI</td><td>本頁列出的 55 個端點</td><td class="ap-applied">✅ 成功</td><td>GET JSON，免金鑰</td><td>全部回 HTTP 200 且有內容；<code>t187ap43_L</code>（權證交易人數）只有 1 筆空白資料，<code>t187ap37_L</code> 回 CSV</td></tr>
+<tr><td>證交所網站</td><td>分類指數、處置與減資等 JSON</td><td class="ap-applied">✅ 成功</td><td>GET JSON，免金鑰</td><td>連續快速查詢會被擋，要間隔並重試</td></tr>
+<tr><td>證交所基本市況 MIS</td><td><code>all_etf.txt</code></td><td class="ap-applied">✅ 成功</td><td>GET JSON，帶 Referer</td><td>全市場 ETF 預估淨值、市價、折溢價與單位數；沒有成分股</td></tr>
+<tr><td>櫃買中心 TPEx OpenAPI</td><td>行情、暫停交易、變更交易等 5 個端點</td><td class="ap-notapplied">⚠️ 部分</td><td>GET JSON，免金鑰</td><td>4 個成功；<code>tpex_intraday_trading_pre</code> 兩次測試都沒有回應</td></tr>
+<tr><td>公開資訊觀測站 MOPS</td><td>上市、上櫃月營收歷史頁</td><td class="ap-applied">✅ 成功</td><td>GET HTML，Big5 編碼</td><td>需自行解析表格</td></tr>
+<tr><td>集保 TDCC OpenAPI</td><td>股權分散表、ETF 月分析表</td><td class="ap-applied">✅ 成功</td><td>GET JSON，免金鑰</td><td>各 70,720 筆、370 筆；首欄名稱帶 BOM</td></tr>
+<tr><td>期交所 TAIFEX OpenAPI</td><td>規格檔</td><td class="ap-notapplied">⚠️ 部分</td><td>GET JSON</td><td>規格檔讀得到；資料端點這次沒有測試</td></tr>
+<tr><td>投信投顧公會 SITCA</td><td>基金投資明細查詢頁</td><td class="ap-notapplied">⚠️ 部分</td><td>網頁表單查詢</td><td>GitHub 開得了查詢頁；還沒有寫抓取程式</td></tr>
+</tbody></table></div>
+<h3>ETF 持股：投信官網</h3>
+<p>376 檔中有 <b>219 檔</b>可由投信官網自動取得。每檔都檢查資料日期、權重合計與重複列。</p>
+<div class="table-wrap"><table><thead><tr><th>投信</th><th>ETF 檔數</th><th>官網可自動取得</th><th>抓取方式與限制</th></tr></thead><tbody>
+<tr><td>元大</td><td>54</td><td class="ap-applied">54</td><td>商品頁 <code>/product/detail/{代號}/ratio</code> 內嵌的完整權重（股票、期貨、債券）</td></tr>
+<tr><td>富邦</td><td>51</td><td class="ap-applied">51</td><td><code>Assets.aspx?stkId={代號}</code>，期貨、股票、債券、基金分表</td></tr>
+<tr><td>中信</td><td>36</td><td class="ap-notapplied">24</td><td>取 token 後 POST <code>ETFHoldingWeight</code>；債券型未支援</td></tr>
+<tr><td>群益</td><td>29</td><td class="ap-notapplied">13</td><td>POST <code>etf/items</code>、<code>etf/buyback</code>；債券、槓反未支援</td></tr>
+<tr><td>台新</td><td>22</td><td class="ap-notapplied">13</td><td><code>ETFSeriesDetail/{代號}</code>；偶爾回空白頁，會自動重試</td></tr>
+<tr><td>復華</td><td>22</td><td class="ap-notapplied">11</td><td><code>api/fundList</code>、<code>api/assets</code>；債券、槓反未支援</td></tr>
+<tr><td>野村</td><td>13</td><td class="ap-notapplied">11</td><td>POST <code>GetFundTradeInfo</code>；009812、00987B 沒有回資料</td></tr>
+<tr><td>永豐</td><td>13</td><td class="ap-notapplied">8</td><td><code>SinglePcf/{代號}</code>；00887 與債券型讀不到</td></tr>
+<tr><td>統一</td><td>11</td><td class="ap-notapplied">7</td><td><code>GetPCF</code>；債券型沒有股票明細</td></tr>
+<tr><td>大華銀</td><td>6</td><td class="ap-applied">6</td><td>申購買回清單 Excel</td></tr>
+<tr><td>凱基</td><td>18</td><td class="ap-notapplied">5</td><td><code>Fund/Detail</code>；官網清單只有 6 檔股票型，00926 的明細不完整</td></tr>
+<tr><td>安聯</td><td>4</td><td class="ap-applied">4</td><td><code>GetFundTradeInfo</code></td></tr>
+<tr><td>摩根</td><td>4</td><td class="ap-applied">4</td><td>官網 Excel</td></tr>
+<tr><td>聯博</td><td>5</td><td class="ap-notapplied">3</td><td>官網 API；00980D、00984D 沒有股票明細</td></tr>
+<tr><td>第一金</td><td>6</td><td class="ap-notapplied">2</td><td><code>Get_hd</code>；其餘 ETF 的內部編號查不到</td></tr>
+<tr><td>聯邦</td><td>2</td><td class="ap-applied">2</td><td>申購買回清單 <code>BuyBackList</code></td></tr>
+<tr><td>玉山</td><td>5</td><td class="ap-notapplied">1</td><td>官網清單只有主動式 ETF</td></tr>
+<tr><td>國泰</td><td>44</td><td class="ap-empty">0</td><td>官網網頁打得開，持股資料介面拒絕 GitHub（403）；改用 MoneyDJ</td></tr>
+<tr><td>兆豐</td><td>10</td><td class="ap-empty">0</td><td>官網拒絕 GitHub（403）；改用 MoneyDJ，00996A 用 popostock</td></tr>
+<tr><td>貝萊德</td><td>6</td><td class="ap-empty">0</td><td>已有官網 CSV 程式（只支援 009834、009835），這次沒有重測；目前用 MoneyDJ</td></tr>
+<tr><td>富蘭克林華美</td><td>6</td><td class="ap-empty">0</td><td>官網連線逾時；目前用 MoneyDJ</td></tr>
+<tr><td>街口、華南永昌、施羅德、匯理</td><td>9</td><td class="ap-empty">0</td><td>沒有可自動抓取的公開持股介面；目前用 MoneyDJ</td></tr>
+<tr><td><b>合計</b></td><td><b>376</b></td><td class="ap-applied"><b>219（58%）</b></td><td>其餘 157 檔使用第三方來源</td></tr>
+</tbody></table></div>
+<h3>ETF 持股：第三方備援</h3>
+<p>更新順序是<b>投信官網 → MoneyDJ → nStock</b>。三層都失敗時保留原有資料，不會用較舊或沒有日期的資料覆蓋。</p>
+<div class="table-wrap"><table><thead><tr><th>順序</th><th>來源</th><th>GitHub 實測</th><th>資料內容</th><th>使用方式</th></tr></thead><tbody>
+<tr><td>第二層</td><td><a href="https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfid=0050.tw" target="_blank" rel="noopener">MoneyDJ 全部持股</a></td><td class="ap-applied">✅ 成功</td><td>有資料日期，股票、債券、期貨都有；同日權重與投信官網幾乎相同</td><td>官網失敗或沒有官網程式時使用。網站的 robots.txt 註明未經同意不得做資料探勘，因此能用官網就不用它</td></tr>
+<tr><td>第三層</td><td><a href="https://www.nstock.tw/stock_info?stock_id=0050&amp;status=10" target="_blank" rel="noopener">nStock</a></td><td class="ap-notapplied">⚠️ 部分</td><td>每月更新（測試時為 11-30），只有國內股票型 ETF 完整；海外、債券、期貨型讀不到</td><td>前兩層都失敗，而且資料比現有的新，才會採用</td></tr>
+<tr><td>單檔備援</td><td><a href="https://popostock.cc/" target="_blank" rel="noopener">popostock</a></td><td class="ap-notapplied">⚠️ 部分</td><td>只收錄主動式 ETF；00996A 每日更新</td><td>只用於 00996A</td></tr>
+<tr><td>不採用</td><td><a href="https://www.cmoney.tw/etf/tw/0050" target="_blank" rel="noopener">CMoney</a></td><td class="ap-notapplied">⚠️ 部分</td><td>權重只有前 10 大，而且沒有標示資料日期</td><td>只適合人工對照</td></tr>
+<tr><td>不採用</td><td><a href="https://tw.stock.yahoo.com/quote/0050.TW/holding" target="_blank" rel="noopener">Yahoo 股市</a></td><td class="ap-notapplied">⚠️ 部分</td><td>只有前 10 大，測試時資料日期為 11-01</td><td>資料太舊</td></tr>
+<tr><td>不採用</td><td>yfinance</td><td class="ap-notapplied">⚠️ 部分</td><td>只有前 10 大，沒有資料日期；債券型沒有資料</td><td>只適合人工對照</td></tr>
+<tr><td>不採用</td><td><a href="https://www.pocket.tw/etf/tw/0050/fundholding" target="_blank" rel="noopener">口袋證券</a></td><td class="ap-empty">❌ 失敗</td><td>資料介面需要授權</td><td>不繞過授權</td></tr>
+<tr><td>不採用</td><td><a href="https://www.wantgoo.com/stock/etf/0050/constituent" target="_blank" rel="noopener">玩股網</a></td><td class="ap-empty">❌ 失敗</td><td>回 403</td><td>不繞過封鎖</td></tr>
+<tr><td>需付費</td><td><a href="https://developer.fugle.tw/docs/data/http-api/ownership/etf-holdings" target="_blank" rel="noopener">Fugle API</a></td><td>未測試</td><td>有每日持股、權重與日期</td><td>需要付費方案與金鑰</td></tr>
+</tbody></table></div>
+<p class="src-note"><strong>目前的缺口：</strong>國泰、兆豐等沒有官網可用的海外、債券與期貨型 ETF，若 MoneyDJ 也失敗，目前找不到免費、有日期又完整的第三層來源，只能保留舊資料。投信投顧公會的查詢頁是下一個可評估的官方來源。</p>
+</div>
 <div class="card src-card"><h2>1. TWSE OpenAPI 基本資訊</h2>
 <p>官方 API 文件：<a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener">https://openapi.twse.com.tw/</a></p>
 <p>常見 API 根路徑：<code>https://openapi.twse.com.tw/v1</code>。下表列出先前整理的端點，實際是否仍有效、欄位與資料期間均應以 Swagger 及實測為準。</p>
@@ -57,7 +112,7 @@
 <tr><td>上市公司每月營收</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap05_L" target="_blank" rel="noopener">t187ap05_L</a></td><td><span class="src-tag json">JSON</span></td><td>計算 MoM、YoY、營收趨勢</td><td class="ap-applied">✅ 已應用<br><small>月營收（market-extras.json ＋篩選頁欄位）</small></td></tr>
 <tr><td>綜合損益表－一般業</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci" target="_blank" rel="noopener">t187ap06_L_ci</a></td><td><span class="src-tag json">JSON</span></td><td>營收、毛利、營業利益、稅後損益等</td><td class="ap-applied">✅ 已應用<br><small>綜合損益表一般業（ROE／EPS 來源）</small></td></tr>
 <tr><td>綜合損益表－金融業</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap06_L_basi" target="_blank" rel="noopener">t187ap06_L_basi</a></td><td><span class="src-tag json">JSON</span></td><td>金融業專用格式</td><td class="ap-applied">✅ 已應用<br><small>綜合損益表金融業</small></td></tr>
-<tr><td>綜合損益表－金控業</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap06_L_fh" target="_blank" rel="noopener">t187ap06_L_fh</a></td><td><span class="src-tag json">JSON</span></td><td>金控業專用格式</td><td class="ap-empty">⚠️ 空資料<br><small>金控損益表官方回空 → 改用官方 PE 反推 EPS</small></td></tr>
+<tr><td>綜合損益表－金控業</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap06_L_fh" target="_blank" rel="noopener">t187ap06_L_fh</a></td><td><span class="src-tag json">JSON</span></td><td>金控業專用格式</td><td class="ap-notapplied">🧪 已恢復有資料<br><small>2026-12-24 實測 13 筆，含 2880；EPS 目前仍用官方本益比反推，尚未改用</small></td></tr>
 <tr><td>綜合損益表－保險業</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ins" target="_blank" rel="noopener">t187ap06_L_ins</a></td><td><span class="src-tag json">JSON</span></td><td>保險業專用格式</td><td class="ap-applied">✅ 已應用<br><small>綜合損益表保險業</small></td></tr>
 <tr><td>綜合損益表－證券期貨業</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap06_L_bd" target="_blank" rel="noopener">t187ap06_L_bd</a></td><td><span class="src-tag json">JSON</span></td><td>證券期貨業專用格式</td><td class="ap-applied">✅ 已應用<br><small>綜合損益表證券期貨業</small></td></tr>
 <tr><td>資產負債表－一般業</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci" target="_blank" rel="noopener">t187ap07_L_ci</a></td><td><span class="src-tag json">JSON</span></td><td>資產、負債、權益與 ROE 計算基礎</td><td class="ap-applied">✅ 已應用<br><small>資產負債表一般業（負債比、權益）</small></td></tr>
@@ -68,8 +123,7 @@
 <tr><td>各產業 EPS 統計</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap14_L" target="_blank" rel="noopener">t187ap14_L</a></td><td><span class="src-tag json">JSON</span></td><td>產業獲利比較；確認資料期間</td><td class="ap-imported">📦 已導入資料庫<br><small>官方累計 EPS（market-extras.json；與本站年化 EPS 交叉驗證用）</small></td></tr>
 </tbody></table></div>
 <p class="muted-small-top">本站管線目前<b>實際抓取</b>：<code>t187ap06_L_{ci,basi,bd,fh,ins,mim}</code>、<code>t187ap07_L_{同}</code>。
-<code>t187ap05_L</code>（月營收）、<code>t187ap14_L</code>（各產業 EPS）、<code>t187ap17_L</code>（營益分析）<b>尚未導入</b>——
-2026-11-14 實測三者皆有資料（1,077／1,014／1,000 筆），已列為導入候選，詳見第 12 節。</p>
+<code>t187ap05_L</code>（月營收）、<code>t187ap14_L</code>（各產業 EPS）、<code>t187ap17_L</code>（營益分析）已於 2026-11-14 導入，存於 <code>data/market-extras.json</code>。</p>
 </div>
 <div class="card src-card"><h2>4. 股利、股東會與公司治理</h2>
 <div class="table-wrap"><table><thead><tr><th>資料項目</th><th>端點</th><th>格式</th><th>MKLAB 用途</th><th>本站應用</th></tr></thead><tbody>
@@ -105,8 +159,8 @@
 <div class="card src-card"><h2>6. ETF、基金與權證</h2>
 <div class="table-wrap"><table><thead><tr><th>資料項目</th><th>端點</th><th>格式</th><th>用途 / 限制</th><th>本站應用</th></tr></thead><tbody>
 <tr><td>基金基本資料彙總</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap47_L" target="_blank" rel="noopener">t187ap47_L</a></td><td><span class="src-tag json">JSON</span></td><td>ETF/基金基本資料；不等於每日持股明細</td><td class="ap-applied">✅ 已應用<br><small>ETF 基金基本資料</small></td></tr>
-<tr><td><strong>全市場 ETF 每日淨值／收盤／折溢價</strong></td><td><a href="https://mis.twse.com.tw/stock/data/all_etf.txt" target="_blank" rel="noopener">mis.twse.com.tw/stock/data/all_etf.txt</a>（TWSE MIS 反向 API）</td><td><span class="src-tag json">JSON</span></td><td>單一請求回全市場最新一筆：淨值（欄 <code>f</code>）、收盤市價（<code>e</code>）、折溢價%（<code>g</code>）、前日淨值（<code>h</code>）、資料日期（<code>i</code>）。需 <code>Referer: mis.twse.com.tw/stock/etf_nav.jsp</code>，免 key。⚠️ 僅「最新一筆」，歷史須每日盤後排程累積（etf_code+record_date 去重）</td><td class="ap-notapplied">🧪 已實測 2026-11-22<br><small>一請求 359 檔；0050 NAV=84.68、折溢價 −0.27%；導入中</small></td></tr>
-<tr><td><strong>國泰投信官方持股 Excel</strong></td><td><a href="https://cwapi.cathaysite.com.tw/api/ETF/DownloadETFWeightExcel" target="_blank" rel="noopener">cwapi.cathaysite.com.tw/api/ETF/DownloadETFWeightExcel</a></td><td><span class="src-tag xlsx">Excel</span></td><td>官方直出完整持股（代號/名稱/股數/權重）＋基金淨資產、流通單位數、每單位淨值。需內部 FundCode 對照（00878=<code>CN</code>）；其餘可從官網 bundle 的 <code>api/ETF/GetETFList</code> 建立對照</td><td class="ap-notapplied">🧪 已實測 2026-11-22<br><small>00878（CN）56 列，含 2026/11/20 持股權重＋淨值 NT$27.98；待整合進 etf-holdings 來源鏈</small></td></tr>
+<tr><td><strong>全市場 ETF 每日淨值／收盤／折溢價</strong></td><td><a href="https://mis.twse.com.tw/stock/data/all_etf.txt" target="_blank" rel="noopener">mis.twse.com.tw/stock/data/all_etf.txt</a>（TWSE MIS 反向 API）</td><td><span class="src-tag json">JSON</span></td><td>單一請求回全市場最新一筆：淨值（欄 <code>f</code>）、收盤市價（<code>e</code>）、折溢價%（<code>g</code>）、前日淨值（<code>h</code>）、資料日期（<code>i</code>）。需 <code>Referer: mis.twse.com.tw/stock/etf_nav.jsp</code>，免 key。⚠️ 僅「最新一筆」，歷史須每日盤後排程累積（etf_code+record_date 去重）</td><td class="ap-applied">✅ 已應用<br><small>每日更新 ETF 預估淨值與折溢價（etf-nav.json）；2026-12-24 於 GitHub 實測成功</small></td></tr>
+<tr><td><strong>國泰投信官方持股 Excel</strong></td><td><a href="https://cwapi.cathaysite.com.tw/api/ETF/DownloadETFWeightExcel" target="_blank" rel="noopener">cwapi.cathaysite.com.tw/api/ETF/DownloadETFWeightExcel</a></td><td><span class="src-tag xlsx">Excel</span></td><td>官方直出完整持股（代號/名稱/股數/權重）＋基金淨資產、流通單位數、每單位淨值。需內部 FundCode 對照（00878=<code>CN</code>）；其餘可從官網 bundle 的 <code>api/ETF/GetETFList</code> 建立對照</td><td class="ap-empty">❌ GitHub 無法取得<br><small>2026-11-22 曾成功；2026-12-24 於 GitHub 實測三個介面都回 403，改用 MoneyDJ</small></td></tr>
 <tr><td>ETF 定期定額排行</td><td><a href="https://openapi.twse.com.tw/v1/ETFReport/ETFRank" target="_blank" rel="noopener">ETFRank</a></td><td><span class="src-tag json">JSON</span></td><td>定期定額熱門度參考</td><td class="ap-notapplied">— 未應用<br><small>尚未導入</small></td></tr>
 <tr><td>上市權證基本資料</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap37_L" target="_blank" rel="noopener">t187ap37_L</a></td><td><span class="src-tag json">JSON</span></td><td>權證主檔</td><td class="ap-notapplied">— 未應用<br><small>尚未導入</small></td></tr>
 <tr><td>上市權證每日成交資料</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap42_L" target="_blank" rel="noopener">t187ap42_L</a></td><td><span class="src-tag json">JSON</span></td><td>權證交易分析</td><td class="ap-notapplied">— 未應用<br><small>尚未導入</small></td></tr>
@@ -213,6 +267,8 @@ console.log(`取得 ${data.length} 筆資料`);</pre>
 <div class="card src-card"><h2>11. 官方入口與文件</h2>
 <div class="src-grid">
 <div class="src-item"><h3>MOPS 公開資訊觀測站</h3><p><a href="https://mops.twse.com.tw/" target="_blank" rel="noopener">mops.twse.com.tw</a></p><small>財報、營收、股利、重大訊息、公司治理、XBRL。</small></div>
+<div class="src-item"><h3>美股恐懼與貪婪（本站自算）</h3><p>行情來源：Yahoo Finance（^GSPC、^VIX、SPY、TLT、HYG、LQD、RSP）</p><small>標普 500 動能、VIX、股債強弱、高收益債、市場廣度 5 項，各取近 250 個交易日的百分位再平均。不是 CNN 的分數；沒有納入 CNN 使用的買賣權比與新高新低家數。</small></div>
+<div class="src-item"><h3>國發會景氣對策信號</h3><p><a href="https://data.gov.tw/dataset/6099" target="_blank" rel="noopener">data.gov.tw/dataset/6099</a></p><small>每月下旬發布上個月的分數與燈號，會回溯修正；首頁景氣信號卡片使用，GitHub 自動更新。</small></div>
 <div class="src-item"><h3>TWSE OpenAPI</h3><p><a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener">openapi.twse.com.tw</a></p><small>上市公司及集中市場資料 API 文件。</small></div>
 <div class="src-item"><h3>TPEx OpenAPI</h3><p><a href="https://www.tpex.org.tw/openapi/" target="_blank" rel="noopener">tpex.org.tw/openapi</a></p><small>上櫃、興櫃及櫃買市場資料 API。</small></div>
 <div class="src-item"><h3>TWSE 官方網站</h3><p><a href="https://www.twse.com.tw/" target="_blank" rel="noopener">twse.com.tw</a></p><small>交易資訊、統計、ETF 與市場公告。</small></div>
@@ -247,7 +303,7 @@ console.log(`取得 ${data.length} 筆資料`);</pre>
 </tbody></table></div>
 <h3>實測限制（會影響導入判斷）</h3>
 <ul>
-<li><code>t187ap06_L_fh</code>（金控損益表）<b>只回 1 筆全空資料</b>，故金融保險類無官方 EPS；
+<li><code>t187ap06_L_fh</code>（金控損益表）2026-11-14 <b>只回 1 筆全空資料</b>，2026-12-24 重測已有 13 筆；EPS 尚未改用；
 目前以「官方 PE 反推 TTM EPS」處理（<code>eps_src = TWSE_PE_IMPLIED</code>）。</li>
 <li><code>t187ap14_L</code>、<code>t187ap17_L</code> 也<b>不含金控／銀行／保險</b>（2881／2882／2891 實測缺席），救不了上面那個缺口；
 <code>t187ap17_L</code> 另缺 2207 和泰車、1718 中纖。</li>
@@ -257,39 +313,13 @@ console.log(`取得 ${data.length} 筆資料`);</pre>
 <p class="muted-small-top">完整 143 端點對照（每個端點的實測筆數、欄位、已使用／候選／範圍外分類）：
 repo 檔 <code>data/raw/twse-openapi-usage-map.md</code>。</p>
 </div>
-<div class="card src-card"><h2>13. ETF 發行商官方持股端點（14 家投信破解，2026-11-22 實測導入）</h2>
+<div class="card src-card"><h2>13. ETF 發行商官方持股端點（2026-11-22 導入，2026-12-24 更新）</h2>
 <p>投信官網每日公告 PCF（申購買回清單），<b>官方直出完整持股＋股數＋受益人數</b>。
-本站以 <code>skills/data/fetch_etf_holdings_active.py</code> 每日採集——涵蓋全體 ETF（含 A 尾主動式）。
+本站以 <code>skills/data/fetch_etf_holdings_active.py</code> 自動更新：每半個月一次，來源失敗時隔天補抓；官網優先，MoneyDJ、nStock 依序備援。
 端點與陷阱知識源自 <a href="https://github.com/nctuwanglin/active-etf" target="_blank" rel="noopener">nctuwanglin/active-etf</a> 的探勘，本站為自有實作；
 「基準日 vs 公告日」欄位對照是精華——取錯會把不同持股日的快照併成同日。</p>
-<h3>各發行商可獲取性總表（2026-11-23 實測，361 檔）</h3>
-<div class="table-wrap"><table><thead><tr><th>發行商</th><th>發行檔數</th><th>官方直出</th><th>官方＋CMoney 混合</th><th>CMoney 前 10 大</th><th>無資料</th><th>狀態</th></tr></thead><tbody>
-<tr><td>國泰投信</td><td>44</td><td class="ap-applied">31</td><td>—</td><td>13</td><td>—</td><td>✅ 破解（付費版 B 尾 13 檔無 PCF 報表）</td></tr>
-<tr><td>富邦投信</td><td>51</td><td class="ap-applied">11</td><td class="ap-applied">13</td><td>27</td><td>—</td><td>✅ 破解</td></tr>
-<tr><td>元大投信</td><td>50</td><td>—</td><td class="ap-applied">37</td><td>13</td><td>—</td><td>✅ 破解（混合）</td></tr>
-<tr><td>群益投信</td><td>29</td><td class="ap-applied">4</td><td>—</td><td>25</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>復華投信</td><td>22</td><td class="ap-applied">4</td><td>—</td><td>18</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>台新投信</td><td>22</td><td class="ap-applied">3</td><td>—</td><td>19</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>中信投信</td><td>35</td><td class="ap-applied">3</td><td>—</td><td>32</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>統一投信</td><td>11</td><td class="ap-applied">4</td><td>—</td><td>7</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>野村投信</td><td>11</td><td class="ap-applied">3</td><td>—</td><td>8</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>安聯投信</td><td>4</td><td class="ap-applied">4</td><td>—</td><td>—</td><td>—</td><td>✅ 破解（100%）</td></tr>
-<tr><td>第一金投信</td><td>6</td><td class="ap-applied">2</td><td>—</td><td>4</td><td>—</td><td>✅ 破解（A 尾；無清單端點→ID 掃描）</td></tr>
-<tr><td>凱基投信</td><td>18</td><td class="ap-applied">1</td><td>—</td><td>17</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>永豐投信</td><td>13</td><td class="ap-applied">1</td><td>—</td><td>12</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>聯博投信</td><td>3</td><td class="ap-applied">1</td><td>—</td><td>2</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>玉山投信</td><td>5</td><td class="ap-applied">1</td><td>—</td><td>4</td><td>—</td><td>✅ 破解（A 尾）</td></tr>
-<tr><td>摩根投信</td><td>2</td><td class="ap-applied">1</td><td>—</td><td>1</td><td>—</td><td>✅ 破解（2026-12-11 GHA 實證：00422A 222 檔；⚠️ 跨交易所撞號 SAN/UNI 需複合判重）</td></tr>
-<tr><td>兆豐國際投信</td><td>10</td><td>—</td><td>—</td><td>10</td><td>—</td><td>🧪 已實作，資料中心 IP 403</td></tr>
-<tr><td>聯邦投信</td><td>2</td><td class="ap-applied"><b>2</b></td><td>—</td><td>—</td><td>—</td><td class="ap-applied">✅ <b>已整合</b><br><small>USITC PCF，2026-11-24 上線（50/30 筆＋期貨分離，src=USITC）</small></td></tr>
-<tr><td>大華銀投信</td><td>6</td><td class="ap-applied"><b>6</b></td><td>—</td><td>—</td><td>—</td><td class="ap-applied">✅ <b>已整合</b><br><small>UOBAM PCF，2026-11-23 上線（自訂 CA bundle 全憑證驗證，secure.globalsign.net 鏡像取 R46 中繼）</small></td></tr>
-<tr><td>富蘭克林華美投信</td><td>6</td><td class="ap-applied"><b>2</b>（月報 top10）</td><td>—</td><td>4</td><td>—</td><td class="ap-applied">✅ <b>月報層已整合</b><br><small>FTFT_MONTHLY：00905/00961 官方前十大（2026/10/31 基準）；海外/債券型月報無代號保留 CMoney</small></td></tr>
-<tr><td>貝萊德投信</td><td>4</td><td>—</td><td class="ap-applied">2</td><td>2</td><td>—</td><td>✅ 破解（2026-12-11：VPS 403 但 <b>GHA runner 可達</b>——009834 62 檔/009835 100 檔實證；Asset Class「指數股票型」＝頁面投資標的數，RIO 雙重上市需消歧）</td></tr>
-<tr><td>華南永昌投信</td><td>3</td><td>—</td><td>—</td><td>3</td><td>—</td><td class="ap-notapplied">🔴 SysLogin 授權門檻（不逆向）</td></tr>
-<tr><td>街口投信</td><td>2</td><td>—</td><td>—</td><td>2</td><td>—</td><td class="ap-notapplied">🔴 端點已破（GetFundFileLink {"FundNo"}）但月報＝2 頁簡式無持倉<br><small>維持 CMoney；00715L 期貨槓反語意</small></td></tr>
-<tr><td><b>合計</b></td><td><b>361</b></td><td class="ap-applied"><b>83</b></td><td class="ap-applied"><b>50</b></td><td><b>226</b></td><td><b>2</b></td><td><b>133 檔官方持股直出（37%）</b></td></tr>
-</tbody></table></div>
-<p class="src-note">搭配資料：費用三欄（經理費/保管費/合計費率）取自證交所、櫃買中心 ETF 商品資訊與公開說明書（<code>fetch_etf_contract_fees.py</code>）；官方持股總數僅標 73 檔官方完整清單（CMoney 樣本數不冒充總數）。</p>
+<p>各投信目前可自動取得的檔數，見本頁上方「GitHub 自動取得實測」。</p>
+<p class="src-note">搭配資料：費用三欄（經理費/保管費/合計費率）取自證交所、櫃買中心 ETF 商品資訊與公開說明書（<code>fetch_etf_contract_fees.py</code>）。</p>
 <div class="table-wrap"><table><thead><tr><th>發行商</th><th>端點</th><th>格式</th><th>獲取方法與陷阱（基準日欄位）</th><th>本站應用</th></tr></thead><tbody>
 <tr><td>統一 ezmoney</td><td><a href="https://www.ezmoney.com.tw/ETF/Transaction/PCF" target="_blank" rel="noopener">ezmoney.com.tw/ETF/Transaction/GetPCF</a></td><td><span class="src-tag json">JSON</span></td><td>先 GET PCF 頁建 session，抽 <code>DataFundList</code>（html-escaped JSON，代號↔內部碼）再 POST {fundCode, date:民國未來日}。基準日=<code>pcf[0].TranDate</code>（.NET 日期需 +8 時區解）</td><td class="ap-applied">✅ 已應用<br><small>4 檔（00403A/00981A 等，含受益人數）</small></td></tr>
 <tr><td>群益 capitalfund</td><td><a href="https://www.capitalfund.com.tw/CFWeb/api/etf/items" target="_blank" rel="noopener">capitalfund.com.tw/CFWeb/api/etf/buyback</a></td><td><span class="src-tag json">JSON</span></td><td>POST items {} 取代號↔fundNo → POST buyback {fundId}。基準日=<code>pcf.date2</code>（<code>date1</code> 是公告日勿用）。站有 Incapsula 但 JSON POST 可通</td><td class="ap-applied">✅ 已應用<br><small>4 檔（00982A 63 檔持股等）</small></td></tr>
@@ -306,6 +336,9 @@ repo 檔 <code>data/raw/twse-openapi-usage-map.md</code>。</p>
 <tr><td>摩根 JPMorgan</td><td><a href="https://am.jpmorgan.com/FundsMarketingHandler/excel?type=holding_pcf&amp;cusip=TW00000401A1&amp;country=tw&amp;role=twetf&amp;locale=zh-TW" target="_blank" rel="noopener">am.jpmorgan.com/FundsMarketingHandler/excel</a></td><td><span class="src-tag xlsx">Excel</span></td><td>唯一只給 Excel 的投信；<b>cusip 參數實收 ISIN</b>（從 etf-meta 取）；locale 與 date 必填（缺任一回 404 樣貌）；date 由今日往回試。⚠️ <b>跨交易所 ticker 撞號</b>（2026-12-11 Excel 取證）：SAN×2＝Banco Santander（NYSE）vs Sanofi（巴黎）、UNI×2＝Unipol vs Unicaja——<b>不同證券不可合併</b>，判重需 (ticker,name) 複合 key。2026-11-22 的 VPS 404 未影響 GHA（runner IP 未被封）</td><td class="ap-applied">✅ 已應用<br><small>00422A 222 檔（2026-12-11 GHA 實證 asof=12-10）；00401A/00989A 同 adapter</small></td></tr>
 <tr><td>貝萊德 BlackRock</td><td>產品頁 <code>blackrock.com/tw/products/{id}/blackrock-ishares-{slug}</code>＋holdings CSV <code>.../fund/1480664180144.ajax?dataType=fund&amp;fileName={code}_holdings&amp;fileType=csv</code>（Referer=產品頁）</td><td><span class="src-tag csv">CSV</span></td><td><b>VPS 403（Akamai）但 GHA runner 200 可達</b>——每日工作流直接用，不需家用 IP。009834=354408/world-gold-etf、009835=354409/world-mining-etf。<b>統計口徑</b>（Asset Class 欄對帳）：頁面「投資標的數」＝<b>指數股票型</b>行數——009834 CSV 73 行=62 指數股票型+3 FX+8 現金、009835 132 行=100+15 FX+17 現金（FX/多幣別現金非投資標的）。⚠️ <b>雙重上市拆列</b>：RIO×2＝Rio Tinto PLC（LSE/GBP）vs Ltd（ASX/AUD），Name/Ticker 皆無區分，靠 Location/Exchange/Currency 欄識別——name 組入 Location 消歧（RIO TINTO（英國）/（澳洲））</td><td class="ap-applied">✅ 已應用<br><small>009834 62 檔/009835 100 檔（2026-12-11 GHA 實證）；2026-12-11 補資料評估：nStock 對此二檔回空殼（僅產業分佈）、CMoney 僅無日期前十大樣本（權重與官方逐筆一致）——兩者不進備援鏈，僅作交叉驗證參考存檔（docs §2.7.9）</small></td></tr>
 <tr><td>MoneyDJ（前十大）</td><td><a href="https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid=00419a.tw&amp;topc=" target="_blank" rel="noopener">moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid={code}.tw</a></td><td><span class="src-tag html">HTML</span></td><td>第三方前十大持股＋「資料日期：YYYY/MM/DD」（n 必須保留 null）。⚠️ <b>GHA 環境 UTF-8 誤解碼</b>：回應 charset 缺失→requests latin-1 fallback→中文 mojibake（VPS 同頁正常）——<b>必須 <code>resp.encoding='utf-8'</code> 明確解碼</b>，否則「資料日期」永遠匹配失敗</td><td class="ap-applied">✅ 已應用<br><small>00419A 10 檔（2026-12-11 GHA 實證 asof=12-10；施羅德官方替代＝官網 React SPA 無直接 PCF，評估中）</small></td></tr>
+<tr><td>元大 Yuanta</td><td><a href="https://www.yuantaetfs.com/product/detail/0050/ratio" target="_blank" rel="noopener">yuantaetfs.com/product/detail/{代號}/ratio</a></td><td><span class="src-tag html">HTML</span></td><td>持股在頁面內嵌的 <code>FundWeights</code>（股票、期貨、ETF、債券四段），重複值以變數代替，要用頁尾的對照表還原，不執行網頁程式。基準日=同頁 <code>PCF.trandate</code>；權重段與清單的淨資產須一致才採用。債券只有面額，不寫入股數</td><td class="ap-applied">✅ 已應用<br><small>54 檔（2026-12-24 實測）</small></td></tr>
+<tr><td>富邦 Fubon</td><td><a href="https://websys.fsit.com.tw/FubonETF/Trade/Assets.aspx?stkId=006208&amp;lan=TW" target="_blank" rel="noopener">websys.fsit.com.tw/FubonETF/Trade/Assets.aspx?stkId={代號}</a></td><td><span class="src-tag html">HTML</span></td><td>代號即網址參數。基準日=「資料日期」。期貨、股票、債券、基金各有一張表，每張表的第三欄分別是口數、股數、面額或單位數；「合計」列要排除</td><td class="ap-applied">✅ 已應用<br><small>51 檔（2026-12-24 實測）</small></td></tr>
+<tr><td>MoneyDJ（全部持股）</td><td><a href="https://www.moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfid=0050.tw" target="_blank" rel="noopener">moneydj.com/ETF/X/Basic/Basic0007B.xdjhtm?etfid={代號}.tw</a></td><td><span class="src-tag html">HTML</span></td><td>第三方備援。基準日=「資料日期」。債券沒有代號，以全名識別；每檔最多保存權重前 100 大</td><td class="ap-applied">✅ 已應用<br><small>官網失敗或沒有官網程式的 ETF</small></td></tr>
 <tr><td>兆豐 MegaFunds</td><td><a href="https://www.megafunds.com.tw/MEGA/etf/trade_pcf.aspx" target="_blank" rel="noopener">megafunds.com.tw/MEGA/etf/trade_pcf.aspx</a></td><td><span class="src-tag html">HTML</span></td><td>WebForms POST 回原頁（querystring 被忽略）；<b>hidden 欄位整包原封帶回</b>（缺了靜默變空）。⚠️ 對資料中心 IP 回 403（GitHub Actions 與本站 VPS 皆實測；11-24/12-10/12-11 三次確認）——無日期時不得以系統日期冒充基準日</td><td class="ap-notapplied">🧪 已實作<br><small>00996A 維持 stale（既有 11-24 資料 stale:true 保留）→ <strong>POPOSTOCK</strong>（第三方轉載官方揭露，每日更新，與 MEGA 官方股數交叉驗證一致，主備援）→ <strong>NSTOCK</strong>（Nuxt payload 51 檔完整，2026-10-31 站方停滯，鏈尾備援；<code>fetch_nstock</code> 已實裝於 <code>fix/etf-holdings-sources-395</code>）</small></td></tr>
 </tbody></table></div>
 <div class="card src-card"><h3>GHA 環境取證工具鏈（2026-12-11 新工作流，可重用）</h3>

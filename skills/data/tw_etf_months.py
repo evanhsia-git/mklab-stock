@@ -302,15 +302,15 @@ def dividend_events(rows, source):
     return events
 
 
-def split_events(rows):
-    """證交所分割恢復買賣參考價 → 每 1 單位換成的單位數。參考價有四捨五入，比例取最接近的整數或整數分之一。"""
+def split_events(rows, code="ETF代號"):
+    """證交所分割（個股為變更面額）恢復買賣參考價 → 每 1 單位換成的單位數。參考價有四捨五入，比例取最接近的整數或整數分之一。"""
     events = []
     for r in rows:
         ratio = _number(r["停止買賣前收盤價格"]) / _number(r["恢復買賣參考價"])
         neat = round(ratio) if ratio >= 1 else 1 / round(1 / ratio)
         if abs(ratio / neat - 1) > 0.01:
-            raise ValueError(f"{r['ETF代號']} 分割比例 {ratio:.4f} 不是整數倍")
-        events.append({"symbol": r["ETF代號"], "event_date": _roc_date(r["恢復買賣日期"]), "event_type": "split",
+            raise ValueError(f"{r[code]} 分割比例 {ratio:.4f} 不是整數倍")
+        events.append({"symbol": r[code], "event_date": _roc_date(r["恢復買賣日期"]), "event_type": "split",
                        "ref": "TWSE", "value": round(neat, 6), "detail": None})
     return events
 

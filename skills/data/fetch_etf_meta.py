@@ -31,6 +31,7 @@ from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parse_etf_meta as pem  # noqa: E402  重用既有 CSV 解析器（單一解析來源）
+from data_rules import is_holding_outdated  # noqa: E402
 import scope_rules  # noqa: E402  六檔期貨 ETF allowlist——與 fetch_data.py 同源，單一清單
 from etf_fee_rules import compute_fee_fields  # noqa: E402  個別 ETF 規則；禁止套用通用級距
 
@@ -412,7 +413,8 @@ def apply_holdings_status(etfs, holdings_doc, fetch_log_doc, today=None, previou
         else:
             row.pop("holdings_status_evidence_url", None)
             row.pop("holdings_status_note", None)
-            failed_by_issuer = any(
+            # 來源失敗但資料仍在期限內（已由其他來源更新）時，不算失敗
+            failed_by_issuer = is_holding_outdated(entry, today.isoformat()) and any(
                 source in failed_sources and any(token in issuer for token in tokens)
                 for source, tokens in HOLDINGS_SOURCE_ISSUER_HINTS.items()
             )

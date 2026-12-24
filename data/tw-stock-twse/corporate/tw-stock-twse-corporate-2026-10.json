@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "data_domain": "tw-stock-twse",
+    "data_category": "corporate",
+    "as_of": "2026-10-29",
+    "published_at": "2026-12-24T12:22:30+08:00",
+    "source": "TWSE 除權除息、減資、變更股票面額、暫停交易；公開資訊觀測站重大訊息",
+    "schema_version": "2.0.0",
+    "record_count": 26,
+    "month": "2026-10",
+    "market": "TW"
+  },
+  "columns": ["symbol", "event_date", "event_type", "ref", "value", "detail"],
+  "events": [
+["9927","2026-10-01","dividend","TWSE",5.0,null],
+["6834","2026-10-02","rights","TWSE",80.0,"per_1000=90.42502724"],
+["2601","2026-10-05","capital_reduction","TWSE",0.837050247,"halt_from=2026-09-23;reason=彌補虧損"],
+["2614","2026-10-06","dividend","TWSE",0.4,null],
+["2614","2026-10-06","rights","TWSE",12.8,"per_1000=305.56282065"],
+["2614","2026-10-06","stock_dividend","TWSE",1.08,null],
+["8021","2026-10-06","rights","TWSE",388.0,"per_1000=21.72000885"],
+["2890","2026-10-07","rights","TWSE",35.15,"per_1000=34.61290969"],
+["6108","2026-10-07","dividend","TWSE",1.0,null],
+["6947","2026-10-07","dividend","TWSE",0.533326,null],
+["1449","2026-10-12","stock_dividend","TWSE",1.01,null],
+["2323","2026-10-12","capital_reduction","TWSE",0.9,"halt_from=2026-10-01;cash_refund=1.0;reason=退還股款"],
+["1727","2026-10-13","rights","TWSE",81.0,"per_1000=86.23682261"],
+["1463","2026-10-15","dividend","TWSE",0.1273,null],
+["4155","2026-10-19","capital_reduction","TWSE",0.8963157411,"halt_from=2026-10-07;cash_refund=1.036842;reason=退還股款"],
+["1711","2026-10-20","rights","TWSE",34.0,"per_1000=73.02571874"],
+["4155","2026-10-20","dividend","TWSE",0.3,null],
+["2028","2026-10-23","dividend","TWSE",0.2,null],
+["6931","2026-10-23","dividend","TWSE",0.12,null],
+["1516","2026-10-27","capital_reduction","TWSE",0.75005121,"halt_from=2026-10-15;reason=彌補虧損"],
+["6142","2026-10-27","capital_reduction","TWSE",0.9196668993,"halt_from=2026-10-15;reason=彌補虧損"],
+["2025","2026-10-28","rights","TWSE",10.0,"per_1000=173.75134292"],
+["4552","2026-10-28","dividend","TWSE",0.6,null],
+["2762","2026-10-29","dividend","TWSE",1.807197,null],
+["3563","2026-10-29","dividend","TWSE",1.0,null],
+["5522","2026-10-29","dividend","TWSE",1.0,null]
+  ]
+}

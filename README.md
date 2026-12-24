@@ -12,7 +12,7 @@
 
 | 頁面 | 檔案 | 內容 |
 |---|---|---|
-| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、市場情緒與原物料、市值與 ETF 前 10 大、每日精選 TOP 10 |
+| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、景氣信號與市場情緒、匯率與原物料、市值與 ETF 前 10 大、每日精選 TOP 10 |
 | Screener 篩選 | `mklab-stock-screener.html` | 多條件篩選、策略模板、個股估值與 DCF 試算 |
 | Research 研究 | `mklab-stock-research.html` | 個股 K 線、技術指標、基本面、區間報酬率比較 |
 | Industry 產業 | `mklab-stock-industry.html` | 33 個官方產業大類的績效與成分股 |
@@ -127,8 +127,8 @@ data/
 │   ├── ✅ indices/global-market-indices-YYYY-MM.json             # 股價指數
 │   ├── ✅ macro/global-market-macro-YYYY-MM.json                 # 匯率、利率
 │   ├── ✅ alternatives/global-market-alternatives-YYYY-MM.json   # 黃金、原油、銅、VIX、比特幣
-│   ├── 🟡 economics/global-market-economics-YYYY-MM.json         # 經濟數據（來源尚未接入）
-│   └── 🟡 sentiment/global-market-sentiment-YYYY-MM.json         # 市場情緒（來源尚未接入）
+│   ├── ✅ economics/global-market-economics-YYYY-MM.json         # 景氣對策信號（國發會）
+│   └── ✅ sentiment/global-market-sentiment-YYYY-MM.json         # 美股恐懼與貪婪（本站自算，不是 CNN 指數）
 ├── international-market/
 │   ├── ✅ international-{indices,stocks,etfs}-info.json          # 基本資料
 │   ├── ✅ indices/international-indices-YYYY-MM.json             # 國際指數
@@ -152,8 +152,8 @@ data/
 └── tw-stock-twse/   # 上市個股；上櫃日後放 tw-stock-tpex
     ├── ✅ tw-stock-twse-info.json                                # 基本資料
     ├── ✅ market/tw-stock-twse-market-YYYY-MM.json               # 每日行情、本益比、股價淨值比、殖利率
-    ├── ⬜ financial/tw-stock-twse-financial-YYYY-MM.json         # 月營收、財報、EPS、ROE
-    └── ⬜ corporate/tw-stock-twse-corporate-YYYY-MM.json         # 股利、除權息、重大訊息
+    ├── ✅ financial/tw-stock-twse-financial-YYYY-MM.json         # 月營收、財報、EPS、ROE
+    └── ✅ corporate/tw-stock-twse-corporate-YYYY-MM.json         # 股利、除權息、減資、停牌、重大訊息
 ```
 
 網站建置時由 `market` 月份檔另外產生 `data/{領域}/history/{代號}.json`（一檔標的一個檔），不存進儲存庫。
@@ -180,7 +180,7 @@ python scripts/mklab_db_quality.py --mode user --data-dir data    # 資料庫檢
 ## 部署
 
 1. 在 GitHub 的 Settings → Pages，將 Source 設為 **GitHub Actions**。
-2. 推送到 `main`，或等 `daily-update` 完成後，`github-pages.yml` 會先跑品質檢查與測試，通過才部署；沒通過時網站停在上一版。
+2. 推送到 `main`，或等 `daily-update` 成功後（包括看門狗補跑與自動重試），`github-pages.yml` 會先跑品質檢查與測試，通過才部署；沒通過時網站停在上一版。
 
 以下 Repository secret 都是選用，未設定時只停用該項功能，網站與資料更新照常運作：
 

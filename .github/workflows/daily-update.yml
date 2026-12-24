@@ -351,7 +351,7 @@ jobs:
 
       - name: P6 台灣上市個股月份檔（v2.2 共用 Writer）
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
-        run: python skills/data/tw_stock_months.py info market || true
+        run: python skills/data/tw_stock_months.py info market financial corporate filing || true
 
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
@@ -403,6 +403,8 @@ jobs:
           python skills/data/fetch_official_fundamentals.py
           python skills/data/import_official_fundamentals.py
           python skills/data/integrate_official_company.py
+          # P6 財務月份檔：重新下載最近一季，補上較晚申報或更正的公司；失敗不擋既有財報更新
+          python skills/data/tw_stock_months.py quarter || true
 
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
@@ -917,10 +919,20 @@ jobs:
           python skills/data/fetch_data.py indices
           python skills/data/fetch_data.py twii
 
+      # 國發會每月下旬發布；每次檢查，內容有變動才寫入。失敗時保留既有資料，不擋指數更新
+      - name: 景氣對策信號（國發會）
+        if: contains(env.RAN_TASKS, 'global-indices')
+        run: python skills/data/fetch_business_signal.py || echo "::warning::景氣對策信號更新失敗，保留既有資料"
+
       - name: 美股／全球／情緒歷史月檔
         if: contains(env.RAN_TASKS, 'global-history')
         run: |
           python skills/data/fetch_global_history.py
+
+      # 每班都算：只採用已收盤的美股交易日，內容沒變就不改檔。失敗時保留既有資料
+      - name: 美股恐懼與貪婪（本站自算）
+        if: env.RAN_TASKS != ''
+        run: python skills/data/fetch_us_sentiment.py || echo "::warning::美股恐懼與貪婪更新失敗，保留既有資料"
 
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
@@ -1050,6 +1062,8 @@ jobs:
     if: always() && needs.schedule-guard.outputs.allowed == 'true' && github.event.schedule != '15 11 * * 1-5'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      retried: ${{ steps.retry.outputs.retried }}
     steps:
       # ── 每日統一稽核（Phase 8B P0-5）：五個資料 job 併發 push 完成後，在資料合併後的
       #    main 上跑 database_audit.py（唯讀掃描）→ 產生/推送 coverage.json＋gaps.json。
@@ -1142,6 +1156,7 @@ jobs:
             echo "稽核結果無變更；已確認無 staged diff，無需推送"
           fi
       - name: 分類失敗並執行受控重試（P2：最多初次＋兩次）
+        id: retry
         env:
           GH_TOKEN: ${{ github.token }}
           RETRY_FLAG: ${{ github.event.inputs.retry || '0' }}
@@ -1258,7 +1273,34 @@ jobs:
           fi
           gh workflow run daily-update.yml --ref "${{ github.ref_name }}" \
             -f group="$RETRY_GROUP" -f mode=due-only -f retry="$NEXT_ATTEMPT"
+          echo "retried=true" >> "$GITHUB_OUTPUT"
           echo "已觸發受控重試（group=$RETRY_GROUP；retry=$NEXT_ATTEMPT；due-only）"
+  # 由 GITHUB_TOKEN 啟動的執行（看門狗補跑、自動重試）完成後，GitHub 不會發出 workflow_run，
+  # 部署與通知都不會自己啟動，因此在這裡明確啟動。排程與手動執行仍由 workflow_run 接手。
+  # 部署一律經過 github-pages.yml 的 verify，資料檢查沒通過就不會上線。
+  follow-up:
+    needs: [schedule-guard, tw-stock, tw-etf, us-stock, us-etf, global-market, retry-or-report]
+    if: >-
+      always() &&
+      github.ref_name == 'main' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == 'github-actions[bot]' &&
+      github.event.inputs.mode != 'dry-run' &&
+      needs.schedule-guard.outputs.allowed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: 全部成功時啟動網站檢查與部署
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        run: gh workflow run github-pages.yml --ref main
+      - name: 失敗且不再重試時發送通知
+        if: >-
+          (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) &&
+          needs.retry-or-report.outputs.retried != 'true'
+        run: gh workflow run telegram-notify.yml --ref main -f workflow=daily-update -f run_id="$GITHUB_RUN_ID"
   # 每月 1 日核實；手動只在 group=all 時執行，單一組別、watchdog 補跑與自動重試都不跑。
   p3-untreaded-audit:
     needs: [schedule-guard, retry-or-report]
