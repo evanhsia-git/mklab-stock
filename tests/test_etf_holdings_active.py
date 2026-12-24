@@ -154,15 +154,17 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
         def fetch(sym, name):
             if sym == "00002":
                 raise mod.AdapterError("fixture failure")
-            return "2026-12-22", rows, {"n": None, "source_note": "第三方"}
+            return today if sym == "00736" else "2026-12-22", rows, {"n": None, "source_note": "第三方"}
+        today = mod.dt.datetime.now().date().isoformat()
         old = {"asof": "", "items": [["1", "a", 5.0]]}
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "data").mkdir()
             hp = root / "data" / "etf-holdings.json"
-            hp.write_text(json.dumps({"holdings": {"00001B": dict(old), "00002": dict(old), "00770": dict(old)}}), encoding="utf-8")
+            hp.write_text(json.dumps({"holdings": {"00001B": dict(old), "00002": dict(old), "00770": dict(old),
+                "00736": {"asof": today, "items": [["1", "a", 95.0]], "stale": True}}}), encoding="utf-8")
             (root / "data" / "stocks.json").write_text('{"stocks":[]}', encoding="utf-8")
-            (root / "data" / "etf-meta.json").write_text('{"etfs":[{"sym":"00001B"},{"sym":"00002"},{"sym":"00003"},{"sym":"00770"}]}', encoding="utf-8")
+            (root / "data" / "etf-meta.json").write_text('{"etfs":[{"sym":"00001B"},{"sym":"00002"},{"sym":"00003"},{"sym":"00770"},{"sym":"00736"}]}', encoding="utf-8")
             with patch.object(mod, "ROOT", root), patch.object(mod, "HOLDINGS_PATH", hp), \
                     patch.object(mod._dr, "select_etf_holding_targets", return_value=([], [])), \
                     patch.dict(mod.FETCHERS, {"MONEYDJ_ALL": fetch}), patch.object(mod.time, "sleep"), \
@@ -174,6 +176,8 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
         self.assertIn("全部 151 列", held["00001B"]["source_note"])
         self.assertEqual(held["00002"], old)
         self.assertEqual(held["00770"]["asof"], "2026-12-22")  # 原本等人工名單的 ETF 也自動更新
+        self.assertNotIn("stale", held["00736"])  # 日期雖新，前一來源失敗也要換來源重抓
+        self.assertEqual(len(held["00736"]["items"]), mod.REFRESH_MAX_ITEMS)
         self.assertNotIn("00003", held)
 
     def test_partial_failure_is_nonzero_and_symbol_is_reported(self):
@@ -1521,6 +1525,29 @@ class ParserAndSchemaChecks(unittest.TestCase):
         harness = Harness()
         _run_dates_checks(harness)
         self._verify(harness.results, 5)
+
+
+class TestCathayFailureKeepsFreshData(unittest.TestCase):
+    def test_only_outdated_entries_are_marked_stale(self):
+        """國泰專用解析失敗時，已由其他來源更新的新資料不標成來源失敗。"""
+        today = module.dt.datetime.now().date()
+        old = (today - module.dt.timedelta(days=30)).isoformat()
+        with tempfile.TemporaryDirectory() as tmp:
+            hp = Path(tmp) / "etf-holdings.json"
+            hp.write_text(json.dumps({"meta": {}, "holdings": {
+                sym: {"name": "國泰測試", "issuer": "國泰投信", "asof": asof, "items": [["1", "a", 95.0]]}
+                for sym, asof in (("00736", today.isoformat()), ("00737", old), ("00878", old))}}), encoding="utf-8")
+
+            def fetch(symbol):
+                if symbol == "00878":
+                    return today.isoformat(), [["1", "a", 95.0]], {"n": 1, "source_note": ""}
+                raise module.MoneyDJError("fixture failure")
+            with patch.object(module, "HOLDINGS_PATH", hp), patch.object(module, "fetch_moneydj_all", fetch), \
+                    patch.object(module.time, "sleep"), patch.object(sys, "argv", ["x"]), \
+                    patch("sys.stdout", io.StringIO()), patch("sys.stderr", io.StringIO()):
+                module.cathay_main()
+            held = json.loads(hp.read_text(encoding="utf-8"))["holdings"]
+        self.assertEqual([s for s in held if held[s].get("stale")], ["00737"])
 
 
 if __name__ == "__main__":
