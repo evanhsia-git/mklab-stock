@@ -96,8 +96,11 @@
   let signals = null;  // data/strategy-signals.json；讀不到時只顯示自選與市值清單
   let strat = '';      // 目前選的策略，空字串為自選與市值清單
   const listed = { tw: [], us: [] };  // 依市值排序的代號
-  const HINT = '點圖右上角的框選圖示，可拖曳選取區間查看漲跌；價格已還原分割與減資';
-  const view = { range: 22, MA: true, KD: false, MACD: false };
+  const TOP = 5;                          // 初始清單：大盤、個股市值前 5 大、ETF 市值前 5 大
+  const INDEX = '^TWII';
+  const HINT = '圖右上角圖示由左到右：框選區間看漲跌、清除框選、原始顯示。價格已還原分割與減資';
+  const ORIGINAL = { range: 22, MA: true, KD: false, MACD: false };
+  const view = Object.assign({}, ORIGINAL);
   let main = null;     // 目前的大圖
   let minis = [];      // 小卡的圖
   let seen = null;     // 小卡捲動到畫面附近才載入
@@ -118,7 +121,15 @@
     const i = rows.length - 1, pct = change(rows, i, 1), d = i ? rows[i].c - rows[i - 1].c : 0;
     return `<div class="rk-price ${MKLAB.chgClass(pct)}"><b>${px(rows[i].c)}</b>${pct == null ? '' : (d > 0 ? '▲' : d < 0 ? '▼' : '') + px(Math.abs(d)) + '（' + MKLAB.cellPct(pct) + '）'}</div>`;
   }
-  const nameHtml = sym => `${esc((book(isUs(sym))[sym] || {}).name || sym)}<small>${esc(sym)}</small>`;
+  const infoOf = sym => sym === INDEX ? { name: '加權指數' } : book(isUs(sym))[sym];
+  const nameHtml = sym => `${esc((infoOf(sym) || {}).name || sym)}<small>${sym === INDEX ? '台股大盤' : esc(sym)}</small>`;
+
+  /** 日線：大盤讀 twii_kdata.js（沒有成交量），其餘讀個股檔 */
+  function loadRows(sym) {
+    if (sym !== INDEX) return MKLAB.returns.loadKline(sym);
+    return MKLAB.data.jsData('twii_kdata.js', 'TWII_KDATA')
+      .then(() => ({ rows: window.TWII_KDATA.map(r => ({ d: r.time, o: r.open, h: r.high, l: r.low, c: r.close, v: null })) })).catch(() => null);
+  }
 
   function loadUs() {
     if (US) return Promise.resolve();
@@ -146,11 +157,17 @@
     });
   }
 
-  /** 該市場要顯示的代號：選了策略時為訊號標的（市值大到小），否則自選股在前、再依市值排列 */
+  /** 該市場要顯示的代號：選了策略時為訊號標的（市值大到小），否則為大盤、個股與 ETF 市值各前 5 大。美股沒有大盤的開高低資料，不列 */
   function picks(us) {
     const all = book(us), sorted = listed[us ? 'us' : 'tw'];
     if (strat) { const hit = new Set(signals[us ? 'us' : 'tw'].hits[strat]); return sorted.filter(s => hit.has(s)); }
-    return [...new Set([...MKLAB.Watch.list().map(x => x.sym).filter(s => isUs(s) === us && all[s]), ...sorted])];
+    return [...(us ? [] : [INDEX]), ...sorted.filter(s => !isEtf(s)).slice(0, TOP), ...sorted.filter(isEtf).slice(0, TOP)];
+  }
+  const isEtf = s => isUs(s) ? 'net_assets' in US[s] : STOCKS[s].security_type === 'etf';
+  function tagOf(sym, us) {
+    if (strat || sym === INDEX) return '';
+    const rank = picks(us).filter(s => s !== INDEX && isEtf(s) === isEtf(sym)).indexOf(sym) + 1;
+    return `<span class="rk-tag">${isEtf(sym) ? 'ETF' : '個股'}市值第 ${rank}</span>`;
   }
 
   // 策略小圖示：[一般線, 重點線]，畫在 52×30 的範圍
@@ -169,7 +186,8 @@
     const all = book(us), defs = MKLAB.backtest.STRATEGIES;
     $('rkStrat').innerHTML = ['', ...Object.keys(box.hits)].map(k =>
       `<button data-k="${k}" class="${k === strat ? 'on' : ''}"><svg viewBox="0 0 52 30" aria-hidden="true"><path d="M${ICONS[k][0]}"/>${ICONS[k][1] ? `<path class="hot" d="M${ICONS[k][1]}"/>` : ''}</svg>` +
-      `${k ? defs[k].label.replace('與停損停利', '') : '自選／市值'}<small>${k ? box.hits[k].filter(s => all[s]).length + ' 檔' : '全部'}</small></button>`).join('');
+      `<span>${k ? defs[k].label.replace('與停損停利', '') : (us ? '市值前 5' : '大盤／市值')}</span><small>${k ? box.hits[k].filter(s => all[s]).length + ' 檔' : '預設'}</small></button>`).join('');
+    $('rkStrat').classList.toggle('many', $('rkStrat').children.length > 12);
     const def = defs[strat];
     $('rkRule').textContent = def ? `${box.asof} 收盤出現買進訊號（掃描 ${box.scanned.toLocaleString()} 檔${def.needsVolume && box.noVolume ? `，其中 ${box.noVolume} 檔尚缺當日成交量、無法判斷` : ''}）。規則：${def.rule}參數：${def.params.filter(p => !['stop', 'take'].includes(p.key)).map(p => p.label + ' ' + p.value).join('、')}。訊號不代表之後會上漲。`
       : '策略與預設參數和回測頁相同，每日收盤後自動掃描。';
@@ -181,13 +199,13 @@
     document.querySelectorAll('#rkMarket button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'us') === us));
     $('symList').innerHTML = '';
     return (us ? loadUs() : Promise.resolve()).then(() => {
-      const target = book(us)[sym] ? sym : picks(us)[0];
+      const target = sym && infoOf(sym) ? sym : picks(us)[0];
       if (sym && target !== sym) $('symList').innerHTML = `<div class="text-muted text-sm">找不到代號 ${esc(sym)}</div>`;
       renderStrategies(us);
-      $('rkMain').style.display = $('infoCard').style.display = target ? '' : 'none';
+      $('rkMain').style.display = target ? '' : 'none';
       currentSym = target || (us ? 'US' : '0');
       if (target) selectSym(target);
-      else { renderCards(currentSym); $('finCard').style.display = 'none'; }
+      else { renderCards(currentSym); $('infoCard').style.display = $('finCard').style.display = 'none'; }
     }).catch(() => { $('symList').innerHTML = '<div class="text-muted text-sm">美股資料載入失敗，請稍後重新整理</div>'; });
   }
 
@@ -201,7 +219,7 @@
   }
 
   function selectSym(sym) {
-    if (!book(isUs(sym))[sym]) return;
+    if (!infoOf(sym)) return;
     currentSym = sym;
     renderMain(sym);
     renderCards(sym);
@@ -214,7 +232,7 @@
     $('klStats').textContent = '';
     if (main) { main.dispose(); main = null; }
     $('tvChart').textContent = '載入中…';
-    MKLAB.returns.loadKline(sym).then(function (doc) {
+    loadRows(sym).then(function (doc) {
       if (sym !== currentSym) return;  // 較慢的舊請求不得蓋掉目前選取的個股
       if (!doc || !doc.rows.length) { $('tvChart').textContent = '目前沒有這檔的走勢資料'; return; }
       const us = isUs(sym), rows = doc.rows, n = rows.length - 1;
@@ -222,18 +240,19 @@
       $('rkPrice').innerHTML = priceHtml(rows);
       $('rkSpark').innerHTML = MKLAB.chart.sparkline(rows.slice(-20).map(r => r.c));
       $('rkStats').innerHTML = [5, 20, 60].map(k => { const v = change(rows, n, k); return [k + ' 日漲跌', v == null ? '—' : MKLAB.cellPct(v), MKLAB.chgClass(v)]; })
-        .concat([['成交量', volumeText(rows[n].v, us), ''], ['20 日均量比', rows[n].v && avg ? (rows[n].v / avg).toFixed(2) + ' 倍' : '—', '']])
+        .concat(sym === INDEX ? [] : [['成交量', volumeText(rows[n].v, us), ''], ['20 日均量比', rows[n].v && avg ? (rows[n].v / avg).toFixed(2) + ' 倍' : '—', '']])
         .map(([k, v, c]) => `<div><dt>${k}</dt><dd class="${c}">${v}</dd></div>`).join('');
       const data = toChart(rows), closes = rows.map(r => r.c), ma5 = MKLAB.chart.sma(closes, 5), ma20 = MKLAB.chart.sma(closes, 20);
       const read = function (at) {
         const i = at == null ? n : at, r = rows[i], pct = change(rows, i, 1), b = (k, v, c) => `<span>${k} <b${c ? ' class="' + c + '"' : ''}>${v}</b></span>`;
         $('rkRead').innerHTML = `<span>${r.d}</span>` + b('開', px(r.o)) + b('高', px(r.h)) + b('低', px(r.l)) + b('收', px(r.c)) +
-          (pct == null ? '' : b('漲跌', MKLAB.cellPct(pct), MKLAB.chgClass(pct))) + b('量', volumeText(r.v, us)) +
+          (pct == null ? '' : b('漲跌', MKLAB.cellPct(pct), MKLAB.chgClass(pct))) + (sym === INDEX ? '' : b('量', volumeText(r.v, us))) +
           (view.MA && ma5[i] != null ? b('<i class="rk-line"></i>5日均線', px(ma5[i])) : '') + (view.MA && ma20[i] != null ? b('<i class="rk-line ma20"></i>20日均線', px(ma20[i])) : '');
       };
       $('tvChart').textContent = '';
       main = MKLAB.chart.createCard($('tvChart'), data, {
         range: view.range, ma: view.MA, indicators: { KD: view.KD, MACD: view.MACD }, volumeText: v => volumeText(v, us), onHover: read,
+        onReset: () => { Object.assign(view, ORIGINAL); syncButtons(); renderMain(currentSym); },
         onBrush: s => { $('klStats').textContent = s ? `區間 ${s.from} ～ ${s.to}（${s.days} 日）｜漲跌 ${MKLAB.cellPct(s.change)}｜最高 ${px(s.high)}｜最低 ${px(s.low)}` : HINT; },
       });
       main.read = read;
@@ -244,24 +263,24 @@
 
   function renderCards(sym) {
     const us = isUs(sym), list = picks(us).filter(s => s !== sym);
-    $('rkTitle').innerHTML = strat ? (picks(us).length ? '其他訊號股票<span class="hint">依市值排列，點卡片看大圖</span>' : '最新交易日沒有股票出現這個訊號') : '其他股票<span class="hint">自選股優先，點卡片看大圖</span>';
+    $('rkTitle').innerHTML = strat ? (picks(us).length ? '其他訊號股票<span class="hint">依市值排列，點卡片看大圖</span>' : '最新交易日沒有股票出現這個訊號') : (us ? '市值前 5 大' : '大盤與市值前 5 大') + '<span class="hint">個股、ETF 各 5 檔，點卡片看大圖</span>';
     $('rkMore').style.display = list.length > cardLimit ? '' : 'none';
     minis.forEach(c => c.dispose());
     minis = [];
     if (seen) seen.disconnect();
     $('rkCards').innerHTML = list.slice(0, cardLimit)
-      .map(s => `<button class="card" data-s="${esc(s)}"><div class="rk-name">${nameHtml(s)}</div><div class="rk-card-body">載入中…</div></button>`).join('');
+      .map(s => `<button class="card" data-s="${esc(s)}"><div class="rk-name">${tagOf(s, us)}${nameHtml(s)}</div><div class="rk-card-body">載入中…</div></button>`).join('');
     const watcher = seen = new IntersectionObserver(function (entries) {
       entries.filter(e => e.isIntersecting).forEach(function (e) {
         const card = e.target, s = card.dataset.s;
         watcher.unobserve(card);
-        MKLAB.returns.loadKline(s).then(function (doc) {
+        loadRows(s).then(function (doc) {
           if (watcher !== seen) return;  // 清單已換
           const box = card.querySelector('.rk-card-body');
           if (!doc || !doc.rows.length) { box.textContent = '目前沒有這檔的走勢資料'; return; }
           const rows = doc.rows, last = rows[rows.length - 1];
           box.innerHTML = priceHtml(rows) + `<div class="rk-body"><div>${MKLAB.chart.sparkline(rows.slice(-20).map(r => r.c))}</div>` +
-            `<div><div class="rk-key">${last.d.slice(5).replace('-', '/')} 量 ${volumeText(last.v, us)}</div><div class="rk-chart"></div></div></div>`;
+            `<div><div class="rk-key">${last.d.slice(5).replace('-', '/')} ${s === INDEX ? '收盤' : '量 ' + volumeText(last.v, us)}</div><div class="rk-chart"></div></div></div>`;
           minis.push(MKLAB.chart.createCard(box.querySelector('.rk-chart'), toChart(rows), { mini: true, range: 22 }));
         });
       });
@@ -270,6 +289,8 @@
   }
 
   function renderInfo(sym) {
+    $('infoCard').style.display = $('finCard').style.display = sym === INDEX ? 'none' : '';
+    if (sym === INDEX) return;
     const m = book(isUs(sym))[sym], us = isUs(sym);
     const kv = (k, v, unit) => '<div><div class="k">' + k + '</div><div class="v">' + (v != null ? esc(v) + (unit || '') : '-') + '</div></div>';
     const one = v => v != null ? v.toFixed(1) : null;

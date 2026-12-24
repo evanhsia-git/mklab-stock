@@ -4,7 +4,7 @@
  * 依賴：vendor/echarts.min.js（ECharts 5.5.1，Apache-2.0）。
  * 資料格式：[{time:'YYYY-MM-DD', open, high, low, close}, ...]（與 twii_kdata.js 相同）。
  * 卡片版面（研究頁）：createCard 畫 K 線＋5／20 日均線＋成交量，資料另需 volume（可為 null）；
- *   opts = { mini, range, ma, indicators, volumeText, onBrush, onHover }。mini 為小卡，只供瀏覽、沒有互動。
+ *   opts = { mini, range, ma, indicators, volumeText, onBrush, onHover, onReset }；全部沒有成交量（例如大盤指數）時不畫成交量。mini 為小卡，只供瀏覽、沒有互動。
  */
 (function (global) {
   'use strict';
@@ -87,14 +87,14 @@
   function createCard(el, data, opts) {
     const chart = echarts.init(el, null, { renderer: 'canvas' });
     const mini = !!opts.mini, n = data.length, dates = data.map(d => d.time), closes = data.map(d => d.close);
-    const volumeText = opts.volumeText || String;
+    const volumeText = opts.volumeText || String, hasVolume = data.some(d => d.volume != null);
     const state = Object.assign({ KD: false, MACD: false }, opts.indicators, { ma: opts.ma !== false, range: opts.range || 65 });
     const ma = { 5: sma(closes, 5), 20: sma(closes, 20) };
     const sub = { KD: () => calcKD(data), MACD: () => calcMACD(data) };
 
     function build() {
       const up = token('--up'), down = token('--down'), txt = token('--muted'), split = token('--border');
-      const range = Math.min(state.range, n), panels = ['成交量'].concat(['KD', 'MACD'].filter(k => state[k]));
+      const range = Math.min(state.range, n), panels = (hasVolume ? ['成交量'] : []).concat(['KD', 'MACD'].filter(k => state[k]));
       const top = mini ? 6 : 26, gap = mini ? 8 : 24, usable = el.clientHeight - top - 22 - gap * panels.length;
       const subH = usable * [0, 0.24, 0.2, 0.17][panels.length], right = mini ? 46 : 62;
       // 每根佔 68% 的寬度，天數少時最寬約 16px；K 棒與成交量同寬
@@ -112,9 +112,10 @@
       series.push({ name: '日K', type: 'candlestick', data: data.map(d => [d.open, d.close, d.low, d.high]), barWidth: barWidth,
         itemStyle: { color: up, color0: down, borderColor: up, borderColor0: down } });
       if (state.ma) series.push(line('MA5', ma[5], token('--warn'), 0), line('MA20', ma[20], token('--series-ma20'), 0));
-      series.push(bar('成交量', data.map((d, i) => ({ value: d.volume, itemStyle: { color: isUp(data, i) ? up : down, opacity: 0.6 } })), 1));
-      panels.slice(1).forEach(function (p, i) {
-        const v = sub[p](), at = i + 2;
+      if (hasVolume) series.push(bar('成交量', data.map((d, i) => ({ value: d.volume, itemStyle: { color: isUp(data, i) ? up : down, opacity: 0.6 } })), 1));
+      panels.forEach(function (p, i) {
+        if (!sub[p]) return;
+        const v = sub[p](), at = i + 1;
         if (p === 'KD') series.push(line('K', v.K, token('--series-k'), at), line('D', v.D, token('--series-d'), at));
         else series.push(bar('MACD柱', v.HIST.map(x => ({ value: x, itemStyle: { color: x >= 0 ? up : down } })), at),
           line('DIF', v.DIF, token('--accent'), at), line('DEA', v.DEA, token('--series-dea'), at));
@@ -124,13 +125,13 @@
         animation: false, textStyle: { fontFamily: getComputedStyle(el).fontFamily }, title: titles, grid: grids, series: series,
         tooltip: mini ? undefined : { trigger: 'axis', showContent: false, axisPointer: { type: 'cross', label: { precision: 2 } } },
         axisPointer: { link: [{ xAxisIndex: 'all' }] },
-        toolbox: mini ? undefined : { right: right, top: 0, itemSize: 14, feature: { brush: { type: ['lineX', 'clear'], title: { lineX: '框選區間', clear: '清除框選' } } } },
+        toolbox: mini ? undefined : { right: right, top: 0, itemSize: 17, itemGap: 14, feature: { brush: { type: ['lineX', 'clear'], title: { lineX: '框選區間', clear: '清除框選' } }, restore: { title: '原始顯示' } } },
         brush: mini ? undefined : { xAxisIndex: all, brushLink: 'all', outOfBrush: { colorAlpha: 0.35 } },
         xAxis: all.map(i => ({ type: 'category', data: dates, gridIndex: i, axisTick: { show: false }, axisLine: { onZero: false, lineStyle: { color: split } },
           axisLabel: Object.assign({ show: i === last, color: txt, fontSize: 12 }, dateAxis(dates, range)), axisPointer: { label: { show: false } } })),
         yAxis: all.map(i => Object.assign({ scale: true, position: 'right', min: v => v.min - (v.max - v.min) * 0.04, max: v => v.max + (v.max - v.min) * 0.04, gridIndex: i, splitNumber: i ? 2 : (mini ? 3 : 5), axisLine: { show: false }, axisTick: { show: false },
-          axisLabel: { color: txt, fontSize: 12, showMinLabel: false, showMaxLabel: false }, splitLine: { show: i !== 1, lineStyle: { color: split, opacity: 0.6 } } },
-          i === 1 ? { scale: false, min: 0, max: 'dataMax', axisLabel: { show: !mini, color: txt, fontSize: 12, showMinLabel: false, formatter: v => volumeText(v) }, interval: Infinity, axisPointer: { label: { formatter: p => volumeText(p.value) } } } : {},
+          axisLabel: { color: txt, fontSize: 12, showMinLabel: false, showMaxLabel: false }, splitLine: { show: panels[i - 1] !== '成交量', lineStyle: { color: split, opacity: 0.6 } } },
+          panels[i - 1] === '成交量' ? { scale: false, min: 0, max: 'dataMax', axisLabel: { show: !mini, color: txt, fontSize: 12, showMinLabel: false, formatter: v => volumeText(v) }, interval: Infinity, axisPointer: { label: { formatter: p => volumeText(p.value) } } } : {},
           panels[i - 1] === 'KD' ? { min: 0, max: 100, axisLabel: { color: txt, fontSize: 12 } } : {})),
         // 滑鼠滾輪保留給頁面捲動；按住 Ctrl 才縮放，拖曳可左右移動
         dataZoom: [{ type: 'inside', xAxisIndex: all, startValue: n - range, endValue: n - 1, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, disabled: mini }],
@@ -144,6 +145,7 @@
     window.addEventListener('resize', resize);
     render();
     if (opts.onBrush) bindBrush(chart, data, opts.onBrush);
+    if (opts.onReset) chart.on('restore', () => setTimeout(opts.onReset, 0));  // 等 ECharts 處理完事件再重畫
     if (opts.onHover) {
       chart.on('updateAxisPointer', function (e) { const a = e.axesInfo && e.axesInfo[0]; opts.onHover(a ? a.value : null); });
       chart.on('globalout', function () { opts.onHover(null); });
