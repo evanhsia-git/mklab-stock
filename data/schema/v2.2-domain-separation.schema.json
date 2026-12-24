@@ -128,7 +128,7 @@
         },
         "global-market-economics-YYYY-MM.json": {
           "type": "monthly",
-          "description": "經濟指標月份檔（國發會景氣對策信號；CPI、GDP 等尚未接入）",
+          "description": "經濟指標月份檔（國發會景氣對策信號）",
           "status": "active",
           "category": "economics",
           "data_type": "list",
@@ -145,6 +145,51 @@
           },
           "required_fields": ["symbol", "date", "score", "signal"],
           "note": "symbol 為 tw_business_signal；date 為資料所屬月份的第一天，score 為綜合判斷分數，signal 為官方燈號（紅、黃紅、綠、黃藍、藍）。官方每月回溯修正，因此每個月份檔都存最近 13 個月。"
+        },
+        "global-market-fomc-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "美國聯準會 FOMC 利率決議月份檔",
+          "status": "active",
+          "category": "fomc",
+          "data_type": "list",
+          "data_key": "fomc",
+          "key_fields": ["symbol", "date"],
+          "min_records": 1,
+          "allow_empty": false,
+          "row_format": "compact",
+          "columns": {
+            "symbol": "string",
+            "date": "date",
+            "lower": "number",
+            "upper": "number",
+            "change": "number",
+            "votes_for": "number",
+            "votes_against": "number",
+            "dissent": ["string", "null"]
+          },
+          "required_fields": ["symbol", "date", "lower", "upper", "change", "votes_for", "votes_against"],
+          "note": "symbol 為 us_fomc；date 為決議日（美國日期）。lower、upper 為聯邦資金利率目標區間（%），change 為與前一次相比的變動（百分點，維持為 0）。dissent 為反對者姓氏與主張，沒有反對或無法核對姓名時為 null。每個月份檔都存最近 8 次決議。"
+        },
+        "global-market-cpi-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "美國消費者物價指數（CPI-U）月份檔",
+          "status": "active",
+          "category": "cpi",
+          "data_type": "list",
+          "data_key": "cpi",
+          "key_fields": ["symbol", "date"],
+          "min_records": 1,
+          "allow_empty": false,
+          "row_format": "compact",
+          "columns": {
+            "symbol": "string",
+            "date": "date",
+            "index": ["number", "null"],
+            "yoy": ["number", "null"],
+            "mom": ["number", "null"]
+          },
+          "required_fields": ["symbol", "date"],
+          "note": "symbol 為 us_cpi（整體）、us_cpi_core（扣除食品與能源）與 us_cpi_ 開頭的分項；date 為資料所屬月份的第一天。index 為未季調指數，yoy 為未季調年增率（%），mom 為季調月增率（%，只有整體與核心）。官方沒有數據的月份為 null，不補值。每個月份檔都存最近 13 個月。"
         }
       }
     },

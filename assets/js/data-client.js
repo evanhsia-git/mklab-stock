@@ -452,13 +452,26 @@
   /** 美股恐懼與貪婪（本站自算）：最近至少 30 個交易日 [{ date, score, 各項百分位, vix }]，舊的在前；沒有資料時回傳 [] */
   const usSentiment = () => _rollingRows('sentiment', 'us_fear_greed');
 
+  /** 美國 FOMC 決議：最近 8 次 [{ date, lower, upper, change, votes_for, votes_against, dissent }]，舊的在前 */
+  const fomc = () => _rollingRows('fomc', 'us_fomc');
+
+  /** 美國 CPI：{ 代號: [{ date, yoy, mom, … }] }，最近 13 個月、舊的在前；官方沒有數據的月份為 null */
+  async function usCpi() {
+    const bySymbol = {};
+    for (const r of await _rollingRows('cpi')) (bySymbol[r.symbol] = bySymbol[r.symbol] || []).push(r);
+    return bySymbol;
+  }
+
+  /** FOMC 會議與 CPI 公布時間 { fomc: [{ start, end, projections, at }], cpi: [{ month, at }] }，at 為台灣時間 */
+  const usMacroCalendar = () => json('reference/us-macro-calendar');
+
   /** 「每個月份檔都帶最近一段期間」的類別：讀本月檔，還沒產生時讀上個月 */
   async function _rollingRows(category, symbol) {
     const month = _currentMonth();
     for (const m of [month, _previousMonth(month)]) {
       const doc = await json(`global-market/${category}/global-market-${category}-${m}`).catch(() => null);
       const rows = doc && _namedRows(doc.columns, doc[category]);
-      if (rows && rows.length) return rows.filter(r => r.symbol === symbol);
+      if (rows && rows.length) return symbol ? rows.filter(r => r.symbol === symbol) : rows;
     }
     return [];
   }
@@ -508,6 +521,9 @@
     macro,
     businessSignal,
     usSentiment,
+    fomc,
+    usCpi,
+    usMacroCalendar,
     twiiKline,
     historyOn,
     freshness,

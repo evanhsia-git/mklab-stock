@@ -47,6 +47,7 @@ for _p in (os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "skills", "q
 import v2_2_shared_writer  # noqa: E402  # 月份檔 Schema 的唯一驗證實作
 import fetch_business_signal  # noqa: E402  # 景氣燈號與分數區間的對應
 import fetch_us_sentiment  # noqa: E402  # 美股恐懼與貪婪的指標項目
+import fetch_us_macro  # noqa: E402  # FOMC、CPI 的一致性規則
 import market_months  # noqa: E402  # P1／P2 月檔的讀取規則（與讀取端共用）
 
 try:
@@ -961,6 +962,39 @@ def _economics_findings(now) -> tuple:
     return errors, [f"景氣對策信號停在 {days[-1][:7]}"] if days[-1][:7] < oldest else []
 
 
+def _us_macro_findings(now) -> tuple:
+    """FOMC 決議與 CPI：規則與抓取程式共用；已公布卻還沒更新、CPI 時程快用完時只警告。"""
+    errors, warns, latest = [], [], {}
+    for category, label, check in (("fomc", "FOMC 決議", fetch_us_macro.check_meetings),
+                                   ("cpi", "美國 CPI", fetch_us_macro.check_cpi)):
+        rows, found_errors, found_warns = _latest_rolling_rows(category, label, now)
+        errors += found_errors
+        warns += found_warns
+        if not rows:
+            continue
+        latest[category] = rows[-1]["date"]
+        try:
+            check(rows)
+        except ValueError as e:
+            errors.append(str(e))
+        if rows[-1]["date"] > now.strftime("%Y-%m-%d"):
+            errors.append(f"{label}的日期在未來：{rows[-1]['date']}")
+    calendar = _load_json_file(os.path.join("data", "reference", "us-macro-calendar.json"))
+    try:
+        # 公布後給一天緩衝，讓下一班更新有機會抓到
+        due = {key: [i for i in calendar[key] if dt.datetime.fromisoformat(i["at"]) + dt.timedelta(days=1) <= now]
+               for key in ("fomc", "cpi")}
+        if "fomc" in latest and due["fomc"] and due["fomc"][-1]["end"] > latest["fomc"]:
+            warns.append(f"FOMC 決議停在 {latest['fomc']}")
+        if "cpi" in latest and due["cpi"] and due["cpi"][-1]["month"] > latest["cpi"][:7]:
+            warns.append(f"美國 CPI 停在 {latest['cpi'][:7]}")
+        if len(calendar["cpi"]) - len(due["cpi"]) < 2:
+            warns.append("CPI 公布時程快用完，請依勞工統計局時程補登 data/reference/us-macro-calendar.json")
+    except (KeyError, TypeError, ValueError) as e:
+        errors.append(f"us-macro-calendar.json 格式錯誤：{e!r}")
+    return errors, warns
+
+
 def _p1p2_findings(now=None):
     """檢查 P1／P2 月檔，回傳 (errors, warns, notes)。
 
@@ -1007,7 +1041,7 @@ def _p1p2_findings(now=None):
         if stale:
             warns.append(f"{name} 超過 10 天沒有新資料：{stale}")
         notes.append(f"{name} {len(want & set(latest))}/{len(want)} 檔、{sum(len(_p1p2_points(d, data_key)) for d in docs)} 筆")
-    for findings in (_economics_findings, _sentiment_findings):
+    for findings in (_economics_findings, _sentiment_findings, _us_macro_findings):
         found_errors, found_warns = findings(now)
         errors += found_errors
         warns += found_warns
