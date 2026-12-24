@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+<base href="/mklab-stock/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="美國聯準會利率決議（FOMC）與消費者物價指數（CPI）近 6 個月的官方數據">
+<title>mklab-stock｜美國總經：Fed 利率與 CPI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="alternate" type="application/rss+xml" title="mklab-stock 每日市場摘要" href="rss.xml">
+<link rel="stylesheet" href="assets/css/mklab-theme.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/component.css">
+<link rel="stylesheet" href="assets/css/mobile.css">
+</head>
+<body>
+<script src="assets/js/page-shell.js"></script>
+<main class="wrap um-page">
+<div class="seg um-tabs" role="group" aria-label="美國總經">
+  <a href="mklab-stock-macro.html#fed" data-view="fed">Fed 利率＋FOMC</a>
+  <a href="mklab-stock-macro.html#cpi" data-view="cpi">CPI（美國通膨）</a>
+</div>
+<section id="fedView"></section>
+<section id="cpiView" hidden></section>
+</main>
+
+<script src="assets/js/data-client.js"></script>
+<script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/us-macro.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  MKLAB.initDrawer();
+  MKLAB.Shell.mount({ active: '' });
+  document.querySelector('.freshness').textContent = 'Fed 與 CPI 為官方數據，每日自動檢查更新';
+  const views = { fed: document.getElementById('fedView'), cpi: document.getElementById('cpiView') };
+  let repaint = () => {};
+  const route = () => {
+    const now = location.hash === '#cpi' ? 'cpi' : 'fed';
+    for (const [name, el] of Object.entries(views)) el.hidden = name !== now;
+    document.querySelectorAll('.um-tabs a').forEach(a => {
+      a.classList.toggle('on', a.dataset.view === now);
+      if (a.dataset.view === now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    repaint();
+  };
+  window.addEventListener('hashchange', route);
+  route();
+  repaint = await MKLAB.UsMacro.renderPage(views);
+});
+</script>
+</body>
+</html>

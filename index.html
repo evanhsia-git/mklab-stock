@@ -33,7 +33,10 @@
 </div>
 
 <div class="section-title">景氣與市場情緒</div>
-<div class="signal-cards"><div id="businessSignal"></div><div id="usSentiment"></div><div id="vixCard"></div></div>
+<div class="signal-cards"><div id="businessSignal"></div><div id="vixCard"></div><div id="usSentiment"></div></div>
+
+<div class="section-title">美國總經</div>
+<div class="signal-cards"><div id="usFed"></div><div id="usCpi"></div></div>
 
 <div class="section-title">匯率與原物料</div>
 <div class="cards" id="macro5"></div>
@@ -76,6 +79,7 @@
 <script src="assets/js/table-views.js"></script>
 <script src="assets/js/business-signal.js"></script>
 <script src="assets/js/sentiment-cards.js"></script>
+<script src="assets/js/us-macro.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
 <script>
@@ -404,6 +408,7 @@
       MKLAB.SentimentCards.renderGauge(document.getElementById('usSentiment'), rows);
       MKLAB.SentimentCards.renderVix(document.getElementById('vixCard'), macro.vix, rows);
     });
+    MKLAB.UsMacro.renderCards({ fed: document.getElementById('usFed'), cpi: document.getElementById('usCpi') });
     loadPerfTable();
     loadCap10();
     loadDailyPicks();
