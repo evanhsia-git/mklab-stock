@@ -28,7 +28,7 @@
 
   function changeText(now, before) {
     const diff = now.score - before.score;
-    return diff === 0 ? `與 ${monthOf(before)} 月<br>相同` : `較 ${monthOf(before)} 月<br>${diff > 0 ? '增加' : '減少'} ${Math.abs(diff)} 分`;
+    return diff === 0 ? `與 ${monthOf(before)} 月相同` : `較 ${monthOf(before)} 月${diff > 0 ? '增加' : '減少'} ${Math.abs(diff)} 分`;
   }
 
   function html(rows) {
@@ -43,7 +43,7 @@
     const position = ((now.score - FIRST + 0.5) / STEPS * 100).toFixed(1);
     return `
       <section class="bs-card">
-        <div class="bs-head"><h2>景氣對策信號</h2><span>${now.date.slice(0, 4)} 年 ${monthOf(now)} 月</span></div>
+        <div class="bs-head"><h2>台股（國發會景氣對策信號）</h2><span>${now.date.slice(0, 4)} 年 ${monthOf(now)} 月｜<a class="link" href="https://index.ndc.gov.tw/n/zh_tw" target="_blank" rel="noopener">資料來源</a></span></div>
         <div class="bs-body">
           <div class="bs-housing">${lamps.map(lamp).join('')}</div>
           <div class="bs-text">
@@ -53,10 +53,9 @@
           </div>
           <div class="bs-scale" aria-hidden="true">
             <div class="bs-bar">${BANDS.map(b => `<i class="bs-${b.cls}${b === band ? ' on' : ''}" style="flex-grow:${b.high - b.low + 1}"></i>`).join('')}<b class="bs-${band.cls}" style="left:${position}%"></b></div>
-            <div class="bs-ticks">${BANDS.map(b => `<span${b === band ? ' class="on"' : ''} style="flex-grow:${b.high - b.low + 1}">${b.mood}<br>${b.low}–${b.high}</span>`).join('')}</div>
+            <div class="bs-ticks">${BANDS.map(b => `<span${b === band ? ' class="on"' : ''} style="flex-grow:${b.high - b.low + 1}">${b.mood}</span>`).join('')}</div>
           </div>
         </div>
-        <div class="bs-source">資料來源：<a class="link" href="https://index.ndc.gov.tw/n/zh_tw" target="_blank" rel="noopener">國家發展委員會</a>，每月更新</div>
       </section>`;
   }
 

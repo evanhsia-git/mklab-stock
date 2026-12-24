@@ -934,6 +934,11 @@ jobs:
         if: env.RAN_TASKS != ''
         run: python skills/data/fetch_us_sentiment.py || echo "::warning::美股恐懼與貪婪更新失敗，保留既有資料"
 
+      # 每班檢查：聯準會已存的聲明不重抓，CPI 只在公布時間過後查詢。失敗時保留既有資料
+      - name: 美國總經（FOMC 利率決議、CPI）
+        if: env.RAN_TASKS != ''
+        run: python skills/data/fetch_us_macro.py || echo "::warning::美國總經更新失敗，保留既有資料"
+
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
         if: env.RAN_TASKS != ''

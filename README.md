@@ -12,7 +12,7 @@
 
 | 頁面 | 檔案 | 內容 |
 |---|---|---|
-| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、景氣信號與市場情緒、匯率與原物料、市值與 ETF 前 10 大、每日精選 TOP 10 |
+| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、景氣信號與市場情緒、美國總經（Fed 利率、CPI）、匯率與原物料、市值與 ETF 前 10 大、每日精選 TOP 10 |
 | Screener 篩選 | `mklab-stock-screener.html` | 多條件篩選、策略模板、個股估值與 DCF 試算 |
 | Research 研究 | `mklab-stock-research.html` | 台股／美股個股 K 線與成交量、策略訊號、技術指標、基本面、區間報酬率比較 |
 | Industry 產業 | `mklab-stock-industry.html` | 33 個官方產業大類的績效與成分股 |
@@ -22,6 +22,7 @@
 | Backtest 回測 | `mklab-stock-backtest.html` | 台股、美股的單筆、定期定額試算、策略回測、固定比例再平衡與強勢股輪動 |
 | Portfolio 投資組合 | `mklab-stock-portfolio.html` | 持股損益、持股佔比、ETF 成分股、個股筆記 |
 | Digest 每日摘要 | `mklab-stock-digest.html` | 每日市場摘要、年度報酬率、RSS（`rss.xml`） |
+| 美國總經 | `mklab-stock-macro.html` | Fed 利率與 FOMC 決議、CPI 近 6 個月數據（由首頁卡片進入） |
 | 資料庫管理中心 | `mklab-stock-status.html` | 資料健康、覆蓋率、更新狀態、待處理缺口 |
 | Sources／Help／Log | `mklab-stock-{sources,help,log}.html` | 資料來源、使用說明與評分公式、開發日誌 |
 
@@ -38,6 +39,7 @@
 | 美股個股 | 市值較大的 527 檔 | yfinance；財報取自 SEC EDGAR（每 15 天更新） |
 | 美股 ETF | 規模前 120 大 | yfinance |
 | 全球市場 | 21 個指數、19 檔 ETF、8 項匯率與原物料等指標 | yfinance；台股指數取自 TWSE |
+| 美國總經 | Fed 利率決議最近 10 次、CPI 最近 13 個月 | 聯準會官網、美國勞工統計局公開 API |
 | 指數 ETF 持股 | VOO、QQQ、SOXX、DIA | 發行商官網；QQQ 目前使用 TickerInside 備援，SOXX 需人工下載 |
 
 台股每日歷史切片從 2025-08-01 開始累積。
@@ -94,7 +96,7 @@ mklab-stock/
 │   ├── us/                         # 美股行情、財報與 K 線
 │   ├── index-holdings/             # VOO、QQQ、SOXX、DIA 持股
 │   ├── digest/                     # 每日摘要 digest-YYYY-MM.json
-│   ├── reference/                  # 交易日曆、上市與下市日期
+│   ├── reference/                  # 交易日曆、上市與下市日期、FOMC 與 CPI 時程
 │   ├── raw/                        # 官方原始檔
 │   └── schema/                     # 資料格式規格，共 11 份（新架構共用 1 份）
 ├── skills/
@@ -128,7 +130,9 @@ data/
 │   ├── ✅ macro/global-market-macro-YYYY-MM.json                 # 匯率、利率
 │   ├── ✅ alternatives/global-market-alternatives-YYYY-MM.json   # 黃金、原油、銅、VIX、比特幣
 │   ├── ✅ economics/global-market-economics-YYYY-MM.json         # 景氣對策信號（國發會）
-│   └── ✅ sentiment/global-market-sentiment-YYYY-MM.json         # 美股恐懼與貪婪（本站自算，不是 CNN 指數）
+│   ├── ✅ sentiment/global-market-sentiment-YYYY-MM.json         # 美股恐懼與貪婪（本站自算，不是 CNN 指數）
+│   ├── ✅ fomc/global-market-fomc-YYYY-MM.json                   # Fed 利率決議（聯準會）
+│   └── ✅ cpi/global-market-cpi-YYYY-MM.json                     # 美國 CPI（勞工統計局）
 ├── international-market/
 │   ├── ✅ international-{indices,stocks,etfs}-info.json          # 基本資料
 │   ├── ✅ indices/international-indices-YYYY-MM.json             # 國際指數
