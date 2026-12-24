@@ -20,7 +20,8 @@ DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import market_months  # noqa: E402
 from verify_no_close import SOURCES as OFFICIAL_DAILY_SOURCES  # noqa: E402
-from data_rules import classify_new_listing_market_data, is_foreign_currency_etf, verified_delisted_symbols  # noqa: E402
+from data_rules import (STOCKS_JSON_LIMIT_KB, classify_new_listing_market_data,  # noqa: E402
+                        is_foreign_currency_etf, verified_delisted_symbols)
 NOW = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
 SCHEMA = "1.1.0"
 TPE = dt.timezone(dt.timedelta(hours=8))
@@ -1270,11 +1271,11 @@ def audit(mode="full", cutoff_override=None, now=None):
                 "tw-etf-fees", "tw-etf-nav-freshness", "tw-stocks-field:price", "tw-stocks-field:pe")
         coverage = [e for e in coverage if e["dataset"] in keep]
     print(f"[{mode}] coverage.json: {len(coverage)} 條目｜gaps.json: {len(gaps)} 條目（audit_cutoff={cutoff}）")
-    # 容量預警（Phase 10.2）：stocks.json 既有 1,330KB 品質限制（Bytes 口徑）——
+    # 容量預警（Phase 10.2）：stocks.json 單檔上限 data_rules.STOCKS_JSON_LIMIT_KB（Bytes 口徑）——
     # 85% 預警 / 95% 警告 / 100% 滿。利用既有稽核輸出，不新增監控腳本。
     # 變數用 _cap_* 前綴，避免與本函式上方既有 _pct 本地變數衝突（Python 函式級作用域）。
     _cap_bytes = os.path.getsize(os.path.join(DATA, "stocks.json"))
-    _cap_limit = 1330 * 1024
+    _cap_limit = STOCKS_JSON_LIMIT_KB * 1024
     _cap_pct = _cap_bytes * 100 // _cap_limit
     _cap_level = ("100% 滿（超限，必須瘦身）" if _cap_bytes >= _cap_limit else
                   "95% 警告（接近上限）" if _cap_bytes >= _cap_limit * 95 // 100 else

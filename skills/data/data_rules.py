@@ -25,6 +25,11 @@ from urllib.parse import urlparse
 from collections import Counter
 from typing import Any, Dict, List, Optional
 
+# data/stocks.json 的單檔上限（KB）。稽核與測試共用；管理中心網頁的數字由測試核對一致。
+# 2026-12-24 使用者同意由 1,330 KB 暫時調高到 1,450 KB，到新架構取代 stocks.json 為止。
+STOCKS_JSON_LIMIT_KB = 1450
+
+
 def verified_delisted_symbols(registry_doc, market):
     """只接受具 SEC 官方文件、有效日期與 CIK 的退市登錄；無效登錄 fail-closed。"""
     if not isinstance(registry_doc, dict) or registry_doc.get("schema_version") != "1.0.0":
