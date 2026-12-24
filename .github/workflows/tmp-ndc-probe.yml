@@ -9,32 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v5
       - run: |
-          cat > p.py <<'P'
-          import requests, urllib.robotparser
-          UA="mklab-stock-updater/1.0"
-          def g(u):
-              try:
-                  r=requests.get(u,headers={"User-Agent":UA},timeout=40); print("==",r.status_code,r.headers.get("content-type"),len(r.content),u); return r
-              except Exception as e: print("== ERR",u,type(e).__name__,str(e)[:300])
-          def allowed(host,url):
-              r=g(f"https://{host}/robots.txt")
-              if r is None: return None
-              print(r.text[:2500])
-              p=urllib.robotparser.RobotFileParser(); p.parse(r.text.splitlines() if r.status_code==200 else [])
-              a=p.can_fetch(UA,url); print("ROBOTS allowed:",a,url); return a
-          a=allowed("edition.cnn.com","https://edition.cnn.com/markets/fear-and-greed")
-          b=allowed("production.dataviz.cnn.io","https://production.dataviz.cnn.io/index/fearandgreed/graphdata")
-          if a:
-              r=g("https://edition.cnn.com/markets/fear-and-greed")
-              if r is not None:
-                  i=r.text.find("fearandgreed"); print("idx",i, r.text[max(0,i-300):i+600])
-          if b:
-              r=g("https://production.dataviz.cnn.io/index/fearandgreed/graphdata"); print(r is not None and r.text[:900])
-          t=g("https://edition.cnn.com/terms") if a else None
-          if t is not None:
-              import re
-              x=re.sub(r"<[^>]+>"," ",t.text); x=re.sub(r"\s+"," ",x)
-              for m in re.finditer(r"automated|scrap|robot|spider|data mining|personal, non|commercial use",x): print("TOS:",x[max(0,m.start()-250):m.start()+300]); print()
-          P
-          python3 -m pip -q install requests && python3 p.py
+          python3 -m pip -q install requests
+          python3 skills/data/fetch_business_signal.py; python3 skills/data/fetch_business_signal.py
+          echo "BEGIN$(base64 -w0 data/global-market/economics/*.json)END"
