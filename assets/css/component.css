@@ -439,8 +439,8 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 /* 美國總經：首頁卡片與歷史頁（us-macro.js）；藍、橘只區分序列與最新月份，與漲跌色無關 */
 .um-bars, .um-chart, .um-legend { --um-past: #4a7fd0; --um-now: #ee8a5c; --um-s1: #4f8ef7; --um-s2: #ea580c; }
 [data-theme="light"] :is(.um-bars, .um-chart, .um-legend) { --um-past: #7ea9ec; --um-now: #ea580c; --um-s1: #2563eb; }
-.um-num { font-size: 23px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.um-num small { font-size: 13px; }
+.um-num { font-size: 20px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.um-num small { font-size: 12px; }
 .um-side { font-size: 12px; color: var(--muted); }
 .um-side strong { display: block; font-size: 14px; }
 .um-side strong:not(.up, .down) { color: var(--ink); }
