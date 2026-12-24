@@ -151,7 +151,7 @@ class FinancialMonths(TempUsStock):
         with open(self.path("financial", "2026-08"), "w", encoding="utf-8") as f:
             f.write("{broken")
         rows = filings.filing_rows("AAA", company(quarter()), today=TODAY)
-        self.assertEqual(filings.write_financials(rows), 0)
+        self.assertIsNone(filings.write_financials(rows))
         with open(self.path("financial", "2026-08"), encoding="utf-8") as f:
             self.assertEqual(f.read(), "{broken")  # 損壞的檔案保留原狀，不覆蓋
 
@@ -282,6 +282,66 @@ class Announcements(TempUsStock):
         with mock.patch.object(sec, "CONTACT", ""), mock.patch.object(sec, "get_tickers") as tickers:
             self.assertEqual(sec.main(), 0)
             tickers.assert_not_called()
+
+
+
+class FactsEveryFifteenDays(TempUsStock):
+    """財報每家每 15 天抓一次；8-K 公告與評分每次執行都更新。"""
+    CIKS = {"AAA": 1, "BBB": 2, "CCC": 3, "DDD": 4, "EEE": 5}
+
+    def run_sec(self, rows, today, *args, broken=(), written=0):
+        import fetch_sec_edgar as sec
+        out, stocks = os.path.join(self.data, "us", "us-edgar.json"), os.path.join(self.data, "us", "us-stocks.json")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        for path, doc in ((out, {"stocks": rows}),
+                          (stocks, {"stocks": [{"sym": s, "price": 10.0} for s in self.CIKS]})):
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(doc, f)
+        fetched, announced = [], []
+
+        def companyfacts(cik):
+            fetched.append(cik)
+            return company() if cik in broken else company(annual())
+
+        class Clock(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls.fromisoformat(f"{today}T09:00:00+08:00")
+        with mock.patch.multiple(sec, CONTACT="x@example.com", OUT=out, US_STOCKS=stocks, SLEEP=0,
+                                 get_tickers=lambda: self.CIKS, fetch_companyfacts=companyfacts), \
+                mock.patch.object(sec.dt, "datetime", Clock), \
+                mock.patch.object(sys, "argv", ["fetch_sec_edgar.py", *args]), \
+                mock.patch.multiple(filings, write_financials=lambda rows: written, write_announcements=lambda rows: 0,
+                                    collect_announcements=lambda rows, sym, *a: announced.append(sym)):
+            self.assertEqual(sec.main(), 0)
+        self.assertEqual(announced, list(self.CIKS))
+        with open(out, encoding="utf-8") as f:
+            return fetched, {s["sym"]: s for s in json.load(f)["stocks"]}
+
+    @staticmethod
+    def row(sym, cik, day):
+        return {"sym": sym, "cik": cik, "src": "SEC_EDGAR", "fetched_at": f"{day}T09:00:00+08:00",
+                "years": {"2025-12-31": {"NetIncome": 7}}, "scores": {}, "missing_inputs": []}
+
+    def test_only_due_companies_are_fetched(self):
+        # AAA 滿 15 天、BBB 14 天、CCC CIK 變更、DDD 在解析規則改變前抓的、EEE 新加入
+        rows = [self.row("AAA", 1, "2027-01-05"), self.row("BBB", 2, "2027-01-06"),
+                self.row("CCC", 9, "2027-01-19"), self.row("DDD", 4, "2026-12-23")]
+        fetched, stocks = self.run_sec(rows, "2027-01-20")
+        self.assertEqual(fetched, [1, 3, 4, 5])
+        self.assertEqual(stocks["AAA"]["fetched_at"][:10], "2027-01-20")
+        self.assertEqual(stocks["BBB"]["fetched_at"][:10], "2027-01-06")
+        self.assertEqual(stocks["BBB"]["years"], {"2025-12-31": {"NetIncome": 7}})
+        self.assertTrue(stocks["BBB"]["missing_inputs"])  # 沒重抓的公司仍重算評分
+        self.assertEqual(self.run_sec(rows, "2027-01-20", "--full")[0], [1, 2, 3, 4, 5])
+
+    def test_failures_are_retried_on_the_next_run(self):
+        rows = [self.row(s, c, "2027-01-01") for s, c in self.CIKS.items()]
+        _, stocks = self.run_sec(rows, "2027-01-20", broken={2})
+        self.assertEqual((stocks["BBB"]["fetched_at"][:10], stocks["BBB"]["years"]),
+                         ("2027-01-01", {"2025-12-31": {"NetIncome": 7}}))
+        _, stocks = self.run_sec(rows, "2027-01-20", written=None)  # 財務月份檔寫入失敗
+        self.assertEqual({s["fetched_at"][:10] for s in stocks.values()}, {"2027-01-01"})
 
 
 class StockReader(TempUsStock):

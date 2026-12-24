@@ -13,9 +13,14 @@
 資料來源（公有領域）：https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json
 ticker→CIK：https://www.sec.gov/files/company_tickers.json（403 時 fallback defeatbeta 鏡像）
 
+更新頻率（使用者 2026-12-24 決定）：財報每家每 15 天抓一次，8-K 公告每次執行都查；
+評分用到股價，每次都以最新股價重算。抓取失敗、新加入或 CIK 變更的公司，下次執行就會再抓。
+--full 忽略 15 天限制全部重抓（daily-update 的 mode=force 會帶入）。
+
 輸出：data/us/us-edgar.json {meta, stocks:[{sym,cik,years,scores,missing_inputs,fetched_at}]}
 us-stocks.json（us-market 班地盤）不動，避免撞班。
 """
+import datetime as dt
 import json
 import os
 import sys
@@ -28,6 +33,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import data_rules  # noqa: E402
+import market_months  # noqa: E402
 import us_stock_filings  # noqa: E402
 OUT = os.path.join(ROOT, "data", "us", "us-edgar.json")
 US_STOCKS = os.path.join(ROOT, "data", "us", "us-stocks.json")
@@ -39,6 +45,9 @@ SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"
 CONTACT = os.environ.get("SEC_CONTACT", "").strip()  # SEC 要求的聯絡信箱，存在 GitHub 密鑰，不寫進程式碼
 SLEEP = 0.27  # ~4 req/s（SEC 自限 5 req/s 內）
 MIN_PLAUSIBLE_SHARES = 10_000
+FACTS_DAYS = 15  # 財報每家隔幾天重抓一次
+# 財報欄位或解析規則改變時改成當天日期：在那之前抓的公司會全部重抓一次，不必等滿 15 天
+FACTS_RULES_SINCE = "2026-12-24"
 ANNUAL_FORMS = ("10-K", "20-F", "40-F")
 DURATION_DAYS = (300, 400)
 
@@ -306,8 +315,19 @@ def compute_scores(years, price):
     return scores, missing
 
 
+def facts_due(row, cik, today):
+    """這家公司的財報是否該重抓；row 是 us-edgar.json 的既有資料，沒有則為 None。"""
+    try:
+        fetched = dt.date.fromisoformat(row["fetched_at"][:10])
+        return (row["cik"] != cik or fetched < dt.date.fromisoformat(FACTS_RULES_SINCE)
+                or (today - fetched).days >= FACTS_DAYS)
+    except (TypeError, KeyError, ValueError):
+        return True
+
+
 def main():
     dry = "--dry-run" in sys.argv
+    full = "--full" in sys.argv
     if not CONTACT:
         print("::warning::未設定密鑰 SEC_CONTACT，略過 SEC 財報與公告，保留既有資料")
         return 0
@@ -334,8 +354,10 @@ def main():
         except Exception:
             old = {}
 
+    now = dt.datetime.now(market_months.TAIPEI)
+    stamp = now.isoformat(timespec="seconds")
     tickers = get_tickers()
-    out_rows, fail, filings, events = [], [], [], []
+    out_rows, fail, filings, events, refreshed = [], [], [], [], []
     event_start = us_stock_filings.announcement_starts()
     for sym in syms:
         cik = tickers.get(sym.upper())
@@ -345,48 +367,48 @@ def main():
             if sym in old:
                 out_rows.append(old[sym])
             continue
-        try:
-            cf = fetch_companyfacts(cik)
-            years = parse_companyfacts(cf)
-            price = prices.get(sym)
-            scores, missing = compute_scores(years, price)
-            out_rows.append({
-                "sym": sym, "cik": cik, "years": years, "scores": scores,
-                "missing_inputs": missing, "src": "SEC_EDGAR",
-                "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
-            })
-            p = scores.get("piotroski_f")
-            z = scores.get("altman_z")
-            print(f"  {sym} ✅ {len(years)} 個年度，Piotroski={p}（{scores.get('piotroski_covered')}）"
-                  f"，Altman Z={z if z is not None else 'null'}，missing={len(missing)}")
-            us_stock_filings.collect(filings, sym, cf)
-        except Exception as ex:
-            fail.append(sym)
-            print(f"  {sym} ⚠️ {type(ex).__name__}: {str(ex)[:60]}（保留 last-good）")
-            if sym in old:
-                out_rows.append(old[sym])
-        time.sleep(SLEEP)
+        row = old.get(sym)
+        if full or facts_due(row, cik, now.date()):
+            try:
+                cf = fetch_companyfacts(cik)
+                years = parse_companyfacts(cf)
+                if not years and row and row.get("years"):
+                    raise ValueError("SEC 回傳內容沒有年度財報")  # 殘缺回應不可蓋掉既有財報
+                row = {"sym": sym, "cik": cik, "years": years, "src": "SEC_EDGAR", "fetched_at": stamp}
+                us_stock_filings.collect(filings, sym, cf)
+                refreshed.append(sym)
+            except Exception as ex:
+                fail.append(sym)
+                print(f"  {sym} ⚠️ {type(ex).__name__}: {str(ex)[:60]}（保留 last-good，下次再抓）")
+            time.sleep(SLEEP)
+        if row:
+            scores, missing = compute_scores(row["years"], prices.get(sym))
+            out_rows.append({**row, "scores": scores, "missing_inputs": missing})
         us_stock_filings.collect_announcements(
             events, sym, cik, lambda name: http_json(SUBMISSIONS_URL.format(name=name)), event_start(sym))
         time.sleep(SLEEP)
 
-    print(f"\n[sec-edgar] 成功 {len(syms) - len(fail)}/{len(syms)}，fail={fail or '無'}")
+    print(f"\n[sec-edgar] 共 {len(syms)} 家，本次重抓財報 {len(refreshed)} 家，fail={fail or '無'}")
     if dry:
         print("[sec-edgar] --dry-run：未寫入")
         return 0
-    us_stock_filings.write_financials(filings)  # P4 財務月份檔（us-stock-financial-YYYY-MM.json）
+    if us_stock_filings.write_financials(filings) is None:  # P4 財務月份檔（us-stock-financial-YYYY-MM.json）
+        # 月份檔沒寫成功：抓取時間退回原值，下次執行就會重抓，不必等 15 天
+        out_rows = [{**r, "fetched_at": (old.get(r["sym"]) or {}).get("fetched_at", "1970-01-01T00:00:00+08:00")}
+                    for r in out_rows]
     us_stock_filings.write_announcements(events)  # P4 公司事件月份檔的 8-K 公告
     if not out_rows:
         print("[sec-edgar] 全部失敗——不覆寫既有檔案")
         return 0
     doc = {
         "meta": {
-            "src": "SEC_EDGAR", "asof": time.strftime("%Y-%m-%d"),
-            "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
+            "src": "SEC_EDGAR", "asof": stamp[:10],
+            "fetched_at": stamp,
             "note": ("美股審計財報層（SEC companyfacts，公有領域）。年度＝10-K/20-F/40-F FY 全年事實；"
                      "EBIT=PretaxIncome+InterestExpense（crible 口徑）；股數<10,000 丟棄；"
                      "缺值留 null 不補值；Altman Z 對金融業（JPM/BAC 等）解讀需保留；"
-                     "抓失敗保留 last-good。方法承襲 maxgfr/crible（MIT）。"),
+                     "抓失敗保留 last-good。各公司財報每 15 天重抓，fetched_at 為該公司的抓取時間；"
+                     "評分每日以最新股價重算。方法承襲 maxgfr/crible（MIT）。"),
         },
         "stocks": sorted(out_rows, key=lambda s: s["sym"]),
     }
