@@ -2,11 +2,11 @@
   "meta": {
     "data_domain": "us-etf",
     "data_category": "corporate",
-    "as_of": "2026-12-21",
-    "published_at": "2026-12-24T02:04:26+08:00",
+    "as_of": "2026-12-22",
+    "published_at": "2026-12-24T11:58:51+08:00",
     "source": "Yahoo Finance（配息、分割）",
     "schema_version": "2.0.0",
-    "record_count": 111,
+    "record_count": 119,
     "month": "2026-12",
     "market": "US"
   },
@@ -122,6 +122,14 @@
 ["XOP","2026-12-21","dividend","yahoo",0.948,null],
 ["XME","2026-12-21","dividend","yahoo",0.208,null],
 ["XSD","2026-12-21","dividend","yahoo",0.171,null],
-["OIH","2026-12-21","dividend","yahoo",6.697,null]
+["OIH","2026-12-21","dividend","yahoo",6.697,null],
+["VTI","2026-12-22","dividend","yahoo",1.125,null],
+["VUG","2026-12-22","dividend","yahoo",0.117,null],
+["VTV","2026-12-22","dividend","yahoo",1.093,null],
+["VO","2026-12-22","dividend","yahoo",0.305,null],
+["VB","2026-12-22","dividend","yahoo",1.083,null],
+["BIL","2026-12-22","dividend","yahoo",0.319,null],
+["SPAB","2026-12-22","dividend","yahoo",0.109,null],
+["JNK","2026-12-22","dividend","yahoo",0.581,null]
   ]
 }
