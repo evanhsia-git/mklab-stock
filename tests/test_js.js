@@ -276,15 +276,19 @@ t('US 頁股票與 ETF 表：YTD、52 週位階由共用列轉換補上', () => 
 
 t('compare.html 前 N 大：合計權重正確，只排除現金與期貨，不誤刪個股', () => {
   const pick = re => { const m = compare.match(re); assert(m, '找不到 ' + re); return m[0]; };
-  const fns = pick(/const NOISE = .*;/) + pick(/function isNoise\([\s\S]*?\n  }|function isNoise\(.*}/) + pick(/function topNWeight\([\s\S]*?\n  }/);
-  const [isNoise, topNWeight] = new Function(fns + '; return [isNoise, topNWeight];')();
+  const fns = pick(/const NOISE = .*;/) + pick(/const FUT_MONTH = .*;/) + pick(/function holdKey\([\s\S]*?\n  }/) + pick(/function isNoise\([\s\S]*?\n  }|function isNoise\(.*}/) + pick(/function topNWeight\([\s\S]*?\n  }/);
+  const [isNoise, topNWeight, holdKey] = new Function(fns + '; return [isNoise, topNWeight, holdKey];')();
   for (const [c, n] of [['TXN.US', 'TEXAS INSTRUMENTS INC'], ['VRTX', 'VERTEX'], ['STX US', '希捷'], ['LRE LN', 'Lancashire Holdings Ltd']]) {
     assert(!isNoise(c, n), c + ' 是個股');
   }
-  for (const [c, n] of [['TX', '台股期貨'], ['202611FTX6', '台指'], ['C_NTD', 'CASH'], ['202611WTX', '115/11台股期貨']]) {
+  for (const [c, n] of [['TX', '台股期貨'], ['202611FTX6', '台指'], ['C_NTD', 'CASH'], ['202611WTX', '115/11台股期貨'],
+    ['SFCZ6F', '2026/12富時中國A50指數'], ['X', '小型那斯達克100指數 2027/03']]) {
     assert(isNoise(c, n), c + ' 不是個股');
   }
   assert(topNWeight({ items: [{ c: 'A', w: 10 }, { c: 'B', w: 5 }, { c: 'C', w: null }, { c: 'D', w: 1 }] }, 3) === 15, '合計權重');
+  assert(!isNoise('912810UG1', 'US TREASURY N/B 4.625% 02/15/2055'), '債券到期日不是期貨月份');
+  assert.deepStrictEqual(['AAPL', 'AAPL US', 'AAPL.US', 'AAPL UW', '6857 JT', '6857.JP', '9101', '9101 JP', '2330'].map(holdKey),
+    ['AAPL', 'AAPL', 'AAPL', 'AAPL', '6857 JP', '6857 JP', '9101', '9101 JP', '2330'], '海外代號統一，且不與台股代號相撞');
 });
 t('管理中心持股卡：另列基準日在 10 天內的檔數', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'mklab-stock-status.html'), 'utf8').match(/function datedHoldings\([\s\S]*?\n }/);
