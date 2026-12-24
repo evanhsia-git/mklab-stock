@@ -919,6 +919,11 @@ jobs:
           python skills/data/fetch_data.py indices
           python skills/data/fetch_data.py twii
 
+      # 國發會每月下旬發布；每次檢查，內容有變動才寫入。失敗時保留既有資料，不擋指數更新
+      - name: 景氣對策信號（國發會）
+        if: contains(env.RAN_TASKS, 'global-indices')
+        run: python skills/data/fetch_business_signal.py || echo "::warning::景氣對策信號更新失敗，保留既有資料"
+
       - name: 美股／全球／情緒歷史月檔
         if: contains(env.RAN_TASKS, 'global-history')
         run: |

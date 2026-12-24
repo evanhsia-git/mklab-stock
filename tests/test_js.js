@@ -887,6 +887,33 @@ async function t(name, fn) {
     assert.strictEqual(partial.vix.value, 9, 'alternatives 缺檔時由 indices.json 補上');
   });
 
+  await t('businessSignal()：本月檔缺漏時讀上個月，都沒有時回傳空陣列', async () => {
+    const now = new Date(Date.now() + 8 * 3600e3);
+    const stamp = back => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toISOString().slice(0, 7);
+    const doc = score => ({ columns: ['symbol', 'date', 'score', 'signal'], economics: [['tw_business_signal', '2026-10-01', score, '紅']] });
+    const read = files => makeEnv(url => {
+      const hit = Object.keys(files).find(m => url.includes(`global-market-economics-${m}`));
+      return hit ? ok(files[hit]) : Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+    }).win.MKLAB.data.businessSignal();
+    assert.strictEqual((await read({ [stamp(0)]: doc(40), [stamp(1)]: doc(41) }))[0].score, 40);
+    assert.strictEqual((await read({ [stamp(1)]: doc(41) }))[0].score, 41);
+    assert.strictEqual((await read({ [stamp(0)]: { columns: ['a'], economics: [[1, 2]] } })).length, 0, '格式損壞不可顯示');
+  });
+
+  await t('景氣信號卡片：1 主燈 2 副燈、燈號與增減文字；資料有疑慮時不顯示分數', async () => {
+    const { html } = require('./_js').loadScript('assets/js/business-signal.js').exports;
+    const row = (month, score, signal) => ({ date: `2026-${month}-01`, score, signal });
+    const good = html([row('07', 41, '紅'), row('08', 37, '黃紅'), row('09', 31, '綠'), row('10', 40, '紅')]);
+    assert.strictEqual((good.match(/class="bs-lamp/g) || []).length, 3);
+    assert.strictEqual((good.match(/bs-main/g) || []).length, 1);
+    assert.ok(/<span class="bs-yellow-red">37<\/span>/.test(good) && /<span class="bs-red">40<\/span>/.test(good));
+    assert.ok(good.includes('2026 年 10 月') && good.includes('較 9 月增加 9 分') && good.includes('left:85.1%'));
+    assert.ok(html([row('09', 40, '紅'), row('10', 40, '紅')]).includes('與 9 月相同'));
+    for (const bad of [[], null, [row('10', 40, '綠')], [row('10', 46, '紅')], [row('10', null, '紅')]]) {
+      assert.ok(html(bad).includes('暫不提供'), JSON.stringify(bad));
+    }
+  });
+
   await t('indices()／macro()：精簡格式展開為逐列與指標物件；檔案損壞時走備援', async () => {
     const month = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);
     const columns = ['symbol', 'date', 'close', 'prev_close', 'chg_pct', 'finalized', 'chg_20d'];

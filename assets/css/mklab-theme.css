@@ -81,6 +81,15 @@ a.fab-btn:hover, a.fab-btn:active, a.fab-btn:focus, a.fab-btn:visited{
   font-style: normal;
   font-display: swap;
 }
+/* 後來新增的用字（目前只有「燈」）；下次重做主字型檔的子集時併入並刪除 */
+@font-face {
+  font-family: 'Noto Sans TC';
+  src: url('../fonts/noto-var-extra.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+71C8;
+}
 
 /* ===== Font Weight Variables ===== */
 

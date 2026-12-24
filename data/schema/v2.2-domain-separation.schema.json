@@ -115,15 +115,23 @@
         },
         "global-market-economics-YYYY-MM.json": {
           "type": "monthly",
-          "description": "經濟指標月份檔（預留，CPI、景氣燈號、GDP 等）",
-          "status": "deferred",
+          "description": "經濟指標月份檔（國發會景氣對策信號；CPI、GDP 等尚未接入）",
+          "status": "active",
           "category": "economics",
-          "data_type": "object",
+          "data_type": "list",
           "data_key": "economics",
-          "key_fields": [],
-          "min_records": 0,
-          "allow_empty": true,
-          "note": "尚未接入資料來源，不得標記為 complete。"
+          "key_fields": ["symbol", "date"],
+          "min_records": 1,
+          "allow_empty": false,
+          "row_format": "compact",
+          "columns": {
+            "symbol": "string",
+            "date": "date",
+            "score": "number",
+            "signal": "string"
+          },
+          "required_fields": ["symbol", "date", "score", "signal"],
+          "note": "symbol 為 tw_business_signal；date 為資料所屬月份的第一天，score 為綜合判斷分數，signal 為官方燈號（紅、黃紅、綠、黃藍、藍）。官方每月回溯修正，因此每個月份檔都存最近 13 個月。"
         }
       }
     },

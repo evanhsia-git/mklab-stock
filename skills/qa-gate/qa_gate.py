@@ -45,6 +45,7 @@ for _p in (os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "skills", "q
         sys.path.insert(0, _p)
 
 import v2_2_shared_writer  # noqa: E402  # 月份檔 Schema 的唯一驗證實作
+import fetch_business_signal  # noqa: E402  # 景氣燈號與分數區間的對應
 import market_months  # noqa: E402  # P1／P2 月檔的讀取規則（與讀取端共用）
 
 try:
@@ -910,6 +911,30 @@ def _p1p2_doc_errors(doc, domain: str, category: str, data_key: str, month: str,
     return errors
 
 
+def _economics_findings(now) -> tuple:
+    """景氣對策信號月檔：分數與官方燈號一致、月份連續。每月才發布一次，過舊只警告。"""
+    month = now.strftime("%Y-%m")
+    for m in (month, market_months.previous_month(month)):
+        rel = os.path.join("data", market_months.month_path("global-market", "economics", m))
+        if os.path.isfile(os.path.join(ROOT, rel)):
+            break
+    else:
+        return [], ["沒有可用的景氣對策信號月檔"]
+    raw = _load_json_file(rel)
+    valid, error = v2_2_shared_writer._validate_schema("global-market", "economics", raw)
+    if not valid:
+        return [f"景氣對策信號月檔不符 v2.2 Schema：{error}"], []
+    rows = market_months.expand_rows(raw, "economics")["economics"]
+    days = [r["date"] for r in rows]
+    errors = [f"景氣對策信號 {r['date']} 的分數 {r['score']} 與燈號「{r['signal']}」不符"
+              for r in rows if fetch_business_signal.signal_of(r["score"]) != r["signal"]]
+    if any(market_months.previous_month(b[:7]) != a[:7] for a, b in zip(days, days[1:])) or days[-1][:7] >= month:
+        errors.append(f"景氣對策信號月份不連續或晚於上個月：{days}")
+    # 上個月的分數本月下旬才發布，因此最新一筆最多落後兩個月
+    oldest = market_months.previous_month(market_months.previous_month(month))
+    return errors, [f"景氣對策信號停在 {days[-1][:7]}"] if days[-1][:7] < oldest else []
+
+
 def _p1p2_findings(now=None):
     """檢查 P1／P2 月檔，回傳 (errors, warns, notes)。
 
@@ -956,6 +981,9 @@ def _p1p2_findings(now=None):
         if stale:
             warns.append(f"{name} 超過 10 天沒有新資料：{stale}")
         notes.append(f"{name} {len(want & set(latest))}/{len(want)} 檔、{sum(len(_p1p2_points(d, data_key)) for d in docs)} 筆")
+    economics_errors, economics_warns = _economics_findings(now)
+    errors += economics_errors
+    warns += economics_warns
     # 月份檔必須在類別子資料夾，放在外層的檔案沒有程式會讀
     misplaced = sorted(os.path.basename(p) for domain in {d for d, _ in v2_2_shared_writer.SCHEMA_REGISTRY}
                        for p in glob.glob(os.path.join(ROOT, "data", domain, "*-????-??.json")))
