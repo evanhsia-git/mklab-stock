@@ -447,12 +447,18 @@
    * 國發會景氣對策信號：最近 13 個月 [{ symbol, date, score, signal }]，舊的在前；沒有資料時回傳 []。
    * 每月才更新一次，且每個月份檔都有完整 13 個月，因此本月檔還沒產生時直接用上個月的。
    */
-  async function businessSignal() {
+  const businessSignal = () => _rollingRows('economics', 'tw_business_signal');
+
+  /** 美股恐懼與貪婪（本站自算）：最近至少 30 個交易日 [{ date, score, 各項百分位, vix }]，舊的在前；沒有資料時回傳 [] */
+  const usSentiment = () => _rollingRows('sentiment', 'us_fear_greed');
+
+  /** 「每個月份檔都帶最近一段期間」的類別：讀本月檔，還沒產生時讀上個月 */
+  async function _rollingRows(category, symbol) {
     const month = _currentMonth();
     for (const m of [month, _previousMonth(month)]) {
-      const doc = await json(`global-market/economics/global-market-economics-${m}`).catch(() => null);
-      const rows = doc && _namedRows(doc.columns, doc.economics);
-      if (rows && rows.length) return rows.filter(r => r.symbol === 'tw_business_signal');
+      const doc = await json(`global-market/${category}/global-market-${category}-${m}`).catch(() => null);
+      const rows = doc && _namedRows(doc.columns, doc[category]);
+      if (rows && rows.length) return rows.filter(r => r.symbol === symbol);
     }
     return [];
   }
@@ -501,6 +507,7 @@
     indices,
     macro,
     businessSignal,
+    usSentiment,
     twiiKline,
     historyOn,
     freshness,

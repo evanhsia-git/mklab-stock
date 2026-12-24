@@ -10,7 +10,6 @@
 import csv
 import datetime as dt
 import io
-import json
 import os
 import sys
 import zipfile
@@ -20,7 +19,7 @@ import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_months  # noqa: E402
-import v2_2_shared_writer as writer  # noqa: E402
+import rolling_month  # noqa: E402
 
 SYMBOL = "tw_business_signal"
 KEEP_MONTHS = 13
@@ -95,34 +94,13 @@ def fetch():
 
 
 def load_rows(month):
-    """某個月份檔的資料列；檔案不存在或無法讀取時回傳 []。"""
-    path = os.path.join(writer.OUT, market_months.month_path("global-market", "economics", month))
-    try:
-        with open(path, encoding="utf-8") as f:
-            doc = market_months.expand_rows(json.load(f), "economics")
-        return [{k: r[k] for k in ("symbol", "date", "score", "signal")} for r in doc["economics"]]
-    except (OSError, ValueError, KeyError, TypeError):
-        return []
+    return rolling_month.load_rows("economics", month)
 
 
 def save(rows, now=None):
     """寫入本月檔。回傳 "unchanged"、"complete" 或 "failed"。"""
-    now = now or dt.datetime.now(market_months.TAIPEI)
-    month = now.strftime("%Y-%m")
-    current = load_rows(month)
-    known = current or load_rows(market_months.previous_month(month))
-    if known and rows[-1]["date"] < known[-1]["date"]:
-        print(f"[business-signal] 來源最新為 {rows[-1]['date']}，早於既有的 {known[-1]['date']}，不覆寫", file=sys.stderr)
-        return "failed"
-    if [r for r in current if r["date"] >= rows[0]["date"]] == rows:
-        return "unchanged"
-    result = writer.write_month_file(
-        "global-market", "economics", rows, source=SOURCE, month=month, as_of=rows[-1]["date"],
-        published_at=now.isoformat(timespec="seconds"),
-        extra_meta={"status": "complete", "note": "date 為資料所屬月份的第一天；發布時會回溯修正前幾個月。"})
-    if result["status"] != "complete":
-        print(f"[business-signal] 寫入失敗：{result['error']}", file=sys.stderr)
-    return result["status"]
+    return rolling_month.save("economics", rows, source=SOURCE, now=now,
+                              note="date 為資料所屬月份的第一天；發布時會回溯修正前幾個月。")
 
 
 def main():

@@ -103,15 +103,28 @@
         },
         "global-market-sentiment-YYYY-MM.json": {
           "type": "monthly",
-          "description": "市場情緒指標月份檔（預留，CNN Fear & Greed 等）",
-          "status": "deferred",
+          "description": "市場情緒指標月份檔（美股恐懼與貪婪，本站自算，不是 CNN 的指數）",
+          "status": "active",
           "category": "sentiment",
-          "data_type": "object",
+          "data_type": "list",
           "data_key": "sentiment",
-          "key_fields": [],
-          "min_records": 0,
-          "allow_empty": true,
-          "note": "尚未接入資料來源，不得標記為 complete。"
+          "key_fields": ["symbol", "date"],
+          "min_records": 1,
+          "allow_empty": false,
+          "row_format": "compact",
+          "columns": {
+            "symbol": "string",
+            "date": "date",
+            "score": "number",
+            "momentum": "number",
+            "volatility": "number",
+            "safe_haven": "number",
+            "junk_bond": "number",
+            "breadth": "number",
+            "vix": "number"
+          },
+          "required_fields": ["symbol", "date", "score", "momentum", "volatility", "safe_haven", "junk_bond", "breadth", "vix"],
+          "note": "symbol 為 us_fear_greed；date 為美股交易日。score 為 momentum、volatility、safe_haven、junk_bond、breadth 五項百分位（0～100，越高越貪婪）的平均，vix 為當天 VIX 收盤。算法見 skills/data/fetch_us_sentiment.py。每個月份檔都含最近 30 個交易日。"
         },
         "global-market-economics-YYYY-MM.json": {
           "type": "monthly",
