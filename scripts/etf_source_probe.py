@@ -5,41 +5,6 @@ import requests
 import fetch_etf_holdings_active as A
 
 A.time.sleep = lambda s, _z=time.sleep: _z(min(s, 1))
-H = json.load(open("data/etf-holdings.json"))["holdings"]
-SRC = [x for x in A.ISSUER_TO_SRC if x[1] not in ("MONEYDJ_TOP10", "MONEYDJ_ALL", "BLACKROCK", "JPMORGAN")]
-groups = collections.defaultdict(list)
-for s, e in sorted(H.items()):
-    if e.get("src") == "MONEYDJ_ALL":
-        src = next((v for k, v in SRC if (e.get("issuer") or "").startswith(k)), None)
-        groups[src or "無:" + (e.get("issuer") or "")[:4]].append((s, e))
-def run(src, lst):
-    if src.startswith("無:"):
-        print("SKIP", src, len(lst)); return
-    ok, bad, streak = 0, [], 0
-    for s, e in lst:
-        t = time.time()
-        try:
-            d, items, _ = A.FETCHERS[src](s, e["name"])
-            m = {x[0].split(".")[0].split(" ")[0]: x[2] for x in e["items"] if x[2]}
-            o = {str(x[0]).split(".")[0].split(" ")[0]: x[2] for x in items}
-            both = set(m) & set(o)
-            diff = max((abs(m[k] - o[k]) for k in both), default=None)
-            ok += 1; streak = 0
-            print("OK", src, s, d, "官方檔數", len(items), "權重", round(sum(x[2] for x in items), 2),
-                  "| MoneyDJ", e["asof"], len(e["items"]), "重疊", len(both), "最大差", diff and round(diff, 2), f"{time.time()-t:.1f}s")
-        except Exception as ex:
-            bad.append(s); streak += 1
-            print("NG", src, s, e["name"], str(ex)[:160].replace("\n", " "), f"{time.time()-t:.1f}s")
-        sys.stdout.flush(); time.sleep(0.5)
-        if streak >= 8 and not ok:
-            print("STOP", src, "連續失敗"); break
-    print("SUM", src, "成功", ok, "/", len(lst), "失敗", bad)
-
-# 每家投信各一個執行緒，同一網站仍逐檔依序抓取
-from concurrent.futures import ThreadPoolExecutor
-with ThreadPoolExecutor(20) as pool:
-    list(pool.map(lambda kv: run(*kv), groups.items()))
-
 UA = {"User-Agent": A.UA}
 def show(tag, url, **kw):
     try:
@@ -60,3 +25,7 @@ for c in ("0050", "00679B"):
         "FuncId": "PCF/Daily", "AppName": "ETF", "Device": "3", "Platform": "ETF", "ticker": c})
 show("國泰官網", "https://www.cathaysite.com.tw/ETF/detail/EA?tab=etf3")
 show("街口", "https://www.jkoam.com/etf/etf-info/34")
+
+t = show("凱基清單", "https://www.kgifund.com.tw/Fund/RedemptionList")
+import html
+print("  ", re.findall(r'<option[^>]*value="([^"]+)"[^>]*>([^<]+)</option>', html.unescape(t or ""))[:60])
