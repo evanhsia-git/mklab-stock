@@ -108,6 +108,7 @@ PY_FILES = [
     "skills/data/fetch_us_data.py",
     "skills/data/fetch_us_universe.py",
     "skills/data/build_digest.py",
+    "skills/data/backfill_digest.py",
     "skills/data/data_rules.py",
     "skills/data/append_prices.py",
     "skills/data/sanitize_snapshot.py",

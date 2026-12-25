@@ -339,6 +339,8 @@ jobs:
           # 個股快照日期不同而誤阻擋行情補抓。一般完整更新仍照常重建 Digest。
           if [[ "${{ inputs.group }}" != "tw-stock-daily-only" ]]; then
             python skills/data/build_digest.py
+            # 更新沒跑成的交易日不會有摘要；每次以證交所官方資料回補最多 3 天，失敗不擋當日更新
+            python skills/data/backfill_digest.py || echo "::warning::每日摘要回補失敗，下次再試"
             echo "DIGEST_REBUILT=true" >> "$GITHUB_ENV"
           else
             echo "::notice::tw-stock-daily-only：略過 Digest/RSS 重建，保留既有官方市場摘要"
