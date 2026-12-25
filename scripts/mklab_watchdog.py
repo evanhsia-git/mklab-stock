@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fcntl
+import http.client
 import json
 import math
 import os
@@ -49,6 +50,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
                                 "skills", "data"))
 from data_rules import (NEW_LISTED_GRACE_DAYS, NEW_LISTED_WINDOW_DAYS,
                           classify_new_listing_market_data)  # noqa: E402
+from verify_no_close import NoTrading, fetch_table  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from watchdog_telegram import check_report  # noqa: E402
 
@@ -58,6 +60,8 @@ REPO_SLUG = "evanhsia-git/mklab-stock"  # GitHub owner/repo 預設值（gh api �
 # PR #165（35929bd）首次將 schedule-guard 納入 daily-update；用 Git ancestry 區分歷史 Run。
 SCHEDULE_GUARD_INTRODUCED_SHA = "35929bd08e943013a4802045fdbac396859bded9"
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
+REGISTRY_URL = "https://raw.githubusercontent.com/{slug}/main/data/reference/official-no-close-daily.json"
+MAX_OFFICIAL_TABLES = 4                # 登錄檔未收錄時，單次最多直接查幾張官方日行情表
 TWSE_URL = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TPEX_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
 MI_INDEX_URL = ("https://www.twse.com.tw/exchangeReport/MI_INDEX"
@@ -190,15 +194,53 @@ def _num(v):
         return None
 
 
-def load_no_close_registry():
-    """官方逐日核對結果 → {代號: 官方無收盤價或未列行情的日期集合}；讀不到時回空字典（維持待複查）。"""
-    try:
+def load_no_close_registry(timeout=30):
+    """官方逐日核對結果 → {代號: 官方無收盤價或未列行情的日期集合}。
+
+    先讀 GitHub main 的版本：行情取自線上，執行機器（如 VPS）的本機副本可能是舊的，
+    只讀本機會把當天已核實的無成交誤報為待複查。讀不到才退回本機；兩者都讀不到回空字典。
+    """
+    def online():
+        req = urllib.request.Request(REGISTRY_URL.format(slug=REPO_SLUG), headers=UA)
+        with urllib.request.urlopen(req, timeout=timeout) as f:
+            return json.loads(f.read().decode("utf-8"))
+
+    def local():
         with open(f"{REPO}/data/reference/official-no-close-daily.json", encoding="utf-8") as f:
-            symbols = json.load(f)["symbols"]
-        return {sym: set(rec.get("no_close") or []) | set(rec.get("no_row") or [])
-                for sym, rec in symbols.items()}
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return {}
+            return json.load(f)
+
+    for read in (online, local):
+        try:
+            return {sym: set(rec.get("no_close") or []) | set(rec.get("no_row") or [])
+                    for sym, rec in read()["symbols"].items()}
+        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return {}
+
+
+def confirm_no_close(doc, no_close):
+    """登錄檔尚未收錄的無收盤價標的，直接查官方當日全市場表；回傳補上核實結果的新字典。
+
+    只採用官方表「有該代號、但沒有收盤價」的結果。抓取失敗、表格不完整、查無該代號，
+    或官方其實有收盤價（＝我方漏抓）都不補，維持待複查。
+    """
+    pending = {}
+    for r in doc.get("stocks") or []:
+        sym, src, day = r.get("sym"), r.get("source"), str(r.get("price_asof") or "")
+        if (r.get("price") in (None, 0) and r.get("trading_status") != "suspended"
+                and src in VALID_SOURCES and ISO_RE.match(day) and day not in no_close.get(sym, ())):
+            pending.setdefault((src, day), []).append(sym)
+    out = dict(no_close)
+    # 新日期優先並限制張數，避免異常資料讓檢查跑太久
+    for src, day in sorted(pending, key=lambda k: k[1], reverse=True)[:MAX_OFFICIAL_TABLES]:
+        try:
+            table = fetch_table(src, day, attempts=2)
+        except (RuntimeError, NoTrading):
+            continue
+        for sym in pending[(src, day)]:
+            if sym in table and table[sym] is None:
+                out[sym] = set(out.get(sym, ())) | {day}
+    return out
 
 
 def fetch_source_dates(timeout=30):
@@ -1766,7 +1808,7 @@ def main():
     else:
         # ── 2) 七大不變量（原樣）＋來源公告日 ──
         src_dates = fetch_source_dates(timeout=30)
-        no_close = load_no_close_registry()
+        no_close = confirm_no_close(doc, load_no_close_registry())
         lines, errs, mon_warns, mon_fail, stale = analyse(doc, src_dates, no_close=no_close)
         payload["lines"].extend(lines)
         payload["checks"]["integrity"] = {"data_errors": len(errs), "monitoring_warnings": mon_warns}
