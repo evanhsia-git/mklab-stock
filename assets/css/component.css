@@ -317,7 +317,17 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 /* 2026-12-17: shared page utilities migrated out of inline hard-coded styles. */
 .digest-annual-value { fill: var(--digest-chart-color); font-size: 10px; font-weight: 700; }
 .digest-annual-year { fill: var(--muted); font-size: 11px; }
+.digest-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.digest-stat { border: 1px solid var(--border); border-radius: 10px; padding: 10px 4px; text-align: center; }
+.digest-stat .muted-small-top { font-size: 11px; }
+.digest-stat-icon { font-size: 1.3rem; line-height: 1.3; }
 .digest-stat-value { font-size: 1.15rem; font-weight: 700; }
+.digest-scroll { overflow-x: auto; }
+.digest-scroll svg { display: block; }
+.digest-timeline-event, .digest-timeline-sub { paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.digest-year { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.digest-year-head { display: flex; justify-content: space-between; gap: 12px; }
+.digest-year p { margin: 4px 0 0; }
 .digest-timeline-year { fill: var(--muted); font-size: 12px; }
 .digest-timeline-event { fill: var(--digest-event-color); font-size: 12px; font-weight: 700; }
 .digest-timeline-sub { fill: var(--muted); font-size: 9px; }
