@@ -18,7 +18,13 @@ def main():
   one=[a.binary,"--input",str(inp),"--iterations",str(m["iterations_per_round"]),"--warmups","0","--rounds","1"];t=time.perf_counter()
   single=json.loads(subprocess.run(one,check=True,capture_output=True,text=True).stdout);proc=time.perf_counter()-t
  actual=rust["output"];rd=canonical_hash(actual)
- if actual!=expected or rd!=digest or single["output"]!=expected:raise SystemExit("Rust/Python mismatch: py=%s rust=%s"%(digest,rd))
+ if actual!=expected or rd!=digest or single["output"]!=expected:
+  print("Rust/Python mismatch: py=%s rust=%s"%(digest,rd))
+  for symbol,fields in expected.items():
+   for key,py_value in fields.items():
+    rust_value=actual.get(symbol,{}).get(key)
+    if rust_value!=py_value: print("MISMATCH",symbol,key,"python=",py_value,"rust=",rust_value)
+  raise SystemExit("Rust/Python output mismatch")
  rm=rust["measurement"];speed=m["wall_median_seconds"]/rm["wall_median_seconds"];e2e=prep+proc
  report={"python":m,"rust":rm,"rust_single_batch":{"input_prepare_seconds":prep,"process_seconds":proc,"end_to_end_seconds":e2e},"output_sha256":digest,"correctness":"PASS","speedup_python_over_rust_core":speed,"speedup_python_over_rust_single_batch":m["wall_median_seconds"]/e2e}
  (out/"compute-indicators-python-rust-comparison.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
