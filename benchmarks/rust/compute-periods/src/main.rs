@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::env;
 use std::fs;
 use std::time::Instant;
@@ -167,4 +167,61 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         iterations, warmups, rounds, count, wall_json, median, sorted[0], sorted[sorted.len()-1],
         count as f64 / median, rss, output_json);
     Ok(())
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(date: &str, close: Option<f64>) -> Row {
+        Row { date: date.to_string(), close }
+    }
+
+    #[test]
+    fn validates_calendar_dates() {
+        assert!(parse_date("2024-02-29").is_some());
+        assert!(parse_date("2026-02-29").is_none());
+        assert!(parse_date("2026-02-30").is_none());
+        assert!(parse_date("20261224").is_some());
+    }
+
+    #[test]
+    fn last_duplicate_record_wins_even_when_invalid() {
+        let rows = vec![
+            row("2026-01-01", Some(100.0)),
+            row("2026-01-02", Some(110.0)),
+            row("2026-01-02", None),
+            row("2026-01-03", Some(120.0)),
+        ];
+        let valid = valid_closes(&rows);
+        assert_eq!(valid.len(), 2);
+        assert_eq!(valid[1].0, "20260103");
+        assert_eq!(calculate(&rows, "20D"), None);
+    }
+
+    #[test]
+    fn computes_trading_day_and_daily_periods() {
+        let rows = vec![
+            row("2026-01-01", Some(100.0)),
+            row("2026-01-02", Some(101.0)),
+            row("2026-01-05", Some(102.0)),
+            row("2026-01-06", Some(103.0)),
+            row("2026-01-07", Some(104.0)),
+        ];
+        assert_eq!(calculate(&rows, "5D"), Some(4.0));
+        assert_eq!(calculate(&rows, "1D"), Some(0.97));
+        assert_eq!(calculate(&rows, "20D"), None);
+    }
+
+    #[test]
+    fn ytd_uses_previous_calendar_year_last_close() {
+        let rows = vec![
+            row("2025-12-30", Some(98.0)),
+            row("2025-12-31", Some(100.0)),
+            row("2026-01-02", Some(110.0)),
+            row("2026-12-24", Some(120.0)),
+        ];
+        assert_eq!(calculate(&rows, "YTD"), Some(20.0));
+    }
 }
