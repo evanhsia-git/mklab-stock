@@ -411,7 +411,7 @@ class TestHoldingsMetaDate(unittest.TestCase):
             path.write_text(json.dumps({
                 "meta": {"as_of": "2026-11-05", "count": 4},
                 "holdings": {"A": {"asof": "2026-12-18"}, "B": {"asof": "2026/11/04"},
-                             "C": {"asof": ""}, "D": {"asof": "2026-12-01"}}}), encoding="utf-8")
+                             "C": {"asof": ""}, "D": {"asof": "2026-12-01"}, "00986B": {"asof": ""}}}), encoding="utf-8")
             with patch.object(us_mod, "STATE_PATH", str(state_path)), \
                  patch.object(us_mod, "HOLDINGS_PATH", str(path)), \
                  patch.object(us_mod, "_now", return_value=us_mod.datetime(2026, 12, 22, tzinfo=us_mod._TPEI)), \
@@ -506,6 +506,7 @@ class TestHoldingsQaFinalization(unittest.TestCase):
         doc = {"update_state": {"tw-etf-holdings": {
             "period": period,
             "status": "pending_qa",
+            "last_success": "2026-12-10T01:11:21+08:00",
             "sources": {
                 name: {"period": period, "status": status}
                 for name, status in source_statuses.items()
@@ -527,10 +528,12 @@ class TestHoldingsQaFinalization(unittest.TestCase):
                 saved = json.loads(state_path.read_text(encoding="utf-8"))
                 rec = saved["update_state"]["tw-etf-holdings"]
                 self.assertEqual(rec["status"], "pending_qa")
-                self.assertNotIn("last_success", rec)
+                self.assertEqual(rec["last_success"], "2026-12-10T01:11:21+08:00")
                 self.assertEqual(us_mod.cmd_holdings_finalize(SimpleNamespace()), 0)
                 finalized = json.loads(state_path.read_text(encoding="utf-8"))
-                self.assertEqual(finalized["update_state"]["tw-etf-holdings"]["status"], "succeeded")
+                final_rec = finalized["update_state"]["tw-etf-holdings"]
+                self.assertEqual(final_rec["status"], "succeeded")
+                self.assertEqual(final_rec["last_success"], final_rec["last_attempt"])
 
     def test_single_failed_retry_keeps_prior_successes_and_returns_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -593,7 +596,20 @@ class TestHoldingsQaFinalization(unittest.TestCase):
                 rec = saved["update_state"]["tw-etf-holdings"]
                 self.assertEqual(rec["status"], "partial")
                 self.assertEqual(rec["failed_sources"], ["usitc"])
-                self.assertNotIn("last_success", rec)
+                self.assertEqual(rec["last_success"], "2026-12-10T01:11:21+08:00")
+
+    def test_new_period_keeps_last_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "fetch-log.json"
+            self._seed(state_path, {"cathay": "succeeded"})
+            with patch.object(us_mod, "STATE_PATH", str(state_path)), \
+                 patch.object(us_mod, "_today", return_value="2027-01-01"), \
+                 patch.object(us_mod, "HOLDINGS_SOURCES", [("cathay", "cathay.py")]), \
+                 patch.object(us_mod.subprocess, "run", return_value=SimpleNamespace(returncode=1)), \
+                 redirect_stdout(StringIO()):
+                us_mod.cmd_holdings_run(SimpleNamespace(dry_run=False, force=False, defer_final_status=True))
+            rec = json.loads(state_path.read_text(encoding="utf-8"))["update_state"]["tw-etf-holdings"]
+            self.assertEqual((rec["period"], rec["last_success"]), ("2027-01-H1", "2026-12-10T01:11:21+08:00"))
 
 
 # ============================================================
@@ -1112,7 +1128,8 @@ def page(symbol="00878", rows=None, date="2026/12/18", title="全部持股"):
         "<html><body>"
         f"<h1>國泰測試 ETF({symbol}.TW)-{title}</h1>"
         f"<div>資料日期：{date}</div>"
-        f"<table>{body}</table>"
+        '<table><tr><td>元大台灣50(0050.TW)</td><td>89.25</td><td>1</td></tr></table>'
+        f'<table id="ctl00_stable3"><tr><th>個股名稱</th><th>投資比例(%)</th><th>持有股數</th></tr>{body}</table>'
         "</body></html>"
     )
 
@@ -1200,13 +1217,40 @@ class MoneyDJAllHoldingsTests(unittest.TestCase):
             with self.assertRaises(module.MoneyDJError):
                 module.parse_moneydj_all(page("00636", rows=base + [("兆易創新(603986.SH)", "0.00", shares)]), "00636")
 
-    def test_rejects_duplicate_ticker_instead_of_silently_overwriting(self):
-        rows = [
-            ("台積電(2330.TW)", "50.00", "1,000"),
-            ("台積電(2330.TW)", "50.00", "2,000"),
-        ]
-        with self.assertRaises(module.MoneyDJError):
-            module.parse_moneydj_all(page(rows=rows), "00878")
+    def test_rejects_same_ticker_with_different_names_and_repeated_table(self):
+        for rows in ([("台積電(2330.TW)", "50.00", "1,000"), ("聯發科(2330.TW)", "50.00", "2,000")],
+                     [("台積電(2330.TW)", "100.00", "1,000")] * 2):
+            with self.subTest(rows=rows), self.assertRaises(module.MoneyDJError):
+                module.parse_moneydj_all(page(rows=rows), "00878")
+
+    def test_keeps_rows_without_code_and_merges_split_positions(self):
+        """實例：00736、00893 等海外持股沒有代號，00770 的 BELFB.US 分兩列，整檔曾因此失敗。"""
+        rows = [("Tesla(TSLA.US)", "80.00", "10"), ("ABB Rg", "15.00", "20"),
+                ("Bel Fuse - Class B(BELFB.US)", "4.00", "112"), ("Bel Fuse - Class B(BELFB.US)", "1.00", "15")]
+        _, items, meta = module.parse_moneydj_all(page("00770", rows=rows), "00770")
+        self.assertEqual(items, [["TSLA.US", "Tesla", 80.0, 10], ["ABB RG", "ABB Rg", 15.0, 20],
+                                 ["BELFB.US", "Bel Fuse - Class B", 5.0, 127]])
+        self.assertEqual(meta["n"], 3)
+
+
+class DelistedEtfTests(unittest.TestCase):
+    def test_delisting_takes_effect_on_official_date(self):
+        self.assertNotIn("00986B", module.delisted_symbols("2026-12-17"))
+        self.assertIn("00986B", module.delisted_symbols("2026-12-18"))
+
+    def test_ftft_skips_delisted_etf_and_keeps_its_holdings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hp = Path(tmp) / "etf-holdings.json"
+            text = json.dumps({"meta": {}, "holdings": {
+                "00986B": {"src": "CMONEY", "asof": "", "items": [["x", "x", 1.0]]},
+                "00905": {"src": "MONEYDJ_ALL", "asof": "2026-12-23"}}})
+            hp.write_text(text, encoding="utf-8")
+            with patch.object(module, "HOLDINGS_PATH", hp), patch.object(sys, "argv", ["x"]), \
+                    patch.object(module, "_taipei_today", return_value="2026-12-25"), \
+                    patch.object(module, "get_fundid_map", return_value={"00986B": 1, "00905": 2}), \
+                    patch.object(module, "get_monthly_urls", return_value={}), patch("sys.stdout", io.StringIO()):
+                self.assertEqual(module.ftft_main(), 0)
+            self.assertEqual(hp.read_text(encoding="utf-8"), text)
 
 
 # ============================================================

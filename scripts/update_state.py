@@ -641,8 +641,11 @@ def cmd_holdings_refresh_meta(args):
     with open(HOLDINGS_PATH, encoding="utf-8") as f:
         doc = json.load(f)
     today = _today()
+    sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+    from data_rules import atomic_write_json, delisted_symbols
+    delisted = delisted_symbols(today)  # 已下市的舊持股保留，但不會再更新，不計入日期摘要
     dates = [_valid_iso_date(str(v.get("asof") or "").replace("/", "-"))
-             for v in doc["holdings"].values() if isinstance(v, dict)]
+             for sym, v in doc["holdings"].items() if isinstance(v, dict) and sym not in delisted]
     known = [d for d in dates if d and d <= today]
     if not known:
         raise StateFileError("ETF 持股沒有任何有效日期，保留原 meta")
@@ -652,8 +655,6 @@ def cmd_holdings_refresh_meta(args):
                "undated_count": len(dates) - len(known)}
     if any(doc["meta"].get(k) != v for k, v in summary.items()):
         doc["meta"].update(summary)
-        sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
-        from data_rules import atomic_write_json
         atomic_write_json(HOLDINGS_PATH, doc)
     state_doc, state = _load_state()
     rec = state.setdefault("tw-etf-holdings", {})
@@ -672,7 +673,8 @@ def cmd_holdings_run(args):
     period = _holdings_period(today)
     rec = state.get("tw-etf-holdings")
     if not isinstance(rec, dict) or rec.get("period") != period:
-        rec = state["tw-etf-holdings"] = {"period": period}
+        last = rec.get("last_success") if isinstance(rec, dict) else None
+        rec = state["tw-etf-holdings"] = {"period": period, **({"last_success": last} if last else {})}
     sources = rec.setdefault("sources", {})
     dry = args.dry_run
     failures = []
@@ -762,7 +764,6 @@ def cmd_holdings_run(args):
         # Per-source evidence is saved now, but task-level success is deferred
         # until the enclosing job has passed QA Gate.
         rec["status"] = "pending_qa"
-        rec.pop("last_success", None)
     else:
         rec["status"] = "succeeded" if all_ok else (
             "partial" if successful_sources or partial_success else "failed"
@@ -807,8 +808,7 @@ def cmd_holdings_finalize(args):
             and sources[name].get("period") == period
             and sources[name].get("status") == "succeeded"
         ]
-        rec["status"] = "partial" if successful else "failed"
-        rec.pop("last_success", None)
+        rec["status"] = "partial" if successful else "failed"  # last_success 保留上次全部成功的時間
     else:
         rec["status"] = "succeeded"
         rec["last_success"] = rec["last_attempt"]
