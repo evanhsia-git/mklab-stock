@@ -7,9 +7,9 @@
     "description": "台灣上市股票基本資料（P6 TW Stock）",
     "status": "active",
     "record_count": 1092,
-    "last_updated": "2026-12-25",
-    "as_of": "2026-12-25",
-    "published_at": "2026-12-25T00:44:11+08:00",
+    "last_updated": "2026-12-26",
+    "as_of": "2026-12-26",
+    "published_at": "2026-12-26T03:16:17+08:00",
     "source": "TWSE、公開資訊觀測站，從 data/stocks.json 整理"
   },
   "items": [
@@ -10951,8 +10951,8 @@
       "market": "TWSE",
       "currency": "TWD",
       "name": "禾碩康-KY",
-      "industry": null,
-      "listing_date": null,
+      "industry": "其他",
+      "listing_date": "2026-12-22",
       "capital_stock": 270000000.0,
       "shares": null,
       "trading_status": "active"
