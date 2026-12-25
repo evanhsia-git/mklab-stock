@@ -713,6 +713,19 @@ class MiIndexRowsBehaviorTests(unittest.TestCase):
         self.assertIsInstance(out, list)
         self.assertTrue(len(out) > 0)
 
+    def test_flat_kept_as_zero(self):
+        # 平盤（符號空白、價差 0.00）是 0，不是缺漏；X＝無比價才留空。
+        cases = {"1303": ("<p> </p>", "0.00", 0.0), "8499": ("<p>X</p>", "0.00", None),
+                 "2330": ("<p style= color:red>+</p>", "55.00", 55.0),
+                 "2317": ("<p style= color:green>-</p>", "1.50", -1.5),
+                 "9999": ("<p> </p>", "--", None)}
+        pad = [[str(3000 + i), "測試", "1", "1", "1", "10", "10", "10", "10", "<p> </p>", "0.00"] for i in range(600)]
+        rows = [[c, "測試", "1", "1", "1", "10", "10", "10", "10", s, d] for c, (s, d, _) in cases.items()] + pad
+        with mock.patch.object(self.mod, "fetch_json",
+                               return_value={"stat": "OK", "tables": [{"data": rows}]}):
+            out = {r["Code"]: r["Change"] for r in self.mod._mi_index_rows("2026-12-24")}
+        self.assertEqual({c: out[c] for c in cases}, {c: v[2] for c, v in cases.items()})
+
     def test_7_idempotent_existing_logic_untouched(self):
         # 情境 7：同日冪等與 stale gate 為 38c07c02 後既有邏輯——防護修改不得觸碰。
         src = open(FETCH, encoding="utf-8").read()

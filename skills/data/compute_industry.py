@@ -74,6 +74,28 @@ def industry_eligible_members(members, series, as_of):
     return out
 
 
+TREND_DAYS = 60
+
+
+def industry_trend(syms, series, n=TREND_DAYS):
+    """產業近 n 個交易日的累計漲跌幅（%），由舊到新，供產業卡片畫走勢線。
+
+    每檔以自己含最新在內的第 n 筆有效收盤為基準（同 cp.calc_chg_td），再對成分股等權平均，
+    所以最後一點就是同期間的報酬率（n=60 時等於 chg_60d）。有效收盤不足 n 筆的個股不納入；
+    當日沒有收盤的個股沿用前一筆。沒有可用成分股時回 []。
+    """
+    members = [c[-n:] for c in (cp._valid_closes(series.get(sym) or []) for sym in syms) if len(c) >= n]
+    axis = sorted({d for closes in members for d, _ in closes})[-n:]
+    totals = [0.0] * len(axis)
+    for closes in members:
+        base, i = closes[0][1], 0
+        for k, day in enumerate(axis):
+            while i + 1 < len(closes) and closes[i + 1][0] <= day:
+                i += 1
+            totals[k] += (closes[i][1] / base - 1) * 100
+    return [round(t / len(members), 2) for t in totals]
+
+
 def main():
     doc = json.load(open(STOCKS, encoding="utf-8"))
     as_of = doc.get("meta", {}).get("as_of")
@@ -100,7 +122,7 @@ def main():
         # Phase 2 修正（Ivan）：樣本先經 industry_eligible_members 日期一致性篩選
         # （price>0＋price_asof=as_of＋K 線最新日=as_of）——過期行情不冒充當日。
         # 舊日曆天欄（w1/m1/m3/m6/y1/y5）保留至前端遷移完成（Phase 4），不刪除。
-        elig_syms = set(industry_eligible_members(members, series, as_of))
+        elig_syms = industry_eligible_members(members, series, as_of)
         td_row = {}
         for _fld, _label in (("chg_5d", "5D"), ("chg_20d", "20D"), ("chg_60d", "60D"),
                              ("chg_120d", "120D"), ("chg_180d", "180D"), ("chg_1y", "1Y")):
@@ -110,6 +132,7 @@ def main():
             td_row[f"n_{_fld[4:]}"] = len(vals)  # 有效樣本數（n_5d/n_20d/…）＝真正參與平均的檔數
         rows.append({
             "nm": nm,
+            "trend_60d": industry_trend(elig_syms, series),
             "chg": round(statistics.mean(chgs), 2),
             "cnt": len(members),          # 成分股總數（一般股票）
             "valid": len(chgs),           # 有有效行情的檔數（漲跌幅統計的分母）
@@ -134,7 +157,7 @@ def main():
         },
         "industry": rows,
     }
-    json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"[compute_industry] ✅ {len(rows)} 個產業，資料日 {as_of}")
 
 

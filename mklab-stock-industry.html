@@ -29,7 +29,7 @@
 <div class="table-wrap"><table id="indBreadthTable"></table></div>
 <p class="muted-small-top">目前僅計算「當日」漲跌分布，52 週創高/創低家數需要後端先預先計算，暫不提供。</p>
 
-<div class="section-title">台灣 33 產業動態（漲跌績效 · 點擊產業看成分股）</div>
+<div class="section-title">台灣 33 產業動態（漲跌績效 · 小圖為近 60 個交易日走勢 · 點擊產業看成分股）</div>
 <div class="grid" id="igrid"></div>
 
 <div class="section-title">產業輪動熱力圖（點擊格子可切換選取的產業）</div>
@@ -70,7 +70,7 @@
       if (d && Array.isArray(d.industry) && d.industry.length) {
         // Phase 4（Ivan）：產業表統一切換 compute_periods 交易日口徑欄位（chg_5d/20d/60d/120d/180d/1y，
         // 與個股、indices 同一單一來源）；舊 w1/m1/m3/m6/y1/y5 為日曆天家族，industry.json 保留相容但前端不再顯示。
-        data = d.industry.map((x, i) => ({ nm: x.nm, chg: x.chg, cnt: x.cnt, top: x.top, chg_5d: x.chg_5d, chg_20d: x.chg_20d, chg_60d: x.chg_60d, chg_120d: x.chg_120d, chg_180d: x.chg_180d, ytd: x.ytd, chg_1y: x.chg_1y }));
+        data = d.industry.map((x, i) => ({ nm: x.nm, chg: x.chg, cnt: x.cnt, top: x.top, trend_60d: x.trend_60d, chg_5d: x.chg_5d, chg_20d: x.chg_20d, chg_60d: x.chg_60d, chg_120d: x.chg_120d, chg_180d: x.chg_180d, ytd: x.ytd, chg_1y: x.chg_1y }));
         renderGrid(); renderPerf(); renderHeatmap();
         // 資料日期以「股票行情」為準；產業統計若不是同一天，明確標示尚未更新
         MKLAB.data.json('stocks').then(sd => {
@@ -101,21 +101,20 @@
 
   let activeInd = null;
 
-  // 用產業已有的「交易日窗口報酬率」（5D/20D/60D/120D/1Y，來自 data/industry.json，
-  // 跟下方「產業輪動熱力圖」同一份真實資料）畫一條簡單趨勢線，不是逐日股價走勢，
-  // 但完全是真實資料，不是亂數假資料。歷史資料不足兩個有效時間窗口時顯示 '—'。
+  // 近 60 個交易日的產業累計漲跌幅（成分股等權平均，由舊到新；data/industry.json 的 trend_60d）。
+  // 漲紅跌綠看整段期間：最後一點與下方熱力圖的 60D 相同。資料不足時顯示 '—'。
   function industrySpark(d) {
-    const pts = [d.chg_5d, d.chg_20d, d.chg_60d, d.chg_120d, d.chg_1y].filter(v => v != null && !isNaN(v));
+    const pts = d.trend_60d || [];
     if (pts.length < 2) return "<span style='opacity:0.3'>—</span>";
-    const min = Math.min(...pts), max = Math.max(...pts), range = (max - min) || 1;
+    const min = Math.min(...pts), range = (Math.max(...pts) - min) || 1;
     const w = 100, h = 28, pad = 2;
     const coords = pts.map((v, i) => {
       const x = (i / (pts.length - 1)) * (w - pad * 2) + pad;
       const y = h - pad - ((v - min) / range) * (h - pad * 2);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     }).join(' ');
-    const color = pts[pts.length - 1] >= pts[0] ? 'var(--up)' : 'var(--down)';
-    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${coords}" fill="none" stroke="${color}" stroke-width="1.5"/></svg>`;
+    const color = pts[pts.length - 1] >= 0 ? 'var(--up)' : 'var(--down)';
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${coords}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
   }
 
   // 從 ALL_STOCKS（全市場個股即時資料）即時算出該產業的領漲/領跌各一檔，
@@ -138,7 +137,7 @@
           <div class="top"><span class="nm text-wrap">${d.nm}</span><span class="chg text-wrap ${MKLAB.chgClass(d.chg)}">${fmtPct(d.chg)}</span></div>
           <div class="meta text-wrap">${d.cnt} 檔</div>
           <div class="meta text-wrap text-xs">${moversHtml}</div>
-          <div class="spark" title="近期報酬率趨勢（5D/20D/60D/120D/1Y 交易日口徑）">${svg}</div>
+          <div class="spark" title="近 60 個交易日走勢">${svg}</div>
         </div>`;
       }).join("");
     }

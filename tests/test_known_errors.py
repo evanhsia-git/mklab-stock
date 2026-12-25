@@ -2646,6 +2646,16 @@ check("PR73 n_* 一致性：32 產業 n_5d＝eligible∩5D 可算檔數（獨立
 check("PR73 平均重算：32 產業 chg_5d＝eligible 檔 5D 等欄平均（可獨立重現）", not _recheck_bad, f"不符 {_recheck_bad[:4]}")
 check("PR73 樣本上限：全產業 n_5d ≤ cnt（不超過成分股總數）",
       all(_ind.get('n_5d', 0) <= _ind['cnt'] for _ind in _inddoc['industry']))
+# 產業走勢線：最後一點＝同口徑報酬；停牌日沿用前一筆；不足 n 筆的個股不納入
+_t_rows = {"AA": [("20261201", 0, 0, 0, 100.0), ("20261202", 0, 0, 0, 110.0), ("20261203", 0, 0, 0, 120.0)],
+           "BB": [("20261130", 0, 0, 0, 200.0), ("20261201", 0, 0, 0, 200.0), ("20261203", 0, 0, 0, 180.0)],
+           "CC": [("20261203", 0, 0, 0, 50.0)]}
+_trend = _cymod.industry_trend(["AA", "BB", "CC"], _t_rows, 3)
+check("產業走勢線：等權平均、由舊到新、停牌沿用前一筆", _trend == [0.0, 5.0, 5.0], f"{_trend}")
+check("產業走勢線：無可用成分股回空清單", _cymod.industry_trend(["CC"], _t_rows, 3) == [])
+_t_bad = [_ind['nm'] for _ind in _inddoc['industry'] if _ind.get('chg_60d') is not None
+          and abs((_ind.get('trend_60d') or [9e9])[-1] - _ind['chg_60d']) > 0.02]
+check("產業走勢線：最後一點與 60D 報酬一致", not _t_bad, f"不符 {_t_bad[:4]}")
 # PR73 過期行情不參與（2026-12-10 Ivan 定案：依執行當下實際資料驗證，不得假設
 # 固定代號永遠沒有行情——6655/1725 在 PR #73 時點 price=null，12-10 班次起已有
 # 有效行情，硬編碼「必須排除」反而錯誤）。規則本身（industry_eligible_members）
