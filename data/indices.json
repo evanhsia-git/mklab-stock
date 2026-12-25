@@ -17,10 +17,10 @@
       "close": 38040.02,
       "prev_close": 37271.13,
       "chg_pct": 2.06,
+      "chg_20d": -3.23,
       "as_of": "2026-12-24",
-      "source": "TWSE MI_INDEX",
-      "finalized": true,
-      "chg_20d": -3.23
+      "source": "yfinance",
+      "finalized": false
     },
     {
       "market": "TW",
@@ -97,44 +97,44 @@
       "name": "上海證券綜合指數",
       "yf": "000001.SS",
       "desc": "上證綜指",
-      "close": 3583.72,
-      "prev_close": 3578.63,
-      "chg_pct": 0.14,
-      "chg_20d": -0.63,
-      "as_of": "2026-12-24"
+      "close": 3557.74,
+      "prev_close": 3583.72,
+      "chg_pct": -0.73,
+      "chg_20d": -3.18,
+      "as_of": "2026-12-25"
     },
     {
       "market": "CN",
       "name": "滬深300",
       "yf": "000300.SS",
       "desc": "滬深300指數",
-      "close": 3929.5,
-      "prev_close": 3929.45,
-      "chg_pct": 0.0,
+      "close": 3902.84,
+      "prev_close": 3929.5,
+      "chg_pct": -0.68,
       "chg_20d": null,
-      "as_of": "2026-12-24"
+      "as_of": "2026-12-25"
     },
     {
       "market": "CN",
       "name": "深證成指",
       "yf": "399001.SZ",
       "desc": "深證成份指數",
-      "close": 10478.06,
-      "prev_close": 10437.29,
-      "chg_pct": 0.39,
-      "chg_20d": -3.11,
-      "as_of": "2026-12-24"
+      "close": 10310.05,
+      "prev_close": 10478.06,
+      "chg_pct": -1.6,
+      "chg_20d": -7.56,
+      "as_of": "2026-12-25"
     },
     {
       "market": "CN",
       "name": "創業板指",
       "yf": "399006.SZ",
       "desc": "創業板指數",
-      "close": 2238.04,
-      "prev_close": 2227.33,
-      "chg_pct": 0.48,
+      "close": 2189.33,
+      "prev_close": 2238.04,
+      "chg_pct": -2.18,
       "chg_20d": null,
-      "as_of": "2026-12-24"
+      "as_of": "2026-12-25"
     },
     {
       "market": "HK",
@@ -174,10 +174,10 @@
       "name": "Nikkei 225",
       "yf": "^N225",
       "desc": "日本最重要指數",
-      "close": 60465.21,
+      "close": 60245.04,
       "prev_close": 60615.39,
-      "chg_pct": -0.25,
-      "chg_20d": 0.66,
+      "chg_pct": -0.61,
+      "chg_20d": 0.29,
       "as_of": "2026-12-25"
     },
     {
@@ -375,11 +375,11 @@
       "yf": "510300.SS",
       "tracks": "CSI300",
       "since": 2012,
-      "close": 4.01,
-      "prev_close": 4.0,
-      "chg_pct": 0.07,
-      "chg_20d": -3.75,
-      "as_of": "2026-12-24"
+      "close": 3.98,
+      "prev_close": 4.01,
+      "chg_pct": -0.7,
+      "chg_20d": -4.9,
+      "as_of": "2026-12-25"
     },
     {
       "market": "CN",
@@ -387,11 +387,11 @@
       "yf": "159915.SZ",
       "tracks": "創業板",
       "since": 2011,
-      "close": 2.25,
-      "prev_close": 2.24,
-      "chg_pct": 0.53,
-      "chg_20d": -8.74,
-      "as_of": "2026-12-24"
+      "close": 2.21,
+      "prev_close": 2.26,
+      "chg_pct": -2.17,
+      "chg_20d": -13.73,
+      "as_of": "2026-12-25"
     },
     {
       "market": "HK",
@@ -423,10 +423,10 @@
       "yf": "1321.T",
       "tracks": "Nikkei225",
       "since": 2001,
-      "close": 629.7,
+      "close": 627.6,
       "prev_close": 632.2,
-      "chg_pct": -0.4,
-      "chg_20d": 0.8,
+      "chg_pct": -0.73,
+      "chg_20d": 0.46,
       "as_of": "2026-12-25"
     },
     {
@@ -435,10 +435,10 @@
       "yf": "1348.T",
       "tracks": "TOPIX",
       "since": 2009,
-      "close": 4105.0,
+      "close": 4097.0,
       "prev_close": 4112.0,
-      "chg_pct": -0.17,
-      "chg_20d": 0.93,
+      "chg_pct": -0.36,
+      "chg_20d": 0.74,
       "as_of": "2026-12-25"
     },
     {
@@ -447,10 +447,10 @@
       "yf": "1306.T",
       "tracks": "TOPIX",
       "since": 2001,
-      "close": 412.8,
+      "close": 411.2,
       "prev_close": 412.9,
-      "chg_pct": -0.02,
-      "chg_20d": 1.2,
+      "chg_pct": -0.41,
+      "chg_20d": 0.81,
       "as_of": "2026-12-25"
     },
     {
@@ -526,10 +526,10 @@
     "btc": {
       "label": "比特幣",
       "unit": "USD",
-      "value": 49324.94,
-      "prev_value": 46965.37,
-      "chg_pct": 5.02,
-      "chg_20d": 6.28,
+      "value": 49422.11,
+      "prev_value": 49187.5,
+      "chg_pct": 0.48,
+      "chg_20d": 6.49,
       "as_of": "2026-12-25",
       "yf": "BTC-USD",
       "desc": "比特幣兌美元現貨價格"
@@ -537,10 +537,10 @@
     "copper": {
       "label": "銅期貨",
       "unit": "USD/lb",
-      "value": 5.51,
+      "value": 5.45,
       "prev_value": 5.41,
-      "chg_pct": 1.89,
-      "chg_20d": -0.06,
+      "chg_pct": 0.81,
+      "chg_20d": -1.12,
       "as_of": "2026-12-24",
       "yf": "HG=F",
       "desc": "COMEX 銅期貨近月合約 (領先經濟指標)"
