@@ -1,4 +1,4 @@
-name: Rust benchmark - Python baseline
+name: Rust benchmark - Python and Rust core comparisons
 
 on:
   workflow_dispatch:
@@ -7,6 +7,7 @@ on:
     paths:
       - "benchmarks/**"
       - "skills/data/compute_periods.py"
+      - "skills/data/compute_indicators.py"
       - "data/kline/006201.json"
       - "data/kline/00858.json"
       - "data/kline/00877.json"
@@ -22,28 +23,32 @@ concurrency:
 jobs:
   python-baseline:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - name: Run read-only Python baseline
+      - name: Run read-only Python compute_periods baseline
         run: python benchmarks/compute_periods_bench.py --iterations 2 --warmups 2 --rounds 7
+      - name: Run read-only Python compute_indicators baseline
+        run: python benchmarks/compute_indicators_bench.py --iterations 5 --warmups 2 --rounds 7
       - name: Set up stable Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       - name: Run Rust parity unit tests
         run: cargo test --locked --manifest-path benchmarks/rust/compute-periods/Cargo.toml
-      - name: Build Rust prototype (compile time excluded from runtime)
+      - name: Build Rust prototypes (compile time excluded from runtime)
         run: |
           mkdir -p benchmark-results
           /usr/bin/time -f "%e" -o benchmark-results/rust-compile-seconds.txt cargo build --release --locked --manifest-path benchmarks/rust/compute-periods/Cargo.toml
-      - name: Compare Rust with Python on identical inputs
+      - name: Compare Rust compute_periods with Python
         run: python benchmarks/compare_rust.py --binary benchmarks/rust/compute-periods/target/release/compute-periods-bench
-      - name: Upload benchmark report
+      - name: Compare Rust compute_indicators with Python
+        run: python benchmarks/compare_indicators_rust.py --binary benchmarks/rust/compute-periods/target/release/compute-indicators-bench
+      - name: Upload benchmark reports
         uses: actions/upload-artifact@v6
         with:
-          name: compute-periods-python-baseline
+          name: python-rust-core-benchmark-reports
           path: benchmark-results/
           if-no-files-found: error
           retention-days: 30
