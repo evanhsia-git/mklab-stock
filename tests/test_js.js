@@ -1499,7 +1499,7 @@ const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} 應�
 const list = v => JSON.parse(JSON.stringify(v));   // 去除 vm 沙箱的原型差異
 const ev = o => Object.assign({ sym: '0000', type: 'split', status: 'done', source: '測試', cash_refund: 0 }, o);
 const kl = (pairs, events) => {
-  const actions = R.actionsFor({ actions: events || [] }, '0000');
+  const actions = R.actionsFor(events || []);
   const adj = R.adjustRows(pairs.map(p => ({ d: p[0], c: p[1] })), actions);
   return { rows: adj.rows, applied: adj.applied, actions };
 };
@@ -1540,21 +1540,19 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     assert.strictEqual(s.final, 100);
     assert.strictEqual(s.baseRaw, 220);
   });
-  await t('loadKline：自動套用登記表；登記表讀不到時回傳 null，且之後可重試', async () => {
-    let broken = true;
-    const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
-      fetch: async () => ({ ok: true, json: async () => ({ asof: 'x', rows: SPLIT_ROWS.map(r => [r[0], r[1], r[1], r[1], r[1]]) }) }),
-      window: { MKLAB: { data: { json: async () => { if (broken) throw new Error('x'); return { actions: [SPLIT] }; } } } },
-    });
+  const bar = ([d, c]) => [d, c, c, c, c, null];
+  await t('loadKline：依檔案的 actions 還原；缺少 actions 時回傳 null，且之後可重試', async () => {
+    const doc = { asof: 'x', rows: SPLIT_ROWS.map(bar) };
+    const { exports: RR } = loadScript('assets/js/mklab-returns.js', { fetch: async () => ({ ok: true, json: async () => doc }), window: { MKLAB: { data: {} } } });
     assert.strictEqual(await RR.loadKline('0000'), null);
-    broken = false;
+    doc.actions = [SPLIT];
     near((await RR.loadKline('0000')).rows[0].c, 10);
   });
-  await t('loadKline：美股讀建置時產生的日線，台股讀 K 線；開高低一併還原，缺值以收盤代替', async () => {
+  await t('loadKline：四類讀各自資料夾、格式相同；開高低一併還原，缺值以收盤代替', async () => {
     const urls = [];
     const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
-      fetch: async u => { urls.push(u); return { ok: true, json: async () => ({ asof: 'x', rows: [['2026-12-21', null, 102, 98, 100, 500], ['2026-12-22', 108, 112, 106, 110]] }) }; },
-      window: { MKLAB: { data: { json: async () => ({ actions: [] }) } } },
+      fetch: async u => { urls.push(u); return { ok: true, json: async () => ({ asof: 'x', actions: [], rows: [['2026-12-21', null, 102, 98, 100, 500], ['2026-12-22', 108, 112, 106, 110, null]] }) }; },
+      window: { MKLAB: { data: { json: async name => { assert.strictEqual(name, 'us-etf/us-etf-info'); return { items: [{ sym: 'VOO' }] }; } } } },
     });
     const k = await RR.loadKline('BRK-B');
     near(B.lump(k, '2026-12-21', 1000).pnl, 100);
@@ -1562,8 +1560,8 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     assert.strictEqual(k.rows[1].v, null);
     const adj = R.adjustRows([{ d: '2026-03-24', o: 220, h: 440, l: 110, c: 440, v: 10 }, { d: '2026-03-31', o: 20, h: 20, l: 20, c: 20 }], [SPLIT]).rows[0];
     assert.deepStrictEqual(list(adj), { d: '2026-03-24', o: 10, h: 20, l: 5, c: 20, v: 220, raw: 440 });
-    await RR.loadKline('00878');
-    assert.deepStrictEqual(urls, ['data/us/ohlc/BRK-B.json', 'data/kline/00878.json']);
+    for (const sym of ['VOO', '00878', '2330']) await RR.loadKline(sym);
+    assert.deepStrictEqual(urls, ['data/us-stock/history/BRK-B.json', 'data/us-etf/history/VOO.json', 'data/tw-etf/history/00878.json', 'data/tw-stock-twse/history/2330.json']);
   });
   await t('扣款日：各時區都不漂移（每週同星期、每月同日、月底取當月最後一天）', () => {
     const old = process.env.TZ;
@@ -1683,8 +1681,8 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
   await t('loadMarket：全市場收盤價套用分割還原，讀取失敗回傳 null 且可重試', async () => {
     let ok = false;
     const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
-      fetch: async () => ({ ok, status: 500, json: async () => ({ dates: ['2026-03-24', '2026-03-25', '2026-03-31'], etf: ['0000'], names: { '0000': '測' }, stocks: { '0000': [440, null, 20], A1: [1, 2, 3] } }) }),
-      window: { MKLAB: { data: { json: async () => ({ actions: [SPLIT] }) } } },
+      fetch: async () => ({ ok, status: 500, json: async () => ({ dates: ['2026-03-24', '2026-03-25', '2026-03-31'], etf: ['0000'], names: { '0000': '測' }, stocks: { '0000': [440, null, 20], A1: [1, 2, 3] }, actions: { '0000': [SPLIT] } }) }),
+      window: { MKLAB: { data: {} } },
     });
     assert.strictEqual(await RR.loadMarket('tw'), null);
     ok = true;
