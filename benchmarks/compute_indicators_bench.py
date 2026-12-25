@@ -12,7 +12,7 @@ def load_datasets():
     for symbol in DATASETS:
         path=ROOT/"data"/"kline"/(symbol+".json")
         raw=path.read_bytes(); doc=json.loads(raw)
-        rows=[tuple(row) for row in doc.get("rows",[])]
+        rows=[(str(row[0]).replace("-","").replace("/",""), *row[1:]) for row in doc.get("rows",[])]
         if not rows: raise RuntimeError("empty K-line dataset: "+str(path))
         loaded[symbol]=rows
         source[symbol]={"path":path.relative_to(ROOT).as_posix(),"sha256":hashlib.sha256(raw).hexdigest(),"rows":len(rows),"asof":doc.get("asof")}
