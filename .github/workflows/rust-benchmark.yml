@@ -1,0 +1,39 @@
+name: Rust benchmark - Python baseline
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "benchmarks/**"
+      - "skills/data/compute_periods.py"
+      - "data/kline/006201.json"
+      - "data/kline/00858.json"
+      - "data/kline/00877.json"
+      - ".github/workflows/rust-benchmark.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-benchmark-\${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  python-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Run read-only Python baseline
+        run: python benchmarks/compute_periods_bench.py --iterations 20 --warmups 3 --rounds 10
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v6
+        with:
+          name: compute-periods-python-baseline
+          path: benchmark-results/
+          if-no-files-found: error
+          retention-days: 30
