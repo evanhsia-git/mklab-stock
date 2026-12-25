@@ -1,0 +1,8 @@
+[package]
+name = "compute-periods-bench"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "compute-periods-bench"
+path = "src/main.rs"
