@@ -348,8 +348,8 @@ check("P1-3 頁面標題各頁不同", len(titles) == len(set(titles)))
 
 # 研究頁啟動流程（導覽、抽屜、個股清單、資料日期）
 check("Research 啟動流程含 initDrawer/Shell.mount/loadAll", all(k in rh for k in ["MKLAB.initDrawer()", "MKLAB.Shell.mount({ active: 'research' })", "loadAll();"]))
-# 較慢的大盤檔或舊的個股請求不得蓋掉目前選取的個股 K 線（標題是個股、圖卻是大盤）
-check("Research 大盤 K 線不覆蓋已選個股", "if (klShowIndex) loadKLine();" in rh and rh.count("if (req !== klReq) return;") == 2)
+# 較慢的舊請求不得蓋掉目前選取的個股 K 線與小卡清單（標題與圖不是同一檔）
+check("Research 較慢的舊請求不覆蓋已選個股", "if (sym !== currentSym) return;" in rh and "if (watcher !== seen) return;" in rh)
 # 產業頁日期以行情日期為準
 ih = _rtext('mklab-stock-industry.html')
 check("產業頁資料日期改用股票行情日期", "MKLAB.data.json('stocks')" in ih and "產業統計日期" in ih)

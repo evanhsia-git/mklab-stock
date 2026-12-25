@@ -11,6 +11,7 @@ import os
 import re
 import secrets
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -237,31 +238,30 @@ def write_us_ohlc(output_dir: Path) -> int:
 def write_market_closes(output_dir: Path) -> dict[str, int]:
     """把各市場全部標的的收盤價整理成一檔 data/market-closes/{tw,us}.json，供強勢股輪動回測一次讀取。
 
-    取自網站輸出的日線（須在 add_tw_volume、write_us_ohlc 之後執行），只寫入網站輸出。
-    stocks 為 {代號: 與 dates 對齊的收盤價}，沒有成交的日期為 null；etf 列出屬於 ETF 等非個股的代號。
+    只寫入網站輸出。stocks 為 {代號: 與 dates 對齊的實際收盤價}，沒有成交的日期為 null；etf 列出 ETF 的代號；
+    actions 為還原所需的事件，格式與個股檔相同。
     """
-    def load(rel: str, key: str) -> list:
-        try:
-            return json.loads((ROOT / rel).read_text(encoding="utf-8"))[key]
-        except (OSError, ValueError, KeyError):
-            return []
-    us_etf = {r["sym"].replace(".", "-") for r in load("data/us/us-etfs.json", "etfs")}
-    names = {r["sym"]: r["name"] for r in load("data/stocks.json", "stocks")}
+    try:
+        names = {r["sym"]: r["name"] for r in json.loads((ROOT / "data" / "stocks.json").read_text(encoding="utf-8"))["stocks"]}
+    except (OSError, ValueError, KeyError):
+        names = {}
     target = output_dir / "data" / "market-closes"
     target.mkdir(parents=True, exist_ok=True)
     counts = {}
-    for market, rel in (("tw", "data/kline"), ("us", "data/us/ohlc")):
-        closes = {}
-        for path in sorted((output_dir / rel).glob("*.json")):
-            rows = json.loads(path.read_text(encoding="utf-8")).get("rows") or []
-            closes[path.stem] = {r[0]: r[4] for r in rows if r[0] >= MARKET_CLOSES_START and r[4]}
-        closes = {sym: days for sym, days in closes.items() if days}
+    for market, domains in (("tw", ("tw-stock-twse", "tw-etf")), ("us", ("us-stock", "us-etf"))):
+        closes, actions, etf = {}, {}, []
+        for domain in domains:
+            series = price_history.load_rows(domain, ROOT)
+            found = {sym: {r[0]: r[4] for r in rows if r[0] >= MARKET_CLOSES_START} for sym, rows in series.items()}
+            found = {sym: days for sym, days in found.items() if days}
+            closes.update(found)
+            actions.update((s, a) for s, a in price_history.load_actions(domain, series, ROOT).items() if s in found)
+            if domain.endswith("etf"):
+                etf = sorted(found)
         dates = sorted({day for days in closes.values() for day in days})
         doc = {
-            "dates": dates,
-            "etf": [s for s in closes if (s.startswith("0") if market == "tw" else s in us_etf)],
-            "names": {s: names[s] for s in closes if s in names} if market == "tw" else {},
-            "stocks": {s: [days.get(d) for d in dates] for s, days in closes.items()},
+            "dates": dates, "etf": etf, "names": {s: names[s] for s in closes if s in names} if market == "tw" else {},
+            "stocks": {s: [days.get(d) for d in dates] for s, days in sorted(closes.items())}, "actions": actions,
         }
         (target / f"{market}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         counts[market] = len(closes)
@@ -325,6 +325,7 @@ def main() -> None:
     print(f"US OHLC series: {write_us_ohlc(OUTPUT)} symbols.")
     print(f"Market closes: {write_market_closes(OUTPUT)}.")
     print(f"Per-symbol history: {price_history.write_site(OUTPUT, ROOT)}.")
+    subprocess.run(["node", str(Path(__file__).with_name("build_strategy_signals.js")), str(OUTPUT)], check=True)
     audit_status = write_audit_status(OUTPUT)
     print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")
 

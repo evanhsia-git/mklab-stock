@@ -18,40 +18,47 @@
 
 
 
-<div class="layout">
-  <div class="panel">
-    <h3>個股選擇</h3>
-    <div class="row-input">
-      <input id="symQ" placeholder="搜尋代號，如 2330" onkeydown="if(event.key==='Enter')searchSym()">
-      <button onclick="searchSym()">搜尋</button>
-    </div>
-    <div class="symlist" id="symList"></div>
+<div class="page-research">
+<div class="rk-bar">
+  <div class="kline-toolbar" id="rkMarket"><button data-v="tw">台股</button><button data-v="us">美股</button></div>
+  <div class="row-input">
+    <input id="symQ" placeholder="搜尋代號或名稱" onkeydown="if(event.key==='Enter')searchSym()">
+    <button onclick="searchSym()">搜尋</button>
   </div>
+</div>
+<div class="symlist rk-hits" id="symList"></div>
 
-  <div>
-    <div class="card" id="infoCard"><p class="text-muted text-center">請選擇個股</p></div>
+<div class="rk-strat" id="rkStrat"></div>
+<p class="rk-rule" id="rkRule"></p>
 
-    <div class="card">
-      <h3 id="chartTitle">大盤走勢參考（TWII 加權指數 · 近 1 年，非個股價格走勢）</h3>
-      <div class="kline-toolbar">
-        <button onclick="klAddIndicator('MACD')" class="btn btn-secondary btn-sm">MACD</button>
-        <button onclick="klAddIndicator('KDJ')" class="btn btn-secondary btn-sm">KD</button>
-        <button onclick="klClear()" class="btn btn-ghost btn-sm">清除</button>
-      </div>
-      <div id="tvChart" style="height:440px;"></div>
-      <div id="klStats" class="muted-small-top">拖曳工具列 ▭ 圖示可框選區間查看統計</div>
+<div class="card rk-main" id="rkMain">
+  <div class="rk-top">
+    <div><div class="rk-name" id="rkName">載入中…</div><div id="rkPrice"></div></div>
+    <div class="rk-tools">
+      <div class="kline-toolbar" id="rkRange"><button data-v="22">1月</button><button data-v="65">3月</button><button data-v="130">半年</button><button data-v="260">1年</button><button data-v="99999">全部</button></div>
+      <div class="kline-toolbar" id="rkInd"><button data-v="MA">均線</button><button data-v="KD">KD</button><button data-v="MACD">MACD</button></div>
     </div>
-
-    <div class="card">
-          <h3>基本面指標（非完整財報）</h3>
-          <div class="table-wrap" style="position:relative;">
-            <table id="finTable"></table>
-            <div id="finTablePlaceholder" class="text-muted text-center py-4" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">
-              請選擇個股以顯示財報摘要
-            </div>
-          </div>
-        </div>
   </div>
+  <div class="rk-body">
+    <div class="rk-side"><small>近 20 日走勢</small><div id="rkSpark"></div><dl class="rk-stats" id="rkStats"></dl></div>
+    <div>
+      <div class="rk-read" id="rkRead"></div>
+      <div class="rk-chart" id="tvChart" role="img" aria-label="K 線與成交量圖"></div>
+      <div id="klStats" class="muted-small-top"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title" id="rkTitle"></div>
+<div class="rk-cards" id="rkCards"></div>
+<button class="btn rk-more" id="rkMore">顯示更多</button>
+
+<div class="card" id="infoCard"></div>
+
+<div class="card" id="finCard">
+  <h3>基本面指標（非完整財報）</h3>
+  <div class="table-wrap"><table id="finTable"></table></div>
+</div>
 </div>
 
 <div class="card">
@@ -74,193 +81,271 @@
 <script src="assets/js/table-views.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
+<script src="assets/js/mklab-returns.js"></script>
+<script src="assets/js/mklab-backtest.js"></script>
 <script>
-// Static fallback data
-// P0-5：已移除硬編碼測試行情（原含台積電 1050、鴻海 215 等假價格），不得作為正式 fallback
-const STATIC = {};
+  // P0-5：不得硬編碼測試行情；載入失敗時顯示錯誤，不以任何替代行情填補
+  let STOCKS = {};     // 台股清單（多股比較也使用）
+  let US = null;       // 美股清單，第一次需要時才載入
+  let finTable = null;
+  let currentSym = '';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const CARD_COUNT = 10;
+  let cardLimit = CARD_COUNT;
+  let signals = null;  // data/strategy-signals.json；讀不到時只顯示自選與市值清單
+  let strat = '';      // 目前選的策略，空字串為自選與市值清單
+  const listed = { tw: [], us: [] };  // 依市值排序的代號
+  const TOP = 5;                          // 初始清單：大盤、個股市值前 5 大、ETF 市值前 5 大
+  const INDEX = '^TWII';
+  const HINT = '圖右上角圖示由左到右：框選區間看漲跌、清除框選、原始顯示。價格已還原分割與減資';
+  const ORIGINAL = { range: 22, MA: true, KD: false, MACD: false };
+  const view = Object.assign({}, ORIGINAL);
+  let main = null;     // 目前的大圖
+  let minis = [];      // 小卡的圖
+  let seen = null;     // 小卡捲動到畫面附近才載入
 
-let STOCKS = {};
-let finTable = null;
-let currentSym = '';
+  const bySize = all => Object.keys(all).sort((a, b) => (all[b].market_cap || all[b].net_assets || 0) - (all[a].market_cap || all[a].net_assets || 0));
+  const isUs = sym => MKLAB.returns.isUs(sym);
+  const book = us => (us ? US : STOCKS) || {};
+  const px = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  /** 台股以張、美股以萬股為單位，數字很大時再進位 */
+  function volumeText(v, us) {
+    if (v == null) return '—';
+    if (us) return v >= 1e8 ? (v / 1e8).toFixed(2) + ' 億股' : Math.round(v / 1e4).toLocaleString() + ' 萬股';
+    return v >= 1e8 ? (v / 1e7).toFixed(1) + ' 萬張' : Math.round(v / 1e3).toLocaleString() + ' 張';
+  }
+  const change = (rows, i, k) => i >= k ? (rows[i].c / rows[i - k].c - 1) * 100 : null;
+  const toChart = rows => rows.map(r => ({ time: r.d, open: r.o, high: r.h, low: r.l, close: r.c, volume: r.v }));
+  function priceHtml(rows) {
+    const i = rows.length - 1, pct = change(rows, i, 1), d = i ? rows[i].c - rows[i - 1].c : 0;
+    return `<div class="rk-price ${MKLAB.chgClass(pct)}"><b>${px(rows[i].c)}</b>${pct == null ? '' : (d > 0 ? '▲' : d < 0 ? '▼' : '') + px(Math.abs(d)) + '（' + MKLAB.cellPct(pct) + '）'}</div>`;
+  }
+  const infoOf = sym => sym === INDEX ? { name: '加權指數' } : book(isUs(sym))[sym];
+  const nameHtml = sym => `${esc((infoOf(sym) || {}).name || sym)}<small>${sym === INDEX ? '台股大盤' : esc(sym)}</small>`;
 
-function loadAll() {
-  return MKLAB.data.stocks().then(d => {
-    if (d && Array.isArray(d) && d.length) {
+  /** 日線：大盤讀 twii_kdata.js（沒有成交量），其餘讀個股檔 */
+  function loadRows(sym) {
+    if (sym !== INDEX) return MKLAB.returns.loadKline(sym);
+    return MKLAB.data.jsData('twii_kdata.js', 'TWII_KDATA')
+      .then(() => ({ rows: window.TWII_KDATA.map(r => ({ d: r.time, o: r.open, h: r.high, l: r.low, c: r.close, v: null })) })).catch(() => null);
+  }
+
+  function loadUs() {
+    if (US) return Promise.resolve();
+    return Promise.all([MKLAB.data.usStocks(), MKLAB.data.usEtfs()]).then(([s, e]) => {
       const o = {};
-      d.forEach(s => { if (s.sym) o[s.sym] = { name: s.name, price: s.price, chg: s.chg, pe: s.pe, pb: s.pb, roe: s.roe, roa: s.roa, eps: s.eps, rsi14: s.rsi14, ma5: s.ma5, ma10: s.ma10, ma20: s.ma20, ma30: s.ma30, macd_dif: s.macd_dif, macd_dea: s.macd_dea, macd_hist: s.macd_hist, kd_k: s.kd_k, kd_d: s.kd_d, corporate_action: s.corporate_action || null }; });
-      STOCKS = Object.assign({}, STATIC, o);
-    } else {
-      STOCKS = Object.assign({}, STATIC);
-    }
-    renderList();
-    return MKLAB.data.json('stocks');
-  }).then(meta => {
-    const asof = MKLAB.applyFreshness(meta);
-    const q = new URLSearchParams(location.search).get('sym');
-    if (q && STOCKS[q]) selectSym(q);
-    else loadKLine();
-  }).catch((e) => {
-    STOCKS = Object.assign({}, STATIC);
-    renderList();
-    const box = document.getElementById('symList');
-    if (box && !Object.keys(STOCKS).length) box.innerHTML = '<div class="text-muted text-sm">股票資料載入失敗，請稍後重新整理（不顯示任何替代行情）</div>';
-    MKLAB.setFreshness(null);
-    loadKLine();
-  });
-}
-
-function searchSym() {
-  const v = document.getElementById('symQ').value.trim().toUpperCase();
-  if (!v) return renderList();
-  const hits = Object.keys(STOCKS).filter(k => k.includes(v) || (STOCKS[k].name || '').includes(v)).slice(0, 12);
-  document.getElementById('symList').innerHTML = hits.map(k => `<div data-s="${k}" onclick="selectSym('${k}')">${k} ${STOCKS[k].name || ''}</div>`).join('') || '<div class="text-muted text-sm text-center py-2">無符合代號</div>';
-  if (hits.length === 1 && STOCKS[hits[0]]) selectSym(hits[0]);
-}
-
-function renderList() {
-  const keys = Object.keys(STOCKS).slice(0, 20);
-  document.getElementById('symList').innerHTML = keys.map(s => `<div data-s="${s}" onclick="selectSym('${s}')">${s} ${STOCKS[s].name || ''}</div>`).join('');
-}
-
-function selectSym(sym) {
-  if (!STOCKS[sym]) return;
-  currentSym = sym;
-  document.querySelectorAll('#symList div').forEach(d => d.classList.toggle('on', d.dataset.s === sym));
-  const m = STOCKS[sym];
-  const chgCls = MKLAB.chgClass(m.chg), chgTxt = MKLAB.cellPct(m.chg);
-  const kv = (k, v) => '<div><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
-  // 公司行為標註（分割／反分割／減資）：價格一律顯示原始價，只加標籤。
-  // ratio 語意＝新股/舊股：7＝1拆7、0.25＝4併1、0.75＝25%減資。
-  const ca = m.corporate_action || {};
-  const caRatio = ca.ratio != null ? Number(ca.ratio) : null;
-  let caTxt = '';
-  if (caRatio > 0 && caRatio !== 1) {
-    if (ca.type === 'reverse_split') caTxt = `反分割 ${Math.round(1 / caRatio)}:1`;
-    else if (ca.type === 'capital_reduction') {
-      caTxt = `減資 ${Math.round((1 - caRatio) * 100)}%`
-        + (ca.cash_refund ? `（每股退還 ${ca.cash_refund} 元）` : '');
-    } else if (ca.type === 'stock_dividend') caTxt = `配股 每仟股 ${Number(((caRatio - 1) * 1000).toFixed(1))} 股`;
-    else caTxt = `已分割 ${Number(caRatio.toFixed(2))}:1`;
-  } else if (ca.status === 'planned') {
-    // 官方預告（證交所 TWTBAU1）自動登錄：還沒有官方比率，只標示事件即將發生，不寫任何數字
-    caTxt = ca.type === 'capital_reduction' ? '減資預告'
-      : ca.type === 'reverse_split' ? '反分割預告' : '分割預告';
+      // 個股檔以連字號命名（BRK-B）
+      [...s.stocks, ...e.etfs].forEach(r => { o[r.sym.replace('.', '-')] = r; });
+      US = o;
+      listed.us = bySize(o);
+    });
   }
-  const caBadge = caTxt ? ` <span class="ca-badge">${caTxt}</span>` : '';
-  document.getElementById('infoCard').innerHTML =
-    '<h3>' + sym + ' ' + m.name + ' <span class="' + chgCls + '">' + chgTxt + '</span>' + caBadge + '</h3>' +
-    '<div class="kv">' +
-      kv('價格', m.price != null ? m.price : '-') +
-      kv('PE', m.pe != null ? m.pe : '-') +
-      kv('PB', m.pb != null ? m.pb : '-') +
-      kv('ROE', (m.roe != null ? m.roe.toFixed(1) : '-') + '%') +
-      kv('EPS(年化)', m.eps != null ? m.eps : '-') +
-      kv('ROA', (m.roa != null ? m.roa.toFixed(1) : '-') + '%') +
-    '</div>' +
-    '<div class="kv" style="margin-top:8px;">' +
-      kv('RSI(14)', m.rsi14 != null ? m.rsi14 : '-') +
-      kv('MA5', m.ma5 != null ? m.ma5 : '-') +
-      kv('MA20', m.ma20 != null ? m.ma20 : '-') +
-      kv('MACD柱狀', m.macd_hist != null ? m.macd_hist : '-') +
-      kv('KD-K', m.kd_k != null ? m.kd_k : '-') +
-      kv('KD-D', m.kd_d != null ? m.kd_d : '-') +
-    '</div>';
-  // 個股 K 線：載入 data/kline/{代號}.json；無檔案時退回大盤走勢並明確標示
-  loadStockKLine(sym, STOCKS[sym] && STOCKS[sym].name);
-  const finRow = Object.assign({ sym: sym }, m);
-  if (!finTable) {
-    finTable = MKLAB.DataTable('finTable', { rows: [finRow] });
-  } else {
-    finTable.setRows([finRow]);
+
+  function loadAll() {
+    return MKLAB.data.stocks().then(d => {
+      (Array.isArray(d) ? d : []).forEach(s => { if (s.sym) STOCKS[s.sym] = s; });
+      if (!Object.keys(STOCKS).length) throw new Error('沒有股票資料');
+      listed.tw = bySize(STOCKS);
+      return MKLAB.data.json('stocks');
+    }).then(meta => { MKLAB.applyFreshness(meta); }).catch(() => {
+      $('symList').innerHTML = '<div class="text-muted text-sm">股票資料載入失敗，請稍後重新整理（不顯示任何替代行情）</div>';
+      MKLAB.setFreshness(null);
+    }).then(() => MKLAB.data.json('strategy-signals').then(d => { signals = d; }).catch(() => {})).then(() => {
+      const q = (new URLSearchParams(location.search).get('sym') || '').toUpperCase();
+      return q && isUs(q) ? openMarket(true, q) : openMarket(false, q);
+    });
   }
-  // hide placeholder when table has data
-  const placeholder = document.getElementById('finTablePlaceholder');
-  if (placeholder) placeholder.style.display = 'none';
-}
 
-</script>
-</main>
+  /** 該市場要顯示的代號：選了策略時為訊號標的（市值大到小），否則為大盤、個股與 ETF 市值各前 5 大。美股沒有大盤的開高低資料，不列 */
+  function picks(us) {
+    const all = book(us), sorted = listed[us ? 'us' : 'tw'];
+    if (strat) { const hit = new Set(signals[us ? 'us' : 'tw'].hits[strat]); return sorted.filter(s => hit.has(s)); }
+    return [...(us ? [] : [INDEX]), ...sorted.filter(s => !isEtf(s)).slice(0, TOP), ...sorted.filter(isEtf).slice(0, TOP)];
+  }
+  const isEtf = s => isUs(s) ? 'net_assets' in US[s] : STOCKS[s].security_type === 'etf';
+  function tagOf(sym, us) {
+    if (strat || sym === INDEX) return '';
+    const rank = picks(us).filter(s => s !== INDEX && isEtf(s) === isEtf(sym)).indexOf(sym) + 1;
+    return `<span class="rk-tag">${isEtf(sym) ? 'ETF' : '個股'}市值第 ${rank}</span>`;
+  }
 
-<script>
-  // 個股 K 線（data/kline/{代號}.json，Build-Time 產生；取代大盤走勢顯示）
-  // klReq：每次選股遞增。較慢的舊請求（含大盤檔）不得蓋掉目前選取的個股圖。
-  let klReq = 0;
-  let klShowIndex = true;  // 目前應顯示大盤（未選個股，或個股沒有走勢檔）
-  function loadStockKLine(sym, name) {
-    const req = ++klReq;
-    klShowIndex = false;
-    const el = document.getElementById('tvChart');
-    const title = document.getElementById('chartTitle');
-    fetch('data/kline/' + encodeURIComponent(sym) + '.json', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (doc) {
-        if (req !== klReq) return;
-        const data = doc.rows.map(function (x) { return { time: x[0], open: x[1], high: x[2], low: x[3], close: x[4] }; });
-        // 標題依檔案實際涵蓋範圍顯示，不硬寫「近 1 年」——部分 ETF 已回補上市以來全歷史
-        if (title) {
-          const n = data.length;
-          const span = n > 1 ? (data[0].time + ' ～ ' + data[n - 1].time) : String(doc.asof || '');
-          title.textContent = '個股走勢：' + sym + ' ' + (name || '') + '（' + span + '，共 ' + n + ' 筆，收盤資料 ' + doc.asof + '）';
-        }
-        if (klInst) { klInst.dispose(); klInst = null; }
-        el.innerHTML = '';
-        klInst = MKLAB.chart.createKline(el, data, { name: '日K', indicators: klIndState, onBrush: klShowBrush });
-      })
-      .catch(function () {
-        if (req !== klReq) return;
-        klShowIndex = true;
-        if (title) title.textContent = '大盤走勢參考（TWII 加權指數 · 近 1 年，無此個股走勢檔）';
-        loadKLine();
+  // 策略小圖示：[一般線, 重點線]，畫在 52×30 的範圍
+  const ICONS = {
+    '': ['4,24 16,16 28,20 48,6', ''],
+    ma: ['4,10 48,17', '4,24 20,21 48,5'],
+    rsi: ['4,22 48,22', '4,8 16,14 26,27 36,16 48,10'],
+    kd: ['4,18 20,24 34,18 48,12', '4,12 18,27 32,14 48,4'],
+    macd: ['8,25 8,18 M17,25 17,21', '30,25 30,16 M40,25 40,7'],
+    breakout: ['4,13 48,13', '4,25 14,18 24,23 34,16 48,4'],
+    volume: ['8,27 8,20 M18,27 18,22 M28,27 28,18', '40,27 40,5'],
+  };
+  function renderStrategies(us) {
+    const box = signals && signals[us ? 'us' : 'tw'];
+    if (!box) { $('rkStrat').innerHTML = ''; $('rkRule').textContent = ''; return; }
+    const all = book(us), defs = MKLAB.backtest.STRATEGIES;
+    $('rkStrat').innerHTML = ['', ...Object.keys(box.hits)].map(k =>
+      `<button data-k="${k}" class="${k === strat ? 'on' : ''}"><svg viewBox="0 0 52 30" aria-hidden="true"><path d="M${ICONS[k][0]}"/>${ICONS[k][1] ? `<path class="hot" d="M${ICONS[k][1]}"/>` : ''}</svg>` +
+      `<span>${k ? defs[k].label.replace('與停損停利', '') : (us ? '市值前 5' : '大盤／市值')}</span><small>${k ? box.hits[k].filter(s => all[s]).length + ' 檔' : '預設'}</small></button>`).join('');
+    $('rkStrat').classList.toggle('many', $('rkStrat').children.length > 12);
+    const def = defs[strat];
+    $('rkRule').textContent = def ? `${box.asof} 收盤出現買進訊號（掃描 ${box.scanned.toLocaleString()} 檔${def.needsVolume && box.noVolume ? `，其中 ${box.noVolume} 檔尚缺當日成交量、無法判斷` : ''}）。規則：${def.rule}參數：${def.params.filter(p => !['stop', 'take'].includes(p.key)).map(p => p.label + ' ' + p.value).join('、')}。訊號不代表之後會上漲。`
+      : '策略與預設參數和回測頁相同，每日收盤後自動掃描。';
+  }
+
+  function openMarket(us, sym) {
+    if (sym) strat = '';
+    cardLimit = CARD_COUNT;
+    document.querySelectorAll('#rkMarket button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'us') === us));
+    $('symList').innerHTML = '';
+    return (us ? loadUs() : Promise.resolve()).then(() => {
+      const target = sym && infoOf(sym) ? sym : picks(us)[0];
+      if (sym && target !== sym) $('symList').innerHTML = `<div class="text-muted text-sm">找不到代號 ${esc(sym)}</div>`;
+      renderStrategies(us);
+      $('rkMain').style.display = target ? '' : 'none';
+      currentSym = target || (us ? 'US' : '0');
+      if (target) selectSym(target);
+      else { renderCards(currentSym); $('infoCard').style.display = $('finCard').style.display = 'none'; }
+    }).catch(() => { $('symList').innerHTML = '<div class="text-muted text-sm">美股資料載入失敗，請稍後重新整理</div>'; });
+  }
+
+  function searchSym() {
+    const v = $('symQ').value.trim().toUpperCase(), all = book(isUs(currentSym));
+    if (!v) { $('symList').innerHTML = ''; return; }
+    if (all[v]) { $('symList').innerHTML = ''; selectSym(v); return; }
+    const hits = Object.keys(all).filter(k => k.includes(v) || (all[k].name || '').toUpperCase().includes(v)).slice(0, 12);
+    if (hits.length === 1) selectSym(hits[0]);
+    $('symList').innerHTML = hits.map(k => `<div onclick="selectSym('${esc(k)}')">${esc(k)} ${esc(all[k].name)}</div>`).join('') || '<div class="text-muted text-sm text-center py-2">無符合代號</div>';
+  }
+
+  function selectSym(sym) {
+    if (!infoOf(sym)) return;
+    currentSym = sym;
+    renderMain(sym);
+    renderCards(sym);
+    renderInfo(sym);
+  }
+
+  function renderMain(sym) {
+    $('rkName').innerHTML = nameHtml(sym);
+    ['rkPrice', 'rkSpark', 'rkStats', 'rkRead'].forEach(id => { $(id).innerHTML = ''; });
+    $('klStats').textContent = '';
+    if (main) { main.dispose(); main = null; }
+    $('tvChart').textContent = '載入中…';
+    loadRows(sym).then(function (doc) {
+      if (sym !== currentSym) return;  // 較慢的舊請求不得蓋掉目前選取的個股
+      if (!doc || !doc.rows.length) { $('tvChart').textContent = '目前沒有這檔的走勢資料'; return; }
+      const us = isUs(sym), rows = doc.rows, n = rows.length - 1;
+      const past = rows.slice(-21, -1).map(r => r.v).filter(v => v > 0), avg = past.reduce((a, v) => a + v, 0) / past.length;
+      $('rkPrice').innerHTML = priceHtml(rows);
+      $('rkSpark').innerHTML = MKLAB.chart.sparkline(rows.slice(-20).map(r => r.c));
+      $('rkStats').innerHTML = [5, 20, 60].map(k => { const v = change(rows, n, k); return [k + ' 日漲跌', v == null ? '—' : MKLAB.cellPct(v), MKLAB.chgClass(v)]; })
+        .concat(sym === INDEX ? [] : [['成交量', volumeText(rows[n].v, us), ''], ['20 日均量比', rows[n].v && avg ? (rows[n].v / avg).toFixed(2) + ' 倍' : '—', '']])
+        .map(([k, v, c]) => `<div><dt>${k}</dt><dd class="${c}">${v}</dd></div>`).join('');
+      const data = toChart(rows), closes = rows.map(r => r.c), ma5 = MKLAB.chart.sma(closes, 5), ma20 = MKLAB.chart.sma(closes, 20);
+      const read = function (at) {
+        const i = at == null ? n : at, r = rows[i], pct = change(rows, i, 1), b = (k, v, c) => `<span>${k} <b${c ? ' class="' + c + '"' : ''}>${v}</b></span>`;
+        $('rkRead').innerHTML = `<span>${r.d}</span>` + b('開', px(r.o)) + b('高', px(r.h)) + b('低', px(r.l)) + b('收', px(r.c)) +
+          (pct == null ? '' : b('漲跌', MKLAB.cellPct(pct), MKLAB.chgClass(pct))) + (sym === INDEX ? '' : b('量', volumeText(r.v, us))) +
+          (view.MA && ma5[i] != null ? b('<i class="rk-line"></i>5日均線', px(ma5[i])) : '') + (view.MA && ma20[i] != null ? b('<i class="rk-line ma20"></i>20日均線', px(ma20[i])) : '');
+      };
+      $('tvChart').textContent = '';
+      main = MKLAB.chart.createCard($('tvChart'), data, {
+        range: view.range, ma: view.MA, indicators: { KD: view.KD, MACD: view.MACD }, volumeText: v => volumeText(v, us), onHover: read,
+        onReset: () => { Object.assign(view, ORIGINAL); syncButtons(); renderMain(currentSym); },
+        onBrush: s => { $('klStats').textContent = s ? `區間 ${s.from} ～ ${s.to}（${s.days} 日）｜漲跌 ${MKLAB.cellPct(s.change)}｜最高 ${px(s.high)}｜最低 ${px(s.low)}` : HINT; },
       });
+      main.read = read;
+      read(null);
+      $('klStats').textContent = HINT;
+    });
   }
-</script>
-<script>
-  // ===== K 線（ECharts 版，取代 lightweight-charts；KD/MACD 切換與清除按鈕皆可運作）=====
-  let klInst = null;
-  const klIndState = { MACD: false, KD: false };
-  function klShowBrush(s) {
-    const box = document.getElementById('klStats');
-    if (!box) return;
-    box.textContent = s
-      ? `區間 ${s.from} ～ ${s.to}（${s.days} 日）｜漲跌 ${s.change > 0 ? '+' : ''}${s.change}%｜最高 ${s.high}｜最低 ${s.low}`
-      : '拖曳工具列 ▭ 圖示可框選區間查看統計';
+
+  function renderCards(sym) {
+    const us = isUs(sym), list = picks(us).filter(s => s !== sym);
+    $('rkTitle').innerHTML = strat ? (picks(us).length ? '其他訊號股票<span class="hint">依市值排列，點卡片看大圖</span>' : '最新交易日沒有股票出現這個訊號') : (us ? '市值前 5 大' : '大盤與市值前 5 大') + '<span class="hint">個股、ETF 各 5 檔，點卡片看大圖</span>';
+    $('rkMore').style.display = list.length > cardLimit ? '' : 'none';
+    minis.forEach(c => c.dispose());
+    minis = [];
+    if (seen) seen.disconnect();
+    $('rkCards').innerHTML = list.slice(0, cardLimit)
+      .map(s => `<button class="card" data-s="${esc(s)}"><div class="rk-name">${tagOf(s, us)}${nameHtml(s)}</div><div class="rk-card-body">載入中…</div></button>`).join('');
+    const watcher = seen = new IntersectionObserver(function (entries) {
+      entries.filter(e => e.isIntersecting).forEach(function (e) {
+        const card = e.target, s = card.dataset.s;
+        watcher.unobserve(card);
+        loadRows(s).then(function (doc) {
+          if (watcher !== seen) return;  // 清單已換
+          const box = card.querySelector('.rk-card-body');
+          if (!doc || !doc.rows.length) { box.textContent = '目前沒有這檔的走勢資料'; return; }
+          const rows = doc.rows, last = rows[rows.length - 1];
+          box.innerHTML = priceHtml(rows) + `<div class="rk-body"><div>${MKLAB.chart.sparkline(rows.slice(-20).map(r => r.c))}</div>` +
+            `<div><div class="rk-key">${last.d.slice(5).replace('-', '/')} ${s === INDEX ? '收盤' : '量 ' + volumeText(last.v, us)}</div><div class="rk-chart"></div></div></div>`;
+          minis.push(MKLAB.chart.createCard(box.querySelector('.rk-chart'), toChart(rows), { mini: true, range: 22 }));
+        });
+      });
+    }, { rootMargin: '300px' });
+    $('rkCards').querySelectorAll('button').forEach(b => watcher.observe(b));
   }
-  function loadKLine() {
-    const raw = window.TWII_KDATA;
-    const el = document.getElementById('tvChart');
-    if (!el) return;
-    if (!raw || !raw.length) { el.textContent = '資料載入中…'; return; }
-    if (klInst) { klInst.dispose(); klInst = null; }
-    el.innerHTML = '';
-    klInst = MKLAB.chart.createKline(el, raw, { indicators: klIndState, onBrush: klShowBrush });
+
+  function renderInfo(sym) {
+    $('infoCard').style.display = $('finCard').style.display = sym === INDEX ? 'none' : '';
+    if (sym === INDEX) return;
+    const m = book(isUs(sym))[sym], us = isUs(sym);
+    const kv = (k, v, unit) => '<div><div class="k">' + k + '</div><div class="v">' + (v != null ? esc(v) + (unit || '') : '-') + '</div></div>';
+    const one = v => v != null ? v.toFixed(1) : null;
+    // 公司行為標註（分割／反分割／減資）。ratio 語意＝新股/舊股：7＝1拆7、0.25＝4併1、0.75＝25%減資。
+    const ca = m.corporate_action || {};
+    const caRatio = ca.ratio != null ? Number(ca.ratio) : null;
+    let caTxt = '';
+    if (caRatio > 0 && caRatio !== 1) {
+      if (ca.type === 'reverse_split') caTxt = `反分割 ${Math.round(1 / caRatio)}:1`;
+      else if (ca.type === 'capital_reduction') {
+        caTxt = `減資 ${Math.round((1 - caRatio) * 100)}%`
+          + (ca.cash_refund ? `（每股退還 ${ca.cash_refund} 元）` : '');
+      } else if (ca.type === 'stock_dividend') caTxt = `配股 每仟股 ${Number(((caRatio - 1) * 1000).toFixed(1))} 股`;
+      else caTxt = `已分割 ${Number(caRatio.toFixed(2))}:1`;
+    } else if (ca.status === 'planned') {
+      // 官方預告（證交所 TWTBAU1）自動登錄：還沒有官方比率，只標示事件即將發生，不寫任何數字
+      caTxt = ca.type === 'capital_reduction' ? '減資預告'
+        : ca.type === 'reverse_split' ? '反分割預告' : '分割預告';
+    }
+    $('infoCard').innerHTML = '<h3>' + esc(m.name) + ' 重點指標' + (caTxt ? ` <span class="ca-badge">${caTxt}</span>` : '') + '</h3><div class="kv">' +
+      kv('PE', m.pe) + kv('PB', m.pb) + kv('ROE', one(m.roe), '%') + kv(us ? 'EPS' : 'EPS(年化)', m.eps) +
+      (us ? '' : kv('ROA', one(m.roa), '%') + kv('RSI(14)', m.rsi14) + kv('MACD柱狀', m.macd_hist) + kv('KD-K', m.kd_k) + kv('KD-D', m.kd_d)) + '</div>';
+    $('finCard').style.display = us ? 'none' : '';
+    if (us) return;
+    if (!finTable) finTable = MKLAB.DataTable('finTable', { rows: [m] });
+    else finTable.setRows([m]);
   }
-  function klAddIndicator(name) {
-    const key = name === 'KDJ' ? 'KD' : name;
-    klIndState[key] = true;
-    if (klInst) klInst.setIndicator(key, true);
+
+  function syncButtons() {
+    document.querySelectorAll('#rkRange button').forEach(b => b.classList.toggle('on', +b.dataset.v === view.range));
+    document.querySelectorAll('#rkInd button').forEach(b => b.classList.toggle('on', view[b.dataset.v]));
   }
-  function klClear() {
-    klIndState.KD = false; klIndState.MACD = false;
-    if (klInst) klInst.clearIndicators();
-  }
-</script>
-<script>
-  // 啟動流程（原本遺失，導致導覽列、個股清單、資料日期與個股資訊都不顯示）
+
   window.addEventListener('DOMContentLoaded', function () {
     MKLAB.initDrawer();
     MKLAB.Shell.mount({ active: 'research' });
+    $('rkMarket').onclick = e => { if (e.target.dataset.v) openMarket(e.target.dataset.v === 'us'); };
+    $('rkStrat').onclick = e => { const b = e.target.closest('button'); if (b) { strat = b.dataset.k; openMarket(isUs(currentSym)); } };
+    $('rkMore').onclick = () => { cardLimit += CARD_COUNT; renderCards(currentSym); };
+    $('rkRange').onclick = e => { if (!e.target.dataset.v) return; view.range = +e.target.dataset.v; syncButtons(); if (main) main.setRange(view.range); };
+    $('rkInd').onclick = e => {
+      const k = e.target.dataset.v;
+      if (!k) return;
+      view[k] = !view[k];
+      syncButtons();
+      if (!main) return;
+      if (k === 'MA') { main.setMA(view.MA); main.read(null); } else main.setIndicator(k, view[k]);
+    };
+    $('rkCards').onclick = e => { const b = e.target.closest('button'); if (b) { selectSym(b.dataset.s); window.scrollTo({ top: 0 }); } };
+    syncButtons();
     loadAll();
   });
 </script>
-<script>
-  // 原本從未載入 twii_kdata.js，導致 K 線與 KD/MACD 按鈕都沒有資料可用；這裡在頁面就緒後先載入再繪圖
-  window.addEventListener('DOMContentLoaded', function () {
-    MKLAB.data.jsData('twii_kdata.js', 'TWII_KDATA')
-      .then(function () { if (klShowIndex) loadKLine(); })  // 已選個股時不可用大盤覆蓋
-      .catch(function (e) { console.warn('[research] K 線資料載入失敗:', e); });
-  });
-</script>
-<script src="assets/js/mklab-returns.js"></script>
+</main>
+
 <script>
   // 多股區間報酬率比較（清單存在本機瀏覽器，與 compare 頁各自獨立）
   const RT_KEY = 'mk_returns_research';
