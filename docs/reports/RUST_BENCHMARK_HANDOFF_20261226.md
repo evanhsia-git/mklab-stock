@@ -56,19 +56,26 @@
 ### R2 實測結果（2026-12-25，GitHub-hosted Ubuntu）
 | 指標 | Python 3.11 | Rust Release |
 |---|---:|---:|
-| 中位數／輪（15 次完整標的計算） | 0.567838 秒 | 0.002646 秒 |
-| 吞吐量 | 26.4 標的／秒 | 5,669.4 標的／秒 |
-| Process RSS 峰值 | 23,461,888 bytes | 3,268,608 bytes |
+| 指標 | 第一次量測 | 第二次量測 |
+|---|---:|---:|
+| Python 中位數／輪 | 0.567838 秒 | 0.279577 秒 |
+| Rust 中位數／輪 | 0.002646 秒 | 0.001908 秒 |
+| Python 吞吐量 | 26.4 標的／秒 | 53.7 標的／秒 |
+| Rust 吞吐量 | 5,669.4 標的／秒 | 7,862.4 標的／秒 |
+| Python Process RSS 峰值 | 23,461,888 bytes | 23,457,792 bytes |
+| Rust Process RSS 峰值 | 3,268,608 bytes | 3,284,992 bytes |
 
-- 純計算核心加速：214.62 倍。
-- Rust 單批端到端（TSV 準備＋程序啟動＋批次）：0.012031 秒；相對 Python 同工作量約 47.20 倍。
-- 正確性：PASS；全部輸出欄位相等，canonical SHA-256 完全一致。
+- 純計算核心加速：第一次 214.62 倍；第二次 146.54 倍。
+- Rust 單批端到端：第一次 0.012031 秒（47.20 倍）；第二次 0.008650 秒（32.32 倍）。
+- 兩次均通過所有輸出欄位及 canonical SHA-256 一致性檢查。
 - SHA-256：0b02ca51bcf11f3f26abfb921f9ceb93db8c8f20b9a5712f79a38856c782d204
 - Rust 指標原型單元測試：6/6 PASS；R1 compute_periods 測試：4/4 PASS。
-- Release build：PASS；R2 benchmark workflow：PASS；Pages build-check：PASS。
+- Release build：PASS；R2 benchmark workflow 兩次均 PASS；Pages build-check：PASS。
+- 共享 runner 時間波動明顯，故同時保留兩次量測；兩次加速結果皆高於預設評估門檻。
+- 第一次 Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51821995577/artifacts/17861644021
+- 第二次 Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51822258515/artifacts/17862626711
+- 第二次 Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51822258515
 - QA Gate Quality Gate：PASS；完整 tests/run_all.py 仍在執行中（以最新 Actions 狀態為準）。
-- Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51821995577/artifacts/17861644021
-- Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51821995577
 
 R2 初次比對曾發現兩項原型問題：Gregorian 日期換算影響 52 週窗口，以及 52 週位階應輸出整數而非浮點數。已修正並補測；嚴格輸出雜湊比對目前 PASS。這些修正只影響 benchmark 原型，未改正式 compute_indicators.py。
 
@@ -106,4 +113,4 @@ R1 同一 workflow 的後續重跑中位數為 Python 0.653618 秒、Rust 0.0318
 
 ## 七、目前狀態
 
-R1 已取得約 20.5～20.7 倍純計算加速及完整輸出一致性證據。R2 已取得 214.62 倍純計算加速、47.20 倍單批端到端速度比，且所有輸出及 SHA-256 一致。R2 的完整 tests/run_all.py 尚待最新 QA Gate workflow 最終完成。所有工作仍在 Draft PR 分支，未進入正式生產流程。
+R1 已取得約 20.5～20.7 倍純計算加速及完整輸出一致性證據。R2 兩次有效量測分別取得 214.62 倍與 146.54 倍純計算加速、47.20 倍與 32.32 倍單批端到端速度比，且所有輸出及 SHA-256 一致。完整 tests/run_all.py 尚待最新 QA Gate workflow 最終完成。所有工作仍在 Draft PR 分支，未進入正式生產流程。
