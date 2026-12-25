@@ -30,6 +30,14 @@ jobs:
           python-version: "3.11"
       - name: Run read-only Python baseline
         run: python benchmarks/compute_periods_bench.py --iterations 2 --warmups 2 --rounds 7
+      - name: Set up stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build Rust prototype (compile time excluded from runtime)
+        run: |
+          mkdir -p benchmark-results
+          /usr/bin/time -f "%e" -o benchmark-results/rust-compile-seconds.txt cargo build --release --locked --manifest-path benchmarks/rust/compute-periods/Cargo.toml
+      - name: Compare Rust with Python on identical inputs
+        run: python benchmarks/compare_rust.py --binary benchmarks/rust/compute-periods/target/release/compute-periods-bench
       - name: Upload benchmark report
         uses: actions/upload-artifact@v6
         with:
