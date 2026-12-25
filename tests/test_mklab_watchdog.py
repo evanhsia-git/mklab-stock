@@ -1643,6 +1643,56 @@ class EtfMaturityTests(unittest.TestCase):
         m = g.classify_maturity(rows, today=self.TODAY, no_close={"T1": {"2026-12-03"}})
         self.assertEqual(m["counts"], {"NEEDS_REVIEW": 1}, "其他日期的核對結果不得沿用")
 
+    def test_b7d_unregistered_no_trade_is_confirmed_with_official_table(self):
+        # 只有官方表「有列且無收盤價」才算無成交；有收盤價、查無代號、抓取失敗都維持待複查
+        def row(sym, src="TWSE", **kw):
+            return dict({"sym": sym, "source": src, "price": None, "price_asof": "2026-12-04",
+                         "listing_date": "2016-08-08"}, **kw)
+        doc = {"stocks": [row("NOTRADE"), row("MISSED"), row("ABSENT"), row("TPEXFAIL", "TPEX"),
+                          row("KNOWN"), row("PRICED", price=10.0), row("HALT", trading_status="suspended")]}
+        calls = []
+
+        def table(market, date, **_):
+            calls.append((market, date))
+            if market == "TPEX":
+                raise RuntimeError("逾時")
+            return {"NOTRADE": None, "MISSED": 12.5, "HALT": None}
+
+        known = {"KNOWN": {"2026-12-04"}}
+        with mock.patch.object(g, "fetch_table", side_effect=table):
+            got = g.confirm_no_close(doc, known)
+        self.assertEqual(got, {"KNOWN": {"2026-12-04"}, "NOTRADE": {"2026-12-04"}})
+        self.assertEqual(known, {"KNOWN": {"2026-12-04"}}, "不得改動傳入的登錄")
+        self.assertEqual(sorted(calls), [("TPEX", "2026-12-04"), ("TWSE", "2026-12-04")])
+        m = g.classify_maturity(doc, today=self.TODAY, no_close=got)
+        self.assertEqual(m["symbols"]["NEEDS_REVIEW"], ["MISSED", "ABSENT", "TPEXFAIL"])
+        self.assertEqual(m["symbols"]["NO_TRADE"], ["NOTRADE", "KNOWN"])
+
+    def test_b7e_registered_no_trade_needs_no_official_request(self):
+        doc = {"stocks": [self._etf(source="TWSE", price=None, price_asof="2026-12-04")]}
+        with mock.patch.object(g, "fetch_table") as fetch:
+            g.confirm_no_close(doc, {"T1": {"2026-12-04"}})
+        fetch.assert_not_called()
+
+    def test_b7f_registry_prefers_online_over_stale_local_copy(self):
+        # 實例 2026-12-25：VPS 本機登錄檔停在舊版，16 檔已核實無成交仍被列為需要人工確認
+        def reg(day):
+            return json.dumps({"symbols": {"T1": {"no_close": [day], "no_row": []}}})
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "reference"))
+            with open(os.path.join(d, "data", "reference", "official-no-close-daily.json"), "w") as f:
+                f.write(reg("2026-12-03"))
+            with mock.patch.object(g, "REPO", d):
+                resp = mock.MagicMock()
+                resp.__enter__.return_value.read.return_value = reg("2026-12-04").encode()
+                with mock.patch.object(g.urllib.request, "urlopen", return_value=resp):
+                    self.assertEqual(g.load_no_close_registry(), {"T1": {"2026-12-04"}})
+                with mock.patch.object(g.urllib.request, "urlopen", side_effect=OSError("離線")):
+                    self.assertEqual(g.load_no_close_registry(), {"T1": {"2026-12-03"}})
+            with mock.patch.object(g, "REPO", os.path.join(d, "none")), \
+                 mock.patch.object(g.urllib.request, "urlopen", side_effect=OSError("離線")):
+                self.assertEqual(g.load_no_close_registry(), {})
+
     def test_b7c_no_trade_is_not_called_suspended(self):
         # 實例：00986B 連日無成交被寫成停牌；6141 減資停止買賣才是停牌
         base = {"source": "TPEX", "price": None, "trading_status": "suspended", "listing_date": "2016-08-08"}
