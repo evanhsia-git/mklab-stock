@@ -21,7 +21,7 @@
 <div class="section-title">📰 每日市場摘要 <a class="link rss-link" href="rss.xml">訂閱 RSS ↗</a></div>
 <div id="digestList"></div>
 <p class="muted-small-top" id="digestEmpty" style="display:none;">目前還沒有任何每日摘要，需等待 GitHub Actions 排程首次執行後才會有資料。</p>
-<p class="muted-small-top">本頁顯示最近 5 份摘要（由新到舊），較舊的摘要保留於資料檔。摘要每個交易日收盤後自動產生，僅供研究參考，非投資建議。</p>
+<p class="muted-small-top">本頁顯示最近 5 份摘要（由新到舊），較舊的摘要保留於資料檔。摘要每個交易日收盤後自動產生；標示「事後補上」的日子依證交所官方資料補回，沒有綜合評分。僅供研究參考，非投資建議。</p>
 </section>
 
 <section id="eventSection">
@@ -287,7 +287,7 @@
     const m = d.market;
     const arrow = m ? MKLAB.chgClass(m.chg_pct) : '';
     return `<div class="card">
-      <h3>📅 ${d.date}</h3>
+      <h3>📅 ${d.date}${d.backfilled ? ' <span class="digest-late">🔁 事後補上</span>' : d.market_backfilled ? ' <span class="digest-late">🔁 大盤事後補上</span>' : ''}</h3>
       ${m ? `<div class="kv"><span>${m.name || '大盤'}</span><b class="${arrow}">${m.close} (${signedPct(m.chg_pct)})</b></div>` : ''}
       ${d.top_gainers && d.top_gainers.length ? `<p class="text-sm" style="margin-top:8px;"><b>🔥 漲幅前5：</b>${d.top_gainers.map(s => `${s.sym}${s.name || ''} <span class="${MKLAB.chgClass(s.chg)}">${signedPct(s.chg)}</span>`).join('、')}</p>` : ''}
       ${d.top_losers && d.top_losers.length ? `<p class="text-sm"><b>🧊 跌幅前5：</b>${d.top_losers.map(s => `${s.sym}${s.name || ''} <span class="${MKLAB.chgClass(s.chg)}">${signedPct(s.chg)}</span>`).join('、')}</p>` : ''}

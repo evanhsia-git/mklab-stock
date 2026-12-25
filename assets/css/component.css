@@ -317,6 +317,7 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 /* 2026-12-17: shared page utilities migrated out of inline hard-coded styles. */
 .digest-annual-value { fill: var(--digest-chart-color); font-size: 10px; font-weight: 700; }
 .digest-annual-year { fill: var(--muted); font-size: 11px; }
+.digest-late { font-size: 11px; font-weight: 400; color: var(--muted); }
 .digest-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
 .digest-stat { border: 1px solid var(--border); border-radius: 10px; padding: 10px 4px; text-align: center; }
 .digest-stat .muted-small-top { font-size: 11px; }

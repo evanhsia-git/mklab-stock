@@ -148,7 +148,14 @@
     "20261202": {
       "date": "2026-12-02",
       "generated_at": "2026-12-03T15:41:29.797628+00:00",
-      "market": null,
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 41252.01,
+        "chg_pct": -0.69,
+        "as_of": "2026-12-02",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
       "top_gainers": [
         {
           "sym": "3518",
@@ -282,7 +289,8 @@
           "nm": "半導體業",
           "chg": -2.41
         }
-      ]
+      ],
+      "market_backfilled": true
     },
     "20261203": {
       "date": "2026-12-03",
@@ -430,7 +438,14 @@
     "20261204": {
       "date": "2026-12-04",
       "generated_at": "2026-12-07T16:11:22.127817+00:00",
-      "market": null,
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 40963.46,
+        "chg_pct": -2.57,
+        "as_of": "2026-12-04",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
       "top_gainers": [
         {
           "sym": "6919",
@@ -564,12 +579,20 @@
           "nm": "半導體業",
           "chg": -1.88
         }
-      ]
+      ],
+      "market_backfilled": true
     },
     "20261207": {
       "date": "2026-12-07",
       "generated_at": "2026-12-08T09:41:08.616294+00:00",
-      "market": null,
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 38886.28,
+        "chg_pct": -5.07,
+        "as_of": "2026-12-07",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
       "top_gainers": [
         {
           "sym": "2497",
@@ -703,12 +726,20 @@
           "nm": "光電業",
           "chg": -5.76
         }
-      ]
+      ],
+      "market_backfilled": true
     },
     "20261208": {
       "date": "2026-12-08",
       "generated_at": "2026-12-09T07:11:34.315961+00:00",
-      "market": null,
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 38976.81,
+        "chg_pct": 0.23,
+        "as_of": "2026-12-08",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
       "top_gainers": [
         {
           "sym": "6919",
@@ -842,12 +873,20 @@
           "nm": "油電燃氣業",
           "chg": 0.28
         }
-      ]
+      ],
+      "market_backfilled": true
     },
     "20261209": {
       "date": "2026-12-09",
       "generated_at": "2026-12-10T10:53:54.279281+00:00",
-      "market": null,
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 38633.29,
+        "chg_pct": -0.88,
+        "as_of": "2026-12-09",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
       "top_gainers": [
         {
           "sym": "6957",
@@ -981,12 +1020,20 @@
           "nm": "光電業",
           "chg": -1.46
         }
-      ]
+      ],
+      "market_backfilled": true
     },
     "20261210": {
       "date": "2026-12-10",
       "generated_at": "2026-12-11T11:51:47.914611+00:00",
-      "market": null,
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 38880.12,
+        "chg_pct": 0.64,
+        "as_of": "2026-12-10",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
       "top_gainers": [
         {
           "sym": "3305",
@@ -1120,7 +1167,8 @@
           "nm": "油電燃氣業",
           "chg": 0.54
         }
-      ]
+      ],
+      "market_backfilled": true
     },
     "20261211": {
       "date": "2026-12-11",
@@ -1265,16 +1313,217 @@
         }
       ]
     },
+    "20261214": {
+      "date": "2026-12-14",
+      "generated_at": "2026-12-25T02:12:22.489928+00:00",
+      "backfilled": true,
+      "backfill_source": "TWSE MI_INDEX",
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 37028.17,
+        "chg_pct": 0.58,
+        "as_of": "2026-12-14",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
+      "top_gainers": [
+        {
+          "sym": "2471",
+          "name": "資通",
+          "chg": 10.0
+        },
+        {
+          "sym": "7765",
+          "name": "中華資安",
+          "chg": 9.98
+        },
+        {
+          "sym": "7823",
+          "name": "奧義賽博-KY創",
+          "chg": 9.98
+        },
+        {
+          "sym": "5203",
+          "name": "訊連",
+          "chg": 9.97
+        },
+        {
+          "sym": "6550",
+          "name": "北極星藥業-KY",
+          "chg": 9.93
+        }
+      ],
+      "top_losers": [
+        {
+          "sym": "2243",
+          "name": "宏旭-KY",
+          "chg": -9.84
+        },
+        {
+          "sym": "2313",
+          "name": "華通",
+          "chg": -9.83
+        },
+        {
+          "sym": "1303",
+          "name": "南亞",
+          "chg": -9.44
+        },
+        {
+          "sym": "4927",
+          "name": "泰鼎-KY",
+          "chg": -9.3
+        },
+        {
+          "sym": "3018",
+          "name": "隆銘綠能",
+          "chg": -9.13
+        }
+      ],
+      "top_score": [],
+      "industry_top": [
+        {
+          "nm": "資訊服務業",
+          "chg": 5.4
+        },
+        {
+          "nm": "數位雲端",
+          "chg": 2.77
+        },
+        {
+          "nm": "航運業",
+          "chg": 1.21
+        }
+      ],
+      "industry_bottom": [
+        {
+          "nm": "電子零組件業",
+          "chg": -2.23
+        },
+        {
+          "nm": "玻璃陶瓷",
+          "chg": -2.18
+        },
+        {
+          "nm": "化學工業",
+          "chg": -1.65
+        }
+      ]
+    },
+    "20261215": {
+      "date": "2026-12-15",
+      "generated_at": "2026-12-25T02:14:00.183108+00:00",
+      "backfilled": true,
+      "backfill_source": "TWSE MI_INDEX",
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 36102.06,
+        "chg_pct": -2.5,
+        "as_of": "2026-12-15",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
+      "top_gainers": [
+        {
+          "sym": "8045",
+          "name": "達運光電",
+          "chg": 10.0
+        },
+        {
+          "sym": "2374",
+          "name": "佳能",
+          "chg": 9.95
+        },
+        {
+          "sym": "6614",
+          "name": "資拓宏宇",
+          "chg": 9.93
+        },
+        {
+          "sym": "2471",
+          "name": "資通",
+          "chg": 9.93
+        },
+        {
+          "sym": "2429",
+          "name": "銘旺科",
+          "chg": 9.93
+        }
+      ],
+      "top_losers": [
+        {
+          "sym": "6890",
+          "name": "來億-KY",
+          "chg": -9.88
+        },
+        {
+          "sym": "2485",
+          "name": "兆赫",
+          "chg": -9.88
+        },
+        {
+          "sym": "9928",
+          "name": "中視",
+          "chg": -9.88
+        },
+        {
+          "sym": "2313",
+          "name": "華通",
+          "chg": -8.99
+        },
+        {
+          "sym": "5469",
+          "name": "瀚宇博",
+          "chg": -8.72
+        }
+      ],
+      "top_score": [],
+      "industry_top": [
+        {
+          "nm": "水泥工業",
+          "chg": 0.87
+        },
+        {
+          "nm": "資訊服務業",
+          "chg": 0.38
+        },
+        {
+          "nm": "數位雲端",
+          "chg": 0.11
+        }
+      ],
+      "industry_bottom": [
+        {
+          "nm": "半導體業",
+          "chg": -2.44
+        },
+        {
+          "nm": "化學工業",
+          "chg": -2.38
+        },
+        {
+          "nm": "金融保險",
+          "chg": -2.04
+        }
+      ]
+    },
     "20261216": {
       "date": "2026-12-16",
       "generated_at": "2026-12-17T13:16:45.173966+00:00",
-      "market": null,
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 36866.52,
+        "chg_pct": 2.12,
+        "as_of": "2026-12-16",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
       "source_provenance": {
         "indices_sha256": "98d4e12bbe6f0707ff9f0d53782134fe882534805d7bb7b323689602ae94c2d8",
         "indices_meta_as_of": "2026-12-17",
-        "taiex_as_of": null,
-        "taiex_source": null,
-        "taiex_finalized": false
+        "taiex_as_of": "2026-12-16",
+        "taiex_source": "TWSE MI_INDEX",
+        "taiex_finalized": true
       },
       "top_gainers": [
         {
@@ -1408,6 +1657,104 @@
         {
           "nm": "運動休閒",
           "chg": -0.42
+        }
+      ],
+      "market_backfilled": true
+    },
+    "20261217": {
+      "date": "2026-12-17",
+      "generated_at": "2026-12-25T02:11:20.434170+00:00",
+      "backfilled": true,
+      "backfill_source": "TWSE MI_INDEX",
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 38267.23,
+        "chg_pct": 3.8,
+        "as_of": "2026-12-17",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
+      "top_gainers": [
+        {
+          "sym": "3026",
+          "name": "禾伸堂",
+          "chg": 10.0
+        },
+        {
+          "sym": "6949",
+          "name": "沛爾*-創",
+          "chg": 10.0
+        },
+        {
+          "sym": "6166",
+          "name": "凌華",
+          "chg": 10.0
+        },
+        {
+          "sym": "7710",
+          "name": "東擎科技",
+          "chg": 10.0
+        },
+        {
+          "sym": "2365",
+          "name": "昆盈",
+          "chg": 10.0
+        }
+      ],
+      "top_losers": [
+        {
+          "sym": "3018",
+          "name": "隆銘綠能",
+          "chg": -9.47
+        },
+        {
+          "sym": "5906",
+          "name": "台南-KY",
+          "chg": -7.8
+        },
+        {
+          "sym": "8466",
+          "name": "美吉吉-KY",
+          "chg": -4.3
+        },
+        {
+          "sym": "8482",
+          "name": "商億-KY",
+          "chg": -4.24
+        },
+        {
+          "sym": "5907",
+          "name": "大洋-KY",
+          "chg": -3.93
+        }
+      ],
+      "top_score": [],
+      "industry_top": [
+        {
+          "nm": "電子零組件業",
+          "chg": 4.48
+        },
+        {
+          "nm": "電腦及週邊設備業",
+          "chg": 4.37
+        },
+        {
+          "nm": "數位雲端",
+          "chg": 4.18
+        }
+      ],
+      "industry_bottom": [
+        {
+          "nm": "貿易百貨",
+          "chg": -0.33
+        },
+        {
+          "nm": "食品工業",
+          "chg": -0.04
+        },
+        {
+          "nm": "造紙工業",
+          "chg": -0.02
         }
       ]
     },
@@ -1561,6 +1908,103 @@
         {
           "nm": "電子零組件業",
           "chg": -0.99
+        }
+      ]
+    },
+    "20261221": {
+      "date": "2026-12-21",
+      "generated_at": "2026-12-25T02:11:13.602779+00:00",
+      "backfilled": true,
+      "backfill_source": "TWSE MI_INDEX",
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 39520.69,
+        "chg_pct": 2.82,
+        "as_of": "2026-12-21",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
+      "top_gainers": [
+        {
+          "sym": "7843",
+          "name": "英柏得",
+          "chg": 13.3
+        },
+        {
+          "sym": "3005",
+          "name": "神基",
+          "chg": 10.0
+        },
+        {
+          "sym": "6183",
+          "name": "關貿",
+          "chg": 10.0
+        },
+        {
+          "sym": "7823",
+          "name": "奧義賽博-KY創",
+          "chg": 10.0
+        },
+        {
+          "sym": "8488",
+          "name": "吉源-KY",
+          "chg": 10.0
+        }
+      ],
+      "top_losers": [
+        {
+          "sym": "6949",
+          "name": "沛爾*-創",
+          "chg": -9.86
+        },
+        {
+          "sym": "8101",
+          "name": "華冠",
+          "chg": -9.81
+        },
+        {
+          "sym": "6108",
+          "name": "競國",
+          "chg": -9.47
+        },
+        {
+          "sym": "4169",
+          "name": "泰宗",
+          "chg": -9.05
+        },
+        {
+          "sym": "4526",
+          "name": "東台",
+          "chg": -8.72
+        }
+      ],
+      "top_score": [],
+      "industry_top": [
+        {
+          "nm": "資訊服務業",
+          "chg": 4.83
+        },
+        {
+          "nm": "通信網路業",
+          "chg": 4.46
+        },
+        {
+          "nm": "數位雲端",
+          "chg": 3.77
+        }
+      ],
+      "industry_bottom": [
+        {
+          "nm": "運動休閒",
+          "chg": 0.45
+        },
+        {
+          "nm": "電器電纜",
+          "chg": 0.64
+        },
+        {
+          "nm": "玻璃陶瓷",
+          "chg": 0.66
         }
       ]
     },

@@ -13,6 +13,7 @@ version: 1.0
 
 - `fetch_data.py` — GitHub Actions 每日抓取（daily/weekly/indices/twii）
 - `build_digest.py` — 每日市場摘要 + RSS Feed 產生（只讀既有 data/*.json，不呼叫外部 API）
+- `backfill_digest.py` — 以證交所 MI_INDEX 補上缺少的每日摘要（標記 `backfilled`；綜合評分留空）
 - `parse_etf_meta.py` — 解析使用者手動匯出的 TWSE/TPEx ETF 投資篩選器 CSV（`data/raw/twse_etf.csv`、
   `data/raw/tpex_etf.csv`），輸出 `data/etf-meta.json`（上市/上櫃日期、發行人、受益人數等）。
   **半自動、不在排程裡**：這兩個網站表格是前端 JS 動態載入，沒有公開 JSON API，且使用條款
