@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-12-25",
+    "as_of": "2026-12-26",
     "source": "yfinance (免 key, 雲端 pip install) + TWSE MI_INDEX type=IND（電子／金融類股指數，已更新）",
     "schema_version": "1.0.0",
     "index_count": 20,
@@ -493,10 +493,10 @@
     "usd_twd": {
       "label": "USD/TWD",
       "unit": "",
-      "value": 32.99,
+      "value": 32.98,
       "prev_value": 33.05,
-      "chg_pct": -0.2,
-      "chg_20d": 0.01,
+      "chg_pct": -0.21,
+      "chg_20d": -0.01,
       "as_of": "2026-12-25",
       "yf": "USDTWD=X",
       "desc": "美元兌台幣即期匯率"
@@ -526,9 +526,9 @@
     "btc": {
       "label": "比特幣",
       "unit": "USD",
-      "value": 49422.11,
+      "value": 49420.01,
       "prev_value": 49187.5,
-      "chg_pct": 0.48,
+      "chg_pct": 0.47,
       "chg_20d": 6.49,
       "as_of": "2026-12-25",
       "yf": "BTC-USD",

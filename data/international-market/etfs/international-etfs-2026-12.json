@@ -3,7 +3,7 @@
     "data_domain": "international-market",
     "data_category": "etfs",
     "as_of": "2026-12-25",
-    "published_at": "2026-12-25",
+    "published_at": "2026-12-26",
     "source": "yfinance (免 key)",
     "schema_version": "2.0.0",
     "record_count": 127,
@@ -152,7 +152,7 @@
 ["1321.T","2026-12-25",627.6,632.2,-0.73,true,0.46,"Yahoo quote",null],
 ["1348.T","2026-12-25",4097.0,4112.0,-0.36,true,0.74,"Yahoo quote",null],
 ["1306.T","2026-12-25",411.2,412.9,-0.41,true,0.81,"Yahoo quote",null],
-["510300.SS","2026-12-25",3.978,4.006,-0.7,true,-4.9,null,null],
-["159915.SZ","2026-12-25",2.206,2.255,-2.17,true,-13.73,null,null]
+["510300.SS","2026-12-25",3.978,4.006,-0.7,true,-4.9,"Yahoo quote",null],
+["159915.SZ","2026-12-25",2.206,2.255,-2.17,true,-13.73,"Yahoo quote",null]
   ]
 }

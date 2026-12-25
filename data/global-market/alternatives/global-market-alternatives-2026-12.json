@@ -3,7 +3,7 @@
     "data_domain": "global-market",
     "data_category": "alternatives",
     "as_of": "2026-12-25",
-    "published_at": "2026-12-25",
+    "published_at": "2026-12-26",
     "source": "yfinance (免 key)",
     "schema_version": "2.0.0",
     "record_count": 61,
@@ -83,6 +83,6 @@
 ["oil","2026-12-24",80.93,81.29,-0.44,true,-2.59],
 ["btc","2026-12-24",49187.5,46998.79,4.66,true,14.34],
 ["copper","2026-12-24",5.455,5.411,0.81,true,-1.12],
-["btc","2026-12-25",49422.11,49187.5,0.48,false,6.49]
+["btc","2026-12-25",49420.01,49187.5,0.47,false,6.49]
   ]
 }
