@@ -30,3 +30,14 @@ from different hardware classes or include Rust compilation in execution time. R
 time separately. Shared-runner timing is observational; no hard performance threshold is enforced.
 
 This benchmark is outside tests/run_all.py and all production update workflows.
+
+## R1: isolated Rust prototype
+
+The experimental, dependency-free Rust implementation is under
+benchmarks/rust/compute-periods/. It reads the same rows from a temporary TSV emitted by
+the Python comparison driver; source K-line JSON remains read-only. Rust is built in release
+mode, and compilation time is recorded separately. The comparison driver verifies every output
+value and the canonical output SHA-256 before reporting speedup and peak process RSS.
+
+This prototype is benchmark-only. It is not imported by production Python, not installed by
+daily workflows, and does not change the production compute_periods implementation.
