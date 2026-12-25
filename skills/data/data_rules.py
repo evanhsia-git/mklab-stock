@@ -18,6 +18,7 @@ fetch_data.py / fetch_us_data.py / sanitize_snapshot.py / qa_gate.py 共用，
   6. TWSE 日期落後 TPEX 一個交易日仍被當成正常。
 """
 import datetime as dt
+import json
 import math
 import os
 import re
@@ -619,6 +620,19 @@ ETF_WEIGHT_LIMITS = {"L": 220, "R": 120, "D": 130}
 
 def etf_weight_limit(symbol: str) -> int:
     return ETF_WEIGHT_LIMITS.get(symbol[-1:], 105)
+
+
+def delisted_symbols(today: str) -> set:
+    """官方登錄中已於 today（含）前終止上市／上櫃的代號；讀不到登錄檔時回空集合。"""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                        "data", "reference", "delisted-securities.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            securities = json.load(f).get("securities") or {}
+    except (OSError, ValueError):
+        return set()
+    return {sym for sym, v in securities.items()
+            if isinstance(v, dict) and "" < str(v.get("delisting_date") or "") <= today}
 
 
 def is_holding_outdated(entry: Any, today: str, max_days: int = 10) -> bool:
