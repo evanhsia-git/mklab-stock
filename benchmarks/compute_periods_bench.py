@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only, reproducible baseline for compute_periods using committed K-line data."""
 from __future__ import annotations
-import argparse, hashlib, json, os, platform, statistics, sys, time, tracemalloc
+import argparse, hashlib, json, os, platform, resource, statistics, sys, time, tracemalloc
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,7 +66,7 @@ def benchmark(datasets, iterations, warmups, rounds):
             "wall_max_seconds": max(wall_samples),
             "cpu_median_seconds": statistics.median(cpu_samples),
             "calculations_per_second": count / median_wall,
-            "tracemalloc_peak_bytes_one_calculation": peak_bytes,
+            "tracemalloc_peak_bytes_one_calculation": peak_bytes,\n            "peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
             "output_sha256": output_hash, "output": expected}
 
 def write_report(result, source, output_dir):
@@ -86,7 +86,7 @@ def write_report(result, source, output_dir):
              "- Min / max wall time: %.6f / %.6f s" % (result["wall_min_seconds"], result["wall_max_seconds"]),
              "- Median CPU time / round: %.6f s" % result["cpu_median_seconds"],
              "- Throughput: %.1f period calculations/s" % result["calculations_per_second"],
-             "- Tracemalloc peak (one full calculation): %d bytes" % result["tracemalloc_peak_bytes_one_calculation"],
+             "- Peak process RSS: %d bytes" % result["peak_rss_bytes"],\n             "- Tracemalloc peak (one full calculation): %d bytes" % result["tracemalloc_peak_bytes_one_calculation"],
              "- Workload: %d calculations per round; %d measured rounds after %d warmups" %
              (result["calculations_per_round"], result["measured_rounds"], result["warmup_rounds"]),
              "", "## Fixed source datasets", "",
