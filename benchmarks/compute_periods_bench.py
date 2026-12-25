@@ -107,9 +107,9 @@ def write_report(result, source, output_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--iterations", type=int, default=20)
-    parser.add_argument("--warmups", type=int, default=3)
-    parser.add_argument("--rounds", type=int, default=10)
+    parser.add_argument("--iterations", type=int, default=2)
+    parser.add_argument("--warmups", type=int, default=2)
+    parser.add_argument("--rounds", type=int, default=7)
     parser.add_argument("--output-dir", default="benchmark-results")
     args = parser.parse_args()
     if min(args.iterations, args.rounds) < 1 or args.warmups < 0:
