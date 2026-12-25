@@ -396,8 +396,8 @@ def _mi_index_rows(d_iso):
         diff = _mi_num(r[10]) if len(r) > 10 else None
         if sign == "-":
             diff = -diff if diff is not None else None
-        elif sign in ("X", "") or diff is None:
-            diff = None  # X=無漲跌（認購權證發行首日等）
+        elif sign != "+" and diff != 0 or sign == "X":
+            diff = None  # X=無比價（除權息、恢復交易等）；符號空白且價差 0.00 是平盤，保留 0
         out.append({
             "Code": code, "Name": str(r[1]).strip(),
             "TradeVolume": _mi_num(r[2]), "TradeValue": _mi_num(r[4]),

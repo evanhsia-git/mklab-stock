@@ -49,6 +49,26 @@
   .btn-sm { padding: 4px 8px; font-size: 11px; }
 }
 
+/* ===== 產業頁：手機與平板一行四格 ===== */
+@media (max-width: 1024px) {
+  #igrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  #igrid .icard { padding: 8px; min-height: 0; }
+}
+@media (max-width: 640px) {
+  .breadth-summary { gap: 6px; }
+  .breadth-summary .card { padding: 8px 4px; text-align: center; }
+  .breadth-summary .card-title { font-size: 12px; margin-bottom: 4px; white-space: nowrap; }
+  .breadth-summary .card-val { font-size: 16px; }
+  #igrid .icard { padding: 6px 4px; }
+  #igrid .top { display: block; }
+  #igrid .nm { font-size: 11px; line-height: 1.3; white-space: normal; }
+  #igrid .chg { font-size: 13px; }
+  #igrid .meta { font-size: 10px; }
+  #igrid .meta > span { display: block; font-size: 9px; white-space: nowrap; }
+  #igrid .spark { margin-top: 4px; }
+  #igrid .spark svg { height: 20px; }
+}
+
 /* ===== Small Mobile (<= 480px) ===== */
 @media (max-width: 480px) {
   .wrap { padding: 10px 8px; }
