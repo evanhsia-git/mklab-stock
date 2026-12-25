@@ -56,25 +56,26 @@
 ### R2 實測結果（2026-12-25，GitHub-hosted Ubuntu）
 | 指標 | Python 3.11 | Rust Release |
 |---|---:|---:|
-| 指標 | 第一次量測 | 第二次量測 |
-|---|---:|---:|
-| Python 中位數／輪 | 0.567838 秒 | 0.279577 秒 |
-| Rust 中位數／輪 | 0.002646 秒 | 0.001908 秒 |
-| Python 吞吐量 | 26.4 標的／秒 | 53.7 標的／秒 |
-| Rust 吞吐量 | 5,669.4 標的／秒 | 7,862.4 標的／秒 |
-| Python Process RSS 峰值 | 23,461,888 bytes | 23,457,792 bytes |
-| Rust Process RSS 峰值 | 3,268,608 bytes | 3,284,992 bytes |
+| 指標 | 第一次 | 第二次 | 第三次 |
+|---|---:|---:|---:|
+| Python 中位數／輪 | 0.567838 秒 | 0.279577 秒 | 0.570357 秒 |
+| Rust 中位數／輪 | 0.002646 秒 | 0.001908 秒 | 0.004411 秒 |
+| Python 吞吐量 | 26.4 標的／秒 | 53.7 標的／秒 | 26.3 標的／秒 |
+| Rust 吞吐量 | 5,669.4 標的／秒 | 7,862.4 標的／秒 | 3,400.7 標的／秒 |
+| Python Process RSS 峰值 | 23,461,888 bytes | 23,457,792 bytes | 23,457,792 bytes |
+| Rust Process RSS 峰值 | 3,268,608 bytes | 3,284,992 bytes | 3,289,088 bytes |
 
-- 純計算核心加速：第一次 214.62 倍；第二次 146.54 倍。
-- Rust 單批端到端：第一次 0.012031 秒（47.20 倍）；第二次 0.008650 秒（32.32 倍）。
-- 兩次均通過所有輸出欄位及 canonical SHA-256 一致性檢查。
+- 純計算核心加速：第一次 214.62 倍；第二次 146.54 倍；第三次 129.31 倍。
+- Rust 單批端到端：第一次 0.012031 秒（47.20 倍）；第二次 0.008650 秒（32.32 倍）；第三次 0.012064 秒（47.28 倍）。
+- 三次均通過所有輸出欄位及 canonical SHA-256 一致性檢查。
 - SHA-256：0b02ca51bcf11f3f26abfb921f9ceb93db8c8f20b9a5712f79a38856c782d204
 - Rust 指標原型單元測試：6/6 PASS；R1 compute_periods 測試：4/4 PASS。
-- Release build：PASS；R2 benchmark workflow 兩次均 PASS；Pages build-check：PASS。
-- 共享 runner 時間波動明顯，故同時保留兩次量測；兩次加速結果皆高於預設評估門檻。
+- Release build：PASS；R2 benchmark workflow 三次均 PASS；Pages build-check：PASS。
+- 共享 runner 時間波動明顯，故保留全部三次量測；純計算加速範圍 129.31～214.62 倍，單批端到端速度比 32.32～47.28 倍。
 - 第一次 Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51821995577/artifacts/17861644021
 - 第二次 Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51822258515/artifacts/17862626711
-- 第二次 Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51822258515
+- 第三次 Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51822477475/artifacts/17863240748
+- 第三次 Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51822477475
 - QA Gate Quality Gate：PASS；完整 tests/run_all.py 仍在執行中（以最新 Actions 狀態為準）。
 
 R2 初次比對曾發現兩項原型問題：Gregorian 日期換算影響 52 週窗口，以及 52 週位階應輸出整數而非浮點數。已修正並補測；嚴格輸出雜湊比對目前 PASS。這些修正只影響 benchmark 原型，未改正式 compute_indicators.py。
@@ -113,4 +114,4 @@ R1 同一 workflow 的後續重跑中位數為 Python 0.653618 秒、Rust 0.0318
 
 ## 七、目前狀態
 
-R1 已取得約 20.5～20.7 倍純計算加速及完整輸出一致性證據。R2 兩次有效量測分別取得 214.62 倍與 146.54 倍純計算加速、47.20 倍與 32.32 倍單批端到端速度比，且所有輸出及 SHA-256 一致。完整 tests/run_all.py 尚待最新 QA Gate workflow 最終完成。所有工作仍在 Draft PR 分支，未進入正式生產流程。
+R1 已取得約 20.5～20.7 倍純計算加速及完整輸出一致性證據。R2 三次有效量測分別取得 214.62 倍、146.54 倍及 129.31 倍純計算加速，單批端到端速度比分別為 47.20 倍、32.32 倍及 47.28 倍，且所有輸出及 SHA-256 一致。完整 tests/run_all.py 尚待最新 QA Gate workflow 最終完成。所有工作仍在 Draft PR 分支，未進入正式生產流程。
