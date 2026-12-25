@@ -53,7 +53,26 @@
 - 要求逐欄位輸出相等及 canonical SHA-256 一致。
 - 單批端到端另計資料序列化與 Rust 程序啟動成本。
 
-R2 數據以 GitHub Actions 成功完成後的 Artifact 為準；結果完成前不得宣稱 Rust 加速或建議正式導入。
+### R2 實測結果（2026-12-25，GitHub-hosted Ubuntu）
+| 指標 | Python 3.11 | Rust Release |
+|---|---:|---:|
+| 中位數／輪（15 次完整標的計算） | 0.567838 秒 | 0.002646 秒 |
+| 吞吐量 | 26.4 標的／秒 | 5,669.4 標的／秒 |
+| Process RSS 峰值 | 23,461,888 bytes | 3,268,608 bytes |
+
+- 純計算核心加速：214.62 倍。
+- Rust 單批端到端（TSV 準備＋程序啟動＋批次）：0.012031 秒；相對 Python 同工作量約 47.20 倍。
+- 正確性：PASS；全部輸出欄位相等，canonical SHA-256 完全一致。
+- SHA-256：0b02ca51bcf11f3f26abfb921f9ceb93db8c8f20b9a5712f79a38856c782d204
+- Rust 指標原型單元測試：6/6 PASS；R1 compute_periods 測試：4/4 PASS。
+- Release build：PASS；R2 benchmark workflow：PASS；Pages build-check：PASS。
+- QA Gate Quality Gate：PASS；完整 tests/run_all.py 仍在執行中（以最新 Actions 狀態為準）。
+- Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51821995577/artifacts/17861644021
+- Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51821995577
+
+R2 初次比對曾發現兩項原型問題：Gregorian 日期換算影響 52 週窗口，以及 52 週位階應輸出整數而非浮點數。已修正並補測；嚴格輸出雜湊比對目前 PASS。這些修正只影響 benchmark 原型，未改正式 compute_indicators.py。
+
+R1 同一 workflow 的後續重跑中位數為 Python 0.653618 秒、Rust 0.031875 秒，純計算加速 20.51 倍；單批端到端速度比 17.68 倍。與首次報告的 20.72 倍／18.01 倍接近，差異反映共享 runner 的正常波動。
 
 ## 四、風險與不在本輪範圍內
 
@@ -80,11 +99,11 @@ R2 數據以 GitHub Actions 成功完成後的 Artifact 為準；結果完成前
 - [ ] 等待並檢查 R2 benchmark workflow，下載 python-rust-core-benchmark Artifact。
 - [ ] 檢查 R2 輸出 SHA-256、逐欄位相等、Rust parity tests、Python baseline 資料集 SHA-256。
 - [ ] 若輸出不一致，停止效能結論，先定位 Python round／Rust 浮點捨入、日期窗口、EMA 初始化、KD 迭代或 52 週位階邊界；不可放寬成只看速度。
-- [ ] 若 workflow 失敗，保留 log，修正後重跑，不要改正式資料或生產模組。
+- [x] R2 曾遇日期換算及 JSON 整數型別 mismatch；已保留失敗紀錄、修正並重跑成功，未修改正式資料或生產模組。
 - [ ] 將 R2 實測結果補入本報告與 PR 說明。
 - [ ] R2 通過後，才啟動 R3 ETF holdings diff 基準設計。
 - [ ] 不 merge PR #350；等待使用者審查及明確同意。
 
 ## 七、目前狀態
 
-R1 已取得可重現的 20.72 倍純計算加速與完整輸出一致性證據。R2 已加入隔離式 Python／Rust benchmark 原型，實測結果待 CI 完成。所有工作仍在 Draft PR 分支，未進入正式生產流程。
+R1 已取得約 20.5～20.7 倍純計算加速及完整輸出一致性證據。R2 已取得 214.62 倍純計算加速、47.20 倍單批端到端速度比，且所有輸出及 SHA-256 一致。R2 的完整 tests/run_all.py 尚待最新 QA Gate workflow 最終完成。所有工作仍在 Draft PR 分支，未進入正式生產流程。
