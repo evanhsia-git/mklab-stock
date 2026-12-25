@@ -53,6 +53,7 @@ def benchmark(datasets, iterations, warmups, rounds):
         wall_samples.append((time.perf_counter_ns() - wall_start) / 1e9)
         if canonical_hash(result) != output_hash:
             raise RuntimeError("output changed during timed benchmark")
+    peak_rss_bytes = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
     tracemalloc.start()
     calculate_all(datasets)
     _, peak_bytes = tracemalloc.get_traced_memory()
@@ -67,7 +68,7 @@ def benchmark(datasets, iterations, warmups, rounds):
             "cpu_median_seconds": statistics.median(cpu_samples),
             "calculations_per_second": count / median_wall,
             "tracemalloc_peak_bytes_one_calculation": peak_bytes,
-            "peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
+            "peak_rss_bytes": peak_rss_bytes,
             "output_sha256": output_hash, "output": expected}
 
 def write_report(result, source, output_dir):
