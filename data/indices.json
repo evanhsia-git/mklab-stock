@@ -174,11 +174,11 @@
       "name": "Nikkei 225",
       "yf": "^N225",
       "desc": "日本最重要指數",
-      "close": 60615.39,
-      "prev_close": 60196.63,
-      "chg_pct": 0.7,
-      "chg_20d": 3.24,
-      "as_of": "2026-12-24"
+      "close": 60465.21,
+      "prev_close": 60615.39,
+      "chg_pct": -0.25,
+      "chg_20d": 0.66,
+      "as_of": "2026-12-25"
     },
     {
       "market": "KR",
@@ -423,11 +423,11 @@
       "yf": "1321.T",
       "tracks": "Nikkei225",
       "since": 2001,
-      "close": 632.2,
-      "prev_close": 627.1,
-      "chg_pct": 0.81,
-      "chg_20d": 3.42,
-      "as_of": "2026-12-24"
+      "close": 629.7,
+      "prev_close": 632.2,
+      "chg_pct": -0.4,
+      "chg_20d": 0.8,
+      "as_of": "2026-12-25"
     },
     {
       "market": "JP",
@@ -435,11 +435,11 @@
       "yf": "1348.T",
       "tracks": "TOPIX",
       "since": 2009,
-      "close": 4112.0,
-      "prev_close": 4078.0,
-      "chg_pct": 0.83,
-      "chg_20d": 3.14,
-      "as_of": "2026-12-24"
+      "close": 4105.0,
+      "prev_close": 4112.0,
+      "chg_pct": -0.17,
+      "chg_20d": 0.93,
+      "as_of": "2026-12-25"
     },
     {
       "market": "JP",
@@ -447,11 +447,11 @@
       "yf": "1306.T",
       "tracks": "TOPIX",
       "since": 2001,
-      "close": 412.9,
-      "prev_close": 409.5,
-      "chg_pct": 0.83,
-      "chg_20d": 2.86,
-      "as_of": "2026-12-24"
+      "close": 412.8,
+      "prev_close": 412.9,
+      "chg_pct": -0.02,
+      "chg_20d": 1.2,
+      "as_of": "2026-12-25"
     },
     {
       "market": "EU",
@@ -494,10 +494,10 @@
       "label": "USD/TWD",
       "unit": "",
       "value": 32.99,
-      "prev_value": 33.08,
-      "chg_pct": -0.27,
-      "chg_20d": 0.21,
-      "as_of": "2026-12-24",
+      "prev_value": 33.05,
+      "chg_pct": -0.2,
+      "chg_20d": 0.01,
+      "as_of": "2026-12-25",
       "yf": "USDTWD=X",
       "desc": "美元兌台幣即期匯率"
     },
@@ -526,11 +526,11 @@
     "btc": {
       "label": "比特幣",
       "unit": "USD",
-      "value": 48455.7,
-      "prev_value": 46998.79,
-      "chg_pct": 3.1,
-      "chg_20d": 12.64,
-      "as_of": "2026-12-24",
+      "value": 49324.94,
+      "prev_value": 46965.37,
+      "chg_pct": 5.02,
+      "chg_20d": 6.28,
+      "as_of": "2026-12-25",
       "yf": "BTC-USD",
       "desc": "比特幣兌美元現貨價格"
     },
@@ -550,8 +550,8 @@
       "unit": "%",
       "value": 5.03,
       "prev_value": 5.03,
-      "chg_pct": 0.04,
-      "chg_20d": 1.9,
+      "chg_pct": 0.0,
+      "chg_20d": 1.86,
       "as_of": "2026-12-24",
       "yf": "^TNX",
       "desc": "美國10年期公債殖利率 (×10，如 4.25% 顯示 42.5)"

@@ -2,11 +2,11 @@
   "meta": {
     "data_domain": "global-market",
     "data_category": "indices",
-    "as_of": "2026-12-24",
+    "as_of": "2026-12-25",
     "published_at": "2026-12-25",
     "source": "yfinance (免 key)",
     "schema_version": "2.0.0",
-    "record_count": 227,
+    "record_count": 228,
     "month": "2026-12",
     "status": "complete",
     "success_count": 20,
@@ -260,12 +260,13 @@
 ["^TWII","2026-12-24",38040.02,37271.13,2.06,true,-3.23,"TWSE MI_INDEX",null],
 ["^TWIIE","2026-12-24",2364.02,2308.26,2.42,true,-2.98,"TWSE MI_INDEX type=IND",null],
 ["^TWIIF","2026-12-24",2940.92,2916.65,0.83,true,-9.11,"TWSE MI_INDEX type=IND",null],
-["^GSPC","2026-12-24",7430.93,7378.44,0.71,false,1.83,null,null],
-["^IXIC","2026-12-24",25187.15,25028.96,0.63,false,4.38,null,null],
-["^DJI","2026-12-24",50539.15,50106.46,0.86,false,-0.46,null,null],
-["^RUT","2026-12-24",2701.4,2688.78,0.47,false,-1.78,null,null],
+["^GSPC","2026-12-24",7430.93,7378.44,0.71,true,1.83,null,null],
+["^IXIC","2026-12-24",25187.15,25028.96,0.63,true,4.38,null,null],
+["^DJI","2026-12-24",50539.15,50106.46,0.86,true,-0.46,null,null],
+["^RUT","2026-12-24",2701.4,2688.78,0.47,true,-1.78,null,null],
 ["^STOXX50E","2026-12-24",6257.19,6241.5,0.25,true,2.76,null,null],
-["^FCHI","2026-12-24",8382.2,8355.68,0.32,true,2.77,null,null],
-["^FTSE","2026-12-24",10938.0,10907.4,0.28,true,2.24,null,null]
+["^FCHI","2026-12-24",8382.2,8355.68,0.32,true,2.77,"Yahoo quote",null],
+["^FTSE","2026-12-24",10938.0,10907.4,0.28,true,2.24,"Yahoo quote",null],
+["^N225","2026-12-25",60465.21,60615.39,-0.25,false,0.66,null,null]
   ]
 }
