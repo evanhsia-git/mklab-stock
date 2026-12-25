@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-25T03:43:11.679206+08:00",
+  "fetched_at": "2026-12-26T01:39:07.809037+08:00",
   "sources": [
     {
       "prefix": "t187ap03_L",
@@ -11,11 +11,11 @@
       "parts": [
         {
           "url": "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
-          "rows": 1101
+          "rows": 1102
         }
       ],
       "base_rows": 0,
-      "rows": 1101,
+      "rows": 1102,
       "file": "t187ap03_L_latest.csv"
     },
     {
