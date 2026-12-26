@@ -6,3 +6,7 @@ edition = "2021"
 [[bin]]
 name = "compute-periods-bench"
 path = "src/main.rs"
+
+[[bin]]
+name = "etf-holdings-diff-bench"
+path = "src/bin/etf-holdings-diff-bench.rs"
