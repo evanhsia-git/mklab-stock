@@ -2393,6 +2393,12 @@ def run(json_path=None, digest_provenance=False):
 # ============================================================
 # CLI 入口
 # ============================================================
+# --gate 在發布前執行的回歸測試（tests/test_<名稱>.py）；少任一檔即阻擋。
+GATE_TESTS = ("known_errors", "data_rules_2026_11_13", "etf_meta_2026_11_15",
+              "corporate_actions_2026_11_15", "global_index_20d", "return_periods",
+              "sec_edgar_2026_11_24")
+
+
 def _run_gate(digest_provenance=False):
     """完整閘門（fail closed）：掃描 → verdict → 已知錯誤回歸測試，任一失敗即阻擋。"""
     print("[qa-gate] 1/3 Generate QA report")
@@ -2424,8 +2430,13 @@ def _run_gate(digest_provenance=False):
     print("[qa-gate] 3/3 Run regression tests via tests/run_all.py harness")
     # 經既有 Harness（tests/run_all.py）執行：子進程隔離 + --only 無對應檔/未跑不可假 PASS。
     # 不直接 subprocess 執行單一測試檔（繞過 Harness，且 sys.exit 在測試程序內被吞無法判定）。
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "tests", "run_all.py"),
-                        "--only", "known_errors"], cwd=ROOT)
+    names = [f"test_{n}.py" for n in GATE_TESTS]
+    missing = [n for n in names if not os.path.isfile(os.path.join(ROOT, "tests", n))]
+    if missing:
+        print(f"[qa-gate] BLOCK: regression test files missing: {missing}", file=sys.stderr)
+        return 1
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tests", "run_all.py")]
+                       + [arg for n in names for arg in ("--only", n)], cwd=ROOT)
     if r.returncode != 0:
         print(f"[qa-gate] BLOCK: regression tests exit {r.returncode}", file=sys.stderr)
         return r.returncode

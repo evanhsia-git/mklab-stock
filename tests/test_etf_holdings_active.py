@@ -11,7 +11,7 @@ import types
 import unittest
 import datetime as dt
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 from types import SimpleNamespace
@@ -167,7 +167,8 @@ class TestActiveMainFailurePropagation(unittest.TestCase):
             (root / "data" / "etf-meta.json").write_text('{"etfs":[{"sym":"00001B"},{"sym":"00002"},{"sym":"00003"},{"sym":"00770"},{"sym":"00736"}]}', encoding="utf-8")
             with patch.object(mod, "ROOT", root), patch.object(mod, "HOLDINGS_PATH", hp), \
                     patch.object(mod._dr, "select_etf_holding_targets", return_value=([], [])), \
-                    patch.dict(mod.FETCHERS, {"MONEYDJ_ALL": fetch}), patch.object(mod.time, "sleep"), \
+                    patch.dict(mod.FETCHERS, {"MONEYDJ_ALL": fetch, "NSTOCK": Mock(side_effect=OSError("測試不連網"))}), \
+                    patch.object(mod.time, "sleep"), \
                     patch.object(sys, "argv", ["x"]), patch("sys.stdout", io.StringIO()):
                 self.assertEqual(mod.main(), 0)
             held = json.loads(hp.read_text(encoding="utf-8"))["holdings"]

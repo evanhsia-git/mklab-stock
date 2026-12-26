@@ -69,6 +69,13 @@ OFFICIAL_2026_HOLIDAYS = {
 FULL_2026 = (set(OFFICIAL_2026_HOLIDAYS), dt.date(2026, 1, 1), dt.date(2026, 12, 31))
 
 
+def setUpModule():
+    # 全檔預設不連網：沒有自行 mock 的呼叫一律當成連線失敗，走備援路徑
+    offline = mock.patch.object(g.urllib.request, "urlopen", side_effect=OSError("測試不連網"))
+    offline.start()
+    unittest.addModuleCleanup(offline.stop)
+
+
 class ParityTests(unittest.TestCase):
     """與原 check.py analyse() 逐項對照——同輸入必同輸出（回歸保證核心）。"""
 
@@ -429,7 +436,7 @@ class VerifyTests(unittest.TestCase):
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 # 每次 rev-parse origin/main 也回 a——遠端已同步
-                v = g.verify_recovery(doc, max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(doc, max_wait_s=0.2, poll_s=0.05)
         self.assertTrue(v["ok"])
         self.assertTrue(v["polls"] >= 1)
 
@@ -440,7 +447,7 @@ class VerifyTests(unittest.TestCase):
             "fetch": (0, "", ""),
         })):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(None, "404", "")):
-                v = g.verify_recovery(doc, max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(doc, max_wait_s=0.2, poll_s=0.05)
         self.assertFalse(v["ok"])
         self.assertTrue(v["issues"])
 
@@ -1827,7 +1834,7 @@ class VerifyEnhanceTests(unittest.TestCase):
         })
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
-                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(base_doc(), max_wait_s=0.2, poll_s=0.05)
         self.assertTrue(v["ok"])
         self.assertEqual(v["pages_build"]["status"], "success")
 
@@ -1840,7 +1847,7 @@ class VerifyEnhanceTests(unittest.TestCase):
         })
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
-                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(base_doc(), max_wait_s=0.2, poll_s=0.05)
         self.assertFalse(v["ok"], "Pages 部署 commit ≠ 預期不得宣稱恢復成功")
         self.assertTrue(any("≠" in i for i in v["issues"]))
 
@@ -1853,7 +1860,7 @@ class VerifyEnhanceTests(unittest.TestCase):
         })
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
-                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(base_doc(), max_wait_s=0.2, poll_s=0.05)
         # 部署證據缺失→不得 ok（保守）；issues 說明限制
         self.assertFalse(v["ok"])
         self.assertTrue(v["issues"], "證據不足須列明，待人工確認")
@@ -1867,7 +1874,7 @@ class VerifyEnhanceTests(unittest.TestCase):
         })
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(None, "404", "")):
-                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(base_doc(), max_wait_s=0.2, poll_s=0.05)
         self.assertFalse(v["ok"])
         self.assertTrue(any("未反映" in i for i in v["issues"]))
 

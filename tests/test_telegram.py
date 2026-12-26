@@ -140,7 +140,8 @@ class 暫時性錯誤與重試(unittest.TestCase):
     def test_12_HTTP429_持續限流至上限(self):
         calls = []
         r = tn.send("訊息", config=cfg(),
-                    urlopen_fn=urlopen_mock_factory([make_response(429, {"ok": False})] * 5, calls))
+                    urlopen_fn=urlopen_mock_factory([make_response(429, {"ok": False})] * 5, calls),
+                    sleep_fn=lambda s: None)
         self.assertEqual(r.status, tn.FAILED)
         self.assertEqual(len(calls), tn.MAX_ATTEMPTS, "重試不得超過上限")
 
@@ -314,7 +315,8 @@ class 分派規則(unittest.TestCase):
         self.token = "github_pat_test"
 
     def test_01_daily_failure告警(self):
-        with mock.patch.object(tr, "_get", return_value=jobs_payload("daily", "failure")):
+        with mock.patch.object(tr, "_get", return_value=jobs_payload("daily", "failure")), \
+                mock.patch.object(tr.time, "sleep"):  # 不實際等待自動重試的寬限秒數
             notify, msg = tr.decide_and_build("daily-update", "failure", dict(RUN), self.token)
         self.assertTrue(notify)
         self.assertIn("每日更新失敗", msg)
@@ -453,7 +455,8 @@ class 分派規則(unittest.TestCase):
         self.assertFalse(notify)
 
     def test_06_pages_failure告警與success靜默(self):
-        n1, m1 = tr.decide_and_build("pages build and deployment", "failure", dict(RUN), self.token)
+        with mock.patch.object(tr, "_get", return_value={"jobs": []}):
+            n1, m1 = tr.decide_and_build("pages build and deployment", "failure", dict(RUN), self.token)
         self.assertTrue(n1)
         self.assertIn("網站部署失敗", m1)
         n2, _ = tr.decide_and_build("pages build and deployment", "success", dict(RUN), self.token)
