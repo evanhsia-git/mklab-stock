@@ -304,20 +304,12 @@ for _i, _line in enumerate(wf_lines):
                     break
             _condition = "\\n".join(_parts)
         jobs_if.append(_condition)
-jobs_if = [x for x in jobs_if if 'github.event.schedule' in x and 'always()' not in x and "15 11 * * 1-5" not in x]
+jobs_if = [x for x in jobs_if if 'github.event.schedule' in x and 'always()' not in x]
 check("P1-2 手動執行條件涵蓋 workflow_dispatch",
       bool(jobs_if) and all("workflow_dispatch" in x for x in jobs_if),
       f"{len(jobs_if)} 個非 always() 的 schedule 條件 job")
-audit_section = wf.split("  schedule-miss-audit:", 1)[1].split(chr(10) + "  retry-or-report:", 1)[0] if "  schedule-miss-audit:" in wf and chr(10) + "  retry-or-report:" in wf else ""
-audit_condition = audit_section.split("    if: >-" + chr(10), 1)[1].split(chr(10) + "    runs-on:", 1)[0] if "    if: >-" + chr(10) in audit_section and chr(10) + "    runs-on:" in audit_section else ""
-check("P1-2 schedule-miss-audit 僅限 19:15 schedule，且不受資料 Guard 延遲阻擋",
-      "github.event_name == 'schedule'" in audit_condition
-      and "github.event.schedule == '15 11 * * 1-5'" in audit_condition
-      and "needs.schedule-guard.outputs.allowed" not in audit_condition
-      and "needs: [schedule-guard]" not in audit_section
-      and "Asia/Taipei" in audit_section
-      and "len(eligible) == 5" in audit_section,
-      audit_condition.strip() or "schedule-miss-audit condition 未找到")
+check("漏班監控由 watchdog 班次稽核負責，daily-update 不再另開 19:15 班次",
+      "schedule-miss-audit" not in wf and "15 11 * * 1-5" not in wf)
 check("Digest P1：tw-stock 與 global-market 獨立執行，仍保留 schedule-guard 與班次限制",
       re.search(r"needs:\s*\[\s*schedule-guard\s*\]", wf) is not None
       and "needs.global-market.result" not in wf
@@ -326,7 +318,9 @@ check("Digest P1：tw-stock 與 global-market 獨立執行，仍保留 schedule-
       "tw-stock 未解除 global-market 依賴，或 schedule-guard／班次限制遺失")
 check("Digest P1：Digest 重建後才啟用來源 provenance QA",
       'echo "DIGEST_REBUILT=true" >> "$GITHUB_ENV"' in wf
-      and "--gate --digest-provenance" in wf)
+      and 'EXTRA="--digest-provenance"' in wf
+      and 'bash scripts/ci_job_gate.sh "${{ steps.ctx.outputs.mode }}" $EXTRA' in wf
+      and 'qa_gate.py --gate "$@"' in _rtext('scripts/ci_job_gate.sh'))
 qa = _rtext('.github/workflows/qa-gate.yml')
 # 正式版本必須先通過檢查才部署，且檢查與部署是同一個 commit
 pages_wf = _rtext('.github/workflows/github-pages.yml')
@@ -666,9 +660,8 @@ _p2_present = sorted({k for s in _slim_doc['stocks'] for k in s
                       if k in _PRUNED_P2 or k.startswith('official_')})
 check("stocks.json 瘦身 phase 2：已移除欄位不得回歸（official_*、無引用、ETF 費率、holdings）",
       not _p2_present, f"又出現了 {_p2_present[:8]}")
-_fee_writer = _rtext("skills/data/integrate_etf_extras.py")
-check("ETF 費率：整合腳本不得再寫入 stocks.json",
-      not re.search(r"\br\s*\[\s*['\"](?:management_fee|custody_fee|total_fee|management_fee_src|custody_fee_src)['\"]\s*\]\s*=", _fee_writer))
+check("ETF 費率：已停用的費率投影腳本不得復活",
+      not os.path.exists("skills/data/integrate_etf_extras.py"))
 _screener_source = _rtext("mklab-stock-screener.html")
 check("ETF 費率：Screener 必須從獨立 SSOT 讀取，並用共用的 MKLAB.etfFee",
       "MKLAB.data.json('tw-etf-fees')" in _screener_source
@@ -1255,7 +1248,7 @@ check("持股驗證：權重加總異常會被擋下（真實邏輯）", _bad_ok
 
 # 排程：資料 job 併發排隊；每週 ROE 只補非官方的一般股票
 wf2=_rtext('.github/workflows/daily-update.yml')
-check("排程併發控制（資料工作維持 data-update 群組，監控獨立隔離）", "concurrency:" in wf2 and "data-update" in wf2 and "schedule-miss-audit" in wf2)
+check("排程併發控制（資料工作維持 data-update 群組，監控獨立隔離）", "concurrency:" in wf2 and "data-update" in wf2)
 fd2=_rtext('skills/data/fetch_data.py')
 check("每週 ROE 補值排除官方財報與 ETF", 'fund_src") != "TWSE_OFFICIAL"' in fd2)
 _pr=_jload('data/index-proxy.json')

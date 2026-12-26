@@ -99,39 +99,18 @@ jobs:
           echo "watchdog exit ${{ steps.wd.outputs.exit_code }} ≠ 0，以失敗結束"
           exit 1
 
-  catch-up:
-    if: github.event_name == 'schedule' && github.ref_name == 'main'
+  # 每次排程一個工作：先判斷是否補跑，15 分鐘班次再做班次稽核（共用一次 checkout 與 Python 安裝）。
+  # 只有 catch-up 步驟會啟動 workflow；稽核步驟唯讀。
+  monitor:
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     concurrency:
       group: watchdog-catch-up
       cancel-in-progress: false
     permissions:
       contents: read
       actions: write
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-
-      - name: 逾時未更新時啟動補跑
-        run: |
-          python3 scripts/mklab_watchdog.py --mode catch-up \
-            --repo "$GITHUB_WORKSPACE" --venv-py "$(command -v python3)" \
-            --repo-slug "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
-          exit "${PIPESTATUS[0]}"
-
-  schedule-audit:
-    if: github.event_name == 'schedule' && github.event.schedule == '*/15 * * * *'
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    permissions:
-      contents: read
-      actions: read
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -143,7 +122,16 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: 逾時未更新時啟動補跑
+        if: github.ref_name == 'main'
+        run: |
+          python3 scripts/mklab_watchdog.py --mode catch-up \
+            --repo "$GITHUB_WORKSPACE" --venv-py "$(command -v python3)" \
+            --repo-slug "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+
       - name: 預期班次稽核（唯讀）
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' }}
         id: audit
         continue-on-error: true
         run: |
@@ -161,7 +149,7 @@ jobs:
           cat "$OUT"
 
       - name: 稽核摘要（Job Summary）
-        if: always() && steps.audit.outputs.exit_code != ''
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && (steps.audit.outputs.exit_code != '') }}
         continue-on-error: true
         run: |
           python3 - "$RUNNER_TEMP/schedule-audit.json" "$GITHUB_STEP_SUMMARY" <<'PY'
@@ -177,7 +165,7 @@ jobs:
 
       - name: 還原排程告警去重標記
         id: alert_cache
-        if: steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) }}
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/schedule-audit-alert
@@ -185,7 +173,7 @@ jobs:
 
       - name: 排程異常通知
         id: notify
-        if: (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true'
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && ((steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true') }}
         run: |
           python3 scripts/watchdog_telegram.py summary --kind audit \
             --input "$RUNNER_TEMP/schedule-audit.json" \
@@ -194,20 +182,20 @@ jobs:
           python3 scripts/telegram_notify.py --message-file "$RUNNER_TEMP/schedule-audit-msg.txt" --strict
 
       - name: 建立告警去重標記檔
-        if: (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success'
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && ((steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success') }}
         run: |
           mkdir -p "$RUNNER_TEMP/schedule-audit-alert"
           printf '%s\\n' "${{ steps.audit.outputs.alert_key }}" > "$RUNNER_TEMP/schedule-audit-alert/key.txt"
 
       - name: 儲存排程告警去重標記
-        if: (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success'
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && ((steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success') }}
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/schedule-audit-alert
           key: schedule-audit-alert-${{ steps.audit.outputs.alert_key }}
 
       - name: 異常時保留失敗狀態
-        if: steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) }}
         run: |
           echo "::error::schedule-audit status=${{ steps.audit.outputs.status }} exit=${{ steps.audit.outputs.exit_code }}"
           exit 1

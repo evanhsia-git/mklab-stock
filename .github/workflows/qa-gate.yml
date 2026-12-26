@@ -17,6 +17,7 @@ on:
       - '**.js'
       - '**.css'
       - '.github/workflows/**'
+      - '.github/actions/**'
 
 concurrency:
   group: qa-gate-${{ github.event.pull_request.number || github.run_id }}

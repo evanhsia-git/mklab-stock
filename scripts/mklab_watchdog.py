@@ -725,7 +725,6 @@ def check_actions_running():
 SCHEDULE_AUDIT_WINDOWS = {
     "30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 7 * 60 + 30),
     "30 9 * * 1-5": ({1, 2, 3, 4, 5}, 17 * 60 + 30, 18 * 60 + 30),
-    "15 11 * * 1-5": ({1, 2, 3, 4, 5}, 19 * 60 + 15, 20 * 60 + 15),
     "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 19 * 60 + 30),
     "0 13 * * *": ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60),
     "0 15 * * 1-5": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),
@@ -736,7 +735,7 @@ SCHEDULE_AUDIT_WINDOWS = {
 SCHEDULE_AUDIT_START_AT = dt.datetime.fromisoformat("2026-12-16T14:55:13+08:00")
 # 次要班次：17:30 主班之外的監控／補跑班。缺班時只警示，不列為異常（補跑班由 due-gate 負責；
 # 資料是否新鮮由 check 模式的 freshness 檢查把關）。主班（30 9／30 22／30 10）缺班仍為 MISSING。
-SECONDARY_SCHEDULES = {"15 11 * * 1-5", "0 13 * * *", "0 15 * * 1-5"}
+SECONDARY_SCHEDULES = {"0 13 * * *", "0 15 * * 1-5"}
 # 補跑班（改由 due-gate 決定，任意時段可執行；台北平日 09–15 盤中除外）。
 CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 1-5"}
 # 主班晚到時 guard 以此標記放行，僅執行 due-gate 判定到期的子任務。
@@ -807,6 +806,10 @@ def parse_schedule_guard_window(log_text):
     return (local, int(weekday), start_minute, end_minute)
 
 
+# 已停用的 cron：歷史 Run 仍會出現在查詢結果，不得當成未知排程告警。
+RETIRED_SCHEDULES = {"15 11 * * 1-5"}
+
+
 def audit_schedule_run(run, log_text):
     schedule = parse_schedule_from_run_log(log_text)
     schedule = LEGACY_SCHEDULE_ALIASES.get(schedule, schedule)
@@ -817,6 +820,10 @@ def audit_schedule_run(run, log_text):
               "classification": "MONITORING_FAILURE", "note": ""}
     if not schedule or schedule == "__CONFLICTING_SCHEDULES__":
         result["note"] = "log 缺少唯一且可辨識的原始 schedule"
+        return result
+    if schedule in RETIRED_SCHEDULES:
+        result["classification"] = "RETIRED"
+        result["note"] = "已停用的班次（僅歷史紀錄）"
         return result
     spec = SCHEDULE_AUDIT_WINDOWS.get(schedule)
     if not spec:
