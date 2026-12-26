@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Watchdog 回歸測試——核心保證：analyse() 與原 check.py 逐項語義一致（原檔 import 對照）。
+"""Watchdog 回歸測試——核心保證：analyse() 的輸出固定（預期值寫在本檔）。
 
-涵蓋：七不變量對照／workday_gap／分類多清單／Git Guard／Actions Guard／selfheal guard 分支／
+涵蓋：七不變量／workday_gap／分類多清單／Git Guard／Actions Guard／selfheal guard 分支／
 fetch_online_snapshot 異常分類／verify_recovery／--json Schema。
 """
 import datetime as dt
@@ -21,8 +21,6 @@ from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GUARD = os.path.join(HERE, "..", "scripts", "mklab_watchdog.py")
-# Parity 對照基準（可攜）：原 staleness check 副本入 repo fixture，GitHub CI 可用
-ORIG_CHECK = os.path.join(HERE, "fixtures", "mklab_staleness_check_ref.py")
 
 
 def _load(name, path):
@@ -33,7 +31,6 @@ def _load(name, path):
 
 
 g = _load("mklab_watchdog", GUARD)
-orig = _load("orig_check", ORIG_CHECK)
 
 
 def base_doc(as_of="2026-12-04", count=None, stocks=None):
@@ -76,8 +73,8 @@ def setUpModule():
     unittest.addModuleCleanup(offline.stop)
 
 
-class ParityTests(unittest.TestCase):
-    """與原 check.py analyse() 逐項對照——同輸入必同輸出（回歸保證核心）。"""
+class AnalyseOutputTests(unittest.TestCase):
+    """analyse() 的固定輸出（回歸保證核心）：整份訊息與旗標逐字比對。"""
 
     def setUp(self):
         # 固定 TWSE 官方 2026 休市集（離線確定性）：patch 取數函式並清快取，
@@ -89,89 +86,204 @@ class ParityTests(unittest.TestCase):
         self.addCleanup(p.stop)
         self.addCleanup(g._HOLIDAY_CACHE.clear)
 
-    def _parity(self, doc, src=None, today=TODAY):
-        l1, e1, m1, f1, s1 = orig.analyse(json.loads(json.dumps(doc)), src, today)
-        l2, e2, m2, f2, s2 = g.analyse(json.loads(json.dumps(doc)), src, today)
-        self.assertEqual((e1, m1, f1, s1), (e2, m2, f2, s2), f"語義漂移！\n原={e1,m1,f1,s1}\n新={e2,m2,f2,s2}")
-        self.assertEqual(l1, l2, f"輸出行不一致：\n原={l1}\n新={l2}")
+    def _expect(self, doc, src, *, lines, errs, mon, monitoring_failure, stale, today=TODAY):
+        got = g.analyse(json.loads(json.dumps(doc)), src, today)
+        self.assertEqual(tuple(got[1:]), (errs, mon, monitoring_failure, stale))
+        self.assertEqual(got[0], lines)
 
-    def test_01_healthy_parity(self):
-        self._parity(base_doc(), healthy_src())
+    def test_01_healthy(self):
+        self._expect(
+            base_doc(), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+            ],
+            errs=[],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_02_count_mismatch_parity(self):
-        self._parity(base_doc(count=999), healthy_src())
+    def test_02_count_mismatch(self):
+        self._expect(
+            base_doc(count=999), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ meta.count 999 ≠ 實際 2 筆",
+            ],
+            errs=[
+                "❌ meta.count 999 ≠ 實際 2 筆",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_03_asof_invalid_parity(self):
-        self._parity(base_doc(as_of="2026-13-40"), healthy_src())
+    def test_03_asof_invalid(self):
+        self._expect(
+            base_doc(as_of="2026-13-40"), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-13-40｜2 檔｜落後 無法判定 天",
+                "　 ⚠️ MONITORING: as_of 無效——舊價一致性檢查已跳過（資料錯誤已列）",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ meta.as_of 非有效日期（值='2026-13-40'，如 2026-13-40）",
+            ],
+            errs=[
+                "❌ meta.as_of 非有效日期（值='2026-13-40'，如 2026-13-40）",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_04_asof_blank_parity(self):
-        self._parity(base_doc(as_of=""), healthy_src())
+    def test_04_asof_blank(self):
+        self._expect(
+            base_doc(as_of=""), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=?｜2 檔｜落後 無法判定 天",
+                "　 ⚠️ MONITORING: as_of 無效——舊價一致性檢查已跳過（資料錯誤已列）",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ meta.as_of 空白或缺漏——舊價/落後/一致性檢查無法執行",
+            ],
+            errs=[
+                "❌ meta.as_of 空白或缺漏——舊價/落後/一致性檢查無法執行",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_05_asof_future_parity(self):
-        self._parity(base_doc(as_of="2026-12-07"), healthy_src())
+    def test_05_asof_future(self):
+        self._expect(
+            base_doc(as_of="2026-12-07"), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-07｜2 檔｜落後 -1 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ meta.as_of 2026-12-07 新於今日 2026-12-06（不可能，必為真錯）",
+                "❌ TWSE 有 1 檔仍在交易卻持有較舊價格（2026-12-07 之前）：['2330(2026-12-04)']",
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-07 之前）：['3045(2026-12-04)']",
+            ],
+            errs=[
+                "❌ meta.as_of 2026-12-07 新於今日 2026-12-06（不可能，必為真錯）",
+                "❌ TWSE 有 1 檔仍在交易卻持有較舊價格（2026-12-07 之前）：['2330(2026-12-04)']",
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-07 之前）：['3045(2026-12-04)']",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_06_unknown_source_parity(self):
-        # 語義對照：兩版都報 UNKNOWN 錯誤（訊息文字差異＝核准書四節核准的行為變更——新版含興櫃/創櫃說明）
+    def test_06_unknown_source(self):
+        # 未知來源要報錯，訊息含興櫃/創櫃說明
         doc = base_doc()
         doc["stocks"].append({"sym": "XXXX", "source": "NASDAQ", "price_asof": "2026-12-04", "price": 1.0})
         doc["meta"]["count"] = len(doc["stocks"])
-        l1, e1, m1, f1, s1 = orig.analyse(json.loads(json.dumps(doc)), healthy_src(), TODAY)
-        l2, e2, m2, f2, s2 = g.analyse(json.loads(json.dumps(doc)), healthy_src(), TODAY)
-        self.assertEqual(len(e1), len(e2), "錯誤數一致")
-        self.assertTrue(any("XXXX" in e for e in e1) and any("XXXX" in e for e in e2))
-        unk = next(e for e in e2 if "XXXX" in e)
-        self.assertIn("興櫃/創櫃", unk, "新版訊息含核准的興櫃/創櫃說明")
+        self._expect(
+            doc, healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜3 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ UNKNOWN source 1 檔（不預設歸 TPEX；興櫃/創櫃不得混入上市櫃資料）: ['XXXX']",
+            ],
+            errs=[
+                "❌ UNKNOWN source 1 檔（不預設歸 TPEX；興櫃/創櫃不得混入上市櫃資料）: ['XXXX']",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_07_newer_than_official_parity(self):
+    def test_07_newer_than_official(self):
         doc = base_doc()
         doc["stocks"][0]["price_asof"] = "2026-12-05"
         src = healthy_src()
         src["TWSE"] = "2026-12-04"
-        # MI_INDEX 證實路徑 mock False（真錯）——兩版一致
-        with mock.patch.object(orig, "mi_index_has_date", return_value=False), \
-             mock.patch.object(g, "mi_index_has_date", return_value=False):
-            self._parity(doc, src)
+        # MI_INDEX 查不到該日行情＝真錯
+        with mock.patch.object(g, "mi_index_has_date", return_value=False):
+            self._expect(
+                doc, src,
+                lines=[
+                    "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                    "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-05（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                    "❌ TWSE 宣稱比公告日更新的日期 2026-12-05 > 2026-12-04：['2330']",
+                ],
+                errs=[
+                    "❌ TWSE 宣稱比公告日更新的日期 2026-12-05 > 2026-12-04：['2330']",
+                ],
+                mon=[], monitoring_failure=False, stale=False)
 
-    def test_08_suspended_exempt_parity(self):
+    def test_08_suspended_exempt(self):
         doc = base_doc()
         doc["stocks"][0].update({"price_asof": "2026-12-01", "trading_status": "suspended"})
         src = healthy_src()
         src["TWSE"] = "2026-12-04"
-        self._parity(doc, src)
+        self._expect(
+            doc, src,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "　 ℹ️ TWSE 停牌保留最後成交日：2330(2026-12-01)",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-01（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+            ],
+            errs=[],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_09_tpex_no_trade_exempt_parity(self):
+    def test_09_tpex_no_trade_exempt(self):
         doc = base_doc()
         doc["stocks"][1].update({"price_asof": "2026-12-03"})
         src = healthy_src()
         src["TPEX"] = "2026-12-04"
         src["feed"]["TPEX"] = {}  # 3045 不在最新 feed＝無成交
-        self._parity(doc, src)
+        self._expect(
+            doc, src,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-03（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-04 之前）：['3045(2026-12-03)']",
+            ],
+            errs=[
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-04 之前）：['3045(2026-12-03)']",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_10_unexplained_old_price_parity(self):
+    def test_10_unexplained_old_price(self):
         doc = base_doc()
         doc["stocks"][1].update({"price_asof": "2026-12-03"})
         src = healthy_src()
         src["TPEX"] = "2026-12-04"
         src["feed"]["TPEX"] = {"3045": 55.0}  # 最新 feed 有成交＝仍交易持舊價＝真錯
-        self._parity(doc, src)
+        self._expect(
+            doc, src,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-03（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-04 之前）：['3045(2026-12-03)']",
+            ],
+            errs=[
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-04 之前）：['3045(2026-12-03)']",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_11_all_sources_fail_parity(self):
+    def test_11_all_sources_fail(self):
         src = {"TWSE": None, "TPEX": None, "feed": {"TWSE": {}, "TPEX": {}},
                "health": {"TWSE": {"ok": False, "error": "HTTP 503", "rows": 0, "dates_seen": []},
                           "TPEX": {"ok": False, "error": "連線失敗", "rows": 0, "dates_seen": []}}}
-        self._parity(base_doc(), src)
+        self._expect(
+            base_doc(), src,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "　 ⚠️ MONITORING: TWSE 來源取不到（HTTP 503）——內部檢查照跑，不判定為股票資料錯誤",
+                "　 ⚠️ MONITORING: TPEX 來源取不到（連線失敗）——內部檢查照跑，不判定為股票資料錯誤",
+                "來源公告日：TWSE=取不到（HTTP 503）、TPEX=取不到（連線失敗）",
+            ],
+            errs=[],
+            mon=[
+                "TWSE_unavailable",
+                "TPEX_unavailable",
+            ], monitoring_failure=True, stale=False)
 
-    def test_12_stale_over_5_days_parity(self):
-        # 步驟三語意變更：stale 改為「扣除週末與休市後工作日 > 3」判定，不再與舊
-        # 日曆日 parity 對照——改直接驗證新語意（as_of 11-29→12-06 工作日 5，stale）。
+    def test_12_stale_over_5_days(self):
+        # 步驟三語意變更：stale 改為「扣除週末與休市後工作日 > 3」判定，不用舊版
+        # 日曆日門檻——直接驗證新語意（as_of 11-29→12-06 工作日 5，stale）。
         lines, errs, mon, mf, stale = g.analyse(
             base_doc(as_of="2026-11-29"), healthy_src(), TODAY,
             holidays_by_year={2026: FULL_2026})
         self.assertTrue(stale)
         self.assertTrue(any("5 個工作日" in ln and "資料落後" in ln for ln in lines))
 
-    def test_13_src_dates_none_parity(self):
-        self._parity(base_doc(), None)
+    def test_13_src_dates_none(self):
+        self._expect(
+            base_doc(), None,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "（來源公告日取不到，跳過來源比對，只檢查內部一致性）",
+            ],
+            errs=[],
+            mon=[
+                "all_sources_unavailable",
+            ], monitoring_failure=False, stale=False)
 
 
 class FreshnessTests(unittest.TestCase):
