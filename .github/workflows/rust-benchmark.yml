@@ -45,6 +45,10 @@ jobs:
         run: python benchmarks/compare_rust.py --binary benchmarks/rust/compute-periods/target/release/compute-periods-bench
       - name: Compare Rust compute_indicators with Python
         run: python benchmarks/compare_indicators_rust.py --binary benchmarks/rust/compute-periods/target/release/compute-indicators-bench
+      - name: Build optional in-process Rust indicator library
+        run: cargo build --release --locked --manifest-path benchmarks/rust/compute-periods/Cargo.toml --lib
+      - name: Verify R4-A native parity and Python fallback
+        run: python -m unittest discover -s tests -p 'test_rust_indicator_adapter.py' -v
       - name: Compare Rust ETF holdings diff with Python
         run: python benchmarks/etf_holdings_diff_bench.py --binary benchmarks/rust/compute-periods/target/release/etf-holdings-diff-bench --iterations 3 --warmups 2 --rounds 7
       - name: Upload benchmark reports

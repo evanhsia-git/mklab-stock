@@ -3,6 +3,11 @@ name = "compute-periods-bench"
 version = "0.1.0"
 edition = "2021"
 
+[lib]
+name = "compute_periods_bench"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
 [[bin]]
 name = "compute-periods-bench"
 path = "src/main.rs"
@@ -10,3 +15,7 @@ path = "src/main.rs"
 [[bin]]
 name = "etf-holdings-diff-bench"
 path = "src/bin/etf-holdings-diff-bench.rs"
+
+[[bin]]
+name = "compute-indicators-bench"
+path = "src/bin/compute-indicators-bench.rs"

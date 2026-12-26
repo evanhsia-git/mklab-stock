@@ -57,3 +57,26 @@ rows. Every output field and canonical SHA-256 must match before performance is 
 The Rust prototype is benchmark-only. The first measured result showed only 1.13x core speedup
 and materially higher process-boundary cost; this is not sufficient evidence to replace the
 production Python implementation. No production data or workflow is modified.
+
+
+## R4-A: optional in-process indicator adapter (prototype only)
+
+The experimental \`benchmarks/rust_indicator_adapter.py\` loads a Rust \`cdylib\` through Python
+\`ctypes\`. It tests an in-process call boundary rather than spawning a Rust process for every
+calculation. The adapter compares all ten numeric outputs against the existing Python functions
+and returns the Python result if the library is absent, raises an error, or produces any mismatch.
+
+The Rust library implements only SMA, RSI, MACD, and KD. Data loading, outlier cleanup,
+corporate-action adjustment, calendar/trading-day returns, 52-week window/date semantics,
+security classification, JSON writing, and all production interfaces remain Python-owned.
+This adapter is deliberately outside \`skills/data/compute_indicators.py\` and is not imported
+by daily-update, QA Gate, Pages, or any production module.
+
+Build and test from the repository root:
+
+    cargo build --release --locked --manifest-path benchmarks/rust/compute-periods/Cargo.toml --lib
+    python -m unittest discover -s tests -p 'test_rust_indicator_adapter.py' -v
+
+The test suite covers compiled-library parity on the three fixed K-line datasets, missing-library
+fallback, runtime failure fallback, and output-mismatch fallback. This is an integration-feasibility
+prototype, not authorization to switch production execution to Rust.

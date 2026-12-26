@@ -131,7 +131,7 @@ R3 **不建議進入正式 Rust 整合**。三次純核心加速約 2.6%～17.3%
 
 ## 七、Handoff（下一位執行者接手清單）
 
-- [x] 確認 PR #350 仍為 Draft、未合併；head SHA：`de5afec3823d85309734c4650325ce3fa84fc578`。
+- [x] 確認 PR #350 仍為 Draft、未合併；head SHA：`6256c0b3767058f7fbd1e0c06486a6d5ec2fd3bd`。
 - [x] R1/R2/R3 benchmark workflows、輸出 SHA-256、逐欄位相等及 Rust parity tests 均已檢查。
 - [x] R2 實測結果已補入本報告與 PR 說明。
 - [x] R3 ETF holdings diff 隔離 benchmark 已完成；效益不足，不建議正式整合。
@@ -141,3 +141,25 @@ R3 **不建議進入正式 Rust 整合**。三次純核心加速約 2.6%～17.3%
 ## 八、目前狀態
 
 R1 已取得約 20.5～20.7 倍純計算加速；R2 三次有效量測取得 129.31～214.62 倍純計算加速，所有輸出及 SHA-256 一致。R3 以 220 組真實 ETF 快照比對，三次核心速度比為 1.03～1.17 倍，但單批程序邊界慢約 8.6～10.1 倍，因此不建議正式 Rust 化。R3 benchmark workflow、Pages build-check、QA Gate Quality Gate 及完整 tests/run_all.py 均 PASS（R3 run 51894220545、QA run 51894220610、head 6a18d10）。所有工作仍在 Draft PR 分支，未進入正式生產流程。
+
+
+## 九、R4-A：R2 原生擴充與 Python fallback 隔離原型
+
+### 實作範圍
+- 新增 benchmark-only Rust \`cdylib\`，由 Python \`ctypes\` 在同一程序內呼叫；不採每次計算啟動子程序的方式。
+- Rust 僅實作 SMA5/10/20/30、RSI14、MACD DIF/DEA/Histogram、KD K/D 共 10 個數值輸出。
+- Python 保留資料讀取、離群值清理、公司行為調整、交易日／日曆日報酬、YTD、52 週日期窗口、證券分類、stocks.json 寫回及所有正式流程。
+- 實驗 adapter 每次先計算 Python oracle，再比對 Rust 全欄位輸出；缺少共享函式庫、載入失敗、native 執行錯誤或輸出不一致時，一律回退 Python。
+- 新增測試覆蓋三組固定 K 線資料的 native parity，以及缺少函式庫、執行例外、輸出不一致三種 fallback。
+- 正式 \`skills/data/compute_indicators.py\`、每日 workflow、QA Gate、Pages、正式 JSON 與 VPS 均未修改或新增依賴。
+
+### 驗證狀態
+- [ ] Rust cdylib Release build
+- [ ] 三組固定資料逐欄位 parity
+- [ ] 缺少 library → Python fallback
+- [ ] Rust runtime error → Python fallback
+- [ ] 輸出不一致 → Python fallback
+- [ ] 完整 QA Gate／Pages／tests/run_all.py
+
+本節僅記錄 R4-A 原型與待 CI 驗證項目。即使全部通過，也不代表已批准正式啟用 Rust；後續仍需量測 native 呼叫與 Python oracle 比對成本，並由使用者審查 Draft PR。
+
