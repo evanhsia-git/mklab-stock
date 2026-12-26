@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-12-26 00:03:19 UTC",
+    "as_of": "2026-12-26 03:17:36 UTC",
     "trade_date": "2026-12-24",
     "finalized": true,
     "source": "Yahoo Finance (yfinance)",
@@ -810,7 +810,7 @@
       "currency": "USD",
       "exchange": "PCX",
       "chg_1m": 4.11,
-      "chg_ytd": 10.25,
+      "chg_ytd": 10.26,
       "chg_5d": 0.74,
       "chg_20d": 1.39,
       "chg_60d": -1.87,

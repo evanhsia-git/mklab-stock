@@ -10,7 +10,7 @@
     "last_updated": "2026-12-26",
     "source": "yfinance (免 key)，從 data/us/us-etfs.json 匯入",
     "as_of": "2026-12-24",
-    "published_at": "2026-12-26 08:08:19"
+    "published_at": "2026-12-26 11:22:50"
   },
   "items": [
     {
@@ -808,7 +808,7 @@
       "yield": 1.07,
       "ytd_return": 9.33,
       "chg_1m": 4.11,
-      "chg_ytd": 10.25,
+      "chg_ytd": 10.26,
       "chg_5d": 0.74,
       "chg_20d": 1.39,
       "chg_60d": -1.87,
