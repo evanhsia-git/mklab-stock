@@ -55,6 +55,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_rust_indicator_native_first.py' -v
       - name: Measure R4-C native-first startup and steady-state costs
         run: python benchmarks/r4c_native_first_indicator_bench.py --iterations 20 --warmups 2 --rounds 7
+      - name: R5 real-universe numeric-core parity and benchmark (read-only)
+        run: python benchmarks/r5_real_universe_indicator_bench.py --warmups 1 --rounds 5
       - name: Compare Rust ETF holdings diff with Python
         run: python benchmarks/etf_holdings_diff_bench.py --binary benchmarks/rust/compute-periods/target/release/etf-holdings-diff-bench --iterations 3 --warmups 2 --rounds 7
       - name: Upload benchmark reports
