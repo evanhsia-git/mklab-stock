@@ -89,3 +89,13 @@ After building the optional Rust cdylib, run:
     python benchmarks/r4b_inprocess_indicator_bench.py --iterations 20 --warmups 2 --rounds 7
 
 The benchmark compares Python-only, Rust-native-only, Python-plus-Rust parity guard, and the complete R4-A adapter in the same process. It repeats fixed K-line workloads in batches of 1, 3, and 9 and requires identical output hashes for every mode. Native-only is an upper-bound measurement; parity-guard and adapter modes include both implementations and the exact comparison cost. This remains benchmark-only and does not enable Rust in production.
+
+
+## R4-C: native-first adapter with one-time parity validation
+
+This benchmark-only experiment validates the compiled Rust library against all three fixed K-line regression fixtures once at adapter initialization. Subsequent calls use Rust directly; a native runtime error disables Rust and falls back to Python. It measures startup validation separately from steady-state execution:
+
+    python -m unittest discover -s tests -p 'test_rust_indicator_native_first.py' -v
+    python benchmarks/r4c_native_first_indicator_bench.py --iterations 20 --warmups 2 --rounds 7
+
+Unlike R4-A, it does not recompute Python output on every call. It therefore does not provide per-input parity checking after startup; it is strictly an integration-feasibility prototype and is not imported by production code.

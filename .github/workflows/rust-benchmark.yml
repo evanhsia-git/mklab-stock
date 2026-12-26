@@ -51,6 +51,10 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_rust_indicator_adapter.py' -v
       - name: Measure R4-B in-process native and parity-guard costs
         run: python benchmarks/r4b_inprocess_indicator_bench.py --iterations 20 --warmups 2 --rounds 7
+      - name: Verify R4-C native-first adapter and fallback
+        run: python -m unittest discover -s tests -p 'test_rust_indicator_native_first.py' -v
+      - name: Measure R4-C native-first startup and steady-state costs
+        run: python benchmarks/r4c_native_first_indicator_bench.py --iterations 20 --warmups 2 --rounds 7
       - name: Compare Rust ETF holdings diff with Python
         run: python benchmarks/etf_holdings_diff_bench.py --binary benchmarks/rust/compute-periods/target/release/etf-holdings-diff-bench --iterations 3 --warmups 2 --rounds 7
       - name: Upload benchmark reports
