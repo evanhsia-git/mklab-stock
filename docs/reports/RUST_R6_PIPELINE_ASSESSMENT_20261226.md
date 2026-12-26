@@ -41,18 +41,26 @@ R5 的 1.65x 是「共用資料準備＋10 個數值欄位」估算，並非整�
 
 上述數字只代表 R5 定義的工作範圍，不能當成完整流程實測。
 
-## 3. R6-B：尚需完成的全流程 benchmark
+## 3. R6-B：全流程唯讀 shadow benchmark 結果
 
-為避免把「核心速度」誤當「整體速度」，下一個 benchmark 必須使用同一份唯讀輸入、同一 runner、相同 warmup／rounds，分別量測：
+已由 GitHub Actions run 51905811111（PR head `01fa7ba0edefed2996dcc7211b15304e36999173`）完成，artifact ID `17896240855`。執行器 `benchmarks/r6_full_pipeline_bench.py` 以同一份唯讀輸入，鏡像正式 `ci.main()` 的主要計算階段；Rust 只替換 10 個 MA／RSI／MACD／KD 數值欄位，其餘期間報酬、YTD、52 週位階、分類、meta、null 瘦身及 JSON 序列化仍由 Python 執行。
 
-1. 完整 Python 參考路徑：資料載入至輸出 JSON bytes（只在記憶體序列化，不覆寫正式 stocks.json）。
-2. 完整 Python＋Rust-first 候選路徑：只有 10 個 MA／RSI／MACD／KD 欄位使用 Rust，其餘階段完全維持 Python。
-3. 各階段獨立時間：history 載入、公司行為／K-line 準備、期間報酬與 52 週位階、10 個數值欄位、分類／meta／null 瘦身、JSON 序列化。
-4. 每輪比較完整輸出文件的 canonical SHA-256，不只比較 10 個 Rust 欄位。
-5. 報告 Python/Rust-first 的完整記憶體處理時間、Rust 初始化時間、序列化時間與中位數；不將 Rust 編譯時間混入執行時間。
-6. 在輸入快照與程式碼 hash 相同的條件下至少做三輪，避免單次共享 runner 波動造成錯誤結論。
+| 指標 | Python | Rust-first |
+|---|---:|---:|
+| History／actions／stocks 載入 | 0.948749s | 0.932700s |
+| 每檔期間報酬＋數值欄位 | 21.782619s | 20.950019s |
+| 分類／meta／null 瘦身 | 0.009089s | 0.008967s |
+| JSON 序列化 | 0.026579s | 0.026610s |
+| End-to-end（記憶體至序列化） | 22.766910s | 21.927364s |
 
-已新增唯讀執行器 `benchmarks/r6_full_pipeline_bench.py`，並接入隔離的 `rust-benchmark.yml`。執行器會鏡像正式流程至記憶體 JSON 序列化、比較完整文件 SHA-256，並額外逐標的驗證 10 個數值欄位；Rust startup 時間會計入冷啟動估算。R6-B 尚待 GitHub Actions 實際執行與 artifact 審查，因此目前仍不宣稱全流程時間或加速率。
+- Rust startup parity：0.066546 秒（3 組固定 fixtures）。
+- Rust 冷啟動估算：21.993910 秒；相對 Python 的整體加速比 **1.035x（約 3.5%）**，節省約 0.773 秒。
+- 1,468 筆標的；全標的 10 欄位共 14,680 個逐欄比對，全部完全相等。
+- Python／Rust-first 每輪完整輸出 canonical SHA-256 相同；hash：`0a7d51e222f77ccb25b42be977a8dc14dcba637d193a451759e116a92c99436e`。
+- 3 輪正式量測、1 輪 warmup；Rust 編譯時間未計入執行時間。
+- `production_write_performed=false`；沒有覆寫 `stocks.json` 或其他正式資料。
+
+**解讀限制：**這是 `compute_indicators` 的唯讀 shadow 計算至記憶體序列化，不是整個 daily-update workflow 的端到端量測，也不包含正式檔案寫入成本。執行器以 canonical JSON（排序 key）計算完整文件 hash；因此 hash 用於確認兩路輸出語意一致，不代表正式輸出檔案的 byte-for-byte 排列格式。三輪結果顯示目前 Rust 化帶來的全流程效益有限，不能用 R2／R5 的核心加速倍數推估整體效益。
 
 ## 4. 已確認的 Rust 整合風險
 
@@ -102,7 +110,7 @@ R5 的 1.65x 是「共用資料準備＋10 個數值欄位」估算，並非整�
 
 ## 7. 變更與驗證聲明
 
-本階段只新增本評估文件。沒有修改：
+本階段新增唯讀 benchmark runner、隔離的 Rust benchmark workflow 步驟與本評估文件。沒有修改：
 
 - `skills/data/compute_indicators.py`
 - `data/stocks.json`、`data/history/`、`data/kline/`
