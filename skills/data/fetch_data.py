@@ -36,6 +36,7 @@ import urllib.error
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
+import market_holidays  # noqa: E402
 import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（indices chg_20d 語意）
 import session_prices as _sp  # noqa: E402  # 補齊來源缺少的收盤價與昨收
 import market_months as _mm  # noqa: E402  # P1／P2 月檔逐日累積的列格式與合併規則
@@ -736,7 +737,8 @@ def _expected_trade_day_full(now=None):
     d = now.date()
     if (now.hour + now.minute / 60) < 13.5:
         d -= dt.timedelta(days=1)
-    while d.weekday() >= 5:
+    holidays = market_holidays.load("tw")   # 與 update_state 同一份休市表
+    while d.weekday() >= 5 or d.isoformat() in holidays:
         d -= dt.timedelta(days=1)
     return _resolve_trade_day(d.isoformat(), _load_trade_calendar_days())
 

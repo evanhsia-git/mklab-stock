@@ -60,7 +60,7 @@
       <div class="cond"><div class="row"><label>漲幅≥</label><input type="range" id="f_chg" min="-10" max="10" value="0" step="0.5" oninput="sync('f_chg');apply()"><span class="rv" id="v_chg">0</span></div></div>
     </div>
     <div class="grp">
-      <div class="lab">技術面（依 data/history/ 歷史收盤價計算）</div>
+      <div class="lab">技術面（依歷史收盤價計算）</div>
       <div class="cond"><div class="row"><label>RSI(14)≥</label><input type="range" id="f_rsi" min="0" max="100" value="0" oninput="sync('f_rsi');apply()"><span class="rv" id="v_rsi">0</span></div></div>
       <div class="cond"><div class="row"><label>均線</label>
         <select id="f_ma" onchange="apply()"><option value="any">不限</option><option value="ma5">站上5MA</option><option value="ma10">站上10MA</option><option value="ma30">站上30MA</option></select>
@@ -108,7 +108,7 @@
           </tbody>
         </table>
       </div>
-      <p class="muted-small-top">RSI(14)、均線（MA5/10/30）已改用 `data/history/` 的歷史收盤價逐日計算，非即時盤中資料，以前一交易日收盤為準。⚠️ EPS 成長率目前資料庫尚未提供（需追蹤至少兩期歷史 EPS），「成長」策略暫以 ROE／ROA 篩選替代，待相關資料源建置後會補上。</p>
+      <p class="muted-small-top">RSI(14)、均線（MA5/10/30）已改用歷史收盤價逐日計算，非即時盤中資料，以前一交易日收盤為準。⚠️ EPS 成長率目前資料庫尚未提供（需追蹤至少兩期歷史 EPS），「成長」策略暫以 ROE／ROA 篩選替代，待相關資料源建置後會補上。</p>
     </div>
     <div class="disclaimer">篩選前端即時過濾，資料源為 Build-Time 預算產生的 data/stocks.json。每頁 10 檔。</div>
 </div><!-- /scrStockPane -->
@@ -418,7 +418,7 @@
     document.getElementById('scrEtfPane').style.display = tab==='etf' ? '' : 'none';
     const dcfPane = document.getElementById('scrDcfPane');
     if (dcfPane) dcfPane.style.display = tab==='dcf' ? '' : 'none';
-    if (tab==='etf') applyEtfScr();
+    if (tab==='etf') openEtfTab();
     if (tab==='dcf' && window.MKLAB_DCF) MKLAB_DCF.activate();
   }
   window.setScrTab = setScrTab;
@@ -465,6 +465,7 @@
   window.toggleEtfCat = toggleEtfCat;
 
   function applyEtfScr(){
+    if (!etfReady) return;
     const q = (document.getElementById('etfSearch')||{value:''}).value.trim().toUpperCase();
     let rows = etfScrAll;
     if (etfScrCats.size){
@@ -495,6 +496,16 @@
   window.applyEtfScr = applyEtfScr;
 
   const ETF_LABEL_MAP = Object.fromEntries(ETF_CAT_OPTIONS);
+
+  // ETF 資料（壓縮後約 420 KB）等使用者第一次點「ETF 篩選」分頁才下載
+  let etfLoad = null;
+  let etfReady = false;
+  function openEtfTab(){
+    if (etfReady) { applyEtfScr(); return; }
+    const countEl = document.getElementById('etfScrCount');
+    if (countEl) countEl.textContent = '資料載入中…';
+    if (!etfLoad) etfLoad = loadEtfScreener();
+  }
 
   async function loadEtfScreener(){
     try {
@@ -531,10 +542,14 @@
       // 還原上次的成份股顯示設定（預設不顯示；未勾選時表格不會有該欄位）
       const hcb = document.getElementById('etfShowHoldings');
       if (hcb) hcb.checked = etfShowHoldings;
+      etfReady = true;
       renderEtfCatChecks();
       applyEtfScr();
     } catch (e) {
       console.warn('[screener] ETF 篩選載入失敗:', e);
+      etfLoad = null; // 下次點分頁時重試
+      const countEl = document.getElementById('etfScrCount');
+      if (countEl) countEl.textContent = '資料載入失敗，請再點一次分頁';
     }
   }
   MKLAB.registerExport('匯出目前篩選結果 CSV', exportResultsCSV);
@@ -542,7 +557,6 @@
     renderColPick(); // 欄位勾選器（依 localStorage 還原上次選擇）
     apply(); // 初次渲染（此時 MKLAB 已定義）
     loadScreener();
-    loadEtfScreener();
     MKLAB.initDrawer();
     MKLAB.Shell.mount({ active: 'screener' });
   });

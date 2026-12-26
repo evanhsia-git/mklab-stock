@@ -16,6 +16,7 @@ provenance 欄位（可序列化 dict）：
 - normalized: "YYYY-MM-DD"
 - note: 人讀補充（如 "trade_date 缺/null，以檔名日期為準"）
 '''
+import gzip
 import json
 import os
 import re
@@ -81,7 +82,8 @@ class ProvenanceLog:
         if not os.path.exists(self.path):
             return []
         out = []
-        with open(self.path, encoding="utf-8") as f:
+        opener = gzip.open if self.path.endswith(".gz") else open  # 輪替前的舊檔以 gzip 保存
+        with opener(self.path, "rt", encoding="utf-8") as f:
             for i, line in enumerate(f, 1):
                 line = line.strip()
                 if not line:

@@ -29,7 +29,7 @@ MIN_PASSWORD_LENGTH = 12
 # Repository data that no page reads (checked 2026-12-22). A page that starts
 # fetching one of these must remove it from this list first.
 MARKET_CLOSES_START = "2025-08-01"  # 台股全市場快照的起始日
-UNPUBLISHED_DATA = ("data/tmp", "data/prices", "data/us/kline", "data/raw")
+UNPUBLISHED_DATA = ("data/tmp", "data/prices", "data/us/kline", "data/raw", "data/history")
 
 
 
@@ -94,6 +94,9 @@ def build_audit_status(data_dir: Path, now: datetime | None = None,
             status = str(gap.get("status") or "").strip().lower()
             if status not in counts:
                 raise ValueError("unknown gap status")
+            # 尚未證實的候選（status=open）算「待驗證」，不算「需要修復（已確認缺漏）」
+            if status == "open" and str(gap.get("verification_status") or "").lower() in ("candidate", "pending_verification"):
+                status = "pending_verification"
             counts[status] += 1
 
         result.update({

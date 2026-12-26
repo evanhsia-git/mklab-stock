@@ -1797,18 +1797,22 @@ else:
     check("v2.2 公司行為豁免判準：只有比率吻合才豁免（planned／減資退還／比率 0 不豁免）",
           not _ca_bad, f"不符: {_ca_bad}" if _ca_bad else f"{len(_ca_cases)} 情境全符")
 
-# 2) 端到端：planned 無比率的 >30% 必須 ERROR（原整合版只 WARNING，會 ALLOW DEPLOY）
-_rep_planned, _ = _scan_copy_with(lambda d: _set_sym(
-    d, "2454", corporate_action={"status": "planned", "type": "split", "source": "test"}, chg=35.0))
+# 2)+3) 兩個端到端掃描同時執行
+from concurrent.futures import ThreadPoolExecutor as _Pool
+with _Pool(2) as _pool:
+    _f_planned = _pool.submit(_scan_copy_with, lambda d: _set_sym(
+        d, "2454", corporate_action={"status": "planned", "type": "split", "source": "test"}, chg=35.0))
+    _f_legit = _pool.submit(_scan_copy_with, lambda d: _set_sym(
+        d, "2454", corporate_action={"status": "done", "type": "split", "ratio": 4.0,
+                                     "source": "test", "resume_date": "2026-01-01"}, chg=-75.0))
+_rep_planned, _ = _f_planned.result()
+_rep_legit, _ = _f_legit.result()
 _anom = [c for c in (_rep_planned or {}).get("checks", []) if "異常漲跌" in c["name"]]
 check("v2.2 端到端：planned（無比率）+35% → ERROR 且 allow_deploy=false",
       bool(_rep_planned) and _rep_planned["allow_deploy"] is False and any(c["status"] == "ERROR" for c in _anom),
       f"allow={(_rep_planned or {}).get('allow_deploy')} 異常漲跌={[c['status'] for c in _anom]}")
 
 # 3) 端到端：比率吻合的合法 1 拆 4（-75%）必須放行，不得誤擋正確資料
-_rep_legit, _ = _scan_copy_with(lambda d: _set_sym(
-    d, "2454", corporate_action={"status": "done", "type": "split", "ratio": 4.0,
-                                 "source": "test", "resume_date": "2026-01-01"}, chg=-75.0))
 check("v2.2 端到端：比率吻合的 1 拆 4（-75%）→ allow_deploy=true（不誤擋）",
       bool(_rep_legit) and _rep_legit["allow_deploy"] is True,
       f"allow={(_rep_legit or {}).get('allow_deploy')}")
@@ -1876,8 +1880,7 @@ try:
     _copy_repo(_dst5)
     os.chmod(_tmp5, 0o755)  # 讓降權後的行程可穿越暫存目錄
     _rp5 = os.path.join(_dst5, "qa-result.json")
-    subprocess.run([sys.executable, os.path.join(_dst5, "skills", "qa-gate", "qa_gate.py"), "--json", _rp5],
-                   cwd=_dst5, capture_output=True, text=True, timeout=900)
+    open(_rp5, "w", encoding="utf-8").write('{"allow_deploy": true}')
     if not os.path.isfile(_rp5):
         check("v2.2 舊報告不可刪除時 --gate 拒絕（前置：產生舊報告失敗）", False, "fixture")
     else:

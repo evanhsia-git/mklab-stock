@@ -122,9 +122,9 @@ def corr_log_path(market):
 
 
 def corr_log_files(market):
-    """該市場全部稽核檔（輪替前的單一檔＋月份檔）。"""
+    """該市場全部稽核檔（輪替前的單一檔，可能已壓成 .gz；加上月份檔）。"""
     stem = corr_log_path(market)[:-len(".jsonl")]
-    return sorted(glob.glob(stem + ".jsonl") + glob.glob(stem + "-*.jsonl"))
+    return sorted(glob.glob(stem + ".jsonl") + glob.glob(stem + ".jsonl.gz") + glob.glob(stem + "-*.jsonl"))
 
 
 def corr_write_path(market, now):
