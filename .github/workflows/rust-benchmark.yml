@@ -45,6 +45,8 @@ jobs:
         run: python benchmarks/compare_rust.py --binary benchmarks/rust/compute-periods/target/release/compute-periods-bench
       - name: Compare Rust compute_indicators with Python
         run: python benchmarks/compare_indicators_rust.py --binary benchmarks/rust/compute-periods/target/release/compute-indicators-bench
+      - name: Compare Rust ETF holdings diff with Python
+        run: python benchmarks/etf_holdings_diff_bench.py --binary benchmarks/rust/compute-periods/target/release/etf-holdings-diff-bench --iterations 3 --warmups 2 --rounds 7
       - name: Upload benchmark reports
         uses: actions/upload-artifact@v6
         with:
