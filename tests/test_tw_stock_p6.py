@@ -70,7 +70,8 @@ class Qa(unittest.TestCase):
     def test_real_file_passes_and_wrong_symbols_are_rejected(self):
         c = qa_gate.Check("Data", "x")
         month = qa_gate.market_months.current_month()
-        qa_gate._check_tw_stock(c, month)
+        with mock.patch.object(qa_gate, "_past_market_errors", return_value=[]):  # 舊月份另由閘門掃描把關
+            qa_gate._check_tw_stock(c, month)
         self.assertNotEqual(c.status, "ERROR", c.detail)
         doc = {"meta": {}, "market_data": [{"symbol": "0050", "date": "2026-12-01"}]}
         self.assertIn("混入非台灣上市個股", "；".join(qa_gate._month_errors(doc, "tw-stock-twse", "market", "2026-12")))

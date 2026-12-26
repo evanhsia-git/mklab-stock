@@ -511,7 +511,8 @@ class RunIndicesWithRealConfig(unittest.TestCase):
                 mock.patch.object(fetch_data, "OUT", self.out), \
                 mock.patch.object(shared_writer, "OUT", self.out), \
                 mock.patch.object(fetch_data, "_fetch_twse_taiex_close", return_value=None), \
-                mock.patch.object(fetch_data, "_fetch_twse_sector_history", return_value=sector):
+                mock.patch.object(fetch_data, "_fetch_twse_sector_history", return_value=sector), \
+                mock.patch.object(sp, "fetch_moneydj", side_effect=OSError("測試不連網")):
             fetch_data.run_indices()
 
     def _intl(self, kind):
@@ -610,7 +611,8 @@ class QaGate(unittest.TestCase):
                 doc["indices"] = []
             return doc
         with mock.patch.object(qa, "checks", []), mock.patch.object(qa, "executed_names", set()), \
-                mock.patch.object(qa, "_load_json_file", side_effect=broken):
+                mock.patch.object(qa, "_load_json_file", side_effect=broken), \
+                mock.patch.object(qa, "_past_market_errors", return_value=[]):  # 舊月份另由閘門掃描把關
             qa._sec_p1p2_monthly_files()
             qa._sec_tw_etf_us_stock_monthly_files()
             self.assertEqual(qa.checks[0].status, "ERROR")

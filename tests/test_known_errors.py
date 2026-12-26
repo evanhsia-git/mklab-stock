@@ -1406,8 +1406,14 @@ def _push_retry_ok():
             _sh.copy(os.path.join(seed, "scripts", fn), os.path.join(w, "scripts", fn))
 
         _seed_qa_core(w)
+        stub = os.path.join(t, "stub-bin")
+        os.makedirs(stub)
+        with open(os.path.join(stub, "sleep"), "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")  # 只略過退避等待，重試邏輯照跑
+        os.chmod(os.path.join(stub, "sleep"), 0o755)
         r = subprocess.run(["bash", "scripts/ci_commit_push.sh", "retry test", "data/stocks.json"],
-                           cwd=w, capture_output=True, text=True, timeout=300)
+                           cwd=w, capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "PATH": stub + os.pathsep + os.environ["PATH"]})
         final = json.loads(git("show", "main:data/stocks.json", cwd=os.path.join(t, "origin.git")).stdout)
         retried = "Attempt 2/5" in r.stdout
         ok = r.returncode == 0 and retried and final["stocks"][0]["price"] == 2370
@@ -1741,8 +1747,15 @@ def _git(*a, cwd):
                           cwd=cwd, capture_output=True, text=True)
 
 def _copy_repo(dst):
-    _shu.copytree(ROOT, dst, dirs_exist_ok=True,
-                  ignore=_shu.ignore_patterns(".git", "__pycache__", "raw", "qa-result.json"))
+    # 舊月份行情月檔不複製：這裡驗的是 stocks.json 的掃描行為，舊月份由閘門掃描步驟把關
+    cur = _qg.market_months.current_month()
+    base = _shu.ignore_patterns(".git", "__pycache__", "raw", "qa-result.json")
+
+    def ignore(folder, names):
+        old = {n for n in names if "-market-" in n and n.endswith(".json") and n[-12:-5] != cur}
+        return set(base(folder, names)) | (old if os.path.basename(folder) == "market" else set())
+
+    _shu.copytree(ROOT, dst, dirs_exist_ok=True, ignore=ignore)
 
 def _set_sym(d, sym, **kw):
     for s_ in d["stocks"]:
