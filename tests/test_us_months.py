@@ -859,6 +859,29 @@ class PastMarketMonths(TempUsStock):
             self.assertEqual(len(qa_gate._past_market_errors("us-stock", "2026-12")), 1, wrong)
         self.assertEqual(qa_gate._past_market_errors("us-stock", "2026-10"), [])  # 當月由各領域的檢查負責
 
+    def test_parallel_check_matches_one_by_one(self):
+        self.write(high=101.5)
+        with open(self.path("market", "2026-10"), encoding="utf-8") as f:
+            text = f.read()
+        # 九個月：超過行程數才會分行程；每個月檔的月份都不符檔名，錯誤順序必須與月份一致
+        months = [f"2026-{m:02d}" for m in range(1, 10)]
+        for month in months:
+            with open(self.path("market", month), "w", encoding="utf-8") as f:
+                f.write(text)
+        parallel = qa_gate._past_market_errors("us-stock", "2026-12")
+        with mock.patch.object(qa_gate.os, "cpu_count", return_value=1):
+            self.assertEqual(qa_gate._past_market_errors("us-stock", "2026-12"), parallel)
+        self.assertEqual([e[:7] for e in parallel], months + ["2026-10"])
+
+    def test_fast_path_rejects_what_row_checks_reject(self):
+        schema = writer.SCHEMA_REGISTRY[("us-stock", "market")]
+        types, required = schema["field_types"]["market_data"], schema["required_fields"]
+        known = set(types) | set(required) | set(schema["optional_fields"])
+        good = {"symbol": "AAPL", "date": "2026-10-01", "close": 102.0}
+        self.assertTrue(writer._all_rows_valid([good], types, required, known))
+        for wrong in ({"date": "20261001"}, {"date": None}, {"close": True}, {"close": "1"}, {"extra": 1}):
+            self.assertFalse(writer._all_rows_valid([good, {**good, **wrong}], types, required, known), wrong)
+
 
 class Announcements(TempUsStock):
     @staticmethod
