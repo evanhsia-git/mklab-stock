@@ -57,6 +57,6 @@ fn main()->Result<(),Box<dyn std::error::Error>> {
 #[cfg(test)] mod tests {
  use super::*;
  #[test] fn banker_rounding_matches_python(){assert_eq!(bankers_round(2.5),2);assert_eq!(bankers_round(3.5),4);assert_eq!(bankers_round(-2.5),-2);}
- #[test] fn median_even_is_average(){let mut x=vec![1.0,2.0,3.0,4.0];x.sort_by(|a,b|a.total_cmp(b));assert_eq!((x[1]+x[2])/2.0,2.5);}
+ #[test] fn median_even_is_average(){let mut x:Vec<f64>=vec![1.0,2.0,3.0,4.0];x.sort_by(|a,b|a.total_cmp(b));assert_eq!((x[1]+x[2])/2.0,2.5);}
  #[test] fn empty_common_is_insufficient(){let p=Pair::default();let out=diff(&p);assert!(out.contains("\"common_count\":0"));assert!(out.contains("\"insufficient_scale\""));}
 }
