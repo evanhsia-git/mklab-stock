@@ -49,6 +49,8 @@ jobs:
         run: cargo build --release --locked --manifest-path benchmarks/rust/compute-periods/Cargo.toml --lib
       - name: Verify R4-A native parity and Python fallback
         run: python -m unittest discover -s tests -p 'test_rust_indicator_adapter.py' -v
+      - name: Measure R4-B in-process native and parity-guard costs
+        run: python benchmarks/r4b_inprocess_indicator_bench.py --iterations 20 --warmups 2 --rounds 7
       - name: Compare Rust ETF holdings diff with Python
         run: python benchmarks/etf_holdings_diff_bench.py --binary benchmarks/rust/compute-periods/target/release/etf-holdings-diff-bench --iterations 3 --warmups 2 --rounds 7
       - name: Upload benchmark reports

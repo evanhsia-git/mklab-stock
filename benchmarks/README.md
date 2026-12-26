@@ -80,3 +80,12 @@ Build and test from the repository root:
 The test suite covers compiled-library parity on the three fixed K-line datasets, missing-library
 fallback, runtime failure fallback, and output-mismatch fallback. This is an integration-feasibility
 prototype, not authorization to switch production execution to Rust.
+
+
+## R4-B: in-process call-boundary measurement
+
+After building the optional Rust cdylib, run:
+
+    python benchmarks/r4b_inprocess_indicator_bench.py --iterations 20 --warmups 2 --rounds 7
+
+The benchmark compares Python-only, Rust-native-only, Python-plus-Rust parity guard, and the complete R4-A adapter in the same process. It repeats fixed K-line workloads in batches of 1, 3, and 9 and requires identical output hashes for every mode. Native-only is an upper-bound measurement; parity-guard and adapter modes include both implementations and the exact comparison cost. This remains benchmark-only and does not enable Rust in production.
