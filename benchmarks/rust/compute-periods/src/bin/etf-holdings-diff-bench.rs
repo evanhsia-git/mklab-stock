@@ -2,8 +2,6 @@ use std::{collections::BTreeMap,env,fs,time::Instant};
 
 #[derive(Clone)] struct Stock { name:String, weight:f64, shares:Option<i64> }
 #[derive(Default)] struct Pair { old:BTreeMap<String,Stock>, new:BTreeMap<String,Stock> }
-type Output=BTreeMap<String,serde_placeholder::Never>;
-mod serde_placeholder { pub type Never = (); }
 
 fn esc(s:&str)->String { let mut o=String::from("\""); for c in s.chars(){match c {'"' => o.push_str("\\\""), '\\' => o.push_str("\\\\"), '\n'=>o.push_str("\\n"), '\r'=>o.push_str("\\r"), '\t'=>o.push_str("\\t"), c if c<' '=>o.push(' '), c=>o.push(c)}} o.push('"'); o }
 fn num(v:f64)->String { if v.is_finite(){format!("{:?}",v)}else{"null".into()} }
@@ -14,8 +12,8 @@ fn diff(p:&Pair)->String {
  let common=ratios.len(); ratios.sort_by(|a,b|a.total_cmp(b));
  let scale=if common<3 {None} else if common%2==1 {Some(ratios[common/2])} else {Some((ratios[common/2-1]+ratios[common/2])/2.0)};
  let quality=if common>=3 && scale.map(|s|s>=0.2&&s<=5.0).unwrap_or(false) {"ok"} else {"insufficient_scale"};
- let mut all=BTreeMap::new(); for (c,s) in &p.old {all.insert(c.clone(),s.shares.is_some());} for (c,s) in &p.new {all.insert(c.clone(),all.get(c).copied().unwrap_or(true)&&s.shares.is_some());}
- let has_shares=all.values().all(|v|*v);
+ let all_codes:std::collections::BTreeSet<String>=p.old.keys().chain(p.new.keys()).cloned().collect();
+ let has_shares=all_codes.iter().all(|c|p.old.get(c).and_then(|s|s.shares).is_some()&&p.new.get(c).and_then(|s|s.shares).is_some());
  let added:Vec<String>=p.new.keys().filter(|c|!p.old.contains_key(*c)).cloned().collect();
  let removed:Vec<String>=p.old.keys().filter(|c|!p.new.contains_key(*c)).cloned().collect();
  let mut events:Vec<(i64,String,String,f64,f64,f64,i64,i64,i64,&'static str)>=Vec::new();
