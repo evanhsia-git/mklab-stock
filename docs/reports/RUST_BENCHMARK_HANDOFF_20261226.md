@@ -121,24 +121,22 @@ R3 **不建議進入正式 Rust 整合**。純核心加速只有約 12.8%，未�
 
 ## 六、後續計畫
 
-1. 完成 R2 指標核心實測，確認正確性、速度、記憶體及端到端成本。
-2. 若 R2 效益成立，再評估 R3 etf_holdings_diff.py；先分離資料載入、比對與輸出。
-3. 綜合 R1～R3 結果，選出值得正式整合的少數核心。
-4. 正式整合前建立 Python fallback、Rust 缺失／編譯失敗降級路徑、輸出回歸測試及乾淨 GitHub Actions 建置。
+1. R1～R3 隔離 benchmark 已完成；R1/R2 效益明顯，R3 效益不足。
+2. 維持 R3 正式 Python 實作，不導入 Rust。
+3. 綜合 R1～R3 結果，僅將 R1/R2 列為未來可評估的整合候選；尚不直接修改正式流程。
+4. 若未來整合 R1/R2，先建立 Python fallback、Rust 缺失／編譯失敗降級路徑、輸出回歸測試及乾淨 GitHub Actions 建置。
 5. Shared Writer、QA Gate、前端 WASM 屬後續高風險項目，不能因單一 benchmark 高速就直接改寫。
 6. 正式程式改動仍以 Draft PR、審查、使用者明確同意後合併。
 
 ## 七、Handoff（下一位執行者接手清單）
 
-- [ ] 確認 PR #350 仍為 Draft、未合併；確認最新 head SHA 與 main SHA，不可使用舊 SHA 強推。
-- [ ] 等待並檢查 R2 benchmark workflow，下載 python-rust-core-benchmark Artifact。
-- [ ] 檢查 R2 輸出 SHA-256、逐欄位相等、Rust parity tests、Python baseline 資料集 SHA-256。
-- [ ] 若輸出不一致，停止效能結論，先定位 Python round／Rust 浮點捨入、日期窗口、EMA 初始化、KD 迭代或 52 週位階邊界；不可放寬成只看速度。
-- [x] R2 曾遇日期換算及 JSON 整數型別 mismatch；已保留失敗紀錄、修正並重跑成功，未修改正式資料或生產模組。
-- [ ] 將 R2 實測結果補入本報告與 PR 說明。
-- [ ] R2 通過後，才啟動 R3 ETF holdings diff 基準設計。
+- [x] 確認 PR #350 仍為 Draft、未合併；head SHA：`de5afec3823d85309734c4650325ce3fa84fc578`。
+- [x] R1/R2/R3 benchmark workflows、輸出 SHA-256、逐欄位相等及 Rust parity tests 均已檢查。
+- [x] R2 實測結果已補入本報告與 PR 說明。
+- [x] R3 ETF holdings diff 隔離 benchmark 已完成；效益不足，不建議正式整合。
+- [x] QA Gate Quality Gate、完整 `tests/run_all.py`、Pages build-check 均 PASS。
 - [ ] 不 merge PR #350；等待使用者審查及明確同意。
 
 ## 八、目前狀態
 
-R1 已取得約 20.5～20.7 倍純計算加速；R2 三次有效量測取得 129.31～214.62 倍純計算加速，所有輸出及 SHA-256 一致。R3 以 220 組真實 ETF 快照比對取得 1.13 倍核心速度比，但單批程序邊界慢約 9.06 倍，因此不建議正式 Rust 化。R3 benchmark workflow、Pages build-check、QA Gate Quality Gate 及完整 tests/run_all.py 均 PASS（head 6a18d10）。所有工作仍在 Draft PR 分支，未進入正式生產流程。
+R1 已取得約 20.5～20.7 倍純計算加速；R2 三次有效量測取得 129.31～214.62 倍純計算加速，所有輸出及 SHA-256 一致。R3 以 220 組真實 ETF 快照比對取得 1.13 倍核心速度比，但單批程序邊界慢約 9.06 倍，因此不建議正式 Rust 化。R3 benchmark workflow、Pages build-check、QA Gate Quality Gate 及完整 tests/run_all.py 均 PASS（R3 run 51894220545、QA run 51894220610、head 6a18d10）。所有工作仍在 Draft PR 分支，未進入正式生產流程。
