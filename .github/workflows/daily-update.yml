@@ -4,7 +4,7 @@ run-name: ${{ inputs.source == 'watchdog' && 'daily-update（watchdog 補跑）'
 
 # 2026-11-26 五組整合（Phase 5 最終版，詳見 WORKFLOW_CONSOLIDATION_ANALYSIS.md）：
 #   10 個資料 job → 5 個（tw-stock／tw-etf／us-stock／us-etf／global-market）＋ retry-or-report。
-#   10 條資料 cron → 5 條資料班次；另加 1 條 17:30 漏跑監控 cron（只告警、不更新資料）。
+#   10 條資料 cron → 5 條資料班次（漏班監控由 watchdog.yml 的班次稽核負責）。
 #   腳本沿用現有；新增 scripts/update_state.py（狀態紀錄＋到期判斷＋投信持股半月制）。
 #
 # Phase 5 修正（Ivan 最終驗收規範）：
@@ -33,7 +33,6 @@ on:
   schedule:
     - cron: "30 22 * * 1-5"   # 美股早班：台北週二~六 06:30（us-stock、us-etf、global-market 歷史月檔）
     - cron: "30 9 * * 1-5"    # 台股晚班：台北一~五 17:30（tw-stock、tw-etf、global-market 指數；週一含 ETF QA）
-    - cron: "15 11 * * 1-5"   # 17:30 漏跑監控：台北 19:15 查核當日台股晚班是否建立 Run（只告警、不改資料）
     - cron: "30 10 * * 6,0"   # 週末班：台北週六 18:30（tw-stock ROE）／週日 18:30（tw-etf Meta）
     - cron: "0 13 * * *"      # 每日 21:00 到期補跑班：只跑「資料日期落後最近交易日／本期未完成／上次失敗」的子任務
     - cron: "0 15 * * 1-5"      # 台北週一～五 23:00 最終補跑（UTC 15:00 與台北同日，星期不需位移），避開 21:00 漏跑後再驗一次資料日期
@@ -75,8 +74,7 @@ permissions:
 
 # Workflow 層併發保護（審核規範七：未完成排隊/重試/一致性測試前，不得解除既有保護）
 concurrency:
-  # 漏跑監控是唯讀 API 查詢，使用獨立鎖，避免被長時間資料更新排隊阻塞；資料班仍共用 data-update。
-  group: ${{ github.event_name == 'schedule' && github.event.schedule == '15 11 * * 1-5' && 'schedule-miss-audit' || 'data-update' }}
+  group: data-update
   cancel-in-progress: false
 
 jobs:
@@ -119,7 +117,6 @@ jobs:
               windows = {
                   "30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 7 * 60 + 30), # 週二～六 06:30，延遲寬限 60 分（due-gate 仍必須通過）
                   "30 9 * * 1-5":  ({1, 2, 3, 4, 5}, 17 * 60 + 30, 18 * 60 + 30), # 週一～五 17:30，延遲寬限 60 分
-                  "15 11 * * 1-5": ({1, 2, 3, 4, 5}, 19 * 60 + 15, 20 * 60 + 15), # 週一～五 19:15 排程漏跑監控，延遲寬限 60 分
                   "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 19 * 60 + 30), # 週六、日 18:30，延遲寬限 60 分
                   "0 13 * * *":   ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60), # 每日 21:00，延遲寬限 60 分
                   "0 15 * * 1-5": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),          # 週一～五 23:00，當日內
@@ -220,13 +217,7 @@ jobs:
           fetch-depth: 0
       - name: 同步至最新 origin/main（取得鎖後的最新；Phase 5 補充 P0-2；僅 main——測試分支保持原分支）
         if: github.ref_name == 'main'
-        run: |
-          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-          git checkout -B main refs/remotes/origin/main
-          HEAD_SHA="$(git rev-parse HEAD)"
-          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
-          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
-          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
+        run: bash scripts/ci_sync_main.sh
       - name: 台北星期／班別／模式
         id: ctx
         run: |
@@ -263,15 +254,8 @@ jobs:
           fi
           echo "RAN_TASKS=$(echo $DUE | xargs)" >> "$GITHUB_ENV"
           echo "到期子任務:${DUE:-' 無（全部 skip）'}"
-      - uses: actions/setup-python@v6
+      - uses: ./.github/actions/python-deps
         if: env.RAN_TASKS != ''
-        with:
-          python-version: "3.11"
-          cache: "pip"
-          cache-dependency-path: requirements.txt
-      - name: 安裝依賴
-        if: env.RAN_TASKS != ''
-        run: pip install -r requirements.txt
       # ── 子任務執行（由 due-gate 決定；record succeeded 在 push 前寫入 workspace，隨同一次 commit 發布）──
       # 新鮮度邊界：行情步驟前清除 fetch-log 頂層舊 outcome 證據（保留
       # update_state 與其他狀態），避免 fetch_data 未啟動/未覆寫時，摘要
@@ -412,30 +396,20 @@ jobs:
         id: qa
         if: env.RAN_TASKS != ''
         run: |
-          if [[ "${{ inputs.group }}" == "tw-stock-daily-only" ]]; then
-            # 隔離補抓不產生 Digest；仍執行完整 QA Gate，但不核驗本次未重建的 Digest provenance。
-            python skills/qa-gate/qa_gate.py --gate
-          else
-            python skills/qa-gate/qa_gate.py --gate --digest-provenance
-          fi
+          # 隔離補抓（tw-stock-daily-only）不產生 Digest，因此不核驗本次未重建的 Digest provenance。
+          EXTRA="--digest-provenance"
+          if [[ "${{ inputs.group }}" == "tw-stock-daily-only" ]]; then EXTRA=""; fi
+          bash scripts/ci_job_gate.sh "${{ steps.ctx.outputs.mode }}" $EXTRA
       - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
         if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do
-            if [[ "$t" == "tw-etf-holdings" ]]; then
-              python scripts/update_state.py holdings-finalize
-            else
-              python scripts/update_state.py record "$t" --status succeeded
-            fi
-          done
+        run: bash scripts/ci_record_state.sh succeeded ${{ env.RAN_TASKS }}
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 台股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/ rss.xml'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
+        run: bash scripts/ci_record_state.sh failed ${{ env.RAN_TASKS }}
 
   # ════════════════════════════════════════════════════════════
   # tw-etf：tw-etf-nav（每日）／tw-etf-holdings（半月制）／tw-etf-meta（週日）／tw-etf-qa（週一）
@@ -457,13 +431,7 @@ jobs:
           fetch-depth: 0
       - name: 同步至最新 origin/main（取得鎖後的最新；Phase 5 補充 P0-2；僅 main——測試分支保持原分支）
         if: github.ref_name == 'main'
-        run: |
-          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-          git checkout -B main refs/remotes/origin/main
-          HEAD_SHA="$(git rev-parse HEAD)"
-          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
-          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
-          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
+        run: bash scripts/ci_sync_main.sh
       - name: 台北星期／班別／模式
         id: ctx
         run: |
@@ -502,15 +470,8 @@ jobs:
           fi
           echo "RAN_TASKS=$(echo $DUE | xargs)" >> "$GITHUB_ENV"
           echo "到期子任務:${DUE:-' 無（全部 skip）'}"
-      - uses: actions/setup-python@v6
+      - uses: ./.github/actions/python-deps
         if: env.RAN_TASKS != ''
-        with:
-          python-version: "3.11"
-          cache: "pip"
-          cache-dependency-path: requirements.txt
-      - name: 安裝依賴
-        if: env.RAN_TASKS != ''
-        run: pip install -r requirements.txt
       - name: 國泰 MoneyDJ 全部持股唯讀探測（全部既有國泰 ETF）
         if: github.event_name == 'workflow_dispatch' && inputs.group == 'tw-etf' && inputs.mode == 'dry-run' && inputs.cathay_moneydj_probe == true
         run: python skills/data/fetch_etf_holdings_official.py cathay --dry-run --probe
@@ -574,17 +535,10 @@ jobs:
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
         if: env.RAN_TASKS != ''
-        run: python skills/qa-gate/qa_gate.py --gate
+        run: bash scripts/ci_job_gate.sh "${{ steps.ctx.outputs.mode }}"
       - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
         if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do
-            if [[ "$t" == "tw-etf-holdings" ]]; then
-              python scripts/update_state.py holdings-finalize
-            else
-              python scripts/update_state.py record "$t" --status succeeded
-            fi
-          done
+        run: bash scripts/ci_record_state.sh succeeded ${{ env.RAN_TASKS }}
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
@@ -628,13 +582,7 @@ jobs:
           fetch-depth: 0
       - name: 同步至最新 origin/main（取得鎖後的最新；Phase 5 補充 P0-2；僅 main——測試分支保持原分支）
         if: github.ref_name == 'main'
-        run: |
-          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-          git checkout -B main refs/remotes/origin/main
-          HEAD_SHA="$(git rev-parse HEAD)"
-          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
-          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
-          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
+        run: bash scripts/ci_sync_main.sh
       - name: 執行模式
         id: ctx
         run: |
@@ -661,15 +609,8 @@ jobs:
           fi
           echo "RAN_TASKS=$(echo $DUE | xargs)" >> "$GITHUB_ENV"
           echo "到期子任務:${DUE:-' 無（全部 skip）'}"
-      - uses: actions/setup-python@v6
+      - uses: ./.github/actions/python-deps
         if: env.RAN_TASKS != ''
-        with:
-          python-version: "3.11"
-          cache: "pip"
-          cache-dependency-path: requirements.txt
-      - name: 安裝依賴
-        if: env.RAN_TASKS != ''
-        run: pip install -r requirements.txt
       - name: 美股個股行情與漲跌＋SEC EDGAR 財報與 8-K 公告
         if: contains(env.RAN_TASKS, 'us-stock-daily')
         env:
@@ -721,25 +662,17 @@ jobs:
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
         if: env.RAN_TASKS != ''
-        run: python skills/qa-gate/qa_gate.py --gate
+        run: bash scripts/ci_job_gate.sh "${{ steps.ctx.outputs.mode }}"
       - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
         if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do
-            if [[ "$t" == "tw-etf-holdings" ]]; then
-              python scripts/update_state.py holdings-finalize
-            else
-              python scripts/update_state.py record "$t" --status succeeded
-            fi
-          done
+        run: bash scripts/ci_record_state.sh succeeded ${{ env.RAN_TASKS }}
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
+        run: bash scripts/ci_record_state.sh failed ${{ env.RAN_TASKS }}
 
   # ════════════════════════════════════════════════════════════
   # us-etf：us-etf-daily（etfs 子命令，與個股不同 ticker 集）／us-etf-holdings（月 2 日起）
@@ -762,13 +695,7 @@ jobs:
           fetch-depth: 0
       - name: 同步至最新 origin/main（取得鎖後的最新；Phase 5 補充 P0-2；僅 main——測試分支保持原分支）
         if: github.ref_name == 'main'
-        run: |
-          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-          git checkout -B main refs/remotes/origin/main
-          HEAD_SHA="$(git rev-parse HEAD)"
-          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
-          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
-          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
+        run: bash scripts/ci_sync_main.sh
       - name: 執行模式
         id: ctx
         run: |
@@ -796,15 +723,8 @@ jobs:
           fi
           echo "RAN_TASKS=$(echo $DUE | xargs)" >> "$GITHUB_ENV"
           echo "到期子任務:${DUE:-' 無（全部 skip）'}"
-      - uses: actions/setup-python@v6
+      - uses: ./.github/actions/python-deps
         if: env.RAN_TASKS != ''
-        with:
-          python-version: "3.11"
-          cache: "pip"
-          cache-dependency-path: requirements.txt
-      - name: 安裝依賴
-        if: env.RAN_TASKS != ''
-        run: pip install -r requirements.txt
       - name: 美股 ETF 行情與規模
         if: contains(env.RAN_TASKS, 'us-etf-daily')
         run: |
@@ -827,25 +747,17 @@ jobs:
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
         if: env.RAN_TASKS != ''
-        run: python skills/qa-gate/qa_gate.py --gate
+        run: bash scripts/ci_job_gate.sh "${{ steps.ctx.outputs.mode }}"
       - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
         if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do
-            if [[ "$t" == "tw-etf-holdings" ]]; then
-              python scripts/update_state.py holdings-finalize
-            else
-              python scripts/update_state.py record "$t" --status succeeded
-            fi
-          done
+        run: bash scripts/ci_record_state.sh succeeded ${{ env.RAN_TASKS }}
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 美股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-etf/ data/index-holdings/ data/fetch-log.json'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
+        run: bash scripts/ci_record_state.sh failed ${{ env.RAN_TASKS }}
 
   # ════════════════════════════════════════════════════════════
   # global-market：global-indices（台股晚班）／global-history（美股早班）
@@ -868,13 +780,7 @@ jobs:
           fetch-depth: 0
       - name: 同步至最新 origin/main（取得鎖後的最新；Phase 5 補充 P0-2；僅 main——測試分支保持原分支）
         if: github.ref_name == 'main'
-        run: |
-          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-          git checkout -B main refs/remotes/origin/main
-          HEAD_SHA="$(git rev-parse HEAD)"
-          MAIN_SHA="$(git rev-parse refs/remotes/origin/main)"
-          if [[ "$HEAD_SHA" == "$MAIN_SHA" ]]; then MATCH=yes; else MATCH=no; fi
-          echo "HEAD=$HEAD_SHA | origin/main=$MAIN_SHA | 一致=$MATCH"
+        run: bash scripts/ci_sync_main.sh
       - name: 執行模式
         id: ctx
         run: |
@@ -906,15 +812,8 @@ jobs:
           fi
           echo "RAN_TASKS=$(echo $DUE | xargs)" >> "$GITHUB_ENV"
           echo "到期子任務:${DUE:-' 無（全部 skip）'}"
-      - uses: actions/setup-python@v6
+      - uses: ./.github/actions/python-deps
         if: env.RAN_TASKS != ''
-        with:
-          python-version: "3.11"
-          cache: "pip"
-          cache-dependency-path: requirements.txt
-      - name: 安裝依賴
-        if: env.RAN_TASKS != ''
-        run: pip install -r requirements.txt
       - name: 全球指數、ETF 與總經指標＋TWII K 線
         if: contains(env.RAN_TASKS, 'global-indices')
         run: |
@@ -944,129 +843,25 @@ jobs:
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
         if: env.RAN_TASKS != ''
-        run: python skills/qa-gate/qa_gate.py --gate
+        run: bash scripts/ci_job_gate.sh "${{ steps.ctx.outputs.mode }}"
       - name: QA 通過後記錄成功狀態（與資料同一 commit 發布）
         if: env.RAN_TASKS != '' && steps.qa.outcome == 'success' && steps.ctx.outputs.mode != 'dry-run'
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do
-            if [[ "$t" == "tw-etf-holdings" ]]; then
-              python scripts/update_state.py holdings-finalize
-            else
-              python scripts/update_state.py record "$t" --status succeeded
-            fi
-          done
+        run: bash scripts/ci_record_state.sh succeeded ${{ env.RAN_TASKS }}
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
         run: 'bash scripts/ci_commit_push.sh "data: 全球市場更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/ data/us-history-* data/global-history-*'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
-        run: |
-          for t in ${{ env.RAN_TASKS }}; do python scripts/update_state.py record "$t" --status failed; done
+        run: bash scripts/ci_record_state.sh failed ${{ env.RAN_TASKS }}
 
-  # 17:30 台股晚班漏觸發監控：獨立 schedule cron，查詢同日 17:20–18:29 台北時間建立的 daily-update schedule Run。
-  # 只偵測、不 dispatch、不碰資料；未見 Run 僅以 warning 呈現（GitHub 延遲屬常態，不應讓每日紅燈）。
-  # 真正補跑仍交由既有 21:00／23:00 due-only catch-up，避免重複更新。
-  schedule-miss-audit:
-    # 唯讀監控獨立於資料更新 Guard：即使 GitHub 將 schedule 延遲到跨日，
-    # 仍要查核最近已過 18:30 的台北工作日；不可因資料 Guard BLOCKED 而跳過監控。
-    if: >-
-      github.event_name == 'schedule' &&
-      github.event.schedule == '15 11 * * 1-5'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - name: 查核最近五個台北工作日 17:30 台股晚班是否準時建立 Run
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import subprocess
-          import sys
-          from datetime import datetime, timedelta, time, timezone
-          from zoneinfo import ZoneInfo
-
-          taipei = ZoneInfo("Asia/Taipei")
-          now = datetime.now(taipei)
-          eligible = []
-          day = now.date()
-          # 最多回看 10 個日曆日，取最近 5 個「已過 18:30」的台北工作日。
-          # 因此監控事件即使延遲跨日，仍會查核前一工作日，不會查錯 UTC 日期。
-          for _ in range(10):
-              cutoff = datetime.combine(day, time(18, 30), tzinfo=taipei)
-              if day.weekday() < 5 and cutoff <= now:
-                  eligible.append(day)
-                  if len(eligible) == 5:
-                      break
-              day -= timedelta(days=1)
-
-          if not eligible:
-              print("[schedule-miss-audit] 尚無已過 18:30 的台北工作日，無需查核。")
-              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-                  f.write("### 17:30 台股晚班排程監控\n\n- 結果：目前沒有已過查核截止時間的台北工作日。\n")
-              raise SystemExit(0)
-
-          start_utc = datetime.combine(min(eligible), time.min, tzinfo=timezone.utc)
-          end_utc = now.astimezone(timezone.utc)
-          url = (
-              f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/"
-              f"daily-update.yml/runs?event=schedule&created="
-              f"{start_utc:%Y-%m-%dT%H:%M:%SZ}..{end_utc:%Y-%m-%dT%H:%M:%SZ}&per_page=100"
-          )
-          result = subprocess.run(["gh", "api", url], capture_output=True, text=True)
-          if result.returncode != 0:
-              print("::error::無法查詢 GitHub Actions runs API；監控結果未知，不得回報正常。")
-              print(result.stderr, file=sys.stderr)
-              raise SystemExit(1)
-
-          runs = json.loads(result.stdout).get("workflow_runs", [])
-          found_by_day = {}
-          for run in runs:
-              created = run.get("created_at")
-              if not created:
-                  continue
-              stamp = datetime.fromisoformat(created.replace("Z", "+00:00"))
-              local_day = stamp.astimezone(taipei).date()
-              # 台北 17:20–18:29 = UTC 同日 09:20–10:29；只計準時建立的 schedule Run。
-              start = datetime.combine(local_day, time(9, 20), tzinfo=timezone.utc)
-              end = datetime.combine(local_day, time(10, 29, 59), tzinfo=timezone.utc)
-              if start <= stamp <= end and local_day in eligible:
-                  found_by_day.setdefault(local_day, []).append(run)
-
-          missing = []
-          lines = ["### 17:30 台股晚班排程監控", ""]
-          for day in sorted(eligible):
-              matches = sorted(found_by_day.get(day, []),
-                               key=lambda item: item.get("created_at", ""), reverse=True)
-              if matches:
-                  run = matches[0]
-                  state = run.get("conclusion") or run.get("status") or "unknown"
-                  lines.append(f"- {day}: **已找到準時 Run**（{state}）— {run.get('html_url')}")
-                  print(f"[schedule-miss-audit] {day}: found {run.get('html_url')} ({state})")
-              else:
-                  missing.append(day)
-                  msg = f"{day}: 未找到台北 17:20–18:29 期間建立的 17:30 schedule Run。"
-                  lines.append(f"- {msg} **需留意**")
-                  print("::warning::" + msg)
-
-          if missing:
-              lines.append("")
-              lines.append("資料工作仍由既有 21:00／23:00 due-only 補跑；本監控只讀取 Actions 紀錄，不啟動或修改資料工作。")
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-              f.write("\n".join(lines) + "\n")
-          PY
   # P2 失敗班自動重試：等全部 job 結束後判定（skipped 不算 failure）。
   # 有失敗且本次不是重試（inputs.retry != '1'）→ 重觸發自身一次（retry=1 防循環）。
   # 資料類失敗（QA 擋下）重試後仍會被同一關卡擋下、同樣只重試一次，行為安全。
   # 業務結果告警由 telegram-notify 監聽器負責（本 job 不重複通知）。
   retry-or-report:
     needs: [schedule-guard, tw-stock, tw-etf, us-stock, us-etf, global-market]
-    if: always() && needs.schedule-guard.outputs.allowed == 'true' && github.event.schedule != '15 11 * * 1-5'
+    if: always() && needs.schedule-guard.outputs.allowed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
