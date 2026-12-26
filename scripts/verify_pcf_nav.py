@@ -21,15 +21,12 @@ TOL = 0.01  # 1%
 def main():
     nav_doc = json.load(open(NAV_PATH, encoding="utf-8"))
     hold = json.load(open(HOLDINGS_PATH, encoding="utf-8"))["holdings"]
-    rows = nav_doc.get("rows") or nav_doc.get("data") or []
-    if not rows:
+    # etf-nav.json 的格式：{"meta": {"as_of"}, "navs": {代號: {"nav", "record_date", ...}}}
+    nav_map = nav_doc.get("navs") or {}
+    if not nav_map:
         print("[verify-pcf-nav] SKIP：MIS 淨值快照無資料（等 daily 班寫入）")
         return 0
-
-    # 今日（快照內最新 record_date）
-    latest = max(r.get("record_date", "") for r in rows)
-    nav_map = {r.get("etf_code") or r.get("code"): r for r in rows
-               if r.get("record_date") == latest}
+    latest = (nav_doc.get("meta") or {}).get("as_of")
 
     checked = warned = skipped = 0
     for sym, e in sorted(hold.items()):
@@ -42,9 +39,10 @@ def main():
             skipped += 1
             continue
         mis = nav_map.get(sym)
-        if not mis or not mis.get("nav"):
+        # 只比同一天的淨值；跨日價差是時間點不同，不是錯誤
+        if not mis or not mis.get("nav") or mis.get("record_date") != e.get("asof"):
             skipped += 1
-            print(f"[verify-pcf-nav] {sym}: SKIP（MIS 無 {latest} 淨值）")
+            print(f"[verify-pcf-nav] {sym}: SKIP（MIS 無 {e.get('asof')} 同日淨值）")
             continue
         checked += 1
         diff = abs(float(mis["nav"]) - float(pcf_nav)) / float(pcf_nav)

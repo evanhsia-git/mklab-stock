@@ -71,6 +71,8 @@ def _ensure_mklab_python() -> None:
 # 測試可透過 UPDATE_STATE_PATH 指向暫存檔，避免動到正式 fetch-log.json
 STATE_PATH = os.environ.get("UPDATE_STATE_PATH") or os.path.join(ROOT, "data", "fetch-log.json")
 TRADE_CALENDAR_PATH = os.path.join(ROOT, "data", "reference", "trade-calendar.json")
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+import market_holidays  # noqa: E402
 _TPEI = timezone(timedelta(hours=8))
 
 
@@ -316,7 +318,8 @@ def _last_workday(market, now=None):
         d -= timedelta(days=1)
     elif market == "us" and hourf < 16:       # 美股 16:00 美東收盤
         d -= timedelta(days=1)
-    while d.weekday() >= 5:
+    holidays = market_holidays.load(market)   # 交易所公告休市日
+    while d.weekday() >= 5 or d.isoformat() in holidays:
         d -= timedelta(days=1)
     if market == "tw":
         return _resolve_tw_day(d.isoformat(), _load_tw_cal_days())

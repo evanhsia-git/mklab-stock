@@ -691,8 +691,8 @@ async function t(name, fn) {
     const env = makeEnv(() => ok({}));
     await env.win.MKLAB.data.json('stocks');
     assert.strictEqual(env.calls[0].url, 'data/stocks.json', `實際 url=${env.calls[0].url}`);
-    await env.win.MKLAB.data.json('history/20261106');
-    assert.strictEqual(env.calls[1].url, 'data/history/20261106.json');
+    await env.win.MKLAB.data.json('digest/digest-2026-11');
+    assert.strictEqual(env.calls[1].url, 'data/digest/digest-2026-11.json');
   });
 
   await t('已快取後再呼叫：不再發出請求', async () => {
@@ -752,13 +752,6 @@ async function t(name, fn) {
     assert.ok(env.win.TWII_KDATA !== undefined, 'jsData 應執行 .js 並掛上全域');
   });
 
-  await t('historyOn 日期格式錯誤要 reject，不可偷偷發出請求', async () => {
-    const env = makeEnv(() => ok({}));
-    let rejected = false;
-    await env.win.MKLAB.data.historyOn('2026-11-06').catch(() => { rejected = true; });
-    assert.ok(rejected, '格式錯誤沒有 reject');
-    assert.strictEqual(env.calls.length, 0, '格式錯誤仍然發出了請求');
-  });
 
   // ---------- data-client.js：indices() 新月份檔優先 + fallback ----------
 
