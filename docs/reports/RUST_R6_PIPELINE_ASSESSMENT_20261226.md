@@ -52,7 +52,7 @@ R5 的 1.65x 是「共用資料準備＋10 個數值欄位」估算，並非整�
 5. 報告 Python/Rust-first 的完整記憶體處理時間、Rust 初始化時間、序列化時間與中位數；不將 Rust 編譯時間混入執行時間。
 6. 在輸入快照與程式碼 hash 相同的條件下至少做三輪，避免單次共享 runner 波動造成錯誤結論。
 
-R6-B 尚未執行；本報告不虛構全流程時間或加速率。
+已新增唯讀執行器 `benchmarks/r6_full_pipeline_bench.py`，並接入隔離的 `rust-benchmark.yml`。執行器會鏡像正式流程至記憶體 JSON 序列化、比較完整文件 SHA-256，並額外逐標的驗證 10 個數值欄位；Rust startup 時間會計入冷啟動估算。R6-B 尚待 GitHub Actions 實際執行與 artifact 審查，因此目前仍不宣稱全流程時間或加速率。
 
 ## 4. 已確認的 Rust 整合風險
 
