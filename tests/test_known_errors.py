@@ -2157,46 +2157,7 @@ check("歷史回歸：ETF 保留/停牌/公司行為 unittest 組（原 etf_pres
       _p9_res.wasSuccessful(),
       f"通過 {_p9_res.testsRun - len(_p9_res.failures) - len(_p9_res.errors)}/{_p9_res.testsRun}")
 
-# (3) 資料品質修正回歸（原 tests/test_data_rules_2026_11_13.py——Phase 9 驗收發現的第 3 份
-#     未被排程執行的手動測試；檔案保留，以 unittest runner 正式納入 QA 流程）
-_dr13_spec = _ilu.spec_from_file_location(
-    "test_data_rules_2026_11_13", os.path.join(ROOT, "tests", "test_data_rules_2026_11_13.py"))
-_dr13 = _ilu.module_from_spec(_dr13_spec)
-_dr13_spec.loader.exec_module(_dr13)
-_dr13_suite = _u.defaultTestLoader.loadTestsFromModule(_dr13)
-_dr13_res = _u.TextTestRunner(verbosity=0, stream=_io.StringIO()).run(_dr13_suite)
-check("歷史回歸：資料品質修正 unittest 組（原 test_data_rules_2026_11_13，全部子項）",
-      _dr13_res.wasSuccessful(),
-      f"通過 {_dr13_res.testsRun - len(_dr13_res.failures) - len(_dr13_res.errors)}/{_dr13_res.testsRun}")
-
-# (4) Phase 10.2：其餘 7 份手動測試正式化（Phase 10 第一階段盤點發現，全部實測有效）。
-#     unittest 型用 TestLoader；check 型（sys.exit 風格）用 subprocess 以退出碼判定。
-# PR-4 合併後：market_extras → test_global_index_20d；split_schedule 併入 corporate_actions（已列）；
-# us_valuation_fields 併入 test_data_rules（已於別處載入）。此處只列仍獨立存在的檔案。
-for _name, _kind in (("test_etf_meta_2026_11_15", "unittest"),
-                     ("test_corporate_actions_2026_11_15", "unittest"),
-                     ("test_global_index_20d", "unittest"),
-                     ("test_return_periods", "check"),  # PR-7：test_us_returns 併入（unittest 方法以 Harness 記錄）
-                     ("test_sec_edgar_2026_11_24", "check")):
-    _fp = os.path.join(ROOT, "tests", _name + ".py")
-    if not os.path.exists(_fp):
-        check(f"歷史回歸：{_name}", False, "檔案不存在")
-        continue
-    if _kind == "unittest":
-        _s9 = _ilu.spec_from_file_location(_name, _fp)
-        _m9 = _ilu.module_from_spec(_s9)
-        _s9.loader.exec_module(_m9)
-        _r9 = _u.TextTestRunner(verbosity=0, stream=_io.StringIO()).run(
-            _u.defaultTestLoader.loadTestsFromModule(_m9))
-        _ok9 = _r9.wasSuccessful()
-        _n9 = _r9.testsRun
-        _d9 = f"通過 {_n9 - len(_r9.failures) - len(_r9.errors)}/{_n9}" + (f"；FAIL: {_r9.failures[0][0]}: {_r9.failures[0][1].strip().splitlines()[-1]}" if _r9.failures else "") + (f"；ERROR: {_r9.errors[0][0]}: {_r9.errors[0][1].strip().splitlines()[-1]}" if _r9.errors else "")
-    else:
-        _p9 = subprocess.run([sys.executable, _fp], capture_output=True, text=True,
-                             cwd=ROOT, timeout=240)
-        _ok9 = _p9.returncode == 0
-        _n9, _d9 = "?", f"exit={_p9.returncode}"
-    check(f"歷史回歸：{_name}（Phase 10.2 正式化）", _ok9, _d9)
+# 其他回歸測試檔由 run_all.py 各自執行；閘門（qa_gate.py --gate）的名單見 GATE_TESTS，不在本檔重跑。
 
 
 # ── Phase 3B-0：JSON-only 資料庫工具回歸（Manifest 目錄白名單、records 語意、日期正規化 provenance）──
