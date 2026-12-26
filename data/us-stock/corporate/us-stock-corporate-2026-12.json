@@ -2,11 +2,11 @@
   "meta": {
     "data_domain": "us-stock",
     "data_category": "corporate",
-    "as_of": "2026-12-23",
-    "published_at": "2026-12-24T11:45:14+08:00",
+    "as_of": "2026-12-24",
+    "published_at": "2026-12-26T08:41:02+08:00",
     "source": "Yahoo Finance（股利、分割）、SEC EDGAR（8-K 公告）",
     "schema_version": "2.0.0",
-    "record_count": 500,
+    "record_count": 503,
     "month": "2026-12",
     "market": "US"
   },
@@ -511,6 +511,9 @@
 ["STX","2026-12-23","dividend","yahoo",0.76,null],
 ["MDT","2026-12-23","dividend","yahoo",0.72,null],
 ["CINF","2026-12-23","dividend","yahoo",0.94,null],
-["RL","2026-12-23","dividend","yahoo",1.0,null]
+["RL","2026-12-23","dividend","yahoo",1.0,null],
+["PM","2026-12-24","dividend","yahoo",1.6,null],
+["RCL","2026-12-24","dividend","yahoo",1.5,null],
+["HUM","2026-12-24","dividend","yahoo",0.885,null]
   ]
 }
