@@ -177,11 +177,11 @@ def calc_chg(rows, days):
     找不到基準日（歷史不足）回傳 None，不推測、不補 0。"""
     if len(rows) < 2:
         return None
-    latest = dt.datetime.strptime(rows[-1][0], "%Y%m%d").date()
+    latest = cp._parse_date(rows[-1][0])
     target = latest - dt.timedelta(days=days)
     base = None
     for r in rows:
-        if dt.datetime.strptime(r[0], "%Y%m%d").date() <= target:
+        if cp._parse_date(r[0]) <= target:
             base = r[4]
     if base is None or base == 0:
         return None
@@ -241,12 +241,12 @@ def calc_pos52(rows):
     empty = {"pos52w_level": None}
     if len(rows) < 2:
         return empty
-    last = dt.datetime.strptime(rows[-1][0], "%Y%m%d").date()
+    last = cp._parse_date(rows[-1][0])
     cutoff = last - dt.timedelta(days=365)
-    win = [r for r in rows if dt.datetime.strptime(r[0], "%Y%m%d").date() > cutoff]
+    win = [r for r in rows if cp._parse_date(r[0]) > cutoff]
     if not win:
         return empty
-    first = dt.datetime.strptime(win[0][0], "%Y%m%d").date()
+    first = cp._parse_date(win[0][0])
     if (last - first).days < 300:
         return empty
     closes = [r[4] for r in win]
