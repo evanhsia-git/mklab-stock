@@ -3,7 +3,7 @@
 - 日期：2026-12-26（Asia/Taipei）
 - PR：[#350](https://github.com/evanhsia-git/mklab-stock/pull/350)（Draft，未合併）
 - 分支：`experiment/r0b-python-benchmark`
-- 基準 head：`0d02a1d576982e337343c3e6f94b770eebbb2fa0`
+- 基準 head：`01fa7ba0edefed2996dcc7211b15304e36999173`
 - 範圍：唯讀程式碼審查與效益／風險決策；不修改正式程式、正式資料、daily workflow、QA Gate、Pages 或 VPS。
 
 ## 1. R6-A：正式流程 source audit
