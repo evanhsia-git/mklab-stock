@@ -24,6 +24,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import multiprocessing
 import os
 import re
 import shutil
@@ -31,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -1230,22 +1232,38 @@ def _ohlc_errors(rows: list) -> list:
 
 def _past_market_errors(domain: str, current: str) -> list:
     """current 以外的行情月檔。月檔是歷史行情的正本，每次都檢查格式、日期、漲跌幅與高低價。"""
-    errors = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "data", market_months.month_path(domain, "market", "????-??")))):
-        month = os.path.basename(path)[-12:-5]
-        if month == current:
-            continue
-        doc, schema_error = _load_compact_month(path, domain)
-        found = [schema_error] if schema_error else _month_errors(doc, domain, "market", month)
-        if not found:
-            rows = doc["market_data"]
-            found = [f"{r['symbol']} {r['date']} 收盤無效或漲跌幅與昨收不符" for r in rows
-                     if not _num(r["close"]) or r["close"] <= 0
-                     or r["prev_close"] and abs((r["close"] / r["prev_close"] - 1) * 100 - (r["chg_pct"] or 0)) > 0.02]
-            found += _ohlc_errors(rows)
-        if found:
-            errors.append(f"{month} 行情月檔：{found[:5]}")
-    return errors
+    pattern = os.path.join(ROOT, "data", market_months.month_path(domain, "market", "????-??"))
+    jobs = [(domain, path) for path in sorted(glob.glob(pattern)) if os.path.basename(path)[-12:-5] != current]
+    return [error for found in _map_processes(_past_month_errors, jobs) for error in found]
+
+
+def _past_month_errors(job: tuple) -> list:
+    """單一歷史行情月檔的檢查；job = (領域, 路徑)。"""
+    domain, path = job
+    month = os.path.basename(path)[-12:-5]
+    doc, schema_error = _load_compact_month(path, domain)
+    found = [schema_error] if schema_error else _month_errors(doc, domain, "market", month)
+    if not found:
+        rows = doc["market_data"]
+        found = [f"{r['symbol']} {r['date']} 收盤無效或漲跌幅與昨收不符" for r in rows
+                 if not _num(r["close"]) or r["close"] <= 0
+                 or r["prev_close"] and abs((r["close"] / r["prev_close"] - 1) * 100 - (r["chg_pct"] or 0)) > 0.02]
+        found += _ohlc_errors(rows)
+    return [f"{month} 行情月檔：{found[:5]}"] if found else []
+
+
+def _map_processes(func, jobs: list) -> list:
+    """多核心時分行程執行，結果順序與 jobs 相同；任何一件丟出例外都照樣往外丟，不略過。
+
+    單核心、工作很少、系統沒有 fork，或 func 無法以名稱傳給子行程時，改為逐一執行。
+    """
+    workers = min(4, os.cpu_count() or 1)
+    module = sys.modules.get(func.__module__)
+    if (workers < 2 or len(jobs) <= workers or "fork" not in multiprocessing.get_all_start_methods()
+            or getattr(module, func.__name__, None) is not func):
+        return [func(job) for job in jobs]
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
+        return list(pool.map(func, jobs, chunksize=4))
 
 
 def _lacking_ohlcv(rows: list) -> list:
