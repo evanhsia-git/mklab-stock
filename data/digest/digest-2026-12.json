@@ -2316,7 +2316,7 @@
     },
     "20261224": {
       "date": "2026-12-24",
-      "generated_at": "2026-12-26T00:52:41.902019+00:00",
+      "generated_at": "2026-12-26T11:29:34.164997+00:00",
       "market": {
         "name": "加權股價指數 (TAIEX)",
         "close": 38040.02,
@@ -2326,7 +2326,7 @@
         "finalized": true
       },
       "source_provenance": {
-        "indices_sha256": "15485c0b921dbf3840fad23f792f17f61e0f6c543dfb80981d3a044572e5145f",
+        "indices_sha256": "bc070232c1d493727cd29ac93e5785f08950cd6abc9eae64400645374a21885b",
         "indices_meta_as_of": "2026-12-26",
         "taiex_as_of": "2026-12-24",
         "taiex_source": "TWSE MI_INDEX",
