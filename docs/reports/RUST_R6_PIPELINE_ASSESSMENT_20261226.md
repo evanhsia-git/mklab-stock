@@ -43,18 +43,18 @@ R5 的 1.65x 是「共用資料準備＋10 個數值欄位」估算，並非整�
 
 ## 3. R6-B：全流程唯讀 shadow benchmark 結果
 
-已由 GitHub Actions run 51905811111（PR head `01fa7ba0edefed2996dcc7211b15304e36999173`）完成，artifact ID `17896240855`。執行器 `benchmarks/r6_full_pipeline_bench.py` 以同一份唯讀輸入，鏡像正式 `ci.main()` 的主要計算階段；Rust 只替換 10 個 MA／RSI／MACD／KD 數值欄位，其餘期間報酬、YTD、52 週位階、分類、meta、null 瘦身及 JSON 序列化仍由 Python 執行。
+已由 GitHub Actions run 51907075426（Rust benchmark #39，PR head `624c30dc7152fc5710143c9bfc8cdd23e2338ea3`）完成，artifact ID `17896337381`；本節數值以最新這次 rerun artifact 為準。執行器 `benchmarks/r6_full_pipeline_bench.py` 以同一份唯讀輸入，鏡像正式 `ci.main()` 的主要計算階段；Rust 只替換 10 個 MA／RSI／MACD／KD 數值欄位，其餘期間報酬、YTD、52 週位階、分類、meta、null 瘦身及 JSON 序列化仍由 Python 執行。
 
 | 指標 | Python | Rust-first |
 |---|---:|---:|
-| History／actions／stocks 載入 | 0.948749s | 0.932700s |
-| 每檔期間報酬＋數值欄位 | 21.782619s | 20.950019s |
-| 分類／meta／null 瘦身 | 0.009089s | 0.008967s |
-| JSON 序列化 | 0.026579s | 0.026610s |
-| End-to-end（記憶體至序列化） | 22.766910s | 21.927364s |
+| History／actions／stocks 載入 | 0.860705s | 0.853550s |
+| 每檔期間報酬＋數值欄位 | 18.759443s | 18.025653s |
+| 分類／meta／null 瘦身 | 0.008951s | 0.010137s |
+| JSON 序列化 | 0.022095s | 0.023348s |
+| End-to-end（記憶體至序列化） | 19.651201s | 18.912001s |
 
-- Rust startup parity：0.066546 秒（3 組固定 fixtures）。
-- Rust 冷啟動估算：21.993910 秒；相對 Python 的整體加速比 **1.035x（約 3.5%）**，節省約 0.773 秒。
+- Rust startup parity：0.038254 秒（3 組固定 fixtures）。
+- Rust 冷啟動估算：18.950255 秒；相對 Python 的整體加速比 **1.037x（約 3.7%）**，節省約 0.701 秒。
 - 1,468 筆標的；全標的 10 欄位共 14,680 個逐欄比對，全部完全相等。
 - Python／Rust-first 每輪完整輸出 canonical SHA-256 相同；hash：`0a7d51e222f77ccb25b42be977a8dc14dcba637d193a451759e116a92c99436e`。
 - 3 輪正式量測、1 輪 warmup；Rust 編譯時間未計入執行時間。
