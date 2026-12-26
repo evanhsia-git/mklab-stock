@@ -31,7 +31,7 @@ FALLBACK_URL = ("https://ws.ndc.gov.tw/Download.ashx?u=LzAwMS9hZG1pbmlzdHJhdG9yL
                 "LWQwNTItNGE2OS1hYmZjLWQ1Yzc4NWQzZDBlMi56aXA%3d&n=5pmv5rCj5oyH5qiZ5Y%2bK54eI6JmfLnppcA%3d%3d&icon=.zip")
 CSV_NAME = "景氣指標與燈號.csv"
 SCORE_COLUMN, SIGNAL_COLUMN = "景氣對策信號綜合分數", "景氣對策信號"
-# 官方燈號與分數區間；前端 assets/js/business-signal.js 使用同一組，由 tests/test_business_signal.py 比對
+# 官方燈號與分數區間；前端 assets/js/business-signal.js 使用同一組，由 tests/test_macro_signals.py 比對
 BANDS = (("藍", 9, 16), ("黃藍", 17, 22), ("綠", 23, 31), ("黃紅", 32, 37), ("紅", 38, 45))
 HEADERS = {"User-Agent": "mklab-stock-updater/1.0"}
 
