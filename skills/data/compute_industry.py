@@ -23,11 +23,11 @@ def ret_since(rows, days):
     """rows 依日期排序 (date, o, h, l, close)。回傳最新收盤相對於基準日收盤的報酬(%)。"""
     if not rows:
         return None
-    latest_d = dt.datetime.strptime(rows[-1][0], "%Y%m%d").date()
+    latest_d = cp._parse_date(rows[-1][0])
     target = latest_d - dt.timedelta(days=days)
     base = None
     for r in rows:
-        if dt.datetime.strptime(r[0], "%Y%m%d").date() <= target:
+        if cp._parse_date(r[0]) <= target:
             base = r[4]
     if base in (None, 0):
         return None
