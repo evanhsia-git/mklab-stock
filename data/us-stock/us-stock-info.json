@@ -8,9 +8,9 @@
   "record_count": 525,
   "source": "yfinance (免 key)，從 data/us/us-stocks.json 匯入",
   "as_of": "2026-12-24",
-  "fetched_at": "2026-12-26 00:13:52 UTC",
+  "fetched_at": "2026-12-26 02:34:32 UTC",
   "returns_as_of": "2026-12-26",
-  "published_at": "2026-12-26 08:40:35"
+  "published_at": "2026-12-26 11:01:47"
  },
  "items": [
   {
@@ -1514,7 +1514,7 @@
    "chg_5d": 0.27,
    "chg_60d": -9.75,
    "chg_120d": -21.76,
-   "chg_180d": -3.44,
+   "chg_180d": -3.43,
    "chg_1y": -4.14
   },
   {

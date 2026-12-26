@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-12-26 00:13:52 UTC",
+    "as_of": "2026-12-26 02:34:32 UTC",
     "trade_date": "2026-12-24",
     "finalized": true,
     "source": "Yahoo Finance (yfinance)",
@@ -1748,7 +1748,7 @@
       "chg_20d": -1.3,
       "chg_60d": -9.75,
       "chg_120d": -21.76,
-      "chg_180d": -3.44,
+      "chg_180d": -3.43,
       "chg_1y": -4.14
     },
     {
