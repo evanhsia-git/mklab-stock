@@ -247,9 +247,11 @@ class ReaderAndQa(unittest.TestCase):
             "筆數不符": lambda d: d["market_data"].pop(),
             "欄位順序改變": lambda d: d["columns"].reverse(),
         }
-        for label, edit in edits.items():
-            with self.subTest(label):
-                self.assertEqual(self.check(edit).status, "ERROR")
+        # 以下只改當月資料；舊月份上面已檢查過一次，不必每一案重驗
+        with mock.patch.object(qa_gate, "_past_market_errors", return_value=[]):
+            for label, edit in edits.items():
+                with self.subTest(label):
+                    self.assertEqual(self.check(edit).status, "ERROR")
 
 
 if __name__ == "__main__":
