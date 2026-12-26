@@ -93,21 +93,23 @@ R1 同一 workflow 的後續重跑中位數為 Python 0.653618 秒、Rust 0.0318
 - 正式 `skills/data/etf_holdings_diff.py`、正式資料及每日工作流程均未修改。
 
 ### R3 實測結果（GitHub-hosted Ubuntu）
-| 指標 | Python 3.11 | Rust Release |
-|---|---:|---:|
-| 中位數／輪（660 組比對） | 0.020288 秒 | 0.017987 秒 |
-| 吞吐量 | 32,531.7 組／秒 | 36,694.1 組／秒 |
-| Process RSS 峰值 | 43,307,008 bytes | 11,083,776 bytes |
+| 指標 | 第一次 Python | 第一次 Rust | 第二次 Python | 第二次 Rust |
+|---|---:|---:|---:|---:|
+| 中位數／輪（660 組比對） | 0.020288 秒 | 0.017987 秒 | 0.024301 秒 | 0.023674 秒 |
+| 吞吐量 | 32,531.7 組／秒 | 36,694.1 組／秒 | 27,159.3 組／秒 | 27,879.0 組／秒 |
+| Process RSS 峰值 | 43,307,008 bytes | 11,083,776 bytes | 43,307,008 bytes | 11,210,752 bytes |
 
-- 純核心速度比：**1.13 倍**，約 12.8% 加速。
-- 單批端到端（TSV 準備、程序啟動及 JSON 結果讀取）：Python 0.020288 秒；Rust 邊界 0.183916 秒，Rust 約慢 9.06 倍（速度比 0.11x）。
-- 正確性：PASS；輸出 SHA-256：`636d3f74db5d5f4fb04f1617d3233d979fdda15cccecaf6e032b86a992e62fdb`。
+- 純核心速度比：第一次 **1.13 倍**（12.8% 加速）；第二次 **1.03 倍**（2.6% 加速）。
+- 單批端到端（TSV 準備、程序啟動及 JSON 結果讀取）：第一次 Python 0.020288 秒、Rust 邊界 0.183916 秒（Rust 慢 9.06 倍）；第二次 Python 0.024301 秒、Rust 邊界 0.245533 秒（Rust 慢 10.11 倍）。
+- 兩次輸出逐欄位相等，SHA-256 完全相同：`636d3f74db5d5f4fb04f1617d3233d979fdda15cccecaf6e032b86a992e62fdb`。
 - Rust R3 單元測試 3/3 PASS；R1/R2/R3 全部 Rust parity tests、Release build 及比較步驟 PASS。
-- Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51894220545
-- Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51894220545/artifacts/17891321442
+- 第一次 Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51894220545
+- 第一次 Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51894220545/artifacts/17891321442
+- 第二次 Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51894622761
+- 第二次 Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51894622761/artifacts/17891132464
 
 ### 決策
-R3 **不建議進入正式 Rust 整合**。純核心加速只有約 12.8%，未達優先門檻 30%；而目前程序邊界成本明顯高於 Python。保留正式 Python 實作；Rust 原型只作 benchmark。若未來改用長駐 Rust 程序或 FFI，必須以真正整合邊界重新量測，不得以純核心速度推定效益。
+R3 **不建議進入正式 Rust 整合**。兩次純核心加速僅約 2.6%～12.8%，未達優先門檻 30%；程序邊界成本則比 Python 高約 9～10 倍。保留正式 Python 實作；Rust 原型只作 benchmark。若未來改用長駐 Rust 程序或 FFI，必須以真正整合邊界重新量測，不得以純核心速度推定效益。
 
 ## 五、風險與不在本輪範圍內
 
@@ -139,4 +141,4 @@ R3 **不建議進入正式 Rust 整合**。純核心加速只有約 12.8%，未�
 
 ## 八、目前狀態
 
-R1 已取得約 20.5～20.7 倍純計算加速；R2 三次有效量測取得 129.31～214.62 倍純計算加速，所有輸出及 SHA-256 一致。R3 以 220 組真實 ETF 快照比對取得 1.13 倍核心速度比，但單批程序邊界慢約 9.06 倍，因此不建議正式 Rust 化。R3 benchmark workflow、Pages build-check、QA Gate Quality Gate 及完整 tests/run_all.py 均 PASS（R3 run 51894220545、QA run 51894220610、head 6a18d10）。所有工作仍在 Draft PR 分支，未進入正式生產流程。
+R1 已取得約 20.5～20.7 倍純計算加速；R2 三次有效量測取得 129.31～214.62 倍純計算加速，所有輸出及 SHA-256 一致。R3 以 220 組真實 ETF 快照比對，兩次核心速度比為 1.03～1.13 倍，但單批程序邊界慢約 9～10 倍，因此不建議正式 Rust 化。R3 benchmark workflow、Pages build-check、QA Gate Quality Gate 及完整 tests/run_all.py 均 PASS（R3 run 51894220545、QA run 51894220610、head 6a18d10）。所有工作仍在 Draft PR 分支，未進入正式生產流程。
