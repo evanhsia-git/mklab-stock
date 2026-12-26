@@ -633,8 +633,9 @@ function makeEnv(handler, now) {
   globalThis.window = win;
   // now：固定目前時間，用來測試跨月
   const FakeDate = now ? class extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } } : Date;
-  new Function('window', 'fetch', 'console', 'Date', SRC)(
-    win, fetchStub, { warn() {}, log() {}, error() {} }, FakeDate
+  // 重試前的等待直接略過（排到下一輪事件迴圈），重試次數與順序不變
+  new Function('window', 'fetch', 'console', 'Date', 'setTimeout', SRC)(
+    win, fetchStub, { warn() {}, log() {}, error() {} }, FakeDate, fn => setImmediate(fn)
   );
   return {
     win, calls,
