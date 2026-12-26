@@ -163,3 +163,17 @@ R1 已取得約 20.5～20.7 倍純計算加速；R2 三次有效量測取得 129
 
 本節僅記錄 R4-A 原型與待 CI 驗證項目。即使全部通過，也不代表已批准正式啟用 Rust；後續仍需量測 native 呼叫與 Python oracle 比對成本，並由使用者審查 Draft PR。
 
+
+
+## 十、R5：真實全標的核心效益驗證（新增）
+
+R5 使用 Repository 當前真實標的清單與歷史資料，依正式 `compute_indicators.main()` 的 history／K-line 選擇及公司行為還原規則建立唯讀輸入。比較 Python 與 Rust-first 的 10 個數值欄位，要求全標的逐欄位完全相等及 canonical SHA-256 一致。
+
+本階段只量測 MA／RSI／MACD／KD 核心；期間報酬、YTD、52 週位階、分類、meta 重算及 JSON 寫回仍留在 Python。報告會分列資料準備、Rust 啟動 parity、Python／Rust 核心時間，以及共用資料準備加核心的估算。該估算不代表完整 daily-update 加速率。
+
+- [ ] R5 真實全標的 benchmark workflow PASS。
+- [ ] 全標的十欄位 parity 與 SHA-256 PASS。
+- [ ] 檢查 artifact、核心與估算階段加速率。
+- [ ] 依全標位實測決定是否保留 Rust 為選配候選；不得因此自動進入正式流程。
+
+R5 benchmark 不修改正式 `skills/data/compute_indicators.py`、stocks.json、daily-update、QA Gate、Pages 或 VPS；PR #350 維持 Draft，等待使用者審查與明確合併授權。

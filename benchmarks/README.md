@@ -99,3 +99,14 @@ This benchmark-only experiment validates the compiled Rust library against all t
     python benchmarks/r4c_native_first_indicator_bench.py --iterations 20 --warmups 2 --rounds 7
 
 Unlike R4-A, it does not recompute Python output on every call. It therefore does not provide per-input parity checking after startup; it is strictly an integration-feasibility prototype and is not imported by production code.
+
+
+## R5：真實全標的技術指標核心評估
+
+- `benchmarks/r5_real_universe_indicator_bench.py` 以唯讀方式載入 Repository 的 `data/history/`、`data/kline/`、`data/stocks.json` 及公司行為登記。
+- 股票序列選擇與公司行為調整沿用 `compute_indicators.main()` 的既有規則；不呼叫正式 `main()`，不寫入 `stocks.json`。
+- 對全體 `stocks.json` 標的比較 R2 的 10 個數值欄位（MA、RSI、MACD、KD），先執行啟動 parity，再逐標的逐欄位嚴格比較。
+- 分別量測資料準備、Python 核心、Rust-first 核心及 Rust 啟動驗證；報告「共用資料準備＋核心」估算。
+- 交易期間報酬、YTD、52 週位階、證券分類、meta 重算與 JSON 寫回仍不在 Rust 範圍。估算不得宣稱為完整 daily-update 加速率。
+- Rust 缺失、啟動驗證失敗、執行 fallback 或任何欄位不一致均使 benchmark 失敗，不會靜默把 Python fallback 當作 Rust 成績。
+- 輸出寫至 `benchmark-results/` artifact；不修改正式資料、正式 Python、QA Gate、Pages 或日常 workflow。
