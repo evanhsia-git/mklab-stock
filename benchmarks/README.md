@@ -41,3 +41,19 @@ value and the canonical output SHA-256 before reporting speedup and peak process
 
 This prototype is benchmark-only. It is not imported by production Python, not installed by
 daily workflows, and does not change the production compute_periods implementation.
+
+## R3: ETF holdings diff
+
+Run the read-only Python baseline and Rust Release comparison:
+
+    python benchmarks/etf_holdings_diff_bench.py --binary benchmarks/rust/compute-periods/target/release/etf-holdings-diff-bench --iterations 3 --warmups 2 --rounds 7
+
+The benchmark selects the latest two committed snapshots for each ETF with at least two dates
+across the committed monthly TSV history. It preserves the production module's
+compute_scale(), valid_scale(), thresholds, missing-share fallback, true median, and event
+classification semantics. The Python benchmark emits a temporary TSV; Rust consumes the same
+rows. Every output field and canonical SHA-256 must match before performance is reported.
+
+The Rust prototype is benchmark-only. The first measured result showed only 1.13x core speedup
+and materially higher process-boundary cost; this is not sufficient evidence to replace the
+production Python implementation. No production data or workflow is modified.

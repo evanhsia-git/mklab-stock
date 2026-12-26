@@ -76,13 +76,40 @@
 - 第二次 Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51822258515/artifacts/17862626711
 - 第三次 Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51822477475/artifacts/17863240748
 - 第三次 Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51822477475
-- QA Gate Quality Gate：PASS；完整 tests/run_all.py 仍在執行中（以最新 Actions 狀態為準）。
+- QA Gate Quality Gate：PASS；完整 tests/run_all.py：PASS（run 51894220610）。
 
 R2 初次比對曾發現兩項原型問題：Gregorian 日期換算影響 52 週窗口，以及 52 週位階應輸出整數而非浮點數。已修正並補測；嚴格輸出雜湊比對目前 PASS。這些修正只影響 benchmark 原型，未改正式 compute_indicators.py。
 
 R1 同一 workflow 的後續重跑中位數為 Python 0.653618 秒、Rust 0.031875 秒，純計算加速 20.51 倍；單批端到端速度比 17.68 倍。與首次報告的 20.72 倍／18.01 倍接近，差異反映共享 runner 的正常波動。
 
-## 四、風險與不在本輪範圍內
+
+## 四、R3：etf_holdings_diff.py 持倉差異核心
+
+### 工作負載與實作
+- 使用 Repository 已提交的 6 個月度 TSV 檔案；每檔 ETF 選最近兩期快照。
+- 共 220 組 ETF 比對、26,672 筆快照列；每輪 3 次重複，2 輪預熱、7 輪測量。
+- Python benchmark 使用正式模組的 `compute_scale()`、`valid_scale()`、門檻常數與真中位數規則，將差異分類邏輯整理成可測的純計算 oracle；Rust 讀取同一批暫存 TSV。
+- 比對新增／移除、共同持股、scale、quality、shares fallback、主動加減碼事件及所有輸出欄位；canonical SHA-256 必須完全相同。
+- 正式 `skills/data/etf_holdings_diff.py`、正式資料及每日工作流程均未修改。
+
+### R3 實測結果（GitHub-hosted Ubuntu）
+| 指標 | Python 3.11 | Rust Release |
+|---|---:|---:|
+| 中位數／輪（660 組比對） | 0.020288 秒 | 0.017987 秒 |
+| 吞吐量 | 32,531.7 組／秒 | 36,694.1 組／秒 |
+| Process RSS 峰值 | 43,307,008 bytes | 11,083,776 bytes |
+
+- 純核心速度比：**1.13 倍**，約 12.8% 加速。
+- 單批端到端（TSV 準備、程序啟動及 JSON 結果讀取）：Python 0.020288 秒；Rust 邊界 0.183916 秒，Rust 約慢 9.06 倍（速度比 0.11x）。
+- 正確性：PASS；輸出 SHA-256：`636d3f74db5d5f4fb04f1617d3233d979fdda15cccecaf6e032b86a992e62fdb`。
+- Rust R3 單元測試 3/3 PASS；R1/R2/R3 全部 Rust parity tests、Release build 及比較步驟 PASS。
+- Workflow：https://github.com/evanhsia-git/mklab-stock/actions/runs/51894220545
+- Artifact：https://github.com/evanhsia-git/mklab-stock/actions/runs/51894220545/artifacts/17891321442
+
+### 決策
+R3 **不建議進入正式 Rust 整合**。純核心加速只有約 12.8%，未達優先門檻 30%；而目前程序邊界成本明顯高於 Python。保留正式 Python 實作；Rust 原型只作 benchmark。若未來改用長駐 Rust 程序或 FFI，必須以真正整合邊界重新量測，不得以純核心速度推定效益。
+
+## 五、風險與不在本輪範圍內
 
 - 不改正式 skills/data/compute_indicators.py。
 - 不改正式 JSON、前端、資料夾結構、每日更新 workflow。
@@ -92,7 +119,7 @@ R1 同一 workflow 的後續重跑中位數為 Python 0.653618 秒、Rust 0.0318
 - Rust 程序啟動測量不等於未來 PyO3／FFI 整合成本；正式整合前必須另外 benchmark 真實呼叫邊界。
 - GitHub-hosted runner 是共享硬體，時間可能受負載影響；以多輪中位數為主，不設 CI 效能硬門檻。
 
-## 五、後續計畫
+## 六、後續計畫
 
 1. 完成 R2 指標核心實測，確認正確性、速度、記憶體及端到端成本。
 2. 若 R2 效益成立，再評估 R3 etf_holdings_diff.py；先分離資料載入、比對與輸出。
@@ -101,7 +128,7 @@ R1 同一 workflow 的後續重跑中位數為 Python 0.653618 秒、Rust 0.0318
 5. Shared Writer、QA Gate、前端 WASM 屬後續高風險項目，不能因單一 benchmark 高速就直接改寫。
 6. 正式程式改動仍以 Draft PR、審查、使用者明確同意後合併。
 
-## 六、Handoff（下一位執行者接手清單）
+## 七、Handoff（下一位執行者接手清單）
 
 - [ ] 確認 PR #350 仍為 Draft、未合併；確認最新 head SHA 與 main SHA，不可使用舊 SHA 強推。
 - [ ] 等待並檢查 R2 benchmark workflow，下載 python-rust-core-benchmark Artifact。
@@ -112,6 +139,6 @@ R1 同一 workflow 的後續重跑中位數為 Python 0.653618 秒、Rust 0.0318
 - [ ] R2 通過後，才啟動 R3 ETF holdings diff 基準設計。
 - [ ] 不 merge PR #350；等待使用者審查及明確同意。
 
-## 七、目前狀態
+## 八、目前狀態
 
-R1 已取得約 20.5～20.7 倍純計算加速及完整輸出一致性證據。R2 三次有效量測分別取得 214.62 倍、146.54 倍及 129.31 倍純計算加速，單批端到端速度比分別為 47.20 倍、32.32 倍及 47.28 倍，且所有輸出及 SHA-256 一致。完整 tests/run_all.py 尚待最新 QA Gate workflow 最終完成。所有工作仍在 Draft PR 分支，未進入正式生產流程。
+R1 已取得約 20.5～20.7 倍純計算加速；R2 三次有效量測取得 129.31～214.62 倍純計算加速，所有輸出及 SHA-256 一致。R3 以 220 組真實 ETF 快照比對取得 1.13 倍核心速度比，但單批程序邊界慢約 9.06 倍，因此不建議正式 Rust 化。R3 benchmark workflow、Pages build-check、QA Gate Quality Gate 及完整 tests/run_all.py 均 PASS（head 6a18d10）。所有工作仍在 Draft PR 分支，未進入正式生產流程。
