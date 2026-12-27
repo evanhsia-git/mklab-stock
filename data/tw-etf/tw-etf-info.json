@@ -7,9 +7,9 @@
     "description": "台灣 ETF 基本資料（P5 TW ETF）",
     "status": "active",
     "record_count": 375,
-    "last_updated": "2026-12-27",
-    "as_of": "2026-12-27",
-    "published_at": "2026-12-27T00:37:22+08:00",
+    "last_updated": "2026-12-28",
+    "as_of": "2026-12-28",
+    "published_at": "2026-12-28T01:05:49+08:00",
     "source": "TWSE ETF投資篩選器（官方 CSV）＋ TPEx ETF投資篩選器（官方 api/etfFilter）；自動化優先、失敗由人工 CSV 備援"
   },
   "items": [
@@ -91,7 +91,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 42.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "摩根投信官方 00401A 基金資料表（2026-03-31）",
       "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/literature/fact-sheet/tw00000401a1.pdf",
       "fee_verified": true,
@@ -326,7 +326,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 11.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "第一金投信 00408A 公開說明書（2026-10，公開資訊觀測站）：經理費 0.75%、保管費 0.035%；證交所商品頁的中文「零點柒」為誤植",
       "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=5801&filename=202610_5801_E77_4.pdf",
       "fee_verified": true,
@@ -586,7 +586,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 2.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "施羅德投信官方 00419A 商品頁（2026-10）：經理費 0.80%、保管費 0.04%",
       "fee_source_url": "https://www.schroders.com/zh-tw/tw/individual/funds-and-strategies/ai-technology-taiwan-equity-active-etf/",
       "fee_verified": true,
@@ -642,7 +642,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 5.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "野村投信官方 00420A 商品頁：經理費 0.99%、保管費 0.15%",
       "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_00420A/index.html",
       "fee_verified": true,
@@ -699,7 +699,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 3.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "摩根投信官方 DM 第 4 頁產品小檔案表：經理費 0.6%/保管費 0.12%（單一費率，無級距）。PDF 文字層 CID 字型缺字（數字呈 �），300dpi 渲染＋Tesseract OCR 複核與視覺判讀一致",
       "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
       "fee_verified": true,
@@ -753,7 +753,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 3.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "摩根投信官方 DM 第 4 頁產品小檔案表：經理費 0.6%/保管費 0.12%（單一費率，無級距）。PDF 文字層 CID 字型缺字（數字呈 �），300dpi 渲染＋Tesseract OCR 複核與視覺判讀一致",
       "fee_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/tw/zh/twetf/funds/equity-high-income/jp-eu-00421A-00422A-dm.pdf",
       "fee_verified": true,
@@ -833,7 +833,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 24191.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "元大投信官方 ETF 商品頁；費率級距經官方資料核對",
       "fee_source_url": "https://www.yuantafunds.com/active/ETF0050/index.html",
       "fee_verified": true,
@@ -1031,7 +1031,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 7177.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "元大投信 0056 公開說明書（2026-09，公開資訊觀測站）：100 億元以下時 0.40%、逾 100 億元 0.34%、逾 300 億元 0.30%（整體適用）；保管費 0.035%。2026-12-23 更正原登錄的分段累進",
       "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E95_4.pdf",
       "fee_verified": true,
@@ -1185,7 +1185,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 3.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "永豐投信官方 2026 年 10 月 ETF 系列基金月報",
       "fee_source_url": "https://sitc.sinopac.com/upload/sinopac/sitcReport/upload/file/E/37.pdf",
       "fee_verified": true,
@@ -1523,7 +1523,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 125.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "元大投信官方 00635U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
@@ -1802,7 +1802,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 13.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "元大投信官方 00642U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
@@ -2943,7 +2943,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 2.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "元大投信官方 00682U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 0.50%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
@@ -3246,7 +3246,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 9.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "街口投信官方 00693U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
       "fee_source_url": "https://www.jkoam.com/etf/etf-info/34",
       "fee_verified": true,
@@ -3662,7 +3662,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 986.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "元大投信 00713 公開說明書（2026-09，公開資訊觀測站）：20 億元以下時 0.45%、逾 20 億元 0.35%、逾 50 億元 0.30%（整體適用）；保管費 0.035%。2026-12-23 更正原登錄的分段累進",
       "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00005&filename=202609_A00005_E162_4.pdf",
       "fee_verified": true,
@@ -3918,7 +3918,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 31.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "富邦投信 00733 公開說明書（2026-11，公開資訊觀測站）；證交所商品頁仍列 0.45%／0.35%／0.30%，以公開說明書為準",
       "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00010&filename=202611_A00010_E80_9.pdf",
       "fee_verified": true,
@@ -4068,7 +4068,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 83.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "元大投信官方 00738U 基金公開說明書(115年9月版，MOPS 定期更新)：經理費 1.00%、保管費 0.15%（單一費率無級距）",
       "fee_source_url": "https://mopsov.twse.com.tw/mops/web/t57sb01_q7",
       "fee_verified": true,
@@ -4289,7 +4289,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 11.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "街口投信官方 00763U 產品頁＋基金公開說明書(115年9月版)：經理費 1.00%、保管費 0.15%",
       "fee_source_url": "https://www.jkoam.com/etf/etf-info/51",
       "fee_verified": true,
@@ -4750,7 +4750,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 5768.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "國泰投信 00878 公開說明書（2026-12，公開資訊觀測站）：淨資產 50 億元以下時 0.30%、超過時 0.25%（整體適用）；保管費 0.035%。2026-12-23 更正原登錄的保管費 0.03% 與分段累進",
       "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00037&filename=202612_A00037_E73_9.pdf",
       "fee_verified": true,
@@ -5744,7 +5744,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 5698.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "群益投信官方 00919 基本資料及簡式公開說明書",
       "fee_source_url": "https://www.capitalfund.com.tw/ECStorge/fund/ec/event/00919Prospectus/SimpleProspectus.pdf#page=2",
       "fee_verified": true,
@@ -5972,7 +5972,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 27.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "凱基投信 00926 公開說明書（2026-11，公開資訊觀測站）；證交所商品頁最後一級的「50 億以上」為誤植",
       "fee_source_url": "https://doc.twse.com.tw/server-java/t57sb01?step=9&kind=E&co_id=A00041&filename=202611_A00041_E54_9.pdf",
       "fee_verified": true,
@@ -7219,7 +7219,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 10.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "臺灣證券交易所 ETF e添富 009808 商品資料（發行投信提供、證交所審閱）",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009808",
       "fee_verified": true,
@@ -7536,7 +7536,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 8.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "臺灣證券交易所 ETF e添富 009818 商品資料（發行投信提供、證交所審閱）",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
       "fee_verified": true,
@@ -7955,7 +7955,7 @@
         "custody_fee": []
       },
       "fee_calculation_basis_aum_100m": 2.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "臺灣證券交易所 ETF e添富 00982T 新上市 ETF 公告（發行投信提供、證交所審閱）：管理費 0.8% 已由公告確認；保管費未見於公告（custody_fee_method=unknown）——2026-12-05 依『無官方證據維持 false』原則整體降級，待兆豐官網（家用 IP）補保管費",
       "fee_source_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
       "fee_verified": false,
@@ -8012,7 +8012,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 3.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "中信投信官方 009830 ETF 商品頁：經理費(年) 0.65%；保管費(年) 新臺幣 100 億元(含)以下時：0.15%、逾新臺幣 100 億元(不含)時：0.12%（總規模門檻）",
       "fee_source_url": "https://www.ctbcinvestments.com.tw/Etf/00724888/Info",
       "fee_verified": true,
@@ -8120,7 +8120,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 2.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "野村投信官方 009833 簡式公開說明書：經理費 0.60%、保管費 0.15%",
       "fee_source_url": "https://www.nomurafunds.com.tw/event/ETF_009833_Material/009833_spec.PDF#page=2",
       "fee_verified": true,
@@ -8187,7 +8187,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 6.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "貝萊德官方 009834 簡式公開說明書：經理費、保管費採總規模門檻；另列指數授權費 0.04%，不計入管理費＋保管費",
       "fee_source_url": "https://www.blackrock.com/tw/literature/prospectus/009834-umbrella-etf-prospectus-simplified.pdf#page=3",
       "fee_verified": true,
@@ -8253,7 +8253,7 @@
         ]
       },
       "fee_calculation_basis_aum_100m": 3.0,
-      "fee_asof": "2026-12-27",
+      "fee_asof": "2026-12-28",
       "fee_source": "貝萊德官方 009835 商品頁：經理費、保管費依基金淨資產規模門檻計算",
       "fee_source_url": "https://www.blackrock.com/tw/ishares/009835-world-mining-etf",
       "fee_verified": true,
