@@ -28,16 +28,18 @@
       cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'pe', 'pb', 'roe', 'cap'],
       defaultSort: 'cap', pageSize: 10, pagerId: 'cap10Pager', fieldMap: { cap: 'market_cap' },
     },
-    dailyPicks: {
-      title: '每日精選股票 TOP 10',
-      cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'pe', 'pb', 'roe', 'score'],
-      defaultSort: 'score', pageSize: 0,
-    },
     etf10: {
       // 2026-12-02（Ivan 指示）：殖利率% 欄隱藏——來源資料尚未完整且未驗證，準備好再開放
       title: '台股 ETF 市值前 10 大',
       cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'net_assets_100m', 'listing_date'],
       defaultSort: 'net_assets_100m', pageSize: 10, pagerId: 'etf10Pager',
+    },
+
+    // ── Screener 頁 ──
+    dailyPicks: {
+      title: '每日精選股票 TOP 10',
+      cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'pe', 'pb', 'roe', 'score'],
+      defaultSort: 'score', pageSize: 0,
     },
 
     // ── US 頁 ──

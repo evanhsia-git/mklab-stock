@@ -16,9 +16,6 @@
 <script src="assets/js/page-shell.js"></script>
 <main class="wrap">
 
-<div class="section-title">全球主要股市</div>
-<div class="cards" id="indices5"></div>
-
 <div class="mh-headers">
   <div class="section-title">台股大盤走勢</div>
   <div class="section-title mh-perf-title">績效表現（台灣加權指數 ^TWII）</div>
@@ -30,8 +27,11 @@
   </div>
 </div>
 
+<div class="section-title">全球主要股市</div>
+<div class="cards" id="indices5"></div>
+
 <div class="section-title">景氣與市場情緒</div>
-<div class="signal-cards"><div id="businessSignal"></div><div id="vixCard"></div><div id="usSentiment"></div></div>
+<div class="signal-cards"><div id="twiiCard"></div><div id="txCard"></div><div id="twnCard"></div><div id="businessSignal"></div><div id="vixCard"></div><div id="usSentiment"></div></div>
 
 <div class="section-title">美國總經</div>
 <div class="signal-cards"><div id="usFed"></div><div id="usCpi"></div></div>
@@ -43,11 +43,13 @@
 <div class="table-wrap"><table id="cap10"></table></div>
 <div class="pager" id="cap10Pager"></div>
 
-<div class="section-title">每日精選股票 TOP 10</div>
-<div class="table-wrap"><table id="dailyPicks"></table></div>
-<p class="muted-small-top">評分公式：ROE(最高40) + 本益比(最高20，越低越好) + 股價淨值比(最高15，越低越好) + EPS(最高10) + 當日漲跌(最高15)，滿分100，詳見說明頁「綜合評分計算標準」。任一欄位缺漏則不列入計算，僅供研究參考，非投資建議。</p>
-
-<div class="section-title">ETF 市值前 10 大</div>
+<details class="sec-note">
+  <summary><span class="section-title">ETF 市值前 10 大</span><span class="sec-note-btn" title="備註" aria-label="備註"><span class="info-ico"></span></span></summary>
+  <div class="sec-note-body">
+<p class="muted-small-top">分類依使用者指定規則（代號清單、結尾字母 A/B/L/R、名稱關鍵字）自動標註，同一檔可同時屬於多類（如 00937B 同時是債券型）。月配/季配/年配等配息頻率欄位待配息資料來源補上後再開放。</p>
+<p class="muted-small-top">資料來源：<a class="link" href="https://wwwc.twse.com.tw/zh/ETFortune/products" target="_blank" rel="noopener">TWSE ETF投資篩選器／CSV下載</a>、<a class="link" href="https://info.tpex.org.tw/ETF/zh/filter.html" target="_blank" rel="noopener">TPEx ETF投資篩選器／CSV下載</a>（上市/上櫃日期、發行人、受益人數為使用者手動匯出 CSV 後解析，非即時資料）。</p>
+  </div>
+</details>
 <div class="seg" id="etfCatTabs" style="margin-bottom:10px;flex-wrap:wrap;">
   <button class="on" data-cat="all" onclick="setEtfCat('all',this)">全部</button>
   <button data-cat="market_cap" onclick="setEtfCat('market_cap',this)">被動市值型</button>
@@ -65,9 +67,6 @@
 <div class="count" id="etfCatCount"></div>
 <div class="table-wrap"><table id="etf10"></table></div>
 <div class="pager" id="etf10Pager"></div>
-<p class="muted-small-top">分類依使用者指定規則（代號清單、結尾字母 A/B/L/R、名稱關鍵字）自動標註，同一檔可同時屬於多類（如 00937B 同時是債券型）。月配/季配/年配等配息頻率欄位待配息資料來源補上後再開放。</p>
-<p class="muted-small-top">資料來源：<a class="link" href="https://wwwc.twse.com.tw/zh/ETFortune/products" target="_blank" rel="noopener">TWSE ETF投資篩選器／CSV下載</a>、<a class="link" href="https://info.tpex.org.tw/ETF/zh/filter.html" target="_blank" rel="noopener">TPEx ETF投資篩選器／CSV下載</a>（上市/上櫃日期、發行人、受益人數為使用者手動匯出 CSV 後解析，非即時資料）。</p>
-
 <div id="page-market">
   <!-- Market page content rendered by default -->
 </div>
@@ -78,6 +77,7 @@
 <script src="assets/js/business-signal.js"></script>
 <script src="assets/js/sentiment-cards.js"></script>
 <script src="assets/js/us-macro.js"></script>
+<script src="assets/js/index-cards.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
 <script src="assets/js/market-card.js"></script>
@@ -241,48 +241,7 @@
       }
     }
 
-    // 綜合評分公式的唯一來源是 data/scoring-config.json：
-    //   前端＝本函式、後端＝skills/data/build_digest.py（讀同一份）、文件＝mklab-stock-help.html
-    // 三處一致性由 tests/test_known_errors.py 的「評分設定單一來源」檢查把關。
-    let SCORE_CFG = null;
-    function computeScore(r) {
-      if (!SCORE_CFG || !Array.isArray(SCORE_CFG.components)) return null; // 設定未載入時不計分（不用預設值硬算）
-      let score = 0;
-      for (const c of SCORE_CFG.components) {
-        const v = r[c.key];
-        if (v == null) return null;                        // 任一欄位缺漏則不計分
-        const x = c.direction === 'low' ? (c.base - v) : (v - c.base);
-        score += Math.min(c.max, x * c.coef);
-      }
-      const dec = SCORE_CFG.round_decimals != null ? SCORE_CFG.round_decimals : 1;
-      const d = Math.pow(10, dec);
-      return Math.round(Math.max(0, score) * d) / d;
-    }
-
-    let dailyPicksTable = null;
     let cap10Table = null;
-    async function loadDailyPicks() {
-      try {
-        const all = await MKLAB.data.stocks();
-        const scored = (Array.isArray(all) ? all : [])
-          .filter(r => !isETF(r))
-          .map(r => ({ ...r, score: computeScore(r) }))
-          .filter(r => r.score != null && r.score > 0)
-          .sort((a, b) => b.score - a.score)
-          .slice(0, 10);
-        if (!dailyPicksTable) {
-          dailyPicksTable = MKLAB.DataTable('dailyPicks', { rows: scored });
-        } else {
-          dailyPicksTable.setRows(scored);
-        }
-      } catch (e) {
-        console.warn('[Market] daily picks failed:', e);
-        const el = document.getElementById('dailyPicks');
-        if (el) el.outerHTML = '<p class="muted-small-top">每日精選載入失敗：' + (e && e.message ? e.message : e) + '</p>';
-      }
-    }
-
-
     async function loadCap10() {
       try {
         const all = await MKLAB.data.stocks();
@@ -393,14 +352,19 @@
       MKLAB.initDrawer?.();
     }
 
-    // 評分參數（唯一來源）必須在計算分數前載入；載入失敗時不計分，不用預設值硬算
-    try { SCORE_CFG = await MKLAB.data.json('scoring-config'); }
-    catch (e) { console.warn('[Market] scoring-config 載入失敗，綜合評分暫不計算:', e); }
-
     renderIndices();
     renderMacro();
     loadIndices();
     loadMacro();
+    // 加權指數、台指期、富台指均線卡片
+    MKLAB.data.jsData('twii_kdata.js', 'TWII_KDATA').catch(() => []).then(async kdata => {
+      const twii = kdata.map(r => ({ date: r.time, close: r.close }));
+      MKLAB.IndexCards.render(document.getElementById('twiiCard'), 'twii', twii);
+      const futures = await MKLAB.data.futures().catch(() => ({ TX: [], TWN: [] }));
+      // 台指期的交易日與台股相同，可用加權指數的日期核對缺漏
+      MKLAB.IndexCards.render(document.getElementById('txCard'), 'tx', futures.TX, twii.map(r => r.date));
+      MKLAB.IndexCards.render(document.getElementById('twnCard'), 'twn', futures.TWN);
+    });
     MKLAB.data.businessSignal().catch(() => [])
       .then(rows => MKLAB.BusinessSignal.render(document.getElementById('businessSignal'), rows));
     Promise.all([MKLAB.data.usSentiment().catch(() => []), MKLAB.data.macro().catch(() => ({}))]).then(([rows, macro]) => {
@@ -410,7 +374,6 @@
     MKLAB.UsMacro.renderCards({ fed: document.getElementById('usFed'), cpi: document.getElementById('usCpi') });
     loadPerfTable();
     loadCap10();
-    loadDailyPicks();
     loadEtf10();
 
     // 更新 freshness（資料新鮮度指示器，統一格式）

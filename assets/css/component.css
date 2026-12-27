@@ -483,3 +483,29 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .um-item i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); }
 .um-item i.neg { background: var(--muted); }
 .um-item b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* 首頁大盤與期貨均線卡片（index-cards.js）；漸層代表價位低到高，與漲跌色無關 */
+.ix-price { font-size: 20px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ix-status { font-size: 15px !important; margin-top: 4px; }
+.ix-bar { display: block; width: 100%; max-width: 300px; margin: 0 auto; }
+.ix-bar .ix-empty { fill: var(--border); }
+.ix-bar .ix-muted { fill: var(--muted); }
+.ix-bar .ix-ink { fill: var(--ink); }
+.ix-bar .ix-tick { fill: none; stroke: var(--muted); stroke-width: 2; }
+.ix-bar .ix-dot { fill: var(--ink); stroke: #fbd66a; stroke-width: 3.5; }
+.ix-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; border-top: 1px solid var(--bs-edge); padding-top: 7px; text-align: center; white-space: nowrap; }
+.ix-values small { display: block; font-size: 11px; color: var(--muted); }
+.ix-values b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.ix-values span { font-size: 11.5px; }
+@media (max-width: 370px) { .ix-values b { font-size: 12px; } .ix-values span { font-size: 10.5px; } }
+
+/* 說明收合按鈕（ⓘ）：標題右側點一下展開 */
+.info-ico { display: inline-block; width: 18px; height: 18px; vertical-align: middle; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5.5M12 7.6v.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5.5M12 7.6v.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+.sec-note summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.sec-note summary::-webkit-details-marker { display: none; }
+.sec-note-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-top: 8px; color: var(--link); border: 1px solid var(--border); border-radius: 50%; }
+.sec-note[open] .sec-note-btn { background: var(--surface); }
+.sec-note-body { padding: 2px 12px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+#etfCatTabs { flex-wrap: wrap; gap: 4px; }
+#etfCatTabs button { flex: 0 0 auto; white-space: nowrap; }
