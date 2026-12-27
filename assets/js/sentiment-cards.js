@@ -23,7 +23,7 @@
   // VIX 的 20、30 是市場常用的分界，不是官方定義
   const VIX_CALM = 20, VIX_PANIC = 30, VIX_POINTS = 21;
 
-  const NOTE = '<details class="bs-note"><summary>備註</summary>' +
+  const NOTE = '<details class="bs-note"><summary title="備註" aria-label="備註"><span class="info-ico"></span></summary>' +
     '<p>本站用標普 500 動能、VIX、股債強弱、高收益債、市場廣度 5 項自行計算，不是 CNN 的分數，兩者可能不同。' +
     '資料來源：Yahoo Finance。<a class="link" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">查看 CNN 原版</a></p></details>';
   const VIX_SOURCE = '<a class="link" href="https://finance.yahoo.com/quote/%5EVIX/" target="_blank" rel="noopener">資料來源</a>';

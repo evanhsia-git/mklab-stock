@@ -64,6 +64,20 @@ t('validStocks 排除 ETF、其他證券與 chg=null（不補 0、不當平盤�
 
 const fail = results.filter(r => r[0] === 'FAIL');
 results.forEach(r => console.log(r[0], r[1]));
+t('均線卡片：天數不足或區間有缺口時不計算均線', () => {
+  const { average, render } = require('../assets/js/index-cards.js');
+  const day = i => new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString().slice(0, 10);
+  const rows = Array.from({ length: 30 }, (_, i) => ({ date: day(i), close: i + 1 }));
+  assert.strictEqual(average(rows, 20), 20.5);
+  assert.strictEqual(average(rows, 180), null, '天數不足');
+  assert.strictEqual(average(rows.filter((r, i) => i !== 25), 20, rows.map(r => r.date)), null, '缺一個應有的交易日');
+  const gap = rows.map((r, i) => (i < 25 ? r : { ...r, date: day(i + 60) }));
+  assert.strictEqual(average(gap, 20), null, '中間空白兩個月');
+  const el = {};
+  render(el, 'tx', []);
+  assert(el.innerHTML.includes('暫不提供'));
+});
+
 console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
 process.exitCode = Math.max(process.exitCode || 0, (fail.length ? 1 : 0) ? 1 : 0);
 })();
@@ -339,7 +353,7 @@ t('每張表格的顯示設定都有效：欄位已登錄且不重複、預設�
 
 t('頁面上每張 DataTable 都登錄在 table-views.js，且頁面不自行寫死欄位', () => {
   const root = path.join(__dirname, '..'), used = new Set();
-  fs.readdirSync(root).filter(f => f.endsWith('.html')).concat('assets/js/screener-dcf.js', 'assets/js/etf-screener.js').forEach(f => {
+  fs.readdirSync(root).filter(f => f.endsWith('.html')).concat('assets/js/screener-dcf.js', 'assets/js/etf-screener.js', 'assets/js/daily-picks.js').forEach(f => {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
     for (const m of src.matchAll(/MKLAB\.DataTable\('(\w+)'/g)) used.add(m[1]);
     assert(!/\bcols\s*:\s*\[/.test(src), f + ' 仍寫死 cols');

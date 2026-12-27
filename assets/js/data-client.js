@@ -476,6 +476,19 @@
     return [];
   }
 
+  /** 台指期、富台指近月每日收盤（最近 14 個月，足夠算年線）：{ TX: [{ date, contract, close, change }], TWN: […] }，舊的在前 */
+  async function futures() {
+    const months = [_currentMonth()];
+    while (months.length < 14) months.push(_previousMonth(months[months.length - 1]));
+    const docs = await Promise.all(months.reverse().map(m =>
+      json(`global-market/futures/global-market-futures-${m}`).catch(() => null)));
+    const bySymbol = { TX: [], TWN: [] };
+    docs.forEach(doc => ((doc && _namedRows(doc.columns, doc.futures)) || []).forEach(r => {
+      if (bySymbol[r.symbol]) bySymbol[r.symbol].push(r);
+    }));
+    return bySymbol;
+  }
+
   /** TWII K 線（260 天） */
   function twiiKline() {
     // twii_kdata.js 已掛 window.TWII_KDATA（fetch_data.py 產出保證）
@@ -515,6 +528,7 @@
     usCpi,
     usMacroCalendar,
     twiiKline,
+    futures,
     freshness,
     clearCache,
     BASE,

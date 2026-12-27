@@ -12,8 +12,8 @@
 
 | 頁面 | 檔案 | 內容 |
 |---|---|---|
-| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、景氣信號與市場情緒、美國總經（Fed 利率、CPI）、匯率與原物料、市值與 ETF 前 10 大、每日精選 TOP 10 |
-| Screener 篩選 | `mklab-stock-screener.html` | 多條件篩選、策略模板、個股估值與 DCF 試算 |
+| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、景氣信號與市場情緒、美國總經（Fed 利率、CPI）、匯率與原物料、市值與 ETF 前 10 大、加權指數／台指期／富台指均線位置 |
+| Screener 篩選 | `mklab-stock-screener.html` | 多條件篩選、策略模板、個股估值與 DCF 試算、每日精選 TOP 10 |
 | Research 研究 | `mklab-stock-research.html` | 個股 K 線、技術指標、基本面、區間報酬率比較 |
 | Industry 產業 | `mklab-stock-industry.html` | 33 個官方產業大類的績效與成分股 |
 | US 美股 | `mklab-stock-us.html` | 美國大型股與 ETF 行情 |
@@ -132,7 +132,8 @@ data/
 │   ├── ✅ economics/global-market-economics-YYYY-MM.json         # 景氣對策信號（國發會）
 │   ├── ✅ sentiment/global-market-sentiment-YYYY-MM.json         # 美股恐懼與貪婪（本站自算，不是 CNN 指數）
 │   ├── ✅ fomc/global-market-fomc-YYYY-MM.json                   # Fed 利率決議（聯準會）
-│   └── ✅ cpi/global-market-cpi-YYYY-MM.json                     # 美國 CPI（勞工統計局）
+│   ├── ✅ cpi/global-market-cpi-YYYY-MM.json                     # 美國 CPI（勞工統計局）
+│   └── ✅ futures/global-market-futures-YYYY-MM.json             # 台指期（期交所）、富台指（SGX）近月收盤
 ├── international-market/
 │   ├── ✅ international-{indices,stocks,etfs}-info.json          # 基本資料
 │   ├── ✅ indices/international-indices-YYYY-MM.json             # 國際指數

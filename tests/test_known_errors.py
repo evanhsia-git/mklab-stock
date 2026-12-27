@@ -1064,13 +1064,13 @@ check("共用：黃標資料日期由 MKLAB.loadFreshness 統一載入，且失�
       'async function loadFreshness' in _rtext('assets/js/mklab-core.js')
       and '示意資料' not in _rtext('assets/js/mklab-core.js'))
 
-# 評分公式單一來源：data/scoring-config.json（前端 index.html、後端 build_digest.py、文件 help.html）
+# 評分公式單一來源：data/scoring-config.json（前端 daily-picks.js、後端 build_digest.py、文件 help.html）
 _sc = _jload('data/scoring-config.json')
 check("評分設定含 5 個評分項", len(_sc.get('components', [])) == 5, f"實際 {len(_sc.get('components', []))} 項")
 check("評分設定含公式說明與更新日",
       bool(_sc.get('meta', {}).get('formula')) and bool(_sc.get('meta', {}).get('updated')))
-_idx_txt = _rtext('index.html')
-check("前端 index.html 讀取評分設定（未硬寫舊公式）",
+_idx_txt = _rtext('assets/js/daily-picks.js')
+check("前端 daily-picks.js 讀取評分設定（未硬寫舊公式）",
       'scoring-config' in _idx_txt and 'Math.min(40, roe * 1.2)' not in _idx_txt)
 _bd_txt = _rtext('skills/data/build_digest.py')
 check("後端 build_digest.py 讀取評分設定（未硬寫舊公式）",

@@ -17,10 +17,11 @@
 <script src="assets/js/page-shell.js"></script>
 <main class="wrap">
 
-<div class="seg" id="scrTabs" style="margin-bottom:14px;max-width:320px;">
+<div class="seg" id="scrTabs" style="margin-bottom:14px;max-width:420px;">
   <button class="on" data-tab="stock" onclick="setScrTab('stock',this)">個股篩選</button>
   <button data-tab="etf" onclick="setScrTab('etf',this)">ETF 篩選</button>
   <button data-tab="dcf" onclick="setScrTab('dcf',this)">DCF 估值</button>
+  <button data-tab="picks" onclick="setScrTab('picks',this)">每日精選</button>
 </div>
 
 <div id="scrStockPane">
@@ -271,12 +272,21 @@
   <p class="dv-foot">估值與 DCF 結果依假設計算，僅供研究參考，不構成投資建議。美股自由現金流為 yfinance 過去 12 個月資料，可能與官方財報有落差。</p>
 </div><!-- /scrDcfPane -->
 
+<div id="scrPicksPane" style="display:none;">
+<details class="sec-note">
+  <summary><span class="section-title">每日精選股票 TOP 10</span><span class="sec-note-btn" title="備註" aria-label="備註"><span class="info-ico"></span></span></summary>
+  <div class="sec-note-body"><p class="muted-small-top">評分公式：ROE(最高40) + 本益比(最高20，越低越好) + 股價淨值比(最高15，越低越好) + EPS(最高10) + 當日漲跌(最高15)，滿分100，詳見說明頁「綜合評分計算標準」。任一欄位缺漏則不列入計算，僅供研究參考，非投資建議。</p></div>
+</details>
+<div class="table-wrap"><table id="dailyPicks"></table></div>
+</div>
+
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
 <script src="assets/js/table-views.js"></script>
 <script src="assets/js/valuation.js"></script>
 <script src="assets/js/screener-dcf.js"></script>
 <script src="assets/js/etf-screener.js"></script>
+<script src="assets/js/daily-picks.js"></script>
 <script>
   const UNBOUNDED_AT_MAX=['f_pe','f_pb'];
   const UNBOUNDED_AT_MIN=['f_rsi','f_chg'];
@@ -469,6 +479,8 @@
     document.getElementById('scrEtfPane').style.display = tab==='etf' ? '' : 'none';
     const dcfPane = document.getElementById('scrDcfPane');
     if (dcfPane) dcfPane.style.display = tab==='dcf' ? '' : 'none';
+    document.getElementById('scrPicksPane').style.display = tab==='picks' ? '' : 'none';
+    if (tab==='picks') MKLAB.DailyPicks.activate();
     if (tab==='etf' && window.MKLAB_ETF) MKLAB_ETF.activate();
     if (tab==='dcf' && window.MKLAB_DCF) MKLAB_DCF.activate();
   }
