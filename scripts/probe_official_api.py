@@ -42,7 +42,7 @@ LATEST = {
 TPEX_SPEC = "https://www.tpex.org.tw/openapi/swagger.json"
 TPEX_BASE = "https://www.tpex.org.tw/openapi/v1"
 TPEX_WANTED = re.compile(r"3insti|insti|margin|sbl", re.I)
-TPEX_MAX = 6
+TPEX_MAX = 10
 
 
 def fetch(url, retries=2):
@@ -120,7 +120,7 @@ def line(item):
     for t in item.get("tables") or []:
         parts.append(f"table rows={t['rows']} fields=" + ",".join(map(str, t["fields"]))[:400])
         parts.append("sample=" + json.dumps(t["sample"], ensure_ascii=False)[:200])
-    return " | ".join(parts)[:1100]
+    return " | ".join(parts)[:950]
 
 
 def annotate(results, per_note=3, limit=10):
@@ -151,6 +151,7 @@ def main():
         paths = [p for p in json.loads(body.decode("utf-8-sig"))["paths"] if TPEX_WANTED.search(p)]
     except (ValueError, KeyError, TypeError):
         paths = []
+    paths.sort(key=lambda p: "insti" not in p)  # 三大法人排最前面
     spec = {"name": "TPEx_swagger", "url": TPEX_SPEC, "status": status, "content_type": ctype,
             "bytes": len(body), "paths": paths}
     results.append(spec)
