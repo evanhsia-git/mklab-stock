@@ -1,0 +1,35 @@
+name: probe-official-api
+
+# 官方端點唯讀試抓：只在 PR 改到下列兩檔、或手動執行時跑。不寫入、不推送任何內容。
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/probe_official_api.py
+      - .github/workflows/probe-official-api.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-official-api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: 唯讀試抓
+        run: python3 scripts/probe_official_api.py --out probe-out
+      - name: 上傳樣本
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: probe-official-api
+          path: probe-out
