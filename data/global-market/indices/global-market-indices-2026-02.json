@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "indices",
+    "as_of": "2026-02-26",
+    "published_at": "2026-12-28T01:43:40+08:00",
+    "source": "TWSE 發行量加權股價指數歷史資料",
+    "schema_version": "2.0.0",
+    "record_count": 12,
+    "month": "2026-02",
+    "status": "partial",
+    "success_count": 1,
+    "expected_count": 1,
+    "failed_indicators": [],
+    "note": "本月僅回補台股加權指數（TWSE 官方收盤）。"
+  },
+  "etfs": [],
+  "unavailable_indices": [],
+  "symbols": {
+    "^TWII": {"name": "加權股價指數 (TAIEX)", "market": "TW"}
+  },
+  "columns": ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d", "source", "source_symbol"],
+  "indices": [
+["^TWII","2026-02-02",31624.03,32063.75,-1.37,true,5.05,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-03",32195.36,31624.03,1.81,true,5.3,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-04",32289.81,32195.36,0.29,true,6.09,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-05",31801.27,32289.81,-1.51,true,4.75,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-06",31782.92,31801.27,-0.06,true,4.93,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-09",32404.62,31782.92,1.96,true,6.01,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-10",33072.97,32404.62,2.06,true,7.7,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-11",33605.71,33072.97,1.61,true,8.61,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-23",33773.26,33605.71,0.5,true,9.62,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-24",34700.82,33773.26,2.75,true,10.48,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-25",35413.07,34700.82,2.05,true,11.93,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-02-26",35414.49,35413.07,0.0,true,11.51,"TWSE MI_5MINS_HIST",null]
+  ]
+}
