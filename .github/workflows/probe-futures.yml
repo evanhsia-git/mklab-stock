@@ -1,0 +1,19 @@
+name: probe-futures-source
+on:
+  push:
+    branches: [claude/project-thread-f6l6z4]
+    paths: [.github/workflows/probe-futures.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          c(){ echo "===== $1"; shift; curl -sS -m 40 -o out -w '%{http_code} %{size_download} %{content_type}\n' "$@" || true; [ -f out ] && { head -c 900 out | iconv -c -f big5 -t utf-8 || true; echo; echo "lines=$(wc -l < out)"; rm -f out; }; }
+          c data_gov 'https://www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=DailyMarketReportFut'
+          c openapi 'https://openapi.taifex.com.tw/v1/DailyMarketReportFut'
+          c download --data 'down_type=1&commodity_id=TX&queryStartDate=2026/12/01&queryEndDate=2026/12/25' https://www.taifex.com.tw/cht/3/futDataDown
+          c download_2025 --data 'down_type=1&commodity_id=TX&queryStartDate=2025/01/02&queryEndDate=2025/01/10' https://www.taifex.com.tw/cht/3/futDataDown
+          c sgx 'https://api.sgx.com/derivatives/v1.0/history/symbol/TWNF27?days=1m&category=futures'
