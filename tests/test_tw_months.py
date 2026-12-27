@@ -2,6 +2,7 @@
 """台股月份檔（P5 ETF、P6 上市個股）：行情、持股、配息與分割、財務與公司事件、讀取與 QA。不連網。"""
 import copy
 import datetime as dt
+import gzip
 import json
 import os
 import sys
@@ -14,6 +15,7 @@ for sub in ("skills/data", "skills/qa-gate"):
     sys.path.insert(0, os.path.join(ROOT, *sub.split("/")))
 
 import data_rules  # noqa: E402
+import fetch_tdcc_shareholders as tdcc  # noqa: E402
 import market_months  # noqa: E402
 import qa_gate  # noqa: E402
 import tw_etf_months as p5  # noqa: E402
@@ -547,6 +549,51 @@ class StockFilingQa(unittest.TestCase):
             self.assertEqual(qa_gate._tw_action_findings([event]), ([], []))
             self.assertTrue(qa_gate._tw_action_findings([{**event, "value": 1.3}])[0])
             self.assertEqual(qa_gate._tw_action_findings([{**event, "symbol": "1101"}])[1], ["1101 2025-08-01 stock_dividend"])
+
+
+def tdcc_rows(symbol, day="20261224"):
+    """一檔的 17 級資料：1～15 級各 100 股（第 15 級 8600 股），合計 10000 股。"""
+    shares = {n: 100 for n in range(1, 16)} | {15: 8600, 16: 0, 17: 10000}
+    return [{"\ufeff資料日期": day, "證券代號": symbol, "持股分級": str(n), "人數": "2" if n != 17 else "30",
+             "股數": str(v), "占集保庫存數比例%": "0"} for n, v in shares.items()]
+
+
+class Shareholders(TempData):
+    def test_summary_is_written_and_passes_qa_schema(self):
+        day, data = tdcc.parse(tdcc_rows("2330"))
+        self.assertEqual((day, tdcc.check(data, {"2330"})), ("2026-12-24", ["2330"]))
+        rows = tdcc.summary_rows(data, ["2330"], day)
+        self.assertEqual((rows[0]["holders"], rows[0]["pct_1000up"], rows[0]["pct_400up"], rows[0]["pct_10down"],
+                          rows[0]["holders_1000up"]), (30, 86.0, 89.0, 3.0, 2))
+        result = writer.write_month_file("tw-stock-twse", "shareholders", rows, source=tdcc.SOURCE,
+                                         month="2026-12", as_of=day)
+        self.assertEqual(result["status"], "complete", result["error"])
+        data_dir = os.path.join(self.out, "data")
+        os.rename(os.path.join(self.out, "tw-stock-twse"), self._moved(data_dir))
+        with mock.patch.object(qa_gate, "ROOT", self.out):
+            self.assertEqual(qa_gate._event_month_errors("tw-stock-twse", "shareholders", "date"), [])
+
+    def _moved(self, data_dir):
+        os.makedirs(data_dir, exist_ok=True)
+        return os.path.join(data_dir, "tw-stock-twse")
+
+    def test_incomplete_or_inconsistent_response_is_rejected(self):
+        _, data = tdcc.parse(tdcc_rows("2330"))
+        with self.assertRaises(SystemExit):
+            tdcc.check(data, {"2330", "1101"})  # 涵蓋不到九成
+        data["2330"][17] = (30, 99999)
+        with self.assertRaises(SystemExit):
+            tdcc.check(data, {"2330"})
+        with self.assertRaises(SystemExit):
+            tdcc.parse(tdcc_rows("2330") + tdcc_rows("1101", "20261217"))
+
+    def test_raw_file_is_deterministic_and_keeps_all_levels(self):
+        _, data = tdcc.parse(tdcc_rows("2330"))
+        blob = tdcc.raw_bytes(data, ["2330"])
+        self.assertEqual(blob, tdcc.raw_bytes(data, ["2330"]))
+        header, row = gzip.decompress(blob).decode().splitlines()
+        self.assertEqual(len(header.split(",")), len(row.split(",")))
+        self.assertEqual(row.split(",")[-1], "10000")
 
 
 if __name__ == "__main__":
