@@ -339,6 +339,11 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: python skills/data/tw_stock_months.py info market financial corporate filing || true
 
+      # ETF 指標與評分：讀行情月份檔的成交量，需排在 P5 之後；失敗沿用前一版，不擋行情
+      - name: ETF 指標與評分（data/etf-score.json）
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: python skills/data/compute_etf_score.py || echo "::warning::ETF 評分更新失敗，沿用前一版"
+
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |
@@ -637,6 +642,10 @@ jobs:
       - name: 美股一年 K 線（增量）
         if: contains(env.RAN_TASKS, 'us-stock-daily')
         run: python skills/data/fetch_us_kline.py || echo "::warning::美股 K 線更新失敗（不阻擋主流程）"
+      # 美股 ETF 的 K 線由本 job 更新，評分接在後面；失敗沿用前一版
+      - name: ETF 指標與評分（data/etf-score.json）
+        if: contains(env.RAN_TASKS, 'us-stock-daily')
+        run: python skills/data/compute_etf_score.py || echo "::warning::ETF 評分更新失敗，沿用前一版"
       # ── append_prices 正式寫入（US，3B-2B-1 影子期結束轉正，2026-12-04 Ivan 授權）──
       # - 掛在 fetch_us_kline.py 之後（kline 產生後立即合併進 prices 年度檔）
       # - 正式寫入：無 --dry-run、無 continue-on-error——exit 2（partial）/exit 3（failed）
@@ -669,7 +678,7 @@ jobs:
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
-        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/'
+        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/ data/etf-score.json'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: bash scripts/ci_record_state.sh failed ${{ env.RAN_TASKS }}
