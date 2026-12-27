@@ -65,6 +65,17 @@
       <div class="cond"><div class="row"><label>均線</label>
         <select id="f_ma" onchange="apply()"><option value="any">不限</option><option value="ma5">站上5MA</option><option value="ma10">站上10MA</option><option value="ma30">站上30MA</option></select>
       </div></div>
+      <div class="cond"><div class="row"><label>KD</label>
+        <select id="f_kd" onchange="apply()"><option value="any">不限</option><option value="above">K 在 D 之上</option><option value="gold">今日黃金交叉</option><option value="low">K≤20</option><option value="high">K≥80</option></select>
+      </div></div>
+      <div class="cond"><div class="row"><label>MACD</label>
+        <select id="f_macd" onchange="apply()"><option value="any">不限</option><option value="above">DIF 在 DEA 之上</option><option value="gold">今日黃金交叉</option><option value="zero">DIF 在零軸之上</option></select>
+      </div></div>
+      <div class="cond"><div class="row"><label>量比≥</label><input type="range" id="f_vr" min="0" max="5" step="0.5" value="0" oninput="sync('f_vr');apply()"><span class="rv" id="v_vr">不限</span></div></div>
+      <div class="cond"><div class="row"><label>布林</label>
+        <select id="f_bb" onchange="apply()"><option value="any">不限</option><option value="over">突破上軌</option><option value="near_up">接近上軌</option><option value="upper">中軌之上</option><option value="near_low">接近下軌</option><option value="under">跌破下軌</option></select>
+      </div></div>
+      <p class="muted-small-top">量比為當日成交量除以前 20 日平均；布林為 20 日均線上下 2 個標準差。</p>
     </div>
     <div class="grp">
       <div class="lab">規模</div>
@@ -279,7 +290,7 @@
 <script src="assets/js/etf-screener.js"></script>
 <script>
   const UNBOUNDED_AT_MAX=['f_pe','f_pb'];
-  const UNBOUNDED_AT_MIN=['f_rsi','f_chg'];
+  const UNBOUNDED_AT_MIN=['f_rsi','f_chg','f_vr'];
   function sync(id){
     const el=document.getElementById(id); if(!el) return;
     const span=document.getElementById('v_'+id.slice(2)); if(!span) return;
@@ -302,13 +313,13 @@
     sync('f_div');
   }
   const TPLS={
-    blank:    { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    value:    { f_pe:12, f_pb:1.5, f_div:5,  f_roe:15, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    quality:  { f_pe:60, f_pb:20,  f_div:0,  f_roe:15, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    growth:   { f_pe:60, f_pb:20,  f_div:0,  f_roe:20, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    momentum: { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:60, f_chg:1,   f_cap:0, f_ma:'ma5', f_ind:'any' },
-    dividend: { f_pe:60, f_pb:20,  f_div:5,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    dividend10: { f_pe:60, f_pb:20, f_div:10, f_roe:0, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' }
+    blank:    { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' },
+    value:    { f_pe:12, f_pb:1.5, f_div:5,  f_roe:15, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' },
+    quality:  { f_pe:60, f_pb:20,  f_div:0,  f_roe:15, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' },
+    growth:   { f_pe:60, f_pb:20,  f_div:0,  f_roe:20, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' },
+    momentum: { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:60, f_chg:1,   f_cap:0, f_ma:'ma5', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' },
+    dividend: { f_pe:60, f_pb:20,  f_div:5,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' },
+    dividend10: { f_pe:60, f_pb:20, f_div:10, f_roe:0, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' }
   };
   function tpl(name){ const t=TPLS[name]; if(!t)return; for(const k in t){ const el=document.getElementById(k); if(el){ el.value=t[k]; sync(k); } } syncDivNum(); apply(); }
   let current=[]; // 真實資料由 loadScreener() 非同步載入前，維持空陣列，不使用假資料佔位
@@ -343,7 +354,7 @@
   function loadScreener(){
     MKLAB.data.stocks().then(d=>{
       if(d && Array.isArray(d) && d.length){
-        current=d.filter(s=>(s.security_type||"stock")==="stock").map(s=>({sym:s.sym,name:s.name,price:s.price,chg:s.chg,pe:s.pe,pb:s.pb,roe:s.roe,roa:s.roa,rsi:s.rsi14,pos52w_level:s.pos52w_level,div_streak_years:s.div_streak_years,div_cash_latest:s.div_cash_latest,ma5:s.ma5,ma10:s.ma10,ma20:s.ma20,ma30:s.ma30,chg_5d:s.chg_5d,chg_20d:s.chg_20d,chg_60d:s.chg_60d,chg_120d:s.chg_120d,chg_180d:s.chg_180d,ytd:s.ytd,chg_1y:s.chg_1y,chg_1m:s.chg_1m,chg_3m:s.chg_3m,chg_6m:s.chg_6m,chg_2y:s.chg_2y,eps:s.eps,volume:s.volume,rsi14:s.rsi14,k_value:s.kd_k,d_value:s.kd_d,macd_dif:s.macd_dif,macd_dea:s.macd_dea,macd_hist:s.macd_hist,cap:(s.market_cap!=null?(s.market_cap/1e8):0),div:(s.div||0),ind:s.ind,
+        current=d.filter(s=>(s.security_type||"stock")==="stock").map(s=>({sym:s.sym,name:s.name,price:s.price,chg:s.chg,pe:s.pe,pb:s.pb,roe:s.roe,roa:s.roa,rsi:s.rsi14,pos52w_level:s.pos52w_level,div_streak_years:s.div_streak_years,div_cash_latest:s.div_cash_latest,ma5:s.ma5,ma10:s.ma10,ma20:s.ma20,ma30:s.ma30,chg_5d:s.chg_5d,chg_20d:s.chg_20d,chg_60d:s.chg_60d,chg_120d:s.chg_120d,chg_180d:s.chg_180d,ytd:s.ytd,chg_1y:s.chg_1y,chg_1m:s.chg_1m,chg_3m:s.chg_3m,chg_6m:s.chg_6m,chg_2y:s.chg_2y,eps:s.eps,volume:s.volume,rsi14:s.rsi14,k_value:s.kd_k,d_value:s.kd_d,macd_dif:s.macd_dif,macd_dea:s.macd_dea,macd_hist:s.macd_hist,macd_cross:s.macd_cross,kd_cross:s.kd_cross,vol_ratio:s.vol_ratio,bb_pctb:s.bb_pctb,cap:(s.market_cap!=null?(s.market_cap/1e8):0),div:(s.div||0),ind:s.ind,
           rev_ym:null,rev_month:null,rev_yoy:null,rev_ytd_yoy:null,margin_fin:null,margin_sec:null}));
         dataLoaded=true;
         MKLAB.data.json('etf-classified').then(cd=>{ etfClassifiedSyms=(cd&&cd.etfs?cd.etfs:[]).map(x=>x.sym); }).catch(()=>{});
@@ -389,7 +400,7 @@
     ['價格與報酬', [['price','股價'],['chg','日漲跌%'],['chg_5d','5D'],['chg_20d','20D'],['chg_60d','60D'],['chg_120d','120D'],['chg_180d','180D'],['ytd','YTD'],['chg1y','1Y'],['pos52','52週位階'],['volume','成交量(張)']]],
     ['估值與獲利', [['pe','PE'],['pb','PB'],['eps','EPS(年化)'],['roe','ROE'],['roa','ROA']]],
     ['股利與規模', [['div','殖利率%'],['div_cash','最近現金股利'],['cap','市值(億)']]],
-    ['技術面', [['rsi14','RSI(14)'],['ma5','MA5'],['ma10','MA10'],['ma20','MA20'],['ma30','MA30'],['macd_dif','MACD DIF'],['macd_dea','MACD DEA'],['macd_hist','MACD 柱狀'],['k_value','K值'],['d_value','D值']]],
+    ['技術面', [['rsi14','RSI(14)'],['ma5','MA5'],['ma10','MA10'],['ma20','MA20'],['ma30','MA30'],['macd_dif','MACD DIF'],['macd_dea','MACD DEA'],['macd_hist','MACD 柱狀'],['k_value','K值'],['d_value','D值'],['vol_ratio','量比'],['bb_pctb','布林 %B']]],
     // 官方加值（2026-11-14）：資料在 data/market-extras.json，載入後併入 current。
     // 放在最後一組是刻意的——上面的群組順序被 tests/test_screener_cols.js 用索引斷言，插入中間會讓測試失效。
     ['官方加值', [['rev_yoy','月營收年增%'],['rev_ytd_yoy','累計營收年增%'],['margin_fin','融資餘額(張)'],['margin_sec','融券餘額(張)']]]
@@ -445,12 +456,29 @@
     if (f.chg > -10 && (s.chg == null || s.chg < f.chg)) return false;
     if (f.cap > 0 && (s.cap == null || s.cap < f.cap)) return false;
     if (f.ma !== 'any'){ if (s.price == null || s[f.ma] == null || s.price < s[f.ma]) return false; }
+    if (f.kd === 'above' && !(s.k_value != null && s.d_value != null && s.k_value > s.d_value)) return false;
+    if (f.kd === 'gold' && s.kd_cross !== 1) return false;
+    if (f.kd === 'low' && !(s.k_value != null && s.k_value <= 20)) return false;
+    if (f.kd === 'high' && !(s.k_value != null && s.k_value >= 80)) return false;
+    if (f.macd === 'above' && !(s.macd_dif != null && s.macd_dea != null && s.macd_dif > s.macd_dea)) return false;
+    if (f.macd === 'gold' && s.macd_cross !== 1) return false;
+    if (f.macd === 'zero' && !(s.macd_dif != null && s.macd_dif > 0)) return false;
+    if (f.vr > 0 && !(s.vol_ratio != null && s.vol_ratio >= f.vr)) return false;
+    if (f.bb && f.bb !== 'any'){
+      const p = s.bb_pctb;
+      if (p == null) return false;
+      if (f.bb === 'over' && !(p > 1)) return false;
+      if (f.bb === 'near_up' && !(p >= 0.8)) return false;
+      if (f.bb === 'upper' && !(p > 0.5)) return false;
+      if (f.bb === 'near_low' && !(p <= 0.2)) return false;
+      if (f.bb === 'under' && !(p < 0)) return false;
+    }
     if (f.ind !== 'any' && s.ind !== f.ind) return false;
     return true;
   }
   function applyNow(){
-    const g=id=>parseFloat(document.getElementById(id).value)||0; const pe=g('f_pe'),pb=g('f_pb'),div=g('f_div'),roe=g('f_roe'),roa=g('f_roa'),rsi=g('f_rsi'),chg=g('f_chg'),cap=g('f_cap'); const ma=document.getElementById('f_ma').value; const indEl=document.getElementById('f_ind'); const ind=indEl?indEl.value:'any';
-    const rows=current.filter(s=>passStock(s,{pe,pb,div,roe,roa,rsi,chg,cap,ma,ind}));
+    const g=id=>parseFloat(document.getElementById(id).value)||0; const pe=g('f_pe'),pb=g('f_pb'),div=g('f_div'),roe=g('f_roe'),roa=g('f_roa'),rsi=g('f_rsi'),chg=g('f_chg'),cap=g('f_cap'); const ma=document.getElementById('f_ma').value; const kd=document.getElementById('f_kd').value, macd=document.getElementById('f_macd').value, bb=document.getElementById('f_bb').value, vr=g('f_vr'); const indEl=document.getElementById('f_ind'); const ind=indEl?indEl.value:'any';
+    const rows=current.filter(s=>passStock(s,{pe,pb,div,roe,roa,rsi,chg,cap,ma,kd,macd,vr,bb,ind}));
     lastFilteredRows = rows;
     const label = dataLoaded ? `符合：${rows.length} / ${current.length} 檔` : '資料載入中…';
     document.getElementById('count').textContent=label;

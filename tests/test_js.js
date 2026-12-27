@@ -2013,3 +2013,53 @@ t('實際資料：每個模板都篩得出結果', () => {
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+
+// ═══ OpenBar 借鏡項目：回測績效指標、產業熱力圖資料 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const CHART = loadScript('assets/js/mklab-chart.js').window.MKLAB.chart;
+const B = loadScript('assets/js/mklab-backtest.js', { window: { MKLAB: { chart: CHART } } }).exports;
+const M = loadScript('assets/js/mklab-echarts.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const near = (a, b) => assert(Math.abs(a - b) < 1e-9, a + ' ≠ ' + b);
+const k = closes => ({ actions: [], applied: [], rows: closes.map((c, i) => ({ d: B.addDays('2026-01-01', i), o: c, h: c, l: c, c, raw: c })) });
+const o = { start: '2026-01-01', end: '2026-12-31', amount: 1000, fee: 0, tax: 0 };
+
+t('資產序列比日期多一個投入金額，回撤序列最低點＝最大回撤', () => {
+  const r = B.runStrategy(k([10, 11, 9, 12, 8, 13]), 'dip', { times: 2, drop: 50 }, o);
+  assert.strictEqual(r.dates.length, r.strategy.equity.length - 1);
+  assert.strictEqual(r.hold.equity.length, r.strategy.equity.length);
+  near(Math.min(...B.drawdownSeries(r.strategy.equity)), r.strategy.drawdown);
+});
+t('夏普值：不足 20 個日報酬為 null，足夠時＝平均÷樣本標準差×√252', () => {
+  assert.strictEqual(B.runStrategy(k([10, 11, 12, 13]), 'dip', { times: 2, drop: 50 }, o).strategy.sharpe, null);
+  const r = B.runStrategy(k(Array.from({ length: 30 }, (_, i) => 100 + (i % 3))), 'dip', { times: 2, drop: 50 }, o);
+  const e = r.strategy.equity, ret = e.slice(1).map((v, i) => v / e[i] - 1);
+  const mean = ret.reduce((a, b) => a + b, 0) / ret.length;
+  const sd = Math.sqrt(ret.reduce((s, x) => s + (x - mean) ** 2, 0) / (ret.length - 1));
+  near(r.strategy.sharpe, mean / sd * Math.sqrt(252));
+});
+t('獲利因子：只算已完成交易；沒有虧損交易時為 null', () => {
+  const p = { fast: 1, slow: 3 };
+  const lose = B.runStrategy(k([10, 10, 10, 9, 12, 14, 15, 9, 8, 8]), 'ma', p, o);
+  assert.strictEqual(lose.profitFactor, 0);
+  const win = B.runStrategy(k([10, 10, 10, 9, 12, 14, 18, 25, 24, 23, 23]), 'ma', p, o);
+  assert(win.trades.length && win.trades.every(x => x.pnl > 0) && win.profitFactor === null);
+});
+t('熱力圖：只收有市值的一般股票，依產業加總並以大小加權漲跌', () => {
+  const s = (sym, ind, cap, chg, type) => ({ sym, name: sym, ind, market_cap: cap, chg, price: 10, volume: cap / 100, security_type: type || 'stock' });
+  const tree = M.tree([s('1', 'A', 100, 1), s('2', 'A', 300, 5), s('3', 'B', 1000, null), s('0050', 'A', 9999, 1, 'etf'), s('4', null, 50, 1), s('5', 'B', 0, 1)], 'cap');
+  assert.strictEqual(JSON.stringify(tree.map(g => [g.ind, g.value, g.children.map(c => c.sym)])), JSON.stringify([['B', 1000, ['3']], ['A', 400, ['2', '1']]]));
+  assert.strictEqual(tree[0].chg, null);
+  near(tree[1].chg, 4);
+  assert.strictEqual(M.tree([s('1', 'A', 100, 1)], 'value')[0].value, 10);
+  assert.strictEqual(M.color(null), 'rgb(107,114,128)');
+  assert.strictEqual(M.color(9.9), 'rgb(220,38,38)');
+  assert.strictEqual(M.color(-9.9), 'rgb(22,163,74)');
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();

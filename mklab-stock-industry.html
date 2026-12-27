@@ -29,6 +29,15 @@
 <div class="table-wrap"><table id="indBreadthTable"></table></div>
 <p class="muted-small-top">目前僅計算「當日」漲跌分布，52 週創高/創低家數需要後端先預先計算，暫不提供。</p>
 
+<div class="section-title">產業市值熱力圖（顏色為當日漲跌；點產業只看該產業，點個股看研究頁）</div>
+<div class="seg" id="mapByTabs" style="max-width:280px;margin-bottom:8px;">
+  <button class="on" data-by="cap" onclick="setMapBy('cap')">依市值</button>
+  <button data-by="value" onclick="setMapBy('value')">依成交值</button>
+</div>
+<button class="btn btn-ghost btn-sm" id="mapAll" style="display:none;margin-bottom:8px;" onclick="setMapSector('')">← 回到全部產業</button>
+<div id="indMap" style="height:520px;"></div>
+<p class="muted-small-top">僅含一般股票（不含 ETF）；成交值為收盤價乘以成交股數的估算值。</p>
+
 <div class="section-title">台灣 33 產業動態（漲跌績效 · 小圖為近 60 個交易日走勢 · 點擊產業看成分股）</div>
 <div class="grid" id="igrid"></div>
 
@@ -54,6 +63,8 @@
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
 <script src="assets/js/table-views.js"></script>
+<script defer src="vendor/echarts.min.js"></script>
+<script defer src="assets/js/mklab-echarts.js"></script>
 <script>
   // 產業清單不在此硬寫：唯一來源為 data/industry-codes.json
   // 與 data/industry.json 的實際聚合結果。舊版本曾硬寫 33 個名稱且把「通信網路業」誤寫成「通訊網路業」，
@@ -93,6 +104,7 @@
       if (d && Array.isArray(d)) {
         ALL_STOCKS = d; stocksLoaded = true;
         renderGrid(); // 個股資料就緒後重新渲染卡片，補上真正的領漲/領跌
+        renderMap();
         MKLAB.data.json('stocks').then(sd => MKLAB.BreadthPanel.render(d, sd && sd.meta && sd.meta.as_of)).catch(() => MKLAB.BreadthPanel.render(d, null));
         if (activeInd != null) renderDetail(activeInd);
       }
@@ -222,6 +234,28 @@
       detailTable.setRows(real);
     }
   }
+
+  // 市值熱力圖（assets/js/mklab-echarts.js）
+  let mapBy = 'cap', mapSector = '';
+  function renderMap() {
+    if (!stocksLoaded) return;
+    document.getElementById('mapAll').style.display = mapSector ? '' : 'none';
+    MKLAB.industryMap.draw(document.getElementById('indMap'), ALL_STOCKS, {
+      by: mapBy, sector: mapSector,
+      onSector: name => {
+        setMapSector(name);
+        const i = data.findIndex(d => d.nm === name);
+        if (i >= 0) selInd(i);
+      },
+      onStock: sym => { location.href = 'mklab-stock-research.html?sym=' + encodeURIComponent(sym); },
+    });
+  }
+  function setMapBy(by) {
+    mapBy = by;
+    document.querySelectorAll('#mapByTabs button').forEach(b => b.classList.toggle('on', b.dataset.by === by));
+    renderMap();
+  }
+  function setMapSector(name) { mapSector = name; renderMap(); }
 
   function selInd(i) {
     activeInd = i; renderGrid(); renderHeatmap();
