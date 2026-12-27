@@ -65,6 +65,15 @@
     roe:   { label:'ROE',     type:'num', sortable:true,  fmt:r=>(r.roe!=null?Number(r.roe).toFixed(2):'-') },
     roa:   { label:'ROA',     type:'num', sortable:true,  fmt:r=>(r.roa!=null?Number(r.roa).toFixed(2):'-') },
     div:   { label:'殖利率%', type:'num', sortable:true, defDir:-1, fmt:r=>r.div!=null?Number(r.div).toFixed(2)+'%':'-' },
+    // 相對強度頁（data/tw-signals.json；分數 1～99，愈高愈強）
+    rs:         { label:'相對強度', type:'num', sortable:true, defDir:-1, fmt:r=>r.rs!=null?r.rs:'-' },
+    rs_1m:      { label:'1月分數',  type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_1m!=null?r.rs_1m:'-' },
+    rs_3m:      { label:'3月分數',  type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_3m!=null?r.rs_3m:'-' },
+    rs_12m:     { label:'12月分數', type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_12m!=null?r.rs_12m:'-' },
+    from_high:  { label:'距一年高點', type:'num', sortable:true, defDir:-1, fmt:r=>r.from_high!=null?Number(r.from_high).toFixed(1)+'%':'-' },
+    above_low:  { label:'距一年低點', type:'num', sortable:true, defDir:-1, fmt:r=>r.above_low!=null?'+'+Number(r.above_low).toFixed(1)+'%':'-' },
+    since:      { label:'進榜日',   type:'str', sortable:true, fmt:r=>r.since||'-' },
+    missing:    { label:'趨勢模板', type:'str', sortable:true, fmt:r=>r.missing||'-' },
     // 2026-11-17：DCF 估值指標（由 assets/js/valuation.js 計算，僅 DCF 分頁使用）
     val_graham: { label:'Graham',   type:'num', sortable:true, fmt:r=>r.val_graham!=null?Number(r.val_graham).toFixed(2):'-' },
     val_pe:     { label:'PE 合理價', type:'num', sortable:true, fmt:r=>r.val_pe!=null?Number(r.val_pe).toFixed(2):'-' },
@@ -637,6 +646,7 @@
     { key:'screener',  label:'Screener',  href:'mklab-stock-screener.html' },
     { key:'research',  label:'Research',  href:'mklab-stock-research.html' },
     { key:'industry',  label:'Industry',  href:'mklab-stock-industry.html' },
+    { key:'strength',  label:'Strength',  href:'mklab-stock-strength.html' },
     { key:'us',        label:'US',        href:'mklab-stock-us.html' },
     { key:'watchlist', label:'Watchlist', href:'mklab-stock-watchlist.html' },
     { key:'compare',   label:'Compare',   href:'mklab-stock-compare.html' },

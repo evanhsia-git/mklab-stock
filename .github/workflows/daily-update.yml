@@ -339,6 +339,11 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: python skills/data/tw_stock_months.py info market financial corporate filing || true
 
+      # 相對強度、趨勢模板、進出榜與市場寬度歷史（只讀上面的月份檔）；失敗保留前一份，不擋行情
+      - name: 強勢股與市場寬度歷史
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: python skills/data/compute_signals.py || echo "::warning::data/tw-signals.json 未更新，保留前一份"
+
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
         run: |
