@@ -100,9 +100,28 @@ def _get(url: str, token: str | None = None, timeout: int = 25):
         return json.loads(resp.read().decode("utf-8"))
 
 
+RAW_RETRY_DELAYS = (3, 10)  # 秒；raw.githubusercontent 偶發 503（Backend.max_conn reached）
+# 重試後仍因伺服器／網路問題讀不到的路徑：報告寫「讀取失敗」，不得寫成缺檔。
+_UNREACHABLE: set[str] = set()
+
+
+def _is_transient(exc: Exception) -> bool:
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code == 429 or exc.code >= 500
+    return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError))
+
+
 def _get_raw(path: str):
-    with urllib.request.urlopen(f"{RAW}/{path}", timeout=25) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    # 已有多個檔案重試仍失敗時不再重試，避免超過通知 job 的時間上限。
+    delays = RAW_RETRY_DELAYS if len(_UNREACHABLE) < 3 else ()
+    for delay in (*delays, None):
+        try:
+            with urllib.request.urlopen(f"{RAW}/{path}", timeout=25) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            if delay is None or not _is_transient(exc):
+                raise
+            time.sleep(delay)
 
 
 def _head_site(url: str = SITE_URL, timeout: int = 15) -> int:
@@ -119,6 +138,8 @@ def _fetch_json_or_none(path: str, token: str | None = None):
     try:
         return _get_raw(path) if token is None else _get(f"{API}/{path}", token)
     except Exception as exc:
+        if token is None and _is_transient(exc):
+            _UNREACHABLE.add(path)
         print(f"[warn] {mask_secret(str(exc))}", file=sys.stderr)
         return None
 
@@ -298,9 +319,17 @@ def _half_month(period) -> str:
     return str(period or "本期")
 
 
+def _unreadable(name: str) -> bool:
+    """該核心資料是否因伺服器／網路問題沒讀到（不是檔案不存在）。"""
+    prefixes = {"us-stocks.json": ("data/us-stock/", "data/us/us-stocks.json"),
+                "us-etfs.json": ("data/us/us-etfs.json",)}.get(name, (f"data/{name}",))
+    return any(path.startswith(prefixes) for path in _UNREACHABLE)
+
+
 def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -> str:
     """每日系統健康報告：服務、資料、QA、部署維運分層；缺資料不猜測。"""
     now = now or dt.datetime.now(TAIPEI)
+    _UNREACHABLE.clear()
     stocks = _fetch_json_or_none("data/stocks.json") or {}
     us = market_months.read_us_stocks(_load_data, _current_month())
     flog = _fetch_json_or_none("data/fetch-log.json") or {}
@@ -412,6 +441,9 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         "indices.json": idxdoc, "manifest.json": manifest,
     }
     json_problems = _core_json_problems(documents)
+    unread = [name for name in (p.split("：")[0] for p in json_problems) if _unreadable(name)]
+    json_problems = [p for p in json_problems if p.split("：")[0] not in unread]
+    unread_lines = [f"{name}：讀取失敗（伺服器暫時沒回應）" for name in unread]
     history_line = _manifest_history_summary(manifest) if isinstance(manifest, dict) else "未取得"
 
     # Pages build 僅為維運資訊，不取代網站可達性判定。
@@ -458,6 +490,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
     ) if bad]
     unsure = [text for bad, text in (
         (asset_unknown, "網頁檔案"),
+        (unread, "資料檔讀取"),
         (tw_freshness_unknown, "台股行情日期"),
         (us_freshness == "UNKNOWN", "美股行情日期"),
         (qa_state == "UNKNOWN", "品質檢查"),
@@ -528,7 +561,7 @@ def build_daily_report(run, token: str | None, now: dt.datetime | None = None) -
         "【網站】",
         f"首頁：{pages_line}",
         f"網頁檔案：{assets_line}",
-        f"資料檔：{'；'.join(json_problems) if json_problems else '6 類都完整'}",
+        f"資料檔：{'；'.join(json_problems + unread_lines) or '6 類都完整'}",
         f"最近一次部署：{publish_line}",
         "",
         "【行情是否最新】",
