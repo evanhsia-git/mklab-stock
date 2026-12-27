@@ -421,7 +421,7 @@
     help: {
       doc: 'mklab-stock-help.html',                  // 功能說明（使用/資料源/評分標準）
       log: 'mklab-stock-log.html',                    // 開發日誌
-      sources: 'mklab-stock-sources.html',            // 台股官方資料來源與 API 整理
+      sources: 'mklab-stock-sources.html',            // 股市數據資料來源與 API 整理
       readme: 'https://github.com/evanhsia-git/mklab-stock#readme', // GitHub README
     },
     system: {
@@ -446,7 +446,7 @@
     }
     // 舊版設定抽屜資料匯出入口已移除；八種下載統一由資料庫管理中心提供。
     h += '<h4>資料來源</h4>';
-    h += `<div class="row"><a href="${c.help.sources}">台股官方資料來源與 API 整理 ↗</a></div>`;
+    h += `<div class="row"><a href="${c.help.sources}">股市數據資料來源與 API 整理 ↗</a></div>`;
     h += '<h4>說明</h4>';
     h += `<div class="row"><a href="${c.help.doc}">功能說明（使用/資料源/評分標準）↗</a></div>`;
     h += `<div class="row"><a href="${c.help.log}">開發日誌 ↗</a></div>`;
