@@ -595,7 +595,7 @@ class 每日系統健康檢查(unittest.TestCase):
         }
 
     def _report(self, asset_probe=None, documents=None, qa="success", pages=None, now=None,
-                calendar="known", us_sessions=None):
+                calendar="known", us_sessions=None, unreachable=()):
         # 預設：美股資料已是最近一個交易日
         us_days = [tr.dt.date(2026, 12, 3)] if us_sessions is None else us_sessions
         docs = documents or self._documents()
@@ -628,7 +628,14 @@ class 每日系統健康檢查(unittest.TestCase):
             return ({d for d in closed if d.year == year},
                     tr.dt.date(year, 1, 1), tr.dt.date(year, 12, 31))
 
-        with mock.patch.object(tr, "_fetch_json_or_none", side_effect=fetch), \
+        def raw(path):
+            if path in unreachable:
+                raise urllib.error.HTTPError(path, 503, "Backend.max_conn reached", {}, io.BytesIO(b""))
+            return docs.get(path)
+
+        fetch_ctx = (mock.patch.object(tr, "_get_raw", side_effect=raw) if unreachable
+                     else mock.patch.object(tr, "_fetch_json_or_none", side_effect=fetch))
+        with fetch_ctx, \
              mock.patch.object(tr, "_tw_holiday_knowledge", side_effect=holidays), \
              mock.patch.object(tr, "_us_sessions", return_value=us_days), \
              mock.patch.object(tr, "_head_site", side_effect=probe), \
@@ -820,6 +827,37 @@ class 每日系統健康檢查(unittest.TestCase):
         self.assertIn("台股 ETF 持股：12 月上半月只更新了一部分", msg)
         self.assertIn("失敗來源 active", msg)
         self.assertIn("狀態：✅ 正常", msg)
+
+
+class 資料讀取暫時失敗(unittest.TestCase):
+    """2026-12-27：raw.githubusercontent 回 503，報告誤寫成資料缺檔。"""
+
+    def test_503_寫讀取失敗_不寫缺檔(self):
+        helper = 每日系統健康檢查()
+        msg = helper._report(unreachable=("data/stocks.json", "data/us/us-etfs.json"))
+        self.assertIn("stocks.json：讀取失敗（伺服器暫時沒回應）", msg)
+        self.assertNotIn("缺檔", msg)
+        self.assertNotIn("資料檔不完整", msg)
+        self.assertIn("無法確認", msg.split("【網站】")[0])
+
+    def test_暫時錯誤會重試後成功(self):
+        err = urllib.error.HTTPError("x", 503, "Backend.max_conn reached", {}, io.BytesIO(b""))
+        ok = mock.MagicMock()
+        ok.__enter__.return_value.read.return_value = b'{"a": 1}'
+        with mock.patch.object(tr.urllib.request, "urlopen", side_effect=[err, err, ok]), \
+             mock.patch.object(tr.time, "sleep") as sleep:
+            tr._UNREACHABLE.clear()
+            self.assertEqual(tr._fetch_json_or_none("data/x.json"), {"a": 1})
+        self.assertEqual(sleep.call_count, 2)
+        self.assertFalse(tr._UNREACHABLE)
+
+    def test_404_不重試(self):
+        err = urllib.error.HTTPError("x", 404, "Not Found", {}, io.BytesIO(b""))
+        with mock.patch.object(tr.urllib.request, "urlopen", side_effect=err) as opened:
+            tr._UNREACHABLE.clear()
+            self.assertIsNone(tr._fetch_json_or_none("data/x.json"))
+        self.assertEqual(opened.call_count, 1)
+        self.assertFalse(tr._UNREACHABLE)
 
 
 class 自動啟動的執行(unittest.TestCase):
