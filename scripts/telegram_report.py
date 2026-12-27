@@ -60,6 +60,7 @@ MONITORED = {
     "daily-update": "daily-update",
     "qa-gate": "qa-gate",
     "github-pages": "pages",
+    "tdcc-weekly": "tdcc",
     "pages build and deployment": "pages",
     "health-check": "health-check",
 }
@@ -902,6 +903,14 @@ def decide_and_build(name: str, conclusion: str, run: dict, token: str | None):
                     return True, message
             print("[skip] daily-update success：資料群組有成功執行或非 schedule 事件")
             return False, ""
+        return False, ""
+    if key == "tdcc":
+        if conclusion in ("failure", "cancelled"):
+            return True, "\n".join([
+                "🚨 MKLAB-STOCK 集保每週存檔失敗",
+                "開放資料只給最新一週，下週更新前沒存到就補不回來。",
+                f"詳情：{run.get('html_url')}",
+            ])
         return False, ""
     if key == "qa-gate":
         # cancelled 通常是同 PR 新 commit 觸發 cancel-in-progress=true 的正常淘汰，

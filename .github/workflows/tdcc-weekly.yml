@@ -1,0 +1,43 @@
+name: tdcc-weekly
+
+# 集保股權分散表每週存檔。開放資料只給最新一週，漏存就補不回來，
+# 所以週六、日、一各試一次；同一週只會存一次。
+on:
+  schedule:
+    - cron: "0 2 * * 6,0,1"   # 台北週六、日、一 10:00
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/tdcc-weekly.yml
+      - skills/data/fetch_tdcc_shareholders.py
+
+permissions:
+  contents: write
+
+jobs:
+  tdcc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # 與 daily-update 的資料工作共用推送鎖
+    concurrency:
+      group: mklab-git-push
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: 同步至最新 origin/main
+        run: bash scripts/ci_sync_main.sh
+      - uses: ./.github/actions/python-deps
+      - name: 抓取並存檔
+        run: python skills/data/fetch_tdcc_shareholders.py
+      - name: 推送
+        run: |
+          if [[ -z "$(git status --porcelain data/raw/tdcc data/tw-stock-twse/shareholders)" ]]; then
+            echo "沒有新資料"
+            exit 0
+          fi
+          bash scripts/ci_commit_push.sh "data: 集保股權分散 $(TZ=Asia/Taipei date +%Y-%m-%d)" \
+            data/raw/tdcc data/tw-stock-twse/shareholders

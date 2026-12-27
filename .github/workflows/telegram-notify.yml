@@ -15,6 +15,7 @@ on:
   workflow_run:
     workflows:
       - "daily-update"
+      - "tdcc-weekly"
       - "qa-gate"
       - "github-pages"
       - "pages build and deployment"

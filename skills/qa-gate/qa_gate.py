@@ -1173,7 +1173,8 @@ def _check_tw_stock(c, month: str):
     """P6 台灣上市個股：基本資料、行情、財務與公司事件，結果記入 c。"""
     errors, warns, note = _tw_market_findings("tw-stock-twse", month)
     shape = (_event_month_errors("tw-stock-twse", "financial", "report_date")
-             + _event_month_errors("tw-stock-twse", "corporate", "event_date"))
+             + _event_month_errors("tw-stock-twse", "corporate", "event_date")
+             + _event_month_errors("tw-stock-twse", "shareholders", "date"))
     errors += shape
     if not shape:
         rows = {k: _all_rows("tw-stock-twse", k, key) for k, key in (("financial", "financials"), ("corporate", "events"))}
