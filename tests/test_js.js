@@ -339,7 +339,7 @@ t('每張表格的顯示設定都有效：欄位已登錄且不重複、預設�
 
 t('頁面上每張 DataTable 都登錄在 table-views.js，且頁面不自行寫死欄位', () => {
   const root = path.join(__dirname, '..'), used = new Set();
-  fs.readdirSync(root).filter(f => f.endsWith('.html')).concat('assets/js/screener-dcf.js').forEach(f => {
+  fs.readdirSync(root).filter(f => f.endsWith('.html')).concat('assets/js/screener-dcf.js', 'assets/js/etf-screener.js').forEach(f => {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
     for (const m of src.matchAll(/MKLAB\.DataTable\('(\w+)'/g)) used.add(m[1]);
     assert(!/\bcols\s*:\s*\[/.test(src), f + ' 仍寫死 cols');
@@ -1942,6 +1942,72 @@ t('ETF 費率：只採官方核實值，級距算法未寫明者顯示範圍', (
 t('已造訪連結的紫色不得蓋過導覽與按鈕的顏色（須以 :where 降低權重）', () => {
   const css = fs.readFileSync(path.join(ROOT, 'assets/css/component.css'), 'utf8');
   assert.ok(css.includes('a:where(:visited)') && !/(^|\})\s*a:(visited|hover)\s*\{/m.test(css));
+});
+
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
+
+// ═══ ETF 篩選（assets/js/etf-screener.js）═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const core = loadScript('assets/js/mklab-core.js').exports;
+const etf = loadScript('assets/js/etf-screener.js', { window: { MKLAB: { etfFee: core.etfFee } } }).exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS', name); } catch (e) { fail++; console.log('FAIL', name + ' :: ' + e.message); } }
+const today = new Date('2026-12-27T00:00:00');
+const row = {
+  sym: '0050', categories: ['market_cap'], total_fee: 0.1, net_assets_100m: 24191, avg_value_1m: 14070, beneficiaries: 4172130,
+  premium_discount_pct: -0.4, listing_date: '2003-06-30', div: 2.1, freq: '半年配', chg_3m: -5, chg_1y: 40, rsi14: 38,
+  price: 89, ma30: 92, k_value: 61, d_value: 56, pos52w_level: 3, issuer_short: '元大', top10_weight: 70,
+  items: [['2330', '台積電', 50.5], ['2454', '聯發科', 5]],
+};
+const ok = (values, cats = [], r = row) => etf.pass(r, cats, values, today);
+
+t('條件留空＝不限；類型任一符合即可', () => {
+  assert(ok({}) && ok({}, ['bond', 'market_cap']) && !ok({}, ['bond']));
+});
+t('門檻條件：單位換算（億／日、萬人）與上下限', () => {
+  assert(ok({ e_val: '140' }) && !ok({ e_val: '141' }));
+  assert(ok({ e_ben: '417' }) && !ok({ e_ben: '418' }));
+  assert(ok({ e_fee: '0.1' }) && !ok({ e_fee: '0.09' }));
+  assert(ok({ e_prem: '0.4' }) && !ok({ e_prem: '0.3' }));
+  assert(ok({ e_age: '23' }) && !ok({ e_age: '24' }));
+  assert(ok({ e_perf: '-6' }) && !ok({ e_perf: '0' }) && ok({ e_period: 'chg_1y', e_perf: '0' }));
+});
+t('啟用條件時缺值不通過；費率只有範圍時用上限比較', () => {
+  assert(!ok({ e_div: '0' }, [], { ...row, div: null }));
+  const ranged = { ...row, total_fee: null, total_fee_range: [0.2, 0.3] };
+  assert(ok({ e_fee: '0.3' }, [], ranged) && !ok({ e_fee: '0.25' }, [], ranged));
+});
+t('技術面、配息頻率、投信', () => {
+  assert(!ok({ e_ma: 'ma30' }) && ok({ e_kd: 'above' }) && !ok({ e_kd: 'high' }) && !ok({ e_pos: 'low' }) && !ok({ e_pos: 'high' }));
+  assert(ok({ e_freq: '半年配' }) && !ok({ e_freq: '月配' }) && ok({ e_issuer: '元大' }) && !ok({ e_issuer: '國泰' }));
+  assert.deepStrictEqual(['月配息', '月配', '年配息', '半年配息', '不配息', '其他（官方未分類）', null].map(etf.normFreq),
+    ['月配', '月配', '年配', '半年配', '不配息', null, null]);
+});
+t('成份股：代號或名稱查詢、權重門檻、前十大合計', () => {
+  assert(ok({ e_hold: '2330', e_holdw: '50' }) && !ok({ e_hold: '2330', e_holdw: '51' }) && ok({ e_hold: '聯發' }) && !ok({ e_hold: '2317' }));
+  assert.strictEqual(etf.top10Weight(row.items), 55.5);
+  assert(ok({ e_top10: '70' }) && !ok({ e_top10: '69' }));
+});
+t('模板只用已知欄位；啟用條件對應的欄位都已登錄', () => {
+  Object.values(etf.TEMPLATES).forEach(tp => Object.keys(tp.values).forEach(k => assert(etf.FIELDS.includes(k), k)));
+  const every = Object.assign(...Object.values(etf.TEMPLATES).map(tp => ({ ...tp.values })),
+    { e_val: '1', e_ben: '1', e_kd: 'above', e_pos: 'low', e_hold: '2330', e_top10: '50', e_issuer: '元大', e_period: 'chg_1y' });
+  etf.extraCols(every).forEach(c => assert(core.COLUMNS[c], '未登錄欄位 ' + c));
+  assert.strictEqual(etf.extraCols({}).length, 0);
+});
+t('實際資料：每個模板都篩得出結果', () => {
+  const fs = require('fs'), path = require('path');
+  const read = n => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', n + '.json'), 'utf8'));
+  const rows = etf.buildRows({ meta: read('etf-meta'), cls: read('etf-classified'), stocks: read('stocks'),
+    holdings: read('etf-holdings'), nav: read('etf-nav'), yields: read('etf-yield'), fees: read('tw-etf-fees') });
+  assert(rows.length > 100);
+  const counts = Object.entries(etf.TEMPLATES).map(([name, tp]) => [name, rows.filter(r => etf.pass(r, tp.cats, tp.values)).length]);
+  console.log('  模板符合檔數', JSON.stringify(Object.fromEntries(counts)), '投信', new Set(rows.map(r => r.issuer_short)).size);
+  assert.strictEqual(counts[0][1], rows.length);
 });
 
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);

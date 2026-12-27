@@ -132,6 +132,11 @@
     div_cash: { label:'最近現金股利(元)', type:'num', sortable:true, defDir:-1, fmt:r=>r.div_cash_latest!=null?Number(r.div_cash_latest).toFixed(2):'-' },
     rsi14: { label:'RSI(14)', type:'num', sortable:true, fmt:r=>r.rsi14!=null?r.rsi14:'-' },
     pos52w_level: { label:'52週位階(1-5)', type:'num', sortable:true, fmt:r=>r.pos52w_level!=null?r.pos52w_level:'-' },
+    // ETF 篩選頁啟用對應條件時才顯示（assets/js/etf-screener.js）
+    avg_value_1m: { label:'日均成交值(百萬)', type:'num', sortable:true, defDir:-1, fmt:r=>r.avg_value_1m!=null?Math.round(r.avg_value_1m).toLocaleString():'-' },
+    dist_freq:    { label:'配息頻率', type:'str', sortable:true, fmt:r=>r.dist_freq||'-' },
+    hold_weight:  { label:'該股權重%', type:'num', sortable:true, defDir:-1, fmt:r=>r.hold_weight!=null?Number(r.hold_weight).toFixed(2)+'%':'-' },
+    top10_weight: { label:'前十大合計%', type:'num', sortable:true, defDir:-1, fmt:r=>r.top10_weight!=null?Number(r.top10_weight).toFixed(2)+'%':'-' },
     // ETF 經理費／保管費：由 etfFee() 提供，只有官方核實值；級距算法未寫明者顯示範圍。
     management_fee: { label:'經理費%', type:'num', sortable:true, fmt:r=>feeText(r,'management_fee') },
     custody_fee:    { label:'保管費%', type:'num', sortable:true, fmt:r=>feeText(r,'custody_fee') },
