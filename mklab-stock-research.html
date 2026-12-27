@@ -36,7 +36,7 @@
     <div><div class="rk-name" id="rkName">載入中…</div><div id="rkPrice"></div></div>
     <div class="rk-tools">
       <div class="kline-toolbar" id="rkRange"><button data-v="22">1月</button><button data-v="65">3月</button><button data-v="130">半年</button><button data-v="260">1年</button><button data-v="99999">全部</button></div>
-      <div class="kline-toolbar" id="rkInd"><button data-v="MA">均線</button><button data-v="KD">KD</button><button data-v="MACD">MACD</button></div>
+      <div class="kline-toolbar" id="rkInd"><button data-v="MA">均線</button><button data-v="KD">KD</button><button data-v="MACD">MACD</button><button data-v="RSI">RSI</button><button data-v="BOLL">布林</button></div>
     </div>
   </div>
   <div class="rk-body">
@@ -99,7 +99,7 @@
   const TOP = 5;                          // 初始清單：大盤、個股市值前 5 大、ETF 市值前 5 大
   const INDEX = '^TWII';
   const HINT = '圖右上角圖示由左到右：框選區間看漲跌、清除框選、原始顯示。價格已還原分割與減資';
-  const ORIGINAL = { range: 22, MA: true, KD: false, MACD: false };
+  const ORIGINAL = { range: 22, MA: true, KD: false, MACD: false, RSI: false, BOLL: false };
   const view = Object.assign({}, ORIGINAL);
   let main = null;     // 目前的大圖
   let minis = [];      // 小卡的圖
@@ -243,15 +243,17 @@
         .concat(sym === INDEX ? [] : [['成交量', volumeText(rows[n].v, us), ''], ['20 日均量比', rows[n].v && avg ? (rows[n].v / avg).toFixed(2) + ' 倍' : '—', '']])
         .map(([k, v, c]) => `<div><dt>${k}</dt><dd class="${c}">${v}</dd></div>`).join('');
       const data = toChart(rows), closes = rows.map(r => r.c), ma5 = MKLAB.chart.sma(closes, 5), ma20 = MKLAB.chart.sma(closes, 20);
+      const rsi = MKLAB.chart.rsi(closes, 14), boll = MKLAB.chart.boll(closes, 20, 2);
       const read = function (at) {
         const i = at == null ? n : at, r = rows[i], pct = change(rows, i, 1), b = (k, v, c) => `<span>${k} <b${c ? ' class="' + c + '"' : ''}>${v}</b></span>`;
         $('rkRead').innerHTML = `<span>${r.d}</span>` + b('開', px(r.o)) + b('高', px(r.h)) + b('低', px(r.l)) + b('收', px(r.c)) +
           (pct == null ? '' : b('漲跌', MKLAB.cellPct(pct), MKLAB.chgClass(pct))) + (sym === INDEX ? '' : b('量', volumeText(r.v, us))) +
-          (view.MA && ma5[i] != null ? b('<i class="rk-line"></i>5日均線', px(ma5[i])) : '') + (view.MA && ma20[i] != null ? b('<i class="rk-line ma20"></i>20日均線', px(ma20[i])) : '');
+          (view.MA && ma5[i] != null ? b('<i class="rk-line"></i>5日均線', px(ma5[i])) : '') + (view.MA && ma20[i] != null ? b('<i class="rk-line ma20"></i>20日均線', px(ma20[i])) : '') +
+          (view.BOLL && boll.UP[i] != null ? b('布林上軌', px(boll.UP[i])) + b('下軌', px(boll.LOW[i])) : '') + (view.RSI && rsi[i] != null ? b('RSI', rsi[i].toFixed(1)) : '');
       };
       $('tvChart').textContent = '';
       main = MKLAB.chart.createCard($('tvChart'), data, {
-        range: view.range, ma: view.MA, indicators: { KD: view.KD, MACD: view.MACD }, volumeText: v => volumeText(v, us), onHover: read,
+        range: view.range, ma: view.MA, indicators: { KD: view.KD, MACD: view.MACD, RSI: view.RSI, BOLL: view.BOLL }, volumeText: v => volumeText(v, us), onHover: read,
         onReset: () => { Object.assign(view, ORIGINAL); syncButtons(); renderMain(currentSym); },
         onBrush: s => { $('klStats').textContent = s ? `區間 ${s.from} ～ ${s.to}（${s.days} 日）｜漲跌 ${MKLAB.cellPct(s.change)}｜最高 ${px(s.high)}｜最低 ${px(s.low)}` : HINT; },
       });
@@ -337,7 +339,8 @@
       view[k] = !view[k];
       syncButtons();
       if (!main) return;
-      if (k === 'MA') { main.setMA(view.MA); main.read(null); } else main.setIndicator(k, view[k]);
+      if (k === 'MA') main.setMA(view.MA); else main.setIndicator(k, view[k]);
+      main.read(null);
     };
     $('rkCards').onclick = e => { const b = e.target.closest('button'); if (b) { selectSym(b.dataset.s); window.scrollTo({ top: 0 }); } };
     syncButtons();

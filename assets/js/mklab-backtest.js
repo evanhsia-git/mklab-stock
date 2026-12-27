@@ -87,18 +87,8 @@
   }
   function closesOf(rows) { return rows.map(function (r) { return r.c; }); }
 
-  /** RSI：近 n 日漲跌的簡單平均，與 skills/data/compute_indicators.py 的 calc_rsi 同口徑 */
-  function rsi(closes, n) {
-    return closes.map(function (_, i) {
-      if (i < n) return null;
-      let gain = 0, loss = 0;
-      for (let j = i - n + 1; j <= i; j++) {
-        const diff = closes[j] - closes[j - 1];
-        if (diff > 0) gain += diff; else loss -= diff;
-      }
-      return loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
-    });
-  }
+  /** RSI 公式只在 mklab-chart.js 一份 */
+  function rsi(closes, n) { return global.MKLAB.chart.rsi(closes, n); }
 
   function param(key, label, value, min, max) { return { key: key, label: label, value: value, min: min, max: max }; }
 
