@@ -662,7 +662,8 @@ check("stocks.json 瘦身 phase 2：已移除欄位不得回歸（official_*、�
       not _p2_present, f"又出現了 {_p2_present[:8]}")
 check("ETF 費率：已停用的費率投影腳本不得復活",
       not os.path.exists("skills/data/integrate_etf_extras.py"))
-_screener_source = _rtext("mklab-stock-screener.html")
+# ETF 分頁程式在 assets/js/etf-screener.js，與頁面合併檢查
+_screener_source = _rtext("mklab-stock-screener.html") + _rtext("assets/js/etf-screener.js")
 check("ETF 費率：Screener 必須從獨立 SSOT 讀取，並用共用的 MKLAB.etfFee",
       "MKLAB.data.json('tw-etf-fees')" in _screener_source
       and "MKLAB.etfFee(feeMap[m.sym])" in _screener_source
