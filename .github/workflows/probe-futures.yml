@@ -1,0 +1,24 @@
+name: probe-futures-source
+on:
+  push:
+    branches: [claude/project-thread-f6l6z4]
+    paths: [.github/workflows/probe-futures.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          curl -sS -m 120 -o fm.json -w 'HTTP %{http_code} %{size_download}\n' 'https://api.finmindtrade.com/api/v4/data?dataset=TaiwanFuturesDaily&data_id=TX&start_date=2025-01-01&end_date=2026-12-28'
+          python3 -I - <<'P'
+          import json,gzip,base64
+          j=json.load(open('fm.json')); d=j.get('data') or []
+          print('MSG',j.get('msg'),len(d),d[:1])
+          if d:
+              k=list(d[0]); print('KEYS',k)
+              rows=[[r[x] for x in k] for r in d if len(str(r['contract_date']))==6]
+              b=base64.b64encode(gzip.compress(json.dumps([k,rows],separators=(',',':')).encode())).decode()
+              for i in range(0,len(b),4000): print('B64',b[i:i+4000])
+          P
