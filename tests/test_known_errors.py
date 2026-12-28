@@ -198,7 +198,7 @@ rh = _rtext('mklab-stock-research.html')
 check("P0-5 Research 無硬編碼價格（1050/215/1280）", not re.search(r'price\s*:\s*(1050|215|1280)\b', rh))
 
 # P0-2 篩選函式（抽出實際程式碼在 Node 執行）
-sh = _rtext('mklab-stock-screener.html')
+sh = _rtext('assets/js/screener-rules.js')
 m = re.search(r'  function passStock\(s, f\)\{.*?\n  \}\n', sh, re.S)
 check("P0-2 passStock 函式存在", m is not None)
 if m:

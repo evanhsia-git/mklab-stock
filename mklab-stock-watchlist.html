@@ -39,6 +39,11 @@
 </div>
 <div id="addAlertNote" class="note-inline"></div>
 <div id="alertList"></div>
+<p class="muted-small-top">
+  策略示警在<a href="mklab-stock-backtest.html">回測頁</a>的「策略回測」加入，選股示警在<a href="mklab-stock-screener.html">篩選頁</a>加入。
+</p>
+<div id="ruleList"></div>
+<p class="muted-small-top"><label><input type="checkbox" id="dailyStrategy"> 每日策略結果：每個交易日寄一次各策略與選股條件的現況</label></p>
 
 <div class="section-title">接收通知（Telegram／Email）</div>
 <p class="muted-small-top">
@@ -165,6 +170,38 @@
     });
   }
 
+  // 策略與選股示警（回測頁、篩選頁寫入）
+  const STRATEGY_KEY = 'mklab-strategy-alerts', SCREEN_KEY = 'mklab-screen-alerts', DAILY_KEY = 'mklab-alert-daily';
+  function loadList(key) { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function renderRuleList() {
+    const box = document.getElementById('ruleList');
+    box.textContent = '';
+    const add = (key, index, label) => {
+      const row = document.createElement('div');
+      row.className = 'row-input';
+      const text = document.createElement('span');
+      text.textContent = label;
+      const del = document.createElement('button');
+      del.textContent = '刪除';
+      del.onclick = () => {
+        const list = loadList(key);
+        list.splice(index, 1);
+        localStorage.setItem(key, JSON.stringify(list));
+        renderRuleList();
+      };
+      row.append(text, del);
+      box.append(row);
+    };
+    const names = { ma: '均線交叉', rsi: 'RSI 超買超賣', kd: 'KD 交叉', macd: 'MACD 交叉', breakout: '突破與停損停利', volume: '成交量突破' };
+    loadList(STRATEGY_KEY).forEach((x, i) => add(STRATEGY_KEY, i, `策略：${x.sym}　${names[x.key] || x.key}（${Object.values(x.params).join('／')}）`));
+    loadList(SCREEN_KEY).forEach((x, i) => add(SCREEN_KEY, i, `選股：${x.name}`));
+  }
+  function initDaily() {
+    const box = document.getElementById('dailyStrategy');
+    box.checked = localStorage.getItem(DAILY_KEY) === '1';
+    box.onchange = () => localStorage.setItem(DAILY_KEY, box.checked ? '1' : '0');
+  }
+
   // 通知設定：格式與 scripts/alerts.py 的 parse_rules 相同。salt 用來讓已通知紀錄只存雜湊值。
   const SALT_KEY = 'mklab-alert-salt';
   function alertSalt() {
@@ -178,14 +215,16 @@
   function exportAlerts() {
     const price = {};
     Object.entries(loadAlerts()).forEach(([sym, a]) => { price[sym] = { target: a.target, stop: a.stop }; });
-    const text = JSON.stringify({ v: 1, salt: alertSalt(), price: price });
+    const strategy = loadList(STRATEGY_KEY), screen = loadList(SCREEN_KEY);
+    const daily = { strategy: localStorage.getItem(DAILY_KEY) === '1' };
+    const text = JSON.stringify({ v: 1, salt: alertSalt(), price, strategy, screen, daily });
     const box = document.getElementById('exportText');
     const say = m => { document.getElementById('exportNote').textContent = m; };
     box.value = text;
     box.hidden = false;
     const manual = () => { box.select(); say('無法自動複製，請手動複製下方文字'); };
     if (!navigator.clipboard) return manual();
-    navigator.clipboard.writeText(text).then(() => say(`已複製 ${Object.keys(price).length} 檔的提醒設定`), manual);
+    navigator.clipboard.writeText(text).then(() => say(`已複製：到價 ${Object.keys(price).length} 檔、策略 ${strategy.length} 個、選股 ${screen.length} 個`), manual);
   }
   // GitHub Pages 網址是 帳號.github.io/儲存庫名，fork 後會自動指向自己的設定頁
   function linkToOwnRepo() {
@@ -208,6 +247,8 @@
 
   window.addEventListener('DOMContentLoaded', function () {
   renderAlertList();
+  renderRuleList();
+  initDaily();
   linkToOwnRepo();
   MKLAB.data.json('stocks').then(meta => {
     const d = meta && meta.stocks;
