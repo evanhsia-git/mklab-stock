@@ -394,11 +394,6 @@ jobs:
           # P6 財務月份檔：重新下載最近一季，補上較晚申報或更正的公司；失敗不擋既有財報更新
           python skills/data/tw_stock_months.py quarter || true
 
-      # 每班檢查：台指期只有最新一天、富台指重取近一個月，內容沒變就不改檔。失敗時保留既有資料
-      - name: 台指期與富台指收盤
-        if: env.RAN_TASKS != ''
-        run: python skills/data/fetch_tw_futures.py || echo "::warning::台指期／富台指更新失敗，保留既有資料"
-
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
         if: env.RAN_TASKS != ''
@@ -846,6 +841,11 @@ jobs:
       - name: 美國總經（FOMC 利率決議、CPI）
         if: env.RAN_TASKS != ''
         run: python skills/data/fetch_us_macro.py || echo "::warning::美國總經更新失敗，保留既有資料"
+
+      # 每班檢查：台指期只有最新一天、富台指重取近一個月，內容沒變就不改檔。失敗時保留既有資料
+      - name: 台指期與富台指收盤
+        if: env.RAN_TASKS != ''
+        run: python skills/data/fetch_tw_futures.py || echo "::warning::台指期／富台指更新失敗，保留既有資料"
 
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
