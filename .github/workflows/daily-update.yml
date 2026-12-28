@@ -317,6 +317,8 @@ jobs:
           python skills/data/integrate_official_company.py
           python skills/data/fetch_market_extras.py
           python skills/data/fetch_market_extras.py integrate
+          # 交易所公告新年度後自動補上休市日；失敗保留原表
+          python skills/data/update_market_holidays.py || echo "::warning::休市日表更新失敗，保留原資料"
           python skills/data/compute_industry.py
           # tw-stock-daily-only 是資料恢復隔離入口：不可重建依賴 indices.json
           # 官方 TAIEX finalized 證據的 Digest；避免舊 Digest/provenance 與本次
