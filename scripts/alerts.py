@@ -52,7 +52,8 @@ def _price(value):
 
 
 def parse_rules(text):
-    """回傳 {"salt", "price": [(代號, "target"|"stop", 價格)], "strategy", "screen", "daily"}。"""
+    """回傳 {"salt", "price": [(代號, "target"|"stop", 價格)], "strategy", "screen", "daily",
+    "watch", "holdings", "loss"}。"""
     try:
         doc = json.loads(text)
     except json.JSONDecodeError:
@@ -77,8 +78,15 @@ def parse_rules(text):
     for s in screen:
         if not (isinstance(s, dict) and isinstance(s.get("name"), str) and isinstance(s.get("f"), dict)):
             raise RulesError("有無法辨識的選股條件")
+    watch, holdings, loss = doc.get("watch", []), doc.get("holdings", []), _price(doc.get("loss"))
+    if not isinstance(watch, list) or not all(isinstance(s, str) and SYM_RE.match(s) for s in watch) \
+            or not isinstance(holdings, list):
+        raise RulesError("有無法辨識的股票代號")
+    for h in holdings:
+        if not (isinstance(h, dict) and SYM_RE.match(str(h.get("sym", ""))) and _price(h.get("cost"))):
+            raise RulesError("持股資料無法辨識")
     return {"salt": str(doc.get("salt", "")), "price": rules, "strategy": strategy, "screen": screen,
-            "daily": daily}
+            "daily": daily, "watch": watch, "holdings": holdings, "loss": loss or 10.0}
 
 
 def signals(rules, root=ROOT):
@@ -184,7 +192,11 @@ def daily_strategy(rules, computed, state, names):
 
 def evaluate_all(rules, state, *, root=ROOT, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
+    import alert_risk  # 延後載入：alert_risk 也使用本模組的函式
     lines, new_state = evaluate(rules, state, root=root, today=today)
+    more, part = alert_risk.evaluate(rules, state, root=root, today=today)
+    lines += more
+    new_state.update(part)
     computed = signals(rules, root)
     if computed is None:
         # 保留原本的策略紀錄，下次再算
@@ -298,6 +310,12 @@ def evaluate(rules, state, *, root=ROOT, today=None):
 def status_lines(rules, *, root=ROOT):
     """測試用：每條規則目前的收盤價與是否達到。"""
     names, lines = load_names(root), []
+    on = [text for key, text in (("strategy", "每日策略結果"), ("watch", "清單摘要"), ("risk", "異常風險"),
+                                 ("etf", "ETF 成分股"), ("env", "產業與大盤")) if rules["daily"].get(key)]
+    if rules["holdings"]:
+        on.append(f"持股風險（{len(rules['holdings'])} 檔）")
+    if on:
+        lines.append("已開啟：" + "、".join(on))
     for sym, kind, price in rules["price"]:
         bars = load_bars(sym, root)
         word = "目標價" if kind == "target" else "停損價"
