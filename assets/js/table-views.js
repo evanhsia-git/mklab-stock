@@ -31,7 +31,7 @@
     etf10: {
       // 2026-12-02（Ivan 指示）：殖利率% 欄隱藏——來源資料尚未完整且未驗證，準備好再開放
       title: '台股 ETF 市值前 10 大',
-      cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'net_assets_100m', 'listing_date'],
+      cols: ['sym', 'name', 'watchAdd', 'price', ...PERIOD_COLS, 'net_assets_100m', 'listing_date'],
       defaultSort: 'net_assets_100m', pageSize: 10, pagerId: 'etf10Pager',
     },
 
@@ -50,7 +50,7 @@
     },
     usEtfTable: {
       title: '美股 ETF',
-      cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'yield', 'expense_ratio', 'assets_fmt'],
+      cols: ['sym', 'name', 'watchAdd', 'price', ...PERIOD_COLS, 'yield', 'expense_ratio', 'assets_fmt'],
       defaultSort: 'assets_fmt', pageSize: 10, pagerId: 'usEtfPager', dailyLimit: false,
     },
 
@@ -77,7 +77,7 @@
     etfScrTable: {
       // 勾選「顯示前 10 大成份股」時，頁面會另外加上 holdings10 欄
       title: 'ETF 篩選結果',
-      cols: ['sym', 'name', 'price', 'chg', 'div', 'net_assets_100m', 'premium_discount', 'management_fee', 'custody_fee', 'total_fee', 'listing_date'],
+      cols: ['sym', 'name', 'watchAdd', 'price', 'chg', 'div', 'net_assets_100m', 'premium_discount', 'management_fee', 'custody_fee', 'total_fee', 'listing_date'],
       defaultSort: 'net_assets_100m', pageSize: 10, pagerId: 'etfScrPager',
     },
     dvTable: {

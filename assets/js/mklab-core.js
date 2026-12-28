@@ -53,6 +53,10 @@
   //   str  : 字串排序（localeCompare）
   //   html : 不排序（sortable:false），原樣輸出
   //   act  : 動作欄（移除/選取），不排序
+  const watchIcon = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+  const WATCH_DONE = `<span class="watch-add done" title="已加入自選" aria-label="已加入自選" role="img">${watchIcon('M3 8.5l3.5 3.5L13 4.5')}</span>`;
+  const escAttr = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
   const COLUMNS = {
     sym:   { label:'股票代號', type:'str', sortable:true,  fmt:r=>r.sym!=null?String(r.sym):'-' },
     name:  { label:'名稱',    type:'str', sortable:true,  fmt:r=>(r.name||r.nm||'-') },
@@ -157,9 +161,10 @@
     premium_discount: { label:'折溢價%', key:'premium_discount_pct', type:'pct', sortable:true, fmt:r=>r.premium_discount_pct!=null?cellPct(r.premium_discount_pct):'-' },
     ytd:   { label:'YTD',     type:'pct', sortable:true,  fmt:r=>cellPct(r.ytd) },
     cnt:   { label:'檔數',    type:'num', sortable:true,  fmt:r=>r.cnt!=null?r.cnt:'-' },
-    // 篩選結果加入自選（addWatchFromScreen 在篩選頁定義）
+    // 表格內的加入自選按鈕：＋＝可加入，勾＝已在自選股（樣式在 component.css 的 .watch-add）
     watchAdd: { label:'自選', type:'act', sortable:false, fmt:r=>global.MKLAB.Watch.list().some(x=>x.sym===r.sym)
-      ? '<span class="text-muted">已加入</span>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="addWatchFromScreen('${r.sym}')">加自選</button>` },
+      ? WATCH_DONE
+      : `<button type="button" class="watch-add" title="加入自選" aria-label="加入自選" data-sym="${escAttr(r.sym)}" data-name="${escAttr(r.name)}" onclick="MKLAB.Watch.addFromButton(this)">${watchIcon('M8 3v10M3 8h10')}</button>` },
     // 自選股符合哪些已儲存的選股條件（自選股頁填入 r.screens）
     screens: { label:'符合策略', type:'html', sortable:false, fmt:r=>r.screens || '—' },
     alert: { label:'提醒',    type:'html',sortable:false, fmt:r=>r.alert?`<span class="alert">${r.alert}</span>`:'—' },
@@ -605,6 +610,10 @@
       return DEFAULT_WATCH.map(s=>({sym:s, name:''}));
     },
     save(arr){ localStorage.setItem(WATCH_KEY, JSON.stringify(arr)); },
+    addFromButton(button){
+      this.add(button.dataset.sym, button.dataset.name);
+      button.outerHTML = WATCH_DONE;
+    },
     add(sym, name){
       const arr = this.list();
       if(arr.some(x=>x.sym===sym)) return arr;

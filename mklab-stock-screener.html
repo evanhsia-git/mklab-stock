@@ -420,11 +420,6 @@
   function visibleCols(){ return ['sym','name'].concat(COL_ALL.filter(id=>colSel.includes(id))); }
   // 表格另在名稱後加「加自選」按鈕欄；欄位勾選與 CSV 匯出不含它
   function tableCols(){ const cols=visibleCols(); cols.splice(2,0,'watchAdd'); return cols; }
-  function addWatchFromScreen(sym){
-    const s=current.find(x=>x.sym===sym);
-    MKLAB.Watch.add(sym, s?s.name:'');
-    if(resTable) resTable.render();
-  }
   function renderColPick(){
     const box=document.getElementById('colPickBody'); if(!box) return;
     box.innerHTML = COL_GROUPS.map(g=>'<div class="colpick-grp"><div class="lab">'+g[0]+'</div>'+g[1].map(c=>
