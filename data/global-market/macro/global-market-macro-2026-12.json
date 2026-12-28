@@ -3,10 +3,10 @@
     "data_domain": "global-market",
     "data_category": "macro",
     "as_of": "2026-12-28",
-    "published_at": "2026-12-28",
+    "published_at": "2026-12-29",
     "source": "yfinance (免 key)",
     "schema_version": "2.0.0",
-    "record_count": 41,
+    "record_count": 42,
     "month": "2026-12",
     "status": "complete",
     "success_count": 3,
@@ -60,7 +60,8 @@
 ["us10y","2026-12-24",5.028,5.028,0.0,true,1.86],
 ["usd_twd","2026-12-25",32.983,33.0537,-0.21,true,-0.01],
 ["usd_twd","2026-12-26",32.983,32.984,-0.0,false,0.33],
-["usd_twd","2026-12-28",33.044,32.983,0.18,false,0.52],
-["dxy","2026-12-28",106.37,106.06,0.29,false,1.9]
+["usd_twd","2026-12-28",33.052,32.983,0.21,false,0.54],
+["dxy","2026-12-28",106.38,106.06,0.3,false,1.91],
+["us10y","2026-12-28",5.028,5.028,0.0,false,2.13]
   ]
 }
