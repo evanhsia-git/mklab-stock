@@ -338,8 +338,11 @@ t('Screener rows map all seven unified periods from stocks.json', () => {
 t('首頁三張表與 US 頁兩張表共用同一組期間欄位', () => {
   assert.strictEqual(PERIOD_COLS.join(), 'chg,chg_5d,chg_20d,chg_60d,chg_120d,chg_180d,ytd,chg1y,pos52');
   PERIOD_COLS.forEach(c => assert(COLUMNS[c], c + ' 未登錄'));
-  ['dailyPicks', 'cap10', 'etf10', 'usStockTable', 'usEtfTable'].forEach(id =>
-    assert.strictEqual(TABLE_VIEWS[id].cols.slice(3, 3 + PERIOD_COLS.length).join(), PERIOD_COLS.join(), id + ' 未使用共用期間欄位'));
+  ['dailyPicks', 'cap10', 'etf10', 'usStockTable', 'usEtfTable'].forEach(id => {
+    // ETF 表在名稱後多一欄「自選」按鈕，期間欄位從漲跌% 起算
+    const at = TABLE_VIEWS[id].cols.indexOf('chg');
+    assert.strictEqual(TABLE_VIEWS[id].cols.slice(at, at + PERIOD_COLS.length).join(), PERIOD_COLS.join(), id + ' 未使用共用期間欄位');
+  });
   assert(index.includes('ytd: live.ytd') && index.includes('chg_180d: live.chg_180d'), '首頁 ETF live row map 缺少期間欄位');
 });
 

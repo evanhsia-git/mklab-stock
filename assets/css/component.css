@@ -509,3 +509,10 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .sec-note-body { padding: 2px 12px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
 #etfCatTabs { flex-wrap: wrap; gap: 4px; }
 #etfCatTabs button { flex: 0 0 auto; white-space: nowrap; }
+
+/* 表格內的加入自選圖示：低調的圓框 */
+.watch-add { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; box-sizing: border-box; vertical-align: middle; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+.watch-add:hover { background: var(--row-hover); }
+.watch-add svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.watch-add.done { color: var(--muted); cursor: default; }
+.watch-add.done:hover { background: transparent; }
