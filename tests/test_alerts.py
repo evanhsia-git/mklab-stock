@@ -122,6 +122,37 @@ class AlertsTest(unittest.TestCase):
         self.assertIn("2330", lines[0])
         self.assertNotIn("1101", lines[0])
 
+    def test_risk_holding_and_digest(self):
+        rows = [(d, 100, 100, 100) for d in range(1, 8)] + [(8, 100, 80, 80)]
+        self.bars(*rows)
+        text = json.dumps({"v": 1, "salt": "s", "watch": ["2330"], "holdings": [{"sym": "2330", "cost": 100}],
+                           "daily": {"risk": True, "watch": True}})
+        rules = alerts.parse_rules(text)
+        lines, state = alerts.evaluate_all(rules, {}, root=self.root, today=TODAY)
+        body = "\n".join(lines)
+        for expected in ("單日大跌 -20.0%", "虧損 20.0%", "高點回落 20.0%", "關注清單摘要・台股（2026-01-08）"):
+            self.assertIn(expected, body)
+        self.assertNotIn("2330", json.dumps(state))
+        self.assertEqual(alerts.evaluate_all(rules, state, root=self.root, today=TODAY)[0], [])
+
+    def test_etf_changes_only_compare_same_source(self):
+        folder = self.root / "data" / "tw-etf" / "holdings"
+        folder.mkdir(parents=True)
+
+        def write(src_new):
+            cols = ["etf_symbol", "report_date", "holding_symbol", "holding_name", "weight_pct", "shares"]
+            data = [["0050", "2026-01-07", "2330", "台積電", 50, 1], ["0050", "2026-01-07", "2317", "鴻海", 5, 1],
+                    ["0050", "2026-01-08", "2330", "台積電", 52, 1], ["0050", "2026-01-08", "2454", "聯發科", 5, 1]]
+            meta = {"sources": {"0050": {"2026-01-07": "A", "2026-01-08": src_new}}}
+            (folder / "tw-etf-holdings-2026-01.json").write_text(json.dumps({"meta": meta, "columns": cols, "holdings": data}))
+        rules = alerts.parse_rules(json.dumps({"v": 1, "salt": "s", "watch": ["0050"], "daily": {"etf": True}}))
+        write("A")
+        body = alerts.evaluate_all(rules, {}, root=self.root, today=TODAY)[0][0]
+        for expected in ("新增：聯發科", "剔除：鴻海", "權重變動：台積電 50%→52%"):
+            self.assertIn(expected, body)
+        write("B")
+        self.assertEqual(alerts.evaluate_all(rules, {}, root=self.root, today=TODAY)[0], [])
+
     def test_email(self):
         smtp = mock.MagicMock()
         self.assertEqual(alerts.send_email("t", "b", {}, smtp), "SKIPPED")

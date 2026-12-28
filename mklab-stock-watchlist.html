@@ -43,7 +43,14 @@
   策略示警在<a href="mklab-stock-backtest.html">回測頁</a>的「策略回測」加入，選股示警在<a href="mklab-stock-screener.html">篩選頁</a>加入。
 </p>
 <div id="ruleList"></div>
-<p class="muted-small-top"><label><input type="checkbox" id="dailyStrategy"> 每日策略結果：每個交易日寄一次各策略與選股條件的現況</label></p>
+<div class="muted-small-top">
+  <p><label><input type="checkbox" id="dailyStrategy"> 每日策略結果：每個交易日寄一次各策略與選股條件的現況</label></p>
+  <p><label><input type="checkbox" data-opt="watch"> 每日關注清單摘要：收盤價與漲跌幅</label></p>
+  <p><label><input type="checkbox" data-opt="risk"> 異常風險：自選股單日漲跌 7% 以上、RSI 超過 80 或低於 20、跌破 20 日低點、爆量 3 倍</label></p>
+  <p><label><input type="checkbox" data-opt="holdings"> 持股風險：<a href="mklab-stock-portfolio.html">投資組合</a>虧損達 <input type="number" id="lossPct" min="1" max="90" value="10" style="width:60px;"> %，或自 60 日高點回落 15%</label></p>
+  <p><label><input type="checkbox" data-opt="etf"> ETF 成分股：自選與持有的 ETF 新增、剔除或權重變動</label></p>
+  <p><label><input type="checkbox" data-opt="env"> 產業與大盤：所屬產業單日 ±3%、加權或 S&amp;P 500 單日 ±2%、VIX 30 以上</label></p>
+</div>
 
 <div class="section-title">接收通知（Telegram／Email）</div>
 <p class="muted-small-top">
@@ -196,10 +203,21 @@
     loadList(STRATEGY_KEY).forEach((x, i) => add(STRATEGY_KEY, i, `策略：${x.sym}　${names[x.key] || x.key}（${Object.values(x.params).join('／')}）`));
     loadList(SCREEN_KEY).forEach((x, i) => add(SCREEN_KEY, i, `選股：${x.name}`));
   }
+  const OPTION_KEY = 'mklab-alert-options';
+  function loadOptions() { try { return JSON.parse(localStorage.getItem(OPTION_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function initDaily() {
     const box = document.getElementById('dailyStrategy');
     box.checked = localStorage.getItem(DAILY_KEY) === '1';
     box.onchange = () => localStorage.setItem(DAILY_KEY, box.checked ? '1' : '0');
+    const opts = loadOptions();
+    const set = (key, value) => { const o = loadOptions(); o[key] = value; localStorage.setItem(OPTION_KEY, JSON.stringify(o)); };
+    document.querySelectorAll('[data-opt]').forEach(el => {
+      el.checked = !!opts[el.dataset.opt];
+      el.onchange = () => set(el.dataset.opt, el.checked);
+    });
+    const loss = document.getElementById('lossPct');
+    if (opts.loss > 0) loss.value = opts.loss;
+    loss.onchange = () => set('loss', Number(loss.value));
   }
 
   // 通知設定：格式與 scripts/alerts.py 的 parse_rules 相同。salt 用來讓已通知紀錄只存雜湊值。
@@ -216,15 +234,20 @@
     const price = {};
     Object.entries(loadAlerts()).forEach(([sym, a]) => { price[sym] = { target: a.target, stop: a.stop }; });
     const strategy = loadList(STRATEGY_KEY), screen = loadList(SCREEN_KEY);
-    const daily = { strategy: localStorage.getItem(DAILY_KEY) === '1' };
-    const text = JSON.stringify({ v: 1, salt: alertSalt(), price, strategy, screen, daily });
+    const opts = loadOptions();
+    const daily = { strategy: localStorage.getItem(DAILY_KEY) === '1', watch: !!opts.watch, risk: !!opts.risk, etf: !!opts.etf, env: !!opts.env };
+    const watch = MKLAB.Watch.list().map(x => x.sym);
+    // 持股只匯出代號與成本，不含股數
+    const holdings = opts.holdings ? MKLAB.Portfolio.getAll().filter(h => h.cost > 0).map(h => ({ sym: h.sym, cost: h.cost })) : [];
+    const loss = opts.loss > 0 ? opts.loss : 10;
+    const text = JSON.stringify({ v: 1, salt: alertSalt(), price, strategy, screen, daily, watch, holdings, loss });
     const box = document.getElementById('exportText');
     const say = m => { document.getElementById('exportNote').textContent = m; };
     box.value = text;
     box.hidden = false;
     const manual = () => { box.select(); say('無法自動複製，請手動複製下方文字'); };
     if (!navigator.clipboard) return manual();
-    navigator.clipboard.writeText(text).then(() => say(`已複製：到價 ${Object.keys(price).length} 檔、策略 ${strategy.length} 個、選股 ${screen.length} 個`), manual);
+    navigator.clipboard.writeText(text).then(() => say(`已複製：到價 ${Object.keys(price).length} 檔、策略 ${strategy.length} 個、選股 ${screen.length} 個、持股 ${holdings.length} 檔`), manual);
   }
   // GitHub Pages 網址是 帳號.github.io/儲存庫名，fork 後會自動指向自己的設定頁
   function linkToOwnRepo() {
