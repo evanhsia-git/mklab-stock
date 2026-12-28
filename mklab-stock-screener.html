@@ -71,6 +71,8 @@
       <div class="lab">規模</div>
       <div class="cond"><div class="row"><label>市值≥</label><input type="range" id="f_cap" min="0" max="10000" step="100" value="0" oninput="sync('f_cap');apply()"><span class="rv" id="v_cap">0</span><span>億</span></div></div>
     </div>
+    <button type="button" onclick="addScreenAlert()">把目前條件加入示警</button>
+    <p class="muted-small-top" id="screenAlertNote">有股票新符合條件時通知。</p>
   </div>
 
   <div>
@@ -287,6 +289,7 @@
 <script src="assets/js/screener-dcf.js"></script>
 <script src="assets/js/etf-screener.js"></script>
 <script src="assets/js/daily-picks.js"></script>
+<script src="assets/js/screener-rules.js"></script>
 <script>
   const UNBOUNDED_AT_MAX=['f_pe','f_pb'];
   const UNBOUNDED_AT_MIN=['f_rsi','f_chg'];
@@ -311,15 +314,7 @@
     slider.value=v; num.value=v;
     sync('f_div');
   }
-  const TPLS={
-    blank:    { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    value:    { f_pe:12, f_pb:1.5, f_div:5,  f_roe:15, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    quality:  { f_pe:60, f_pb:20,  f_div:0,  f_roe:15, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    growth:   { f_pe:60, f_pb:20,  f_div:0,  f_roe:20, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    momentum: { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:60, f_chg:1,   f_cap:0, f_ma:'ma5', f_ind:'any' },
-    dividend: { f_pe:60, f_pb:20,  f_div:5,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    dividend10: { f_pe:60, f_pb:20, f_div:10, f_roe:0, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' }
-  };
+  const { TPLS, passStock } = MKLAB.screenRules;
   function tpl(name){ const t=TPLS[name]; if(!t)return; for(const k in t){ const el=document.getElementById(k); if(el){ el.value=t[k]; sync(k); } } syncDivNum(); apply(); }
   let current=[]; // 真實資料由 loadScreener() 非同步載入前，維持空陣列，不使用假資料佔位
   let dataLoaded=false;
@@ -443,24 +438,23 @@
     _applyScheduled=true;
     requestAnimationFrame(()=>{ _applyScheduled=false; applyNow(); });
   }
-  // P0-2：篩選函式。條件未啟用（使用預設「不限」值）時不過濾；條件啟用時，缺值一律不通過，
-  // 負 PE（虧損）不符合任何 PE 上限條件。ETF 不在個股篩選範圍內（由 loadScreener 排除）。
-  function passStock(s, f){
-    if (f.pe < 60){ if (s.pe == null || s.pe <= 0 || s.pe > f.pe) return false; }
-    if (f.pb < 20){ if (s.pb == null || s.pb > f.pb) return false; }
-    if (f.div > 0 && (s.div == null || s.div < f.div)) return false;
-    if (f.roe > 0 && (s.roe == null || s.roe < f.roe)) return false;
-    if (f.roa > 0 && (s.roa == null || s.roa < f.roa)) return false;
-    if (f.rsi > 0 && (s.rsi == null || s.rsi < f.rsi)) return false;
-    if (f.chg > -10 && (s.chg == null || s.chg < f.chg)) return false;
-    if (f.cap > 0 && (s.cap == null || s.cap < f.cap)) return false;
-    if (f.ma !== 'any'){ if (s.price == null || s[f.ma] == null || s.price < s[f.ma]) return false; }
-    if (f.ind !== 'any' && s.ind !== f.ind) return false;
-    return true;
+  function currentFilter(){
+    const g=id=>parseFloat(document.getElementById(id).value)||0; const indEl=document.getElementById('f_ind');
+    return { pe:g('f_pe'), pb:g('f_pb'), div:g('f_div'), roe:g('f_roe'), roa:g('f_roa'), rsi:g('f_rsi'), chg:g('f_chg'), cap:g('f_cap'), ma:document.getElementById('f_ma').value, ind:indEl?indEl.value:'any' };
+  }
+  // 示警設定存在本機，由自選股頁一起匯出
+  function addScreenAlert(){
+    const key='mklab-screen-alerts', note=document.getElementById('screenAlertNote');
+    const f=currentFilter(), name=MKLAB.screenRules.describe(f);
+    if(!name){ note.textContent='請先設定至少一個條件'; return; }
+    let list=[]; try{ list=JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){}
+    if(!list.some(x=>x.name===name)) list.push({ name:name, f:f });
+    localStorage.setItem(key, JSON.stringify(list));
+    note.innerHTML='已加入示警。到<a href="mklab-stock-watchlist.html">自選股頁</a>複製通知設定後生效。';
   }
   function applyNow(){
-    const g=id=>parseFloat(document.getElementById(id).value)||0; const pe=g('f_pe'),pb=g('f_pb'),div=g('f_div'),roe=g('f_roe'),roa=g('f_roa'),rsi=g('f_rsi'),chg=g('f_chg'),cap=g('f_cap'); const ma=document.getElementById('f_ma').value; const indEl=document.getElementById('f_ind'); const ind=indEl?indEl.value:'any';
-    const rows=current.filter(s=>passStock(s,{pe,pb,div,roe,roa,rsi,chg,cap,ma,ind}));
+    const f=currentFilter();
+    const rows=current.filter(s=>passStock(s,f));
     lastFilteredRows = rows;
     const label = dataLoaded ? `符合：${rows.length} / ${current.length} 檔` : '資料載入中…';
     document.getElementById('count').textContent=label;

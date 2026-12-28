@@ -23,12 +23,14 @@ import math
 import os
 import re
 import smtplib
+import subprocess
 import sys
 from email.message import EmailMessage
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import build_pages  # noqa: E402
 import telegram_notify  # noqa: E402
 
 SYM_RE = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,11}$")
@@ -50,7 +52,7 @@ def _price(value):
 
 
 def parse_rules(text):
-    """回傳 {"salt": str, "price": [(代號, "target"|"stop", 價格)]}。"""
+    """回傳 {"salt", "price": [(代號, "target"|"stop", 價格)], "strategy", "screen", "daily"}。"""
     try:
         doc = json.loads(text)
     except json.JSONDecodeError:
@@ -65,7 +67,135 @@ def parse_rules(text):
             price = _price(cond.get(kind))
             if price is not None:
                 rules.append((sym, kind, price))
-    return {"salt": str(doc.get("salt", "")), "price": rules}
+    strategy, screen, daily = doc.get("strategy", []), doc.get("screen", []), doc.get("daily", {})
+    if not isinstance(strategy, list) or not isinstance(screen, list) or not isinstance(daily, dict):
+        raise RulesError("格式不符，請回自選股頁重新複製整段文字")
+    for s in strategy:
+        if not (isinstance(s, dict) and SYM_RE.match(str(s.get("sym", ""))) and isinstance(s.get("key"), str)
+                and isinstance(s.get("params"), dict)):
+            raise RulesError("有無法辨識的策略條件")
+    for s in screen:
+        if not (isinstance(s, dict) and isinstance(s.get("name"), str) and isinstance(s.get("f"), dict)):
+            raise RulesError("有無法辨識的選股條件")
+    return {"salt": str(doc.get("salt", "")), "price": rules, "strategy": strategy, "screen": screen,
+            "daily": daily}
+
+
+def signals(rules, root=ROOT):
+    """用網站同一份 JavaScript 計算策略訊號與選股名單（scripts/alert_signals.js）。"""
+    if not rules["strategy"] and not rules["screen"]:
+        return {"strategy": [], "screen": []}
+    # 台股 K 線檔不含成交量；與回測頁取同一來源（美股 K 線本身就有）
+    volume = {}
+    wanted = {r["sym"] for r in rules["strategy"] if r["key"] == "volume" and not r["sym"][:1].isalpha()}
+    if wanted:
+        every = build_pages.tw_volume(root)
+        volume = {sym: every.get(sym, {}) for sym in wanted}
+    payload = json.dumps({"strategy": rules["strategy"], "screen": rules["screen"], "volume": volume})
+    try:
+        done = subprocess.run(["node", str(ROOT / "scripts" / "alert_signals.js"), str(root)], input=payload,
+                              capture_output=True, text=True, timeout=300, check=True)
+        return json.loads(done.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        # 錯誤輸出可能含代號，只印類別
+        print(f"::warning::策略與選股計算失敗（{type(exc).__name__}），本次略過")
+        return None
+
+
+ACT = {"buy": "🟢 買進訊號", "sell": "🔴 賣出訊號"}
+
+
+def secret_key(salt, *parts):
+    text = json.dumps(parts, sort_keys=True, ensure_ascii=False)
+    return hmac.new(salt.encode(), text.encode(), hashlib.sha256).hexdigest()[:24]
+
+
+def evaluate_strategy(rules, computed, state, names, *, today):
+    lines, new_state = [], {}
+    for rule, res in zip(rules["strategy"], computed):
+        key = secret_key(rules["salt"], "strategy", rule["sym"], rule["key"], rule["params"])
+        prev, bars = state.get(key), res.get("bars") or []
+        if not bars or (today - dt.date.fromisoformat(bars[-1]["d"])).days > STALE_DAYS:
+            if prev:
+                new_state[key] = prev
+            continue
+        fresh = [b for b in bars if b["d"] > prev["date"]] if prev else bars[-1:]
+        on = prev["on"] if prev else None
+        for b in fresh:
+            if b["act"] and b["act"] != on:
+                lines.append(f"{label(rule['sym'], names)}\n{ACT[b['act']]}：{res['label']}，"
+                             f"收盤 {fmt(b['c'])}（{b['d']}）")
+            on = b["act"]
+        new_state[key] = {"date": bars[-1]["d"], "on": on}
+    return lines, new_state
+
+
+def evaluate_screen(rules, computed, state, names):
+    """選股條件：第一次回報目前名單，之後只回報新符合的股票。"""
+    lines, new_state = [], {}
+    for rule, res in zip(rules["screen"], computed):
+        key = secret_key(rules["salt"], "screen", rule["f"])
+        prev, date, members = state.get(key), res.get("date"), res.get("members") or []
+        if not date or (prev and date <= prev["date"]):
+            if prev:
+                new_state[key] = prev
+            continue
+        hashed = {sym: secret_key(rules["salt"], sym) for sym in members}
+        fresh = [s for s in members if not prev or hashed[s] not in set(prev["members"])]
+        if fresh:
+            head = f"新符合 {len(fresh)} 檔" if prev else f"目前符合 {len(fresh)} 檔"
+            lines.append(f"🔎 選股「{rule['name']}」{head}（{date}）\n{listed(fresh, names)}")
+        new_state[key] = {"date": date, "members": sorted(hashed.values())}
+    return lines, new_state
+
+
+def listed(syms, names, limit=15):
+    more = f"…等 {len(syms)} 檔" if len(syms) > limit else ""
+    return "、".join(label(s, names) for s in syms[:limit]) + more
+
+
+def daily_strategy(rules, computed, state, names):
+    """每日策略結果：台股、美股各在行情日期前進時寄一次。"""
+    lines, new_state = [], {}
+    if not rules["daily"].get("strategy"):
+        return lines, new_state
+    for market, title in (("TW", "台股"), ("US", "美股")):
+        key = f"daily-strategy-{market}"
+        rows, dates = [], []
+        for rule, res in zip(rules["strategy"], computed["strategy"]):
+            if (rule["sym"][:1].isalpha()) != (market == "US") or not res.get("bars"):
+                continue
+            b = res["bars"][-1]
+            dates.append(b["d"])
+            rows.append(f"{label(rule['sym'], names)}｜{res['label']}：{ACT.get(b['act'], '無訊號')}，收盤 {fmt(b['c'])}")
+        if market == "TW":
+            for rule, res in zip(rules["screen"], computed["screen"]):
+                if res.get("date"):
+                    dates.append(res["date"])
+                    rows.append(f"選股「{rule['name']}」符合 {len(res['members'])} 檔：{listed(res['members'], names, 8)}")
+        if not dates:
+            continue
+        date = max(dates)
+        if date > state.get(key, ""):
+            lines.append("\n".join([f"📋 每日策略結果・{title}（{date}）", *rows]))
+        new_state[key] = max(date, state.get(key, ""))
+    return lines, new_state
+
+
+def evaluate_all(rules, state, *, root=ROOT, today=None):
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    lines, new_state = evaluate(rules, state, root=root, today=today)
+    computed = signals(rules, root)
+    if computed is None:
+        # 保留原本的策略紀錄，下次再算
+        return lines, {**state, **new_state}
+    names = load_names(root)
+    for more, part in (evaluate_strategy(rules, computed["strategy"], state, names, today=today),
+                       evaluate_screen(rules, computed["screen"], state, names),
+                       daily_strategy(rules, computed, state, names)):
+        lines += more
+        new_state.update(part)
+    return lines, new_state
 
 
 def load_bars(sym, root=ROOT):
@@ -176,6 +306,15 @@ def status_lines(rules, *, root=ROOT):
             continue
         mark = "已達到" if reached(kind, price, bars[-1]) else "未達到"
         lines.append(f"{label(sym, names)}：{word} {fmt(price)}，收盤 {fmt(bars[-1][3])}（{bars[-1][0]}，{mark}）")
+    computed = signals(rules, root)
+    if computed is None:
+        return lines + ["策略與選股條件計算失敗"]
+    for rule, res in zip(rules["strategy"], computed["strategy"]):
+        bars = res.get("bars")
+        now = f"{ACT.get(bars[-1]['act'], '無訊號')}（{bars[-1]['d']}）" if bars else res.get("error", "查無行情資料")
+        lines.append(f"{label(rule['sym'], names)}｜{res.get('label') or rule['key']}：{now}")
+    for rule, res in zip(rules["screen"], computed["screen"]):
+        lines.append(f"選股「{rule['name']}」符合 {len(res['members'])} 檔：{listed(res['members'], names, 8)}")
     return lines
 
 
@@ -243,18 +382,18 @@ def run(argv=None, env=None, root=ROOT):
         if not args.dry_run:
             deliver("⚠️ MKLAB-STOCK 示警設定有誤", [str(exc)], env)
         return 0
-    print(f"讀到 {len(rules['price'])} 條到價條件")
+    print(f"讀到到價 {len(rules['price'])}、策略 {len(rules['strategy'])}、選股 {len(rules['screen'])} 條條件")
 
     if args.test:
         results = deliver("🧪 MKLAB-STOCK 示警測試", status_lines(rules, root=root) or ["目前沒有任何條件"], env)
         return 0 if "SENT" in results.values() and "FAILED" not in results.values() else 1
 
     state = _read_state(args.state) if args.state else {}
-    lines, new_state = evaluate(rules, state, root=root)
-    print(f"新達到的條件：{len(lines)}")
+    lines, new_state = evaluate_all(rules, state, root=root)
+    print(f"要發送的段落：{len(lines)}")
     if args.dry_run:
         return 0
-    if lines and "SENT" not in deliver("🔔 MKLAB-STOCK 到價通知", lines, env).values():
+    if lines and "SENT" not in deliver("🔔 MKLAB-STOCK 示警", lines, env).values():
         print("::warning::沒有任何管道送達，保留原紀錄，下次更新再試")
         return 0
     if args.state:

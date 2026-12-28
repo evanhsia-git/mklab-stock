@@ -71,9 +71,9 @@ class AlertsTest(unittest.TestCase):
         state = self.root / "state.json"
         env = {"ALERT_RULES": rules_text({"2330": {"target": 100}})}
         out = io.StringIO()
-        real = alerts.evaluate
+        real = alerts.evaluate_all
         with mock.patch.object(alerts, "deliver", return_value={"telegram": "SENT"}), \
-                mock.patch.object(alerts, "evaluate", lambda r, s, root: real(r, s, root=root, today=TODAY)), \
+                mock.patch.object(alerts, "evaluate_all", lambda r, s, root: real(r, s, root=root, today=TODAY)), \
                 redirect_stdout(out):
             alerts.run(["--state", str(state)], env=env, root=self.root)
         self.assertNotIn("2330", out.getvalue())
@@ -81,7 +81,7 @@ class AlertsTest(unittest.TestCase):
 
     def test_failed_delivery_keeps_state_for_retry(self):
         state = self.root / "state.json"
-        with mock.patch.object(alerts, "evaluate", return_value=(["x"], {"k": 1})), \
+        with mock.patch.object(alerts, "evaluate_all", return_value=(["x"], {"k": 1})), \
                 mock.patch.object(alerts, "deliver", return_value={"telegram": "FAILED", "email": "SKIPPED"}), \
                 redirect_stdout(io.StringIO()):
             code = alerts.run(["--state", str(state)], env={"ALERT_RULES": rules_text({})}, root=self.root)
@@ -92,6 +92,35 @@ class AlertsTest(unittest.TestCase):
         with mock.patch.object(alerts, "deliver") as deliver, redirect_stdout(io.StringIO()):
             self.assertEqual(alerts.run([], env={}), 0)
         deliver.assert_not_called()
+
+    def test_strategy_signal_uses_site_javascript(self):
+        # 均線交叉：前幾日下跌、最後一日急漲，2 日線由下往上穿越 3 日線
+        closes = [10, 9, 8, 7, 6, 12]
+        self.bars(*[(d + 1, c, c, c) for d, c in enumerate(closes)])
+        text = json.dumps({"v": 1, "salt": "s", "strategy": [{"sym": "2330", "key": "ma", "params": {"fast": 2, "slow": 3}},
+                                                             {"sym": "2330", "key": "dip", "params": {}}],
+                           "daily": {"strategy": True}})
+        rules = alerts.parse_rules(text)
+        lines, state = alerts.evaluate_all(rules, {}, root=self.root, today=TODAY)
+        self.assertIn("買進訊號：均線交叉（2／3）", lines[0])
+        self.assertIn("每日策略結果・台股（2026-01-06）", lines[1])
+        self.assertEqual(alerts.evaluate_all(rules, state, root=self.root, today=TODAY)[0], [])
+
+    def test_screen_reports_only_new_members(self):
+        def stocks(date, rows):
+            doc = {"stocks": [{"sym": s, "pe": pe, "price_asof": date} for s, pe in rows]}
+            (self.root / "data" / "stocks.json").write_text(json.dumps(doc))
+        f = {"pe": 12, "pb": 20, "div": 0, "roe": 0, "roa": 0, "rsi": 0, "chg": -10, "cap": 0, "ma": "any", "ind": "any"}
+        rules = alerts.parse_rules(json.dumps({"v": 1, "salt": "s", "screen": [{"name": "PE≤12", "f": f}]}))
+        stocks("2026-01-07", [("1101", 10), ("2330", 20)])
+        lines, state = alerts.evaluate_all(rules, {}, root=self.root, today=TODAY)
+        self.assertIn("目前符合 1 檔", lines[0])
+        self.assertNotIn("1101", json.dumps(state))
+        stocks("2026-01-08", [("1101", 10), ("2330", 11)])
+        lines, _ = alerts.evaluate_all(rules, state, root=self.root, today=TODAY)
+        self.assertIn("新符合 1 檔", lines[0])
+        self.assertIn("2330", lines[0])
+        self.assertNotIn("1101", lines[0])
 
     def test_email(self):
         smtp = mock.MagicMock()
