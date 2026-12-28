@@ -157,6 +157,11 @@
     premium_discount: { label:'折溢價%', key:'premium_discount_pct', type:'pct', sortable:true, fmt:r=>r.premium_discount_pct!=null?cellPct(r.premium_discount_pct):'-' },
     ytd:   { label:'YTD',     type:'pct', sortable:true,  fmt:r=>cellPct(r.ytd) },
     cnt:   { label:'檔數',    type:'num', sortable:true,  fmt:r=>r.cnt!=null?r.cnt:'-' },
+    // 篩選結果加入自選（addWatchFromScreen 在篩選頁定義）
+    watchAdd: { label:'自選', type:'act', sortable:false, fmt:r=>global.MKLAB.Watch.list().some(x=>x.sym===r.sym)
+      ? '<span class="text-muted">已加入</span>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="addWatchFromScreen('${r.sym}')">加自選</button>` },
+    // 自選股符合哪些已儲存的選股條件（自選股頁填入 r.screens）
+    screens: { label:'符合策略', type:'html', sortable:false, fmt:r=>r.screens || '—' },
     alert: { label:'提醒',    type:'html',sortable:false, fmt:r=>r.alert?`<span class="alert">${r.alert}</span>`:'—' },
     del:   { label:'移除',    type:'act', sortable:false, fmt:(r,ctx)=>`<span class="del" onclick="${ctx.__cb}('${r.sym}')">✕</span>` },
 

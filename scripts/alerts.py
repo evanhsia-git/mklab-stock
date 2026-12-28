@@ -139,20 +139,31 @@ def evaluate_strategy(rules, computed, state, names, *, today):
 
 
 def evaluate_screen(rules, computed, state, names):
-    """選股條件：第一次回報目前名單，之後只回報新符合的股票。"""
+    """選股條件：第一次回報目前名單，之後回報新符合的股票。
+    只盯自選股（scope=watch）時，範圍限自選股，不再符合的也回報。"""
     lines, new_state = [], {}
     for rule, res in zip(rules["screen"], computed):
-        key = secret_key(rules["salt"], "screen", rule["f"])
+        only_watch = rule.get("scope") == "watch"
+        key = secret_key(rules["salt"], "screen", rule["f"], *(["watch"] if only_watch else []))
         prev, date, members = state.get(key), res.get("date"), res.get("members") or []
         if not date or (prev and date <= prev["date"]):
             if prev:
                 new_state[key] = prev
             continue
+        if only_watch:
+            members = [s for s in members if s in set(rules["watch"])]
         hashed = {sym: secret_key(rules["salt"], sym) for sym in members}
-        fresh = [s for s in members if not prev or hashed[s] not in set(prev["members"])]
+        before = set(prev["members"]) if prev else set()
+        fresh = [s for s in members if hashed[s] not in before]
+        scope = "（自選股）" if only_watch else ""
         if fresh:
             head = f"新符合 {len(fresh)} 檔" if prev else f"目前符合 {len(fresh)} 檔"
-            lines.append(f"🔎 選股「{rule['name']}」{head}（{date}）\n{listed(fresh, names)}")
+            lines.append(f"🔎 選股「{rule['name']}」{scope}{head}（{date}）\n{listed(fresh, names)}")
+        if only_watch:
+            # 只看目前仍在自選股的代號：從自選股移除的不算「不再符合」
+            left = [s for s in rules["watch"] if s not in members and secret_key(rules["salt"], s) in before]
+            if left:
+                lines.append(f"🚪 選股「{rule['name']}」（自選股）不再符合 {len(left)} 檔（{date}）\n{listed(left, names)}")
         new_state[key] = {"date": date, "members": sorted(hashed.values())}
     return lines, new_state
 
