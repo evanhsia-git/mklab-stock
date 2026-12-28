@@ -1,0 +1,111 @@
+"""自選股示警（scripts/alerts.py）的測試：不連網、不寄信。"""
+import datetime as dt
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import alerts  # noqa: E402
+
+TODAY = dt.date(2026, 1, 9)
+
+
+def rules_text(price):
+    return json.dumps({"v": 1, "salt": "s", "price": price})
+
+
+class AlertsTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "data" / "kline").mkdir(parents=True)
+
+    def bars(self, *rows):
+        # (日, 高, 低, 收)
+        doc = {"rows": [[f"2026-01-{d:02d}", c, h, l, c] for d, h, l, c in rows]}
+        (self.root / "data" / "kline" / "2330.json").write_text(json.dumps(doc))
+
+    def eval(self, price, state):
+        rules = alerts.parse_rules(rules_text(price))
+        return alerts.evaluate(rules, state, root=self.root, today=TODAY)
+
+    def test_notifies_once_then_again_after_leaving(self):
+        price = {"2330": {"target": 100, "stop": None}}
+        self.bars((5, 101, 90, 95))
+        lines, state = self.eval(price, {})
+        self.assertEqual(len(lines), 1)
+        self.assertIn("達目標價 100", lines[0])
+        self.assertEqual(self.eval(price, state)[0], [])          # 同一天重跑
+        self.bars((5, 101, 90, 95), (6, 105, 99, 104))
+        lines, state = self.eval(price, state)                    # 仍在條件內
+        self.assertEqual(lines, [])
+        self.bars((5, 101, 90, 95), (6, 105, 99, 104), (7, 99, 90, 92), (8, 100, 95, 99))
+        self.assertEqual(len(self.eval(price, state)[0]), 1)      # 離開後再達到（含漏跑補看）
+
+    def test_stop_uses_low_and_ignores_unreached(self):
+        self.bars((8, 110, 89, 100))
+        lines, _ = self.eval({"2330": {"target": 120, "stop": 90}}, {})
+        self.assertEqual(len(lines), 1)
+        self.assertIn("觸停損價 90", lines[0])
+
+    def test_stale_or_missing_data_is_skipped(self):
+        self.bars((1, 200, 1, 100))
+        rules = alerts.parse_rules(rules_text({"2330": {"target": 100}, "9999": {"target": 1}}))
+        self.assertEqual(alerts.evaluate(rules, {}, root=self.root, today=dt.date(2026, 3, 1))[0], [])
+
+    def test_bad_rules_rejected(self):
+        for text in ("x", "[]", '{"v":2}', rules_text({"../x": {"target": 1}}),
+                     rules_text({"2330": {"target": -1}}), rules_text({"2330": {"target": "9"}})):
+            with self.assertRaises(alerts.RulesError, msg=text):
+                alerts.parse_rules(text)
+
+    def test_log_never_shows_rules_and_state_has_no_symbols(self):
+        self.bars((8, 101, 90, 95))
+        state = self.root / "state.json"
+        env = {"ALERT_RULES": rules_text({"2330": {"target": 100}})}
+        out = io.StringIO()
+        real = alerts.evaluate
+        with mock.patch.object(alerts, "deliver", return_value={"telegram": "SENT"}), \
+                mock.patch.object(alerts, "evaluate", lambda r, s, root: real(r, s, root=root, today=TODAY)), \
+                redirect_stdout(out):
+            alerts.run(["--state", str(state)], env=env, root=self.root)
+        self.assertNotIn("2330", out.getvalue())
+        self.assertNotIn("2330", state.read_text())
+
+    def test_failed_delivery_keeps_state_for_retry(self):
+        state = self.root / "state.json"
+        with mock.patch.object(alerts, "evaluate", return_value=(["x"], {"k": 1})), \
+                mock.patch.object(alerts, "deliver", return_value={"telegram": "FAILED", "email": "SKIPPED"}), \
+                redirect_stdout(io.StringIO()):
+            code = alerts.run(["--state", str(state)], env={"ALERT_RULES": rules_text({})}, root=self.root)
+        self.assertEqual(code, 0)
+        self.assertFalse(state.exists())
+
+    def test_unset_rules_is_silent(self):
+        with mock.patch.object(alerts, "deliver") as deliver, redirect_stdout(io.StringIO()):
+            self.assertEqual(alerts.run([], env={}), 0)
+        deliver.assert_not_called()
+
+    def test_email(self):
+        smtp = mock.MagicMock()
+        self.assertEqual(alerts.send_email("t", "b", {}, smtp), "SKIPPED")
+        env = {"ALERT_EMAIL_USER": "a@example.com", "ALERT_EMAIL_PASSWORD": "ab cd"}
+        self.assertEqual(alerts.send_email("t", "b", env, smtp), "SENT")
+        server = smtp.return_value.__enter__.return_value
+        server.login.assert_called_once_with("a@example.com", "abcd")
+        smtp.side_effect = OSError("a@example.com")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(alerts.send_email("t", "b", env, smtp), "FAILED")
+        self.assertNotIn("example.com", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
