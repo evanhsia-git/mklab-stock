@@ -95,7 +95,7 @@
     },
     wlTable: {
       title: '自選股',
-      cols: ['sym', 'name', 'price', 'chg', 'pe', 'pb', 'roe', 'alert', 'notesBadge', 'del'],
+      cols: ['sym', 'name', 'price', 'chg', 'pe', 'pb', 'roe', 'screens', 'alert', 'notesBadge', 'del'],
       pageSize: 10, pagerId: 'wlPager',
     },
     pfTable: {

@@ -122,6 +122,22 @@ class AlertsTest(unittest.TestCase):
         self.assertIn("2330", lines[0])
         self.assertNotIn("1101", lines[0])
 
+    def test_watch_only_screen_reports_leaving(self):
+        def stocks(date, rows):
+            doc = {"stocks": [{"sym": s, "pe": pe, "price_asof": date} for s, pe in rows]}
+            (self.root / "data" / "stocks.json").write_text(json.dumps(doc))
+        f = {"pe": 12, "pb": 20, "div": 0, "roe": 0, "roa": 0, "rsi": 0, "chg": -10, "cap": 0, "ma": "any", "ind": "any"}
+        rules = alerts.parse_rules(json.dumps({"v": 1, "salt": "s", "watch": ["2330"],
+                                               "screen": [{"name": "PE≤12", "f": f, "scope": "watch"}]}))
+        stocks("2026-01-07", [("1101", 10), ("2330", 10)])
+        lines, state = alerts.evaluate_all(rules, {}, root=self.root, today=TODAY)
+        self.assertIn("（自選股）目前符合 1 檔", lines[0])
+        self.assertNotIn("1101", lines[0])
+        stocks("2026-01-08", [("1101", 10), ("2330", 30)])
+        lines, _ = alerts.evaluate_all(rules, state, root=self.root, today=TODAY)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("不再符合 1 檔", lines[0])
+
     def test_risk_holding_and_digest(self):
         rows = [(d, 100, 100, 100) for d in range(1, 8)] + [(8, 100, 80, 80)]
         self.bars(*rows)

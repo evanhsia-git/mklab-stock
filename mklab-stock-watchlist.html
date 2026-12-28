@@ -83,6 +83,7 @@
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
 <script src="assets/js/table-views.js"></script>
+<script src="assets/js/screener-rules.js"></script>
 <script>
   let priceMap = {};
   let wlTable = null;
@@ -102,6 +103,7 @@
   function render() {
     const rows = MKLAB.Watch.decorate(priceMap).map(r => {
       r.alert = alertText(r);
+      r.screens = matchedScreens(r.sym);
       // 美股列標示幣別（USD），避免與台股 NT$ 價格混淆；台股維持原樣
       const pm = priceMap[r.sym];
       if (pm && pm.market === 'US') r.name = (r.name || '') + ' (US$)';
@@ -195,8 +197,22 @@
         list.splice(index, 1);
         localStorage.setItem(key, JSON.stringify(list));
         renderRuleList();
+        render();
       };
-      row.append(text, del);
+      row.append(text);
+      if (key === SCREEN_KEY) {
+        // 範圍：全部個股（通知新符合者）或只看自選股（符合與不再符合都通知）
+        const scope = document.createElement('select');
+        scope.innerHTML = '<option value="all">通知全部個股</option><option value="watch">只盯自選股</option>';
+        scope.value = loadList(key)[index].scope === 'watch' ? 'watch' : 'all';
+        scope.onchange = () => {
+          const list = loadList(key);
+          list[index].scope = scope.value;
+          localStorage.setItem(key, JSON.stringify(list));
+        };
+        row.append(scope);
+      }
+      row.append(del);
       box.append(row);
     };
     const names = { ma: '均線交叉', rsi: 'RSI 超買超賣', kd: 'KD 交叉', macd: 'MACD 交叉', breakout: '突破與停損停利', volume: '成交量突破' };
@@ -258,6 +274,16 @@
     document.getElementById('alertsDoc').href = `https://github.com/${owner}/${repo}/blob/main/docs/ALERTS.md`;
   }
 
+  // 這檔股票目前符合哪些已儲存的選股條件（只涵蓋台股個股，與篩選頁同一套判斷）
+  let screenRows = {};
+  function matchedScreens(sym) {
+    const row = screenRows[sym];
+    if (!row) return '';
+    const box = document.createElement('span');
+    box.textContent = loadList(SCREEN_KEY).filter(x => MKLAB.screenRules.passStock(row, x.f)).map(x => x.name).join('；');
+    return box.innerHTML;
+  }
+
   // 提醒文字：依最新收盤價判斷是否達目標價或停損價；未設定則沿用原本的異常漲跌提示
   function alertText(r) {
     const a = loadAlerts()[r.sym];
@@ -276,6 +302,7 @@
   MKLAB.data.json('stocks').then(meta => {
     const d = meta && meta.stocks;
     if (d && Array.isArray(d)) {
+      d.filter(s => (s.security_type || 'stock') === 'stock').forEach(s => { screenRows[s.sym] = MKLAB.screenRules.fromStock(s); });
       d.forEach(s => { priceMap[s.sym] = { price: s.price, chg: s.chg, pe: s.pe, pb: s.pb, roe: s.roe, alert: null, name: s.name, market: 'TW' }; });
     }
     // 美股：data/us-stock/ 的個股資料，只加入「台股沒有的代號」，避免蓋掉台股同代號資料
