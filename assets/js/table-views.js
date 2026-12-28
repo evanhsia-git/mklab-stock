@@ -45,7 +45,7 @@
     // ── US 頁 ──
     usStockTable: {
       title: '美國個股',
-      cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
+      cols: ['sym', 'name', 'watchAdd', 'price', ...PERIOD_COLS, 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
       defaultSort: 'cap_fmt', pageSize: 10, pagerId: 'usStockPager', dailyLimit: false,
     },
     usEtfTable: {
