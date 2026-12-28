@@ -2,13 +2,17 @@
   "meta": {
     "data_domain": "tw-stock-twse",
     "data_category": "corporate",
-    "as_of": "2026-05-28",
-    "published_at": "2026-12-24T12:22:30+08:00",
+    "as_of": "2026-05-31",
+    "published_at": "2026-12-29T03:36:07+08:00",
     "source": "TWSE 除權除息、減資、變更股票面額、暫停交易；公開資訊觀測站重大訊息",
     "schema_version": "2.0.0",
-    "record_count": 16,
+    "record_count": 22,
     "month": "2026-05",
-    "market": "TW"
+    "market": "TW",
+    "filing_days": [
+      "2026-05-30",
+      "2026-05-31"
+    ]
   },
   "columns": ["symbol", "event_date", "event_type", "ref", "value", "detail"],
   "events": [
@@ -27,6 +31,12 @@
 ["1702","2026-05-28","dividend","TWSE",1.6,null],
 ["1708","2026-05-28","dividend","TWSE",1.6,null],
 ["3717","2026-05-28","rights","TWSE",20.0,"per_1000=127.9934552"],
-["4585","2026-05-28","dividend","TWSE",1.0,null]
+["4585","2026-05-28","dividend","TWSE",1.0,null],
+["2327","2026-05-30","filing","182241",null,"第14款"],
+["2412","2026-05-30","filing","040445",null,"第18款"],
+["2412","2026-05-30","filing","040505",null,"第21款"],
+["3432","2026-05-30","filing","191714",null,"第51款"],
+["2317","2026-05-31","filing","100231",null,"第12款"],
+["2535","2026-05-31","filing","150657",null,"第20款"]
   ]
 }
