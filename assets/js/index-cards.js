@@ -30,32 +30,13 @@
     return gap || missing ? null : window.reduce((sum, r) => sum + r.close, 0) / n;
   }
 
-  /** 橫式漸層條：左低右高，刻度是均線（上下交錯避免重疊），圓點是現價 */
-  function bar(price, lines, id) {
-    const known = lines.filter(l => l.value != null);
-    if (!known.length) {
-      return '<svg viewBox="0 10 186 68" class="ix-bar" role="img" aria-label="均線資料累積中"><rect x="4" y="40" width="178" height="8" rx="4" class="ix-empty"/>' +
-        '<text x="93" y="68" font-size="11.5" text-anchor="middle" class="ix-muted">均線資料累積中</text></svg>';
-    }
-    const all = known.map(l => l.value).concat(price);
-    const low = Math.min(...all), span = Math.max(...all) - low || 1;
-    const x = v => 12 + (v - low) / span * 162;
-    const sorted = [...known].sort((a, b) => a.value - b.value);
-    let marks = '';
-    for (const up of [true, false]) {
-      const side = sorted.filter((l, i) => (i % 2 === 0) === up);
-      const at = side.map(l => Math.max(24, Math.min(162, x(l.value))));
-      for (let i = 1; i < at.length; i++) at[i] = Math.max(at[i], at[i - 1] + 52);
-      for (let i = at.length - 1; i >= 0; i--) at[i] = Math.min(at[i], i === at.length - 1 ? 162 : at[i + 1] - 52);
-      side.forEach((l, i) => {
-        const real = x(l.value);
-        marks += `<path d="${up ? `M${at[i]} 31L${real} 37V46` : `M${at[i]} 57L${real} 51V42`}" class="ix-tick"/>` +
-          `<text x="${at[i]}" y="${up ? 24 : 72}" font-size="11.5" text-anchor="middle" class="ix-ink">${l.name}</text>`;
-      });
-    }
-    return `<svg viewBox="0 10 186 68" class="ix-bar" role="img" aria-label="現價與均線的相對位置">
-      <defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#3b6ea8"/><stop offset=".45" stop-color="#8fb8e8"/><stop offset=".75" stop-color="#f2d27a"/><stop offset="1" stop-color="#e58a62"/></linearGradient></defs>
-      <rect x="4" y="40" width="178" height="8" rx="4" fill="url(#${id})"/>${marks}<circle cx="${x(price)}" cy="44" r="8" class="ix-dot"/></svg>`;
+  /** 每條均線一列燈號：站上或跌破、差距百分比；資料不足的線以灰色列出 */
+  function lamps(price, lines) {
+    return lines.map(l => {
+      if (l.value == null) return `<div class="ix-lamp"><span>${l.name}</span><em>資料累積中</em></div>`;
+      const diff = (price / l.value - 1) * 100, up = diff >= 0;
+      return `<div class="ix-lamp ${up ? 'ix-above' : 'ix-below'}"><span>${l.name}</span><b>${up ? '▲ 站上' : '▼ 跌破'}</b><b>${Math.abs(diff).toFixed(1)}%</b></div>`;
+    }).join('');
   }
 
   function status(price, lines) {
@@ -74,18 +55,14 @@
     const change = last.change != null ? last.change : price - rows[rows.length - 2].close;
     const lines = LINES.map(l => ({ ...l, value: average(rows, l.n, tradingDays) }));
     const cls = global.MKLAB.chgClass;
-    const values = lines.map(l => {
-      const diff = l.value == null ? null : (price / l.value - 1) * 100;
-      return `<div><small>${l.name}</small><b>${l.value == null ? '資料不足' : fmt(l.value, 0)}` +
-        `${diff == null ? '' : ` <span class="${cls(diff)}">${signed(diff)}</span>`}</b></div>`;
-    }).join('');
+    const values = lines.map(l => `<div><small>${l.name}</small><b>${l.value == null ? '—' : fmt(l.value, 0)}</b></div>`).join('');
     return `<section class="bs-card">
       <div class="bs-head"><h2>${card.title}</h2><span>${last.date.replace(/-/g, '/')}｜<a class="link" href="${card.url}" target="_blank" rel="noopener">資料來源</a></span></div>
       <div class="um-row">
         <div class="bs-text"><div class="ix-price">${fmt(price, card.digits)}</div>
           <span class="${cls(change)}">${change >= 0 ? '▲' : '▼'}${fmt(Math.abs(change), 0)}（${signed(change / (price - change) * 100)}）</span>
           <strong class="ix-status">${status(price, lines)}</strong></div>
-        <div>${bar(price, lines, 'ix-grad-' + key)}</div>
+        <div class="ix-lamps">${lamps(price, lines)}</div>
       </div>
       <div class="ix-values">${values}</div>
     </section>`;
