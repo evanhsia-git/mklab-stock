@@ -2004,7 +2004,8 @@ process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 const assert = require('assert');
 const { loadScript } = require('./_js');
 const core = loadScript('assets/js/mklab-core.js').exports;
-const etf = loadScript('assets/js/etf-screener.js', { window: { MKLAB: { etfFee: core.etfFee } } }).exports;
+const strategyTemplates = require('../assets/js/strategy-templates.js');
+const etf = loadScript('assets/js/etf-screener.js', { window: { MKLAB: { etfFee: core.etfFee, strategyTemplates } } }).exports;
 let pass = 0, fail = 0;
 function t(name, fn) { try { fn(); pass++; console.log('PASS', name); } catch (e) { fail++; console.log('FAIL', name + ' :: ' + e.message); } }
 const today = new Date('2026-12-27T00:00:00');
