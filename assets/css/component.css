@@ -275,7 +275,9 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .page-portfolio .sc-dim .val { font-size: 20px; font-weight: 700; }
 .page-portfolio .sc-bar { height: 6px; border-radius: 3px; background: var(--bg); margin-top: 6px; overflow: hidden; }
 .page-portfolio .sc-bar i { display: block; height: 100%; border-radius: 3px; }
-.page-portfolio .sc-rating { font-size: 22px; font-weight: 800; }
+.page-portfolio .sc-stock { margin: 0 0 12px; padding: 12px; }
+.page-portfolio .sc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.page-portfolio .sc-rating { font-size: 15px; font-weight: 800; white-space: nowrap; }
 .page-portfolio .sc-upgrade { font-size: 13px; margin-top: 8px; }
 .page-portfolio .pf-actions { margin: 14px 0; display: flex; gap: 10px; flex-wrap: wrap; }
 /* 列印／PDF：僅影響 Portfolio 頁 */
@@ -518,3 +520,40 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .watch-add svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .watch-add.done { color: var(--muted); cursor: default; }
 .watch-add.done:hover { background: transparent; }
+
+/* 篩選頁：備註鈕、策略範本列、條件格 */
+.page-screener .scr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.page-screener .scr-head h3 { margin: 0; }
+.page-screener .note-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; color: var(--link); background: transparent; border: 1px solid var(--border); border-radius: 50%; cursor: pointer; }
+.page-screener .note-btn[aria-expanded="true"] { background: var(--card); border-color: var(--link); }
+.page-screener .note-box { padding: 8px 12px 1px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.page-screener .strategy-toggle { padding: 4px 0; font-size: 14px; font-weight: 700; color: var(--ink); background: transparent; border: none; cursor: pointer; }
+.page-screener .strategy-toggle::after { content: " ▸"; color: var(--muted); }
+.page-screener .strategy-toggle[aria-expanded="true"]::after { content: " ▾"; }
+.page-screener .strategy-head { margin: 4px 0; }
+.page-screener .strategy-note { margin: 0 0 8px; }
+.page-screener .layout > div { min-width: 0; }   /* 寬表格在自己的框內橫向捲動，不撐破整頁 */
+.page-screener .cond-grid .row label { white-space: nowrap; flex-shrink: 0; }
+.page-screener .cond-grid input[type="range"] { min-width: 40px; }
+.page-screener #f_divNum { width: 46px !important; }
+/* 手機：面板滿版時，策略模板排四欄、條件排兩欄（名稱在上、控制項在下） */
+@media (max-width: 640px) {
+  .page-screener .tpl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .page-screener #scrEtfPane .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .page-screener .tpl-grid label { text-align: center; padding: 6px 2px; }
+  .page-screener .cond-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-bottom: 12px; }
+  .page-screener .cond-grid .cond { min-width: 0; margin: 0; }
+  .page-screener .cond-grid .cond.wide { grid-column: 1 / -1; }
+  .page-screener .cond-grid .row { flex-wrap: wrap; justify-content: flex-start; gap: 2px 4px; padding: 0; }
+  .page-screener .cond-grid .row label { flex: 1; width: auto; }
+  .page-screener .cond-grid .row input[type="range"] { order: 1; flex: 0 0 100%; width: 100%; min-width: 0; height: 30px; margin: 0; padding: 0; border: 0; }
+  .page-screener .cond-grid .row input:not([type="range"]),
+  .page-screener .cond-grid .row select { order: 1; flex: 1; width: 0; min-width: 0; height: 32px; }
+  .page-screener .cond-grid .row label[for] { flex: 0 0 100%; }
+  .page-screener .cond-grid .row label[for] ~ span { order: 2; }
+  /* 殖利率：數字框本身就是目前值，不再重複顯示 */
+  .page-screener #v_div { display: none; }
+  .page-screener .cond-grid .row input#f_divNum { order: 0; flex: none; width: 52px !important; height: 24px; margin: 0 !important; }
+  .page-screener .cond-grid .row:has(select#f_ind) label,
+  .page-screener .cond-grid .row:has(select#f_ma) label { flex: 0 0 100%; }
+}

@@ -373,8 +373,8 @@
         const next = RATINGS.find(rt => sc.total < rt.min);
         const upgrade = next ? `<div class="sc-upgrade">⬆️ 距 <b>${next.label}</b> 還差 <b>${(next.min - sc.total).toFixed(1)} 分</b>——最弱維度：<b>${weakest.k}（${weakest.v}/${weakest.cap}）</b>，${weakest.tip}</div>`
                              : `<div class="sc-upgrade">🏆 已是最高評級。</div>`;
-        return `<div style="margin-bottom:14px;">
-          <div class="card" style="margin:0 0 8px;padding:10px 12px;">
+        return `<div class="card sc-stock">
+          <div class="sc-head">
             <b>${row.sym} ${row.name}</b>
             <span class="sc-rating portfolio-score-rating" style="--score-rating-color:${sc.rating.color}">${sc.rating.label}　${sc.total.toFixed(0)}<span class="text-muted text-sm">/100</span></span>
           </div>
