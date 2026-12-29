@@ -1,8 +1,8 @@
 {
   "meta": {
-    "as_of": "2026-12-29 21:52:39 UTC",
+    "as_of": "2026-12-29 23:06:16 UTC",
     "trade_date": "2026-12-29",
-    "finalized": false,
+    "finalized": true,
     "source": "Yahoo Finance (yfinance)",
     "note": "候選池=index-universe(S&P500)＋index-holdings(VOO/QQQ/SOXX/DIA) 成分股，抓即時市值後本機排序取前 600 大；非官方交易所資料，僅供研究參考，非投資建議。",
     "candidate_pool_size": 525,
@@ -15549,7 +15549,7 @@
       "chg_20d": -4.75,
       "chg_60d": -4.26,
       "chg_120d": 3.3,
-      "chg_180d": 10.92,
+      "chg_180d": 10.91,
       "chg_1y": 20.18
     },
     {
