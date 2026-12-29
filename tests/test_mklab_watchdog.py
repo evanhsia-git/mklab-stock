@@ -3228,6 +3228,24 @@ class TimerAndLateStartTests(unittest.TestCase):
         self.assertIn("needs.wait.outputs.waited == 'true'", yml)
         self.assertIn("inputs.timer == '1' && 'timer'", yml)
 
+    def test_verified_no_close_rows_do_not_rerun_tw_stock(self):
+        us = self._load("update_state_noclose_test", "scripts/update_state.py")
+        import tempfile
+        row = {"sym": "1213", "price_asof": "2026-12-28", "reason": "missing_close"}
+        market = {"status": "partial", "rows_on_target": 10, "pending_rows": 1, "pending_symbols": [row]}
+        done = {"status": "complete", "rows_on_target": 2, "pending_rows": 0, "pending_symbols": []}
+        rec = {"markets": {"TWSE": market, "TPEX": done}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "reg.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"symbols": {"1213": {"no_close": ["2026-12-28"]}}}, f)
+            self.assertTrue(us._only_verified_no_close(rec, "2026-12-28", path))
+            market["pending_symbols"] = [dict(row, sym="2330")]  # 未核實 → 照舊重跑
+            self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", path))
+            market["pending_symbols"] = [dict(row, reason="stale_or_missing_date")]
+            self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", path))
+        self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", os.path.join(tmp, "none.json")))
+
 
 if __name__ == "__main__":
     unittest.main()
