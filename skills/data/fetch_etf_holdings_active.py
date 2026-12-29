@@ -1413,8 +1413,10 @@ def main():
     outdated = []
     for m in mdoc.get("etfs") or []:
         sym, entry = m.get("sym"), holdings.get(m.get("sym"))
-        if entry is None or sym in chosen or (only and sym not in only):
+        # 自動建檔的新上市 ETF 還沒有持股紀錄，一併納入（發行商沒有官網 adapter 時走第三方）
+        if (entry is None and not m.get("seeded_from")) or sym in chosen or (only and sym not in only):
             continue
+        entry = entry or {}
         issuer = m.get("issuer") or entry.get("issuer") or ""
         src = refresh_source(sym, issuer)
         if entry.get("stale") or _dr.is_holding_outdated(entry, today, REFRESH_AFTER_DAYS) or (

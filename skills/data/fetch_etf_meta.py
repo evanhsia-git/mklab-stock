@@ -69,6 +69,12 @@ def build_etfs(twse, tpex, prev_etfs, notes=None, pending_syms=()):
         preserved["meta_scope"] = "previous_preserved"
         etfs.append(preserved)
         preserved_syms.append(sym)
+    # E) 由官方基金清單自動建檔（seed_new_etfs.py）、篩選器尚未收錄者同樣保留
+    present |= set(preserved_syms)
+    for sym, prev in sorted(prev_by_sym.items()):
+        if prev.get("seeded_from") and sym not in present:
+            etfs.append(dict(prev))
+            preserved_syms.append(sym)
     if preserved_syms:
         notes.append("端點未含 U 尾期貨 ETF 或新上市 ETF，從上次結果完整保留 "
                      f"{len(preserved_syms)} 檔：{'/'.join(preserved_syms)}")

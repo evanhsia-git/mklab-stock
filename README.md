@@ -170,7 +170,7 @@ mklab-stock/
     │   ├── us-stocks.json、us-etfs.json    【每日】最新行情
     │   ├── kline/{代號}.json               【每日】個股 K 線
     │   ├── us-edgar.json                   【每家每 15 天】SEC 財報
-    │   └── index-universe.json             【手動】指數成分股名單
+    │   └── index-universe.json             【每月 2 日起】指數成分股名單
     ├── index-holdings/                     【每月 2 日起】VOO、QQQ、SOXX、DIA 持股
     │
     │   ── 股價、公司行為與系統紀錄 ──
@@ -193,6 +193,8 @@ mklab-stock/
     │   └── 其餘                            【手動】備援與說明檔（twse_etf.csv 每日更新）
     └── schema/                             【手動】資料格式規格，共 11 份
 ```
+
+新上市台股 ETF 在交易所篩選器收錄前，由 `skills/data/seed_new_etfs.py` 依證交所基金清單自動建檔（台股 ETF 班次）。
 
 六大領域月份檔共用一份規格 `data/schema/v2.2-domain-separation.schema.json`，路徑由 `skills/data/market_months.py` 的 `month_path()` 統一產生；舊資料在新架構完成並驗證後才會退役。網站建置時由 `market` 月份檔另外產生 `data/{領域}/history/{代號}.json`，不存進儲存庫。
 
