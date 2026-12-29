@@ -26,6 +26,8 @@ version: 1.0
 - `compute_indicators.py` — 技術指標計算（MA5/10/20/30、RSI14、MACD、KD），純讀取本地
   `data/history/*.json` 逐日快照做數學計算，不對外發送任何請求，計算結果直接寫回
   `data/stocks.json` 既有紀錄，不新增任何前端下載檔案
+- `compute_signals.py` — 相對強度評分、趨勢模板、進出榜、訊號成績單、市場寬度歷史，只讀
+  `data/tw-stock-twse/` 的行情與公司事件月份檔，輸出 `data/tw-signals.json`（`mklab-stock-strength.html` 使用）
 - `fetch_tdcc_shareholders.py` — 集保股權分散每週存檔（`.github/workflows/tdcc-weekly.yml`，週六日一）：
   原始各級資料存 `data/raw/tdcc/`，上市個股週摘要存 `data/tw-stock-twse/shareholders/`，兩者都不上網站
 

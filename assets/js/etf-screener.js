@@ -19,14 +19,8 @@
     'e_rsi','e_ma','e_kd','e_pos','e_hold','e_holdw','e_top10','e_issuer'];
   const SELECT_DEFAULTS = { e_freq:'any', e_period:'chg_3m', e_ma:'any', e_kd:'any', e_pos:'any', e_issuer:'any' };
 
-  const TEMPLATES = {
-    blank:    { cats:[], values:{} },
-    lowfee:   { cats:['market_cap'],    values:{ e_fee:'0.5', e_aum:'100' } },
-    highdiv:  { cats:['dividend_high'], values:{ e_div:'5', e_aum:'100' } },
-    monthly:  { cats:[],                values:{ e_freq:'月配', e_div:'5', e_aum:'100' } },
-    bond:     { cats:['bond'],          values:{ e_div:'4', e_prem:'1', e_aum:'100' } },
-    momentum: { cats:[],                values:{ e_period:'chg_3m', e_perf:'0.01', e_ma:'ma30', e_rsi:'50' } },
-  };
+  // 模板內容在 strategy-templates.js
+  const TEMPLATES = global.MKLAB.strategyTemplates.byId('etf');
 
   function defaultValues(){
     return Object.fromEntries(FIELDS.map(id => [id, SELECT_DEFAULTS[id] || '']));

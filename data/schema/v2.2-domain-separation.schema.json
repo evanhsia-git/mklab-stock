@@ -126,6 +126,21 @@
           "required_fields": ["symbol", "date", "score", "momentum", "volatility", "safe_haven", "junk_bond", "breadth", "vix"],
           "note": "symbol 為 us_fear_greed；date 為美股交易日。score 為 momentum、volatility、safe_haven、junk_bond、breadth 五項百分位（0～100，越高越貪婪）的平均，vix 為當天 VIX 收盤。算法見 skills/data/fetch_us_sentiment.py。每個月份檔都含最近 30 個交易日。"
         },
+        "global-market-futures-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "台指期與富台指近月每日收盤月份檔（逐日累積）",
+          "status": "active",
+          "category": "futures",
+          "data_type": "list",
+          "data_key": "futures",
+          "key_fields": ["symbol", "date"],
+          "min_records": 1,
+          "allow_empty": false,
+          "row_format": "compact",
+          "columns": {"symbol": "string", "date": "date", "contract": "string", "close": "number", "change": ["number", "null"], "settlement": ["number", "null"]},
+          "required_fields": ["symbol", "date", "contract", "close"],
+          "note": "symbol 為 TX（臺股期貨）或 TWN（SGX 富台指）；contract 為近月合約到期月份 YYYYMM。TX 的 close 為一般交易時段收盤價，TWN 的 close 為每日結算價；change 為同一合約的漲跌點數。不做換月調整。"
+        },
         "global-market-economics-YYYY-MM.json": {
           "type": "monthly",
           "description": "經濟指標月份檔（國發會景氣對策信號）",

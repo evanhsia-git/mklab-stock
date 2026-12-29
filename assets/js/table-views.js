@@ -28,27 +28,29 @@
       cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'pe', 'pb', 'roe', 'cap'],
       defaultSort: 'cap', pageSize: 10, pagerId: 'cap10Pager', fieldMap: { cap: 'market_cap' },
     },
+    etf10: {
+      // 2026-12-02（Ivan 指示）：殖利率% 欄隱藏——來源資料尚未完整且未驗證，準備好再開放
+      title: '台股 ETF 市值前 10 大',
+      cols: ['sym', 'name', 'watchAdd', 'price', ...PERIOD_COLS, 'net_assets_100m', 'listing_date'],
+      defaultSort: 'net_assets_100m', pageSize: 10, pagerId: 'etf10Pager',
+    },
+
+    // ── Screener 頁 ──
     dailyPicks: {
       title: '每日精選股票 TOP 10',
       cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'pe', 'pb', 'roe', 'score'],
       defaultSort: 'score', pageSize: 0,
     },
-    etf10: {
-      // 2026-12-02（Ivan 指示）：殖利率% 欄隱藏——來源資料尚未完整且未驗證，準備好再開放
-      title: '台股 ETF 市值前 10 大',
-      cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'net_assets_100m', 'listing_date'],
-      defaultSort: 'net_assets_100m', pageSize: 10, pagerId: 'etf10Pager',
-    },
 
     // ── US 頁 ──
     usStockTable: {
       title: '美國個股',
-      cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
+      cols: ['sym', 'name', 'watchAdd', 'price', ...PERIOD_COLS, 'pe', 'pb', 'roe', 'div', 'cap_fmt'],
       defaultSort: 'cap_fmt', pageSize: 10, pagerId: 'usStockPager', dailyLimit: false,
     },
     usEtfTable: {
       title: '美股 ETF',
-      cols: ['sym', 'name', 'price', ...PERIOD_COLS, 'yield', 'expense_ratio', 'assets_fmt'],
+      cols: ['sym', 'name', 'watchAdd', 'price', ...PERIOD_COLS, 'yield', 'expense_ratio', 'assets_fmt'],
       defaultSort: 'assets_fmt', pageSize: 10, pagerId: 'usEtfPager', dailyLimit: false,
     },
 
@@ -65,6 +67,28 @@
       defaultSort: 'chg1d', pageSize: 10, pagerId: 'indDetailPager', fieldMap: { cap: 'market_cap' },
     },
 
+    // ── 強勢股頁 ──
+    sigWatchTable: {
+      title: '我的自選相對強度',
+      cols: ['sym', 'name', 'price', 'chg', 'rs', 'missing'],
+      defaultSort: 'rs', pageSize: 0,
+    },
+    sigPassTable: {
+      title: '通過趨勢模板',
+      cols: ['sym', 'name', 'price', 'chg', 'rs', 'rs_1m', 'rs_3m', 'from_high', 'since', 'ind'],
+      defaultSort: 'rs', pageSize: 10, pagerId: 'sigPassPager',
+    },
+    sigNearTable: {
+      title: '只差一條',
+      cols: ['sym', 'name', 'price', 'chg', 'rs', 'missing', 'ind'],
+      defaultSort: 'rs', pageSize: 10, pagerId: 'sigNearPager',
+    },
+    sigRsTable: {
+      title: '全部相對強度評分',
+      cols: ['sym', 'name', 'price', 'chg', 'rs', 'rs_1m', 'rs_3m', 'rs_12m', 'from_high', 'above_low', 'ind'],
+      defaultSort: 'rs', pageSize: 10, pagerId: 'sigRsPager',
+    },
+
     // ── 篩選頁 ──
     resTable: {
       // 訪客可在頁面上勾選欄位（COL_GROUPS 為可選清單），這裡是預設值；代號、名稱固定顯示
@@ -75,7 +99,7 @@
     etfScrTable: {
       // 勾選「顯示前 10 大成份股」時，頁面會另外加上 holdings10 欄
       title: 'ETF 篩選結果',
-      cols: ['sym', 'name', 'price', 'chg', 'div', 'net_assets_100m', 'premium_discount', 'management_fee', 'custody_fee', 'total_fee', 'listing_date'],
+      cols: ['sym', 'name', 'watchAdd', 'price', 'chg', 'div', 'net_assets_100m', 'premium_discount', 'management_fee', 'custody_fee', 'total_fee', 'listing_date'],
       defaultSort: 'net_assets_100m', pageSize: 10, pagerId: 'etfScrPager',
     },
     dvTable: {
@@ -93,7 +117,7 @@
     },
     wlTable: {
       title: '自選股',
-      cols: ['sym', 'name', 'price', 'chg', 'pe', 'pb', 'roe', 'alert', 'notesBadge', 'del'],
+      cols: ['sym', 'name', 'price', 'chg', 'pe', 'pb', 'roe', 'screens', 'alert', 'notesBadge', 'del'],
       pageSize: 10, pagerId: 'wlPager',
     },
     pfTable: {

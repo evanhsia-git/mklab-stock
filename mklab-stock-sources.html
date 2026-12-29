@@ -47,11 +47,12 @@
 <tr><td>月營收、融資融券</td><td><code>data/market-extras.json</code></td><td><span class="ap-applied">官方</span> TWSE <code>t187ap05_L</code>、<code>MI_MARGN</code></td><td>篩選</td></tr>
 <tr><td>暫停交易、休市日</td><td><code>data/market-extras.json</code>、<code>data/reference/market-holidays.json</code></td><td><span class="ap-applied">官方</span> TWSE <code>TWTAWU</code>、<code>holidaySchedule</code>（<code>market-holidays.json</code> 依證交所公告人工登錄）</td><td>停牌標示、資料管線</td></tr>
 <tr><td>MA、RSI、KD、MACD、各期漲跌</td><td><code>data/stocks.json</code></td><td>本站用官方每日行情自算（<code>data/history/</code>）</td><td>篩選、研究</td></tr>
-<tr><td>個股日 K</td><td><code>data/kline/{代號}.json</code></td><td>本站由 <code>data/history/</code> 產生</td><td>研究、回測、報酬率比較</td></tr>
+<tr><td>個股日 K</td><td><code>data/tw-stock-twse/history/{代號}.json</code></td><td>部署時由行情月檔產生</td><td>研究、回測、報酬率比較</td></tr>
 <tr><td>產業彙總</td><td><code>data/industry.json</code></td><td>本站自算</td><td>產業</td></tr>
 <tr><td>分割、減資等公司行為</td><td><code>data/corporate-actions.json</code></td><td><span class="ap-applied">官方</span>公告登記，人工核實</td><td>回測、報酬率還原</td></tr>
 <tr><td>每日摘要、RSS</td><td><code>data/digest/digest-YYYY-MM.json</code>、<code>rss.xml</code></td><td>本站自算；大盤值取自 TWSE <code>MI_INDEX</code></td><td>每日摘要</td></tr>
 </tbody></table></div>
+<p class="src-note">尚未收錄：資本支出（自由現金流用）。官方有提供，但抓取時間長，暫不抓取，見<a href="mklab-stock-sources.html#tw-capex">說明</a>。</p>
 <h3>台股 ETF</h3>
 <div class="table-wrap"><table><thead><tr><th>資料</th><th>存放檔案</th><th>來源</th><th>用在哪裡</th></tr></thead><tbody>
 <tr><td>行情</td><td><code>data/stocks.json</code>、<code>data/tw-etf/market/tw-etf-market-YYYY-MM.json</code></td><td><span class="ap-applied">官方</span> TWSE <code>STOCK_DAY_ALL</code>、TPEx <code>tpex_mainboard_daily_close_quotes</code></td><td>篩選、首頁、組合</td></tr>
@@ -65,16 +66,16 @@
 <p class="muted-small-top">篩選頁的 ETF 分頁條件篩選（2026-12-27 上線）讀上表的 <code>stocks</code>、<code>etf-meta</code>、<code>etf-classified</code>、<code>etf-holdings</code>、<code>etf-nav</code>、<code>etf-yield</code>、<code>tw-etf-fees</code>；漲跌幅只算價格，不含配息。</p>
 <h3>美股個股</h3>
 <div class="table-wrap"><table><thead><tr><th>資料</th><th>存放檔案</th><th>來源</th><th>用在哪裡</th></tr></thead><tbody>
-<tr><td>名稱、產業、PE、PB、ROE、EPS、殖利率、市值、現金流與負債</td><td><code>data/us-stock/us-stock-info.json</code>（備援 <code>data/us/us-stocks.json</code>）</td><td><span class="ap-imported">第三方</span> Yahoo Finance（yfinance）</td><td>美股、篩選（DCF 估值）、自選</td></tr>
+<tr><td>名稱、產業、PE、PB、ROE、EPS、殖利率、市值、現金流與負債</td><td><code>data/us-stock/us-stock-info.json</code>（備援 <code>data/us/us-stocks.json</code>）</td><td><span class="ap-imported">第三方</span> Yahoo Finance（yfinance）</td><td>美股、篩選（DCF 估值；自由現金流另取 <code>data/us-stock/financial/</code> 的 SEC 財報）、自選</td></tr>
 <tr><td>每日行情</td><td><code>data/us-stock/market/us-stock-market-YYYY-MM.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>美股、自選</td></tr>
-<tr><td>一年日 K</td><td><code>data/us/kline/</code>；部署時產生 <code>data/us/ohlc/</code>、<code>data/market-closes/us.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>回測、報酬率比較</td></tr>
+<tr><td>一年日 K</td><td>部署時由行情月檔產生 <code>data/us-stock/history/</code>、<code>data/market-closes/us.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>回測、報酬率比較</td></tr>
 <tr><td>抓哪些股票（成分股清單）</td><td><code>data/us/index-universe.json</code>、<code>data/index-holdings/</code></td><td><span class="ap-imported">第三方</span> Wikipedia（手動更新）＋下方指數 ETF 持股</td><td>資料管線</td></tr>
 </tbody></table></div>
 <h3>美股 ETF</h3>
 <div class="table-wrap"><table><thead><tr><th>資料</th><th>存放檔案</th><th>來源</th><th>用在哪裡</th></tr></thead><tbody>
 <tr><td>規模、費用率、殖利率、淨值、各期報酬</td><td><code>data/us-etf/us-etf-info.json</code>（備援 <code>data/us/us-etfs.json</code>）</td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>美股、首頁</td></tr>
 <tr><td>每日行情</td><td><code>data/us-etf/market/us-etf-market-YYYY-MM.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>美股、首頁</td></tr>
-<tr><td>一年日 K</td><td><code>data/us/kline/</code>（部署時產生 <code>data/us/ohlc/</code>）</td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>回測、報酬率比較</td></tr>
+<tr><td>一年日 K</td><td>部署時由行情月檔產生 <code>data/us-etf/history/</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>回測、報酬率比較</td></tr>
 </tbody></table></div>
 <h3>指數、全球市場、總經</h3>
 <div class="table-wrap"><table><thead><tr><th>資料</th><th>存放檔案</th><th>來源</th><th>用在哪裡</th></tr></thead><tbody>
@@ -282,6 +283,9 @@ Content-Type: application/x-www-form-urlencoded
 encodeURIComponent=1&amp;step=1&amp;firstin=1&amp;off=1&amp;isQuery=Y&amp;TYPEK=sii&amp;co_id=2330&amp;year=115&amp;season=03</pre>
 <p class="muted-small-top">回應 <b>HTTP 200</b>，含「合併現金流量表」完整表格：營業活動之淨現金流入（流出）、投資活動、籌資活動、折舊費用、攤銷費用、取得不動產廠房及設備（CapEx）等，可據以計算自由現金流（FCF = CFO − CapEx）。</p>
 
+<p class="src-note" id="tw-capex"><strong>台股資本支出：官方有提供，本站暫不抓取（2026-12-29 決定）。</strong>只有上面的「個別公司查詢」有「取得不動產、廠房及設備」，全市場彙總表沒有這一欄。實測台積電 2026 年第 3 季累計：營業現金流 2 兆 4,021 億元、取得不動產廠房及設備 1 兆 2,900 億元。<br>
+<strong>需要的獲取時間（估算）：</strong>上市約 1,090 檔，每家每期查一次、間隔 25 秒（查太快會被擋）。首次要湊齊近四季需查兩期（最新一季與上一年度年報），合計約 15 小時，須分多天由排程執行；之後每季更新約 7.6 小時。上櫃股票與 GitHub Actions 上能否穩定抓取尚未測試。<br>
+因此篩選頁台股 DCF 的自由現金流與淨負債仍需手動輸入。</p>
 <h3>現金流量表（全市場彙總）— MOPS 彙總報表</h3>
 <table><thead><tr><th>項目</th><th>說明</th></tr></thead><tbody>
 <tr><td>端點</td><td><code>https://mopsov.twse.com.tw/mops/web/ajax_t163sb20</code>（POST）</td></tr>

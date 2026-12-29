@@ -2,7 +2,7 @@
  * market-card.js — 首頁「台股加權指數」K 線卡片
  *
  * 用法：MKLAB.MarketCard.render(容器元素, [{ time, open, high, low, close }, …])，舊的在前（data/twii_kdata.js）。
- * 功能：5／10／20／60／180 日按鈕、5／20／60 日均線開關與線條顏色（存在瀏覽器）、底部拖曳軸。
+ * 功能：5／10／20／60／180 日按鈕、5／20／60／180 日均線開關與線條顏色（存在瀏覽器）、底部拖曳軸。
  * 均線計算共用 mklab-chart.js；外框共用 component.css 的 .bs-card。依賴 vendor/echarts.min.js。
  */
 (function (global) {
@@ -10,7 +10,7 @@
 
   const RANGES = [5, 10, 20, 60, 180], DEFAULT_RANGE = 20, MIN_BARS = 5;
   // 60 日均線離短期價格較遠，預設關閉，K 棒才不會被壓扁
-  const MA_DEFAULT = { 5: { on: true, color: '#fbbf24' }, 20: { on: true, color: '#60a5fa' }, 60: { on: false, color: '#c084fc' } };
+  const MA_DEFAULT = { 5: { on: true, color: '#fbbf24' }, 20: { on: true, color: '#60a5fa' }, 60: { on: false, color: '#c084fc' }, 180: { on: true, color: '#f472b6' } };
   const STORE = 'mk_twii_ma';
   const PERIODS = Object.keys(MA_DEFAULT);
 
@@ -74,7 +74,7 @@
       grid: { left: 0, right: 54, top: 6, bottom: 56 },
       tooltip: {
         trigger: 'axis', confine: true, axisPointer: { type: 'line' }, backgroundColor: colors.surface, borderColor: colors.border,
-        textStyle: { color: colors.ink, fontSize: 12 },
+        textStyle: { color: colors.ink, fontSize: 13 },
         formatter: points => {
           const i = points[0].dataIndex;
           return tooltip(data[i], shown.filter(k => averages[k][i] !== null).map(k => ({ name: k + 'MA', color: ma[k].color, value: averages[k][i] })));
@@ -90,9 +90,9 @@
         { type: 'inside', ...zoom, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, preventDefaultMouseMove: false },
       ],
       xAxis: { type: 'category', data: data.map(d => d.time), axisLine: { show: false }, axisTick: { show: false },
-        axisLabel: { color: colors.muted, fontSize: 12, hideOverlap: true, alignMinLabel: 'left', formatter: v => v.slice(5).replace('-', '/') } },
+        axisLabel: { color: colors.muted, fontSize: 13, hideOverlap: true, alignMinLabel: 'left', formatter: v => v.slice(5).replace('-', '/') } },
       yAxis: { scale: true, position: 'right', splitNumber: 3, min: pad(-1, 'min'), max: pad(1, 'max'),
-        axisLabel: { color: colors.muted, fontSize: 12, showMinLabel: false, showMaxLabel: false, formatter: v => v.toLocaleString('en-US') },
+        axisLabel: { color: colors.muted, fontSize: 13, showMinLabel: false, showMaxLabel: false, formatter: v => v.toLocaleString('en-US') },
         splitLine: { lineStyle: { color: colors.border, opacity: 0.55 } } },
       series: [
         { type: 'candlestick', data: data.map(d => [d.open, d.close, d.low, d.high]), barMaxWidth: 18,

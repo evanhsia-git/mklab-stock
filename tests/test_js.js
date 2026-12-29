@@ -64,6 +64,20 @@ t('validStocks 排除 ETF、其他證券與 chg=null（不補 0、不當平盤�
 
 const fail = results.filter(r => r[0] === 'FAIL');
 results.forEach(r => console.log(r[0], r[1]));
+t('均線卡片：天數不足或區間有缺口時不計算均線', () => {
+  const { average, render } = require('../assets/js/index-cards.js');
+  const day = i => new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString().slice(0, 10);
+  const rows = Array.from({ length: 30 }, (_, i) => ({ date: day(i), close: i + 1 }));
+  assert.strictEqual(average(rows, 20), 20.5);
+  assert.strictEqual(average(rows, 180), null, '天數不足');
+  assert.strictEqual(average(rows.filter((r, i) => i !== 25), 20, rows.map(r => r.date)), null, '缺一個應有的交易日');
+  const gap = rows.map((r, i) => (i < 25 ? r : { ...r, date: day(i + 60) }));
+  assert.strictEqual(average(gap, 20), null, '中間空白兩個月');
+  const el = {};
+  render(el, 'tx', []);
+  assert(el.innerHTML.includes('暫不提供'));
+});
+
 console.log(`\n合計 ${results.length} 項，PASS ${results.length - fail.length}，FAIL ${fail.length}`);
 process.exitCode = Math.max(process.exitCode || 0, (fail.length ? 1 : 0) ? 1 : 0);
 })();
@@ -324,8 +338,11 @@ t('Screener rows map all seven unified periods from stocks.json', () => {
 t('首頁三張表與 US 頁兩張表共用同一組期間欄位', () => {
   assert.strictEqual(PERIOD_COLS.join(), 'chg,chg_5d,chg_20d,chg_60d,chg_120d,chg_180d,ytd,chg1y,pos52');
   PERIOD_COLS.forEach(c => assert(COLUMNS[c], c + ' 未登錄'));
-  ['dailyPicks', 'cap10', 'etf10', 'usStockTable', 'usEtfTable'].forEach(id =>
-    assert.strictEqual(TABLE_VIEWS[id].cols.slice(3, 3 + PERIOD_COLS.length).join(), PERIOD_COLS.join(), id + ' 未使用共用期間欄位'));
+  ['dailyPicks', 'cap10', 'etf10', 'usStockTable', 'usEtfTable'].forEach(id => {
+    // ETF 表在名稱後多一欄「自選」按鈕，期間欄位從漲跌% 起算
+    const at = TABLE_VIEWS[id].cols.indexOf('chg');
+    assert.strictEqual(TABLE_VIEWS[id].cols.slice(at, at + PERIOD_COLS.length).join(), PERIOD_COLS.join(), id + ' 未使用共用期間欄位');
+  });
   assert(index.includes('ytd: live.ytd') && index.includes('chg_180d: live.chg_180d'), '首頁 ETF live row map 缺少期間欄位');
 });
 
@@ -339,7 +356,7 @@ t('每張表格的顯示設定都有效：欄位已登錄且不重複、預設�
 
 t('頁面上每張 DataTable 都登錄在 table-views.js，且頁面不自行寫死欄位', () => {
   const root = path.join(__dirname, '..'), used = new Set();
-  fs.readdirSync(root).filter(f => f.endsWith('.html')).concat('assets/js/screener-dcf.js', 'assets/js/etf-screener.js').forEach(f => {
+  fs.readdirSync(root).filter(f => f.endsWith('.html')).concat('assets/js/screener-dcf.js', 'assets/js/etf-screener.js', 'assets/js/daily-picks.js').forEach(f => {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
     for (const m of src.matchAll(/MKLAB\.DataTable\('(\w+)'/g)) used.add(m[1]);
     assert(!/\bcols\s*:\s*\[/.test(src), f + ' 仍寫死 cols');
@@ -413,7 +430,10 @@ const fixtures = {
 const tables = {};
 const exportCalls = [], registered = {};
 const MKLAB = {
-  data: { json: (name) => Promise.resolve(fixtures[name]), usStocks: () => Promise.resolve(fixtures['us/us-stocks']) },
+  data: { json: (name) => Promise.resolve(fixtures[name]), usStocks: () => Promise.resolve(fixtures['us/us-stocks']),
+    usStockFilings: () => Promise.resolve(new Map([['AAPL', [
+      { report_date: '2026-09-26', fiscal_period: 'FY', currency: 'USD', operating_cash_flow: 145097e6, capex: 9041e6 },
+    ]]])) },
   DataTable(id, opts) { tables[id] = { id, cols: opts.cols, rows: opts.rows, page: 1, pageSize: 10, render() {}, setRows(r) { this.rows = r; this.page = 1; } }; return tables[id]; },
   TABLE_VIEWS: require('./_js').loadScript('assets/js/table-views.js').exports.TABLE_VIEWS,
   exportCSV(rows, cols, opts) { exportCalls.push({ rows, cols, opts }); },
@@ -464,7 +484,7 @@ const find = (node, cls) => node.children.find(c => c.className === cls);
     assert.ok(Math.abs(parseFloat(el('dvShares').value) - 25932.370067) < 0.01);
     assert.strictEqual(el('dvPrice').value, '2100');
     assert.strictEqual(el('dvFcf').value, '');
-    assert.ok(/自行估算.*輸入/.test(el('dvFcfHint').textContent));
+    assert.ok(/依財報輸入/.test(el('dvFcfHint').textContent));
   });
 
   await t('個股細節：五種方法長條圖（4 種合理價 + 綜合參考價）', async () => {
@@ -479,7 +499,7 @@ const find = (node, cls) => node.children.find(c => c.className === cls);
     DCF.calc();
     const res = el('dvResult');
     const flat = (n) => [n].concat(...(n.children || []).map(flat));
-    const all = flat(res);
+    const all = flat(res).concat(flat(el('dvKpis')));
     assert.ok(all.some(c => c.className === 'dv-big'), '缺少每股價值');
     assert.ok(all.some(c => c.className === 'dv-stack'), '缺少企業價值組成條');
     const chart = el('dvChart');
@@ -542,21 +562,36 @@ const find = (node, cls) => node.children.find(c => c.className === cls);
     assert.strictEqual(JSON.parse(store['mklab.screener.dcf.params']).g, 8);
   });
 
-  await t('美股：切換後 3 檔；NVDA 缺 FCF 提示自行輸入', async () => {
+  await t('美股：一般股不可被當成 ETF 擋下；缺 SEC 財報時提示自行輸入', async () => {
     DCF.setMarket('us', {}); await tick(); await tick();
     assert.strictEqual(tables.dvTable.rows.length, 3);
-    DCF.selectStock('NVDA'); await tick();
+    await DCF.selectStock('NVDA');
     assert.strictEqual(el('dvFcf').value, '');
     assert.ok(/缺少自由現金流/.test(el('dvFcfHint').textContent));
+    assert.ok(el('dvAdv').open, '缺資料時應展開進階參數');
+    assert.ok(!/模型不適用/.test(el('dvResult').children.map(c => c.textContent).join()));
   });
 
-  await t('美股：shares 由市值/股價回推；FCF/淨負債留空由使用者輸入', async () => {
-    DCF.selectStock('AAPL'); await tick();
-    // shares = market_cap / price / 1e6 = 4978144444416 / 342.56 / 1e6 ≈ 14533.0 百萬股
+  await t('美股：股數由市值/股價回推；自由現金流由 SEC 財報帶入', async () => {
+    await DCF.selectStock('AAPL');
     assert.ok(Math.abs(parseFloat(el('dvShares').value) - 14533.0) < 1, el('dvShares').value);
-    assert.strictEqual(el('dvFcf').value, '');
-    assert.ok(/缺少自由現金流/.test(el('dvFcfHint').textContent));
+    assert.strictEqual(el('dvFcf').value, '136056');
+    assert.ok(/SEC/.test(el('dvFcfHint').textContent));
     assert.strictEqual(el('dvNetDebt').value, '');
+  });
+
+  await t('近四季 FCF = 年報 + 本期累計 − 去年同期累計', async () => {
+    const q = (report_date, fiscal_period, operating_cash_flow, capex) => ({ report_date, fiscal_period, currency: 'USD', operating_cash_flow, capex });
+    const f = V.ttmFcf([q('2025-09-30', 'Q1', 45, 19), q('2026-06-30', 'FY', 182, 115), q('2026-09-30', 'Q1', 58, 39)]);
+    assert.deepStrictEqual([f.fcf, f.basis], [60, 'TTM']);
+  });
+
+  await t('情境按鈕套用整組假設；反向 DCF 可還原成長率', async () => {
+    DCF.setScenario('high');
+    assert.deepStrictEqual(['dvG', 'dvGT', 'dvWacc'].map(i => el(i).value), ['12', '2.5', '8']);
+    DCF.setScenario('base');
+    const p = { fcf0: 100, g: 7, gT: 2, wacc: 9, shares: 10, netDebt: 0 };
+    assert.ok(Math.abs(V.impliedGrowth(p, V.dcf(p).perShare) - 7) < 0.001);
   });
 
   await t('美股：選單(datalist)載入美股股票清單', async () => {
@@ -981,16 +1016,16 @@ async function t(name, fn) {
     assert.deepStrictEqual(plain(changeOf(days.slice(0, 3))), { text: '−10.00（−9.09%）', cls: 'down' });
     assert.deepStrictEqual(plain(changeOf(days.slice(0, 1))), { text: '', cls: '' });
     const ma = loadMa();
-    assert.deepStrictEqual(Object.values(plain(ma)).map(m => m.on), [true, true, false]);
+    assert.deepStrictEqual(Object.values(plain(ma)).map(m => m.on), [true, true, false, true]);
     const kept = plain(load({ mk_twii_ma: '{"5":{"on":false,"color":"#123456"},"20":{"color":"red;x"}}' }).loadMa());
     assert.deepStrictEqual([kept[5], kept[20].color, kept[60].on], [{ on: false, color: '#123456' }, '#60a5fa', false], '不合格的顏色用預設值');
     assert.deepStrictEqual(plain(load({ mk_twii_ma: '壞掉' }).loadMa()), plain(ma));
     const card = html(days, ma);
     assert.deepStrictEqual([...card.matchAll(/data-days="(\d+)"/g)].map(m => m[1]), ['5', '10', '20', '60', '180']);
-    assert.ok(card.includes('2026/11/30') && card.includes('110.00') && (card.match(/type="color"/g) || []).length === 3);
-    const lines = { 5: days.map(() => 1), 20: days.map((_, i) => i < 19 ? null : 2), 60: days.map(() => null) };
+    assert.ok(card.includes('2026/11/30') && card.includes('110.00') && (card.match(/type="color"/g) || []).length === 4);
+    const lines = { 5: days.map(() => 1), 20: days.map((_, i) => i < 19 ? null : 2), 60: days.map(() => null), 180: days.map(() => null) };
     const chart = option(days, lines, ma, { from: 10, to: 29 }, {});
-    assert.strictEqual(chart.series.length, 3, 'K 線加上開啟的兩條均線');
+    assert.strictEqual(chart.series.length, 4, 'K 線加上開啟的三條均線');
     assert.ok(chart.dataZoom.every(z => z.startValue === 10 && z.endValue === 29));
     assert.deepStrictEqual(plain(chart.series[0].data[1]), [100, 110, 90, 112], 'ECharts 順序為開、收、低、高');
     assert.ok(!chart.tooltip.formatter([{ dataIndex: 5 }]).includes('20MA') && chart.tooltip.formatter([{ dataIndex: 25 }]).includes('20MA 2.00'));
@@ -1493,7 +1528,7 @@ const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} 應�
 const list = v => JSON.parse(JSON.stringify(v));   // 去除 vm 沙箱的原型差異
 const ev = o => Object.assign({ sym: '0000', type: 'split', status: 'done', source: '測試', cash_refund: 0 }, o);
 const kl = (pairs, events) => {
-  const actions = R.actionsFor({ actions: events || [] }, '0000');
+  const actions = R.actionsFor(events || []);
   const adj = R.adjustRows(pairs.map(p => ({ d: p[0], c: p[1] })), actions);
   return { rows: adj.rows, applied: adj.applied, actions };
 };
@@ -1534,21 +1569,37 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     assert.strictEqual(s.final, 100);
     assert.strictEqual(s.baseRaw, 220);
   });
-  await t('loadKline：自動套用登記表；登記表讀不到時回傳 null，且之後可重試', async () => {
-    let broken = true;
-    const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
-      fetch: async () => ({ ok: true, json: async () => ({ asof: 'x', rows: SPLIT_ROWS.map(r => [r[0], r[1], r[1], r[1], r[1]]) }) }),
-      window: { MKLAB: { data: { json: async () => { if (broken) throw new Error('x'); return { actions: [SPLIT] }; } } } },
-    });
+  const bar = ([d, c]) => [d, c, c, c, c, null];
+  await t('loadKline：依檔案的 actions 還原；缺少 actions 時回傳 null，且之後可重試', async () => {
+    const doc = { asof: 'x', rows: SPLIT_ROWS.map(bar) };
+    const { exports: RR } = loadScript('assets/js/mklab-returns.js', { fetch: async () => ({ ok: true, json: async () => doc }), window: { MKLAB: { data: {} } } });
     assert.strictEqual(await RR.loadKline('0000'), null);
-    broken = false;
+    doc.actions = [SPLIT];
     near((await RR.loadKline('0000')).rows[0].c, 10);
   });
-  await t('loadKline：美股讀建置時產生的日線，台股讀 K 線；開高低一併還原，缺值以收盤代替', async () => {
+  await t('策略掃描：signalsToday 與回測使用同一套訊號，天數不足時為 false', () => {
+    const rows = Array.from({ length: 60 }, (_, i) => ({ d: `d${i}`, o: 100, h: 101, l: 99, c: 100, v: 1000 }));
+    assert.deepStrictEqual(list(B.signalsToday(rows)), { ma: false, rsi: false, kd: false, macd: false, breakout: false, volume: false });
+    const up = rows.concat({ d: 'd60', o: 100, h: 110, l: 100, c: 110, v: 1500 });
+    assert.deepStrictEqual(list(B.signalsToday(up)), { ma: true, rsi: false, kd: false, macd: true, breakout: true, volume: true });
+    up[60].v = 1400;
+    assert.strictEqual(B.signalsToday(up).volume, false);
+    up[60].v = null;
+    assert.strictEqual(B.signalsToday(up).volume, false);
+    assert.ok(Object.values(B.signalsToday(up.slice(-10))).every(x => x === false));
+  });
+  await t('卡片圖：開盤等於收盤（漲跌停鎖死）時依前一日收盤決定漲跌色', () => {
+    const d = (open, close) => ({ open, close });
+    assert.strictEqual(CHART.isUp([d(9, 10), d(11, 11)], 1), true);
+    assert.strictEqual(CHART.isUp([d(9, 10), d(9, 9)], 1), false);
+    assert.strictEqual(CHART.isUp([d(9, 10), d(12, 11)], 1), false);
+    assert.ok(CHART.sparkline([1, 2, 3]).includes('--up') && CHART.sparkline([3, 2]).includes('--down'));
+  });
+  await t('loadKline：四類讀各自資料夾、格式相同；開高低一併還原，缺值以收盤代替', async () => {
     const urls = [];
     const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
-      fetch: async u => { urls.push(u); return { ok: true, json: async () => ({ asof: 'x', rows: [['2026-12-21', null, 102, 98, 100, 500], ['2026-12-22', 108, 112, 106, 110]] }) }; },
-      window: { MKLAB: { data: { json: async () => ({ actions: [] }) } } },
+      fetch: async u => { urls.push(u); return { ok: true, json: async () => ({ asof: 'x', actions: [], rows: [['2026-12-21', null, 102, 98, 100, 500], ['2026-12-22', 108, 112, 106, 110, null]] }) }; },
+      window: { MKLAB: { data: { json: async name => { assert.strictEqual(name, 'us-etf/us-etf-info'); return { items: [{ sym: 'VOO' }] }; } } } },
     });
     const k = await RR.loadKline('BRK-B');
     near(B.lump(k, '2026-12-21', 1000).pnl, 100);
@@ -1556,8 +1607,8 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
     assert.strictEqual(k.rows[1].v, null);
     const adj = R.adjustRows([{ d: '2026-03-24', o: 220, h: 440, l: 110, c: 440, v: 10 }, { d: '2026-03-31', o: 20, h: 20, l: 20, c: 20 }], [SPLIT]).rows[0];
     assert.deepStrictEqual(list(adj), { d: '2026-03-24', o: 10, h: 20, l: 5, c: 20, v: 220, raw: 440 });
-    await RR.loadKline('00878');
-    assert.deepStrictEqual(urls, ['data/us/ohlc/BRK-B.json', 'data/kline/00878.json']);
+    for (const sym of ['VOO', '00878', '2330']) await RR.loadKline(sym);
+    assert.deepStrictEqual(urls, ['data/us-stock/history/BRK-B.json', 'data/us-etf/history/VOO.json', 'data/tw-etf/history/00878.json', 'data/tw-stock-twse/history/2330.json']);
   });
   await t('扣款日：各時區都不漂移（每週同星期、每月同日、月底取當月最後一天）', () => {
     const old = process.env.TZ;
@@ -1677,8 +1728,8 @@ const SPLIT_ROWS = [['2025-08-15', 220], ['2026-03-24', 443.15], ['2026-03-31', 
   await t('loadMarket：全市場收盤價套用分割還原，讀取失敗回傳 null 且可重試', async () => {
     let ok = false;
     const { exports: RR } = loadScript('assets/js/mklab-returns.js', {
-      fetch: async () => ({ ok, status: 500, json: async () => ({ dates: ['2026-03-24', '2026-03-25', '2026-03-31'], etf: ['0000'], names: { '0000': '測' }, stocks: { '0000': [440, null, 20], A1: [1, 2, 3] } }) }),
-      window: { MKLAB: { data: { json: async () => ({ actions: [SPLIT] }) } } },
+      fetch: async () => ({ ok, status: 500, json: async () => ({ dates: ['2026-03-24', '2026-03-25', '2026-03-31'], etf: ['0000'], names: { '0000': '測' }, stocks: { '0000': [440, null, 20], A1: [1, 2, 3] }, actions: { '0000': [SPLIT] } }) }),
+      window: { MKLAB: { data: {} } },
     });
     assert.strictEqual(await RR.loadMarket('tw'), null);
     ok = true;
@@ -1953,7 +2004,8 @@ process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 const assert = require('assert');
 const { loadScript } = require('./_js');
 const core = loadScript('assets/js/mklab-core.js').exports;
-const etf = loadScript('assets/js/etf-screener.js', { window: { MKLAB: { etfFee: core.etfFee } } }).exports;
+const strategyTemplates = require('../assets/js/strategy-templates.js');
+const etf = loadScript('assets/js/etf-screener.js', { window: { MKLAB: { etfFee: core.etfFee, strategyTemplates } } }).exports;
 let pass = 0, fail = 0;
 function t(name, fn) { try { fn(); pass++; console.log('PASS', name); } catch (e) { fail++; console.log('FAIL', name + ' :: ' + e.message); } }
 const today = new Date('2026-12-27T00:00:00');

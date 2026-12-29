@@ -137,6 +137,18 @@ def _failed_jobs(incidents, runs):
     return list(grouped.values()), unknown
 
 
+def catch_up_message(shift, now):
+    """GitHub 到現在都沒啟動某班次、看門狗代為啟動時的通知。"""
+    minutes = max(0, int((now - shift).total_seconds() // 60))
+    name = "週末週期任務" if (shift.hour, shift.minute) == (18, 30) else {
+        (6, 30): "美股／全球早班", (17, 30): "台股行情主班",
+        (21, 0): "到期補跑", (23, 0): "最終補跑"}.get((shift.hour, shift.minute), "資料更新")
+    late = f"{minutes // 60} 小時 {minutes % 60} 分" if minutes >= 60 else f"{minutes} 分"
+    return ("⏰ GitHub 排程沒有準時啟動\n"
+            f"{shift:%m-%d %H:%M} 的{name}已超過 {late}還沒開始，看門狗已代為啟動。\n"
+            "不用手動處理，更新完成後網站會自動部署。")
+
+
 def audit_summary(d, run_url):
     inc = sorted(d.get("schedule_incidents") or [], key=lambda x: str(x.get("expected_at")), reverse=True)
     failed, others = _failed_jobs([x for x in inc if x.get("classification") == "RUN_FAILED"],

@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "indices",
+    "as_of": "2025-07-31",
+    "published_at": "2026-12-28T01:43:40+08:00",
+    "source": "TWSE 發行量加權股價指數歷史資料",
+    "schema_version": "2.0.0",
+    "record_count": 14,
+    "month": "2025-07",
+    "status": "partial",
+    "success_count": 1,
+    "expected_count": 1,
+    "failed_indicators": [],
+    "note": "本月僅回補台股加權指數（TWSE 官方收盤）。"
+  },
+  "etfs": [],
+  "unavailable_indices": [],
+  "symbols": {
+    "^TWII": {"name": "加權股價指數 (TAIEX)", "market": "TW"}
+  },
+  "columns": ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d", "source", "source_symbol"],
+  "indices": [
+["^TWII","2025-07-14",22614.97,22751.03,-0.6,true,2.56,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-15",22835.94,22614.97,0.98,true,2.81,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-16",23042.9,22835.94,0.91,true,3.07,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-17",23113.28,23042.9,0.31,true,5.04,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-18",23383.13,23113.28,1.17,true,6.07,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-21",23340.56,23383.13,-0.18,true,7.4,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-22",22987.92,23340.56,-1.51,true,3.6,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-23",23318.67,22987.92,1.44,true,3.96,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-24",23373.73,23318.67,0.24,true,3.92,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-25",23364.38,23373.73,-0.04,true,3.47,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-28",23412.98,23364.38,0.21,true,5.2,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-29",23201.52,23412.98,-0.9,true,2.87,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-30",23461.72,23201.52,1.12,true,3.92,"TWSE MI_5MINS_HIST",null],
+["^TWII","2025-07-31",23542.52,23461.72,0.34,true,3.65,"TWSE MI_5MINS_HIST",null]
+  ]
+}

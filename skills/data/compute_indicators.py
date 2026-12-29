@@ -23,6 +23,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import corporate_actions as ca  # noqa: E402
+import price_history  # noqa: E402  # 行情月份檔讀取
 import compute_periods as cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（語意/有效性規則）
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -36,13 +37,12 @@ MIN_FOR_RSI = 15   # 14 期漲跌幅 + 1
 MIN_FOR_KD = 9
 
 
-def load_series(limit: "int | None" = LOOKBACK_DAYS, volumes: "dict | None" = None):
+def load_series(limit: "int | None" = LOOKBACK_DAYS):
     """回傳 {股票代號: [(date, open, high, low, close), ...]}，依日期由舊到新排序。
 
     limit=None 代表不截斷（讀 history/ 全部），給 build_kline.py 用——K 線是使用者的
     歷史資料，不該被「算指標剛好夠用」的天數限制住。算指標的呼叫端維持預設
     LOOKBACK_DAYS（MA30/RSI14/MACD/KD 只需要約 280 日，讀更多只是變慢）。
-    volumes 傳入 dict 時順便填成 {代號: {日期: 成交股數}}（同一次讀檔，不另外重讀）。
     """
     files = sorted(glob.glob(os.path.join(HISTORY_DIR, "*.json")))
     if limit:
@@ -69,8 +69,6 @@ def load_series(limit: "int | None" = LOOKBACK_DAYS, volumes: "dict | None" = No
             h = h if h is not None else close
             l = l if l is not None else close
             series.setdefault(sym, []).append((date, o, h, l, close))
-            if volumes is not None and row.get("volume") is not None:
-                volumes.setdefault(sym, {})[date] = row["volume"]
     confirmed = ca.load_confirmed_trades(ROOT)
     out = {}
     for sym, rows in series.items():
@@ -211,6 +209,13 @@ def calc_bb_pctb(closes, n=20, width=2):
     return round((closes[-1] - (mean - width * sd)) / (2 * width * sd), 2)
 
 
+def load_volumes(root=ROOT):
+    """{代號: {YYYYMMDD: 成交股數}}，取自上市個股與台股 ETF 的行情月份檔。"""
+    return {sym: {r[0].replace("-", ""): r[5] for r in rows if r[5] is not None}
+            for domain in ("tw-stock-twse", "tw-etf")
+            for sym, rows in price_history.load_rows(domain, root).items()}
+
+
 def calc_vol_ratio(rows, vols, n=20):
     """量比 = 最新一日成交股數 ÷ 前 n 個交易日平均。任一天缺量即為 None，不估算。"""
     if len(rows) < n + 1:
@@ -314,8 +319,8 @@ def main():
     _stocks_bytes_before = os.path.getsize(STOCKS_PATH)
     print(f"[compute_indicators] stocks.json before={_stocks_bytes_before} bytes")
     print("[compute_indicators] 讀取 data/history/ ...")
-    volumes = {}
-    series = load_series(volumes=volumes)
+    series = load_series()
+    volumes = load_volumes()
     print(f"[compute_indicators] 取得 {len(series)} 檔股票的歷史序列（最多回溯 {LOOKBACK_DAYS} 個交易日）")
 
     # 公司行為（分割／反分割）：指標一律用**還原價**（事件日前的 K 線 ÷ 倍數），
@@ -388,6 +393,8 @@ def main():
         event = str(row["adj"]["d"]).replace("-", "") if row.get("adj") else ""
         crosses_event = len(rows) > 20 and str(rows[-21][0]).replace("-", "") < event <= str(rows[-1][0]).replace("-", "")
         row["vol_ratio"] = None if crosses_event else calc_vol_ratio(rows, volumes.get(sym, {}))
+        if row.get("price") is None:  # 當日沒有成交價：選股條件不可沿用舊序列的訊號
+            row["vol_ratio"] = row["bb_pctb"] = row["macd_cross"] = row["kd_cross"] = None
         updated += 1
 
     # P0-1：ETF / 一般股票分類以官方 ETF 清單為唯一依據（data/etf-meta.json）。

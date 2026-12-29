@@ -1394,6 +1394,25 @@ def catch_up_decision(now, runs, is_due):
     return True, f"{shift:%m-%d %H:%M} 班次尚未更新：{'、'.join(due)}"
 
 
+def shift_never_started(shift, runs):
+    """班次時間之後是否完全沒有任何 daily-update Run（GitHub 沒啟動，而非資料未到）。"""
+    return not any(dt.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")) >= shift
+                   for r in runs)
+
+
+def notify_late_start(shift, now):
+    """補跑通知；送不出去只記錄，不影響補跑。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from watchdog_telegram import catch_up_message
+    try:
+        subprocess.run([PY, os.path.join(here, "telegram_notify.py")],
+                       input=catch_up_message(shift, now), text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"⚠️ 補跑通知未送出：{exc}")
+
+
 def run_catch_up():
     """查詢 Run 與到期狀態，必要時啟動一次補跑。查詢失敗時不啟動，並以非 0 結束。"""
     query = subprocess.run(
@@ -1408,7 +1427,8 @@ def run_catch_up():
         return subprocess.run([PY, os.path.join(REPO, "scripts", "update_state.py"), "check", task],
                               stdout=subprocess.DEVNULL, timeout=60).returncode != 1
 
-    go, reason = catch_up_decision(taipei_now(), json.loads(query.stdout or "[]"), is_due)
+    now, runs = taipei_now(), json.loads(query.stdout or "[]")
+    go, reason = catch_up_decision(now, runs, is_due)
     print(f"{'▶️ 啟動補跑' if go else 'ℹ️ 不需補跑'}：{reason}")
     if not go:
         return 0
@@ -1419,6 +1439,9 @@ def run_catch_up():
     if result.returncode != 0:
         print(f"❌ 啟動補跑失敗：{result.stderr.strip()[:200]}")
         return 2
+    shift = latest_due_shift(now)
+    if shift_never_started(shift, runs):
+        notify_late_start(shift, now)
     return 0
 
 
