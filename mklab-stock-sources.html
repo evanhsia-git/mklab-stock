@@ -65,7 +65,7 @@
 <p class="muted-small-top">篩選頁的 ETF 分頁條件篩選（2026-12-27 上線）讀上表的 <code>stocks</code>、<code>etf-meta</code>、<code>etf-classified</code>、<code>etf-holdings</code>、<code>etf-nav</code>、<code>etf-yield</code>、<code>tw-etf-fees</code>；漲跌幅只算價格，不含配息。</p>
 <h3>美股個股</h3>
 <div class="table-wrap"><table><thead><tr><th>資料</th><th>存放檔案</th><th>來源</th><th>用在哪裡</th></tr></thead><tbody>
-<tr><td>名稱、產業、PE、PB、ROE、EPS、殖利率、市值、現金流與負債</td><td><code>data/us-stock/us-stock-info.json</code>（備援 <code>data/us/us-stocks.json</code>）</td><td><span class="ap-imported">第三方</span> Yahoo Finance（yfinance）</td><td>美股、篩選（DCF 估值）、自選</td></tr>
+<tr><td>名稱、產業、PE、PB、ROE、EPS、殖利率、市值、現金流與負債</td><td><code>data/us-stock/us-stock-info.json</code>（備援 <code>data/us/us-stocks.json</code>）</td><td><span class="ap-imported">第三方</span> Yahoo Finance（yfinance）</td><td>美股、篩選（DCF 估值；自由現金流另取 <code>data/us-stock/financial/</code> 的 SEC 財報）、自選</td></tr>
 <tr><td>每日行情</td><td><code>data/us-stock/market/us-stock-market-YYYY-MM.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>美股、自選</td></tr>
 <tr><td>一年日 K</td><td><code>data/us/kline/</code>；部署時產生 <code>data/us/ohlc/</code>、<code>data/market-closes/us.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>回測、報酬率比較</td></tr>
 <tr><td>抓哪些股票（成分股清單）</td><td><code>data/us/index-universe.json</code>、<code>data/index-holdings/</code></td><td><span class="ap-imported">第三方</span> Wikipedia（手動更新）＋下方指數 ETF 持股</td><td>資料管線</td></tr>

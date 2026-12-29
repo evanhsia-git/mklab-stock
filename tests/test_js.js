@@ -430,7 +430,10 @@ const fixtures = {
 const tables = {};
 const exportCalls = [], registered = {};
 const MKLAB = {
-  data: { json: (name) => Promise.resolve(fixtures[name]), usStocks: () => Promise.resolve(fixtures['us/us-stocks']) },
+  data: { json: (name) => Promise.resolve(fixtures[name]), usStocks: () => Promise.resolve(fixtures['us/us-stocks']),
+    usStockFilings: () => Promise.resolve(new Map([['AAPL', [
+      { report_date: '2026-09-26', fiscal_period: 'FY', currency: 'USD', operating_cash_flow: 145097e6, capex: 9041e6 },
+    ]]])) },
   DataTable(id, opts) { tables[id] = { id, cols: opts.cols, rows: opts.rows, page: 1, pageSize: 10, render() {}, setRows(r) { this.rows = r; this.page = 1; } }; return tables[id]; },
   TABLE_VIEWS: require('./_js').loadScript('assets/js/table-views.js').exports.TABLE_VIEWS,
   exportCSV(rows, cols, opts) { exportCalls.push({ rows, cols, opts }); },
@@ -481,7 +484,7 @@ const find = (node, cls) => node.children.find(c => c.className === cls);
     assert.ok(Math.abs(parseFloat(el('dvShares').value) - 25932.370067) < 0.01);
     assert.strictEqual(el('dvPrice').value, '2100');
     assert.strictEqual(el('dvFcf').value, '');
-    assert.ok(/自行估算.*輸入/.test(el('dvFcfHint').textContent));
+    assert.ok(/依財報輸入/.test(el('dvFcfHint').textContent));
   });
 
   await t('個股細節：五種方法長條圖（4 種合理價 + 綜合參考價）', async () => {
@@ -496,7 +499,7 @@ const find = (node, cls) => node.children.find(c => c.className === cls);
     DCF.calc();
     const res = el('dvResult');
     const flat = (n) => [n].concat(...(n.children || []).map(flat));
-    const all = flat(res);
+    const all = flat(res).concat(flat(el('dvKpis')));
     assert.ok(all.some(c => c.className === 'dv-big'), '缺少每股價值');
     assert.ok(all.some(c => c.className === 'dv-stack'), '缺少企業價值組成條');
     const chart = el('dvChart');
@@ -559,21 +562,36 @@ const find = (node, cls) => node.children.find(c => c.className === cls);
     assert.strictEqual(JSON.parse(store['mklab.screener.dcf.params']).g, 8);
   });
 
-  await t('美股：切換後 3 檔；NVDA 缺 FCF 提示自行輸入', async () => {
+  await t('美股：一般股不可被當成 ETF 擋下；缺 SEC 財報時提示自行輸入', async () => {
     DCF.setMarket('us', {}); await tick(); await tick();
     assert.strictEqual(tables.dvTable.rows.length, 3);
-    DCF.selectStock('NVDA'); await tick();
+    await DCF.selectStock('NVDA');
     assert.strictEqual(el('dvFcf').value, '');
     assert.ok(/缺少自由現金流/.test(el('dvFcfHint').textContent));
+    assert.ok(el('dvAdv').open, '缺資料時應展開進階參數');
+    assert.ok(!/模型不適用/.test(el('dvResult').children.map(c => c.textContent).join()));
   });
 
-  await t('美股：shares 由市值/股價回推；FCF/淨負債留空由使用者輸入', async () => {
-    DCF.selectStock('AAPL'); await tick();
-    // shares = market_cap / price / 1e6 = 4978144444416 / 342.56 / 1e6 ≈ 14533.0 百萬股
+  await t('美股：股數由市值/股價回推；自由現金流由 SEC 財報帶入', async () => {
+    await DCF.selectStock('AAPL');
     assert.ok(Math.abs(parseFloat(el('dvShares').value) - 14533.0) < 1, el('dvShares').value);
-    assert.strictEqual(el('dvFcf').value, '');
-    assert.ok(/缺少自由現金流/.test(el('dvFcfHint').textContent));
+    assert.strictEqual(el('dvFcf').value, '136056');
+    assert.ok(/SEC/.test(el('dvFcfHint').textContent));
     assert.strictEqual(el('dvNetDebt').value, '');
+  });
+
+  await t('近四季 FCF = 年報 + 本期累計 − 去年同期累計', async () => {
+    const q = (report_date, fiscal_period, operating_cash_flow, capex) => ({ report_date, fiscal_period, currency: 'USD', operating_cash_flow, capex });
+    const f = V.ttmFcf([q('2025-09-30', 'Q1', 45, 19), q('2026-06-30', 'FY', 182, 115), q('2026-09-30', 'Q1', 58, 39)]);
+    assert.deepStrictEqual([f.fcf, f.basis], [60, 'TTM']);
+  });
+
+  await t('情境按鈕套用整組假設；反向 DCF 可還原成長率', async () => {
+    DCF.setScenario('high');
+    assert.deepStrictEqual(['dvG', 'dvGT', 'dvWacc'].map(i => el(i).value), ['12', '2.5', '8']);
+    DCF.setScenario('base');
+    const p = { fcf0: 100, g: 7, gT: 2, wacc: 9, shares: 10, netDebt: 0 };
+    assert.ok(Math.abs(V.impliedGrowth(p, V.dcf(p).perShare) - 7) < 0.001);
   });
 
   await t('美股：選單(datalist)載入美股股票清單', async () => {
