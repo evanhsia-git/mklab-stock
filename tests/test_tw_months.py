@@ -39,6 +39,11 @@ class TempData(unittest.TestCase):
                       mock.patch.object(p5, "print", lambda *a, **k: None, create=True)):
             patch.start()
             self.addCleanup(patch.stop)
+        self.margins = {}
+        for patch in (mock.patch.object(p5, "fetch_margins", lambda day: self.margins.get(day, {})),
+                      mock.patch.object(p5.time, "sleep")):
+            patch.start()
+            self.addCleanup(patch.stop)
 
     def put(self, rel, doc):
         path = os.path.join(self.out, *rel.split("/"))
@@ -66,6 +71,17 @@ class Market(TempData):
         self.assertIsNone(self.row("0050", "2026-12-01"), "沒有成交不可寫列")
         row = self.row("0050", "2026-12-02")
         self.assertEqual((row["prev_close"], row["chg_pct"], row["volume"], row["finalized"]), (100, 2.0, 1000, True))
+
+    def test_margin_balances_are_kept_once_saved(self):
+        self.snapshot("20261201", quote("0050", 100), quote("00679B", 26))
+        self.margins["2026-12-01"] = {"0050": (13519, 23)}
+        self.assertEqual(p5.write_market(NOW), [])
+        self.assertEqual((self.row("0050", "2026-12-01")["margin_bal"], self.row("0050", "2026-12-01")["short_bal"]),
+                         (13519, 23))
+        self.assertIsNone(self.row("00679B", "2026-12-01")["margin_bal"])
+        self.margins.clear()  # 已存過的日期不再查詢
+        p5.write_market(NOW)
+        self.assertEqual(self.row("0050", "2026-12-01")["margin_bal"], 13519)
 
     def test_split_adjusts_prev_close(self):
         self.actions = [{"sym": "0053", "ratio": 8, "halt_from": "2026-12-02", "resume_date": "2026-12-04"}]
