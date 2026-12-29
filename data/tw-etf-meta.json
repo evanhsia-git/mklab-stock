@@ -93,7 +93,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 256,
+    "net_assets_100m": 267,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -176,8 +176,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 42,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 43,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -349,7 +349,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1054,
+    "net_assets_100m": 1096,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -432,7 +432,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 35,
+    "net_assets_100m": 36,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -520,7 +520,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 166,
+    "net_assets_100m": 173,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -603,7 +603,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1934,
+    "net_assets_100m": 2018,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -686,7 +686,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 173,
+    "net_assets_100m": 181,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -770,7 +770,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 11,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -869,7 +869,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 106,
+    "net_assets_100m": 105,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -954,7 +954,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 19,
+    "net_assets_100m": 20,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1035,7 +1035,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 46.48,
+    "net_assets_100m": 47.13,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1216,7 +1216,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 11,
+    "net_assets_100m": 12,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1310,7 +1310,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 99,
+    "net_assets_100m": 105,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1393,7 +1393,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 57,
+    "net_assets_100m": 60,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1476,7 +1476,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 70,
+    "net_assets_100m": 76,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -1560,7 +1560,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1650,7 +1650,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1740,7 +1740,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1825,7 +1825,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2113,8 +2113,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 24124,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 24653,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2207,7 +2207,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 30,
+    "net_assets_100m": 31,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2290,7 +2290,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1391,
+    "net_assets_100m": 1421,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2398,7 +2398,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 65,
+    "net_assets_100m": 67,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2489,7 +2489,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 62,
+    "net_assets_100m": 63,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2580,8 +2580,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 7138,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 7347,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2829,7 +2829,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 9.47,
+    "net_assets_100m": 9.45,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2910,7 +2910,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 16,
+    "net_assets_100m": 17,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -2992,7 +2992,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -3352,7 +3352,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 3965,
+    "net_assets_100m": 4052,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -3517,7 +3517,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 2660,
+    "net_assets_100m": 2789,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -3598,7 +3598,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 263,
+    "net_assets_100m": 254,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -3760,7 +3760,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 2,
+    "net_assets_100m": 1,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -3847,8 +3847,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 125,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 124,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -4129,7 +4129,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 128,
+    "net_assets_100m": 130,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -4545,7 +4545,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 13,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -4887,7 +4887,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 509,
+    "net_assets_100m": 514,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -5132,7 +5132,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 13,
+    "net_assets_100m": 14,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6075,7 +6075,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1196,
+    "net_assets_100m": 1192,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6156,7 +6156,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 120,
+    "net_assets_100m": 127,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6729,7 +6729,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 157,
+    "net_assets_100m": 156,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -6810,7 +6810,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 11,
+    "net_assets_100m": 12,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7053,7 +7053,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 253,
+    "net_assets_100m": 263,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7309,7 +7309,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1480.53,
+    "net_assets_100m": 1473.33,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7564,7 +7564,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -7811,7 +7811,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 897,
+    "net_assets_100m": 949,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -7994,7 +7994,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1025.2,
+    "net_assets_100m": 1021.56,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8339,7 +8339,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 54,
+    "net_assets_100m": 56,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8420,7 +8420,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 467,
+    "net_assets_100m": 477,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8507,8 +8507,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 9,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 8,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -8604,7 +8604,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 11.51,
+    "net_assets_100m": 11.49,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8681,7 +8681,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 13.06,
+    "net_assets_100m": 13.03,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8778,7 +8778,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 171.66,
+    "net_assets_100m": 170.88,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -8860,7 +8860,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 23.94,
+    "net_assets_100m": 23.87,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9431,7 +9431,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 82,
+    "net_assets_100m": 80,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9829,7 +9829,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 420,
+    "net_assets_100m": 415,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -9927,8 +9927,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 980,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 988,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -10279,7 +10279,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 95.49,
+    "net_assets_100m": 95.31,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10371,7 +10371,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1299.38,
+    "net_assets_100m": 1295.33,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10468,7 +10468,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 494.66,
+    "net_assets_100m": 493.18,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10569,7 +10569,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 444.7,
+    "net_assets_100m": 443.26,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10668,7 +10668,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1017.81,
+    "net_assets_100m": 1020.43,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10775,7 +10775,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1269.03,
+    "net_assets_100m": 1266.45,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -10889,7 +10889,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 382.58,
+    "net_assets_100m": 382,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11067,7 +11067,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 21,
+    "net_assets_100m": 22,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11340,8 +11340,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 31,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 32,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -11434,7 +11434,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 3.85,
+    "net_assets_100m": 3.84,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11517,7 +11517,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 83,
+    "net_assets_100m": 86,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11691,7 +11691,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 10,
+    "net_assets_100m": 9,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -11780,8 +11780,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 85,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 83,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -11970,7 +11970,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 869.36,
+    "net_assets_100m": 866.79,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12171,7 +12171,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 911.21,
+    "net_assets_100m": 908.63,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12275,7 +12275,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 292.01,
+    "net_assets_100m": 291.1,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12366,7 +12366,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 51.12,
+    "net_assets_100m": 50.96,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12468,7 +12468,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1542.61,
+    "net_assets_100m": 1537.54,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12551,7 +12551,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 49,
+    "net_assets_100m": 48,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12634,7 +12634,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 56,
+    "net_assets_100m": 55,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12726,7 +12726,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 420.73,
+    "net_assets_100m": 419.32,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12818,7 +12818,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 95.27,
+    "net_assets_100m": 95,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12912,7 +12912,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 363.87,
+    "net_assets_100m": 363.15,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -12995,7 +12995,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 371,
+    "net_assets_100m": 368,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13097,7 +13097,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 2.81,
+    "net_assets_100m": 2.8,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13199,7 +13199,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 25.61,
+    "net_assets_100m": 25.53,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13303,7 +13303,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 223.09,
+    "net_assets_100m": 222.42,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13410,7 +13410,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 900.3,
+    "net_assets_100m": 898.48,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13582,8 +13582,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 11,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 10,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -13684,7 +13684,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 421.68,
+    "net_assets_100m": 419.93,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -13781,7 +13781,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 374.95,
+    "net_assets_100m": 373.29,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14067,7 +14067,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1084.78,
+    "net_assets_100m": 1084.15,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14161,7 +14161,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 884.57,
+    "net_assets_100m": 883.96,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14364,7 +14364,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 682.58,
+    "net_assets_100m": 680.35,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14458,7 +14458,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 507.9,
+    "net_assets_100m": 506.24,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14550,7 +14550,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 333.75,
+    "net_assets_100m": 332.17,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14644,7 +14644,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 90.75,
+    "net_assets_100m": 90.62,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14740,7 +14740,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 3.97,
+    "net_assets_100m": 3.96,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -14832,7 +14832,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 5.81,
+    "net_assets_100m": 5.79,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15002,7 +15002,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 365.71,
+    "net_assets_100m": 364.67,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15084,7 +15084,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 5.81,
+    "net_assets_100m": 5.8,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15166,7 +15166,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 3.46,
+    "net_assets_100m": 3.45,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15248,7 +15248,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 6.17,
+    "net_assets_100m": 6.15,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15350,7 +15350,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 233.12,
+    "net_assets_100m": 232.36,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15452,7 +15452,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 164.02,
+    "net_assets_100m": 163.72,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15544,7 +15544,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 752.7,
+    "net_assets_100m": 750.24,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15636,7 +15636,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 378.06,
+    "net_assets_100m": 377.19,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15733,7 +15733,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 6.85,
+    "net_assets_100m": 6.83,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15843,7 +15843,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 737,
+    "net_assets_100m": 742,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -15927,7 +15927,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 6.12,
+    "net_assets_100m": 6.11,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16024,7 +16024,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 186.04,
+    "net_assets_100m": 185.23,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16116,7 +16116,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 17.29,
+    "net_assets_100m": 17.23,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16208,7 +16208,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 19.52,
+    "net_assets_100m": 19.46,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16379,7 +16379,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 75.37,
+    "net_assets_100m": 75.13,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16473,7 +16473,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 77.55,
+    "net_assets_100m": 77.36,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16567,7 +16567,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 26.48,
+    "net_assets_100m": 26.43,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16661,7 +16661,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 45.24,
+    "net_assets_100m": 45.19,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16753,7 +16753,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 187.93,
+    "net_assets_100m": 187.79,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -16846,7 +16846,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 310,
+    "net_assets_100m": 319,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17109,7 +17109,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 47.59,
+    "net_assets_100m": 47.49,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17196,7 +17196,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1.48,
+    "net_assets_100m": 1.47,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17283,7 +17283,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 107.08,
+    "net_assets_100m": 106.54,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17365,7 +17365,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 40.4,
+    "net_assets_100m": 40.61,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17437,7 +17437,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 16.63,
+    "net_assets_100m": 16.61,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17694,7 +17694,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 282.83,
+    "net_assets_100m": 282.66,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17788,7 +17788,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 156.45,
+    "net_assets_100m": 156.4,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17865,7 +17865,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 53.93,
+    "net_assets_100m": 53.88,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -17946,7 +17946,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 178,
+    "net_assets_100m": 181,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18028,7 +18028,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 167.71,
+    "net_assets_100m": 167.14,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18115,7 +18115,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 153.05,
+    "net_assets_100m": 152.62,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18196,7 +18196,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 30,
+    "net_assets_100m": 31,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18279,7 +18279,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 68,
+    "net_assets_100m": 69,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18353,7 +18353,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 40.66,
+    "net_assets_100m": 39.51,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18439,8 +18439,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 5746,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 5881,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -18527,7 +18527,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1164,
+    "net_assets_100m": 1198,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18709,7 +18709,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 21.36,
+    "net_assets_100m": 21.33,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18792,7 +18792,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 87,
+    "net_assets_100m": 89,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18876,7 +18876,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 2.2,
+    "net_assets_100m": 2.21,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -18967,7 +18967,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 55.61,
+    "net_assets_100m": 55.9,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19054,7 +19054,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 198.14,
+    "net_assets_100m": 197.41,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19148,7 +19148,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 5.55,
+    "net_assets_100m": 5.53,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19231,7 +19231,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 628,
+    "net_assets_100m": 648,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19314,7 +19314,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 119,
+    "net_assets_100m": 124,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19476,7 +19476,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 56,
+    "net_assets_100m": 58,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19638,7 +19638,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 103,
+    "net_assets_100m": 106,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -19962,7 +19962,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 233,
+    "net_assets_100m": 236,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20053,7 +20053,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 25,
+    "net_assets_100m": 26,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20298,7 +20298,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 64,
+    "net_assets_100m": 66,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20389,7 +20389,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 74,
+    "net_assets_100m": 76,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -20733,7 +20733,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 54,
+    "net_assets_100m": 53,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21003,7 +21003,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 24,
+    "net_assets_100m": 25,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21089,7 +21089,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 134,
+    "net_assets_100m": 135,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21182,7 +21182,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 23,
+    "net_assets_100m": 22,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21263,7 +21263,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 15,
+    "net_assets_100m": 16,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21344,7 +21344,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1483,
+    "net_assets_100m": 1502,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21425,8 +21425,8 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 5652,
-    "as_of": "2026-12-29",
+    "net_assets_100m": 5722,
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -21698,7 +21698,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 703,
+    "net_assets_100m": 722,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21781,7 +21781,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 316,
+    "net_assets_100m": 325,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -21983,7 +21983,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 27,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -22067,7 +22067,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 669,
+    "net_assets_100m": 695,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22237,7 +22237,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1494,
+    "net_assets_100m": 1524,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22325,7 +22325,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 34,
+    "net_assets_100m": 35,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22417,7 +22417,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 321.79,
+    "net_assets_100m": 320.69,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22612,7 +22612,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1060.37,
+    "net_assets_100m": 1058.37,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22693,7 +22693,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 146,
+    "net_assets_100m": 148,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22776,7 +22776,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 455,
+    "net_assets_100m": 472,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22857,7 +22857,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 35,
+    "net_assets_100m": 36,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -22961,7 +22961,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 2286.84,
+    "net_assets_100m": 2280.65,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23047,7 +23047,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 26,
+    "net_assets_100m": 27,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23128,7 +23128,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 236,
+    "net_assets_100m": 240,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23209,7 +23209,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 559,
+    "net_assets_100m": 569,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23379,7 +23379,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 306.38,
+    "net_assets_100m": 305.7,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23744,7 +23744,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 51,
+    "net_assets_100m": 52,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23825,7 +23825,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 119,
+    "net_assets_100m": 126,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -23912,7 +23912,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 392.85,
+    "net_assets_100m": 392.63,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24107,7 +24107,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 578.46,
+    "net_assets_100m": 576.61,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24192,7 +24192,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 28,
+    "net_assets_100m": 27,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24273,7 +24273,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 35,
+    "net_assets_100m": 36,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24369,7 +24369,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 431,
+    "net_assets_100m": 432,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24528,7 +24528,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 65.16,
+    "net_assets_100m": 65.17,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24713,7 +24713,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 22.99,
+    "net_assets_100m": 22.91,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24807,7 +24807,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 10.6,
+    "net_assets_100m": 10.56,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -24909,7 +24909,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 43.09,
+    "net_assets_100m": 42.96,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25083,7 +25083,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 91,
+    "net_assets_100m": 92,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25164,7 +25164,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 24,
+    "net_assets_100m": 25,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25428,7 +25428,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 85,
+    "net_assets_100m": 84,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25522,7 +25522,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 13.92,
+    "net_assets_100m": 13.89,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25594,7 +25594,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 14.95,
+    "net_assets_100m": 14.89,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25666,7 +25666,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 72.97,
+    "net_assets_100m": 72.71,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25738,7 +25738,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 7.21,
+    "net_assets_100m": 7.17,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -25825,7 +25825,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 32.83,
+    "net_assets_100m": 32.71,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -26080,7 +26080,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 41,
+    "net_assets_100m": 40,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -26249,7 +26249,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 77,
+    "net_assets_100m": 79,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -26335,7 +26335,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 65,
+    "net_assets_100m": 67,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -26416,7 +26416,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 40,
+    "net_assets_100m": 43,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -26596,7 +26596,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 1.48,
+    "net_assets_100m": 1.49,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -26789,7 +26789,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 10,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -26962,7 +26962,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 140,
+    "net_assets_100m": 146,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -27131,7 +27131,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 19.06,
+    "net_assets_100m": 19.04,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -27213,7 +27213,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 8.58,
+    "net_assets_100m": 8.59,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -27672,7 +27672,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 17.39,
+    "net_assets_100m": 17.48,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -27754,7 +27754,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 43.52,
+    "net_assets_100m": 43.54,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -27835,7 +27835,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 2128,
+    "net_assets_100m": 2182,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -28005,7 +28005,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 8,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -28183,7 +28183,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 2349,
+    "net_assets_100m": 2461,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -28362,7 +28362,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 46.33,
+    "net_assets_100m": 46.34,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -28712,7 +28712,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 5.19,
+    "net_assets_100m": 5.26,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -28789,7 +28789,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 32.81,
+    "net_assets_100m": 33.01,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -28954,7 +28954,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 9.79,
+    "net_assets_100m": 9.87,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -29052,7 +29052,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 100,
+    "net_assets_100m": 99,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -29221,7 +29221,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 106,
+    "net_assets_100m": 105,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -29314,7 +29314,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 41,
+    "net_assets_100m": 40,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -29397,7 +29397,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 377,
+    "net_assets_100m": 392,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -29499,7 +29499,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 2.39,
+    "net_assets_100m": 2.38,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -29692,7 +29692,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -29781,7 +29781,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -29942,7 +29942,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 8,
+    "net_assets_100m": 7,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -30028,7 +30028,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -30126,7 +30126,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 6,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -30224,7 +30224,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -30518,7 +30518,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 2.87,
+    "net_assets_100m": 2.86,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -30704,7 +30704,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 83,
+    "net_assets_100m": 86,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -30806,7 +30806,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 14.75,
+    "net_assets_100m": 14.7,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -30904,7 +30904,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 113,
+    "net_assets_100m": 114,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -30987,7 +30987,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 239,
+    "net_assets_100m": 249,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -31080,7 +31080,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 84,
+    "net_assets_100m": 85,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -31167,7 +31167,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 11.15,
+    "net_assets_100m": 11.13,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -31341,7 +31341,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 18.5,
+    "net_assets_100m": 18.46,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -31424,7 +31424,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 16,
+    "net_assets_100m": 17,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -31516,7 +31516,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 10.78,
+    "net_assets_100m": 10.81,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -31598,7 +31598,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 5.53,
+    "net_assets_100m": 5.52,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -31693,7 +31693,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 371,
+    "net_assets_100m": 367,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -31782,7 +31782,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 27.95,
+    "net_assets_100m": 27.96,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -31954,7 +31954,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 9.17,
+    "net_assets_100m": 9.16,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -32037,7 +32037,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 270,
+    "net_assets_100m": 268,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -32126,7 +32126,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 10.85,
+    "net_assets_100m": 10.86,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -32219,7 +32219,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 493,
+    "net_assets_100m": 523,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -32410,7 +32410,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 357,
+    "net_assets_100m": 377,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -32585,7 +32585,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 67,
+    "net_assets_100m": 70,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -32667,7 +32667,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 14.8,
+    "net_assets_100m": 14.75,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -32755,7 +32755,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 24,
+    "net_assets_100m": 25,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -32838,7 +32838,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 32,
+    "net_assets_100m": 34,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -32921,7 +32921,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 42,
+    "net_assets_100m": 43,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -33014,7 +33014,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 92,
+    "net_assets_100m": 91,
     "as_of": null,
     "source": "etf-meta.json"
    },
@@ -33186,7 +33186,7 @@
    },
    "fee_verified": true,
    "aum": {
-    "net_assets_100m": 84,
+    "net_assets_100m": 87,
     "as_of": null,
     "source": "etf-meta.json"
    },
