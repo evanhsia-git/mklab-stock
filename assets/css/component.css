@@ -670,7 +670,11 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 /* 研究頁估價參考（便宜／合理／昂貴價） */
 .fp-box { display: block; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .fp-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; text-align: center; }
-.fp-more { display: table; margin: 6px 0 0 auto; }
+.fp-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 6px; }
+.fp-actions .card-note-btn { float: none; margin: 0 auto 0 0; }
+.fp-head .fp-actions { margin: 0; }
+.fp-note ol { padding-left: 20px; margin: 4px 0; }
+.fp-note[hidden] { display: none; }
 .fp-prices span { border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px; }
 .fp-box:hover .fp-prices span { border-color: var(--accent); }
 .fp-prices small { display: block; font-size: 13px; }

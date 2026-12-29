@@ -315,14 +315,30 @@
 
   const fairPrices = v => FAIR_NAMES.map((n, i) => `<span class="${FAIR_CLS[i]}"><small>${n}</small><b>${v ? px(v[i]) : '—'}</b></span>`).join('');
 
-  /** 卡片只放三個價位與「詳細數據」，點了才開明細 */
+  // 備註鍵與說明：和其他卡片的備註鍵同一個樣式
+  const NOTE_BTN = '<button type="button" class="card-note-btn fp-note-btn" title="備註" aria-label="六種算法說明" aria-expanded="false"><span class="info-ico"></span></button>';
+  const NOTE = '<div class="card-note fp-note" hidden><p>便宜／合理／昂貴價是下面六種算法（開著的）取平均。</p><ol>' + [
+    ['本益比（同業）', '目前每股盈餘 × 同產業本益比的偏低、中間、偏高值（25%／50%／75% 位置）'],
+    ['淨值比（同業）', '目前每股淨值 × 同產業股價淨值比的偏低、中間、偏高值'],
+    ['股利法', '最近年度現金股利 × 15／20／30'],
+    ['葛拉漢價值', '√(22.5 × 每股盈餘 × 每股淨值)，再抓 0.8／1／1.2 倍'],
+    ['歷史股價', '自己每年最低／平均／最高股價的平均（最多 5 年）'],
+    ['歷史本益比', '目前每股盈餘 × 自己每年最低／平均／最高本益比的平均（最多 5 年）'],
+  ].map(([n, t]) => `<li><b>${n}</b>：${t}</li>`).join('') + '</ol><p>虧損、沒配息或資料不足的算法會略過，少於 2 種就不給價位。僅供參考，非投資建議。</p></div>';
+  function toggleNote(btn) {
+    const note = btn.closest('[data-fair], dialog').querySelector('.fp-note');
+    note.hidden = !note.hidden;
+    btn.setAttribute('aria-expanded', !note.hidden);
+  }
+
+  /** 卡片只放三個價位、備註鍵與「詳細數據」 */
   function fillFair(box, sym) {
     box.dataset.fair = sym;
     box.innerHTML = '';
     fairData(sym).then(d => {
       if (!d || box.dataset.fair !== sym) return;
-      box.innerHTML = `<button type="button" class="fp-box" data-detail="${esc(sym)}">` +
-        `<span class="fp-prices">${fairPrices(MKLAB_FAIR.combine(d.all, fair.on, fair.discount))}</span><span class="btn fp-more">詳細數據 ›</span></button>`;
+      box.innerHTML = `<button type="button" class="fp-box" data-detail="${esc(sym)}"><span class="fp-prices">${fairPrices(MKLAB_FAIR.combine(d.all, fair.on, fair.discount))}</span></button>` +
+        `<div class="fp-actions">${NOTE_BTN}<button type="button" class="btn" data-detail="${esc(sym)}">詳細數據 ›</button></div>${NOTE}`;
     });
   }
 
@@ -332,7 +348,7 @@
       const box = $('fairDlg'), { doc, stock, hist, all } = d;
       const v = MKLAB_FAIR.combine(all, fair.on, fair.discount), at = v && MKLAB_FAIR.verdict(stock.price, v);
       box.dataset.sym = sym;
-      box.innerHTML = `<div class="fp-head"><h3>${esc(stock.name)} <small>${esc(sym)}</small> 估價明細</h3><button type="button" class="btn" data-act="close">關閉</button></div>` +
+      box.innerHTML = `<div class="fp-head"><h3>${esc(stock.name)} <small>${esc(sym)}</small> 估價明細</h3><span class="fp-actions">${NOTE_BTN}<button type="button" class="btn" data-act="close">關閉</button></span></div>${NOTE}` +
         `<div class="fp-prices">${fairPrices(v)}</div>` +
         `<p class="fp-now">${at ? `現價 ${px(stock.price)}：<b class="${at.cls}">${at.text}</b>` : '可用的算法少於 2 種，不給綜合價'}</p>` +
         `<table class="fp-table"><thead><tr><th>算法（點一下開關）</th>${FAIR_NAMES.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>` +
@@ -348,6 +364,7 @@
     const box = $('fairDlg'), b = e.target.closest('button');
     if (e.target === box || (b && b.dataset.act === 'close')) { box.close(); return; }
     if (!b) return;
+    if (b.classList.contains('fp-note-btn')) { toggleNote(b); return; }
     if (b.dataset.m) fair.on[b.dataset.m] = !fair.on[b.dataset.m];
     else if (b.dataset.d) fair.discount = +b.dataset.d;
     openFair(box.dataset.sym);
@@ -406,15 +423,22 @@
       if (k === 'MA') main.setMA(view.MA); else main.setIndicator(k, view[k]);
       main.read(null);
     };
-    const pick = e => {
+    /** 備註鍵、說明文字、詳細數據都不切換大圖 */
+    const fairClick = e => {
+      const n = e.target.closest('.fp-note-btn');
+      if (n) { toggleNote(n); return true; }
       const d = e.target.closest('[data-detail]');
-      if (d) { openFair(d.dataset.detail); return; }
+      if (d) openFair(d.dataset.detail);
+      return !!(d || e.target.closest('.fp-note'));
+    };
+    const pick = e => {
+      if (fairClick(e)) return;
       const c = e.target.closest('[data-s]');
       if (c) { selectSym(c.dataset.s); window.scrollTo({ top: 0 }); }
     };
     $('rkCards').onclick = pick;
     $('rkCards').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-s]')) pick(e); };
-    $('rkFair').onclick = e => { const d = e.target.closest('[data-detail]'); if (d) openFair(d.dataset.detail); };
+    $('rkFair').onclick = fairClick;
     $('fairDlg').onclick = onFairDialog;
     syncButtons();
     loadAll();
