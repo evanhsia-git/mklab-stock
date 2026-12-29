@@ -47,122 +47,154 @@
 
 ## 更新時間
 
-所有資料由 `daily-update.yml` 更新，時間為台灣時間：
+時間皆為台灣時間。
 
-| 班次 | 日期 | 內容 |
-|---|---|---|
-| 06:30 | 週二至週六 | 美股個股、美股 ETF、全球市場 |
-| 17:30 | 週一至週五 | 台股個股、台股 ETF、全球市場 |
-| 18:30 | 週六、週日 | 週六補 ROE／ROA；週日更新 ETF 規模與分類 |
-| 21:00 | 每日 | 補跑過期或失敗的項目 |
-| 23:00 | 週一至週五 | 最後一次補跑 |
+| 班次 | 日期 | Workflow | 內容 |
+|---|---|---|---|
+| 06:30 | 週二至週六 | `daily-update` | 美股個股、美股 ETF、全球與國際市場、台股 ETF 補檢 |
+| 17:30 | 週一至週五 | `daily-update` | 台股個股、台股 ETF、全球與國際市場 |
+| 18:30 | 週六、週日 | `daily-update` | 週六補 ROE／ROA；週日更新 ETF 規模與分類 |
+| 21:00 | 每日 | `daily-update` | 補跑到期、過期或失敗的項目 |
+| 23:00 | 週一至週五 | `daily-update` | 最後一次補跑 |
+| 09:00 | 每月 1 日 | `daily-update` | 核實資料缺口 |
+| 10:00 | 週六、日、一 | `tdcc-weekly` | 集保股權分散（每週一份） |
+| 23:30 | 每日 | `telegram-notify` | 系統健康報告（需設定 Telegram） |
 
-投信 ETF 持股每半個月更新一次，官方財報每月更新一次。GitHub 排程不保證準時，可能延遲數小時；班次逾時 20 分鐘且資料過期時，watchdog 執行時會啟動一次補跑。需要立即更新時，可在 Actions 頁面手動執行 `daily-update`。
+GitHub 排程不保證準時，可能延遲數小時；`watchdog` 發現班次逾時且資料過期時會啟動補跑。需要立即更新時，可在 Actions 頁面手動執行 `daily-update`。
 
 ## 檔案結構
 
-只列主要檔案，`YYYY-MM` 代表每月一個檔案。
+【】內是資料的更新頻率，依目前的 workflow 標註：
+
+- 【每日】有交易或有新資料的日子更新，內容沒變時不改寫檔案。
+- 【半月】每月 1–15 日、16 日至月底各一次，失敗的來源在補跑班重試。
+- 【手動】沒有任何排程會寫入，需要人工或隨程式修改更新。
+
+`YYYY-MM` 代表每月一個檔案。
 
 ```text
 mklab-stock/
-├── index.html                      # 首頁
-├── mklab-stock-*.html              # 其他 13 個頁面
-├── rss.xml                         # 每日摘要 RSS
-├── requirements.txt                # Python 套件
-├── assets/
-│   ├── css/                        # 主題、版面、元件、手機版樣式
-│   ├── fonts/                      # 網頁字型
-│   └── js/                         # 共用核心、資料讀取、圖表、回測、估值
-├── vendor/echarts.min.js           # 圖表套件
-├── data/
-│   │   # 六大領域新架構（建置中，進度見下節）
-│   ├── global-market/              # P1 國際總體市場
-│   ├── international-market/       # P2 國際股票及 ETF
-│   ├── us-etf/                     # P3 美國 ETF
-│   ├── us-stock/                   # P4 美國個股
-│   ├── tw-etf/                     # P5 台灣 ETF
-│   ├── tw-stock-twse/              # P6 台灣上市個股
-│   │
-│   │   # 現行資料，新架構完成並驗證前持續使用
-│   ├── stocks.json                 # 台股個股與 ETF 最新行情
-│   ├── industry.json               # 產業績效
-│   ├── indices.json                # 全球指數、ETF、匯率與原物料
-│   ├── etf-*.json                  # 台股 ETF 淨值、持股、規模、分類等
-│   ├── official-fundamentals.json  # 台股官方財報
-│   ├── corporate-actions.json      # 分割、減資等公司行為
-│   ├── coverage.json、gaps.json     # 資料覆蓋率與缺口
-│   ├── history/                    # 台股每日切片
-│   ├── kline/                      # 台股個股 K 線
-│   ├── prices/{tw,us}/             # 年度股價檔
-│   ├── us/                         # 美股行情、財報與 K 線
-│   ├── index-holdings/             # VOO、QQQ、SOXX、DIA 持股
-│   ├── digest/                     # 每日摘要 digest-YYYY-MM.json
-│   ├── reference/                  # 交易日曆、上市與下市日期、FOMC 與 CPI 時程
-│   ├── raw/                        # 官方原始檔
-│   └── schema/                     # 資料格式規格，共 11 份（新架構共用 1 份）
-├── skills/
-│   ├── data/                       # 抓取、計算與寫入資料
-│   ├── qa-gate/                    # 品質檢查
-│   └── design-system/、development/、deployment/   # 開發規範
-├── scripts/                        # 發布、稽核、監控、通知、網站建置
-├── tests/                          # 自動測試，入口為 run_all.py
-├── docs/                           # 設計、資料欄位、計畫與歷史文件
-└── .github/workflows/
-    ├── daily-update.yml            # 每日資料更新
-    ├── qa-gate.yml                 # 品質檢查與測試
-    ├── github-pages.yml            # 檢查通過後建置與部署網站
-    ├── watchdog.yml                # 檢查排程是否漏跑，逾時時啟動補跑
-    ├── telegram-notify.yml、telegram-test.yml   # 通知
-    └── lkg-promote.yml             # 手動維護工具
+├── index.html、mklab-stock-*.html          【手動】首頁與其他 15 個頁面
+├── rss.xml                                 【每日】每日摘要 RSS
+├── requirements.txt                        【手動】Python 套件
+├── assets/                                 【手動】樣式、字型、共用 JavaScript
+├── vendor/echarts.min.js                   【手動】圖表套件
+├── skills/                                 【手動】抓取與寫入資料（data/）、品質檢查（qa-gate/）、開發規範
+├── scripts/                                【手動】發布、稽核、監控、通知、網站建置
+├── tests/                                  【手動】自動測試，入口為 run_all.py
+├── docs/                                   【手動】設計、資料欄位、計畫與歷史文件
+├── .github/workflows/
+│   ├── daily-update.yml                    每日資料更新
+│   ├── tdcc-weekly.yml                     每週集保股權分散
+│   ├── qa-gate.yml                         品質檢查與測試
+│   ├── github-pages.yml                    檢查通過後建置與部署網站
+│   ├── watchdog.yml                        檢查排程是否漏跑，逾時時啟動補跑
+│   ├── telegram-notify.yml、telegram-test.yml   通知
+│   └── lkg-promote.yml                     手動維護工具
+│
+└── data/
+    │   ── 六大領域月份檔 ──
+    ├── global-market/                      # P1 國際總體市場
+    │   ├── indices/global-market-indices-YYYY-MM.json            【每日】全球股價指數
+    │   ├── macro/global-market-macro-YYYY-MM.json                【每日】匯率、利率
+    │   ├── alternatives/global-market-alternatives-YYYY-MM.json  【每日】黃金、原油、銅、VIX、比特幣
+    │   ├── futures/global-market-futures-YYYY-MM.json            【每日】台指期、富台指近月收盤
+    │   ├── sentiment/global-market-sentiment-YYYY-MM.json        【每日】美股恐懼與貪婪（本站自算）
+    │   ├── economics/global-market-economics-YYYY-MM.json        【每日檢查／官方每月下旬發布】景氣對策信號
+    │   ├── fomc/global-market-fomc-YYYY-MM.json                  【每日檢查／有會議決議時變動】Fed 利率決議
+    │   └── cpi/global-market-cpi-YYYY-MM.json                    【每日檢查／官方每月發布】美國 CPI
+    │
+    ├── international-market/               # P2 國際股票及 ETF
+    │   ├── international-{indices,stocks,etfs}-info.json         【手動】基本資料
+    │   ├── indices/international-indices-YYYY-MM.json            【每日】國際指數
+    │   ├── stocks/international-stocks-YYYY-MM.json              【每日】國際個股行情（網站未顯示）
+    │   └── etfs/international-etfs-YYYY-MM.json                  【每日】國際 ETF 行情
+    │
+    ├── us-etf/                             # P3 美國 ETF
+    │   ├── us-etf-info.json                                      【每日】基本資料
+    │   ├── market/us-etf-market-YYYY-MM.json                     【每日】行情
+    │   ├── holdings/us-etf-holdings-YYYY-MM.json                 【每月 2 日起】VOO、QQQ、SOXX、DIA 持股
+    │   └── corporate/us-etf-corporate-YYYY-MM.json               【每日檢查】配息、分割
+    │
+    ├── us-stock/                           # P4 美國個股
+    │   ├── us-stock-info.json                                    【每日】基本資料與最新估值
+    │   ├── market/us-stock-market-YYYY-MM.json                   【每日】行情、本益比、股價淨值比、市值
+    │   ├── financial/us-stock-financial-YYYY-MM.json             【每家每 15 天】營收、財報、EPS、ROE
+    │   └── corporate/us-stock-corporate-YYYY-MM.json             【每日檢查】股利、分割、8-K 公告
+    │
+    ├── tw-etf/                             # P5 台灣 ETF
+    │   ├── tw-etf-info.json                                      【每日】基本資料
+    │   ├── market/tw-etf-market-YYYY-MM.json                     【每日】行情、預估淨值、折溢價
+    │   ├── holdings/tw-etf-holdings-YYYY-MM.json                 【半月】成分股與權重
+    │   └── corporate/tw-etf-corporate-YYYY-MM.json               【每日檢查】配息、分割
+    │
+    ├── tw-stock-twse/                      # P6 台灣上市個股（上櫃日後放 tw-stock-tpex）
+    │   ├── tw-stock-twse-info.json                               【每日】基本資料
+    │   ├── market/tw-stock-twse-market-YYYY-MM.json              【每日】行情、本益比、股價淨值比、殖利率
+    │   ├── financial/tw-stock-twse-financial-YYYY-MM.json        【每日檢查／公告後】月營收、季財報、EPS、ROE
+    │   ├── corporate/tw-stock-twse-corporate-YYYY-MM.json        【每日檢查】股利、除權息、減資、停牌、重大訊息
+    │   └── shareholders/tw-stock-twse-shareholders-YYYY-MM.json  【每週】集保股權分散
+    │
+    │   ── 網站目前仍在使用的資料：台股行情與指標 ──
+    ├── stocks.json                         【每日】台股個股與 ETF 最新行情
+    ├── industry.json                       【每日】產業績效
+    ├── market-extras.json                  【每日】台股補充市場資料
+    ├── tw-signals.json                     【每日】相對強度、趨勢模板、市場寬度
+    ├── history/YYYYMMDD.json               【每日】台股每日切片
+    ├── kline/{代號}.json                   【每日】台股個股 K 線
+    ├── digest/                             【每日】每日摘要
+    ├── twii_kdata.js                       【每日】加權指數 K 線
+    ├── twii-long.json                      【手動】加權指數長期資料
+    ├── official-fundamentals.json          【每月 20 日起】台股官方財報
+    │
+    │   ── 台股 ETF ──
+    ├── etf-nav.json、etf-yield.json        【每日】淨值、折溢價、殖利率
+    ├── etf-nav-history/YYYY-MM.csv         【每日】淨值歷史
+    ├── etf-meta.json、etf-shares.json      【每日】規模、受益人數、發行單位數
+    ├── etf-classified.json                 【每日】分類結果
+    ├── tw-etf-fees.json                    【每日】經理費、保管費
+    ├── tw-etf-meta.json、tw-etf-data-status.json   【每日】ETF 整合資料與狀態
+    ├── etf-score.json                      【每日】台股與美股 ETF 指標與評分
+    ├── etf-holdings.json                   【半月】最新持股
+    ├── etf-holdings-history/YYYY-MM.tsv    【半月】持股歷史
+    ├── etf-official.json                   【每月 20 日起】官方基本資料
+    ├── ETF_SOURCE_REGISTRY.md              【手動】持股來源登記
+    ├── etf-categories.json、etf-supplement.json、etf-fees.csv、
+    │   etf-source-urls.json、etf-price-history-bfill.json   【手動】分類規則與補充資料
+    │
+    │   ── 全球與美股 ──
+    ├── indices.json                        【每日】全球指數、ETF、匯率與原物料
+    ├── indices-history/YYYYMMDD.json       【每日】上述資料的每日快照
+    ├── us-history-2026/、global-history-2026/   【每日】美股與全球指數月檔
+    ├── us/
+    │   ├── us-stocks.json、us-etfs.json    【每日】最新行情
+    │   ├── kline/{代號}.json               【每日】個股 K 線
+    │   ├── us-edgar.json                   【每家每 15 天】SEC 財報
+    │   └── index-universe.json             【手動】指數成分股名單
+    ├── index-holdings/                     【每月 2 日起】VOO、QQQ、SOXX、DIA 持股
+    │
+    │   ── 股價、公司行為與系統紀錄 ──
+    ├── prices/{tw,us}/YYYY.json            【每日】年度股價檔
+    ├── manifest.json                       【每日】年度股價檔清單
+    ├── corporate-actions*.json             【每日】分割、減資登記、候選與預告
+    ├── coverage.json、gaps.json            【每日】資料覆蓋率與缺口
+    ├── gaps/                               【每月】缺口核實結果
+    ├── fetch-log.json、history-repair-log.json、tmp/prices_audit/   【每日】執行與更正紀錄
+    ├── indices-config.json、index-proxy.json、
+    │   industry-codes.json、scoring-config.json   【手動】設定檔
+    ├── reference/
+    │   ├── trade-calendar.json、official-no-close-*.json、
+    │   │   market-holidays.json            【每日檢查】交易日曆、官方無成交紀錄、休市日
+    │   ├── us-macro-calendar.json          【每日／CPI 公布時間手動】FOMC 與 CPI 時程
+    │   └── 其餘                            【手動】上市下市日期、分類例外、費率級距等
+    ├── raw/
+    │   ├── official/                       【每月 20 日起】官方財報原始檔；持股原始檔手動
+    │   ├── tdcc/                           【每週】集保原始檔
+    │   └── 其餘                            【手動】備援與說明檔（twse_etf.csv 每日更新）
+    └── schema/                             【手動】資料格式規格，共 11 份
 ```
 
-### 六大領域新架構
-
-資料正逐步搬到以下檔案，舊檔在新架構完成並驗證後才會退役。六個領域共用一份規格 `data/schema/v2.2-domain-separation.schema.json`，`data/schema/` 其餘規格用於舊檔與參考資料。
-
-每種資料各有一個子資料夾，一個月一個檔案；基本資料（`*-info.json`）放在領域外層。路徑由 `skills/data/market_months.py` 的 `month_path()` 統一產生。
-
-✅ 已有資料　🟡 只有部分或空檔　⬜ 規劃中，檔案尚未產生（2026-12-23）
-
-```text
-data/
-├── global-market/
-│   ├── ✅ indices/global-market-indices-YYYY-MM.json             # 股價指數
-│   ├── ✅ macro/global-market-macro-YYYY-MM.json                 # 匯率、利率
-│   ├── ✅ alternatives/global-market-alternatives-YYYY-MM.json   # 黃金、原油、銅、VIX、比特幣
-│   ├── ✅ economics/global-market-economics-YYYY-MM.json         # 景氣對策信號（國發會）
-│   ├── ✅ sentiment/global-market-sentiment-YYYY-MM.json         # 美股恐懼與貪婪（本站自算，不是 CNN 指數）
-│   ├── ✅ fomc/global-market-fomc-YYYY-MM.json                   # Fed 利率決議（聯準會）
-│   ├── ✅ cpi/global-market-cpi-YYYY-MM.json                     # 美國 CPI（勞工統計局）
-│   └── ✅ futures/global-market-futures-YYYY-MM.json             # 台指期（期交所）、富台指（SGX）近月收盤
-├── international-market/
-│   ├── ✅ international-{indices,stocks,etfs}-info.json          # 基本資料
-│   ├── ✅ indices/international-indices-YYYY-MM.json             # 國際指數
-│   ├── ✅ stocks/international-stocks-YYYY-MM.json               # 國際個股行情
-│   └── ✅ etfs/international-etfs-YYYY-MM.json                   # 國際 ETF 行情
-├── us-etf/
-│   ├── ✅ us-etf-info.json                                       # 基本資料
-│   ├── ✅ market/us-etf-market-YYYY-MM.json                      # 每日行情
-│   ├── ✅ holdings/us-etf-holdings-YYYY-MM.json                  # 成分股與權重
-│   └── ✅ corporate/us-etf-corporate-YYYY-MM.json                # 配息、分割
-├── us-stock/
-│   ├── ✅ us-stock-info.json                                     # 基本資料
-│   ├── ✅ market/us-stock-market-YYYY-MM.json                    # 每日行情、本益比、股價淨值比、市值
-│   ├── ✅ financial/us-stock-financial-YYYY-MM.json              # 營收、財報、EPS、ROE
-│   └── ✅ corporate/us-stock-corporate-YYYY-MM.json              # 股利、分割、8-K 公告
-├── tw-etf/
-│   ├── ✅ tw-etf-info.json                                       # 基本資料
-│   ├── ✅ market/tw-etf-market-YYYY-MM.json                      # 行情、預估淨值、折溢價
-│   ├── ✅ holdings/tw-etf-holdings-YYYY-MM.json                  # 成分股與權重
-│   └── ✅ corporate/tw-etf-corporate-YYYY-MM.json                # 配息、分割
-└── tw-stock-twse/   # 上市個股；上櫃日後放 tw-stock-tpex
-    ├── ✅ tw-stock-twse-info.json                                # 基本資料
-    ├── ✅ market/tw-stock-twse-market-YYYY-MM.json               # 每日行情、本益比、股價淨值比、殖利率
-    ├── ✅ financial/tw-stock-twse-financial-YYYY-MM.json         # 月營收、財報、EPS、ROE
-    └── ✅ corporate/tw-stock-twse-corporate-YYYY-MM.json         # 股利、除權息、減資、停牌、重大訊息
-```
-
-網站建置時由 `market` 月份檔另外產生 `data/{領域}/history/{代號}.json`（一檔標的一個檔），不存進儲存庫。
+六大領域月份檔共用一份規格 `data/schema/v2.2-domain-separation.schema.json`，路徑由 `skills/data/market_months.py` 的 `month_path()` 統一產生；舊資料在新架構完成並驗證後才會退役。網站建置時由 `market` 月份檔另外產生 `data/{領域}/history/{代號}.json`，不存進儲存庫。
 
 ## 本機使用
 
