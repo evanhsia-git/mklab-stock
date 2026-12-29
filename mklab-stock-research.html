@@ -306,7 +306,7 @@
     bands = bands || MKLAB.data.json('valuation-bands').catch(() => ({ stocks: {} }));
     return bands.then(doc => {
       if (isEtf(sym)) {
-        const h = (doc.etfs || {})[sym], all = MKLAB_FAIR.etfMethods(h);
+        const h = (doc.etfs || {})[sym], all = MKLAB_FAIR.etfMethods(h, stock.price);
         return all.div || all.price ? { doc, stock, hist: h, all, etf: true, list: MKLAB_FAIR.ETF_METHODS, min: 1 } : null;
       }
       const row = s => ({ ind: s.ind, pe: s.pe_official || s.pe, pb: s.pb });
@@ -322,8 +322,8 @@
   // 備註鍵與說明：和其他卡片的備註鍵同一個樣式
   const NOTE_BTN = '<button type="button" class="card-note-btn fp-note-btn" title="備註" aria-label="六種算法說明" aria-expanded="false"><span class="info-ico"></span></button>';
   const ETF_NOTE = '<div class="card-note fp-note" hidden><p>ETF 沒有每股盈餘和淨值，只用兩種算法（開著的）取平均。</p><ol>' +
-    '<li><b>股利法</b>：近 12 個月配息合計 × 15／20／30</li><li><b>歷史股價</b>：自己每年最低／平均／最高股價的平均（最多 5 年，還原分割）</li></ol>' +
-    '<p>沒配息的只看歷史股價；正2、反1、債券型不顯示。僅供參考，非投資建議。</p></div>';
+    '<li><b>股利法</b>：近 12 個月配息合計 × 15／20／30，只在殖利率 3%～8% 時採用</li><li><b>歷史股價</b>：自己每年最低／平均／最高股價的平均（最多 5 年，還原分割）</li></ol>' +
+    '<p>沒配息或殖利率不在範圍內的只看歷史股價；正2、反1、債券型不顯示。僅供參考，非投資建議。</p></div>';
   const NOTE = '<div class="card-note fp-note" hidden><p>便宜／合理／昂貴價是下面六種算法（開著的）取平均。</p><ol>' + [
     ['本益比（同業）', '目前每股盈餘 × 同產業本益比的偏低、中間、偏高值（25%／50%／75% 位置）'],
     ['淨值比（同業）', '目前每股淨值 × 同產業股價淨值比的偏低、中間、偏高值'],
@@ -360,7 +360,7 @@
         `<p class="fp-now">${at ? `現價 ${px(stock.price)}：<b class="${at.cls}">${at.text}</b>` : `可用的算法少於 ${min} 種，不給綜合價`}</p>` +
         `<table class="fp-table"><thead><tr><th>算法（點一下開關）</th>${FAIR_NAMES.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>` +
         list.map(m => `<tr class="${fair.on[m.key] ? '' : 'off'}"><td><button type="button" data-m="${m.key}" aria-pressed="${fair.on[m.key]}">${fair.on[m.key] ? '☑' : '☐'} ${m.label}</button></td>` +
-          (all[m.key] ? all[m.key].map(x => `<td>${px(x)}</td>`).join('') : '<td colspan="3">資料不足</td>') + '</tr>').join('') +
+          (all[m.key] ? all[m.key].map(x => `<td>${px(x)}</td>`).join('') : `<td colspan="3">${etf && m.key === 'div' && hist.div > 0 ? `殖利率 ${(hist.div / stock.price * 100).toFixed(1)}%，不採用` : '資料不足'}</td>`) + '</tr>').join('') +
         `</tbody></table><div class="kline-toolbar fp-discount">安全邊際 ${[[1, '不打折'], [0.9, '9 折'], [0.8, '8 折']].map(([x, t]) => `<button type="button" data-d="${x}" class="${x === fair.discount ? 'on' : ''}">${t}</button>`).join('')}</div>` +
         `<p class="muted-small-top">${etf ? `歷史股價用 ${hist.months} 個月（最多 5 年），股利用近 12 個月配息合計。股價為官方資料。` : `同業＝${esc(stock.ind || '全部上市個股')}。歷史兩種用${hist ? ` ${hist.months} 個月` : '的資料目前沒有'}（最多 5 年）。股價與本益比為官方資料。`}僅供參考，非投資建議。</p>`;
       if (!box.open) box.showModal();
