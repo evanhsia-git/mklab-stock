@@ -18,13 +18,14 @@ on:
           - dry-run
           - real
       message:
-        description: "test＝簡易固定測試訊息；full-test＝正式格式完整系統健康報告"
+        description: "test＝簡易固定測試訊息；full-test＝正式格式完整系統健康報告；alerts＝用自己的示警設定寄出目前狀態（Telegram 與 Email）"
         required: false
         default: "test"
         type: choice
         options:
           - test
           - full-test
+          - alerts
 
 permissions:
   contents: read
@@ -43,6 +44,18 @@ jobs:
 
       - name: 單元測試（mock，不碰真 Telegram API）
         run: python -m unittest tests.test_telegram -v
+
+      # 示警測試：mode=dry-run 只檢查設定能否解讀；real 才寄出。日誌不含代號與價格。
+      - name: 示警設定測試
+        if: inputs.message == 'alerts'
+        env:
+          ALERT_RULES: ${{ secrets.ALERT_RULES }}
+          TELEGRAM_BOT_TOKEN: ${{ inputs.mode == 'real' && secrets.TELEGRAM_BOT_TOKEN || '' }}
+          TELEGRAM_CHAT_ID: ${{ inputs.mode == 'real' && secrets.TELEGRAM_CHAT_ID || '' }}
+          ALERT_EMAIL_USER: ${{ inputs.mode == 'real' && secrets.ALERT_EMAIL_USER || '' }}
+          ALERT_EMAIL_PASSWORD: ${{ inputs.mode == 'real' && secrets.ALERT_EMAIL_PASSWORD || '' }}
+          ALERT_EMAIL_TO: ${{ inputs.mode == 'real' && secrets.ALERT_EMAIL_TO || '' }}
+        run: python3 scripts/alerts.py ${{ inputs.mode == 'real' && '--test' || '--dry-run' }}
 
       - name: 準備簡易測試訊息
         if: inputs.message == 'test'
@@ -83,11 +96,11 @@ jobs:
           PY
 
       - name: Dry-run 測試（不需 Telegram Secrets）
-        if: inputs.mode == 'dry-run'
+        if: inputs.mode == 'dry-run' && inputs.message != 'alerts'
         run: python3 scripts/telegram_notify.py --message-file /tmp/tg-test-msg.txt --dry-run
 
       - name: 實際發送測試（需 Telegram Secrets）
-        if: inputs.mode == 'real'
+        if: inputs.mode == 'real' && inputs.message != 'alerts'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -99,7 +112,7 @@ jobs:
           echo "TG_RESULT=$RESULT" >> "$GITHUB_ENV"
 
       - name: 測試結果判定
-        if: always()
+        if: always() && inputs.message != 'alerts'
         run: |
           MODE="${{ inputs.mode }}"
           if [ "$MODE" = "dry-run" ]; then

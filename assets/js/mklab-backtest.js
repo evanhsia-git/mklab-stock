@@ -186,6 +186,23 @@
     },
   };
 
+  /**
+   * 最後一個交易日收盤後，各策略以預設參數是否出現買進訊號：{ 策略鍵: true｜false }。
+   * 逢跌加碼沒有買賣訊號，不列入。資料天數不足時為 false。
+   */
+  function signalsToday(rows) {
+    const out = {}, i = rows.length - 1;
+    Object.keys(STRATEGIES).forEach(function (key) {
+      const def = STRATEGIES[key];
+      if (!def.signals) return;
+      const p = {};
+      def.params.forEach(function (x) { p[x.key] = x.value; });
+      const sig = def.signals(rows, p);
+      out[key] = i >= sig.ready && sig.at(i, null) === 'buy';
+    });
+    return out;
+  }
+
   /** 各市場的預設費率（%）：台股手續費 0.1425，賣出交易稅股票 0.3、ETF 等 0.1、債券 ETF（代號結尾 B）停徵 */
   function defaultCosts(sym) {
     if (/^[A-Z]/i.test(sym)) return { fee: 0, tax: 0 };
@@ -405,7 +422,7 @@
   }
 
   const api = {
-    STRATEGIES: STRATEGIES, runStrategy: runStrategy, rebalance: rebalance, rotate: rotate, defaultCosts: defaultCosts, rsi: rsi,
+    STRATEGIES: STRATEGIES, runStrategy: runStrategy, signalsToday: signalsToday, rebalance: rebalance, rotate: rotate, defaultCosts: defaultCosts, rsi: rsi,
     addDays: addDays, addMonths: addMonths, buildSchedule: buildSchedule, rowOnOrBefore: rowOnOrBefore, lump: lump, dca: dca };
   global.MKLAB = global.MKLAB || {};
   global.MKLAB.backtest = api;

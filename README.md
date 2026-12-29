@@ -12,15 +12,16 @@
 
 | 頁面 | 檔案 | 內容 |
 |---|---|---|
-| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、景氣信號與市場情緒、美國總經（Fed 利率、CPI）、匯率與原物料、市值與 ETF 前 10 大、每日精選 TOP 10 |
-| Screener 篩選 | `mklab-stock-screener.html` | 多條件篩選、策略模板、個股估值與 DCF 試算 |
-| Research 研究 | `mklab-stock-research.html` | 個股 K 線、技術指標、基本面、區間報酬率比較 |
+| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、景氣信號與市場情緒、美國總經（Fed 利率、CPI）、匯率與原物料、市值與 ETF 前 10 大、加權指數／台指期／富台指均線位置 |
+| Screener 篩選 | `mklab-stock-screener.html` | 多條件篩選、策略模板、個股估值與 DCF 試算、每日精選 TOP 10 |
+| Research 研究 | `mklab-stock-research.html` | 台股／美股個股 K 線與成交量、策略訊號、技術指標、基本面、區間報酬率比較 |
 | Industry 產業 | `mklab-stock-industry.html` | 33 個官方產業大類的績效與成分股 |
 | US 美股 | `mklab-stock-us.html` | 美國大型股與 ETF 行情 |
 | Watchlist 自選 | `mklab-stock-watchlist.html` | 自選股追蹤、目標價與停損價提醒 |
 | Compare 比較 | `mklab-stock-compare.html` | 最多 4 檔個股的指標與報酬率比較 |
 | Backtest 回測 | `mklab-stock-backtest.html` | 台股、美股的單筆、定期定額試算、策略回測、固定比例再平衡與強勢股輪動 |
 | Portfolio 投資組合 | `mklab-stock-portfolio.html` | 持股損益、持股佔比、ETF 成分股、個股筆記 |
+| Strength 強勢股 | `mklab-stock-strength.html` | 台股相對強度評分、趨勢模板、進出榜、訊號成績單、市場寬度歷史 |
 | Digest 每日摘要 | `mklab-stock-digest.html` | 每日市場摘要、年度報酬率、RSS（`rss.xml`） |
 | 美國總經 | `mklab-stock-macro.html` | Fed 利率與 FOMC 決議、CPI 近 6 個月數據（由首頁卡片進入） |
 | 資料庫管理中心 | `mklab-stock-status.html` | 資料健康、覆蓋率、更新狀態、待處理缺口 |
@@ -132,7 +133,8 @@ data/
 │   ├── ✅ economics/global-market-economics-YYYY-MM.json         # 景氣對策信號（國發會）
 │   ├── ✅ sentiment/global-market-sentiment-YYYY-MM.json         # 美股恐懼與貪婪（本站自算，不是 CNN 指數）
 │   ├── ✅ fomc/global-market-fomc-YYYY-MM.json                   # Fed 利率決議（聯準會）
-│   └── ✅ cpi/global-market-cpi-YYYY-MM.json                     # 美國 CPI（勞工統計局）
+│   ├── ✅ cpi/global-market-cpi-YYYY-MM.json                     # 美國 CPI（勞工統計局）
+│   └── ✅ futures/global-market-futures-YYYY-MM.json             # 台指期（期交所）、富台指（SGX）近月收盤
 ├── international-market/
 │   ├── ✅ international-{indices,stocks,etfs}-info.json          # 基本資料
 │   ├── ✅ indices/international-indices-YYYY-MM.json             # 國際指數
@@ -190,6 +192,7 @@ python tests/run_all.py             # 全部測試
 - `SEC_CONTACT`（聯絡信箱）：啟用美股財報與 8-K 公告。SEC 要求抓取程式附上信箱。
 - `ADMIN_PASSWORD`（至少 12 個字元）：啟用資料庫管理中心的下載區。
 - `TELEGRAM_BOT_TOKEN` 與 `TELEGRAM_CHAT_ID`：啟用 Telegram 通知，見[設定說明](docs/TELEGRAM_NOTIFICATION.md)。
+- `ALERT_RULES`（自選股頁產生）與 `ALERT_EMAIL_USER`、`ALERT_EMAIL_PASSWORD`：啟用到價通知，見[示警說明](docs/ALERTS.md)。
 
 ## 更多文件
 

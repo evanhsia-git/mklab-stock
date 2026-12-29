@@ -198,7 +198,7 @@ rh = _rtext('mklab-stock-research.html')
 check("P0-5 Research 無硬編碼價格（1050/215/1280）", not re.search(r'price\s*:\s*(1050|215|1280)\b', rh))
 
 # P0-2 篩選函式（抽出實際程式碼在 Node 執行）
-sh = _rtext('mklab-stock-screener.html')
+sh = _rtext('assets/js/screener-rules.js')
 m = re.search(r'  function passStock\(s, f\)\{.*?\n  \}\n', sh, re.S)
 check("P0-2 passStock 函式存在", m is not None)
 if m:
@@ -342,8 +342,8 @@ check("P1-3 頁面標題各頁不同", len(titles) == len(set(titles)))
 
 # 研究頁啟動流程（導覽、抽屜、個股清單、資料日期）
 check("Research 啟動流程含 initDrawer/Shell.mount/loadAll", all(k in rh for k in ["MKLAB.initDrawer()", "MKLAB.Shell.mount({ active: 'research' })", "loadAll();"]))
-# 較慢的大盤檔或舊的個股請求不得蓋掉目前選取的個股 K 線（標題是個股、圖卻是大盤）
-check("Research 大盤 K 線不覆蓋已選個股", "if (klShowIndex) loadKLine();" in rh and rh.count("if (req !== klReq) return;") == 2)
+# 較慢的舊請求不得蓋掉目前選取的個股 K 線與小卡清單（標題與圖不是同一檔）
+check("Research 較慢的舊請求不覆蓋已選個股", "if (sym !== currentSym) return;" in rh and "if (watcher !== seen) return;" in rh)
 # 產業頁日期以行情日期為準
 ih = _rtext('mklab-stock-industry.html')
 check("產業頁資料日期改用股票行情日期", "MKLAB.data.json('stocks')" in ih and "產業統計日期" in ih)
@@ -1064,13 +1064,13 @@ check("共用：黃標資料日期由 MKLAB.loadFreshness 統一載入，且失�
       'async function loadFreshness' in _rtext('assets/js/mklab-core.js')
       and '示意資料' not in _rtext('assets/js/mklab-core.js'))
 
-# 評分公式單一來源：data/scoring-config.json（前端 index.html、後端 build_digest.py、文件 help.html）
+# 評分公式單一來源：data/scoring-config.json（前端 daily-picks.js、後端 build_digest.py、文件 help.html）
 _sc = _jload('data/scoring-config.json')
 check("評分設定含 5 個評分項", len(_sc.get('components', [])) == 5, f"實際 {len(_sc.get('components', []))} 項")
 check("評分設定含公式說明與更新日",
       bool(_sc.get('meta', {}).get('formula')) and bool(_sc.get('meta', {}).get('updated')))
-_idx_txt = _rtext('index.html')
-check("前端 index.html 讀取評分設定（未硬寫舊公式）",
+_idx_txt = _rtext('assets/js/daily-picks.js')
+check("前端 daily-picks.js 讀取評分設定（未硬寫舊公式）",
       'scoring-config' in _idx_txt and 'Math.min(40, roe * 1.2)' not in _idx_txt)
 _bd_txt = _rtext('skills/data/build_digest.py')
 check("後端 build_digest.py 讀取評分設定（未硬寫舊公式）",

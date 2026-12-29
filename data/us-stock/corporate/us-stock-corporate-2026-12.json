@@ -2,11 +2,11 @@
   "meta": {
     "data_domain": "us-stock",
     "data_category": "corporate",
-    "as_of": "2026-12-24",
-    "published_at": "2026-12-26T08:41:02+08:00",
+    "as_of": "2026-12-28",
+    "published_at": "2026-12-29T07:39:48+08:00",
     "source": "Yahoo Finance（股利、分割）、SEC EDGAR（8-K 公告）",
     "schema_version": "2.0.0",
-    "record_count": 503,
+    "record_count": 510,
     "month": "2026-12",
     "market": "US"
   },
@@ -514,6 +514,13 @@
 ["RL","2026-12-23","dividend","yahoo",1.0,null],
 ["PM","2026-12-24","dividend","yahoo",1.6,null],
 ["RCL","2026-12-24","dividend","yahoo",1.5,null],
-["HUM","2026-12-24","dividend","yahoo",0.885,null]
+["HUM","2026-12-24","dividend","yahoo",0.885,null],
+["DVN","2026-12-28","filing","0001193125-26-510730",null,"5.02"],
+["XYZ","2026-12-28","filing","0001628280-26-081268",null,"8.01,9.01"],
+["YUM","2026-12-28","filing","0001104659-26-140715",null,"1.01,2.03,9.01"],
+["MSTR","2026-12-28","filing","0001193125-26-509243",null,"7.01,8.01"],
+["NWS","2026-12-28","filing","0001564708-26-000289",null,"8.01,9.01"],
+["NWSA","2026-12-28","filing","0001564708-26-000289",null,"8.01,9.01"],
+["MKC","2026-12-28","filing","0001999371-26-028632",null,"5.02"]
   ]
 }

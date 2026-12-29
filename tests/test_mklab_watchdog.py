@@ -762,13 +762,19 @@ class FallbackDateScanTests(unittest.TestCase):
         self.assertEqual(r["trade_date"], "2026-12-04", "全 None 時不得虛構交易日")
         self.assertIsNone(r["twse_raw"])
 
-    def test_7_scan_cap_three_days(self):
-        # 迴圈上限 3 歷日（原 38c07c02 語義保留）：掃描順序＝快照日往後逐日（非最靠近今日 3 天）。
+    def test_7_scan_covers_holiday_weekend(self):
+        # 2026-12-28 實例：快照停在 12-24，休市＋週末後的下一個交易日隔 4 天，必須補得到。
+        dt_ = __import__("datetime")
         rows = [{"ok": "x"}]
-        r = _run_snippet("2026-11-25", __import__("datetime").date(2026, 12, 7),
-                         {"2026-11-28": rows})  # 快照後第 3 天才有資料
-        self.assertEqual(r["queried"], ["2026-11-26", "2026-11-27", "2026-11-28"], "上限 3＋順序＝快照日往後")
-        self.assertEqual(r["trade_date"], "2026-11-28")
+        r = _run_snippet("2026-12-24", dt_.date(2026, 12, 29), {"2026-12-28": rows})
+        self.assertEqual(r["queried"], ["2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"])
+        self.assertEqual(r["trade_date"], "2026-12-28")
+
+    def test_7b_scan_cap_fourteen_days(self):
+        dt_ = __import__("datetime")
+        r = _run_snippet("2026-11-01", dt_.date(2026, 12, 7), {})
+        self.assertEqual(len(r["queried"]), 14)
+        self.assertEqual(r["queried"][0], "2026-11-02")
 
     def test_8_taipei_date_after_utc_midnight(self):
         # Runner UTC 日期仍為 12/07，但台北已是 12/08 00:09；
@@ -3190,6 +3196,66 @@ class ScheduleAuditTests(unittest.TestCase):
         item = g.audit_schedule_run(run, log)
         self.assertEqual(item["classification"], "IN_WINDOW")
         self.assertTrue(item["in_allowed_window"])
+
+
+class TimerAndLateStartTests(unittest.TestCase):
+    """2026-12-28：cron 晚 9～11 小時，沒有任何通知。"""
+
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def _load(self, name, rel):
+        spec = importlib.util.spec_from_file_location(name, os.path.join(self.ROOT, rel))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_late_start_notice_only_when_no_run_exists(self):
+        wd = self._load("watchdog_late_test", "scripts/mklab_watchdog.py")
+        tg = self._load("watchdog_tg_late_test", "scripts/watchdog_telegram.py")
+        tz = dt.timezone(dt.timedelta(hours=8))
+        shift = dt.datetime(2026, 12, 28, 17, 30, tzinfo=tz)
+        self.assertTrue(wd.shift_never_started(shift, [{"createdAt": "2026-12-28T08:30:19Z"}]))
+        self.assertFalse(wd.shift_never_started(shift, [{"createdAt": "2026-12-28T09:31:00Z"}]))
+        text = tg.catch_up_message(shift, shift + dt.timedelta(minutes=80))
+        self.assertIn("台股行情主班", text)
+        self.assertIn("1 小時 20 分", text)
+
+    def test_timer_stops_without_wait_and_does_not_block_manual_runs(self):
+        with open(os.path.join(self.ROOT, ".github/workflows/watchdog.yml"), encoding="utf-8") as f:
+            yml = f.read()
+        self.assertIn("name: watchdog-timer", yml)
+        self.assertIn("elapsed >= 600", yml)
+        self.assertIn("needs.wait.outputs.waited == 'true'", yml)
+        self.assertIn("format('timer-{0}', github.run_id)", yml)  # 同組排隊的接力會卡在 queued
+        self.assertIn(".databaseId != $GITHUB_RUN_ID", yml)
+
+    def test_verified_no_close_rows_do_not_rerun_tw_stock(self):
+        us = self._load("update_state_noclose_test", "scripts/update_state.py")
+        import tempfile
+        row = {"sym": "1213", "price_asof": "2026-12-28", "reason": "missing_close"}
+        market = {"status": "partial", "rows_on_target": 10, "pending_rows": 1, "pending_symbols": [row]}
+        done = {"status": "complete", "rows_on_target": 2, "pending_rows": 0, "pending_symbols": []}
+        rec = {"markets": {"TWSE": market, "TPEX": done}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "reg.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"symbols": {"1213": {"no_close": ["2026-12-28"]}}}, f)
+            self.assertTrue(us._only_verified_no_close(rec, "2026-12-28", path))
+            market["pending_symbols"] = [dict(row, sym="2330")]  # 未核實 → 照舊重跑
+            self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", path))
+            market["pending_symbols"] = [dict(row, reason="stale_or_missing_date")]
+            self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", path))
+        self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", os.path.join(tmp, "none.json")))
+
+    def test_taiex_kline_takes_official_bars(self):
+        fd = self._load("fetch_data_taiex_test", "skills/data/fetch_data.py")
+        doc = {"data": [["115/12/28", "37,965.71", "38,220.84", "37,208.29", "37,870.34"],
+                        ["115/12/29", "1.00", "1.00", "1.00", "1.00"]]}
+        official = fd._official_taiex_bars("2026-12-28", fetch=lambda *a, **k: doc)
+        self.assertEqual(list(official), ["2026-12-28"])  # 未到定稿日的不收
+        rows = fd._merge_bars([{"time": "2026-12-24", "close": 38040.02}], official)
+        self.assertEqual([r["time"] for r in rows], ["2026-12-24", "2026-12-28"])
+        self.assertEqual(rows[-1]["close"], 37870.34)
 
 
 if __name__ == "__main__":

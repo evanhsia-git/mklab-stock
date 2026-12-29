@@ -112,5 +112,11 @@ doc["meta"]["integration"] = {
     "company_info_matched": filled,
     "non_scope_dropped": len(dropped_tpex),
 }
+# 每日行情（fetch_data.py daily）會整個重建 meta；財報來源（篩選頁備註用）從官方財報檔補回
+_of = os.path.join(ROOT, "data", "official-fundamentals.json")
+if os.path.exists(_of):
+    _fm = json.load(open(_of, encoding="utf-8")).get("meta") or {}
+    doc["meta"]["fundamentals"] = {k: _fm.get(k) for k in
+                                   ("source", "imported_at", "financial_period", "financial_asof_roc_date")}
 json.dump(doc, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(f"股票 {before} → {len(doc['stocks'])}（移除範圍外證券 {len(dropped_tpex)} 筆）；公司基本資料對應 上市 {filled} 檔")

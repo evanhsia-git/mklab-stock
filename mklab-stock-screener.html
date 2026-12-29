@@ -13,63 +13,42 @@
 <link rel="stylesheet" href="assets/css/mobile.css">
 <link rel="stylesheet" href="assets/css/dcf.css">
 </head>
-<body>
+<body class="page-screener">
 <script src="assets/js/page-shell.js"></script>
 <main class="wrap">
 
-<div class="seg" id="scrTabs" style="margin-bottom:14px;max-width:320px;">
+<div class="seg" id="scrTabs" style="margin-bottom:14px;max-width:420px;">
   <button class="on" data-tab="stock" onclick="setScrTab('stock',this)">個股篩選</button>
   <button data-tab="etf" onclick="setScrTab('etf',this)">ETF 篩選</button>
   <button data-tab="dcf" onclick="setScrTab('dcf',this)">DCF 估值</button>
+  <button data-tab="picks" onclick="setScrTab('picks',this)">每日精選</button>
 </div>
 
 <div id="scrStockPane">
 <div class="layout">
   <div class="panel">
-    <h3>策略模板（一鍵套用）</h3>
-    <div class="chk chk-mb" >
-      <label onclick="tpl('blank')" style="opacity:.75;">空白（不套用）</label>
-      <label onclick="tpl('value')">價值策略</label>
-      <label onclick="tpl('quality')">品質策略</label>
-      <label onclick="tpl('growth')">成長策略</label>
-      <label onclick="tpl('momentum')">動能策略</label>
-      <label onclick="tpl('dividend')">高股息策略（殖利率≥5%）</label>
-      <label onclick="tpl('dividend10')">超高股息策略（殖利率≥10%）</label>
+    <div class="scr-head">
+      <h3>策略模板（一鍵套用）</h3>
+      <button type="button" class="note-btn" aria-label="資料來源備註" title="備註" aria-expanded="false" aria-controls="fundBox" onclick="toggleBox('fundBox',this)"><span class="info-ico"></span></button>
     </div>
+    <div class="note-box" id="fundBox" hidden><p class="muted-small-top" id="fundNote">資料載入中…</p></div>
+    <div class="chk chk-mb tpl-grid" id="stockTpls"></div>
 
-    <h3>多條件篩選（滑動即時更新）</h3>
-    <div class="grp">
-      <div class="lab">估值</div>
+    <h3>多條件篩選</h3>
+    <div class="cond-grid">
       <div class="cond"><div class="row"><label>PE≤</label><input type="range" id="f_pe" min="0" max="60" value="20" oninput="sync('f_pe');apply()"><span class="rv" id="v_pe">20</span></div></div>
       <div class="cond"><div class="row"><label>PB≤</label><input type="range" id="f_pb" min="0" max="20" value="20" oninput="sync('f_pb');apply()"><span class="rv" id="v_pb">不限</span></div></div>
       <div class="cond"><div class="row"><label>殖利率≥</label><input type="range" id="f_div" min="0" max="20" value="0" step="0.5" oninput="sync('f_div');syncDivNum();apply()"><span class="rv" id="v_div">0</span><input type="number" id="f_divNum" min="0" max="20" step="0.5" value="0" style="width:56px;margin-left:6px;" oninput="syncDivFromNum();apply()">%</div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">產業</div>
-      <div class="cond"><div class="row"><label>產業別</label>
-        <select id="f_ind" onchange="apply()"><option value="any">不限</option></select>
-      </div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">獲利品質</div>
+      <div class="cond"><div class="row"><label>產業別</label><select id="f_ind" onchange="apply()"><option value="any">不限</option></select></div></div>
       <div class="cond"><div class="row"><label>ROE≥</label><input type="range" id="f_roe" min="0" max="40" value="15" oninput="sync('f_roe');apply()"><span class="rv" id="v_roe">15</span></div></div>
       <div class="cond"><div class="row"><label>ROA≥</label><input type="range" id="f_roa" min="0" max="25" value="0" oninput="sync('f_roa');apply()"><span class="rv" id="v_roa">0</span></div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">漲跌</div>
       <div class="cond"><div class="row"><label>漲幅≥</label><input type="range" id="f_chg" min="-10" max="10" value="0" step="0.5" oninput="sync('f_chg');apply()"><span class="rv" id="v_chg">0</span></div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">技術面（依歷史收盤價計算）</div>
-      <div class="cond"><div class="row"><label>RSI(14)≥</label><input type="range" id="f_rsi" min="0" max="100" value="0" oninput="sync('f_rsi');apply()"><span class="rv" id="v_rsi">0</span></div></div>
-      <div class="cond"><div class="row"><label>均線</label>
-        <select id="f_ma" onchange="apply()"><option value="any">不限</option><option value="ma5">站上5MA</option><option value="ma10">站上10MA</option><option value="ma30">站上30MA</option></select>
-      </div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">規模</div>
       <div class="cond"><div class="row"><label>市值≥</label><input type="range" id="f_cap" min="0" max="10000" step="100" value="0" oninput="sync('f_cap');apply()"><span class="rv" id="v_cap">0</span><span>億</span></div></div>
+      <div class="cond"><div class="row"><label>RSI(14)≥</label><input type="range" id="f_rsi" min="0" max="100" value="0" oninput="sync('f_rsi');apply()"><span class="rv" id="v_rsi">0</span></div></div>
+      <div class="cond"><div class="row"><label>均線</label><select id="f_ma" onchange="apply()"><option value="any">不限</option><option value="ma5">站上5MA</option><option value="ma10">站上10MA</option><option value="ma30">站上30MA</option></select></div></div>
     </div>
+    <button type="button" class="btn btn-secondary" onclick="addScreenAlert()">把目前條件加入示警</button>
+    <p class="muted-small-top" id="screenAlertNote">有股票新符合條件時通知。</p>
   </div>
 
   <div>
@@ -78,7 +57,19 @@
       <button onclick="loadSymbol()">加入</button>
     </div>
     <div class="count" id="count"></div>
-    <p class="muted-small-top" id="fundNote"></p>
+    <div class="scr-head strategy-head">
+      <button type="button" class="strategy-toggle" aria-expanded="false" aria-controls="strategyBox" onclick="toggleBox('strategyBox',this)">策略範本說明</button>
+      <button type="button" class="note-btn" aria-label="指標計算備註" title="備註" aria-expanded="false" aria-controls="calcBox" onclick="toggleBox('calcBox',this)"><span class="info-ico"></span></button>
+    </div>
+    <div class="note-box" id="calcBox" hidden><p class="muted-small-top">RSI(14)、均線（MA5/10/30）已改用歷史收盤價逐日計算，非即時盤中資料，以前一交易日收盤為準。⚠️ EPS 成長率目前資料庫尚未提供（需追蹤至少兩期歷史 EPS），「成長」策略暫以 ROE／ROA 篩選替代，待相關資料源建置後會補上。</p></div>
+    <div class="strategy-note" id="strategyBox" hidden>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>流派</th><th>進場邏輯</th><th>出場 / 停損</th><th>適用標的</th></tr></thead>
+          <tbody id="strategyRows"></tbody>
+        </table>
+      </div>
+    </div>
     <details class="colpick" id="colPick">
       <summary>顯示欄位（勾選要在表格顯示的內容）</summary>
       <div class="colpick-body" id="colPickBody"></div>
@@ -93,23 +84,6 @@
     </div>
     <div class="pager" id="pager"></div>
 
-    <div class="strategy-note">
-      <h3>策略範本說明</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>流派</th><th>進場邏輯</th><th>出場 / 停損</th><th>適用標的</th></tr></thead>
-          <tbody>
-            <tr><td>動能</td><td>RSI(14)≥60 + 單日漲幅≥1% + 站上5MA</td><td>RSI跌破50或跌破5MA出場</td><td>強勢產業龍頭</td></tr>
-            <tr><td>價值</td><td>PE≤12、PB≤1.5、殖利率≥5%、ROE≥15%</td><td>本益比回歸均值或護城河破壞</td><td>金融 / 傳產 / 收益型</td></tr>
-            <tr><td>成長</td><td>ROE≥20%、ROA≥8%</td><td>獲利能力連兩季下滑即減碼</td><td>半導體 / AI / 新興產業</td></tr>
-            <tr><td>品質</td><td>ROE≥15%、ROA≥8%、低負債</td><td>獲利能力連兩季下滑即減碼</td><td>穩健大型權值股</td></tr>
-            <tr><td>高股息</td><td>殖利率≥5%</td><td>除息後填息失敗或配息驟降</td><td>電信 / 金融 / 公用事業</td></tr>
-            <tr><td>超高股息</td><td>殖利率≥10%</td><td>殖利率異常偏高常伴隨股價重挫，進場前請確認原因</td><td>景氣循環股 / 部分高息ETF</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="muted-small-top">RSI(14)、均線（MA5/10/30）已改用歷史收盤價逐日計算，非即時盤中資料，以前一交易日收盤為準。⚠️ EPS 成長率目前資料庫尚未提供（需追蹤至少兩期歷史 EPS），「成長」策略暫以 ROE／ROA 篩選替代，待相關資料源建置後會補上。</p>
-    </div>
     <div class="disclaimer">篩選前端即時過濾，資料源為 Build-Time 預算產生的 data/stocks.json。每頁 10 檔。</div>
 </div><!-- /scrStockPane -->
 
@@ -118,55 +92,37 @@
 <div id="scrEtfPane" style="display:none;">
 <div class="layout">
   <div class="panel">
-    <h3>策略模板（一鍵套用）</h3>
-    <div class="chk chk-mb">
-      <label onclick="MKLAB_ETF.template('blank')" style="opacity:.75;">空白（不套用）</label>
-      <label onclick="MKLAB_ETF.template('lowfee')">低費市值型</label>
-      <label onclick="MKLAB_ETF.template('highdiv')">高股息</label>
-      <label onclick="MKLAB_ETF.template('monthly')">月配收息</label>
-      <label onclick="MKLAB_ETF.template('bond')">債券收息</label>
-      <label onclick="MKLAB_ETF.template('momentum')">動能</label>
+    <div class="scr-head">
+      <h3>策略模板（一鍵套用）</h3>
+      <button type="button" class="note-btn" aria-label="ETF 篩選備註" title="備註" aria-expanded="false" aria-controls="etfNoteBox" onclick="toggleBox('etfNoteBox',this)"><span class="info-ico"></span></button>
     </div>
+    <div class="note-box" id="etfNoteBox" hidden>
+      <p class="muted-small-top">同一檔 ETF 可同時屬於多個類型（如 00937B 同時是債券型與…）。代碼：L 槓桿、R 反向、B 債券、C 債券外幣、T 平衡、A 主動式、D 主動債券、市值型、高股息型、主題型。已排除 U 尾期貨型。</p>
+      <p class="muted-small-top">欄位留空＝不限；啟用某條件時，缺該項資料的 ETF 會排除。費用率＝經理費＋保管費。部分 ETF 只公布前十大成份股。報酬只算價格漲跌（分割已還原），高股息 ETF 會顯得偏低。</p>
+      <p class="muted-small-top">經理費、保管費來源：證交所與櫃買中心的 ETF 商品資訊、公開說明書，依最新規模計算當期費率。官方列出級距但沒寫明算法者，顯示可能範圍；「—」＝尚無官方核實資料。</p>
+    </div>
+    <div class="chk chk-mb tpl-grid" id="etfTpls"></div>
 
     <h3>ETF 類型代碼</h3>
     <div class="chk chk-mb" id="etfCatChecks"></div>
-    <div class="grp">
-      <div class="lab">規模與費用</div>
+    <div class="cond-grid">
       <div class="cond"><div class="row"><label for="e_fee">費用率≤</label><input type="number" id="e_fee" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
       <div class="cond"><div class="row"><label for="e_aum">規模≥</label><input type="number" id="e_aum" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>億</span></div></div>
       <div class="cond"><div class="row"><label for="e_val">成交值≥</label><input type="number" id="e_val" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>億／日</span></div></div>
       <div class="cond"><div class="row"><label for="e_ben">受益人≥</label><input type="number" id="e_ben" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>萬人</span></div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">價格與年資</div>
       <div class="cond"><div class="row"><label for="e_prem">折溢價±</label><input type="number" id="e_prem" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
       <div class="cond"><div class="row"><label for="e_age">上市≥</label><input type="number" id="e_age" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>年</span></div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">配息</div>
       <div class="cond"><div class="row"><label for="e_div">殖利率≥</label><input type="number" id="e_div" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
       <div class="cond"><div class="row"><label for="e_freq">頻率</label><select id="e_freq" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="月配">月配</option><option value="季配">季配</option><option value="半年配">半年配</option><option value="年配">年配</option><option value="不配息">不配息</option></select></div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">價格報酬（不含配息）</div>
-      <div class="cond"><div class="row"><label for="e_period">期間</label><select id="e_period" onchange="MKLAB_ETF.apply()"><option value="chg_1m">近 1 月</option><option value="chg_3m" selected>近 3 月</option><option value="ytd">今年以來</option><option value="chg_1y">近 1 年</option></select></div></div>
-      <div class="cond"><div class="row"><label for="e_perf">報酬≥</label><input type="number" id="e_perf" inputmode="decimal" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">技術面</div>
+      <div class="cond"><div class="row"><label for="e_period">報酬期間</label><select id="e_period" onchange="MKLAB_ETF.apply()"><option value="chg_1m">近 1 月</option><option value="chg_3m" selected>近 3 月</option><option value="ytd">今年以來</option><option value="chg_1y">近 1 年</option></select></div></div>
+      <div class="cond"><div class="row"><label for="e_perf">價格報酬≥</label><input type="number" id="e_perf" inputmode="decimal" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
       <div class="cond"><div class="row"><label for="e_rsi">RSI≥</label><input type="number" id="e_rsi" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"></div></div>
       <div class="cond"><div class="row"><label for="e_ma">均線</label><select id="e_ma" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="ma5">站上5MA</option><option value="ma10">站上10MA</option><option value="ma30">站上30MA</option></select></div></div>
       <div class="cond"><div class="row"><label for="e_kd">KD</label><select id="e_kd" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="above">K 在 D 之上</option><option value="low">K≤20</option><option value="high">K≥80</option></select></div></div>
-      <div class="cond"><div class="row"><label for="e_pos">52週</label><select id="e_pos" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="low">低檔（下 40%）</option><option value="high">高檔（上 40%）</option></select></div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">成份股</div>
-      <div class="cond"><div class="row"><label for="e_hold">持股</label><input type="search" id="e_hold" placeholder="代號或名稱，如 2330" oninput="MKLAB_ETF.apply()" style="flex:1;min-width:0;"></div></div>
+      <div class="cond"><div class="row"><label for="e_pos">52週位置</label><select id="e_pos" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="low">低檔（下 40%）</option><option value="high">高檔（上 40%）</option></select></div></div>
+      <div class="cond wide"><div class="row"><label for="e_hold">持股</label><input type="search" id="e_hold" placeholder="代號或名稱，如 2330" oninput="MKLAB_ETF.apply()" style="flex:1;min-width:0;"></div></div>
       <div class="cond"><div class="row"><label for="e_holdw">權重≥</label><input type="number" id="e_holdw" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
       <div class="cond"><div class="row"><label for="e_top10">前十大≤</label><input type="number" id="e_top10" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
-    </div>
-    <div class="grp">
-      <div class="lab">發行投信</div>
       <div class="cond"><div class="row"><label for="e_issuer">投信</label><select id="e_issuer" onchange="MKLAB_ETF.apply()"><option value="any">不限</option></select></div></div>
     </div>
     <div class="grp">
@@ -174,12 +130,6 @@
       <input id="etfSearch" placeholder="輸入代號或名稱，如 A、0050、高息" oninput="MKLAB_ETF.apply()" style="width:100%;">
       <!-- 成份股預設不顯示，僅本頁 ETF 篩選提供；勾選狀態記在瀏覽器 -->
       <label class="chk-mb"><input type="checkbox" id="etfShowHoldings" onchange="MKLAB_ETF.toggleHoldings(this.checked)"> 顯示前 10 大成份股（官方投信為主，其餘以 CMoney 補足）</label>
-    </div>
-    <div class="grp" style="margin-top:12px;">
-      <div class="lab">說明</div>
-      <p class="muted-small-top">同一檔 ETF 可同時屬於多個類型（如 00937B 同時是債券型與…）。代碼：L 槓桿、R 反向、B 債券、C 債券外幣、T 平衡、A 主動式、D 主動債券、市值型、高股息型、主題型。已排除 U 尾期貨型。</p>
-      <p class="muted-small-top">欄位留空＝不限；啟用某條件時，缺該項資料的 ETF 會排除。費用率＝經理費＋保管費。部分 ETF 只公布前十大成份股。報酬只算價格漲跌（分割已還原），高股息 ETF 會顯得偏低。</p>
-      <p class="muted-small-top">經理費、保管費來源：證交所與櫃買中心的 ETF 商品資訊、公開說明書，依最新規模計算當期費率。官方列出級距但沒寫明算法者，顯示可能範圍；「—」＝尚無官方核實資料。</p>
     </div>
   </div>
   <div>
@@ -202,13 +152,10 @@
 
   <section class="dv-card" aria-labelledby="dvTitle">
     <h3 id="dvTitle">估值參考表</h3>
-    <p class="dv-sub">參考價 = Graham、PE、PB、殖利率四種方法的中位數（需至少兩種有效方法）。數值依同產業中位數計算；PE 低於 5、PB 低於 0.3 的股票不計入，以降低一次性獲利或資料異常造成的誇大。</p>
+    <p class="dv-sub">參考價 = Graham、PE、PB、殖利率四種方法的中位數（需至少兩種有效方法）。數值依同產業中位數計算；殖利率合理價以 5% 為目標殖利率；PE 低於 5、PB 低於 0.3 的股票不計入，以降低一次性獲利或資料異常造成的誇大。</p>
     <div class="dv-toolbar">
       <label class="dv-field"><span>搜尋代號或名稱</span>
         <input class="dv-input" id="dvSearch" type="search" placeholder="例如 2330 或 台積" oninput="MKLAB_DCF.applyVal()"></label>
-      <label class="dv-field"><span>殖利率目標（%）</span>
-        <input class="dv-input" id="dvYield" type="number" inputmode="decimal" value="5" min="0.5" step="0.5" oninput="MKLAB_DCF.applyVal()">
-        <small>用於殖利率合理價</small></label>
       <label class="dv-field"><span>參考價上漲 ≥（%）</span>
         <input class="dv-input" id="dvMinUpside" type="number" inputmode="decimal" placeholder="不限" oninput="MKLAB_DCF.applyVal()">
         <small>估值參考，非 DCF 結果</small></label>
@@ -230,53 +177,75 @@
 
     <section class="dv-card" aria-labelledby="dvDcfTitle">
       <h3 id="dvDcfTitle">DCF 試算（5 年）</h3>
-      <p class="dv-sub" id="dvIntro">以基期自由現金流預估未來 5 年，再以永續成長終值折現。</p>
+      <p class="dv-sub" id="dvIntro">選一檔股票，再點情境即可。</p>
       <label class="dv-field"><span>選擇股票</span>
         <input class="dv-input" id="dvPick" list="dvList" placeholder="輸入代號" onchange="MKLAB_DCF.selectStock(this.value)">
       </label>
       <datalist id="dvList"></datalist>
-      <div class="dv-inputs" style="margin-top:12px;">
-        <label class="dv-field"><span>基期自由現金流（<span id="dvFcfCur">NT$</span> 百萬）</span>
-          <input class="dv-input" id="dvFcf" type="number" inputmode="decimal" step="any" oninput="MKLAB_DCF.calc()">
-          <small id="dvFcfHint"></small></label>
-        <label class="dv-field"><span>目前股價</span>
-          <input class="dv-input" id="dvPrice" readonly></label>
-        <label class="dv-field"><span>未來 5 年每年成長率（%）</span>
-          <input class="dv-input" id="dvG" type="number" inputmode="decimal" step="0.5" value="8" oninput="MKLAB_DCF.calc()"></label>
-        <label class="dv-field"><span>永續成長率（%）</span>
-          <input class="dv-input" id="dvGT" type="number" inputmode="decimal" step="0.5" value="2" oninput="MKLAB_DCF.calc()">
-          <small>通常不超過長期 GDP 成長（約 2–3%）</small></label>
-        <label class="dv-field"><span>折現率 WACC（%）</span>
-          <input class="dv-input" id="dvWacc" type="number" inputmode="decimal" step="0.5" value="9" oninput="MKLAB_DCF.calc()"></label>
-        <label class="dv-field"><span>股數（百萬股）</span>
-          <input class="dv-input" id="dvShares" type="number" inputmode="decimal" step="any" oninput="MKLAB_DCF.calc()"></label>
-        <label class="dv-field"><span>淨負債（<span id="dvNetDebtCur">NT$</span> 百萬）</span>
-          <input class="dv-input" id="dvNetDebt" type="number" inputmode="decimal" step="any" value="0" oninput="MKLAB_DCF.calc()">
-          <small>負債減現金；負值代表淨現金</small></label>
+      <div class="dv-seg dv-scen" role="group" aria-label="情境">
+        <button type="button" id="dvSc-low" onclick="MKLAB_DCF.setScenario('low')">保守</button>
+        <button type="button" id="dvSc-base" class="on" onclick="MKLAB_DCF.setScenario('base')">一般</button>
+        <button type="button" id="dvSc-high" onclick="MKLAB_DCF.setScenario('high')">樂觀</button>
       </div>
-      <p><button type="button" class="dv-btn" onclick="MKLAB_DCF.resetCalc()">恢復預設參數</button></p>
+      <p class="dv-sub" id="dvFcfHint"></p>
+      <details class="dv-more" id="dvAdv">
+        <summary>進階參數（可不調整）</summary>
+        <div class="dv-inputs">
+          <label class="dv-field"><span>自由現金流（<span id="dvFcfCur">NT$</span> 百萬）</span>
+            <input class="dv-input" id="dvFcf" type="number" inputmode="decimal" step="any" oninput="MKLAB_DCF.calc()"></label>
+          <label class="dv-field"><span>淨負債（<span id="dvNetDebtCur">NT$</span> 百萬）</span>
+            <input class="dv-input" id="dvNetDebt" type="number" inputmode="decimal" step="any" oninput="MKLAB_DCF.calc()">
+            <small>負債減現金；負值代表淨現金</small></label>
+          <label class="dv-field"><span>未來 5 年每年成長率（%）</span>
+            <input class="dv-input" id="dvG" type="number" inputmode="decimal" step="0.5" value="8" oninput="MKLAB_DCF.calc()"></label>
+          <label class="dv-field"><span>永續成長率（%）</span>
+            <input class="dv-input" id="dvGT" type="number" inputmode="decimal" step="0.5" value="2" oninput="MKLAB_DCF.calc()"></label>
+          <label class="dv-field"><span>折現率 WACC（%）</span>
+            <input class="dv-input" id="dvWacc" type="number" inputmode="decimal" step="0.5" value="9" oninput="MKLAB_DCF.calc()"></label>
+          <label class="dv-field"><span>股數（百萬股）</span>
+            <input class="dv-input" id="dvShares" type="number" inputmode="decimal" step="any" oninput="MKLAB_DCF.calc()"></label>
+          <label class="dv-field"><span>目前股價</span>
+            <input class="dv-input" id="dvPrice" readonly></label>
+        </div>
+        <p><button type="button" class="dv-btn" onclick="MKLAB_DCF.resetCalc()">恢復預設參數</button></p>
+      </details>
     </section>
   </div>
 
   <section class="dv-card" aria-labelledby="dvResTitle">
     <h3 id="dvResTitle">試算結果</h3>
-    <div id="dvResult"></div>
+    <div id="dvResult" aria-live="polite"></div>
     <div id="dvWarn"></div>
-    <div id="dvChart"></div>
-    <h3 class="screener-dcf-heading">敏感度（每股價值）</h3>
-    <p class="dv-sub">列＝折現率，欄＝永續成長率。深紅＝高於目前股價，綠＝低於目前股價。</p>
-    <div class="dv-sens-wrap" id="dvSens"></div>
+    <details class="dv-more" id="dvMore" hidden>
+      <summary>計算明細與敏感度</summary>
+      <div id="dvKpis"></div>
+      <div id="dvChart"></div>
+      <h3 class="screener-dcf-heading">敏感度（每股價值）</h3>
+      <p class="dv-sub">列＝折現率，欄＝永續成長率。紅＝高於目前股價，綠＝低於目前股價。</p>
+      <div class="dv-sens-wrap" id="dvSens"></div>
+    </details>
   </section>
 
-  <p class="dv-foot">估值與 DCF 結果依假設計算，僅供研究參考，不構成投資建議。美股自由現金流為 yfinance 過去 12 個月資料，可能與官方財報有落差。</p>
+  <p class="dv-foot">估值與 DCF 結果依假設計算，僅供研究參考，不構成投資建議。美股自由現金流取自 SEC EDGAR 財報；股價、市值與淨負債為 Yahoo Finance 資料。</p>
 </div><!-- /scrDcfPane -->
+
+<div id="scrPicksPane" style="display:none;">
+<details class="sec-note">
+  <summary><span class="section-title">每日精選股票 TOP 10</span><span class="sec-note-btn" title="備註" aria-label="備註"><span class="info-ico"></span></span></summary>
+  <div class="sec-note-body"><p class="muted-small-top">評分公式：ROE(最高40) + 本益比(最高20，越低越好) + 股價淨值比(最高15，越低越好) + EPS(最高10) + 當日漲跌(最高15)，滿分100，詳見說明頁「綜合評分計算標準」。任一欄位缺漏則不列入計算，僅供研究參考，非投資建議。</p></div>
+</details>
+<div class="table-wrap"><table id="dailyPicks"></table></div>
+</div>
 
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
 <script src="assets/js/table-views.js"></script>
 <script src="assets/js/valuation.js"></script>
 <script src="assets/js/screener-dcf.js"></script>
+<script src="assets/js/strategy-templates.js"></script>
 <script src="assets/js/etf-screener.js"></script>
+<script src="assets/js/daily-picks.js"></script>
+<script src="assets/js/screener-rules.js"></script>
 <script>
   const UNBOUNDED_AT_MAX=['f_pe','f_pb'];
   const UNBOUNDED_AT_MIN=['f_rsi','f_chg'];
@@ -301,16 +270,27 @@
     slider.value=v; num.value=v;
     sync('f_div');
   }
-  const TPLS={
-    blank:    { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    value:    { f_pe:12, f_pb:1.5, f_div:5,  f_roe:15, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    quality:  { f_pe:60, f_pb:20,  f_div:0,  f_roe:15, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    growth:   { f_pe:60, f_pb:20,  f_div:0,  f_roe:20, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    momentum: { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:60, f_chg:1,   f_cap:0, f_ma:'ma5', f_ind:'any' },
-    dividend: { f_pe:60, f_pb:20,  f_div:5,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    dividend10: { f_pe:60, f_pb:20, f_div:10, f_roe:0, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' }
-  };
-  function tpl(name){ const t=TPLS[name]; if(!t)return; for(const k in t){ const el=document.getElementById(k); if(el){ el.value=t[k]; sync(k); } } syncDivNum(); apply(); }
+  // 備註／策略說明的展開與收合
+  function toggleBox(id, btn){
+    const box=document.getElementById(id); box.hidden=!box.hidden;
+    btn.setAttribute('aria-expanded', String(!box.hidden));
+    if(id==='fundBox' && !box.hidden && !fundNoteDone) loadFundNote();
+  }
+  // 財報來源備註。stocks.json 沒帶來源資訊時，改讀 official-fundamentals.json 的 meta
+  let fundNoteDone=false;
+  function showFundNote(fu){
+    const el=document.getElementById('fundNote');
+    el.textContent=`財報（ROE/ROA/EPS）來源：TWSE 官方，${fu.financial_period||''}累計數年化，出表日 ${fu.financial_asof_roc_date||''}，匯入時間 ${fu.imported_at||''}。股利欄位來源：TWSE 股利分派（股利年度 ${(fu.dividend_years||'見資料檔')}）。`;
+    fundNoteDone=true;
+  }
+  function loadFundNote(){
+    MKLAB.data.json('official-fundamentals').then(d=>showFundNote(d.meta)).catch(()=>{
+      document.getElementById('fundNote').textContent='財報（ROE/ROA/EPS）與股利來源：TWSE 官方。本次更新時間讀取失敗，請稍後再試。';
+    });
+  }
+  const { passStock } = MKLAB.screenRules;
+  const STOCK_TPLS = MKLAB.strategyTemplates.byId('stock');
+  function tpl(name){ const t=STOCK_TPLS[name]&&STOCK_TPLS[name].values; if(!t)return; for(const k in t){ const el=document.getElementById(k); if(el){ el.value=t[k]; sync(k); } } syncDivNum(); apply(); }
   let current=[]; // 真實資料由 loadScreener() 非同步載入前，維持空陣列，不使用假資料佔位
   let dataLoaded=false;
   let lastFilteredRows=[];
@@ -371,8 +351,7 @@
     }).then(meta=>{
       dataAsOf=MKLAB.applyFreshness(meta);
       const fu=meta&&meta.meta&&meta.meta.fundamentals;
-      const fn=document.getElementById('fundNote');
-      if(fn&&fu) fn.textContent=`財報（ROE/ROA/EPS）來源：TWSE 官方，${fu.financial_period||''}累計數年化，出表日 ${fu.financial_asof_roc_date||''}，匯入時間 ${fu.imported_at||''}。股利欄位來源：TWSE 股利分派（股利年度 ${(fu.dividend_years||'見資料檔')}）。`;
+      if(fu) showFundNote(fu);
     }).catch(()=>{ MKLAB.setFreshness(null); });
   }
   function loadSymbol(){
@@ -413,18 +392,20 @@
   }
   function saveColSel(){ try{ localStorage.setItem(COL_KEY, JSON.stringify(colSel)); }catch(e){} }
   function visibleCols(){ return ['sym','name'].concat(COL_ALL.filter(id=>colSel.includes(id))); }
+  // 表格另在名稱後加「加自選」按鈕欄；欄位勾選與 CSV 匯出不含它
+  function tableCols(){ const cols=visibleCols(); cols.splice(2,0,'watchAdd'); return cols; }
   function renderColPick(){
     const box=document.getElementById('colPickBody'); if(!box) return;
     box.innerHTML = COL_GROUPS.map(g=>'<div class="colpick-grp"><div class="lab">'+g[0]+'</div>'+g[1].map(c=>
       '<label><input type="checkbox" data-col="'+c[0]+'"'+(colSel.includes(c[0])?' checked':'')+'> '+c[1]+'</label>').join('')+'</div>').join('');
     box.querySelectorAll('input[data-col]').forEach(cb=>cb.addEventListener('change',()=>{
       colSel = Array.from(box.querySelectorAll('input[data-col]:checked')).map(x=>x.dataset.col);
-      saveColSel(); if(resTable) resTable.setCols(visibleCols());
+      saveColSel(); if(resTable) resTable.setCols(tableCols());
     }));
   }
   function colPickPreset(kind){
     colSel = kind==='all' ? COL_ALL.slice() : kind==='none' ? [] : COL_DEFAULT.slice();
-    saveColSel(); renderColPick(); if(resTable) resTable.setCols(visibleCols());
+    saveColSel(); renderColPick(); if(resTable) resTable.setCols(tableCols());
   }
   let resTable=null;
   let _applyScheduled=false;
@@ -433,29 +414,28 @@
     _applyScheduled=true;
     requestAnimationFrame(()=>{ _applyScheduled=false; applyNow(); });
   }
-  // P0-2：篩選函式。條件未啟用（使用預設「不限」值）時不過濾；條件啟用時，缺值一律不通過，
-  // 負 PE（虧損）不符合任何 PE 上限條件。ETF 不在個股篩選範圍內（由 loadScreener 排除）。
-  function passStock(s, f){
-    if (f.pe < 60){ if (s.pe == null || s.pe <= 0 || s.pe > f.pe) return false; }
-    if (f.pb < 20){ if (s.pb == null || s.pb > f.pb) return false; }
-    if (f.div > 0 && (s.div == null || s.div < f.div)) return false;
-    if (f.roe > 0 && (s.roe == null || s.roe < f.roe)) return false;
-    if (f.roa > 0 && (s.roa == null || s.roa < f.roa)) return false;
-    if (f.rsi > 0 && (s.rsi == null || s.rsi < f.rsi)) return false;
-    if (f.chg > -10 && (s.chg == null || s.chg < f.chg)) return false;
-    if (f.cap > 0 && (s.cap == null || s.cap < f.cap)) return false;
-    if (f.ma !== 'any'){ if (s.price == null || s[f.ma] == null || s.price < s[f.ma]) return false; }
-    if (f.ind !== 'any' && s.ind !== f.ind) return false;
-    return true;
+  function currentFilter(){
+    const g=id=>parseFloat(document.getElementById(id).value)||0; const indEl=document.getElementById('f_ind');
+    return { pe:g('f_pe'), pb:g('f_pb'), div:g('f_div'), roe:g('f_roe'), roa:g('f_roa'), rsi:g('f_rsi'), chg:g('f_chg'), cap:g('f_cap'), ma:document.getElementById('f_ma').value, ind:indEl?indEl.value:'any' };
+  }
+  // 示警設定存在本機，由自選股頁一起匯出
+  function addScreenAlert(){
+    const key='mklab-screen-alerts', note=document.getElementById('screenAlertNote');
+    const f=currentFilter(), name=MKLAB.screenRules.describe(f);
+    if(!name){ note.textContent='請先設定至少一個條件'; return; }
+    let list=[]; try{ list=JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){}
+    if(!list.some(x=>x.name===name)) list.push({ name:name, f:f });
+    localStorage.setItem(key, JSON.stringify(list));
+    note.innerHTML='已加入示警。到<a href="mklab-stock-watchlist.html">自選股頁</a>複製通知設定後生效。';
   }
   function applyNow(){
-    const g=id=>parseFloat(document.getElementById(id).value)||0; const pe=g('f_pe'),pb=g('f_pb'),div=g('f_div'),roe=g('f_roe'),roa=g('f_roa'),rsi=g('f_rsi'),chg=g('f_chg'),cap=g('f_cap'); const ma=document.getElementById('f_ma').value; const indEl=document.getElementById('f_ind'); const ind=indEl?indEl.value:'any';
-    const rows=current.filter(s=>passStock(s,{pe,pb,div,roe,roa,rsi,chg,cap,ma,ind}));
+    const f=currentFilter();
+    const rows=current.filter(s=>passStock(s,f));
     lastFilteredRows = rows;
     const label = dataLoaded ? `符合：${rows.length} / ${current.length} 檔` : '資料載入中…';
     document.getElementById('count').textContent=label;
     if(!resTable){
-      resTable = MKLAB.DataTable('resTable', { cols:visibleCols(), rows:rows });
+      resTable = MKLAB.DataTable('resTable', { cols:tableCols(), rows:rows });
     } else {
       resTable.setRows(rows);
     }
@@ -469,6 +449,8 @@
     document.getElementById('scrEtfPane').style.display = tab==='etf' ? '' : 'none';
     const dcfPane = document.getElementById('scrDcfPane');
     if (dcfPane) dcfPane.style.display = tab==='dcf' ? '' : 'none';
+    document.getElementById('scrPicksPane').style.display = tab==='picks' ? '' : 'none';
+    if (tab==='picks') MKLAB.DailyPicks.activate();
     if (tab==='etf' && window.MKLAB_ETF) MKLAB_ETF.activate();
     if (tab==='dcf' && window.MKLAB_DCF) MKLAB_DCF.activate();
   }
@@ -476,6 +458,9 @@
 
   MKLAB.registerExport('匯出目前篩選結果 CSV', exportResultsCSV);
   window.addEventListener('DOMContentLoaded', function () {
+    MKLAB.strategyTemplates.renderButtons(document.getElementById('stockTpls'),'stock',tpl);
+    MKLAB.strategyTemplates.renderButtons(document.getElementById('etfTpls'),'etf',MKLAB_ETF.template);
+    MKLAB.strategyTemplates.renderNotes(document.getElementById('strategyRows'));
     renderColPick(); // 欄位勾選器（依 localStorage 還原上次選擇）
     apply(); // 初次渲染（此時 MKLAB 已定義）
     loadScreener();

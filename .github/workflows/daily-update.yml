@@ -317,6 +317,8 @@ jobs:
           python skills/data/integrate_official_company.py
           python skills/data/fetch_market_extras.py
           python skills/data/fetch_market_extras.py integrate
+          # 交易所公告新年度後自動補上休市日；失敗保留原表
+          python skills/data/update_market_holidays.py || echo "::warning::休市日表更新失敗，保留原資料"
           python skills/data/compute_industry.py
           # tw-stock-daily-only 是資料恢復隔離入口：不可重建依賴 indices.json
           # 官方 TAIEX finalized 證據的 Digest；避免舊 Digest/provenance 與本次
@@ -339,10 +341,15 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: python skills/data/tw_stock_months.py info market financial corporate filing || true
 
-      # ETF 指標與評分：讀行情月份檔的成交量，需排在 P5 之後；失敗沿用前一版，不擋行情
+      # ETF 指標與評分：讀 ETF 行情與配息月份檔，需排在 P5 之後；失敗沿用前一版，不擋行情
       - name: ETF 指標與評分（data/etf-score.json）
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: python skills/data/compute_etf_score.py || echo "::warning::ETF 評分更新失敗，沿用前一版"
+
+      # 相對強度、趨勢模板、進出榜與市場寬度歷史（只讀上面的月份檔）；失敗保留前一份，不擋行情
+      - name: 強勢股與市場寬度歷史
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: python skills/data/compute_signals.py || echo "::warning::data/tw-signals.json 未更新，保留前一份"
 
       - name: 交易日完整性摘要（outcome Job Summary）
         if: always() && contains(env.RAN_TASKS, 'tw-stock-daily')
@@ -642,10 +649,6 @@ jobs:
       - name: 美股一年 K 線（增量）
         if: contains(env.RAN_TASKS, 'us-stock-daily')
         run: python skills/data/fetch_us_kline.py || echo "::warning::美股 K 線更新失敗（不阻擋主流程）"
-      # 美股 ETF 的 K 線由本 job 更新，評分接在後面；失敗沿用前一版
-      - name: ETF 指標與評分（data/etf-score.json）
-        if: contains(env.RAN_TASKS, 'us-stock-daily')
-        run: python skills/data/compute_etf_score.py || echo "::warning::ETF 評分更新失敗，沿用前一版"
       # ── append_prices 正式寫入（US，3B-2B-1 影子期結束轉正，2026-12-04 Ivan 授權）──
       # - 掛在 fetch_us_kline.py 之後（kline 產生後立即合併進 prices 年度檔）
       # - 正式寫入：無 --dry-run、無 continue-on-error——exit 2（partial）/exit 3（failed）
@@ -678,7 +681,7 @@ jobs:
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
-        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/ data/etf-score.json'
+        run: 'bash scripts/ci_commit_push.sh "data: 美股個股更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-stock/ data/fetch-log.json data/prices/us/ data/manifest.json data/tmp/prices_audit/'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: bash scripts/ci_record_state.sh failed ${{ env.RAN_TASKS }}
@@ -748,6 +751,11 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-etf-daily')
         run: python skills/data/fetch_us_stock_corporate.py us-etf || echo "::warning::美股 ETF 公司事件更新失敗（不阻擋主流程）"
 
+      # 讀上面兩步寫好的美股 ETF 行情與配息月份檔；失敗沿用前一版
+      - name: ETF 指標與評分（data/etf-score.json）
+        if: contains(env.RAN_TASKS, 'us-etf-daily')
+        run: python skills/data/compute_etf_score.py || echo "::warning::ETF 評分更新失敗，沿用前一版"
+
       - name: 指數替代 ETF 持股（DIA/QQQ/SOXX/VOO，每月 2 日起）
         if: contains(env.RAN_TASKS, 'us-etf-holdings')
         run: |
@@ -763,7 +771,7 @@ jobs:
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
-        run: 'bash scripts/ci_commit_push.sh "data: 美股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-etf/ data/index-holdings/ data/fetch-log.json'
+        run: 'bash scripts/ci_commit_push.sh "data: 美股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-etf/ data/index-holdings/ data/fetch-log.json data/etf-score.json'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: bash scripts/ci_record_state.sh failed ${{ env.RAN_TASKS }}
@@ -848,6 +856,11 @@ jobs:
       - name: 美國總經（FOMC 利率決議、CPI）
         if: env.RAN_TASKS != ''
         run: python skills/data/fetch_us_macro.py || echo "::warning::美國總經更新失敗，保留既有資料"
+
+      # 每班檢查：台指期只有最新一天、富台指重取近一個月，內容沒變就不改檔。失敗時保留既有資料
+      - name: 台指期與富台指收盤
+        if: env.RAN_TASKS != ''
+        run: python skills/data/fetch_tw_futures.py || echo "::warning::台指期／富台指更新失敗，保留既有資料"
 
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
@@ -1086,6 +1099,55 @@ jobs:
             -f group="$RETRY_GROUP" -f mode=due-only -f retry="$NEXT_ATTEMPT"
           echo "retried=true" >> "$GITHUB_OUTPUT"
           echo "已觸發受控重試（group=$RETRY_GROUP；retry=$NEXT_ATTEMPT；due-only）"
+  # ════════════════════════════════════════════════════════════
+  # alerts：股票資料更新後，依 ALERT_RULES 發送到價通知（docs/ALERTS.md）
+  # 放在本 workflow 內而不用 workflow_run：看門狗補跑與自動重試也會經過這裡。
+  # 失敗不影響資料更新與網站部署。
+  # ════════════════════════════════════════════════════════════
+  alerts:
+    needs: [schedule-guard, tw-stock, tw-etf, us-stock, us-etf, global-market, retry-or-report]
+    if: >-
+      always() &&
+      github.ref_name == 'main' &&
+      github.event.inputs.mode != 'dry-run' &&
+      needs.schedule-guard.outputs.allowed == 'true' &&
+      (needs.tw-stock.result == 'success' || needs.us-stock.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    env:
+      HAS_RULES: ${{ secrets.ALERT_RULES != '' }}
+    steps:
+      - uses: actions/checkout@v5
+        if: env.HAS_RULES == 'true'
+        with:
+          ref: main
+          fetch-depth: 0
+      # 紀錄只含雜湊值與日期；公開儲存庫不放代號或價格
+      - name: 讀取已通知紀錄
+        if: env.HAS_RULES == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .alert-state.json
+          key: alert-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: alert-state-
+      - name: 檢查並發送
+        if: env.HAS_RULES == 'true'
+        env:
+          ALERT_RULES: ${{ secrets.ALERT_RULES }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALERT_EMAIL_USER: ${{ secrets.ALERT_EMAIL_USER }}
+          ALERT_EMAIL_PASSWORD: ${{ secrets.ALERT_EMAIL_PASSWORD }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+        run: python3 scripts/alerts.py --state .alert-state.json
+      - name: 保存已通知紀錄
+        if: env.HAS_RULES == 'true' && hashFiles('.alert-state.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .alert-state.json
+          key: alert-state-${{ github.run_id }}-${{ github.run_attempt }}
+
   # 由 GITHUB_TOKEN 啟動的執行（看門狗補跑、自動重試）完成後，GitHub 不會發出 workflow_run，
   # 部署與通知都不會自己啟動，因此在這裡明確啟動。排程與手動執行仍由 workflow_run 接手。
   # 部署一律經過 github-pages.yml 的 verify，資料檢查沒通過就不會上線。

@@ -11,9 +11,9 @@
   mdd_1y                 近 250 筆最大回撤（%，≤0）
 
 含息還原：
-  台股  分割用 data/corporate-actions.json（corporate_actions.adjust_rows）；
-        現金配息用 data/tw-etf/corporate/ 除息事件，除息日前價格 × (1 − 配息/前一日原始收盤)。
-  美股  data/us/kline/ 的還原收盤價（第 7 欄）。
+  行情  data/{tw-etf,us-etf}/market/ 月份檔（當天實際價格與成交量）。
+  分割  台股用 data/corporate-actions.json（corporate_actions.adjust_rows）；美股用 corporate 月份檔。
+  配息  corporate 月份檔的除息事件，除息日前價格 × (1 − 配息/前一日原始收盤)。
 
 資料不足一律 null 並列在 missing，不補值；任一計分所需指標缺漏即不給總分。
 
@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compute_indicators as ci  # noqa: E402  # sma／RSI／EMA 與站內同算式
 import compute_periods as cp  # noqa: E402  # 期間報酬單一來源
 import corporate_actions as ca  # noqa: E402
+import price_history  # noqa: E402  # 月份檔讀取
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT_REL = os.path.join("data", "etf-score.json")
@@ -175,25 +176,35 @@ def _record(sym, market, name, asset_class, dates, closes, raw_closes, volumes):
     return rec
 
 
-def tw_dividends(root):
-    out = {}
-    for fp in sorted(glob.glob(os.path.join(root, "data", "tw-etf", "corporate", "*.json"))):
+def etf_events(domain, root):
+    """corporate 月份檔 → ({代號: [(除息日, 每單位現金)]}, {代號: [(分割日, 股數倍率)]})。"""
+    dividends, splits = {}, {}
+    for fp in sorted(glob.glob(os.path.join(root, "data", domain, "corporate", "*.json"))):
         doc = _load(fp)
         col = {c: i for i, c in enumerate(doc["columns"])}
         for e in doc["events"]:
-            if e[col["event_type"]] == "dividend":
-                out.setdefault(e[col["symbol"]], {})[e[col["event_date"]].replace("-", "")] = e[col["value"]]
-    return {s: list(d.items()) for s, d in out.items()}
+            kind = e[col["event_type"]]
+            target = dividends if kind == "dividend" else splits if kind in ("split", "adjustment") else None
+            if target is not None:
+                target.setdefault(e[col["symbol"]], {})[e[col["event_date"]].replace("-", "")] = e[col["value"]]
+    return ({s: list(d.items()) for s, d in dividends.items()},
+            {s: list(d.items()) for s, d in splits.items()})
 
 
-def tw_volumes(root):
-    out = {}
-    # 250 筆約 12 個月；多讀幾個月涵蓋休市與停牌
-    for fp in sorted(glob.glob(os.path.join(root, "data", "tw-etf", "market", "*.json")))[-15:]:
-        doc = _load(fp)
-        col = {c: i for i, c in enumerate(doc["columns"])}
-        for r in doc["market_data"]:
-            out.setdefault(r[col["symbol"]], {})[r[col["date"]].replace("-", "")] = r[col["volume"]]
+def etf_rows(domain, root):
+    """行情月份檔 → {代號: [(YYYYMMDD, 開, 高, 低, 收, 成交量)]}，實際成交價，只收有收盤價的列。"""
+    return {sym: [(r[0].replace("-", ""), *r[1:]) for r in rows if _num(r[4]) and r[4] > 0]
+            for sym, rows in price_history.load_rows(domain, root).items()}
+
+
+def split_adjust(raw, splits):
+    """分割日前的價格 ÷ 股數倍率（美股；台股走公司行為登記表）。"""
+    out = []
+    for date, close in raw:
+        for day, ratio in splits:
+            if date < day and _num(ratio) and ratio > 0:
+                close /= ratio
+        out.append((date, close))
     return out
 
 
@@ -202,23 +213,19 @@ def tw_records(root):
     cats = {e["sym"]: e.get("categories") or []
             for e in _load(os.path.join(root, "data", "etf-classified.json"))["etfs"]}
     actions = ca.load_actions(root=root)
-    dividends, volumes = tw_dividends(root), tw_volumes(root)
+    series, (dividends, _) = etf_rows("tw-etf", root), etf_events("tw-etf", root)
     domestic = domestic_symbols(root)
     records = []
     for e in meta:
         sym = e["sym"]
-        path = os.path.join(root, "data", "kline", f"{sym}.json")
-        rows = _load(path).get("rows", []) if os.path.exists(path) else []
-        rows = [(str(r[0]).replace("-", ""), r[1], r[2], r[3], r[4]) for r in rows
-                if _num(r[4]) and r[4] > 0]
+        rows = series.get(sym, [])
+        dates = [r[0] for r in rows]
         raw = [(r[0], r[4]) for r in rows]
-        split_rows = ca.adjust_rows(sym, rows, actions)[0] if rows else []
+        split_rows = ca.adjust_rows(sym, [r[:5] for r in rows], actions)[0] if rows else []
         closes = dividend_adjust([(r[0], r[4]) for r in split_rows], raw, dividends.get(sym, []))
-        dates = [d for d, _ in raw]
-        vols = volumes.get(sym, {})
         asset = tw_asset_class(sym, cats.get(sym, []))
         rec = _record(sym, "TW", e.get("name"), asset, dates, closes,
-                      [c for _, c in raw], [vols.get(d) for d in dates])
+                      [c for _, c in raw], [r[5] for r in rows])
         if asset == "equity":
             if sym in domestic:
                 rec["price_gaps"] = jumps(dates, closes, TW_GAP_LIMIT) or None
@@ -229,16 +236,17 @@ def tw_records(root):
 
 
 def us_records(root):
+    series, (dividends, splits) = etf_rows("us-etf", root), etf_events("us-etf", root)
     records = []
     for e in _load(os.path.join(root, "data", "us", "us-etfs.json"))["etfs"]:
         sym = e["sym"]
-        path = os.path.join(root, "data", "us", "kline", f"{sym}.json")
-        rows = _load(path).get("rows", []) if os.path.exists(path) else []
-        rows = [r for r in rows if len(r) > 6 and _num(r[4]) and r[4] > 0 and _num(r[6]) and r[6] > 0]
+        rows = series.get(sym, [])
+        dates = [r[0] for r in rows]
+        raw = [(r[0], r[4]) for r in rows]
+        closes = dividend_adjust(split_adjust(raw, splits.get(sym, [])), raw, dividends.get(sym, []))
         records.append(_record(
-            sym, "US", e.get("name"), us_asset_class(e.get("category")),
-            [r[0].replace("-", "") for r in rows], [r[6] for r in rows],
-            [r[4] for r in rows], [r[5] for r in rows]))
+            sym, "US", e.get("name"), us_asset_class(e.get("category")), dates, closes,
+            [c for _, c in raw], [r[5] for r in rows]))
     return records
 
 
