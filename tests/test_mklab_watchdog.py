@@ -762,13 +762,19 @@ class FallbackDateScanTests(unittest.TestCase):
         self.assertEqual(r["trade_date"], "2026-12-04", "全 None 時不得虛構交易日")
         self.assertIsNone(r["twse_raw"])
 
-    def test_7_scan_cap_three_days(self):
-        # 迴圈上限 3 歷日（原 38c07c02 語義保留）：掃描順序＝快照日往後逐日（非最靠近今日 3 天）。
+    def test_7_scan_covers_holiday_weekend(self):
+        # 2026-12-28 實例：快照停在 12-24，休市＋週末後的下一個交易日隔 4 天，必須補得到。
+        dt_ = __import__("datetime")
         rows = [{"ok": "x"}]
-        r = _run_snippet("2026-11-25", __import__("datetime").date(2026, 12, 7),
-                         {"2026-11-28": rows})  # 快照後第 3 天才有資料
-        self.assertEqual(r["queried"], ["2026-11-26", "2026-11-27", "2026-11-28"], "上限 3＋順序＝快照日往後")
-        self.assertEqual(r["trade_date"], "2026-11-28")
+        r = _run_snippet("2026-12-24", dt_.date(2026, 12, 29), {"2026-12-28": rows})
+        self.assertEqual(r["queried"], ["2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"])
+        self.assertEqual(r["trade_date"], "2026-12-28")
+
+    def test_7b_scan_cap_fourteen_days(self):
+        dt_ = __import__("datetime")
+        r = _run_snippet("2026-11-01", dt_.date(2026, 12, 7), {})
+        self.assertEqual(len(r["queried"]), 14)
+        self.assertEqual(r["queried"][0], "2026-11-02")
 
     def test_8_taipei_date_after_utc_midnight(self):
         # Runner UTC 日期仍為 12/07，但台北已是 12/08 00:09；
@@ -3190,6 +3196,37 @@ class ScheduleAuditTests(unittest.TestCase):
         item = g.audit_schedule_run(run, log)
         self.assertEqual(item["classification"], "IN_WINDOW")
         self.assertTrue(item["in_allowed_window"])
+
+
+class TimerAndLateStartTests(unittest.TestCase):
+    """2026-12-28：cron 晚 9～11 小時，沒有任何通知。"""
+
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def _load(self, name, rel):
+        spec = importlib.util.spec_from_file_location(name, os.path.join(self.ROOT, rel))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_late_start_notice_only_when_no_run_exists(self):
+        wd = self._load("watchdog_late_test", "scripts/mklab_watchdog.py")
+        tg = self._load("watchdog_tg_late_test", "scripts/watchdog_telegram.py")
+        tz = dt.timezone(dt.timedelta(hours=8))
+        shift = dt.datetime(2026, 12, 28, 17, 30, tzinfo=tz)
+        self.assertTrue(wd.shift_never_started(shift, [{"createdAt": "2026-12-28T08:30:19Z"}]))
+        self.assertFalse(wd.shift_never_started(shift, [{"createdAt": "2026-12-28T09:31:00Z"}]))
+        text = tg.catch_up_message(shift, shift + dt.timedelta(minutes=80))
+        self.assertIn("台股行情主班", text)
+        self.assertIn("1 小時 20 分", text)
+
+    def test_timer_stops_without_wait_and_does_not_block_manual_runs(self):
+        with open(os.path.join(self.ROOT, ".github/workflows/watchdog.yml"), encoding="utf-8") as f:
+            yml = f.read()
+        self.assertIn("name: watchdog-timer", yml)
+        self.assertIn("elapsed >= 600", yml)
+        self.assertIn("needs.wait.outputs.waited == 'true'", yml)
+        self.assertIn("inputs.timer == '1' && 'timer'", yml)
 
 
 if __name__ == "__main__":
