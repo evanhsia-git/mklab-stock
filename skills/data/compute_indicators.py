@@ -315,6 +315,68 @@ def calc_pos52(rows):
     return {"pos52w_level": level}
 
 
+def add_indicators(row, rows, vols, actions):
+    """把一檔標的的期間漲跌幅與技術指標寫進 row；rows 為 (date, open, high, low, close)。
+
+    回傳套用到序列上的公司行為（沒有則為 None）。stocks.json 與新架構的總表共用這一份算法。
+    """
+    sym = row.get("sym")
+    a0 = None
+    # 公司行為還原：事件日（含）之後為新價，之前的 K 線 ÷ 倍數，讓指標連續。
+    # 只在記憶體內還原，不改寫 data/kline/（前端仍顯示原始價＋已分割標註）。
+    if rows:
+        rows, applied = ca.adjust_rows(sym, rows, actions)
+        # 只有真的除到列（事件落在序列內）才標記，否則不宣稱「已還原」
+        a0 = next((a for a in applied if a.get("adjusted_rows")), None)
+        if a0:
+            row["adj"] = {"r": a0["ratio"], "d": a0["event_date"]}
+        else:
+            row.pop("adj", None)
+    if not rows:
+        row["ma5"] = row["ma10"] = row["ma20"] = row["ma30"] = None
+        row["rsi14"] = None
+        row["macd_dif"] = row["macd_dea"] = row["macd_hist"] = None
+        row["kd_k"] = row["kd_d"] = None
+        row["vol_ratio"] = row["bb_pctb"] = row["macd_cross"] = row["kd_cross"] = None
+        for _k in CHG_PERIODS:
+            row[_k] = None
+        for _k in CHG_TD_PERIODS:
+            row[_k] = None
+        row["ytd"] = None
+        row.update({"pos52w_level": None})
+        return None
+
+    closes = [r[4] for r in rows]
+    highs = [r[2] for r in rows]
+    lows = [r[3] for r in rows]
+
+    for _k, _d in CHG_PERIODS.items():
+        row[_k] = calc_chg(rows, _d)
+    for _k, _n in CHG_TD_PERIODS.items():
+        row[_k] = calc_chg_td(rows, _n)
+    row["ytd"] = calc_ytd(rows)
+    row.update(calc_pos52(rows))
+    row["ma5"] = sma(closes, 5)
+    row["ma10"] = sma(closes, 10)
+    row["ma20"] = sma(closes, 20)
+    row["ma30"] = sma(closes, 30)
+    row["rsi14"] = calc_rsi(closes, 14) if len(closes) >= MIN_FOR_RSI else None
+    macd = macd_series(closes)
+    row["macd_dif"], row["macd_dea"], row["macd_hist"] = calc_macd(closes, macd)
+    row["macd_cross"] = cross(*macd)
+    kd = kd_series(highs, lows, closes, 9)
+    row["kd_k"], row["kd_d"] = calc_kd(highs, lows, closes, 9, kd)
+    row["kd_cross"] = cross(*kd)
+    row["bb_pctb"] = calc_bb_pctb(closes)
+    # 量比的視窗若跨過分割／減資等事件，前後股數單位不同 → 不計算
+    event = str(row["adj"]["d"]).replace("-", "") if row.get("adj") else ""
+    crosses_event = len(rows) > 20 and str(rows[-21][0]).replace("-", "") < event <= str(rows[-1][0]).replace("-", "")
+    row["vol_ratio"] = None if crosses_event else calc_vol_ratio(rows, vols)
+    if row.get("price") is None:  # 當日沒有成交價：選股條件不可沿用舊序列的訊號
+        row["vol_ratio"] = row["bb_pctb"] = row["macd_cross"] = row["kd_cross"] = None
+    return a0
+
+
 def main():
     _stocks_bytes_before = os.path.getsize(STOCKS_PATH)
     print(f"[compute_indicators] stocks.json before={_stocks_bytes_before} bytes")
@@ -342,60 +404,11 @@ def main():
         krows = load_kline_rows(sym)
         if len(krows) > len(rows or []):
             rows = krows
-        # 公司行為還原：事件日（含）之後為新價，之前的 K 線 ÷ 倍數，讓指標連續。
-        # 只在記憶體內還原，不改寫 data/kline/（前端仍顯示原始價＋已分割標註）。
+        applied = add_indicators(row, rows, volumes.get(sym, {}), actions)
+        if applied:
+            adjusted_note.append(f"{sym} ÷{applied['ratio']:g}（{applied['event_date']}）")
         if rows:
-            rows, applied = ca.adjust_rows(sym, rows, actions)
-            # 只有真的除到列（事件落在序列內）才標記，否則不宣稱「已還原」
-            a0 = next((a for a in applied if a.get("adjusted_rows")), None)
-            if a0:
-                row["adj"] = {"r": a0["ratio"], "d": a0["event_date"]}
-                adjusted_note.append(f"{sym} ÷{a0['ratio']:g}（{a0['event_date']}）")
-            else:
-                row.pop("adj", None)
-        if not rows:
-            row["ma5"] = row["ma10"] = row["ma20"] = row["ma30"] = None
-            row["rsi14"] = None
-            row["macd_dif"] = row["macd_dea"] = row["macd_hist"] = None
-            row["kd_k"] = row["kd_d"] = None
-            row["vol_ratio"] = row["bb_pctb"] = row["macd_cross"] = row["kd_cross"] = None
-            for _k in CHG_PERIODS:
-                row[_k] = None
-            for _k in CHG_TD_PERIODS:
-                row[_k] = None
-            row["ytd"] = None
-            row.update({"pos52w_level": None})
-            continue
-
-        closes = [r[4] for r in rows]
-        highs = [r[2] for r in rows]
-        lows = [r[3] for r in rows]
-
-        for _k, _d in CHG_PERIODS.items():
-            row[_k] = calc_chg(rows, _d)
-        for _k, _n in CHG_TD_PERIODS.items():
-            row[_k] = calc_chg_td(rows, _n)
-        row["ytd"] = calc_ytd(rows)
-        row.update(calc_pos52(rows))
-        row["ma5"] = sma(closes, 5)
-        row["ma10"] = sma(closes, 10)
-        row["ma20"] = sma(closes, 20)
-        row["ma30"] = sma(closes, 30)
-        row["rsi14"] = calc_rsi(closes, 14) if len(closes) >= MIN_FOR_RSI else None
-        macd = macd_series(closes)
-        row["macd_dif"], row["macd_dea"], row["macd_hist"] = calc_macd(closes, macd)
-        row["macd_cross"] = cross(*macd)
-        kd = kd_series(highs, lows, closes, 9)
-        row["kd_k"], row["kd_d"] = calc_kd(highs, lows, closes, 9, kd)
-        row["kd_cross"] = cross(*kd)
-        row["bb_pctb"] = calc_bb_pctb(closes)
-        # 量比的視窗若跨過分割／減資等事件，前後股數單位不同 → 不計算
-        event = str(row["adj"]["d"]).replace("-", "") if row.get("adj") else ""
-        crosses_event = len(rows) > 20 and str(rows[-21][0]).replace("-", "") < event <= str(rows[-1][0]).replace("-", "")
-        row["vol_ratio"] = None if crosses_event else calc_vol_ratio(rows, volumes.get(sym, {}))
-        if row.get("price") is None:  # 當日沒有成交價：選股條件不可沿用舊序列的訊號
-            row["vol_ratio"] = row["bb_pctb"] = row["macd_cross"] = row["kd_cross"] = None
-        updated += 1
+            updated += 1
 
     # P0-1：ETF / 一般股票分類以官方 ETF 清單為唯一依據（data/etf-meta.json）。
     # 清單內 → etf；代號像 ETF（00 開頭）但不在清單 → unverified（待確認，不計入 ETF 也不計入一般股）；其餘 → stock
