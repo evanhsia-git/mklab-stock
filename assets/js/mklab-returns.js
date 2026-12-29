@@ -98,6 +98,19 @@
     });
   }
 
+  /** 個股檔 → { rows: 還原後的日線, applied, actions, asof }；網頁與建置時的策略掃描共用 */
+  function parseHistory(doc) {
+    const rows = (doc.rows || [])
+      .filter(function (x) { return x && x[0] && x[4] != null && isFinite(Number(x[4])); })
+      .map(function (x) {
+        const c = Number(x[4]), or = function (v) { return Number(v) > 0 ? Number(v) : c; };  // 開高低缺值時以收盤代替
+        return { d: String(x[0]), o: or(x[1]), h: or(x[2]), l: or(x[3]), c: c, v: x[5] == null ? null : Number(x[5]) };
+      });
+    const actions = actionsFor(doc.actions);
+    const adj = adjustRows(rows, actions);
+    return { rows: adj.rows, applied: adj.applied, actions: actions, asof: doc.asof || '' };
+  }
+
   function loadKline(sym) {
     if (sym in _klCache) return Promise.resolve(_klCache[sym]);
     // 兩個效率要點（與 assets/js/data-client.js 同一個坑）：
@@ -109,15 +122,7 @@
     const p = historyUrl(sym).then(function (url) { return fetch(url, { cache: 'no-cache' }); })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (doc) {
-        const rows = (doc.rows || [])
-          .filter(function (x) { return x && x[0] && x[4] != null && isFinite(Number(x[4])); })
-          .map(function (x) { 
-            const c = Number(x[4]), or = function (v) { return Number(v) > 0 ? Number(v) : c; };  // 開高低缺值時以收盤代替
-            return { d: String(x[0]), o: or(x[1]), h: or(x[2]), l: or(x[3]), c: c, v: x[5] == null ? null : Number(x[5]) };
-          });
-        const actions = actionsFor(doc.actions);
-        const adj = adjustRows(rows, actions);
-        _klCache[sym] = { rows: adj.rows, applied: adj.applied, actions: actions, asof: doc.asof || '' };
+        _klCache[sym] = parseHistory(doc);
         return _klCache[sym];
       })
       .catch(function () { delete _klCache[sym]; return null; });  // 不快取失敗，下次可重試
@@ -352,6 +357,6 @@
       (getSinceListing() ? ' 目前以「相同上市日期」模式：所有標的共用同一基準日（最晚上市的首個交易日）。' : '') + '</p>';
   }
 
-  MK.returns = { PERIODS: PERIODS, historyUrl: historyUrl, loadKline: loadKline, loadMarket: loadMarket, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
+  MK.returns = { PERIODS: PERIODS, historyUrl: historyUrl, parseHistory: parseHistory, loadKline: loadKline, loadMarket: loadMarket, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
   if (typeof module !== 'undefined' && module.exports) module.exports = MK.returns;
 })(window);
