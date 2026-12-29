@@ -31,7 +31,7 @@ MIN_PASSWORD_LENGTH = 12
 # fetching one of these must remove it from this list first.
 MARKET_CLOSES_START = "2025-08-01"  # 台股全市場快照的起始日
 UNPUBLISHED_DATA = ("data/tmp", "data/prices", "data/us/kline", "data/raw", "data/history",
-                    "data/tw-stock-twse/shareholders")
+                    "data/tw-stock-twse/shareholders", "data/valuation-history")
 
 
 

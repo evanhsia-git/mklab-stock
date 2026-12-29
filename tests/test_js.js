@@ -2137,3 +2137,36 @@ t('RSI：全漲為 100，漲跌各半為 50', () => {
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+// ═══ 研究頁三價位（fair-price.js）═══
+(function () {
+const assert = require('assert');
+const F = require('../assets/js/fair-price.js');
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const years = [2024, 2025, 2026].map(y => [y, [40, 50, 60], [8, 10, 12], [1, 1.5, 2], 5, 3]);
+const stock = { price: 50, pe: 10, pb: 1.25, div: 4 };
+t('三價位：股利、股價、本益比、淨值比四類公式', () => {
+  const m = F.methods(stock, years);
+  assert.deepStrictEqual(m.divNow.v, [60, 80, 120]);
+  assert.deepStrictEqual(m.divAvg.v, [45, 60, 90]);
+  assert.deepStrictEqual(m.price.v, [40, 50, 60]);
+  assert.deepStrictEqual(m.pe.v, [40, 50, 60]);   // (5+5)/2 × 8/10/12
+  assert.deepStrictEqual(m.pb.v, [40, 60, 80]);   // 40 × 1/1.5/2
+});
+t('三價位：虧損沒有本益比、年數不足、沒有股利時該算法留空，少於 2 種不給綜合價', () => {
+  const m = F.methods({ price: 50, pe: null, pb: 1.25, div: 0 }, years.slice(0, 2));
+  assert.strictEqual(m.pe.v, null);
+  assert.strictEqual(m.divNow.v, null);
+  assert.strictEqual(m.price.v, null);
+  assert.strictEqual(F.combine(m, { divNow: true, pe: true, pb: true }, 1), null);
+});
+t('三價位：只平均開啟的算法，再乘安全邊際；依現價判斷位置', () => {
+  const v = F.combine(F.methods(stock, years), { divNow: true, price: true }, 0.9);
+  assert.deepStrictEqual(v, [45, 58.5, 81]);
+  assert.strictEqual(F.verdict(45, v).text, '低於便宜價');
+  assert.strictEqual(F.verdict(90, v).text, '高於昂貴價');
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();

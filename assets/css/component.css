@@ -666,3 +666,18 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .card-note-btn[aria-expanded="true"] { background: var(--surface); border-color: var(--link); }
 .card-note { clear: both; margin-top: 10px; padding: 2px 10px; font-size: 13px; line-height: 1.7; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-wrap: anywhere; }
 .card-note-list { max-height: 180px; overflow-y: auto; color: var(--muted); }
+
+/* 研究頁估價參考（便宜／合理／昂貴價） */
+.fp-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.fp-prices div { border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; }
+.fp-prices span { display: block; font-size: 14px; }
+.fp-prices b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.fp-cheap { color: var(--down); }
+.fp-fair { color: var(--warn); }
+.fp-dear { color: var(--up); }
+.fp-now { margin: 10px 0; }
+.fp-table { width: 100%; font-variant-numeric: tabular-nums; }
+.fp-table td:not(:first-child), .fp-table th:not(:first-child) { text-align: right; }
+.fp-table tr.off td:not(:first-child) { opacity: .4; }
+.fp-table td button { background: none; border: 0; padding: 6px 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.fp-discount { margin-top: 8px; }

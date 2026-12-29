@@ -341,6 +341,11 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: python skills/data/tw_stock_months.py info market financial corporate filing || true
 
+      # 研究頁便宜／合理／昂貴價：只補缺少的月份與當年度除權息；失敗沿用前一版，不擋行情
+      - name: 上市個股十年估值資料（data/valuation-bands.json）
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: timeout 600 python skills/data/valuation_history.py build || echo "::warning::十年估值資料更新失敗，沿用前一版"
+
       # ETF 指標與評分：讀 ETF 行情與配息月份檔，需排在 P5 之後；失敗沿用前一版，不擋行情
       - name: ETF 指標與評分（data/etf-score.json）
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
