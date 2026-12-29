@@ -341,6 +341,11 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: python skills/data/tw_stock_months.py info market financial corporate filing || true
 
+      # ETF 指標與評分：讀 ETF 行情與配息月份檔，需排在 P5 之後；失敗沿用前一版，不擋行情
+      - name: ETF 指標與評分（data/etf-score.json）
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: python skills/data/compute_etf_score.py || echo "::warning::ETF 評分更新失敗，沿用前一版"
+
       # 相對強度、趨勢模板、進出榜與市場寬度歷史（只讀上面的月份檔）；失敗保留前一份，不擋行情
       - name: 強勢股與市場寬度歷史
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
@@ -746,6 +751,11 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-etf-daily')
         run: python skills/data/fetch_us_stock_corporate.py us-etf || echo "::warning::美股 ETF 公司事件更新失敗（不阻擋主流程）"
 
+      # 讀上面兩步寫好的美股 ETF 行情與配息月份檔；失敗沿用前一版
+      - name: ETF 指標與評分（data/etf-score.json）
+        if: contains(env.RAN_TASKS, 'us-etf-daily')
+        run: python skills/data/compute_etf_score.py || echo "::warning::ETF 評分更新失敗，沿用前一版"
+
       - name: 指數替代 ETF 持股（DIA/QQQ/SOXX/VOO，每月 2 日起）
         if: contains(env.RAN_TASKS, 'us-etf-holdings')
         run: |
@@ -761,7 +771,7 @@ jobs:
       - name: 推送
         id: push
         if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run' && github.ref_name == 'main'
-        run: 'bash scripts/ci_commit_push.sh "data: 美股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-etf/ data/index-holdings/ data/fetch-log.json'
+        run: 'bash scripts/ci_commit_push.sh "data: 美股 ETF 更新 $(TZ=Asia/Taipei date +%Y-%m-%d)" data/us/ data/us-etf/ data/index-holdings/ data/fetch-log.json data/etf-score.json'
       - name: 記錄失敗狀態（僅 workspace 日誌——不 push，遠端維持原狀態；下個 run 由 due 判斷自癒）
         if: always() && (failure() || job.status == 'cancelled') && env.RAN_TASKS != ''
         run: bash scripts/ci_record_state.sh failed ${{ env.RAN_TASKS }}
