@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""研究頁三價位（便宜／合理／昂貴）的上市個股十年估值資料。
+"""研究頁三價位（便宜／合理／昂貴）用的上市個股歷史股價與本益比區間，最多 5 年。
 
-    python3 skills/data/valuation_history.py build   # 抓缺少的月份與年度事件，重算 data/valuation-bands.json
+    python3 skills/data/valuation_history.py backfill   # 分批向證交所補舊月份（每日排程執行）
 
-- data/valuation-history/YYYY.json：每月第一個交易日的官方收盤價、本益比、股價淨值比、殖利率（BWIBBU_d）。
-- data/valuation-history/events-YYYY.json：除權息現金股利、配股／減資／面額變更的還原係數。
-- data/valuation-bands.json：每檔每年的最低／平均／最高（股價已依配股、減資、面額變更還原）。
-同時配股又配息的事件，現金股利以事件後第一個月樣本的「殖利率×收盤價」估算（不逐筆查明細，避免大量查詢）。
-過去年度抓過就不再查；當年度事件每次重抓。公式在 assets/js/valuation.js。
+- 建置網站時 scripts/build_pages.py 呼叫 write_site()，輸出 data/valuation-bands.json（不存進儲存庫）。
+  資料為 data/tw-stock-twse/market 月份檔（官方本益比），加上 backfill 補回的舊月份。
+- backfill 寫 data/valuation-history/YYYY.json（每月第一個交易日）與 events-YYYY.json（還原股價用的事件）。
+  每次最多查詢 MAX_REQUESTS 次、由新到舊；證交所拒絕就停止，下次再接著補。
+公式在 assets/js/fair-price.js。
 """
 import datetime as dt
+import glob
 import json
 import os
 import sys
@@ -18,25 +19,30 @@ import time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
+import market_months  # noqa: E402
+import price_history  # noqa: E402
 from fetch_split_schedule import fetch_json  # noqa: E402
 
-YEARS = 10
+YEARS = 5
 PAUSE = 20  # 證交所連續查詢過快會拒絕（秒）
+MAX_REQUESTS = 30
 RWD = "https://www.twse.com.tw/rwd/zh/"
 VALUATION = RWD + "afterTrading/BWIBBU_d?date={}&selectType=ALL&response=json"
-QUOTES = RWD + "afterTrading/MI_INDEX?date={}&type=ALLBUT0999&response=json"
 RIGHTS = RWD + "exRight/TWT49U?startDate={0}0101&endDate={0}1231&response=json"
 REDUCTION = RWD + "reducation/TWTAUU?startDate={0}0101&endDate={0}1231&response=json"
 PAR = RWD + "change/TWTB8U?startDate={0}0101&endDate={0}1231&response=json"
-HISTORY = os.path.join(ROOT, "data", "valuation-history")
-BANDS = os.path.join(ROOT, "data", "valuation-bands.json")
-PE_RANGE, PB_RANGE = (5, 60), (0.3, 10)  # 與 valuation.js BOUNDS 相同
+DOMAIN = "tw-stock-twse"
+PE_RANGE = (5, 60)  # 與 valuation.js BOUNDS 相同
+
+
+class Stop(Exception):
+    """查詢額度用完或被拒絕；已存的資料保留，下次接著補。"""
 
 
 def number(text):
     try:
-        return float(str(text).replace(",", "").split()[0])
-    except (ValueError, IndexError):
+        return float(str(text).replace(",", ""))
+    except ValueError:
         return None
 
 
@@ -44,16 +50,6 @@ def roc_date(text):
     """「113年01月04日」或「109/08/17」→ ISO 日期。"""
     y, m, d = text.replace("年", "/").replace("月", "/").replace("日", "").split("/")
     return f"{int(y) + 1911}-{int(m):02d}-{int(d):02d}"
-
-
-def get(url, tries=4):
-    """回傳官方 JSON；被擋或連線失敗時拉長間隔再試，仍失敗就丟例外（不寫入半套資料）。"""
-    for attempt in range(tries):
-        time.sleep(PAUSE if attempt == 0 else 180 * attempt)  # 被拒絕時長時間停下，不連續重試
-        doc = fetch_json(url, timeout=60)
-        if isinstance(doc, dict) and doc:
-            return doc
-    raise RuntimeError(f"證交所沒有回應：{url}")
 
 
 def load(path, default):
@@ -71,163 +67,177 @@ def save(path, doc):
     os.replace(path + ".tmp", path)
 
 
-def closes_of(day):
-    for table in get(QUOTES.format(day)).get("tables", []):
-        fields = table.get("fields") or []
-        if "收盤價" in fields and "證券代號" in fields:
-            s, c = fields.index("證券代號"), fields.index("收盤價")
-            return {r[s]: number(r[c]) for r in table["data"]}
-    return {}
+def history_dir(root):
+    return os.path.join(root, "data", "valuation-history")
 
 
-def month_sample(year, month, wanted, today):
-    """該月第一個交易日的 {代號: [收盤, PE, PB, 殖利率%]}；回傳 (日期, rows)，整月沒有資料回傳 None。"""
-    for d in range(1, 16):
-        date = dt.date(year, month, d)
-        if date > today or date.weekday() > 4:
-            continue
-        day = date.strftime("%Y%m%d")
-        doc = get(VALUATION.format(day))
-        if doc.get("stat") != "OK" or str(doc.get("date")) != day or not doc.get("data"):
-            continue
-        at = {name: i for i, name in enumerate(doc["fields"])}
-        closes = None if "收盤價" in at else closes_of(day)
-        rows = {}
-        for r in doc["data"]:
-            sym = r[at["證券代號"]]
-            if sym not in wanted:
-                continue
-            close = number(r[at["收盤價"]]) if closes is None else closes.get(sym)
-            rows[sym] = [close, number(r[at["本益比"]]), number(r[at["股價淨值比"]]),
-                         number(r[at["殖利率(%)"]])]
-        if not rows:
-            raise RuntimeError(f"{day} 沒有任何上市個股")
-        return date.isoformat(), rows
-    return None
+def market_samples(root=ROOT):
+    """market 月份檔的 {日期: {代號: [收盤, PE, PB, 殖利率]}}。"""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(root, "data", market_months.month_path(DOMAIN, "market", "????-??")))):
+        for row in market_months.expand_rows(load(path, {}), "market_data")["market_data"]:
+            out.setdefault(row["date"], {})[row["symbol"]] = [
+                row.get("close"), row.get("pe"), row.get("pb"), row.get("yield_pct")]
+    return out
 
 
-def year_events(year, wanted):
-    """{"cash": [[代號, 日期, 元]], "factor": [[代號, 日期, 係數]], "mixed": [[代號, 日期, 前收, 參考價]]}。
-    係數＝事件後股價÷事件前股價（不含現金股利）；mixed 是同時除權又除息，係數在 bands() 估算。"""
-    cash, factor, mixed = [], [], []
-    for r in get(RIGHTS.format(year)).get("data", []):
-        sym, day, kind = r[1].strip(), roc_date(r[0]), r[6]
-        if sym not in wanted:
-            continue
-        before, ref, value = number(r[3]), number(r[4]), number(r[5])
-        if kind == "息":
-            cash.append([sym, day, value])
-        elif kind == "權":
-            factor.append([sym, day, round(ref / before, 6)])
-        else:
-            mixed.append([sym, day, before, ref])
-    for url in (REDUCTION, PAR):
-        for r in get(url.format(year)).get("data", []):
-            sym = r[1].strip()
-            before, ref = number(r[3]), number(r[4])
-            if sym in wanted and before and ref:
-                factor.append([sym, roc_date(r[0]), round(ref / before, 6)])
-    return {"cash": cash, "factor": factor, "mixed": mixed}
-
-
-def split_mixed(samples, events):
-    """把「權息」拆成現金股利與還原係數：現金取事件後第一個月樣本的殖利率×收盤價，且不超過總減除值。"""
+def event_factors(samples, root=ROOT):
+    """{代號: [(生效日, 係數)]}；事件前股價 × 係數＝現在的股數口徑。
+    本站公司行為登記表之外，補回年度的事件取 events-YYYY.json（只用登記表沒有的年份）。"""
+    factors, seen = {}, set()
+    for sym, actions in price_history.load_actions(DOMAIN, {}, root).items():
+        for a in actions:
+            if a.get("ratio") and a.get("resume_date") and a.get("status", "done") == "done":
+                factors.setdefault(sym, []).append((a["resume_date"], 1 / a["ratio"]))
+                seen.add((sym, a["resume_date"]))
     days = sorted(samples)
-    cash, factor = [], []
-    for ev in events.values():
-        cash += ev["cash"]
-        factor += ev["factor"]
-        for sym, day, before, ref in ev.get("mixed", []):
+    for path in sorted(glob.glob(os.path.join(history_dir(root), "events-*.json"))):
+        doc = load(path, {})
+        found = [(sym, day, f) for sym, day, f in doc.get("factor", [])]
+        for sym, day, before, ref in doc.get("mixed", []):  # 權息：扣掉現金股利後才是配股的影響
             paid = 0.0
             for d in days:
                 row = samples[d].get(sym)
                 if d > day and row and row[0] and row[3] is not None:
                     paid = min(max(row[0] * row[3] / 100, 0.0), max(before - ref, 0.0))
                     break
-            cash.append([sym, day, round(paid, 4)])
-            factor.append([sym, day, round(ref / (before - paid), 6)])
-    return cash, factor
+            found.append((sym, day, ref / (before - paid)))
+        factors_add = [(s, d, f) for s, d, f in found if (s, d) not in seen]
+        for sym, day, f in factors_add:
+            factors.setdefault(sym, []).append((day, f))
+            seen.add((sym, day))
+    return factors
 
 
-def spread(values):
-    return [round(min(values), 2), round(sum(values) / len(values), 2), round(max(values), 2)] if values else None
-
-
-def bands(samples, events, years):
-    """samples: {日期: {代號: [收盤, PE, PB]}}；events: {年: year_events()}。股價、股利、EPS 都換算成現在的股數口徑。"""
-    cash, factor = split_mixed(samples, events)
-    factors = {}
-    for sym, day, f in factor:
-        factors.setdefault(sym, []).append((day, f))
-
-    def adjust(sym, day):
-        out = 1.0
-        for when, f in factors.get(sym, ()):
-            if when > day:
-                out *= f
-        return out
-
+def bands(samples, factors, since):
+    """{代號: {months, price:[低,均,高], pe:[低,均,高]}}：各年最低／平均／最高的平均。"""
     cells = {}
     for day, rows in samples.items():
-        year = int(day[:4])
-        if year not in years:
+        if day < since:
             continue
-        for sym, (close, pe, pb, _) in rows.items():
-            c = cells.setdefault(sym, {}).setdefault(year, {"p": [], "pe": [], "pb": [], "eps": [], "div": 0.0})
-            f = adjust(sym, day)
+        for sym, row in rows.items():
+            close, pe = row[0], row[1]
+            c = cells.setdefault(sym, {"months": set(), "price": {}, "pe": {}})
+            c["months"].add(day[:7])
             if close:
-                c["p"].append(close * f)
-            if close and pe:
-                c["eps"].append(close * f / pe)
+                f = 1.0
+                for when, x in factors.get(sym, ()):
+                    if when > day:
+                        f *= x
+                c["price"].setdefault(day[:4], []).append(close * f)
             if pe and PE_RANGE[0] <= pe <= PE_RANGE[1]:
-                c["pe"].append(pe)
-            if pb and PB_RANGE[0] <= pb <= PB_RANGE[1]:
-                c["pb"].append(pb)
-    for sym, day, paid in cash:
-        c = cells.get(sym, {}).get(int(day[:4]))
-        if c is not None:
-            c["div"] += paid * adjust(sym, day)
-    out = {}
-    for sym, per_year in cells.items():
-        out[sym] = [[y, spread(c["p"]), spread(c["pe"]), spread(c["pb"]),
-                     round(sum(c["eps"]) / len(c["eps"]), 2) if c["eps"] else None, round(c["div"], 4)]
-                    for y, c in sorted(per_year.items())]
-    return out
+                c["pe"].setdefault(day[:4], []).append(pe)
+
+    def spread(per_year):
+        if not per_year:
+            return None
+        rows = [(min(v), sum(v) / len(v), max(v)) for v in per_year.values()]
+        return [round(sum(r[i] for r in rows) / len(rows), 2) for i in range(3)]
+
+    return {sym: {"months": len(c["months"]), "price": spread(c["price"]), "pe": spread(c["pe"])}
+            for sym, c in sorted(cells.items())}
 
 
-def build(today=None):
+def write_site(output_dir, root=ROOT):
+    """寫出 data/valuation-bands.json，回傳檔數。"""
+    samples = {}
+    for path in sorted(glob.glob(os.path.join(history_dir(root), "[0-9]*.json"))):
+        samples.update(load(path, {}))
+    samples.update(market_samples(root))  # 同一天以月份檔為準
+    if not samples:
+        return 0
+    last = max(samples)
+    since = f"{int(last[:4]) - YEARS}{last[4:]}"
+    stocks = bands(samples, event_factors(samples, root), since)
+    save(os.path.join(str(output_dir), "data", "valuation-bands.json"),
+         {"asof": last, "since": max(since, min(samples)), "stocks": stocks})
+    return len(stocks)
+
+
+def backfill(root=ROOT, today=None, fetch=fetch_json, pause=PAUSE, budget=MAX_REQUESTS):
+    """由新到舊補 market 月份檔之前的月份與事件。回傳新增的檔案段落數。"""
     today = today or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
-    wanted = {s["sym"] for s in load(os.path.join(ROOT, "data", "stocks.json"), {})["stocks"]
+    wanted = {s["sym"] for s in load(os.path.join(root, "data", "stocks.json"), {})["stocks"]
               if s.get("security_type") != "etf"}
-    years = range(today.year - YEARS + 1, today.year + 1)
-    samples, events = {}, {}
-    for year in years:
-        path = os.path.join(HISTORY, f"{year}.json")
-        doc = load(path, {})
-        have = {d[5:7] for d in doc}
-        for month in range(1, 13 if year < today.year else today.month + 1):
-            if f"{month:02d}" in have:
-                continue
-            got = month_sample(year, month, wanted, today)
-            if got:
-                doc[got[0]] = got[1]
-                save(path, doc)
-                print(f"月樣本 {got[0]}：{len(got[1])} 檔", flush=True)
-        samples.update(doc)
-        path = os.path.join(HISTORY, f"events-{year}.json")
-        found = load(path, None)
-        if found is None or year == today.year and found.get("asof") != today.isoformat():
-            found = year_events(year, wanted)
-            found["asof"] = today.isoformat()
-            save(path, found)
-            print(f"事件 {year}：股利 {len(found['cash'])}、還原 {len(found['factor'])}", flush=True)
-        events[year] = found
-    save(BANDS, {"asof": today.isoformat(), "years": [years[0], years[-1]],
-                 "columns": ["year", "price", "pe", "pb", "eps", "cash_dividend"],
-                 "stocks": bands(samples, events, set(years))})
+    used, added = 0, 0
+
+    def get(url):
+        nonlocal used
+        if used >= budget:
+            raise Stop("本次查詢額度用完")
+        if used:
+            time.sleep(pause)
+        used += 1
+        doc = fetch(url, timeout=60)
+        if not isinstance(doc, dict) or not doc:
+            raise Stop("證交所沒有回應或拒絕查詢")
+        return doc
+
+    market = market_samples(root)
+    full = [d for d in market if len(market[d]) > 500]  # 月份檔開頭只有少數幾檔的日子不算
+    first = min(full)[:7] if full else f"{today:%Y-%m}"
+    months = [f"{y}-{m:02d}" for y in range(today.year - YEARS, today.year + 1) for m in range(1, 13)]
+    months = [m for m in months if f"{today.year - YEARS}-{today:%m}" <= m < first]
+    try:
+        for year in sorted({m[:4] for m in months} | {first[:4]}, reverse=True):
+            path = os.path.join(history_dir(root), f"events-{year}.json")
+            if load(path, None) is None:
+                save(path, year_events(int(year), wanted, get))
+                added += 1
+            file = os.path.join(history_dir(root), f"{year}.json")
+            doc = load(file, {})
+            have = {d[:7] for d in doc}
+            for month in sorted((m for m in months if m[:4] == year and m not in have), reverse=True):
+                got = month_sample(month, wanted, get)
+                if got:
+                    doc[got[0]] = got[1]
+                    save(file, dict(sorted(doc.items())))
+                    added += 1
+    except Stop as e:
+        print(f"十年估值補檔暫停：{e}（已查 {used} 次、新增 {added} 段）")
+    else:
+        print(f"五年估值資料已補齊（本次查 {used} 次、新增 {added} 段）")
+    return added
+
+
+def month_sample(month, wanted, get):
+    """該月第一個交易日的 (日期, {代號: [收盤, PE, PB, 殖利率%]})。"""
+    for d in range(1, 16):
+        date = dt.date.fromisoformat(f"{month}-{d:02d}")
+        if date.weekday() > 4:
+            continue
+        day = date.strftime("%Y%m%d")
+        doc = get(VALUATION.format(day))
+        if doc.get("stat") != "OK" or str(doc.get("date")) != day or not doc.get("data"):
+            continue
+        at = {name: i for i, name in enumerate(doc["fields"])}
+        rows = {r[at["證券代號"]]: [number(r[at[k]]) for k in ("收盤價", "本益比", "股價淨值比", "殖利率(%)")]
+                for r in doc["data"] if r[at["證券代號"]] in wanted}
+        return (date.isoformat(), rows) if rows else None
+    return None
+
+
+def year_events(year, wanted, get):
+    """{"factor": [[代號, 日期, 係數]], "mixed": [[代號, 日期, 前收, 參考價]]}：配股、增資、減資、面額變更。"""
+    factor, mixed = [], []
+    for r in get(RIGHTS.format(year)).get("data", []):
+        sym, kind = r[1].strip(), r[6]
+        if sym not in wanted or kind == "息":
+            continue
+        before, ref = number(r[3]), number(r[4])
+        if kind == "權":
+            factor.append([sym, roc_date(r[0]), round(ref / before, 6)])
+        else:
+            mixed.append([sym, roc_date(r[0]), before, ref])
+    for url in (REDUCTION, PAR):
+        for r in get(url.format(year)).get("data", []):
+            sym, before, ref = r[1].strip(), number(r[3]), number(r[4])
+            if sym in wanted and before and ref:
+                factor.append([sym, roc_date(r[0]), round(ref / before, 6)])
+    return {"factor": factor, "mixed": mixed}
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["build"]:
+    if sys.argv[1:] != ["backfill"]:
         sys.exit(__doc__)
-    build()
+    backfill()

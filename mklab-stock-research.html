@@ -97,7 +97,7 @@
   const CARD_COUNT = 10;
   let cardLimit = CARD_COUNT;
   let bands;  // data/valuation-bands.json 的 Promise，第一次看上市個股時才下載
-  const fair = { on: Object.fromEntries(MKLAB_FAIR.METHODS.map(m => [m.key, m.on])), discount: 1 };
+  const fair = { on: Object.fromEntries(MKLAB_FAIR.METHODS.map(m => [m.key, true])), discount: 1 };
   let signals = null;  // data/strategy-signals.json；讀不到時只顯示自選與市值清單
   let strat = '';      // 目前選的策略，空字串為自選與市值清單
   const listed = { tw: [], us: [] };  // 依市值排序的代號
@@ -298,43 +298,48 @@
 
   /** 便宜價／合理價／昂貴價：只有上市個股有十年資料，大盤、ETF、美股不顯示 */
   const FAIR_NAMES = ['便宜價', '合理價', '昂貴價'], FAIR_CLS = ['fp-cheap', 'fp-fair', 'fp-dear'];
-  /** 該檔的估價資料；沒有資料時回傳 null */
+  /** 該檔的估價資料；大盤、ETF、美股回傳 null */
   function fairData(sym) {
     const stock = STOCKS[sym];
     if (sym === INDEX || isUs(sym) || !stock || isEtf(sym)) return Promise.resolve(null);
-    bands = bands || MKLAB.data.json('valuation-bands').catch(() => { bands = null; return null; });
+    // 歷史區間讀不到時（例如本機未建置），其他四種算法照常顯示
+    bands = bands || MKLAB.data.json('valuation-bands').catch(() => ({ stocks: {} }));
     return bands.then(doc => {
-      const years = doc && doc.stocks[sym];
-      return years ? { doc, stock, years, all: MKLAB_FAIR.methods({ price: stock.price, pe: stock.pe_official || stock.pe, pb: stock.pb, div: stock.div_cash_latest }, years) } : null;
+      const row = s => ({ ind: s.ind, pe: s.pe_official || s.pe, pb: s.pb });
+      const peer = MKLAB_FAIR.peers(Object.values(STOCKS).filter(s => s.security_type !== 'etf').map(row), stock.ind);
+      const hist = doc.stocks[sym];
+      const all = MKLAB_FAIR.methods(Object.assign(row(stock), { price: stock.price, div: stock.div_cash_latest }), hist, peer);
+      return { doc, stock, hist, all };
     });
   }
 
-  /** 卡片底部只放三個價位，點了才開詳細數據 */
+  const fairPrices = v => FAIR_NAMES.map((n, i) => `<span class="${FAIR_CLS[i]}"><small>${n}</small><b>${v ? px(v[i]) : '—'}</b></span>`).join('');
+
+  /** 卡片只放三個價位與「詳細數據」，點了才開明細 */
   function fillFair(box, sym) {
     box.dataset.fair = sym;
     box.innerHTML = '';
     fairData(sym).then(d => {
       if (!d || box.dataset.fair !== sym) return;
-      const v = MKLAB_FAIR.combine(d.all, fair.on, fair.discount);
-      box.innerHTML = `<button type="button" class="fp-prices" data-detail="${esc(sym)}" aria-label="看估價詳細數據">` +
-        FAIR_NAMES.map((n, i) => `<span class="${FAIR_CLS[i]}"><small>${n}</small><b>${v ? px(v[i]) : '—'}</b></span>`).join('') + '</button>';
+      box.innerHTML = `<button type="button" class="fp-box" data-detail="${esc(sym)}">` +
+        `<span class="fp-prices">${fairPrices(MKLAB_FAIR.combine(d.all, fair.on, fair.discount))}</span><span class="btn fp-more">詳細數據 ›</span></button>`;
     });
   }
 
   function openFair(sym) {
     fairData(sym).then(d => {
       if (!d) return;
-      const box = $('fairDlg'), { doc, stock, years, all } = d;
+      const box = $('fairDlg'), { doc, stock, hist, all } = d;
       const v = MKLAB_FAIR.combine(all, fair.on, fair.discount), at = v && MKLAB_FAIR.verdict(stock.price, v);
       box.dataset.sym = sym;
       box.innerHTML = `<div class="fp-head"><h3>${esc(stock.name)} <small>${esc(sym)}</small> 估價明細</h3><button type="button" class="btn" data-act="close">關閉</button></div>` +
-        `<div class="fp-prices">${FAIR_NAMES.map((n, i) => `<span class="${FAIR_CLS[i]}"><small>${n}</small><b>${v ? px(v[i]) : '—'}</b></span>`).join('')}</div>` +
+        `<div class="fp-prices">${fairPrices(v)}</div>` +
         `<p class="fp-now">${at ? `現價 ${px(stock.price)}：<b class="${at.cls}">${at.text}</b>` : '可用的算法少於 2 種，不給綜合價'}</p>` +
         `<table class="fp-table"><thead><tr><th>算法（點一下開關）</th>${FAIR_NAMES.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>` +
         MKLAB_FAIR.METHODS.map(m => `<tr class="${fair.on[m.key] ? '' : 'off'}"><td><button type="button" data-m="${m.key}" aria-pressed="${fair.on[m.key]}">${fair.on[m.key] ? '☑' : '☐'} ${m.label}</button></td>` +
-          (all[m.key].v ? all[m.key].v.map(x => `<td>${px(x)}</td>`).join('') : '<td colspan="3">資料不足</td>') + '</tr>').join('') +
+          (all[m.key] ? all[m.key].map(x => `<td>${px(x)}</td>`).join('') : '<td colspan="3">資料不足</td>') + '</tr>').join('') +
         `</tbody></table><div class="kline-toolbar fp-discount">安全邊際 ${[[1, '不打折'], [0.9, '9 折'], [0.8, '8 折']].map(([x, t]) => `<button type="button" data-d="${x}" class="${x === fair.discount ? 'on' : ''}">${t}</button>`).join('')}</div>` +
-        `<p class="muted-small-top">依 ${doc.years[0]}–${doc.years[1]} 年證交所資料（本檔 ${years.length} 年，每月取一天），${doc.asof} 更新。僅供參考，非投資建議。</p>`;
+        `<p class="muted-small-top">同業＝${esc(stock.ind || '全部上市個股')}。歷史兩種用${hist ? ` ${hist.months} 個月` : '的資料目前沒有'}（最多 5 年）。股價與本益比為證交所資料。僅供參考，非投資建議。</p>`;
       if (!box.open) box.showModal();
     });
   }

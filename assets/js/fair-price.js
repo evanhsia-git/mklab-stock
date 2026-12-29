@@ -1,56 +1,71 @@
 /*
- * fair-price.js — 研究頁的便宜價／合理價／昂貴價（上市個股，十年資料）。計算是純函式，可用 node 測試。
+ * fair-price.js — 研究頁的便宜價／合理價／昂貴價（上市個股）。計算是純函式，可用 node 測試。
  *
- * 資料：data/valuation-bands.json，每檔每年 [年, 股價[低,均,高], PE[低,均,高], PB[低,均,高], EPS, 現金股利]，
- * 股價、EPS、股利已換算成現在的股數口徑（skills/data/valuation_history.py）。
- * 算法（依艾蜜莉估價法）：
- *   股利法(當期)＝最近年度現金股利 × 15／20／30
- *   股利法(十年)＝十年平均現金股利 × 15／20／30
- *   歷年股價法  ＝各年最低／平均／最高股價的平均
- *   本益比法    ＝(目前 EPS＋十年平均 EPS)÷2 × 各年最低／平均／最高本益比的平均
- *   淨值比法    ＝目前每股淨值 × 各年最低／平均／最高股價淨值比的平均
- * 綜合價＝已開啟且算得出來的方法取平均，再乘安全邊際折數。
+ * 六種算法（每種都給 便宜／合理／昂貴 三個價）：
+ *   本益比（同業）＝目前 EPS × 同產業本益比的 25%／50%／75% 位置
+ *   淨值比（同業）＝目前每股淨值 × 同產業股價淨值比的 25%／50%／75% 位置
+ *   股利法        ＝最近年度現金股利 × 15／20／30（依艾蜜莉估價法）
+ *   葛拉漢價值    ＝√(22.5 × EPS × 每股淨值) × 0.8／1／1.2（上下 20% 是本站設定）
+ *   歷史股價      ＝自己各年最低／平均／最高股價的平均
+ *   歷史本益比    ＝目前 EPS × 自己各年最低／平均／最高本益比的平均
+ * 歷史兩種讀 data/valuation-bands.json（skills/data/valuation_history.py，最多 5 年，建置網站時產生）。
+ * 綜合價＝已開啟且算得出來的方法取平均，再乘安全邊際折數。EPS、每股淨值由股價 ÷ PE、股價 ÷ PB 推算。
  */
 (function (g) {
   'use strict';
   const DIV_X = [15, 20, 30];
-  const MIN_YEARS = 3;  // 歷史算法至少要有幾年
+  const GRAHAM_K = 22.5, GRAHAM_X = [0.8, 1, 1.2];
+  const BOUNDS = { pe: [5, 60], pb: [0.3, 10] };  // 與 valuation.js 相同
+  const MIN_PEERS = 5;
+  const MIN_MONTHS = 12;
   const METHODS = [
-    { key: 'divNow', label: '股利法（當期）', on: true },
-    { key: 'divAvg', label: '股利法（十年）', on: true },
-    { key: 'price', label: '歷年股價法', on: true },
-    { key: 'pe', label: '本益比法', on: true },
-    { key: 'pb', label: '淨值比法', on: false },
+    { key: 'pe', label: '本益比（同業）' },
+    { key: 'pb', label: '淨值比（同業）' },
+    { key: 'div', label: '股利法' },
+    { key: 'graham', label: '葛拉漢價值' },
+    { key: 'price', label: '歷史股價' },
+    { key: 'peHist', label: '歷史本益比' },
   ];
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 
-  /** stock: { price, pe, pb, div }；years: bands 的年度列。回傳 { 方法: {v:[便宜,合理,昂貴]|null, years} } */
-  function methods(stock, years) {
-    const band = col => {
-      const rows = years.map(y => y[col]).filter(Boolean);
-      return rows.length >= MIN_YEARS ? { n: rows.length, v: [0, 1, 2].map(i => mean(rows.map(r => r[i]))) } : null;
-    };
-    const times = (base, m) => ({ v: m && base > 0 ? m.v.map(x => base * x) : null, years: m ? m.n : 0 });
-    const eps = years.map(y => y[4]).filter(v => v != null);
-    const epsNow = stock.price > 0 && stock.pe > 0 ? stock.price / stock.pe : null;
-    const epsBase = epsNow != null && eps.length >= MIN_YEARS ? (epsNow + mean(eps)) / 2 : null;
-    const divs = years.map(y => y[5]);
-    const divAvg = divs.length >= MIN_YEARS ? mean(divs) : 0;
-    const price = band(1);
+  /** 25%／50%／75% 位置（線性內插）；樣本少於 MIN_PEERS 回傳 null */
+  function quartiles(values, range) {
+    const a = values.filter(v => v >= range[0] && v <= range[1]).sort((x, y) => x - y);
+    if (a.length < MIN_PEERS) return null;
+    return [0.25, 0.5, 0.75].map(q => {
+      const at = (a.length - 1) * q, i = Math.floor(at);
+      return a[i] + (at - i) * ((a[i + 1] === undefined ? a[i] : a[i + 1]) - a[i]);
+    });
+  }
+
+  /** 同產業的 PE、PB 四分位；rows: [{ind, pe, pb}]。同業太少時用全部上市個股 */
+  function peers(rows, ind) {
+    const same = rows.filter(r => ind && r.ind === ind);
+    const of = (key) => quartiles(same.map(r => r[key]), BOUNDS[key]) || quartiles(rows.map(r => r[key]), BOUNDS[key]);
+    return { pe: of('pe'), pb: of('pb') };
+  }
+
+  /** stock: { price, pe, pb, div }；hist: bands 的一檔或 undefined；peer: peers() */
+  function methods(stock, hist, peer) {
+    const eps = stock.price > 0 && stock.pe > 0 ? stock.price / stock.pe : null;
+    const bvps = stock.price > 0 && stock.pb > 0 ? stock.price / stock.pb : null;
+    const times = (base, m) => (base && m ? m.map(x => base * x) : null);
+    const h = hist && hist.months >= MIN_MONTHS ? hist : {};
     return {
-      divNow: { v: stock.div > 0 ? DIV_X.map(x => stock.div * x) : null, years: 1 },
-      divAvg: { v: divAvg > 0 ? DIV_X.map(x => divAvg * x) : null, years: divs.length },
-      price: { v: price ? price.v : null, years: price ? price.n : 0 },
-      pe: times(epsBase, band(2)),
-      pb: times(stock.price > 0 && stock.pb > 0 ? stock.price / stock.pb : null, band(3)),
+      pe: times(eps, peer.pe),
+      pb: times(bvps, peer.pb),
+      div: stock.div > 0 ? DIV_X.map(x => stock.div * x) : null,
+      graham: eps && bvps ? GRAHAM_X.map(x => x * Math.sqrt(GRAHAM_K * eps * bvps)) : null,
+      price: h.price || null,
+      peHist: times(eps, h.pe),
     };
   }
 
   /** 開啟中且算得出來的方法取平均；少於 2 種不給綜合價 */
   function combine(all, enabled, discount) {
-    const used = Object.keys(all).filter(k => enabled[k] && all[k].v);
+    const used = Object.keys(all).filter(k => enabled[k] && all[k]);
     if (used.length < 2) return null;
-    return [0, 1, 2].map(i => mean(used.map(k => all[k].v[i])) * (discount || 1));
+    return [0, 1, 2].map(i => mean(used.map(k => all[k][i])) * (discount || 1));
   }
 
   function verdict(price, v) {
@@ -60,7 +75,7 @@
     return { text: '高於昂貴價', cls: 'fp-dear' };
   }
 
-  const api = { METHODS, DIV_X, MIN_YEARS, methods, combine, verdict };
+  const api = { METHODS, DIV_X, MIN_MONTHS, quartiles, peers, methods, combine, verdict };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else g.MKLAB_FAIR = api;
 })(typeof window !== 'undefined' ? window : globalThis);
