@@ -39,6 +39,8 @@ SOURCES = {
     "sox": "https://en.wikipedia.org/wiki/PHLX_Semiconductor_Sector",
 }
 
+MIN_SP500 = 480
+
 HEADERS = {"User-Agent": "mklab-stock/1.0 (GitHub Actions; https://github.com/evanhsia-git/mklab-stock)"}
 
 
@@ -145,6 +147,10 @@ def main():
 
     if not membership:
         _log("❌ 四個指數都沒抓到資料，未寫入任何檔案")
+        return
+    # S&P 500 是候選池主體；解析不完整時寫入會讓數百檔停止更新
+    if counts.get("sp500", 0) < MIN_SP500:
+        _log(f"❌ S&P 500 只解析出 {counts.get('sp500', 0)} 檔（至少 {MIN_SP500}），保留既有清單")
         return
 
     all_syms = sorted(membership.keys())
