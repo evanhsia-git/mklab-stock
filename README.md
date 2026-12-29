@@ -147,6 +147,8 @@ mklab-stock/
     ├── twii-long.json                      【手動】加權指數長期資料
     ├── official-fundamentals.json          【每月 20 日起】台股官方財報
     │
+    ├── valuation-history/                  【每日分批補】研究頁估價用的舊月份本益比與除權息（補滿 5 年為止）
+    │
     │   ── 台股 ETF ──
     ├── etf-nav.json、etf-yield.json        【每日】淨值、折溢價、殖利率
     ├── etf-nav-history/YYYY-MM.csv         【每日】淨值歷史
@@ -196,7 +198,7 @@ mklab-stock/
 
 新上市台股 ETF 在交易所篩選器收錄前，由 `skills/data/seed_new_etfs.py` 依證交所基金清單自動建檔（台股 ETF 班次）。
 
-六大領域月份檔共用一份規格 `data/schema/v2.2-domain-separation.schema.json`，路徑由 `skills/data/market_months.py` 的 `month_path()` 統一產生；舊資料在新架構完成並驗證後才會退役。網站建置時由 `market` 月份檔另外產生 `data/{領域}/history/{代號}.json`，不存進儲存庫。
+六大領域月份檔共用一份規格 `data/schema/v2.2-domain-separation.schema.json`，路徑由 `skills/data/market_months.py` 的 `month_path()` 統一產生；舊資料在新架構完成並驗證後才會退役。網站建置時由 `market` 月份檔另外產生 `data/{領域}/history/{代號}.json`，不存進儲存庫。研究頁三價位的 `data/valuation-bands.json` 也是建置時產生（`skills/data/valuation_history.py`）。
 
 ## 本機使用
 
