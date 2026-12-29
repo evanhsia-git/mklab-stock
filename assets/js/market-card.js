@@ -74,7 +74,7 @@
       grid: { left: 0, right: 54, top: 6, bottom: 56 },
       tooltip: {
         trigger: 'axis', confine: true, axisPointer: { type: 'line' }, backgroundColor: colors.surface, borderColor: colors.border,
-        textStyle: { color: colors.ink, fontSize: 12 },
+        textStyle: { color: colors.ink, fontSize: 13 },
         formatter: points => {
           const i = points[0].dataIndex;
           return tooltip(data[i], shown.filter(k => averages[k][i] !== null).map(k => ({ name: k + 'MA', color: ma[k].color, value: averages[k][i] })));
@@ -90,9 +90,9 @@
         { type: 'inside', ...zoom, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, preventDefaultMouseMove: false },
       ],
       xAxis: { type: 'category', data: data.map(d => d.time), axisLine: { show: false }, axisTick: { show: false },
-        axisLabel: { color: colors.muted, fontSize: 12, hideOverlap: true, alignMinLabel: 'left', formatter: v => v.slice(5).replace('-', '/') } },
+        axisLabel: { color: colors.muted, fontSize: 13, hideOverlap: true, alignMinLabel: 'left', formatter: v => v.slice(5).replace('-', '/') } },
       yAxis: { scale: true, position: 'right', splitNumber: 3, min: pad(-1, 'min'), max: pad(1, 'max'),
-        axisLabel: { color: colors.muted, fontSize: 12, showMinLabel: false, showMaxLabel: false, formatter: v => v.toLocaleString('en-US') },
+        axisLabel: { color: colors.muted, fontSize: 13, showMinLabel: false, showMaxLabel: false, formatter: v => v.toLocaleString('en-US') },
         splitLine: { lineStyle: { color: colors.border, opacity: 0.55 } } },
       series: [
         { type: 'candlestick', data: data.map(d => [d.open, d.close, d.low, d.high]), barMaxWidth: 18,
