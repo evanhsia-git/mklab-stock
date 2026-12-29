@@ -52,6 +52,7 @@
 <tr><td>分割、減資等公司行為</td><td><code>data/corporate-actions.json</code></td><td><span class="ap-applied">官方</span>公告登記，人工核實</td><td>回測、報酬率還原</td></tr>
 <tr><td>每日摘要、RSS</td><td><code>data/digest/digest-YYYY-MM.json</code>、<code>rss.xml</code></td><td>本站自算；大盤值取自 TWSE <code>MI_INDEX</code></td><td>每日摘要</td></tr>
 </tbody></table></div>
+<p class="src-note">尚未收錄：資本支出（自由現金流用）。官方有提供，但抓取時間長，暫不抓取，見<a href="mklab-stock-sources.html#tw-capex">說明</a>。</p>
 <h3>台股 ETF</h3>
 <div class="table-wrap"><table><thead><tr><th>資料</th><th>存放檔案</th><th>來源</th><th>用在哪裡</th></tr></thead><tbody>
 <tr><td>行情</td><td><code>data/stocks.json</code>、<code>data/tw-etf/market/tw-etf-market-YYYY-MM.json</code></td><td><span class="ap-applied">官方</span> TWSE <code>STOCK_DAY_ALL</code>、TPEx <code>tpex_mainboard_daily_close_quotes</code></td><td>篩選、首頁、組合</td></tr>
@@ -282,6 +283,9 @@ Content-Type: application/x-www-form-urlencoded
 encodeURIComponent=1&amp;step=1&amp;firstin=1&amp;off=1&amp;isQuery=Y&amp;TYPEK=sii&amp;co_id=2330&amp;year=115&amp;season=03</pre>
 <p class="muted-small-top">回應 <b>HTTP 200</b>，含「合併現金流量表」完整表格：營業活動之淨現金流入（流出）、投資活動、籌資活動、折舊費用、攤銷費用、取得不動產廠房及設備（CapEx）等，可據以計算自由現金流（FCF = CFO − CapEx）。</p>
 
+<p class="src-note" id="tw-capex"><strong>台股資本支出：官方有提供，本站暫不抓取（2026-12-29 決定）。</strong>只有上面的「個別公司查詢」有「取得不動產、廠房及設備」，全市場彙總表沒有這一欄。實測台積電 2026 年第 3 季累計：營業現金流 2 兆 4,021 億元、取得不動產廠房及設備 1 兆 2,900 億元。<br>
+<strong>需要的獲取時間（估算）：</strong>上市約 1,090 檔，每家每期查一次、間隔 25 秒（查太快會被擋）。首次要湊齊近四季需查兩期（最新一季與上一年度年報），合計約 15 小時，須分多天由排程執行；之後每季更新約 7.6 小時。上櫃股票與 GitHub Actions 上能否穩定抓取尚未測試。<br>
+因此篩選頁台股 DCF 的自由現金流與淨負債仍需手動輸入。</p>
 <h3>現金流量表（全市場彙總）— MOPS 彙總報表</h3>
 <table><thead><tr><th>項目</th><th>說明</th></tr></thead><tbody>
 <tr><td>端點</td><td><code>https://mopsov.twse.com.tw/mops/web/ajax_t163sb20</code>（POST）</td></tr>
