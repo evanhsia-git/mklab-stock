@@ -1,7 +1,7 @@
 """
 2026-11-13 資料品質修正的回歸測試。
 執行：python3 -m unittest tests/test_data_rules_2026_11_13.py -v
-每個測試對應 docs/superpowers/plans/2026-11-13-data-quality-fix-plan.md 的一項根因。
+每個測試對應 2026-11-13 資料品質抽查找到的一項根因。
 """
 import copy
 import json

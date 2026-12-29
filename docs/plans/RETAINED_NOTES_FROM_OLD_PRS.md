@@ -32,7 +32,7 @@ PR #56、#82、#83、#208、#210 都沒有合併，由後來的工作取代。�
 
 ## 三、P5 台灣 ETF 開工時的檢查項目（#82、#83）
 
-基本的遷移步驟、唯一鍵、來源失敗保護與併發測試，已記在 [ETF_TW_US_UNIFICATION_PLAN.md](../etf-audit/ETF_TW_US_UNIFICATION_PLAN.md) 與 [PHASE2_CURRENT_STATE_AUDIT.md](../etf-audit/PHASE2_CURRENT_STATE_AUDIT.md)。以下是補充：
+基本的遷移步驟、唯一鍵、來源失敗保護與併發測試，原記在 `docs/etf-audit/ETF_TW_US_UNIFICATION_PLAN.md` 與 `PHASE2_CURRENT_STATE_AUDIT.md`（已刪除，可從 git 歷史 `c40ca2b` 取回）。以下是補充：
 
 - [ ] 缺值要分成四種：來源沒有提供、尚未上市或尚無資料、來源抓取失敗、資料過期。不可用 0 或空陣列代替。
 - [ ] 無法判定是不是 ETF 的歷史列要標記待查，不可直接丟棄或猜測分類。
@@ -55,7 +55,7 @@ PR #56、#82、#83、#208、#210 都沒有合併，由後來的工作取代。�
 | L4 正式發布 | 合併 main，變更 Secrets、權限或 workflow 權限 | 必須由使用者核准 |
 | L5 高風險資料操作 | 大規模回補、覆寫有效值、刪檔、重建資料庫、force push | 禁止自動執行 |
 
-L1、L2 執行前要確認沒有同一工作正在排隊或執行，執行後要重跑 QA，並核對資料日期與筆數。證據不足時標示 UNKNOWN，不可回報成功。開放自動復原前，先只觀察、不動作至少 3 個交易日。重試次數與等待時間見 [DAILY_UPDATE_P1_P2_HARDENING.md](DAILY_UPDATE_P1_P2_HARDENING.md)。
+L1、L2 執行前要確認沒有同一工作正在排隊或執行，執行後要重跑 QA，並核對資料日期與筆數。證據不足時標示 UNKNOWN，不可回報成功。開放自動復原前，先只觀察、不動作至少 3 個交易日。重試次數與等待時間原記在 `docs/plans/DAILY_UPDATE_P1_P2_HARDENING.md`（已刪除，可從 git 歷史 `c40ca2b` 取回）。
 
 `mklab_watchdog.py` 的自癒功能依賴特定主機路徑，目前預設關閉，不可直接打開給雲端環境使用。
 
@@ -74,4 +74,4 @@ L1、L2 執行前要確認沒有同一工作正在排隊或執行，執行後要
 | #82 | 台灣 ETF 狀態與持股待辦 | v2.2 的 P5，補充見第三節 | `c297da14839485a256210f12cce1b4d3ab2f4889` |
 | #83 | 台灣 ETF 歷史月檔與美股 ETF 分離 | v2.2 的 P3、P5，補充見第三節 | `6105af38b4ad6e1d4681d254f2c738565c2209f5` |
 | #208 | P1 月份檔與讀寫程式 | #211、#213 至 #219、#242；程式與資料都已過時，沒有需要另外保留的部分 | `7c0e56f14ef1e77b99c98980ed0d94d52edddcbe` |
-| #210 | 六大領域總計畫 | `V2_2_BATCH_PLAN.md` 與舊資料轉換清單，補充見第一、二節 | `af2f4f29d60cf2eda1c15aaaf6ee6ba81147aafe` |
+| #210 | 六大領域總計畫 | 六大領域月份檔與舊資料轉換清單，補充見第一、二節 | `af2f4f29d60cf2eda1c15aaaf6ee6ba81147aafe` |
