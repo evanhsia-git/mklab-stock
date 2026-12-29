@@ -355,7 +355,7 @@ def write_corporate(now, fetch=fetch_json):
 _VOLATILE = ("holdings_asof", "holdings_status")  # 持股狀態在持股月份檔
 
 
-def info_items(meta_doc, official_doc, classified_doc):
+def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_names=None):
     official = {s: f.get("official") or {} for s, f in (official_doc.get("funds") or {}).items()}
     categories = {c["sym"]: c.get("categories") or [] for c in classified_doc.get("etfs") or []}
     items = []
@@ -365,14 +365,26 @@ def info_items(meta_doc, official_doc, classified_doc):
             "sym": sym, "yf": f"{sym}.TW" if etf["market"] == "TWSE" else f"{sym}.TWO", "currency": "TWD",
             **{k: v for k, v in etf.items() if k != "sym" and k not in _VOLATILE},
             "categories": categories.get(sym, []),
+            "short_name": (short_names or {}).get(sym),
+            "units": ((shares_doc or {}).get("etf", {}).get(sym) or {}).get("shares_stock"),
             **{k: extra.get(k) for k in ("fund_type", "full_name", "establish_date", "manager", "custodian")},
         })
     return items
 
 
+def latest_short_names():
+    """{代號: 交易所每日行情的簡稱}，取自最近一份官方每日快照。"""
+    paths = sorted(glob.glob(os.path.join(writer.OUT, "history", "*.json")))
+    if not paths:
+        return {}
+    with open(paths[-1], encoding="utf-8") as f:
+        return {r["stock_id"]: r.get("stock_name") for r in json.load(f).get("stocks", [])}
+
+
 def write_info(now):
     meta_doc = _load("etf-meta.json")
-    items = info_items(meta_doc, _load("tw-etf-meta.json"), _load("etf-classified.json"))
+    items = info_items(meta_doc, _load("tw-etf-meta.json"), _load("etf-classified.json"),
+                       _load("etf-shares.json"), latest_short_names())
     return save_info(now, DOMAIN, items, {
         "data_category": "etf-info", "description": "台灣 ETF 基本資料（P5 TW ETF）",
         "as_of": meta_doc["meta"]["as_of"], "source": meta_doc["meta"]["source"]})

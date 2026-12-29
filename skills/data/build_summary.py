@@ -15,6 +15,7 @@ from collections import Counter
 
 import compute_indicators as ci
 import corporate_actions as ca
+import fetch_data
 import market_months
 import price_history
 
@@ -38,7 +39,7 @@ def tw_etf_rows(root=ROOT):
     for item in _read("tw-etf", "tw-etf-info.json")["items"]:
         history = series.get(item["sym"], [])
         last = history[-1] if history and history[-1][0] == latest else None
-        row = {"sym": item["sym"], "name": re.sub(r"\(原簡稱.*?\)", "", item.get("name") or ""), "listing_date": item.get("listing_date"),
+        row = {"sym": item["sym"], "name": item.get("short_name") or re.sub(r"\(原簡稱.*?\)", "", item.get("name") or ""), "listing_date": item.get("listing_date"),
                "price": last and last[4], "open": last and last[1], "high": last and last[2],
                "low": last and last[3], "volume": last and last[5], "price_asof": latest,
                "chg": changes.get((item["sym"], latest)), "source": str(item.get("market") or "").upper() or None, "quality": "official",
@@ -49,6 +50,8 @@ def tw_etf_rows(root=ROOT):
                  low if low is not None else c, c) for d, o, h, low, c, _ in history if c is not None]
         confirmed = {d for d, s in ca.load_confirmed_trades(root) if s == item["sym"]}
         volumes = {r[0].replace("-", ""): r[5] for r in history if r[5] is not None}
+        cap = fetch_data.etf_market_cap(item["sym"], row["price"], item.get("units"), item.get("net_assets_100m"))
+        row["market_cap"] = cap
         ci.add_indicators(row, ci.clean_spikes(bars, confirmed) if bars else bars, volumes, actions)
         out.append(row)
     return latest, out
