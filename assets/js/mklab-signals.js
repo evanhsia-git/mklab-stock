@@ -127,7 +127,7 @@
       ['通過趨勢模板', doc.meta.passed + ' 檔'],
       ['今日進榜', latest.entered.length + ' 檔'],
       ['今日出榜', latest.exited.length + ' 檔'],
-      ['站上 200 日均線', b.above200 == null ? '-' : b.above200 + '%'],
+      ['200 日線上', b.above200 == null ? '-' : b.above200 + '%'],
     ];
     return cards.map(([label, value]) =>
       `<div class="card"><div class="card-title">${label}</div><div class="card-val">${value}</div></div>`).join('');

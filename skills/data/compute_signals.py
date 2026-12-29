@@ -289,8 +289,9 @@ def breadth(stocks, sessions):
         downs.append(r["down"])
         ratio = [round(sum(ups[-n:]) / sum(downs[-n:]), 2) if len(ups) >= n and sum(downs[-n:]) else None
                  for n in (5, 10)]
-        above = [round(r[n][0] / r[n][1] * 100, 1) if r[n][1] else None for n in (40, 50, 200)]
-        high_low = r["hl"][:2] if r["hl"][2] else [None, None]
+        # 只有少數股票有足夠歷史時（資料起點附近），比例沒有代表性，不顯示
+        above = [round(r[n][0] / r[n][1] * 100, 1) if r[n][1] * 2 >= r["n"] else None for n in (40, 50, 200)]
+        high_low = r["hl"][:2] if r["hl"][2] * 2 >= r["n"] else [None, None]
         out.append([d, r["n"], r["up"], r["down"], *ratio, *above, *high_low])
     return out
 
