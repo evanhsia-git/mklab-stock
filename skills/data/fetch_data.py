@@ -2562,6 +2562,37 @@ def run_indices():
 
 
 # ===== TWII K 線 =====
+TWSE_TAIEX_OHLC_URL = "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date={d}&response=json"
+
+
+def _official_taiex_bars(last_day, fetch=None):
+    """證交所加權指數每日開高低收（本月與上月）→ {ISO 日期: K 棒}，只收 last_day（含）以前。
+
+    查詢失敗的月份略過，沿用 yfinance 的資料。"""
+    end = dt.date.fromisoformat(last_day)
+    out = {}
+    for month in (end.replace(day=1) - dt.timedelta(days=1), end):
+        try:
+            raw = (fetch or fetch_json)(TWSE_TAIEX_OHLC_URL.format(d=month.strftime("%Y%m01")),
+                                        timeout=30, attempts=2)
+            for r in raw["data"]:
+                y, m, d = str(r[0]).split("/")
+                day = dt.date(int(y) + 1911, int(m), int(d)).isoformat()
+                o, h, l, c = (_mi_num(v) for v in r[1:5])
+                if day <= last_day and all(v and v > 0 for v in (o, h, l, c)):
+                    out[day] = {"time": day, "open": o, "high": h, "low": l, "close": c}
+        except Exception as e:  # noqa: BLE001 — 官方查不到時仍可用 yfinance
+            LOG.warn(f"TWSE TAIEX 每日開高低收（{month:%Y-%m}）查詢失敗：{e}")
+    return out
+
+
+def _merge_bars(rows, official):
+    """官方 K 棒覆蓋同日資料並補上缺日，依日期排序。"""
+    merged = {r["time"]: r for r in rows}
+    merged.update(official)
+    return [merged[day] for day in sorted(merged)]
+
+
 def fetch_twii_kline(days=360, out_path=None):
     """抓取台灣加權股價指數 (^TWII, yfinance 免 key) 最近 days 個交易日的 OHLC，
     寫入 data/twii_kdata.js (const TWII_KDATA=[...]，前端 index.html 直接吃，零改動)。"""
@@ -2589,7 +2620,8 @@ def fetch_twii_kline(days=360, out_path=None):
                 "low": round(float(r["Low"]), 2),
                 "close": round(float(r["Close"]), 2),
             })
-        rows = rows[-days:]
+        # yfinance 常缺最近一日收盤（2026-12-28 整列被丟掉），以證交所定稿值覆蓋並補齊
+        rows = _merge_bars(rows, _official_taiex_bars(_expected_trade_day()))[-days:]
         if out_path is None:
             out_path = os.path.join(OUT, "twii_kdata.js")
         with open(out_path, "w", encoding="utf-8") as f:

@@ -3246,6 +3246,16 @@ class TimerAndLateStartTests(unittest.TestCase):
             self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", path))
         self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", os.path.join(tmp, "none.json")))
 
+    def test_taiex_kline_takes_official_bars(self):
+        fd = self._load("fetch_data_taiex_test", "skills/data/fetch_data.py")
+        doc = {"data": [["115/12/28", "37,965.71", "38,220.84", "37,208.29", "37,870.34"],
+                        ["115/12/29", "1.00", "1.00", "1.00", "1.00"]]}
+        official = fd._official_taiex_bars("2026-12-28", fetch=lambda *a, **k: doc)
+        self.assertEqual(list(official), ["2026-12-28"])  # 未到定稿日的不收
+        rows = fd._merge_bars([{"time": "2026-12-24", "close": 38040.02}], official)
+        self.assertEqual([r["time"] for r in rows], ["2026-12-24", "2026-12-28"])
+        self.assertEqual(rows[-1]["close"], 37870.34)
+
 
 if __name__ == "__main__":
     unittest.main()
