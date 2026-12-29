@@ -7,28 +7,28 @@
 @media (max-width: 640px) {
   .wrap { padding: 12px 10px; }
   .nav { padding: 8px 10px; }
-  .nav a { font-size: 13px; padding: 5px 8px; }
+  .nav a { font-size: 14px; padding: 5px 8px; }
   .utilbar { padding: 6px 10px; }
-  .brand { font-size: 14px; }
+  .brand { font-size: 15px; }
   .fab-btn { width: 40px; height: 40px; }
   .fab-btn svg { width: 18px; height: 18px; }
   .mobile-menu-btn { min-width: 40px; min-height: 40px; }
-  .section-title { font-size: 14px; margin: 16px 0 8px; }
+  .section-title { font-size: 15px; margin: 16px 0 8px; }
   .card { padding: 12px 14px; border-radius: 10px; }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .card-val { font-size: 18px; }
-  .card .chg { font-size: 12px; }
-  .freshness { font-size: 11px; padding: 4px 0 6px; }
-  .pager button { padding: 5px 9px; font-size: 12px; }
-  th, td { padding: 8px 6px; font-size: 12px; }
+  .card-val { font-size: 19px; }
+  .card .chg { font-size: 13px; }
+  .freshness { font-size: 12px; padding: 4px 0 6px; }
+  .pager button { padding: 5px 9px; font-size: 13px; }
+  th, td { padding: 8px 6px; font-size: 13px; }
   .table-wrap { border-radius: 10px; }
   .drawer { width: 280px; padding: 12px; }
-  .row { font-size: 13px; padding: 6px 0; }
+  .row { font-size: 14px; padding: 6px 0; }
   .switch { width: 44px; height: 24px; }
   .switch::after { width: 20px; height: 20px; }
   .switch.on::after { left: 20px; }
-  .seg button { padding: 6px 8px; font-size: 12px; }
-  .kline-toolbar button { padding: 4px 8px; font-size: 11px; }
+  .seg button { padding: 6px 8px; font-size: 13px; }
+  .kline-toolbar button { padding: 4px 8px; font-size: 12px; }
   .row-input { flex-direction: column; align-items: stretch; }
   .row-input input[type="text"],
   .row-input input[type="search"] { width: 100%; min-width: 0; }
@@ -37,16 +37,16 @@
   .panel { padding: 12px; }
   .mh-layout { grid-template-columns: 1fr; }
   .tv-box { min-height: 280px; }
-  .mh-perf-title { font-size: 13px; }
+  .mh-perf-title { font-size: 14px; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
-  .card-title { font-size: 14px; }
-  .alert { padding: 10px 12px; font-size: 12px; }
-  .kv { font-size: 12px; padding: 6px 0; }
-  .count { font-size: 12px; }
-  .disclaimer { font-size: 10px; padding: 16px 8px; }
-  .footer { font-size: 11px; padding: 16px; }
-  .btn { padding: 7px 14px; font-size: 12px; }
-  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .card-title { font-size: 15px; }
+  .alert { padding: 10px 12px; font-size: 13px; }
+  .kv { font-size: 13px; padding: 6px 0; }
+  .count { font-size: 13px; }
+  .disclaimer { font-size: 11px; padding: 16px 8px; }
+  .footer { font-size: 12px; padding: 16px; }
+  .btn { padding: 7px 14px; font-size: 13px; }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
 }
 
 /* ===== 產業頁：手機與平板一行四格 ===== */
@@ -57,14 +57,14 @@
 @media (max-width: 640px) {
   .breadth-summary { gap: 6px; }
   .breadth-summary .card { padding: 8px 4px; text-align: center; }
-  .breadth-summary .card-title { font-size: 12px; margin-bottom: 4px; white-space: nowrap; }
-  .breadth-summary .card-val { font-size: 16px; }
+  .breadth-summary .card-title { font-size: 13px; margin-bottom: 4px; white-space: nowrap; }
+  .breadth-summary .card-val { font-size: 17px; }
   #igrid .icard { padding: 6px 4px; }
   #igrid .top { display: block; }
-  #igrid .nm { font-size: 11px; line-height: 1.3; white-space: normal; }
-  #igrid .chg { font-size: 13px; }
-  #igrid .meta { font-size: 10px; }
-  #igrid .meta > span { display: block; font-size: 9px; white-space: nowrap; }
+  #igrid .nm { font-size: 12px; line-height: 1.3; white-space: normal; }
+  #igrid .chg { font-size: 14px; }
+  #igrid .meta { font-size: 11px; }
+  #igrid .meta > span { display: block; font-size: 10px; white-space: nowrap; }
   #igrid .spark { margin-top: 4px; }
   #igrid .spark svg { height: 20px; }
 }
@@ -73,19 +73,19 @@
 @media (max-width: 480px) {
   .wrap { padding: 10px 8px; }
   .nav { gap: 2px; }
-  .nav a { padding: 4px 6px; font-size: 12px; }
+  .nav a { padding: 4px 6px; font-size: 13px; }
   .utilbar { gap: 4px; padding: 4px 8px; }
-  .brand { font-size: 13px; }
+  .brand { font-size: 14px; }
   .cards { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .card-val { font-size: 16px; }
-  .section-title { font-size: 13px; }
+  .card-val { font-size: 17px; }
+  .section-title { font-size: 14px; }
   .pager { gap: 4px; }
-  .pager button { padding: 4px 7px; font-size: 11px; }
-  th, td { padding: 6px 4px; font-size: 11px; }
+  .pager button { padding: 4px 7px; font-size: 12px; }
+  th, td { padding: 6px 4px; font-size: 12px; }
   .drawer { width: 100%; max-width: 100%; border-radius: 0; }
   .search.expanded input { width: 140px; }
   .kline-toolbar { gap: 4px; }
-  .kline-toolbar button { padding: 3px 6px; font-size: 10px; }
+  .kline-toolbar button { padding: 3px 6px; font-size: 11px; }
 }
 
 /* ===== Tablet (641px - 1024px) ===== */
