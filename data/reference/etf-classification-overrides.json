@@ -21,6 +21,16 @@
       "product_type": "active_equity_etf",
       "source": "TWSE ETF e添富官方商品公告",
       "source_url": "https://www.twse.com.tw/zh/ETFortune/newsDetail/8a8216d6a19afd9c01a254bc88860746"
+    },
+    {
+      "sym": "009836",
+      "name": "華南永昌娛樂科技",
+      "market": "TWSE",
+      "listing_date": "2026-12-23",
+      "issuer": "華南永昌證券投資信託股份有限公司",
+      "product_type": "overseas_equity_etf",
+      "source": "TWSE OpenAPI 基金基本資料彙總表（t187ap47_L）",
+      "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     }
   ]
 }

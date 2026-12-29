@@ -82,9 +82,9 @@
     const slot = (width - left) / rows.length, narrow = series > 1 && slot < 80;
     const bar = Math.min(48, slot * (narrow ? .88 : .69) / series);
     // 首頁卡片固定用 11，Fed 與 CPI 的數字才會一樣大
-    const size = narrow || !axis ? 11 : 12, unit = axis && !narrow ? '%' : '';
+    const size = narrow || !axis ? 12 : 13, unit = axis && !narrow ? '%' : '';
     const y = v => base - Math.max(0, v) / max * (base - top);
-    const text = (x, at, body, extra = '') => `<text x="${x.toFixed(1)}" y="${at.toFixed(1)}" font-size="12"${extra}>${body}</text>`;
+    const text = (x, at, body, extra = '') => `<text x="${x.toFixed(1)}" y="${at.toFixed(1)}" font-size="13"${extra}>${body}</text>`;
     const grid = (axis ? [0, max / 2, max] : [0]).map(v =>
       `<line x1="${left}" x2="${width}" y1="${y(v)}" y2="${y(v)}"/>${axis ? text(left - 6, y(v) + 4, `${v}%`, ' class="um-tick"') : ''}`).join('');
     return grid + rows.map(([month, ...points], i) => {

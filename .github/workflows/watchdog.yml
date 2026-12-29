@@ -1,4 +1,8 @@
 # mklab_watchdog 排程（PR2）：每日台北時間 18:30（UTC 10:30）工作日執行 --mode check。
+# 計時器：GitHub 常讓 cron 晚數小時（2026-12-28 本 workflow 一天只建立 4 次），所以另有一條
+#   不靠 cron 的接力：timer=1 的 Run 先在 environment「watchdog-timer」等待（Settings → Environments
+#   設 Wait timer 30 分鐘；等待不佔 runner），跑一次補跑檢查後啟動下一個。cron 只負責在接力中斷時接回。
+#   environment 沒設等待時間時，接力跑一次就停，不會空轉連發。
 # 設計約束：
 # - schedule-audit：延遲被 Guard 攔截的 Run（DELAYED_NOOP）與次要班次缺班僅為 warning，維持綠燈；
 #   逾 12 小時未啟動（MISSING）、工作失敗且尚未由補跑補救（RUN_FAILED）、Guard 異常放行、failed 才紅燈。
@@ -16,18 +20,33 @@ on:
     - cron: "30 10 * * 1-5"  # UTC 10:30 = 台北 18:30，週一至週五
     - cron: "*/15 * * * *"  # P1：每 15 分鐘唯讀檢查預期 daily-update 班次是否漏跑
   workflow_dispatch:
+    inputs:
+      timer:
+        description: '1＝啟動 30 分鐘接力計時器'
+        required: false
+        default: '0'
+        type: string
+      dispatched_at:
+        description: '接力啟動時間（epoch 秒，自動帶入）'
+        required: false
+        default: '0'
+        type: string
+
+run-name: ${{ inputs.timer == '1' && 'watchdog（計時器）' || 'watchdog' }}
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: watchdog-${{ github.event.schedule || 'manual' }}
+  # 計時器每個 Run 各自一組：接力是在上一個 Run 還沒結束時啟動下一個，同組排隊的 Run 在 2026-12-29
+  # 實測一直停在 queued、沒有建立任何工作。重複的接力由下面的啟動步驟擋掉。
+  group: watchdog-${{ inputs.timer == '1' && format('timer-{0}', github.run_id) || github.event.schedule || 'manual' }}
   cancel-in-progress: false
 
 jobs:
   check:
-    if: github.event_name != 'schedule' || github.event.schedule != '*/15 * * * *'
+    if: inputs.timer != '1' && (github.event_name != 'schedule' || github.event.schedule != '*/15 * * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -101,8 +120,31 @@ jobs:
 
   # 每次排程一個工作：先判斷是否補跑，15 分鐘班次再做班次稽核（共用一次 checkout 與 Python 安裝）。
   # 只有 catch-up 步驟會啟動 workflow；稽核步驟唯讀。
+  wait:
+    if: github.event_name == 'workflow_dispatch' && inputs.timer == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: watchdog-timer
+      deployment: false
+    outputs:
+      waited: ${{ steps.check.outputs.waited }}
+    steps:
+      - name: 確認等待時間有生效
+        id: check
+        env:
+          DISPATCHED_AT: ${{ inputs.dispatched_at }}
+        run: |
+          elapsed=$(( $(date +%s) - DISPATCHED_AT ))
+          if (( elapsed >= 600 )); then
+            echo "waited=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::environment watchdog-timer 沒有設定 Wait timer（只過了 ${elapsed} 秒），接力停止"
+          fi
+
   monitor:
-    if: github.event_name == 'schedule'
+    needs: wait
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || needs.wait.outputs.waited == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -193,6 +235,17 @@ jobs:
         with:
           path: ${{ runner.temp }}/schedule-audit-alert
           key: schedule-audit-alert-${{ steps.audit.outputs.alert_key }}
+
+      - name: 接力下一次計時器
+        if: ${{ !cancelled() && github.ref_name == 'main' }}
+        run: |
+          # 除了自己之外已有計時器在跑或等待就不再啟動，避免接力分岔
+          active=$(gh run list -R "$GITHUB_REPOSITORY" --workflow watchdog.yml --limit 30 \
+            --json databaseId,status,displayTitle \
+            --jq "[.[] | select(.displayTitle == \"watchdog（計時器）\" and .status != \"completed\" and .databaseId != $GITHUB_RUN_ID)] | length")
+          if (( active > 0 )); then echo "計時器接力中"; exit 0; fi
+          gh workflow run watchdog.yml -R "$GITHUB_REPOSITORY" --ref main \
+            -f timer=1 -f dispatched_at="$(date +%s)"
 
       - name: 異常時保留失敗狀態
         if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) }}

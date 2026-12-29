@@ -5,10 +5,13 @@ import os
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+sys.path[:0] = [os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "scripts")]
 
+import build_pages  # noqa: E402
 import market_months  # noqa: E402
 import price_history  # noqa: E402
 
@@ -57,6 +60,20 @@ class PriceHistory(unittest.TestCase):
         self.assertEqual([(a["ratio"], a["resume_date"]) for a in tw["actions"]], [(4, "2026-12-01")])
         self.assertEqual(us["actions"], [{"type": "split", "ratio": 4.0, "pre_close": 400, "resume_date": "2026-12-02",
                                           "status": "done", "source": "yahoo"}])
+
+    def test_market_closes_come_from_the_same_months_and_actions(self):
+        self.write("stocks.json", {"stocks": [{"sym": "0050", "name": "元大台灣50"}]})
+        with mock.patch.object(build_pages, "ROOT", Path(self.root)):
+            self.assertEqual(build_pages.write_market_closes(Path(self.root, "site")), {"tw": 1, "us": 1})
+        tw, us = self.read("market-closes/tw.json"), self.read("market-closes/us.json")
+        self.assertEqual((tw["dates"], tw["stocks"]), (["2026-11-30", "2026-12-01", "2026-12-02"], {"0050": [100, 25, 26]}))
+        self.assertEqual((tw["etf"], tw["names"], us["etf"], us["names"]), (["0050"], {"0050": "元大台灣50"}, [], {}))
+        self.assertEqual((us["stocks"], us["actions"]["SPLT"][0]["ratio"], tw["actions"]["0050"][0]["ratio"]), ({"SPLT": [400, 101]}, 4.0, 4))
+
+    def test_month_change_continues_the_same_series(self):
+        self.market("tw-etf", "2027-01", [["0050", "2027-01-04", 27, 26, 28, 26, 50]])
+        price_history.write_site(os.path.join(self.root, "site"), self.root)
+        self.assertEqual([r[0] for r in self.read("tw-etf/history/0050.json")["rows"]][-2:], ["2026-12-02", "2027-01-04"])
 
     def test_compare_restores_splits_and_reports_every_difference(self):
         self.assertEqual(price_history.compare("tw-etf", self.root), (3, [], [], []))

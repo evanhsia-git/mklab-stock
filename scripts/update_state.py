@@ -351,6 +351,29 @@ def _valid_iso_date(v):
     return v if d.isoformat() == v else None
 
 
+def _only_verified_no_close(rec, day, registry_path=None):
+    """partial 的待補列是否全是官方已核實「當日有列、無收盤價」的無成交標的。
+
+    這些列永遠不會有收盤價，重跑只是白花約 10 分鐘（2026-12-29 實例：20 檔）。
+    任一市場沒有目標日資料、任一列未核實、或讀不到登錄檔，都回 False（照舊重跑）。
+    """
+    path = registry_path or os.path.join(ROOT, "data", "reference", "official-no-close-daily.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            symbols = json.load(f)["symbols"]
+        for market in (rec["markets"][m] for m in ("TWSE", "TPEX")):
+            pending = market["pending_symbols"]
+            if (market["status"] not in ("complete", "partial") or not market["rows_on_target"]
+                    or len(pending) != market["pending_rows"]):
+                return False
+            if any(p["reason"] != "missing_close" or p["price_asof"] != day
+                   or day not in symbols.get(p["sym"], {}).get("no_close", []) for p in pending):
+                return False
+        return True
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
 def check_due(task, state):
     """回傳 (due: bool, 說明)。到期＝資料/成功日期落後最近有效交易日，或週期任務本期未完成。"""
     info = TASKS.get(task)
@@ -385,6 +408,8 @@ def check_due(task, state):
             if _ot and _ot == lw and _oc in ("complete", "deferred", "partial", "failed"):
                 if _oc == "complete":
                     return False, f"交易日完整性 outcome=complete 已綁定目標日 {lw}，不重跑"
+                if _oc == "partial" and _only_verified_no_close(rec, lw):
+                    return False, f"目標日 {lw} 只剩官方核實無成交的標的，不重跑"
                 return True, f"交易日完整性 outcome={_oc} 已綁定目標日 {lw}，未完整到期重跑"
         data_date = None
         if info.get("file") and info["file"].startswith("data/") and not info["file"].endswith("/"):
