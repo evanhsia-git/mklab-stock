@@ -15,7 +15,7 @@ mklab-stock GitHub Actions 每日資料抓取腳本（Build-Time, 雲端免 key�
   python skills/data/fetch_data.py daily      # 每日：TWSE+TPEX 收盤+PE/PB/殖利率（快，~2min；財報欄位由 import_official_fundamentals.py 另行更新）
   python skills/data/fetch_data.py weekly     # 每週六：yfinance 補 ROE/ROA（備用、sleep 3s 防 ban，~70min）
   python skills/data/fetch_data.py indices    # 每工作日：yfinance 抓全球指數+代表性 ETF 收盤/漲跌
-  python skills/data/fetch_data.py twii       # 每工作日：yfinance 抓 ^TWII K 線 (260 日窗口)
+  python skills/data/fetch_data.py twii       # 每工作日：yfinance 抓 ^TWII K 線 (360 日窗口)
 
 資料來源優先順序：TWSE → TPEX → Yahoo Finance (yfinance) → FinMind（Optional，不再依賴）
 """
@@ -2561,7 +2561,7 @@ def run_indices():
 
 
 # ===== TWII K 線 =====
-def fetch_twii_kline(days=260, out_path=None):
+def fetch_twii_kline(days=360, out_path=None):
     """抓取台灣加權股價指數 (^TWII, yfinance 免 key) 最近 days 個交易日的 OHLC，
     寫入 data/twii_kdata.js (const TWII_KDATA=[...]，前端 index.html 直接吃，零改動)。"""
     try:
@@ -2605,9 +2605,9 @@ def fetch_twii_kline(days=260, out_path=None):
 
 
 def run_twii():
-    """每日：yfinance 抓台灣加權指數 K 線 (260 交易日窗口) → data/twii_kdata.js"""
-    LOG.info("開始抓取 TWII 加權指數 K 線 (yfinance ^TWII, 260 日窗口)")
-    ok = fetch_twii_kline(days=260)
+    """每日：yfinance 抓台灣加權指數 K 線 (360 交易日窗口：首頁看 180 日時，180 日均線要多 179 天才能畫滿) → data/twii_kdata.js"""
+    LOG.info("開始抓取 TWII 加權指數 K 線 (yfinance ^TWII, 360 日窗口)")
+    ok = fetch_twii_kline(days=360)
     if ok:
         LOG.finish(True)
     else:

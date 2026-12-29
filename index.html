@@ -225,7 +225,7 @@
           { label: '1月', back: 21 },
           { label: '3月', back: 63 },
           { label: '6月', back: 126 },
-          { label: '1年', back: arr.length - 1 },
+          { label: '1年', back: Math.min(arr.length - 1, 259) },
         ];
         const html = periods.map(p => {
           const v = pctChange(arr, p.back);
