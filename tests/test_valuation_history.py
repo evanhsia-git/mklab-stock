@@ -25,6 +25,26 @@ class Bands(unittest.TestCase):
         self.assertIsNone(vh.number("-"))
 
 
+class Etf(unittest.TestCase):
+    def test_skips_leveraged_and_sums_last_year_dividends(self):
+        def write(root, rel, doc):
+            path = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(doc, f)
+        with tempfile.TemporaryDirectory() as root:
+            write(root, "data/etf-classified.json", {"etfs": [{"sym": "00631L", "categories": ["leveraged"]}]})
+            write(root, "data/" + vh.market_months.month_path("tw-etf", "market", "2026-12"), {
+                "columns": ["symbol", "date", "close"],
+                "market_data": [["0056", "2026-12-28", 40.0], ["00631L", "2026-12-28", 9.0]]})
+            write(root, "data/" + vh.market_months.month_path("tw-etf", "corporate", "2026-12"), {
+                "columns": ["symbol", "event_date", "event_type", "value"],
+                "events": [["0056", "2026-12-01", "dividend", 1.0], ["0056", "2025-12-01", "dividend", 9.0]]})
+            got = vh.etf_bands(root)
+            self.assertEqual(list(got), ["0056"])
+            self.assertEqual(got["0056"]["div"], 1.0)
+
+
 class Backfill(unittest.TestCase):
     def test_stops_quietly_when_refused_and_keeps_what_it_saved(self):
         with tempfile.TemporaryDirectory() as root:

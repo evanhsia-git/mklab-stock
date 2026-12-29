@@ -2161,6 +2161,15 @@ t('三價位：虧損、沒配息、歷史不足一年時該算法留空，少�
   assert.deepStrictEqual(Object.values(m), [null, null, null, null, null, null]);
   assert.strictEqual(F.combine(m, { pe: true }, 1), null);
 });
+t('三價位：ETF 只用股利法與歷史股價，一種就給價位', () => {
+  const m = F.etfMethods({ months: 24, price: [40, 50, 60], div: null }, 50);
+  assert.deepStrictEqual(m, { div: null, price: [40, 50, 60] });
+  assert.deepStrictEqual(F.combine(m, { div: true, price: true }, 1, 1), [40, 50, 60]);
+  assert.deepStrictEqual(F.etfMethods({ months: 6, price: [1, 2, 3], div: 2 }, 50), { div: [30, 40, 60], price: null });
+  // 殖利率 3%～8% 之外不用股利法
+  assert.strictEqual(F.etfMethods({ months: 6, div: 1 }, 50).div, null);
+  assert.strictEqual(F.etfMethods({ months: 6, div: 5 }, 50).div, null);
+});
 t('三價位：同業太少改用全部；只平均開啟的算法，再乘安全邊際', () => {
   assert.deepStrictEqual(F.peers(rows, '沒有的產業').pe, [10, 12, 14]);
   const v = F.combine(F.methods(stock, hist, F.peers(rows, 'A')), { div: true, price: true }, 0.9);

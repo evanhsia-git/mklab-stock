@@ -147,7 +147,7 @@ mklab-stock/
     ├── twii-long.json                      【手動】加權指數長期資料
     ├── official-fundamentals.json          【每月 20 日起】台股官方財報
     │
-    ├── valuation-history/                  【每日分批補】研究頁估價用的舊月份本益比與除權息（補滿 5 年為止）
+    ├── valuation-history/                  【每日分批補】研究頁估價用的舊月份本益比、ETF 收盤價與除權息（補滿 5 年為止）
     │
     │   ── 台股 ETF ──
     ├── etf-nav.json、etf-yield.json        【每日】淨值、折溢價、殖利率
