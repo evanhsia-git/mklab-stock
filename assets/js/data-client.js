@@ -162,6 +162,22 @@
     return rows.map(values => Object.fromEntries(columns.map((c, i) => [c, values[i]])));
   }
 
+  /** 美股個股 SEC 財報月檔（最多近 24 個月，最早 2025-07）→ Map<代號, 申報列[]> */
+  async function usStockFilings() {
+    const months = [];
+    for (let m = _currentMonth(); m >= '2025-07' && months.length < 24; m = _previousMonth(m)) months.push(m);
+    const docs = await Promise.all(months.map(m => json(`us-stock/financial/us-stock-financial-${m}`).catch(() => null)));
+    const bySym = new Map();
+    docs.forEach(d => {
+      const rows = d && d.columns && _namedRows(d.columns, d.financials);
+      (rows || []).forEach(r => {
+        if (!bySym.has(r.symbol)) bySym.set(r.symbol, []);
+        bySym.get(r.symbol).push(r);
+      });
+    });
+    return bySym;
+  }
+
   /**
    * P1／P2 月檔的精簡格式 → 逐列物件（指數、ETF）或指標物件（macro、alternatives，取最新一天）。
    * 名稱、市場等固定資料在頂層 symbols。舊格式原樣回傳，格式損壞回傳 null。
@@ -520,6 +536,7 @@
     stocks,
     usEtfs,
     usStocks,
+    usStockFilings,
     indices,
     macro,
     businessSignal,

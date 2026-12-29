@@ -9,7 +9,16 @@
   if (!V || !window.MKLAB) return;
 
   const PREF_KEY = 'mklab.screener.dcf.params';
-  const DEFAULTS = { g: 8, gT: 2, wacc: 9, yield: 5 };
+  // 三種情境只差在成長率、永續成長率與折現率；一般使用者點選即可
+  const SCENARIOS = {
+    low: { label: '保守', g: 4, gT: 1.5, wacc: 10 },
+    base: { label: '一般', g: 8, gT: 2, wacc: 9 },
+    high: { label: '樂觀', g: 12, gT: 2.5, wacc: 8 },
+  };
+  const DEFAULTS = SCENARIOS.base;
+  const TARGET_YIELD = 5;  // 殖利率合理價採用的目標殖利率（%）
+  // 金融業的現金流與負債性質不同，不套用企業 DCF（支付、交易所、保險經紀仍可試算）
+  const FINANCIAL_US = /^banks|^insurance - |capital markets/i;
   const VAL_COLS = MKLAB.TABLE_VIEWS.dvTable.cols;   // 顯示與匯出共用同一組欄位
   const cache = {};        // market -> normalized rows
   const valCache = {};     // market -> valuation rows（依目前參數）
@@ -17,6 +26,7 @@
   let valTable = null;
   let activated = false;
   let selected = null;     // 目前選取的估值列
+  let filings = null;      // 美股 SEC 財報（第一次選美股時才讀）
   let lastValRows = [];    // 估值表目前篩選結果（供 CSV）
 
   function el(id) { return document.getElementById(id); }
@@ -47,14 +57,14 @@ function num(id) {
     let p = null;
     try { p = JSON.parse(st.getItem(PREF_KEY) || 'null'); } catch (e) { p = null; }
     if (!p || typeof p !== 'object') return;
-    const map = { g: 'dvG', gT: 'dvGT', wacc: 'dvWacc', yield: 'dvYield' };
+    const map = { g: 'dvG', gT: 'dvGT', wacc: 'dvWacc' };
     Object.keys(map).forEach(k => { const v = Number(p[k]); if (isFinite(v)) setInput(map[k], v); });
   }
   function savePrefs() {
     const st = storage(); if (!st) return;
     try {
       st.setItem(PREF_KEY, JSON.stringify({
-        g: num('dvG'), gT: num('dvGT'), wacc: num('dvWacc'), yield: num('dvYield'),
+        g: num('dvG'), gT: num('dvGT'), wacc: num('dvWacc'),
       }));
     } catch (e) { /* 配額或隱私模式：略過 */ }
   }
@@ -80,10 +90,11 @@ function num(id) {
       .map(s => ({
         sym: s.sym, name: s.name, price: s.price, pe: s.pe, pb: s.pb,
         divPct: s.div, group: s.industry || s.sector || null,
-        security_type: s.security_type,
-        isBank: /bank|bancorp|financial services/i.test(s.industry || s.sector || ''),
-        sharesMln: (s.shares_mln != null) ? s.shares_mln : ((s.market_cap != null && s.market_cap > 0 && s.price > 0) ? s.market_cap / s.price / 1e6 : null),
-        fcf: (s.fcf_musd != null) ? s.fcf_musd : null,
+        security_type: s.security_type || 'stock',  // 美股清單只含個股，沒有類別欄
+        isBank: FINANCIAL_US.test(s.industry || s.sector || ''),
+        // 市值÷股價涵蓋所有股別（shares_mln 對 GOOGL 這類雙股權公司只算到一類）
+        sharesMln: (s.market_cap > 0) ? s.market_cap / s.price / 1e6 : (s.shares_mln != null ? s.shares_mln : null),
+        fcf: null,                                   // 選股時由 SEC 財報帶入
         netDebt: (s.debt_musd != null && s.cash_musd != null) ? (s.debt_musd - s.cash_musd) : null,
         currency: 'US$',
       }));
@@ -95,10 +106,6 @@ function num(id) {
   }
 
   // ---------- 估值參考表 ----------
-  function targetYield() {
-    const v = parseFloat((el('dvYield') || {}).value);
-    return (isFinite(v) && v > 0) ? v : DEFAULTS.yield;
-  }
   function noteFor(v) {
     if (v.ref == null) return '方法不足';
     if (v.upside != null && v.upside > 100) return '差異大';
@@ -111,7 +118,7 @@ function num(id) {
       pb: V.industryMedian(rows, 'group', 'pb', V.BOUNDS.pb, 5),
     };
     return rows.map(r => {
-      const v = V.valuationRow(r, med, { targetYieldPct: targetYield() });
+      const v = V.valuationRow(r, med, { targetYieldPct: TARGET_YIELD });
       return Object.assign({}, r, {
         val_graham: v.graham, val_pe: v.pe, val_pb: v.pb, val_yield: v.yield,
         val_ref: v.ref, val_upside: v.upside, val_note: noteFor(v), _v: v,
@@ -225,22 +232,44 @@ function num(id) {
   }
 
   function selectStock(sym) {
-    const r = findRow(sym);
-    if (!r) { setText('dvName', '找不到此代號，請從清單選取。'); return; }
+    const r = findRow(String(sym).trim().toUpperCase());
+    if (!r) { setText('dvName', '找不到此代號，請從清單選取。'); return Promise.resolve(); }
     selected = r;
     renderStock(r);
+    const pick = el('dvPick'); if (pick) pick.value = r.sym;
     setInput('dvPrice', r.price);
     setInput('dvShares', r.sharesMln != null ? Number(r.sharesMln.toFixed(4)) : null);
-    setInput('dvFcf', r.fcf != null ? Number(r.fcf.toFixed(2)) : null);
+    setInput('dvFcf', null);
     setInput('dvNetDebt', r.netDebt != null ? Number(r.netDebt.toFixed(2)) : null);
-    if (market === 'tw') {
-      setText('dvFcfHint', '目前台股沒有自動取得完整現金流量表資料，請依財報自行估算並輸入 FCF 代理值（NT$ 百萬）。');
-    } else {
-      setText('dvFcfHint', r.fcf == null ? '此股票缺少自由現金流，請自行輸入。' : '已由 yfinance 過去 12 個月資料帶入（USD 百萬）。');
-    }
     applyMarketText();
+    if (market === 'tw') {
+      setText('dvFcfHint', '台股還沒有資本支出資料，無法自動計算。請依財報輸入自由現金流與淨負債（NT$ 百萬）。');
+      openAdvanced(true);
+      calc();
+      return Promise.resolve();
+    }
+    openAdvanced(false);
+    setText('dvFcfHint', '讀取 SEC 財報中…');
     calc();
+    return loadFilings().then(map => {
+      if (selected !== r) return;                    // 使用者已改選別檔
+      const f = V.ttmFcf(map.get(r.sym));
+      if (f) {
+        setInput('dvFcf', Number((f.fcf / 1e6).toFixed(2)));
+        setText('dvFcfHint', `自由現金流取自 SEC 財報（${f.basis === 'TTM' ? '近四季' : '最近年報'}，截至 ${f.asOf}）：營業現金流 − 資本支出。`);
+      } else {
+        setText('dvFcfHint', '此股票缺少自由現金流（SEC 財報資料不足），請在進階參數輸入。');
+        openAdvanced(true);
+      }
+      calc();
+    });
   }
+
+  function loadFilings() {
+    if (!filings) filings = MKLAB.data.usStockFilings().catch(() => { filings = null; return new Map(); });
+    return filings;
+  }
+  function openAdvanced(open) { const n = el('dvAdv'); if (n) n.open = open; }
 
   // ---------- DCF 試算與圖表 ----------
   function millionsLabel(v) {
@@ -254,8 +283,11 @@ function num(id) {
       shares: num('dvShares'), netDebt: num('dvNetDebt'),
     };
     savePrefs();
+    markScenario(base);
     const out = el('dvResult'), warnBox = el('dvWarn'), chart = el('dvChart'), sens = el('dvSens');
-    [out, warnBox, chart, sens].forEach(n => { if (n) n.textContent = ''; });
+    const detail = el('dvKpis'), more = el('dvMore');
+    if (more) more.hidden = true;
+    [out, warnBox, chart, sens, detail].forEach(n => { if (n) n.textContent = ''; });
     if (!out) return;
 
     const blocked = selected && (selected.security_type !== 'stock' || selected.isBank);
@@ -269,12 +301,18 @@ function num(id) {
       out.appendChild(el2('p', 'dv-hint is-error', msg));
       return;
     }
+    if (!selected && base.fcf0 == null) {
+      out.appendChild(el2('p', 'dv-hint', '選一檔股票即可看到試算結果。'));
+      return;
+    }
 
     const r = V.dcf(base);
     if (!r.ok) {
-      out.appendChild(el2('p', 'dv-hint is-error', '無法計算：' + r.reason));
+      const reason = base.fcf0 == null ? '請輸入自由現金流' : r.reason;
+      out.appendChild(el2('p', 'dv-hint is-error', '無法計算：' + reason));
       return;
     }
+    if (more) more.hidden = false;
     const price = selected ? selected.price : null;
     const cur = selected ? selected.currency : '';
     const up = (price && price > 0) ? (r.perShare / price - 1) * 100 : null;
@@ -285,6 +323,24 @@ function num(id) {
     const upEl = el2('div', up == null ? 'dv-sub' : (up >= 0 ? 'dv-up' : 'dv-down'), up == null ? '選擇股票後顯示與股價的差距' : '相對目前股價 ' + fmtPct(up));
     head.appendChild(upEl);
     out.appendChild(head);
+
+    const implied = V.impliedGrowth(base, price);
+    if (implied != null) {
+      out.appendChild(el2('p', 'dv-implied',
+        `目前股價相當於預期未來 5 年每年成長 ${fmt(implied, 1)}%。您認為公司做得到更高，才代表股價偏低。`));
+    }
+
+    // 三種情境一次看完
+    const cases = el2('div', 'dv-cases');
+    Object.keys(SCENARIOS).forEach(k => {
+      const sc = SCENARIOS[k];
+      const res = V.dcf(Object.assign({}, base, { g: sc.g, gT: sc.gT, wacc: sc.wacc }));
+      const cell = el2('div', 'dv-kpi');
+      cell.appendChild(el2('span', '', sc.label));
+      cell.appendChild(el2('b', '', res.ok ? fmt(res.perShare, 2) : '—'));
+      cases.appendChild(cell);
+    });
+    out.appendChild(cases);
 
     const kpis = el2('div', 'dv-kpis');
     [
@@ -298,7 +354,7 @@ function num(id) {
       cell.appendChild(el2('b', '', v));
       kpis.appendChild(cell);
     });
-    out.appendChild(kpis);
+    if (detail) detail.appendChild(kpis);
 
     // EV 組成堆疊條
     const total = r.pvFcf + r.pvTv;
@@ -316,7 +372,7 @@ function num(id) {
     l2.appendChild(document.createTextNode('終值現值 ' + fmt(r.pvTv / total * 100, 1) + '%'));
     lg.appendChild(l1); lg.appendChild(l2);
     stackWrap.appendChild(lg);
-    out.appendChild(stackWrap);
+    if (detail) detail.appendChild(stackWrap);
 
     // 警告
     if (r.warnings.length) {
@@ -403,12 +459,18 @@ function num(id) {
     return svg;
   }
 
-  function resetCalc() {
-    setInput('dvG', DEFAULTS.g); setInput('dvGT', DEFAULTS.gT);
-    setInput('dvWacc', DEFAULTS.wacc); setInput('dvYield', DEFAULTS.yield);
-    if (cache[market]) applyVal();
+  function markScenario(p) {
+    Object.keys(SCENARIOS).forEach(k => {
+      const n = el('dvSc-' + k), sc = SCENARIOS[k];
+      if (n) n.classList.toggle('on', p.g === sc.g && p.gT === sc.gT && p.wacc === sc.wacc);
+    });
+  }
+  function setScenario(k) {
+    const sc = SCENARIOS[k] || DEFAULTS;
+    setInput('dvG', sc.g); setInput('dvGT', sc.gT); setInput('dvWacc', sc.wacc);
     calc();
   }
+  function resetCalc() { setScenario('base'); }
 
   function buildPicker() {
     const dl = el('dvList');
@@ -428,7 +490,8 @@ function num(id) {
     setText('dvMeta', '');
     setText('dvFlag', '');
     setText('dvFcfHint', '');
-    setText('dvHint', '');
+    const pick = el('dvPick'); if (pick) pick.value = '';
+    openAdvanced(false);
     const bars = el('dvBars'); if (bars) bars.textContent = '';
     ['dvPrice', 'dvFcf', 'dvShares'].forEach(id => setInput(id, null));
     setInput('dvNetDebt', null);
@@ -442,8 +505,8 @@ function num(id) {
     setCur('dvFcfCur', cur);
     setCur('dvNetDebtCur', cur);
     setCur('dvIntro', isTw
-      ? '以基期自由現金流預估未來 5 年，再以永續成長終值折現。台股目前沒有現金流資料，需自行輸入。'
-      : '以基期自由現金流預估未來 5 年，再以永續成長終值折現。美股原始資料未提供自由現金流，請自行輸入。');
+      ? '台股需自行輸入自由現金流與淨負債，其他參數點情境即可。'
+      : '美股選股後自動帶入 SEC 財報的自由現金流，點情境即可比較。');
     // hint 由 selectStock 依檔次設定，這裡不主動清空
   }
   function setMarket(m, btn) {
@@ -463,7 +526,10 @@ function num(id) {
       const tr = e.target && e.target.closest ? e.target.closest('tbody tr') : null;
       if (!tr) return;
       const first = tr.querySelector('td');
-      if (first) selectStock(first.textContent.trim());
+      if (!first) return;
+      selectStock(first.textContent.trim());
+      const card = el('dvPick');
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 
@@ -471,7 +537,7 @@ function num(id) {
     if (activated) return;
     activated = true;
     setInput('dvG', DEFAULTS.g); setInput('dvGT', DEFAULTS.gT);
-    setInput('dvWacc', DEFAULTS.wacc); setInput('dvYield', DEFAULTS.yield);
+    setInput('dvWacc', DEFAULTS.wacc);
     loadPrefs();
     bindTableClick();
     clearDetail();
@@ -479,5 +545,5 @@ function num(id) {
       .catch(() => setText('dvCount', '資料載入失敗'));
   }
 
-  window.MKLAB_DCF = { activate, setMarket, applyVal, selectStock, calc, resetCalc, exportValCSV };
+  window.MKLAB_DCF = { activate, setMarket, applyVal, selectStock, setScenario, calc, resetCalc, exportValCSV };
 })();
