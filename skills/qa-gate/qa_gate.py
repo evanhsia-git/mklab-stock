@@ -129,6 +129,7 @@ BUDGETS = [
     ("data/us/us-stocks.json", 650, 800),
     ("data/us/us-etfs.json", 150, 250),
     ("data/etf-price-history-bfill.json", 3400, 4500),
+    ("data/tw-signals.json", 220, 300),
 ]
 UNREGISTERED_BIG_KB = 800
 

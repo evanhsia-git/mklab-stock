@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+<base href="/mklab-stock/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="mklab-stock — 台股相對強度評分、趨勢模板、進出榜、訊號成績單與市場寬度歷史">
+<title>mklab-stock｜Strength 強勢股與市場寬度歷史</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="stylesheet" href="assets/css/mklab-theme.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/component.css">
+<link rel="stylesheet" href="assets/css/mobile.css">
+<style>
+  .sig-day summary { cursor: pointer; font-size: 13px; }
+  .sig-row { display: flex; gap: 10px; margin-top: 8px; font-size: 13px; }
+  .sig-syms { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .sig-thin { margin-left: 6px; font-size: 11px; color: var(--muted); }
+  .sig-chart { width: 100%; height: 180px; display: block; }
+  .sig-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; margin-bottom: 6px; }
+  .sig-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+  .sig-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .wrap > .table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<script src="assets/js/page-shell.js"></script>
+<main class="wrap">
+
+<div class="breadth-summary" id="sigSummary"></div>
+<p class="muted-small-top" id="sigMeta">資料載入中</p>
+
+<div class="section-title">我的自選</div>
+<div class="table-wrap"><table id="sigWatchTable"></table></div>
+
+<div class="section-title">通過趨勢模板</div>
+<div class="table-wrap"><table id="sigPassTable"></table></div>
+<div class="pager" id="sigPassPager"></div>
+
+<div class="section-title">進榜與出榜（最近 20 個交易日）</div>
+<div id="sigChanges"></div>
+
+<div class="section-title">只差一條</div>
+<div class="table-wrap"><table id="sigNearTable"></table></div>
+<div class="pager" id="sigNearPager"></div>
+
+<div class="section-title">訊號成績單</div>
+<div class="table-wrap"><table id="sigBoard"></table></div>
+<p class="muted-small-top" id="sigBoardNote"></p>
+
+<div class="section-title">市場寬度歷史</div>
+<div class="card"><div class="card-title">站上均線的股票比例（%）</div><div id="sigAbove"></div></div>
+<div class="card"><div class="card-title">一年新高與新低家數</div><div id="sigHighLow"></div></div>
+<div class="card"><div class="card-title">單日漲跌超過 4% 家數</div><div id="sigMoves"></div></div>
+<div class="card"><div class="card-title">4% 漲跌家數比（5 日、10 日合計，高於 1 代表大漲多於大跌）</div><div id="sigRatio"></div></div>
+
+<div class="section-title">全部相對強度評分</div>
+<input class="row-input" id="sigSearch" placeholder="輸入代號、名稱或產業">
+<div class="table-wrap"><table id="sigRsTable"></table></div>
+<div class="pager" id="sigRsPager"></div>
+
+<div class="disclaimer">
+  只含台灣上市個股（不含 ETF、上櫃），上市滿一年才評分。價格依官方公司事件向前還原。
+  相對強度：近 1、3、6、9、12 個月漲幅各自全體排名，依 20%、30%、20%、15%、15% 加權後再排名（1～99）。
+  趨勢模板：股價高於 50 日均線，50 日高於 150 日，150 日高於 200 日，200 日均線比 20 個交易日前高 1% 以上，
+  股價比一年低點高 30% 以上、距一年高點 25% 以內（以收盤價計），相對強度 70 以上。
+  成績單由歷史行情回推，不含交易成本，不代表未來表現。
+</div>
+</main>
+
+<script src="assets/js/data-client.js"></script>
+<script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/table-views.js"></script>
+<script src="assets/js/mklab-signals.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    MKLAB.initDrawer();
+    MKLAB.Shell.mount({ active: 'strength' });
+    const S = MKLAB.Signals;
+    const el = id => document.getElementById(id);
+
+    MKLAB.data.json('tw-signals').then(function (doc) {
+      const meta = doc.meta, rows = S.toRows(doc);
+      const names = Object.fromEntries(rows.map(r => [r.sym, r.name]));
+      MKLAB.setFreshness(meta.as_of);
+      el('sigSummary').innerHTML = S.summaryHTML(doc);
+      el('sigMeta').textContent = `資料日 ${meta.as_of}，共評分 ${meta.universe} 檔；進出榜與成績單自 ${meta.first_signal_date} 起。`;
+
+      const watch = new Set(MKLAB.Watch.list().map(x => x.sym));
+      MKLAB.DataTable('sigWatchTable', { rows: rows.filter(r => watch.has(r.sym)) });
+      MKLAB.DataTable('sigPassTable', { rows: S.passed(rows) });
+      MKLAB.DataTable('sigNearTable', { rows: S.nearMiss(rows) });
+      const all = MKLAB.DataTable('sigRsTable', { rows: rows });
+
+      el('sigChanges').innerHTML = S.changesHTML(doc, names);
+      el('sigBoard').innerHTML = S.scoreboardHTML(doc.scoreboard);
+      el('sigBoardNote').textContent =
+        `股票新進名單後，下一個交易日開盤買進、持有滿期間後以收盤價計算；持有期間內重複進榜不重算。` +
+        `「全體」指同期上市個股的中位數。回推期間只從 ${meta.first_signal_date} 起，` +
+        `筆數少於 20 或進榜日太集中時標示樣本不足。`;
+      el('sigAbove').innerHTML = S.chart(doc, [['above40', '40 日', 'var(--accent)'],
+        ['above50', '50 日', 'var(--up)'], ['above200', '200 日', 'var(--muted)']]);
+      el('sigHighLow').innerHTML = S.chart(doc, [['new_high', '新高', 'var(--up)'], ['new_low', '新低', 'var(--down)']]);
+      el('sigMoves').innerHTML = S.chart(doc, [['up4', '漲超過 4%', 'var(--up)'], ['down4', '跌超過 4%', 'var(--down)']]);
+      el('sigRatio').innerHTML = S.chart(doc, [['ratio5', '5 日比', 'var(--accent)'], ['ratio10', '10 日比', 'var(--muted)']]);
+
+      el('sigSearch').addEventListener('input', function (e) {
+        const q = e.target.value.trim().toUpperCase();
+        all.setRows(!q ? rows : rows.filter(r => `${r.sym} ${r.name} ${r.ind || ''}`.toUpperCase().includes(q)));
+      });
+
+      MKLAB.registerExport('匯出相對強度評分 CSV', function () {
+        MKLAB.exportCSV(rows, ['sym', 'name', 'ind', 'price', 'chg', 'rs', 'rs_1m', 'rs_3m', 'rs_12m',
+          'from_high', 'above_low', 'missing'], { filename: 'mklab-strength-' + meta.as_of });
+      });
+    }).catch(function (e) {
+      console.warn('[strength]', e);
+      MKLAB.setFreshness(null);
+      el('sigMeta').textContent = '資料尚未產生或讀取失敗，請稍後再試。';
+    });
+  });
+</script>
+</body>
+</html>

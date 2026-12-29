@@ -67,6 +67,28 @@
       defaultSort: 'chg1d', pageSize: 10, pagerId: 'indDetailPager', fieldMap: { cap: 'market_cap' },
     },
 
+    // ── 強勢股頁 ──
+    sigWatchTable: {
+      title: '我的自選相對強度',
+      cols: ['sym', 'name', 'price', 'chg', 'rs', 'missing'],
+      defaultSort: 'rs', pageSize: 0,
+    },
+    sigPassTable: {
+      title: '通過趨勢模板',
+      cols: ['sym', 'name', 'price', 'chg', 'rs', 'rs_1m', 'rs_3m', 'from_high', 'since', 'ind'],
+      defaultSort: 'rs', pageSize: 10, pagerId: 'sigPassPager',
+    },
+    sigNearTable: {
+      title: '只差一條',
+      cols: ['sym', 'name', 'price', 'chg', 'rs', 'missing', 'ind'],
+      defaultSort: 'rs', pageSize: 10, pagerId: 'sigNearPager',
+    },
+    sigRsTable: {
+      title: '全部相對強度評分',
+      cols: ['sym', 'name', 'price', 'chg', 'rs', 'rs_1m', 'rs_3m', 'rs_12m', 'from_high', 'above_low', 'ind'],
+      defaultSort: 'rs', pageSize: 10, pagerId: 'sigRsPager',
+    },
+
     // ── 篩選頁 ──
     resTable: {
       // 訪客可在頁面上勾選欄位（COL_GROUPS 為可選清單），這裡是預設值；代號、名稱固定顯示

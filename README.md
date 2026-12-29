@@ -21,6 +21,7 @@
 | Compare 比較 | `mklab-stock-compare.html` | 最多 4 檔個股的指標與報酬率比較 |
 | Backtest 回測 | `mklab-stock-backtest.html` | 台股、美股的單筆、定期定額試算、策略回測、固定比例再平衡與強勢股輪動 |
 | Portfolio 投資組合 | `mklab-stock-portfolio.html` | 持股損益、持股佔比、ETF 成分股、個股筆記 |
+| Strength 強勢股 | `mklab-stock-strength.html` | 台股相對強度評分、趨勢模板、進出榜、訊號成績單、市場寬度歷史 |
 | Digest 每日摘要 | `mklab-stock-digest.html` | 每日市場摘要、年度報酬率、RSS（`rss.xml`） |
 | 美國總經 | `mklab-stock-macro.html` | Fed 利率與 FOMC 決議、CPI 近 6 個月數據（由首頁卡片進入） |
 | 資料庫管理中心 | `mklab-stock-status.html` | 資料健康、覆蓋率、更新狀態、待處理缺口 |
