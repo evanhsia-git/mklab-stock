@@ -166,6 +166,31 @@
 </tbody></table></div>
 <p class="src-note"><strong>目前的缺口：</strong>國泰、兆豐等沒有官網可用的海外、債券與期貨型 ETF，若 MoneyDJ 也失敗，目前找不到免費、有日期又完整的第三層來源，只能保留舊資料。投信投顧公會的查詢頁是下一個可評估的官方來源。</p>
 </div>
+<div class="card src-card" id="probe-screening"><h2>GitHub 自動取得實測：籌碼與選股資料（2026-12-27）</h2>
+<p>在 GitHub Actions 上唯讀試抓，全部回 HTTP 200，不需要金鑰。用途是先確認欄位與可回查範圍，之後做籌碼面選股時使用。</p>
+<h3>可指定日期回查（證交所網站 JSON）</h3>
+<div class="table-wrap"><table><thead><tr><th>資料</th><th>端點</th><th>可回查</th><th>2026-12-24 筆數</th><th>本站應用</th></tr></thead><tbody>
+<tr><td>三大法人買賣超</td><td><a href="https://www.twse.com.tw/rwd/zh/fund/T86?date=20261224&selectType=ALLBUT0999&response=json" target="_blank" rel="noopener"><code>T86</code></a></td><td>2012-05-02（更早會被拒絕）</td><td>1,322 列</td><td>— 未應用</td></tr>
+<tr><td>融資融券</td><td><a href="https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date=20261224&selectType=ALL&response=json" target="_blank" rel="noopener"><code>MI_MARGN</code></a></td><td>2007-01-02 有資料</td><td>1,321 列</td><td>本站目前只存最新一天</td></tr>
+<tr><td>融券與借券賣出餘額</td><td><a href="https://www.twse.com.tw/rwd/zh/marginTrading/TWT93U?date=20261224&response=json" target="_blank" rel="noopener"><code>TWT93U</code></a></td><td>2007-01-02 有資料</td><td>1,325 列</td><td>— 未應用</td></tr>
+<tr><td>外資及陸資持股</td><td><a href="https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS?date=20261224&selectType=ALLBUT0999&response=json" target="_blank" rel="noopener"><code>MI_QFIIS</code></a></td><td>2007-01-02 有資料</td><td>1,387 列</td><td>— 未應用</td></tr>
+</tbody></table></div>
+<p class="src-note">2007、2013 年的回查只抽查 1 月初一天，沒有逐日確認。舊年度欄位較少，解析時要分別處理。連續查詢要間隔幾秒。</p>
+<h3>只提供最新資料或另有查詢條件</h3>
+<div class="table-wrap"><table><thead><tr><th>資料</th><th>端點</th><th>試抓結果</th><th>本站應用</th></tr></thead><tbody>
+<tr><td>股權分散表</td><td><a href="https://openapi.tdcc.com.tw/v1/opendata/1-5" target="_blank" rel="noopener"><code>TDCC 1-5</code></a></td><td>70,788 列（只有最新一週）</td><td><span class="ap-imported">📦 已每週存檔</span></td></tr>
+<tr><td>可借券賣出股數</td><td><a href="https://openapi.twse.com.tw/v1/SBL/TWT96U" target="_blank" rel="noopener"><code>TWT96U</code></a></td><td>1,264 列（上市、上櫃）</td><td>— 未應用</td></tr>
+<tr><td>注意股</td><td><a href="https://openapi.twse.com.tw/v1/announcement/notice" target="_blank" rel="noopener"><code>announcement/notice</code></a></td><td>測試當天只回 1 筆空白列</td><td>— 未應用</td></tr>
+<tr><td>處置股</td><td><a href="https://openapi.twse.com.tw/v1/announcement/punish" target="_blank" rel="noopener"><code>announcement/punish</code></a></td><td>2 列</td><td>— 未應用</td></tr>
+<tr><td>除權除息預告</td><td><a href="https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL" target="_blank" rel="noopener"><code>TWT48U_ALL</code></a></td><td>24 列</td><td>— 未應用</td></tr>
+<tr><td>董監事持股</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap11_L" target="_blank" rel="noopener"><code>t187ap11_L</code></a></td><td>27,518 列</td><td>— 未應用</td></tr>
+<tr><td>內部人持股轉讓申報</td><td><a href="https://openapi.twse.com.tw/v1/opendata/t187ap12_L" target="_blank" rel="noopener"><code>t187ap12_L</code></a></td><td>1 列</td><td>— 未應用</td></tr>
+<tr><td>櫃買三大法人、外資持股（7 個端點）</td><td><code>tpex_3insti_*</code></td><td>資料日 2026-12-24；個股買賣明細 872 列、外資持股 904 列</td><td>— 未應用</td></tr>
+<tr><td>櫃買融資融券、借券、停券</td><td> <code>tpex_mainboard_margin_balance</code>、<code>tpex_margin_sbl</code>、<code>tpex_margin_trading_term</code></td><td>931、941、12 列</td><td>— 未應用</td></tr>
+<tr><td>美股放空餘額（FINRA）</td><td><a href="https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest?limit=5" target="_blank" rel="noopener"><code>consolidatedShortInterest</code></a></td><td>連得到；未指定條件時回的是 2020 年舊資料，查詢條件還要再試</td><td>— 未應用</td></tr>
+</tbody></table></div>
+<p class="src-note">集保股權分散表過了當週就補不回來，已改為每週自動存檔（<code>data/raw/tdcc/</code>、<code>data/tw-stock-twse/shareholders/</code>）。</p>
+</div>
 <div class="card src-card"><h2>1. TWSE OpenAPI 基本資訊</h2>
 <p>官方 API 文件：<a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener">https://openapi.twse.com.tw/</a></p>
 <p>常見 API 根路徑：<code>https://openapi.twse.com.tw/v1</code>。下表列出先前整理的端點，實際是否仍有效、欄位與資料期間均應以 Swagger 及實測為準。</p>
