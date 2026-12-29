@@ -76,12 +76,12 @@
 <section id="coverageSummary">
  <div class="section-head"><h2>ETF 與資料覆蓋率</h2><p>來源：coverage.json、tw-etf-fees.json、etf-holdings.json</p></div>
  <div class="grid" id="etfCoverageGrid">
-  <article class="card"><div class="metric-label">ETF 歷史行情覆蓋率</div><div class="metric" id="etfHistoryCoverage">—</div><div class="metric-note">歷史每日快照標的平均完整率</div></article>
-  <article class="card"><div class="metric-label">ETF 持股資料覆蓋率</div><div class="metric" id="etfHoldingsCoverage">—</div><div class="metric-note" id="etfHoldingsDetail">—</div></article>
-  <article class="card"><div class="metric-label">經理費已核實覆蓋率</div><div class="metric" id="etfManagementCoverage">—</div><div class="metric-note" id="etfManagementDetail">—</div></article>
-  <article class="card"><div class="metric-label">保管費已核實覆蓋率</div><div class="metric" id="etfCustodyCoverage">—</div><div class="metric-note" id="etfCustodyDetail">—</div></article>
-  <article class="card"><div class="metric-label">經理費＋保管費均已核實</div><div class="metric" id="etfFeeVerified">—</div><div class="metric-note" id="etfFeeDetail">—</div></article>
-  <article class="card"><div class="metric-label">ETF 淨值資料覆蓋率</div><div class="metric" id="etfNavCoverage">—</div><div class="metric-note">依官方母體稽核紀錄 · 多為證交所公告的投信預估淨值，非結算淨值</div></article>
+  <article class="card"><button type="button" class="card-note-btn" data-note="etfHistory" title="備註" aria-label="備註" aria-expanded="false"><span class="info-ico"></span></button><div class="metric-label">ETF 歷史行情覆蓋率</div><div class="metric" id="etfHistoryCoverage">—</div><div class="metric-note">歷史每日快照標的平均完整率</div></article>
+  <article class="card"><button type="button" class="card-note-btn" data-note="etfHoldings" title="備註" aria-label="備註" aria-expanded="false"><span class="info-ico"></span></button><div class="metric-label">ETF 持股資料覆蓋率</div><div class="metric" id="etfHoldingsCoverage">—</div><div class="metric-note" id="etfHoldingsDetail">—</div></article>
+  <article class="card"><button type="button" class="card-note-btn" data-note="etfManagement" title="備註" aria-label="備註" aria-expanded="false"><span class="info-ico"></span></button><div class="metric-label">經理費已核實覆蓋率</div><div class="metric" id="etfManagementCoverage">—</div><div class="metric-note" id="etfManagementDetail">—</div></article>
+  <article class="card"><button type="button" class="card-note-btn" data-note="etfCustody" title="備註" aria-label="備註" aria-expanded="false"><span class="info-ico"></span></button><div class="metric-label">保管費已核實覆蓋率</div><div class="metric" id="etfCustodyCoverage">—</div><div class="metric-note" id="etfCustodyDetail">—</div></article>
+  <article class="card"><button type="button" class="card-note-btn" data-note="etfFeeBoth" title="備註" aria-label="備註" aria-expanded="false"><span class="info-ico"></span></button><div class="metric-label">經理費＋保管費均已核實</div><div class="metric" id="etfFeeVerified">—</div><div class="metric-note" id="etfFeeDetail">—</div></article>
+  <article class="card"><button type="button" class="card-note-btn" data-note="etfNav" title="備註" aria-label="備註" aria-expanded="false"><span class="info-ico"></span></button><div class="metric-label">ETF 淨值資料覆蓋率</div><div class="metric" id="etfNavCoverage">—</div><div class="metric-note">依官方母體稽核紀錄 · 多為證交所公告的投信預估淨值，非結算淨值</div></article>
  </div>
  <p class="sub">「資料存在」不等於「費率已核實」；未經官方來源核實的費率不計入已核實覆蓋率。各項母體依 coverage.json 的稽核定義。</p>
 </section>
@@ -151,11 +151,13 @@
 </main>
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
+<script src="assets/js/status-notes.js"></script>
 <script>
 (() => {
  'use strict';
  const $ = id => document.getElementById(id);
  const state = {};
+ MKLAB_STATUS_NOTES.bind(()=>state);
  const fmt = n => Number(n || 0).toLocaleString('en-US');
  async function get(path){const r=await fetch('data/'+path,{cache:'no-cache'});if(!r.ok)throw new Error(path+' HTTP '+r.status);return r.json();}
  function rows(doc,key){return Array.isArray(doc?.[key])?doc[key]:[];}
@@ -241,7 +243,7 @@
   const e=list.find(x=>x.dataset==='tw-snapshot-etf-coverage');
   if(e&&Number.isFinite(Number(e.avg_etf_coverage_pct)))$('twEtfsHistory').innerHTML+='<br>歷史 ETF 平均標的覆蓋率：<b>'+Number(e.avg_etf_coverage_pct).toFixed(2)+'%</b>';
  }
- function renderFieldCompleteness(doc,coverage){const all=rows(doc,'stocks'),ordinary=all.filter(r=>r.security_type!=='etf'&&r.security_type!=='unverified'&&r.is_etf!==true),audit=rows(coverage,'coverage');const defs=[{label:'PE',field:'pe',data:ordinary,scope:'個股'},{label:'PB',field:'pb',data:ordinary,scope:'個股'},{label:'ROE',field:'roe',data:ordinary,scope:'個股'},{label:'殖利率',field:'div',data:ordinary,scope:'個股'},{label:'Price',field:'price',data:all,scope:'全市場'},{label:'Market Cap',field:'market_cap',data:all,scope:'全市場'}];const has=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));$('fieldCompletenessDate').textContent='資料日期：'+dateOf(doc)+' · 個股 '+fmt(ordinary.length)+' 檔／全市場 '+fmt(all.length)+' 檔';$('fieldCompletenessGrid').innerHTML=defs.map(x=>{const c=audit.find(e=>e.dataset==='tw-stocks-field:'+x.field&&e.end_date===doc?.meta?.as_of);const total=c?c.expected_count:x.data.length,n=c?c.valid_count:x.data.filter(r=>has(r[x.field])).length,p=total?n/total*100:0;const na=c?.not_applicable_count?'<br>不適用 '+fmt(c.not_applicable_count)+' 檔（'+safe(c.not_applicable_reason||'')+'）':'';return '<article class="card"><div class="metric-label">'+x.label+' · '+x.scope+'</div><div class="metric">'+p.toFixed(2)+'%</div><div class="metric-note">'+fmt(n)+' / '+fmt(total)+' 有值'+na+'</div><div class="progress"><i style="width:'+p.toFixed(2)+'%"></i></div></article>';}).join('');}
+ function renderFieldCompleteness(doc,coverage){const all=rows(doc,'stocks'),ordinary=all.filter(r=>r.security_type!=='etf'&&r.security_type!=='unverified'&&r.is_etf!==true),audit=rows(coverage,'coverage');const defs=[{label:'PE',field:'pe',data:ordinary,scope:'個股'},{label:'PB',field:'pb',data:ordinary,scope:'個股'},{label:'ROE',field:'roe',data:ordinary,scope:'個股'},{label:'殖利率',field:'div',data:ordinary,scope:'個股'},{label:'Price',field:'price',data:all,scope:'全市場'},{label:'Market Cap',field:'market_cap',data:all,scope:'全市場'}];const has=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));$('fieldCompletenessDate').textContent='資料日期：'+dateOf(doc)+' · 個股 '+fmt(ordinary.length)+' 檔／全市場 '+fmt(all.length)+' 檔';$('fieldCompletenessGrid').innerHTML=defs.map(x=>{const c=audit.find(e=>e.dataset==='tw-stocks-field:'+x.field&&e.end_date===doc?.meta?.as_of);const total=c?c.expected_count:x.data.length,n=c?c.valid_count:x.data.filter(r=>has(r[x.field])).length,p=total?n/total*100:0;const na=c?.not_applicable_count?'<br>不適用 '+fmt(c.not_applicable_count)+' 檔（'+safe(c.not_applicable_reason||'')+'）':'';return '<article class="card">'+MKLAB_STATUS_NOTES.button(x.field)+'<div class="metric-label">'+x.label+' · '+x.scope+'</div><div class="metric">'+p.toFixed(2)+'%</div><div class="metric-note">'+fmt(n)+' / '+fmt(total)+' 有值'+na+'</div><div class="progress"><i style="width:'+p.toFixed(2)+'%"></i></div></article>';}).join('');}
   function renderUpdates(doc){const map=doc?.update_state||{};const entries=Object.entries(map);$('updateList').innerHTML=entries.map(([k,v])=>{const d=[v.last_attempt?'最近嘗試：'+v.last_attempt:'',v.last_success?'最近成功：'+v.last_success:'',v.data_as_of?'資料日期：'+v.data_as_of:'',v.stale_reason?'判定原因：'+v.stale_reason:'',v.failed_sources?.length?'失敗來源：'+v.failed_sources.join('、'):''].filter(Boolean).join(' · ');const s=String(v.status||'unknown').toLowerCase();const label=s==='stale'?'STALE／待確認':s==='failed'||s==='error'?'FAILED':s==='succeeded'||s==='success'?'SUCCESS':s.toUpperCase();return '<div class="list-row"><span>'+safe(k)+'<small class="update-detail">'+safe(d||'尚無詳細紀錄')+'</small></span><span class="pill '+pillStatus(s)+'">'+safe(label)+'</span></div>';}).join('')||'<div class="empty">fetch-log 尚無 update_state</div>';}
 
  function renderBuildAudit(doc,error=''){

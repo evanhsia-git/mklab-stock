@@ -636,3 +636,9 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
   .rk-strat small { font-size: 13px; }
   .rk-rule { font-size: 15px; }
 }
+
+/* 管理中心：覆蓋率卡片的備註鍵 */
+.card-note-btn { float: right; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin: -4px -4px 0 6px; color: var(--link); background: transparent; border: 1px solid var(--border); border-radius: 50%; cursor: pointer; }
+.card-note-btn[aria-expanded="true"] { background: var(--surface); border-color: var(--link); }
+.card-note { clear: both; margin-top: 10px; padding: 2px 10px; font-size: 13px; line-height: 1.7; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-wrap: anywhere; }
+.card-note-list { max-height: 180px; overflow-y: auto; color: var(--muted); }
