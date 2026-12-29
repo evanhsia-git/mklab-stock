@@ -2137,3 +2137,37 @@ t('RSI：全漲為 100，漲跌各半為 50', () => {
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+// ═══ 研究頁三價位（fair-price.js）═══
+(function () {
+const assert = require('assert');
+const F = require('../assets/js/fair-price.js');
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const stock = { price: 50, pe: 10, pb: 2, div: 4 };  // EPS 5、每股淨值 25
+const rows = [8, 10, 12, 14, 16].map((pe, i) => ({ ind: 'A', pe, pb: i + 1 }));
+const hist = { months: 18, price: [40, 50, 60], pe: [8, 10, 12] };
+t('三價位：六種算法', () => {
+  const m = F.methods(stock, hist, F.peers(rows, 'A'));
+  assert.deepStrictEqual(m.pe, [50, 60, 70]);
+  assert.deepStrictEqual(m.pb, [50, 75, 100]);
+  assert.deepStrictEqual(m.div, [60, 80, 120]);
+  assert(Math.abs(m.graham[1] - Math.sqrt(22.5 * 5 * 25)) < 1e-9 && m.graham[0] < m.graham[1]);
+  assert.deepStrictEqual(m.price, [40, 50, 60]);
+  assert.deepStrictEqual(m.peHist, [40, 50, 60]);
+});
+t('三價位：虧損、沒配息、歷史不足一年時該算法留空，少於 2 種不給綜合價', () => {
+  const m = F.methods({ price: 50, pe: null, pb: 2, div: 0 }, { months: 6, price: [1, 2, 3] }, F.peers([], 'A'));
+  assert.deepStrictEqual(Object.values(m), [null, null, null, null, null, null]);
+  assert.strictEqual(F.combine(m, { pe: true }, 1), null);
+});
+t('三價位：同業太少改用全部；只平均開啟的算法，再乘安全邊際', () => {
+  assert.deepStrictEqual(F.peers(rows, '沒有的產業').pe, [10, 12, 14]);
+  const v = F.combine(F.methods(stock, hist, F.peers(rows, 'A')), { div: true, price: true }, 0.9);
+  assert.deepStrictEqual(v, [45, 58.5, 81]);
+  assert.strictEqual(F.verdict(45, v).text, '低於便宜價');
+  assert.strictEqual(F.verdict(90, v).text, '高於昂貴價');
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();

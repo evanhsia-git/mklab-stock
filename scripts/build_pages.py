@@ -20,7 +20,8 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "data"))
 
-import price_history  # noqa: E402
+import price_history
+import valuation_history  # noqa: E402
 
 OUTPUT = Path(os.environ.get("PAGES_OUTPUT_DIR", ROOT.parent / (ROOT.name + "-pages-site"))).resolve()
 ITERATIONS = 600_000
@@ -31,7 +32,7 @@ MIN_PASSWORD_LENGTH = 12
 # fetching one of these must remove it from this list first.
 MARKET_CLOSES_START = "2025-08-01"  # 台股全市場快照的起始日
 UNPUBLISHED_DATA = ("data/tmp", "data/prices", "data/us/kline", "data/raw", "data/history",
-                    "data/tw-stock-twse/shareholders")
+                    "data/tw-stock-twse/shareholders", "data/valuation-history")
 
 
 
@@ -335,6 +336,7 @@ def main() -> None:
     print(f"US OHLC series: {write_us_ohlc(OUTPUT)} symbols.")
     print(f"Market closes: {write_market_closes(OUTPUT)}.")
     print(f"Per-symbol history: {price_history.write_site(OUTPUT, ROOT)}.")
+    print(f"Valuation bands: {valuation_history.write_site(OUTPUT, str(ROOT))} symbols.")
     subprocess.run(["node", str(Path(__file__).with_name("build_strategy_signals.js")), str(OUTPUT)], check=True)
     audit_status = write_audit_status(OUTPUT)
     print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")

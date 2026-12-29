@@ -666,3 +666,37 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .card-note-btn[aria-expanded="true"] { background: var(--surface); border-color: var(--link); }
 .card-note { clear: both; margin-top: 10px; padding: 2px 10px; font-size: 13px; line-height: 1.7; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-wrap: anywhere; }
 .card-note-list { max-height: 180px; overflow-y: auto; color: var(--muted); }
+
+/* 研究頁估價參考（便宜／合理／昂貴價） */
+.fp-box { display: block; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.fp-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; text-align: center; }
+.fp-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 6px; }
+.fp-actions .card-note-btn { float: none; margin: 0 auto 0 0; }
+.fp-head .fp-actions { margin: 0; }
+.fp-note ol { padding-left: 20px; margin: 4px 0; }
+.fp-note[hidden] { display: none; }
+.fp-prices span { border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px; }
+.fp-box:hover .fp-prices span { border-color: var(--accent); }
+.fp-prices small { display: block; font-size: 13px; }
+.fp-prices b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.fp-cheap { color: var(--down); }
+.fp-fair { color: var(--warn); }
+.fp-dear { color: var(--up); }
+.fp-dlg { width: min(560px, 94vw); max-height: 90vh; padding: 14px; color: var(--ink); background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.fp-dlg::backdrop { background: rgb(0 0 0 / .6); }
+.fp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fp-head h3 { margin: 0; }
+.fp-now { margin: 10px 0; }
+.fp-table { width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.fp-table td:not(:first-child), .fp-table th:not(:first-child) { text-align: right; }
+.fp-table tr.off td:not(:first-child) { opacity: .4; }
+.fp-table td button { background: none; border: 0; padding: 6px 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.fp-discount { margin-top: 8px; }
+/* 大圖的三價位放在左欄：電腦版直排，手機版橫排一列 */
+.rk-side #rkFair { grid-column: 1 / -1; }
+@media (min-width: 821px) {
+  .rk-side .fp-prices { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 12px; }
+  .rk-side .fp-prices span { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; }
+  .rk-side .fp-prices small { font-size: 15px; }
+  .rk-side .fp-prices b { font-size: 20px; }
+}
