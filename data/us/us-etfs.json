@@ -1,8 +1,8 @@
 {
   "meta": {
-    "as_of": "2026-12-29 21:42:11 UTC",
+    "as_of": "2026-12-29 22:56:31 UTC",
     "trade_date": "2026-12-29",
-    "finalized": false,
+    "finalized": true,
     "source": "Yahoo Finance (yfinance)",
     "note": "候選池=規模前 130 大美國 ETF 清單（含債券/商品/國際型），抓 net_assets 後本機排序取前 120 大；非官方交易所資料，僅供研究參考，非投資建議。",
     "candidate_pool_size": 135,
@@ -113,7 +113,7 @@
       "chg_20d": -0.05,
       "chg_60d": -4.67,
       "chg_120d": -1.91,
-      "chg_180d": 6.91,
+      "chg_180d": 6.9,
       "chg_1y": 9.17
     },
     {
@@ -1836,7 +1836,7 @@
       "sym": "MDY",
       "name": "State Street SPDR S&P MIDCAP 40",
       "price": 653.49,
-      "nav": 657.01,
+      "nav": 657.0,
       "chg": -0.53,
       "prev_close": 656.94,
       "trade_date": "2026-12-29",

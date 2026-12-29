@@ -10,7 +10,7 @@
     "last_updated": "2026-12-30",
     "source": "yfinance (免 key)，從 data/us/us-etfs.json 匯入",
     "as_of": "2026-12-29",
-    "published_at": "2026-12-30 05:47:48"
+    "published_at": "2026-12-30 07:01:14"
   },
   "items": [
     {
@@ -111,7 +111,7 @@
       "chg_20d": -0.05,
       "chg_60d": -4.67,
       "chg_120d": -1.91,
-      "chg_180d": 6.91,
+      "chg_180d": 6.9,
       "chg_1y": 9.17,
       "52w_high": 781.62,
       "52w_low": 629.28,
@@ -1842,7 +1842,7 @@
       "currency": "USD",
       "exchange": "PCX",
       "price": 653.49,
-      "nav": 657.01,
+      "nav": 657.0,
       "net_assets": 24944566272,
       "expense_ratio": 0.23,
       "yield": 1.06,
