@@ -2115,3 +2115,25 @@ t('熱力圖：只收有市值的一般股票，依產業加總並以大小加�
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+
+// ═══ 研究頁 K 線：RSI 與布林通道 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const CHART = loadScript('assets/js/mklab-chart.js').window.MKLAB.chart;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+t('布林通道＝20 日均線 ± 2 個母體標準差，不足 20 筆為 null', () => {
+  const closes = Array(19).fill(10).concat(11), band = CHART.boll(closes, 20, 2);
+  const mean = 10.05, sd = Math.sqrt((19 * 0.05 ** 2 + 0.95 ** 2) / 20);
+  assert(Math.abs(band.UP[19] - (mean + 2 * sd)) < 1e-9 && Math.abs(band.LOW[19] - (mean - 2 * sd)) < 1e-9);
+  assert.strictEqual(band.UP[18], null);
+});
+t('RSI：全漲為 100，漲跌各半為 50', () => {
+  assert.strictEqual(CHART.rsi([1, 2, 3, 4], 3)[3], 100);
+  assert.strictEqual(CHART.rsi([1, 2, 1], 2)[2], 50);
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();

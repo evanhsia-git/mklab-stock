@@ -5,6 +5,7 @@
  * 資料格式：[{time:'YYYY-MM-DD', open, high, low, close}, ...]（與 twii_kdata.js 相同）。
  * 卡片版面（研究頁）：createCard 畫 K 線＋5／20 日均線＋成交量，資料另需 volume（可為 null）；
  *   opts = { mini, range, ma, indicators, volumeText, onBrush, onHover, onReset }；全部沒有成交量（例如大盤指數）時不畫成交量。mini 為小卡，只供瀏覽、沒有互動。
+ *   indicators = { KD, MACD, RSI, BOLL }：前三個是副圖，BOLL（布林通道 20 日 ± 2 個母體標準差）疊在 K 線上。
  */
 (function (global) {
   'use strict';
@@ -14,7 +15,7 @@
     for (let i = 1; i < values.length; i++) out.push(values[i] * k + out[i - 1] * (1 - k));
     return out;
   }
-  // 以下三個為未四捨五入的指標序列，回測策略（mklab-backtest.js）與圖表共用；圖表顯示時才取兩位小數
+  // 以下為未四捨五入的指標序列，回測策略（mklab-backtest.js）與圖表共用；圖表顯示時才取兩位小數
   function smaRaw(values, n) {
     return values.map(function (_, i) {
       if (i + 1 < n) return null;
@@ -37,6 +38,28 @@
     const ef = ema(closes, fast), es = ema(closes, slow);
     const dif = ef.map((v, i) => v - es[i]);
     return { DIF: dif, DEA: ema(dif, signal) };
+  }
+  /** RSI：近 n 日漲跌的簡單平均，與 skills/data/compute_indicators.py 的 calc_rsi 同口徑 */
+  function rsiRaw(closes, n) {
+    return closes.map(function (_, i) {
+      if (i < n) return null;
+      let gain = 0, loss = 0;
+      for (let j = i - n + 1; j <= i; j++) {
+        const diff = closes[j] - closes[j - 1];
+        if (diff > 0) gain += diff; else loss -= diff;
+      }
+      return loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
+    });
+  }
+  /** 布林通道：n 日均線 ± k 個母體標準差 */
+  function bollRaw(closes, n, k) {
+    const mid = smaRaw(closes, n);
+    const band = sign => mid.map(function (m, i) {
+      if (m === null) return null;
+      let s = 0; for (let j = i - n + 1; j <= i; j++) s += (closes[j] - m) * (closes[j] - m);
+      return m + sign * k * Math.sqrt(s / n);
+    });
+    return { UP: band(1), MID: mid, LOW: band(-1) };
   }
   const r2 = v => v === null ? null : +v.toFixed(2);
   function sma(values, n) { return smaRaw(values, n).map(r2); }
@@ -88,15 +111,15 @@
     const chart = echarts.init(el, null, { renderer: 'canvas' });
     const mini = !!opts.mini, n = data.length, dates = data.map(d => d.time), closes = data.map(d => d.close);
     const volumeText = opts.volumeText || String, hasVolume = data.some(d => d.volume != null);
-    const state = Object.assign({ KD: false, MACD: false }, opts.indicators, { ma: opts.ma !== false, range: opts.range || 65 });
+    const state = Object.assign({ KD: false, MACD: false, RSI: false, BOLL: false }, opts.indicators, { ma: opts.ma !== false, range: opts.range || 65 });
     const ma = { 5: sma(closes, 5), 20: sma(closes, 20) };
-    const sub = { KD: () => calcKD(data), MACD: () => calcMACD(data) };
+    const sub = { KD: () => calcKD(data), MACD: () => calcMACD(data), RSI: () => rsiRaw(closes, 14).map(r2) };
 
     function build() {
       const up = token('--up'), down = token('--down'), txt = token('--muted'), split = token('--border');
-      const range = Math.min(state.range, n), panels = (hasVolume ? ['成交量'] : []).concat(['KD', 'MACD'].filter(k => state[k]));
+      const range = Math.min(state.range, n), panels = (hasVolume ? ['成交量'] : []).concat(['KD', 'MACD', 'RSI'].filter(k => state[k]));
       const top = mini ? 6 : 26, gap = mini ? 8 : 24, usable = el.clientHeight - top - 22 - gap * panels.length;
-      const subH = usable * [0, 0.24, 0.2, 0.17][panels.length], right = mini ? 46 : 62;
+      const subH = usable * [0, 0.24, 0.2, 0.17, 0.14][panels.length], right = mini ? 46 : 70;
       // 每根佔 68% 的寬度，天數少時最寬約 16px；K 棒與成交量同寬
       const barWidth = Math.min(68, 1600 * range / (el.clientWidth - right)).toFixed(1) + '%';
       const heights = [usable - subH * panels.length].concat(panels.map(() => subH));
@@ -112,11 +135,17 @@
       series.push({ name: '日K', type: 'candlestick', data: data.map(d => [d.open, d.close, d.low, d.high]), barWidth: barWidth,
         itemStyle: { color: up, color0: down, borderColor: up, borderColor0: down } });
       if (state.ma) series.push(line('MA5', ma[5], token('--warn'), 0), line('MA20', ma[20], token('--series-ma20'), 0));
+      if (state.BOLL) {
+        const band = bollRaw(closes, 20, 2), color = token('--series-ma60');
+        series.push(line('布林上軌', band.UP.map(r2), color, 0), line('布林下軌', band.LOW.map(r2), color, 0));
+        if (!state.ma) series.push(line('布林中軌', band.MID.map(r2), token('--series-ma20'), 0));  // 中軌即 MA20，均線開著就不重複畫
+      }
       if (hasVolume) series.push(bar('成交量', data.map((d, i) => ({ value: d.volume, itemStyle: { color: isUp(data, i) ? up : down, opacity: 0.6 } })), 1));
       panels.forEach(function (p, i) {
         if (!sub[p]) return;
         const v = sub[p](), at = i + 1;
         if (p === 'KD') series.push(line('K', v.K, token('--series-k'), at), line('D', v.D, token('--series-d'), at));
+        else if (p === 'RSI') series.push(line('RSI(14)', v, token('--series-k'), at));
         else series.push(bar('MACD柱', v.HIST.map(x => ({ value: x, itemStyle: { color: x >= 0 ? up : down } })), at),
           line('DIF', v.DIF, token('--accent'), at), line('DEA', v.DEA, token('--series-dea'), at));
       });
@@ -132,7 +161,7 @@
         yAxis: all.map(i => Object.assign({ scale: true, position: 'right', min: v => v.min - (v.max - v.min) * 0.04, max: v => v.max + (v.max - v.min) * 0.04, gridIndex: i, splitNumber: i ? 2 : (mini ? 3 : 5), axisLine: { show: false }, axisTick: { show: false },
           axisLabel: { color: txt, fontSize: 13, showMinLabel: false, showMaxLabel: false }, splitLine: { show: panels[i - 1] !== '成交量', lineStyle: { color: split, opacity: 0.6 } } },
           panels[i - 1] === '成交量' ? { scale: false, min: 0, max: 'dataMax', axisLabel: { show: !mini, color: txt, fontSize: 13, showMinLabel: false, formatter: v => volumeText(v) }, interval: Infinity, axisPointer: { label: { formatter: p => volumeText(p.value) } } } : {},
-          panels[i - 1] === 'KD' ? { min: 0, max: 100, axisLabel: { color: txt, fontSize: 13 } } : {})),
+          panels[i - 1] === 'KD' || panels[i - 1] === 'RSI' ? { min: 0, max: 100, axisLabel: { color: txt, fontSize: 13 } } : {})),
         // 滑鼠滾輪保留給頁面捲動；按住 Ctrl 才縮放，拖曳可左右移動
         dataZoom: [{ type: 'inside', xAxisIndex: all, startValue: n - range, endValue: n - 1, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, disabled: mini }],
       };
@@ -260,5 +289,5 @@
   }
 
   global.MKLAB = global.MKLAB || {};
-  global.MKLAB.chart = { createKline: createKline, createCard: createCard, sparkline: sparkline, isUp: isUp, calcKD: calcKD, calcMACD: calcMACD, sma: smaRaw, kd: kdRaw, macd: macdRaw };
+  global.MKLAB.chart = { createKline: createKline, createCard: createCard, sparkline: sparkline, isUp: isUp, calcKD: calcKD, calcMACD: calcMACD, sma: smaRaw, kd: kdRaw, macd: macdRaw, rsi: rsiRaw, boll: bollRaw };
 })(window);
