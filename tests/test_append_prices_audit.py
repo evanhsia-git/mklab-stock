@@ -281,7 +281,8 @@ class PagesPayloadTests(unittest.TestCase):
     def test_no_page_reads_unpublished_data(self):
         """頁面若開始讀取未發布的資料，這裡先失敗，避免上線後才 404。"""
         dirs = "|".join(re.escape(d.removeprefix("data/")) for d in build_pages.UNPUBLISHED_DATA)
-        pattern = re.compile(r"""['"`](?:[\w./-]*/)?(?:%s)/""" % dirs)
+        # 只比對以未發布目錄開頭的路徑；'/history/' 這種接在 data/{領域} 後面的個股檔是有發布的
+        pattern = re.compile(r"""['"`](?:(?:\.{1,2}/)*)(?:data/)?(?:%s)/""" % dirs)
         files = [*Path(ROOT).glob("*.html"), *Path(ROOT, "assets").rglob("*.js")]
         self.assertGreater(len(files), 10)
         hits = [f.name for f in files if pattern.search(f.read_text(encoding="utf-8"))]
