@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "macro",
+    "as_of": "2026-11-30",
+    "published_at": "2026-12-29T17:31:57+08:00",
+    "source": "yfinance（非官方）",
+    "schema_version": "2.0.0",
+    "record_count": 21,
+    "month": "2026-11",
+    "status": "partial",
+    "note": "11 月由舊 global-history／us-history 收盤價轉入；月初第一天沒有昨收。",
+    "success_count": 1,
+    "expected_count": 1,
+    "failed_indicators": []
+  },
+  "symbols": {
+    "usd_twd": {"label": "USD/TWD", "unit": "", "yf": "USDTWD=X", "desc": "美元兌台幣即期匯率"}
+  },
+  "columns": ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d"],
+  "macro": [
+["usd_twd","2026-11-02",32.6064,null,null,true,null],
+["usd_twd","2026-11-03",32.5851,32.6064,-0.07,true,null],
+["usd_twd","2026-11-04",32.733,32.5851,0.45,true,null],
+["usd_twd","2026-11-05",32.8212,32.733,0.27,true,null],
+["usd_twd","2026-11-06",33.1093,32.8212,0.88,true,null],
+["usd_twd","2026-11-09",32.7603,33.1093,-1.05,true,null],
+["usd_twd","2026-11-10",32.7886,32.7603,0.09,true,null],
+["usd_twd","2026-11-11",32.9538,32.7886,0.5,true,null],
+["usd_twd","2026-11-12",32.8619,32.9538,-0.28,true,null],
+["usd_twd","2026-11-13",32.939,32.8619,0.23,true,null],
+["usd_twd","2026-11-16",32.8764,32.939,-0.19,true,null],
+["usd_twd","2026-11-17",32.9629,32.8764,0.26,true,null],
+["usd_twd","2026-11-18",32.9108,32.9629,-0.16,true,null],
+["usd_twd","2026-11-19",32.9299,32.9108,0.06,true,null],
+["usd_twd","2026-11-20",33.0263,32.9299,0.29,true,null],
+["usd_twd","2026-11-23",32.9546,33.0263,-0.22,true,null],
+["usd_twd","2026-11-24",32.8485,32.9546,-0.32,true,null],
+["usd_twd","2026-11-25",32.921,32.8485,0.22,true,null],
+["usd_twd","2026-11-26",33.189,32.921,0.81,true,null],
+["usd_twd","2026-11-27",32.9179,33.189,-0.82,true,null],
+["usd_twd","2026-11-30",32.9871,32.9179,0.21,true,null]
+  ]
+}
