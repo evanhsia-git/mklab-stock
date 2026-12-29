@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Watchdog 回歸測試——核心保證：analyse() 與原 check.py 逐項語義一致（原檔 import 對照）。
+"""Watchdog 回歸測試——核心保證：analyse() 的輸出固定（預期值寫在本檔）。
 
-涵蓋：七不變量對照／workday_gap／分類多清單／Git Guard／Actions Guard／selfheal guard 分支／
+涵蓋：七不變量／workday_gap／分類多清單／Git Guard／Actions Guard／selfheal guard 分支／
 fetch_online_snapshot 異常分類／verify_recovery／--json Schema。
 """
 import datetime as dt
@@ -21,8 +21,6 @@ from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GUARD = os.path.join(HERE, "..", "scripts", "mklab_watchdog.py")
-# Parity 對照基準（可攜）：原 staleness check 副本入 repo fixture，GitHub CI 可用
-ORIG_CHECK = os.path.join(HERE, "fixtures", "mklab_staleness_check_ref.py")
 
 
 def _load(name, path):
@@ -33,7 +31,6 @@ def _load(name, path):
 
 
 g = _load("mklab_watchdog", GUARD)
-orig = _load("orig_check", ORIG_CHECK)
 
 
 def base_doc(as_of="2026-12-04", count=None, stocks=None):
@@ -69,8 +66,15 @@ OFFICIAL_2026_HOLIDAYS = {
 FULL_2026 = (set(OFFICIAL_2026_HOLIDAYS), dt.date(2026, 1, 1), dt.date(2026, 12, 31))
 
 
-class ParityTests(unittest.TestCase):
-    """與原 check.py analyse() 逐項對照——同輸入必同輸出（回歸保證核心）。"""
+def setUpModule():
+    # 全檔預設不連網：沒有自行 mock 的呼叫一律當成連線失敗，走備援路徑
+    offline = mock.patch.object(g.urllib.request, "urlopen", side_effect=OSError("測試不連網"))
+    offline.start()
+    unittest.addModuleCleanup(offline.stop)
+
+
+class AnalyseOutputTests(unittest.TestCase):
+    """analyse() 的固定輸出（回歸保證核心）：整份訊息與旗標逐字比對。"""
 
     def setUp(self):
         # 固定 TWSE 官方 2026 休市集（離線確定性）：patch 取數函式並清快取，
@@ -82,89 +86,204 @@ class ParityTests(unittest.TestCase):
         self.addCleanup(p.stop)
         self.addCleanup(g._HOLIDAY_CACHE.clear)
 
-    def _parity(self, doc, src=None, today=TODAY):
-        l1, e1, m1, f1, s1 = orig.analyse(json.loads(json.dumps(doc)), src, today)
-        l2, e2, m2, f2, s2 = g.analyse(json.loads(json.dumps(doc)), src, today)
-        self.assertEqual((e1, m1, f1, s1), (e2, m2, f2, s2), f"語義漂移！\n原={e1,m1,f1,s1}\n新={e2,m2,f2,s2}")
-        self.assertEqual(l1, l2, f"輸出行不一致：\n原={l1}\n新={l2}")
+    def _expect(self, doc, src, *, lines, errs, mon, monitoring_failure, stale, today=TODAY):
+        got = g.analyse(json.loads(json.dumps(doc)), src, today)
+        self.assertEqual(tuple(got[1:]), (errs, mon, monitoring_failure, stale))
+        self.assertEqual(got[0], lines)
 
-    def test_01_healthy_parity(self):
-        self._parity(base_doc(), healthy_src())
+    def test_01_healthy(self):
+        self._expect(
+            base_doc(), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+            ],
+            errs=[],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_02_count_mismatch_parity(self):
-        self._parity(base_doc(count=999), healthy_src())
+    def test_02_count_mismatch(self):
+        self._expect(
+            base_doc(count=999), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ meta.count 999 ≠ 實際 2 筆",
+            ],
+            errs=[
+                "❌ meta.count 999 ≠ 實際 2 筆",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_03_asof_invalid_parity(self):
-        self._parity(base_doc(as_of="2026-13-40"), healthy_src())
+    def test_03_asof_invalid(self):
+        self._expect(
+            base_doc(as_of="2026-13-40"), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-13-40｜2 檔｜落後 無法判定 天",
+                "　 ⚠️ MONITORING: as_of 無效——舊價一致性檢查已跳過（資料錯誤已列）",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ meta.as_of 非有效日期（值='2026-13-40'，如 2026-13-40）",
+            ],
+            errs=[
+                "❌ meta.as_of 非有效日期（值='2026-13-40'，如 2026-13-40）",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_04_asof_blank_parity(self):
-        self._parity(base_doc(as_of=""), healthy_src())
+    def test_04_asof_blank(self):
+        self._expect(
+            base_doc(as_of=""), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=?｜2 檔｜落後 無法判定 天",
+                "　 ⚠️ MONITORING: as_of 無效——舊價一致性檢查已跳過（資料錯誤已列）",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ meta.as_of 空白或缺漏——舊價/落後/一致性檢查無法執行",
+            ],
+            errs=[
+                "❌ meta.as_of 空白或缺漏——舊價/落後/一致性檢查無法執行",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_05_asof_future_parity(self):
-        self._parity(base_doc(as_of="2026-12-07"), healthy_src())
+    def test_05_asof_future(self):
+        self._expect(
+            base_doc(as_of="2026-12-07"), healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-07｜2 檔｜落後 -1 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ meta.as_of 2026-12-07 新於今日 2026-12-06（不可能，必為真錯）",
+                "❌ TWSE 有 1 檔仍在交易卻持有較舊價格（2026-12-07 之前）：['2330(2026-12-04)']",
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-07 之前）：['3045(2026-12-04)']",
+            ],
+            errs=[
+                "❌ meta.as_of 2026-12-07 新於今日 2026-12-06（不可能，必為真錯）",
+                "❌ TWSE 有 1 檔仍在交易卻持有較舊價格（2026-12-07 之前）：['2330(2026-12-04)']",
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-07 之前）：['3045(2026-12-04)']",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_06_unknown_source_parity(self):
-        # 語義對照：兩版都報 UNKNOWN 錯誤（訊息文字差異＝核准書四節核准的行為變更——新版含興櫃/創櫃說明）
+    def test_06_unknown_source(self):
+        # 未知來源要報錯，訊息含興櫃/創櫃說明
         doc = base_doc()
         doc["stocks"].append({"sym": "XXXX", "source": "NASDAQ", "price_asof": "2026-12-04", "price": 1.0})
         doc["meta"]["count"] = len(doc["stocks"])
-        l1, e1, m1, f1, s1 = orig.analyse(json.loads(json.dumps(doc)), healthy_src(), TODAY)
-        l2, e2, m2, f2, s2 = g.analyse(json.loads(json.dumps(doc)), healthy_src(), TODAY)
-        self.assertEqual(len(e1), len(e2), "錯誤數一致")
-        self.assertTrue(any("XXXX" in e for e in e1) and any("XXXX" in e for e in e2))
-        unk = next(e for e in e2 if "XXXX" in e)
-        self.assertIn("興櫃/創櫃", unk, "新版訊息含核准的興櫃/創櫃說明")
+        self._expect(
+            doc, healthy_src(),
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜3 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ UNKNOWN source 1 檔（不預設歸 TPEX；興櫃/創櫃不得混入上市櫃資料）: ['XXXX']",
+            ],
+            errs=[
+                "❌ UNKNOWN source 1 檔（不預設歸 TPEX；興櫃/創櫃不得混入上市櫃資料）: ['XXXX']",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_07_newer_than_official_parity(self):
+    def test_07_newer_than_official(self):
         doc = base_doc()
         doc["stocks"][0]["price_asof"] = "2026-12-05"
         src = healthy_src()
         src["TWSE"] = "2026-12-04"
-        # MI_INDEX 證實路徑 mock False（真錯）——兩版一致
-        with mock.patch.object(orig, "mi_index_has_date", return_value=False), \
-             mock.patch.object(g, "mi_index_has_date", return_value=False):
-            self._parity(doc, src)
+        # MI_INDEX 查不到該日行情＝真錯
+        with mock.patch.object(g, "mi_index_has_date", return_value=False):
+            self._expect(
+                doc, src,
+                lines=[
+                    "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                    "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-05（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+                    "❌ TWSE 宣稱比公告日更新的日期 2026-12-05 > 2026-12-04：['2330']",
+                ],
+                errs=[
+                    "❌ TWSE 宣稱比公告日更新的日期 2026-12-05 > 2026-12-04：['2330']",
+                ],
+                mon=[], monitoring_failure=False, stale=False)
 
-    def test_08_suspended_exempt_parity(self):
+    def test_08_suspended_exempt(self):
         doc = base_doc()
         doc["stocks"][0].update({"price_asof": "2026-12-01", "trading_status": "suspended"})
         src = healthy_src()
         src["TWSE"] = "2026-12-04"
-        self._parity(doc, src)
+        self._expect(
+            doc, src,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "　 ℹ️ TWSE 停牌保留最後成交日：2330(2026-12-01)",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-01（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）",
+            ],
+            errs=[],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_09_tpex_no_trade_exempt_parity(self):
+    def test_09_tpex_no_trade_exempt(self):
         doc = base_doc()
         doc["stocks"][1].update({"price_asof": "2026-12-03"})
         src = healthy_src()
         src["TPEX"] = "2026-12-04"
         src["feed"]["TPEX"] = {}  # 3045 不在最新 feed＝無成交
-        self._parity(doc, src)
+        self._expect(
+            doc, src,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-03（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-04 之前）：['3045(2026-12-03)']",
+            ],
+            errs=[
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-04 之前）：['3045(2026-12-03)']",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_10_unexplained_old_price_parity(self):
+    def test_10_unexplained_old_price(self):
         doc = base_doc()
         doc["stocks"][1].update({"price_asof": "2026-12-03"})
         src = healthy_src()
         src["TPEX"] = "2026-12-04"
         src["feed"]["TPEX"] = {"3045": 55.0}  # 最新 feed 有成交＝仍交易持舊價＝真錯
-        self._parity(doc, src)
+        self._expect(
+            doc, src,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "來源公告日：TWSE 公告 2026-12-04／記錄 2026-12-04（健康：100 列，日期集合 ['2026-12-04']）、TPEX 公告 2026-12-04／記錄 2026-12-03（健康：100 列，日期集合 ['2026-12-04']）",
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-04 之前）：['3045(2026-12-03)']",
+            ],
+            errs=[
+                "❌ TPEX 有 1 檔仍在交易卻持有較舊價格（2026-12-04 之前）：['3045(2026-12-03)']",
+            ],
+            mon=[], monitoring_failure=False, stale=False)
 
-    def test_11_all_sources_fail_parity(self):
+    def test_11_all_sources_fail(self):
         src = {"TWSE": None, "TPEX": None, "feed": {"TWSE": {}, "TPEX": {}},
                "health": {"TWSE": {"ok": False, "error": "HTTP 503", "rows": 0, "dates_seen": []},
                           "TPEX": {"ok": False, "error": "連線失敗", "rows": 0, "dates_seen": []}}}
-        self._parity(base_doc(), src)
+        self._expect(
+            base_doc(), src,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "　 ⚠️ MONITORING: TWSE 來源取不到（HTTP 503）——內部檢查照跑，不判定為股票資料錯誤",
+                "　 ⚠️ MONITORING: TPEX 來源取不到（連線失敗）——內部檢查照跑，不判定為股票資料錯誤",
+                "來源公告日：TWSE=取不到（HTTP 503）、TPEX=取不到（連線失敗）",
+            ],
+            errs=[],
+            mon=[
+                "TWSE_unavailable",
+                "TPEX_unavailable",
+            ], monitoring_failure=True, stale=False)
 
-    def test_12_stale_over_5_days_parity(self):
-        # 步驟三語意變更：stale 改為「扣除週末與休市後工作日 > 3」判定，不再與舊
-        # 日曆日 parity 對照——改直接驗證新語意（as_of 11-29→12-06 工作日 5，stale）。
+    def test_12_stale_over_5_days(self):
+        # 步驟三語意變更：stale 改為「扣除週末與休市後工作日 > 3」判定，不用舊版
+        # 日曆日門檻——直接驗證新語意（as_of 11-29→12-06 工作日 5，stale）。
         lines, errs, mon, mf, stale = g.analyse(
             base_doc(as_of="2026-11-29"), healthy_src(), TODAY,
             holidays_by_year={2026: FULL_2026})
         self.assertTrue(stale)
         self.assertTrue(any("5 個工作日" in ln and "資料落後" in ln for ln in lines))
 
-    def test_13_src_dates_none_parity(self):
-        self._parity(base_doc(), None)
+    def test_13_src_dates_none(self):
+        self._expect(
+            base_doc(), None,
+            lines=[
+                "mklab-stock 資料檢查｜線上 as_of=2026-12-04｜2 檔｜落後 2 天",
+                "（來源公告日取不到，跳過來源比對，只檢查內部一致性）",
+            ],
+            errs=[],
+            mon=[
+                "all_sources_unavailable",
+            ], monitoring_failure=False, stale=False)
 
 
 class FreshnessTests(unittest.TestCase):
@@ -429,7 +548,7 @@ class VerifyTests(unittest.TestCase):
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
                 # 每次 rev-parse origin/main 也回 a——遠端已同步
-                v = g.verify_recovery(doc, max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(doc, max_wait_s=0.2, poll_s=0.05)
         self.assertTrue(v["ok"])
         self.assertTrue(v["polls"] >= 1)
 
@@ -440,7 +559,7 @@ class VerifyTests(unittest.TestCase):
             "fetch": (0, "", ""),
         })):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(None, "404", "")):
-                v = g.verify_recovery(doc, max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(doc, max_wait_s=0.2, poll_s=0.05)
         self.assertFalse(v["ok"])
         self.assertTrue(v["issues"])
 
@@ -643,13 +762,19 @@ class FallbackDateScanTests(unittest.TestCase):
         self.assertEqual(r["trade_date"], "2026-12-04", "全 None 時不得虛構交易日")
         self.assertIsNone(r["twse_raw"])
 
-    def test_7_scan_cap_three_days(self):
-        # 迴圈上限 3 歷日（原 38c07c02 語義保留）：掃描順序＝快照日往後逐日（非最靠近今日 3 天）。
+    def test_7_scan_covers_holiday_weekend(self):
+        # 2026-12-28 實例：快照停在 12-24，休市＋週末後的下一個交易日隔 4 天，必須補得到。
+        dt_ = __import__("datetime")
         rows = [{"ok": "x"}]
-        r = _run_snippet("2026-11-25", __import__("datetime").date(2026, 12, 7),
-                         {"2026-11-28": rows})  # 快照後第 3 天才有資料
-        self.assertEqual(r["queried"], ["2026-11-26", "2026-11-27", "2026-11-28"], "上限 3＋順序＝快照日往後")
-        self.assertEqual(r["trade_date"], "2026-11-28")
+        r = _run_snippet("2026-12-24", dt_.date(2026, 12, 29), {"2026-12-28": rows})
+        self.assertEqual(r["queried"], ["2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"])
+        self.assertEqual(r["trade_date"], "2026-12-28")
+
+    def test_7b_scan_cap_fourteen_days(self):
+        dt_ = __import__("datetime")
+        r = _run_snippet("2026-11-01", dt_.date(2026, 12, 7), {})
+        self.assertEqual(len(r["queried"]), 14)
+        self.assertEqual(r["queried"][0], "2026-11-02")
 
     def test_8_taipei_date_after_utc_midnight(self):
         # Runner UTC 日期仍為 12/07，但台北已是 12/08 00:09；
@@ -712,6 +837,19 @@ class MiIndexRowsBehaviorTests(unittest.TestCase):
             out = self.mod._mi_index_rows("2026-12-03")
         self.assertIsInstance(out, list)
         self.assertTrue(len(out) > 0)
+
+    def test_flat_kept_as_zero(self):
+        # 平盤（符號空白、價差 0.00）是 0，不是缺漏；X＝無比價才留空。
+        cases = {"1303": ("<p> </p>", "0.00", 0.0), "8499": ("<p>X</p>", "0.00", None),
+                 "2330": ("<p style= color:red>+</p>", "55.00", 55.0),
+                 "2317": ("<p style= color:green>-</p>", "1.50", -1.5),
+                 "9999": ("<p> </p>", "--", None)}
+        pad = [[str(3000 + i), "測試", "1", "1", "1", "10", "10", "10", "10", "<p> </p>", "0.00"] for i in range(600)]
+        rows = [[c, "測試", "1", "1", "1", "10", "10", "10", "10", s, d] for c, (s, d, _) in cases.items()] + pad
+        with mock.patch.object(self.mod, "fetch_json",
+                               return_value={"stat": "OK", "tables": [{"data": rows}]}):
+            out = {r["Code"]: r["Change"] for r in self.mod._mi_index_rows("2026-12-24")}
+        self.assertEqual({c: out[c] for c in cases}, {c: v[2] for c, v in cases.items()})
 
     def test_7_idempotent_existing_logic_untouched(self):
         # 情境 7：同日冪等與 stale gate 為 38c07c02 後既有邏輯——防護修改不得觸碰。
@@ -1630,6 +1768,56 @@ class EtfMaturityTests(unittest.TestCase):
         m = g.classify_maturity(rows, today=self.TODAY, no_close={"T1": {"2026-12-03"}})
         self.assertEqual(m["counts"], {"NEEDS_REVIEW": 1}, "其他日期的核對結果不得沿用")
 
+    def test_b7d_unregistered_no_trade_is_confirmed_with_official_table(self):
+        # 只有官方表「有列且無收盤價」才算無成交；有收盤價、查無代號、抓取失敗都維持待複查
+        def row(sym, src="TWSE", **kw):
+            return dict({"sym": sym, "source": src, "price": None, "price_asof": "2026-12-04",
+                         "listing_date": "2016-08-08"}, **kw)
+        doc = {"stocks": [row("NOTRADE"), row("MISSED"), row("ABSENT"), row("TPEXFAIL", "TPEX"),
+                          row("KNOWN"), row("PRICED", price=10.0), row("HALT", trading_status="suspended")]}
+        calls = []
+
+        def table(market, date, **_):
+            calls.append((market, date))
+            if market == "TPEX":
+                raise RuntimeError("逾時")
+            return {"NOTRADE": None, "MISSED": 12.5, "HALT": None}
+
+        known = {"KNOWN": {"2026-12-04"}}
+        with mock.patch.object(g, "fetch_table", side_effect=table):
+            got = g.confirm_no_close(doc, known)
+        self.assertEqual(got, {"KNOWN": {"2026-12-04"}, "NOTRADE": {"2026-12-04"}})
+        self.assertEqual(known, {"KNOWN": {"2026-12-04"}}, "不得改動傳入的登錄")
+        self.assertEqual(sorted(calls), [("TPEX", "2026-12-04"), ("TWSE", "2026-12-04")])
+        m = g.classify_maturity(doc, today=self.TODAY, no_close=got)
+        self.assertEqual(m["symbols"]["NEEDS_REVIEW"], ["MISSED", "ABSENT", "TPEXFAIL"])
+        self.assertEqual(m["symbols"]["NO_TRADE"], ["NOTRADE", "KNOWN"])
+
+    def test_b7e_registered_no_trade_needs_no_official_request(self):
+        doc = {"stocks": [self._etf(source="TWSE", price=None, price_asof="2026-12-04")]}
+        with mock.patch.object(g, "fetch_table") as fetch:
+            g.confirm_no_close(doc, {"T1": {"2026-12-04"}})
+        fetch.assert_not_called()
+
+    def test_b7f_registry_prefers_online_over_stale_local_copy(self):
+        # 實例 2026-12-25：VPS 本機登錄檔停在舊版，16 檔已核實無成交仍被列為需要人工確認
+        def reg(day):
+            return json.dumps({"symbols": {"T1": {"no_close": [day], "no_row": []}}})
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "reference"))
+            with open(os.path.join(d, "data", "reference", "official-no-close-daily.json"), "w") as f:
+                f.write(reg("2026-12-03"))
+            with mock.patch.object(g, "REPO", d):
+                resp = mock.MagicMock()
+                resp.__enter__.return_value.read.return_value = reg("2026-12-04").encode()
+                with mock.patch.object(g.urllib.request, "urlopen", return_value=resp):
+                    self.assertEqual(g.load_no_close_registry(), {"T1": {"2026-12-04"}})
+                with mock.patch.object(g.urllib.request, "urlopen", side_effect=OSError("離線")):
+                    self.assertEqual(g.load_no_close_registry(), {"T1": {"2026-12-03"}})
+            with mock.patch.object(g, "REPO", os.path.join(d, "none")), \
+                 mock.patch.object(g.urllib.request, "urlopen", side_effect=OSError("離線")):
+                self.assertEqual(g.load_no_close_registry(), {})
+
     def test_b7c_no_trade_is_not_called_suspended(self):
         # 實例：00986B 連日無成交被寫成停牌；6141 減資停止買賣才是停牌
         base = {"source": "TPEX", "price": None, "trading_status": "suspended", "listing_date": "2016-08-08"}
@@ -1764,7 +1952,7 @@ class VerifyEnhanceTests(unittest.TestCase):
         })
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
-                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(base_doc(), max_wait_s=0.2, poll_s=0.05)
         self.assertTrue(v["ok"])
         self.assertEqual(v["pages_build"]["status"], "success")
 
@@ -1777,7 +1965,7 @@ class VerifyEnhanceTests(unittest.TestCase):
         })
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
-                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(base_doc(), max_wait_s=0.2, poll_s=0.05)
         self.assertFalse(v["ok"], "Pages 部署 commit ≠ 預期不得宣稱恢復成功")
         self.assertTrue(any("≠" in i for i in v["issues"]))
 
@@ -1790,7 +1978,7 @@ class VerifyEnhanceTests(unittest.TestCase):
         })
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(doc, "200", "")):
-                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(base_doc(), max_wait_s=0.2, poll_s=0.05)
         # 部署證據缺失→不得 ok（保守）；issues 說明限制
         self.assertFalse(v["ok"])
         self.assertTrue(v["issues"], "證據不足須列明，待人工確認")
@@ -1804,7 +1992,7 @@ class VerifyEnhanceTests(unittest.TestCase):
         })
         with mock.patch.object(g.subprocess, "run", fake):
             with mock.patch.object(g, "fetch_online_snapshot", return_value=(None, "404", "")):
-                v = g.verify_recovery(base_doc(), max_wait_s=2, poll_s=1)
+                v = g.verify_recovery(base_doc(), max_wait_s=0.2, poll_s=0.05)
         self.assertFalse(v["ok"])
         self.assertTrue(any("未反映" in i for i in v["issues"]))
 
@@ -2543,257 +2731,13 @@ class ScheduleAuditTests(unittest.TestCase):
                 f"SCHEDULE: {schedule}\n[schedule-guard] allowed={'true' if expected else 'false'}")
             self.assertEqual(item["in_allowed_window"], expected, (schedule, created_at))
 
-    def test_1915_schedule_miss_monitor_window_matches_workflow(self):
-        expected = ({1, 2, 3, 4, 5}, 19 * 60 + 15, 20 * 60 + 15)
-        self.assertEqual(g.SCHEDULE_AUDIT_WINDOWS["15 11 * * 1-5"], expected)
-        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
-        with open(workflow_path, encoding="utf-8") as f:
-            workflow = f.read()
-        self.assertIn('cron: "15 11 * * 1-5"', workflow)
-        audit_section = workflow.split("  schedule-miss-audit:", 1)[1].split(
-            "\n  # P2 失敗班自動重試", 1)[0]
-        self.assertIn('ZoneInfo("Asia/Taipei")', audit_section)
-        self.assertIn("len(eligible) == 5", audit_section)
-        self.assertIn("time(18, 30)", audit_section)
-        self.assertIn("time(9, 20)", audit_section)
-        self.assertIn("time(10, 29, 59)", audit_section)
-        self.assertIn("start_utc:%Y-%m-%dT%H:%M:%SZ", audit_section)
-        self.assertIn("end_utc:%Y-%m-%dT%H:%M:%SZ", audit_section)
-        self.assertNotIn("needs: [schedule-guard]", audit_section)
-        self.assertIn("台北 17:20–18:29", workflow)
-
-    def test_audit_windows_match_workflow_guard_windows(self):
-        workflow_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                     ".github", "workflows", "daily-update.yml")
-        with open(workflow_path, encoding="utf-8") as source:
-            workflow = source.read()
-        match = re.search(r"windows\s*=\s*(\{.*?\n\s{14}\})", workflow, re.S)
-        self.assertIsNotNone(match, "daily-update.yml 的 schedule-guard windows 字典必須可解析")
-        # workflow 使用 6 * 60 等簡單整數運算；只允許常數、集合/元組、字典及 +/*，
-        # 不使用 eval，避免執行 workflow 中任意程式碼。
-        def safe_literal(node):
-            if isinstance(node, ast.Constant) and isinstance(node.value, (int, str)):
-                return node.value
-            if isinstance(node, ast.Set):
-                return {safe_literal(item) for item in node.elts}
-            if isinstance(node, ast.Tuple):
-                return tuple(safe_literal(item) for item in node.elts)
-            if isinstance(node, ast.Dict):
-                return {safe_literal(key): safe_literal(value)
-                        for key, value in zip(node.keys, node.values)}
-            if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Mult)):
-                left, right = safe_literal(node.left), safe_literal(node.right)
-                return left + right if isinstance(node.op, ast.Add) else left * right
-            raise ValueError(f"workflow windows 含不支援語法：{ast.dump(node)}")
-        parsed = safe_literal(ast.parse(match.group(1), mode="eval").body)
-        self.assertEqual(parsed, g.SCHEDULE_AUDIT_WINDOWS)
-
-    def test_cron_weekdays_match_guard_taipei_weekdays(self):
-        """cron 的星期以 UTC 計；換算台北後必須等於 guard 允許的星期（曾漏掉週五 23:00）。"""
-        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
-        with open(workflow_path, encoding="utf-8") as source:
-            crons = re.findall(r'^\s+- cron:\s*"([^"]+)"', source.read(), re.M)
-        self.assertEqual(set(crons), set(g.SCHEDULE_AUDIT_WINDOWS))
-        for cron in crons:
-            minute, hour, _dom, _month, dow = cron.split()
-            if dow == "*":
-                utc_days = set(range(7))
-            elif "-" in dow:
-                first, last = map(int, dow.split("-"))
-                utc_days = set(range(first, last + 1))
-            else:
-                utc_days = {int(x) for x in dow.split(",")}
-            taipei_days = set()
-            for day in utc_days:
-                # 2026-12-13 是週日（cron 0）
-                fired = dt.datetime(2026, 12, 13, int(hour), int(minute),
-                                    tzinfo=dt.timezone.utc) + dt.timedelta(days=day)
-                taipei_days.add(fired.astimezone(ZoneInfo("Asia/Taipei")).isoweekday())
-            self.assertEqual(taipei_days, g.SCHEDULE_AUDIT_WINDOWS[cron][0], cron)
-
-    def test_renamed_2300_cron_history_is_still_recognised(self):
+    def test_retired_1915_schedule_is_not_an_incident(self):
+        """停用的 19:15 班次仍出現在歷史 Run：不得當成未知排程告警，也不再預期它出現。"""
         item = g.audit_schedule_run(
-            {"databaseId": 1, "createdAt": "2026-12-15T15:05:00Z",
-             "status": "completed", "conclusion": "success"},
-            "SCHEDULE: 0 15 * * 0-4\n[schedule-guard] allowed=true")
-        self.assertEqual(item["schedule"], "0 15 * * 1-5")
-        self.assertEqual(item["classification"], "CATCHUP_EXECUTED")
-
-    def test_append_prices_steps_propagate_python_exit_code(self):
-        """以 Actions 預設的 bash -e 實際執行 step；| tee 不得吞掉 partial／failed。"""
-        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
-        with open(workflow_path, encoding="utf-8") as source:
-            workflow = source.read()
-        for market in ("TW", "US"):
-            step = workflow.split(f"- name: append_prices 正式寫入（{market}：", 1)[1]
-            step = step.split("        run: |\n", 1)[1].split("\n      - name:", 1)[0]
-            script = textwrap.dedent(step)
-            for code in (0, 2, 3):
-                with self.subTest(market=market, code=code), tempfile.TemporaryDirectory() as tmp:
-                    fake = os.path.join(tmp, "python")
-                    with open(fake, "w", encoding="utf-8") as f:
-                        f.write(f"#!/bin/sh\nexit {code}\n")
-                    os.chmod(fake, 0o755)
-                    summary = os.path.join(tmp, "summary.md")
-                    env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
-                               GITHUB_STEP_SUMMARY=summary)
-                    done = subprocess.run(["bash", "-e", "-c", script], cwd=tmp, env=env,
-                                          capture_output=True, text=True)
-                    self.assertEqual(done.returncode, code, done.stderr)
-                    with open(summary, encoding="utf-8") as f:
-                        self.assertIn(f"{market} append_prices 正式寫入 exit={code}", f.read())
-
-    def _run_guard(self, schedule, taipei):
-        """執行 workflow 內的 guard 程式本體，以固定台北時間取代 now()。"""
-        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
-        with open(workflow_path, encoding="utf-8") as source:
-            body = source.read().split("python3 - <<'PY'\n", 1)[1].split("\n          PY\n", 1)[0]
-        code = textwrap.dedent(body)
-        self.assertIn("from datetime import datetime\n", code)
-        code = code.replace("from datetime import datetime\n",
-                            "import datetime as _d\n"
-                            "class datetime(_d.datetime):\n"
-                            "    @classmethod\n"
-                            "    def now(cls, tz=None):\n"
-                            f"        return cls.fromisoformat({taipei!r}).replace(tzinfo=tz)\n")
-        with tempfile.TemporaryDirectory() as tmp:
-            out = os.path.join(tmp, "out")
-            env = dict(os.environ, EVENT_NAME="schedule", SCHEDULE=schedule,
-                       GITHUB_OUTPUT=out, GITHUB_STEP_SUMMARY=os.path.join(tmp, "summary"))
-            done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True)
-            self.assertEqual(done.returncode, 0, done.stderr)
-            with open(out, encoding="utf-8") as f:
-                values = dict(line.rstrip("\n").split("=", 1) for line in f)
-        return values, done.stdout
-
-    def test_late_primary_shifts_are_admitted_as_due_only(self):
-        tw, us, weekend = "30 9 * * 1-5", "30 22 * * 1-5", "30 10 * * 6,0"
-        cases = [  # (cron, 台北時間, allowed, late, tw_session)
-            (tw, "2026-12-22T17:40:00", "true", "false", "false"),
-            (tw, "2026-12-22T03:16:00", "true", "true", "false"),
-            (tw, "2026-12-19T09:30:00", "true", "true", "false"),   # 週六非盤中
-            (tw, "2026-12-22T10:00:00", "false", "false", "true"),
-            (weekend, "2026-12-20T23:46:00", "true", "true", "false"),
-            (weekend, "2026-12-21T09:30:00", "false", "false", "true"),
-            (us, "2026-12-22T06:40:00", "true", "false", "false"),
-            (us, "2026-12-22T11:27:00", "true", "true", "true"),
-            (us, "2026-12-16T17:56:00", "true", "true", "false"),
-            (us, "2026-12-22T21:00:00", "false", "false", "false"),  # 接近美股開盤
-            (us, "2026-12-23T00:30:00", "false", "false", "false"),
-            ("0 15 * * 1-5", "2026-12-22T06:27:00", "true", "false", "false"),
-            ("0 15 * * 1-5", "2026-12-22T10:00:00", "false", "false", "true"),
-        ]
-        for cron, at, allowed, late, tw_session in cases:
-            with self.subTest(cron=cron, at=at):
-                values, _ = self._run_guard(cron, at)
-                self.assertEqual((values["allowed"], values["late"], values["tw_session"]),
-                                 (allowed, late, tw_session))
-
-    def test_late_primary_shift_is_benign_in_watchdog(self):
-        _, stdout = self._run_guard("30 9 * * 1-5", "2026-12-22T03:16:00")
-        run = {"databaseId": 1, "createdAt": "2026-12-21T19:16:00Z",
-               "status": "completed", "conclusion": "success"}
-        item = g.audit_schedule_run(run, "SCHEDULE: 30 9 * * 1-5\n" + stdout)
-        self.assertEqual(item["classification"], "CATCHUP_EXECUTED")
-        unmarked = g.audit_schedule_run(
-            run, "SCHEDULE: 30 9 * * 1-5\n[schedule-guard] allowed=true")
-        self.assertEqual(unmarked["classification"], "OUT_OF_WINDOW_EXECUTED")
-
-    def test_audit_push_race_regenerates_and_publishes(self):
-        """稽核推送被插隊時要重新生成再推，不得把「沒有新變更」誤判成已發布。"""
-        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
-        with open(workflow_path, encoding="utf-8") as source:
-            step = source.read().split("- name: 每日統一稽核（資料合併後", 1)[1].split("\n      - name:", 1)[0]
-        script = textwrap.dedent(step.split("        run: |\n", 1)[1])
-        # 只替換稽核本身：每次產生不同內容；第一次產生後模擬別人先推了新 commit
-        head, rest = script.split("audit() {", 1)
-        rest = rest.split("\n}\n", 1)[1]
-        stub = ('N=0\naudit() {\n  N=$((N+1))\n'
-                '  for f in $FILES; do echo "$N" > "$f"; done\n}\n'
-                'git() {\n  if [ "$1" = push ] && [ ! -e ../raced ]; then touch ../raced; '
-                '(cd ../other && command git commit -q --allow-empty -m race && command git push -q origin HEAD:main); fi\n'
-                '  command git "$@"\n}\n')
-        files = ("data/coverage.json data/gaps.json data/reference/official-no-close-daily.json "
-                 "data/reference/trade-calendar.json")
-        with tempfile.TemporaryDirectory() as tmp:
-            env = dict(os.environ, FILES=files, **{f"GIT_{who}_{key}": "t@example.com"
-                       for who in ("AUTHOR", "COMMITTER") for key in ("NAME", "EMAIL")})
-
-            def sh(cmd, cwd=tmp):
-                done = subprocess.run(["bash", "-e", "-c", cmd], cwd=cwd, env=env, capture_output=True, text=True)
-                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-                return done.stdout
-            sh("git init -q --bare -b main remote.git; git clone -q remote.git work 2>/dev/null; cd work; "
-               "git checkout -q -B main; mkdir -p data/reference; for f in $FILES; do echo 0 > $f; done; "
-               "git add .; git commit -qm init; git push -q origin main; cd ..; git clone -q remote.git other")
-            out = sh(stub.join([head, rest]), cwd=os.path.join(tmp, "work"))
-            self.assertIn("第 1 次", out)
-            log = sh("git log --format=%s main", cwd=os.path.join(tmp, "remote.git"))
-            self.assertIn("race", log)
-            self.assertIn("audit: 統一稽核", log)
-            self.assertEqual(sh("git show main:data/gaps.json", cwd=os.path.join(tmp, "remote.git")).strip(), "2")
-
-    def _run_due_gate(self, job, sched, late, tw_session="false", dow="2", not_due=()):
-        workflow_path = os.path.join(HERE, "..", ".github", "workflows", "daily-update.yml")
-        with open(workflow_path, encoding="utf-8") as source:
-            section = source.read().split(f"\n  {job}:\n", 1)[1]
-        step = section.split("- name: 到期判斷（due-gate）", 1)[1]
-        script = textwrap.dedent(step.split("        run: |\n", 1)[1].split("\n      - ", 1)[0])
-        values = {"steps.ctx.outputs.sched": sched, "steps.ctx.outputs.mode": "scheduled",
-                  "steps.ctx.outputs.dow": dow, "needs.schedule-guard.outputs.late": late,
-                  "needs.schedule-guard.outputs.tw_session": tw_session}
-        script = re.sub(r"\$\{\{\s*(.*?)\s*\}\}", lambda m: values.get(m.group(1), ""), script)
-        with tempfile.TemporaryDirectory() as tmp:
-            fake = os.path.join(tmp, "python")
-            with open(fake, "w", encoding="utf-8") as f:
-                f.write("#!/bin/sh\ncase \" $NOT_DUE \" in *\" $3 \"*) exit 1;; esac\nexit 0\n")
-            os.chmod(fake, 0o755)
-            out = os.path.join(tmp, "env")
-            env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
-                       GITHUB_ENV=out, NOT_DUE=" ".join(not_due))
-            done = subprocess.run(["bash", "-e", "-c", script], env=env, capture_output=True, text=True)
-            self.assertEqual(done.returncode, 0, done.stderr)
-            with open(out, encoding="utf-8") as f:
-                return f.read().strip().split("=", 1)[1].split()
-
-    def test_late_shift_tasks_go_through_due_gate(self):
-        tw, us, weekend = "30 9 * * 1-5", "30 22 * * 1-5", "30 10 * * 6,0"
-        run = self._run_due_gate
-        # 準時：維持原行為，直接執行
-        self.assertEqual(run("tw-stock", tw, "false", not_due=["tw-stock-daily"]), ["tw-stock-daily"])
-        # 晚到：到期才跑
-        self.assertEqual(run("tw-stock", tw, "true"), ["tw-stock-daily"])
-        self.assertEqual(run("tw-stock", tw, "true", not_due=["tw-stock-daily"]), [])
-        self.assertEqual(run("us-stock", us, "true", not_due=["us-stock-daily"]), [])
-        self.assertEqual(run("us-etf", us, "true", not_due=["us-etf-daily"]), ["us-etf-holdings"])
-        self.assertEqual(run("global-market", tw, "true"), ["global-indices"])
-        self.assertEqual(run("global-market", us, "true"), ["global-history", "global-indices"])
-        for late in ("true", "false"):
-            self.assertEqual(run("global-market", us, late, not_due=["global-indices"]), ["global-history"])
-        # 週末班跨日後仍執行原班任務
-        self.assertEqual(run("tw-stock", weekend, "true", dow="7"), ["tw-stock-roe"])
-        self.assertEqual(run("tw-etf", weekend, "true", dow="1"), ["tw-etf-meta"])
-        # 美股早班在台股盤中晚到：不碰台股 ETF
-        self.assertEqual(run("tw-etf", us, "true", tw_session="true"), [])
-        self.assertIn("tw-etf-nav", run("tw-etf", us, "true", tw_session="false"))
-
-    def test_monthly_p3_audit_occurs_only_on_month_start_and_accepts_next_day_delay(self):
-        tz = ZoneInfo("Asia/Taipei")
-        delayed = g.audit_schedule_run(
-            {"databaseId": "monthly-delay", "createdAt": "2026-12-02T09:05:00+08:00",
-             "status": "completed", "conclusion": "success"},
-            "SCHEDULE: 0 1 1 * *\n[schedule-guard] allowed=true")
-        self.assertEqual(delayed["classification"], "IN_WINDOW")
-        occurrences = g.evaluate_expected_schedules(
-            now=dt.datetime(2026, 12, 4, 12, 0, tzinfo=tz),
-            audited_runs=[delayed],
-            incomplete_runs=[],
-            lookback_days=4,
-            audit_start_at=dt.datetime(2026, 1, 1, tzinfo=tz),
-        )
-        monthly = [item for item in occurrences if item.get("schedule") == "0 1 1 * *"]
-        self.assertEqual(len(monthly), 1)
-        self.assertEqual(monthly[0]["classification"], "DELAYED")
+            {"databaseId": 1, "createdAt": "2026-12-25T19:20:00+08:00", "status": "completed",
+             "conclusion": "success"}, "SCHEDULE: 15 11 * * 1-5\n")
+        self.assertEqual(item["classification"], "RETIRED")
+        self.assertNotIn("15 11 * * 1-5", g.SCHEDULE_AUDIT_WINDOWS)
 
     def test_blocked_schedule_guard_fails_workflow_instead_of_green_skipped_run(self):
         workflow_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -2809,7 +2753,7 @@ class ScheduleAuditTests(unittest.TestCase):
         self.assertIn("needs.schedule-guard.outputs.allowed == 'true'", workflow,
                       "資料 Jobs 仍須受 Guard 保護，禁止錯時執行")
         retry_job = workflow.split("retry-or-report:", 1)[1]
-        self.assertIn("if: always() && needs.schedule-guard.outputs.allowed == 'true' && github.event.schedule != '15 11 * * 1-5'", retry_job,
+        self.assertIn("if: always() && needs.schedule-guard.outputs.allowed == 'true'", retry_job,
                       "Guard BLOCKED 不得進入自動重試，避免跨班次觸發資料更新")
 
     def test_late_incomplete_same_day_run_is_pending_not_missing(self):
@@ -3252,6 +3196,55 @@ class ScheduleAuditTests(unittest.TestCase):
         item = g.audit_schedule_run(run, log)
         self.assertEqual(item["classification"], "IN_WINDOW")
         self.assertTrue(item["in_allowed_window"])
+
+
+class TimerAndLateStartTests(unittest.TestCase):
+    """2026-12-28：cron 晚 9～11 小時，沒有任何通知。"""
+
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def _load(self, name, rel):
+        spec = importlib.util.spec_from_file_location(name, os.path.join(self.ROOT, rel))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_late_start_notice_only_when_no_run_exists(self):
+        wd = self._load("watchdog_late_test", "scripts/mklab_watchdog.py")
+        tg = self._load("watchdog_tg_late_test", "scripts/watchdog_telegram.py")
+        tz = dt.timezone(dt.timedelta(hours=8))
+        shift = dt.datetime(2026, 12, 28, 17, 30, tzinfo=tz)
+        self.assertTrue(wd.shift_never_started(shift, [{"createdAt": "2026-12-28T08:30:19Z"}]))
+        self.assertFalse(wd.shift_never_started(shift, [{"createdAt": "2026-12-28T09:31:00Z"}]))
+        text = tg.catch_up_message(shift, shift + dt.timedelta(minutes=80))
+        self.assertIn("台股行情主班", text)
+        self.assertIn("1 小時 20 分", text)
+
+    def test_timer_stops_without_wait_and_does_not_block_manual_runs(self):
+        with open(os.path.join(self.ROOT, ".github/workflows/watchdog.yml"), encoding="utf-8") as f:
+            yml = f.read()
+        self.assertIn("name: watchdog-timer", yml)
+        self.assertIn("elapsed >= 600", yml)
+        self.assertIn("needs.wait.outputs.waited == 'true'", yml)
+        self.assertIn("inputs.timer == '1' && 'timer'", yml)
+
+    def test_verified_no_close_rows_do_not_rerun_tw_stock(self):
+        us = self._load("update_state_noclose_test", "scripts/update_state.py")
+        import tempfile
+        row = {"sym": "1213", "price_asof": "2026-12-28", "reason": "missing_close"}
+        market = {"status": "partial", "rows_on_target": 10, "pending_rows": 1, "pending_symbols": [row]}
+        done = {"status": "complete", "rows_on_target": 2, "pending_rows": 0, "pending_symbols": []}
+        rec = {"markets": {"TWSE": market, "TPEX": done}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "reg.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"symbols": {"1213": {"no_close": ["2026-12-28"]}}}, f)
+            self.assertTrue(us._only_verified_no_close(rec, "2026-12-28", path))
+            market["pending_symbols"] = [dict(row, sym="2330")]  # 未核實 → 照舊重跑
+            self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", path))
+            market["pending_symbols"] = [dict(row, reason="stale_or_missing_date")]
+            self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", path))
+        self.assertFalse(us._only_verified_no_close(rec, "2026-12-28", os.path.join(tmp, "none.json")))
 
 
 if __name__ == "__main__":

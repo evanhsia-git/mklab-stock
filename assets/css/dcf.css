@@ -25,6 +25,13 @@
 .dv-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .dv-input[readonly] { color: var(--muted); }
 
+.dv-scen { display: flex; margin: 12px 0; }
+.dv-scen button { flex: 1; }
+.dv-more { margin-top: 12px; }
+.dv-more > summary { cursor: pointer; min-height: 44px; display: list-item; line-height: 44px; color: var(--muted); font-size: 14px; }
+.dv-implied { color: var(--fg); font-size: 14px; line-height: 1.7; margin: 10px 0 0; }
+.dv-cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+
 .dv-count { color: var(--muted); font-size: 13px; font-weight: 400; margin: 10px 0 0; }
 .dv-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
 #dvTable { font-size: 14px; }

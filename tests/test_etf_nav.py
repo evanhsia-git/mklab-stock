@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ETF NAV：官方 MIS 優先、MoneyDJ 缺漏備援與來源日期標記。"""
+"""ETF NAV：官方 MIS 優先、MoneyDJ 缺漏備援與來源日期標記；PCF 淨值核對日期。"""
 import os
 import sys
 import tempfile
@@ -266,5 +266,30 @@ class TestMisRequestRetry(unittest.TestCase):
         sleep.assert_not_called()
 
 
+# ═══ PCF 淨值核對日期（原 test_verify_pcf_nav） ═══
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import verify_pcf_nav as v  # noqa: E402
+
+HOL = frozenset({"2026-12-25"})
+
+
+class PublishedNavTests(unittest.TestCase):
+    def test_uses_previous_published_navs_not_same_day(self):
+        history = {("X", "2026-12-24"): {"nav": "18.21", "prev_nav": "17.81"},
+                   ("X", "2026-12-23"): {"nav": "17.81", "prev_nav": "18.56"}}
+        self.assertEqual(v.published_navs("X", "2026-12-24", None, history, HOL),
+                         [("D-1", 17.81), ("D-2", 18.56)])
+
+    def test_falls_back_to_latest_snapshot_and_skips_when_missing(self):
+        latest = {"record_date": "2026-12-24", "nav": 18.21, "prev_nav": 17.81}
+        self.assertEqual(v.published_navs("X", "2026-12-24", latest, {}, HOL), [("D-1", 17.81)])
+        self.assertEqual(v.published_navs("X", "2026-12-23", latest, {}, HOL), [])
+
+    def test_previous_trading_day_skips_weekend_and_holiday(self):
+        self.assertEqual(v.prev_trading_day("2026-12-28", HOL), "2026-12-24")
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main()

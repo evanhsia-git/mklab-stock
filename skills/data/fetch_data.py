@@ -15,7 +15,7 @@ mklab-stock GitHub Actions 每日資料抓取腳本（Build-Time, 雲端免 key�
   python skills/data/fetch_data.py daily      # 每日：TWSE+TPEX 收盤+PE/PB/殖利率（快，~2min；財報欄位由 import_official_fundamentals.py 另行更新）
   python skills/data/fetch_data.py weekly     # 每週六：yfinance 補 ROE/ROA（備用、sleep 3s 防 ban，~70min）
   python skills/data/fetch_data.py indices    # 每工作日：yfinance 抓全球指數+代表性 ETF 收盤/漲跌
-  python skills/data/fetch_data.py twii       # 每工作日：yfinance 抓 ^TWII K 線 (260 日窗口)
+  python skills/data/fetch_data.py twii       # 每工作日：yfinance 抓 ^TWII K 線 (360 日窗口)
 
 資料來源優先順序：TWSE → TPEX → Yahoo Finance (yfinance) → FinMind（Optional，不再依賴）
 """
@@ -36,6 +36,7 @@ import urllib.error
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
+import market_holidays  # noqa: E402
 import compute_periods as _cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（indices chg_20d 語意）
 import session_prices as _sp  # noqa: E402  # 補齊來源缺少的收盤價與昨收
 import market_months as _mm  # noqa: E402  # P1／P2 月檔逐日累積的列格式與合併規則
@@ -396,8 +397,8 @@ def _mi_index_rows(d_iso):
         diff = _mi_num(r[10]) if len(r) > 10 else None
         if sign == "-":
             diff = -diff if diff is not None else None
-        elif sign in ("X", "") or diff is None:
-            diff = None  # X=無漲跌（認購權證發行首日等）
+        elif sign != "+" and diff != 0 or sign == "X":
+            diff = None  # X=無比價（除權息、恢復交易等）；符號空白且價差 0.00 是平盤，保留 0
         out.append({
             "Code": code, "Name": str(r[1]).strip(),
             "TradeVolume": _mi_num(r[2]), "TradeValue": _mi_num(r[4]),
@@ -528,7 +529,9 @@ def fetch_company_capital():
                 if shares is not None and shares <= 0:
                     shares = None
                 if cap or shares:
-                    out[sid] = {"capital_stock": cap, "shares": shares}
+                    out[sid] = {"capital_stock": cap, "shares": shares,
+                                "ind_code": str(r.get("產業別") or "").strip(),
+                                "listed": str(r.get("上市日期") or "").strip()}
         LOG.info(f"公司基本資料取得 {len(out)} 檔（股本＋已發行股數，單位：元／股）")
     except Exception as e:
         LOG.warn(f"公司基本資料端點失敗（略過）：{e}")
@@ -539,6 +542,19 @@ def fetch_company_capital():
 
 
 _to_num = _mi_num
+
+
+def fill_company_basics(row, info, codes, fallback):
+    """前次快照缺產業別時，用公司基本資料補上產業別與上市日期；回傳新的 dict，不改原物件。
+
+    新掛牌個股首日常不在基本資料內，而財報 CSV 一個月才抓一次，不補會在寬限期滿後擋下整班更新。"""
+    code, listed = (info or {}).get("ind_code"), (info or {}).get("listed", "")
+    if not row or row.get("ind") or not code:
+        return row
+    row = {**row, "ind": codes.get(code.zfill(2), fallback)}
+    if not row.get("listing_date") and len(listed) == 8 and listed.isdigit():
+        row["listing_date"] = f"{listed[:4]}-{listed[4:6]}-{listed[6:]}"
+    return row
 
 
 # ===== TPEX BWIBBU (上櫃 PE/PB/殖利率) =====
@@ -721,7 +737,8 @@ def _expected_trade_day_full(now=None):
     d = now.date()
     if (now.hour + now.minute / 60) < 13.5:
         d -= dt.timedelta(days=1)
-    while d.weekday() >= 5:
+    holidays = market_holidays.load("tw")   # 與 update_state 同一份休市表
+    while d.weekday() >= 5 or d.isoformat() in holidays:
         d -= dt.timedelta(days=1)
     return _resolve_trade_day(d.isoformat(), _load_trade_calendar_days())
 
@@ -961,7 +978,8 @@ def run_daily():
     # （2026-12-01 教訓：字串直接比較會因 '-'<'1' 誤判 11-30 <= 11-27，把正常資料擋掉）
     # ── 快照滯後備援：STOCK_DAY_ALL 停在舊交易日時，改抓 MI_INDEX 指定日行情 ──
     # （實測 12-04 02:30 快照仍回 12-02，MI_INDEX date=20261203 卻已有完整行情；
-    #   不補上會讓 12-03 全天缺資料。往回最多找 3 個歷日，休市日 MI_INDEX 自然無資料 → None。）
+    #   不補上會讓 12-03 全天缺資料。從快照日往後最多找 14 個歷日（春節等長假），休市日 MI_INDEX 自然無資料 → None。
+    #   2026-12-28 實例：快照停在 12-24，下一個交易日隔 4 天，原上限 3 天而抓不到。）
     # ── 定稿防護（2026-12-07，3B-2B-5 前置②；12-04 事件：MI_INDEX 備援把「今日」盤中
     #   未定稿成交量寫入（2454 差 10.4%，OHLC 正確僅量未定稿），後續以 STOCK_DAY_ALL
     #   定稿回寫 1,306 檔才修正）。官方（data.gov.tw dataset 11549）僅承諾「每 1 日」
@@ -970,7 +988,7 @@ def run_daily():
     _snap_d = dt.date.fromisoformat(trade_date)
     _today_d = _taipei_today()
     if (_today_d - _snap_d).days >= 1:
-        for _off in range(1, min((_today_d - _snap_d).days, 3) + 1):
+        for _off in range(1, min((_today_d - _snap_d).days, 14) + 1):
             _d = _snap_d + dt.timedelta(days=_off)
             if _d >= _today_d:  # 定稿防護：>=（非 >）——今日未定稿一律跳過，不中止其他日期備援
                 LOG.warn(f"定稿防護：跳過今日 {_d.isoformat()}（官方未公布定稿時刻，"
@@ -1117,7 +1135,7 @@ def run_daily():
         chg = chg_pct  # 向後相容：保留 chg 欄位存漲跌%（統一為 %），避免前端逐頁改欄位名
 
         # 繼承既有 ROE/ROA/EPS/market_cap/ind
-        ex = existing.get(sid, {})
+        ex = fill_company_basics(existing.get(sid, {}), company_capital.get(sid), *load_codes())
         bb_twse = bwibbu_twse.get(sid, {}) if bwibbu_twse is not None else {"pe": ex.get("pe"), "pb": ex.get("pb"), "div": ex.get("div")}
         bal = capital_stock_map.get(sid, {})
 
@@ -2544,7 +2562,7 @@ def run_indices():
 
 
 # ===== TWII K 線 =====
-def fetch_twii_kline(days=260, out_path=None):
+def fetch_twii_kline(days=360, out_path=None):
     """抓取台灣加權股價指數 (^TWII, yfinance 免 key) 最近 days 個交易日的 OHLC，
     寫入 data/twii_kdata.js (const TWII_KDATA=[...]，前端 index.html 直接吃，零改動)。"""
     try:
@@ -2588,9 +2606,9 @@ def fetch_twii_kline(days=260, out_path=None):
 
 
 def run_twii():
-    """每日：yfinance 抓台灣加權指數 K 線 (260 交易日窗口) → data/twii_kdata.js"""
-    LOG.info("開始抓取 TWII 加權指數 K 線 (yfinance ^TWII, 260 日窗口)")
-    ok = fetch_twii_kline(days=260)
+    """每日：yfinance 抓台灣加權指數 K 線 (360 交易日窗口：首頁看 180 日時，180 日均線要多 179 天才能畫滿) → data/twii_kdata.js"""
+    LOG.info("開始抓取 TWII 加權指數 K 線 (yfinance ^TWII, 360 日窗口)")
+    ok = fetch_twii_kline(days=360)
     if ok:
         LOG.finish(True)
     else:

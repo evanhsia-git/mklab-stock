@@ -126,6 +126,21 @@
           "required_fields": ["symbol", "date", "score", "momentum", "volatility", "safe_haven", "junk_bond", "breadth", "vix"],
           "note": "symbol 為 us_fear_greed；date 為美股交易日。score 為 momentum、volatility、safe_haven、junk_bond、breadth 五項百分位（0～100，越高越貪婪）的平均，vix 為當天 VIX 收盤。算法見 skills/data/fetch_us_sentiment.py。每個月份檔都含最近 30 個交易日。"
         },
+        "global-market-futures-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "台指期與富台指近月每日收盤月份檔（逐日累積）",
+          "status": "active",
+          "category": "futures",
+          "data_type": "list",
+          "data_key": "futures",
+          "key_fields": ["symbol", "date"],
+          "min_records": 1,
+          "allow_empty": false,
+          "row_format": "compact",
+          "columns": {"symbol": "string", "date": "date", "contract": "string", "close": "number", "change": ["number", "null"], "settlement": ["number", "null"]},
+          "required_fields": ["symbol", "date", "contract", "close"],
+          "note": "symbol 為 TX（臺股期貨）或 TWN（SGX 富台指）；contract 為近月合約到期月份 YYYYMM。TX 的 close 為一般交易時段收盤價，TWN 的 close 為每日結算價；change 為同一合約的漲跌點數。不做換月調整。"
+        },
         "global-market-economics-YYYY-MM.json": {
           "type": "monthly",
           "description": "經濟指標月份檔（國發會景氣對策信號）",
@@ -657,6 +672,49 @@
           },
           "required_fields": ["symbol", "event_date", "event_type", "ref"],
           "note": "由 skills/data/tw_stock_filings.py 寫入，欄位與 us-stock-corporate 相同。event_type：dividend 為現金股利，event_date 是除息日，value 是每股金額（元）；stock_dividend 為無償配股，event_date 是除權日；split 為變更股票面額，capital_reduction 為減資，event_date 是恢復買賣日。以上三種的 value 都是每 1 股換成的股數（減資小於 1）。rights 為有償現金增資，event_date 是除權日，value 是每股認購價（元）。halt 為停止交易，event_date 是停止日。filing 為重大訊息，event_date 是發言日，ref 是發言時間，detail 是符合條款。其他事件的 ref 為 TWSE。detail 為「名稱=數值」，以分號分隔：halt_from 停止買賣日、resume 恢復交易日、cash_refund 每股退還股款、reason 減資原因、per_1000 原股東每千股可認購股數。"
+        },
+        "tw-stock-twse-shareholders-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "台灣上市股票股權分散週摘要月份檔",
+          "status": "active",
+          "category": "shareholders",
+          "data_type": "list",
+          "data_key": "shareholders",
+          "key_fields": [
+            "symbol",
+            "date"
+          ],
+          "min_records": 1,
+          "allow_empty": false,
+          "row_format": "compact",
+          "date_field": "date",
+          "columns": {
+            "symbol": "string",
+            "date": "date",
+            "holders": "number",
+            "shares": "number",
+            "pct_1000up": [
+              "number",
+              "null"
+            ],
+            "pct_400up": [
+              "number",
+              "null"
+            ],
+            "pct_10down": [
+              "number",
+              "null"
+            ],
+            "holders_1000up": "number"
+          },
+          "required_fields": [
+            "symbol",
+            "date",
+            "holders",
+            "shares",
+            "holders_1000up"
+          ],
+          "note": "由 skills/data/fetch_tdcc_shareholders.py 寫入，每週一列。holders 為股東人數、shares 為集保庫存股數；pct_1000up、pct_400up、pct_10down 是持股逾 1,000 張、逾 400 張、10 張以下者占集保庫存的百分比；holders_1000up 為千張大戶人數。"
         }
       }
     }

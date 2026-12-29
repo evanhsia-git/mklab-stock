@@ -1,4 +1,8 @@
 # mklab_watchdog 排程（PR2）：每日台北時間 18:30（UTC 10:30）工作日執行 --mode check。
+# 計時器：GitHub 常讓 cron 晚數小時（2026-12-28 本 workflow 一天只建立 4 次），所以另有一條
+#   不靠 cron 的接力：timer=1 的 Run 先在 environment「watchdog-timer」等待（Settings → Environments
+#   設 Wait timer 30 分鐘；等待不佔 runner），跑一次補跑檢查後啟動下一個。cron 只負責在接力中斷時接回。
+#   environment 沒設等待時間時，接力跑一次就停，不會空轉連發。
 # 設計約束：
 # - schedule-audit：延遲被 Guard 攔截的 Run（DELAYED_NOOP）與次要班次缺班僅為 warning，維持綠燈；
 #   逾 12 小時未啟動（MISSING）、工作失敗且尚未由補跑補救（RUN_FAILED）、Guard 異常放行、failed 才紅燈。
@@ -16,18 +20,31 @@ on:
     - cron: "30 10 * * 1-5"  # UTC 10:30 = 台北 18:30，週一至週五
     - cron: "*/15 * * * *"  # P1：每 15 分鐘唯讀檢查預期 daily-update 班次是否漏跑
   workflow_dispatch:
+    inputs:
+      timer:
+        description: '1＝啟動 30 分鐘接力計時器'
+        required: false
+        default: '0'
+        type: string
+      dispatched_at:
+        description: '接力啟動時間（epoch 秒，自動帶入）'
+        required: false
+        default: '0'
+        type: string
+
+run-name: ${{ inputs.timer == '1' && 'watchdog（計時器）' || 'watchdog' }}
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: watchdog-${{ github.event.schedule || 'manual' }}
+  group: watchdog-${{ inputs.timer == '1' && 'timer' || github.event.schedule || 'manual' }}
   cancel-in-progress: false
 
 jobs:
   check:
-    if: github.event_name != 'schedule' || github.event.schedule != '*/15 * * * *'
+    if: inputs.timer != '1' && (github.event_name != 'schedule' || github.event.schedule != '*/15 * * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -99,39 +116,41 @@ jobs:
           echo "watchdog exit ${{ steps.wd.outputs.exit_code }} ≠ 0，以失敗結束"
           exit 1
 
-  catch-up:
-    if: github.event_name == 'schedule' && github.ref_name == 'main'
+  # 每次排程一個工作：先判斷是否補跑，15 分鐘班次再做班次稽核（共用一次 checkout 與 Python 安裝）。
+  # 只有 catch-up 步驟會啟動 workflow；稽核步驟唯讀。
+  wait:
+    if: github.event_name == 'workflow_dispatch' && inputs.timer == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    environment:
+      name: watchdog-timer
+      deployment: false
+    outputs:
+      waited: ${{ steps.check.outputs.waited }}
+    steps:
+      - name: 確認等待時間有生效
+        id: check
+        env:
+          DISPATCHED_AT: ${{ inputs.dispatched_at }}
+        run: |
+          elapsed=$(( $(date +%s) - DISPATCHED_AT ))
+          if (( elapsed >= 600 )); then
+            echo "waited=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::environment watchdog-timer 沒有設定 Wait timer（只過了 ${elapsed} 秒），接力停止"
+          fi
+
+  monitor:
+    needs: wait
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || needs.wait.outputs.waited == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
       group: watchdog-catch-up
       cancel-in-progress: false
     permissions:
       contents: read
       actions: write
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-
-      - name: 逾時未更新時啟動補跑
-        run: |
-          python3 scripts/mklab_watchdog.py --mode catch-up \
-            --repo "$GITHUB_WORKSPACE" --venv-py "$(command -v python3)" \
-            --repo-slug "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
-          exit "${PIPESTATUS[0]}"
-
-  schedule-audit:
-    if: github.event_name == 'schedule' && github.event.schedule == '*/15 * * * *'
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    permissions:
-      contents: read
-      actions: read
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -143,7 +162,16 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: 逾時未更新時啟動補跑
+        if: github.ref_name == 'main'
+        run: |
+          python3 scripts/mklab_watchdog.py --mode catch-up \
+            --repo "$GITHUB_WORKSPACE" --venv-py "$(command -v python3)" \
+            --repo-slug "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+
       - name: 預期班次稽核（唯讀）
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' }}
         id: audit
         continue-on-error: true
         run: |
@@ -161,7 +189,7 @@ jobs:
           cat "$OUT"
 
       - name: 稽核摘要（Job Summary）
-        if: always() && steps.audit.outputs.exit_code != ''
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && (steps.audit.outputs.exit_code != '') }}
         continue-on-error: true
         run: |
           python3 - "$RUNNER_TEMP/schedule-audit.json" "$GITHUB_STEP_SUMMARY" <<'PY'
@@ -177,7 +205,7 @@ jobs:
 
       - name: 還原排程告警去重標記
         id: alert_cache
-        if: steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) }}
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/schedule-audit-alert
@@ -185,7 +213,7 @@ jobs:
 
       - name: 排程異常通知
         id: notify
-        if: (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true'
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && ((steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true') }}
         run: |
           python3 scripts/watchdog_telegram.py summary --kind audit \
             --input "$RUNNER_TEMP/schedule-audit.json" \
@@ -194,20 +222,32 @@ jobs:
           python3 scripts/telegram_notify.py --message-file "$RUNNER_TEMP/schedule-audit-msg.txt" --strict
 
       - name: 建立告警去重標記檔
-        if: (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success'
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && ((steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success') }}
         run: |
           mkdir -p "$RUNNER_TEMP/schedule-audit-alert"
           printf '%s\\n' "${{ steps.audit.outputs.alert_key }}" > "$RUNNER_TEMP/schedule-audit-alert/key.txt"
 
       - name: 儲存排程告警去重標記
-        if: (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success'
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && ((steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) && steps.alert_cache.outputs.cache-hit != 'true' && steps.notify.outcome == 'success') }}
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/schedule-audit-alert
           key: schedule-audit-alert-${{ steps.audit.outputs.alert_key }}
 
+      - name: 接力下一次計時器
+        if: ${{ !cancelled() && github.ref_name == 'main' }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            active=$(gh run list -R "$GITHUB_REPOSITORY" --workflow watchdog.yml --limit 30 \
+              --json status,displayTitle \
+              --jq '[.[] | select(.displayTitle == "watchdog（計時器）" and .status != "completed")] | length')
+            if (( active > 0 )); then echo "計時器接力中"; exit 0; fi
+          fi
+          gh workflow run watchdog.yml -R "$GITHUB_REPOSITORY" --ref main \
+            -f timer=1 -f dispatched_at="$(date +%s)"
+
       - name: 異常時保留失敗狀態
-        if: steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')
+        if: ${{ !cancelled() && github.event.schedule == '*/15 * * * *' && (steps.audit.outputs.exit_code != '0' || (steps.audit.outputs.status != 'complete' && steps.audit.outputs.status != 'partial')) }}
         run: |
           echo "::error::schedule-audit status=${{ steps.audit.outputs.status }} exit=${{ steps.audit.outputs.exit_code }}"
           exit 1

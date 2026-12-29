@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "indices",
+    "as_of": "2026-10-30",
+    "published_at": "2026-12-28T01:43:40+08:00",
+    "source": "TWSE 發行量加權股價指數歷史資料",
+    "schema_version": "2.0.0",
+    "record_count": 19,
+    "month": "2026-10",
+    "status": "partial",
+    "success_count": 1,
+    "expected_count": 1,
+    "failed_indicators": [],
+    "note": "本月僅回補台股加權指數（TWSE 官方收盤）。"
+  },
+  "etfs": [],
+  "unavailable_indices": [],
+  "symbols": {
+    "^TWII": {"name": "加權股價指數 (TAIEX)", "market": "TW"}
+  },
+  "columns": ["symbol", "date", "close", "prev_close", "chg_pct", "finalized", "chg_20d", "source", "source_symbol"],
+  "indices": [
+["^TWII","2026-10-01",48353.49,47940.13,0.86,true,2.99,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-02",48475.74,48353.49,0.25,true,5.01,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-05",49712.04,48475.74,2.55,true,8.41,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-06",49822.55,49712.04,0.22,true,7.03,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-07",49806.37,49822.55,-0.03,true,5.24,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-08",49313.44,49806.37,-0.99,true,4.69,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-12",49301.96,49313.44,-0.02,true,4.49,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-13",48341.31,49301.96,-1.95,true,2.98,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-14",48625.83,48341.31,0.59,true,5.29,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-15",46969.87,48625.83,-3.41,true,2.41,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-16",47111.26,46969.87,0.3,true,3.52,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-19",46822.08,47111.26,-0.61,true,2.12,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-20",46292.93,46822.08,-1.13,true,0.01,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-21",46887.77,46292.93,1.28,true,-0.62,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-22",46041.43,46887.77,-1.81,true,-3.52,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-27",46096.23,46041.43,0.12,true,-3.56,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-28",47035.58,46096.23,2.04,true,-2.33,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-29",46368.33,47035.58,-1.42,true,-3.45,"TWSE MI_5MINS_HIST",null],
+["^TWII","2026-10-30",45211.83,46368.33,-2.49,true,-5.08,"TWSE MI_5MINS_HIST",null]
+  ]
+}

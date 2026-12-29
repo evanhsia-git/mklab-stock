@@ -103,6 +103,7 @@
     <input id="stTax" type="number" step="any" min="0" value="0.3" class="field-input">
   </div>
   <button class="btn-primary mt" onclick="runStrategyBacktest()">開始回測</button>
+  <button type="button" class="btn btn-secondary mt" id="stAlertBtn" onclick="addStrategyAlert()">這檔股票達到此策略時通知我</button>
   <p class="muted-small-top" id="stMsg"></p>
 </div>
 
@@ -277,6 +278,7 @@
   function renderStratParams() {
     const def = MKLAB.backtest.STRATEGIES[document.getElementById('stKey').value];
     document.getElementById('stRule').textContent = def.rule;
+    document.getElementById('stAlertBtn').hidden = !def.signals;
     document.getElementById('stParams').innerHTML = def.params.map(p => `
       <div class="kv" style="margin-top:10px;">
         <span>${p.label}</span>
@@ -389,6 +391,27 @@
         Math.round(e.value).toLocaleString()]))],
     });
     msgEl.textContent = '';
+  }
+
+  // 示警設定存在本機，由自選股頁一起匯出；逢跌加碼依買進紀錄而定，不能做示警
+  async function addStrategyAlert() {
+    const msg = document.getElementById('stMsg');
+    const sym = symOf('stSym'), key = document.getElementById('stKey').value, def = MKLAB.backtest.STRATEGIES[key];
+    if (!sym) { msg.textContent = '請輸入股票代號'; return; }
+    const params = {};
+    document.querySelectorAll('#stParams [data-param]').forEach(el => { params[el.dataset.param] = el.value === '' ? NaN : Number(el.value); });
+    const bad = def.params.find(p => !(params[p.key] >= p.min && params[p.key] <= p.max));
+    if (bad) { msg.textContent = `${bad.label}請輸入 ${bad.min} 到 ${bad.max}`; return; }
+    const why = def.check(params);
+    if (why) { msg.textContent = why; return; }
+    try { await loadPrices(sym); } catch (e) { msg.textContent = '找不到該股票的價格資料，請確認代號'; return; }
+    const store = 'mklab-strategy-alerts';
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(store) || '[]'); } catch (e) {}
+    const item = { sym, key, params };
+    if (!list.some(x => JSON.stringify(x) === JSON.stringify(item))) list.push(item);
+    localStorage.setItem(store, JSON.stringify(list));
+    msg.innerHTML = '已加入示警。到<a href="mklab-stock-watchlist.html">自選股頁</a>複製通知設定後生效。';
   }
 
   async function runStrategyBacktest() {

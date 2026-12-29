@@ -45,12 +45,12 @@
       <section class="bs-card">
         <div class="bs-head"><h2>台股（國發會景氣對策信號）</h2><span>${now.date.slice(0, 4)} 年 ${monthOf(now)} 月｜<a class="link" href="https://index.ndc.gov.tw/n/zh_tw" target="_blank" rel="noopener">資料來源</a></span></div>
         <div class="bs-body">
-          <div class="bs-housing">${lamps.map(lamp).join('')}</div>
           <div class="bs-text">
             <strong>${band.signal}燈</strong>
             <span>景氣${band.mood}</span>
             <small>${before ? changeText(now, before) : ''}</small>
           </div>
+          <div class="bs-housing">${lamps.map(lamp).join('')}</div>
           <div class="bs-scale" aria-hidden="true">
             <div class="bs-bar">${BANDS.map(b => `<i class="bs-${b.cls}${b === band ? ' on' : ''}" style="flex-grow:${b.high - b.low + 1}"></i>`).join('')}<b class="bs-${band.cls}" style="left:${position}%"></b></div>
             <div class="bs-ticks">${BANDS.map(b => `<span${b === band ? ' class="on"' : ''} style="flex-grow:${b.high - b.low + 1}">${b.mood}</span>`).join('')}</div>

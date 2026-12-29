@@ -193,6 +193,21 @@ class ValidateSnapshotRules(unittest.TestCase):
         self.assertTrue(dr.is_capital_pending({"capital_pending_since": since}, "2026-12-24"))
         self.assertFalse(dr.is_capital_pending({"capital_pending_since": since}, "2026-12-25"), "滿 3 天仍缺即擋下")
 
+    def test_company_info_fills_missing_industry_after_listing(self):
+        # 實例：公司基本資料在 12-24 才收錄 7874，前次快照仍缺產業別，寬限到期後會擋下更新
+        import ast
+        src = (Path(__file__).resolve().parents[1] / "skills/data/fetch_data.py").read_text(encoding="utf-8")
+        fn = next(n for n in ast.parse(src).body if getattr(n, "name", "") == "fill_company_basics")
+        ns = {}
+        exec(compile(ast.Module([fn], []), "fetch_data", "exec"), ns)
+        fill, info = ns["fill_company_basics"], {"ind_code": "20", "listed": "20261222"}
+        row = {"sym": "7874", "ind": None, "listing_date": None}
+        got = fill(row, info, {"20": "其他"}, "其他等")
+        self.assertEqual((got["ind"], got["listing_date"], row["ind"]), ("其他", "2026-12-22", None))
+        self.assertEqual(fill({}, info, {}, "其他等"), {})
+        self.assertEqual(fill({"ind": "半導體業"}, info, {}, "其他等")["ind"], "半導體業")
+        self.assertIsNone(fill(row, {}, {}, "其他等")["ind"])
+
     def test_unverified_etf_without_trade_is_kept(self):
         # 實例 2026-12-22：00986B 連兩日無成交，因官方 ETF 清單未收錄而整檔消失
         row = {"sym": "00986B", "security_type": "unverified", "price_asof": "2026-12-16"}

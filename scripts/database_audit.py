@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import market_months  # noqa: E402
+import market_holidays  # noqa: E402
 from verify_no_close import SOURCES as OFFICIAL_DAILY_SOURCES  # noqa: E402
 from data_rules import (STOCKS_JSON_LIMIT_KB, classify_new_listing_market_data,  # noqa: E402
                         is_foreign_currency_etf, verified_delisted_symbols)
@@ -83,13 +84,14 @@ def calendar_stale_candidates(now, cal_days, batch_complete_hour=BATCH_COMPLETE_
     days = set(cal_days)
     if not days:
         return []
+    holidays = market_holidays.load("tw")   # 公告休市日不算日曆過期
     out = []
     d = max(dt.date.fromisoformat(x) for x in days) + dt.timedelta(days=1)
     while d <= now_tpe.date() and len(out) < 60:
         iso = d.isoformat()
         deadline = dt.datetime.combine(d + dt.timedelta(days=1),
                                        dt.time(batch_complete_hour, 0)).replace(tzinfo=TPE)
-        if d.weekday() < 5 and iso not in days and deadline <= now_tpe:
+        if d.weekday() < 5 and iso not in days and iso not in holidays and deadline <= now_tpe:
             out.append(iso)
         d += dt.timedelta(days=1)
     return out
