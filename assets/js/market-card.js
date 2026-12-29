@@ -2,7 +2,7 @@
  * market-card.js — 首頁「台股加權指數」K 線卡片
  *
  * 用法：MKLAB.MarketCard.render(容器元素, [{ time, open, high, low, close }, …])，舊的在前（data/twii_kdata.js）。
- * 功能：5／10／20／60／180 日按鈕、5／20／60 日均線開關與線條顏色（存在瀏覽器）、底部拖曳軸。
+ * 功能：5／10／20／60／180 日按鈕、5／20／60／180 日均線開關與線條顏色（存在瀏覽器）、底部拖曳軸。
  * 均線計算共用 mklab-chart.js；外框共用 component.css 的 .bs-card。依賴 vendor/echarts.min.js。
  */
 (function (global) {
@@ -10,7 +10,7 @@
 
   const RANGES = [5, 10, 20, 60, 180], DEFAULT_RANGE = 20, MIN_BARS = 5;
   // 60 日均線離短期價格較遠，預設關閉，K 棒才不會被壓扁
-  const MA_DEFAULT = { 5: { on: true, color: '#fbbf24' }, 20: { on: true, color: '#60a5fa' }, 60: { on: false, color: '#c084fc' } };
+  const MA_DEFAULT = { 5: { on: true, color: '#fbbf24' }, 20: { on: true, color: '#60a5fa' }, 60: { on: false, color: '#c084fc' }, 180: { on: true, color: '#f472b6' } };
   const STORE = 'mk_twii_ma';
   const PERIODS = Object.keys(MA_DEFAULT);
 

@@ -226,7 +226,7 @@ function selectSym(sym) {
       : '拖曳工具列 ▭ 圖示可框選區間查看統計';
   }
   function loadKLine() {
-    const raw = window.TWII_KDATA;
+    const raw = (window.TWII_KDATA || []).slice(-260);  // 標題寫近 1 年，只畫 260 個交易日
     const el = document.getElementById('tvChart');
     if (!el) return;
     if (!raw || !raw.length) { el.textContent = '資料載入中…'; return; }
