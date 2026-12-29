@@ -5,7 +5,8 @@
 
 - 建置網站時 scripts/build_pages.py 呼叫 write_site()，輸出 data/valuation-bands.json（不存進儲存庫）。
   資料為 data/tw-stock-twse/market 月份檔（官方本益比），加上 backfill 補回的舊月份。
-- backfill 寫 data/valuation-history/YYYY.json（每月第一個交易日）與 events-YYYY.json（還原股價用的事件）。
+- backfill 寫 data/valuation-history/YYYY.json（每月第一個交易日）、events-YYYY.json（還原股價用的事件）
+  與 etf-YYYY.json（上市 ETF 同一天的收盤價）。
   每次最多查詢 MAX_REQUESTS 次、由新到舊；證交所拒絕就停止，下次再接著補。
 公式在 assets/js/fair-price.js。
 """
@@ -27,12 +28,14 @@ YEARS = 5
 PAUSE = 20  # 證交所連續查詢過快會拒絕（秒）
 MAX_REQUESTS = 30
 RWD = "https://www.twse.com.tw/rwd/zh/"
+QUOTES = RWD + "afterTrading/MI_INDEX?date={}&type=ALLBUT0999&response=json"  # ETF 收盤價
 VALUATION = RWD + "afterTrading/BWIBBU_d?date={}&selectType=ALL&response=json"
 RIGHTS = RWD + "exRight/TWT49U?startDate={0}0101&endDate={0}1231&response=json"
 REDUCTION = RWD + "reducation/TWTAUU?startDate={0}0101&endDate={0}1231&response=json"
 PAR = RWD + "change/TWTB8U?startDate={0}0101&endDate={0}1231&response=json"
 DOMAIN = "tw-stock-twse"
 PE_RANGE = (5, 60)  # 與 valuation.js BOUNDS 相同
+ETF_SKIP = {"leveraged", "inverse", "bond", "active_bond"}  # 正2、反1、債券型用股利或歷史價位估價沒有意義
 
 
 class Stop(Exception):
@@ -138,6 +141,43 @@ def bands(samples, factors, since):
             for sym, c in sorted(cells.items())}
 
 
+def etf_bands(root=ROOT, today=None):
+    """{代號: {months, price, div}}：台股 ETF 的歷史股價區間與近 12 個月配息合計（還原分割後）。"""
+    skip = {e["sym"] for e in load(os.path.join(root, "data", "etf-classified.json"), {}).get("etfs", [])
+            if ETF_SKIP & set(e.get("categories", []))}
+    samples, events = {}, []
+    for category, key, path_rows in (("market", "market_data", samples), ("corporate", "events", events)):
+        pattern = market_months.month_path("tw-etf", category, "????-??")
+        for path in sorted(glob.glob(os.path.join(root, "data", pattern))):
+            for row in market_months.expand_rows(load(path, {}), key)[key]:
+                if category == "market":
+                    samples.setdefault(row["date"], {})[row["symbol"]] = [row.get("close"), None]
+                elif row["event_type"] == "dividend" and row.get("value"):
+                    events.append((row["symbol"], row["event_date"], row["value"]))
+    if not samples:
+        return {}
+    for path in glob.glob(os.path.join(history_dir(root), "etf-*.json")):
+        for day, rows in load(path, {}).items():  # 月份檔已有的以月份檔為準
+            for sym, close in rows.items():
+                samples.setdefault(day, {}).setdefault(sym, [close, None])
+    last = max(samples)
+    factors = {}
+    for sym, actions in price_history.load_actions("tw-etf", {}, root).items():
+        factors[sym] = [(a["resume_date"], 1 / a["ratio"]) for a in actions
+                        if a.get("ratio") and a.get("resume_date") and a.get("status", "done") == "done"]
+    got = bands(samples, factors, f"{int(last[:4]) - YEARS}{last[4:]}")
+    year_ago = f"{int(last[:4]) - 1}{last[4:]}"
+    paid = {}
+    for sym, day, value in events:
+        if year_ago < day <= last:
+            for when, x in factors.get(sym, ()):
+                if when > day:
+                    value *= x
+            paid[sym] = paid.get(sym, 0.0) + value
+    return {sym: {"months": v["months"], "price": v["price"], "div": round(paid[sym], 4) if sym in paid else None}
+            for sym, v in got.items() if sym not in skip and sym in samples[last]}
+
+
 def write_site(output_dir, root=ROOT):
     """寫出 data/valuation-bands.json，回傳檔數。"""
     samples = {}
@@ -150,15 +190,16 @@ def write_site(output_dir, root=ROOT):
     since = f"{int(last[:4]) - YEARS}{last[4:]}"
     stocks = bands(samples, event_factors(samples, root), since)
     save(os.path.join(str(output_dir), "data", "valuation-bands.json"),
-         {"asof": last, "since": max(since, min(samples)), "stocks": stocks})
+         {"asof": last, "since": max(since, min(samples)), "stocks": stocks, "etfs": etf_bands(root)})
     return len(stocks)
 
 
 def backfill(root=ROOT, today=None, fetch=fetch_json, pause=PAUSE, budget=MAX_REQUESTS):
     """由新到舊補 market 月份檔之前的月份與事件。回傳新增的檔案段落數。"""
     today = today or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
-    wanted = {s["sym"] for s in load(os.path.join(root, "data", "stocks.json"), {})["stocks"]
-              if s.get("security_type") != "etf"}
+    listed = load(os.path.join(root, "data", "stocks.json"), {})["stocks"]
+    wanted = {s["sym"] for s in listed if s.get("security_type") != "etf"}
+    etfs = {s["sym"] for s in listed if s.get("security_type") == "etf"}
     used, added = 0, 0
 
     def get(url):
@@ -193,6 +234,17 @@ def backfill(root=ROOT, today=None, fetch=fetch_json, pause=PAUSE, budget=MAX_RE
                     doc[got[0]] = got[1]
                     save(file, dict(sorted(doc.items())))
                     added += 1
+        # 個股補完後補上市 ETF 的收盤價（上櫃 ETF 的月份檔已有官方歷史）
+        for year in sorted({m[:4] for m in months}, reverse=True):
+            days = sorted(load(os.path.join(history_dir(root), f"{year}.json"), {}), reverse=True)
+            file = os.path.join(history_dir(root), f"etf-{year}.json")
+            doc = load(file, {})
+            for day in (d for d in days if d not in doc):
+                rows = etf_closes(day, etfs, get)
+                if rows:
+                    doc[day] = rows
+                    save(file, dict(sorted(doc.items())))
+                    added += 1
     except Stop as e:
         print(f"十年估值補檔暫停：{e}（已查 {used} 次、新增 {added} 段）")
     else:
@@ -215,6 +267,16 @@ def month_sample(month, wanted, get):
                 for r in doc["data"] if r[at["證券代號"]] in wanted}
         return (date.isoformat(), rows) if rows else None
     return None
+
+
+def etf_closes(day, etfs, get):
+    """某交易日上市 ETF 的 {代號: 收盤}。"""
+    for table in get(QUOTES.format(day.replace("-", ""))).get("tables", []):
+        fields = table.get("fields") or []
+        if "收盤價" in fields and "證券代號" in fields:
+            sym, close = fields.index("證券代號"), fields.index("收盤價")
+            return {r[sym]: number(r[close]) for r in table["data"] if r[sym] in etfs and number(r[close])}
+    return {}
 
 
 def year_events(year, wanted, get):

@@ -298,18 +298,22 @@
 
   /** 便宜價／合理價／昂貴價：只有上市個股有十年資料，大盤、ETF、美股不顯示 */
   const FAIR_NAMES = ['便宜價', '合理價', '昂貴價'], FAIR_CLS = ['fp-cheap', 'fp-fair', 'fp-dear'];
-  /** 該檔的估價資料；大盤、ETF、美股回傳 null */
+  /** 該檔的估價資料；大盤、美股、不適用估價的 ETF 回傳 null */
   function fairData(sym) {
     const stock = STOCKS[sym];
-    if (sym === INDEX || isUs(sym) || !stock || isEtf(sym)) return Promise.resolve(null);
+    if (sym === INDEX || isUs(sym) || !stock) return Promise.resolve(null);
     // 歷史區間讀不到時（例如本機未建置），其他四種算法照常顯示
     bands = bands || MKLAB.data.json('valuation-bands').catch(() => ({ stocks: {} }));
     return bands.then(doc => {
+      if (isEtf(sym)) {
+        const h = (doc.etfs || {})[sym], all = MKLAB_FAIR.etfMethods(h);
+        return all.div || all.price ? { doc, stock, hist: h, all, etf: true, list: MKLAB_FAIR.ETF_METHODS, min: 1 } : null;
+      }
       const row = s => ({ ind: s.ind, pe: s.pe_official || s.pe, pb: s.pb });
       const peer = MKLAB_FAIR.peers(Object.values(STOCKS).filter(s => s.security_type !== 'etf').map(row), stock.ind);
       const hist = doc.stocks[sym];
       const all = MKLAB_FAIR.methods(Object.assign(row(stock), { price: stock.price, div: stock.div_cash_latest }), hist, peer);
-      return { doc, stock, hist, all };
+      return { doc, stock, hist, all, list: MKLAB_FAIR.METHODS, min: 2 };
     });
   }
 
@@ -317,6 +321,9 @@
 
   // 備註鍵與說明：和其他卡片的備註鍵同一個樣式
   const NOTE_BTN = '<button type="button" class="card-note-btn fp-note-btn" title="備註" aria-label="六種算法說明" aria-expanded="false"><span class="info-ico"></span></button>';
+  const ETF_NOTE = '<div class="card-note fp-note" hidden><p>ETF 沒有每股盈餘和淨值，只用兩種算法（開著的）取平均。</p><ol>' +
+    '<li><b>股利法</b>：近 12 個月配息合計 × 15／20／30</li><li><b>歷史股價</b>：自己每年最低／平均／最高股價的平均（最多 5 年，還原分割）</li></ol>' +
+    '<p>沒配息的只看歷史股價；正2、反1、債券型不顯示。僅供參考，非投資建議。</p></div>';
   const NOTE = '<div class="card-note fp-note" hidden><p>便宜／合理／昂貴價是下面六種算法（開著的）取平均。</p><ol>' + [
     ['本益比（同業）', '目前每股盈餘 × 同產業本益比的偏低、中間、偏高值（25%／50%／75% 位置）'],
     ['淨值比（同業）', '目前每股淨值 × 同產業股價淨值比的偏低、中間、偏高值'],
@@ -337,25 +344,25 @@
     box.innerHTML = '';
     fairData(sym).then(d => {
       if (!d || box.dataset.fair !== sym) return;
-      box.innerHTML = `<button type="button" class="fp-box" data-detail="${esc(sym)}"><span class="fp-prices">${fairPrices(MKLAB_FAIR.combine(d.all, fair.on, fair.discount))}</span></button>` +
-        `<div class="fp-actions">${NOTE_BTN}<button type="button" class="btn" data-detail="${esc(sym)}">詳細數據 ›</button></div>${NOTE}`;
+      box.innerHTML = `<button type="button" class="fp-box" data-detail="${esc(sym)}"><span class="fp-prices">${fairPrices(MKLAB_FAIR.combine(d.all, fair.on, fair.discount, d.min))}</span></button>` +
+        `<div class="fp-actions">${NOTE_BTN}<button type="button" class="btn" data-detail="${esc(sym)}">詳細數據 ›</button></div>${d.etf ? ETF_NOTE : NOTE}`;
     });
   }
 
   function openFair(sym) {
     fairData(sym).then(d => {
       if (!d) return;
-      const box = $('fairDlg'), { doc, stock, hist, all } = d;
-      const v = MKLAB_FAIR.combine(all, fair.on, fair.discount), at = v && MKLAB_FAIR.verdict(stock.price, v);
+      const box = $('fairDlg'), { doc, stock, hist, all, etf, list, min } = d;
+      const v = MKLAB_FAIR.combine(all, fair.on, fair.discount, min), at = v && MKLAB_FAIR.verdict(stock.price, v);
       box.dataset.sym = sym;
-      box.innerHTML = `<div class="fp-head"><h3>${esc(stock.name)} <small>${esc(sym)}</small> 估價明細</h3><span class="fp-actions">${NOTE_BTN}<button type="button" class="btn" data-act="close">關閉</button></span></div>${NOTE}` +
+      box.innerHTML = `<div class="fp-head"><h3>${esc(stock.name)} <small>${esc(sym)}</small> 估價明細</h3><span class="fp-actions">${NOTE_BTN}<button type="button" class="btn" data-act="close">關閉</button></span></div>${etf ? ETF_NOTE : NOTE}` +
         `<div class="fp-prices">${fairPrices(v)}</div>` +
-        `<p class="fp-now">${at ? `現價 ${px(stock.price)}：<b class="${at.cls}">${at.text}</b>` : '可用的算法少於 2 種，不給綜合價'}</p>` +
+        `<p class="fp-now">${at ? `現價 ${px(stock.price)}：<b class="${at.cls}">${at.text}</b>` : `可用的算法少於 ${min} 種，不給綜合價`}</p>` +
         `<table class="fp-table"><thead><tr><th>算法（點一下開關）</th>${FAIR_NAMES.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>` +
-        MKLAB_FAIR.METHODS.map(m => `<tr class="${fair.on[m.key] ? '' : 'off'}"><td><button type="button" data-m="${m.key}" aria-pressed="${fair.on[m.key]}">${fair.on[m.key] ? '☑' : '☐'} ${m.label}</button></td>` +
+        list.map(m => `<tr class="${fair.on[m.key] ? '' : 'off'}"><td><button type="button" data-m="${m.key}" aria-pressed="${fair.on[m.key]}">${fair.on[m.key] ? '☑' : '☐'} ${m.label}</button></td>` +
           (all[m.key] ? all[m.key].map(x => `<td>${px(x)}</td>`).join('') : '<td colspan="3">資料不足</td>') + '</tr>').join('') +
         `</tbody></table><div class="kline-toolbar fp-discount">安全邊際 ${[[1, '不打折'], [0.9, '9 折'], [0.8, '8 折']].map(([x, t]) => `<button type="button" data-d="${x}" class="${x === fair.discount ? 'on' : ''}">${t}</button>`).join('')}</div>` +
-        `<p class="muted-small-top">同業＝${esc(stock.ind || '全部上市個股')}。歷史兩種用${hist ? ` ${hist.months} 個月` : '的資料目前沒有'}（最多 5 年）。股價與本益比為證交所資料。僅供參考，非投資建議。</p>`;
+        `<p class="muted-small-top">${etf ? `歷史股價用 ${hist.months} 個月（最多 5 年），股利用近 12 個月配息合計。股價為官方資料。` : `同業＝${esc(stock.ind || '全部上市個股')}。歷史兩種用${hist ? ` ${hist.months} 個月` : '的資料目前沒有'}（最多 5 年）。股價與本益比為官方資料。`}僅供參考，非投資建議。</p>`;
       if (!box.open) box.showModal();
     });
   }

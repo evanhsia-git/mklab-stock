@@ -8,6 +8,7 @@
  *   葛拉漢價值    ＝√(22.5 × EPS × 每股淨值) × 0.8／1／1.2（上下 20% 是本站設定）
  *   歷史股價      ＝自己各年最低／平均／最高股價的平均
  *   歷史本益比    ＝目前 EPS × 自己各年最低／平均／最高本益比的平均
+ * ETF 沒有每股盈餘與淨值，只用股利法（近 12 個月配息合計）與歷史股價；有一種就給價位。
  * 歷史兩種讀 data/valuation-bands.json（skills/data/valuation_history.py，最多 5 年，建置網站時產生）。
  * 綜合價＝已開啟且算得出來的方法取平均，再乘安全邊際折數。EPS、每股淨值由股價 ÷ PE、股價 ÷ PB 推算。
  */
@@ -26,6 +27,7 @@
     { key: 'price', label: '歷史股價' },
     { key: 'peHist', label: '歷史本益比' },
   ];
+  const ETF_METHODS = [{ key: 'div', label: '股利法（近 12 個月）' }, { key: 'price', label: '歷史股價' }];
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 
   /** 25%／50%／75% 位置（線性內插）；樣本少於 MIN_PEERS 回傳 null */
@@ -61,10 +63,18 @@
     };
   }
 
-  /** 開啟中且算得出來的方法取平均；少於 2 種不給綜合價 */
-  function combine(all, enabled, discount) {
+  /** hist: bands 的 etfs 一檔 */
+  function etfMethods(hist) {
+    return {
+      div: hist && hist.div > 0 ? DIV_X.map(x => hist.div * x) : null,
+      price: hist && hist.months >= MIN_MONTHS ? hist.price : null,
+    };
+  }
+
+  /** 開啟中且算得出來的方法取平均；少於 min 種（預設 2）不給綜合價 */
+  function combine(all, enabled, discount, min) {
     const used = Object.keys(all).filter(k => enabled[k] && all[k]);
-    if (used.length < 2) return null;
+    if (used.length < (min || 2)) return null;
     return [0, 1, 2].map(i => mean(used.map(k => all[k][i])) * (discount || 1));
   }
 
@@ -75,7 +85,7 @@
     return { text: '高於昂貴價', cls: 'fp-dear' };
   }
 
-  const api = { METHODS, DIV_X, MIN_MONTHS, quartiles, peers, methods, combine, verdict };
+  const api = { METHODS, ETF_METHODS, etfMethods, DIV_X, MIN_MONTHS, quartiles, peers, methods, combine, verdict };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else g.MKLAB_FAIR = api;
 })(typeof window !== 'undefined' ? window : globalThis);
