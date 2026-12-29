@@ -359,6 +359,10 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 
 /* 首頁指標卡片：.bs-* 為共用外框與景氣對策信號（business-signal.js）；燈號顏色依國發會官方燈號，與漲跌色無關 */
 .signal-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 10px; }
+@media (min-width: 760px) { .signal-cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mg-chart svg { display: block; width: 100%; max-width: 300px; margin: 0 auto; }
+.mg-chart text { fill: var(--muted); font-size: 11px; }
+.mg-diff { display: block; font-size: 12px; }
 .bs-card {
   --bs-grad: linear-gradient(120deg, #1a2738 0%, #171a21 52%, #2a201d 100%);
   --bs-edge: #334155; --bs-housing: #0b0d12; --bs-knob: #fff;

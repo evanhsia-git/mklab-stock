@@ -30,8 +30,10 @@
 <div class="section-title">全球主要股市</div>
 <div class="cards" id="indices5"></div>
 
-<div class="section-title">景氣與市場情緒</div>
-<div class="signal-cards"><div id="twiiCard"></div><div id="txCard"></div><div id="twnCard"></div><div id="businessSignal"></div><div id="vixCard"></div><div id="usSentiment"></div></div>
+<div class="section-title">台股大盤與籌碼</div>
+<div class="signal-cards two"><div id="twiiCard"></div><div id="marginCard"></div></div>
+<!-- 「景氣與市場情緒」（景氣信號、VIX、恐懼與貪婪）與台指期、富台指卡片暫時不顯示，資料仍每日更新。
+     要恢復時放回 businessSignal、vixCard、usSentiment、txCard、twnCard 容器與對應的 script、render 呼叫。 -->
 
 <div class="section-title">美國總經</div>
 <div class="signal-cards"><div id="usFed"></div><div id="usCpi"></div></div>
@@ -74,10 +76,9 @@
 <script src="assets/js/data-client.js"></script>
 <script src="assets/js/mklab-core.js"></script>
 <script src="assets/js/table-views.js"></script>
-<script src="assets/js/business-signal.js"></script>
-<script src="assets/js/sentiment-cards.js"></script>
 <script src="assets/js/us-macro.js"></script>
 <script src="assets/js/index-cards.js"></script>
+<script src="assets/js/margin-card.js"></script>
 <script src="vendor/echarts.min.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
 <script src="assets/js/market-card.js"></script>
@@ -356,21 +357,13 @@
     renderMacro();
     loadIndices();
     loadMacro();
-    // 加權指數、台指期、富台指均線卡片
-    MKLAB.data.jsData('twii_kdata.js', 'TWII_KDATA').catch(() => []).then(async kdata => {
+    // 加權指數均線卡片與融資融券卡片
+    MKLAB.data.jsData('twii_kdata.js', 'TWII_KDATA').catch(() => []).then(kdata => {
       const twii = kdata.map(r => ({ date: r.time, close: r.close }));
       MKLAB.IndexCards.render(document.getElementById('twiiCard'), 'twii', twii);
-      const futures = await MKLAB.data.futures().catch(() => ({ TX: [], TWN: [] }));
-      // 台指期的交易日與台股相同，可用加權指數的日期核對缺漏
-      MKLAB.IndexCards.render(document.getElementById('txCard'), 'tx', futures.TX, twii.map(r => r.date));
-      MKLAB.IndexCards.render(document.getElementById('twnCard'), 'twn', futures.TWN);
     });
-    MKLAB.data.businessSignal().catch(() => [])
-      .then(rows => MKLAB.BusinessSignal.render(document.getElementById('businessSignal'), rows));
-    Promise.all([MKLAB.data.usSentiment().catch(() => []), MKLAB.data.macro().catch(() => ({}))]).then(([rows, macro]) => {
-      MKLAB.SentimentCards.renderGauge(document.getElementById('usSentiment'), rows);
-      MKLAB.SentimentCards.renderVix(document.getElementById('vixCard'), macro.vix, rows);
-    });
+    MKLAB.data.margin().catch(() => [])
+      .then(rows => MKLAB.MarginCard.render(document.getElementById('marginCard'), rows));
     MKLAB.UsMacro.renderCards({ fed: document.getElementById('usFed'), cpi: document.getElementById('usCpi') });
     loadPerfTable();
     loadCap10();

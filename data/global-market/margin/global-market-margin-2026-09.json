@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "margin",
+    "as_of": "2026-09-30",
+    "published_at": "2026-12-29T23:32:44+08:00",
+    "source": "臺灣證券交易所 信用交易統計（上市）",
+    "schema_version": "2.0.0",
+    "record_count": 1,
+    "month": "2026-09",
+    "status": "complete",
+    "note": "margin_amount 單位仟元，margin_lots、short_lots 單位為張（交易單位）；*_prev 為同一份報表的前日餘額。"
+  },
+  "columns": ["symbol", "date", "margin_amount", "margin_amount_prev", "margin_lots", "margin_lots_prev", "short_lots", "short_lots_prev"],
+  "margin": [
+["tw_margin_twse","2026-09-30",622296585,618653344,9287103,9302600,235294,217999]
+  ]
+}

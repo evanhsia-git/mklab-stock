@@ -12,7 +12,7 @@
 
 | 頁面 | 檔案 | 內容 |
 |---|---|---|
-| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、景氣信號與市場情緒、美國總經（Fed 利率、CPI）、匯率與原物料、市值與 ETF 前 10 大、加權指數／台指期／富台指均線位置 |
+| Market 首頁 | `index.html` | 全球主要股市、台股大盤走勢、加權指數均線位置、上市融資融券餘額、美國總經（Fed 利率、CPI）、匯率與原物料、市值與 ETF 前 10 大、加權指數／台指期／富台指均線位置 |
 | Screener 篩選 | `mklab-stock-screener.html` | 多條件篩選、策略模板、個股估值與 DCF 試算、每日精選 TOP 10 |
 | Research 研究 | `mklab-stock-research.html` | 台股／美股個股 K 線與成交量、策略訊號、技術指標、基本面、區間報酬率比較 |
 | Industry 產業 | `mklab-stock-industry.html` | 33 個官方產業大類的績效與成分股 |
@@ -99,6 +99,7 @@ mklab-stock/
     │   ├── macro/global-market-macro-YYYY-MM.json                【每日】匯率、利率
     │   ├── alternatives/global-market-alternatives-YYYY-MM.json  【每日】黃金、原油、銅、VIX、比特幣
     │   ├── futures/global-market-futures-YYYY-MM.json            【每日】台指期、富台指近月收盤
+    │   ├── margin/global-market-margin-YYYY-MM.json              【每日】上市融資融券市場合計
     │   ├── sentiment/global-market-sentiment-YYYY-MM.json        【每日】美股恐懼與貪婪（本站自算）
     │   ├── economics/global-market-economics-YYYY-MM.json        【每日檢查／官方每月下旬發布】景氣對策信號
     │   ├── fomc/global-market-fomc-YYYY-MM.json                  【每日檢查／有會議決議時變動】Fed 利率決議

@@ -990,6 +990,28 @@ def _futures_findings(now) -> tuple:
     return errors, warns
 
 
+def _margin_findings(now) -> tuple:
+    """上市融資融券合計月檔：Schema、日期與數值合理；超過 10 天沒有新資料只警告。"""
+    errors, latest = [], ""
+    pattern = market_months.month_path("global-market", "margin", "????-??")
+    for path in sorted(glob.glob(os.path.join(ROOT, "data", pattern))):
+        name, raw = os.path.basename(path), _load_json_file(os.path.relpath(path, ROOT))
+        valid, error = v2_2_shared_writer._validate_schema("global-market", "margin", raw)
+        if not valid:
+            errors.append(f"{name} 不符 v2.2 Schema：{error}")
+            continue
+        rows = market_months.expand_rows(raw, "margin")["margin"]
+        days = [r["date"] for r in rows]
+        if len(days) != len(set(days)) or any(not d.startswith(raw["meta"]["month"]) for d in days):
+            errors.append(f"{name} 有重複或不屬於該月份的資料")
+        if any(r["symbol"] != "tw_margin_twse" or min(r["margin_amount"], r["margin_lots"], r["short_lots"]) <= 0
+               or r["date"] > now.strftime("%Y-%m-%d") for r in rows):
+            errors.append(f"{name} 有未知代號、非正數餘額或未來日期")
+        latest = max([latest, *days])
+    stale_before = (now - dt.timedelta(days=10)).strftime("%Y-%m-%d")
+    return errors, [f"融資融券合計停在 {latest or '（沒有資料）'}"] if latest < stale_before else []
+
+
 def _us_macro_findings(now) -> tuple:
     """FOMC 決議與 CPI：規則與抓取程式共用；已公布卻還沒更新、CPI 時程快用完時只警告。"""
     errors, warns, latest = [], [], {}
@@ -1071,7 +1093,8 @@ def _p1p2_findings(now=None):
         if stale:
             warns.append(f"{name} 超過 10 天沒有新資料：{stale}")
         notes.append(f"{name} {len(want & set(latest))}/{len(want)} 檔、{sum(len(_p1p2_points(d, data_key)) for d in docs)} 筆")
-    for findings in (_economics_findings, _sentiment_findings, _us_macro_findings, _futures_findings):
+    for findings in (_economics_findings, _sentiment_findings, _us_macro_findings, _futures_findings,
+                     _margin_findings):
         found_errors, found_warns = findings(now)
         errors += found_errors
         warns += found_warns

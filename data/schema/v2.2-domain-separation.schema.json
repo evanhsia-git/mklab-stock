@@ -141,6 +141,21 @@
           "required_fields": ["symbol", "date", "contract", "close"],
           "note": "symbol 為 TX（臺股期貨）或 TWN（SGX 富台指）；contract 為近月合約到期月份 YYYYMM。TX 的 close 為一般交易時段收盤價，TWN 的 close 為每日結算價；change 為同一合約的漲跌點數。不做換月調整。"
         },
+        "global-market-margin-YYYY-MM.json": {
+          "type": "monthly",
+          "description": "上市融資融券市場合計月份檔（逐日累積）",
+          "status": "active",
+          "category": "margin",
+          "data_type": "list",
+          "data_key": "margin",
+          "key_fields": ["symbol", "date"],
+          "min_records": 1,
+          "allow_empty": false,
+          "row_format": "compact",
+          "columns": {"symbol": "string", "date": "date", "margin_amount": "number", "margin_amount_prev": "number", "margin_lots": "number", "margin_lots_prev": "number", "short_lots": "number", "short_lots_prev": "number"},
+          "required_fields": ["symbol", "date", "margin_amount", "margin_amount_prev", "margin_lots", "margin_lots_prev", "short_lots", "short_lots_prev"],
+          "note": "symbol 為 tw_margin_twse（僅上市，不含上櫃）。margin_amount 為融資餘額金額（仟元），margin_lots、short_lots 為融資、融券餘額（張）；*_prev 為同一份報表的前日餘額。由 skills/data/fetch_tw_margin.py 寫入。"
+        },
         "global-market-economics-YYYY-MM.json": {
           "type": "monthly",
           "description": "經濟指標月份檔（國發會景氣對策信號）",
