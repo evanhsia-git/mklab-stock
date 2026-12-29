@@ -13,6 +13,7 @@ version: 1.0
 
 - `fetch_data.py` — GitHub Actions 每日抓取（daily/weekly/indices/twii）
 - `build_digest.py` — 每日市場摘要 + RSS Feed 產生（只讀既有 data/*.json，不呼叫外部 API）
+- `backfill_digest.py` — 以證交所 MI_INDEX 補上缺少的每日摘要（標記 `backfilled`；綜合評分留空）
 - `parse_etf_meta.py` — 解析使用者手動匯出的 TWSE/TPEx ETF 投資篩選器 CSV（`data/raw/twse_etf.csv`、
   `data/raw/tpex_etf.csv`），輸出 `data/etf-meta.json`（上市/上櫃日期、發行人、受益人數等）。
   **半自動、不在排程裡**：這兩個網站表格是前端 JS 動態載入，沒有公開 JSON API，且使用條款
@@ -25,6 +26,10 @@ version: 1.0
 - `compute_indicators.py` — 技術指標計算（MA5/10/20/30、RSI14、MACD、KD），純讀取本地
   `data/history/*.json` 逐日快照做數學計算，不對外發送任何請求，計算結果直接寫回
   `data/stocks.json` 既有紀錄，不新增任何前端下載檔案
+- `compute_signals.py` — 相對強度評分、趨勢模板、進出榜、訊號成績單、市場寬度歷史，只讀
+  `data/tw-stock-twse/` 的行情與公司事件月份檔，輸出 `data/tw-signals.json`（`mklab-stock-strength.html` 使用）
+- `fetch_tdcc_shareholders.py` — 集保股權分散每週存檔（`.github/workflows/tdcc-weekly.yml`，週六日一）：
+  原始各級資料存 `data/raw/tdcc/`，上市個股週摘要存 `data/tw-stock-twse/shareholders/`，兩者都不上網站
 
 ## 執行方式
 

@@ -188,7 +188,39 @@
     return ocf - Math.abs(capex);
   }
 
+  // 近四季自由現金流（金額單位同輸入）。filings：SEC 申報列，現金流為會計年度累計值。
+  // TTM = 最近年報 + 本期累計 − 去年同期累計；湊不齊同期資料時退回最近年報。
+  function ttmFcf(filings) {
+    const DAY = 864e5;
+    const rows = (filings || []).map(f => ({
+      date: f.report_date, t: Date.parse(f.report_date), period: f.fiscal_period,
+      fcf: (!f.currency || f.currency === 'USD') ? fcfFromCashFlow(f.operating_cash_flow, f.capex) : null,
+    })).filter(f => isNum(f.t) && f.fcf !== null).sort((a, b) => b.t - a.t);
+    if (!rows.length) return null;
+    const last = rows[0];
+    if (last.period === 'FY') return { fcf: last.fcf, asOf: last.date, basis: 'FY' };
+    const fy = rows.find(f => f.period === 'FY' && last.t - f.t < 370 * DAY);
+    const prior = rows.find(f => f.period === last.period && Math.abs(last.t - f.t - 365 * DAY) <= 20 * DAY);
+    if (fy && prior) return { fcf: fy.fcf + last.fcf - prior.fcf, asOf: last.date, basis: 'TTM' };
+    return fy ? { fcf: fy.fcf, asOf: fy.date, basis: 'FY' } : null;
+  }
+
+  // 反向 DCF：目前股價隱含的「未來 5 年每年成長率（%）」；超出 -50～100% 回傳 null
+  function impliedGrowth(p, price) {
+    if (!isNum(price) || price <= 0) return null;
+    const at = x => dcf(Object.assign({}, p, { g: x }));
+    let lo = -50, hi = 100;
+    const a = at(lo), b = at(hi);
+    if (!a.ok || !b.ok || price < a.perShare || price > b.perShare) return null;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (at(mid).perShare < price) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
   const api = {
+    ttmFcf, impliedGrowth,
     BOUNDS, DCF_YEARS, GRAHAM_K, CANDIDATE_RATIO,
     median, bookValuePerShare, earningsPerShare, grahamNumber, industryMedian,
     referenceValue, upsidePct, valuationRow, dcf, inputWarnings, sensitivity,

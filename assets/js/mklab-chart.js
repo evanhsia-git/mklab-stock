@@ -119,7 +119,7 @@
       const up = token('--up'), down = token('--down'), txt = token('--muted'), split = token('--border');
       const range = Math.min(state.range, n), panels = (hasVolume ? ['成交量'] : []).concat(['KD', 'MACD', 'RSI'].filter(k => state[k]));
       const top = mini ? 6 : 26, gap = mini ? 8 : 24, usable = el.clientHeight - top - 22 - gap * panels.length;
-      const subH = usable * [0, 0.24, 0.2, 0.17, 0.14][panels.length], right = mini ? 46 : 62;
+      const subH = usable * [0, 0.24, 0.2, 0.17, 0.14][panels.length], right = mini ? 46 : 70;
       // 每根佔 68% 的寬度，天數少時最寬約 16px；K 棒與成交量同寬
       const barWidth = Math.min(68, 1600 * range / (el.clientWidth - right)).toFixed(1) + '%';
       const heights = [usable - subH * panels.length].concat(panels.map(() => subH));
@@ -127,7 +127,7 @@
       let y = top;
       heights.forEach(function (h, i) {
         grids.push({ left: 2, right: right, top: y, height: h });
-        if (i && !mini) titles.push({ text: panels[i - 1], left: 0, top: y - 19, padding: 0, textStyle: { color: txt, fontSize: 12, fontWeight: 'normal' } });
+        if (i && !mini) titles.push({ text: panels[i - 1], left: 0, top: y - 19, padding: 0, textStyle: { color: txt, fontSize: 13, fontWeight: 'normal' } });
         y += h + gap;
       });
       const line = (name, values, color, at) => ({ name: name, type: 'line', xAxisIndex: at, yAxisIndex: at, data: values, showSymbol: false, silent: true, lineStyle: { width: 1.5, color: color }, itemStyle: { color: color } });
@@ -157,11 +157,11 @@
         toolbox: mini ? undefined : { right: right, top: 0, itemSize: 17, itemGap: 14, feature: { brush: { type: ['lineX', 'clear'], title: { lineX: '框選區間', clear: '清除框選' } }, restore: { title: '原始顯示' } } },
         brush: mini ? undefined : { xAxisIndex: all, brushLink: 'all', outOfBrush: { colorAlpha: 0.35 } },
         xAxis: all.map(i => ({ type: 'category', data: dates, gridIndex: i, axisTick: { show: false }, axisLine: { onZero: false, lineStyle: { color: split } },
-          axisLabel: Object.assign({ show: i === last, color: txt, fontSize: 12 }, dateAxis(dates, range)), axisPointer: { label: { show: false } } })),
+          axisLabel: Object.assign({ show: i === last, color: txt, fontSize: 13 }, dateAxis(dates, range)), axisPointer: { label: { show: false } } })),
         yAxis: all.map(i => Object.assign({ scale: true, position: 'right', min: v => v.min - (v.max - v.min) * 0.04, max: v => v.max + (v.max - v.min) * 0.04, gridIndex: i, splitNumber: i ? 2 : (mini ? 3 : 5), axisLine: { show: false }, axisTick: { show: false },
-          axisLabel: { color: txt, fontSize: 12, showMinLabel: false, showMaxLabel: false }, splitLine: { show: panels[i - 1] !== '成交量', lineStyle: { color: split, opacity: 0.6 } } },
-          panels[i - 1] === '成交量' ? { scale: false, min: 0, max: 'dataMax', axisLabel: { show: !mini, color: txt, fontSize: 12, showMinLabel: false, formatter: v => volumeText(v) }, interval: Infinity, axisPointer: { label: { formatter: p => volumeText(p.value) } } } : {},
-          panels[i - 1] === 'KD' || panels[i - 1] === 'RSI' ? { min: 0, max: 100, axisLabel: { color: txt, fontSize: 12 } } : {})),
+          axisLabel: { color: txt, fontSize: 13, showMinLabel: false, showMaxLabel: false }, splitLine: { show: panels[i - 1] !== '成交量', lineStyle: { color: split, opacity: 0.6 } } },
+          panels[i - 1] === '成交量' ? { scale: false, min: 0, max: 'dataMax', axisLabel: { show: !mini, color: txt, fontSize: 13, showMinLabel: false, formatter: v => volumeText(v) }, interval: Infinity, axisPointer: { label: { formatter: p => volumeText(p.value) } } } : {},
+          panels[i - 1] === 'KD' || panels[i - 1] === 'RSI' ? { min: 0, max: 100, axisLabel: { color: txt, fontSize: 13 } } : {})),
         // 滑鼠滾輪保留給頁面捲動；按住 Ctrl 才縮放，拖曳可左右移動
         dataZoom: [{ type: 'inside', xAxisIndex: all, startValue: n - range, endValue: n - 1, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, disabled: mini }],
       };
@@ -265,7 +265,7 @@
         axisPointer: { link: [{ xAxisIndex: 'all' }] },
         toolbox: { right: 4, top: 0, itemSize: narrow ? 14 : 16, itemGap: narrow ? 6 : 10, feature: { brush: { type: ['lineX', 'clear'] }, restore: {} } },
         brush: { xAxisIndex: all, brushLink: 'all', outOfBrush: { colorAlpha: 0.35 } },
-        legend: { top: legendTop, left: narrow ? 4 : 60, right: narrow ? 4 : undefined, itemWidth: narrow ? 14 : 25, itemHeight: narrow ? 8 : 14, itemGap: narrow ? 8 : 10, textStyle: { color: txt, fontSize: narrow ? 11 : 12 }, data: [mainName, 'MA5', 'MA20', 'MA60'].concat(panels.includes('KD') ? ['K', 'D'] : []).concat(panels.includes('MACD') ? ['DIF', 'DEA'] : []) },
+        legend: { top: legendTop, left: narrow ? 4 : 60, right: narrow ? 4 : undefined, itemWidth: narrow ? 14 : 25, itemHeight: narrow ? 8 : 14, itemGap: narrow ? 8 : 10, textStyle: { color: txt, fontSize: narrow ? 12 : 13 }, data: [mainName, 'MA5', 'MA20', 'MA60'].concat(panels.includes('KD') ? ['K', 'D'] : []).concat(panels.includes('MACD') ? ['DIF', 'DEA'] : []) },
         grid: grids, xAxis: xAxes, yAxis: yAxes,
         dataZoom: [
           { type: 'inside', xAxisIndex: all, start: 60, end: 100 },

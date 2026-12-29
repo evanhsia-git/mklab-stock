@@ -23,7 +23,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "skills" / "data"))
-from data_rules import atomic_write_json, is_holding_outdated  # noqa: E402
+from data_rules import atomic_write_json, delisted_symbols, is_holding_outdated  # noqa: E402
 
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 BACK_DAYS = 4
@@ -90,19 +90,22 @@ def parse_moneydj_all(page, symbol):
         raise MoneyDJError("MoneyDJ 回傳驗證／拒絕頁")
 
     data_date = _date_from_page(page)
-    items = []
-    seen = set()
-    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", page, flags=re.I | re.S):
+    # 只讀全部持股表：頁面側欄另有熱門 ETF 等表格，同樣是「名稱、數字」的列
+    table = re.search(r'<table[^>]*id="[^"]*_stable3"[^>]*>(.*?)</table>', page, flags=re.I | re.S)
+    if not table:
+        raise MoneyDJError("找不到全部持股表")
+    rows = {}
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", table.group(1), flags=re.I | re.S):
         cells = [
             _plain(cell)
-            for cell in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr, flags=re.I | re.S)
+            for cell in re.findall(r"<td\b[^>]*>(.*?)</td>", tr, flags=re.I | re.S)
         ]
         if len(cells) < 3:
-            continue
-        code_match = re.search(r"\(([0-9A-Z.]+)\)", cells[0], flags=re.I)
-        if not code_match:
-            continue
-        raw_code = code_match.group(1).upper()
+            continue  # 表頭
+        # 部分海外股票與海外期貨沒有代號，以名稱識別；略過會讓權重合計不足而整檔失敗
+        code_match = re.search(r"\(([0-9A-Z./-]+\.[A-Z]+)\)$", cells[0], flags=re.I)
+        name = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)$", "", cells[0]) if code_match else cells[0]).strip()
+        raw_code = (code_match.group(1) if code_match else name).upper()
         # MoneyDJ 以 FITXNxx.TF 表示臺股期貨；既有 holdings schema 使用 TX 代碼。
         ticker = "TX" if raw_code.endswith(".TF") else raw_code.removesuffix(".TW")
         try:
@@ -117,12 +120,17 @@ def parse_moneydj_all(page, symbol):
         # 權重四捨五入到小數兩位，極小部位會顯示 0.00；有股數即為真實持股，不因此捨棄整檔 ETF。
         if not ticker or not (0 <= weight <= 100) or (weight == 0 and not (shares and shares > 0)):
             raise MoneyDJError(f"持股資料值異常：ticker={ticker!r}, weight={weight!r}")
-        if ticker in seen:
-            raise MoneyDJError(f"持股代碼重複：{ticker}（拒絕覆蓋或合併）")
-        seen.add(ticker)
-        name = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", "", cells[0])).strip()
-        items.append([ticker, name or ticker, weight, shares])
+        # 同代號同名稱分列（例如 00770 的 BELFB.US）是同一證券的不同部位，合併權重與股數；
+        # 整張表重複時權重合計會超出上限，仍會被擋下
+        old = rows.setdefault((ticker, name or ticker), [0.0, None])
+        old[0] = round(old[0] + weight, 4)
+        old[1] = shares if old[1] is None else old[1] + (shares or 0)
 
+    codes = [code for code, _ in rows]
+    if len(codes) != len(set(codes)):
+        dup = sorted({code for code in codes if codes.count(code) > 1})
+        raise MoneyDJError(f"持股代碼重複但名稱不同：{dup}（拒絕覆蓋或合併）")
+    items = [[code, name, weight, shares] for (code, name), (weight, shares) in rows.items()]
     if not items:
         raise MoneyDJError("全部持股表解析為空")
     total = sum(item[2] for item in items)
@@ -152,6 +160,10 @@ def fetch_moneydj_all(symbol):
         raise MoneyDJError(f"HTTP {response.status_code}")
     response.encoding = "utf-8"
     return parse_moneydj_all(response.text, symbol)
+
+
+def _taipei_today():
+    return (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
 
 
 def valid_asof(value):
@@ -195,10 +207,12 @@ def cathay_main():
     with open(HOLDINGS_PATH, encoding="utf-8") as handle:
         doc = json.load(handle)
     holdings = doc.get("holdings") or {}
+    today = _taipei_today()
+    delisted = delisted_symbols(today)
     cathay_entries = {
         sym: entry for sym, entry in holdings.items()
         if isinstance(entry, dict) and str(entry.get("issuer", "")).startswith("國泰")
-        and (only is None or sym in only)
+        and (only is None or sym in only) and sym not in delisted
     }
     excluded = {
         sym: unsupported_reason(sym, entry)
@@ -212,7 +226,6 @@ def cathay_main():
         print("[cathay-moneydj] 找不到符合條件的國泰 ETF，拒絕回報成功", file=sys.stderr)
         return 1
 
-    today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
     ok, failed = [], []
     total_rows = 0
     for index, symbol in enumerate(targets, 1):
@@ -824,7 +837,9 @@ def ftft_main():
         if nm:
             name_map.setdefault(nm, r["sym"])
 
-    fids = get_fundid_map()
+    # 已下市的 ETF（例如 00986B）不會再有月報，續抓只會讓整個來源一直失敗；既有持股保留
+    delisted = delisted_symbols(_taipei_today())
+    fids = {sym: fid for sym, fid in get_fundid_map().items() if sym not in delisted}
     urls = get_monthly_urls()
     print(f"[ftft-monthly] fundId 對照 {len(fids)} 檔；月報 {len(urls)} 份")
 

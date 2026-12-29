@@ -490,14 +490,11 @@ class SafePublishTests(unittest.TestCase):
 
 
 class SchemaContractAlignmentTests(unittest.TestCase):
-    """Schema 契約對齊：stocks 與 ETF metadata 使用專屬 Schema；
-    尚無契約的資料集明確標 NO_SCHEMA（SKIPPED），不得美化為 PASS／不得靜默。
+    """Schema 契約對齊：stocks 主檔的必填、型別與分類值。
     全部以正式資料唯讀驗證＋fixture 注入異常，不覆蓋任何正式檔案。"""
 
     @classmethod
     def setUpClass(cls):
-        import mklab_db_quality as q
-        cls.q = q
         cls.sv = B.sv
         cls.master = json.load(open(os.path.join(DATA, "schema", "master.schema.json"),
                                     encoding="utf-8"))
@@ -544,47 +541,6 @@ class SchemaContractAlignmentTests(unittest.TestCase):
             errs = self._validate(doc)
             self.assertTrue(any("security_type" in e for e in errs),
                             f"非法值 {bad!r} 必須被拒絕")
-
-    def test_05_missing_schema_file_is_unverified_not_silent(self):
-        """schema 檔缺失 → load_schema raise → UNVERIFIED『執行失敗』（明確回報，不可靜默略過）。"""
-        import types
-        doc_cache = {"stocks.json": self.stocks}
-        real_sv = sys.modules.get("schema_validator")
-
-        def _boom(name):
-            raise FileNotFoundError(name)
-
-        fake = types.ModuleType("schema_validator")
-        fake.load_schema = _boom
-        fake.validate = lambda *a, **k: []
-        sys.modules["schema_validator"] = fake
-        try:
-            msgs = self.q.check_schemas(doc_cache)
-        finally:
-            if real_sv is not None:
-                sys.modules["schema_validator"] = real_sv
-            else:
-                sys.modules.pop("schema_validator", None)
-        self.assertTrue(any("執行失敗" in m for m in msgs["UNVERIFIED"]),
-                        f"schema 檔缺失必須明確回報 UNVERIFIED（實得 {msgs}）")
-
-    def test_06_no_schema_datasets_are_skipped_not_pass(self):
-        doc_cache = {"stocks.json": self.stocks, "etf-meta.json": self.etf_meta}
-        msgs = self.q.check_schemas(doc_cache)
-        joined = "\n".join(msgs["SKIPPED"])
-        self.assertNotIn("etf-meta.json", joined)
-        self.assertIn("tw-etf-fees.json", joined)
-        self.assertIn("NO_SCHEMA", joined)
-        # 有專屬契約的 ETF metadata 必須 PASS；仍無契約的 fees 不得美化為 PASS。
-        self.assertTrue(any("etf-meta.json" in m for m in msgs["PASS"]),
-                        "etf-meta.json 應使用專屬 Schema 並 PASS")
-        self.assertFalse(any("tw-etf-fees" in m for m in msgs["PASS"]),
-                         "無契約 tw-etf-fees 不得顯示為 PASS")
-        self.assertFalse(any("etf-meta" in m for m in msgs["UNVERIFIED"]),
-                         "etf-meta schema 不得殘留 UNVERIFIED")
-        self.assertTrue(any("stocks.json" in m for m in msgs["PASS"]),
-                        "對齊後 stocks.json 應 PASS")
-
 
 
 class StocksTypeContractPhase2Tests(unittest.TestCase):

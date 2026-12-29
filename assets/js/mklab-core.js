@@ -53,6 +53,10 @@
   //   str  : 字串排序（localeCompare）
   //   html : 不排序（sortable:false），原樣輸出
   //   act  : 動作欄（移除/選取），不排序
+  const watchIcon = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+  const WATCH_DONE = `<span class="watch-add done" title="已加入自選" aria-label="已加入自選" role="img">${watchIcon('M3 8.5l3.5 3.5L13 4.5')}</span>`;
+  const escAttr = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
   const COLUMNS = {
     sym:   { label:'股票代號', type:'str', sortable:true,  fmt:r=>r.sym!=null?String(r.sym):'-' },
     name:  { label:'名稱',    type:'str', sortable:true,  fmt:r=>(r.name||r.nm||'-') },
@@ -65,6 +69,15 @@
     roe:   { label:'ROE',     type:'num', sortable:true,  fmt:r=>(r.roe!=null?Number(r.roe).toFixed(2):'-') },
     roa:   { label:'ROA',     type:'num', sortable:true,  fmt:r=>(r.roa!=null?Number(r.roa).toFixed(2):'-') },
     div:   { label:'殖利率%', type:'num', sortable:true, defDir:-1, fmt:r=>r.div!=null?Number(r.div).toFixed(2)+'%':'-' },
+    // 相對強度頁（data/tw-signals.json；分數 1～99，愈高愈強）
+    rs:         { label:'相對強度', type:'num', sortable:true, defDir:-1, fmt:r=>r.rs!=null?r.rs:'-' },
+    rs_1m:      { label:'1月分數',  type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_1m!=null?r.rs_1m:'-' },
+    rs_3m:      { label:'3月分數',  type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_3m!=null?r.rs_3m:'-' },
+    rs_12m:     { label:'12月分數', type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_12m!=null?r.rs_12m:'-' },
+    from_high:  { label:'距一年高點', type:'num', sortable:true, defDir:-1, fmt:r=>r.from_high!=null?Number(r.from_high).toFixed(1)+'%':'-' },
+    above_low:  { label:'距一年低點', type:'num', sortable:true, defDir:-1, fmt:r=>r.above_low!=null?'+'+Number(r.above_low).toFixed(1)+'%':'-' },
+    since:      { label:'進榜日',   type:'str', sortable:true, fmt:r=>r.since||'-' },
+    missing:    { label:'趨勢模板', type:'str', sortable:true, fmt:r=>r.missing||'-' },
     // 2026-11-17：DCF 估值指標（由 assets/js/valuation.js 計算，僅 DCF 分頁使用）
     val_graham: { label:'Graham',   type:'num', sortable:true, fmt:r=>r.val_graham!=null?Number(r.val_graham).toFixed(2):'-' },
     val_pe:     { label:'PE 合理價', type:'num', sortable:true, fmt:r=>r.val_pe!=null?Number(r.val_pe).toFixed(2):'-' },
@@ -132,6 +145,11 @@
     div_cash: { label:'最近現金股利(元)', type:'num', sortable:true, defDir:-1, fmt:r=>r.div_cash_latest!=null?Number(r.div_cash_latest).toFixed(2):'-' },
     rsi14: { label:'RSI(14)', type:'num', sortable:true, fmt:r=>r.rsi14!=null?r.rsi14:'-' },
     pos52w_level: { label:'52週位階(1-5)', type:'num', sortable:true, fmt:r=>r.pos52w_level!=null?r.pos52w_level:'-' },
+    // ETF 篩選頁啟用對應條件時才顯示（assets/js/etf-screener.js）
+    avg_value_1m: { label:'日均成交值(百萬)', type:'num', sortable:true, defDir:-1, fmt:r=>r.avg_value_1m!=null?Math.round(r.avg_value_1m).toLocaleString():'-' },
+    dist_freq:    { label:'配息頻率', type:'str', sortable:true, fmt:r=>r.dist_freq||'-' },
+    hold_weight:  { label:'該股權重%', type:'num', sortable:true, defDir:-1, fmt:r=>r.hold_weight!=null?Number(r.hold_weight).toFixed(2)+'%':'-' },
+    top10_weight: { label:'前十大合計%', type:'num', sortable:true, defDir:-1, fmt:r=>r.top10_weight!=null?Number(r.top10_weight).toFixed(2)+'%':'-' },
     // ETF 經理費／保管費：由 etfFee() 提供，只有官方核實值；級距算法未寫明者顯示範圍。
     management_fee: { label:'經理費%', type:'num', sortable:true, fmt:r=>feeText(r,'management_fee') },
     custody_fee:    { label:'保管費%', type:'num', sortable:true, fmt:r=>feeText(r,'custody_fee') },
@@ -152,6 +170,12 @@
     premium_discount: { label:'折溢價%', key:'premium_discount_pct', type:'pct', sortable:true, fmt:r=>r.premium_discount_pct!=null?cellPct(r.premium_discount_pct):'-' },
     ytd:   { label:'YTD',     type:'pct', sortable:true,  fmt:r=>cellPct(r.ytd) },
     cnt:   { label:'檔數',    type:'num', sortable:true,  fmt:r=>r.cnt!=null?r.cnt:'-' },
+    // 表格內的加入自選按鈕：＋＝可加入，勾＝已在自選股（樣式在 component.css 的 .watch-add）
+    watchAdd: { label:'自選', type:'act', sortable:false, fmt:r=>global.MKLAB.Watch.list().some(x=>x.sym===r.sym)
+      ? WATCH_DONE
+      : `<button type="button" class="watch-add" title="加入自選" aria-label="加入自選" data-sym="${escAttr(r.sym)}" data-name="${escAttr(r.name)}" onclick="MKLAB.Watch.addFromButton(this)">${watchIcon('M8 3v10M3 8h10')}</button>` },
+    // 自選股符合哪些已儲存的選股條件（自選股頁填入 r.screens）
+    screens: { label:'符合策略', type:'html', sortable:false, fmt:r=>r.screens || '—' },
     alert: { label:'提醒',    type:'html',sortable:false, fmt:r=>r.alert?`<span class="alert">${r.alert}</span>`:'—' },
     del:   { label:'移除',    type:'act', sortable:false, fmt:(r,ctx)=>`<span class="del" onclick="${ctx.__cb}('${r.sym}')">✕</span>` },
 
@@ -163,6 +187,8 @@
     // ── KD ──
     k_value: { label:'K值', type:'num', sortable:true, fmt:r=>r.k_value!=null?Number(r.k_value).toFixed(1):'-' },
     d_value: { label:'D值', type:'num', sortable:true, fmt:r=>r.d_value!=null?Number(r.d_value).toFixed(1):'-' },
+    vol_ratio: { label:'量比', type:'num', sortable:true, fmt:r=>r.vol_ratio!=null?Number(r.vol_ratio).toFixed(2):'-' },
+    bb_pctb: { label:'布林 %B', type:'num', sortable:true, fmt:r=>r.bb_pctb!=null?Number(r.bb_pctb).toFixed(2):'-' },
 
     // ── MACD ──
     macd_dif:  { label:'MACD DIF',  type:'num', sortable:true, fmt:r=>r.macd_dif!=null?Number(r.macd_dif).toFixed(3):'-' },
@@ -416,7 +442,7 @@
     help: {
       doc: 'mklab-stock-help.html',                  // 功能說明（使用/資料源/評分標準）
       log: 'mklab-stock-log.html',                    // 開發日誌
-      sources: 'mklab-stock-sources.html',            // 台股官方資料來源與 API 整理
+      sources: 'mklab-stock-sources.html',            // 股市數據資料來源與 API 整理
       readme: 'https://github.com/evanhsia-git/mklab-stock#readme', // GitHub README
     },
     system: {
@@ -441,7 +467,7 @@
     }
     // 舊版設定抽屜資料匯出入口已移除；八種下載統一由資料庫管理中心提供。
     h += '<h4>資料來源</h4>';
-    h += `<div class="row"><a href="${c.help.sources}">台股官方資料來源與 API 整理 ↗</a></div>`;
+    h += `<div class="row"><a href="${c.help.sources}">股市數據資料來源與 API 整理 ↗</a></div>`;
     h += '<h4>說明</h4>';
     h += `<div class="row"><a href="${c.help.doc}">功能說明（使用/資料源/評分標準）↗</a></div>`;
     h += `<div class="row"><a href="${c.help.log}">開發日誌 ↗</a></div>`;
@@ -595,6 +621,10 @@
       return DEFAULT_WATCH.map(s=>({sym:s, name:''}));
     },
     save(arr){ localStorage.setItem(WATCH_KEY, JSON.stringify(arr)); },
+    addFromButton(button){
+      this.add(button.dataset.sym, button.dataset.name);
+      button.outerHTML = WATCH_DONE;
+    },
     add(sym, name){
       const arr = this.list();
       if(arr.some(x=>x.sym===sym)) return arr;
@@ -632,6 +662,7 @@
     { key:'screener',  label:'Screener',  href:'mklab-stock-screener.html' },
     { key:'research',  label:'Research',  href:'mklab-stock-research.html' },
     { key:'industry',  label:'Industry',  href:'mklab-stock-industry.html' },
+    { key:'strength',  label:'Strength',  href:'mklab-stock-strength.html' },
     { key:'us',        label:'US',        href:'mklab-stock-us.html' },
     { key:'watchlist', label:'Watchlist', href:'mklab-stock-watchlist.html' },
     { key:'compare',   label:'Compare',   href:'mklab-stock-compare.html' },

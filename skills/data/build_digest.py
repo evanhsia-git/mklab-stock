@@ -316,7 +316,7 @@ def build_rss():
     records = _official_digests()[:MAX_RSS_ITEMS]
     items = []
     for date_key, d in records:
-        title = f"mklab-stock 每日摘要 {d['date']}"
+        title = f"mklab-stock 每日摘要 {d['date']}{'（事後補上）' if d.get('backfilled') else ''}"
         desc = digest_to_text(d).replace('\n', ' / ')
         link = f"{SITE_URL}mklab-stock-digest.html?date={date_key}"
         pub_date = datetime.fromisoformat(d['generated_at'].replace('Z', '+00:00')).strftime('%a, %d %b %Y %H:%M:%S %z')

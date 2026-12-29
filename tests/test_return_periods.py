@@ -413,6 +413,41 @@ class ReturnsCoverageRule(unittest.TestCase):
         codes = {i["code"] for i in dr.validate_snapshot({"stocks": []}, us, None)}
         self.assertNotIn("US_RETURNS_MISSING", codes)
 
-H.add_testcases([ComputeReturns, EndToEnd, CarryOver, ReturnsCoverageRule])
+class ScreenerTechnicals(unittest.TestCase):
+    """量比、布林 %B、KD／MACD 交叉（選股條件）。"""
+
+    def setUp(self):
+        import compute_indicators as ci  # noqa: E402
+        self.ci = ci
+
+    def test_cross_only_on_the_day_it_happens(self):
+        self.assertEqual(self.ci.cross([1, 3], [2, 2]), 1)
+        self.assertEqual(self.ci.cross([3, 1], [2, 2]), -1)
+        self.assertIsNone(self.ci.cross([3, 4], [2, 2]))
+        self.assertIsNone(self.ci.cross([3], [2]))
+
+    def test_bb_pctb(self):
+        closes = [10.0] * 19 + [11.0]
+        mean = sum(closes) / 20
+        sd = (sum((c - mean) ** 2 for c in closes) / 20) ** 0.5
+        self.assertEqual(self.ci.calc_bb_pctb(closes), round((11 - (mean - 2 * sd)) / (4 * sd), 2))
+        self.assertIsNone(self.ci.calc_bb_pctb([10.0] * 20))
+        self.assertIsNone(self.ci.calc_bb_pctb([10.0] * 19))
+
+    def test_vol_ratio_needs_every_day(self):
+        rows = [(f"202601{i:02d}",) for i in range(1, 22)]
+        vols = {r[0]: 100 for r in rows}
+        vols[rows[-1][0]] = 250
+        self.assertEqual(self.ci.calc_vol_ratio(rows, vols), 2.5)
+        del vols[rows[3][0]]
+        self.assertIsNone(self.ci.calc_vol_ratio(rows, vols))
+
+    def test_series_refactor_keeps_values(self):
+        closes = [100 + (i * 7) % 13 for i in range(60)]
+        self.assertEqual(self.ci.calc_macd(closes), self.ci.calc_macd(closes, self.ci.macd_series(closes)))
+        self.assertEqual(self.ci.calc_kd(closes, closes, closes), self.ci.calc_kd(closes, closes, closes, 9, self.ci.kd_series(closes, closes, closes)))
+
+
+H.add_testcases([ComputeReturns, EndToEnd, CarryOver, ReturnsCoverageRule, ScreenerTechnicals])
 
 sys.exit(H.report())

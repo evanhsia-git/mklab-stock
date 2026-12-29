@@ -23,7 +23,7 @@
   // VIX 的 20、30 是市場常用的分界，不是官方定義
   const VIX_CALM = 20, VIX_PANIC = 30, VIX_POINTS = 21;
 
-  const NOTE = '<details class="bs-note"><summary>備註</summary>' +
+  const NOTE = '<details class="bs-note"><summary title="備註" aria-label="備註"><span class="info-ico"></span></summary>' +
     '<p>本站用標普 500 動能、VIX、股債強弱、高收益債、市場廣度 5 項自行計算，不是 CNN 的分數，兩者可能不同。' +
     '資料來源：Yahoo Finance。<a class="link" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">查看 CNN 原版</a></p></details>';
   const VIX_SOURCE = '<a class="link" href="https://finance.yahoo.com/quote/%5EVIX/" target="_blank" rel="noopener">資料來源</a>';
@@ -46,6 +46,9 @@
     return [110 + radius * Math.cos(angle), 108 - radius * Math.sin(angle)].map(v => v.toFixed(1));
   }
 
+  /** 儀表兩端的說明分兩行放在圓弧外側，圖形才能佔滿欄寬又不增加高度 */
+  const sideLabel = (x, mood) => `<text x="${x}" y="88" font-size="16">極度</text><text x="${x}" y="108" font-size="16">${mood}</text>`;
+
   function gaugeHtml(rows) {
     const list = rows || [], now = list[list.length - 1];
     if (!now || !isDay(now.date) || !isNumber(now.score) || now.score < 0 || now.score > 100) return missing('美股恐懼與貪婪');
@@ -60,12 +63,12 @@
     }).join('');
     return card('美股（恐懼與貪婪/本站自算）', now.date, NOTE, `
       <div class="sg-body">
-        <svg class="sg-gauge" viewBox="0 0 220 134" role="img" aria-label="本站自算 ${score} 分，${mood.name}；0 是極度恐懼，100 是極度貪婪">
+        <div class="sg-past">${past}</div>
+        <svg class="sg-gauge" viewBox="-42 6 304 118" role="img" aria-label="本站自算 ${score} 分，${mood.name}；0 是極度恐懼，100 是極度貪婪">
           <g class="sg-arcs">${arcs}</g><circle class="sg-knob sg-${mood.cls}" cx="${x}" cy="${y}" r="11"/>
-          <g class="sg-label"><text x="32" y="131" font-size="16">極度恐懼</text><text x="188" y="131" font-size="16">極度貪婪</text></g>
+          <g class="sg-label">${sideLabel(-16, '恐懼')}${sideLabel(236, '貪婪')}</g>
           <g class="sg-value"><text x="110" y="92" font-size="46">${score}</text><text x="110" y="116" font-size="20">${mood.name}</text></g>
         </svg>
-        <div class="sg-past">${past}</div>
       </div>`);
   }
 
@@ -82,12 +85,12 @@
     const x = i => (6 + i * (right - 12) / (values.length - 1)).toFixed(1);
     const calm = y(VIX_CALM), panic = y(VIX_PANIC), last = values.length - 1;
     const zone = (cls, top, bottom, name) =>
-      `<rect class="sg-${cls}" x="0" y="${top}" width="${right}" height="${(bottom - top).toFixed(1)}"/><text x="${right + 6}" y="${((top + bottom) / 2 + 4).toFixed(1)}" font-size="11">${name}</text>`;
+      `<rect class="sg-${cls}" x="0" y="${top}" width="${right}" height="${(bottom - top).toFixed(1)}"/><text x="${right + 6}" y="${((top + bottom) / 2 + 4).toFixed(1)}" font-size="12">${name}</text>`;
     return `
       <div class="sg-chart">
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="VIX 近 ${last} 個交易日由 ${values[0]} 到 ${values[last]}">
           <g class="sg-zones">${zone('greed2', 0, panic, '恐慌')}${zone('greed', panic, calm, '警戒')}${zone('fear2', calm, H, '平靜')}
-            <text x="4" y="${panic - 3}" font-size="10">${VIX_PANIC}</text><text x="4" y="${calm - 3}" font-size="10">${VIX_CALM}</text></g>
+            <text x="4" y="${panic - 3}" font-size="11">${VIX_PANIC}</text><text x="4" y="${calm - 3}" font-size="11">${VIX_CALM}</text></g>
           <polyline points="${values.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>
           <circle class="sg-knob" cx="${x(last)}" cy="${y(values[last])}" r="4"/>
         </svg>

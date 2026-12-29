@@ -173,6 +173,30 @@ Screener「DCF 估值」分頁使用，計算邏輯集中在 `assets/js/valuatio
 
 估值公式：Graham Number = √(22.5 × EPS × 每股淨值)；PE 合理價 = EPS × 同產業中位數 PE；PB 合理價 = 每股淨值 × 同產業中位數 PB；殖利率合理價 = 每股現金股利 ÷ 目標殖利率；綜合參考價 = 上述各法中位數。
 
+## 📈 選股技術條件欄位（stocks.json，`compute_indicators.py` 產生）
+
+| 欄位 | 說明 |
+|---|---|
+| `vol_ratio` | 量比：最新一日成交股數 ÷ 前 20 個交易日平均；任一天缺量，或視窗跨過分割／減資時不寫入 |
+| `bb_pctb` | 布林 %B：（收盤 − 下軌）÷（上軌 − 下軌），20 日均線 ± 2 個母體標準差；>1 突破上軌、<0 跌破下軌 |
+| `macd_cross` | 最新一日 DIF 穿越 DEA：1 黃金交叉、-1 死亡交叉；沒有交叉時不寫入 |
+| `kd_cross` | 最新一日 K 穿越 D：同上 |
+
+## ETF 指標與評分（`data/etf-score.json`）
+
+由 `skills/data/compute_etf_score.py` 產生，只存最新一份。台股、美股分開排名，股票型與債券型分開比較。
+
+| 欄位 | 說明 |
+|------|------|
+| `status` | `ok` 有總分；`insufficient` 資料不足；`stale` 行情過期；`price_gap` 國內成分 ETF 出現超過漲跌幅限制的跳空；`not_scored` 槓桿、反向、期貨、外幣、平衡、商品型 |
+| `ret_20d`／`60d`／`120d`／`250d` | 含息報酬（%），含最新一筆在內的第 N 筆為基準 |
+| `ma20`／`ma50`／`ma200`、`rsi14`、`macd_dif`／`dea`／`hist` | 以含息還原收盤計算 |
+| `avg_amount_20d` | 原始收盤 × 成交量的 20 日平均（估算） |
+| `vol_20d`、`mdd_1y` | 年化波動率（%）、近 250 筆最大回撤（%） |
+| `score_trend` 30、`score_momentum` 30、`score_liquidity` 15、`score_stability` 25、`score` | ETF Score v1.0；缺任一計分指標即不給總分 |
+| `rank`／`group_size`、`grade` | 同市場同類名次；每 20% 一級（A～E） |
+| `price_jumps` | 海外或混合成分 ETF 單日超過 15% 的日期，只加註 |
+
 ## 🔗 相關檔案
 
 - `scripts/fetch_data.py` - 主抓取腳本 (daily/weekly/indices)

@@ -46,12 +46,44 @@ jobs:
           python scripts/build_pages.py
           grep -q '"enabled":false' "${{ runner.temp }}/pages-site-no-password/assets/admin-auth.json"
 
-  # 正式版本先跑完整的資料檢查與程式測試，沒有通過就不部署，網站停在上一版。
-  # 檢查與部署都用 github.sha（同一個 commit），不可改成 ref: main，否則可能部署到沒檢查過的版本。
-  verify:
+  # 自動觸發（daily-update 結束、補跑班接手）常常沒有任何新 commit；上一次成功部署的就是同一版時跳過。
+  # 推送與手動執行一律部署；查詢失敗也照常部署。
+  changed:
     if: >-
       github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      deployments: read
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+    steps:
+      - name: 這個版本是否已經部署
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTOMATIC: ${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]') }}
+        run: |
+          deploy=true
+          if [[ "$AUTOMATIC" == "true" ]]; then
+            last="$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=1" --jq '.[0] | "\(.id) \(.sha)"' || true)"
+            read -r id sha <<<"$last"
+            if [[ "$sha" == "$GITHUB_SHA" ]]; then
+              state="$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state' || true)"
+              if [[ "$state" == "success" ]]; then
+                deploy=false
+                echo "::notice::$GITHUB_SHA 已成功部署過，本次不重新檢查與部署。"
+              fi
+            fi
+          fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+
+  # 正式版本先跑完整的資料檢查與程式測試，沒有通過就不部署，網站停在上一版。
+  # 檢查與部署都用 github.sha（同一個 commit），不可改成 ref: main，否則可能部署到沒檢查過的版本。
+  verify:
+    needs: changed
+    if: needs.changed.outputs.deploy == 'true'
     uses: ./.github/workflows/qa-gate.yml
 
   # 由 daily-update 的 follow-up 啟動時，完成後不會發出 workflow_run，失敗要在這裡啟動通知。

@@ -162,6 +162,22 @@
     return rows.map(values => Object.fromEntries(columns.map((c, i) => [c, values[i]])));
   }
 
+  /** 美股個股 SEC 財報月檔（最多近 24 個月，最早 2025-07）→ Map<代號, 申報列[]> */
+  async function usStockFilings() {
+    const months = [];
+    for (let m = _currentMonth(); m >= '2025-07' && months.length < 24; m = _previousMonth(m)) months.push(m);
+    const docs = await Promise.all(months.map(m => json(`us-stock/financial/us-stock-financial-${m}`).catch(() => null)));
+    const bySym = new Map();
+    docs.forEach(d => {
+      const rows = d && d.columns && _namedRows(d.columns, d.financials);
+      (rows || []).forEach(r => {
+        if (!bySym.has(r.symbol)) bySym.set(r.symbol, []);
+        bySym.get(r.symbol).push(r);
+      });
+    });
+    return bySym;
+  }
+
   /**
    * P1／P2 月檔的精簡格式 → 逐列物件（指數、ETF）或指標物件（macro、alternatives，取最新一天）。
    * 名稱、市場等固定資料在頂層 symbols。舊格式原樣回傳，格式損壞回傳 null。
@@ -476,21 +492,24 @@
     return [];
   }
 
+  /** 台指期、富台指近月每日收盤（最近 14 個月，足夠算年線）：{ TX: [{ date, contract, close, change }], TWN: […] }，舊的在前 */
+  async function futures() {
+    const months = [_currentMonth()];
+    while (months.length < 14) months.push(_previousMonth(months[months.length - 1]));
+    const docs = await Promise.all(months.reverse().map(m =>
+      json(`global-market/futures/global-market-futures-${m}`).catch(() => null)));
+    const bySymbol = { TX: [], TWN: [] };
+    docs.forEach(doc => ((doc && _namedRows(doc.columns, doc.futures)) || []).forEach(r => {
+      if (bySymbol[r.symbol]) bySymbol[r.symbol].push(r);
+    }));
+    return bySymbol;
+  }
+
   /** TWII K 線（260 天） */
   function twiiKline() {
     // twii_kdata.js 已掛 window.TWII_KDATA（fetch_data.py 產出保證）
     if (global.TWII_KDATA) return Promise.resolve(global.TWII_KDATA);
     return jsData('twii_kdata.js', 'TWII_KDATA');
-  }
-
-  /**
-   * 指定日期的全市場收盤快照（data/history/{YYYYMMDD}.json，單檔含全部 1370+ 檔股票，~289KB）
-   * ⚠️ 僅在使用者主動觸發（如回測試算）時呼叫，不要在頁面載入時預先抓，避免不必要流量
-   * dateStr 格式：'20260716'（8 碼，無分隔符）
-   */
-  function historyOn(dateStr) {
-    if (!/^\d{8}$/.test(String(dateStr || ''))) return Promise.reject(new Error('historyOn: dateStr 需為 YYYYMMDD 格式'));
-    return json('history/' + dateStr).then(d => (d && Array.isArray(d.stocks)) ? d.stocks : []);
   }
 
   /** 新鮮度計算：比對檔案 mtime 與現在 */
@@ -517,6 +536,7 @@
     stocks,
     usEtfs,
     usStocks,
+    usStockFilings,
     indices,
     macro,
     businessSignal,
@@ -525,7 +545,7 @@
     usCpi,
     usMacroCalendar,
     twiiKline,
-    historyOn,
+    futures,
     freshness,
     clearCache,
     BASE,

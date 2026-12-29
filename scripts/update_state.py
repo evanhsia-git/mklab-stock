@@ -71,6 +71,8 @@ def _ensure_mklab_python() -> None:
 # 測試可透過 UPDATE_STATE_PATH 指向暫存檔，避免動到正式 fetch-log.json
 STATE_PATH = os.environ.get("UPDATE_STATE_PATH") or os.path.join(ROOT, "data", "fetch-log.json")
 TRADE_CALENDAR_PATH = os.path.join(ROOT, "data", "reference", "trade-calendar.json")
+sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+import market_holidays  # noqa: E402
 _TPEI = timezone(timedelta(hours=8))
 
 
@@ -316,7 +318,8 @@ def _last_workday(market, now=None):
         d -= timedelta(days=1)
     elif market == "us" and hourf < 16:       # 美股 16:00 美東收盤
         d -= timedelta(days=1)
-    while d.weekday() >= 5:
+    holidays = market_holidays.load(market)   # 交易所公告休市日
+    while d.weekday() >= 5 or d.isoformat() in holidays:
         d -= timedelta(days=1)
     if market == "tw":
         return _resolve_tw_day(d.isoformat(), _load_tw_cal_days())
@@ -346,6 +349,29 @@ def _valid_iso_date(v):
         return None
     # 完整比對：解析結果必須與原字串逐字相同（拒絕空白、附加文字、非零填充）
     return v if d.isoformat() == v else None
+
+
+def _only_verified_no_close(rec, day, registry_path=None):
+    """partial 的待補列是否全是官方已核實「當日有列、無收盤價」的無成交標的。
+
+    這些列永遠不會有收盤價，重跑只是白花約 10 分鐘（2026-12-29 實例：20 檔）。
+    任一市場沒有目標日資料、任一列未核實、或讀不到登錄檔，都回 False（照舊重跑）。
+    """
+    path = registry_path or os.path.join(ROOT, "data", "reference", "official-no-close-daily.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            symbols = json.load(f)["symbols"]
+        for market in (rec["markets"][m] for m in ("TWSE", "TPEX")):
+            pending = market["pending_symbols"]
+            if (market["status"] not in ("complete", "partial") or not market["rows_on_target"]
+                    or len(pending) != market["pending_rows"]):
+                return False
+            if any(p["reason"] != "missing_close" or p["price_asof"] != day
+                   or day not in symbols.get(p["sym"], {}).get("no_close", []) for p in pending):
+                return False
+        return True
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
 
 
 def check_due(task, state):
@@ -382,6 +408,8 @@ def check_due(task, state):
             if _ot and _ot == lw and _oc in ("complete", "deferred", "partial", "failed"):
                 if _oc == "complete":
                     return False, f"交易日完整性 outcome=complete 已綁定目標日 {lw}，不重跑"
+                if _oc == "partial" and _only_verified_no_close(rec, lw):
+                    return False, f"目標日 {lw} 只剩官方核實無成交的標的，不重跑"
                 return True, f"交易日完整性 outcome={_oc} 已綁定目標日 {lw}，未完整到期重跑"
         data_date = None
         if info.get("file") and info["file"].startswith("data/") and not info["file"].endswith("/"):
@@ -641,8 +669,11 @@ def cmd_holdings_refresh_meta(args):
     with open(HOLDINGS_PATH, encoding="utf-8") as f:
         doc = json.load(f)
     today = _today()
+    sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
+    from data_rules import atomic_write_json, delisted_symbols
+    delisted = delisted_symbols(today)  # 已下市的舊持股保留，但不會再更新，不計入日期摘要
     dates = [_valid_iso_date(str(v.get("asof") or "").replace("/", "-"))
-             for v in doc["holdings"].values() if isinstance(v, dict)]
+             for sym, v in doc["holdings"].items() if isinstance(v, dict) and sym not in delisted]
     known = [d for d in dates if d and d <= today]
     if not known:
         raise StateFileError("ETF 持股沒有任何有效日期，保留原 meta")
@@ -652,8 +683,6 @@ def cmd_holdings_refresh_meta(args):
                "undated_count": len(dates) - len(known)}
     if any(doc["meta"].get(k) != v for k, v in summary.items()):
         doc["meta"].update(summary)
-        sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
-        from data_rules import atomic_write_json
         atomic_write_json(HOLDINGS_PATH, doc)
     state_doc, state = _load_state()
     rec = state.setdefault("tw-etf-holdings", {})
@@ -672,7 +701,8 @@ def cmd_holdings_run(args):
     period = _holdings_period(today)
     rec = state.get("tw-etf-holdings")
     if not isinstance(rec, dict) or rec.get("period") != period:
-        rec = state["tw-etf-holdings"] = {"period": period}
+        last = rec.get("last_success") if isinstance(rec, dict) else None
+        rec = state["tw-etf-holdings"] = {"period": period, **({"last_success": last} if last else {})}
     sources = rec.setdefault("sources", {})
     dry = args.dry_run
     failures = []
@@ -762,7 +792,6 @@ def cmd_holdings_run(args):
         # Per-source evidence is saved now, but task-level success is deferred
         # until the enclosing job has passed QA Gate.
         rec["status"] = "pending_qa"
-        rec.pop("last_success", None)
     else:
         rec["status"] = "succeeded" if all_ok else (
             "partial" if successful_sources or partial_success else "failed"
@@ -807,8 +836,7 @@ def cmd_holdings_finalize(args):
             and sources[name].get("period") == period
             and sources[name].get("status") == "succeeded"
         ]
-        rec["status"] = "partial" if successful else "failed"
-        rec.pop("last_success", None)
+        rec["status"] = "partial" if successful else "failed"  # last_success 保留上次全部成功的時間
     else:
         rec["status"] = "succeeded"
         rec["last_success"] = rec["last_attempt"]

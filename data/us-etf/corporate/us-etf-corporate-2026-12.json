@@ -2,11 +2,11 @@
   "meta": {
     "data_domain": "us-etf",
     "data_category": "corporate",
-    "as_of": "2026-12-22",
-    "published_at": "2026-12-24T11:58:51+08:00",
+    "as_of": "2026-12-23",
+    "published_at": "2026-12-25T08:56:18+08:00",
     "source": "Yahoo Finance（配息、分割）",
     "schema_version": "2.0.0",
-    "record_count": 119,
+    "record_count": 120,
     "month": "2026-12",
     "market": "US"
   },
@@ -130,6 +130,7 @@
 ["VB","2026-12-22","dividend","yahoo",1.083,null],
 ["BIL","2026-12-22","dividend","yahoo",0.319,null],
 ["SPAB","2026-12-22","dividend","yahoo",0.109,null],
-["JNK","2026-12-22","dividend","yahoo",0.581,null]
+["JNK","2026-12-22","dividend","yahoo",0.581,null],
+["NOBL","2026-12-23","dividend","yahoo",0.43,null]
   ]
 }

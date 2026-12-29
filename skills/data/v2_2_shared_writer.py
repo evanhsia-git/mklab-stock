@@ -31,6 +31,7 @@ MKLAB v2.2 共用資料寫入器（skills/data/v2_2_shared_writer.py）
 
 import json
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime
@@ -259,6 +260,34 @@ def _validate_meta(meta, domain, category):
     return True, None
 
 
+_EXACT_TYPES = {"null": (type(None),), "boolean": (bool,), "number": (int, float), "array": (list,),
+                "string": (str,)}
+_DATE_TEXT = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _all_rows_valid(rows, field_types, required_fields, known_fields):
+    """整批資料列是否全部合格（逐欄一次檢查，比逐列逐格快）。
+
+    只用來放行：回傳 False 不代表有錯，交由 _validate_field_types 的逐列檢查判定並產生錯誤訊息。
+    """
+    if not all(type(r) is dict and r.keys() <= known_fields for r in rows):
+        return False
+    if any(r.get(name) is None for name in required_fields for r in rows):
+        return False
+    absent = object()
+    for name, expected in field_types.items():
+        expected = [expected] if isinstance(expected, str) else expected
+        allowed = {t for kind in expected for t in _EXACT_TYPES.get(kind, ())}
+        if "date" in expected:
+            allowed.discard(str)  # 日期欄的字串必須符合格式，下面另外檢查
+        values = [r.get(name, absent) for r in rows]
+        rest = set(map(type, values)) - allowed - {object}
+        if rest and not (rest == {str} and "date" in expected
+                         and all(map(_DATE_TEXT.match, {v for v in values if type(v) is str}))):
+            return False
+    return True
+
+
 def _validate_field_types(data_value, field_types, required_fields, optional_fields, data_key, is_object_type=False):
     """
     驗證欄位類型與必要欄位。
@@ -334,6 +363,9 @@ def _validate_field_types(data_value, field_types, required_fields, optional_fie
     all_known_fields = set(field_types.keys()) if field_types else set()
     all_known_fields.update(required_fields)
     all_known_fields.update(optional_fields)
+
+    if not is_object_type and _all_rows_valid(data_value, field_types or {}, required_fields, all_known_fields):
+        return True, None
 
     if is_object_type:
         # object 類型（如 macro）：data_value 是 dict，key 是指標識別碼（如 "usd_twd"），value 是資料物件

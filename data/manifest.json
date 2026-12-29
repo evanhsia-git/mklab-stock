@@ -19,14 +19,14 @@
     },
     "2026.json": {
      "path": "data/prices/us/2026.json",
-     "size_bytes": 17930753,
-     "sha256": "b7bdce78b5265ae199b5bf6cc627331acbf7808c2a0471155dcda652fc69f98d",
-     "records": 158986,
+     "size_bytes": 18087194,
+     "sha256": "f72ad3903c4e50567461f07b627515a2aae86248ced203cb8ed08c9cb8f05fe2",
+     "records": 160383,
      "symbols": 653,
      "status": "provisional",
-     "last_updated": "2026-12-24",
+     "last_updated": "2026-12-28",
      "date_from": "2026-01-02",
-     "date_to": "2026-12-23",
+     "date_to": "2026-12-28",
      "year": 2026
     }
    },
@@ -213,14 +213,14 @@
     },
     "2026.json": {
      "path": "data/prices/tw/2026.json",
-     "size_bytes": 14091938,
-     "sha256": "b1423d9aeff9f6cdeb75ca4ce4ea1c4b43d51170d8f1a05b20b60ed712261bca",
-     "records": 333572,
+     "size_bytes": 14213672,
+     "sha256": "b9d1fca07fb8304ee80fed54bd3e11e61626e451b704958cfc02eed33f6caea0",
+     "records": 336470,
      "symbols": 1470,
      "status": "provisional",
-     "last_updated": "2026-12-23",
+     "last_updated": "2026-12-29",
      "date_from": "2026-01-02",
-     "date_to": "2026-12-23",
+     "date_to": "2026-12-28",
      "year": 2026
     }
    }
