@@ -165,7 +165,7 @@ function selectSym(sym) {
       kv('KD-K', m.kd_k != null ? m.kd_k : '-') +
       kv('KD-D', m.kd_d != null ? m.kd_d : '-') +
     '</div>';
-  // 個股 K 線：載入 data/kline/{代號}.json；無檔案時退回大盤走勢並明確標示
+  // 個股 K 線：讀取建置時產生的個股檔；無檔案時退回大盤走勢並明確標示
   loadStockKLine(sym, STOCKS[sym] && STOCKS[sym].name);
   const finRow = Object.assign({ sym: sym }, m);
   if (!finTable) {
@@ -182,7 +182,7 @@ function selectSym(sym) {
 </main>
 
 <script>
-  // 個股 K 線（data/kline/{代號}.json，Build-Time 產生；取代大盤走勢顯示）
+  // 個股 K 線（MKLAB.returns.historyUrl；取代大盤走勢顯示）
   // klReq：每次選股遞增。較慢的舊請求（含大盤檔）不得蓋掉目前選取的個股圖。
   let klReq = 0;
   let klShowIndex = true;  // 目前應顯示大盤（未選個股，或個股沒有走勢檔）
@@ -191,7 +191,7 @@ function selectSym(sym) {
     klShowIndex = false;
     const el = document.getElementById('tvChart');
     const title = document.getElementById('chartTitle');
-    fetch('data/kline/' + encodeURIComponent(sym) + '.json', { cache: 'no-store' })
+    MKLAB.returns.historyUrl(sym).then(function (url) { return fetch(url, { cache: 'no-cache' }); })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (doc) {
         if (req !== klReq) return;

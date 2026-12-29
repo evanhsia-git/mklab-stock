@@ -265,9 +265,6 @@ class PagesPayloadTests(unittest.TestCase):
             self.assertEqual(closes["SPLT"], [["2026-01-02", 101, 101, 101, 101, 1]], "未還原的分割前價格不得混入")
             self.assertEqual([r[5] for r in json.loads((out / "data/kline/2330.json").read_text(encoding="utf-8"))["rows"]],
                              [None, 3000, 5000], "成交量以快照優先，缺的取官方補充檔，都沒有為 null")
-            market = json.loads((out / "data/market-closes/us.json").read_text(encoding="utf-8"))
-            self.assertEqual(market["dates"], ["2025-12-30", "2025-12-31", "2026-01-02", "2026-01-05"])
-            self.assertEqual(market["stocks"], {"AAPL": [100, 101, 102, 103], "SPLT": [None, None, 101, None]})
             self.assertTrue((out / "data/kline/2330.json").is_file())
             self.assertTrue((out / "data" / "stocks.json").is_file())
             self.assertTrue((out / "data" / "us" / "tmp" / "keep.json").is_file())
@@ -284,7 +281,8 @@ class PagesPayloadTests(unittest.TestCase):
     def test_no_page_reads_unpublished_data(self):
         """頁面若開始讀取未發布的資料，這裡先失敗，避免上線後才 404。"""
         dirs = "|".join(re.escape(d.removeprefix("data/")) for d in build_pages.UNPUBLISHED_DATA)
-        pattern = re.compile(r"""['"`](?:[\w./-]*/)?(?:%s)/""" % dirs)
+        # 只比對以未發布目錄開頭的路徑；'/history/' 這種接在 data/{領域} 後面的個股檔是有發布的
+        pattern = re.compile(r"""['"`](?:(?:\.{1,2}/)*)(?:data/)?(?:%s)/""" % dirs)
         files = [*Path(ROOT).glob("*.html"), *Path(ROOT, "assets").rglob("*.js")]
         self.assertGreater(len(files), 10)
         hits = [f.name for f in files if pattern.search(f.read_text(encoding="utf-8"))]

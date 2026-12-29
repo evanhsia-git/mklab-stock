@@ -47,7 +47,7 @@
 <tr><td>月營收、融資融券</td><td><code>data/market-extras.json</code></td><td><span class="ap-applied">官方</span> TWSE <code>t187ap05_L</code>、<code>MI_MARGN</code></td><td>篩選</td></tr>
 <tr><td>暫停交易、休市日</td><td><code>data/market-extras.json</code>、<code>data/reference/market-holidays.json</code></td><td><span class="ap-applied">官方</span> TWSE <code>TWTAWU</code>、<code>holidaySchedule</code>（<code>market-holidays.json</code> 依證交所公告人工登錄）</td><td>停牌標示、資料管線</td></tr>
 <tr><td>MA、RSI、KD、MACD、各期漲跌</td><td><code>data/stocks.json</code></td><td>本站用官方每日行情自算（<code>data/history/</code>）</td><td>篩選、研究</td></tr>
-<tr><td>個股日 K</td><td><code>data/kline/{代號}.json</code></td><td>本站由 <code>data/history/</code> 產生</td><td>研究、回測、報酬率比較</td></tr>
+<tr><td>個股日 K</td><td><code>data/tw-stock-twse/history/{代號}.json</code></td><td>部署時由行情月檔產生</td><td>研究、回測、報酬率比較</td></tr>
 <tr><td>產業彙總</td><td><code>data/industry.json</code></td><td>本站自算</td><td>產業</td></tr>
 <tr><td>分割、減資等公司行為</td><td><code>data/corporate-actions.json</code></td><td><span class="ap-applied">官方</span>公告登記，人工核實</td><td>回測、報酬率還原</td></tr>
 <tr><td>每日摘要、RSS</td><td><code>data/digest/digest-YYYY-MM.json</code>、<code>rss.xml</code></td><td>本站自算；大盤值取自 TWSE <code>MI_INDEX</code></td><td>每日摘要</td></tr>
@@ -67,14 +67,14 @@
 <div class="table-wrap"><table><thead><tr><th>資料</th><th>存放檔案</th><th>來源</th><th>用在哪裡</th></tr></thead><tbody>
 <tr><td>名稱、產業、PE、PB、ROE、EPS、殖利率、市值、現金流與負債</td><td><code>data/us-stock/us-stock-info.json</code>（備援 <code>data/us/us-stocks.json</code>）</td><td><span class="ap-imported">第三方</span> Yahoo Finance（yfinance）</td><td>美股、篩選（DCF 估值；自由現金流另取 <code>data/us-stock/financial/</code> 的 SEC 財報）、自選</td></tr>
 <tr><td>每日行情</td><td><code>data/us-stock/market/us-stock-market-YYYY-MM.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>美股、自選</td></tr>
-<tr><td>一年日 K</td><td><code>data/us/kline/</code>；部署時產生 <code>data/us/ohlc/</code>、<code>data/market-closes/us.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>回測、報酬率比較</td></tr>
+<tr><td>一年日 K</td><td>部署時由行情月檔產生 <code>data/us-stock/history/</code>、<code>data/market-closes/us.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>回測、報酬率比較</td></tr>
 <tr><td>抓哪些股票（成分股清單）</td><td><code>data/us/index-universe.json</code>、<code>data/index-holdings/</code></td><td><span class="ap-imported">第三方</span> Wikipedia（手動更新）＋下方指數 ETF 持股</td><td>資料管線</td></tr>
 </tbody></table></div>
 <h3>美股 ETF</h3>
 <div class="table-wrap"><table><thead><tr><th>資料</th><th>存放檔案</th><th>來源</th><th>用在哪裡</th></tr></thead><tbody>
 <tr><td>規模、費用率、殖利率、淨值、各期報酬</td><td><code>data/us-etf/us-etf-info.json</code>（備援 <code>data/us/us-etfs.json</code>）</td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>美股、首頁</td></tr>
 <tr><td>每日行情</td><td><code>data/us-etf/market/us-etf-market-YYYY-MM.json</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>美股、首頁</td></tr>
-<tr><td>一年日 K</td><td><code>data/us/kline/</code>（部署時產生 <code>data/us/ohlc/</code>）</td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>回測、報酬率比較</td></tr>
+<tr><td>一年日 K</td><td>部署時由行情月檔產生 <code>data/us-etf/history/</code></td><td><span class="ap-imported">第三方</span> Yahoo Finance</td><td>回測、報酬率比較</td></tr>
 </tbody></table></div>
 <h3>指數、全球市場、總經</h3>
 <div class="table-wrap"><table><thead><tr><th>資料</th><th>存放檔案</th><th>來源</th><th>用在哪裡</th></tr></thead><tbody>

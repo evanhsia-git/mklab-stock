@@ -31,7 +31,7 @@ function loadRows(sym) {
       const c = Number(x[4]), or = v => Number(v) > 0 ? Number(v) : c;
       return { d: String(x[0]), o: or(x[1]), h: or(x[2]), l: or(x[3]), c, v: x[5] == null ? null : Number(x[5]) };
     });
-  return returns.adjustRows(rows, returns.actionsFor(registry, sym)).rows;
+  return returns.adjustRows(rows, returns.actionsFor(((registry && registry.actions) || []).filter(a => String(a.sym) === String(sym)))).rows;
 }
 
 function strategy(rule) {
