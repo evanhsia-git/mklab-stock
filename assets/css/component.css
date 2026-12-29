@@ -527,11 +527,21 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .mc-ma button { min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: line-through; cursor: pointer; }
 .mc-ma .on button { color: var(--ink); text-decoration: none; }
 .mc-ma span:not(.on) input { opacity: .35; }
-.mc-chart { flex: 1 0 252px; min-height: 252px; overflow: hidden; }
+.mc-chart { flex: 1 1 0; min-height: 130px; overflow: hidden; }
 @media (max-width: 600px) {
-  .mc-chart { flex-basis: 226px; min-height: 226px; }
   .mc-title, .mc-seg { flex: 1 1 100%; }
   .mc-seg button { flex: 1; padding: 0; }
+}
+/* 首頁：大盤走勢卡與績效表現固定同高（並排時 330px；768px 以下上下排列、各 350px） */
+.mh-layout > * { min-width: 0; min-height: 0; }
+.mh-layout .mc-card { box-sizing: border-box; height: 100%; }
+.mh-layout .perf .cards { grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; min-height: 0; }
+#perfTable .card { display: flex; flex-direction: column; justify-content: center; min-height: 0; padding-top: 4px; padding-bottom: 4px; }
+@media (min-width: 769px) { .mh-layout { height: 330px; } }
+@media (max-width: 768px) {
+  .wrap .mh-headers, .wrap .mh-layout { grid-template-columns: 1fr; }
+  .mh-layout { grid-template-rows: 350px 350px; }
+  .mh-layout .mc-card { padding-top: 10px; padding-bottom: 10px; }
 }
 /* 美國總經：首頁卡片與歷史頁（us-macro.js）；藍、橘只區分序列與最新月份，與漲跌色無關 */
 .um-bars, .um-chart, .um-legend { --um-past: #4a7fd0; --um-now: #ee8a5c; --um-s1: #4f8ef7; --um-s2: #ea580c; }
@@ -594,7 +604,7 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .sec-note[open] .sec-note-btn { background: var(--surface); }
 .sec-note-body { padding: 2px 12px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
 #etfCatTabs { flex-wrap: wrap; gap: 4px; }
-#etfCatTabs button { flex: 0 0 auto; white-space: nowrap; }
+#etfCatTabs button { flex: 0 0 auto; white-space: nowrap; font-size: 15px; }
 
 /* 表格內的加入自選圖示：低調的圓框 */
 .watch-add { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; box-sizing: border-box; vertical-align: middle; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
@@ -642,7 +652,8 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 
 /* 電腦版：首頁 ETF 市值前 10 大與研究頁的策略區再大一級 */
 @media (min-width: 769px) {
-  #etfCatTabs button, #etfCatCount, #etf10 td { font-size: 15px; }
+  #etfCatTabs button { font-size: 17px; }
+  #etfCatCount, #etf10 td { font-size: 15px; }
   #etf10 th { font-size: 14px; }
   .page-research #rkMarket button { font-size: 16px; }
   .rk-strat button { font-size: 15px; }
