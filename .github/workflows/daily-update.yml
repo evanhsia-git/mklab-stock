@@ -498,6 +498,11 @@ jobs:
           python skills/data/fetch_etf_nav.py
           python skills/data/fetch_etf_nav.py yield
 
+      # 交易所篩選器收錄新上市 ETF 常晚數天：先用證交所基金清單建檔，費率與持股一併補上
+      - name: 新上市 ETF 自動建檔
+        if: env.RAN_TASKS != '' && steps.ctx.outputs.mode != 'dry-run'
+        run: python skills/data/seed_new_etfs.py || echo "::warning::新上市 ETF 建檔失敗，下次再試"
+
       - name: 投信持股半月制（來源失敗隔離；保留狀態並繼續其他 ETF 更新）
         id: holdings
         if: contains(env.RAN_TASKS, 'tw-etf-holdings')
@@ -765,6 +770,10 @@ jobs:
         if: contains(env.RAN_TASKS, 'us-etf-holdings')
         run: |
           python skills/data/fetch_index_holdings.py
+
+      - name: 美股指數成分股清單（個股候選池，隨每月持股一起更新）
+        if: contains(env.RAN_TASKS, 'us-etf-holdings')
+        run: python skills/data/fetch_us_universe.py || echo "::warning::指數成分股清單更新失敗，沿用既有清單"
 
       - name: QA 閘門（提交前，錯誤即中止，不推送）
         id: qa
