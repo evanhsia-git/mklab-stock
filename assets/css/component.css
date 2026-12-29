@@ -156,6 +156,19 @@ html {
 [data-theme="light"] input,
 [data-theme="light"] select { color-scheme: light; }
 
+/* 全站捲軸「隱形融合」：細、無軌道底色，只看得到灰色滑塊，深淺色各一組顏色。
+   color-scheme 讓手機等不吃自訂樣式的系統浮動捲軸也跟著主題變色。 */
+:root { color-scheme: dark; --scroll-thumb: #3a4150; --scroll-thumb-hover: #566074; }
+[data-theme="light"] { color-scheme: light; --scroll-thumb: #c9ced6; --scroll-thumb-hover: #a7aeb9; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+/* Firefox 沒有 ::-webkit-scrollbar。只給它標準屬性：Chrome 一旦讀到 scrollbar-width/color，上面的樣式就會失效 */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+}
+
 /* 動態色塊（熱力圖 / 漲跌分布長條）：顏色由 JS 依資料即時運算，
    透過 CSS 自訂屬性帶入，避免 style="background:..." 這種硬寫樣式 */
 .heat-cell { background: var(--cell-bg, transparent); text-align: center; }
@@ -433,7 +446,7 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .rk-hits:not(:empty) { margin-bottom: 10px; }
 /* 策略按鈕每排 4 個：8 個以內兩排、12 個以內三排，再多時高度固定、右側捲動 */
 .rk-strat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.rk-strat.many { max-height: 142px; overflow-y: scroll; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.rk-strat.many { max-height: 142px; overflow-y: scroll; padding-right: 6px; }
 .rk-strat button { display: flex; align-items: center; justify-content: center; gap: 0 8px; height: 40px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: 600 13px/1.3 var(--font-stack); cursor: pointer; }
 .rk-strat button:hover, .rk-strat button.on { border-color: var(--accent); }
 .rk-strat button.on { background: var(--row-hover); }
