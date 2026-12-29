@@ -3226,7 +3226,8 @@ class TimerAndLateStartTests(unittest.TestCase):
         self.assertIn("name: watchdog-timer", yml)
         self.assertIn("elapsed >= 600", yml)
         self.assertIn("needs.wait.outputs.waited == 'true'", yml)
-        self.assertIn("inputs.timer == '1' && 'timer'", yml)
+        self.assertIn("format('timer-{0}', github.run_id)", yml)  # 同組排隊的接力會卡在 queued
+        self.assertIn(".databaseId != $GITHUB_RUN_ID", yml)
 
     def test_verified_no_close_rows_do_not_rerun_tw_stock(self):
         us = self._load("update_state_noclose_test", "scripts/update_state.py")

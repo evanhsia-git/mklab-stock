@@ -39,7 +39,9 @@ permissions:
   actions: read
 
 concurrency:
-  group: watchdog-${{ inputs.timer == '1' && 'timer' || github.event.schedule || 'manual' }}
+  # 計時器每個 Run 各自一組：接力是在上一個 Run 還沒結束時啟動下一個，同組排隊的 Run 在 2026-12-29
+  # 實測一直停在 queued、沒有建立任何工作。重複的接力由下面的啟動步驟擋掉。
+  group: watchdog-${{ inputs.timer == '1' && format('timer-{0}', github.run_id) || github.event.schedule || 'manual' }}
   cancel-in-progress: false
 
 jobs:
@@ -237,12 +239,11 @@ jobs:
       - name: 接力下一次計時器
         if: ${{ !cancelled() && github.ref_name == 'main' }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
-            active=$(gh run list -R "$GITHUB_REPOSITORY" --workflow watchdog.yml --limit 30 \
-              --json status,displayTitle \
-              --jq '[.[] | select(.displayTitle == "watchdog（計時器）" and .status != "completed")] | length')
-            if (( active > 0 )); then echo "計時器接力中"; exit 0; fi
-          fi
+          # 除了自己之外已有計時器在跑或等待就不再啟動，避免接力分岔
+          active=$(gh run list -R "$GITHUB_REPOSITORY" --workflow watchdog.yml --limit 30 \
+            --json databaseId,status,displayTitle \
+            --jq "[.[] | select(.displayTitle == \"watchdog（計時器）\" and .status != \"completed\" and .databaseId != $GITHUB_RUN_ID)] | length")
+          if (( active > 0 )); then echo "計時器接力中"; exit 0; fi
           gh workflow run watchdog.yml -R "$GITHUB_REPOSITORY" --ref main \
             -f timer=1 -f dispatched_at="$(date +%s)"
 
