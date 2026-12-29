@@ -140,7 +140,8 @@ class 暫時性錯誤與重試(unittest.TestCase):
     def test_12_HTTP429_持續限流至上限(self):
         calls = []
         r = tn.send("訊息", config=cfg(),
-                    urlopen_fn=urlopen_mock_factory([make_response(429, {"ok": False})] * 5, calls))
+                    urlopen_fn=urlopen_mock_factory([make_response(429, {"ok": False})] * 5, calls),
+                    sleep_fn=lambda s: None)
         self.assertEqual(r.status, tn.FAILED)
         self.assertEqual(len(calls), tn.MAX_ATTEMPTS, "重試不得超過上限")
 
@@ -314,7 +315,8 @@ class 分派規則(unittest.TestCase):
         self.token = "github_pat_test"
 
     def test_01_daily_failure告警(self):
-        with mock.patch.object(tr, "_get", return_value=jobs_payload("daily", "failure")):
+        with mock.patch.object(tr, "_get", return_value=jobs_payload("daily", "failure")), \
+                mock.patch.object(tr.time, "sleep"):  # 不實際等待自動重試的寬限秒數
             notify, msg = tr.decide_and_build("daily-update", "failure", dict(RUN), self.token)
         self.assertTrue(notify)
         self.assertIn("每日更新失敗", msg)
@@ -453,7 +455,8 @@ class 分派規則(unittest.TestCase):
         self.assertFalse(notify)
 
     def test_06_pages_failure告警與success靜默(self):
-        n1, m1 = tr.decide_and_build("pages build and deployment", "failure", dict(RUN), self.token)
+        with mock.patch.object(tr, "_get", return_value={"jobs": []}):
+            n1, m1 = tr.decide_and_build("pages build and deployment", "failure", dict(RUN), self.token)
         self.assertTrue(n1)
         self.assertIn("網站部署失敗", m1)
         n2, _ = tr.decide_and_build("pages build and deployment", "success", dict(RUN), self.token)
@@ -592,7 +595,7 @@ class 每日系統健康檢查(unittest.TestCase):
         }
 
     def _report(self, asset_probe=None, documents=None, qa="success", pages=None, now=None,
-                calendar="known", us_sessions=None):
+                calendar="known", us_sessions=None, unreachable=()):
         # 預設：美股資料已是最近一個交易日
         us_days = [tr.dt.date(2026, 12, 3)] if us_sessions is None else us_sessions
         docs = documents or self._documents()
@@ -625,7 +628,14 @@ class 每日系統健康檢查(unittest.TestCase):
             return ({d for d in closed if d.year == year},
                     tr.dt.date(year, 1, 1), tr.dt.date(year, 12, 31))
 
-        with mock.patch.object(tr, "_fetch_json_or_none", side_effect=fetch), \
+        def raw(path):
+            if path in unreachable:
+                raise urllib.error.HTTPError(path, 503, "Backend.max_conn reached", {}, io.BytesIO(b""))
+            return docs.get(path)
+
+        fetch_ctx = (mock.patch.object(tr, "_get_raw", side_effect=raw) if unreachable
+                     else mock.patch.object(tr, "_fetch_json_or_none", side_effect=fetch))
+        with fetch_ctx, \
              mock.patch.object(tr, "_tw_holiday_knowledge", side_effect=holidays), \
              mock.patch.object(tr, "_us_sessions", return_value=us_days), \
              mock.patch.object(tr, "_head_site", side_effect=probe), \
@@ -817,6 +827,82 @@ class 每日系統健康檢查(unittest.TestCase):
         self.assertIn("台股 ETF 持股：12 月上半月只更新了一部分", msg)
         self.assertIn("失敗來源 active", msg)
         self.assertIn("狀態：✅ 正常", msg)
+
+
+class 資料讀取暫時失敗(unittest.TestCase):
+    """2026-12-27：raw.githubusercontent 回 503，報告誤寫成資料缺檔。"""
+
+    def test_503_寫讀取失敗_不寫缺檔(self):
+        helper = 每日系統健康檢查()
+        msg = helper._report(unreachable=("data/stocks.json", "data/us/us-etfs.json"))
+        self.assertIn("stocks.json：讀取失敗（伺服器暫時沒回應）", msg)
+        self.assertNotIn("缺檔", msg)
+        self.assertNotIn("資料檔不完整", msg)
+        self.assertIn("無法確認", msg.split("【網站】")[0])
+
+    def test_暫時錯誤會重試後成功(self):
+        err = urllib.error.HTTPError("x", 503, "Backend.max_conn reached", {}, io.BytesIO(b""))
+        ok = mock.MagicMock()
+        ok.__enter__.return_value.read.return_value = b'{"a": 1}'
+        with mock.patch.object(tr.urllib.request, "urlopen", side_effect=[err, err, ok]), \
+             mock.patch.object(tr.time, "sleep") as sleep:
+            tr._UNREACHABLE.clear()
+            self.assertEqual(tr._fetch_json_or_none("data/x.json"), {"a": 1})
+        self.assertEqual(sleep.call_count, 2)
+        self.assertFalse(tr._UNREACHABLE)
+
+    def test_404_不重試(self):
+        err = urllib.error.HTTPError("x", 404, "Not Found", {}, io.BytesIO(b""))
+        with mock.patch.object(tr.urllib.request, "urlopen", side_effect=err) as opened:
+            tr._UNREACHABLE.clear()
+            self.assertIsNone(tr._fetch_json_or_none("data/x.json"))
+        self.assertEqual(opened.call_count, 1)
+        self.assertFalse(tr._UNREACHABLE)
+
+
+class 自動啟動的執行(unittest.TestCase):
+    """看門狗補跑與自動重試由 GITHUB_TOKEN 啟動，完成後不會有 workflow_run，部署與通知須自行啟動。"""
+
+    ENV = {"WF_RUN_NAME": "github-pages", "WF_RUN_ID": "42", "WF_RUN_EVENT": "workflow_dispatch",
+           "WF_RUN_CONCLUSION": "failure", "WF_RUN_STARTED_AT": "", "WF_RUN_UPDATED_AT": ""}
+
+    def _run_main(self, **get):
+        with mock.patch.dict(os.environ, self.ENV), mock.patch.object(tr, "_get", **get) as api, \
+             mock.patch.object(tr, "decide_and_build", return_value=(False, "")) as decide:
+            self.assertEqual(tr.main(), 0)
+        self.assertTrue(api.call_args.args[0].endswith("/actions/runs/42"))
+        return decide.call_args.args
+
+    def test_向API補查執行時間(self):
+        name, conclusion, run, _ = self._run_main(return_value={
+            "run_started_at": "2026-12-24T07:51:49Z", "updated_at": "2026-12-24T08:14:17Z"})
+        self.assertEqual((name, conclusion), ("github-pages", "failure"))
+        self.assertEqual(run["run_started_at"], "2026-12-24T07:51:49Z")
+
+    def test_查不到時間仍照常通知(self):
+        run = self._run_main(side_effect=OSError("boom"))[2]
+        self.assertEqual(run["run_started_at"], "")
+
+    def test_補跑與重試後啟動部署與失敗通知(self):
+        def read(name):
+            with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows", name), encoding="utf-8") as fh:
+                return fh.read()
+
+        job = read("daily-update.yml").split("\n  follow-up:\n", 1)[1].split("\n  p3-untreaded-audit:\n", 1)[0]
+        needs = job.split("\n", 1)[0]
+        for name in ("tw-stock", "tw-etf", "us-stock", "us-etf", "global-market", "retry-or-report"):
+            self.assertIn(name, needs, "所有資料工作與稽核結束後才能部署")
+        self.assertIn("github.actor == 'github-actions[bot]'", job, "排程與手動執行由 workflow_run 接手，不可重複部署")
+        self.assertIn("inputs.mode != 'dry-run'", job)
+        deploy, notify = job.split("- name: 失敗且不再重試時發送通知")
+        self.assertIn("!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')", deploy)
+        self.assertIn("gh workflow run github-pages.yml --ref main", deploy)
+        self.assertIn("retried != 'true'", notify)
+        self.assertIn("gh workflow run telegram-notify.yml", notify)
+        pages = read("github-pages.yml").split("\n  notify-failure:\n", 1)[1].split("\n  deploy:\n", 1)[0]
+        self.assertIn("needs: [verify, deploy]", pages)
+        self.assertIn("gh workflow run telegram-notify.yml", pages)
+        self.assertIn("workflow_dispatch:", read("telegram-notify.yml"))
 
 
 class WatchdogAuditMessageTests(unittest.TestCase):

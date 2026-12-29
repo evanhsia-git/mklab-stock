@@ -103,7 +103,7 @@ def import_income_balance(stamp_info):
     c_year_i = find_col(ih, exact="年度")
     c_q_i = find_col(ih, exact="季別")
     c_date_i = find_col(ih, exact="出表日期")
-    c_rev = find_col(ih, exact="營業收入")
+    find_col(ih, exact="營業收入")  # 欄位改名時中止，不寫入整批空值
     c_ni_total = find_col(ih, exact="本期淨利（淨損）")
     c_eps = find_col(ih, contains="基本每股盈餘")
 
@@ -158,7 +158,7 @@ def import_income_balance(stamp_info):
         eq_p = parent_amount(dict(zip(bh, b)), EQ_PARENT_COLS, EQ_MINORITY_COLS, EQ_TOTAL_COLS) if b else None
         assets = num(b[c_assets]) if b else None
         liab = num(b[c_liab]) if b and c_liab is not None else None
-        rev = num(r[c_rev])
+        rev = revenue_amount(dict(zip(ih, r)))
         gp = num(r[c_gp]) if c_gp is not None else None
         op = num(r[c_op]) if c_op is not None else None
         # 比率型指標用「累計期間」本身即可，不需年化（年化只影響 ROE/ROA/EPS 這種規模量）。
@@ -229,6 +229,17 @@ def parent_amount(row, parent_cols, minority_cols, total_cols):
     if parent is not None or first(minority_cols):
         return parent
     return first(total_cols)
+
+
+def revenue_amount(row):
+    """營業收入。TWSE OpenAPI 的產險損益表把「保險服務結果、財務結果、其他營業結果」放在
+    營業收入、營業成本、營業費用三欄（三者相加才等於營業利益），那不是營收，回傳 None。"""
+    revenue, cost, expense, operating = (
+        num(row.get(c) or "") for c in ("營業收入", "營業成本", "營業費用", "營業利益（損失）"))
+    if None not in (revenue, cost, expense, operating) and cost + expense \
+            and abs(revenue + cost + expense - operating) <= 2:
+        return None
+    return revenue
 
 
 def compute_piotroski(cur, prev_year, prev_period_ok):

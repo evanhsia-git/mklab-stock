@@ -198,7 +198,7 @@ rh = _rtext('mklab-stock-research.html')
 check("P0-5 Research 無硬編碼價格（1050/215/1280）", not re.search(r'price\s*:\s*(1050|215|1280)\b', rh))
 
 # P0-2 篩選函式（抽出實際程式碼在 Node 執行）
-sh = _rtext('mklab-stock-screener.html')
+sh = _rtext('assets/js/screener-rules.js')
 m = re.search(r'  function passStock\(s, f\)\{.*?\n  \}\n', sh, re.S)
 check("P0-2 passStock 函式存在", m is not None)
 if m:
@@ -304,20 +304,12 @@ for _i, _line in enumerate(wf_lines):
                     break
             _condition = "\\n".join(_parts)
         jobs_if.append(_condition)
-jobs_if = [x for x in jobs_if if 'github.event.schedule' in x and 'always()' not in x and "15 11 * * 1-5" not in x]
+jobs_if = [x for x in jobs_if if 'github.event.schedule' in x and 'always()' not in x]
 check("P1-2 手動執行條件涵蓋 workflow_dispatch",
       bool(jobs_if) and all("workflow_dispatch" in x for x in jobs_if),
       f"{len(jobs_if)} 個非 always() 的 schedule 條件 job")
-audit_section = wf.split("  schedule-miss-audit:", 1)[1].split(chr(10) + "  retry-or-report:", 1)[0] if "  schedule-miss-audit:" in wf and chr(10) + "  retry-or-report:" in wf else ""
-audit_condition = audit_section.split("    if: >-" + chr(10), 1)[1].split(chr(10) + "    runs-on:", 1)[0] if "    if: >-" + chr(10) in audit_section and chr(10) + "    runs-on:" in audit_section else ""
-check("P1-2 schedule-miss-audit 僅限 19:15 schedule，且不受資料 Guard 延遲阻擋",
-      "github.event_name == 'schedule'" in audit_condition
-      and "github.event.schedule == '15 11 * * 1-5'" in audit_condition
-      and "needs.schedule-guard.outputs.allowed" not in audit_condition
-      and "needs: [schedule-guard]" not in audit_section
-      and "Asia/Taipei" in audit_section
-      and "len(eligible) == 5" in audit_section,
-      audit_condition.strip() or "schedule-miss-audit condition 未找到")
+check("漏班監控由 watchdog 班次稽核負責，daily-update 不再另開 19:15 班次",
+      "schedule-miss-audit" not in wf and "15 11 * * 1-5" not in wf)
 check("Digest P1：tw-stock 與 global-market 獨立執行，仍保留 schedule-guard 與班次限制",
       re.search(r"needs:\s*\[\s*schedule-guard\s*\]", wf) is not None
       and "needs.global-market.result" not in wf
@@ -326,7 +318,9 @@ check("Digest P1：tw-stock 與 global-market 獨立執行，仍保留 schedule-
       "tw-stock 未解除 global-market 依賴，或 schedule-guard／班次限制遺失")
 check("Digest P1：Digest 重建後才啟用來源 provenance QA",
       'echo "DIGEST_REBUILT=true" >> "$GITHUB_ENV"' in wf
-      and "--gate --digest-provenance" in wf)
+      and 'EXTRA="--digest-provenance"' in wf
+      and 'bash scripts/ci_job_gate.sh "${{ steps.ctx.outputs.mode }}" $EXTRA' in wf
+      and 'qa_gate.py --gate "$@"' in _rtext('scripts/ci_job_gate.sh'))
 qa = _rtext('.github/workflows/qa-gate.yml')
 # 正式版本必須先通過檢查才部署，且檢查與部署是同一個 commit
 pages_wf = _rtext('.github/workflows/github-pages.yml')
@@ -640,8 +634,13 @@ check("stocks.json 瘦身：指標計算不寫入 is_etf（分類以 security_ty
       and '"is_etf":' not in _rtext('skills/data/fetch_data.py'))
 # Phase 2（2026-12-09）：+chg_120d（120D 半年新欄，全站期間統一）——預算 1300→1330 KB
 # （qa_gate 官方預算 WARN 1500 KB 不變；此處是瘦身防回退的更緊警戒線）
-check("stocks.json 瘦身：單檔預算 1,330 KB（Phase 2 +chg_120d 後調升）", len(_slim_bytes) < 1330 * 1024,
+# 2026-12-24：1330→1450 KB，使用者同意暫時調高，到新架構取代 stocks.json 為止
+_slim_limit = _dr_listing.STOCKS_JSON_LIMIT_KB
+check(f"stocks.json 瘦身：單檔預算 {_slim_limit:,} KB", len(_slim_bytes) < _slim_limit * 1024,
       f"目前 {len(_slim_bytes)/1024:.0f} KB")
+_status_html = _rtext('mklab-stock-status.html')
+check("stocks.json 瘦身：管理中心顯示的上限與 data_rules 一致",
+      f'kb/{_slim_limit}*100' in _status_html and f'上限 {_slim_limit:,} KB' in _status_html)
 # 防縮排回歸（2026-11-22）：檔案必須與緊湊序列化逐位元組一致。
 # 考古：11-10 瘦身後為緊湊格式，但 agent session 的臨時腳本用 json.dump(indent=2)
 # 重寫（11-21 c4533446、11-22 3236efea），使檔案膨脹回 3,103 KB。
@@ -661,10 +660,10 @@ _p2_present = sorted({k for s in _slim_doc['stocks'] for k in s
                       if k in _PRUNED_P2 or k.startswith('official_')})
 check("stocks.json 瘦身 phase 2：已移除欄位不得回歸（official_*、無引用、ETF 費率、holdings）",
       not _p2_present, f"又出現了 {_p2_present[:8]}")
-_fee_writer = _rtext("skills/data/integrate_etf_extras.py")
-check("ETF 費率：整合腳本不得再寫入 stocks.json",
-      not re.search(r"\br\s*\[\s*['\"](?:management_fee|custody_fee|total_fee|management_fee_src|custody_fee_src)['\"]\s*\]\s*=", _fee_writer))
-_screener_source = _rtext("mklab-stock-screener.html")
+check("ETF 費率：已停用的費率投影腳本不得復活",
+      not os.path.exists("skills/data/integrate_etf_extras.py"))
+# ETF 分頁程式在 assets/js/etf-screener.js，與頁面合併檢查
+_screener_source = _rtext("mklab-stock-screener.html") + _rtext("assets/js/etf-screener.js")
 check("ETF 費率：Screener 必須從獨立 SSOT 讀取，並用共用的 MKLAB.etfFee",
       "MKLAB.data.json('tw-etf-fees')" in _screener_source
       and "MKLAB.etfFee(feeMap[m.sym])" in _screener_source
@@ -761,6 +760,10 @@ check("母公司權益：各產業欄名皆可讀，無子公司者用合計，�
       and _pa(歸屬於母公司業主之權益="70", 權益總額="80") == 70
       and _pa(權益總計="60", 非控制權益="") == 60 and _pa(權益總計="60", 非控制權益="0.00") == 60
       and _pa(權益總計="60", 非控制權益="10") is None)
+_rev = lambda *v: _iof.revenue_amount(dict(zip(("營業收入", "營業成本", "營業費用", "營業利益（損失）"), v)))
+check("營收：產險的保險服務結果被放在營業收入欄時不採用，一般公司與缺成本者照常",
+      _rev("1527731", "1380306", "-350598", "2557439") is None
+      and _rev("100", "60", "10", "30") == 100 and _rev("100", "0", "0", "100") == 100 and _rev("100", "", "10", "90") == 100)
 _r = {"price": 20.0, "eps": -1.5, "pe_official": 15.0}
 _dr.apply_pe_from_eps(_r)
 check("虧損公司（EPS≤0）pe 必為 null（不退回官方公告 PE）",
@@ -1061,13 +1064,13 @@ check("共用：黃標資料日期由 MKLAB.loadFreshness 統一載入，且失�
       'async function loadFreshness' in _rtext('assets/js/mklab-core.js')
       and '示意資料' not in _rtext('assets/js/mklab-core.js'))
 
-# 評分公式單一來源：data/scoring-config.json（前端 index.html、後端 build_digest.py、文件 help.html）
+# 評分公式單一來源：data/scoring-config.json（前端 daily-picks.js、後端 build_digest.py、文件 help.html）
 _sc = _jload('data/scoring-config.json')
 check("評分設定含 5 個評分項", len(_sc.get('components', [])) == 5, f"實際 {len(_sc.get('components', []))} 項")
 check("評分設定含公式說明與更新日",
       bool(_sc.get('meta', {}).get('formula')) and bool(_sc.get('meta', {}).get('updated')))
-_idx_txt = _rtext('index.html')
-check("前端 index.html 讀取評分設定（未硬寫舊公式）",
+_idx_txt = _rtext('assets/js/daily-picks.js')
+check("前端 daily-picks.js 讀取評分設定（未硬寫舊公式）",
       'scoring-config' in _idx_txt and 'Math.min(40, roe * 1.2)' not in _idx_txt)
 _bd_txt = _rtext('skills/data/build_digest.py')
 check("後端 build_digest.py 讀取評分設定（未硬寫舊公式）",
@@ -1246,7 +1249,7 @@ check("持股驗證：權重加總異常會被擋下（真實邏輯）", _bad_ok
 
 # 排程：資料 job 併發排隊；每週 ROE 只補非官方的一般股票
 wf2=_rtext('.github/workflows/daily-update.yml')
-check("排程併發控制（資料工作維持 data-update 群組，監控獨立隔離）", "concurrency:" in wf2 and "data-update" in wf2 and "schedule-miss-audit" in wf2)
+check("排程併發控制（資料工作維持 data-update 群組，監控獨立隔離）", "concurrency:" in wf2 and "data-update" in wf2)
 fd2=_rtext('skills/data/fetch_data.py')
 check("每週 ROE 補值排除官方財報與 ETF", 'fund_src") != "TWSE_OFFICIAL"' in fd2)
 _pr=_jload('data/index-proxy.json')
@@ -1404,8 +1407,14 @@ def _push_retry_ok():
             _sh.copy(os.path.join(seed, "scripts", fn), os.path.join(w, "scripts", fn))
 
         _seed_qa_core(w)
+        stub = os.path.join(t, "stub-bin")
+        os.makedirs(stub)
+        with open(os.path.join(stub, "sleep"), "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")  # 只略過退避等待，重試邏輯照跑
+        os.chmod(os.path.join(stub, "sleep"), 0o755)
         r = subprocess.run(["bash", "scripts/ci_commit_push.sh", "retry test", "data/stocks.json"],
-                           cwd=w, capture_output=True, text=True, timeout=300)
+                           cwd=w, capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "PATH": stub + os.pathsep + os.environ["PATH"]})
         final = json.loads(git("show", "main:data/stocks.json", cwd=os.path.join(t, "origin.git")).stdout)
         retried = "Attempt 2/5" in r.stdout
         ok = r.returncode == 0 and retried and final["stocks"][0]["price"] == 2370
@@ -1739,8 +1748,15 @@ def _git(*a, cwd):
                           cwd=cwd, capture_output=True, text=True)
 
 def _copy_repo(dst):
-    _shu.copytree(ROOT, dst, dirs_exist_ok=True,
-                  ignore=_shu.ignore_patterns(".git", "__pycache__", "raw", "qa-result.json"))
+    # 舊月份行情月檔不複製：這裡驗的是 stocks.json 的掃描行為，舊月份由閘門掃描步驟把關
+    cur = _qg.market_months.current_month()
+    base = _shu.ignore_patterns(".git", "__pycache__", "raw", "qa-result.json")
+
+    def ignore(folder, names):
+        old = {n for n in names if "-market-" in n and n.endswith(".json") and n[-12:-5] != cur}
+        return set(base(folder, names)) | (old if os.path.basename(folder) == "market" else set())
+
+    _shu.copytree(ROOT, dst, dirs_exist_ok=True, ignore=ignore)
 
 def _set_sym(d, sym, **kw):
     for s_ in d["stocks"]:
@@ -1788,18 +1804,22 @@ else:
     check("v2.2 公司行為豁免判準：只有比率吻合才豁免（planned／減資退還／比率 0 不豁免）",
           not _ca_bad, f"不符: {_ca_bad}" if _ca_bad else f"{len(_ca_cases)} 情境全符")
 
-# 2) 端到端：planned 無比率的 >30% 必須 ERROR（原整合版只 WARNING，會 ALLOW DEPLOY）
-_rep_planned, _ = _scan_copy_with(lambda d: _set_sym(
-    d, "2454", corporate_action={"status": "planned", "type": "split", "source": "test"}, chg=35.0))
+# 2)+3) 兩個端到端掃描同時執行
+from concurrent.futures import ThreadPoolExecutor as _Pool
+with _Pool(2) as _pool:
+    _f_planned = _pool.submit(_scan_copy_with, lambda d: _set_sym(
+        d, "2454", corporate_action={"status": "planned", "type": "split", "source": "test"}, chg=35.0))
+    _f_legit = _pool.submit(_scan_copy_with, lambda d: _set_sym(
+        d, "2454", corporate_action={"status": "done", "type": "split", "ratio": 4.0,
+                                     "source": "test", "resume_date": "2026-01-01"}, chg=-75.0))
+_rep_planned, _ = _f_planned.result()
+_rep_legit, _ = _f_legit.result()
 _anom = [c for c in (_rep_planned or {}).get("checks", []) if "異常漲跌" in c["name"]]
 check("v2.2 端到端：planned（無比率）+35% → ERROR 且 allow_deploy=false",
       bool(_rep_planned) and _rep_planned["allow_deploy"] is False and any(c["status"] == "ERROR" for c in _anom),
       f"allow={(_rep_planned or {}).get('allow_deploy')} 異常漲跌={[c['status'] for c in _anom]}")
 
 # 3) 端到端：比率吻合的合法 1 拆 4（-75%）必須放行，不得誤擋正確資料
-_rep_legit, _ = _scan_copy_with(lambda d: _set_sym(
-    d, "2454", corporate_action={"status": "done", "type": "split", "ratio": 4.0,
-                                 "source": "test", "resume_date": "2026-01-01"}, chg=-75.0))
 check("v2.2 端到端：比率吻合的 1 拆 4（-75%）→ allow_deploy=true（不誤擋）",
       bool(_rep_legit) and _rep_legit["allow_deploy"] is True,
       f"allow={(_rep_legit or {}).get('allow_deploy')}")
@@ -1867,8 +1887,7 @@ try:
     _copy_repo(_dst5)
     os.chmod(_tmp5, 0o755)  # 讓降權後的行程可穿越暫存目錄
     _rp5 = os.path.join(_dst5, "qa-result.json")
-    subprocess.run([sys.executable, os.path.join(_dst5, "skills", "qa-gate", "qa_gate.py"), "--json", _rp5],
-                   cwd=_dst5, capture_output=True, text=True, timeout=900)
+    open(_rp5, "w", encoding="utf-8").write('{"allow_deploy": true}')
     if not os.path.isfile(_rp5):
         check("v2.2 舊報告不可刪除時 --gate 拒絕（前置：產生舊報告失敗）", False, "fixture")
     else:
@@ -2139,46 +2158,7 @@ check("歷史回歸：ETF 保留/停牌/公司行為 unittest 組（原 etf_pres
       _p9_res.wasSuccessful(),
       f"通過 {_p9_res.testsRun - len(_p9_res.failures) - len(_p9_res.errors)}/{_p9_res.testsRun}")
 
-# (3) 資料品質修正回歸（原 tests/test_data_rules_2026_11_13.py——Phase 9 驗收發現的第 3 份
-#     未被排程執行的手動測試；檔案保留，以 unittest runner 正式納入 QA 流程）
-_dr13_spec = _ilu.spec_from_file_location(
-    "test_data_rules_2026_11_13", os.path.join(ROOT, "tests", "test_data_rules_2026_11_13.py"))
-_dr13 = _ilu.module_from_spec(_dr13_spec)
-_dr13_spec.loader.exec_module(_dr13)
-_dr13_suite = _u.defaultTestLoader.loadTestsFromModule(_dr13)
-_dr13_res = _u.TextTestRunner(verbosity=0, stream=_io.StringIO()).run(_dr13_suite)
-check("歷史回歸：資料品質修正 unittest 組（原 test_data_rules_2026_11_13，全部子項）",
-      _dr13_res.wasSuccessful(),
-      f"通過 {_dr13_res.testsRun - len(_dr13_res.failures) - len(_dr13_res.errors)}/{_dr13_res.testsRun}")
-
-# (4) Phase 10.2：其餘 7 份手動測試正式化（Phase 10 第一階段盤點發現，全部實測有效）。
-#     unittest 型用 TestLoader；check 型（sys.exit 風格）用 subprocess 以退出碼判定。
-# PR-4 合併後：market_extras → test_global_index_20d；split_schedule 併入 corporate_actions（已列）；
-# us_valuation_fields 併入 test_data_rules（已於別處載入）。此處只列仍獨立存在的檔案。
-for _name, _kind in (("test_etf_meta_2026_11_15", "unittest"),
-                     ("test_corporate_actions_2026_11_15", "unittest"),
-                     ("test_global_index_20d", "unittest"),
-                     ("test_return_periods", "check"),  # PR-7：test_us_returns 併入（unittest 方法以 Harness 記錄）
-                     ("test_sec_edgar_2026_11_24", "check")):
-    _fp = os.path.join(ROOT, "tests", _name + ".py")
-    if not os.path.exists(_fp):
-        check(f"歷史回歸：{_name}", False, "檔案不存在")
-        continue
-    if _kind == "unittest":
-        _s9 = _ilu.spec_from_file_location(_name, _fp)
-        _m9 = _ilu.module_from_spec(_s9)
-        _s9.loader.exec_module(_m9)
-        _r9 = _u.TextTestRunner(verbosity=0, stream=_io.StringIO()).run(
-            _u.defaultTestLoader.loadTestsFromModule(_m9))
-        _ok9 = _r9.wasSuccessful()
-        _n9 = _r9.testsRun
-        _d9 = f"通過 {_n9 - len(_r9.failures) - len(_r9.errors)}/{_n9}" + (f"；FAIL: {_r9.failures[0][0]}: {_r9.failures[0][1].strip().splitlines()[-1]}" if _r9.failures else "") + (f"；ERROR: {_r9.errors[0][0]}: {_r9.errors[0][1].strip().splitlines()[-1]}" if _r9.errors else "")
-    else:
-        _p9 = subprocess.run([sys.executable, _fp], capture_output=True, text=True,
-                             cwd=ROOT, timeout=240)
-        _ok9 = _p9.returncode == 0
-        _n9, _d9 = "?", f"exit={_p9.returncode}"
-    check(f"歷史回歸：{_name}（Phase 10.2 正式化）", _ok9, _d9)
+# 其他回歸測試檔由 run_all.py 各自執行；閘門（qa_gate.py --gate）的名單見 GATE_TESTS，不在本檔重跑。
 
 
 # ── Phase 3B-0：JSON-only 資料庫工具回歸（Manifest 目錄白名單、records 語意、日期正規化 provenance）──
@@ -2637,6 +2617,16 @@ check("PR73 n_* 一致性：32 產業 n_5d＝eligible∩5D 可算檔數（獨立
 check("PR73 平均重算：32 產業 chg_5d＝eligible 檔 5D 等欄平均（可獨立重現）", not _recheck_bad, f"不符 {_recheck_bad[:4]}")
 check("PR73 樣本上限：全產業 n_5d ≤ cnt（不超過成分股總數）",
       all(_ind.get('n_5d', 0) <= _ind['cnt'] for _ind in _inddoc['industry']))
+# 產業走勢線：最後一點＝同口徑報酬；停牌日沿用前一筆；不足 n 筆的個股不納入
+_t_rows = {"AA": [("20261201", 0, 0, 0, 100.0), ("20261202", 0, 0, 0, 110.0), ("20261203", 0, 0, 0, 120.0)],
+           "BB": [("20261130", 0, 0, 0, 200.0), ("20261201", 0, 0, 0, 200.0), ("20261203", 0, 0, 0, 180.0)],
+           "CC": [("20261203", 0, 0, 0, 50.0)]}
+_trend = _cymod.industry_trend(["AA", "BB", "CC"], _t_rows, 3)
+check("產業走勢線：等權平均、由舊到新、停牌沿用前一筆", _trend == [0.0, 5.0, 5.0], f"{_trend}")
+check("產業走勢線：無可用成分股回空清單", _cymod.industry_trend(["CC"], _t_rows, 3) == [])
+_t_bad = [_ind['nm'] for _ind in _inddoc['industry'] if _ind.get('chg_60d') is not None
+          and abs((_ind.get('trend_60d') or [9e9])[-1] - _ind['chg_60d']) > 0.02]
+check("產業走勢線：最後一點與 60D 報酬一致", not _t_bad, f"不符 {_t_bad[:4]}")
 # PR73 過期行情不參與（2026-12-10 Ivan 定案：依執行當下實際資料驗證，不得假設
 # 固定代號永遠沒有行情——6655/1725 在 PR #73 時點 price=null，12-10 班次起已有
 # 有效行情，硬編碼「必須排除」反而錯誤）。規則本身（industry_eligible_members）

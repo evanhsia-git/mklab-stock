@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "data_domain": "global-market",
+    "data_category": "fomc",
+    "as_of": "2026-12-09",
+    "published_at": "2026-12-24T23:13:55+08:00",
+    "source": "美國聯準會 FOMC 會議行事曆與聲明（https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm）",
+    "schema_version": "2.0.0",
+    "record_count": 10,
+    "month": "2026-12",
+    "status": "complete",
+    "note": "date 為決議日（美國日期），利率為目標區間。"
+  },
+  "columns": ["symbol", "date", "lower", "upper", "change", "votes_for", "votes_against", "dissent"],
+  "fomc": [
+["us_fomc","2025-10-29",3.75,4.0,-0.25,10,1,"Miran 主張降息 2 碼"],
+["us_fomc","2025-12-10",3.5,3.75,-0.25,9,3,"Miran 主張降息 2 碼；Goolsbee、Schmid 主張維持利率"],
+["us_fomc","2026-01-28",3.5,3.75,0.0,10,2,"Miran、Waller 主張降息 1 碼"],
+["us_fomc","2026-03-18",3.5,3.75,0.0,11,1,"Miran 主張降息 1 碼"],
+["us_fomc","2026-04-29",3.5,3.75,0.0,8,4,"Miran 主張降息 1 碼；Hammack、Kashkari、Logan 反對"],
+["us_fomc","2026-06-17",3.5,3.75,0.0,12,0,null],
+["us_fomc","2026-07-29",3.5,3.75,0.0,9,3,"Hammack、Kashkari、Logan 主張升息 1 碼"],
+["us_fomc","2026-09-16",3.75,4.0,0.25,12,0,null],
+["us_fomc","2026-10-28",3.75,4.0,0.0,10,2,"Cook、Hammack 主張升息 1 碼"],
+["us_fomc","2026-12-09",4.0,4.25,0.25,12,0,null]
+  ]
+}

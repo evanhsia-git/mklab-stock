@@ -79,6 +79,7 @@ JOB_NAMES = {
     "schedule-miss-audit": "漏班檢查",
     "retry-or-report": "每日稽核與重試",
     "p3-untreaded-audit": "資料缺口核實",
+    "follow-up": "啟動網站部署與通知",
 }
 CONCLUSION_NAMES = {
     "success": "成功", "failure": "失敗", "timed_out": "執行逾時", "cancelled": "已取消",

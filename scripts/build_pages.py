@@ -29,7 +29,8 @@ MIN_PASSWORD_LENGTH = 12
 # Repository data that no page reads (checked 2026-12-22). A page that starts
 # fetching one of these must remove it from this list first.
 MARKET_CLOSES_START = "2025-08-01"  # 台股全市場快照的起始日
-UNPUBLISHED_DATA = ("data/tmp", "data/prices", "data/us/kline", "data/raw")
+UNPUBLISHED_DATA = ("data/tmp", "data/prices", "data/us/kline", "data/raw", "data/history",
+                    "data/tw-stock-twse/shareholders")
 
 
 
@@ -94,6 +95,9 @@ def build_audit_status(data_dir: Path, now: datetime | None = None,
             status = str(gap.get("status") or "").strip().lower()
             if status not in counts:
                 raise ValueError("unknown gap status")
+            # 尚未證實的候選（status=open）算「待驗證」，不算「需要修復（已確認缺漏）」
+            if status == "open" and str(gap.get("verification_status") or "").lower() in ("candidate", "pending_verification"):
+                status = "pending_verification"
             counts[status] += 1
 
         result.update({
@@ -176,22 +180,28 @@ def ignore_unpublished(directory: str, names: list[str]) -> set[str]:
                       {ROOT / rel for rel in UNPUBLISHED_DATA}}
 
 
+def tw_volume(root: Path) -> dict[str, dict[str, int]]:
+    """台股各代號逐日成交量（股）：data/history 每日快照，沒有收錄的日期取官方補充檔。示警也用這份。"""
+    volume: dict[str, dict[str, int]] = {}
+    extra = root / "data" / "reference" / "official-volume-supplement.json"
+    if extra.is_file():
+        doc = json.loads(extra.read_text(encoding="utf-8"))
+        for sym, values in doc["stocks"].items():
+            volume[sym] = {day: v for day, v in zip(doc["dates"], values) if v is not None}
+    for path in (root / "data" / "history").glob("2*.json"):
+        day = f"{path.stem[:4]}-{path.stem[4:6]}-{path.stem[6:8]}"
+        for row in json.loads(path.read_text(encoding="utf-8")).get("stocks", []):
+            if row.get("volume") is not None:
+                volume.setdefault(row["stock_id"], {})[day] = int(row["volume"])
+    return volume
+
+
 def add_tw_volume(output_dir: Path) -> int:
     """在網站輸出的 data/kline/*.json 每列末端加上成交量（股），供回測頁的成交量策略使用。
 
     儲存庫的 K 線檔不變。來源為 data/history 每日快照，快照沒有收錄的日期取官方補充檔；都沒有時為 null。
     """
-    volume: dict[str, dict[str, int]] = {}
-    extra = ROOT / "data" / "reference" / "official-volume-supplement.json"
-    if extra.is_file():
-        doc = json.loads(extra.read_text(encoding="utf-8"))
-        for sym, values in doc["stocks"].items():
-            volume[sym] = {day: v for day, v in zip(doc["dates"], values) if v is not None}
-    for path in (ROOT / "data" / "history").glob("2*.json"):
-        day = f"{path.stem[:4]}-{path.stem[4:6]}-{path.stem[6:8]}"
-        for row in json.loads(path.read_text(encoding="utf-8")).get("stocks", []):
-            if row.get("volume") is not None:
-                volume.setdefault(row["stock_id"], {})[day] = int(row["volume"])
+    volume = tw_volume(ROOT)
     count = 0
     for path in (output_dir / "data" / "kline").glob("*.json"):
         doc = json.loads(path.read_text(encoding="utf-8"))

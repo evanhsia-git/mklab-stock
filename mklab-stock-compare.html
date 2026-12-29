@@ -182,9 +182,16 @@
     }
     return HOLD;
   }
-  function isNoise(code, name) { return NOISE.test(String(code)) || NOISE.test(String(name || '')); }
+  // 期貨名稱帶合約月份（「2026/12富時中國A50指數」「小型那斯達克100指數 2027/03」），不一定有「期貨」兩字
+  const FUT_MONTH = /^20\d{2}\/\d{2}(?!\/)|\s20\d{2}\/\d{2}$/;
+  function isNoise(code, name) { return NOISE.test(String(code)) || NOISE.test(String(name || '')) || FUT_MONTH.test(String(name || '').trim()); }
+  // 各來源的海外代號寫法不同（AAPL、AAPL US、AAPL UW 是同一檔），比對前先統一；其他市場保留市場別，避免與台股代號相撞
+  function holdKey(code) {
+    return String(code).toUpperCase().replace(/[\s.](US|U[AFNPQRVW])$/, '').replace(/[\s.](JP|JT)$/, ' JP')
+      .replace(/[\s.](KS|KP|KQ)$/, ' KS').replace(/[\s.](CH|CG|CS)$/, ' CH');
+  }
   function indOf(code) {
-    if (/[\s.][A-Z]{2}$/.test(code)) return '海外股票';
+    if (/[\s.][A-Z]{2}$/.test(code) || /^[A-Z]{1,5}$/.test(code)) return '海外股票';
     if (/^\d{4,6}[A-Z]?$/.test(code)) return IND.get(code) || '未分類';
     return '其他';
   }
@@ -202,10 +209,10 @@
              items: items };
   }
   function overlapOf(a, b) {
-    const mb = new Map(b.items.map(x => [x.c, x]));
+    const mb = new Map(b.items.map(x => [holdKey(x.c), x]));
     let inter = 0, wInter = 0;
     a.items.forEach(x => {
-      const y = mb.get(x.c);
+      const y = mb.get(holdKey(x.c));
       if (y) { inter++; if (x.w != null && y.w != null) wInter += Math.min(x.w, y.w); }
     });
     const union = a.items.length + b.items.length - inter;
@@ -271,8 +278,8 @@
     // 3) 成份股佔比矩陣
     const unionMap = new Map();
     picks.forEach(p => p.h.items.forEach(x => {
-      if (!unionMap.has(x.c)) unionMap.set(x.c, { name: x.n, w: {} });
-      unionMap.get(x.c).w[p.s] = x.w;
+      if (!unionMap.has(holdKey(x.c))) unionMap.set(holdKey(x.c), { name: x.n, w: {} });
+      unionMap.get(holdKey(x.c)).w[p.s] = x.w;
     }));
     const rows2 = Array.from(unionMap.entries()).sort((a, b) => {
       const ma = Math.max.apply(null, picks.map(p => a[1].w[p.s] == null ? 0 : a[1].w[p.s]));

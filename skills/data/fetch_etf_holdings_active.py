@@ -398,8 +398,12 @@ NAV_DATE_RE = re.compile(r'id="NAV_DATE"[^>]*value="([^"]+)"')
 def fetch_taishin(code, name):
     """台新 tsit.com.tw：SSR，代號即網址參數。NAV_DATE=基準日（PUB_DATE=公告日勿用）；
     代號 Bloomberg 式「2330 TT」剝台股後綴、海外（MU US）保留；只掃「股數」表頭之後（期貨表在前）。"""
-    t = html.unescape(_get(f"https://www.tsit.com.tw/ETF/Home/ETFSeriesDetail/{code}").text)
-    m = NAV_DATE_RE.search(t)
+    for attempt in range(3):  # 連續查詢時偶爾回沒有內容的頁面，隔幾秒再試
+        t = html.unescape(_get(f"https://www.tsit.com.tw/ETF/Home/ETFSeriesDetail/{code}").text)
+        m = NAV_DATE_RE.search(t)
+        if m:
+            break
+        time.sleep(3 * (attempt + 1))
     if not m:
         raise AdapterError(f"{code}: 台新頁面找不到 NAV_DATE")
     y, mo, d = re.match(r"\s*(\d{4})/(\d{1,2})/(\d{1,2})", m.group(1)).groups()
@@ -414,7 +418,7 @@ def fetch_taishin(code, name):
 
 
 KGI_ROW = re.compile(
-    r'<tr name="content"[^>]*>\s*<td[^>]*>\s*([0-9A-Z]{4,6})\s*</td>\s*'
+    r'<tr name="content"[^>]*>\s*<td[^>]*>\s*([0-9A-Z][0-9A-Z./]{0,9}(?:\s+[A-Z]{2})?)\s*</td>\s*'
     r'<td[^>]*>\s*([^<]+?)\s*</td>\s*<td[^>]*>\s*([\d,]+)\s*</td>\s*'
     r'<td[^>]*>\s*([\d.]+)\s*</td>')
 KGI_DATE = re.compile(r"持股比重(?:<[^>]*>|\s)*\((\d{4}/\d{2}/\d{2})\)")
@@ -426,7 +430,7 @@ def fetch_kgi(code, name):
     opt = _get("https://www.kgifund.com.tw/Fund/RedemptionList").text
     fund_id = None
     for mid, mname in re.findall(r'<option[^>]*value="([^"]+)"[^>]*>([^<]+)</option>', html.unescape(opt)):
-        if mname.strip() == name.strip():
+        if re.sub(r"\s", "", mname) == re.sub(r"\s", "", name):
             fund_id = mid
             break
     if not fund_id:
@@ -446,7 +450,7 @@ def fetch_kgi(code, name):
 
 
 SINOPAC_ROW = re.compile(
-    r"<tr>\s*<td>\s*([0-9A-Z]{4,6})\s*</td>\s*<td>\s*([^<]+?)\s*</td>"
+    r"<tr>\s*<td>\s*([0-9A-Z][0-9A-Z./]{0,9}(?:\s+[A-Z]{2})?)\s*</td>\s*<td>\s*([^<]+?)\s*</td>"
     r"\s*<td>\s*([\d,]+)\s*</td>\s*<td>\s*([\d.]+)\s*</td>")
 
 
@@ -681,22 +685,34 @@ def fetch_jpmorgan(code, name):
     raise AdapterError(f"jpmorgan: {code} 連續 8 日無資料")
 
 
-FUBON_ROW = re.compile(
-    r'<tr>\s*<td class="tac">\s*([0-9A-Z]{4,6})\s*</td>\s*<td>\s*([^<]+?)\s*</td>'
-    r'\s*<td class="tar">\s*([\d,]+)\s*</td>\s*<td class="tar">\s*[\d,]+\s*</td>'
-    r'\s*<td class="tar">\s*([\d.]+)\s*</td>')
-
-
 def fetch_fubon(code, name):
-    """富邦 websys.fsit：Assets.aspx SSR（代號/名稱/股數/市值/權重）；「資料日期：YYYY/MM/DD」為基準日。"""
+    """富邦 websys.fsit：Assets.aspx 依期貨、股票、債券、基金分表列出全部部位；「資料日期」為基準日。"""
     t = html.unescape(_get(f"https://websys.fsit.com.tw/FubonETF/Trade/Assets.aspx?stkId={code}&lan=TW").text)
     md = re.search(r"資料日期：\s*(\d{4}/\d{2}/\d{2})", t)
     if not md:
         raise AdapterError(f"{code}: 富邦頁面找不到資料日期")
-    holdings = [(c, n, float(w), int(s.replace(",", ""))) for c, n, s, w in FUBON_ROW.findall(t)]
-    if not holdings:
-        raise AdapterError(f"{code}: 富邦持股表解析為空")
-    return md.group(1).replace("/", "-"), validate_holdings(holdings, code), {}
+    rows, amount_label = [], None
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t[md.end():], re.S):
+        cells = [_strip_tags(c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(cells) != 5:
+            continue
+        if cells[4].startswith("權重"):
+            amount_label = cells[2]  # 股數、口數、面額或單位數
+            continue
+        weight, amount = to_num(cells[4]), to_num(cells[2])
+        if amount_label is None or not cells[0] or cells[0].endswith("合計"):
+            continue
+        if weight is None or not cells[1]:
+            raise AdapterError(f"{code}: 富邦持股列無法解析 {cells}")
+        rows.append([re.sub(r"\s+", " ", cells[0]).upper(), cells[1], weight,
+                     None if amount is None or amount_label == "面額" else int(amount)])
+    limit, total = _dr.etf_weight_limit(code.upper()), sum(h[2] for h in rows)
+    if not rows or not W_MIN <= abs(total) <= limit:
+        raise AdapterError(f"{code}: 權重合計 {total:.2f} 超出 {W_MIN}-{limit}")
+    if len({(h[0], h[1]) for h in rows}) != len(rows):
+        raise AdapterError(f"{code}: 富邦持股重複列出")
+    rows.sort(key=lambda h: -abs(h[2]))
+    return md.group(1).replace("/", "-"), rows, {"n": len(rows), "source_note": FULL_NOTE}
 
 
 MEGA_HIDDEN = re.compile(r'<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"')
@@ -1217,6 +1233,98 @@ def fetch_moneydj_all(code, name):
     }
 
 
+FULL_NOTE = "投信官網每日持股，含股票、期貨與債券，不含現金"
+
+_JS_VALUE = re.compile(r'"(?:[^"\\]|\\.)*"|-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_$][\w$]*')
+
+
+def _js_value(raw, table):
+    """Nuxt payload 的字面值或變數代號 → Python 值；認不得的一律視為錯誤，不猜測。"""
+    if raw.startswith('"'):
+        return json.loads(raw)
+    if raw in table:
+        return table[raw]
+    if raw in ("null", "undefined"):
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        raise AdapterError(f"nuxt: 無法解析的值 {raw[:40]}")
+
+
+def _nuxt_table(page):
+    """window.__NUXT__=(function(a,b,…){…}(值,值,…)) → {變數: 值}。只解析文字，不執行網頁的程式。"""
+    head = re.search(r"__NUXT__=\(function\(([^)]*)\)\{", page)
+    tail = page.find("</script>", head.end()) if head else -1
+    begin = page.rfind("}}(", 0, tail) if tail > 0 else -1
+    if begin < 0:
+        raise AdapterError("nuxt: 找不到頁面資料")
+    names, text, values, pos = head.group(1).split(","), page[begin + 3:tail], [], 0
+    while pos < len(text) and text[pos] != ")":
+        if text[pos] == ",":
+            pos += 1
+            continue
+        nested = re.match(r"\{\}|\[\]|void 0|Array\(\d+\)", text[pos:])
+        if nested:
+            values.append(None)
+            pos += nested.end()
+            continue
+        token = _JS_VALUE.match(text, pos)
+        if not token:
+            raise AdapterError(f"nuxt: 參數無法解析 {text[pos:pos + 40]!r}")
+        word = token.group(0)
+        values.append(word == "true" if word in ("true", "false") else _js_value(word, {}))
+        pos = token.end()
+    if len(names) != len(values):
+        raise AdapterError(f"nuxt: 變數 {len(names)} 個與值 {len(values)} 個不符")
+    return dict(zip(names, values))
+
+
+def fetch_yuanta(code, name):
+    """元大 yuantaetfs.com 持股比重頁：內嵌股票、期貨、ETF、債券四段完整權重。
+
+    基準日取同頁申購買回清單的 trandate；權重段的基金代碼、淨資產必須與清單一致，避免日期對錯資料。"""
+    page = _get(f"https://www.yuantaetfs.com/product/detail/{code}/ratio").content.decode("utf-8")
+    table = _nuxt_table(page)
+    section = re.search(r"FundWeights:\{Summary:\{([^}]*)\}(.*?\])\}", page, re.S)
+    pcf = re.search(r"PCF:\{(fundid:[^{}\[\]]*)", page)
+    if not section or not pcf:
+        raise AdapterError(f"yuanta {code}: 找不到持股權重或申購買回清單")
+
+    def fields(text):
+        return {k: _js_value(v, table) for k, v in re.findall(
+            r'([A-Za-z_]+):("(?:[^"\\]|\\.)*"|[^,{}\[\]]+)', text)}
+    summary, basket = fields(section.group(1)), fields(pcf.group(1))
+    if basket.get("markcd") != code or summary.get("code") != basket.get("fundid"):
+        raise AdapterError(f"yuanta {code}: 頁面基金代碼不符，拒絕串檔")
+    day = str(basket.get("trandate") or "")
+    if not re.fullmatch(r"20\d{6}", day):
+        raise AdapterError(f"yuanta {code}: 缺少資料日期")
+    rows = []
+    for kind, body in re.findall(r"(Stock|Future|ETF|Bond)Weights:\[(.*?)\]", section.group(2), re.S):
+        for item in re.findall(r'\{((?:"(?:[^"\\]|\\.)*"|[^{}"])*)\}', body):
+            f = fields(item)
+            if not f.get("code") or f.get("weights") is None:
+                raise AdapterError(f"yuanta {code}: 持股列缺少代號或權重 {item[:80]}")
+            ident = f"{f['code']} {f['ym']}" if kind == "Future" and f.get("ym") else str(f["code"])
+            amount = None if kind == "Bond" else f.get("qty")  # 債券是面額與市值，不是股數
+            rows.append([ident.strip().upper(), str(f.get("name") or f["code"]).strip(), float(f["weights"]),
+                         None if amount is None else int(amount)])
+    size, assets = summary.get("fundsize"), basket.get("totalav")
+    if not size or not assets or abs(size / assets - 1) > 0.01:
+        raise AdapterError(f"yuanta {code}: 權重段與清單的淨資產不一致（{size}／{assets}），日期可能不同")
+    limit = _dr.etf_weight_limit(code.upper())
+    total = sum(r[2] for r in rows)
+    if not rows or not 80 <= abs(total) <= limit:
+        raise AdapterError(f"yuanta {code}: 權重合計 {total:.2f} 超出 80-{limit}")
+    if len({(r[0], r[1]) for r in rows}) != len(rows):
+        raise AdapterError(f"yuanta {code}: 持股重複列出")
+    rows.sort(key=lambda r: -abs(r[2]))
+    return f"{day[:4]}-{day[4:6]}-{day[6:]}", rows, {
+        "n": len(rows), "scale": basket.get("totalav"), "units": basket.get("osunit"), "nav_per_unit": basket.get("nav"),
+        "source_note": FULL_NOTE}
+
+
 FETCHERS = {
     "ESUN": fetch_esun, "FUHHWA": fetch_fuhhwa, "PRESIDENT": fetch_president,
     "CAPITAL": fetch_capital, "ALLIANZ": fetch_allianz, "CTBC": fetch_ctbc,
@@ -1225,6 +1333,7 @@ FETCHERS = {
     "JPMORGAN": fetch_jpmorgan, "MEGAFUNDS": fetch_megafunds, "FUBON": fetch_fubon,
     "BLACKROCK": fetch_blackrock, "MONEYDJ_TOP10": fetch_moneydj_top10,
     "POPOSTOCK": fetch_popostock, "NSTOCK": fetch_nstock, "MONEYDJ_ALL": fetch_moneydj_all,
+    "YUANTA": fetch_yuanta,
 }
 # 來源鏈（#395 第三/四階段）：發行商官方站（ISSUER_TO_SRC）失敗時依序嘗試的備援。
 # 00996A：megafunds.com.tw 資料中心 IP 403（多次確認、不繞過）→ popostock.cc
@@ -1236,9 +1345,10 @@ FETCHERS = {
 # 不納入備援鏈，僅記錄於 docs/TAIWAN_OFFICIAL_DATA_SOURCES.md 備查。
 FALLBACK_SRCS = {
     "00996A": ["MEGAFUNDS", "POPOSTOCK", "NSTOCK"],
+    "00990A": ["YUANTA", "MONEYDJ_ALL"],
 }
 # 主動式 ETF 發行商 → fetcher（issuer 名正規化後的前綴）
-ISSUER_TO_SRC = [("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT"), ("群益", "CAPITAL"),
+ISSUER_TO_SRC = [("元大", "YUANTA"), ("玉山", "ESUN"), ("復華", "FUHHWA"), ("統一", "PRESIDENT"), ("群益", "CAPITAL"),
                  ("安聯", "ALLIANZ"), ("中信", "CTBC"), ("中國信託", "CTBC"), ("野村", "NOMURA"), ("台新", "TAISHIN"),
                  ("凱基", "KGI"), ("永豐", "SINOPAC"), ("聯博", "AB"), ("第一金", "FIRSTSEC"),
                  ("摩根", "JPMORGAN"), ("兆豐", "MEGAFUNDS"), ("富邦", "FUBON"),
@@ -1249,16 +1359,19 @@ ACTIVE_CODE_RE = re.compile(r"^00\d{3}A$")
 REFRESH_MAX_ITEMS = 100
 # 持股排程每半個月才跑一次，基準日超過這個天數就更新，否則會等到下一期
 REFRESH_AFTER_DAYS = 3
-# 非主動式 ETF 也能從官網取得完整股票持股的投信（2026-12-24 於 GitHub Runner 實測）；其餘用 MoneyDJ
-OFFICIAL_REFRESH_SRCS = {"CTBC", "FUBON", "TAISHIN", "CAPITAL", "NOMURA", "FUHHWA", "PRESIDENT", "SINOPAC"}
-OFFICIAL_REFRESH_EXCLUDED = {"00960"}  # 官網與 MoneyDJ 同日權重不同，查明前維持 MoneyDJ
+# 非主動式 ETF 也能從官網取得完整股票持股的投信（2026-12-24 於 GitHub Runner 實測）；
+# 元大、富邦的程式讀得到股票、期貨與債券，全系列適用；其餘用 MoneyDJ
+OFFICIAL_FULL_SRCS = {"YUANTA", "FUBON"}
+# 官網與 MoneyDJ 都失敗時的最後備援：nStock 每月更新，只有國內股票型 ETF 資料完整
+REFRESH_BACKUPS = ["MONEYDJ_ALL", "NSTOCK"]
+OFFICIAL_REFRESH_SRCS = {"CTBC", "KGI", "TAISHIN", "CAPITAL", "NOMURA", "FUHHWA", "PRESIDENT", "SINOPAC"}
 OFFICIAL_MIN_WEIGHT = 90.0  # 官網 adapter 只讀股票；低於此值代表另有大量期貨或債券，改用 MoneyDJ 全部持股
 
 
 def refresh_source(sym, issuer):
-    """更新既有持股時優先使用的來源：官網只用於代號為純數字或 K 尾的股票型 ETF。"""
+    """更新既有持股時優先使用的來源：元大、富邦全系列；其他投信的程式只讀股票，限代號為純數字或 K 尾的 ETF。"""
     src = next((v for k, v in ISSUER_TO_SRC if (issuer or "").startswith(k)), None)
-    if src in OFFICIAL_REFRESH_SRCS and sym not in OFFICIAL_REFRESH_EXCLUDED and re.fullmatch(r"\d+K?", sym):
+    if src in OFFICIAL_FULL_SRCS or (src in OFFICIAL_REFRESH_SRCS and re.fullmatch(r"\d+K?", sym)):
         return src
     return "MONEYDJ_ALL"
 
@@ -1293,7 +1406,7 @@ def main():
     targets, unsupported = _dr.select_etf_holding_targets(
         sdoc, doc, mdoc, ACTIVE_CODE_RE, ISSUER_TO_SRC, set(FETCHERS), only)
     print(f"[active-etf] 目標 {len(targets)} 檔：{[s for s, _, _, _ in targets]}")
-    # 其餘來源都沒更新到的 ETF（沒有基準日、沒有權重或過期，或官網可取得卻仍用 MoneyDJ）：
+    # 其餘來源都沒更新到的 ETF（沒有基準日、沒有權重、過期或前一來源失敗，或官網可取得卻仍用 MoneyDJ）：
     # 投信官網優先，失敗時改用有日期的 MoneyDJ 全部持股頁；都失敗則保留既有資料，不影響本來源的成敗
     chosen = {t[0] for t in targets}
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
@@ -1304,7 +1417,7 @@ def main():
             continue
         issuer = m.get("issuer") or entry.get("issuer") or ""
         src = refresh_source(sym, issuer)
-        if _dr.is_holding_outdated(entry, today, REFRESH_AFTER_DAYS) or (
+        if entry.get("stale") or _dr.is_holding_outdated(entry, today, REFRESH_AFTER_DAYS) or (
                 src != "MONEYDJ_ALL" and entry.get("src") == "MONEYDJ_ALL"):
             outdated.append((sym, src, m.get("name") or sym, issuer))
     refresh = {t[0] for t in outdated}
@@ -1317,7 +1430,7 @@ def main():
     for i, (sym, src, name, issuer) in enumerate(targets, 1):
         e = holdings.get(sym) or {"name": name, "market": "TWSE", "issuer": issuer}
         # 來源鏈：預設來源在前，FALLBACK_SRCS 備援在後；第一個成功者定案（src 標記真實成功來源）
-        backups = ["MONEYDJ_ALL"] if sym in refresh else FALLBACK_SRCS.get(sym, [])
+        backups = REFRESH_BACKUPS if sym in refresh else FALLBACK_SRCS.get(sym, [])
         chain = [src] + [s for s in backups if s != src]
         chain_errs = []
         try:
@@ -1327,11 +1440,12 @@ def main():
                 try:
                     found = FETCHERS[s](sym, e.get("name") or sym)
                     if sym in refresh and s != "MONEYDJ_ALL":
-                        total = sum(h[2] or 0 for h in found[1])
+                        total = abs(sum(h[2] or 0 for h in found[1]))
                         if total < OFFICIAL_MIN_WEIGHT:
-                            raise AdapterError(f"官網股票權重合計 {total:.2f}%，不足以代表整體持股")
+                            raise AdapterError(f"持股權重合計 {total:.2f}%，不足以代表整體持股")
+                    if sym in refresh and s not in REFRESH_BACKUPS:
                         found = (found[0], found[1], {
-                            **found[2], "n": len(found[1]), "source_note": "投信官網每日持股，只含股票，不含期貨與現金"})
+                            "source_note": "投信官網每日持股，只含股票，不含期貨與現金", **found[2], "n": len(found[1])})
                     data_date, items, meta = found
                     used_src = s
                     break

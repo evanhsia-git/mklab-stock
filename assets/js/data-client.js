@@ -443,21 +443,57 @@
     return { ...values, _source: source };
   }
 
+  /**
+   * 國發會景氣對策信號：最近 13 個月 [{ symbol, date, score, signal }]，舊的在前；沒有資料時回傳 []。
+   * 每月才更新一次，且每個月份檔都有完整 13 個月，因此本月檔還沒產生時直接用上個月的。
+   */
+  const businessSignal = () => _rollingRows('economics', 'tw_business_signal');
+
+  /** 美股恐懼與貪婪（本站自算）：最近至少 30 個交易日 [{ date, score, 各項百分位, vix }]，舊的在前；沒有資料時回傳 [] */
+  const usSentiment = () => _rollingRows('sentiment', 'us_fear_greed');
+
+  /** 美國 FOMC 決議：最近 10 次 [{ date, lower, upper, change, votes_for, votes_against, dissent }]，舊的在前 */
+  const fomc = () => _rollingRows('fomc', 'us_fomc');
+
+  /** 美國 CPI：{ 代號: [{ date, yoy, mom, … }] }，最近 13 個月、舊的在前；官方沒有數據的月份為 null */
+  async function usCpi() {
+    const bySymbol = {};
+    for (const r of await _rollingRows('cpi')) (bySymbol[r.symbol] = bySymbol[r.symbol] || []).push(r);
+    return bySymbol;
+  }
+
+  /** FOMC 會議與 CPI 公布時間 { fomc: [{ start, end, projections, at }], cpi: [{ month, at }] }，at 為台灣時間 */
+  const usMacroCalendar = () => json('reference/us-macro-calendar');
+
+  /** 「每個月份檔都帶最近一段期間」的類別：讀本月檔，還沒產生時讀上個月 */
+  async function _rollingRows(category, symbol) {
+    const month = _currentMonth();
+    for (const m of [month, _previousMonth(month)]) {
+      const doc = await json(`global-market/${category}/global-market-${category}-${m}`).catch(() => null);
+      const rows = doc && _namedRows(doc.columns, doc[category]);
+      if (rows && rows.length) return symbol ? rows.filter(r => r.symbol === symbol) : rows;
+    }
+    return [];
+  }
+
+  /** 台指期、富台指近月每日收盤（最近 14 個月，足夠算年線）：{ TX: [{ date, contract, close, change }], TWN: […] }，舊的在前 */
+  async function futures() {
+    const months = [_currentMonth()];
+    while (months.length < 14) months.push(_previousMonth(months[months.length - 1]));
+    const docs = await Promise.all(months.reverse().map(m =>
+      json(`global-market/futures/global-market-futures-${m}`).catch(() => null)));
+    const bySymbol = { TX: [], TWN: [] };
+    docs.forEach(doc => ((doc && _namedRows(doc.columns, doc.futures)) || []).forEach(r => {
+      if (bySymbol[r.symbol]) bySymbol[r.symbol].push(r);
+    }));
+    return bySymbol;
+  }
+
   /** TWII K 線（260 天） */
   function twiiKline() {
     // twii_kdata.js 已掛 window.TWII_KDATA（fetch_data.py 產出保證）
     if (global.TWII_KDATA) return Promise.resolve(global.TWII_KDATA);
     return jsData('twii_kdata.js', 'TWII_KDATA');
-  }
-
-  /**
-   * 指定日期的全市場收盤快照（data/history/{YYYYMMDD}.json，單檔含全部 1370+ 檔股票，~289KB）
-   * ⚠️ 僅在使用者主動觸發（如回測試算）時呼叫，不要在頁面載入時預先抓，避免不必要流量
-   * dateStr 格式：'20260716'（8 碼，無分隔符）
-   */
-  function historyOn(dateStr) {
-    if (!/^\d{8}$/.test(String(dateStr || ''))) return Promise.reject(new Error('historyOn: dateStr 需為 YYYYMMDD 格式'));
-    return json('history/' + dateStr).then(d => (d && Array.isArray(d.stocks)) ? d.stocks : []);
   }
 
   /** 新鮮度計算：比對檔案 mtime 與現在 */
@@ -486,8 +522,13 @@
     usStocks,
     indices,
     macro,
+    businessSignal,
+    usSentiment,
+    fomc,
+    usCpi,
+    usMacroCalendar,
     twiiKline,
-    historyOn,
+    futures,
     freshness,
     clearCache,
     BASE,

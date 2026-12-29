@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """美股稽核檔成長控制（append_prices）與網站發布排除 data/tmp（build_pages）。
 全部使用 tempfile fixture，不讀寫正式資料。"""
+import gzip
 import json
 import os
 import re
@@ -199,6 +200,16 @@ class AuditGrowthTests(unittest.TestCase):
                 self.assertEqual(year.read_bytes(), before)
                 bad.unlink()
 
+    def test_gzipped_old_file_is_still_read_for_dedup(self):
+        self._kline("AAA", lambda i: 9.9 if i < 150 else 10.0)
+        self._kline("BBB", lambda i: 10.0)
+        self.assertEqual(self._run()["adj_close_diffs_logged"], 1)
+        month, = self.audit.glob("corrections_us-*.jsonl")
+        with gzip.open(self.audit / "corrections_us.jsonl.gz", "wb") as f:
+            f.write(month.read_bytes())
+        month.unlink()
+        self.assertEqual(self._run()["adj_close_diffs_logged"], 0)
+
     def test_null_adj_close_in_prices_is_logged_without_crash(self):
         segments, noise = ap.summarize_adj_drift([
             {"sym": "AAA", "date": d, "existing_value": None, "source_value": 9.0,
@@ -254,8 +265,7 @@ class PagesPayloadTests(unittest.TestCase):
             self.assertEqual(closes["SPLT"], [["2026-01-02", 101, 101, 101, 101, 1]], "未還原的分割前價格不得混入")
             self.assertEqual([r[5] for r in json.loads((out / "data/kline/2330.json").read_text(encoding="utf-8"))["rows"]],
                              [None, 3000, 5000], "成交量以快照優先，缺的取官方補充檔，都沒有為 null")
-            for rel in ("data/kline/2330.json", "data/history/20261218.json"):
-                self.assertTrue((out / rel).is_file(), rel)
+            self.assertTrue((out / "data/kline/2330.json").is_file())
             self.assertTrue((out / "data" / "stocks.json").is_file())
             self.assertTrue((out / "data" / "us" / "tmp" / "keep.json").is_file())
 

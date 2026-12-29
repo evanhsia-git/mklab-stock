@@ -31,6 +31,7 @@ MKLAB v2.2 共用資料寫入器（skills/data/v2_2_shared_writer.py）
 
 import json
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime
@@ -171,7 +172,7 @@ def _load_existing_month_file(fpath: str):
 def _validate_key_fields(key_fields, domain, category):
     """驗證 key_fields 不得為空（list 類型），所有必要欄位必須存在。
 
-    當 Schema 的 key_fields 為空列表（如 macro、sentiment、economics）時，
+    當 Schema 的 key_fields 為空列表（如 macro）時，
     允許傳入空列表，因為這類資料使用 dict key 或不需要 Upsert key。
     """
     schema = SCHEMA_REGISTRY.get((domain, category), {})
@@ -259,6 +260,34 @@ def _validate_meta(meta, domain, category):
     return True, None
 
 
+_EXACT_TYPES = {"null": (type(None),), "boolean": (bool,), "number": (int, float), "array": (list,),
+                "string": (str,)}
+_DATE_TEXT = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _all_rows_valid(rows, field_types, required_fields, known_fields):
+    """整批資料列是否全部合格（逐欄一次檢查，比逐列逐格快）。
+
+    只用來放行：回傳 False 不代表有錯，交由 _validate_field_types 的逐列檢查判定並產生錯誤訊息。
+    """
+    if not all(type(r) is dict and r.keys() <= known_fields for r in rows):
+        return False
+    if any(r.get(name) is None for name in required_fields for r in rows):
+        return False
+    absent = object()
+    for name, expected in field_types.items():
+        expected = [expected] if isinstance(expected, str) else expected
+        allowed = {t for kind in expected for t in _EXACT_TYPES.get(kind, ())}
+        if "date" in expected:
+            allowed.discard(str)  # 日期欄的字串必須符合格式，下面另外檢查
+        values = [r.get(name, absent) for r in rows]
+        rest = set(map(type, values)) - allowed - {object}
+        if rest and not (rest == {str} and "date" in expected
+                         and all(map(_DATE_TEXT.match, {v for v in values if type(v) is str}))):
+            return False
+    return True
+
+
 def _validate_field_types(data_value, field_types, required_fields, optional_fields, data_key, is_object_type=False):
     """
     驗證欄位類型與必要欄位。
@@ -334,6 +363,9 @@ def _validate_field_types(data_value, field_types, required_fields, optional_fie
     all_known_fields = set(field_types.keys()) if field_types else set()
     all_known_fields.update(required_fields)
     all_known_fields.update(optional_fields)
+
+    if not is_object_type and _all_rows_valid(data_value, field_types or {}, required_fields, all_known_fields):
+        return True, None
 
     if is_object_type:
         # object 類型（如 macro）：data_value 是 dict，key 是指標識別碼（如 "usd_twd"），value 是資料物件
@@ -1550,21 +1582,21 @@ if __name__ == "__main__":
         rKa = write_month_file(
             domain="global-market",
             category="sentiment",
-            records={"fear_greed": {"value": 50}},
-            key_fields=[],
+            records=[{"symbol": "us_fear_greed", "date": "2026-12-18", "score": 50.0, "momentum": 50.0, "volatility": 50.0,
+                      "safe_haven": 50.0, "junk_bond": 50.0, "breadth": 50.0, "vix": 17.4}],
             source="測試",
             month="2026-12",
         )
         check(rKa["status"] == "complete", "K: 初始寫入成功")
         # 再次呼叫 deferred_structure，不應覆蓋
-        rKb = deferred_structure("global-market", "sentiment", source="CNN Fear & Greed", month="2026-12")
+        rKb = deferred_structure("global-market", "sentiment", source="測試", month="2026-12")
         check(rKb["status"] == "deferred", f"K: deferred 狀態為 deferred (實際: {rKb['status']})")
         check(rKb.get("skipped") is True, "K: skipped=True (因既有檔案存在)")
         # 驗證檔案內容未被取代
         sent_path = os.path.join(tmpdir, "global-market", "sentiment", "global-market-sentiment-2026-12.json")
         with open(sent_path, "r", encoding="utf-8") as fh:
             savedK = _json.load(fh)
-        check("fear_greed" in savedK.get("sentiment", {}), "K: 既有 sentiment 資料未被覆蓋")
+        check(savedK.get("sentiment") and savedK["sentiment"][0][0] == "us_fear_greed", "K: 既有 sentiment 資料未被覆蓋")
 
         # ---- 測試 L: 寫入後 Schema 驗證 ----
         print("\n--- 測試 L: 寫入後 Schema 驗證 ---")

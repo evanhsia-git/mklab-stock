@@ -27,6 +27,7 @@ Phase 1 範圍：只建立共用架構與測試。stocks.json / industry.json / 
     calculate_period_return(rows, "20D")   # → float 或 None
 """
 import datetime as dt
+from functools import lru_cache
 
 # 交易日週期：標籤 → 有效收盤筆數（含最新一筆在內的 N 筆，基準=第 N 筆）
 TRADING_DAY_PERIODS = {
@@ -55,8 +56,14 @@ def _parse_date(s):
 
     Phase 2：支援 YYYYMMDD（history/ 快照）與 YYYY-MM-DD（data/kline/ 檔）兩種
     實際存在的格式——load_kline_rows 與 load_series 合併後兩種都會出現。"""
-    t = str(s).replace("-", "").replace("/", "")
+    return _parse_compact(str(s).replace("-", "").replace("/", ""))
+
+
+@lru_cache(maxsize=None)
+def _parse_compact(t):
     try:
+        if len(t) == 8 and t.isascii() and t.isdigit():
+            return dt.date(int(t[:4]), int(t[4:6]), int(t[6:]))
         return dt.datetime.strptime(t, "%Y%m%d").date()
     except (ValueError, TypeError):
         return None

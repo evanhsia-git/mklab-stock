@@ -13,7 +13,7 @@
 
 ### 來源優先順序（依 `taiwan-etf-holdings` SKILL.md）
 
-0. **自動更新順序**（2026-12-24 起）：中信、富邦、台新、群益、野村、復華、統一、永豐的股票型 ETF 先抓投信官網，失敗或股票權重不足 90% 時改用 MoneyDJ 全部持股頁；其餘 ETF 用 MoneyDJ。規則在 `fetch_etf_holdings_active.refresh_source`。
+0. **自動更新順序**（2026-12-24 起）：投信官網 → MoneyDJ 全部持股 → nStock。元大、富邦全系列用官網；中信、台新、群益、野村、復華、統一、永豐、凱基的股票型 ETF 用官網，權重不足 90% 時改用 MoneyDJ；其餘用 MoneyDJ。規則在 `fetch_etf_holdings_active.refresh_source`，各來源實測結果見 `mklab-stock-sources.html`。
 1. **官方可直出**：富邦投信 (`websys.fsit.com.tw`), 元大投信 (`yuantaetfs.com/product/detail/<code>/ratio`)
 2. **CMoney 備援**：`https://www.cmoney.tw/etf/tw/<代號>` — Nuxt SSR，前 10 大持股
 3. **yfinance**：`yf.Ticker(code+'.TW').funds_data.top_holdings` — 股票型/主動式交叉驗證

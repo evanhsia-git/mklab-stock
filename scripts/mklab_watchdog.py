@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fcntl
+import http.client
 import json
 import math
 import os
@@ -49,6 +50,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
                                 "skills", "data"))
 from data_rules import (NEW_LISTED_GRACE_DAYS, NEW_LISTED_WINDOW_DAYS,
                           classify_new_listing_market_data)  # noqa: E402
+from verify_no_close import NoTrading, fetch_table  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from watchdog_telegram import check_report  # noqa: E402
 
@@ -58,6 +60,8 @@ REPO_SLUG = "evanhsia-git/mklab-stock"  # GitHub owner/repo 預設值（gh api �
 # PR #165（35929bd）首次將 schedule-guard 納入 daily-update；用 Git ancestry 區分歷史 Run。
 SCHEDULE_GUARD_INTRODUCED_SHA = "35929bd08e943013a4802045fdbac396859bded9"
 ONLINE_URL = "https://evanhsia-git.github.io/mklab-stock/data/stocks.json"
+REGISTRY_URL = "https://raw.githubusercontent.com/{slug}/main/data/reference/official-no-close-daily.json"
+MAX_OFFICIAL_TABLES = 4                # 登錄檔未收錄時，單次最多直接查幾張官方日行情表
 TWSE_URL = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TPEX_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
 MI_INDEX_URL = ("https://www.twse.com.tw/exchangeReport/MI_INDEX"
@@ -190,15 +194,53 @@ def _num(v):
         return None
 
 
-def load_no_close_registry():
-    """官方逐日核對結果 → {代號: 官方無收盤價或未列行情的日期集合}；讀不到時回空字典（維持待複查）。"""
-    try:
+def load_no_close_registry(timeout=30):
+    """官方逐日核對結果 → {代號: 官方無收盤價或未列行情的日期集合}。
+
+    先讀 GitHub main 的版本：行情取自線上，執行機器（如 VPS）的本機副本可能是舊的，
+    只讀本機會把當天已核實的無成交誤報為待複查。讀不到才退回本機；兩者都讀不到回空字典。
+    """
+    def online():
+        req = urllib.request.Request(REGISTRY_URL.format(slug=REPO_SLUG), headers=UA)
+        with urllib.request.urlopen(req, timeout=timeout) as f:
+            return json.loads(f.read().decode("utf-8"))
+
+    def local():
         with open(f"{REPO}/data/reference/official-no-close-daily.json", encoding="utf-8") as f:
-            symbols = json.load(f)["symbols"]
-        return {sym: set(rec.get("no_close") or []) | set(rec.get("no_row") or [])
-                for sym, rec in symbols.items()}
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return {}
+            return json.load(f)
+
+    for read in (online, local):
+        try:
+            return {sym: set(rec.get("no_close") or []) | set(rec.get("no_row") or [])
+                    for sym, rec in read()["symbols"].items()}
+        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return {}
+
+
+def confirm_no_close(doc, no_close):
+    """登錄檔尚未收錄的無收盤價標的，直接查官方當日全市場表；回傳補上核實結果的新字典。
+
+    只採用官方表「有該代號、但沒有收盤價」的結果。抓取失敗、表格不完整、查無該代號，
+    或官方其實有收盤價（＝我方漏抓）都不補，維持待複查。
+    """
+    pending = {}
+    for r in doc.get("stocks") or []:
+        sym, src, day = r.get("sym"), r.get("source"), str(r.get("price_asof") or "")
+        if (r.get("price") in (None, 0) and r.get("trading_status") != "suspended"
+                and src in VALID_SOURCES and ISO_RE.match(day) and day not in no_close.get(sym, ())):
+            pending.setdefault((src, day), []).append(sym)
+    out = dict(no_close)
+    # 新日期優先並限制張數，避免異常資料讓檢查跑太久
+    for src, day in sorted(pending, key=lambda k: k[1], reverse=True)[:MAX_OFFICIAL_TABLES]:
+        try:
+            table = fetch_table(src, day, attempts=2)
+        except (RuntimeError, NoTrading):
+            continue
+        for sym in pending[(src, day)]:
+            if sym in table and table[sym] is None:
+                out[sym] = set(out.get(sym, ())) | {day}
+    return out
 
 
 def fetch_source_dates(timeout=30):
@@ -683,7 +725,6 @@ def check_actions_running():
 SCHEDULE_AUDIT_WINDOWS = {
     "30 22 * * 1-5": ({2, 3, 4, 5, 6}, 6 * 60 + 30, 7 * 60 + 30),
     "30 9 * * 1-5": ({1, 2, 3, 4, 5}, 17 * 60 + 30, 18 * 60 + 30),
-    "15 11 * * 1-5": ({1, 2, 3, 4, 5}, 19 * 60 + 15, 20 * 60 + 15),
     "30 10 * * 6,0": ({6, 7}, 18 * 60 + 30, 19 * 60 + 30),
     "0 13 * * *": ({1, 2, 3, 4, 5, 6, 7}, 21 * 60, 22 * 60),
     "0 15 * * 1-5": ({1, 2, 3, 4, 5}, 23 * 60, 24 * 60),
@@ -694,7 +735,7 @@ SCHEDULE_AUDIT_WINDOWS = {
 SCHEDULE_AUDIT_START_AT = dt.datetime.fromisoformat("2026-12-16T14:55:13+08:00")
 # 次要班次：17:30 主班之外的監控／補跑班。缺班時只警示，不列為異常（補跑班由 due-gate 負責；
 # 資料是否新鮮由 check 模式的 freshness 檢查把關）。主班（30 9／30 22／30 10）缺班仍為 MISSING。
-SECONDARY_SCHEDULES = {"15 11 * * 1-5", "0 13 * * *", "0 15 * * 1-5"}
+SECONDARY_SCHEDULES = {"0 13 * * *", "0 15 * * 1-5"}
 # 補跑班（改由 due-gate 決定，任意時段可執行；台北平日 09–15 盤中除外）。
 CATCHUP_SCHEDULES = {"0 13 * * *", "0 15 * * 1-5"}
 # 主班晚到時 guard 以此標記放行，僅執行 due-gate 判定到期的子任務。
@@ -709,7 +750,7 @@ MISSING_GRACE = dt.timedelta(hours=12)
 # 每天都有 21:00 班次，加上 GitHub 延遲仍應在此時間內看到新 Run；更舊代表清單可能是過期快取。
 RUN_LIST_STALE_AFTER = dt.timedelta(hours=36)
 RUN_FAILED_CONCLUSIONS = {"failure", "timed_out", "startup_failure"}
-AUX_JOBS = {"p3-untreaded-audit"}  # 不更新行情的工作；單獨失敗不代表資料沒更新
+AUX_JOBS = {"p3-untreaded-audit", "follow-up"}  # 不更新行情的工作；單獨失敗不代表資料沒更新
 
 
 def parse_schedule_from_run_log(log_text):
@@ -765,6 +806,10 @@ def parse_schedule_guard_window(log_text):
     return (local, int(weekday), start_minute, end_minute)
 
 
+# 已停用的 cron：歷史 Run 仍會出現在查詢結果，不得當成未知排程告警。
+RETIRED_SCHEDULES = {"15 11 * * 1-5"}
+
+
 def audit_schedule_run(run, log_text):
     schedule = parse_schedule_from_run_log(log_text)
     schedule = LEGACY_SCHEDULE_ALIASES.get(schedule, schedule)
@@ -775,6 +820,10 @@ def audit_schedule_run(run, log_text):
               "classification": "MONITORING_FAILURE", "note": ""}
     if not schedule or schedule == "__CONFLICTING_SCHEDULES__":
         result["note"] = "log 缺少唯一且可辨識的原始 schedule"
+        return result
+    if schedule in RETIRED_SCHEDULES:
+        result["classification"] = "RETIRED"
+        result["note"] = "已停用的班次（僅歷史紀錄）"
         return result
     spec = SCHEDULE_AUDIT_WINDOWS.get(schedule)
     if not spec:
@@ -1766,7 +1815,7 @@ def main():
     else:
         # ── 2) 七大不變量（原樣）＋來源公告日 ──
         src_dates = fetch_source_dates(timeout=30)
-        no_close = load_no_close_registry()
+        no_close = confirm_no_close(doc, load_no_close_registry())
         lines, errs, mon_warns, mon_fail, stale = analyse(doc, src_dates, no_close=no_close)
         payload["lines"].extend(lines)
         payload["checks"]["integrity"] = {"data_errors": len(errs), "monitoring_warnings": mon_warns}

@@ -132,8 +132,8 @@
 | P6-1 | `prices/tw/` 的個股 | `tw-stock-twse-market` | 1,093 檔、358,971 筆，2025-07-14 起 | 見下方「台股行情轉換結果」 | [x] 2026-12-24 | [ ] |
 | P6-2 | `history/` | `tw-stock-twse-market`、`tw-etf-market` | 337 天、441,747 筆（含 ETF），2025-08-01 起 | 提供成交量，約兩成有本益比。見下方「台股行情轉換結果」 | [x] 2026-12-24 | [ ] |
 | P6-3 | `stocks.json` | `tw-stock-info`、`tw-stock-market` | 1,468 檔，含 375 檔 ETF | ETF 要分到 P5。這是依賴最多的舊檔，應最後退役；技術指標改為計算產生 | [ ] | [ ] |
-| P6-4 | `official-fundamentals.json`、`market-extras.json` | `tw-stock-financial`；融資融券進 `tw-stock-market` | 財報、股利各 1,092 檔；月營收 1,089、融資融券 1,314 檔 | 股利、停牌進 corporate；假日屬交易日曆，不放入個股 | [ ] | [ ] |
-| P6-5 | `corporate-actions.json` | `tw-stock-corporate` | 169 筆個股事件（全檔 182 筆） | 報酬計算直接使用，切換前後的還原報酬率必須一致 | [ ] | [ ] |
+| P6-4 | `official-fundamentals.json`、`market-extras.json` | `tw-stock-twse-financial`；融資融券進 `tw-stock-twse-market` | 財報、股利各 1,092 檔；月營收 1,089、融資融券 1,314 檔 | 月營收、財報、股利、停牌已由官方直接產生新檔（2026-12-24，見 `P6_TW_STOCK_FILINGS_20261224.md`），不需轉換；融資融券尚未處理。假日屬交易日曆，不放入個股 | [ ] | [ ] |
+| P6-5 | `corporate-actions.json` | `tw-stock-twse-corporate` | 169 筆個股事件（全檔 182 筆） | 新檔已由官方直接產生，2025-07-14 起的配股、減資、變更面額與登記表逐筆相同（2026-12-24）。報酬計算直接使用，切換前後的還原報酬率必須一致 | [ ] | [ ] |
 
 #### 台股行情轉換結果（2026-12-24）
 

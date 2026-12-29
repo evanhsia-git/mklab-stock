@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""P6 台灣上市個股月份檔：基本資料與每日行情 → data/tw-stock-twse/。
+"""P6 台灣上市個股月份檔：基本資料、每日行情、財務與公司事件 → data/tw-stock-twse/。
 
-    python3 skills/data/tw_stock_months.py info market
+    python3 skills/data/tw_stock_months.py info market financial corporate filing
+    python3 skills/data/tw_stock_months.py quarter    # 重新下載最近一季財報
 
 - market：價量取自 data/history 的官方每日快照，算法與台股 ETF 相同（tw_etf_months.market_rows）。每次重算當月
   （1～10 日含上月），漏跑會自動補上。本益比、股價淨值比、殖利率直接向證交所逐日查詢，每天只查一次；
   快照內的本益比是本站自行計算的，不採用
 - info：data/stocks.json 的名稱、產業、上市日、股本、股數
+- financial、quarter、corporate、filing：月營收與季財報、公司事件、重大訊息，見 tw_stock_filings.py
 
 上櫃個股目前不收錄，日後放 tw-stock-tpex。欄位定義見 v2.2-domain-separation.schema.json。
 """
@@ -20,6 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import market_months  # noqa: E402
 import tw_etf_months  # noqa: E402
+import tw_stock_filings  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
 from fetch_split_schedule import fetch_json  # noqa: E402
 
@@ -85,7 +88,12 @@ def write_info(now):
         "as_of": now.date().isoformat(), "source": "TWSE、公開資訊觀測站，從 data/stocks.json 整理"})
 
 
-STEPS = {"info": write_info, "market": write_market}
+def write_quarter(now):
+    return tw_stock_filings.write_financial(now, refresh=True)
+
+
+STEPS = {"info": write_info, "market": write_market, "financial": tw_stock_filings.write_financial,
+         "quarter": write_quarter, "corporate": tw_stock_filings.write_corporate, "filing": tw_stock_filings.write_filings}
 
 
 if __name__ == "__main__":

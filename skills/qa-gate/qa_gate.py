@@ -24,6 +24,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import multiprocessing
 import os
 import re
 import shutil
@@ -31,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,6 +47,9 @@ for _p in (os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "skills", "q
         sys.path.insert(0, _p)
 
 import v2_2_shared_writer  # noqa: E402  # 月份檔 Schema 的唯一驗證實作
+import fetch_business_signal  # noqa: E402  # 景氣燈號與分數區間的對應
+import fetch_us_sentiment  # noqa: E402  # 美股恐懼與貪婪的指標項目
+import fetch_us_macro  # noqa: E402  # FOMC、CPI 的一致性規則
 import market_months  # noqa: E402  # P1／P2 月檔的讀取規則（與讀取端共用）
 
 try:
@@ -105,6 +110,7 @@ PY_FILES = [
     "skills/data/fetch_us_data.py",
     "skills/data/fetch_us_universe.py",
     "skills/data/build_digest.py",
+    "skills/data/backfill_digest.py",
     "skills/data/data_rules.py",
     "skills/data/append_prices.py",
     "skills/data/sanitize_snapshot.py",
@@ -910,6 +916,114 @@ def _p1p2_doc_errors(doc, domain: str, category: str, data_key: str, month: str,
     return errors
 
 
+def _latest_rolling_rows(category, label, now) -> tuple:
+    """「每個月份檔都帶最近一段期間」的類別：讀本月檔，沒有就讀上個月，回傳 (資料列, errors, warns)。"""
+    month = now.strftime("%Y-%m")
+    for m in (month, market_months.previous_month(month)):
+        rel = os.path.join("data", market_months.month_path("global-market", category, m))
+        if os.path.isfile(os.path.join(ROOT, rel)):
+            break
+    else:
+        return [], [], [f"沒有可用的{label}月檔"]
+    raw = _load_json_file(rel)
+    valid, error = v2_2_shared_writer._validate_schema("global-market", category, raw)
+    if not valid:
+        return [], [f"{label}月檔不符 v2.2 Schema：{error}"], []
+    return market_months.expand_rows(raw, category)[category], [], []
+
+
+def _sentiment_findings(now) -> tuple:
+    """美股恐懼與貪婪（本站自算）：分數等於各項平均、日期遞增；過舊只警告。"""
+    rows, errors, warns = _latest_rolling_rows("sentiment", "美股恐懼與貪婪", now)
+    if not rows:
+        return errors, warns
+    for r in rows:
+        parts = [r[name] for name in fetch_us_sentiment.COMPONENTS]
+        if not all(0 <= v <= 100 for v in parts) or abs(sum(parts) / len(parts) - r["score"]) > 0.051 or r["vix"] <= 0:
+            errors.append(f"美股恐懼與貪婪 {r['date']} 的分數與各項指標不符")
+    days = [r["date"] for r in rows]
+    if days != sorted(set(days)) or days[-1] > now.strftime("%Y-%m-%d"):
+        errors.append(f"美股恐懼與貪婪的日期重複、順序錯誤或在未來：{days[-3:]}")
+    if days[-1] < (now - dt.timedelta(days=7)).strftime("%Y-%m-%d"):
+        warns.append(f"美股恐懼與貪婪停在 {days[-1]}")
+    return errors, warns
+
+
+def _economics_findings(now) -> tuple:
+    """景氣對策信號月檔：分數與官方燈號一致、月份連續。每月才發布一次，過舊只警告。"""
+    rows, errors, warns = _latest_rolling_rows("economics", "景氣對策信號", now)
+    if not rows:
+        return errors, warns
+    month = now.strftime("%Y-%m")
+    days = [r["date"] for r in rows]
+    errors = [f"景氣對策信號 {r['date']} 的分數 {r['score']} 與燈號「{r['signal']}」不符"
+              for r in rows if fetch_business_signal.signal_of(r["score"]) != r["signal"]]
+    if any(market_months.previous_month(b[:7]) != a[:7] for a, b in zip(days, days[1:])) or days[-1][:7] >= month:
+        errors.append(f"景氣對策信號月份不連續或晚於上個月：{days}")
+    # 上個月的分數本月下旬才發布，因此最新一筆最多落後兩個月
+    oldest = market_months.previous_month(market_months.previous_month(month))
+    return errors, [f"景氣對策信號停在 {days[-1][:7]}"] if days[-1][:7] < oldest else []
+
+
+def _futures_findings(now) -> tuple:
+    """台指期、富台指月檔：Schema、日期與價格合理；超過 10 天沒有新資料只警告。"""
+    errors, latest = [], {}
+    pattern = market_months.month_path("global-market", "futures", "????-??")
+    for path in sorted(glob.glob(os.path.join(ROOT, "data", pattern))):
+        name, raw = os.path.basename(path), _load_json_file(os.path.relpath(path, ROOT))
+        valid, error = v2_2_shared_writer._validate_schema("global-market", "futures", raw)
+        if not valid:
+            errors.append(f"{name} 不符 v2.2 Schema：{error}")
+            continue
+        rows = market_months.expand_rows(raw, "futures")["futures"]
+        keys = [(r["symbol"], r["date"]) for r in rows]
+        if len(keys) != len(set(keys)) or any(not r["date"].startswith(raw["meta"]["month"]) for r in rows):
+            errors.append(f"{name} 有重複或不屬於該月份的資料")
+        if any(r["symbol"] not in ("TX", "TWN") or r["close"] <= 0 or r["date"] > now.strftime("%Y-%m-%d") for r in rows):
+            errors.append(f"{name} 有未知代號、非正數價格或未來日期")
+        for symbol, day in keys:
+            latest[symbol] = max(day, latest.get(symbol, ""))
+    stale_before = (now - dt.timedelta(days=10)).strftime("%Y-%m-%d")
+    warns = [f"{symbol} 期貨停在 {latest.get(symbol, '（沒有資料）')}"
+             for symbol in ("TX", "TWN") if latest.get(symbol, "") < stale_before]
+    return errors, warns
+
+
+def _us_macro_findings(now) -> tuple:
+    """FOMC 決議與 CPI：規則與抓取程式共用；已公布卻還沒更新、CPI 時程快用完時只警告。"""
+    errors, warns, latest = [], [], {}
+    for category, label, check in (("fomc", "FOMC 決議", fetch_us_macro.check_meetings),
+                                   ("cpi", "美國 CPI", fetch_us_macro.check_cpi)):
+        rows, found_errors, found_warns = _latest_rolling_rows(category, label, now)
+        errors += found_errors
+        warns += found_warns
+        if not rows:
+            continue
+        latest[category] = rows[-1]["date"]
+        try:
+            check(rows)
+        except ValueError as e:
+            errors.append(str(e))
+        if rows[-1]["date"] > now.strftime("%Y-%m-%d"):
+            errors.append(f"{label}的日期在未來：{rows[-1]['date']}")
+    calendar = _load_json_file(os.path.join("data", "reference", "us-macro-calendar.json"))
+    if calendar is None:
+        return errors, [*warns, "沒有可用的 FOMC 與 CPI 時程檔 us-macro-calendar.json"]
+    try:
+        # 公布後給一天緩衝，讓下一班更新有機會抓到
+        due = {key: [i for i in calendar[key] if dt.datetime.fromisoformat(i["at"]) + dt.timedelta(days=1) <= now]
+               for key in ("fomc", "cpi")}
+        if "fomc" in latest and due["fomc"] and due["fomc"][-1]["end"] > latest["fomc"]:
+            warns.append(f"FOMC 決議停在 {latest['fomc']}")
+        if "cpi" in latest and due["cpi"] and due["cpi"][-1]["month"] > latest["cpi"][:7]:
+            warns.append(f"美國 CPI 停在 {latest['cpi'][:7]}")
+        if len(calendar["cpi"]) - len(due["cpi"]) < 2:
+            warns.append("CPI 公布時程快用完，請依勞工統計局時程補登 data/reference/us-macro-calendar.json")
+    except (KeyError, TypeError, ValueError) as e:
+        errors.append(f"us-macro-calendar.json 格式錯誤：{e!r}")
+    return errors, warns
+
+
 def _p1p2_findings(now=None):
     """檢查 P1／P2 月檔，回傳 (errors, warns, notes)。
 
@@ -956,6 +1070,10 @@ def _p1p2_findings(now=None):
         if stale:
             warns.append(f"{name} 超過 10 天沒有新資料：{stale}")
         notes.append(f"{name} {len(want & set(latest))}/{len(want)} 檔、{sum(len(_p1p2_points(d, data_key)) for d in docs)} 筆")
+    for findings in (_economics_findings, _sentiment_findings, _us_macro_findings, _futures_findings):
+        found_errors, found_warns = findings(now)
+        errors += found_errors
+        warns += found_warns
     # 月份檔必須在類別子資料夾，放在外層的檔案沒有程式會讀
     misplaced = sorted(os.path.basename(p) for domain in {d for d, _ in v2_2_shared_writer.SCHEMA_REGISTRY}
                        for p in glob.glob(os.path.join(ROOT, "data", domain, "*-????-??.json")))
@@ -1076,8 +1194,58 @@ def _check_tw_etf(c, month: str):
 
 
 def _check_tw_stock(c, month: str):
-    """P6 台灣上市個股：基本資料與行情，結果記入 c。"""
-    _report(c, *_tw_market_findings("tw-stock-twse", month), "tw_stock_months.py", "data/tw-stock-twse/")
+    """P6 台灣上市個股：基本資料、行情、財務與公司事件，結果記入 c。"""
+    errors, warns, note = _tw_market_findings("tw-stock-twse", month)
+    shape = (_event_month_errors("tw-stock-twse", "financial", "report_date")
+             + _event_month_errors("tw-stock-twse", "corporate", "event_date")
+             + _event_month_errors("tw-stock-twse", "shareholders", "date"))
+    errors += shape
+    if not shape:
+        rows = {k: _all_rows("tw-stock-twse", k, key) for k, key in (("financial", "financials"), ("corporate", "events"))}
+        errors += _tw_financial_errors(rows["financial"])
+        found, missing = _tw_action_findings(rows["corporate"])
+        errors += found
+        if missing:
+            warns.append(f"官方已有、公司行為登記表沒有的事件 {len(missing)} 筆（還原報酬率會不準），例 {missing[:5]}")
+    _report(c, errors, warns, note, "tw_stock_months.py", "data/tw-stock-twse/")
+
+
+def _all_rows(domain: str, category: str, key: str) -> list:
+    """某類別所有月份檔的逐列資料；呼叫前須先通過 _event_month_errors。"""
+    paths = sorted(glob.glob(os.path.join(ROOT, "data", market_months.month_path(domain, category, "????-??"))))
+    return [r for p in paths for r in market_months.expand_rows(_load_json_file(p), key)[key]]
+
+
+def _tw_financial_errors(rows: list) -> list:
+    """上市個股財務：資產等於負債加權益，月營收不可大於累計營收過多（欄位錯位時會不成立）。"""
+    bad = [f"{r['symbol']} {r['report_date']} 資產不等於負債加權益" for r in rows
+           if None not in (r["total_assets"], r["total_liabilities"], r["equity"])
+           and abs(r["total_assets"] - r["total_liabilities"] - r["equity"]) > 2]
+    bad += [f"{r['symbol']} {r['report_date']} 一月的當月與累計營收不同" for r in rows
+            if r["report_date"][5:7] == "01" and r["revenue_month"] != r["revenue_cum"]]
+    return [f"財務數值不一致 {len(bad)} 筆：{bad[:5]}"] if bad else []
+
+
+_TW_ACTION_TYPES = {"stock_dividend": "stock_dividend", "capital_reduction": "capital_reduction", "split": "split",
+                    "reverse_split": "split"}
+
+
+def _tw_action_findings(events: list):
+    """公司事件與公司行為登記表（還原報酬率使用）互相核對：(比例不同, 登記表缺少的事件)。"""
+    actions = (_load_json_file(os.path.join(ROOT, "data", "corporate-actions.json")) or {}).get("actions") or []
+    registry = {(str(a["sym"]), a.get("resume_date"), _TW_ACTION_TYPES[a["type"]]): a.get("ratio") for a in actions
+                if a.get("status") == "done" and a.get("type") in _TW_ACTION_TYPES}
+    first = min((k[1] for k in registry if k[2] == "stock_dividend"), default="")
+    errors, missing = [], []
+    for e in events:
+        if e["event_type"] not in ("stock_dividend", "capital_reduction", "split"):
+            continue
+        key = (e["symbol"], e["event_date"], e["event_type"])
+        if key not in registry:
+            missing += [" ".join(key)] if e["event_date"] >= first else []
+        elif registry[key] and abs(registry[key] / e["value"] - 1) > 0.001:
+            errors.append(f"{' '.join(key)} 官方比例 {e['value']}，登記表 {registry[key]}")
+    return ([f"公司事件比例不一致：{errors[:5]}"] if errors else []), missing
 
 
 def _ohlc_errors(rows: list) -> list:
@@ -1089,22 +1257,38 @@ def _ohlc_errors(rows: list) -> list:
 
 def _past_market_errors(domain: str, current: str) -> list:
     """current 以外的行情月檔。月檔是歷史行情的正本，每次都檢查格式、日期、漲跌幅與高低價。"""
-    errors = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "data", market_months.month_path(domain, "market", "????-??")))):
-        month = os.path.basename(path)[-12:-5]
-        if month == current:
-            continue
-        doc, schema_error = _load_compact_month(path, domain)
-        found = [schema_error] if schema_error else _month_errors(doc, domain, "market", month)
-        if not found:
-            rows = doc["market_data"]
-            found = [f"{r['symbol']} {r['date']} 收盤無效或漲跌幅與昨收不符" for r in rows
-                     if not _num(r["close"]) or r["close"] <= 0
-                     or r["prev_close"] and abs((r["close"] / r["prev_close"] - 1) * 100 - (r["chg_pct"] or 0)) > 0.02]
-            found += _ohlc_errors(rows)
-        if found:
-            errors.append(f"{month} 行情月檔：{found[:5]}")
-    return errors
+    pattern = os.path.join(ROOT, "data", market_months.month_path(domain, "market", "????-??"))
+    jobs = [(domain, path) for path in sorted(glob.glob(pattern)) if os.path.basename(path)[-12:-5] != current]
+    return [error for found in _map_processes(_past_month_errors, jobs) for error in found]
+
+
+def _past_month_errors(job: tuple) -> list:
+    """單一歷史行情月檔的檢查；job = (領域, 路徑)。"""
+    domain, path = job
+    month = os.path.basename(path)[-12:-5]
+    doc, schema_error = _load_compact_month(path, domain)
+    found = [schema_error] if schema_error else _month_errors(doc, domain, "market", month)
+    if not found:
+        rows = doc["market_data"]
+        found = [f"{r['symbol']} {r['date']} 收盤無效或漲跌幅與昨收不符" for r in rows
+                 if not _num(r["close"]) or r["close"] <= 0
+                 or r["prev_close"] and abs((r["close"] / r["prev_close"] - 1) * 100 - (r["chg_pct"] or 0)) > 0.02]
+        found += _ohlc_errors(rows)
+    return [f"{month} 行情月檔：{found[:5]}"] if found else []
+
+
+def _map_processes(func, jobs: list) -> list:
+    """多核心時分行程執行，結果順序與 jobs 相同；任何一件丟出例外都照樣往外丟，不略過。
+
+    單核心、工作很少、系統沒有 fork，或 func 無法以名稱傳給子行程時，改為逐一執行。
+    """
+    workers = min(4, os.cpu_count() or 1)
+    module = sys.modules.get(func.__module__)
+    if (workers < 2 or len(jobs) <= workers or "fork" not in multiprocessing.get_all_start_methods()
+            or getattr(module, func.__name__, None) is not func):
+        return [func(job) for job in jobs]
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
+        return list(pool.map(func, jobs, chunksize=4))
 
 
 def _lacking_ohlcv(rows: list) -> list:
@@ -1208,8 +1392,8 @@ def _event_month_errors(domain: str, category: str, date_field: str, symbol_fiel
         if bad:
             errors.append(f"{name} 日期不屬於該月或晚於今天：{bad[:5]}")
         symbols = {r[symbol_field] for r in rows}
-        mixed = sorted(symbols & etfs if domain == "us-stock" else
-                       {s for s in symbols if not (_is_us_etf_yf if domain == "us-etf" else market_months.is_tw_etf)(s)})
+        owns = {"us-etf": _is_us_etf_yf, "tw-etf": market_months.is_tw_etf, "tw-stock-twse": market_months.is_tw_stock}
+        mixed = sorted(symbols & etfs if domain == "us-stock" else {s for s in symbols if not owns[domain](s)})
         if mixed:
             errors.append(f"{name} 混入{' ETF' if domain == 'us-stock' else f'非{_DOMAIN_LABEL[domain]}代號'}：{mixed[:5]}")
     return errors
@@ -2252,6 +2436,12 @@ def run(json_path=None, digest_provenance=False):
 # ============================================================
 # CLI 入口
 # ============================================================
+# --gate 在發布前執行的回歸測試（tests/test_<名稱>.py）；少任一檔即阻擋。
+GATE_TESTS = ("known_errors", "data_rules_2026_11_13", "etf_meta_2026_11_15",
+              "corporate_actions_2026_11_15", "global_index_20d", "return_periods",
+              "sec_edgar_2026_11_24")
+
+
 def _run_gate(digest_provenance=False):
     """完整閘門（fail closed）：掃描 → verdict → 已知錯誤回歸測試，任一失敗即阻擋。"""
     print("[qa-gate] 1/3 Generate QA report")
@@ -2283,8 +2473,13 @@ def _run_gate(digest_provenance=False):
     print("[qa-gate] 3/3 Run regression tests via tests/run_all.py harness")
     # 經既有 Harness（tests/run_all.py）執行：子進程隔離 + --only 無對應檔/未跑不可假 PASS。
     # 不直接 subprocess 執行單一測試檔（繞過 Harness，且 sys.exit 在測試程序內被吞無法判定）。
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "tests", "run_all.py"),
-                        "--only", "known_errors"], cwd=ROOT)
+    names = [f"test_{n}.py" for n in GATE_TESTS]
+    missing = [n for n in names if not os.path.isfile(os.path.join(ROOT, "tests", n))]
+    if missing:
+        print(f"[qa-gate] BLOCK: regression test files missing: {missing}", file=sys.stderr)
+        return 1
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tests", "run_all.py")]
+                       + [arg for n in names for arg in ("--only", n)], cwd=ROOT)
     if r.returncode != 0:
         print(f"[qa-gate] BLOCK: regression tests exit {r.returncode}", file=sys.stderr)
         return r.returncode
