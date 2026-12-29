@@ -341,6 +341,11 @@ jobs:
         if: contains(env.RAN_TASKS, 'tw-stock-daily')
         run: python skills/data/tw_stock_months.py info market financial corporate filing || true
 
+      # 研究頁三價位的歷史區間：分批補舊月份（最多 30 次查詢），被拒絕就停，下次再接著補
+      - name: 上市個股五年估值資料補檔（data/valuation-history）
+        if: contains(env.RAN_TASKS, 'tw-stock-daily')
+        run: timeout 900 python skills/data/valuation_history.py backfill || echo "::warning::五年估值補檔未完成，下次再試"
+
       # ETF 指標與評分：讀 ETF 行情與配息月份檔，需排在 P5 之後；失敗沿用前一版，不擋行情
       - name: ETF 指標與評分（data/etf-score.json）
         if: contains(env.RAN_TASKS, 'tw-stock-daily')

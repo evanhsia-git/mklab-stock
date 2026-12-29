@@ -40,7 +40,7 @@
     </div>
   </div>
   <div class="rk-body">
-    <div class="rk-side"><small>近 20 日走勢</small><div id="rkSpark"></div><dl class="rk-stats" id="rkStats"></dl></div>
+    <div class="rk-side"><small>近 20 日走勢</small><div id="rkSpark"></div><dl class="rk-stats" id="rkStats"></dl><div id="rkFair"></div></div>
     <div>
       <div class="rk-read" id="rkRead"></div>
       <div class="rk-chart" id="tvChart" role="img" aria-label="K 線與成交量圖"></div>
@@ -48,6 +48,8 @@
     </div>
   </div>
 </div>
+
+<dialog class="fp-dlg" id="fairDlg"></dialog>
 
 <div class="section-title" id="rkTitle"></div>
 <div class="rk-cards" id="rkCards"></div>
@@ -83,6 +85,7 @@
 <script src="assets/js/mklab-chart.js"></script>
 <script src="assets/js/mklab-returns.js"></script>
 <script src="assets/js/mklab-backtest.js"></script>
+<script src="assets/js/fair-price.js"></script>
 <script>
   // P0-5：不得硬編碼測試行情；載入失敗時顯示錯誤，不以任何替代行情填補
   let STOCKS = {};     // 台股清單（多股比較也使用）
@@ -93,6 +96,8 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const CARD_COUNT = 10;
   let cardLimit = CARD_COUNT;
+  let bands;  // data/valuation-bands.json 的 Promise，第一次看上市個股時才下載
+  const fair = { on: Object.fromEntries(MKLAB_FAIR.METHODS.map(m => [m.key, true])), discount: 1 };
   let signals = null;  // data/strategy-signals.json；讀不到時只顯示自選與市值清單
   let strat = '';      // 目前選的策略，空字串為自選與市值清單
   const listed = { tw: [], us: [] };  // 依市值排序的代號
@@ -223,6 +228,7 @@
     currentSym = sym;
     renderMain(sym);
     renderCards(sym);
+    fillFair($('rkFair'), sym);
     renderInfo(sym);
   }
 
@@ -271,7 +277,7 @@
     minis = [];
     if (seen) seen.disconnect();
     $('rkCards').innerHTML = list.slice(0, cardLimit)
-      .map(s => `<button class="card" data-s="${esc(s)}"><div class="rk-name">${tagOf(s, us)}${nameHtml(s)}</div><div class="rk-card-body">載入中…</div></button>`).join('');
+      .map(s => `<div class="card" data-s="${esc(s)}" tabindex="0"><div class="rk-name">${tagOf(s, us)}${nameHtml(s)}</div><div class="rk-card-body">載入中…</div><div data-fair="${esc(s)}"></div></div>`).join('');
     const watcher = seen = new IntersectionObserver(function (entries) {
       entries.filter(e => e.isIntersecting).forEach(function (e) {
         const card = e.target, s = card.dataset.s;
@@ -287,7 +293,82 @@
         });
       });
     }, { rootMargin: '300px' });
-    $('rkCards').querySelectorAll('button').forEach(b => watcher.observe(b));
+    $('rkCards').querySelectorAll('[data-s]').forEach(c => { watcher.observe(c); fillFair(c.lastElementChild, c.dataset.s); });
+  }
+
+  /** 便宜價／合理價／昂貴價：只有上市個股有十年資料，大盤、ETF、美股不顯示 */
+  const FAIR_NAMES = ['便宜價', '合理價', '昂貴價'], FAIR_CLS = ['fp-cheap', 'fp-fair', 'fp-dear'];
+  /** 該檔的估價資料；大盤、ETF、美股回傳 null */
+  function fairData(sym) {
+    const stock = STOCKS[sym];
+    if (sym === INDEX || isUs(sym) || !stock || isEtf(sym)) return Promise.resolve(null);
+    // 歷史區間讀不到時（例如本機未建置），其他四種算法照常顯示
+    bands = bands || MKLAB.data.json('valuation-bands').catch(() => ({ stocks: {} }));
+    return bands.then(doc => {
+      const row = s => ({ ind: s.ind, pe: s.pe_official || s.pe, pb: s.pb });
+      const peer = MKLAB_FAIR.peers(Object.values(STOCKS).filter(s => s.security_type !== 'etf').map(row), stock.ind);
+      const hist = doc.stocks[sym];
+      const all = MKLAB_FAIR.methods(Object.assign(row(stock), { price: stock.price, div: stock.div_cash_latest }), hist, peer);
+      return { doc, stock, hist, all };
+    });
+  }
+
+  const fairPrices = v => FAIR_NAMES.map((n, i) => `<span class="${FAIR_CLS[i]}"><small>${n}</small><b>${v ? px(v[i]) : '—'}</b></span>`).join('');
+
+  // 備註鍵與說明：和其他卡片的備註鍵同一個樣式
+  const NOTE_BTN = '<button type="button" class="card-note-btn fp-note-btn" title="備註" aria-label="六種算法說明" aria-expanded="false"><span class="info-ico"></span></button>';
+  const NOTE = '<div class="card-note fp-note" hidden><p>便宜／合理／昂貴價是下面六種算法（開著的）取平均。</p><ol>' + [
+    ['本益比（同業）', '目前每股盈餘 × 同產業本益比的偏低、中間、偏高值（25%／50%／75% 位置）'],
+    ['淨值比（同業）', '目前每股淨值 × 同產業股價淨值比的偏低、中間、偏高值'],
+    ['股利法', '最近年度現金股利 × 15／20／30'],
+    ['葛拉漢價值', '√(22.5 × 每股盈餘 × 每股淨值)，再抓 0.8／1／1.2 倍'],
+    ['歷史股價', '自己每年最低／平均／最高股價的平均（最多 5 年）'],
+    ['歷史本益比', '目前每股盈餘 × 自己每年最低／平均／最高本益比的平均（最多 5 年）'],
+  ].map(([n, t]) => `<li><b>${n}</b>：${t}</li>`).join('') + '</ol><p>虧損、沒配息或資料不足的算法會略過，少於 2 種就不給價位。僅供參考，非投資建議。</p></div>';
+  function toggleNote(btn) {
+    const note = btn.closest('[data-fair], dialog').querySelector('.fp-note');
+    note.hidden = !note.hidden;
+    btn.setAttribute('aria-expanded', !note.hidden);
+  }
+
+  /** 卡片只放三個價位、備註鍵與「詳細數據」 */
+  function fillFair(box, sym) {
+    box.dataset.fair = sym;
+    box.innerHTML = '';
+    fairData(sym).then(d => {
+      if (!d || box.dataset.fair !== sym) return;
+      box.innerHTML = `<button type="button" class="fp-box" data-detail="${esc(sym)}"><span class="fp-prices">${fairPrices(MKLAB_FAIR.combine(d.all, fair.on, fair.discount))}</span></button>` +
+        `<div class="fp-actions">${NOTE_BTN}<button type="button" class="btn" data-detail="${esc(sym)}">詳細數據 ›</button></div>${NOTE}`;
+    });
+  }
+
+  function openFair(sym) {
+    fairData(sym).then(d => {
+      if (!d) return;
+      const box = $('fairDlg'), { doc, stock, hist, all } = d;
+      const v = MKLAB_FAIR.combine(all, fair.on, fair.discount), at = v && MKLAB_FAIR.verdict(stock.price, v);
+      box.dataset.sym = sym;
+      box.innerHTML = `<div class="fp-head"><h3>${esc(stock.name)} <small>${esc(sym)}</small> 估價明細</h3><span class="fp-actions">${NOTE_BTN}<button type="button" class="btn" data-act="close">關閉</button></span></div>${NOTE}` +
+        `<div class="fp-prices">${fairPrices(v)}</div>` +
+        `<p class="fp-now">${at ? `現價 ${px(stock.price)}：<b class="${at.cls}">${at.text}</b>` : '可用的算法少於 2 種，不給綜合價'}</p>` +
+        `<table class="fp-table"><thead><tr><th>算法（點一下開關）</th>${FAIR_NAMES.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>` +
+        MKLAB_FAIR.METHODS.map(m => `<tr class="${fair.on[m.key] ? '' : 'off'}"><td><button type="button" data-m="${m.key}" aria-pressed="${fair.on[m.key]}">${fair.on[m.key] ? '☑' : '☐'} ${m.label}</button></td>` +
+          (all[m.key] ? all[m.key].map(x => `<td>${px(x)}</td>`).join('') : '<td colspan="3">資料不足</td>') + '</tr>').join('') +
+        `</tbody></table><div class="kline-toolbar fp-discount">安全邊際 ${[[1, '不打折'], [0.9, '9 折'], [0.8, '8 折']].map(([x, t]) => `<button type="button" data-d="${x}" class="${x === fair.discount ? 'on' : ''}">${t}</button>`).join('')}</div>` +
+        `<p class="muted-small-top">同業＝${esc(stock.ind || '全部上市個股')}。歷史兩種用${hist ? ` ${hist.months} 個月` : '的資料目前沒有'}（最多 5 年）。股價與本益比為證交所資料。僅供參考，非投資建議。</p>`;
+      if (!box.open) box.showModal();
+    });
+  }
+
+  function onFairDialog(e) {
+    const box = $('fairDlg'), b = e.target.closest('button');
+    if (e.target === box || (b && b.dataset.act === 'close')) { box.close(); return; }
+    if (!b) return;
+    if (b.classList.contains('fp-note-btn')) { toggleNote(b); return; }
+    if (b.dataset.m) fair.on[b.dataset.m] = !fair.on[b.dataset.m];
+    else if (b.dataset.d) fair.discount = +b.dataset.d;
+    openFair(box.dataset.sym);
+    document.querySelectorAll('[data-fair]').forEach(x => fillFair(x, x.dataset.fair));
   }
 
   function renderInfo(sym) {
@@ -342,7 +423,23 @@
       if (k === 'MA') main.setMA(view.MA); else main.setIndicator(k, view[k]);
       main.read(null);
     };
-    $('rkCards').onclick = e => { const b = e.target.closest('button'); if (b) { selectSym(b.dataset.s); window.scrollTo({ top: 0 }); } };
+    /** 備註鍵、說明文字、詳細數據都不切換大圖 */
+    const fairClick = e => {
+      const n = e.target.closest('.fp-note-btn');
+      if (n) { toggleNote(n); return true; }
+      const d = e.target.closest('[data-detail]');
+      if (d) openFair(d.dataset.detail);
+      return !!(d || e.target.closest('.fp-note'));
+    };
+    const pick = e => {
+      if (fairClick(e)) return;
+      const c = e.target.closest('[data-s]');
+      if (c) { selectSym(c.dataset.s); window.scrollTo({ top: 0 }); }
+    };
+    $('rkCards').onclick = pick;
+    $('rkCards').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-s]')) pick(e); };
+    $('rkFair').onclick = fairClick;
+    $('fairDlg').onclick = onFairDialog;
     syncButtons();
     loadAll();
   });
