@@ -32,15 +32,7 @@
       <button type="button" class="note-btn" aria-label="資料來源備註" title="備註" aria-expanded="false" aria-controls="fundBox" onclick="toggleBox('fundBox',this)"><span class="info-ico"></span></button>
     </div>
     <div class="note-box" id="fundBox" hidden><p class="muted-small-top" id="fundNote">資料載入中…</p></div>
-    <div class="chk chk-mb tpl-grid">
-      <label onclick="tpl('blank')" style="opacity:.75;">空白</label>
-      <label onclick="tpl('value')">價值</label>
-      <label onclick="tpl('quality')">品質</label>
-      <label onclick="tpl('growth')">成長</label>
-      <label onclick="tpl('momentum')">動能</label>
-      <label onclick="tpl('dividend')">高股息≥5%</label>
-      <label onclick="tpl('dividend10')">超高息≥10%</label>
-    </div>
+    <div class="chk chk-mb tpl-grid" id="stockTpls"></div>
 
     <h3>多條件篩選</h3>
     <div class="cond-grid">
@@ -74,14 +66,7 @@
       <div class="table-wrap">
         <table>
           <thead><tr><th>流派</th><th>進場邏輯</th><th>出場 / 停損</th><th>適用標的</th></tr></thead>
-          <tbody>
-            <tr><td>動能</td><td>RSI(14)≥60 + 單日漲幅≥1% + 站上5MA</td><td>RSI跌破50或跌破5MA出場</td><td>強勢產業龍頭</td></tr>
-            <tr><td>價值</td><td>PE≤12、PB≤1.5、殖利率≥5%、ROE≥15%</td><td>本益比回歸均值或護城河破壞</td><td>金融 / 傳產 / 收益型</td></tr>
-            <tr><td>成長</td><td>ROE≥20%、ROA≥8%</td><td>獲利能力連兩季下滑即減碼</td><td>半導體 / AI / 新興產業</td></tr>
-            <tr><td>品質</td><td>ROE≥15%、ROA≥8%、低負債</td><td>獲利能力連兩季下滑即減碼</td><td>穩健大型權值股</td></tr>
-            <tr><td>高股息</td><td>殖利率≥5%</td><td>除息後填息失敗或配息驟降</td><td>電信 / 金融 / 公用事業</td></tr>
-            <tr><td>超高股息</td><td>殖利率≥10%</td><td>殖利率異常偏高常伴隨股價重挫，進場前請確認原因</td><td>景氣循環股 / 部分高息ETF</td></tr>
-          </tbody>
+          <tbody id="strategyRows"></tbody>
         </table>
       </div>
     </div>
@@ -116,14 +101,7 @@
       <p class="muted-small-top">欄位留空＝不限；啟用某條件時，缺該項資料的 ETF 會排除。費用率＝經理費＋保管費。部分 ETF 只公布前十大成份股。報酬只算價格漲跌（分割已還原），高股息 ETF 會顯得偏低。</p>
       <p class="muted-small-top">經理費、保管費來源：證交所與櫃買中心的 ETF 商品資訊、公開說明書，依最新規模計算當期費率。官方列出級距但沒寫明算法者，顯示可能範圍；「—」＝尚無官方核實資料。</p>
     </div>
-    <div class="chk chk-mb tpl-grid">
-      <label onclick="MKLAB_ETF.template('blank')" style="opacity:.75;">空白</label>
-      <label onclick="MKLAB_ETF.template('lowfee')">低費市值型</label>
-      <label onclick="MKLAB_ETF.template('highdiv')">高股息</label>
-      <label onclick="MKLAB_ETF.template('monthly')">月配收息</label>
-      <label onclick="MKLAB_ETF.template('bond')">債券收息</label>
-      <label onclick="MKLAB_ETF.template('momentum')">動能</label>
-    </div>
+    <div class="chk chk-mb tpl-grid" id="etfTpls"></div>
 
     <h3>ETF 類型代碼</h3>
     <div class="chk chk-mb" id="etfCatChecks"></div>
@@ -264,6 +242,7 @@
 <script src="assets/js/table-views.js"></script>
 <script src="assets/js/valuation.js"></script>
 <script src="assets/js/screener-dcf.js"></script>
+<script src="assets/js/strategy-templates.js"></script>
 <script src="assets/js/etf-screener.js"></script>
 <script src="assets/js/daily-picks.js"></script>
 <script src="assets/js/screener-rules.js"></script>
@@ -295,9 +274,23 @@
   function toggleBox(id, btn){
     const box=document.getElementById(id); box.hidden=!box.hidden;
     btn.setAttribute('aria-expanded', String(!box.hidden));
+    if(id==='fundBox' && !box.hidden && !fundNoteDone) loadFundNote();
   }
-  const { TPLS, passStock } = MKLAB.screenRules;
-  function tpl(name){ const t=TPLS[name]; if(!t)return; for(const k in t){ const el=document.getElementById(k); if(el){ el.value=t[k]; sync(k); } } syncDivNum(); apply(); }
+  // 財報來源備註。stocks.json 沒帶來源資訊時，改讀 official-fundamentals.json 的 meta
+  let fundNoteDone=false;
+  function showFundNote(fu){
+    const el=document.getElementById('fundNote');
+    el.textContent=`財報（ROE/ROA/EPS）來源：TWSE 官方，${fu.financial_period||''}累計數年化，出表日 ${fu.financial_asof_roc_date||''}，匯入時間 ${fu.imported_at||''}。股利欄位來源：TWSE 股利分派（股利年度 ${(fu.dividend_years||'見資料檔')}）。`;
+    fundNoteDone=true;
+  }
+  function loadFundNote(){
+    MKLAB.data.json('official-fundamentals').then(d=>showFundNote(d.meta)).catch(()=>{
+      document.getElementById('fundNote').textContent='財報（ROE/ROA/EPS）與股利來源：TWSE 官方。本次更新時間讀取失敗，請稍後再試。';
+    });
+  }
+  const { passStock } = MKLAB.screenRules;
+  const STOCK_TPLS = MKLAB.strategyTemplates.byId('stock');
+  function tpl(name){ const t=STOCK_TPLS[name]&&STOCK_TPLS[name].values; if(!t)return; for(const k in t){ const el=document.getElementById(k); if(el){ el.value=t[k]; sync(k); } } syncDivNum(); apply(); }
   let current=[]; // 真實資料由 loadScreener() 非同步載入前，維持空陣列，不使用假資料佔位
   let dataLoaded=false;
   let lastFilteredRows=[];
@@ -358,8 +351,7 @@
     }).then(meta=>{
       dataAsOf=MKLAB.applyFreshness(meta);
       const fu=meta&&meta.meta&&meta.meta.fundamentals;
-      const fn=document.getElementById('fundNote');
-      if(fn&&fu) fn.textContent=`財報（ROE/ROA/EPS）來源：TWSE 官方，${fu.financial_period||''}累計數年化，出表日 ${fu.financial_asof_roc_date||''}，匯入時間 ${fu.imported_at||''}。股利欄位來源：TWSE 股利分派（股利年度 ${(fu.dividend_years||'見資料檔')}）。`;
+      if(fu) showFundNote(fu);
     }).catch(()=>{ MKLAB.setFreshness(null); });
   }
   function loadSymbol(){
@@ -466,6 +458,9 @@
 
   MKLAB.registerExport('匯出目前篩選結果 CSV', exportResultsCSV);
   window.addEventListener('DOMContentLoaded', function () {
+    MKLAB.strategyTemplates.renderButtons(document.getElementById('stockTpls'),'stock',tpl);
+    MKLAB.strategyTemplates.renderButtons(document.getElementById('etfTpls'),'etf',MKLAB_ETF.template);
+    MKLAB.strategyTemplates.renderNotes(document.getElementById('strategyRows'));
     renderColPick(); // 欄位勾選器（依 localStorage 還原上次選擇）
     apply(); // 初次渲染（此時 MKLAB 已定義）
     loadScreener();

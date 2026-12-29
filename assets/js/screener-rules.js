@@ -1,17 +1,9 @@
 /*
  * screener-rules.js — 個股篩選條件（篩選頁與示警 scripts/alert_signals.js 共用同一份判斷）
+ * 策略模板的內容在 strategy-templates.js
  */
 (function (global) {
   'use strict';
-  const TPLS={
-    blank:    { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    value:    { f_pe:12, f_pb:1.5, f_div:5,  f_roe:15, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    quality:  { f_pe:60, f_pb:20,  f_div:0,  f_roe:15, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    growth:   { f_pe:60, f_pb:20,  f_div:0,  f_roe:20, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    momentum: { f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:60, f_chg:1,   f_cap:0, f_ma:'ma5', f_ind:'any' },
-    dividend: { f_pe:60, f_pb:20,  f_div:5,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' },
-    dividend10: { f_pe:60, f_pb:20, f_div:10, f_roe:0, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' }
-  };
   // P0-2：篩選函式。條件未啟用（使用預設「不限」值）時不過濾；條件啟用時，缺值一律不通過，
   // 負 PE（虧損）不符合任何 PE 上限條件。ETF 不在個股篩選範圍內（由 loadScreener 排除）。
   function passStock(s, f){
@@ -50,7 +42,7 @@
     return out.join('、');
   }
 
-  const api = { TPLS: TPLS, passStock: passStock, fromStock: fromStock, describe: describe };
+  const api = { passStock: passStock, fromStock: fromStock, describe: describe };
   global.MKLAB = global.MKLAB || {};
   global.MKLAB.screenRules = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
