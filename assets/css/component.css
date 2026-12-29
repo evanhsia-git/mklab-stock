@@ -687,3 +687,11 @@ button.fp-prices:hover span { border-color: var(--accent); }
 .fp-table tr.off td:not(:first-child) { opacity: .4; }
 .fp-table td button { background: none; border: 0; padding: 6px 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
 .fp-discount { margin-top: 8px; }
+/* 大圖的三價位放在左欄：電腦版直排，手機版橫排一列 */
+.rk-side #rkFair { grid-column: 1 / -1; }
+@media (min-width: 821px) {
+  .rk-side .fp-prices { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 12px; }
+  .rk-side .fp-prices span { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; }
+  .rk-side .fp-prices small { font-size: 15px; }
+  .rk-side .fp-prices b { font-size: 20px; }
+}
