@@ -3,11 +3,11 @@
  "doc_type": "meta",
  "market": "TW",
  "currency": "TWD",
- "updated_at": "2026-12-28",
+ "updated_at": "2026-12-29",
  "authority": "台灣 ETF 靜態主資料（B 方案）；費率權威來源＝tw-etf-fees.json，FEE_RULES 僅 fallback",
  "meta": {
-  "count": 375,
-  "migration_date": "2026-12-28",
+  "count": 376,
+  "migration_date": "2026-12-29",
   "sources": [
    "etf-meta.json",
    "tw-etf-fees.json",
@@ -30240,6 +30240,89 @@
     "fee_verified_at": "2026-12-03",
     "fee_verified_source": "貝萊德證券投資信託股份有限公司"
    }
+  },
+  "009836": {
+   "sym": "009836",
+   "classification": {
+    "categories": [
+     "tech",
+     "theme"
+    ],
+    "category_reasons": {
+     "tech": "名稱含「科技」",
+     "theme": "科技型歸主題型"
+    },
+    "pay_frequency": null
+   },
+   "official": {
+    "fund_type": "國外成分證券指數股票型基金",
+    "full_name": "華南永昌全球娛樂科技優選ETF證券投資信託基金",
+    "tracking_index": "彭博TIP全球娛樂科技優選指數",
+    "listing_date": "2026-12-23",
+    "establish_date": "2026-12-14",
+    "manager": "蔣松原",
+    "custodian": "台灣企銀",
+    "units_issued": "82589000"
+   },
+   "supplement": null,
+   "identification": {
+    "sym": "009836",
+    "name": "華南永昌娛樂科技",
+    "market": "TWSE",
+    "listing_date": "2026-12-23",
+    "issuer": "華南永昌證券投資信託股份有限公司",
+    "category": null,
+    "tracking_index": "彭博TIP全球娛樂科技優選指數",
+    "beneficiaries": null,
+    "official_url": "https://www.twse.com.tw/zh/products/securities/etf/products/content.html?009836",
+    "official_url_type": "exchange_product"
+   },
+   "management_fee": {
+    "method": "fixed",
+    "rate_pct": 0.9,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.9
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.twse.com.tw/zh/products/securities/etf/products/content.html?009836",
+    "source_date": null,
+    "verified_at": "2026-12-29",
+    "notes": "證交所 ETF 商品資訊（發行投信提供）；官方原文：0.90%"
+   },
+   "custody_fee": {
+    "method": "fixed",
+    "rate_pct": 0.2,
+    "tiers": [
+     {
+      "min_aum_100m": 0,
+      "max_aum_100m": null,
+      "rate_pct": 0.2
+     }
+    ],
+    "verification_status": "verified",
+    "source_url": "https://www.twse.com.tw/zh/products/securities/etf/products/content.html?009836",
+    "source_date": null,
+    "verified_at": "2026-12-29",
+    "notes": "證交所 ETF 商品資訊（發行投信提供）；官方原文：0.20%"
+   },
+   "fee_verified": true,
+   "aum": {
+    "net_assets_100m": null,
+    "as_of": null,
+    "source": "etf-meta.json"
+   },
+   "distribution": {
+    "frequency": null,
+    "months": null,
+    "policy_raw": null,
+    "source_url": null,
+    "asof": null
+   },
+   "meta_scope": "previous_preserved"
   },
   "00983A": {
    "sym": "00983A",

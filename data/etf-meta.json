@@ -7,7 +7,7 @@
       "TWSE": "auto",
       "TPEx": "auto"
     },
-    "count": 375,
+    "count": 376,
     "counts": {
       "TWSE": 255,
       "TPEx": 118
@@ -9739,6 +9739,21 @@
       "fee_verified_url": "https://www.abfunds.com.tw/content/dam/alliancebernstein/literature/abii-tw/regulatory/simplified-prospectus/pro-slim-00425a.pdf",
       "fee_verified_at": "2026-12-19",
       "fee_verified_source": "未登錄 FEE_RULES，費率來自官方簡式公開說明書但未通過規則驗證",
+      "meta_scope": "previous_preserved"
+    },
+    {
+      "sym": "009836",
+      "holdings_status": "available_partial",
+      "holdings_asof": "2026-12-28",
+      "name": "華南永昌娛樂科技",
+      "market": "TWSE",
+      "listing_date": "2026-12-23",
+      "tracking_index": "彭博TIP全球娛樂科技優選指數",
+      "net_assets_100m": null,
+      "issuer": "華南永昌證券投資信託股份有限公司",
+      "custodian_bank": "台灣企銀",
+      "official_url": "https://www.twse.com.tw/zh/products/securities/etf/products/content.html?009836",
+      "official_url_type": "exchange_product",
       "meta_scope": "previous_preserved"
     }
   ]
