@@ -10,19 +10,19 @@
 
   const STOCK = [
     { id:'blank', label:'空白',
-      values:{ f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' } },
+      values:{ f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' } },
     { id:'value', label:'價值',
-      values:{ f_pe:12, f_pb:1.5, f_div:5,  f_roe:15, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' } },
+      values:{ f_pe:12, f_pb:1.5, f_div:5,  f_roe:15, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' } },
     { id:'quality', label:'品質',
-      values:{ f_pe:60, f_pb:20,  f_div:0,  f_roe:15, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' } },
+      values:{ f_pe:60, f_pb:20,  f_div:0,  f_roe:15, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' } },
     { id:'growth', label:'成長',
-      values:{ f_pe:60, f_pb:20,  f_div:0,  f_roe:20, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' } },
+      values:{ f_pe:60, f_pb:20,  f_div:0,  f_roe:20, f_roa:8, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' } },
     { id:'momentum', label:'動能',
-      values:{ f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:60, f_chg:1,   f_cap:0, f_ma:'ma5', f_ind:'any' } },
+      values:{ f_pe:60, f_pb:20,  f_div:0,  f_roe:0,  f_roa:0, f_rsi:60, f_chg:1,   f_cap:0, f_ma:'ma5', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' } },
     { id:'dividend', label:'高股息≥5%',
-      values:{ f_pe:60, f_pb:20,  f_div:5,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' } },
+      values:{ f_pe:60, f_pb:20,  f_div:5,  f_roe:0,  f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' } },
     { id:'dividend10', label:'超高息≥10%',
-      values:{ f_pe:60, f_pb:20, f_div:10, f_roe:0, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_ind:'any' } },
+      values:{ f_pe:60, f_pb:20, f_div:10, f_roe:0, f_roa:0, f_rsi:0,  f_chg:-10, f_cap:0, f_ma:'any', f_kd:'any', f_macd:'any', f_vr:0, f_bb:'any', f_ind:'any' } },
   ];
 
   const ETF = [

@@ -187,6 +187,8 @@
     // ── KD ──
     k_value: { label:'K值', type:'num', sortable:true, fmt:r=>r.k_value!=null?Number(r.k_value).toFixed(1):'-' },
     d_value: { label:'D值', type:'num', sortable:true, fmt:r=>r.d_value!=null?Number(r.d_value).toFixed(1):'-' },
+    vol_ratio: { label:'量比', type:'num', sortable:true, fmt:r=>r.vol_ratio!=null?Number(r.vol_ratio).toFixed(2):'-' },
+    bb_pctb: { label:'布林 %B', type:'num', sortable:true, fmt:r=>r.bb_pctb!=null?Number(r.bb_pctb).toFixed(2):'-' },
 
     // ── MACD ──
     macd_dif:  { label:'MACD DIF',  type:'num', sortable:true, fmt:r=>r.macd_dif!=null?Number(r.macd_dif).toFixed(3):'-' },

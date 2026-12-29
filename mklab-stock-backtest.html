@@ -181,6 +181,8 @@
   <h3 id="stTitle">策略回測結果</h3>
   <p class="muted-small-top" id="stRange"></p>
   <div class="table-wrap"><table id="stCompare"></table></div>
+  <div id="stCurve" style="height:380px;margin-top:12px;"></div>
+  <p class="muted-small-top">夏普值以日報酬年化計算、無風險利率以 0 計；獲利因子為已完成交易的獲利總和除以虧損總和。</p>
   <div class="kv" id="stStats" style="margin:12px 0;"></div>
   <div id="stDetails"></div>
 </div>
@@ -204,6 +206,8 @@
 <script src="assets/js/mklab-returns.js"></script>
 <script src="assets/js/mklab-chart.js"></script>
 <script src="assets/js/mklab-backtest.js"></script>
+<script defer src="vendor/echarts.min.js"></script>
+<script defer src="assets/js/mklab-echarts.js"></script>
 <script>
   // 單檔 K 線（已還原分割、反分割、減資）；買進價與目前價取自同一份序列，基準一致
   async function loadPrices(sym) {
@@ -309,16 +313,17 @@
   // 策略回測與組合再平衡共用的結果區；stats 的數字值一律顯示為金額
   function showStrategyResult(x) {
     const money = v => `${(Math.round(v) || 0).toLocaleString()} ${x.unit}`;
-    const line = (name, v) => [name, pctCell(v.pnlPct), `${v.drawdown.toFixed(2)}%`, money(v.value)];
+    const line = (name, v) => [name, pctCell(v.pnlPct), `${v.drawdown.toFixed(2)}%`, v.sharpe === null ? '-' : v.sharpe.toFixed(2), money(v.value)];
     document.getElementById('stTitle').textContent = x.title;
     document.getElementById('stRange').textContent = `回測區間 ${x.r.from} 至 ${x.r.to}` +
       (x.r.delayed ? '（更早的資料不足）' : '') +
       (x.r.noVolume ? `。其中 ${x.r.noVolume} 天沒有成交量資料，不產生買進訊號` : '') + (x.adjusted ? '。價格已還原分割、減資與配股，可能與當時報價不同' : '');
-    document.getElementById('stCompare').innerHTML = tableHtml(['方式', '報酬率', '最大回撤', '期末市值'], [line('此策略', x.r.strategy), line(x.holdName, x.r.hold)]);
+    document.getElementById('stCompare').innerHTML = tableHtml(['方式', '報酬率', '最大回撤', '夏普值', '期末市值'], [line('此策略', x.r.strategy), line(x.holdName, x.r.hold)]);
     document.getElementById('stStats').innerHTML = Object.entries(Object.assign({}, x.stats, { '手續費與稅': x.r.costs }))
       .map(([name, v]) => `<span>${name}</span><b>${typeof v === 'number' ? money(v) : v}</b>`).join('');
     document.getElementById('stDetails').innerHTML = x.heads.map((h, i) => `<h3>${h}</h3><div class="table-wrap"><table>${x.tables[i]}</table></div>`).join('');
     document.getElementById('stResult').style.display = 'block';
+    MKLAB.backtestCurve.draw(document.getElementById('stCurve'), x.r, x.holdName);  // 容器顯示後才量得到寬度
   }
 
   async function runRebalance() {
@@ -441,7 +446,8 @@
         title: `${sym} ${MKLAB.backtest.STRATEGIES[key].label}`, unit: unitOf(sym), r, adjusted: k.applied.length > 0, holdName: '買進後持有',
         stats: r.buys
           ? { '買進次數': `${r.buys.length} 次（上限 ${params.times}）`, '平均成本': priceText(r.avgCost), '已投入': r.invested }
-          : { '完成交易': `${r.trades.length} 次`, '勝率': r.winRate === null ? '-' : `${r.winRate.toFixed(1)}%（${r.wins} 勝）` },
+          : { '完成交易': `${r.trades.length} 次`, '勝率': r.winRate === null ? '-' : `${r.winRate.toFixed(1)}%（${r.wins} 勝）`,
+              '獲利因子': r.profitFactor !== null ? r.profitFactor.toFixed(2) : (r.wins ? '沒有虧損交易' : '-') },
         heads: [r.buys ? '買進明細' : '買賣明細'],
         tables: [r.buys
           ? tableHtml(['買進日', '買進價', '目前報酬率', '損益'], r.buys.map(t => [t.date, priceText(t.price), pctCell(t.pnlPct), signed(t.pnl)]))

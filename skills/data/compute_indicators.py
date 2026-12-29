@@ -5,7 +5,7 @@ mklab-stock 技術指標計算（Build-Time，完全基於 data/history/ 既有�
 設計原則：
   - 不對外發送任何 API 請求，純粹讀取本地已抓好的 data/history/*.json 逐日快照做數學計算。
   - 計算結果只是每檔股票幾個額外的數字欄位（ma5/ma10/ma20/ma30/rsi14/macd_dif/macd_dea/
-    macd_hist/kd_k/kd_d），直接寫回 data/stocks.json 既有紀錄裡，不新增任何前端要下載的
+    macd_hist/kd_k/kd_d，以及 vol_ratio/bb_pctb/macd_cross/kd_cross），直接寫回 data/stocks.json 既有紀錄裡，不新增任何前端要下載的
     檔案，不會對網站的檔案大小或載入效能造成負擔。
   - 歷史天數不足以算出某項指標時（例如新上市股票），該欄位一律輸出 null，絕不用其他數值
     冒充或推測（比照全站「資料不足即為 null，不自行推測」的原則）。
@@ -23,6 +23,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import corporate_actions as ca  # noqa: E402
+import price_history  # noqa: E402  # 行情月份檔讀取
 import compute_periods as cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（語意/有效性規則）
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -145,30 +146,85 @@ def calc_rsi(closes, n=14):
     return round(100 - (100 / (1 + rs)), 1)
 
 
-def calc_macd(closes):
+def macd_series(closes):
+    """(DIF 序列, DEA 序列)；資料不足回傳 ([], [])。"""
     if len(closes) < MIN_FOR_MACD:
+        return [], []
+    dif = [a - b for a, b in zip(ema_series(closes, 12), ema_series(closes, 26))]
+    return dif, ema_series(dif, 9)
+
+
+def calc_macd(closes, series=None):
+    dif_series, dea_series = series or macd_series(closes)
+    if not dif_series:
         return None, None, None
-    ema12 = ema_series(closes, 12)
-    ema26 = ema_series(closes, 26)
-    n = min(len(ema12), len(ema26))
-    dif_series = [ema12[-n:][i] - ema26[-n:][i] for i in range(n)]
-    dea_series = ema_series(dif_series, 9)
     dif = dif_series[-1]
     dea = dea_series[-1]
     return round(dif, 2), round(dea, 2), round(dif - dea, 2)
 
 
-def calc_kd(highs, lows, closes, n=9):
-    if len(closes) < n:
-        return None, None
+def cross(fast, slow):
+    """最後一日 fast 是否剛穿越 slow：向上 1、向下 -1、沒有穿越或資料不足為 None（不寫入檔案）。"""
+    if len(fast) < 2 or len(slow) < 2:
+        return None
+    before, now = fast[-2] - slow[-2], fast[-1] - slow[-1]
+    if now > 1e-9 and before <= 1e-9:
+        return 1
+    if now < -1e-9 and before >= -1e-9:
+        return -1
+    return None
+
+
+def kd_series(highs, lows, closes, n=9):
+    """(K 序列, D 序列)，由第 n 根起算；資料不足回傳 ([], [])。"""
     k, d = 50.0, 50.0
+    ks, ds = [], []
     for i in range(n - 1, len(closes)):
         hh = max(highs[i - n + 1:i + 1])
         ll = min(lows[i - n + 1:i + 1])
         rsv = 50.0 if hh == ll else (closes[i] - ll) / (hh - ll) * 100
         k = k * 2 / 3 + rsv * 1 / 3
         d = d * 2 / 3 + k * 1 / 3
-    return round(k, 1), round(d, 1)
+        ks.append(k)
+        ds.append(d)
+    return ks, ds
+
+
+def calc_kd(highs, lows, closes, n=9, series=None):
+    ks, ds = series or kd_series(highs, lows, closes, n)
+    if not ks:
+        return None, None
+    return round(ks[-1], 1), round(ds[-1], 1)
+
+
+def calc_bb_pctb(closes, n=20, width=2):
+    """布林 %B =（收盤 − 下軌）÷（上軌 − 下軌），軌道為 n 日均線 ± width 個母體標準差。"""
+    if len(closes) < n:
+        return None
+    win = closes[-n:]
+    mean = sum(win) / n
+    sd = (sum((c - mean) ** 2 for c in win) / n) ** 0.5
+    if sd <= 1e-9:
+        return None
+    return round((closes[-1] - (mean - width * sd)) / (2 * width * sd), 2)
+
+
+def load_volumes(root=ROOT):
+    """{代號: {YYYYMMDD: 成交股數}}，取自上市個股與台股 ETF 的行情月份檔。"""
+    return {sym: {r[0].replace("-", ""): r[5] for r in rows if r[5] is not None}
+            for domain in ("tw-stock-twse", "tw-etf")
+            for sym, rows in price_history.load_rows(domain, root).items()}
+
+
+def calc_vol_ratio(rows, vols, n=20):
+    """量比 = 最新一日成交股數 ÷ 前 n 個交易日平均。任一天缺量即為 None，不估算。"""
+    if len(rows) < n + 1:
+        return None
+    values = [vols.get(str(r[0]).replace("-", "")) for r in rows[-(n + 1):]]
+    if any(v is None for v in values):
+        return None
+    avg = sum(values[:-1]) / n
+    return round(values[-1] / avg, 2) if avg > 0 else None
 
 
 def calc_chg(rows, days):
@@ -264,6 +320,7 @@ def main():
     print(f"[compute_indicators] stocks.json before={_stocks_bytes_before} bytes")
     print("[compute_indicators] 讀取 data/history/ ...")
     series = load_series()
+    volumes = load_volumes()
     print(f"[compute_indicators] 取得 {len(series)} 檔股票的歷史序列（最多回溯 {LOOKBACK_DAYS} 個交易日）")
 
     # 公司行為（分割／反分割）：指標一律用**還原價**（事件日前的 K 線 ÷ 倍數），
@@ -301,6 +358,7 @@ def main():
             row["rsi14"] = None
             row["macd_dif"] = row["macd_dea"] = row["macd_hist"] = None
             row["kd_k"] = row["kd_d"] = None
+            row["vol_ratio"] = row["bb_pctb"] = row["macd_cross"] = row["kd_cross"] = None
             for _k in CHG_PERIODS:
                 row[_k] = None
             for _k in CHG_TD_PERIODS:
@@ -324,10 +382,19 @@ def main():
         row["ma20"] = sma(closes, 20)
         row["ma30"] = sma(closes, 30)
         row["rsi14"] = calc_rsi(closes, 14) if len(closes) >= MIN_FOR_RSI else None
-        dif, dea, hist = calc_macd(closes)
-        row["macd_dif"], row["macd_dea"], row["macd_hist"] = dif, dea, hist
-        k, d = calc_kd(highs, lows, closes, 9) if len(closes) >= MIN_FOR_KD else (None, None)
-        row["kd_k"], row["kd_d"] = k, d
+        macd = macd_series(closes)
+        row["macd_dif"], row["macd_dea"], row["macd_hist"] = calc_macd(closes, macd)
+        row["macd_cross"] = cross(*macd)
+        kd = kd_series(highs, lows, closes, 9)
+        row["kd_k"], row["kd_d"] = calc_kd(highs, lows, closes, 9, kd)
+        row["kd_cross"] = cross(*kd)
+        row["bb_pctb"] = calc_bb_pctb(closes)
+        # 量比的視窗若跨過分割／減資等事件，前後股數單位不同 → 不計算
+        event = str(row["adj"]["d"]).replace("-", "") if row.get("adj") else ""
+        crosses_event = len(rows) > 20 and str(rows[-21][0]).replace("-", "") < event <= str(rows[-1][0]).replace("-", "")
+        row["vol_ratio"] = None if crosses_event else calc_vol_ratio(rows, volumes.get(sym, {}))
+        if row.get("price") is None:  # 當日沒有成交價：選股條件不可沿用舊序列的訊號
+            row["vol_ratio"] = row["bb_pctb"] = row["macd_cross"] = row["kd_cross"] = None
         updated += 1
 
     # P0-1：ETF / 一般股票分類以官方 ETF 清單為唯一依據（data/etf-meta.json）。

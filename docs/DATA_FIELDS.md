@@ -173,6 +173,15 @@ Screener「DCF 估值」分頁使用，計算邏輯集中在 `assets/js/valuatio
 
 估值公式：Graham Number = √(22.5 × EPS × 每股淨值)；PE 合理價 = EPS × 同產業中位數 PE；PB 合理價 = 每股淨值 × 同產業中位數 PB；殖利率合理價 = 每股現金股利 ÷ 目標殖利率；綜合參考價 = 上述各法中位數。
 
+## 📈 選股技術條件欄位（stocks.json，`compute_indicators.py` 產生）
+
+| 欄位 | 說明 |
+|---|---|
+| `vol_ratio` | 量比：最新一日成交股數 ÷ 前 20 個交易日平均；任一天缺量，或視窗跨過分割／減資時不寫入 |
+| `bb_pctb` | 布林 %B：（收盤 − 下軌）÷（上軌 − 下軌），20 日均線 ± 2 個母體標準差；>1 突破上軌、<0 跌破下軌 |
+| `macd_cross` | 最新一日 DIF 穿越 DEA：1 黃金交叉、-1 死亡交叉；沒有交叉時不寫入 |
+| `kd_cross` | 最新一日 K 穿越 D：同上 |
+
 ## ETF 指標與評分（`data/etf-score.json`）
 
 由 `skills/data/compute_etf_score.py` 產生，只存最新一份。台股、美股分開排名，股票型與債券型分開比較。

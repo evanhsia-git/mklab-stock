@@ -46,6 +46,10 @@
       <div class="cond"><div class="row"><label>市值≥</label><input type="range" id="f_cap" min="0" max="10000" step="100" value="0" oninput="sync('f_cap');apply()"><span class="rv" id="v_cap">0</span><span>億</span></div></div>
       <div class="cond"><div class="row"><label>RSI(14)≥</label><input type="range" id="f_rsi" min="0" max="100" value="0" oninput="sync('f_rsi');apply()"><span class="rv" id="v_rsi">0</span></div></div>
       <div class="cond"><div class="row"><label>均線</label><select id="f_ma" onchange="apply()"><option value="any">不限</option><option value="ma5">站上5MA</option><option value="ma10">站上10MA</option><option value="ma30">站上30MA</option></select></div></div>
+      <div class="cond"><div class="row"><label>KD</label><select id="f_kd" onchange="apply()"><option value="any">不限</option><option value="above">K &gt; D</option><option value="gold">黃金交叉</option><option value="low">K≤20</option><option value="high">K≥80</option></select></div></div>
+      <div class="cond"><div class="row"><label>MACD</label><select id="f_macd" onchange="apply()"><option value="any">不限</option><option value="above">DIF &gt; DEA</option><option value="gold">黃金交叉</option><option value="zero">DIF &gt; 0</option></select></div></div>
+      <div class="cond"><div class="row"><label>量比≥</label><input type="range" id="f_vr" min="0" max="5" step="0.5" value="0" oninput="sync('f_vr');apply()"><span class="rv" id="v_vr">不限</span></div></div>
+      <div class="cond"><div class="row"><label>布林</label><select id="f_bb" onchange="apply()"><option value="any">不限</option><option value="over">突破上軌</option><option value="near_up">接近上軌</option><option value="upper">中軌之上</option><option value="near_low">接近下軌</option><option value="under">跌破下軌</option></select></div></div>
     </div>
     <button type="button" class="btn btn-secondary" onclick="addScreenAlert()">把目前條件加入示警</button>
     <p class="muted-small-top" id="screenAlertNote">有股票新符合條件時通知。</p>
@@ -61,7 +65,7 @@
       <button type="button" class="strategy-toggle" aria-expanded="false" aria-controls="strategyBox" onclick="toggleBox('strategyBox',this)">策略範本說明</button>
       <button type="button" class="note-btn" aria-label="指標計算備註" title="備註" aria-expanded="false" aria-controls="calcBox" onclick="toggleBox('calcBox',this)"><span class="info-ico"></span></button>
     </div>
-    <div class="note-box" id="calcBox" hidden><p class="muted-small-top">RSI(14)、均線（MA5/10/30）已改用歷史收盤價逐日計算，非即時盤中資料，以前一交易日收盤為準。⚠️ EPS 成長率目前資料庫尚未提供（需追蹤至少兩期歷史 EPS），「成長」策略暫以 ROE／ROA 篩選替代，待相關資料源建置後會補上。</p></div>
+    <div class="note-box" id="calcBox" hidden><p class="muted-small-top">RSI(14)、均線（MA5/10/30）已改用歷史收盤價逐日計算，非即時盤中資料，以前一交易日收盤為準。黃金交叉指最新一個交易日剛穿越。量比為當日成交量除以前 20 日平均；布林為 20 日均線上下 2 個標準差。⚠️ EPS 成長率目前資料庫尚未提供（需追蹤至少兩期歷史 EPS），「成長」策略暫以 ROE／ROA 篩選替代，待相關資料源建置後會補上。</p></div>
     <div class="strategy-note" id="strategyBox" hidden>
       <div class="table-wrap">
         <table>
@@ -118,7 +122,7 @@
       <div class="cond"><div class="row"><label for="e_perf">價格報酬≥</label><input type="number" id="e_perf" inputmode="decimal" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
       <div class="cond"><div class="row"><label for="e_rsi">RSI≥</label><input type="number" id="e_rsi" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"></div></div>
       <div class="cond"><div class="row"><label for="e_ma">均線</label><select id="e_ma" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="ma5">站上5MA</option><option value="ma10">站上10MA</option><option value="ma30">站上30MA</option></select></div></div>
-      <div class="cond"><div class="row"><label for="e_kd">KD</label><select id="e_kd" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="above">K 在 D 之上</option><option value="low">K≤20</option><option value="high">K≥80</option></select></div></div>
+      <div class="cond"><div class="row"><label for="e_kd">KD</label><select id="e_kd" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="above">K &gt; D</option><option value="low">K≤20</option><option value="high">K≥80</option></select></div></div>
       <div class="cond"><div class="row"><label for="e_pos">52週位置</label><select id="e_pos" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="low">低檔（下 40%）</option><option value="high">高檔（上 40%）</option></select></div></div>
       <div class="cond wide"><div class="row"><label for="e_hold">持股</label><input type="search" id="e_hold" placeholder="代號或名稱，如 2330" oninput="MKLAB_ETF.apply()" style="flex:1;min-width:0;"></div></div>
       <div class="cond"><div class="row"><label for="e_holdw">權重≥</label><input type="number" id="e_holdw" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
@@ -248,7 +252,7 @@
 <script src="assets/js/screener-rules.js"></script>
 <script>
   const UNBOUNDED_AT_MAX=['f_pe','f_pb'];
-  const UNBOUNDED_AT_MIN=['f_rsi','f_chg'];
+  const UNBOUNDED_AT_MIN=['f_rsi','f_chg','f_vr'];
   function sync(id){
     const el=document.getElementById(id); if(!el) return;
     const span=document.getElementById('v_'+id.slice(2)); if(!span) return;
@@ -323,7 +327,7 @@
   function loadScreener(){
     MKLAB.data.stocks().then(d=>{
       if(d && Array.isArray(d) && d.length){
-        current=d.filter(s=>(s.security_type||"stock")==="stock").map(s=>({sym:s.sym,name:s.name,price:s.price,chg:s.chg,pe:s.pe,pb:s.pb,roe:s.roe,roa:s.roa,rsi:s.rsi14,pos52w_level:s.pos52w_level,div_streak_years:s.div_streak_years,div_cash_latest:s.div_cash_latest,ma5:s.ma5,ma10:s.ma10,ma20:s.ma20,ma30:s.ma30,chg_5d:s.chg_5d,chg_20d:s.chg_20d,chg_60d:s.chg_60d,chg_120d:s.chg_120d,chg_180d:s.chg_180d,ytd:s.ytd,chg_1y:s.chg_1y,chg_1m:s.chg_1m,chg_3m:s.chg_3m,chg_6m:s.chg_6m,chg_2y:s.chg_2y,eps:s.eps,volume:s.volume,rsi14:s.rsi14,k_value:s.kd_k,d_value:s.kd_d,macd_dif:s.macd_dif,macd_dea:s.macd_dea,macd_hist:s.macd_hist,cap:(s.market_cap!=null?(s.market_cap/1e8):0),div:(s.div||0),ind:s.ind,
+        current=d.filter(s=>(s.security_type||"stock")==="stock").map(s=>({sym:s.sym,name:s.name,price:s.price,chg:s.chg,pe:s.pe,pb:s.pb,roe:s.roe,roa:s.roa,rsi:s.rsi14,pos52w_level:s.pos52w_level,div_streak_years:s.div_streak_years,div_cash_latest:s.div_cash_latest,ma5:s.ma5,ma10:s.ma10,ma20:s.ma20,ma30:s.ma30,chg_5d:s.chg_5d,chg_20d:s.chg_20d,chg_60d:s.chg_60d,chg_120d:s.chg_120d,chg_180d:s.chg_180d,ytd:s.ytd,chg_1y:s.chg_1y,chg_1m:s.chg_1m,chg_3m:s.chg_3m,chg_6m:s.chg_6m,chg_2y:s.chg_2y,eps:s.eps,volume:s.volume,rsi14:s.rsi14,k_value:s.kd_k,d_value:s.kd_d,macd_dif:s.macd_dif,macd_dea:s.macd_dea,macd_hist:s.macd_hist,macd_cross:s.macd_cross,kd_cross:s.kd_cross,vol_ratio:s.vol_ratio,bb_pctb:s.bb_pctb,cap:(s.market_cap!=null?(s.market_cap/1e8):0),div:(s.div||0),ind:s.ind,
           rev_ym:null,rev_month:null,rev_yoy:null,rev_ytd_yoy:null,margin_fin:null,margin_sec:null}));
         dataLoaded=true;
         MKLAB.data.json('etf-classified').then(cd=>{ etfClassifiedSyms=(cd&&cd.etfs?cd.etfs:[]).map(x=>x.sym); }).catch(()=>{});
@@ -368,7 +372,7 @@
     ['價格與報酬', [['price','股價'],['chg','日漲跌%'],['chg_5d','5D'],['chg_20d','20D'],['chg_60d','60D'],['chg_120d','120D'],['chg_180d','180D'],['ytd','YTD'],['chg1y','1Y'],['pos52','52週位階'],['volume','成交量(張)']]],
     ['估值與獲利', [['pe','PE'],['pb','PB'],['eps','EPS(年化)'],['roe','ROE'],['roa','ROA']]],
     ['股利與規模', [['div','殖利率%'],['div_cash','最近現金股利'],['cap','市值(億)']]],
-    ['技術面', [['rsi14','RSI(14)'],['ma5','MA5'],['ma10','MA10'],['ma20','MA20'],['ma30','MA30'],['macd_dif','MACD DIF'],['macd_dea','MACD DEA'],['macd_hist','MACD 柱狀'],['k_value','K值'],['d_value','D值']]],
+    ['技術面', [['rsi14','RSI(14)'],['ma5','MA5'],['ma10','MA10'],['ma20','MA20'],['ma30','MA30'],['macd_dif','MACD DIF'],['macd_dea','MACD DEA'],['macd_hist','MACD 柱狀'],['k_value','K值'],['d_value','D值'],['vol_ratio','量比'],['bb_pctb','布林 %B']]],
     // 官方加值（2026-11-14）：資料在 data/market-extras.json，載入後併入 current。
     // 放在最後一組是刻意的——上面的群組順序被 tests/test_screener_cols.js 用索引斷言，插入中間會讓測試失效。
     ['官方加值', [['rev_yoy','月營收年增%'],['rev_ytd_yoy','累計營收年增%'],['margin_fin','融資餘額(張)'],['margin_sec','融券餘額(張)']]]
@@ -416,7 +420,7 @@
   }
   function currentFilter(){
     const g=id=>parseFloat(document.getElementById(id).value)||0; const indEl=document.getElementById('f_ind');
-    return { pe:g('f_pe'), pb:g('f_pb'), div:g('f_div'), roe:g('f_roe'), roa:g('f_roa'), rsi:g('f_rsi'), chg:g('f_chg'), cap:g('f_cap'), ma:document.getElementById('f_ma').value, ind:indEl?indEl.value:'any' };
+    return { pe:g('f_pe'), pb:g('f_pb'), div:g('f_div'), roe:g('f_roe'), roa:g('f_roa'), rsi:g('f_rsi'), chg:g('f_chg'), cap:g('f_cap'), ma:document.getElementById('f_ma').value, kd:document.getElementById('f_kd').value, macd:document.getElementById('f_macd').value, vr:g('f_vr'), bb:document.getElementById('f_bb').value, ind:indEl?indEl.value:'any' };
   }
   // 示警設定存在本機，由自選股頁一起匯出
   function addScreenAlert(){
