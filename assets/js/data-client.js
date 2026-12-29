@@ -505,6 +505,15 @@
     return bySymbol;
   }
 
+  /** 上市融資融券市場合計：最近 4 個月（超過 60 個交易日），舊的在前；金額單位仟元、張數單位張 */
+  async function margin() {
+    const months = [_currentMonth()];
+    while (months.length < 4) months.push(_previousMonth(months[months.length - 1]));
+    const docs = await Promise.all(months.reverse().map(m =>
+      json(`global-market/margin/global-market-margin-${m}`).catch(() => null)));
+    return docs.flatMap(doc => (doc && _namedRows(doc.columns, doc.margin)) || []);
+  }
+
   /** TWII K 線（260 天） */
   function twiiKline() {
     // twii_kdata.js 已掛 window.TWII_KDATA（fetch_data.py 產出保證）
@@ -546,6 +555,7 @@
     usMacroCalendar,
     twiiKline,
     futures,
+    margin,
     freshness,
     clearCache,
     BASE,
