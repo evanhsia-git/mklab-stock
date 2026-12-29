@@ -520,9 +520,11 @@
             "low": ["number", "null"],
             "volume": ["number", "null"],
             "nav_est": ["number", "null"],
-            "premium_pct": ["number", "null"]
+            "premium_pct": ["number", "null"],
+            "margin_bal": ["number", "null"],
+            "short_bal": ["number", "null"]
           },
-          "note": "由 skills/data/tw_etf_months.py 寫入。價量為證交所、櫃買中心每日收盤行情，volume 單位為股；沒有成交的日子不寫列。prev_close 是前一個有成交日的收盤價，遇分割時換算成分割後的價格；chg_pct 為價格漲跌，不含配息。nav_est、premium_pct 是證交所基本市況報導的投信預估淨值與預估折溢價（%），不是結算淨值；只採用市價與當日官方收盤價相同的紀錄，其餘為 null。"
+          "note": "由 skills/data/tw_etf_months.py 寫入。價量為證交所、櫃買中心每日收盤行情，volume 單位為股；沒有成交的日子不寫列。prev_close 是前一個有成交日的收盤價，遇分割時換算成分割後的價格；chg_pct 為價格漲跌，不含配息。nav_est、premium_pct 是證交所基本市況報導的投信預估淨值與預估折溢價（%），不是結算淨值；只採用市價與當日官方收盤價相同的紀錄，其餘為 null。margin_bal、short_bal 是證交所公布的融資、融券今日餘額（張），櫃買標的與沒有信用交易者留空。"
         },
         "tw-etf-holdings-YYYY-MM.json": {
           "type": "monthly",
@@ -602,9 +604,11 @@
             "volume": ["number", "null"],
             "pe": ["number", "null"],
             "pb": ["number", "null"],
-            "yield_pct": ["number", "null"]
+            "yield_pct": ["number", "null"],
+            "margin_bal": ["number", "null"],
+            "short_bal": ["number", "null"]
           },
-          "note": "由 skills/data/tw_stock_months.py 寫入。價量為證交所每日收盤行情，volume 單位為股；沒有成交的日子不寫列。prev_close 是前一個有成交日的收盤價，遇分割或減資時換算；chg_pct 為價格漲跌，不含配息。pe、pb、yield_pct（%）是證交所公布的當日數值，虧損公司沒有 pe。"
+          "note": "由 skills/data/tw_stock_months.py 寫入。價量為證交所每日收盤行情，volume 單位為股；沒有成交的日子不寫列。prev_close 是前一個有成交日的收盤價，遇分割或減資時換算；chg_pct 為價格漲跌，不含配息。pe、pb、yield_pct（%）是證交所公布的當日數值，虧損公司沒有 pe。margin_bal、short_bal 是證交所公布的融資、融券今日餘額（張），櫃買標的與沒有信用交易者留空。"
         },
         "tw-stock-twse-financial-YYYY-MM.json": {
           "type": "monthly",

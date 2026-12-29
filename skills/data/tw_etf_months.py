@@ -101,7 +101,46 @@ def etf_extra(month, existing):
     return extra
 
 
-def market_rows(month, today, domain=DOMAIN, belongs=market_months.is_tw_etf, extra_columns=etf_extra):
+MARGIN_URL = "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date={}&selectType=ALL&response=json"
+MARGIN_COLUMNS = ("margin_bal", "short_bal")
+MARGIN_AT = (6, 12)  # 個股表的融資、融券「今日餘額」欄（兩組欄名相同，只能依位置）
+
+
+def fetch_margins(day):
+    """證交所某一天的 {代號: (融資餘額, 融券餘額)}（張）；尚未公布、休市、欄位改版或回傳其他日期時為空。"""
+    compact = day.replace("-", "")
+    doc = fetch_json(MARGIN_URL.format(compact))
+    if not isinstance(doc, dict) or doc.get("stat") != "OK" or str(doc.get("date")) != compact:
+        return {}
+    for table in doc.get("tables") or []:
+        fields = table.get("fields") or []
+        if fields[:1] == ["代號"] and len(fields) > MARGIN_AT[1] and all(fields[i] == "今日餘額" for i in MARGIN_AT):
+            return {str(r[0]).strip(): tuple(int(str(r[i]).replace(",", "")) for i in MARGIN_AT)
+                    for r in table.get("data") or []}
+    return {}
+
+
+def with_margin(base):
+    """在領域專屬欄位後加上融資融券餘額。已存過的日期不再查詢；沒有信用交易的標的留空。"""
+    def factory(month, existing):
+        own, days, queried = base(month, existing), {}, []
+        for (symbol, day), row in existing.items():
+            if any(row.get(k) is not None for k in MARGIN_COLUMNS):
+                days.setdefault(day, {})[symbol] = tuple(row.get(k) for k in MARGIN_COLUMNS)
+
+        def extra(symbol, day, close):
+            if day not in days:
+                if queried:
+                    time.sleep(3)  # 證交所連續查詢過快會拒絕
+                queried.append(day)
+                days[day] = fetch_margins(day)
+            values = days[day].get(symbol) or (None, None)
+            return {**own(symbol, day, close), **dict(zip(MARGIN_COLUMNS, values))}
+        return extra
+    return factory
+
+
+def market_rows(month, today, domain=DOMAIN, belongs=market_months.is_tw_etf, extra_columns=with_margin(etf_extra)):
     """重算一個月的行情。回傳 {(代號, 日期): 列}。
 
     快照沒有的列（當時尚未收錄的標的）沿用月份檔既有內容；快照中沒有收盤價或已移出的列不保留。
