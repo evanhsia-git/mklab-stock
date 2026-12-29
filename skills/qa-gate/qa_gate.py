@@ -712,7 +712,7 @@ def _sec_data():
         for it in issues:
             ck = Check("Data", f"[{it['code']}] {it['msg'][:60]}")
             if it["level"] == "ERROR":
-                ck.error(it["msg"], "依 docs/superpowers/plans/2026-11-13-data-quality-fix-plan.md 修正後重跑", "data/stocks.json")
+                ck.error(it["msg"], "依 skills/data/data_rules.py 的規則修正資料後重跑", "data/stocks.json")
             else:
                 ck.warn(it["msg"], "確認後納入改善計畫", "data/stocks.json")
             add(ck)

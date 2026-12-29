@@ -208,5 +208,4 @@ PDF 文字擷取採低資源三層架構，正式定案：
 
 - Obsidian Wiki：`resources/market-data-sources.md`（同步頁）
 - skill：`taiwan-etf-holdings`（附錄 A：13 家投信官方端點速查）
-- `docs/DATA_SUPPLEMENT_PLAN.md`（TWSE/MOPS 官方財報補齊計畫）
 - PR #36（JPMorgan parser 修復）
