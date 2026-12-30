@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""由新架構的月份檔產生各類別總表（目前只有 P5 台股 ETF），並與舊總表 stocks.json 逐欄比對。
+"""由新架構的月份檔產生各類別總表（P5 台股 ETF、P6 台股上市個股），並與舊總表 stocks.json 逐欄比對。
 
     python3 skills/data/build_summary.py            # 比對，只印結果
     python3 skills/data/build_summary.py 輸出目錄    # 另寫出 data/tw-etf/summary/tw-etf-summary.json
@@ -15,6 +15,7 @@ from collections import Counter
 
 import compute_indicators as ci
 import corporate_actions as ca
+import data_rules
 import fetch_data
 import market_months
 import price_history
@@ -27,14 +28,19 @@ def _read(*parts):
         return json.load(f)
 
 
+def _notes():
+    """{代號: 公司行為摘要}，內容同舊總表的 corporate_action。"""
+    return {str(a["sym"]): {k: a[k] for k in ("type", "ratio", "cash_refund", "halt_from", "resume_date", "status", "source")
+                            if a.get(k) is not None} for a in ca.snapshot_actions(_read("corporate-actions.json")["actions"])}
+
+
 def tw_etf_rows(root=ROOT):
     """每檔 ETF 一列，欄名沿用舊總表；只用 info、行情月份檔與公司行為登記表。"""
     series = price_history.load_rows("tw-etf", root)
     actions = ca.load_actions(root=root)
     latest = max(r[-1][0] for r in series.values())
     changes = {(r["symbol"], r["date"]): r["chg_pct"] for r in _market_rows(root)}
-    notes = {str(a["sym"]): {k: a[k] for k in ("type", "ratio", "cash_refund", "halt_from", "resume_date", "status", "source")
-                             if a.get(k) is not None} for a in ca.snapshot_actions(_read("corporate-actions.json")["actions"])}
+    notes = _notes()
     out = []
     for item in _read("tw-etf", "tw-etf-info.json")["items"]:
         history = series.get(item["sym"], [])
@@ -46,28 +52,67 @@ def tw_etf_rows(root=ROOT):
                "trading_status": "active", "security_type": "etf"}
         if item["sym"] in notes:
             row["corporate_action"] = notes[item["sym"]]
-        bars = [(d.replace("-", ""), o if o is not None else c, h if h is not None else c,
-                 low if low is not None else c, c) for d, o, h, low, c, _ in history if c is not None]
-        confirmed = {d for d, s in ca.load_confirmed_trades(root) if s == item["sym"]}
-        volumes = {r[0].replace("-", ""): r[5] for r in history if r[5] is not None}
         cap = fetch_data.etf_market_cap(item["sym"], row["price"], item.get("units"), item.get("net_assets_100m"))
         row["market_cap"] = cap
-        ci.add_indicators(row, ci.clean_spikes(bars, confirmed) if bars else bars, volumes, actions)
+        _indicators(row, item["sym"], history, actions, root)
         out.append(row)
     return latest, out
 
 
-def _market_rows(root):
-    """台股 ETF 全部行情月份檔的逐列內容。"""
-    pattern = os.path.join(root, "data", market_months.month_path("tw-etf", "market", "????-??"))
+def tw_stock_rows(root=ROOT):
+    """每檔上市個股一列：info（名稱、股本、財務比率）、行情月份檔（價量、官方估值）與公司行為登記表。"""
+    series = price_history.load_rows("tw-stock-twse", root)
+    actions = ca.load_actions(root=root)
+    latest = max(r[-1][0] for r in series.values())
+    quotes = {(r["symbol"], r["date"]): r for r in _market_rows(root, "tw-stock-twse")}
+    copied = ("listing_date", "capital_stock", "shares", "roe", "roa", "eps", "eps_src", "roe_off", "roa_off",
+              "eps_off", "fund_src", "gross_margin", "net_margin", "debt_ratio", "div_cash_latest",
+              "div_streak_years", "div_years_available", "rank", "trading_status")
+    notes, out = _notes(), []
+    for item in _read("tw-stock-twse", "tw-stock-twse-info.json")["items"]:
+        sym = item["sym"]
+        history = series.get(sym, [])
+        last = history[-1] if history and history[-1][0] == latest else None
+        quote = quotes.get((sym, latest)) or {}
+        close, eps = last and last[4], item.get("eps")
+        official = data_rules.sanitize_pe(quote.get("pe"), None)
+        pe = data_rules.price_eps_consistent_pe(close, eps)
+        row = {"sym": sym, "name": item.get("name"), "ind": item.get("industry"),
+               **{k: item.get(k) for k in copied},
+               "price": close, "open": last and last[1], "high": last and last[2], "low": last and last[3],
+               "volume": last and last[5], "price_asof": latest, "chg": quote.get("chg_pct"),
+               "pe": pe if pe is not None else data_rules.sanitize_pe(quote.get("pe"), eps),
+               "pe_official": official, "pb": quote.get("pb"), "div": quote.get("yield_pct"),
+               "source": "TWSE", "quality": "official", "security_type": "stock"}
+        row["pe_src"] = "computed" if pe is not None else ("official" if row["pe"] is not None else None)
+        row["market_cap"] = (close and item.get("shares") and data_rules.market_cap_from_shares(close, item["shares"])) or (
+            close and data_rules.market_cap_from_capital(close, item.get("capital_stock"))) or None
+        if sym in notes:
+            row["corporate_action"] = notes[sym]
+        _indicators(row, sym, history, actions, root)
+        out.append(row)
+    return latest, out
+
+
+def _indicators(row, sym, history, actions, root):
+    bars = [(d.replace("-", ""), o if o is not None else c, h if h is not None else c,
+             low if low is not None else c, c) for d, o, h, low, c, _ in history if c is not None]
+    confirmed = {d for d, s in ca.load_confirmed_trades(root) if s == sym}
+    volumes = {r[0].replace("-", ""): r[5] for r in history if r[5] is not None}
+    ci.add_indicators(row, ci.clean_spikes(bars, confirmed) if bars else bars, volumes, actions)
+
+
+def _market_rows(root, domain="tw-etf"):
+    """某領域全部行情月份檔的逐列內容。"""
+    pattern = os.path.join(root, "data", market_months.month_path(domain, "market", "????-??"))
     for path in sorted(glob.glob(pattern)):
         with open(path, encoding="utf-8") as f:
             yield from market_months.expand_rows(json.load(f))["market_data"]
 
 
-def compare(rows):
+def compare(rows, kind="etf"):
     """與舊總表比對：回傳 (比對檔數, 只在舊檔的代號, {欄位: 不同的代號}, 新表沒有的欄位)。"""
-    old = {r["sym"]: r for r in _read("stocks.json")["stocks"] if r.get("security_type") == "etf"}
+    old = {r["sym"]: r for r in _read("stocks.json")["stocks"] if r.get("security_type") == kind}
     new = {r["sym"]: r for r in rows}
     fields = {k for r in rows for k in r}
     differ, absent = {}, Counter()
@@ -88,18 +133,20 @@ def compare(rows):
 
 
 def main():
-    latest, rows = tw_etf_rows()
-    count, missing, differ, absent = compare(rows)
-    print(f"P5 台股 ETF：新表 {len(rows)} 檔，最新交易日 {latest}；與舊表比對 {count} 檔，只在舊表 {missing}")
-    for key, syms in sorted(differ.items(), key=lambda kv: -len(kv[1])):
-        print(f"  不同 {key}: {len(syms)} 檔，例 {syms[:4]}")
-    print("  新表沒有的欄位（檔數）:", dict(absent.most_common()))
-    if len(sys.argv) > 1:
-        target = os.path.join(sys.argv[1], "data", "tw-etf", "summary")
-        os.makedirs(target, exist_ok=True)
-        with open(os.path.join(target, "tw-etf-summary.json"), "w", encoding="utf-8") as f:
-            json.dump({"meta": {"as_of": latest, "count": len(rows)}, "items": rows}, f, ensure_ascii=False,
-                      separators=(",", ":"))
+    for domain, label, kind, build in (("tw-etf", "P5 台股 ETF", "etf", tw_etf_rows),
+                                       ("tw-stock-twse", "P6 台股上市個股", "stock", tw_stock_rows)):
+        latest, rows = build()
+        count, missing, differ, absent = compare(rows, kind)
+        print(f"{label}：新表 {len(rows)} 檔，最新交易日 {latest}；與舊表比對 {count} 檔，只在舊表 {missing[:10]}")
+        for key, syms in sorted(differ.items(), key=lambda kv: -len(kv[1])):
+            print(f"  不同 {key}: {len(syms)} 檔，例 {syms[:4]}")
+        print("  新表沒有的欄位（檔數）:", dict(absent.most_common()))
+        if len(sys.argv) > 1:
+            target = os.path.join(sys.argv[1], "data", domain, "summary")
+            os.makedirs(target, exist_ok=True)
+            with open(os.path.join(target, f"{domain}-summary.json"), "w", encoding="utf-8") as f:
+                json.dump({"meta": {"as_of": latest, "count": len(rows)}, "items": rows}, f, ensure_ascii=False,
+                          separators=(",", ":"))
 
 
 if __name__ == "__main__":
