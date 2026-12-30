@@ -41,7 +41,15 @@ class TempData(unittest.TestCase):
             self.addCleanup(patch.stop)
         self.margins = {}
         self.otc_margins = {}
-        for patch in (mock.patch.object(p5, "fetch_margins", lambda day: self.margins.get(day, {})),
+
+        def quotes(day, markets=None):
+            path = os.path.join(self.out, "history", day.replace("-", "") + ".json")
+            if not os.path.exists(path):
+                return {}
+            with open(path, encoding="utf-8") as f:
+                return {r["stock_id"]: r for r in json.load(f)["stocks"]}
+        for patch in (mock.patch.object(p5, "official_quotes", quotes),
+                      mock.patch.object(p5, "fetch_margins", lambda day: self.margins.get(day, {})),
                       mock.patch.object(p5, "fetch_tpex_margins",
                                         lambda day: self.otc_margins.get(day, {"9999B": (0, 0)})),
                       mock.patch.object(p5.time, "sleep")):
@@ -66,7 +74,10 @@ class Market(TempData):
         return self.rows("market").get((symbol, day))
 
     def test_prev_close_skips_no_trade_days_and_excludes_stocks(self):
-        self.snapshot("20261130", quote("0050", 100), quote("2330", 1000))
+        self.assertEqual(p5.writer.write_month_file(
+            "tw-etf", "market", [{"symbol": "0050", "date": "2026-11-30", "close": 100, "prev_close": None,
+                                  "chg_pct": None, "finalized": True}],
+            source="t", month="2026-11", as_of="2026-11-30", extra_meta={"market": "TW"})["status"], "complete")
         self.snapshot("20261201", quote("0050", None), quote("2330", 1010))
         self.snapshot("20261202", quote("0050", 102), quote("2330", 1020))
         self.assertEqual(p5.write_market(NOW), [])
@@ -146,11 +157,21 @@ class Market(TempData):
         before = os.stat(path).st_mtime_ns
         p5.write_market(NOW)
         self.assertEqual(os.stat(path).st_mtime_ns, before, "沒有變動不可重寫")
-        # 0056 移出待核對、00690 改為無成交；0050 只是快照沒有收錄
-        self.snapshot("20261201", quote("00690", None), quote("0052", 5))
+        # 已存的日期不再向交易所查詢；只有登記為移出的列不保留
+        self.snapshot("20261201", quote("0052", 5))
         self.put("history-repair-log.json", {"removed_cells": [["20261201", "0056"]]})
         p5.write_market(NOW)
-        self.assertEqual({k[0] for k in self.rows("market")}, {"0050", "0052"})
+        self.assertEqual({k[0] for k in self.rows("market")}, {"0050", "00690"})
+
+    def test_failed_query_stops_at_that_day(self):
+        def quotes(day, markets=None):
+            if day == "2026-12-02":
+                raise RuntimeError("307")
+            return {"0050": quote("0050", 10)} if day in ("2026-12-01", "2026-12-03") else {}
+        with mock.patch.object(p5, "official_quotes", quotes):
+            errors = p5.write_market(NOW)
+        self.assertEqual({k[1] for k in self.rows("market")}, {"2026-12-01"})
+        self.assertIn("2026-12-02", errors[0])
 
     def test_history_before_start_month_is_not_converted(self):
         self.snapshot("20261130", quote("0050", 10))
