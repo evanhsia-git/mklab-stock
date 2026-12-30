@@ -1,7 +1,7 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-31T05:47:07+08:00",
- "audit_cutoff": "2026-12-29",
+ "generated_at": "2026-12-31T07:45:05+08:00",
+ "audit_cutoff": "2026-12-30",
  "note": "candidate=待確認（停牌/無成交/待官方對照）；confirmed=已確認缺失；回補後須重新驗證才能標 resolved",
  "gaps": [
   {
@@ -1025,6 +1025,38 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
+   "symbol": "00634R",
+   "missing_date": [
+    "2026-12-30"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-31",
+   "evidence": {
+    "close_null": [
+     "2026-12-30"
+    ],
+    "snapshot_absent": []
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=ALLBUT0999",
+    "verified_at": "2026-12-31",
+    "no_close_dates": [
+     "2026-12-30"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
    "symbol": "00636K",
    "missing_date": [
     "2026-05-15",
@@ -1329,7 +1361,8 @@
     "2026-12-21",
     "2026-12-22",
     "2026-12-23",
-    "2026-12-24"
+    "2026-12-24",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -1577,7 +1610,8 @@
      "2026-12-21",
      "2026-12-22",
      "2026-12-23",
-     "2026-12-24"
+     "2026-12-24",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -1821,7 +1855,8 @@
      "2026-12-21",
      "2026-12-22",
      "2026-12-23",
-     "2026-12-24"
+     "2026-12-24",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -2055,7 +2090,8 @@
     "2026-12-18",
     "2026-12-21",
     "2026-12-24",
-    "2026-12-29"
+    "2026-12-29",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -2076,7 +2112,8 @@
      "2026-12-18",
      "2026-12-21",
      "2026-12-24",
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -2093,7 +2130,8 @@
      "2026-12-18",
      "2026-12-21",
      "2026-12-24",
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -4910,7 +4948,8 @@
     "2026-12-23",
     "2026-12-24",
     "2026-12-28",
-    "2026-12-29"
+    "2026-12-29",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -4971,7 +5010,8 @@
      "2026-12-23",
      "2026-12-24",
      "2026-12-28",
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -5028,7 +5068,8 @@
      "2026-12-23",
      "2026-12-24",
      "2026-12-28",
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -5386,6 +5427,30 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
+   "symbol": "00986B",
+   "missing_date": [
+    "2026-12-30"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "candidate",
+   "priority": "P3",
+   "source": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級",
+   "status": "pending_verification",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null,
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-12-30"
+    ]
+   },
+   "suspended": false
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
    "symbol": "1101",
    "missing_date": [
     "2025-08-13"
@@ -5421,7 +5486,8 @@
    "symbol": "1203",
    "missing_date": [
     "2025-10-28",
-    "2026-12-15"
+    "2026-12-15",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -5435,7 +5501,8 @@
    "evidence": {
     "close_null": [
      "2025-10-28",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -5445,7 +5512,8 @@
     "verified_at": "2026-12-31",
     "no_close_dates": [
      "2025-10-28",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -5481,7 +5549,8 @@
     "2026-10-19",
     "2026-10-29",
     "2026-12-28",
-    "2026-12-29"
+    "2026-12-29",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -5520,7 +5589,8 @@
      "2026-10-19",
      "2026-10-29",
      "2026-12-28",
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -5555,7 +5625,8 @@
      "2026-10-19",
      "2026-10-29",
      "2026-12-28",
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -5588,6 +5659,38 @@
     "verified_at": "2026-12-31",
     "no_close_dates": [
      "2026-08-13"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
+   "symbol": "1225",
+   "missing_date": [
+    "2026-12-30"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-31",
+   "evidence": {
+    "close_null": [
+     "2026-12-30"
+    ],
+    "snapshot_absent": []
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=ALLBUT0999",
+    "verified_at": "2026-12-31",
+    "no_close_dates": [
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -6252,6 +6355,38 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
+   "symbol": "1438",
+   "missing_date": [
+    "2026-12-30"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-31",
+   "evidence": {
+    "close_null": [
+     "2026-12-30"
+    ],
+    "snapshot_absent": []
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=ALLBUT0999",
+    "verified_at": "2026-12-31",
+    "no_close_dates": [
+     "2026-12-30"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
    "symbol": "1439",
    "missing_date": [
     "2025-09-30",
@@ -6308,7 +6443,8 @@
     "2026-09-23",
     "2026-09-24",
     "2026-10-22",
-    "2026-12-17"
+    "2026-12-17",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -6322,7 +6458,8 @@
    "evidence": {
     "close_null": [
      "2026-10-22",
-     "2026-12-17"
+     "2026-12-17",
+     "2026-12-30"
     ],
     "snapshot_absent": [
      "2026-09-17",
@@ -6339,7 +6476,8 @@
     "verified_at": "2026-12-31",
     "no_close_dates": [
      "2026-10-22",
-     "2026-12-17"
+     "2026-12-17",
+     "2026-12-30"
     ],
     "no_row_dates": [
      "2026-09-17",
@@ -6620,7 +6758,8 @@
     "2026-10-30",
     "2026-12-01",
     "2026-12-10",
-    "2026-12-29"
+    "2026-12-29",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -6692,7 +6831,8 @@
      "2026-10-30",
      "2026-12-01",
      "2026-12-10",
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -6760,7 +6900,8 @@
      "2026-10-30",
      "2026-12-01",
      "2026-12-10",
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -7436,7 +7577,8 @@
    "symbol": "1726",
    "missing_date": [
     "2025-11-07",
-    "2025-12-11"
+    "2025-12-11",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -7450,7 +7592,8 @@
    "evidence": {
     "close_null": [
      "2025-11-07",
-     "2025-12-11"
+     "2025-12-11",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -7460,7 +7603,8 @@
     "verified_at": "2026-12-31",
     "no_close_dates": [
      "2025-11-07",
-     "2025-12-11"
+     "2025-12-11",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -7977,6 +8121,30 @@
      "2026-12-29"
     ]
    }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
+   "symbol": "2314",
+   "missing_date": [
+    "2026-12-30"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "candidate",
+   "priority": "P3",
+   "source": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級",
+   "status": "pending_verification",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null,
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-12-30"
+    ]
+   },
+   "suspended": false
   },
   {
    "dataset": "tw-kline",
@@ -8832,7 +9000,8 @@
     "2026-03-24",
     "2026-07-21",
     "2026-08-07",
-    "2026-12-01"
+    "2026-12-01",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -8851,7 +9020,8 @@
      "2026-03-24",
      "2026-07-21",
      "2026-08-07",
-     "2026-12-01"
+     "2026-12-01",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -8866,7 +9036,8 @@
      "2026-03-24",
      "2026-07-21",
      "2026-08-07",
-     "2026-12-01"
+     "2026-12-01",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -10042,7 +10213,8 @@
     "2026-10-22",
     "2026-12-02",
     "2026-12-17",
-    "2026-12-28"
+    "2026-12-28",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -10065,7 +10237,8 @@
      "2026-10-22",
      "2026-12-02",
      "2026-12-17",
-     "2026-12-28"
+     "2026-12-28",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -10084,7 +10257,8 @@
      "2026-10-22",
      "2026-12-02",
      "2026-12-17",
-     "2026-12-28"
+     "2026-12-28",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -10966,7 +11140,8 @@
    "market": "TW",
    "symbol": "6230",
    "missing_date": [
-    "2026-12-28"
+    "2026-12-28",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -10979,7 +11154,8 @@
    "resolved_at": "2026-12-31",
    "evidence": {
     "close_null": [
-     "2026-12-28"
+     "2026-12-28",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -10988,7 +11164,8 @@
     "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=ALLBUT0999",
     "verified_at": "2026-12-31",
     "no_close_dates": [
-     "2026-12-28"
+     "2026-12-28",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -11260,6 +11437,38 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
+   "symbol": "6666",
+   "missing_date": [
+    "2026-12-30"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-31",
+   "evidence": {
+    "close_null": [
+     "2026-12-30"
+    ],
+    "snapshot_absent": []
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=ALLBUT0999",
+    "verified_at": "2026-12-31",
+    "no_close_dates": [
+     "2026-12-30"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
    "symbol": "6671",
    "missing_date": [
     "2025-08-12",
@@ -11347,6 +11556,30 @@
      "2026-12-29"
     ]
    }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
+   "symbol": "6674",
+   "missing_date": [
+    "2026-12-30"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "candidate",
+   "priority": "P3",
+   "source": "K 緿缺日且快照證據為未成交——close_null＝快照有列 close=null（明確無成交）；snapshot_absent＝快照無該標的列（MI_INDEX type=00 語義候選：無成交者不列，2026-11-29 定案）——均待官方月表逐日核實，不得自動升級",
+   "status": "pending_verification",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": null,
+   "evidence": {
+    "close_null": [],
+    "snapshot_absent": [
+     "2026-12-30"
+    ]
+   },
+   "suspended": true
   },
   {
    "dataset": "tw-kline",
@@ -11620,7 +11853,8 @@
    "market": "TW",
    "symbol": "6934",
    "missing_date": [
-    "2026-12-29"
+    "2026-12-29",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -11633,7 +11867,8 @@
    "resolved_at": "2026-12-31",
    "evidence": {
     "close_null": [
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -11642,7 +11877,8 @@
     "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=ALLBUT0999",
     "verified_at": "2026-12-31",
     "no_close_dates": [
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -11950,7 +12186,8 @@
    "market": "TW",
    "symbol": "6965",
    "missing_date": [
-    "2026-12-08"
+    "2026-12-08",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -11963,7 +12200,8 @@
    "resolved_at": "2026-12-31",
    "evidence": {
     "close_null": [
-     "2026-12-08"
+     "2026-12-08",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -11972,7 +12210,8 @@
     "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=ALLBUT0999",
     "verified_at": "2026-12-31",
     "no_close_dates": [
-     "2026-12-08"
+     "2026-12-08",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -12814,6 +13053,38 @@
   {
    "dataset": "tw-kline",
    "market": "TW",
+   "symbol": "8908",
+   "missing_date": [
+    "2026-12-30"
+   ],
+   "field": "kline",
+   "gap_type": "UNTRADED_CANDIDATE",
+   "verification_status": "verified",
+   "priority": "P3",
+   "source": "TWSE 官方全市場日行情逐日核對：當日無收盤價或無該代號，非資料漏收；K 線不補值",
+   "status": "resolved",
+   "retry_count": 0,
+   "last_attempt": null,
+   "resolved_at": "2026-12-31",
+   "evidence": {
+    "close_null": [
+     "2026-12-30"
+    ],
+    "snapshot_absent": []
+   },
+   "suspended": false,
+   "official_verification": {
+    "source": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={date}&type=ALLBUT0999",
+    "verified_at": "2026-12-31",
+    "no_close_dates": [
+     "2026-12-30"
+    ],
+    "no_row_dates": []
+   }
+  },
+  {
+   "dataset": "tw-kline",
+   "market": "TW",
    "symbol": "9912",
    "missing_date": [
     "2026-02-09",
@@ -12958,7 +13229,8 @@
     "2025-12-04",
     "2025-12-10",
     "2025-12-11",
-    "2026-12-24"
+    "2026-12-24",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -12978,7 +13250,8 @@
      "2025-12-04",
      "2025-12-10",
      "2025-12-11",
-     "2026-12-24"
+     "2026-12-24",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -12994,7 +13267,8 @@
      "2025-12-04",
      "2025-12-10",
      "2025-12-11",
-     "2026-12-24"
+     "2026-12-24",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
@@ -13066,7 +13340,8 @@
     "2026-02-03",
     "2026-12-09",
     "2026-12-14",
-    "2026-12-28"
+    "2026-12-28",
+    "2026-12-30"
    ],
    "field": "kline",
    "gap_type": "UNTRADED_CANDIDATE",
@@ -13091,7 +13366,8 @@
      "2026-02-03",
      "2026-12-09",
      "2026-12-14",
-     "2026-12-28"
+     "2026-12-28",
+     "2026-12-30"
     ],
     "snapshot_absent": []
    },
@@ -13112,7 +13388,8 @@
      "2026-02-03",
      "2026-12-09",
      "2026-12-14",
-     "2026-12-28"
+     "2026-12-28",
+     "2026-12-30"
     ],
     "no_row_dates": []
    }
