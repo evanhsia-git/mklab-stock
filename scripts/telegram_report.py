@@ -283,12 +283,18 @@ def _us_sessions() -> list[dt.date]:
 def _us_freshness(now: dt.datetime, metas: dict) -> tuple[str, str]:
     """美股行情新鮮度：回 (FRESH／STALE／UNKNOWN, 顯示文字)。metas＝{名稱: meta}。"""
     dates = {name: update_state.us_trade_date_from_meta(meta) for name, meta in metas.items()}
-    shown = "、".join(f"{name} {date or '無有效交易日'}" for name, date in dates.items())
     due = [day for day in _us_sessions()
            if dt.datetime.combine(day, dt.time(16), US_EASTERN) + US_UPDATE_GRACE <= now]
-    if not due:
+    expected = due[-1].isoformat() if due else None
+    labels = {name: date or "無有效交易日" for name, date in dates.items()}
+    # 剛收盤就抓到的行情（finalized=false）若比應有交易日更新，不是落後也不是不明，只是尚未定稿
+    for name, meta in metas.items():
+        newer = str(meta.get("trade_date") or "")
+        if expected and not dates[name] and newer > expected:
+            dates[name], labels[name] = newer, f"{newer} 尚未定稿"
+    shown = "、".join(f"{name} {label}" for name, label in labels.items())
+    if not expected:
         return "UNKNOWN", f"無法確認是否最新（{shown}；查不到美股交易日）"
-    expected = due[-1].isoformat()
     if any(date and date < expected for date in dates.values()):
         return "STALE", f"落後（{shown}；應該要有 {expected}）"
     if not all(dates.values()):

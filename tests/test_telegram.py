@@ -728,6 +728,14 @@ class 每日系統健康檢查(unittest.TestCase):
             self.assertIn("美股：無法確認是否最新", msg)
             self.assertIn("狀態：❔ 無法確認", msg)
 
+    def test_H25_剛收盤未定稿且比應有交易日新不算無法確認(self):
+        now = tr.dt.datetime(2026, 12, 30, 5, 54, tzinfo=tr.TAIPEI)  # 美東 12-29 16:54
+        sessions = [tr.dt.date(2026, 12, d) for d in (28, 29)]
+        msg = self._us_report("2026-12-29", now, sessions, finalized=False)
+        self.assertIn("美股：已是最新", msg)
+        self.assertIn("2026-12-29 尚未定稿", msg)
+        self.assertNotIn("無法確認", msg)
+
     def test_H1_完整健康資料與QA成功才是HEALTHY(self):
         msg = self._report()
         self.assertIn("狀態：✅ 正常", msg)
