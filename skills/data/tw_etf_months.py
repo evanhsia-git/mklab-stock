@@ -7,7 +7,7 @@
 - market：data/history 的官方每日快照＋etf-nav-history 的預估淨值。每次重算當月（1～10 日含上月），漏跑會自動補上
 - holdings：data/etf-holdings.json，依各檔持股基準日歸月
 - corporate：證交所與櫃買中心的除權息計算結果、證交所 ETF 分割，直接向官方查詢
-- info：data/etf-meta.json 等基本資料
+- info：data/etf-meta.json 等基本資料；簡稱與發行單位數直接查官方來源，查不到沿用既有值
 
 各類別互不影響；內容沒有變動的檔案不重寫。欄位定義見 v2.2-domain-separation.schema.json。
 """
@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 from collections import defaultdict
 
@@ -434,19 +435,53 @@ def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_na
     return items
 
 
-def latest_short_names():
-    """{代號: 交易所每日行情的簡稱}，取自最近一份官方每日快照。"""
-    paths = sorted(glob.glob(os.path.join(writer.OUT, "history", "*.json")))
-    if not paths:
-        return {}
-    with open(paths[-1], encoding="utf-8") as f:
-        return {r["stock_id"]: r.get("stock_name") for r in json.load(f).get("stocks", [])}
+def official_short_names(day):
+    """{代號: 交易所簡稱}，取自某一天的證交所 MI_INDEX 與櫃買每日行情；查不到的來源略過。"""
+    import backfill_history
+    import fetch_data
+    names = {}
+    for source in (lambda: _tpex_names(fetch_json(backfill_history.TPEX_QUOTES_URL.format(d=day.replace("-", "/"))), day),
+                   lambda: {r["Code"]: r["Name"] for r in fetch_data._mi_index_rows(day) or []}):
+        try:
+            names.update(source())
+        except Exception as e:  # noqa: BLE001 — 查不到就沿用既有簡稱
+            print(f"::warning::ETF 簡稱查詢失敗，沿用既有資料：{e}")
+    return names
+
+
+def _tpex_names(doc, day):
+    if not isinstance(doc, dict) or str(doc.get("date")) != day.replace("-", ""):
+        raise ValueError("櫃買每日行情沒有資料")
+    return {str(r[0]).strip(): str(r[1]).strip() for r in doc["tables"][0]["data"]}
+
+
+def official_units(etfs, old):
+    """{代號: 發行單位數}。以既有基本資料為底，再用官方來源更新（與 etf-shares.json 同一套抓取與防呆）。"""
+    import fetch_data
+    seed = {e["sym"]: {"market": e["market"], "shares_stock": old.get(e["sym"], {}).get("units")} for e in etfs}
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "units.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"etf": seed}, f)
+        fetch_data.refresh_etf_shares(path)
+        fetch_data.refresh_tpex_etf_shares(path, {e["sym"] for e in etfs if e["market"] == "TPEx"})
+        with open(path, encoding="utf-8") as f:
+            return {sym: v.get("shares_stock") for sym, v in json.load(f)["etf"].items()}
 
 
 def write_info(now):
     meta_doc = _load("etf-meta.json")
+    try:
+        old = {i["sym"]: i for i in _load(f"{DOMAIN}/{DOMAIN}-info.json").get("items") or []}
+    except (OSError, ValueError):
+        old = {}
+    today = now.date().isoformat()
+    days = [d for m in market_months.months_to_read(today[:7], now) for _, d in _month_rows("market", m)]
+    names = official_short_names(max(days)) if days else {}
+    short_names = {e["sym"]: names.get(e["sym"]) or old.get(e["sym"], {}).get("short_name") for e in meta_doc["etfs"]}
+    units = {sym: {"shares_stock": n} for sym, n in official_units(meta_doc["etfs"], old).items()}
     items = info_items(meta_doc, _load("tw-etf-meta.json"), _load("etf-classified.json"),
-                       _load("etf-shares.json"), latest_short_names())
+                       {"etf": units}, short_names)
     return save_info(now, DOMAIN, items, {
         "data_category": "etf-info", "description": "台灣 ETF 基本資料（P5 TW ETF）",
         "as_of": meta_doc["meta"]["as_of"], "source": meta_doc["meta"]["source"]})
