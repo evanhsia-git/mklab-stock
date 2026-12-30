@@ -9,7 +9,7 @@
     "record_count": 376,
     "last_updated": "2026-12-30",
     "as_of": "2026-12-30",
-    "published_at": "2026-12-30T10:42:48+08:00",
+    "published_at": "2026-12-30T18:43:38+08:00",
     "source": "TWSE ETF投資篩選器（官方 CSV）＋ TPEx ETF投資篩選器（官方 api/etfFilter）；自動化優先、失敗由人工 CSV 備援"
   },
   "items": [
@@ -10568,7 +10568,7 @@
         "bond"
       ],
       "short_name": "元大美債20年",
-      "units": 5632192000,
+      "units": 5664692000,
       "dividend_yield_pct": 4.23,
       "yield_as_of": "2026-12-29",
       "ind": null,
@@ -10802,7 +10802,7 @@
         "bond"
       ],
       "short_name": "元大美債7-10",
-      "units": 68712000,
+      "units": 70712000,
       "dividend_yield_pct": 3.43,
       "yield_as_of": "2026-12-29",
       "ind": null,
@@ -10841,7 +10841,7 @@
         "bond"
       ],
       "short_name": "元大美債1-3",
-      "units": 298014000,
+      "units": 301014000,
       "dividend_yield_pct": 3.37,
       "yield_as_of": "2026-12-29",
       "ind": null,
@@ -11397,7 +11397,7 @@
         "bond"
       ],
       "short_name": "元大AAA至A公司債",
-      "units": 5064103000,
+      "units": 5065103000,
       "dividend_yield_pct": 5.45,
       "yield_as_of": "2026-12-29",
       "ind": null,
@@ -13405,7 +13405,7 @@
         "theme"
       ],
       "short_name": "永豐中國科技50大",
-      "units": 454351000,
+      "units": 453851000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-29",
       "ind": null,
