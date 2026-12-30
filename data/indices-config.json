@@ -320,6 +320,16 @@
           "desc": "道瓊30"
         },
         {
+          "name": "Nasdaq 100",
+          "yf": "^NDX",
+          "desc": "那斯達克100"
+        },
+        {
+          "name": "PHLX Semiconductor",
+          "yf": "^SOX",
+          "desc": "費城半導體"
+        },
+        {
           "name": "Russell 2000",
           "yf": "^RUT",
           "desc": "美股小型股"

@@ -2341,6 +2341,10 @@ def run_indices():
         return out
 
     indices = build(indices_cfg)
+    if daily.get("^TWII"):
+        daily["^TWII"] = _apply_taiex_bars(daily["^TWII"], _official_taiex_bars(_expected_trade_day()))
+    # MONTH_ONLY 的指數只累積在月檔，不進 indices.json（首頁不顯示）
+    public_indices = [r for r in indices if r.get("yf") not in _mm.MONTH_ONLY]
     etfs = build(etfs_cfg)
     
     # 抓取巨集經濟指標
@@ -2411,13 +2415,13 @@ def run_indices():
         "as_of": stamp,
         "source": f"yfinance (免 key, 雲端 pip install){_twse_source_note}",
         "schema_version": SCHEMA_VERSION,
-        "index_count": len(indices),
+        "index_count": len(public_indices),
         "etf_count": len(etfs),
         "macro_count": len(macro),
         "note": "收盤/漲跌% 每日更新；as_of 為該標的最後交易日（跨時區可能非同日）。巨集指標含 VIX、匯率、大宗商品、加密貨幣。TWSE 類股指數 stale=True 表示沿用舊值未更新。",
     }
     _atomic_write_json(os.path.join(OUT, "indices.json"),
-                       {"meta": meta, "indices": indices, "etfs": etfs, "macro": macro},
+                       {"meta": meta, "indices": public_indices, "etfs": etfs, "macro": macro},
                        indent=2)
 
     # ===== P1／P2 月檔：一個月一檔，逐日累積 =====
@@ -2546,15 +2550,15 @@ def run_indices():
             LOG.info(f"indices 歷史快照 {_ih_path} 已存在，不覆蓋")
         else:
             _atomic_write_json(_ih_path,
-                               {"meta": meta, "indices": indices, "etfs": etfs, "macro": macro},
+                               {"meta": meta, "indices": public_indices, "etfs": etfs, "macro": macro},
                                indent=2)
             LOG.info(f"indices 歷史快照寫入 {_ih_path}")
     except OSError as e:
         LOG.warn(f"indices 歷史快照寫入失敗（不影響主檔）：{e}")
 
-    LOG.stats["details"]["index_count"] = len(indices)
+    LOG.stats["details"]["index_count"] = len(public_indices)
     LOG.stats["details"]["etf_count"] = len(etfs)
-    LOG.info(f"完成 → data/indices.json (indices={len(indices)}, etfs={len(etfs)})")
+    LOG.info(f"完成 → data/indices.json (indices={len(public_indices)}, etfs={len(etfs)})")
     # 新 Writer 全部失敗時，indices 工作不得標記為成功
     _finish_success = _indices_final_status not in ("failed", "partial")
     _finish_outcome = _indices_final_status
@@ -2583,6 +2587,25 @@ def _official_taiex_bars(last_day, fetch=None):
                     out[day] = {"time": day, "open": o, "high": h, "low": l, "close": c}
         except Exception as e:  # noqa: BLE001 — 官方查不到時仍可用 yfinance
             LOG.warn(f"TWSE TAIEX 每日開高低收（{month:%Y-%m}）查詢失敗：{e}")
+    return out
+
+
+def _apply_taiex_bars(rows, official):
+    """月檔的加權指數列改用證交所開高低收；昨收取自同樣有官方值的前一列。"""
+    out, prev = [], None
+    for row in sorted(rows, key=lambda r: r["as_of"]):
+        bar = official.get(row["as_of"])
+        if bar and str(row.get("source") or "").startswith("TWSE"):
+            # 已是官方收盤：收盤一致才補開高低，不改既有數值
+            if abs(bar["close"] - row["close"]) < 0.01:
+                row = {**row, **{k: bar[k] for k in ("open", "high", "low")}}
+        elif bar:
+            row = {**row, **{k: bar[k] for k in ("open", "high", "low", "close")},
+                   "source": "TWSE MI_5MINS_HIST", "finalized": True}
+            if prev:
+                row.update(prev_close=prev["close"], chg_pct=round((bar["close"] / prev["close"] - 1) * 100, 2))
+        out.append(row)
+        prev = bar
     return out
 
 
