@@ -48,6 +48,14 @@ def _load(rel):
         return json.load(f)
 
 
+def _fees():
+    """費率檔缺少時 info 的費率留空，不擋基本資料寫入。"""
+    try:
+        return _load("tw-etf-fees.json")
+    except FileNotFoundError:
+        return None
+
+
 def _month_rows(category, month, domain=DOMAIN):
     """既有月份檔的逐列物件；沒有檔案時為空。損壞的檔案由 Shared Writer 拒絕覆蓋。"""
     keys = writer.SCHEMA_REGISTRY[(domain, category)]["key_fields"]
@@ -462,7 +470,14 @@ def write_corporate(now, fetch=fetch_json):
 _VOLATILE = ("holdings_asof", "holdings_status")  # 持股狀態在持股月份檔
 
 
-def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_names=None, yields=None, ranks=None):
+def _fee(fund):
+    """費率明細（經理費、保管費級距與有效費率），欄位同 tw-etf-fees.json；規模與核對時間不重複存。"""
+    if not fund:
+        return None
+    return {k: fund.get(k) for k in ("fee_verified", "management_fee", "custody_fee", "effective_fee")}
+
+
+def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_names=None, yields=None, ranks=None, fees_doc=None):
     official = {s: f.get("official") or {} for s, f in (official_doc.get("funds") or {}).items()}
     categories = {c["sym"]: c.get("categories") or [] for c in classified_doc.get("etfs") or []}
     items = []
@@ -472,6 +487,7 @@ def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_na
             "sym": sym, "yf": f"{sym}.TW" if etf["market"] == "TWSE" else f"{sym}.TWO", "currency": "TWD",
             **{k: v for k, v in etf.items() if k != "sym" and k not in _VOLATILE},
             "categories": categories.get(sym, []),
+            "fee": _fee((fees_doc or {}).get("funds", {}).get(sym)),
             "short_name": (short_names or {}).get(sym),
             "units": ((shares_doc or {}).get("etf", {}).get(sym) or {}).get("shares_stock"),
             "dividend_yield_pct": ((yields or {}).get(sym) or {}).get("dividend_yield_pct"),
@@ -548,7 +564,8 @@ def write_info(now):
     short_names = {e["sym"]: names.get(e["sym"]) or old.get(e["sym"], {}).get("short_name") for e in meta_doc["etfs"]}
     units = {sym: {"shares_stock": n} for sym, n in official_units(meta_doc["etfs"], old).items()}
     items = info_items(meta_doc, _load("tw-etf-meta.json"), _load("etf-classified.json"),
-                       {"etf": units}, short_names, _yields(old), _ranks(old))
+                       {"etf": units}, short_names, _yields(old), _ranks(old),
+                       _fees())
     return save_info(now, DOMAIN, items, {
         "data_category": "etf-info", "description": "台灣 ETF 基本資料（P5 TW ETF）",
         "as_of": meta_doc["meta"]["as_of"], "source": meta_doc["meta"]["source"]})
