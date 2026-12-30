@@ -244,9 +244,14 @@ def us_records(root):
         dates = [r[0] for r in rows]
         raw = [(r[0], r[4]) for r in rows]
         closes = dividend_adjust(split_adjust(raw, splits.get(sym, [])), raw, dividends.get(sym, []))
-        records.append(_record(
-            sym, "US", e.get("name"), us_asset_class(e.get("category")), dates, closes,
-            [c for _, c in raw], [r[5] for r in rows]))
+        raw_closes, volumes = [c for _, c in raw], [r[5] for r in rows]
+        rec = _record(sym, "US", e.get("name"), us_asset_class(e.get("category")), dates, closes,
+                      raw_closes, volumes)
+        # 收盤後第一輪抓取時，來源常還沒有當天成交量：成交金額改用前 20 個完整交易日
+        if volumes and volumes[-1] is None:
+            rec["avg_amount_20d"] = indicators(closes[:-1], raw_closes[:-1], volumes[:-1])["avg_amount_20d"]
+            rec["missing"] = [k for k in METRICS if rec[k] is None]
+        records.append(rec)
     return records
 
 

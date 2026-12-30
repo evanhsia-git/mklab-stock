@@ -37,8 +37,10 @@ MIN_FOR_RSI = 15   # 14 期漲跌幅 + 1
 MIN_FOR_KD = 9
 
 
-def load_series(limit: "int | None" = LOOKBACK_DAYS):
+def load_series(limit: "int | None" = LOOKBACK_DAYS, volumes: "dict | None" = None):
     """回傳 {股票代號: [(date, open, high, low, close), ...]}，依日期由舊到新排序。
+
+    volumes 傳入 dict 時順便填成 {代號: {日期: 成交股數}}（同一次讀檔）。
 
     limit=None 代表不截斷（讀 history/ 全部），給 build_kline.py 用——K 線是使用者的
     歷史資料，不該被「算指標剛好夠用」的天數限制住。算指標的呼叫端維持預設
@@ -69,6 +71,8 @@ def load_series(limit: "int | None" = LOOKBACK_DAYS):
             h = h if h is not None else close
             l = l if l is not None else close
             series.setdefault(sym, []).append((date, o, h, l, close))
+            if volumes is not None and row.get("volume") is not None:
+                volumes.setdefault(sym, {})[date] = row["volume"]
     confirmed = ca.load_confirmed_trades(ROOT)
     out = {}
     for sym, rows in series.items():
@@ -214,6 +218,14 @@ def load_volumes(root=ROOT):
     return {sym: {r[0].replace("-", ""): r[5] for r in rows if r[5] is not None}
             for domain in ("tw-stock-twse", "tw-etf")
             for sym, rows in price_history.load_rows(domain, root).items()}
+
+
+def merge_volumes(snapshot, monthly):
+    """以月份檔為準；月份檔還沒有的日期用當日快照補。
+
+    每日排程先算指標、後寫月份檔，只讀月份檔會讓最新一天永遠缺量（量比全空）。
+    """
+    return {sym: {**snapshot.get(sym, {}), **monthly.get(sym, {})} for sym in {*snapshot, *monthly}}
 
 
 def calc_vol_ratio(rows, vols, n=20):
@@ -381,8 +393,9 @@ def main():
     _stocks_bytes_before = os.path.getsize(STOCKS_PATH)
     print(f"[compute_indicators] stocks.json before={_stocks_bytes_before} bytes")
     print("[compute_indicators] 讀取 data/history/ ...")
-    series = load_series()
-    volumes = load_volumes()
+    snapshot_volumes = {}
+    series = load_series(volumes=snapshot_volumes)
+    volumes = merge_volumes(snapshot_volumes, load_volumes())
     print(f"[compute_indicators] 取得 {len(series)} 檔股票的歷史序列（最多回溯 {LOOKBACK_DAYS} 個交易日）")
 
     # 公司行為（分割／反分割）：指標一律用**還原價**（事件日前的 K 線 ÷ 倍數），
