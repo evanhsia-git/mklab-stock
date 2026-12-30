@@ -25,5 +25,17 @@ class TwEtfSummaryTest(unittest.TestCase):
             self.assertIsNotNone(row.get(key), key)
 
 
+class TwStockSummaryTest(unittest.TestCase):
+    def test_one_row_per_listed_stock(self):
+        latest, rows = build_summary.tw_stock_rows()
+        with open(os.path.join(ROOT, "data", "tw-stock-twse", "tw-stock-twse-info.json"), encoding="utf-8") as f:
+            items = json.load(f)["items"]
+        self.assertEqual([r["sym"] for r in rows], [i["sym"] for i in items])
+        row = next(r for r in rows if r["sym"] == "2330")
+        self.assertEqual(row["price_asof"], latest)
+        for key in ("price", "pe", "pb", "div", "market_cap", "eps", "chg_1y", "ma20", "rsi14"):
+            self.assertIsNotNone(row.get(key), key)
+
+
 if __name__ == "__main__":
     unittest.main()
