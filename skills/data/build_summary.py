@@ -132,9 +132,30 @@ def compare(rows, kind="etf"):
     return len(set(old) & set(new)), sorted(set(old) - set(new)), differ, absent
 
 
+SUMMARIES = (("tw-etf", tw_etf_rows), ("tw-stock-twse", tw_stock_rows))
+
+
+def write_site(output, root=ROOT):
+    """建置網站時寫出兩份總表；任一份的交易日與 stocks.json 不同就都不寫（網頁沿用舊總表）。回傳寫出的檔數。"""
+    meta = _read("stocks.json")["meta"]
+    built = [(domain, *build(root)) for domain, build in SUMMARIES]
+    if any(latest != meta["as_of"] for _, latest, _ in built):
+        return 0
+    for domain, latest, rows in built:
+        _write(output, domain, {**meta, "as_of": latest, "count": len(rows)}, rows)
+    return len(built)
+
+
+def _write(output, domain, meta, rows):
+    target = os.path.join(output, "data", domain, "summary")
+    os.makedirs(target, exist_ok=True)
+    with open(os.path.join(target, f"{domain}-summary.json"), "w", encoding="utf-8") as f:
+        items = [{k: v for k, v in r.items() if v is not None} for r in rows]
+        json.dump({"meta": meta, "items": items}, f, ensure_ascii=False, separators=(",", ":"))
+
+
 def main():
-    for domain, label, kind, build in (("tw-etf", "P5 台股 ETF", "etf", tw_etf_rows),
-                                       ("tw-stock-twse", "P6 台股上市個股", "stock", tw_stock_rows)):
+    for (domain, build), label, kind in zip(SUMMARIES, ("P5 台股 ETF", "P6 台股上市個股"), ("etf", "stock")):
         latest, rows = build()
         count, missing, differ, absent = compare(rows, kind)
         print(f"{label}：新表 {len(rows)} 檔，最新交易日 {latest}；與舊表比對 {count} 檔，只在舊表 {missing[:10]}")
@@ -142,11 +163,7 @@ def main():
             print(f"  不同 {key}: {len(syms)} 檔，例 {syms[:4]}")
         print("  新表沒有的欄位（檔數）:", dict(absent.most_common()))
         if len(sys.argv) > 1:
-            target = os.path.join(sys.argv[1], "data", domain, "summary")
-            os.makedirs(target, exist_ok=True)
-            with open(os.path.join(target, f"{domain}-summary.json"), "w", encoding="utf-8") as f:
-                json.dump({"meta": {"as_of": latest, "count": len(rows)}, "items": rows}, f, ensure_ascii=False,
-                          separators=(",", ":"))
+            _write(sys.argv[1], domain, {"as_of": latest, "count": len(rows)}, rows)
 
 
 if __name__ == "__main__":

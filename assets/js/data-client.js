@@ -75,7 +75,10 @@
     // （實測 screener.html 對 stocks.json 發了 3 次請求，每次 248 KB）。
     if (_inflight[name]) return _inflight[name];
 
-    const p = _load(name, 2).then(d => {
+    const load = name === 'stocks.json'
+      ? _stocksFromSummaries().catch(() => _load(name, 2))
+      : _load(name, 2);
+    const p = load.then(d => {
       // stocks.json 原始結構含 {meta, stocks}，回傳原始物件供 caller 自行取用。
       // ⚠️ 不可在此拆解或改寫 stocks 陣列：meta 會遺失，而且會與後端不一致。
       //
@@ -99,6 +102,18 @@
     _inflight[name] = p;
     p.then(() => { delete _inflight[name]; }, () => { delete _inflight[name]; });
     return p;
+  }
+
+  /** 台股總表：由各類別 summary/（建置網站時產生）合併成原本的 {meta, stocks}；缺任一份就改讀舊 stocks.json */
+  function _stocksFromSummaries() {
+    return Promise.all(['tw-stock-twse', 'tw-etf'].map(d => _load(d + '/summary/' + d + '-summary.json', 0)))
+      .then(docs => {
+        if (!docs.every(d => d && d.meta && Array.isArray(d.items) && d.items.length) ||
+            docs[0].meta.as_of !== docs[1].meta.as_of) throw new Error('summary 不完整');
+        const stocks = docs[0].items.concat(docs[1].items)
+          .sort((a, b) => (b.market_cap || 0) - (a.market_cap || 0));   // 與舊總表同為市值大到小
+        return { meta: { ...docs[0].meta, count: stocks.length }, stocks };
+      });
   }
 
   /** 讀 JSON 檔 */
