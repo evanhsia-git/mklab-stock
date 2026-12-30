@@ -40,7 +40,10 @@ class TempData(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
         self.margins = {}
+        self.otc_margins = {}
         for patch in (mock.patch.object(p5, "fetch_margins", lambda day: self.margins.get(day, {})),
+                      mock.patch.object(p5, "fetch_tpex_margins",
+                                        lambda day: self.otc_margins.get(day, {"9999B": (0, 0)})),
                       mock.patch.object(p5.time, "sleep")):
             patch.start()
             self.addCleanup(patch.stop)
@@ -82,6 +85,17 @@ class Market(TempData):
         self.margins.clear()  # 已存過的日期不再查詢
         p5.write_market(NOW)
         self.assertEqual(self.row("0050", "2026-12-01")["margin_bal"], 13519)
+
+    def test_etf_margin_waits_for_both_exchanges(self):
+        self.snapshot("20261201", quote("0050", 100), quote("00679B", 26))
+        self.margins["2026-12-01"] = {"0050": (13519, 23)}
+        self.otc_margins["2026-12-01"] = {}
+        p5.write_market(NOW)
+        self.assertIsNone(self.row("0050", "2026-12-01")["margin_bal"])
+        self.otc_margins["2026-12-01"] = {"00679B": (2863, 26)}
+        p5.write_market(NOW)
+        self.assertEqual(self.row("0050", "2026-12-01")["margin_bal"], 13519)
+        self.assertEqual(self.row("00679B", "2026-12-01")["short_bal"], 26)
 
     def test_split_adjusts_prev_close(self):
         self.actions = [{"sym": "0053", "ratio": 8, "halt_from": "2026-12-02", "resume_date": "2026-12-04"}]
