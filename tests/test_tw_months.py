@@ -680,6 +680,16 @@ class StockList(unittest.TestCase):
         self.assertEqual(doc["meta"]["as_of"], "2026-12-01")
         self.assertEqual(doc["stocks"], [{"sym": "0050", "market_cap": 9}, {"sym": "2330", "market_cap": 5}])
 
+    def test_verify_no_close_lists_absent_symbols_from_months(self):
+        import stock_list
+        import verify_no_close
+        rows = {"2026-12-01": {"1101": {"close": 1.0}, "2330": {"close": 2.0}}, "2026-12-02": {"2330": {"close": 3.0}}}
+        with mock.patch.dict(os.environ, {stock_list.ENV: "new"}), \
+                mock.patch.object(stock_list, "snapshots", lambda start, root: rows), \
+                mock.patch.object(stock_list, "load", lambda root: {"stocks": [{"sym": "1101"}, {"sym": "2330"}]}):
+            days = verify_no_close.load_snapshots()
+        self.assertEqual(days, [("2026-12-01", {"1101": 1.0, "2330": 2.0}), ("2026-12-02", {"2330": 3.0, "1101": None})])
+
 
 if __name__ == "__main__":
     unittest.main()
