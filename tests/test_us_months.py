@@ -930,8 +930,9 @@ class FactsEveryFifteenDays(TempUsStock):
 
     def run_sec(self, rows, today, *args, broken=(), written=0):
         import fetch_sec_edgar as sec
-        out, stocks = os.path.join(self.data, "us", "us-edgar.json"), os.path.join(self.data, "us", "us-stocks.json")
+        out, stocks = os.path.join(self.data, "us-stock", "us-stock-financial-annual.json"), os.path.join(self.data, "us", "us-stocks.json")
         os.makedirs(os.path.dirname(out), exist_ok=True)
+        os.makedirs(os.path.dirname(stocks), exist_ok=True)
         for path, doc in ((out, {"stocks": rows}),
                           (stocks, {"stocks": [{"sym": s, "price": 10.0} for s in self.CIKS]})):
             with open(path, "w", encoding="utf-8") as f:

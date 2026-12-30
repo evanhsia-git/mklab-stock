@@ -1196,7 +1196,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     us = market_months.read_us_stocks(_load, _current_month())
     us_stocks = us.get("stocks", [])
     ue = _load("us/us-etfs.json") or {}
-    ed = _load("us/us-edgar.json") or {}
+    ed = _load("us-stock/us-stock-financial-annual.json") or {}
     eds = ed.get("stocks") if isinstance(ed.get("stocks"), (list, dict)) else ed.get("data")
     ed_keys = set(eds.keys() if isinstance(eds, dict) else [x.get("sym") for x in eds if isinstance(x, dict)]) if eds else set()
     us_all_syms = {s.get("sym") for s in us_stocks}

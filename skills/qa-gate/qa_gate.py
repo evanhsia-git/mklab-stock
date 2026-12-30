@@ -1980,7 +1980,7 @@ def _us_edgar_semantic_errors(doc):
 
 def _sec_us_edgar_schema(dataset_path=None, schema_path=None):
     """US EDGAR 正式資料 Schema；可注入測試路徑，但正式掃描固定使用 data/us。"""
-    dataset_path = dataset_path or os.path.join(ROOT, "data", "us", "us-edgar.json")
+    dataset_path = dataset_path or os.path.join(ROOT, "data", "us-stock", "us-stock-financial-annual.json")
     schema_path = schema_path or os.path.join(ROOT, "data", "schema", "us-edgar.schema.json")
     with checking("JSON", "us-edgar.json Schema", dataset_path, fix="確認正式資料檔存在且為有效 JSON") as c:
         doc = _read_us_edgar_json(dataset_path)

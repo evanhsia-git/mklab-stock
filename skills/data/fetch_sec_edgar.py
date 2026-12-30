@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SEC EDGAR Company Facts → data/us/us-edgar.json（美股審計財報層＋品質評分）。
+"""SEC EDGAR Company Facts → data/us-stock/us-stock-financial-annual.json（美股審計財報層＋品質評分）。
 
 方法承襲 maxgfr/crible（MIT，docs/DATA-SOURCES.md＋src/crible/providers/edgar.py）：
 - us-gaap 概念保守映射（窄/經典 tag 先佔；同欄多概念時先佔者保留，filed 較新者勝出）
@@ -17,7 +17,7 @@ ticker→CIK：https://www.sec.gov/files/company_tickers.json（403 時 fallback
 評分用到股價，每次都以最新股價重算。抓取失敗、新加入或 CIK 變更的公司，下次執行就會再抓。
 --full 忽略 15 天限制全部重抓（daily-update 的 mode=force 會帶入）。
 
-輸出：data/us/us-edgar.json {meta, stocks:[{sym,cik,years,scores,missing_inputs,fetched_at}]}
+輸出：data/us-stock/us-stock-financial-annual.json {meta, stocks:[{sym,cik,years,scores,missing_inputs,fetched_at}]}
 us-stocks.json（us-market 班地盤）不動，避免撞班。
 """
 import datetime as dt
@@ -35,7 +35,8 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import data_rules  # noqa: E402
 import market_months  # noqa: E402
 import us_stock_filings  # noqa: E402
-OUT = os.path.join(ROOT, "data", "us", "us-edgar.json")
+# 多年財報與評分；舊檔 data/us-stock/us-stock-financial-annual.json 停止更新，待核准後刪除
+OUT = os.path.join(ROOT, "data", "us-stock", "us-stock-financial-annual.json")
 US_STOCKS = os.path.join(ROOT, "data", "us", "us-stocks.json")
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 TICKERS_MIRROR = ("https://huggingface.co/datasets/defeatbeta/yahoo-finance-data/resolve/main/"
