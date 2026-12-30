@@ -182,7 +182,7 @@ Screener「DCF 估值」分頁使用，計算邏輯集中在 `assets/js/valuatio
 | `macd_cross` | 最新一日 DIF 穿越 DEA：1 黃金交叉、-1 死亡交叉；沒有交叉時不寫入 |
 | `kd_cross` | 最新一日 K 穿越 D：同上 |
 
-## ETF 指標與評分（`data/etf-score.json`）
+## ETF 指標與評分（`data/tw-etf/summary/tw-etf-score.json`、`data/us-etf/summary/us-etf-score.json`）
 
 由 `skills/data/compute_etf_score.py` 產生，只存最新一份。台股、美股分開排名，股票型與債券型分開比較。
 

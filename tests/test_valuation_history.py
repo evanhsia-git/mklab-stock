@@ -54,7 +54,7 @@ class Backfill(unittest.TestCase):
             answers = [{"stat": "OK", "data": []}] * 3
             added = vh.backfill(root, dt.date(2026, 12, 29), lambda url, timeout: answers.pop() if answers else [], pause=0)
             self.assertEqual(added, 1)
-            self.assertTrue(os.path.exists(os.path.join(root, "data", "valuation-history", "events-2026.json")))
+            self.assertTrue(os.path.exists(os.path.join(root, "data", "tw-stock-twse", "valuation", "events-2026.json")))
 
 
 if __name__ == "__main__":

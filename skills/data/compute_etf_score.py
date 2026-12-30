@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """ETF 指標與 ETF Score v1.0（Build-Time，只讀 data/ 既有檔案，不連網）。
 
-輸出 data/etf-score.json：只存最新一份（整檔覆寫、一檔一行），台股與美股分開排名。
+輸出 data/tw-etf/summary/tw-etf-score.json 與 data/us-etf/summary/us-etf-score.json：
+只存最新一份（整檔覆寫、一檔一行），台股與美股分開排名、分開存。
 
 指標（一律用含息還原價）：
   ret_20d/60d/120d/250d  站內同口徑：含最新一筆在內的第 N 筆為基準（compute_periods）
@@ -35,7 +36,7 @@ import corporate_actions as ca  # noqa: E402
 import price_history  # noqa: E402  # 月份檔讀取
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT_REL = os.path.join("data", "etf-score.json")
+OUT_RELS = {m: os.path.join("data", d, "summary", f"{d}-score.json") for m, d in (("TW", "tw-etf"), ("US", "us-etf"))}
 
 YEAR_ROWS = 250          # 站內「1 年」＝250 筆有效收盤
 STALE_DAYS = 7           # 最後一筆落後同市場最新日期超過此天數 → 不評分
@@ -355,15 +356,23 @@ def dump(doc):
     return '{"meta":%s,\n"etfs":[\n%s\n]}\n' % (json.dumps(doc["meta"], **compact), lines)
 
 
+def split(doc, market):
+    """單一市場的那一份；meta 的 as_of、counts 只留該市場。"""
+    meta = {**doc["meta"], **{k: {market: v} for k in ("as_of", "counts") if (v := doc["meta"][k].get(market)) is not None}}
+    return {"meta": meta, "etfs": [r for r in doc["etfs"] if r["market"] == market]}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="ETF 指標與評分")
     ap.add_argument("--root", default=ROOT)
     args = ap.parse_args(argv)
     doc = build(args.root)
-    path = os.path.join(args.root, OUT_REL)
-    with open(path + ".tmp", "w", encoding="utf-8") as f:
-        f.write(dump(doc))
-    os.replace(path + ".tmp", path)
+    for market, rel in OUT_RELS.items():
+        path = os.path.join(args.root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".tmp", "w", encoding="utf-8") as f:
+            f.write(dump(split(doc, market)))
+        os.replace(path + ".tmp", path)
     print(f"[etf-score] {len(doc['etfs'])} 檔；{doc['meta']['counts']}")
     return 0
 

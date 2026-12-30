@@ -79,7 +79,7 @@
     const S = MKLAB.Signals;
     const el = id => document.getElementById(id);
 
-    MKLAB.data.json('tw-signals').then(function (doc) {
+    MKLAB.data.json('tw-stock-twse/summary/tw-stock-twse-signals').then(function (doc) {
       const meta = doc.meta, rows = S.toRows(doc);
       const names = Object.fromEntries(rows.map(r => [r.sym, r.name]));
       MKLAB.setFreshness(meta.as_of);
