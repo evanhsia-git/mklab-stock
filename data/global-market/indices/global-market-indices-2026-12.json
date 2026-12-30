@@ -403,15 +403,15 @@
 ["^HSCEI","2026-12-30",7732.12,7646.54,1.12,true,1.66,"Yahoo quote","^HSCE",null,null,null],
 ["^N225","2026-12-30",61060.46,60755.81,0.5,true,-0.89,"Yahoo quote",null,null,null,null],
 ["^KS11","2026-12-30",5177.8,5238.44,-1.16,true,-3.2,"Yahoo quote",null,null,null,null],
-["^STOXX50E","2026-12-30",6311.32,6296.88,0.23,true,2.83,null,null,null,null,null],
-["^GDAXI","2026-12-30",26585.06,26493.64,0.35,true,4.02,null,null,null,null,null],
-["^FCHI","2026-12-30",8405.01,8396.09,0.11,true,0.55,null,null,null,null,null],
+["^STOXX50E","2026-12-30",6311.32,6296.88,0.23,true,2.83,"Yahoo quote",null,null,null,null],
+["^GDAXI","2026-12-30",26585.06,26493.64,0.35,true,4.02,"Yahoo quote",null,null,null,null],
+["^FCHI","2026-12-30",8405.01,8396.09,0.11,true,0.55,"Yahoo quote",null,null,null,null],
 ["^FTSE","2026-12-30",10948.63,10945.5,0.03,true,1.51,null,null,null,null,null],
-["^GSPC","2026-12-30",7345.22,7393.4,-0.65,false,-0.76,null,null,null,null,null],
-["^IXIC","2026-12-30",24762.65,24936.33,-0.7,false,0.3,null,null,null,null,null],
-["^DJI","2026-12-30",50084.49,50455.94,-0.74,false,-2.29,null,null,null,null,null],
-["^NDX","2026-12-30",27609.89,27755.77,-0.53,false,0.89,null,null,null,null,null],
-["^SOX","2026-12-30",9531.56,9634.8,-1.07,false,-0.99,null,null,null,null,null],
-["^RUT","2026-12-30",2646.07,2686.33,-1.5,false,-4.86,null,null,null,null,null]
+["^GSPC","2026-12-30",7331.44,7393.4,-0.84,true,-0.94,null,null,null,null,null],
+["^IXIC","2026-12-30",24729.82,24936.33,-0.83,true,0.17,null,null,null,null,null],
+["^DJI","2026-12-30",49962.51,50455.94,-0.98,true,-2.53,null,null,null,null,null],
+["^NDX","2026-12-30",27555.18,27755.77,-0.72,true,0.69,null,null,null,null,null],
+["^SOX","2026-12-30",9491.35,9634.8,-1.49,true,-1.41,null,null,null,null,null],
+["^RUT","2026-12-30",2645.17,2686.33,-1.53,true,-4.89,null,null,null,null,null]
   ]
 }
