@@ -4,9 +4,9 @@
     python3 skills/data/tw_stock_months.py info market financial corporate filing
     python3 skills/data/tw_stock_months.py quarter    # 重新下載最近一季財報
 
-- market：價量取自 data/history 的官方每日快照，算法與台股 ETF 相同（tw_etf_months.market_rows），含融資融券餘額。每次重算當月
+- market：價量直接向證交所查詢，算法與台股 ETF 相同（tw_etf_months.market_rows），含融資融券餘額。每次重算當月
   （1～10 日含上月），漏跑會自動補上。本益比、股價淨值比、殖利率直接向證交所逐日查詢，每天只查一次；
-  快照內的本益比是本站自行計算的，不採用
+  不經 data/history
 - info：data/stocks.json 的名稱、產業、上市日、股本、股數
 - financial、quarter、corporate、filing：月營收與季財報、公司事件、重大訊息，見 tw_stock_filings.py
 
@@ -75,7 +75,7 @@ def valuation_extra(month, existing):
 
 def write_market(now):
     return tw_etf_months.write_market(now, DOMAIN, PRICE_SOURCE, belongs=market_months.is_tw_stock,
-                                      extra_columns=tw_etf_months.with_margin(valuation_extra))
+                                      extra_columns=tw_etf_months.with_margin(valuation_extra), markets=("TWSE",))
 
 
 def info_items(stocks):
