@@ -68,6 +68,7 @@ class Base(unittest.TestCase):
                 mock.patch.object(fetch_data, "OUT", self.out), mock.patch.object(shared_writer, "OUT", self.out), \
                 mock.patch.object(fetch_data, "_expected_trade_day", return_value=end), \
                 mock.patch.object(fetch_data, "_fetch_twse_taiex_close", return_value=official), \
+                mock.patch.object(fetch_data, "_official_taiex_bars", return_value={}), \
                 mock.patch.object(fetch_data, "_fetch_twse_sector_history", return_value={}):
             fetch_data.run_indices()
 
@@ -456,6 +457,16 @@ class QaFindings(Base):
         self.assertIn("international-indices 缺少", "；".join(warns))
         self._rewrite("international-indices-2026-11.json", keep(3))
         self.assertTrue(self._findings("2026-11-20")[0])
+
+
+class TaiexBars(unittest.TestCase):
+    def test_official_bars_fill_ohlc_and_replace_unofficial_close(self):
+        bar = {"open": 9.0, "high": 12.0, "low": 8.0, "close": 11.0}
+        rows = [{"as_of": "2026-11-02", "close": 10.0, "source": "TWSE MI_INDEX"},
+                {"as_of": "2026-11-03", "close": 10.9, "prev_close": 10.0, "chg_pct": 9.0, "source": "yfinance"}]
+        out = fetch_data._apply_taiex_bars(rows, {"2026-11-02": {**bar, "close": 10.0}, "2026-11-03": bar})
+        self.assertEqual((out[0]["close"], out[0]["high"], out[0]["source"]), (10.0, 12.0, "TWSE MI_INDEX"))
+        self.assertEqual((out[1]["close"], out[1]["chg_pct"], out[1]["source"]), (11.0, 10.0, "TWSE MI_5MINS_HIST"))
 
 
 class TelegramCounts(Base):

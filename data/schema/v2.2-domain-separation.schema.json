@@ -47,13 +47,16 @@
           "extra_columns": {
             "chg_20d": ["number", "null"],
             "source": ["string", "null"],
-            "source_symbol": ["string", "null"]
+            "source_symbol": ["string", "null"],
+            "open": ["number", "null"],
+            "high": ["number", "null"],
+            "low": ["number", "null"]
           },
           "symbol_fields": {
             "name": "string",
             "market": "string"
           },
-          "note": "source 只在與 meta.source 不同時填寫；source_symbol 為改用備援代號時的實際代號。沒有行情的指數列在 unavailable_indices。"
+          "note": "open／high／low 目前只有加權指數（TWSE MI_5MINS_HIST）。source 只在與 meta.source 不同時填寫；source_symbol 為改用備援代號時的實際代號。沒有行情的指數列在 unavailable_indices。"
         },
         "global-market-macro-YYYY-MM.json": {
           "type": "monthly",

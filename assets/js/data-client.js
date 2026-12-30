@@ -367,7 +367,9 @@
 
               // === 指數合併規則：International Market 優先保留 market 分類 ===
               const intlCodes = new Set(intlIndices.map(i => i.code || i.yf));
-              const gmOnly = gmIndices.filter(i => !intlCodes.has(i.code || i.yf));
+              // 那斯達克100、費半只累積資料，首頁不顯示
+              const monthOnly = new Set(['^NDX', '^SOX']);
+              const gmOnly = gmIndices.filter(i => !intlCodes.has(i.code || i.yf) && !monthOnly.has(i.yf));
               const indices = [...intlIndices, ...gmOnly];
 
               // === ETF 合併規則：International / TW / US ETF 優先保留 market 分類 ===

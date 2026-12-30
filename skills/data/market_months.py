@@ -17,6 +17,8 @@ DEFAULT_SOURCE = "yfinance"  # 檔案層級 meta.source 已載明，列內只在
 FILE_PREFIX = {"international-market": "international"}
 
 # 市場總覽必備的三個月份檔
+# 只累積在月檔的指數：不進 indices.json，首頁與每日報告不顯示（data-client.js 同步）
+MONTH_ONLY = ("^NDX", "^SOX")
 CORE_FILES = (("global-market", "indices"), ("international-market", "indices"), ("international-market", "etfs"))
 
 # 月初各市場陸續開市前，本月檔還沒有某些標的，讀取端在這幾天內一併參考上個月的檔案。
@@ -231,7 +233,7 @@ def _prefer(old, new, value_field):
 
 
 _INDEX_EXCHANGE = {"^HSI": "HK", "^HSTECH": "HK", "^HSCEI": "HK", "^HSCE": "HK", "^N225": "T", "^KS11": "KS",
-                   "^GDAXI": "DE", "^FCHI": "PA", "^FTSE": "L", "^GSPC": "US", "^IXIC": "US", "^DJI": "US", "^RUT": "US"}
+                   "^GDAXI": "DE", "^FCHI": "PA", "^FTSE": "L", "^GSPC": "US", "^IXIC": "US", "^DJI": "US", "^RUT": "US", "^NDX": "US", "^SOX": "US"}
 
 
 def exchange_of(symbol):
@@ -438,7 +440,7 @@ def read_core(load, month, now=None):
     unavailable = sets[0][0].get("unavailable_indices") or []
     # International 優先保留 market 分類；Global Market 僅補充不重疊的項目。
     codes = {r.get("code") or r["yf"] for r in intl}
-    indices = intl + [r for r in gm if (r.get("code") or r["yf"]) not in codes]
+    indices = intl + [r for r in gm if (r.get("code") or r["yf"]) not in codes and r["yf"] not in MONTH_ONLY]
     have = {r.get("code") or r["yf"] for r in indices}
     # 沒有來源的指數仍列出（收盤價為 null），缺漏才看得到。
     indices += [{"market": u.get("market"), "name": u.get("name"), "yf": u["yf"], "close": None,
