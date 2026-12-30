@@ -163,7 +163,7 @@ mklab-stock/
     ├── etf-official.json                   【每月 20 日起】官方基本資料
     ├── ETF_SOURCE_REGISTRY.md              【手動】持股來源登記
     ├── etf-categories.json、etf-supplement.json、etf-fees.csv、
-    │   etf-source-urls.json、etf-price-history-bfill.json   【手動】分類規則與補充資料
+    │   etf-source-urls.json   【手動】分類規則與補充資料
     │
     │   ── 全球與美股 ──
     ├── indices.json                        【每日】全球指數、ETF、匯率與原物料
@@ -172,7 +172,6 @@ mklab-stock/
     ├── us/
     │   ├── us-stocks.json、us-etfs.json    【每日】最新行情
     │   ├── kline/{代號}.json               【每日】個股 K 線
-    │   ├── us-edgar.json                   【每家每 15 天】SEC 財報
     │   └── index-universe.json             【每月 2 日起】指數成分股名單
     ├── index-holdings/                     【每月 2 日起】VOO、QQQ、SOXX、DIA 持股
     │
