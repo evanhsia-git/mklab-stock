@@ -165,6 +165,14 @@ def snapshot_candidates(snapshots, registry, delisted):
 
 
 def load_snapshots():
+    if os.environ.get(stock_list.ENV) == "new":
+        root = os.path.dirname(DATA)
+        out = [(day, {sym: r["close"] for sym, r in rows.items()})
+               for day, rows in stock_list.snapshots("2025-08-01", root).items()]
+        if out:  # 月份檔沒有無成交的列：最新交易日缺席的現行標的列為待核對
+            for row in stock_list.load(root)["stocks"]:
+                out[-1][1].setdefault(row["sym"], None)
+        return out
     out = []
     for path in sorted(glob.glob(os.path.join(DATA, "history", "*.json"))):
         d = os.path.basename(path)[:8]

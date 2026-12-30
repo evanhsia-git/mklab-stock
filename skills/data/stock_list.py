@@ -26,3 +26,15 @@ def load(root=ROOT):
     rows.sort(key=lambda r: (-(r.get("market_cap") or 0), r["sym"]))
     return {"meta": {"as_of": min(etf_day, stock_day), "count": len(rows), "source": "六大領域月份檔"},
             "stocks": rows}
+
+
+def snapshots(start, root=ROOT):
+    """{日期: {代號: 列}}，由行情月份檔組成，取代舊 data/history 每日快照。當日無成交的標的沒有列。"""
+    import price_history
+    days = {}
+    for domain in ("tw-stock-twse", "tw-etf"):
+        for sym, rows in price_history.load_rows(domain, str(root)).items():
+            for day, o, h, low, c, v in rows:
+                if day >= start:
+                    days.setdefault(day, {})[sym] = {"stock_id": sym, "open": o, "high": h, "low": low, "close": c, "volume": v}
+    return dict(sorted(days.items()))
