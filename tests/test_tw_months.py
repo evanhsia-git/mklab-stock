@@ -113,6 +113,7 @@ class Market(TempData):
                                    "etfs": [{"sym": "0050", "market": "TWSE"}]})
         self.put("tw-etf-meta.json", {"funds": {}})
         self.put("etf-classified.json", {"etfs": []})
+        self.put("tw-etf-fees.json", {"funds": {"0050": {"fee_verified": True, "effective_fee": {"total_fee_pct": 0.1}, "aum": {}}}})
         with mock.patch.object(p5, "official_units", lambda etfs, old: {"0050": old.get("0050", {}).get("units", 5)}), \
                 mock.patch.object(p5, "official_short_names", lambda day: {"0050": "元大台灣50"}):
             self.snapshot("20261201", quote("0050", 100))
@@ -123,6 +124,8 @@ class Market(TempData):
             self.assertEqual(p5.write_info(NOW), [])
         item = p5._load("tw-etf/tw-etf-info.json")["items"][0]
         self.assertEqual((item["short_name"], item["units"]), ("元大台灣50", 5))
+        self.assertEqual(item["fee"]["effective_fee"]["total_fee_pct"], 0.1)
+        self.assertNotIn("aum", item["fee"])
 
     def test_split_adjusts_prev_close(self):
         self.actions = [{"sym": "0053", "ratio": 8, "halt_from": "2026-12-02", "resume_date": "2026-12-04"}]
