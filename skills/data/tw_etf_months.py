@@ -102,6 +102,8 @@ def etf_extra(month, existing):
 
 
 MARGIN_URL = "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date={}&selectType=ALL&response=json"
+TPEX_MARGIN_URL = "https://www.tpex.org.tw/www/zh-tw/margin/balance?date={}&response=json"
+TPEX_MARGIN_FIELDS = ("資餘額", "券餘額")
 MARGIN_COLUMNS = ("margin_bal", "short_bal")
 MARGIN_AT = (6, 12)  # 個股表的融資、融券「今日餘額」欄（兩組欄名相同，只能依位置）
 
@@ -120,7 +122,28 @@ def fetch_margins(day):
     return {}
 
 
-def with_margin(base):
+def fetch_tpex_margins(day):
+    """櫃買中心某一天的 {代號: (融資餘額, 融券餘額)}（張）；尚未公布、休市、欄位改版或回傳其他日期時為空。"""
+    doc = fetch_json(TPEX_MARGIN_URL.format(day.replace("-", "%2F")))
+    if not isinstance(doc, dict) or str(doc.get("date")) != day.replace("-", ""):
+        return {}
+    for table in doc.get("tables") or []:
+        fields = table.get("fields") or []
+        if fields[:1] == ["代號"] and all(name in fields for name in TPEX_MARGIN_FIELDS):
+            at = [fields.index(name) for name in TPEX_MARGIN_FIELDS]
+            return {str(r[0]).strip(): tuple(int(str(r[i]).replace(",", "")) for i in at)
+                    for r in table.get("data") or []}
+    return {}
+
+
+def fetch_etf_margins(day):
+    """台股 ETF 上市與上櫃合併。任一邊沒有資料就整天留待下次，避免只存一半後不再查詢。"""
+    listed = fetch_margins(day)
+    otc = fetch_tpex_margins(day) if listed else {}
+    return {**listed, **otc} if otc else {}
+
+
+def with_margin(base, fetch=None):
     """在領域專屬欄位後加上融資融券餘額。已存過的日期不再查詢；沒有信用交易的標的留空。"""
     def factory(month, existing):
         own, days, queried = base(month, existing), {}, []
@@ -133,14 +156,14 @@ def with_margin(base):
                 if queried:
                     time.sleep(3)  # 證交所連續查詢過快會拒絕
                 queried.append(day)
-                days[day] = fetch_margins(day)
+                days[day] = (fetch or fetch_margins)(day)
             values = days[day].get(symbol) or (None, None)
             return {**own(symbol, day, close), **dict(zip(MARGIN_COLUMNS, values))}
         return extra
     return factory
 
 
-def market_rows(month, today, domain=DOMAIN, belongs=market_months.is_tw_etf, extra_columns=with_margin(etf_extra)):
+def market_rows(month, today, domain=DOMAIN, belongs=market_months.is_tw_etf, extra_columns=with_margin(etf_extra, fetch_etf_margins)):
     """重算一個月的行情。回傳 {(代號, 日期): 列}。
 
     快照沒有的列（當時尚未收錄的標的）沿用月份檔既有內容；快照中沒有收盤價或已移出的列不保留。
