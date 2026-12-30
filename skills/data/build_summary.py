@@ -49,7 +49,7 @@ def tw_etf_rows(root=ROOT):
                "price": last and last[4], "open": last and last[1], "high": last and last[2],
                "low": last and last[3], "volume": last and last[5], "price_asof": latest,
                "chg": changes.get((item["sym"], latest)), "source": str(item.get("market") or "").upper() or None, "quality": "official",
-               "trading_status": "active", "security_type": "etf"}
+               "trading_status": "active", "security_type": "etf", "ind": item.get("ind"), "rank": item.get("rank")}
         if item["sym"] in notes:
             row["corporate_action"] = notes[item["sym"]]
         cap = fetch_data.etf_market_cap(item["sym"], row["price"], item.get("units"), item.get("net_assets_100m"))

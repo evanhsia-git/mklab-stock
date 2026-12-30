@@ -418,7 +418,7 @@ def write_corporate(now, fetch=fetch_json):
 _VOLATILE = ("holdings_asof", "holdings_status")  # 持股狀態在持股月份檔
 
 
-def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_names=None, yields=None):
+def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_names=None, yields=None, ranks=None):
     official = {s: f.get("official") or {} for s, f in (official_doc.get("funds") or {}).items()}
     categories = {c["sym"]: c.get("categories") or [] for c in classified_doc.get("etfs") or []}
     items = []
@@ -432,6 +432,7 @@ def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_na
             "units": ((shares_doc or {}).get("etf", {}).get(sym) or {}).get("shares_stock"),
             "dividend_yield_pct": ((yields or {}).get(sym) or {}).get("dividend_yield_pct"),
             "yield_as_of": ((yields or {}).get(sym) or {}).get("as_of"),
+            **{k: ((ranks or {}).get(sym) or {}).get(k) for k in ("ind", "rank")},
             **{k: extra.get(k) for k in ("fund_type", "full_name", "establish_date", "manager", "custodian")},
         })
     return items
@@ -481,6 +482,16 @@ def _yields(old):
         return saved
 
 
+def _ranks(old):
+    """{代號: 產業、排名}：舊總表有就用，沒有就沿用基本資料已存的值。"""
+    saved = {s: {k: i.get(k) for k in ("ind", "rank")} for s, i in old.items()}
+    try:
+        return {**saved, **{r["sym"]: {k: r.get(k) for k in ("ind", "rank")}
+                            for r in _load("stocks.json").get("stocks", []) if r.get("security_type") == "etf"}}
+    except (OSError, ValueError):
+        return saved
+
+
 def write_info(now):
     meta_doc = _load("etf-meta.json")
     try:
@@ -493,7 +504,7 @@ def write_info(now):
     short_names = {e["sym"]: names.get(e["sym"]) or old.get(e["sym"], {}).get("short_name") for e in meta_doc["etfs"]}
     units = {sym: {"shares_stock": n} for sym, n in official_units(meta_doc["etfs"], old).items()}
     items = info_items(meta_doc, _load("tw-etf-meta.json"), _load("etf-classified.json"),
-                       {"etf": units}, short_names, _yields(old))
+                       {"etf": units}, short_names, _yields(old), _ranks(old))
     return save_info(now, DOMAIN, items, {
         "data_category": "etf-info", "description": "台灣 ETF 基本資料（P5 TW ETF）",
         "as_of": meta_doc["meta"]["as_of"], "source": meta_doc["meta"]["source"]})
