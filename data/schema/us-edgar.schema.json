@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "us-edgar.schema.json",
-  "title": "US SEC EDGAR 財報與品質分數資料（data/us/us-edgar.json）",
+  "title": "US SEC EDGAR 財報與品質分數資料（data/us-stock/us-stock-financial-annual.json）",
   "type": "object",
   "required": [
     "meta",

@@ -718,7 +718,7 @@ class UsEdgarSchemaPhase3BTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.doc = _load_real(os.path.join("us", "us-edgar.json"))
+        cls.doc = _load_real(os.path.join("us-stock", "us-stock-financial-annual.json"))
         cls.schema = sv.load_schema("us-edgar.schema.json")
 
     def _copy(self):
@@ -777,7 +777,7 @@ class UsEdgarQaGateIntegrationTests(unittest.TestCase):
             "qa_gate_us_edgar_test", os.path.join(qa_dir, "qa_gate.py"))
         cls.qa_gate = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.qa_gate)
-        cls.dataset_path = os.path.join(DATA, "us", "us-edgar.json")
+        cls.dataset_path = os.path.join(DATA, "us-stock", "us-stock-financial-annual.json")
         cls.schema_path = os.path.join(DATA, "schema", "us-edgar.schema.json")
 
     def setUp(self):
