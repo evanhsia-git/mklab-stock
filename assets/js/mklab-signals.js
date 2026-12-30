@@ -1,7 +1,7 @@
 /*
  * mklab-signals.js — 強勢股頁（mklab-stock-strength.html）的畫面
  *
- * 資料：data/tw-signals.json（skills/data/compute_signals.py 每日產生）。
+ * 資料：data/tw-stock-twse/summary/tw-stock-twse-signals.json（skills/data/compute_signals.py 每日產生）。
  * 表格欄位設定在 table-views.js，欄位定義在 mklab-core.js。
  */
 (function (global) {

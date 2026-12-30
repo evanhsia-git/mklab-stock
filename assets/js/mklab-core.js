@@ -69,7 +69,7 @@
     roe:   { label:'ROE',     type:'num', sortable:true,  fmt:r=>(r.roe!=null?Number(r.roe).toFixed(2):'-') },
     roa:   { label:'ROA',     type:'num', sortable:true,  fmt:r=>(r.roa!=null?Number(r.roa).toFixed(2):'-') },
     div:   { label:'殖利率%', type:'num', sortable:true, defDir:-1, fmt:r=>r.div!=null?Number(r.div).toFixed(2)+'%':'-' },
-    // 相對強度頁（data/tw-signals.json；分數 1～99，愈高愈強）
+    // 相對強度頁（data/tw-stock-twse/summary/tw-stock-twse-signals.json；分數 1～99，愈高愈強）
     rs:         { label:'相對強度', type:'num', sortable:true, defDir:-1, fmt:r=>r.rs!=null?r.rs:'-' },
     rs_1m:      { label:'1月分數',  type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_1m!=null?r.rs_1m:'-' },
     rs_3m:      { label:'3月分數',  type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_3m!=null?r.rs_3m:'-' },

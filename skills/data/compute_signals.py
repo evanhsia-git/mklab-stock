@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""相對強度評分、趨勢模板、進出榜、訊號成績單與市場寬度歷史 → data/tw-signals.json。
+"""相對強度評分、趨勢模板、進出榜、訊號成績單與市場寬度歷史 → data/tw-stock-twse/summary/tw-stock-twse-signals.json。
 
     python3 skills/data/compute_signals.py
 
@@ -25,7 +25,7 @@ import tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DOMAIN_DIR = os.path.join(ROOT, "data", "tw-stock-twse")
 STOCKS = os.path.join(ROOT, "data", "stocks.json")
-OUT = os.path.join(ROOT, "data", "tw-signals.json")
+OUT = os.path.join(ROOT, "data", "tw-stock-twse", "summary", "tw-stock-twse-signals.json")
 
 RULE_VERSION = "trend-1"
 WINDOW_MONTHS = 24
@@ -369,6 +369,7 @@ def main():
     with open(STOCKS, encoding="utf-8") as f:
         names = {s["sym"]: s for s in json.load(f)["stocks"]}
     doc = build(load_market(), load_events(), names)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(OUT), suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
