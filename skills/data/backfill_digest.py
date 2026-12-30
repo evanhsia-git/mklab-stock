@@ -99,7 +99,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=3)
     limit = ap.parse_args().limit
-    doc = bd.load_json("stocks.json") or {}
+    doc = bd.load_stocks() or {}
     as_of = (doc.get("meta") or {}).get("as_of")
     if not as_of:
         print("[backfill_digest] stocks.json 沒有日期，略過")

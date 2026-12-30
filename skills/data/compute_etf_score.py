@@ -34,6 +34,7 @@ import compute_indicators as ci  # noqa: E402  # sma／RSI／EMA 與站內同算
 import compute_periods as cp  # noqa: E402  # 期間報酬單一來源
 import corporate_actions as ca  # noqa: E402
 import price_history  # noqa: E402  # 月份檔讀取
+import stock_list  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT_RELS = {m: os.path.join("data", d, "summary", f"{d}-score.json") for m, d in (("TW", "tw-etf"), ("US", "us-etf"))}
@@ -98,7 +99,7 @@ def us_asset_class(category):
 
 def domestic_symbols(root):
     """持股權重七成以上是台股個股的 ETF。海外成分沒有漲跌幅限制，不可用同一條規則。"""
-    stocks = {s["sym"] for s in _load(os.path.join(root, "data", "stocks.json"))["stocks"]
+    stocks = {s["sym"] for s in stock_list.load(root)["stocks"]
               if s.get("security_type") == "stock"}
     path = os.path.join(root, "data", "etf-holdings.json")
     holdings = _load(path).get("holdings", {}) if os.path.exists(path) else {}

@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import market_months  # noqa: E402
 import price_history  # noqa: E402
+import stock_list  # noqa: E402
 from fetch_split_schedule import fetch_json  # noqa: E402
 
 YEARS = 5
@@ -197,7 +198,7 @@ def write_site(output_dir, root=ROOT):
 def backfill(root=ROOT, today=None, fetch=fetch_json, pause=PAUSE, budget=MAX_REQUESTS):
     """由新到舊補 market 月份檔之前的月份與事件。回傳新增的檔案段落數。"""
     today = today or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
-    listed = load(os.path.join(root, "data", "stocks.json"), {})["stocks"]
+    listed = stock_list.load(root)["stocks"]
     wanted = {s["sym"] for s in listed if s.get("security_type") != "etf"}
     etfs = {s["sym"] for s in listed if s.get("security_type") == "etf"}
     used, added = 0, 0

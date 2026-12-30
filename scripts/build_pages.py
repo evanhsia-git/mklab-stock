@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "data"))
 
 import price_history
+import stock_list  # noqa: E402
 import valuation_history  # noqa: E402
 
 OUTPUT = Path(os.environ.get("PAGES_OUTPUT_DIR", ROOT.parent / (ROOT.name + "-pages-site"))).resolve()
@@ -253,7 +254,7 @@ def write_market_closes(output_dir: Path) -> dict[str, int]:
     actions 為還原所需的事件，格式與個股檔相同。
     """
     try:
-        names = {r["sym"]: r["name"] for r in json.loads((ROOT / "data" / "stocks.json").read_text(encoding="utf-8"))["stocks"]}
+        names = {r["sym"]: r["name"] for r in stock_list.load(ROOT)["stocks"]}
     except (OSError, ValueError, KeyError):
         names = {}
     target = output_dir / "data" / "market-closes"

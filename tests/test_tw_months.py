@@ -663,5 +663,23 @@ class Shareholders(TempData):
         self.assertEqual(row.split(",")[-1], "10000")
 
 
+class StockList(unittest.TestCase):
+    def test_default_reads_stocks_json_and_flag_switches_to_new_files(self):
+        import build_summary
+        import stock_list
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "data"))
+            with open(os.path.join(root, "data", "stocks.json"), "w", encoding="utf-8") as f:
+                json.dump({"meta": {"as_of": "2026-12-01"}, "stocks": [{"sym": "2330"}]}, f)
+            with mock.patch.dict(os.environ, {stock_list.ENV: ""}):
+                self.assertEqual(stock_list.load(root)["stocks"], [{"sym": "2330"}])
+            with mock.patch.dict(os.environ, {stock_list.ENV: "new"}), \
+                    mock.patch.object(build_summary, "tw_etf_rows", lambda r: ("2026-12-02", [{"sym": "0050", "market_cap": 9, "pe": None}])), \
+                    mock.patch.object(build_summary, "tw_stock_rows", lambda r: ("2026-12-01", [{"sym": "2330", "market_cap": 5}])):
+                doc = stock_list.load(root)
+        self.assertEqual(doc["meta"]["as_of"], "2026-12-01")
+        self.assertEqual(doc["stocks"], [{"sym": "0050", "market_cap": 9}, {"sym": "2330", "market_cap": 5}])
+
+
 if __name__ == "__main__":
     unittest.main()

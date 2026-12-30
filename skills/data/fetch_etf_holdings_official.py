@@ -24,6 +24,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "skills" / "data"))
 from data_rules import atomic_write_json, delisted_symbols, is_holding_outdated  # noqa: E402
+import stock_list  # noqa: E402
 
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 BACK_DAYS = 4
@@ -828,7 +829,7 @@ def ftft_main():
     with open(HOLDINGS_PATH, encoding="utf-8") as f:
         doc = json.load(f)
     holdings = doc.get("holdings") or {}
-    stocks = json.load(open(ROOT / "data" / "stocks.json", encoding="utf-8"))["stocks"]
+    stocks = stock_list.load(ROOT)["stocks"]
 
     # 名稱→代號 map（全證券；同名取先者，台股為主）
     name_map = {}

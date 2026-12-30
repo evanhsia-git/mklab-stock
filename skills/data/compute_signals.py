@@ -22,9 +22,11 @@ import statistics
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stock_list  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DOMAIN_DIR = os.path.join(ROOT, "data", "tw-stock-twse")
-STOCKS = os.path.join(ROOT, "data", "stocks.json")
 OUT = os.path.join(ROOT, "data", "tw-stock-twse", "summary", "tw-stock-twse-signals.json")
 
 RULE_VERSION = "trend-1"
@@ -366,8 +368,7 @@ def build(series, events, names):
 
 
 def main():
-    with open(STOCKS, encoding="utf-8") as f:
-        names = {s["sym"]: s for s in json.load(f)["stocks"]}
+    names = {s["sym"]: s for s in stock_list.load(ROOT)["stocks"]}
     doc = build(load_market(), load_events(), names)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(OUT), suffix=".tmp")

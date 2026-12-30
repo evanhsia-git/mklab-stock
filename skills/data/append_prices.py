@@ -44,6 +44,7 @@ sys.path.insert(0, os.path.join(BASE, "skills", "data"))
 from schema_validator import validate, load_schema, sha256_file, check_manifest  # noqa: E402
 from date_utils import normalize_date, ProvenanceLog  # noqa: E402
 import scope_rules  # noqa: E402
+import stock_list  # noqa: E402
 
 TW_COLS = ["date", "open", "high", "low", "close", "volume"]
 US_COLS = ["date", "open", "high", "low", "close", "volume", "adj_close"]
@@ -95,7 +96,7 @@ def expected_syms(market):
     也不得把缺少清單解釋成標的已退市或刪除。"""
     try:
         if market == "tw":
-            d = json.load(open(os.path.join(BASE, "data", "stocks.json"), encoding="utf-8"))
+            d = stock_list.load(BASE)
             items = d.get("stocks")
             if not items:
                 return None

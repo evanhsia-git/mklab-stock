@@ -30,6 +30,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_months  # noqa: E402
+import stock_list  # noqa: E402
 from data_rules import atomic_write_json  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -148,8 +149,16 @@ def _source_provenance(indices_path=None, indices_data=None):
     }
 
 
+def load_stocks():
+    try:
+        return stock_list.load(os.path.dirname(DATA_DIR))
+    except (OSError, ValueError) as e:
+        print(f'[build_digest] 找不到台股清單，略過相關區塊：{e}')
+        return None
+
+
 def build_digest():
-    stocks_data = load_json('stocks.json')
+    stocks_data = load_stocks()
     indices_data = _load_latest_indices()
     industry_data = load_json('industry.json')
 

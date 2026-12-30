@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "skills" / "data"))
 import build_pages  # noqa: E402
+import stock_list  # noqa: E402
 from alerts import (STALE_DAYS, action_dates, fmt, label, load_bars, load_names,  # noqa: E402
                     secret_key)
 from compute_indicators import calc_rsi  # noqa: E402
@@ -176,7 +177,10 @@ def environment_lines(syms, tracker, root, today):
     lines = []
     ind = _json(root / "data" / "industry.json") or {}
     date = str(ind.get("meta", {}).get("as_of", ""))[:10]
-    stocks = (_json(root / "data" / "stocks.json") or {}).get("stocks", [])
+    try:
+        stocks = stock_list.load(root).get("stocks", [])
+    except (OSError, ValueError):
+        stocks = []
     mine = {s.get("ind") for s in stocks if s.get("sym") in set(syms)} - {None, ""}
     if date and _fresh(date, today):
         for row in ind.get("industry", []):
