@@ -97,6 +97,22 @@ class Market(TempData):
         self.assertEqual(self.row("0050", "2026-12-01")["margin_bal"], 13519)
         self.assertEqual(self.row("00679B", "2026-12-01")["short_bal"], 26)
 
+    def test_info_keeps_name_and_units_when_official_sources_are_down(self):
+        self.put("etf-meta.json", {"meta": {"as_of": "2026-12-01", "source": "s"},
+                                   "etfs": [{"sym": "0050", "market": "TWSE"}]})
+        self.put("tw-etf-meta.json", {"funds": {}})
+        self.put("etf-classified.json", {"etfs": []})
+        with mock.patch.object(p5, "official_units", lambda etfs, old: {"0050": old.get("0050", {}).get("units", 5)}), \
+                mock.patch.object(p5, "official_short_names", lambda day: {"0050": "元大台灣50"}):
+            self.snapshot("20261201", quote("0050", 100))
+            p5.write_market(NOW)
+            self.assertEqual(p5.write_info(NOW), [])
+        with mock.patch.object(p5, "official_units", lambda etfs, old: {"0050": old["0050"]["units"]}), \
+                mock.patch.object(p5, "official_short_names", lambda day: {}):
+            self.assertEqual(p5.write_info(NOW), [])
+        item = p5._load("tw-etf/tw-etf-info.json")["items"][0]
+        self.assertEqual((item["short_name"], item["units"]), ("元大台灣50", 5))
+
     def test_split_adjusts_prev_close(self):
         self.actions = [{"sym": "0053", "ratio": 8, "halt_from": "2026-12-02", "resume_date": "2026-12-04"}]
         self.snapshot("20261201", quote("0053", 200), quote("0050", 1))
