@@ -442,6 +442,10 @@ class ScreenerTechnicals(unittest.TestCase):
         del vols[rows[3][0]]
         self.assertIsNone(self.ci.calc_vol_ratio(rows, vols))
 
+    def test_latest_volume_comes_from_snapshot_until_month_file_has_it(self):
+        merged = self.ci.merge_volumes({"1": {"20261228": 5, "20261229": 7}}, {"1": {"20261228": 6}})
+        self.assertEqual(merged, {"1": {"20261228": 6, "20261229": 7}})
+
     def test_series_refactor_keeps_values(self):
         closes = [100 + (i * 7) % 13 for i in range(60)]
         self.assertEqual(self.ci.calc_macd(closes), self.ci.calc_macd(closes, self.ci.macd_series(closes)))
