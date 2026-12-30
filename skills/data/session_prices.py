@@ -11,7 +11,6 @@ import html
 import math
 import re
 
-import requests
 
 QUOTE_SOURCE = "Yahoo quote"
 MONEYDJ_SOURCE = "MoneyDJ"
@@ -90,6 +89,8 @@ def fetch_moneydj(symbol):
     code, _, suffix = symbol.partition(".")
     if suffix not in _MONEYDJ_SUFFIX:
         return {}
+    import requests  # 只有 MoneyDJ 備援用到；建置網站的環境沒有裝第三方套件
+
     r = requests.get(_MONEYDJ_URL.format(f"{code}.{_MONEYDJ_SUFFIX[suffix]}"), timeout=20,
                      headers={"User-Agent": "Mozilla/5.0"})
     r.raise_for_status()
