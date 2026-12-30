@@ -31,7 +31,7 @@ PRICE_SOURCE = "TWSE 每日收盤行情；本益比、股價淨值比、殖利�
 VALUATION_URL = "https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d?date={}&selectType=ALL&response=json"
 VALUATION_FIELDS = {"pe": "本益比", "pb": "股價淨值比", "yield_pct": "殖利率(%)"}
 INFO_FIELDS = {"name": "name", "industry": "ind", "listing_date": "listing_date", "capital_stock": "capital_stock",
-               "shares": "shares", "trading_status": "trading_status"}
+               "shares": "shares", "trading_status": "trading_status", "roe": "roe", "roa": "roa", "roe_src": "roe_src"}
 
 
 def _number(text):

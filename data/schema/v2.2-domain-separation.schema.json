@@ -519,7 +519,7 @@
           "status": "active",
           "data_type": "list",
           "data_key": "items",
-          "note": "由 skills/data/tw_etf_months.py 從 etf-meta.json（證交所、櫃買中心篩選器）整理，另加官方全名、經理人、保管銀行與分類。費率只有依官方契約計算者才有值。"
+          "note": "由 skills/data/tw_etf_months.py 從 etf-meta.json（證交所、櫃買中心篩選器）整理，另加官方全名、經理人、保管銀行與分類。費率只有依官方契約計算者才有值。dividend_yield_pct 為近 12 個月配息率（yfinance）。"
         },
         "tw-etf-market-YYYY-MM.json": {
           "type": "monthly",
@@ -602,7 +602,7 @@
           "status": "active",
           "data_type": "list",
           "data_key": "items",
-          "note": "由 skills/data/tw_stock_months.py 從 stocks.json 整理：名稱、產業、上市日、股本、股數、交易狀態。"
+          "note": "由 skills/data/tw_stock_months.py 從 stocks.json 整理：名稱、產業、上市日、股本、股數、交易狀態、ROE／ROA（roe_src=yfinance 者為補充值）。"
         },
         "tw-stock-twse-market-YYYY-MM.json": {
           "type": "monthly",

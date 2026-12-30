@@ -418,7 +418,7 @@ def write_corporate(now, fetch=fetch_json):
 _VOLATILE = ("holdings_asof", "holdings_status")  # 持股狀態在持股月份檔
 
 
-def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_names=None):
+def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_names=None, yields=None):
     official = {s: f.get("official") or {} for s, f in (official_doc.get("funds") or {}).items()}
     categories = {c["sym"]: c.get("categories") or [] for c in classified_doc.get("etfs") or []}
     items = []
@@ -430,6 +430,8 @@ def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_na
             "categories": categories.get(sym, []),
             "short_name": (short_names or {}).get(sym),
             "units": ((shares_doc or {}).get("etf", {}).get(sym) or {}).get("shares_stock"),
+            "dividend_yield_pct": ((yields or {}).get(sym) or {}).get("dividend_yield_pct"),
+            "yield_as_of": ((yields or {}).get(sym) or {}).get("as_of"),
             **{k: extra.get(k) for k in ("fund_type", "full_name", "establish_date", "manager", "custodian")},
         })
     return items
@@ -469,6 +471,16 @@ def official_units(etfs, old):
             return {sym: v.get("shares_stock") for sym, v in json.load(f)["etf"].items()}
 
 
+def _yields(old):
+    """{代號: 近 12 個月配息率}：etf-yield.json 有值用新值，沒有就沿用基本資料已存的值。"""
+    saved = {s: {"dividend_yield_pct": i["dividend_yield_pct"], "as_of": i.get("yield_as_of")}
+             for s, i in old.items() if i.get("dividend_yield_pct") is not None}
+    try:
+        return {**saved, **(_load("etf-yield.json").get("yields") or {})}
+    except (OSError, ValueError):
+        return saved
+
+
 def write_info(now):
     meta_doc = _load("etf-meta.json")
     try:
@@ -481,7 +493,7 @@ def write_info(now):
     short_names = {e["sym"]: names.get(e["sym"]) or old.get(e["sym"], {}).get("short_name") for e in meta_doc["etfs"]}
     units = {sym: {"shares_stock": n} for sym, n in official_units(meta_doc["etfs"], old).items()}
     items = info_items(meta_doc, _load("tw-etf-meta.json"), _load("etf-classified.json"),
-                       {"etf": units}, short_names)
+                       {"etf": units}, short_names, _yields(old))
     return save_info(now, DOMAIN, items, {
         "data_category": "etf-info", "description": "台灣 ETF 基本資料（P5 TW ETF）",
         "as_of": meta_doc["meta"]["as_of"], "source": meta_doc["meta"]["source"]})
