@@ -629,30 +629,44 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
 .page-screener .strategy-toggle[aria-expanded="true"]::after { content: " ▾"; }
 .page-screener .strategy-head { margin: 4px 0; }
 .page-screener .strategy-note { margin: 0 0 8px; }
-.page-screener .layout > div { min-width: 0; }   /* 寬表格在自己的框內橫向捲動，不撐破整頁 */
-.page-screener .cond-grid .row label { white-space: nowrap; flex-shrink: 0; }
-.page-screener .cond-grid input[type="range"] { min-width: 40px; }
-.page-screener #f_divNum { width: 46px !important; }
-/* 手機：面板滿版時，策略模板排四欄、條件排兩欄（名稱在上、控制項在下） */
+/* 篩選列（assets/js/filter-bar.js）：分類按鈕 → 就地展開 → 已啟用條件標籤 */
+.page-screener .row-input { flex-direction: row; flex-wrap: nowrap; align-items: stretch; }
+.page-screener .row-input input { flex: 1; width: auto; min-width: 0; font-size: 16px; }
+.page-screener .row-input button { width: auto; flex: none; }
+.page-screener .fbar { margin-bottom: 12px; }
+.page-screener .fbar-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.page-screener .fbar-btns button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 0 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; white-space: nowrap; cursor: pointer; }
+.page-screener .fbar-btns button[aria-expanded="true"] { background: var(--row-hover); border-color: var(--accent); }
+.page-screener .fbadge { min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+.page-screener .fbadge[hidden] { display: none; }
+.page-screener .fbar-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.page-screener .fbar-chips:not(:empty) { margin-top: 8px; }
+.page-screener .fchip { min-height: 32px; padding: 0 10px; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--accent); border-radius: 16px; cursor: pointer; }
+.page-screener .fchip-clear { color: var(--muted); border-color: var(--border); }
+.page-screener .fbar-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.page-screener .fbar-meta .btn { flex: none; }
+/* 展開的面板自己捲動，下方仍看得到結果 */
+.page-screener .fpanel { margin-top: 8px; padding: 12px 12px 0; max-height: min(46vh, 440px); overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.page-screener .fpanel[hidden] { display: none; }
+.page-screener .fpanel-close { position: sticky; bottom: 0; display: block; width: 100%; min-height: 40px; margin-top: 10px; color: var(--muted); background: var(--surface); border: 0; border-top: 1px solid var(--border); cursor: pointer; }
+.page-screener .fpanel .cond-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px; }
+.page-screener .fpanel .cond { min-width: 0; margin: 0; }
+.page-screener .fpanel .cond.wide { grid-column: 1 / -1; }
+.page-screener .fpanel .cond .row { flex-wrap: wrap; justify-content: flex-start; gap: 2px 4px; padding: 0; }
+.page-screener .fpanel .cond label { flex: 0 0 100%; width: auto; }
+.page-screener .fpanel .cond input,
+.page-screener .fpanel .cond select { flex: 1; width: 0; min-width: 0; height: 38px; padding: 4px 8px; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.page-screener .fpanel .colpick-body { padding: 0; }
+.page-screener .fpanel .colpick-actions { margin-top: 10px; padding: 8px 0 0; }
+.page-screener .fpanel > label.chk-mb { display: block; }
+/* 手機：分類按鈕與策略模板排四欄 */
 @media (max-width: 640px) {
+  .page-screener .fbar-btns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .page-screener .fbar-btns button { padding: 0 2px; font-size: 13px; }
+  .page-screener .fpanel .cond-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-screener .tpl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .page-screener #scrEtfPane .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .page-screener .tpl-grid label { text-align: center; padding: 6px 2px; }
-  .page-screener .cond-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-bottom: 12px; }
-  .page-screener .cond-grid .cond { min-width: 0; margin: 0; }
-  .page-screener .cond-grid .cond.wide { grid-column: 1 / -1; }
-  .page-screener .cond-grid .row { flex-wrap: wrap; justify-content: flex-start; gap: 2px 4px; padding: 0; }
-  .page-screener .cond-grid .row label { flex: 1; width: auto; }
-  .page-screener .cond-grid .row input[type="range"] { order: 1; flex: 0 0 100%; width: 100%; min-width: 0; height: 30px; margin: 0; padding: 0; border: 0; }
-  .page-screener .cond-grid .row input:not([type="range"]),
-  .page-screener .cond-grid .row select { order: 1; flex: 1; width: 0; min-width: 0; height: 32px; }
-  .page-screener .cond-grid .row label[for] { flex: 0 0 100%; }
-  .page-screener .cond-grid .row label[for] ~ span { order: 2; }
-  /* 殖利率：數字框本身就是目前值，不再重複顯示 */
-  .page-screener #v_div { display: none; }
-  .page-screener .cond-grid .row input#f_divNum { order: 0; flex: none; width: 52px !important; height: 24px; margin: 0 !important; }
-  .page-screener .cond-grid .row:has(select#f_ind) label,
-  .page-screener .cond-grid .row:has(select#f_ma) label { flex: 0 0 100%; }
 }
 
 /* 電腦版：首頁 ETF 市值前 10 大與研究頁的策略區再大一級 */
