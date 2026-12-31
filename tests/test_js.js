@@ -2335,3 +2335,24 @@ t('大盤走勢線：起點晚於比較基準日時不畫', () => {
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+// ═══ 單筆投入選到非交易日 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const B = loadScript('assets/js/mklab-backtest.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const k = { actions: [], rows: [{ d: '2026-02-11', c: 100 }, { d: '2026-02-23', c: 110 }] };
+t('單筆投入：假日改用前一個交易日，農曆年長假也找得到', () => {
+  assert.strictEqual(B.lump(k, '2026-02-22', 1000).buy.d, '2026-02-11');
+  assert.strictEqual(B.lump(k, '2026-02-23', 1000).buy.d, '2026-02-23');
+  assert.strictEqual(B.dca(k, ['2026-02-20'], 1000).executed, 1);
+});
+t('單筆投入：早於資料起點或停牌期間仍不試算', () => {
+  assert.strictEqual(B.lump(k, '2026-02-10', 1000), null);
+  assert.strictEqual(B.lump({ rows: k.rows, actions: [{ halt_from: '2026-02-12', resume_date: '2026-02-23' }] }, '2026-02-16', 1000), null);
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();

@@ -39,6 +39,9 @@
     });
   }
 
+  // 非交易日往前找的天數上限：台股農曆年最長休市約兩週
+  const LOOKBACK_DAYS = 14;
+
   /** 扣款日當天或往前 maxLookback 天內最近一個交易日；停牌期間無法成交，回傳 null */
   function rowOnOrBefore(k, date, maxLookback) {
     if (isHalted(k.actions, date)) return null;
@@ -47,9 +50,9 @@
     return hit && hit.d >= addDays(date, -maxLookback) ? hit : null;
   }
 
-  /** 單筆投入：date 必須是交易日，否則回傳 null */
+  /** 單筆投入：date 不是交易日時改用前一個交易日（buy.d 是實際買進日）；停牌或早於資料起點回傳 null */
   function lump(k, date, amount) {
-    const buy = k.rows.find(function (r) { return r.d === date; });
+    const buy = rowOnOrBefore(k, date, LOOKBACK_DAYS);
     if (!buy) return null;
     const now = k.rows[k.rows.length - 1];
     const value = amount / buy.c * now.c;
@@ -61,7 +64,7 @@
     let shares = 0, executed = 0;
     const dates = [];
     schedule.forEach(function (date) {
-      const row = rowOnOrBefore(k, date, 7);
+      const row = rowOnOrBefore(k, date, LOOKBACK_DAYS);
       if (!row) return;
       shares += amount / row.c;
       dates.push(row.d);
