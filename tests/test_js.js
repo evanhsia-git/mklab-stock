@@ -2154,6 +2154,23 @@ t('RSI：全漲為 100，漲跌各半為 50', () => {
   assert.strictEqual(CHART.rsi([1, 2, 3, 4], 3)[3], 100);
   assert.strictEqual(CHART.rsi([1, 2, 1], 2)[2], 50);
 });
+t('K 線圖長均線：開啟才畫 MA50／MA200，筆數不足的部分留空不補值', () => {
+  let option;
+  const chart = { setOption: o => { option = o; }, on() {}, resize() {}, dispose() {} };
+  const C = loadScript('assets/js/mklab-chart.js', { globals: {
+    echarts: { init: () => chart }, getComputedStyle: () => ({ getPropertyValue: () => '#000' }),
+    MutationObserver: function () { this.observe = () => {}; this.disconnect = () => {}; },
+    addEventListener() {}, removeEventListener() {},
+  } }).window.MKLAB.chart;
+  const data = Array.from({ length: 120 }, (_, i) => ({ time: 'd' + i, open: i + 1, high: i + 2, low: i, close: i + 1, volume: 1 }));
+  const card = C.createCard({ clientWidth: 800, clientHeight: 460 }, data, {});
+  const find = name => option.series.find(x => x.name === name);
+  assert.strictEqual(find('MA50'), undefined);
+  card.setLongMA(true);
+  assert.strictEqual(find('MA50').data[48], null);
+  assert.strictEqual(find('MA50').data[49], 25.5);
+  assert(find('MA200').data.every(v => v === null));
+});
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();

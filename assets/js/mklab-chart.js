@@ -4,7 +4,8 @@
  * 依賴：vendor/echarts.min.js（ECharts 5.5.1，Apache-2.0）。
  * 資料格式：[{time:'YYYY-MM-DD', open, high, low, close}, ...]（與 twii_kdata.js 相同）。
  * 卡片版面（研究頁）：createCard 畫 K 線＋5／20 日均線＋成交量，資料另需 volume（可為 null）；
- *   opts = { mini, range, ma, indicators, volumeText, onBrush, onHover, onReset }；全部沒有成交量（例如大盤指數）時不畫成交量。mini 為小卡，只供瀏覽、沒有互動。
+ *   opts = { mini, range, ma, maLong, indicators, volumeText, onBrush, onHover, onReset }；
+ *   maLong 加畫 50／200 日均線；資料不足 50／200 筆的部分留空，不補值。全部沒有成交量（例如大盤指數）時不畫成交量。mini 為小卡，只供瀏覽、沒有互動。
  *   indicators = { KD, MACD, RSI, BOLL }：前三個是副圖，BOLL（布林通道 20 日 ± 2 個母體標準差）疊在 K 線上。
  */
 (function (global) {
@@ -106,13 +107,13 @@
     return d.close === d.open ? i === 0 || d.close >= data[i - 1].close : d.close > d.open;
   }
 
-  /** 卡片版面：K 線在上、成交量在下，價格刻度在右。回傳 { setIndicator, setMA, setRange, dispose, chart } */
+  /** 卡片版面：K 線在上、成交量在下，價格刻度在右。回傳 { setIndicator, setMA, setLongMA, setRange, dispose, chart } */
   function createCard(el, data, opts) {
     const chart = echarts.init(el, null, { renderer: 'canvas' });
     const mini = !!opts.mini, n = data.length, dates = data.map(d => d.time), closes = data.map(d => d.close);
     const volumeText = opts.volumeText || String, hasVolume = data.some(d => d.volume != null);
-    const state = Object.assign({ KD: false, MACD: false, RSI: false, BOLL: false }, opts.indicators, { ma: opts.ma !== false, range: opts.range || 65 });
-    const ma = { 5: sma(closes, 5), 20: sma(closes, 20) };
+    const state = Object.assign({ KD: false, MACD: false, RSI: false, BOLL: false }, opts.indicators, { ma: opts.ma !== false, maLong: !!opts.maLong, range: opts.range || 65 });
+    const ma = { 5: sma(closes, 5), 20: sma(closes, 20), 50: sma(closes, 50), 200: sma(closes, 200) };
     const sub = { KD: () => calcKD(data), MACD: () => calcMACD(data), RSI: () => rsiRaw(closes, 14).map(r2) };
 
     function build() {
@@ -135,6 +136,7 @@
       series.push({ name: '日K', type: 'candlestick', data: data.map(d => [d.open, d.close, d.low, d.high]), barWidth: barWidth,
         itemStyle: { color: up, color0: down, borderColor: up, borderColor0: down } });
       if (state.ma) series.push(line('MA5', ma[5], token('--warn'), 0), line('MA20', ma[20], token('--series-ma20'), 0));
+      if (state.maLong) series.push(line('MA50', ma[50], token('--series-d'), 0), line('MA200', ma[200], token('--chart-8'), 0));
       if (state.BOLL) {
         const band = bollRaw(closes, 20, 2), color = token('--series-ma60');
         series.push(line('布林上軌', band.UP.map(r2), color, 0), line('布林下軌', band.LOW.map(r2), color, 0));
@@ -183,6 +185,7 @@
       chart: chart,
       setIndicator: function (name, on) { state[name] = !!on; render(); },
       setMA: function (on) { state.ma = !!on; render(); },
+      setLongMA: function (on) { state.maLong = !!on; render(); },
       setRange: function (days) { state.range = days; render(); },
       dispose: function () { theme.disconnect(); window.removeEventListener('resize', resize); chart.dispose(); },
     };
