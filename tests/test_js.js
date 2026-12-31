@@ -2087,6 +2087,44 @@ process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
 
 
+// ═══ 篩選列（assets/js/filter-bar.js）與個股條件新舊格式 ═══
+(function () {
+const assert = require('assert');
+const { chipText } = require('../assets/js/filter-bar.js');
+const rules = require('../assets/js/screener-rules.js');
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+t('條件標籤：空白與「不限」不列；單位、下拉選項、報酬期間', () => {
+  assert.strictEqual(chipText({ value: '', label: 'PE≤' }), '');
+  assert.strictEqual(chipText({ value: 'any', label: 'KD ', optionText: '不限' }), '');
+  assert.strictEqual(chipText({ value: '5', label: '報酬≥', unit: '%', withText: '近 3 月' }), '近 3 月 報酬≥5%');
+  assert.strictEqual(chipText({ value: 'ma5', label: '', optionText: '站上5MA' }), '站上5MA');
+});
+t('新格式（v:2）空欄＝不限，超出舊滑桿範圍的數值照樣生效；舊示警的 60／20／0 仍是不限', () => {
+  const s = { pe: 70, pb: 25, roe: -2, chg: -12, ma5: 1, price: 2 };
+  const blank = { v: 2, pe: null, pb: null, div: null, roe: null, roa: null, rsi: null, chg: null, cap: null, ma: 'any', vr: null, ind: 'any' };
+  assert(rules.passStock(s, blank) && rules.describe(blank) === '');
+  assert(rules.passStock(s, { ...blank, pe: 80 }) && !rules.passStock(s, { ...blank, pe: 65 }));
+  assert(!rules.passStock(s, { ...blank, roe: 0 }) && rules.passStock(s, { ...blank, chg: -15 }));
+  assert.strictEqual(rules.describe({ ...blank, pe: 80, roe: 0 }), 'PE≤80、ROE≥0');
+  const old = { pe: 60, pb: 20, div: 0, roe: 0, roa: 0, rsi: 0, chg: -10, cap: 0, ma: 'any', ind: 'any' };
+  assert(rules.passStock(s, old) && rules.describe(old) === '');
+});
+t('篩選頁每個條件控制項都在某個展開面板內，且頁面有載入 filter-bar.js', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'mklab-stock-screener.html'), 'utf8');
+  assert(html.includes('assets/js/filter-bar.js'));
+  ['stockBar', 'etfBar', 'usEtfBar'].forEach(id => {
+    const bar = html.slice(html.indexOf(`id="${id}"`), html.indexOf('<div class="table-wrap"', html.indexOf(`data-g="col" hidden`, html.indexOf(`id="${id}"`))));
+    const buttons = [...bar.matchAll(/<button type="button" data-g="(\w+)">/g)].map(m => m[1]);
+    const panels = [...bar.matchAll(/class="fpanel" data-g="(\w+)" hidden/g)].map(m => m[1]);
+    assert(buttons.length && buttons.join() === panels.join(), id + ' 按鈕與面板不一致');
+  });
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
+
+
 // ═══ OpenBar 借鏡項目：回測績效指標、產業熱力圖資料 ═══
 (function () {
 const assert = require('assert');
