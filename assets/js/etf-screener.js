@@ -217,7 +217,12 @@
     return { cls: val('us_cls'), grade: val('us_grade'), score: val('us_score'), q: val('usEtfSearch') };
   }
 
+  function refreshChips(){
+    if (global.MKLAB.filterBar) global.MKLAB.filterBar.refresh();
+  }
+
   function applyUs(){
+    refreshChips();
     if (!usReady) return;
     const rows = usAll.filter(r => passUs(r, usValues()));
     let cols = global.MKLAB.TABLE_VIEWS.usEtfScrTable.cols;
@@ -281,6 +286,7 @@
   }
 
   function apply(){
+    refreshChips();
     if (!ready) return;
     const q = ($('etfSearch') || { value:'' }).value.trim().toUpperCase();
     const values = readValues(), picked = [...cats], today = new Date();
