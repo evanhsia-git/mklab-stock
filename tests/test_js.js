@@ -2044,6 +2044,24 @@ t('成份股：代號或名稱查詢、權重門檻、前十大合計', () => {
   assert.strictEqual(etf.top10Weight(row.items), 55.5);
   assert(ok({ e_top10: '70' }) && !ok({ e_top10: '69' }));
 });
+t('評分條件：等級為「該級以上」；沒有總分的不通過，並標出原因', () => {
+  const graded = { ...row, etf_grade: 'B', etf_score: 70 };
+  assert(ok({ e_grade: 'B' }, [], graded) && ok({ e_grade: 'C' }, [], graded) && !ok({ e_grade: 'A' }, [], graded));
+  assert(ok({ e_score: '70' }, [], graded) && !ok({ e_score: '71' }, [], graded));
+  assert(!ok({ e_grade: 'C' }) && !ok({ e_score: '0' }) && ok({}));
+});
+t('美股 ETF：分數併上行情，類型與搜尋篩選', () => {
+  const rows = etf.buildUsRows({ etfs: [{ sym: 'VOO', price: 500, yield: 1.1 }] }, { etfs: [
+    { sym: 'VOO', name: 'Vanguard S&P 500', asset_class: 'equity', status: 'ok', score: 80, grade: 'A', rank: 2, group_size: 88, ret_250d: 12 },
+    { sym: 'GLD', name: 'Gold', asset_class: 'commodity', status: 'not_scored', score: null, grade: null, rank: null }] });
+  assert.strictEqual(rows[0].price, 500);
+  assert.strictEqual(core.COLUMNS.etf_grade.fmt(rows[1]), '不評分');
+  assert.strictEqual(core.COLUMNS.etf_rank.fmt(rows[0]), '2/88');
+  const pick = v => rows.filter(r => etf.passUs(r, v)).map(r => r.sym);
+  assert.deepStrictEqual(pick({ cls: 'equity' }), ['VOO']);
+  assert.deepStrictEqual(pick({ cls: 'any', grade: 'A' }), ['VOO']);
+  assert.deepStrictEqual(pick({ cls: 'any', q: 'gol' }), ['GLD']);
+});
 t('模板只用已知欄位；啟用條件對應的欄位都已登錄', () => {
   Object.values(etf.TEMPLATES).forEach(tp => Object.keys(tp.values).forEach(k => assert(etf.FIELDS.includes(k), k)));
   const every = Object.assign(...Object.values(etf.TEMPLATES).map(tp => ({ ...tp.values })),
@@ -2055,8 +2073,10 @@ t('實際資料：每個模板都篩得出結果', () => {
   const fs = require('fs'), path = require('path');
   const read = n => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', n + '.json'), 'utf8'));
   const rows = etf.buildRows({ meta: read('etf-meta'), cls: read('etf-classified'), stocks: read('stocks'),
-    holdings: read('etf-holdings'), nav: read('etf-nav'), yields: read('etf-yield'), fees: read('tw-etf-fees') });
+    holdings: read('etf-holdings'), nav: read('etf-nav'), yields: read('etf-yield'), fees: read('tw-etf-fees'),
+    score: read('tw-etf/summary/tw-etf-score') });
   assert(rows.length > 100);
+  assert(rows.filter(r => r.etf_score != null).length > 100, '評分沒有併到列上');
   const counts = Object.entries(etf.TEMPLATES).map(([name, tp]) => [name, rows.filter(r => etf.pass(r, tp.cats, tp.values)).length]);
   console.log('  模板符合檔數', JSON.stringify(Object.fromEntries(counts)), '投信', new Set(rows.map(r => r.issuer_short)).size);
   assert.strictEqual(counts[0][1], rows.length);

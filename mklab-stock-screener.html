@@ -94,6 +94,11 @@
   </div>
 </div>
 <div id="scrEtfPane" style="display:none;">
+<div class="seg" id="etfMarketTabs" style="margin-bottom:14px;max-width:260px;">
+  <button type="button" class="on" onclick="MKLAB_ETF.setMarket('tw',this)">台股 ETF</button>
+  <button type="button" onclick="MKLAB_ETF.setMarket('us',this)">美股 ETF</button>
+</div>
+<div id="etfTwPane">
 <div class="layout">
   <div class="panel">
     <div class="scr-head">
@@ -103,6 +108,7 @@
     <div class="note-box" id="etfNoteBox" hidden>
       <p class="muted-small-top">同一檔 ETF 可同時屬於多個類型（如 00937B 同時是債券型與…）。代碼：L 槓桿、R 反向、B 債券、C 債券外幣、T 平衡、A 主動式、D 主動債券、市值型、高股息型、主題型。已排除 U 尾期貨型。</p>
       <p class="muted-small-top">欄位留空＝不限；啟用某條件時，缺該項資料的 ETF 會排除。費用率＝經理費＋保管費。部分 ETF 只公布前十大成份股。報酬只算價格漲跌（分割已還原），高股息 ETF 會顯得偏低。</p>
+      <p class="muted-small-top">ETF 評分（0–100）：趨勢 30、動能 30、流動性 15、穩定性 25，用含息還原價計算。股票型與債券型分開排名，每 20% 一級（A 最高）。槓桿、反向、外幣、平衡型不評分；未滿一年標「資料不足」。「含息1年%」與價格報酬不同。</p>
       <p class="muted-small-top">經理費、保管費來源：證交所與櫃買中心的 ETF 商品資訊、公開說明書，依最新規模計算當期費率。官方列出級距但沒寫明算法者，顯示可能範圍；「—」＝尚無官方核實資料。</p>
     </div>
     <div class="chk chk-mb tpl-grid" id="etfTpls"></div>
@@ -110,6 +116,8 @@
     <h3>ETF 類型代碼</h3>
     <div class="chk chk-mb" id="etfCatChecks"></div>
     <div class="cond-grid">
+      <div class="cond"><div class="row"><label for="e_grade">評分等級</label><select id="e_grade" onchange="MKLAB_ETF.apply()"><option value="any">不限</option><option value="A">A 級</option><option value="B">B 級以上</option><option value="C">C 級以上</option></select></div></div>
+      <div class="cond"><div class="row"><label for="e_score">評分≥</label><input type="number" id="e_score" inputmode="decimal" min="0" max="100" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>分</span></div></div>
       <div class="cond"><div class="row"><label for="e_fee">費用率≤</label><input type="number" id="e_fee" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>%</span></div></div>
       <div class="cond"><div class="row"><label for="e_aum">規模≥</label><input type="number" id="e_aum" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>億</span></div></div>
       <div class="cond"><div class="row"><label for="e_val">成交值≥</label><input type="number" id="e_val" inputmode="decimal" min="0" step="any" placeholder="不限" oninput="MKLAB_ETF.apply()"><span>億／日</span></div></div>
@@ -134,6 +142,7 @@
       <input id="etfSearch" placeholder="輸入代號或名稱，如 A、0050、高息" oninput="MKLAB_ETF.apply()" style="width:100%;">
       <!-- 成份股預設不顯示，僅本頁 ETF 篩選提供；勾選狀態記在瀏覽器 -->
       <label class="chk-mb"><input type="checkbox" id="etfShowHoldings" onchange="MKLAB_ETF.toggleHoldings(this.checked)"> 顯示前 10 大成份股（官方投信為主，其餘以 CMoney 補足）</label>
+      <label class="chk-mb"><input type="checkbox" id="etfShowParts" onchange="MKLAB_ETF.toggleParts(this.checked)"> 顯示分項分數與風險</label>
     </div>
   </div>
   <div>
@@ -142,6 +151,31 @@
     <div class="pager" id="etfScrPager"></div>
   </div>
 </div>
+</div><!-- /etfTwPane -->
+
+<div id="etfUsPane" style="display:none;">
+<div class="layout">
+  <div class="panel">
+    <h3>美股 ETF 評分篩選</h3>
+    <p class="muted-small-top">ETF 評分（0–100）：趨勢 30、動能 30、流動性 15、穩定性 25，用含息還原價計算。股票型與債券型分開排名，每 20% 一級（A 最高）。商品型不評分。</p>
+    <div class="cond-grid">
+      <div class="cond"><div class="row"><label for="us_cls">類型</label><select id="us_cls" onchange="MKLAB_ETF.applyUs()"><option value="equity" selected>股票型</option><option value="bond">債券型</option><option value="any">全部</option></select></div></div>
+      <div class="cond"><div class="row"><label for="us_grade">評分等級</label><select id="us_grade" onchange="MKLAB_ETF.applyUs()"><option value="any">不限</option><option value="A">A 級</option><option value="B">B 級以上</option><option value="C">C 級以上</option></select></div></div>
+      <div class="cond"><div class="row"><label for="us_score">評分≥</label><input type="number" id="us_score" inputmode="decimal" min="0" max="100" step="any" placeholder="不限" oninput="MKLAB_ETF.applyUs()"><span>分</span></div></div>
+    </div>
+    <div class="grp">
+      <div class="lab">搜尋</div>
+      <input id="usEtfSearch" placeholder="輸入代號或名稱，如 VOO" oninput="MKLAB_ETF.applyUs()" style="width:100%;">
+      <label class="chk-mb"><input type="checkbox" id="usShowParts" onchange="MKLAB_ETF.toggleParts(this.checked)"> 顯示分項分數</label>
+    </div>
+  </div>
+  <div>
+    <div class="count" id="usEtfScrCount"></div>
+    <div class="table-wrap"><table id="usEtfScrTable"></table></div>
+    <div class="pager" id="usEtfScrPager"></div>
+  </div>
+</div>
+</div><!-- /etfUsPane -->
 </div><!-- /scrEtfPane -->
 
 <!-- ===== DCF 估值分頁（2026-11-22 改版：估值表與個股 DCF 整合）===== -->
