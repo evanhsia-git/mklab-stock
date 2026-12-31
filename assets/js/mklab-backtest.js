@@ -59,10 +59,12 @@
   /** 定期定額：schedule 為扣款日陣列；一期都沒成交時回傳 null */
   function dca(k, schedule, amount) {
     let shares = 0, executed = 0;
+    const dates = [];
     schedule.forEach(function (date) {
       const row = rowOnOrBefore(k, date, 7);
       if (!row) return;
       shares += amount / row.c;
+      dates.push(row.d);
       executed++;
     });
     if (!executed) return null;
@@ -70,7 +72,7 @@
     const invested = amount * executed;
     const value = shares * now.c;
     return {
-      executed: executed, skipped: schedule.length - executed, invested: invested,
+      dates: dates, executed: executed, skipped: schedule.length - executed, invested: invested,
       avgCost: invested / shares, now: now, value: value,
       pnl: value - invested, pnlPct: (value / invested - 1) * 100,
     };
@@ -436,7 +438,49 @@
     };
   }
 
+  // ── 大盤基準 ─────────────────────────────────────────────────
+  // index = 大盤日線 [{ d, o: 開盤或 null, c }]（由舊到新）。指數資料不夠時一律回傳 null，不推估。
+  /** date 當天或往前 10 天內最近一筆指數；沒有時回傳 null */
+  function indexOn(index, date) {
+    let hit = -1;
+    for (let lo = 0, hi = index.length - 1; lo <= hi;) {
+      const mid = (lo + hi) >> 1;
+      if (index[mid].d <= date) { hit = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    return hit >= 0 && index[hit].d >= addDays(date, -10) ? hit : null;
+  }
+
+  /**
+   * 同一段期間把資金全部放在大盤：回傳與 strategy／hold 同格式的摘要（equity 第一個值為投入金額），另附 asof。
+   * atOpen = true 表示以第一天開盤買進（沒有開盤價時用前一日收盤），否則以第一天收盤買進。
+   */
+  function benchmark(index, dates, amount, atOpen) {
+    if (!index || !index.length || !dates.length) return null;
+    const at = dates.map(function (d) { return indexOn(index, d); });
+    if (at.some(function (i) { return i === null; })) return null;
+    const first = at[0];
+    let base = index[first].c;
+    if (atOpen && index[first].d === dates[0]) base = index[first].o || (first > 0 ? index[first - 1].c : null);
+    if (!base) return null;
+    return Object.assign(summary([amount].concat(at.map(function (i) { return amount * index[i].c / base; }))),
+      { asof: index[at[at.length - 1]].d });
+  }
+
+  /** 扣款日相同的定期定額大盤：buys = 實際成交日（YYYY-MM-DD），end = 期末日。回傳報酬率（%）或 null */
+  function benchmarkDca(index, buys, end) {
+    if (!index || !index.length || !buys.length) return null;
+    const last = indexOn(index, end);
+    let units = 0;
+    for (const d of buys) {
+      const i = indexOn(index, d);
+      if (i === null) return null;
+      units += 1 / index[i].c;
+    }
+    return last === null ? null : (units * index[last].c / buys.length - 1) * 100;
+  }
+
   const api = {
+    benchmark: benchmark, benchmarkDca: benchmarkDca,
     STRATEGIES: STRATEGIES, runStrategy: runStrategy, signalsToday: signalsToday, rebalance: rebalance, rotate: rotate, defaultCosts: defaultCosts, rsi: rsi,
     addDays: addDays, addMonths: addMonths, buildSchedule: buildSchedule, rowOnOrBefore: rowOnOrBefore, lump: lump, dca: dca,
     drawdownSeries: drawdownSeries };

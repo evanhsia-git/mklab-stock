@@ -12,6 +12,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path[:0] = [os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "scripts")]
 
 import build_pages  # noqa: E402
+import fetch_global_history  # noqa: E402
 import market_months  # noqa: E402
 import price_history  # noqa: E402
 
@@ -70,6 +71,30 @@ class PriceHistory(unittest.TestCase):
         self.assertEqual((tw["dates"], tw["stocks"]), (["2026-11-30", "2026-12-01", "2026-12-02"], {"0050": [100, 25, 26]}))
         self.assertEqual((tw["etf"], tw["names"], us["etf"], us["names"]), (["0050"], {"0050": "元大台灣50"}, [], {}))
         self.assertEqual((us["stocks"], us["actions"]["SPLT"][0]["ratio"], tw["actions"]["0050"][0]["ratio"]), ({"SPLT": [400, 101]}, 4.0, 4))
+
+    def test_benchmarks_prefer_index_months_and_skip_unfinal_rows(self):
+        self.write("us-history-2026/us-history-2026-10.json", {"rows": [
+            {"date": "2026-10-30", "close": {"^GSPC": {"close": 7000.0}}},
+            {"date": "2026-11-02", "close": {"^GSPC": {"close": 1.0}}}]})
+        self.write(market_months.month_path("global-market", "indices", "2026-11"), {
+            "columns": ["symbol", "date", "close", "open", "finalized"],
+            "indices": [["^GSPC", "2026-11-02", 7100.0, 7050.0, True], ["^TWII", "2026-11-02", 30000.0, 29900.0, True],
+                        ["^TWII", "2026-11-03", 30500.0, 30100.0, False]]})
+        price_history.write_site(os.path.join(self.root, "site"), self.root)
+        bench = self.read("benchmark.json")
+        self.assertEqual(bench["tw"]["rows"], [["2026-11-02", 29900.0, 30000.0]])
+        self.assertEqual(bench["us"]["rows"], [["2026-10-30", None, 7000.0], ["2026-11-02", 7050.0, 7100.0]])
+
+    def test_index_history_is_filled_only_when_it_starts_too_late(self):
+        calls = []
+        fill = lambda start, end: calls.append((start.isoformat(), end.isoformat()))
+        with mock.patch.object(fetch_global_history, "ROOT", self.root):
+            fetch_global_history.ensure_history(fill=fill)  # 沒有任何月檔
+            self.write("us-history-2026/us-history-2026-11.json", {"rows": [{"date": "2026-11-02", "close": {}}]})
+            fetch_global_history.ensure_history(fill=fill)
+            self.write("us-history-2025/us-history-2025-11.json", {"rows": [{"date": "2025-11-24", "close": {}}]})
+            fetch_global_history.ensure_history(fill=fill)
+        self.assertEqual(calls, [("2025-11-24", "2026-11-01")])
 
     def test_month_change_continues_the_same_series(self):
         self.market("tw-etf", "2027-01", [["0050", "2027-01-04", 27, 26, 28, 26, 50]])

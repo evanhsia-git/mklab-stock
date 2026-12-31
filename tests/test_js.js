@@ -2303,3 +2303,35 @@ t('含息價格：除息日前的價格依配息比例下調，等於配息再�
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+// ═══ 回測與比較的大盤基準 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const B = loadScript('assets/js/mklab-backtest.js').exports;
+const R = loadScript('assets/js/mklab-returns.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const near = (a, b) => assert(Math.abs(a - b) < 1e-9, a + ' ≠ ' + b);
+const index = [{ d: '2026-03-02', o: 100, c: 102 }, { d: '2026-03-03', o: 103, c: 110 }, { d: '2026-03-04', o: null, c: 121 }];
+t('大盤基準：開盤買進用開盤價（沒有時用前一日收盤），收盤買進用收盤價', () => {
+  near(B.benchmark(index, ['2026-03-03', '2026-03-04'], 1000, true).pnlPct, (121 / 103 - 1) * 100);
+  near(B.benchmark(index, ['2026-03-04'], 1000, true).pnlPct, 10);
+  near(B.benchmark(index, ['2026-03-03', '2026-03-04'], 1000, false).pnlPct, 10);
+  assert.strictEqual(B.benchmark(index, ['2026-03-03', '2026-03-04'], 1000, false).equity.length, 3);
+});
+t('大盤基準：指數資料沒涵蓋到就不比較', () => {
+  assert.strictEqual(B.benchmark(index, ['2026-02-27', '2026-03-04'], 1000, false), null);
+  assert.strictEqual(B.benchmark(index, ['2026-03-04', '2026-03-30'], 1000, false), null);
+  assert.strictEqual(B.benchmarkDca(index, ['2026-02-02', '2026-03-03'], '2026-03-04'), null);
+  near(B.benchmarkDca(index, ['2026-03-02', '2026-03-03'], '2026-03-04'), ((121 / 102 + 121 / 110) / 2 - 1) * 100);
+});
+t('大盤走勢線：起點晚於比較基準日時不畫', () => {
+  const rows = [{ d: '2026-03-02', c: 100 }, { d: '2026-03-03', c: 110 }];
+  near(R.benchmarkSeries(rows, '1y', '2026-03-02').final, 10);
+  assert.strictEqual(R.benchmarkSeries(rows, '1y', '2026-01-05'), null);
+  assert.strictEqual(R.benchmarkSeries(rows, '1y', null), null);
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
