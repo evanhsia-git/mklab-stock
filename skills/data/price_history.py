@@ -3,7 +3,8 @@
 正本是 data/{領域}/market/ 的月份檔。scripts/build_pages.py 建置網站時呼叫 write_site()，輸出
 data/{領域}/history/{代號}.json，不存進儲存庫。四類的格式相同：
 
-    {"sym", "asof", "currency", "fields": [date, open, high, low, close, volume], "rows": [...], "actions": [...]}
+    {"sym", "asof", "currency", "fields": [date, open, high, low, close, volume], "rows": [...], "actions": [...],
+     "dividends": [[除息日, 現金], ...]}
 
 rows 是當天實際成交的價格與股數；actions 是分割、減資、配股等還原所需的事件，由網頁計算還原價。
 """
@@ -61,19 +62,61 @@ def load_actions(domain, series, root=ROOT):
     return dict(found)
 
 
+def load_dividends(domain, root=ROOT):
+    """{代號: [[除息日, 每股（單位）現金], ...]}，取自 corporate 月份檔。回測「含息」用。"""
+    found = defaultdict(dict)
+    for path in _months(domain, "corporate", root):
+        for row in market_months.expand_rows(_read(path), "events")["events"]:
+            if row["event_type"] == "dividend":
+                found[row["symbol"]][row["event_date"]] = row["value"]
+    return {symbol: sorted(map(list, days.items())) for symbol, days in found.items()}
+
+
+BENCHMARKS = {"tw": ("^TWII", "加權指數"), "us": ("^GSPC", "S&P 500")}
+TOTAL_RETURN_NAMES = {"tw": "加權報酬指數", "us": "S&P 500 總報酬指數"}  # 含股息，回測「含息」時用
+
+
+def load_benchmarks(root=ROOT):
+    """大盤指數日線，回測與比較頁的基準：{市場: {sym, name, rows: [[日期, 開盤或 null, 收盤], ...]}}。
+
+    台股取全球指數月份檔（含開盤）；美股取美股收盤月檔，有全球指數月份檔時以後者為準。盤中未定稿的列不收。
+    """
+    days = {market: {} for market in BENCHMARKS}
+    for path in sorted(glob.glob(os.path.join(root, "data", "us-history-*", "us-history-*.json"))):
+        for row in _read(path)["rows"]:
+            close = (row["close"].get(BENCHMARKS["us"][0]) or {}).get("close")
+            if close:
+                days["us"][row["date"]] = [None, close]
+    for path in _months("global-market", "indices", root):
+        doc = _read(path)
+        for values in doc["indices"]:
+            row = dict(zip(doc["columns"], values))
+            for market, (symbol, _) in BENCHMARKS.items():
+                if row["symbol"] == symbol and row.get("close") and row.get("finalized") is not False:
+                    days[market][row["date"]] = [row.get("open"), row["close"]]
+    path = os.path.join(root, "data", "benchmark-tr.json")
+    total = _read(path) if os.path.exists(path) else {}
+    return {market: {"sym": symbol, "name": name, "rows": [[d, *days[market][d]] for d in sorted(days[market])],
+                     "tr": {"name": TOTAL_RETURN_NAMES[market], "rows": [[d, None, c] for d, c in total.get(market) or []]}}
+            for market, (symbol, name) in BENCHMARKS.items()}
+
+
 def write_site(output_dir, root=ROOT):
     """寫出四類的個股檔，回傳 {領域: 檔數}。"""
     counts = {}
     for domain, currency in CURRENCY.items():
         series = load_rows(domain, root)
         actions = load_actions(domain, series, root)
+        dividends = load_dividends(domain, root)
         target = os.path.join(str(output_dir), "data", domain, "history")
         os.makedirs(target, exist_ok=True)
         for symbol, rows in series.items():
             with open(os.path.join(target, f"{symbol}.json"), "w", encoding="utf-8") as f:
                 json.dump({"sym": symbol, "asof": rows[-1][0], "currency": currency, "fields": FIELDS, "rows": rows,
-                           "actions": actions.get(symbol, [])}, f, ensure_ascii=False, separators=(",", ":"))
+                           "actions": actions.get(symbol, []), "dividends": dividends.get(symbol, [])}, f, ensure_ascii=False, separators=(",", ":"))
         counts[domain] = len(series)
+    with open(os.path.join(str(output_dir), "data", "benchmark.json"), "w", encoding="utf-8") as f:
+        json.dump(load_benchmarks(root), f, ensure_ascii=False, separators=(",", ":"))
     return counts
 
 

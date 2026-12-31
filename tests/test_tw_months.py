@@ -41,7 +41,15 @@ class TempData(unittest.TestCase):
             self.addCleanup(patch.stop)
         self.margins = {}
         self.otc_margins = {}
-        for patch in (mock.patch.object(p5, "fetch_margins", lambda day: self.margins.get(day, {})),
+
+        def quotes(day, markets=None):
+            path = os.path.join(self.out, "history", day.replace("-", "") + ".json")
+            if not os.path.exists(path):
+                return {}
+            with open(path, encoding="utf-8") as f:
+                return {r["stock_id"]: r for r in json.load(f)["stocks"]}
+        for patch in (mock.patch.object(p5, "official_quotes", quotes),
+                      mock.patch.object(p5, "fetch_margins", lambda day: self.margins.get(day, {})),
                       mock.patch.object(p5, "fetch_tpex_margins",
                                         lambda day: self.otc_margins.get(day, {"9999B": (0, 0)})),
                       mock.patch.object(p5.time, "sleep")):
@@ -66,7 +74,10 @@ class Market(TempData):
         return self.rows("market").get((symbol, day))
 
     def test_prev_close_skips_no_trade_days_and_excludes_stocks(self):
-        self.snapshot("20261130", quote("0050", 100), quote("2330", 1000))
+        self.assertEqual(p5.writer.write_month_file(
+            "tw-etf", "market", [{"symbol": "0050", "date": "2026-11-30", "close": 100, "prev_close": None,
+                                  "chg_pct": None, "finalized": True}],
+            source="t", month="2026-11", as_of="2026-11-30", extra_meta={"market": "TW"})["status"], "complete")
         self.snapshot("20261201", quote("0050", None), quote("2330", 1010))
         self.snapshot("20261202", quote("0050", 102), quote("2330", 1020))
         self.assertEqual(p5.write_market(NOW), [])
@@ -102,6 +113,7 @@ class Market(TempData):
                                    "etfs": [{"sym": "0050", "market": "TWSE"}]})
         self.put("tw-etf-meta.json", {"funds": {}})
         self.put("etf-classified.json", {"etfs": []})
+        self.put("tw-etf-fees.json", {"funds": {"0050": {"fee_verified": True, "effective_fee": {"total_fee_pct": 0.1}, "aum": {}}}})
         with mock.patch.object(p5, "official_units", lambda etfs, old: {"0050": old.get("0050", {}).get("units", 5)}), \
                 mock.patch.object(p5, "official_short_names", lambda day: {"0050": "元大台灣50"}):
             self.snapshot("20261201", quote("0050", 100))
@@ -112,6 +124,8 @@ class Market(TempData):
             self.assertEqual(p5.write_info(NOW), [])
         item = p5._load("tw-etf/tw-etf-info.json")["items"][0]
         self.assertEqual((item["short_name"], item["units"]), ("元大台灣50", 5))
+        self.assertEqual(item["fee"]["effective_fee"]["total_fee_pct"], 0.1)
+        self.assertNotIn("aum", item["fee"])
 
     def test_split_adjusts_prev_close(self):
         self.actions = [{"sym": "0053", "ratio": 8, "halt_from": "2026-12-02", "resume_date": "2026-12-04"}]
@@ -146,11 +160,21 @@ class Market(TempData):
         before = os.stat(path).st_mtime_ns
         p5.write_market(NOW)
         self.assertEqual(os.stat(path).st_mtime_ns, before, "沒有變動不可重寫")
-        # 0056 移出待核對、00690 改為無成交；0050 只是快照沒有收錄
-        self.snapshot("20261201", quote("00690", None), quote("0052", 5))
+        # 已存的日期不再向交易所查詢；只有登記為移出的列不保留
+        self.snapshot("20261201", quote("0052", 5))
         self.put("history-repair-log.json", {"removed_cells": [["20261201", "0056"]]})
         p5.write_market(NOW)
-        self.assertEqual({k[0] for k in self.rows("market")}, {"0050", "0052"})
+        self.assertEqual({k[0] for k in self.rows("market")}, {"0050", "00690"})
+
+    def test_failed_query_stops_at_that_day(self):
+        def quotes(day, markets=None):
+            if day == "2026-12-02":
+                raise RuntimeError("307")
+            return {"0050": quote("0050", 10)} if day in ("2026-12-01", "2026-12-03") else {}
+        with mock.patch.object(p5, "official_quotes", quotes):
+            errors = p5.write_market(NOW)
+        self.assertEqual({k[1] for k in self.rows("market")}, {"2026-12-01"})
+        self.assertIn("2026-12-02", errors[0])
 
     def test_history_before_start_month_is_not_converted(self):
         self.snapshot("20261130", quote("0050", 10))
@@ -640,6 +664,62 @@ class Shareholders(TempData):
         header, row = gzip.decompress(blob).decode().splitlines()
         self.assertEqual(len(header.split(",")), len(row.split(",")))
         self.assertEqual(row.split(",")[-1], "10000")
+
+
+class StockList(unittest.TestCase):
+    def test_default_reads_stocks_json_and_flag_switches_to_new_files(self):
+        import build_summary
+        import stock_list
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "data"))
+            with open(os.path.join(root, "data", "stocks.json"), "w", encoding="utf-8") as f:
+                json.dump({"meta": {"as_of": "2026-12-01"}, "stocks": [{"sym": "2330"}]}, f)
+            with mock.patch.dict(os.environ, {stock_list.ENV: ""}):
+                self.assertEqual(stock_list.load(root)["stocks"], [{"sym": "2330"}])
+            with mock.patch.dict(os.environ, {stock_list.ENV: "new"}), \
+                    mock.patch.object(build_summary, "tw_etf_rows", lambda r: ("2026-12-02", [{"sym": "0050", "market_cap": 9, "pe": None}])), \
+                    mock.patch.object(build_summary, "tw_stock_rows", lambda r: ("2026-12-01", [{"sym": "2330", "market_cap": 5}])):
+                doc = stock_list.load(root)
+        self.assertEqual(doc["meta"]["as_of"], "2026-12-01")
+        self.assertEqual(doc["stocks"], [{"sym": "0050", "market_cap": 9}, {"sym": "2330", "market_cap": 5}])
+
+    def test_verify_no_close_lists_absent_symbols_from_months(self):
+        import stock_list
+        import verify_no_close
+        rows = {"2026-12-01": {"1101": {"close": 1.0}, "2330": {"close": 2.0}}, "2026-12-02": {"2330": {"close": 3.0}}}
+        with mock.patch.dict(os.environ, {stock_list.ENV: "new"}), \
+                mock.patch.object(stock_list, "snapshots", lambda start, root: rows), \
+                mock.patch.object(stock_list, "load", lambda root: {"stocks": [{"sym": "1101"}, {"sym": "2330"}]}):
+            days = verify_no_close.load_snapshots()
+        self.assertEqual(days, [("2026-12-01", {"1101": 1.0, "2330": 2.0}), ("2026-12-02", {"2330": 3.0, "1101": None})])
+
+    def test_daily_rebuild_keeps_official_ratios(self):
+        import fetch_data
+        self.assertLessEqual({"gross_margin", "net_margin", "debt_ratio"}, set(fetch_data.OFFICIAL_KEYS))
+
+class WebFromMonths(unittest.TestCase):
+    def test_site_files_come_from_months_and_keep_other_sections(self):
+        import web_from_months as w
+        data = {"indices": [{"symbol": "^TWII", "date": "2026-12-01", "open": 1, "high": 3, "low": 1, "close": 2},
+                            {"symbol": "^DJI", "date": "2026-12-01", "open": 9, "high": 9, "low": 9, "close": 9}],
+                "financials": [{"symbol": "1101", "report_date": "2026-11-30", "revenue_month": 5,
+                                "revenue_month_yoy_pct": 1.5, "revenue_cum_yoy_pct": 2}],
+                "market_data": [{"symbol": "1101", "date": "2026-12-01", "margin_bal": 7, "short_bal": 0}]}
+        with tempfile.TemporaryDirectory() as out:
+            os.makedirs(os.path.join(out, "data"))
+            with open(os.path.join(out, "data", "market-extras.json"), "w", encoding="utf-8") as f:
+                json.dump({"halts": {"1": {}}, "margin": {"9926": {"fin_bal": 4}}}, f)
+            with mock.patch.object(w, "_rows", lambda root, domain, category, key: iter(data[key])):
+                counts = w.write_site(out)
+            with open(os.path.join(out, "data", "market-extras.json"), encoding="utf-8") as f:
+                extras = json.load(f)
+            with open(os.path.join(out, "data", "twii_kdata.js"), encoding="utf-8") as f:
+                kline = f.read()
+        self.assertEqual(counts, {"twii": 1, "revenue": 1, "margin": 1})
+        self.assertEqual(extras["halts"], {"1": {}})
+        self.assertEqual(extras["revenue"]["1101"], {"ym": "2026-11", "month": 5, "yoy": 1.5, "ytd_yoy": 2})
+        self.assertEqual(extras["margin"], {"9926": {"fin_bal": 4}, "1101": {"fin_bal": 7, "sec_bal": 0}})
+        self.assertTrue(kline.startswith('const TWII_KDATA=[{"time":"2026-12-01","open":1,'))
 
 
 if __name__ == "__main__":

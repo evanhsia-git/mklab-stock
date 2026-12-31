@@ -20,6 +20,7 @@ DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import market_months  # noqa: E402
 import market_holidays  # noqa: E402
+import stock_list  # noqa: E402
 from verify_no_close import SOURCES as OFFICIAL_DAILY_SOURCES  # noqa: E402
 from data_rules import (STOCKS_JSON_LIMIT_KB, classify_new_listing_market_data,  # noqa: E402
                         is_foreign_currency_etf, verified_delisted_symbols)
@@ -687,6 +688,26 @@ def _snapshot_symbol_coverage(snap_dates, snap_ids, twse_ld, etf_ld,
     return stats, incomplete, exp_stk, exp_etf, unknown_first_seen
 
 
+SNAPSHOT_START = "2025-08-01"
+
+
+def load_snapshots():
+    """{日期: 當日個股與 ETF 列}。MKLAB_STOCKS_SOURCE=new 時由行情月份檔組成（舊 data/history 退役後使用）。"""
+    if os.environ.get(stock_list.ENV) != "new":
+        return {dt.datetime.strptime(os.path.basename(p)[:8], "%Y%m%d").date().isoformat():
+                [r for r in (_load(os.path.relpath(p, DATA)) or {}).get("stocks", []) if isinstance(r, dict)]
+                for p in sorted(glob.glob(os.path.join(DATA, "history", "*.json")))}
+    return {day: list(rows.values()) for day, rows in stock_list.snapshots(SNAPSHOT_START, ROOT).items()}
+
+
+def load_etf_fees():
+    """ETF 費率：新架構存在 tw-etf-info.json 各檔的 fee 欄位。"""
+    if os.environ.get(stock_list.ENV) != "new":
+        return _load("tw-etf-fees.json")
+    items = (_load("tw-etf/tw-etf-info.json") or {}).get("items", [])
+    return {"funds": {i["sym"]: i["fee"] for i in items if i.get("fee")}}
+
+
 def audit(mode="full", cutoff_override=None, now=None):
     """稽核模式（Phase 8 稽核自動化）：
     daily   = 最新交易日快照＋欄位＋NAV 新鮮度（增量抽查，跳過 1,450 檔 K 線掃描）
@@ -714,8 +735,8 @@ def audit(mode="full", cutoff_override=None, now=None):
     listing = listing_doc.get("stocks") or {}
 
     # ── 1. 台股每日快照交易日 ──
-    snaps = sorted(glob.glob(os.path.join(DATA, "history", "*.json")))
-    snap_dates = [dt.datetime.strptime(os.path.basename(p)[:8], "%Y%m%d").date().isoformat() for p in snaps]
+    snapshots = load_snapshots()
+    snap_dates = list(snapshots)
     snapset = set(snap_dates)
     # 公告期限：統計截止＝最新快照日（快照集自身的 as-of）；次一交易日若已過公告期限（隔日 06:00 日終批次）
     # 且今日為其後的第一個工作日之後，列為 TAIL 候選缺（candidate，需確認日終批次已跑）。
@@ -740,7 +761,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     # 逐日使用「當時應有母體」：TWSE 上市個股（官方 listing-dates）、ETF（etf-meta 官方日）、
     # 其餘（上櫃等）＝UNKNOWN_MARKET（官方日不可得 → 以快照全集近似，分母 PARTIALLY_VERIFIED）。
     # 歷史下市/停牌母體無法完整重建 → 覆蓋率最高標 PARTIALLY_VERIFIED，不得標 VERIFIED。
-    stocks = (_load("stocks.json") or {}).get("stocks", [])  # 1b 先行使用（K 線段亦複用）
+    stocks = stock_list.load(ROOT)["stocks"]  # 1b 先行使用（K 線段亦複用）
     sym_meta = {s.get("sym"): s for s in stocks if s.get("sym")}
     twse_ld = {k: (v or {}).get("listing_date") for k, v in listing.items() if isinstance(v, dict)}
     etf_ld = _etf_listing_dates(
@@ -756,10 +777,7 @@ def audit(mode="full", cutoff_override=None, now=None):
             sym_meta[_sym] = {**sym_meta[_sym], "security_type": "etf", "is_etf": True}
     snap_ids = {}
     snap_close = {}  # P0-2（Phase 8B）：K 緿缺日的官方成交證據（快照 close 非 null＝當日有成交）
-    for p in snaps:
-        d_iso = dt.datetime.strptime(os.path.basename(p)[:8], "%Y%m%d").date().isoformat()
-        doc = _load(os.path.relpath(p, DATA)) or {}
-        rows = [r for r in doc.get("stocks", []) if isinstance(r, dict)]
+    for d_iso, rows in snapshots.items():
         snap_ids[d_iso] = {r.get("stock_id") for r in rows}
         snap_close[d_iso] = {r.get("stock_id"): r.get("close") for r in rows}
     universe_seen = set().union(*snap_ids.values()) if snap_ids else set()
@@ -806,7 +824,7 @@ def audit(mode="full", cutoff_override=None, now=None):
             denom_source="etf-meta.json listing_date", vstatus="VERIFIED",
             extra={"avg_etf_coverage_pct": _avg(stats["etf"])}))
         # 最新快照欄位完整率（快照紀錄內欄位非 null 比例）
-        last_rows = [r for r in (_load(os.path.relpath(snaps[-1], DATA)) or {}).get("stocks", []) if isinstance(r, dict)]
+        last_rows = snapshots[last_d]
         # 快照的價格欄位是 close；官方證實當日無收盤價的列沒有行情可填，不計入應有筆數
         priced = [r for r in last_rows
                   if r.get("close") is not None or last_d not in untraded_dates.get(r.get("stock_id"), ())]
@@ -878,7 +896,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     etf_supplement = _load("etf-supplement.json") or {}
     etf_classification = _load("reference/etf-classification-overrides.json") or {}
     etf_listing = _etf_listing_dates(etf_meta, etf_supplement, etf_classification)
-    stocks_doc = _load("stocks.json") or {}
+    stocks_doc = stock_list.load(ROOT)
     stocks = stocks_doc.get("stocks", [])
     suspended = {s.get("sym") for s in stocks if s.get("trading_status") == "suspended"}
     kstat = {"HEAD": 0, "MIDDLE": 0, "TAIL": 0, "FULL_MISSING": 0, "UNTRADED": 0}
@@ -1060,7 +1078,7 @@ def audit(mode="full", cutoff_override=None, now=None):
     H = (_load("etf-holdings.json") or {}).get("holdings", {})
     nav = (_load("etf-nav.json") or {}).get("navs", {})
     # 費率資料集存在性以已定案的 SSOT 為準；MoneyDJ CSV 僅供歷史比對，不可作為正式母體。
-    fees = _etf_fee_symbols(_load("tw-etf-fees.json"))
+    fees = _etf_fee_symbols(load_etf_fees())
     meta_set = {e.get("sym") for e in etf_meta.get("etfs", [])}
     # 共用 data_rules 成熟度契約，避免「預上市／新掛牌尚無行情」被當成 NAV/持股故障。
     # 使用台北日期；listing_date 優先 stocks.json，缺值時回退官方 etf-meta。
@@ -1276,6 +1294,8 @@ def audit(mode="full", cutoff_override=None, now=None):
     # 容量預警（Phase 10.2）：stocks.json 單檔上限 data_rules.STOCKS_JSON_LIMIT_KB（Bytes 口徑）——
     # 85% 預警 / 95% 警告 / 100% 滿。利用既有稽核輸出，不新增監控腳本。
     # 變數用 _cap_* 前綴，避免與本函式上方既有 _pct 本地變數衝突（Python 函式級作用域）。
+    if not os.path.exists(os.path.join(DATA, "stocks.json")):  # 舊總表退役後不再檢查容量
+        return cov_doc, gaps_doc
     _cap_bytes = os.path.getsize(os.path.join(DATA, "stocks.json"))
     _cap_limit = STOCKS_JSON_LIMIT_KB * 1024
     _cap_pct = _cap_bytes * 100 // _cap_limit

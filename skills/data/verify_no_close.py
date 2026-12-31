@@ -30,6 +30,9 @@ import urllib.request
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stock_list  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.abspath(os.path.join(HERE, "..", "..", "data"))
 REGISTRY = os.path.join(DATA, "reference", "official-no-close-daily.json")
@@ -162,6 +165,14 @@ def snapshot_candidates(snapshots, registry, delisted):
 
 
 def load_snapshots():
+    if os.environ.get(stock_list.ENV) == "new":
+        root = os.path.dirname(DATA)
+        out = [(day, {sym: r["close"] for sym, r in rows.items()})
+               for day, rows in stock_list.snapshots("2025-08-01", root).items()]
+        if out:  # 月份檔沒有無成交的列：最新交易日缺席的現行標的列為待核對
+            for row in stock_list.load(root)["stocks"]:
+                out[-1][1].setdefault(row["sym"], None)
+        return out
     out = []
     for path in sorted(glob.glob(os.path.join(DATA, "history", "*.json"))):
         d = os.path.basename(path)[:8]
@@ -321,7 +332,7 @@ def main(argv=None):
     # 當日無列的代號（停牌等）會暫離 stocks.json；市場別沿用先前核實的登錄
     market_of.update({s: r["market"] for s, r in (_load("reference/official-no-close-daily.json").get("symbols") or {}).items()
                       if r.get("market") in SOURCES})
-    market_of.update({r["sym"]: r.get("source") for r in _load("stocks.json").get("stocks", [])
+    market_of.update({r["sym"]: r.get("source") for r in stock_list.load(os.path.dirname(DATA)).get("stocks", [])
                       if r.get("source") in SOURCES})
     keys = sorted({(market_of[s], d) for s, ds in pending.items() if s in market_of for d in ds},
                   key=lambda k: k[1], reverse=True)

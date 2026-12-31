@@ -23,15 +23,15 @@ import price_history
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
-def _read(*parts):
-    with open(os.path.join(ROOT, "data", *parts), encoding="utf-8") as f:
+def _read(*parts, root=ROOT):
+    with open(os.path.join(root, "data", *parts), encoding="utf-8") as f:
         return json.load(f)
 
 
-def _notes():
+def _notes(root=ROOT):
     """{代號: 公司行為摘要}，內容同舊總表的 corporate_action。"""
     return {str(a["sym"]): {k: a[k] for k in ("type", "ratio", "cash_refund", "halt_from", "resume_date", "status", "source")
-                            if a.get(k) is not None} for a in ca.snapshot_actions(_read("corporate-actions.json")["actions"])}
+                            if a.get(k) is not None} for a in ca.snapshot_actions(_read("corporate-actions.json", root=root)["actions"])}
 
 
 def tw_etf_rows(root=ROOT):
@@ -40,9 +40,9 @@ def tw_etf_rows(root=ROOT):
     actions = ca.load_actions(root=root)
     latest = max(r[-1][0] for r in series.values())
     changes = {(r["symbol"], r["date"]): r["chg_pct"] for r in _market_rows(root)}
-    notes = _notes()
+    notes = _notes(root)
     out = []
-    for item in _read("tw-etf", "tw-etf-info.json")["items"]:
+    for item in _read("tw-etf", "tw-etf-info.json", root=root)["items"]:
         history = series.get(item["sym"], [])
         last = history[-1] if history and history[-1][0] == latest else None
         row = {"sym": item["sym"], "name": item.get("short_name") or re.sub(r"\(原簡稱.*?\)", "", item.get("name") or ""), "listing_date": item.get("listing_date"),
@@ -68,8 +68,8 @@ def tw_stock_rows(root=ROOT):
     copied = ("listing_date", "capital_stock", "shares", "roe", "roa", "eps", "eps_src", "roe_off", "roa_off",
               "eps_off", "fund_src", "gross_margin", "net_margin", "debt_ratio", "div_cash_latest",
               "div_streak_years", "div_years_available", "rank", "trading_status")
-    notes, out = _notes(), []
-    for item in _read("tw-stock-twse", "tw-stock-twse-info.json")["items"]:
+    notes, out = _notes(root), []
+    for item in _read("tw-stock-twse", "tw-stock-twse-info.json", root=root)["items"]:
         sym = item["sym"]
         history = series.get(sym, [])
         last = history[-1] if history and history[-1][0] == latest else None

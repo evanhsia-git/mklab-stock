@@ -7,6 +7,7 @@
 import datetime as dt, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import corporate_actions as ca
+import stock_list
 from compute_indicators import load_series
 
 
@@ -82,7 +83,7 @@ def strip_padded_prefix(rows, min_run=3, keep=frozenset()):
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "data", "kline")
 os.makedirs(OUT, exist_ok=True)
-doc = json.load(open(os.path.join(ROOT, "data", "stocks.json"), encoding="utf-8"))
+doc = stock_list.load(ROOT)
 asof = doc["meta"]["as_of"]
 series = load_series(limit=None)  # K 線吃 history/ 全部，不受指標用的 280 日回看限制
 n = 0; total = 0; dropped = 0

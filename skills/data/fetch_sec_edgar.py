@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 import data_rules  # noqa: E402
 import market_months  # noqa: E402
 import us_stock_filings  # noqa: E402
-# 多年財報與評分；舊檔 data/us-stock/us-stock-financial-annual.json 停止更新，待核准後刪除
+# 多年財報與評分
 OUT = os.path.join(ROOT, "data", "us-stock", "us-stock-financial-annual.json")
 US_STOCKS = os.path.join(ROOT, "data", "us", "us-stocks.json")
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"

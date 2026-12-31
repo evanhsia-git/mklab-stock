@@ -180,6 +180,7 @@ LOG = RunLogger(MODE)
 # financial_asof_roc_date／method，產業來源在 data/raw/official/ 的原始檔與 industry-codes.json。
 # operating_margin 仍完整保留在 official-fundamentals.json（只是不再複製進 stocks.json）。
 OFFICIAL_KEYS = ["listing_date", "roe_off", "roa_off", "eps_off", "fund_src",
+                 "gross_margin", "net_margin", "debt_ratio",
                  "div_cash_latest", "div_streak_years", "div_years_available"]
 
 def keep_record(code):

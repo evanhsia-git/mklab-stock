@@ -108,7 +108,25 @@
       });
     const actions = actionsFor(doc.actions);
     const adj = adjustRows(rows, actions);
-    return { rows: adj.rows, applied: adj.applied, actions: actions, asof: doc.asof || '' };
+    return { rows: adj.rows, applied: adj.applied, actions: actions, dividends: doc.dividends || [], asof: doc.asof || '' };
+  }
+
+  /**
+   * 含息版本：除息日前的價格 × (1 − 配息／除息前一日實際收盤)，等於配息在除息日再投入。
+   * 與 skills/data/compute_etf_score.py 的 dividend_adjust 同一口徑；不改動輸入。
+   * 還沒除息（之後沒有價格）或配息不小於股價的紀錄不套用。
+   */
+  function withDividends(k) {
+    const rows = k.rows.map(function (r) { return Object.assign({}, r); });
+    (k.dividends || []).forEach(function (d) {
+      const cut = d[0], cash = Number(d[1]);
+      const first = rows.findIndex(function (r) { return r.d >= cut; });
+      if (first <= 0) return;
+      const prev = rows[first - 1].raw;
+      if (!(cash > 0 && cash < prev)) return;
+      for (let i = 0; i < first; i++) ['o', 'h', 'l', 'c'].forEach(function (f) { if (f in rows[i]) rows[i][f] *= 1 - cash / prev; });
+    });
+    return Object.assign({}, k, { rows: rows });
   }
 
   function loadKline(sym) {
@@ -128,6 +146,24 @@
       .catch(function () { delete _klCache[sym]; return null; });  // 不快取失敗，下次可重試
     if (!(sym in _klCache)) _klCache[sym] = p;  // 進行中先佔位（解析後會被上面的結果覆蓋）
     return p;
+  }
+
+  /** 大盤指數日線（建置網站時產生）：{ name, rows: [{ d, o, c }], tr: 含息版或 null }；讀取失敗回傳 null */
+  let _benchCache = null;
+  function loadBenchmark(us) {
+    if (!_benchCache) {
+      _benchCache = fetch('data/benchmark.json', { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .catch(function () { _benchCache = null; return null; });
+    }
+    return _benchCache.then(function (doc) {
+      const m = doc && doc[us ? 'us' : 'tw'];
+      const series = function (s) {
+        return s && s.rows && s.rows.length ? { name: s.name, rows: s.rows.map(function (x) { return { d: x[0], o: x[1], c: x[2] }; }) } : null;
+      };
+      const price = series(m);
+      return price && Object.assign(price, { tr: series(m.tr) });
+    });
   }
 
   /** 全市場收盤價（建置網站時產生），還原口徑與 loadKline 相同；讀取失敗回傳 null */
@@ -210,6 +246,19 @@
     };
   }
 
+  /** 大盤的區間走勢；指數資料起點晚於比較基準日時回傳 null，避免用不同起點比較 */
+  function benchmarkSeries(rows, period, commonStart) {
+    if (commonStart && rows.length && rows[0].d > commonStart) return null;
+    const s = computeSeries(rows, period, commonStart);
+    return s && !s.listedBase ? s : null;
+  }
+
+  /** 標的相對同市場大盤的百分點；基準日不同時無法比較，回傳 null */
+  function excessOf(row, results) {
+    const b = results.find(function (x) { return x.bench && x.us === isUs(row.sym); });
+    return row.s && b && b.s && b.s.baseDate === row.s.baseDate ? +(row.s.final - b.s.final).toFixed(2) : null;
+  }
+
   function getPeriod() {
     try { const p = localStorage.getItem(PERIOD_KEY); if (PERIODS.some(x => x.key === p)) return p; } catch (e) {}
     return '3m';
@@ -286,6 +335,15 @@
       const s = x.k ? computeSeries(x.k.rows, st.period, commonStart) : null;
       return { sym: x.it.sym, name: x.it.name || '', color: COLORS[idx % COLORS.length], s: s, failed: !x.k };
     });
+    // 大盤基準：清單裡有台股就畫加權指數，有美股就畫 S&P 500
+    const markets = Array.from(new Set(items.map(function (it) { return isUs(it.sym); }))).sort();
+    const indexes = await Promise.all(markets.map(loadBenchmark));
+    if (token !== st.token) return;
+    markets.forEach(function (us, i) {
+      const index = indexes[i];
+      const s = index ? benchmarkSeries(index.rows, st.period, commonStart) : null;
+      results.push({ sym: '大盤', name: index ? index.name : (us ? 'S&P 500' : '加權指數'), color: us ? '#a1887f' : '#9aa0a6', s: s, failed: !index, bench: true, us: us });
+    });
     drawChart(st, results);
     drawSummary(st, results);
   }
@@ -305,7 +363,7 @@
       return {
         name: r.sym + (r.name ? ' ' + r.name : ''),
         type: 'line', showSymbol: false, smooth: false,
-        lineStyle: { width: 2, color: r.color }, itemStyle: { color: r.color },
+        lineStyle: { width: 2, color: r.color, type: r.bench ? 'dashed' : 'solid' }, itemStyle: { color: r.color },
         data: r.s.pts,
         markPoint: {
           symbol: 'circle', symbolSize: 7,
@@ -335,8 +393,8 @@
   function drawSummary(st, results) {
     const rows = results.map(function (r) {
       if (!r.s) {
-        return '<tr><td>' + r.sym + '</td><td>' + r.name + '</td><td colspan="3" class="text-muted">' +
-          (r.failed ? '資料載入失敗，請稍後再試' : '資料不足（此區間無法取得基準日收盤）') + '</td></tr>';
+        return '<tr><td>' + r.sym + '</td><td>' + r.name + '</td><td colspan="4" class="text-muted">' +
+          (r.failed ? '資料載入失敗，請稍後再試' : r.bench ? '指數資料不足，這個區間不比較大盤' : '資料不足（此區間無法取得基準日收盤）') + '</td></tr>';
       }
       const cls = global.MKLAB.chgClass(r.s.final);
       // 基準日早於該標的資料起點時，改用首個交易日並標註，避免被誤讀成當天就有價格
@@ -346,17 +404,19 @@
       const baseClose = adjusted
         ? +r.s.baseClose.toFixed(2) + ' <span class="text-muted">（還原價，原始 ' + r.s.baseRaw + '）</span>'
         : r.s.baseClose;
+      const diff = r.bench ? null : excessOf(r, results);
+      const diffCell = r.bench ? '基準' : diff === null ? '-' : '<b class="' + global.MKLAB.chgClass(diff) + '">' + (diff > 0 ? '+' : '') + diff.toFixed(2) + '</b>';
       return '<tr><td>' + r.sym + '</td><td>' + r.name + '</td><td>' + baseCell + '</td>' +
-        '<td class="' + cls + '"><b>' + pctText(r.s.final) + '</b></td>' +
+        '<td class="' + cls + '"><b>' + pctText(r.s.final) + '</b></td><td>' + diffCell + '</td>' +
         '<td>' + baseClose + ' → ' + r.s.endClose + '（' + r.s.endDate + '）</td></tr>';
     }).join('');
     st.opts.summary.innerHTML =
-      '<div class="table-wrap"><table><thead><tr><th>代號</th><th>名稱</th><th>基準日</th><th>區間漲跌</th><th>收盤（基準 → 期末）</th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table><thead><tr><th>代號</th><th>名稱</th><th>基準日</th><th>區間漲跌</th><th>比大盤（百分點）</th><th>收盤（基準 → 期末）</th></tr></thead><tbody>' +
       rows + '</tbody></table></div>' +
-      '<p class="muted-small-top">區間漲跌以基準日收盤為 0% 計算，僅代表歷史表現，不代表未來報酬。收盤價來自 data/kline，資料為收盤後更新；已還原分割、反分割、減資與已登記的配股，未計入現金股利。標註「上市首日」者表示該標的在該區間基準日之前尚無資料，改以其首個交易日為基準。' +
+      '<p class="muted-small-top">區間漲跌以基準日收盤為 0% 計算，僅代表歷史表現，不代表未來報酬。收盤價來自 data/kline，資料為收盤後更新；已還原分割、反分割、減資與已登記的配股，未計入現金股利。大盤為價格指數（台股：加權指數；美股：S&P 500），同樣不含股息。標註「上市首日」者表示該標的在該區間基準日之前尚無資料，改以其首個交易日為基準。' +
       (getSinceListing() ? ' 目前以「相同上市日期」模式：所有標的共用同一基準日（最晚上市的首個交易日）。' : '') + '</p>';
   }
 
-  MK.returns = { PERIODS: PERIODS, historyUrl: historyUrl, parseHistory: parseHistory, loadKline: loadKline, loadMarket: loadMarket, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
+  MK.returns = { PERIODS: PERIODS, historyUrl: historyUrl, parseHistory: parseHistory, withDividends: withDividends, loadKline: loadKline, loadMarket: loadMarket, loadBenchmark: loadBenchmark, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, benchmarkSeries: benchmarkSeries, baseIndex: baseIndex, mount: mount };
   if (typeof module !== 'undefined' && module.exports) module.exports = MK.returns;
 })(window);

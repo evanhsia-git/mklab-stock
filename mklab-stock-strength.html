@@ -79,7 +79,7 @@
     const S = MKLAB.Signals;
     const el = id => document.getElementById(id);
 
-    MKLAB.data.json('tw-signals').then(function (doc) {
+    MKLAB.data.json('tw-stock-twse/summary/tw-stock-twse-signals').then(function (doc) {
       const meta = doc.meta, rows = S.toRows(doc);
       const names = Object.fromEntries(rows.map(r => [r.sym, r.name]));
       MKLAB.setFreshness(meta.as_of);
@@ -96,7 +96,7 @@
       el('sigBoard').innerHTML = S.scoreboardHTML(doc.scoreboard);
       el('sigBoardNote').textContent =
         `股票新進名單後，下一個交易日開盤買進、持有滿期間後以收盤價計算；持有期間內重複進榜不重算。` +
-        `「全體」指同期上市個股的中位數。回推期間只從 ${meta.first_signal_date} 起，` +
+        `「大盤」為加權指數同期漲跌（不含股息），是這張表的基準；「全體」指同期上市個股的中位數。回推期間只從 ${meta.first_signal_date} 起，` +
         `筆數少於 20 或進榜日太集中時標示樣本不足。`;
       el('sigAbove').innerHTML = S.chart(doc, [['above40', '40 日', 'var(--accent)'],
         ['above50', '50 日', 'var(--up)'], ['above200', '200 日', 'var(--muted)']]);

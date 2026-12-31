@@ -266,7 +266,7 @@ def calc_chg_1y(rows):
 
 
 # chg_2y/chg_3y：2026-12-09（Ivan 需求「計算到 3 年」）——B 尾債券 ETF 經 yfinance 歷史
-# 回補（data/etf-price-history-bfill.json 非官方備援，合併進 data/kline/）後已有 3 年序列；
+# 回補併入 data/kline/ 後已有 3 年序列（回補原檔已退役）；
 # 一般標的 history（2025-08 起）滿 2/3 年後自然有值。
 # Phase 2（2026-12-09 Ivan 定案）：chg_1y/chg_3y 自日曆天（365/1095）移至交易日口徑
 # （250/750 筆有效收盤）——CHG_PERIODS 僅剩既有日曆天欄位（chg_1m/3m/6m/2y，美股等依賴方未遷移）。

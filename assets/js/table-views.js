@@ -99,8 +99,13 @@
     etfScrTable: {
       // 勾選「顯示前 10 大成份股」時，頁面會另外加上 holdings10 欄
       title: 'ETF 篩選結果',
-      cols: ['sym', 'name', 'watchAdd', 'price', 'chg', 'div', 'net_assets_100m', 'premium_discount', 'management_fee', 'custody_fee', 'total_fee', 'listing_date'],
+      cols: ['sym', 'name', 'watchAdd', 'etf_score', 'etf_grade', 'etf_rank', 'price', 'chg', 'div', 'net_assets_100m', 'premium_discount', 'management_fee', 'custody_fee', 'total_fee', 'listing_date'],
       defaultSort: 'net_assets_100m', pageSize: 10, pagerId: 'etfScrPager',
+    },
+    usEtfScrTable: {
+      title: '美股 ETF 評分',
+      cols: ['sym', 'name', 'etf_score', 'etf_grade', 'etf_rank', 'price', 'ret_tr_1y', 'mdd_1y', 'vol_20d', 'expense_ratio', 'yield'],
+      defaultSort: 'etf_score', pageSize: 10, pagerId: 'usEtfScrPager',
     },
     dvTable: {
       // 上千筆資料會產生過多頁碼按鈕，由頁面自行提供精簡翻頁，因此不設 pagerId

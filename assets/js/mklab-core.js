@@ -18,6 +18,35 @@
   // ---------- ETF 費率（全站唯一口徑；來源 data/tw-etf-fees.json）----------
   // 只採用已由官方核實的費率；未核實者一律留空，不以第三方參考值代替。
   // 官方列出級距、但未寫明分段累進或整體適用時，有效費率給範圍 [低, 高]。
+  /**
+   * ETF 成分股加權指標。items＝[{c: 代號, w: 權重%}]，stocks＝Map(代號 → 個股列)。
+   * 本益比、淨值比用加權調和平均（虧損或沒有數值的不計）；ROE、殖利率用加權平均。
+   * 某指標可計算的權重不到 ETF 的一半時回傳 null（資料不足），不用少數成分股代表整檔。
+   */
+  const HOLDINGS_MIN_WEIGHT = 50;
+  function holdingsSummary(items, stocks){
+    const num = v => typeof v === 'number' && isFinite(v);
+    const rows = items.map(x => ({ w: Number(x.w), s: stocks.get(String(x.c)) }))
+      .filter(x => x.w > 0 && x.s && x.s.security_type !== 'etf');
+    const average = (get, harmonic) => {
+      let weight = 0, sum = 0;
+      rows.forEach(x => {
+        const v = get(x.s);
+        if (!num(v) || (harmonic && v <= 0)) return;
+        weight += x.w;
+        sum += harmonic ? x.w / v : x.w * v;
+      });
+      return weight >= HOLDINGS_MIN_WEIGHT ? (harmonic ? weight / sum : sum / weight) : null;
+    };
+    return {
+      matched: rows.reduce((a, x) => a + x.w, 0),
+      pe: average(s => num(s.pe_official) ? s.pe_official : s.pe, true),
+      pb: average(s => s.pb, true),
+      roe: average(s => s.roe, false),
+      div: average(s => s.div, false),
+    };
+  }
+
   function etfFee(fund){
     const f = fund || {}, m = f.management_fee || {}, c = f.custody_fee || {}, e = f.effective_fee || {};
     if (f.fee_verified !== true) return {
@@ -63,13 +92,24 @@
     price: { label:'價格',    type:'num', sortable:true,  fmt:r=>r.price!=null?Number(r.price).toLocaleString():'-' },
     chg:   { label:'漲跌%',   type:'pct', sortable:true,  fmt:r=>cellPct(r.chg) },
     score: { label:'綜合評分',type:'num', sortable:true, defDir:-1, fmt:r=>r.score!=null?r.score:'-' },
+    // ETF Score v1.0（data/{tw,us}-etf/summary/）。排序鍵一律「大者佳」，沒有值的排在最後
+    etf_score: { label:'ETF評分', type:'num', sortable:true, defDir:-1, fmt:r=>r.etf_score!=null?r.etf_score.toFixed(1):'-' },
+    etf_grade: { label:'等級', key:'grade_key', type:'num', sortable:true, defDir:-1, fmt:r=>r.etf_grade||r.score_note||'-' },
+    etf_rank:  { label:'同類排名', key:'rank_key', type:'num', sortable:true, defDir:-1, fmt:r=>r.etf_rank!=null?r.etf_rank+'/'+r.group_size:'-' },
+    score_trend:     { label:'趨勢/30', type:'num', sortable:true, defDir:-1, fmt:r=>r.score_trend!=null?r.score_trend:'-' },
+    score_momentum:  { label:'動能/30', type:'num', sortable:true, defDir:-1, fmt:r=>r.score_momentum!=null?r.score_momentum.toFixed(1):'-' },
+    score_liquidity: { label:'流動性/15', type:'num', sortable:true, defDir:-1, fmt:r=>r.score_liquidity!=null?r.score_liquidity.toFixed(1):'-' },
+    score_stability: { label:'穩定性/25', type:'num', sortable:true, defDir:-1, fmt:r=>r.score_stability!=null?r.score_stability.toFixed(1):'-' },
+    ret_tr_1y: { label:'含息1年%', type:'pct', sortable:true, defDir:-1, fmt:r=>r.ret_tr_1y!=null?cellPct(r.ret_tr_1y):'-' },
+    mdd_1y:    { label:'1年最大回撤', type:'num', sortable:true, defDir:-1, fmt:r=>r.mdd_1y!=null?r.mdd_1y.toFixed(1)+'%':'-' },
+    vol_20d:   { label:'20日波動率', type:'num', sortable:true, fmt:r=>r.vol_20d!=null?r.vol_20d.toFixed(1)+'%':'-' },
     pe:    { label:'PE',      type:'num', sortable:true,  fmt:r=>r.pe!=null?Number(r.pe).toFixed(2):'-' },
     pb:    { label:'PB',      type:'num', sortable:true,  fmt:r=>r.pb!=null?Number(r.pb).toFixed(2):'-' },
     eps:   { label:'EPS(年化)', type:'num', sortable:true,  fmt:r=>r.eps!=null?Number(r.eps).toFixed(2):'-' },
     roe:   { label:'ROE',     type:'num', sortable:true,  fmt:r=>(r.roe!=null?Number(r.roe).toFixed(2):'-') },
     roa:   { label:'ROA',     type:'num', sortable:true,  fmt:r=>(r.roa!=null?Number(r.roa).toFixed(2):'-') },
     div:   { label:'殖利率%', type:'num', sortable:true, defDir:-1, fmt:r=>r.div!=null?Number(r.div).toFixed(2)+'%':'-' },
-    // 相對強度頁（data/tw-signals.json；分數 1～99，愈高愈強）
+    // 相對強度頁（data/tw-stock-twse/summary/tw-stock-twse-signals.json；分數 1～99，愈高愈強）
     rs:         { label:'相對強度', type:'num', sortable:true, defDir:-1, fmt:r=>r.rs!=null?r.rs:'-' },
     rs_1m:      { label:'1月分數',  type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_1m!=null?r.rs_1m:'-' },
     rs_3m:      { label:'3月分數',  type:'num', sortable:true, defDir:-1, fmt:r=>r.rs_3m!=null?r.rs_3m:'-' },
@@ -1329,10 +1369,11 @@
   global.MKLAB.BreadthPanel = BreadthPanel;
   global.MKLAB.Notes = Notes;
   global.MKLAB.Portfolio = Portfolio;
+  global.MKLAB.holdingsSummary = holdingsSummary;
 
   // 測試用匯出（PR-14）：瀏覽器沒有 module 時完全不執行，不影響頁面。
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { COLUMNS, etfFee, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
+    module.exports = { COLUMNS, holdingsSummary, etfFee, chgClass, chgLine, BreadthPanel, Notes, Portfolio, PORTFOLIO_KEY, _migrateV1 };
   }
 
 })(window);

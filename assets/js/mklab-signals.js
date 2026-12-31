@@ -1,7 +1,7 @@
 /*
  * mklab-signals.js — 強勢股頁（mklab-stock-strength.html）的畫面
  *
- * 資料：data/tw-signals.json（skills/data/compute_signals.py 每日產生）。
+ * 資料：data/tw-stock-twse/summary/tw-stock-twse-signals.json（skills/data/compute_signals.py 每日產生）。
  * 表格欄位設定在 table-views.js，欄位定義在 mklab-core.js。
  */
 (function (global) {
@@ -65,11 +65,12 @@
       return `<tr><td>${esc(h)} 個交易日${s.thin && s.closed ? '<span class="sig-thin">樣本不足</span>' : ''}</td>` +
         `<td>${s.closed}</td><td>${pct(s.win_rate)}</td>` +
         `<td class="${cls(s.median)}">${signed(s.median)}</td>` +
+        `<td>${pct(s.beat_index_rate)}</td><td class="${cls(s.median_index_excess)}">${signed(s.median_index_excess)}</td>` +
         `<td>${pct(s.beat_rate)}</td><td class="${cls(s.median_excess)}">${signed(s.median_excess)}</td>` +
         `<td>${s.pending}</td></tr>`;
     }).join('');
     return '<thead><tr><th>持有期間</th><th>已到期筆數</th><th>上漲比例</th><th>報酬中位數</th>' +
-      '<th>勝過全體比例</th><th>相對全體中位數</th><th>未到期</th></tr></thead><tbody>' + rows + '</tbody>';
+      '<th>勝過大盤比例</th><th>相對大盤中位數</th><th>勝過全體比例</th><th>相對全體中位數</th><th>未到期</th></tr></thead><tbody>' + rows + '</tbody>';
   }
 
   /**

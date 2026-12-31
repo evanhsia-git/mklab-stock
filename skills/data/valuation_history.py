@@ -5,7 +5,7 @@
 
 - 建置網站時 scripts/build_pages.py 呼叫 write_site()，輸出 data/valuation-bands.json（不存進儲存庫）。
   資料為 data/tw-stock-twse/market 月份檔（官方本益比），加上 backfill 補回的舊月份。
-- backfill 寫 data/valuation-history/YYYY.json（每月第一個交易日）、events-YYYY.json（還原股價用的事件）
+- backfill 寫 data/tw-stock-twse/valuation/YYYY.json（每月第一個交易日）、events-YYYY.json（還原股價用的事件）
   與 etf-YYYY.json（上市 ETF 同一天的收盤價）。
   每次最多查詢 MAX_REQUESTS 次、由新到舊；證交所拒絕就停止，下次再接著補。
 公式在 assets/js/fair-price.js。
@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import market_months  # noqa: E402
 import price_history  # noqa: E402
+import stock_list  # noqa: E402
 from fetch_split_schedule import fetch_json  # noqa: E402
 
 YEARS = 5
@@ -71,7 +72,7 @@ def save(path, doc):
 
 
 def history_dir(root):
-    return os.path.join(root, "data", "valuation-history")
+    return os.path.join(root, "data", DOMAIN, "valuation")
 
 
 def market_samples(root=ROOT):
@@ -197,7 +198,7 @@ def write_site(output_dir, root=ROOT):
 def backfill(root=ROOT, today=None, fetch=fetch_json, pause=PAUSE, budget=MAX_REQUESTS):
     """由新到舊補 market 月份檔之前的月份與事件。回傳新增的檔案段落數。"""
     today = today or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
-    listed = load(os.path.join(root, "data", "stocks.json"), {})["stocks"]
+    listed = stock_list.load(root)["stocks"]
     wanted = {s["sym"] for s in listed if s.get("security_type") != "etf"}
     etfs = {s["sym"] for s in listed if s.get("security_type") == "etf"}
     used, added = 0, 0

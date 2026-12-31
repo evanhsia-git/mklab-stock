@@ -35,6 +35,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "skills" / "data"))
 import data_rules as _dr  # noqa: E402
+import stock_list  # noqa: E402
 HOLDINGS_PATH = ROOT / "data" / "etf-holdings.json"
 IDS_CACHE = ROOT / "data" / "raw" / "firstsec-fundids.json"
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36")
@@ -1401,7 +1402,7 @@ def main():
         only = set(argv[argv.index("--only") + 1].split(","))
     doc = json.loads(HOLDINGS_PATH.read_text(encoding="utf-8"))
     holdings = doc.setdefault("holdings", {})
-    sdoc = json.loads((ROOT / "data" / "stocks.json").read_text(encoding="utf-8"))
+    sdoc = stock_list.load(ROOT)
     mdoc = json.loads((ROOT / "data" / "etf-meta.json").read_text(encoding="utf-8"))
     targets, unsupported = _dr.select_etf_holding_targets(
         sdoc, doc, mdoc, ACTIVE_CODE_RE, ISSUER_TO_SRC, set(FETCHERS), only)

@@ -260,6 +260,19 @@
     });
     html += '</tbody></table></div>';
 
+    // 成分股加權指標：用全部已列出的成分股（不只前 N 大），對到個股總表才算
+    const bySym = new Map(ALL.map(r => [String(r.sym), r]));
+    const cell = (v, suffix) => v == null ? '資料不足' : v.toFixed(2) + (suffix || '');
+    html += '<div class="section-title" style="margin-top:20px;">成分股加權指標</div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>ETF</th><th>本益比</th><th>股價淨值比</th><th>ROE</th><th>成分股殖利率</th><th>對得到的權重</th></tr></thead><tbody>';
+    picks.forEach(p => {
+      const items = HOLD.holdings[p.s].items.filter(x => !isNoise(x[0], x[1])).map(x => ({ c: x[0], w: x[2] }));
+      const m = MKLAB.holdingsSummary(items, bySym);
+      html += '<tr><td>' + p.s + '</td><td>' + cell(m.pe) + '</td><td>' + cell(m.pb) + '</td><td>' + cell(m.roe, '%') + '</td><td>' + cell(m.div, '%') + '</td><td>' + m.matched.toFixed(1) + '%</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="muted-small-top">只計台股個股成分。本益比、股價淨值比為加權調和平均，虧損（沒有本益比）的不計；可計算的權重不到 50% 標「資料不足」，常見於海外型、債券型，或只取得前十大持股的 ETF。</p>';
+
     if (picks.length < 2) {
       html += '<p class="muted-small-top">重疊率比較需要至少 2 檔 ETF（目前有成份股資料的有 1 檔）。</p>';
     } else {

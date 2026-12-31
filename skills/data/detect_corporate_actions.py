@@ -23,6 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import corporate_actions as ca  # noqa: E402
+import stock_list  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KLINE = os.path.join(ROOT, "data", "kline")
@@ -141,8 +142,7 @@ def main(as_json=False):
     confirmed = ca.load_actions(root=ROOT, statuses=("done", "pending"))
     names = {}
     try:
-        with open(os.path.join(ROOT, "data", "stocks.json"), encoding="utf-8") as f:
-            names = {s["sym"]: s.get("name") for s in json.load(f).get("stocks", [])}
+        names = {s["sym"]: s.get("name") for s in stock_list.load(ROOT).get("stocks", [])}
     except (OSError, json.JSONDecodeError, KeyError):
         pass
     hits = scan_kline_dir()

@@ -12,6 +12,7 @@
   python3 skills/data/fetch_global_history.py --backfill START END（回補區間：只填缺值，不覆蓋既有有效值）
 """
 import datetime as dt
+import glob
 import json
 import math
 import os
@@ -245,9 +246,31 @@ def backfill(start, end, fetch=fetch_range, last_session=None):
     return report
 
 
+# 回測以大盤為基準：美股股價自 2025-11-28 起，指數收盤要涵蓋到那之前
+BENCHMARK_START = dt.date(2025, 11, 24)
+
+
+def ensure_history(start=BENCHMARK_START, fill=backfill):
+    """美股收盤月檔的起點晚於 start 時，補抓前面缺的區間；已經夠早就什麼都不做。"""
+    paths = sorted(glob.glob(os.path.join(ROOT, "data", "us-history-*", "us-history-*.json")))
+    if not paths:
+        return None
+    with open(paths[0], encoding="utf-8") as handle:
+        first = dt.date.fromisoformat(json.load(handle)["rows"][0]["date"])
+    if first <= start + dt.timedelta(days=7):
+        return None
+    return fill(start, first - dt.timedelta(days=1))
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--backfill"]:
         print(json.dumps(backfill(*map(dt.date.fromisoformat, sys.argv[2:4])), ensure_ascii=False, indent=1))
     else:
         requested = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else None
         print("寫入", run(requested))
+        try:
+            filled = ensure_history()
+            if filled:
+                print("補齊大盤指數歷史", json.dumps(filled["us"]["filled"][:1] + filled["us"]["filled"][-1:]))
+        except Exception as exc:  # 補歷史失敗不影響當日寫入，下次再試
+            print(f"::warning::大盤指數歷史未補齊：{exc}")

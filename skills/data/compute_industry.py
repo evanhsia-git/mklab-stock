@@ -11,11 +11,11 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stock_list
 import compute_periods as cp  # Phase 2：漲跌幅期間單一來源（交易日口徑產業欄）
 from compute_indicators import load_series  # 已套用離群值過濾
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-STOCKS = os.path.join(ROOT, "data", "stocks.json")
 OUT = os.path.join(ROOT, "data", "industry.json")
 
 
@@ -97,7 +97,7 @@ def industry_trend(syms, series, n=TREND_DAYS):
 
 
 def main():
-    doc = json.load(open(STOCKS, encoding="utf-8"))
+    doc = stock_list.load(ROOT)
     as_of = doc.get("meta", {}).get("as_of")
     stocks = [s for s in doc["stocks"] if s.get("security_type", "stock") == "stock" and s.get("ind")]
     if not as_of or not stocks:

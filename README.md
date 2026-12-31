@@ -140,7 +140,6 @@ mklab-stock/
     ├── stocks.json                         【每日】台股個股與 ETF 最新行情
     ├── industry.json                       【每日】產業績效
     ├── market-extras.json                  【每日】台股補充市場資料
-    ├── tw-signals.json                     【每日】相對強度、趨勢模板、市場寬度
     ├── history/YYYYMMDD.json               【每日】台股每日切片
     ├── kline/{代號}.json                   【每日】台股個股 K 線
     ├── digest/                             【每日】每日摘要
@@ -148,7 +147,11 @@ mklab-stock/
     ├── twii-long.json                      【手動】加權指數長期資料
     ├── official-fundamentals.json          【每月 20 日起】台股官方財報
     │
-    ├── valuation-history/                  【每日分批補】研究頁估價用的舊月份本益比、ETF 收盤價與除權息（補滿 5 年為止）
+    │
+    │   ── 六大領域下的計算結果 ──
+    ├── tw-stock-twse/summary/tw-stock-twse-signals.json   【每日】相對強度、趨勢模板、市場寬度
+    ├── tw-stock-twse/valuation/             【每日分批補】研究頁估價用的舊月份本益比、ETF 收盤價與除權息（補滿 5 年為止）
+    ├── tw-etf/summary/、us-etf/summary/     【每日】ETF 指標與評分
     │
     │   ── 台股 ETF ──
     ├── etf-nav.json、etf-yield.json        【每日】淨值、折溢價、殖利率
@@ -157,13 +160,12 @@ mklab-stock/
     ├── etf-classified.json                 【每日】分類結果
     ├── tw-etf-fees.json                    【每日】經理費、保管費
     ├── tw-etf-meta.json、tw-etf-data-status.json   【每日】ETF 整合資料與狀態
-    ├── etf-score.json                      【每日】台股與美股 ETF 指標與評分
     ├── etf-holdings.json                   【半月】最新持股
     ├── etf-holdings-history/YYYY-MM.tsv    【半月】持股歷史
     ├── etf-official.json                   【每月 20 日起】官方基本資料
     ├── ETF_SOURCE_REGISTRY.md              【手動】持股來源登記
     ├── etf-categories.json、etf-supplement.json、etf-fees.csv、
-    │   etf-source-urls.json、etf-price-history-bfill.json   【手動】分類規則與補充資料
+    │   etf-source-urls.json   【手動】分類規則與補充資料
     │
     │   ── 全球與美股 ──
     ├── indices.json                        【每日】全球指數、ETF、匯率與原物料
@@ -172,7 +174,6 @@ mklab-stock/
     ├── us/
     │   ├── us-stocks.json、us-etfs.json    【每日】最新行情
     │   ├── kline/{代號}.json               【每日】個股 K 線
-    │   ├── us-edgar.json                   【每家每 15 天】SEC 財報
     │   └── index-universe.json             【每月 2 日起】指數成分股名單
     ├── index-holdings/                     【每月 2 日起】VOO、QQQ、SOXX、DIA 持股
     │

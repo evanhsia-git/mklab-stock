@@ -2622,7 +2622,7 @@
     },
     "20261229": {
       "date": "2026-12-29",
-      "generated_at": "2026-12-29T17:14:58.268410+00:00",
+      "generated_at": "2026-12-30T10:43:38.432100+00:00",
       "market": {
         "name": "加權股價指數 (TAIEX)",
         "close": 38774.44,
@@ -2632,8 +2632,8 @@
         "finalized": true
       },
       "source_provenance": {
-        "indices_sha256": "4d273a65c3b7112477a115d4ed0635201f7aee5d72b006a2f439bdb1b3798eee",
-        "indices_meta_as_of": "2026-12-29",
+        "indices_sha256": "20505e076210dd17ecf8e5819341085e4ae457b969fc169d8a3f62466b33fdc0",
+        "indices_meta_as_of": "2026-12-30",
         "taiex_as_of": "2026-12-29",
         "taiex_source": "TWSE MI_INDEX",
         "taiex_finalized": true
@@ -2770,6 +2770,312 @@
         {
           "nm": "水泥工業",
           "chg": 0.18
+        }
+      ]
+    },
+    "20261230": {
+      "date": "2026-12-30",
+      "generated_at": "2026-12-31T11:13:34.651448+00:00",
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 39075.91,
+        "chg_pct": 0.78,
+        "as_of": "2026-12-30",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
+      "source_provenance": {
+        "indices_sha256": "0d43f096ebe37e61c9351071bff09fba3b38494fcea7e29fdd9d6bacb8f709eb",
+        "indices_meta_as_of": "2026-12-31",
+        "taiex_as_of": "2026-12-30",
+        "taiex_source": "TWSE MI_INDEX",
+        "taiex_finalized": true
+      },
+      "top_gainers": [
+        {
+          "sym": "3014",
+          "name": "聯陽",
+          "chg": 10.0
+        },
+        {
+          "sym": "1452",
+          "name": "宏益",
+          "chg": 10.0
+        },
+        {
+          "sym": "2514",
+          "name": "龍邦",
+          "chg": 9.99
+        },
+        {
+          "sym": "6214",
+          "name": "精誠",
+          "chg": 9.98
+        },
+        {
+          "sym": "2911",
+          "name": "麗嬰房",
+          "chg": 9.98
+        }
+      ],
+      "top_losers": [
+        {
+          "sym": "6890",
+          "name": "來億-KY",
+          "chg": -10.0
+        },
+        {
+          "sym": "3593",
+          "name": "力銘",
+          "chg": -7.84
+        },
+        {
+          "sym": "2033",
+          "name": "佳大",
+          "chg": -7.8
+        },
+        {
+          "sym": "2316",
+          "name": "楠梓電",
+          "chg": -7.47
+        },
+        {
+          "sym": "3023",
+          "name": "信邦",
+          "chg": -7.11
+        }
+      ],
+      "top_score": [
+        {
+          "sym": "2491",
+          "name": "吉祥全",
+          "score": 86.3
+        },
+        {
+          "sym": "8271",
+          "name": "宇瞻",
+          "score": 85.4
+        },
+        {
+          "sym": "3135",
+          "name": "凌航",
+          "score": 83.4
+        },
+        {
+          "sym": "4967",
+          "name": "十銓",
+          "score": 82.9
+        },
+        {
+          "sym": "3006",
+          "name": "晶豪科",
+          "score": 81.7
+        },
+        {
+          "sym": "2376",
+          "name": "技嘉",
+          "score": 80.9
+        },
+        {
+          "sym": "2451",
+          "name": "創見",
+          "score": 80.1
+        },
+        {
+          "sym": "2408",
+          "name": "南亞科",
+          "score": 79.8
+        },
+        {
+          "sym": "8112",
+          "name": "至上",
+          "score": 79.2
+        },
+        {
+          "sym": "7711",
+          "name": "永擎",
+          "score": 78.6
+        }
+      ],
+      "industry_top": [
+        {
+          "nm": "資訊服務業",
+          "chg": 6.6
+        },
+        {
+          "nm": "數位雲端",
+          "chg": 4.26
+        },
+        {
+          "nm": "航運業",
+          "chg": 1.67
+        }
+      ],
+      "industry_bottom": [
+        {
+          "nm": "運動休閒",
+          "chg": -0.65
+        },
+        {
+          "nm": "玻璃陶瓷",
+          "chg": -0.39
+        },
+        {
+          "nm": "電子零組件業",
+          "chg": -0.36
+        }
+      ]
+    },
+    "20261231": {
+      "date": "2026-12-31",
+      "generated_at": "2026-12-31T17:08:20.529696+00:00",
+      "market": {
+        "name": "加權股價指數 (TAIEX)",
+        "close": 38835.27,
+        "chg_pct": -0.62,
+        "as_of": "2026-12-31",
+        "source": "TWSE MI_INDEX",
+        "finalized": true
+      },
+      "source_provenance": {
+        "indices_sha256": "0d43f096ebe37e61c9351071bff09fba3b38494fcea7e29fdd9d6bacb8f709eb",
+        "indices_meta_as_of": "2026-12-31",
+        "taiex_as_of": "2026-12-31",
+        "taiex_source": "TWSE MI_INDEX",
+        "taiex_finalized": true
+      },
+      "top_gainers": [
+        {
+          "sym": "7861",
+          "name": "貝爾威勒",
+          "chg": 10.0
+        },
+        {
+          "sym": "3311",
+          "name": "閎暉",
+          "chg": 9.99
+        },
+        {
+          "sym": "3596",
+          "name": "智易",
+          "chg": 9.98
+        },
+        {
+          "sym": "2345",
+          "name": "智邦",
+          "chg": 9.97
+        },
+        {
+          "sym": "1536",
+          "name": "和大",
+          "chg": 9.97
+        }
+      ],
+      "top_losers": [
+        {
+          "sym": "6205",
+          "name": "詮欣",
+          "chg": -9.55
+        },
+        {
+          "sym": "2243",
+          "name": "宏旭-KY",
+          "chg": -7.17
+        },
+        {
+          "sym": "2427",
+          "name": "三商電",
+          "chg": -6.84
+        },
+        {
+          "sym": "3018",
+          "name": "隆銘綠能",
+          "chg": -6.51
+        },
+        {
+          "sym": "1303",
+          "name": "南亞",
+          "chg": -6.44
+        }
+      ],
+      "top_score": [
+        {
+          "sym": "2491",
+          "name": "吉祥全",
+          "score": 83.9
+        },
+        {
+          "sym": "2451",
+          "name": "創見",
+          "score": 82.9
+        },
+        {
+          "sym": "7861",
+          "name": "貝爾威勒",
+          "score": 82.8
+        },
+        {
+          "sym": "4967",
+          "name": "十銓",
+          "score": 82.0
+        },
+        {
+          "sym": "3135",
+          "name": "凌航",
+          "score": 81.4
+        },
+        {
+          "sym": "8271",
+          "name": "宇瞻",
+          "score": 81.0
+        },
+        {
+          "sym": "2376",
+          "name": "技嘉",
+          "score": 79.8
+        },
+        {
+          "sym": "3006",
+          "name": "晶豪科",
+          "score": 79.6
+        },
+        {
+          "sym": "8112",
+          "name": "至上",
+          "score": 79.0
+        },
+        {
+          "sym": "1608",
+          "name": "華榮",
+          "score": 79.0
+        }
+      ],
+      "industry_top": [
+        {
+          "nm": "數位雲端",
+          "chg": 4.53
+        },
+        {
+          "nm": "資訊服務業",
+          "chg": 3.81
+        },
+        {
+          "nm": "電器電纜",
+          "chg": 2.29
+        }
+      ],
+      "industry_bottom": [
+        {
+          "nm": "金融保險",
+          "chg": -0.8
+        },
+        {
+          "nm": "水泥工業",
+          "chg": -0.52
+        },
+        {
+          "nm": "塑膠工業",
+          "chg": -0.32
         }
       ]
     }

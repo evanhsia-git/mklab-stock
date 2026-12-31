@@ -39,6 +39,9 @@
     });
   }
 
+  // 非交易日往前找的天數上限：台股農曆年最長休市約兩週
+  const LOOKBACK_DAYS = 14;
+
   /** 扣款日當天或往前 maxLookback 天內最近一個交易日；停牌期間無法成交，回傳 null */
   function rowOnOrBefore(k, date, maxLookback) {
     if (isHalted(k.actions, date)) return null;
@@ -47,9 +50,9 @@
     return hit && hit.d >= addDays(date, -maxLookback) ? hit : null;
   }
 
-  /** 單筆投入：date 必須是交易日，否則回傳 null */
+  /** 單筆投入：date 不是交易日時改用前一個交易日（buy.d 是實際買進日）；停牌或早於資料起點回傳 null */
   function lump(k, date, amount) {
-    const buy = k.rows.find(function (r) { return r.d === date; });
+    const buy = rowOnOrBefore(k, date, LOOKBACK_DAYS);
     if (!buy) return null;
     const now = k.rows[k.rows.length - 1];
     const value = amount / buy.c * now.c;
@@ -59,10 +62,12 @@
   /** 定期定額：schedule 為扣款日陣列；一期都沒成交時回傳 null */
   function dca(k, schedule, amount) {
     let shares = 0, executed = 0;
+    const dates = [];
     schedule.forEach(function (date) {
-      const row = rowOnOrBefore(k, date, 7);
+      const row = rowOnOrBefore(k, date, LOOKBACK_DAYS);
       if (!row) return;
       shares += amount / row.c;
+      dates.push(row.d);
       executed++;
     });
     if (!executed) return null;
@@ -70,7 +75,7 @@
     const invested = amount * executed;
     const value = shares * now.c;
     return {
-      executed: executed, skipped: schedule.length - executed, invested: invested,
+      dates: dates, executed: executed, skipped: schedule.length - executed, invested: invested,
       avgCost: invested / shares, now: now, value: value,
       pnl: value - invested, pnlPct: (value / invested - 1) * 100,
     };
@@ -436,7 +441,61 @@
     };
   }
 
+  // ── 大盤基準 ─────────────────────────────────────────────────
+  // index = 大盤日線 [{ d, o: 開盤或 null, c }]（由舊到新）。指數資料不夠時一律回傳 null，不推估。
+  /** date 當天或往前 10 天內最近一筆指數；沒有時回傳 null */
+  function indexOn(index, date) {
+    let hit = -1;
+    for (let lo = 0, hi = index.length - 1; lo <= hi;) {
+      const mid = (lo + hi) >> 1;
+      if (index[mid].d <= date) { hit = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    return hit >= 0 && index[hit].d >= addDays(date, -10) ? hit : null;
+  }
+
+  /**
+   * 同一段期間把資金全部放在大盤：回傳與 strategy／hold 同格式的摘要（equity 第一個值為投入金額），另附 asof。
+   * atOpen = true 表示以第一天開盤買進（沒有開盤價時用前一日收盤），否則以第一天收盤買進。
+   */
+  function benchmark(index, dates, amount, atOpen) {
+    if (!index || !index.length || !dates.length) return null;
+    const at = dates.map(function (d) { return indexOn(index, d); });
+    if (at.some(function (i) { return i === null; })) return null;
+    const first = at[0];
+    let base = index[first].c;
+    if (atOpen && index[first].d === dates[0]) base = index[first].o || (first > 0 ? index[first - 1].c : null);
+    if (!base) return null;
+    return Object.assign(summary([amount].concat(at.map(function (i) { return amount * index[i].c / base; }))),
+      { asof: index[at[at.length - 1]].d });
+  }
+
+  /** 扣款日相同的定期定額大盤：buys = 實際成交日（YYYY-MM-DD），end = 期末日。回傳報酬率（%）或 null */
+  function benchmarkDca(index, buys, end) {
+    if (!index || !index.length || !buys.length) return null;
+    const last = indexOn(index, end);
+    let units = 0;
+    for (const d of buys) {
+      const i = indexOn(index, d);
+      if (i === null) return null;
+      units += 1 / index[i].c;
+    }
+    return last === null ? null : (units * index[last].c / buys.length - 1) * 100;
+  }
+
+  /**
+   * 含息（div）時改用報酬指數；它沒有涵蓋這段期間就退回價格指數。
+   * calc(rows) 回傳比較結果或 null。回傳 { index, value, tr: 是否用了報酬指數 }。
+   */
+  function pickBenchmark(index, div, calc) {
+    if (index && div && index.tr) {
+      const value = calc(index.tr.rows);
+      if (value !== null) return { index: index.tr, value: value, tr: true };
+    }
+    return { index: index, value: index ? calc(index.rows) : null, tr: false };
+  }
+
   const api = {
+    benchmark: benchmark, benchmarkDca: benchmarkDca, pickBenchmark: pickBenchmark,
     STRATEGIES: STRATEGIES, runStrategy: runStrategy, signalsToday: signalsToday, rebalance: rebalance, rotate: rotate, defaultCosts: defaultCosts, rsi: rsi,
     addDays: addDays, addMonths: addMonths, buildSchedule: buildSchedule, rowOnOrBefore: rowOnOrBefore, lump: lump, dca: dca,
     drawdownSeries: drawdownSeries };

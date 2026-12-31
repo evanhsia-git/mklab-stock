@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "data"))
 
 import market_months  # noqa: E402
 import scope_rules  # noqa: E402
+import stock_list  # noqa: E402
 import v2_2_shared_writer as writer  # noqa: E402
 
 URL = "https://openapi.tdcc.com.tw/v1/opendata/1-5"
@@ -79,8 +80,7 @@ def complete(levels):
 
 def universe(root=ROOT):
     """(上市個股, 上市櫃 ETF)；以 data/stocks.json 與站台範圍規則為準。"""
-    with open(os.path.join(root, "data", "stocks.json"), encoding="utf-8") as f:
-        rows = json.load(f)["stocks"]
+    rows = stock_list.load(root)["stocks"]
     stocks = {r["sym"] for r in rows if r.get("source") == "TWSE" and r.get("security_type") == "stock"
               and market_months.is_tw_stock(r["sym"]) and scope_rules.in_scope(r["sym"])}
     etfs = {r["sym"] for r in rows if r.get("security_type") == "etf" and scope_rules.in_scope(r["sym"])}

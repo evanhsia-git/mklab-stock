@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""相對強度評分、趨勢模板、進出榜、訊號成績單與市場寬度歷史 → data/tw-signals.json。
+"""相對強度評分、趨勢模板、進出榜、訊號成績單與市場寬度歷史 → data/tw-stock-twse/summary/tw-stock-twse-signals.json。
 
     python3 skills/data/compute_signals.py
 
@@ -22,10 +22,13 @@ import statistics
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import price_history  # noqa: E402  # 大盤指數日線
+import stock_list  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DOMAIN_DIR = os.path.join(ROOT, "data", "tw-stock-twse")
-STOCKS = os.path.join(ROOT, "data", "stocks.json")
-OUT = os.path.join(ROOT, "data", "tw-signals.json")
+OUT = os.path.join(ROOT, "data", "tw-stock-twse", "summary", "tw-stock-twse-signals.json")
 
 RULE_VERSION = "trend-1"
 WINDOW_MONTHS = 24
@@ -212,11 +215,18 @@ def template(x, i, rs):
     return [c for c in CONDITIONS if not passed[c]], info
 
 
-def scoreboard(stocks, days, lists):
-    """新進榜股票在公布後下一個交易日開盤買進、持有 N 個交易日收盤的表現。"""
+def index_return(index, entry, exit_):
+    """大盤指數從 entry 日開盤到 exit_ 日收盤的漲跌（%）；任一天沒有指數資料時回傳 None。index = {日期: (開盤, 收盤)}。"""
+    start, end = index.get(entry), index.get(exit_)
+    return (end[1] / start[0] - 1) * 100 if start and end and start[0] else None
+
+
+def scoreboard(stocks, days, lists, index=None):
+    """新進榜股票在公布後下一個交易日開盤買進、持有 N 個交易日收盤的表現；以大盤指數同期漲跌為基準。"""
     out = {}
     for hold in HOLD_SESSIONS:
         returns, excess, per_day, pending, busy, bench = [], [], {}, 0, {}, {}
+        versus = []  # 相對大盤
         for n in range(1, len(days)):
             day = days[n]
             for sym in sorted(set(lists[day]) - set(lists[days[n - 1]])):
@@ -238,6 +248,9 @@ def scoreboard(stocks, days, lists):
                     bench[day] = statistics.median(others)
                 returns.append(r)
                 excess.append(r - bench[day])
+                market = index_return(index or {}, x.dates[i + 1], x.dates[i + hold])
+                if market is not None:
+                    versus.append(r - market)
                 per_day[day] = per_day.get(day, 0) + 1
         closed = len(returns)
         effective = sum(per_day.values()) ** 2 / sum(v * v for v in per_day.values()) if per_day else 0
@@ -248,6 +261,9 @@ def scoreboard(stocks, days, lists):
             "beat_rate": round(sum(e > 0 for e in excess) / closed * 100, 1) if closed else None,
             "median": round(statistics.median(returns), 2) if closed else None,
             "median_excess": round(statistics.median(excess), 2) if closed else None,
+            # 只要有一筆缺指數資料就不給，避免兩個基準的樣本不同
+            "beat_index_rate": round(sum(e > 0 for e in versus) / closed * 100, 1) if closed and len(versus) == closed else None,
+            "median_index_excess": round(statistics.median(versus), 2) if closed and len(versus) == closed else None,
             "effective_days": round(effective, 1),
             "thin": closed < 20 or effective < 5,
         }
@@ -296,7 +312,12 @@ def breadth(stocks, sessions):
     return out
 
 
-def build(series, events, names):
+def load_index():
+    """加權指數 {日期: (開盤, 收盤)}。"""
+    return {d: (o, c) for d, o, c in price_history.load_benchmarks(ROOT)["tw"]["rows"]}
+
+
+def build(series, events, names, index=None):
     stocks = {s: Stock(bars, events.get(s)) for s, bars in series.items()}
     sessions = sorted({d for x in stocks.values() for d in x.dates})
     if not sessions:
@@ -360,15 +381,15 @@ def build(series, events, names):
         },
         "stocks": {"columns": columns, "rows": rows},
         "changes": {"columns": ["date", "entered", "exited", "count"], "rows": changes[::-1]},
-        "scoreboard": scoreboard(stocks, days, lists),
+        "scoreboard": scoreboard(stocks, days, lists, index),
         "breadth": {"columns": list(BREADTH_COLUMNS), "rows": breadth(stocks, sessions)[-BREADTH_DAYS:]},
     }
 
 
 def main():
-    with open(STOCKS, encoding="utf-8") as f:
-        names = {s["sym"]: s for s in json.load(f)["stocks"]}
-    doc = build(load_market(), load_events(), names)
+    names = {s["sym"]: s for s in stock_list.load(ROOT)["stocks"]}
+    doc = build(load_market(), load_events(), names, load_index())
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(OUT), suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:

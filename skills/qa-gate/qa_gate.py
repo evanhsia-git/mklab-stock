@@ -128,8 +128,7 @@ BUDGETS = [
     ("data/etf-holdings.json", 1250, 1800),  # 2026-12-23：過期的前 10 大改為有基準日的前 100 大
     ("data/us/us-stocks.json", 650, 800),
     ("data/us/us-etfs.json", 150, 250),
-    ("data/etf-price-history-bfill.json", 3400, 4500),
-    ("data/tw-signals.json", 220, 300),
+    ("data/tw-stock-twse/summary/tw-stock-twse-signals.json", 220, 300),
 ]
 UNREGISTERED_BIG_KB = 800
 

@@ -2026,7 +2026,8 @@ const assert = require('assert');
 const { loadScript } = require('./_js');
 const core = loadScript('assets/js/mklab-core.js').exports;
 const strategyTemplates = require('../assets/js/strategy-templates.js');
-const etf = loadScript('assets/js/etf-screener.js', { window: { MKLAB: { etfFee: core.etfFee, strategyTemplates } } }).exports;
+const filterFields = require('../assets/js/filter-fields.js');
+const etf = loadScript('assets/js/etf-screener.js', { window: { MKLAB: { etfFee: core.etfFee, strategyTemplates, filterFields } } }).exports;
 let pass = 0, fail = 0;
 function t(name, fn) { try { fn(); pass++; console.log('PASS', name); } catch (e) { fail++; console.log('FAIL', name + ' :: ' + e.message); } }
 const today = new Date('2026-12-27T00:00:00');
@@ -2065,6 +2066,24 @@ t('成份股：代號或名稱查詢、權重門檻、前十大合計', () => {
   assert.strictEqual(etf.top10Weight(row.items), 55.5);
   assert(ok({ e_top10: '70' }) && !ok({ e_top10: '69' }));
 });
+t('評分條件：等級為「該級以上」；沒有總分的不通過，並標出原因', () => {
+  const graded = { ...row, etf_grade: 'B', etf_score: 70 };
+  assert(ok({ e_grade: 'B' }, [], graded) && ok({ e_grade: 'C' }, [], graded) && !ok({ e_grade: 'A' }, [], graded));
+  assert(ok({ e_score: '70' }, [], graded) && !ok({ e_score: '71' }, [], graded));
+  assert(!ok({ e_grade: 'C' }) && !ok({ e_score: '0' }) && ok({}));
+});
+t('美股 ETF：分數併上行情，類型與搜尋篩選', () => {
+  const rows = etf.buildUsRows({ etfs: [{ sym: 'VOO', price: 500, yield: 1.1 }] }, { etfs: [
+    { sym: 'VOO', name: 'Vanguard S&P 500', asset_class: 'equity', status: 'ok', score: 80, grade: 'A', rank: 2, group_size: 88, ret_250d: 12 },
+    { sym: 'GLD', name: 'Gold', asset_class: 'commodity', status: 'not_scored', score: null, grade: null, rank: null }] });
+  assert.strictEqual(rows[0].price, 500);
+  assert.strictEqual(core.COLUMNS.etf_grade.fmt(rows[1]), '不評分');
+  assert.strictEqual(core.COLUMNS.etf_rank.fmt(rows[0]), '2/88');
+  const pick = v => rows.filter(r => etf.passUs(r, v)).map(r => r.sym);
+  assert.deepStrictEqual(pick({ cls: 'equity' }), ['VOO']);
+  assert.deepStrictEqual(pick({ cls: 'any', grade: 'A' }), ['VOO']);
+  assert.deepStrictEqual(pick({ cls: 'any', q: 'gol' }), ['GLD']);
+});
 t('模板只用已知欄位；啟用條件對應的欄位都已登錄', () => {
   Object.values(etf.TEMPLATES).forEach(tp => Object.keys(tp.values).forEach(k => assert(etf.FIELDS.includes(k), k)));
   const every = Object.assign(...Object.values(etf.TEMPLATES).map(tp => ({ ...tp.values })),
@@ -2076,13 +2095,65 @@ t('實際資料：每個模板都篩得出結果', () => {
   const fs = require('fs'), path = require('path');
   const read = n => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', n + '.json'), 'utf8'));
   const rows = etf.buildRows({ meta: read('etf-meta'), cls: read('etf-classified'), stocks: read('stocks'),
-    holdings: read('etf-holdings'), nav: read('etf-nav'), yields: read('etf-yield'), fees: read('tw-etf-fees') });
+    holdings: read('etf-holdings'), nav: read('etf-nav'), yields: read('etf-yield'), fees: read('tw-etf-fees'),
+    score: read('tw-etf/summary/tw-etf-score') });
   assert(rows.length > 100);
+  assert(rows.filter(r => r.etf_score != null).length > 100, '評分沒有併到列上');
   const counts = Object.entries(etf.TEMPLATES).map(([name, tp]) => [name, rows.filter(r => etf.pass(r, tp.cats, tp.values)).length]);
   console.log('  模板符合檔數', JSON.stringify(Object.fromEntries(counts)), '投信', new Set(rows.map(r => r.issuer_short)).size);
   assert.strictEqual(counts[0][1], rows.length);
 });
 
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
+
+
+// ═══ 篩選列（assets/js/filter-bar.js）與個股條件新舊格式 ═══
+(function () {
+const assert = require('assert');
+const { chipText } = require('../assets/js/filter-bar.js');
+const rules = require('../assets/js/screener-rules.js');
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+t('條件標籤：空白與「不限」不列；單位、下拉選項、報酬期間', () => {
+  assert.strictEqual(chipText({ value: '', label: 'PE≤' }), '');
+  assert.strictEqual(chipText({ value: 'any', label: 'KD ', optionText: '不限' }), '');
+  assert.strictEqual(chipText({ value: '5', label: '報酬≥', unit: '%', withText: '近 3 月' }), '近 3 月 報酬≥5%');
+  assert.strictEqual(chipText({ value: 'ma5', label: '', optionText: '站上5MA' }), '站上5MA');
+});
+t('新格式（v:2）空欄＝不限，超出舊滑桿範圍的數值照樣生效；舊示警的 60／20／0 仍是不限', () => {
+  const s = { pe: 70, pb: 25, roe: -2, chg: -12, ma5: 1, price: 2 };
+  const blank = { v: 2, pe: null, pb: null, div: null, roe: null, roa: null, rsi: null, chg: null, cap: null, ma: 'any', vr: null, ind: 'any' };
+  assert(rules.passStock(s, blank) && rules.describe(blank) === '');
+  assert(rules.passStock(s, { ...blank, pe: 80 }) && !rules.passStock(s, { ...blank, pe: 65 }));
+  assert(!rules.passStock(s, { ...blank, roe: 0 }) && rules.passStock(s, { ...blank, chg: -15 }));
+  assert.strictEqual(rules.describe({ ...blank, pe: 80, roe: 0 }), 'PE≤80、ROE≥0');
+  const old = { pe: 60, pb: 20, div: 0, roe: 0, roa: 0, rsi: 0, chg: -10, cap: 0, ma: 'any', ind: 'any' };
+  assert(rules.passStock(s, old) && rules.describe(old) === '');
+});
+t('條件欄位由清單產生：每個分組在頁面有佔位、id 不重複、個股條件名稱與 passStock 對得上', () => {
+  const fields = require('../assets/js/filter-fields.js');
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'mklab-stock-screener.html'), 'utf8');
+  const all = Object.values(fields.LISTS).flat();
+  assert.strictEqual(new Set(all.map(f => f.id)).size, all.length);
+  Object.entries(fields.LISTS).forEach(([list, defs]) => new Set(defs.map(f => f.g)).forEach(g => {
+    assert(html.includes(`data-fields="${list}:${g}"`), list + ':' + g + ' 沒有佔位');
+    assert(defs.filter(f => f.g === g).every(f => fields.html(list + ':' + g).includes(`id="${f.id}"`)));
+  }));
+  const rulesSource = require('fs').readFileSync(require('path').join(__dirname, '..', 'assets', 'js', 'screener-rules.js'), 'utf8');
+  fields.LISTS.stock.forEach(f => assert(rulesSource.includes('f.' + f.id.slice(2)), f.id + ' 沒有判斷式'));
+});
+t('篩選頁每個條件控制項都在某個展開面板內，且頁面有載入 filter-bar.js', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'mklab-stock-screener.html'), 'utf8');
+  assert(html.includes('assets/js/filter-bar.js'));
+  ['stockBar', 'etfBar', 'usEtfBar'].forEach(id => {
+    const bar = html.slice(html.indexOf(`id="${id}"`), html.indexOf('<div class="table-wrap"', html.indexOf(`data-g="col" hidden`, html.indexOf(`id="${id}"`))));
+    const buttons = [...bar.matchAll(/<button type="button" data-g="(\w+)">/g)].map(m => m[1]);
+    const panels = [...bar.matchAll(/class="fpanel" data-g="(\w+)" hidden/g)].map(m => m[1]);
+    assert(buttons.length && buttons.join() === panels.join(), id + ' 按鈕與面板不一致');
+  });
+});
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
@@ -2155,6 +2226,23 @@ t('RSI：全漲為 100，漲跌各半為 50', () => {
   assert.strictEqual(CHART.rsi([1, 2, 3, 4], 3)[3], 100);
   assert.strictEqual(CHART.rsi([1, 2, 1], 2)[2], 50);
 });
+t('K 線圖長均線：開啟才畫 MA50／MA200，筆數不足的部分留空不補值', () => {
+  let option;
+  const chart = { setOption: o => { option = o; }, on() {}, resize() {}, dispose() {} };
+  const C = loadScript('assets/js/mklab-chart.js', { globals: {
+    echarts: { init: () => chart }, getComputedStyle: () => ({ getPropertyValue: () => '#000' }),
+    MutationObserver: function () { this.observe = () => {}; this.disconnect = () => {}; },
+    addEventListener() {}, removeEventListener() {},
+  } }).window.MKLAB.chart;
+  const data = Array.from({ length: 120 }, (_, i) => ({ time: 'd' + i, open: i + 1, high: i + 2, low: i, close: i + 1, volume: 1 }));
+  const card = C.createCard({ clientWidth: 800, clientHeight: 460 }, data, {});
+  const find = name => option.series.find(x => x.name === name);
+  assert.strictEqual(find('MA50'), undefined);
+  card.setLongMA(true);
+  assert.strictEqual(find('MA50').data[48], null);
+  assert.strictEqual(find('MA50').data[49], 25.5);
+  assert(find('MA200').data.every(v => v === null));
+});
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
@@ -2197,6 +2285,120 @@ t('三價位：同業太少改用全部；只平均開啟的算法，再乘安�
   assert.deepStrictEqual(v, [45, 58.5, 81]);
   assert.strictEqual(F.verdict(45, v).text, '低於便宜價');
   assert.strictEqual(F.verdict(90, v).text, '高於昂貴價');
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
+
+// ═══ ETF 成分股加權指標與含息價格 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const R = loadScript('assets/js/mklab-returns.js').exports;
+const core = loadScript('assets/js/mklab-core.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const near = (a, b) => assert(Math.abs(a - b) < 1e-9, a + ' ≠ ' + b);
+t('成分股指標：本益比用加權調和平均，虧損不計；可算權重不到一半回傳 null', () => {
+  const s = (pe, pb, roe, div) => ({ pe, pb, roe, div, security_type: 'stock' });
+  const stocks = new Map([['1', s(10, 1, 20, 4)], ['2', s(20, 2, 10, 0)], ['3', s(null, 5, -5, null)]]);
+  const m = core.holdingsSummary([{ c: '1', w: 30 }, { c: '2', w: 30 }, { c: '3', w: 20 }, { c: 'AAPL', w: 20 }], stocks);
+  near(m.matched, 80);
+  near(m.pe, 60 / (30 / 10 + 30 / 20));
+  near(m.roe, (30 * 20 + 30 * 10 - 20 * 5) / 80);
+  near(m.div, (30 * 4) / 60);
+  const few = core.holdingsSummary([{ c: '1', w: 40 }, { c: 'AAPL', w: 60 }], stocks);
+  assert.strictEqual(few.pe, null);
+  assert.strictEqual(few.div, null);
+});
+t('含息價格：除息日前的價格依配息比例下調，等於配息再投入', () => {
+  const k = R.parseHistory({ actions: [], rows: [['2026-03-02', 100, 100, 100, 100, 1], ['2026-03-03', 90, 90, 90, 90, 1], ['2026-03-04', 99, 99, 99, 99, 1]],
+    dividends: [['2026-03-03', 10], ['2026-03-20', 5]] });
+  const d = R.withDividends(k);
+  near(d.rows[0].c, 90);
+  near(d.rows[0].o, 90);
+  near(d.rows[2].c, 99);
+  assert.strictEqual(d.rows[0].raw, 100);
+  near(k.rows[0].c, 100);  // 不改動原序列
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
+
+// ═══ 回測與比較的大盤基準 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const B = loadScript('assets/js/mklab-backtest.js').exports;
+const R = loadScript('assets/js/mklab-returns.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const near = (a, b) => assert(Math.abs(a - b) < 1e-9, a + ' ≠ ' + b);
+const index = [{ d: '2026-03-02', o: 100, c: 102 }, { d: '2026-03-03', o: 103, c: 110 }, { d: '2026-03-04', o: null, c: 121 }];
+t('大盤基準：開盤買進用開盤價（沒有時用前一日收盤），收盤買進用收盤價', () => {
+  near(B.benchmark(index, ['2026-03-03', '2026-03-04'], 1000, true).pnlPct, (121 / 103 - 1) * 100);
+  near(B.benchmark(index, ['2026-03-04'], 1000, true).pnlPct, 10);
+  near(B.benchmark(index, ['2026-03-03', '2026-03-04'], 1000, false).pnlPct, 10);
+  assert.strictEqual(B.benchmark(index, ['2026-03-03', '2026-03-04'], 1000, false).equity.length, 3);
+});
+t('大盤基準：指數資料沒涵蓋到就不比較', () => {
+  assert.strictEqual(B.benchmark(index, ['2026-02-27', '2026-03-04'], 1000, false), null);
+  assert.strictEqual(B.benchmark(index, ['2026-03-04', '2026-03-30'], 1000, false), null);
+  assert.strictEqual(B.benchmarkDca(index, ['2026-02-02', '2026-03-03'], '2026-03-04'), null);
+  near(B.benchmarkDca(index, ['2026-03-02', '2026-03-03'], '2026-03-04'), ((121 / 102 + 121 / 110) / 2 - 1) * 100);
+});
+t('大盤走勢線：起點晚於比較基準日時不畫', () => {
+  const rows = [{ d: '2026-03-02', c: 100 }, { d: '2026-03-03', c: 110 }];
+  near(R.benchmarkSeries(rows, '1y', '2026-03-02').final, 10);
+  assert.strictEqual(R.benchmarkSeries(rows, '1y', '2026-01-05'), null);
+  assert.strictEqual(R.benchmarkSeries(rows, '1y', null), null);
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
+
+// ═══ 單筆投入選到非交易日 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const B = loadScript('assets/js/mklab-backtest.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const k = { actions: [], rows: [{ d: '2026-02-11', c: 100 }, { d: '2026-02-23', c: 110 }] };
+t('單筆投入：假日改用前一個交易日，農曆年長假也找得到', () => {
+  assert.strictEqual(B.lump(k, '2026-02-22', 1000).buy.d, '2026-02-11');
+  assert.strictEqual(B.lump(k, '2026-02-23', 1000).buy.d, '2026-02-23');
+  assert.strictEqual(B.dca(k, ['2026-02-20'], 1000).executed, 1);
+});
+t('單筆投入：早於資料起點或停牌期間仍不試算', () => {
+  assert.strictEqual(B.lump(k, '2026-02-10', 1000), null);
+  assert.strictEqual(B.lump({ rows: k.rows, actions: [{ halt_from: '2026-02-12', resume_date: '2026-02-23' }] }, '2026-02-16', 1000), null);
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
+
+// ═══ 含息時改比報酬指數 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const B = loadScript('assets/js/mklab-backtest.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const rows = [{ d: '2026-03-02', o: null, c: 100 }, { d: '2026-03-03', o: null, c: 110 }];
+const tr = [{ d: '2026-03-02', o: null, c: 200 }, { d: '2026-03-03', o: null, c: 230 }];
+const index = { name: '加權指數', rows: rows, tr: { name: '加權報酬指數', rows: tr } };
+const calc = r => B.benchmark(r, ['2026-03-02', '2026-03-03'], 1000, false);
+t('含息用報酬指數，不含息用價格指數', () => {
+  const a = B.pickBenchmark(index, true, calc), b = B.pickBenchmark(index, false, calc);
+  assert.deepStrictEqual([a.tr, a.index.name, Math.round(a.value.pnlPct)], [true, '加權報酬指數', 15]);
+  assert.deepStrictEqual([b.tr, b.index.name, Math.round(b.value.pnlPct)], [false, '加權指數', 10]);
+});
+t('報酬指數缺這段期間時退回價格指數', () => {
+  const short = { name: '加權指數', rows: rows, tr: { name: '加權報酬指數', rows: tr.slice(1) } };
+  assert.strictEqual(B.pickBenchmark(short, true, calc).tr, false);
+  assert.strictEqual(B.pickBenchmark({ name: 'x', rows: rows, tr: null }, true, calc).tr, false);
+  assert.strictEqual(B.pickBenchmark(null, true, calc).value, null);
 });
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);

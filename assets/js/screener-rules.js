@@ -7,14 +7,17 @@
   // P0-2：篩選函式。條件未啟用（使用預設「不限」值）時不過濾；條件啟用時，缺值一律不通過，
   // 負 PE（虧損）不符合任何 PE 上限條件。ETF 不在個股篩選範圍內（由 loadScreener 排除）。
   function passStock(s, f){
-    if (f.pe < 60){ if (s.pe == null || s.pe <= 0 || s.pe > f.pe) return false; }
-    if (f.pb < 20){ if (s.pb == null || s.pb > f.pb) return false; }
-    if (f.div > 0 && (s.div == null || s.div < f.div)) return false;
-    if (f.roe > 0 && (s.roe == null || s.roe < f.roe)) return false;
-    if (f.roa > 0 && (s.roa == null || s.roa < f.roa)) return false;
-    if (f.rsi > 0 && (s.rsi == null || s.rsi < f.rsi)) return false;
-    if (f.chg > -10 && (s.chg == null || s.chg < f.chg)) return false;
-    if (f.cap > 0 && (s.cap == null || s.cap < f.cap)) return false;
+    // 條件是否啟用：新格式（v:2）空欄＝null；舊示警設定沿用「頂端／底端值＝不限」
+    const max = (x, off) => x != null && (f.v === 2 || x < off);
+    const min = (x, off) => x != null && (f.v === 2 || x > off);
+    if (max(f.pe, 60)){ if (s.pe == null || s.pe <= 0 || s.pe > f.pe) return false; }
+    if (max(f.pb, 20)){ if (s.pb == null || s.pb > f.pb) return false; }
+    if (min(f.div, 0) && (s.div == null || s.div < f.div)) return false;
+    if (min(f.roe, 0) && (s.roe == null || s.roe < f.roe)) return false;
+    if (min(f.roa, 0) && (s.roa == null || s.roa < f.roa)) return false;
+    if (min(f.rsi, 0) && (s.rsi == null || s.rsi < f.rsi)) return false;
+    if (min(f.chg, -10) && (s.chg == null || s.chg < f.chg)) return false;
+    if (min(f.cap, 0) && (s.cap == null || s.cap < f.cap)) return false;
     if (f.ma !== 'any'){ if (s.price == null || s[f.ma] == null || s.price < s[f.ma]) return false; }
     // 技術條件（舊的示警設定沒有這幾個鍵，視為不限）
     if (f.kd === 'above' && !(s.k_value != null && s.d_value != null && s.k_value > s.d_value)) return false;
@@ -24,7 +27,7 @@
     if (f.macd === 'above' && !(s.macd_dif != null && s.macd_dea != null && s.macd_dif > s.macd_dea)) return false;
     if (f.macd === 'gold' && s.macd_cross !== 1) return false;
     if (f.macd === 'zero' && !(s.macd_dif != null && s.macd_dif > 0)) return false;
-    if (f.vr > 0 && !(s.vol_ratio != null && s.vol_ratio >= f.vr)) return false;
+    if (min(f.vr, 0) && !(s.vol_ratio != null && s.vol_ratio >= f.vr)) return false;
     if (f.bb && f.bb !== 'any'){
       const p = s.bb_pctb;
       if (p == null) return false;
@@ -49,20 +52,22 @@
   /** 條件的中文摘要，例如「PE≤12、ROE≥15」；沒有任何條件時回傳空字串 */
   function describe(f){
     const out=[];
-    if (f.pe < 60) out.push('PE≤'+f.pe);
-    if (f.pb < 20) out.push('PB≤'+f.pb);
-    if (f.div > 0) out.push('殖利率≥'+f.div+'%');
-    if (f.roe > 0) out.push('ROE≥'+f.roe);
-    if (f.roa > 0) out.push('ROA≥'+f.roa);
-    if (f.rsi > 0) out.push('RSI≥'+f.rsi);
-    if (f.chg > -10) out.push('漲幅≥'+f.chg+'%');
-    if (f.cap > 0) out.push('市值≥'+f.cap+'億');
+    const max = (x, off) => x != null && (f.v === 2 || x < off);
+    const min = (x, off) => x != null && (f.v === 2 || x > off);
+    if (max(f.pe, 60)) out.push('PE≤'+f.pe);
+    if (max(f.pb, 20)) out.push('PB≤'+f.pb);
+    if (min(f.div, 0)) out.push('殖利率≥'+f.div+'%');
+    if (min(f.roe, 0)) out.push('ROE≥'+f.roe);
+    if (min(f.roa, 0)) out.push('ROA≥'+f.roa);
+    if (min(f.rsi, 0)) out.push('RSI≥'+f.rsi);
+    if (min(f.chg, -10)) out.push('漲幅≥'+f.chg+'%');
+    if (min(f.cap, 0)) out.push('市值≥'+f.cap+'億');
     if (f.ma !== 'any') out.push('站上'+f.ma.toUpperCase());
     const KD={above:'K在D之上',gold:'KD黃金交叉',low:'K≤20',high:'K≥80'}, MACD={above:'DIF在DEA之上',gold:'MACD黃金交叉',zero:'DIF在零軸之上'};
     const BB={over:'突破布林上軌',near_up:'接近布林上軌',upper:'布林中軌之上',near_low:'接近布林下軌',under:'跌破布林下軌'};
     if (KD[f.kd]) out.push(KD[f.kd]);
     if (MACD[f.macd]) out.push(MACD[f.macd]);
-    if (f.vr > 0) out.push('量比≥'+f.vr);
+    if (min(f.vr, 0)) out.push('量比≥'+f.vr);
     if (BB[f.bb]) out.push(BB[f.bb]);
     if (f.ind !== 'any') out.push(f.ind);
     return out.join('、');

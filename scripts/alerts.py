@@ -31,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_pages  # noqa: E402
+import stock_list  # noqa: E402  # build_pages 已把 skills/data 加進路徑
 import telegram_notify  # noqa: E402
 
 SYM_RE = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,11}$")
@@ -238,8 +239,12 @@ def load_bars(sym, root=ROOT):
 
 def load_names(root=ROOT):
     names = {}
-    for rel, key in (("data/stocks.json", "stocks"), ("data/us/us-stocks.json", "stocks"),
-                     ("data/us/us-etfs.json", "etfs")):
+    try:
+        for s in stock_list.load(root)["stocks"]:
+            names.setdefault(s["sym"], s.get("name") or "")
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    for rel, key in (("data/us/us-stocks.json", "stocks"), ("data/us/us-etfs.json", "etfs")):
         try:
             for s in json.loads((root / rel).read_text(encoding="utf-8"))[key]:
                 names.setdefault(s["sym"], s.get("name") or "")
