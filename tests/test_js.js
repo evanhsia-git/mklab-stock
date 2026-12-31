@@ -2005,7 +2005,8 @@ const assert = require('assert');
 const { loadScript } = require('./_js');
 const core = loadScript('assets/js/mklab-core.js').exports;
 const strategyTemplates = require('../assets/js/strategy-templates.js');
-const etf = loadScript('assets/js/etf-screener.js', { window: { MKLAB: { etfFee: core.etfFee, strategyTemplates } } }).exports;
+const filterFields = require('../assets/js/filter-fields.js');
+const etf = loadScript('assets/js/etf-screener.js', { window: { MKLAB: { etfFee: core.etfFee, strategyTemplates, filterFields } } }).exports;
 let pass = 0, fail = 0;
 function t(name, fn) { try { fn(); pass++; console.log('PASS', name); } catch (e) { fail++; console.log('FAIL', name + ' :: ' + e.message); } }
 const today = new Date('2026-12-27T00:00:00');
@@ -2109,6 +2110,18 @@ t('新格式（v:2）空欄＝不限，超出舊滑桿範圍的數值照樣生�
   assert.strictEqual(rules.describe({ ...blank, pe: 80, roe: 0 }), 'PE≤80、ROE≥0');
   const old = { pe: 60, pb: 20, div: 0, roe: 0, roa: 0, rsi: 0, chg: -10, cap: 0, ma: 'any', ind: 'any' };
   assert(rules.passStock(s, old) && rules.describe(old) === '');
+});
+t('條件欄位由清單產生：每個分組在頁面有佔位、id 不重複、個股條件名稱與 passStock 對得上', () => {
+  const fields = require('../assets/js/filter-fields.js');
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'mklab-stock-screener.html'), 'utf8');
+  const all = Object.values(fields.LISTS).flat();
+  assert.strictEqual(new Set(all.map(f => f.id)).size, all.length);
+  Object.entries(fields.LISTS).forEach(([list, defs]) => new Set(defs.map(f => f.g)).forEach(g => {
+    assert(html.includes(`data-fields="${list}:${g}"`), list + ':' + g + ' 沒有佔位');
+    assert(defs.filter(f => f.g === g).every(f => fields.html(list + ':' + g).includes(`id="${f.id}"`)));
+  }));
+  const rulesSource = require('fs').readFileSync(require('path').join(__dirname, '..', 'assets', 'js', 'screener-rules.js'), 'utf8');
+  fields.LISTS.stock.forEach(f => assert(rulesSource.includes('f.' + f.id.slice(2)), f.id + ' 沒有判斷式'));
 });
 t('篩選頁每個條件控制項都在某個展開面板內，且頁面有載入 filter-bar.js', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'mklab-stock-screener.html'), 'utf8');
