@@ -13,19 +13,31 @@ ENV = "MKLAB_STOCKS_SOURCE"
 
 
 def load(root=ROOT):
-    """回傳 {"meta": {...}, "stocks": [...]}。檔案缺損時丟出 OSError／ValueError，與直接讀檔相同。"""
-    root = str(root)
-    if os.environ.get(ENV) != "new":
-        with open(os.path.join(root, "data", "stocks.json"), encoding="utf-8") as f:
-            return json.load(f)
-    import build_summary
+    """由新架構月份檔組成台股清單；MKLAB_STOCKS_SOURCE=old 時讀舊 stocks.json。
 
-    etf_day, etfs = build_summary.tw_etf_rows(root)
-    stock_day, stocks = build_summary.tw_stock_rows(root)
+    抓取程式仍先寫 stocks.json、後寫月份檔：舊檔日期較新時沿用舊檔，避免同一班次算到前一日。"""
+    root = str(root)
+    path = os.path.join(root, "data", "stocks.json")
+    old = None
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
+    if old is not None and os.environ.get(ENV) == "old":
+        return old
+    try:
+        import build_summary
+        etf_day, etfs = build_summary.tw_etf_rows(root)
+        stock_day, stocks = build_summary.tw_stock_rows(root)
+    except (OSError, ValueError, KeyError):
+        if old is None:
+            raise
+        return old
+    as_of = min(etf_day, stock_day)
+    if old is not None and str((old.get("meta") or {}).get("as_of") or "") > as_of:
+        return old
     rows = [{k: v for k, v in r.items() if v is not None} for r in stocks + etfs]
     rows.sort(key=lambda r: (-(r.get("market_cap") or 0), r["sym"]))
-    return {"meta": {"as_of": min(etf_day, stock_day), "count": len(rows), "source": "六大領域月份檔"},
-            "stocks": rows}
+    return {"meta": {**((old or {}).get("meta") or {}), "as_of": as_of, "count": len(rows), "source": "六大領域月份檔"}, "stocks": rows}
 
 
 def snapshots(start, root=ROOT):

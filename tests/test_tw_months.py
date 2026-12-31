@@ -667,21 +667,25 @@ class Shareholders(TempData):
 
 
 class StockList(unittest.TestCase):
-    def test_default_reads_stocks_json_and_flag_switches_to_new_files(self):
+    def test_default_reads_new_files_unless_old_or_stale(self):
         import build_summary
         import stock_list
         with tempfile.TemporaryDirectory() as root:
             os.makedirs(os.path.join(root, "data"))
             with open(os.path.join(root, "data", "stocks.json"), "w", encoding="utf-8") as f:
                 json.dump({"meta": {"as_of": "2026-12-01"}, "stocks": [{"sym": "2330"}]}, f)
-            with mock.patch.dict(os.environ, {stock_list.ENV: ""}):
+            with mock.patch.dict(os.environ, {stock_list.ENV: "old"}):
                 self.assertEqual(stock_list.load(root)["stocks"], [{"sym": "2330"}])
-            with mock.patch.dict(os.environ, {stock_list.ENV: "new"}), \
+            with mock.patch.dict(os.environ, {stock_list.ENV: ""}), \
                     mock.patch.object(build_summary, "tw_etf_rows", lambda r: ("2026-12-02", [{"sym": "0050", "market_cap": 9, "pe": None}])), \
                     mock.patch.object(build_summary, "tw_stock_rows", lambda r: ("2026-12-01", [{"sym": "2330", "market_cap": 5}])):
                 doc = stock_list.load(root)
+                with open(os.path.join(root, "data", "stocks.json"), "w", encoding="utf-8") as f:
+                    json.dump({"meta": {"as_of": "2026-12-02"}, "stocks": [{"sym": "2330"}]}, f)
+                stale = stock_list.load(root)
         self.assertEqual(doc["meta"]["as_of"], "2026-12-01")
         self.assertEqual(doc["stocks"], [{"sym": "0050", "market_cap": 9}, {"sym": "2330", "market_cap": 5}])
+        self.assertEqual(stale["stocks"], [{"sym": "2330"}])
 
     def test_verify_no_close_lists_absent_symbols_from_months(self):
         import stock_list
