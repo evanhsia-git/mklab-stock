@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """由行情月份檔產生個股檔，以及與舊日線的逐筆比對（price_history）。"""
+import datetime
 import json
 import os
 import sys
@@ -13,6 +14,7 @@ sys.path[:0] = [os.path.join(ROOT, "skills", "data"), os.path.join(ROOT, "script
 
 import build_pages  # noqa: E402
 import fetch_global_history  # noqa: E402
+import fetch_total_return  # noqa: E402
 import market_months  # noqa: E402
 import price_history  # noqa: E402
 
@@ -80,8 +82,10 @@ class PriceHistory(unittest.TestCase):
             "columns": ["symbol", "date", "close", "open", "finalized"],
             "indices": [["^GSPC", "2026-11-02", 7100.0, 7050.0, True], ["^TWII", "2026-11-02", 30000.0, 29900.0, True],
                         ["^TWII", "2026-11-03", 30500.0, 30100.0, False]]})
+        self.write("benchmark-tr.json", {"tw": [["2026-11-02", 60000.0]]})
         price_history.write_site(os.path.join(self.root, "site"), self.root)
         bench = self.read("benchmark.json")
+        self.assertEqual((bench["tw"]["tr"]["rows"], bench["us"]["tr"]["rows"]), ([["2026-11-02", None, 60000.0]], []))
         self.assertEqual(bench["tw"]["rows"], [["2026-11-02", 29900.0, 30000.0]])
         self.assertEqual(bench["us"]["rows"], [["2026-10-30", None, 7000.0], ["2026-11-02", 7050.0, 7100.0]])
 
@@ -95,6 +99,39 @@ class PriceHistory(unittest.TestCase):
             self.write("us-history-2025/us-history-2025-11.json", {"rows": [{"date": "2025-11-24", "close": {}}]})
             fetch_global_history.ensure_history(fill=fill)
         self.assertEqual(calls, [("2025-11-24", "2026-11-01")])
+
+    def test_total_return_index_parses_official_dates_and_keeps_old_values(self):
+        doc = {"stat": "OK", "data": [["115/11/02", "60,000.50"], ["115/11/03", "--"]]}
+        self.assertEqual(fetch_total_return.parse_twse(doc), {"2026-11-02": 60000.5})
+        self.assertEqual(fetch_total_return.parse_twse({"stat": "查無資料"}), {})
+        asked = []
+
+        def fetch(url):
+            asked.append(url[-8:])
+            if url.endswith("20260801"):
+                raise RuntimeError("timeout")
+            return {"stat": "OK", "data": []}
+
+        have = {"2025-07-01": 1.0, "2026-07-31": 2.0}
+        out = fetch_total_return.fetch_tw(have, datetime.date(2026, 9, 10), fetch=fetch, pause=0)
+        self.assertEqual(out, have)
+        self.assertNotIn("20260701", asked)  # 已有且不是本月、上月
+        self.assertEqual(asked[-2:], ["20260801", "20260901"])
+
+    def test_total_return_file_survives_one_market_failing(self):
+        path = os.path.join(self.root, "data", "benchmark-tr.json")
+
+        def broken(have):
+            raise RuntimeError("yahoo down")
+
+        counts = fetch_total_return.run(path, datetime.date(2026, 11, 2), lambda have, today: {"2026-11-02": 1.5}, broken)
+        self.assertEqual(counts, {"tw": 1, "us": 0})
+        us = fetch_total_return.fetch_us({}, fetch=lambda s, a, b: {"^SP500TR": {datetime.date(2026, 11, 2): 9.0,
+                                         datetime.date(2026, 11, 3): 10.0}}, last_session=datetime.date(2026, 11, 2))
+        self.assertEqual(us, {"2026-11-02": 9.0})
+        fetch_total_return.run(path, datetime.date(2026, 11, 2), lambda have, today: have, lambda have: us)
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"tw": [["2026-11-02", 1.5]], "us": [["2026-11-02", 9.0]]})
 
     def test_month_change_continues_the_same_series(self):
         self.market("tw-etf", "2027-01", [["0050", "2027-01-04", 27, 26, 28, 26, 50]])

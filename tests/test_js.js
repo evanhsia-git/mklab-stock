@@ -2356,3 +2356,29 @@ t('單筆投入：早於資料起點或停牌期間仍不試算', () => {
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+// ═══ 含息時改比報酬指數 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const B = loadScript('assets/js/mklab-backtest.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const rows = [{ d: '2026-03-02', o: null, c: 100 }, { d: '2026-03-03', o: null, c: 110 }];
+const tr = [{ d: '2026-03-02', o: null, c: 200 }, { d: '2026-03-03', o: null, c: 230 }];
+const index = { name: '加權指數', rows: rows, tr: { name: '加權報酬指數', rows: tr } };
+const calc = r => B.benchmark(r, ['2026-03-02', '2026-03-03'], 1000, false);
+t('含息用報酬指數，不含息用價格指數', () => {
+  const a = B.pickBenchmark(index, true, calc), b = B.pickBenchmark(index, false, calc);
+  assert.deepStrictEqual([a.tr, a.index.name, Math.round(a.value.pnlPct)], [true, '加權報酬指數', 15]);
+  assert.deepStrictEqual([b.tr, b.index.name, Math.round(b.value.pnlPct)], [false, '加權指數', 10]);
+});
+t('報酬指數缺這段期間時退回價格指數', () => {
+  const short = { name: '加權指數', rows: rows, tr: { name: '加權報酬指數', rows: tr.slice(1) } };
+  assert.strictEqual(B.pickBenchmark(short, true, calc).tr, false);
+  assert.strictEqual(B.pickBenchmark({ name: 'x', rows: rows, tr: null }, true, calc).tr, false);
+  assert.strictEqual(B.pickBenchmark(null, true, calc).value, null);
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();

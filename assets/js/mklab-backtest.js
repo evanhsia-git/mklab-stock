@@ -482,8 +482,20 @@
     return last === null ? null : (units * index[last].c / buys.length - 1) * 100;
   }
 
+  /**
+   * 含息（div）時改用報酬指數；它沒有涵蓋這段期間就退回價格指數。
+   * calc(rows) 回傳比較結果或 null。回傳 { index, value, tr: 是否用了報酬指數 }。
+   */
+  function pickBenchmark(index, div, calc) {
+    if (index && div && index.tr) {
+      const value = calc(index.tr.rows);
+      if (value !== null) return { index: index.tr, value: value, tr: true };
+    }
+    return { index: index, value: index ? calc(index.rows) : null, tr: false };
+  }
+
   const api = {
-    benchmark: benchmark, benchmarkDca: benchmarkDca,
+    benchmark: benchmark, benchmarkDca: benchmarkDca, pickBenchmark: pickBenchmark,
     STRATEGIES: STRATEGIES, runStrategy: runStrategy, signalsToday: signalsToday, rebalance: rebalance, rotate: rotate, defaultCosts: defaultCosts, rsi: rsi,
     addDays: addDays, addMonths: addMonths, buildSchedule: buildSchedule, rowOnOrBefore: rowOnOrBefore, lump: lump, dca: dca,
     drawdownSeries: drawdownSeries };
