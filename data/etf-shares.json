@@ -1,24 +1,24 @@
 {
   "source": "上市：TWSE openapi t187ap47_L 發行單位數；上櫃：TWSE 基本市況報導 all_etf.txt 已發行受益權單位數（皆為官方資料）",
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "note": "ETF 市值（元）= 收盤價 × shares_stock，由 fetch_data.py 計算；外幣計價級別不計台幣市值。",
   "etf": {
     "00400A": {
       "name": "主動國泰動能高息",
       "full_name": "國泰台股動能高息主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 2485140,
+      "shares": 2478640,
       "unit": "張",
-      "shares_stock": 2485140000,
+      "shares_stock": 2478640000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00401A": {
       "name": "主動摩根台灣鑫收",
       "full_name": "摩根台灣鑫收益主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 392395,
+      "shares": 393395,
       "unit": "張",
-      "shares_stock": 392395000,
+      "shares_stock": 393395000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00402A": {
@@ -34,9 +34,9 @@
       "name": "主動統一升級50",
       "full_name": "統一台股升級50主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 14390019,
+      "shares": 14387019,
       "unit": "張",
-      "shares_stock": 14390019000,
+      "shares_stock": 14387019000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00404A": {
@@ -52,9 +52,9 @@
       "name": "主動富邦台灣龍耀",
       "full_name": "富邦台灣龍耀主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 2809245,
+      "shares": 2806745,
       "unit": "張",
-      "shares_stock": 2809245000,
+      "shares_stock": 2806745000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00406A": {
@@ -152,18 +152,18 @@
       "name": "主動復華台灣新星",
       "full_name": "復華台灣新星主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 946618,
+      "shares": 973118,
       "unit": "張",
-      "shares_stock": 946618000,
+      "shares_stock": 973118000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00419A": {
       "name": "主動施羅德AI台股",
       "full_name": "施羅德AI科技台股主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 24509,
+      "shares": 25509,
       "unit": "張",
-      "shares_stock": 24509000,
+      "shares_stock": 25509000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00420A": {
@@ -197,9 +197,9 @@
       "name": "主動聯博全球高息",
       "full_name": "聯博全球股票ETF傘型證券投資信託基金之聯博全球高息增長主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 32852,
+      "shares": 31852,
       "unit": "張",
-      "shares_stock": 32852000,
+      "shares_stock": 31852000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00425A": {
@@ -215,9 +215,9 @@
       "name": "元大台灣50",
       "full_name": "元大台灣卓越50證券投資信託基金",
       "market": "TWSE",
-      "shares": 27163000,
+      "shares": 27169000,
       "unit": "張",
-      "shares_stock": 27163000000,
+      "shares_stock": 27169000000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "0051": {
@@ -233,18 +233,18 @@
       "name": "富邦科技",
       "full_name": "富邦台灣科技指數證券投資信託基金",
       "market": "TWSE",
-      "shares": 2675500,
+      "shares": 2676500,
       "unit": "張",
-      "shares_stock": 2675500000,
+      "shares_stock": 2676500000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "0053": {
       "name": "元大科技市值(原:元大電子)",
       "full_name": "元大台灣ETF傘型證券投資信託基金之電子科技證券投資信託基金",
       "market": "TWSE",
-      "shares": 268904,
+      "shares": 270404,
       "unit": "張",
-      "shares_stock": 268904000,
+      "shares_stock": 270404000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "0054": {
@@ -269,9 +269,9 @@
       "name": "元大高股息",
       "full_name": "元大台灣高股息證券投資信託基金",
       "market": "TWSE",
-      "shares": 16021534,
+      "shares": 16081534,
       "unit": "張",
-      "shares_stock": 16021534000,
+      "shares_stock": 16081534000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "0057": {
@@ -314,9 +314,9 @@
       "name": "元大寶滬深",
       "full_name": "元大標智滬深300證券投資信託基金",
       "market": "TWSE",
-      "shares": 90116,
+      "shares": 89616,
       "unit": "張",
-      "shares_stock": 90116000,
+      "shares_stock": 89616000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "006201": {
@@ -378,9 +378,9 @@
       "name": "富邦台50",
       "full_name": "富邦台灣釆吉50 證券投資信託基金",
       "market": "TWSE",
-      "shares": 1984540,
+      "shares": 1985040,
       "unit": "張",
-      "shares_stock": 1984540000,
+      "shares_stock": 1985040000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00625K": {
@@ -396,18 +396,18 @@
       "name": "元大台灣50正2",
       "full_name": "元大ETF傘型證券投資信託基金之台灣50單日正向2倍證券投資信託基金",
       "market": "TWSE",
-      "shares": 11467348,
+      "shares": 11459848,
       "unit": "張",
-      "shares_stock": 11467348000,
+      "shares_stock": 11459848000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00632R": {
       "name": "元大台灣50反1",
       "full_name": "元大ETF傘型證券投資信託基金之台灣50單日反向1倍證券投資信託基金",
       "market": "TWSE",
-      "shares": 2296207,
+      "shares": 2278707,
       "unit": "張",
-      "shares_stock": 2296207730,
+      "shares_stock": 2278707730,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00633L": {
@@ -459,9 +459,9 @@
       "name": "元大滬深300正2",
       "full_name": "元大滬深300傘型證券投資信託基金之滬深300單日正向2倍證券投資信託基金",
       "market": "TWSE",
-      "shares": 805106,
+      "shares": 804106,
       "unit": "張",
-      "shares_stock": 805106000,
+      "shares_stock": 804106000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00638R": {
@@ -819,9 +819,9 @@
       "name": "FB臺灣加權正2",
       "full_name": "富邦臺灣加權ETF傘型證券投資信託基金之富邦臺灣加權單日正向兩倍證券投資信託基金",
       "market": "TWSE",
-      "shares": 130786,
+      "shares": 128286,
       "unit": "張",
-      "shares_stock": 130786000,
+      "shares_stock": 128286000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00676R": {
@@ -846,9 +846,9 @@
       "name": "元大美債20年",
       "full_name": "",
       "market": "TPEx",
-      "shares": 5664692,
+      "shares": 5668192,
       "unit": "張",
-      "shares_stock": 5664692000,
+      "shares_stock": 5668192000,
       "net_assets_100m": 1531.67,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -856,9 +856,9 @@
       "name": "元大美債20正2",
       "full_name": "元大美國政府20年期(以上)債券ETF傘型證券投資信託基金之元大美國政府20年期(以上)債券單日正向2倍證券投資信託基金",
       "market": "TWSE",
-      "shares": 1154076,
+      "shares": 1155076,
       "unit": "張",
-      "shares_stock": 1154076000,
+      "shares_stock": 1155076000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00681R": {
@@ -919,9 +919,9 @@
       "name": "國泰20年美債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 3765380,
+      "shares": 3799380,
       "unit": "張",
-      "shares_stock": 3765380380,
+      "shares_stock": 3799380380,
       "net_assets_100m": 1055.59,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -939,9 +939,9 @@
       "name": "國泰20年美債正2",
       "full_name": "國泰美國債券ETF傘型證券投資信託基金之20年期(以上)美國公債指數單日正向2倍證券投資信託基金",
       "market": "TWSE",
-      "shares": 447615,
+      "shares": 448115,
       "unit": "張",
-      "shares_stock": 447615000,
+      "shares_stock": 448115000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00689R": {
@@ -984,9 +984,9 @@
       "name": "期街口S&amp;P黃豆",
       "full_name": "街口標普高盛黃豆ER指數股票型期貨信託基金",
       "market": "TWSE",
-      "shares": 37166,
+      "shares": 36166,
       "unit": "張",
-      "shares_stock": 37166000,
+      "shares_stock": 36166000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00694B": {
@@ -1013,9 +1013,9 @@
       "name": "富邦美債20年",
       "full_name": "",
       "market": "TPEx",
-      "shares": 600181,
+      "shares": 630681,
       "unit": "張",
-      "shares_stock": 600181000,
+      "shares_stock": 630681000,
       "net_assets_100m": 171.25,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -1105,9 +1105,9 @@
       "name": "期元大S&amp;P日圓正2(原名：元大S&amp;P日圓正2)",
       "full_name": "元大標普金日傘型期貨信託基金之元大標普日圓ER單日正向2倍指數股票型期貨信託基金",
       "market": "TWSE",
-      "shares": 109770,
+      "shares": 110770,
       "unit": "張",
-      "shares_stock": 109770853,
+      "shares_stock": 110770853,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00707R": {
@@ -1159,9 +1159,9 @@
       "name": "復華富時不動產",
       "full_name": "復華全球收益ETF傘型證券投資信託基金之復華富時不動產證券化證券投資信託基金",
       "market": "TWSE",
-      "shares": 6202011,
+      "shares": 6197511,
       "unit": "張",
-      "shares_stock": 6202011000,
+      "shares_stock": 6197511000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00713": {
@@ -1186,9 +1186,9 @@
       "name": "期街口布蘭特正2",
       "full_name": "街口標普高盛布蘭特原油ER單日正向2倍指數股票型期貨信託基金",
       "market": "TWSE",
-      "shares": 41691,
+      "shares": 41191,
       "unit": "張",
-      "shares_stock": 41691793,
+      "shares_stock": 41191793,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00716R": {
@@ -1402,9 +1402,9 @@
       "name": "富邦全球投等債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 2331971,
+      "shares": 2332471,
       "unit": "張",
-      "shares_stock": 2331971000,
+      "shares_stock": 2332471000,
       "net_assets_100m": 834.13,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -1440,9 +1440,9 @@
       "name": "富邦A級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 2596464,
+      "shares": 2596964,
       "unit": "張",
-      "shares_stock": 2596464000,
+      "shares_stock": 2596964000,
       "net_assets_100m": 896.39,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -1489,9 +1489,9 @@
       "name": "中信中國50正2",
       "full_name": "中國信託中國外資自由投資50不含A及B股傘型ETF證券投資信託基金之中國信託MSCI中國外資自由投資50不含A及B股單日正向2倍ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 779657,
+      "shares": 779157,
       "unit": "張",
-      "shares_stock": 779657000,
+      "shares_stock": 779157000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00754B": {
@@ -1567,9 +1567,9 @@
       "name": "國泰A級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 2680589,
+      "shares": 2681089,
       "unit": "張",
-      "shares_stock": 2680589000,
+      "shares_stock": 2681089000,
       "net_assets_100m": 911.25,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -1595,9 +1595,9 @@
       "name": "群益25年美債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 1550000,
+      "shares": 1557000,
       "unit": "張",
-      "shares_stock": 1550000000,
+      "shares_stock": 1557000000,
       "net_assets_100m": 412.22,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -1651,9 +1651,9 @@
       "name": "中信高評級公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 3298290,
+      "shares": 3302290,
       "unit": "張",
-      "shares_stock": 3298290000,
+      "shares_stock": 3302290000,
       "net_assets_100m": 1085.03,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -1707,9 +1707,9 @@
       "name": "凱基AAA至A公司債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 2155650,
+      "shares": 2186150,
       "unit": "張",
-      "shares_stock": 2155650000,
+      "shares_stock": 2186150000,
       "net_assets_100m": 674.18,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -1816,9 +1816,9 @@
       "name": "復華公司債A3",
       "full_name": "",
       "market": "TPEx",
-      "shares": 497100,
+      "shares": 504100,
       "unit": "張",
-      "shares_stock": 497100000,
+      "shares_stock": 504100000,
       "net_assets_100m": 211.4,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -1846,9 +1846,9 @@
       "name": "中信美國公債20年",
       "full_name": "",
       "market": "TPEx",
-      "shares": 1441098,
+      "shares": 1474598,
       "unit": "張",
-      "shares_stock": 1441098000,
+      "shares_stock": 1474598000,
       "net_assets_100m": 378.72,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2029,9 +2029,9 @@
       "name": "統一美債10年Aa-A",
       "full_name": "",
       "market": "TPEx",
-      "shares": 176634,
+      "shares": 181634,
       "unit": "張",
-      "shares_stock": 176634000,
+      "shares_stock": 181634000,
       "net_assets_100m": 47.28,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2069,9 +2069,9 @@
       "name": "群益0-1年美債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 41011,
+      "shares": 43011,
       "unit": "張",
-      "shares_stock": 41011000,
+      "shares_stock": 43011000,
       "net_assets_100m": 13.49,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2118,9 +2118,9 @@
       "name": "中信美國公債0-1",
       "full_name": "",
       "market": "TPEx",
-      "shares": 114722,
+      "shares": 122222,
       "unit": "張",
-      "shares_stock": 114722000,
+      "shares_stock": 122222000,
       "net_assets_100m": 48.9,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2128,9 +2128,9 @@
       "name": "國泰US短期公債",
       "full_name": "國泰美國收益傘型證券投資信託基金之美國短期公債ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 352744,
+      "shares": 358744,
       "unit": "張",
-      "shares_stock": 352744000,
+      "shares_stock": 358744000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00866": {
@@ -2166,9 +2166,9 @@
       "name": "國泰網路資安ETF",
       "full_name": "國泰網路資安ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 40988,
+      "shares": 41488,
       "unit": "張",
-      "shares_stock": 40988000,
+      "shares_stock": 41488000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00876": {
@@ -2184,9 +2184,9 @@
       "name": "復華中國5G",
       "full_name": "",
       "market": "TPEx",
-      "shares": 184788,
+      "shares": 185788,
       "unit": "張",
-      "shares_stock": 184788000,
+      "shares_stock": 185788000,
       "net_assets_100m": 42.13,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2212,9 +2212,9 @@
       "name": "中信中國高股息",
       "full_name": "中國信託全球收益ETF傘型證券投資信託基金之中國信託恒生中國高股息ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 1703349,
+      "shares": 1699849,
       "unit": "張",
-      "shares_stock": 1703349000,
+      "shares_stock": 1699849000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00884B": {
@@ -2231,9 +2231,9 @@
       "name": "富邦越南",
       "full_name": "富邦富時越南ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 541238,
+      "shares": 547238,
       "unit": "張",
-      "shares_stock": 541238000,
+      "shares_stock": 547238000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00886": {
@@ -2361,9 +2361,9 @@
       "name": "富邦特選高股息30",
       "full_name": "富邦特選台灣高股息30 ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 1392025,
+      "shares": 1391525,
       "unit": "張",
-      "shares_stock": 1392025000,
+      "shares_stock": 1391525000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00901": {
@@ -2433,18 +2433,18 @@
       "name": "富邦入息REITs+",
       "full_name": "富邦全球入息不動產與基礎建設ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 31916,
+      "shares": 31416,
       "unit": "張",
-      "shares_stock": 31916000,
+      "shares_stock": 31416000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00909": {
       "name": "國泰全球數位支付服務ETF基金",
       "full_name": "國泰全球數位支付服務ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 126704,
+      "shares": 126204,
       "unit": "張",
-      "shares_stock": 126704000,
+      "shares_stock": 126204000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00910": {
@@ -2550,9 +2550,9 @@
       "name": "國泰台灣領袖50 ETF基金",
       "full_name": "國泰台灣領袖 50 ETF 證券投資信託基金",
       "market": "TWSE",
-      "shares": 2181686,
+      "shares": 2183186,
       "unit": "張",
-      "shares_stock": 2181686000,
+      "shares_stock": 2183186000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00923": {
@@ -2595,9 +2595,9 @@
       "name": "群益半導體收益",
       "full_name": "群益台灣半導體收益ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 2368897,
+      "shares": 2370397,
       "unit": "張",
-      "shares_stock": 2368897000,
+      "shares_stock": 2370397000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00928": {
@@ -2632,9 +2632,9 @@
       "name": "統一美債20年",
       "full_name": "",
       "market": "TPEx",
-      "shares": 2497398,
+      "shares": 2572898,
       "unit": "張",
-      "shares_stock": 2497398000,
+      "shares_stock": 2572898000,
       "net_assets_100m": 290.05,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2651,9 +2651,9 @@
       "name": "國泰10Y+金融債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 6771958,
+      "shares": 6778458,
       "unit": "張",
-      "shares_stock": 6771958000,
+      "shares_stock": 6778458000,
       "net_assets_100m": 1059.79,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2688,9 +2688,9 @@
       "name": "群益ESG投等債20+",
       "full_name": "",
       "market": "TPEx",
-      "shares": 16021805,
+      "shares": 16036305,
       "unit": "張",
-      "shares_stock": 16021805000,
+      "shares_stock": 16036305000,
       "net_assets_100m": 2320.72,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2716,9 +2716,9 @@
       "name": "元大台灣價值高息",
       "full_name": "元大臺灣價值高息ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 4911365,
+      "shares": 4909365,
       "unit": "張",
-      "shares_stock": 4911365000,
+      "shares_stock": 4909365000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00941": {
@@ -2789,9 +2789,9 @@
       "name": "中信優息投資級債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 4279427,
+      "shares": 4285927,
       "unit": "張",
-      "shares_stock": 4279427000,
+      "shares_stock": 4285927000,
       "net_assets_100m": 395.3,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2799,9 +2799,9 @@
       "name": "復華日本龍頭",
       "full_name": "復華日本護城河優勢龍頭企業ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 182928,
+      "shares": 182428,
       "unit": "張",
-      "shares_stock": 182928000,
+      "shares_stock": 182428000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00950B": {
@@ -2836,9 +2836,9 @@
       "name": "群益優選非投等債",
       "full_name": "群益優選收益非投資等級債券ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 4500675,
+      "shares": 4520675,
       "unit": "張",
-      "shares_stock": 4500675000,
+      "shares_stock": 4520675000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00954": {
@@ -2854,9 +2854,9 @@
       "name": "中信日本商社",
       "full_name": "",
       "market": "TPEx",
-      "shares": 438431,
+      "shares": 438931,
       "unit": "張",
-      "shares_stock": 438431000,
+      "shares_stock": 438931000,
       "net_assets_100m": 75.58,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -2912,18 +2912,18 @@
       "name": "FT臺灣永續高息",
       "full_name": "富蘭克林華美臺灣ESG永續高息ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 738511,
+      "shares": 736511,
       "unit": "張",
-      "shares_stock": 738511000,
+      "shares_stock": 736511000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00962": {
       "name": "台新AI優息動能基金",
       "full_name": "台新臺灣AI優息動能ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 197920,
+      "shares": 196920,
       "unit": "張",
-      "shares_stock": 197920000,
+      "shares_stock": 196920000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00963": {
@@ -2948,18 +2948,18 @@
       "name": "元大航太防衛科技",
       "full_name": "元大全球航太與防衛科技ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 342492,
+      "shares": 341992,
       "unit": "張",
-      "shares_stock": 342492000,
+      "shares_stock": 341992000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00966B": {
       "name": "統一ESG投等債15+",
       "full_name": "",
       "market": "TPEx",
-      "shares": 102732,
+      "shares": 109732,
       "unit": "張",
-      "shares_stock": 102732000,
+      "shares_stock": 109732000,
       "net_assets_100m": 15.43,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -3007,9 +3007,9 @@
       "name": "野村美國研發龍頭",
       "full_name": "野村美日ETF傘型證券投資信託基金之美國創新研發龍頭ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 48677,
+      "shares": 48177,
       "unit": "張",
-      "shares_stock": 48677000,
+      "shares_stock": 48177000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00972": {
@@ -3061,18 +3061,18 @@
       "name": "聯邦台灣精彩50ETF基金",
       "full_name": "聯邦台灣精彩50ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 220892,
+      "shares": 227892,
       "unit": "張",
-      "shares_stock": 220892000,
+      "shares_stock": 227892000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "009805": {
       "name": "台新美國電力基建",
       "full_name": "台新美國電力基建息收ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 529816,
+      "shares": 528816,
       "unit": "張",
-      "shares_stock": 529816000,
+      "shares_stock": 528816000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "009806": {
@@ -3212,18 +3212,18 @@
       "name": "凱基台灣TOP50",
       "full_name": "凱基台灣 TOP 50 ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 16415844,
+      "shares": 16436844,
       "unit": "張",
-      "shares_stock": 16415844000,
+      "shares_stock": 16436844000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "009817": {
       "name": "國泰大和日本不動產收息ETF基金",
       "full_name": "國泰大和日本不動產收息ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 194936,
+      "shares": 192436,
       "unit": "張",
-      "shares_stock": 194936000,
+      "shares_stock": 192436000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "009818": {
@@ -3248,18 +3248,18 @@
       "name": "主動統一台股增長",
       "full_name": "統一台股增長主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 12083709,
+      "shares": 12082209,
       "unit": "張",
-      "shares_stock": 12083709000,
+      "shares_stock": 12082209000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00981B": {
       "name": "第一金優選非投債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 1459613,
+      "shares": 1460613,
       "unit": "張",
-      "shares_stock": 1459613000,
+      "shares_stock": 1460613000,
       "net_assets_100m": 136.74,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -3277,9 +3277,9 @@
       "name": "平衡凱基雙核收息",
       "full_name": "凱基雙核收息債股平衡ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 275761,
+      "shares": 277761,
       "unit": "張",
-      "shares_stock": 275761000,
+      "shares_stock": 277761000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "009820": {
@@ -3343,9 +3343,9 @@
       "name": "貝萊德世界股票",
       "full_name": "貝萊德iShares安碩世界股票ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 1006804,
+      "shares": 1008304,
       "unit": "張",
-      "shares_stock": 1006804000,
+      "shares_stock": 1008304000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "009827": {
@@ -3361,18 +3361,18 @@
       "name": "中信台日韓PCB",
       "full_name": "中國信託台日韓PCB ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 1762045,
+      "shares": 1769045,
       "unit": "張",
-      "shares_stock": 1762045000,
+      "shares_stock": 1769045000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "009829": {
       "name": "大華韓國KOSPI 50",
       "full_name": "大華銀韓國KOSPI 50 ETF 證券投資信託基金",
       "market": "TWSE",
-      "shares": 483370,
+      "shares": 485370,
       "unit": "張",
-      "shares_stock": 483370000,
+      "shares_stock": 485370000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00982A": {
@@ -3416,9 +3416,9 @@
       "name": "中信金屬及礦業",
       "full_name": "中國信託標普金屬及礦業ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 25173,
+      "shares": 23673,
       "unit": "張",
-      "shares_stock": 25173000,
+      "shares_stock": 23673000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "009831": {
@@ -3452,9 +3452,9 @@
       "name": "貝萊德世界黃金",
       "full_name": "貝萊德iShares安碩世界黃金ETF基金",
       "market": "TWSE",
-      "shares": 39986,
+      "shares": 40986,
       "unit": "張",
-      "shares_stock": 39986000,
+      "shares_stock": 40986000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "009835": {
@@ -3470,9 +3470,9 @@
       "name": "華南永昌娛樂科技",
       "full_name": "華南永昌全球娛樂科技優選ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 44089,
+      "shares": 39089,
       "unit": "張",
-      "shares_stock": 44089000,
+      "shares_stock": 39089000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00983A": {
@@ -3526,9 +3526,9 @@
       "name": "主動聯博全球非投",
       "full_name": "聯博優選全球非投資等級債券主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 1185057,
+      "shares": 1193057,
       "unit": "張",
-      "shares_stock": 1185057000,
+      "shares_stock": 1193057000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00985A": {
@@ -3544,18 +3544,18 @@
       "name": "群益ESG投等債0-5",
       "full_name": "群益0-5年期ESG投資等級公司債ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 822501,
+      "shares": 828001,
       "unit": "張",
-      "shares_stock": 822501000,
+      "shares_stock": 828001000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00985D": {
       "name": "主動貝萊德優投等",
       "full_name": "",
       "market": "TPEx",
-      "shares": 113732,
+      "shares": 114732,
       "unit": "張",
-      "shares_stock": 113732000,
+      "shares_stock": 114732000,
       "net_assets_100m": 11.63,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -3592,18 +3592,18 @@
       "name": "主動台新優勢成長",
       "full_name": "台新臺灣優勢成長主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 148643,
+      "shares": 156143,
       "unit": "張",
-      "shares_stock": 148643000,
+      "shares_stock": 156143000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00987B": {
       "name": "野村10+澳洲公債",
       "full_name": "",
       "market": "TPEx",
-      "shares": 69827,
+      "shares": 70327,
       "unit": "張",
-      "shares_stock": 69827000,
+      "shares_stock": 70327000,
       "net_assets_100m": 10.93,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
@@ -3621,9 +3621,9 @@
       "name": "主動統一全球創新",
       "full_name": "統一全球創新主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 2738437,
+      "shares": 2737437,
       "unit": "張",
-      "shares_stock": 2738437000,
+      "shares_stock": 2737437000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00988B": {
@@ -3659,9 +3659,9 @@
       "name": "主動元大AI新經濟",
       "full_name": "元大全球AI新經濟主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 1966522,
+      "shares": 1964022,
       "unit": "張",
-      "shares_stock": 1966522000,
+      "shares_stock": 1964022000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00990B": {
@@ -3678,27 +3678,27 @@
       "name": "主動復華未來50",
       "full_name": "復華台灣未來50主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 4563916,
+      "shares": 4584916,
       "unit": "張",
-      "shares_stock": 4563916000,
+      "shares_stock": 4584916000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00991B": {
       "name": "貝萊德A級公司債",
       "full_name": "貝萊德iShares安碩10年期以上A級美元公司債ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 460328,
+      "shares": 460828,
       "unit": "張",
-      "shares_stock": 460328000,
+      "shares_stock": 460828000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00992A": {
       "name": "主動群益科技創新",
       "full_name": "群益台灣科技創新主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 3240455,
+      "shares": 3250955,
       "unit": "張",
-      "shares_stock": 3240455000,
+      "shares_stock": 3250955000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00992B": {
@@ -3715,9 +3715,9 @@
       "name": "主動安聯台灣",
       "full_name": "安聯台灣主動式ETF證券投資信託基金",
       "market": "TWSE",
-      "shares": 783591,
+      "shares": 784591,
       "unit": "張",
-      "shares_stock": 783591000,
+      "shares_stock": 784591000,
       "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
     },
     "00993B": {
@@ -3769,9 +3769,9 @@
       "name": "主動復華金融股息",
       "full_name": "",
       "market": "TPEx",
-      "shares": 423609,
+      "shares": 422109,
       "unit": "張",
-      "shares_stock": 423609000,
+      "shares_stock": 422109000,
       "net_assets_100m": 66.54,
       "source_url": "https://mis.twse.com.tw/stock/data/all_etf.txt"
     },
