@@ -108,7 +108,25 @@
       });
     const actions = actionsFor(doc.actions);
     const adj = adjustRows(rows, actions);
-    return { rows: adj.rows, applied: adj.applied, actions: actions, asof: doc.asof || '' };
+    return { rows: adj.rows, applied: adj.applied, actions: actions, dividends: doc.dividends || [], asof: doc.asof || '' };
+  }
+
+  /**
+   * 含息版本：除息日前的價格 × (1 − 配息／除息前一日實際收盤)，等於配息在除息日再投入。
+   * 與 skills/data/compute_etf_score.py 的 dividend_adjust 同一口徑；不改動輸入。
+   * 還沒除息（之後沒有價格）或配息不小於股價的紀錄不套用。
+   */
+  function withDividends(k) {
+    const rows = k.rows.map(function (r) { return Object.assign({}, r); });
+    (k.dividends || []).forEach(function (d) {
+      const cut = d[0], cash = Number(d[1]);
+      const first = rows.findIndex(function (r) { return r.d >= cut; });
+      if (first <= 0) return;
+      const prev = rows[first - 1].raw;
+      if (!(cash > 0 && cash < prev)) return;
+      for (let i = 0; i < first; i++) ['o', 'h', 'l', 'c'].forEach(function (f) { if (f in rows[i]) rows[i][f] *= 1 - cash / prev; });
+    });
+    return Object.assign({}, k, { rows: rows });
   }
 
   function loadKline(sym) {
@@ -357,6 +375,6 @@
       (getSinceListing() ? ' 目前以「相同上市日期」模式：所有標的共用同一基準日（最晚上市的首個交易日）。' : '') + '</p>';
   }
 
-  MK.returns = { PERIODS: PERIODS, historyUrl: historyUrl, parseHistory: parseHistory, loadKline: loadKline, loadMarket: loadMarket, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
+  MK.returns = { PERIODS: PERIODS, historyUrl: historyUrl, parseHistory: parseHistory, withDividends: withDividends, loadKline: loadKline, loadMarket: loadMarket, isUs: isUs, actionsFor: actionsFor, adjustRows: adjustRows, computeSeries: computeSeries, baseIndex: baseIndex, mount: mount };
   if (typeof module !== 'undefined' && module.exports) module.exports = MK.returns;
 })(window);

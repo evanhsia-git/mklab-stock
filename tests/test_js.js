@@ -2268,3 +2268,38 @@ t('三價位：同業太少改用全部；只平均開啟的算法，再乘安�
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+// ═══ ETF 成分股加權指標與含息價格 ═══
+(function () {
+const assert = require('assert');
+const { loadScript } = require('./_js');
+const R = loadScript('assets/js/mklab-returns.js').exports;
+const core = loadScript('assets/js/mklab-core.js').exports;
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const near = (a, b) => assert(Math.abs(a - b) < 1e-9, a + ' ≠ ' + b);
+t('成分股指標：本益比用加權調和平均，虧損不計；可算權重不到一半回傳 null', () => {
+  const s = (pe, pb, roe, div) => ({ pe, pb, roe, div, security_type: 'stock' });
+  const stocks = new Map([['1', s(10, 1, 20, 4)], ['2', s(20, 2, 10, 0)], ['3', s(null, 5, -5, null)]]);
+  const m = core.holdingsSummary([{ c: '1', w: 30 }, { c: '2', w: 30 }, { c: '3', w: 20 }, { c: 'AAPL', w: 20 }], stocks);
+  near(m.matched, 80);
+  near(m.pe, 60 / (30 / 10 + 30 / 20));
+  near(m.roe, (30 * 20 + 30 * 10 - 20 * 5) / 80);
+  near(m.div, (30 * 4) / 60);
+  const few = core.holdingsSummary([{ c: '1', w: 40 }, { c: 'AAPL', w: 60 }], stocks);
+  assert.strictEqual(few.pe, null);
+  assert.strictEqual(few.div, null);
+});
+t('含息價格：除息日前的價格依配息比例下調，等於配息再投入', () => {
+  const k = R.parseHistory({ actions: [], rows: [['2026-03-02', 100, 100, 100, 100, 1], ['2026-03-03', 90, 90, 90, 90, 1], ['2026-03-04', 99, 99, 99, 99, 1]],
+    dividends: [['2026-03-03', 10], ['2026-03-20', 5]] });
+  const d = R.withDividends(k);
+  near(d.rows[0].c, 90);
+  near(d.rows[0].o, 90);
+  near(d.rows[2].c, 99);
+  assert.strictEqual(d.rows[0].raw, 100);
+  near(k.rows[0].c, 100);  // 不改動原序列
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();

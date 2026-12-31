@@ -58,6 +58,7 @@ class PriceHistory(unittest.TestCase):
         self.assertEqual(tw["rows"], [["2026-11-30", 99, 101, 98, 100, 10], ["2026-12-01", 25, 25, 25, 25, 40], ["2026-12-02", 25, 27, 24, 26, 40]])
         self.assertEqual((tw["asof"], tw["currency"], us["currency"]), ("2026-12-02", "TWD", "USD"))
         self.assertEqual([(a["ratio"], a["resume_date"]) for a in tw["actions"]], [(4, "2026-12-01")])
+        self.assertEqual((tw["dividends"], us["dividends"]), ([], [["2026-12-02", 1.0]]))
         self.assertEqual(us["actions"], [{"type": "split", "ratio": 4.0, "pre_close": 400, "resume_date": "2026-12-02",
                                           "status": "done", "source": "yahoo"}])
 
