@@ -3,7 +3,8 @@
 正本是 data/{領域}/market/ 的月份檔。scripts/build_pages.py 建置網站時呼叫 write_site()，輸出
 data/{領域}/history/{代號}.json，不存進儲存庫。四類的格式相同：
 
-    {"sym", "asof", "currency", "fields": [date, open, high, low, close, volume], "rows": [...], "actions": [...]}
+    {"sym", "asof", "currency", "fields": [date, open, high, low, close, volume], "rows": [...], "actions": [...],
+     "dividends": [[除息日, 現金], ...]}
 
 rows 是當天實際成交的價格與股數；actions 是分割、減資、配股等還原所需的事件，由網頁計算還原價。
 """
@@ -61,18 +62,29 @@ def load_actions(domain, series, root=ROOT):
     return dict(found)
 
 
+def load_dividends(domain, root=ROOT):
+    """{代號: [[除息日, 每股（單位）現金], ...]}，取自 corporate 月份檔。回測「含息」用。"""
+    found = defaultdict(dict)
+    for path in _months(domain, "corporate", root):
+        for row in market_months.expand_rows(_read(path), "events")["events"]:
+            if row["event_type"] == "dividend":
+                found[row["symbol"]][row["event_date"]] = row["value"]
+    return {symbol: sorted(map(list, days.items())) for symbol, days in found.items()}
+
+
 def write_site(output_dir, root=ROOT):
     """寫出四類的個股檔，回傳 {領域: 檔數}。"""
     counts = {}
     for domain, currency in CURRENCY.items():
         series = load_rows(domain, root)
         actions = load_actions(domain, series, root)
+        dividends = load_dividends(domain, root)
         target = os.path.join(str(output_dir), "data", domain, "history")
         os.makedirs(target, exist_ok=True)
         for symbol, rows in series.items():
             with open(os.path.join(target, f"{symbol}.json"), "w", encoding="utf-8") as f:
                 json.dump({"sym": symbol, "asof": rows[-1][0], "currency": currency, "fields": FIELDS, "rows": rows,
-                           "actions": actions.get(symbol, [])}, f, ensure_ascii=False, separators=(",", ":"))
+                           "actions": actions.get(symbol, []), "dividends": dividends.get(symbol, [])}, f, ensure_ascii=False, separators=(",", ":"))
         counts[domain] = len(series)
     return counts
 

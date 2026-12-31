@@ -26,6 +26,8 @@
   <button data-mode="rotate" onclick="setBtMode('rotate',this)">輪動</button>
 </div>
 
+<p class="muted-small-top" id="btDivRow"><label><input id="btDiv" type="checkbox" checked> 含現金股利（配息視為除息日再投入）</label></p>
+
 <div class="card" id="btLumpForm">
   <div class="kv">
     <span>股票代號</span>
@@ -198,7 +200,7 @@
   <p class="muted-small-top" id="dcaSkippedNote"></p>
 </div>
 
-<p class="muted-small-top">⚠️ 單筆與定期定額為買進日或各期扣款日與最新收盤價的比較；策略回測以每日收盤判斷訊號、隔一個交易日的開盤價成交，除逢跌加碼外每次投入全部資金；再平衡以開盤價調整；輪動依前一日收盤排名、當日收盤價成交；皆允許零股，期末仍持有時以收盤價計算市值。策略的過去表現不代表未來結果；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割、減資與已登記的配股（現金減資的退還股款視為按復牌參考價再投入），未計入現金股利；手續費與交易稅在策略回測、再平衡與輪動計入，未計最低手續費。歷史資料範圍：台股自 2025-08-01、美股自 2025-11-28 至今；部分 ETF 有更早的股價，但沒有成交量。美股以美元計算，已還原分割，不含股息與匯率變動。若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
+<p class="muted-small-top">⚠️ 單筆與定期定額為買進日或各期扣款日與最新收盤價的比較；策略回測以每日收盤判斷訊號、隔一個交易日的開盤價成交，除逢跌加碼外每次投入全部資金；再平衡以開盤價調整；輪動依前一日收盤排名、當日收盤價成交；皆允許零股，期末仍持有時以收盤價計算市值。策略的過去表現不代表未來結果；資料以收盤為準，僅供教育參考，非投資建議。報酬率已還原分割、反分割、減資與已登記的配股（現金減資的退還股款視為按復牌參考價再投入）。單筆、定期定額與再平衡預設含現金股利（除息日再投入，未扣稅費；配息紀錄自 2025-07 起），策略回測與輪動未含；手續費與交易稅在策略回測、再平衡與輪動計入，未計最低手續費。歷史資料範圍：台股自 2025-08-01、美股自 2025-11-28 至今；部分 ETF 有更早的股價，但沒有成交量。美股以美元計算，已還原分割，不含匯率變動。若選擇範圍外或非交易日（週末／假日）的日期會試算失敗，請改選範圍內的交易日。定期定額試算時，若扣款日剛好遇到非交易日，會自動往前找最近一個有資料的交易日（最多 7 天）；停牌期間的扣款日不計入。</p>
 </section>
 
 <script src="assets/js/data-client.js"></script>
@@ -210,15 +212,18 @@
 <script defer src="assets/js/mklab-echarts.js"></script>
 <script>
   // 單檔 K 線（已還原分割、反分割、減資）；買進價與目前價取自同一份序列，基準一致
-  async function loadPrices(sym) {
+  async function loadPrices(sym, dividends) {
     const k = await MKLAB.returns.loadKline(sym);
     if (!k || !k.rows.length) throw new Error('no kline: ' + sym);
-    return k;
+    return dividends ? MKLAB.returns.withDividends(k) : k;
   }
+  // 「含現金股利」只用在單筆、定期定額與再平衡；策略與輪動的訊號沿用未含息價格
+  const withDiv = () => document.getElementById('btDiv').checked;
+  const DIV_FROM = '2025-07-01';  // 配息紀錄起點
   function adjustedPriceRow(row) {
     if (row.c === row.raw) return '';
     return `
-        <span>買進價（還原後）</span><b>${row.c.toLocaleString(undefined, { maximumFractionDigits: 2 })}</b>`;
+        <span>買進價（${withDiv() ? '含息' : ''}還原後）</span><b>${row.c.toLocaleString(undefined, { maximumFractionDigits: 2 })}</b>`;
   }
 
   const unitOf = sym => MKLAB.returns.isUs(sym) ? '美元' : '元';
@@ -239,7 +244,8 @@
     msgEl.textContent = '試算中…';
 
     try {
-      const k = await loadPrices(sym);
+      const div = withDiv();
+      const k = await loadPrices(sym, div);
       const res = MKLAB.backtest.lump(k, dateStr, amount);
       if (!res) { msgEl.textContent = `找不到 ${sym} 在該日期的收盤價，可能非交易日、停牌或超出資料範圍（${k.rows[0].d} 至 ${k.rows[k.rows.length - 1].d}），請換個日期試試`; return; }
 
@@ -251,6 +257,7 @@
         <span>買進價</span><b>${buy.raw.toLocaleString()}</b>${adjustedPriceRow(buy)}
         <span>目前價（${now.d}）</span><b>${now.c.toLocaleString()}</b>
         <span>持有天數</span><b>${days} 天</b>
+        ${div ? `<span>期間配息</span><b>${k.dividends.filter(d => d[0] > dateStr && d[0] <= now.d).length} 次</b>` : ''}
         <span>損益金額</span><b class="${MKLAB.chgClass(pnl)}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} ${unitOf(sym)}</b>
         <span>報酬率</span><b class="${MKLAB.chgClass(pnlPct)}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</b>
         <span>年化報酬率</span><b class="${MKLAB.chgClass(annualized)}">${annualized != null ? (annualized >= 0 ? '+' : '') + annualized.toFixed(2) + '%' : '-'}</b>
@@ -273,6 +280,7 @@
     document.getElementById('btResult').style.display = 'none';
     document.getElementById('dcaResult').style.display = 'none';
     document.getElementById('stResult').style.display = 'none';
+    document.getElementById('btDivRow').style.display = mode === 'strat' || mode === 'rotate' ? 'none' : '';
   }
 
   // ── 策略回測 ──
@@ -349,14 +357,16 @@
     if (!(o.amount > 0)) { msgEl.textContent = '請輸入有效的投入金額'; return; }
     msgEl.textContent = '回測中…';
     const withCost = document.getElementById('rbCost').checked;
+    const div = withDiv();
     const items = await Promise.all(picks.map(async p => Object.assign(p, withCost ? MKLAB.backtest.defaultCosts(p.sym) : { fee: 0, tax: 0 }, { k: await MKLAB.returns.loadKline(p.sym) })));
     const missing = items.filter(x => !x.k || !x.k.rows.length).map(x => x.sym);
     if (missing.length) { msgEl.textContent = `找不到 ${missing.join('、')} 的價格資料，請確認代號正確，或稍後再試`; return; }
+    if (div) items.forEach(x => { x.k = MKLAB.returns.withDividends(x.k); });
     const r = MKLAB.backtest.rebalance(items, o);
     if (r.error) { msgEl.textContent = r.error; return; }
     const pct = v => v.toFixed(1) + '%';
     showStrategyResult({
-      title: `${items.map(x => x.sym).join('、')} 固定比例再平衡`, unit: unitOf(items[0].sym), r,
+      title: `${items.map(x => x.sym).join('、')} 固定比例再平衡${div ? '（含息' + (o.start < DIV_FROM ? '；2025-07 以前沒有配息紀錄' : '') + '）' : ''}`, unit: unitOf(items[0].sym), r,
       adjusted: items.some(x => x.k.applied.length), holdName: '不調整',
       stats: { '再平衡次數': `${r.events.length} 次` },
       heads: ['各檔表現', '再平衡明細'],
@@ -487,7 +497,7 @@
     msgEl.textContent = `試算中…（共 ${schedule.length} 期）`;
 
     try {
-      const k = await loadPrices(sym);
+      const k = await loadPrices(sym, withDiv());
       const res = MKLAB.backtest.dca(k, schedule, amount);
       if (!res) { msgEl.textContent = `所有排定的扣款日都找不到 ${sym} 的收盤價，請調整日期範圍（該檔資料自 ${k.rows[0].d} 起）`; return; }
 
@@ -496,7 +506,7 @@
       document.getElementById('dcaResultBody').innerHTML = `
         <span>已執行期數</span><b>${executed} 期</b>
         <span>累計投入</span><b>${Math.round(totalInvested).toLocaleString()} ${unitOf(sym)}</b>
-        <span>平均成本${k.applied.length ? '（還原後）' : ''}</span><b>${avgCost.toFixed(2)}</b>
+        <span>平均成本${withDiv() && k.dividends.length ? '（含息還原後）' : k.applied.length ? '（還原後）' : ''}</span><b>${avgCost.toFixed(2)}</b>
         <span>目前價（${now.d}）</span><b>${now.c.toLocaleString()}</b>
         <span>目前市值</span><b>${Math.round(mktVal).toLocaleString()} ${unitOf(sym)}</b>
         <span>損益金額</span><b class="${MKLAB.chgClass(pnl)}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()} ${unitOf(sym)}</b>
