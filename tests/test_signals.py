@@ -87,6 +87,18 @@ class BuildTest(unittest.TestCase):
         self.assertAlmostEqual(board["median"], round((first + second) / 2, 2))
         self.assertEqual(board["win_rate"], 100.0)
 
+    def test_scoreboard_compares_with_the_index_over_the_same_dates(self):
+        stocks = {s: cs.Stock(b, None) for s, b in self.series.items()}
+        days = DAYS[260:280]
+        lists = {d: [] for d in days}
+        lists[days[1]] = ["A"]
+        x = stocks["A"]
+        index = {x.dates[262]: (100.0, 101.0), x.dates[266]: (105.0, 110.0)}  # 同期大盤 +10%
+        board = cs.scoreboard(stocks, days, lists, index)["5"]
+        mine = (x.closes[266] / x.opens[262] - 1) * 100
+        self.assertAlmostEqual(board["median_index_excess"], round(mine - 10, 2))
+        self.assertIsNone(cs.scoreboard(stocks, days, lists, {})["5"]["beat_index_rate"])
+
     def test_breadth(self):
         rows = [dict(zip(self.doc["breadth"]["columns"], r)) for r in self.doc["breadth"]["rows"]]
         last = rows[-1]

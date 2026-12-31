@@ -72,6 +72,31 @@ def load_dividends(domain, root=ROOT):
     return {symbol: sorted(map(list, days.items())) for symbol, days in found.items()}
 
 
+BENCHMARKS = {"tw": ("^TWII", "加權指數"), "us": ("^GSPC", "S&P 500")}
+
+
+def load_benchmarks(root=ROOT):
+    """大盤指數日線，回測與比較頁的基準：{市場: {sym, name, rows: [[日期, 開盤或 null, 收盤], ...]}}。
+
+    台股取全球指數月份檔（含開盤）；美股取美股收盤月檔，有全球指數月份檔時以後者為準。盤中未定稿的列不收。
+    """
+    days = {market: {} for market in BENCHMARKS}
+    for path in sorted(glob.glob(os.path.join(root, "data", "us-history-*", "us-history-*.json"))):
+        for row in _read(path)["rows"]:
+            close = (row["close"].get(BENCHMARKS["us"][0]) or {}).get("close")
+            if close:
+                days["us"][row["date"]] = [None, close]
+    for path in _months("global-market", "indices", root):
+        doc = _read(path)
+        for values in doc["indices"]:
+            row = dict(zip(doc["columns"], values))
+            for market, (symbol, _) in BENCHMARKS.items():
+                if row["symbol"] == symbol and row.get("close") and row.get("finalized") is not False:
+                    days[market][row["date"]] = [row.get("open"), row["close"]]
+    return {market: {"sym": symbol, "name": name, "rows": [[d, *days[market][d]] for d in sorted(days[market])]}
+            for market, (symbol, name) in BENCHMARKS.items()}
+
+
 def write_site(output_dir, root=ROOT):
     """寫出四類的個股檔，回傳 {領域: 檔數}。"""
     counts = {}
@@ -86,6 +111,8 @@ def write_site(output_dir, root=ROOT):
                 json.dump({"sym": symbol, "asof": rows[-1][0], "currency": currency, "fields": FIELDS, "rows": rows,
                            "actions": actions.get(symbol, []), "dividends": dividends.get(symbol, [])}, f, ensure_ascii=False, separators=(",", ":"))
         counts[domain] = len(series)
+    with open(os.path.join(str(output_dir), "data", "benchmark.json"), "w", encoding="utf-8") as f:
+        json.dump(load_benchmarks(root), f, ensure_ascii=False, separators=(",", ":"))
     return counts
 
 

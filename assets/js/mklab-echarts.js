@@ -29,12 +29,12 @@
   }
 
   /** 回測結果 → 上半資產曲線、下半回撤曲線。r = runStrategy／rebalance／rotate 的回傳值 */
-  function equityCurve(el, r, holdName) {
-    const names = ['此策略', holdName], runs = [r.strategy, r.hold];
+  function equityCurve(el, r, holdName, benchName) {
+    const names = ['此策略', holdName].concat(r.bench ? [benchName] : []), runs = [r.strategy, r.hold].concat(r.bench ? [r.bench] : []);
     const values = runs.map(x => x.equity.slice(1).map(v => Math.round(v)));
     const drops = runs.map(x => global.MKLAB.backtest.drawdownSeries(x.equity).slice(1).map(v => +v.toFixed(2)));
     mount(el, () => {
-      const colors = [token('--accent', '#3b82f6'), token('--muted', '#9aa0a6')];
+      const colors = [token('--accent', '#3b82f6'), token('--muted', '#9aa0a6'), '#f59e0b'];
       const text = token('--muted', '#9aa0a6'), line = token('--border', '#333');
       const left = narrow(el) ? 56 : 72;
       const series = [];
