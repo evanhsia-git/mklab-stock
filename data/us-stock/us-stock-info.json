@@ -8,9 +8,9 @@
   "record_count": 525,
   "source": "yfinance (免 key)，從 data/us/us-stocks.json 匯入",
   "as_of": "2026-12-31",
-  "fetched_at": "2026-12-31 21:18:02 UTC",
+  "fetched_at": "2026-12-31 23:13:07 UTC",
   "returns_as_of": "2026-12-31",
-  "published_at": "2027-01-01 05:46:57"
+  "published_at": "2027-01-01 07:39:35"
  },
  "items": [
   {
@@ -9008,12 +9008,12 @@
   {
    "sym": "CBOE",
    "name": "Cboe Global Markets, Inc.",
-   "pe": 27.459785,
-   "pb": 6.7947,
+   "pe": 27.392881,
+   "pb": 6.7781,
    "roe": 27.39,
    "eps": 14.05,
    "div": 0.89,
-   "market_cap": 40251645952,
+   "market_cap": 40153575424,
    "sector": "Financial Services",
    "industry": "Financial Data & Stock Exchanges",
    "52w_high": 391.37,
