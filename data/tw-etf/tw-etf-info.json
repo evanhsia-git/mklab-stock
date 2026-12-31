@@ -9,7 +9,7 @@
     "record_count": 376,
     "last_updated": "2026-12-31",
     "as_of": "2026-12-31",
-    "published_at": "2026-12-31T01:32:34+08:00",
+    "published_at": "2026-12-31T19:13:34+08:00",
     "source": "TWSE ETF投資篩選器（官方 CSV）＋ TPEx ETF投資篩選器（官方 api/etfFilter）；自動化優先、失敗由人工 CSV 備援"
   },
   "items": [
@@ -90,7 +90,7 @@
         }
       },
       "short_name": "主動國泰動能高息",
-      "units": 2485140000,
+      "units": 2478640000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -199,7 +199,7 @@
         }
       },
       "short_name": "主動摩根台灣鑫收",
-      "units": 392395000,
+      "units": 393395000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -367,7 +367,7 @@
         }
       },
       "short_name": "主動統一升級50",
-      "units": 14390019000,
+      "units": 14387019000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -530,7 +530,7 @@
         }
       },
       "short_name": "主動富邦台灣龍耀",
-      "units": 2809245000,
+      "units": 2806745000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -1376,7 +1376,7 @@
         }
       },
       "short_name": "主動復華台灣新星",
-      "units": 946618000,
+      "units": 973118000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -1482,7 +1482,7 @@
         }
       },
       "short_name": "主動施羅德AI台股",
-      "units": 24509000,
+      "units": 25509000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -1945,7 +1945,7 @@
         }
       },
       "short_name": "元大台灣50",
-      "units": 27163000000,
+      "units": 27169000000,
       "dividend_yield_pct": 1.65,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -2120,7 +2120,7 @@
         }
       },
       "short_name": "富邦科技",
-      "units": 2675500000,
+      "units": 2676500000,
       "dividend_yield_pct": 2.12,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -2228,7 +2228,7 @@
         }
       },
       "short_name": "元大科技市值",
-      "units": 268904000,
+      "units": 270404000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -2448,7 +2448,7 @@
         }
       },
       "short_name": "元大高股息",
-      "units": 16021534000,
+      "units": 16081534000,
       "dividend_yield_pct": 10.18,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -2612,7 +2612,7 @@
         }
       },
       "short_name": "元大寶滬深",
-      "units": 90116000,
+      "units": 89616000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -3167,7 +3167,7 @@
         }
       },
       "short_name": "富邦台50",
-      "units": 1984540000,
+      "units": 1985040000,
       "dividend_yield_pct": 3.95,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -3327,7 +3327,7 @@
         }
       },
       "short_name": "元大台灣50正2",
-      "units": 11467348000,
+      "units": 11459848000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -3409,7 +3409,7 @@
         }
       },
       "short_name": "元大台灣50反1",
-      "units": 2296207730,
+      "units": 2278707730,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -3952,7 +3952,7 @@
         }
       },
       "short_name": "元大滬深300正2",
-      "units": 805106000,
+      "units": 804106000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -6884,7 +6884,7 @@
         }
       },
       "short_name": "富邦臺灣加權正2",
-      "units": 130786000,
+      "units": 128286000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -7136,7 +7136,7 @@
         }
       },
       "short_name": "元大美債20正2",
-      "units": 1154076000,
+      "units": 1155076000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -7725,7 +7725,7 @@
         }
       },
       "short_name": "國泰20年美債正2",
-      "units": 447615000,
+      "units": 448115000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -8076,7 +8076,7 @@
         }
       },
       "short_name": "期街口S&P黃豆",
-      "units": 37166000,
+      "units": 36166000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -8484,7 +8484,7 @@
         }
       },
       "short_name": "期元大S&P日圓正2",
-      "units": 109770853,
+      "units": 110770853,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -9065,7 +9065,7 @@
         }
       },
       "short_name": "復華富時不動產",
-      "units": 6202011000,
+      "units": 6197511000,
       "dividend_yield_pct": 12.06,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -9365,7 +9365,7 @@
         }
       },
       "short_name": "期街口布蘭特正2",
-      "units": 41691793,
+      "units": 41191793,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -10461,7 +10461,7 @@
         }
       },
       "short_name": "中信中國50正2",
-      "units": 779657000,
+      "units": 779157000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -11653,7 +11653,7 @@
         }
       },
       "short_name": "國泰US短期公債",
-      "units": 352744000,
+      "units": 358744000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -11735,7 +11735,7 @@
         }
       },
       "short_name": "國泰網路資安",
-      "units": 40988000,
+      "units": 41488000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -12112,7 +12112,7 @@
         }
       },
       "short_name": "中信中國高股息",
-      "units": 1703349000,
+      "units": 1699849000,
       "dividend_yield_pct": 6.53,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -12195,7 +12195,7 @@
         }
       },
       "short_name": "富邦越南",
-      "units": 541238000,
+      "units": 547238000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -13017,7 +13017,7 @@
         }
       },
       "short_name": "富邦特選高股息30",
-      "units": 1392025000,
+      "units": 1391525000,
       "dividend_yield_pct": 5.25,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -13632,7 +13632,7 @@
         }
       },
       "short_name": "富邦入息REITs+",
-      "units": 31916000,
+      "units": 31416000,
       "dividend_yield_pct": 3.53,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -13714,7 +13714,7 @@
         }
       },
       "short_name": "國泰數位支付服務",
-      "units": 126704000,
+      "units": 126204000,
       "dividend_yield_pct": 8.96,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -14791,7 +14791,7 @@
         }
       },
       "short_name": "國泰台灣領袖50",
-      "units": 2181686000,
+      "units": 2183186000,
       "dividend_yield_pct": 11.63,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -15201,7 +15201,7 @@
         }
       },
       "short_name": "群益半導體收益",
-      "units": 2368897000,
+      "units": 2370397000,
       "dividend_yield_pct": 19.17,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -15995,7 +15995,7 @@
         }
       },
       "short_name": "元大台灣價值高息",
-      "units": 4911365000,
+      "units": 4909365000,
       "dividend_yield_pct": 5.08,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -16619,7 +16619,7 @@
         }
       },
       "short_name": "復華日本龍頭",
-      "units": 182928000,
+      "units": 182428000,
       "dividend_yield_pct": 15.45,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -16883,7 +16883,7 @@
         }
       },
       "short_name": "群益優選非投等債",
-      "units": 4500675000,
+      "units": 4520675000,
       "dividend_yield_pct": 7.79,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -17230,7 +17230,7 @@
         }
       },
       "short_name": "FT臺灣永續高息",
-      "units": 738511000,
+      "units": 736511000,
       "dividend_yield_pct": 10.51,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -17312,7 +17312,7 @@
         }
       },
       "short_name": "台新AI優息動能",
-      "units": 197920000,
+      "units": 196920000,
       "dividend_yield_pct": 9.42,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -17576,7 +17576,7 @@
         }
       },
       "short_name": "元大航太防衛科技",
-      "units": 342492000,
+      "units": 341992000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -17658,7 +17658,7 @@
         }
       },
       "short_name": "野村美國研發龍頭",
-      "units": 48677000,
+      "units": 48177000,
       "dividend_yield_pct": 5.8,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -18172,7 +18172,7 @@
         }
       },
       "short_name": "聯邦台精彩50",
-      "units": 220892000,
+      "units": 227892000,
       "dividend_yield_pct": 11.96,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -18259,7 +18259,7 @@
         }
       },
       "short_name": "台新美國電力基建",
-      "units": 529816000,
+      "units": 528816000,
       "dividend_yield_pct": 2.84,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -19009,7 +19009,7 @@
         }
       },
       "short_name": "凱基台灣TOP50",
-      "units": 16415844000,
+      "units": 16436844000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -19097,7 +19097,7 @@
         }
       },
       "short_name": "國泰日本不動產",
-      "units": 194936000,
+      "units": 192436000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -19383,7 +19383,7 @@
         }
       },
       "short_name": "主動統一台股增長",
-      "units": 12083709000,
+      "units": 12082209000,
       "dividend_yield_pct": 7.25,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -19475,7 +19475,7 @@
         }
       },
       "short_name": "平衡凱基雙核收息",
-      "units": 275761000,
+      "units": 277761000,
       "dividend_yield_pct": 6.78,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -19843,7 +19843,7 @@
         }
       },
       "short_name": "貝萊德世界股票",
-      "units": 1006804000,
+      "units": 1008304000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -20005,7 +20005,7 @@
         }
       },
       "short_name": "中信台日韓PCB",
-      "units": 1762045000,
+      "units": 1769045000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -20094,7 +20094,7 @@
         }
       },
       "short_name": "大華韓國KOSPI50",
-      "units": 483370000,
+      "units": 485370000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -20504,7 +20504,7 @@
         }
       },
       "short_name": "中信金屬及礦業",
-      "units": 25173000,
+      "units": 23673000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -20893,7 +20893,7 @@
         }
       },
       "short_name": "貝萊德世界黃金",
-      "units": 39986000,
+      "units": 40986000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -21417,7 +21417,7 @@
         }
       },
       "short_name": "主動聯博全球非投",
-      "units": 1185057000,
+      "units": 1193057000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -21593,7 +21593,7 @@
         }
       },
       "short_name": "群益ESG投等債0-5",
-      "units": 822501000,
+      "units": 828001000,
       "dividend_yield_pct": 5.73,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -21760,7 +21760,7 @@
         }
       },
       "short_name": "主動台新優勢成長",
-      "units": 148643000,
+      "units": 156143000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -21856,7 +21856,7 @@
         }
       },
       "short_name": "主動統一全球創新",
-      "units": 2738437000,
+      "units": 2737437000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": "其他等",
@@ -22023,7 +22023,7 @@
         }
       },
       "short_name": "主動元大AI新經濟",
-      "units": 1966522000,
+      "units": 1964022000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -22116,7 +22116,7 @@
         }
       },
       "short_name": "主動復華未來50",
-      "units": 4563916000,
+      "units": 4584916000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -22214,7 +22214,7 @@
         }
       },
       "short_name": "貝萊德A級公司債",
-      "units": 460328000,
+      "units": 460828000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -22305,7 +22305,7 @@
         }
       },
       "short_name": "主動群益科技創新",
-      "units": 3240455000,
+      "units": 3250955000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -22388,7 +22388,7 @@
         }
       },
       "short_name": "主動安聯台灣",
-      "units": 783591000,
+      "units": 784591000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": "其他等",
@@ -23095,7 +23095,7 @@
         }
       },
       "short_name": "元大美債20年",
-      "units": 5664692000,
+      "units": 5668192000,
       "dividend_yield_pct": 4.23,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -23208,7 +23208,7 @@
         }
       },
       "short_name": "國泰20年美債",
-      "units": 3765380380,
+      "units": 3799380380,
       "dividend_yield_pct": 4.16,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -23620,7 +23620,7 @@
         }
       },
       "short_name": "富邦美債20年",
-      "units": 600181000,
+      "units": 630681000,
       "dividend_yield_pct": 4.08,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -24804,7 +24804,7 @@
         }
       },
       "short_name": "富邦全球投等債",
-      "units": 2331971000,
+      "units": 2332471000,
       "dividend_yield_pct": 5.86,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -25026,7 +25026,7 @@
         }
       },
       "short_name": "富邦A級公司債",
-      "units": 2596464000,
+      "units": 2596964000,
       "dividend_yield_pct": 5.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -26129,7 +26129,7 @@
         }
       },
       "short_name": "國泰A級公司債",
-      "units": 2680589000,
+      "units": 2681089000,
       "dividend_yield_pct": 5.15,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -26237,7 +26237,7 @@
         }
       },
       "short_name": "群益25年美債",
-      "units": 1550000000,
+      "units": 1557000000,
       "dividend_yield_pct": 4.54,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -26456,7 +26456,7 @@
         }
       },
       "short_name": "中信高評級公司債",
-      "units": 3298290000,
+      "units": 3302290000,
       "dividend_yield_pct": 5.02,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -26668,7 +26668,7 @@
         }
       },
       "short_name": "凱基AAA至A公司債",
-      "units": 2155650000,
+      "units": 2186150000,
       "dividend_yield_pct": 5.22,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -27686,7 +27686,7 @@
         }
       },
       "short_name": "復華公司債A3",
-      "units": 497100000,
+      "units": 504100000,
       "dividend_yield_pct": 5.53,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -28013,7 +28013,7 @@
         }
       },
       "short_name": "中信美國公債20年",
-      "units": 1441098000,
+      "units": 1474598000,
       "dividend_yield_pct": 4.64,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -29239,7 +29239,7 @@
         }
       },
       "short_name": "統一美債10年Aa-A",
-      "units": 176634000,
+      "units": 181634000,
       "dividend_yield_pct": 5.09,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -29611,7 +29611,7 @@
         }
       },
       "short_name": "群益0-1年美債",
-      "units": 41011000,
+      "units": 43011000,
       "dividend_yield_pct": 5.69,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -29999,7 +29999,7 @@
         }
       },
       "short_name": "中信美國公債0-1",
-      "units": 114722000,
+      "units": 122222000,
       "dividend_yield_pct": 4.71,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -30274,7 +30274,7 @@
         }
       },
       "short_name": "復華中國5G",
-      "units": 184788000,
+      "units": 185788000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -30955,7 +30955,7 @@
         }
       },
       "short_name": "統一美債20年",
-      "units": 2497398000,
+      "units": 2572898000,
       "dividend_yield_pct": 4.21,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -31059,7 +31059,7 @@
         }
       },
       "short_name": "國泰10Y+金融債",
-      "units": 6771958000,
+      "units": 6778458000,
       "dividend_yield_pct": 5.51,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -31173,7 +31173,7 @@
         }
       },
       "short_name": "群益ESG投等債20+",
-      "units": 16021805000,
+      "units": 16036305000,
       "dividend_yield_pct": 6.04,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -31369,7 +31369,7 @@
         }
       },
       "short_name": "中信優息投資級債",
-      "units": 4279427000,
+      "units": 4285927000,
       "dividend_yield_pct": 5.53,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -31566,7 +31566,7 @@
         }
       },
       "short_name": "中信日本商社",
-      "units": 438431000,
+      "units": 438931000,
       "dividend_yield_pct": 0.0,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -31995,7 +31995,7 @@
         }
       },
       "short_name": "統一ESG投等債15+",
-      "units": 102732000,
+      "units": 109732000,
       "dividend_yield_pct": 5.93,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -33139,7 +33139,7 @@
         }
       },
       "short_name": "第一金優選非投債",
-      "units": 1459613000,
+      "units": 1460613000,
       "dividend_yield_pct": 8.48,
       "yield_as_of": "2026-12-30",
       "ind": null,
@@ -33906,7 +33906,7 @@
         }
       },
       "short_name": "主動貝萊德優投等",
-      "units": 113732000,
+      "units": 114732000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -34108,7 +34108,7 @@
         }
       },
       "short_name": "野村10+澳洲公債",
-      "units": 69827000,
+      "units": 70327000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -34773,7 +34773,7 @@
         }
       },
       "short_name": "主動復華金融股息",
-      "units": 423609000,
+      "units": 422109000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -34865,7 +34865,7 @@
         }
       },
       "short_name": "主動聯博全球高息",
-      "units": 32852000,
+      "units": 31852000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
@@ -35033,7 +35033,7 @@
         }
       },
       "short_name": "華南永昌娛樂科技",
-      "units": 44089000,
+      "units": 39089000,
       "dividend_yield_pct": null,
       "yield_as_of": null,
       "ind": null,
