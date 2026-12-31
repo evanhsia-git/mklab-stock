@@ -16,10 +16,10 @@
   ];
   const CAT_LABELS = Object.fromEntries(CAT_OPTIONS);
 
-  // 條件欄位 id（頁面上同名的 input／select）；值一律為字串，'' 或 'any' ＝不限
-  const FIELDS = ['e_grade','e_score','e_fee','e_aum','e_val','e_ben','e_prem','e_age','e_div','e_freq','e_period','e_perf',
-    'e_rsi','e_ma','e_kd','e_pos','e_hold','e_holdw','e_top10','e_issuer'];
-  const SELECT_DEFAULTS = { e_grade:'any', e_freq:'any', e_period:'chg_3m', e_ma:'any', e_kd:'any', e_pos:'any', e_issuer:'any' };
+  // 條件欄位清單在 filter-fields.js（頁面欄位也由它產生）；值一律為字串，'' 或 'any' ＝不限
+  const DEFS = global.MKLAB.filterFields.LISTS.etf;
+  const FIELDS = DEFS.map(f => f.id);
+  const SELECT_DEFAULTS = Object.fromEntries(DEFS.filter(f => f.options).map(f => [f.id, f.value || 'any']));
 
   // 模板內容在 strategy-templates.js
   const TEMPLATES = global.MKLAB.strategyTemplates.byId('etf');
