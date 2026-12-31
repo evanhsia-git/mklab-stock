@@ -148,7 +148,7 @@
     return p;
   }
 
-  /** 大盤指數日線（建置網站時產生）：{ name, rows: [{ d, o, c }] }；讀取失敗回傳 null */
+  /** 大盤指數日線（建置網站時產生）：{ name, rows: [{ d, o, c }], tr: 含息版或 null }；讀取失敗回傳 null */
   let _benchCache = null;
   function loadBenchmark(us) {
     if (!_benchCache) {
@@ -158,7 +158,11 @@
     }
     return _benchCache.then(function (doc) {
       const m = doc && doc[us ? 'us' : 'tw'];
-      return m && m.rows.length ? { name: m.name, rows: m.rows.map(function (x) { return { d: x[0], o: x[1], c: x[2] }; }) } : null;
+      const series = function (s) {
+        return s && s.rows && s.rows.length ? { name: s.name, rows: s.rows.map(function (x) { return { d: x[0], o: x[1], c: x[2] }; }) } : null;
+      };
+      const price = series(m);
+      return price && Object.assign(price, { tr: series(m.tr) });
     });
   }
 

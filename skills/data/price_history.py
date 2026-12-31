@@ -73,6 +73,7 @@ def load_dividends(domain, root=ROOT):
 
 
 BENCHMARKS = {"tw": ("^TWII", "加權指數"), "us": ("^GSPC", "S&P 500")}
+TOTAL_RETURN_NAMES = {"tw": "加權報酬指數", "us": "S&P 500 總報酬指數"}  # 含股息，回測「含息」時用
 
 
 def load_benchmarks(root=ROOT):
@@ -93,7 +94,10 @@ def load_benchmarks(root=ROOT):
             for market, (symbol, _) in BENCHMARKS.items():
                 if row["symbol"] == symbol and row.get("close") and row.get("finalized") is not False:
                     days[market][row["date"]] = [row.get("open"), row["close"]]
-    return {market: {"sym": symbol, "name": name, "rows": [[d, *days[market][d]] for d in sorted(days[market])]}
+    path = os.path.join(root, "data", "benchmark-tr.json")
+    total = _read(path) if os.path.exists(path) else {}
+    return {market: {"sym": symbol, "name": name, "rows": [[d, *days[market][d]] for d in sorted(days[market])],
+                     "tr": {"name": TOTAL_RETURN_NAMES[market], "rows": [[d, None, c] for d, c in total.get(market) or []]}}
             for market, (symbol, name) in BENCHMARKS.items()}
 
 

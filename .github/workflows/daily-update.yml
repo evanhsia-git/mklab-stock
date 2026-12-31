@@ -866,6 +866,11 @@ jobs:
         run: |
           python skills/data/fetch_global_history.py
 
+      # 回測「含息」的大盤基準。台股傍晚班、美股早班各更新一次；失敗保留既有資料
+      - name: 含息大盤（報酬指數）
+        if: env.RAN_TASKS != ''
+        run: python skills/data/fetch_total_return.py || echo "::warning::報酬指數更新失敗，保留既有資料"
+
       # 每班都算：只採用已收盤的美股交易日，內容沒變就不改檔。失敗時保留既有資料
       - name: 美股恐懼與貪婪（本站自算）
         if: env.RAN_TASKS != ''
