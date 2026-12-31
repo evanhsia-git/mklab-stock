@@ -693,6 +693,10 @@ class StockList(unittest.TestCase):
             days = verify_no_close.load_snapshots()
         self.assertEqual(days, [("2026-12-01", {"1101": 1.0, "2330": 2.0}), ("2026-12-02", {"2330": 3.0, "1101": None})])
 
+    def test_daily_rebuild_keeps_official_ratios(self):
+        import fetch_data
+        self.assertLessEqual({"gross_margin", "net_margin", "debt_ratio"}, set(fetch_data.OFFICIAL_KEYS))
+
 
 if __name__ == "__main__":
     unittest.main()
