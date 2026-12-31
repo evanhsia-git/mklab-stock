@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "data"))
 
+import build_summary  # noqa: E402
 import price_history
 import stock_list  # noqa: E402
 import valuation_history
@@ -338,6 +339,7 @@ def main() -> None:
     print(f"US OHLC series: {write_us_ohlc(OUTPUT)} symbols.")
     print(f"Market closes: {write_market_closes(OUTPUT)}.")
     print(f"Per-symbol history: {price_history.write_site(OUTPUT, ROOT)}.")
+    print(f"Summaries: {build_summary.write_site(str(OUTPUT))} files.")
     print(f"Valuation bands: {valuation_history.write_site(OUTPUT, str(ROOT))} symbols.")
     print(f"From month files: {web_from_months.write_site(OUTPUT, str(ROOT))}.")
     subprocess.run(["node", str(Path(__file__).with_name("build_strategy_signals.js")), str(OUTPUT)], check=True)

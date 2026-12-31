@@ -698,9 +698,9 @@ async function t(name, fn) {
     let release;
     const gate = new Promise(r => { release = r; });
     const env = makeEnv(() => gate.then(() => ok({ meta: {}, stocks: [] })));
-    const p1 = env.win.MKLAB.data.json('stocks');
-    const p2 = env.win.MKLAB.data.json('stocks');
-    const p3 = env.win.MKLAB.data.stocks();
+    const p1 = env.win.MKLAB.data.json('etf-meta');
+    const p2 = env.win.MKLAB.data.json('etf-meta');
+    const p3 = env.win.MKLAB.data.json('etf-meta');
     assert.strictEqual(env.calls.length, 1, `在回應前就發了 ${env.calls.length} 次請求`);
     release();
     await Promise.all([p1, p2, p3]);
@@ -725,17 +725,17 @@ async function t(name, fn) {
 
   await t('路徑要用相對的 data/ 前綴（配合 <base href>，不可變絕對路徑）', async () => {
     const env = makeEnv(() => ok({}));
-    await env.win.MKLAB.data.json('stocks');
-    assert.strictEqual(env.calls[0].url, 'data/stocks.json', `實際 url=${env.calls[0].url}`);
+    await env.win.MKLAB.data.json('etf-meta');
+    assert.strictEqual(env.calls[0].url, 'data/etf-meta.json', `實際 url=${env.calls[0].url}`);
     await env.win.MKLAB.data.json('digest/digest-2026-11');
     assert.strictEqual(env.calls[1].url, 'data/digest/digest-2026-11.json');
   });
 
   await t('已快取後再呼叫：不再發出請求', async () => {
     const env = makeEnv(() => ok({ meta: {}, stocks: [] }));
-    await env.win.MKLAB.data.json('stocks');
-    await env.win.MKLAB.data.json('stocks');
-    await env.win.MKLAB.data.stocks();
+    await env.win.MKLAB.data.json('etf-meta');
+    await env.win.MKLAB.data.json('etf-meta');
+    await env.win.MKLAB.data.json('etf-meta');
     assert.strictEqual(env.calls.length, 1, `重複呼叫後累計 ${env.calls.length} 次請求`);
   });
 
@@ -757,10 +757,31 @@ async function t(name, fn) {
 
   await t('clearCache 之後會重新抓（除錯用行為不可壞掉）', async () => {
     const env = makeEnv(() => ok({ meta: {}, stocks: [{ sym: '2330' }] }));
-    await env.win.MKLAB.data.json('stocks');
+    await env.win.MKLAB.data.json('etf-meta');
     env.win.MKLAB.data.clearCache();
-    await env.win.MKLAB.data.json('stocks');
+    await env.win.MKLAB.data.json('etf-meta');
     assert.strictEqual(env.calls.length, 2, `clearCache 後只發了 ${env.calls.length} 次請求`);
+  });
+
+  await t('台股總表由兩份 summary 合併（市值大到小），不讀 stocks.json', async () => {
+    const env = makeEnv(url => ok(url.includes('tw-etf')
+      ? { meta: { as_of: '2026-12-29' }, items: [{ sym: '0050', market_cap: 5 }] }
+      : { meta: { as_of: '2026-12-29' }, items: [{ sym: '1101', market_cap: 1 }, { sym: '2330', market_cap: 9 }] }));
+    const [d, rows] = await Promise.all([env.win.MKLAB.data.json('stocks'), env.win.MKLAB.data.stocks()]);
+    assert.deepStrictEqual(rows.map(r => r.sym), ['2330', '0050', '1101']);
+    assert.deepStrictEqual([d.meta.as_of, d.meta.count, env.calls.length], ['2026-12-29', 3, 2]);
+  });
+
+  await t('summary 缺任一份或日期不同時改讀舊 stocks.json', async () => {
+    for (const etf of [null, { meta: { as_of: '2026-12-28' }, items: [{ sym: '0050' }] }]) {
+      const env = makeEnv(url => {
+        if (url === 'data/stocks.json') return ok({ meta: { as_of: '2026-12-29' }, stocks: [{ sym: 'OLD' }] });
+        if (url.includes('tw-etf')) return etf ? ok(etf) : Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+        return ok({ meta: { as_of: '2026-12-29' }, items: [{ sym: '2330' }] });
+      });
+      const d = await env.win.MKLAB.data.json('stocks');
+      assert.strictEqual(d.stocks[0].sym, 'OLD');
+    }
   });
 
   await t('stocks.json 必須「原樣通過」：前端不得改寫 roe / roa / eps', async () => {
