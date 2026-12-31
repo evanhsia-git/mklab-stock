@@ -22,7 +22,8 @@ sys.path.insert(0, str(ROOT / "skills" / "data"))
 
 import price_history
 import stock_list  # noqa: E402
-import valuation_history  # noqa: E402
+import valuation_history
+import web_from_months  # noqa: E402
 
 OUTPUT = Path(os.environ.get("PAGES_OUTPUT_DIR", ROOT.parent / (ROOT.name + "-pages-site"))).resolve()
 ITERATIONS = 600_000
@@ -338,6 +339,7 @@ def main() -> None:
     print(f"Market closes: {write_market_closes(OUTPUT)}.")
     print(f"Per-symbol history: {price_history.write_site(OUTPUT, ROOT)}.")
     print(f"Valuation bands: {valuation_history.write_site(OUTPUT, str(ROOT))} symbols.")
+    print(f"From month files: {web_from_months.write_site(OUTPUT, str(ROOT))}.")
     subprocess.run(["node", str(Path(__file__).with_name("build_strategy_signals.js")), str(OUTPUT)], check=True)
     audit_status = write_audit_status(OUTPUT)
     print(f"Build-time audit status: {audit_status['status']} ({audit_status['reason']}).")

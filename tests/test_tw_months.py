@@ -697,6 +697,30 @@ class StockList(unittest.TestCase):
         import fetch_data
         self.assertLessEqual({"gross_margin", "net_margin", "debt_ratio"}, set(fetch_data.OFFICIAL_KEYS))
 
+class WebFromMonths(unittest.TestCase):
+    def test_site_files_come_from_months_and_keep_other_sections(self):
+        import web_from_months as w
+        data = {"indices": [{"symbol": "^TWII", "date": "2026-12-01", "open": 1, "high": 3, "low": 1, "close": 2},
+                            {"symbol": "^DJI", "date": "2026-12-01", "open": 9, "high": 9, "low": 9, "close": 9}],
+                "financials": [{"symbol": "1101", "report_date": "2026-11-30", "revenue_month": 5,
+                                "revenue_month_yoy_pct": 1.5, "revenue_cum_yoy_pct": 2}],
+                "market_data": [{"symbol": "1101", "date": "2026-12-01", "margin_bal": 7, "short_bal": 0}]}
+        with tempfile.TemporaryDirectory() as out:
+            os.makedirs(os.path.join(out, "data"))
+            with open(os.path.join(out, "data", "market-extras.json"), "w", encoding="utf-8") as f:
+                json.dump({"halts": {"1": {}}, "margin": {"9926": {"fin_bal": 4}}}, f)
+            with mock.patch.object(w, "_rows", lambda root, domain, category, key: iter(data[key])):
+                counts = w.write_site(out)
+            with open(os.path.join(out, "data", "market-extras.json"), encoding="utf-8") as f:
+                extras = json.load(f)
+            with open(os.path.join(out, "data", "twii_kdata.js"), encoding="utf-8") as f:
+                kline = f.read()
+        self.assertEqual(counts, {"twii": 1, "revenue": 1, "margin": 1})
+        self.assertEqual(extras["halts"], {"1": {}})
+        self.assertEqual(extras["revenue"]["1101"], {"ym": "2026-11", "month": 5, "yoy": 1.5, "ytd_yoy": 2})
+        self.assertEqual(extras["margin"], {"9926": {"fin_bal": 4}, "1101": {"fin_bal": 7, "sec_bal": 0}})
+        self.assertTrue(kline.startswith('const TWII_KDATA=[{"time":"2026-12-01","open":1,'))
+
 
 if __name__ == "__main__":
     unittest.main()
