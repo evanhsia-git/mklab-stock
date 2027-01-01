@@ -242,6 +242,8 @@
     ma10:  { label:'MA10',  type:'num', sortable:true, fmt:r=>r.ma10!=null?Number(r.ma10).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
     ma30:  { label:'MA30',  type:'num', sortable:true, fmt:r=>r.ma30!=null?Number(r.ma30).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
     ma20:  { label:'MA20',  type:'num', sortable:true, fmt:r=>r.ma20!=null?Number(r.ma20).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
+    ma50:  { label:'MA50',  type:'num', sortable:true, fmt:r=>r.ma50!=null?Number(r.ma50).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
+    ma200: { label:'MA200',  type:'num', sortable:true, fmt:r=>r.ma200!=null?Number(r.ma200).toLocaleString(undefined,{maximumFractionDigits:2}):'-' },
   };
 
   // 漲跌顏色（全站唯一來源，台灣慣例）：漲＝up（紅）、跌＝down（綠）、持平＝flat（中性）、無資料＝''。
