@@ -1,0 +1,4027 @@
+{
+  "meta": {
+    "data_domain": "us-etf",
+    "data_category": "holdings",
+    "as_of": "2027-01-02",
+    "published_at": "2027-01-02 01:32:41",
+    "source": "發行人公開持股與備援來源（逐檔見 meta.funds）",
+    "schema_version": "1.0.0",
+    "record_count": 662,
+    "month": "2027-01",
+    "market": "US",
+    "update_frequency": "monthly",
+    "funds": {
+      "VOO": {
+        "report_date": "2026-11-30",
+        "report_date_basis": "source",
+        "fetched_at": "2027-01-02",
+        "count": 501,
+        "weight_total_pct": 98.1,
+        "source": "https://investor.vanguard.com/irr/funds/profile/VOO-AdditionalFundData",
+        "attribution": null
+      },
+      "DIA": {
+        "report_date": "2026-12-30",
+        "report_date_basis": "source",
+        "fetched_at": "2027-01-02",
+        "count": 30,
+        "weight_total_pct": 99.97,
+        "source": "https://www.ssga.com/us/en/intermediary/etfs/library-content/products/fund-data/etfs/us/holdings-daily-us-en-dia.xlsx",
+        "attribution": null
+      },
+      "QQQ": {
+        "report_date": "2027-01-01",
+        "report_date_basis": "source",
+        "fetched_at": "2027-01-02",
+        "count": 101,
+        "weight_total_pct": 99.83,
+        "source": "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF",
+        "attribution": null
+      },
+      "SOXX": {
+        "report_date": "2027-01-02",
+        "report_date_basis": "fetched_at",
+        "fetched_at": "2027-01-02",
+        "count": 30,
+        "weight_total_pct": 99.95,
+        "source": "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf/latest-holdings.csv",
+        "attribution": null
+      }
+    },
+    "pending_funds": []
+  },
+  "holdings": [
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AAPL",
+      "weight_pct": 8.15,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NVDA",
+      "weight_pct": 5.82,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MSFT",
+      "weight_pct": 5.71,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AMZN",
+      "weight_pct": 4.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GOOGL",
+      "weight_pct": 2.73,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AVGO",
+      "weight_pct": 2.43,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "META",
+      "weight_pct": 2.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GOOG",
+      "weight_pct": 2.18,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TSLA",
+      "weight_pct": 1.84,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LLY",
+      "weight_pct": 1.76,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "JPM",
+      "weight_pct": 1.35,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MU",
+      "weight_pct": 1.23,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "V",
+      "weight_pct": 1.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AMD",
+      "weight_pct": 1.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "XOM",
+      "weight_pct": 1.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "JNJ",
+      "weight_pct": 1.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WMT",
+      "weight_pct": 0.91,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MA",
+      "weight_pct": 0.85,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ABBV",
+      "weight_pct": 0.81,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "COST",
+      "weight_pct": 0.76,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CVX",
+      "weight_pct": 0.66,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PG",
+      "weight_pct": 0.63,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PLTR",
+      "weight_pct": 0.61,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CSCO",
+      "weight_pct": 0.61,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KO",
+      "weight_pct": 0.59,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HD",
+      "weight_pct": 0.56,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MRK",
+      "weight_pct": 0.55,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GE",
+      "weight_pct": 0.54,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PANW",
+      "weight_pct": 0.52,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "UNH",
+      "weight_pct": 0.5,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BAC",
+      "weight_pct": 0.5,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "INTC",
+      "weight_pct": 0.46,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PM",
+      "weight_pct": 0.45,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "RTX",
+      "weight_pct": 0.42,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AMAT",
+      "weight_pct": 0.42,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CAT",
+      "weight_pct": 0.41,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TXN",
+      "weight_pct": 0.41,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NFLX",
+      "weight_pct": 0.4,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TMO",
+      "weight_pct": 0.4,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AMGN",
+      "weight_pct": 0.4,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LRCX",
+      "weight_pct": 0.39,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WFC",
+      "weight_pct": 0.39,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LIN",
+      "weight_pct": 0.39,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GS",
+      "weight_pct": 0.38,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CRWD",
+      "weight_pct": 0.38,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IBM",
+      "weight_pct": 0.36,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DIS",
+      "weight_pct": 0.35,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GILD",
+      "weight_pct": 0.34,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ORCL",
+      "weight_pct": 0.34,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GEV",
+      "weight_pct": 0.33,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MS",
+      "weight_pct": 0.32,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MCD",
+      "weight_pct": 0.31,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VZ",
+      "weight_pct": 0.31,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "APH",
+      "weight_pct": 0.31,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "C",
+      "weight_pct": 0.31,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PEP",
+      "weight_pct": 0.31,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KLAC",
+      "weight_pct": 0.3,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ANET",
+      "weight_pct": 0.3,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ABT",
+      "weight_pct": 0.29,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "QCOM",
+      "weight_pct": 0.29,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "UNP",
+      "weight_pct": 0.28,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NEE",
+      "weight_pct": 0.28,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WELL",
+      "weight_pct": 0.28,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ADI",
+      "weight_pct": 0.27,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BLK",
+      "weight_pct": 0.26,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AXP",
+      "weight_pct": 0.26,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "COP",
+      "weight_pct": 0.26,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DE",
+      "weight_pct": 0.26,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PFE",
+      "weight_pct": 0.26,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CRM",
+      "weight_pct": 0.25,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "T",
+      "weight_pct": 0.25,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TJX",
+      "weight_pct": 0.24,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SCHW",
+      "weight_pct": 0.24,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ISRG",
+      "weight_pct": 0.24,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ACN",
+      "weight_pct": 0.23,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DHR",
+      "weight_pct": 0.23,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SPGI",
+      "weight_pct": 0.22,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BA",
+      "weight_pct": 0.21,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PGR",
+      "weight_pct": 0.21,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "UBER",
+      "weight_pct": 0.21,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LOW",
+      "weight_pct": 0.21,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CB",
+      "weight_pct": 0.21,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VRTX",
+      "weight_pct": 0.21,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ETN",
+      "weight_pct": 0.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "STX",
+      "weight_pct": 0.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MO",
+      "weight_pct": 0.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BMY",
+      "weight_pct": 0.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MRVL",
+      "weight_pct": 0.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MCK",
+      "weight_pct": 0.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ADP",
+      "weight_pct": 0.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SBUX",
+      "weight_pct": 0.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LMT",
+      "weight_pct": 0.2,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PLD",
+      "weight_pct": 0.19,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PH",
+      "weight_pct": 0.19,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MDT",
+      "weight_pct": 0.18,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WDC",
+      "weight_pct": 0.18,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SYK",
+      "weight_pct": 0.18,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CME",
+      "weight_pct": 0.18,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "COF",
+      "weight_pct": 0.18,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BKNG",
+      "weight_pct": 0.18,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NEM",
+      "weight_pct": 0.18,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "APP",
+      "weight_pct": 0.17,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SO",
+      "weight_pct": 0.17,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CVS",
+      "weight_pct": 0.17,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SNDK",
+      "weight_pct": 0.17,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MPC",
+      "weight_pct": 0.16,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MRSH",
+      "weight_pct": 0.16,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DUK",
+      "weight_pct": 0.16,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BNY",
+      "weight_pct": 0.16,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ICE",
+      "weight_pct": 0.16,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DELL",
+      "weight_pct": 0.16,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PSX",
+      "weight_pct": 0.15,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MMM",
+      "weight_pct": 0.15,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VLO",
+      "weight_pct": 0.15,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EQIX",
+      "weight_pct": 0.15,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "REGN",
+      "weight_pct": 0.15,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CSX",
+      "weight_pct": 0.15,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NOW",
+      "weight_pct": 0.15,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GD",
+      "weight_pct": 0.15,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "USB",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BX",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WM",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TT",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EMR",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CMCSA",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MRNA",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MSI",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ADBE",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MAR",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PWR",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FTNT",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HWM",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PNC",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GLW",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AMT",
+      "weight_pct": 0.14,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MDLZ",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "UPS",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "JCI",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CDNS",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TRV",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HLT",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WMB",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ELV",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SHW",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SNPS",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TMUS",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "RCL",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EOG",
+      "weight_pct": 0.13,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CEG",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CL",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ECL",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CTAS",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TGT",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ORLY",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SPG",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ABNB",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NOC",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AJG",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GM",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "INTU",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ITW",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NSC",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SLB",
+      "weight_pct": 0.12,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FCX",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AON",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HON",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VRT",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HCA",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MCO",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CI",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "APD",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FDX",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ROST",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AEP",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ALL",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "URI",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KKR",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "COR",
+      "weight_pct": 0.11,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KMB",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TDG",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CAH",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NXPI",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BSX",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MPWR",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CRH",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DASH",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KMI",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TEL",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TRGP",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GWW",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FAST",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MNST",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EW",
+      "weight_pct": 0.1,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "D",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CMI",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HPE",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BDX",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NUE",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TFC",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "APO",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DLR",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DDOG",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BE",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PCAR",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "O",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AFL",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PSA",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IDXX",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "OKE",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HOOD",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AME",
+      "weight_pct": 0.09,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MET",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AZO",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HONA",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SRE",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "A",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CVNA",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ADSK",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PYPL",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "XEL",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ETR",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DAL",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LHX",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HUM",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WAB",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FERG",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "RSG",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KEYS",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LITE",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KDP",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DVN",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NDAQ",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "F",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ROP",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GRMN",
+      "weight_pct": 0.08,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BKR",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "COHR",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EXC",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CMG",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VMRK",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FITB",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MSCI",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WAT",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VYLR",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "STT",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "YUM",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CARR",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VTR",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AMP",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ED",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ROK",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EBAY",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NKE",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AIG",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IQV",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PRU",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TTWO",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "XYZ",
+      "weight_pct": 0.07,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FIX",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "OXY",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VST",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VEEV",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CBRE",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CIEN",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SYY",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DHI",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BIIB",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WEC",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VMC",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GEHC",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CBOE",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FANG",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PEG",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HIG",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ACGL",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TER",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PAYX",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CCL",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CCI",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "OKTA",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IBKR",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KR",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WDAY",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "P",
+      "weight_pct": 0.06,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "UAL",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "RMD",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MTD",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EXR",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MCHP",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ZTS",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NTAP",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WTW",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CNC",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ODFL",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MLM",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EQT",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ADM",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ILMN",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AEE",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PCG",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IRM",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FISV",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DXCM",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NTRS",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MTB",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ARES",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DG",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AWK",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HBAN",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TDY",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LH",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "OTIS",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AXON",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CPAY",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IR",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "STLD",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CINF",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LYV",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VLTO",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DGX",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ATO",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TWLO",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EME",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DTE",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CTSH",
+      "weight_pct": 0.05,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EXPE",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EL",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DLTR",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HPQ",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ULTA",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FLEX",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DRI",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DOV",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PPG",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ES",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VICI",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HAL",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "RJF",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CPRT",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ON",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CNP",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VRSK",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PPL",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CHD",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VRSN",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CFG",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WST",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HSY",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TPR",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EXPD",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "JBL",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CASY",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "STE",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "OMC",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FE",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PHM",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WSM",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EIX",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "Q",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "RF",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "VTRS",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HUBB",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "COIN",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LUV",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SW",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TROW",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "XYL",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PKG",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CMS",
+      "weight_pct": 0.04,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SYF",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BRO",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FOXA",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KHC",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DOW",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IFF",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NI",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PFG",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PTC",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CDW",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GPN",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BR",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AMCR",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EFX",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "STZ",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DD",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ZBH",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "INCY",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BBY",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TSCO",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NRG",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FTV",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EXE",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EVRG",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SWKS",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SBAC",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LNT",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FFIV",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SNA",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KEY",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GIS",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "L",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CF",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ESS",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TSN",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IP",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WRB",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BALL",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "JBHT",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NDSN",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "RVTY",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "KIM",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HST",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IEX",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MAS",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "J",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GPC",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CHTR",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CHRW",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SWK",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CRL",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LDOS",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "APA",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ALLE",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GEN",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AIZ",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LEN",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FSLR",
+      "weight_pct": 0.03,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TYL",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HAS",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TPL",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ZBRA",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "EG",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FICO",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "RL",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FDXF",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WY",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NVR",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LYB",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "INVH",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AVY",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TXT",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FIS",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DOC",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BG",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "RDDT",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SJM",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BAX",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AKAM",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CSGP",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CLX",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MAA",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SMCI",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GDDY",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GNRC",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IVZ",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TRMB",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ECHO",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "JKHY",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PNW",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SOLV",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "REG",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MKC",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HII",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "GL",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "COO",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TKO",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "IT",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DPZ",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PNR",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "TECH",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FDS",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DECK",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ROL",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LII",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AES",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ALGN",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "UDR",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LULU",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BEN",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "BXP",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "LVS",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "CPT",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ALB",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "UHS",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "PODD",
+      "weight_pct": 0.02,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NWSA",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FRT",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HSIC",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NCLH",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "FOX",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "APTV",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "AOS",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ERIE",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "ARE",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MOS",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "HRL",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "WYNN",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "MGM",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "DVA",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "SKYD",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "VOO",
+      "holding_symbol": "NWS",
+      "weight_pct": 0.01,
+      "report_date": "2026-11-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "GS",
+      "weight_pct": 9.552342,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "CAT",
+      "weight_pct": 6.827757,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "AMGN",
+      "weight_pct": 5.623873,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "MSFT",
+      "weight_pct": 5.496385,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "V",
+      "weight_pct": 5.269712,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "TRV",
+      "weight_pct": 4.583868,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "UNH",
+      "weight_pct": 4.15645,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "AAPL",
+      "weight_pct": 4.043233,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "SHW",
+      "weight_pct": 4.01029,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "HD",
+      "weight_pct": 3.859017,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "JPM",
+      "weight_pct": 3.665525,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "AXP",
+      "weight_pct": 3.58525,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "MCD",
+      "weight_pct": 3.43362,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "IBM",
+      "weight_pct": 3.396396,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "GOOGL",
+      "weight_pct": 3.354297,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "AMZN",
+      "weight_pct": 3.232874,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "JNJ",
+      "weight_pct": 3.067448,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "HON",
+      "weight_pct": 2.773464,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "CVX",
+      "weight_pct": 2.534542,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "MMM",
+      "weight_pct": 2.241034,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "PG",
+      "weight_pct": 2.067522,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "BA",
+      "weight_pct": 1.909826,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "CRM",
+      "weight_pct": 1.818967,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "CSCO",
+      "weight_pct": 1.6338,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "MRK",
+      "weight_pct": 1.631659,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "NVDA",
+      "weight_pct": 1.625356,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "DIS",
+      "weight_pct": 1.603831,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "WMT",
+      "weight_pct": 1.466353,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "KO",
+      "weight_pct": 1.119209,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "DIA",
+      "holding_symbol": "NKE",
+      "weight_pct": 0.386151,
+      "report_date": "2026-12-30"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "AAPL",
+      "weight_pct": 7.5486,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MSFT",
+      "weight_pct": 5.2295,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "NVDA",
+      "weight_pct": 5.0044,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "AMZN",
+      "weight_pct": 4.496,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "AVGO",
+      "weight_pct": 4.2494,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "META",
+      "weight_pct": 3.583,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "SPCX",
+      "weight_pct": 3.5655,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "TSLA",
+      "weight_pct": 3.5473,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "AMD",
+      "weight_pct": 3.4355,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MU",
+      "weight_pct": 3.1799,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "WMT",
+      "weight_pct": 3.0643,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ANT",
+      "weight_pct": 2.7861,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "GOOGL",
+      "weight_pct": 2.55,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "GOOG",
+      "weight_pct": 2.3855,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "CSCO",
+      "weight_pct": 2.3568,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "PLTR",
+      "weight_pct": 2.1616,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "COST",
+      "weight_pct": 2.0736,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "PANW",
+      "weight_pct": 1.8788,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "INTC",
+      "weight_pct": 1.3134,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "CRWD",
+      "weight_pct": 1.2365,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "TXN",
+      "weight_pct": 1.1535,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "NFLX",
+      "weight_pct": 1.1394,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "AMGN",
+      "weight_pct": 1.1323,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "LIN",
+      "weight_pct": 1.0198,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "AMAT",
+      "weight_pct": 1.011,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "LRCX",
+      "weight_pct": 0.9598,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "SHOP",
+      "weight_pct": 0.9257,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "GILD",
+      "weight_pct": 0.9045,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "PEP",
+      "weight_pct": 0.8637,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "TMUS",
+      "weight_pct": 0.7959,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "KLAC",
+      "weight_pct": 0.7785,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "QCOM",
+      "weight_pct": 0.7538,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ADI",
+      "weight_pct": 0.753,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "FTNT",
+      "weight_pct": 0.6987,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ISRG",
+      "weight_pct": 0.6641,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "APP",
+      "weight_pct": 0.6614,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "STX",
+      "weight_pct": 0.6137,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MRVL",
+      "weight_pct": 0.6078,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "VRTX",
+      "weight_pct": 0.5783,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "WDC",
+      "weight_pct": 0.5765,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ADP",
+      "weight_pct": 0.5618,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ASML",
+      "weight_pct": 0.5542,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "SBUX",
+      "weight_pct": 0.5364,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "BKNG",
+      "weight_pct": 0.4811,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "REGN",
+      "weight_pct": 0.4644,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MRNA",
+      "weight_pct": 0.4592,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MAR",
+      "weight_pct": 0.4582,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "SNDK",
+      "weight_pct": 0.4367,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "CMCSA",
+      "weight_pct": 0.4299,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "CEG",
+      "weight_pct": 0.4182,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "CSX",
+      "weight_pct": 0.4033,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "CTAS",
+      "weight_pct": 0.3988,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MNST",
+      "weight_pct": 0.382,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MDLZ",
+      "weight_pct": 0.3567,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ADBE",
+      "weight_pct": 0.3503,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "HLT",
+      "weight_pct": 0.3469,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "SNPS",
+      "weight_pct": 0.3457,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "GM",
+      "weight_pct": 0.3391,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ARM",
+      "weight_pct": 0.3369,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ABNB",
+      "weight_pct": 0.3366,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MELI",
+      "weight_pct": 0.3335,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "CDNS",
+      "weight_pct": 0.3275,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "INTU",
+      "weight_pct": 0.3225,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "HON",
+      "weight_pct": 0.321,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "DASH",
+      "weight_pct": 0.3177,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ORLY",
+      "weight_pct": 0.3165,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "DDOG",
+      "weight_pct": 0.3014,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MPWR",
+      "weight_pct": 0.3007,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "AEP",
+      "weight_pct": 0.2998,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "NXPI",
+      "weight_pct": 0.2949,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ROST",
+      "weight_pct": 0.2791,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "KMB",
+      "weight_pct": 0.2707,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "FAST",
+      "weight_pct": 0.2593,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "PDD",
+      "weight_pct": 0.2569,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "IDXX",
+      "weight_pct": 0.2531,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "PCAR",
+      "weight_pct": 0.2503,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "LITE",
+      "weight_pct": 0.2442,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "HONA",
+      "weight_pct": 0.2352,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "XEL",
+      "weight_pct": 0.2259,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "FANG",
+      "weight_pct": 0.2165,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "CCEP",
+      "weight_pct": 0.2161,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "BKR",
+      "weight_pct": 0.2112,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "KDP",
+      "weight_pct": 0.2083,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ADSK",
+      "weight_pct": 0.202,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "PYPL",
+      "weight_pct": 0.2012,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ROP",
+      "weight_pct": 0.1994,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "EXC",
+      "weight_pct": 0.1986,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "FER",
+      "weight_pct": 0.1959,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "PAYX",
+      "weight_pct": 0.1802,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "TRI",
+      "weight_pct": 0.1732,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "TTWO",
+      "weight_pct": 0.1705,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "GEHC",
+      "weight_pct": 0.1589,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MDLN",
+      "weight_pct": 0.1535,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "AXON",
+      "weight_pct": 0.1531,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "ALAB",
+      "weight_pct": 0.15,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "TER",
+      "weight_pct": 0.1494,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "RKLB",
+      "weight_pct": 0.1459,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "WDAY",
+      "weight_pct": 0.1444,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "CPRT",
+      "weight_pct": 0.1397,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "MSTR",
+      "weight_pct": 0.1147,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "QQQ",
+      "holding_symbol": "NBIS",
+      "weight_pct": 0.0991,
+      "report_date": "2027-01-01"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "AVGO",
+      "weight_pct": 9.72,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "AMD",
+      "weight_pct": 8.86,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "MU",
+      "weight_pct": 8.1,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "INTC",
+      "weight_pct": 7.65,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "NVDA",
+      "weight_pct": 7.18,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "MRVL",
+      "weight_pct": 4.37,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "MPWR",
+      "weight_pct": 4.28,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "NXPI",
+      "weight_pct": 4.18,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "ADI",
+      "weight_pct": 4.05,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "TXN",
+      "weight_pct": 4.04,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "KLAC",
+      "weight_pct": 3.77,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "QCOM",
+      "weight_pct": 3.76,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "LRCX",
+      "weight_pct": 3.56,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "AMAT",
+      "weight_pct": 3.52,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "TSM",
+      "weight_pct": 2.9,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "SKHY",
+      "weight_pct": 2.83,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "MCHP",
+      "weight_pct": 2.31,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "TER",
+      "weight_pct": 2.19,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "ALAB",
+      "weight_pct": 1.83,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "ON",
+      "weight_pct": 1.68,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "ASML",
+      "weight_pct": 1.61,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "ENTG",
+      "weight_pct": 1.41,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "MTSI",
+      "weight_pct": 1.06,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "CBRS",
+      "weight_pct": 1.06,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "CRDO",
+      "weight_pct": 0.98,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "TSEM",
+      "weight_pct": 0.88,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "ASX",
+      "weight_pct": 0.83,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "STM",
+      "weight_pct": 0.47,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "UMC",
+      "weight_pct": 0.46,
+      "report_date": "2027-01-02"
+    },
+    {
+      "etf_symbol": "SOXX",
+      "holding_symbol": "ARM",
+      "weight_pct": 0.41,
+      "report_date": "2027-01-02"
+    }
+  ]
+}

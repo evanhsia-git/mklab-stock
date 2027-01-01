@@ -3,160 +3,159 @@
  "index": "費城半導體（近似）",
  "issuer": "iShares (BlackRock)",
  "count": 30,
- "source": "manual_upload:data/raw/official/SOXX_holdings.xls",
- "fetched_at": "2026-12-01T09:51:17.230935+08:00",
- "weight_total_pct": 99.83,
+ "source": "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf/latest-holdings.csv",
+ "fetched_at": "2027-01-02T01:32:41.026466+08:00",
+ "weight_total_pct": 99.95,
  "holdings": [
-  {
-   "ticker": "AMD",
-   "name": "ADVANCED MICRO DEVICES",
-   "weight_pct": 8.88037
-  },
-  {
-   "ticker": "NVDA",
-   "name": "NVIDIA",
-   "weight_pct": 8.19481
-  },
   {
    "ticker": "AVGO",
    "name": "BROADCOM INC",
-   "weight_pct": 7.79088
+   "weight_pct": 9.72
+  },
+  {
+   "ticker": "AMD",
+   "name": "ADVANCED MICRO DEVICES",
+   "weight_pct": 8.86
   },
   {
    "ticker": "MU",
-   "name": "MICRON TECHNOLOGY",
-   "weight_pct": 7.78531
+   "name": "MICRON TECHNOLOGY INC",
+   "weight_pct": 8.1
   },
   {
    "ticker": "INTC",
    "name": "INTEL CORPORATION",
-   "weight_pct": 5.99905
+   "weight_pct": 7.65
   },
   {
-   "ticker": "TXN",
-   "name": "TEXAS INSTRUMENT",
-   "weight_pct": 5.1824
-  },
-  {
-   "ticker": "ADI",
-   "name": "ANALOG DEVICES",
-   "weight_pct": 5.10406
-  },
-  {
-   "ticker": "QCOM",
-   "name": "QUALCOMM",
-   "weight_pct": 4.25639
-  },
-  {
-   "ticker": "KLAC",
-   "name": "KLA",
-   "weight_pct": 3.907
-  },
-  {
-   "ticker": "NXPI",
-   "name": "NXP SEMICONDUCTORS NV",
-   "weight_pct": 3.90124
-  },
-  {
-   "ticker": "AMAT",
-   "name": "APPLIED MATERIAL INC",
-   "weight_pct": 3.65799
-  },
-  {
-   "ticker": "MPWR",
-   "name": "MONOLITHIC POWER SYSTEMS INC",
-   "weight_pct": 3.6499
+   "ticker": "NVDA",
+   "name": "NVIDIA CORP",
+   "weight_pct": 7.18
   },
   {
    "ticker": "MRVL",
    "name": "MARVELL TECHNOLOGY",
-   "weight_pct": 3.62569
+   "weight_pct": 4.37
+  },
+  {
+   "ticker": "MPWR",
+   "name": "MONOLITHIC POWER SYSTEMS",
+   "weight_pct": 4.28
+  },
+  {
+   "ticker": "NXPI",
+   "name": "NXP SEMICONDUCTORS NV",
+   "weight_pct": 4.18
+  },
+  {
+   "ticker": "ADI",
+   "name": "ANALOG DEVICES",
+   "weight_pct": 4.05
+  },
+  {
+   "ticker": "TXN",
+   "name": "TEXAS INSTRUMENT",
+   "weight_pct": 4.04
+  },
+  {
+   "ticker": "KLAC",
+   "name": "KLA",
+   "weight_pct": 3.77
+  },
+  {
+   "ticker": "QCOM",
+   "name": "QUALCOMM",
+   "weight_pct": 3.76
   },
   {
    "ticker": "LRCX",
    "name": "LAM RESEARCH",
-   "weight_pct": 3.37927
+   "weight_pct": 3.56
+  },
+  {
+   "ticker": "AMAT",
+   "name": "APPLIED MATERIAL",
+   "weight_pct": 3.52
   },
   {
    "ticker": "TSM",
    "name": "TAIWAN SEMICONDUCTOR MANUFACTURING",
-   "weight_pct": 3.28838
+   "weight_pct": 2.9
   },
   {
    "ticker": "SKHY",
    "name": "SK HYNIX AMERICAN DEPOSITARY SHARE",
-   "weight_pct": 3.07484
+   "weight_pct": 2.83
   },
   {
    "ticker": "MCHP",
    "name": "MICROCHIP TECHNOLOGY INC",
-   "weight_pct": 2.51311
+   "weight_pct": 2.31
   },
   {
    "ticker": "TER",
-   "name": "TERADYNE",
-   "weight_pct": 2.50762
+   "name": "TERADYNE INC",
+   "weight_pct": 2.19
   },
   {
    "ticker": "ALAB",
    "name": "ASTERA LABS",
-   "weight_pct": 2.02142
+   "weight_pct": 1.83
   },
   {
    "ticker": "ON",
    "name": "ON SEMICONDUCTOR CORP",
-   "weight_pct": 1.67844
+   "weight_pct": 1.68
   },
   {
    "ticker": "ASML",
    "name": "ASML HOLDING ADR REPRESENTING",
-   "weight_pct": 1.54133
-  },
-  {
-   "ticker": "CRDO",
-   "name": "CREDO TECHNOLOGY GROUP HOLDING LTD",
-   "weight_pct": 1.46434
+   "weight_pct": 1.61
   },
   {
    "ticker": "ENTG",
    "name": "ENTEGRIS INC",
-   "weight_pct": 1.42503
-  },
-  {
-   "ticker": "TSEM",
-   "name": "TOWER SEMICONDUCTOR",
-   "weight_pct": 1.00947
-  },
-  {
-   "ticker": "ASX",
-   "name": "ASE TECHNOLOGY HOLDING ADR REPRESE",
-   "weight_pct": 0.98416
+   "weight_pct": 1.41
   },
   {
    "ticker": "MTSI",
    "name": "MACOM TECHNOLOGY SOLUTIONS",
-   "weight_pct": 0.97841
+   "weight_pct": 1.06
   },
   {
    "ticker": "CBRS",
    "name": "CEREBRAS SYSTEMS INC CLASS A",
-   "weight_pct": 0.57286
+   "weight_pct": 1.06
   },
   {
-   "ticker": "UMC",
-   "name": "UNITED MICRO ELECTRONICS ADR REP",
-   "weight_pct": 0.56798
+   "ticker": "CRDO",
+   "name": "CREDO TECHNOLOGY GROUP HOLDING LTD",
+   "weight_pct": 0.98
+  },
+  {
+   "ticker": "TSEM",
+   "name": "TOWER SEMICONDUCTOR",
+   "weight_pct": 0.88
+  },
+  {
+   "ticker": "ASX",
+   "name": "ASE TECHNOLOGY HOLDING ADR REPRESE",
+   "weight_pct": 0.83
   },
   {
    "ticker": "STM",
    "name": "STMICROELECTRONICS ADR",
-   "weight_pct": 0.46089
+   "weight_pct": 0.47
+  },
+  {
+   "ticker": "UMC",
+   "name": "UNITED MICRO ELECTRONICS ADR REP",
+   "weight_pct": 0.46
   },
   {
    "ticker": "ARM",
    "name": "ARM HOLDINGS AMERICAN DEPOSITARY S",
-   "weight_pct": 0.42313
+   "weight_pct": 0.41
   }
- ],
- "holdings_asof": "2026-11-02"
+ ]
 }

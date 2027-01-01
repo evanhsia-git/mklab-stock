@@ -1,6 +1,6 @@
 {
   "meta": {
-    "as_of": "2026-11-25",
+    "as_of": "2027-01-01",
     "source": "Wikipedia（List of S&P 500 companies / Nasdaq-100 / Dow Jones Industrial Average / PHLX Semiconductor Sector），CC BY-SA，非官方付費資料源",
     "counts_by_index": {
       "sp500": 503,
@@ -52,9 +52,6 @@
       "sp500"
     ],
     "AEP": [
-      "sp500"
-    ],
-    "AES": [
       "sp500"
     ],
     "AFL": [
@@ -133,9 +130,6 @@
       "sp500"
     ],
     "APTV": [
-      "sp500"
-    ],
-    "ARE": [
       "sp500"
     ],
     "ARES": [
@@ -861,6 +855,9 @@
     "LMT": [
       "sp500"
     ],
+    "LNG": [
+      "sp500"
+    ],
     "LNT": [
       "sp500"
     ],
@@ -937,9 +934,6 @@
       "sp500"
     ],
     "MO": [
-      "sp500"
-    ],
-    "MOS": [
       "sp500"
     ],
     "MPC": [
@@ -1182,10 +1176,16 @@
     "RJF": [
       "sp500"
     ],
+    "RKT": [
+      "sp500"
+    ],
     "RL": [
       "sp500"
     ],
     "RMD": [
+      "sp500"
+    ],
+    "ROIV": [
       "sp500"
     ],
     "ROK": [
@@ -1231,6 +1231,9 @@
       "sp500"
     ],
     "SMCI": [
+      "sp500"
+    ],
+    "SN": [
       "sp500"
     ],
     "SNA": [
@@ -1297,9 +1300,6 @@
       "sp500"
     ],
     "TDY": [
-      "sp500"
-    ],
-    "TECH": [
       "sp500"
     ],
     "TEL": [
