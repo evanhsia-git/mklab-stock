@@ -312,6 +312,9 @@ jobs:
           # 用舊 K 線計算，K 線更新（抓到 12-09 行情）後指標未同步重算——
           # QA 的 PR70 一致性檢查（stocks.json vs K 線重算）炸出 2454 存 -5.39 vs 算 -6.36
           # （daily-update #387/#388）。K 線先重建，指標與 QA 重算才同源。
+          # 指標與產業改讀行情月份檔，先寫當日行情；失敗時計算程式自動沿用 data/history
+          python skills/data/tw_etf_months.py market || true
+          python skills/data/tw_stock_months.py market || true
           python skills/data/build_kline.py
           python skills/data/compute_indicators.py
           python skills/data/integrate_official_company.py

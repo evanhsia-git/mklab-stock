@@ -725,6 +725,21 @@ class WebFromMonths(unittest.TestCase):
         self.assertEqual(extras["margin"], {"9926": {"fin_bal": 4}, "1101": {"fin_bal": 7, "sec_bal": 0}})
         self.assertTrue(kline.startswith('const TWII_KDATA=[{"time":"2026-12-01","open":1,'))
 
+class IndicatorSeries(unittest.TestCase):
+    def test_series_come_from_months_unless_history_is_newer(self):
+        import compute_indicators as ci
+        import stock_list
+        months = {"2026-12-01": {"2330": {"stock_id": "2330", "open": 1, "high": 1, "low": 1, "close": 1, "volume": 5}}}
+        with tempfile.TemporaryDirectory() as root, mock.patch.dict(os.environ, {stock_list.ENV: ""}):
+            history = os.path.join(root, "data", "history")
+            os.makedirs(history)
+            with mock.patch.object(ci, "HISTORY_DIR", history), \
+                    mock.patch.object(stock_list, "snapshots", lambda start, r: months):
+                self.assertEqual(ci.load_series()["2330"], [("20261201", 1, 1, 1, 1)])
+                with open(os.path.join(history, "20261202.json"), "w", encoding="utf-8") as f:
+                    json.dump({"stocks": [{"stock_id": "2330", "close": 2}]}, f)
+                self.assertEqual(ci.load_series()["2330"], [("20261202", 2, 2, 2, 2)])
+
 
 if __name__ == "__main__":
     unittest.main()

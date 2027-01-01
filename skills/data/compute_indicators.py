@@ -24,6 +24,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import scope_rules  # noqa: E402
 import corporate_actions as ca  # noqa: E402
 import price_history  # noqa: E402  # 行情月份檔讀取
+import stock_list  # noqa: E402
 import compute_periods as cp  # noqa: E402  # Phase 2：漲跌幅期間單一來源（語意/有效性規則）
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -37,6 +38,26 @@ MIN_FOR_RSI = 15   # 14 期漲跌幅 + 1
 MIN_FOR_KD = 9
 
 
+def _daily_rows(limit):
+    """[(YYYYMMDD, [列, ...]), ...]，由舊到新。
+
+    取自行情月份檔；月份檔還沒有最新交易日（data/history 較新）或 MKLAB_STOCKS_SOURCE=old 時沿用舊快照。"""
+    files = sorted(glob.glob(os.path.join(HISTORY_DIR, "*.json")))
+    if os.environ.get(stock_list.ENV) != "old":
+        days = stock_list.snapshots("2025-08-01", os.path.dirname(os.path.dirname(HISTORY_DIR)))
+        latest = max(days, default="").replace("-", "")
+        if latest and (not files or latest >= os.path.basename(files[-1])[:8]):
+            return [(d.replace("-", ""), list(rows.values())) for d, rows in list(days.items())[-(limit or 0):]]
+    out = []
+    for fp in files[-(limit or 0):]:
+        try:
+            with open(fp, encoding="utf-8") as f:
+                out.append((os.path.basename(fp)[:-5], json.load(f).get("stocks", [])))
+        except (OSError, json.JSONDecodeError):
+            continue
+    return out
+
+
 def load_series(limit: "int | None" = LOOKBACK_DAYS, volumes: "dict | None" = None):
     """回傳 {股票代號: [(date, open, high, low, close), ...]}，依日期由舊到新排序。
 
@@ -46,23 +67,15 @@ def load_series(limit: "int | None" = LOOKBACK_DAYS, volumes: "dict | None" = No
     歷史資料，不該被「算指標剛好夠用」的天數限制住。算指標的呼叫端維持預設
     LOOKBACK_DAYS（MA30/RSI14/MACD/KD 只需要約 280 日，讀更多只是變慢）。
     """
-    files = sorted(glob.glob(os.path.join(HISTORY_DIR, "*.json")))
-    if limit:
-        files = files[-limit:]
+    days = _daily_rows(limit)
     series = {}
-    for fp in files:
-        date = os.path.basename(fp)[:-5]
-        try:
-            with open(fp, encoding="utf-8") as f:
-                d = json.load(f)
-        except (OSError, json.JSONDecodeError):
-            continue
-        for row in d.get("stocks", []):
+    for date, rows in days:
+        for row in rows:
             sym = row.get("stock_id")
             if sym is None or scope_rules.is_excluded_u(sym):  # 僅排除未列入 allowlist 的 U 尾證券
                 continue
             close = row.get("close")
-            if sym is None or close is None:
+            if close is None:
                 continue
             o = row.get("open")
             h = row.get("high")
@@ -392,7 +405,7 @@ def add_indicators(row, rows, vols, actions):
 def main():
     _stocks_bytes_before = os.path.getsize(STOCKS_PATH)
     print(f"[compute_indicators] stocks.json before={_stocks_bytes_before} bytes")
-    print("[compute_indicators] 讀取 data/history/ ...")
+    print("[compute_indicators] 讀取每日行情（月份檔）...")
     snapshot_volumes = {}
     series = load_series(volumes=snapshot_volumes)
     volumes = merge_volumes(snapshot_volumes, load_volumes())
