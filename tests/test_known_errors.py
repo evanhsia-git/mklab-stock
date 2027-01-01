@@ -1629,13 +1629,21 @@ check("指數替代 ETF：SOXX 設定了官方 CSV 的人工上傳通道（max_a
           for s in _pr2['SOXX']['sources']),
       f"{[s.get('url') for s in _pr2['SOXX']['sources'] if isinstance(s, dict)][:2]}")
 
-# 逐來源門檻：同一檔基金的官方來源與免費備援完整度差很多，必須各自驗證，
-# 否則不是備援永遠失敗，就是部分資料（前 25 大）靜默通過。
-_srcs = _pr2['QQQ']['sources']
-check("指數替代 ETF：QQQ 來源各自覆寫門檻（官方 ≥95 檔、備援 <95 檔）",
-      any(isinstance(s, dict) and s.get('expected_min', 0) >= 95 for s in _srcs)
-      and any(isinstance(s, dict) and s.get('expected_min', 0) < 95 for s in _srcs),
-      f"{[(s.get('expected_min'), s.get('expected_max')) for s in _srcs if isinstance(s, dict)]}")
+# 只列前 25 大的免費備援不得通過驗證（2027-01-01：TickerInside 500 → SOXX 改用備援只取得 25/30 檔、
+# 照樣寫入，QA 才擋下，整批美股 ETF 持股沒有存回）。不完整就保留上一版，隔次再抓。
+_top25 = [{'ticker': f'T{chr(65 + i)}', 'name': '', 'weight_pct': 3.9} for i in range(25)]  # 25 檔、97.5%
+_leak = []
+for _k, _fund in _pr2.items():
+    for _s in _fund['sources']:
+        if 'stockanalysis.com' not in (_s['url'] if isinstance(_s, dict) else _s):
+            continue
+        _eff = {**_fund, **{k: v for k, v in _s.items() if k != 'url'}} if isinstance(_s, dict) else _fund
+        try:
+            _fih.validate(_eff, _top25)
+            _leak.append(_k)
+        except ValueError:
+            pass
+check("指數替代 ETF：只有前 25 大的備援不會被當成完整持股寫入", not _leak, f"{_leak}")
 
 # 逐來源門檻的實際行為（用 manual_upload 假來源，不打網路）：
 # 基金門檻 95~115 檔，但來源自己覆寫成 1~5 檔 → 必須通過（2 檔權重 5%）
