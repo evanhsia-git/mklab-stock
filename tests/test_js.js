@@ -2417,3 +2417,23 @@ t('報酬指數缺這段期間時退回價格指數', () => {
 console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
 process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
 })();
+
+// ═══ 成績單白話結論 ═══
+(function () {
+const assert = require('assert');
+const { boardVerdict } = require('../assets/js/mklab-signals.js');
+let pass = 0, fail = 0;
+function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' :: ' + e.message); } }
+const board = (rate, thin) => ({ '20': { beat_index_rate: rate, thin: !!thin } });
+t('20 日勝過大盤不到一半才提醒', () => {
+  assert.ok(boardVerdict(board(37.8)).includes('37.8%'));
+  assert.strictEqual(boardVerdict(board(50)), '');
+});
+t('樣本不足或缺大盤資料時不下結論', () => {
+  assert.strictEqual(boardVerdict(board(10, true)), '');
+  assert.strictEqual(boardVerdict(board(null)), '');
+  assert.strictEqual(boardVerdict({}), '');
+});
+console.log(`\n合計 ${pass + fail} 項，PASS ${pass}，FAIL ${fail}`);
+process.exitCode = Math.max(process.exitCode || 0, fail ? 1 : 0);
+})();
