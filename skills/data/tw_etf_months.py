@@ -493,6 +493,7 @@ def info_items(meta_doc, official_doc, classified_doc, shares_doc=None, short_na
             "dividend_yield_pct": ((yields or {}).get(sym) or {}).get("dividend_yield_pct"),
             "yield_as_of": ((yields or {}).get(sym) or {}).get("as_of"),
             **{k: ((ranks or {}).get(sym) or {}).get(k) for k in ("ind", "rank")},
+            **({"state": state} if (state := ((ranks or {}).get(sym) or {}).get("state")) else {}),
             **{k: extra.get(k) for k in ("fund_type", "full_name", "establish_date", "manager", "custodian")},
         })
     return items
@@ -544,9 +545,9 @@ def _yields(old):
 
 def _ranks(old):
     """{代號: 產業、排名}：舊總表有就用，沒有就沿用基本資料已存的值。"""
-    saved = {s: {k: i.get(k) for k in ("ind", "rank")} for s, i in old.items()}
+    saved = {s: {k: i.get(k) for k in ("ind", "rank", "state")} for s, i in old.items()}
     try:
-        return {**saved, **{r["sym"]: {k: r.get(k) for k in ("ind", "rank")}
+        return {**saved, **{r["sym"]: {"ind": r.get("ind"), "rank": r.get("rank"), "state": market_months.quote_state(r)}
                             for r in _load("stocks.json").get("stocks", []) if r.get("security_type") == "etf"}}
     except (OSError, ValueError):
         return saved

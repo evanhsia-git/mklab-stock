@@ -50,6 +50,7 @@ def tw_etf_rows(root=ROOT):
                "low": last and last[3], "volume": last and last[5], "price_asof": latest,
                "chg": changes.get((item["sym"], latest)), "source": str(item.get("market") or "").upper() or None, "quality": "official",
                "trading_status": "active", "security_type": "etf", "ind": item.get("ind"), "rank": item.get("rank")}
+        market_months.apply_state(row, item.get("state"), last is not None)
         if item["sym"] in notes:
             row["corporate_action"] = notes[item["sym"]]
         cap = fetch_data.etf_market_cap(item["sym"], row["price"], item.get("units"), item.get("net_assets_100m"))
@@ -87,6 +88,7 @@ def tw_stock_rows(root=ROOT):
         row["pe_src"] = "computed" if pe is not None else ("official" if row["pe"] is not None else None)
         row["market_cap"] = (close and item.get("shares") and data_rules.market_cap_from_shares(close, item["shares"])) or (
             close and data_rules.market_cap_from_capital(close, item.get("capital_stock"))) or None
+        market_months.apply_state(row, item.get("state"), last is not None)
         if sym in notes:
             row["corporate_action"] = notes[sym]
         _indicators(row, sym, history, actions, root)
