@@ -45,6 +45,7 @@
 <div class="pager" id="sigNearPager"></div>
 
 <div class="section-title">訊號成績單</div>
+<p id="sigBoardVerdict"></p>
 <div class="table-wrap"><table id="sigBoard"></table></div>
 <p class="muted-small-top" id="sigBoardNote"></p>
 
@@ -94,6 +95,7 @@
 
       el('sigChanges').innerHTML = S.changesHTML(doc, names);
       el('sigBoard').innerHTML = S.scoreboardHTML(doc.scoreboard);
+      el('sigBoardVerdict').textContent = S.boardVerdict(doc.scoreboard);
       el('sigBoardNote').textContent =
         `股票新進名單後，下一個交易日開盤買進、持有滿期間後以收盤價計算；持有期間內重複進榜不重算。` +
         `「大盤」為加權指數同期漲跌（不含股息），是這張表的基準；「全體」指同期上市個股的中位數。回推期間只從 ${meta.first_signal_date} 起，` +

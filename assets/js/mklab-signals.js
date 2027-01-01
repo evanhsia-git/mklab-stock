@@ -73,6 +73,13 @@
       '<th>勝過大盤比例</th><th>相對大盤中位數</th><th>勝過全體比例</th><th>相對全體中位數</th><th>未到期</th></tr></thead><tbody>' + rows + '</tbody>';
   }
 
+  /** 成績單的白話結論：持有 20 個交易日勝過大盤的比例不到一半時提醒；樣本不足或沒有大盤資料時不下結論。 */
+  function boardVerdict(board) {
+    const s = board && board['20'];
+    if (!s || s.thin || s.beat_index_rate == null || s.beat_index_rate >= 50) return '';
+    return `目前回推結果：持有 20 個交易日只有 ${s.beat_index_rate.toFixed(1)}% 勝過大盤，不到一半。這份名單適合拿來觀察，不是買進訊號。`;
+  }
+
   /**
    * 折線圖（SVG）。series：[{label, color, values:[number|null]}]，x 軸是 dates。
    * null 會斷線；全部沒有值時回傳提示文字。
@@ -134,7 +141,7 @@
       `<div class="card"><div class="card-title">${label}</div><div class="card-val">${value}</div></div>`).join('');
   }
 
-  const api = { CONDITION_TEXT, expand, missingText, toRows, passed, nearMiss, changesHTML, scoreboardHTML,
+  const api = { CONDITION_TEXT, expand, missingText, toRows, passed, nearMiss, changesHTML, scoreboardHTML, boardVerdict,
     lineChart, chart, summaryHTML };
   global.MKLAB = global.MKLAB || {};
   global.MKLAB.Signals = api;
