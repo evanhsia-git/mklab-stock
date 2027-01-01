@@ -4,7 +4,7 @@
     "updated": "2026-11-03",
     "schedule": "每月 2 日由 index-holdings job 自動抓取（四檔皆為每月更新）；VOO 來源失敗時用手動檔備援",
     "source_notes": "來源依序嘗試，每個基金至少三個層次：發行人官方端點 → 共同備援 TickerInside → stockanalysis.com。發行商端點可能是表格也可能是 JSON：SSGA 給 XLSX（檔名必須有 -en-）、Vanguard 的 {TICKER}-AdditionalFundData 給 JSON（parse_vanguard）、Invesco 網站背後的 dng-api 給 JSON（parse_invesco）、TickerInside 給 {代號: 權重的字典}（parse_tickerinside）。2026-11-03 逐檔實測：SSGA DIA 可用（30 檔 99.95%）、Vanguard VOO 可用（501 檔 98.71%）、Invesco 官方 API 可用（QQQ 101 檔 99.84%、當日 effectiveDate）、TickerInside 四檔皆可用（DIA 30 檔／SOXX 30 檔為發行人當期資料；VOO 504 檔／QQQ 102 檔來自 SEC N-PORT，資料日期較舊）、stockanalysis.com 只有前 25 大（免費層）。iShares/BlackRock 對伺服器全面封鎖（產品頁與 CSV 皆 403），Invesco 官方持股頁對非瀏覽器 406 且表格由 JS 載入。",
-    "notes": "expected_min/max 為「該來源實際能取得的檔數範圍」，不是指數成分股總數。同一檔基金的不同來源完整度與新鮮度可能差很多（QQQ 官方 API 約 101 檔且為當日、stockanalysis 只有前 25 大；TickerInside 的 VOO/QQQ 是 N-PORT 季報），因此來源可各自覆寫 expected_min/max 與 min_weight_total，讓部分資料不會靜默通過、完整來源也不會被誤判失敗。使用 TickerInside 的資料時必須標註來源（其條款要求，cite_as 會被寫進產出的 attribution 欄位）。",
+    "notes": "expected_min/max 為「該來源實際能取得的檔數範圍」，不是指數成分股總數。同一檔基金的不同來源完整度與新鮮度可能差很多（QQQ 官方 API 約 101 檔且為當日、stockanalysis 只有前 25 大；TickerInside 的 VOO/QQQ 是 N-PORT 季報），因此來源可各自覆寫 expected_min/max 與 min_weight_total。只列部分持股的來源一律不採用（門檻與完整來源相同），寧可保留上一版、隔次再抓。使用 TickerInside 的資料時必須標註來源（其條款要求，cite_as 會被寫進產出的 attribution 欄位）。",
     "sec_edgar": "美國財報（營收 Revenue、淨利 Net Income、EPS、資產負債表、現金流量表、10-K/10-Q）可用 SEC EDGAR 官方 API：companyfacts https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json（一次取回公司所有 XBRL 科目與期間）、companyconcept https://data.sec.gov/api/xbrl/companyconcept/CIK##########/us-gaap/{tag}.json（單一科目）、frames https://data.sec.gov/api/xbrl/frames/us-gaap/{tag}/USD/CY2024.json（跨公司同期比較）、submissions https://data.sec.gov/submissions/CIK##########.json（申報清單，含 10-K/10-Q 與 filing 連結）。實測注意：SEC 要求 UA 必須含可聯絡的 email（官方規定），自訂 UA 缺 email 一律 403 —— 目前 CI 沒有可用 email，因此尚未接入，需要的話提供一個聯絡 email 即可。"
   },
   "funds": [
@@ -33,7 +33,7 @@
       "key": "DIA",
       "index": "道瓊工業指數",
       "issuer": "State Street (SSGA)",
-      "expected_min": 20,
+      "expected_min": 28,
       "expected_max": 32,
       "min_weight_total": 90,
       "sources": [
@@ -75,10 +75,10 @@
         },
         {
           "url": "https://stockanalysis.com/etf/qqq/holdings/",
-          "expected_min": 20,
-          "expected_max": 30,
-          "min_weight_total": 60,
-          "note": "免費備援，只提供前 25 大（權重約 71%）→ 門檻與前兩個來源不同"
+          "expected_min": 95,
+          "expected_max": 110,
+          "min_weight_total": 95,
+          "note": "備援：免費版只列前 25 檔，不足 95 檔即不採用、保留上一版"
         }
       ],
       "note": "官方持股頁面（www.invesco.com/us/financial-products/etfs/holdings/...）對非瀏覽器一律 406 且表格由 JS 載入，但網站背後的公開 API dng-api.invesco.com 可直接取得完整持股（免 key、不需瀏覽器）→ 主要來源。同名的 action=download 變體實測回傳 HTML（不是 CSV），不可用。TickerInside 為第二層（完整但為 N-PORT 季報），stockanalysis 為最後備援。三者完整度不同，各用自己的門檻驗證。",
@@ -109,10 +109,10 @@
         },
         {
           "url": "https://stockanalysis.com/etf/soxx/holdings/",
-          "expected_min": 20,
-          "expected_max": 30,
+          "expected_min": 28,
+          "expected_max": 32,
           "min_weight_total": 90,
-          "note": "備援：實測 24 檔、權重 95.82%"
+          "note": "備援：免費版只列前 25 檔（2027-01-01 實際取得 25/30 檔），不足 28 檔即不採用、保留上一版"
         },
         {
           "url": "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf/latest-holdings.csv",
