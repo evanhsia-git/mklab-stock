@@ -38,15 +38,13 @@ MIN_MISSING_TRADING_DAYS = 2   # 至少要缺 2 個交易日才算停牌（排�
 
 
 def load_trading_days(root=None):
-    """交易日曆＝data/history/*.json 的檔名（本站每日快照，只有真的有開市才有檔）。
+    """交易日曆＝行情月份檔出現過的日期，加上 data/history/*.json 的檔名（舊快照退役前）。
 
     沒有這份日曆時（乾淨環境），呼叫端會退回日曆日門檻。
     """
     hist = os.path.join(root or ROOT, "data", "history")
-    try:
-        return {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(hist, "*.json"))}
-    except OSError:
-        return set()
+    days = {d.replace("-", "") for d in stock_list.snapshots("2025-07-14", root or ROOT)}
+    return days | {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(hist, "*.json"))}
 
 
 def scan_kline_dir(kline_dir=None, threshold=THRESHOLD, trading_days=None, root=None):

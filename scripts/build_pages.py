@@ -186,7 +186,7 @@ def ignore_unpublished(directory: str, names: list[str]) -> set[str]:
 
 
 def tw_volume(root: Path) -> dict[str, dict[str, int]]:
-    """台股各代號逐日成交量（股）：data/history 每日快照，沒有收錄的日期取官方補充檔。示警也用這份。"""
+    """台股各代號逐日成交量（股）：行情月份檔（官方成交股數）優先，沒有的日期取 data/history 快照與官方補充檔。示警也用這份。"""
     volume: dict[str, dict[str, int]] = {}
     extra = root / "data" / "reference" / "official-volume-supplement.json"
     if extra.is_file():
@@ -198,6 +198,10 @@ def tw_volume(root: Path) -> dict[str, dict[str, int]]:
         for row in json.loads(path.read_text(encoding="utf-8")).get("stocks", []):
             if row.get("volume") is not None:
                 volume.setdefault(row["stock_id"], {})[day] = int(row["volume"])
+    for day, rows in stock_list.snapshots("2025-07-14", root).items():
+        for sym, row in rows.items():
+            if row.get("volume") is not None:
+                volume.setdefault(sym, {})[day] = int(row["volume"])
     return volume
 
 
