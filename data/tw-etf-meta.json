@@ -3,11 +3,11 @@
  "doc_type": "meta",
  "market": "TW",
  "currency": "TWD",
- "updated_at": "2026-12-31",
+ "updated_at": "2027-01-01",
  "authority": "台灣 ETF 靜態主資料（B 方案）；費率權威來源＝tw-etf-fees.json，FEE_RULES 僅 fallback",
  "meta": {
   "count": 376,
-  "migration_date": "2026-12-31",
+  "migration_date": "2027-01-01",
   "sources": [
    "etf-meta.json",
    "tw-etf-fees.json",
@@ -50,7 +50,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 146593,
+    "beneficiaries": 145798,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00400A",
     "official_url_type": "exchange_product"
    },
@@ -138,7 +138,7 @@
     "issuer": "摩根證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 23171,
+    "beneficiaries": 23142,
     "official_url": "https://am.jpmorgan.com/tw/zh/asset-management/twetf/funds/jpmorgan-tw-equity-high-income-etf/",
     "official_url_type": "issuer_product"
    },
@@ -177,7 +177,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 43,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -223,7 +223,7 @@
     "issuer": "安聯證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 36982,
+    "beneficiaries": 36871,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00402A",
     "official_url_type": "exchange_product"
    },
@@ -306,7 +306,7 @@
     "issuer": "統一證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所發行量加權股價報酬指數",
-    "beneficiaries": 801261,
+    "beneficiaries": 799367,
     "official_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=63YTW#basic",
     "official_url_type": "issuer_product"
    },
@@ -394,7 +394,7 @@
     "issuer": "聯博證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 29416,
+    "beneficiaries": 29239,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00404A",
     "official_url_type": "exchange_product"
    },
@@ -477,7 +477,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 127499,
+    "beneficiaries": 126738,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00405A",
     "official_url_type": "exchange_product"
    },
@@ -565,7 +565,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 783786,
+    "beneficiaries": 789479,
     "official_url": "https://www.ctbcinvestments.com.tw/Etf/00682450/Info",
     "official_url_type": "issuer_product"
    },
@@ -648,7 +648,7 @@
     "issuer": "凱基證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 114225,
+    "beneficiaries": 113784,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00407A",
     "official_url_type": "exchange_product"
    },
@@ -731,7 +731,7 @@
     "issuer": "第一金證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 9233,
+    "beneficiaries": 9232,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00408A",
     "official_url_type": "exchange_product"
    },
@@ -770,7 +770,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 11,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -816,7 +816,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 53141,
+    "beneficiaries": 52948,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00409A",
     "official_url_type": "exchange_product"
    },
@@ -916,7 +916,7 @@
     "issuer": "永豐證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 14979,
+    "beneficiaries": 14898,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00410A",
     "official_url_type": "exchange_product"
    },
@@ -1088,7 +1088,7 @@
     "issuer": "安聯證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 37554,
+    "beneficiaries": 37398,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00412A",
     "official_url_type": "exchange_product"
    },
@@ -1178,7 +1178,7 @@
     "issuer": "玉山證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 6717,
+    "beneficiaries": 6657,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00413A",
     "official_url_type": "exchange_product"
    },
@@ -1267,7 +1267,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 60691,
+    "beneficiaries": 60381,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00415A",
     "official_url_type": "exchange_product"
    },
@@ -1355,7 +1355,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 27138,
+    "beneficiaries": 26932,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00416A",
     "official_url_type": "exchange_product"
    },
@@ -1438,7 +1438,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 29803,
+    "beneficiaries": 29650,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00418A",
     "official_url_type": "exchange_product"
    },
@@ -1521,7 +1521,7 @@
     "issuer": "施羅德證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 1621,
+    "beneficiaries": 1632,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00419A",
     "official_url_type": "exchange_product"
    },
@@ -1560,7 +1560,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1611,7 +1611,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 3119,
+    "beneficiaries": 3098,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00420A",
     "official_url_type": "exchange_product"
    },
@@ -1650,7 +1650,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1701,7 +1701,7 @@
     "issuer": "摩根證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 525,
+    "beneficiaries": 492,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00421A",
     "official_url_type": "exchange_product"
    },
@@ -1740,7 +1740,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -1786,7 +1786,7 @@
     "issuer": "摩根證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 456,
+    "beneficiaries": 460,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00422A",
     "official_url_type": "exchange_product"
    },
@@ -1825,7 +1825,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2055,7 +2055,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時臺灣證券交易所臺灣50指數",
-    "beneficiaries": 4172130,
+    "beneficiaries": 4159800,
     "official_url": "https://www.yuantaetfs.com/product/detail/0050/Basic_information",
     "official_url_type": "issuer_product"
    },
@@ -2114,7 +2114,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 24658,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2159,7 +2159,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣中型100指數",
-    "beneficiaries": 12778,
+    "beneficiaries": 12747,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0051",
     "official_url_type": "exchange_product"
    },
@@ -2252,7 +2252,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所臺灣資訊科技指數",
-    "beneficiaries": 467344,
+    "beneficiaries": 465825,
     "official_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=0052",
     "official_url_type": "issuer_product"
    },
@@ -2335,7 +2335,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "電子類加權股價指數",
-    "beneficiaries": 24948,
+    "beneficiaries": 25341,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0053",
     "official_url_type": "exchange_product"
    },
@@ -2441,7 +2441,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCI台灣金融指數",
-    "beneficiaries": 23120,
+    "beneficiaries": 23148,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0055",
     "official_url_type": "exchange_product"
    },
@@ -2532,7 +2532,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣高股息指數",
-    "beneficiaries": 1866804,
+    "beneficiaries": 1867826,
     "official_url": "https://www.yuantaetfs.com/product/detail/0056/Basic_information",
     "official_url_type": "issuer_product"
    },
@@ -2581,7 +2581,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 7301,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -2628,7 +2628,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCI台灣指數",
-    "beneficiaries": 2671,
+    "beneficiaries": 2649,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0057",
     "official_url_type": "exchange_product"
    },
@@ -2709,7 +2709,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "滬深300指數",
-    "beneficiaries": 5860,
+    "beneficiaries": 5838,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/0061",
     "official_url_type": "exchange_product"
    },
@@ -2872,7 +2872,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCIR臺灣指數",
-    "beneficiaries": 2927,
+    "beneficiaries": 2907,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/006203",
     "official_url_type": "exchange_product"
    },
@@ -2953,7 +2953,7 @@
     "issuer": "永豐證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所發行量加權股價指數",
-    "beneficiaries": 1182,
+    "beneficiaries": 1173,
     "official_url": "https://sitc.sinopac.com/SinopacEtfs/Etfs/SinglePcf/006204",
     "official_url_type": "issuer_product"
    },
@@ -2992,7 +2992,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -3036,7 +3036,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "上証180指數",
-    "beneficiaries": 8606,
+    "beneficiaries": 8589,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/006205",
     "official_url_type": "exchange_product"
    },
@@ -3117,7 +3117,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "上證50指數",
-    "beneficiaries": 2928,
+    "beneficiaries": 2918,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/006206",
     "official_url_type": "exchange_product"
    },
@@ -3213,7 +3213,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "滬深300指數",
-    "beneficiaries": 1609,
+    "beneficiaries": 1603,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/006207",
     "official_url_type": "exchange_product"
    },
@@ -3294,7 +3294,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時臺灣證券交易所臺灣50指數",
-    "beneficiaries": 770232,
+    "beneficiaries": 769674,
     "official_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=006208",
     "official_url_type": "issuer_product"
    },
@@ -3479,7 +3479,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣50指數",
-    "beneficiaries": 429895,
+    "beneficiaries": 422515,
     "official_url": "https://www.yuantaetfs.com/product/detail/00631L/Basic_information",
     "official_url_type": "issuer_product"
    },
@@ -3560,7 +3560,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣50指數",
-    "beneficiaries": 53163,
+    "beneficiaries": 53517,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00632R",
     "official_url_type": "exchange_product"
    },
@@ -3641,7 +3641,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "上証180兩倍槓桿指數",
-    "beneficiaries": 3781,
+    "beneficiaries": 3751,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00633L",
     "official_url_type": "exchange_product"
    },
@@ -3809,7 +3809,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普高盛黃金ER指數(S&P GSCI Gold Excess Return Index)",
-    "beneficiaries": 56941,
+    "beneficiaries": 57091,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00635U",
     "official_url_type": "exchange_product"
    },
@@ -3848,7 +3848,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 122,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -3897,7 +3897,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時中國A50指數",
-    "beneficiaries": 7942,
+    "beneficiaries": 7928,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00636",
     "official_url_type": "exchange_product"
    },
@@ -4091,7 +4091,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "滬深300日報酬正向兩倍指數(CSI300 Daily Return Leveraged 2X Index)",
-    "beneficiaries": 12330,
+    "beneficiaries": 12213,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00637L",
     "official_url_type": "exchange_product"
    },
@@ -4172,7 +4172,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "滬深300日報酬反向一倍指數(CSI300 Daily Return Inversed Index)",
-    "beneficiaries": 416,
+    "beneficiaries": 413,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00638R",
     "official_url_type": "exchange_product"
    },
@@ -4253,7 +4253,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "深証100指數",
-    "beneficiaries": 5658,
+    "beneficiaries": 5656,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00639",
     "official_url_type": "exchange_product"
    },
@@ -4336,7 +4336,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "東証正向2倍指數",
-    "beneficiaries": 1158,
+    "beneficiaries": 1136,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00640L",
     "official_url_type": "exchange_product"
    },
@@ -4419,7 +4419,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "東証反向1倍指數",
-    "beneficiaries": 1229,
+    "beneficiaries": 1235,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00641R",
     "official_url_type": "exchange_product"
    },
@@ -4506,7 +4506,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普高盛原油ER指數(S&P GSCI Crude Oil Enhanced Excess Return)",
-    "beneficiaries": 6424,
+    "beneficiaries": 6588,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00642U",
     "official_url_type": "exchange_product"
    },
@@ -4545,7 +4545,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 12,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -4592,7 +4592,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "中小企業100指數(SZSE SME 100 Index)",
-    "beneficiaries": 3168,
+    "beneficiaries": 3163,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00643",
     "official_url_type": "exchange_product"
    },
@@ -4756,7 +4756,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "東証股價指數",
-    "beneficiaries": 9331,
+    "beneficiaries": 9298,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00645",
     "official_url_type": "exchange_product"
    },
@@ -4839,7 +4839,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普指數(S&P 500R)",
-    "beneficiaries": 123954,
+    "beneficiaries": 124139,
     "official_url": "https://www.yuantaetfs.com/product/detail/00646/Basic_information",
     "official_url_type": "issuer_product"
    },
@@ -4930,7 +4930,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普500 2倍槓桿指數(S&P 500R PR 2X Leverage Carry-Free Daily Index)",
-    "beneficiaries": 1503,
+    "beneficiaries": 1482,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00647L",
     "official_url_type": "exchange_product"
    },
@@ -5011,7 +5011,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普500反向指數(S&P 500 PR Inverse Carry Free Daily)",
-    "beneficiaries": 2109,
+    "beneficiaries": 2121,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00648R",
     "official_url_type": "exchange_product"
    },
@@ -5094,7 +5094,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "恒指槓桿指數",
-    "beneficiaries": 2187,
+    "beneficiaries": 2174,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00650L",
     "official_url_type": "exchange_product"
    },
@@ -5177,7 +5177,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "恒指短倉指數",
-    "beneficiaries": 322,
+    "beneficiaries": 318,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00651R",
     "official_url_type": "exchange_product"
    },
@@ -5260,7 +5260,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NIFTY指數",
-    "beneficiaries": 7969,
+    "beneficiaries": 7923,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00652",
     "official_url_type": "exchange_product"
    },
@@ -5343,7 +5343,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NIFTY正向2倍指數",
-    "beneficiaries": 894,
+    "beneficiaries": 890,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00653L",
     "official_url_type": "exchange_product"
    },
@@ -5426,7 +5426,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NIFTY反向1倍指數",
-    "beneficiaries": 439,
+    "beneficiaries": 433,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00654R",
     "official_url_type": "exchange_product"
    },
@@ -5509,7 +5509,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時中國A50指數",
-    "beneficiaries": 2253,
+    "beneficiaries": 2239,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00655L",
     "official_url_type": "exchange_product"
    },
@@ -5675,7 +5675,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "日經225指數",
-    "beneficiaries": 1553,
+    "beneficiaries": 1545,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00657",
     "official_url_type": "exchange_product"
    },
@@ -5841,7 +5841,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "歐洲STOXX50指數(EURO STOXX 50R PR in EUR)",
-    "beneficiaries": 1017,
+    "beneficiaries": 1012,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00660",
     "official_url_type": "exchange_product"
    },
@@ -5934,7 +5934,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "日經225指數(Nikkei Stock Average)",
-    "beneficiaries": 6937,
+    "beneficiaries": 6920,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00661",
     "official_url_type": "exchange_product"
    },
@@ -6027,7 +6027,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NASDAQ-100指數",
-    "beneficiaries": 138899,
+    "beneficiaries": 138851,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00662",
     "official_url_type": "exchange_product"
    },
@@ -6118,7 +6118,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺指日報酬兩倍指數",
-    "beneficiaries": 16126,
+    "beneficiaries": 15869,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00663L",
     "official_url_type": "exchange_product"
    },
@@ -6199,7 +6199,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺指反向一倍指數",
-    "beneficiaries": 6943,
+    "beneficiaries": 6950,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00664R",
     "official_url_type": "exchange_product"
    },
@@ -6280,7 +6280,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "恒生國企槓桿指數",
-    "beneficiaries": 4612,
+    "beneficiaries": 4590,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00665L",
     "official_url_type": "exchange_product"
    },
@@ -6361,7 +6361,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "恒生國企短倉指數",
-    "beneficiaries": 88,
+    "beneficiaries": 87,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00666R",
     "official_url_type": "exchange_product"
    },
@@ -6444,7 +6444,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "道瓊斯工業平均指數",
-    "beneficiaries": 2022,
+    "beneficiaries": 2019,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00668",
     "official_url_type": "exchange_product"
    },
@@ -6610,7 +6610,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "道瓊單日反向指數",
-    "beneficiaries": 2755,
+    "beneficiaries": 2750,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00669R",
     "official_url_type": "exchange_product"
    },
@@ -6691,7 +6691,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NASDAQ-100正向2倍指數",
-    "beneficiaries": 13426,
+    "beneficiaries": 13344,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00670L",
     "official_url_type": "exchange_product"
    },
@@ -6853,7 +6853,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普高盛原油日報酬反向一倍ER指數(S&P GSCI Crude Oil 1x Inverse Index ER)",
-    "beneficiaries": 10581,
+    "beneficiaries": 10108,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00673R",
     "official_url_type": "exchange_product"
    },
@@ -6934,7 +6934,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普高盛黃金日報酬反向一倍ER指數(S&P GSCI Gold 1x Inverse Index ER)",
-    "beneficiaries": 1133,
+    "beneficiaries": 1106,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00674R",
     "official_url_type": "exchange_product"
    },
@@ -7015,7 +7015,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所發行量加權股價日報酬正向兩倍指數",
-    "beneficiaries": 19753,
+    "beneficiaries": 19303,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00675L",
     "official_url_type": "exchange_product"
    },
@@ -7096,7 +7096,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所發行量加權股價日報酬反向一倍指數",
-    "beneficiaries": 3885,
+    "beneficiaries": 3897,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00676R",
     "official_url_type": "exchange_product"
    },
@@ -7179,7 +7179,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "那斯達克生技指數（Nasdaq Biotechnology Index）",
-    "beneficiaries": 4894,
+    "beneficiaries": 4993,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00678",
     "official_url_type": "exchange_product"
    },
@@ -7352,7 +7352,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "ICE美國政府20+年期債券2倍槓桿指數(ICE U.S. Treasury 20+ Year Bond 2X Leveraged Index)",
-    "beneficiaries": 16419,
+    "beneficiaries": 16450,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00680L",
     "official_url_type": "exchange_product"
    },
@@ -7438,7 +7438,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "ICE美國政府20+年期債券1倍反向指數(ICE U.S. Treasury 20+ Year Bond 1X Inverse Index)",
-    "beneficiaries": 94,
+    "beneficiaries": 90,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00681R",
     "official_url_type": "exchange_product"
    },
@@ -7525,7 +7525,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普美元ER指數(S&P US Dollar Futures Index ER)",
-    "beneficiaries": 247,
+    "beneficiaries": 245,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00682U",
     "official_url_type": "exchange_product"
    },
@@ -7564,7 +7564,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -7692,7 +7692,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普美元日報酬反向一倍ER指數(S&P US Dollar Futures 1x Inverse Daily Index ER)",
-    "beneficiaries": 176,
+    "beneficiaries": 178,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00684R",
     "official_url_type": "exchange_product"
    },
@@ -7773,7 +7773,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺指日報酬兩倍指數",
-    "beneficiaries": 257865,
+    "beneficiaries": 253256,
     "official_url": "https://www.capitalfund.com.tw/etf/product/detail/094",
     "official_url_type": "issuer_product"
    },
@@ -7854,7 +7854,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺指反向一倍指數",
-    "beneficiaries": 1859,
+    "beneficiaries": 1841,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00686R",
     "official_url_type": "exchange_product"
    },
@@ -8139,7 +8139,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "彭博20年期(以上)美國公債單日正向2倍指數",
-    "beneficiaries": 7623,
+    "beneficiaries": 7672,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00688L",
     "official_url_type": "exchange_product"
    },
@@ -8301,7 +8301,7 @@
     "issuer": "兆豐國際證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "藍籌30指數",
-    "beneficiaries": 18452,
+    "beneficiaries": 18401,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00690",
     "official_url_type": "exchange_product"
    },
@@ -8382,7 +8382,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所公司治理100 指數",
-    "beneficiaries": 90169,
+    "beneficiaries": 90074,
     "official_url": "https://websys.fsit.com.tw/FubonETF/Fund/Profile.aspx?stkId=00692",
     "official_url_type": "issuer_product"
    },
@@ -8469,7 +8469,7 @@
     "issuer": "街口證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普高盛黃豆ER指數(S&P GSCI Soybeans Excess Return Index)",
-    "beneficiaries": 1905,
+    "beneficiaries": 1911,
     "official_url": "https://www.jkoam.com/etf/etf-info/34",
     "official_url_type": "issuer_product"
    },
@@ -8508,7 +8508,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 8,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -8903,7 +8903,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "恒生中國企業指數",
-    "beneficiaries": 2421,
+    "beneficiaries": 2418,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00700",
     "official_url_type": "exchange_product"
    },
@@ -8984,7 +8984,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司低波動股利精選30指數",
-    "beneficiaries": 41558,
+    "beneficiaries": 41524,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00701",
     "official_url_type": "exchange_product"
    },
@@ -9067,7 +9067,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普500低波高息指數",
-    "beneficiaries": 3364,
+    "beneficiaries": 3333,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00702",
     "official_url_type": "exchange_product"
    },
@@ -9150,7 +9150,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCI 中國指數(MSCI China Index)",
-    "beneficiaries": 999,
+    "beneficiaries": 1000,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00703",
     "official_url_type": "exchange_product"
    },
@@ -9231,7 +9231,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普日圓期貨日報酬正向2倍ER指數(S&P Japanese Yen Futures 2x Leverage Daily ER Index)",
-    "beneficiaries": 5452,
+    "beneficiaries": 5482,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00706L",
     "official_url_type": "exchange_product"
    },
@@ -9312,7 +9312,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普日圓期貨日報酬反向1倍ER指數(S&P Japanese Yen Futures 1x Inverse Daily ER Index)",
-    "beneficiaries": 22,
+    "beneficiaries": 20,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00707R",
     "official_url_type": "exchange_product"
    },
@@ -9393,7 +9393,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普高盛黃金日報酬正向兩倍ER指數(S&P GSCI Gold 2x Leveraged Index ER)",
-    "beneficiaries": 18103,
+    "beneficiaries": 18267,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00708L",
     "official_url_type": "exchange_product"
    },
@@ -9476,7 +9476,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時發展歐洲指數",
-    "beneficiaries": 2092,
+    "beneficiaries": 2091,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00709",
     "official_url_type": "exchange_product"
    },
@@ -9567,7 +9567,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "彭博1至5年期美元高收益債券(不含中國)發行量五億美元產業10%上限指數(Bloomberg US High Yield 1-5 year ex China 500mln 10% Sector Capped Index)",
-    "beneficiaries": 3561,
+    "beneficiaries": 3562,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00710B",
     "official_url_type": "exchange_product"
    },
@@ -9670,7 +9670,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "彭博新興市場10年期以上美元投資等級債券(不含中國)國家10%上限指數(Bloomberg EM USD ex China Investment Grade 10 year 10% Country Capped Index)",
-    "beneficiaries": 758,
+    "beneficiaries": 754,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00711B",
     "official_url_type": "exchange_product"
    },
@@ -9771,7 +9771,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時NAREIT抵押權型不動產投資信託指數(FTSE NAREIT Mortgage REITs Index)",
-    "beneficiaries": 145415,
+    "beneficiaries": 145038,
     "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF07",
     "official_url_type": "issuer_product"
    },
@@ -9879,7 +9879,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選高股息低波動指數",
-    "beneficiaries": 273546,
+    "beneficiaries": 273554,
     "official_url": "https://www.yuantaetfs.com/product/detail/00713/Basic_information",
     "official_url_type": "issuer_product"
    },
@@ -9928,7 +9928,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 998,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -9977,7 +9977,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "道瓊美國地產指數(Dow Jones U.S. Real Estate Index)",
-    "beneficiaries": 2207,
+    "beneficiaries": 2181,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00714",
     "official_url_type": "exchange_product"
    },
@@ -10068,7 +10068,7 @@
     "issuer": "街口證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普高盛布蘭特原油日報酬正向兩倍ER指數(S&P GSCI Brent Crude 2X leveraged ER Index)",
-    "beneficiaries": 3055,
+    "beneficiaries": 3541,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00715L",
     "official_url_type": "exchange_product"
    },
@@ -10149,7 +10149,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普美國特別股指數",
-    "beneficiaries": 7340,
+    "beneficiaries": 7333,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00717",
     "official_url_type": "exchange_product"
    },
@@ -11029,7 +11029,7 @@
     "issuer": "第一金證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司工業菁英30指數",
-    "beneficiaries": 13217,
+    "beneficiaries": 13134,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00728",
     "official_url_type": "exchange_product"
    },
@@ -11110,7 +11110,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "道瓊斯台灣優質高股息30指數",
-    "beneficiaries": 12679,
+    "beneficiaries": 12641,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00730",
     "official_url_type": "exchange_product"
    },
@@ -11201,7 +11201,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時台灣高股息低波動指數(FTSE Taiwan High Dividend Low Volatility Index)",
-    "beneficiaries": 11094,
+    "beneficiaries": 11057,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00731",
     "official_url_type": "exchange_product"
    },
@@ -11292,7 +11292,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司中小型A級動能50指數",
-    "beneficiaries": 20224,
+    "beneficiaries": 20193,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00733",
     "official_url_type": "exchange_product"
    },
@@ -11341,7 +11341,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 32,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -11479,7 +11479,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺韓資訊科技指數",
-    "beneficiaries": 30779,
+    "beneficiaries": 30684,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00735",
     "official_url_type": "exchange_product"
    },
@@ -11562,7 +11562,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時新興市場(納入A股)指數",
-    "beneficiaries": 472,
+    "beneficiaries": 470,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00736",
     "official_url_type": "exchange_product"
    },
@@ -11653,7 +11653,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "納斯達克CTA全球人工智慧及機器人指數",
-    "beneficiaries": 5493,
+    "beneficiaries": 5548,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00737",
     "official_url_type": "exchange_product"
    },
@@ -11742,7 +11742,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "道瓊白銀ER指數(Dow Jones Commodity Index Silver Excess Return)",
-    "beneficiaries": 31533,
+    "beneficiaries": 31506,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00738U",
     "official_url_type": "exchange_product"
    },
@@ -11781,7 +11781,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 81,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -11828,7 +11828,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCI中國A股國際通指數(MSCI China A Inclusion Index)",
-    "beneficiaries": 1915,
+    "beneficiaries": 1912,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00739",
     "official_url_type": "exchange_product"
    },
@@ -12513,7 +12513,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCI 中國外資自由投資50不含A及B股指數",
-    "beneficiaries": 16256,
+    "beneficiaries": 16233,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00752",
     "official_url_type": "exchange_product"
    },
@@ -12596,7 +12596,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCI中國外資自由投資50不含A及B股單日正向2倍指數",
-    "beneficiaries": 12068,
+    "beneficiaries": 11996,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00753L",
     "official_url_type": "exchange_product"
    },
@@ -12957,7 +12957,7 @@
     "issuer": "統一證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FANG+ Index",
-    "beneficiaries": 68329,
+    "beneficiaries": 68491,
     "official_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=36YTW#basic",
     "official_url_type": "issuer_product"
    },
@@ -13455,7 +13455,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "STOXX全球人工智慧指數(STOXXR Global Artificial Intelligence Index)",
-    "beneficiaries": 21957,
+    "beneficiaries": 21907,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00762",
     "official_url_type": "exchange_product"
    },
@@ -13544,7 +13544,7 @@
     "issuer": "街口證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "道瓊銅ER指數(Dow Jones Commodity Index North American Copper Excess Return Index)",
-    "beneficiaries": 4330,
+    "beneficiaries": 4312,
     "official_url": "https://www.jkoam.com/etf/etf-info/51",
     "official_url_type": "issuer_product"
    },
@@ -13583,7 +13583,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 10,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -13826,7 +13826,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普北美科技行業指數",
-    "beneficiaries": 21684,
+    "beneficiaries": 21648,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00770",
     "official_url_type": "exchange_product"
    },
@@ -13937,7 +13937,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普美國高收益特別股指數(S&P U.S. High Yield Preferred Stock Index)",
-    "beneficiaries": 2025,
+    "beneficiaries": 2022,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00771",
     "official_url_type": "exchange_product"
    },
@@ -14204,7 +14204,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時15年期以上投資等級債券指數",
-    "beneficiaries": 180,
+    "beneficiaries": 177,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00775B",
     "official_url_type": "exchange_product"
    },
@@ -14875,7 +14875,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "中証小盤500指數",
-    "beneficiaries": 785,
+    "beneficiaries": 779,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00783",
     "official_url_type": "exchange_product"
    },
@@ -15780,7 +15780,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "美國費城半導體指數",
-    "beneficiaries": 207711,
+    "beneficiaries": 207114,
     "official_url": "https://www.cathaysite.com.tw/ETF/detail/EBO",
     "official_url_type": "issuer_product"
    },
@@ -16798,7 +16798,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣永續指數(FTSE4Good TIP Taiwan ESG Index)",
-    "beneficiaries": 80384,
+    "beneficiaries": 80302,
     "official_url": "https://www.yuantaetfs.com/product/detail/00850/Basic_information",
     "official_url_type": "issuer_product"
    },
@@ -16896,7 +16896,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "SG全球AI機器人精選指數",
-    "beneficiaries": 2149,
+    "beneficiaries": 2147,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00851",
     "official_url_type": "exchange_product"
    },
@@ -16979,7 +16979,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "道瓊斯工業平均單日正向2倍指數",
-    "beneficiaries": 559,
+    "beneficiaries": 555,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00852L",
     "official_url_type": "exchange_product"
    },
@@ -17564,7 +17564,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "ICE FactSet全球未來通訊指數(ICE FactSet Global NextGen Communications Index)",
-    "beneficiaries": 16979,
+    "beneficiaries": 16940,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00861",
     "official_url_type": "exchange_product"
    },
@@ -17908,7 +17908,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "彭博美國短期公債收益指數",
-    "beneficiaries": 11348,
+    "beneficiaries": 11615,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00865B",
     "official_url_type": "exchange_product"
    },
@@ -18158,7 +18158,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "納斯達克ISE全球網路資安指數",
-    "beneficiaries": 11762,
+    "beneficiaries": 13274,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00875",
     "official_url_type": "exchange_product"
    },
@@ -18241,7 +18241,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "iSTOXX全球5G關鍵科技指數",
-    "beneficiaries": 20285,
+    "beneficiaries": 20258,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00876",
     "official_url_type": "exchange_product"
    },
@@ -18396,7 +18396,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCI臺灣ESG永續高股息精選30指數",
-    "beneficiaries": 1862103,
+    "beneficiaries": 1863611,
     "official_url": "https://www.cathaysite.com.tw/ETF/detail/ECN",
     "official_url_type": "issuer_product"
    },
@@ -18440,7 +18440,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5895,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -18489,7 +18489,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃FactSet科技龍頭通訊指數",
-    "beneficiaries": 419290,
+    "beneficiaries": 418562,
     "official_url": "https://www.cathaysite.com.tw/ETF/detail/ECR",
     "official_url_type": "issuer_product"
    },
@@ -18572,7 +18572,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "恒生中國高股息率指數",
-    "beneficiaries": 75685,
+    "beneficiaries": 75116,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00882",
     "official_url_type": "exchange_product"
    },
@@ -18754,7 +18754,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時越南30指數",
-    "beneficiaries": 45415,
+    "beneficiaries": 45495,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00885",
     "official_url_type": "exchange_product"
    },
@@ -19193,7 +19193,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet臺灣ESG永續關鍵半導體指數",
-    "beneficiaries": 225881,
+    "beneficiaries": 225752,
     "official_url": "https://www.ctbcinvestments.com.tw/Etf/88182265/Info",
     "official_url_type": "issuer_product"
    },
@@ -19276,7 +19276,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet台灣核心半導體指數",
-    "beneficiaries": 65748,
+    "beneficiaries": 65693,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00892",
     "official_url_type": "exchange_product"
    },
@@ -19357,7 +19357,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "ICE FactSet 全球智能電動車指數",
-    "beneficiaries": 54497,
+    "beneficiaries": 54428,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00893",
     "official_url_type": "exchange_product"
    },
@@ -19438,7 +19438,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選小資高價30指數",
-    "beneficiaries": 28625,
+    "beneficiaries": 28529,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00894",
     "official_url_type": "exchange_product"
    },
@@ -19519,7 +19519,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCI ACWI IMI精選未來車30指數",
-    "beneficiaries": 27974,
+    "beneficiaries": 27928,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00895",
     "official_url_type": "exchange_product"
    },
@@ -19600,7 +19600,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃綠能及電動車指數",
-    "beneficiaries": 60945,
+    "beneficiaries": 60772,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00896",
     "official_url_type": "exchange_product"
    },
@@ -19681,7 +19681,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet全球基因免疫生技指數",
-    "beneficiaries": 11085,
+    "beneficiaries": 11087,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00897",
     "official_url_type": "exchange_product"
    },
@@ -19762,7 +19762,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "Solactive全球基因免疫與醫療革命指數",
-    "beneficiaries": 10739,
+    "beneficiaries": 10711,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00898",
     "official_url_type": "exchange_product"
    },
@@ -19843,7 +19843,7 @@
     "issuer": "富蘭克林華美證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普全球潔淨能源精選指數",
-    "beneficiaries": 3313,
+    "beneficiaries": 3295,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00899",
     "official_url_type": "exchange_product"
    },
@@ -19924,7 +19924,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃高股息 30 指數",
-    "beneficiaries": 122169,
+    "beneficiaries": 121975,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00900",
     "official_url_type": "exchange_product"
    },
@@ -20005,7 +20005,7 @@
     "issuer": "永豐證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "特選臺灣智能車供應鏈聯盟指數",
-    "beneficiaries": 18562,
+    "beneficiaries": 18466,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00901",
     "official_url_type": "exchange_product"
    },
@@ -20096,7 +20096,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet電池與儲能科技指數",
-    "beneficiaries": 17366,
+    "beneficiaries": 17336,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00902",
     "official_url_type": "exchange_product"
    },
@@ -20177,7 +20177,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "Solactive元宇宙指數",
-    "beneficiaries": 6730,
+    "beneficiaries": 6723,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00903",
     "official_url_type": "exchange_product"
    },
@@ -20260,7 +20260,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司臺灣全市場半導體精選30指數",
-    "beneficiaries": 31421,
+    "beneficiaries": 31359,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00904",
     "official_url_type": "exchange_product"
    },
@@ -20341,7 +20341,7 @@
     "issuer": "富蘭克林華美證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選Smart多因子指數 (簡稱「特選Smart多因子指數」)",
-    "beneficiaries": 43617,
+    "beneficiaries": 43521,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00905",
     "official_url_type": "exchange_product"
    },
@@ -20432,7 +20432,7 @@
     "issuer": "永豐證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "特選臺灣優選入息存股指數",
-    "beneficiaries": 20598,
+    "beneficiaries": 20570,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00907",
     "official_url_type": "exchange_product"
    },
@@ -20528,7 +20528,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "全球入息不動產與基礎建設指數",
-    "beneficiaries": 2557,
+    "beneficiaries": 2552,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00908",
     "official_url_type": "exchange_product"
    },
@@ -20614,7 +20614,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "Solactive全球數位支付服務指數",
-    "beneficiaries": 27499,
+    "beneficiaries": 27383,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00909",
     "official_url_type": "exchange_product"
    },
@@ -20695,7 +20695,7 @@
     "issuer": "第一金證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "太空衛星指數",
-    "beneficiaries": 34857,
+    "beneficiaries": 34812,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00910",
     "official_url_type": "exchange_product"
    },
@@ -20778,7 +20778,7 @@
     "issuer": "兆豐國際證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "洲際半導體指數 (ICE Semiconductor Index)",
-    "beneficiaries": 10828,
+    "beneficiaries": 10768,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00911",
     "official_url_type": "exchange_product"
    },
@@ -20859,7 +20859,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃智慧50指數",
-    "beneficiaries": 11872,
+    "beneficiaries": 11880,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00912",
     "official_url_type": "exchange_product"
    },
@@ -20950,7 +20950,7 @@
     "issuer": "兆豐國際證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣晶圓製造指數",
-    "beneficiaries": 17579,
+    "beneficiaries": 17510,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00913",
     "official_url_type": "exchange_product"
    },
@@ -21046,7 +21046,7 @@
     "issuer": "凱基證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃多因子優選高股息30指數",
-    "beneficiaries": 68700,
+    "beneficiaries": 68567,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00915",
     "official_url_type": "exchange_product"
    },
@@ -21134,7 +21134,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "ICE FactSet全球品牌50指數",
-    "beneficiaries": 15840,
+    "beneficiaries": 15723,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00916",
     "official_url_type": "exchange_product"
    },
@@ -21225,7 +21225,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet特選金融及數據指數",
-    "beneficiaries": 12990,
+    "beneficiaries": 12932,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00917",
     "official_url_type": "exchange_product"
    },
@@ -21306,7 +21306,7 @@
     "issuer": "大華銀證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃優選股利高填息30指數",
-    "beneficiaries": 437337,
+    "beneficiaries": 438102,
     "official_url": "https://www.uobam.com.tw/fund/etf/88329556",
     "official_url_type": "issuer_product"
    },
@@ -21387,7 +21387,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃精選高息指數",
-    "beneficiaries": 1672032,
+    "beneficiaries": 1672010,
     "official_url": "https://www.capitalfund.com.tw/etf/product/detail/195",
     "official_url_type": "issuer_product"
    },
@@ -21426,7 +21426,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 5660,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -21473,7 +21473,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet全球綠能ESG指數",
-    "beneficiaries": 5729,
+    "beneficiaries": 5694,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00920",
     "official_url_type": "exchange_product"
    },
@@ -21554,7 +21554,7 @@
     "issuer": "兆豐國際證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣產業龍頭存股等權重指數",
-    "beneficiaries": 10162,
+    "beneficiaries": 10146,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00921",
     "official_url_type": "exchange_product"
    },
@@ -21655,7 +21655,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "MSCI台灣領袖50精選指數",
-    "beneficiaries": 202756,
+    "beneficiaries": 202372,
     "official_url": "https://www.cathaysite.com.tw/ETF/detail/EDO",
     "official_url_type": "issuer_product"
    },
@@ -21743,7 +21743,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣ESG低碳50指數",
-    "beneficiaries": 121170,
+    "beneficiaries": 120967,
     "official_url": "https://www.capitalfund.com.tw/etf/product/detail/365",
     "official_url_type": "issuer_product"
    },
@@ -21826,7 +21826,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普500成長指數",
-    "beneficiaries": 53985,
+    "beneficiaries": 53828,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00924",
     "official_url_type": "exchange_product"
    },
@@ -21934,7 +21934,7 @@
     "issuer": "凱基證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "彭博全球菁英55指數",
-    "beneficiaries": 9393,
+    "beneficiaries": 10258,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00926",
     "official_url_type": "exchange_product"
    },
@@ -21983,7 +21983,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 26,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -22029,7 +22029,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃半導體收益指數",
-    "beneficiaries": 249948,
+    "beneficiaries": 249914,
     "official_url": "https://www.capitalfund.com.tw/etf/product/detail/366",
     "official_url_type": "issuer_product"
    },
@@ -22184,7 +22184,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃科技優息指數",
-    "beneficiaries": 525153,
+    "beneficiaries": 525535,
     "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF21",
     "official_url_type": "issuer_product"
    },
@@ -22282,7 +22282,7 @@
     "issuer": "永豐證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "特選臺灣上市上櫃ESG低碳高息40指數",
-    "beneficiaries": 23520,
+    "beneficiaries": 23475,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00930",
     "official_url_type": "exchange_product"
    },
@@ -22460,7 +22460,7 @@
     "issuer": "兆豐國際證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃ESG永續高股息等權重指數",
-    "beneficiaries": 12352,
+    "beneficiaries": 12331,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00932",
     "official_url_type": "exchange_product"
    },
@@ -22655,7 +22655,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃優選成長高股息指數",
-    "beneficiaries": 63031,
+    "beneficiaries": 63335,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00934",
     "official_url_type": "exchange_product"
    },
@@ -22738,7 +22738,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃FactSet創新科技50指數",
-    "beneficiaries": 136951,
+    "beneficiaries": 136653,
     "official_url": "https://www.nomurafunds.com.tw/ETFWEB/product-description?fundNo=00935&tab=basic",
     "official_url_type": "issuer_product"
    },
@@ -22819,7 +22819,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃永續高息中小型股指數",
-    "beneficiaries": 21515,
+    "beneficiaries": 21452,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00936",
     "official_url_type": "exchange_product"
    },
@@ -23004,7 +23004,7 @@
     "issuer": "凱基證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃優選多因子30指數",
-    "beneficiaries": 9739,
+    "beneficiaries": 9697,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00938",
     "official_url_type": "exchange_product"
    },
@@ -23090,7 +23090,7 @@
     "issuer": "統一證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃高息動能指數",
-    "beneficiaries": 109305,
+    "beneficiaries": 109598,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00939",
     "official_url_type": "exchange_product"
    },
@@ -23171,7 +23171,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣價值高息指數",
-    "beneficiaries": 302356,
+    "beneficiaries": 301757,
     "official_url": "https://www.yuantaetfs.com/product/detail/00940/Basic_information",
     "official_url_type": "issuer_product"
    },
@@ -23254,7 +23254,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE Factset上游半導體指數",
-    "beneficiaries": 44267,
+    "beneficiaries": 44116,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00941",
     "official_url_type": "exchange_product"
    },
@@ -23424,7 +23424,7 @@
     "issuer": "兆豐國際證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃電子成長高息等權重指數",
-    "beneficiaries": 7745,
+    "beneficiaries": 7679,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00943",
     "official_url_type": "exchange_product"
    },
@@ -23525,7 +23525,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃FactSet臺灣趨勢動能高股息指數",
-    "beneficiaries": 7758,
+    "beneficiaries": 7741,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00944",
     "official_url_type": "exchange_product"
    },
@@ -23606,7 +23606,7 @@
     "issuer": "凱基證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "彭博美國企業非投資等級1-5年Ba至B債券指數",
-    "beneficiaries": 17017,
+    "beneficiaries": 17014,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00945B",
     "official_url_type": "exchange_product"
    },
@@ -23706,7 +23706,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃科技高息成長指數",
-    "beneficiaries": 33968,
+    "beneficiaries": 33881,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00946",
     "official_url_type": "exchange_product"
    },
@@ -23787,7 +23787,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃IC設計動能指數",
-    "beneficiaries": 58148,
+    "beneficiaries": 58106,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00947",
     "official_url_type": "exchange_product"
    },
@@ -23957,7 +23957,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet 日本護城河優勢龍頭企業指數",
-    "beneficiaries": 24130,
+    "beneficiaries": 24048,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00949",
     "official_url_type": "exchange_product"
    },
@@ -24154,7 +24154,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet 日本半導體指數",
-    "beneficiaries": 18589,
+    "beneficiaries": 18551,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00951",
     "official_url_type": "exchange_product"
    },
@@ -24235,7 +24235,7 @@
     "issuer": "凱基證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃FactSet優選AI 50指數",
-    "beneficiaries": 22972,
+    "beneficiaries": 22927,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00952",
     "official_url_type": "exchange_product"
    },
@@ -24316,7 +24316,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "ICE 1-5年BB-B級成熟市場信用優息美元非投資等級債券指數",
-    "beneficiaries": 48982,
+    "beneficiaries": 49135,
     "official_url": "https://www.capitalfund.com.tw/etf/product/detail/389",
     "official_url_type": "issuer_product"
    },
@@ -24416,7 +24416,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet 日本半導體指數",
-    "beneficiaries": 12099,
+    "beneficiaries": 12059,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00954",
     "official_url_type": "exchange_product"
    },
@@ -24573,7 +24573,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "日經高股息 50指數",
-    "beneficiaries": 5852,
+    "beneficiaries": 5844,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00956",
     "official_url_type": "exchange_product"
    },
@@ -24954,7 +24954,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet全球航運龍頭息收指數",
-    "beneficiaries": 13804,
+    "beneficiaries": 13513,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00960",
     "official_url_type": "exchange_product"
    },
@@ -25035,7 +25035,7 @@
     "issuer": "富蘭克林華美證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "ICE臺灣ESG高息指數",
-    "beneficiaries": 50243,
+    "beneficiaries": 50051,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00961",
     "official_url_type": "exchange_product"
    },
@@ -25126,7 +25126,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣上市上櫃AI優息動能指數",
-    "beneficiaries": 15338,
+    "beneficiaries": 15207,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00962",
     "official_url_type": "exchange_product"
    },
@@ -25209,7 +25209,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE全球特選高股息自由現金流指數",
-    "beneficiaries": 5818,
+    "beneficiaries": 5813,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00963",
     "official_url_type": "exchange_product"
    },
@@ -25297,7 +25297,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE亞太高股息指數",
-    "beneficiaries": 5610,
+    "beneficiaries": 5575,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00964",
     "official_url_type": "exchange_product"
    },
@@ -25385,7 +25385,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet全球航太與防衛科技指數",
-    "beneficiaries": 31546,
+    "beneficiaries": 31299,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00965",
     "official_url_type": "exchange_product"
    },
@@ -25868,7 +25868,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "彭博研發龍頭指數",
-    "beneficiaries": 6334,
+    "beneficiaries": 6311,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00971",
     "official_url_type": "exchange_product"
    },
@@ -25951,7 +25951,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "彭博日本價值動能高息指數",
-    "beneficiaries": 4464,
+    "beneficiaries": 4395,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00972",
     "official_url_type": "exchange_product"
    },
@@ -26032,7 +26032,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "美國納斯達克100指數",
-    "beneficiaries": 19158,
+    "beneficiaries": 19065,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009800",
     "official_url_type": "exchange_product"
    },
@@ -26125,7 +26125,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "Solactive 美國創新科技指數",
-    "beneficiaries": 8326,
+    "beneficiaries": 8287,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009801",
     "official_url_type": "exchange_product"
    },
@@ -26206,7 +26206,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司台灣上市上櫃旗艦動能50指數",
-    "beneficiaries": 39318,
+    "beneficiaries": 39257,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009802",
     "official_url_type": "exchange_product"
    },
@@ -26292,7 +26292,7 @@
     "issuer": "玉山證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選FactSet臺灣市值動能50指數",
-    "beneficiaries": 36480,
+    "beneficiaries": 36320,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009803",
     "official_url_type": "exchange_product"
    },
@@ -26378,7 +26378,7 @@
     "issuer": "聯邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時臺灣證券交易所臺灣50權重上限30%指數",
-    "beneficiaries": 17961,
+    "beneficiaries": 17958,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009804",
     "official_url_type": "exchange_product"
    },
@@ -26459,7 +26459,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE FactSet美國電力基建息收指數",
-    "beneficiaries": 50341,
+    "beneficiaries": 50206,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009805",
     "official_url_type": "exchange_product"
    },
@@ -26789,7 +26789,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 10,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -26836,7 +26836,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "S&P TIP臺灣淨零轉型ESG 50指數",
-    "beneficiaries": 2618,
+    "beneficiaries": 2636,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009809",
     "official_url_type": "exchange_product"
    },
@@ -26924,7 +26924,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所發行量加權股價報酬指數",
-    "beneficiaries": 74090,
+    "beneficiaries": 73839,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00980A",
     "official_url_type": "exchange_product"
    },
@@ -27258,7 +27258,7 @@
     "issuer": "玉山證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普全球100指數",
-    "beneficiaries": 1798,
+    "beneficiaries": 1782,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009810",
     "official_url_type": "exchange_product"
    },
@@ -27339,7 +27339,7 @@
     "issuer": "統一證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE美國50指數",
-    "beneficiaries": 21159,
+    "beneficiaries": 21006,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009811",
     "official_url_type": "exchange_product"
    },
@@ -27432,7 +27432,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "東證股價總報酬指數",
-    "beneficiaries": 5494,
+    "beneficiaries": 5469,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009812",
     "official_url_type": "exchange_product"
    },
@@ -27515,7 +27515,7 @@
     "issuer": "貝萊德證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普500卓越50指數",
-    "beneficiaries": 21265,
+    "beneficiaries": 21137,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009813",
     "official_url_type": "exchange_product"
    },
@@ -27797,7 +27797,7 @@
     "issuer": "凱基證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司特選臺灣TOP 50指數",
-    "beneficiaries": 1041735,
+    "beneficiaries": 1039794,
     "official_url": "https://www.kgifund.com.tw/Fund/Detail?fundID=J023",
     "official_url_type": "issuer_product"
    },
@@ -27880,7 +27880,7 @@
     "issuer": "國泰證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "東証REIT總報酬指數",
-    "beneficiaries": 9293,
+    "beneficiaries": 9242,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009817",
     "official_url_type": "exchange_product"
    },
@@ -27966,7 +27966,7 @@
     "issuer": "華南永昌證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NASDAQ 100 科技市值加權指數",
-    "beneficiaries": 4414,
+    "beneficiaries": 4374,
     "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/etfInfo/009818",
     "official_url_type": "exchange_product"
    },
@@ -28005,7 +28005,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 8,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -28047,7 +28047,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE TIP 數據中心及電力指數",
-    "beneficiaries": 46692,
+    "beneficiaries": 46277,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009819",
     "official_url_type": "exchange_product"
    },
@@ -28135,7 +28135,7 @@
     "issuer": "統一證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所發行量加權股價報酬指數",
-    "beneficiaries": 1037371,
+    "beneficiaries": 1032014,
     "official_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=49YTW#basic",
     "official_url_type": "issuer_product"
    },
@@ -28405,7 +28405,7 @@
     "issuer": "凱基證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司 ICE雙核債股平衡指數",
-    "beneficiaries": 8685,
+    "beneficiaries": 8703,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00981T",
     "official_url_type": "exchange_product"
    },
@@ -28496,7 +28496,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "納斯達克100增強成長指數",
-    "beneficiaries": 31934,
+    "beneficiaries": 31813,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009820",
     "official_url_type": "exchange_product"
    },
@@ -28602,7 +28602,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE TIP全球稀土與關鍵資源指數",
-    "beneficiaries": 52754,
+    "beneficiaries": 52843,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009821",
     "official_url_type": "exchange_product"
    },
@@ -28834,7 +28834,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "Solactive 美國科技巨頭指數",
-    "beneficiaries": 40833,
+    "beneficiaries": 40580,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009824",
     "official_url_type": "exchange_product"
    },
@@ -28999,7 +28999,7 @@
     "issuer": "貝萊德證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普TIP世界股票指數",
-    "beneficiaries": 61723,
+    "beneficiaries": 61702,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009826",
     "official_url_type": "exchange_product"
    },
@@ -29097,7 +29097,7 @@
     "issuer": "玉山證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE TIP未來全球算力及太空基礎建設指數",
-    "beneficiaries": 17692,
+    "beneficiaries": 17576,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009827",
     "official_url_type": "exchange_product"
    },
@@ -29183,7 +29183,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE TIP 台日韓 PCB 指數",
-    "beneficiaries": 92039,
+    "beneficiaries": 92110,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009828",
     "official_url_type": "exchange_product"
    },
@@ -29266,7 +29266,7 @@
     "issuer": "大華銀證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "KOSPI 50指數",
-    "beneficiaries": 18536,
+    "beneficiaries": 18521,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009829",
     "official_url_type": "exchange_product"
    },
@@ -29359,7 +29359,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 182046,
+    "beneficiaries": 181743,
     "official_url": "https://www.capitalfund.com.tw/etf/product/detail/399",
     "official_url_type": "issuer_product"
    },
@@ -29542,7 +29542,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 2529,
+    "beneficiaries": 2524,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00982D",
     "official_url_type": "exchange_product"
    },
@@ -29643,7 +29643,7 @@
     "issuer": "兆豐國際證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣指數公司彭博台美動能多資產平衡指數",
-    "beneficiaries": 1800,
+    "beneficiaries": 1786,
     "official_url": "https://wwwc.twse.com.tw/zh/ETFortune/newsDetail/8a8216d69a3d6cf9019b4907ae03059c",
     "official_url_type": "exchange_product"
    },
@@ -29692,7 +29692,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -29737,7 +29737,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "標普金屬及礦業精選行業指數",
-    "beneficiaries": 948,
+    "beneficiaries": 834,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009830",
     "official_url_type": "exchange_product"
    },
@@ -29781,7 +29781,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -29823,7 +29823,7 @@
     "issuer": "富蘭克林華美證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "Solactive 核心AI電力算力科技指數",
-    "beneficiaries": 11177,
+    "beneficiaries": 11078,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009831",
     "official_url_type": "exchange_product"
    },
@@ -29904,7 +29904,7 @@
     "issuer": "兆豐國際證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE TIP美國黃金礦業指數",
-    "beneficiaries": 5955,
+    "beneficiaries": 5950,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009832",
     "official_url_type": "exchange_product"
    },
@@ -29989,7 +29989,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "NYSE TIP 韓國科技30指數",
-    "beneficiaries": 1135,
+    "beneficiaries": 1131,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009833",
     "official_url_type": "exchange_product"
    },
@@ -30028,7 +30028,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 2,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -30077,7 +30077,7 @@
     "issuer": "貝萊德證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時TIP世界黃金指數",
-    "beneficiaries": 2124,
+    "beneficiaries": 2142,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009834",
     "official_url_type": "exchange_product"
    },
@@ -30126,7 +30126,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 6,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -30175,7 +30175,7 @@
     "issuer": "貝萊德證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時TIP世界礦業指數",
-    "beneficiaries": 664,
+    "beneficiaries": 646,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/009835",
     "official_url_type": "exchange_product"
    },
@@ -30224,7 +30224,7 @@
    "fee_verified": true,
    "aum": {
     "net_assets_100m": 3,
-    "as_of": "2027-01-01",
+    "as_of": "2027-01-02",
     "source": "etf-meta.json"
    },
    "distribution": {
@@ -30358,7 +30358,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 7898,
+    "beneficiaries": 7873,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00983A",
     "official_url_type": "exchange_product"
    },
@@ -30563,7 +30563,7 @@
     "issuer": "富邦證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 3556,
+    "beneficiaries": 3549,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00983D",
     "official_url_type": "exchange_product"
    },
@@ -30666,7 +30666,7 @@
     "issuer": "安聯證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 67708,
+    "beneficiaries": 67567,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00984A",
     "official_url_type": "exchange_product"
    },
@@ -30851,7 +30851,7 @@
     "issuer": "聯博證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 15217,
+    "beneficiaries": 15422,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00984D",
     "official_url_type": "exchange_product"
    },
@@ -30949,7 +30949,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時臺灣證券交易所臺灣50報酬指數",
-    "beneficiaries": 152263,
+    "beneficiaries": 152027,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00985A",
     "official_url_type": "exchange_product"
    },
@@ -31032,7 +31032,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "ICE ESG 0-5年期BBB級成熟市場大型美元公司債指數",
-    "beneficiaries": 9096,
+    "beneficiaries": 9330,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00985B",
     "official_url_type": "exchange_product"
    },
@@ -31214,7 +31214,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 4347,
+    "beneficiaries": 4342,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00986A",
     "official_url_type": "exchange_product"
    },
@@ -31386,7 +31386,7 @@
     "issuer": "台新證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 15761,
+    "beneficiaries": 15678,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00987A",
     "official_url_type": "exchange_product"
    },
@@ -31645,7 +31645,7 @@
     "issuer": "統一證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 204586,
+    "beneficiaries": 203702,
     "official_url": "https://www.ezmoney.com.tw/ETF/Fund/Info?fundCode=61YTW",
     "official_url_type": "issuer_product"
    },
@@ -31829,7 +31829,7 @@
     "issuer": "摩根證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 6009,
+    "beneficiaries": 5989,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00989A",
     "official_url_type": "exchange_product"
    },
@@ -31999,7 +31999,7 @@
     "issuer": "元大證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 109037,
+    "beneficiaries": 108628,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00990A",
     "official_url_type": "exchange_product"
    },
@@ -32171,7 +32171,7 @@
     "issuer": "復華證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所發行量加權股價報酬指數",
-    "beneficiaries": 322118,
+    "beneficiaries": 321103,
     "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF23",
     "official_url_type": "issuer_product"
    },
@@ -32367,7 +32367,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 207814,
+    "beneficiaries": 207364,
     "official_url": "https://www.capitalfund.com.tw/etf/product/detail/500",
     "official_url_type": "issuer_product"
    },
@@ -32547,7 +32547,7 @@
     "issuer": "安聯證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "臺灣證券交易所發行量加權股價指數",
-    "beneficiaries": 43720,
+    "beneficiaries": 43664,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00993A",
     "official_url_type": "exchange_product"
    },
@@ -32717,7 +32717,7 @@
     "issuer": "第一金證券投資信託股份有限公司",
     "category": null,
     "tracking_index": "富時臺灣證券交易所臺灣50指數",
-    "beneficiaries": 24482,
+    "beneficiaries": 24384,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00994A",
     "official_url_type": "exchange_product"
    },
@@ -32800,7 +32800,7 @@
     "issuer": "中國信託證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 23146,
+    "beneficiaries": 23024,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00995A",
     "official_url_type": "exchange_product"
    },
@@ -32883,7 +32883,7 @@
     "issuer": "兆豐國際證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 32706,
+    "beneficiaries": 32646,
     "official_url": "https://www.megafunds.com.tw/MEGA/etf/etf_product.aspx?id=23",
     "official_url_type": "issuer_product"
    },
@@ -32966,7 +32966,7 @@
     "issuer": "群益證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 59211,
+    "beneficiaries": 59024,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00997A",
     "official_url_type": "exchange_product"
    },
@@ -33148,7 +33148,7 @@
     "issuer": "野村證券投資信託股份有限公司",
     "category": null,
     "tracking_index": null,
-    "beneficiaries": 82439,
+    "beneficiaries": 82262,
     "official_url": "https://www.twse.com.tw/zh/ETFortune/etfInfo/00999A",
     "official_url_type": "exchange_product"
    },
