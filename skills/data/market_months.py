@@ -580,3 +580,23 @@ def read_overview(load, month, now=None):
         "macro": old.get("macro", {}),
         "unavailable_indices": core["unavailable_indices"],
     }
+
+
+# 舊總表裡無法由行情月份檔算出的欄位（停牌與當日無成交），存在基本資料的 state。
+STATE_KEYS = ("halt_date", "halt_resume", "suspended_reason", "last_close", "last_close_date")
+NO_TRADE_KEYS = ("price_asof", "volume", "pe", "pe_official", "pe_src", "pb", "div")
+
+
+def quote_state(row):
+    """舊總表一列 → 要存進基本資料的 state；沒有可存的回 None。"""
+    keys = STATE_KEYS + (NO_TRADE_KEYS if row.get("price") is None else ())
+    return {k: row[k] for k in keys if row.get(k) is not None} or None
+
+
+def apply_state(row, state, traded):
+    """把 state 套回總表列；當天有成交時，行情欄位一律以月份檔為準。"""
+    if not state:
+        return
+    if not traded:
+        row.update({k: None for k in NO_TRADE_KEYS if k != "price_asof"})
+    row.update({k: v for k, v in state.items() if k in STATE_KEYS or not traded})

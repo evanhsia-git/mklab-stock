@@ -80,7 +80,8 @@ def write_market(now):
 
 def info_items(stocks):
     return [{"sym": s["sym"], "yf": f"{s['sym']}.TW", "market": "TWSE", "currency": "TWD",
-             **{k: s.get(field) for k, field in INFO_FIELDS.items()}}
+             **{k: s.get(field) for k, field in INFO_FIELDS.items()},
+             **({"state": state} if (state := market_months.quote_state(s)) else {})}
             for s in stocks if market_months.is_tw_stock(s.get("sym"))]
 
 
