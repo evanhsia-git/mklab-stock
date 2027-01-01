@@ -809,7 +809,9 @@ def build_no_data_execution_summary(run: dict, token: str | None) -> str:
         payload = _get(f"{API}/actions/runs/{run.get('id')}/jobs?per_page=100", token)
         jobs = payload.get("jobs", []) if isinstance(payload, dict) else []
         selected = [j for j in jobs if j.get("name") in data_jobs]
-        if any(j.get("conclusion") == "success" for j in selected):
+        # 每月缺口核實班次本來就不更新五類資料，跑成功不算異常
+        if any(j.get("conclusion") == "success" for j in selected
+               + [j for j in jobs if j.get("name") == "p3-untreaded-audit"]):
             return ""
         by_name = {j.get("name"): j.get("conclusion") or "UNKNOWN" for j in selected}
         guard = next((j.get("conclusion") or "UNKNOWN" for j in jobs

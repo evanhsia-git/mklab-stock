@@ -1433,7 +1433,7 @@ def main():
     for i, (sym, src, name, issuer) in enumerate(targets, 1):
         e = holdings.get(sym) or {"name": name, "market": "TWSE", "issuer": issuer}
         # 來源鏈：預設來源在前，FALLBACK_SRCS 備援在後；第一個成功者定案（src 標記真實成功來源）
-        backups = REFRESH_BACKUPS if sym in refresh else FALLBACK_SRCS.get(sym, [])
+        backups = REFRESH_BACKUPS if sym in refresh else FALLBACK_SRCS.get(sym, ["MONEYDJ_ALL"] if src == "FUBON" else [])
         chain = [src] + [s for s in backups if s != src]
         chain_errs = []
         try:

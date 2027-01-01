@@ -392,7 +392,8 @@ def parse(html):
                     if m:
                         extra[k] = float(m.group(1).replace(",", ""))
 
-    asof_m = re.search(r"(\d{4}-\d{2}-\d{2})", html)
+    # 頁首另有「適用交易日」（下一個交易日），持股基準日以「資料日期」為準
+    asof_m = re.search(r"資料日期：\s*(\d{4}-\d{2}-\d{2})", html)
     asof = asof_m.group(1) if asof_m else None
     return items, asof, ({"futures": futures, **extra} if (futures or extra.get("nav")) else None)
 
@@ -440,6 +441,8 @@ def usitc_main():
         current = holdings.get(sym) or {}
         incoming_asof = str(asof or (day.isoformat() if day else "")).replace("/", "-")
         current_asof = str(current.get("asof") or "").replace("/", "-")
+        if current_asof > dt.date.today().isoformat():  # 舊版誤存的未來日期，不能擋住正確資料
+            current_asof = ""
         if current_asof and (not incoming_asof or incoming_asof < current_asof):
             fail.append(sym)
             print(f"  [{i}/{len(targets)}] {sym} ⏭ PCF 日期 {incoming_asof} 舊於現有 {current_asof}，保留舊值")
