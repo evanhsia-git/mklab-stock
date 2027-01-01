@@ -17,6 +17,8 @@
 
   const ANY = ['any', '不限'];
   const MA = [ANY, ['ma5', '站上5MA'], ['ma10', '站上10MA'], ['ma30', '站上30MA']];
+  // 美股 ETF 評分檔只有 20／50／200 日均線
+  const US_MA = [ANY, ['ma50', '站上50MA'], ['ma200', '站上200MA'], ['bull', '50MA 高於 200MA']];
   const GRADE = [ANY, ['A', 'A 級'], ['B', 'B 級以上'], ['C', 'C 級以上']];
 
   const LISTS = {
@@ -63,6 +65,8 @@
       { g:'cls',   id:'us_cls',   label:'類型', value:'equity', options:[['equity', '股票型'], ['bond', '債券型'], ['any', '全部']] },
       { g:'score', id:'us_grade', label:'評分等級', chip:'評分 ', options:GRADE },
       { g:'score', id:'us_score', label:'評分≥', unit:'分', min:0, max:100 },
+      { g:'tech',  id:'us_rsi',   label:'RSI≥', min:0, max:100 },
+      { g:'tech',  id:'us_ma',    label:'均線', options:US_MA },
     ],
   };
 

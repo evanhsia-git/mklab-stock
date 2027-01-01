@@ -63,7 +63,8 @@
     return ((doc && doc.etfs) || []).map(s => {
       const x = live[s.sym] || {};
       return Object.assign({ sym: s.sym, name: s.name, asset_class: s.asset_class,
-        price: x.price, expense_ratio: x.expense_ratio, yield: x.yield }, scoreFields(s));
+        price: x.price, expense_ratio: x.expense_ratio, yield: x.yield,
+        ma50: s.ma50, ma200: s.ma200, rsi14: s.rsi14 }, scoreFields(s));
     });
   }
 
@@ -71,6 +72,11 @@
     const q = String(values.q || '').trim().toUpperCase();
     if (values.cls && values.cls !== 'any' && r.asset_class !== values.cls) return false;
     if (!passScore(r, values.grade, values.score)) return false;
+    const rsi = parseFloat(values.rsi);
+    if (Number.isFinite(rsi) && !(r.rsi14 != null && r.rsi14 >= rsi)) return false;
+    // bull＝50MA 高於 200MA；其餘為現價站上該均線。啟用條件時缺值不通過
+    if (values.ma === 'bull' && !(r.ma50 != null && r.ma200 != null && r.ma50 > r.ma200)) return false;
+    if ((values.ma === 'ma50' || values.ma === 'ma200') && !(r.price != null && r[values.ma] != null && r.price >= r[values.ma])) return false;
     return !q || String(r.sym).toUpperCase().includes(q) || String(r.name || '').toUpperCase().includes(q);
   }
 
@@ -214,7 +220,7 @@
 
   function usValues(){
     const val = id => ($(id) || { value:'' }).value;
-    return { cls: val('us_cls'), grade: val('us_grade'), score: val('us_score'), q: val('usEtfSearch') };
+    return { cls: val('us_cls'), grade: val('us_grade'), score: val('us_score'), rsi: val('us_rsi'), ma: val('us_ma'), q: val('usEtfSearch') };
   }
 
   function refreshChips(){
@@ -224,8 +230,10 @@
   function applyUs(){
     refreshChips();
     if (!usReady) return;
-    const rows = usAll.filter(r => passUs(r, usValues()));
+    const values = usValues();
+    const rows = usAll.filter(r => passUs(r, values));
     let cols = global.MKLAB.TABLE_VIEWS.usEtfScrTable.cols;
+    if (String(values.rsi).trim()) cols = cols.concat('rsi14');
     if (showParts) cols = cols.concat(SCORE_PARTS.filter(c => !cols.includes(c)));
     if ($('usEtfScrCount')) $('usEtfScrCount').textContent = `符合：${rows.length} / ${usAll.length} 檔　${usAsOf}`;
     if (usTable) updateTable(usTable, cols, rows);

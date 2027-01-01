@@ -2084,6 +2084,20 @@ t('美股 ETF：分數併上行情，類型與搜尋篩選', () => {
   assert.deepStrictEqual(pick({ cls: 'any', grade: 'A' }), ['VOO']);
   assert.deepStrictEqual(pick({ cls: 'any', q: 'gol' }), ['GLD']);
 });
+t('美股 ETF：均線與 RSI 篩選，缺值不通過；均線欄位已登錄並顯示', () => {
+  const rows = etf.buildUsRows({ etfs: [{ sym: 'A', price: 110 }, { sym: 'B', price: 90 }] }, { etfs: [
+    { sym: 'A', ma50: 100, ma200: 95, rsi14: 60 }, { sym: 'B', ma50: 100, ma200: 105, rsi14: 40 }, { sym: 'C', ma50: null, ma200: null, rsi14: null }] });
+  const pick = v => rows.filter(r => etf.passUs(r, v)).map(r => r.sym).join();
+  assert.strictEqual(pick({ ma: 'any', rsi: '' }), 'A,B,C');
+  assert.strictEqual(pick({ ma: 'ma50' }), 'A');
+  assert.strictEqual(pick({ ma: 'ma200' }), 'A');
+  assert.strictEqual(pick({ ma: 'bull' }), 'A');
+  assert.strictEqual(pick({ rsi: '40' }), 'A,B');
+  assert.strictEqual(pick({ rsi: '50' }), 'A');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'assets', 'js', 'table-views.js'), 'utf8');
+  assert(/usEtfScrTable[\s\S]*?'price', 'ma50', 'ma200'/.test(src), '美股 ETF 表格沒有均線欄');
+  ['ma50', 'ma200', 'rsi14'].forEach(c => assert(core.COLUMNS[c], '未登錄欄位 ' + c));
+});
 t('模板只用已知欄位；啟用條件對應的欄位都已登錄', () => {
   Object.values(etf.TEMPLATES).forEach(tp => Object.keys(tp.values).forEach(k => assert(etf.FIELDS.includes(k), k)));
   const every = Object.assign(...Object.values(etf.TEMPLATES).map(tp => ({ ...tp.values })),

@@ -104,7 +104,7 @@
     },
     usEtfScrTable: {
       title: '美股 ETF 評分',
-      cols: ['sym', 'name', 'etf_score', 'etf_grade', 'etf_rank', 'price', 'ret_tr_1y', 'mdd_1y', 'vol_20d', 'expense_ratio', 'yield'],
+      cols: ['sym', 'name', 'etf_score', 'etf_grade', 'etf_rank', 'price', 'ma50', 'ma200', 'ret_tr_1y', 'mdd_1y', 'vol_20d', 'expense_ratio', 'yield'],
       defaultSort: 'etf_score', pageSize: 10, pagerId: 'usEtfScrPager',
     },
     dvTable: {

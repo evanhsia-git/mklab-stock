@@ -180,6 +180,7 @@
     <div class="fbar-btns">
       <button type="button" data-g="cls">類型</button>
       <button type="button" data-g="score">評分</button>
+      <button type="button" data-g="tech">技術面</button>
       <button type="button" data-g="col">欄位</button>
     </div>
     <div class="fbar-chips"></div>
@@ -191,6 +192,11 @@
     <div class="fpanel" data-g="score" hidden>
       <p class="muted-small-top">ETF 評分（0–100）：趨勢 30、動能 30、流動性 15、穩定性 25，用含息還原價計算。股票型與債券型分開排名，每 20% 一級（A 最高）。商品型不評分。</p>
       <div class="cond-grid" data-fields="us:score"></div>
+      <button type="button" class="fpanel-close" data-close>收合</button>
+    </div>
+    <div class="fpanel" data-g="tech" hidden>
+      <p class="muted-small-top">均線與 RSI 用含息還原價計算（和評分相同），數值和研究頁 K 線的均線略有差異。</p>
+      <div class="cond-grid" data-fields="us:tech"></div>
       <button type="button" class="fpanel-close" data-close>收合</button>
     </div>
     <div class="fpanel" data-g="col" hidden>
