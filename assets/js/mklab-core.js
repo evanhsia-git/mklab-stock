@@ -715,11 +715,15 @@
   const SHELL_CFG = {
     brand: 'mklab-stock',
     github: 'https://github.com/evanhsia-git/mklab-stock',
+    sponsor: '',   // 贊助收款頁網址；空字串＝不顯示贊助按鈕
   };
   const ICON = {
     search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
     dark:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
     github:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5a4.7 4.7 0 0 0-.1-3.5s-1.1-.3-3.5 1.3a12 12 0 0 0-6.3 0C6.5 1.3 5.4 1.6 5.4 1.6a4.7 4.7 0 0 0-.1 3.5A5 5 0 0 0 4 8.6c0 5 3 6.2 6 6.5a3.4 3.4 0 0 0-1 2.6V22"/></svg>',
+    // coin、device-mobile-down：Tabler Icons（MIT，https://tabler.io/icons）
+    sponsor:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1" /><path d="M12 7v10" /></svg>',
+    install:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12.5 21h-4.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v7" /><path d="M11 4h2" /><path d="M12 17v.01" /><path d="M19 16v6" /><path d="M22 19l-3 3l-3 -3" /></svg>',
     gear:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
   };
 
@@ -741,7 +745,39 @@
     el.textContent = text;
   }
 
+  // 安裝按鈕：已用 App 方式開啟就不顯示。瀏覽器支援時直接跳安裝視窗（事件由 page-shell.js 先接住），
+  // 否則（iPhone 等沒有安裝事件）顯示手動步驟。
+  function isInstalled(){
+    return global.navigator.standalone === true ||
+      !!(global.matchMedia && global.matchMedia('(display-mode: standalone)').matches);
+  }
+  function showInstallHelp(){
+    const ua = global.navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && global.navigator.maxTouchPoints > 1);
+    const steps = ios
+      ? ['點瀏覽器的「分享」按鈕（方框加向上箭頭）', '選「加入主畫面」', '點右上角「加入」']
+      : ['打開瀏覽器右上角的選單', '選「安裝應用程式」或「加到主畫面」', '若找不到，請改用 Chrome 或 Edge 開啟本站'];
+    let d = document.getElementById('installHelp');
+    if(!d){
+      d = document.createElement('dialog');
+      d.id = 'installHelp';
+      d.className = 'install-help';
+      d.addEventListener('click', e=>{ if(e.target === d) d.close(); });
+      document.body.appendChild(d);
+    }
+    d.innerHTML = `<div class="install-help-body"><h3>安裝 ${SHELL_CFG.brand}</h3>` +
+      `<ol>${steps.map(t=>`<li>${t}</li>`).join('')}</ol>` +
+      `<form method="dialog"><button>知道了</button></form></div>`;
+    d.showModal();
+  }
+
   const Shell = {
+    async install(){
+      const ev = global.mkInstallPrompt;
+      if(!ev){ showInstallHelp(); return; }
+      global.mkInstallPrompt = null; // 安裝事件只能用一次
+      ev.prompt();
+    },
     mount(opts){
       opts = opts || {};
       const bar = document.getElementById('utilbar');
@@ -754,12 +790,11 @@
       // 品牌（靜態殼的 #brand，保持 SHELL_CFG.brand 單一來源）
       const brand = document.getElementById('brand');
       if(brand) brand.textContent = SHELL_CFG.brand;
-      // 右側工具區：搜尋 / 深色 / GitHub / 設定
+      // 右側工具區：搜尋 / 深色 / GitHub / 贊助 / 安裝 / 設定
       bar.querySelectorAll('[data-shell-tools]').forEach(el=>el.remove()); // 避免重複掛載
       const tools = document.createElement('span');
       tools.setAttribute('data-shell-tools','');
       tools.className = 'shell-tools';
-      tools.style.cssText = 'display:flex; align-items:center; gap:8px; margin-left:auto;';
       tools.innerHTML =
         `<div class="search collapsed" id="searchBox">` +
           `<input id="q" placeholder="搜尋代號，如 2330" onkeydown="if(event.key==='Enter')MKLAB.Shell.doSearch()">` +
@@ -767,6 +802,8 @@
         `</div>` +
         `<button class="fab-btn" onclick="MKLAB.Drawer.toggleDark()" title="主題">${ICON.dark}</button>` +
         `<a class="fab-btn" href="${SHELL_CFG.github}" target="_blank" rel="noopener" title="GitHub">${ICON.github}</a>` +
+        (SHELL_CFG.sponsor ? `<a class="fab-btn" href="${SHELL_CFG.sponsor}" target="_blank" rel="noopener" title="贊助" aria-label="贊助">${ICON.sponsor}</a>` : '') +
+        (isInstalled() ? '' : `<button class="fab-btn" id="installBtn" onclick="MKLAB.Shell.install()" title="安裝到裝置" aria-label="安裝到裝置">${ICON.install}</button>`) +
         `<button class="fab-btn" onclick="MKLAB.Drawer.toggle()" title="設定">${ICON.gear}</button>`;
       bar.appendChild(tools);
       // 深色按鈕同步初始狀態

@@ -723,3 +723,12 @@ a.link:hover, .drawer a:hover, .footer .link:hover, .rss-link:hover { color: var
   .rk-side .fp-prices small { font-size: 15px; }
   .rk-side .fp-prices b { font-size: 20px; }
 }
+
+/* 頁首右側工具鈕與安裝說明視窗 */
+.shell-tools{ display:flex; align-items:center; gap:8px; margin-left:auto; }
+.install-help{ margin:auto; width:min(340px, calc(100vw - 32px)); padding:0; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); color:var(--ink); box-shadow:var(--shadow); }
+.install-help::backdrop{ background:rgba(0,0,0,.55); }
+.install-help-body{ padding:18px; }
+.install-help h3{ font-size:16px; margin:0 0 10px; }
+.install-help ol{ margin:0; padding-left:20px; line-height:1.8; font-size:15px; }
+.install-help button{ display:block; width:100%; margin-top:14px; padding:9px; border:0; border-radius:8px; background:var(--accent); color:#fff; font-size:15px; }

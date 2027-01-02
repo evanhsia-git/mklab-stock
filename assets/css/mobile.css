@@ -169,3 +169,9 @@
   :root { --border: #000; --row-hover: #e0e0e0; }
   [data-theme="dark"] { --border: #fff; --row-hover: #333; }
 }
+/* 手機：工具鈕多了贊助與安裝，縮小一點維持一行 */
+@media (max-width: 480px){
+  .shell-tools{ gap:4px; }
+  .shell-tools .fab-btn{ width:36px; height:36px; }
+  .shell-tools .search.collapsed{ padding:0; border:0; background:transparent; }
+}
