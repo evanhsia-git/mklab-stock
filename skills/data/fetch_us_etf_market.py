@@ -97,7 +97,7 @@ def _convert_to_market_data(etfs, meta):
     return records, missing
 
 
-def _write_info(etfs, trade_date, stamp):
+def _write_info(etfs, trade_date, stamp, source_meta=None):
     """更新 us-etf-info.json，讓基本資料與行情同一批來源。"""
     path = os.path.join(US_ETF_DIR, "us-etf-info.json")
     items = [{
@@ -116,6 +116,8 @@ def _write_info(etfs, trade_date, stamp):
             "last_updated": stamp[:10],
             "source": f"{SOURCE}，從 data/us/us-etfs.json 匯入",
             "as_of": trade_date,
+            **{key: value for key, value in (("fetched_at", (source_meta or {}).get("as_of")),
+                                             ("returns_as_of", (source_meta or {}).get("returns_as_of"))) if value},
             "published_at": stamp,
         },
         "items": items,
@@ -171,7 +173,7 @@ def main():
 
     trade_date = Counter(row["date"] for row in records).most_common(1)[0][0]
     us_month_repair.repair_quietly("us-etf", trade_date)
-    _write_info(etfs, trade_date, stamp)
+    _write_info(etfs, trade_date, stamp, source_meta)
     return 0
 
 

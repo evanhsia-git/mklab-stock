@@ -510,6 +510,37 @@ def read_us_stocks(load, month, now=None):
     }
 
 
+def read_us_etfs(load, month, now=None):
+    """美股 ETF 清單：基本資料（us-etf-info）＋各檔最新行情（us-etf-market 月檔）；新檔缺少時回空字典。
+
+    回傳與舊 us/us-etfs.json 相同的 {meta, etfs}。
+    """
+    def quiet(rel):
+        try:
+            return load(rel)
+        except (OSError, ValueError):
+            return None
+
+    info = quiet("us-etf/us-etf-info.json")
+    docs = [try_expand_rows(quiet(month_path("us-etf", "market", m))) for m in months_to_read(month, now)]
+    latest = {}
+    for row in (r for d in docs if valid_rows_doc(d, "market_data") for r in d["market_data"]):
+        if row["symbol"] not in latest or row["date"] > latest[row["symbol"]]["date"]:
+            latest[row["symbol"]] = row
+    if not latest or not valid_rows_doc(info, "items") or not info["items"]:
+        return {}
+    day = max(r["date"] for r in latest.values())
+    meta = info.get("meta") or {}
+    return {
+        "meta": {"as_of": meta.get("fetched_at") or meta.get("published_at"), "trade_date": day, "count": len(info["items"]),
+                 "finalized": all(r.get("finalized") is not False for r in latest.values() if r["date"] == day),
+                 "returns_as_of": meta.get("returns_as_of"), "source": meta.get("source")},
+        "etfs": [{**item, "price": q.get("close"), "chg": q.get("chg_pct"), "prev_close": q.get("prev_close"),
+                  "trade_date": q.get("date")}
+                 for item in info["items"] for q in [latest.get(item.get("sym")) or {}]],
+    }
+
+
 # 總覽只列這 7 檔美股 ETF（與 data-client.js 一致）
 US_ETF_OVERVIEW = {"SPY", "IVV", "VOO", "QQQ", "TLT", "GLD", "EEM"}
 
