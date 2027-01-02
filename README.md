@@ -76,6 +76,7 @@ GitHub 排程不保證準時，可能延遲數小時；`watchdog` 發現班次�
 mklab-stock/
 ├── index.html、mklab-stock-*.html          【手動】首頁與其他 15 個頁面
 ├── rss.xml                                 【每日】每日摘要 RSS
+├── app.webmanifest                         【手動】手機安裝版設定（圖示在 assets/icons/）
 ├── requirements.txt                        【手動】Python 套件
 ├── assets/                                 【手動】樣式、字型、共用 JavaScript
 ├── vendor/echarts.min.js                   【手動】圖表套件
