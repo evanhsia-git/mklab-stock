@@ -715,7 +715,8 @@
   const SHELL_CFG = {
     brand: 'mklab-stock',
     github: 'https://github.com/evanhsia-git/mklab-stock',
-    sponsor: '',   // 贊助收款頁網址；空字串＝不顯示贊助按鈕
+    // 贊助收款網址（贊助頁 mklab-stock-sponsor.html 使用）；全部空白＝不顯示右上角贊助按鈕
+    sponsorLinks: { ecpay: '', kofi: '' },
   };
   const ICON = {
     search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
@@ -772,6 +773,7 @@
   }
 
   const Shell = {
+    sponsorLinks: SHELL_CFG.sponsorLinks,
     async install(){
       const ev = global.mkInstallPrompt;
       if(!ev){ showInstallHelp(); return; }
@@ -802,7 +804,7 @@
         `</div>` +
         `<button class="fab-btn" onclick="MKLAB.Drawer.toggleDark()" title="主題">${ICON.dark}</button>` +
         `<a class="fab-btn" href="${SHELL_CFG.github}" target="_blank" rel="noopener" title="GitHub">${ICON.github}</a>` +
-        (SHELL_CFG.sponsor ? `<a class="fab-btn" href="${SHELL_CFG.sponsor}" target="_blank" rel="noopener" title="贊助" aria-label="贊助">${ICON.sponsor}</a>` : '') +
+        (Object.values(SHELL_CFG.sponsorLinks).some(Boolean) ? `<a class="fab-btn" href="mklab-stock-sponsor.html" title="贊助" aria-label="贊助">${ICON.sponsor}</a>` : '') +
         (isInstalled() ? '' : `<button class="fab-btn" id="installBtn" onclick="MKLAB.Shell.install()" title="安裝到裝置" aria-label="安裝到裝置">${ICON.install}</button>`) +
         `<button class="fab-btn" onclick="MKLAB.Drawer.toggle()" title="設定">${ICON.gear}</button>`;
       bar.appendChild(tools);

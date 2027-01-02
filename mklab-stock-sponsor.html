@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+<base href="/mklab-stock/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 手機安裝版：加到主畫面後以 App 方式開啟（不含離線快取） -->
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#171a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="mklab-stock">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="description" content="贊助 mklab-stock：請作者喝杯咖啡">
+<title>mklab-stock｜贊助</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="stylesheet" href="assets/css/mklab-theme.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/component.css">
+<link rel="stylesheet" href="assets/css/mobile.css">
+<style>
+.sp-hero{text-align:center;padding:18px 8px 6px}.sp-hero svg{width:52px;height:52px;color:var(--accent)}
+.sp-hero h1{font-size:24px;margin:8px 0}.sp-hero p{color:var(--muted);margin:0 auto;max-width:520px;line-height:1.7}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:18px 0}
+.sp-grid .panel{display:flex;flex-direction:column;gap:8px;margin:0}.sp-grid h3{margin:0}.sp-grid p{margin:0;flex:1;line-height:1.7;color:var(--muted)}
+.sp-btn{display:block;text-align:center;padding:11px;border-radius:10px;border:1px solid var(--border);color:var(--ink);text-decoration:none;font-weight:600}
+.sp-btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.sp-note{color:var(--muted);font-size:13px;line-height:1.8;text-align:center}
+.sp-grid .panel[hidden]{display:none}
+</style></head>
+<body>
+<script src="assets/js/page-shell.js"></script>
+<main class="wrap">
+<div class="sp-hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1" /><path d="M12 7v10" /></svg><h1>請我喝杯咖啡</h1><p>mklab-stock 免費、開源、沒有廣告。如果它幫你省了時間，歡迎贊助一杯咖啡，金額由你決定。</p></div>
+<section class="sp-grid">
+<div class="panel" data-pay="ecpay" hidden><h3>台灣贊助</h3><p>透過綠界付款，支援信用卡等台灣常用方式，不用註冊帳號。</p><a class="sp-btn main" target="_blank" rel="noopener">前往綠界贊助</a></div>
+<div class="panel" data-pay="kofi" hidden><h3>海外贊助</h3><p>人在台灣以外，可用 Ko-fi 以 PayPal 付款。</p><a class="sp-btn" target="_blank" rel="noopener">前往 Ko-fi</a></div>
+<div class="panel"><h3>不花錢也能支持</h3><p>到 GitHub 按一顆星，或回報資料錯誤，都很有幫助。</p><a class="sp-btn" href="https://github.com/evanhsia-git/mklab-stock">到 GitHub 按星</a></div>
+</section>
+<p class="sp-note">贊助是自願支持網站維護，不會換取投資建議、明牌或額外功能。付款在第三方平台完成，本站不會取得你的卡號。</p>
+</main>
+<script src="assets/js/data-client.js"></script>
+<script src="assets/js/mklab-core.js"></script>
+<script>
+  MKLAB.Shell.mount({});
+  MKLAB.loadFreshness();
+  // 收款網址集中在 mklab-core.js 的 sponsorLinks；沒填的卡片維持隱藏
+  document.querySelectorAll('[data-pay]').forEach(card => {
+    const url = MKLAB.Shell.sponsorLinks[card.dataset.pay];
+    if (url) { card.querySelector('a').href = url; card.hidden = false; }
+  });
+</script>
+</body>
+</html>
