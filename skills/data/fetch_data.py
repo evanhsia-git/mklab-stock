@@ -412,14 +412,15 @@ def _mi_index_rows(d_iso):
 
 
 def load_existing_stocks():
-    """讀現有 stocks.json（保留 ROE/ROA/EPS/market_cap 等不直接抓的欄位）"""
-    p = os.path.join(OUT, "stocks.json")
-    if os.path.exists(p):
-        try:
-            return {s["sym"]: s for s in json.load(open(p, encoding="utf-8")).get("stocks", [])}
-        except Exception:
-            return {}
-    return {}
+    """前次值（ROE/ROA/EPS/market_cap 等不直接抓的欄位）。
+
+    取自六大領域新檔；舊總表 stocks.json 較新、新檔讀不到或 MKLAB_STOCKS_SOURCE=old 時沿用舊總表。"""
+    import stock_list  # 延後匯入：stock_list → build_summary → 本模組
+    try:
+        return {s["sym"]: s for s in stock_list.load(os.path.dirname(OUT)).get("stocks", [])}
+    except Exception as e:  # noqa: BLE001 — 讀不到前次值只影響沿用欄位
+        LOG.warn(f"前次值讀取失敗：{e}")
+        return {}
 
 
 # ===== TWSE BWIBBU (PE/PB/殖利率) =====
