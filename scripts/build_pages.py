@@ -320,11 +320,12 @@ def main() -> None:
             shutil.copy2(item, OUTPUT / item.name)
         elif item.is_dir() and item.name in {"assets", "data", "vendor"}:
             shutil.copytree(item, OUTPUT / item.name, ignore=ignore_unpublished)
-        elif item.is_file() and item.name in {"rss.xml", "robots.txt", "sitemap.xml", "CNAME"}:
+        elif item.is_file() and item.name in {"rss.xml", "robots.txt", "sitemap.xml", "CNAME", "app.webmanifest"}:
             shutil.copy2(item, OUTPUT / item.name)
 
     required = (
         OUTPUT / "index.html",
+        OUTPUT / "app.webmanifest",
         OUTPUT / "mklab-stock-status.html",
         OUTPUT / "assets" / "css" / "mklab-theme.css",
         OUTPUT / "assets" / "js" / "mklab-core.js",

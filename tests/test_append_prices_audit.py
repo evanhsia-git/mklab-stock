@@ -227,7 +227,7 @@ class PagesPayloadTests(unittest.TestCase):
     def test_unused_data_is_not_published(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, out = Path(tmp, "repo").resolve(), Path(tmp, "site").resolve()
-            for rel in ("index.html", "assets/css/mklab-theme.css", "assets/js/mklab-core.js", "assets/js/table-views.js",
+            for rel in ("index.html", "app.webmanifest", "assets/css/mklab-theme.css", "assets/js/mklab-core.js", "assets/js/table-views.js",
                         "data/stocks.json", "data/us/tmp/keep.json", "data/kline/2330.json",
                         "data/prices/us/2026.json",
                         "data/us/kline/AAPL.json", "data/raw/official/x.json",
@@ -268,6 +268,16 @@ class PagesPayloadTests(unittest.TestCase):
             self.assertTrue((out / "data/kline/2330.json").is_file())
             self.assertTrue((out / "data" / "stocks.json").is_file())
             self.assertTrue((out / "data" / "us" / "tmp" / "keep.json").is_file())
+
+    def test_pages_are_installable(self):
+        """每一頁都要能加到手機主畫面：引用設定檔，設定檔列的圖示存在。"""
+        manifest = json.loads(Path(ROOT, "app.webmanifest").read_text(encoding="utf-8"))
+        for icon in manifest["icons"]:
+            self.assertTrue(Path(ROOT, icon["src"]).is_file(), icon["src"])
+        for page in Path(ROOT).glob("*.html"):
+            text = page.read_text(encoding="utf-8")
+            self.assertIn('<link rel="manifest" href="app.webmanifest">', text, page.name)
+            self.assertIn('href="assets/icons/apple-touch-icon.png"', text, page.name)
 
     def test_admin_password_is_optional(self):
         """未設定或過短的 ADMIN_PASSWORD 只停用下載區，不得中斷建置。"""
