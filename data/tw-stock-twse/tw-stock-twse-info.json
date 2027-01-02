@@ -7,9 +7,9 @@
     "description": "台灣上市股票基本資料（P6 TW Stock）",
     "status": "active",
     "record_count": 1092,
-    "last_updated": "2027-01-01",
-    "as_of": "2027-01-01",
-    "published_at": "2027-01-01T01:08:30+08:00",
+    "last_updated": "2027-01-02",
+    "as_of": "2027-01-02",
+    "published_at": "2027-01-02T09:30:40+08:00",
     "source": "TWSE、公開資訊觀測站，從 data/stocks.json 整理"
   },
   "items": [
@@ -7416,7 +7416,11 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 44.6
+      "rank": 44.6,
+      "state": {
+        "halt_date": "2026-12-16",
+        "halt_resume": "2026-12-17"
+      }
     },
     {
       "sym": "3714",
@@ -32428,7 +32432,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 0
+      "rank": 0,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 0.0,
+        "pb": 0.59,
+        "div": 0.0
+      }
     },
     {
       "sym": "1413",
@@ -32458,7 +32468,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 7.9
+      "rank": 7.9,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 3.0,
+        "pb": 1.06,
+        "div": 0.0
+      }
     },
     {
       "sym": "1423",
@@ -32489,7 +32505,16 @@
         "114",
         "115"
       ],
-      "rank": 47
+      "rank": 47,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 73.0,
+        "pe": 32.08,
+        "pe_official": 32.08,
+        "pe_src": "official",
+        "pb": 1.01,
+        "div": 10.59
+      }
     },
     {
       "sym": "1435",
@@ -32519,7 +32544,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 0
+      "rank": 0,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 5.0,
+        "pb": 2.38,
+        "div": 0.0
+      }
     },
     {
       "sym": "1470",
@@ -32550,7 +32581,16 @@
         "114",
         "115"
       ],
-      "rank": 19
+      "rank": 19,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 0.0,
+        "pe": 20.92,
+        "pe_official": 20.92,
+        "pe_src": "official",
+        "pb": 1.93,
+        "div": 2.85
+      }
     },
     {
       "sym": "1516",
@@ -32580,7 +32620,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": null
+      "rank": null,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 110.0,
+        "pb": 2.82,
+        "div": 0.0
+      }
     },
     {
       "sym": "1538",
@@ -32610,7 +32656,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 0
+      "rank": 0,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 284.0,
+        "pb": 1.96,
+        "div": 0.0
+      }
     },
     {
       "sym": "2024",
@@ -32640,7 +32692,16 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 0
+      "rank": 0,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 336.0,
+        "pe": 28.37,
+        "pe_official": 28.37,
+        "pe_src": "official",
+        "pb": 1.03,
+        "div": 0.0
+      }
     },
     {
       "sym": "2496",
@@ -32671,7 +32732,16 @@
         "114",
         "115"
       ],
-      "rank": 44.2
+      "rank": 44.2,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 42.0,
+        "pe": 8.75,
+        "pe_official": 8.75,
+        "pe_src": "official",
+        "pb": 1.13,
+        "div": 10.03
+      }
     },
     {
       "sym": "2712",
@@ -32701,7 +32771,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 0
+      "rank": 0,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 0.0,
+        "pb": 1.28,
+        "div": 0.0
+      }
     },
     {
       "sym": "4440",
@@ -32731,7 +32807,16 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 26.1
+      "rank": 26.1,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 0.0,
+        "pe": 7.58,
+        "pe_official": 7.58,
+        "pe_src": "official",
+        "pb": 0.82,
+        "div": 6.08
+      }
     },
     {
       "sym": "5906",
@@ -32761,7 +32846,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 14.5
+      "rank": 14.5,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 0.0,
+        "pb": 2.73,
+        "div": 1.89
+      }
     },
     {
       "sym": "6921",
@@ -32791,7 +32882,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 5.6
+      "rank": 5.6,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 0.0,
+        "pb": 7.06,
+        "div": 0.0
+      }
     },
     {
       "sym": "8482",
@@ -32821,7 +32918,16 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 24.1
+      "rank": 24.1,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 0.0,
+        "pe": 17.1,
+        "pe_official": 17.1,
+        "pe_src": "official",
+        "pb": 1.53,
+        "div": 4.23
+      }
     },
     {
       "sym": "8488",
@@ -32851,7 +32957,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 0
+      "rank": 0,
+      "state": {
+        "price_asof": "2026-12-31",
+        "volume": 0.0,
+        "pb": 0.21,
+        "div": 0.0
+      }
     },
     {
       "sym": "6674",
@@ -32881,7 +32993,13 @@
       "div_years_available": [
         "114"
       ],
-      "rank": 0
+      "rank": 0,
+      "state": {
+        "last_close": 18.4,
+        "price_asof": "2026-12-22",
+        "pb": 1.81,
+        "div": 0.0
+      }
     }
   ]
 }
