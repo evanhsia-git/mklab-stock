@@ -44,6 +44,17 @@
   </div>
 </footer>`;
 
+  // 安裝事件可能早於 mklab-core.js 載入，所以在這裡先接住，按下安裝按鈕時才使用。
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.mkInstallPrompt = e;
+  });
+  window.addEventListener('appinstalled', function () {
+    window.mkInstallPrompt = null;
+    const b = document.getElementById('installBtn');
+    if (b) b.remove();
+  });
+
   const script = document.currentScript;
   const note = script.getAttribute('data-footer-note');
   script.insertAdjacentHTML('afterend', HEADER + DRAWER);
